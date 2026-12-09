@@ -269,8 +269,8 @@ def main() -> None:
                 r["lp_p1_avg"] = round(sum(lp) / len(lp), 3)
                 r["lp_ambiguous"] = round(sum(p_ < 0.7 for p_ in lp) / len(lp), 3)
             if not rows:
-                margins_first = [((v.get("category_score") or {}).get("margin", 1.0)) for v in results.values()
-                                 if isinstance(v, dict)]
+                margins_first = [v["category_score"].get("margin", 1.0) for v in results.values()  # only model-given scores;
+                                 if isinstance(v, dict) and v.get("category_score")]       # v3 derives the category
             rows.append(r)
             log.say(1, f"  workers={w:<3} think={r['think']:<3}{' (repeat)' if r['repeat'] else ''} → {r['out_tok_s']:>7} tok/s 합계, steady {r['steady_req_per_min']} 건/분, "
                        f"{r['req_per_min']:>6} 건/분, 지연 p50 {r['lat_p50']}s p90 {r['lat_p90']}s, 실패 {r['fail']}, "

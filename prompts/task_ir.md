@@ -2,8 +2,8 @@
 아래 조문을 IR JSON 으로 옮겨라. 규범을 몇 개로 나눌지는 코드가 이미 정했다: 입력의 [규범 슬롯] 마다 `norms` 에 정확히 하나씩, 같은 순서로 넣는다. 슬롯을 합치거나 쪼개거나 건너뛰지 않는다.
 
 출력 형식 (짧게: 토큰이 곧 시간이다)
-- JSON 은 들여쓰기·줄바꿈 없이 한 줄로. 빈 배열·빈 문자열·해당 없는 필드는 아예 쓰지 않는다 (필수: norms, 각 norm 의 slot·kind·role·to_class·obj_class·tgt_class).
-- norm: `slot`(N번호), `kind`, `role`, `to`, `to_class`, `obj`, `obj_class`, `tgt`, `tgt_class`, `subj`(주체, 원문 표현 20자 이내), `act`(행위, 원문 표현 40자 이내), `cond`, `logic`, `exc`, `over`, `refs`, `time`, `pen`, `viol`, `conf`.
+- JSON 은 들여쓰기·줄바꿈 없이 한 줄로. 빈 배열·빈 문자열·해당 없는 선택 필드는 아예 쓰지 않는다. 필수 필드는 norm 마다 이 순서로 항상 쓴다: slot·subj·act·to·to_class·obj·obj_class·tgt·tgt_class·kind·role (원문을 먼저 옮기고 분류는 그 다음). 주체·상대가 없으면 "-".
+- norm: `slot`(N번호), `subj`(주체, 원문 표현 20자 이내), `act`(행위, 원문 표현 40자 이내), `to`, `to_class`, `obj`, `obj_class`, `tgt`, `tgt_class`, `kind`, `role`, 그리고 선택: `cond`, `logic`, `exc`, `over`, `refs`, `time`, `pen`, `viol`, `conf`.
 - `cond` / `exc` 항목: `{"id":"c1","unit":"L…I1"}` — 호·목 하나가 통째로 조건이면 그 단위 ID 만 쓰고 text 는 쓰지 않는다. 문장 일부가 조건이면 `{"id":"c2","text":"원문 40자 이내","refs":[…]}`.
 - `logic`: 조건 조합식. 예 "c1 ∨ c2 ∨ c3". "다음 각 호의 어느 하나" 는 ∨, "모두" 는 ∧. 조건이 하나면 생략.
 - `refs`: 이 규범이 가리키는 다른 조문 ID ([참조] 목록 사용). `over`: "…에도 불구하고" 로 배제하는 조문 ID.

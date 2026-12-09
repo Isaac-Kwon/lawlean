@@ -10,15 +10,85 @@
     "type": "object",
     "required": [
      "slot",
-     "kind",
-     "role",
+     "subj",
+     "act",
+     "to",
      "to_class",
+     "obj",
      "obj_class",
-     "tgt_class"
+     "tgt",
+     "tgt_class",
+     "kind",
+     "role"
     ],
     "properties": {
      "slot": {
       "type": "string"
+     },
+     "subj": {
+      "type": "string"
+     },
+     "act": {
+      "type": "string"
+     },
+     "to": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "minItems": 1
+     },
+     "to_class": {
+      "type": "string",
+      "enum": [
+       "state",
+       "agency",
+       "official",
+       "court",
+       "constitutional",
+       "designated",
+       "private_entity",
+       "individual",
+       "anyone",
+       "rulemaker",
+       "mixed",
+       "none"
+      ]
+     },
+     "obj": {
+      "type": "string"
+     },
+     "obj_class": {
+      "type": "string",
+      "enum": [
+       "personal_data",
+       "record",
+       "body",
+       "proceeding",
+       "money",
+       "measure",
+       "right",
+       "rule",
+       "act"
+      ]
+     },
+     "tgt": {
+      "type": "string"
+     },
+     "tgt_class": {
+      "type": "string",
+      "enum": [
+       "personal_data",
+       "record",
+       "body",
+       "proceeding",
+       "money",
+       "measure",
+       "right",
+       "rule",
+       "act",
+       "person"
+      ]
      },
      "kind": {
       "type": "string",
@@ -36,6 +106,29 @@
        "mutatis",
        "constitutive",
        "declaration"
+      ]
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "purpose",
+       "principle",
+       "definition",
+       "scope",
+       "establishment",
+       "composition",
+       "competence",
+       "conduct",
+       "entitlement",
+       "liability",
+       "procedure",
+       "supervision",
+       "sanction_criminal",
+       "sanction_admin",
+       "delegation",
+       "transitional",
+       "effective_date",
+       "other"
       ]
      },
      "k2": {
@@ -61,29 +154,6 @@
       "items": {
        "type": "number"
       }
-     },
-     "role": {
-      "type": "string",
-      "enum": [
-       "purpose",
-       "principle",
-       "definition",
-       "scope",
-       "establishment",
-       "composition",
-       "competence",
-       "conduct",
-       "entitlement",
-       "liability",
-       "procedure",
-       "supervision",
-       "sanction_criminal",
-       "sanction_admin",
-       "delegation",
-       "transitional",
-       "effective_date",
-       "other"
-      ]
      },
      "r2": {
       "type": "string",
@@ -114,75 +184,17 @@
        "type": "number"
       }
      },
-     "to": {
-      "type": "array",
-      "items": {
-       "type": "string"
-      }
-     },
      "to2": {
       "type": "array",
       "items": {
        "type": "string"
       }
      },
-     "to_class": {
-      "type": "string",
-      "enum": [
-       "state",
-       "agency",
-       "official",
-       "court",
-       "constitutional",
-       "designated",
-       "private_entity",
-       "individual",
-       "anyone",
-       "rulemaker",
-       "mixed",
-       "none"
-      ]
-     },
-     "obj": {
-      "type": "string"
-     },
      "obj2": {
-      "type": "string"
-     },
-     "obj_class": {
-      "type": "string",
-      "enum": [
-       "personal_data",
-       "record",
-       "body",
-       "proceeding",
-       "money",
-       "measure",
-       "right",
-       "rule",
-       "act"
-      ]
-     },
-     "tgt": {
       "type": "string"
      },
      "tgt2": {
       "type": "string"
-     },
-     "tgt_class": {
-      "type": "string",
-      "enum": [
-       "personal_data",
-       "record",
-       "body",
-       "proceeding",
-       "money",
-       "measure",
-       "right",
-       "rule",
-       "act",
-       "person"
-      ]
      },
      "tc2": {
       "type": "string",
@@ -204,12 +216,6 @@
       "items": {
        "type": "number"
       }
-     },
-     "subj": {
-      "type": "string"
-     },
-     "act": {
-      "type": "string"
      },
      "cond": {
       "type": "array",

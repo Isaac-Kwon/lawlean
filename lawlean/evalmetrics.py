@@ -224,11 +224,12 @@ def score_gold(task: str, gold: dict, result: dict, key: str | None = None) -> d
         s["category_acc_lenient"] = float(result.get("category") in ok_set)
         s["category_gold_ambiguous"] = float(_gold_amb(gcs))
         cs = result.get("category_score") or {}
-        s["category_top2"] = float(gold["category"] in (result.get("category"), cs.get("alt")))
-        s["category_margin"] = cs.get("margin", 1.0)
-        amb = bool(cs.get("ambiguous"))
-        s["category_ambiguous"] = float(amb)
-        s["category_acc_" + ("ambiguous" if amb else "confident")] = s["category_acc"]
+        if cs:  # only when the model scored the category itself (v3 derives it from norm roles: no score)
+            s["category_top2"] = float(gold["category"] in (result.get("category"), cs.get("alt")))
+            s["category_margin"] = cs.get("margin", 1.0)
+            amb = bool(cs.get("ambiguous"))
+            s["category_ambiguous"] = float(amb)
+            s["category_acc_" + ("ambiguous" if amb else "confident")] = s["category_acc"]
     if "category" in gold and task == "ir":
         # per-paragraph category: each paragraph takes its part's category, or the article category
         gp = gold.get("category_parts") or (gold.get("ir") or {}).get("category_parts") or []
@@ -290,6 +291,9 @@ def score_gold(task: str, gold: dict, result: dict, key: str | None = None) -> d
                 s[f"slot_{axis}_acc_lenient"] = le / len(pairs)
                 if sc_key:
                     s[f"slot_{axis}_top2"] = t2 / len(pairs)
+            # share of slots whose answer actually names to / obj / tgt (constrained decoding may skip optional fields)
+            s["slot_names_present"] = sum(bool(_as_list((full.get(g.get("slot")) or {}).get(a)))
+                                          for g in gn for a in ("addressee", "object", "target")) / (3 * len(gn))
             for axis in ("addressee", "object", "target"):  # exact match after normalization, F1 over the norms' names
                 gset = Counter(f"{g.get('slot')}|{_norm_name(x)}" for g in gn for x in _as_list(g.get(axis)))
                 mset = Counter(f"{n.get('slot')}|{_norm_name(x)}" for n in full.values() for x in _as_list(n.get(axis)))
