@@ -1,0 +1,83 @@
+site_name: Lawlean
+site_description: 한국 법령을 Lean 4 로 형식화하는 방법론과 도구
+site_url: https://isaac-kwon.github.io/lawlean/
+repo_url: https://github.com/Isaac-Kwon/lawlean
+repo_name: Isaac-Kwon/lawlean
+edit_uri: edit/main/website/docs/
+docs_dir: docs
+copyright: Lawlean v0.1 · 원천 데이터 legalize-kr
+
+theme:
+  name: material
+  language: ko
+  font: false
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle: { icon: material/weather-night, name: 어두운 화면 }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle: { icon: material/weather-sunny, name: 밝은 화면 }
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - content.code.copy
+    - content.action.edit
+    - search.highlight
+    - toc.follow
+
+extra_css:
+  - assets/extra.css
+
+plugins:
+  - search:
+      separator: '[\s\-\.\(\)「」]+'
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - footnotes
+  - def_list
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.snippets:
+      # mkdocs 는 website/ 에서 실행한다. ".." = 저장소 루트 → 코드 파일을 그대로 끌어와 문서와 코드가 어긋나지 않게 한다.
+      base_path: [".."]
+      check_paths: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - 소개: index.md
+  - 시작하기: getting-started.md
+  - 방법론: methodology.md
+  - 파이프라인:
+      - pipeline/index.md
+      - 1. 열거: pipeline/enumerate.md
+      - 2. 관계도: pipeline/graph.md
+      - 3. 정합성 분석: pipeline/analyses.md
+      - 4. LLM 작업: pipeline/llm.md
+      - 5. Lean 컴파일: pipeline/lean-check.md
+  - ID 체계: ids.md
+  - Lean 설계:
+      - lean/index.md
+      - 예시 — 개인정보 보호법: lean/example.md
+  - 로드맵: roadmap.md

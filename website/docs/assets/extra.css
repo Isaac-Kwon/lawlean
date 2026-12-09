@@ -1,0 +1,9 @@
+:root { --md-text-font: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+        --md-code-font: "JetBrains Mono", "D2Coding", ui-monospace, monospace; }
+.md-typeset { word-break: keep-all; }
+.md-typeset table:not([class]) { font-size: .72rem; }
+.md-typeset table:not([class]) td { word-break: keep-all; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .6rem; margin: 1rem 0; }
+.stat-grid div { border: 1px solid var(--md-default-fg-color--lightest); border-radius: .3rem; padding: .6rem .8rem; }
+.stat-grid b { display: block; font-size: 1.15rem; }
+.stat-grid span { font-size: .7rem; color: var(--md-default-fg-color--light); }
