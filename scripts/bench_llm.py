@@ -321,6 +321,8 @@ def main() -> None:
                "  system prompt + instructions are reused across articles. prefix ≈ cold per token → only exact repeats are cached."]
     md += ["", "- Ollama reuses the KV of a prompt prefix it has already seen in the same slot (system prompt + task instructions),",
            "  cached share = 1 − (prompt seconds ÷ seconds the cold rate would need); prompt_eval_count includes cached tokens.",
+           "  Under concurrency prompt seconds also include waiting in the server's batch, so the share is a lower bound and",
+           "  reads 0% at high workers even when the cache works; trust the probe and the low-worker rows. (동시 요청이 많으면 0% 로 보일 수 있음)",
            "- stopped at length limit: answers cut by num_predict (= num_ctx − prompt). Non-zero → raise LAWLEAN_OUT_RESERVE."]
     acols = sorted({k for r in rows for k in r if k.startswith("agree_")})
     qcols = ["schema_err", "slot_ok", "lang_mix", "bad_id", "bad_source", "ref_recall", "ref_precision", "agree"] + acols
