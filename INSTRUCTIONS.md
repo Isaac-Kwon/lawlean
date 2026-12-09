@@ -320,3 +320,17 @@ Candidate sources today: same term defined differently between laws that cite ea
 Constitutional Court data / 헌재 결정례: legalize-kr and precedent-kr don't have it; statute text has only ~13 annotations. Use `01c_ccourt.py import --file <csv>` with a list you download, or `fetch --oc <id>` against open.law.go.kr (endpoint unverified from here, check the guide).
 
 Formal conclusions are "formal" only: general principles (신의성실 등) can change the outcome in an individual case. Reports say so.
+
+### 12.4 Cycles by granularity / 단위별 순환 (`03f_unit_cycles.py`)
+
+The ~2,290-law cycle at law level mostly comes from collapsing provisions together. Full corpus, current versions:
+
+| graph | cyclic SCCs | largest | note |
+|---|---|---|---|
+| law | 20 | 2,290 laws | any article of A cites any article of B and back |
+| article (조) | 1,637 | 6,536 articles / 619 laws | 7.4% of articles sit in some cycle |
+| unit (항·호·목) | 985 | 15 units | real provision-to-provision cycles are small |
+| term definitions | 61 | 8 articles, never across laws | what Lean actually has to order |
+
+Consequence for Lean: norms point to other provisions only by `Uid` (`excRefs`, `overrides`), so reference cycles don't block compilation. Definitional dependencies (term graph) do, and they form only 61 small groups inside single laws. Order the vocabulary layer per article (topological order of the term graph) and put each of the 61 groups in one `mutual` block. The vocab/norm split stays, but it no longer has to follow the 2,290-law SCC.
+법령 단위 큰 순환은 조문을 법령으로 묶어서 생긴 것이고, Lean 이 순서를 지켜야 하는 정의어 의존은 작은 순환 61개뿐이다.

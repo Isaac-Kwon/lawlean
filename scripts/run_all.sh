@@ -33,7 +33,7 @@ LOG="$O/logs/run_all_$(date +%Y%m%d_%H%M%S).log"
 exec > >(tee -a "$LOG") 2>&1
 echo "== lawlean run_all  $(date)  data=$D out=$O"
 
-NSTAGE=17; ISTAGE=0; T_ALL=$SECONDS
+NSTAGE=18; ISTAGE=0; T_ALL=$SECONDS
 stage() {  # stage 이름 명령…  — 성공하면 표시, 표시가 있으면 건너뜀
   local name=$1; shift
   ISTAGE=$((ISTAGE+1))
@@ -76,6 +76,7 @@ stage 03_analyses   $PY scripts/03_analyses.py --out "$O"
 stage 03b_ext       $PY scripts/03b_ext_analyses.py --out "$O"
 stage 03c_ot        $PY scripts/03c_open_texture.py --out "$O"
 stage 03d_legal     $PY scripts/03d_legal_checks.py --out "$O" --repo "$D/legalize-kr"
+stage 03f_cycles    $PY scripts/03f_unit_cycles.py --out "$O"
 stage 03e_drift     $PY scripts/03e_temporal.py drift --out "$O" --history-git "$D/legalize-kr.git"
 stage 06_collect    $PY scripts/06_conflicts.py collect --out "$O"
 stage 07_dashboard  $PY scripts/07_visualize.py dashboard --out "$O" --html "$O/viz/dashboard.html"
