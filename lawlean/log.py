@@ -168,3 +168,60 @@ def count_files(root, pattern: str) -> int:
     """문서 파일 수를 미리 세어 진행 막대의 분모로 쓴다."""
     from pathlib import Path as _P
     return sum(1 for _ in _P(root).rglob(pattern))
+
+
+_ANSI = __import__("re").compile(r"\x1b\[[0-9;?]*[A-Za-z]")
+
+
+class _Tee:
+    """Console stream that also writes a plain-text copy: carriage-return redraws (progress bars) keep only
+    the final state of the line, ANSI codes are dropped. 콘솔 출력을 그대로 두고 로그 파일에 평문 사본을 남긴다."""
+
+    def __init__(self, stream, fh) -> None:
+        self._s, self._fh, self._line = stream, fh, ""
+
+    def write(self, text: str) -> int:
+        self._s.write(text)
+        if self._fh.closed:
+            return len(text)
+        for ch in _ANSI.sub("", text):
+            if ch == "\r":
+                self._line = ""
+            elif ch == "\n":
+                self._fh.write(self._line.rstrip() + "\n")
+                self._line = ""
+            else:
+                self._line += ch
+        self._fh.flush()
+        return len(text)
+
+    def flush(self) -> None:
+        self._s.flush()
+        if not self._fh.closed:
+            self._fh.flush()
+
+    def finish(self) -> None:
+        if self._line.strip():
+            self._fh.write(self._line.rstrip() + "\n")
+        self._line = ""
+        if not self._fh.closed:
+            self._fh.flush()
+
+    def __getattr__(self, name):  # isatty, fileno, encoding … from the real console
+        return getattr(self._s, name)
+
+
+def tee_to(path) -> None:
+    """Copy stdout and stderr (progress summaries, tables, warnings, tracebacks) into `path` from now on."""
+    import atexit
+    from pathlib import Path
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    fh = open(path, "a", encoding="utf-8")
+    out, err = _Tee(sys.stdout, fh), _Tee(sys.stderr, fh)
+    sys.stdout, sys.stderr = out, err
+
+    def _close() -> None:
+        out.finish(); err.finish()
+        sys.stdout, sys.stderr = out._s, err._s  # restore the console before closing the file
+        fh.close()
+    atexit.register(_close)

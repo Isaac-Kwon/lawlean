@@ -130,8 +130,15 @@ def main() -> None:
     ap.add_argument("--corpus-jobs", type=int, default=0,
                     help="전체 코퍼스 요청 수 (예상 소요 시간 계산용, 0 이면 units 에서 조 수를 셈)")
     log.add_args(ap)
+    ap.add_argument("--no-log", action="store_true", help="don't write out/bench/bench_<stamp>.log (로그 파일 끄기)")
     args = ap.parse_args()
     log.setup(args)
+    stamp = dt.datetime.now().strftime("%Y%m%d_%H%M%S")  # one stamp for log, raw dir, csv and md
+    log_path = args.out / "bench" / f"bench_{stamp}.log"
+    if not args.no_log:
+        log.tee_to(log_path)
+        print(f"log → {log_path}", file=sys.stderr, flush=True)
+        print("command: " + " ".join(sys.argv), file=sys.stderr, flush=True)
 
     client = Ollama(args.host, args.model, backend=args.backend, max_tokens=args.max_tokens)
     try:
@@ -169,7 +176,7 @@ def main() -> None:
         jobs = [jobs[int(i * step)] for i in range(n)]
     else:
         jobs = (jobs * (n // len(jobs) + 1))[:n]
-    raw_dir = args.out / "bench" / ("raw_" + dt.datetime.now().strftime("%Y%m%d_%H%M%S"))
+    raw_dir = args.out / "bench" / f"raw_{stamp}"
     raw_dir.mkdir(parents=True, exist_ok=True)
     system = (batch.PROMPTS / "system_base.md").read_text(encoding="utf-8")
     schema = json.loads((batch.PROMPTS / "schemas" / f"{args.task}.json").read_text(encoding="utf-8"))
@@ -282,7 +289,6 @@ def main() -> None:
             total = sum(1 for ln in fh if '"kind": "article"' in ln)
     d = args.out / "bench"
     d.mkdir(parents=True, exist_ok=True)
-    stamp = dt.datetime.now().strftime("%Y%m%d_%H%M%S")
     with (d / f"bench_{stamp}.csv").open("w", newline="", encoding="utf-8") as fh:
         wr = csv.DictWriter(fh, fieldnames=sorted({k for r in rows for k in r}, key=lambda k: list(rows[-1]).index(k) if k in rows[-1] else 99))
         wr.writeheader(); wr.writerows(rows)
@@ -366,6 +372,7 @@ def main() -> None:
                "Pick think on/off by quality, not speed: compare the raw outputs of the same articles."]
     (d / f"bench_{stamp}.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print("\n".join(md))
+    print(f"\nreport → {d / f'bench_{stamp}.md'}" + ("" if args.no_log else f"\nlog → {log_path}"), file=sys.stderr, flush=True)
 
 
 if __name__ == "__main__":
