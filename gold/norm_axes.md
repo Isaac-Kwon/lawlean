@@ -68,7 +68,7 @@ to_class
 Isaac (2026-12-09): label both readings ("둘 다 해야").
 
 ### 4a. target: the verb's direct object / 동사의 직접 목적어
-`tgt` = what the act in `act` is done to, as written (shortest noun phrase, no conditions): 알려야 한다 → 알릴 사항 (수집 출처, 유출 항목); 동의를 받아야 → 동의; 위촉한다 → 위원; 과징금을 부과 → 과징금; 공개 → 공개 대상 (평가 결과, 처리방침). No verb object (…가 된다, 제척된다, 적용하지 아니한다, 효력을 잃는다) → the thing the effect falls on (위원, 이 규정, 결정). Delegation → the delegated matter.
+`tgt` = what the act in `act` is done to, as written (shortest noun phrase, no conditions): 알려야 한다 → 알릴 사항 (수집 출처, 유출 항목); 동의를 받아야 → 동의; 위촉한다 → 위원; 과징금을 부과 → 과징금; 공개 → 공개 대상 (평가 결과, 처리방침). No verb object (…가 된다, 제척된다, 적용하지 아니한다, 효력을 잃는다) → the thing the effect falls on (위원, 이 규정, 결정). Delegation → the delegated matter, classed by what is delegated, not as rule (Isaac 2026-12-09: 위임 내용이 절차면 절차): …의 방법·절차·기한 → proceeding; 산정기준 → money; 조직·자격 → body. 위임 대상은 위임하는 내용의 유형으로 분류한다.
 `tgt_class`: the classes of 4b plus `person` (a person or body acted on: 위원을 위촉, 공무원에게 구상, 당사자에게 제시 → the thing handed over is the target; the person only when the act is done to the person).
 
 ### 4b. object: subject matter the norm regulates / 규율 주제
