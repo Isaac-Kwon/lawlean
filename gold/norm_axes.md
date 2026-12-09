@@ -63,22 +63,34 @@ to_class
 | mixed | 서로 다른 class 가 나열될 때 (국가·지자체·단체·정보주체가 신청) |
 | none | 수범자 없음 |
 
-## 4. object: what the norm is about / 규율 대상
+## 4. object: two readings / 대상 (두 가지)
 
-`obj` = normalized noun: the law's defined term if one fits (개인정보, 가명정보, 고유식별정보, 민감정보, 개인정보파일, 개인정보 처리방침, 영상정보처리기기, 보호위원회 …), else the shortest canonical noun phrase in the text (분쟁조정, 집단분쟁조정, 과징금, 배상금, 배상신청, 위원, 기본계획, 인증 …). No conditions, no verbs.
+Isaac (2026-12-09): label both readings ("둘 다 해야").
 
-`obj_class`
+### 4a. target: the verb's direct object / 동사의 직접 목적어
+`tgt` = what the act in `act` is done to, as written (shortest noun phrase, no conditions): 알려야 한다 → 알릴 사항 (수집 출처, 유출 항목); 동의를 받아야 → 동의; 위촉한다 → 위원; 과징금을 부과 → 과징금; 공개 → 공개 대상 (평가 결과, 처리방침). No verb object (…가 된다, 제척된다, 적용하지 아니한다, 효력을 잃는다) → the thing the effect falls on (위원, 이 규정, 결정). Delegation → the delegated matter.
+`tgt_class`: the classes of 4b plus `person` (a person or body acted on: 위원을 위촉, 공무원에게 구상, 당사자에게 제시 → the thing handed over is the target; the person only when the act is done to the person).
+
+### 4b. object: subject matter the norm regulates / 규율 주제
+`obj` = what the provision is about in the law's scheme: the law's defined term if one fits (개인정보, 가명정보, 고유식별정보, 민감정보, 개인정보파일, 개인정보 처리방침, 영상정보처리기기, 보호위원회 …), else the shortest canonical noun (분쟁조정, 과징금, 배상금, 배상신청, 위원, 기본계획, 인증 …). Usually shared by the norms of one paragraph.
+
+`obj_class` / `tgt_class`
 | class | 뜻 |
 |---|---|
 | personal_data | 개인정보와 그 하위 유형 (가명정보, 고유식별정보, 민감정보, 영상) |
-| record | 문서·계획·방침·보고서·신청서·결정서·파일 |
-| body | 기관·위원회·직위·위원 (organization 의 대상) |
+| record | 문서·계획·방침·보고서·신청서·결정서·파일, 알릴 사항·공개 내용 같은 정보 내용 |
+| body | 기관·위원회·직위 (organization 의 대상) |
+| person | 사람·기관이 행위를 직접 받는 경우 (tgt 만) |
 | proceeding | 신청·사건·조정·소송·심의·재심 |
 | money | 과징금·배상금·가산금·비용·이자 |
 | measure | 감독·집행 처분 (명령, 권고, 인증, 평가, 조사) |
-| right | 권리·청구권 자체 (열람권, 전송요구) |
+| right | 권리·청구권 자체 (열람권, 전송요구, 동의) |
 | rule | 법령·규정·적용 관계 (scope, delegation, definition) |
-| act | 그 밖의 행위 자체 (영상 촬영, 영업양도, 결합) |
+| act | 그 밖의 행위 자체 (영상 촬영, 영업양도, 결합, 개선조치) |
+
+Example 제34조①1호: tgt "유출등이 된 개인정보의 항목" record, obj "개인정보" personal_data. 제40조③: tgt "위촉위원" person, obj "분쟁조정위원회" body.
+
+Compact fields: `tgt`, `tgt_class` (optional `tgt2`), `obj`, `obj_class` (optional `obj2`). Expanded: `target`, `target_class`, `object`, `object_class`.
 
 ## 5. Scores
 
@@ -95,6 +107,7 @@ Expanded (irfmt): `role`, `role_score`, `addressee`, `addressee_class`, `object`
 - role → v2 category group: purpose, principle, definition, scope → same; establishment, composition, competence → organization; conduct, entitlement, liability → substantive; procedure, supervision, sanction_criminal, sanction_admin, transitional, effective_date → same; delegation → not counted; other → other.
 - Paragraph category = the group with the most norms in the paragraph (ties → the paragraph's first norm). Only delegation → the group of what it delegates (from object), else other.
 - Article category = same rule over the article's norms; the article also keeps a **role profile** (counts per role) and the paragraph categories. Deleted article/paragraph → deleted.
+- No exceptions to the majority rule (Isaac 2026-12-09: 28조의9 and 28조의12 derive to procedure and stay so).
 - Mixed articles show up as a profile with several groups instead of one forced label; `category_parts` (gold, 2026-12-09) becomes the derived paragraph categories.
 
 ## 7. Mapping from current gold
@@ -104,4 +117,4 @@ Expanded (irfmt): `role`, `role_score`, `addressee`, `addressee_class`, `object`
 
 ## 8. Scoring
 
-Per-slot accuracy (strict + lenient) for role, kind, to_class, obj_class; exact-match (after normalization) F1 for `to` and `obj`; derived article/paragraph category accuracy as before.
+Per-slot accuracy (strict + lenient) for role, kind, to_class, tgt_class, obj_class; exact-match (after normalization) F1 for `to`, `tgt` and `obj`; derived article/paragraph category accuracy as before.
