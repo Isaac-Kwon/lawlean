@@ -1,2 +1,3 @@
 PyYAML>=6
+# 선택: tqdm (진행 막대가 tqdm 으로 바뀜, 없으면 내장 막대)
 # 선택: pytest (tests/)

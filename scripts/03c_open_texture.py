@@ -25,6 +25,11 @@ import json
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from lawlean import log  # noqa: E402
 
 PHRASES = {
     "evaluative": ["정당한 사유", "정당한 이유", "부득이한 사유", "부득이한 경우", "현저히", "현저한", "중대한 과실",
@@ -41,7 +46,9 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--corpus", action="append", choices=list(FILES), default=[])
+    log.add_args(ap)
     args = ap.parse_args()
+    log.setup(args)
     corpora = args.corpus or list(FILES)
     od = args.out / "open_texture"
     od.mkdir(exist_ok=True)
@@ -75,7 +82,7 @@ def main() -> None:
             path = args.out / FILES[corpus]
             if not path.exists():
                 continue
-            for line in path.open(encoding="utf-8"):
+            for line in log.track(path.open(encoding="utf-8"), desc=f"불확정 개념 {corpus}", unit="줄"):
                 if not pat.search(line):
                     continue
                 u = json.loads(line)
@@ -89,6 +96,7 @@ def main() -> None:
                     fh.write(json.dumps({"id": f"OT:{phrase}@{u['uid']}", "phrase": phrase, "category": cat,
                                          "corpus": corpus, "unit": u["uid"], "doc": u["law_uid"], "lean": lean,
                                          "precedents": precs[:20]}, ensure_ascii=False) + "\n")
+                    log.say(3, f"  {u['uid']} '{phrase}' ({cat})" + (f" 판례 {len(precs)}" if precs else ""))
                     counts[(corpus, phrase)] += 1
                     with_prec[(corpus, phrase)] += bool(precs)
                     n += 1

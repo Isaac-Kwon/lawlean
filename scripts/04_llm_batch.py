@@ -36,6 +36,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from lawlean import log  # noqa: E402
 from lawlean.ids import normalize_title  # noqa: E402
 from lawlean.ollama import Ollama, OllamaError  # noqa: E402
 from lawlean.store import Store, precedent_packet  # noqa: E402
@@ -125,6 +126,37 @@ def build_jobs(task: str, store: Store, law: str, articles_filter: set[str] | No
             yield art_uid, tmpl.replace("{packet}", packet)
 
 
+def summarize(task: str, rec: dict) -> str:
+    """-vv 용 한 줄 요약: 결과 하나가 어떻게 해석됐는지."""
+    key = rec["key"]
+    if not rec.get("ok"):
+        return f"✗ {key}: {rec.get('error', '')[:120]}"
+    r = rec.get("result") or {}
+    meta = rec.get("meta") or {}
+    sec = meta.get("elapsed")
+    t = f" ({sec:.1f}s)" if sec else ""
+    if task == "classify":
+        return f"✓ {key}: {r.get('category')}{t}"
+    if task == "ir":
+        norms = r.get("norms") or []
+        kinds = [n.get("kind", "?") for n in norms if isinstance(n, dict)]
+        ot = len(r.get("open_texture") or [])
+        return f"✓ {key}: [{r.get('category')}] 규범 {len(norms)}개 {kinds}" + (f", 불확정개념 {ot}" if ot else "") + t
+    if task == "refcheck":
+        ds = r.get("decisions") or []
+        bad = [f"{x.get('surface')}→{x.get('target')}" for x in ds if isinstance(x, dict) and x.get("broken")]
+        return f"✓ {key}: 참조 {len(ds)}개, 깨짐 {len(bad)}개 {bad[:3]}{t}"
+    if task == "lean":
+        code = r.get("lean_code") or ""
+        names = [ln.split()[1] for ln in code.splitlines() if ln.startswith(("def ", "theorem ", "structure "))][:4]
+        return f"✓ {key}: Lean {len(code.splitlines())}줄 {names}{t}"
+    if task == "holding":
+        hs = r.get("holdings") or []
+        cs = [h.get("concept", "") for h in hs if isinstance(h, dict)][:3]
+        return f"✓ {key}: 판시 {len(hs)}개 {cs}{t}"
+    return f"✓ {key}{t}"
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True, type=Path)
@@ -144,7 +176,9 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--dry-run", action="store_true", help="호출 없이 프롬프트를 llm/_dry/ 에 저장")
     ap.add_argument("--ping", action="store_true", help="서버 연결과 모델 목록만 확인")
+    log.add_args(ap)
     args = ap.parse_args()
+    log.setup(args)
 
     client = Ollama(args.host, args.model, args.num_ctx)
     if args.ping:
@@ -177,7 +211,8 @@ def main() -> None:
     total = 0
     progress = {"task": args.task, "docs_total": len(laws), "docs_done": 0, "jobs_run": 0,
                 "shard": args.shard, "model": client.model}
-    for law in laws:
+    many = len(laws) > 1
+    for law in (log.track(laws, desc=f"{args.task} 문서", unit="문서") if many else laws):
         path = outdir / f"{law}.{'md' if args.dry_run else 'jsonl'}"
         jobs = list(build_jobs(args.task, store, law, art_filter, args.skip_deleted))
         if args.limit:
@@ -187,15 +222,20 @@ def main() -> None:
                 fh.write(f"<!-- SYSTEM -->\n{system}\n")
                 for key, prompt in jobs:
                     fh.write(f"\n\n<!-- ===== {key} ===== -->\n{prompt}\n")
-            print(f"[dry] {law}: {len(jobs)}건 → {path}")
+            log.say(2, f"[dry] {law}: {len(jobs)}건 → {path}")
             continue
         done = load_done(path)
         jobs = [(k, p) for k, p in jobs if k not in done]
-        print(f"{law} {store.laws[law]['title']}: {len(jobs)}건 (완료 {len(done)})", flush=True)
+        title = (store.laws.get(law) or {}).get("title", "")
+        log.say(2, f"[{args.task}] {law} {title}: {len(jobs)}건 (완료 {len(done)})")
         lock = threading.Lock()
         with path.open("a", encoding="utf-8") as fh, ThreadPoolExecutor(args.workers) as ex:
             futs = {ex.submit(client.chat_json, system, p, schema, 0.0, 3, think): k for k, p in jobs}
-            for i, f in enumerate(as_completed(futs), 1):
+            prompts = dict(jobs)
+            it = as_completed(futs)
+            if not many:
+                it = log.track(it, total=len(jobs), desc=f"{args.task} {law}", unit="건")
+            for f in it:
                 key = futs[f]
                 try:
                     result, meta = f.result()
@@ -205,15 +245,18 @@ def main() -> None:
                 with lock:
                     fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
                     fh.flush()
-                if i % 20 == 0 or i == len(jobs):
-                    print(f"  {i}/{len(jobs)}", flush=True)
+                log.say(3, "  " + summarize(args.task, rec))
+                if log.LEVEL >= 4:
+                    log.say(4, f"----- 프롬프트 {key} -----\n{prompts[key]}")
+                    log.say(4, f"----- 결과 {key} -----\n" + json.dumps(rec, ensure_ascii=False, indent=1))
         total += len(jobs)
         progress["docs_done"] += 1
         progress["jobs_run"] += len(jobs)
         progress["last_doc"] = law
         if progress["docs_done"] % 10 == 0 or progress["docs_done"] == len(laws):
             (outdir / "_progress.json").write_text(json.dumps(progress, ensure_ascii=False), encoding="utf-8")
-    print(f"끝: {total}건")
+    if log.LEVEL >= 0:
+        print(f"끝: {total}건", file=sys.stderr)
 
 
 if __name__ == "__main__":

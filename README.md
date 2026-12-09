@@ -22,6 +22,32 @@ python scripts/05_lean_check.py --out out --lean-root lean --law L011357      # 
 python tests/test_refs.py
 ```
 
+## 전부 한 번에 (무인 실행)
+
+```bash
+git clone https://github.com/Isaac-Kwon/lawlean && cd lawlean
+pip install -r requirements.txt tqdm
+export OLLAMA_HOST=http://<tailscale-ip>:11434 LAWLEAN_MODEL=qwen4:latest WORKERS=4
+tmux new -s lawlean 'scripts/run_all.sh data out'     # 또는: nohup scripts/run_all.sh data out >/dev/null 2>&1 &
+```
+
+- 원본 clone → 01~03c 규칙 단계 → 시각화 → 04 LLM 배치까지 순서대로. 끊겨도 같은 명령으로 이어서 실행 (끝난 규칙 단계는 `out/.done/`, LLM 은 jsonl 에 있는 건 건너뜀).
+- 로그 `out/logs/run_all_*.log`, LLM 진행 `out/llm/<task>/_progress.json`. 옵션은 `scripts/run_all.sh` 머리말 참고 (`SKIP_LLM`, `SHARD`, `REDO`, `UPDATE`).
+- 디스크 약 30GB (원본 7GB + 산출물 17GB+), 메모리 16GB 이상 권장. 규칙 단계만 몇 시간, LLM 단계는 서버 속도에 따라 수일~수주.
+
+## 출력 수준 · 진행 막대
+
+모든 스크립트: `-q` 조용히, 기본은 진행 막대(경과<남은 시간, 속도), `-v` 문서마다, `-vv` 해석(참조 해소·LLM 결과)마다 한 줄, `-vvv` 프롬프트와 JSON 원문까지. 환경변수 `LAWLEAN_VERBOSE=0..4` 로도 지정.
+
+## 시각화
+
+```bash
+python scripts/07_visualize.py ego --out out --unit L011357.A15 --depth 1 --html out/viz/pipa15.html   # 조문 중심 관계망
+python scripts/07_visualize.py laws --out out --top 150 --html out/viz/laws.html                       # 법령 인용망
+python scripts/07_visualize.py dashboard --out out --html out/viz/dashboard.html                       # 분석 요약 차트
+```
+관계망은 vis-network 를 CDN 에서 불러오므로 인터넷 되는 브라우저로 연다.
+
 ## 구성
 ```
 lawlean/   parse.py(마크다운 파서) ids.py(ID 규칙) refs.py(참조·정의 추출) graph.py(SCC)

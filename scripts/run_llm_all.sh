@@ -5,11 +5,11 @@
 set -euo pipefail
 O=${1:?out dir}; SH=${2:-0/1}; W=${WORKERS:-4}
 cd "$(dirname "$0")/.."
-python scripts/04_llm_batch.py --out "$O" --ping
+"${PYTHON:-python3}" scripts/04_llm_batch.py --out "$O" --ping
 for t in classify refcheck ir lean; do
-  python scripts/04_llm_batch.py --out "$O" --task $t --all --corpus law --skip-deleted --shard "$SH" --workers "$W"
+  "${PYTHON:-python3}" scripts/04_llm_batch.py --out "$O" --task $t --all --corpus law --skip-deleted --shard "$SH" --workers "$W"
 done
-python scripts/04_llm_batch.py --out "$O" --task holding --all --corpus precedent --shard "$SH" --workers "$W"
+"${PYTHON:-python3}" scripts/04_llm_batch.py --out "$O" --task holding --all --corpus precedent --shard "$SH" --workers "$W"
 for c in admrule ordinance; do
-  python scripts/04_llm_batch.py --out "$O" --task classify --all --corpus $c --skip-deleted --shard "$SH" --workers "$W"
+  "${PYTHON:-python3}" scripts/04_llm_batch.py --out "$O" --task classify --all --corpus $c --skip-deleted --shard "$SH" --workers "$W"
 done

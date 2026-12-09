@@ -29,6 +29,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from lawlean import log  # noqa: E402
+
 from lawlean.graph import dependency_order  # noqa: E402
 from lawlean.ids import law_uid, make_uid, normalize_title  # noqa: E402
 from lawlean.refs import Ctx, iter_definitions, iter_refs  # noqa: E402
@@ -79,7 +81,9 @@ def main() -> None:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--aliases", type=Path, help="구 법령명→법령ID JSON (개명 법령 보정)")
     ap.add_argument("--max-term-uses", type=int, default=200000, help="법령당 term_uses 상한 (안전장치)")
+    log.add_args(ap)
     args = ap.parse_args()
+    log.setup(args)
     out = args.out
 
     laws = load_laws(out)
@@ -128,7 +132,8 @@ def main() -> None:
     law_edge_count: Counter = Counter()
     law_deps: dict[str, set] = defaultdict(set)
 
-    for l in laws:
+    for l in log.track(laws, desc="법령 관계도"):
+        log.say(2, f"[관계도] {l['uid']} {l['title']}")
         doc = json.loads((out / "parsed" / f"{l['uid']}.json").read_text(encoding="utf-8"))
         parent = by_uid.get(l.get("parent_uid") or "")
         root = by_uid.get(l.get("law_uid_root") or "")
@@ -195,6 +200,7 @@ def main() -> None:
                     else:
                         e.update(negated=r.extra.get("negated"))
                         stats["mutatis"] += 1
+                    log.say(3, f"  {e['src']} \"{e['surface']}\" → {e.get('dst') or e.get('dst_law') or '?'} ({e['kind']}/{e['via']})")
                     edges_f.write(json.dumps(e, ensure_ascii=False) + "\n")
 
                 for d in iter_definitions(text):

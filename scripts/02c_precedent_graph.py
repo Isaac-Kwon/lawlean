@@ -29,6 +29,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from lawlean import log  # noqa: E402
+
 from lawlean.history import History  # noqa: E402
 from lawlean.ids import label_ko, make_uid, normalize_title  # noqa: E402
 from lawlean.precedent_refs import parse_ref_articles, parse_ref_cases  # noqa: E402
@@ -46,7 +48,9 @@ def main() -> None:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--history-git", required=True, type=Path)
     ap.add_argument("--limit", type=int, default=0)
+    log.add_args(ap)
     args = ap.parse_args()
+    log.setup(args)
     out = args.out
     vdir = out / "versions"
     (vdir / "parsed").mkdir(parents=True, exist_ok=True)
@@ -134,7 +138,8 @@ def main() -> None:
         amb = len(cands) > 1 and score(cands[0]) == score(cands[1])
         return cands[0], amb
 
-    for n, p in enumerate(precs, 1):
+    for n, p in enumerate(log.track(precs, desc="판례"), 1):
+        log.say(2, f"[판례] {p['uid']} {p['court']} {p['decided']} {p['case_no']}")
         doc = json.loads((out / "parsed" / f"{p['uid']}.json").read_text(encoding="utf-8"))
         holdings = {h for h, _ in doc["holdings"]}
         decided = p["decided"] or "9999-12-31"
@@ -181,6 +186,7 @@ def main() -> None:
                     tgt = make_uid(base, parts) if parts else base
                     stats["ref_missing_unit"] += 1
                 e["dst"] = tgt
+                log.say(3, f"  {src} \"{e['surface']}\" → {tgt}" + (" (옛 판본)" if "@" in tgt else ""))
                 stats["ref_resolved"] += 1
                 edges_f.write(json.dumps(e, ensure_ascii=False) + "\n")
 

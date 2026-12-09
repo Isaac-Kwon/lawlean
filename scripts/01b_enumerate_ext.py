@@ -23,6 +23,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from lawlean import log  # noqa: E402
+
 from lawlean.corpora import ADAPTERS  # noqa: E402
 from lawlean.ids import label_ko, make_uid  # noqa: E402
 
@@ -48,7 +50,9 @@ def main() -> None:
     ap.add_argument("--repo", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--limit", type=int, default=0)
+    log.add_args(ap)
     args = ap.parse_args()
+    log.setup(args)
     out = args.out
     (out / "parsed").mkdir(parents=True, exist_ok=True)
     docs_f = (out / f"docs_{args.corpus}.jsonl").open("w", encoding="utf-8")
@@ -56,7 +60,7 @@ def main() -> None:
     rep = Counter()
     seen: Counter = Counter()
     errors = []
-    for i, it in enumerate(ADAPTERS[args.corpus](args.repo)):
+    for i, it in enumerate(log.track(ADAPTERS[args.corpus](args.repo), desc=args.corpus)):
         if args.limit and i >= args.limit:
             break
         try:
@@ -65,6 +69,7 @@ def main() -> None:
             errors.append(repr(e))
             continue
         uid = info["uid"]
+        log.say(2, f"[열거] {uid} {info.get('title')}")
         seen[uid] += 1
         if seen[uid] > 1:  # 같은 ID 중복 (원천 문제) → 접미로 구분
             uid = info["uid"] = f"{uid}_{seen[uid]}"

@@ -7,15 +7,15 @@
 set -euo pipefail
 D=${1:?data dir}; O=${2:?out dir}
 cd "$(dirname "$0")/.."
-python scripts/01_enumerate.py   --repo "$D/legalize-kr" --out "$O"
+"${PYTHON:-python3}" scripts/01_enumerate.py   --repo "$D/legalize-kr" --out "$O"
 for c in admrule ordinance precedent; do
-  python scripts/01b_enumerate_ext.py --corpus $c --repo "$D/$c-kr" --out "$O"
+  "${PYTHON:-python3}" scripts/01b_enumerate_ext.py --corpus $c --repo "$D/$c-kr" --out "$O"
 done
-python scripts/02a_alias_table.py --out "$O"
-python scripts/02_build_graph.py  --out "$O"
-python scripts/02b_ext_graph.py   --out "$O" --corpus admrule
-python scripts/02b_ext_graph.py   --out "$O" --corpus ordinance
-python scripts/02c_precedent_graph.py --out "$O" --history-git "$D/legalize-kr.git"
-python scripts/03_analyses.py     --out "$O"
-python scripts/03b_ext_analyses.py --out "$O"
-python scripts/03c_open_texture.py --out "$O"
+"${PYTHON:-python3}" scripts/02a_alias_table.py --out "$O"
+"${PYTHON:-python3}" scripts/02_build_graph.py  --out "$O"
+"${PYTHON:-python3}" scripts/02b_ext_graph.py   --out "$O" --corpus admrule
+"${PYTHON:-python3}" scripts/02b_ext_graph.py   --out "$O" --corpus ordinance
+"${PYTHON:-python3}" scripts/02c_precedent_graph.py --out "$O" --history-git "$D/legalize-kr.git"
+"${PYTHON:-python3}" scripts/03_analyses.py     --out "$O"
+"${PYTHON:-python3}" scripts/03b_ext_analyses.py --out "$O"
+"${PYTHON:-python3}" scripts/03c_open_texture.py --out "$O"

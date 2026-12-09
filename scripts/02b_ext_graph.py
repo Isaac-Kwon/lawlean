@@ -27,6 +27,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from lawlean import log  # noqa: E402
+
 from lawlean.ids import make_uid, normalize_title  # noqa: E402
 from lawlean.refs import Ctx, expand_aliases, iter_definitions, iter_refs, scan_aliases  # noqa: E402
 
@@ -55,7 +57,9 @@ def main() -> None:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--corpus", required=True, choices=["admrule", "ordinance"])
     ap.add_argument("--limit", type=int, default=0)
+    log.add_args(ap)
     args = ap.parse_args()
+    log.setup(args)
     out, corpus = args.out, args.corpus
 
     # --- 이름 색인 ---
@@ -124,7 +128,8 @@ def main() -> None:
     terms_f = (out / f"terms_{corpus}.jsonl").open("w", encoding="utf-8")
     uses_f = (out / f"term_uses_{corpus}.jsonl").open("w", encoding="utf-8")
 
-    for n_doc, d in enumerate(docs, 1):
+    for n_doc, d in enumerate(log.track(docs, desc=corpus), 1):
+        log.say(2, f"[관계도] {d['uid']} {d['title']}")
         doc = json.loads((out / "parsed" / f"{d['uid']}.json").read_text(encoding="utf-8"))
         resolve = make_resolver(d)
         full = "\n".join(n["text"] for a in doc["articles"] for n, *_ in walk(d["uid"], a))
@@ -172,6 +177,7 @@ def main() -> None:
                         e.update(dst_law=d["uid"], **r.extra)
                     else:
                         e.update(negated=r.extra.get("negated"))
+                    log.say(3, f"  {e['src']} \"{e['surface']}\" → {e.get('dst') or '?'} ({e['kind']})")
                     edges_f.write(json.dumps(e, ensure_ascii=False) + "\n")
                 for df in iter_definitions(node["text"]):
                     t = {"id": f"{d['uid']}#{df['term']}", "term": df["term"], "law_uid": d["uid"], "defined_in": uid,

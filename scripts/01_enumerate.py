@@ -22,6 +22,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from lawlean import log  # noqa: E402
+
 from lawlean.ids import label_ko, law_uid, make_uid, normalize_title  # noqa: E402
 from lawlean.parse import parse_file  # noqa: E402
 
@@ -78,7 +80,9 @@ def main() -> None:
     ap.add_argument("--repo", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--only", action="append", default=[], help="kr/ 아래 디렉터리 이름 (반복 가능)")
+    log.add_args(ap)
     args = ap.parse_args()
+    log.setup(args)
 
     root = args.repo / "kr"
     dirs = [root / d for d in args.only] if args.only else sorted(p for p in root.iterdir() if p.is_dir())
@@ -89,7 +93,7 @@ def main() -> None:
     report: dict = {"files": 0, "errors": [], "order_issues": {}, "empty_articles": 0, "kinds": Counter()}
     units_f = (args.out / "units.jsonl").open("w", encoding="utf-8")
 
-    for d in dirs:
+    for d in log.track(dirs, desc="법령 디렉터리", unit="개"):
         for f in sorted(d.glob("*.md")):
             report["files"] += 1
             try:
@@ -98,6 +102,7 @@ def main() -> None:
                 report["errors"].append({"file": str(f), "error": repr(e)})
                 continue
             meta = doc["meta"]
+            log.say(2, f"[열거] {meta.get('제목')} 조문 {len(doc['articles'])}")
             law_id = str(meta.get("법령ID", "")).strip()
             if not law_id:
                 report["errors"].append({"file": str(f), "error": "법령ID 없음"})
