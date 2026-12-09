@@ -58,6 +58,6 @@ python tests/test_refs.py
 ## 이 문서 사이트를 로컬에서 보기
 
 ```bash
-pip install mkdocs-material
+pip install -r website/requirements.txt
 cd website && mkdocs serve     # http://127.0.0.1:8000
 ```
