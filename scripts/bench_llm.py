@@ -53,7 +53,8 @@ def pct(xs: list[float], q: float) -> float:
 
 
 def run(client: Ollama, system: str, schema: dict, jobs: list, workers: int, think: bool,
-        results: dict, metas: dict, num_ctx: int | None = None, tok_ratio: float = 1.0) -> dict:
+        results: dict, metas: dict, num_ctx: int | None = None, tok_ratio: float = 1.0,
+        task_name: str = "ir", store_ref=None) -> dict:
     """Send every job with `workers` concurrent requests. Throughput is reported two ways:
     overall (includes the tail where fewer than `workers` requests are left) and steady-state
     (up to the moment only `workers` requests remain), which is what a long corpus run sees."""
@@ -72,7 +73,9 @@ def run(client: Ollama, system: str, schema: dict, jobs: list, workers: int, thi
             key = futs[f]
             done_t.append(time.time() - t0)
             try:
-                res, meta = f.result()
+                raw, meta = f.result()
+                meta["schema_err_raw"] = bool(em.schema_errors(raw, schema))
+                res = batch.finish_result(task_name, key, raw, store_ref)
                 results.setdefault(key, res)
                 metas.setdefault(key, meta)
                 lat.append(meta.get("elapsed") or 0)
@@ -187,7 +190,7 @@ def main() -> None:
     for think, w in settings:
             results: dict = {}
             metas: dict = {}
-            r = run(client, system, schema, jobs, w, think, results, metas, bench_ctx, tok_ratio)
+            r = run(client, system, schema, jobs, w, think, results, metas, bench_ctx, tok_ratio, args.task, store)
             r["repeat"] = (think, w) in seen_settings
             seen_settings.add((think, w))
             tag = f"w{w}_think{'on' if think else 'off'}" + ("_repeat" if r["repeat"] else "")
@@ -198,7 +201,11 @@ def main() -> None:
                 bad = em.lang_mix(v, prompts[k] + system)
                 if bad and len(mix_examples) < 12:
                     mix_examples.append(f"- {tag} {k}: `{''.join(sorted(set(bad)))[:20]}` in “{em.mix_context(v, bad)[:80]}”")
-            ms = [em.score_one(args.task, k, v, prompts[k], schema, store) for k, v in results.items()]
+            ms = [em.score_one(args.task, k, v, prompts[k], None, store) for k, v in results.items()]
+            for m_, k in zip(ms, results):
+                m_["schema_err"] = bool((metas.get(k) or {}).get("schema_err_raw"))
+                if args.task == "ir":
+                    m_["slot_ok"] = bool(v.get("slots_ok", True)) if isinstance(v := results[k], dict) else False
             r.update(em.mean_metrics(ms))
             sig = {k: em.signature(args.task, v) for k, v in results.items()}
             if ref_sig is None:
@@ -268,7 +275,7 @@ def main() -> None:
            "  and prompt_eval_count then counts only the rest. A cached share near 0% means the prefix is not being reused.",
            "- stopped at length limit: answers cut by num_predict (= num_ctx − prompt). Non-zero → raise LAWLEAN_OUT_RESERVE."]
     acols = sorted({k for r in rows for k in r if k.startswith("agree_")})
-    qcols = ["schema_err", "lang_mix", "bad_id", "bad_source", "ref_recall", "ref_precision", "agree"] + acols
+    qcols = ["schema_err", "slot_ok", "lang_mix", "bad_id", "bad_source", "ref_recall", "ref_precision", "agree"] + acols
     gcols = sorted({k for r in rows for k in r if k.startswith("gold_") and k != "gold_n"})
     md += ["", "## Accuracy / 정확도 (automatic" + (f" + gold {rows[0]['gold_n']}" if gcols else ", no gold") + ")", "",
            "| workers | think | " + " | ".join(qcols + gcols) + " |", "|---|---|" + "---|" * len(qcols + gcols)]

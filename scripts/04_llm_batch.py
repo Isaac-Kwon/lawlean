@@ -53,6 +53,7 @@ sys.path.insert(0, str(ROOT))
 
 from lawlean import log  # noqa: E402
 from lawlean.ids import normalize_title  # noqa: E402
+from lawlean import irfmt, slots as slots_mod  # noqa: E402
 from lawlean.ollama import Ollama, OllamaError, ctx_bucket, est_tokens, output_reserve  # noqa: E402
 from lawlean.store import Store, precedent_packet  # noqa: E402
 
@@ -96,6 +97,16 @@ def ordered_docs(store: Store, corpus: str) -> list[str]:
     else:
         docs.sort()
     return docs
+
+
+SLOTS: dict[str, list] = {}  # ir: article uid → slots (to expand the compact answer)
+
+
+def finish_result(task: str, key: str, result: dict, store) -> dict:
+    """ir answers come back compact; expand to the full IR format (lawlean/irfmt.py)."""
+    if task == "ir" and isinstance(result, dict):
+        return irfmt.expand(key, result, SLOTS.get(key, []), store.unit_text)
+    return result
 
 
 def build_jobs(task: str, store: Store, law: str, articles_filter: set[str] | None, skip_deleted: bool):
@@ -144,6 +155,10 @@ def build_jobs(task: str, store: Store, law: str, articles_filter: set[str] | No
         if skip_deleted and art["deleted"]:
             continue
         packet = store.article_packet(law, art_uid, art)
+        if task == "ir":  # deterministic norm segmentation: the model fills one norm per slot
+            sl = slots_mod.article_slots(store.base(law), art)
+            SLOTS[art_uid] = sl
+            packet += "\n" + slots_mod.render(sl)
         if task == "refcheck":
             targets = [e for e in store.edges_from(art_uid)
                        if e["kind"] == "ref" and (e.get("ambiguous") or e.get("dst_missing") or not e.get("dst"))]
@@ -293,7 +308,7 @@ def main() -> None:
                 key = futs[f]
                 try:
                     result, meta = f.result()
-                    rec = {"key": key, "ok": True, "result": result, "meta": meta}
+                    rec = {"key": key, "ok": True, "result": finish_result(args.task, key, result, store), "meta": meta}
                 except OllamaError as e:
                     rec = {"key": key, "ok": False, "error": str(e)}
                 with lock:

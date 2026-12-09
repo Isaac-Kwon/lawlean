@@ -142,7 +142,7 @@ def mix_context(result: Any, bad: list[str]) -> str:
 # ---------- 한 결과 채점 ----------
 def score_one(task: str, key: str, result: dict, prompt: str, schema: dict, store) -> dict:
     m: dict[str, Any] = {}
-    m["schema_err"] = bool(schema_errors(result, schema))
+    m["schema_err"] = bool(schema_errors(result, schema)) if schema else False
     m["lang_mix"] = bool(lang_mix(result, prompt))
     ids = ids_in(result)
     if ids and store is not None:
@@ -165,7 +165,7 @@ def score_one(task: str, key: str, result: dict, prompt: str, schema: dict, stor
 
 def mean_metrics(ms: list[dict]) -> dict:
     out = {}
-    for k in ("schema_err", "lang_mix", "bad_id", "bad_source", "ref_recall", "ref_precision"):
+    for k in ("schema_err", "slot_ok", "lang_mix", "bad_id", "bad_source", "ref_recall", "ref_precision"):
         vals = [float(m[k]) for m in ms if k in m]
         out[k] = round(sum(vals) / len(vals), 3) if vals else None
     return out

@@ -161,12 +161,17 @@ An article becomes:
 - `definitions[]`: term, genus, differentia
 - `delegations[]`, `open_texture[]`, `primitives[]`, `issues[]`
 
+**Segmentation is decided by code, not by the model** (`lawlean/slots.py`): every sentence ending in "…다." is one slot, except provisos ("다만", attached to the previous slot as exceptions), the substitution sentence after 준용, list headers ("다음과 같다") and deleted units; 호/목 that are conditions are not slots; in sanction lists ("다음 각 호의 어느 하나에 해당하는 자") every 호 is a slot. The packet lists the slots and the model returns exactly one norm per slot. This removed most run-to-run disagreement (1 vs 5 vs 10 norms for the same article).
+조문을 몇 개의 규범으로 나눌지는 코드가 정한다 (문장 = 슬롯, 단서·준용 치환·목록 머리말 제외, 벌칙 목록은 호마다).
+
+**Compact answer format:** the model answers with short keys (`subj`, `act`, `cond`, `exc`, `pen`, `viol`, `defs`, `deleg`, `ot`, `prim`), omits empty fields, and refers to a whole 호/목 condition by its unit ID only. `lawlean/irfmt.py` expands this into the full format above before it is stored, so the lean task and the viewer are unchanged. Output tokens dominate run time, so this is the main speed lever. `issues` gets `slot_mismatch` and `slots_ok=false` when the model did not follow the slots.
+
 Conditions are an atom list plus a logic string rather than a recursive tree, because **local models' structured output (grammars) handles recursive schemas poorly [assumption]**. The logic string is checked by a parser before stage 5 (TODO).
 
 ### 4.4 Running the LLM / 서버 운용
 - **Connection:** `OLLAMA_HOST=http://<tailscale name or 100.x>:11434`, `LAWLEAN_MODEL=qwen4:latest` (default). The server must bind `OLLAMA_HOST=0.0.0.0` to be reachable over Tailscale. For vLLM/SGLang set `LAWLEAN_BACKEND=openai` (see `server/README.md`).
 - **Structured output:** a JSON Schema is passed as `format` (Ollama 0.5+) or `response_format` (OpenAI-compatible). Temperature is 0.
-- **Concurrency and context:** keep `--workers` at or below the server's `OLLAMA_NUM_PARALLEL`. `LAWLEAN_NUM_CTX` defaults to 16k; long articles (penalty and fine provisions) can exceed 8k tokens.
+- **Concurrency and context:** keep `--workers` at or below the server's `OLLAMA_NUM_PARALLEL`. num_ctx is set per law from its longest prompt (16k/32k/64k buckets, `LAWLEAN_NUM_CTX_MIN/MAX`), constant within a law so the model is not reloaded and the shared prompt prefix stays cached; `--num-ctx` forces one value.
 - **Results:** appended to a per-law jsonl. Keys that succeeded are skipped on rerun, so runs can resume.
 - **Thinking:** qwen4 supports it. Defaults are off for classify (throughput) and on for refcheck/ir/lean/conflict (accuracy); override with `--think on/off`. Only the final JSON is stored, not the thinking. Measure on pilot laws with `scripts/bench_llm.py` (speed and accuracy) and revisit the defaults **[assumption]**.
 

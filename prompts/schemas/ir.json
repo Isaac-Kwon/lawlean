@@ -1,19 +1,10 @@
 {
  "type": "object",
  "required": [
-  "article",
   "category",
-  "norms",
-  "definitions",
-  "delegations",
-  "open_texture",
-  "primitives",
-  "issues"
+  "norms"
  ],
  "properties": {
-  "article": {
-   "type": "string"
-  },
   "category": {
    "type": "string",
    "enum": [
@@ -47,19 +38,11 @@
    "items": {
     "type": "object",
     "required": [
-     "source",
-     "kind",
-     "subject",
-     "conditions",
-     "condition_logic",
-     "action",
-     "exceptions",
-     "overrides",
-     "refs",
-     "confidence"
+     "slot",
+     "kind"
     ],
     "properties": {
-     "source": {
+     "slot": {
       "type": "string"
      },
      "kind": {
@@ -80,34 +63,24 @@
        "declaration"
       ]
      },
-     "subject": {
-      "type": "object",
-      "required": [
-       "text"
-      ],
-      "properties": {
-       "text": {
-        "type": "string"
-       },
-       "term": {
-        "type": "string"
-       }
-      }
-     },
-     "counterparty": {
+     "subj": {
       "type": "string"
      },
-     "conditions": {
+     "act": {
+      "type": "string"
+     },
+     "cond": {
       "type": "array",
       "items": {
        "type": "object",
        "required": [
-        "id",
-        "text",
-        "refs"
+        "id"
        ],
        "properties": {
         "id": {
+         "type": "string"
+        },
+        "unit": {
          "type": "string"
         },
         "text": {
@@ -122,37 +95,21 @@
        }
       }
      },
-     "condition_logic": {
+     "logic": {
       "type": "string"
      },
-     "action": {
-      "type": "object",
-      "required": [
-       "text"
-      ],
-      "properties": {
-       "text": {
-        "type": "string"
-       },
-       "verb": {
-        "type": "string"
-       },
-       "object": {
-        "type": "string"
-       }
-      }
-     },
-     "exceptions": {
+     "exc": {
       "type": "array",
       "items": {
        "type": "object",
        "required": [
-        "id",
-        "text",
-        "refs"
+        "id"
        ],
        "properties": {
         "id": {
+         "type": "string"
+        },
+        "unit": {
          "type": "string"
         },
         "text": {
@@ -167,7 +124,7 @@
        }
       }
      },
-     "overrides": {
+     "over": {
       "type": "array",
       "items": {
        "type": "string"
@@ -182,48 +139,40 @@
      "time": {
       "type": "string"
      },
-     "sanction": {
-      "type": "object",
-      "properties": {
-       "penalty": {
-        "type": "string"
-       },
-       "for_violation_of": {
-        "type": "array",
-        "items": {
-         "type": "string"
-        }
-       }
+     "pen": {
+      "type": "string"
+     },
+     "viol": {
+      "type": "array",
+      "items": {
+       "type": "string"
       }
      },
-     "confidence": {
+     "conf": {
       "type": "number"
      }
     }
    }
   },
-  "definitions": {
+  "defs": {
    "type": "array",
    "items": {
     "type": "object",
     "required": [
-     "term",
-     "source",
-     "genus",
-     "differentia",
-     "refs"
+     "slot",
+     "term"
     ],
     "properties": {
-     "term": {
+     "slot": {
       "type": "string"
      },
-     "source": {
+     "term": {
       "type": "string"
      },
      "genus": {
       "type": "string"
      },
-     "differentia": {
+     "diff": {
       "type": "array",
       "items": {
        "type": "string"
@@ -244,20 +193,19 @@
     }
    }
   },
-  "delegations": {
+  "deleg": {
    "type": "array",
    "items": {
     "type": "object",
     "required": [
-     "source",
-     "instrument",
+     "unit",
      "what"
     ],
     "properties": {
-     "source": {
+     "unit": {
       "type": "string"
      },
-     "instrument": {
+     "inst": {
       "type": "string"
      },
      "what": {
@@ -269,13 +217,13 @@
     }
    }
   },
-  "open_texture": {
+  "ot": {
    "type": "array",
    "items": {
     "type": "string"
    }
   },
-  "primitives": {
+  "prim": {
    "type": "array",
    "items": {
     "type": "string"
