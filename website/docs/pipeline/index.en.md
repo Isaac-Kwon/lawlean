@@ -8,6 +8,7 @@ Lawlean covers four corpora from the legalize-kr family: **statutes** (legalize-
 |---|---|:-:|---|---|
 | 1 Enumerate statutes | `01_enumerate.py` | ✗ | `laws.jsonl`, `units.jsonl`, `parsed/` | [1. Enumeration](enumerate.md) |
 | 1b Enumerate other corpora | `01b_enumerate_ext.py --corpus admrule\|ordinance\|precedent` | ✗ | `docs_*.jsonl`, `units_*.jsonl` | [Other corpora](corpora.md) |
+| 1c Constitutional Court decisions | `01c_ccourt.py import\|fetch` | ✗ | `ccourt.jsonl` | [Law-specific problems](../lean/legal.md#ccourt) |
 | 2a Abbreviation table | `02a_alias_table.py` | ✗ | `aliases_global.json` | [Other corpora](corpora.md#2a) |
 | 2 Statute graph | `02_build_graph.py` | ✗ | `edges.jsonl`, `terms.jsonl`, `term_uses.jsonl`, `law_order.json` | [2. Reference graph](graph.md) |
 | 2b Admin rule / ordinance graph | `02b_ext_graph.py --corpus …` | ✗ | `edges_admrule.jsonl`, `edges_ordinance.jsonl` | [Other corpora](corpora.md#2b) |
@@ -15,9 +16,13 @@ Lawlean covers four corpora from the legalize-kr family: **statutes** (legalize-
 | 3 Statute analyses | `03_analyses.py` | ✗ | `analysis/*.csv` | [3. Analyses](analyses.md) |
 | 3b Cross-corpus analyses | `03b_ext_analyses.py` | ✗ | `analysis_ext/*.csv` | [3. Analyses](analyses.md#3b) |
 | 3c Open-texture registry | `03c_open_texture.py` | ✗ | `open_texture/registry.jsonl` | [Open texture & case law](../lean/open-texture.md) |
+| 3d Statute-specific checks | `03d_legal_checks.py` | ✗ | `legal/*.jsonl`, `legal/*.csv` | [Law-specific problems](../lean/legal.md#structures) |
+| 3e Time | `03e_temporal.py drift\|snapshot\|diff` | ✗ | `temporal/` | [Law-specific problems](../lean/legal.md#time) |
 | 4a–d Classify, refcheck, IR, Lean | `04_llm_batch.py --task …` | ✓ | `llm/{task}/` | [4. LLM tasks](llm.md) |
 | 4e Case-law holdings | `04_llm_batch.py --task holding --corpus precedent` | ✓ | `llm/holding/` | [4. LLM tasks](llm.md#holding) |
+| 4f Conflict review | `04_llm_batch.py --task conflict` | ✓ | `llm/conflict/` | [Law-specific problems](../lean/legal.md#conflicts) |
 | 5 Compile | `05_lean_check.py` | ✗ | `lean/Lawlean/Gen/*.lean`, `llm/lean_errors/` | [5. Lean compilation](lean-check.md) |
+| 6 Conflicts | `06_conflicts.py collect\|report` | ✗ | `conflicts/report.md`, `conflicts.json` | [Law-specific problems](../lean/legal.md#conflicts) |
 | 7 Visualize | `07_visualize.py ego\|laws\|dashboard` | ✗ | `viz/*.html` | [Viewer & visualization](../viewer.md#visualize) |
 | — Viewer | `viewer/indexer/build_index.py` + app | ✗ | `viewer.sqlite` | [Viewer & visualization](../viewer.md) |
 | — LLM benchmark | `bench_llm.py` | ✓ | `bench/*.csv`, `bench/*.md` | [LLM speed & accuracy](bench.md) |
@@ -38,12 +43,13 @@ flowchart TD
   A2a --> G2b[02b admrule/ordinance graph]
   E1b --> G2c[02c precedent graph]
   S4 --> G2c
-  G2 & G2b & G2c --> AN[03 / 03b / 03c analyses]
+  G2 & G2b & G2c --> AN[03 / 03b / 03c / 03d / 03e analyses]
   G2 & G2c --> P{{article packet}}
   P --> L4[04 classify · refcheck · ir · lean · holding]
   L4 --> E5[05 lean_check]
   E5 -- errors --> L4
-  AN & L4 & E5 --> V[07 visualize · viewer]
+  AN & L4 & E5 --> CF[06 conflicts<br>+ 04 conflict review]
+  AN & L4 & E5 & CF --> V[07 visualize · viewer]
 ```
 
 ## Running everything
@@ -58,6 +64,7 @@ lawlean/    parse.py           Markdown parser
             refs.py            reference & definition extraction
             precedent_refs.py  parser for case-law citations (참조조문, 참조판례)
             corpora.py         per-corpus adapters, tiers
+            legal.py           mutatis, deeming, transitional rules, periods (deadline())
             history.py         former editions from git history
             graph.py           strongly connected components, topological order
             store.py           LLM input packets
@@ -66,7 +73,7 @@ lawlean/    parse.py           Markdown parser
             log.py             verbosity levels and progress bars
 scripts/    01 … 07, bench_llm.py, run_all.sh, run_rules.sh, run_llm_all.sh
 prompts/    system_base.md + task_*.md + schemas/*.json
-lean/       Lawlean/Core.lean, Examples/PIPA_A15.lean, Examples/Precedent_Template.lean
+lean/       Lawlean/Core.lean, Lawlean/Legal.lean, Examples/PIPA_A15.lean, Examples/Precedent_Template.lean
 viewer/     indexer/build_index.py, app/ (Electron + web server)
 server/     Ollama tuning and vLLM launch scripts
 gold/       human-labelled answers for bench_llm

@@ -10,6 +10,7 @@
 | `refcheck` | packet + 검토 대상 참조 | 각 참조의 실제 대상 ID, broken 여부 | 애매·깨진 참조가 있는 조문 | on |
 | `ir` | packet | 규범 중간표현 (IR) | 분류 결과로 고른 조문 | on |
 | `lean` | IR + 기존 이름 목록 | Lean 4 선언 초안 | IR 이 있는 조문 | on |
+| `conflict` | 충돌 후보 (두 조문, 규칙 기반 예비 판정, 관련 판례) | 분류·해소·반례 | `06_conflicts.py collect` 의 후보 | on |
 | `holding` | 판시사항 + 판결요지 + 해소된 참조조문 | 조문 해석 (아래) | 판례 (`--corpus precedent`) | on |
 
 `classify` 의 `lean_readiness` 값: `ready` (바로 형식화 가능), `needs_vocab` (핵심 개념의 primitive 결정이 먼저 필요), `needs_human` (해석이 갈리거나 참조가 깨짐), `skip` (목적·시행일·삭제 등).

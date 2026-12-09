@@ -45,7 +45,7 @@ Derived notions:
 - `Conflict n m`: in some situation, an act that `n` makes a violation is licensed by `m`
 - `HierarchyConflict upper lower`: a lower-tier norm conflicts with a higher-tier one (candidate for illegality review)
 
-Open-textured concepts (`OT`), case-law interpretations (`Interpretation`, `InterpSet`) and three-valued verdicts (`Verdict`) are described in [Open texture & case law](open-texture.md).
+Open-textured concepts (`OT`), case-law interpretations (`Interpretation`, `InterpSet`) and three-valued verdicts (`Verdict`) are described in [Open texture & case law](open-texture.md); validity in time, conflict resolution, *mutatis mutandis*, deeming and presumption, delegation limits, periods and Constitutional Court decisions (`Legal.lean`) in [Law-specific problems](legal.md).
 
 ## Two-layer design {#two-layer}
 

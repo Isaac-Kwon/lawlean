@@ -9,6 +9,7 @@
 | LLM tasks classify / refcheck / ir / lean / holding | prompts, scripts, resumable batch runner ready |
 | LLM speed and accuracy benchmark, gold sets | tool ready, gold sets to be labelled |
 | Lean core: norms, hierarchy, jurisdiction, open texture, interpretations | drafted, `lake build` pending |
+| Conflict triage & resolution, time (drift/snapshot/diff), statute-specific structures, Constitutional Court decisions | rule stages and LLM review ready; `Legal.lean` drafted, not compiled |
 | Viewer and visualization | v0 |
 
 Next steps, in order:
@@ -20,11 +21,12 @@ Next steps, in order:
 5. IR → Lean, starting with the vocabulary layer of the most-cited laws, then the norm layer and the analysis layer (`Conflict`, `HierarchyConflict`, undetermined points).
 6. Decision holdings → `Interpretation` / `ThresholdBound`, with regression tests.
 
-Planned work on the Lean side also includes **norm-conflict resolution** (lex specialis, lex posterior, hierarchy), a **temporal model** (effective dates and addenda inside `World`), and **law-specific features**. This page will follow those as they land.
+Conflict resolution, the temporal model and statute-specific structures are described in [Law-specific problems](lean/legal.md).
 
 ## Known limitations
 
-- **Addenda** (effective dates, transitional provisions) are not handled yet.
+- **Addenda**: transitional rules ("종전의 규정에 따른다") are extracted; other addenda content is not modelled yet.
+- **Constitutional Court decisions** need an external list or the open.law.go.kr API (`01c_ccourt.py fetch` is not verified yet).
 - **Annexes** (tables, forms) are only links in legalize-kr; their content must be fetched separately from law.go.kr.
 - **`term_uses` false matches**: longest string match also hits compounds (the defined term "처리" (processing) inside "처리자" (controller) or "처리방침" (processing policy)). A morphological analyzer (kiwi etc.) is under consideration.
 - **Preceding article (前條)** resolution approximates branch articles and marks the result `ambiguous`.

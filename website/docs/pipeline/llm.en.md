@@ -10,6 +10,7 @@
 | `refcheck` | packet + references to check | actual target ID for each reference, broken or not | articles with ambiguous/broken refs | on |
 | `ir` | packet | norm intermediate representation (IR) | articles selected from classification | on |
 | `lean` | IR + list of existing names | draft Lean 4 declarations | articles with an IR | on |
+| `conflict` | a conflict candidate (two provisions, rule-based resolution, related decisions) | triage, resolution, counterexample | candidates from `06_conflicts.py collect` | on |
 | `holding` | issues decided + summary of judgment + resolved cited provisions | interpretation of provisions (see below) | court decisions (`--corpus precedent`) | on |
 
 `lean_readiness` values from `classify`: `ready` (can be formalized now), `needs_vocab` (a primitive must be decided for a key concept first), `needs_human` (interpretations diverge or references are broken), `skip` (purpose, effective date, deleted, …).

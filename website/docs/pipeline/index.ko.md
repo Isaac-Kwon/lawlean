@@ -8,6 +8,7 @@ Lawlean 은 legalize-kr 계열의 네 코퍼스를 다룹니다: **법령**(lega
 |---|---|:-:|---|---|
 | 1 법령 열거 | `01_enumerate.py` | ✗ | `laws.jsonl`, `units.jsonl`, `parsed/` | [1. 열거](enumerate.md) |
 | 1b 확장 열거 | `01b_enumerate_ext.py --corpus admrule\|ordinance\|precedent` | ✗ | `docs_*.jsonl`, `units_*.jsonl` | [확장 코퍼스](corpora.md) |
+| 1c 헌재 결정례 | `01c_ccourt.py import\|fetch` | ✗ | `ccourt.jsonl` | [법령이라서 생기는 문제](../lean/legal.md#ccourt) |
 | 2a 약칭표 | `02a_alias_table.py` | ✗ | `aliases_global.json` | [확장 코퍼스](corpora.md#2a) |
 | 2 법령 관계도 | `02_build_graph.py` | ✗ | `edges.jsonl`, `terms.jsonl`, `term_uses.jsonl`, `law_order.json` | [2. 관계도](graph.md) |
 | 2b 행정규칙·자치법규 관계도 | `02b_ext_graph.py --corpus …` | ✗ | `edges_admrule.jsonl`, `edges_ordinance.jsonl` | [확장 코퍼스](corpora.md#2b) |
@@ -15,9 +16,13 @@ Lawlean 은 legalize-kr 계열의 네 코퍼스를 다룹니다: **법령**(lega
 | 3 법령 분석 | `03_analyses.py` | ✗ | `analysis/*.csv` | [3. 정합성 분석](analyses.md) |
 | 3b 코퍼스 간 분석 | `03b_ext_analyses.py` | ✗ | `analysis_ext/*.csv` | [3. 정합성 분석](analyses.md#3b) |
 | 3c 불확정 개념 등록부 | `03c_open_texture.py` | ✗ | `open_texture/registry.jsonl` | [불확정 개념과 판례](../lean/open-texture.md) |
+| 3d 법령 특유 구조 점검 | `03d_legal_checks.py` | ✗ | `legal/*.jsonl`, `legal/*.csv` | [법령이라서 생기는 문제](../lean/legal.md#structures) |
+| 3e 시간 | `03e_temporal.py drift\|snapshot\|diff` | ✗ | `temporal/` | [법령이라서 생기는 문제](../lean/legal.md#time) |
 | 4a–d 분류·참조확정·IR·Lean | `04_llm_batch.py --task …` | ✓ | `llm/{task}/` | [4. LLM 작업](llm.md) |
 | 4e 판례 해석 | `04_llm_batch.py --task holding --corpus precedent` | ✓ | `llm/holding/` | [4. LLM 작업](llm.md#holding) |
+| 4f 충돌 검토 | `04_llm_batch.py --task conflict` | ✓ | `llm/conflict/` | [법령이라서 생기는 문제](../lean/legal.md#conflicts) |
 | 5 컴파일 | `05_lean_check.py` | ✗ | `lean/Lawlean/Gen/*.lean`, `llm/lean_errors/` | [5. Lean 컴파일](lean-check.md) |
+| 6 충돌 | `06_conflicts.py collect\|report` | ✗ | `conflicts/report.md`, `conflicts.json` | [법령이라서 생기는 문제](../lean/legal.md#conflicts) |
 | 7 시각화 | `07_visualize.py ego\|laws\|dashboard` | ✗ | `viz/*.html` | [뷰어와 시각화](../viewer.md#visualize) |
 | — 뷰어 | `viewer/indexer/build_index.py` + 앱 | ✗ | `viewer.sqlite` | [뷰어와 시각화](../viewer.md) |
 | — LLM 벤치마크 | `bench_llm.py` | ✓ | `bench/*.csv`, `bench/*.md` | [LLM 속도와 정확도](bench.md) |
@@ -38,12 +43,13 @@ flowchart TD
   A2a --> G2b[02b 행정규칙·자치법규]
   E1b --> G2c[02c 판례 관계도]
   S4 --> G2c
-  G2 & G2b & G2c --> AN[03 / 03b / 03c 분석]
+  G2 & G2b & G2c --> AN[03 / 03b / 03c / 03d / 03e 분석]
   G2 & G2c --> P{{입력 묶음}}
   P --> L4[04 classify · refcheck · ir · lean · holding]
   L4 --> E5[05 lean_check]
   E5 -- 오류 --> L4
-  AN & L4 & E5 --> V[07 시각화 · 뷰어]
+  AN & L4 & E5 --> CF[06 충돌<br>+ 04 conflict 검토]
+  AN & L4 & E5 & CF --> V[07 시각화 · 뷰어]
 ```
 
 ## 한 번에 실행
@@ -58,6 +64,7 @@ lawlean/    parse.py           마크다운 파서
             refs.py            참조·정의 추출
             precedent_refs.py  판례 참조조문·참조판례 파서
             corpora.py         코퍼스별 어댑터, 위계(tier)
+            legal.py           준용·간주·경과규정·기간(deadline())
             history.py         git 이력에서 옛 판본 꺼내기
             graph.py           강연결요소(SCC)·위상정렬
             store.py           LLM 입력 묶음(packet)
@@ -66,7 +73,7 @@ lawlean/    parse.py           마크다운 파서
             log.py             출력 수준·진행 막대
 scripts/    01 … 07, bench_llm.py, run_all.sh, run_rules.sh, run_llm_all.sh
 prompts/    system_base.md + task_*.md + schemas/*.json
-lean/       Lawlean/Core.lean, Examples/PIPA_A15.lean, Examples/Precedent_Template.lean
+lean/       Lawlean/Core.lean, Lawlean/Legal.lean, Examples/PIPA_A15.lean, Examples/Precedent_Template.lean
 viewer/     indexer/build_index.py, app/ (Electron + 웹 서버)
 server/     Ollama 튜닝·vLLM 실행 스크립트
 gold/       bench_llm 용 사람 정답

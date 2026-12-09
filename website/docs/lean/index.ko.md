@@ -45,7 +45,7 @@
 - `Conflict n m` — 어떤 상황에서 `n` 이 위반으로 만드는 행위를 `m` 이 허용함
 - `HierarchyConflict upper lower` — 하위 규범이 상위 규범과 충돌 (위법성 검토 후보)
 
-불확정 개념(`OT`), 판례 해석(`Interpretation`, `InterpSet`), 3값 판정(`Verdict`)은 [불확정 개념과 판례](open-texture.md) 에서 설명합니다.
+불확정 개념(`OT`), 판례 해석(`Interpretation`, `InterpSet`), 3값 판정(`Verdict`)은 [불확정 개념과 판례](open-texture.md), 시간에 따른 효력·충돌 해소·준용·간주와 추정·위임 한계·기간·헌재 결정(`Legal.lean`)은 [법령이라서 생기는 문제](legal.md) 에서 설명합니다.
 
 ## 2층 구조 {#two-layer}
 

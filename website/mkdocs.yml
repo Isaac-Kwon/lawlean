@@ -68,6 +68,7 @@ plugins:
             LLM speed & accuracy: LLM 속도와 정확도
             Open texture & case law: 불확정 개념과 판례
             Viewer: 뷰어
+            Law-specific problems: 법령이라서 생기는 문제
 
 markdown_extensions:
   - admonition
@@ -112,5 +113,6 @@ nav:
       - lean/index.md
       - Example — Personal Information Protection Act: lean/example.md
       - Open texture & case law: lean/open-texture.md
+      - Law-specific problems: lean/legal.md
   - Viewer: viewer.md
   - Roadmap: roadmap.md
