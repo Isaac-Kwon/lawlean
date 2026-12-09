@@ -201,6 +201,10 @@ def score_gold(task: str, gold: dict, result: dict, key: str | None = None) -> d
         if "norm_kinds" in gold:
             s["norm_kind_f1"] = _f1(Counter(gold["norm_kinds"]),
                                     Counter(n.get("kind") for n in result.get("norms") or [] if isinstance(n, dict)))
+        gn = ((gold.get("ir") or {}).get("norms")) or []
+        if gn:  # per-slot kind accuracy (gold and answer aligned by slot)
+            got = {n.get("slot"): n.get("kind") for n in result.get("norms") or [] if isinstance(n, dict)}
+            s["slot_kind_acc"] = sum(got.get(n.get("slot")) == n.get("kind") for n in gn) / len(gn)
         if "refs" in gold:
             s["ref_f1"] = _f1(Counter({art_of(x) for x in gold["refs"]} - {key}),
                               Counter({art_of(x) for x in ids_in(result, ("refs",))} - {key}))

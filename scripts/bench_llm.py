@@ -120,6 +120,9 @@ def main() -> None:
     ap.add_argument("--max-tokens", type=int)
     ap.add_argument("--num-ctx", type=int, help="fixed num_ctx (default: longest sampled prompt + reserve, bucketed)")
     ap.add_argument("--gold", type=Path, help="사람이 고친 정답 jsonl (labeled=true 인 줄만 채점). 기본 gold/<task>.jsonl")
+    ap.add_argument("--gold-only", action="store_true",
+                    help="send exactly the gold-labeled articles (all laws in the gold file, ignores --law/--n) so gold "
+                         "scores are comparable across runs / 정답지에 있는 조문만, 전부")
     ap.add_argument("--make-gold", action="store_true",
                     help="첫 설정의 결과로 정답 틀 gold/<task>.draft.jsonl 생성 (사람이 고치고 labeled=true)")
     ap.add_argument("--corpus-jobs", type=int, default=0,
@@ -136,11 +139,20 @@ def main() -> None:
     log.say(1, f"서버 {client.host} ({client.backend}) 모델 {client.model} / 목록 {models[:8]}")
 
     store = Store(args.out)
-    laws = batch.resolve_laws(store, args.law or ["개인정보 보호법"])
+    gold = em.load_gold(args.gold or ROOT / "gold" / f"{args.task}.jsonl")
+    if args.gold_only:
+        if not gold:
+            sys.exit("정답지(labeled=true) 없음 — gold/<task>.jsonl 확인")
+        laws = sorted({k.split(".")[0] for k in gold if k.split(".")[0] in store.laws})
+    else:
+        laws = batch.resolve_laws(store, args.law or ["개인정보 보호법"])
     store.filter = set(laws)
     jobs = []
     for law in laws:
         jobs += list(batch.build_jobs(args.task, store, law, None, True))
+    if args.gold_only:
+        jobs = [(k, p) for k, p in jobs if k in gold]
+        log.say(1, f"gold-only: {len(laws)}개 법령, {len(jobs)}건 (정답 {len(gold)}건)")
     if not jobs:
         sys.exit("프롬프트가 없음 (--law / --task 확인)")
     cap = int(__import__("os").environ.get("LAWLEAN_NUM_CTX_MAX", "65536"))
@@ -149,7 +161,7 @@ def main() -> None:
     if long_jobs:
         log.say(1, f"{len(long_jobs)}건은 num_ctx 상한 {cap} 초과 추정 → 벤치에서 제외 (too long, excluded)")
         jobs = [(k, p) for k, p in jobs if k not in set(long_jobs)]
-    n = max(args.n, 4 * max(int(x) for x in args.workers.split(",")))
+    n = len(jobs) if args.gold_only else max(args.n, 4 * max(int(x) for x in args.workers.split(",")))
     if len(jobs) > n:  # spread the sample over the whole law instead of the first n articles
         step = len(jobs) / n
         jobs = [jobs[int(i * step)] for i in range(n)]
@@ -178,7 +190,6 @@ def main() -> None:
         except OllamaError as e:
             sys.exit(f"warmup 실패: {e}")
 
-    gold = em.load_gold(args.gold or ROOT / "gold" / f"{args.task}.jsonl")
     prompts = dict(jobs)
     rows, ref_sig, ref_res = [], None, None
     settings = [(th, int(x)) for th in [t.strip() == "on" for t in args.think.split(",")] for x in args.workers.split(",")]

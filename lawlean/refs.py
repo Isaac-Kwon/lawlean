@@ -49,7 +49,7 @@ RE_REF = re.compile(
     r"(?:\s*(?P<s>[" + MOK_ORDER + r"])목)?"
     r")"
 )
-RE_REL = re.compile(r"전(?P<n>\d?)(?P<k>조|항|호)")
+RE_REL = re.compile(r"(?<![가-힣])전(?P<n>\d?)(?P<k>조|항|호)(?!치|정|건|사|직|성|합|달|례|약|명|작|화|목|각|목)")  # not "안전조치", "완전항"
 RE_DELEG = re.compile(
     r"(?P<who>대통령령|총리령|[가-힣]{1,15}부령|[가-힣]{1,20}규칙|조례|정관|고시)(?:으로|로)\s*(?:정하|정한|정할|정함)")
 # '별표 1 제4호', '별지 제2호서식', '법률 제20427호', '대통령령 제123호' 는 조문 참조가 아님
@@ -105,6 +105,9 @@ class Ref:
 def iter_refs(text: str, ctx: Ctx, resolve_name) -> Iterator[Ref]:
     """text 안의 참조를 순서대로 산출. resolve_name(법령명)->법령ID|None."""
     last_ext: tuple[str | None, str | None] = (None, None)   # (이름, id) — '같은 법'
+    # '같은 법' 은 보통 조문 번호와 함께 인용된 직전 법령을 가리킨다. 번호 없이 이름만 나온 법령
+    # (「채무자 회생 및 파산에 관한 법률」에 따라)은 건너뛴다. "same law" = last law cited with an article.
+    last_ext_chained: tuple[str | None, str | None] = (None, None)
     last_parts: list[tuple[str, int, int]] = []
     last_law: tuple[str | None, str | None] = (None, ctx.law_id)
     list_law: tuple[str | None, str | None, str] | None = None  # 나열 이어받기
@@ -133,9 +136,15 @@ def iter_refs(text: str, ctx: Ctx, resolve_name) -> Iterator[Ref]:
             name = g["lawname"].strip()
             r.via, r.law_name, r.law_id = "ext", name, resolve_name(name)
             last_ext = (name, r.law_id)
+            if has_chain:
+                last_ext_chained = (name, r.law_id)
         elif g["same"]:
-            r.via, r.law_name, r.law_id = "same_law", last_ext[0], last_ext[1]
-            r.ambiguous = last_ext[0] is None
+            ante = last_ext_chained if last_ext_chained[0] else last_ext
+            r.via, r.law_name, r.law_id = "same_law", ante[0], ante[1]
+            r.ambiguous = ante[0] is None
+            if ante != last_ext and last_ext[0]:
+                r.extra["same_law_alt"] = last_ext[0]  # a later bare law name also precedes it
+            last_ext = ante
             if g["samesub"] and last_ext[0]:
                 # 「X법」 … 같은 법 시행령 제N조  → 'X법 시행령'
                 r.law_name = re.sub(r"\s*(시행령|시행규칙)$", "", last_ext[0]) + " " + g["samesub"]

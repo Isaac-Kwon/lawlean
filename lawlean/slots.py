@@ -38,12 +38,14 @@ _HINTS = [
     ("presumption", re.compile(r"추정한다\.?\s*$")),
     ("deeming", re.compile(r"본다\.?\s*$")),
     ("definition", re.compile(r"말한다\.?\s*$")),
-    ("prohibition", re.compile(r"(아니\s?된다|할 수 없다|못한다)\.?\s*$")),
-    ("obligation", re.compile(r"(하여야|해야|받아야|알려야|두어야|정하여야)\s*한다\.?\s*$")),
+    ("prohibition", re.compile(r"(아니\s?된다|안\s?된다|할 수 없다|못한다)\.?\s*$")),
+    ("obligation", re.compile(r"(야|어야|여야)\s*한다\.?\s*$")),  # 하여야/빼야/포함되어야/받아야 한다
     ("right", re.compile(r"권리를 가진다\.?\s*$")),
     ("permission|power", re.compile(r"수 있다\.?\s*$")),
     ("delegation", re.compile(r"(령|규칙|조례|고시)으?로 정한다\.?\s*$")),
-    ("constitutive", re.compile(r"(둔다|설립한다|본다)\.?\s*$")),
+    ("constitutive", re.compile(r"(둔다|설립한다|된다|잃는다|아니한다|부담한다|으로 한다|로 한다|대행한다|제척된다)\.?\s*$")),
+    ("power", re.compile(r"(수행한다|대표한다|총괄한다|처리한다|관장한다|심의한다|의결한다)\.?\s*$")),
+    ("obligation", re.compile(r"(수립한다|공개한다|각하한다|배상한다|징수한다|통지한다|지급한다)\.?\s*$")),
 ]
 
 
