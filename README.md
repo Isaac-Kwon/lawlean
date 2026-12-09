@@ -37,7 +37,7 @@ tmux new -s lawlean 'scripts/run_all.sh data out'     # 또는: nohup scripts/ru
 
 ## LLM 속도
 
-`scripts/bench_llm.py` 로 동시 요청 수×thinking 별 처리량을 재고, `server/` 의 스크립트로 Ollama 를 튜닝하거나 vLLM(OpenAI 호환, `LAWLEAN_BACKEND=openai`)으로 바꾼다. 자세한 건 [server/README.md](server/README.md).
+`scripts/bench_llm.py` 로 동시 요청 수×thinking 별 처리량과 정확도(스키마 오류·언어 섞임·지어낸 ID·규칙 기반 참조 일치도·설정 간 일치도, gold 정답 대비 — [gold/README.md](gold/README.md))를 재고, `server/` 의 스크립트로 Ollama 를 튜닝하거나 vLLM(OpenAI 호환, `LAWLEAN_BACKEND=openai`)으로 바꾼다. 자세한 건 [server/README.md](server/README.md).
 
 ## 출력 수준 · 진행 막대
 
