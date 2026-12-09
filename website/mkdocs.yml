@@ -9,6 +9,7 @@ copyright: Lawlean · source data legalize-kr
 
 theme:
   name: material
+  custom_dir: overrides
   language: en
   font: false
   palette:
