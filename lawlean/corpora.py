@@ -1,4 +1,7 @@
-"""legalize-kr 자매 저장소 어댑터: 행정규칙(admrule-kr), 자치법규(ordinance-kr), 판례(precedent-kr).
+"""Adapters for the sibling repositories (admrule-kr, ordinance-kr, precedent-kr): each turns one file into (docinfo, parsed).
+
+[한국어]
+legalize-kr 자매 저장소 어댑터: 행정규칙(admrule-kr), 자치법규(ordinance-kr), 판례(precedent-kr).
 
 각 어댑터는 파일 하나를 (docinfo, parsed) 로 바꾼다.
   docinfo : docs_{corpus}.jsonl 한 줄 (uid, 제목, 발령기관/지자체, 날짜 …)

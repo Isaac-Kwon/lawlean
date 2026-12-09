@@ -1,5 +1,17 @@
 #!/usr/bin/env python3
-"""2c단계: 판례 → 법령(판본 포함) / 판례 → 판례 관계도.
+"""Stage 2c: precedent → statute (with the version in force) and precedent → precedent graph.
+
+Input: docs_precedent.jsonl, parsed/J*.json (01b), laws.jsonl (01), and a bare clone of legalize-kr
+       (git clone --bare https://github.com/legalize-kr/legalize-kr).
+Output: edges_precedent.jsonl (J → current L… or old version L…@MST; J → J), versions/ (only the old
+        versions precedents actually cite), precedent_graph_report.json
+Version rule: "…개정되기 전의 것" → last version before that date; "…개정된 것" → up to that date;
+no date → up to the decision date. Versions before 1970 cannot be told apart (ambiguous).
+If no version is found the edge is flagged (version_note), never replaced by current text.
+Usage: python scripts/02c_precedent_graph.py --out out --history-git data/legalize-kr.git
+
+[한국어]
+2c단계: 판례 → 법령(판본 포함) / 판례 → 판례 관계도.
 
 입력: out/docs_precedent.jsonl, out/parsed/J*.json (01b), out/laws.jsonl (01),
       legalize-kr bare clone (git clone --bare https://github.com/legalize-kr/legalize-kr)

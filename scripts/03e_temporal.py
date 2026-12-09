@@ -1,4 +1,12 @@
-"""3e단계: 시간 축 분석 (legalize-kr git 이력 = 판본 체인). 결과: OUT/temporal/
+"""Stage 3e: time axis over the version chain (legalize-kr git history). Output: out/temporal/
+  drift     references broken by a later amendment: which amendment removed the target, and whether the
+            citing law was amended afterwards (drift.csv, drift_summary.md)
+  snapshot  --at DATE: versions in force on a date (in_force_<date>.jsonl)
+  diff      --at A --at2 B [--law X]: laws (or units of one law) that changed between two dates
+Usage: python scripts/03e_temporal.py drift|snapshot|diff --out out --history-git data/legalize-kr.git …  (INSTRUCTIONS §12.2)
+
+[한국어]
+3e단계: 시간 축 분석 (legalize-kr git 이력 = 판본 체인). 결과: OUT/temporal/
 
 하위 명령
   drift     개정으로 깨진 참조: 지금 없는 조문을 가리키는 참조(edges 의 dst_missing)마다

@@ -1,4 +1,7 @@
-"""legalize-kr git 이력으로 법령의 옛 판본을 찾고 꺼낸다 (판례의 '구 ○○법' 인용용).
+"""Find and materialize old statute versions from the legalize-kr git history (one amendment = one commit, commit date = promulgation date; dates before 1970 are fixed at 1970-01-01).
+
+[한국어]
+legalize-kr git 이력으로 법령의 옛 판본을 찾고 꺼낸다 (판례의 '구 ○○법' 인용용).
 
 legalize-kr 는 개정 1건 = 커밋 1개, 커밋 날짜 = 공포일자 (1970 이전은 1970-01-01 로 고정 — 이 구간은 판본 구분 불가).
 커밋 제목 '법률: 민법 (일부개정)' 에서 그 시점의 법령명을 얻는다 → 개명된 옛 이름도 색인된다.

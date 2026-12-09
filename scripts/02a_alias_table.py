@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
-"""2a단계: 전체 코퍼스에서 법령 약칭표 만들기.
+"""Stage 2a: build a corpus-wide table of short law names.
+
+Administrative rules, ordinances and precedents often use short names ("보조금법", "국가계약법 시행령")
+without declaring them. Collect the 「정식명」(이하 "약칭"이라 한다) declarations from every document and keep
+a short name only when it (almost) always means one law.
+Output: out/aliases_global.json {short name (normalized): full title}
+Usage: python scripts/02a_alias_table.py --out out [--min-count 3] [--min-share 0.9]
+
+[한국어]
+2a단계: 전체 코퍼스에서 법령 약칭표 만들기.
 
 행정규칙·자치법규·판례는 '보조금법', '국가계약법 시행령' 처럼 약칭을 선언 없이 쓰는 일이 많다.
 다른 문서들에 있는 「정식명」(이하 "약칭"이라 한다) 선언을 모아, 같은 약칭이 한 법령으로만

@@ -1,5 +1,19 @@
 #!/usr/bin/env python3
-"""4단계: Ollama 로 조문 단위 LLM 분석 (대량, 재개 가능).
+"""Stage 4: LLM analysis per article (bulk, resumable). Ollama or an OpenAI-compatible server (vLLM/SGLang).
+
+Tasks (--task)
+  classify  article category + Lean readiness            → llm/classify/{law}.jsonl
+  ir        intermediate representation of norms        → llm/ir/{law}.jsonl
+  refcheck  settle ambiguous or broken references        → llm/refcheck/{law}.jsonl
+  lean      IR → Lean declaration draft (needs ir)       → llm/lean/{law}.jsonl
+  holding   precedent holdings → Interpretation          → llm/holding/{J}.jsonl (--corpus precedent)
+  conflict  review conflict candidates (06 collect)      → llm/conflict/_conflicts.jsonl
+Full run: --all --corpus law (dependency order), --shard i/n to split across servers. Successful keys are
+skipped on rerun; progress in llm/{task}/_progress.json.
+Connection: --host or OLLAMA_HOST, --backend or LAWLEAN_BACKEND (ollama | openai).
+
+[한국어]
+4단계: Ollama 로 조문 단위 LLM 분석 (대량, 재개 가능).
 
 작업(--task)
   classify  조문 분류 + Lean 준비도             → llm/classify/{법령uid}.jsonl

@@ -1,4 +1,8 @@
-"""out/ 디렉터리(01·02 단계 산출물)를 읽어 LLM 입력 묶음(article packet)을 만든다."""
+"""Read the out/ directory (stage 01–02 outputs) and build LLM input packets per article or precedent.
+
+[한국어]
+out/ 디렉터리(01·02 단계 산출물)를 읽어 LLM 입력 묶음(article packet)을 만든다.
+"""
 from __future__ import annotations
 
 import json

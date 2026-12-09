@@ -1,4 +1,7 @@
-"""조문 텍스트에서 참조·위임·준용·정의어를 뽑는 규칙 기반 추출기.
+"""Rule-based extraction of references, delegations, 준용 and defined terms from Korean statute text (regular expressions only, reproducible). The LLM later reviews only what is flagged ambiguous.
+
+[한국어]
+조문 텍스트에서 참조·위임·준용·정의어를 뽑는 규칙 기반 추출기.
 
 LLM 없이 정규식만으로 처리한다(재현 가능, 빠름). LLM 단계는 이 결과를 입력으로 받아
 '애매함' 플래그가 붙은 것만 다시 판단한다.

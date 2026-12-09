@@ -1,4 +1,7 @@
-"""법령 특유 구조 추출기 (규칙 기반): 준용, 간주/추정, 경과규정, 기간, 정의 범위, 위헌 표시, 위임 문구.
+"""Rule-based extractors for structures specific to statutes: 준용 (mutatis mutandis), 간주/추정 (deeming vs presumption), 경과규정, periods and deadline(), definition scope, constitutional-court annotations, delegation clauses. Lean counterpart: lean/Lawlean/Legal.lean.
+
+[한국어]
+법령 특유 구조 추출기 (규칙 기반): 준용, 간주/추정, 경과규정, 기간, 정의 범위, 위헌 표시, 위임 문구.
 Lean 짝은 lean/Lawlean/Legal.lean. 03d_legal_checks.py 가 전 코퍼스에 돌린다.
 """
 from __future__ import annotations
