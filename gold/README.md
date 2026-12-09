@@ -44,6 +44,14 @@ These are the choices that decide `kind`. The prompt does not state most of them
 8. Sentence-final obligation forms the slot hints miss: "빼야 한다", "포함되어야 한다", "안 된다" (= prohibition).
 9. Category for an article mixing many kinds: the article's purpose in the law's structure (procedure chapter → `procedure`, committee set-up → `organization`), not the majority kind.
 
+## Top-2 scores and ambiguity / 1·2순위 점수와 애매함
+
+Every gold row carries Opus's top-2 scores (compact: `cat2`, `cs` per article; `k2`, `ks` per norm; expanded by `lawlean/irfmt.py` to `category_score` / `norms[].kind_score` = `{alt, scores:[s1,s2], margin, ambiguous}`). Scores are how well each label fits (0–1, need not sum to 1). `ambiguous` = s1 − s2 < 0.2 or s1 < 0.5. Norms without an explicit runner-up carry `ks` [0.9, 0.1] (labeler confident). `score_gold` reports strict accuracy and lenient accuracy (either gold label counts when gold is ambiguous).
+
+As of this version 22/81 article categories and 23/455 norm kinds are ambiguous. Most ambiguous categories sit on one axis: `procedure` / `organization` (what the article is about) versus `obligation` / `power` / `right` / `state_duty` (what kind of norm dominates), plus `scope` vs `special_rule`. Category changes made with the scores: 제28조의7(적용범위) and 국가배상법 제8조(다른 법률과의 관계) special_rule → scope (the prompt defines scope as including relations to other laws); 국가배상법 제3조(배상기준)·제3조의2(공제액) procedure → obligation (ambiguous).
+
+모든 정답 행에 Opus 의 1·2순위 라벨 점수가 있다. 점수 차 0.2 미만이거나 1순위 0.5 미만이면 애매로 표시하고, 채점은 엄격(1순위만)과 관대(애매하면 두 라벨 모두 정답) 둘 다 낸다.
+
 ## Model baselines
 
 Claude models run as subagents: each gets the same system prompt + task prompt per article that bench sends (no JSON-mode enforcement, no thinking switch). This is a proxy for an API call, not a bench run. Scored with `lawlean/evalmetrics.py` against this gold. Raw answers: `baselines/<model>/` (current prompts), `baselines/<model>_prompt_<commit>/` (older).

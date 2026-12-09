@@ -88,10 +88,13 @@ def main() -> None:
         meta = {"key": key, "labeled": ok and units_ok, **review_meta(r)}
         ir_out.append({**meta, "task": "ir",
                        "gold": {"category": full["category"],
+                                **({"category_score": full["category_score"]} if full.get("category_score") else {}),
                                 "norm_kinds": sorted(n["kind"] for n in full["norms"]),
                                 "refs": refs, "slots": [s["unit"] for s in sl], "ir": full}})
         cl_out.append({**meta, "task": "classify", "labeled": True,
-                       "gold": {"category": full["category"], "open_texture": full["open_texture"]}})
+                       "gold": {"category": full["category"],
+                                **({"category_score": full["category_score"]} if full.get("category_score") else {}),
+                                "open_texture": full["open_texture"]}})
 
     # refcheck: the existing gold/refcheck.jsonl wins (it may hold human review); REFCHECK only seeds missing rows
     rc_path = GOLD / "refcheck.jsonl"
