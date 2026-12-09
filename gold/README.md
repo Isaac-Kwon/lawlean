@@ -17,9 +17,9 @@
 ## Files
 
 - `ir.compact.jsonl` — the source labels, written in the same compact format the model answers in (`prompts/task_ir.md`).
-- `build_gold.py` — checks each label against the current slots (`lawlean/slots.py`), expands it with `lawlean/irfmt.py` and writes `ir.jsonl`, `classify.jsonl`, `refcheck.jsonl`. **Re-run after slots.py changes**: rows whose slot count no longer matches become `labeled: false` and are listed.
+- `build_gold.py` — keeps review fields from the source rows (`reviewed`, `reviewer`, `reviewed_at`, `labeler`, `labeler_original`, `note`, as exported by viewer/review) and keeps an existing `refcheck.jsonl` as is (the built-in list only seeds missing rows). It checks each label against the current slots (`lawlean/slots.py`), expands it with `lawlean/irfmt.py` and writes `ir.jsonl`, `classify.jsonl`, `refcheck.jsonl`. **Re-run after slots.py changes**: rows whose slot count no longer matches become `labeled: false` and are listed.
   `python gold/build_gold.py --out OUT` (OUT = output of stages 01/02)
-- `baselines/haiku/*.jsonl` — Claude Haiku answers on the same prompts (see below).
+- `baselines/<model>/*.jsonl` — Claude Sonnet / Haiku answers on the same prompts (see below).
 
 Row format: `{"key", "task", "labeled", "labeler", "reviewed", "note", "gold": {...}}`
 - ir: `category`, `norm_kinds` (multiset, scored), `refs` (other articles referenced, article level, scored), `slots` (slot unit IDs at labeling time), `ir` (full IR, `irfmt` format).
@@ -44,17 +44,23 @@ These are the choices that decide `kind`. The prompt does not state most of them
 8. Sentence-final obligation forms the slot hints miss: "빼야 한다", "포함되어야 한다", "안 된다" (= prohibition).
 9. Category for an article mixing many kinds: the article's purpose in the law's structure (procedure chapter → `procedure`, committee set-up → `organization`), not the majority kind.
 
-## Haiku baseline (2026-12-09)
+## Model baselines
 
-Claude Haiku, run as subagents with the same system prompt + task prompt per article (no JSON-mode enforcement, no thinking setting), scored with `lawlean/evalmetrics.py`:
+Claude models run as subagents: each gets the same system prompt + task prompt per article that bench sends (no JSON-mode enforcement, no thinking switch). This is a proxy for an API call, not a bench run. Scored with `lawlean/evalmetrics.py` against this gold. Raw answers: `baselines/<model>/`.
 
-| task | n | schema_err | slot_ok | lang_mix | category_acc | norm_kind_f1 | per-slot kind acc | ref_f1 |
-|---|---|---|---|---|---|---|---|---|
-| ir | 81 | 0 | 1.00 | 0 | 0.815 | 0.841 | 0.851 (328 slots) | 0.878 |
-| classify | 81 | 0 | – | 0 | 0.716 | – | – | – |
-| refcheck | 8 | 0 | – | 0 | broken_acc 1.00, target 7/8 | – | – | – |
+Prompts 7391aaa (task_ir.md adopts the conventions below; refs extractor no longer flags "전조" inside "안전조치"):
 
-Most ir kind misses are convention gaps, not misreadings: 16 `constitutive`→`declaration`, 8 `power`→`declaration`, 6 `obligation`→`declaration`, 4 `delegation`→`declaration` (Haiku used `declaration` for descriptive "~한다" sentences, see rules 3–4). refcheck is easy in this sample: 6 of 8 flags are the extractor matching "전조" inside "안전조치".
+| metric | Sonnet | Haiku | Haiku, old prompt (f44da9a) |
+|---|---|---|---|
+| ir per-slot kind acc (328 slots) | **0.963** | 0.954 | 0.851 |
+| ir norm_kind_f1 | **0.960** | 0.951 | 0.841 |
+| ir category_acc | **0.840** | 0.753 | 0.815 |
+| ir ref_f1 (article level) | **0.962** | 0.923 | 0.878 |
+| ir schema_err / slot mismatch / lang_mix | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| classify category_acc | **0.802** | 0.728 | 0.716 |
+| refcheck (n=1 after the extractor fix) | 1/1 | 1/1 | 7/8 targets (n=8) |
+
+Caveat: the kind conventions were written by the same labeler who made the gold, then put into the prompt, so the jump from 0.85 to 0.95 partly measures prompt–gold alignment rather than reading skill. Human review of the gold (viewer/review) is what makes these numbers independent. Remaining misses are mostly borderline permission/power and power/constitutive calls. Category is the weakest field for both models.
 
 ---
 
@@ -64,4 +70,4 @@ Most ir kind misses are convention gaps, not misreadings: 16 `constitutive`→`d
 - Claude Opus 가 legalize-kr 원문을 읽고 라벨했다 (`labeler: claude-opus`, `reviewed: false`). 사람이 검토하면 줄마다 `reviewed: true` 로.
 - 규범 개수는 코드 슬롯(`lawlean/slots.py`)이 정하고 정답은 슬롯마다 하나다. slots.py 가 바뀌면 `python gold/build_gold.py --out OUT` 를 다시 돌린다 (안 맞는 줄은 labeled=false).
 - 위 "라벨 규칙" 1–9 는 프롬프트에 아직 없는 판단 기준이다. 특히 서술형 "~한다"(권한 배분·기속행위·효과 발생)를 어떻게 나눌지가 모델 간 불일치의 대부분이다.
-- Haiku 기준선: ir category 0.82, 규범 종류 F1 0.84, 슬롯별 종류 정확도 0.85, 참조 F1 0.88, classify category 0.72, 스키마·언어 섞임 오류 0.
+- 기준선 (프롬프트 7391aaa): 슬롯별 종류 정확도 Sonnet 0.963 / Haiku 0.954 (예전 프롬프트 Haiku 0.851), 조문 분류 0.84 / 0.75, 참조 F1 0.96 / 0.92, classify 0.80 / 0.73, 스키마·언어 오류 0. 라벨 규칙을 정답 작성자가 만들어 프롬프트에 넣었으므로 사람 검토 전까지는 일치도 성격이 섞여 있다.

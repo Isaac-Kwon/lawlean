@@ -46,6 +46,19 @@ REFCHECK = [
 ]
 
 
+REVIEW_FIELDS = ("labeler", "labeler_original", "reviewed", "reviewer", "reviewed_at", "note")
+
+
+def review_meta(r: dict) -> dict:
+    """Provenance/review fields carried from the source row (viewer/review exports these).
+    출처·검토 필드: 검토 화면이 내보내는 reviewed / reviewer / reviewed_at / labeler(human) / labeler_original 을 보존."""
+    m = {"labeler": r.get("labeler", "claude-opus"), "reviewed": bool(r.get("reviewed", False)), "note": r.get("note", "")}
+    for k in ("labeler_original", "reviewer", "reviewed_at"):
+        if r.get(k):
+            m[k] = r[k]
+    return m
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True, type=Path, help="pipeline output dir (01/02)")
@@ -72,8 +85,7 @@ def main() -> None:
         if not (ok and units_ok):
             bad.append((key, f"slots {len(raw['norms'])} labeled vs {len(sl)} now"))
         refs = sorted({art_of(x) for x in ids_in(full, ("refs",))} - {key})
-        meta = {"key": key, "labeled": ok and units_ok, "labeler": r.get("labeler", "claude-opus"),
-                "reviewed": r.get("reviewed", False), "note": r.get("note", "")}
+        meta = {"key": key, "labeled": ok and units_ok, **review_meta(r)}
         ir_out.append({**meta, "task": "ir",
                        "gold": {"category": full["category"],
                                 "norm_kinds": sorted(n["kind"] for n in full["norms"]),
@@ -81,14 +93,18 @@ def main() -> None:
         cl_out.append({**meta, "task": "classify", "labeled": True,
                        "gold": {"category": full["category"], "open_texture": full["open_texture"]}})
 
-    rc_out: dict[str, dict] = {}
+    # refcheck: the existing gold/refcheck.jsonl wins (it may hold human review); REFCHECK only seeds missing rows
+    rc_path = GOLD / "refcheck.jsonl"
+    existing = {json.loads(x)["key"]: json.loads(x) for x in rc_path.open(encoding="utf-8") if x.strip()} \
+        if rc_path.exists() else {}
+    seeded: dict[str, dict] = {}
     for key, src, surface, target, broken, reason in REFCHECK:
-        row = rc_out.setdefault(key, {"key": key, "task": "refcheck", "labeled": True, "labeler": "claude-opus",
-                                      "reviewed": False, "note": "",
+        row = seeded.setdefault(key, {"key": key, "task": "refcheck", "labeled": True, **review_meta({}),
                                       "gold": {"broken": {}, "decisions": []}})
         row["gold"]["broken"][surface] = broken
         row["gold"]["decisions"].append({"src": src, "surface": surface, "target": target,
                                          "broken": broken, "reason": reason})
+    rc_out = {**seeded, **existing}
 
     for name, data in (("ir", ir_out), ("classify", cl_out), ("refcheck", list(rc_out.values()))):
         with (GOLD / f"{name}.jsonl").open("w", encoding="utf-8") as fh:
