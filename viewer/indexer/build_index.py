@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""뷰어용 색인 만들기: 파이프라인 OUT 디렉터리 → SQLite 한 파일.
+"""Build the viewer index: pipeline OUT directory -> a single SQLite file.
+(뷰어 색인 만들기: 파이프라인 출력 → SQLite 파일 하나)
 
-파이프라인 파일(jsonl/csv/lean)을 읽기만 한다. 고치지 않는다.
-결과 파일 하나(viewer.sqlite)를 데스크톱 앱(Electron)과 웹 서버 모드가 같이 쓴다.
+Reads pipeline files (jsonl/csv/lean) only; never modifies them.
+The one output file (viewer.sqlite) is shared by the desktop app (Electron) and the web server mode,
+and is the artifact intended for dataset publication.
 
-사용:
+Usage:
   python viewer/indexer/build_index.py --out out                    # → out/viewer.sqlite
   python viewer/indexer/build_index.py --out out --db /tmp/v.sqlite --fts law,admrule
-  python viewer/indexer/build_index.py --out out --lean-root lean   # Lean Gen 파일까지
+  python viewer/indexer/build_index.py --out out --lean-root lean   # include Lean Gen files
 
-본문 전문검색(FTS5 trigram)은 코퍼스별로 켠다. 기본은 law 만 (자치법규까지 켜면 수 GB).
-제목 검색은 모든 문서에 대해 항상 된다.
-표준 라이브러리만 쓴다 (sqlite3 에 FTS5 가 있어야 함: 파이썬 기본 배포판은 대부분 포함).
+Full-text search over unit text (FTS5 trigram) is enabled per corpus. Default: law only
+(adding ordinances costs several GB). Title search always works for all documents.
+Standard library only (sqlite3 must have FTS5, which most Python builds include).
 """
 from __future__ import annotations
 
@@ -122,10 +124,10 @@ def load_docs(conn, out: Path) -> None:
                        d.get("effective") or d.get("decided"), d.get("issuer") or d.get("court"), d.get("parent_uid"),
                        d.get("n_units"), json.dumps(extra, ensure_ascii=False, default=str))
         for d in jl(out / "versions" / "docs_versions.jsonl"):
-            yield (d["uid"], "version", d.get("title"), norm(d.get("title")), d.get("kind"), "옛 판본",
+            yield (d["uid"], "version", d.get("title"), norm(d.get("title")), d.get("kind"), "old version",
                    d.get("effective"), None, None, d.get("n_units"), json.dumps(d, ensure_ascii=False, default=str))
     n = batched(conn, "INSERT OR REPLACE INTO docs VALUES (?,?,?,?,?,?,?,?,?,?,?)", rows())
-    say(f"  문서 {n:,}")
+    say(f"  docs {n:,}")
 
 
 def load_units(conn, out: Path) -> None:
@@ -139,7 +141,7 @@ def load_units(conn, out: Path) -> None:
                        json.dumps(u.get("path"), ensure_ascii=False) if u.get("path") else None,
                        json.dumps(u.get("tags"), ensure_ascii=False) if u.get("tags") else None)
     n = batched(conn, "INSERT OR IGNORE INTO units(uid,doc_uid,parent,kind,label_ko,title,text,deleted,path,tags) VALUES (?,?,?,?,?,?,?,?,?,?)", rows())
-    say(f"  단위 {n:,}")
+    say(f"  units {n:,}")
 
 
 EDGE_KEYS = {"src", "dst", "kind", "via", "surface", "ambiguous", "dst_missing"}
@@ -152,14 +154,14 @@ def load_edges(conn, out: Path) -> None:
         for f in files:
             for e in jl(f):
                 dst = e.get("dst") or None
-                # 위임은 dst 가 없고 dst_law 로 법령만 가리킨다
+                # delegation edges have no dst; dst_law points at the law only
                 dst_doc = doc_of(dst) or e.get("dst_law") or None
                 extra = {k: v for k, v in e.items() if k not in EDGE_KEYS and v not in (None, False, "")}
                 yield (e["src"], doc_of(e["src"]), dst, dst_doc, e.get("kind"), e.get("via"), e.get("surface"),
                        int(bool(e.get("ambiguous"))), int(bool(e.get("dst_missing"))),
                        json.dumps(extra, ensure_ascii=False) if extra else None)
     n = batched(conn, "INSERT INTO edges(src,src_doc,dst,dst_doc,kind,via,surface,ambiguous,missing,extra) VALUES (?,?,?,?,?,?,?,?,?,?)", rows())
-    say(f"  간선 {n:,}")
+    say(f"  edges {n:,}")
 
 
 def load_terms(conn, out: Path) -> None:
@@ -169,13 +171,13 @@ def load_terms(conn, out: Path) -> None:
                 ((t["id"], t.get("term"), t.get("law_uid"), t.get("defined_in"), t.get("form"), t.get("scope"),
                   t.get("definition_text")) for f in tf for t in jl(f)))
     m = batched(conn, "INSERT INTO term_uses VALUES (?,?)", ((u["src"], u["term_id"]) for f in uf for u in jl(f)))
-    say(f"  정의어 {n:,}, 사용 {m:,}")
+    say(f"  terms {n:,}, uses {m:,}")
 
 
 def load_llm(conn, out: Path) -> None:
     base = out / "llm"
     if not base.exists():
-        say("  llm/ 없음 (LLM 단계 전)")
+        say("  no llm/ (LLM stage not run yet)")
         return
     total = 0
     for tdir in sorted(p for p in base.iterdir() if p.is_dir() and not p.name.startswith("_") and p.name != "lean_errors"):
@@ -186,7 +188,7 @@ def load_llm(conn, out: Path) -> None:
                         continue
                     yield (tdir.name, f.stem, r["key"], int(bool(r.get("ok"))),
                            json.dumps(r.get("result"), ensure_ascii=False) if r.get("ok") else None, r.get("error"))
-        # 같은 key 가 재시도로 여러 줄이면 마지막 성공을 남기도록: 실패는 IGNORE, 성공은 REPLACE
+        # retries can repeat a key: keep the last success (success REPLACEs, failure IGNOREs)
         n = 0
         for row in rows():
             conn.execute("INSERT OR REPLACE INTO llm VALUES (?,?,?,?,?,?)" if row[3] else
@@ -206,7 +208,7 @@ def load_lean(conn, out: Path, lean_root: Path | None) -> None:
             conn.execute("INSERT OR REPLACE INTO lean_files VALUES (?,?,?,?)",
                          (f.stem, str(f), f.read_text(encoding="utf-8"), err.read_text(encoding="utf-8") if err.exists() else None))
             n += 1
-    say(f"  Lean Gen 파일 {n:,}" + ("" if gen else " (--lean-root 미지정)"))
+    say(f"  Lean Gen files {n:,}" + ("" if gen else " (no --lean-root)"))
 
 
 def load_analyses(conn, out: Path) -> None:
@@ -232,12 +234,12 @@ def load_analyses(conn, out: Path) -> None:
                 conn.executemany("INSERT OR REPLACE INTO analysis_rows VALUES (?,?,?)", rows)
                 conn.executemany("INSERT INTO analysis_refs VALUES (?,?,?,?)", refs)
                 n_rows += len(rows); n_refs += len(refs)
-    say(f"  분석 행 {n_rows:,}, 단위 연결 {n_refs:,}")
+    say(f"  analysis rows {n_rows:,}, unit links {n_refs:,}")
     reg = out / "open_texture" / "registry.jsonl"
     n = batched(conn, "INSERT INTO open_texture VALUES (?,?,?,?,?,?)",
                 ((r.get("unit"), r.get("doc") or doc_of(r.get("unit")), r.get("phrase"), r.get("category"), r.get("lean"),
                   json.dumps(r.get("precedents") or [], ensure_ascii=False)) for r in jl(reg)))
-    say(f"  불확정개념 출현 {n:,}")
+    say(f"  open-texture occurrences {n:,}")
 
 
 def build_fts(conn, corpora: set[str]) -> None:
@@ -248,20 +250,20 @@ def build_fts(conn, corpora: set[str]) -> None:
                          SELECT u.ord, u.text FROM units u JOIN docs d ON d.uid = u.doc_uid
                          WHERE d.corpus IN ({q})""", sorted(corpora))
     n = conn.execute("SELECT count(*) FROM units_fts").fetchone()[0]
-    say(f"  본문 색인 {n:,} 단위 ({', '.join(sorted(corpora)) or '없음'})")
+    say(f"  full-text index {n:,} units ({', '.join(sorted(corpora)) or 'none'})")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", required=True, type=Path, help="파이프라인 출력 디렉터리")
-    ap.add_argument("--db", type=Path, help="기본: OUT/viewer.sqlite")
-    ap.add_argument("--lean-root", type=Path, help="lean/ 디렉터리 (Lawlean/Gen/*.lean 를 읽음)")
-    ap.add_argument("--fts", default="law", help="본문 전문검색 코퍼스: law,admrule,ordinance,precedent,version 또는 all / none")
+    ap.add_argument("--out", required=True, type=Path, help="pipeline output directory")
+    ap.add_argument("--db", type=Path, help="default: OUT/viewer.sqlite")
+    ap.add_argument("--lean-root", type=Path, help="lean/ directory (reads Lawlean/Gen/*.lean)")
+    ap.add_argument("--fts", default="law", help="corpora for full-text search: law,admrule,ordinance,precedent,version, or all / none")
     args = ap.parse_args()
 
     out: Path = args.out
     if not (out / "laws.jsonl").exists():
-        raise SystemExit(f"{out}/laws.jsonl 없음: 01_enumerate 를 먼저 돌리세요")
+        raise SystemExit(f"{out}/laws.jsonl not found: run 01_enumerate first")
     db = args.db or out / "viewer.sqlite"
     tmp = db.with_suffix(db.suffix + ".building")
     tmp.unlink(missing_ok=True)
@@ -272,7 +274,7 @@ def main() -> None:
     conn = sqlite3.connect(tmp)
     conn.executescript("PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF; PRAGMA temp_store=MEMORY;")
     conn.executescript(SCHEMA)
-    say(f"색인 만들기: {out} → {db}")
+    say(f"building index: {out} -> {db}")
     load_docs(conn, out)
     load_units(conn, out)
     load_edges(conn, out)
@@ -280,7 +282,7 @@ def main() -> None:
     load_llm(conn, out)
     load_lean(conn, out, args.lean_root)
     load_analyses(conn, out)
-    say("  인덱스…")
+    say("  indexes…")
     conn.executescript(INDEXES)
     build_fts(conn, fts)
     meta = {"schema_version": SCHEMA_VERSION, "built_at": time.strftime("%Y-%m-%d %H:%M:%S"), "source": str(out.resolve()),
@@ -292,7 +294,7 @@ def main() -> None:
     conn.execute("ANALYZE")
     conn.close()
     tmp.replace(db)
-    say(f"끝 ({time.time() - t0:.0f}초): {db} {db.stat().st_size / 1e6:,.0f} MB")
+    say(f"done ({time.time() - t0:.0f}s): {db} {db.stat().st_size / 1e6:,.0f} MB")
 
 
 if __name__ == "__main__":

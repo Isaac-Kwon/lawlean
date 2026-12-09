@@ -1,26 +1,29 @@
 #!/usr/bin/env bash
-# 전 코퍼스 · 전 단계를 한 번에 (무인 실행 · 재개 가능).
+# Run every stage over every corpus, unattended and resumable. / 전 코퍼스·전 단계 무인 실행 (재개 가능)
 #
 #   OLLAMA_HOST=http://<tailscale-ip>:11434 LAWLEAN_MODEL=qwen4:latest \
 #     scripts/run_all.sh [DATA_DIR=data] [OUT_DIR=out]
 #
-# 순서
-#   0. 원본 저장소 clone (이미 있으면 그대로 둔다. UPDATE=1 이면 git pull)
-#   1~3. 규칙 기반 단계: 01 / 01b / 02a / 02 / 02b / 02c / 03 / 03b / 03c   (끝난 단계는 OUT/.done/ 에 표시 → 다시 돌리면 건너뜀)
-#   4. LLM 배치 (scripts/run_llm_all.sh): 법령 classify→refcheck→ir→lean, 판례 holding, 행정규칙·자치법규 classify
-#      결과 jsonl 에 이미 있는 건은 건너뛰므로 중간에 끊겨도 같은 명령으로 이어서 실행된다.
-#   5. 시각화 대시보드 (OUT/viz/)
-#   Lean 컴파일(05)은 Lean(elan) 이 설치된 머신에서 따로: INSTRUCTIONS.md §7
+# Order / 순서
+#   0. clone sources (kept if present; UPDATE=1 pulls) / 원본 clone
+#   1-3. rule-based stages (no LLM), stamped in OUT/.done/ so a rerun skips finished ones:
+#        01 / 01b / 02a / 02 / 02b / 02c / 03 / 03b / 03c open texture / 03d law-specific structure
+#        (준용·간주/추정·경과규정·기간·위헌 표시·위임 근거) / 03e amendment drift (개정 누락) / 06 conflict candidates
+#   5. dashboards (OUT/viz/)
+#   4. LLM batch (scripts/run_llm_all.sh): law classify→refcheck→ir→lean, precedent holding,
+#      admrule/ordinance classify, conflict review → OUT/conflicts/report.md.
+#      Results already in the jsonl are skipped, so the same command resumes. / 같은 명령으로 이어서 실행
+#   Lean compile (05) runs separately on a machine with Lean installed: INSTRUCTIONS.md §7
 #
-# 환경변수
-#   OLLAMA_HOST, LAWLEAN_MODEL  Ollama 서버/모델 (필수: LLM 단계)
-#   WORKERS=4                    동시 요청 수 (서버의 OLLAMA_NUM_PARALLEL 과 맞추기)
-#   SHARD=0/1                    서버 여러 대일 때 0/2, 1/2 …
-#   SKIP_LLM=1                   규칙 단계만
-#   REDO=1                       규칙 단계를 처음부터 다시 (OUT/.done 무시)
-#   UPDATE=1                     원본 저장소 git pull
-#   LAWLEAN_VERBOSE=1            0 조용히 / 1 진행 막대 / 2 문서 / 3 해석 / 4 전부
-# 로그: OUT/logs/run_all_<시각>.log (+ 화면)
+# Environment / 환경변수
+#   OLLAMA_HOST, LAWLEAN_MODEL  LLM server/model (LAWLEAN_BACKEND=openai for vLLM/SGLang)
+#   WORKERS=4                    concurrent requests (match the server's OLLAMA_NUM_PARALLEL)
+#   SHARD=0/1                    split across servers: 0/2, 1/2 …
+#   SKIP_LLM=1                   rule-based stages only / 규칙 단계만
+#   REDO=1                       ignore OUT/.done and redo rule stages
+#   UPDATE=1                     git pull the sources
+#   LAWLEAN_VERBOSE=1            0 quiet / 1 progress bars / 2 per document / 3 per interpretation / 4 everything
+# Log: OUT/logs/run_all_<time>.log (also on screen)
 set -euo pipefail
 D=$(realpath -m "${1:-data}"); O=$(realpath -m "${2:-out}")
 cd "$(dirname "$0")/.."
@@ -30,7 +33,7 @@ LOG="$O/logs/run_all_$(date +%Y%m%d_%H%M%S).log"
 exec > >(tee -a "$LOG") 2>&1
 echo "== lawlean run_all  $(date)  data=$D out=$O"
 
-NSTAGE=14; ISTAGE=0; T_ALL=$SECONDS
+NSTAGE=17; ISTAGE=0; T_ALL=$SECONDS
 stage() {  # stage 이름 명령…  — 성공하면 표시, 표시가 있으면 건너뜀
   local name=$1; shift
   ISTAGE=$((ISTAGE+1))
@@ -72,6 +75,9 @@ stage 02c_precedent $PY scripts/02c_precedent_graph.py --out "$O" --history-git 
 stage 03_analyses   $PY scripts/03_analyses.py --out "$O"
 stage 03b_ext       $PY scripts/03b_ext_analyses.py --out "$O"
 stage 03c_ot        $PY scripts/03c_open_texture.py --out "$O"
+stage 03d_legal     $PY scripts/03d_legal_checks.py --out "$O" --repo "$D/legalize-kr"
+stage 03e_drift     $PY scripts/03e_temporal.py drift --out "$O" --history-git "$D/legalize-kr.git"
+stage 06_collect    $PY scripts/06_conflicts.py collect --out "$O"
 stage 07_dashboard  $PY scripts/07_visualize.py dashboard --out "$O" --html "$O/viz/dashboard.html"
 stage 07_laws       $PY scripts/07_visualize.py laws --out "$O" --top 150 --html "$O/viz/laws.html"
 

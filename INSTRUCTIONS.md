@@ -276,3 +276,47 @@ OLLAMA_HOST=http://<tailscale>:11434 WORKERS=4 scripts/run_llm_all.sh out 0/1
 - 서버가 여러 대면 `--shard i/n` 으로 문서 단위로 나눠 돌린다. 결과는 문서별 jsonl 에 append, 성공한 key 는 재실행 시 건너뜀. 진행률 `llm/{task}/_progress.json`.
 - 규모 [추정, 조당 5초·4 workers]: 법령 20.8만 조 × (classify+ir+lean) ≈ 10일, 판례 holding 12.5만 건 ≈ 2일. 자치법규 IR(조 229만)은 classify 결과로 대상을 줄인 뒤 결정할 것.
 
+
+## 12. Law-specific problems / 법령이라서 생기는 문제
+
+Lean side: `lean/Lawlean/Legal.lean`. Python side: `lawlean/legal.py`, `scripts/03d_legal_checks.py`, `scripts/03e_temporal.py`, `scripts/06_conflicts.py`, `scripts/01c_ccourt.py`.
+
+### 12.1 After a conflict is found / 충돌을 찾은 다음
+
+Detection is not the end. Every candidate goes through (`06_conflicts.py collect` → `04 --task conflict` → `06_conflicts.py report`):
+
+1. **Triage / 분류**: extraction error, formalization error (IR/Lean misread the text), no conflict (scopes don't overlap), or real conflict. Errors go back to IR/Lean regeneration.
+2. **Resolution rules, in order / 해소 규칙 순서**: lex superior (`Tier`) → explicit override ("…에도 불구하고", "다른 법률에 특별한 규정이 있는 경우") → lex specialis (narrower scope, `MoreSpecific`) → lex posterior (later promulgation). `Legal.lean: Resolves a b r` states what it means for rule `r` to be applied correctly.
+3. **Unresolved → "needs interpretation" / 해석 필요**: bundled with precedents citing either article.
+4. **Counterexample / 반례**: the LLM writes the concrete fact pattern where both cannot hold (`Counterexample`).
+5. Output for readers: `conflicts/report.md`, `report.csv`, `conflicts.json` (schema `lawlean.conflicts/v1`, for the viewer).
+
+Candidate sources today: same term defined differently between laws that cite each other (03d), lower rules citing an upper article that has no delegation clause (03d), amendment drift (03e), LLM `issues`, Lean `Conflict` proofs (05, when available).
+
+### 12.2 Time / 시간 (판본·시점)
+
+- legalize-kr git history = version chain per law. Dates are promulgation dates (공포일); 시행일 is in each version's frontmatter. Before 1970 git dates collapse, so those results are flagged `ambiguous`.
+- `03e_temporal.py drift`: for each reference to a unit that no longer exists, walk the target law's chain back, find the amendment that removed it, and check whether the citing law was amended afterwards. `drift_src_not_updated` = 정비 누락 (citing law never updated).
+- `03e_temporal.py snapshot --at DATE`: the versions in force at a date → input for Lean `ConsistentAt ns d`.
+- `03e_temporal.py diff --at A --at2 B [--law X]`: what changed between two dates, unit by unit for one law — use it to find the amendment that introduced a conflict.
+- Precedents are tied to the version in force at the decision date (02c). If a version can't be found it is flagged (`version_note`), never silently replaced with the current text.
+- 부칙 transitional rules ("종전의 규정에 따른다") → `legal/transitional.jsonl` → Lean `Transitional` (old rule for facts before the cut-over, new rule after).
+
+### 12.3 Structures specific to statutes / 법령 특유 구조
+
+| Structure | Korean | Extracted to | Lean |
+|---|---|---|---|
+| Mutatis mutandis | 준용 (+ "이 경우 'A'는 'B'로 본다" 치환) | `legal/mutatis.jsonl` | `Mutatis.toNorm` |
+| Deeming (irrebuttable) | 간주 "…로 본다" | `legal/deeming.jsonl` kind=deeming | `Deeming` (axiom) |
+| Presumption (rebuttable) | 추정 "…로 추정한다" | `legal/deeming.jsonl` kind=presumption | `Presumption` (with `rebut`) |
+| Nested exceptions | 본문 < 단서 < 단서의 단서 | IR exceptions | `Defeasible.Outcome` |
+| Delegation limits | 위임입법의 한계 | `legal/ultra_vires.csv` | `DelegationScope`, `UltraVires` |
+| Periods | 기간 (민법 §157 초일 불산입, §160, §161 공휴일 순연) | `legal/periods.jsonl`, `lawlean.legal.deadline()` | `Period`, `WithinPeriod` |
+| Definition scope | 정의 범위 (이 법/장/조에서, 특정 조항 풀이) | `legal/term_scope_conflicts.csv` | per-law vocabulary namespace |
+| Constitutional decisions | 위헌·헌법불합치·한정위헌 | `legal/cc_decisions.jsonl` (+ `01c_ccourt.py`) | `CCDecision.voidFrom` |
+| General principles | 신의칙·권리남용·비례원칙 | caveat on conclusions | `GeneralPrincipleCaveat` |
+| Territorial scope | 조례의 지역 | `Norm.jurisdiction` | `Norm.jurisdiction` |
+
+Constitutional Court data / 헌재 결정례: legalize-kr and precedent-kr don't have it; statute text has only ~13 annotations. Use `01c_ccourt.py import --file <csv>` with a list you download, or `fetch --oc <id>` against open.law.go.kr (endpoint unverified from here, check the guide).
+
+Formal conclusions are "formal" only: general principles (신의성실 등) can change the outcome in an individual case. Reports say so.

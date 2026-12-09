@@ -80,7 +80,7 @@ code.uid.copied { border-color: var(--ok); color: var(--ok); }
 .ptitle code { color: var(--muted); font-weight: normal; }
 .panel-hint { padding: 20px; color: var(--muted); }
 .tabs { display: flex; gap: 2px; padding: 4px 8px 0; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); z-index: 1; }
-.tabs button { border: 0; background: none; color: var(--muted); padding: 6px 8px; border-bottom: 2px solid transparent; cursor: pointer; font-size: 13px; }
+.tabs button { white-space: nowrap; border: 0; background: none; color: var(--muted); padding: 6px 8px; border-bottom: 2px solid transparent; cursor: pointer; font-size: 13px; }
 .tabs button.on { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
 .tabbody { padding: 8px 12px 40px; }
 .tabbody h4 { margin: 14px 0 6px; }

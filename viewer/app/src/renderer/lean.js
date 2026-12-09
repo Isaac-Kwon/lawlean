@@ -1,4 +1,4 @@
-// 아주 작은 Lean 4 구문 강조 (외부 의존 없음). 정확한 파서가 아니라 읽기용.
+// Tiny Lean 4 syntax highlighter (no dependencies). For reading only, not a real parser.
 'use strict';
 (function () {
   const KW = new Set(('def theorem lemma structure inductive class instance namespace end open import example where fun λ let ' +

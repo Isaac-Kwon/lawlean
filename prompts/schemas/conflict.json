@@ -1,0 +1,17 @@
+{
+ "type": "object",
+ "required": ["id", "verdict", "resolution", "winner", "counterexample", "reasoning", "confidence"],
+ "properties": {
+  "id": {"type": "string"},
+  "verdict": {"type": "string", "enum": ["extraction_error", "formalization_error", "no_conflict", "real_conflict"]},
+  "resolution": {"type": "string", "enum": ["superior", "explicit", "specialis", "posterior", "needs_interpretation", "none"]},
+  "winner": {"type": ["string", "null"]},
+  "counterexample": {
+   "type": "object",
+   "required": ["facts", "a_requires", "b_requires"],
+   "properties": {"facts": {"type": "string"}, "a_requires": {"type": "string"}, "b_requires": {"type": "string"}}
+  },
+  "reasoning": {"type": "string"},
+  "confidence": {"type": "number"}
+ }
+}

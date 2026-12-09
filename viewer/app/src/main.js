@@ -1,4 +1,4 @@
-// Electron 메인 프로세스: 색인(SQLite) 열기 + 렌더러에 API 를 IPC 로 노출.
+// Electron main process: opens the index (SQLite) and exposes the API to the renderer over IPC.
 'use strict';
 const { app, BrowserWindow, ipcMain, dialog, Menu, shell } = require('electron');
 const fs = require('node:fs');
@@ -25,13 +25,13 @@ function useDb(p) {
   db = openDb(p);
   api = makeApi(db);
   writeCfg({ ...readCfg(), db: p });
-  if (win) win.setTitle(`Lawlean 뷰어 — ${p}`);
+  if (win) win.setTitle(`Lawlean Viewer — ${p}`);
   return true;
 }
 
 async function pickDb() {
   const r = await dialog.showOpenDialog(win, {
-    title: '뷰어 색인(viewer.sqlite) 열기',
+    title: 'Open viewer index (viewer.sqlite) · 색인 열기',
     filters: [{ name: 'SQLite', extensions: ['sqlite', 'db'] }],
     properties: ['openFile'],
   });
@@ -41,19 +41,19 @@ async function pickDb() {
 ipcMain.handle('api', (_e, name, args) => {
   if (name === 'status') return { db: db ? db.path : null };
   if (name === 'openDb') return pickDb().then(() => ({ db: db ? db.path : null }));
-  if (!api) throw new Error('색인이 열려 있지 않습니다');
-  if (!Object.prototype.hasOwnProperty.call(api, name)) throw new Error('알 수 없는 API: ' + name);
+  if (!api) throw new Error('No index is open (색인이 열려 있지 않습니다)');
+  if (!Object.prototype.hasOwnProperty.call(api, name)) throw new Error('Unknown API: ' + name);
   return api[name](args || {});
 });
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1500, height: 950, title: 'Lawlean 뷰어',
+    width: 1500, height: 950, title: 'Lawlean Viewer',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true },
   });
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
-  if (db) win.setTitle(`Lawlean 뷰어 — ${db.path}`);
+  if (db) win.setTitle(`Lawlean Viewer — ${db.path}`);
 }
 
 app.whenReady().then(() => {
@@ -61,11 +61,11 @@ app.whenReady().then(() => {
   const isMac = process.platform === 'darwin';
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     ...(isMac ? [{ role: 'appMenu' }] : []),
-    { label: '파일', submenu: [{ label: '색인 열기…', accelerator: 'CmdOrCtrl+O', click: pickDb }, { type: 'separator' }, isMac ? { role: 'close' } : { role: 'quit' }] },
+    { label: 'File', submenu: [{ label: 'Open Index… (색인 열기)', accelerator: 'CmdOrCtrl+O', click: pickDb }, { type: 'separator' }, isMac ? { role: 'close' } : { role: 'quit' }] },
     { role: 'editMenu' },
-    { label: '보기', submenu: [
-      { label: '뒤로', accelerator: 'Alt+Left', click: () => win.webContents.navigationHistory.goBack() },
-      { label: '앞으로', accelerator: 'Alt+Right', click: () => win.webContents.navigationHistory.goForward() },
+    { label: 'View', submenu: [
+      { label: 'Back', accelerator: 'Alt+Left', click: () => win.webContents.navigationHistory.goBack() },
+      { label: 'Forward', accelerator: 'Alt+Right', click: () => win.webContents.navigationHistory.goForward() },
       { type: 'separator' }, { role: 'reload' }, { role: 'toggleDevTools' }, { type: 'separator' },
       { role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { role: 'togglefullscreen' }] },
   ]));

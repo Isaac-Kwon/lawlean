@@ -1,0 +1,217 @@
+import Lawlean.Core
+
+/-!
+# 법령이라서 생기는 문제들 (Core 위에 얹는 층)
+
+1. 시간: 판본·시행일·실효, 특정 시점에 유효한 법 (`inForceAt`), 부칙 경과규정
+2. 충돌 해소: 상위법 우선 / 특별법 우선 / 신법 우선 (`Resolution`), 해소 안 되면 "해석 필요"
+3. 준용 (`Mutatis`): 다른 조문을 술어 치환해서 가져옴
+4. 간주 vs 추정 (`Deeming` 반증 불가 / `Presumption` 반증 가능)
+5. 예외의 우선순위 (`Defeasible`): 본문 < 단서 < 단서의 단서
+6. 위임 범위 (`DelegationScope`): 시행령이 위임 범위를 넘으면 `UltraVires`
+7. 기간 계산 (`Period`): 민법 제157조 초일 불산입, 제161조 말일이 공휴일이면 다음 날
+8. 위헌·헌법불합치 (`CCDecision`)
+9. 일반원칙(신의칙 등)이 개별 결론을 뒤집을 수 있다는 단서 (`GeneralPrincipleCaveat`)
+
+Python 쪽 짝: scripts/03d_legal_checks.py, 03e_temporal.py, 06_conflicts.py (INSTRUCTIONS.md §12).
+아직 컴파일 검증 전 (Lean 설치된 머신에서 `lake build`).
+-/
+
+namespace Lawlean
+
+/-! ## 1. 시간 -/
+
+/-- 날짜 = yyyymmdd 자연수 (예: 20240315). 비교만 쓰므로 Nat 로 충분. -/
+abbrev Date := Nat
+
+/-- 판본 하나의 유효 기간. `until = none` 이면 현행. -/
+structure Validity where
+  version   : Uid                 -- "L011357@253527"
+  effective : Date                -- 시행일
+  until     : Option Date := none -- 다음 판본 시행일 또는 폐지일 (그 날부터 무효)
+  deriving Repr
+
+def Validity.inForceAt (v : Validity) (d : Date) : Prop :=
+  v.effective ≤ d ∧ match v.until with
+    | none   => True
+    | some u => d < u
+
+/-- 판본이 붙은 규범. 같은 조문이라도 판본마다 다른 `Norm` 이다. -/
+structure VNorm where
+  norm     : Norm
+  validity : Validity
+  /-- 공포일 (신법 우선 판단에 씀) -/
+  enacted  : Date
+
+/-- 시점 d 에 유효한 규범만 모은 법체계. -/
+def inForceAt (ns : List VNorm) (d : Date) : List VNorm :=
+  ns.filter (fun n => decide (n.validity.effective ≤ d) && match n.validity.until with
+    | none => true | some u => decide (d < u))
+
+/-- 시점 d 의 법체계가 서로 충돌하지 않는다. (`theorem` 으로 증명하거나 반례를 찾는 대상) -/
+def ConsistentAt (ns : List VNorm) (d : Date) : Prop :=
+  ∀ a ∈ inForceAt ns d, ∀ b ∈ inForceAt ns d, ¬ Conflict a.norm b.norm
+
+/-- 부칙 경과규정 "이 법 시행 전에 … 한 경우에는 종전의 규정에 따른다":
+`applyOld` 가 성립하는 사실관계에는 옛 판본 규범을, 아니면 새 판본을 적용. -/
+structure Transitional where
+  src      : Uid          -- 부칙 단위
+  old      : Norm         -- 종전 규정 (옛 판본)
+  new      : Norm         -- 개정 규정
+  applyOld : Pred         -- 예) "시행일 전에 신청한 자"
+
+def Transitional.effective (t : Transitional) : Norm :=
+  { t.new with
+    cond := fun w x => (t.applyOld w x ∧ t.old.cond w x) ∨ (¬ t.applyOld w x ∧ t.new.cond w x)
+    act  := fun w x => (t.applyOld w x ∧ t.old.act w x) ∨ (¬ t.applyOld w x ∧ t.new.act w x) }
+
+/-! ## 2. 충돌 해소 -/
+
+/-- 해소 규칙. 위에서부터 차례로 적용 (상위법 > 특별법 > 신법). -/
+inductive Resolution where
+  | superior  (winner : Uid)  -- 상위법 우선 (lex superior)
+  | specialis (winner : Uid)  -- 특별법 우선 (lex specialis): 적용 범위가 더 좁은 쪽
+  | posterior (winner : Uid)  -- 신법 우선 (lex posterior): 같은 위계·같은 범위면 나중 것
+  | explicit  (winner : Uid)  -- 조문이 직접 정함 ("…에도 불구하고", "다른 법률에 특별한 규정이 있는 경우")
+  | needsInterpretation       -- 규칙으로 안 풀림 → 판례·해석 필요 목록으로
+  deriving Repr
+
+/-- a 의 적용 범위가 b 보다 좁다 (a 가 특별법). -/
+def MoreSpecific (a b : Norm) : Prop :=
+  (∀ w x, a.applies w x → b.applies w x) ∧ ∃ w x, b.applies w x ∧ ¬ a.applies w x
+
+/-- 해소 규칙이 옳게 적용되었다는 명제. Python 06_conflicts 가 고른 `Resolution` 을 이걸로 확인. -/
+def Resolves (a b : VNorm) : Resolution → Prop
+  | .superior w  => (w = a.norm.src ∧ a.norm.tier.rank < b.norm.tier.rank)
+                  ∨ (w = b.norm.src ∧ b.norm.tier.rank < a.norm.tier.rank)
+  | .specialis w => a.norm.tier = b.norm.tier ∧
+                    ((w = a.norm.src ∧ MoreSpecific a.norm b.norm) ∨ (w = b.norm.src ∧ MoreSpecific b.norm a.norm))
+  | .posterior w => a.norm.tier = b.norm.tier ∧
+                    ((w = a.norm.src ∧ b.enacted < a.enacted) ∨ (w = b.norm.src ∧ a.enacted < b.enacted))
+  | .explicit w  => (w = a.norm.src ∧ b.norm.src ∈ a.norm.overrides) ∨ (w = b.norm.src ∧ a.norm.src ∈ b.norm.overrides)
+  | .needsInterpretation => True
+
+/-- 충돌의 구체적 반례 사실관계 (사람이 읽을 수 있게 이름을 붙여 둔다). -/
+structure Counterexample where
+  description : String     -- "개인정보처리자가 정보주체 동의 없이 … 한 경우"
+  a b         : Uid
+  /-- Lean 에서 실제로 `Conflict` 를 보이는 증인 (있으면) -/
+  witness     : Option (World × Entity) := none
+
+/-! ## 3. 준용 -/
+
+/-- "제N조는 X에 관하여 준용한다. 이 경우 'A'는 'B'로 본다" = 원 규범의 술어를 바꿔 끼운 새 규범. -/
+structure Mutatis where
+  src     : Uid          -- 준용 문구가 있는 단위
+  base    : Norm         -- 준용되는 규범
+  /-- 원문의 치환 목록 (A → B), 사람이 읽는 용 -/
+  substitutions : List (String × String) := []
+  /-- 술어 단위 치환 (형식화 결과) -/
+  mapSubject : Pred → Pred := id
+  mapCond    : Pred → Pred := id
+  mapAct     : Pred → Pred := id
+  /-- 준용하는 쪽의 적용 범위 (예: "외국인 등록에 관하여") -/
+  scope   : Pred := fun _ _ => True
+
+def Mutatis.toNorm (m : Mutatis) : Norm :=
+  { m.base with
+    src := m.src
+    subject := m.mapSubject m.base.subject
+    cond := fun w x => m.scope w x ∧ m.mapCond m.base.cond w x
+    act := m.mapAct m.base.act }
+
+/-! ## 4. 간주 vs 추정 -/
+
+/-- 간주 ("~로 본다"): 반증을 허용하지 않는 법적 의제. 공리로 쓴다. -/
+def Deeming (src : Uid) (p q : Pred) : Prop :=
+  ∀ w x, p w x → q w x
+
+/-- 추정 ("~로 추정한다"): 반대 사실이 증명되면(`rebut`) 깨진다. -/
+structure Presumption where
+  src   : Uid
+  base  : Pred     -- 전제 사실
+  concl : Pred     -- 추정되는 사실
+  rebut : Pred     -- 반증 (opaque 로 두는 경우가 많음)
+
+def Presumption.statement (p : Presumption) : Prop :=
+  ∀ w x, p.base w x → ¬ p.rebut w x → p.concl w x
+
+/-! ## 5. 예외 우선순위 (defeasible) -/
+
+/-- 본문(0) < 단서(1) < 단서의 단서(2) … 숫자가 큰 규칙이 이긴다. -/
+structure Defeasible where
+  src      : Uid
+  priority : Nat
+  cond     : Pred
+  /-- 결론: true = 해당 양태가 걸림, false = 걸리지 않음 -/
+  holds    : Bool
+
+/-- 조건이 성립하는 규칙 중 우선순위가 가장 높은 것의 결론이 b 이다. -/
+def Defeasible.Outcome (rs : List Defeasible) (w : World) (x : Entity) (b : Bool) : Prop :=
+  ∃ r ∈ rs, r.cond w x ∧ r.holds = b ∧ ∀ r' ∈ rs, r'.cond w x → r'.priority ≤ r.priority
+
+/-! ## 6. 위임 범위 -/
+
+/-- 상위법의 위임 문구가 허용하는 범위. -/
+structure DelegationScope where
+  src        : Uid      -- 위임 문구 ("대통령령으로 정한다")
+  instrument : String
+  scope      : Pred     -- 위임된 사항의 범위
+
+/-- 하위 규범이 위임 범위를 벗어남 (위임입법의 한계 위반 후보). -/
+def UltraVires (d : DelegationScope) (lower : Norm) : Prop :=
+  ∃ w x, lower.applies w x ∧ ¬ d.scope w x
+
+/-! ## 7. 기간 계산 (민법 제155조~제161조) -/
+
+inductive PeriodUnit where
+  | day | week | month | year
+  deriving Repr, DecidableEq
+
+structure Period where
+  src      : Uid
+  amount   : Nat
+  unit     : PeriodUnit
+  /-- 초일 산입 여부 (기본 불산입, 민법 제157조. 0시부터 시작하면 산입) -/
+  countFirstDay : Bool := false
+  /-- "이내"(기간 안) / "까지"(특정 일까지) / "지체 없이"(OT.timely 로) -/
+  phrase   : String := "이내"
+
+/-- 기간의 말일 계산은 달력·공휴일이 필요하므로 외부 함수로 둔다 (Python lawlean/legal.py: deadline()).
+여기서는 계산 결과를 받아 "기간 안에 했다"는 술어만 정의. -/
+opaque deadline : Period → Date → Date
+
+def WithinPeriod (p : Period) (start done : Date) : Prop :=
+  done ≤ deadline p start
+
+/-! ## 8. 위헌·헌법불합치 -/
+
+inductive CCKind where
+  | unconstitutional          -- 단순위헌: 결정일부터 효력 상실 (형벌조항은 소급)
+  | nonconforming (until : Option Date)  -- 헌법불합치: 개선입법 시한까지 잠정 적용 또는 적용중지
+  | limitedUnconstitutional   -- 한정위헌: 특정 해석 부분만 무효
+  | limitedConstitutional     -- 한정합헌
+  deriving Repr
+
+structure CCDecision where
+  caseNo   : String   -- "2012헌바105"
+  decided  : Date
+  target   : Uid      -- 대상 조문 (판본 포함 가능)
+  kind     : CCKind
+  /-- 한정위헌·한정합헌의 해석 부분 (원문) -/
+  part     : String := ""
+
+/-- 위헌 결정을 반영한 유효성: 단순위헌이면 결정일부터 무효, 불합치는 시한 이후 무효. -/
+def CCDecision.voidFrom : CCDecision → Option Date
+  | ⟨_, d, _, .unconstitutional, _⟩ => some d
+  | ⟨_, _, _, .nonconforming (some u), _⟩ => some u
+  | _ => none
+
+/-! ## 9. 일반원칙 단서 -/
+
+/-- 형식화 결론은 신의성실(민법 제2조)·권리남용금지·비례원칙 등 일반원칙에 의해 개별 사건에서
+달라질 수 있다. 결론 명제에 이 단서를 붙여 "형식적 결론"임을 표시한다. -/
+structure GeneralPrincipleCaveat where
+  principles : List String := ["신의성실", "권리남용금지", "비례원칙", "신뢰보호"]
+
+end Lawlean

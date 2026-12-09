@@ -1,7 +1,7 @@
 {
   "name": "lawlean-viewer",
   "version": "0.1.0",
-  "description": "Lawlean 법령 참조관계·Lean 뷰어 (로컬 데스크톱 / 웹 서버 모드)",
+  "description": "Lawlean viewer for cross-references between Korean laws and their Lean formalization (desktop + web server mode)",
   "private": true,
   "main": "src/main.js",
   "scripts": {

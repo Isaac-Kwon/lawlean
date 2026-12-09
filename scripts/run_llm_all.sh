@@ -14,3 +14,6 @@ done
 for c in admrule ordinance; do
   "${PYTHON:-python3}" scripts/04_llm_batch.py --out "$O" --task classify --all --corpus $c --skip-deleted --shard "$SH" --workers "$W"
 done
+# 충돌 후보 LLM 검토 → 보고서 / conflict review → report
+"${PYTHON:-python3}" scripts/04_llm_batch.py --out "$O" --task conflict --workers "$W"
+"${PYTHON:-python3}" scripts/06_conflicts.py report --out "$O"
