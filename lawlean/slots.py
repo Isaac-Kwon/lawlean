@@ -48,7 +48,23 @@ _HINTS = [
 
 
 def sentences(text: str) -> list[str]:
-    return [s.strip() for s in _SPLIT.split(text or "") if s.strip()]
+    """Split at sentence ends, but never inside parentheses or 「」/“”:
+    "정보주체(… 법정대리인을 포함한다. 이하 이 조에서 같다)는 …" stays one sentence."""
+    text = text or ""
+    out, cur, depth, last = [], 0, 0, 0
+    opens, closes = "(「“", ")」”"
+    for m in _SPLIT.finditer(text):
+        for ch in text[last:m.start()]:
+            if ch in opens:
+                depth += 1
+            elif ch in closes:
+                depth = max(0, depth - 1)
+        last = m.start()
+        if depth == 0:
+            out.append(text[cur:m.start()].strip())
+            cur = m.end()
+    out.append(text[cur:].strip())
+    return [s for s in out if s]
 
 
 def hint(sentence: str) -> str:

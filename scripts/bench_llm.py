@@ -229,7 +229,7 @@ def main() -> None:
                 for k in common:
                     if sig[k] != ref_sig[k] and len(diffs) < 8:
                         diffs.append(f"- {tag} {k}: {em.short_sig(args.task, ref_res[k])} → {em.short_sig(args.task, results[k])}")
-            gs = [em.score_gold(args.task, gold[k], v) for k, v in results.items() if k in gold]
+            gs = [em.score_gold(args.task, gold[k], v, k) for k, v in results.items() if k in gold]
             for gk in sorted({x for g in gs for x in g}):
                 vals = [g[gk] for g in gs if gk in g]
                 r["gold_" + gk] = round(sum(vals) / len(vals), 3)

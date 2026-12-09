@@ -192,8 +192,9 @@ def _f1(a: Counter, b: Counter) -> float:
     return 2 * p * r / (p + r) if p + r else 0.0
 
 
-def score_gold(task: str, gold: dict, result: dict) -> dict:
+def score_gold(task: str, gold: dict, result: dict, key: str | None = None) -> dict:
     s: dict[str, float] = {}
+    key = key or result.get("article") or ""
     if "category" in gold:
         s["category_acc"] = float(result.get("category") == gold["category"])
     if task == "ir":
@@ -201,8 +202,8 @@ def score_gold(task: str, gold: dict, result: dict) -> dict:
             s["norm_kind_f1"] = _f1(Counter(gold["norm_kinds"]),
                                     Counter(n.get("kind") for n in result.get("norms") or [] if isinstance(n, dict)))
         if "refs" in gold:
-            s["ref_f1"] = _f1(Counter({art_of(x) for x in gold["refs"]}),
-                              Counter({art_of(x) for x in ids_in(result, ("refs",))}))
+            s["ref_f1"] = _f1(Counter({art_of(x) for x in gold["refs"]} - {key}),
+                              Counter({art_of(x) for x in ids_in(result, ("refs",))} - {key}))
     if task == "refcheck" and "broken" in gold:
         got = {d.get("surface"): bool(d.get("broken")) for d in result.get("decisions") or [] if isinstance(d, dict)}
         if gold["broken"]:
