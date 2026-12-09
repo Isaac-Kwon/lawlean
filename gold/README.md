@@ -63,7 +63,23 @@ Isaac (2026-12-09): an article with several roles (제31조 = organization + pro
 
 ## Model baselines
 
-Claude models run as subagents: each gets the same system prompt + task prompt per article that bench sends (no JSON-mode enforcement, no thinking switch). This is a proxy for an API call, not a bench run. Scored with `lawlean/evalmetrics.py` against this gold. Raw answers: `baselines/<model>/` (current prompts), `baselines/<model>_prompt_<commit>/` (older).
+Claude models run as subagents: each gets the same system prompt + task prompt per article that bench sends (no JSON-mode enforcement, no thinking switch). This is a proxy for an API call, not a bench run. Scored with `lawlean/evalmetrics.py` against this gold. Raw answers: `baselines/<model>/` (current prompts), `baselines/<model>_prompt_<commit>/` (older; 893ac58 = category v2 run).
+
+Prompts 9b6b56b (ir v3: per-norm role / addressee / object, categories derived; gold/norm_axes.md). Gold: 429 slots with role, to/to_class, obj/obj_class (3c08024); article and paragraph categories derived (paragraph = norm majority, article = paragraph majority, e1be175). Per-slot numbers below are over all 429 slots; the rest are per-article means.
+
+| metric | Sonnet | Haiku |
+|---|---|---|
+| per-slot role | **0.776** | 0.746 |
+| ir slot_role strict / lenient / model top-2 (article mean) | **0.785** / **0.857** / 0.809 | 0.768 / 0.846 / **0.819** |
+| per-slot addressee_class | **0.930** | 0.886 |
+| per-slot object_class | 0.466 | **0.548** |
+| addressee F1 / object F1 (normalized names) | **0.793** / **0.271** | 0.759 / 0.237 |
+| derived article category / paragraph category | **0.864** / 0.761 | 0.840 / **0.766** |
+| per-slot kind | **0.979** | 0.977 |
+| ref_f1 | **0.967** | 0.930 |
+| slot / schema / lang errors | 0 / 1 / 0 | 0 / 0 / 0 |
+
+Role misses are mostly conduct ↔ procedure (17 / 19 slots), steps inside supervision articles read as procedure or conduct (24 / 23), and the 제3조 principles read as conduct (12 / 11). object_class is the weakest axis: models take the verb's immediate object (통지 → record, 동의 → act) while the gold took the article's subject matter (개인정보, the body). The object definition needs tightening before it is worth scoring. Free-text object names barely match (F1 0.24–0.27), as expected without a normalization list.
 
 Prompts 893ac58 (category v2: article role only, 14 values; kind rules for permission vs power and 신분보장; slots b74c930, 429 gold slots). Gold ambiguous: 8/81 categories, 18/429 kinds. Scores below use the gold after Isaac's category decisions (2026-12-09: 제7조의11·제42조·제22조·제28조의3 → procedure, 제31조 → organization, 시행령 제17조의2 → procedure, 시행령 제33조 → definition):
 

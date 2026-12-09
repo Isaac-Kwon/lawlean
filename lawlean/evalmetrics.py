@@ -281,10 +281,10 @@ def score_gold(task: str, gold: dict, result: dict, key: str | None = None) -> d
                 if not pairs:
                     continue
                 st = sum(r.get(axis) == g[axis] for g, r in pairs)
-                le = sum(r.get(axis) == g[axis] or (sc_key and _gold_amb(g.get(sc_key) or {})
-                                                    and r.get(axis) == (g.get(sc_key) or {}).get("alt"))
+                le = sum(bool(r.get(axis) == g[axis] or (sc_key and _gold_amb(g.get(sc_key) or {})
+                                                    and r.get(axis) == (g.get(sc_key) or {}).get("alt")))
                          for g, r in pairs)
-                t2 = sum(r.get(axis) == g[axis] or (sc_key and (r.get(sc_key) or {}).get("alt") == g[axis]) for g, r in pairs)
+                t2 = sum(bool(r.get(axis) == g[axis] or (sc_key and (r.get(sc_key) or {}).get("alt") == g[axis])) for g, r in pairs)
                 s[f"slot_{axis}_acc"] = st / len(pairs)
                 s[f"slot_{axis}_acc_lenient"] = le / len(pairs)
                 if sc_key:
