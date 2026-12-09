@@ -310,7 +310,7 @@ const TABS = [
 function renderPanel(u) {
   const outRefs = u.out;
   const counts = {
-    out: outRefs.length, in: u.incTotal, terms: u.termsUsed.length + u.termsDefined.length,
+    out: outRefs.length, in: u.incTotal, terms: u.termsUsed.length + u.termsDefined.length + new Set(u.implicit.map((x) => x.term)).size,
     lean: u.llm.some((l) => l.task === 'lean' && l.ok) || u.lean ? '●' : 0,
     llm: u.llm.filter((l) => l.task !== 'lean').length,
     legal: u.analyses.filter(isLegal).length + u.conflicts.length,
@@ -391,6 +391,25 @@ function panelTerms(u) {
   if (u.termsUsed.length) {
     html += '<h4>Defined terms used · 쓰인 정의어</h4>';
     for (const t of u.termsUsed) html += `<div class="eitem"><a href="#/t/${encodeURIComponent(t.id)}" class="term f-${esc(t.form)}">${esc(t.term)}</a> <span class="muted">defined at ${link(t.defined_in, t.defined_in.split('.').slice(1).join('.'))}</span><div class="snip">${esc(t.definition_text || '(abbreviation or delegation fill · 약칭/위임 채움)')}</div></div>`;
+  }
+  if (u.implicit.length) {
+    const byTerm = new Map();
+    for (const x of u.implicit) { if (!byTerm.has(x.term)) byTerm.set(x.term, []); byTerm.get(x.term).push(x); }
+    html += `<h4>Candidate definitions in other laws · 다른 법령의 정의 후보</h4>
+      <p class="muted">Terms used here without a local definition, matched to definitions or rules in other laws by 03g. <b>Candidates, not references</b>: the IR step adopts or rejects them. (03g 후보이며 참조가 아님)</p>`;
+    for (const [term, xs] of byTerm) {
+      const units = [...new Set(xs.map((x) => x.unit))];
+      const cands = new Map();
+      for (const x of xs) if (!cands.has(x.target)) cands.set(x.target, x);
+      html += `<div class="eitem cand"><span class="term cand">${esc(term)}</span> <span class="muted">in ${units.map((x) => esc(mark(x) || x.split('.').pop())).join(' ')}</span>`
+        + [...cands.values()].map((c) => `<div>${badge(c.kind, 'cand')} ${badge('conf ' + c.conf)} ${link(c.target, `${c.law_title || c.target_doc} ${c.target.split('.').slice(1).join('.')}`, 'cand')}<div class="snip">${esc(c.title || '')}</div></div>`).join('')
+        + '</div>';
+    }
+  }
+  if (u.implicitInTotal) {
+    html += `<h4>Candidate source for terms elsewhere · 다른 조문의 정의 후보로 쓰임 <small>${fmt(u.implicitInTotal)}</small></h4>`
+      + u.implicitIn.map((x) => `<div class="eitem cand">${badge(x.kind, 'cand')} “${esc(x.term)}” ← ${link(x.unit, x.label || x.unit)} <span class="muted">conf ${x.conf}</span></div>`).join('')
+      + (u.implicitInTotal > u.implicitIn.length ? `<p class="muted">showing ${u.implicitIn.length} of ${fmt(u.implicitInTotal)}</p>` : '');
   }
   return html || '<p class="muted">No defined terms</p>';
 }

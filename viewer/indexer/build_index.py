@@ -26,7 +26,7 @@ import sys
 import time
 from pathlib import Path
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 CORPORA = ("admrule", "ordinance", "precedent")
 UID_RE = re.compile(r"^[LROJ][0-9A-Za-z_]+(@\d+)?(\.[A-Z]\d+(_\d+)?)*$")
 
@@ -51,6 +51,8 @@ CREATE TABLE analysis_refs(uid TEXT, file TEXT, rownum INTEGER, col TEXT);
 CREATE TABLE conflicts(
   id TEXT PRIMARY KEY, bucket TEXT, kind TEXT, a TEXT, a_doc TEXT, a_law TEXT, b TEXT, b_doc TEXT, b_law TEXT,
   why TEXT, resolution TEXT, winner TEXT, llm_verdict TEXT, data TEXT);
+CREATE TABLE implicit_terms(
+  unit TEXT, article TEXT, term TEXT, target TEXT, target_doc TEXT, law_title TEXT, title TEXT, kind TEXT, conf REAL);
 CREATE TABLE open_texture(unit TEXT, doc_uid TEXT, phrase TEXT, category TEXT, lean TEXT, precedents TEXT);
 """
 
@@ -69,6 +71,8 @@ CREATE INDEX term_uses_term ON term_uses(term_id);
 CREATE INDEX llm_doc ON llm(doc_uid);
 CREATE INDEX analysis_refs_uid ON analysis_refs(uid);
 CREATE INDEX ot_unit ON open_texture(unit);
+CREATE INDEX implicit_unit ON implicit_terms(unit);
+CREATE INDEX implicit_target ON implicit_terms(target);
 CREATE INDEX conflicts_a ON conflicts(a);
 CREATE INDEX conflicts_b ON conflicts(b);
 CREATE INDEX conflicts_a_doc ON conflicts(a_doc);
@@ -286,6 +290,19 @@ def load_analyses(conn, out: Path) -> None:
     say(f"  open-texture occurrences {n:,}")
 
 
+def load_implicit_terms(conn, out: Path) -> None:
+    """03g: candidate definitions in other laws for terms used without a local definition (candidates, not refs)."""
+    p = out / "implicit_terms.jsonl"
+    if not p.exists():
+        say("  no implicit_terms.jsonl (03g)")
+        return
+    n = batched(conn, "INSERT INTO implicit_terms VALUES (?,?,?,?,?,?,?,?,?)",
+                ((r.get("unit"), r.get("article"), r.get("term"), c.get("target"), c.get("law") or doc_of(c.get("target")),
+                  c.get("law_title"), c.get("title"), c.get("kind"), c.get("conf"))
+                 for r in jl(p) for c in (r.get("candidates") or [])))
+    say(f"  implicit term candidates {n:,}")
+
+
 def load_conflicts(conn, out: Path) -> None:
     p = out / "conflicts" / "conflicts.json"
     if not p.exists():
@@ -342,6 +359,7 @@ def main() -> None:
     load_lean(conn, out, args.lean_root)
     load_analyses(conn, out)
     load_conflicts(conn, out)
+    load_implicit_terms(conn, out)
     say("  indexes…")
     conn.executescript(INDEXES)
     build_fts(conn, fts)

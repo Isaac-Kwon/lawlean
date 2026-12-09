@@ -22,6 +22,7 @@ main { padding:14px 20px 60px; max-width:1600px; }
 .drop { border:2px dashed var(--line); border-radius:10px; padding:22px; text-align:center; background:var(--panel); margin:10px 0; }
 .drop.over { border-color:var(--accent); background:var(--sel); }
 .files { font-size:13px; margin:8px 0; } .files li { margin:2px 0; }
+[hidden] { display:none !important; }
 .badge { display:inline-block; font-size:11px; padding:0 6px; border-radius:9px; border:1px solid var(--line); color:var(--muted); background:var(--bg); white-space:nowrap; }
 .badge.ok { color:var(--ok); border-color:var(--ok); } .badge.warn { color:var(--warn); border-color:var(--warn); } .badge.err { color:var(--err); border-color:var(--err); }
 .progress { position:relative; height:20px; background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden; margin:10px 0; max-width:600px; }
@@ -49,6 +50,9 @@ td.num { text-align:right; }
 .mchip { font-size:11px; border:1px solid var(--line); border-radius:8px; padding:0 6px; cursor:pointer; color:var(--muted); }
 .mchip.diff { color:var(--warn); border-color:var(--warn); }
 .snip { color:var(--muted); font-size:12px; }
+.implicit { margin-top:12px; border-top:1px dashed var(--line); padding-top:6px; font-size:13px; line-height:1.5; } .implicit ul { padding-left:18px; margin:4px 0; } .implicit li { margin:4px 0; }
+.cand { display:inline-block; border:1px dashed var(--muted); border-radius:6px; padding:0 6px; margin:2px 2px 0 0; font-size:12px; color:var(--muted); }
+.badge.cand { border-style:dashed; }
 .help { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px 14px; margin:8px 0; font-size:13px; } .help p { margin:4px 0; }
 pre.json { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:8px; white-space:pre-wrap; font-size:12px; max-height:300px; overflow:auto; }
 #msg.ok { color:var(--ok); } #msg.err { color:var(--err); }
@@ -86,6 +90,7 @@ const S = {
   gold: [],      // {name, kind:'compact'|'expanded', rows}
   models: [],    // {name, label, task, byKey}
   units: new Map(), unitOrder: [],
+  implicit: new Map(), // unit uid -> [{term, candidates}]  (03g, candidates only)
   conventions: CONVENTIONS_BUILTIN,
   items: [],     // {task, key}
   saved: {},     // 'task|key' -> {draft, reviewer, reviewed_at}   (this session + restored)
@@ -101,6 +106,7 @@ function detect(rows) {
   if ('gold' in r && 'key' in r) return 'gold-expanded';
   if (('result' in r) && 'key' in r) return 'model';
   if ('uid' in r && 'text' in r) return 'units';
+  if ('unit' in r && 'term' in r && Array.isArray(r.candidates)) return 'implicit';
   return null;
 }
 function modelTask(res) {
@@ -137,6 +143,11 @@ async function loadFile(file) {
     if (kind === 'units') {
       if (!need.has(artOf(r.uid)) && !need.has(r.uid)) return;
       if (!S.units.has(r.uid)) { S.units.set(r.uid, r); S.unitOrder.push(r.uid); nUnits++; }
+    } else if (kind === 'implicit') {
+      const a = r.article || artOf(r.unit);
+      if (!need.has(a)) return;
+      const l = S.implicit.get(r.unit) || [];
+      if (!l.some((x) => x.term === r.term)) { l.push({ term: r.term, candidates: r.candidates || [] }); S.implicit.set(r.unit, l); nUnits++; }
     } else rows.push(r);
   };
   for (;;) {
@@ -148,6 +159,7 @@ async function loadFile(file) {
   }
   handle(buf);
   if (kind === 'units') return `${file.name}: units, kept ${nUnits} of ${n}` + (need.size ? '' : ' — load the gold file first (정답 파일을 먼저 넣으세요)');
+  if (kind === 'implicit') return `${file.name}: implicit-term candidates, kept ${nUnits} of ${n}` + (need.size ? '' : ' — load the gold file first (정답 파일을 먼저 넣으세요)');
   if (kind === 'gold-compact' || kind === 'gold-expanded') {
     S.gold = S.gold.filter((g) => g.name !== file.name);
     S.gold.push({ name: file.name, kind: kind === 'gold-compact' ? 'compact' : 'expanded', rows });
@@ -282,6 +294,20 @@ function exportAll() {
 }
 function alertMsg(t) { const m = $('#msg'); if (m) { m.className = 'err'; m.textContent = t; } else window.alert(t); }
 
+// 03g implicit-term candidates for an article (deduped by term). Candidates, not references.
+function implicitHtml(art) {
+  const by = new Map();
+  for (const [u, l] of S.implicit) {
+    if (u !== art && !u.startsWith(art + '.')) continue;
+    for (const x of l) { const e = by.get(x.term) || { units: [], c: x.candidates }; e.units.push(u); by.set(x.term, e); }
+  }
+  if (!by.size) return '';
+  const rows = [...by].map(([t, e]) => `<li><b>${esc(t)}</b> <span class="muted mono">${esc(e.units.map(mark).join(' '))}</span><br>${e.c.map((c) =>
+    `<span class="cand" title="${esc(c.target)}">${esc(c.law_title || c.law || '')} ${esc(c.title || '')} <span class="mono">${esc((c.target || '').split('.').slice(1).join('.'))}</span> ${c.kind ? `<span class="badge">${esc(c.kind)}</span>` : ''} ${c.conf != null ? `<span class="badge">${esc(String(c.conf))}</span>` : ''}</span>`).join(' ')}</li>`).join('');
+  return `<details class="implicit" open><summary>Candidate definitions in other laws · 다른 법령의 정의 후보 <span class="badge cand">candidate 후보 — not a reference</span></summary>
+    <p class="muted" style="font-size:12px;margin:4px 0">Terms used here but not defined in this law. Possible sources found by name match (03g). Use only as a hint for <code>refs</code>; the text itself does not cite them.</p><ul>${rows}</ul></details>`;
+}
+
 // ---------------- views ----------------
 function viewFiles(log = []) {
   const reviewed = Object.keys(S.saved).length;
@@ -292,12 +318,14 @@ function viewFiles(log = []) {
       <li><b>Gold</b> (정답): <code>gold/ir.compact.jsonl</code> (the source for ir + classify), <code>gold/ir.jsonl</code> (gives the slot → unit map; also exported patched), <code>gold/classify.jsonl</code>, <code>gold/refcheck.jsonl</code>.</li>
       <li><b>Model outputs</b> (모델 출력, any number): <code>gold/baselines/&lt;model&gt;/*.jsonl</code>, <code>OUT/bench/raw_*/*.jsonl</code>, <code>OUT/llm/&lt;task&gt;/*.jsonl</code> — rows with <code>key</code> + <code>result</code>.</li>
       <li><b>Article text</b> (본문, optional but needed for slot highlighting): <code>OUT/units.jsonl</code> (streamed; only the gold articles are kept) or a small extract from <code>viewer/review/extract_units.py</code>. Load the gold file first.</li>
+      <li><b>Implicit-term candidates</b> (정의 후보, optional): <code>OUT/implicit_terms.jsonl</code> from stage 03g. Terms an article uses without defining, with possible definitions in other laws. Shown under the text as candidates only, never as references. Load the gold file first.</li>
       <li><b>Conventions</b> (라벨 규칙, optional): <code>gold/README.md</code>. A built-in copy is used otherwise.</li>
     </ul>
     <h3>Loaded · 불러온 파일</h3>
     <ul class="files">${S.gold.map((g) => `<li>${badge('gold')} ${esc(g.name)} — ${g.rows.length} rows (${g.kind})</li>`).join('')}
       ${S.models.map((m) => `<li>${badge('model')} ${esc(m.name)} — ${esc(m.label)} · ${m.task} · ${Object.keys(m.byKey).length} keys</li>`).join('')}
       ${S.units.size ? `<li>${badge('text')} ${S.units.size} units</li>` : ''}
+      ${S.implicit.size ? `<li>${badge('cand')} implicit-term candidates for ${S.implicit.size} units</li>` : ''}
       ${log.map((l) => `<li class="muted">${esc(l)}</li>`).join('')}</ul>
     ${S.items.length ? `<p><a href="#/list"><b>Start reviewing → ${S.items.length} items</b></a> ${reviewed ? `· ${reviewed} reviewed in this browser (kept in local storage until you clear it)` : ''}</p>` : ''}
     <p class="muted">Nothing leaves this page. Reviews are kept in this browser's local storage until you export. <a href="#" id="clear">Clear saved reviews</a> · 검토 내용은 내보내기 전까지 이 브라우저에만 저장됩니다.</p>`;
@@ -310,7 +338,7 @@ function viewFiles(log = []) {
 }
 async function loadAll(files) {
   // gold first so units can be filtered
-  const rank = (f) => (/units/.test(f.name) ? 2 : /\.md$/.test(f.name) ? 1 : 0);
+  const rank = (f) => (/units|implicit/.test(f.name) ? 2 : /\.md$/.test(f.name) ? 1 : 0);
   files.sort((a, b) => rank(a) - rank(b));
   const log = [];
   for (const f of files) { log.push('loading ' + f.name + '…'); viewFiles(log); log[log.length - 1] = await loadFile(f); }
@@ -393,6 +421,7 @@ function render() {
       text += `<div class="node d${Math.min(u.uid.split('.').length - d0, 4)} ${byUnit[u.uid]?.includes(S.focus) ? 'sel' : ''}" data-uid="${esc(u.uid)}">${chips ? `<span class="chips">${chips}</span>` : ''}<span class="mk">${esc(mark(u.uid))}</span><span>${esc(u.text)}</span></div>`;
     }
   }
+  text += implicitHtml(art);
   const ms = S.models.filter((m) => m.byKey[key]);
   let form = '';
   if (task !== 'refcheck') {

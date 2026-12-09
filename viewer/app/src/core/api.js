@@ -23,6 +23,7 @@ function makeApi(db) {
   const has = (table) => !!db.get("SELECT 1 AS x FROM sqlite_master WHERE name = ?", [table]);
   const hasUnitsFts = has('units_fts');
   const hasConflicts = has('conflicts');
+  const hasImplicit = has('implicit_terms');
 
   function findDocByName(name) {
     const n = norm(name);
@@ -177,6 +178,15 @@ function makeApi(db) {
     const analyses = db.all(
       `SELECT r.file, r.rownum, r.col, a.row FROM analysis_refs r JOIN analysis_rows a ON a.file = r.file AND a.rownum = r.rownum
        WHERE ${SUB('r.uid')} LIMIT 500`, sub).map((r) => ({ ...r, row: parseJSON(r.row) }));
+    // 03g candidates: terms used here without a local definition → definitions in other laws (NOT references)
+    const implicit = hasImplicit ? db.all(
+      `SELECT unit, term, target, target_doc, law_title, title, kind, conf FROM implicit_terms WHERE ${SUB('unit')}
+       ORDER BY term, conf DESC LIMIT 500`, sub) : [];
+    // the reverse: this unit is a candidate definition for terms used elsewhere
+    const implicitInTotal = hasImplicit ? db.get(`SELECT count(*) AS n FROM implicit_terms WHERE ${SUB('target')}`, sub).n : 0;
+    const implicitIn = hasImplicit ? db.all(
+      `SELECT i.unit, i.term, i.kind, i.conf, u.label_ko AS label FROM implicit_terms i LEFT JOIN units u ON u.uid = i.unit
+       WHERE ${SUB('i.target')} ORDER BY i.conf DESC, i.unit LIMIT 200`, sub) : [];
     const conflicts = hasConflicts ? db.all(
       `SELECT id, bucket, kind, a, a_law, b, b_law, why, resolution, winner, llm_verdict FROM conflicts
        WHERE ${SUB('a')} OR ${SUB('b')} ORDER BY id LIMIT 200`, [...sub, ...sub]) : [];
@@ -193,7 +203,7 @@ function makeApi(db) {
       ancestors.unshift({ uid: a.uid, label: a.label });
       p = a.parent;
     }
-    return { unit: u, doc: d, ancestors, tree, out, inc, incTotal, termsUsed, termsDefined, llmKey, llm, lean, analyses, openTexture, conflicts, siblings };
+    return { unit: u, doc: d, ancestors, tree, out, inc, incTotal, termsUsed, termsDefined, llmKey, llm, lean, analyses, openTexture, conflicts, implicit, implicitIn, implicitInTotal, siblings };
   }
 
   function term({ id, limit = 1000 }) {

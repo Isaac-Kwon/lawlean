@@ -13,6 +13,7 @@
    - **Model outputs**, any number: `gold/baselines/<model>/*.jsonl`, `OUT/bench/raw_*/*.jsonl`, `OUT/llm/<task>/*.jsonl` (rows with `key` + `result`). Rename files if two have the same name, since the file name is part of the label.
    - **Article text** (for slot highlighting): `OUT/units.jsonl` works directly (~500 MB streams in ~5 s and only the gold articles are kept), or cut it first:
      `python viewer/review/extract_units.py --units OUT/units.jsonl gold/ir.jsonl gold/refcheck.jsonl > review_units.jsonl`
+   - **Implicit-term candidates** (optional, 정의 후보): `OUT/implicit_terms.jsonl` from stage 03g. Shown under the article text as candidate definitions in other laws. They are name matches, not references: use them as a hint when filling `refs`, and check the text first (e.g. a term may be defined by an explicit cross-reference in the same law).
    - **Conventions** (optional): `gold/README.md`. Without it the page uses its built-in copy (2026-12-09).
 4. Review: the list shows progress and where loaded models disagree with gold. Open an item.
 5. **Export**: downloads `<name>.reviewed.jsonl` for every loaded gold file, plus `review_log.jsonl` (one line per reviewed item: `before`, `after`, reviewer, time, `changed`). Replace the files in `gold/` with the reviewed ones and commit.

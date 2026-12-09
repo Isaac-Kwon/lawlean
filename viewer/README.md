@@ -25,7 +25,7 @@ python viewer/indexer/build_index.py --out out --fts law,admrule,precedent
 | `--lean-root` | Path to `lean/`. Attaches `Lawlean/Gen/*.lean` and `OUT/llm/lean_errors/*.json`. |
 | `--db` | Output path (default `OUT/viewer.sqlite`). |
 
-What gets loaded: `laws.jsonl`, `docs_*.jsonl`, `units*.jsonl`, `edges*.jsonl`, `terms*`/`term_uses*`, `llm/<task>/*.jsonl`, `lean/Lawlean/Gen/*.lean` + `llm/lean_errors/`, `conflicts/conflicts.json`, and every `*.csv`/`*.jsonl` under `analysis/`, `analysis_ext/`, `open_texture/`, `legal/`, `temporal/` (except `in_force_*.jsonl`). Rows of those last files are stored as JSON and linked to every unit ID found in any column, so new columns or files from the pipeline show up without viewer changes.
+What gets loaded: `laws.jsonl`, `docs_*.jsonl`, `units*.jsonl`, `edges*.jsonl`, `terms*`/`term_uses*`, `llm/<task>/*.jsonl`, `lean/Lawlean/Gen/*.lean` + `llm/lean_errors/`, `conflicts/conflicts.json`, `implicit_terms.jsonl` (stage 03g), and every `*.csv`/`*.jsonl` under `analysis/`, `analysis_ext/`, `open_texture/`, `legal/`, `temporal/` (except `in_force_*.jsonl`). Rows of those last files are stored as JSON and linked to every unit ID found in any column, so new columns or files from the pipeline show up without viewer changes.
 
 Each run rebuilds from scratch (it writes `*.building` and swaps it in at the end). Rerun it after the pipeline produces more output, e.g. new LLM results.
 
@@ -64,7 +64,7 @@ Same UI and API. Binds to 127.0.0.1 by default (`--host 0.0.0.0` to expose it, e
 
 **Document view:** metadata, parent and subordinate laws, a relation graph (edge counts to and from other documents), tables of cited and citing documents, defined terms, LLM/Lean progress.
 
-**Article view:** reference expressions in the text are links. Click any unit (항·호·목) and the right panel switches to it, with tabs for references, incoming references, defined terms, Lean (LLM draft plus the matching section of the compiled Gen file and its errors), IR/classification, and analyses (rows of the stage-03 CSVs and open-texture concepts).
+**Article view:** reference expressions in the text are links. Click any unit (항·호·목) and the right panel switches to it, with tabs for references, incoming references, defined terms (plus **candidate definitions in other laws · 다른 법령의 정의 후보** from stage 03g: terms the article uses but its law does not define, with possible definitions elsewhere matched by name; shown dashed and labelled as candidates, never as references), Lean (LLM draft plus the matching section of the compiled Gen file and its errors), IR/classification, and analyses (rows of the stage-03 CSVs and open-texture concepts).
 
 본문 색 구분 · Colors in the text:
 
