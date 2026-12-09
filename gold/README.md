@@ -1,16 +1,67 @@
-# 정답(gold) 세트
+# Gold set / 정답(gold) 세트
 
-`scripts/bench_llm.py` 가 정확도를 사람 정답과 비교할 때 쓴다. 파일: `gold/<task>.jsonl` (classify / ir / refcheck).
+`scripts/bench_llm.py` scores model output against these labels (`gold/<task>.jsonl`, only rows with `labeled: true`).
 
-만드는 법
-1. `python scripts/bench_llm.py --out out --task ir --law 개인정보 보호법 --workers 1 --think on --n 60 --make-gold`
-   → `gold/ir.draft.jsonl` : 모델 출력으로 미리 채운 틀 (조문당 한 줄)
-2. 각 줄의 `gold` 를 원문과 대조해 고치고 `"labeled": true`, `"labeler": "이름"` 으로 바꾼다. 확신 없으면 `note` 에 적고 labeled 는 false 로 둔다.
-3. `gold/ir.jsonl` 로 이름을 바꿔 커밋. 이후 bench 는 labeled=true 줄만 채점한다.
+## What is in it (v1, 2026-12-09)
 
-필드
-- classify: `category` (스키마 enum 중 하나)
-- ir: `category`, `norm_kinds` (규범 종류 목록, 중복 허용), `refs` (참조하는 다른 조, `L…A…` 조 단위)
-- refcheck: `broken` = {참조 표현(surface): 깨졌으면 true}
+| law | ID | articles | how picked |
+|---|---|---|---|
+| 개인정보 보호법 | L011357 | 48 | the bench's default spread sample (`--n 48`: every 129/48-th non-deleted article) |
+| 개인정보 보호법 시행령 | L011468 | 16 | spread sample of 126 |
+| 국가배상법 | L001242 | 17 (all) | different style: state liability, 준용(민법·민사소송법), 간주, procedure-heavy (배상심의회) |
 
-권장 규모: 파일럿 법령 2~3개(개인정보 보호법·시행령, 형법 일부)에서 조문 50~100개. 정의 조문·벌칙·위임·준용이 고루 섞이게.
+- `ir.jsonl` 81 articles, 328 norms (one per code slot). `classify.jsonl` 81. `refcheck.jsonl` 8 (every flagged reference in these laws).
+- **Provenance:** labeled by Claude Opus (`labeler: claude-opus`, `reviewed: false`) from the statute text in legalize-kr, not by a person. Treat it as a strong draft; a human reviewer should flip `reviewed` to true row by row.
+- If bench samples a different set (other `--n`, or the law changes), only overlapping keys are scored (`gold_n` in the report).
+
+## Files
+
+- `ir.compact.jsonl` — the source labels, written in the same compact format the model answers in (`prompts/task_ir.md`).
+- `build_gold.py` — checks each label against the current slots (`lawlean/slots.py`), expands it with `lawlean/irfmt.py` and writes `ir.jsonl`, `classify.jsonl`, `refcheck.jsonl`. **Re-run after slots.py changes**: rows whose slot count no longer matches become `labeled: false` and are listed.
+  `python gold/build_gold.py --out OUT` (OUT = output of stages 01/02)
+- `baselines/haiku/*.jsonl` — Claude Haiku answers on the same prompts (see below).
+
+Row format: `{"key", "task", "labeled", "labeler", "reviewed", "note", "gold": {...}}`
+- ir: `category`, `norm_kinds` (multiset, scored), `refs` (other articles referenced, article level, scored), `slots` (slot unit IDs at labeling time), `ir` (full IR, `irfmt` format).
+- classify: `category` (scored), `open_texture`.
+- refcheck: `broken` {surface: bool} (scored), `decisions` (target ID and reason per surface).
+
+## Segmentation / 분절
+
+Norm count is decided by code, not by the labeler: one norm per slot from `lawlean.slots.article_slots` (b85d28a). The gold follows the slots exactly, so gold and model norms align 1:1 by `slot`.
+
+## Labeling conventions (where the prompt is silent) / 라벨 규칙
+
+These are the choices that decide `kind`. The prompt does not state most of them yet; aligning it would raise agreement.
+
+1. **Multi-clause sentence** (one slot, several predicates): kind of the sentence-final predicate; the other modality goes into `issues` ("복합: …").
+2. **"~할 수 있다"**: `power` when the subject is a public body or office holder acting in office (보호위원회, 위원장, 법원, 심의회, 국가·지자체 as public authority); `permission` for private parties (개인정보처리자, 정보주체, 당사자, 단체). `right` only for "권리를 가진다".
+3. **Declarative "~한다" by an organ**: competence or role (수행한다, 대표한다, 총괄한다, 심의·처리한다) → `power`; a mandated act (매년 수립한다, 공개한다, 각하한다, 배상한다, 징수한다) → `obligation`.
+4. **Automatic legal effect** (제척된다, 직무를 대행한다, ~가 된다, 유효기간은 3년으로 한다, 효력을 잃는다, 적용하지 아니한다, 산입하지 아니한다, 입증책임을 부담한다), and setting up bodies ("둔다") → `constitutive`.
+5. `declaration` only for purpose clauses and pure principles (목적으로 한다, 독립적으로 직무를 수행한다).
+6. **과징금 / 몰수·추징**: `sanction` with `pen` and `viol`, category `sanction_admin` / `sanction_criminal`.
+7. **"…입증하지 아니하면 책임을 면할 수 없다"** (burden shift) → `presumption`, rebuttal in `exc`.
+8. Sentence-final obligation forms the slot hints miss: "빼야 한다", "포함되어야 한다", "안 된다" (= prohibition).
+9. Category for an article mixing many kinds: the article's purpose in the law's structure (procedure chapter → `procedure`, committee set-up → `organization`), not the majority kind.
+
+## Haiku baseline (2026-12-09)
+
+Claude Haiku, run as subagents with the same system prompt + task prompt per article (no JSON-mode enforcement, no thinking setting), scored with `lawlean/evalmetrics.py`:
+
+| task | n | schema_err | slot_ok | lang_mix | category_acc | norm_kind_f1 | per-slot kind acc | ref_f1 |
+|---|---|---|---|---|---|---|---|---|
+| ir | 81 | 0 | 1.00 | 0 | 0.815 | 0.841 | 0.851 (328 slots) | 0.878 |
+| classify | 81 | 0 | – | 0 | 0.716 | – | – | – |
+| refcheck | 8 | 0 | – | 0 | broken_acc 1.00, target 7/8 | – | – | – |
+
+Most ir kind misses are convention gaps, not misreadings: 16 `constitutive`→`declaration`, 8 `power`→`declaration`, 6 `obligation`→`declaration`, 4 `delegation`→`declaration` (Haiku used `declaration` for descriptive "~한다" sentences, see rules 3–4). refcheck is easy in this sample: 6 of 8 flags are the extractor matching "전조" inside "안전조치".
+
+---
+
+## 한국어 요약
+
+- 개인정보 보호법 48조(bench 기본 표본), 시행령 16조, 국가배상법 17조 전부 = 81조, 규범 328개. 국가배상법은 국가책임·준용·간주·절차 위주라 문체가 달라서 골랐다.
+- Claude Opus 가 legalize-kr 원문을 읽고 라벨했다 (`labeler: claude-opus`, `reviewed: false`). 사람이 검토하면 줄마다 `reviewed: true` 로.
+- 규범 개수는 코드 슬롯(`lawlean/slots.py`)이 정하고 정답은 슬롯마다 하나다. slots.py 가 바뀌면 `python gold/build_gold.py --out OUT` 를 다시 돌린다 (안 맞는 줄은 labeled=false).
+- 위 "라벨 규칙" 1–9 는 프롬프트에 아직 없는 판단 기준이다. 특히 서술형 "~한다"(권한 배분·기속행위·효과 발생)를 어떻게 나눌지가 모델 간 불일치의 대부분이다.
+- Haiku 기준선: ir category 0.82, 규범 종류 F1 0.84, 슬롯별 종류 정확도 0.85, 참조 F1 0.88, classify category 0.72, 스키마·언어 섞임 오류 0.
