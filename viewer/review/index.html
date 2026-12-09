@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lawlean gold review</title>
+<style>
+:root { --bg:#fafaf8; --panel:#fff; --line:#e3e3de; --fg:#1d1d1b; --muted:#77776f; --accent:#2b6cb0; --warn:#c05621; --err:#c53030; --ok:#2f855a; --sel:#fff7d6;
+  font-family: "Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif; font-size:14px; color:var(--fg); background:var(--bg); }
+@media (prefers-color-scheme: dark) { :root { --bg:#18181a; --panel:#212124; --line:#333338; --fg:#e6e6e3; --muted:#9a9a94; --accent:#7fb2ec; --sel:#3a3520; } }
+* { box-sizing:border-box; } body { margin:0; }
+a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+code, .mono { font-family:ui-monospace,"D2Coding",monospace; font-size:12px; }
+.muted { color:var(--muted); }
+kbd { font-family:ui-monospace,monospace; font-size:11px; border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:0 4px; background:var(--panel); }
+header { display:flex; gap:10px; align-items:center; padding:8px 14px; border-bottom:1px solid var(--line); background:var(--panel); position:sticky; top:0; z-index:5; flex-wrap:wrap; }
+header b { font-size:15px; }
+button { background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:5px 10px; cursor:pointer; font:inherit; font-size:13px; }
+button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+input, select, textarea { background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:5px; padding:3px 6px; font:inherit; font-size:13px; }
+main { padding:14px 20px 60px; max-width:1600px; }
+.drop { border:2px dashed var(--line); border-radius:10px; padding:22px; text-align:center; background:var(--panel); margin:10px 0; }
+.drop.over { border-color:var(--accent); background:var(--sel); }
+.files { font-size:13px; margin:8px 0; } .files li { margin:2px 0; }
+.badge { display:inline-block; font-size:11px; padding:0 6px; border-radius:9px; border:1px solid var(--line); color:var(--muted); background:var(--bg); white-space:nowrap; }
+.badge.ok { color:var(--ok); border-color:var(--ok); } .badge.warn { color:var(--warn); border-color:var(--warn); } .badge.err { color:var(--err); border-color:var(--err); }
+.progress { position:relative; height:20px; background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden; margin:10px 0; max-width:600px; }
+.progress div { height:100%; background:#9ae6b4; } .progress span { position:absolute; left:10px; top:1px; font-size:12px; }
+table { border-collapse:collapse; width:100%; font-size:13px; } td, th { border-bottom:1px solid var(--line); padding:4px 6px; text-align:left; vertical-align:top; }
+td.num { text-align:right; }
+.facets { margin:6px 0; display:flex; gap:6px; align-items:center; flex-wrap:wrap; font-size:13px; }
+.facets a { border:1px solid var(--line); border-radius:12px; padding:1px 9px; } .facets a.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+.sib { display:flex; justify-content:space-between; font-size:13px; margin:4px 0 8px; }
+.grid2 { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:18px; align-items:start; }
+.text { position:sticky; top:56px; max-height:calc(100vh - 80px); overflow:auto; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 14px; line-height:1.75; font-size:15px; }
+.node { display:flex; gap:6px; padding:1px 6px; border-radius:4px; cursor:pointer; } .node.sel { background:var(--sel); }
+.node.d1 { padding-left:6px; } .node.d2 { padding-left:28px; } .node.d3 { padding-left:50px; } .node.d4 { padding-left:72px; }
+.mk { flex:none; min-width:1.4em; color:var(--muted); }
+.chips { flex:none; display:inline-flex; gap:3px; }
+.slotchip { font-size:10.5px; border:1px solid var(--line); border-radius:8px; padding:0 5px; color:var(--muted); white-space:nowrap; height:18px; margin-top:5px; background:var(--bg); }
+.slotchip.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+.row { margin:6px 0; display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+.row > label { min-width:118px; color:var(--muted); font-size:12px; } .row input, .row textarea { flex:1; min-width:200px; }
+.slot { border:1px solid var(--line); border-radius:8px; padding:6px 10px; margin:8px 0; background:var(--panel); }
+.slot.focus { border-color:var(--accent); box-shadow:0 0 0 2px rgba(43,108,176,.25); }
+.slot-h { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:4px; }
+.slot-f { display:flex; gap:6px; align-items:center; margin:2px 0; } .slot-f label { min-width:40px; font-size:11px; color:var(--muted); }
+.slot-f input, .slot-f textarea { flex:1; min-width:0; }
+.mchip { font-size:11px; border:1px solid var(--line); border-radius:8px; padding:0 6px; cursor:pointer; color:var(--muted); }
+.mchip.diff { color:var(--warn); border-color:var(--warn); }
+.snip { color:var(--muted); font-size:12px; }
+.help { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px 14px; margin:8px 0; font-size:13px; } .help p { margin:4px 0; }
+pre.json { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:8px; white-space:pre-wrap; font-size:12px; max-height:300px; overflow:auto; }
+#msg.ok { color:var(--ok); } #msg.err { color:var(--err); }
+</style>
+</head>
+<body>
+<header>
+  <b>Lawlean gold review</b><span class="muted">정답 라벨 검토</span>
+  <a href="#/">Files · 파일</a> <a href="#/list">List · 목록</a>
+  <span style="flex:1"></span>
+  <label class="muted">Reviewer 검토자 <input id="reviewer" placeholder="your name" style="width:140px"></label>
+  <button id="export" class="primary" title="Download reviewed jsonl files + review_log.jsonl">Export · 내보내기</button>
+</header>
+<main id="main"></main>
+<input id="file" type="file" multiple accept=".jsonl,.json,.md" hidden>
+<script>
+'use strict';
+// Self-contained: no network, no build. Load jsonl files, review, export. Works from file://.
+const CONVENTIONS_BUILTIN = "## Labeling conventions (where the prompt is silent) / 라벨 규칙\n\nThese are the choices that decide `kind`. The prompt does not state most of them yet; aligning it would raise agreement.\n\n1. **Multi-clause sentence** (one slot, several predicates): kind of the sentence-final predicate; the other modality goes into `issues` (\"복합: …\").\n2. **\"~할 수 있다\"**: `power` when the subject is a public body or office holder acting in office (보호위원회, 위원장, 법원, 심의회, 국가·지자체 as public authority); `permission` for private parties (개인정보처리자, 정보주체, 당사자, 단체). `right` only for \"권리를 가진다\".\n3. **Declarative \"~한다\" by an organ**: competence or role (수행한다, 대표한다, 총괄한다, 심의·처리한다) → `power`; a mandated act (매년 수립한다, 공개한다, 각하한다, 배상한다, 징수한다) → `obligation`.\n4. **Automatic legal effect** (제척된다, 직무를 대행한다, ~가 된다, 유효기간은 3년으로 한다, 효력을 잃는다, 적용하지 아니한다, 산입하지 아니한다, 입증책임을 부담한다), and setting up bodies (\"둔다\") → `constitutive`.\n5. `declaration` only for purpose clauses and pure principles (목적으로 한다, 독립적으로 직무를 수행한다).\n6. **과징금 / 몰수·추징**: `sanction` with `pen` and `viol`, category `sanction_admin` / `sanction_criminal`.\n7. **\"…입증하지 아니하면 책임을 면할 수 없다\"** (burden shift) → `presumption`, rebuttal in `exc`.\n8. Sentence-final obligation forms the slot hints miss: \"빼야 한다\", \"포함되어야 한다\", \"안 된다\" (= prohibition).\n9. Category for an article mixing many kinds: the article's purpose in the law's structure (procedure chapter → `procedure`, committee set-up → `organization`), not the majority kind.";
+const KINDS = ['obligation','prohibition','permission','right','power','constitutive','declaration','delegation','sanction','definition','deeming','presumption','mutatis'];
+const KIND_KEYS = ['1','2','3','4','5','6','7','8','9','0','-','=','\\'];
+const KIND_KO = { obligation:'의무', prohibition:'금지', permission:'허용', right:'권리', power:'권한', constitutive:'효과·설치', declaration:'선언', delegation:'위임', sanction:'제재', definition:'정의', deeming:'간주', presumption:'추정', mutatis:'준용' };
+const CATEGORIES = ['purpose','definition','scope','principle','obligation','prohibition','permission','right','power','state_duty','procedure','organization','sanction_criminal','sanction_admin','deeming','presumption','special_rule','delegation','mutatis','transitional','effective_date','deleted','other'];
+const CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳', MOK = '가나다라마바사아자차카타파하';
+const LS = 'lawlean-review:v1';
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const badge = (t, c = '') => `<span class="badge ${c}">${esc(t)}</span>`;
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const artOf = (u) => { const p = String(u).split('.'); return p.length >= 2 ? p[0] + '.' + p[1] : u; };
+
+// ---------------- data ----------------
+const S = {
+  gold: [],      // {name, kind:'compact'|'expanded', rows}
+  models: [],    // {name, label, task, byKey}
+  units: new Map(), unitOrder: [],
+  conventions: CONVENTIONS_BUILTIN,
+  items: [],     // {task, key}
+  saved: {},     // 'task|key' -> {draft, reviewer, reviewed_at}   (this session + restored)
+  focus: 0, showHelp: false, filter: 'unreviewed', cur: null, draft: null, orig: null, armed: false,
+};
+try { Object.assign(S.saved, JSON.parse(localStorage.getItem(LS) || '{}').saved || {}); } catch {}
+const persist = () => localStorage.setItem(LS, JSON.stringify({ saved: S.saved }));
+
+function detect(rows) {
+  const r = rows.find((x) => x && typeof x === 'object');
+  if (!r) return null;
+  if ('answer' in r && 'key' in r) return 'gold-compact';
+  if ('gold' in r && 'key' in r) return 'gold-expanded';
+  if (('result' in r) && 'key' in r) return 'model';
+  if ('uid' in r && 'text' in r) return 'units';
+  return null;
+}
+function modelTask(res) {
+  if (!res || typeof res !== 'object') return null;
+  if (Array.isArray(res.norms)) return 'ir';
+  if (res.decisions || res.broken) return 'refcheck';
+  if (res.category) return 'classify';
+  return null;
+}
+const normNorm = (n) => n && typeof n === 'object' ? { slot: n.slot || '', kind: n.kind || '', subj: n.subj ?? n.subject?.text ?? '', act: n.act ?? n.action?.text ?? '' } : null;
+
+function neededArticles() {
+  const s = new Set();
+  for (const g of S.gold) for (const r of g.rows) s.add(artOf(r.key));
+  return s;
+}
+
+async function loadFile(file) {
+  if (file.name.endsWith('.md')) {
+    const t = await file.text();
+    const m = t.match(/## Labeling conventions[\s\S]*?(?=\n## |$)/);
+    if (m) { S.conventions = m[0]; return `${file.name}: conventions loaded`; }
+    return `${file.name}: no "Labeling conventions" section`;
+  }
+  // stream: units.jsonl can be ~500 MB
+  const need = neededArticles();
+  const reader = file.stream().pipeThrough(new TextDecoderStream()).getReader();
+  let buf = '', kind = null, rows = [], nUnits = 0, n = 0, skipped = 0;
+  const handle = (line) => {
+    if (!line.trim()) return;
+    let r; try { r = JSON.parse(line); } catch { skipped++; return; }
+    n++;
+    if (!kind) kind = detect([r]);
+    if (kind === 'units') {
+      if (!need.has(artOf(r.uid)) && !need.has(r.uid)) return;
+      if (!S.units.has(r.uid)) { S.units.set(r.uid, r); S.unitOrder.push(r.uid); nUnits++; }
+    } else rows.push(r);
+  };
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += value;
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) { handle(buf.slice(0, i)); buf = buf.slice(i + 1); }
+  }
+  handle(buf);
+  if (kind === 'units') return `${file.name}: units, kept ${nUnits} of ${n}` + (need.size ? '' : ' — load the gold file first (정답 파일을 먼저 넣으세요)');
+  if (kind === 'gold-compact' || kind === 'gold-expanded') {
+    S.gold = S.gold.filter((g) => g.name !== file.name);
+    S.gold.push({ name: file.name, kind: kind === 'gold-compact' ? 'compact' : 'expanded', rows });
+    buildItems();
+    return `${file.name}: gold (${kind === 'gold-compact' ? 'compact ir' : (rows[0].task || 'expanded')}), ${rows.length} rows`;
+  }
+  if (kind === 'model') {
+    const byTask = {};
+    for (const r of rows) { const t = modelTask(r.result); if (t) ((byTask[t] ||= {})[r.key] = r.result); }
+    S.models = S.models.filter((m) => m.name !== file.name);
+    const label = (rows[0].model || file.name.replace(/\.jsonl$/, '')).split(/[\s(]/)[0];
+    for (const [t, byKey] of Object.entries(byTask)) S.models.push({ name: file.name, label: label === 'ir' || label === 'classify' || label === 'refcheck' ? file.name : label, task: t, byKey });
+    return `${file.name}: model output (${Object.keys(byTask).join(', ')}), ${rows.length} rows`;
+  }
+  return `${file.name}: unknown format, ignored (${skipped} bad lines)`;
+}
+
+// gold rows per task; compact ir is the source for ir+classify when present
+function goldFiles(task) {
+  return S.gold.filter((g) => (g.kind === 'compact' ? 'ir' : (g.rows[0]?.task || 'ir')) === task);
+}
+function buildItems() {
+  const items = [], seen = new Set();
+  const add = (task, key) => { const id = task + '|' + key; if (!seen.has(id)) { seen.add(id); items.push({ task, key }); } };
+  for (const g of S.gold) {
+    const t = g.kind === 'compact' ? 'ir' : (g.rows[0]?.task || 'ir');
+    // classify rows fold into the ir item when an ir gold file is also loaded
+    const task = t === 'classify' && (goldFiles('ir').length) ? 'ir' : t;
+    for (const r of g.rows) add(task, r.key);
+  }
+  S.items = items;
+}
+function rowsFor(task, key) {
+  const out = [];
+  for (const g of S.gold) for (const r of g.rows) if (r.key === key) {
+    const t = g.kind === 'compact' ? 'ir' : (r.task || 'ir');
+    if (t === task || (task === 'ir' && t === 'classify')) out.push({ file: g, row: r });
+  }
+  return out;
+}
+const isReviewed = (it) => !!S.saved[it.task + '|' + it.key] || rowsFor(it.task, it.key).some((x) => x.row.reviewed);
+
+function draftFrom(task, key) {
+  const rs = rowsFor(task, key);
+  if (task === 'refcheck') {
+    const r = rs[0]?.row;
+    return { note: r?.note || '', decisions: clone(r?.gold?.decisions || []) };
+  }
+  const compact = rs.find((x) => x.file.kind === 'compact')?.row;
+  const exp = rs.find((x) => x.file.kind === 'expanded' && (x.row.task || 'ir') === 'ir')?.row;
+  const cls = rs.find((x) => x.row.task === 'classify')?.row;
+  if (compact) {
+    const a = compact.answer;
+    return { category: a.category, ot: clone(a.ot || []), note: compact.note || '',
+      norms: a.norms.map((n) => ({ slot: n.slot, kind: n.kind, subj: n.subj || '', act: n.act || '', refs: clone(n.refs || []), issues_: n.issues_ || '', cond: n.cond, exc: n.exc, pen: n.pen, viol: n.viol, time: n.time })) };
+  }
+  if (exp) {
+    const ir = exp.gold.ir;
+    return { category: exp.gold.category, ot: clone(ir.open_texture || []), note: exp.note || '',
+      norms: ir.norms.map((n) => ({ slot: n.slot, kind: n.kind, subj: n.subject?.text || '', act: n.action?.text || '', refs: clone(n.refs || []), issues_: '', cond: n.conditions, exc: n.exceptions })) };
+  }
+  return { category: cls?.gold?.category || '', ot: clone(cls?.gold?.open_texture || []), note: cls?.note || '', norms: [] };
+}
+function slotsOf(key) {
+  for (const g of S.gold) for (const r of g.rows) if (r.key === key && r.gold?.slots) return r.gold.slots;
+  for (const g of S.gold) for (const r of g.rows) if (r.key === key && r.gold?.ir?.norms) return r.gold.ir.norms.map((n) => n.source);
+  return [];
+}
+
+// apply a saved draft to a copy of one gold row (export)
+function applyDraft(file, row, task, sv) {
+  const d = sv.draft, out = clone(row);
+  const meta = { reviewed: true, reviewer: sv.reviewer, reviewed_at: sv.reviewed_at };
+  // a changed label is now the reviewer's: labeler=human, the original labeler is kept
+  if (sv.changed) Object.assign(meta, { labeler: 'human', labeler_original: row.labeler_original || row.labeler || 'claude-opus' });
+  if (task === 'refcheck') {
+    out.gold.decisions = d.decisions;
+    out.gold.broken = Object.fromEntries(d.decisions.map((x) => [x.surface, !!x.broken]));
+    return Object.assign(out, { note: d.note }, meta);
+  }
+  if (file.kind === 'compact') {
+    const a = out.answer;
+    a.category = d.category;
+    if (d.ot.length) a.ot = d.ot; else delete a.ot;
+    for (const dn of d.norms) {
+      const n = a.norms.find((x) => x.slot === dn.slot); if (!n) continue;
+      n.kind = dn.kind; n.subj = dn.subj; n.act = dn.act;
+      if (dn.refs.length) n.refs = dn.refs; else delete n.refs;
+      if (dn.issues_) n.issues_ = dn.issues_; else delete n.issues_;
+    }
+    return Object.assign(out, { note: d.note }, meta);
+  }
+  if ((row.task || 'ir') === 'classify') {
+    out.gold.category = d.category; out.gold.open_texture = d.ot;
+    return Object.assign(out, { note: d.note }, meta);
+  }
+  const g = out.gold;
+  g.category = d.category; if (g.ir) {
+    g.ir.category = d.category; g.ir.open_texture = d.ot;
+    for (const n of g.ir.norms) { const c = d.norms.find((x) => x.slot === n.slot); if (!c) continue; n.kind = c.kind; n.subject = { text: c.subj }; n.action = { text: c.act }; n.refs = c.refs; }
+    g.norm_kinds = g.ir.norms.map((n) => n.kind).sort();
+    const ids = new Set();
+    for (const n of g.ir.norms) { for (const r of n.refs || []) ids.add(artOf(r)); for (const c of [...(n.conditions || []), ...(n.exceptions || [])]) for (const r of c.refs || []) ids.add(artOf(r)); }
+    ids.delete(row.key); g.refs = [...ids].sort();
+  }
+  return Object.assign(out, { note: d.note }, meta);
+}
+
+function download(name, text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'application/x-ndjson' }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+function exportAll() {
+  if (!S.gold.length) { alertMsg('Load a gold file first'); return; }
+  const log = [];
+  for (const g of S.gold) {
+    const t0 = g.kind === 'compact' ? 'ir' : (g.rows[0]?.task || 'ir');
+    const out = g.rows.map((r) => {
+      const task = t0 === 'classify' && goldFiles('ir').length ? 'ir' : t0;
+      const sv = S.saved[task + '|' + r.key];
+      if (!sv) return r;
+      const nr = applyDraft(g, r, t0 === 'classify' ? 'classify' : task, sv);
+      if (g === S.gold.find((x) => rowsFor(task, r.key).some((y) => y.file === x))) log.push({ ts: sv.reviewed_at, reviewer: sv.reviewer, task, key: r.key, changed: !!sv.changed, file: g.name, before: r, after: nr });
+      return nr;
+    });
+    download(g.name.replace(/\.jsonl$/, '') + '.reviewed.jsonl', out.map((x) => JSON.stringify(x)).join('\n') + '\n');
+  }
+  download('review_log.jsonl', log.map((x) => JSON.stringify(x)).join('\n') + (log.length ? '\n' : ''));
+}
+function alertMsg(t) { const m = $('#msg'); if (m) { m.className = 'err'; m.textContent = t; } else window.alert(t); }
+
+// ---------------- views ----------------
+function viewFiles(log = []) {
+  const reviewed = Object.keys(S.saved).length;
+  $('#main').innerHTML = `<h2>Load files · 파일 넣기</h2>
+    <div class="drop" id="drop">Drop <b>.jsonl</b> files here or <a href="#" id="pick">choose files</a><br>
+      <span class="muted">파일을 여기에 끌어다 놓으세요. 종류는 내용으로 자동 판별합니다.</span></div>
+    <ul class="muted" style="font-size:13px">
+      <li><b>Gold</b> (정답): <code>gold/ir.compact.jsonl</code> (the source for ir + classify), <code>gold/ir.jsonl</code> (gives the slot → unit map; also exported patched), <code>gold/classify.jsonl</code>, <code>gold/refcheck.jsonl</code>.</li>
+      <li><b>Model outputs</b> (모델 출력, any number): <code>gold/baselines/&lt;model&gt;/*.jsonl</code>, <code>OUT/bench/raw_*/*.jsonl</code>, <code>OUT/llm/&lt;task&gt;/*.jsonl</code> — rows with <code>key</code> + <code>result</code>.</li>
+      <li><b>Article text</b> (본문, optional but needed for slot highlighting): <code>OUT/units.jsonl</code> (streamed; only the gold articles are kept) or a small extract from <code>viewer/review/extract_units.py</code>. Load the gold file first.</li>
+      <li><b>Conventions</b> (라벨 규칙, optional): <code>gold/README.md</code>. A built-in copy is used otherwise.</li>
+    </ul>
+    <h3>Loaded · 불러온 파일</h3>
+    <ul class="files">${S.gold.map((g) => `<li>${badge('gold')} ${esc(g.name)} — ${g.rows.length} rows (${g.kind})</li>`).join('')}
+      ${S.models.map((m) => `<li>${badge('model')} ${esc(m.name)} — ${esc(m.label)} · ${m.task} · ${Object.keys(m.byKey).length} keys</li>`).join('')}
+      ${S.units.size ? `<li>${badge('text')} ${S.units.size} units</li>` : ''}
+      ${log.map((l) => `<li class="muted">${esc(l)}</li>`).join('')}</ul>
+    ${S.items.length ? `<p><a href="#/list"><b>Start reviewing → ${S.items.length} items</b></a> ${reviewed ? `· ${reviewed} reviewed in this browser (kept in local storage until you clear it)` : ''}</p>` : ''}
+    <p class="muted">Nothing leaves this page. Reviews are kept in this browser's local storage until you export. <a href="#" id="clear">Clear saved reviews</a> · 검토 내용은 내보내기 전까지 이 브라우저에만 저장됩니다.</p>`;
+  const drop = $('#drop');
+  drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('over'); };
+  drop.ondragleave = () => drop.classList.remove('over');
+  drop.ondrop = async (e) => { e.preventDefault(); drop.classList.remove('over'); await loadAll([...e.dataTransfer.files]); };
+  $('#pick').onclick = (e) => { e.preventDefault(); $('#file').click(); };
+  $('#clear').onclick = (e) => { e.preventDefault(); if (confirm('Clear all saved reviews in this browser?')) { S.saved = {}; persist(); viewFiles(); } };
+}
+async function loadAll(files) {
+  // gold first so units can be filtered
+  const rank = (f) => (/units/.test(f.name) ? 2 : /\.md$/.test(f.name) ? 1 : 0);
+  files.sort((a, b) => rank(a) - rank(b));
+  const log = [];
+  for (const f of files) { log.push('loading ' + f.name + '…'); viewFiles(log); log[log.length - 1] = await loadFile(f); }
+  viewFiles(log);
+}
+$('#file').onchange = (e) => loadAll([...e.target.files]);
+
+function viewList() {
+  if (!S.items.length) { location.hash = '#/'; return; }
+  const done = S.items.filter(isReviewed).length;
+  const disagree = (it) => {
+    if (it.task !== 'ir') return null;
+    const d = draftFrom(it.task, it.key);
+    const ms = S.models.filter((m) => m.byKey[it.key]);
+    if (!ms.length) return null;
+    return Math.max(...ms.map((m) => {
+      const r = m.byKey[it.key];
+      if (m.task === 'classify') return r.category && r.category !== d.category ? 1 : 0;
+      const mn = (r.norms || []).map(normNorm);
+      return d.norms.filter((n) => { const x = mn.find((y) => y && y.slot === n.slot); return !x || x.kind !== n.kind; }).length + (r.category && r.category !== d.category ? 1 : 0);
+    }));
+  };
+  const f = S.filter;
+  const rows = S.items.map((it) => ({ ...it, rev: isReviewed(it), dis: disagree(it) }))
+    .filter((r) => f === 'all' || (f === 'unreviewed' && !r.rev) || (f === 'reviewed' && r.rev) || (f === 'disagree' && r.dis > 0));
+  $('#main').innerHTML = `<h2>Items · 검토 대상</h2>
+    <div class="progress"><div style="width:${(100 * done / S.items.length).toFixed(1)}%"></div><span>${done} / ${S.items.length} reviewed</span></div>
+    <div class="facets"><span class="muted">Show:</span> ${['unreviewed', 'disagree', 'reviewed', 'all'].map((x) => `<a href="#" data-f="${x}" class="${f === x ? 'on' : ''}">${x}</a>`).join(' ')}
+      <span class="muted">disagree = a loaded model differs from gold on kind or category</span></div>
+    <table><tr><th>Task</th><th>Key</th><th>Category</th><th>Slots</th><th>Model disagreement</th><th>Reviewed</th></tr>
+    ${rows.map((r) => { const d = r.task === 'refcheck' ? null : draftFrom(r.task, r.key); const sv = S.saved[r.task + '|' + r.key];
+      return `<tr><td>${r.task}</td><td><a href="#/r/${r.task}/${encodeURIComponent(r.key)}">${esc(r.key)}</a></td><td>${esc(d?.category || '')}</td><td class="num">${d ? d.norms.length : ''}</td>`
+      + `<td class="num">${r.dis == null ? '<span class="muted">–</span>' : r.dis ? badge(r.dis, 'warn') : '0'}</td><td>${r.rev ? badge('✓ ' + (sv?.reviewer || 'in file'), 'ok') : ''}</td></tr>`; }).join('')}</table>`;
+  for (const a of document.querySelectorAll('[data-f]')) a.onclick = (e) => { e.preventDefault(); S.filter = a.dataset.f; viewList(); };
+}
+
+function mark(uid) {
+  const m = uid.split('.').pop().match(/^([APIS])(\d+)(?:_(\d+))?$/);
+  if (!m) return '';
+  const n = +m[2], b = m[3] ? '의' + m[3] : '';
+  return m[1] === 'P' ? (n <= 20 ? CIRCLED[n - 1] : `(${n})`) : m[1] === 'I' ? `${n}${b}.` : m[1] === 'S' ? `${MOK[n - 1] || n}${b}.` : '';
+}
+
+function neighbors() {
+  const its = S.items.filter((x) => x.task === S.cur.task);
+  const i = its.findIndex((x) => x.key === S.cur.key);
+  return { prev: its[i - 1], next: its[i + 1], nextUnrev: its.slice(i + 1).find((x) => !isReviewed(x)) || its.find((x) => !isReviewed(x) && x.key !== S.cur.key), pos: i + 1, total: its.length };
+}
+const dirty = () => JSON.stringify(S.draft) !== S.orig;
+const slotUnit = (i) => S.slots[i] || S.cur.key;
+
+function viewItem(task, key) {
+  if (!S.items.length) { location.hash = '#/'; return; }
+  S.cur = { task, key }; S.armed = false; S.focus = 0;
+  const sv = S.saved[task + '|' + key];
+  S.draft = sv ? clone(sv.draft) : draftFrom(task, key);
+  S.orig = JSON.stringify(sv ? sv.draft : draftFrom(task, key));
+  S.slots = slotsOf(key);
+  render();
+}
+
+function render() {
+  const { task, key } = S.cur, d = S.draft, nb = neighbors();
+  const sv = S.saved[task + '|' + key];
+  const inFile = rowsFor(task, key).find((x) => x.row.reviewed)?.row;
+  const st = sv ? badge(`✓ reviewed by ${sv.reviewer} ${sv.reviewed_at.slice(0, 16)}`, 'ok') : inFile ? badge(`✓ reviewed in file by ${inFile.reviewer || '?'}`, 'ok') : badge('not reviewed 미검토', 'warn');
+  const art = artOf(key);
+  const units = S.unitOrder.filter((u) => u === art || u.startsWith(art + '.')).map((u) => S.units.get(u));
+  let text = '';
+  if (!units.length) text = `<p class="muted">No article text loaded. Drop <code>units.jsonl</code> on the Files page to see the text with slots. (본문 없음)</p>`;
+  else {
+    const byUnit = {};
+    S.slots.forEach((u, i) => { (byUnit[u] ||= []).push(i); });
+    const top = units[0];
+    text += `<h3 style="margin:4px 0">${esc(top.label_ko || top.uid)}${top.title ? ` (${esc(top.title)})` : ''}</h3>`;
+    const d0 = art.split('.').length;
+    for (const u of units) {
+      if (u.uid === art && !u.text && !byUnit[u.uid]) continue;
+      const chips = (byUnit[u.uid] || []).map((i) => `<span class="slotchip ${i === S.focus ? 'on' : ''}" data-i="${i}">${esc(d.norms?.[i]?.slot || 'N' + (i + 1))}${d.norms?.[i] ? ' ' + esc(d.norms[i].kind) : ''}</span>`).join('');
+      text += `<div class="node d${Math.min(u.uid.split('.').length - d0, 4)} ${byUnit[u.uid]?.includes(S.focus) ? 'sel' : ''}" data-uid="${esc(u.uid)}">${chips ? `<span class="chips">${chips}</span>` : ''}<span class="mk">${esc(mark(u.uid))}</span><span>${esc(u.text)}</span></div>`;
+    }
+  }
+  const ms = S.models.filter((m) => m.byKey[key]);
+  let form = '';
+  if (task !== 'refcheck') {
+    const mcats = ms.filter((m) => m.byKey[key].category).map((m) => `<span class="mchip ${m.byKey[key].category === d.category ? '' : 'diff'}" data-cat="${esc(m.byKey[key].category)}" title="${esc(m.name)}">${esc(m.label)}${m.task === 'classify' ? ' (classify)' : ''}: ${esc(m.byKey[key].category)}</span>`).join(' ');
+    form += `<div class="row"><label>Category 분류</label><select id="cat">${CATEGORIES.map((c) => `<option ${c === d.category ? 'selected' : ''}>${c}</option>`).join('')}</select> ${mcats}</div>
+      <div class="row"><label>Open texture 불확정</label><input id="ot" value="${esc(d.ot.join(', '))}" placeholder="comma-separated"></div>`;
+    d.norms.forEach((n, i) => {
+      const u = slotUnit(i);
+      const chips = ms.filter((m) => m.task === 'ir').map((m) => {
+        const x = (m.byKey[key].norms || []).map(normNorm).find((y) => y && y.slot === n.slot);
+        if (!x) return `<span class="mchip diff" title="${esc(m.name)}: no norm for this slot">${esc(m.label)}: –</span>`;
+        return `<span class="mchip ${x.kind === n.kind ? '' : 'diff'}" data-i="${i}" data-kind="${esc(x.kind)}" title="${esc(m.name)}\nsubj: ${esc(x.subj)}\nact: ${esc(x.act)}">${esc(m.label)}: ${esc(x.kind)}</span>`;
+      }).join(' ');
+      const extra = [n.cond?.length ? 'cond ' + n.cond.map((c) => c.unit || c.text || c.id).join('; ') : '', n.exc?.length ? 'exc ' + n.exc.map((c) => c.unit || c.text || c.id).join('; ') : '', n.pen ? 'pen ' + n.pen : '', n.viol?.length ? 'viol ' + n.viol.join(' ') : '', n.time ? 'time ' + n.time : ''].filter(Boolean).join(' · ');
+      form += `<div class="slot ${i === S.focus ? 'focus' : ''}" data-i="${i}">
+        <div class="slot-h"><b>${esc(n.slot)}</b> <span class="mono">${esc(u.split('.').slice(2).join('.') || u)}</span>
+          <select class="kind" data-i="${i}">${KINDS.map((k, j) => `<option value="${k}" ${k === n.kind ? 'selected' : ''}>${KIND_KEYS[j]} ${k} ${KIND_KO[k]}</option>`).join('')}</select> ${chips}</div>
+        <div class="slot-f"><label>subj</label><input class="f" data-i="${i}" data-f="subj" value="${esc(n.subj)}"></div>
+        <div class="slot-f"><label>act</label><textarea class="f" data-i="${i}" data-f="act" rows="2">${esc(n.act)}</textarea></div>
+        <div class="slot-f"><label>refs</label><input class="f mono" data-i="${i}" data-f="refs" value="${esc(n.refs.join(' '))}" placeholder="unit IDs, space-separated"></div>
+        <div class="slot-f"><label>note</label><input class="f" data-i="${i}" data-f="issues_" value="${esc(n.issues_)}" placeholder="e.g. 복합: obligation(…)"></div>
+        ${extra ? `<div class="snip">${esc(extra)} <span class="muted">(read-only)</span></div>` : ''}</div>`;
+    });
+  } else {
+    d.decisions.forEach((x, i) => {
+      form += `<div class="slot ${i === S.focus ? 'focus' : ''}" data-i="${i}"><div class="slot-h"><span class="mono">${esc(x.src)}</span> “${esc(x.surface)}”
+        <label><input type="checkbox" class="dc" data-i="${i}" data-f="broken" ${x.broken ? 'checked' : ''}> broken 깨짐 <kbd>b</kbd></label></div>
+        <div class="slot-f"><label>target</label><input class="dc mono" data-i="${i}" data-f="target" value="${esc(x.target || '')}" placeholder="unit ID, empty = not a reference"></div>
+        <div class="slot-f"><label>reason</label><input class="dc" data-i="${i}" data-f="reason" value="${esc(x.reason || '')}"></div></div>`;
+    });
+    for (const m of ms) form += `<details><summary>${esc(m.label)} <span class="muted">${esc(m.name)}</span></summary><pre class="json">${esc(JSON.stringify(m.byKey[key], null, 1))}</pre></details>`;
+  }
+  form += `<div class="row"><label>Note 메모</label><textarea id="note" rows="2">${esc(d.note)}</textarea></div>
+    <div class="row"><button id="accept" class="primary">Accept &amp; next <kbd>a</kbd></button><button id="save">Save <kbd>Ctrl+S</kbd></button><button id="reset">Reset</button><button id="helpb">Conventions <kbd>?</kbd></button></div>
+    <div id="msg" class="muted"></div>`;
+  const help = `<div class="help" id="help" ${S.showHelp ? '' : 'hidden'}><b>Keys · 단축키</b>
+    <p><kbd>j</kbd>/<kbd>k</kbd> next/prev slot · ${task === 'refcheck' ? '<kbd>b</kbd> toggle broken' : KINDS.map((k, j) => `<kbd>${esc(KIND_KEYS[j])}</kbd> ${k}`).join(' · ')} · <kbd>e</kbd> edit field · <kbd>Esc</kbd> leave field · <kbd>a</kbd> accept and go to the next unreviewed · <kbd>Ctrl+S</kbd> save · <kbd>[</kbd>/<kbd>]</kbd> prev/next item · click a model chip to copy its kind</p>
+    <b>Conventions · 라벨 규칙</b>${mdLite(S.conventions)}</div>`;
+  $('#main').innerHTML = `<div class="sib"><span>${nb.prev ? `<kbd>[</kbd> <a href="#/r/${task}/${encodeURIComponent(nb.prev.key)}">◀ ${esc(nb.prev.key)}</a>` : ''}</span><a href="#/list">List · 목록 (${nb.pos}/${nb.total})</a><span>${nb.next ? `<a href="#/r/${task}/${encodeURIComponent(nb.next.key)}">${esc(nb.next.key)} ▶</a> <kbd>]</kbd>` : ''}</span></div>
+    <h2 style="margin:4px 0">${esc(key)} <span class="muted">${task}</span> ${st} <span id="dirty" class="badge warn" ${dirty() ? '' : 'hidden'}>unsaved</span></h2>
+    ${help}<div class="grid2"><div class="text">${text}</div><div>${form}</div></div>`;
+  wire();
+  document.querySelector('.slot.focus')?.scrollIntoView({ block: 'nearest' });
+}
+
+function mdLite(t) {
+  return esc(t || '').replace(/^## .*$/m, '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>')
+    .split(/\n(?=\d+\. )|\n\n/).filter((p) => p.trim()).map((p) => `<p>${p.replace(/\n/g, ' ')}</p>`).join('');
+}
+const refreshDirty = () => { const b = $('#dirty'); if (b) b.hidden = !dirty(); };
+function msg(t, c = 'muted') { const m = $('#msg'); if (m) { m.className = c; m.innerHTML = t; } }
+
+function setFocus(i) {
+  const n = (S.draft.norms || S.draft.decisions || []).length;
+  if (!n) return;
+  S.focus = Math.max(0, Math.min(n - 1, i));
+  for (const el of document.querySelectorAll('.slot')) el.classList.toggle('focus', +el.dataset.i === S.focus);
+  for (const el of document.querySelectorAll('.slotchip')) el.classList.toggle('on', +el.dataset.i === S.focus);
+  for (const el of document.querySelectorAll('.node')) el.classList.toggle('sel', el.dataset.uid === slotUnit(S.focus));
+  document.querySelector('.slot.focus')?.scrollIntoView({ block: 'nearest' });
+  document.querySelector('.node.sel')?.scrollIntoView({ block: 'nearest' });
+}
+function setKind(i, k) {
+  S.draft.norms[i].kind = k;
+  const s = document.querySelector(`.kind[data-i="${i}"]`); if (s) s.value = k;
+  for (const c of document.querySelectorAll(`.mchip[data-i="${i}"]`)) c.classList.toggle('diff', c.dataset.kind !== k);
+  const chip = document.querySelector(`.slotchip[data-i="${i}"]`); if (chip) chip.textContent = `${S.draft.norms[i].slot} ${k}`;
+  refreshDirty();
+}
+
+function wire() {
+  $('#note').oninput = (e) => { S.draft.note = e.target.value; refreshDirty(); };
+  $('#accept').onclick = () => save(true);
+  $('#save').onclick = () => save(false);
+  $('#reset').onclick = () => { S.draft = draftFrom(S.cur.task, S.cur.key); delete S.saved[S.cur.task + '|' + S.cur.key]; persist(); S.orig = JSON.stringify(S.draft); render(); };
+  $('#helpb').onclick = () => { S.showHelp = !S.showHelp; $('#help').hidden = !S.showHelp; };
+  if (S.cur.task !== 'refcheck') {
+    $('#cat').onchange = (e) => { S.draft.category = e.target.value; refreshDirty(); };
+    $('#ot').oninput = (e) => { S.draft.ot = e.target.value.split(',').map((x) => x.trim()).filter(Boolean); refreshDirty(); };
+    for (const s of document.querySelectorAll('.kind')) s.onchange = () => setKind(+s.dataset.i, s.value);
+    for (const f of document.querySelectorAll('.f')) {
+      f.oninput = () => { const n = S.draft.norms[+f.dataset.i]; n[f.dataset.f] = f.dataset.f === 'refs' ? f.value.split(/[\s,]+/).filter(Boolean) : f.value; refreshDirty(); };
+      f.onfocus = () => setFocus(+f.dataset.i);
+    }
+    for (const c of document.querySelectorAll('.mchip[data-kind]')) c.onclick = () => { setFocus(+c.dataset.i); setKind(+c.dataset.i, c.dataset.kind); };
+    for (const c of document.querySelectorAll('.mchip[data-cat]')) c.onclick = () => { S.draft.category = c.dataset.cat; $('#cat').value = c.dataset.cat; refreshDirty(); };
+  } else {
+    for (const f of document.querySelectorAll('.dc')) f.oninput = f.onchange = () => {
+      const x = S.draft.decisions[+f.dataset.i];
+      if (f.dataset.f === 'broken') x.broken = f.checked; else x[f.dataset.f] = f.value.trim() || (f.dataset.f === 'target' ? null : '');
+      refreshDirty();
+    };
+  }
+  for (const s of document.querySelectorAll('.slot')) s.addEventListener('mousedown', (e) => { if (!e.target.closest('input,textarea,select,.mchip')) setFocus(+s.dataset.i); });
+  for (const n of document.querySelectorAll('.node')) n.onclick = () => { const i = S.slots.indexOf(n.dataset.uid); if (i >= 0) setFocus(i); };
+}
+
+function save(andNext) {
+  const name = $('#reviewer').value.trim();
+  if (!name) { msg('Enter a reviewer name at the top first · 위쪽에 검토자 이름을 입력하세요', 'err'); $('#reviewer').focus(); return; }
+  const id = S.cur.task + '|' + S.cur.key;
+  const changed = JSON.stringify(S.draft) !== JSON.stringify(draftFrom(S.cur.task, S.cur.key));
+  S.saved[id] = { draft: clone(S.draft), reviewer: name, reviewed_at: new Date().toISOString(), changed };
+  persist();
+  S.orig = JSON.stringify(S.draft);
+  if (andNext) {
+    const nb = neighbors();
+    location.hash = nb.nextUnrev ? `#/r/${S.cur.task}/${encodeURIComponent(nb.nextUnrev.key)}` : '#/list';
+    return;
+  }
+  render();
+  msg('Saved in this browser. Use Export to download. · 저장됨 (내보내기로 파일을 받으세요)', 'ok');
+}
+
+document.addEventListener('keydown', (e) => {
+  if (!S.cur || !location.hash.startsWith('#/r/')) return;
+  const typing = e.target.closest && e.target.closest('input,textarea,select');
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(false); return; }
+  if (e.key === 'Escape' && typing) { e.target.blur(); return; }
+  if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+  const nb = neighbors();
+  const go = (r) => {
+    if (!r) return;
+    if (dirty() && !S.armed) { S.armed = true; msg('Unsaved changes: press again to discard, or Ctrl+S · 저장 안 한 변경이 있습니다', 'err'); return; }
+    location.hash = `#/r/${S.cur.task}/${encodeURIComponent(r.key)}`;
+  };
+  const n = (S.draft.norms || S.draft.decisions || []).length;
+  if (e.key === 'j' || e.key === 'ArrowDown') { e.preventDefault(); setFocus(S.focus + 1); }
+  else if (e.key === 'k' || e.key === 'ArrowUp') { e.preventDefault(); setFocus(S.focus - 1); }
+  else if (e.key === ']') go(nb.next);
+  else if (e.key === '[') go(nb.prev);
+  else if (e.key === 'a') { e.preventDefault(); save(true); }
+  else if (e.key === '?') { S.showHelp = !S.showHelp; $('#help').hidden = !S.showHelp; }
+  else if (e.key === 'e') { e.preventDefault(); document.querySelector('.slot.focus textarea, .slot.focus input[data-f="target"]')?.focus(); }
+  else if (S.cur.task !== 'refcheck' && KIND_KEYS.includes(e.key) && n) { e.preventDefault(); setKind(S.focus, KINDS[KIND_KEYS.indexOf(e.key)]); }
+  else if (S.cur.task === 'refcheck' && e.key === 'b' && n) {
+    const x = S.draft.decisions[S.focus]; x.broken = !x.broken;
+    const cb = document.querySelector(`.dc[data-i="${S.focus}"][data-f="broken"]`); if (cb) cb.checked = x.broken;
+    refreshDirty();
+  }
+});
+
+$('#reviewer').value = localStorage.getItem(LS + ':reviewer') || '';
+$('#reviewer').onchange = (e) => localStorage.setItem(LS + ':reviewer', e.target.value.trim());
+$('#export').onclick = exportAll;
+window.addEventListener('beforeunload', (e) => { if (S.cur && S.draft && dirty()) { e.preventDefault(); e.returnValue = ''; } });
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1) || '/');
+  const m = h.match(/^\/r\/(ir|classify|refcheck)\/(.+)$/);
+  if (m) return viewItem(m[1], m[2]);
+  S.cur = null;
+  if (h === '/list') return viewList();
+  viewFiles();
+}
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>

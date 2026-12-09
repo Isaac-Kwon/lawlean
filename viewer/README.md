@@ -106,7 +106,11 @@ viewer/
 - With a server: run `server.js` as is (read-only SQLite).
 - Static hosting (e.g. GitHub Pages): replace `db.js` with an HTTP-range SQLite reader such as sql.js-httpvfs; `api.js` and the UI stay the same [estimate: requests per query on a 2.5 GB file need measuring]. The index file itself would be distributed as the Zenodo dataset.
 
-## 6. Limits / TODO
+## 6. Gold review page · 정답 검토 페이지
+
+`viewer/review/index.html` is a separate, self-contained page for reviewing the gold labels: load gold and model-output jsonl files, review with the keyboard, export the reviewed jsonl. It doesn't need the index or a server. See [review/README.md](review/README.md).
+
+## 7. Limits / TODO
 - Precedent reference edges (`edges_precedent.jsonl`) appear only after stage 02c has run.
 - Inline links are placed by searching each edge's `surface` string in the text (edges carry no character offsets), so repeated identical expressions can be linked to the wrong occurrence.
 - The relation graph is 1 hop only. Multi-hop and per-corpus filters are next.

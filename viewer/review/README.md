@@ -1,0 +1,46 @@
+# Gold review page · 정답 라벨 검토 페이지
+
+`index.html` is a self-contained page: no server, no build, no network. Open it from disk (`file://`) or host it anywhere static. You load jsonl files into it, review, and export the reviewed jsonl.
+
+`index.html` 하나로 동작합니다. 파일을 넣고 검토한 뒤 검토된 jsonl 을 내려받습니다. 서버·네트워크가 필요 없습니다.
+
+## Workflow · 사용 순서
+
+1. Open `viewer/review/index.html` in a browser.
+2. Type your name in **Reviewer** (top right).
+3. Drop files (the type is detected from the content):
+   - **Gold:** `gold/ir.compact.jsonl` (source for ir and classify), `gold/ir.jsonl` (provides the slot → unit map), `gold/classify.jsonl`, `gold/refcheck.jsonl`.
+   - **Model outputs**, any number: `gold/baselines/<model>/*.jsonl`, `OUT/bench/raw_*/*.jsonl`, `OUT/llm/<task>/*.jsonl` (rows with `key` + `result`). Rename files if two have the same name, since the file name is part of the label.
+   - **Article text** (for slot highlighting): `OUT/units.jsonl` works directly (~500 MB streams in ~5 s and only the gold articles are kept), or cut it first:
+     `python viewer/review/extract_units.py --units OUT/units.jsonl gold/ir.jsonl gold/refcheck.jsonl > review_units.jsonl`
+   - **Conventions** (optional): `gold/README.md`. Without it the page uses its built-in copy (2026-12-09).
+4. Review: the list shows progress and where loaded models disagree with gold. Open an item.
+5. **Export**: downloads `<name>.reviewed.jsonl` for every loaded gold file, plus `review_log.jsonl` (one line per reviewed item: `before`, `after`, reviewer, time, `changed`). Replace the files in `gold/` with the reviewed ones and commit.
+
+Reviews are kept in the browser's local storage until you export (and after; "Clear saved reviews" on the Files page removes them), so a reload doesn't lose work.
+
+## Keys · 단축키
+
+| Key | Action |
+|---|---|
+| `j` / `k` (↓/↑) | next / previous slot |
+| `1`–`9` `0` `-` `=` `\` | set the focused slot's kind: obligation, prohibition, permission, right, power, constitutive, declaration, delegation, sanction, definition, deeming, presumption, mutatis |
+| `b` | refcheck: toggle broken |
+| `e` | edit the focused slot's act (refcheck: target) |
+| `Esc` | leave a field |
+| `a` | accept (save as reviewed) and go to the next unreviewed item |
+| `Ctrl/Cmd+S` | save (also inside fields) |
+| `[` / `]` | previous / next item |
+| `?` | keys and labeling conventions |
+
+Click a model chip to copy its kind (or category). Click a highlighted sentence on the left to focus its slot.
+
+## What export writes · 내보내는 내용
+
+Every reviewed row gets `reviewed: true`, `reviewer`, `reviewed_at` (ISO time) and the edited `note`. If the label itself changed, also `labeler: "human"` and `labeler_original` (the previous labeler).
+
+- `ir.compact.jsonl`: `answer.category`, `answer.ot`, and per slot `kind`, `subj`, `act`, `refs`, `issues_`. Conditions, exceptions, penalties are shown read-only.
+- `ir.jsonl` / `classify.jsonl`: the same edits mirrored (`category`, `norm_kinds`, `refs`, norm `kind`/`subject`/`action`/`refs`, `open_texture`), so scores reflect the review even before `gold/build_gold.py` is rerun.
+- `refcheck.jsonl`: `decisions` (target, broken, reason) and `broken`.
+
+Rows you did not review are written back unchanged.
