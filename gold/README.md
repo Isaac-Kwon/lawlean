@@ -56,6 +56,21 @@ As of this version 22/81 article categories and 23/455 norm kinds are ambiguous.
 
 Claude models run as subagents: each gets the same system prompt + task prompt per article that bench sends (no JSON-mode enforcement, no thinking switch). This is a proxy for an API call, not a bench run. Scored with `lawlean/evalmetrics.py` against this gold. Raw answers: `baselines/<model>/` (current prompts), `baselines/<model>_prompt_<commit>/` (older).
 
+Prompts c86c634 (category meanings and examples in the prompt, top-2 scores `cs`/`cat2`, `k2`/`ks`; slots 75db70e, 455 gold slots). Strict = top-1 must equal gold; lenient = either gold label counts when gold is ambiguous (22/81 categories, 23/455 kinds):
+
+| metric | Sonnet | Haiku |
+|---|---|---|
+| ir category strict / lenient / model top-2 | **0.827** / 0.914 / 0.951 | 0.790 / **0.938** / 0.951 |
+| ir category acc when the model was confident / ambiguous | 0.882 (68) / 0.538 (13) | 0.811 (74) / 0.571 (7) |
+| ir per-slot kind strict / lenient | **0.976** / **0.985** | 0.956 / 0.962 |
+| ir norm_kind_f1 | **0.972** | 0.941 |
+| ir ref_f1 | **0.937** | 0.879 |
+| slot / schema / lang errors | 0 / 0 / 0 | 0 / 0 / 0 |
+
+Category: 11 of Sonnet's 14 strict misses are gold-ambiguous articles where the model's top-1 is gold's runner-up (organization↔power, state_duty↔power/obligation, procedure↔obligation/organization). Giving the prompt category definitions raised Sonnet strict category from 0.753 to 0.827. Models flag fewer items as ambiguous than the gold does (Sonnet 13, Haiku 7, gold 22), so their own margins catch only part of the taxonomy problem.
+
+Earlier, prompts dd7a5c1 (no category definitions in the prompt):
+
 Prompts dd7a5c1 (coordinated predicates split into slots, one slot per list item, demonstratives resolved, exc_logic; gold relabeled a4a31ac, 376 slots). ir re-run; classify/refcheck carried over from 7391aaa (prompts unchanged):
 
 | metric | Sonnet | Haiku | Sonnet 7391aaa | Haiku 7391aaa | Haiku f44da9a |
