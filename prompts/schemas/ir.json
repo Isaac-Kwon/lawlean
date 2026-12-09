@@ -184,6 +184,27 @@
        "person"
       ]
      },
+     "tc2": {
+      "type": "string",
+      "enum": [
+       "personal_data",
+       "record",
+       "body",
+       "proceeding",
+       "money",
+       "measure",
+       "right",
+       "rule",
+       "act",
+       "person"
+      ]
+     },
+     "tcs": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      }
+     },
      "subj": {
       "type": "string"
      },
