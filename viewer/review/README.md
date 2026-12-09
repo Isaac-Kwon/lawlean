@@ -36,6 +36,10 @@ Reviews are kept in the browser's local storage until you export (and after; "Cl
 
 Click a model chip to copy its kind (or category). Click a highlighted sentence on the left to focus its slot.
 
+## Category v2 · 조문 분류
+
+The category list is the 14-value v2 role enum (gold/category_v2.md) with Korean labels. v1 values in gold or model files are converted on load (`convert_v1` rules) and model chips compare the converted value. The gold label's own scores are shown under the select; a dashed chip or `?` marks an ambiguous label, with its runner-up. If you change the category, export writes your label, keeps the old top-1 as the runner-up (`cat2` / `category_score.alt`) and drops the old scores, since they belonged to the previous label.
+
 ## What export writes · 내보내는 내용
 
 Every reviewed row gets `reviewed: true`, `reviewer`, `reviewed_at` (ISO time) and the edited `note`. If the label itself changed, also `labeler: "human"` and `labeler_original` (the previous labeler).

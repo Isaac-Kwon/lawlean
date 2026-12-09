@@ -62,6 +62,8 @@ Same UI and API. Binds to 127.0.0.1 by default (`--host 0.0.0.0` to expose it, e
 
 검색창(`/` 키)에는 법령명, 조문 표기(`민법 14조의2`처럼 "제"를 빼도 됨), 단위 ID, 본문 문구(3글자 이상)를 넣을 수 있습니다. 조문 표기에서 항을 빼고 호만 적으면(`제15조제2호`) 항이 하나뿐인 조문으로 보고 찾습니다.
 
+**Article category · 조문 분류 (v2):** each article with an IR or classify result shows its role as a coloured bilingual badge, in the outline (Korean label only) and next to the article heading (IR preferred over classify). A dashed badge with `?` means the label is ambiguous (top-1 minus runner-up score < 0.2, or top-1 < 0.5); the runner-up is shown as `≈ …`. Stored v1 values (obligation, power, …) are converted with the same rules as `lawlean/categories.py` `convert_v1` and marked `(v1: …)`. Labels and colours: `app/src/renderer/categories.js`.
+
 **Document view:** metadata, parent and subordinate laws, a relation graph (edge counts to and from other documents), tables of cited and citing documents, defined terms, LLM/Lean progress.
 
 **Article view:** reference expressions in the text are links. Click any unit (항·호·목) and the right panel switches to it, with tabs for references, incoming references, defined terms (plus **candidate definitions in other laws · 다른 법령의 정의 후보** from stage 03g: terms the article uses but its law does not define, with possible definitions elsewhere matched by name; shown dashed and labelled as candidates, never as references), Lean (LLM draft plus the matching section of the compiled Gen file and its errors), IR/classification, and analyses (rows of the stage-03 CSVs and open-texture concepts).

@@ -50,6 +50,7 @@ td.num { text-align:right; }
 .mchip { font-size:11px; border:1px solid var(--line); border-radius:8px; padding:0 6px; cursor:pointer; color:var(--muted); }
 .mchip.diff { color:var(--warn); border-color:var(--warn); }
 .snip { color:var(--muted); font-size:12px; }
+.mchip.amb { border-style:dashed; } .badge.cat { background:#fff; } .badge.cat.amb { border-style:dashed; } .cat-alt { font-size:11px; color:var(--muted); }
 .implicit { margin-top:12px; border-top:1px dashed var(--line); padding-top:6px; font-size:13px; line-height:1.5; } .implicit ul { padding-left:18px; margin:4px 0; } .implicit li { margin:4px 0; }
 .cand { display:inline-block; border:1px dashed var(--muted); border-radius:6px; padding:0 6px; margin:2px 2px 0 0; font-size:12px; color:var(--muted); }
 .badge.cand { border-style:dashed; }
@@ -75,7 +76,81 @@ const CONVENTIONS_BUILTIN = "## Labeling conventions (where the prompt is silent
 const KINDS = ['obligation','prohibition','permission','right','power','constitutive','declaration','delegation','sanction','definition','deeming','presumption','mutatis'];
 const KIND_KEYS = ['1','2','3','4','5','6','7','8','9','0','-','=','\\'];
 const KIND_KO = { obligation:'의무', prohibition:'금지', permission:'허용', right:'권리', power:'권한', constitutive:'효과·설치', declaration:'선언', delegation:'위임', sanction:'제재', definition:'정의', deeming:'간주', presumption:'추정', mutatis:'준용' };
-const CATEGORIES = ['purpose','definition','scope','principle','obligation','prohibition','permission','right','power','state_duty','procedure','organization','sanction_criminal','sanction_admin','deeming','presumption','special_rule','delegation','mutatis','transitional','effective_date','deleted','other'];
+// ---- category v2: copied from viewer/app/src/renderer/categories.js (keep in sync) ----
+// Article category v2 (role of the article; lawlean/categories.py, gold/category_v2.md).
+// A copy of CAT_V2 / convertV1 / catInfo also lives in viewer/review/index.html (standalone page): keep them in sync.
+// [한국어] category = 조문의 역할. 규범의 성격은 norm 의 kind.
+(function (g) {
+  const CAT_V2 = {
+    purpose: ['purpose', '목적', '#2b6cb0'],
+    definition: ['definition', '정의', '#2c7a7b'],
+    principle: ['principle', '원칙·책무', '#3182ce'],
+    scope: ['scope', '적용범위', '#4a5568'],
+    substantive: ['substantive', '실체', '#2f855a'],
+    procedure: ['procedure', '절차', '#c05621'],
+    organization: ['organization', '조직', '#6b46c1'],
+    supervision: ['supervision', '감독', '#975a16'],
+    sanction_criminal: ['criminal sanction', '벌칙', '#c53030'],
+    sanction_admin: ['admin sanction', '과태료·과징금', '#b83280'],
+    transitional: ['transitional', '경과조치', '#718096'],
+    effective_date: ['effective date', '시행일', '#718096'],
+    deleted: ['deleted', '삭제', '#a0aec0'],
+    other: ['other', '그 밖', '#a0aec0'],
+  };
+  const AMBIG_MARGIN = 0.2, AMBIG_TOP = 0.5; // same as lawlean/irfmt.py
+  const SUPERVISION = ['자료제출', '자료의 제출', '조사', '검사', '시정', '중지', '명령', '권고', '의견', '평가', '인증', '감독'];
+  const SANCTION = ['벌칙', '양벌', '벌금', '징역'];
+
+  // Port of lawlean/categories.py convert_v1 (best-effort v1 → v2).
+  function convertV1(old, title = '') {
+    if (CAT_V2[old] && old !== 'principle') return old;
+    const t = title || '';
+    if (['obligation', 'prohibition', 'permission', 'right', 'power', 'state_duty'].includes(old)) {
+      if (old === 'power' && SUPERVISION.some((w) => t.includes(w))) return 'supervision';
+      if (old === 'state_duty' && (t.includes('책무') || t.includes('노력'))) return 'principle';
+      return 'substantive';
+    }
+    if (old === 'special_rule') return t.includes('적용') || t.includes('관계') ? 'scope' : 'substantive';
+    if (['deeming', 'presumption', 'mutatis', 'delegation'].includes(old)) {
+      return SANCTION.some((w) => t.includes(w)) || t.includes('의제') ? 'sanction_criminal' : 'substantive';
+    }
+    return CAT_V2[old] ? old : 'other';
+  }
+
+  // Normalise any stored shape: expanded ({category, category_score, category_v1}), compact ({category, cat2, cs})
+  // or a v1 value. → {cat, v1, alt, scores, ambiguous} or null.
+  function catInfo(r, title = '') {
+    if (!r || !r.category) return null;
+    let cat = r.category, v1 = r.category_v1 && r.category_v1 !== r.category ? r.category_v1 : null;
+    if (!CAT_V2[cat]) { v1 = v1 || cat; cat = convertV1(cat, title); }
+    let sc = r.category_score || null;
+    if (!sc && Array.isArray(r.cs) && r.cs.length) {
+      const s1 = +r.cs[0] || 0, s2 = +r.cs[1] || 0;
+      sc = { scores: [s1, s2], ambiguous: s1 - s2 < AMBIG_MARGIN || s1 < AMBIG_TOP, alt: r.cat2 && r.cat2 !== cat ? r.cat2 : undefined };
+    }
+    return { cat, v1, alt: sc?.alt || null, scores: sc?.scores || null, ambiguous: !!sc?.ambiguous };
+  }
+
+  const escC = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const catLabel = (c) => (CAT_V2[c] ? `${CAT_V2[c][0]} ${CAT_V2[c][1]}` : c);
+
+  // Badge HTML. opts.short → Korean label only (outline).
+  function catBadge(info, opts = {}) {
+    if (!info) return '';
+    const m = CAT_V2[info.cat] || [info.cat, '', '#a0aec0'];
+    const sc = info.scores ? ` ${info.scores[0].toFixed(2)}${info.alt ? ` / ${info.alt} ${info.scores[1].toFixed(2)}` : ''}` : '';
+    const tip = [`category 분류: ${catLabel(info.cat)}`, info.scores ? `score${sc}` : '', info.ambiguous ? `ambiguous 애매 (runner-up 차순위: ${info.alt ? catLabel(info.alt) : '?'})` : '',
+      info.v1 ? `converted from v1 "${info.v1}" (v1 값 자동 변환)` : ''].filter(Boolean).join('\n');
+    const text = opts.short ? m[1] : `${m[0]} ${m[1]}`;
+    let html = `<span class="badge cat${info.ambiguous ? ' amb' : ''}" style="color:${m[2]};border-color:${m[2]}" title="${escC(tip)}">${escC(text)}${info.ambiguous ? ' ?' : ''}</span>`;
+    if (!opts.short && info.ambiguous && info.alt) html += ` <span class="cat-alt" title="runner-up 차순위">≈ ${escC(catLabel(info.alt))}</span>`;
+    if (!opts.short && info.v1) html += ` <span class="cat-alt" title="stored v1 value, converted">(v1: ${escC(info.v1)})</span>`;
+    return html;
+  }
+
+  Object.assign(g, { CAT_V2, convertV1, catInfo, catBadge, catLabel });
+})(typeof window !== 'undefined' ? window : globalThis);
+const CATEGORIES = Object.keys(CAT_V2);
 const CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳', MOK = '가나다라마바사아자차카타파하';
 const LS = 'lawlean-review:v1';
 
@@ -213,22 +288,43 @@ function draftFrom(task, key) {
   const cls = rs.find((x) => x.row.task === 'classify')?.row;
   if (compact) {
     const a = compact.answer;
-    return { category: a.category, ot: clone(a.ot || []), note: compact.note || '',
+    return { category: catNorm(a.category, key), ot: clone(a.ot || []), note: compact.note || '',
       norms: a.norms.map((n) => ({ slot: n.slot, kind: n.kind, subj: n.subj || '', act: n.act || '', refs: clone(n.refs || []), issues_: n.issues_ || '', cond: n.cond, exc: n.exc, pen: n.pen, viol: n.viol, time: n.time })) };
   }
   if (exp) {
     const ir = exp.gold.ir;
-    return { category: exp.gold.category, ot: clone(ir.open_texture || []), note: exp.note || '',
+    return { category: catNorm(exp.gold.category, key), ot: clone(ir.open_texture || []), note: exp.note || '',
       norms: ir.norms.map((n) => ({ slot: n.slot, kind: n.kind, subj: n.subject?.text || '', act: n.action?.text || '', refs: clone(n.refs || []), issues_: '', cond: n.conditions, exc: n.exceptions })) };
   }
-  return { category: cls?.gold?.category || '', ot: clone(cls?.gold?.open_texture || []), note: cls?.note || '', norms: [] };
+  return { category: cls?.gold?.category ? catNorm(cls.gold.category, key) : '', ot: clone(cls?.gold?.open_texture || []), note: cls?.note || '', norms: [] };
 }
+function artTitle(key) { return S.units.get(artOf(key))?.title || ''; }
+const catNorm = (c, key) => (CAT_V2[c] ? c : convertV1(c, artTitle(key)));
+// the gold label's own category info (scores, runner-up, v1 origin), for display
+function goldCatInfo(task, key) {
+  for (const { file, row } of rowsFor(task, key)) {
+    if (file.kind === 'compact') return catInfo(row.answer, artTitle(key));
+    if (row.gold?.category) return catInfo(row.gold, artTitle(key));
+  }
+  return null;
+}
+// model output → category info (any shape; v1 converted)
+const modelCat = (r, key) => catInfo(r, artTitle(key));
+
 function slotsOf(key) {
   for (const g of S.gold) for (const r of g.rows) if (r.key === key && r.gold?.slots) return r.gold.slots;
   for (const g of S.gold) for (const r of g.rows) if (r.key === key && r.gold?.ir?.norms) return r.gold.ir.norms.map((n) => n.source);
   return [];
 }
 
+// set category on an expanded object; a changed label drops the old scores, keeping the old top-1 as runner-up
+function catExp(o, c) {
+  if (o.category === c) return;
+  if (o.category && !CAT_V2[o.category]) o.category_v1 = o.category;
+  else if (o.category_score) o.category_score = o.category !== c ? { alt: o.category } : undefined;
+  if (o.category_score === undefined) delete o.category_score;
+  o.category = c;
+}
 // apply a saved draft to a copy of one gold row (export)
 function applyDraft(file, row, task, sv) {
   const d = sv.draft, out = clone(row);
@@ -242,6 +338,11 @@ function applyDraft(file, row, task, sv) {
   }
   if (file.kind === 'compact') {
     const a = out.answer;
+    if (a.category !== d.category) {
+      if (!CAT_V2[a.category]) a.category_v1 = a.category;
+      else if (a.cs || a.cat2) { a.cat2 = a.category; delete a.cs; } // reviewer's label: old top-1 becomes the runner-up, scores dropped
+      if (a.cat2 === d.category) delete a.cat2;
+    }
     a.category = d.category;
     if (d.ot.length) a.ot = d.ot; else delete a.ot;
     for (const dn of d.norms) {
@@ -253,12 +354,12 @@ function applyDraft(file, row, task, sv) {
     return Object.assign(out, { note: d.note }, meta);
   }
   if ((row.task || 'ir') === 'classify') {
-    out.gold.category = d.category; out.gold.open_texture = d.ot;
+    catExp(out.gold, d.category); out.gold.open_texture = d.ot;
     return Object.assign(out, { note: d.note }, meta);
   }
   const g = out.gold;
-  g.category = d.category; if (g.ir) {
-    g.ir.category = d.category; g.ir.open_texture = d.ot;
+  catExp(g, d.category); if (g.ir) {
+    catExp(g.ir, d.category); g.ir.open_texture = d.ot;
     for (const n of g.ir.norms) { const c = d.norms.find((x) => x.slot === n.slot); if (!c) continue; n.kind = c.kind; n.subject = { text: c.subj }; n.action = { text: c.act }; n.refs = c.refs; }
     g.norm_kinds = g.ir.norms.map((n) => n.kind).sort();
     const ids = new Set();
@@ -306,6 +407,11 @@ function implicitHtml(art) {
     `<span class="cand" title="${esc(c.target)}">${esc(c.law_title || c.law || '')} ${esc(c.title || '')} <span class="mono">${esc((c.target || '').split('.').slice(1).join('.'))}</span> ${c.kind ? `<span class="badge">${esc(c.kind)}</span>` : ''} ${c.conf != null ? `<span class="badge">${esc(String(c.conf))}</span>` : ''}</span>`).join(' ')}</li>`).join('');
   return `<details class="implicit" open><summary>Candidate definitions in other laws · 다른 법령의 정의 후보 <span class="badge cand">candidate 후보 — not a reference</span></summary>
     <p class="muted" style="font-size:12px;margin:4px 0">Terms used here but not defined in this law. Possible sources found by name match (03g). Use only as a hint for <code>refs</code>; the text itself does not cite them.</p><ul>${rows}</ul></details>`;
+}
+
+function catCell(it, c) {
+  const gi = goldCatInfo(it.task, it.key);
+  return catBadge(gi && gi.cat === c ? gi : { cat: c }, { short: true });
 }
 
 // ---------------- views ----------------
@@ -356,9 +462,10 @@ function viewList() {
     if (!ms.length) return null;
     return Math.max(...ms.map((m) => {
       const r = m.byKey[it.key];
-      if (m.task === 'classify') return r.category && r.category !== d.category ? 1 : 0;
+      const mc = modelCat(r, it.key)?.cat;
+      if (m.task === 'classify') return mc && mc !== d.category ? 1 : 0;
       const mn = (r.norms || []).map(normNorm);
-      return d.norms.filter((n) => { const x = mn.find((y) => y && y.slot === n.slot); return !x || x.kind !== n.kind; }).length + (r.category && r.category !== d.category ? 1 : 0);
+      return d.norms.filter((n) => { const x = mn.find((y) => y && y.slot === n.slot); return !x || x.kind !== n.kind; }).length + (mc && mc !== d.category ? 1 : 0);
     }));
   };
   const f = S.filter;
@@ -370,7 +477,7 @@ function viewList() {
       <span class="muted">disagree = a loaded model differs from gold on kind or category</span></div>
     <table><tr><th>Task</th><th>Key</th><th>Category</th><th>Slots</th><th>Model disagreement</th><th>Reviewed</th></tr>
     ${rows.map((r) => { const d = r.task === 'refcheck' ? null : draftFrom(r.task, r.key); const sv = S.saved[r.task + '|' + r.key];
-      return `<tr><td>${r.task}</td><td><a href="#/r/${r.task}/${encodeURIComponent(r.key)}">${esc(r.key)}</a></td><td>${esc(d?.category || '')}</td><td class="num">${d ? d.norms.length : ''}</td>`
+      return `<tr><td>${r.task}</td><td><a href="#/r/${r.task}/${encodeURIComponent(r.key)}">${esc(r.key)}</a></td><td>${d?.category ? catCell(r, sv ? sv.draft.category : d.category) : ''}</td><td class="num">${d ? d.norms.length : ''}</td>`
       + `<td class="num">${r.dis == null ? '<span class="muted">–</span>' : r.dis ? badge(r.dis, 'warn') : '0'}</td><td>${r.rev ? badge('✓ ' + (sv?.reviewer || 'in file'), 'ok') : ''}</td></tr>`; }).join('')}</table>`;
   for (const a of document.querySelectorAll('[data-f]')) a.onclick = (e) => { e.preventDefault(); S.filter = a.dataset.f; viewList(); };
 }
@@ -425,8 +532,10 @@ function render() {
   const ms = S.models.filter((m) => m.byKey[key]);
   let form = '';
   if (task !== 'refcheck') {
-    const mcats = ms.filter((m) => m.byKey[key].category).map((m) => `<span class="mchip ${m.byKey[key].category === d.category ? '' : 'diff'}" data-cat="${esc(m.byKey[key].category)}" title="${esc(m.name)}">${esc(m.label)}${m.task === 'classify' ? ' (classify)' : ''}: ${esc(m.byKey[key].category)}</span>`).join(' ');
-    form += `<div class="row"><label>Category 분류</label><select id="cat">${CATEGORIES.map((c) => `<option ${c === d.category ? 'selected' : ''}>${c}</option>`).join('')}</select> ${mcats}</div>
+    const mcats = ms.map((m) => [m, modelCat(m.byKey[key], key)]).filter(([, ci]) => ci).map(([m, ci]) => `<span class="mchip ${ci.cat === d.category ? '' : 'diff'}${ci.ambiguous ? ' amb' : ''}" data-cat="${esc(ci.cat)}" title="${esc(m.name)}${ci.v1 ? `\nv1 "${ci.v1}" converted` : ''}${ci.scores ? `\nscore ${ci.scores[0]}${ci.alt ? ` / ${ci.alt} ${ci.scores[1]}` : ''}` : ''}${ci.ambiguous ? '\nambiguous 애매' : ''}">${esc(m.label)}${m.task === 'classify' ? ' (classify)' : ''}: ${esc(catLabel(ci.cat))}${ci.ambiguous ? ' ?' : ''}${ci.alt && ci.ambiguous ? ` ≈ ${esc(ci.alt)}` : ''}</span>`).join(' ');
+    const gci = goldCatInfo(task, key);
+    const gnote = gci && (gci.scores || gci.v1) ? `<div class="row"><label></label><span class="muted" style="font-size:12px">gold label 정답 라벨: ${catBadge(gci)}${gci.scores ? ` <span class="mono">score ${gci.scores[0]} / ${gci.scores[1]}</span>` : ''}</span></div>` : '';
+    form += `<div class="row"><label>Category 분류</label><select id="cat">${CATEGORIES.map((c) => `<option value="${c}" ${c === d.category ? 'selected' : ''}>${esc(catLabel(c))}</option>`).join('')}</select> ${mcats}</div>${gnote}
       <div class="row"><label>Open texture 불확정</label><input id="ot" value="${esc(d.ot.join(', '))}" placeholder="comma-separated"></div>`;
     d.norms.forEach((n, i) => {
       const u = slotUnit(i);

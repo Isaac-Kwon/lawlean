@@ -107,6 +107,17 @@ function makeApi(db) {
       `SELECT uid, kind, label_ko AS label, title, deleted, path FROM units
        WHERE doc_uid = ? AND (kind IN ('article','holding','summary')) ORDER BY ord`, [uid])
       .map((r) => ({ ...r, path: parseJSON(r.path) }));
+    // article category (v2 role; IR preferred over classify). Shape is normalised in the renderer (categories.js).
+    const cats = {};
+    for (const r of db.all(
+      `SELECT key, task, json_extract(result, '$.category') AS category, json_extract(result, '$.category_v1') AS category_v1,
+              json_extract(result, '$.category_score') AS category_score, json_extract(result, '$.cat2') AS cat2, json_extract(result, '$.cs') AS cs
+       FROM llm WHERE doc_uid = ? AND ok AND task IN ('ir', 'classify') AND json_extract(result, '$.category') IS NOT NULL`, [uid])) {
+      if (cats[r.key] && r.task !== 'ir') continue;
+      cats[r.key] = { category: r.category, category_v1: r.category_v1 || undefined, category_score: parseJSON(r.category_score) || undefined,
+        cat2: r.cat2 || undefined, cs: parseJSON(r.cs) || undefined };
+    }
+    for (const o of outline) if (cats[o.uid]) o.cat = cats[o.uid];
     const parent = d.parent_uid ? docRow(d.parent_uid) : null;
     const children = db.all('SELECT uid, title, kind, corpus FROM docs WHERE parent_uid = ? ORDER BY title', [uid]);
     const out = db.all(

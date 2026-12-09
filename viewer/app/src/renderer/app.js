@@ -93,7 +93,7 @@ function renderOutline(activeUid) {
     if (p && p !== lastPath) { html += `<div class="opath">${esc(p)}</div>`; lastPath = p; }
     const lbl = shortLabel(a.label, d.doc.title);
     html += `<a class="oitem${a.deleted ? ' deleted' : ''}" data-uid="${esc(a.uid)}" href="#/u/${encodeURIComponent(a.uid)}">`
-      + `<span class="olbl">${esc(lbl)}</span>${a.title ? `<span class="otitle">${esc(a.title)}</span>` : ''}</a>`;
+      + `<span class="olbl">${esc(lbl)}</span>${a.title ? `<span class="otitle">${esc(a.title)}</span>` : ''}${a.cat ? catBadge(catInfo(a.cat, a.title), { short: true }) : ''}</a>`;
   }
   left.innerHTML = html + '</div>';
   highlightOutline(activeUid);
@@ -283,7 +283,7 @@ function bodyHtml(b, selected, { siblings = true } = {}) {
   let html = `<div class="crumbs">${corpusBadge(d.corpus)} ${crumbs.join(' › ')}</div>`;
   html += `<div class="unit-head"><h2>${esc(shortLabel(top.label_ko, d.title))}${top.title ? ` <span class="utitle">(${esc(top.title)})</span>` : ''}</h2>`
     + `<code class="uid" title="click to copy">${esc(top.uid)}</code>${top.deleted ? badge('deleted 삭제', 'warn') : ''}`
-    + (top.tags || []).map((t) => badge(t, 'tag')).join('') + '</div>';
+    + (top.tags || []).map((t) => badge(t, 'tag')).join('') + articleCat(b) + '</div>';
   if (siblings && b.siblings) {
     html += `<div class="sib">${b.siblings.prev ? link(b.siblings.prev.uid, '◀ ' + shortLabel(b.siblings.prev.label, d.title)) : '<span></span>'}`
       + `${b.siblings.next ? link(b.siblings.next.uid, shortLabel(b.siblings.next.label, d.title) + ' ▶') : '<span></span>'}</div>`;
@@ -434,6 +434,15 @@ function panelLean(u) {
   return html;
 }
 
+// Article category badge for the unit header (IR preferred over classify).
+function articleCat(b) {
+  const pick = (t) => (b.llm || []).find((l) => l.task === t && l.ok && l.result?.category);
+  const l = pick('ir') || pick('classify');
+  if (!l) return '';
+  const art = b.tree?.find((x) => x.uid === b.llmKey);
+  return ' ' + catBadge(catInfo(l.result, art?.title || b.unit.title));
+}
+
 function panelLlm(u) {
   const rest = u.llm.filter((l) => l.task !== 'lean');
   if (!rest.length) return `<p class="muted">No LLM results (key ${esc(u.llmKey)})</p>`;
@@ -442,7 +451,8 @@ function panelLlm(u) {
     html += `<details class="grp" open><summary class="gh">${esc(l.task)} ${l.ok ? '' : badge('failed', 'err')}</summary>`;
     if (!l.ok) { html += `<p class="err">${esc(l.error)}</p></details>`; continue; }
     const r = l.result || {};
-    if (l.task === 'classify') html += `<p>${badge(r.category || '?')} readiness ${esc(r.lean_readiness ?? '')} · confidence ${esc(r.confidence ?? '')}</p>`;
+    if (r.category) html += `<p>Category 분류 ${catBadge(catInfo(r, u.unit.title))}</p>`;
+    if (l.task === 'classify') html += `<p>readiness ${esc(r.lean_readiness ?? '')} · confidence ${esc(r.confidence ?? '')}</p>`;
     if (l.task === 'ir' && Array.isArray(r.norms)) html += `<p>${r.norms.length} norms 규범: ${r.norms.map((n) => badge(n.kind || '?')).join(' ')}</p>`;
     html += `<pre class="json">${jsonHtml(r)}</pre></details>`;
   }
