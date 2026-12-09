@@ -1,6 +1,6 @@
-// SQLite 열기: Node 내장 node:sqlite (Electron 45+ / Node 22.13+). 네이티브 모듈 빌드가 필요 없다.
-// api.js 는 이 인터페이스 { all(sql, params), get(sql, params), close() } 만 쓴다.
-// 웹(브라우저 단독)으로 옮길 때는 sql.js 등으로 같은 인터페이스를 구현하면 된다.
+// Open SQLite with Node's built-in node:sqlite (Electron 45+ / Node 22.13+): no native module build.
+// api.js only uses this interface: { all(sql, params), get(sql, params), close() }.
+// For a browser-only web build, implement the same interface with sql.js or similar.
 'use strict';
 
 function openDb(path) {

@@ -1,5 +1,5 @@
-// 뷰어 데이터 API. Electron(IPC), Node 웹 서버(HTTP), 이후 브라우저 단독(sql.js) 어디서나
-// 같은 함수를 쓰도록 db 인터페이스 { all, get } 에만 의존한다. 반환값은 모두 JSON 직렬화 가능.
+// Viewer data API. Depends only on the db interface { all, get } so the same functions run in
+// Electron (IPC), the Node web server (HTTP) and later a browser-only build (sql.js). All results are JSON-serializable.
 'use strict';
 
 const MOK = '가나다라마바사아자차카타파하';
@@ -8,7 +8,7 @@ const UID_RE = /^[LROJ][0-9A-Za-z_]+(@\d+)?(\.[A-Z]\d+(_\d+)?)*$/;
 
 const norm = (s) => (s || '').replace(/\s+/g, '').replace(/[·・‧]/g, 'ㆍ');
 const docOf = (uid) => (uid || '').split('.')[0];
-// uid 하위 전체 (자기 자신 포함) 를 색인 범위로: 'X.' < 하위 < 'X/'  ('/' 는 '.' 다음 ASCII)
+// A uid and all its descendants as an index range: 'X.' < child < 'X/'  ('/' follows '.' in ASCII)
 const SUB = (col) => `(${col} = ? OR (${col} > ? AND ${col} < ?))`;
 const subArgs = (uid) => [uid, uid + '.', uid + '/'];
 const parseJSON = (s) => { try { return s == null ? null : JSON.parse(s); } catch { return s; } };
@@ -37,7 +37,7 @@ function makeApi(db) {
     return rows[0] || null;
   }
 
-  // "개인정보 보호법 제15조제1항제2호", "민법 14조의2", "형법 제283조 1항"
+  // Parse Korean citations (조문 표기): "개인정보 보호법 제15조제1항제2호", "민법 14조의2", "형법 제283조 1항"
   function parseCitation(q) {
     const m = q.match(/^(.+?)\s*제?\s*(\d+)\s*조(?:\s*의\s*(\d+))?(?:\s*제?\s*(\d+)\s*항)?(?:\s*제?\s*(\d+)\s*호(?:\s*의\s*(\d+))?)?(?:\s*([가-하])(?:\s*의\s*(\d+))?\s*목)?\s*$/);
     if (!m) return null;
@@ -47,7 +47,7 @@ function makeApi(db) {
     const parts = [uid];
     if (m[4]) parts.push(uid += '.P' + m[4]);
     if (m[5]) {
-      // 항 없이 호를 적은 경우: 항이 하나뿐인 조문은 P 를 건너뛴 ID 를 쓴다 → 둘 다 시도
+      // 호 given without 항: single-paragraph articles skip the P segment, so try both forms
       const tail = '.I' + m[5] + (m[6] ? '_' + m[6] : '');
       parts.push(uid += tail);
       if (!m[4]) parts.push(parts[0] + '.P1' + tail);
@@ -199,7 +199,7 @@ function makeApi(db) {
     return { term: t, uses, same };
   }
 
-  // 문서 수준 이웃 그래프 (자기 중심 1단계): 노드·간선 수를 제한해서 돌려준다
+  // Document-level ego graph (1 hop), capped in size
   function egoGraph({ uid, max = 40 }) {
     const d = docRow(uid);
     if (!d) return null;

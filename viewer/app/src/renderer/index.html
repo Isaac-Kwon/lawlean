@@ -1,30 +1,30 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
-<title>Lawlean 뷰어</title>
+<title>Lawlean Viewer</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header id="top">
-  <button id="nav-back" title="뒤로 (Alt+←)">◀</button>
-  <button id="nav-fwd" title="앞으로 (Alt+→)">▶</button>
+  <button id="nav-back" title="Back (Alt+←)">◀</button>
+  <button id="nav-fwd" title="Forward (Alt+→)">▶</button>
   <a href="#/" class="brand">Lawlean</a>
   <div class="search-wrap">
     <input id="q" type="search" autocomplete="off" spellcheck="false"
-      placeholder="법령명 · '민법 제14조의2' · 단위 ID(L011357.A15.P1) · 본문 검색   ( / 로 이동 )">
+      placeholder="Law title · citation '민법 제14조의2' · unit ID L011357.A15.P1 · text   ( / )">
     <div id="suggest" hidden></div>
   </div>
-  <select id="corpus" title="검색 대상">
-    <option value="">전체</option>
-    <option value="law">법령</option>
-    <option value="admrule">행정규칙</option>
-    <option value="ordinance">자치법규</option>
-    <option value="precedent">판례</option>
-    <option value="version">옛 판본</option>
+  <select id="corpus" title="Corpus to search">
+    <option value="">All 전체</option>
+    <option value="law">Statutes 법령</option>
+    <option value="admrule">Admin rules 행정규칙</option>
+    <option value="ordinance">Ordinances 자치법규</option>
+    <option value="precedent">Precedents 판례</option>
+    <option value="version">Old versions 옛 판본</option>
   </select>
-  <button id="open-db" title="색인 파일 열기" hidden>색인 열기…</button>
+  <button id="open-db" title="Open index file · 색인 열기" hidden>Open index…</button>
 </header>
 <div id="layout">
   <aside id="left"></aside>

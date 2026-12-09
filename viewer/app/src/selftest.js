@@ -1,4 +1,4 @@
-// 색인과 API 가 맞는지 빠르게 확인: node src/selftest.js --db OUT/viewer.sqlite
+// Quick check of the index and API (responses + timing): node src/selftest.js --db OUT/viewer.sqlite
 'use strict';
 const { openDb } = require('./core/db');
 const { makeApi } = require('./core/api');
