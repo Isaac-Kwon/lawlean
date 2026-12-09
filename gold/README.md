@@ -73,6 +73,7 @@ Prompts e978b77 (ir v3 with two object readings: `tgt` = the verb's direct objec
 | per-slot addressee_class | **0.944** | 0.872 |
 | per-slot object_class (subject matter) | 0.608 | **0.622** |
 | per-slot target_class (direct object) | **0.625** | 0.604 |
+| target_class strict / lenient (article mean; 56 알릴 사항 slots accept record or act) | 0.659 / 0.665 | **0.665** / **0.678** |
 | addressee / object / target name F1 | **0.77** / 0.33 / 0.44 | 0.76 / **0.38** / **0.49** |
 | derived article / paragraph category | **0.827** / 0.763 | 0.815 / **0.765** |
 | per-slot kind | **0.974** | 0.967 |

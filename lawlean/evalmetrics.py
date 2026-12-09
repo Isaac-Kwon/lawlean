@@ -277,7 +277,7 @@ def score_gold(task: str, gold: dict, result: dict, key: str | None = None) -> d
                 else:
                     conf_n += 1; conf_ok += ok
             for axis, sc_key in (("role", "role_score"), ("addressee_class", None), ("object_class", None),
-                                 ("target_class", None)):
+                                 ("target_class", "target_class_score")):
                 pairs = [(g, full.get(g.get("slot")) or {}) for g in gn if g.get(axis)]
                 if not pairs:
                     continue

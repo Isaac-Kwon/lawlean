@@ -92,6 +92,8 @@ def expand(key: str, raw: dict, slots: list[dict], text_of: Callable[[str], str 
             if n.get("tgt2"):
                 full["target_alt"] = n["tgt2"]
             full["target_class"] = n.get("tgt_class", "")
+            if (tcs := scored(full["target_class"], n.get("tc2"), n.get("tcs"))):  # 문맥 따라 갈리는 경우 (알릴 사항: record/act)
+                full["target_class_score"] = tcs
             if not full["subject"]["text"] and full["addressee"] and full["addressee"] != ["-"]:
                 full["subject"]["text"] = ", ".join(full["addressee"])
         if n.get("time"):
