@@ -500,6 +500,17 @@ function legalRow(file, row, self) {
       return `<b>${esc(r.label || '')}</b> ${esc(r.title || '')} ${r.applies_old ? badge('old rule applies 종전 규정', 'warn') : badge('new rule applies 개정 규정')} <span class="muted">부칙 ${esc(r.buchik || '')}</span><div class="snip">${esc(r.phrase || r.text || '')}</div>`;
     case 'legal/cc_decisions.jsonl':
       return `${badge(r.kind || '', 'err')} decided ${esc(r.decided || '?')} ${esc(r.case_no || '')} · ${esc(r.part || '')}${r.legislative_action ? ` → ${esc(r.legislative_action)} ${esc(r.action_date || '')}` : ''}<div class="snip">${esc(r.raw || '')}</div>`;
+    case 'temporal/drift.csv': {
+      const V = {
+        drift_src_not_updated: ['citing law never updated 정비 누락', 'err'],
+        dangling_after_src_amend: ['still dangling after citing law was amended', 'warn'],
+        never_existed_in_chain: ['target never existed in history 이력에 없음', 'tag'],
+      };
+      const v = String(r.verdict || '');
+      const [label, cls] = V[v.split('|')[0]] || [v || '?', ''];
+      return `${badge(label, cls)}${v.includes('ambiguous') ? badge('pre-1970 dates ambiguous', 'warn') : ''}${here(r.src)} <span class="surf">“${esc(r.surface)}”</span> → <span class="miss">${esc(r.target_missing)}</span> <span class="muted">(${esc(r.target_law || '')})</span>`
+        + (r.removed_by_date ? `<div class="snip">removed 삭제 ${esc(r.removed_by_date)} ${esc(r.removed_by || '')}${r.last_version_with_target ? ` · last version with target ${esc(r.last_version_with_target)}` : ''} · citing law promulgated ${esc(r.src_promulgated || '?')}</div>` : '');
+    }
     default:
       return Object.entries(r).map(([k, v]) => `<b>${esc(k)}</b> ${jsonHtml(v).replace(/^"|"$/g, '')}`).join(' · ');
   }
