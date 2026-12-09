@@ -193,6 +193,10 @@ async function viewDoc(uid) {
     html += `<h3>Defined terms · 정의어 ${d.terms.length}</h3><div class="terms">` +
       d.terms.map((t) => `<a class="term f-${esc(t.form)}" href="#/t/${encodeURIComponent(t.id)}" title="${esc(t.defined_in)} (${esc(t.form)})">${esc(t.term)}</a>`).join('') + '</div>';
   }
+  if (d.conflictCounts.length) {
+    html += `<h3>Conflicts · 충돌 후보</h3><p>${d.conflictCounts.map((c) => `<a href="#/c/doc=${encodeURIComponent(doc.uid)}&bucket=${encodeURIComponent(c.bucket)}">${bucketBadge(c.bucket)} ${fmt(c.n)}</a>`).join(' ')}</p>`;
+  }
+  if (d.notes.length) html += `<h3>Document-level notes · 문서 단위 주석</h3>` + notesHtml(d.notes, doc.uid);
   if (d.llm.length || d.lean) {
     html += '<h3>LLM / Lean progress</h3><ul class="list">' + d.llm.map((l) => `<li>${esc(l.task)}: ok ${fmt(l.ok)} / ${fmt(l.n)}</li>`).join('');
     if (d.lean) html += `<li>Lean file ${esc(d.lean.path)} · errors ${(d.lean.errors?.errors || []).filter((e) => e.level === 'error').length}</li>`;
@@ -264,16 +268,23 @@ async function viewUnit(uid) {
 }
 
 function renderBody(b, selected) {
+  $('#center').innerHTML = `<div class="page unitpage">${bodyHtml(b, selected)}</div>`;
+  const sel = document.querySelector('#center .node.sel');
+  if (sel) sel.scrollIntoView({ block: 'center' });
+}
+
+// Article text with inline reference links. Used by the unit view and the conflict view.
+function bodyHtml(b, selected, { siblings = true } = {}) {
   const d = b.doc;
   const top = b.unit;
   const bySrc = new Map();
   for (const e of b.out) { if (!bySrc.has(e.src)) bySrc.set(e.src, []); bySrc.get(e.src).push(e); }
   const crumbs = [dlink(d.uid, d.title), ...b.ancestors.map((a) => link(a.uid, shortLabel(a.label, d.title)))];
-  let html = `<div class="page unitpage"><div class="crumbs">${corpusBadge(d.corpus)} ${crumbs.join(' › ')}</div>`;
+  let html = `<div class="crumbs">${corpusBadge(d.corpus)} ${crumbs.join(' › ')}</div>`;
   html += `<div class="unit-head"><h2>${esc(shortLabel(top.label_ko, d.title))}${top.title ? ` <span class="utitle">(${esc(top.title)})</span>` : ''}</h2>`
     + `<code class="uid" title="click to copy">${esc(top.uid)}</code>${top.deleted ? badge('deleted 삭제', 'warn') : ''}`
     + (top.tags || []).map((t) => badge(t, 'tag')).join('') + '</div>';
-  if (b.siblings) {
+  if (siblings && b.siblings) {
     html += `<div class="sib">${b.siblings.prev ? link(b.siblings.prev.uid, '◀ ' + shortLabel(b.siblings.prev.label, d.title)) : '<span></span>'}`
       + `${b.siblings.next ? link(b.siblings.next.uid, shortLabel(b.siblings.next.label, d.title) + ' ▶') : '<span></span>'}</div>`;
   }
@@ -289,13 +300,11 @@ function renderBody(b, selected) {
   }
   html += '</div>';
   if (top.kind === 'holding' || top.kind === 'summary') html += `<p class="muted">${dlink(d.uid, 'Whole precedent')}</p>`;
-  $('#center').innerHTML = html + '</div>';
-  const sel = document.querySelector('.node.sel');
-  if (sel) sel.scrollIntoView({ block: 'center' });
+  return html;
 }
 
 const TABS = [
-  ['out', 'Refs', '참조: 이 단위가 가리키는 곳'], ['in', 'Cited by', '피참조: 이 단위를 가리키는 곳'], ['terms', 'Terms', '정의어'], ['lean', 'Lean', 'Lean 코드'], ['llm', 'IR', 'IR·분류 (LLM)'], ['ana', 'Analyses', '분석 결과·불확정 개념'],
+  ['out', 'Refs', '참조: 이 단위가 가리키는 곳'], ['in', 'Cited by', '피참조: 이 단위를 가리키는 곳'], ['terms', 'Terms', '정의어'], ['lean', 'Lean', 'Lean 코드'], ['llm', 'IR', 'IR·분류 (LLM)'], ['legal', 'Legal', '법적 주석: 충돌·준용·간주/추정·기간·경과규정·위헌·개정 누락'], ['ana', 'Analyses', '분석 결과·불확정 개념'],
 ];
 
 function renderPanel(u) {
@@ -303,7 +312,9 @@ function renderPanel(u) {
   const counts = {
     out: outRefs.length, in: u.incTotal, terms: u.termsUsed.length + u.termsDefined.length,
     lean: u.llm.some((l) => l.task === 'lean' && l.ok) || u.lean ? '●' : 0,
-    llm: u.llm.filter((l) => l.task !== 'lean').length, ana: u.analyses.length + u.openTexture.length,
+    llm: u.llm.filter((l) => l.task !== 'lean').length,
+    legal: u.analyses.filter(isLegal).length + u.conflicts.length,
+    ana: u.analyses.filter((a) => !isLegal(a)).length + u.openTexture.length,
   };
   let html = `<div class="ptitle">${esc(shortLabel(u.unit.label_ko, u.doc.title))} <code>${esc(u.unit.uid)}</code></div><div class="tabs">`;
   for (const [k, name, ko] of TABS) html += `<button data-tab="${k}" title="${ko}" class="${state.tab === k ? 'on' : ''}">${name}${counts[k] ? ` <small>${typeof counts[k] === 'number' ? fmt(counts[k]) : counts[k]}</small>` : ''}</button>`;
@@ -314,6 +325,7 @@ function renderPanel(u) {
   else if (T === 'terms') html += panelTerms(u);
   else if (T === 'lean') html += panelLean(u);
   else if (T === 'llm') html += panelLlm(u);
+  else if (T === 'legal') html += panelLegal(u);
   else if (T === 'ana') html += panelAna(u);
   $('#right').innerHTML = html + '</div>';
   for (const b of document.querySelectorAll('.tabs button')) {
@@ -430,9 +442,10 @@ function panelAna(u) {
     for (const o of u.openTexture) html += `<div class="eitem">${badge(o.category || '')} <b>${esc(o.phrase)}</b> <code>${esc(o.lean || '')}</code> ${o.unit !== u.unit.uid ? link(o.unit, mark(o.unit)) : ''}`
       + (o.precedents?.length ? `<div class="snip">precedents 판례: ${o.precedents.slice(0, 10).map((p) => link(p, p)).join(', ')}</div>` : '') + '</div>';
   }
-  if (u.analyses.length) {
+  const rest = u.analyses.filter((a) => !isLegal(a));
+  if (rest.length) {
     const byFile = new Map();
-    for (const a of u.analyses) { if (!byFile.has(a.file)) byFile.set(a.file, []); byFile.get(a.file).push(a); }
+    for (const a of rest) { if (!byFile.has(a.file)) byFile.set(a.file, []); byFile.get(a.file).push(a); }
     for (const [f, rows] of byFile) {
       html += `<details class="grp" open><summary class="gh">${esc(f)} <small>${rows.length}</small></summary>`;
       for (const r of rows) html += `<div class="eitem"><span class="muted">${esc(r.col)}</span> ${Object.entries(r.row).map(([k, v]) => `<b>${esc(k)}</b> ${jsonHtml(v).replace(/^"|"$/g, '')}`).join(' · ')}</div>`;
@@ -440,6 +453,153 @@ function panelAna(u) {
     }
   }
   return html || '<p class="muted">Not in any analysis output</p>';
+}
+
+// ---------------- legal / temporal annotations ----------------
+const isLegal = (a) => a.file.startsWith('legal/') || a.file.startsWith('temporal/');
+const LEGAL_TITLE = {
+  'legal/mutatis.jsonl': 'Mutatis mutandis · 준용',
+  'legal/deeming.jsonl': 'Deeming / presumption · 간주·추정',
+  'legal/periods.jsonl': 'Periods · 기간',
+  'legal/transitional.jsonl': 'Transitional rules · 경과규정 (부칙)',
+  'legal/cc_decisions.jsonl': 'Constitutional Court · 위헌·헌법불합치',
+  'legal/ultra_vires.csv': 'Delegation without basis · 위임 근거 없음',
+  'legal/term_scope_conflicts.csv': 'Same term, different definition · 정의 충돌',
+  'temporal/drift.csv': 'Amendment drift · 개정 누락',
+};
+const BUCKET = {
+  needs_interpretation: ['Needs interpretation', '해석 필요', 'warn'],
+  resolved: ['Resolved', '해소됨', 'ok'],
+  rule_resolved_unreviewed: ['Rule-resolved, unreviewed', '규칙으로 해소·미검토', ''],
+  needs_amendment: ['Needs amendment', '개정 필요', 'err'],
+  formalization_or_extraction_error: ['Extraction / formalization error', '추출·형식화 오류', 'tag'],
+};
+const CKIND = {
+  term_definition: 'term definition 정의', delegation_scope: 'delegation scope 위임 범위', amendment_drift: 'amendment drift 개정 누락',
+  llm_issue: 'LLM issue', lean_conflict: 'Lean conflict',
+};
+const bucketBadge = (b, short = false) => {
+  const x = BUCKET[b] || [b, '', ''];
+  return `<span class="badge ${x[2]}" title="${esc(x[1])}">${esc(short ? x[0] : `${x[0]}${x[1] ? ' ' + x[1] : ''}`)}</span>`;
+};
+const uidLinks = (v) => (Array.isArray(v) ? v : String(v || '').split(/\s+/)).filter(Boolean).map((x) => anyLink(x, x)).join(' ');
+
+function legalRow(file, row, self) {
+  const r = row;
+  const here = (uid) => (uid && uid !== self ? ' ' + anyLink(uid, uid.split('.').slice(1).join('.') || uid) : '');
+  switch (file) {
+    case 'legal/mutatis.jsonl':
+      return `${here(r.src)} → ${uidLinks(r.targets)}${r.partial ? badge('partial 일부') : ''}`
+        + (r.scope ? `<div class="snip">scope 범위: ${esc(r.scope)}</div>` : '')
+        + (r.substitutions?.length ? '<div class="snip">' + r.substitutions.map((p) => `“${esc(p[0])}” → “${esc(p[1])}”`).join('<br>') + '</div>' : '');
+    case 'legal/deeming.jsonl':
+      return `${badge(r.kind === 'presumption' ? 'presumption 추정 (rebuttable)' : 'deeming 간주 (irrebuttable)', r.kind === 'presumption' ? '' : 'warn')}${here(r.src)}<div class="snip">${esc(r.sentence)}</div>`;
+    case 'legal/periods.jsonl':
+      return `<b>${esc(r.surface)}</b> ${r.amount != null ? badge(`${r.amount} ${r.unit} · ${r.phrase}`) : ''}${r.open_texture ? badge('open texture 불확정', 'warn') : ''}${here(r.src)}`;
+    case 'legal/transitional.jsonl':
+      return `<b>${esc(r.label || '')}</b> ${esc(r.title || '')} ${r.applies_old ? badge('old rule applies 종전 규정', 'warn') : badge('new rule applies 개정 규정')} <span class="muted">부칙 ${esc(r.buchik || '')}</span><div class="snip">${esc(r.phrase || r.text || '')}</div>`;
+    case 'legal/cc_decisions.jsonl':
+      return `${badge(r.kind || '', 'err')} decided ${esc(r.decided || '?')} ${esc(r.case_no || '')} · ${esc(r.part || '')}${r.legislative_action ? ` → ${esc(r.legislative_action)} ${esc(r.action_date || '')}` : ''}<div class="snip">${esc(r.raw || '')}</div>`;
+    default:
+      return Object.entries(r).map(([k, v]) => `<b>${esc(k)}</b> ${jsonHtml(v).replace(/^"|"$/g, '')}`).join(' · ');
+  }
+}
+
+function conflictRow(c, self) {
+  const other = c.a === self || (self && c.a.startsWith(self + '.')) ? ['b', c.b, c.b_law] : ['a', c.a, c.a_law];
+  return `<div class="eitem"><a href="#/c/${esc(c.id)}"><b>${esc(c.id)}</b></a> ${bucketBadge(c.bucket)} ${badge(CKIND[c.kind] || c.kind)}`
+    + `<div>${esc(c.why || '')}</div><div class="snip">vs ${esc(other[2] || '')} ${anyLink(other[1], other[1])} · resolution ${esc(c.resolution || '-')}${c.winner ? ` → ${anyLink(c.winner, c.winner)}` : ''} · LLM ${esc(c.llm_verdict || '-')}</div></div>`;
+}
+
+function notesHtml(rows, self) {
+  const byFile = new Map();
+  for (const a of rows) { if (!byFile.has(a.file)) byFile.set(a.file, []); byFile.get(a.file).push(a); }
+  let html = '';
+  for (const [f, list] of byFile) {
+    html += `<details class="grp" open><summary class="gh">${esc(LEGAL_TITLE[f] || f)} <small>${list.length}</small></summary>`;
+    for (const r of list) html += `<div class="eitem">${legalRow(f, r.row, self)}</div>`;
+    html += '</details>';
+  }
+  return html;
+}
+
+function panelLegal(u) {
+  let html = '';
+  if (u.conflicts.length) html += `<h4>Conflicts · 충돌 <small>${u.conflicts.length}</small></h4>` + u.conflicts.map((c) => conflictRow(c, u.unit.uid)).join('');
+  html += notesHtml(u.analyses.filter(isLegal), u.unit.uid);
+  return html || '<p class="muted">No legal or temporal annotations. (03d_legal_checks / 03e_temporal / 06_conflicts output)</p>';
+}
+
+// ---------------- view: conflicts ----------------
+async function viewConflicts(qs) {
+  const p = new URLSearchParams(qs);
+  const args = { bucket: p.get('bucket') || '', kind: p.get('kind') || '', q: p.get('q') || '', doc: p.get('doc') || '', limit: 300 };
+  const r = await call('conflicts', args);
+  if (!state.docData || args.doc !== state.docUid) { state.docUid = null; state.docData = null; renderOutline(); }
+  const href = (k, v) => { const n = new URLSearchParams(p); if (v) n.set(k, v); else n.delete(k); return '#/c/' + n.toString(); };
+  let html = `<div class="page wide"><h2>Conflicts · 충돌 후보</h2>`;
+  if (!r.available) {
+    $('#center').innerHTML = html + '<p class="muted">No conflict data in this index. Run <code>06_conflicts.py collect</code> and <code>report</code>, then rebuild the index.<br>충돌 자료가 없습니다.</p></div>';
+    $('#right').innerHTML = ''; return;
+  }
+  html += `<p class="muted">Candidates found by the rule checks, resolved by lex superior → explicit override → lex specialis → lex posterior, then reviewed by the LLM. Open one to see both sides and their Lean.<br>규칙 점검으로 찾은 충돌 후보입니다. 상위법 → 명시적 우선 → 특별법 → 신법 순으로 해소하고 LLM 이 검토합니다. 항목을 열면 두 조문과 Lean 을 나란히 봅니다.</p>`;
+  html += '<div class="facets"><span>Bucket:</span> ' + [`<a class="${!args.bucket ? 'on' : ''}" href="${href('bucket', '')}">all</a>`,
+    ...r.buckets.map((b) => `<a class="${args.bucket === b.bucket ? 'on' : ''}" href="${href('bucket', b.bucket)}">${esc((BUCKET[b.bucket] || [b.bucket])[0])} ${fmt(b.n)}</a>`)].join(' ') + '</div>';
+  html += '<div class="facets"><span>Kind:</span> ' + [`<a class="${!args.kind ? 'on' : ''}" href="${href('kind', '')}">all</a>`,
+    ...r.kinds.map((k) => `<a class="${args.kind === k.kind ? 'on' : ''}" href="${href('kind', k.kind)}">${esc(CKIND[k.kind] || k.kind)} ${fmt(k.n)}</a>`)].join(' ') + '</div>';
+  html += `<div class="facets"><span>Filter:</span> <input id="cq" value="${esc(args.q)}" placeholder="law title, unit ID, text"> ${args.doc ? `document ${dlink(args.doc, args.doc)} <a href="${href('doc', '')}">×</a>` : ''}</div>`;
+  html += `<p class="muted">${fmt(r.total)} items${r.total > r.items.length ? ` (first ${r.items.length})` : ''}</p>`;
+  html += '<table class="grid ctable"><tr><th>ID</th><th>Bucket</th><th>Kind</th><th>A</th><th>B</th><th>Why · 사유</th><th>Resolution</th><th>LLM</th></tr>' + r.items.map((c) =>
+    `<tr><td><a href="#/c/${esc(c.id)}">${esc(c.id)}</a></td><td>${bucketBadge(c.bucket, true)}</td><td>${esc(CKIND[c.kind] || c.kind)}</td>`
+    + `<td>${esc(c.a_law || '')}<br>${anyLink(c.a, c.a, 'mono')}</td><td>${esc(c.b_law || '')}<br>${anyLink(c.b, c.b, 'mono')}</td>`
+    + `<td>${esc(c.why || '')}</td><td>${esc(c.resolution || '')}${c.winner ? `<br><span class="muted">→ ${c.winner === c.a ? 'A' : c.winner === c.b ? 'B' : esc(c.winner)}</span>` : ''}</td><td>${esc(c.llm_verdict || '')}</td></tr>`).join('') + '</table>';
+  $('#center').innerHTML = html + '</div>';
+  $('#right').innerHTML = '';
+  const cq = $('#cq');
+  cq.addEventListener('keydown', (e) => { if (e.key === 'Enter') location.hash = href('q', cq.value.trim()); });
+}
+
+function leanBlock(u) {
+  if (!u) return '';
+  const rec = u.llm.find((l) => l.task === 'lean' && l.ok);
+  let html = '';
+  if (u.lean) {
+    html += `<div class="muted">${esc(u.lean.path)}:${u.lean.startLine} ${u.lean.errors.length ? badge(u.lean.errors.length + ' errors', 'err') : badge('no errors', 'ok')}</div>`;
+    if (u.lean.errors.length) html += '<ul class="errs">' + u.lean.errors.map((e) => `<li class="${e.level}">${e.line - u.lean.startLine + 1}:${e.col} ${esc(e.msg)}</li>`).join('') + '</ul>';
+    html += `<pre class="lean">${window.leanHighlight(u.lean.code)}</pre>`;
+  } else if (rec) html += `<div class="muted">LLM draft (not compiled)</div><pre class="lean">${window.leanHighlight(rec.result?.lean_code || '')}</pre>`;
+  return html || `<p class="muted">No Lean yet for ${esc(u.llmKey)}.</p>`;
+}
+
+async function viewConflict(id) {
+  const r = await call('conflict', { id });
+  if (!r) { $('#center').innerHTML = `<div class="page"><h2>No such conflict: ${esc(id)}</h2><p><a href="#/c/">All conflicts</a></p></div>`; $('#right').innerHTML = ''; return; }
+  state.docUid = null; state.docData = null; renderOutline();
+  const c = r.item;
+  const nav = `<div class="sib">${r.neighbors.prev ? `<a href="#/c/${esc(r.neighbors.prev.id)}">◀ ${esc(r.neighbors.prev.id)}</a>` : '<span></span>'}<a href="#/c/">All conflicts · 목록</a>${r.neighbors.next ? `<a href="#/c/${esc(r.neighbors.next.id)}">${esc(r.neighbors.next.id)} ▶</a>` : '<span></span>'}</div>`;
+  const kv = [
+    ['Bucket 분류', bucketBadge(c.bucket)], ['Kind 종류', esc(CKIND[c.kind] || c.kind)], ['Why 사유', esc(c.why)],
+    ['Rule resolution 규칙 해소', `${esc(c.rule_resolution || '-')}${c.rule_winner ? ' → ' + anyLink(c.rule_winner, c.rule_winner) : ''}`],
+    ['LLM verdict', esc(c.llm_verdict || '-')], ['Final resolution 최종', `${esc(c.resolution || '-')}${c.winner ? ' → ' + anyLink(c.winner, c.winner) : ''}`],
+    ['Confidence', esc(c.confidence ?? '')],
+  ].filter((x) => x[1] !== '' && x[1] != null);
+  let html = `<div class="page wide">${nav}<h2>${esc(c.id)} ${bucketBadge(c.bucket)}</h2><table class="kv">${kv.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</table>`;
+  if (c.reasoning) html += `<h4>Reasoning · 판단 근거</h4><div class="card">${esc(c.reasoning)}</div>`;
+  if (c.counterexample) html += `<h4>Counterexample · 반례 (both cannot hold)</h4><div class="card">${esc(c.counterexample)}</div>`;
+  if (c.precedents) html += `<h4>Precedents · 관련 판례</h4><p>${uidLinks(c.precedents)}</p>`;
+  html += '<div class="sides">';
+  for (const [tag, s, law] of [['A', r.a, c.a_law], ['B', r.b, c.b_law]]) {
+    html += `<div class="side"><div class="side-h"><b>${tag}</b> ${esc(law || '')} ${s ? anyLink(s.uid, s.uid, 'mono') : ''}${c.winner && s && c.winner === s.uid ? ' ' + badge('prevails 우선', 'ok') : ''}</div>`;
+    if (!s || !s.body) html += `<p class="muted">Unit not in index${s ? ': ' + esc(s.uid) : ''}</p>`;
+    else {
+      if (!s.found) html += `<p class="muted">${esc(s.uid)} not found; showing the nearest article.</p>`;
+      html += bodyHtml(s.body, s.uid, { siblings: false });
+      html += `<h4>Lean</h4>${leanBlock(s.body)}`;
+    }
+    html += '</div>';
+  }
+  $('#center').innerHTML = html + '</div></div>';
+  $('#right').innerHTML = '';
 }
 
 // ---------------- view: defined term ----------------
@@ -466,11 +626,14 @@ async function route() {
   const [, kind, ...rest] = h.split('/');
   const arg = rest.join('/');
   $('#suggest').hidden = true;
+  document.body.classList.toggle('full', kind === 'c');  // conflict views use the full width
   try {
     if (kind === 'u' && arg) await viewUnit(arg);
     else if (kind === 'd' && arg) await viewDoc(arg);
     else if (kind === 't' && arg) await viewTerm(arg);
     else if (kind === 's' && arg) await viewSearch(arg);
+    else if (kind === 'c' && /^C\w+$/.test(arg)) await viewConflict(arg);
+    else if (kind === 'c') await viewConflicts(arg);
     else await viewHome();
   } catch (e) {
     $('#center').innerHTML = `<div class="page"><h2>Error</h2><pre>${esc(e && e.stack || e)}</pre></div>`;

@@ -25,6 +25,8 @@ python viewer/indexer/build_index.py --out out --fts law,admrule,precedent
 | `--lean-root` | Path to `lean/`. Attaches `Lawlean/Gen/*.lean` and `OUT/llm/lean_errors/*.json`. |
 | `--db` | Output path (default `OUT/viewer.sqlite`). |
 
+What gets loaded: `laws.jsonl`, `docs_*.jsonl`, `units*.jsonl`, `edges*.jsonl`, `terms*`/`term_uses*`, `llm/<task>/*.jsonl`, `lean/Lawlean/Gen/*.lean` + `llm/lean_errors/`, `conflicts/conflicts.json`, and every `*.csv`/`*.jsonl` under `analysis/`, `analysis_ext/`, `open_texture/`, `legal/`, `temporal/` (except `in_force_*.jsonl`). Rows of those last files are stored as JSON and linked to every unit ID found in any column, so new columns or files from the pipeline show up without viewer changes.
+
 Each run rebuilds from scratch (it writes `*.building` and swaps it in at the end). Rerun it after the pipeline produces more output, e.g. new LLM results.
 
 Reference numbers (2026-12-09, cloud container): all statutes + admin rules + precedents (reference edges for statutes and admin rules only), full-text index on law, admrule and precedent: 154k documents, 2.94M units, 1.6M edges, **2.5 GB, 3 minutes**. Indexing ordinance text adds several GB more [estimate].
@@ -74,6 +76,12 @@ Same UI and API. Binds to 127.0.0.1 by default (`--host 0.0.0.0` to expose it, e
 | orange | ambiguous resolution | 해소가 애매함 (refcheck 대상) |
 | red | law resolved, unit missing | 법령은 찾았지만 해당 조·항이 없음 |
 
+**Legal tab · 법적 주석** (right panel): everything the rule checks attached to this unit — conflicts it takes part in, mutatis mutandis (준용, with targets and "A는 B로 본다" substitutions), deeming vs presumption (간주/추정), periods (기간), Constitutional Court annotations (위헌·헌법불합치), delegation without basis (위임 근거 없음), definition-scope conflicts, and amendment drift (개정 누락, `temporal/drift.csv`). Transitional rules (부칙 경과규정) are per law, so they appear on the document page under "Document-level notes".
+
+**Conflicts · 충돌** (top bar): the list from `06_conflicts.py report` (`conflicts/conflicts.json`, schema `lawlean.conflicts/v1`), filterable by bucket, kind, law or unit ID. Opening an item shows the rule resolution, LLM verdict, reasoning, counterexample and precedents, with both articles (A and B) and their Lean side by side. The document page links to the conflicts that involve it.
+
+충돌 목록은 버킷(해석 필요, 규칙 해소·미검토, 개정 필요, 추출·형식화 오류 등)과 종류로 거를 수 있고, 항목을 열면 두 조문과 각 Lean 을 나란히 봅니다.
+
 Back/forward: Alt+←/→. Every view has its own URL hash, so history works.
 
 ## 5. Layout
@@ -82,7 +90,7 @@ Back/forward: Alt+←/→. Every view has its own URL hash, so history works.
 viewer/
   indexer/build_index.py     OUT -> SQLite (schema at the top of the file)
   app/src/core/db.js         opens SQLite (node:sqlite, no native build)
-  app/src/core/api.js        data API: meta, search, doc, unit, term, egoGraph; depends only on db {all, get}
+  app/src/core/api.js        data API: meta, search, doc, unit, term, egoGraph, conflicts, conflict; depends only on db {all, get}
   app/src/main.js            Electron: exposes api over IPC
   app/src/server.js          Node HTTP: /api/<name>?a=<json>
   app/src/renderer/          UI (plain HTML/JS/CSS, no build step)

@@ -22,3 +22,5 @@ t('unit', { uid: 'L011357.A15' }, (r) => `tree ${r.tree.length}, out ${r.out.len
 t('unit', { uid: 'L001706.A2' }, (r) => `in ${r.incTotal}`);
 t('egoGraph', { uid: 'L001706' }, (r) => `nodes ${r.nodes.length}/${r.total}`);
 t('term', { id: 'L011357#개인정보' }, (r) => `uses ${r.uses.length}, same ${r.same.length}`);
+t('conflicts', {}, (r) => `total ${r.total}, buckets ${JSON.stringify(r.buckets)}`);
+t('conflict', { id: 'C000001' }, (r) => r ? `${r.item.kind} A=${r.a && r.a.uid} B=${r.b && r.b.uid}` : 'none');

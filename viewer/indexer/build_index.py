@@ -26,7 +26,7 @@ import sys
 import time
 from pathlib import Path
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 CORPORA = ("admrule", "ordinance", "precedent")
 UID_RE = re.compile(r"^[LROJ][0-9A-Za-z_]+(@\d+)?(\.[A-Z]\d+(_\d+)?)*$")
 
@@ -48,6 +48,9 @@ CREATE TABLE llm(task TEXT, doc_uid TEXT, key TEXT, ok INTEGER, result TEXT, err
 CREATE TABLE lean_files(doc_uid TEXT PRIMARY KEY, path TEXT, code TEXT, errors TEXT);
 CREATE TABLE analysis_rows(file TEXT, rownum INTEGER, row TEXT, PRIMARY KEY(file, rownum));
 CREATE TABLE analysis_refs(uid TEXT, file TEXT, rownum INTEGER, col TEXT);
+CREATE TABLE conflicts(
+  id TEXT PRIMARY KEY, bucket TEXT, kind TEXT, a TEXT, a_doc TEXT, a_law TEXT, b TEXT, b_doc TEXT, b_law TEXT,
+  why TEXT, resolution TEXT, winner TEXT, llm_verdict TEXT, data TEXT);
 CREATE TABLE open_texture(unit TEXT, doc_uid TEXT, phrase TEXT, category TEXT, lean TEXT, precedents TEXT);
 """
 
@@ -66,6 +69,10 @@ CREATE INDEX term_uses_term ON term_uses(term_id);
 CREATE INDEX llm_doc ON llm(doc_uid);
 CREATE INDEX analysis_refs_uid ON analysis_refs(uid);
 CREATE INDEX ot_unit ON open_texture(unit);
+CREATE INDEX conflicts_a ON conflicts(a);
+CREATE INDEX conflicts_b ON conflicts(b);
+CREATE INDEX conflicts_a_doc ON conflicts(a_doc);
+CREATE INDEX conflicts_b_doc ON conflicts(b_doc);
 """
 
 
@@ -211,35 +218,87 @@ def load_lean(conn, out: Path, lean_root: Path | None) -> None:
     say(f"  Lean Gen files {n:,}" + ("" if gen else " (no --lean-root)"))
 
 
+# Per-unit annotation sources. Rows are stored as-is (JSON) and linked to every unit ID found in them,
+# so new columns or files from the pipeline show up without viewer changes.
+NOTE_DIRS = ("analysis", "analysis_ext", "open_texture", "legal", "temporal")
+UID_PREFIX = re.compile(r"^[LROJ][0-9A-Za-z_]+(@\d+)?(\.[A-Z]\d+(_\d+)?)*")
+
+
+def _uids_in(val) -> list[str]:
+    """Unit IDs in a cell: exact IDs, or the ID prefix of things like 'L001327.부칙'."""
+    out = []
+    if isinstance(val, list):
+        for v in val:
+            out += _uids_in(v)
+    elif isinstance(val, str) and val:
+        for tok in re.split(r"[;,\s]+", val):
+            if UID_RE.match(tok):
+                out.append(tok)
+            else:
+                m = UID_PREFIX.match(tok)
+                if m and len(tok) > m.end() and tok[m.end()] == "." and not tok[m.end() + 1:m.end() + 2].isascii():
+                    out.append(m.group(0))
+    return out
+
+
+def _note_files(out: Path):
+    for d in NOTE_DIRS:
+        if not (out / d).exists():
+            continue
+        for f in sorted((out / d).iterdir()):
+            if f.suffix == ".csv":
+                yield f"{d}/{f.name}", f
+            elif f.suffix == ".jsonl" and not f.name.startswith("in_force_") and f.name != "registry.jsonl":
+                yield f"{d}/{f.name}", f
+
+
 def load_analyses(conn, out: Path) -> None:
     n_rows = n_refs = 0
-    for d in ("analysis", "analysis_ext", "open_texture"):
-        for f in sorted((out / d).glob("*.csv")) if (out / d).exists() else []:
-            name = f"{d}/{f.name}"
-            with f.open(encoding="utf-8", newline="") as fh:
-                rd = csv.DictReader(fh)
-                rows, refs = [], []
-                for i, row in enumerate(rd):
-                    rows.append((name, i, json.dumps(row, ensure_ascii=False)))
-                    for col, val in row.items():
-                        if not val or not isinstance(val, str):
-                            continue
-                        for tok in re.split(r"[;,\s]+", val):
-                            if UID_RE.match(tok):
-                                refs.append((tok, name, i, col))
-                    if len(rows) >= 20000:
-                        conn.executemany("INSERT OR REPLACE INTO analysis_rows VALUES (?,?,?)", rows)
-                        conn.executemany("INSERT INTO analysis_refs VALUES (?,?,?,?)", refs)
-                        n_rows += len(rows); n_refs += len(refs); rows, refs = [], []
+    for name, f in _note_files(out):
+        if f.suffix == ".csv":
+            fh = f.open(encoding="utf-8", newline="")
+            it = csv.DictReader(fh)
+        else:
+            fh = None
+            it = jl(f)
+        rows, refs = [], []
+        for i, row in enumerate(it):
+            if not isinstance(row, dict):
+                continue
+            rows.append((name, i, json.dumps(row, ensure_ascii=False)))
+            for col, val in row.items():
+                for u in dict.fromkeys(_uids_in(val)):
+                    refs.append((u, name, i, col))
+            if len(rows) >= 20000:
                 conn.executemany("INSERT OR REPLACE INTO analysis_rows VALUES (?,?,?)", rows)
                 conn.executemany("INSERT INTO analysis_refs VALUES (?,?,?,?)", refs)
-                n_rows += len(rows); n_refs += len(refs)
-    say(f"  analysis rows {n_rows:,}, unit links {n_refs:,}")
+                n_rows += len(rows); n_refs += len(refs); rows, refs = [], []
+        conn.executemany("INSERT OR REPLACE INTO analysis_rows VALUES (?,?,?)", rows)
+        conn.executemany("INSERT INTO analysis_refs VALUES (?,?,?,?)", refs)
+        n_rows += len(rows); n_refs += len(refs)
+        if fh:
+            fh.close()
+    say(f"  analysis/legal/temporal rows {n_rows:,}, unit links {n_refs:,}")
     reg = out / "open_texture" / "registry.jsonl"
     n = batched(conn, "INSERT INTO open_texture VALUES (?,?,?,?,?,?)",
                 ((r.get("unit"), r.get("doc") or doc_of(r.get("unit")), r.get("phrase"), r.get("category"), r.get("lean"),
                   json.dumps(r.get("precedents") or [], ensure_ascii=False)) for r in jl(reg)))
     say(f"  open-texture occurrences {n:,}")
+
+
+def load_conflicts(conn, out: Path) -> None:
+    p = out / "conflicts" / "conflicts.json"
+    if not p.exists():
+        say("  no conflicts/conflicts.json (run 06_conflicts.py report)")
+        return
+    d = json.loads(p.read_text(encoding="utf-8"))
+    if not str(d.get("schema", "")).startswith("lawlean.conflicts/"):
+        say(f"  conflicts.json: unknown schema {d.get('schema')!r}, loading anyway")
+    rows = [(c.get("id"), c.get("bucket"), c.get("kind"), c.get("a"), doc_of(c.get("a")), c.get("a_law"),
+             c.get("b"), doc_of(c.get("b")), c.get("b_law"), c.get("why"), c.get("resolution"), c.get("winner"),
+             c.get("llm_verdict"), json.dumps(c, ensure_ascii=False)) for c in d.get("items", [])]
+    conn.executemany("INSERT OR REPLACE INTO conflicts VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)", rows)
+    say(f"  conflicts {len(rows):,} ({d.get('schema')})")
 
 
 def build_fts(conn, corpora: set[str]) -> None:
@@ -282,12 +341,13 @@ def main() -> None:
     load_llm(conn, out)
     load_lean(conn, out, args.lean_root)
     load_analyses(conn, out)
+    load_conflicts(conn, out)
     say("  indexes…")
     conn.executescript(INDEXES)
     build_fts(conn, fts)
     meta = {"schema_version": SCHEMA_VERSION, "built_at": time.strftime("%Y-%m-%d %H:%M:%S"), "source": str(out.resolve()),
             "fts": sorted(fts)}
-    for k in ("docs", "units", "edges", "terms", "llm"):
+    for k in ("docs", "units", "edges", "terms", "llm", "conflicts"):
         meta["n_" + k] = conn.execute(f"SELECT count(*) FROM {k}").fetchone()[0]
     conn.executemany("INSERT INTO meta VALUES (?,?)", [(k, json.dumps(v, ensure_ascii=False)) for k, v in meta.items()])
     conn.commit()

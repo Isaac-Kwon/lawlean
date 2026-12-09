@@ -22,6 +22,7 @@ function makeApi(db) {
   const metaRows = () => Object.fromEntries(db.all('SELECT key, value FROM meta').map((r) => [r.key, parseJSON(r.value)]));
   const has = (table) => !!db.get("SELECT 1 AS x FROM sqlite_master WHERE name = ?", [table]);
   const hasUnitsFts = has('units_fts');
+  const hasConflicts = has('conflicts');
 
   function findDocByName(name) {
     const n = norm(name);
@@ -122,7 +123,12 @@ function makeApi(db) {
     const llm = db.all('SELECT task, count(*) AS n, sum(ok) AS ok FROM llm WHERE doc_uid = ? GROUP BY task', [uid]);
     const lean = db.get('SELECT path, length(code) AS size, errors FROM lean_files WHERE doc_uid = ?', [uid]);
     const terms = db.all('SELECT id, term, defined_in, form FROM terms WHERE doc_uid = ? ORDER BY term', [uid]);
-    return { doc: d, outline, parent, children, out, inc, incByCorpus, internal, llm,
+    const notes = db.all(
+      `SELECT r.file, r.rownum, r.col, a.row FROM analysis_refs r JOIN analysis_rows a ON a.file = r.file AND a.rownum = r.rownum
+       WHERE r.uid = ? LIMIT 500`, [uid]).map((r) => ({ ...r, row: parseJSON(r.row) }));
+    const conflictCounts = hasConflicts ? db.all(
+      `SELECT bucket, count(*) AS n FROM conflicts WHERE a_doc = ? OR b_doc = ? GROUP BY bucket`, [uid, uid]) : [];
+    return { doc: d, outline, parent, children, out, inc, incByCorpus, internal, llm, notes, conflictCounts,
       lean: lean ? { ...lean, errors: parseJSON(lean.errors) } : null, terms };
   }
 
@@ -170,7 +176,10 @@ function makeApi(db) {
     const lean = leanSection(u.doc_uid, llmKey);
     const analyses = db.all(
       `SELECT r.file, r.rownum, r.col, a.row FROM analysis_refs r JOIN analysis_rows a ON a.file = r.file AND a.rownum = r.rownum
-       WHERE ${SUB('r.uid')} LIMIT 300`, sub).map((r) => ({ ...r, row: parseJSON(r.row) }));
+       WHERE ${SUB('r.uid')} LIMIT 500`, sub).map((r) => ({ ...r, row: parseJSON(r.row) }));
+    const conflicts = hasConflicts ? db.all(
+      `SELECT id, bucket, kind, a, a_law, b, b_law, why, resolution, winner, llm_verdict FROM conflicts
+       WHERE ${SUB('a')} OR ${SUB('b')} ORDER BY id LIMIT 200`, [...sub, ...sub]) : [];
     const openTexture = db.all(`SELECT unit, phrase, category, lean, precedents FROM open_texture WHERE ${SUB('unit')}`, sub)
       .map((r) => ({ ...r, precedents: parseJSON(r.precedents) }));
     const siblings = art ? {
@@ -184,7 +193,7 @@ function makeApi(db) {
       ancestors.unshift({ uid: a.uid, label: a.label });
       p = a.parent;
     }
-    return { unit: u, doc: d, ancestors, tree, out, inc, incTotal, termsUsed, termsDefined, llmKey, llm, lean, analyses, openTexture, siblings };
+    return { unit: u, doc: d, ancestors, tree, out, inc, incTotal, termsUsed, termsDefined, llmKey, llm, lean, analyses, openTexture, conflicts, siblings };
   }
 
   function term({ id, limit = 1000 }) {
@@ -222,7 +231,43 @@ function makeApi(db) {
     return { center: { uid, title: d.title, corpus: d.corpus }, nodes: nodes.slice(0, max), total: nodes.length };
   }
 
-  return { meta: metaRows, search, doc, unit, term, egoGraph };
+  // Conflict list (06_conflicts.py report → conflicts.json, schema lawlean.conflicts/v1)
+  function conflicts({ bucket = '', kind = '', q = '', doc = '', limit = 200, offset = 0 } = {}) {
+    if (!hasConflicts) return { items: [], total: 0, buckets: [], kinds: [], available: false };
+    const where = [], args = [];
+    if (bucket) { where.push('bucket = ?'); args.push(bucket); }
+    if (kind) { where.push('kind = ?'); args.push(kind); }
+    if (doc) { where.push('(a_doc = ? OR b_doc = ?)'); args.push(doc, doc); }
+    if (q) { where.push('(why LIKE ? OR a_law LIKE ? OR b_law LIKE ? OR a = ? OR b = ? OR id = ?)'); args.push(`%${q}%`, `%${q}%`, `%${q}%`, q, q, q); }
+    const w = where.length ? 'WHERE ' + where.join(' AND ') : '';
+    const total = db.get(`SELECT count(*) AS n FROM conflicts ${w}`, args).n;
+    const items = db.all(
+      `SELECT id, bucket, kind, a, a_law, b, b_law, why, resolution, winner, llm_verdict FROM conflicts ${w} ORDER BY id LIMIT ? OFFSET ?`,
+      [...args, limit, offset]);
+    const buckets = db.all('SELECT bucket, count(*) AS n FROM conflicts GROUP BY bucket ORDER BY n DESC');
+    const kinds = db.all('SELECT kind, count(*) AS n FROM conflicts GROUP BY kind ORDER BY n DESC');
+    return { items, total, buckets, kinds, available: true };
+  }
+
+  function conflict({ id }) {
+    if (!hasConflicts) return null;
+    const c = db.get('SELECT data FROM conflicts WHERE id = ?', [id]);
+    if (!c) return null;
+    const item = parseJSON(c.data);
+    const side = (uid) => {
+      if (!uid) return null;
+      const exists = db.get('SELECT uid FROM units WHERE uid = ?', [uid]);
+      const body = unit({ uid: (exists && articleOf(uid)) || uid });
+      return { uid, found: !!exists, body };
+    };
+    const neighbors = {
+      prev: db.get('SELECT id FROM conflicts WHERE id < ? ORDER BY id DESC LIMIT 1', [id]),
+      next: db.get('SELECT id FROM conflicts WHERE id > ? ORDER BY id LIMIT 1', [id]),
+    };
+    return { item, a: side(item.a), b: side(item.b), neighbors };
+  }
+
+  return { meta: metaRows, search, doc, unit, term, egoGraph, conflicts, conflict };
 }
 
 module.exports = { makeApi };
