@@ -18,6 +18,7 @@ Lawlean covers four corpora from the legalize-kr family: **statutes** (legalize-
 | 3c Open-texture registry | `03c_open_texture.py` | ✗ | `open_texture/registry.jsonl` | [Open texture & case law](../lean/open-texture.md) |
 | 3d Statute-specific checks | `03d_legal_checks.py` | ✗ | `legal/*.jsonl`, `legal/*.csv` | [Law-specific problems](../lean/legal.md#structures) |
 | 3e Time | `03e_temporal.py drift\|snapshot\|diff` | ✗ | `temporal/` | [Law-specific problems](../lean/legal.md#time) |
+| 3f Cycles by granularity | `03f_unit_cycles.py` | ✗ | `analysis/unit_cycles.*` | [2. Reference graph](graph.md#cycles) |
 | 4a–d Classify, refcheck, IR, Lean | `04_llm_batch.py --task …` | ✓ | `llm/{task}/` | [4. LLM tasks](llm.md) |
 | 4e Case-law holdings | `04_llm_batch.py --task holding --corpus precedent` | ✓ | `llm/holding/` | [4. LLM tasks](llm.md#holding) |
 | 4f Conflict review | `04_llm_batch.py --task conflict` | ✓ | `llm/conflict/` | [Law-specific problems](../lean/legal.md#conflicts) |
@@ -43,7 +44,7 @@ flowchart TD
   A2a --> G2b[02b admrule/ordinance graph]
   E1b --> G2c[02c precedent graph]
   S4 --> G2c
-  G2 & G2b & G2c --> AN[03 / 03b / 03c / 03d / 03e analyses]
+  G2 & G2b & G2c --> AN[03 / 03b–03f analyses]
   G2 & G2c --> P{{article packet}}
   P --> L4[04 classify · refcheck · ir · lean · holding]
   L4 --> E5[05 lean_check]

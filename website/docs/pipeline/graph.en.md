@@ -38,7 +38,20 @@
 - `article_order/{uid}.json`: the same computation on article-to-article refs inside one law. Defined-term dependencies are excluded because the vocabulary layer handles them first.
 
 !!! warning "A cycle of 2,290 laws"
-    The law graph has 20 cycles, the largest of which contains **2,290 laws**. That means there is no Lean import DAG at the level of laws, which is why we use the two-layer design (vocabulary / norms) described in [Lean design](../lean/index.md#two-layer).
+    The law graph has 20 cycles, the largest of which contains **2,290 laws**. That means there is no Lean import DAG at the level of laws, which is why we use the two-layer design (vocabulary / norms) described in [Lean design](../lean/index.md#two-layer). At finer granularity the cycles are small: see [Cycles by granularity](#cycles).
+
+## Cycles by granularity (`03f_unit_cycles.py`) {#cycles}
+
+The 2,290-law cycle mostly comes from collapsing provisions into laws: it appears as soon as *some* article of A cites *some* article of B and back. `scripts/03f_unit_cycles.py --out out` looks at three finer graphs (full corpus, current versions):
+
+| Graph | Cyclic SCCs | Largest | Note |
+|---|---:|---|---|
+| law | 20 | 2,290 laws | any article of A cites any article of B and back |
+| article (조) | 1,637 | 6,536 articles / 619 laws | 7.4% of articles sit in some cycle |
+| unit (항·호·목) | 985 | 15 units | real provision-to-provision cycles are small |
+| term definitions | 61 | 8 articles, never across laws | what Lean actually has to order |
+
+Self-loops (an article citing itself) are not counted. Output: `analysis/unit_cycles.json`, `unit_cycles.md`, `article_cycles.csv`. What this means for Lean is in [Lean design](../lean/index.md#two-layer).
 
 ## Current quality (full corpus)
 

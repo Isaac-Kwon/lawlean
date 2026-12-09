@@ -22,7 +22,7 @@ export OLLAMA_HOST=http://<tailscale-ip>:11434 LAWLEAN_MODEL=qwen4:latest WORKER
 tmux new -s lawlean 'scripts/run_all.sh data out'     # 또는: nohup scripts/run_all.sh data out >/dev/null 2>&1 &
 ```
 
-`run_all.sh` 는 원천 저장소 네 개(+ 옛 판본용 legalize-kr 전체 이력 bare clone)를 받은 뒤 17단계를 순서대로 돌립니다: 규칙 단계 01 → 03e, 충돌 수집(06), 시각화, LLM 배치(충돌 검토와 충돌 보고서 포함). 끊기면 같은 명령을 다시 실행하면 됩니다. 끝난 규칙 단계는 `out/.done/` 에 표시되고, LLM 은 jsonl 에 이미 있는 건을 건너뜁니다.
+`run_all.sh` 는 원천 저장소 네 개(+ 옛 판본용 legalize-kr 전체 이력 bare clone)를 받은 뒤 18단계를 순서대로 돌립니다: 규칙 단계 01 → 03f, 충돌 수집(06), 시각화, LLM 배치(충돌 검토와 충돌 보고서 포함). 끊기면 같은 명령을 다시 실행하면 됩니다. 끝난 규칙 단계는 `out/.done/` 에 표시되고, LLM 은 jsonl 에 이미 있는 건을 건너뜁니다.
 
 | 변수 | 뜻 |
 |---|---|

@@ -18,6 +18,7 @@ Lawlean 은 legalize-kr 계열의 네 코퍼스를 다룹니다: **법령**(lega
 | 3c 불확정 개념 등록부 | `03c_open_texture.py` | ✗ | `open_texture/registry.jsonl` | [불확정 개념과 판례](../lean/open-texture.md) |
 | 3d 법령 특유 구조 점검 | `03d_legal_checks.py` | ✗ | `legal/*.jsonl`, `legal/*.csv` | [법령이라서 생기는 문제](../lean/legal.md#structures) |
 | 3e 시간 | `03e_temporal.py drift\|snapshot\|diff` | ✗ | `temporal/` | [법령이라서 생기는 문제](../lean/legal.md#time) |
+| 3f 단위별 순환 | `03f_unit_cycles.py` | ✗ | `analysis/unit_cycles.*` | [2. 관계도](graph.md#cycles) |
 | 4a–d 분류·참조확정·IR·Lean | `04_llm_batch.py --task …` | ✓ | `llm/{task}/` | [4. LLM 작업](llm.md) |
 | 4e 판례 해석 | `04_llm_batch.py --task holding --corpus precedent` | ✓ | `llm/holding/` | [4. LLM 작업](llm.md#holding) |
 | 4f 충돌 검토 | `04_llm_batch.py --task conflict` | ✓ | `llm/conflict/` | [법령이라서 생기는 문제](../lean/legal.md#conflicts) |
@@ -43,7 +44,7 @@ flowchart TD
   A2a --> G2b[02b 행정규칙·자치법규]
   E1b --> G2c[02c 판례 관계도]
   S4 --> G2c
-  G2 & G2b & G2c --> AN[03 / 03b / 03c / 03d / 03e 분석]
+  G2 & G2b & G2c --> AN[03 / 03b–03f 분석]
   G2 & G2c --> P{{입력 묶음}}
   P --> L4[04 classify · refcheck · ir · lean · holding]
   L4 --> E5[05 lean_check]

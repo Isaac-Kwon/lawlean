@@ -72,6 +72,8 @@ flowchart TB
 2. **Norm layer**: `Norm` values. To refer to another provision, a norm either uses that provision's *condition/act predicates* (vocabulary layer) or points at the norm itself by `Uid` string only (`excRefs`, `overrides`, `forViolationOf`). Norm-layer files therefore never need to import each other.
 3. **Analysis layer**: gathers norms from several laws to state and prove properties such as `Conflict`.
 
+How strict does the ordering have to be? Norms mention other provisions only by `Uid`, so reference cycles never block compilation. Definitional dependencies do, but [stage 3f](../pipeline/graph.md#cycles) found only **61 small cycles of defined terms (at most 8 articles, always inside one law)**. The vocabulary layer can therefore be ordered per article (topological order of the term graph), with each of the 61 groups in one `mutual` block; the split no longer has to follow the 2,290-law component.
+
 ## Naming
 
 - Norms and provision units: the part of the ID after the law. `namespace Lawlean.L011357`, `def A15.P1 : Norm`.

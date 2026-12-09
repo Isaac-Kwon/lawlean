@@ -22,7 +22,7 @@ export OLLAMA_HOST=http://<tailscale-ip>:11434 LAWLEAN_MODEL=qwen4:latest WORKER
 tmux new -s lawlean 'scripts/run_all.sh data out'     # or: nohup scripts/run_all.sh data out >/dev/null 2>&1 &
 ```
 
-`run_all.sh` clones the four source repositories (plus a bare full-history clone of legalize-kr), then runs 17 stages in order: the rule-based stages 01 → 03e, conflict collection (06), the visualizations, and the LLM batches (including conflict review and the conflict report). If it stops, run the same command again: finished rule stages are marked in `out/.done/`, and LLM results already in the jsonl files are skipped.
+`run_all.sh` clones the four source repositories (plus a bare full-history clone of legalize-kr), then runs 18 stages in order: the rule-based stages 01 → 03f, conflict collection (06), the visualizations, and the LLM batches (including conflict review and the conflict report). If it stops, run the same command again: finished rule stages are marked in `out/.done/`, and LLM results already in the jsonl files are skipped.
 
 | Variable | Meaning |
 |---|---|
