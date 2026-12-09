@@ -18,6 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from lawlean import log  # noqa: E402
 from lawlean.ids import normalize_title  # noqa: E402
 from lawlean.refs import RE_ALIAS_DECL  # noqa: E402
 
@@ -27,15 +28,17 @@ def main() -> None:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--min-count", type=int, default=3)
     ap.add_argument("--min-share", type=float, default=0.9)
+    log.add_args(ap)
     args = ap.parse_args()
+    log.setup(args)
     titles = {json.loads(l)["title_norm"] for l in (args.out / "laws.jsonl").open(encoding="utf-8")}
     pairs: dict[str, Counter] = defaultdict(Counter)
     for name in ("units.jsonl", "units_admrule.jsonl", "units_ordinance.jsonl", "units_precedent.jsonl"):
         p = args.out / name
         if not p.exists():
             continue
-        with p.open(encoding="utf-8") as fh:
-            for line in fh:
+        if True:
+            for line in log.lines(p, f"별칭 {name}"):
                 if "이하" not in line or "」" not in line:
                     continue
                 text = json.loads(line)["text"]

@@ -30,10 +30,12 @@ LOG="$O/logs/run_all_$(date +%Y%m%d_%H%M%S).log"
 exec > >(tee -a "$LOG") 2>&1
 echo "== lawlean run_all  $(date)  data=$D out=$O"
 
+NSTAGE=14; ISTAGE=0; T_ALL=$SECONDS
 stage() {  # stage 이름 명령…  — 성공하면 표시, 표시가 있으면 건너뜀
   local name=$1; shift
-  if [[ -f "$O/.done/$name" && -z "${REDO:-}" ]]; then echo "-- [건너뜀] $name"; return; fi
-  echo "== [$(date +%H:%M:%S)] $name"
+  ISTAGE=$((ISTAGE+1))
+  if [[ -f "$O/.done/$name" && -z "${REDO:-}" ]]; then echo "-- [$ISTAGE/$NSTAGE 건너뜀] $name"; return; fi
+  echo "== [$ISTAGE/$NSTAGE $(date +%H:%M:%S), 총 경과 $(( (SECONDS-T_ALL)/60 ))분] $name"
   local t0=$SECONDS
   "$@"
   touch "$O/.done/$name"

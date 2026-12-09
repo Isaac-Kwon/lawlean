@@ -66,7 +66,7 @@ def main() -> None:
         if l["kind"] == "헌법":
             cur_index["헌법"].append(l)
     cur_units: set[str] = set()
-    for line in (out / "units.jsonl").open(encoding="utf-8"):
+    for line in log.lines(out / "units.jsonl", "법령 단위 읽기"):
         cur_units.add(json.loads(line)["uid"])
 
     gpath = out / "aliases_global.json"

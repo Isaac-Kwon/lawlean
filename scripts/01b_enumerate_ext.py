@@ -60,7 +60,10 @@ def main() -> None:
     rep = Counter()
     seen: Counter = Counter()
     errors = []
-    for i, it in enumerate(log.track(ADAPTERS[args.corpus](args.repo), desc=args.corpus)):
+    total = log.count_files(args.repo, "*.md" if args.corpus == "precedent" else "본문.md")
+    if args.limit:
+        total = min(total, args.limit)
+    for i, it in enumerate(log.track(ADAPTERS[args.corpus](args.repo), total=total, desc=args.corpus, unit="문서")):
         if args.limit and i >= args.limit:
             break
         try:

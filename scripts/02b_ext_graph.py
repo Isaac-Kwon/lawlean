@@ -47,9 +47,8 @@ def walk(doc_uid: str, article: dict):
 
 
 def load_jsonl(p: Path):
-    with p.open(encoding="utf-8") as fh:
-        for line in fh:
-            yield json.loads(line)
+    for line in log.lines(p):
+        yield json.loads(line)
 
 
 def main() -> None:
@@ -87,7 +86,7 @@ def main() -> None:
     print("단위 색인 …", flush=True)
     all_units: set[str] = set()
     for f in ("units.jsonl", f"units_{corpus}.jsonl"):
-        for line in (out / f).open(encoding="utf-8"):
+        for line in log.lines(out / f, f"단위 색인 {f}"):
             all_units.add(line[9:line.index('"', 9)])  # '{"uid": "' 다음 값 (빠른 추출)
 
     unresolved = Counter()

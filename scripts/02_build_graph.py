@@ -120,7 +120,7 @@ def main() -> None:
 
     # 모든 단위 uid (참조 대상 존재 확인)
     all_units: set[str] = set(by_uid)
-    for line in (out / "units.jsonl").open(encoding="utf-8"):
+    for line in log.lines(out / "units.jsonl", "단위 읽기"):
         all_units.add(json.loads(line)["uid"])
 
     edges_f = (out / "edges.jsonl").open("w", encoding="utf-8")

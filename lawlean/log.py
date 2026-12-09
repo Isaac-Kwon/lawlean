@@ -58,9 +58,68 @@ def _fmt(sec: float) -> str:
     return f"{h}:{m:02d}:{s:02d}" if h else f"{m:02d}:{s:02d}"
 
 
+def _human(n: float, unit: str) -> str:
+    if unit == "B":
+        for u in ("B", "KB", "MB", "GB", "TB"):
+            if n < 1024 or u == "TB":
+                return f"{n:,.0f}{u}" if u == "B" else f"{n:,.1f}{u}"
+            n /= 1024
+    return f"{int(n):,}"
+
+
+class Bar:
+    """수동 진행 막대: Bar(total, desc, unit).update(k) … close(). unit='B' 면 바이트(MB/GB) 표시."""
+
+    def __init__(self, total: int | None, desc: str = "", unit: str = "건") -> None:
+        global _active
+        self.total, self.desc, self.unit, self.n = total, desc, unit, 0
+        self.on = LEVEL >= 1
+        self._t = None
+        if not self.on:
+            return
+        _active = True
+        if _tqdm is not None:
+            kw = {"unit_scale": True, "unit_divisor": 1024} if unit == "B" else {}
+            self._t = _tqdm(total=total, desc=desc, unit=unit, file=sys.stderr, mininterval=0.5, dynamic_ncols=True, **kw)
+        self.t0 = self.last = time.time()
+
+    def update(self, k: float = 1) -> None:
+        if not self.on:
+            return
+        self.n += k
+        if self._t is not None:
+            self._t.update(k)
+            return
+        now = time.time()
+        if now - self.last < 0.5 and not (self.total and self.n >= self.total):
+            return
+        self.last = now
+        el = now - self.t0
+        rate = self.n / el if el else 0
+        r = _human(rate, self.unit) + ("/s" if self.unit == "B" else f"{self.unit}/s")
+        if self.total:
+            pct = min(1.0, self.n / self.total)
+            eta = (self.total - self.n) / rate if rate else 0
+            line = (f"{self.desc} |{'#' * int(pct * 24):<24}| {_human(self.n, self.unit)}/{_human(self.total, self.unit)} "
+                    f"{pct:5.1%} [{_fmt(el)}<{_fmt(eta)}, {r}]")
+        else:
+            line = f"{self.desc} {_human(self.n, self.unit)} [{_fmt(el)}, {r}]"
+        sys.stderr.write("\r\033[K" + line)
+        sys.stderr.flush()
+
+    def close(self) -> None:
+        global _active
+        if not self.on:
+            return
+        _active = False
+        if self._t is not None:
+            self._t.close()
+        elif self.n:
+            sys.stderr.write("\n")
+
+
 def track(it: Iterable[T], total: int | None = None, desc: str = "", unit: str = "건") -> Iterator[T]:
     """for x in track(items, total, '조문'): …  — 경과/남은 시간/속도 표시."""
-    global _active
     if total is None:
         try:
             total = len(it)  # type: ignore[arg-type]
@@ -69,35 +128,40 @@ def track(it: Iterable[T], total: int | None = None, desc: str = "", unit: str =
     if LEVEL < 1:
         yield from it
         return
-    if _tqdm is not None:
-        _active = True
-        try:
-            yield from _tqdm(it, total=total, desc=desc, unit=unit, file=sys.stderr, mininterval=0.5, dynamic_ncols=True)
-        finally:
-            _active = False
-        return
-    _active = True
-    t0 = last = time.time()
-    n = 0
+    bar = Bar(total, desc, unit)
     try:
         for x in it:
             yield x
-            n += 1
-            now = time.time()
-            if now - last >= 0.5 or (total and n == total):
-                last = now
-                el = now - t0
-                rate = n / el if el else 0
-                if total:
-                    pct = n / total
-                    bar = "#" * int(pct * 24)
-                    eta = (total - n) / rate if rate else 0
-                    line = f"{desc} |{bar:<24}| {n}/{total} {pct:5.1%} [{_fmt(el)}<{_fmt(eta)}, {rate:,.1f}{unit}/s]"
-                else:
-                    line = f"{desc} {n}{unit} [{_fmt(el)}, {rate:,.1f}{unit}/s]"
-                sys.stderr.write("\r\033[K" + line)
-                sys.stderr.flush()
+            bar.update(1)
     finally:
-        _active = False
-        if n:
-            sys.stderr.write("\n")
+        bar.close()
+
+
+def lines(path, desc: str | None = None) -> Iterator[str]:
+    """큰 jsonl 을 줄 단위로 읽으며 '읽은 바이트 / 파일 크기' 로 남은 시간을 보여준다 (줄 수를 미리 셀 필요 없음)."""
+    import os as _os
+    from pathlib import Path as _P
+    path = _P(path)
+    size = _os.path.getsize(path)
+    if LEVEL < 1 or size < 20_000_000:  # 20MB 미만은 막대 생략
+        with path.open(encoding="utf-8") as fh:
+            yield from fh
+        return
+    bar = Bar(size, desc or path.name, "B")
+    acc = 0
+    try:
+        with path.open("rb") as fh:
+            for b in fh:
+                acc += len(b)
+                if acc >= 4_000_000:
+                    bar.update(acc); acc = 0
+                yield b.decode("utf-8")
+        bar.update(acc)
+    finally:
+        bar.close()
+
+
+def count_files(root, pattern: str) -> int:
+    """문서 파일 수를 미리 세어 진행 막대의 분모로 쓴다."""
+    from pathlib import Path as _P
+    return sum(1 for _ in _P(root).rglob(pattern))

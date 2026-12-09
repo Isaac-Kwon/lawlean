@@ -82,7 +82,7 @@ def main() -> None:
             path = args.out / FILES[corpus]
             if not path.exists():
                 continue
-            for line in log.track(path.open(encoding="utf-8"), desc=f"불확정 개념 {corpus}", unit="줄"):
+            for line in log.lines(path, f"불확정 개념 {corpus}"):
                 if not pat.search(line):
                     continue
                 u = json.loads(line)

@@ -28,6 +28,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from lawlean import log  # noqa: E402
 
 OPEN_TEXTURE = ["정당한 사유", "정당한 이유", "부득이한", "상당한", "현저히", "현저한", "적절한", "합리적",
                 "필요한 경우", "필요하다고 인정", "공익", "중대한", "선량한 풍속", "사회질서", "신의",
@@ -51,7 +52,9 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--today", default=dt.date.today().isoformat())
+    log.add_args(ap)
     args = ap.parse_args()
+    log.setup(args)
     out = args.out
     ad = out / "analysis"
     ad.mkdir(exist_ok=True)
@@ -66,7 +69,7 @@ def main() -> None:
     art_text: dict[str, list[str]] = defaultdict(list)
     ot_total: Counter = Counter()
     ot_law: dict[str, Counter] = defaultdict(Counter)
-    for line in (out / "units.jsonl").open(encoding="utf-8"):
+    for line in log.lines(out / "units.jsonl", "단위"):
         u = json.loads(line)
         if u["deleted"]:
             deleted.add(u["uid"])
@@ -86,7 +89,7 @@ def main() -> None:
     sanctioned: set[str] = set()
     law_in = Counter()
     mutatis_law = Counter()
-    for line in (out / "edges.jsonl").open(encoding="utf-8"):
+    for line in log.lines(out / "edges.jsonl", "참조"):
         e = json.loads(line)
         src_law = e["src"].split(".")[0]
         src_art = ".".join(e["src"].split(".")[:2])
@@ -136,7 +139,7 @@ def main() -> None:
 
     # 정의어 충돌
     defs: dict[str, dict[str, str]] = defaultdict(dict)
-    for line in (out / "terms.jsonl").open(encoding="utf-8"):
+    for line in log.lines(out / "terms.jsonl", "정의어"):
         t = json.loads(line)
         if t["form"] == "main" and t.get("definition_text"):  # delegation_fill 은 제외
             body = re.sub(r"^.*?(?:이)?란\s*", "", t["definition_text"])

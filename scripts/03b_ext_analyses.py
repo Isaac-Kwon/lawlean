@@ -23,8 +23,12 @@ import csv
 import json
 import re
 import statistics
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from lawlean import log  # noqa: E402
 
 OPEN_TEXTURE = ["정당한 사유", "정당한 이유", "부득이한", "상당한", "현저히", "현저한", "합리적", "사회통념",
                 "신의성실", "선량한 풍속", "공공복리", "중대한 과실", "업무상", "고의", "지체 없이"]
@@ -35,9 +39,8 @@ RE_SIGUNGU = re.compile(r"시ㆍ군ㆍ구(?:의)?\s*조례|시ㆍ군(?:의)?\s*�
 
 def jl(p: Path):
     if p.exists():
-        with p.open(encoding="utf-8") as fh:
-            for line in fh:
-                yield json.loads(line)
+        for line in log.lines(p):
+            yield json.loads(line)
 
 
 def art_of(uid: str) -> str:
@@ -58,7 +61,9 @@ def write_csv(path: Path, header, rows) -> int:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True, type=Path)
+    log.add_args(ap)
     args = ap.parse_args()
+    log.setup(args)
     out = args.out
     ad = out / "analysis_ext"
     ad.mkdir(exist_ok=True)
