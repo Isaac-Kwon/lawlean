@@ -44,6 +44,7 @@ ROLES = ["purpose", "principle", "definition", "scope", "establishment", "compos
 TO_CLASSES = ["state", "agency", "official", "court", "constitutional", "designated", "private_entity", "individual",
               "anyone", "rulemaker", "mixed", "none"]
 OBJ_CLASSES = ["personal_data", "record", "body", "proceeding", "money", "measure", "right", "rule", "act"]
+TGT_CLASSES = OBJ_CLASSES + ["person"]  # direct object of the verb (tgt) may also be a person
 
 ROLE_GROUP = {"purpose": "purpose", "principle": "principle", "definition": "definition", "scope": "scope",
               "establishment": "organization", "composition": "organization", "competence": "organization",

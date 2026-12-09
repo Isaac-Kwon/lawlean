@@ -276,7 +276,8 @@ def score_gold(task: str, gold: dict, result: dict, key: str | None = None) -> d
                     amb_n += 1; amb_ok += ok
                 else:
                     conf_n += 1; conf_ok += ok
-            for axis, sc_key in (("role", "role_score"), ("addressee_class", None), ("object_class", None)):
+            for axis, sc_key in (("role", "role_score"), ("addressee_class", None), ("object_class", None),
+                                 ("target_class", None)):
                 pairs = [(g, full.get(g.get("slot")) or {}) for g in gn if g.get(axis)]
                 if not pairs:
                     continue
@@ -289,7 +290,7 @@ def score_gold(task: str, gold: dict, result: dict, key: str | None = None) -> d
                 s[f"slot_{axis}_acc_lenient"] = le / len(pairs)
                 if sc_key:
                     s[f"slot_{axis}_top2"] = t2 / len(pairs)
-            for axis in ("addressee", "object"):  # exact match after normalization, F1 over the norms' names
+            for axis in ("addressee", "object", "target"):  # exact match after normalization, F1 over the norms' names
                 gset = Counter(f"{g.get('slot')}|{_norm_name(x)}" for g in gn for x in _as_list(g.get(axis)))
                 mset = Counter(f"{n.get('slot')}|{_norm_name(x)}" for n in full.values() for x in _as_list(n.get(axis)))
                 if gset:

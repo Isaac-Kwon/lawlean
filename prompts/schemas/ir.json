@@ -13,7 +13,8 @@
      "kind",
      "role",
      "to_class",
-     "obj_class"
+     "obj_class",
+     "tgt_class"
     ],
     "properties": {
      "slot": {
@@ -160,6 +161,27 @@
        "right",
        "rule",
        "act"
+      ]
+     },
+     "tgt": {
+      "type": "string"
+     },
+     "tgt2": {
+      "type": "string"
+     },
+     "tgt_class": {
+      "type": "string",
+      "enum": [
+       "personal_data",
+       "record",
+       "body",
+       "proceeding",
+       "money",
+       "measure",
+       "right",
+       "rule",
+       "act",
+       "person"
       ]
      },
      "subj": {

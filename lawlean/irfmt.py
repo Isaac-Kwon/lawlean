@@ -88,6 +88,10 @@ def expand(key: str, raw: dict, slots: list[dict], text_of: Callable[[str], str 
             if n.get("obj2"):
                 full["object_alt"] = n["obj2"]
             full["object_class"] = n.get("obj_class", "")
+            full["target"] = n.get("tgt", "")
+            if n.get("tgt2"):
+                full["target_alt"] = n["tgt2"]
+            full["target_class"] = n.get("tgt_class", "")
             if not full["subject"]["text"] and full["addressee"] and full["addressee"] != ["-"]:
                 full["subject"]["text"] = ", ".join(full["addressee"])
         if n.get("time"):
