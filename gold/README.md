@@ -35,20 +35,21 @@ Norm count is decided by code, not by the labeler: one norm per slot from `lawle
 These are the choices that decide `kind`. The prompt does not state most of them yet; aligning it would raise agreement.
 
 1. **Multi-clause sentence** (one slot, several predicates): kind of the sentence-final predicate; the other modality goes into `issues` ("복합: …").
-2. **"~할 수 있다"**: `power` when the subject is a public body or office holder acting in office (보호위원회, 위원장, 법원, 심의회, 국가·지자체 as public authority); `permission` for private parties (개인정보처리자, 정보주체, 당사자, 단체). `right` only for "권리를 가진다".
+2. **"~할 수 있다"**: `power` when the subject acts as a public authority or a body the law designates for a public function over others (보호위원회, 위원장, 법원, 심의회, 분쟁조정위원회, 결합전문기관, 국가·지자체 as public authority); `permission` when the subject acts for itself as a private party (개인정보처리자, 정보주체, 당사자, 단체). Mixed subject lists acting as applicants (국가·지자체·단체·정보주체가 의뢰·신청할 수 있다) → `permission`, runner-up `power`. `right` only for "권리를 가진다".
 3. **Declarative "~한다" by an organ**: competence or role (수행한다, 대표한다, 총괄한다, 심의·처리한다) → `power`; a mandated act (매년 수립한다, 공개한다, 각하한다, 배상한다, 징수한다) → `obligation`.
 4. **Automatic legal effect** (제척된다, 직무를 대행한다, ~가 된다, 유효기간은 3년으로 한다, 효력을 잃는다, 적용하지 아니한다, 산입하지 아니한다, 입증책임을 부담한다), and setting up bodies ("둔다") → `constitutive`.
 5. `declaration` only for purpose clauses and pure principles (목적으로 한다, 독립적으로 직무를 수행한다).
 6. **과징금 / 몰수·추징**: `sanction` with `pen` and `viol`, category `sanction_admin` / `sanction_criminal`.
 7. **"…입증하지 아니하면 책임을 면할 수 없다"** (burden shift) → `presumption`, rebuttal in `exc`.
 8. Sentence-final obligation forms the slot hints miss: "빼야 한다", "포함되어야 한다", "안 된다" (= prohibition).
-9. Category for an article mixing many kinds: the article's purpose in the law's structure (procedure chapter → `procedure`, committee set-up → `organization`), not the majority kind.
+9. **Category = the article's role only (v2, user decision 2026-12-09)**; norm character is in the per-norm kinds. Enum: purpose, definition, principle, scope, substantive, procedure, organization, supervision, sanction_criminal, sanction_admin, transitional, effective_date, deleted, other. Definitions, tie-breaks and the old→new mapping: [category_v2.md](category_v2.md).
+10. **신분보장** ("위원은 …경우를 제외하고는 그 의사에 반하여 면직 또는 해촉되지 아니한다") → `prohibition` with subject (임면권자), the excepted 호 in `exc` with `exc_logic: e1 ∨ e2 ∨ e3` in issues; runner-up `constitutive`. "독립하여 직무를 수행한다" → `declaration`.
 
 ## Top-2 scores and ambiguity / 1·2순위 점수와 애매함
 
 Every gold row carries Opus's top-2 scores (compact: `cat2`, `cs` per article; `k2`, `ks` per norm; expanded by `lawlean/irfmt.py` to `category_score` / `norms[].kind_score` = `{alt, scores:[s1,s2], margin, ambiguous}`). Scores are how well each label fits (0–1, need not sum to 1). `ambiguous` = s1 − s2 < 0.2 or s1 < 0.5. Norms without an explicit runner-up carry `ks` [0.9, 0.1] (labeler confident). `score_gold` reports strict accuracy and lenient accuracy (either gold label counts when gold is ambiguous).
 
-As of this version 22/81 article categories and 23/455 norm kinds are ambiguous. Most ambiguous categories sit on one axis: `procedure` / `organization` (what the article is about) versus `obligation` / `power` / `right` / `state_duty` (what kind of norm dominates), plus `scope` vs `special_rule`. Category changes made with the scores: 제28조의7(적용범위) and 국가배상법 제8조(다른 법률과의 관계) special_rule → scope (the prompt defines scope as including relations to other laws); 국가배상법 제3조(배상기준)·제3조의2(공제액) procedure → obligation (ambiguous).
+With category v2 (role only), 12/81 article categories and 18/429 norm kinds are ambiguous (v1 had 22/81 categories ambiguous, mostly the role-vs-norm-character axis that v2 removes). Remaining ambiguous categories are role borderlines: procedure vs organization (제척·기피), substantive vs procedure (동의 방법, 유출 통지), supervision vs principle (기본계획, 연차보고).
 
 모든 정답 행에 Opus 의 1·2순위 라벨 점수가 있다. 점수 차 0.2 미만이거나 1순위 0.5 미만이면 애매로 표시하고, 채점은 엄격(1순위만)과 관대(애매하면 두 라벨 모두 정답) 둘 다 낸다.
 
@@ -56,7 +57,7 @@ As of this version 22/81 article categories and 23/455 norm kinds are ambiguous.
 
 Claude models run as subagents: each gets the same system prompt + task prompt per article that bench sends (no JSON-mode enforcement, no thinking switch). This is a proxy for an API call, not a bench run. Scored with `lawlean/evalmetrics.py` against this gold. Raw answers: `baselines/<model>/` (current prompts), `baselines/<model>_prompt_<commit>/` (older).
 
-Prompts c86c634 (category meanings and examples in the prompt, top-2 scores `cs`/`cat2`, `k2`/`ks`; slots 75db70e, 455 gold slots). Strict = top-1 must equal gold; lenient = either gold label counts when gold is ambiguous (22/81 categories, 23/455 kinds):
+Category v1 (old 23-value enum, superseded by v2; re-run pending). Prompts c86c634 (category meanings and examples in the prompt, top-2 scores `cs`/`cat2`, `k2`/`ks`; slots 75db70e, 455 gold slots). Strict = top-1 must equal gold; lenient = either gold label counts when gold is ambiguous (22/81 categories, 23/455 kinds):
 
 | metric | Sonnet | Haiku |
 |---|---|---|
