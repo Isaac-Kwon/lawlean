@@ -14,11 +14,14 @@ Rules (applied to every unit: article body, 항, 호, 목):
      - "삭제" units.
   3. Sanction lists ("다음 각 호의 어느 하나에 해당하는 자는/에게는 … 처한다/부과한다"): one slot per 호,
      because each 호 names a different violated duty.
-  4. One sentence with several verbs ("수집할 수 있으며 … 이용할 수 있다") is still one slot.
+  4. Coordinated predicates in one sentence are separate slots (user review 2026-12-09):
+     "대표하고, … 주재하며, … 총괄한다" → 3 slots sharing subject/conditions ("-고," needs a comma;
+     "-며" and "수 있으며" split without one; not inside brackets; "이며" is not a split point).
+  5. "다음 각 호의 사항/사무/업무/조치/내용/행위 …" (not "어느 하나에 해당하는"): one slot per 호.
 
 [한국어]
 ir 작업의 규범 분할을 코드가 결정한다. 문장 하나(…다.) = 슬롯 하나, 단서·준용 치환·목록 머리말·삭제는 슬롯 아님,
-조건으로 나열된 호·목은 슬롯 아님, 벌칙·과태료의 "다음 각 호의 어느 하나에 해당하는 자" 는 호마다 슬롯.
+조건으로 나열된 호·목은 슬롯 아님, 병렬 서술어(-하고, / -하며)는 슬롯을 나눔, "다음 각 호의 사항·사무…" 는 호마다 슬롯, 벌칙·과태료의 "다음 각 호의 어느 하나에 해당하는 자" 는 호마다 슬롯.
 모델은 슬롯마다 규범을 정확히 하나 채운다.
 """
 from __future__ import annotations
@@ -44,7 +47,7 @@ _HINTS = [
     ("permission|power", re.compile(r"수 있다\.?\s*$")),
     ("delegation", re.compile(r"(령|규칙|조례|고시)으?로 정한다\.?\s*$")),
     ("constitutive", re.compile(r"(둔다|설립한다|된다|잃는다|아니한다|부담한다|으로 한다|로 한다|대행한다|제척된다)\.?\s*$")),
-    ("power", re.compile(r"(수행한다|대표한다|총괄한다|처리한다|관장한다|심의한다|의결한다)\.?\s*$")),
+    ("power", re.compile(r"(수행한다|대표한다|총괄한다|주재한다|처리한다|관장한다|심의한다|의결한다)\.?\s*$")),
     ("obligation", re.compile(r"(수립한다|공개한다|각하한다|배상한다|징수한다|통지한다|지급한다)\.?\s*$")),
 ]
 
@@ -83,10 +86,51 @@ def _walk(node: dict, parts: list):
         yield from _walk(c, p)
 
 
+# Coordinated predicates inside one sentence ("대표하고, … 주재하며, … 총괄한다") are separate norms
+# (user review 2026-12-09). Split after a verb ending "-고," / "-며," (comma required for -고), and after
+# "수 있으며" without a comma. Not inside brackets. "이며" (noun copula) is not a split point.
+# 병렬 서술어는 규범을 나눈다.
+_CLAUSE = re.compile(r"(?:(?<!이)며|(?<=[하되있없않니한])고)(?=,\s)|(?<=수 있으)며(?=\s)")
+_ITEM_LIST = re.compile(r"다음 각 (?:호|목)(?:의|에 규정된|에 해당하는)\s*(?:[가-힣]{1,6}\s)?(?P<noun>[가-힣ㆍ]{1,12})")
+_ITEM_NOUNS = ("사항", "사무", "업무", "조치", "내용", "행위", "서류", "정보", "기능", "직무", "권한", "의무", "기준")
+
+
+def _to_final(clause: str) -> str:
+    """Rewrite a connective ending into a sentence ending so the hint regexes apply: 대행하고 → 대행한다."""
+    c = clause.rstrip(" ,")
+    for a, b in (("수 있으며", "수 있다"), ("있으며", "있다"), ("있고", "있다"), ("아니하며", "아니한다"),
+                 ("아니하고", "아니한다"), ("하며", "한다"), ("하고", "한다"), ("되며", "된다"), ("되고", "된다")):
+        if c.endswith(a):
+            return c[: -len(a)] + b + "."
+    if c.endswith(("며", "고")):
+        return c[:-1] + "다."
+    return c
+
+
+def clauses(sentence: str) -> list[str]:
+    """Split one sentence into coordinated predicate clauses (outside brackets)."""
+    out, cur, depth, last = [], 0, 0, 0
+    for m in _CLAUSE.finditer(sentence):
+        for ch in sentence[last:m.end()]:
+            if ch in "(「“":
+                depth += 1
+            elif ch in ")」”":
+                depth = max(0, depth - 1)
+        last = m.end()
+        if depth == 0:
+            out.append(sentence[cur:m.end()].strip())
+            cur = m.end()
+            while cur < len(sentence) and sentence[cur] in ", ":
+                cur += 1
+    out.append(sentence[cur:].strip())
+    return [c for c in out if c]
+
+
 def article_slots(lid: str, art: dict) -> list[dict[str, Any]]:
-    """[{slot: "N1", unit: uid, hint, tail (last ~30 chars of the sentence), proviso: bool, subst: bool}]"""
+    """[{slot: "N1", unit: uid, hint, tail (last ~30 chars of the clause), part: "1/3" for coordinated clauses,
+    proviso: bool, subst: bool, item_of: parent slot sentence for per-item slots}]"""
     out: list[dict[str, Any]] = []
-    per_child_of: set[int] = set()  # id() of units whose children are sanction slots
+    per_child_of: dict[int, str] = {}  # id() of units whose items are slots → hint
 
     for node, parts in _walk(art, []):
         uid = make_uid(lid, parts)
@@ -94,16 +138,19 @@ def article_slots(lid: str, art: dict) -> list[dict[str, Any]]:
         if not text or text.startswith("삭제"):
             continue
         ss = sentences(text)
-        parent_listed = any(id(a) in per_child_of for a in _ancestors(art, node))
-        if parent_listed and node["kind"] == "item":
-            out.append({"unit": uid, "hint": "sanction", "tail": text[-30:]})
+        listed = [per_child_of[id(a)] for a in _ancestors(art, node) if id(a) in per_child_of]
+        if listed and node["kind"] in ("item", "subitem") and not (ss and _PRED_END.search(ss[0])):
+            if node["kind"] == "item" or not any(id(a) in per_child_of for a in [_parent(art, node)]):
+                pass
+            if id(_parent(art, node)) in per_child_of:
+                out.append({"unit": uid, "hint": per_child_of[id(_parent(art, node))], "tail": text[-30:], "item": True})
             continue
         if not ss or not _PRED_END.search(ss[0]):
             continue  # condition/list item
         prev_mutatis = False
         for s in ss:
             if s.startswith("다만"):
-                if out and out[-1]["unit"].startswith(uid.rsplit(".", 0)[0]):
+                if out and out[-1]["unit"].startswith(uid):
                     out[-1]["proviso"] = True
                 continue
             if s.startswith("이 경우") and prev_mutatis and re.search(r"(본다|읽는다)\.?\s*$", s):
@@ -115,13 +162,28 @@ def article_slots(lid: str, art: dict) -> list[dict[str, Any]]:
                 continue
             h = hint(s)
             if h == "sanction" and _SANCTION_LIST.search(s) and node.get("children"):
-                per_child_of.add(id(node))
+                per_child_of[id(node)] = "sanction"
                 continue
-            out.append({"unit": uid, "hint": h, "tail": s[-30:]})
-            prev_mutatis = h == "mutatis"
+            m = _ITEM_LIST.search(s)
+            if m and h != "definition" and node.get("children") and m.group("noun").startswith(_ITEM_NOUNS) \
+                    and "어느 하나" not in s[m.start():m.end() + 6]:
+                per_child_of[id(node)] = h  # "다음 각 호의 소관 사무를 수행한다" → one slot per 호
+                continue
+            cl = clauses(s)
+            for j, c in enumerate(cl, 1):
+                slot = {"unit": uid, "hint": hint(_to_final(c)), "tail": c[-30:]}
+                if len(cl) > 1:
+                    slot["part"] = f"{j}/{len(cl)}"
+                out.append(slot)
+            prev_mutatis = hint(_to_final(cl[-1])) == "mutatis"
     for i, s in enumerate(out, 1):
         s["slot"] = f"N{i}"
     return out
+
+
+def _parent(root: dict, target: dict) -> dict | None:
+    anc = _ancestors(root, target)
+    return anc[-1] if anc else None
 
 
 def _ancestors(root: dict, target: dict) -> list[dict]:
@@ -146,6 +208,7 @@ def render(slots: list[dict]) -> str:
         return "[규범 슬롯] 없음 → norms 는 빈 배열 (정의·목록만 있는 조문이면 defs 등만 채운다)"
     lines = ["[규범 슬롯] 코드가 문장 단위로 나눈 것. norms 는 슬롯마다 정확히 하나, 이 순서로 (slot 값 = N번호)."]
     for s in slots:
-        extra = (" +단서→exc" if s.get("proviso") else "") + (" +치환→issues" if s.get("subst") else "")
+        extra = (" +단서→exc" if s.get("proviso") else "") + (" +치환→issues" if s.get("subst") else "") \
+            + (f" [병렬 {s['part']}: 주체·조건 공유]" if s.get("part") else "") + (" [목록 항목]" if s.get("item") else "")
         lines.append(f"  {s['slot']} {s['unit']} ({s['hint']}){extra} …{s['tail']}")
     return "\n".join(lines)
