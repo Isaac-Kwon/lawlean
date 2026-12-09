@@ -65,6 +65,21 @@ Isaac (2026-12-09): an article with several roles (제31조 = organization + pro
 
 Claude models run as subagents: each gets the same system prompt + task prompt per article that bench sends (no JSON-mode enforcement, no thinking switch). This is a proxy for an API call, not a bench run. Scored with `lawlean/evalmetrics.py` against this gold. Raw answers: `baselines/<model>/` (current prompts), `baselines/<model>_prompt_<commit>/` (older; 893ac58 = category v2 run).
 
+Prompts e978b77 (ir v3 with two object readings: `tgt` = the verb's direct object, `obj` = the subject matter; gold 4029a72). Per-slot over 429 slots, Sonnet / Haiku:
+
+| metric | Sonnet | Haiku |
+|---|---|---|
+| per-slot role | **0.774** | 0.748 |
+| per-slot addressee_class | **0.944** | 0.872 |
+| per-slot object_class (subject matter) | 0.608 | **0.622** |
+| per-slot target_class (direct object) | **0.625** | 0.604 |
+| addressee / object / target name F1 | **0.77** / 0.33 / 0.44 | 0.76 / **0.38** / **0.49** |
+| derived article / paragraph category | **0.827** / 0.763 | 0.815 / **0.765** |
+| per-slot kind | **0.974** | 0.967 |
+| ref_f1 | **0.976** | 0.894 |
+
+Splitting the object axis raised object_class from 0.47 / 0.55 to 0.61 / 0.62. Remaining target misses: 알릴 사항·공개 내용 labeled record in gold, act by the models (23 / 34 slots); delegated matter (…의 방법·절차) proceeding in gold, rule by the models (16 / 15). Role misses are unchanged in kind (supervision / conduct vs procedure, 제3조 principles as conduct).
+
 Prompts 9b6b56b (ir v3: per-norm role / addressee / object, categories derived; gold/norm_axes.md). Gold: 429 slots with role, to/to_class, obj/obj_class (3c08024); article and paragraph categories derived (paragraph = norm majority, article = paragraph majority, e1be175). Per-slot numbers below are over all 429 slots; the rest are per-article means.
 
 | metric | Sonnet | Haiku |
