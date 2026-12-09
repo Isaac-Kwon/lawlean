@@ -1,0 +1,109 @@
+{
+ "type": "object",
+ "required": [
+  "article",
+  "category",
+  "unit_kinds",
+  "actors",
+  "lean_readiness",
+  "open_texture",
+  "confidence",
+  "issues"
+ ],
+ "properties": {
+  "article": {
+   "type": "string"
+  },
+  "category": {
+   "type": "string",
+   "enum": [
+    "purpose",
+    "definition",
+    "scope",
+    "principle",
+    "obligation",
+    "prohibition",
+    "permission",
+    "right",
+    "power",
+    "state_duty",
+    "procedure",
+    "organization",
+    "sanction_criminal",
+    "sanction_admin",
+    "deeming",
+    "presumption",
+    "special_rule",
+    "delegation",
+    "mutatis",
+    "transitional",
+    "effective_date",
+    "deleted",
+    "other"
+   ]
+  },
+  "unit_kinds": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "unit",
+     "kind"
+    ],
+    "properties": {
+     "unit": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "obligation",
+       "prohibition",
+       "permission",
+       "right",
+       "power",
+       "definition",
+       "deeming",
+       "presumption",
+       "sanction",
+       "delegation",
+       "mutatis",
+       "constitutive",
+       "declaration"
+      ]
+     }
+    }
+   }
+  },
+  "actors": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "lean_readiness": {
+   "type": "string",
+   "enum": [
+    "ready",
+    "needs_vocab",
+    "needs_human",
+    "skip"
+   ]
+  },
+  "open_texture": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "confidence": {
+   "type": "number"
+  },
+  "issues": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  }
+ }
+}

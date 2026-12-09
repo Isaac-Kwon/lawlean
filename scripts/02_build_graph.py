@@ -1,0 +1,282 @@
+#!/usr/bin/env python3
+"""2단계: 이름·참조 관계도 구축 (규칙 기반, LLM 불필요).
+
+입력: 01_enumerate.py 의 출력 디렉터리 (laws.jsonl, parsed/)
+출력 (같은 디렉터리):
+  edges.jsonl          단위→단위 참조 (ref / delegation / mutatis), 해소 여부·애매 플래그 포함
+  terms.jsonl          정의어 (정의 조문, 적용 범위, 다른 법 차용 여부)
+  term_uses.jsonl      단위가 사용하는 정의어 (같은 법령 안, 적용 범위 고려)
+  law_edges.csv        법령→법령 집계 (Gephi/Neo4j 가져오기용)
+  law_nodes.csv
+  law_order.json       법령 단위 형식화 순서 (SCC 묶음, 의존 대상 먼저)
+  article_order/{uid}.json  법령 내부 조문 형식화 순서
+  unresolved_names.json     해소 못 한 「법령명」 빈도 (개명/폐지 법령 → 별칭표 보강용)
+  graph_report.json
+
+사용:
+  python scripts/02_build_graph.py --out out
+  python scripts/02_build_graph.py --out out --aliases aliases.json   # {"구 법령명": "법령ID"}
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import re
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from lawlean.graph import dependency_order  # noqa: E402
+from lawlean.ids import law_uid, make_uid, normalize_title  # noqa: E402
+from lawlean.refs import Ctx, iter_definitions, iter_refs  # noqa: E402
+
+DELEG_TO_SUFFIX = {"대통령령": "시행령"}
+RE_DELEG_TERM = re.compile(r"^(?:대통령령|총리령|[가-힣]{1,15}부령|[가-힣]{1,20}규칙|조례)(?:으로|로)\s*정")
+
+
+def load_laws(out: Path) -> list[dict]:
+    return [json.loads(l) for l in (out / "laws.jsonl").open(encoding="utf-8")]
+
+
+def walk(law_id: str, article: dict):
+    """(node, parts, ctx_fields) 를 깊이우선으로."""
+    a = (article["num"], article["branch"])
+
+    def rec(node, parts, para, item):
+        p = parts + [(node["kind"], node["num"], node["branch"])]
+        if node["kind"] == "paragraph":
+            para = node["num"]
+        if node["kind"] == "item":
+            item = (node["num"], node["branch"])
+        yield node, p, para, item
+        for c in node["children"]:
+            yield from rec(c, p, para, item)
+
+    yield from rec(article, [], None, None)
+
+
+def scope_of_definition(defn: dict, article: dict, text: str) -> tuple[str, bool]:
+    """정의어 적용 범위 추정. 반환 (scope, 추정여부)."""
+    if defn["form"] == "abbr":
+        return (defn["scope_hint"] or "law_after"), defn["scope_hint"] is None
+    t = article.get("title", "")
+    head = text[:40]
+    for key, sc in (("이 조에서", "article"), ("이 장에서", "division"), ("이 절에서", "division"),
+                    ("이 항에서", "paragraph"), ("이 호에서", "item")):
+        if key in head or key in article.get("text", "")[:60]:
+            return sc, False
+    if "정의" in t or "이 법에서" in article.get("text", "")[:40] or "이 영에서" in article.get("text", "")[:40] \
+            or "이 규칙에서" in article.get("text", "")[:40]:
+        return "law", False
+    return "law", True
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--aliases", type=Path, help="구 법령명→법령ID JSON (개명 법령 보정)")
+    ap.add_argument("--max-term-uses", type=int, default=200000, help="법령당 term_uses 상한 (안전장치)")
+    args = ap.parse_args()
+    out = args.out
+
+    laws = load_laws(out)
+    by_uid = {l["uid"]: l for l in laws}
+    # 같은 정규화 이름을 여러 법령이 공유하면 (예: 1973년 폐지법률 vs 현행 법률) 최신 공포 + 조문 많은 쪽
+    name_index: dict[str, str] = {"헌법": "", "대한민국헌법": ""}
+    rank: dict[str, tuple] = {}
+    collisions: dict[str, list[str]] = defaultdict(list)
+    for l in sorted(laws, key=lambda x: (x["status"] == "시행", x["promulgated"], x["n_articles"])):
+        for nm in {l["title_norm"], normalize_title(l.get("original_title") or l["title"])}:
+            if nm in rank:
+                collisions[nm].append(l["uid"])
+            name_index[nm] = l["law_id"]
+            rank[nm] = (l["promulgated"],)
+    for l in laws:
+        if l["kind"] == "헌법":
+            name_index["헌법"] = name_index["대한민국헌법"] = l["law_id"]
+    name_index = {k: v for k, v in name_index.items() if v}
+    if args.aliases:
+        for k, v in json.loads(args.aliases.read_text(encoding="utf-8")).items():
+            name_index[normalize_title(k)] = v
+    unresolved = Counter()
+
+    def resolve(name: str) -> str | None:
+        lid = name_index.get(normalize_title(name))
+        if lid is None:
+            unresolved[name] += 1
+        return lid
+
+    subordinates: dict[str, list[dict]] = defaultdict(list)
+    for l in laws:
+        if l.get("parent_uid"):
+            subordinates[l["parent_uid"]].append(l)
+
+    # 모든 단위 uid (참조 대상 존재 확인)
+    all_units: set[str] = set(by_uid)
+    for line in (out / "units.jsonl").open(encoding="utf-8"):
+        all_units.add(json.loads(line)["uid"])
+
+    edges_f = (out / "edges.jsonl").open("w", encoding="utf-8")
+    terms_f = (out / "terms.jsonl").open("w", encoding="utf-8")
+    uses_f = (out / "term_uses.jsonl").open("w", encoding="utf-8")
+    (out / "article_order").mkdir(exist_ok=True)
+
+    stats = Counter()
+    law_edge_count: Counter = Counter()
+    law_deps: dict[str, set] = defaultdict(set)
+
+    for l in laws:
+        doc = json.loads((out / "parsed" / f"{l['uid']}.json").read_text(encoding="utf-8"))
+        parent = by_uid.get(l.get("parent_uid") or "")
+        root = by_uid.get(l.get("law_uid_root") or "")
+        is_rule = l["title"].endswith("시행규칙")
+        law_id = l["law_id"]
+        terms: list[dict] = []
+        art_deps: dict[str, set] = defaultdict(set)
+        art_uids: list[str] = []
+        unit_texts: list[tuple[str, str, str]] = []  # (uid, article_uid, text)
+
+        for art in doc["articles"]:
+            if art["deleted"]:
+                continue
+            art_uid = make_uid(law_id, [("article", art["num"], art["branch"])])
+            art_uids.append(art_uid)
+            for node, parts, para, item in walk(law_id, art):
+                uid = make_uid(law_id, parts)
+                text = node["text"]
+                if node["kind"] == "article" and node.get("title"):
+                    unit_texts.append((uid, art_uid, text))
+                else:
+                    unit_texts.append((uid, art_uid, text))
+                ctx = Ctx(law_id=law_id,
+                          parent_law_id=parent["law_id"] if parent else None,
+                          root_law_id=root["law_id"] if root else (parent["law_id"] if parent else None),
+                          article=(art["num"], art["branch"]), paragraph=para, item=item, is_rule=is_rule)
+                for r in iter_refs(text, ctx, resolve):
+                    e = {"src": uid, "kind": r.kind, "via": r.via, "surface": r.surface}
+                    if r.kind == "ref":
+                        tgt = r.target_uid()
+                        e.update(dst=tgt, law_name=r.law_name, ambiguous=r.ambiguous, range_end=r.range_end)
+                        if tgt and tgt not in all_units:
+                            # 존재하지 않는 단위 → 가장 가까운 존재하는 상위로 내리고 표시
+                            e["dst_missing"] = tgt
+                            parts_ = list(r.parts)
+                            while parts_ and make_uid(r.law_id, parts_) not in all_units:
+                                parts_.pop()
+                            e["dst"] = make_uid(r.law_id, parts_) if parts_ else law_uid(r.law_id)
+                            stats["ref_missing_target"] += 1
+                        if r.extra:
+                            e["extra"] = r.extra
+                        stats["ref_" + ("resolved" if tgt else "unresolved")] += 1
+                        if tgt:
+                            dst_law = "L" + r.law_id
+                            if dst_law != l["uid"]:
+                                law_edge_count[(l["uid"], dst_law, "ref")] += 1
+                                law_deps[l["uid"]].add(dst_law)
+                            elif r.parts:
+                                dst_art = make_uid(r.law_id, r.parts[:1])
+                                if dst_art != art_uid:
+                                    art_deps[art_uid].add(dst_art)
+                    elif r.kind == "delegation":
+                        who = r.extra["to"]
+                        subs = subordinates.get(l["uid"], [])
+                        want = DELEG_TO_SUFFIX.get(who)
+                        cand = [s for s in subs if (want and s["title"].endswith(want)) or
+                                (not want and (s["kind"] == who or s["title"].endswith("시행규칙")))]
+                        e.update(to=who, dst_law=cand[0]["uid"] if len(cand) == 1 else None,
+                                 candidates=[c["uid"] for c in cand] if len(cand) > 1 else None)
+                        stats["delegation"] += 1
+                    elif r.kind == "attachment":
+                        e.update(dst_law=l["uid"], **r.extra)
+                        stats["attachment"] += 1
+                    else:
+                        e.update(negated=r.extra.get("negated"))
+                        stats["mutatis"] += 1
+                    edges_f.write(json.dumps(e, ensure_ascii=False) + "\n")
+
+                for d in iter_definitions(text):
+                    scope, guessed = scope_of_definition(d, art, text)
+                    form = d["form"]
+                    if RE_DELEG_TERM.match(d["term"]):
+                        form = "delegation_fill"  # 시행령의 '"대통령령으로 정하는 기간"이란' = 위임 사항 채움
+                    t = {"id": f"{l['uid']}#{d['term']}", "term": d["term"], "law_uid": l["uid"],
+                         "defined_in": uid, "article": art_uid, "form": form, "scope": scope,
+                         "scope_guessed": guessed, "path": art.get("path", {}),
+                         "borrows": bool(re.search(r"「[^」]+」[^.]{0,60}?에\s*따른", text)) and d["form"] == "main",
+                         "definition_text": text if d["form"] == "main" else None}
+                    terms.append(t)
+                    stats["terms_" + form] += 1
+
+        # 정의어 → 사용처 (같은 법령, 법령 전체 범위 정의어만. 조/항 한정 정의어는 해당 조 안에서만)
+        seen_ids: set[str] = set()
+        uniq_terms = []
+        for t in terms:
+            if t["id"] in seen_ids:
+                t["duplicate"] = True  # 같은 법 안 동일 용어 재정의 (범위가 다를 수 있음)
+            seen_ids.add(t["id"])
+            uniq_terms.append(t)
+            terms_f.write(json.dumps(t, ensure_ascii=False) + "\n")
+        law_terms = {t["term"]: t for t in uniq_terms
+                     if t["scope"] in ("law", "law_after") and len(t["term"]) >= 2 and t["form"] != "delegation_fill"}
+        if law_terms:
+            pat = re.compile("|".join(re.escape(x) for x in sorted(law_terms, key=len, reverse=True)))
+            n = 0
+            order = {u: i for i, (u, _, _) in enumerate(unit_texts)}
+            for uid, art_uid, text in unit_texts:
+                found = {m.group(0) for m in pat.finditer(text)}
+                for term in found:
+                    t = law_terms[term]
+                    if t["defined_in"] == uid:
+                        continue
+                    if t["scope"] == "law_after" and order.get(uid, 0) < order.get(t["defined_in"], 0):
+                        continue
+                    uses_f.write(json.dumps({"src": uid, "term_id": t["id"]}, ensure_ascii=False) + "\n")
+                    # 정의어 의존은 '어휘층'(Vocabulary)에서 먼저 처리하므로 조문 순서 그래프에는 넣지 않는다.
+                    n += 1
+                    if n >= args.max_term_uses:
+                        break
+            stats["term_uses"] += n
+
+        if l.get("parent_uid"):
+            law_deps[l["uid"]].add(l["parent_uid"])
+            law_edge_count[(l["uid"], l["parent_uid"], "subordinate_of")] += 1
+
+        order = dependency_order(art_uids, art_deps)
+        (out / "article_order" / f"{l['uid']}.json").write_text(json.dumps(
+            {"law": l["uid"], "title": l["title"], "order": order,
+             "cycles": [c for c in order if len(c) > 1]}, ensure_ascii=False), encoding="utf-8")
+        stats["laws"] += 1
+
+    edges_f.close(); terms_f.close(); uses_f.close()
+
+    with (out / "law_nodes.csv").open("w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["id", "label", "kind", "status", "n_articles", "parent"])
+        for l in laws:
+            w.writerow([l["uid"], l["title"], l["kind"], l["status"], l["n_articles"], l.get("parent_uid") or ""])
+    with (out / "law_edges.csv").open("w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["source", "target", "type", "weight"])
+        for (a, b, t), c in sorted(law_edge_count.items()):
+            w.writerow([a, b, t, c])
+
+    order = dependency_order([l["uid"] for l in laws], law_deps)
+    (out / "law_order.json").write_text(json.dumps({
+        "order": [[(u, by_uid[u]["title"]) for u in comp] for comp in order],
+        "cycles": [[by_uid[u]["title"] for u in comp] for comp in order if len(comp) > 1],
+    }, ensure_ascii=False, indent=1), encoding="utf-8")
+    (out / "unresolved_names.json").write_text(
+        json.dumps(unresolved.most_common(), ensure_ascii=False, indent=1), encoding="utf-8")
+    stats["unresolved_name_kinds"] = len(unresolved)
+    stats["title_collisions"] = len(collisions)
+    stats["law_cycles"] = sum(1 for c in order if len(c) > 1)
+    stats["largest_law_cycle"] = max(len(c) for c in order)
+    (out / "graph_report.json").write_text(json.dumps(stats, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(stats, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

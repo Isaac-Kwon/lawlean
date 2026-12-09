@@ -1,0 +1,291 @@
+{
+ "type": "object",
+ "required": [
+  "article",
+  "category",
+  "norms",
+  "definitions",
+  "delegations",
+  "open_texture",
+  "primitives",
+  "issues"
+ ],
+ "properties": {
+  "article": {
+   "type": "string"
+  },
+  "category": {
+   "type": "string",
+   "enum": [
+    "purpose",
+    "definition",
+    "scope",
+    "principle",
+    "obligation",
+    "prohibition",
+    "permission",
+    "right",
+    "power",
+    "state_duty",
+    "procedure",
+    "organization",
+    "sanction_criminal",
+    "sanction_admin",
+    "deeming",
+    "presumption",
+    "special_rule",
+    "delegation",
+    "mutatis",
+    "transitional",
+    "effective_date",
+    "deleted",
+    "other"
+   ]
+  },
+  "norms": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "source",
+     "kind",
+     "subject",
+     "conditions",
+     "condition_logic",
+     "action",
+     "exceptions",
+     "overrides",
+     "refs",
+     "confidence"
+    ],
+    "properties": {
+     "source": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "obligation",
+       "prohibition",
+       "permission",
+       "right",
+       "power",
+       "definition",
+       "deeming",
+       "presumption",
+       "sanction",
+       "delegation",
+       "mutatis",
+       "constitutive",
+       "declaration"
+      ]
+     },
+     "subject": {
+      "type": "object",
+      "required": [
+       "text"
+      ],
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "term": {
+        "type": "string"
+       }
+      }
+     },
+     "counterparty": {
+      "type": "string"
+     },
+     "conditions": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "id",
+        "text",
+        "refs"
+       ],
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "text": {
+         "type": "string"
+        },
+        "refs": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     },
+     "condition_logic": {
+      "type": "string"
+     },
+     "action": {
+      "type": "object",
+      "required": [
+       "text"
+      ],
+      "properties": {
+       "text": {
+        "type": "string"
+       },
+       "verb": {
+        "type": "string"
+       },
+       "object": {
+        "type": "string"
+       }
+      }
+     },
+     "exceptions": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "id",
+        "text",
+        "refs"
+       ],
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "text": {
+         "type": "string"
+        },
+        "refs": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     },
+     "overrides": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "refs": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "time": {
+      "type": "string"
+     },
+     "sanction": {
+      "type": "object",
+      "properties": {
+       "penalty": {
+        "type": "string"
+       },
+       "for_violation_of": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "confidence": {
+      "type": "number"
+     }
+    }
+   }
+  },
+  "definitions": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "term",
+     "source",
+     "genus",
+     "differentia",
+     "refs"
+    ],
+    "properties": {
+     "term": {
+      "type": "string"
+     },
+     "source": {
+      "type": "string"
+     },
+     "genus": {
+      "type": "string"
+     },
+     "differentia": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "logic": {
+      "type": "string"
+     },
+     "refs": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "borrowed_from": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "delegations": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "source",
+     "instrument",
+     "what"
+    ],
+    "properties": {
+     "source": {
+      "type": "string"
+     },
+     "instrument": {
+      "type": "string"
+     },
+     "what": {
+      "type": "string"
+     },
+     "target_law": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "open_texture": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "primitives": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "issues": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  }
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "type": "object",
+ "required": [
+  "lean_code",
+  "primitives",
+  "missing_names",
+  "notes"
+ ],
+ "properties": {
+  "lean_code": {
+   "type": "string"
+  },
+  "primitives": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "missing_names": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "notes": {
+   "type": "string"
+  }
+ }
+}

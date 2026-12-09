@@ -1,0 +1,5 @@
+name = "lawlean"
+defaultTargets = ["Lawlean"]
+
+[[lean_lib]]
+name = "Lawlean"

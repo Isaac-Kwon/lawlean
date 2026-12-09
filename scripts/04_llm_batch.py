@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""4단계: Ollama 로 조문 단위 LLM 분석 (대량, 재개 가능).
+
+작업(--task)
+  classify  조문 분류 + Lean 준비도             → llm/classify/{법령uid}.jsonl
+  ir        규범 중간표현(IR) 추출               → llm/ir/{법령uid}.jsonl
+  refcheck  애매/깨진 참조만 골라 확정           → llm/refcheck/{법령uid}.jsonl
+  lean      IR → Lean 선언 초안 (ir 선행 필요)    → llm/lean/{법령uid}.jsonl
+
+연결 설정: --host 또는 OLLAMA_HOST (예: http://ollama-box.tailnet-xxxx.ts.net:11434)
+          --model 또는 LAWLEAN_MODEL (기본 qwen4:latest)
+
+예)
+  export OLLAMA_HOST=http://100.101.102.103:11434
+  python scripts/04_llm_batch.py --out out --ping
+  python scripts/04_llm_batch.py --out out --task classify --law 개인정보보호법 --workers 4
+  python scripts/04_llm_batch.py --out out --task ir --law L011357 --articles A15,A17,A22
+  python scripts/04_llm_batch.py --out out --task ir --law 민법 --dry-run   # 프롬프트만 저장, 호출 안 함
+  python scripts/04_llm_batch.py --out out --task classify --all --skip-deleted --workers 8
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from lawlean.ids import normalize_title  # noqa: E402
+from lawlean.ollama import Ollama, OllamaError  # noqa: E402
+from lawlean.store import Store  # noqa: E402
+
+PROMPTS = ROOT / "prompts"
+
+
+def resolve_laws(store: Store, names: list[str]) -> list[str]:
+    out = []
+    for n in names:
+        if n in store.laws:
+            out.append(n)
+            continue
+        hits = [u for u, l in store.laws.items() if l["dir"] == n or l["title_norm"] == normalize_title(n)]
+        if not hits:
+            sys.exit(f"법령을 찾지 못함: {n}")
+        out.extend(hits)
+    return out
+
+
+def load_done(path: Path) -> set[str]:
+    if not path.exists():
+        return set()
+    done = set()
+    for line in path.open(encoding="utf-8"):
+        try:
+            r = json.loads(line)
+            if r.get("ok"):
+                done.add(r["key"])
+        except json.JSONDecodeError:
+            pass
+    return done
+
+
+def build_jobs(task: str, store: Store, law: str, articles_filter: set[str] | None, skip_deleted: bool):
+    """(key, user_prompt) 생성기."""
+    tmpl = (PROMPTS / f"task_{task}.md").read_text(encoding="utf-8")
+    if task == "lean":
+        ir_path = store.out / "llm" / "ir" / f"{law}.jsonl"
+        if not ir_path.exists():
+            sys.exit(f"{ir_path} 없음: 먼저 --task ir 을 돌릴 것")
+        names: list[str] = []
+        for line in ir_path.open(encoding="utf-8"):
+            r = json.loads(line)
+            if not r.get("ok"):
+                continue
+            names.append(r["key"])
+        for line in ir_path.open(encoding="utf-8"):
+            r = json.loads(line)
+            if r.get("ok"):
+                yield r["key"], tmpl.replace("{ir}", json.dumps(r["result"], ensure_ascii=False, indent=1)) \
+                                     .replace("{names}", "\n".join(names[:400]))
+        return
+    for art_uid, art in store.articles(law):
+        short = art_uid.split(".", 1)[1]
+        if articles_filter and short not in articles_filter:
+            continue
+        if skip_deleted and art["deleted"]:
+            continue
+        packet = store.article_packet(law, art_uid, art)
+        if task == "refcheck":
+            targets = [e for e in store.edges_from(art_uid)
+                       if e["kind"] == "ref" and (e.get("ambiguous") or e.get("dst_missing") or not e.get("dst"))]
+            if not targets:
+                continue
+            tlist = "\n".join(f"- src={e['src']} surface=\"{e['surface']}\" 추출값={e.get('dst')} "
+                              f"missing={e.get('dst_missing')}" for e in targets)
+            yield art_uid, tmpl.replace("{targets}", tlist).replace("{packet}", packet)
+        else:
+            yield art_uid, tmpl.replace("{packet}", packet)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--task", choices=["classify", "ir", "refcheck", "lean"])
+    ap.add_argument("--law", action="append", default=[], help="법령 uid / kr 디렉터리명 / 법령명 (반복 가능)")
+    ap.add_argument("--all", action="store_true", help="전체 법령")
+    ap.add_argument("--articles", help="A15,A17_2 처럼 조 단위 필터")
+    ap.add_argument("--skip-deleted", action="store_true")
+    ap.add_argument("--host"); ap.add_argument("--model")
+    ap.add_argument("--num-ctx", type=int)
+    ap.add_argument("--workers", type=int, default=2, help="동시 요청 수 (Ollama OLLAMA_NUM_PARALLEL 와 맞출 것)")
+    ap.add_argument("--think", choices=["on", "off"],
+                    help="thinking 켜기/끄기. 기본: classify=off(속도), refcheck/ir/lean=on(정확도)")
+    ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--dry-run", action="store_true", help="호출 없이 프롬프트를 llm/_dry/ 에 저장")
+    ap.add_argument("--ping", action="store_true", help="서버 연결과 모델 목록만 확인")
+    args = ap.parse_args()
+
+    client = Ollama(args.host, args.model, args.num_ctx)
+    if args.ping:
+        try:
+            models = client.ping()
+        except Exception as e:  # noqa: BLE001
+            sys.exit(f"연결 실패 {client.host}: {e!r}\n  Tailscale 연결(tailscale status)과 Ollama 의 OLLAMA_HOST=0.0.0.0 설정을 확인")
+        print(f"OK {client.host}\n모델: {models}")
+        if client.model not in models and not any(m.split(':')[0] == client.model for m in models):
+            print(f"경고: '{client.model}' 이 목록에 없음. --model 로 정확한 이름 지정")
+        return
+    if not args.task:
+        ap.error("--task 필요")
+
+    store = Store(args.out)
+    laws = list(store.laws) if args.all else resolve_laws(store, args.law)
+    if not laws:
+        ap.error("--law 또는 --all 필요")
+    store.filter = set(laws) if not args.all else None
+    system = (PROMPTS / "system_base.md").read_text(encoding="utf-8")
+    schema = json.loads((PROMPTS / "schemas" / f"{args.task}.json").read_text(encoding="utf-8"))
+    art_filter = set(args.articles.split(",")) if args.articles else None
+    think = (args.task != "classify") if args.think is None else args.think == "on"
+
+    outdir = args.out / "llm" / ("_dry" if args.dry_run else args.task)
+    outdir.mkdir(parents=True, exist_ok=True)
+    total = 0
+    for law in laws:
+        path = outdir / f"{law}.{'md' if args.dry_run else 'jsonl'}"
+        jobs = list(build_jobs(args.task, store, law, art_filter, args.skip_deleted))
+        if args.limit:
+            jobs = jobs[: args.limit]
+        if args.dry_run:
+            with path.open("w", encoding="utf-8") as fh:
+                fh.write(f"<!-- SYSTEM -->\n{system}\n")
+                for key, prompt in jobs:
+                    fh.write(f"\n\n<!-- ===== {key} ===== -->\n{prompt}\n")
+            print(f"[dry] {law}: {len(jobs)}건 → {path}")
+            continue
+        done = load_done(path)
+        jobs = [(k, p) for k, p in jobs if k not in done]
+        print(f"{law} {store.laws[law]['title']}: {len(jobs)}건 (완료 {len(done)})", flush=True)
+        lock = threading.Lock()
+        with path.open("a", encoding="utf-8") as fh, ThreadPoolExecutor(args.workers) as ex:
+            futs = {ex.submit(client.chat_json, system, p, schema, 0.0, 3, think): k for k, p in jobs}
+            for i, f in enumerate(as_completed(futs), 1):
+                key = futs[f]
+                try:
+                    result, meta = f.result()
+                    rec = {"key": key, "ok": True, "result": result, "meta": meta}
+                except OllamaError as e:
+                    rec = {"key": key, "ok": False, "error": str(e)}
+                with lock:
+                    fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+                    fh.flush()
+                if i % 20 == 0 or i == len(jobs):
+                    print(f"  {i}/{len(jobs)}", flush=True)
+        total += len(jobs)
+    print(f"끝: {total}건")
+
+
+if __name__ == "__main__":
+    main()

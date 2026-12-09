@@ -1,0 +1,41 @@
+{
+ "type": "object",
+ "required": [
+  "decisions"
+ ],
+ "properties": {
+  "decisions": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "src",
+     "surface",
+     "target",
+     "broken",
+     "reason"
+    ],
+    "properties": {
+     "src": {
+      "type": "string"
+     },
+     "surface": {
+      "type": "string"
+     },
+     "target": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "broken": {
+      "type": "boolean"
+     },
+     "reason": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ }
+}

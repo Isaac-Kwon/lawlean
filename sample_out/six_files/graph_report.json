@@ -1,0 +1,17 @@
+{
+  "terms_main": 39,
+  "ref_resolved": 3635,
+  "terms_abbr": 222,
+  "delegation": 424,
+  "ref_unresolved": 333,
+  "mutatis": 173,
+  "term_uses": 3085,
+  "laws": 6,
+  "terms_delegation_fill": 103,
+  "attachment": 38,
+  "ref_missing_target": 12,
+  "unresolved_name_kinds": 108,
+  "title_collisions": 0,
+  "law_cycles": 0,
+  "largest_law_cycle": 1
+}
