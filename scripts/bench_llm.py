@@ -53,33 +53,45 @@ def pct(xs: list[float], q: float) -> float:
 
 
 def run(client: Ollama, system: str, schema: dict, jobs: list, workers: int, think: bool,
-        results: dict) -> dict:
-    lat, out_tok, in_tok, think_chars, fails = [], 0, 0, 0, 0
+        results: dict, metas: dict) -> dict:
+    """Send every job with `workers` concurrent requests. Throughput is reported two ways:
+    overall (includes the tail where fewer than `workers` requests are left) and steady-state
+    (up to the moment only `workers` requests remain), which is what a long corpus run sees."""
+    from concurrent.futures import as_completed
+    lat, out_tok, in_tok, think_chars, fails, retries = [], 0, 0, 0, 0, 0
     t0 = time.time()
+    done_t: list[float] = []
 
     def one(prompt: str):
         return client.chat_json(system, prompt, schema, 0.0, 1, think)
 
     with ThreadPoolExecutor(workers) as ex:
-        futs = [ex.submit(one, p) for _, p in jobs]
-        for (key, _), f in zip(jobs, log.track(futs, desc=f"w={workers} think={'on' if think else 'off'}", unit="건")):
+        futs = {ex.submit(one, p): k for k, p in jobs}
+        for f in log.track(as_completed(futs), total=len(futs), desc=f"w={workers} think={'on' if think else 'off'}", unit="건"):
+            key = futs[f]
+            done_t.append(time.time() - t0)
             try:
                 res, meta = f.result()
                 results.setdefault(key, res)
+                metas.setdefault(key, meta)
                 lat.append(meta.get("elapsed") or 0)
                 out_tok += meta.get("output_tokens") or 0
                 in_tok += meta.get("prompt_tokens") or 0
                 think_chars += meta.get("thinking_chars") or 0
+                retries += bool(meta.get("lang_retry"))
             except OllamaError as e:
                 fails += 1
                 log.say(2, f"  실패: {e}")
     wall = time.time() - t0
     n = len(jobs)
+    k = max(1, n - workers)
+    steady = k / done_t[k - 1] * 60 if len(done_t) >= k and done_t[k - 1] > 0 else None
     return {"workers": workers, "think": "on" if think else "off", "n": n, "fail": fails,
             "wall_s": round(wall, 1), "req_per_min": round(n / wall * 60, 2),
+            "steady_req_per_min": round(steady, 2) if steady else None,
             "out_tok_s": round(out_tok / wall, 1), "out_tok_avg": round(out_tok / max(1, n - fails)),
             "in_tok_avg": round(in_tok / max(1, n - fails)), "think_chars_avg": round(think_chars / max(1, n - fails)),
-            "lat_p50": round(pct(lat, 0.5), 1), "lat_p90": round(pct(lat, 0.9), 1)}
+            "lat_p50": round(pct(lat, 0.5), 1), "lat_p90": round(pct(lat, 0.9), 1), "lang_retries": retries}
 
 
 def main() -> None:
@@ -89,7 +101,10 @@ def main() -> None:
     ap.add_argument("--task", default="ir", choices=["classify", "ir", "refcheck", "holding"])
     ap.add_argument("--workers", default="1,2,4,8", help="쉼표로 여러 값")
     ap.add_argument("--think", default="off,on", help="off,on 중 하나 또는 둘")
-    ap.add_argument("--n", type=int, default=16, help="설정마다 보낼 요청 수 (workers 최댓값 이상 권장)")
+    ap.add_argument("--n", type=int, default=48,
+                    help="requests per setting; raised to 4× the largest worker count so the tail doesn't dominate (설정마다 요청 수)")
+    ap.add_argument("--no-repeat", action="store_true",
+                    help="skip re-running the first setting (the repeat measures run-to-run noise / 같은 설정 반복 일치도)")
     ap.add_argument("--warmup", type=int, default=1)
     ap.add_argument("--host"); ap.add_argument("--model"); ap.add_argument("--backend", choices=["ollama", "openai"])
     ap.add_argument("--max-tokens", type=int)
@@ -117,7 +132,14 @@ def main() -> None:
         jobs += list(batch.build_jobs(args.task, store, law, None, True))
     if not jobs:
         sys.exit("프롬프트가 없음 (--law / --task 확인)")
-    jobs = (jobs * (args.n // len(jobs) + 1))[: args.n]
+    n = max(args.n, 4 * max(int(x) for x in args.workers.split(",")))
+    if len(jobs) > n:  # spread the sample over the whole law instead of the first n articles
+        step = len(jobs) / n
+        jobs = [jobs[int(i * step)] for i in range(n)]
+    else:
+        jobs = (jobs * (n // len(jobs) + 1))[:n]
+    raw_dir = args.out / "bench" / ("raw_" + dt.datetime.now().strftime("%Y%m%d_%H%M%S"))
+    raw_dir.mkdir(parents=True, exist_ok=True)
     system = (batch.PROMPTS / "system_base.md").read_text(encoding="utf-8")
     schema = json.loads((batch.PROMPTS / "schemas" / f"{args.task}.json").read_text(encoding="utf-8"))
 
@@ -129,11 +151,27 @@ def main() -> None:
 
     gold = em.load_gold(args.gold or ROOT / "gold" / f"{args.task}.jsonl")
     prompts = dict(jobs)
-    rows, ref_sig = [], None
-    for think in [t.strip() == "on" for t in args.think.split(",")]:
-        for w in [int(x) for x in args.workers.split(",")]:
+    rows, ref_sig, ref_res = [], None, None
+    settings = [(th, int(x)) for th in [t.strip() == "on" for t in args.think.split(",")] for x in args.workers.split(",")]
+    if not args.no_repeat:
+        settings.insert(1, settings[0])
+    seen_settings: set = set()
+    mix_examples: list[str] = []
+    diffs: list[str] = []
+    for think, w in settings:
             results: dict = {}
-            r = run(client, system, schema, jobs, w, think, results)
+            metas: dict = {}
+            r = run(client, system, schema, jobs, w, think, results, metas)
+            r["repeat"] = (think, w) in seen_settings
+            seen_settings.add((think, w))
+            tag = f"w{w}_think{'on' if think else 'off'}" + ("_repeat" if r["repeat"] else "")
+            with (raw_dir / f"{tag}.jsonl").open("w", encoding="utf-8") as fh:
+                for k, v in results.items():
+                    fh.write(json.dumps({"key": k, "result": v, "meta": metas.get(k)}, ensure_ascii=False) + "\n")
+            for k, v in results.items():
+                bad = em.lang_mix(v, prompts[k] + system)
+                if bad and len(mix_examples) < 12:
+                    mix_examples.append(f"- {tag} {k}: `{''.join(sorted(set(bad)))[:20]}` in “{em.mix_context(v, bad)[:80]}”")
             ms = [em.score_one(args.task, k, v, prompts[k], schema, store) for k, v in results.items()]
             r.update(em.mean_metrics(ms))
             sig = {k: em.signature(args.task, v) for k, v in results.items()}
@@ -148,13 +186,23 @@ def main() -> None:
                     log.say(1, f"정답 틀 → {gp} (고친 뒤 labeled=true, 파일명을 {args.task}.jsonl 로)")
             common = [k for k in sig if k in ref_sig]
             r["agree"] = round(sum(sig[k] == ref_sig[k] for k in common) / len(common), 3) if common else None
+            for part, fn in em.SOFT_PARTS.get(args.task, {}).items():
+                r["agree_" + part] = round(sum(fn(results[k]) == fn(ref_res[k]) for k in common) / len(common), 3) if common and ref_res else None
+            if ref_res is None:
+                ref_res = results
+                for part in em.SOFT_PARTS.get(args.task, {}):
+                    r["agree_" + part] = 1.0
+            elif len(diffs) < 8:
+                for k in common:
+                    if sig[k] != ref_sig[k] and len(diffs) < 8:
+                        diffs.append(f"- {tag} {k}: {em.short_sig(args.task, ref_res[k])} → {em.short_sig(args.task, results[k])}")
             gs = [em.score_gold(args.task, gold[k], v) for k, v in results.items() if k in gold]
             for gk in sorted({x for g in gs for x in g}):
                 vals = [g[gk] for g in gs if gk in g]
                 r["gold_" + gk] = round(sum(vals) / len(vals), 3)
             r["gold_n"] = len(gs)
             rows.append(r)
-            log.say(1, f"  workers={w:<3} think={r['think']:<3} → {r['out_tok_s']:>7} tok/s 합계, "
+            log.say(1, f"  workers={w:<3} think={r['think']:<3}{' (repeat)' if r['repeat'] else ''} → {r['out_tok_s']:>7} tok/s 합계, steady {r['steady_req_per_min']} 건/분, "
                        f"{r['req_per_min']:>6} 건/분, 지연 p50 {r['lat_p50']}s p90 {r['lat_p90']}s, 실패 {r['fail']}, "
                        f"스키마오류 {r['schema_err']}, 언어섞임 {r['lang_mix']}, 기준일치 {r['agree']}")
 
@@ -168,31 +216,44 @@ def main() -> None:
     with (d / f"bench_{stamp}.csv").open("w", newline="", encoding="utf-8") as fh:
         wr = csv.DictWriter(fh, fieldnames=sorted({k for r in rows for k in r}, key=lambda k: list(rows[-1]).index(k) if k in rows[-1] else 99))
         wr.writeheader(); wr.writerows(rows)
-    md = [f"# LLM 벤치마크 {stamp}", "",
-          f"- 서버 {client.host} ({client.backend}), 모델 `{client.model}`, 작업 `{args.task}`, 요청 {len(jobs)}건/설정",
-          f"- 전체 법령 조문 수(예상 요청 수): {total:,}" if total else "", "",
-          "| workers | think | 합계 tok/s | 건/분 | 출력 토큰 평균 | thinking 글자 평균 | 지연 p50 | p90 | 실패 | 전체 법령 예상 |",
-          "|---|---|---|---|---|---|---|---|---|---|"]
+    def label(r):
+        return f"{r['workers']}" + (" (repeat)" if r.get("repeat") else "")
+
+    md = [f"# LLM benchmark / 벤치마크 {stamp}", "",
+          f"- server {client.host} ({client.backend}), model `{client.model}`, task `{args.task}`, {len(jobs)} requests per setting, seed {client.seed}",
+          f"- statute articles in corpus (expected requests): {total:,}" if total else "",
+          f"- raw outputs: `{raw_dir}`", "",
+          "| workers | think | tok/s | req/min | steady req/min | out tok avg | thinking chars | p50 | p90 | fail | lang retries | full-corpus ETA |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
-        eta = f"{total / r['req_per_min'] / 60 / 24:.1f}일" if total and r["req_per_min"] else "-"
-        md.append(f"| {r['workers']} | {r['think']} | {r['out_tok_s']} | {r['req_per_min']} | {r['out_tok_avg']} | "
-                  f"{r['think_chars_avg']} | {r['lat_p50']}s | {r['lat_p90']}s | {r['fail']} | {eta} |")
-    qcols = ["schema_err", "lang_mix", "bad_id", "bad_source", "ref_recall", "ref_precision", "agree"]
+        rate = r.get("steady_req_per_min") or r["req_per_min"]
+        eta = f"{total / rate / 60 / 24:.1f} d" if total and rate else "-"
+        md.append(f"| {label(r)} | {r['think']} | {r['out_tok_s']} | {r['req_per_min']} | {r.get('steady_req_per_min')} | {r['out_tok_avg']} | "
+                  f"{r['think_chars_avg']} | {r['lat_p50']}s | {r['lat_p90']}s | {r['fail']} | {r.get('lang_retries', 0)} | {eta} |")
+    acols = sorted({k for r in rows for k in r if k.startswith("agree_")})
+    qcols = ["schema_err", "lang_mix", "bad_id", "bad_source", "ref_recall", "ref_precision", "agree"] + acols
     gcols = sorted({k for r in rows for k in r if k.startswith("gold_") and k != "gold_n"})
-    md += ["", "## 정확도 (자동 지표" + (f" + gold {rows[0]['gold_n']}건" if gcols else ", gold 없음") + ")", "",
+    md += ["", "## Accuracy / 정확도 (automatic" + (f" + gold {rows[0]['gold_n']}" if gcols else ", no gold") + ")", "",
            "| workers | think | " + " | ".join(qcols + gcols) + " |", "|---|---|" + "---|" * len(qcols + gcols)]
     for r in rows:
-        md.append(f"| {r['workers']} | {r['think']} | " + " | ".join("-" if r.get(c) is None else str(r.get(c)) for c in qcols + gcols) + " |")
-    md += ["", "- schema_err·lang_mix·bad_id·bad_source: 낮을수록 좋음 (0~1 비율). ref_recall/precision: 규칙 기반 참조와의 일치도.",
-           "- agree: 첫 설정과 같은 답 비율. 같은 think 끼리 다르면 동시 처리 수가 결과를 흔든다는 뜻 (보통 1.0 근처).",
-           "- gold_*: gold/<task>.jsonl 의 사람 정답 대비. 만들려면 --make-gold 로 틀을 뽑아 고친다 (gold/README.md)."]
+        md.append(f"| {label(r)} | {r['think']} | " + " | ".join("-" if r.get(c) is None else str(r.get(c)) for c in qcols + gcols) + " |")
+    md += ["", "- schema_err, lang_mix, bad_id, bad_source: lower is better (share of results). lang_mix is measured after the automatic retry.",
+           "- agree: same answer as the first setting (ir: category + sorted norm kinds). agree_category / agree_count / agree_kinds split it up.",
+           "- The **repeat** row reruns the first setting: its agree is the run-to-run noise floor. If other rows are not lower than that,",
+           "  the differences are ordinary sampling/batching noise, not an effect of concurrency.",
+           "  (서버가 여러 요청을 한 배치로 계산하면 부동소수 순서가 달라져 temperature 0 이어도 답이 달라질 수 있다.)",
+           "- gold_*: against human labels in gold/<task>.jsonl (gold/README.md)."]
+    if diffs:
+        md += ["", "## Where answers differ from the first setting / 답이 달라진 예", ""] + diffs
+    if mix_examples:
+        md += ["", "## Language-mixing examples (after retry) / 언어 섞임 예", ""] + mix_examples
     md.append("")
     for th in sorted({r["think"] for r in rows}):
-        rs = [r for r in rows if r["think"] == th]
-        best = max(rs, key=lambda r: (r["fail"] == 0, r["req_per_min"]))
-        md.append(f"- think={th}: 가장 빠른 workers={best['workers']} ({best['req_per_min']} 건/분)")
-    md += ["", "→ run_all 에서 `WORKERS=<위 값>` (Ollama 면 서버 OLLAMA_NUM_PARALLEL 도 같은 값 이상). "
-               "think on/off 는 속도가 아니라 품질 선택: 같은 조문 결과를 비교해 보고 정한다."]
+        rs = [r for r in rows if r["think"] == th and not r.get("repeat")]
+        best = max(rs, key=lambda r: (r["fail"] == 0, r.get("steady_req_per_min") or r["req_per_min"]))
+        md.append(f"- think={th}: fastest workers={best['workers']} ({best.get('steady_req_per_min') or best['req_per_min']} req/min steady)")
+    md += ["", "→ set `WORKERS=<that>` for run_all (and OLLAMA_NUM_PARALLEL at least as high on an Ollama server). "
+               "Pick think on/off by quality, not speed: compare the raw outputs of the same articles."]
     (d / f"bench_{stamp}.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print("\n".join(md))
 

@@ -115,6 +115,30 @@ def signature(task: str, r: dict) -> Any:
     return None
 
 
+SOFT_PARTS = {
+    "ir": {"category": lambda r: r.get("category"),
+           "count": lambda r: len(r.get("norms") or []),
+           "kinds": lambda r: tuple(sorted({n.get("kind", "") for n in r.get("norms") or [] if isinstance(n, dict)}))},
+    "classify": {"category": lambda r: r.get("category")},
+}
+
+
+def short_sig(task: str, r: dict) -> str:
+    if task == "ir":
+        return f"{r.get('category')} {[n.get('kind') for n in r.get('norms') or [] if isinstance(n, dict)]}"
+    return str(signature(task, r))[:120]
+
+
+def mix_context(result: Any, bad: list[str]) -> str:
+    """The first string value containing a mixed-in character (for reports)."""
+    chars = set(bad)
+    for s in strings(result):
+        if any(c in chars for c in s):
+            i = min(s.index(c) for c in chars if c in s)
+            return s[max(0, i - 30): i + 30]
+    return ""
+
+
 # ---------- 한 결과 채점 ----------
 def score_one(task: str, key: str, result: dict, prompt: str, schema: dict, store) -> dict:
     m: dict[str, Any] = {}

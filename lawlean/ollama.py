@@ -8,6 +8,9 @@
   LAWLEAN_NUM_CTX  컨텍스트 길이 (기본 16384, ollama 만)
   LAWLEAN_MAX_TOKENS 응답 최대 토큰 (기본 0 = 제한 없음). thinking 이 끝없이 길어지는 것 방지용
   LAWLEAN_TIMEOUT  요청 타임아웃 초 (기본 600)
+  LAWLEAN_SEED     sampling seed (default 42). Note: with several requests batched together the server's
+                   floating-point order changes, so outputs can still differ between worker counts.
+  LAWLEAN_LANG_RETRY  retries when the output mixes in foreign script (default 1, 0 = off)
   OPENAI_API_KEY   openai 백엔드에서 서버가 키를 요구할 때만
 
 구조화 출력
@@ -49,6 +52,8 @@ class Ollama:
         self.max_tokens = int(max_tokens or os.environ.get("LAWLEAN_MAX_TOKENS") or 0)
         self.timeout = float(timeout or os.environ.get("LAWLEAN_TIMEOUT") or 600)
         self.api_key = os.environ.get("OPENAI_API_KEY", "")
+        self.seed = int(os.environ.get("LAWLEAN_SEED", "42"))
+        self.lang_retry = int(os.environ.get("LAWLEAN_LANG_RETRY", "1"))
 
     def _req(self, path: str, payload: dict[str, Any] | None = None, timeout: float | None = None) -> dict[str, Any]:
         headers = {"Content-Type": "application/json"}
@@ -75,7 +80,7 @@ class Ollama:
                  temperature: float, think: bool | None) -> tuple[str, dict[str, Any]]:
         messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
         if self.backend == "openai":
-            p: dict[str, Any] = {"model": self.model, "messages": messages, "temperature": temperature}
+            p: dict[str, Any] = {"model": self.model, "messages": messages, "temperature": temperature, "seed": self.seed}
             if schema:
                 p["response_format"] = {"type": "json_schema",
                                         "json_schema": {"name": "lawlean", "schema": schema, "strict": True}}
@@ -89,7 +94,7 @@ class Ollama:
         p = {"model": self.model, "messages": messages, "stream": False,
              "format": schema if schema else "json",
              "keep_alive": os.environ.get("LAWLEAN_KEEP_ALIVE", "30m"),
-             "options": {"temperature": temperature, "num_ctx": self.num_ctx}}
+             "options": {"temperature": temperature, "num_ctx": self.num_ctx, "seed": self.seed}}
         if self.max_tokens:
             p["options"]["num_predict"] = self.max_tokens
         if think is not None:
@@ -115,6 +120,31 @@ class Ollama:
 
     def chat_json(self, system: str, user: str, schema: dict[str, Any] | None = None,
                   temperature: float = 0.0, retries: int = 3, think: bool | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
+        """JSON result as a dict, returns (parsed, meta). If the output mixes in foreign script (Chinese, kana,
+        Cyrillic … not present in the input), re-ask once with a corrective note (LAWLEAN_LANG_RETRY).
+        외국 문자가 섞이면 교정 지시를 붙여 한 번 더 묻는다."""
+        from lawlean.evalmetrics import lang_mix
+        parsed, meta = self._chat_json(system, user, schema, temperature, retries, think)
+        bad = lang_mix(parsed, user + system)
+        tries = 0
+        while bad and tries < self.lang_retry:
+            tries += 1
+            note = ("\n\n[출력 언어 교정] 직전 답에 한국어·영문 외 문자가 섞였다: " + "".join(sorted(set(bad)))[:40] +
+                    "\n모든 문자열 값은 한국어(원문 표현 그대로 인용 우선)와 스키마의 영문 enum 만 쓴다. 중국어·일본어 표기 금지.")
+            p2, m2 = self._chat_json(system, user + note, schema, temperature, retries, think)
+            bad2 = lang_mix(p2, user + system)
+            m2["lang_retry"] = tries
+            m2["lang_mix_before"] = "".join(sorted(set(bad)))[:40]
+            if len(bad2) <= len(bad):
+                parsed, meta, bad = p2, m2, bad2
+            else:
+                break
+        if bad:
+            meta["lang_mix_after"] = "".join(sorted(set(bad)))[:40]
+        return parsed, meta
+
+    def _chat_json(self, system: str, user: str, schema: dict[str, Any] | None = None,
+                   temperature: float = 0.0, retries: int = 3, think: bool | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
         """JSON 응답을 dict 로. 반환 (parsed, meta). 파싱 실패 시 재시도."""
         path, payload = self._payload(system, user, schema, temperature, think)
         last: Exception | None = None
