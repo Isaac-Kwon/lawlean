@@ -59,6 +59,22 @@ def review_meta(r: dict) -> dict:
     return m
 
 
+def expand_parts(key: str, parts: list | None, art) -> list | None:
+    """Optional per-paragraph categories for articles with several roles (Isaac 2026-12-09).
+    조문 안에 역할이 여럿이면 항 묶음마다 category 를 따로 단다. 모든 항을 정확히 한 번씩 덮어야 한다."""
+    if not parts:
+        return []
+    from lawlean.categories import CATEGORIES
+    paras = [f"P{c['num']}" + (f"_{c['branch']}" if c.get("branch") else "")
+             for c in art.get("children", []) if c.get("kind") == "paragraph"]
+    seen = [u for p in parts for u in p["units"]]
+    if sorted(seen) != sorted(paras) or any(p["category"] not in CATEGORIES for p in parts):
+        return None
+    return [{"units": [f"{key}.{u}" for u in p["units"]], "category": p["category"],
+             **({"category_score": sc} if (sc := irfmt.scored(p["category"], p.get("cat2"), p.get("cs"))) else {})}
+            for p in parts]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True, type=Path, help="pipeline output dir (01/02)")
@@ -84,11 +100,15 @@ def main() -> None:
         units_ok = all(n["source"] == s["unit"] for n, s in zip(full["norms"], sl))
         if not (ok and units_ok):
             bad.append((key, f"slots {len(raw['norms'])} labeled vs {len(sl)} now"))
+        parts = expand_parts(key, ans.get("parts"), art)
+        if parts is None:
+            bad.append((key, "parts do not cover every paragraph exactly once / bad category"))
         refs = sorted({art_of(x) for x in ids_in(full, ("refs",))} - {key})
         meta = {"key": key, "labeled": ok and units_ok, **review_meta(r)}
         ir_out.append({**meta, "task": "ir",
                        "gold": {"category": full["category"],
                                 **({"category_score": full["category_score"]} if full.get("category_score") else {}),
+                                **({"category_parts": parts} if parts else {}),
                                 "norm_kinds": sorted(n["kind"] for n in full["norms"]),
                                 "refs": refs, "slots": [s["unit"] for s in sl], "ir": full}})
         cl_out.append({**meta, "task": "classify", "labeled": True,

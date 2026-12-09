@@ -53,22 +53,30 @@ With category v2 (role only), 12/81 article categories and 18/429 norm kinds are
 
 모든 정답 행에 Opus 의 1·2순위 라벨 점수가 있다. 점수 차 0.2 미만이거나 1순위 0.5 미만이면 애매로 표시하고, 채점은 엄격(1순위만)과 관대(애매하면 두 라벨 모두 정답) 둘 다 낸다.
 
+## Per-paragraph categories (`category_parts`)
+
+Isaac (2026-12-09): an article with several roles (제31조 = organization + procedure + obligation) must be split and each part categorized. Compact rows may carry `parts`: `[{"units": ["P1","P2"], "category": …, "cat2": …, "cs": […]}]`; the units must cover every paragraph exactly once (deleted paragraphs → `deleted`), otherwise build_gold prints `!`. Gold gets `category_parts` with full unit IDs and `category_score`. Article `category` stays the article's main role. Rules used:
+- A closing delegation paragraph takes the role of what it delegates (…의 방법·절차는 대통령령으로 정한다 → procedure).
+- How an act is carried out (동의 시 알릴 사항, 공고, 이의 제기, 심의·의결 요청) → procedure; who must/may do what → substantive.
+- 공무원 의제 inside an organization article → sanction_criminal; 적용 제외 paragraph → scope; supervisory agency powers inside a substantive article → supervision.
+- 19/81 articles have parts. Models are not asked for parts yet (no score).
+
 ## Model baselines
 
 Claude models run as subagents: each gets the same system prompt + task prompt per article that bench sends (no JSON-mode enforcement, no thinking switch). This is a proxy for an API call, not a bench run. Scored with `lawlean/evalmetrics.py` against this gold. Raw answers: `baselines/<model>/` (current prompts), `baselines/<model>_prompt_<commit>/` (older).
 
-Prompts 893ac58 (category v2: article role only, 14 values; kind rules for permission vs power and 신분보장; slots b74c930, 429 gold slots). Gold ambiguous: 12/81 categories (시행령 제33조 fixed procedure → definition after the run; scores below are after the fix), 18/429 kinds:
+Prompts 893ac58 (category v2: article role only, 14 values; kind rules for permission vs power and 신분보장; slots b74c930, 429 gold slots). Gold ambiguous: 8/81 categories, 18/429 kinds. Scores below use the gold after Isaac's category decisions (2026-12-09: 제7조의11·제42조·제22조·제28조의3 → procedure, 제31조 → organization, 시행령 제17조의2 → procedure, 시행령 제33조 → definition):
 
 | metric | Sonnet | Haiku |
 |---|---|---|
-| ir category strict / lenient / model top-2 | 0.840 / 0.914 / 0.938 | **0.938** / **0.988** / **0.988** |
-| ir category acc when the model was confident / ambiguous | 0.926 (68) / 0.308 (13) | 0.938 (80) / 0 (1) |
+| ir category strict / lenient / model top-2 | 0.864 / 0.889 / 0.938 | **0.926** / **0.963** / **0.988** |
+| ir category acc when the model was confident / ambiguous | 0.941 (68) / 0.462 (13) | 0.938 (80) / 0 (1) |
 | ir per-slot kind strict / lenient | 0.956 / 0.960 | **0.963** / **0.965** |
 | ir norm_kind_f1 | 0.947 | **0.952** |
 | ir ref_f1 | **0.926** | 0.826 |
 | slot / schema / lang errors | 0 / 0 / 0 | 0 / 0 / 0 |
 
-With v2, Haiku's strict category accuracy went from 0.79 (v1) to 0.93. Remaining misses are role borderlines both models agree on: 제척·기피·회피 (procedure vs organization), 보호책임자 지정 (substantive vs organization), 시행령 개인정보파일 등록사항 (procedure vs definition). Sonnet's own low-margin answers are where it misses (0.31 accuracy on its ambiguous items), so its scores are informative; Haiku is almost never unsure.
+With v2, Haiku's strict category accuracy went from 0.79 (v1) to 0.93. Remaining misses are role borderlines both models agree on (제척·기피·회피, 보호책임자 지정): Isaac decided them against the models' choice. Many of these articles mix roles by paragraph, hence `category_parts` below. Sonnet's own low-margin answers are where it misses (0.31 accuracy on its ambiguous items), so its scores are informative; Haiku is almost never unsure.
 
 Category v1 (old 23-value enum, superseded by v2; re-run pending). Prompts c86c634 (category meanings and examples in the prompt, top-2 scores `cs`/`cat2`, `k2`/`ks`; slots 75db70e, 455 gold slots). Strict = top-1 must equal gold; lenient = either gold label counts when gold is ambiguous (22/81 categories, 23/455 kinds):
 

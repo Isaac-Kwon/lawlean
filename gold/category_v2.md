@@ -22,6 +22,13 @@ purpose, definition, principle, scope, substantive, procedure, organization, sup
 - "다른 법률과의 관계" → scope.
 - 특례: 새 허용·의무를 만들면 substantive (제28조의12 AI 특례), 적용 규정만 바꾸면 scope (제28조의7).
 
+## Decisions by Isaac (2026-12-09)
+- 위원의 제척·기피·회피 (PIPA 제7조의11, 제42조) → procedure: it governs how a matter is deliberated, not how the body is composed.
+- 동의를 받는 방법 (제22조), 가명정보의 결합 제한 (제28조의3: 결합전문기관을 통한 결합·반출 승인) → procedure: they set how an act is carried out.
+- 개인정보 보호책임자의 지정 등 (제31조) → organization: the article creates a position/body not defined elsewhere (지정, 업무, 독립성, 협의회).
+- Rule: an article that brings a new office or body into being and gives it duties → organization, even when the duty is addressed to a private party.
+- 제31조 is organization + procedure + obligation at once → split by paragraph, each part categorized (`category_parts`, see gold/README.md). Applied to 19 mixed articles. 조문 안에 역할이 섞이면 항 단위로 나눠 각각 분류한다.
+
 ## Old → new (automatic conversion)
 - obligation / prohibition / permission / right / power / state_duty → substantive; except state_duty that is only a 책무 declaration → principle, and 감독 수단 articles (power) → supervision.
 - special_rule → scope or substantive per the tie-break.
