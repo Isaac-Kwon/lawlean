@@ -1,4 +1,7 @@
-"""출력 수준(verbose)과 진행 막대.
+"""Verbosity levels (-q/-v/-vv/-vvv, LAWLEAN_VERBOSE) and progress bars with elapsed time and ETA (tqdm if installed, else a built-in bar).
+
+[한국어]
+출력 수준(verbose)과 진행 막대.
 
 수준 (모든 스크립트 공통: -v 반복 / -q, 또는 환경변수 LAWLEAN_VERBOSE)
   0  조용히: 마지막 요약만
@@ -21,8 +24,8 @@ LEVEL = int(os.environ.get("LAWLEAN_VERBOSE", "1"))
 
 
 def add_args(ap) -> None:
-    ap.add_argument("-v", "--verbose", action="count", default=0, help="출력 늘리기 (-v 문서, -vv 해석, -vvv 전부)")
-    ap.add_argument("-q", "--quiet", action="store_true", help="진행 막대·중간 출력 끄기")
+    ap.add_argument("-v", "--verbose", action="count", default=0, help="more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기)")
+    ap.add_argument("-q", "--quiet", action="store_true", help="no progress bars or intermediate output (조용히)")
 
 
 def setup(args) -> int:

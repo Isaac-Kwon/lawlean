@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
-"""2b단계: 행정규칙 · 자치법규 → 법령 / 같은 코퍼스 참조, 정의어.
+"""Stage 2b: references and defined terms for administrative rules and ordinances.
+
+Input: 01 (laws.jsonl, units.jsonl) + 01b (docs_{corpus}.jsonl, units_{corpus}.jsonl, parsed/).
+Output: edges_{corpus}.jsonl, terms_{corpus}.jsonl, term_uses_{corpus}.jsonl,
+        unresolved_names_{corpus}.json, graph_{corpus}_report.json
+Name resolution order (ordinance names repeat across local governments, so scope matters):
+  1) national statutes  2) same municipality → same province → unique nationwide ordinance
+  3) same issuing agency → unique nationwide administrative rule. Declared aliases inside a document first.
+Usage: python scripts/02b_ext_graph.py --out out --corpus admrule|ordinance
+
+[한국어]
+2b단계: 행정규칙 · 자치법규 → 법령 / 같은 코퍼스 참조, 정의어.
 
 입력: 01 (laws.jsonl, units.jsonl) + 01b (docs_{corpus}.jsonl, units_{corpus}.jsonl, parsed/)
 출력:

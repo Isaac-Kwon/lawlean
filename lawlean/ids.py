@@ -1,4 +1,7 @@
-"""안정 ID 규칙.
+"""Stable unit IDs (ASCII, usable as Lean identifiers): L{법령ID}[.A{조}[_{가지}].P{항}.I{호}[_{가지}].S{목}], L{id}@{MST} for versions, R/O for administrative rules and ordinances, J{n}.H{n}/.Y{n} for precedents.
+
+[한국어]
+안정 ID 규칙.
 
 단위 ID (ASCII, Lean 식별자로 바로 쓸 수 있게):
   L{법령ID}                         법령        예) L001706  (민법)

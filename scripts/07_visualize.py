@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
-"""7단계: 시각화 — 단독 실행 HTML 파일을 만든다 (브라우저로 열기).
+"""Stage 7: visualization as standalone HTML files.
+  ego        network around one article or law (refs, delegation, lower rules, ordinances, precedents)
+  laws       law-level citation network (top N most cited)
+  dashboard  summary charts of the analyses (03 / 03b / 03c outputs)
+Networks load vis-network from a CDN; --vis-js <file> inlines a local copy for offline use.
+Colour and shape both encode the corpus; line style encodes the relation.
+
+[한국어]
+7단계: 시각화 — 단독 실행 HTML 파일을 만든다 (브라우저로 열기).
 
   ego       조문·법령 하나를 중심으로 참조/위임/하위법령/행정규칙/자치법규/판례 관계망
   laws      법령 단위 참조망 (가장 많이 인용되는 법령 상위 N 개)

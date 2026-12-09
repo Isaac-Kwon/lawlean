@@ -1,4 +1,7 @@
-"""legalize-kr 법령 Markdown → 구조화 dict.
+"""Parse a legalize-kr statute Markdown file into a structured dict (frontmatter, divisions, articles, paragraphs, items, sub-items, 부칙).
+
+[한국어]
+legalize-kr 법령 Markdown → 구조화 dict.
 
 legalize-kr 파일 형식(2026-12 기준 관찰, 바뀔 수 있음):
   - YAML frontmatter (제목, 법령ID, 법령MST, 법령구분, 시행일자, 상태 ...)

@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""3b단계: 행정규칙·자치법규·판례까지 묶은 분석 (규칙 기반, LLM 불필요).
+"""Stage 3b: analyses across administrative rules, ordinances and precedents (no LLM). Output: out/analysis_ext/
+  delegation_chain, ordinance_coverage(+_by_gov), admrule_notice_links, stale_refs_lower, ordinance_families,
+  precedent_article_citations, precedent_law_citations, precedent_hubs, precedent_open_texture (.csv), summary.md
+Usage: python scripts/03b_ext_analyses.py --out out
+
+[한국어]
+3b단계: 행정규칙·자치법규·판례까지 묶은 분석 (규칙 기반, LLM 불필요).
 
 출력: out/analysis_ext/
   delegation_chain.csv          위임 문구가 있는 법령 조문별로 시행령/시행규칙/행정규칙/자치법규 중 어디서 인용되는가

@@ -1,4 +1,8 @@
-"""작은 그래프 유틸: 강연결요소(SCC) + 위상정렬. 외부 의존성 없음."""
+"""Small graph utilities: strongly connected components (iterative Tarjan) and dependency order. No external dependencies.
+
+[한국어]
+작은 그래프 유틸: 강연결요소(SCC) + 위상정렬. 외부 의존성 없음.
+"""
 from __future__ import annotations
 
 from collections import defaultdict

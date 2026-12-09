@@ -1,4 +1,11 @@
-"""3d단계: 법령 특유 구조 추출 + 점검 (규칙 기반, LLM 불필요). 결과: OUT/legal/
+"""Stage 3d: structures specific to statutes, extracted and checked by rules (no LLM). Output: out/legal/
+  mutatis.jsonl (준용 + substitutions), deeming.jsonl (간주 vs 추정), transitional.jsonl (부칙 경과규정),
+  periods.jsonl (기간; deadline() computes end dates), cc_decisions.jsonl (위헌·헌법불합치),
+  term_scope_conflicts.csv, ultra_vires.csv (lower rule cites an upper article without a delegation clause), summary.md
+Usage: python scripts/03d_legal_checks.py --out out --repo data/legalize-kr   (INSTRUCTIONS §12.3)
+
+[한국어]
+3d단계: 법령 특유 구조 추출 + 점검 (규칙 기반, LLM 불필요). 결과: OUT/legal/
 
   mutatis.jsonl          준용: 어느 조문을 어떤 범위에, 어떤 치환("A"는 "B"로)으로 가져오는가 → Lean Mutatis
   deeming.jsonl          간주(본다, 반증 불가) / 추정(추정한다, 반증 가능) → Lean Deeming / Presumption

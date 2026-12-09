@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
-"""3c단계: 불확정 개념(open texture) 등록부.
+"""Stage 3c: open-texture registry (불확정 개념).
+
+Finds phrases such as "정당한 사유" and "지체 없이" in every unit, maps each occurrence 1:1 to a Lean `OT.*`
+predicate, and attaches precedents that cite the same article and use the same phrase in a holding.
+Output: out/open_texture/registry.jsonl, by_phrase.csv, summary.md
+Usage: python scripts/03c_open_texture.py --out out [--corpus law --corpus admrule --corpus ordinance]
+
+[한국어]
+3c단계: 불확정 개념(open texture) 등록부.
 
 법령·행정규칙·자치법규의 모든 단위에서 "정당한 사유", "지체 없이" 같은 표현을 찾아
 Lean `OT.*` 술어와 1:1 로 대응하는 등록부를 만들고, 같은 조문을 참조조문으로 들면서

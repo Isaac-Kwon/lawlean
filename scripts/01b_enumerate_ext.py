@@ -1,5 +1,15 @@
 #!/usr/bin/env python3
-"""1b단계: 자매 저장소 열거 — 행정규칙(admrule-kr) · 자치법규(ordinance-kr) · 판례(precedent-kr).
+"""Stage 1b: enumerate the sibling repositories: administrative rules (admrule-kr),
+local ordinances (ordinance-kr), precedents (precedent-kr).
+
+Output (--out; may be the same directory as stage 01):
+  docs_{corpus}.jsonl, units_{corpus}.jsonl (precedents: holdings H{n} / summaries Y{n}),
+  parsed/{uid}.json, enumerate_{corpus}_report.json
+Usage:
+  python scripts/01b_enumerate_ext.py --corpus admrule|ordinance|precedent --repo data/<corpus>-kr --out out [--limit N]
+
+[한국어]
+1b단계: 자매 저장소 열거 — 행정규칙(admrule-kr) · 자치법규(ordinance-kr) · 판례(precedent-kr).
 
 출력 (--out, 법령용 01 과 같은 디렉터리를 써도 된다):
   docs_{corpus}.jsonl     문서 1건당 1줄

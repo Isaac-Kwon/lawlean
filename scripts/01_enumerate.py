@@ -1,5 +1,19 @@
 #!/usr/bin/env python3
-"""1단계: 법령·조문 열거.
+"""Stage 1: enumerate statutes and their units (article / paragraph / item / sub-item).
+
+Input: path to the legalize-kr repository (the directory containing kr/).
+Output (--out):
+  laws.jsonl              one line per law (uid, 법령ID, title, kind, parent law, counts …)
+  units.jsonl             one line per unit (uid, parent uid, Korean label, text …)
+  parsed/{uid}.json       full parse tree per law (including 부칙)
+  enumerate_report.json   parse anomalies (empty articles, numbering reversals …)
+
+Usage:
+  python scripts/01_enumerate.py --repo /path/to/legalize-kr --out out
+  python scripts/01_enumerate.py --repo ... --out out --only 민법 --only 개인정보보호법
+
+[한국어]
+1단계: 법령·조문 열거.
 
 입력: legalize-kr 저장소 경로 (kr/ 를 포함하는 디렉터리)
 출력 (--out 디렉터리):

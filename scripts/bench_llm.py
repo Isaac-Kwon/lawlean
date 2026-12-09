@@ -1,4 +1,10 @@
-"""LLM 서버 처리량 벤치마크: 동시 요청 수 × thinking 조합별 tok/s.
+"""LLM server benchmark: throughput and accuracy for each concurrency × thinking setting.
+Sends the same real prompts (pilot law articles) with each setting and reports total tok/s, requests/min,
+latency p50/p90, schema errors, language mixing, invented IDs, agreement with the rule-based graph, agreement
+across settings and gold-label scores. Output: OUT/bench/bench_<time>.csv and .md (with ETA for the full corpus).
+
+[한국어]
+LLM 서버 처리량 벤치마크: 동시 요청 수 × thinking 조합별 tok/s.
 
 같은 실제 프롬프트(파일럿 법령의 조문들)를 여러 설정으로 보내서
   - 합계 출력 tok/s (서버 전체 처리량 = 전체 코퍼스 소요 시간을 좌우)

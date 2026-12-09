@@ -1,5 +1,21 @@
 #!/usr/bin/env python3
-"""2단계: 이름·참조 관계도 구축 (규칙 기반, LLM 불필요).
+"""Stage 2: name and reference graph (rule-based, no LLM).
+
+Input: output of 01_enumerate.py (laws.jsonl, parsed/).
+Output (same directory):
+  edges.jsonl            unit → unit references (ref / delegation / mutatis), with resolution and ambiguity flags
+  terms.jsonl            defined terms (definition unit, scope, borrowed from another law?)
+  term_uses.jsonl        units using a defined term
+  law_edges.csv, law_nodes.csv   law → law aggregates (Gephi/Neo4j)
+  law_order.json         law-level formalization order (SCC groups, dependencies first)
+  article_order/{uid}.json   article order inside each law
+  unresolved_names.json  unresolved 「법령명」 counts (renamed/repealed laws → alias table)
+  graph_report.json
+Usage:
+  python scripts/02_build_graph.py --out out [--aliases aliases.json]   # {"old name": "법령ID"}
+
+[한국어]
+2단계: 이름·참조 관계도 구축 (규칙 기반, LLM 불필요).
 
 입력: 01_enumerate.py 의 출력 디렉터리 (laws.jsonl, parsed/)
 출력 (같은 디렉터리):

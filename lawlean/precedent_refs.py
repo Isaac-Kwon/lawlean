@@ -1,4 +1,7 @@
-"""판례 '참조조문' · '참조판례' 섹션 파서.
+"""Parser for the '참조조문' (cited provisions) and '참조판례' (cited precedents) sections of precedents, which use many inconsistent notations.
+
+[한국어]
+판례 '참조조문' · '참조판례' 섹션 파서.
 
 참조조문 예 (판례마다 표기가 제각각):
   헌법 제37조 제2항, 국가배상법 제2조 제1항

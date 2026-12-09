@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""3단계: 관계도 위에서 바로 할 수 있는 규칙 기반 분석 (LLM 불필요).
+"""Stage 3: rule-based analyses on the graph (no LLM). Output: out/analysis/
+  broken_refs, delegation_gaps, unanchored_subordinate, sanction_map, unsanctioned_duties, term_conflicts,
+  hub_laws, open_texture, pilot_candidates, pending_changes (.csv) and summary.md. See INSTRUCTIONS §6.
+Usage: python scripts/03_analyses.py --out out [--today 2026-12-09]
+
+[한국어]
+3단계: 관계도 위에서 바로 할 수 있는 규칙 기반 분석 (LLM 불필요).
 
 출력: out/analysis/
   broken_refs.csv         삭제된 조문·존재하지 않는 단위를 가리키는 참조 (입법 오류/개정 누락 후보)

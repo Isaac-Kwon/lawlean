@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""5단계: LLM 이 만든 Lean 초안을 파일로 모으고 컴파일 검사 (Lean 이 설치된 머신에서 실행).
+"""Stage 5: collect the LLM's Lean drafts into files and compile them (run where Lean is installed).
+  out/llm/lean/{law}.jsonl → lean/Lawlean/Gen/{law}.lean → lake env lean
+Errors go to out/llm/lean_errors/{law}.json and are fed back to the lean task (repair loop).
+Usage: python scripts/05_lean_check.py --out out --lean-root lean --law L011357
+
+[한국어]
+5단계: LLM 이 만든 Lean 초안을 파일로 모으고 컴파일 검사 (Lean 이 설치된 머신에서 실행).
 
   out/llm/lean/{법령uid}.jsonl  →  lean/Lawlean/Gen/{법령uid}.lean  →  lake env lean 으로 검사
   오류는 out/llm/lean_errors/{법령uid}.json 에 저장 → 04_llm_batch 의 lean 작업에 되먹여 수정 (repair loop)

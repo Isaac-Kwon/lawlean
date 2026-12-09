@@ -1,4 +1,7 @@
-"""LLM 결과 정확도 지표 (사람 라벨 없이 자동으로 잴 수 있는 것 + gold set 채점).
+"""Accuracy metrics for LLM output without human labels (schema errors, language mixing, invented IDs, agreement with the rule-based graph and across settings) plus scoring against gold labels.
+
+[한국어]
+LLM 결과 정확도 지표 (사람 라벨 없이 자동으로 잴 수 있는 것 + gold set 채점).
 
 자동 지표 (결과 하나마다 계산해서 설정별 평균)
   schema_err   JSON Schema 위반 (required / enum / type) — 표준 라이브러리만으로 간이 검사
