@@ -15,7 +15,7 @@ export OLLAMA_HOST=http://<tailscale-ip>:11434 LAWLEAN_MODEL=qwen4:latest WORKER
 tmux new -s lawlean 'scripts/run_all.sh data out'     # or: nohup scripts/run_all.sh data out >/dev/null 2>&1 &
 ```
 
-- **Order:** clone sources → 18 rule-based stages (01–03f, 06 collect, 07 dashboards) → LLM batch (04) → conflict report.
+- **Order:** clone sources → 19 rule-based stages (01–03g, 06 collect, 07 dashboards) → LLM batch (04) → conflict report.
 - **Resuming:** run the same command again. Finished rule stages are stamped in `out/.done/`, and LLM results already in the jsonl are skipped.
 - **Logs and progress:** logs go to `out/logs/run_all_*.log`, LLM progress to `out/llm/<task>/_progress.json`. Options are in the header of `scripts/run_all.sh` (`SKIP_LLM`, `SHARD`, `REDO`, `UPDATE`).
 - **Resources:** about 30 GB of disk (sources 7 GB + outputs 17 GB+) and 16 GB+ RAM. The rule stages take a few hours; the LLM stages take days to weeks depending on the server.
@@ -50,6 +50,7 @@ python scripts/03e_temporal.py drift    --out out --history-git data/legalize-kr
 python scripts/03e_temporal.py snapshot --out out --history-git data/legalize-kr.git --at 2015-07-01
 python scripts/03e_temporal.py diff     --out out --history-git data/legalize-kr.git --at 2011-03-29 --at2 2023-03-14 --law "개인정보 보호법"
 python scripts/03f_unit_cycles.py --out out          # cycles at article / unit / definition level (조문 단위 순환)
+python scripts/03g_implicit_terms.py --out out       # undefined terms → definitions in other laws (친족 → 민법 제777조), candidates only
 python scripts/06_conflicts.py collect --out out     # candidates + rule resolution (superior > explicit > specialis > posterior)
 python scripts/04_llm_batch.py --out out --task conflict
 python scripts/06_conflicts.py report  --out out     # out/conflicts/report.md, conflicts.json

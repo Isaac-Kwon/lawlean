@@ -37,6 +37,7 @@ LLM 에는 규칙으로 풀 수 없는 부분만 맡긴다.
 | 3d law-specific structure | `03d_legal_checks.py` | ✗ | `legal/` | §12.3 |
 | 3e time | `03e_temporal.py` | ✗ | `temporal/` | §12.2 |
 | 3f cycles | `03f_unit_cycles.py` | ✗ | `analysis/unit_cycles.*` | §12.4 |
+| 3g implicit terms | `03g_implicit_terms.py` | ✗ | `implicit_terms.jsonl`, `implicit_terms_report.md` | §12.5 |
 | 4e precedent holdings | `04_llm_batch.py --task holding --corpus precedent` | ✓ | `llm/holding/` | §5.7 |
 | 4f conflict review | `04_llm_batch.py --task conflict` | ✓ | `llm/conflict/` | §12.1 |
 | 6 conflicts | `06_conflicts.py collect/report` | ✗ | `conflicts/` | §12.1 |
@@ -389,3 +390,11 @@ The ~2,290-law cycle at law level mostly comes from collapsing provisions togeth
 
 Consequence for Lean: norms point to other provisions only by `Uid` (`excRefs`, `overrides`), so reference cycles don't block compilation. Definitional dependencies (term graph) do, and they form only 61 small groups inside single laws. Order the vocabulary layer per article (topological order of the term graph) and put each of the 61 groups in one `mutual` block. The vocab/norm split stays, but it no longer has to follow the 2,290-law SCC.
 법령 단위 큰 순환은 조문을 법령으로 묶어서 생긴 것이고, Lean 이 순서를 지켜야 하는 정의어 의존은 작은 순환 61개뿐이다.
+
+### 12.5 Terms defined in other laws / 다른 법령의 정의 (`03g_implicit_terms.py`)
+A provision often uses a term it neither defines nor cites, while another law defines or regulates it: 친족 (민법 제767조 정의, 제777조 범위), 증언·감정 (민사소송법·형사소송법의 증인·감정 절차). 03g records these as **candidates with a confidence**, never as references:
+- `definition` (0.8): an article titled "X의 정의/범위/의의/개념/뜻/종류" in a general law (민법, 형법, 민사소송법, 형사소송법, 행정기본법, 행정절차법 …);
+- `defined` (0.6 general law, 0.45 a law the target cites): a formal "X란 …을 말한다";
+- `institution` (0.5 / 0.35): an article titled exactly X in a code, or X as the headword of ≥3 titles there (증언거부권, 감정인의 지정 …): X is regulated there, not defined.
+The ir packet shows them as "[다른 법령의 정의 후보]"; the model adopts a fitting one in `defs.borrowed_from` or rejects it in `issues` ("암묵정의 거부: 당사자" when 행정기본법's 당사자 = 처분의 상대방 does not fit). Generic words (업무, 법원, 관계 …) are on a stop list. A term with no candidate (법률자문) stays an open-texture/primitive concept.
+

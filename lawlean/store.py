@@ -32,6 +32,7 @@ class Store:
         self._edges: dict[str, list[dict]] | None = None
         self._rev: dict[str, list[dict]] | None = None
         self._terms: dict[str, dict] | None = None
+        self._implicit: dict[str, list[dict]] | None = None
         self._uses: dict[str, list[str]] | None = None
 
     # ---------- 법령 / 조문 ----------
@@ -121,6 +122,19 @@ class Store:
         return [self._terms[i] for i in sorted(ids) if i in self._terms]
 
     # ---------- LLM 입력 묶음 ----------
+    def implicit_terms(self, art_uid: str) -> list[dict]:
+        """Candidates from scripts/03g_implicit_terms.py for one article (empty if not run)."""
+        if self._implicit is None:
+            self._implicit = {}
+            p = self.out / "implicit_terms.jsonl"
+            if p.exists():
+                for line in p.open(encoding="utf-8"):
+                    r = json.loads(line)
+                    law = r["article"].split(".")[0]
+                    if self.filter is None or law in self.filter:
+                        self._implicit.setdefault(r["article"], []).append(r)
+        return self._implicit.get(art_uid, [])
+
     def article_packet(self, law_uid: str, art_uid: str, art: dict, max_ref_chars: int = 220) -> str:
         law = self.laws[law_uid]
         lid = self.base(law_uid)
@@ -146,6 +160,17 @@ class Store:
             for t in terms[:40]:
                 body = t.get("definition_text") or "(약칭 정의: " + t["defined_in"] + ")"
                 lines.append(f"  - {t['term']} [{t['defined_in']}] {body[:300]}")
+
+        imp, seen_t = [], set()
+        for r in self.implicit_terms(art_uid):
+            if r["term"] not in seen_t:
+                seen_t.add(r["term"])
+                imp.append(r)
+        if imp:
+            lines.append("[다른 법령의 정의 후보] 이 조문이 정의·인용 없이 쓴 용어. 후보일 뿐 (맞으면 defs 에 borrowed_from, 아니면 issues 에 '암묵정의 거부: 용어')")
+            for r in imp[:10]:
+                cs = "; ".join(f"{c['law_title']} {c['target']} ({c['title'][:30]})" for c in r["candidates"][:2])
+                lines.append(f"  - {r['term']} [{r['unit']}] → {cs}")
 
         refs = [e for e in self.edges_from(art_uid) if e["kind"] == "ref"]
         if refs:
