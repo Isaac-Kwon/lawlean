@@ -170,6 +170,8 @@ def main() -> None:
     ap.add_argument("--skip-deleted", action="store_true")
     ap.add_argument("--host"); ap.add_argument("--model")
     ap.add_argument("--num-ctx", type=int)
+    ap.add_argument("--backend", choices=["ollama", "openai"], help="기본 LAWLEAN_BACKEND 또는 ollama. openai = vLLM/SGLang")
+    ap.add_argument("--max-tokens", type=int, help="응답 최대 토큰 (thinking 폭주 방지)")
     ap.add_argument("--workers", type=int, default=2, help="동시 요청 수 (Ollama OLLAMA_NUM_PARALLEL 와 맞출 것)")
     ap.add_argument("--think", choices=["on", "off"],
                     help="thinking 켜기/끄기. 기본: classify=off(속도), refcheck/ir/lean=on(정확도)")
@@ -180,7 +182,7 @@ def main() -> None:
     args = ap.parse_args()
     log.setup(args)
 
-    client = Ollama(args.host, args.model, args.num_ctx)
+    client = Ollama(args.host, args.model, args.num_ctx, backend=args.backend, max_tokens=args.max_tokens)
     if args.ping:
         try:
             models = client.ping()

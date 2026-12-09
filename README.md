@@ -35,6 +35,10 @@ tmux new -s lawlean 'scripts/run_all.sh data out'     # 또는: nohup scripts/ru
 - 로그 `out/logs/run_all_*.log`, LLM 진행 `out/llm/<task>/_progress.json`. 옵션은 `scripts/run_all.sh` 머리말 참고 (`SKIP_LLM`, `SHARD`, `REDO`, `UPDATE`).
 - 디스크 약 30GB (원본 7GB + 산출물 17GB+), 메모리 16GB 이상 권장. 규칙 단계만 몇 시간, LLM 단계는 서버 속도에 따라 수일~수주.
 
+## LLM 속도
+
+`scripts/bench_llm.py` 로 동시 요청 수×thinking 별 처리량을 재고, `server/` 의 스크립트로 Ollama 를 튜닝하거나 vLLM(OpenAI 호환, `LAWLEAN_BACKEND=openai`)으로 바꾼다. 자세한 건 [server/README.md](server/README.md).
+
 ## 출력 수준 · 진행 막대
 
 모든 스크립트: `-q` 조용히, 기본은 진행 막대(경과<남은 시간, 속도), `-v` 문서마다, `-vv` 해석(참조 해소·LLM 결과)마다 한 줄, `-vvv` 프롬프트와 JSON 원문까지. 환경변수 `LAWLEAN_VERBOSE=0..4` 로도 지정.

@@ -1,12 +1,21 @@
-"""Ollama HTTP 클라이언트 (표준 라이브러리만 사용).
+"""LLM HTTP 클라이언트 (표준 라이브러리만 사용). Ollama 또는 OpenAI 호환 서버(vLLM/SGLang/llama.cpp).
 
 설정 (우선순위: 인자 > 환경변수 > 기본값)
+  LAWLEAN_BACKEND  ollama (기본) | openai   — openai = vLLM / SGLang / llama-server 의 /v1/chat/completions
   OLLAMA_HOST      예) http://ollama-box:11434  (Tailscale MagicDNS 이름이나 100.x IP)
-  LAWLEAN_MODEL    기본 qwen4:latest (ollama list 에 보이는 이름 그대로)
-  LAWLEAN_NUM_CTX  컨텍스트 길이 (기본 16384)
+                   openai 백엔드면 예) http://spark:8000  (/v1 은 붙이지 않음)
+  LAWLEAN_MODEL    기본 qwen4:latest (ollama list / GET /v1/models 에 보이는 이름 그대로)
+  LAWLEAN_NUM_CTX  컨텍스트 길이 (기본 16384, ollama 만)
+  LAWLEAN_MAX_TOKENS 응답 최대 토큰 (기본 0 = 제한 없음). thinking 이 끝없이 길어지는 것 방지용
   LAWLEAN_TIMEOUT  요청 타임아웃 초 (기본 600)
+  OPENAI_API_KEY   openai 백엔드에서 서버가 키를 요구할 때만
 
-/api/chat 의 format 에 JSON Schema 를 넘겨 구조화 출력을 강제한다 (Ollama 0.5+).
+구조화 출력
+  ollama : /api/chat 의 format 에 JSON Schema (Ollama 0.5+)
+  openai : response_format={"type":"json_schema",...} (vLLM structured outputs)
+thinking 토글
+  ollama : "think": true/false
+  openai : chat_template_kwargs={"enable_thinking": …} (Qwen 계열 chat template)
 """
 from __future__ import annotations
 
@@ -24,51 +33,100 @@ class OllamaError(RuntimeError):
 
 class Ollama:
     def __init__(self, host: str | None = None, model: str | None = None,
-                 num_ctx: int | None = None, timeout: float | None = None) -> None:
-        self.host = (host or os.environ.get("OLLAMA_HOST") or "http://localhost:11434").rstrip("/")
+                 num_ctx: int | None = None, timeout: float | None = None,
+                 backend: str | None = None, max_tokens: int | None = None) -> None:
+        self.backend = (backend or os.environ.get("LAWLEAN_BACKEND") or "ollama").lower()
+        if self.backend not in ("ollama", "openai"):
+            raise ValueError(f"LAWLEAN_BACKEND={self.backend!r}: ollama 또는 openai")
+        default_host = "http://localhost:11434" if self.backend == "ollama" else "http://localhost:8000"
+        self.host = (host or os.environ.get("OLLAMA_HOST") or default_host).rstrip("/")
         if not self.host.startswith("http"):
             self.host = "http://" + self.host
+        if self.host.endswith("/v1"):
+            self.host = self.host[:-3]
         self.model = model or os.environ.get("LAWLEAN_MODEL") or "qwen4:latest"
         self.num_ctx = int(num_ctx or os.environ.get("LAWLEAN_NUM_CTX") or 16384)
+        self.max_tokens = int(max_tokens or os.environ.get("LAWLEAN_MAX_TOKENS") or 0)
         self.timeout = float(timeout or os.environ.get("LAWLEAN_TIMEOUT") or 600)
+        self.api_key = os.environ.get("OPENAI_API_KEY", "")
+
+    def _req(self, path: str, payload: dict[str, Any] | None = None, timeout: float | None = None) -> dict[str, Any]:
+        headers = {"Content-Type": "application/json"}
+        if self.api_key and self.backend == "openai":
+            headers["Authorization"] = f"Bearer {self.api_key}"
+        req = urllib.request.Request(
+            self.host + path, data=None if payload is None else json.dumps(payload).encode("utf-8"),
+            headers=headers, method="GET" if payload is None else "POST")
+        with urllib.request.urlopen(req, timeout=timeout or self.timeout) as resp:
+            return json.loads(resp.read().decode("utf-8"))
 
     def _post(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:
-        req = urllib.request.Request(
-            self.host + path, data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json"}, method="POST")
-        with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-            return json.loads(resp.read().decode("utf-8"))
+        return self._req(path, payload)
 
     def ping(self) -> list[str]:
         """서버 연결 확인 + 설치된 모델 목록."""
-        req = urllib.request.Request(self.host + "/api/tags")
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
+        if self.backend == "openai":
+            data = self._req("/v1/models", timeout=10)
+            return [m["id"] for m in data.get("data", [])]
+        data = self._req("/api/tags", timeout=10)
         return [m["name"] for m in data.get("models", [])]
+
+    def _payload(self, system: str, user: str, schema: dict[str, Any] | None,
+                 temperature: float, think: bool | None) -> tuple[str, dict[str, Any]]:
+        messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+        if self.backend == "openai":
+            p: dict[str, Any] = {"model": self.model, "messages": messages, "temperature": temperature}
+            if schema:
+                p["response_format"] = {"type": "json_schema",
+                                        "json_schema": {"name": "lawlean", "schema": schema, "strict": True}}
+            else:
+                p["response_format"] = {"type": "json_object"}
+            if think is not None:
+                p["chat_template_kwargs"] = {"enable_thinking": think}
+            if self.max_tokens:
+                p["max_tokens"] = self.max_tokens
+            return "/v1/chat/completions", p
+        p = {"model": self.model, "messages": messages, "stream": False,
+             "format": schema if schema else "json",
+             "keep_alive": os.environ.get("LAWLEAN_KEEP_ALIVE", "30m"),
+             "options": {"temperature": temperature, "num_ctx": self.num_ctx}}
+        if self.max_tokens:
+            p["options"]["num_predict"] = self.max_tokens
+        if think is not None:
+            p["think"] = think  # 추론(thinking) 모델일 때만 의미 있음
+        return "/api/chat", p
+
+    def _parse(self, data: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+        if self.backend == "openai":
+            ch = (data.get("choices") or [{}])[0]
+            msg = ch.get("message") or {}
+            u = data.get("usage") or {}
+            return msg.get("content") or "", {
+                "model": data.get("model"), "prompt_tokens": u.get("prompt_tokens"),
+                "output_tokens": u.get("completion_tokens"), "finish": ch.get("finish_reason"),
+                "thinking_chars": len(msg.get("reasoning_content") or msg.get("reasoning") or "")}
+        msg = data.get("message", {})
+        return msg.get("content", ""), {
+            "model": data.get("model"), "prompt_tokens": data.get("prompt_eval_count"),
+            "output_tokens": data.get("eval_count"), "finish": data.get("done_reason"),
+            "thinking_chars": len(msg.get("thinking") or ""),
+            "eval_sec": round((data.get("eval_duration") or 0) / 1e9, 2),
+            "prompt_sec": round((data.get("prompt_eval_duration") or 0) / 1e9, 2)}
 
     def chat_json(self, system: str, user: str, schema: dict[str, Any] | None = None,
                   temperature: float = 0.0, retries: int = 3, think: bool | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
         """JSON 응답을 dict 로. 반환 (parsed, meta). 파싱 실패 시 재시도."""
-        payload: dict[str, Any] = {
-            "model": self.model,
-            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
-            "stream": False,
-            "format": schema if schema else "json",
-            "options": {"temperature": temperature, "num_ctx": self.num_ctx},
-        }
-        if think is not None:
-            payload["think"] = think  # 추론(thinking) 모델일 때만 의미 있음
+        path, payload = self._payload(system, user, schema, temperature, think)
         last: Exception | None = None
         for attempt in range(retries):
             try:
                 t0 = time.time()
-                data = self._post("/api/chat", payload)
-                content = data.get("message", {}).get("content", "")
+                data = self._post(path, payload)
+                content, meta = self._parse(data)
                 parsed = json.loads(content)
-                meta = {"model": data.get("model"), "elapsed": round(time.time() - t0, 2),
-                        "prompt_tokens": data.get("prompt_eval_count"), "output_tokens": data.get("eval_count")}
+                meta["elapsed"] = round(time.time() - t0, 2)
                 return parsed, meta
             except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, ConnectionError) as e:
                 last = e
                 time.sleep(2 ** attempt)
-        raise OllamaError(f"{self.host} {self.model}: {last!r}")
+        raise OllamaError(f"{self.host} {self.backend} {self.model}: {last!r}")
