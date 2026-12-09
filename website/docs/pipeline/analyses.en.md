@@ -78,6 +78,25 @@ Some defined terms mean different things in different laws. **"유족"** (bereav
 | 국가보훈 기본법 (Framework Act on Veterans Affairs) | 31 | 0 |
 | 경제사회노동위원회법 (Economic, Social and Labor Council Act) | 20 | 0 |
 
+## 3b. Cross-corpus analyses {#3b}
+
+`scripts/03b_ext_analyses.py --out out` → `out/analysis_ext/`
+
+| File | What it finds |
+|---|---|
+| `delegation_chain.csv` | for each delegating statute article: is it cited by an Enforcement Decree, Rule, administrative rule or ordinance? |
+| `ordinance_coverage.csv` | for each "as prescribed by ordinance" (`조례로 정한다`) article: how many local governments enacted an ordinance, out of how many |
+| `ordinance_coverage_by_gov.csv` | per local government: share of ordinance-delegating articles it cites |
+| `admrule_notice_links.csv` | "determined and publicly notified" (`정하여 고시`) articles → administrative rules citing them |
+| `stale_refs_lower.csv` | administrative rules and ordinances citing deleted or non-existent statute articles (unreflected amendments) |
+| `ordinance_families.csv` | ordinances with the same title once the local government's name is removed (for comparing against model ordinances) |
+| `precedent_article_citations.csv` | decisions per article, current vs. former editions |
+| `precedent_law_citations.csv` | decisions per law and share citing former editions |
+| `precedent_hubs.csv` | most-cited decisions |
+| `precedent_open_texture.csv` | open-textured concepts appearing in holdings × article |
+
+The open-texture registry built by stage 3c is described in [Open texture & case law](../lean/open-texture.md#3c).
+
 ## Analyses possible after the LLM and Lean stages
 
 - **Norm conflict detection**: one law prohibits what another permits — prove or refute `Conflict` in Lean.

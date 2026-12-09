@@ -15,6 +15,7 @@
 | `Pred` | `World → Entity → Prop` | 정의어·조건·행위의 기본형 |
 | `Rel` | `World → Entity → Entity → Prop` | 2항 관계 (예: x 가 y 의 정보주체) |
 | `Modality` | inductive | 의무·금지·허용·권한·권리·간주·추정·설치·선언 |
+| `Tier` | inductive | 위계: 헌법, 법률, 대통령령, 총리령·부령, 행정규칙, 조례, 자치규칙 |
 | `Norm` | structure | 규범 하나 |
 | `Delegated τ` | structure | 하위법령에 위임된 내용의 자리표시자 |
 | `Sanction` | structure | 제재 규정과 위반 대상 조문 |
@@ -29,6 +30,8 @@
 |---|---|
 | `src` | 출처 단위 ID |
 | `kind` | `Modality` |
+| `tier` | `Tier` (기본 `.statute`) |
+| `jurisdiction` | 적용 지역 (조례). 국가 법령은 모든 곳 |
 | `subject`, `cond`, `act` | 주체·조건·행위 술어 |
 | `exc` | 같은 조문 안의 단서("다만 …") |
 | `excRefs` | 예외를 주는 다른 조문 ID |
@@ -36,10 +39,13 @@
 
 파생 개념:
 
-- `Norm.applies n w x` — 주체이고, 조건이 성립하고, 예외가 아님
+- `Norm.applies n w x` — 적용 지역 안이고, 주체이고, 조건이 성립하고, 예외가 아님
 - `Norm.violatedBy n w x` — 의무인데 하지 않음, 또는 금지인데 함
 - `Norm.licenses n w x` — 허용·권한·권리 규범이 그 행위를 정당화함
 - `Conflict n m` — 어떤 상황에서 `n` 이 위반으로 만드는 행위를 `m` 이 허용함
+- `HierarchyConflict upper lower` — 하위 규범이 상위 규범과 충돌 (위법성 검토 후보)
+
+불확정 개념(`OT`), 판례 해석(`Interpretation`, `InterpSet`), 3값 판정(`Verdict`)은 [불확정 개념과 판례](open-texture.md) 에서 설명합니다.
 
 ## 2층 구조 {#two-layer}
 

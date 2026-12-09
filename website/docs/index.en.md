@@ -2,7 +2,7 @@
 
 **Methodology and tools for formalizing Korean statutes in Lean 4.**
 
-Lawlean is a staged pipeline that takes the full body of current Korean statutes and turns their provisions into logic that a machine can check (Lean 4). The source data is the Markdown statute files in the [legalize-kr](https://github.com/legalize-kr/legalize-kr) repository.
+Lawlean is a staged pipeline that takes the full body of current Korean statutes and turns their provisions into logic that a machine can check (Lean 4). The source data is the Markdown files of the [legalize-kr](https://github.com/legalize-kr) family: statutes, administrative rules, local ordinances and court decisions, plus former editions of statutes from the git history.
 
 ```mermaid
 flowchart LR
@@ -22,9 +22,9 @@ flowchart LR
 - **The LLM only gets what rules cannot solve.** IDs, structure, reference resolution and the scope of defined terms are all produced first by deterministic (reproducible) scripts. The LLM receives that result as an input *packet*, so when a local model gets something wrong, we can trace where it went wrong.
 - **Every unit gets a stable ASCII ID.** `L011357.A15.P1` = Personal Information Protection Act, Article 15(1). The same ID is used as the Lean name, file name and DB key. → [ID scheme](ids.md)
 - **A two-layer design breaks the giant cycle between laws.** The cross-reference graph has a strongly connected component of 2,290 laws, so there is no import order at the level of whole laws. Splitting defined terms (vocabulary layer) from norms (norm layer) avoids the problem. → [Lean design](lean/index.md)
-- **Unknown stays unknown.** Open-textured concepts such as "justifiable grounds" (정당한 사유) or "without delay" (지체 없이) are never made concrete arbitrarily; they stay `opaque` and go on a human review list.
+- **Unknown stays unknown.** Open-textured concepts such as "justifiable grounds" (정당한 사유) or "without delay" (지체 없이) are never made concrete arbitrarily; they stay `opaque`, and court decisions narrow them as explicitly sourced *interpretations*, not as new rules. → [Open texture & case law](lean/open-texture.md)
 
-## Current size (snapshot of 2026-12-09)
+## Statute corpus size (snapshot of 2026-12-09)
 
 <div class="stat-grid" markdown>
 <div><b>5,786</b><span>statute files</span></div>
@@ -42,12 +42,16 @@ flowchart LR
 | Goal | Read |
 |---|---|
 | Run it yourself | [Getting started](getting-started.md) |
+| Run everything unattended | [Getting started › Everything at once](getting-started.md#run-all) |
 | Why it is designed this way | [Methodology](methodology.md) |
 | What each script produces | [Pipeline](pipeline/index.md) |
-| LLM prompts and Ollama setup | [4. LLM tasks](pipeline/llm.md) |
-| Lean types and conventions | [Lean design](lean/index.md), [Example](lean/example.md) |
+| LLM prompts and server setup | [4. LLM tasks](pipeline/llm.md) |
+| Measure LLM speed and accuracy | [LLM speed & accuracy](pipeline/bench.md) |
+| Administrative rules, ordinances, case law | [Other corpora](pipeline/corpora.md) |
+| Lean types and conventions | [Lean design](lean/index.md), [Example](lean/example.md), [Open texture & case law](lean/open-texture.md) |
+| Browse the results | [Viewer & visualization](viewer.md) |
 | Consistency problems found by rules alone | [3. Consistency analyses](pipeline/analyses.md) |
-| Administrative rules, local ordinances, case law | [Roadmap](roadmap.md) |
+| What comes next | [Roadmap](roadmap.md) |
 
 !!! warning "Status"
-    `lean/Lawlean/Core.lean` was first written without a Lean compiler at hand. The LLM stage (4) has prompts and scripts ready; there are no results for the full corpus yet.
+    The rule-based stages run on all four corpora. The LLM stage (4) has prompts, scripts and a benchmark ready; full-corpus LLM results are not published yet. `lean/Lawlean/Core.lean` still has to be confirmed with `lake build`.

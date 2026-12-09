@@ -13,6 +13,34 @@ pip install -r requirements.txt
 git clone --depth 1 https://github.com/legalize-kr/legalize-kr data/legalize-kr
 ```
 
+## 전부 한 번에 (무인 실행) {#run-all}
+
+```bash
+git clone https://github.com/Isaac-Kwon/lawlean && cd lawlean
+pip install -r requirements.txt tqdm
+export OLLAMA_HOST=http://<tailscale-ip>:11434 LAWLEAN_MODEL=qwen4:latest WORKERS=4
+tmux new -s lawlean 'scripts/run_all.sh data out'     # 또는: nohup scripts/run_all.sh data out >/dev/null 2>&1 &
+```
+
+`run_all.sh` 는 원천 저장소 네 개(+ 옛 판본용 legalize-kr 전체 이력 bare clone)를 받은 뒤 14단계를 순서대로 돌립니다: 규칙 단계 01 → 03c, LLM 배치, 시각화 대시보드. 끊기면 같은 명령을 다시 실행하면 됩니다. 끝난 규칙 단계는 `out/.done/` 에 표시되고, LLM 은 jsonl 에 이미 있는 건을 건너뜁니다.
+
+| 변수 | 뜻 |
+|---|---|
+| `OLLAMA_HOST`, `LAWLEAN_MODEL` | LLM 서버와 모델 (LLM 단계에 필수) |
+| `WORKERS=4` | 동시 요청 수 (서버의 병렬 슬롯과 맞추기) |
+| `SHARD=0/1` | 서버 여러 대일 때 `0/2`, `1/2` … |
+| `SKIP_LLM=1` | 규칙 단계만 |
+| `REDO=1` | 규칙 단계를 처음부터 다시 (`out/.done` 무시) |
+| `UPDATE=1` | 원천 저장소 `git pull` |
+| `LAWLEAN_VERBOSE=1` | 0 조용히 / 1 진행 막대 / 2 문서 / 3 해석 / 4 전부 |
+
+- 로그 `out/logs/run_all_*.log`, LLM 진행 `out/llm/<task>/_progress.json`.
+- 디스크 약 30GB (원천 7GB + 산출물 17GB+), 메모리 16GB 이상 권장. 규칙 단계는 몇 시간, LLM 단계는 서버 속도에 따라 수일~수주 ([LLM 속도와 정확도](pipeline/bench.md)).
+- Lean 컴파일(5단계)은 Lean 이 설치된 머신에서 따로 돌립니다.
+- 규칙 단계만 `scripts/run_rules.sh DATA OUT`, LLM 배치만 `scripts/run_llm_all.sh OUT [SHARD]`.
+
+아래는 단계를 하나씩 손으로 돌리는 방법입니다.
+
 ## 규칙 기반 단계 (1~3) — LLM 없이 약 2분
 
 ```bash
@@ -54,6 +82,15 @@ python scripts/05_lean_check.py --out out --lean-root lean --law L011357
 ```bash
 python tests/test_refs.py
 ```
+
+## 뷰어
+
+```bash
+python viewer/indexer/build_index.py --out out
+cd viewer/app && npm install && npm start -- --db ../../out/viewer.sqlite
+```
+
+[뷰어와 시각화](viewer.md) 참고.
 
 ## 이 문서 사이트를 로컬에서 보기
 

@@ -76,6 +76,25 @@ LLM 없이 관계도만으로 찾을 수 있는 법령 정합성 문제와 형�
 | 국가보훈 기본법 | 31 | 0 |
 | 경제사회노동위원회법 | 20 | 0 |
 
+## 3b. 코퍼스 간 분석 {#3b}
+
+`scripts/03b_ext_analyses.py --out out` → `out/analysis_ext/`
+
+| 파일 | 무엇을 찾나 |
+|---|---|
+| `delegation_chain.csv` | 위임 문구가 있는 법령 조문별로 시행령·시행규칙·행정규칙·자치법규 중 어디서 인용되는가 |
+| `ordinance_coverage.csv` | `조례로 정한다` 조문별 — 조례를 둔 지자체 수 / 대상 지자체 수 |
+| `ordinance_coverage_by_gov.csv` | 지자체별 — 조례 위임 조문 중 인용한 비율 |
+| `admrule_notice_links.csv` | `정하여 고시` 조문 → 그 조문을 인용하는 행정규칙 |
+| `stale_refs_lower.csv` | 행정규칙·자치법규가 없거나 삭제된 법령 조문을 인용 (상위법 개정 미반영 후보) |
+| `ordinance_families.csv` | 지자체 이름을 뗀 같은 이름 조례 묶음 (표준조례 편차 비교용) |
+| `precedent_article_citations.csv` | 조문별 판례 인용 수 (현행/옛 판본 구분) |
+| `precedent_law_citations.csv` | 법령별 판례 인용 수, 옛 판본 비율 |
+| `precedent_hubs.csv` | 많이 인용되는 판례 |
+| `precedent_open_texture.csv` | 판시사항에 나오는 불확정 개념 × 조문 |
+
+3c 단계의 불확정 개념 등록부는 [불확정 개념과 판례](../lean/open-texture.md#3c) 에서 설명합니다.
+
 ## LLM·Lean 단계 이후 가능한 분석
 
 - **규범 충돌 탐지**: 같은 행위를 한 법은 금지, 다른 법은 허용 — `Conflict` 를 Lean 에서 증명하거나 반증.

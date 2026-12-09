@@ -64,6 +64,10 @@ plugins:
             Lean design: Lean 설계
             Example — Personal Information Protection Act: 예시 — 개인정보 보호법
             Roadmap: 로드맵
+            Other corpora: 확장 코퍼스
+            LLM speed & accuracy: LLM 속도와 정확도
+            Open texture & case law: 불확정 개념과 판례
+            Viewer: 뷰어
 
 markdown_extensions:
   - admonition
@@ -101,8 +105,12 @@ nav:
       - 3. Consistency analyses: pipeline/analyses.md
       - 4. LLM tasks: pipeline/llm.md
       - 5. Lean compilation: pipeline/lean-check.md
+      - Other corpora: pipeline/corpora.md
+      - LLM speed & accuracy: pipeline/bench.md
   - ID scheme: ids.md
   - Lean design:
       - lean/index.md
       - Example — Personal Information Protection Act: lean/example.md
+      - Open texture & case law: lean/open-texture.md
+  - Viewer: viewer.md
   - Roadmap: roadmap.md

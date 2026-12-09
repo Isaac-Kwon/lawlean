@@ -13,6 +13,34 @@ pip install -r requirements.txt
 git clone --depth 1 https://github.com/legalize-kr/legalize-kr data/legalize-kr
 ```
 
+## Everything at once (unattended) {#run-all}
+
+```bash
+git clone https://github.com/Isaac-Kwon/lawlean && cd lawlean
+pip install -r requirements.txt tqdm
+export OLLAMA_HOST=http://<tailscale-ip>:11434 LAWLEAN_MODEL=qwen4:latest WORKERS=4
+tmux new -s lawlean 'scripts/run_all.sh data out'     # or: nohup scripts/run_all.sh data out >/dev/null 2>&1 &
+```
+
+`run_all.sh` clones the four source repositories (plus a bare full-history clone of legalize-kr), then runs 14 stages in order: the rule-based stages 01 → 03c, the LLM batches, and the visualization dashboard. If it stops, run the same command again: finished rule stages are marked in `out/.done/`, and LLM results already in the jsonl files are skipped.
+
+| Variable | Meaning |
+|---|---|
+| `OLLAMA_HOST`, `LAWLEAN_MODEL` | LLM server and model (required for the LLM stages) |
+| `WORKERS=4` | concurrent requests (match the server's parallel slots) |
+| `SHARD=0/1` | with several servers: `0/2`, `1/2` … |
+| `SKIP_LLM=1` | rule-based stages only |
+| `REDO=1` | redo rule stages from scratch (ignore `out/.done`) |
+| `UPDATE=1` | `git pull` the source repositories |
+| `LAWLEAN_VERBOSE=1` | 0 quiet / 1 progress bar / 2 per document / 3 per resolution / 4 everything |
+
+- Logs: `out/logs/run_all_*.log`. LLM progress: `out/llm/<task>/_progress.json`.
+- Disk about 30 GB (sources 7 GB + outputs 17 GB+), 16 GB+ RAM recommended. The rule stages take a few hours; the LLM stages days to weeks depending on the server (see [LLM speed & accuracy](pipeline/bench.md)).
+- Lean compilation (stage 5) runs separately on a machine with Lean installed.
+- `scripts/run_rules.sh DATA OUT` runs only the rule stages; `scripts/run_llm_all.sh OUT [SHARD]` only the LLM batches.
+
+The sections below run single stages by hand.
+
 ## Rule-based stages (1–3): about 2 minutes, no LLM
 
 ```bash
@@ -54,6 +82,15 @@ python scripts/05_lean_check.py --out out --lean-root lean --law L011357
 ```bash
 python tests/test_refs.py
 ```
+
+## Viewer
+
+```bash
+python viewer/indexer/build_index.py --out out
+cd viewer/app && npm install && npm start -- --db ../../out/viewer.sqlite
+```
+
+See [Viewer & visualization](viewer.md).
 
 ## Previewing this site locally
 

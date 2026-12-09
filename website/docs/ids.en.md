@@ -32,9 +32,9 @@ legalize-kr frontmatter carries both `법령ID` (law ID) and `법령MST` (master
 !!! warning "Full revisions"
     A full revision (전부개정) that renumbers articles can make the same ID point at different content. Every formalization therefore records the `법령MST` too. Whether to cover the full amendment history (git commits) is *[decision needed]*.
 
-## Prefixes for other corpora (planned)
+## Prefixes for other corpora
 
-Adding administrative rules, local ordinances and case law keeps `L…` as is and only adds prefixes. → [Roadmap](roadmap.md)
+Administrative rules, local ordinances and case law keep `L…` as is and add prefixes. → [Other corpora](pipeline/corpora.md)
 
 | Prefix | Corpus | Example |
 |---|---|---|
@@ -43,6 +43,8 @@ Adding administrative rules, local ordinances and case law keeps `L…` as is an
 | `O{ordinance ID}` | local ordinances and rules (자치법규) | `O2172307.A4.P1` |
 | `J{precedent serial}` | court decisions (판례) | `J219891.H1` (holding issue 1), `J219891.Y1` (summary of judgment 1) |
 | `L{law ID}@{MST}` | a specific edition of a law | `L001706@284415.A5` |
+
+Article-structured documents (R, O) use the same `.A/.P/.I/.S` rules. Administrative notices without articles put their whole body in `A0`.
 
 ## Names in Lean
 
