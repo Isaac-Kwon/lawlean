@@ -40,6 +40,10 @@ Click a model chip to copy its kind (or category). Click a highlighted sentence 
 
 The category list is the 14-value v2 role enum (gold/category_v2.md) with Korean labels. v1 values in gold or model files are converted on load (`convert_v1` rules) and model chips compare the converted value. The gold label's own scores are shown under the select; a dashed chip or `?` marks an ambiguous label, with its runner-up. If you change the category, export writes your label, keeps the old top-1 as the runner-up (`cat2` / `category_score.alt`) and drops the old scores, since they belonged to the previous label.
 
+## Norm axes · 규범 축 (role, addressee, object)
+
+Each slot has `role` (18 values), `to` (addressee 수범자, comma-separated) with `to_class`, and `obj` (object 대상) with `obj_class`; <kbd>r</kbd> jumps to the role field. The gold label's role scores and runner-up are shown next to the select, and IR model chips (click to copy) show each model's role. "Derived 집계" recomputes the article category, paragraph categories and role profile from the roles as you edit (same rule as `lawlean/categories.py derive_categories`); **use 적용** copies the derived category into the category field. The full spec (`gold/norm_axes.md`) is built in under **?** → Norm axes, or drop a newer copy of the file on the Files page. Export writes `role/to/to_class/obj/obj_class` into compact rows (a changed role keeps the old one as `r2` and drops `rs`) and `role/addressee/addressee_class/object/object_class` into `ir.jsonl` norms, plus `norm_roles`.
+
 ## What export writes · 내보내는 내용
 
 Every reviewed row gets `reviewed: true`, `reviewer`, `reviewed_at` (ISO time) and the edited `note`. If the label itself changed, also `labeler: "human"` and `labeler_original` (the previous labeler).

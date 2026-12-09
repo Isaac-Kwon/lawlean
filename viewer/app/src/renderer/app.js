@@ -290,13 +290,25 @@ function bodyHtml(b, selected, { siblings = true } = {}) {
   }
   html += '<div class="body">';
   const depth0 = top.uid.split('.').length;
+  const iv = irView(b);
+  const normsAt = new Map(), partAt = new Map();
+  if (iv) {
+    for (const n of iv.r.norms) if (n.source) { if (!normsAt.has(n.source)) normsAt.set(n.source, []); normsAt.get(n.source).push(n); }
+    for (const p of iv.parts) for (const u of p.units) partAt.set(u, p);
+  }
+  const nchips = (uid) => (normsAt.get(uid) || []).map((n) => {
+    const ax = normAxes(n);
+    const tip = `${n.slot} ${n.kind}${ax ? `\nrole 역할: ${roleLabel(ax.role)}${ax.roleAmb ? ' (ambiguous 애매)' : ''}\naddressee 수범자: ${ax.to.join(', ')} [${ax.toClass}]\nobject 대상: ${ax.obj} [${ax.objClass}]` : ''}\n${n.action?.text || ''}`;
+    const m = ax && ROLES[ax.role];
+    return `<span class="nchip${ax?.roleAmb ? ' amb' : ''}" style="${m ? `color:${m[2]};border-color:${m[2]}` : ''}" title="${esc(tip)}">${esc(n.slot || '')} ${esc(m ? m[1] : n.kind || '')}${ax?.roleAmb ? '?' : ''}</span>`;
+  }).join('');
   for (const n of b.tree) {
     const depth = n.uid.split('.').length - depth0;
     const isTop = n.uid === top.uid;
     const text = (isTop ? '' : '') + linkify(n.text, bySrc.get(n.uid) || []);
     if (isTop && !n.text) continue;
     html += `<div class="node d${Math.min(depth, 4)}${n.uid === selected ? ' sel' : ''}${n.deleted ? ' deleted' : ''}" data-uid="${esc(n.uid)}">`
-      + (isTop ? '' : `<span class="mk">${esc(mark(n.uid))}</span>`) + `<span class="tx">${text}</span></div>`;
+      + (isTop ? '' : `<span class="mk">${esc(mark(n.uid))}</span>`) + `<span class="tx">${text}${partAt.has(n.uid) ? ' ' + catBadge(partAt.get(n.uid).info, { short: true }) : ''}${nchips(n.uid)}</span></div>`;
   }
   html += '</div>';
   if (top.kind === 'holding' || top.kind === 'summary') html += `<p class="muted">${dlink(d.uid, 'Whole precedent')}</p>`;
@@ -434,13 +446,40 @@ function panelLean(u) {
   return html;
 }
 
+// IR (v3): per-norm role / addressee / object, per-paragraph categories, role profile.
+function irView(b) {
+  const l = (b.llm || []).find((x) => x.task === 'ir' && x.ok && Array.isArray(x.result?.norms));
+  if (!l) return null;
+  const r = l.result, art = b.llmKey;
+  const der = r.role_profile ? { role_profile: r.role_profile, category_parts: [] } : deriveCategories(art, r.norms);
+  let parts = partsOf(r, art);
+  if (!parts.length && der?.category_parts?.length) parts = partsOf({ category_parts: der.category_parts }, art);
+  return { r, art, profile: der?.role_profile || null, parts };
+}
+function irAxesHtml(r, art) {
+  const v = irView({ llm: [{ task: 'ir', ok: 1, result: r }], llmKey: art });
+  let html = `<p>${r.norms.length} norms 규범${v.profile ? ` · role profile 역할 분포 ${profileHtml(v.profile)}` : ''}</p>`;
+  if (v.parts.length) html += `<p>Paragraphs 항별 분류: ${v.parts.map((p) => `${p.units.map((u) => link(u, mark(u))).join(' ')} ${catBadge(p.info, { short: true })}`).join(' · ')}${v.parts.some((p) => p.derived) ? ' <span class="muted">(derived 집계)</span>' : ''}</p>`;
+  const anyAx = r.norms.some((n) => n.role);
+  html += `<table class="ntable"><tr><th>Slot</th><th>Unit</th><th>Kind 성격</th>${anyAx ? '<th>Role 역할</th><th>Addressee 수범자</th><th>Object 대상</th>' : '<th>Subject 주체</th>'}</tr>`;
+  for (const n of r.norms) {
+    const ax = normAxes(n);
+    const ks = n.kind_score;
+    const kind = `${esc(n.kind || '?')}${ks?.ambiguous ? ` <span class="cat-alt" title="kind ambiguous 애매">? ≈ ${esc(ks.alt || '')}</span>` : ''}`;
+    html += `<tr title="${esc(n.action?.text || '')}"><td>${esc(n.slot || '')}</td><td>${n.source ? link(n.source, mark(n.source) || mark(art)) : ''}</td><td>${kind}</td>`
+      + (anyAx ? `<td>${roleBadge(ax)}</td><td>${addresseeHtml(ax)}</td><td>${objectHtml(ax)}</td>` : `<td>${esc(n.subject?.text || '')}</td>`) + '</tr>';
+  }
+  return html + '</table>';
+}
+
 // Article category badge for the unit header (IR preferred over classify).
 function articleCat(b) {
   const pick = (t) => (b.llm || []).find((l) => l.task === t && l.ok && l.result?.category);
   const l = pick('ir') || pick('classify');
   if (!l) return '';
   const art = b.tree?.find((x) => x.uid === b.llmKey);
-  return ' ' + catBadge(catInfo(l.result, art?.title || b.unit.title));
+  const v = irView(b);
+  return ' ' + catBadge(catInfo(l.result, art?.title || b.unit.title)) + (v?.profile ? ` <span class="profile" title="role profile 역할 분포 (규범 수)">${profileHtml(v.profile)}</span>` : '');
 }
 
 function panelLlm(u) {
@@ -451,9 +490,9 @@ function panelLlm(u) {
     html += `<details class="grp" open><summary class="gh">${esc(l.task)} ${l.ok ? '' : badge('failed', 'err')}</summary>`;
     if (!l.ok) { html += `<p class="err">${esc(l.error)}</p></details>`; continue; }
     const r = l.result || {};
-    if (r.category) html += `<p>Category 분류 ${catBadge(catInfo(r, u.unit.title))}</p>`;
+    if (r.category) html += `<p>Category 분류 ${catBadge(catInfo(r, u.unit.title))}${r.category_derived ? ' <span class="muted">derived from norm roles · 규범 역할에서 집계</span>' : ''}</p>`;
     if (l.task === 'classify') html += `<p>readiness ${esc(r.lean_readiness ?? '')} · confidence ${esc(r.confidence ?? '')}</p>`;
-    if (l.task === 'ir' && Array.isArray(r.norms)) html += `<p>${r.norms.length} norms 규범: ${r.norms.map((n) => badge(n.kind || '?')).join(' ')}</p>`;
+    if (l.task === 'ir' && Array.isArray(r.norms)) html += irAxesHtml(r, u.llmKey);
     html += `<pre class="json">${jsonHtml(r)}</pre></details>`;
   }
   return html;

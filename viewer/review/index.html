@@ -50,7 +50,11 @@ td.num { text-align:right; }
 .mchip { font-size:11px; border:1px solid var(--line); border-radius:8px; padding:0 6px; cursor:pointer; color:var(--muted); }
 .mchip.diff { color:var(--warn); border-color:var(--warn); }
 .snip { color:var(--muted); font-size:12px; }
-.mchip.amb { border-style:dashed; } .badge.cat { background:#fff; } .badge.cat.amb { border-style:dashed; } .cat-alt { font-size:11px; color:var(--muted); }
+.mchip.amb { border-style:dashed; }
+.slot-f.axes select { max-width:220px; } .slot-f.axes label { color:#6b46c1; }
+.axeshelp table { border-collapse:collapse; font-size:12px; margin:4px 0; } .axeshelp td, .axeshelp th { border:1px solid var(--line); padding:2px 6px; text-align:left; vertical-align:top; }
+.axeshelp h4 { margin:10px 0 4px; } .axeshelp ul { margin:2px 0; padding-left:18px; }
+.pcat:empty { display:none; } .badge.cat { background:#fff; } .badge.cat.amb { border-style:dashed; } .cat-alt { font-size:11px; color:var(--muted); }
 .implicit { margin-top:12px; border-top:1px dashed var(--line); padding-top:6px; font-size:13px; line-height:1.5; } .implicit ul { padding-left:18px; margin:4px 0; } .implicit li { margin:4px 0; }
 .cand { display:inline-block; border:1px dashed var(--muted); border-radius:6px; padding:0 6px; margin:2px 2px 0 0; font-size:12px; color:var(--muted); }
 .badge.cand { border-style:dashed; }
@@ -72,6 +76,7 @@ pre.json { background:var(--bg); border:1px solid var(--line); border-radius:6px
 <script>
 'use strict';
 // Self-contained: no network, no build. Load jsonl files, review, export. Works from file://.
+const AXES_BUILTIN = "# Norm-level axes (v3 draft, 2026-12-09)\n\nIsaac (2026-12-09): article categories are too coarse (\"너무 뭉뚱그려서 분석이 제대로 안 된다\", \"더 갈라라\"). The unit of analysis moves down to the **norm slot** (lawlean/slots.py). Every norm gets four axes, each with an optional runner-up and scores. Article and paragraph categories are no longer hand labels; they are **derived** from the norms (see Aggregation).\n\n[한국어] 분석 단위를 조문에서 규범 슬롯으로 내린다. 규범마다 4축(역할 role, 성격 kind, 수범자 addressee, 대상 object)을 붙이고, 확실하지 않으면 2순위와 점수를 쓴다. 조문·항 카테고리는 손으로 달지 않고 규범에서 집계한다.\n\n## 1. role: what the norm does in the legal system / 규범이 체계 안에서 하는 일\n\n| role | 뜻 | typical text |\n|---|---|---|\n| purpose | 법의 목적 | …을 목적으로 한다 |\n| principle | 원칙·이념·책무 선언 (구체 요건 없이 방향만) | 노력하여야 한다, 원칙, 기본계획 수립 책무 |\n| definition | 용어 정의, 시행령의 \"대통령령으로 정하는 X란\" | …란 …을 말한다 |\n| scope | 적용 범위·적용 제외·다른 법률과의 관계·적용 규정만 바꾸는 특례 | 적용하지 아니한다, …에 따른다, …에도 불구하고 X조를 적용 |\n| establishment | 기관·직위·제도를 새로 만든다 (설치·지정·신설) | …를 둔다, 보호책임자를 지정하여야 한다, 협의회를 구성할 수 있다 |\n| composition | 기관의 구성: 정원·위원 자격·임명·위촉·임기·신분보장·의결정족수·대행 | 30명 이내로 구성, 임기 2년, 면직되지 아니한다, 과반수로 의결 |\n| competence | 권한·소관 사무의 배분 (누가 무엇을 맡는가) | 소관 사무, 업무를 수행한다, 대표한다, 총괄한다, 심의·처리한다 |\n| conduct | 실체 행위규범: 무엇을 해야/하면 안 되/할 수 있는가 그 자체 | 수집할 수 있다, 제공하여서는 아니 된다, 안전조치를 하여야 한다 |\n| entitlement | 사람이 가지는 권리·청구권 (상대방에게 요구할 수 있는 지위) | 열람을 요구할 수 있다, 전송을 요구할 수 있다, 위자료를 청구할 수 있다 |\n| liability | 손해배상·구상·책임의 성립과 범위, 배상 기준 | 배상하여야 한다, 구상할 수 있다, 배상기준, 공제 |\n| procedure | 이미 있는 행위·권리·처분을 어떻게·언제·어떤 형식으로 하는가, 공적 절차의 단계 | 신청, 심사, 결정, 통지 방법, 기한, 송달, 이의, 재심, 서식, 동의 받는 방법 |\n| supervision | 행정청의 감독·집행 수단 | 자료제출 요구, 조사·검사, 시정·중지 명령, 개선 권고, 평가, 인증 |\n| sanction_criminal | 형벌·몰수·양벌·벌칙 적용 시 공무원 의제 | 징역, 벌금, 공무원으로 본다(형법 적용) |\n| sanction_admin | 과태료·과징금과 그 산정·감경·징수·환급 | 과징금을 부과할 수 있다, 가산금을 징수한다 |\n| delegation | 하위 법령·고시에 정하도록 맡김 (위임 그 자체) | 대통령령으로 정한다, 보호위원회가 고시한다 |\n| transitional | 경과조치 | 종전의 규정에 따른다 |\n| effective_date | 시행일 | 공포한 날부터 시행한다 |\n| other | 위에 없음 (issues 에 이유) | |\n\nTie-breaks\n- conduct vs procedure: whether an act is required, forbidden or allowed → conduct; how/when/in what form an already required act is done, or a step of an official process → procedure. 유출 통지 의무 자체 = conduct, 통지 시기·방법 = procedure. 동의 받을 때 알릴 사항 = procedure (Isaac: 제22조).\n- conduct vs entitlement: the norm is phrased as the beneficiary's claim (정보주체는 …요구할 수 있다) → entitlement; phrased as the duty-bearer's act (처리자는 …하여야 한다) → conduct, even if it answers a right.\n- establishment vs composition vs competence: creates the body/office → establishment; who sits in it and how it decides → composition; what it does → competence. 제척·기피·회피 → procedure (Isaac).\n- competence vs supervision: a supervisory power listed among a body's 소관 사무 → competence; a provision that itself grants and conditions the supervisory measure → supervision.\n- delegation is always role delegation (kind delegation too); the delegated subject matter goes into object.\n- A norm inside a 과징금 article about 산정·징수·환급 → sanction_admin; inside a 벌칙 article → sanction_criminal.\n- deeming/presumption/constitutive kinds take the role of what they affect: 보정하면 적법한 신청으로 본다 → procedure; 공무원으로 본다 (형법) → sanction_criminal; 영업양수자등은 처리자로 본다 → scope.\n\n## 2. kind: unchanged\n\nThe deontic/effect kinds of gold/README.md (obligation, prohibition, permission, right, power, constitutive, declaration, definition, delegation, mutatis, deeming, presumption, sanction) with the existing rules.\n\n## 3. addressee: who is bound or empowered / 수범자\n\n`to` = normalized name (a list when the text names several); `to_class` = one class.\n- Normalize to the law's defined term or the shortest canonical actor name, without conditions: \"권고를 받은 개인정보처리자\" → 개인정보처리자, \"대통령령으로 정하는 기준에 해당하는 개인정보처리자\" → 개인정보처리자 (the condition belongs in cond), \"보호위원회(기본계획 수립 시)\" → 보호위원회, \"위원장(지구심의회의 위원장)\" → 지구심의회 위원장.\n- For a prohibition with an implied subject use the actor (신분보장 → 임면권자). For delegation: the delegate (대통령령 → 대통령, 고시 → the agency).\n- Norms that bind no one (definition, constitutive effect on a thing: \"보정기간은 산입하지 아니한다\", \"유효기간은 3년\") → to = \"-\" , to_class none.\n\nto_class\n| class | who |\n|---|---|\n| state | 국가, 지방자치단체 (as legal persons: 배상주체) |\n| agency | 행정기관·위원회·심의회와 그 위원장·위원이 공적 기능으로 행동할 때 (보호위원회, 분쟁조정위원회, 지구심의회, 중앙행정기관의 장) |\n| official | 공무원·위원·직원이 개인으로 구속될 때 (신분, 형법상 공무원 의제, 증표 제시) |\n| court | 법원 |\n| constitutional | 국회·헌법재판소·중앙선거관리위원회 등 헌법기관 (법원 제외) |\n| designated | 법이 지정한 공적 기능의 기관 (결합전문기관, 인증기관, 전문기관, 금융기관 수납) |\n| private_entity | 개인정보처리자·영업양수자등·단체·사업주·보호책임자 등 사적 주체 (사업자 측) |\n| individual | 정보주체·피해자·유족·신청인·당사자 (권리 주체 측) |\n| anyone | 누구든지, 위반한 자 (일반 수범자) |\n| rulemaker | 위임받는 법령 제정권자 (대통령령, 총리령, 고시) |\n| mixed | 서로 다른 class 가 나열될 때 (국가·지자체·단체·정보주체가 신청) |\n| none | 수범자 없음 |\n\n## 4. object: what the norm is about / 규율 대상\n\n`obj` = normalized noun: the law's defined term if one fits (개인정보, 가명정보, 고유식별정보, 민감정보, 개인정보파일, 개인정보 처리방침, 영상정보처리기기, 보호위원회 …), else the shortest canonical noun phrase in the text (분쟁조정, 집단분쟁조정, 과징금, 배상금, 배상신청, 위원, 기본계획, 인증 …). No conditions, no verbs.\n\n`obj_class`\n| class | 뜻 |\n|---|---|\n| personal_data | 개인정보와 그 하위 유형 (가명정보, 고유식별정보, 민감정보, 영상) |\n| record | 문서·계획·방침·보고서·신청서·결정서·파일 |\n| body | 기관·위원회·직위·위원 (organization 의 대상) |\n| proceeding | 신청·사건·조정·소송·심의·재심 |\n| money | 과징금·배상금·가산금·비용·이자 |\n| measure | 감독·집행 처분 (명령, 권고, 인증, 평가, 조사) |\n| right | 권리·청구권 자체 (열람권, 전송요구) |\n| rule | 법령·규정·적용 관계 (scope, delegation, definition) |\n| act | 그 밖의 행위 자체 (영상 촬영, 영업양도, 결합) |\n\n## 5. Scores\n\nEach axis: top-1, optional runner-up, scores [s1, s2] (0–1, not summing to 1). ambiguous = margin < 0.2 or s1 < 0.5 (same as now). Omit runner-up when sure.\n\nCompact answer per norm (pipeline schema, alongside the existing fields):\n`{\"slot\":\"N3\",\"kind\":\"obligation\",\"k2\":…,\"ks\":[…],\"role\":\"procedure\",\"r2\":\"conduct\",\"rs\":[0.7,0.5],\"to\":[\"개인정보처리자\"],\"to_class\":\"private_entity\",\"obj\":\"개인정보\",\"obj_class\":\"personal_data\", …}`\nAddressee/object runner-ups only when the text is truly ambiguous (`to2`, `obj2`).\n\nExpanded (irfmt): `role`, `role_score`, `addressee`, `addressee_class`, `object`, `object_class`.\n\n## 6. Aggregation (derived categories)\n\n- role → v2 category group: purpose, principle, definition, scope → same; establishment, composition, competence → organization; conduct, entitlement, liability → substantive; procedure, supervision, sanction_criminal, sanction_admin, transitional, effective_date → same; delegation → not counted; other → other.\n- Paragraph category = the group with the most norms in the paragraph (ties → the paragraph's first norm). Only delegation → the group of what it delegates (from object), else other.\n- Article category = same rule over the article's norms; the article also keeps a **role profile** (counts per role) and the paragraph categories. Deleted article/paragraph → deleted.\n- Mixed articles show up as a profile with several groups instead of one forced label; `category_parts` (gold, 2026-12-09) becomes the derived paragraph categories.\n\n## 7. Mapping from current gold\n\n- Seed role from the paragraph's `category_parts` / article category and the norm kind: organization + constitutive \"둔다\" → establishment; organization + 구성·임기·자격·신분 → composition; organization + power (소관 사무, 수행) → competence; substantive + right/\"요구할 수 있다\" by 정보주체 → entitlement; substantive + 배상/구상 → liability; substantive otherwise → conduct; delegation kind → delegation. Every seed is then reviewed by hand.\n- addressee from `subj` by the normalization above; object from `act` / defined terms.\n\n## 8. Scoring\n\nPer-slot accuracy (strict + lenient) for role, kind, to_class, obj_class; exact-match (after normalization) F1 for `to` and `obj`; derived article/paragraph category accuracy as before.\n";
 const CONVENTIONS_BUILTIN = "## Labeling conventions (where the prompt is silent) / 라벨 규칙\n\nThese are the choices that decide `kind`. The prompt does not state most of them yet; aligning it would raise agreement.\n\n1. **Multi-clause sentence** (one slot, several predicates): kind of the sentence-final predicate; the other modality goes into `issues` (\"복합: …\").\n2. **\"~할 수 있다\"**: `power` when the subject is a public body or office holder acting in office (보호위원회, 위원장, 법원, 심의회, 국가·지자체 as public authority); `permission` for private parties (개인정보처리자, 정보주체, 당사자, 단체). `right` only for \"권리를 가진다\".\n3. **Declarative \"~한다\" by an organ**: competence or role (수행한다, 대표한다, 총괄한다, 심의·처리한다) → `power`; a mandated act (매년 수립한다, 공개한다, 각하한다, 배상한다, 징수한다) → `obligation`.\n4. **Automatic legal effect** (제척된다, 직무를 대행한다, ~가 된다, 유효기간은 3년으로 한다, 효력을 잃는다, 적용하지 아니한다, 산입하지 아니한다, 입증책임을 부담한다), and setting up bodies (\"둔다\") → `constitutive`.\n5. `declaration` only for purpose clauses and pure principles (목적으로 한다, 독립적으로 직무를 수행한다).\n6. **과징금 / 몰수·추징**: `sanction` with `pen` and `viol`, category `sanction_admin` / `sanction_criminal`.\n7. **\"…입증하지 아니하면 책임을 면할 수 없다\"** (burden shift) → `presumption`, rebuttal in `exc`.\n8. Sentence-final obligation forms the slot hints miss: \"빼야 한다\", \"포함되어야 한다\", \"안 된다\" (= prohibition).\n9. Category for an article mixing many kinds: the article's purpose in the law's structure (procedure chapter → `procedure`, committee set-up → `organization`), not the majority kind.";
 const KINDS = ['obligation','prohibition','permission','right','power','constitutive','declaration','delegation','sanction','definition','deeming','presumption','mutatis'];
 const KIND_KEYS = ['1','2','3','4','5','6','7','8','9','0','-','=','\\'];
@@ -128,7 +133,7 @@ const KIND_KO = { obligation:'의무', prohibition:'금지', permission:'허용'
       const s1 = +r.cs[0] || 0, s2 = +r.cs[1] || 0;
       sc = { scores: [s1, s2], ambiguous: s1 - s2 < AMBIG_MARGIN || s1 < AMBIG_TOP, alt: r.cat2 && r.cat2 !== cat ? r.cat2 : undefined };
     }
-    return { cat, v1, alt: sc?.alt || null, scores: sc?.scores || null, ambiguous: !!sc?.ambiguous };
+    return { cat, v1, alt: sc?.alt || null, scores: sc?.scores || null, ambiguous: !!sc?.ambiguous, derived: !!r.category_derived };
   }
 
   const escC = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -140,7 +145,7 @@ const KIND_KO = { obligation:'의무', prohibition:'금지', permission:'허용'
     const m = CAT_V2[info.cat] || [info.cat, '', '#a0aec0'];
     const sc = info.scores ? ` ${info.scores[0].toFixed(2)}${info.alt ? ` / ${info.alt} ${info.scores[1].toFixed(2)}` : ''}` : '';
     const tip = [`category 분류: ${catLabel(info.cat)}`, info.scores ? `score${sc}` : '', info.ambiguous ? `ambiguous 애매 (runner-up 차순위: ${info.alt ? catLabel(info.alt) : '?'})` : '',
-      info.v1 ? `converted from v1 "${info.v1}" (v1 값 자동 변환)` : ''].filter(Boolean).join('\n');
+      info.v1 ? `converted from v1 "${info.v1}" (v1 값 자동 변환)` : '', info.derived ? 'derived from norm roles (규범 역할에서 집계)' : ''].filter(Boolean).join('\n');
     const text = opts.short ? m[1] : `${m[0]} ${m[1]}`;
     let html = `<span class="badge cat${info.ambiguous ? ' amb' : ''}" style="color:${m[2]};border-color:${m[2]}" title="${escC(tip)}">${escC(text)}${info.ambiguous ? ' ?' : ''}</span>`;
     if (!opts.short && info.ambiguous && info.alt) html += ` <span class="cat-alt" title="runner-up 차순위">≈ ${escC(catLabel(info.alt))}</span>`;
@@ -148,7 +153,114 @@ const KIND_KO = { obligation:'의무', prohibition:'금지', permission:'허용'
     return html;
   }
 
-  Object.assign(g, { CAT_V2, convertV1, catInfo, catBadge, catLabel });
+
+  // ---------- v3 norm-level axes (gold/norm_axes.md; lawlean/categories.py ROLES / TO_CLASSES / OBJ_CLASSES) ----------
+  const ROLES = {
+    purpose: ['purpose', '목적', '#2b6cb0'], principle: ['principle', '원칙·책무', '#3182ce'], definition: ['definition', '정의', '#2c7a7b'],
+    scope: ['scope', '적용범위', '#4a5568'], establishment: ['establishment', '설치', '#553c9a'], composition: ['composition', '구성', '#6b46c1'],
+    competence: ['competence', '권한·소관', '#805ad5'], conduct: ['conduct', '행위규범', '#2f855a'], entitlement: ['entitlement', '권리', '#38a169'],
+    liability: ['liability', '배상·책임', '#276749'], procedure: ['procedure', '절차', '#c05621'], supervision: ['supervision', '감독', '#975a16'],
+    sanction_criminal: ['criminal sanction', '벌칙', '#c53030'], sanction_admin: ['admin sanction', '과태료·과징금', '#b83280'],
+    delegation: ['delegation', '위임', '#718096'], transitional: ['transitional', '경과조치', '#718096'], effective_date: ['effective date', '시행일', '#718096'],
+    other: ['other', '그 밖', '#a0aec0'],
+  };
+  const TO_CLASSES = {
+    state: '국가·지자체', agency: '행정기관·위원회', official: '공무원·위원 개인', court: '법원', constitutional: '헌법기관',
+    designated: '지정 기관', private_entity: '사적 주체(사업자 측)', individual: '개인(권리 주체 측)', anyone: '누구든지',
+    rulemaker: '하위법령 제정권자', mixed: '혼합', none: '수범자 없음',
+  };
+  const OBJ_CLASSES = {
+    personal_data: '개인정보', record: '문서·계획·파일', body: '기관·직위', proceeding: '절차·사건', money: '금전',
+    measure: '감독·집행 처분', right: '권리', rule: '법령·적용관계', act: '그 밖의 행위',
+  };
+  const ROLE_GROUP = { purpose: 'purpose', principle: 'principle', definition: 'definition', scope: 'scope',
+    establishment: 'organization', composition: 'organization', competence: 'organization', conduct: 'substantive', entitlement: 'substantive',
+    liability: 'substantive', procedure: 'procedure', supervision: 'supervision', sanction_criminal: 'sanction_criminal',
+    sanction_admin: 'sanction_admin', transitional: 'transitional', effective_date: 'effective_date', other: 'other', delegation: null };
+  const OBJ_GROUP = { proceeding: 'procedure', record: 'procedure', body: 'organization', money: 'sanction_admin', measure: 'supervision',
+    rule: 'scope', personal_data: 'substantive', right: 'substantive', act: 'substantive' };
+
+  const score = (label, alt, sc) => {
+    // expanded {scores, ambiguous, alt} or compact (alt, [s1, s2]) → {alt, scores, ambiguous}
+    if (sc && !Array.isArray(sc)) return { alt: sc.alt || null, scores: sc.scores || null, ambiguous: !!sc.ambiguous };
+    if (Array.isArray(sc) && sc.length) {
+      const s1 = +sc[0] || 0, s2 = +sc[1] || 0;
+      return { alt: alt && alt !== label ? alt : null, scores: [s1, s2], ambiguous: s1 - s2 < AMBIG_MARGIN || s1 < AMBIG_TOP };
+    }
+    return { alt: alt && alt !== label ? alt : null, scores: null, ambiguous: false };
+  };
+  const list = (x) => (Array.isArray(x) ? x : x ? [x] : []);
+
+  // One norm (compact or expanded) → axes, or null when it has no role.
+  function normAxes(n) {
+    if (!n || !n.role) return null;
+    const rs = score(n.role, n.r2, n.role_score || n.rs);
+    return { role: n.role, roleAlt: rs.alt, roleScores: rs.scores, roleAmb: rs.ambiguous,
+      to: list(n.addressee ?? n.to), toAlt: list(n.addressee_alt ?? n.to2), toClass: n.addressee_class ?? n.to_class ?? '',
+      obj: n.object ?? n.obj ?? '', objAlt: n.object_alt ?? n.obj2 ?? '', objClass: n.object_class ?? n.obj_class ?? '' };
+  }
+
+  // Port of categories.derive_categories (norm_axes.md §6). norms: [{role, object_class|obj_class, source}]
+  function groupOf(norms) {
+    const counted = norms.map((n) => ROLE_GROUP[n.role] === undefined ? 'other' : ROLE_GROUP[n.role]).filter(Boolean);
+    if (!counted.length) { for (const n of norms) { const gg = OBJ_GROUP[n.object_class ?? n.obj_class]; if (gg) return gg; } return 'other'; }
+    const cnt = (x) => counted.filter((y) => y === x).length;
+    const best = Math.max(...counted.map(cnt));
+    return counted.find((x) => cnt(x) === best);
+  }
+  function paragraphOf(uid, art) {
+    const rest = uid.slice(art.length).replace(/^\./, ''); const first = rest ? rest.split('.')[0] : '';
+    return first.startsWith('P') ? `${art}.${first}` : art;
+  }
+  function deriveCategories(art, norms, sourceOf = (n) => n.source) {
+    const w = (norms || []).filter((n) => n && n.role);
+    if (!w.length) return null;
+    const paras = new Map(), profile = {};
+    for (const n of w) {
+      const p = paragraphOf(sourceOf(n) || art, art);
+      if (!paras.has(p)) paras.set(p, []); paras.get(p).push(n);
+      profile[n.role] = (profile[n.role] || 0) + 1;
+    }
+    const parts = [...paras].filter(([p]) => p !== art).map(([p, ns]) => ({ units: [p], category: groupOf(ns), derived: true }));
+    return { category: groupOf(w), role_profile: profile, category_parts: parts.length > 1 ? parts : [] };
+  }
+
+  // Per-paragraph categories from a stored result: expanded category_parts or compact parts (short "P1" names).
+  function partsOf(r, art) {
+    const ps = r?.category_parts || r?.parts || [];
+    return ps.filter((p) => p && p.category).map((p) => ({
+      units: (p.units || []).map((u) => (u.startsWith(art) ? u : `${art}.${u}`)), derived: !!p.derived,
+      info: { cat: CAT_V2[p.category] ? p.category : convertV1(p.category), ...(() => { const sc = score(p.category, p.cat2, p.category_score || p.cs); return { alt: sc.alt, scores: sc.scores, ambiguous: sc.ambiguous }; })(), v1: null } }));
+  }
+
+  const roleLabel = (r) => (ROLES[r] ? `${ROLES[r][0]} ${ROLES[r][1]}` : r);
+  function roleBadge(ax, opts = {}) {
+    if (!ax) return '';
+    const m = ROLES[ax.role] || [ax.role, '', '#a0aec0'];
+    const tip = [`role 역할: ${roleLabel(ax.role)}`, ax.roleScores ? `score ${ax.roleScores[0]}${ax.roleAlt ? ` / ${ax.roleAlt} ${ax.roleScores[1]}` : ''}` : '',
+      ax.roleAmb ? `ambiguous 애매 (runner-up 차순위: ${ax.roleAlt ? roleLabel(ax.roleAlt) : '?'})` : ''].filter(Boolean).join('\n');
+    let h = `<span class="badge cat${ax.roleAmb ? ' amb' : ''}" style="color:${m[2]};border-color:${m[2]}" title="${escC(tip)}">${escC(opts.short ? m[1] : `${m[0]} ${m[1]}`)}${ax.roleAmb ? ' ?' : ''}</span>`;
+    if (!opts.short && ax.roleAmb && ax.roleAlt) h += ` <span class="cat-alt">≈ ${escC(roleLabel(ax.roleAlt))}</span>`;
+    return h;
+  }
+  const clsLabel = (tbl, c) => (c ? `${c}${tbl[c] ? ' ' + tbl[c] : ''}` : '');
+  // "개인정보처리자 · private_entity 사적 주체" (+ alt)
+  function addresseeHtml(ax) {
+    if (!ax) return '';
+    const who = ax.to.length ? ax.to.join(', ') : '–';
+    return `${escC(who)}${ax.toClass ? ` <span class="badge" title="addressee class 수범자 분류">${escC(clsLabel(TO_CLASSES, ax.toClass))}</span>` : ''}${ax.toAlt.length ? ` <span class="cat-alt" title="alternative reading 다른 해석">≈ ${escC(ax.toAlt.join(', '))}</span>` : ''}`;
+  }
+  function objectHtml(ax) {
+    if (!ax) return '';
+    return `${escC(ax.obj || '–')}${ax.objClass ? ` <span class="badge" title="object class 대상 분류">${escC(clsLabel(OBJ_CLASSES, ax.objClass))}</span>` : ''}${ax.objAlt ? ` <span class="cat-alt" title="alternative reading 다른 해석">≈ ${escC(ax.objAlt)}</span>` : ''}`;
+  }
+  // role profile: {role: n} → chips sorted by count
+  function profileHtml(profile) {
+    if (!profile) return '';
+    return Object.entries(profile).sort((a, b) => b[1] - a[1]).map(([r, n]) => `${roleBadge({ role: r }, { short: true })}<small>×${n}</small>`).join(' ');
+  }
+
+  Object.assign(g, { CAT_V2, convertV1, catInfo, catBadge, catLabel, ROLES, TO_CLASSES, OBJ_CLASSES, normAxes, deriveCategories, partsOf, roleBadge, roleLabel, addresseeHtml, objectHtml, profileHtml, clsLabel });
 })(typeof window !== 'undefined' ? window : globalThis);
 const CATEGORIES = Object.keys(CAT_V2);
 const CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳', MOK = '가나다라마바사아자차카타파하';
@@ -166,7 +278,7 @@ const S = {
   models: [],    // {name, label, task, byKey}
   units: new Map(), unitOrder: [],
   implicit: new Map(), // unit uid -> [{term, candidates}]  (03g, candidates only)
-  conventions: CONVENTIONS_BUILTIN,
+  conventions: CONVENTIONS_BUILTIN, axesHelp: AXES_BUILTIN,
   items: [],     // {task, key}
   saved: {},     // 'task|key' -> {draft, reviewer, reviewed_at}   (this session + restored)
   focus: 0, showHelp: false, filter: 'unreviewed', cur: null, draft: null, orig: null, armed: false,
@@ -191,7 +303,7 @@ function modelTask(res) {
   if (res.category) return 'classify';
   return null;
 }
-const normNorm = (n) => n && typeof n === 'object' ? { slot: n.slot || '', kind: n.kind || '', subj: n.subj ?? n.subject?.text ?? '', act: n.act ?? n.action?.text ?? '' } : null;
+const normNorm = (n) => n && typeof n === 'object' ? { slot: n.slot || '', kind: n.kind || '', subj: n.subj ?? n.subject?.text ?? '', act: n.act ?? n.action?.text ?? '', ax: normAxes(n) } : null;
 
 function neededArticles() {
   const s = new Set();
@@ -202,6 +314,7 @@ function neededArticles() {
 async function loadFile(file) {
   if (file.name.endsWith('.md')) {
     const t = await file.text();
+    if (/Norm-level axes/.test(t)) { S.axesHelp = t; return `${file.name}: norm axes help loaded (규범 축 설명)`; }
     const m = t.match(/## Labeling conventions[\s\S]*?(?=\n## |$)/);
     if (m) { S.conventions = m[0]; return `${file.name}: conventions loaded`; }
     return `${file.name}: no "Labeling conventions" section`;
@@ -289,14 +402,28 @@ function draftFrom(task, key) {
   if (compact) {
     const a = compact.answer;
     return { category: catNorm(a.category, key), ot: clone(a.ot || []), note: compact.note || '',
-      norms: a.norms.map((n) => ({ slot: n.slot, kind: n.kind, subj: n.subj || '', act: n.act || '', refs: clone(n.refs || []), issues_: n.issues_ || '', cond: n.cond, exc: n.exc, pen: n.pen, viol: n.viol, time: n.time })) };
+      norms: a.norms.map((n) => ({ slot: n.slot, kind: n.kind, subj: n.subj || '', act: n.act || '', refs: clone(n.refs || []), issues_: n.issues_ || '', ...axesDraft(n), cond: n.cond, exc: n.exc, pen: n.pen, viol: n.viol, time: n.time })) };
   }
   if (exp) {
     const ir = exp.gold.ir;
     return { category: catNorm(exp.gold.category, key), ot: clone(ir.open_texture || []), note: exp.note || '',
-      norms: ir.norms.map((n) => ({ slot: n.slot, kind: n.kind, subj: n.subject?.text || '', act: n.action?.text || '', refs: clone(n.refs || []), issues_: '', cond: n.conditions, exc: n.exceptions })) };
+      norms: ir.norms.map((n) => ({ slot: n.slot, kind: n.kind, subj: n.subject?.text || '', act: n.action?.text || '', refs: clone(n.refs || []), issues_: '', ...axesDraft(n), cond: n.conditions, exc: n.exceptions })) };
   }
   return { category: cls?.gold?.category ? catNorm(cls.gold.category, key) : '', ot: clone(cls?.gold?.open_texture || []), note: cls?.note || '', norms: [] };
+}
+// editable axes of one norm (compact or expanded) → draft fields
+function axesDraft(n) {
+  const ax = normAxes(n);
+  return { role: ax?.role || '', to: ax?.to || [], to_class: ax?.toClass || '', obj: ax?.obj || '', obj_class: ax?.objClass || '' };
+}
+// the gold label's own axis scores for a slot (runner-up, ambiguous)
+function goldAxes(key, slot) {
+  for (const g of S.gold) for (const r of g.rows) if (r.key === key) {
+    const ns = g.kind === 'compact' ? r.answer?.norms : r.gold?.ir?.norms;
+    const n = (ns || []).find((x) => x.slot === slot);
+    if (n) return normAxes(n);
+  }
+  return null;
 }
 function artTitle(key) { return S.units.get(artOf(key))?.title || ''; }
 const catNorm = (c, key) => (CAT_V2[c] ? c : convertV1(c, artTitle(key)));
@@ -311,12 +438,57 @@ function goldCatInfo(task, key) {
 // model output → category info (any shape; v1 converted)
 const modelCat = (r, key) => catInfo(r, artTitle(key));
 
+// per-norm axes form: role, addressee (+class), object (+class); gold scores and model chips alongside
+function axesForm(n, i, ms, key) {
+  const ga = goldAxes(key, n.slot);
+  const gnote = ga && (ga.roleScores || ga.roleAmb) ? ` <span class="muted" style="font-size:11px" title="gold label scores">${ga.roleAmb ? '<b>?</b> ' : ''}${ga.roleScores ? ga.roleScores.join(' / ') : ''}${ga.roleAlt ? ' ≈ ' + esc(roleLabel(ga.roleAlt)) : ''}</span>` : '';
+  const mine = (m) => (m.byKey[key].norms || []).map(normNorm).find((y) => y && y.slot === n.slot)?.ax;
+  const rchips = ms.filter((m) => m.task === 'ir').map((m) => [m, mine(m)]).filter(([, a]) => a).map(([m, a]) =>
+    `<span class="mchip ${a.role === n.role ? '' : 'diff'}${a.roleAmb ? ' amb' : ''}" data-i="${i}" data-role="${esc(a.role)}" title="${esc(m.name)}\nto: ${esc(a.to.join(', '))} [${esc(a.toClass)}]\nobj: ${esc(a.obj)} [${esc(a.objClass)}]${a.roleAlt ? `\nrunner-up: ${esc(a.roleAlt)}` : ''}">${esc(m.label)}: ${esc(ROLES[a.role]?.[1] || a.role)}${a.roleAmb ? '?' : ''}</span>`).join(' ');
+  const opt = (tbl, v, lab) => Object.keys(tbl).map((k) => `<option value="${k}" ${k === v ? 'selected' : ''}>${esc(lab(k))}</option>`).join('');
+  return `<div class="slot-f axes"><label>role</label><select class="ax" data-i="${i}" data-f="role"><option value="">— role 역할</option>${opt(ROLES, n.role, roleLabel)}</select>${gnote} ${rchips}</div>
+        <div class="slot-f axes"><label>to</label><input class="ax" data-i="${i}" data-f="to" value="${esc(n.to.join(', '))}" placeholder="addressee 수범자 (comma-separated, - = none)"><select class="ax" data-i="${i}" data-f="to_class"><option value="">— class</option>${opt(TO_CLASSES, n.to_class, (k) => clsLabel(TO_CLASSES, k))}</select></div>
+        <div class="slot-f axes"><label>obj</label><input class="ax" data-i="${i}" data-f="obj" value="${esc(n.obj)}" placeholder="object 대상"><select class="ax" data-i="${i}" data-f="obj_class"><option value="">— class</option>${opt(OBJ_CLASSES, n.obj_class, (k) => clsLabel(OBJ_CLASSES, k))}</select></div>`;
+}
+function slotChipText(i) {
+  const n = S.draft.norms?.[i]; if (!n) return 'N' + (i + 1);
+  return `${n.slot} ${n.kind}${n.role ? ' · ' + (ROLES[n.role]?.[1] || n.role) : ''}`;
+}
+// live derived categories from the draft roles (norm_axes.md §6)
+function refreshDerived() {
+  const box = $('#derived'); if (!box || !S.draft?.norms) return;
+  const art = artOf(S.cur.key);
+  const der = deriveCategories(art, S.draft.norms.map((n, i) => ({ role: n.role, object_class: n.obj_class, source: slotUnit(i) })));
+  for (const el of document.querySelectorAll('.pcat')) el.innerHTML = '';
+  for (const [i] of S.draft.norms.entries()) { const c = document.querySelector(`.slotchip[data-i="${i}"]`); if (c) c.textContent = slotChipText(i); }
+  if (!der) { box.innerHTML = ''; return; }
+  for (const p of der.category_parts) for (const u of p.units) { const el = document.querySelector(`.pcat[data-p="${CSS.escape(u)}"]`); if (el) el.innerHTML = catBadge({ cat: p.category }, { short: true }); }
+  const missing = S.draft.norms.filter((n) => !n.role).length;
+  box.innerHTML = `<div class="row"><label>Derived 집계</label>${catBadge({ cat: der.category, derived: true })}
+    ${der.category !== S.draft.category ? `<button id="usederived" title="set the category to the derived one">use 적용</button>` : ''}
+    <span class="muted" style="font-size:12px">${profileHtml(der.role_profile)}${der.category_parts.length ? ' · ' + der.category_parts.map((p) => esc(mark(p.units[0])) + ' ' + esc(CAT_V2[p.category]?.[1] || p.category)).join(', ') : ''}${missing ? ` · ${missing} norm(s) without role 역할 미지정` : ''}</span></div>`;
+  const b = $('#usederived'); if (b) b.onclick = () => { S.draft.category = der.category; $('#cat').value = der.category; refreshDirty(); refreshDerived(); };
+}
+
 function slotsOf(key) {
   for (const g of S.gold) for (const r of g.rows) if (r.key === key && r.gold?.slots) return r.gold.slots;
   for (const g of S.gold) for (const r of g.rows) if (r.key === key && r.gold?.ir?.norms) return r.gold.ir.norms.map((n) => n.source);
   return [];
 }
 
+// write the axes of a draft norm into a compact norm. A changed role keeps the old one as runner-up (r2) and drops the scores.
+function axesCompact(n, dn) {
+  if (!dn.role) { for (const k of ['role', 'r2', 'rs', 'to', 'to2', 'to_class', 'obj', 'obj2', 'obj_class']) delete n[k]; return; }
+  if (n.role && n.role !== dn.role) { n.r2 = n.role; delete n.rs; }
+  if (n.r2 === dn.role) delete n.r2;
+  n.role = dn.role; n.to = dn.to; n.to_class = dn.to_class; n.obj = dn.obj; n.obj_class = dn.obj_class;
+}
+function axesExpanded(n, dn) {
+  if (!dn.role) { for (const k of ['role', 'role_score', 'addressee', 'addressee_alt', 'addressee_class', 'object', 'object_alt', 'object_class']) delete n[k]; return; }
+  if (n.role && n.role !== dn.role) n.role_score = { alt: n.role };
+  if (n.role_score?.alt === dn.role) delete n.role_score;
+  n.role = dn.role; n.addressee = dn.to; n.addressee_class = dn.to_class; n.object = dn.obj; n.object_class = dn.obj_class;
+}
 // set category on an expanded object; a changed label drops the old scores, keeping the old top-1 as runner-up
 function catExp(o, c) {
   if (o.category === c) return;
@@ -350,6 +522,7 @@ function applyDraft(file, row, task, sv) {
       n.kind = dn.kind; n.subj = dn.subj; n.act = dn.act;
       if (dn.refs.length) n.refs = dn.refs; else delete n.refs;
       if (dn.issues_) n.issues_ = dn.issues_; else delete n.issues_;
+      axesCompact(n, dn);
     }
     return Object.assign(out, { note: d.note }, meta);
   }
@@ -360,7 +533,8 @@ function applyDraft(file, row, task, sv) {
   const g = out.gold;
   catExp(g, d.category); if (g.ir) {
     catExp(g.ir, d.category); g.ir.open_texture = d.ot;
-    for (const n of g.ir.norms) { const c = d.norms.find((x) => x.slot === n.slot); if (!c) continue; n.kind = c.kind; n.subject = { text: c.subj }; n.action = { text: c.act }; n.refs = c.refs; }
+    for (const n of g.ir.norms) { const c = d.norms.find((x) => x.slot === n.slot); if (!c) continue; n.kind = c.kind; n.subject = { text: c.subj }; n.action = { text: c.act }; n.refs = c.refs; axesExpanded(n, c); }
+    if (d.norms.some((x) => x.role)) g.norm_roles = g.ir.norms.map((n) => n.role || '').sort();
     g.norm_kinds = g.ir.norms.map((n) => n.kind).sort();
     const ids = new Set();
     for (const n of g.ir.norms) { for (const r of n.refs || []) ids.add(artOf(r)); for (const c of [...(n.conditions || []), ...(n.exceptions || [])]) for (const r of c.refs || []) ids.add(artOf(r)); }
@@ -465,7 +639,7 @@ function viewList() {
       const mc = modelCat(r, it.key)?.cat;
       if (m.task === 'classify') return mc && mc !== d.category ? 1 : 0;
       const mn = (r.norms || []).map(normNorm);
-      return d.norms.filter((n) => { const x = mn.find((y) => y && y.slot === n.slot); return !x || x.kind !== n.kind; }).length + (mc && mc !== d.category ? 1 : 0);
+      return d.norms.filter((n) => { const x = mn.find((y) => y && y.slot === n.slot); return !x || x.kind !== n.kind || (n.role && x.ax && x.ax.role !== n.role); }).length + (mc && mc !== d.category ? 1 : 0);
     }));
   };
   const f = S.filter;
@@ -524,8 +698,8 @@ function render() {
     const d0 = art.split('.').length;
     for (const u of units) {
       if (u.uid === art && !u.text && !byUnit[u.uid]) continue;
-      const chips = (byUnit[u.uid] || []).map((i) => `<span class="slotchip ${i === S.focus ? 'on' : ''}" data-i="${i}">${esc(d.norms?.[i]?.slot || 'N' + (i + 1))}${d.norms?.[i] ? ' ' + esc(d.norms[i].kind) : ''}</span>`).join('');
-      text += `<div class="node d${Math.min(u.uid.split('.').length - d0, 4)} ${byUnit[u.uid]?.includes(S.focus) ? 'sel' : ''}" data-uid="${esc(u.uid)}">${chips ? `<span class="chips">${chips}</span>` : ''}<span class="mk">${esc(mark(u.uid))}</span><span>${esc(u.text)}</span></div>`;
+      const chips = (byUnit[u.uid] || []).map((i) => `<span class="slotchip ${i === S.focus ? 'on' : ''}" data-i="${i}">${esc(slotChipText(i))}</span>`).join('');
+      text += `<div class="node d${Math.min(u.uid.split('.').length - d0, 4)} ${byUnit[u.uid]?.includes(S.focus) ? 'sel' : ''}" data-uid="${esc(u.uid)}">${chips ? `<span class="chips">${chips}</span>` : ''}<span class="mk">${esc(mark(u.uid))}</span><span>${esc(u.text)} <span class="pcat" data-p="${esc(u.uid)}"></span></span></div>`;
     }
   }
   text += implicitHtml(art);
@@ -535,7 +709,7 @@ function render() {
     const mcats = ms.map((m) => [m, modelCat(m.byKey[key], key)]).filter(([, ci]) => ci).map(([m, ci]) => `<span class="mchip ${ci.cat === d.category ? '' : 'diff'}${ci.ambiguous ? ' amb' : ''}" data-cat="${esc(ci.cat)}" title="${esc(m.name)}${ci.v1 ? `\nv1 "${ci.v1}" converted` : ''}${ci.scores ? `\nscore ${ci.scores[0]}${ci.alt ? ` / ${ci.alt} ${ci.scores[1]}` : ''}` : ''}${ci.ambiguous ? '\nambiguous 애매' : ''}">${esc(m.label)}${m.task === 'classify' ? ' (classify)' : ''}: ${esc(catLabel(ci.cat))}${ci.ambiguous ? ' ?' : ''}${ci.alt && ci.ambiguous ? ` ≈ ${esc(ci.alt)}` : ''}</span>`).join(' ');
     const gci = goldCatInfo(task, key);
     const gnote = gci && (gci.scores || gci.v1) ? `<div class="row"><label></label><span class="muted" style="font-size:12px">gold label 정답 라벨: ${catBadge(gci)}${gci.scores ? ` <span class="mono">score ${gci.scores[0]} / ${gci.scores[1]}</span>` : ''}</span></div>` : '';
-    form += `<div class="row"><label>Category 분류</label><select id="cat">${CATEGORIES.map((c) => `<option value="${c}" ${c === d.category ? 'selected' : ''}>${esc(catLabel(c))}</option>`).join('')}</select> ${mcats}</div>${gnote}
+    form += `<div class="row"><label>Category 분류</label><select id="cat">${CATEGORIES.map((c) => `<option value="${c}" ${c === d.category ? 'selected' : ''}>${esc(catLabel(c))}</option>`).join('')}</select> ${mcats}</div>${gnote}<div id="derived"></div>
       <div class="row"><label>Open texture 불확정</label><input id="ot" value="${esc(d.ot.join(', '))}" placeholder="comma-separated"></div>`;
     d.norms.forEach((n, i) => {
       const u = slotUnit(i);
@@ -552,6 +726,7 @@ function render() {
         <div class="slot-f"><label>act</label><textarea class="f" data-i="${i}" data-f="act" rows="2">${esc(n.act)}</textarea></div>
         <div class="slot-f"><label>refs</label><input class="f mono" data-i="${i}" data-f="refs" value="${esc(n.refs.join(' '))}" placeholder="unit IDs, space-separated"></div>
         <div class="slot-f"><label>note</label><input class="f" data-i="${i}" data-f="issues_" value="${esc(n.issues_)}" placeholder="e.g. 복합: obligation(…)"></div>
+        ${axesForm(n, i, ms, key)}
         ${extra ? `<div class="snip">${esc(extra)} <span class="muted">(read-only)</span></div>` : ''}</div>`;
     });
   } else {
@@ -567,8 +742,9 @@ function render() {
     <div class="row"><button id="accept" class="primary">Accept &amp; next <kbd>a</kbd></button><button id="save">Save <kbd>Ctrl+S</kbd></button><button id="reset">Reset</button><button id="helpb">Conventions <kbd>?</kbd></button></div>
     <div id="msg" class="muted"></div>`;
   const help = `<div class="help" id="help" ${S.showHelp ? '' : 'hidden'}><b>Keys · 단축키</b>
-    <p><kbd>j</kbd>/<kbd>k</kbd> next/prev slot · ${task === 'refcheck' ? '<kbd>b</kbd> toggle broken' : KINDS.map((k, j) => `<kbd>${esc(KIND_KEYS[j])}</kbd> ${k}`).join(' · ')} · <kbd>e</kbd> edit field · <kbd>Esc</kbd> leave field · <kbd>a</kbd> accept and go to the next unreviewed · <kbd>Ctrl+S</kbd> save · <kbd>[</kbd>/<kbd>]</kbd> prev/next item · click a model chip to copy its kind</p>
-    <b>Conventions · 라벨 규칙</b>${mdLite(S.conventions)}</div>`;
+    <p><kbd>j</kbd>/<kbd>k</kbd> next/prev slot · ${task === 'refcheck' ? '<kbd>b</kbd> toggle broken' : KINDS.map((k, j) => `<kbd>${esc(KIND_KEYS[j])}</kbd> ${k}`).join(' · ')} · <kbd>e</kbd> edit field · <kbd>r</kbd> role field · <kbd>Esc</kbd> leave field · <kbd>a</kbd> accept and go to the next unreviewed · <kbd>Ctrl+S</kbd> save · <kbd>[</kbd>/<kbd>]</kbd> prev/next item · click a model chip to copy its kind</p>
+    <b>Conventions · 라벨 규칙</b>${mdLite(S.conventions)}
+    <details><summary><b>Norm axes · 규범 축 (role, addressee, object)</b> <span class="muted">gold/norm_axes.md</span></summary><div class="axeshelp">${mdFull(S.axesHelp)}</div></details></div>`;
   $('#main').innerHTML = `<div class="sib"><span>${nb.prev ? `<kbd>[</kbd> <a href="#/r/${task}/${encodeURIComponent(nb.prev.key)}">◀ ${esc(nb.prev.key)}</a>` : ''}</span><a href="#/list">List · 목록 (${nb.pos}/${nb.total})</a><span>${nb.next ? `<a href="#/r/${task}/${encodeURIComponent(nb.next.key)}">${esc(nb.next.key)} ▶</a> <kbd>]</kbd>` : ''}</span></div>
     <h2 style="margin:4px 0">${esc(key)} <span class="muted">${task}</span> ${st} <span id="dirty" class="badge warn" ${dirty() ? '' : 'hidden'}>unsaved</span></h2>
     ${help}<div class="grid2"><div class="text">${text}</div><div>${form}</div></div>`;
@@ -576,6 +752,21 @@ function render() {
   document.querySelector('.slot.focus')?.scrollIntoView({ block: 'nearest' });
 }
 
+// small markdown → HTML for norm_axes.md (headings, tables, lists, paragraphs)
+function mdFull(t) {
+  const inl = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
+  const out = []; let tbl = null, ul = null;
+  const flush = () => { if (tbl) { out.push('<table>' + tbl.map((r, j) => '<tr>' + r.map((c) => j ? `<td>${inl(c)}</td>` : `<th>${inl(c)}</th>`).join('') + '</tr>').join('') + '</table>'); tbl = null; } if (ul) { out.push('<ul>' + ul.map((x) => `<li>${inl(x)}</li>`).join('') + '</ul>'); ul = null; } };
+  for (const line of (t || '').split('\n')) {
+    if (/^\|/.test(line)) { if (/^\|[-| ]+\|$/.test(line)) continue; (tbl ||= []).push(line.replace(/^\||\|$/g, '').split('|').map((c) => c.trim())); continue; }
+    if (/^- /.test(line)) { if (tbl) flush(); (ul ||= []).push(line.slice(2)); continue; }
+    flush();
+    const h = line.match(/^(#{1,3}) (.*)/);
+    if (h) out.push(`<h4>${inl(h[2])}</h4>`); else if (line.trim()) out.push(`<p>${inl(line)}</p>`);
+  }
+  flush();
+  return out.join('');
+}
 function mdLite(t) {
   return esc(t || '').replace(/^## .*$/m, '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>')
     .split(/\n(?=\d+\. )|\n\n/).filter((p) => p.trim()).map((p) => `<p>${p.replace(/\n/g, ' ')}</p>`).join('');
@@ -597,7 +788,7 @@ function setKind(i, k) {
   S.draft.norms[i].kind = k;
   const s = document.querySelector(`.kind[data-i="${i}"]`); if (s) s.value = k;
   for (const c of document.querySelectorAll(`.mchip[data-i="${i}"]`)) c.classList.toggle('diff', c.dataset.kind !== k);
-  const chip = document.querySelector(`.slotchip[data-i="${i}"]`); if (chip) chip.textContent = `${S.draft.norms[i].slot} ${k}`;
+  const chip = document.querySelector(`.slotchip[data-i="${i}"]`); if (chip) chip.textContent = slotChipText(i);
   refreshDirty();
 }
 
@@ -615,6 +806,12 @@ function wire() {
       f.oninput = () => { const n = S.draft.norms[+f.dataset.i]; n[f.dataset.f] = f.dataset.f === 'refs' ? f.value.split(/[\s,]+/).filter(Boolean) : f.value; refreshDirty(); };
       f.onfocus = () => setFocus(+f.dataset.i);
     }
+    for (const f of document.querySelectorAll('.ax')) {
+      f.oninput = f.onchange = () => { const n = S.draft.norms[+f.dataset.i]; n[f.dataset.f] = f.dataset.f === 'to' ? f.value.split(',').map((x) => x.trim()).filter(Boolean) : f.value; refreshDirty(); if (f.tagName === 'SELECT') refreshDerived(); };
+      f.onfocus = () => setFocus(+f.dataset.i);
+    }
+    for (const c of document.querySelectorAll('.mchip[data-role]')) c.onclick = () => { const i = +c.dataset.i; S.draft.norms[i].role = c.dataset.role; document.querySelector(`.ax[data-i="${i}"][data-f="role"]`).value = c.dataset.role; refreshDirty(); refreshDerived(); };
+    refreshDerived();
     for (const c of document.querySelectorAll('.mchip[data-kind]')) c.onclick = () => { setFocus(+c.dataset.i); setKind(+c.dataset.i, c.dataset.kind); };
     for (const c of document.querySelectorAll('.mchip[data-cat]')) c.onclick = () => { S.draft.category = c.dataset.cat; $('#cat').value = c.dataset.cat; refreshDirty(); };
   } else {
@@ -664,6 +861,7 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === '[') go(nb.prev);
   else if (e.key === 'a') { e.preventDefault(); save(true); }
   else if (e.key === '?') { S.showHelp = !S.showHelp; $('#help').hidden = !S.showHelp; }
+  else if (e.key === 'r' && S.cur.task !== 'refcheck') { e.preventDefault(); document.querySelector(`.ax[data-i="${S.focus}"][data-f="role"]`)?.focus(); }
   else if (e.key === 'e') { e.preventDefault(); document.querySelector('.slot.focus textarea, .slot.focus input[data-f="target"]')?.focus(); }
   else if (S.cur.task !== 'refcheck' && KIND_KEYS.includes(e.key) && n) { e.preventDefault(); setKind(S.focus, KINDS[KIND_KEYS.indexOf(e.key)]); }
   else if (S.cur.task === 'refcheck' && e.key === 'b' && n) {
