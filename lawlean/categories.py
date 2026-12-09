@@ -35,3 +35,59 @@ def convert_v1(old: str, title: str = "", kinds: list[str] | None = None) -> str
             return "sanction_criminal"
         return "substantive"
     return old if old in CATEGORIES else "other"
+
+
+# ---------- v3: norm-level axes (gold/norm_axes.md, 2026-12-09) ----------
+ROLES = ["purpose", "principle", "definition", "scope", "establishment", "composition", "competence", "conduct",
+         "entitlement", "liability", "procedure", "supervision", "sanction_criminal", "sanction_admin", "delegation",
+         "transitional", "effective_date", "other"]
+TO_CLASSES = ["state", "agency", "official", "court", "constitutional", "designated", "private_entity", "individual",
+              "anyone", "rulemaker", "mixed", "none"]
+OBJ_CLASSES = ["personal_data", "record", "body", "proceeding", "money", "measure", "right", "rule", "act"]
+
+ROLE_GROUP = {"purpose": "purpose", "principle": "principle", "definition": "definition", "scope": "scope",
+              "establishment": "organization", "composition": "organization", "competence": "organization",
+              "conduct": "substantive", "entitlement": "substantive", "liability": "substantive",
+              "procedure": "procedure", "supervision": "supervision", "sanction_criminal": "sanction_criminal",
+              "sanction_admin": "sanction_admin", "transitional": "transitional", "effective_date": "effective_date",
+              "other": "other", "delegation": None}
+# a paragraph that only delegates takes the group of what it delegates (approximated from the object class)
+OBJ_GROUP = {"proceeding": "procedure", "record": "procedure", "body": "organization", "money": "sanction_admin",
+             "measure": "supervision", "rule": "scope", "personal_data": "substantive", "right": "substantive",
+             "act": "substantive"}
+
+
+def _group_of(norms: list[dict]) -> str:
+    groups = [ROLE_GROUP.get(n.get("role", ""), "other") for n in norms]
+    counted = [g for g in groups if g]
+    if not counted:  # delegation only
+        for n in norms:
+            g = OBJ_GROUP.get(n.get("object_class", ""))
+            if g:
+                return g
+        return "other"
+    best = max(counted.count(g) for g in set(counted))
+    return next(g for g in counted if counted.count(g) == best)  # tie → first norm's group
+
+
+def paragraph_of(uid: str, article: str) -> str:
+    rest = uid[len(article):].lstrip(".")
+    first = rest.split(".")[0] if rest else ""
+    return f"{article}.{first}" if first.startswith("P") else article
+
+
+def derive_categories(article: str, norms: list[dict]) -> dict:
+    """Article category, paragraph categories and role profile from per-norm roles (norm_axes.md §6).
+    규범의 role 로 조문·항 카테고리를 집계한다."""
+    with_role = [n for n in norms if isinstance(n, dict) and n.get("role")]
+    if not with_role:
+        return {}
+    paras: dict[str, list[dict]] = {}
+    for n in with_role:
+        paras.setdefault(paragraph_of(n.get("source") or article, article), []).append(n)
+    profile: dict[str, int] = {}
+    for n in with_role:
+        profile[n["role"]] = profile.get(n["role"], 0) + 1
+    parts = [{"units": [p], "category": _group_of(ns), "derived": True} for p, ns in paras.items() if p != article]
+    return {"category": _group_of(with_role), "role_profile": profile,
+            **({"category_parts": parts} if len(parts) > 1 else {})}

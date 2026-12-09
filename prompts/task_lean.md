@@ -14,6 +14,7 @@
   - `Delegated τ` 는 구조체: `{ src := "L…", instrument := "대통령령", what := "위임 사항 원문" }`. 값 자체는 `opaque` 상수로 따로 둔다.
   - `Sanction` 필드: `src`, `penalty : String`, `forViolationOf : List Uid`
 - 정의어는 `def «용어» : Pred := fun w x => …` 로, docstring 첫 줄에 `@[law "L011357.A2.I1"]` 처럼 정의 조문 ID 를 적는다. 한글 식별자는 반드시 «» 로 감싼다.
+- IR 의 규범 축을 쓴다: `subject` 는 `addressee`(정규화된 수범자 이름, 정의어 우선)로 만든 Pred (`«개인정보처리자»`). `addressee` 가 ["-"] 이면 수범자 없는 효과 규범이므로 `subject := fun _ _ => True`. 대상 `object` 는 act 안의 명사 Pred 이름으로 쓴다 (`«개인정보»`). `role` 과 `addressee_class` 는 주석 `-- role: conduct, to: private_entity` 로 남긴다 (검색·집계용).
 - 정의되지 않은 개념(primitive)은 `opaque «이름» : Pred` 로 선언하고 `primitives` 목록에 반드시 적는다. `axiom` 은 쓰지 않는다.
 - 규범 예:
 ```lean

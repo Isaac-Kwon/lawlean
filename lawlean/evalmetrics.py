@@ -192,6 +192,14 @@ def _f1(a: Counter, b: Counter) -> float:
     return 2 * p * r / (p + r) if p + r else 0.0
 
 
+def _as_list(x: Any) -> list:
+    return [x] if isinstance(x, str) and x else list(x or []) if isinstance(x, list) else []
+
+
+def _norm_name(x: str) -> str:
+    return "".join(str(x).split()).replace("ㆍ", "·")
+
+
 def _gold_amb(sc: dict) -> bool:
     """Gold label ambiguous: explicit flag, or its own scores [s1, s2] with margin < 0.2 / s1 < 0.5."""
     if not sc:
@@ -268,6 +276,24 @@ def score_gold(task: str, gold: dict, result: dict, key: str | None = None) -> d
                     amb_n += 1; amb_ok += ok
                 else:
                     conf_n += 1; conf_ok += ok
+            for axis, sc_key in (("role", "role_score"), ("addressee_class", None), ("object_class", None)):
+                pairs = [(g, full.get(g.get("slot")) or {}) for g in gn if g.get(axis)]
+                if not pairs:
+                    continue
+                st = sum(r.get(axis) == g[axis] for g, r in pairs)
+                le = sum(r.get(axis) == g[axis] or (sc_key and _gold_amb(g.get(sc_key) or {})
+                                                    and r.get(axis) == (g.get(sc_key) or {}).get("alt"))
+                         for g, r in pairs)
+                t2 = sum(r.get(axis) == g[axis] or (sc_key and (r.get(sc_key) or {}).get("alt") == g[axis]) for g, r in pairs)
+                s[f"slot_{axis}_acc"] = st / len(pairs)
+                s[f"slot_{axis}_acc_lenient"] = le / len(pairs)
+                if sc_key:
+                    s[f"slot_{axis}_top2"] = t2 / len(pairs)
+            for axis in ("addressee", "object"):  # exact match after normalization, F1 over the norms' names
+                gset = Counter(f"{g.get('slot')}|{_norm_name(x)}" for g in gn for x in _as_list(g.get(axis)))
+                mset = Counter(f"{n.get('slot')}|{_norm_name(x)}" for n in full.values() for x in _as_list(n.get(axis)))
+                if gset:
+                    s[f"{axis}_f1"] = _f1(gset, mset)
             s["slot_kind_top2"] = top2 / len(gn)
             s["slot_kind_acc_lenient"] = len_ok / len(gn)
             s["slot_kind_gold_ambiguous"] = g_amb / len(gn)

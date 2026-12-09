@@ -1,124 +1,19 @@
 {
  "type": "object",
  "required": [
-  "category",
-  "cs",
   "norms"
  ],
  "properties": {
-  "category": {
-   "type": "string",
-   "enum": [
-    "purpose",
-    "definition",
-    "principle",
-    "scope",
-    "substantive",
-    "procedure",
-    "organization",
-    "supervision",
-    "sanction_criminal",
-    "sanction_admin",
-    "transitional",
-    "effective_date",
-    "deleted",
-    "other"
-   ]
-  },
-  "cat2": {
-   "type": "string",
-   "enum": [
-    "purpose",
-    "definition",
-    "principle",
-    "scope",
-    "substantive",
-    "procedure",
-    "organization",
-    "supervision",
-    "sanction_criminal",
-    "sanction_admin",
-    "transitional",
-    "effective_date",
-    "deleted",
-    "other"
-   ]
-  },
-  "cs": {
-   "type": "array",
-   "items": {
-    "type": "number"
-   }
-  },
-  "parts": {
-   "type": "array",
-   "items": {
-    "type": "object",
-    "required": [
-     "units",
-     "category"
-    ],
-    "properties": {
-     "units": {
-      "type": "array",
-      "items": {
-       "type": "string"
-      }
-     },
-     "category": {
-      "type": "string",
-      "enum": [
-       "purpose",
-       "definition",
-       "principle",
-       "scope",
-       "substantive",
-       "procedure",
-       "organization",
-       "supervision",
-       "sanction_criminal",
-       "sanction_admin",
-       "transitional",
-       "effective_date",
-       "deleted",
-       "other"
-      ]
-     },
-     "cat2": {
-      "type": "string",
-      "enum": [
-       "purpose",
-       "definition",
-       "principle",
-       "scope",
-       "substantive",
-       "procedure",
-       "organization",
-       "supervision",
-       "sanction_criminal",
-       "sanction_admin",
-       "transitional",
-       "effective_date",
-       "deleted",
-       "other"
-      ]
-     },
-     "cs": {
-      "type": "array",
-      "items": {
-       "type": "number"
-      }
-     }
-    }
-   }
-  },
   "norms": {
    "type": "array",
    "items": {
     "type": "object",
     "required": [
      "slot",
-     "kind"
+     "kind",
+     "role",
+     "to_class",
+     "obj_class"
     ],
     "properties": {
      "slot": {
@@ -165,6 +60,107 @@
       "items": {
        "type": "number"
       }
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "purpose",
+       "principle",
+       "definition",
+       "scope",
+       "establishment",
+       "composition",
+       "competence",
+       "conduct",
+       "entitlement",
+       "liability",
+       "procedure",
+       "supervision",
+       "sanction_criminal",
+       "sanction_admin",
+       "delegation",
+       "transitional",
+       "effective_date",
+       "other"
+      ]
+     },
+     "r2": {
+      "type": "string",
+      "enum": [
+       "purpose",
+       "principle",
+       "definition",
+       "scope",
+       "establishment",
+       "composition",
+       "competence",
+       "conduct",
+       "entitlement",
+       "liability",
+       "procedure",
+       "supervision",
+       "sanction_criminal",
+       "sanction_admin",
+       "delegation",
+       "transitional",
+       "effective_date",
+       "other"
+      ]
+     },
+     "rs": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      }
+     },
+     "to": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "to2": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "to_class": {
+      "type": "string",
+      "enum": [
+       "state",
+       "agency",
+       "official",
+       "court",
+       "constitutional",
+       "designated",
+       "private_entity",
+       "individual",
+       "anyone",
+       "rulemaker",
+       "mixed",
+       "none"
+      ]
+     },
+     "obj": {
+      "type": "string"
+     },
+     "obj2": {
+      "type": "string"
+     },
+     "obj_class": {
+      "type": "string",
+      "enum": [
+       "personal_data",
+       "record",
+       "body",
+       "proceeding",
+       "money",
+       "measure",
+       "right",
+       "rule",
+       "act"
+      ]
      },
      "subj": {
       "type": "string"

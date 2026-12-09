@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
-from .categories import CATEGORIES, convert_v1
+from .categories import CATEGORIES, convert_v1, derive_categories
 
 
 def _conds(xs: Any, text_of: Callable[[str], str | None]) -> list[dict]:
@@ -75,6 +75,21 @@ def expand(key: str, raw: dict, slots: list[dict], text_of: Callable[[str], str 
         ks = scored(full["kind"], n.get("k2"), n.get("ks"))
         if ks:
             full["kind_score"] = ks
+        if n.get("role"):  # norm-level axes (gold/norm_axes.md)
+            full["role"] = n["role"]
+            if (rs := scored(n["role"], n.get("r2"), n.get("rs"))):
+                full["role_score"] = rs
+            to = n.get("to")
+            full["addressee"] = [to] if isinstance(to, str) else list(to or [])
+            if n.get("to2"):
+                full["addressee_alt"] = [n["to2"]] if isinstance(n["to2"], str) else list(n["to2"])
+            full["addressee_class"] = n.get("to_class", "")
+            full["object"] = n.get("obj", "")
+            if n.get("obj2"):
+                full["object_alt"] = n["obj2"]
+            full["object_class"] = n.get("obj_class", "")
+            if not full["subject"]["text"] and full["addressee"] and full["addressee"] != ["-"]:
+                full["subject"]["text"] = ", ".join(full["addressee"])
         if n.get("time"):
             full["time"] = n["time"]
         if n.get("pen") or n.get("viol"):
@@ -84,6 +99,19 @@ def expand(key: str, raw: dict, slots: list[dict], text_of: Callable[[str], str 
     want = [s["slot"] for s in slots]
     if seen != want:
         issues.append(f"slot_mismatch: expected {len(want)} {want[:6]}…, got {len(seen)} {seen[:6]}…")
+    derived = derive_categories(key, norms)
+    if derived:  # v3: categories are aggregated from norm roles
+        out = _assemble(key, raw, slots, norms, seen, want, issues, unit_of)
+        out.update({"category": derived["category"], "category_derived": True, "role_profile": derived["role_profile"]})
+        out.pop("category_v1", None)
+        out.pop("category_score", None)
+        if derived.get("category_parts"):
+            out["category_parts"] = derived["category_parts"]
+        return out
+    return _assemble(key, raw, slots, norms, seen, want, issues, unit_of)
+
+
+def _assemble(key, raw, slots, norms, seen, want, issues, unit_of) -> dict:
     return {
         "article": key, "category": cat if (cat := raw.get("category", "")) in CATEGORIES else convert_v1(cat),
         **({"category_v1": cat} if cat and cat not in CATEGORIES else {}),
