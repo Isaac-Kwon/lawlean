@@ -23,6 +23,16 @@ from .parse import parse_text
 RE_SUBJ = re.compile(r"^(?P<kind>[^:]+):\s*(?P<title>.+?)\s*\((?P<what>[^()]*)\)\s*$")
 
 
+def _unquote(f: str) -> str:
+    """core.quotepath=true 로 만든 "kr/\\354\\227…" 형태(옛 캐시 포함)를 원래 UTF-8 경로로."""
+    if len(f) >= 2 and f[0] == '"' and f[-1] == '"':
+        try:
+            return f[1:-1].encode("latin-1").decode("unicode_escape").encode("latin-1").decode("utf-8")
+        except (UnicodeError, ValueError):
+            return f[1:-1]
+    return f
+
+
 class History:
     def __init__(self, git_dir: Path, log_cache: Path | None = None) -> None:
         self.git_dir = str(git_dir)
@@ -30,7 +40,7 @@ class History:
             raw = log_cache.read_text(encoding="utf-8")
         else:
             raw = subprocess.run(
-                ["git", "--git-dir", self.git_dir, "log", "--format=%x01%H%x00%ad%x00%s",
+                ["git", "-c", "core.quotepath=off", "--git-dir", self.git_dir, "log", "--format=%x01%H%x00%ad%x00%s",
                  "--date=short", "--name-only", "--no-renames"],
                 capture_output=True, text=True, check=True).stdout
             if log_cache:
@@ -45,7 +55,7 @@ class History:
             m = RE_SUBJ.match(subj)
             title = m.group("title") if m else ""
             for f in files.split("\n"):
-                f = f.strip()
+                f = _unquote(f.strip())
                 if f.startswith("kr/") and f.endswith(".md"):
                     self.by_path[f].append((date, commit, title))
                     if title:

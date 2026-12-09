@@ -157,26 +157,38 @@ def main() -> None:
                     stats["ref_unresolved_name"] += 1
                     edges_f.write(json.dumps(e, ensure_ascii=False) + "\n")
                     continue
-                commit = hist.version_at(path, cutoff, mode)
-                if commit is None:
-                    stats["ref_no_version_before_cutoff"] += 1
+                if not hist.by_path.get(path):
+                    # git 이력에 없는 경로: 현행본으로 대신하지 않는다 (그 시점 판본을 알 수 없음 → 표시만)
+                    stats["ref_no_history"] += 1
                     e["ambiguous"] = True
-                    commit = hist.by_path[path][0][1]
-                if cutoff < "1970-01-02":
-                    e["ambiguous"] = True  # 1970 이전 판본은 git 날짜로 구분 불가
-                if hist.is_head(path, commit) and path in by_file:
-                    base = by_file[path]["uid"]
-                    pool = cur_units
-                    stats["ref_current"] += 1
-                else:
-                    base = version_uid(path, commit)
-                    if base is None:
-                        stats["ref_version_missing"] += 1
-                        edges_f.write(json.dumps(e, ensure_ascii=False) + "\n")
-                        continue
-                    pool = version_units[base]
-                    stats["ref_old_version"] += 1
+                    e["version_note"] = "no_history"
                     e["version_of"] = by_file[path]["uid"] if path in by_file else None
+                    edges_f.write(json.dumps(e, ensure_ascii=False) + "\n")
+                    continue
+                else:
+                    commit = hist.version_at(path, cutoff, mode)
+                    if commit is None:
+                        # 인용 시점이 git 이력의 첫 판본보다 앞섬 → 체인의 가장 오래된 판본으로, 표시
+                        stats["ref_no_version_before_cutoff"] += 1
+                        e["ambiguous"] = True
+                        e["version_note"] = "before_first_version"
+                        commit = hist.by_path[path][0][1]
+                    if cutoff < "1970-01-02":
+                        e["ambiguous"] = True  # 1970 이전 판본은 git 날짜로 구분 불가
+                        e.setdefault("version_note", "pre_1970_date")
+                    if hist.is_head(path, commit) and path in by_file:
+                        base = by_file[path]["uid"]
+                        pool = cur_units
+                        stats["ref_current"] += 1
+                    else:
+                        base = version_uid(path, commit)
+                        if base is None:
+                            stats["ref_version_missing"] += 1
+                            edges_f.write(json.dumps(e, ensure_ascii=False) + "\n")
+                            continue
+                        pool = version_units[base]
+                        stats["ref_old_version"] += 1
+                        e["version_of"] = by_file[path]["uid"] if path in by_file else None
                 parts = list(r.parts)
                 tgt = make_uid(base, parts)
                 if tgt not in pool:
