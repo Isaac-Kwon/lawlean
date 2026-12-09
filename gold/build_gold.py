@@ -105,15 +105,19 @@ def main() -> None:
             bad.append((key, "parts do not cover every paragraph exactly once / bad category"))
         refs = sorted({art_of(x) for x in ids_in(full, ("refs",))} - {key})
         meta = {"key": key, "labeled": ok and units_ok, **review_meta(r)}
+        # v3: category / category_parts are derived from norm roles by irfmt; the hand labels stay for comparison
+        hand = {"category_hand": ans.get("category"),
+                **({"category_score_hand": sc} if (sc := irfmt.scored(ans.get("category", ""), ans.get("cat2"), ans.get("cs"))) else {}),
+                **({"category_parts_hand": parts} if parts else {})}
         ir_out.append({**meta, "task": "ir",
                        "gold": {"category": full["category"],
-                                **({"category_score": full["category_score"]} if full.get("category_score") else {}),
-                                **({"category_parts": parts} if parts else {}),
+                                **({"category_parts": full["category_parts"]} if full.get("category_parts") else {}),
+                                **({"role_profile": full["role_profile"]} if full.get("role_profile") else {}),
+                                **hand,
                                 "norm_kinds": sorted(n["kind"] for n in full["norms"]),
                                 "refs": refs, "slots": [s["unit"] for s in sl], "ir": full}})
         cl_out.append({**meta, "task": "classify", "labeled": True,
-                       "gold": {"category": full["category"],
-                                **({"category_score": full["category_score"]} if full.get("category_score") else {}),
+                       "gold": {"category": full["category"], **hand,
                                 "open_texture": full["open_texture"]}})
 
     # refcheck: the existing gold/refcheck.jsonl wins (it may hold human review); REFCHECK only seeds missing rows
