@@ -9,6 +9,7 @@ or left as TODO (mutatis = 준용).
 
   python3 scripts/gold_to_lean.py --gold gold/ir.jsonl --keys L011357.A34,L011357.A64_2 \
       --out lean/Lawlean/Examples/GoldMap.lean --stats
+  python3 scripts/gold_to_lean.py --sym sym/examples/L011357.sym.json --out lean/Lawlean/Examples/SymPIPA.lean --stats
 """
 import argparse, hashlib, json, re, sys
 from collections import Counter
@@ -121,7 +122,16 @@ def main():
     ap.add_argument("--out", default="")
     ap.add_argument("--ns", default="Lawlean.GoldMap")
     ap.add_argument("--stats", action="store_true")
+    ap.add_argument("--sym", default="", help="symbolic IR file (sym/SPEC.md) instead of gold IR: shared, typed predicates")
     a = ap.parse_args()
+    if a.sym:
+        sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1]))
+        from lawlean.symir import to_lean
+        text, st = to_lean(json.load(open(a.sym, encoding="utf-8")))
+        open(a.out, "w", encoding="utf-8").write(text) if a.out else sys.stdout.write(text)
+        if a.stats:
+            print(json.dumps(st, ensure_ascii=False, indent=1), file=sys.stderr)
+        return
     want = set(filter(None, a.keys.split(",")))
     m, body = Mapper(), []
     for line in open(a.gold, encoding="utf-8"):

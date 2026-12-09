@@ -1,0 +1,333 @@
+"""Symbolic IR (sym/SPEC.md) → Lean 4, deterministic.
+
+Formulas use only declared symbols, so every name, arity and variable is checked before any Lean is
+written. Grammar (Unicode, whitespace-insensitive):
+
+    f    := ('∀'|'∃') NAME+ '.' f | imp
+    imp  := or (('→'|'↔') imp)?
+    or   := and ('∨' and)*
+    and  := un ('∧' un)*
+    un   := '¬' un | '(' f ')' | '⊤' | '⊥' | ('∀'|'∃') … | atom
+    atom := NAME '(' NAME (',' NAME)* ')'
+          | '@breach[' ID '](' args ')' | '@unlicensed[' ID '](' args ')' | '@trigger[' ID '](' x ')'
+"""
+import json, re
+from collections import Counter, defaultdict
+
+CORE_ROLES = {"행위자": 2, "상대방": 2, "대상": 2, "내용": 2}
+_TOK = re.compile(r"\s*(?:(@(?:breach|unlicensed|trigger)\[[^\]]+\])|([∀∃¬∧∨→↔⊤⊥().,])|([0-9A-Za-z_가-힣·]+))")
+
+
+class SymError(ValueError):
+    pass
+
+
+def tokenize(s):
+    pos, out = 0, []
+    s = s.strip()
+    while pos < len(s):
+        m = _TOK.match(s, pos)
+        if not m or m.end() == pos:
+            raise SymError(f"bad token at {pos}: {s[pos:pos+12]!r} in {s!r}")
+        out.append(next(g for g in m.groups() if g))
+        pos = m.end()
+    return out
+
+
+class Parser:
+    def __init__(self, text):
+        self.t, self.i, self.text = tokenize(text), 0, text
+
+    def peek(self):
+        return self.t[self.i] if self.i < len(self.t) else None
+
+    def eat(self, tok=None):
+        cur = self.peek()
+        if cur is None or (tok and cur != tok):
+            raise SymError(f"expected {tok or 'token'}, got {cur!r} in {self.text!r}")
+        self.i += 1
+        return cur
+
+    def parse(self):
+        f = self.formula()
+        if self.peek() is not None:
+            raise SymError(f"trailing {self.peek()!r} in {self.text!r}")
+        return f
+
+    def formula(self):
+        if self.peek() in ("∀", "∃"):
+            q = self.eat()
+            vs = []
+            while self.peek() != ".":
+                vs.append(self.eat())
+            self.eat(".")
+            return (q, vs, self.formula())
+        return self.imp()
+
+    def imp(self):
+        a = self.disj()
+        if self.peek() in ("→", "↔"):
+            op = self.eat()
+            return (op, a, self.formula())
+        return a
+
+    def disj(self):
+        xs = [self.conj()]
+        while self.peek() == "∨":
+            self.eat(); xs.append(self.conj())
+        return xs[0] if len(xs) == 1 else ("∨", xs)
+
+    def conj(self):
+        xs = [self.un()]
+        while self.peek() == "∧":
+            self.eat(); xs.append(self.un())
+        return xs[0] if len(xs) == 1 else ("∧", xs)
+
+    def un(self):
+        p = self.peek()
+        if p == "¬":
+            self.eat(); return ("¬", self.un())
+        if p == "(":
+            self.eat(); f = self.formula(); self.eat(")"); return f
+        if p in ("⊤", "⊥"):
+            return (self.eat(),)
+        if p in ("∀", "∃"):
+            return self.formula()
+        name = self.eat()
+        self.eat("(")
+        args = [self.eat()]
+        while self.peek() == ",":
+            self.eat(); args.append(self.eat())
+        self.eat(")")
+        if name.startswith("@"):
+            kind, ref = name[1:-1].split("[", 1)
+            return ("ref", kind, ref, args)
+        return ("atom", name, args)
+
+
+def lean_type(arity, res="Prop"):
+    return "World → " + "".join("Entity → " for _ in range(arity)) + res
+
+
+def q(s):
+    return json.dumps(s, ensure_ascii=False)
+
+
+class Emitter:
+    def __init__(self, doc):
+        self.doc = doc
+        self.law = doc["law"]
+        self.vocab = {v["name"]: v for v in doc["vocab"]}
+        self.norms = {n["id"]: n for n in doc.get("norms", [])}
+        self.sanctions = {s["id"]: s for s in doc.get("sanctions", [])}
+        self.uses = defaultdict(set)          # symbol -> set of owners (norm/def ids)
+        self.owner = None
+
+    # ---- formulas ----
+    def f(self, node, scope):
+        k = node[0]
+        if k in ("⊤", "⊥"):
+            return "True" if k == "⊤" else "False"
+        if k == "¬":
+            return f"¬ {self.f(node[1], scope)}"
+        if k in ("∧", "∨"):
+            return "(" + f" {k} ".join(self.f(x, scope) for x in node[1]) + ")"
+        if k in ("→", "↔"):
+            return f"({self.f(node[1], scope)} {k} {self.f(node[2], scope)})"
+        if k in ("∀", "∃"):
+            vs = node[1]
+            for v in vs:
+                if v in scope:
+                    raise SymError(f"{self.owner}: variable {v} shadows")
+            return f"({k} {' '.join(vs)} : Entity, {self.f(node[2], scope | set(vs))})"
+        if k == "atom":
+            _, name, args = node
+            for a in args:
+                if a not in scope:
+                    raise SymError(f"{self.owner}: free variable {a} in {name}")
+            self.uses[name].add(self.owner)
+            argv = " ".join(args)
+            if name in CORE_ROLES:
+                self._arity(name, args, CORE_ROLES[name])
+                return f"Sym.«{name}» w {argv}"
+            v = self.vocab.get(name)
+            if not v:
+                raise SymError(f"{self.owner}: undeclared symbol {name}")
+            self._arity(name, args, v["arity"])
+            kind = v["kind"]
+            if kind == "ot":
+                fn = "OT.evaluative" if v["arity"] == 1 else "Sym.evaluative2"
+                if v["arity"] > 2:
+                    raise SymError(f"{name}: ot arity ≤ 2")
+                return f"({fn} {q(v.get('phrase', name))} {q(v.get('src', self.law))} w {argv})"
+            if kind == "timely":
+                return f"(Sym.timely {q(v.get('phrase', name))} {q(v.get('src', self.law))} w {argv})"
+            if kind == "measure":
+                raise SymError(f"{name} is a measure (Nat), not a predicate")
+            return f"(«{name}» w {argv})"
+        if k == "ref":
+            _, kind, ref, args = node
+            for a in args:
+                if a not in scope:
+                    raise SymError(f"{self.owner}: free variable {a} in @{kind}")
+            self.uses["@" + ref].add(self.owner)
+            if kind in ("breach", "unlicensed"):
+                n = self.norms.get(ref)
+                if not n:
+                    raise SymError(f"@{kind}[{ref}] unknown norm")
+                if len(args) != len(n["vars"]):
+                    raise SymError(f"@{kind}[{ref}] needs {len(n['vars'])} args")
+                fn = "violatedBy" if kind == "breach" else "unlicensed"
+                return f"(Sym.NormB.{fn} {ref} w ({', '.join(args)}))"
+            if kind == "trigger":
+                if ref not in self.sanctions or len(args) != 1:
+                    raise SymError(f"@trigger[{ref}] unknown sanction or arity")
+                return f"({ref}.trigger w {args[0]})"
+        raise SymError(f"bad node {node}")
+
+    def _arity(self, name, args, n):
+        if len(args) != n:
+            raise SymError(f"{self.owner}: {name} takes {n} args, got {len(args)}")
+
+    def lam(self, text, vars_):
+        self.uses  # noqa
+        body = self.f(Parser(text).parse(), set(vars_))
+        pat = vars_[0] if len(vars_) == 1 else "(" + ", ".join(vars_) + ")"
+        return f"fun w {pat} => {body}"
+
+    # ---- sections ----
+    def emit(self):
+        out = ["import Lawlean.Sym", "",
+               f"/-! 자동 생성: lawlean/symir.py ← {self.doc.get('name', self.law)}",
+               "    ⚠ 컴파일 미검증 (lake build 필요). 축(role/class)은 주석으로만 — Lean 의미는 아래 식에서 나온다. -/", "",
+               f"namespace Lawlean.Sym.L{self.law.lstrip('L')}", "open Lawlean Lawlean.Sym", ""]
+        out.append("/-! ## vocabulary -/")
+        defs = [v for v in self.doc["vocab"] if v["kind"] == "def"]
+        for v in self.doc["vocab"]:
+            if v["kind"] == "def":
+                continue
+            res = "Nat" if v["kind"] == "measure" else "Prop"
+            tag = {"prim": "primitive", "delegated": f"위임({v.get('instrument')})", "ext": f"다른 법령: {v.get('see')}",
+                   "ot": "불확정 개념", "timely": "시간 불확정 개념", "measure": "수량"}[v["kind"]]
+            gloss = f" — {v['gloss']}" if v.get("gloss") else ""
+            if v["kind"] in ("ot", "timely"):
+                out.append(f"-- «{v['name']}» : {tag} {q(v.get('phrase'))} @ {v.get('src')}{gloss}")
+                continue
+            out.append(f"/-- {v.get('src', '')} [{tag}]{gloss} -/")
+            out.append(f"opaque «{v['name']}» : {lean_type(v['arity'], res)}")
+            if v["kind"] == "delegated":
+                out.append(f"def «{v['name']}».delegated : Delegated Unit :=")
+                out.append(f"  {{ src := {q(v.get('src', ''))}, instrument := {q(v.get('instrument', ''))}, what := {q(v.get('what', ''))} }}")
+        out.append("")
+        for v in self._topo(defs):
+            self.owner = "def:" + v["name"]
+            out.append(f"/-- 정의 {v.get('src')}{(' — ' + v['note']) if v.get('note') else ''} -/")
+            out.append(f"def «{v['name']}» : {lean_type(v['arity'])} :=")
+            out.append(f"  {self.lam(v['def'], v['params'])}")
+        out.append("")
+
+        out.append("/-! ## norms -/")
+        for n in self.doc.get("norms", []):
+            self.owner = n["id"]
+            vs = n["vars"]
+            kappa = " × ".join(["Entity"] * len(vs))
+            ax = n.get("axes", {})
+            out.append(f"/-- {n['src']} {n.get('slot', '')} · vars ({', '.join(vs)}) · axes "
+                       + " ".join(f"{k}={v}" for k, v in ax.items())
+                       + (f"\n    {n['note']}" if n.get("note") else "") + " -/")
+            out.append(f"def {n['id']} : NormB ({kappa}) :=")
+            out.append(f"  {{ src := {q(n['src'])}")
+            out.append(f"    kind := .{n['kind']}")
+            for fld in ("subject", "cond", "act", "exempt", "alt"):
+                if n.get(fld):
+                    out.append(f"    {fld} := {self.lam(n[fld], vs)}")
+            if n.get("overrides"):
+                out.append(f"    overrides := [{', '.join(q(o) for o in n['overrides'])}]")
+            out[-1] += " }"
+            out.append("")
+
+        out.append("/-! ## sanctions -/")
+        for s in self.doc.get("sanctions", []):
+            self.owner = s["id"]
+            caps = []
+            for c in s["cap"]:
+                lhs = self.f(Parser(c.get("when", "⊤")).parse(), {"x"})
+                if "won" in c:
+                    rhs = f"m ≤ {c['won']}"
+                else:
+                    num, den = c["ratio"]
+                    if self.vocab.get(c["of"], {}).get("kind") != "measure":
+                        raise SymError(f"{s['id']}: cap of {c['of']} must be a measure")
+                    self.uses[c["of"]].add(self.owner)
+                    rhs = f"m * {den} ≤ {num} * «{c['of']}» w x"
+                caps.append(f"({lhs} → {rhs})")
+            out.append(f"/-- {s['src']} {s['sort']} ({'필수' if s['mandatory'] else '재량'}, {s['imposer']})"
+                       + (f"\n    {s['trigger_note']}" if s.get("trigger_note") else "") + " -/")
+            out.append(f"def {s['id']} : SanctionB :=")
+            out.append(f"  {{ src := {q(s['src'])}, sort := {q(s['sort'])}, imposer := {q(s['imposer'])}, mandatory := {str(s['mandatory']).lower()}")
+            out.append(f"    subject := {self.lam(s['subject'], ['x'])}")
+            out.append(f"    trigger := {self.lam(s['trigger'], ['x'])}")
+            out.append(f"    capOk := fun w x m => {' ∧ '.join(caps)}")
+            out.append(f"    violates := [{', '.join(q(v) for v in s.get('violates', []))}] }}")
+            out.append("")
+
+        out.append("/-! ## deemings -/")
+        for d in self.doc.get("deemings", []):
+            self.owner = d["id"]
+            sc = d.get("scope", {})
+            out.append(f"/-- {d['src']}: … 은(는) 범위 안에서 «{d['as']}» 로 본다. 쓰는 쪽: `{d['id']}.extend ctx penal «{d['as']}»` -/")
+            out.append(f"def {d['id']} : Deeming :=")
+            fields = [f"src := {q(d['src'])}", f"who := {self.lam(d['who'], ['x'])}"]
+            if sc.get("uids"):
+                fields.append(f"scopeUids := [{', '.join(q(u) for u in sc['uids'])}]")
+            if sc.get("allPenal"):
+                fields.append("scopeAllPenal := true")
+            out.append("  { " + "\n    ".join(fields) + " }")
+            self.uses[d["as"]].add(self.owner)
+            out.append("")
+
+        if self.doc.get("checks"):
+            out.append("/-! ## checks (사람이 쓴 회귀 정리: 벌칙 연결 등) -/")
+            for c in self.doc["checks"]:
+                self.owner = c["id"]
+                st = Parser(c["statement"]).parse()
+                out.append(f"/-- {c.get('note', '')} -/")
+                out.append(f"theorem check.{c['id']} : ∀ w : World, {self.f(st, set())} :=")
+                out.append(f"  {c['proof']}")
+                out.append("")
+        out.append(f"end Lawlean.Sym.L{self.law.lstrip('L')}")
+        return "\n".join(out) + "\n"
+
+    def _topo(self, defs):
+        names = {v["name"] for v in defs}
+        deps = {v["name"]: {t for t in tokenize(v["def"]) if t in names and t != v["name"]} for v in defs}
+        done, order = set(), []
+
+        def visit(n, stack=()):
+            if n in done:
+                return
+            if n in stack:
+                raise SymError(f"definition cycle: {' → '.join(stack + (n,))}")
+            for d in deps[n]:
+                visit(d, stack + (n,))
+            done.add(n)
+            order.append(next(v for v in defs if v["name"] == n))
+        for v in defs:
+            visit(v["name"])
+        return order
+
+    def stats(self):
+        owners_norm = lambda s: {o for o in self.uses[s] if not str(o).startswith("def:")}
+        used = {s for s in self.uses if not s.startswith("@")}
+        shared = {s for s in used if len(owners_norm(s) | {o for o in self.uses[s] if str(o).startswith("def:")}) >= 2}
+        kinds = Counter(self.vocab[s]["kind"] if s in self.vocab else "core" for s in used)
+        return {"symbols_used": len(used), "shared_by_2plus": len(shared), "by_kind": dict(kinds),
+                "norms": len(self.doc.get("norms", [])), "sanctions": len(self.doc.get("sanctions", [])),
+                "deemings": len(self.doc.get("deemings", [])),
+                "unused_vocab": sorted(set(self.vocab) - used)}
+
+
+def to_lean(doc):
+    e = Emitter(doc)
+    text = e.emit()
+    return text, e.stats()
