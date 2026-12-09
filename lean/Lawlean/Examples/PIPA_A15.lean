@@ -4,7 +4,7 @@ import Lawlean.Core
 # 예시: 개인정보 보호법 제2조 일부 + 제15조제1항  (손으로 쓴 목표 출력 예시)
 
 LLM(task_lean) 이 만들어야 하는 코드의 모양을 보여주기 위한 파일이다.
-⚠ 컴파일 미검증 초안.
+Lean v4.36.0 에서 빌드됨 (1c4085a).
 -/
 
 namespace Lawlean.L011357

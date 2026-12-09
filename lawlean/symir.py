@@ -199,7 +199,7 @@ class Emitter:
     def emit(self):
         out = ["import Lawlean.Sym", "", "set_option linter.unusedVariables false", "",
                f"/-! 자동 생성: lawlean/symir.py ← {self.doc.get('name', self.law)}",
-               "    ⚠ 컴파일 미검증 (lake build 필요). 축(role/class)은 주석으로만 — Lean 의미는 아래 식에서 나온다. -/", "",
+               "    생성 후 lake build 로 확인. 축(role/class)은 주석으로만 — Lean 의미는 아래 식에서 나온다. -/", "",
                f"namespace Lawlean.Sym.L{self.law.lstrip('L')}", "open Lawlean Lawlean.Sym", ""]
         out.append("/-! ## vocabulary -/")
         defs = [v for v in self.doc["vocab"] if v["kind"] == "def"]

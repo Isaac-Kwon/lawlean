@@ -104,4 +104,4 @@ gold/      human-labelled answers for accuracy evaluation
 sample_out/  stage 1–2 output on six files + full-corpus summary
 ```
 
-Lean files are not yet compiled in CI (Lean was not available where they were written); run `lake build` in `lean/`.
+Lean files build with `lake build` in `lean/` on Lean v4.36.0 (all 18 jobs, checked 2026-12-09); there is no CI yet, so re-run it after changes.

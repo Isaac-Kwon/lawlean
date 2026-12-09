@@ -11,7 +11,7 @@ Worked example: [`examples/L011357.sym.json`](examples/L011357.sym.json) (개인
 python3 scripts/gold_to_lean.py --sym sym/examples/L011357.sym.json --out lean/Lawlean/Examples/SymPIPA.lean --stats
 ```
 
-⚠ The generated Lean has not been compiled yet (no toolchain in the authoring container). Run `cd lean && lake build`.
+The generated example builds with Lean v4.36.0 (`cd lean && lake build`, 1c4085a), including the regression theorem. Re-run it after regenerating.
 
 ## 1. Why (what the v3 IR could not give)
 

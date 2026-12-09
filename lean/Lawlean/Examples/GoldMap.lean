@@ -2,7 +2,7 @@ import Lawlean.Core
 
 set_option linter.unusedVariables false
 
-/-! 자동 생성: scripts/gold_to_lean.py (gold IR → Lean, LLM 없음). ⚠ 컴파일 미검증. -/
+/-! 자동 생성: scripts/gold_to_lean.py (gold IR → Lean, LLM 없음). 생성 후 lake build 로 확인. -/
 
 namespace Lawlean.GoldMap
 open Lawlean

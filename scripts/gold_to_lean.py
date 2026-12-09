@@ -144,7 +144,7 @@ def main():
             m.definition(d, body)
         for n in ir["norms"]:
             m.norm(n, body)
-    head = ["import Lawlean.Core", "", "set_option linter.unusedVariables false", "", "/-! 자동 생성: scripts/gold_to_lean.py (gold IR → Lean, LLM 없음). ⚠ 컴파일 미검증. -/", "",
+    head = ["import Lawlean.Core", "", "set_option linter.unusedVariables false", "", "/-! 자동 생성: scripts/gold_to_lean.py (gold IR → Lean, LLM 없음). 생성 후 lake build 로 확인. -/", "",
             f"namespace {a.ns}", "open Lawlean", "", "/-! ## primitives (원문 구절 그대로, 사람 검토 대상) -/"]
     head += [f"opaque {i} : Pred  -- {t[:70]}" for i, t in m.preds.items()] + [""]
     text = "\n".join(head + body + [f"end {a.ns}", ""])

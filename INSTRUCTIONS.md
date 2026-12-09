@@ -193,7 +193,7 @@ Conditions are an atom list plus a logic string rather than a recursive tree, be
 - **`Norm`:** {src, kind, tier, jurisdiction, subject, cond, act, exc, excRefs, overrides}, with `Norm.applies`, `violatedBy`, `licenses` and `Conflict`.
 - **`Delegated τ`, `Sanction`:** record delegations and sanctions. Time, conflict resolution, 준용, 간주/추정 and the like live in `Legal.lean` (§12).
 - **Example:** `lean/Lawlean/Examples/PIPA_A15.lean` is part of 개인정보 보호법 제2조 and 제15조제1항, translated by hand as the target output.
-- ⚠ **Not yet compiled:** Lean was not available where these files were written. Start with `lake build`.
+- **Build:** `cd lean && lake build` passes on Lean v4.36.0 (18 jobs, checked 2026-12-09 at 1c4085a; toolchain pinned in `lean/lean-toolchain`). There is no CI yet: re-run it after changing Lean files or regenerating examples.
 
 ### 5.2 Two layers (for the giant cycle) / 2층 구조
 1. **Vocabulary** `Lawlean/Vocab/L{id}.lean`: defined terms (`def`), primitives (`opaque`), delegation placeholders. Terms only refer to terms. §12.4 measured this graph: 61 small cycles (max 8 articles, all within one law) → order per article and put each cycle in one `mutual` block.

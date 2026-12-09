@@ -1,8 +1,7 @@
 /-!
 # Lawlean.Core — 한국 법령 형식화 공통 어휘 (v0)
 
-⚠ 이 파일은 아직 Lean 컴파일러로 검증하지 않은 초안이다 (작성 환경에 Lean 미설치).
-   `lake build` 로 먼저 확인할 것.
+Lean v4.36.0 에서 빌드됨 (`lake build`, 1c4085a). 고친 뒤에는 다시 lake build 로 확인할 것.
 
 설계 원칙
 * 단일 정렬(one-sorted): 사람·기관·정보·물건·행위 대상 모두 `Entity`. 정의어는 술어(`Pred`).

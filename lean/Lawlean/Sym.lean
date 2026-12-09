@@ -3,7 +3,7 @@ import Lawlean.Core
 /-!
 # Lawlean.Sym — target of the symbolic IR (sym/SPEC.md)
 
-⚠ Not yet compiled (no Lean toolchain in the authoring container). Run `lake build`.
+Builds with Lean v4.36.0 (`lake build`, 18 jobs, 1c4085a).
 
 The symbolic IR states each norm as formulas over *declared* symbols, so Lean follows mechanically.
 This file adds what Core.lean lacked for that:
