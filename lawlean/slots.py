@@ -119,6 +119,8 @@ def clauses(sentence: str) -> list[str]:
     for m in _HAGO.finditer(sentence):
         rest = sentence[m.end():]
         left = sentence[:m.start()]
+        if rest.lstrip().startswith(("있", "없")) or re.search(r"(으로써|도록|함으로|하여서|하게 하)", rest):
+            continue  # "규정하고 있는" (progressive), "준수하고 실천함으로써" (means), "인지하고 … 할 수 있도록" (purpose)
         if left.endswith(("아니", "제외", "불구", "의", "인", "포함", "관계", "위", "대")):
             continue  # 아니하고, 제외하고, 불구하고 … are not coordination
         body = rest.rsplit(" ", 1)[0] if " " in rest.strip() else ""
@@ -180,6 +182,10 @@ def article_slots(lid: str, art: dict) -> list[dict[str, Any]]:
                 per_child_of[id(node)] = "sanction"
                 continue
             m = _ITEM_LIST.search(s)
+            after = s[m.end():] if m else ""
+            if m and (re.search(r"(경우|때|에 해당|갖춘|충족|요건)", after[:30])  # conditions, not a list of objects
+                      or re.search(r"[가-힣](된|한|하는|되는|있는)\s", after)):  # "사항이 포함된 처리방침을 정하여야"
+                m = None
             if m and h != "definition" and node.get("children") \
                     and "어느 하나" not in s[m.start():m.end() + 6]:
                 per_child_of[id(node)] = h  # "다음 각 호의 소관 사무를 수행한다" → one slot per 호
