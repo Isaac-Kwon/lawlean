@@ -57,6 +57,19 @@ With category v2 (role only), 12/81 article categories and 18/429 norm kinds are
 
 Claude models run as subagents: each gets the same system prompt + task prompt per article that bench sends (no JSON-mode enforcement, no thinking switch). This is a proxy for an API call, not a bench run. Scored with `lawlean/evalmetrics.py` against this gold. Raw answers: `baselines/<model>/` (current prompts), `baselines/<model>_prompt_<commit>/` (older).
 
+Prompts 893ac58 (category v2: article role only, 14 values; kind rules for permission vs power and 신분보장; slots b74c930, 429 gold slots). Gold ambiguous: 12/81 categories, 18/429 kinds:
+
+| metric | Sonnet | Haiku |
+|---|---|---|
+| ir category strict / lenient / model top-2 | 0.827 / 0.901 / 0.938 | **0.926** / **0.975** / **0.988** |
+| ir category acc when the model was confident / ambiguous | 0.926 (68) / 0.308 (13) | 0.938 (80) / 0 (1) |
+| ir per-slot kind strict / lenient | 0.956 / 0.960 | **0.963** / **0.965** |
+| ir norm_kind_f1 | 0.947 | **0.952** |
+| ir ref_f1 | **0.926** | 0.826 |
+| slot / schema / lang errors | 0 / 0 / 0 | 0 / 0 / 0 |
+
+With v2, Haiku's strict category accuracy went from 0.79 (v1) to 0.93. Remaining misses are role borderlines both models agree on: 제척·기피·회피 (procedure vs organization), 보호책임자 지정 (substantive vs organization), 시행령 개인정보파일 등록사항 (procedure vs definition). Sonnet's own low-margin answers are where it misses (0.31 accuracy on its ambiguous items), so its scores are informative; Haiku is almost never unsure.
+
 Category v1 (old 23-value enum, superseded by v2; re-run pending). Prompts c86c634 (category meanings and examples in the prompt, top-2 scores `cs`/`cat2`, `k2`/`ks`; slots 75db70e, 455 gold slots). Strict = top-1 must equal gold; lenient = either gold label counts when gold is ambiguous (22/81 categories, 23/455 kinds):
 
 | metric | Sonnet | Haiku |
