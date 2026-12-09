@@ -89,5 +89,10 @@ def derive_categories(article: str, norms: list[dict]) -> dict:
     for n in with_role:
         profile[n["role"]] = profile.get(n["role"], 0) + 1
     parts = [{"units": [p], "category": _group_of(ns), "derived": True} for p, ns in paras.items() if p != article]
-    return {"category": _group_of(with_role), "role_profile": profile,
+    # article = majority over PARAGRAPH categories (one vote each, tie → first paragraph), so a long list of
+    # item slots in one paragraph cannot outvote the rest (PIPA 제15조, 제18조). 조문 = 항 카테고리의 다수결.
+    votes = [p["category"] for p in parts] or [_group_of(with_role)]
+    best = max(votes.count(v) for v in set(votes))
+    art_cat = next(v for v in votes if votes.count(v) == best)
+    return {"category": art_cat, "role_profile": profile,
             **({"category_parts": parts} if len(parts) > 1 else {})}
