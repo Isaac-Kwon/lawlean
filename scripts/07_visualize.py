@@ -220,7 +220,7 @@ def bar_chart(cid: str, title: str, rows: list[tuple[str, float]], unit: str = "
         bars.append(
             f"<g class='bar' data-tip='{html.escape(lab)}: {v:,.0f}{unit}'>"
             f"<rect x='0' y='{y - gap / 2}' width='{W}' height='{bh + gap}' fill='transparent'/>"
-            f"<text x='{lw - 8}' y='{y + bh * 0.72}' text-anchor='end' fill='var(--text-primary)' font-size='12'>{html.escape(lab[:28])}</text>"
+            f"<text x='{lw - 8}' y='{y + bh * 0.72}' text-anchor='end' fill='var(--text-primary)' font-size='12'><title>{html.escape(lab)}</title>{html.escape(lab if len(lab) <= 20 else lab[:19] + '…')}</text>"
             f"<path d='M{lw},{y} h{wpx - 4} a4,4 0 0 1 4,4 v{bh - 8} a4,4 0 0 1 -4,4 h-{wpx - 4} z' fill='var(--series-1)'/>"
             f"<text x='{lw + wpx + 6}' y='{y + bh * 0.72}' fill='var(--text-secondary)' font-size='12'>{v:,.0f}{unit}</text></g>")
     table = "".join(f"<tr><td>{html.escape(l)}</td><td class='num'>{v:,.0f}{unit}</td></tr>" for l, v in rows)
@@ -284,8 +284,14 @@ def main() -> None:
     for p in (a, b, sub.choices["dashboard"]):
         p.add_argument("--out", required=True, type=Path)
         p.add_argument("--html", type=Path, help="저장 경로 (없으면 표준출력)")
+    for p in (a, b):
+        p.add_argument("--vis-js", type=Path, help="오프라인용: 로컬 vis-network.min.js 를 HTML 에 넣음 (CDN 대신)")
     args = ap.parse_args()
     doc = {"ego": ego, "laws": laws_graph, "dashboard": dashboard}[args.cmd](args)
+    if getattr(args, "vis_js", None):
+        cdn = '<script src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>'
+        js = args.vis_js.read_text(encoding="utf-8").replace("</script", "<\\/script")
+        doc = doc.replace(cdn, "<script>" + js + "</script>")
     if args.html:
         args.html.parent.mkdir(parents=True, exist_ok=True)
         args.html.write_text(doc, encoding="utf-8")
