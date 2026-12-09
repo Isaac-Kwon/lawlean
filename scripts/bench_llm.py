@@ -54,13 +54,13 @@ def pct(xs: list[float], q: float) -> float:
 
 def run(client: Ollama, system: str, schema: dict, jobs: list, workers: int, think: bool,
         results: dict, metas: dict, num_ctx: int | None = None, tok_ratio: float = 1.0,
-        task_name: str = "ir", store_ref=None) -> dict:
+        task_name: str = "ir", store_ref=None, cold_rate: float | None = None) -> dict:
     """Send every job with `workers` concurrent requests. Throughput is reported two ways:
     overall (includes the tail where fewer than `workers` requests are left) and steady-state
     (up to the moment only `workers` requests remain), which is what a long corpus run sees."""
     from concurrent.futures import as_completed
     lat, out_tok, in_tok, think_chars, fails, retries = [], 0, 0, 0, 0, 0
-    est_in, len_stops = 0, 0
+    est_in, len_stops, p_sec = 0, 0, 0.0
     t0 = time.time()
     done_t: list[float] = []
 
@@ -82,6 +82,7 @@ def run(client: Ollama, system: str, schema: dict, jobs: list, workers: int, thi
                 out_tok += meta.get("output_tokens") or 0
                 in_tok += meta.get("prompt_tokens") or 0
                 est_in += meta.get("est_prompt_tokens") or 0
+                p_sec += meta.get("prompt_sec") or 0
                 len_stops += meta.get("finish") == "length"
                 think_chars += meta.get("thinking_chars") or 0
                 retries += bool(meta.get("lang_retry"))
@@ -99,9 +100,10 @@ def run(client: Ollama, system: str, schema: dict, jobs: list, workers: int, thi
             "in_tok_avg": round(in_tok / max(1, n - fails)), "think_chars_avg": round(think_chars / max(1, n - fails)),
             "lat_p50": round(pct(lat, 0.5), 1), "lat_p90": round(pct(lat, 0.9), 1), "lang_retries": retries,
             "len_stops": len_stops,
-            # prompt_eval_count counts only tokens that were not served from the prefix cache, so
-            # 1 - evaluated / (estimated × calibration) is the share of prompt tokens reused from cache.
-            "prompt_cached_pct": round(100 * max(0.0, 1 - in_tok / (est_in * tok_ratio)), 1) if est_in and in_tok else None}
+            # Ollama reports the full prompt in prompt_eval_count even when part of it came from the cache, so the
+            # cached share is estimated from TIME: prompt seconds vs what the cold rate (cache probe) would need.
+            # Under concurrency prompt time also includes batching, so this is a lower bound.
+            "prompt_cached_pct": round(100 * max(0.0, 1 - p_sec / (in_tok / cold_rate)), 1) if cold_rate and in_tok else None}
 
 
 def main() -> None:
@@ -194,11 +196,13 @@ def main() -> None:
     # Compared by prompt-processing time, which does not depend on how the server counts tokens.
     # 캐시 확인: 같은 요청 재전송 / 같은 앞부분·다른 조문의 프롬프트 처리 시간.
     probe = {}
+    cold_rate = None
     try:
         sysw = f"[cache probe {time.time_ns()}]\n" + system
         for tag, (k, p) in (("cold", jobs[0]), ("same", jobs[0]), ("prefix", jobs[min(1, len(jobs) - 1)])):
             _, m = client.chat_json(sysw, p, batch.job_schema(args.task, k, schema), 0.0, 1, False, bench_ctx)
             probe[tag] = (m.get("prompt_tokens"), m.get("prompt_sec"), m.get("est_prompt_tokens"))
+        cold_rate = (probe["cold"][0] / probe["cold"][1]) if probe.get("cold") and probe["cold"][0] and probe["cold"][1] else None
         log.say(1, "캐시 확인 (prompt tokens, sec): " + ", ".join(f"{t}={v[0]} {v[1]}s" for t, v in probe.items()))
     except OllamaError as e:
         log.say(1, f"캐시 확인 실패: {e}")
@@ -215,7 +219,7 @@ def main() -> None:
     for think, w in settings:
             results: dict = {}
             metas: dict = {}
-            r = run(client, system, schema, jobs, w, think, results, metas, bench_ctx, tok_ratio, args.task, store)
+            r = run(client, system, schema, jobs, w, think, results, metas, bench_ctx, tok_ratio, args.task, store, cold_rate)
             r["repeat"] = (think, w) in seen_settings
             seen_settings.add((think, w))
             tag = f"w{w}_think{'on' if think else 'off'}" + ("_repeat" if r["repeat"] else "")
@@ -307,11 +311,10 @@ def main() -> None:
     if probe:
         md += ["", "Cache probe (one request at a time, unique system prefix): "
                + "; ".join(f"{t}: {v[0]} tokens evaluated in {v[1]} s" for t, v in probe.items()),
-               "- same ≪ cold → the server reuses cached prompts. prefix ≈ cold (per token) → it reuses only exact repeats or nothing.",
-               "  Hybrid/recurrent models (Mamba-style layers, e.g. Nemotron-H) cannot reuse a partial prefix in llama.cpp/Ollama;",
-               "  only pure-attention models benefit. 하이브리드(Mamba 계열) 모델은 앞부분 캐시 재사용이 안 된다."]
+               "- same ≪ cold → the server reuses cached prompts. prefix much faster per token than cold → the shared",
+               "  system prompt + instructions are reused across articles. prefix ≈ cold per token → only exact repeats are cached."]
     md += ["", "- Ollama reuses the KV of a prompt prefix it has already seen in the same slot (system prompt + task instructions),",
-           "  and prompt_eval_count then counts only the rest. A cached share near 0% means the prefix is not being reused.",
+           "  cached share = 1 − (prompt seconds ÷ seconds the cold rate would need); prompt_eval_count includes cached tokens.",
            "- stopped at length limit: answers cut by num_predict (= num_ctx − prompt). Non-zero → raise LAWLEAN_OUT_RESERVE."]
     acols = sorted({k for r in rows for k in r if k.startswith("agree_")})
     qcols = ["schema_err", "slot_ok", "lang_mix", "bad_id", "bad_source", "ref_recall", "ref_precision", "agree"] + acols
