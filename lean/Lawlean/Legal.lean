@@ -17,6 +17,8 @@ Python 쪽 짝: scripts/03d_legal_checks.py, 03e_temporal.py, 06_conflicts.py (I
 아직 컴파일 검증 전 (Lean 설치된 머신에서 `lake build`).
 -/
 
+set_option linter.unusedVariables false
+
 namespace Lawlean
 
 /-! ## 1. 시간 -/
@@ -24,15 +26,15 @@ namespace Lawlean
 /-- 날짜 = yyyymmdd 자연수 (예: 20240315). 비교만 쓰므로 Nat 로 충분. -/
 abbrev Date := Nat
 
-/-- 판본 하나의 유효 기간. `until = none` 이면 현행. -/
+/-- 판본 하나의 유효 기간. `untilDate = none` 이면 현행. -/
 structure Validity where
   version   : Uid                 -- "L011357@253527"
   effective : Date                -- 시행일
-  until     : Option Date := none -- 다음 판본 시행일 또는 폐지일 (그 날부터 무효)
+  untilDate : Option Date := none -- 다음 판본 시행일 또는 폐지일 (그 날부터 무효)
   deriving Repr
 
 def Validity.inForceAt (v : Validity) (d : Date) : Prop :=
-  v.effective ≤ d ∧ match v.until with
+  v.effective ≤ d ∧ match v.untilDate with
     | none   => True
     | some u => d < u
 
@@ -45,7 +47,7 @@ structure VNorm where
 
 /-- 시점 d 에 유효한 규범만 모은 법체계. -/
 def inForceAt (ns : List VNorm) (d : Date) : List VNorm :=
-  ns.filter (fun n => decide (n.validity.effective ≤ d) && match n.validity.until with
+  ns.filter (fun n => decide (n.validity.effective ≤ d) && match n.validity.untilDate with
     | none => true | some u => decide (d < u))
 
 /-- 시점 d 의 법체계가 서로 충돌하지 않는다. (`theorem` 으로 증명하거나 반례를 찾는 대상) -/
@@ -94,7 +96,8 @@ def Resolves (a b : VNorm) : Resolution → Prop
 /-- 충돌의 구체적 반례 사실관계 (사람이 읽을 수 있게 이름을 붙여 둔다). -/
 structure Counterexample where
   description : String     -- "개인정보처리자가 정보주체 동의 없이 … 한 경우"
-  a b         : Uid
+  a           : Uid
+  b           : Uid
   /-- Lean 에서 실제로 `Conflict` 를 보이는 증인 (있으면) -/
   witness     : Option (World × Entity) := none
 
@@ -188,7 +191,7 @@ def WithinPeriod (p : Period) (start done : Date) : Prop :=
 
 inductive CCKind where
   | unconstitutional          -- 단순위헌: 결정일부터 효력 상실 (형벌조항은 소급)
-  | nonconforming (until : Option Date)  -- 헌법불합치: 개선입법 시한까지 잠정 적용 또는 적용중지
+  | nonconforming (limit : Option Date)  -- 헌법불합치: 개선입법 시한까지 잠정 적용 또는 적용중지
   | limitedUnconstitutional   -- 한정위헌: 특정 해석 부분만 무효
   | limitedConstitutional     -- 한정합헌
   deriving Repr

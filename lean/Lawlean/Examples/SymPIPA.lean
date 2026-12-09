@@ -1,5 +1,7 @@
 import Lawlean.Sym
 
+set_option linter.unusedVariables false
+
 /-! 자동 생성: lawlean/symir.py ← 개인정보 보호법 (worked spec: 제2조·제15조①·제23조②(유출등)·제34조①·제64조의2①·제69조·제75조②17호)
     ⚠ 컴파일 미검증 (lake build 필요). 축(role/class)은 주석으로만 — Lean 의미는 아래 식에서 나온다. -/
 
@@ -98,10 +100,10 @@ def «처리행위» : World → Entity → Prop :=
   fun w e => ((«수집» w e) ∨ («생성» w e) ∨ («저장» w e) ∨ («이용» w e) ∨ («제공» w e) ∨ («공개» w e) ∨ («파기» w e) ∨ («그밖의처리행위» w e))
 /-- 정의 L011357.A2.I2 — '다른 사람을 통하여' 처리(수탁)는 아직 없음 -/
 def «처리» : World → Entity → Entity → Prop :=
-  fun w (x, i) => (∃ e : Entity, ((«처리행위» w e) ∧ Sym.«행위자» w e x ∧ Sym.«대상» w e i))
+  fun w x i => (∃ e : Entity, ((«처리행위» w e) ∧ Sym.«행위자» w e x ∧ Sym.«대상» w e i))
 /-- 정의 L011357.A2.I3 -/
 def «정보주체» : World → Entity → Entity → Prop :=
-  fun w (y, i) => ((«관한정보» w i y) ∧ ((«직접식별» w i y) ∨ (Sym.evaluative2 "다른 정보와 쉽게 결합하여 알아볼 수 있는" "L011357.A2.I1.S2" w i y)))
+  fun w y i => ((«관한정보» w i y) ∧ ((«직접식별» w i y) ∨ (Sym.evaluative2 "다른 정보와 쉽게 결합하여 알아볼 수 있는" "L011357.A2.I1.S2" w i y)))
 /-- 정의 L011357.A2.I5 -/
 def «개인정보처리자» : World → Entity → Prop :=
   fun w x => (∃ f : Entity, ((«개인정보파일» w f) ∧ («업무목적운용» w x f) ∧ (∃ i : Entity, ((«개인정보» w i) ∧ («처리» w x i)))))

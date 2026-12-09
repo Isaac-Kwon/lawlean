@@ -1,5 +1,7 @@
 import Lawlean.Core
 
+set_option linter.unusedVariables false
+
 /-! 자동 생성: scripts/gold_to_lean.py (gold IR → Lean, LLM 없음). ⚠ 컴파일 미검증. -/
 
 namespace Lawlean.GoldMap
@@ -455,7 +457,7 @@ def «대통령령으로정하는기관(법제11조의2제1항)» : Pred := fun 
 /-- 정의 L011468.A13_2.P3: 평가대상기관 -/
 def «평가대상기관» : Pred := fun w x => «기관» w x ∧ («개인정보보호수준평가대상기관» w x)
 
-/-- L011468.A13_2.P1 N1 · role=definition · to_class=none · obj=평가대상기관(body) · tgt=평가대상 기관(body)
+/- L011468.A13_2.P1 N1 · role=definition · to_class=none · obj=평가대상기관(body) · tgt=평가대상 기관(body)
     축(role/class)은 Lean 의미에 들어가지 않음 — 색인·검수용 메타데이터. -/
 -- TODO kind=definition: Core.lean 에 대응 구조 없음 (원문: )
 

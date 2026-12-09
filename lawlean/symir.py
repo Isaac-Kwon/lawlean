@@ -189,15 +189,15 @@ class Emitter:
         if len(args) != n:
             raise SymError(f"{self.owner}: {name} takes {n} args, got {len(args)}")
 
-    def lam(self, text, vars_):
-        self.uses  # noqa
+    def lam(self, text, vars_, curried=False):
+        """Norm fields take one tuple κ = (x, i, …); vocabulary defs are curried (World → Entity → … → Prop)."""
         body = self.f(Parser(text).parse(), set(vars_))
-        pat = vars_[0] if len(vars_) == 1 else "(" + ", ".join(vars_) + ")"
+        pat = " ".join(vars_) if curried or len(vars_) == 1 else "(" + ", ".join(vars_) + ")"
         return f"fun w {pat} => {body}"
 
     # ---- sections ----
     def emit(self):
-        out = ["import Lawlean.Sym", "",
+        out = ["import Lawlean.Sym", "", "set_option linter.unusedVariables false", "",
                f"/-! 자동 생성: lawlean/symir.py ← {self.doc.get('name', self.law)}",
                "    ⚠ 컴파일 미검증 (lake build 필요). 축(role/class)은 주석으로만 — Lean 의미는 아래 식에서 나온다. -/", "",
                f"namespace Lawlean.Sym.L{self.law.lstrip('L')}", "open Lawlean Lawlean.Sym", ""]
@@ -223,7 +223,7 @@ class Emitter:
             self.owner = "def:" + v["name"]
             out.append(f"/-- 정의 {v.get('src')}{(' — ' + v['note']) if v.get('note') else ''} -/")
             out.append(f"def «{v['name']}» : {lean_type(v['arity'])} :=")
-            out.append(f"  {self.lam(v['def'], v['params'])}")
+            out.append(f"  {self.lam(v['def'], v['params'], curried=True)}")
         out.append("")
 
         out.append("/-! ## norms -/")

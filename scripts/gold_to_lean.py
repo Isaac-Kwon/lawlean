@@ -79,8 +79,8 @@ class Mapper:
                     f"-- 조건 {len(n.get('conditions') or [])}개는 위반 사실의 문장일 뿐, 위 Uid 의 Norm.violatedBy 와 연결되지 않음", ""]
             self.stats["routed"] += 1
             return
-        if k not in MODAL:
-            out += [doc, f"-- TODO kind={k}: Core.lean 에 대응 구조 없음 (원문: {n['action']['text'][:60]})", ""]
+        if k not in MODAL:  # no declaration follows: a doc comment here would not parse
+            out += ["/-" + doc[3:], f"-- TODO kind={k}: Core.lean 에 대응 구조 없음 (원문: {n['action']['text'][:60]})", ""]
             self.stats["unmapped"] += 1
             return
         subj = self.pred(n["subject"]["text"])
@@ -144,7 +144,7 @@ def main():
             m.definition(d, body)
         for n in ir["norms"]:
             m.norm(n, body)
-    head = ["import Lawlean.Core", "", "/-! 자동 생성: scripts/gold_to_lean.py (gold IR → Lean, LLM 없음). ⚠ 컴파일 미검증. -/", "",
+    head = ["import Lawlean.Core", "", "set_option linter.unusedVariables false", "", "/-! 자동 생성: scripts/gold_to_lean.py (gold IR → Lean, LLM 없음). ⚠ 컴파일 미검증. -/", "",
             f"namespace {a.ns}", "open Lawlean", "", "/-! ## primitives (원문 구절 그대로, 사람 검토 대상) -/"]
     head += [f"opaque {i} : Pred  -- {t[:70]}" for i, t in m.preds.items()] + [""]
     text = "\n".join(head + body + [f"end {a.ns}", ""])
