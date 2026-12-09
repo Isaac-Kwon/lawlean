@@ -37,7 +37,7 @@ sys.path.insert(0, str(ROOT))
 
 from lawlean import evalmetrics as em  # noqa: E402
 from lawlean import log  # noqa: E402
-from lawlean.ollama import Ollama, OllamaError  # noqa: E402
+from lawlean.ollama import Ollama, OllamaError, ctx_bucket, est_tokens, output_reserve  # noqa: E402
 from lawlean.store import Store  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("batch", ROOT / "scripts" / "04_llm_batch.py")
@@ -53,17 +53,18 @@ def pct(xs: list[float], q: float) -> float:
 
 
 def run(client: Ollama, system: str, schema: dict, jobs: list, workers: int, think: bool,
-        results: dict, metas: dict) -> dict:
+        results: dict, metas: dict, num_ctx: int | None = None, tok_ratio: float = 1.0) -> dict:
     """Send every job with `workers` concurrent requests. Throughput is reported two ways:
     overall (includes the tail where fewer than `workers` requests are left) and steady-state
     (up to the moment only `workers` requests remain), which is what a long corpus run sees."""
     from concurrent.futures import as_completed
     lat, out_tok, in_tok, think_chars, fails, retries = [], 0, 0, 0, 0, 0
+    est_in, len_stops = 0, 0
     t0 = time.time()
     done_t: list[float] = []
 
     def one(prompt: str):
-        return client.chat_json(system, prompt, schema, 0.0, 1, think)
+        return client.chat_json(system, prompt, schema, 0.0, 1, think, num_ctx)
 
     with ThreadPoolExecutor(workers) as ex:
         futs = {ex.submit(one, p): k for k, p in jobs}
@@ -77,6 +78,8 @@ def run(client: Ollama, system: str, schema: dict, jobs: list, workers: int, thi
                 lat.append(meta.get("elapsed") or 0)
                 out_tok += meta.get("output_tokens") or 0
                 in_tok += meta.get("prompt_tokens") or 0
+                est_in += meta.get("est_prompt_tokens") or 0
+                len_stops += meta.get("finish") == "length"
                 think_chars += meta.get("thinking_chars") or 0
                 retries += bool(meta.get("lang_retry"))
             except OllamaError as e:
@@ -91,7 +94,11 @@ def run(client: Ollama, system: str, schema: dict, jobs: list, workers: int, thi
             "steady_req_per_min": round(steady, 2) if steady else None,
             "out_tok_s": round(out_tok / wall, 1), "out_tok_avg": round(out_tok / max(1, n - fails)),
             "in_tok_avg": round(in_tok / max(1, n - fails)), "think_chars_avg": round(think_chars / max(1, n - fails)),
-            "lat_p50": round(pct(lat, 0.5), 1), "lat_p90": round(pct(lat, 0.9), 1), "lang_retries": retries}
+            "lat_p50": round(pct(lat, 0.5), 1), "lat_p90": round(pct(lat, 0.9), 1), "lang_retries": retries,
+            "len_stops": len_stops,
+            # prompt_eval_count counts only tokens that were not served from the prefix cache, so
+            # 1 - evaluated / (estimated × calibration) is the share of prompt tokens reused from cache.
+            "prompt_cached_pct": round(100 * max(0.0, 1 - in_tok / (est_in * tok_ratio)), 1) if est_in and in_tok else None}
 
 
 def main() -> None:
@@ -108,6 +115,7 @@ def main() -> None:
     ap.add_argument("--warmup", type=int, default=1)
     ap.add_argument("--host"); ap.add_argument("--model"); ap.add_argument("--backend", choices=["ollama", "openai"])
     ap.add_argument("--max-tokens", type=int)
+    ap.add_argument("--num-ctx", type=int, help="fixed num_ctx (default: longest sampled prompt + reserve, bucketed)")
     ap.add_argument("--gold", type=Path, help="사람이 고친 정답 jsonl (labeled=true 인 줄만 채점). 기본 gold/<task>.jsonl")
     ap.add_argument("--make-gold", action="store_true",
                     help="첫 설정의 결과로 정답 틀 gold/<task>.draft.jsonl 생성 (사람이 고치고 labeled=true)")
@@ -132,6 +140,12 @@ def main() -> None:
         jobs += list(batch.build_jobs(args.task, store, law, None, True))
     if not jobs:
         sys.exit("프롬프트가 없음 (--law / --task 확인)")
+    cap = int(__import__("os").environ.get("LAWLEAN_NUM_CTX_MAX", "65536"))
+    sys_text = (batch.PROMPTS / "system_base.md").read_text(encoding="utf-8")
+    long_jobs = [k for k, p in jobs if est_tokens(sys_text + p) + output_reserve(True) > cap]
+    if long_jobs:
+        log.say(1, f"{len(long_jobs)}건은 num_ctx 상한 {cap} 초과 추정 → 벤치에서 제외 (too long, excluded)")
+        jobs = [(k, p) for k, p in jobs if k not in set(long_jobs)]
     n = max(args.n, 4 * max(int(x) for x in args.workers.split(",")))
     if len(jobs) > n:  # spread the sample over the whole law instead of the first n articles
         step = len(jobs) / n
@@ -143,9 +157,21 @@ def main() -> None:
     system = (batch.PROMPTS / "system_base.md").read_text(encoding="utf-8")
     schema = json.loads((batch.PROMPTS / "schemas" / f"{args.task}.json").read_text(encoding="utf-8"))
 
-    for _ in range(args.warmup):  # 모델 적재·JIT
-        try:
-            client.chat_json(system, jobs[0][1], schema, 0.0, 1, False)
+    # One fixed num_ctx for the whole bench, sized like 04 does for a document (longest sampled prompt + output reserve).
+    # 벤치 전체에 고정 num_ctx (04 와 같은 방식).
+    any_think = any(t.strip() == "on" for t in args.think.split(","))
+    need = [est_tokens(system + p) + output_reserve(any_think) for _, p in jobs]
+    bench_ctx = args.num_ctx or ctx_bucket(max(need))
+    est_prompt = sorted(est_tokens(system + p) for _, p in jobs)
+    log.say(1, f"num_ctx={bench_ctx} (추정 프롬프트 토큰 p50 {est_prompt[len(est_prompt) // 2]} max {est_prompt[-1]})")
+    tok_ratio = 1.0
+    for i in range(max(1, args.warmup)):  # 모델 적재·JIT. The first call uses a unique system prefix so nothing is cached:
+        try:                              # its prompt_eval_count calibrates the token estimate. 첫 호출은 캐시 없이 → 추정 보정.
+            sysw = f"[calibration {time.time_ns()}]\n" + system if i == 0 else system
+            _, m = client.chat_json(sysw, jobs[0][1], schema, 0.0, 1, False, bench_ctx)
+            if i == 0 and m.get("prompt_tokens") and m.get("est_prompt_tokens"):
+                tok_ratio = m["prompt_tokens"] / m["est_prompt_tokens"]
+                log.say(1, f"토큰 추정 보정: 실제 {m['prompt_tokens']} / 추정 {m['est_prompt_tokens']} = {tok_ratio:.2f} (calibration)")
         except OllamaError as e:
             sys.exit(f"warmup 실패: {e}")
 
@@ -161,7 +187,7 @@ def main() -> None:
     for think, w in settings:
             results: dict = {}
             metas: dict = {}
-            r = run(client, system, schema, jobs, w, think, results, metas)
+            r = run(client, system, schema, jobs, w, think, results, metas, bench_ctx, tok_ratio)
             r["repeat"] = (think, w) in seen_settings
             seen_settings.add((think, w))
             tag = f"w{w}_think{'on' if think else 'off'}" + ("_repeat" if r["repeat"] else "")
@@ -222,7 +248,9 @@ def main() -> None:
     md = [f"# LLM benchmark / 벤치마크 {stamp}", "",
           f"- server {client.host} ({client.backend}), model `{client.model}`, task `{args.task}`, {len(jobs)} requests per setting, seed {client.seed}",
           f"- statute articles in corpus (expected requests): {total:,}" if total else "",
-          f"- raw outputs: `{raw_dir}`", "",
+          f"- raw outputs: `{raw_dir}`",
+          f"- num_ctx {bench_ctx} (fixed for the whole bench); estimated prompt tokens p50 {est_prompt[len(est_prompt) // 2]}, "
+          f"max {est_prompt[-1]}; estimate × {tok_ratio:.2f} = real (calibrated on one uncached request)", "",
           "| workers | think | tok/s | req/min | steady req/min | out tok avg | thinking chars | p50 | p90 | fail | lang retries | full-corpus ETA |",
           "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
@@ -230,6 +258,15 @@ def main() -> None:
         eta = f"{total / rate / 60 / 24:.1f} d" if total and rate else "-"
         md.append(f"| {label(r)} | {r['think']} | {r['out_tok_s']} | {r['req_per_min']} | {r.get('steady_req_per_min')} | {r['out_tok_avg']} | "
                   f"{r['think_chars_avg']} | {r['lat_p50']}s | {r['lat_p90']}s | {r['fail']} | {r.get('lang_retries', 0)} | {eta} |")
+    md += ["", "## Context and prompt cache / 컨텍스트·프롬프트 캐시", "",
+           "| workers | think | prompt tokens evaluated (avg) | cached share of prompt | stopped at length limit |",
+           "|---|---|---|---|---|"]
+    for r in rows:
+        md.append(f"| {label(r)} | {r['think']} | {r['in_tok_avg']} | "
+                  f"{'-' if r.get('prompt_cached_pct') is None else str(r['prompt_cached_pct']) + '%'} | {r.get('len_stops', 0)} |")
+    md += ["", "- Ollama reuses the KV of a prompt prefix it has already seen in the same slot (system prompt + task instructions),",
+           "  and prompt_eval_count then counts only the rest. A cached share near 0% means the prefix is not being reused.",
+           "- stopped at length limit: answers cut by num_predict (= num_ctx − prompt). Non-zero → raise LAWLEAN_OUT_RESERVE."]
     acols = sorted({k for r in rows for k in r if k.startswith("agree_")})
     qcols = ["schema_err", "lang_mix", "bad_id", "bad_source", "ref_recall", "ref_precision", "agree"] + acols
     gcols = sorted({k for r in rows for k in r if k.startswith("gold_") and k != "gold_n"})

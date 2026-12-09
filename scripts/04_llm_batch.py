@@ -42,6 +42,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -52,7 +53,7 @@ sys.path.insert(0, str(ROOT))
 
 from lawlean import log  # noqa: E402
 from lawlean.ids import normalize_title  # noqa: E402
-from lawlean.ollama import Ollama, OllamaError  # noqa: E402
+from lawlean.ollama import Ollama, OllamaError, ctx_bucket, est_tokens, output_reserve  # noqa: E402
 from lawlean.store import Store, precedent_packet  # noqa: E402
 
 PROMPTS = ROOT / "prompts"
@@ -200,7 +201,10 @@ def main() -> None:
     ap.add_argument("--articles", help="A15,A17_2 처럼 조 단위 필터")
     ap.add_argument("--skip-deleted", action="store_true")
     ap.add_argument("--host"); ap.add_argument("--model")
-    ap.add_argument("--num-ctx", type=int)
+    ap.add_argument("--num-ctx", type=int,
+                    help="fixed num_ctx for every request. Default: per document, the largest prompt in that document + "
+                         "output reserve, rounded up to 16k/32k/64k (LAWLEAN_NUM_CTX_MIN/MAX) / "
+                         "기본: 문서(법령)마다 가장 긴 프롬프트 + 출력 몫을 16k/32k/64k 로 올림")
     ap.add_argument("--backend", choices=["ollama", "openai"], help="기본 LAWLEAN_BACKEND 또는 ollama. openai = vLLM/SGLang")
     ap.add_argument("--max-tokens", type=int, help="응답 최대 토큰 (thinking 폭주 방지)")
     ap.add_argument("--workers", type=int, default=2, help="동시 요청 수 (Ollama OLLAMA_NUM_PARALLEL 와 맞출 것)")
@@ -263,10 +267,24 @@ def main() -> None:
         done = load_done(path)
         jobs = [(k, p) for k, p in jobs if k not in done]
         title = (store.laws.get(law) or {}).get("title", "")
-        log.say(2, f"[{args.task}] {law} {title}: {len(jobs)}건 (완료 {len(done)})")
+        # One num_ctx per document, sized to its longest prompt: constant within the document so the
+        # model is not reloaded and the shared prompt prefix stays cached. 문서마다 하나의 num_ctx.
+        ctx_cap = int(os.environ.get("LAWLEAN_NUM_CTX_MAX", "65536"))
+        reserve = output_reserve(think)
+        need = {k: est_tokens(system + p) + reserve for k, p in jobs}
+        too_long = [k for k in need if need[k] > ctx_cap and not args.num_ctx]
+        if too_long:
+            log.say(1, f"  {law}: {len(too_long)}건은 추정 {max(need[k] for k in too_long)} 토큰 > 상한 {ctx_cap} → 건너뜀 "
+                       f"(LAWLEAN_NUM_CTX_MAX 를 올리면 다음 실행에서 처리). too long, skipped")
+            with path.open("a", encoding="utf-8") as fh:
+                for k in too_long:
+                    fh.write(json.dumps({"key": k, "ok": False, "error": "too_long", "est_tokens": need[k]}, ensure_ascii=False) + "\n")
+            jobs = [(k, p) for k, p in jobs if k not in set(too_long)]
+        doc_ctx = args.num_ctx or ctx_bucket(max([need[k] for k, _ in jobs], default=0))
+        log.say(2, f"[{args.task}] {law} {title}: {len(jobs)}건 (완료 {len(done)}) num_ctx={doc_ctx}")
         lock = threading.Lock()
         with path.open("a", encoding="utf-8") as fh, ThreadPoolExecutor(args.workers) as ex:
-            futs = {ex.submit(client.chat_json, system, p, schema, 0.0, 3, think): k for k, p in jobs}
+            futs = {ex.submit(client.chat_json, system, p, schema, 0.0, 3, think, doc_ctx): k for k, p in jobs}
             prompts = dict(jobs)
             it = as_completed(futs)
             if not many:

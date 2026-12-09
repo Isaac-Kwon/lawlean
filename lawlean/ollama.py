@@ -27,11 +27,42 @@ import os
 import time
 import urllib.error
 import urllib.request
+import re
 from typing import Any
 
 
 class OllamaError(RuntimeError):
     pass
+
+
+_HANGUL = re.compile(r"[\uac00-\ud7a3\u3130-\u318f\u4e00-\u9fff]")
+
+
+def est_tokens(text: str) -> int:
+    """Conservative token estimate without a tokenizer: ~1 token per Hangul/Han character, ~3.5 chars
+    per token otherwise. Real Qwen counts for Korean are usually a bit lower, so this errs on the safe side.
+    토크나이저 없이 보수적으로 추정 (한글 1자 ≈ 1토큰, 그 밖 3.5자 ≈ 1토큰)."""
+    h = len(_HANGUL.findall(text))
+    return h + (len(text) - h + 3) // 4 + 8
+
+
+def output_reserve(think: bool | None) -> int:
+    """Tokens kept free for the answer (+ thinking). LAWLEAN_OUT_RESERVE overrides.
+    출력(+thinking) 몫으로 비워 둘 토큰."""
+    env = os.environ.get("LAWLEAN_OUT_RESERVE")
+    if env:
+        return int(env)
+    return 8192 if think else 3072
+
+
+def ctx_bucket(need: int) -> int:
+    """Round a needed context up to a fixed bucket (LAWLEAN_NUM_CTX_MIN, doubling) so that consecutive laws
+    usually share one value: Ollama reloads the model whenever num_ctx changes.
+    num_ctx 가 바뀌면 Ollama 가 모델을 다시 올리므로 몇 개 고정 값으로 올림."""
+    b = int(os.environ.get("LAWLEAN_NUM_CTX_MIN", "16384"))
+    while b < need:
+        b *= 2
+    return b
 
 
 class Ollama:
@@ -77,7 +108,7 @@ class Ollama:
         return [m["name"] for m in data.get("models", [])]
 
     def _payload(self, system: str, user: str, schema: dict[str, Any] | None,
-                 temperature: float, think: bool | None) -> tuple[str, dict[str, Any]]:
+                 temperature: float, think: bool | None, num_ctx: int | None = None) -> tuple[str, dict[str, Any]]:
         messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
         if self.backend == "openai":
             p: dict[str, Any] = {"model": self.model, "messages": messages, "temperature": temperature, "seed": self.seed}
@@ -91,12 +122,16 @@ class Ollama:
             if self.max_tokens:
                 p["max_tokens"] = self.max_tokens
             return "/v1/chat/completions", p
+        ctx = num_ctx or self.num_ctx
         p = {"model": self.model, "messages": messages, "stream": False,
              "format": schema if schema else "json",
              "keep_alive": os.environ.get("LAWLEAN_KEEP_ALIVE", "30m"),
-             "options": {"temperature": temperature, "num_ctx": self.num_ctx, "seed": self.seed}}
-        if self.max_tokens:
-            p["options"]["num_predict"] = self.max_tokens
+             "options": {"temperature": temperature, "num_ctx": ctx, "seed": self.seed}}
+        # Cap the answer so prompt + answer never exceeds num_ctx. Otherwise Ollama "context-shifts":
+        # it silently drops early tokens (the system prompt) mid-answer, which derails the output.
+        # 프롬프트+출력이 num_ctx 를 넘으면 Ollama 가 앞부분(시스템 프롬프트)을 버리고 이어 쓰므로 상한을 둔다.
+        room = max(256, ctx - est_tokens(system + user) - 64)
+        p["options"]["num_predict"] = min(self.max_tokens, room) if self.max_tokens else room
         if think is not None:
             p["think"] = think  # 추론(thinking) 모델일 때만 의미 있음
         return "/api/chat", p
@@ -119,19 +154,20 @@ class Ollama:
             "prompt_sec": round((data.get("prompt_eval_duration") or 0) / 1e9, 2)}
 
     def chat_json(self, system: str, user: str, schema: dict[str, Any] | None = None,
-                  temperature: float = 0.0, retries: int = 3, think: bool | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
+                  temperature: float = 0.0, retries: int = 3, think: bool | None = None,
+                  num_ctx: int | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
         """JSON result as a dict, returns (parsed, meta). If the output mixes in foreign script (Chinese, kana,
         Cyrillic … not present in the input), re-ask once with a corrective note (LAWLEAN_LANG_RETRY).
         외국 문자가 섞이면 교정 지시를 붙여 한 번 더 묻는다."""
         from lawlean.evalmetrics import lang_mix
-        parsed, meta = self._chat_json(system, user, schema, temperature, retries, think)
+        parsed, meta = self._chat_json(system, user, schema, temperature, retries, think, num_ctx)
         bad = lang_mix(parsed, user + system)
         tries = 0
         while bad and tries < self.lang_retry:
             tries += 1
             note = ("\n\n[출력 언어 교정] 직전 답에 한국어·영문 외 문자가 섞였다: " + "".join(sorted(set(bad)))[:40] +
                     "\n모든 문자열 값은 한국어(원문 표현 그대로 인용 우선)와 스키마의 영문 enum 만 쓴다. 중국어·일본어 표기 금지.")
-            p2, m2 = self._chat_json(system, user + note, schema, temperature, retries, think)
+            p2, m2 = self._chat_json(system, user + note, schema, temperature, retries, think, num_ctx)
             bad2 = lang_mix(p2, user + system)
             m2["lang_retry"] = tries
             m2["lang_mix_before"] = "".join(sorted(set(bad)))[:40]
@@ -144,9 +180,10 @@ class Ollama:
         return parsed, meta
 
     def _chat_json(self, system: str, user: str, schema: dict[str, Any] | None = None,
-                   temperature: float = 0.0, retries: int = 3, think: bool | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
+                   temperature: float = 0.0, retries: int = 3, think: bool | None = None,
+                   num_ctx: int | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
         """JSON 응답을 dict 로. 반환 (parsed, meta). 파싱 실패 시 재시도."""
-        path, payload = self._payload(system, user, schema, temperature, think)
+        path, payload = self._payload(system, user, schema, temperature, think, num_ctx)
         last: Exception | None = None
         for attempt in range(retries):
             try:
@@ -155,6 +192,9 @@ class Ollama:
                 content, meta = self._parse(data)
                 parsed = json.loads(content)
                 meta["elapsed"] = round(time.time() - t0, 2)
+                if self.backend == "ollama":
+                    meta["num_ctx"] = payload["options"]["num_ctx"]
+                    meta["est_prompt_tokens"] = est_tokens(system + user)
                 return parsed, meta
             except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, ConnectionError) as e:
                 last = e
