@@ -169,6 +169,8 @@ An article becomes:
 
 **Category = the article's role (v2, 2026-12-09)** (`lawlean/categories.py`): purpose, definition, principle, scope, substantive, procedure, organization, supervision, sanction_criminal, sanction_admin, transitional, effective_date, deleted, other. What a norm *is* (obligation, prohibition, permission, power, right, deeming …) is the per-norm `kind`, not the category. Older results with v1 categories (obligation, power, state_duty, special_rule, deeming …) are converted on load (`convert_v1`, original kept as `category_v1`). The model also gives top-2 scores (`cat2`, `cs`; per norm `k2`, `ks`); items whose two scores are within 0.2, or whose best score is below 0.5, are flagged ambiguous.
 category 는 조문의 역할, 규범의 성격은 kind.
+Articles whose paragraphs play different roles (제31조: organization + substantive + procedure) also get `parts` = [{units:["P1","P2"], category, cat2, cs}] covering every paragraph exactly once, expanded to `category_parts` with full unit IDs; `category` stays the main role. The bench scores `para_category_acc` (each paragraph's category, strict and lenient).
+항마다 역할이 다르면 parts 로 항별 category.
 
 Conditions are an atom list plus a logic string rather than a recursive tree, because **local models' structured output (grammars) handles recursive schemas poorly [assumption]**. The logic string is checked by a parser before stage 5 (TODO).
 

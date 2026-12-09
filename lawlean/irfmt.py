@@ -39,6 +39,22 @@ def scored(label: str, alt: str | None, scores: Any) -> dict:
     return out
 
 
+def _parts(key: str, parts: Any, issues: list) -> list:
+    """Per-paragraph categories: short unit names ("P1") → full IDs, with scores. Overlaps are reported."""
+    out, seen = [], []
+    for p in parts or []:
+        if not isinstance(p, dict) or not p.get("category"):
+            continue
+        units = [u if u.startswith(key) else f"{key}.{u}" for u in p.get("units") or [] if isinstance(u, str)]
+        seen += units
+        cat = p["category"] if p["category"] in CATEGORIES else convert_v1(p["category"])
+        out.append({"units": units, "category": cat,
+                    **({"category_score": sc} if (sc := scored(cat, p.get("cat2"), p.get("cs"))) else {})})
+    if len(seen) != len(set(seen)):
+        issues.append("parts_overlap: a paragraph is in more than one part")
+    return out
+
+
 def expand(key: str, raw: dict, slots: list[dict], text_of: Callable[[str], str | None] = lambda u: None) -> dict:
     if not isinstance(raw, dict) or "norms" in raw and raw.get("norms") and isinstance(raw["norms"][0], dict) \
             and "source" in raw["norms"][0]:
@@ -72,6 +88,7 @@ def expand(key: str, raw: dict, slots: list[dict], text_of: Callable[[str], str 
         "article": key, "category": cat if (cat := raw.get("category", "")) in CATEGORIES else convert_v1(cat),
         **({"category_v1": cat} if cat and cat not in CATEGORIES else {}),
         **({"category_score": cs} if (cs := scored(raw.get("category", ""), raw.get("cat2"), raw.get("cs"))) else {}),
+        **({"category_parts": cp} if (cp := _parts(key, raw.get("parts"), issues)) else {}),
         "norms": norms,
         "definitions": [{"term": d.get("term", ""), "source": unit_of.get(d.get("slot", ""), key),
                          "genus": d.get("genus", ""), "differentia": list(d.get("diff") or []),

@@ -47,8 +47,11 @@ kind 기준 (서술형 "~한다" 가 가장 헷갈린다)
   - supervision 감독·집행: 자료제출 요구, 조사·검사, 시정·중지 명령, 개선 권고, 의견 제시, 평가·인증 등 행정청의 감독 수단.
   - sanction_criminal 벌칙 (징역·벌금·몰수·추징, 양벌, 벌칙 적용 시 공무원 의제). sanction_admin 과태료·과징금.
   - transitional 경과조치 · effective_date 시행일 · deleted 삭제 · other 그 밖.
+  - 제척·기피·회피 → procedure. 행위를 어떻게 하는지(동의 받을 때 알릴 사항, 공고, 이의 제기, 심의·의결 요청) → procedure, 누가 무엇을 해야/할 수 있는지 → substantive. 새 직(職)·기관을 만드는 조문 → organization.
   - "다른 법률과의 관계" → scope. 특례가 새 허용·의무를 만들면 substantive, 적용 규정만 바꾸면 scope.
   - 예: 제1조(목적) → purpose, 제7조의2(보호위원회의 구성) → organization, 제7조의5(위원의 신분보장) → organization, 제15조(수집·이용) → substantive, 제63조(자료제출 요구 및 검사) → supervision, 제75조(과태료) → sanction_admin.
+- `parts` (항마다 역할이 다른 조문만): 예를 들어 제31조는 ①② 조직, ③ 의무, ④⑤ 조직, ⑩ 절차처럼 섞인다. 그러면 `parts`=[{"units":["P1","P2"],"category":"organization","cs":[0.9,0.1]},{"units":["P3"],"category":"substantive",…},…] 로 **모든 항을 정확히 한 번씩** 덮는다 (항 번호는 "P1" 꼴, 삭제된 항은 deleted). 이때도 `category` 는 조문의 주된 역할. 항이 없거나 역할이 하나면 `parts` 는 쓰지 않는다.
+  - 마지막 위임 항(…의 방법·절차는 대통령령으로 정한다)은 위임하는 내용의 역할 (절차면 procedure). 조직 조문 속 공무원 의제 항 → sanction_criminal, 적용 제외 항 → scope, 실체 조문 속 행정청의 감독 권한 항 → supervision.
 - 점수 (애매함을 드러내기 위해): `cs` = [1순위 점수, 2순위 점수] (0~1, 합이 1일 필요 없음, 각 라벨이 이 조문에 얼마나 맞는지). 2순위 라벨은 `cat2`. 1순위가 확실하면 `cs` 는 [0.95, 0.05] 처럼 쓰고 `cat2` 는 생략해도 된다. 둘 다 잘 안 맞으면 둘 다 낮게 쓴다 (예 [0.4, 0.35]) — 억지로 높이지 말 것.
 - 규범도 kind 가 애매하면 `k2`(2순위 kind) 와 `ks`=[1순위, 2순위 점수] 를 쓴다. 확실하면 둘 다 생략. 여러 kind 가 섞이면 다수결이 아니라 법령 구조 속 그 조문의 목적으로 (절차 장의 조문 → procedure, 위원회 설치 → organization).
 - `deleg`: 위임("대통령령으로 정하는 X") 마다 `{"unit":"L…","inst":"대통령령","what":"X"}`. 내용을 상상하지 않는다. 시행령이 "법 제N조에 따라 …정하는" 이면 `what` 끝에 근거 ID 를 괄호로.

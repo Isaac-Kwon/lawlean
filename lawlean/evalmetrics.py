@@ -221,6 +221,30 @@ def score_gold(task: str, gold: dict, result: dict, key: str | None = None) -> d
         amb = bool(cs.get("ambiguous"))
         s["category_ambiguous"] = float(amb)
         s["category_acc_" + ("ambiguous" if amb else "confident")] = s["category_acc"]
+    if "category" in gold and task == "ir":
+        # per-paragraph category: each paragraph takes its part's category, or the article category
+        gp = gold.get("category_parts") or (gold.get("ir") or {}).get("category_parts") or []
+        mp = result.get("category_parts") or []
+        units = sorted({u for p in gp + mp for u in p.get("units", [])}) or [key]
+
+        def cat_of(parts: list, art_cat: str, u: str) -> tuple[str, dict]:
+            for p in parts:
+                if u in p.get("units", []):
+                    return p.get("category", ""), p.get("category_score") or {}
+            return art_cat, {}
+
+        strict = lenient = 0
+        gcs_art = gold.get("category_score") or (gold.get("ir") or {}).get("category_score") or {}
+        for u in units:
+            gc, gsc = cat_of(gp, gold["category"], u)
+            gsc = gsc or (gcs_art if gc == gold["category"] else {})
+            mc, _ = cat_of(mp, result.get("category", ""), u)
+            strict += mc == gc
+            lenient += mc == gc or (_gold_amb(gsc) and mc == gsc.get("alt"))
+        s["para_category_acc"] = strict / len(units)
+        s["para_category_acc_lenient"] = lenient / len(units)
+        if gp:
+            s["parts_given"] = float(bool(mp))
     if task == "ir":
         if "norm_kinds" in gold:
             s["norm_kind_f1"] = _f1(Counter(gold["norm_kinds"]),

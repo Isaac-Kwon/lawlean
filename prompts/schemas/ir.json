@@ -50,6 +50,68 @@
     "type": "number"
    }
   },
+  "parts": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "units",
+     "category"
+    ],
+    "properties": {
+     "units": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "category": {
+      "type": "string",
+      "enum": [
+       "purpose",
+       "definition",
+       "principle",
+       "scope",
+       "substantive",
+       "procedure",
+       "organization",
+       "supervision",
+       "sanction_criminal",
+       "sanction_admin",
+       "transitional",
+       "effective_date",
+       "deleted",
+       "other"
+      ]
+     },
+     "cat2": {
+      "type": "string",
+      "enum": [
+       "purpose",
+       "definition",
+       "principle",
+       "scope",
+       "substantive",
+       "procedure",
+       "organization",
+       "supervision",
+       "sanction_criminal",
+       "sanction_admin",
+       "transitional",
+       "effective_date",
+       "deleted",
+       "other"
+      ]
+     },
+     "cs": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      }
+     }
+    }
+   }
+  },
   "norms": {
    "type": "array",
    "items": {

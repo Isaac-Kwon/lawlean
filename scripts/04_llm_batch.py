@@ -207,7 +207,9 @@ def summarize(task: str, rec: dict) -> str:
         norms = r.get("norms") or []
         kinds = [n.get("kind", "?") for n in norms if isinstance(n, dict)]
         ot = len(r.get("open_texture") or [])
-        return f"✓ {key}: [{r.get('category')}] 규범 {len(norms)}개 {kinds}" + (f", 불확정개념 {ot}" if ot else "") + t
+        parts = r.get("category_parts") or []
+        pc = (" parts " + "/".join(f"{','.join(u.rsplit('.', 1)[-1] for u in p['units'])}:{p['category']}" for p in parts)) if parts else ""
+        return f"✓ {key}: [{r.get('category')}{pc}] 규범 {len(norms)}개 {kinds}" + (f", 불확정개념 {ot}" if ot else "") + t
     if task == "refcheck":
         ds = r.get("decisions") or []
         bad = [f"{x.get('surface')}→{x.get('target')}" for x in ds if isinstance(x, dict) and x.get("broken")]
