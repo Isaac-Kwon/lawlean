@@ -91,8 +91,13 @@ def _walk(node: dict, parts: list):
 # "수 있으며" without a comma. Not inside brackets. "이며" (noun copula) is not a split point.
 # 병렬 서술어는 규범을 나눈다.
 _CLAUSE = re.compile(r"(?:(?<!이)며|(?<=[하되있없않니한])고)(?=,\s)|(?<=수 있으)며(?=\s)")
-_ITEM_LIST = re.compile(r"다음 각 (?:호|목)(?:의|에 규정된|에 해당하는)\s*(?:[가-힣]{1,6}\s)?(?P<noun>[가-힣ㆍ]{1,12})")
 _ITEM_NOUNS = ("사항", "사무", "업무", "조치", "내용", "행위", "서류", "정보", "기능", "직무", "권한", "의무", "기준")
+_ITEM_LIST = re.compile(r"다음 각 (?:호|목)(?:의|에 규정된|에 해당하는)\s*(?:[가-힣]{1,6}\s)?(?P<noun>(?:"
+                        + "|".join(_ITEM_NOUNS) + r")[가-힣]*)")
+# "-하고 " without a comma splits only when the rest is a plain clause (own object, no 경우/때 clause):
+# "업무를 총괄하고 심의회를 대표한다" splits, "동의를 받고 제공하는 경우에는 …" does not.
+_HAGO = re.compile(r"(?<=[가-힣]{2})하고(?=\s)")
+_PURPOSE = re.compile(r"목적으로 한다\.?\s*$")
 
 
 def _to_final(clause: str) -> str:
@@ -110,7 +115,17 @@ def _to_final(clause: str) -> str:
 def clauses(sentence: str) -> list[str]:
     """Split one sentence into coordinated predicate clauses (outside brackets)."""
     out, cur, depth, last = [], 0, 0, 0
-    for m in _CLAUSE.finditer(sentence):
+    pts = list(_CLAUSE.finditer(sentence))
+    for m in _HAGO.finditer(sentence):
+        rest = sentence[m.end():]
+        left = sentence[:m.start()]
+        if left.endswith(("아니", "제외", "불구", "의", "인", "포함", "관계", "위", "대")):
+            continue  # 아니하고, 제외하고, 불구하고 … are not coordination
+        body = rest.rsplit(" ", 1)[0] if " " in rest.strip() else ""
+        if not re.search(r"(경우|때|자는|자에게|것은)", rest) and re.search(r"[을를]\s", rest) and _PRED_END.search(rest) \
+                and not re.search(r"[가-힣](한|된|하는|되는|할|될)\s", body) and len(rest) < 60:
+            pts.append(m)
+    for m in sorted(pts, key=lambda x: x.start()):
         for ch in sentence[last:m.end()]:
             if ch in "(「“":
                 depth += 1
@@ -165,11 +180,11 @@ def article_slots(lid: str, art: dict) -> list[dict[str, Any]]:
                 per_child_of[id(node)] = "sanction"
                 continue
             m = _ITEM_LIST.search(s)
-            if m and h != "definition" and node.get("children") and m.group("noun").startswith(_ITEM_NOUNS) \
+            if m and h != "definition" and node.get("children") \
                     and "어느 하나" not in s[m.start():m.end() + 6]:
                 per_child_of[id(node)] = h  # "다음 각 호의 소관 사무를 수행한다" → one slot per 호
                 continue
-            cl = clauses(s)
+            cl = [s] if _PURPOSE.search(s) else clauses(s)  # a purpose clause stays one slot
             for j, c in enumerate(cl, 1):
                 slot = {"unit": uid, "hint": hint(_to_final(c)), "tail": c[-30:]}
                 if len(cl) > 1:
@@ -206,9 +221,10 @@ def _ancestors(root: dict, target: dict) -> list[dict]:
 def render(slots: list[dict]) -> str:
     if not slots:
         return "[규범 슬롯] 없음 → norms 는 빈 배열 (정의·목록만 있는 조문이면 defs 등만 채운다)"
-    lines = ["[규범 슬롯] 코드가 문장 단위로 나눈 것. norms 는 슬롯마다 정확히 하나, 이 순서로 (slot 값 = N번호)."]
+    lines = ["[규범 슬롯] 코드가 문장 단위로 나눈 것. norms 는 슬롯마다 정확히 하나, 이 순서로. "
+             "slot 값은 맨 앞의 \"N1\", \"N2\" … 그대로 (조문 ID 를 쓰지 않는다)."]
     for s in slots:
         extra = (" +단서→exc" if s.get("proviso") else "") + (" +치환→issues" if s.get("subst") else "") \
-            + (f" [병렬 {s['part']}: 주체·조건 공유]" if s.get("part") else "") + (" [목록 항목]" if s.get("item") else "")
+            + (f" [병렬 {s['part']}]" if s.get("part") else "") + (" [목록 항목]" if s.get("item") else "")
         lines.append(f"  {s['slot']} {s['unit']} ({s['hint']}){extra} …{s['tail']}")
     return "\n".join(lines)

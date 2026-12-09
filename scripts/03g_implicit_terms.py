@@ -42,6 +42,8 @@ GENERAL = ["민법", "형법", "민사소송법", "형사소송법", "행정기�
 RE_DEF_TITLE = re.compile(r"^(?P<t>[가-힣]{2,10})의\s?(정의|범위|의의|개념|뜻|종류)$")
 RE_INST_PREFIX = re.compile(r"^(?P<t>[가-힣]{2,6})(?:인(?:의|에|신문)|의무$|거부|진술|보고$|에 필요한|증인$|유치)")
 CODES = ["민법", "형법", "민사소송법", "형사소송법", "행정기본법", "행정절차법"]  # institution links only from these
+# "제7조의7의 결격사유", "같은 법 제2조에 따른 친족": the term is tied to an explicit reference → not implicit
+RE_AFTER_REF = re.compile(r"(제\d+조(의\d+)?(제\d+[항호](의\d+)?)*|같은 (법|조|항)|이 법|[」])\s*(의|에 따른|에서 정한|에서 정하는|에 규정된|에 해당하는)?\s*$")
 STOP = {"법원", "업무", "관계", "관리", "사용", "검사", "명칭", "고시", "임기", "이사회", "심사", "감독", "의결", "신청",
         "효력", "기간", "비용", "대표자", "이 법", "법률", "대통령령", "다음", "경우", "사항", "기간", "목적", "정의", "적용", "시행일", "벌칙", "과태료",
         "준용", "특례", "위원", "위원회", "보고", "통지", "신고", "허가", "등록", "처분", "명령"}
@@ -140,6 +142,8 @@ def main() -> None:
                     term = m.group(1)
                     if term in mine or term in found:
                         continue
+                    if RE_AFTER_REF.search(u["text"][max(0, m.start() - 25):m.start()]):
+                        continue  # explicitly referenced: "제7조의7의 결격사유"
                     cands = [c for c in src.get(term, []) if c["law"] != law]
                     if cands:
                         found[term] = sorted(cands, key=lambda c: -c["conf"])[: args.max_cand]
