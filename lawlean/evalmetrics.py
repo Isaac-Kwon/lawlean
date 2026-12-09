@@ -192,12 +192,29 @@ def _f1(a: Counter, b: Counter) -> float:
     return 2 * p * r / (p + r) if p + r else 0.0
 
 
+def _gold_amb(sc: dict) -> bool:
+    """Gold label ambiguous: explicit flag, or its own scores [s1, s2] with margin < 0.2 / s1 < 0.5."""
+    if not sc:
+        return False
+    if "ambiguous" in sc:
+        return bool(sc["ambiguous"])
+    v = sc.get("scores") or []
+    if len(v) >= 2:
+        return (v[0] - v[1]) < 0.2 or v[0] < 0.5
+    return False
+
+
 def score_gold(task: str, gold: dict, result: dict, key: str | None = None) -> dict:
     s: dict[str, float] = {}
     key = key or result.get("article") or ""
     if "category" in gold:
         s["category_acc"] = float(result.get("category") == gold["category"])
     if "category" in gold and task == "ir":
+        # gold may carry its own runner-up: when the gold label itself is ambiguous, either gold label counts (lenient)
+        gcs = gold.get("category_score") or (gold.get("ir") or {}).get("category_score") or {}
+        ok_set = {gold["category"]} | ({gcs["alt"]} if _gold_amb(gcs) and gcs.get("alt") else set())
+        s["category_acc_lenient"] = float(result.get("category") in ok_set)
+        s["category_gold_ambiguous"] = float(_gold_amb(gcs))
         cs = result.get("category_score") or {}
         s["category_top2"] = float(gold["category"] in (result.get("category"), cs.get("alt")))
         s["category_margin"] = cs.get("margin", 1.0)
@@ -213,17 +230,23 @@ def score_gold(task: str, gold: dict, result: dict, key: str | None = None) -> d
             got = {n.get("slot"): n.get("kind") for n in result.get("norms") or [] if isinstance(n, dict)}
             s["slot_kind_acc"] = sum(got.get(n.get("slot")) == n.get("kind") for n in gn) / len(gn)
             full = {n.get("slot"): n for n in result.get("norms") or [] if isinstance(n, dict)}
-            top2 = conf_ok = conf_n = amb_ok = amb_n = 0
+            top2 = conf_ok = conf_n = amb_ok = amb_n = len_ok = g_amb = 0
             for g in gn:
                 r = full.get(g.get("slot")) or {}
                 ks = r.get("kind_score") or {}
                 ok = r.get("kind") == g.get("kind")
+                gks = g.get("kind_score") or {}
+                ga = _gold_amb(gks)
+                g_amb += ga
+                len_ok += ok or (ga and r.get("kind") == gks.get("alt"))
                 top2 += ok or ks.get("alt") == g.get("kind")
                 if ks.get("ambiguous"):
                     amb_n += 1; amb_ok += ok
                 else:
                     conf_n += 1; conf_ok += ok
             s["slot_kind_top2"] = top2 / len(gn)
+            s["slot_kind_acc_lenient"] = len_ok / len(gn)
+            s["slot_kind_gold_ambiguous"] = g_amb / len(gn)
             s["slot_kind_ambiguous"] = amb_n / len(gn)
             if conf_n:
                 s["slot_kind_acc_confident"] = conf_ok / conf_n

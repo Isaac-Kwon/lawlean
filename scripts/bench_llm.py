@@ -315,7 +315,7 @@ def main() -> None:
            "- stopped at length limit: answers cut by num_predict (= num_ctx − prompt). Non-zero → raise LAWLEAN_OUT_RESERVE."]
     acols = sorted({k for r in rows for k in r if k.startswith("agree_")})
     qcols = ["schema_err", "slot_ok", "lang_mix", "bad_id", "bad_source", "ref_recall", "ref_precision", "agree"] + acols
-    AMB = ("top2", "ambiguous", "margin", "_confident")
+    AMB = ("top2", "ambiguous", "margin", "_confident", "lenient")
     gall = sorted({k for r in rows for k in r if k.startswith("gold_") and k != "gold_n"})
     gcols = [k for k in gall if not any(a in k for a in AMB)]
     acols_amb = [k for k in gall if any(a in k for a in AMB)]
@@ -336,6 +336,8 @@ def main() -> None:
         for r in rows:
             md.append(f"| {label(r)} | {r['think']} | " + " | ".join("-" if r.get(c) is None else str(r.get(c)) for c in acols_amb) + " |")
         md += ["", "- ambiguous = top-1 minus top-2 score < 0.2, or top-1 < 0.5 (the model says no label fits well).",
+               "- acc_lenient: when the gold label is itself ambiguous (gold has a close runner-up), either gold label counts;",
+               "  strict = gold top-1 only (the main table). *_gold_ambiguous = share of gold items marked ambiguous.",
                "- If acc_ambiguous is much lower than acc_confident and top2 is high, the errors sit where the taxonomy is",
                "  unclear (two labels fit, or neither), not where the model misread the text.",
                "  애매 항목에서만 틀리고 top2 가 높으면 라벨 체계가 애매한 곳이지 모델이 잘못 읽은 게 아니다."]
