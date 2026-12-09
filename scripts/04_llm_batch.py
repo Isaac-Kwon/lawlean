@@ -6,6 +6,12 @@
   ir        규범 중간표현(IR) 추출               → llm/ir/{법령uid}.jsonl
   refcheck  애매/깨진 참조만 골라 확정           → llm/refcheck/{법령uid}.jsonl
   lean      IR → Lean 선언 초안 (ir 선행 필요)    → llm/lean/{법령uid}.jsonl
+  holding   판례 판시사항 → 해석(Interpretation)   → llm/holding/{판례uid}.jsonl  (--corpus precedent)
+
+전체 실행 (모든 법령 Lean 분석용)
+  --all --corpus law        법령 전체를 의존 순서(law_order.json: 참조 대상 먼저)로
+  --shard 0/4               4대 서버/프로세스로 나눌 때 0번 몫 (문서 단위로 나눔)
+  재실행하면 성공한 key 는 건너뛴다. 진행률은 llm/{task}/_progress.json
 
 연결 설정: --host 또는 OLLAMA_HOST (예: http://ollama-box.tailnet-xxxx.ts.net:11434)
           --model 또는 LAWLEAN_MODEL (기본 qwen4:latest)
@@ -32,7 +38,7 @@ sys.path.insert(0, str(ROOT))
 
 from lawlean.ids import normalize_title  # noqa: E402
 from lawlean.ollama import Ollama, OllamaError  # noqa: E402
-from lawlean.store import Store  # noqa: E402
+from lawlean.store import Store, precedent_packet  # noqa: E402
 
 PROMPTS = ROOT / "prompts"
 
@@ -43,7 +49,7 @@ def resolve_laws(store: Store, names: list[str]) -> list[str]:
         if n in store.laws:
             out.append(n)
             continue
-        hits = [u for u, l in store.laws.items() if l["dir"] == n or l["title_norm"] == normalize_title(n)]
+        hits = [u for u, l in store.laws.items() if l.get("dir") == n or l.get("title_norm") == normalize_title(n)]
         if not hits:
             sys.exit(f"법령을 찾지 못함: {n}")
         out.extend(hits)
@@ -64,13 +70,30 @@ def load_done(path: Path) -> set[str]:
     return done
 
 
+def ordered_docs(store: Store, corpus: str) -> list[str]:
+    """corpus 전체 문서. 법령은 law_order.json(SCC, 의존 대상 먼저) 순서, 나머지는 uid 순."""
+    docs = [u for u, d in store.laws.items() if d.get("corpus", "law") == corpus]
+    if corpus == "law" and (store.out / "law_order.json").exists():
+        order = json.loads((store.out / "law_order.json").read_text(encoding="utf-8"))["order"]
+        rank = {u: i for i, comp in enumerate(order) for u, _ in comp}
+        docs.sort(key=lambda u: rank.get(u, 10**9))
+    else:
+        docs.sort()
+    return docs
+
+
 def build_jobs(task: str, store: Store, law: str, articles_filter: set[str] | None, skip_deleted: bool):
     """(key, user_prompt) 생성기."""
     tmpl = (PROMPTS / f"task_{task}.md").read_text(encoding="utf-8")
+    if task == "holding":
+        if law.startswith("J"):
+            yield law, tmpl.replace("{packet}", precedent_packet(store, law))
+        return
     if task == "lean":
         ir_path = store.out / "llm" / "ir" / f"{law}.jsonl"
         if not ir_path.exists():
-            sys.exit(f"{ir_path} 없음: 먼저 --task ir 을 돌릴 것")
+            print(f"  {law}: ir 결과 없음 → 건너뜀 (먼저 --task ir)", flush=True)
+            return
         names: list[str] = []
         for line in ir_path.open(encoding="utf-8"):
             r = json.loads(line)
@@ -105,7 +128,10 @@ def build_jobs(task: str, store: Store, law: str, articles_filter: set[str] | No
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True, type=Path)
-    ap.add_argument("--task", choices=["classify", "ir", "refcheck", "lean"])
+    ap.add_argument("--task", choices=["classify", "ir", "refcheck", "lean", "holding"])
+    ap.add_argument("--corpus", default="law", choices=["law", "admrule", "ordinance", "precedent"],
+                    help="--all 과 함께: 어느 코퍼스 전체인지")
+    ap.add_argument("--shard", help="i/n — 문서 목록을 n 등분한 i 번째만 (병렬 서버용)")
     ap.add_argument("--law", action="append", default=[], help="법령 uid / kr 디렉터리명 / 법령명 (반복 가능)")
     ap.add_argument("--all", action="store_true", help="전체 법령")
     ap.add_argument("--articles", help="A15,A17_2 처럼 조 단위 필터")
@@ -134,10 +160,13 @@ def main() -> None:
         ap.error("--task 필요")
 
     store = Store(args.out)
-    laws = list(store.laws) if args.all else resolve_laws(store, args.law)
+    laws = ordered_docs(store, args.corpus) if args.all else resolve_laws(store, args.law)
+    if args.shard:
+        i, n = map(int, args.shard.split("/"))
+        laws = laws[i::n]
     if not laws:
         ap.error("--law 또는 --all 필요")
-    store.filter = set(laws) if not args.all else None
+    store.filter = set(laws) if len(laws) < 2000 else None
     system = (PROMPTS / "system_base.md").read_text(encoding="utf-8")
     schema = json.loads((PROMPTS / "schemas" / f"{args.task}.json").read_text(encoding="utf-8"))
     art_filter = set(args.articles.split(",")) if args.articles else None
@@ -146,6 +175,8 @@ def main() -> None:
     outdir = args.out / "llm" / ("_dry" if args.dry_run else args.task)
     outdir.mkdir(parents=True, exist_ok=True)
     total = 0
+    progress = {"task": args.task, "docs_total": len(laws), "docs_done": 0, "jobs_run": 0,
+                "shard": args.shard, "model": client.model}
     for law in laws:
         path = outdir / f"{law}.{'md' if args.dry_run else 'jsonl'}"
         jobs = list(build_jobs(args.task, store, law, art_filter, args.skip_deleted))
@@ -177,6 +208,11 @@ def main() -> None:
                 if i % 20 == 0 or i == len(jobs):
                     print(f"  {i}/{len(jobs)}", flush=True)
         total += len(jobs)
+        progress["docs_done"] += 1
+        progress["jobs_run"] += len(jobs)
+        progress["last_doc"] = law
+        if progress["docs_done"] % 10 == 0 or progress["docs_done"] == len(laws):
+            (outdir / "_progress.json").write_text(json.dumps(progress, ensure_ascii=False), encoding="utf-8")
     print(f"끝: {total}건")
 
 

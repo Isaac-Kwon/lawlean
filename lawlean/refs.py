@@ -77,6 +77,7 @@ class Ctx:
     paragraph: int | None = None
     item: tuple[int, int] | None = None
     is_rule: bool = False              # 시행규칙 여부 ('법'=root, '영'=parent)
+    aliases: dict = field(default_factory=dict)  # 문서 안 약칭 선언: {"법": id, "영": id}
 
 
 @dataclass
@@ -140,7 +141,9 @@ def iter_refs(text: str, ctx: Ctx, resolve_name) -> Iterator[Ref]:
             r.via, r.law_id = "this", ctx.law_id
         elif g["parent"]:
             word = g["parent"]
-            if ctx.is_rule:
+            if word in ctx.aliases:
+                r.law_id = ctx.aliases[word]
+            elif ctx.is_rule:
                 r.law_id = ctx.root_law_id if word == "법" else ctx.parent_law_id
             else:
                 r.law_id = ctx.parent_law_id if word == "법" else None
@@ -242,3 +245,23 @@ def iter_definitions(text: str) -> Iterator[dict[str, Any]]:
         sc = m.group("scope")
         yield {"term": m.group("term").strip(), "form": "abbr", "start": m.start(),
                "scope_hint": SCOPE_MAP.get(sc.replace("이", "").strip()) if sc else None}
+
+
+RE_ALIAS_DECL = re.compile(
+    r"「(?P<full>[^」]{1,120})」\s*(?:\([^()]{0,60}\)\s*)?\(이하\s*(?:이\s*[가-힣]{1,3}에서\s*)?"
+    + Q + r"(?P<short>[^\"“”']{1,30})" + Q + r"\s*(?:이)?라\s*한다\)")
+
+
+def scan_aliases(full_text: str) -> dict[str, str]:
+    """문서 전체에서 「정식명」(이하 "약칭"이라 한다) 선언을 모은다. 반환 {약칭: 정식명}."""
+    return {m.group("short").strip(): m.group("full").strip() for m in RE_ALIAS_DECL.finditer(full_text)}
+
+
+def expand_aliases(text: str, aliases: dict[str, str]) -> str:
+    """'공공데이터법 제3조' 처럼 약칭 + 조문번호를 「정식명」 제3조 로 바꿔 추출기가 알아보게 한다.
+    '법'/'영'/'규칙' 한 글자 약칭은 Ctx.aliases 로 처리하므로 여기서는 2글자 이상만."""
+    for short, full in sorted(aliases.items(), key=lambda kv: -len(kv[0])):
+        if len(short) < 2 or short in ("시행령", "시행규칙", "대통령령"):
+            continue
+        text = re.sub(r"(?<![가-힣」])" + re.escape(short) + r"(?=\s*제\d)", "「" + full + "」", text)
+    return text

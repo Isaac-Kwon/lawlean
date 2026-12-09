@@ -26,6 +26,12 @@ LLM 은 **규칙으로 풀 수 없는 부분만** 맡긴다. ID, 구조, 참조 
 | 4c IR | `04_llm_batch.py --task ir` | ✓ | `llm/ir/` | 핵심 단계 |
 | 4d Lean 초안 | `04_llm_batch.py --task lean` | ✓ | `llm/lean/` | IR 만 입력 |
 | 5 컴파일 | `05_lean_check.py` | ✗ | `lean/Lawlean/Gen/*.lean`, `llm/lean_errors/` | 오류를 4d 로 되먹임 |
+| 1b 확장 열거 | `01b_enumerate_ext.py --corpus admrule/ordinance/precedent` | ✗ | `docs_*.jsonl`, `units_*.jsonl` | §10 |
+| 2a 약칭표 | `02a_alias_table.py` | ✗ | `aliases_global.json` | "보조금법" 같은 약칭 |
+| 2b 확장 관계도 | `02b_ext_graph.py` | ✗ | `edges_admrule/ordinance.jsonl` | 지자체 범위 이름 해소 |
+| 2c 판례 관계도 | `02c_precedent_graph.py` | ✗ | `edges_precedent.jsonl`, `versions/` | 옛 판본 지연 생성 |
+| 3b/3c 확장 분석 | `03b_ext_analyses.py`, `03c_open_texture.py` | ✗ | `analysis_ext/`, `open_texture/` | §6, §5.6 |
+| 4e 판례 해석 | `04_llm_batch.py --task holding --corpus precedent` | ✓ | `llm/holding/` | §5.7 |
 | 6 검토 | (사람) | | primitive·axiom·open texture 목록 | |
 
 전체 법령에 4a 를 돌리기 전에 **시범 법령 3~5개로 4a~5 를 끝까지** 돌려 IR 스키마를 고정하는 것을 권장한다 (§8).
@@ -163,6 +169,18 @@ L{법령ID}                    법령      L001706 = 민법
 - `sorry`, 근거 없는 `axiom`. 새 axiom 은 반드시 primitives 목록 + 사람 승인.
 - 불확정 개념("정당한 사유", "상당한 기간") 을 임의의 수치·조건으로 구체화하는 것. → `opaque` 로 두고 `open_texture` 목록에 기록.
 
+### 5.6 불확정 개념 (사법적 유동성)
+"정당한 사유", "지체 없이", "상당한 기간", "필요하다고 인정하는" 처럼 법원·행정청의 판단에 맡겨진 표현은 다음 네 겹으로 다룬다 (`Core.lean` 의 `OT`, `InterpSet`, `Verdict`, `ThresholdBound`).
+1. **조문별 opaque 술어**: 같은 "정당한 사유" 라도 조문마다 뜻이 다를 수 있으므로 `OT.evaluative "정당한 사유" "L…A15.P1"` 처럼 표현 + 단위 ID 를 인자로 받는다. 형식화는 이 술어를 조건으로만 쓰고 내용을 채우지 않는다.
+2. **시간·양 개념 = 임계값 매개변수**: `OT.timely "지체 없이" uid "통지"` 는 `경과일 ≤ OT.threshold …` 로 정의되고 임계값은 opaque. 판례가 "7일 경과는 지체" 라고 하면 `ThresholdBound {hi := 6}` 처럼 범위만 좁힌다.
+3. **해석 묶음 `InterpSet`**: 판례 해석(`Interpretation`)을 출처와 함께 묶고, 정리는 `I.holds → …` 꼴로 어떤 해석을 가정했는지 드러낸다. 대법원 해석만 / 하급심 포함 / 특정 시점 이전 판례만 같은 식으로 묶음을 바꿔 결론이 어떻게 달라지는지 비교할 수 있다.
+4. **3값 판정 `Verdict`**: 어떤 해석 묶음 아래서도 결론이 안 나면 `.undetermined` — 이것이 곧 재량·사법 판단 지점이다. 전체 법령에서 이런 지점을 세는 것 자체가 분석 결과가 된다.
+파이프라인: `03c_open_texture.py` 가 모든 출현을 `OT.*` 표현과 함께 등록부(`open_texture/registry.jsonl`)로 만들고, 같은 조문을 인용하면서 판시사항에 같은 표현이 나오는 판례를 해석 후보로 붙인다. holding 작업이 `threshold` 를 뽑으면 `ThresholdBound` 로 옮긴다.
+
+### 5.7 위계 · 지역 · 판례
+- `Norm.tier` (`Tier`: 헌법 > 법률 > 대통령령 > 총리령·부령 > 행정규칙 > 조례 > 자치규칙), `Norm.jurisdiction` (조례의 적용 지역). `HierarchyConflict upper lower` = 하위 규범이 상위 규범과 충돌 → 위법성 검토 후보.
+- 판례는 규범이 아니라 해석(`Interpretation`: sufficient / necessary / notSufficient / definition). 사람이 승인한 것만 묶음에 넣고, 판례의 사실·결론은 `example` 회귀 테스트로 쓴다 (`Examples/Precedent_Template.lean`).
+
 ---
 
 ## 6. 3단계: 추가 분석 주제 (관계도만으로 가능, `03_analyses.py`)
@@ -214,5 +232,47 @@ LLM/Lean 단계 이후 가능한 주제:
 - 부칙(시행일·경과조치) 미처리. 시행일 분기는 `World` 에 시간 넣을 때 같이 설계.
 - 별표(표·서식) 본문은 legalize-kr 에 링크만 있음 → 별표 내용은 law.go.kr 에서 따로 받아야 함.
 - `term_uses` 는 문자열 최장일치라 합성어 오검출이 있다 (예: 정의어 "처리" 가 "처리자", "처리방침" 안에서도 잡힘). 형태소 분석기(kiwi 등) 도입 검토.
-- 행정규칙(admrule-kr), 자치법규(ordinance-kr), 판례(precedent-kr) 는 미포함.
+- 행정규칙·자치법규·판례는 §10 에서 포함. 다만 판례 본문(판례내용) 은 LLM 에 넣지 않는다.
 - 전조(前條) 해소는 가지조문(제5조의2 다음의 전조 등) 을 근사 처리, ambiguous 로 표시.
+
+---
+
+## 10. 확장 코퍼스: 행정규칙 · 자치법규 · 판례
+
+### 10.1 데이터와 ID
+| 코퍼스 | 저장소 | 문서 키 | uid |
+|---|---|---|---|
+| 행정규칙 | legalize-kr/admrule-kr | 행정규칙ID (없으면 일련번호) | `R{ID}.A…` |
+| 자치법규 | legalize-kr/ordinance-kr | 자치법규ID | `O{ID}.A…` |
+| 판례 | legalize-kr/precedent-kr | 판례일련번호 | `J{번호}`, 판시사항 `.H{n}`, 판결요지 `.Y{n}` |
+| 법령 옛 판본 | legalize-kr git 이력 | 법령ID@법령MST | `L{법령ID}@{MST}.A…` |
+- 조문 없는 고시·공고(행정규칙의 약 28%)는 본문 전체를 `A0` 하나로 둔다.
+- 자치법규 항 표기는 `①` (굵게 아님, 들여쓰기) — 파서가 둘 다 받는다. `원문오류` 가 있는 문서는 번호를 고치지 않고 그대로 둔다.
+
+### 10.2 이름 해소
+- 자치법규는 같은 이름이 지자체마다 반복되므로 **같은 기초 → 같은 광역 → 전국 유일** 순으로 찾는다. 행정규칙은 같은 발령기관 우선.
+- 문서 안 `「정식명」(이하 "법"/"○○법"이라 한다)` 선언을 먼저 모아 `법 제N조`, `○○법 제N조` 를 해소한다 (`refs.scan_aliases / expand_aliases`).
+- 선언 없이 쓰는 약칭("보조금법", "국가계약법 시행령")은 전체 코퍼스의 선언을 모아 만든 전역 약칭표(`aliases_global.json`, 한 법령으로 90% 이상 쓰인 약칭만)로 해소.
+
+### 10.3 판례 → 법령 판본
+- `## 참조조문` 전용 파서(`precedent_refs.py`): 띄어 쓴 `제2조 제2호 (라)목`, `[1] … / [2] …`, `가. … / 나. …`, 이름 생략(앞 법령 이어받기), `구 ○○법(… 개정되기 전의 것)`.
+- 판본 결정: "개정되기 전의 것" → 그 날짜 **이전** 마지막 커밋, "개정된 것" → 그 날짜까지, 날짜 없음 → 선고일까지 **[추정: 재판 당시 법 적용]**. 현행과 같으면 현행 uid.
+- legalize-kr 커밋 날짜 = 공포일. **1970 이전 공포분은 날짜가 1970-01-01 로 고정**돼 판본 구분이 안 되므로 ambiguous 로 표시.
+- 판례가 실제로 인용한 (법령, 판본) 만 `versions/` 에 꺼낸다 (전체 이력 열거는 하지 않음).
+- `## 참조판례` → (사건번호, 선고일) 로 J→J 연결. precedent-kr 에 없는 판례는 미해소.
+
+### 10.4 LLM
+- 행정규칙·자치법규: 기존 classify/ir/lean 을 그대로 쓰고 packet 머리에 문서 종류·발령기관이 붙는다. Lean 이름공간은 `Lawlean.R{ID}` / `Lawlean.O{ID}`, `tier` 필수.
+- 법령 packet 에 `[판례]` 섹션 (그 조문을 참조조문으로 든 판례의 판시사항 앞부분) 이 추가됐다.
+- 판례: `holding` 작업 (`prompts/task_holding.md`) — 판시사항별로 해석 대상 조문·개념·규칙 종류·사실 요건·결론·임계값.
+
+## 11. 전체 실행 (모든 법령 Lean 분석)
+
+```bash
+scripts/run_rules.sh data out                 # 규칙 기반 전 단계 (수십 분)
+OLLAMA_HOST=http://<tailscale>:11434 WORKERS=4 scripts/run_llm_all.sh out 0/1
+```
+- `04_llm_batch.py --all --corpus law` 는 `law_order.json` 의 의존 순서(참조 대상 먼저)로 돈다. 순환 묶음(SCC) 안은 순서 무관.
+- 서버가 여러 대면 `--shard i/n` 으로 문서 단위로 나눠 돌린다. 결과는 문서별 jsonl 에 append, 성공한 key 는 재실행 시 건너뜀. 진행률 `llm/{task}/_progress.json`.
+- 규모 [추정, 조당 5초·4 workers]: 법령 20.8만 조 × (classify+ir+lean) ≈ 10일, 판례 holding 12.5만 건 ≈ 2일. 자치법규 IR(조 229만)은 classify 결과로 대상을 줄인 뒤 결정할 것.
+

@@ -13,9 +13,17 @@ CIRCLED = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳"
 
 
 class Store:
+    CORPORA = ("admrule", "ordinance", "precedent")
+
     def __init__(self, out: Path, laws_filter: set[str] | None = None) -> None:
         self.out = out
-        self.laws = {l["uid"]: l for l in map(json.loads, (out / "laws.jsonl").open(encoding="utf-8"))}
+        # 법령 + 행정규칙(R) + 자치법규(O) + 판례(J) 문서를 한 색인에. (옛 판본 L…@MST 는 versions/ 에 따로)
+        self.laws = {l["uid"]: dict(l, corpus="law") for l in map(json.loads, (out / "laws.jsonl").open(encoding="utf-8"))}
+        for c in self.CORPORA:
+            p = out / f"docs_{c}.jsonl"
+            if p.exists():
+                for d in map(json.loads, p.open(encoding="utf-8")):
+                    self.laws[d["uid"]] = d
         self.filter = laws_filter
         self._edges: dict[str, list[dict]] | None = None
         self._rev: dict[str, list[dict]] | None = None
@@ -25,22 +33,41 @@ class Store:
     # ---------- 법령 / 조문 ----------
     @lru_cache(maxsize=256)
     def parsed(self, law_uid: str) -> dict[str, Any]:
-        return json.loads((self.out / "parsed" / f"{law_uid}.json").read_text(encoding="utf-8"))
+        p = self.out / "parsed" / f"{law_uid}.json"
+        if not p.exists():
+            p = self.out / "versions" / "parsed" / f"{law_uid}.json"
+        return json.loads(p.read_text(encoding="utf-8"))
+
+    def base(self, law_uid: str) -> str:
+        """make_uid 에 넘길 문서 키: 법령은 숫자 법령ID, 나머지는 uid 그대로."""
+        d = self.laws.get(law_uid)
+        return d["law_id"] if d and d.get("corpus") == "law" else law_uid
 
     def articles(self, law_uid: str) -> Iterator[tuple[str, dict]]:
-        lid = self.laws[law_uid]["law_id"]
-        for a in self.parsed(law_uid)["articles"]:
+        lid = self.base(law_uid)
+        for a in self.parsed(law_uid).get("articles", []):
             yield make_uid(lid, [("article", a["num"], a["branch"])]), a
 
     def unit_text(self, uid: str) -> str | None:
         """임의 단위의 본문 (다른 법령이면 해당 법령 파싱본을 읽는다)."""
         law = uid.split(".")[0]
-        if law not in self.laws:
+        if law not in self.laws and "@" not in law:
             return None
         if uid == law:
-            return self.laws[law]["title"]
-        lid = self.laws[law]["law_id"]
-        for a in self.parsed(law)["articles"]:
+            return self.laws[law]["title"] if law in self.laws else law
+        if law.startswith("J"):  # 판례: H{n}=판시사항, Y{n}=판결요지
+            doc = self.parsed(law)
+            kind, n = uid.split(".")[1][0], int(uid.split(".")[1][1:])
+            for k, t in doc["holdings" if kind == "H" else "summaries"]:
+                if k == n:
+                    return t
+            return None
+        try:
+            doc = self.parsed(law)
+        except FileNotFoundError:
+            return None
+        lid = self.base(law) if law in self.laws else law
+        for a in doc.get("articles", []):
             for node, parts in _walk(a):
                 if make_uid(lid, parts) == uid:
                     return _render_flat(node)
@@ -52,20 +79,23 @@ class Store:
             return
         keep = self.filter
         self._edges, self._rev = defaultdict(list), defaultdict(list)
-        for line in (self.out / "edges.jsonl").open(encoding="utf-8"):
+        files = [self.out / "edges.jsonl"] + [self.out / f"edges_{c}.jsonl" for c in self.CORPORA]
+        for line in (l for f in files if f.exists() for l in f.open(encoding="utf-8")):
             e = json.loads(line)
             src_law = e["src"].split(".")[0]
             dst = e.get("dst") or ""
             if keep is None or src_law in keep:
                 self._edges[e["src"]].append(e)
-            if dst and (keep is None or dst.split(".")[0] in keep) and e["kind"] == "ref":
+            if dst and (keep is None or dst.split(".")[0] in keep) and e["kind"] in ("ref", "case"):
                 self._rev[dst].append(e)
         self._terms = {}
-        for line in (self.out / "terms.jsonl").open(encoding="utf-8"):
+        tfiles = [self.out / "terms.jsonl"] + [self.out / f"terms_{c}.jsonl" for c in self.CORPORA]
+        for line in (l for f in tfiles if f.exists() for l in f.open(encoding="utf-8")):
             t = json.loads(line)
             self._terms.setdefault(t["id"], t)
         self._uses = defaultdict(list)
-        for line in (self.out / "term_uses.jsonl").open(encoding="utf-8"):
+        ufiles = [self.out / "term_uses.jsonl"] + [self.out / f"term_uses_{c}.jsonl" for c in self.CORPORA]
+        for line in (l for f in ufiles if f.exists() for l in f.open(encoding="utf-8")):
             u = json.loads(line)
             if keep is None or u["src"].split(".")[0] in keep:
                 self._uses[u["src"]].append(u["term_id"])
@@ -89,8 +119,10 @@ class Store:
     # ---------- LLM 입력 묶음 ----------
     def article_packet(self, law_uid: str, art_uid: str, art: dict, max_ref_chars: int = 220) -> str:
         law = self.laws[law_uid]
-        lid = law["law_id"]
-        lines = [f"[법령] {law['title']} ({law_uid}, {law['kind']}, 시행 {law['effective']})"]
+        lid = self.base(law_uid)
+        label = {"law": "법령", "admrule": "행정규칙", "ordinance": "자치법규"}.get(law.get("corpus", "law"), "문서")
+        issuer = f", {law['issuer']}" if law.get("issuer") else ""
+        lines = [f"[{label}] {law['title']} ({law_uid}, {law['kind']}{issuer}, 시행 {law.get('effective', '')})"]
         path = art.get("path") or {}
         if path:
             lines.append("[위치] " + " > ".join(path.values()))
@@ -130,12 +162,41 @@ class Store:
             lines.append("[위임]")
             for e in deleg:
                 lines.append(f"  - {e['src']} \"{e['surface']}\" → {e.get('dst_law') or e.get('candidates') or e['to']}")
-        back = [e for e in self.refs_into(art_uid) if e["src"].split(".")[0] != law_uid]
+        incoming = self.refs_into(art_uid)
+        precs = [e for e in incoming if e["src"].startswith("J")]
+        if precs:
+            lines.append("[판례] 이 조문을 참조조문으로 든 판례 (판시사항 앞부분)")
+            for e in precs[:8]:
+                h = self.unit_text(e["src"]) if "." in e["src"] else None
+                lines.append(f"  - {e['src']} {self.laws.get(e['src'].split('.')[0], {}).get('case_no', '')}"
+                             + (f" :: {h[:200]}" if h else ""))
+        back = [e for e in incoming if e["src"].split(".")[0] != law_uid and not e["src"].startswith("J")]
         if back:
             lines.append("[역참조] 다른 법령(특히 하위법령)에서 이 조문을 가리키는 곳")
             for e in back[:15]:
                 lines.append(f"  - {e['src']} \"{e['surface']}\"")
         return "\n".join(lines)
+
+
+def precedent_packet(store: "Store", uid: str, max_ref_chars: int = 300) -> str:
+    d = store.laws[uid]
+    doc = store.parsed(uid)
+    lines = [f"[판례] {uid} {d.get('court')} {d.get('decided')} {d.get('case_no')} {d.get('title')} ({d.get('case_type')})"]
+    for k, t in doc["holdings"]:
+        lines.append(f"  {uid}.H{k} [판시사항 {k}] {t}")
+    for k, t in doc["summaries"]:
+        lines.append(f"  {uid}.Y{k} [판결요지 {k}] {t[:1500]}")
+    refs = [e for e in store.edges_from(uid) if e["kind"] == "ref"]
+    if refs:
+        lines.append("[참조조문] (판본 포함 해소 결과)")
+        for e in refs:
+            tgt = store.unit_text(e["dst"]) if e.get("dst") else None
+            lines.append(f"  - {e['src']} \"{e['surface']}\" → {e.get('dst') or '미해소'}"
+                         + (" ambiguous" if e.get("ambiguous") else "") + (f" :: {tgt[:max_ref_chars]}" if tgt else ""))
+    cases = [e for e in store.edges_from(uid) if e["kind"] == "case"]
+    if cases:
+        lines.append("[참조판례] " + ", ".join(f"{e['case_no']}→{e.get('dst') or '?'}" for e in cases[:10]))
+    return "\n".join(lines)
 
 
 def _walk(node: dict, parts: list | None = None):

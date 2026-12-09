@@ -2,6 +2,9 @@
 
 단위 ID (ASCII, Lean 식별자로 바로 쓸 수 있게):
   L{법령ID}                         법령        예) L001706  (민법)
+  L{법령ID}@{법령MST}               법령의 특정 판본 (판례의 구법 인용)
+  R{행정규칙ID} / O{자치법규ID}      행정규칙 / 자치법규 (아래 조·항·호·목 규칙 동일)
+  J{판례일련번호}.H{n} / .Y{n}       판례의 판시사항 [n] / 판결요지 [n]
   L{법령ID}.A{조}[_{가지}]           조          예) L001706.A14_2  (제14조의2)
   ... .P{항}                         항          예) L001706.A5.P1
   ... .I{호}[_{가지}]                호          예) L011357.A2.I1_2  (제2조제1호의2)
@@ -21,7 +24,9 @@ _PREFIX = {"article": "A", "paragraph": "P", "item": "I", "subitem": "S"}
 
 
 def law_uid(law_id: str) -> str:
-    return f"L{law_id}"
+    """법령은 숫자 ID 앞에 L. 다른 코퍼스(R 행정규칙, O 자치법규, J 판례)는 접두 포함 ID 를 그대로 쓴다.
+    특정 판본은 '001706@284415' (법령ID@법령MST) → 'L001706@284415'."""
+    return law_id if law_id[:1].isalpha() else f"L{law_id}"
 
 
 def seg(kind: str, num: int, branch: int = 0) -> str:

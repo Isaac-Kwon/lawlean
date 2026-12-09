@@ -69,6 +69,32 @@ def test_definitions():
         ("개인정보", "main", None), ("가명정보", "abbr", "article")]
 
 
+
+
+
+# ---- 판례 참조조문 / 참조판례 ----
+from lawlean.precedent_refs import parse_ref_articles, parse_ref_cases  # noqa: E402
+
+
+def test_precedent_old_version():
+    r = list(parse_ref_articles("구 예금자보호법(1997. 12. 31. 법률 제5492호로 개정되어 1998. 9. 16. "
+                                "법률 제5556호로 개정되기 전의 것) 제2조 제2호 (라)목"))
+    assert (r[0].law_name, r[0].old, r[0].cutoff, r[0].cutoff_mode) == ("예금자보호법", True, "1998-09-16", "before")
+    assert r[0].parts == [A(2), I(2), ("subitem", 4, 0)]
+
+
+def test_precedent_groups_and_inherit():
+    r = list(parse_ref_articles("가.소득세법 제4조 제3항 / 나. 소득세법시행령 제45조 제1항, 제46조"))
+    assert [(x.group, x.law_name, x.parts[0][1]) for x in r] == [
+        (1, "소득세법", 4), (2, "소득세법시행령", 45), (2, "소득세법시행령", 46)]
+
+
+def test_precedent_cases():
+    c = list(parse_ref_cases("대법원 1986.1.21 선고 85도2514 판결, 1986.6.10 선고 86도700 판결"))
+    assert [(x["court"], x["date"], x["case_no"]) for x in c] == [
+        ("대법원", "1986-01-21", "85도2514"), ("대법원", "1986-06-10", "86도700")]
+
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

@@ -26,7 +26,7 @@ MOK_ORDER = "가나다라마바사아자차카타파하"
 RE_DIVISION = re.compile(r"^#{1,4}\s+제(\d+)(?:의(\d+))?(편|장|절|관)\s*(.*)$")
 RE_ARTICLE = re.compile(r"^#####\s+제(\d+)조(?:의(\d+))?\s*(?:\((.*)\))?\s*(.*)$")
 RE_BUCHIK_HEAD = re.compile(r"^#{1,4}\s+부칙\s*$")
-RE_PARA = re.compile(r"^\*\*(?:([" + CIRCLED + r"])|<(\d+)>)\*\*\s*(.*)$")
+RE_PARA = re.compile(r"^\s{0,4}(?:\*\*)?(?:([" + CIRCLED + r"])|<(\d+)>)(?:\*\*)?\s*(.*)$")
 RE_ITEM = re.compile(r"^ {1,3}(\d+)(?:의(\d+))?\\?\.\s*(.*)$")
 RE_SUBITEM = re.compile(r"^ {2,5}([" + MOK_ORDER + r"])(?:의(\d+))?\\?\.\s*(.*)$")
 RE_TAG = re.compile(r"<(개정|신설|전문개정|본조신설|제목개정|종전[^>]*?|단서 생략)[^>]*>")
@@ -88,6 +88,7 @@ def parse_text(src: str) -> dict[str, Any]:
     sub: Node | None = None
     in_buchik = False
     title_seen = False
+    preamble: list[str] = []   # 첫 조문 이전 본문 (조문 없는 고시 등)
 
     def target() -> Node | None:
         return sub or item or para or art
@@ -129,6 +130,8 @@ def parse_text(src: str) -> dict[str, Any]:
             para = item = sub = None
             continue
         if art is None:
+            if not line.startswith("#"):
+                preamble.append(line.strip())
             continue  # 머리말 등
         m = RE_PARA.match(line)
         if m:
@@ -175,6 +178,7 @@ def parse_text(src: str) -> dict[str, Any]:
         "divisions": divisions,
         "articles": [dict(a.to_dict(), path=a.__dict__.get("path", {})) for a in articles],
         "buchik": parse_buchik(buchik_lines),
+        "preamble": "\n".join(preamble),
     }
 
 

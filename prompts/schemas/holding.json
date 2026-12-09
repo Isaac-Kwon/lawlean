@@ -1,0 +1,98 @@
+{
+ "type": "object",
+ "required": [
+  "precedent",
+  "holdings",
+  "issues"
+ ],
+ "properties": {
+  "precedent": {
+   "type": "string"
+  },
+  "holdings": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "source",
+     "articles",
+     "concept",
+     "rule_type",
+     "facts",
+     "conclusion",
+     "generalizable",
+     "confidence"
+    ],
+    "properties": {
+     "source": {
+      "type": "string"
+     },
+     "articles": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "concept": {
+      "type": "string"
+     },
+     "rule_type": {
+      "type": "string",
+      "enum": [
+       "sufficient",
+       "necessary",
+       "not_sufficient",
+       "definition",
+       "procedural",
+       "other"
+      ]
+     },
+     "facts": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "conclusion": {
+      "type": "string"
+     },
+     "generalizable": {
+      "type": "boolean"
+     },
+     "confidence": {
+      "type": "number"
+     },
+     "threshold": {
+      "type": "object",
+      "properties": {
+       "phrase": {
+        "type": "string"
+       },
+       "bound": {
+        "type": "string",
+        "enum": [
+         "lt",
+         "le",
+         "ge",
+         "gt"
+        ]
+       },
+       "value": {
+        "type": "number"
+       },
+       "unit": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "issues": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  }
+ }
+}
