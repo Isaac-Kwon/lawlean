@@ -86,6 +86,21 @@ def ordered_docs(store: Store, corpus: str) -> list[str]:
 def build_jobs(task: str, store: Store, law: str, articles_filter: set[str] | None, skip_deleted: bool):
     """(key, user_prompt) 생성기."""
     tmpl = (PROMPTS / f"task_{task}.md").read_text(encoding="utf-8")
+    if task == "conflict":
+        p = store.out / "conflicts" / "candidates.jsonl"
+        if not p.exists():
+            print("  conflicts/candidates.jsonl 없음 → 먼저 scripts/06_conflicts.py collect", flush=True)
+            return
+        for line in p.open(encoding="utf-8"):
+            c = json.loads(line)
+            pk = [f"[후보] {c['id']} 종류={c['kind']} — {c['why']}",
+                  f"[규칙 예비 판정] {c['rule_resolution']} 우선={c.get('rule_winner')} {c.get('rule_note', '')}",
+                  f"[a] {c['a']} {c.get('a_law')} (위계 {c.get('a_tier')}, 공포 {c.get('a_promulgated')})\n{c.get('a_text', '')}",
+                  f"[b] {c['b']} {c.get('b_law')} (위계 {c.get('b_tier')}, 공포 {c.get('b_promulgated')})\n{c.get('b_text', '')}"]
+            if c.get("precedents"):
+                pk.append("[관련 판례] " + " ".join(c["precedents"][:10]))
+            yield c["id"], tmpl.replace("{packet}", "\n\n".join(pk))
+        return
     if task == "holding":
         if law.startswith("J"):
             yield law, tmpl.replace("{packet}", precedent_packet(store, law))
@@ -150,6 +165,8 @@ def summarize(task: str, rec: dict) -> str:
         code = r.get("lean_code") or ""
         names = [ln.split()[1] for ln in code.splitlines() if ln.startswith(("def ", "theorem ", "structure "))][:4]
         return f"✓ {key}: Lean {len(code.splitlines())}줄 {names}{t}"
+    if task == "conflict":
+        return f"✓ {key}: {r.get('verdict')} / {r.get('resolution')} → {r.get('winner')}{t}"
     if task == "holding":
         hs = r.get("holdings") or []
         cs = [h.get("concept", "") for h in hs if isinstance(h, dict)][:3]
@@ -160,7 +177,7 @@ def summarize(task: str, rec: dict) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True, type=Path)
-    ap.add_argument("--task", choices=["classify", "ir", "refcheck", "lean", "holding"])
+    ap.add_argument("--task", choices=["classify", "ir", "refcheck", "lean", "holding", "conflict"])
     ap.add_argument("--corpus", default="law", choices=["law", "admrule", "ordinance", "precedent"],
                     help="--all 과 함께: 어느 코퍼스 전체인지")
     ap.add_argument("--shard", help="i/n — 문서 목록을 n 등분한 i 번째만 (병렬 서버용)")
@@ -196,7 +213,10 @@ def main() -> None:
         ap.error("--task 필요")
 
     store = Store(args.out)
-    laws = ordered_docs(store, args.corpus) if args.all else resolve_laws(store, args.law)
+    if args.task == "conflict":
+        laws = ["_conflicts"]  # 후보 파일 하나 = 문서 하나
+    else:
+        laws = ordered_docs(store, args.corpus) if args.all else resolve_laws(store, args.law)
     if args.shard:
         i, n = map(int, args.shard.split("/"))
         laws = laws[i::n]
