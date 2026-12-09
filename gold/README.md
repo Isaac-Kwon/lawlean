@@ -46,19 +46,22 @@ These are the choices that decide `kind`. The prompt does not state most of them
 
 ## Model baselines
 
-Claude models run as subagents: each gets the same system prompt + task prompt per article that bench sends (no JSON-mode enforcement, no thinking switch). This is a proxy for an API call, not a bench run. Scored with `lawlean/evalmetrics.py` against this gold. Raw answers: `baselines/<model>/`.
+Claude models run as subagents: each gets the same system prompt + task prompt per article that bench sends (no JSON-mode enforcement, no thinking switch). This is a proxy for an API call, not a bench run. Scored with `lawlean/evalmetrics.py` against this gold. Raw answers: `baselines/<model>/` (current prompts), `baselines/<model>_prompt_<commit>/` (older).
 
-Prompts 7391aaa (task_ir.md adopts the conventions below; refs extractor no longer flags "전조" inside "안전조치"):
+Prompts dd7a5c1 (coordinated predicates split into slots, one slot per list item, demonstratives resolved, exc_logic; gold relabeled a4a31ac, 376 slots). ir re-run; classify/refcheck carried over from 7391aaa (prompts unchanged):
 
-| metric | Sonnet | Haiku | Haiku, old prompt (f44da9a) |
-|---|---|---|---|
-| ir per-slot kind acc (328 slots) | **0.963** | 0.954 | 0.851 |
-| ir norm_kind_f1 | **0.960** | 0.951 | 0.841 |
-| ir category_acc | **0.840** | 0.753 | 0.815 |
-| ir ref_f1 (article level) | **0.962** | 0.923 | 0.878 |
-| ir schema_err / slot mismatch / lang_mix | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
-| classify category_acc | **0.802** | 0.728 | 0.716 |
-| refcheck (n=1 after the extractor fix) | 1/1 | 1/1 | 7/8 targets (n=8) |
+| metric | Sonnet | Haiku | Sonnet 7391aaa | Haiku 7391aaa | Haiku f44da9a |
+|---|---|---|---|---|---|
+| ir per-slot kind acc | 0.955 | **0.968** | 0.963 | 0.954 | 0.851 |
+| ir norm_kind_f1 | **0.974** | 0.966 | 0.960 | 0.951 | 0.841 |
+| ir category_acc | 0.753 | **0.778** | 0.840 | 0.753 | 0.815 |
+| ir ref_f1 (article level) | **0.924** | 0.822 | 0.962 | 0.923 | 0.878 |
+| ir slot-id errors (articles) | 9/81 | 9/81 | 0 | 0 | 0 |
+| ir schema_err / lang_mix | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| classify category_acc | **0.802** | 0.728 | 0.802 | 0.728 | 0.716 |
+| refcheck (n=1 after the extractor fix) | 1/1 | 1/1 | 1/1 | 1/1 | 7/8 targets (n=8) |
+
+Slot-id errors: one batch of 9 articles per model wrote unit IDs (L….P1) instead of N1…Nk in `slot`; counts and order matched, so per-slot kind is scored by position. Category accuracy on ir is noisy (±1 article ≈ 0.012) and the category taxonomy itself is under review (see disagreement analysis).
 
 Caveat: the kind conventions were written by the same labeler who made the gold, then put into the prompt, so the jump from 0.85 to 0.95 partly measures prompt–gold alignment rather than reading skill. Human review of the gold (viewer/review) is what makes these numbers independent. Remaining misses are mostly borderline permission/power and power/constitutive calls. Category is the weakest field for both models.
 
