@@ -20,6 +20,23 @@ def _conds(xs: Any, text_of: Callable[[str], str | None]) -> list[dict]:
     return out
 
 
+AMBIG_MARGIN = 0.2   # top-1 minus top-2 score below this → ambiguous
+AMBIG_TOP = 0.5      # or top-1 score below this → no label fits well
+
+
+def scored(label: str, alt: str | None, scores: Any) -> dict:
+    """{alt, scores, margin, ambiguous} from a label, its runner-up and [s1, s2]. Missing scores = confident."""
+    sc = [float(x) for x in scores if isinstance(x, (int, float))][:2] if isinstance(scores, list) else []
+    if not sc:
+        return {}
+    s1, s2 = sc[0], (sc[1] if len(sc) > 1 else 0.0)
+    out = {"scores": [round(s1, 3), round(s2, 3)], "margin": round(s1 - s2, 3),
+           "ambiguous": (s1 - s2) < AMBIG_MARGIN or s1 < AMBIG_TOP}
+    if alt and alt != label:
+        out["alt"] = alt
+    return out
+
+
 def expand(key: str, raw: dict, slots: list[dict], text_of: Callable[[str], str | None] = lambda u: None) -> dict:
     if not isinstance(raw, dict) or "norms" in raw and raw.get("norms") and isinstance(raw["norms"][0], dict) \
             and "source" in raw["norms"][0]:
@@ -37,6 +54,9 @@ def expand(key: str, raw: dict, slots: list[dict], text_of: Callable[[str], str 
             "condition_logic": n.get("logic", ""), "action": {"text": n.get("act", "")},
             "exceptions": _conds(n.get("exc"), text_of), "overrides": list(n.get("over") or []),
             "refs": list(n.get("refs") or []), "confidence": n.get("conf", 0.95)}
+        ks = scored(full["kind"], n.get("k2"), n.get("ks"))
+        if ks:
+            full["kind_score"] = ks
         if n.get("time"):
             full["time"] = n["time"]
         if n.get("pen") or n.get("viol"):
@@ -47,7 +67,9 @@ def expand(key: str, raw: dict, slots: list[dict], text_of: Callable[[str], str 
     if seen != want:
         issues.append(f"slot_mismatch: expected {len(want)} {want[:6]}…, got {len(seen)} {seen[:6]}…")
     return {
-        "article": key, "category": raw.get("category", ""), "norms": norms,
+        "article": key, "category": raw.get("category", ""),
+        **({"category_score": cs} if (cs := scored(raw.get("category", ""), raw.get("cat2"), raw.get("cs"))) else {}),
+        "norms": norms,
         "definitions": [{"term": d.get("term", ""), "source": unit_of.get(d.get("slot", ""), key),
                          "genus": d.get("genus", ""), "differentia": list(d.get("diff") or []),
                          "refs": list(d.get("refs") or []),

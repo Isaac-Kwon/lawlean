@@ -38,6 +38,26 @@ class OllamaError(RuntimeError):
 _HANGUL = re.compile(r"[\uac00-\ud7a3\u3130-\u318f\u4e00-\u9fff]")
 
 
+def label_logprobs(lps: list, key: str) -> list:
+    """Top alternatives (token, probability) at the first token of the JSON value after `key`
+    (e.g. the category label), from Ollama's per-token logprobs. [] if not found."""
+    import math
+    text, pos = "", None
+    for i, t in enumerate(lps):
+        tok = t.get("token", "")
+        if pos is None:
+            j = (text + tok).find(key)
+            if j >= 0:
+                pos = j + len(key)
+        text += tok
+        if pos is not None and len(text) > pos:
+            rest = text[pos:].lstrip(' "')
+            if rest:  # this token carries the first characters of the value
+                return [[a.get("token", ""), round(math.exp(a.get("logprob", -99)), 3)]
+                        for a in (t.get("top_logprobs") or [])][:5]
+    return []
+
+
 def est_tokens(text: str) -> int:
     """Conservative token estimate without a tokenizer: ~1 token per Hangul/Han character, ~3.5 chars
     per token otherwise. Real Qwen counts for Korean are usually a bit lower, so this errs on the safe side.
@@ -134,6 +154,9 @@ class Ollama:
         p["options"]["num_predict"] = min(self.max_tokens, room) if self.max_tokens else room
         if think is not None:
             p["think"] = think  # 추론(thinking) 모델일 때만 의미 있음
+        if os.environ.get("LAWLEAN_LOGPROBS") == "1":  # cross-check for label confidence (Ollama with logprobs support)
+            p["logprobs"] = True
+            p["top_logprobs"] = 5
         return "/api/chat", p
 
     def _parse(self, data: dict[str, Any]) -> tuple[str, dict[str, Any]]:
@@ -146,7 +169,10 @@ class Ollama:
                 "output_tokens": u.get("completion_tokens"), "finish": ch.get("finish_reason"),
                 "thinking_chars": len(msg.get("reasoning_content") or msg.get("reasoning") or "")}
         msg = data.get("message", {})
-        return msg.get("content", ""), {
+        extra = {}
+        if data.get("logprobs"):
+            extra["category_logprobs"] = label_logprobs(data["logprobs"], '"category":')
+        return msg.get("content", ""), {**extra,
             "model": data.get("model"), "prompt_tokens": data.get("prompt_eval_count"),
             "output_tokens": data.get("eval_count"), "finish": data.get("done_reason"),
             "thinking_chars": len(msg.get("thinking") or ""),

@@ -2,6 +2,7 @@
  "type": "object",
  "required": [
   "category",
+  "cs",
   "norms"
  ],
  "properties": {
@@ -33,6 +34,40 @@
     "other"
    ]
   },
+  "cat2": {
+   "type": "string",
+   "enum": [
+    "purpose",
+    "definition",
+    "scope",
+    "principle",
+    "obligation",
+    "prohibition",
+    "permission",
+    "right",
+    "power",
+    "state_duty",
+    "procedure",
+    "organization",
+    "sanction_criminal",
+    "sanction_admin",
+    "deeming",
+    "presumption",
+    "special_rule",
+    "delegation",
+    "mutatis",
+    "transitional",
+    "effective_date",
+    "deleted",
+    "other"
+   ]
+  },
+  "cs": {
+   "type": "array",
+   "items": {
+    "type": "number"
+   }
+  },
   "norms": {
    "type": "array",
    "items": {
@@ -62,6 +97,30 @@
        "constitutive",
        "declaration"
       ]
+     },
+     "k2": {
+      "type": "string",
+      "enum": [
+       "obligation",
+       "prohibition",
+       "permission",
+       "right",
+       "power",
+       "definition",
+       "deeming",
+       "presumption",
+       "sanction",
+       "delegation",
+       "mutatis",
+       "constitutive",
+       "declaration"
+      ]
+     },
+     "ks": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      }
      },
      "subj": {
       "type": "string"

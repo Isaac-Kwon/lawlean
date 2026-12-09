@@ -197,6 +197,13 @@ def score_gold(task: str, gold: dict, result: dict, key: str | None = None) -> d
     key = key or result.get("article") or ""
     if "category" in gold:
         s["category_acc"] = float(result.get("category") == gold["category"])
+    if "category" in gold and task == "ir":
+        cs = result.get("category_score") or {}
+        s["category_top2"] = float(gold["category"] in (result.get("category"), cs.get("alt")))
+        s["category_margin"] = cs.get("margin", 1.0)
+        amb = bool(cs.get("ambiguous"))
+        s["category_ambiguous"] = float(amb)
+        s["category_acc_" + ("ambiguous" if amb else "confident")] = s["category_acc"]
     if task == "ir":
         if "norm_kinds" in gold:
             s["norm_kind_f1"] = _f1(Counter(gold["norm_kinds"]),
@@ -205,6 +212,23 @@ def score_gold(task: str, gold: dict, result: dict, key: str | None = None) -> d
         if gn:  # per-slot kind accuracy (gold and answer aligned by slot)
             got = {n.get("slot"): n.get("kind") for n in result.get("norms") or [] if isinstance(n, dict)}
             s["slot_kind_acc"] = sum(got.get(n.get("slot")) == n.get("kind") for n in gn) / len(gn)
+            full = {n.get("slot"): n for n in result.get("norms") or [] if isinstance(n, dict)}
+            top2 = conf_ok = conf_n = amb_ok = amb_n = 0
+            for g in gn:
+                r = full.get(g.get("slot")) or {}
+                ks = r.get("kind_score") or {}
+                ok = r.get("kind") == g.get("kind")
+                top2 += ok or ks.get("alt") == g.get("kind")
+                if ks.get("ambiguous"):
+                    amb_n += 1; amb_ok += ok
+                else:
+                    conf_n += 1; conf_ok += ok
+            s["slot_kind_top2"] = top2 / len(gn)
+            s["slot_kind_ambiguous"] = amb_n / len(gn)
+            if conf_n:
+                s["slot_kind_acc_confident"] = conf_ok / conf_n
+            if amb_n:
+                s["slot_kind_acc_ambiguous"] = amb_ok / amb_n
         if "refs" in gold:
             s["ref_f1"] = _f1(Counter({art_of(x) for x in gold["refs"]} - {key}),
                               Counter({art_of(x) for x in ids_in(result, ("refs",))} - {key}))

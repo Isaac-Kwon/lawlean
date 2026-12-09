@@ -205,6 +205,7 @@ def main() -> None:
 
     prompts = dict(jobs)
     rows, ref_sig, ref_res = [], None, None
+    margins_first: list[float] = []
     settings = [(th, int(x)) for th in [t.strip() == "on" for t in args.think.split(",")] for x in args.workers.split(",")]
     if not args.no_repeat:
         settings.insert(1, settings[0])
@@ -258,6 +259,14 @@ def main() -> None:
                 vals = [g[gk] for g in gs if gk in g]
                 r["gold_" + gk] = round(sum(vals) / len(vals), 3)
             r["gold_n"] = len(gs)
+            lp = [(metas.get(k) or {}).get("category_logprobs") for k in results]
+            lp = [x[0][1] for x in lp if x]
+            if lp:
+                r["lp_p1_avg"] = round(sum(lp) / len(lp), 3)
+                r["lp_ambiguous"] = round(sum(p_ < 0.7 for p_ in lp) / len(lp), 3)
+            if not rows:
+                margins_first = [((v.get("category_score") or {}).get("margin", 1.0)) for v in results.values()
+                                 if isinstance(v, dict)]
             rows.append(r)
             log.say(1, f"  workers={w:<3} think={r['think']:<3}{' (repeat)' if r['repeat'] else ''} → {r['out_tok_s']:>7} tok/s 합계, steady {r['steady_req_per_min']} 건/분, "
                        f"{r['req_per_min']:>6} 건/분, 지연 p50 {r['lat_p50']}s p90 {r['lat_p90']}s, 실패 {r['fail']}, "
@@ -306,7 +315,10 @@ def main() -> None:
            "- stopped at length limit: answers cut by num_predict (= num_ctx − prompt). Non-zero → raise LAWLEAN_OUT_RESERVE."]
     acols = sorted({k for r in rows for k in r if k.startswith("agree_")})
     qcols = ["schema_err", "slot_ok", "lang_mix", "bad_id", "bad_source", "ref_recall", "ref_precision", "agree"] + acols
-    gcols = sorted({k for r in rows for k in r if k.startswith("gold_") and k != "gold_n"})
+    AMB = ("top2", "ambiguous", "margin", "_confident")
+    gall = sorted({k for r in rows for k in r if k.startswith("gold_") and k != "gold_n"})
+    gcols = [k for k in gall if not any(a in k for a in AMB)]
+    acols_amb = [k for k in gall if any(a in k for a in AMB)]
     md += ["", "## Accuracy / 정확도 (automatic" + (f" + gold {rows[0]['gold_n']}" if gcols else ", no gold") + ")", "",
            "| workers | think | " + " | ".join(qcols + gcols) + " |", "|---|---|" + "---|" * len(qcols + gcols)]
     for r in rows:
@@ -317,6 +329,25 @@ def main() -> None:
            "  the differences are ordinary sampling/batching noise, not an effect of concurrency.",
            "  (서버가 여러 요청을 한 배치로 계산하면 부동소수 순서가 달라져 temperature 0 이어도 답이 달라질 수 있다.)",
            "- gold_*: against human labels in gold/<task>.jsonl (gold/README.md)."]
+    if acols_amb:
+        md += ["", "## Ambiguity / 애매함 (model's own top-2 scores vs gold)", "",
+               "| workers | think | " + " | ".join(c.replace("gold_", "") for c in acols_amb) + " |",
+               "|---|---|" + "---|" * len(acols_amb)]
+        for r in rows:
+            md.append(f"| {label(r)} | {r['think']} | " + " | ".join("-" if r.get(c) is None else str(r.get(c)) for c in acols_amb) + " |")
+        md += ["", "- ambiguous = top-1 minus top-2 score < 0.2, or top-1 < 0.5 (the model says no label fits well).",
+               "- If acc_ambiguous is much lower than acc_confident and top2 is high, the errors sit where the taxonomy is",
+               "  unclear (two labels fit, or neither), not where the model misread the text.",
+               "  애매 항목에서만 틀리고 top2 가 높으면 라벨 체계가 애매한 곳이지 모델이 잘못 읽은 게 아니다."]
+        for r in rows:
+            if "lp_p1_avg" in r:
+                md.append(f"- {label(r)} think={r['think']}: logprob cross-check — mean p(top category token) {r['lp_p1_avg']}, "
+                          f"share below 0.7: {r['lp_ambiguous']}")
+        if margins_first:
+            hist = [0] * 5
+            for m_ in margins_first:
+                hist[min(4, int(max(0.0, m_) * 5))] += 1
+            md.append("- category margin distribution (first setting) 0–.2/.2–.4/.4–.6/.6–.8/.8–1: " + " / ".join(map(str, hist)))
     if diffs:
         md += ["", "## Where answers differ from the first setting / 답이 달라진 예", ""] + diffs
     if mix_examples:
