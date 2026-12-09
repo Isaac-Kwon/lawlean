@@ -54,6 +54,7 @@ sys.path.insert(0, str(ROOT))
 from lawlean import log  # noqa: E402
 from lawlean.ids import normalize_title  # noqa: E402
 from lawlean import irfmt, slots as slots_mod  # noqa: E402
+from lawlean.categories import CATEGORIES, convert_v1  # noqa: E402
 from lawlean.ollama import Ollama, OllamaError, ctx_bucket, est_tokens, output_reserve  # noqa: E402
 from lawlean.store import Store, precedent_packet  # noqa: E402
 
@@ -124,6 +125,8 @@ def finish_result(task: str, key: str, result: dict, store) -> dict:
     """ir answers come back compact; expand to the full IR format (lawlean/irfmt.py)."""
     if task == "ir" and isinstance(result, dict):
         return irfmt.expand(key, result, SLOTS.get(key, []), store.unit_text)
+    if task == "classify" and isinstance(result, dict) and result.get("category") not in CATEGORIES:
+        return dict(result, category=convert_v1(result.get("category", "")), category_v1=result.get("category"))
     return result
 
 

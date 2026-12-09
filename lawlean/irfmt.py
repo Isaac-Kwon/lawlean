@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+from .categories import CATEGORIES, convert_v1
+
 
 def _conds(xs: Any, text_of: Callable[[str], str | None]) -> list[dict]:
     out = []
@@ -67,7 +69,8 @@ def expand(key: str, raw: dict, slots: list[dict], text_of: Callable[[str], str 
     if seen != want:
         issues.append(f"slot_mismatch: expected {len(want)} {want[:6]}…, got {len(seen)} {seen[:6]}…")
     return {
-        "article": key, "category": raw.get("category", ""),
+        "article": key, "category": cat if (cat := raw.get("category", "")) in CATEGORIES else convert_v1(cat),
+        **({"category_v1": cat} if cat and cat not in CATEGORIES else {}),
         **({"category_score": cs} if (cs := scored(raw.get("category", ""), raw.get("cat2"), raw.get("cs"))) else {}),
         "norms": norms,
         "definitions": [{"term": d.get("term", ""), "source": unit_of.get(d.get("slot", ""), key),

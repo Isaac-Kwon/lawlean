@@ -167,6 +167,9 @@ An article becomes:
 
 **Compact answer format:** the model answers with short keys (`subj`, `act`, `cond`, `exc`, `pen`, `viol`, `defs`, `deleg`, `ot`, `prim`), omits empty fields, and refers to a whole 호/목 condition by its unit ID only. `lawlean/irfmt.py` expands this into the full format above before it is stored, so the lean task and the viewer are unchanged. Output tokens dominate run time, so this is the main speed lever. `issues` gets `slot_mismatch` and `slots_ok=false` when the model did not follow the slots.
 
+**Category = the article's role (v2, 2026-12-09)** (`lawlean/categories.py`): purpose, definition, principle, scope, substantive, procedure, organization, supervision, sanction_criminal, sanction_admin, transitional, effective_date, deleted, other. What a norm *is* (obligation, prohibition, permission, power, right, deeming …) is the per-norm `kind`, not the category. Older results with v1 categories (obligation, power, state_duty, special_rule, deeming …) are converted on load (`convert_v1`, original kept as `category_v1`). The model also gives top-2 scores (`cat2`, `cs`; per norm `k2`, `ks`); items whose two scores are within 0.2, or whose best score is below 0.5, are flagged ambiguous.
+category 는 조문의 역할, 규범의 성격은 kind.
+
 Conditions are an atom list plus a logic string rather than a recursive tree, because **local models' structured output (grammars) handles recursive schemas poorly [assumption]**. The logic string is checked by a parser before stage 5 (TODO).
 
 ### 4.4 Running the LLM / 서버 운용
