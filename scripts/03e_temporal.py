@@ -70,8 +70,37 @@ class Versions:
         return self.cache[k]
 
 
+_H: History | None = None
+
+
+def _init(git_dir: str, cache: str) -> None:
+    global _H
+    _H = History(Path(git_dir), Path(cache))
+
+
+def _scan(job: tuple[str, list[str], int]) -> dict[str, tuple]:
+    """One target law: walk its version chain newest → oldest once, parsing each version once,
+    until every wanted unit is found. Returns rel → (last_has, removed) (each a chain entry or None)."""
+    path, rels, max_versions = job
+    chain = _H.by_path[path]
+    V = Versions(_H)
+    want, found = set(rels), {}
+    for i in range(len(chain) - 1, max(-1, len(chain) - 1 - max_versions), -1):
+        us = V.units(path, chain[i][1])
+        if not us:
+            continue
+        for r in [r for r in want if r in us]:
+            found[r] = (chain[i], chain[i + 1] if i + 1 < len(chain) else None)
+            want.discard(r)
+        if not want:
+            break
+        V.cache.clear()
+    return found
+
+
 def drift(args, laws, hist: History) -> None:
-    V = Versions(hist)
+    import os
+    from concurrent.futures import ProcessPoolExecutor
     miss: dict[str, list[dict]] = defaultdict(list)  # 대상 법령 → 깨진 참조들
     for line in log.lines(args.out / "edges.jsonl", "깨진 참조 모으기"):
         if '"dst_missing"' not in line:
@@ -80,21 +109,25 @@ def drift(args, laws, hist: History) -> None:
         if e.get("dst_missing"):
             miss[e["dst_missing"].split(".")[0]].append(e)
     rows, stats = [], Counter()
-    for tlaw, es in log.track(sorted(miss.items()), desc="판본 체인 거슬러 보기", unit="법령"):
+    jobs, order = [], []
+    for tlaw, es in sorted(miss.items(), key=lambda kv: -len(kv[1])):
         L = laws.get(tlaw)
         if not L or not hist.by_path.get(L["file"]):
             stats["no_history"] += len(es)
             continue
-        chain = hist.by_path[L["file"]]  # [(date, commit, title)] 오래된 순
+        rels = sorted({e["dst_missing"].split(".", 1)[1] for e in es if "." in e["dst_missing"]})
+        jobs.append((L["file"], rels, args.max_versions))
+        order.append((tlaw, es))
+    workers = args.workers or min(8, os.cpu_count() or 2)
+    with ProcessPoolExecutor(workers, initializer=_init,
+                             initargs=(str(args.history_git), str(args.out / "history_log.txt"))) as ex:
+        results = list(log.track(ex.map(_scan, jobs, chunksize=4), total=len(jobs),
+                                 desc=f"판본 체인 거슬러 보기 ({workers} proc)", unit="법령"))
+    for (tlaw, es), found in zip(order, results):
+        L = laws[tlaw]
         for e in es:
             rel = e["dst_missing"].split(".", 1)[1] if "." in e["dst_missing"] else ""
-            last_has, removed = None, None
-            for i in range(len(chain) - 1, max(-1, len(chain) - 1 - args.max_versions), -1):
-                us = V.units(L["file"], chain[i][1])
-                if us and rel in us:
-                    last_has = chain[i]
-                    removed = chain[i + 1] if i + 1 < len(chain) else None
-                    break
+            last_has, removed = found.get(rel, (None, None))
             S = laws.get(e["src"].split(".")[0], {})
             row = {"src": e["src"], "src_law": S.get("title"), "src_promulgated": S.get("promulgated"),
                    "surface": e.get("surface"), "target_missing": e["dst_missing"], "target_law": L["title"],
@@ -193,7 +226,8 @@ def main() -> None:
     ap.add_argument("--history-git", required=True, type=Path)
     ap.add_argument("--at"); ap.add_argument("--at2")
     ap.add_argument("--law", action="append", default=[])
-    ap.add_argument("--max-versions", type=int, default=60, help="drift: 판본 체인을 최대 몇 개까지 거슬러 볼지")
+    ap.add_argument("--max-versions", type=int, default=30, help="drift: how many versions to walk back (거슬러 볼 판본 수)")
+    ap.add_argument("--workers", type=int, default=0, help="drift: processes (default min(8, CPUs))")
     log.add_args(ap)
     args = ap.parse_args()
     log.setup(args)
