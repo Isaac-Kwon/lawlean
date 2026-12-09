@@ -64,11 +64,11 @@ def run(client: Ollama, system: str, schema: dict, jobs: list, workers: int, thi
     t0 = time.time()
     done_t: list[float] = []
 
-    def one(prompt: str):
-        return client.chat_json(system, prompt, schema, 0.0, 1, think, num_ctx)
+    def one(key: str, prompt: str):
+        return client.chat_json(system, prompt, batch.job_schema(task_name, key, schema), 0.0, 1, think, num_ctx)
 
     with ThreadPoolExecutor(workers) as ex:
-        futs = {ex.submit(one, p): k for k, p in jobs}
+        futs = {ex.submit(one, k, p): k for k, p in jobs}
         for f in log.track(as_completed(futs), total=len(futs), desc=f"w={workers} think={'on' if think else 'off'}", unit="건"):
             key = futs[f]
             done_t.append(time.time() - t0)
@@ -189,6 +189,19 @@ def main() -> None:
                 log.say(1, f"토큰 추정 보정: 실제 {m['prompt_tokens']} / 추정 {m['est_prompt_tokens']} = {tok_ratio:.2f} (calibration)")
         except OllamaError as e:
             sys.exit(f"warmup 실패: {e}")
+    # Prefix-cache probe: (a) the calibration request again, identical → should be (almost) all cached;
+    # (b) another article with the same system prompt + instructions → the shared prefix should be cached.
+    # Compared by prompt-processing time, which does not depend on how the server counts tokens.
+    # 캐시 확인: 같은 요청 재전송 / 같은 앞부분·다른 조문의 프롬프트 처리 시간.
+    probe = {}
+    try:
+        sysw = f"[cache probe {time.time_ns()}]\n" + system
+        for tag, (k, p) in (("cold", jobs[0]), ("same", jobs[0]), ("prefix", jobs[min(1, len(jobs) - 1)])):
+            _, m = client.chat_json(sysw, p, batch.job_schema(args.task, k, schema), 0.0, 1, False, bench_ctx)
+            probe[tag] = (m.get("prompt_tokens"), m.get("prompt_sec"), m.get("est_prompt_tokens"))
+        log.say(1, "캐시 확인 (prompt tokens, sec): " + ", ".join(f"{t}={v[0]} {v[1]}s" for t, v in probe.items()))
+    except OllamaError as e:
+        log.say(1, f"캐시 확인 실패: {e}")
 
     prompts = dict(jobs)
     rows, ref_sig, ref_res = [], None, None
@@ -282,6 +295,12 @@ def main() -> None:
     for r in rows:
         md.append(f"| {label(r)} | {r['think']} | {r['in_tok_avg']} | "
                   f"{'-' if r.get('prompt_cached_pct') is None else str(r['prompt_cached_pct']) + '%'} | {r.get('len_stops', 0)} |")
+    if probe:
+        md += ["", "Cache probe (one request at a time, unique system prefix): "
+               + "; ".join(f"{t}: {v[0]} tokens evaluated in {v[1]} s" for t, v in probe.items()),
+               "- same ≪ cold → the server reuses cached prompts. prefix ≈ cold (per token) → it reuses only exact repeats or nothing.",
+               "  Hybrid/recurrent models (Mamba-style layers, e.g. Nemotron-H) cannot reuse a partial prefix in llama.cpp/Ollama;",
+               "  only pure-attention models benefit. 하이브리드(Mamba 계열) 모델은 앞부분 캐시 재사용이 안 된다."]
     md += ["", "- Ollama reuses the KV of a prompt prefix it has already seen in the same slot (system prompt + task instructions),",
            "  and prompt_eval_count then counts only the rest. A cached share near 0% means the prefix is not being reused.",
            "- stopped at length limit: answers cut by num_predict (= num_ctx − prompt). Non-zero → raise LAWLEAN_OUT_RESERVE."]

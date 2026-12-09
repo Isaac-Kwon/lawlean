@@ -35,6 +35,13 @@ kind 기준 (서술형 "~한다" 가 가장 헷갈린다)
 - 기간 "N일 이내" 등은 `time` 에 원문 그대로. 날짜 계산은 하지 않는다.
 
 조문 전체
+- `category` 값 뜻 (조문 제목과 위치를 먼저 본다):
+  purpose 목적 조항("…을 목적으로 한다") · definition 정의 조항 · scope 적용 범위·다른 법률과의 관계 · principle 기본 원칙·책무 선언 ·
+  obligation / prohibition / permission / right 사인(私人)의 의무·금지·허용·권리가 중심 · power 기관의 권한 · state_duty 국가·지자체의 책무 ·
+  procedure 신청·심사·통지·이의 등 절차 · organization 기관·위원회의 설치·구성·운영·임기·신분 · sanction_criminal 벌칙(징역·벌금) ·
+  sanction_admin 과태료·과징금 · deeming 간주 · presumption 추정 · special_rule 특례 · delegation 위임만 있는 조문 · mutatis 준용만 있는 조문 ·
+  transitional 경과조치 · effective_date 시행일 · deleted 삭제 · other 그 밖.
+  예: 제1조(목적) → purpose, 제7조의2(보호위원회의 구성) → organization, 제7조의5(위원의 신분보장) → organization, 제15조(수집·이용) → permission, 제75조(과태료) → sanction_admin.
 - `category`: 조문 전체의 성격 하나. 여러 kind 가 섞이면 다수결이 아니라 법령 구조 속 그 조문의 목적으로 (절차 장의 조문 → procedure, 위원회 설치 → organization).
 - `deleg`: 위임("대통령령으로 정하는 X") 마다 `{"unit":"L…","inst":"대통령령","what":"X"}`. 내용을 상상하지 않는다. 시행령이 "법 제N조에 따라 …정하는" 이면 `what` 끝에 근거 ID 를 괄호로.
 - [다른 법령의 정의 후보] 가 있으면: 이 조문의 뜻과 맞는 후보만 `defs` 에 `{"slot":"관련 슬롯","term":…,"borrowed_from":"후보 ID"}` 로 채택하고, 뜻이 다르면(예: 행정기본법의 "당사자"=처분의 상대방 ≠ 분쟁의 당사자) `issues` 에 "암묵정의 거부: 용어". 정의가 아니라 제도를 규율하는 조문(증언거부권 등)이면 "암묵정의 제도: 용어 → ID".

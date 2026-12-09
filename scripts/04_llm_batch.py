@@ -102,6 +102,24 @@ def ordered_docs(store: Store, corpus: str) -> list[str]:
 SLOTS: dict[str, list] = {}  # ir: article uid → slots (to expand the compact answer)
 
 
+def job_schema(task: str, key: str, schema: dict) -> dict:
+    """ir: pin the norms array to the code's slots (one item per slot, in order, slot value fixed), so
+    constrained decoding cannot merge, split or skip slots. Other tasks: the schema as is.
+    ir 은 슬롯 수·순서를 스키마로 고정한다."""
+    mode = os.environ.get("LAWLEAN_PIN_SLOTS", "tuple")  # tuple | count | 0
+    if task != "ir" or key not in SLOTS or mode == "0":
+        return schema
+    import copy
+    sch = copy.deepcopy(schema)
+    item = sch["properties"]["norms"]["items"]
+    ids = [x["slot"] for x in SLOTS[key]]
+    arr = sch["properties"]["norms"]
+    arr["minItems"] = arr["maxItems"] = len(ids)
+    if ids and mode == "tuple":
+        arr["prefixItems"] = [dict(copy.deepcopy(item), properties=dict(item["properties"], slot={"const": i})) for i in ids]
+    return sch
+
+
 def finish_result(task: str, key: str, result: dict, store) -> dict:
     """ir answers come back compact; expand to the full IR format (lawlean/irfmt.py)."""
     if task == "ir" and isinstance(result, dict):
@@ -299,7 +317,7 @@ def main() -> None:
         log.say(2, f"[{args.task}] {law} {title}: {len(jobs)}건 (완료 {len(done)}) num_ctx={doc_ctx}")
         lock = threading.Lock()
         with path.open("a", encoding="utf-8") as fh, ThreadPoolExecutor(args.workers) as ex:
-            futs = {ex.submit(client.chat_json, system, p, schema, 0.0, 3, think, doc_ctx): k for k, p in jobs}
+            futs = {ex.submit(client.chat_json, system, p, job_schema(args.task, k, schema), 0.0, 3, think, doc_ctx): k for k, p in jobs}
             prompts = dict(jobs)
             it = as_completed(futs)
             if not many:
