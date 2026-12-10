@@ -86,36 +86,47 @@ def law_ranking(out: Path) -> list[str]:
     return sorted(citing, key=lambda x: -len(citing[x]))
 
 
-def make_plan(store: Store, out: Path, n_max: int, per_base: int, per_hub: int) -> list[tuple[str, str, str]]:
-    """[(article uid, law uid, group)] in priority order."""
+def make_plan(store: Store, out: Path, n_max: int, per_base: int, per_hub: int,
+              kinds: set | None = None, scope: str = "cited") -> list[tuple[str, str, str]]:
+    """[(article uid, law uid, group)] in priority order. kinds: only laws of these kinds (법률, 헌법 …).
+    scope "cited": the most-cited articles per base code / hub law; "all": every article of every selected law
+    (gold → base codes → laws by law-level citations → uncited laws; inside a law most-cited articles first)."""
     _, per_law = article_citations(out)
     plan, seen = [], set()
+    ok_kind = (lambda law: store.laws[law].get("kind") in kinds) if kinds else (lambda law: True)
 
     def add(k, law, g):
         if k not in seen:
             seen.add(k)
             plan.append((k, law, g))
-    for law in GOLD_LAWS:
-        if law in store.laws:
-            for k, art in store.articles(law):
-                if not art.get("deleted"):
-                    add(k, law, "gold")
-    for law in BASE_CODES:
-        if law in store.laws:
-            arts = dict(store.articles(law))
-            for k in [k for k in per_law.get(law, []) if k in arts and not arts[k].get("deleted")][:per_base]:
-                add(k, law, "base")
-    for law in law_ranking(out):
-        if len(plan) >= n_max:
-            break
-        if law in GOLD_LAWS or law in BASE_CODES or law not in store.laws:
-            continue
+
+    def law_articles(law, limit=None):
         try:
             arts = dict(store.articles(law))
         except FileNotFoundError:
+            return []
+        live = [k for k in arts if not arts[k].get("deleted")]
+        cited = [k for k in per_law.get(law, []) if k in arts and not arts[k].get("deleted")]
+        if scope == "all":
+            return cited + [k for k in live if k not in set(cited)]
+        return cited[:limit]
+    for law in GOLD_LAWS:
+        if law in store.laws and ok_kind(law):
+            for k in law_articles(law, None) if scope == "all" else [k for k, a in store.articles(law) if not a.get("deleted")]:
+                add(k, law, "gold")
+    for law in BASE_CODES:
+        if law in store.laws and ok_kind(law):
+            for k in law_articles(law, per_base):
+                add(k, law, "base")
+    ranked = law_ranking(out)
+    rest = [u for u, d in store.laws.items() if d.get("corpus", "law") == "law" and u not in set(ranked)] if scope == "all" else []
+    for law in ranked + rest:
+        if len(plan) >= n_max:
+            break
+        if law in GOLD_LAWS or law in BASE_CODES or law not in store.laws or not ok_kind(law):
             continue
-        for k in [k for k in per_law.get(law, []) if k in arts and not arts[k].get("deleted")][:per_hub]:
-            add(k, law, "hub")
+        for k in law_articles(law, per_hub):
+            add(k, law, "hub" if scope == "cited" else "law")
     return plan[:n_max]
 
 
@@ -284,6 +295,9 @@ def main() -> None:
     ap.add_argument("--max-articles", type=int, default=0, help="계획 조문 수. 0 이면 hours×60×rate, 시간 제한도 없으면 20000")
     ap.add_argument("--per-base", type=int, default=60, help="기본 6법 각각에서 가져올 피인용 상위 조문 수")
     ap.add_argument("--per-hub", type=int, default=8, help="허브 법령 각각에서 가져올 피인용 상위 조문 수")
+    ap.add_argument("--kinds", default="", help="이 종류의 법령만 (쉼표: 법률,헌법). 시행령·시행규칙·규칙 제외할 때")
+    ap.add_argument("--scope", choices=["cited", "all"], default="cited",
+                    help="cited: 법령마다 피인용 상위 조문 / all: 고른 법령의 모든 조문 (피인용 많은 법령·조문 먼저)")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--retries", type=int, default=2)
     ap.add_argument("--think", choices=["on", "off"], default="off")
@@ -309,11 +323,12 @@ def main() -> None:
                  + "\n먼저: python3 scripts/01_enumerate.py --repo data/legalize-kr --out OUT && "
                    "python3 scripts/02a_alias_table.py --out OUT && python3 scripts/02_build_graph.py --out OUT")
     store = Store(a.out)
-    n_max = a.max_articles or (int(a.hours * 60 * a.rate) if a.hours else 20000)
+    n_max = a.max_articles or (int(a.hours * 60 * a.rate) if a.hours else (10 ** 7 if a.scope == "all" else 20000))
     plan_p = od / "plan.tsv"
     plan = [tuple(ln.rstrip("\n").split("\t")) for ln in plan_p.open(encoding="utf-8")][1:] if plan_p.exists() else []
     if len(plan) < n_max:      # (re)build; the order is deterministic, so a longer plan extends the old one
-        plan = make_plan(store, a.out, n_max, a.per_base, a.per_hub)
+        plan = make_plan(store, a.out, n_max, a.per_base, a.per_hub,
+                         {k.strip() for k in a.kinds.split(",") if k.strip()} or None, a.scope)
         with plan_p.open("w", encoding="utf-8") as fh:
             fh.write("article\tlaw\tgroup\n")
             for row in plan:
