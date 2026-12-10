@@ -549,9 +549,12 @@ def _rounds(a, od, client, bs, save, submit, order, info, prep, make_user, judge
             spent += meta.get("cost") or 0.0
             if parsed is not None:
                 groups.setdefault(group_of(law), []).append((key, law, g, attempt, parsed, meta, last))
-            elif err.startswith(("errored", "expired", "canceled", "missing")) and it["carries"] < 2:
+            elif err.startswith(("errored", "expired", "canceled", "missing")):
+                # request-level failure (overload, credit, expiry): never counts as a try and never final, so a
+                # later --resume picks it up again even after the 2 in-run resubmits
                 write({"key": key, "law": law, "try": attempt + 1, "errors": [f"요청 실패: {err}"], "final": False})
-                nxt.append((key, attempt, "", it["carries"] + 1))          # resubmit, the parse budget is kept
+                if it["carries"] < 2:
+                    nxt.append((key, attempt, "", it["carries"] + 1))
             else:
                 # refusal, truncated or non-JSON answer: counts as a failed try
                 fin = last or err.startswith("refusal")
