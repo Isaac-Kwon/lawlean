@@ -114,8 +114,10 @@ def q(s):
 
 
 class Emitter:
-    def __init__(self, doc):
+    def __init__(self, doc, allow_dangling=False):
         self.doc = doc
+        self.allow_dangling = allow_dangling   # refs to norms/sanctions not in this doc → opaque stand-ins
+        self.dangling = {}                     # lean name → (kind, ref, arity)
         self.law = doc["law"]
         self.vocab = {v["name"]: v for v in doc["vocab"]}
         self.norms = {n["id"]: n for n in doc.get("norms", [])}
@@ -173,6 +175,10 @@ class Emitter:
             self.uses["@" + ref].add(self.owner)
             if kind in ("breach", "unlicensed"):
                 n = self.norms.get(ref)
+                if not n and self.allow_dangling:
+                    nm = f"미형식화.{kind}.{ref.replace('.', '_')}"
+                    self.dangling[nm] = (kind, ref, len(args))
+                    return f"(«{nm}» w {' '.join(args)})"
                 if not n:
                     raise SymError(f"@{kind}[{ref}] unknown norm")
                 if len(args) != len(n["vars"]):
@@ -180,6 +186,10 @@ class Emitter:
                 fn = "violatedBy" if kind == "breach" else "unlicensed"
                 return f"(Sym.NormB.{fn} {ref} w ({', '.join(args)}))"
             if kind == "trigger":
+                if ref not in self.sanctions and self.allow_dangling and len(args) == 1:
+                    nm = f"미형식화.trigger.{ref.replace('.', '_')}"
+                    self.dangling[nm] = (kind, ref, 1)
+                    return f"(«{nm}» w {args[0]})"
                 if ref not in self.sanctions or len(args) != 1:
                     raise SymError(f"@trigger[{ref}] unknown sanction or arity")
                 return f"({ref}.trigger w {args[0]})"
@@ -202,6 +212,7 @@ class Emitter:
                "    생성 후 lake build 로 확인. 축(role/class)은 주석으로만 — Lean 의미는 아래 식에서 나온다. -/", "",
                f"namespace Lawlean.Sym.L{self.law.lstrip('L')}", "open Lawlean Lawlean.Sym", ""]
         out.append("/-! ## vocabulary -/")
+        dangling_at = len(out)
         defs = [v for v in self.doc["vocab"] if v["kind"] == "def"]
         for v in self.doc["vocab"]:
             if v["kind"] == "def":
@@ -296,6 +307,10 @@ class Emitter:
                 out.append(f"  {c['proof']}")
                 out.append("")
         out.append(f"end Lawlean.Sym.L{self.law.lstrip('L')}")
+        if self.dangling:
+            decl = ["/-- 아직 형식화하지 않은 규범·벌칙을 가리키는 자리표시자 (그 조문을 형식화하면 대체) -/"]
+            decl += [f"opaque «{nm}» : {lean_type(ar)}  -- @{k}[{ref}]" for nm, (k, ref, ar) in sorted(self.dangling.items())]
+            out[dangling_at:dangling_at] = decl
         return "\n".join(out) + "\n"
 
     def _topo(self, defs):
@@ -327,7 +342,7 @@ class Emitter:
                 "unused_vocab": sorted(set(self.vocab) - used)}
 
 
-def to_lean(doc):
-    e = Emitter(doc)
+def to_lean(doc, allow_dangling=False):
+    e = Emitter(doc, allow_dangling)
     text = e.emit()
     return text, e.stats()
