@@ -16,6 +16,10 @@ Laws run in parallel; a law's lexicon grows as its articles are accepted (merge 
 
   python3 scripts/13_sym_run.py --out out --plan-only               # show the set and the expected hours
   LAWLEAN_MODEL=qwen4:35b-a3b python3 scripts/13_sym_run.py --out out --workers 8
+  Claude (Message Batches, half price; results within 24 h; `ant auth login` or ANTHROPIC_API_KEY):
+    LAWLEAN_BACKEND=anthropic python3 scripts/13_sym_run.py --out out --kinds 법률,헌법 --scope all
+    (submits, waits, validates in plan order, re-submits the failures with their errors; Ctrl-C leaves the batch
+    running — the same command with --resume collects it. --sync = direct requests, e.g. a gold smoke test.)
   Runs until Ctrl-C (or --hours); in-flight requests finish, report.md is rewritten every 50 articles and at the end.
   The same command resumes: finished articles are skipped.
 Writes out/sym_run/<timestamp or --name>/ (--resume continues the latest run): plan.tsv, answers.jsonl (every try), lean/<law group>.lean + .json, report.md
@@ -280,6 +284,134 @@ def recheck(a, od: Path, store: Store, state: dict, group_of, base_vocab: list, 
     print(f"재검사: 실패 조문 {len(cand)}개 중 {n_ok}개 통과 → {ans_p} 에 추가 (tgt/obj 는 14_sym_axes.py 로 보충)")
 
 
+# ---------------------------------------------------------------- Anthropic Message Batches
+def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, judge, write, intr, rl) -> None:
+    """Rounds of Message Batches: round 0 = every remaining article; each later round = the articles whose
+    answer failed validation, re-asked with the errors (up to --retries). State in batch_state.json, so the same
+    command (--resume) picks up a submitted batch after a restart. Results are validated in plan order.
+    배치 제출 → 대기 → 결과 검사 → 실패분은 오류를 붙여 다음 배치. 같은 명령(--resume)으로 이어짐."""
+    from lawlean.claude import cost as claude_cost
+    from lawlean.ollama import est_tokens
+    sp = od / "batch_state.json"
+    bs = json.loads(sp.read_text(encoding="utf-8")) if sp.exists() else {"rounds": [], "spent_usd": 0.0}
+    order = {k: i for i, (k, _, _) in enumerate(plan)}
+    info = {k: (law, g) for k, law, g in plan}
+    think = a.think == "on"
+
+    def save():
+        tmp = sp.with_suffix(".tmp")
+        tmp.write_text(json.dumps(bs, ensure_ascii=False), encoding="utf-8")
+        tmp.replace(sp)
+
+    def submit(items, rnd):
+        """items = [(key, attempt, note, carries)] → submits (chunked) and records the round."""
+        reqs, meta, est_in = [], {}, 0
+        for i, (key, attempt, note, carries) in enumerate(sorted(items, key=lambda t: order.get(t[0], 0))):
+            law, g = info[key]
+            art, sl, packet = prep(key, law)
+            if not sl:
+                write({"key": key, "law": law, "final": True, "ok": False, "empty": True})
+                continue
+            user, _ = make_user(art, law, packet, note)
+            cid = f"r{rnd}_{i}"
+            reqs.append((cid, client.build_params(system, user, think)))
+            meta[cid] = {"key": key, "attempt": attempt, "carries": carries}
+            est_in += est_tokens(user)
+        if not reqs:
+            return False
+        n = len(reqs)
+        sys_tok = est_tokens(system)
+        est = n * claude_cost(client.model, {"input_tokens": est_in / n, "cache_read_input_tokens": sys_tok * (n - 1) / n,
+                                             "cache_creation_input_tokens": sys_tok / n, "output_tokens": a.est_out}, batch=True)
+        log.say(1, f"배치 {rnd}회차: {n}건, 추정 입력 {est_in + sys_tok * n:,} 토큰 (시스템 {sys_tok:,}은 캐시), "
+                   f"출력 {a.est_out * n:,} 토큰 → 추정 ${est:.2f} (배치 반값, 지금까지 ${bs['spent_usd']:.2f})")
+        if a.budget_usd and bs["spent_usd"] + est > a.budget_usd:
+            keep = max(0, int(n * (a.budget_usd - bs["spent_usd"]) / max(est, 1e-9)))
+            log.say(1, f"  --budget-usd {a.budget_usd} 를 넘음 → 앞에서 {keep}건만 제출")
+            reqs = reqs[:keep]
+            meta = {c: meta[c] for c, _ in reqs}
+            if not reqs:
+                return False
+        ids, chunk, size = [], [], 0
+        for cid, p in reqs:   # ≤ 100,000 requests and well under 256 MB per batch
+            sz = len(json.dumps(p, ensure_ascii=False).encode("utf-8"))
+            if chunk and (len(chunk) >= 50_000 or size + sz > 180_000_000):
+                ids.append(client.submit(chunk))
+                chunk, size = [], 0
+            chunk.append((cid, p))
+            size += sz
+        if chunk:
+            ids.append(client.submit(chunk))
+        bs["rounds"].append({"round": rnd, "ids": ids, "items": meta, "submitted": time.strftime("%Y-%m-%d %H:%M:%S"),
+                             "collected": False, "est_usd": round(est, 4)})
+        save()
+        log.say(1, f"  제출: {', '.join(ids)}  (상태: {sp})")
+        return True
+
+    if not any(not r["collected"] for r in bs["rounds"]):
+        rnd = len(bs["rounds"])
+        if not submit([(k, 0, "", 0) for k, _, _ in todo], rnd):
+            log.say(1, "제출할 조문 없음")
+            return
+    while True:
+        cur = next((r for r in bs["rounds"] if not r["collected"]), None)
+        if cur is None:
+            return
+        # wait for every batch of the round
+        while True:
+            sts = [client.status(b) for b in cur["ids"]]
+            if all(x["status"] == "ended" for x in sts):
+                break
+            tot = {k: sum(x[k] for x in sts) for k in ("processing", "succeeded", "errored", "expired")}
+            log.say(1, f"  [{time.strftime('%H:%M')}] 배치 {cur['round']}회차 대기: 처리 중 {tot['processing']}, "
+                       f"완료 {tot['succeeded']}, 오류 {tot['errored']}, 만료 {tot['expired']} — Ctrl-C 로 나가도 "
+                       f"--resume 으로 이어서 받음")
+            if intr.stop.wait(a.batch_poll):
+                log.say(1, f"중단: 배치는 서버에서 계속 처리됨. 받으려면 같은 명령에 --resume --name {od.name}")
+                return
+        got = {}
+        for b in cur["ids"]:
+            for cid, parsed, meta, err in client.results(b):
+                got[cid] = (parsed, meta, err)
+        nxt, spent = [], 0.0
+        items = sorted(cur["items"].items(), key=lambda kv: order.get(kv[1]["key"], 0))
+        for cid, it in items:
+            key, attempt = it["key"], it["attempt"]
+            law, g = info[key]
+            parsed, meta, err = got.get(cid, (None, {}, "missing"))
+            runlog.set_context(law=law, group=g, task="sym")
+            runlog.record(meta, parsed is not None, attempt + 1, err)
+            spent += meta.get("cost") or 0.0
+            last = attempt >= a.retries
+            if parsed is not None:
+                art, sl, packet = prep(key, law)
+                user, lex = make_user(art, law, packet)
+                ok, note = judge(key, law, g, sl, lex, parsed, meta, attempt, time.time(), last)
+                if not ok and not last:
+                    nxt.append((key, attempt + 1, note, it["carries"]))
+            elif err.startswith(("errored", "expired", "canceled", "missing")) and it["carries"] < 2:
+                write({"key": key, "law": law, "try": attempt + 1, "errors": [f"요청 실패: {err}"], "final": False})
+                nxt.append((key, attempt, "", it["carries"] + 1))          # resubmit, the parse budget is kept
+            else:
+                # refusal, truncated or non-JSON answer: counts as a failed try
+                fin = last or err.startswith("refusal")
+                write({"key": key, "law": law, "group": g, "try": attempt + 1, "ok": False, "errors": [err],
+                       "final": fin, "endpoint": meta.get("endpoint"), "model": meta.get("model")})
+                if not fin:
+                    nxt.append((key, attempt + 1, f"\n\n[이전 답의 오류 — JSON 하나만, 끝까지 답할 것]\n- {err[:300]}",
+                                it["carries"]))
+        cur["collected"] = True
+        cur["spent_usd"] = round(spent, 4)
+        bs["spent_usd"] = round(bs["spent_usd"] + spent, 4)
+        save()
+        ok_n = sum(1 for cid, _ in items if got.get(cid, (None,))[0] is not None)
+        log.say(1, f"배치 {cur['round']}회차 결과: 응답 {ok_n}/{len(items)}, 실제 비용 ${spent:.2f} (누적 ${bs['spent_usd']:.2f}), "
+                   f"다음 회차 {len(nxt)}건")
+        rl.write()
+        if nxt and not intr.stop.is_set():
+            submit(nxt, len(bs["rounds"]))
+
+
 # ---------------------------------------------------------------- run
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -290,6 +422,11 @@ def main() -> None:
     ap.add_argument("--only-failed", action="store_true", help="실패로 끝난 조문만 다시 돌리고 멈춤")
     ap.add_argument("--recheck", action="store_true",
                     help="LLM 없이: 실패한 조문의 마지막 답을 지금 파서(자동 보정 포함)로 다시 검사해 통과하면 수락 (tgt/obj 는 14 로 보충)")
+    ap.add_argument("--sync", action="store_true",
+                    help="anthropic 백엔드: 배치 대신 바로 요청 (기본은 Message Batches — 반값, 결과는 24시간 안)")
+    ap.add_argument("--batch-poll", type=int, default=60, help="배치 상태 확인 간격 (초)")
+    ap.add_argument("--est-out", type=int, default=1700, help="비용 추정용 조문당 출력 토큰")
+    ap.add_argument("--budget-usd", type=float, default=0, help="배치 제출 전 추정 비용 상한 (0 = 없음; 넘으면 계획 순서대로 자름)")
     ap.add_argument("--hours", type=float, default=0, help="이 시간이 지나면 새 조문을 시작하지 않음 (0 = 제한 없음, Ctrl-C 로 멈춤)")
     ap.add_argument("--rate", type=float, default=2.5, help="계획용 처리량 가정 (조문/분, 재시도 포함)")
     ap.add_argument("--max-articles", type=int, default=0, help="계획 조문 수. 0 이면 hours×60×rate, 시간 제한도 없으면 20000")
@@ -302,7 +439,7 @@ def main() -> None:
     ap.add_argument("--retries", type=int, default=2)
     ap.add_argument("--think", choices=["on", "off"], default="off")
     ap.add_argument("--plan-only", action="store_true")
-    ap.add_argument("--host"); ap.add_argument("--model"); ap.add_argument("--backend", choices=["ollama", "openai", "openrouter"])
+    ap.add_argument("--host"); ap.add_argument("--model"); ap.add_argument("--backend", choices=["ollama", "openai", "openrouter", "anthropic"])
     ap.add_argument("--backends", help="여러 엔드포인트 부하분산 JSON (server/backends.example.json). 기본 LAWLEAN_BACKENDS")
     log.add_args(ap)
     a = ap.parse_args()
@@ -419,31 +556,82 @@ def main() -> None:
             fh.write(json.dumps(row, ensure_ascii=False) + "\n")
             fh.flush()
 
-    def one(key, law, g):
-        if time.time() > deadline or stop.is_set():
-            return "late"
+    if getattr(client, "backend", "") == "anthropic":
+        # cacheable prefix: the task instructions go into the system block (cache_control), the per-article
+        # lexicon + packet stay in the user message
+        cut = tmpl.index("### 어휘 목록")
+        system, tmpl = system + "\n\n" + tmpl[:cut].rstrip() + "\n", tmpl[cut:]
+
+    def prep(key, law):
         art = arts_of(law)[key]
         sl = slots_mod.article_slots(store.base(law), art)
-        if not sl:
-            write({"key": key, "law": law, "final": True, "ok": False, "empty": True})
-            return "empty"
-        gk = group_of(law)
-        st = state[gk]
-        runlog.set_context(law=law, group=g, task="sym")
         hint, _ = hints(art)
         packet = store.article_packet(law, key, art) + "\n" + slots_mod.render(sl) + \
             "\n[규칙 분해 힌트 — 술어마다 한 절. 규칙판정이 붙은 슬롯은 skip 으로]\n" + hint
+        return art, sl, packet
+
+    def make_user(art, law, packet, note=""):
+        st = state[group_of(law)]
+        with locks[group_of(law)]:
+            lex = lexicon_for(st["vocab"], base_vocab, art.get("text", "") + json.dumps(art.get("children", []), ensure_ascii=False))
+        return tmpl.replace("{lexicon}", trial.lexicon_text(lex)).replace("{packet}", packet) + note, lex
+
+    def judge(key, law, g, sl, lex, ans, meta, attempt, t0, last_try):
+        """Validate one answer, merge it into the law's lexicon state if accepted, write the row.
+        Returns (ok, retry note)."""
+        gk = group_of(law)
+        st = state[gk]
+        with locks[gk]:
+            known = {v["name"]: v["arity"] for v in st["vocab"]}
+            for b in lex:
+                known.setdefault(b["name"], b["arity"])
+            # a name already in the lexicon (declared meanwhile, or a base term) → reuse it; a different arity
+            # then shows up as an arity error in the formulas, which is the useful message
+            ans["vocab"] = [v for v in ans.get("vocab") or [] if not (isinstance(v, dict) and v.get("name") in known)]
+            used_base = [b for b in lex if b.get("_base") and b["name"] not in {v["name"] for v in st["vocab"]}]
+            vocab_now = st["vocab"] + [{k: v for k, v in b.items() if not k.startswith("_")} for b in used_base]
+            doc, errs = trial.check(ans, key, sl, vocab_now, law, {"norms": st["norms"], "sanctions": st["sanctions"],
+                                                                   "deemings": st["deemings"]})
+            ok = not errs
+            part = None
+            if ok:
+                ns, nd = len(st["sanctions"]), len(st["deemings"])
+                part = {"vocab": [{k: v for k, v in b.items() if not k.startswith("_")} for b in used_base
+                                  if b["name"] in json.dumps(ans, ensure_ascii=False)] + doc["_new_vocab"],
+                        "norms": doc["_norms"], "sanctions": doc["sanctions"][ns:], "deemings": doc["deemings"][nd:]}
+                st["vocab"] += part["vocab"]
+                st["norms"] += part["norms"]
+                st["sanctions"] += part["sanctions"]
+                st["deemings"] += part["deemings"]
+                st["laws"].add(law)
+        row = {"key": key, "law": law, "group": g, "try": attempt + 1, "ok": ok, "errors": errs, "answer": ans,
+               "part": part, "sec": round(time.time() - t0, 1), "out_tok": meta.get("output_tokens"),
+               "endpoint": meta.get("endpoint"), "model": meta.get("model"), "final": ok or last_try}
+        write(row)
+        if ok:
+            with wlock:
+                rows_ok.append(row)
+            return True, ""
+        return False, ("\n\n[이전 답의 오류 — 고쳐서 전체를 다시 답할 것]\n- " + "\n- ".join(errs[:12]) +
+                       "\n[이전 답]\n" + json.dumps(ans, ensure_ascii=False)[:6000])
+
+    def one(key, law, g):
+        if time.time() > deadline or stop.is_set():
+            return "late"
+        art, sl, packet = prep(key, law)
+        if not sl:
+            write({"key": key, "law": law, "final": True, "ok": False, "empty": True})
+            return "empty"
+        runlog.set_context(law=law, group=g, task="sym")
         note = ""
         attempt, net_fail = -1, 0
         while attempt < a.retries:
             attempt += 1
-            with locks[gk]:
-                lex = lexicon_for(st["vocab"], base_vocab, art.get("text", "") + json.dumps(art.get("children", []), ensure_ascii=False))
-            user = tmpl.replace("{lexicon}", trial.lexicon_text(lex)).replace("{packet}", packet)
+            user, lex = make_user(art, law, packet, note)
             ctx = ctx_bucket(est_tokens(system + user) + 6000)
             t0 = time.time()
             try:
-                ans, meta = client.chat_json(system, user + note, None, 0.0, 1, a.think == "on", ctx)
+                ans, meta = client.chat_json(system, user, None, 0.0, 1, a.think == "on", ctx)
             except OllamaError as e:
                 # timeouts / connection errors do not use up the parser-retry budget and never finalize the
                 # article (a resumed run tries it again); give up on it for this run after 3
@@ -453,41 +641,9 @@ def main() -> None:
                     return "net_fail"
                 attempt -= 1
                 continue
-            with locks[gk]:
-                known = {v["name"]: v["arity"] for v in st["vocab"]}
-                for b in lex:
-                    known.setdefault(b["name"], b["arity"])
-                # same name + same arity declared meanwhile (or a base term) → reuse silently
-                # a name already in the lexicon (declared meanwhile, or a base term) → reuse it; a different arity
-                # then shows up as an arity error in the formulas, which is the useful message
-                ans["vocab"] = [v for v in ans.get("vocab") or [] if not (isinstance(v, dict) and v.get("name") in known)]
-                used_base = [b for b in lex if b.get("_base") and b["name"] not in {v["name"] for v in st["vocab"]}]
-                vocab_now = st["vocab"] + [{k: v for k, v in b.items() if not k.startswith("_")} for b in used_base]
-                doc, errs = trial.check(ans, key, sl, vocab_now, law, {"norms": st["norms"], "sanctions": st["sanctions"],
-                                                                       "deemings": st["deemings"]})
-                ok = not errs
-                part = None
-                if ok:
-                    ns, nd = len(st["sanctions"]), len(st["deemings"])
-                    part = {"vocab": [{k: v for k, v in b.items() if not k.startswith("_")} for b in used_base
-                                      if b["name"] in json.dumps(ans, ensure_ascii=False)] + doc["_new_vocab"],
-                            "norms": doc["_norms"], "sanctions": doc["sanctions"][ns:], "deemings": doc["deemings"][nd:]}
-                    st["vocab"] += part["vocab"]
-                    st["norms"] += part["norms"]
-                    st["sanctions"] += part["sanctions"]
-                    st["deemings"] += part["deemings"]
-                    st["laws"].add(law)
-            row = {"key": key, "law": law, "group": g, "try": attempt + 1, "ok": ok, "errors": errs, "answer": ans,
-                   "part": part, "sec": round(time.time() - t0, 1), "out_tok": meta.get("output_tokens"),
-                   "endpoint": meta.get("endpoint"), "model": meta.get("model"),
-                   "final": ok or attempt == a.retries}
-            write(row)
+            ok, note = judge(key, law, g, sl, lex, ans, meta, attempt, t0, attempt == a.retries)
             if ok:
-                with wlock:
-                    rows_ok.append(row)
                 return "ok"
-            note = ("\n\n[이전 답의 오류 — 고쳐서 전체를 다시 답할 것]\n- " + "\n- ".join(errs[:12]) +
-                    "\n[이전 답]\n" + json.dumps(ans, ensure_ascii=False)[:6000])
         return "fail"
 
     store.filter = {law for _, law, _ in plan}
@@ -554,6 +710,12 @@ def main() -> None:
             print(f"report → {od / 'report.md'}", file=sys.stderr)
 
     intr = interrupt.install()
+    if getattr(client, "backend", "") == "anthropic" and not a.sync:
+        run_batch(a, od, client, system, todo, plan, prep, make_user, judge, write, intr, rl)
+        write_report(lean=True)
+        rl.finish()
+        fh.close()
+        return
     stop = intr.stop                       # one() checks it: no new articles after the 1st Ctrl-C
     from lawlean import tui
     dash = tui.start("13 sym_run", len(todo), client, intr, sub=f"{od}  workers {a.workers}")

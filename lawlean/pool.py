@@ -49,10 +49,14 @@ class Endpoint:
         key = os.environ.get(cfg["api_key_env"], "") if cfg.get("api_key_env") else cfg.get("api_key")
         if cfg.get("api_key_env") and not key:
             raise ValueError(f"{self.name}: 환경변수 {cfg['api_key_env']} 가 비어 있음")
-        self.client = Ollama(cfg.get("base_url"), cfg.get("model"), cfg.get("num_ctx"), cfg.get("timeout"),
-                             backend=cfg.get("backend", "ollama"), max_tokens=cfg.get("max_tokens"), api_key=key,
-                             name=self.name, provider=cfg.get("provider"), extra=cfg.get("extra"),
-                             think_param=cfg.get("think_param", True))
+        if cfg.get("backend") == "anthropic":
+            from lawlean.claude import Claude
+            self.client = Claude(cfg.get("model"), cfg.get("max_tokens"), cfg.get("timeout"), name=self.name)
+        else:
+            self.client = Ollama(cfg.get("base_url"), cfg.get("model"), cfg.get("num_ctx"), cfg.get("timeout"),
+                                 backend=cfg.get("backend", "ollama"), max_tokens=cfg.get("max_tokens"), api_key=key,
+                                 name=self.name, provider=cfg.get("provider"), extra=cfg.get("extra"),
+                                 think_param=cfg.get("think_param", True))
         self.max_conc = max(1, int(cfg.get("max_concurrency", 1)))
         self.rpm = int(cfg.get("rpm") or 0)
         self.daily = int(cfg.get("daily") or 0)
@@ -251,4 +255,7 @@ def make_client(host: str | None = None, model: str | None = None, num_ctx: int 
     path = backends or os.environ.get("LAWLEAN_BACKENDS")
     if path:
         return Pool.from_file(path)
+    if (backend or os.environ.get("LAWLEAN_BACKEND") or "").lower() == "anthropic":
+        from lawlean.claude import Claude
+        return Claude(model, max_tokens)
     return Ollama(host, model, num_ctx, backend=backend, max_tokens=max_tokens)

@@ -1,0 +1,169 @@
+"""Anthropic (Claude) backend: LAWLEAN_BACKEND=anthropic, default model claude-haiku-5-5, official `anthropic` SDK.
+Auth: `ant auth login` (Claude Console sign-in) or ANTHROPIC_API_KEY.
+
+Two ways to run:
+  - synchronous, same interface as lawlean.ollama.Ollama (chat_json/ping/model/...) — for smoke tests
+  - Message Batches (50 % price, results within 24 h): build_params() gives the request body, submit()/poll()/
+    results() wrap the batch calls; 13_sym_run.py --batch drives rounds (the default for this backend).
+
+Prompt caching: the system block (stable across every request of a task) carries cache_control, so after the
+first request its tokens are read from cache (0.1×). JSON comes from the prompt (no forced tool, no
+output_config.format: our schemas are not all strict-compatible); ``` fences are stripped. stop_reason
+refusal / max_tokens are reported as errors. Haiku 5.5 rejects non-default temperature, so none is sent;
+thinking: off → {"type": "disabled"} (allowed at effort ≤ high), on → adaptive. LAWLEAN_EFFORT sets effort.
+Cost per request is computed from usage (prices below; batch = half) and goes to runlog.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import time
+from typing import Any
+
+from lawlean import runlog
+from lawlean.ollama import OllamaError
+
+# $ per million tokens (input, output) — Claude Haiku 5.5, prompts ≤ 100K tokens (×5 above: $0.50 / $2.50)
+PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.0, 10.0), "claude-opus-5-5": (4.0, 20.0)}
+CACHE_READ, CACHE_WRITE = 0.1, 1.25
+
+
+class ClaudeError(OllamaError):
+    def __init__(self, msg: str, meta: dict | None = None) -> None:
+        super().__init__(msg)
+        self.meta = meta or {}
+
+
+def cost(model: str, u: dict, batch: bool = False) -> float:
+    pin, pout = PRICES.get(model, PRICES["claude-haiku-5-5"])
+    inp = (u.get("input_tokens") or 0) + (u.get("cache_read_input_tokens") or 0) + (u.get("cache_creation_input_tokens") or 0)
+    if model == "claude-haiku-5-5" and inp > 100_000:
+        pin, pout = 0.50, 2.50
+    c = ((u.get("input_tokens") or 0) + CACHE_READ * (u.get("cache_read_input_tokens") or 0)
+         + CACHE_WRITE * (u.get("cache_creation_input_tokens") or 0)) * pin / 1e6 + (u.get("output_tokens") or 0) * pout / 1e6
+    return c * (0.5 if batch else 1.0)
+
+
+def parse_message(msg: Any, model: str, batch: bool = False) -> tuple[dict, dict]:
+    """Message (SDK object or dict) → (parsed JSON, meta). Raises OllamaError on refusal / truncation / bad JSON."""
+    m = msg if isinstance(msg, dict) else msg.to_dict()
+    u = m.get("usage") or {}
+    meta = {"model": m.get("model") or model, "prompt_tokens": (u.get("input_tokens") or 0) + (u.get("cache_read_input_tokens") or 0)
+            + (u.get("cache_creation_input_tokens") or 0), "output_tokens": u.get("output_tokens"),
+            "cached_tokens": u.get("cache_read_input_tokens") or 0, "cache_write_tokens": u.get("cache_creation_input_tokens") or 0,
+            "finish": m.get("stop_reason"), "cost": round(cost(model, u, batch), 8), "endpoint": "anthropic" + ("-batch" if batch else "")}
+    if m.get("stop_reason") == "refusal":
+        d = m.get("stop_details") or {}
+        raise ClaudeError(f"refusal: {d.get('category')} {d.get('explanation') or ''}".strip(), meta)
+    text = "".join(b.get("text", "") for b in m.get("content") or [] if b.get("type") == "text").strip()
+    if m.get("stop_reason") == "max_tokens":
+        raise ClaudeError(f"max_tokens: 답이 잘림 ({meta['output_tokens']} 토큰)", meta)
+    if text.startswith("```"):
+        text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text)
+    try:
+        return json.loads(text), meta
+    except json.JSONDecodeError as e:
+        raise ClaudeError(f"JSONDecodeError: {e}: {text[:200]!r}", meta) from None
+
+
+class Claude:
+    backend = "anthropic"
+
+    def __init__(self, model: str | None = None, max_tokens: int | None = None, timeout: float | None = None,
+                 name: str | None = None) -> None:
+        try:
+            import anthropic
+        except ImportError:
+            raise SystemExit("anthropic 패키지가 없음: pip install anthropic") from None
+        self.model = model or os.environ.get("LAWLEAN_MODEL") or "claude-haiku-5-5"
+        if ":" in self.model:          # an Ollama tag left in LAWLEAN_MODEL
+            self.model = "claude-haiku-5-5"
+        self.max_tokens = int(max_tokens or os.environ.get("LAWLEAN_MAX_TOKENS") or 16000)
+        self.effort = os.environ.get("LAWLEAN_EFFORT") or None
+        self.client = anthropic.Anthropic(timeout=float(timeout or os.environ.get("LAWLEAN_TIMEOUT") or 600), max_retries=3)
+        self.name = name or "anthropic"
+        self.host = "api.anthropic.com"
+        self.seed = 0
+        self.num_ctx = 0
+        self.inflight = 0
+        self.last_error = ""
+
+    def ping(self) -> list[str]:
+        self.client.models.retrieve(self.model)
+        return [self.model]
+
+    def build_params(self, system: str, user: str, think: bool | None = None) -> dict[str, Any]:
+        p: dict[str, Any] = {
+            "model": self.model, "max_tokens": self.max_tokens,
+            "system": [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
+            "messages": [{"role": "user", "content": user}],
+            "thinking": {"type": "adaptive"} if think else {"type": "disabled"}}
+        if self.effort:
+            p["output_config"] = {"effort": self.effort}
+        return p
+
+    def chat_json(self, system: str, user: str, schema: dict[str, Any] | None = None, temperature: float = 0.0,
+                  retries: int = 3, think: bool | None = None, num_ctx: int | None = None) -> tuple[dict, dict]:
+        import anthropic
+        if schema:   # JSON from the prompt; show the schema so the model follows it
+            user = user + "\n\n[출력 JSON 스키마]\n" + json.dumps(schema, ensure_ascii=False)
+        params = self.build_params(system, user, think)
+        last: Exception | None = None
+        for attempt in range(max(1, retries)):
+            t0 = time.time()
+            self.inflight += 1
+            try:
+                msg = self.client.messages.create(**params)
+                parsed, meta = parse_message(msg, self.model)
+                meta["elapsed"] = round(time.time() - t0, 2)
+                runlog.record(meta, True, attempt + 1)
+                return parsed, meta
+            except ClaudeError as e:
+                meta = dict(e.meta, elapsed=round(time.time() - t0, 2))
+                runlog.record(meta, False, attempt + 1, str(e)[:200])
+                last = e
+                if str(e).startswith("refusal"):
+                    break
+            except (anthropic.APIConnectionError, anthropic.RateLimitError, anthropic.InternalServerError) as e:
+                runlog.record({"elapsed": round(time.time() - t0, 2), "endpoint": self.name}, False, attempt + 1, repr(e))
+                last = e
+                time.sleep(2 ** attempt)
+            except anthropic.APIStatusError as e:   # 400/401/403/404: retrying does not help
+                runlog.record({"elapsed": round(time.time() - t0, 2), "endpoint": self.name}, False, attempt + 1, repr(e))
+                raise OllamaError(f"anthropic {e.status_code}: {e.message}") from None
+            finally:
+                self.inflight -= 1
+        self.last_error = f"{time.strftime('%H:%M')} {str(last)[:120]}"
+        raise OllamaError(f"anthropic {self.model}: {last}")
+
+    # ------------------------------------------------------------ batches
+    def submit(self, requests: list[tuple[str, dict]]) -> str:
+        """requests = [(custom_id, params)] → batch id."""
+        from anthropic.types.message_create_params import MessageCreateParamsNonStreaming
+        from anthropic.types.messages.batch_create_params import Request
+        b = self.client.messages.batches.create(requests=[
+            Request(custom_id=cid, params=MessageCreateParamsNonStreaming(**p)) for cid, p in requests])
+        return b.id
+
+    def status(self, batch_id: str) -> dict:
+        b = self.client.messages.batches.retrieve(batch_id)
+        c = b.request_counts
+        return {"id": b.id, "status": b.processing_status, "processing": c.processing, "succeeded": c.succeeded,
+                "errored": c.errored, "canceled": c.canceled, "expired": c.expired}
+
+    def results(self, batch_id: str):
+        """Yield (custom_id, parsed | None, meta, error) in any order."""
+        for r in self.client.messages.batches.results(batch_id):
+            res = r.result
+            if res.type == "succeeded":
+                try:
+                    parsed, meta = parse_message(res.message, self.model, batch=True)
+                    yield r.custom_id, parsed, meta, ""
+                except ClaudeError as e:
+                    yield r.custom_id, None, e.meta, str(e)
+            elif res.type == "errored":
+                err = res.error.error
+                yield r.custom_id, None, {}, f"errored {err.type}: {getattr(err, 'message', '')}"
+            else:
+                yield r.custom_id, None, {}, res.type          # canceled / expired → resubmit

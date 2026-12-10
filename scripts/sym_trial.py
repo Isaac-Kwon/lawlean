@@ -135,7 +135,7 @@ def main() -> None:
     ap.add_argument("--lexicon", type=Path, default=ROOT / "sym" / "examples" / "L011357.sym.json",
                     help="시작 어휘 (sym 파일의 vocab)")
     ap.add_argument("--think", choices=["on", "off"], default="off")
-    ap.add_argument("--host"); ap.add_argument("--model"); ap.add_argument("--backend", choices=["ollama", "openai", "openrouter"])
+    ap.add_argument("--host"); ap.add_argument("--model"); ap.add_argument("--backend", choices=["ollama", "openai", "openrouter", "anthropic"])
     ap.add_argument("--backends", help="여러 엔드포인트 부하분산 JSON (server/backends.example.json). 기본 LAWLEAN_BACKENDS")
     log.add_args(ap)
     args = ap.parse_args()

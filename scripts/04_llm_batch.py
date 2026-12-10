@@ -245,7 +245,7 @@ def main() -> None:
                     help="fixed num_ctx for every request. Default: per document, the largest prompt in that document + "
                          "output reserve, rounded up to 16k/32k/64k (LAWLEAN_NUM_CTX_MIN/MAX) / "
                          "기본: 문서(법령)마다 가장 긴 프롬프트 + 출력 몫을 16k/32k/64k 로 올림")
-    ap.add_argument("--backend", choices=["ollama", "openai", "openrouter"], help="기본 LAWLEAN_BACKEND 또는 ollama. openai = vLLM/SGLang")
+    ap.add_argument("--backend", choices=["ollama", "openai", "openrouter", "anthropic"], help="기본 LAWLEAN_BACKEND 또는 ollama. openai = vLLM/SGLang")
     ap.add_argument("--backends", help="여러 엔드포인트 부하분산 JSON (server/backends.example.json). 기본 LAWLEAN_BACKENDS")
     ap.add_argument("--max-tokens", type=int, help="응답 최대 토큰 (thinking 폭주 방지)")
     ap.add_argument("--workers", type=int, help="동시 요청 수 (기본: --backends JSON 의 workers, 없으면 2)")

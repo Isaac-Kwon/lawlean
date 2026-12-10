@@ -121,7 +121,7 @@ def main() -> None:
     ap.add_argument("--no-repeat", action="store_true",
                     help="skip re-running the first setting (the repeat measures run-to-run noise / 같은 설정 반복 일치도)")
     ap.add_argument("--warmup", type=int, default=1)
-    ap.add_argument("--host"); ap.add_argument("--model"); ap.add_argument("--backend", choices=["ollama", "openai", "openrouter"])
+    ap.add_argument("--host"); ap.add_argument("--model"); ap.add_argument("--backend", choices=["ollama", "openai", "openrouter", "anthropic"])
     ap.add_argument("--backends", help="여러 엔드포인트 부하분산 JSON (server/backends.example.json). 기본 LAWLEAN_BACKENDS")
     ap.add_argument("--max-tokens", type=int)
     ap.add_argument("--num-ctx", type=int, help="fixed num_ctx (default: longest sampled prompt + reserve, bucketed)")
