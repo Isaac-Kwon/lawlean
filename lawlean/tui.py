@@ -130,6 +130,8 @@ class Dash:
     def update(self, done: int | None = None, total: int | None = None, ok: int | None = None,
                fail: int | None = None, note: str | None = None) -> None:
         with self.lock:
+            if (total is not None and total != self.total) or (done is not None and done < self.done):
+                self.pt0 = time.time()           # a new phase (other total or a restart from 0): its own rate/ETA
             if done is not None:
                 self.done = done
             if total is not None:
@@ -181,17 +183,18 @@ class Dash:
             state = ["", "  [Ctrl-C 1: 진행 중 요청 마무리 중]", "  [Ctrl-C 2: 보고서 쓰는 중]"][min(2, self.intr.n)]
         h1 = f"lawlean {self.title}  {self.sub}  {time.strftime('%H:%M:%S')}  경과 {_hms(el)}{state}"
         frac = done / total if total else 0
-        rate = done / (el / 60) if el > 0 else 0
+        pel = time.time() - getattr(self, "pt0", self.t0)
+        rate = done / (pel / 60) if pel > 0 else 0
         eta = (total - done) / rate * 60 if rate > 0 else 0
         acc = f"수락 {ok} 실패 {fail} ({ok / max(1, ok + fail):.0%})" if ok + fail else ""
-        txt = (f" {done}/{total} {self.unit} ({frac:.1%}) · {acc} · {rate:.2f}{self.unit}/분 · 남은 예상 {_hms(eta)}"
-               + (f" · {note}" if note else ""))
+        txt = f" {done:,}/{total:,} ({frac:.1%}) · {acc} · {rate:,.1f}/분 · 이 단계 남은 예상 {_hms(eta)}"
         ex = getattr(self, "extra", None)
         if ex:
             h1 += f"  ·  {ex()}"
         barw = max(10, min(50, width - 10))
         fill = int(frac * barw)
-        return [h1, "[" + "█" * fill + "░" * (barw - fill) + "]" + txt]
+        now = "\x1b[1;36m▶ 지금: " + (note or "작업 중") + f"  (이 단계 {_hms(pel)})\x1b[0m"
+        return [h1, now, "[" + "█" * fill + "░" * (barw - fill) + "]" + txt]
 
     def _rows(self) -> list[dict]:
         snap = self.client.snapshot() if hasattr(self.client, "snapshot") else [{
@@ -236,7 +239,9 @@ class Dash:
             names = {"prep": "준비", "lex": "어휘 잠금", "req": "요청", "judge": "검사", "idle": "대기", "-": "-"}
             out.append(fit("", cols))
             out.append("\x1b[1m" + fit(fit("작업자", 14) + fit("단계", 10) + fit("경과", 9) + fit("조문", 22) + fit("시도", 5) + "정보", cols) + "\x1b[0m")
-            for w in wk():
+            ws = list(wk())     # busy workers first, the most recently started on top; idle ones at the bottom
+            ws.sort(key=lambda w: (w.get("phase") in ("idle", "-", None), w.get("sec", 0)))
+            for w in ws:
                 sec = w.get("sec", 0)
                 row = (fit(w["name"].replace("ThreadPoolExecutor-", "w"), 14) + fit(names.get(w.get("phase"), w.get("phase", "")), 10)
                        + fit(_hms(sec), 9) + fit(str(w.get("key", "")), 22) + fit(str((w.get("attempt") or 0) + 1), 5) + str(w.get("info", "")))

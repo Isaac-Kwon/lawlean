@@ -372,8 +372,10 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
         model = client.model
         rows: list = []
 
-        def snapshot(self):
-            return [dict(r) for r in self.rows]
+        def snapshot(self):     # newest batch on top, finished ones below
+            rs = [dict(r, _i=i) for i, r in enumerate(self.rows)]
+            rs.sort(key=lambda r: (r.get("state") == "끝", -r["_i"]))
+            return rs
     view = View()
     from lawlean import tui
     dash = tui.start("13 sym_run · 배치", 0, view, intr, sub=str(od))
@@ -411,6 +413,9 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
             bid = client.submit(chunk)
             with slock:
                 cur["ids"].append(bid)
+                view.rows = view.rows + [{"name": "…" + bid[-10:], "model": client.model, "state": "제출됨",
+                                          "inflight": len(chunk), "ok": 0, "fail": 0, "daily": f"{rnd}회차",
+                                          "last_error": f"올림 {time.strftime('%H:%M:%S')}"}]
                 cur["items"].update(cmeta)
                 cur["est_usd"] = round(cur["est_usd"] + est, 4)
                 stats["up"] += len(chunk)
