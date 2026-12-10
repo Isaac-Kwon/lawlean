@@ -443,7 +443,11 @@ def main() -> None:
         with wlock:
             fh.flush()
             allrows = [json.loads(ln) for ln in ans_p.open(encoding="utf-8")]
-        finals = [r for r in allrows if r.get("final") and not r.get("empty")]
+        last: dict[str, dict] = {}            # one final row per article (a retried article: the ok one, else the latest)
+        for r in allrows:
+            if r.get("final") and not r.get("empty") and (r.get("ok") or not last.get(r["key"], {}).get("ok")):
+                last[r["key"]] = r
+        finals = list(last.values())
         acc = [r for r in finals if r.get("ok")]
         tries = Counter(r["try"] for r in acc)
         axes = load_axes(od)
