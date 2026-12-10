@@ -705,6 +705,13 @@ def main() -> None:
         for r in [r for r in finals if not r.get("ok")][:40]:
             md.append(f"- {r['key']}: " + "; ".join(r.get("errors") or [])[:160])
         (od / "report.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+        (od / "report.json").write_text(json.dumps({          # for scripts/16_sym_compare.py
+            "name": a.name, "model": client.model, "think": a.think, "plan": len(plan), "finals": len(finals),
+            "accepted": len(acc), "tries": {str(k): v for k, v in tries.items()}, "gold": gs,
+            "fill_tgt": fill_t, "fill_obj": fill_o, "requests": len(allrows),
+            "avg_out_tok": sum((r.get("out_tok") or 0) for r in allrows) / max(1, len(allrows)),
+            "avg_sec": sum((r.get("sec") or 0) for r in allrows) / max(1, len(allrows)), "autofix": dict(fixes)},
+            ensure_ascii=False, indent=1), encoding="utf-8")
         if not quiet:
             print("\n".join(md[:8]))
             print(f"report → {od / 'report.md'}", file=sys.stderr)
