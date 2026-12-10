@@ -422,6 +422,9 @@ def main() -> None:
     ap.add_argument("--only-failed", action="store_true", help="실패로 끝난 조문만 다시 돌리고 멈춤")
     ap.add_argument("--recheck", action="store_true",
                     help="LLM 없이: 실패한 조문의 마지막 답을 지금 파서(자동 보정 포함)로 다시 검사해 통과하면 수락 (tgt/obj 는 14 로 보충)")
+    ap.add_argument("--num-ctx", type=int, default=int(__import__("os").environ.get("LAWLEAN_NUM_CTX_FIXED", "32768")),
+                    help="Ollama num_ctx, 실행 내내 고정 (기본 32768). 요청마다 값이 바뀌면 Ollama 가 모델을 다시 올리려고 "
+                         "동시 요청을 붙잡은 채 멈출 수 있음 (2026-12-10). 넘는 조문은 too_long 으로 기록")
     ap.add_argument("--sync", action="store_true",
                     help="anthropic 백엔드: 배치 대신 바로 요청 (기본은 Message Batches — 반값, 결과는 24시간 안)")
     ap.add_argument("--batch-poll", type=int, default=60, help="배치 상태 확인 간격 (초)")
@@ -633,7 +636,11 @@ def main() -> None:
             attempt += 1
             with phases.on("lex"):
                 user, lex = make_user(art, law, packet, note)
-            ctx = ctx_bucket(est_tokens(system + user) + 6000)
+            ctx = a.num_ctx            # one value for the whole run: a num_ctx change makes Ollama reload the model
+            if est_tokens(system + user) + 4000 > ctx:
+                write({"key": key, "law": law, "group": g, "try": attempt + 1, "ok": False, "final": True,
+                       "errors": [f"too_long: 추정 {est_tokens(system + user)} 토큰 + 출력 4000 > --num-ctx {ctx}"]})
+                return "too_long"
             t0 = time.time()
             try:
                 with phases.on("req"):
