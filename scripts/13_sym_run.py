@@ -228,6 +228,7 @@ def main() -> None:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--name", help="출력 디렉터리 별칭 (있으면 이어서). 없으면 새 시각 디렉터리 out/sym_run/YYYYMMDD_HHMMSS")
     ap.add_argument("--resume", action="store_true", help="가장 최근 실행을 이어서 (= --name latest)")
+    ap.add_argument("--retry-failed", action="store_true", help="이어서 할 때 실패로 끝난 조문도 다시 (파서·프롬프트 고친 뒤)")
     ap.add_argument("--hours", type=float, default=0, help="이 시간이 지나면 새 조문을 시작하지 않음 (0 = 제한 없음, Ctrl-C 로 멈춤)")
     ap.add_argument("--rate", type=float, default=2.5, help="계획용 처리량 가정 (조문/분, 재시도 포함)")
     ap.add_argument("--max-articles", type=int, default=0, help="계획 조문 수. 0 이면 hours×60×rate, 시간 제한도 없으면 20000")
@@ -308,7 +309,7 @@ def main() -> None:
     if ans_p.exists():                       # resume: replay accepted answers into the lexicon state
         for ln in ans_p.open(encoding="utf-8"):
             r = json.loads(ln)
-            if r.get("final"):
+            if r.get("final") and (r.get("ok") or not a.retry_failed):
                 done.add(r["key"])
             if r.get("ok"):
                 st = state[group_of(r["law"])]
