@@ -17,6 +17,7 @@ Colour and shape both encode the corpus; line style encodes the relation.
   python scripts/07_visualize.py ego --out out --unit L011357.A15 --depth 1  > viz_pipa15.html
   python scripts/07_visualize.py ego --out out --unit L011357 --depth 1 --html viz/pipa.html
   python scripts/07_visualize.py laws --out out --top 150 --html viz/laws.html
+             (also writes viz/laws_citations/: top2000.md, ranking.csv, hist.svg, rank.svg, scc.md, scc_*.csv)
   python scripts/07_visualize.py dashboard --out out --html viz/dashboard.html
 
 관계망은 vis-network (unpkg CDN) 을 쓰므로 인터넷 연결된 브라우저에서 연다.
@@ -208,8 +209,21 @@ def laws_graph(args) -> str:
     edges = [{"from": s, "to": t, "w": n, "dashes": EDGE_STYLE.get(k, EDGE_STYLE["ref"])["dashes"],
               "tip": f"{laws[s]['title']} → {laws[t]['title']} ({EDGE_STYLE.get(k, {'label': k})['label']} ×{n})"} for (s, t, k), n in top]
     data = json.dumps({"nodes": nodes, "edges": edges}, ensure_ascii=False)
+    # citation ranking + giant SCC: written as files beside the HTML (not drawn in the network; too many nodes)
+    from lawlean.citations import report
+    cdir = (args.html.parent / (args.html.stem + "_citations")) if args.html else (out / "citations")
+    r = report(out, cdir, top=args.rank_top, with_subordinate=args.with_subordinate, peel=args.peel)
+    rel = (cdir.name + "/") if args.html else (str(cdir) + "/")
+    hist = (cdir / "hist.svg").read_text(encoding="utf-8")
+    stats = (f"<h2>피인용 순위와 거대 순환</h2><p class='sub'>법령 {r['n_laws']}개 · 가장 큰 강연결요소(SCC) "
+             f"<b>{r['giant']}</b>개 법령 · 2개 이상 SCC 크기 {', '.join(map(str, r['comps']))}</p>"
+             f"<div style='overflow-x:auto'>{hist}</div><p>"
+             + " · ".join(f"<a href='{rel}{f}'>{f}</a>" for f in ("top2000.md", "ranking.csv", "rank.svg", "scc.md",
+                                                                   "scc_members.csv", "scc_edges.csv"))
+             + "</p><ol>" + "".join(f"<li>{html.escape(t)} — {n}</li>" for t, n in r["top"]) + "</ol>")
     body = (f"<h1>법령 참조망 — 피인용 상위 {args.top}개</h1><p class='sub'>노드 크기 = 다른 법령에서 인용된 횟수, 선 굵기 = 인용 수.</p>"
-            f"{legend_html({'law'}, {'ref', 'subordinate_of'})}<div id='net'></div><div id='detail'></div>" + NET_JS.replace("__DATA__", data))
+            f"{legend_html({'law'}, {'ref', 'subordinate_of'})}<div id='net'></div><div id='detail'></div>{stats}"
+            + NET_JS.replace("__DATA__", data))
     return page("법령 참조망", body)
 
 
@@ -288,6 +302,9 @@ def main() -> None:
     a = sub.add_parser("ego"); a.add_argument("--unit", required=True); a.add_argument("--depth", type=int, default=1)
     a.add_argument("--max-edges", type=int, default=400)
     b = sub.add_parser("laws"); b.add_argument("--top", type=int, default=150)
+    b.add_argument("--rank-top", type=int, default=2000, help="피인용 순위 목록(top2000.md)에 넣을 개수")
+    b.add_argument("--with-subordinate", action="store_true", help="SCC 에 시행령→법률 간선도 포함")
+    b.add_argument("--peel", type=int, default=30, help="거대 SCC 에서 허브를 하나씩 빼 볼 횟수")
     sub.add_parser("dashboard")
     for p in (a, b, sub.choices["dashboard"]):
         p.add_argument("--out", required=True, type=Path)
