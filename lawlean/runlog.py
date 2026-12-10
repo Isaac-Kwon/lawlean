@@ -87,7 +87,8 @@ class RunLog:
              "prompt": meta.get("prompt_tokens") or 0, "output": meta.get("output_tokens") or 0,
              "cached": meta.get("cached_tokens") or 0, "think_chars": meta.get("thinking_chars") or 0,
              "latency": meta.get("elapsed") or 0, "decode_sec": meta.get("eval_sec") or 0,
-             "prompt_sec": meta.get("prompt_sec") or 0, "lang_retry": bool(meta.get("lang_retry"))}
+             "prompt_sec": meta.get("prompt_sec") or 0, "lang_retry": bool(meta.get("lang_retry")),
+             "reasoning": meta.get("reasoning_tokens") or 0, "cost": meta.get("cost") or 0.0}
         with self.lock:
             self.reqs.append(r)
             n = len(self.reqs)
@@ -105,11 +106,12 @@ class RunLog:
              "retried": sum(1 for r in rs if r["attempt"] > 1), "lang_retries": sum(r["lang_retry"] for r in rs),
              "prompt_tokens": sum(r["prompt"] for r in ok), "cached_prompt_tokens": sum(r["cached"] for r in ok),
              "output_tokens": out, "thinking_chars": sum(r["think_chars"] for r in ok),
+             "reasoning_tokens": sum(r.get("reasoning", 0) for r in ok), "cost_usd": round(sum(r.get("cost", 0) for r in rs), 6),
              "tok_per_sec_wall": round(out / wall, 1) if wall else 0,
              "tok_per_sec_decode_per_stream": round(out / dec, 1) if dec else None,
              "latency_p50": _pct([r["latency"] for r in ok], .5), "latency_p90": _pct([r["latency"] for r in ok], .9),
              "req_per_min": round(len(ok) / wall * 60, 2) if wall else 0}
-        by: dict[str, dict] = defaultdict(lambda: defaultdict(lambda: {"requests": 0, "ok": 0, "prompt_tokens": 0, "output_tokens": 0}))
+        by: dict[str, dict] = defaultdict(lambda: defaultdict(lambda: {"requests": 0, "ok": 0, "prompt_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}))
         for r in rs:
             for k, v in r["ctx"].items():
                 b = by[k][str(v)]
@@ -117,6 +119,7 @@ class RunLog:
                 b["ok"] += int(r["ok"])
                 b["prompt_tokens"] += r["prompt"] if r["ok"] else 0
                 b["output_tokens"] += r["output"] if r["ok"] else 0
+                b["cost_usd"] += r.get("cost", 0)
         s["by"] = {k: dict(sorted(v.items(), key=lambda kv: -kv[1]["output_tokens"])) for k, v in by.items()}
         return s
 
@@ -135,16 +138,16 @@ class RunLog:
             except (OSError, json.JSONDecodeError):
                 pass
         keys = ("wall_sec", "requests", "ok", "failed", "retried", "prompt_tokens", "cached_prompt_tokens",
-                "output_tokens", "thinking_chars")
+                "output_tokens", "thinking_chars", "reasoning_tokens", "cost_usd")
         tot = {k: sum(r["stats"].get(k) or 0 for r in runs) for k in keys}
         tot["runs"] = len(runs)
         tot["models"] = sorted({r.get("model", "") for r in runs})
-        by: dict[str, dict] = defaultdict(lambda: defaultdict(lambda: {"requests": 0, "ok": 0, "prompt_tokens": 0, "output_tokens": 0}))
+        by: dict[str, dict] = defaultdict(lambda: defaultdict(lambda: {"requests": 0, "ok": 0, "prompt_tokens": 0, "output_tokens": 0, "cost_usd": 0.0}))
         for r in runs:
             for k, v in (r["stats"].get("by") or {}).items():
                 for kk, b in v.items():
                     for f in b:
-                        by[k][kk][f] += b[f]
+                        by[k][kk][f] = by[k][kk].get(f, 0) + b[f]
         (self.d / f"{self.name}_summary.json").write_text(json.dumps({"name": self.name, "total": tot, "by": by,
                                                                      "runs": [{**{k: r.get(k) for k in ("stamp", "start", "end", "model", "backend", "server", "git")},
                                                                                "stats": {k: v for k, v in r["stats"].items() if k != "by"}} for r in runs]},
@@ -154,7 +157,7 @@ class RunLog:
               f"- 실행 {tot['runs']}회, 모델 {', '.join(tot['models'])}, 총 {tot['wall_sec'] / 3600:.2f}시간",
               f"- 요청 {h(tot['requests'])} (성공 {h(tot['ok'])}, 실패 {h(tot['failed'])}, 재시도 {h(tot['retried'])})",
               f"- 입력 토큰 {h(tot['prompt_tokens'])} (캐시 보고분 {h(tot['cached_prompt_tokens'])}), 출력 토큰 {h(tot['output_tokens'])}, "
-              f"thinking 문자 {h(tot['thinking_chars'])}", "",
+              f"thinking 문자 {h(tot['thinking_chars'])}, reasoning 토큰 {h(tot['reasoning_tokens'])}, 비용 ${tot['cost_usd']:.4f} (보고된 것만)", "",
               "| 실행 | 모델 | 커밋 | 시간 | 요청(성공/실패) | 입력 토큰 | 출력 토큰 | tok/s | 지연 p50/p90 |", "|---|---|---|---|---|---|---|---|---|"]
         for r in runs:
             s = r["stats"]

@@ -302,7 +302,7 @@ def main() -> None:
     ap.add_argument("--retries", type=int, default=2)
     ap.add_argument("--think", choices=["on", "off"], default="off")
     ap.add_argument("--plan-only", action="store_true")
-    ap.add_argument("--host"); ap.add_argument("--model"); ap.add_argument("--backend", choices=["ollama", "openai"])
+    ap.add_argument("--host"); ap.add_argument("--model"); ap.add_argument("--backend", choices=["ollama", "openai", "openrouter"])
     log.add_args(ap)
     a = ap.parse_args()
     log.setup(a)

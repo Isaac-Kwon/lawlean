@@ -48,7 +48,7 @@ def main() -> None:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--name", default="latest", help="out/sym_run 아래 디렉터리 (기본: 가장 최근 실행)")
     ap.add_argument("--workers", type=int, default=8)
-    ap.add_argument("--host"); ap.add_argument("--model"); ap.add_argument("--backend", choices=["ollama", "openai"])
+    ap.add_argument("--host"); ap.add_argument("--model"); ap.add_argument("--backend", choices=["ollama", "openai", "openrouter"])
     log.add_args(ap)
     a = ap.parse_args()
     log.setup(a)

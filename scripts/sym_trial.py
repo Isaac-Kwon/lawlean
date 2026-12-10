@@ -125,7 +125,7 @@ def main() -> None:
     ap.add_argument("--lexicon", type=Path, default=ROOT / "sym" / "examples" / "L011357.sym.json",
                     help="시작 어휘 (sym 파일의 vocab)")
     ap.add_argument("--think", choices=["on", "off"], default="off")
-    ap.add_argument("--host"); ap.add_argument("--model"); ap.add_argument("--backend", choices=["ollama", "openai"])
+    ap.add_argument("--host"); ap.add_argument("--model"); ap.add_argument("--backend", choices=["ollama", "openai", "openrouter"])
     log.add_args(ap)
     args = ap.parse_args()
     log.setup(args)

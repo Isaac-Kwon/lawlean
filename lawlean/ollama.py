@@ -91,10 +91,12 @@ class Ollama:
                  num_ctx: int | None = None, timeout: float | None = None,
                  backend: str | None = None, max_tokens: int | None = None) -> None:
         self.backend = (backend or os.environ.get("LAWLEAN_BACKEND") or "ollama").lower()
-        if self.backend not in ("ollama", "openai"):
-            raise ValueError(f"LAWLEAN_BACKEND={self.backend!r}: ollama 또는 openai")
-        default_host = "http://localhost:11434" if self.backend == "ollama" else "http://localhost:8000"
-        self.host = (host or os.environ.get("OLLAMA_HOST") or default_host).rstrip("/")
+        if self.backend not in ("ollama", "openai", "openrouter"):
+            raise ValueError(f"LAWLEAN_BACKEND={self.backend!r}: ollama, openai 또는 openrouter")
+        default_host = {"ollama": "http://localhost:11434", "openai": "http://localhost:8000",
+                        "openrouter": "https://openrouter.ai/api"}[self.backend]
+        env_host = os.environ.get("OPENROUTER_HOST") if self.backend == "openrouter" else os.environ.get("OLLAMA_HOST")
+        self.host = (host or env_host or default_host).rstrip("/")
         if not self.host.startswith("http"):
             self.host = "http://" + self.host
         if self.host.endswith("/v1"):
@@ -103,13 +105,18 @@ class Ollama:
         self.num_ctx = int(num_ctx or os.environ.get("LAWLEAN_NUM_CTX") or 16384)
         self.max_tokens = int(max_tokens or os.environ.get("LAWLEAN_MAX_TOKENS") or 0)
         self.timeout = float(timeout or os.environ.get("LAWLEAN_TIMEOUT") or 600)
-        self.api_key = os.environ.get("OPENAI_API_KEY", "")
+        self.api_key = os.environ.get("OPENROUTER_API_KEY" if self.backend == "openrouter" else "OPENAI_API_KEY", "")
+        # OpenRouter provider routing, JSON (e.g. '{"order":["anthropic"],"allow_fallbacks":false}'); with a schema
+        # require_parameters=true is added so requests only go to providers that support structured outputs.
+        self.or_provider = json.loads(os.environ.get("LAWLEAN_OPENROUTER_PROVIDER") or "{}")
+        if self.backend == "openrouter" and not self.api_key:
+            raise ValueError("OPENROUTER_API_KEY 가 없음")
         self.seed = int(os.environ.get("LAWLEAN_SEED", "42"))
         self.lang_retry = int(os.environ.get("LAWLEAN_LANG_RETRY", "1"))
 
     def _req(self, path: str, payload: dict[str, Any] | None = None, timeout: float | None = None) -> dict[str, Any]:
         headers = {"Content-Type": "application/json"}
-        if self.api_key and self.backend == "openai":
+        if self.api_key and self.backend in ("openai", "openrouter"):
             headers["Authorization"] = f"Bearer {self.api_key}"
         req = urllib.request.Request(
             self.host + path, data=None if payload is None else json.dumps(payload).encode("utf-8"),
@@ -122,6 +129,9 @@ class Ollama:
 
     def ping(self) -> list[str]:
         """서버 연결 확인 + 설치된 모델 목록."""
+        if self.backend == "openrouter":
+            self._req("/v1/key", timeout=20)          # checks the key; the model list is very long
+            return [self.model]
         if self.backend == "openai":
             data = self._req("/v1/models", timeout=10)
             return [m["id"] for m in data.get("data", [])]
@@ -131,6 +141,21 @@ class Ollama:
     def _payload(self, system: str, user: str, schema: dict[str, Any] | None,
                  temperature: float, think: bool | None, num_ctx: int | None = None) -> tuple[str, dict[str, Any]]:
         messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+        if self.backend == "openrouter":
+            p = {"model": self.model, "messages": messages, "temperature": temperature, "seed": self.seed}
+            if schema:
+                p["response_format"] = {"type": "json_schema",
+                                        "json_schema": {"name": "lawlean", "schema": schema, "strict": True}}
+                p["provider"] = {"require_parameters": True, **self.or_provider}
+            else:
+                p["response_format"] = {"type": "json_object"}
+                if self.or_provider:
+                    p["provider"] = dict(self.or_provider)
+            if think is not None:
+                p["reasoning"] = {"enabled": bool(think)}
+            if self.max_tokens:
+                p["max_tokens"] = self.max_tokens
+            return "/v1/chat/completions", p
         if self.backend == "openai":
             p: dict[str, Any] = {"model": self.model, "messages": messages, "temperature": temperature, "seed": self.seed}
             if schema:
@@ -161,11 +186,16 @@ class Ollama:
         return "/api/chat", p
 
     def _parse(self, data: dict[str, Any]) -> tuple[str, dict[str, Any]]:
-        if self.backend == "openai":
+        if self.backend in ("openai", "openrouter"):
             ch = (data.get("choices") or [{}])[0]
             msg = ch.get("message") or {}
             u = data.get("usage") or {}
-            return msg.get("content") or "", {
+            content = (msg.get("content") or "").strip()
+            if content.startswith("```"):          # some hosted models fence JSON despite response_format
+                content = re.sub(r"^```(?:json)?\s*|\s*```$", "", content)
+            return content, {
+                "cost": u.get("cost"), "provider": data.get("provider"),
+                "reasoning_tokens": (u.get("completion_tokens_details") or {}).get("reasoning_tokens"),
                 "cached_tokens": (u.get("prompt_tokens_details") or {}).get("cached_tokens"),
                 "model": data.get("model"), "prompt_tokens": u.get("prompt_tokens"),
                 "output_tokens": u.get("completion_tokens"), "finish": ch.get("finish_reason"),
@@ -230,6 +260,11 @@ class Ollama:
                 runlog.record(meta, True, attempt + 1)
                 return parsed, meta
             except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, ConnectionError) as e:
+                if isinstance(e, urllib.error.HTTPError):   # keep the server's error body (OpenRouter explains 400/402/429)
+                    try:
+                        e = ConnectionError(f"HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:500]}")
+                    except Exception:
+                        pass
                 if not isinstance(e, json.JSONDecodeError):
                     runlog.record({"elapsed": round(time.time() - t0, 2)}, False, attempt + 1, repr(e))
                 last = e
