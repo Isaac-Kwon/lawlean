@@ -1,57 +1,88 @@
-# Lawlean
+---
+template: home.html
+title: Lawlean
+description: Every Korean statute, cross-referenced, analysed and formalized in Lean 4.
+hide: [navigation, toc, footer]
+---
 
-**Methodology and tools for formalizing Korean statutes in Lean 4.**
-
-Lawlean is a staged pipeline that takes the full body of current Korean statutes and turns their provisions into logic that a machine can check (Lean 4). The source data is the Markdown files of the [legalize-kr](https://github.com/legalize-kr) family: statutes, administrative rules, local ordinances and court decisions, plus former editions of statutes from the git history.
-
-```mermaid
-flowchart LR
-  A[Statute text] -->|rules| B[Enumeration & IDs]
-  B -->|rules| C[Reference &<br>defined-term graph]
-  C -->|rules| D[Consistency analyses]
-  C -->|LLM| E[Classification]
-  E -->|LLM| F[Intermediate<br>representation IR]
-  F -->|LLM| G[Lean declarations]
-  G -->|Lean| H[Compile & conflict checks]
-  H --> I[Human review]
-  H -.error feedback.-> G
-```
-
-## Key ideas
-
-- **The LLM only gets what rules cannot solve.** IDs, structure, reference resolution and the scope of defined terms are all produced first by deterministic (reproducible) scripts. The LLM receives that result as an input *packet*, so when a local model gets something wrong, we can trace where it went wrong.
-- **Every unit gets a stable ASCII ID.** `L011357.A15.P1` = Personal Information Protection Act, Article 15(1). The same ID is used as the Lean name, file name and DB key. → [ID scheme](ids.md)
-- **A two-layer design breaks the giant cycle between laws.** The cross-reference graph has a strongly connected component of 2,290 laws, so there is no import order at the level of whole laws. Splitting defined terms (vocabulary layer) from norms (norm layer) avoids the problem. → [Lean design](lean/index.md)
-- **Unknown stays unknown.** Open-textured concepts such as "justifiable grounds" (정당한 사유) or "without delay" (지체 없이) are never made concrete arbitrarily; they stay `opaque`, and court decisions narrow them as explicitly sourced *interpretations*, not as new rules. → [Open texture & case law](lean/open-texture.md)
-
-## Statute corpus size (snapshot of 2026-12-09)
-
-<div class="stat-grid" markdown>
-<div><b>5,786</b><span>statute files</span></div>
-<div><b>208,178</b><span>articles (조)</span></div>
-<div><b>422,063</b><span>paragraphs (항)</span></div>
-<div><b>502,817</b><span>subparagraphs (호)</span></div>
-<div><b>53,484</b><span>items (목)</span></div>
-<div><b>97.7%</b><span>references resolved to a law (763k of 781k)</span></div>
+<section class="lx-hero">
+<div class="lx-hero-in">
+<div class="lx-hero-text">
+<p class="lx-eyebrow">Korean law × Lean 4</p>
+<h1 class="lx-title">Every Korean statute,<br><span class="lx-grad">machine-checkable.</span></h1>
+<p class="lx-lede">Lawlean reads the whole body of Korean law (5,786 statutes, 208,178 articles, plus administrative rules, local ordinances and court decisions) and turns it into a reference graph, rule-based consistency checks and, step by step, Lean 4 logic that a computer can verify.</p>
+<div class="lx-cta">
+<a class="lx-btn lx-btn-primary" href="analysis/">Explore the analysis →</a>
+<a class="lx-btn" href="docs/">Read the docs</a>
+<a class="lx-btn lx-btn-ghost" href="https://github.com/Isaac-Kwon/lawlean">GitHub</a>
 </div>
+</div>
+<div class="lx-hero-card" aria-label="Example: Personal Information Protection Act, Article 15(1)">
+<div class="lx-card-head"><span class="lx-dot"></span><span class="lx-dot"></span><span class="lx-dot"></span><span class="lx-card-name">L011357.A15.P1</span></div>
+<div class="lx-card-law">개인정보처리자는 다음 각 호의 어느 하나에 해당하는 경우에는 개인정보를 수집할 수 있으며…<small>Personal Information Protection Act, Art. 15(1)</small></div>
+<pre class="lx-card-code"><code><span class="k">def</span> A15.P1 : Norm :=
+  { src     := <span class="s">"L011357.A15.P1"</span>
+    kind    := .permission
+    subject := «개인정보처리자»
+    cond    := A15.P1.I1 ∨ … ∨ A15.P1.I7
+    act     := «수집» }</code></pre>
+</div>
+</div>
+</section>
 
-0 parse errors, 0 out-of-order or duplicate numbers. The 258 empty articles are mostly deleted articles.
+<section class="lx-strip">
+<div><b>5,786</b><span>statutes</span></div>
+<div><b>208,178</b><span>articles</span></div>
+<div><b>781k</b><span>cross-references</span></div>
+<div><b>97.7%</b><span>resolved by rules alone</span></div>
+<div><b>2,290</b><span>laws in one citation cycle</span></div>
+</section>
 
-## Where to start
+<section class="lx-section">
+<h2 class="lx-h2">From text to proof, in stages</h2>
+<p class="lx-sub">Rules do everything they can first. The language model only gets the residue, so every mistake can be traced.</p>
+<div class="lx-steps">
+<div class="lx-step"><i>1</i><h3>Enumerate</h3><p>Every 조·항·호·목 gets a stable ASCII ID like <code>L011357.A15.P1</code>, used as Lean name, file name and database key.</p></div>
+<div class="lx-step"><i>2</i><h3>Link</h3><p>781k citations, 109k delegations and 93k defined terms are resolved into one graph of laws, articles and terms.</p></div>
+<div class="lx-step"><i>3</i><h3>Check</h3><p>Broken references, missing delegated legislation, unsanctioned duties and clashing definitions, found without any LLM.</p></div>
+<div class="lx-step"><i>4</i><h3>Formalize</h3><p>Sentences are split into norm slots, a local model fills the residue, and Lean 4 compiles the result and looks for conflicts.</p></div>
+</div>
+</section>
 
-| Goal | Read |
-|---|---|
-| Run it yourself | [Getting started](getting-started.md) |
-| Run everything unattended | [Getting started › Everything at once](getting-started.md#run-all) |
-| Why it is designed this way | [Methodology](methodology.md) |
-| What each script produces | [Pipeline](pipeline/index.md) |
-| LLM prompts and server setup | [4. LLM tasks](pipeline/llm.md) |
-| Measure LLM speed and accuracy | [LLM speed & accuracy](pipeline/bench.md) |
-| Administrative rules, ordinances, case law | [Other corpora](pipeline/corpora.md) |
-| Lean types and conventions | [Lean design](lean/index.md), [Example](lean/example.md), [Open texture & case law](lean/open-texture.md) |
-| Browse the results | [Viewer & visualization](viewer.md) |
-| Consistency problems found by rules alone | [3. Consistency analyses](pipeline/analyses.md) |
-| What comes next | [Roadmap](roadmap.md) |
+<section class="lx-section lx-alt">
+<h2 class="lx-h2">What the corpus already tells us</h2>
+<p class="lx-sub">First-pass findings from the rule-based stages, before any formal proof.</p>
+<div class="lx-findings">
+<a href="analysis/#consistency"><b>12,924</b><span>references to deleted or non-existent articles</span></a>
+<a href="analysis/#consistency"><b>3,137</b><span>delegations with no subordinate law citing them</span></a>
+<a href="analysis/#consistency"><b>27,780</b><span>penalty → violated-duty links mapped</span></a>
+<a href="analysis/#terms"><b>1,174</b><span>terms defined differently across laws</span></a>
+</div>
+<p class="lx-more"><a href="analysis/">See the full analysis →</a></p>
+</section>
 
-!!! warning "Status"
-    The rule-based stages run on all four corpora. The LLM stage (4) has prompts, scripts and a benchmark ready; full-corpus LLM results are not published yet. `lean/Lawlean/Core.lean` still has to be confirmed with `lake build`.
+<section class="lx-section">
+<h2 class="lx-h2">Design principles</h2>
+<div class="lx-grid2">
+<div class="lx-feat"><h3>Rules first, LLM last</h3><p>IDs, structure, references and the scope of defined terms come from reproducible scripts. A local model (qwen4 35B-A3B on a DGX Spark) only handles what rules cannot.</p></div>
+<div class="lx-feat"><h3>Two layers break the cycle</h3><p>2,290 laws cite each other in a loop, so there is no import order by law. Vocabulary and norms live in separate Lean layers; at article and clause level the cycles are small.</p></div>
+<div class="lx-feat"><h3>Unknown stays unknown</h3><p>“Justifiable grounds” or “without delay” are never given an arbitrary meaning. They stay <code>opaque</code>, and court decisions narrow them as sourced interpretations.</p></div>
+<div class="lx-feat"><h3>Measured, not assumed</h3><p>A hand-checked gold set of 81 articles and 455 norms scores every model and prompt change, axis by axis.</p></div>
+</div>
+</section>
+
+<section class="lx-section lx-alt">
+<h2 class="lx-h2">Corpora</h2>
+<div class="lx-chips">
+<span>Statutes 법령</span><span>Enforcement decrees & rules 시행령·시행규칙</span><span>Administrative rules 행정규칙</span><span>Local ordinances 자치법규</span><span>Court decisions 판례</span><span>Constitutional Court 헌법재판소</span><span>Former editions 연혁</span>
+</div>
+<p class="lx-note">Source texts: the <a href="https://github.com/legalize-kr">legalize-kr</a> Markdown corpora. Korean statutes and decisions are public works free to reuse.</p>
+</section>
+
+<section class="lx-final">
+<h2>Start with the numbers, or start with the code.</h2>
+<div class="lx-cta lx-center">
+<a class="lx-btn lx-btn-primary" href="analysis/">Analysis</a>
+<a class="lx-btn" href="docs/getting-started/">Getting started</a>
+</div>
+</section>

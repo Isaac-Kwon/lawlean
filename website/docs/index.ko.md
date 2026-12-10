@@ -1,57 +1,88 @@
-# Lawlean
+---
+template: home.html
+title: Lawlean
+description: 대한민국의 모든 법령을 연결하고, 분석하고, Lean 4 로 형식화합니다.
+hide: [navigation, toc, footer]
+---
 
-**한국 법령을 Lean 4 로 형식화하기 위한 방법론과 도구.**
-
-Lawlean 은 대한민국 현행 법령 전체를 대상으로, 조문을 기계가 검증할 수 있는 논리식(Lean 4)으로 옮기는 과정을 단계별로 나눈 파이프라인입니다. 원천 데이터는 [legalize-kr](https://github.com/legalize-kr) 계열의 마크다운 파일입니다: 법령, 행정규칙, 자치법규, 판례, 그리고 git 이력에서 꺼낸 법령 옛 판본.
-
-```mermaid
-flowchart LR
-  A[법령 텍스트] -->|규칙| B[열거·ID]
-  B -->|규칙| C[참조·정의어<br>관계도]
-  C -->|규칙| D[정합성 분석]
-  C -->|LLM| E[분류]
-  E -->|LLM| F[중간표현 IR]
-  F -->|LLM| G[Lean 선언]
-  G -->|Lean| H[컴파일·충돌 검사]
-  H --> I[사람 검토]
-  H -.오류 되먹임.-> G
-```
-
-## 핵심 생각
-
-- **LLM 은 규칙으로 풀 수 없는 부분만 맡깁니다.** ID, 구조, 참조 해소, 정의어 범위는 모두 결정적(재현 가능한) 스크립트로 먼저 만들고, LLM 에는 그 결과를 묶은 "입력 묶음(packet)"을 줍니다. 로컬 모델이 틀려도 어디서 틀렸는지 추적할 수 있게 하기 위해서입니다.
-- **모든 단위에 변하지 않는 ASCII ID** 를 붙입니다. `L011357.A15.P1` = 개인정보 보호법 제15조제1항. 같은 ID 가 Lean 이름, 파일명, DB 키로 그대로 쓰입니다. → [ID 체계](ids.md)
-- **법령 간 거대 순환을 2층 구조로 풉니다.** 법령 참조 그래프에는 2,290개 법령이 얽힌 강연결요소가 있어서 법령 단위 import 순서를 만들 수 없습니다. 정의어(어휘층)와 규범(규범층)을 나눠 이 문제를 피합니다. → [Lean 설계](lean/index.md)
-- **모름은 모름으로 둡니다.** "정당한 사유", "지체 없이" 같은 불확정 개념은 임의로 구체화하지 않고 `opaque` 로 남깁니다. 판례는 새 규칙이 아니라 출처가 붙은 *해석*으로서 그 범위를 좁힙니다. → [불확정 개념과 판례](lean/open-texture.md)
-
-## 법령 코퍼스 규모 (2026-12-09 스냅샷)
-
-<div class="stat-grid" markdown>
-<div><b>5,786</b><span>법령 파일</span></div>
-<div><b>208,178</b><span>조</span></div>
-<div><b>422,063</b><span>항</span></div>
-<div><b>502,817</b><span>호</span></div>
-<div><b>53,484</b><span>목</span></div>
-<div><b>97.7%</b><span>법령 참조 해소율 (781k 중 763k)</span></div>
+<section class="lx-hero">
+<div class="lx-hero-in">
+<div class="lx-hero-text">
+<p class="lx-eyebrow">한국 법령 × Lean 4</p>
+<h1 class="lx-title">대한민국의 모든 법령을<br><span class="lx-grad">기계가 검증할 수 있게.</span></h1>
+<p class="lx-lede">Lawlean 은 한국 법령 전체(법령 5,786건, 조문 208,178개, 그리고 행정규칙·자치법규·판례)를 읽어 참조 관계도와 규칙 기반 정합성 검사를 만들고, 단계적으로 컴퓨터가 검증할 수 있는 Lean 4 논리로 옮깁니다.</p>
+<div class="lx-cta">
+<a class="lx-btn lx-btn-primary" href="analysis/">분석 결과 보기 →</a>
+<a class="lx-btn" href="docs/">문서 읽기</a>
+<a class="lx-btn lx-btn-ghost" href="https://github.com/Isaac-Kwon/lawlean">GitHub</a>
 </div>
+</div>
+<div class="lx-hero-card" aria-label="예시: 개인정보 보호법 제15조제1항">
+<div class="lx-card-head"><span class="lx-dot"></span><span class="lx-dot"></span><span class="lx-dot"></span><span class="lx-card-name">L011357.A15.P1</span></div>
+<div class="lx-card-law">개인정보처리자는 다음 각 호의 어느 하나에 해당하는 경우에는 개인정보를 수집할 수 있으며…<small>개인정보 보호법 제15조제1항</small></div>
+<pre class="lx-card-code"><code><span class="k">def</span> A15.P1 : Norm :=
+  { src     := <span class="s">"L011357.A15.P1"</span>
+    kind    := .permission
+    subject := «개인정보처리자»
+    cond    := A15.P1.I1 ∨ … ∨ A15.P1.I7
+    act     := «수집» }</code></pre>
+</div>
+</div>
+</section>
 
-파싱 오류 0건, 번호 역행·중복 0건. 빈 조문 258건은 대부분 삭제 조문입니다.
+<section class="lx-strip">
+<div><b>5,786</b><span>법령</span></div>
+<div><b>208,178</b><span>조문</span></div>
+<div><b>78만</b><span>법령 간 참조</span></div>
+<div><b>97.7%</b><span>규칙만으로 해소</span></div>
+<div><b>2,290</b><span>하나의 순환에 묶인 법령</span></div>
+</section>
 
-## 어디서부터 읽을까
+<section class="lx-section">
+<h2 class="lx-h2">조문에서 증명까지, 단계별로</h2>
+<p class="lx-sub">규칙으로 풀 수 있는 것은 모두 규칙으로 먼저 풉니다. 언어모델은 남은 부분만 받으므로 틀린 곳을 추적할 수 있습니다.</p>
+<div class="lx-steps">
+<div class="lx-step"><i>1</i><h3>열거</h3><p>모든 조·항·호·목에 <code>L011357.A15.P1</code> 같은 고정 ASCII ID 를 붙여 Lean 이름, 파일 이름, DB 키로 함께 씁니다.</p></div>
+<div class="lx-step"><i>2</i><h3>연결</h3><p>인용 78만 건, 위임 10.9만 건, 정의어 9.3만 개를 법령·조문·용어의 관계도 하나로 엮습니다.</p></div>
+<div class="lx-step"><i>3</i><h3>검사</h3><p>깨진 참조, 하위법령이 없는 위임, 제재 없는 의무, 서로 다른 정의를 LLM 없이 찾아냅니다.</p></div>
+<div class="lx-step"><i>4</i><h3>형식화</h3><p>문장을 규범 단위로 나누고, 로컬 모델이 남은 부분을 채우고, Lean 4 가 컴파일하며 충돌을 찾습니다.</p></div>
+</div>
+</section>
 
-| 목적 | 문서 |
-|---|---|
-| 직접 돌려 보기 | [시작하기](getting-started.md) |
-| 전부 무인 실행 | [시작하기 › 전부 한 번에](getting-started.md#run-all) |
-| 왜 이렇게 설계했는지 | [방법론](methodology.md) |
-| 각 스크립트가 무엇을 만드는지 | [파이프라인](pipeline/index.md) |
-| LLM 프롬프트와 서버 설정 | [4. LLM 작업](pipeline/llm.md) |
-| LLM 속도·정확도 측정 | [LLM 속도와 정확도](pipeline/bench.md) |
-| 행정규칙·자치법규·판례 | [확장 코퍼스](pipeline/corpora.md) |
-| Lean 타입과 규약 | [Lean 설계](lean/index.md), [예시](lean/example.md), [불확정 개념과 판례](lean/open-texture.md) |
-| 결과 둘러보기 | [뷰어와 시각화](viewer.md) |
-| 규칙 기반으로 찾은 법령 정합성 문제 | [3. 정합성 분석](pipeline/analyses.md) |
-| 다음 계획 | [로드맵](roadmap.md) |
+<section class="lx-section lx-alt">
+<h2 class="lx-h2">코퍼스가 이미 알려주는 것</h2>
+<p class="lx-sub">형식 증명 이전, 규칙 기반 단계에서 나온 1차 결과입니다.</p>
+<div class="lx-findings">
+<a href="analysis/#consistency"><b>12,924</b><span>삭제되었거나 존재하지 않는 조문을 가리키는 참조</span></a>
+<a href="analysis/#consistency"><b>3,137</b><span>인용하는 하위법령이 없는 위임 조문</span></a>
+<a href="analysis/#consistency"><b>27,780</b><span>벌칙 → 위반 대상 의무 연결</span></a>
+<a href="analysis/#terms"><b>1,174</b><span>법령마다 다르게 정의된 용어</span></a>
+</div>
+<p class="lx-more"><a href="analysis/">전체 분석 보기 →</a></p>
+</section>
 
-!!! warning "현재 상태"
-    규칙 기반 단계는 네 코퍼스 모두에서 돌아갑니다. LLM 단계(4)는 프롬프트·스크립트·벤치마크가 준비돼 있고, 전체 코퍼스 LLM 결과는 아직 공개되지 않았습니다. `lean/Lawlean/Core.lean` 은 아직 `lake build` 로 확인해야 합니다.
+<section class="lx-section">
+<h2 class="lx-h2">설계 원칙</h2>
+<div class="lx-grid2">
+<div class="lx-feat"><h3>규칙 먼저, LLM 은 마지막</h3><p>ID, 구조, 참조, 정의어의 범위는 재현 가능한 스크립트가 만듭니다. 로컬 모델(DGX Spark 의 qwen4 35B-A3B)은 규칙으로 안 되는 부분만 맡습니다.</p></div>
+<div class="lx-feat"><h3>두 층으로 순환을 끊기</h3><p>법령 2,290개가 서로를 인용하며 고리를 이루므로 법령 단위의 import 순서가 없습니다. 용어층과 규범층을 나누면 해결되고, 조문·호 단위로 보면 순환은 작습니다.</p></div>
+<div class="lx-feat"><h3>모르는 것은 모르는 채로</h3><p>“정당한 사유”, “지체 없이” 같은 말에 임의의 뜻을 주지 않습니다. <code>opaque</code> 로 두고, 판례가 출처 있는 해석으로 범위를 좁힙니다.</p></div>
+<div class="lx-feat"><h3>가정하지 않고 측정하기</h3><p>사람이 확인한 정답지(조문 81개, 규범 455개)로 모델과 프롬프트 변경을 축별로 채점합니다.</p></div>
+</div>
+</section>
+
+<section class="lx-section lx-alt">
+<h2 class="lx-h2">대상 코퍼스</h2>
+<div class="lx-chips">
+<span>법령 Statutes</span><span>시행령·시행규칙 Decrees & rules</span><span>행정규칙 Administrative rules</span><span>자치법규 Local ordinances</span><span>판례 Court decisions</span><span>헌법재판소 Constitutional Court</span><span>연혁 Former editions</span>
+</div>
+<p class="lx-note">원문: <a href="https://github.com/legalize-kr">legalize-kr</a> 의 Markdown 코퍼스. 법령과 판결문은 자유롭게 이용할 수 있는 공공저작물입니다.</p>
+</section>
+
+<section class="lx-final">
+<h2>숫자부터 보셔도, 코드부터 보셔도 좋습니다.</h2>
+<div class="lx-cta lx-center">
+<a class="lx-btn lx-btn-primary" href="analysis/">분석</a>
+<a class="lx-btn" href="docs/getting-started/">시작하기</a>
+</div>
+</section>

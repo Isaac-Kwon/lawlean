@@ -4,7 +4,7 @@ Lawlean turns the Korean statute corpus ([legalize-kr](https://github.com/legali
 
 - Method and conventions: **[INSTRUCTIONS.md](INSTRUCTIONS.md)**
 - Base LLM instruction: `prompts/system_base.md`. Prompts stay in Korean because the model reads Korean statute text.
-- Docs site (English / 한국어): https://isaac-kwon.github.io/lawlean/
+- Website (English / 한국어): https://isaac-kwon.github.io/lawlean/ (landing), [/analysis/](https://isaac-kwon.github.io/lawlean/analysis/), docs at [/docs/](https://isaac-kwon.github.io/lawlean/docs/). Source: `website/`. Builds on GitHub Pages (`.github/workflows/docs.yml`) and on Vercel (`vercel.json`; set `SITE_URL` to the production URL, otherwise the Vercel production domain is used). 웹사이트는 GitHub Pages 와 Vercel 양쪽에서 같은 소스로 빌드됩니다.
 
 ## Run everything (unattended) / 전부 한 번에
 

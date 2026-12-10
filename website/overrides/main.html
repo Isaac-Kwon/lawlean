@@ -3,7 +3,7 @@
 {#- Open Graph / Twitter card meta. Images live at the site root (assets/og-{en,ko}.png). -#}
 {% block extrahead %}
   {%- set lang = config.theme.language or "en" -%}
-  {%- set root = "https://isaac-kwon.github.io/lawlean/" -%}
+  {%- set root = config.site_url or "https://isaac-kwon.github.io/lawlean/" -%}
   {%- set image = root ~ "assets/og-" ~ ("ko" if lang == "ko" else "en") ~ ".png" -%}
   {%- if page and (page.is_homepage or page.file.src_uri.startswith("index.")) -%}
     {%- set og_title = config.site_name ~ (" — 한국 법령을 Lean 4 로 형식화하기" if lang == "ko" else " — Formalizing Korean statutes in Lean 4") -%}

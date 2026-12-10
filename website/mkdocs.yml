@@ -1,6 +1,6 @@
 site_name: Lawlean
 site_description: Methodology and tools for formalizing Korean statutes in Lean 4
-site_url: https://isaac-kwon.github.io/lawlean/
+site_url: !ENV [SITE_URL, "https://isaac-kwon.github.io/lawlean/"]
 repo_url: https://github.com/Isaac-Kwon/lawlean
 repo_name: Isaac-Kwon/lawlean
 edit_uri: edit/main/website/docs/
@@ -34,6 +34,9 @@ theme:
     - search.highlight
     - toc.follow
 
+hooks:
+  - hooks/redirects.py
+
 extra_css:
   - assets/extra.css
 
@@ -52,7 +55,9 @@ plugins:
           build: true
           site_description: 한국 법령을 Lean 4 로 형식화하는 방법론과 도구
           nav_translations:
-            Home: 소개
+            Home: 홈
+            Analysis: 분석
+            Docs: 문서
             Getting started: 시작하기
             Methodology: 방법론
             Pipeline: 파이프라인
@@ -98,22 +103,25 @@ markdown_extensions:
 
 nav:
   - Home: index.md
-  - Getting started: getting-started.md
-  - Methodology: methodology.md
-  - Pipeline:
-      - pipeline/index.md
-      - 1. Enumeration: pipeline/enumerate.md
-      - 2. Reference graph: pipeline/graph.md
-      - 3. Consistency analyses: pipeline/analyses.md
-      - 4. LLM tasks: pipeline/llm.md
-      - 5. Lean compilation: pipeline/lean-check.md
-      - Other corpora: pipeline/corpora.md
-      - LLM speed & accuracy: pipeline/bench.md
-  - ID scheme: ids.md
-  - Lean design:
-      - lean/index.md
-      - Example — Personal Information Protection Act: lean/example.md
-      - Open texture & case law: lean/open-texture.md
-      - Law-specific problems: lean/legal.md
-  - Viewer: viewer.md
-  - Roadmap: roadmap.md
+  - Analysis: analysis.md
+  - Docs:
+      - docs/index.md
+      - Getting started: docs/getting-started.md
+      - Methodology: docs/methodology.md
+      - Pipeline:
+          - docs/pipeline/index.md
+          - 1. Enumeration: docs/pipeline/enumerate.md
+          - 2. Reference graph: docs/pipeline/graph.md
+          - 3. Consistency analyses: docs/pipeline/analyses.md
+          - 4. LLM tasks: docs/pipeline/llm.md
+          - 5. Lean compilation: docs/pipeline/lean-check.md
+          - Other corpora: docs/pipeline/corpora.md
+          - LLM speed & accuracy: docs/pipeline/bench.md
+      - ID scheme: docs/ids.md
+      - Lean design:
+          - docs/lean/index.md
+          - Example — Personal Information Protection Act: docs/lean/example.md
+          - Open texture & case law: docs/lean/open-texture.md
+          - Law-specific problems: docs/lean/legal.md
+      - Viewer: docs/viewer.md
+      - Roadmap: docs/roadmap.md

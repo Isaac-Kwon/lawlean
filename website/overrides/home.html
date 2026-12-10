@@ -1,0 +1,16 @@
+{% extends "main.html" %}
+{#- Landing / showcase pages (home, analysis): full-width sections, no auto title, no edit button. -#}
+{% block extrahead %}
+  {{ super() }}
+  <style>
+    .md-main__inner { margin-top: 0; }
+    .md-content__inner { margin-top: 0; padding-top: 0; }
+    .md-content__inner::before { display: none; }
+    .md-header, .md-tabs { background-color: #0b0e2a; }
+    .md-header--shadow { box-shadow: 0 0 .2rem rgba(0,0,0,.25); }
+    .lx-card-code .md-clipboard { display: none; }
+  </style>
+{% endblock %}
+{% block content %}
+  {{ page.content }}
+{% endblock %}
