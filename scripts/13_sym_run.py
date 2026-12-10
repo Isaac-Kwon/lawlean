@@ -13,8 +13,9 @@ Each answer is parsed and emitted to Lean (lawlean/symir.py); on error the model
 Laws run in parallel; a law's lexicon grows as its articles are accepted (merge under a per-law lock).
 
   python3 scripts/13_sym_run.py --out out --plan-only               # show the set and the expected hours
-  LAWLEAN_MODEL=qwen4:35b-a3b python3 scripts/13_sym_run.py --out out --hours 6 --workers 8
-  (same command again resumes: finished articles are skipped; --hours counts from this start)
+  LAWLEAN_MODEL=qwen4:35b-a3b python3 scripts/13_sym_run.py --out out --workers 8
+  Runs until Ctrl-C (or --hours); in-flight requests finish, report.md is rewritten every 50 articles and at the end.
+  The same command resumes: finished articles are skipped.
 Writes out/sym_run/<name>/: plan.tsv, answers.jsonl (every try), lean/<law group>.lean + .json, report.md
 (accept rate, tries, tokens, throughput, gold scores: slot alignment, norm kind, skip kind), run_<stamp>.log.
   cd lean && for f in ../out/sym_run/<name>/lean/*.lean; do lake env lean $f; done
@@ -199,9 +200,9 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--name", default="run6h")
-    ap.add_argument("--hours", type=float, default=6.0, help="이 시간이 지나면 새 조문을 시작하지 않음")
+    ap.add_argument("--hours", type=float, default=0, help="이 시간이 지나면 새 조문을 시작하지 않음 (0 = 제한 없음, Ctrl-C 로 멈춤)")
     ap.add_argument("--rate", type=float, default=2.5, help="계획용 처리량 가정 (조문/분, 재시도 포함)")
-    ap.add_argument("--max-articles", type=int, default=0, help="0 이면 hours×60×rate")
+    ap.add_argument("--max-articles", type=int, default=0, help="계획 조문 수. 0 이면 hours×60×rate, 시간 제한도 없으면 20000")
     ap.add_argument("--per-base", type=int, default=60, help="기본 6법 각각에서 가져올 피인용 상위 조문 수")
     ap.add_argument("--per-hub", type=int, default=8, help="허브 법령 각각에서 가져올 피인용 상위 조문 수")
     ap.add_argument("--workers", type=int, default=8)
@@ -218,11 +219,10 @@ def main() -> None:
     if not a.plan_only:
         log.tee_to(od / f"run_{stamp}.log")
     store = Store(a.out)
-    n_max = a.max_articles or int(a.hours * 60 * a.rate)
+    n_max = a.max_articles or (int(a.hours * 60 * a.rate) if a.hours else 20000)
     plan_p = od / "plan.tsv"
-    if plan_p.exists():
-        plan = [tuple(ln.rstrip("\n").split("\t")) for ln in plan_p.open(encoding="utf-8")][1:]
-    else:
+    plan = [tuple(ln.rstrip("\n").split("\t")) for ln in plan_p.open(encoding="utf-8")][1:] if plan_p.exists() else []
+    if len(plan) < n_max:      # (re)build; the order is deterministic, so a longer plan extends the old one
         plan = make_plan(store, a.out, n_max, a.per_base, a.per_hub)
         with plan_p.open("w", encoding="utf-8") as fh:
             fh.write("article\tlaw\tgroup\n")
@@ -230,7 +230,8 @@ def main() -> None:
                 fh.write("\t".join(row) + "\n")
     grp = Counter(g for _, _, g in plan)
     msg = (f"계획 {len(plan)}조문 ({', '.join(f'{k} {v}' for k, v in grp.items())}), 법령 {len({l for _, l, _ in plan})}개; "
-           f"{a.rate}조문/분이면 {len(plan) / a.rate / 60:.1f}시간 (상한 {a.hours}시간에서 멈춤)")
+           f"{a.rate}조문/분이면 {len(plan) / a.rate / 60:.1f}시간 "
+           + (f"(상한 {a.hours}시간에서 멈춤)" if a.hours else "(시간 제한 없음 — Ctrl-C 로 멈추면 진행 중 요청을 마치고 보고서를 씀)"))
     log.say(1, msg)
     if a.plan_only:
         print(msg)
@@ -281,7 +282,8 @@ def main() -> None:
     todo = [(k, law, g) for k, law, g in plan if k not in done]
     system = (trial.batch.PROMPTS / "system_base.md").read_text(encoding="utf-8")
     tmpl = (trial.batch.PROMPTS / "task_sym.md").read_text(encoding="utf-8")
-    deadline = time.time() + a.hours * 3600
+    deadline = time.time() + a.hours * 3600 if a.hours else float("inf")
+    stop = threading.Event()
     wlock = threading.Lock()
     fh = ans_p.open("a", encoding="utf-8")
     arts_cache: dict[str, dict] = {}
@@ -300,7 +302,7 @@ def main() -> None:
             fh.flush()
 
     def one(key, law, g):
-        if time.time() > deadline:
+        if time.time() > deadline or stop.is_set():
             return "late"
         art = arts_of(law)[key]
         sl = slots_mod.article_slots(store.base(law), art)
@@ -361,67 +363,84 @@ def main() -> None:
     store.filter = {law for _, law, _ in plan}
     store._load_graph()   # noqa: SLF001 — load once before the threads (lazy load is not thread-safe)
     log.say(1, f"모델 {client.model}, 동시 {a.workers}, 남은 조문 {len(todo)}")
-    with ThreadPoolExecutor(a.workers) as ex:
-        futs = {ex.submit(one, *t): t for t in todo}
-        for i, f in enumerate(as_completed(futs), 1):
+    def write_report(lean: bool = True, quiet: bool = False):
+        ld = od / "lean"
+        ld.mkdir(exist_ok=True)
+        lean_ok, lean_err, mods = 0, [], []
+        for gk, st in (sorted(state.items()) if lean else []):
+            if not st["norms"] and not st["sanctions"]:
+                continue
+            doc = {"law": gk, "name": f"sym run {a.name}", "vocab": st["vocab"], "norms": st["norms"],
+                   "sanctions": st["sanctions"], "deemings": st["deemings"]}
+            try:
+                text, _ = to_lean(doc, allow_dangling=True)
+                text = text.replace("namespace Lawlean.Sym.", "namespace Lawlean.SymRun.").replace("end Lawlean.Sym.", "end Lawlean.SymRun.")
+                (ld / f"{gk}.lean").write_text(text, encoding="utf-8")
+                (ld / f"{gk}.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
+                mods.append(gk)
+                lean_ok += 1
+            except (SymError, KeyError, TypeError, ValueError) as e:
+                lean_err.append(f"{gk}: {e}")
+        with wlock:
+            fh.flush()
+            allrows = [json.loads(ln) for ln in ans_p.open(encoding="utf-8")]
+        finals = [r for r in allrows if r.get("final") and not r.get("empty")]
+        acc = [r for r in finals if r.get("ok")]
+        tries = Counter(r["try"] for r in acc)
+        gs = gold_scores(gold, acc)
+        by_g = defaultdict(lambda: [0, 0])
+        for r in finals:
+            by_g[r.get("group", "?")][0] += 1
+            by_g[r.get("group", "?")][1] += int(bool(r.get("ok")))
+        el = (time.time() - t_start) / 3600
+        md = [f"# sym run {a.name} ({stamp})", "",
+              f"- model `{client.model}`, think {a.think}, workers {a.workers}, 계획 {len(plan)}, 이번 실행 {sum(counts.values())} ({dict(counts)}), {el:.2f}시간",
+              f"- 수락 **{len(acc)}/{len(finals)}** ({len(acc) / max(1, len(finals)):.1%}); 시도별 " + ", ".join(f"{k}회 {v}" for k, v in sorted(tries.items())),
+              "- 묶음별 수락: " + ", ".join(f"{g} {o}/{n}" for g, (n, o) in by_g.items()),
+              f"- 정답지 비교 ({gs['articles']}조문): 슬롯 정렬 {gs['slots_aligned']:.2f}, 규범 kind {gs['norm_kind']:.2f} (n={gs['norms']}), "
+              f"skip 종류 {gs['skip_kind']:.2f} (n={gs['skips']})",
+              f"- 평균 출력 토큰 {sum((r.get('out_tok') or 0) for r in allrows) / max(1, len(allrows)):.0f}, 평균 {sum((r.get('sec') or 0) for r in allrows) / max(1, len(allrows)):.0f}초/요청",
+              f"- Lean: 법령 묶음 {lean_ok}개 → `{ld}` (`cd lean && lake env lean {ld.resolve()}/<법령>.lean`); 생성 실패 {len(lean_err)}",
+              ""] + [f"  - {x}" for x in lean_err[:20]] + ["", "## 실패 조문의 마지막 오류 (상위 40)", ""]
+        for r in [r for r in finals if not r.get("ok")][:40]:
+            md.append(f"- {r['key']}: " + "; ".join(r.get("errors") or [])[:160])
+        (od / "report.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+        if not quiet:
+            print("\n".join(md[:8]))
+            print(f"report → {od / 'report.md'}", file=sys.stderr)
+
+    ex = ThreadPoolExecutor(a.workers)
+    futs = {ex.submit(one, *t): t for t in todo}
+    i = 0
+    try:
+        for f in as_completed(futs):
+            i += 1
             try:
                 r = f.result()
             except Exception as e:  # noqa: BLE001
                 r = "error"
                 log.say(1, f"  {futs[f][0]}: 예외 {e!r}")
-                if log.VERBOSE >= 2 if hasattr(log, "VERBOSE") else False:
-                    import traceback
-                    traceback.print_exc()
             counts[r] += 1
             if i % 20 == 0 or i == len(todo):
                 el = (time.time() - t_start) / 60
                 n = counts["ok"] + counts["fail"]
-                log.say(1, f"  [{i}/{len(todo)}] 수락 {counts['ok']} 실패 {counts['fail']} 시간초과 {counts['late']} · "
+                log.say(1, f"  [{i}/{len(todo)}] 수락 {counts['ok']} 실패 {counts['fail']} · "
                            f"{n / max(el, 1e-6):.2f}조문/분 · {el:.0f}분")
-    fh.close()
-
-    # ---- Lean per law group + report
-    ld = od / "lean"
-    ld.mkdir(exist_ok=True)
-    lean_ok, lean_err, mods = 0, [], []
-    for gk, st in sorted(state.items()):
-        if not st["norms"] and not st["sanctions"]:
-            continue
-        doc = {"law": gk, "name": f"sym run {a.name}", "vocab": st["vocab"], "norms": st["norms"],
-               "sanctions": st["sanctions"], "deemings": st["deemings"]}
+            if i % 50 == 0:
+                write_report(lean=(i % 200 == 0), quiet=True)   # keep report.md current while running
+    except KeyboardInterrupt:
+        stop.set()
+        for f in futs:
+            f.cancel()
+        print("\n중단: 진행 중 요청을 마치는 중 (기다리기 싫으면 Ctrl-C 한 번 더 — 보고서는 지금 상태로 씀)", file=sys.stderr, flush=True)
         try:
-            text, _ = to_lean(doc, allow_dangling=True)
-            text = text.replace("namespace Lawlean.Sym.", "namespace Lawlean.SymRun.").replace("end Lawlean.Sym.", "end Lawlean.SymRun.")
-            (ld / f"{gk}.lean").write_text(text, encoding="utf-8")
-            (ld / f"{gk}.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
-            mods.append(gk)
-            lean_ok += 1
-        except (SymError, KeyError, TypeError, ValueError) as e:
-            lean_err.append(f"{gk}: {e}")
-    allrows = [json.loads(ln) for ln in ans_p.open(encoding="utf-8")]
-    finals = [r for r in allrows if r.get("final") and not r.get("empty")]
-    acc = [r for r in finals if r.get("ok")]
-    tries = Counter(r["try"] for r in acc)
-    gs = gold_scores(gold, acc)
-    by_g = defaultdict(lambda: [0, 0])
-    for r in finals:
-        by_g[r.get("group", "?")][0] += 1
-        by_g[r.get("group", "?")][1] += int(bool(r.get("ok")))
-    el = (time.time() - t_start) / 3600
-    md = [f"# sym run {a.name} ({stamp})", "",
-          f"- model `{client.model}`, think {a.think}, workers {a.workers}, 계획 {len(plan)}, 이번 실행 {sum(counts.values())} ({dict(counts)}), {el:.2f}시간",
-          f"- 수락 **{len(acc)}/{len(finals)}** ({len(acc) / max(1, len(finals)):.1%}); 시도별 " + ", ".join(f"{k}회 {v}" for k, v in sorted(tries.items())),
-          "- 묶음별 수락: " + ", ".join(f"{g} {o}/{n}" for g, (n, o) in by_g.items()),
-          f"- 정답지 비교 ({gs['articles']}조문): 슬롯 정렬 {gs['slots_aligned']:.2f}, 규범 kind {gs['norm_kind']:.2f} (n={gs['norms']}), "
-          f"skip 종류 {gs['skip_kind']:.2f} (n={gs['skips']})",
-          f"- 평균 출력 토큰 {sum((r.get('out_tok') or 0) for r in allrows) / max(1, len(allrows)):.0f}, 평균 {sum((r.get('sec') or 0) for r in allrows) / max(1, len(allrows)):.0f}초/요청",
-          f"- Lean: 법령 묶음 {lean_ok}개 → `{ld}` (`cd lean && lake env lean {ld.resolve()}/<법령>.lean`); 생성 실패 {len(lean_err)}",
-          ""] + [f"  - {x}" for x in lean_err[:20]] + ["", "## 실패 조문의 마지막 오류 (상위 40)", ""]
-    for r in [r for r in finals if not r.get("ok")][:40]:
-        md.append(f"- {r['key']}: " + "; ".join(r.get("errors") or [])[:160])
-    (od / "report.md").write_text("\n".join(md) + "\n", encoding="utf-8")
-    print("\n".join(md[:8]))
-    print(f"report → {od / 'report.md'}", file=sys.stderr)
+            ex.shutdown(wait=True, cancel_futures=True)
+        except KeyboardInterrupt:
+            pass
+    else:
+        ex.shutdown(wait=True)
+    write_report(lean=True)
+    fh.close()
 
 
 if __name__ == "__main__":
