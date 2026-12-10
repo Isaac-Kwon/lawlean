@@ -28,6 +28,7 @@ import time
 import urllib.error
 import urllib.request
 import re
+from lawlean import runlog
 from typing import Any
 
 
@@ -165,6 +166,7 @@ class Ollama:
             msg = ch.get("message") or {}
             u = data.get("usage") or {}
             return msg.get("content") or "", {
+                "cached_tokens": (u.get("prompt_tokens_details") or {}).get("cached_tokens"),
                 "model": data.get("model"), "prompt_tokens": u.get("prompt_tokens"),
                 "output_tokens": u.get("completion_tokens"), "finish": ch.get("finish_reason"),
                 "thinking_chars": len(msg.get("reasoning_content") or msg.get("reasoning") or "")}
@@ -216,13 +218,20 @@ class Ollama:
                 t0 = time.time()
                 data = self._post(path, payload)
                 content, meta = self._parse(data)
-                parsed = json.loads(content)
                 meta["elapsed"] = round(time.time() - t0, 2)
+                try:
+                    parsed = json.loads(content)
+                except json.JSONDecodeError:
+                    runlog.record(meta, False, attempt + 1, "json")
+                    raise
                 if self.backend == "ollama":
                     meta["num_ctx"] = payload["options"]["num_ctx"]
                     meta["est_prompt_tokens"] = est_tokens(system + user)
+                runlog.record(meta, True, attempt + 1)
                 return parsed, meta
             except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, ConnectionError) as e:
+                if not isinstance(e, json.JSONDecodeError):
+                    runlog.record({"elapsed": round(time.time() - t0, 2)}, False, attempt + 1, repr(e))
                 last = e
                 time.sleep(2 ** attempt)
         raise OllamaError(f"{self.host} {self.backend} {self.model}: {last!r}")

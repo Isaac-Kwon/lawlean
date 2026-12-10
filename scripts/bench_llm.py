@@ -37,6 +37,7 @@ sys.path.insert(0, str(ROOT))
 
 from lawlean import evalmetrics as em  # noqa: E402
 from lawlean import log  # noqa: E402
+from lawlean import runlog  # noqa: E402
 from lawlean.ollama import Ollama, OllamaError, ctx_bucket, est_tokens, output_reserve  # noqa: E402
 from lawlean.store import Store  # noqa: E402
 
@@ -65,6 +66,7 @@ def run(client: Ollama, system: str, schema: dict, jobs: list, workers: int, thi
     done_t: list[float] = []
 
     def one(key: str, prompt: str):
+        runlog.set_context(task=task_name, workers=workers, think=think)
         return client.chat_json(system, prompt, batch.job_schema(task_name, key, schema), 0.0, 1, think, num_ctx)
 
     with ThreadPoolExecutor(workers) as ex:
@@ -141,6 +143,8 @@ def main() -> None:
         print("command: " + " ".join(sys.argv), file=sys.stderr, flush=True)
 
     client = Ollama(args.host, args.model, backend=args.backend, max_tokens=args.max_tokens)
+    runlog.start(args.out / "bench" / "runlog", "bench", client, args)   # usage log, cumulative over bench runs
+    runlog.set_context(task=args.task)
     try:
         models = client.ping()
     except Exception as e:  # noqa: BLE001

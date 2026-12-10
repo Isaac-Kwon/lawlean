@@ -52,6 +52,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from lawlean import log  # noqa: E402
+from lawlean import runlog  # noqa: E402
 from lawlean.ids import normalize_title  # noqa: E402
 from lawlean import irfmt, slots as slots_mod  # noqa: E402
 from lawlean.categories import CATEGORIES, convert_v1  # noqa: E402
@@ -256,6 +257,8 @@ def main() -> None:
     log.setup(args)
 
     client = Ollama(args.host, args.model, args.num_ctx, backend=args.backend, max_tokens=args.max_tokens)
+    if not args.ping and not args.dry_run:   # usage log: out/llm/runlog/<task>_*.json, <task>_summary.md
+        runlog.start(args.out / "llm" / "runlog", args.task or "batch", client, args)
     if args.ping:
         try:
             models = client.ping()
@@ -322,7 +325,8 @@ def main() -> None:
         log.say(2, f"[{args.task}] {law} {title}: {len(jobs)}건 (완료 {len(done)}) num_ctx={doc_ctx}")
         lock = threading.Lock()
         with path.open("a", encoding="utf-8") as fh, ThreadPoolExecutor(args.workers) as ex:
-            futs = {ex.submit(client.chat_json, system, p, job_schema(args.task, k, schema), 0.0, 3, think, doc_ctx): k for k, p in jobs}
+            futs = {ex.submit(runlog.call_with, {"law": law, "task": args.task}, client.chat_json, system, p,
+                              job_schema(args.task, k, schema), 0.0, 3, think, doc_ctx): k for k, p in jobs}
             prompts = dict(jobs)
             it = as_completed(futs)
             if not many:

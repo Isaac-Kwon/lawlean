@@ -41,6 +41,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from lawlean import log  # noqa: E402
+from lawlean import runlog  # noqa: E402
 from lawlean import slots as slots_mod  # noqa: E402
 from lawlean.decompose import decompose  # noqa: E402
 from lawlean.store import Store  # noqa: E402
@@ -252,6 +253,7 @@ def main() -> None:
         client.ping()
     except Exception as e:  # noqa: BLE001
         sys.exit(f"연결 실패 {client.host}: {e!r}")
+    rl = runlog.start(od / "runlog", "sym", client, a)   # usage: od/runlog/sym_<stamp>.json, sym_summary.{json,md}
     gold = {}
     gp = ROOT / "gold" / "ir.jsonl"
     if gp.exists():
@@ -320,6 +322,7 @@ def main() -> None:
             return "empty"
         gk = group_of(law)
         st = state[gk]
+        runlog.set_context(law=law, group=g, task="sym")
         hint, _ = hints(art)
         packet = store.article_packet(law, key, art) + "\n" + slots_mod.render(sl) + \
             "\n[규칙 분해 힌트 — 술어마다 한 절. 규칙판정이 붙은 슬롯은 skip 으로]\n" + hint
@@ -449,6 +452,7 @@ def main() -> None:
     else:
         ex.shutdown(wait=True)
     write_report(lean=True)
+    rl.finish()
     fh.close()
 
 
