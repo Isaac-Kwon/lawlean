@@ -89,7 +89,10 @@ def ctx_bucket(need: int) -> int:
 class Ollama:
     def __init__(self, host: str | None = None, model: str | None = None,
                  num_ctx: int | None = None, timeout: float | None = None,
-                 backend: str | None = None, max_tokens: int | None = None) -> None:
+                 backend: str | None = None, max_tokens: int | None = None, api_key: str | None = None,
+                 name: str | None = None, provider: dict | None = None, extra: dict | None = None,
+                 think_param: bool = True) -> None:
+        # name/provider/extra/think_param are set per endpoint by lawlean/pool.py (multi-endpoint configs)
         self.backend = (backend or os.environ.get("LAWLEAN_BACKEND") or "ollama").lower()
         if self.backend not in ("ollama", "openai", "openrouter"):
             raise ValueError(f"LAWLEAN_BACKEND={self.backend!r}: ollama, openai 또는 openrouter")
@@ -105,10 +108,13 @@ class Ollama:
         self.num_ctx = int(num_ctx or os.environ.get("LAWLEAN_NUM_CTX") or 16384)
         self.max_tokens = int(max_tokens or os.environ.get("LAWLEAN_MAX_TOKENS") or 0)
         self.timeout = float(timeout or os.environ.get("LAWLEAN_TIMEOUT") or 600)
-        self.api_key = os.environ.get("OPENROUTER_API_KEY" if self.backend == "openrouter" else "OPENAI_API_KEY", "")
+        self.api_key = api_key or os.environ.get("OPENROUTER_API_KEY" if self.backend == "openrouter" else "OPENAI_API_KEY", "")
         # OpenRouter provider routing, JSON (e.g. '{"order":["anthropic"],"allow_fallbacks":false}'); with a schema
         # require_parameters=true is added so requests only go to providers that support structured outputs.
-        self.or_provider = json.loads(os.environ.get("LAWLEAN_OPENROUTER_PROVIDER") or "{}")
+        self.or_provider = provider if provider is not None else json.loads(os.environ.get("LAWLEAN_OPENROUTER_PROVIDER") or "{}")
+        self.name = name or self.backend
+        self.extra = extra or {}            # merged into every request payload (e.g. {"top_p": 0.95})
+        self.think_param = think_param      # openai backend: send chat_template_kwargs.enable_thinking (vLLM/SGLang)
         if self.backend == "openrouter" and not self.api_key:
             raise ValueError("OPENROUTER_API_KEY 가 없음")
         self.seed = int(os.environ.get("LAWLEAN_SEED", "42"))
@@ -163,7 +169,7 @@ class Ollama:
                                         "json_schema": {"name": "lawlean", "schema": schema, "strict": True}}
             else:
                 p["response_format"] = {"type": "json_object"}
-            if think is not None:
+            if think is not None and self.think_param:
                 p["chat_template_kwargs"] = {"enable_thinking": think}
             if self.max_tokens:
                 p["max_tokens"] = self.max_tokens
@@ -242,6 +248,8 @@ class Ollama:
                    num_ctx: int | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
         """JSON 응답을 dict 로. 반환 (parsed, meta). 파싱 실패 시 재시도."""
         path, payload = self._payload(system, user, schema, temperature, think, num_ctx)
+        if self.extra:
+            payload = {**payload, **self.extra}
         last: Exception | None = None
         for attempt in range(retries):
             try:
@@ -249,6 +257,7 @@ class Ollama:
                 data = self._post(path, payload)
                 content, meta = self._parse(data)
                 meta["elapsed"] = round(time.time() - t0, 2)
+                meta["endpoint"] = self.name
                 try:
                     parsed = json.loads(content)
                 except json.JSONDecodeError:
@@ -266,7 +275,8 @@ class Ollama:
                     except Exception:
                         pass
                 if not isinstance(e, json.JSONDecodeError):
-                    runlog.record({"elapsed": round(time.time() - t0, 2)}, False, attempt + 1, repr(e))
+                    runlog.record({"elapsed": round(time.time() - t0, 2), "endpoint": self.name, "model": self.model},
+                                  False, attempt + 1, repr(e))
                 last = e
                 time.sleep(2 ** attempt)
         raise OllamaError(f"{self.host} {self.backend} {self.model}: {last!r}")

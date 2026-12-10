@@ -1,0 +1,16 @@
+{
+  "_comment": "Copy to backends.json and edit. Use with --backends backends.json or LAWLEAN_BACKENDS=backends.json. Keys come from the environment variables named in api_key_env. Model ids are placeholders: check each catalog (ollama list, build.nvidia.com, openrouter.ai/models?q=free). Mixing models changes results; answers and runlog record endpoint and model.",
+  "defaults": {"timeout": 1800},
+  "endpoints": [
+    {"name": "spark", "backend": "ollama", "base_url": "http://localhost:11434",
+     "model": "qwen4:35b-a3b", "max_concurrency": 8, "weight": 1.0},
+    {"name": "nvidia", "backend": "openai", "base_url": "https://integrate.api.nvidia.com/v1",
+     "api_key_env": "NVIDIA_API_KEY", "model": "<nvidia model id>",
+     "max_concurrency": 4, "rpm": 40, "weight": 1.0, "think_param": false},
+    {"name": "or-free", "backend": "openrouter", "api_key_env": "OPENROUTER_API_KEY",
+     "model": "<openrouter slug>:free", "max_concurrency": 2, "rpm": 20, "daily": 1000, "weight": 0.5,
+     "provider": {"allow_fallbacks": true}},
+    {"name": "or-paid", "enabled": false, "backend": "openrouter", "api_key_env": "OPENROUTER_API_KEY",
+     "model": "<openrouter slug>", "max_concurrency": 8, "weight": 1.0}
+  ]
+}

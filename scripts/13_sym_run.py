@@ -303,6 +303,7 @@ def main() -> None:
     ap.add_argument("--think", choices=["on", "off"], default="off")
     ap.add_argument("--plan-only", action="store_true")
     ap.add_argument("--host"); ap.add_argument("--model"); ap.add_argument("--backend", choices=["ollama", "openai", "openrouter"])
+    ap.add_argument("--backends", help="여러 엔드포인트 부하분산 JSON (server/backends.example.json). 기본 LAWLEAN_BACKENDS")
     log.add_args(ap)
     a = ap.parse_args()
     log.setup(a)
@@ -346,7 +347,8 @@ def main() -> None:
     # requests wait in the server queue when workers > the server's parallel slots; 600 s timed out (2026-12-10)
     os.environ.setdefault("LAWLEAN_TIMEOUT", "1800")
     from lawlean.ollama import Ollama, OllamaError, ctx_bucket, est_tokens
-    client = Ollama(a.host, a.model, backend=a.backend)
+    from lawlean.pool import make_client
+    client = make_client(a.host, a.model, backend=a.backend, backends=a.backends)
     try:
         if not a.recheck:
             client.ping()
@@ -476,6 +478,7 @@ def main() -> None:
                     st["laws"].add(law)
             row = {"key": key, "law": law, "group": g, "try": attempt + 1, "ok": ok, "errors": errs, "answer": ans,
                    "part": part, "sec": round(time.time() - t0, 1), "out_tok": meta.get("output_tokens"),
+                   "endpoint": meta.get("endpoint"), "model": meta.get("model"),
                    "final": ok or attempt == a.retries}
             write(row)
             if ok:
@@ -489,6 +492,8 @@ def main() -> None:
     store.filter = {law for _, law, _ in plan}
     store._load_graph()   # noqa: SLF001 — load once before the threads (lazy load is not thread-safe)
     log.say(1, f"모델 {client.model}, 동시 {a.workers}, 남은 조문 {len(todo)}")
+    if getattr(client, "capacity", 0) > a.workers:
+        log.say(1, f"참고: 엔드포인트 동시 용량 합 {client.capacity} > --workers {a.workers}; 다 쓰려면 --workers {client.capacity}")
     def write_report(lean: bool = True, quiet: bool = False):
         ld = od / "lean"
         ld.mkdir(exist_ok=True)

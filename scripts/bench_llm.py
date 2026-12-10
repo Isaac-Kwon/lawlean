@@ -39,6 +39,7 @@ from lawlean import evalmetrics as em  # noqa: E402
 from lawlean import log  # noqa: E402
 from lawlean import runlog  # noqa: E402
 from lawlean.ollama import Ollama, OllamaError, ctx_bucket, est_tokens, output_reserve  # noqa: E402
+from lawlean.pool import make_client  # noqa: E402
 from lawlean.store import Store  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("batch", ROOT / "scripts" / "04_llm_batch.py")
@@ -121,6 +122,7 @@ def main() -> None:
                     help="skip re-running the first setting (the repeat measures run-to-run noise / 같은 설정 반복 일치도)")
     ap.add_argument("--warmup", type=int, default=1)
     ap.add_argument("--host"); ap.add_argument("--model"); ap.add_argument("--backend", choices=["ollama", "openai", "openrouter"])
+    ap.add_argument("--backends", help="여러 엔드포인트 부하분산 JSON (server/backends.example.json). 기본 LAWLEAN_BACKENDS")
     ap.add_argument("--max-tokens", type=int)
     ap.add_argument("--num-ctx", type=int, help="fixed num_ctx (default: longest sampled prompt + reserve, bucketed)")
     ap.add_argument("--gold", type=Path, help="사람이 고친 정답 jsonl (labeled=true 인 줄만 채점). 기본 gold/<task>.jsonl")
@@ -142,7 +144,7 @@ def main() -> None:
         print(f"log → {log_path}", file=sys.stderr, flush=True)
         print("command: " + " ".join(sys.argv), file=sys.stderr, flush=True)
 
-    client = Ollama(args.host, args.model, backend=args.backend, max_tokens=args.max_tokens)
+    client = make_client(args.host, args.model, backend=args.backend, max_tokens=args.max_tokens, backends=args.backends)
     runlog.start(args.out / "bench" / "runlog", "bench", client, args)   # usage log, cumulative over bench runs
     runlog.set_context(task=args.task)
     try:

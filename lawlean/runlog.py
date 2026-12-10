@@ -47,7 +47,11 @@ def call_with(ctx: dict, fn, *args, **kwargs):
 
 def record(meta: dict | None, ok: bool, attempt: int = 1, error: str = "") -> None:
     if _current is not None:
-        _current.add(meta or {}, ok, attempt, error, dict(getattr(_local, "ctx", None) or {}))
+        ctx = dict(getattr(_local, "ctx", None) or {})
+        if meta and meta.get("endpoint"):      # multi-endpoint pools: usage/cost per endpoint and model
+            ctx["endpoint"] = meta["endpoint"]
+            ctx["model"] = meta.get("model") or ""
+        _current.add(meta or {}, ok, attempt, error, ctx)
 
 
 def _git() -> dict:
@@ -165,9 +169,9 @@ class RunLog:
                       f"{s['ok']}/{s['failed']} | {h(s['prompt_tokens'])} | {h(s['output_tokens'])} | {s['tok_per_sec_wall']} | "
                       f"{s['latency_p50']}/{s['latency_p90']}s |")
         for k, v in by.items():
-            md += ["", f"## {k} 별 (출력 토큰 상위 30)", "", f"| {k} | 요청 | 입력 토큰 | 출력 토큰 |", "|---|---|---|---|"]
+            md += ["", f"## {k} 별 (출력 토큰 상위 30)", "", f"| {k} | 요청(성공) | 입력 토큰 | 출력 토큰 | 비용 $ |", "|---|---|---|---|---|"]
             for kk, b in sorted(v.items(), key=lambda kv: -kv[1]["output_tokens"])[:30]:
-                md.append(f"| {kk} | {b['requests']} | {h(b['prompt_tokens'])} | {h(b['output_tokens'])} |")
+                md.append(f"| {kk} | {b['requests']} ({b.get('ok', 0)}) | {h(b['prompt_tokens'])} | {h(b['output_tokens'])} | {b.get('cost_usd', 0):.4f} |")
         (self.d / f"{self.name}_summary.md").write_text("\n".join(md) + "\n", encoding="utf-8")
 
     def finish(self) -> None:

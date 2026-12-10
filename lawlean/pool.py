@@ -1,0 +1,227 @@
+"""Load balancing over several LLM endpoints from one JSON file (local Ollama, vLLM/NVIDIA-style OpenAI APIs,
+OpenRouter). The pool has the same interface as lawlean.ollama.Ollama (chat_json, ping, model, backend, host),
+so every script takes it via make_client(); select it with --backends FILE or LAWLEAN_BACKENDS=FILE.
+
+Scheduling: each request goes to the endpoint with the most free capacity (weight × free share of
+max_concurrency) that is under its requests-per-minute and daily limits and not cooling down. On failure the
+request moves to another endpoint: HTTP 429 → that endpoint cools down (60 s, doubling, ≤ 15 min); timeouts and
+connection errors → 30 s doubling; daily quota messages (HTTP 402, "per-day") → endpoint off until tomorrow;
+broken JSON → no penalty, just another try. Daily counts persist in ~/.cache/lawlean/pool_usage.json, so a
+resumed run does not reset a free tier's daily cap. Every answer's meta carries endpoint + model and runlog
+breaks usage and cost down by both (mixing models changes results; record which model made which answer).
+
+여러 LLM 엔드포인트에 요청을 나눠 보낸다. 여유 용량·분당/일일 한도·429 쿨다운을 보고 고르고, 실패하면 다른 곳으로.
+
+Config (see server/backends.example.json):
+{"endpoints": [
+  {"name": "spark", "backend": "ollama", "base_url": "http://localhost:11434", "model": "qwen4:35b-a3b",
+   "max_concurrency": 8, "weight": 1},
+  {"name": "nvidia", "backend": "openai", "base_url": "https://integrate.api.nvidia.com/v1",
+   "api_key_env": "NVIDIA_API_KEY", "model": "...", "max_concurrency": 4, "rpm": 40, "think_param": false},
+  {"name": "or-free", "backend": "openrouter", "api_key_env": "OPENROUTER_API_KEY", "model": "...:free",
+   "max_concurrency": 2, "rpm": 20, "daily": 1000}]}
+Optional per endpoint: enabled (false skips), timeout, max_tokens, num_ctx, provider (OpenRouter routing),
+extra (merged into each payload), think_param. Top-level "defaults" fills missing keys of every endpoint.
+"""
+from __future__ import annotations
+
+import collections
+import datetime as dt
+import json
+import os
+import sys
+import threading
+import time
+from pathlib import Path
+from typing import Any
+
+from lawlean.ollama import Ollama, OllamaError
+
+USAGE = Path(os.environ.get("LAWLEAN_POOL_USAGE") or Path.home() / ".cache" / "lawlean" / "pool_usage.json")
+
+
+class Endpoint:
+    def __init__(self, cfg: dict[str, Any]):
+        self.cfg = cfg
+        self.name = cfg["name"]
+        key = os.environ.get(cfg["api_key_env"], "") if cfg.get("api_key_env") else cfg.get("api_key")
+        if cfg.get("api_key_env") and not key:
+            raise ValueError(f"{self.name}: 환경변수 {cfg['api_key_env']} 가 비어 있음")
+        self.client = Ollama(cfg.get("base_url"), cfg.get("model"), cfg.get("num_ctx"), cfg.get("timeout"),
+                             backend=cfg.get("backend", "ollama"), max_tokens=cfg.get("max_tokens"), api_key=key,
+                             name=self.name, provider=cfg.get("provider"), extra=cfg.get("extra"),
+                             think_param=cfg.get("think_param", True))
+        self.max_conc = max(1, int(cfg.get("max_concurrency", 1)))
+        self.rpm = int(cfg.get("rpm") or 0)
+        self.daily = int(cfg.get("daily") or 0)
+        self.weight = float(cfg.get("weight", 1.0))
+        self.inflight = 0
+        self.starts: collections.deque[float] = collections.deque()
+        self.cool_until = 0.0
+        self.fails = 0
+        self.off_day = ""           # date string when the daily quota ran out
+        self.used_today = 0
+        self.ok = self.err = 0
+
+    def available(self, now: float, today: str) -> bool:
+        if self.off_day == today or now < self.cool_until or self.inflight >= self.max_conc:
+            return False
+        if self.daily and self.used_today >= self.daily:
+            return False
+        while self.starts and now - self.starts[0] > 60:
+            self.starts.popleft()
+        return not (self.rpm and len(self.starts) >= self.rpm)
+
+    def score(self) -> float:
+        return self.weight * (1 - self.inflight / self.max_conc)
+
+    def penalize(self, msg: str, today: str) -> str:
+        low = msg.lower()
+        if "jsondecodeerror" in low:
+            return "json"
+        if "http 402" in low or "per-day" in low or "per day" in low or "daily" in low:
+            self.off_day = today
+            return "daily quota"
+        self.fails += 1
+        base = 60 if "http 429" in low else 30
+        wait = min(900, base * 2 ** (self.fails - 1))
+        self.cool_until = time.time() + wait
+        return f"cooldown {wait}s"
+
+
+class Pool:
+    backend = "pool"
+
+    def __init__(self, cfg: dict[str, Any], source: str = ""):
+        d = cfg.get("defaults") or {}
+        eps = [{**d, **e} for e in cfg.get("endpoints") or [] if e.get("enabled", True)]
+        if not eps:
+            raise ValueError(f"{source}: endpoints 가 비어 있음")
+        names = [e["name"] for e in eps]
+        if len(set(names)) != len(names):
+            raise ValueError(f"{source}: name 중복 {names}")
+        self.eps = [Endpoint(e) for e in eps]
+        self.cv = threading.Condition()
+        self.source = source
+        self._load_usage()
+        self._sync()
+
+    @classmethod
+    def from_file(cls, path: str | Path) -> "Pool":
+        return cls(json.loads(Path(path).read_text(encoding="utf-8")), str(path))
+
+    # attributes the scripts read from a client
+    def _sync(self) -> None:
+        self.model = "+".join(dict.fromkeys(e.client.model for e in self.eps))
+        self.host = "pool:" + ",".join(e.name for e in self.eps)
+        self.seed = self.eps[0].client.seed
+        self.num_ctx = self.eps[0].client.num_ctx
+        self.capacity = sum(e.max_conc for e in self.eps)
+
+    @staticmethod
+    def _today() -> str:
+        return dt.date.today().isoformat()
+
+    def _load_usage(self) -> None:
+        try:
+            u = json.loads(USAGE.read_text(encoding="utf-8")).get(self._today(), {})
+        except (OSError, json.JSONDecodeError):
+            u = {}
+        for e in self.eps:
+            e.used_today = int(u.get(e.name, 0))
+
+    def _save_usage(self) -> None:
+        try:
+            USAGE.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                allu = json.loads(USAGE.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                allu = {}
+            today = self._today()
+            allu = {k: v for k, v in allu.items() if k >= (dt.date.today() - dt.timedelta(days=7)).isoformat()}
+            allu.setdefault(today, {}).update({e.name: e.used_today for e in self.eps})
+            USAGE.write_text(json.dumps(allu, indent=1), encoding="utf-8")
+        except OSError:
+            pass
+
+    def ping(self) -> list[str]:
+        """Check every endpoint; drop the ones that do not answer. 응답 없는 엔드포인트는 뺀다."""
+        alive, out = [], []
+        for e in self.eps:
+            try:
+                models = e.client.ping()
+                if e.client.backend == "ollama" and e.client.model not in models:
+                    print(f"[pool] 경고: {e.name} 에 모델 {e.client.model} 없음 ({models[:6]})", file=sys.stderr)
+                alive.append(e)
+                out.append(f"{e.name}:{e.client.model}")
+                print(f"[pool] OK {e.name} ({e.client.backend} {e.client.host}) {e.client.model} "
+                      f"동시 {e.max_conc}" + (f", 분당 {e.rpm}" if e.rpm else "") +
+                      (f", 일일 {e.daily} (오늘 {e.used_today} 사용)" if e.daily else ""), file=sys.stderr)
+            except Exception as ex:  # noqa: BLE001
+                print(f"[pool] 제외 {e.name} ({e.client.host}): {ex!r}", file=sys.stderr)
+        if not alive:
+            raise OllamaError(f"{self.source}: 응답하는 엔드포인트 없음")
+        self.eps = alive
+        self._sync()
+        return out + [self.model]
+
+    def _acquire(self, avoid: set[str]) -> Endpoint:
+        with self.cv:
+            while True:
+                now, today = time.time(), self._today()
+                live = [e for e in self.eps if e.off_day != today and not (e.daily and e.used_today >= e.daily)]
+                if not live:
+                    raise OllamaError("모든 엔드포인트가 일일 한도 소진")
+                ok = [e for e in live if e.available(now, today)]
+                pref = [e for e in ok if e.name not in avoid]
+                if not pref and all(e.name in avoid or now < e.cool_until for e in live):
+                    pref = ok           # nothing untried is merely busy → an already-tried endpoint is fine
+                if pref:
+                    e = max(pref, key=lambda x: (x.score(), -x.inflight))
+                    e.inflight += 1
+                    e.starts.append(now)
+                    e.used_today += 1
+                    return e
+                self.cv.wait(timeout=1.0)
+
+    def _release(self, e: Endpoint) -> None:
+        with self.cv:
+            e.inflight -= 1
+            self.cv.notify_all()
+
+    def chat_json(self, system: str, user: str, schema: dict[str, Any] | None = None,
+                  temperature: float = 0.0, retries: int = 3, think: bool | None = None,
+                  num_ctx: int | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
+        tried: set[str] = set()
+        last = ""
+        for _ in range(max(1, retries) * max(2, len(self.eps))):
+            e = self._acquire(tried)
+            try:
+                parsed, meta = e.client.chat_json(system, user, schema, temperature, 1, think, num_ctx)
+                with self.cv:
+                    e.fails, e.ok = 0, e.ok + 1
+                meta["endpoint"], meta["model"] = e.name, meta.get("model") or e.client.model
+                return parsed, meta
+            except OllamaError as ex:
+                with self.cv:
+                    e.err += 1
+                    what = e.penalize(str(ex), self._today())
+                print(f"[pool] {e.name} 실패 → {what}: {str(ex)[:160]}", file=sys.stderr)
+                tried.add(e.name)
+                last = f"{e.name}: {ex}"
+            finally:
+                self._release(e)
+                self._save_usage()
+        raise OllamaError(f"pool: 모든 시도 실패 (마지막 {last[:300]})")
+
+    def status(self) -> str:
+        return ", ".join(f"{e.name} 성공 {e.ok}/실패 {e.err}" for e in self.eps)
+
+
+def make_client(host: str | None = None, model: str | None = None, num_ctx: int | None = None,
+                backend: str | None = None, max_tokens: int | None = None, backends: str | None = None):
+    """--backends FILE (or LAWLEAN_BACKENDS) → Pool, otherwise a single Ollama/openai/openrouter client."""
+    path = backends or os.environ.get("LAWLEAN_BACKENDS")
+    if path:
+        return Pool.from_file(path)
+    return Ollama(host, model, num_ctx, backend=backend, max_tokens=max_tokens)
