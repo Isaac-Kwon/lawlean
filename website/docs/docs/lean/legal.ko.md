@@ -59,7 +59,7 @@ flowchart LR
 | 겹친 예외 | 본문 < 단서 < 단서의 단서 | IR `exceptions` | `Defeasible.Outcome` |
 | 위임 한계 | 위임입법의 한계 | `ultra_vires.csv` | `DelegationScope`, `UltraVires` |
 | 기간 | 민법 §157 초일 불산입, §160, §161 공휴일 순연 | `periods.jsonl`, `lawlean.legal.deadline()` | `Period`, `WithinPeriod` |
-| 정의 범위 | 이 법/장/조에서 | `term_scope_conflicts.csv` | 법령별 어휘 이름공간 |
+| 정의 범위 | 이 법/장/조에서 | `term_scope_conflicts.csv` | 법령별 어휘 네임스페이스 |
 | 헌재 결정 | 위헌 · 헌법불합치 · 한정위헌 | `cc_decisions.jsonl` (+ `01c_ccourt.py`) | `CCDecision.voidFrom` |
 | 일반 원칙 | 신의칙 · 권리남용 · 비례원칙 | 결론에 단서 | `GeneralPrincipleCaveat` |
 | 지역 범위 | 조례의 지역 | `Norm.jurisdiction` | `Norm.jurisdiction` |

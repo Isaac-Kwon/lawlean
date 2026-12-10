@@ -40,6 +40,9 @@ hooks:
 extra_css:
   - assets/extra.css
 
+extra_javascript:
+  - assets/dep.js
+
 plugins:
   - search:
       separator: '[\s\-\.\(\)「」]+'

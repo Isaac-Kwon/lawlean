@@ -17,7 +17,7 @@
 | `Modality` | inductive | 의무·금지·허용·권한·권리·간주·추정·설치·선언 |
 | `Tier` | inductive | 위계: 헌법, 법률, 대통령령, 총리령·부령, 행정규칙, 조례, 자치규칙 |
 | `Norm` | structure | 규범 하나 |
-| `Delegated τ` | structure | 하위법령에 위임된 내용의 자리표시자 |
+| `Delegated τ` | structure | 하위법령에 위임된 내용의 플레이스홀더 |
 | `Sanction` | structure | 제재 규정과 위반 대상 조문 |
 
 **단일 정렬(one-sorted)** 을 택한 이유: 법령마다 "자", "기관", "정보", "물건" 의 경계가 다르고 정의어가 여러 종류를 넘나듭니다 (예: "개인정보처리자"는 공공기관·법인·단체·개인을 모두 포함). 정렬을 나누면 법령 간 어휘를 합칠 때 타입 변환이 폭발합니다. 대신 종류는 술어(`Pred`)로 표현합니다.
@@ -56,7 +56,7 @@ flowchart TB
   subgraph V[어휘층 Lawlean/Vocab/L{id}.lean]
     v1[정의어 def]
     v2[primitive opaque]
-    v3[위임 자리표시자]
+    v3[위임 플레이스홀더]
   end
   subgraph N[규범층 Lawlean/Norms/L{id}.lean]
     n1[Norm 값]
@@ -68,7 +68,7 @@ flowchart TB
   N -. 다른 규범은 Uid 문자열로만 .-> N
 ```
 
-1. **어휘층** — 정의어(`def`), primitive(`opaque`), 위임 자리표시자. 정의어끼리만 참조하고, 정의어 의존은 대체로 비순환입니다 *[추정: 순환 정의는 refcheck 로 확인]*.
+1. **어휘층** — 정의어(`def`), primitive(`opaque`), 위임 플레이스홀더. 정의어끼리만 참조하고, 정의어 의존은 대체로 비순환입니다 *[추정: 순환 정의는 refcheck 로 확인]*.
 2. **규범층** — `Norm` 값. 다른 조문을 참조할 때는 상대 조문의 *조건·행위 술어* (어휘층)를 쓰거나, 규범 자체는 `Uid` 문자열로만 가리킵니다 (`excRefs`, `overrides`, `forViolationOf`). 그래서 규범층 파일끼리는 import 하지 않아도 됩니다.
 3. **분석층** — 여러 법령의 규범을 모아 `Conflict` 같은 성질을 진술하고 증명합니다.
 

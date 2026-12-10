@@ -17,11 +17,11 @@
 
 ## 전체 코퍼스 실행
 
-- `--all --corpus law` 는 `law_order.json` 의 의존 순서(참조 대상 먼저)로 돕니다. 순환 묶음(SCC) 안은 순서 무관.
+- `--all --corpus law` 는 `law_order.json` 의 의존 순서(참조 대상 먼저)로 돕니다. 순환 SCC 안은 순서 무관.
 - 서버가 여러 대면 `--shard i/n` 으로 문서를 나눕니다 (서버 두 대면 `0/2`, `1/2`).
 - 결과는 문서별 jsonl 에 append, 성공한 key 는 재실행 시 건너뜁니다. 진행률은 `llm/{task}/_progress.json`.
 - `scripts/run_llm_all.sh OUT [SHARD]` 가 표준 순서로 돌립니다: 법령 classify → refcheck → ir → lean, 판례 holding, 행정규칙·자치법규 classify.
-- 행정규칙·자치법규는 같은 classify/ir/lean 작업을 쓰고, packet 머리에 문서 종류·발령기관이 붙습니다. Lean 이름공간은 `Lawlean.R{ID}` / `Lawlean.O{ID}`, `tier` 필수.
+- 행정규칙·자치법규는 같은 classify/ir/lean 작업을 쓰고, packet 머리에 문서 종류·발령기관이 붙습니다. Lean 네임스페이스은 `Lawlean.R{ID}` / `Lawlean.O{ID}`, `tier` 필수.
 - 규모 *[추정: 조당 5초·4 workers]*: 법령 20.8만 조 × (classify+ir+lean) ≈ 10일, 판례 holding 12.5만 건 ≈ 2일. 자치법규 IR(조 229만)은 classify 결과로 대상을 줄인 뒤 결정합니다. 서버 실측은 [bench_llm](bench.md) 으로.
 
 ## 판례 해석 (`holding`) {#holding}
@@ -76,7 +76,7 @@
 | ~를 준용한다 | 준용 | 대상 규범 복제 + 읽기 변경 |
 | ~에 처한다 / 과태료를 부과한다 | 제재 | `Sanction` |
 
-## 입력 묶음 (packet)
+## 입력 패킷 (packet)
 
 `lawlean/store.py` 의 `article_packet()` 이 조문 하나에 대해 만듭니다: 법령·위치·조문 전체(단위 ID 포함) + 쓰인 정의어와 정의문 + 추출된 참조와 대상 본문 앞부분 + 위임 대상 + 하위법령의 역참조. 법령 packet 에는 그 조문을 참조조문으로 든 판례의 판시사항 앞부분(`[판례]` 섹션)도 붙습니다. 실제 프롬프트는 `--dry-run` 으로 확인할 수 있습니다 (`llm/_dry/` 에 저장, 서버 호출 없음).
 
@@ -106,7 +106,7 @@
 | 모델 | `LAWLEAN_MODEL=qwen4:latest` (기본값, 또는 `--model`) |
 | 구조화 출력 | `format` 에 JSON Schema 를 넘김 (Ollama 0.5+), temperature 0 |
 | 동시성 | `--workers` 는 서버의 `OLLAMA_NUM_PARALLEL` 이하 |
-| 문맥 길이 | `LAWLEAN_NUM_CTX` 기본 16k (`--num-ctx`). 벌칙·과태료 조는 packet 이 8k 토큰을 넘을 수 있음 |
+| 컨텍스트 길이 | `LAWLEAN_NUM_CTX` 기본 16k (`--num-ctx`). 벌칙·과태료 조는 packet 이 8k 토큰을 넘을 수 있음 |
 | 최대 토큰 | `LAWLEAN_MAX_TOKENS` (`--max-tokens`) 로 thinking 폭주 차단, 예: 4096 |
 | 타임아웃·keep-alive | `LAWLEAN_TIMEOUT` (기본 600초), `LAWLEAN_KEEP_ALIVE` (기본 30m) |
 | thinking | `--think on/off` 로 덮어쓰기. thinking 내용은 저장하지 않고 최종 JSON 만 저장 |

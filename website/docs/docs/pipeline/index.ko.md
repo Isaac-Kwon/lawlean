@@ -45,7 +45,7 @@ flowchart TD
   E1b --> G2c[02c 판례 관계도]
   S4 --> G2c
   G2 & G2b & G2c --> AN[03 / 03b–03f 분석]
-  G2 & G2c --> P{{입력 묶음}}
+  G2 & G2c --> P{{입력 패킷}}
   P --> L4[04 classify · refcheck · ir · lean · holding]
   L4 --> E5[05 lean_check]
   E5 -- 오류 --> L4
@@ -67,8 +67,8 @@ lawlean/    parse.py           마크다운 파서
             corpora.py         코퍼스별 어댑터, 위계(tier)
             legal.py           준용·간주·경과규정·기간(deadline())
             history.py         git 이력에서 옛 판본 꺼내기
-            graph.py           강연결요소(SCC)·위상정렬
-            store.py           LLM 입력 묶음(packet)
+            graph.py           SCC(강한 연결 요소)·위상정렬
+            store.py           LLM 입력 패킷(packet)
             ollama.py          LLM 클라이언트: Ollama 또는 OpenAI 호환(vLLM/SGLang), 표준 라이브러리만
             evalmetrics.py     bench_llm 정확도 지표
             log.py             출력 수준·진행 막대

@@ -8,7 +8,7 @@
 파이프라인 OUT/ (jsonl·csv·lean)  ──build_index.py──▶  viewer.sqlite  ──▶  Electron 앱 / 웹 서버 모드
 ```
 
-### 1. 색인 만들기 (Python 3.10+, 표준 라이브러리만)
+### 1. 인덱스 만들기 (Python 3.10+, 표준 라이브러리만)
 
 ```bash
 python viewer/indexer/build_index.py --out out                       # → out/viewer.sqlite
@@ -22,14 +22,14 @@ python viewer/indexer/build_index.py --out out --fts law,admrule,precedent
 | `--lean-root` | `lean/` 경로. `Lawlean/Gen/*.lean` 과 `OUT/llm/lean_errors/*.json` 을 붙임 |
 | `--db` | 출력 경로 (기본 `OUT/viewer.sqlite`) |
 
-색인은 SQLite 파일 하나이고 매번 새로 만듭니다 (`*.building` 에 쓰고 끝나면 바꿔치기). 파이프라인 결과가 쌓이면 다시 돌리면 됩니다. 참고: 법령 전체 + 행정규칙 + 판례, 본문 색인 law·admrule·precedent → 문서 15.4만 · 단위 294만 · 간선 160만, **2.5 GB, 3분**.
+인덱스는 SQLite 파일 하나이고 매번 새로 만듭니다 (`*.building` 에 쓰고 끝나면 바꿔치기). 파이프라인 결과가 쌓이면 다시 돌리면 됩니다. 참고: 법령 전체 + 행정규칙 + 판례, 본문 색인 law·admrule·precedent → 문서 15.4만 · 단위 294만 · 간선 160만, **2.5 GB, 3분**.
 
 ### 2. 데스크톱 앱 (Electron, Node 22.13+)
 
 ```bash
 cd viewer/app
 npm install
-npm start -- --db ../../out/viewer.sqlite     # 또는 파일 › 색인 열기… (Ctrl/Cmd+O)
+npm start -- --db ../../out/viewer.sqlite     # 또는 파일 › 인덱스 열기… (Ctrl/Cmd+O)
 ```
 
 ### 3. 웹 서버 모드
