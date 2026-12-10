@@ -62,7 +62,8 @@ def svg_bars(vals: list[float], path: Path, title: str, xlab: str, ylab: str, lo
     path.write_text("\n".join(out), encoding="utf-8")
 
 
-def report(out: Path, od: Path, top: int = 2000, with_subordinate: bool = False, peel: int = 30) -> dict:
+def report(out: Path, od: Path, top: int = 2000, with_subordinate: bool = False, peel: int = 30,
+           max_cycle_len: int = 4, cycle_cap: int = 200000) -> dict:
     od.mkdir(parents=True, exist_ok=True)
     od.mkdir(parents=True, exist_ok=True)
 
@@ -168,7 +169,126 @@ def report(out: Path, od: Path, top: int = 2000, with_subordinate: bool = False,
             for s, t in sorted(intra):
                 w.writerow([s, nodes[s].get("label", ""), t, nodes[t].get("label", "")])
     (od / "scc.md").write_text("\n".join(sm) + "\n", encoding="utf-8")
+    cyc = cycles_report(od, nodes, g, comps, max_len=max_cycle_len, cap=cycle_cap)
     log.say(1, f"→ {od}/ (ranking.csv, top2000.md, rank.svg, hist.svg, scc.md); 최대 SCC {len(giant)}")
     return {"n_laws": len(nodes), "giant": len(giant), "comps": [len(c) for c in comps[:20]],
-            "top": [(nodes[x].get("label", x), len(citing[x])) for x in ranked[:20]], "dir": od}
+            "top": [(nodes[x].get("label", x), len(citing[x])) for x in ranked[:20]], "dir": od, **cyc}
 
+
+
+def _short_cycles(members: list, g: dict, max_len: int, cap: int) -> tuple[dict, bool]:
+    """Simple cycles of length 2..max_len inside one SCC, each listed once (started at its smallest node)."""
+    order = {x: i for i, x in enumerate(sorted(members))}
+    found: dict[int, list] = defaultdict(list)
+    total, trunc = 0, False
+    for s in sorted(members):
+        si = order[s]
+        stack = [(s, [s])]
+        while stack:
+            v, path = stack.pop()
+            for t in g.get(v, ()):
+                if t not in order or order[t] < si:
+                    continue
+                if t == s and len(path) >= 2:
+                    found[len(path)].append(path)
+                    total += 1
+                    if total >= cap:
+                        return found, True
+                elif t != s and t not in path and len(path) < max_len:
+                    stack.append((t, path + [t]))
+    return found, trunc
+
+
+def _girth_through(x, sub: dict) -> int:
+    """Length of the shortest cycle through x (BFS from x back to x), 0 if none."""
+    seen = {x: 0}
+    frontier = [x]
+    d = 0
+    while frontier:
+        d += 1
+        nxt = []
+        for v in frontier:
+            for t in sub.get(v, ()):
+                if t == x:
+                    return d
+                if t not in seen:
+                    seen[t] = d
+                    nxt.append(t)
+        frontier = nxt
+    return 0
+
+
+def cycles_report(od: Path, nodes: dict, g: dict, comps: list, max_len: int, cap: int) -> dict:
+    """cycles.md / cycles.csv / scc_list.csv / scc_hist.svg / cycle_len_hist.svg / law_girth.csv."""
+    lab = lambda x: nodes[x].get("label", x)  # noqa: E731
+    sizes = Counter(len(c) for c in comps)
+    ks = sorted(sizes)
+    svg_bars([sizes[k] for k in ks], od / "scc_hist.svg", "순환 묶음(SCC) 크기 분포", "SCC 크기 (법령 수)", "SCC 개수 (log)",
+             True, [str(k) for k in ks])
+    md = ["# 순환 참조 (법령 인용 그래프)", "",
+          f"- 순환 묶음(SCC, 2개 이상) {len(comps)}개. 크기별 개수: " + ", ".join(f"{k}개짜리 {sizes[k]}" for k in ks),
+          f"- 짧은 순환은 길이 {max_len}까지, 최대 {cap}개까지 열거 (cycles.csv). 법령별 최단 순환 길이는 law_girth.csv", ""]
+    girth = Counter()
+    clen_total = Counter()
+    with (od / "scc_list.csv").open("w", encoding="utf-8", newline="") as fs, \
+            (od / "cycles.csv").open("w", encoding="utf-8", newline="") as fc, \
+            (od / "law_girth.csv").open("w", encoding="utf-8", newline="") as fg:
+        ws, wc, wg = csv.writer(fs), csv.writer(fc), csv.writer(fg)
+        ws.writerow(["scc", "size", "internal_edges", "members", "out_neighbors", "in_neighbors"])
+        wc.writerow(["scc", "length", "cycle"])
+        wg.writerow(["id", "title", "scc", "scc_size", "shortest_cycle"])
+        for ci, comp in enumerate(comps, 1):
+            cs = set(comp)
+            sub = {s: {t for t in g.get(s, ()) if t in cs} for s in comp}
+            ne = sum(len(v) for v in sub.values())
+            outn, inn = Counter(), Counter()
+            for s in comp:
+                for t in g.get(s, ()):
+                    if t not in cs:
+                        outn[t] += 1
+            for s, ts in g.items():
+                if s not in cs:
+                    for t in ts:
+                        if t in cs:
+                            inn[s] += 1
+            ws.writerow([ci, len(comp), ne, " | ".join(lab(x) for x in sorted(comp, key=lab)),
+                         " | ".join(lab(x) for x, _ in outn.most_common(10)), " | ".join(lab(x) for x, _ in inn.most_common(10))])
+            found, trunc = _short_cycles(comp, g, max_len, cap)
+            for L in sorted(found):
+                clen_total[L] += len(found[L])
+                for path in found[L]:
+                    wc.writerow([ci, L, " → ".join(lab(x) for x in path + [path[0]])])
+            gs = Counter()
+            for x in comp:
+                d = _girth_through(x, sub)
+                gs[d] += 1
+                girth[d] += 1
+                wg.writerow([x, lab(x), ci, len(comp), d])
+            md.append(f"## SCC {ci}: 법령 {len(comp)}개, 내부 간선 {ne}개")
+            md.append("- 짧은 순환 수: " + (", ".join(f"길이 {L}: {len(found[L])}" for L in sorted(found)) or "없음")
+                      + (" (상한 도달, 일부만)" if trunc else ""))
+            md.append("- 법령별 최단 순환 길이: " + ", ".join(f"{d}단계 {n}개" for d, n in sorted(gs.items())))
+            if len(comp) <= 30:
+                md.append("- 구성: " + ", ".join(lab(x) for x in sorted(comp, key=lab)))
+                md.append("- 내부 인용: " + "; ".join(f"{lab(s)} → {lab(t)}" for s in sorted(comp, key=lab) for t in sorted(sub[s], key=lab)))
+                for L in sorted(found):
+                    for path in found[L][:5]:
+                        md.append(f"  - 순환({L}): " + " → ".join(lab(x) for x in path + [path[0]]))
+            else:
+                md.append("- 구성: scc_list.csv / scc_members.csv (너무 많아 생략)")
+                for L in sorted(found):
+                    md.append(f"  - 길이 {L} 예: " + " / ".join(" → ".join(lab(x) for x in p + [p[0]]) for p in found[L][:5]))
+            md.append("- 바깥과 이어진 법령 (이 묶음이 인용): " + ", ".join(f"{lab(x)}({n})" for x, n in outn.most_common(8)))
+            md.append("- 바깥과 이어진 법령 (이 묶음을 인용): " + ", ".join(f"{lab(x)}({n})" for x, n in inn.most_common(8)))
+            md.append("")
+    ls = sorted(clen_total)
+    svg_bars([clen_total[L] for L in ls], od / "cycle_len_hist.svg", "순환 길이별 개수 (몇 단계로 돌아오나)", "순환 길이 (단계)",
+             "순환 개수 (log)", True, [str(L) for L in ls])
+    gk = sorted(k for k in girth if k)
+    svg_bars([girth[k] for k in gk], od / "girth_hist.svg", "법령별 최단 순환 길이", "최단 순환 길이 (단계)", "법령 수 (log)",
+             True, [str(k) for k in gk])
+    md.insert(4, "- 순환 길이별 개수: " + ", ".join(f"{L}단계 {clen_total[L]}" for L in ls)
+              + " · 법령별 최단 순환: " + ", ".join(f"{k}단계 {girth[k]}" for k in gk))
+    (od / "cycles.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    log.say(1, f"순환 묶음 {len(comps)}개, 짧은 순환 " + ", ".join(f"{L}:{clen_total[L]}" for L in ls))
+    return {"cycle_len": {L: clen_total[L] for L in ls}, "scc_sizes": {k: sizes[k] for k in ks}}
