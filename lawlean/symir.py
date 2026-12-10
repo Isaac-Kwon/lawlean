@@ -242,11 +242,41 @@ class Emitter:
 
     def _arity(self, name, args, n):
         if len(args) != n:
-            raise SymError(f"{self.owner}: {name} takes {n} args, got {len(args)}")
+            v = self.vocab.get(name) or {}
+            raise SymError(f"{self.owner}: {name} takes {n} args, got {len(args)} — 선언: {name}({n})"
+                           + (f" {v.get('gloss')}" if v.get("gloss") else "")
+                           + f". 인자 수를 맞추거나, 뜻이 다르면 다른 이름으로 새로 선언")
+
+    def _free(self, node, scope):
+        """Unbound variable-looking names (latin, ≤ 3 chars) in a parse tree."""
+        k = node[0]
+        if k in ("∀", "∃"):
+            return self._free(node[2], scope | set(node[1]))
+        if k == "atom":
+            return {a for a in node[2] if a not in scope and re.fullmatch(r"[a-z][a-z0-9_]{0,2}", a)}
+        if k == "eq":
+            return {a for a in node[2:4] if a not in scope and re.fullmatch(r"[a-z][a-z0-9_]{0,2}", a)}
+        if k == "ref":
+            return {a for a in node[3] if a not in scope and re.fullmatch(r"[a-z][a-z0-9_]{0,2}", a)}
+        out = set()
+        for x in node[1:]:
+            if isinstance(x, tuple):
+                out |= self._free(x, scope)
+            elif isinstance(x, list):
+                for y in x:
+                    if isinstance(y, tuple):
+                        out |= self._free(y, scope)
+        return out
 
     def lam(self, text, vars_, curried=False):
         """Norm fields take one tuple κ = (x, i, …); vocabulary defs are curried (World → Entity → … → Prop)."""
-        body = self.f(Parser(text).parse(), set(vars_))
+        tree = Parser(text).parse()
+        if self.autofix:            # implicit existential closure: unbound short variables (e, j, e2 …) → ∃ at the top
+            free = sorted(self._free(tree, set(vars_)))
+            if free:
+                self.fixes["implicit_exists"] += 1
+                tree = ("∃", free, tree)
+        body = self.f(tree, set(vars_))
         pat = " ".join(vars_) if curried or len(vars_) == 1 else "(" + ", ".join(vars_) + ")"
         return f"fun w {pat} => {body}"
 
