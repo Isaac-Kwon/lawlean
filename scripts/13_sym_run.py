@@ -18,6 +18,8 @@ Laws run in parallel; a law's lexicon grows as its articles are accepted (merge 
   LAWLEAN_MODEL=qwen4:35b-a3b python3 scripts/13_sym_run.py --out out --workers 8
   Claude (Message Batches, half price; results within 24 h; `ant auth login` or ANTHROPIC_API_KEY):
     LAWLEAN_BACKEND=anthropic python3 scripts/13_sym_run.py --out out --kinds 법률,헌법 --scope all
+    # then everything else (시행령·시행규칙 …), reusing that run's vocabulary and skipping its articles:
+    LAWLEAN_BACKEND=anthropic python3 scripts/13_sym_run.py --out out --name haiku_rest --exclude-kinds 법률,헌법 --scope all --seed-from haiku_laws
     (submits, waits, validates in plan order, re-submits the failures with their errors; Ctrl-C leaves the batch
     running — the same command with --resume collects it. --sync = direct requests, e.g. a gold smoke test.)
   Runs until Ctrl-C (or --hours); in-flight requests finish, report.md is rewritten every 50 articles and at the end.
@@ -92,13 +94,14 @@ def law_ranking(out: Path) -> list[str]:
 
 
 def make_plan(store: Store, out: Path, n_max: int, per_base: int, per_hub: int,
-              kinds: set | None = None, scope: str = "cited") -> list[tuple[str, str, str]]:
+              kinds: set | None = None, scope: str = "cited", exclude: set | None = None) -> list[tuple[str, str, str]]:
     """[(article uid, law uid, group)] in priority order. kinds: only laws of these kinds (법률, 헌법 …).
     scope "cited": the most-cited articles per base code / hub law; "all": every article of every selected law
     (gold → base codes → laws by law-level citations → uncited laws; inside a law most-cited articles first)."""
     _, per_law = article_citations(out)
     plan, seen = [], set()
-    ok_kind = (lambda law: store.laws[law].get("kind") in kinds) if kinds else (lambda law: True)
+    ok_kind = (lambda law: (not kinds or store.laws[law].get("kind") in kinds)
+               and (not exclude or store.laws[law].get("kind") not in exclude))
 
     def add(k, law, g):
         if k not in seen:
@@ -559,6 +562,9 @@ def main() -> None:
     ap.add_argument("--per-base", type=int, default=60, help="기본 6법 각각에서 가져올 피인용 상위 조문 수")
     ap.add_argument("--per-hub", type=int, default=8, help="허브 법령 각각에서 가져올 피인용 상위 조문 수")
     ap.add_argument("--kinds", default="", help="이 종류의 법령만 (쉼표: 법률,헌법). 시행령·시행규칙·규칙 제외할 때")
+    ap.add_argument("--exclude-kinds", default="", help="이 종류의 법령은 빼고 (쉼표: 법률,헌법 → 시행령·시행규칙 등 나머지)")
+    ap.add_argument("--seed-from", default="",
+                    help="다른 실행 이름(쉼표): 거기서 끝난 조문은 건너뛰고, 수락된 어휘를 법령 그룹에 미리 넣음 (예: haiku_laws)")
     ap.add_argument("--scope", choices=["cited", "all"], default="cited",
                     help="cited: 법령마다 피인용 상위 조문 / all: 고른 법령의 모든 조문 (피인용 많은 법령·조문 먼저)")
     ap.add_argument("--batch-chunk", type=int, default=2000,
@@ -596,7 +602,8 @@ def main() -> None:
     plan = [tuple(ln.rstrip("\n").split("\t")) for ln in plan_p.open(encoding="utf-8")][1:] if plan_p.exists() else []
     if len(plan) < n_max:      # (re)build; the order is deterministic, so a longer plan extends the old one
         plan = make_plan(store, a.out, n_max, a.per_base, a.per_hub,
-                         {k.strip() for k in a.kinds.split(",") if k.strip()} or None, a.scope)
+                         {k.strip() for k in a.kinds.split(",") if k.strip()} or None, a.scope,
+                         {k.strip() for k in a.exclude_kinds.split(",") if k.strip()} or None)
         with plan_p.open("w", encoding="utf-8") as fh:
             fh.write("article\tlaw\tgroup\n")
             for row in plan:
@@ -659,6 +666,25 @@ def main() -> None:
                 st["laws"].add(r["law"])
                 rows_ok.append(r)
         log.say(1, f"이어서: 끝난 조문 {len(done)}개 (수락 {len(rows_ok)})")
+    for nm in [x.strip() for x in a.seed_from.split(",") if x.strip()]:
+        # another run (e.g. the 법률 run): its finished articles are skipped here and its accepted vocabulary seeds
+        # the law groups, so a 시행령 sees its parent law's predicates (its norms stay in that run's output)
+        sp_ = a.out / "sym_run" / nm / "answers.jsonl"
+        if not sp_.exists():
+            sys.exit(f"--seed-from {nm}: {sp_} 없음")
+        n_skip = n_voc = 0
+        for ln in sp_.open(encoding="utf-8"):
+            r = json.loads(ln)
+            if r.get("final") and r["key"] not in done:
+                done.add(r["key"])
+                n_skip += 1
+            if r.get("ok"):
+                st = state[group_of(r["law"])]
+                have = {v["name"] for v in st["vocab"]}
+                new_v = [v for v in r["part"]["vocab"] if v["name"] not in have]
+                st["vocab"] += new_v
+                n_voc += len(new_v)
+        log.say(1, f"--seed-from {nm}: 그 실행에서 끝난 조문 {n_skip:,}개 건너뜀, 어휘 {n_voc:,}개 가져옴")
     if a.recheck:     # no LLM: re-validate failed answers, then fall through to the report/Lean with no new work
         recheck(a, od, store, state, group_of, base_vocab, done, ans_p)
     todo = [] if a.recheck else [(k, law, g) for k, law, g in plan if k not in done]
