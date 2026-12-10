@@ -16,12 +16,12 @@ import argparse
 import json
 import sys
 import threading
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from lawlean import log, runlog  # noqa: E402
+from lawlean import interrupt, log, runlog  # noqa: E402
 from lawlean.decompose import decompose  # noqa: E402
 from lawlean.ollama import Ollama, OllamaError  # noqa: E402
 from lawlean.slots import sentences  # noqa: E402
@@ -101,13 +101,15 @@ def main() -> None:
         return True
 
     ok = 0
-    try:
-        with ThreadPoolExecutor(a.workers) as ex:
-            futs = [ex.submit(one, *t) for t in todo]
-            for i, f in enumerate(log.track(as_completed(futs), total=len(futs), desc="tgt/obj", unit="조문"), 1):
-                ok += int(bool(f.result()))
-    except KeyboardInterrupt:
-        print("\n중단 — 다시 실행하면 이어서", file=sys.stderr)
+    intr = interrupt.install()
+    ex = ThreadPoolExecutor(a.workers)
+    futs = [ex.submit(one, *t) for t in todo]
+    for f in log.track(interrupt.completed(futs, intr), total=len(futs), desc="tgt/obj", unit="조문"):
+        try:
+            ok += int(bool(f.result()))
+        except Exception as e:  # noqa: BLE001
+            log.say(1, f"  예외 {e!r}")
+    interrupt.shutdown(ex, intr)
     fh.close()
     rl.finish()
     ax = {}
@@ -125,6 +127,7 @@ def main() -> None:
                             n.setdefault(f, b.get(f))
             fo.write(json.dumps(r, ensure_ascii=False) + "\n")
     log.say(1, f"보충 {ok}/{len(todo)} → {dst}, {od / 'answers_with_axes.jsonl'}")
+    interrupt.exit_if_abandoned(intr)
 
 
 if __name__ == "__main__":

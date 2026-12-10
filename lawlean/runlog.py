@@ -177,6 +177,11 @@ class RunLog:
             _current = None
 
 
+def finish_current() -> None:
+    if _current is not None:
+        _current.finish()
+
+
 def start(d: Path, name: str, client: Any, args: Any = None) -> RunLog:
     global _current
     rl = RunLog(Path(d), name, client, args)

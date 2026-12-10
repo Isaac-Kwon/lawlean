@@ -45,14 +45,14 @@ import json
 import os
 import sys
 import threading
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from lawlean import log  # noqa: E402
-from lawlean import runlog  # noqa: E402
+from lawlean import interrupt, runlog  # noqa: E402
 from lawlean.ids import normalize_title  # noqa: E402
 from lawlean import irfmt, slots as slots_mod  # noqa: E402
 from lawlean.categories import CATEGORIES, convert_v1  # noqa: E402
@@ -293,6 +293,7 @@ def main() -> None:
     progress = {"task": args.task, "docs_total": len(laws), "docs_done": 0, "jobs_run": 0,
                 "shard": args.shard, "model": client.model}
     many = len(laws) > 1
+    intr = interrupt.install()
     for law in (log.track(laws, desc=f"{args.task} 문서", unit="문서") if many else laws):
         path = outdir / f"{law}.{'md' if args.dry_run else 'jsonl'}"
         jobs = list(build_jobs(args.task, store, law, art_filter, args.skip_deleted))
@@ -324,11 +325,14 @@ def main() -> None:
         doc_ctx = args.num_ctx or ctx_bucket(max([need[k] for k, _ in jobs], default=0))
         log.say(2, f"[{args.task}] {law} {title}: {len(jobs)}건 (완료 {len(done)}) num_ctx={doc_ctx}")
         lock = threading.Lock()
-        with path.open("a", encoding="utf-8") as fh, ThreadPoolExecutor(args.workers) as ex:
+        if intr.stop.is_set():
+            break
+        with path.open("a", encoding="utf-8") as fh:
+            ex = ThreadPoolExecutor(args.workers)
             futs = {ex.submit(runlog.call_with, {"law": law, "task": args.task}, client.chat_json, system, p,
                               job_schema(args.task, k, schema), 0.0, 3, think, doc_ctx): k for k, p in jobs}
             prompts = dict(jobs)
-            it = as_completed(futs)
+            it = interrupt.completed(futs, intr)
             if not many:
                 it = log.track(it, total=len(jobs), desc=f"{args.task} {law}", unit="건")
             for f in it:
@@ -345,6 +349,7 @@ def main() -> None:
                 if log.LEVEL >= 4:
                     log.say(4, f"----- 프롬프트 {key} -----\n{prompts[key]}")
                     log.say(4, f"----- 결과 {key} -----\n" + json.dumps(rec, ensure_ascii=False, indent=1))
+            interrupt.shutdown(ex, intr)
         total += len(jobs)
         progress["docs_done"] += 1
         progress["jobs_run"] += len(jobs)
@@ -352,7 +357,9 @@ def main() -> None:
         if progress["docs_done"] % 10 == 0 or progress["docs_done"] == len(laws):
             (outdir / "_progress.json").write_text(json.dumps(progress, ensure_ascii=False), encoding="utf-8")
     if log.LEVEL >= 0:
-        print(f"끝: {total}건", file=sys.stderr)
+        print(f"끝: {total}건" + (" (Ctrl-C 로 중단 — 같은 명령으로 이어서)" if intr.stop.is_set() else ""), file=sys.stderr)
+    runlog.finish_current()
+    interrupt.exit_if_abandoned(intr)
 
 
 if __name__ == "__main__":

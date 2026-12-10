@@ -35,13 +35,13 @@ import sys
 import threading
 import time
 from collections import Counter, defaultdict
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from lawlean import log  # noqa: E402
-from lawlean import runlog  # noqa: E402
+from lawlean import interrupt, runlog  # noqa: E402
 from lawlean import slots as slots_mod  # noqa: E402
 from lawlean.decompose import decompose  # noqa: E402
 from lawlean.store import Store  # noqa: E402
@@ -453,39 +453,31 @@ def main() -> None:
             print("\n".join(md[:8]))
             print(f"report → {od / 'report.md'}", file=sys.stderr)
 
+    intr = interrupt.install()
+    stop = intr.stop                       # one() checks it: no new articles after the 1st Ctrl-C
     ex = ThreadPoolExecutor(a.workers)
     futs = {ex.submit(one, *t): t for t in todo}
     i = 0
-    try:
-        for f in as_completed(futs):
-            i += 1
-            try:
-                r = f.result()
-            except Exception as e:  # noqa: BLE001
-                r = "error"
-                log.say(1, f"  {futs[f][0]}: 예외 {e!r}")
-            counts[r] += 1
-            if i % 20 == 0 or i == len(todo):
-                el = (time.time() - t_start) / 60
-                n = counts["ok"] + counts["fail"]
-                log.say(1, f"  [{i}/{len(todo)}] 수락 {counts['ok']} 실패 {counts['fail']} · "
-                           f"{n / max(el, 1e-6):.2f}조문/분 · {el:.0f}분")
-            if i % 50 == 0:
-                write_report(lean=(i % 200 == 0), quiet=True)   # keep report.md current while running
-    except KeyboardInterrupt:
-        stop.set()
-        for f in futs:
-            f.cancel()
-        print("\n중단: 진행 중 요청을 마치는 중 (기다리기 싫으면 Ctrl-C 한 번 더 — 보고서는 지금 상태로 씀)", file=sys.stderr, flush=True)
+    for f in interrupt.completed(futs, intr):
+        i += 1
         try:
-            ex.shutdown(wait=True, cancel_futures=True)
-        except KeyboardInterrupt:
-            pass
-    else:
-        ex.shutdown(wait=True)
+            r = f.result()
+        except Exception as e:  # noqa: BLE001
+            r = "error"
+            log.say(1, f"  {futs[f][0]}: 예외 {e!r}")
+        counts[r] += 1
+        if i % 20 == 0 or i == len(todo):
+            el = (time.time() - t_start) / 60
+            n = counts["ok"] + counts["fail"]
+            log.say(1, f"  [{i}/{len(todo)}] 수락 {counts['ok']} 실패 {counts['fail']} · "
+                       f"{n / max(el, 1e-6):.2f}조문/분 · {el:.0f}분")
+        if i % 50 == 0 and not intr.stop.is_set():
+            write_report(lean=(i % 200 == 0), quiet=True)   # keep report.md current while running
+    interrupt.shutdown(ex, intr)
     write_report(lean=True)
     rl.finish()
     fh.close()
+    interrupt.exit_if_abandoned(intr)
 
 
 if __name__ == "__main__":
