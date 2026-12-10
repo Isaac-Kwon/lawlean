@@ -1,7 +1,8 @@
 ---
 template: home.html
 title: Lawlean
-description: 대한민국의 모든 법령을 연결하고, 분석하고, Lean 4로 형식화합니다.
+description: "법령 5,786건을 연결하고 검사하고 Lean 4로 옮기는 작업입니다."
+og_title: "Lawlean: 대한민국 법령을 검증 가능한 논리로"
 hide: [navigation, toc, footer]
 ---
 

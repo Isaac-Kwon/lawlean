@@ -1,16 +1,19 @@
 {% extends "base.html" %}
 
-{#- Open Graph / Twitter card meta. Images live at the site root (assets/og-{en,ko}.png). -#}
+{#- Open Graph / Twitter card meta. Images: assets/og-{en,ko}.png, assets/og-analysis-{en,ko}.png (made by /mnt/project-files/lawlean/website-gen/og.js). Absolute URLs come from site_url (SITE_URL env on Vercel). -#}
 {% block extrahead %}
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   {%- set lang = config.theme.language or "en" -%}
   {%- set root = config.site_url or "https://isaack.dev/lawlean/" -%}
-  {%- set image = root ~ "assets/og-" ~ ("ko" if lang == "ko" else "en") ~ ".png" -%}
-  {%- if page and (page.is_homepage or page.file.src_uri.startswith("index.")) -%}
-    {%- set og_title = config.site_name ~ (" — 한국 법령을 Lean 4 로 형식화하기" if lang == "ko" else " — Formalizing Korean statutes in Lean 4") -%}
+  {%- set is_analysis = page and page.file and page.file.src_uri.startswith("analysis.") -%}
+  {%- set image = root ~ "assets/og-" ~ ("analysis-" if is_analysis else "") ~ ("ko" if lang == "ko" else "en") ~ ".png" -%}
+  {%- if page and page.meta and page.meta.og_title -%}
+    {%- set og_title = page.meta.og_title -%}
+  {%- elif page and (page.is_homepage or page.file.src_uri.startswith("index.")) -%}
+    {%- set og_title = config.site_name ~ (": 한국 법령을 Lean 4로 형식화하기" if lang == "ko" else ": formalizing Korean statutes in Lean 4") -%}
   {%- elif page and page.title -%}
-    {%- set og_title = page.title | striptags ~ " — " ~ config.site_name -%}
+    {%- set og_title = page.title | striptags ~ " · " ~ config.site_name -%}
   {%- else -%}
     {%- set og_title = config.site_name -%}
   {%- endif -%}

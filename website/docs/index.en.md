@@ -1,7 +1,8 @@
 ---
 template: home.html
 title: Lawlean
-description: Every Korean statute, cross-referenced, analysed and formalized in Lean 4.
+description: "Parsing, cross-referencing and checking 5,786 Korean statutes, and translating them into Lean 4."
+og_title: "Lawlean: Korean statutes as checkable logic"
 hide: [navigation, toc, footer]
 ---
 

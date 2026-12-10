@@ -2,6 +2,7 @@
 template: home.html
 title: Analysis
 description: "What rule-based analysis of the whole Korean statute corpus reveals: citation graph, cycles, consistency findings, open texture, and model accuracy."
+og_title: "5,786 Korean statutes, analysed by rule · Lawlean"
 hide: [navigation, toc, footer]
 ---
 

@@ -2,6 +2,7 @@
 template: home.html
 title: 분석
 description: "한국 법령 전체를 규칙 기반으로 분석한 결과: 참조 관계도, 순환, 정합성 문제, 불확정 개념, 모델 정확도."
+og_title: "법령 5,786건, 규칙으로 분석한 결과 · Lawlean"
 hide: [navigation, toc, footer]
 ---
 
