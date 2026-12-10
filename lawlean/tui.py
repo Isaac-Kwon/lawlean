@@ -186,6 +186,9 @@ class Dash:
         acc = f"수락 {ok} 실패 {fail} ({ok / max(1, ok + fail):.0%})" if ok + fail else ""
         txt = (f" {done}/{total} {self.unit} ({frac:.1%}) · {acc} · {rate:.2f}{self.unit}/분 · 남은 예상 {_hms(eta)}"
                + (f" · {note}" if note else ""))
+        ex = getattr(self, "extra", None)
+        if ex:
+            h1 += f"  ·  {ex()}"
         barw = max(10, min(50, width - 10))
         fill = int(frac * barw)
         return [h1, "[" + "█" * fill + "░" * (barw - fill) + "]" + txt]

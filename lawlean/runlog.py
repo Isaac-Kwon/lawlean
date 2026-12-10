@@ -46,6 +46,8 @@ def call_with(ctx: dict, fn, *args, **kwargs):
 
 
 def record(meta: dict | None, ok: bool, attempt: int = 1, error: str = "") -> None:
+    from lawlean import watchdog
+    watchdog.kick()                        # a request finished: the process is alive
     if _current is not None:
         ctx = dict(getattr(_local, "ctx", None) or {})
         if meta and meta.get("endpoint"):      # multi-endpoint pools: usage/cost per endpoint and model

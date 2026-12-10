@@ -57,7 +57,9 @@ class Endpoint:
                                  backend=cfg.get("backend", "ollama"), max_tokens=cfg.get("max_tokens"), api_key=key,
                                  name=self.name, provider=cfg.get("provider"), extra=cfg.get("extra"),
                                  think_param=cfg.get("think_param", True))
-        self.max_conc = max(1, int(cfg.get("max_concurrency", 1)))
+        local_guess = cfg.get("backend", "ollama") == "ollama"
+        # a missing max_concurrency used to mean 1 → one request at a time (2026-12-10); local servers default to 8
+        self.max_conc = max(1, int(cfg.get("max_concurrency") or (8 if local_guess else 4)))
         self.rpm = int(cfg.get("rpm") or 0)
         self.daily = int(cfg.get("daily") or 0)
         self.weight = float(cfg.get("weight", 1.0))

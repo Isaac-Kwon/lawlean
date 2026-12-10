@@ -562,6 +562,9 @@ def main() -> None:
         cut = tmpl.index("### 어휘 목록")
         system, tmpl = system + "\n\n" + tmpl[:cut].rstrip() + "\n", tmpl[cut:]
 
+    from lawlean import watchdog
+    phases = watchdog.Phases()
+
     def prep(key, law):
         art = arts_of(law)[key]
         sl = slots_mod.article_slots(store.base(law), art)
@@ -618,7 +621,8 @@ def main() -> None:
     def one(key, law, g):
         if time.time() > deadline or stop.is_set():
             return "late"
-        art, sl, packet = prep(key, law)
+        with phases.on("prep"):
+            art, sl, packet = prep(key, law)
         if not sl:
             write({"key": key, "law": law, "final": True, "ok": False, "empty": True})
             return "empty"
@@ -627,11 +631,13 @@ def main() -> None:
         attempt, net_fail = -1, 0
         while attempt < a.retries:
             attempt += 1
-            user, lex = make_user(art, law, packet, note)
+            with phases.on("lex"):
+                user, lex = make_user(art, law, packet, note)
             ctx = ctx_bucket(est_tokens(system + user) + 6000)
             t0 = time.time()
             try:
-                ans, meta = client.chat_json(system, user, None, 0.0, 1, a.think == "on", ctx)
+                with phases.on("req"):
+                    ans, meta = client.chat_json(system, user, None, 0.0, 1, a.think == "on", ctx)
             except OllamaError as e:
                 # timeouts / connection errors do not use up the parser-retry budget and never finalize the
                 # article (a resumed run tries it again); give up on it for this run after 3
@@ -641,7 +647,8 @@ def main() -> None:
                     return "net_fail"
                 attempt -= 1
                 continue
-            ok, note = judge(key, law, g, sl, lex, ans, meta, attempt, t0, attempt == a.retries)
+            with phases.on("judge"):
+                ok, note = judge(key, law, g, sl, lex, ans, meta, attempt, t0, attempt == a.retries)
             if ok:
                 return "ok"
         return "fail"
@@ -649,6 +656,8 @@ def main() -> None:
     store.filter = {law for _, law, _ in plan}
     store._load_graph()   # noqa: SLF001 — load once before the threads (lazy load is not thread-safe)
     log.say(1, f"모델 {client.model}, 동시 {a.workers}, 남은 조문 {len(todo)}")
+    if getattr(client, "capacity", 0) and client.capacity < a.workers:
+        log.say(1, f"주의: 엔드포인트 max_concurrency 합 {client.capacity} < workers {a.workers} → 동시 요청은 {client.capacity}개까지만")
     if getattr(client, "capacity", 0) > a.workers:
         log.say(1, f"참고: 엔드포인트 동시 용량 합 {client.capacity} > --workers {a.workers}; 다 쓰려면 --workers {client.capacity}")
     def write_report(lean: bool = True, quiet: bool = False):
@@ -726,8 +735,12 @@ def main() -> None:
     stop = intr.stop                       # one() checks it: no new articles after the 1st Ctrl-C
     from lawlean import tui
     dash = tui.start("13 sym_run", len(todo), client, intr, sub=f"{od}  workers {a.workers}")
+    dash.extra = lambda: "작업자: " + phases.text()
+    tr = watchdog.arm(od, 300)        # stacks → stall_traces.txt after 5 min without progress; kill -USR1 <pid> = now
+    log.say(1, f"멈춤 진단: 5분간 진행이 없으면 스택을 {tr} 에 남김. 즉시: kill -USR1 {__import__('os').getpid()}")
     ex = ThreadPoolExecutor(a.workers)
     futs = {ex.submit(one, *t): t for t in todo}
+    watchdog.start(od, client, phases, pending=lambda: len(todo) - i)
     i = 0
     for f in interrupt.completed(futs, intr):
         i += 1
@@ -737,6 +750,7 @@ def main() -> None:
             r = "error"
             log.say(1, f"  {futs[f][0]}: 예외 {e!r}")
         counts[r] += 1
+        watchdog.kick()
         dash.update(i, ok=counts["ok"], fail=counts["fail"], note=f"{futs[f][0]} {r}")
         if i % 20 == 0 or i == len(todo):
             el = (time.time() - t_start) / 60
@@ -747,6 +761,7 @@ def main() -> None:
         if i % 50 == 0 and not intr.stop.is_set():
             write_report(lean=(i % 200 == 0), quiet=True)   # keep report.md current while running
     interrupt.shutdown(ex, intr)
+    watchdog.disarm()
     dash.stop()
     write_report(lean=True)
     rl.finish()
