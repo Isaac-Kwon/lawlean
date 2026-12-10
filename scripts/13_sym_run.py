@@ -300,9 +300,15 @@ def _judge_group(job):
     _CAPTURE[0] = []
     out = []
     for key, law, g, attempt, parsed, meta, last in entries:
-        art, sl, packet = _PREP_JOB[1](key, law)
-        user, lex = _PREP_JOB[2](art, law, packet)
-        ok, note = _PREP_JOB[3](key, law, g, sl, lex, parsed, meta, attempt, time.time(), last)
+        try:
+            art, sl, packet = _PREP_JOB[1](key, law)
+            user, lex = _PREP_JOB[2](art, law, packet)
+            ok, note = _PREP_JOB[3](key, law, g, sl, lex, parsed, meta, attempt, time.time(), last)
+        except Exception as e:  # noqa: BLE001 — one bad article never kills the group or the pool
+            err = f"검사 중 예외 {type(e).__name__}: {str(e)[:160]}"
+            _CAPTURE[0].append({"key": key, "law": law, "group": g, "try": attempt + 1, "ok": False, "errors": [err],
+                                "answer": parsed, "final": last, "endpoint": meta.get("endpoint"), "model": meta.get("model")})
+            ok, note = False, f"\n\n[이전 답의 오류 — 스키마대로 전체를 다시 답할 것]\n- {err}"
         out.append((key, ok, note))
     rows, _CAPTURE[0] = _CAPTURE[0], None
     return gk, out, rows, _PREP_JOB[4][gk]
@@ -616,6 +622,39 @@ def _rounds(a, od, client, bs, save, submit, order, info, prep, make_user, judge
             submit(nxt, len(bs["rounds"]))
 
 
+def write_history(od: Path, entry: dict) -> None:
+    """Append one invocation to history.jsonl and rebuild history.md (every run of this directory: resume,
+    retry-failed, recheck, seed-from …), with the batch rounds and a link to batch_stats.md."""
+    hp = od / "history.jsonl"
+    with hp.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    hs = [json.loads(ln) for ln in hp.open(encoding="utf-8") if ln.strip()]
+    md = [f"# 실행 이력: {od.name}", "",
+          "한 줄 = 이 디렉터리에서 13_sym_run 을 한 번 실행한 것. 누적 수락은 그 실행이 끝났을 때의 answers.jsonl 기준. "
+          "새 수락은 LLM 답(새 요청·재시도)과 recheck(코드 변경으로 기존 답이 통과)로 나눔.", "",
+          "| 시각 | 코드 | 모드 | 옵션 | 시도한 조문 | 새 수락 (LLM / recheck) | 누적 수락 | 수락률 | 요청 | 입력 토큰 (캐시) | 출력 토큰 | 비용 | 누적 비용 |",
+          "|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    cum = 0.0
+    for h in hs:
+        cum += h.get("cost_usd") or 0
+        md.append(f"| {h['stamp']} | {h.get('commit', '')} | {h.get('mode')} | {' '.join(h.get('flags') or []) or '-'} | "
+                  f"{h.get('tried', 0):,} | {h.get('new_accepted', 0):,} ({h.get('new_by_llm', 0):,} / {h.get('new_by_recheck', 0):,}) | "
+                  f"{h.get('accepted', 0):,}/{h.get('finals', 0):,} | {h.get('accepted', 0) / max(1, h.get('finals', 0)):.1%} | "
+                  f"{h.get('requests', 0):,} | {h.get('prompt_tokens', 0):,} ({h.get('cached_tokens', 0):,}) | "
+                  f"{h.get('output_tokens', 0):,} | ${h.get('cost_usd', 0):.2f} | ${cum:.2f} |")
+    sp = od / "batch_state.json"
+    if sp.exists():
+        bs = json.loads(sp.read_text(encoding="utf-8"))
+        md += ["", "## 배치 회차", "", "| 회차 | 제출 | 요청 | 배치 수 | 추정 비용 | 실제 비용 | 결과 받음 |", "|---:|---|---:|---:|---:|---:|---|"]
+        for r in bs["rounds"]:
+            md.append(f"| {r['round']} | {r.get('submitted', '')} | {len(r.get('items', {})):,} | {len(r.get('ids', []))} | "
+                      f"${r.get('est_usd', 0):.2f} | " + (f"${r['spent_usd']:.2f}" if "spent_usd" in r else "-") +
+                      f" | {'예' if r.get('collected') else '아니오'} |")
+    md += ["", "토큰·캐시·stop_reason 세부 통계: [batch_stats.md](batch_stats.md) (`scripts/18_batch_stats.py`), "
+               "각 실행의 보고서: `reports/report_<시각>.md`, 요청 로그: `runlog/`"]
+    (od / "history.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+
+
 # ---------------------------------------------------------------- run
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -744,6 +783,8 @@ def main() -> None:
                 st["laws"].add(r["law"])
                 rows_ok.append(r)
         log.say(1, f"이어서: 끝난 조문 {len(done)}개 (수락 {len(rows_ok)})")
+    hist0 = {"acc": {r["key"] for r in rows_ok}, "rows": sum(1 for _ in ans_p.open(encoding="utf-8")) if ans_p.exists() else 0,
+             "written": False}
     for nm in [x.strip() for x in a.seed_from.split(",") if x.strip()]:
         # another run (e.g. the 법률 run): its finished articles are skipped here and its accepted vocabulary seeds
         # the law groups, so a 시행령 sees its parent law's predicates (its norms stay in that run's output)
@@ -848,8 +889,11 @@ def main() -> None:
             ans["vocab"] = [v for v in ans.get("vocab") or [] if not (isinstance(v, dict) and v.get("name") in known)]
             used_base = [b for b in lex if b.get("_base") and b["name"] not in {v["name"] for v in st["vocab"]}]
             vocab_now = st["vocab"] + [{k: v for k, v in b.items() if not k.startswith("_")} for b in used_base]
-            doc, errs = trial.check(ans, key, sl, vocab_now, law, {"norms": st["norms"], "sanctions": st["sanctions"],
-                                                                   "deemings": st["deemings"]})
+            try:
+                doc, errs = trial.check(ans, key, sl, vocab_now, law, {"norms": st["norms"], "sanctions": st["sanctions"],
+                                                                       "deemings": st["deemings"]})
+            except Exception as e:  # noqa: BLE001 — a malformed answer is a failed try, never a crash
+                doc, errs = None, [f"답 형식 오류 ({type(e).__name__}: {str(e)[:120]}) — 스키마대로 전체를 다시 답할 것"]
             ok = not errs
             part = None
             if ok:
@@ -986,12 +1030,32 @@ def main() -> None:
             ensure_ascii=False, indent=1), encoding="utf-8")
         # report.md/json are rebuilt from the whole answers.jsonl (every round, batch and resume), so they are
         # cumulative; each version is also kept under reports/ with its time
-        hd = od / "reports"
-        hd.mkdir(exist_ok=True)
-        stamp_ = time.strftime("%Y%m%d_%H%M%S")
-        for nm_ in ("report.md", "report.json"):
-            (hd / nm_.replace("report", f"report_{stamp_}")).write_bytes((od / nm_).read_bytes())
         if not quiet:
+            hd = od / "reports"
+            hd.mkdir(exist_ok=True)
+            stamp_ = time.strftime("%Y%m%d_%H%M%S")
+            for nm_ in ("report.md", "report.json"):
+                (hd / nm_.replace("report", f"report_{stamp_}")).write_bytes((od / nm_).read_bytes())
+            if not hist0["written"]:          # one history entry per invocation
+                hist0["written"] = True
+                new_rows = allrows[hist0["rows"]:]
+                acc_keys = {r["key"] for r in acc}
+                new_acc = acc_keys - hist0["acc"]
+                by_rc = {r["key"] for r in new_rows if r.get("ok") and r.get("try") == "recheck"}
+                st_ = rl.stats()
+                write_history(od, {
+                    "stamp": rl.stamp, "start": rl.info["start"], "end": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
+                    "commit": rl.info["git"].get("commit", "") + ("+" if rl.info["git"].get("dirty") else ""),
+                    "model": client.model, "mode": ("recheck" if a.recheck else "batch" if is_batch else "sync"),
+                    "flags": [f for f, on in (("resume", a.resume), ("retry-failed", a.retry_failed),
+                                              ("only-failed", a.only_failed), (f"seed-from {a.seed_from}", a.seed_from)) if on],
+                    "plan": len(plan), "rows_written": len(new_rows),
+                    "tried": len({r["key"] for r in new_rows if isinstance(r.get("try"), int)}),
+                    "new_accepted": len(new_acc), "new_by_recheck": len(new_acc & by_rc), "new_by_llm": len(new_acc - by_rc),
+                    "accepted": len(acc), "finals": len(finals),
+                    "requests": st_["requests"], "prompt_tokens": st_["prompt_tokens"],
+                    "cached_tokens": st_["cached_prompt_tokens"], "output_tokens": st_["output_tokens"],
+                    "cost_usd": st_["cost_usd"]})
             print("\n".join(md[:8]))
             print(f"report → {od / 'report.md'}", file=sys.stderr)
 

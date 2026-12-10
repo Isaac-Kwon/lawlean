@@ -105,7 +105,10 @@ def check(ans: dict, art_uid: str, slots: list[dict], vocab: list[dict], law: st
         if n["kind"] in SKIP_KINDS:
             errs.append(f"{n.get('slot')}: kind={n['kind']} 는 norms 가 아니라 skip + vocab/sanctions/deemings 로")
             continue
-        unit = next((s.get("unit") for s in slots if s["slot"] == n["slot"]), art_uid)
+        if not isinstance(n.get("slot"), str) or not n["slot"]:
+            errs.append(f"slot 이 없는 norm: {json.dumps(n, ensure_ascii=False)[:80]} (모든 norm 에 slot 필요)")
+            continue
+        unit = next((s.get("unit") for s in slots if s.get("slot") == n["slot"]), art_uid)
         doc_norms.append(dict(n, id=f"{short}.{n['slot']}", src=unit or art_uid))
     doc = {"law": law, "vocab": vocab + new_vocab,
            "norms": list(accepted["norms"]) + doc_norms,
