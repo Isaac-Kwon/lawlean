@@ -16,6 +16,7 @@ hide: [navigation, toc, footer]
 <a class="lx-btn" href="docs/">문서 읽기</a>
 <a class="lx-btn lx-btn-ghost" href="https://github.com/Isaac-Kwon/lawlean">GitHub</a>
 </div>
+<p class="lx-doi"><a href="https://doi.org/10.5281/zenodo.25047670"><span>DOI</span>10.5281/zenodo.25047670</a> Zenodo 데이터셋</p>
 </div>
 <div class="lx-hero-card" aria-label="예시: 개인정보 보호법 제15조제1항">
 <div class="lx-card-head"><span class="lx-dot"></span><span class="lx-dot"></span><span class="lx-dot"></span><span class="lx-card-name">L011357.A15.P1</span></div>
@@ -76,6 +77,7 @@ hide: [navigation, toc, footer]
 <div class="lx-chips">
 <span>법령 Statutes</span><span>시행령·시행규칙 Decrees & rules</span><span>행정규칙 Administrative rules</span><span>자치법규 Local ordinances</span><span>판례 Court decisions</span><span>헌법재판소 Constitutional Court</span><span>연혁 Former editions</span>
 </div>
+<p class="lx-note">데이터셋: <a href="https://doi.org/10.5281/zenodo.25047670">Lawlean Dataset, Zenodo, doi:10.5281/zenodo.25047670</a> (인용 정보는 <a href="https://github.com/Isaac-Kwon/lawlean/blob/main/CITATION.cff">CITATION.cff</a>).</p>
 <p class="lx-note">원문: <a href="https://github.com/legalize-kr">legalize-kr</a> 의 Markdown 코퍼스. 법령과 판결문은 자유롭게 이용할 수 있는 공공저작물입니다.</p>
 </section>
 

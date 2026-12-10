@@ -1,5 +1,7 @@
 # Lawlean — formalizing Korean statutes in Lean 4 / 한국 법령 → Lean 4 형식화
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25047670.svg)](https://doi.org/10.5281/zenodo.25047670)
+
 Lawlean turns the Korean statute corpus ([legalize-kr](https://github.com/legalize-kr/legalize-kr): statutes, administrative rules, local ordinances, precedents, and the full amendment history) into a reference graph, rule-based analyses, LLM-produced intermediate representations, and Lean 4 code.
 
 - Method and conventions: **[INSTRUCTIONS.md](INSTRUCTIONS.md)**
@@ -105,3 +107,8 @@ sample_out/  stage 1–2 output on six files + full-corpus summary
 ```
 
 Lean files build with `lake build` in `lean/` on Lean v4.36.0 (all 18 jobs, checked 2026-12-09); there is no CI yet, so re-run it after changes.
+
+## Citation / 인용
+
+Dataset: *Lawlean Dataset: Korean Legislation Formalized in Lean 4, with Citation-Graph Analyses*, Zenodo, [doi:10.5281/zenodo.25047670](https://doi.org/10.5281/zenodo.25047670). See [`CITATION.cff`](CITATION.cff) (GitHub's "Cite this repository" uses it). The code repository will get its own DOI later.
+데이터셋 인용은 위 DOI 를 써 주세요. 코드 저장소 DOI 는 별도로 발급될 예정입니다.

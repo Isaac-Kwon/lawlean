@@ -143,3 +143,11 @@
 .lx-kv:has(> div:nth-child(6):last-child) { grid-template-columns: repeat(3, 1fr); }
 .md-typeset table.lx-score th { text-align: left; }
 @media (max-width: 30em) { .lx-kv:has(> div:nth-child(6):last-child) { grid-template-columns: 1fr 1fr; } }
+.md-typeset .lx-doi { margin: 1.2rem 0 0; font-size: .68rem; color: #a5acd9; }
+.lx-one .lx-doi { text-align: center; }
+.md-typeset .lx-doi a { display: inline-flex; overflow: hidden; margin-right: .5rem; border-radius: .25rem; font-family: var(--md-code-font-family); font-size: .64rem;
+  color: #0b0e2a; background: #c7d2fe; vertical-align: middle; }
+.md-typeset .lx-doi a span { padding: .15rem .45rem; color: #fff; background: #4f46e5; font-weight: 700; }
+.md-typeset .lx-doi a { padding-right: .5rem; gap: .45rem; }
+.md-typeset .lx-doi a:hover { background: #e0e7ff; color: #0b0e2a; }
+.lx-hero-card button, .lx-hero-card .md-code__nav { display: none !important; }

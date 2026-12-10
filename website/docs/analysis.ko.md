@@ -12,6 +12,7 @@ hide: [navigation, toc, footer]
 <h1 class="lx-title">법령 5,786건이<br><span class="lx-grad">스스로에 대해 말하는 것.</span></h1>
 <p class="lx-lede">Lean 으로 무엇 하나 증명하기 전에도, 법령 코퍼스는 결정적인 규칙만으로 파싱하고 연결하고 검사할 수 있습니다. 아래는 그 1차 결과이며, 모든 수치는 그것을 만든 스크립트와 CSV 로 이어집니다.</p>
 <div class="lx-toc"><a href="#graph">참조 관계도</a><a href="#cycles">순환</a><a href="#consistency">정합성</a><a href="#terms">정의어</a><a href="#open-texture">불확정 개념</a><a href="#models">모델 정확도</a><a href="#lean">Lean 으로</a></div>
+<p class="lx-doi"><a href="https://doi.org/10.5281/zenodo.25047670"><span>DOI</span>10.5281/zenodo.25047670</a> Zenodo 데이터셋 (이 페이지의 원자료)</p>
 </div>
 </div>
 </section>

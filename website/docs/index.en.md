@@ -16,6 +16,7 @@ hide: [navigation, toc, footer]
 <a class="lx-btn" href="docs/">Read the docs</a>
 <a class="lx-btn lx-btn-ghost" href="https://github.com/Isaac-Kwon/lawlean">GitHub</a>
 </div>
+<p class="lx-doi"><a href="https://doi.org/10.5281/zenodo.25047670"><span>DOI</span>10.5281/zenodo.25047670</a> Dataset on Zenodo</p>
 </div>
 <div class="lx-hero-card" aria-label="Example: Personal Information Protection Act, Article 15(1)">
 <div class="lx-card-head"><span class="lx-dot"></span><span class="lx-dot"></span><span class="lx-dot"></span><span class="lx-card-name">L011357.A15.P1</span></div>
@@ -76,6 +77,7 @@ hide: [navigation, toc, footer]
 <div class="lx-chips">
 <span>Statutes 법령</span><span>Enforcement decrees & rules 시행령·시행규칙</span><span>Administrative rules 행정규칙</span><span>Local ordinances 자치법규</span><span>Court decisions 판례</span><span>Constitutional Court 헌법재판소</span><span>Former editions 연혁</span>
 </div>
+<p class="lx-note">Dataset: <a href="https://doi.org/10.5281/zenodo.25047670">Lawlean Dataset, Zenodo, doi:10.5281/zenodo.25047670</a> (citation in <a href="https://github.com/Isaac-Kwon/lawlean/blob/main/CITATION.cff">CITATION.cff</a>).</p>
 <p class="lx-note">Source texts: the <a href="https://github.com/legalize-kr">legalize-kr</a> Markdown corpora. Korean statutes and decisions are public works free to reuse.</p>
 </section>
 

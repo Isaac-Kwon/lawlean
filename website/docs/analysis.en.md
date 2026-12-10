@@ -12,6 +12,7 @@ hide: [navigation, toc, footer]
 <h1 class="lx-title">What 5,786 Korean statutes<br><span class="lx-grad">say about themselves.</span></h1>
 <p class="lx-lede">Before a single line of Lean is proved, the statute corpus can be parsed, linked and checked by deterministic rules. These are the first-pass numbers. Every figure links to the script and CSV that produced it.</p>
 <div class="lx-toc"><a href="#graph">Citation graph</a><a href="#cycles">Cycles</a><a href="#consistency">Consistency</a><a href="#terms">Defined terms</a><a href="#open-texture">Open texture</a><a href="#models">Model accuracy</a><a href="#lean">Toward Lean</a></div>
+<p class="lx-doi"><a href="https://doi.org/10.5281/zenodo.25047670"><span>DOI</span>10.5281/zenodo.25047670</a> Dataset on Zenodo (the data behind this page)</p>
 </div>
 </div>
 </section>

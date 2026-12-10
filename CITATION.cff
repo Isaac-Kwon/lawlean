@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use the Lawlean dataset or code, please cite the dataset below. / Lawlean 데이터셋이나 코드를 쓰셨다면 아래 데이터셋을 인용해 주세요."
+title: "Lawlean: formalizing Korean statutes in Lean 4"
+type: software
+authors:
+  - family-names: Kwon
+    given-names: Isaac
+repository-code: "https://github.com/Isaac-Kwon/lawlean"
+url: "https://isaack.dev/lawlean/"
+keywords: [Korean law, legal informatics, Lean 4, formalization, citation graph]
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25047670
+    description: "Lawlean Dataset (Zenodo)"
+preferred-citation:
+  type: dataset
+  title: "Lawlean Dataset: Korean Legislation Formalized in Lean 4, with Citation-Graph Analyses"
+  authors:
+    - family-names: Kwon
+      given-names: Isaac
+  doi: 10.5281/zenodo.25047670
+  url: "https://doi.org/10.5281/zenodo.25047670"
+  publisher:
+    name: Zenodo
