@@ -1,0 +1,718 @@
+# Base vocabulary: the six foundational codes (헌법·민법·형법·상법·민사소송법·형사소송법)
+# 기초 어휘층: 6대 기본법의 핵심 개념. 모든 다른 법령은 이 기호를 import 해서 다시 쓴다.
+#
+# Curated by hand (Claude Opus, 2026-12-10), not by the local LLM. Review status: draft (Isaac to review).
+# scripts/09_base_vocab.py reads this file, resolves each term to a source article, checks that the
+# surface form occurs in that law, and writes lean/Lawlean/Base/*.lean.
+#
+# Line format (pipe-separated):
+#   name[=surface] | sig | art | parents | en | gloss (Korean)
+# name     Lean identifier (Korean, emitted as «name»). Unique across all sections.
+# surface  word searched in the statute when it differs from name (homonyms, compounds).
+# sig      P = Pred  (World → Entity → Prop)          "x 는 …"
+#          R = Rel   (World → Entity → Entity → Prop)  "x 는 y 의 …" — gloss gives the argument order
+# art      article number in the section's law (3, 1_2 = 제1조의2), or a full article uid (L001706.A3). Empty: resolved automatically
+#          (article heading containing the surface, else first use). '-' = primitive, no source article.
+# parents  comma list of base names this term specialises (x : name → x : parent). A relation (R) may have
+#          a one-place parent: then its first argument is one (재판장 x y → 법관 x).
+# Sections: "## <code> <law uid> <module>" — modules are emitted in this order, and a parent must be
+# declared in the same or an earlier section.
+#
+# Homonyms kept apart / 동음이의어 구분:
+#   과실 (negligence, 민법 750) vs 천연과실·법정과실 (fruits, 민법 101)
+#   검사 (prosecutor) vs 목적물검사 (inspection, 상법 69)
+#   정당방위 (형법 21) vs 민사정당방위 (민법 761); 인지 → 친생자인지 (민법 855)
+#   사건 = case (소송·수사 사건), not the Sym event entity
+
+## - - Common
+권리 | P | - | | right | x 는 권리 (법이 인정하는 이익을 누릴 힘)
+의무 | P | - | | duty | x 는 의무 (법이 요구하는 작위·부작위의 구속)
+행위 | P | - | | act | x 는 사람의 행위 (사건 개체, Sym 의 행위자·상대방·대상 역할을 가짐)
+법령 | P | - | | legal norm instrument | x 는 법령 (헌법·법률·명령·규칙·조례 …)
+기관 | P | - | | public body | x 는 국가·지방자치단체 등의 기관
+문서 | P | - | | document | x 는 문서 (전자문서 포함 여부는 법령별 정의에 따름)
+기간 | P | - | | period | x 는 기간 (시점에서 시점까지)
+장소 | P | - | | place | x 는 장소
+금전 | P | - | | money | x 는 금전
+권리주체 | P | - | | legal subject | x 는 권리·의무의 주체 (사람 또는 법인)
+사람 | P | L001706.A3 | 권리주체 | natural person | x 는 사람 (자연인). 생존한 동안 권리와 의무의 주체 (민법 제3조; 헌법 이하 모든 층이 쓰므로 공통층에 둔다)
+법인 | P | L001706.A31 | 권리주체 | juristic person | x 는 법인 (법률의 규정에 의하여 성립, 민법 제31조)
+
+## K L001444 Constitution
+국가 | P |  | 기관 | the State | x 는 국가 (대한민국)
+국민 | P | 2 | 사람 | national | x 는 대한민국 국민
+외국인 | P | 6 | 사람 | foreigner | x 는 외국인
+조약 | P | 6 | 법령 | treaty | x 는 헌법에 의해 체결·공포된 조약
+정당 | P | 8 | | political party | x 는 정당
+공무원 | P | 7 | 사람 | public official | x 는 공무원
+기본권=기본적 인권 | P | 10 | 권리 | fundamental right | x 는 헌법상 기본권
+인간의존엄=인간으로서의 존엄과 가치 | P | 10 | 기본권 | human dignity | x 는 인간의 존엄과 가치·행복추구권
+평등권=평등 | P | 11 | 기본권 | equality | x 는 법 앞의 평등
+신체의자유=신체의 자유 | P | 12 | 기본권 | personal liberty | x 는 신체의 자유
+적법절차=적법한 절차 | P | 12 | | due process | x 는 적법한 절차 (처벌·보안처분·강제노역의 요건)
+영장 | P | 12 | 문서 | warrant | x 는 법관이 발부한 영장
+체포 | P | 12 | 행위 | arrest | x 는 체포 행위 (사람의 신체를 구속하는 강제처분)
+구속 | P | 12 | 행위 | detention | x 는 구속 (구인·구금)
+압수 | P | 12 | 행위 | seizure | x 는 압수
+수색 | P | 12 | 행위 | search | x 는 수색
+변호인의조력=변호인의 조력 | P | 12 | 기본권 | right to counsel | x 는 변호인의 조력을 받을 권리
+진술거부권=진술을 강요당하지 | P | 12 | 기본권 | privilege against self-incrimination | x 는 불리한 진술을 강요당하지 아니할 권리
+거주이전의자유=거주ㆍ이전의 자유 | P | 14 | 기본권 | freedom of residence | x 는 거주·이전의 자유
+직업선택의자유=직업선택의 자유 | P | 15 | 기본권 | freedom of occupation | x 는 직업선택의 자유
+주거의자유=주거의 자유 | P | 16 | 기본권 | inviolability of home | x 는 주거의 자유
+사생활의비밀=사생활의 비밀과 자유 | P | 17 | 기본권 | privacy | x 는 사생활의 비밀과 자유
+통신의비밀=통신의 비밀 | P | 18 | 기본권 | secrecy of correspondence | x 는 통신의 비밀
+양심의자유=양심의 자유 | P | 19 | 기본권 | freedom of conscience | x 는 양심의 자유
+종교의자유=종교의 자유 | P | 20 | 기본권 | freedom of religion | x 는 종교의 자유
+표현의자유=언론ㆍ출판의 자유 | P | 21 | 기본권 | freedom of speech and press | x 는 언론·출판의 자유
+집회결사의자유=집회ㆍ결사의 자유 | P | 21 | 기본권 | freedom of assembly and association | x 는 집회·결사의 자유
+학문예술의자유=학문과 예술의 자유 | P | 22 | 기본권 | academic and artistic freedom | x 는 학문과 예술의 자유
+재산권 | P | 23 | 기본권 | property right | x 는 재산권 (헌법 제23조로 보장, 내용과 한계는 법률로)
+공용수용=수용ㆍ사용 또는 제한 | P | 23 | 행위 | expropriation | x 는 공공필요에 의한 재산권의 수용·사용·제한
+선거권 | P | 24 | 기본권 | right to vote | x 는 선거권
+공무담임권 | P | 25 | 기본권 | right to hold office | x 는 공무담임권
+청원권=청원할 권리 | P | 26 | 기본권 | right of petition | x 는 청원권
+재판청구권=재판을 받을 권리 | P | 27 | 기본권 | right to trial | x 는 재판을 받을 권리
+무죄추정=무죄로 추정 | P | 27 | | presumption of innocence | x 는 유죄판결 확정 전까지의 무죄 추정 (형사피고인)
+형사보상청구권=정당한 보상을 청구 | P | 28 | 기본권 | right to criminal compensation | x 는 형사보상청구권
+국가배상청구권=배상을 청구 | P | 29 | 기본권 | right to state compensation | x 는 공무원의 직무상 불법행위로 인한 국가배상청구권
+범죄피해자구조청구권=구조를 받을 수 | P | 30 | 기본권 | crime victim aid | x 는 범죄피해자 구조청구권
+교육을받을권리=교육을 받을 권리 | P | 31 | 기본권 | right to education | x 는 교육을 받을 권리
+근로의권리=근로의 권리 | P | 32 | 기본권 | right to work | x 는 근로의 권리
+근로3권=단결권ㆍ단체교섭권 및 단체행동권 | P | 33 | 기본권 | labour rights | x 는 단결권·단체교섭권·단체행동권
+인간다운생활=인간다운 생활을 할 권리 | P | 34 | 기본권 | right to a decent life | x 는 인간다운 생활을 할 권리
+환경권=건강하고 쾌적한 환경 | P | 35 | 기본권 | environmental right | x 는 환경권
+기본권제한=제한할 수 있으며 | P | 37 | | limitation of rights | x 는 국가안전보장·질서유지·공공복리를 위해 법률로 하는 기본권 제한 (본질적 내용 침해 금지)
+납세의무=납세의 의무 | P | 38 | 의무 | duty to pay tax | x 는 납세의 의무
+국방의무=국방의 의무 | P | 39 | 의무 | duty of national defence | x 는 국방의 의무
+국회 | P | 40 | 기관 | National Assembly | x 는 국회
+국회의원 | P | 41 | 공무원 | member of the National Assembly | x 는 국회의원
+법률 | P | 52 | 법령 | Act (statute) | x 는 국회가 의결한 법률
+법률안 | P | 52 | 문서 | bill | x 는 법률안
+예산안 | P | 54 | 문서 | budget bill | x 는 예산안
+탄핵소추 | P | 65 | 행위 | impeachment motion | x 는 탄핵소추
+정부 | P | 66 | 기관 | Executive | x 는 정부 (대통령을 수반으로 하는 행정부)
+대통령 | P | 66 | 공무원 | President | x 는 대통령
+국민투표 | P | 72 | 행위 | national referendum | x 는 국민투표
+대통령령 | P | 75 | 법령 | Presidential Decree | x 는 대통령령
+긴급명령 | P | 76 | 법령 | emergency order | x 는 긴급명령 (법률의 효력을 가짐) 또는 긴급재정경제명령
+계엄 | P | 77 | | martial law | x 는 계엄
+사면 | P | 79 | 행위 | pardon | x 는 사면·감형·복권
+국무총리 | P | 86 | 공무원 | Prime Minister | x 는 국무총리
+국무위원 | P | 87 | 공무원 | Minister of State | x 는 국무위원
+국무회의 | P | 88 | 기관 | State Council | x 는 국무회의
+행정각부 | P | 94 | 기관 | Executive Ministry | x 는 행정각부
+총리령 | P | 95 | 법령 | Prime Ministerial Decree | x 는 총리령
+부령 | P | 95 | 법령 | Ministerial Decree | x 는 부령
+감사원 | P | 97 | 기관 | Board of Audit and Inspection | x 는 감사원
+법원 | P | 101 | 기관 | court | x 는 법원 (사법권을 행사하는 기관 또는 재판부)
+대법원 | P | 101 | 법원 | Supreme Court | x 는 대법원
+법관 | P | 101 | 공무원 | judge | x 는 법관
+대법원규칙=규칙 | P | 108 | 법령 | Supreme Court Regulation | x 는 대법원규칙
+군사법원 | P | 110 | 법원 | court-martial | x 는 군사법원
+헌법재판소 | P | 111 | 기관 | Constitutional Court | x 는 헌법재판소
+위헌법률심판=법률의 위헌여부 심판 | P | 111 | | constitutional review of statutes | x 는 위헌법률심판
+헌법소원=헌법소원 | P | 111 | | constitutional complaint | x 는 헌법소원 심판
+권한쟁의=권한쟁의 | P | 111 | | competence dispute | x 는 권한쟁의 심판
+선거관리위원회 | P | 114 | 기관 | Election Commission | x 는 선거관리위원회
+지방자치단체 | P | 117 | 기관 | local government | x 는 지방자치단체
+조례=자치에 관한 규정 | P | 117 | 법령 | local ordinance | x 는 조례·규칙 (지방자치단체의 자치에 관한 규정)
+지방의회 | P | 118 | 기관 | local council | x 는 지방의회
+
+## C L001706 Civil
+권리능력 | P | 3 | | legal capacity | x 는 권리능력이 있다 (권리·의무의 주체가 될 수 있음)
+성년 | P | 4 | 사람 | adult | x 는 19세에 이른 성년자
+미성년자 | P | 5 | 사람 | minor | x 는 미성년자
+행위능력 | P | 5 | | capacity to act | x 는 단독으로 유효한 법률행위를 할 수 있다
+제한능력자 | P | 15 | 사람 | person with limited capacity | x 는 미성년자·피성년후견인·피한정후견인
+피성년후견인 | P | 10 | 제한능력자 | adult under full guardianship | x 는 성년후견개시의 심판을 받은 사람
+피한정후견인 | P | 13 | 제한능력자 | adult under limited guardianship | x 는 한정후견개시의 심판을 받은 사람
+피특정후견인=특정후견 | P | 14_2 | 사람 | person under specific guardianship | x 는 특정후견의 심판을 받은 사람
+대리인 | R | 114 | | agent | x 는 y (본인) 의 대리인
+본인 | R | 114 | | principal | x 는 대리 관계 y 의 본인 (대리의 효과가 귀속하는 자)
+법정대리인 | R | 5 | 대리인 | statutory representative | x 는 y 의 법정대리인 (친권자·후견인 등 법률이 정한 대리인)
+임의대리인=대리인 | R | 128 | 대리인 | appointed agent | x 는 y 가 수권행위로 선임한 대리인
+복대리인 | R | 120 | 대리인 | sub-agent | x 는 y 의 복대리인 (대리인이 선임한 본인의 대리인)
+후견인 | R | 929 | 법정대리인 | guardian | x 는 피후견인 y 의 후견인
+미성년후견인 | R | 928 | 후견인 | guardian of a minor | x 는 미성년자 y 의 후견인
+성년후견인 | R | 929 | 후견인 | full guardian | x 는 피성년후견인 y 의 성년후견인
+한정후견인 | R | 959_2 | 후견인 | limited guardian | x 는 피한정후견인 y 의 한정후견인
+특정후견인 | R | 959_9 | 후견인 | specific guardian | x 는 피특정후견인 y 의 특정후견인
+임의후견인 | R | 959_14 | 후견인 | voluntary guardian | x 는 후견계약에 따른 y 의 임의후견인
+후견감독인 | R | 940_2 | | guardianship supervisor | x 는 y 의 후견감독인
+대리권 | P | 114 | 권리 | power of agency | x 는 대리권
+대리 | P | 114 | 행위 | agency act | x 는 대리인이 본인을 위하여 한 행위
+무권대리 | P | 130 | 대리 | unauthorised agency | x 는 대리권 없는 자가 한 대리 행위
+표현대리=대리권 | P | 125 | 대리 | apparent agency | x 는 표현대리 (제125조·제126조·제129조)
+주소 | R | 18 | | domicile | x 는 사람 y 의 주소 (생활의 근거되는 곳)
+거소 | R | 19 | | residence | x 는 y 의 거소
+부재자 | P | 22 | 사람 | absentee | x 는 종래의 주소나 거소를 떠난 부재자
+재산관리인 | R | 22 | | administrator of property | x 는 y 의 재산관리인
+실종선고 | P | 27 | | declaration of disappearance | x 는 실종선고
+사망 | P | 28 | | death | x 는 사망 (사건)
+비영리법인 | P | 32 | 법인 | non-profit corporation | x 는 학술·종교·자선 등 영리 아닌 사업을 목적으로 하는 법인
+사단법인 | P | 40 | 법인 | incorporated association | x 는 사단법인
+재단법인 | P | 43 | 법인 | foundation | x 는 재단법인
+정관 | R | 40 | 문서 | articles of incorporation | x 는 법인 y 의 정관
+이사 | R | 57 | | director | x 는 법인 y 의 이사
+감사 | R | 66 | | auditor | x 는 법인·회사 y 의 감사
+사원 | R | 68 | | member | x 는 사단·회사 y 의 사원
+사원총회 | P | 68 | 기관 | general meeting of members | x 는 사원총회
+해산 | P | 77 | | dissolution | x 는 법인·회사의 해산
+청산인 | R | 82 | | liquidator | x 는 y 의 청산인
+청산 | P | 81 | | liquidation | x 는 청산 절차
+물건 | P | 98 | | thing | x 는 물건 (유체물 및 전기 기타 관리할 수 있는 자연력)
+부동산 | P | 99 | 물건 | immovable | x 는 토지 및 그 정착물
+동산 | P | 99 | 물건 | movable | x 는 부동산 이외의 물건
+토지 | P | 99 | 부동산 | land | x 는 토지
+건물 | P | | 부동산 | building | x 는 건물
+주물 | P | 100 | 물건 | principal thing | x 는 주물
+종물 | R | 100 | 물건 | accessory | x 는 주물 y 의 종물
+천연과실 | R | 101 | 물건 | natural fruits | x 는 물건 y 의 용법에 의하여 수취하는 산출물
+법정과실 | R | 101 | | civil fruits | x 는 물건 y 의 사용대가로 받는 금전 기타의 물건
+법률행위 | P | 103 | 행위 | juristic act | x 는 법률행위
+반사회질서행위=선량한 풍속 기타 사회질서 | P | 103 | 법률행위 | act against public order | x 는 선량한 풍속 기타 사회질서에 위반한 법률행위 (무효)
+불공정법률행위=불공정한 법률행위 | P | 104 | 법률행위 | unconscionable act | x 는 궁박·경솔·무경험으로 현저하게 공정을 잃은 법률행위
+의사표시 | P | 107 | 행위 | declaration of intention | x 는 의사표시
+비진의표시=진의 아닌 의사표시 | P | 107 | 의사표시 | non-genuine declaration | x 는 진의 아닌 의사표시
+통정허위표시=허위의 의사표시 | P | 108 | 의사표시 | sham declaration | x 는 상대방과 통정한 허위의 의사표시
+착오 | R | 109 | | mistake | x 는 의사표시 y 에 관한 착오 (법률행위 내용의 중요부분)
+사기 | R | 110 | | fraud (civil) | x 는 의사표시 y 를 하게 한 사기
+강박 | R | 110 | | duress | x 는 의사표시 y 를 하게 한 강박
+선의 | R | 110 | | good faith | x 는 사실 y 를 알지 못한다 (선의)
+악의 | R | | | bad faith | x 는 사실 y 를 안다 (악의)
+제삼자 | R | 107 | | third party | x 는 법률관계 y 의 당사자 아닌 제삼자
+무효 | P | 137 | | void | x (법률행위) 는 무효
+취소 | P | 140 | 의사표시 | rescission | x 는 취소의 의사표시
+추인 | P | 143 | 의사표시 | ratification | x 는 추인
+조건 | R | 147 | | condition | x 는 법률행위 y 의 조건 (장래 불확실한 사실)
+정지조건 | R | 147 | 조건 | condition precedent | x 는 y 의 정지조건
+해제조건 | R | 147 | 조건 | condition subsequent | x 는 y 의 해제조건
+기한 | R | 152 | | time limit | x 는 법률행위 y 의 기한 (장래 확실한 사실)
+소멸시효 | P | 162 | | extinctive prescription | x 는 소멸시효
+시효중단=시효의 중단 | P | 168 | | interruption of prescription | x 는 시효의 중단 (청구·압류·승인 등)
+물권 | P | 185 | 권리 | real right | x 는 물권 (법률 또는 관습법에 의해서만 창설)
+등기 | P | 186 | | registration | x 는 등기 (부동산 물권변동의 효력요건)
+인도 | P | 188 | 행위 | delivery | x 는 물건의 인도 (동산 물권양도의 효력요건)
+점유 | R | 192 | | possession | x 는 물건 y 를 사실상 지배한다
+점유자 | R | 192 | | possessor | x 는 물건 y 의 점유자
+간접점유 | R | 194 | 점유 | indirect possession | x 는 y 를 간접점유한다
+선의취득 | P | 249 | | bona fide acquisition | x 는 동산의 선의취득
+취득시효 | P | 245 | | acquisitive prescription | x 는 점유로 인한 취득시효
+소유권 | P | 211 | 물권 | ownership | x 는 소유권
+소유자 | R | 211 | | owner | x 는 물건 y 의 소유자
+부합 | P | 256 | | accession | x 는 부합 (부동산·동산에의 부합)
+공유 | P | 262 | | co-ownership | x 는 공유 (지분적 공동소유)
+공유자 | R | 262 | | co-owner | x 는 물건 y 의 공유자
+지분 | R | 262 | 권리 | share | x 는 y 에 대한 지분
+합유 | P | 271 | | joint ownership | x 는 합유 (조합체의 공동소유)
+총유 | P | 275 | | collective ownership | x 는 총유 (법인 아닌 사단의 공동소유)
+지상권 | P | 279 | 물권 | superficies | x 는 지상권
+지역권 | P | 291 | 물권 | easement | x 는 지역권
+전세권 | P | 303 | 물권 | chonsegwon | x 는 전세권
+담보물권 | P | - | 물권 | security right | x 는 담보물권 (유치권·질권·저당권 …)
+유치권 | P | 320 | 담보물권 | right of retention | x 는 유치권
+질권 | P | 329 | 담보물권 | pledge | x 는 질권
+저당권 | P | 356 | 담보물권 | mortgage | x 는 저당권
+근저당권=근저당 | P | 357 | 저당권 | revolving mortgage | x 는 근저당권
+채권 | P | 373 | 권리 | claim (obligatory right) | x 는 채권 (특정인에게 급부를 청구할 권리)
+채무 | P | 374 | 의무 | obligation | x 는 채무
+채권자 | R | 387 | | creditor | x 는 채권 y 의 채권자
+채무자 | R | 387 | | debtor | x 는 채무 y 의 채무자
+급부=채권의 목적 | R | 373 | | performance (content) | x 는 채권 y 의 목적인 급부
+금전채무=금전채무 | P | 397 | 채무 | money debt | x 는 금전채무
+이자 | R | 379 | 금전 | interest | x 는 원본 y 의 이자
+이행 | R | 390 | 행위 | performance | x 는 채무 y 의 이행 행위
+변제 | R | 460 | 이행 | payment | x 는 채무 y 의 변제
+채무불이행=채무의 내용에 좇은 이행을 하지 아니한 | R | 390 | | non-performance | x 는 채무 y 의 불이행 (사건)
+이행지체 | R | 387 | 채무불이행 | delay | x 는 채무 y 의 이행지체
+이행불능=이행할 수 없게 | R | 390 | 채무불이행 | impossibility | x 는 채무 y 의 이행불능
+손해 | P | 393 | | damage | x 는 손해
+통상손해=통상의 손해 | P | 393 | 손해 | ordinary damage | x 는 통상의 손해
+특별손해=특별한 사정으로 인한 손해 | P | 393 | 손해 | special damage | x 는 특별한 사정으로 인한 손해 (예견가능성 필요)
+손해배상 | R | 390 | | compensation | x 는 손해 y 의 배상 (배상 행위·채무)
+위자료=재산 이외의 손해 | P | 751 | 손해 | non-pecuniary damage | x 는 재산 이외의 손해 (정신적 고통)
+과실 | R | 750 | | negligence | x 는 행위 y 에서 주의의무를 게을리하였다 (과실). 형법 제14조와 같은 기호
+고의 | R | 750 | | intent | x 는 행위 y 의 결과를 인식·의욕하였다 (고의). 형법 제13조와 같은 기호
+과실상계 | P | 396 | | comparative negligence | x 는 과실상계
+위약금 | P | 398 | 금전 | penalty (liquidated damages) | x 는 위약금 (손해배상액의 예정으로 추정)
+채권자대위권 | P | 404 | 권리 | creditor's subrogation | x 는 채권자대위권
+채권자취소권=채권자취소권 | P | 406 | 권리 | creditor's revocation right | x 는 사해행위취소권
+사해행위=채권자를 해함을 알고 | P | 406 | 법률행위 | fraudulent conveyance | x 는 채권자를 해하는 법률행위
+연대채무 | P | 413 | 채무 | joint and several obligation | x 는 연대채무
+연대채무자 | R | 413 | 채무자 | joint and several debtor | x 는 연대채무 y 의 채무자
+보증채무 | P | 428 | 채무 | guarantee obligation | x 는 보증채무
+보증인 | R | 428 | | guarantor | x 는 주채무 y 의 보증인
+주채무자 | R | 428 | 채무자 | principal debtor | x 는 보증된 채무 y 의 주채무자
+채권양도=채권의 양도 | P | 449 | 법률행위 | assignment of claim | x 는 채권의 양도
+채무인수 | P | 453 | 법률행위 | assumption of debt | x 는 채무인수
+대물변제 | P | 466 | | substitute performance | x 는 대물변제
+공탁 | P | 487 | 행위 | deposit (consignation) | x 는 변제공탁 등 공탁
+상계 | P | 492 | 의사표시 | set-off | x 는 상계
+경개 | P | 500 | 계약 | novation | x 는 경개
+면제 | P | 506 | 의사표시 | release | x 는 채무의 면제
+혼동 | P | 507 | | merger (confusion) | x 는 채권과 채무의 혼동
+계약 | P | 527 | 법률행위 | contract | x 는 계약
+청약 | P | 527 | 의사표시 | offer | x 는 계약의 청약
+승낙 | P | 528 | 의사표시 | acceptance | x 는 청약에 대한 승낙
+당사자 | R | - | | party | x 는 계약·소송 등 y 의 당사자
+쌍무계약 | P | 536 | 계약 | bilateral contract | x 는 쌍무계약
+동시이행항변권=동시이행의 항변권 | P | 536 | 권리 | defence of simultaneous performance | x 는 동시이행의 항변권
+위험부담=채무자위험부담주의 | P | 537 | | risk bearing | x 는 위험부담
+제삼자를위한계약=제삼자를 위한 계약 | P | 539 | 계약 | contract for a third party | x 는 제삼자를 위한 계약
+해제 | P | 543 | 의사표시 | termination (retroactive) | x 는 계약의 해제
+해지 | P | 543 | 의사표시 | termination (prospective) | x 는 계속적 계약의 해지
+원상회복=원상회복 | P | 548 | | restitution | x 는 해제로 인한 원상회복
+계약금 | P | 565 | 금전 | earnest money | x 는 계약금
+증여 | P | 554 | 계약 | gift | x 는 증여계약
+매매 | P | 563 | 계약 | sale | x 는 매매계약
+매도인 | R | 568 | 당사자 | seller | x 는 매매 y 의 매도인
+매수인 | R | 568 | 당사자 | buyer | x 는 매매 y 의 매수인
+담보책임=담보책임 | P | 570 | | warranty liability | x 는 매도인 등의 담보책임
+하자 | R | 580 | | defect | x 는 목적물 y 의 하자
+교환 | P | 596 | 계약 | exchange | x 는 교환계약
+소비대차 | P | 598 | 계약 | loan for consumption | x 는 소비대차
+사용대차 | P | 609 | 계약 | loan for use | x 는 사용대차
+임대차 | P | 618 | 계약 | lease | x 는 임대차
+임대인 | R | 618 | 당사자 | lessor | x 는 임대차 y 의 임대인
+임차인 | R | 618 | 당사자 | lessee | x 는 임대차 y 의 임차인
+차임 | R | 618 | 금전 | rent | x 는 임대차 y 의 차임
+고용 | P | 655 | 계약 | employment contract | x 는 고용계약
+사용자 | R | 655 | 당사자 | employer | x 는 고용 y 의 사용자
+노무자 | R | 655 | 당사자 | employee (civil) | x 는 고용 y 의 노무자
+도급 | P | 664 | 계약 | contract for work | x 는 도급계약
+수급인 | R | 664 | 당사자 | contractor | x 는 도급 y 의 수급인
+도급인 | R | 664 | 당사자 | client | x 는 도급 y 의 도급인
+여행계약 | P | 674_2 | 계약 | travel contract | x 는 여행계약
+현상광고 | P | 675 | | prize advertisement | x 는 현상광고
+위임 | P | 680 | 계약 | mandate | x 는 위임계약
+위임인 | R | 680 | 당사자 | mandator | x 는 위임 y 의 위임인
+수임인 | R | 680 | 당사자 | mandatary | x 는 위임 y 의 수임인
+임치 | P | 693 | 계약 | bailment | x 는 임치계약
+조합 | P | 703 | 계약 | partnership | x 는 조합 (조합계약 및 그 조합체)
+조합원 | R | 703 | | partner | x 는 조합 y 의 조합원
+종신정기금 | P | 725 | 계약 | life annuity | x 는 종신정기금계약
+화해 | P | 731 | 계약 | settlement | x 는 화해계약 (재판상 화해는 민사소송법)
+사무관리 | P | 734 | | management without mandate | x 는 의무 없이 타인의 사무를 관리함
+부당이득 | P | 741 | | unjust enrichment | x 는 법률상 원인 없는 이득
+불법행위 | P | 750 | 행위 | tort | x 는 고의·과실로 인한 위법행위로 타인에게 손해를 가한 행위
+책임능력 | P | 753 | | capacity for responsibility | x 는 책임을 변식할 지능이 있다
+감독자책임=감독자의 책임 | P | 755 | | supervisor liability | x 는 책임무능력자 감독자의 책임
+사용자책임=사용자의 배상책임 | P | 756 | | vicarious liability | x 는 피용자의 불법행위에 대한 사용자 책임
+피용자 | R | 756 | | employee (tort) | x 는 사용자 y 의 피용자
+공작물책임=공작물등의 점유자, 소유자의 책임 | P | 758 | | liability for structures | x 는 공작물 점유자·소유자의 책임
+공동불법행위=공동불법행위자의 책임 | P | 760 | 불법행위 | joint tort | x 는 공동불법행위
+민사정당방위=정당방위 | P | 761 | | self-defence (civil) | x 는 불법행위에 대한 정당방위 (배상책임 면제)
+민사긴급피난=긴급피난 | P | 761 | | necessity (civil) | x 는 급박한 위난을 피하기 위한 가해 (배상책임 면제)
+친족 | R | 767 | | relative | x 는 y 의 친족 (배우자·혈족·인척)
+배우자 | R | 767 | 친족 | spouse | x 는 y 의 배우자
+혈족 | R | 768 | 친족 | blood relative | x 는 y 의 혈족
+인척 | R | 769 | 친족 | relative by marriage | x 는 y 의 인척
+직계존속 | R | 768 | 혈족 | lineal ascendant | x 는 y 의 직계존속
+직계비속 | R | 768 | 혈족 | lineal descendant | x 는 y 의 직계비속
+가족 | R | 779 | | family member | x 는 y 의 가족
+약혼 | P | 800 | 계약 | engagement | x 는 약혼
+혼인 | P | 807 | | marriage | x 는 혼인 (신고로 성립)
+이혼 | P | 834 | | divorce | x 는 이혼 (협의상·재판상)
+친생자 | R | 844 | 직계비속 | child by birth | x 는 y 의 친생자
+친생자인지=인지 | P | 855 | 의사표시 | acknowledgement of paternity | x 는 혼인 외 출생자의 인지
+양자 | R | 866 | 직계비속 | adopted child | x 는 y 의 양자
+입양 | P | 866 | | adoption | x 는 입양
+파양 | P | 898 | | dissolution of adoption | x 는 파양
+친양자 | R | 908_2 | 양자 | full adoptee | x 는 y 의 친양자
+친권 | P | 909 | 권리 | parental authority | x 는 친권
+친권자 | R | 909 | 법정대리인 | person with parental authority | x 는 미성년자 y 의 친권자
+부양 | P | 974 | 의무 | support duty | x 는 부양의무
+상속 | P | 997 | | succession | x 는 상속 (사망으로 개시)
+피상속인 | R | 997 | | decedent | x 는 상속 y 의 피상속인
+상속인 | R | 1000 | | heir | x 는 상속 y 의 상속인
+대습상속 | P | 1001 | 상속 | representation | x 는 대습상속
+상속분 | R | 1009 | | inheritance share | x 는 상속인 y 의 상속분
+기여분 | R | 1008_2 | | contribution share | x 는 상속인 y 의 기여분
+상속재산 | R | 1005 | | estate | x 는 상속 y 의 상속재산
+상속회복청구권 | P | 999 | 권리 | claim for recovery of inheritance | x 는 상속회복청구권
+단순승인 | P | 1025 | 의사표시 | unconditional acceptance | x 는 상속의 단순승인
+한정승인 | P | 1028 | 의사표시 | qualified acceptance | x 는 상속의 한정승인
+상속포기=상속의 포기 | P | 1041 | 의사표시 | renunciation of inheritance | x 는 상속의 포기
+유언 | P | 1060 | 의사표시 | will | x 는 유언
+유언자 | R | 1061 | | testator | x 는 유언 y 의 유언자
+유증 | P | 1074 | 유언 | legacy | x 는 유증
+유언집행자 | R | 1093 | | executor | x 는 유언 y 의 유언집행자
+유류분 | R | 1112 | 권리 | reserved portion | x 는 상속인 y 의 유류분
+
+## P L001692 Criminal
+범죄=죄 | P | 1 | 행위 | crime | x 는 범죄 (구성요건에 해당하고 위법·유책한 행위)
+범인 | R | 151 | | offender | x 는 범죄 y 의 범인
+피해자 | R | 24 | | victim | x 는 범죄·불법행위 y 의 피해자
+죄형법정주의=행위 시의 법률 | P | 1 | | legality principle | x 는 행위시법주의 (범죄의 성립과 처벌은 행위 시의 법률)
+형 | P | 41 | | penalty | x 는 형 (형법 제41조의 형의 종류)
+사형 | P | 41 | 형 | death penalty | x 는 사형
+징역 | P | 41 | 형 | imprisonment with labour | x 는 징역
+무기징역 | P | 42 | 징역 | life imprisonment | x 는 무기징역
+유기징역 | P | 42 | 징역 | fixed-term imprisonment | x 는 유기징역
+금고 | P | 41 | 형 | imprisonment without labour | x 는 금고
+자격상실 | P | 41 | 형 | loss of qualifications | x 는 자격상실
+자격정지 | P | 41 | 형 | suspension of qualifications | x 는 자격정지
+벌금 | P | 41 | 형 | fine | x 는 벌금
+구류 | P | 41 | 형 | penal detention | x 는 구류
+과료 | P | 41 | 형 | petty fine | x 는 과료
+몰수 | P | 41 | 형 | confiscation | x 는 몰수 (부가형)
+추징 | P | 48 | | collection of equivalent | x 는 몰수할 수 없을 때의 추징
+형사미성년자 | P | 9 | 사람 | criminal minor | x 는 14세 되지 아니한 자 (벌하지 아니함)
+심신상실=사물을 변별할 능력이 없거나 | P | 10 | | insanity | x 는 심신장애로 사물변별·의사결정 능력이 없음
+심신미약=능력이 미약한 | P | 10 | | diminished capacity | x 는 심신장애로 사물변별·의사결정 능력이 미약함
+강요된행위=강요된 행위 | P | 12 | 행위 | coerced act | x 는 저항할 수 없는 폭력 등으로 강요된 행위
+결과적가중범=결과로 인하여 | P | 15 | 범죄 | result-qualified crime | x 는 결과적 가중범
+법률의착오=법률의 착오 | P | 16 | | mistake of law | x 는 자기 행위가 죄가 되지 않는 것으로 오인 (정당한 이유가 있으면 불벌)
+인과관계 | R | 17 | | causation | x (결과) 는 행위 y 와 연결된다
+부작위범=부작위범 | P | 18 | 범죄 | crime by omission | x 는 부작위에 의한 범죄
+위법성조각사유=벌하지 아니한다 | P | - | | justification | x 는 위법성 조각 사유 (정당행위·정당방위·긴급피난·자구행위·승낙)
+정당행위 | P | 20 | 위법성조각사유 | justified act | x 는 법령·업무로 인한 행위 기타 사회상규에 위배되지 아니하는 행위
+정당방위 | P | 21 | 위법성조각사유 | self-defence | x 는 현재의 부당한 침해를 방위하기 위한 상당한 이유 있는 행위
+과잉방위=정도를 초과한 | P | 21 | | excessive self-defence | x 는 방위행위가 정도를 초과한 경우
+긴급피난 | P | 22 | 위법성조각사유 | necessity | x 는 현재의 위난을 피하기 위한 상당한 이유 있는 행위
+자구행위 | P | 23 | 위법성조각사유 | self-help | x 는 청구권 보전 불능을 피하기 위한 상당한 이유 있는 행위
+피해자의승낙=피해자의 승낙 | P | 24 | 위법성조각사유 | consent of the victim | x 는 처분할 수 있는 자의 승낙에 의한 행위
+미수범 | P | 25 | 범죄 | attempt | x 는 실행에 착수하여 결과가 발생하지 아니한 범죄
+중지미수=중지범 | P | 26 | 미수범 | voluntary abandonment | x 는 자의로 중지하거나 결과 발생을 방지한 미수
+불능미수=불능범 | P | 27 | 미수범 | impossible attempt | x 는 결과 발생이 불가능하나 위험성이 있는 미수
+예비=예비 | P | 28 | 범죄 | preparation | x 는 범죄의 예비
+음모 | P | 28 | 범죄 | conspiracy (agreement) | x 는 범죄의 음모
+공범 | R | - | | accomplice | x 는 범죄 y 의 공범 (공동정범·교사범·종범)
+공동정범 | R | 30 | 공범 | co-principal | x 는 범죄 y 의 공동정범
+교사범=교사 | R | 31 | 공범 | instigator | x 는 범죄 y 의 교사범
+종범 | R | 32 | 공범 | accessory (aider) | x 는 범죄 y 의 종범 (방조범)
+간접정범=간접정범 | R | 34 | | indirect principal | x 는 범죄 y 의 간접정범
+누범 | P | 35 | | recidivism | x 는 누범
+경합범 | P | 37 | | concurrent crimes | x 는 경합범
+상상적경합=상상적 경합 | P | 40 | | ideal concurrence | x 는 한 개의 행위가 여러 죄에 해당하는 경우
+자수 | P | 52 | 행위 | surrender | x 는 자수
+정상참작감경=정상참작감경 | P | 53 | | mitigation | x 는 정상참작감경
+선고유예=선고유예 | P | 59 | | suspended sentencing | x 는 형의 선고유예
+집행유예=집행유예 | P | 62 | | suspended execution | x 는 형의 집행유예
+보호관찰 | P | 59_2 | | probation | x 는 보호관찰
+가석방 | P | 72 | | parole | x 는 가석방
+형의시효=형의 시효 | P | 77 | | prescription of punishment | x 는 형의 시효
+재물 | P | 346 | | property (criminal) | x 는 재물 (관리할 수 있는 동력은 재물로 본다: 형법 제346조)
+재산상이익=재산상의 이익 | P | 347 | | proprietary benefit | x 는 재산상의 이익
+공문서 | P | 225 | 문서 | public document | x 는 공무원 또는 공무소의 문서
+사문서 | P | 231 | 문서 | private document | x 는 권리·의무 또는 사실증명에 관한 타인의 문서
+공무소 | P | 141 | 기관 | public office | x 는 공무소
+내란죄=내란 | P | 87 | 범죄 | insurrection | x 는 내란죄
+외환죄=외환 | P | 92 | 범죄 | treason (foreign aggression) | x 는 외환유치·여적 등 외환의 죄
+직권남용=직권남용 | P | 123 | 범죄 | abuse of authority | x 는 직권남용죄
+수뢰죄=수뢰 | P | 129 | 범죄 | bribe-taking | x 는 수뢰죄
+증뢰죄=뇌물을 약속 | P | 133 | 범죄 | bribe-giving | x 는 증뢰죄
+뇌물 | P | 129 | | bribe | x 는 뇌물
+공무집행방해=공무집행방해 | P | 136 | 범죄 | obstruction of official duty | x 는 공무집행방해죄
+도주죄=도주 | P | 145 | 범죄 | escape | x 는 도주죄
+범인은닉=범인은닉 | P | 151 | 범죄 | harbouring an offender | x 는 범인은닉죄
+위증죄=위증 | P | 152 | 범죄 | perjury | x 는 위증죄
+증거인멸=증거인멸 | P | 155 | 범죄 | destruction of evidence | x 는 증거인멸죄
+무고죄=무고 | P | 156 | 범죄 | false accusation | x 는 무고죄
+방화죄=방화 | P | 164 | 범죄 | arson | x 는 방화죄
+통화위조=통화의 위조 | P | 207 | 범죄 | counterfeiting currency | x 는 통화위조죄
+문서위조=위조 | P | 225 | 범죄 | forgery of documents | x 는 공문서·사문서 위조·변조죄
+도박죄=도박 | P | 246 | 범죄 | gambling | x 는 도박죄
+살인죄=살인 | P | 250 | 범죄 | homicide | x 는 살인죄
+상해죄=상해 | P | 257 | 범죄 | bodily injury | x 는 상해죄
+폭행죄=폭행 | P | 260 | 범죄 | assault | x 는 폭행죄
+과실치사상=과실치사 | P | 266 | 범죄 | negligent homicide or injury | x 는 과실치상·과실치사죄
+업무상과실치사상=업무상과실 | P | 268 | 과실치사상 | occupational negligence causing death or injury | x 는 업무상과실·중과실 치사상죄
+유기죄=유기 | P | 271 | 범죄 | abandonment | x 는 유기죄
+학대죄=학대 | P | 273 | 범죄 | maltreatment | x 는 학대죄
+체포감금죄=체포, 감금 | P | 276 | 범죄 | false imprisonment | x 는 체포·감금죄
+협박죄=협박 | P | 283 | 범죄 | intimidation | x 는 협박죄
+약취유인=약취 | P | 287 | 범죄 | kidnapping | x 는 약취·유인죄
+강간죄=강간 | P | 297 | 범죄 | rape | x 는 강간죄
+강제추행죄=강제추행 | P | 298 | 범죄 | indecent act by compulsion | x 는 강제추행죄
+명예훼손죄=명예훼손 | P | 307 | 범죄 | defamation | x 는 명예훼손죄
+모욕죄=모욕 | P | 311 | 범죄 | insult | x 는 모욕죄
+신용훼손=신용훼손 | P | 313 | 범죄 | injury to credit | x 는 신용훼손죄
+업무방해=업무방해 | P | 314 | 범죄 | obstruction of business | x 는 업무방해죄
+비밀침해=비밀침해 | P | 316 | 범죄 | violation of secrecy | x 는 비밀침해죄
+주거침입=주거침입 | P | 319 | 범죄 | trespass | x 는 주거침입죄
+강요죄=강요 | P | 324 | 범죄 | coercion | x 는 강요죄
+재산범죄=재산 | P | - | 범죄 | property crime | x 는 재산에 대한 죄 (절도·강도·사기·공갈·횡령·배임·장물·손괴)
+절도죄=절도 | P | 329 | 재산범죄 | theft | x 는 절도죄
+강도죄=강도 | P | 333 | 재산범죄 | robbery | x 는 강도죄
+사기죄=사기 | P | 347 | 재산범죄 | fraud (criminal) | x 는 사기죄 (민법상 사기와 다른 기호)
+컴퓨터등사용사기=컴퓨터등 사용사기 | P | 347_2 | 사기죄 | computer fraud | x 는 컴퓨터등 사용사기죄
+공갈죄=공갈 | P | 350 | 재산범죄 | extortion | x 는 공갈죄
+횡령죄=횡령 | P | 355 | 재산범죄 | embezzlement | x 는 횡령죄
+배임죄=배임 | P | 355 | 재산범죄 | breach of trust | x 는 배임죄
+업무상횡령배임=업무상의 횡령과 배임 | P | 356 | 재산범죄 | occupational embezzlement/breach | x 는 업무상 횡령·배임죄
+장물죄=장물 | P | 362 | 재산범죄 | handling stolen goods | x 는 장물죄
+장물 | P | 362 | 재물 | stolen goods | x 는 장물
+손괴죄=손괴 | P | 366 | 재산범죄 | destruction of property | x 는 재물손괴죄
+권리행사방해=권리행사방해 | P | 323 | 재산범죄 | obstruction of exercise of rights | x 는 권리행사방해죄
+
+## M L001702 Commercial
+상인 | P | 4 | 권리주체 | merchant | x 는 자기명의로 상행위를 하는 자 (당연상인)
+의제상인=상인으로 본다 | P | 5 | 상인 | deemed merchant | x 는 설비상인·회사 등 상인으로 보는 자
+소상인 | P | 9 | 상인 | small merchant | x 는 자본금액이 대통령령이 정하는 금액에 미달하는 상인
+상업사용인 | R | 10 | | commercial employee | x 는 상인 y 의 상업사용인
+지배인 | R | 10 | 상업사용인 | manager (prokurist) | x 는 상인 y 의 지배인
+상호 | R | 18 | | trade name | x 는 상인 y 의 상호
+상업장부 | R | 29 | 문서 | commercial books | x 는 상인 y 의 회계장부·대차대조표
+상업등기=등기 | P | 34 | 등기 | commercial registration | x 는 상업등기
+영업 | R | 5 | | business | x 는 상인 y 의 영업
+영업양도 | P | 41 | 법률행위 | transfer of business | x 는 영업양도
+영업소 | R | 12 | 장소 | place of business | x 는 상인 y 의 영업소
+본점 | R | 171 | 영업소 | head office | x 는 회사 y 의 본점
+지점 | R | 13 | 영업소 | branch | x 는 상인 y 의 지점
+상행위 | P | 46 | 법률행위 | commercial act | x 는 상행위 (기본적·보조적)
+보조적상행위=영업을 위하여 하는 행위 | P | 47 | 상행위 | auxiliary commercial act | x 는 상인이 영업을 위하여 하는 행위
+상사시효=상행위로 인한 채권 | P | 64 | 소멸시효 | commercial prescription | x 는 상행위로 인한 채권의 5년 소멸시효
+목적물검사=검사 | P | 69 | | inspection of goods | x 는 매수인의 목적물 검사·하자통지
+유가증권 | P | 65 | 문서 | negotiable instrument | x 는 유가증권
+대리상 | R | 87 | | commercial agent | x 는 상인 y 의 대리상
+중개인 | P | 93 | | broker | x 는 타인간의 상행위 중개를 영업으로 하는 자
+위탁매매인 | P | 101 | | commission agent | x 는 자기명의로 타인의 계산으로 매매를 영업으로 하는 자
+운송주선인 | P | 114 | | freight forwarder | x 는 운송주선을 영업으로 하는 자
+운송인 | R | 125 | | carrier | x 는 운송 y 의 운송인
+운송물 | R | 125 | 물건 | goods carried | x 는 운송 y 의 운송물
+송하인 | R | 126 | | consignor | x 는 운송 y 의 송하인
+수하인 | R | 140 | | consignee | x 는 운송 y 의 수하인
+운임 | R | 134 | 금전 | freight | x 는 운송 y 의 운임
+화물상환증 | P | 128 | 유가증권 | bill of lading (land) | x 는 화물상환증
+여객 | R | 148 | | passenger | x 는 여객운송 y 의 여객
+공중접객업자 | P | 151 | | public host | x 는 공중이 이용하는 시설에 의한 거래를 영업으로 하는 자
+창고업자 | P | 155 | | warehouse operator | x 는 타인을 위하여 창고에 물건을 보관함을 영업으로 하는 자
+금융리스 | P | 168_2 | 계약 | finance lease | x 는 금융리스
+가맹업 | P | 168_6 | | franchising | x 는 가맹업
+채권매입업 | P | 168_11 | | factoring | x 는 채권매입업
+회사 | P | 169 | 법인 | company | x 는 상행위나 그 밖의 영리를 목적으로 하여 설립한 법인
+합명회사 | P | 170 | 회사 | general partnership company | x 는 합명회사
+합자회사 | P | 170 | 회사 | limited partnership company | x 는 합자회사
+유한책임회사 | P | 170 | 회사 | limited liability company | x 는 유한책임회사
+주식회사 | P | 170 | 회사 | stock company | x 는 주식회사
+유한회사 | P | 170 | 회사 | limited company | x 는 유한회사
+무한책임사원 | R | 268 | 사원 | general partner | x 는 회사 y 의 무한책임사원
+유한책임사원 | R | 268 | 사원 | limited partner | x 는 회사 y 의 유한책임사원
+업무집행자 | R | 287_12 | | managing member | x 는 유한책임회사 y 의 업무집행자
+합병 | P | 174 | | merger | x 는 회사의 합병
+회사분할=분할 | P | 530_2 | | corporate division | x 는 회사의 분할·분할합병
+분할합병 | P | 530_2 | 회사분할 | division-merger | x 는 분할합병
+조직변경 | P | 242 | | conversion | x 는 회사의 조직변경
+발기인 | R | 288 | | promoter | x 는 주식회사 y 의 발기인
+설립등기 | P | 317 | 상업등기 | registration of incorporation | x 는 회사의 설립등기
+주식 | R | 329 | | share | x 는 회사 y 의 주식
+주주 | R | 331 | 사원 | shareholder | x 는 회사 y 의 주주
+주주평등=주주평등 | P | - | | shareholder equality | x 는 주식 평등의 원칙
+종류주식 | R | 344 | 주식 | class share | x 는 회사 y 의 종류주식
+자기주식 | R | 341 | 주식 | treasury share | x 는 회사 y 가 취득한 자기주식
+주식매수선택권 | P | 340_2 | 권리 | stock option | x 는 주식매수선택권
+주권 | P | 355 | 유가증권 | share certificate | x 는 주권
+주주명부 | R | 352 | 문서 | shareholder register | x 는 회사 y 의 주주명부
+모회사 | R | 342_2 | 회사 | parent company | x 는 회사 y 의 모회사
+자회사 | R | 342_2 | 회사 | subsidiary | x 는 회사 y 의 자회사
+주식교환 | P | 360_2 | | share exchange | x 는 주식의 포괄적 교환
+주식이전 | P | 360_15 | | share transfer (holding formation) | x 는 주식의 포괄적 이전
+지배주주 | R | 360_24 | 주주 | controlling shareholder | x 는 회사 y 의 발행주식총수 100분의 95 이상을 보유한 지배주주
+소수주주 | R | 360_24 | 주주 | minority shareholder | x 는 회사 y 의 소수주주
+주주총회 | R | 361 | 기관 | general meeting of shareholders | x 는 회사 y 의 주주총회
+결의 | R | 368 | | resolution | x 는 회의체 y 의 결의
+의결권 | R | 369 | 권리 | voting right | x 는 주주 y 의 의결권
+주주제안=주주제안 | P | 363_2 | | shareholder proposal | x 는 주주제안
+주식매수청구권=주식매수청구권 | P | 374_2 | 권리 | appraisal right | x 는 반대주주의 주식매수청구권
+이사회 | R | 390 | 기관 | board of directors | x 는 회사 y 의 이사회
+대표이사 | R | 389 | 이사 | representative director | x 는 회사 y 의 대표이사
+사외이사 | R | 382 | 이사 | outside director | x 는 회사 y 의 사외이사
+충실의무=충실의무 | P | 382_3 | 의무 | duty of loyalty | x 는 이사의 충실의무
+경업금지=경업금지 | P | 397 | 의무 | non-competition | x 는 이사 등의 경업금지
+자기거래=자기거래 | P | 398 | | self-dealing | x 는 이사 등과 회사의 거래
+대표소송=대표소송 | P | 403 | | derivative suit | x 는 주주의 대표소송
+집행임원 | R | 408_2 | | executive officer | x 는 회사 y 의 집행임원
+감사위원회 | R | 415_2 | 기관 | audit committee | x 는 회사 y 의 감사위원회
+신주발행=신주의 발행 | P | 416 | | issuance of new shares | x 는 신주발행
+신주인수권 | P | 418 | 권리 | pre-emptive right | x 는 신주인수권
+자본금 | R | 451 | 금전 | stated capital | x 는 회사 y 의 자본금
+준비금 | R | 458 | 금전 | reserve | x 는 회사 y 의 준비금
+재무제표=재무제표 | R | 447 | 문서 | financial statements | x 는 회사 y 의 재무제표
+이익배당 | P | 462 | | dividend | x 는 이익의 배당
+사채 | R | 469 | 채무 | corporate bond | x 는 회사 y 의 사채
+사채권자 | R | 469 | 채권자 | bondholder | x 는 사채 y 의 사채권자
+전환사채 | R | 513 | 사채 | convertible bond | x 는 회사 y 의 전환사채
+신주인수권부사채 | R | 516_2 | 사채 | bond with warrant | x 는 회사 y 의 신주인수권부사채
+상장회사 | P | 542_2 | 주식회사 | listed company | x 는 증권시장에 상장된 주권을 발행한 주식회사
+최대주주 | R | 542_8 | 주주 | largest shareholder | x 는 회사 y 의 최대주주
+주요주주 | R | 542_8 | 주주 | major shareholder | x 는 회사 y 의 주요주주
+특수관계인 | R | 542_8 | | related party | x 는 y 의 특수관계인
+보험계약 | P | 638 | 계약 | insurance contract | x 는 보험계약
+보험자 | R | 638 | 당사자 | insurer | x 는 보험계약 y 의 보험자
+보험계약자 | R | 638 | 당사자 | policyholder | x 는 보험계약 y 의 보험계약자
+피보험자 | R | 639 | | insured | x 는 보험계약 y 의 피보험자
+보험수익자 | R | 733 | | beneficiary | x 는 보험계약 y 의 보험수익자
+보험료 | R | 638 | 금전 | premium | x 는 보험계약 y 의 보험료
+보험금 | R | 638 | 금전 | insurance money | x 는 보험계약 y 의 보험금
+보험사고 | R | 644 | | insured event | x 는 보험계약 y 의 보험사고
+고지의무=고지의무 | P | 651 | 의무 | duty of disclosure | x 는 보험계약자 등의 고지의무
+손해보험 | P | 665 | 보험계약 | non-life insurance | x 는 손해보험계약
+보험가액 | R | 669 | 금전 | insurable value | x 는 보험계약 y 의 보험가액
+보험자대위=보험대위 | P | 681 |  | subrogation of insurer | x 는 보험자대위
+책임보험 | P | 719 | 손해보험 | liability insurance | x 는 책임보험계약
+인보험 | P | 727 | 보험계약 | personal insurance | x 는 인보험계약
+생명보험 | P | 730 | 인보험 | life insurance | x 는 생명보험계약
+상해보험 | P | 737 | 인보험 | accident insurance | x 는 상해보험계약
+선박 | P | 740 | 물건 | ship | x 는 선박 (상법상: 상행위나 그 밖의 영리를 목적으로 항해에 사용하는 선박)
+선박소유자 | R | 746 | 소유자 | shipowner | x 는 선박 y 의 소유자
+선장 | R | 745 | | master | x 는 선박 y 의 선장
+선하증권 | P | 852 | 유가증권 | bill of lading | x 는 선하증권
+용선계약=용선 | P | 827 | 계약 | charterparty | x 는 항해용선·정기용선·선체용선 계약
+공동해손 | P | 865 | | general average | x 는 공동해손
+선박충돌=선박의 충돌 | P | 876 | | collision | x 는 선박의 충돌
+해난구조 | P | 882 | | salvage | x 는 해난구조
+항공기 | P | 896 | 물건 | aircraft | x 는 항공기 (상법상: 영리를 목적으로 운항에 사용하는 항공기)
+항공운송인=운송인 | R | 899 | 운송인 | air carrier | x 는 항공운송 y 의 운송인
+
+## CP L001700 CivilProcedure
+관할 | R | 2 | | jurisdiction (venue) | x (법원) 는 사건 y 를 관할한다
+보통재판적 | R | 2 | | general forum | x 는 사람 y 의 보통재판적
+전속관할 | R | 31 | 관할 | exclusive jurisdiction | x 는 사건 y 의 전속관할
+합의관할 | R | 29 | 관할 | agreed jurisdiction | x 는 합의로 정한 관할
+변론관할 | R | 30 | 관할 | jurisdiction by appearance | x 는 변론관할
+이송 | P | 34 | | transfer of case | x 는 소송의 이송
+제척 | R | 41 | | disqualification | x (법관) 는 사건 y 에서 제척된다
+기피 | R | 43 | | challenge | x 는 법관 y 에 대한 기피
+회피 | R | 49 | | recusal | x 는 사건 y 의 회피
+사건 | P | 2 | | case | x 는 소송·수사 사건
+소송 | P | - | | litigation | x 는 소송 (소송절차)
+당사자능력 | P | 51 | | capacity to be a party | x 는 당사자능력이 있다
+소송능력 | P | 51 | | capacity to litigate | x 는 소송능력이 있다
+원고 | R | 248 | 당사자 | plaintiff | x 는 소송 y 의 원고
+피고 | R | 248 | 당사자 | defendant (civil) | x 는 소송 y 의 피고
+공동소송인 | R | 65 | 당사자 | co-litigant | x 는 공동소송 y 의 공동소송인
+필수적공동소송=합일적으로 확정 | P | 67 | | necessary joint litigation | x 는 필수적 공동소송
+선정당사자 | R | 53 | 당사자 | appointed party | x 는 선정당사자
+보조참가 | P | 71 | | intervention in support | x 는 보조참가
+독립당사자참가=당사자로서 소송에 참가 | P | 79 | | independent party intervention | x 는 독립당사자참가
+소송고지 | P | 84 | | notice of litigation | x 는 소송고지
+소송대리인 | R | 87 | 대리인 | attorney of record | x 는 소송 당사자 y 의 소송대리인
+변호사 | P | 87 | | attorney | x 는 변호사
+특별대리인 | R | 62 | 법정대리인 | special representative | x 는 y 의 특별대리인
+소송비용 | R | 98 | 금전 | litigation costs | x 는 소송 y 의 소송비용
+소송구조 | P | 128 | | legal aid | x 는 소송구조
+소 | P | 248 | | action (suit) | x 는 소 (원고가 법원에 심판을 구하는 신청)
+소장 | R | 248 | 문서 | complaint | x 는 소 y 의 소장
+청구 | P | 249 | | claim | x 는 청구 (청구취지·청구원인으로 특정)
+신청 | P | 161 | 행위 | application | x 는 법원에 대한 신청
+소송행위 | P | - | 행위 | procedural act | x 는 소송행위
+변론 | P | 134 | | oral argument | x 는 변론
+기일 | P | 165 | | date of hearing | x 는 기일
+변론기일=변론기일 | P | 258 | 기일 | hearing date | x 는 변론기일
+변론준비절차 | P | 279 | | preparatory proceedings | x 는 변론준비절차
+송달 | P | 174 | 행위 | service | x 는 송달
+공시송달 | P | 194 | 송달 | service by publication | x 는 공시송달
+조서 | R | 152 | 문서 | protocol | x 는 기일 y 의 조서
+소송기록 | R | 162 | 문서 | case file | x 는 사건 y 의 소송기록
+직권 | P | - | | ex officio | x 는 법원의 직권 (당사자의 신청 없이)
+석명=석명 | P | 136 | | clarification | x 는 재판장의 석명
+재판 | P | - | | judicial decision | x 는 재판 (판결·결정·명령)
+판결 | P | 198 | 재판 | judgment | x 는 판결
+결정 | P | 221 | 재판 | ruling (decision) | x 는 결정
+명령 | P | 221 | 재판 | order | x 는 명령 (재판장·수명법관 등의 재판)
+종국판결 | P | 198 | 판결 | final judgment | x 는 종국판결
+일부판결 | P | 200 | 판결 | partial judgment | x 는 일부판결
+중간판결 | P | 201 | 판결 | interlocutory judgment | x 는 중간판결
+판결서 | R | 208 | 문서 | written judgment | x 는 판결 y 의 판결서
+가집행선고=가집행 | P | 213 | | provisional execution | x 는 가집행의 선고
+기판력=기판력 | P | 216 | | res judicata | x 는 확정판결의 기판력
+확정판결 | P | 216 | 판결 | final and conclusive judgment | x 는 확정된 판결
+재판상화해=화해 | P | 220 | 화해 | judicial settlement | x 는 화해조서로 확정판결과 같은 효력이 있는 화해
+청구의포기인낙=청구의 포기ㆍ인낙 | P | 220 | | waiver or admission of claim | x 는 청구의 포기 또는 인낙
+소의취하=소의 취하 | P | 266 | | withdrawal of action | x 는 소의 취하
+반소 | P | 269 | 소 | counterclaim | x 는 반소
+증거 | P | 288 | | evidence | x 는 증거
+자백 | P | 288 | | admission (confession) | x 는 상대방 주장 사실에 대한 자백 (형사소송법의 자백과 같은 기호, 효과는 법률마다)
+현저한사실=현저한 사실 | P | 288 | | judicially noticed fact | x 는 법원에 현저한 사실
+증인 | R | 303 | | witness | x 는 사건 y 의 증인
+증인신문 | P | 303 | | examination of witness | x 는 증인신문
+선서 | P | 319 | 행위 | oath | x 는 선서
+증언거부권=증언을 거부 | P | 314 | 권리 | privilege against testifying | x 는 증언거부권
+감정 | P | 333 | | expert opinion | x 는 감정
+감정인 | R | 333 | | expert | x 는 사건 y 의 감정인
+서증 | P | 343 | | documentary evidence | x 는 서증
+검증 | P | 364 | | inspection (judicial) | x 는 검증
+당사자신문 | P | 367 | | examination of a party | x 는 당사자신문
+증거보전 | P | 375 | | preservation of evidence | x 는 증거보전
+상소 | P | - | | appeal (generic) | x 는 상소 (항소·상고·항고)
+항소 | P | 390 | 상소 | appeal to second instance | x 는 항소
+상고 | P | 422 | 상소 | appeal to Supreme Court | x 는 상고
+항고 | P | 439 | 상소 | complaint against ruling | x 는 항고
+즉시항고 | P | 444 | 항고 | immediate appeal | x 는 즉시항고
+재항고 | P | 442 | 항고 | re-appeal | x 는 재항고
+재심 | P | 451 | | retrial | x 는 재심
+독촉절차 | P | 462 | | dunning procedure | x 는 독촉절차
+지급명령 | P | 462 | 명령 | payment order | x 는 지급명령
+공시최고 | P | 475 | | public summons | x 는 공시최고
+제권판결 | P | 487 | 판결 | nullification judgment | x 는 제권판결
+재판장 | R | 135 | 법관 | presiding judge | x 는 재판부 y 의 재판장
+수명법관 | R | 139 | 법관 | commissioned judge | x 는 수명법관
+합의부 | P | - | 법원 | collegiate panel | x 는 합의부
+단독판사 | P | - | 법관 | single judge | x 는 단독판사
+법원사무관등=법원사무관등 | P | 40 | 공무원 | court clerk | x 는 법원사무관·법원주사·법원주사보·법원서기
+집행 | P | - | | enforcement | x 는 재판의 집행
+
+## KP L001671 CriminalProcedure
+검사 | P | 195 | 공무원 | prosecutor | x 는 검사
+공소청 | P | 59_2 | 기관 | public prosecution office | x 는 공소청 (각급 공소청)
+사법경찰관 | P | 197 | 공무원 | judicial police officer | x 는 사법경찰관
+사법경찰리 | P | 197 | 공무원 | judicial police assistant | x 는 사법경찰리
+사법경찰관리 | P | 197 | 공무원 | judicial police | x 는 사법경찰관 또는 사법경찰리
+수사기관 | P | - | 기관 | investigative authority | x 는 수사기관 (검사·사법경찰관리)
+수사 | P | 195 | 행위 | investigation | x 는 수사
+피의자 | R | 200 | | suspect | x 는 사건 y 의 피의자
+피고인 | R | 15 | | accused | x 는 사건 y 의 피고인
+변호인 | R | 30 | | defence counsel | x 는 피의자·피고인 y 의 변호인
+국선변호인 | R | 33 | 변호인 | court-appointed counsel | x 는 y 의 국선변호인
+고소 | P | 223 | 의사표시 | complaint (by victim) | x 는 고소 (피해자 등의 범죄사실 신고와 소추 요구)
+고소권자 | R | 223 | | person entitled to complain | x 는 범죄 y 의 고소권자
+고발 | P | 234 | 의사표시 | accusation (by third person) | x 는 고발
+친고죄=고소가 있어야 | P | - | 범죄 | crime prosecutable on complaint | x 는 고소가 있어야 공소를 제기할 수 있는 죄
+피의자신문 | P | 200 | | interrogation of suspect | x 는 피의자신문
+진술거부권고지=진술을 거부할 수 | P | 244_3 |  | Miranda warning | x 는 진술거부권 등의 고지
+체포영장 | P | 200_2 | 영장 | arrest warrant | x 는 체포영장
+긴급체포 | P | 200_3 | 체포 | emergency arrest | x 는 영장 없는 긴급체포
+현행범인 | P | 211 | | flagrant offender | x 는 범죄를 실행 중이거나 실행 직후인 자
+현행범체포=현행범인은 누구든지 | P | 212 | 체포 | arrest of flagrant offender | x 는 현행범인의 체포
+구속영장 | P | 73 | 영장 | detention warrant | x 는 구속영장
+구속전피의자심문=구속영장을 청구받은 판사는 | P | 201_2 | | pre-detention hearing | x 는 구속 전 피의자심문
+구속적부심사=구속의 적부심사 | P | 214_2 | | review of legality of detention | x 는 체포·구속 적부심사
+보석 | P | 94 | | bail | x 는 보석
+구속취소=구속의 취소 | P | 93 |  | revocation of detention | x 는 구속의 취소
+압수수색영장=압수ㆍ수색영장 | P | 215 | 영장 | search and seizure warrant | x 는 압수·수색영장
+압수물 | R | 129 | 물건 | seized article | x 는 사건 y 의 압수물
+통신제한=전기통신 | P | 107 | | interception | x 는 전기통신 관련 압수 등
+공소 | P | 246 | | public prosecution | x 는 공소
+공소제기 | P | 246 | 공소 | indictment | x 는 공소의 제기
+기소편의주의=공소를 제기하지 아니할 수 | P | 247 | | prosecutorial discretion | x 는 공소를 제기하지 아니할 수 있는 검사의 재량 (기소유예)
+불기소처분=불기소 | P | 258 | | non-prosecution decision | x 는 불기소처분
+공소시효 | P | 249 | | statute of limitations for prosecution | x 는 공소시효
+공소장 | R | 254 | 문서 | indictment document | x 는 공소 y 의 공소장
+공소사실 | R | 254 | | charged facts | x 는 공소 y 의 공소사실
+공소장변경=공소장의 변경 | P | 298 | | amendment of indictment | x 는 공소장변경
+재정신청 | P | 260 | | application for adjudication | x 는 재정신청
+공판 | P | - | | trial | x 는 공판
+공판준비=공판준비 | P | 266_5 | | pre-trial preparation | x 는 공판준비절차
+공판기일 | P | 267 | 기일 | trial date | x 는 공판기일
+증거재판주의=증거에 의하여야 | P | 307 | | evidentiary principle | x 는 사실인정은 증거에 의하여야 함
+자유심증주의=자유판단 | P | 308 | | free evaluation of evidence | x 는 증거의 증명력은 법관의 자유판단에 의함
+위법수집증거=적법한 절차에 따르지 아니하고 수집한 증거 | P | 308_2 | 증거 | illegally obtained evidence | x 는 적법한 절차에 따르지 아니하고 수집한 증거 (증거능력 없음)
+자백배제법칙=임의로 진술한 것이 아니라고 의심 | P | 309 | | exclusion of involuntary confession | x 는 강제 등에 의한 자백의 증거능력 배제
+보강법칙=유일의 증거 | P | 310 | | corroboration rule | x 는 자백이 유일한 증거일 때 유죄로 하지 못함
+전문증거=전문의 진술 | P | 316 | 증거 | hearsay | x 는 전문증거
+증거능력 | P | 317 | | admissibility | x 는 증거능력이 있다
+증거동의=증거로 할 수 있음을 동의 | P | 318 | | consent to evidence | x 는 증거동의
+범죄사실 | R | 323 | | criminal facts | x 는 사건 y 의 범죄사실
+유죄판결=형의 선고 | P | 321 | 판결 | conviction | x 는 유죄판결 (형의 선고·면제·선고유예)
+무죄판결=무죄 | P | 325 | 판결 | acquittal | x 는 무죄판결
+면소판결=면소 | P | 326 | 판결 | dismissal (bar to prosecution) | x 는 면소판결
+공소기각=공소기각 | P | 327 | 재판 | dismissal of prosecution | x 는 공소기각의 판결·결정
+관할위반=관할위반 | P | 319 | 판결 | lack of jurisdiction | x 는 관할위반의 판결
+불이익변경금지=불이익변경의 금지 | P | 368 |  | prohibition of reformatio in peius | x 는 피고인만 상소한 사건에서 원심보다 중한 형의 금지
+비상상고 | P | 441 | | extraordinary appeal | x 는 비상상고
+약식명령 | P | 448 | 재판 | summary order | x 는 약식명령
+정식재판청구=정식재판의 청구 | P | 453 | | request for formal trial | x 는 정식재판의 청구
+형집행=재판의 집행 | P | 459 | 집행 | execution of sentence | x 는 재판(형)의 집행
+소송비용부담=소송비용 | P | 186 | | burden of costs (criminal) | x 는 형사 소송비용의 부담

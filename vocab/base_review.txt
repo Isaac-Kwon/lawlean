@@ -1,0 +1,52 @@
+국가 (국가): first-use → L001444.A2
+긴급명령 (긴급명령): pinned-no-surface → L001444.A76
+행위능력 (행위능력): pinned-no-surface → L001706.A5
+임의대리인 (대리인): pinned-no-surface → L001706.A128
+대리권 (대리권): pinned-no-surface → L001706.A114
+사원 (사원): pinned-no-surface → L001706.A68
+사원총회 (사원총회): pinned-no-surface → L001706.A68
+취득시효 (취득시효): pinned-no-surface → L001706.A245
+채권자 (채권자): pinned-no-surface → L001706.A387
+연대채무자 (연대채무자): pinned-no-surface → L001706.A413
+임대인 (임대인): pinned-no-surface → L001706.A618
+임차인 (임차인): pinned-no-surface → L001706.A618
+사용자 (사용자): pinned-no-surface → L001706.A655
+노무자 (노무자): pinned-no-surface → L001706.A655
+수급인 (수급인): pinned-no-surface → L001706.A664
+도급인 (도급인): pinned-no-surface → L001706.A664
+위임인 (위임인): pinned-no-surface → L001706.A680
+수임인 (수임인): pinned-no-surface → L001706.A680
+조합원 (조합원): pinned-no-surface → L001706.A703
+양자 (양자): pinned-no-surface → L001706.A866
+피상속인 (피상속인): pinned-no-surface → L001706.A997
+상속재산 (상속재산): pinned-no-surface → L001706.A1005
+상속포기 (상속의 포기): pinned-no-surface → L001706.A1041
+유언자 (유언자): pinned-no-surface → L001706.A1061
+무기징역 (무기징역): pinned-no-surface → L001692.A42
+결과적가중범 (결과로 인하여): pinned-no-surface → L001692.A15
+과실치사상 (과실치사): pinned-no-surface → L001692.A266
+상업사용인 (상업사용인): pinned-no-surface → L001702.A10
+영업소 (영업소): pinned-no-surface → L001702.A12
+지점 (지점): pinned-no-surface → L001702.A13
+운송물 (운송물): pinned-no-surface → L001702.A125
+자기거래 (자기거래): pinned-no-surface → L001702.A398
+사채권자 (사채권자): pinned-no-surface → L001702.A469
+보험자 (보험자): pinned-no-surface → L001702.A638
+보험계약자 (보험계약자): pinned-no-surface → L001702.A638
+피보험자 (피보험자): pinned-no-surface → L001702.A639
+사건 (사건): pinned-no-surface → L001700.A2
+원고 (원고): pinned-no-surface → L001700.A248
+피고 (피고): pinned-no-surface → L001700.A248
+증거 (증거): pinned-no-surface → L001700.A288
+증인신문 (증인신문): pinned-no-surface → L001700.A303
+증언거부권 (증언을 거부): pinned-no-surface → L001700.A314
+감정인 (감정인): pinned-no-surface → L001700.A333
+독촉절차 (독촉절차): pinned-no-surface → L001700.A462
+피의자신문 (피의자신문): pinned-no-surface → L001671.A200
+진술거부권고지 (진술을 거부할 수): pinned-no-surface → L001671.A244_3
+압수수색영장 (압수ㆍ수색영장): pinned-no-surface → L001671.A215
+압수물 (압수물): pinned-no-surface → L001671.A129
+공소제기 (공소제기): pinned-no-surface → L001671.A246
+증거능력 (증거능력): pinned-no-surface → L001671.A317
+범죄사실 (범죄사실): pinned-no-surface → L001671.A323
+형집행 (재판의 집행): pinned-no-surface → L001671.A459
