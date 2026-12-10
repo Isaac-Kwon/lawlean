@@ -981,6 +981,13 @@ def main() -> None:
             "avg_out_tok": sum((r.get("out_tok") or 0) for r in allrows) / max(1, len(allrows)),
             "avg_sec": sum((r.get("sec") or 0) for r in allrows) / max(1, len(allrows)), "autofix": dict(fixes)},
             ensure_ascii=False, indent=1), encoding="utf-8")
+        # report.md/json are rebuilt from the whole answers.jsonl (every round, batch and resume), so they are
+        # cumulative; each version is also kept under reports/ with its time
+        hd = od / "reports"
+        hd.mkdir(exist_ok=True)
+        stamp_ = time.strftime("%Y%m%d_%H%M%S")
+        for nm_ in ("report.md", "report.json"):
+            (hd / nm_.replace("report", f"report_{stamp_}")).write_bytes((od / nm_).read_bytes())
         if not quiet:
             print("\n".join(md[:8]))
             print(f"report → {od / 'report.md'}", file=sys.stderr)
