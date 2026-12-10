@@ -1,0 +1,428 @@
+#!/usr/bin/env python3
+"""Time-boxed, resumable sym run over a prioritized article set (the step before the full corpus).
+
+Article set, in priority order (validation first), cut to the time budget:
+  1. gold laws: every article of 개인정보 보호법, its 시행령, 국가배상법 (gold/ir.jsonl → scored)
+  2. the six base codes (헌법·민법·형법·상법·민사소송법·형사소송법): their most-cited articles (--per-base)
+  3. hub laws by law-level in-citations (law_edges.csv): each law's most-cited articles (--per-hub)
+Input per article: the article packet + norm slots (lawlean/slots.py) + rule decomposition hints
+(lawlean/decompose.py: one clause per predicate with actor/target/recipient/cond/modality, and
+delegation/sanction/mutatis/definition flags → those slots are to be skipped) + a lexicon: symbols this law
+(or its parent law) already has, and base-vocabulary terms (vocab/base_terms.resolved.jsonl) that occur in the text.
+Each answer is parsed and emitted to Lean (lawlean/symir.py); on error the model is re-asked with the error.
+Laws run in parallel; a law's lexicon grows as its articles are accepted (merge under a per-law lock).
+
+  python3 scripts/13_sym_run.py --out out --plan-only               # show the set and the expected hours
+  LAWLEAN_MODEL=qwen4:35b-a3b python3 scripts/13_sym_run.py --out out --hours 6 --workers 8
+  (same command again resumes: finished articles are skipped; --hours counts from this start)
+Writes out/sym_run/<name>/: plan.tsv, answers.jsonl (every try), lean/<law group>.lean + .json, report.md
+(accept rate, tries, tokens, throughput, gold scores: slot alignment, norm kind, skip kind), run_<stamp>.log.
+  cd lean && for f in ../out/sym_run/<name>/lean/*.lean; do lake env lean $f; done
+시간 예산 안에서 우선순위 조문 집합에 기호 IR 을 돌린다. 같은 명령으로 이어서 실행된다.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import datetime as dt
+import importlib.util
+import json
+import re
+import sys
+import threading
+import time
+from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from lawlean import log  # noqa: E402
+from lawlean import slots as slots_mod  # noqa: E402
+from lawlean.decompose import decompose  # noqa: E402
+from lawlean.store import Store  # noqa: E402
+from lawlean.symir import CORE_ROLES, SymError, to_lean  # noqa: E402
+
+_spec = importlib.util.spec_from_file_location("sym_trial", ROOT / "scripts" / "sym_trial.py")
+trial = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(trial)  # type: ignore[union-attr]
+
+GOLD_LAWS = ["L011357", "L011468", "L001242"]
+BASE_CODES = ["L001444", "L001706", "L001692", "L001702", "L001700", "L001671"]
+PIPA_LEX = ROOT / "sym" / "examples" / "L011357.sym.json"
+BASE_VOCAB = ROOT / "vocab" / "base_terms.resolved.jsonl"
+SKIP_FLAGS = {"delegation": "delegation", "sanction": "sanction", "mutatis": "mutatis", "definition": "definition",
+              "deeming": "deeming"}
+
+
+# ---------------------------------------------------------------- plan
+def article_citations(out: Path) -> tuple[Counter, dict]:
+    """(article uid → number of distinct other laws citing it, law → set of its cited articles)."""
+    by_art: dict[str, set] = defaultdict(set)
+    for ln in log.lines(out / "edges.jsonl", desc="edges"):
+        e = json.loads(ln)
+        if e.get("kind") != "ref" or not e.get("dst"):
+            continue
+        m = re.match(r"(L\d+\.A\d+(?:_\d+)?)", e["dst"])
+        if m and not e["src"].startswith(e["dst"].split(".")[0] + "."):
+            by_art[m.group(1)].add(e["src"].split(".")[0])
+    c = Counter({k: len(v) for k, v in by_art.items()})
+    per_law: dict[str, list] = defaultdict(list)
+    for k, n in c.most_common():
+        per_law[k.split(".")[0]].append(k)
+    return c, per_law
+
+
+def law_ranking(out: Path) -> list[str]:
+    citing: dict[str, set] = defaultdict(set)
+    with (out / "law_edges.csv").open(encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            if r["type"] == "ref" and r["source"] != r["target"]:
+                citing[r["target"]].add(r["source"])
+    return sorted(citing, key=lambda x: -len(citing[x]))
+
+
+def make_plan(store: Store, out: Path, n_max: int, per_base: int, per_hub: int) -> list[tuple[str, str, str]]:
+    """[(article uid, law uid, group)] in priority order."""
+    _, per_law = article_citations(out)
+    plan, seen = [], set()
+
+    def add(k, law, g):
+        if k not in seen:
+            seen.add(k)
+            plan.append((k, law, g))
+    for law in GOLD_LAWS:
+        if law in store.laws:
+            for k, art in store.articles(law):
+                if not art.get("deleted"):
+                    add(k, law, "gold")
+    for law in BASE_CODES:
+        if law in store.laws:
+            arts = dict(store.articles(law))
+            for k in [k for k in per_law.get(law, []) if k in arts and not arts[k].get("deleted")][:per_base]:
+                add(k, law, "base")
+    for law in law_ranking(out):
+        if len(plan) >= n_max:
+            break
+        if law in GOLD_LAWS or law in BASE_CODES or law not in store.laws:
+            continue
+        try:
+            arts = dict(store.articles(law))
+        except FileNotFoundError:
+            continue
+        for k in [k for k in per_law.get(law, []) if k in arts and not arts[k].get("deleted")][:per_hub]:
+            add(k, law, "hub")
+    return plan[:n_max]
+
+
+# ---------------------------------------------------------------- lexicon
+def load_base_vocab() -> list[dict]:
+    if not BASE_VOCAB.exists():
+        return []
+    out = []
+    for ln in BASE_VOCAB.open(encoding="utf-8"):
+        r = json.loads(ln)
+        out.append({"name": r["name"], "arity": 1 if r.get("sig") == "P" else 2, "kind": "prim",
+                    "src": r.get("src") or "", "gloss": r.get("gloss") or r.get("surface", ""),
+                    "_surface": (r.get("surface") or r["name"]).replace(" ", ""), "_base": True})
+    return out
+
+
+def hints(art: dict) -> tuple[str, set]:
+    """Rule decomposition of every unit of the article → text block, and the units whose slots should be skipped."""
+    lines, skip_units = [], set()
+    def texts(n):
+        yield n.get("text") or ""
+        for c in n.get("children") or []:
+            yield from texts(c)
+    for t in texts(art):
+        for s in slots_mod.sentences(t):
+            for c in decompose(s):
+                f = c["frame"]
+                flags = [SKIP_FLAGS[k] for k in SKIP_FLAGS if f.get(k)]
+                bits = [f"술어={c['pred'] or '?'}", f"양태={c['mod']}"]
+                for k, lab in (("actor", "주체"), ("target", "대상"), ("recipient", "상대"), ("means", "수단"),
+                               ("cond", "조건"), ("exc", "예외"), ("deadline", "기한"), ("threshold", "수량"),
+                               ("refs", "참조")):
+                    v = f.get(k)
+                    if v:
+                        bits.append(f"{lab}={v if isinstance(v, str) else '/'.join(map(str, v))}"[:80])
+                if f.get("actor_kind") == "any_of":
+                    bits.append("주체=선택적(any_of): 각자 또는 한 명? note 에 적을 것")
+                if flags:
+                    bits.append("규칙판정=" + ",".join(flags))
+                lines.append(f"- {c['text'][:90]} :: " + "; ".join(bits))
+    return "\n".join(lines[:40]), skip_units
+
+
+def lexicon_for(vocab: list[dict], base: list[dict], text: str, limit: int = 220) -> list[dict]:
+    """Symbols to show: the law's own (all if few; else those named in the text + most recent) + base terms in the text."""
+    t = re.sub(r"\s", "", text)
+    own = vocab if len(vocab) <= limit else (
+        [v for v in vocab if v["name"] in t] + [v for v in vocab[-(limit // 2):] if v["name"] not in t])
+    names = {v["name"] for v in own}
+    extra = [b for b in base if b["_surface"] in t and b["name"] not in names][:60]
+    return own + extra
+
+
+# ---------------------------------------------------------------- gold scoring
+SKIPS = {"delegation", "sanction", "deeming", "definition", "mutatis"}
+
+
+def gold_scores(gold: dict, accepted_rows: list[dict]) -> dict:
+    n = slot_ok = kind_ok = skip_ok = skip_n = norm_n = 0
+    for r in accepted_rows:
+        g = gold.get(r["key"])
+        if not g:
+            continue
+        n += 1
+        gn = {x["slot"]: x for x in (g.get("ir") or {}).get("norms", [])}
+        an = {x.get("slot"): x for x in r["answer"].get("norms", []) if isinstance(x, dict)}
+        slot_ok += int(set(gn) == set(an))
+        for s, x in gn.items():
+            a = an.get(s)
+            if not a:
+                continue
+            gk = x.get("kind", "")
+            if gk in SKIPS or a.get("skip"):
+                skip_n += 1
+                skip_ok += int(a.get("skip") == gk)
+            else:
+                norm_n += 1
+                kind_ok += int(a.get("kind") == gk)
+    return {"articles": n, "slots_aligned": slot_ok / max(1, n), "norm_kind": kind_ok / max(1, norm_n),
+            "skip_kind": skip_ok / max(1, skip_n), "norms": norm_n, "skips": skip_n}
+
+
+# ---------------------------------------------------------------- run
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--name", default="run6h")
+    ap.add_argument("--hours", type=float, default=6.0, help="이 시간이 지나면 새 조문을 시작하지 않음")
+    ap.add_argument("--rate", type=float, default=2.5, help="계획용 처리량 가정 (조문/분, 재시도 포함)")
+    ap.add_argument("--max-articles", type=int, default=0, help="0 이면 hours×60×rate")
+    ap.add_argument("--per-base", type=int, default=60, help="기본 6법 각각에서 가져올 피인용 상위 조문 수")
+    ap.add_argument("--per-hub", type=int, default=8, help="허브 법령 각각에서 가져올 피인용 상위 조문 수")
+    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--retries", type=int, default=2)
+    ap.add_argument("--think", choices=["on", "off"], default="off")
+    ap.add_argument("--plan-only", action="store_true")
+    ap.add_argument("--host"); ap.add_argument("--model"); ap.add_argument("--backend", choices=["ollama", "openai"])
+    log.add_args(ap)
+    a = ap.parse_args()
+    log.setup(a)
+    od = a.out / "sym_run" / a.name
+    od.mkdir(parents=True, exist_ok=True)
+    stamp = dt.datetime.now().strftime("%Y%m%d_%H%M%S")
+    if not a.plan_only:
+        log.tee_to(od / f"run_{stamp}.log")
+    store = Store(a.out)
+    n_max = a.max_articles or int(a.hours * 60 * a.rate)
+    plan_p = od / "plan.tsv"
+    if plan_p.exists():
+        plan = [tuple(ln.rstrip("\n").split("\t")) for ln in plan_p.open(encoding="utf-8")][1:]
+    else:
+        plan = make_plan(store, a.out, n_max, a.per_base, a.per_hub)
+        with plan_p.open("w", encoding="utf-8") as fh:
+            fh.write("article\tlaw\tgroup\n")
+            for row in plan:
+                fh.write("\t".join(row) + "\n")
+    grp = Counter(g for _, _, g in plan)
+    msg = (f"계획 {len(plan)}조문 ({', '.join(f'{k} {v}' for k, v in grp.items())}), 법령 {len({l for _, l, _ in plan})}개; "
+           f"{a.rate}조문/분이면 {len(plan) / a.rate / 60:.1f}시간 (상한 {a.hours}시간에서 멈춤)")
+    log.say(1, msg)
+    if a.plan_only:
+        print(msg)
+        return
+
+    from lawlean.ollama import Ollama, OllamaError, ctx_bucket, est_tokens
+    client = Ollama(a.host, a.model, backend=a.backend)
+    try:
+        client.ping()
+    except Exception as e:  # noqa: BLE001
+        sys.exit(f"연결 실패 {client.host}: {e!r}")
+    gold = {}
+    gp = ROOT / "gold" / "ir.jsonl"
+    if gp.exists():
+        for ln in gp.open(encoding="utf-8"):
+            r = json.loads(ln)
+            gold[r["key"]] = r.get("gold") or {}
+
+    # law → lexicon group (시행령 shares its parent law's lexicon)
+    parent = {}
+    with (a.out / "law_nodes.csv").open(encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            parent[r["id"]] = r.get("parent") or ""
+    group_of = lambda law: parent.get(law) or law  # noqa: E731
+    base_vocab = load_base_vocab()
+    pipa = json.loads(PIPA_LEX.read_text(encoding="utf-8")) if PIPA_LEX.exists() else {"vocab": []}
+    state: dict[str, dict] = defaultdict(lambda: {"vocab": [], "norms": [], "sanctions": [], "deemings": [], "laws": set()})
+    state["L011357"]["vocab"] = list(pipa["vocab"])
+    locks: dict[str, threading.Lock] = defaultdict(threading.Lock)
+    done: set = set()
+    rows_ok: list[dict] = []
+    ans_p = od / "answers.jsonl"
+    if ans_p.exists():                       # resume: replay accepted answers into the lexicon state
+        for ln in ans_p.open(encoding="utf-8"):
+            r = json.loads(ln)
+            if r.get("final"):
+                done.add(r["key"])
+            if r.get("ok"):
+                st = state[group_of(r["law"])]
+                part = r["part"]
+                st["vocab"] += part["vocab"]
+                st["norms"] += part["norms"]
+                st["sanctions"] += part["sanctions"]
+                st["deemings"] += part["deemings"]
+                st["laws"].add(r["law"])
+                rows_ok.append(r)
+        log.say(1, f"이어서: 끝난 조문 {len(done)}개 (수락 {len(rows_ok)})")
+    todo = [(k, law, g) for k, law, g in plan if k not in done]
+    system = (trial.batch.PROMPTS / "system_base.md").read_text(encoding="utf-8")
+    tmpl = (trial.batch.PROMPTS / "task_sym.md").read_text(encoding="utf-8")
+    deadline = time.time() + a.hours * 3600
+    wlock = threading.Lock()
+    fh = ans_p.open("a", encoding="utf-8")
+    arts_cache: dict[str, dict] = {}
+    t_start = time.time()
+    counts = Counter()
+
+    def arts_of(law):
+        with wlock:
+            if law not in arts_cache:
+                arts_cache[law] = dict(store.articles(law))
+            return arts_cache[law]
+
+    def write(row):
+        with wlock:
+            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+            fh.flush()
+
+    def one(key, law, g):
+        if time.time() > deadline:
+            return "late"
+        art = arts_of(law)[key]
+        sl = slots_mod.article_slots(store.base(law), art)
+        if not sl:
+            write({"key": key, "law": law, "final": True, "ok": False, "empty": True})
+            return "empty"
+        gk = group_of(law)
+        st = state[gk]
+        hint, _ = hints(art)
+        packet = store.article_packet(law, key, art) + "\n" + slots_mod.render(sl) + \
+            "\n[규칙 분해 힌트 — 술어마다 한 절. 규칙판정이 붙은 슬롯은 skip 으로]\n" + hint
+        note = ""
+        for attempt in range(a.retries + 1):
+            with locks[gk]:
+                lex = lexicon_for(st["vocab"], base_vocab, art.get("text", "") + json.dumps(art.get("children", []), ensure_ascii=False))
+            user = tmpl.replace("{lexicon}", trial.lexicon_text(lex)).replace("{packet}", packet)
+            ctx = ctx_bucket(est_tokens(system + user) + 6000)
+            t0 = time.time()
+            try:
+                ans, meta = client.chat_json(system, user + note, None, 0.0, 1, a.think == "on", ctx)
+            except OllamaError as e:
+                write({"key": key, "law": law, "try": attempt + 1, "errors": [f"요청 실패: {e}"], "final": attempt == a.retries})
+                continue
+            with locks[gk]:
+                known = {v["name"]: v["arity"] for v in st["vocab"]}
+                for b in lex:
+                    known.setdefault(b["name"], b["arity"])
+                # same name + same arity declared meanwhile (or a base term) → reuse silently
+                ans["vocab"] = [v for v in ans.get("vocab") or [] if not (isinstance(v, dict) and known.get(v.get("name")) == v.get("arity"))]
+                used_base = [b for b in lex if b.get("_base") and b["name"] not in {v["name"] for v in st["vocab"]}]
+                vocab_now = st["vocab"] + [{k: v for k, v in b.items() if not k.startswith("_")} for b in used_base]
+                doc, errs = trial.check(ans, key, sl, vocab_now, law, {"norms": st["norms"], "sanctions": st["sanctions"],
+                                                                       "deemings": st["deemings"]})
+                ok = not errs
+                part = None
+                if ok:
+                    ns, nd = len(st["sanctions"]), len(st["deemings"])
+                    part = {"vocab": [{k: v for k, v in b.items() if not k.startswith("_")} for b in used_base
+                                      if b["name"] in json.dumps(ans, ensure_ascii=False)] + doc["_new_vocab"],
+                            "norms": doc["_norms"], "sanctions": doc["sanctions"][ns:], "deemings": doc["deemings"][nd:]}
+                    st["vocab"] += part["vocab"]
+                    st["norms"] += part["norms"]
+                    st["sanctions"] += part["sanctions"]
+                    st["deemings"] += part["deemings"]
+                    st["laws"].add(law)
+            row = {"key": key, "law": law, "group": g, "try": attempt + 1, "ok": ok, "errors": errs, "answer": ans,
+                   "part": part, "sec": round(time.time() - t0, 1), "out_tok": meta.get("output_tokens"),
+                   "final": ok or attempt == a.retries}
+            write(row)
+            if ok:
+                with wlock:
+                    rows_ok.append(row)
+                return "ok"
+            note = ("\n\n[이전 답의 오류 — 고쳐서 전체를 다시 답할 것]\n- " + "\n- ".join(errs[:12]) +
+                    "\n[이전 답]\n" + json.dumps(ans, ensure_ascii=False)[:6000])
+        return "fail"
+
+    store.filter = {law for _, law, _ in plan}
+    store._load_graph()   # noqa: SLF001 — load once before the threads (lazy load is not thread-safe)
+    log.say(1, f"모델 {client.model}, 동시 {a.workers}, 남은 조문 {len(todo)}")
+    with ThreadPoolExecutor(a.workers) as ex:
+        futs = {ex.submit(one, *t): t for t in todo}
+        for i, f in enumerate(as_completed(futs), 1):
+            try:
+                r = f.result()
+            except Exception as e:  # noqa: BLE001
+                r = "error"
+                log.say(1, f"  {futs[f][0]}: 예외 {e!r}")
+                if log.VERBOSE >= 2 if hasattr(log, "VERBOSE") else False:
+                    import traceback
+                    traceback.print_exc()
+            counts[r] += 1
+            if i % 20 == 0 or i == len(todo):
+                el = (time.time() - t_start) / 60
+                n = counts["ok"] + counts["fail"]
+                log.say(1, f"  [{i}/{len(todo)}] 수락 {counts['ok']} 실패 {counts['fail']} 시간초과 {counts['late']} · "
+                           f"{n / max(el, 1e-6):.2f}조문/분 · {el:.0f}분")
+    fh.close()
+
+    # ---- Lean per law group + report
+    ld = od / "lean"
+    ld.mkdir(exist_ok=True)
+    lean_ok, lean_err, mods = 0, [], []
+    for gk, st in sorted(state.items()):
+        if not st["norms"] and not st["sanctions"]:
+            continue
+        doc = {"law": gk, "name": f"sym run {a.name}", "vocab": st["vocab"], "norms": st["norms"],
+               "sanctions": st["sanctions"], "deemings": st["deemings"]}
+        try:
+            text, _ = to_lean(doc, allow_dangling=True)
+            text = text.replace("namespace Lawlean.Sym.", "namespace Lawlean.SymRun.").replace("end Lawlean.Sym.", "end Lawlean.SymRun.")
+            (ld / f"{gk}.lean").write_text(text, encoding="utf-8")
+            (ld / f"{gk}.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
+            mods.append(gk)
+            lean_ok += 1
+        except (SymError, KeyError, TypeError, ValueError) as e:
+            lean_err.append(f"{gk}: {e}")
+    allrows = [json.loads(ln) for ln in ans_p.open(encoding="utf-8")]
+    finals = [r for r in allrows if r.get("final") and not r.get("empty")]
+    acc = [r for r in finals if r.get("ok")]
+    tries = Counter(r["try"] for r in acc)
+    gs = gold_scores(gold, acc)
+    by_g = defaultdict(lambda: [0, 0])
+    for r in finals:
+        by_g[r.get("group", "?")][0] += 1
+        by_g[r.get("group", "?")][1] += int(bool(r.get("ok")))
+    el = (time.time() - t_start) / 3600
+    md = [f"# sym run {a.name} ({stamp})", "",
+          f"- model `{client.model}`, think {a.think}, workers {a.workers}, 계획 {len(plan)}, 이번 실행 {sum(counts.values())} ({dict(counts)}), {el:.2f}시간",
+          f"- 수락 **{len(acc)}/{len(finals)}** ({len(acc) / max(1, len(finals)):.1%}); 시도별 " + ", ".join(f"{k}회 {v}" for k, v in sorted(tries.items())),
+          "- 묶음별 수락: " + ", ".join(f"{g} {o}/{n}" for g, (n, o) in by_g.items()),
+          f"- 정답지 비교 ({gs['articles']}조문): 슬롯 정렬 {gs['slots_aligned']:.2f}, 규범 kind {gs['norm_kind']:.2f} (n={gs['norms']}), "
+          f"skip 종류 {gs['skip_kind']:.2f} (n={gs['skips']})",
+          f"- 평균 출력 토큰 {sum((r.get('out_tok') or 0) for r in allrows) / max(1, len(allrows)):.0f}, 평균 {sum((r.get('sec') or 0) for r in allrows) / max(1, len(allrows)):.0f}초/요청",
+          f"- Lean: 법령 묶음 {lean_ok}개 → `{ld}` (`cd lean && lake env lean {ld.resolve()}/<법령>.lean`); 생성 실패 {len(lean_err)}",
+          ""] + [f"  - {x}" for x in lean_err[:20]] + ["", "## 실패 조문의 마지막 오류 (상위 40)", ""]
+    for r in [r for r in finals if not r.get("ok")][:40]:
+        md.append(f"- {r['key']}: " + "; ".join(r.get("errors") or [])[:160])
+    (od / "report.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    print("\n".join(md[:8]))
+    print(f"report → {od / 'report.md'}", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
