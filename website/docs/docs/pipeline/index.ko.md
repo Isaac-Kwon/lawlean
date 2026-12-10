@@ -1,6 +1,6 @@
 # 파이프라인 개요
 
-Lawlean 은 legalize-kr 계열의 네 코퍼스를 다룬다: **법령**(legalize-kr), **행정규칙**(admrule-kr), **자치법규**(ordinance-kr), **판례**(precedent-kr). 여기에 legalize-kr 의 git 이력에서 꺼낸 **법령 옛 판본**이 더해진다.
+Lawlean 은 legalize-kr 계열의 네 코퍼스를 다룹니다: **법령**(legalize-kr), **행정규칙**(admrule-kr), **자치법규**(ordinance-kr), **판례**(precedent-kr). 여기에 legalize-kr 의 git 이력에서 꺼낸 **법령 옛 판본**이 더해집니다.
 
 ## 단계
 
@@ -55,7 +55,7 @@ flowchart TD
 
 ## 한 번에 실행
 
-`scripts/run_all.sh` 가 전 과정을 무인으로, 끊겨도 이어서 돌린다: [시작하기](../getting-started.md#run-all). 규칙 단계만은 `scripts/run_rules.sh`, LLM 배치만은 `scripts/run_llm_all.sh`.
+`scripts/run_all.sh` 가 전 과정을 무인으로, 끊겨도 이어서 돌립니다: [시작하기](../getting-started.md#run-all). 규칙 단계만은 `scripts/run_rules.sh`, LLM 배치만은 `scripts/run_llm_all.sh`.
 
 ## 코드 구성
 
@@ -83,4 +83,4 @@ tests/      test_refs.py
 
 ## 출력 수준
 
-모든 스크립트: `-q` 조용히, 기본은 진행 막대(경과<남은 시간, 속도), `-v` 문서마다 한 줄, `-vv` 해석(참조 해소·LLM 결과)마다 한 줄, `-vvv` 프롬프트와 JSON 원문까지. 환경변수 `LAWLEAN_VERBOSE=0..4` 로도 지정한다.
+모든 스크립트: `-q` 조용히, 기본은 진행 막대(경과<남은 시간, 속도), `-v` 문서마다 한 줄, `-vv` 해석(참조 해소·LLM 결과)마다 한 줄, `-vvv` 프롬프트와 JSON 원문까지. 환경변수 `LAWLEAN_VERBOSE=0..4` 로도 지정합니다.
