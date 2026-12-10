@@ -36,17 +36,29 @@ class ClaudeError(OllamaError):
         self.meta = meta or {}
 
 
+def cache_writes(u: dict) -> tuple[int, int]:
+    """(5-minute, 1-hour) cache write tokens. The total cache_creation_input_tokens wins when the per-TTL
+    breakdown is missing or smaller (the remainder is counted as 1-hour, the TTL 13_sym_run uses)."""
+    cc = u.get("cache_creation") or {}
+    w5 = cc.get("ephemeral_5m_input_tokens") or 0
+    w1 = cc.get("ephemeral_1h_input_tokens") or 0
+    tot = u.get("cache_creation_input_tokens") or 0
+    if tot > w5 + w1:
+        if cc:
+            w1 += tot - w5 - w1
+        else:
+            w5 = tot
+    return w5, w1
+
+
 def cost(model: str, u: dict, batch: bool = False) -> float:
     pin, pout = PRICES.get(model, PRICES["claude-haiku-5-5"])
     inp = (u.get("input_tokens") or 0) + (u.get("cache_read_input_tokens") or 0) + \
         (u.get("cache_creation_input_tokens") or sum((u.get("cache_creation") or {}).values()))
     if model == "claude-haiku-5-5" and inp > 100_000:
         pin, pout = 0.50, 2.50
-    cc = u.get("cache_creation") or {}
-    if cc:     # split by TTL: 5-minute writes 1.25×, 1-hour writes 2×
-        write = CACHE_WRITE * (cc.get("ephemeral_5m_input_tokens") or 0) + 2.0 * (cc.get("ephemeral_1h_input_tokens") or 0)
-    else:
-        write = CACHE_WRITE * (u.get("cache_creation_input_tokens") or 0)
+    w5, w1 = cache_writes(u)     # split by TTL: 5-minute writes 1.25×, 1-hour writes 2×
+    write = CACHE_WRITE * w5 + 2.0 * w1
     c = ((u.get("input_tokens") or 0) + CACHE_READ * (u.get("cache_read_input_tokens") or 0) + write) * pin / 1e6 \
         + (u.get("output_tokens") or 0) * pout / 1e6
     return c * (0.5 if batch else 1.0)
