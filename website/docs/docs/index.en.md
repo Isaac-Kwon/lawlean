@@ -17,12 +17,12 @@ flowchart LR
   H -.error feedback.-> G
 ```
 
-## Key ideas
+## Design notes
 
-- **The LLM only gets what rules cannot solve.** IDs, structure, reference resolution and the scope of defined terms are all produced first by deterministic (reproducible) scripts. The LLM receives that result as an input *packet*, so when a local model gets something wrong, we can trace where it went wrong.
+- **The LLM only gets what rules leave over.** IDs, structure, reference resolution and the scope of defined terms are all produced first by deterministic (reproducible) scripts. The LLM receives that result as an input *packet*, so when a model gets something wrong, the stage where it went wrong can be traced.
 - **Every unit gets a stable ASCII ID.** `L011357.A15.P1` = Personal Information Protection Act, Article 15(1). The same ID is used as the Lean name, file name and DB key. → [ID scheme](ids.md)
-- **A two-layer design breaks the giant cycle between laws.** The cross-reference graph has a strongly connected component of 2,290 laws, so there is no import order at the level of whole laws. Splitting defined terms (vocabulary layer) from norms (norm layer) avoids the problem. → [Lean design](lean/index.md)
-- **Unknown stays unknown.** Open-textured concepts such as "justifiable grounds" (정당한 사유) or "without delay" (지체 없이) are never made concrete arbitrarily; they stay `opaque`, and court decisions narrow them as explicitly sourced *interpretations*, not as new rules. → [Open texture & case law](lean/open-texture.md)
+- **Two layers for the large cycle between laws.** The cross-reference graph has a strongly connected component of 2,290 laws, so there is no import order at the level of whole laws. Splitting defined terms (vocabulary layer) from norms (norm layer) works around this. → [Lean design](lean/index.md)
+- **Open-textured concepts stay open.** Concepts such as "justifiable grounds" (정당한 사유) or "without delay" (지체 없이) are not given an arbitrary concrete meaning; they stay `opaque`. Readings taken from court decisions are recorded separately as *interpretations* with their source, not as new rules. → [Open texture & case law](lean/open-texture.md)
 
 ## Statute corpus size (snapshot of 2026-12-09)
 

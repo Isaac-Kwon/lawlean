@@ -1,6 +1,6 @@
 # Law-specific problems
 
-Statutes are not just a pile of rules: they conflict and get resolved by meta-rules, change over time, borrow each other's provisions, deem and presume, delegate within limits, count periods in particular ways, and can be struck down by the Constitutional Court. This page covers how Lawlean handles each of these.
+Statutes are more than a list of rules: they conflict and get resolved by meta-rules, change over time, borrow each other's provisions, deem and presume, delegate within limits, count periods in particular ways, and can be struck down by the Constitutional Court. This page covers how Lawlean handles each of these.
 
 - Lean: `lean/Lawlean/Legal.lean` (drafted, not compiled yet)
 - Python: `lawlean/legal.py`, `scripts/03d_legal_checks.py`, `scripts/03e_temporal.py`, `scripts/06_conflicts.py`, `scripts/01c_ccourt.py`
