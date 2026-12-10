@@ -528,13 +528,17 @@ def _rounds(a, od, client, bs, save, submit, order, info, prep, make_user, judge
         items = sorted(cur["items"].items(), key=lambda kv: order.get(kv[1]["key"], 0))
         n_ok = n_bad = 0
         # rows already written for this round (a restart in the middle of validation): not judged twice
+        # rows carry bcid "<round>:<custom_id>"; rows from before that field only exist for round 0 (key, try 1)
         seen = {}
         ans_p = od / "answers.jsonl"
         if ans_p.exists():
             for ln in ans_p.open(encoding="utf-8"):
                 r = json.loads(ln)
-                if r.get("try") is not None:
-                    seen[(r["key"], r["try"])] = r
+                if r.get("bcid"):
+                    seen[r["bcid"]] = r
+                elif cur["round"] == 0 and r.get("try") == 1:
+                    seen.setdefault(f"0:legacy:{r['key']}", r)
+        bc = {it["key"]: f"{cur['round']}:{cid}" for cid, it in items}
         state, group_of = vctx["state"], vctx["group_of"]
         groups: dict = {}
         for cid, it in items:
@@ -542,7 +546,7 @@ def _rounds(a, od, client, bs, save, submit, order, info, prep, make_user, judge
             law, g = info[key]
             parsed, meta, err = got.get(cid, (None, {}, "missing"))
             last = attempt >= a.retries
-            old = seen.get((key, attempt + 1))
+            old = seen.get(bc[key]) or (seen.get(f"0:legacy:{key}") if cur["round"] == 0 and attempt == 0 else None)
             if old is not None and "요청 실패" not in " ".join(old.get("errors") or []):
                 if not old.get("ok") and not old.get("final"):
                     nxt.append((key, attempt + 1, "\n\n[이전 답의 오류 — 고쳐서 전체를 다시 답할 것]\n- " +
@@ -558,14 +562,15 @@ def _rounds(a, od, client, bs, save, submit, order, info, prep, make_user, judge
             elif err.startswith(("errored", "expired", "canceled", "missing")):
                 # request-level failure (overload, credit, expiry): never counts as a try and never final, so a
                 # later --resume picks it up again even after the 2 in-run resubmits
-                write({"key": key, "law": law, "try": attempt + 1, "errors": [f"요청 실패: {err}"], "final": False})
+                write({"key": key, "law": law, "try": attempt + 1, "errors": [f"요청 실패: {err}"], "final": False,
+                       "bcid": bc[key]})
                 if it["carries"] < 2:
                     nxt.append((key, attempt, "", it["carries"] + 1))
             else:
                 # refusal, truncated or non-JSON answer: counts as a failed try
                 fin = last or err.startswith("refusal")
                 write({"key": key, "law": law, "group": g, "try": attempt + 1, "ok": False, "errors": [err],
-                       "final": fin, "endpoint": meta.get("endpoint"), "model": meta.get("model")})
+                       "final": fin, "endpoint": meta.get("endpoint"), "model": meta.get("model"), "bcid": bc[key]})
                 if not fin:
                     nxt.append((key, attempt + 1, f"\n\n[이전 답의 오류 — JSON 하나만, 끝까지 답할 것]\n- {err[:300]}",
                                 it["carries"]))
@@ -587,6 +592,7 @@ def _rounds(a, od, client, bs, save, submit, order, info, prep, make_user, judge
         try:
             for gk, res, rows, st in it_:
                 for r in rows:
+                    r["bcid"] = bc.get(r["key"])
                     write(r)
                     if r.get("ok"):
                         vctx["rows_ok"].append(r)
