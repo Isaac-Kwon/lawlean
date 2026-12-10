@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Backfill tgt/obj (direct object, subject matter) for sym answers that were written without them.
+
+13_sym_run answers made before the prompt asked for tgt/obj keep their formulas; only the missing axes are
+asked here, one short request per article (slot, unit text, subject/act formulas, rule-detected object), with a
+constrained schema. Much cheaper than a rerun: the output is a few words per norm.
+13_sym_run 의 기존 답에 빠진 tgt·obj 만 조문당 짧은 요청으로 채운다 (재실행 불필요).
+
+  LAWLEAN_MODEL=qwen4:35b-a3b python3 scripts/14_sym_axes.py --out out --name run6h --workers 8
+Writes out/sym_run/<name>/answers_axes.jsonl (resumable; 13's report merges it) and answers_with_axes.jsonl
+(answers.jsonl with the axes filled in, for the review page). Usage log: out/sym_run/<name>/runlog/sym_axes_*.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from lawlean import log, runlog  # noqa: E402
+from lawlean.decompose import decompose  # noqa: E402
+from lawlean.ollama import Ollama, OllamaError  # noqa: E402
+from lawlean.slots import sentences  # noqa: E402
+from lawlean.store import Store  # noqa: E402
+
+OBJ = ["personal_data", "record", "body", "proceeding", "money", "measure", "right", "rule", "act"]
+SCHEMA = {"type": "object", "required": ["norms"], "properties": {"norms": {"type": "array", "items": {
+    "type": "object", "required": ["slot", "tgt", "tgt_class", "obj", "obj_class"],
+    "properties": {"slot": {"type": "string"}, "tgt": {"type": "string"}, "tgt_class": {"type": "string", "enum": OBJ + ["person"]},
+                   "obj": {"type": "string"}, "obj_class": {"type": "string", "enum": OBJ}}}}}}
+PROMPT = """## 작업: 규범마다 tgt·obj 채우기
+각 규범(슬롯)에 대해
+- `tgt` = 행위가 직접 닿는 것 (동사의 목적어, 원문 명사구 20자 이내), `tgt_class` = 아래 class 또는 person (행위가 사람에게 닿을 때)
+- `obj` = 이 규범이 규율하는 대상 (법의 정의어가 맞으면 그것: 개인정보, 분쟁조정, 과징금 …), `obj_class` = 아래 class
+class: personal_data 개인정보와 하위 유형 · record 문서·계획·방침·신청서·통지 내용·파일 · body 기관·위원회·직위 · proceeding 신청·사건·조정·소송·심의 · money 과징금·배상금·비용 · measure 감독·집행 처분 · right 권리·청구권 자체(동의 포함) · rule 법령·규정·적용 관계 · act 그 밖의 행위 자체
+위임 규범의 tgt 는 위임하는 내용. 슬롯 순서대로 하나씩, JSON 한 줄: {"norms":[{"slot":"N1","tgt":"…","tgt_class":"…","obj":"…","obj_class":"…"}]}
+
+### 규범
+"""
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--name", default="run6h")
+    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--host"); ap.add_argument("--model"); ap.add_argument("--backend", choices=["ollama", "openai"])
+    log.add_args(ap)
+    a = ap.parse_args()
+    log.setup(a)
+    od = a.out / "sym_run" / a.name
+    src = od / "answers.jsonl"
+    if not src.exists():
+        sys.exit(f"없음: {src} (13_sym_run 먼저)")
+    rows = [json.loads(ln) for ln in src.open(encoding="utf-8")]
+    acc = {r["key"]: r for r in rows if r.get("ok")}
+    dst = od / "answers_axes.jsonl"
+    done = {json.loads(ln)["key"] for ln in dst.open(encoding="utf-8")} if dst.exists() else set()
+    todo = []
+    for k, r in acc.items():
+        ns = [n for n in r["answer"].get("norms", []) if isinstance(n, dict) and not n.get("skip")]
+        if ns and k not in done and any(not (n.get("tgt") and n.get("obj")) for n in ns):
+            todo.append((k, r, ns))
+    log.say(1, f"수락 {len(acc)}조문 중 tgt/obj 빠진 조문 {len(todo)} (이미 보충 {len(done)})")
+    store = Store(a.out)
+    client = Ollama(a.host, a.model, backend=a.backend)
+    client.ping()
+    rl = runlog.start(od / "runlog", "sym_axes", client, a)
+    sys_p = (ROOT / "prompts" / "system_base.md").read_text(encoding="utf-8")
+    lock = threading.Lock()
+    fh = dst.open("a", encoding="utf-8")
+    srcs = {}
+    for k, r, ns in todo:
+        for n in (r.get("part") or {}).get("norms", []):
+            srcs[(k, n.get("slot"))] = n.get("src")
+
+    def one(k, r, ns):
+        runlog.set_context(law=r["law"], task="sym_axes")
+        lines = []
+        for n in ns:
+            unit = srcs.get((k, n["slot"])) or k
+            text = store.unit_text(unit) or ""
+            tg = sorted({t for s in sentences(text) for c in decompose(s) for t in c["frame"].get("target") or []})[:6]
+            lines.append(f"[{n['slot']}] {unit}: {text[:300]}\n  주체식: {n.get('subject', '')}\n  행위식: {str(n.get('act', ''))[:300]}"
+                         + (f"\n  규칙이 찾은 목적어 후보: {', '.join(tg)}" if tg else ""))
+        try:
+            ans, _ = client.chat_json(sys_p, PROMPT + "\n".join(lines), SCHEMA, 0.0, 2, False, None)
+        except OllamaError as e:
+            log.say(1, f"  {k}: 실패 {e}")
+            return False
+        want = {n["slot"] for n in ns}
+        got = [x for x in ans.get("norms") or [] if isinstance(x, dict) and x.get("slot") in want]
+        with lock:
+            fh.write(json.dumps({"key": k, "norms": got}, ensure_ascii=False) + "\n")
+            fh.flush()
+        return True
+
+    ok = 0
+    try:
+        with ThreadPoolExecutor(a.workers) as ex:
+            futs = [ex.submit(one, *t) for t in todo]
+            for i, f in enumerate(log.track(as_completed(futs), total=len(futs), desc="tgt/obj", unit="조문"), 1):
+                ok += int(bool(f.result()))
+    except KeyboardInterrupt:
+        print("\n중단 — 다시 실행하면 이어서", file=sys.stderr)
+    fh.close()
+    rl.finish()
+    ax = {}
+    for ln in dst.open(encoding="utf-8"):
+        r = json.loads(ln)
+        for n in r["norms"]:
+            ax[(r["key"], n["slot"])] = n
+    with (od / "answers_with_axes.jsonl").open("w", encoding="utf-8") as fo:
+        for r in rows:
+            if r.get("ok"):
+                for n in r["answer"].get("norms", []):
+                    b = ax.get((r["key"], n.get("slot"))) if isinstance(n, dict) else None
+                    if b:
+                        for f in ("tgt", "tgt_class", "obj", "obj_class"):
+                            n.setdefault(f, b.get(f))
+            fo.write(json.dumps(r, ensure_ascii=False) + "\n")
+    log.say(1, f"보충 {ok}/{len(todo)} → {dst}, {od / 'answers_with_axes.jsonl'}")
+
+
+if __name__ == "__main__":
+    main()

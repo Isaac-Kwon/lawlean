@@ -37,6 +37,8 @@ _spec = importlib.util.spec_from_file_location("batch", ROOT / "scripts" / "04_l
 batch = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(batch)  # type: ignore[union-attr]
 
+OBJ_CLASSES = ("personal_data", "record", "body", "proceeding", "money", "measure", "right", "rule", "act")
+TGT_CLASSES = OBJ_CLASSES + ("person",)
 SKIP_KINDS = {"delegation", "sanction", "deeming", "definition", "mutatis"}
 
 
@@ -83,6 +85,11 @@ def check(ans: dict, art_uid: str, slots: list[dict], vocab: list[dict], law: st
         miss = [f for f in ("kind", "vars", "subject", "cond", "act") if not n.get(f)]
         if miss:
             errs.append(f"{n.get('slot')}: {', '.join(miss)} 없음 (위임·벌칙 등이면 skip 으로 표시)")
+            continue
+        bad_ax = [f for f in ("tgt", "obj") if not n.get(f)] + \
+            [f for f, ok in (("tgt_class", TGT_CLASSES), ("obj_class", OBJ_CLASSES)) if n.get(f) not in ok]
+        if bad_ax:
+            errs.append(f"{n.get('slot')}: {', '.join(bad_ax)} 없음/허용 밖 (tgt·obj 는 원문 명사구, class 는 목록 값)")
             continue
         if n["kind"] in SKIP_KINDS:
             errs.append(f"{n.get('slot')}: kind={n['kind']} 는 norms 가 아니라 skip + vocab/sanctions/deemings 로")

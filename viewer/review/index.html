@@ -623,7 +623,7 @@ function viewFiles(log = []) {
       <li><b>Gold</b> (정답): <code>gold/ir.compact.jsonl</code> (the source for ir + classify), <code>gold/ir.jsonl</code> (gives the slot → unit map; also exported patched), <code>gold/classify.jsonl</code>, <code>gold/refcheck.jsonl</code>.</li>
       <li><b>Model outputs</b> (모델 출력, any number): <code>gold/baselines/&lt;model&gt;/*.jsonl</code>, <code>OUT/bench/raw_*/*.jsonl</code>, <code>OUT/llm/&lt;task&gt;/*.jsonl</code> — rows with <code>key</code> + <code>result</code>.</li>
       <li><b>Article text</b> (본문, optional but needed for slot highlighting): <code>OUT/units.jsonl</code> (streamed; only the gold articles are kept) or a small extract from <code>viewer/review/extract_units.py</code>. Load the gold file first.</li>
-      <li><b>Sym answers</b> (기호 IR 답, no gold needed): <code>OUT/sym_run/&lt;name&gt;/answers.jsonl</code> from 13_sym_run. Load it with <code>OUT/units.jsonl</code> and open <b>Browse answers</b>. Any model output file above works the same way without gold.</li>
+      <li><b>Sym answers</b> (기호 IR 답, no gold needed): <code>OUT/sym_run/&lt;name&gt;/answers.jsonl</code> from 13_sym_run (or <code>answers_with_axes.jsonl</code> after 14_sym_axes, with tgt/obj). Load it with <code>OUT/units.jsonl</code> and open <b>Browse answers</b>. Any model output file above works the same way without gold.</li>
       <li><b>Implicit-term candidates</b> (정의 후보, optional): <code>OUT/implicit_terms.jsonl</code> from stage 03g. Terms an article uses without defining, with possible definitions in other laws. Shown under the text as candidates only, never as references. Load the gold file first.</li>
       <li><b>Conventions</b> (라벨 규칙, optional): <code>gold/README.md</code>. A built-in copy is used otherwise.</li>
     </ul>
@@ -755,6 +755,8 @@ function symHtml(m, e, key) {
         n.subject ? `<div><span class="fl">subject 주체</span> ${F(n.subject)}</div>` : '',
         n.cond ? `<div><span class="fl">cond 조건</span> ${F(n.cond)}</div>` : '',
         n.act ? `<div><span class="fl">act 행위</span> ${F(n.act)}</div>` : '',
+        (n.tgt || n.tgt_class) ? `<div><span class="fl">tgt 대상</span> ${esc(n.tgt || '')} ${n.tgt_class ? `<span class="badge">${esc(clsLabel(OBJ_CLASSES, n.tgt_class))}</span>` : ''}</div>` : '',
+        (n.obj || n.obj_class) ? `<div><span class="fl">obj 규율대상</span> ${esc(n.obj || '')} ${n.obj_class ? `<span class="badge">${esc(clsLabel(OBJ_CLASSES, n.obj_class))}</span>` : ''}</div>` : '',
         n.exempt ? `<div><span class="fl">exempt 면제</span> ${F(n.exempt)}</div>` : '',
         n.alt ? `<div><span class="fl">alt 대체이행</span> ${F(n.alt)}</div>` : '',
         n.axes?.role ? `<div><span class="fl">axes 축</span> ${roleBadge(normAxes({ role: n.axes.role, r2: n.axes.r2, rs: n.axes.rs, to: n.axes.to, to_class: n.axes.to_class, obj: n.axes.tgt ?? n.axes.obj, obj_class: n.axes.tgt_class ?? n.axes.obj_class }))} ${n.axes.to_class ? `<span class="badge">${esc(clsLabel(TO_CLASSES, n.axes.to_class))}</span>` : ''} ${(n.axes.tgt ?? n.axes.obj) ? esc(n.axes.tgt ?? n.axes.obj) : ''} ${(n.axes.tgt_class ?? n.axes.obj_class) ? `<span class="badge">${esc(clsLabel(OBJ_CLASSES, n.axes.tgt_class ?? n.axes.obj_class))}</span>` : ''}</div>` : '',

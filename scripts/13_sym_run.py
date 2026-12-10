@@ -173,15 +173,34 @@ def lexicon_for(vocab: list[dict], base: list[dict], text: str, limit: int = 220
 SKIPS = {"delegation", "sanction", "deeming", "definition", "mutatis"}
 
 
-def gold_scores(gold: dict, accepted_rows: list[dict]) -> dict:
+def load_axes(od: Path) -> dict:
+    """Backfilled tgt/obj per (article, slot) from 14_sym_axes.py (answers_axes.jsonl), if any."""
+    p = od / "answers_axes.jsonl"
+    ax = {}
+    if p.exists():
+        for ln in p.open(encoding="utf-8"):
+            r = json.loads(ln)
+            for n in r.get("norms") or []:
+                ax[(r["key"], n.get("slot"))] = n
+    return ax
+
+
+def with_axes(norm: dict, key: str, ax: dict) -> dict:
+    b = ax.get((key, norm.get("slot")))
+    return {**{k: b[k] for k in ("tgt", "tgt_class", "obj", "obj_class") if b and b.get(k)}, **{k: v for k, v in norm.items() if v}} if b else norm
+
+
+def gold_scores(gold: dict, accepted_rows: list[dict], ax: dict | None = None) -> dict:
+    ax = ax or {}
     n = slot_ok = kind_ok = skip_ok = skip_n = norm_n = 0
+    tc = oc = has_t = has_o = 0
     for r in accepted_rows:
         g = gold.get(r["key"])
         if not g:
             continue
         n += 1
         gn = {x["slot"]: x for x in (g.get("ir") or {}).get("norms", [])}
-        an = {x.get("slot"): x for x in r["answer"].get("norms", []) if isinstance(x, dict)}
+        an = {x.get("slot"): with_axes(x, r["key"], ax) for x in r["answer"].get("norms", []) if isinstance(x, dict)}
         slot_ok += int(set(gn) == set(an))
         for s, x in gn.items():
             a = an.get(s)
@@ -194,8 +213,13 @@ def gold_scores(gold: dict, accepted_rows: list[dict]) -> dict:
             else:
                 norm_n += 1
                 kind_ok += int(a.get("kind") == gk)
+                has_t += int(bool(a.get("tgt_class")))
+                has_o += int(bool(a.get("obj_class")))
+                tc += int(bool(a.get("tgt_class")) and a.get("tgt_class") == x.get("target_class"))
+                oc += int(bool(a.get("obj_class")) and a.get("obj_class") == x.get("object_class"))
     return {"articles": n, "slots_aligned": slot_ok / max(1, n), "norm_kind": kind_ok / max(1, norm_n),
-            "skip_kind": skip_ok / max(1, skip_n), "norms": norm_n, "skips": skip_n}
+            "skip_kind": skip_ok / max(1, skip_n), "norms": norm_n, "skips": skip_n,
+            "tgt_class": tc / max(1, has_t), "obj_class": oc / max(1, has_o), "tgt_n": has_t, "obj_n": has_o}
 
 
 # ---------------------------------------------------------------- run
@@ -399,7 +423,11 @@ def main() -> None:
         finals = [r for r in allrows if r.get("final") and not r.get("empty")]
         acc = [r for r in finals if r.get("ok")]
         tries = Counter(r["try"] for r in acc)
-        gs = gold_scores(gold, acc)
+        axes = load_axes(od)
+        gs = gold_scores(gold, acc, axes)
+        nn = [with_axes(x, r["key"], axes) for r in acc for x in r["answer"].get("norms", []) if isinstance(x, dict) and not x.get("skip")]
+        fill_t = sum(1 for x in nn if x.get("tgt")) / max(1, len(nn))
+        fill_o = sum(1 for x in nn if x.get("obj")) / max(1, len(nn))
         by_g = defaultdict(lambda: [0, 0])
         for r in finals:
             by_g[r.get("group", "?")][0] += 1
@@ -410,7 +438,8 @@ def main() -> None:
               f"- 수락 **{len(acc)}/{len(finals)}** ({len(acc) / max(1, len(finals)):.1%}); 시도별 " + ", ".join(f"{k}회 {v}" for k, v in sorted(tries.items())),
               "- 묶음별 수락: " + ", ".join(f"{g} {o}/{n}" for g, (n, o) in by_g.items()),
               f"- 정답지 비교 ({gs['articles']}조문): 슬롯 정렬 {gs['slots_aligned']:.2f}, 규범 kind {gs['norm_kind']:.2f} (n={gs['norms']}), "
-              f"skip 종류 {gs['skip_kind']:.2f} (n={gs['skips']})",
+              f"skip 종류 {gs['skip_kind']:.2f} (n={gs['skips']}), tgt_class {gs['tgt_class']:.2f} (n={gs['tgt_n']}), obj_class {gs['obj_class']:.2f} (n={gs['obj_n']})",
+              f"- tgt·obj 채움 (규범 {len(nn)}개, 14_sym_axes 보충 포함): tgt {fill_t:.0%}, obj {fill_o:.0%}",
               f"- 평균 출력 토큰 {sum((r.get('out_tok') or 0) for r in allrows) / max(1, len(allrows)):.0f}, 평균 {sum((r.get('sec') or 0) for r in allrows) / max(1, len(allrows)):.0f}초/요청",
               f"- Lean: 법령 묶음 {lean_ok}개 → `{ld}` (`cd lean && lake env lean {ld.resolve()}/<법령>.lean`); 생성 실패 {len(lean_err)}",
               ""] + [f"  - {x}" for x in lean_err[:20]] + ["", "## 실패 조문의 마지막 오류 (상위 40)", ""]

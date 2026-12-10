@@ -5,7 +5,9 @@
 ### 출력 (JSON 한 줄)
 `{"vocab":[…], "norms":[…], "sanctions":[…], "deemings":[…]}` — 해당 없는 배열은 `[]`.
 
-- `norms`: 슬롯마다 정확히 하나, 같은 순서. `{"slot":"N1","kind":…,"vars":["x",…],"subject":식,"cond":식,"act":식}` + 선택 `"exempt":식` `"alt":식` `"note":"…"`.
+- `norms`: 슬롯마다 정확히 하나, 같은 순서. `{"slot":"N1","kind":…,"vars":["x",…],"subject":식,"cond":식,"act":식,"tgt":"…","tgt_class":…,"obj":"…","obj_class":…}` + 선택 `"exempt":식` `"alt":식` `"note":"…"`.
+  - `tgt` = 행위가 직접 닿는 것 (동사의 목적어, 원문 명사구 20자 이내: "개인정보", "유출 사실", "정보주체"), `obj` = 이 규범이 규율하는 대상 (법의 정의어가 맞으면 그것: 개인정보, 개인정보파일, 분쟁조정, 과징금 …). 둘이 같아도 둘 다 쓴다. act 식의 `대상(e,·)`·`내용(e,·)` 이 가리키는 것이 보통 tgt 다.
+  - `tgt_class`·`obj_class`: personal_data 개인정보와 하위 유형 · record 문서·계획·방침·신청서·통지 내용·파일 · body 기관·위원회·직위 · proceeding 신청·사건·조정·소송·심의 · money 과징금·배상금·비용 · measure 감독·집행 처분 · right 권리·청구권 자체(동의 포함) · rule 법령·규정·적용 관계 · act 그 밖의 행위 자체. `tgt_class` 에만 person (행위가 사람에게 닿을 때: 위원을 위촉, 정보주체에게 알림의 상대가 아니라 목적어일 때).
   - `kind`: obligation · prohibition · permission · power · right · deeming · presumption · constitutive · declaration.
   - `vars[0]` = 수범자 x. 조건이 도입하고 행위가 다시 쓰는 개체(정보 i, 사건 k, 인지 사건 a …)를 뒤에 둔다.
   - 위임·벌칙·간주·정의·준용 슬롯은 norms 에 `{"slot":"N3","skip":"delegation|sanction|deeming|definition|mutatis"}` 로 표시하고, 내용은 vocab(`delegated`)·sanctions·deemings·vocab(`def`) 에 넣는다.
@@ -26,7 +28,7 @@
 
 ### 예 (제34조① 1호, 슬롯 N1)
 ```
-{"slot":"N1","kind":"obligation","vars":["x","i","k","a"],"subject":"개인정보처리자(x)","cond":"개인정보(i) ∧ 처리(x,i) ∧ 유출등(k,i) ∧ 인지(a) ∧ 행위자(a,x) ∧ 대상(a,k)","act":"∀ y. 정보주체(y,i) → ∃ e c. 알림(e) ∧ 행위자(e,x) ∧ 상대방(e,y) ∧ 내용(e,c) ∧ 유출항목(c,k) ∧ 지체없이(a,e)","alt":"통지불능사유(x,i) ∧ ∃ e. 통지갈음조치(e) ∧ 행위자(e,x)","note":"처리(x,i) 는 암묵적 결속"}
+{"slot":"N1","kind":"obligation","vars":["x","i","k","a"],"subject":"개인정보처리자(x)","cond":"개인정보(i) ∧ 처리(x,i) ∧ 유출등(k,i) ∧ 인지(a) ∧ 행위자(a,x) ∧ 대상(a,k)","act":"∀ y. 정보주체(y,i) → ∃ e c. 알림(e) ∧ 행위자(e,x) ∧ 상대방(e,y) ∧ 내용(e,c) ∧ 유출항목(c,k) ∧ 지체없이(a,e)","tgt":"유출 사실","tgt_class":"record","obj":"개인정보","obj_class":"personal_data","alt":"통지불능사유(x,i) ∧ ∃ e. 통지갈음조치(e) ∧ 행위자(e,x)","note":"처리(x,i) 는 암묵적 결속"}
 ```
 
 ### 어휘 목록 (이미 선언됨 — 이름(인자 수): 뜻)
