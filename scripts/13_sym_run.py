@@ -290,6 +290,22 @@ def recheck(a, od: Path, store: Store, state: dict, group_of, base_vocab: list, 
 
 # ---------------------------------------------------------------- Anthropic Message Batches
 _PREP_JOB: list = [None]
+_CAPTURE: list = [None]       # set in forked validation workers: write() collects rows instead of writing
+
+
+def _judge_group(job):
+    """Forked worker: validate one law group's answers in plan order (the lexicon grows within a group only, so
+    groups are independent). → (group, [(key, ok, note)], rows, final group state)."""
+    gk, entries = job
+    _CAPTURE[0] = []
+    out = []
+    for key, law, g, attempt, parsed, meta, last in entries:
+        art, sl, packet = _PREP_JOB[1](key, law)
+        user, lex = _PREP_JOB[2](art, law, packet)
+        ok, note = _PREP_JOB[3](key, law, g, sl, lex, parsed, meta, attempt, time.time(), last)
+        out.append((key, ok, note))
+    rows, _CAPTURE[0] = _CAPTURE[0], None
+    return gk, out, rows, _PREP_JOB[4][gk]
 
 
 def _child_init():
@@ -306,7 +322,7 @@ def _prep_job(job):
     return _PREP_JOB[0](job)
 
 
-def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, judge, write, intr, rl) -> None:
+def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, judge, write, intr, rl, vctx=None) -> None:
     """Rounds of Message Batches: round 0 = every remaining article; each later round = the articles whose
     answer failed validation, re-asked with the errors (up to --retries). State in batch_state.json, so the same
     command (--resume) picks up a submitted batch after a restart. Results are validated in plan order.
@@ -459,13 +475,18 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
         if not any(not r["collected"] for r in bs["rounds"]):
             if not submit([(k, 0, "", 0) for k, _, _ in todo], len(bs["rounds"])):
                 log.say(1, "제출한 요청 없음")
+                vctx["finish"]()
                 return
-        _rounds(a, od, client, bs, save, submit, order, info, prep, make_user, judge, write, intr, rl, view, dash)
+        _rounds(a, od, client, bs, save, submit, order, info, prep, make_user, judge, write, intr, rl, view, dash, vctx)
+        dash.update(note="Lean 파일과 보고서 쓰는 중 (법령 그룹별 .lean/.json, report.md)")
+        t0 = time.time()
+        vctx["finish"]()
+        log.say(1, f"Lean·보고서 끝 ({time.time() - t0:.0f}초)")
     finally:
         dash.stop()
 
 
-def _rounds(a, od, client, bs, save, submit, order, info, prep, make_user, judge, write, intr, rl, view, dash) -> None:
+def _rounds(a, od, client, bs, save, submit, order, info, prep, make_user, judge, write, intr, rl, view, dash, vctx) -> None:
     while True:
         cur = next((r for r in bs["rounds"] if not r["collected"]), None)
         if cur is None:
@@ -491,29 +512,43 @@ def _rounds(a, od, client, bs, save, submit, order, info, prep, make_user, judge
                 log.say(1, f"중단: 배치는 서버에서 계속 처리됨. 받으려면 같은 명령에 --resume --name {od.name}")
                 return
         got = {}
-        for b in cur["ids"]:
-            for cid, parsed, meta, err in client.results(b):
+        for bi, b in enumerate(cur["ids"], 1):
+            for cid, parsed, meta, err in client.results(b, raw_dir=od / "batches"):   # raw kept: batches/<id>.jsonl
                 got[cid] = (parsed, meta, err)
+                if len(got) % 500 == 0:
+                    dash.update(len(got), total=len(cur["items"]), ok=0, fail=0,
+                                note=f"{cur['round']}회차 결과 내려받는 중 · 배치 {bi}/{len(cur['ids'])}")
         nxt, spent = [], 0.0
         items = sorted(cur["items"].items(), key=lambda kv: order.get(kv[1]["key"], 0))
         n_ok = n_bad = 0
-        for j, (cid, it) in enumerate(items, 1):
-            dash.update(j, total=len(items), ok=n_ok, fail=n_bad, note=f"{cur['round']}회차 결과 검사 중 · ${spent:.2f}")
+        # rows already written for this round (a restart in the middle of validation): not judged twice
+        seen = {}
+        ans_p = od / "answers.jsonl"
+        if ans_p.exists():
+            for ln in ans_p.open(encoding="utf-8"):
+                r = json.loads(ln)
+                if r.get("try") is not None:
+                    seen[(r["key"], r["try"])] = r
+        state, group_of = vctx["state"], vctx["group_of"]
+        groups: dict = {}
+        for cid, it in items:
             key, attempt = it["key"], it["attempt"]
             law, g = info[key]
             parsed, meta, err = got.get(cid, (None, {}, "missing"))
+            last = attempt >= a.retries
+            old = seen.get((key, attempt + 1))
+            if old is not None and "요청 실패" not in " ".join(old.get("errors") or []):
+                if not old.get("ok") and not old.get("final"):
+                    nxt.append((key, attempt + 1, "\n\n[이전 답의 오류 — 고쳐서 전체를 다시 답할 것]\n- " +
+                                "\n- ".join((old.get("errors") or [])[:12]), it["carries"]))
+                n_ok += bool(old.get("ok"))
+                n_bad += not old.get("ok")
+                continue
             runlog.set_context(law=law, group=g, task="sym")
             runlog.record(meta, parsed is not None, attempt + 1, err)
             spent += meta.get("cost") or 0.0
-            last = attempt >= a.retries
             if parsed is not None:
-                art, sl, packet = prep(key, law)
-                user, lex = make_user(art, law, packet)
-                ok, note = judge(key, law, g, sl, lex, parsed, meta, attempt, time.time(), last)
-                n_ok += ok
-                n_bad += not ok
-                if not ok and not last:
-                    nxt.append((key, attempt + 1, note, it["carries"]))
+                groups.setdefault(group_of(law), []).append((key, law, g, attempt, parsed, meta, last))
             elif err.startswith(("errored", "expired", "canceled", "missing")) and it["carries"] < 2:
                 write({"key": key, "law": law, "try": attempt + 1, "errors": [f"요청 실패: {err}"], "final": False})
                 nxt.append((key, attempt, "", it["carries"] + 1))          # resubmit, the parse budget is kept
@@ -525,6 +560,45 @@ def _rounds(a, od, client, bs, save, submit, order, info, prep, make_user, judge
                 if not fin:
                     nxt.append((key, attempt + 1, f"\n\n[이전 답의 오류 — JSON 하나만, 끝까지 답할 것]\n- {err[:300]}",
                                 it["carries"]))
+        carry = {key: c["carries"] for c in cur["items"].values() for key in [c["key"]]}
+        total = sum(len(v) for v in groups.values())
+        _PREP_JOB[1:] = [prep, make_user, judge, state]
+        procs = a.prep_procs or os.cpu_count() or 1
+        ctx = None
+        if procs > 1 and total > 200 and len(groups) > 1:
+            import multiprocessing as mp
+            if "fork" in mp.get_all_start_methods():
+                ctx = mp.get_context("fork")
+        log.say(1, f"{cur['round']}회차 답 검사: {total:,}건, 법령 그룹 {len(groups):,}개, " +
+                   (f"프로세스 {procs}개" if ctx else "단일 프로세스") + " (Ctrl-C 해도 쓴 결과는 남고 --resume 이 이어서 검사)")
+        jobs = sorted(groups.items(), key=lambda kv: -len(kv[1]))           # biggest groups first
+        pool = ctx.Pool(procs, initializer=_child_init) if ctx else None
+        it_ = pool.imap_unordered(_judge_group, jobs) if pool else map(_judge_group, jobs)
+        done_n, t0 = 0, time.time()
+        try:
+            for gk, res, rows, st in it_:
+                for r in rows:
+                    write(r)
+                    if r.get("ok"):
+                        vctx["rows_ok"].append(r)
+                state[gk] = st
+                rmap = {r["key"]: r for r in rows}
+                for key, ok, note in res:
+                    n_ok += ok
+                    n_bad += not ok
+                    r = rmap.get(key)
+                    if not ok and r is not None and not r.get("final"):
+                        nxt.append((key, r["try"], note, carry.get(key, 0)))
+                done_n += len(res)
+                el = time.time() - t0
+                dash.update(done_n, total=total, ok=n_ok, fail=n_bad,
+                            note=f"{cur['round']}회차 결과 검사 중 · 남은 약 {el / max(1, done_n) * (total - done_n) / 60:.0f}분 · ${spent:.2f}")
+                if intr.stop.is_set():
+                    log.say(1, "중단: 검사 중 Ctrl-C → 여기까지 쓴 결과는 남음. --resume 이 나머지를 검사")
+                    return
+        finally:
+            if pool:
+                pool.terminate()
         dash.update(len(items), total=len(items), ok=n_ok, fail=n_bad, note=f"{cur['round']}회차 검사 끝 · ${spent:.2f}")
         cur["collected"] = True
         cur["spent_usd"] = round(spent, 4)
@@ -535,6 +609,7 @@ def _rounds(a, od, client, bs, save, submit, order, info, prep, make_user, judge
                    f"다음 회차 {len(nxt)}건")
         rl.write()
         if nxt and not intr.stop.is_set():
+            dash.update(0, total=len(nxt), ok=0, fail=0, note=f"{len(bs['rounds'])}회차 재시도 요청 만드는 중 ({len(nxt):,}건)")
             submit(nxt, len(bs["rounds"]))
 
 
@@ -708,6 +783,9 @@ def main() -> None:
             return arts_cache[law]
 
     def write(row):
+        if _CAPTURE[0] is not None:      # forked validation worker: rows go back to the parent
+            _CAPTURE[0].append(row)
+            return
         with wlock:
             fh.write(json.dumps(row, ensure_ascii=False) + "\n")
             fh.flush()
@@ -914,8 +992,9 @@ def main() -> None:
     if not is_batch and os.environ.get("LAWLEAN_BACKENDS") and not a.backends:
         log.say(1, "  참고: LAWLEAN_BACKENDS 환경변수의 풀로 돌고 있음. Haiku 배치는 --backend anthropic (또는 unset LAWLEAN_BACKENDS)")
     if is_batch:
-        run_batch(a, od, client, system, todo, plan, prep, make_user, judge, write, intr, rl)
-        write_report(lean=True)
+        run_batch(a, od, client, system, todo, plan, prep, make_user, judge, write, intr, rl,
+                  vctx={"state": state, "group_of": group_of, "rows_ok": rows_ok,
+                        "finish": lambda: write_report(lean=True)})
         rl.finish()
         fh.close()
         return

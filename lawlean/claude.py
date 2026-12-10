@@ -16,6 +16,7 @@ Cost per request is computed from usage (prices below; batch = half) and goes to
 from __future__ import annotations
 
 import json
+from pathlib import Path
 import os
 import re
 import time
@@ -71,6 +72,30 @@ def parse_message(msg: Any, model: str, batch: bool = False) -> tuple[dict, dict
         return json.loads(text), meta
     except json.JSONDecodeError as e:
         raise ClaudeError(f"JSONDecodeError: {e}: {text[:200]!r}", meta) from None
+
+
+def parse_result(r: dict, model: str) -> tuple[str, dict | None, dict, str]:
+    """One raw batch result line {custom_id, result: {type, message | error}} → (custom_id, parsed, meta, error)."""
+    res = r.get("result") or {}
+    t = res.get("type")
+    if t == "succeeded":
+        try:
+            parsed, meta = parse_message(res["message"], model, batch=True)
+            return r["custom_id"], parsed, meta, ""
+        except ClaudeError as e:
+            return r["custom_id"], None, e.meta, str(e)
+    if t == "errored":
+        err = (res.get("error") or {}).get("error") or res.get("error") or {}
+        return r["custom_id"], None, {}, f"errored {err.get('type')}: {err.get('message', '')}"
+    return r["custom_id"], None, {}, str(t)          # canceled / expired → resubmit
+
+
+def results_from_file(path, model: str):
+    """Yield parse_result() for every line of a saved raw batch result file."""
+    with Path(path).open(encoding="utf-8") as fh:
+        for ln in fh:
+            if ln.strip():
+                yield parse_result(json.loads(ln), model)
 
 
 class Claude:
@@ -166,18 +191,26 @@ class Claude:
         return {"id": b.id, "status": b.processing_status, "processing": c.processing, "succeeded": c.succeeded,
                 "errored": c.errored, "canceled": c.canceled, "expired": c.expired}
 
-    def results(self, batch_id: str):
-        """Yield (custom_id, parsed | None, meta, error) in any order."""
+    def download(self, batch_id: str, path) -> Path:
+        """Save the raw result lines of a batch (the API's JSONL, one {custom_id, result} per line, usage
+        included) to path. Written to a .part file and renamed when complete; an existing complete file is
+        never overwritten. Results stay downloadable for 29 days after the batch was created."""
+        path = Path(path)
+        if path.exists():
+            return path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        part = path.with_name(path.name + ".part")
+        with part.open("w", encoding="utf-8") as fh:
+            for r in self.client.messages.batches.results(batch_id):
+                fh.write(json.dumps(r.to_dict(), ensure_ascii=False) + "\n")
+        part.replace(path)
+        return path
+
+    def results(self, batch_id: str, raw_dir=None):
+        """Yield (custom_id, parsed | None, meta, error) in any order. With raw_dir the raw results are saved
+        first to raw_dir/<batch_id>.jsonl (kept for good) and parsed from that file."""
+        if raw_dir is not None:
+            yield from results_from_file(self.download(batch_id, Path(raw_dir) / f"{batch_id}.jsonl"), self.model)
+            return
         for r in self.client.messages.batches.results(batch_id):
-            res = r.result
-            if res.type == "succeeded":
-                try:
-                    parsed, meta = parse_message(res.message, self.model, batch=True)
-                    yield r.custom_id, parsed, meta, ""
-                except ClaudeError as e:
-                    yield r.custom_id, None, e.meta, str(e)
-            elif res.type == "errored":
-                err = res.error.error
-                yield r.custom_id, None, {}, f"errored {err.type}: {getattr(err, 'message', '')}"
-            else:
-                yield r.custom_id, None, {}, res.type          # canceled / expired → resubmit
+            yield parse_result(r.to_dict(), self.model)
