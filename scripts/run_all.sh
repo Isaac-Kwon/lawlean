@@ -32,6 +32,8 @@ mkdir -p "$D" "$O/logs" "$O/.done"
 LOG="$O/logs/run_all_$(date +%Y%m%d_%H%M%S).log"
 exec > >(tee -a "$LOG") 2>&1
 echo "== lawlean run_all  $(date)  data=$D out=$O"
+ND=$(ls "$O/.done" 2>/dev/null | wc -l)
+echo "== 완료 표시 $ND개 ($O/.done) — 표시된 단계는 건너뜀. 0개인데 이어서 돌리려던 거면 DATA/OUT 경로를 처음과 같게 주세요."
 
 NSTAGE=19; ISTAGE=0; T_ALL=$SECONDS
 stage() {  # stage 이름 명령…  — 성공하면 표시, 표시가 있으면 건너뜀
@@ -48,9 +50,13 @@ stage() {  # stage 이름 명령…  — 성공하면 표시, 표시가 있으�
 # 0. 원본
 clone() {  # clone 디렉터리 URL [--bare]
   local dir=$1 url=$2; shift 2
-  if [[ -d "$D/$dir" ]]; then
+  if [[ -d "$D/$dir" && ! -d "$D/$dir/.git" ]]; then
+    echo "-- $dir 있음 (git 아님) → 그대로 씀"; return 0
+  fi
+  if git -C "$D/$dir" rev-parse -q --verify HEAD >/dev/null 2>&1; then
     [[ -n "${UPDATE:-}" ]] && git -C "$D/$dir" fetch -q --depth 1 origin && git -C "$D/$dir" reset -q --hard FETCH_HEAD || true
   else
+    [[ -d "$D/$dir/.git" ]] && rm -rf "$D/$dir"   # 중간에 끊긴 clone 잔여물 (HEAD 없는 .git)
     echo "== clone $url → $dir"; git clone -q "$@" "$url" "$D/$dir"
   fi
 }
@@ -58,9 +64,19 @@ clone legalize-kr  https://github.com/legalize-kr/legalize-kr  --depth 1
 clone admrule-kr   https://github.com/legalize-kr/admrule-kr   --depth 1
 clone ordinance-kr https://github.com/legalize-kr/ordinance-kr --depth 1
 clone precedent-kr https://github.com/legalize-kr/precedent-kr --depth 1
-if [[ ! -d "$D/legalize-kr.git" ]]; then
-  echo "== clone legalize-kr 전체 이력 (옛 판본용, bare)"; git clone -q --bare https://github.com/legalize-kr/legalize-kr "$D/legalize-kr.git"
-elif [[ -n "${UPDATE:-}" ]]; then git -C "$D/legalize-kr.git" fetch -q origin '+refs/heads/*:refs/heads/*'; fi
+# 전체 이력(bare, 큼)은 02c·03e 직전에 받는다: 앞 단계가 이 다운로드에 막히지 않고, 끊겨도 fetch 로 이어 받음
+history() {
+  [[ -f "$O/.done/02c_precedent" && -f "$O/.done/03e_drift" && -z "${REDO:-}" ]] && return 0
+  if git -C "$D/legalize-kr.git" rev-parse -q --verify HEAD >/dev/null 2>&1; then
+    [[ -n "${UPDATE:-}" ]] && git -C "$D/legalize-kr.git" fetch -q origin '+refs/heads/*:refs/heads/*'
+    return 0
+  fi
+  if [[ -d "$D/legalize-kr.git" ]]; then
+    echo "== legalize-kr 전체 이력 이어 받기"; git -C "$D/legalize-kr.git" fetch -q origin '+refs/heads/*:refs/heads/*'
+  else
+    echo "== clone legalize-kr 전체 이력 (옛 판본용, bare)"; git clone -q --bare https://github.com/legalize-kr/legalize-kr "$D/legalize-kr.git"
+  fi
+}
 
 # 1~3. 규칙 기반
 stage 01_law        $PY scripts/01_enumerate.py --repo "$D/legalize-kr" --out "$O"
@@ -71,6 +87,7 @@ stage 02a_alias     $PY scripts/02a_alias_table.py --out "$O"
 stage 02_law        $PY scripts/02_build_graph.py --out "$O"
 stage 02b_admrule   $PY scripts/02b_ext_graph.py --out "$O" --corpus admrule
 stage 02b_ordinance $PY scripts/02b_ext_graph.py --out "$O" --corpus ordinance
+history
 stage 02c_precedent $PY scripts/02c_precedent_graph.py --out "$O" --history-git "$D/legalize-kr.git"
 stage 03_analyses   $PY scripts/03_analyses.py --out "$O"
 stage 03b_ext       $PY scripts/03b_ext_analyses.py --out "$O"
