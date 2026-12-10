@@ -790,7 +790,12 @@ def main() -> None:
             print(f"report → {od / 'report.md'}", file=sys.stderr)
 
     intr = interrupt.install()
-    if getattr(client, "backend", "") == "anthropic" and not a.sync:
+    is_batch = getattr(client, "backend", "") == "anthropic" and not a.sync
+    log.say(1, f"모드: {'Message Batches (한 회차 전부를 한 번에 제출)' if is_batch else f'동기 요청, 동시 {a.workers}개'} · "
+               f"클라이언트 {type(client).__name__} {getattr(client, 'backend', '')} {client.model}")
+    if not is_batch and os.environ.get("LAWLEAN_BACKENDS") and not a.backends:
+        log.say(1, "  참고: LAWLEAN_BACKENDS 환경변수의 풀로 돌고 있음. Haiku 배치는 --backend anthropic (또는 unset LAWLEAN_BACKENDS)")
+    if is_batch:
         run_batch(a, od, client, system, todo, plan, prep, make_user, judge, write, intr, rl)
         write_report(lean=True)
         rl.finish()

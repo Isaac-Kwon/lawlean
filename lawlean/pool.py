@@ -287,7 +287,8 @@ class Pool:
 def make_client(host: str | None = None, model: str | None = None, num_ctx: int | None = None,
                 backend: str | None = None, max_tokens: int | None = None, backends: str | None = None):
     """--backends FILE (or LAWLEAN_BACKENDS) → Pool, otherwise a single Ollama/openai/openrouter client."""
-    path = backends or os.environ.get("LAWLEAN_BACKENDS")
+    # an explicit --backend beats a LAWLEAN_BACKENDS left in the environment (only --backends FILE beats it)
+    path = backends or (None if backend else os.environ.get("LAWLEAN_BACKENDS"))
     if path:
         return Pool.from_file(path)
     if (backend or os.environ.get("LAWLEAN_BACKEND") or "").lower() == "anthropic":
