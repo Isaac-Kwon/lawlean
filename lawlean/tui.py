@@ -230,6 +230,17 @@ class Dash:
                    f"{s['rpm']:>6}{s['tps']:>7.1f}  " + fit(str(s.get("daily", "-")), 12) + (s.get("last_error") or ""))
             color = "\x1b[32m" if s["state"].startswith("작동") else "\x1b[33m" if s["state"].startswith(("쿨다운", "대기")) else "\x1b[31m"
             out.append(color + fit(row, cols) + "\x1b[0m")
+        wk = getattr(self, "workers", None)
+        if wk:
+            names = {"prep": "준비", "lex": "어휘 잠금", "req": "요청", "judge": "검사", "idle": "대기", "-": "-"}
+            out.append(fit("", cols))
+            out.append("\x1b[1m" + fit(fit("작업자", 14) + fit("단계", 10) + fit("경과", 9) + fit("조문", 22) + fit("시도", 5) + "정보", cols) + "\x1b[0m")
+            for w in wk():
+                sec = w.get("sec", 0)
+                row = (fit(w["name"].replace("ThreadPoolExecutor-", "w"), 14) + fit(names.get(w.get("phase"), w.get("phase", "")), 10)
+                       + fit(_hms(sec), 9) + fit(str(w.get("key", "")), 22) + fit(str((w.get("attempt") or 0) + 1), 5) + str(w.get("info", "")))
+                color = "\x1b[31m" if sec > 900 and w.get("phase") != "idle" else "\x1b[33m" if sec > 300 and w.get("phase") != "idle" else ""
+                out.append(color + fit(row, cols) + ("\x1b[0m" if color else ""))
         out.append(fit("── 로그 " + "─" * cols, cols))
         room = max(3, lines - len(out) - 1)
         with self.lock:

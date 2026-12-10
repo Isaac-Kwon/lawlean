@@ -624,6 +624,7 @@ def main() -> None:
     def one(key, law, g):
         if time.time() > deadline or stop.is_set():
             return "late"
+        phases.job(key)
         with phases.on("prep"):
             art, sl, packet = prep(key, law)
         if not sl:
@@ -634,6 +635,7 @@ def main() -> None:
         attempt, net_fail = -1, 0
         while attempt < a.retries:
             attempt += 1
+            phases.job(key, attempt)
             with phases.on("lex"):
                 user, lex = make_user(art, law, packet, note)
             ctx = a.num_ctx            # one value for the whole run: a num_ctx change makes Ollama reload the model
@@ -642,6 +644,7 @@ def main() -> None:
                        "errors": [f"too_long: 추정 {est_tokens(system + user)} 토큰 + 출력 4000 > --num-ctx {ctx}"]})
                 return "too_long"
             t0 = time.time()
+            phases.job(key, attempt, f"~{est_tokens(system + user):,} 토큰, ctx {ctx}")
             try:
                 with phases.on("req"):
                     ans, meta = client.chat_json(system, user, None, 0.0, 1, a.think == "on", ctx)
@@ -743,6 +746,7 @@ def main() -> None:
     from lawlean import tui
     dash = tui.start("13 sym_run", len(todo), client, intr, sub=f"{od}  workers {a.workers}")
     dash.extra = lambda: "작업자: " + phases.text()
+    dash.workers = phases.workers
     tr = watchdog.arm(od, 300)        # stacks → stall_traces.txt after 5 min without progress; kill -USR1 <pid> = now
     log.say(1, f"멈춤 진단: 5분간 진행이 없으면 스택을 {tr} 에 남김. 즉시: kill -USR1 {__import__('os').getpid()}")
     ex = ThreadPoolExecutor(a.workers)

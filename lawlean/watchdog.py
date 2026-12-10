@@ -24,6 +24,13 @@ class Phases:
     def __init__(self) -> None:
         self.c: collections.Counter = collections.Counter()
         self.lock = threading.Lock()
+        self.w: dict[str, dict] = {}       # thread name → {phase, key, try, since, info}
+
+    def job(self, key: str = "", attempt: int = 0, info: str = "") -> None:
+        """What this worker thread is working on (shown per worker in the TUI)."""
+        with self.lock:
+            st = self.w.setdefault(threading.current_thread().name, {"phase": "-", "since": time.time()})
+            st.update(key=key, attempt=attempt, info=info)
 
     def on(self, name: str):
         ph = self
@@ -32,11 +39,21 @@ class Phases:
             def __enter__(self):
                 with ph.lock:
                     ph.c[name] += 1
+                    st = ph.w.setdefault(threading.current_thread().name, {"key": "", "attempt": 0, "info": ""})
+                    st["phase"], st["since"] = name, time.time()
 
             def __exit__(self, *exc):
                 with ph.lock:
                     ph.c[name] -= 1
+                    st = ph.w.get(threading.current_thread().name)
+                    if st is not None:
+                        st["phase"], st["since"] = "idle", time.time()
         return _Ctx()
+
+    def workers(self) -> list[dict]:
+        now = time.time()
+        with self.lock:
+            return [dict(v, name=k, sec=now - v.get("since", now)) for k, v in sorted(self.w.items())]
 
     def snapshot(self) -> dict:
         with self.lock:
