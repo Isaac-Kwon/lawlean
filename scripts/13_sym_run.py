@@ -5,6 +5,8 @@ Article set, in priority order (validation first), cut to the time budget:
   1. gold laws: every article of 개인정보 보호법, its 시행령, 국가배상법 (gold/ir.jsonl → scored)
   2. the six base codes (헌법·민법·형법·상법·민사소송법·형사소송법): their most-cited articles (--per-base)
   3. hub laws by law-level in-citations (law_edges.csv): each law's most-cited articles (--per-hub)
+Needs only 01_enumerate + 02a + 02_build_graph output (run_all.sh stages 01_law/02a_alias/02_law); the rule
+decomposition runs inline and the base vocabulary ships in the repo (vocab/). Missing inputs are reported.
 Input per article: the article packet + norm slots (lawlean/slots.py) + rule decomposition hints
 (lawlean/decompose.py: one clause per predicate with actor/target/recipient/cond/modality, and
 delegation/sanction/mutatis/definition flags → those slots are to be skipped) + a lexicon: symbols this law
@@ -218,6 +220,13 @@ def main() -> None:
     stamp = dt.datetime.now().strftime("%Y%m%d_%H%M%S")
     if not a.plan_only:
         log.tee_to(od / f"run_{stamp}.log")
+    need = [("laws.jsonl", "01_enumerate.py"), ("parsed", "01_enumerate.py"), ("edges.jsonl", "02_build_graph.py"),
+            ("law_edges.csv", "02_build_graph.py"), ("law_nodes.csv", "02_build_graph.py")]
+    miss = [(f, step) for f, step in need if not (a.out / f).exists()]
+    if miss:
+        sys.exit("입력 없음: " + ", ".join(f"{a.out / f} ← scripts/{step}" for f, step in miss)
+                 + "\n먼저: python3 scripts/01_enumerate.py --repo data/legalize-kr --out OUT && "
+                   "python3 scripts/02a_alias_table.py --out OUT && python3 scripts/02_build_graph.py --out OUT")
     store = Store(a.out)
     n_max = a.max_articles or (int(a.hours * 60 * a.rate) if a.hours else 20000)
     plan_p = od / "plan.tsv"
