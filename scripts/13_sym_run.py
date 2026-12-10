@@ -228,7 +228,8 @@ def main() -> None:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--name", help="출력 디렉터리 별칭 (있으면 이어서). 없으면 새 시각 디렉터리 out/sym_run/YYYYMMDD_HHMMSS")
     ap.add_argument("--resume", action="store_true", help="가장 최근 실행을 이어서 (= --name latest)")
-    ap.add_argument("--retry-failed", action="store_true", help="이어서 할 때 실패로 끝난 조문도 다시 (파서·프롬프트 고친 뒤)")
+    ap.add_argument("--retry-failed", action="store_true", help="이어서 할 때 실패로 끝난 조문도 다시 (계획 순서대로, 새 조문과 함께)")
+    ap.add_argument("--only-failed", action="store_true", help="실패로 끝난 조문만 다시 돌리고 멈춤")
     ap.add_argument("--hours", type=float, default=0, help="이 시간이 지나면 새 조문을 시작하지 않음 (0 = 제한 없음, Ctrl-C 로 멈춤)")
     ap.add_argument("--rate", type=float, default=2.5, help="계획용 처리량 가정 (조문/분, 재시도 포함)")
     ap.add_argument("--max-articles", type=int, default=0, help="계획 조문 수. 0 이면 hours×60×rate, 시간 제한도 없으면 20000")
@@ -242,6 +243,8 @@ def main() -> None:
     log.add_args(ap)
     a = ap.parse_args()
     log.setup(a)
+    if a.only_failed:
+        a.retry_failed = True
     od = runlog.sym_run_dir(a.out, "latest" if a.resume else a.name, new=not a.resume)
     a.name = od.name
     print(f"출력 → {od}", file=sys.stderr, flush=True)
@@ -322,6 +325,9 @@ def main() -> None:
                 rows_ok.append(r)
         log.say(1, f"이어서: 끝난 조문 {len(done)}개 (수락 {len(rows_ok)})")
     todo = [(k, law, g) for k, law, g in plan if k not in done]
+    if a.only_failed:
+        started = {json.loads(ln)["key"] for ln in ans_p.open(encoding="utf-8")} if ans_p.exists() else set()
+        todo = [t for t in todo if t[0] in started]
     system = (trial.batch.PROMPTS / "system_base.md").read_text(encoding="utf-8")
     tmpl = (trial.batch.PROMPTS / "task_sym.md").read_text(encoding="utf-8")
     deadline = time.time() + a.hours * 3600 if a.hours else float("inf")
