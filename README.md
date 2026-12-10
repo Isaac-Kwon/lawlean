@@ -110,5 +110,5 @@ Lean files build with `lake build` in `lean/` on Lean v4.36.0 (all 18 jobs, chec
 
 ## Citation / 인용
 
-Dataset: *Lawlean Dataset: Korean Legislation Formalized in Lean 4, with Citation-Graph Analyses*, Zenodo, [doi:10.5281/zenodo.25047670](https://doi.org/10.5281/zenodo.25047670). See [`CITATION.cff`](CITATION.cff) (GitHub's "Cite this repository" uses it). The code repository will get its own DOI later.
+Dataset: Minjae Kwon, *Lawlean Dataset: Korean Legislation Formalized in Lean 4, with Citation-Graph Analyses*, Zenodo, [doi:10.5281/zenodo.25047670](https://doi.org/10.5281/zenodo.25047670). See [`CITATION.cff`](CITATION.cff) (GitHub's "Cite this repository" uses it). The code repository will get its own DOI later.
 데이터셋 인용은 위 DOI 를 써 주세요. 코드 저장소 DOI 는 별도로 발급될 예정입니다.

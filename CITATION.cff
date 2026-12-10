@@ -4,7 +4,7 @@ title: "Lawlean: formalizing Korean statutes in Lean 4"
 type: software
 authors:
   - family-names: Kwon
-    given-names: Isaac
+    given-names: Minjae
 repository-code: "https://github.com/Isaac-Kwon/lawlean"
 url: "https://isaack.dev/lawlean/"
 keywords: [Korean law, legal informatics, Lean 4, formalization, citation graph]
@@ -17,7 +17,7 @@ preferred-citation:
   title: "Lawlean Dataset: Korean Legislation Formalized in Lean 4, with Citation-Graph Analyses"
   authors:
     - family-names: Kwon
-      given-names: Isaac
+      given-names: Minjae
   doi: 10.5281/zenodo.25047670
   url: "https://doi.org/10.5281/zenodo.25047670"
   publisher:
