@@ -298,7 +298,7 @@ def main() -> None:
     ap.add_argument("--kinds", default="", help="이 종류의 법령만 (쉼표: 법률,헌법). 시행령·시행규칙·규칙 제외할 때")
     ap.add_argument("--scope", choices=["cited", "all"], default="cited",
                     help="cited: 법령마다 피인용 상위 조문 / all: 고른 법령의 모든 조문 (피인용 많은 법령·조문 먼저)")
-    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--workers", type=int, help="동시 요청 수"+" (기본: --backends JSON 의 workers, 없으면 8)")
     ap.add_argument("--retries", type=int, default=2)
     ap.add_argument("--think", choices=["on", "off"], default="off")
     ap.add_argument("--plan-only", action="store_true")
@@ -349,6 +349,7 @@ def main() -> None:
     from lawlean.ollama import Ollama, OllamaError, ctx_bucket, est_tokens
     from lawlean.pool import make_client
     client = make_client(a.host, a.model, backend=a.backend, backends=a.backends)
+    a.workers = a.workers or getattr(client, "workers", 0) or 8
     try:
         if not a.recheck:
             client.ping()

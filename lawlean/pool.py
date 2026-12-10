@@ -20,6 +20,8 @@ Config (see server/backends.example.json):
    "api_key_env": "NVIDIA_API_KEY", "model": "...", "max_concurrency": 4, "rpm": 40, "think_param": false},
   {"name": "or-free", "backend": "openrouter", "api_key_env": "OPENROUTER_API_KEY", "model": "...:free",
    "max_concurrency": 2, "rpm": 20, "daily": 1000}]}
+Top-level "workers": default thread count for the scripts (omitted → sum of max_concurrency of the
+endpoints in use); a --workers on the command line overrides it.
 Optional per endpoint: enabled (false skips), timeout, max_tokens, num_ctx, provider (OpenRouter routing),
 extra (merged into each payload), think_param. Top-level "defaults" fills missing keys of every endpoint.
 """
@@ -101,6 +103,7 @@ class Pool:
         if len(set(names)) != len(names):
             raise ValueError(f"{source}: name 중복 {names}")
         self.eps = [Endpoint(e) for e in eps]
+        self.workers_cfg = int(cfg.get("workers") or 0)   # default worker count for scripts (--workers overrides)
         self.cv = threading.Condition()
         self.source = source
         self._load_usage()
@@ -117,6 +120,7 @@ class Pool:
         self.seed = self.eps[0].client.seed
         self.num_ctx = self.eps[0].client.num_ctx
         self.capacity = sum(e.max_conc for e in self.eps)
+        self.workers = self.workers_cfg or self.capacity
 
     @staticmethod
     def _today() -> str:

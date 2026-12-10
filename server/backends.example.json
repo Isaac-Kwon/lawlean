@@ -1,5 +1,6 @@
 {
-  "_comment": "Copy to backends.json and edit. Use with --backends backends.json or LAWLEAN_BACKENDS=backends.json. Keys come from the environment variables named in api_key_env. Model ids are placeholders: check each catalog (ollama list, build.nvidia.com, openrouter.ai/models?q=free). Mixing models changes results; answers and runlog record endpoint and model.",
+  "_comment": "Copy to backends.json and edit. Use with --backends backends.json or LAWLEAN_BACKENDS=backends.json. Keys come from the environment variables named in api_key_env. Model ids are placeholders: check each catalog (ollama list, build.nvidia.com, openrouter.ai/models?q=free). workers = default thread count (omit → sum of max_concurrency of enabled endpoints; --workers overrides). Mixing models changes results; answers and runlog record endpoint and model.",
+  "workers": 14,
   "defaults": {"timeout": 1800},
   "endpoints": [
     {"name": "spark", "backend": "ollama", "base_url": "http://localhost:11434",

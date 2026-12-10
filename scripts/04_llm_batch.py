@@ -248,7 +248,7 @@ def main() -> None:
     ap.add_argument("--backend", choices=["ollama", "openai", "openrouter"], help="기본 LAWLEAN_BACKEND 또는 ollama. openai = vLLM/SGLang")
     ap.add_argument("--backends", help="여러 엔드포인트 부하분산 JSON (server/backends.example.json). 기본 LAWLEAN_BACKENDS")
     ap.add_argument("--max-tokens", type=int, help="응답 최대 토큰 (thinking 폭주 방지)")
-    ap.add_argument("--workers", type=int, default=2, help="동시 요청 수 (Ollama OLLAMA_NUM_PARALLEL 와 맞출 것)")
+    ap.add_argument("--workers", type=int, help="동시 요청 수 (기본: --backends JSON 의 workers, 없으면 2)")
     ap.add_argument("--think", choices=["on", "off"],
                     help="thinking 켜기/끄기. 기본: classify=off(속도), refcheck/ir/lean=on(정확도)")
     ap.add_argument("--limit", type=int, default=0)
@@ -259,6 +259,7 @@ def main() -> None:
     log.setup(args)
 
     client = make_client(args.host, args.model, args.num_ctx, backend=args.backend, max_tokens=args.max_tokens, backends=args.backends)
+    args.workers = args.workers or getattr(client, "workers", 0) or 2
     if not args.ping and not args.dry_run:   # usage log: out/llm/runlog/<task>_*.json, <task>_summary.md
         runlog.start(args.out / "llm" / "runlog", args.task or "batch", client, args)
     if args.ping:

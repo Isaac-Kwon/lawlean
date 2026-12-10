@@ -48,7 +48,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--name", default="latest", help="out/sym_run 아래 디렉터리 (기본: 가장 최근 실행)")
-    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--workers", type=int, help="동시 요청 수"+" (기본: --backends JSON 의 workers, 없으면 8)")
     ap.add_argument("--host"); ap.add_argument("--model"); ap.add_argument("--backend", choices=["ollama", "openai", "openrouter"])
     ap.add_argument("--backends", help="여러 엔드포인트 부하분산 JSON (server/backends.example.json). 기본 LAWLEAN_BACKENDS")
     log.add_args(ap)
@@ -71,6 +71,7 @@ def main() -> None:
     log.say(1, f"수락 {len(acc)}조문 중 tgt/obj 빠진 조문 {len(todo)} (이미 보충 {len(done)})")
     store = Store(a.out)
     client = make_client(a.host, a.model, backend=a.backend, backends=a.backends)
+    a.workers = a.workers or getattr(client, "workers", 0) or 8
     client.ping()
     rl = runlog.start(od / "runlog", "sym_axes", client, a)
     sys_p = (ROOT / "prompts" / "system_base.md").read_text(encoding="utf-8")

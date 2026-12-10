@@ -114,7 +114,7 @@ def main() -> None:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--law", action="append", default=[], help="파일럿 법령 (기본: 개인정보 보호법)")
     ap.add_argument("--task", default="ir", choices=["classify", "ir", "refcheck", "holding"])
-    ap.add_argument("--workers", default="1,2,4,8", help="쉼표로 여러 값")
+    ap.add_argument("--workers", help="쉼표로 여러 값 (기본: --backends JSON 의 workers, 없으면 1,2,4,8)")
     ap.add_argument("--think", default="off,on", help="off,on 중 하나 또는 둘")
     ap.add_argument("--n", type=int, default=48,
                     help="requests per setting; raised to 4× the largest worker count so the tail doesn't dominate (설정마다 요청 수)")
@@ -145,6 +145,7 @@ def main() -> None:
         print("command: " + " ".join(sys.argv), file=sys.stderr, flush=True)
 
     client = make_client(args.host, args.model, backend=args.backend, max_tokens=args.max_tokens, backends=args.backends)
+    args.workers = args.workers or (str(client.workers) if getattr(client, "workers", 0) else "1,2,4,8")
     runlog.start(args.out / "bench" / "runlog", "bench", client, args)   # usage log, cumulative over bench runs
     runlog.set_context(task=args.task)
     try:
