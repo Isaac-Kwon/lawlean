@@ -34,6 +34,7 @@ import csv
 import datetime as dt
 import importlib.util
 import json
+import os
 import re
 import sys
 import threading
@@ -285,6 +286,23 @@ def recheck(a, od: Path, store: Store, state: dict, group_of, base_vocab: list, 
 
 
 # ---------------------------------------------------------------- Anthropic Message Batches
+_PREP_JOB: list = [None]
+
+
+def _child_init():
+    """Forked prep workers: no output (the TUI owns the terminal and its lock may have been held at fork time)
+    and no Ctrl-C (the parent handles it and terminates the pool)."""
+    import signal
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+    sys.stdout = sys.stderr = open(os.devnull, "w", encoding="utf-8")  # noqa: SIM115
+    log.TUI = False
+
+
+def _prep_job(job):
+    """Top-level so forked pool workers can call it; the real builder is set in _PREP_JOB before the fork."""
+    return _PREP_JOB[0](job)
+
+
 def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, judge, write, intr, rl) -> None:
     """Rounds of Message Batches: round 0 = every remaining article; each later round = the articles whose
     answer failed validation, re-asked with the errors (up to --retries). State in batch_state.json, so the same
@@ -303,77 +321,27 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
         tmp.write_text(json.dumps(bs, ensure_ascii=False), encoding="utf-8")
         tmp.replace(sp)
 
-    def submit(items, rnd):
-        """items = [(key, attempt, note, carries)] → submits (chunked) and records the round."""
-        reqs, meta, est_in, prefixes = [], {}, 0, {}
-        t0 = time.time()
-        for i, (key, attempt, note, carries) in enumerate(sorted(items, key=lambda t: order.get(t[0], 0))):
-            if intr.stop.is_set():
-                log.say(1, "중단: 요청 준비 중 Ctrl-C → 아무것도 제출하지 않음")
-                return False
-            if i and i % 2000 == 0:
-                log.say(1, f"  요청 준비 {i:,}/{len(items):,} ({time.time() - t0:.0f}초)")
-            law, g = info[key]
-            art, sl, packet = prep(key, law)
-            if not sl:
-                write({"key": key, "law": law, "final": True, "ok": False, "empty": True})
-                continue
-            user, _ = make_user(art, law, packet, note)
-            cid = f"r{rnd}_{i}"
-            reqs.append((cid, client.build_params(system, user, think, ttl="1h")))   # batches run long: 1 h cache
-            meta[cid] = {"key": key, "attempt": attempt, "carries": carries}
-            est_in += est_tokens(user[1] if isinstance(user, tuple) else user)
-            prefixes.setdefault(user[0] if isinstance(user, tuple) else "", law)
-        if not reqs:
-            return False
-        n = len(reqs)
-        sys_tok = est_tokens(system)
+    def _one_req(job, rnd):
+        i, key, attempt, note, carries = job
+        law, g = info[key]
+        art, sl, packet = prep(key, law)
+        if not sl:
+            return i, key, attempt, carries, None, None, 0, ""
+        user, _ = make_user(art, law, packet, note)
+        cid = f"r{rnd}_{i}"
+        params = client.build_params(system, user, think, ttl="1h")     # batches run long: 1 h cache
+        return (i, key, attempt, carries, cid, params, est_tokens(user[1] if isinstance(user, tuple) else user),
+                user[0] if isinstance(user, tuple) else "")
+
+    sys_tok = est_tokens(system)
+
+    def chunk_cost(n, est_in, prefixes):
         nl = max(1, len(prefixes))
         P = sum(est_tokens(p) for p in prefixes) / nl              # a law's lexicon block, written once per law
-        est = n * claude_cost(client.model, {"input_tokens": est_in / n,
-                                             "cache_read_input_tokens": (sys_tok + P) * max(0, n - nl) / n,
-                                             "cache_creation": {"ephemeral_1h_input_tokens": (sys_tok + nl * P) / n},
-                                             "output_tokens": a.est_out}, batch=True)
-        log.say(1, f"배치 {rnd}회차: {n}건 (법령 {len(prefixes)}개), 캐시 안 되는 입력 {est_in:,} 토큰, 시스템 {sys_tok:,}·법령 어휘는 캐시, "
-                   f"출력 {a.est_out * n:,} 토큰 → 추정 ${est:.2f} (배치 반값, 지금까지 ${bs['spent_usd']:.2f})")
-        if a.budget_usd and bs["spent_usd"] + est > a.budget_usd:
-            keep = max(0, int(n * (a.budget_usd - bs["spent_usd"]) / max(est, 1e-9)))
-            log.say(1, f"  --budget-usd {a.budget_usd} 를 넘음 → 앞에서 {keep}건만 제출")
-            reqs = reqs[:keep]
-            meta = {c: meta[c] for c, _ in reqs}
-            if not reqs:
-                return False
-        if intr.stop.is_set():
-            log.say(1, "중단: 제출 전 Ctrl-C → 아무것도 제출하지 않음")
-            return False
-        ids = []
-        # recorded before uploading and saved after every chunk: an interrupted upload never orphans a batch
-        # (items of chunks that never went up come back as "missing" and are resubmitted next round)
-        bs["rounds"].append({"round": rnd, "ids": ids, "items": meta, "submitted": time.strftime("%Y-%m-%d %H:%M:%S"),
-                             "collected": False, "est_usd": round(est, 4)})
-        chunk, size = [], 0
-
-        def flush():
-            log.say(1, f"  업로드 {len(chunk):,}건 ({size / 1e6:.0f} MB)…")
-            ids.append(client.submit(chunk))
-            save()
-        for cid, p in reqs:   # ≤ 100,000 requests and well under 256 MB per batch
-            sz = len(json.dumps(p, ensure_ascii=False).encode("utf-8"))
-            if chunk and (len(chunk) >= 50_000 or size + sz > 180_000_000):
-                flush()
-                chunk, size = [], 0
-            chunk.append((cid, p))
-            size += sz
-        if chunk:
-            flush()
-        log.say(1, f"  제출: {', '.join(ids)}  (상태: {sp})")
-        return True
-
-    if not any(not r["collected"] for r in bs["rounds"]):
-        rnd = len(bs["rounds"])
-        if not submit([(k, 0, "", 0) for k, _, _ in todo], rnd):
-            log.say(1, "제출할 조문 없음")
-            return
+        return n * claude_cost(client.model, {"input_tokens": est_in / n,
+                                              "cache_read_input_tokens": (sys_tok + P) * max(0, n - nl) / n,
+                                              "cache_creation": {"ephemeral_1h_input_tokens": (sys_tok + nl * P) / n},
+                                              "output_tokens": a.est_out}, batch=True)
 
     class View:          # what the TUI shows: one row per batch of the current round
         model = client.model
@@ -384,7 +352,111 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
     view = View()
     from lawlean import tui
     dash = tui.start("13 sym_run · 배치", 0, view, intr, sub=str(od))
+
+    def submit(items, rnd):
+        """items = [(key, attempt, note, carries)]. Requests are built in parallel processes and uploaded as
+        soon as a chunk is ready (an upload thread, so building goes on meanwhile); the server starts on each
+        chunk right away. The round records only uploaded requests, saved after every upload, so Ctrl-C at any
+        point leaves a consistent state (what was not uploaded is picked up by the next --resume)."""
+        from concurrent.futures import ThreadPoolExecutor
+        t0 = time.time()
+        jobs = [(i, key, attempt, note, carries)
+                for i, (key, attempt, note, carries) in enumerate(sorted(items, key=lambda t: order.get(t[0], 0)))]
+        if not jobs:
+            return False
+        _PREP_JOB[0] = lambda job: _one_req(job, rnd)
+        procs = a.prep_procs or os.cpu_count() or 1
+        ctx = None
+        if procs > 1 and len(jobs) > 200:
+            import multiprocessing as mp
+            if "fork" in mp.get_all_start_methods():
+                ctx = mp.get_context("fork")     # children inherit the loaded store/state: nothing to pickle in
+        cur = {"round": rnd, "ids": [], "items": {}, "submitted": time.strftime("%Y-%m-%d %H:%M:%S"),
+               "collected": False, "est_usd": 0.0}
+        bs["rounds"].append(cur)
+        save()
+        log.say(1, f"배치 {rnd}회차: {len(jobs):,}건 준비 시작 (" + (f"프로세스 {procs}개" if ctx else "단일 프로세스") +
+                   f"), {a.batch_chunk:,}건 또는 180 MB마다 바로 업로드")
+        slock = threading.Lock()
+        up = ThreadPoolExecutor(max_workers=2)
+        futs = []
+        stats = {"up": 0, "built": 0, "empty": 0}
+
+        def upload(chunk, cmeta, est):
+            bid = client.submit(chunk)
+            with slock:
+                cur["ids"].append(bid)
+                cur["items"].update(cmeta)
+                cur["est_usd"] = round(cur["est_usd"] + est, 4)
+                stats["up"] += len(chunk)
+                save()
+            log.say(1, f"  업로드 {len(chunk):,}건 → {bid} (추정 ${est:.2f}, 이번 회차 누적 ${cur['est_usd']:.2f})")
+
+        chunk, cmeta, size, est_in, prefixes = [], {}, 0, 0, {}
+
+        def flush():
+            nonlocal chunk, cmeta, size, est_in, prefixes
+            est = chunk_cost(len(chunk), est_in, prefixes)
+            futs.append(up.submit(upload, chunk, cmeta, est))
+            chunk, cmeta, size, est_in, prefixes = [], {}, 0, 0, {}
+
+        pool = ctx.Pool(procs, initializer=_child_init) if ctx else None
+        it = pool.imap(_prep_job, jobs, chunksize=16) if pool else map(_prep_job, jobs)
+        stopped = budget_hit = False
+        try:
+            for n_done, (i, key, attempt, carries, cid, params, tok, prefix) in enumerate(it, 1):
+                if intr.stop.is_set():
+                    stopped = True
+                    break
+                stats["built"] = n_done
+                if n_done % 200 == 0 or n_done == len(jobs):
+                    el = time.time() - t0
+                    dash.update(n_done, total=len(jobs), ok=stats["up"], fail=stats["empty"],
+                                note=f"{rnd}회차 요청 준비 {n_done:,}/{len(jobs):,} · 업로드 {stats['up']:,}건 · "
+                                     f"배치 {len(cur['ids'])}개 · 남은 준비 약 {el / n_done * (len(jobs) - n_done) / 60:.0f}분")
+                if params is None:
+                    stats["empty"] += 1
+                    write({"key": key, "law": info[key][0], "final": True, "ok": False, "empty": True})
+                    continue
+                sz = len(json.dumps(params, ensure_ascii=False).encode("utf-8"))
+                if chunk and (len(chunk) >= a.batch_chunk or size + sz > 180_000_000):
+                    if a.budget_usd and bs["spent_usd"] + cur["est_usd"] + chunk_cost(len(chunk), est_in, prefixes) > a.budget_usd:
+                        budget_hit = True
+                        break
+                    flush()
+                chunk.append((cid, params))
+                cmeta[cid] = {"key": key, "attempt": attempt, "carries": carries}
+                size += sz
+                est_in += tok
+                prefixes.setdefault(prefix, 1)
+            if chunk and not stopped and not budget_hit:
+                flush()
+        finally:
+            if pool:
+                pool.terminate()
+            for f in futs:
+                try:
+                    f.result()
+                except Exception as e:  # noqa: BLE001 — the round keeps what went up; the rest comes back on --resume
+                    log.say(1, f"  업로드 실패: {e}")
+            up.shutdown()
+        if stopped:
+            log.say(1, f"중단: 요청 준비 중 Ctrl-C → 업로드된 {stats['up']:,}건만 처리 (나머지는 --resume 때)")
+        if budget_hit:
+            log.say(1, f"--budget-usd {a.budget_usd} 에 닿아 제출 멈춤 (업로드 {stats['up']:,}건)")
+        log.say(1, f"배치 {rnd}회차 제출 끝: {stats['up']:,}건, 배치 {len(cur['ids'])}개, 추정 ${cur['est_usd']:.2f} "
+                   f"(배치 반값, 지금까지 실제 ${bs['spent_usd']:.2f}), {time.time() - t0:.0f}초  (상태: {sp})")
+        if not cur["ids"]:
+            bs["rounds"].remove(cur)
+            save()
+            return False
+        return True
+
     try:
+        if not any(not r["collected"] for r in bs["rounds"]):
+            if not submit([(k, 0, "", 0) for k, _, _ in todo], len(bs["rounds"])):
+                log.say(1, "제출한 요청 없음")
+                return
         _rounds(a, od, client, bs, save, submit, order, info, prep, make_user, judge, write, intr, rl, view, dash)
     finally:
         dash.stop()
@@ -489,6 +561,10 @@ def main() -> None:
     ap.add_argument("--kinds", default="", help="이 종류의 법령만 (쉼표: 법률,헌법). 시행령·시행규칙·규칙 제외할 때")
     ap.add_argument("--scope", choices=["cited", "all"], default="cited",
                     help="cited: 법령마다 피인용 상위 조문 / all: 고른 법령의 모든 조문 (피인용 많은 법령·조문 먼저)")
+    ap.add_argument("--batch-chunk", type=int, default=2000,
+                    help="배치 하나에 넣을 요청 수 (준비되는 대로 이만큼씩 바로 업로드; 기본 2000)")
+    ap.add_argument("--prep-procs", type=int, default=0,
+                    help="배치 요청을 만드는 프로세스 수 (기본 0 = CPU 코어 수, fork 가능한 OS에서)")
     ap.add_argument("--workers", type=int, help="동시 요청 수"+" (기본: --backends JSON 의 workers, 없으면 8)")
     ap.add_argument("--retries", type=int, default=2)
     ap.add_argument("--think", choices=["on", "off"], default="off")
@@ -807,7 +883,7 @@ def main() -> None:
 
     intr = interrupt.install()
     is_batch = getattr(client, "backend", "") == "anthropic" and not a.sync
-    log.say(1, f"모드: {'Message Batches (한 회차 전부를 한 번에 제출)' if is_batch else f'동기 요청, 동시 {a.workers}개'} · "
+    log.say(1, f"모드: {'Message Batches (병렬로 만들어 준비되는 대로 나눠 업로드)' if is_batch else f'동기 요청, 동시 {a.workers}개'} · "
                f"클라이언트 {type(client).__name__} {getattr(client, 'backend', '')} {client.model}")
     if not is_batch and os.environ.get("LAWLEAN_BACKENDS") and not a.backends:
         log.say(1, "  참고: LAWLEAN_BACKENDS 환경변수의 풀로 돌고 있음. Haiku 배치는 --backend anthropic (또는 unset LAWLEAN_BACKENDS)")
