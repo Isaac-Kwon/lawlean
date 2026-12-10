@@ -1,8 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "python3 -m pip install -r website/requirements.txt",
-  "buildCommand": "cd website && SITE_URL=\"${SITE_URL:-https://${VERCEL_PROJECT_PRODUCTION_URL:-localhost}/}\" python3 -m mkdocs build --strict",
+  "installCommand": "python3 -m venv .venv && .venv/bin/pip install -r website/requirements.txt",
+  "buildCommand": "cd website && SITE_URL=\"${SITE_URL:-https://${VERCEL_PROJECT_PRODUCTION_URL:-localhost}/}\" ../.venv/bin/mkdocs build --strict",
   "outputDirectory": "website/site",
   "trailingSlash": true
 }
