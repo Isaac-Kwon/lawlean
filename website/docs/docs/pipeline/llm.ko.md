@@ -17,16 +17,16 @@
 
 ## 전체 코퍼스 실행
 
-- `--all --corpus law` 는 `law_order.json` 의 의존 순서(참조 대상 먼저)로 돕니다. 순환 SCC 안은 순서 무관.
-- 서버가 여러 대면 `--shard i/n` 으로 문서를 나눕니다 (서버 두 대면 `0/2`, `1/2`).
-- 결과는 문서별 jsonl 에 append, 성공한 key 는 재실행 시 건너뜁니다. 진행률은 `llm/{task}/_progress.json`.
-- `scripts/run_llm_all.sh OUT [SHARD]` 가 표준 순서로 돌립니다: 법령 classify → refcheck → ir → lean, 판례 holding, 행정규칙·자치법규 classify.
-- 행정규칙·자치법규는 같은 classify/ir/lean 작업을 쓰고, packet 머리에 문서 종류·발령기관이 붙습니다. Lean 네임스페이스은 `Lawlean.R{ID}` / `Lawlean.O{ID}`, `tier` 필수.
-- 규모 *[추정: 조당 5초·4 workers]*: 법령 20.8만 조 × (classify+ir+lean) ≈ 10일, 판례 holding 12.5만 건 ≈ 2일. 자치법규 IR(조 229만)은 classify 결과로 대상을 줄인 뒤 결정합니다. 서버 실측은 [bench_llm](bench.md) 으로.
+- `--all --corpus law` 는 `law_order.json` 의 의존 순서(참조 대상 먼저)로 돈다. 순환 SCC 안은 순서 무관.
+- 서버가 여러 대면 `--shard i/n` 으로 문서를 나눈다 (서버 두 대면 `0/2`, `1/2`).
+- 결과는 문서별 jsonl 에 append, 성공한 key 는 재실행 시 건너뛴다. 진행률은 `llm/{task}/_progress.json`.
+- `scripts/run_llm_all.sh OUT [SHARD]` 가 표준 순서로 돌린다: 법령 classify → refcheck → ir → lean, 판례 holding, 행정규칙·자치법규 classify.
+- 행정규칙·자치법규는 같은 classify/ir/lean 작업을 쓰고, packet 머리에 문서 종류·발령기관이 붙는다. Lean 네임스페이스은 `Lawlean.R{ID}` / `Lawlean.O{ID}`, `tier` 필수.
+- 규모 *[추정: 조당 5초·4 workers]*: 법령 20.8만 조 × (classify+ir+lean) ≈ 10일, 판례 holding 12.5만 건 ≈ 2일. 자치법규 IR(조 229만)은 classify 결과로 대상을 줄인 뒤 결정한다. 서버 실측은 [bench_llm](bench.md) 으로.
 
 ## 판례 해석 (`holding`) {#holding}
 
-판례는 새 규범이 아니라 기존 조문, 특히 불확정 개념의 의미를 정하는 근거입니다 (`prompts/task_holding.md`). 판시사항 `[n]` 마다 다음을 뽑습니다.
+판례는 새 규범이 아니라 기존 조문, 특히 불확정 개념의 의미를 정하는 근거이다 (`prompts/task_holding.md`). 판시사항 `[n]` 마다 다음을 뽑는다.
 
 | 필드 | 뜻 |
 |---|---|
@@ -38,11 +38,11 @@
 | `generalizable` | 사안 특유 판단이면 false |
 | `threshold` | 시간·양 기준이 드러나면 ("7일이 지나 통지한 것은 지체 없이 한 것이 아니다") `{phrase, bound, value, unit}` |
 
-이 결과가 Lean 의 `Interpretation`, `ThresholdBound` 로 옮겨집니다 → [불확정 개념과 판례](../lean/open-texture.md).
+이 결과가 Lean 의 `Interpretation`, `ThresholdBound` 로 옮겨진다 → [불확정 개념과 판례](../lean/open-texture.md).
 
 ## 기초 지침 (`prompts/system_base.md`)
 
-모든 작업에 공통으로 들어가는 시스템 프롬프트입니다. 요지는 다음 여섯 가지입니다.
+모든 작업에 공통으로 들어가는 시스템 프롬프트이다. 요지는 다음 여섯 가지이다.
 
 1. **원문 우선** — 판례·학설·상식으로 보충하지 않는다. 보충이 필요하면 `issues` 에 적는다.
 2. **ID 그대로** — 입력에 있는 ID 만 쓴다. 새 ID 를 만들지 않는다.
@@ -78,7 +78,7 @@
 
 ## 입력 패킷 (packet)
 
-`lawlean/store.py` 의 `article_packet()` 이 조문 하나에 대해 만듭니다: 법령·위치·조문 전체(단위 ID 포함) + 쓰인 정의어와 정의문 + 추출된 참조와 대상 본문 앞부분 + 위임 대상 + 하위법령의 역참조. 법령 packet 에는 그 조문을 참조조문으로 든 판례의 판시사항 앞부분(`[판례]` 섹션)도 붙습니다. 실제 프롬프트는 `--dry-run` 으로 확인할 수 있습니다 (`llm/_dry/` 에 저장, 서버 호출 없음).
+`lawlean/store.py` 의 `article_packet()` 이 조문 하나에 대해 만든다: 법령·위치·조문 전체(단위 ID 포함) + 쓰인 정의어와 정의문 + 추출된 참조와 대상 본문 앞부분 + 위임 대상 + 하위법령의 역참조. 법령 packet 에는 그 조문을 참조조문으로 든 판례의 판시사항 앞부분(`[판례]` 섹션)도 붙는다. 실제 프롬프트는 `--dry-run` 으로 확인할 수 있다 (`llm/_dry/` 에 저장, 서버 호출 없음).
 
 ## IR 스키마 (`prompts/schemas/ir.json`)
 
@@ -88,7 +88,7 @@
 - `definitions[]`: `term`, `genus` (상위 개념), `differentia` (구별 조건)
 - `delegations[]`, `open_texture[]`, `primitives[]`, `issues[]`
 
-조건을 재귀 트리 대신 "원자 목록 + 논리식 문자열" 로 둔 것은, 로컬 모델의 구조화 출력(grammar)이 재귀 스키마에 약하다는 판단 *[추정]* 때문입니다. 논리식은 5단계 전에 파서로 검증합니다 (v0.2 예정).
+조건을 재귀 트리 대신 "원자 목록 + 논리식 문자열" 로 둔 것은, 로컬 모델의 구조화 출력(grammar)이 재귀 스키마에 약하다는 판단 *[추정]* 때문이다. 논리식은 5단계 전에 파서로 검증한다 (v0.2 예정).
 
 ??? abstract "스키마 전문 — prompts/schemas/ir.json"
     ```json
@@ -97,7 +97,7 @@
 
 ## LLM 서버·클라이언트 설정
 
-클라이언트(`lawlean/ollama.py`)는 Ollama API 와 OpenAI 호환 API(vLLM, SGLang) 를 모두 씁니다. 서버 튜닝과 측정은 [LLM 속도와 정확도](bench.md) 에 있습니다.
+클라이언트(`lawlean/ollama.py`)는 Ollama API 와 OpenAI 호환 API(vLLM, SGLang) 를 모두 쓴다. 서버 튜닝과 측정은 [LLM 속도와 정확도](bench.md) 에 있다.
 
 | 설정 | 값 |
 |---|---|
@@ -112,4 +112,4 @@
 | thinking | `--think on/off` 로 덮어쓰기. thinking 내용은 저장하지 않고 최종 JSON 만 저장 |
 | 재개 | 결과는 법령별 jsonl 에 append, 성공한 key 는 재실행 시 건너뜀 |
 
-전체 실행 전에 [bench_llm](bench.md) 으로 thinking on/off 와 동시 요청 수를 비교해 기본값을 정합니다.
+전체 실행 전에 [bench_llm](bench.md) 으로 thinking on/off 와 동시 요청 수를 비교해 기본값을 정한다.

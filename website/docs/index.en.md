@@ -11,7 +11,7 @@ hide: [navigation, toc, footer]
 <div class="lx-hero-text">
 <p class="lx-eyebrow">Korean law × Lean 4</p>
 <h1 class="lx-title">Korean statutes<br><span class="lx-grad">as checkable logic</span></h1>
-<p class="lx-lede">Lawlean parses the Korean statute corpus (5,786 statutes, 208,178 articles) together with administrative rules, local ordinances and court decisions. It links every cross-reference, runs rule-based consistency checks, and translates provisions into Lean 4.</p>
+<p class="lx-lede">Lawlean parses the Korean statute corpus (5,786 statutes, 208,178 articles) together with administrative rules, local ordinances and court decisions. It links cross-references, runs rule-based consistency checks, and aims to translate provisions into Lean 4.</p>
 <div class="lx-cta">
 <a class="lx-btn lx-btn-primary" href="analysis/">Explore the analysis →</a>
 <a class="lx-btn" href="docs/">Read the docs</a>
@@ -42,13 +42,13 @@ hide: [navigation, toc, footer]
 
 <section class="lx-section" id="finds">
 <h2 class="lx-h2">What it finds</h2>
-<p class="lx-sub">Problems that only appear when all statutes are read side by side. Everything below comes from rule-based scripts, without a language model.</p>
+<p class="lx-sub">Below are examples of problems that surfaced when the statutes were analysed together. All of them were found by rule-based scripts, without a language model.</p>
 <div class="lx-case">
 <div class="lx-case-text">
 <p class="lx-tag">Example · a law that no longer exists</p>
 <h3>「문화재보호법」 was renamed and split, but 12 laws and rules still cite it</h3>
 <p>Act No. 19590 (promulgated 2023-08-08) renamed the Cultural Heritage Protection Act to the Act on the Preservation and Utilization of Cultural Heritage, and natural monuments moved to a new Act on Natural Heritage. The current text of 3 Acts and 9 Enforcement Rules still names 「문화재보호법」, including Article 2 of the Fine Arts Promotion Act and Article 2 of the Wildlife Protection and Management Act.</p>
-<p>These citations still work, but only through the “relationship to other laws” clauses in the supplementary provisions of the two new Acts (Article 10 and Article 9), which redirect old citations to whichever new provision corresponds. To know what a citation means, a reader or a program has to find those clauses first.</p>
+<p>These citations do not appear to lose effect, since the “relationship to other laws” clauses in the supplementary provisions of the two new Acts (Article 10 and Article 9) treat old citations as citing the corresponding new provision. Settling what a given citation means, however, requires consulting those clauses.</p>
 <p class="lx-more"><a href="analysis/#vanished">More repealed and renamed laws →</a></p>
 </div>
 <div class="lx-case-side">
@@ -59,10 +59,10 @@ hide: [navigation, toc, footer]
 </div>
 </div>
 <div class="lx-grid2 lx-problems">
-<div class="lx-feat"><h3>Hidden dependence on the Civil Act</h3><p>개인정보 보호법 never cites 「민법」. Yet Article 39 (damages) works with the Civil Act’s notions of damage and fault, and Articles 7-11 and 42 use 친족 (relatives) as Civil Act Article 777 defines it.</p></div>
-<div class="lx-feat"><h3>Same term, different scope</h3><p>In 공익법인법, “공익법인” covers scholarships, research grants, learning and charity. 「상속세 및 증여세법」 Article 16 defines “공익법인등” far more widely, religious bodies included. 1,174 terms are defined differently across laws.</p></div>
-<div class="lx-feat"><h3>Limited and implicit references</h3><p>공익법인법 Article 1 says it supplements the Civil Act’s rules on corporations, so that whole chapter applies without a single article number. 개인정보 보호법 Article 28-11 applies two articles <i>mutatis mutandis</i> and swaps the terms they use.</p></div>
-<div class="lx-feat"><h3>Can a law be read on its own?</h3><p>The rules find no outside dependency in 2 of the 20 articles of 공익법인법, and in 40 of the 129 articles of 개인정보 보호법. The others lean on another Act, a decree, or a term defined somewhere else.</p><p class="lx-more"><a href="analysis/#cases">Both laws, article by article →</a></p></div>
+<div class="lx-feat"><h3>Hidden dependence on the Civil Act</h3><p>개인정보 보호법 never cites 「민법」. Article 39 (damages) nonetheless appears to presuppose the Civil Act’s notions of damage and fault, and 친족 (relatives) in Articles 7-11 and 42 is most naturally read within the scope of Civil Act Article 777.</p></div>
+<div class="lx-feat"><h3>Same term, different scope</h3><p>In 공익법인법, “공익법인” covers scholarships, research grants, learning and charity. 「상속세 및 증여세법」 Article 16 defines “공익법인등” more broadly, including religious work. 1,174 terms are defined differently across laws.</p></div>
+<div class="lx-feat"><h3>Limited and implicit references</h3><p>공익법인법 Article 1 says it supplements the Civil Act’s rules on corporations, which suggests that the Civil Act’s rules on corporations apply as a whole without any article being named. 개인정보 보호법 Article 28-11 applies two articles <i>mutatis mutandis</i> and swaps the terms they use.</p></div>
+<div class="lx-feat"><h3>Can a law be read on its own?</h3><p>The rules find no outside dependency in 2 of the 20 articles of 공익법인법, and in 40 of the 129 articles of 개인정보 보호법. The remaining articles appear to require another Act, a decree, or a term defined elsewhere.</p><p class="lx-more"><a href="analysis/#cases">Both laws, article by article →</a></p></div>
 </div>
 </section>
 
