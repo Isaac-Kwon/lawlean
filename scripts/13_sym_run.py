@@ -563,8 +563,9 @@ def main() -> None:
         if i % 20 == 0 or i == len(todo):
             el = (time.time() - t_start) / 60
             n = counts["ok"] + counts["fail"]
-            log.say(1, f"  [{i}/{len(todo)}] 수락 {counts['ok']} 실패 {counts['fail']} · "
-                       f"{n / max(el, 1e-6):.2f}조문/분 · {el:.0f}분")
+            rate = n / max(el, 1e-6)
+            log.say(1, f"  [조문 {i}/{len(todo)} (남은 계획)] 수락 {counts['ok']} 실패 {counts['fail']} · "
+                       f"{rate:.2f}조문/분 · {el:.0f}분 경과 · 남은 예상 {(len(todo) - i) / max(rate, 1e-6) / 60:.0f}시간")
         if i % 50 == 0 and not intr.stop.is_set():
             write_report(lean=(i % 200 == 0), quiet=True)   # keep report.md current while running
     interrupt.shutdown(ex, intr)
