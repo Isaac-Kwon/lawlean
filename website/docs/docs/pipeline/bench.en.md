@@ -66,7 +66,7 @@ Recommended size: 50–100 articles from 2–3 pilot laws (PIPA and its Enforcem
 
 ## Making the server faster
 
-Single-request tok/s is bound by memory bandwidth and barely moves. Corpus time comes down through **more concurrent requests** and **fewer tokens per request** (`server/README.md`, written for an NVIDIA DGX Spark).
+Single-request tok/s is bound by memory bandwidth and barely moves. Corpus time comes down through **more concurrent requests** and **fewer tokens per request** (`server/README.md`).
 
 1. **Measure first** with `bench_llm.py`.
 2. **Tune Ollama**: `sudo server/ollama_tune.sh 8` sets 8 parallel slots, flash attention, q8_0 KV cache and keep-alive → run with `WORKERS=8`.

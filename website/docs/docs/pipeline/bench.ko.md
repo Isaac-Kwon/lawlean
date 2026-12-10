@@ -66,7 +66,7 @@ LAWLEAN_BACKEND=openai OLLAMA_HOST=http://spark:8000 LAWLEAN_MODEL=qwen4 \
 
 ## 서버 속도 올리기
 
-한 요청의 tok/s 는 메모리 대역폭이 정하므로 크게 못 올립니다. 전체 시간은 **동시 처리 수**와 **요청당 토큰 수**로 줄입니다 (`server/README.md`, NVIDIA DGX Spark 기준).
+한 요청의 tok/s 는 메모리 대역폭이 정하므로 크게 못 올립니다. 전체 시간은 **동시 처리 수**와 **요청당 토큰 수**로 줄입니다 (`server/README.md`).
 
 1. **측정 먼저**: `bench_llm.py`.
 2. **Ollama 튜닝**: `sudo server/ollama_tune.sh 8` — 병렬 8, flash attention, KV q8_0, keep-alive → `WORKERS=8` 로 실행.

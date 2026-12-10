@@ -19,7 +19,7 @@ OT.discretion "필요하다고 인정" "L…"          -- 행정청의 재량 �
 OT.timely "지체 없이" uid "통지"   -- := elapsed "통지" w x ≤ OT.threshold "지체 없이" uid
 ```
 
-임계값(일)은 `opaque` 입니다. 판례가 "7일이 지나 통지한 것은 지체 없이 한 것이 아니다" 라고 하면 `ThresholdBound` 로 범위만 좁힙니다 (`hi := 6`).
+임계값(일)은 `opaque` 입니다. 판례가 "7일이 지나 통지한 것은 지체 없이 한 것이 아니다" 라고 하면 `ThresholdBound` 로 상한만 기록합니다 (`hi := 6`).
 
 ## 3. 해석 묶음 (`InterpSet`)
 

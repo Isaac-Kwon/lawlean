@@ -2,6 +2,8 @@
 
 {#- Open Graph / Twitter card meta. Images live at the site root (assets/og-{en,ko}.png). -#}
 {% block extrahead %}
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   {%- set lang = config.theme.language or "en" -%}
   {%- set root = config.site_url or "https://isaack.dev/lawlean/" -%}
   {%- set image = root ~ "assets/og-" ~ ("ko" if lang == "ko" else "en") ~ ".png" -%}
