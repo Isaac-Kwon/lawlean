@@ -196,6 +196,41 @@ def _as_list(x: Any) -> list:
     return [x] if isinstance(x, str) and x else list(x or []) if isinstance(x, list) else []
 
 
+def _bigrams(s: str) -> set:
+    return {s[i:i + 2] for i in range(len(s) - 1)} or {s}
+
+
+def _name_match(a: str, b: str) -> bool:
+    """Same name in other words: one contains the other ("손해" / "그 손해"), or character-bigram Dice ≥ 0.5
+    ("유출된 개인정보의 항목" / "유출등이 된 개인정보의 항목")."""
+    a, b = _norm_name(a), _norm_name(b)
+    if not a or not b or a == "-" or b == "-":
+        return a == b
+    if a in b or b in a:
+        return True
+    x, y = _bigrams(a), _bigrams(b)
+    return 2 * len(x & y) / (len(x) + len(y)) >= 0.5
+
+
+def _soft_f1(gold_norms, full: dict, axis: str) -> float:
+    """F1 over (slot, name) pairs where names match by _name_match (each gold name used once)."""
+    tp = ng = nm = 0
+    for g in gold_norms:
+        gl = [str(x) for x in _as_list(g.get(axis))]
+        ml = [str(x) for x in _as_list((full.get(g.get("slot")) or {}).get(axis))]
+        ng += len(gl); nm += len(ml)
+        left = list(gl)
+        for m in ml:
+            hit = next((x for x in left if _name_match(x, m)), None)
+            if hit is not None:
+                left.remove(hit); tp += 1
+    if not ng and not nm:
+        return 1.0
+    p = tp / nm if nm else 0.0
+    r = tp / ng if ng else 0.0
+    return 2 * p * r / (p + r) if p + r else 0.0
+
+
 def _norm_name(x: str) -> str:
     return "".join(str(x).split()).replace("ㆍ", "·")
 
@@ -299,6 +334,7 @@ def score_gold(task: str, gold: dict, result: dict, key: str | None = None) -> d
                 mset = Counter(f"{n.get('slot')}|{_norm_name(x)}" for n in full.values() for x in _as_list(n.get(axis)))
                 if gset:
                     s[f"{axis}_f1"] = _f1(gset, mset)
+                    s[f"{axis}_f1_soft"] = _soft_f1(gn, full, axis)
             s["slot_kind_top2"] = top2 / len(gn)
             s["slot_kind_acc_lenient"] = len_ok / len(gn)
             s["slot_kind_gold_ambiguous"] = g_amb / len(gn)
