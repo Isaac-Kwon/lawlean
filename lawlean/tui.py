@@ -109,7 +109,7 @@ class Dash:
         self.note = ""
         self.t0 = time.time()
         self.logs: collections.deque[str] = collections.deque(maxlen=300)
-        self.lock = threading.Lock()
+        self.lock = threading.RLock()   # re-entrant: the Ctrl-C handler may print while the main thread holds it
         self.refresh = refresh
         self._stop = threading.Event()
         self.term = sys.__stderr__

@@ -69,6 +69,12 @@ class Endpoint:
         self.used_today = 0
         self.ok = self.err = 0
         self.last_error = ""
+        self.cool_started = 0.0
+        # cooldown policy: a local server (ollama, or no rpm/daily limits) that is slow is alive, not down
+        local = cfg.get("backend", "ollama") == "ollama" or not (self.rpm or self.daily or cfg.get("api_key_env"))
+        self.local = bool(cfg.get("local", local))
+        self.cool_base = float(cfg.get("cooldown", 5 if self.local else 30))
+        self.cool_max = float(cfg.get("max_cooldown", 60 if self.local else 300))
 
     def available(self, now: float, today: str) -> bool:
         if self.off_day == today or now < self.cool_until or self.inflight >= self.max_conc:
@@ -82,18 +88,25 @@ class Endpoint:
     def score(self) -> float:
         return self.weight * (1 - self.inflight / self.max_conc)
 
-    def penalize(self, msg: str, today: str) -> str:
+    def penalize(self, msg: str, today: str, started: float) -> str:
         low = msg.lower()
         if "jsondecodeerror" in low:
-            return "json"
-        if "http 402" in low or "per-day" in low or "per day" in low or "daily" in low:
+            return "json (쿨다운 없음)"
+        if "http 402" in low or "per-day" in low or "per day" in low or "free-models-per-day" in low:
             self.off_day = today
-            return "daily quota"
+            return "일일 한도 소진"
+        if self.local and ("timed out" in low or "timeout" in low):
+            return "타임아웃 (로컬 서버는 느릴 뿐이라 쿨다운 없음)"
+        if started < self.cool_started:
+            # this request was already in flight when the endpoint went into cooldown: one outage is counted once,
+            # not once per concurrent request (8 parallel failures used to mean a 15-minute pause)
+            return f"쿨다운 중 ({int(max(0, self.cool_until - time.time()))}s)"
         self.fails += 1
-        base = 60 if "http 429" in low else 30
-        wait = min(900, base * 2 ** (self.fails - 1))
-        self.cool_until = time.time() + wait
-        return f"cooldown {wait}s"
+        base = self.cool_base * (2 if "http 429" in low else 1)
+        wait = min(self.cool_max, base * 2 ** min(self.fails - 1, 10))
+        self.cool_started = time.time()
+        self.cool_until = self.cool_started + wait
+        return f"쿨다운 {wait:.0f}s"
 
 
 class Pool:
@@ -110,8 +123,13 @@ class Pool:
         self.eps = [Endpoint(e) for e in eps]
         self.workers_cfg = int(cfg.get("workers") or 0)   # default worker count for scripts (--workers overrides)
         self.cv = threading.Condition()
+        self._ulock = threading.Lock()
+        self._usaved = 0.0
+        self._waitlog = 0.0
         self.source = source
         self._load_usage()
+        import atexit
+        atexit.register(lambda: self._save_usage(force=True))
         self._sync()
 
     @classmethod
@@ -139,7 +157,14 @@ class Pool:
         for e in self.eps:
             e.used_today = int(u.get(e.name, 0))
 
-    def _save_usage(self) -> None:
+    def _save_usage(self, force: bool = False) -> None:
+        if not any(e.daily for e in self.eps):
+            return                                  # nothing to persist without daily caps
+        if not force and time.time() - self._usaved < 10:
+            return
+        if not self._ulock.acquire(blocking=False):
+            return
+        self._usaved = time.time()
         try:
             USAGE.parent.mkdir(parents=True, exist_ok=True)
             try:
@@ -152,6 +177,8 @@ class Pool:
             USAGE.write_text(json.dumps(allu, indent=1), encoding="utf-8")
         except OSError:
             pass
+        finally:
+            self._ulock.release()
 
     def ping(self) -> list[str]:
         """Check every endpoint; drop the ones that do not answer. 응답 없는 엔드포인트는 뺀다."""
@@ -175,6 +202,7 @@ class Pool:
         return out + [self.model]
 
     def _acquire(self, avoid: set[str]) -> Endpoint:
+        t_wait = time.time()
         with self.cv:
             while True:
                 now, today = time.time(), self._today()
@@ -183,14 +211,18 @@ class Pool:
                     raise OllamaError("모든 엔드포인트가 일일 한도 소진")
                 ok = [e for e in live if e.available(now, today)]
                 pref = [e for e in ok if e.name not in avoid]
-                if not pref and all(e.name in avoid or now < e.cool_until for e in live):
-                    pref = ok           # nothing untried is merely busy → an already-tried endpoint is fine
+                if not pref and (now - t_wait > 5 or all(e.name in avoid or now < e.cool_until for e in live)):
+                    pref = ok           # an already-tried endpoint is fine after a short wait
                 if pref:
                     e = max(pref, key=lambda x: (x.score(), -x.inflight))
                     e.inflight += 1
                     e.starts.append(now)
                     e.used_today += 1
                     return e
+                if all(now < e.cool_until for e in live) and now - self._waitlog > 30:
+                    self._waitlog = now
+                    print("[pool] 모든 엔드포인트 쿨다운 중: " + ", ".join(
+                        f"{e.name} {int(e.cool_until - now)}s" for e in live) + " — 끝나면 자동으로 이어감", file=sys.stderr)
                 self.cv.wait(timeout=1.0)
 
     def _release(self, e: Endpoint) -> None:
@@ -205,6 +237,7 @@ class Pool:
         last = ""
         for _ in range(max(1, retries) * max(2, len(self.eps))):
             e = self._acquire(tried)
+            t_req = time.time()
             try:
                 parsed, meta = e.client.chat_json(system, user, schema, temperature, 1, think, num_ctx)
                 with self.cv:
@@ -214,7 +247,7 @@ class Pool:
             except OllamaError as ex:
                 with self.cv:
                     e.err += 1
-                    what = e.penalize(str(ex), self._today())
+                    what = e.penalize(str(ex), self._today(), t_req)
                     e.last_error = f"{time.strftime('%H:%M')} {what}: {str(ex)[:100]}"
                 print(f"[pool] {e.name} 실패 → {what}: {str(ex)[:160]}", file=sys.stderr)
                 tried.add(e.name)
