@@ -306,7 +306,13 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
     def submit(items, rnd):
         """items = [(key, attempt, note, carries)] → submits (chunked) and records the round."""
         reqs, meta, est_in, prefixes = [], {}, 0, {}
+        t0 = time.time()
         for i, (key, attempt, note, carries) in enumerate(sorted(items, key=lambda t: order.get(t[0], 0))):
+            if intr.stop.is_set():
+                log.say(1, "중단: 요청 준비 중 Ctrl-C → 아무것도 제출하지 않음")
+                return False
+            if i and i % 2000 == 0:
+                log.say(1, f"  요청 준비 {i:,}/{len(items):,} ({time.time() - t0:.0f}초)")
             law, g = info[key]
             art, sl, packet = prep(key, law)
             if not sl:
@@ -337,19 +343,29 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
             meta = {c: meta[c] for c, _ in reqs}
             if not reqs:
                 return False
-        ids, chunk, size = [], [], 0
+        if intr.stop.is_set():
+            log.say(1, "중단: 제출 전 Ctrl-C → 아무것도 제출하지 않음")
+            return False
+        ids = []
+        # recorded before uploading and saved after every chunk: an interrupted upload never orphans a batch
+        # (items of chunks that never went up come back as "missing" and are resubmitted next round)
+        bs["rounds"].append({"round": rnd, "ids": ids, "items": meta, "submitted": time.strftime("%Y-%m-%d %H:%M:%S"),
+                             "collected": False, "est_usd": round(est, 4)})
+        chunk, size = [], 0
+
+        def flush():
+            log.say(1, f"  업로드 {len(chunk):,}건 ({size / 1e6:.0f} MB)…")
+            ids.append(client.submit(chunk))
+            save()
         for cid, p in reqs:   # ≤ 100,000 requests and well under 256 MB per batch
             sz = len(json.dumps(p, ensure_ascii=False).encode("utf-8"))
             if chunk and (len(chunk) >= 50_000 or size + sz > 180_000_000):
-                ids.append(client.submit(chunk))
+                flush()
                 chunk, size = [], 0
             chunk.append((cid, p))
             size += sz
         if chunk:
-            ids.append(client.submit(chunk))
-        bs["rounds"].append({"round": rnd, "ids": ids, "items": meta, "submitted": time.strftime("%Y-%m-%d %H:%M:%S"),
-                             "collected": False, "est_usd": round(est, 4)})
-        save()
+            flush()
         log.say(1, f"  제출: {', '.join(ids)}  (상태: {sp})")
         return True
 
