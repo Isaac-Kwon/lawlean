@@ -48,10 +48,20 @@ class Parser:
         self.i += 1
         return cur
 
-    def _arg(self, name):
+    def _arg(self, name, nested=None):
         a = self.eat()
         if a in ("(", ")", ",", "."):
             raise SymError(f"{name}( 의 인자 자리에 {a!r} — 인자는 변수만 (in {self.text!r})")
+        if self.peek() == "(" and nested is not None:     # P(x) used as an argument
+            self.eat("(")
+            inner_nested = []
+            inner = [self._arg(a, inner_nested)]
+            while self.peek() == ",":
+                self.eat(); inner.append(self._arg(a, inner_nested))
+            self.eat(")")
+            nested.append(("atom", a, inner))
+            nested.extend(inner_nested)
+            return inner[-1]
         return a
 
     def parse(self):
@@ -107,9 +117,10 @@ class Parser:
             raise SymError(f"'{name}' 뒤에 ( 가 없다 — 식은 술어(변수,…) 꼴만. 특정 기관·사물은 상수가 아니라 "
                            f"∃ b. {name}(b) ∧ … 처럼 변수와 술어로 (in {self.text!r})")
         self.eat("(")
-        args = [self._arg(name)]
+        nested = []
+        args = [self._arg(name, nested)]
         while self.peek() == ",":
-            self.eat(); args.append(self._arg(name))
+            self.eat(); args.append(self._arg(name, nested))
         if self.peek() != ")":
             raise SymError(f"{name}(…) 의 인자에 식·함수가 있다 ({self.peek()!r}) — 인자는 변수만. "
                            f"P(x) 를 인자로 넣지 말고 ∃ y. P(y) ∧ {name}(…, y) 로 (in {self.text!r})")
@@ -117,6 +128,8 @@ class Parser:
         if name.startswith("@"):
             kind, ref = name[1:-1].split("[", 1)
             return ("ref", kind, ref, args)
+        if nested:     # R(e, P(x)) → R(e, x) ∧ P(x): the nested predicate's last argument is the term
+            return ("∧", [("atom", name, args)] + nested + [("fix", "nested_arg")])
         return ("atom", name, args)
 
 
@@ -155,7 +168,12 @@ class Emitter:
         if k == "¬":
             return f"¬ {self.f(node[1], scope)}"
         if k in ("∧", "∨"):
-            return "(" + f" {k} ".join(self.f(x, scope) for x in node[1]) + ")"
+            parts = [x for x in node[1] if x[0] != "fix"]
+            if len(parts) != len(node[1]):
+                if not self.autofix:
+                    raise SymError(f"{self.owner}: 인자에 식·함수가 있다 — 인자는 변수만. P(x) 를 인자로 넣지 말고 ∃ y. P(y) ∧ R(…, y) 로")
+                self.fixes["nested_arg"] += 1
+            return "(" + f" {k} ".join(self.f(x, scope) for x in parts) + ")"
         if k in ("→", "↔"):
             return f"({self.f(node[1], scope)} {k} {self.f(node[2], scope)})"
         if k in ("∀", "∃"):
@@ -200,6 +218,13 @@ class Emitter:
                 self.fixes["auto_declared"] += 1
             if not v:
                 raise SymError(f"{self.owner}: undeclared symbol {name} — 어휘 목록에 있는 이름을 쓰거나 vocab 에 새로 선언")
+            if self.autofix and len(args) != v["arity"] and v["kind"] in ("prim", "def"):
+                # same name used with another arity → a separate opaque predicate «name/n» (reported in stats)
+                vn = f"{name}/{len(args)}"
+                if vn not in self.vocab:
+                    self.vocab[vn] = self.auto[vn] = {"name": vn, "arity": len(args), "kind": "prim", "auto": True}
+                self.fixes["arity_variant"] += 1
+                return f"(«{vn}» w {argv})"
             self._arity(name, args, v["arity"])
             kind = v["kind"]
             if kind == "ot":
