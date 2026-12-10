@@ -388,7 +388,7 @@ class Emitter:
             out.append(f"  {{ src := {q(s['src'])}, sort := {q(s['sort'])}, imposer := {q(s['imposer'])}, mandatory := {str(s['mandatory']).lower()}")
             out.append(f"    subject := {self.lam(s['subject'], ['x'])}")
             out.append(f"    trigger := {self.lam(s['trigger'], ['x'])}")
-            out.append(f"    capOk := fun w x m => {' ∧ '.join(caps)}")
+            out.append(f"    capOk := fun w x m => {' ∧ '.join(caps) or 'True'}")   # no cap stated → no bound
             out.append(f"    violates := [{', '.join(q(v) for v in s.get('violates', []))}] }}")
             out.append("")
 

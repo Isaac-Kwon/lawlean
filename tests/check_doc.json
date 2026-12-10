@@ -1,0 +1,209 @@
+{
+ "law": "L999999",
+ "name": "17_check synthetic test (one example per sym defect class)",
+ "vocab": [
+  {
+   "name": "사업자",
+   "arity": 1,
+   "kind": "prim",
+   "src": "L999999.A2"
+  },
+  {
+   "name": "정보",
+   "arity": 1,
+   "kind": "prim",
+   "src": "L999999.A2"
+  },
+  {
+   "name": "제공",
+   "arity": 1,
+   "kind": "prim",
+   "src": "L999999.A3"
+  },
+  {
+   "name": "파기",
+   "arity": 1,
+   "kind": "prim",
+   "src": "L999999.A3"
+  },
+  {
+   "name": "동의",
+   "arity": 2,
+   "kind": "prim",
+   "src": "L999999.A3"
+  },
+  {
+   "name": "국내영업소",
+   "arity": 1,
+   "kind": "prim",
+   "src": "L999999.A9"
+  },
+  {
+   "name": "긴급",
+   "arity": 1,
+   "kind": "prim",
+   "src": "L999999.A5"
+  },
+  {
+   "name": "위임기준",
+   "arity": 1,
+   "kind": "delegated",
+   "instrument": "대통령령",
+   "what": "기준",
+   "src": "L999999.A8"
+  }
+ ],
+ "norms": [
+  {
+   "id": "A3.N1",
+   "src": "L999999.A3.P1",
+   "kind": "permission",
+   "vars": [
+    "x",
+    "i"
+   ],
+   "subject": "사업자(x)",
+   "cond": "정보(i) ∧ 동의(x,i)",
+   "act": "∃ e. 제공(e) ∧ 행위자(e,x) ∧ 대상(e,i)"
+  },
+  {
+   "id": "A3.N2",
+   "src": "L999999.A3.P2",
+   "kind": "prohibition",
+   "vars": [
+    "x",
+    "i"
+   ],
+   "subject": "사업자(x)",
+   "cond": "정보(i) ∧ ¬ 동의(x,i)",
+   "act": "∃ e. 제공(e) ∧ 행위자(e,x) ∧ 대상(e,i)"
+  },
+  {
+   "id": "A4.N1",
+   "src": "L999999.A4",
+   "kind": "obligation",
+   "vars": [
+    "x",
+    "i"
+   ],
+   "subject": "사업자(x)",
+   "cond": "정보(i)",
+   "act": "∃ e. 제공(e) ∧ 행위자(e,x) ∧ 대상(e,i)"
+  },
+  {
+   "id": "A5.N1",
+   "src": "L999999.A5",
+   "kind": "obligation",
+   "vars": [
+    "x",
+    "i"
+   ],
+   "subject": "사업자(x)",
+   "cond": "정보(i)",
+   "act": "∃ e. 파기(e) ∧ 행위자(e,x) ∧ 대상(e,i)",
+   "exempt": "⊤"
+  },
+  {
+   "id": "A6.N1",
+   "src": "L999999.A6",
+   "kind": "obligation",
+   "vars": [
+    "x"
+   ],
+   "subject": "사업자(x)",
+   "cond": "⊤",
+   "act": "⊥"
+  },
+  {
+   "id": "A7.N1",
+   "src": "L999999.A7",
+   "kind": "obligation",
+   "vars": [
+    "x"
+   ],
+   "subject": "⊤",
+   "cond": "긴급(x)",
+   "act": "∃ e. 파기(e) ∧ 행위자(e,x)"
+  },
+  {
+   "id": "A7.N2",
+   "src": "L999999.A7",
+   "kind": "obligation",
+   "vars": [
+    "y"
+   ],
+   "subject": "⊤",
+   "cond": "긴급(y)",
+   "act": "∃ f. 파기(f) ∧ 행위자(f,y)"
+  },
+  {
+   "id": "A9.N1",
+   "src": "L999999.A9",
+   "kind": "obligation",
+   "vars": [
+    "x"
+   ],
+   "subject": "국내영업소(x)",
+   "cond": "¬ 국내영업소(x)",
+   "act": "∃ e. 파기(e) ∧ 행위자(e,x)"
+  }
+ ],
+ "sanctions": [
+  {
+   "id": "A20.P1",
+   "src": "L999999.A20",
+   "sort": "과태료",
+   "imposer": "장관",
+   "mandatory": true,
+   "subject": "사업자(x)",
+   "trigger": "∃ i. @breach[A3.N1](x,i)",
+   "cap": [
+    {
+     "when": "⊤",
+     "won": 1000000
+    }
+   ]
+  },
+  {
+   "id": "A20.P2",
+   "src": "L999999.A20",
+   "sort": "과태료",
+   "imposer": "장관",
+   "mandatory": true,
+   "subject": "사업자(x)",
+   "trigger": "∃ i. @breach[A3.N9](x,i)",
+   "cap": []
+  },
+  {
+   "id": "A21.P1",
+   "src": "L999999.A21",
+   "sort": "형벌",
+   "imposer": "법원",
+   "mandatory": true,
+   "subject": "사업자(x)",
+   "trigger": "⊤",
+   "cap": [
+    {
+     "when": "⊤",
+     "won": 5000000
+    }
+   ]
+  },
+  {
+   "id": "A22.P1",
+   "src": "L999999.A22",
+   "sort": "형벌",
+   "imposer": "법원",
+   "mandatory": true,
+   "subject": "사업자(x)",
+   "trigger": "∃ i. @breach[A3.N2](x,i) ∨ @breach[A4.N1](x,i) ∨ @breach[A5.N1](x,i) ∨ @breach[A9.N1](x)",
+   "cap": [
+    {
+     "when": "⊤",
+     "won": 5000000
+    }
+   ]
+  }
+ ],
+ "deemings": []
+}

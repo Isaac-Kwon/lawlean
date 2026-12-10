@@ -59,6 +59,15 @@ python scripts/06_conflicts.py report  --out out     # out/conflicts/report.md, 
 python scripts/01c_ccourt.py import --out out --file decisions.csv   # Constitutional Court decisions / 헌재 결정례
 ```
 
+### Defect checks and concept closure / 결함 검사와 개념 연쇄 (after 13_sym_run)
+
+```bash
+python3 scripts/17_check.py all --run out/sym_run/<name> --out out -j 8   # 33 defect classes, Python + Lean cross-check → <run>/check/summary.md
+python3 scripts/18_closure.py 개인정보처리자 --run out/sym_run/<name> --out out --depth 2   # everything linked to one item
+```
+
+Catalogue, Lean side and how to read the findings: [docs/lean/checks](website/docs/docs/lean/checks.en.md) (한국어: checks.ko.md).
+
 ## LLM speed and accuracy / LLM 속도·정확도
 
 `scripts/bench_llm.py` measures, for each setting of concurrent requests × thinking:

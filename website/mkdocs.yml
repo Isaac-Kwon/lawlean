@@ -78,6 +78,7 @@ plugins:
             Open texture & case law: 불확정 개념과 판례
             Viewer: 뷰어
             Law-specific problems: 법령이라서 생기는 문제
+            Defect checks & concept closure: 결함 검사와 개념 연쇄
 
 markdown_extensions:
   - admonition
@@ -126,5 +127,6 @@ nav:
           - Example — Personal Information Protection Act: docs/lean/example.md
           - Open texture & case law: docs/lean/open-texture.md
           - Law-specific problems: docs/lean/legal.md
+          - Defect checks & concept closure: docs/lean/checks.md
       - Viewer: docs/viewer.md
       - Roadmap: docs/roadmap.md
