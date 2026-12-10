@@ -1,6 +1,6 @@
 site_name: Lawlean
 site_description: Methodology and tools for formalizing Korean statutes in Lean 4
-site_url: !ENV [SITE_URL, "https://isaac-kwon.github.io/lawlean/"]
+site_url: !ENV [SITE_URL, "https://isaack.dev/lawlean/"]
 repo_url: https://github.com/Isaac-Kwon/lawlean
 repo_name: Isaac-Kwon/lawlean
 edit_uri: edit/main/website/docs/
