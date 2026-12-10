@@ -129,8 +129,15 @@ def q(s):
 
 
 class Emitter:
-    def __init__(self, doc, allow_dangling=False):
+    def __init__(self, doc, allow_dangling=False, autofix=False):
         self.doc = doc
+        # autofix: mechanical repairs instead of errors — an undeclared predicate becomes an opaque primitive with
+        # the arity of its use; a constant argument C becomes (∃ c, C(c) ∧ …); shadowed binders are allowed (Lean
+        # scoping). Counted in stats() so a run reports how much was repaired.
+        self.autofix = autofix
+        self.auto: dict = {}
+        self.fixes: Counter = Counter()
+        self._fresh = 0
         self.allow_dangling = allow_dangling   # refs to norms/sanctions not in this doc → opaque stand-ins
         self.dangling = {}                     # lean name → (kind, ref, arity)
         self.law = doc["law"]
@@ -155,7 +162,9 @@ class Emitter:
             vs = node[1]
             for v in vs:
                 if v in scope:
-                    raise SymError(f"{self.owner}: variable {v} shadows")
+                    if not self.autofix:
+                        raise SymError(f"{self.owner}: variable {v} shadows")
+                    self.fixes["shadow"] += 1
             return f"({k} {' '.join(vs)} : Entity, {self.f(node[2], scope | set(vs))})"
         if k == "eq":
             _, op, a, b = node
@@ -163,6 +172,15 @@ class Emitter:
                 if v not in scope:
                     raise SymError(f"{self.owner}: '{v}' 는 묶인 변수가 아니다 — = 는 변수끼리만 (상수는 술어로: ∃ b. {v}(b) ∧ …)")
             return f"({a} {op} {b})"
+        if k == "atom" and self.autofix and any(a not in scope and re.search(r"[가-힣]", a) for a in node[2]):
+            _, name, args = node
+            for i, a in enumerate(args):
+                if a not in scope and re.search(r"[가-힣]", a):
+                    self._fresh += 1
+                    c = f"auto{self._fresh}"
+                    self.fixes["constant_arg"] += 1
+                    inner = ("atom", name, args[:i] + [c] + args[i + 1:])
+                    return self.f(("∃", [c], ("∧", [("atom", a, [c]), inner])), scope)
         if k == "atom":
             _, name, args = node
             for a in args:
@@ -176,6 +194,10 @@ class Emitter:
                 self._arity(name, args, CORE_ROLES[name])
                 return f"Sym.«{name}» w {argv}"
             v = self.vocab.get(name)
+            if not v and self.autofix:
+                v = {"name": name, "arity": len(args), "kind": "prim", "auto": True}
+                self.vocab[name] = self.auto[name] = v
+                self.fixes["auto_declared"] += 1
             if not v:
                 raise SymError(f"{self.owner}: undeclared symbol {name} — 어휘 목록에 있는 이름을 쓰거나 vocab 에 새로 선언")
             self._arity(name, args, v["arity"])
@@ -330,6 +352,9 @@ class Emitter:
                 out.append(f"  {c['proof']}")
                 out.append("")
         out.append(f"end Lawlean.Sym.L{self.law.lstrip('L')}")
+        if self.auto:
+            out[dangling_at:dangling_at] = ["/-- 자동 선언 (식에 쓰였으나 vocab 에 없던 술어; 인자 수는 쓰임에서) -/"] + \
+                [f"opaque «{nm}» : {lean_type(v['arity'])}" for nm, v in sorted(self.auto.items())]
         if self.dangling:
             decl = ["/-- 아직 형식화하지 않은 규범·벌칙을 가리키는 자리표시자 (그 조문을 형식화하면 대체) -/"]
             decl += [f"opaque «{nm}» : {lean_type(ar)}  -- @{k}[{ref}]" for nm, (k, ref, ar) in sorted(self.dangling.items())]
@@ -365,7 +390,9 @@ class Emitter:
                 "unused_vocab": sorted(set(self.vocab) - used)}
 
 
-def to_lean(doc, allow_dangling=False):
-    e = Emitter(doc, allow_dangling)
+def to_lean(doc, allow_dangling=False, autofix=False):
+    e = Emitter(doc, allow_dangling, autofix)
     text = e.emit()
-    return text, e.stats()
+    st = e.stats()
+    st["autofix"] = dict(e.fixes)
+    return text, st

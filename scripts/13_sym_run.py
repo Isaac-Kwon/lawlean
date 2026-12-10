@@ -222,6 +222,53 @@ def gold_scores(gold: dict, accepted_rows: list[dict], ax: dict | None = None) -
             "tgt_class": tc / max(1, has_t), "obj_class": oc / max(1, has_o), "tgt_n": has_t, "obj_n": has_o}
 
 
+def recheck(a, od: Path, store: Store, state: dict, group_of, base_vocab: list, done: set, ans_p: Path) -> None:
+    """Re-validate the last answer of every article that ended failed, with the current parser (autofix);
+    passing ones are appended as accepted rows (try = "recheck"). No LLM."""
+    rows = [json.loads(ln) for ln in ans_p.open(encoding="utf-8")]
+    last = {}
+    for r in rows:
+        if r.get("answer") is not None:
+            last[r["key"]] = r
+    okk = {r["key"] for r in rows if r.get("ok")}
+    cand = [r for k, r in last.items() if k not in okk]
+    n_ok = 0
+    arts: dict = {}
+    with ans_p.open("a", encoding="utf-8") as fh:
+        for r in cand:
+            law, key = r["law"], r["key"]
+            if law not in arts:
+                arts[law] = dict(store.articles(law))
+            art = arts[law].get(key)
+            if not art:
+                continue
+            sl = slots_mod.article_slots(store.base(law), art)
+            st = state[group_of(law)]
+            ans = r["answer"]
+            known = {v["name"] for v in st["vocab"]}
+            ans["vocab"] = [v for v in ans.get("vocab") or [] if isinstance(v, dict) and v.get("name") not in known]
+            text = art.get("text", "") + json.dumps(art.get("children", []), ensure_ascii=False)
+            used_base = [b for b in lexicon_for(st["vocab"], base_vocab, text) if b.get("_base") and b["name"] not in known]
+            vocab_now = st["vocab"] + [{k: v for k, v in b.items() if not k.startswith("_")} for b in used_base]
+            try:
+                doc, errs = trial.check(ans, key, sl, vocab_now, law, {"norms": st["norms"], "sanctions": st["sanctions"],
+                                                                     "deemings": st["deemings"]}, require_axes=False)
+            except Exception as e:  # noqa: BLE001
+                errs = [repr(e)]
+            if errs:
+                continue
+            ns, nd = len(st["sanctions"]), len(st["deemings"])
+            part = {"vocab": [{k: v for k, v in b.items() if not k.startswith("_")} for b in used_base
+                              if b["name"] in json.dumps(ans, ensure_ascii=False)] + doc["_new_vocab"],
+                    "norms": doc["_norms"], "sanctions": doc["sanctions"][ns:], "deemings": doc["deemings"][nd:]}
+            for f in ("vocab", "norms", "sanctions", "deemings"):
+                st[f] += part[f]
+            fh.write(json.dumps({"key": key, "law": law, "group": r.get("group"), "try": "recheck", "ok": True, "errors": [],
+                                 "answer": ans, "part": part, "final": True}, ensure_ascii=False) + "\n")
+            n_ok += 1
+    print(f"재검사: 실패 조문 {len(cand)}개 중 {n_ok}개 통과 → {ans_p} 에 추가 (tgt/obj 는 14_sym_axes.py 로 보충)")
+
+
 # ---------------------------------------------------------------- run
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -230,6 +277,8 @@ def main() -> None:
     ap.add_argument("--resume", action="store_true", help="가장 최근 실행을 이어서 (= --name latest)")
     ap.add_argument("--retry-failed", action="store_true", help="이어서 할 때 실패로 끝난 조문도 다시 (계획 순서대로, 새 조문과 함께)")
     ap.add_argument("--only-failed", action="store_true", help="실패로 끝난 조문만 다시 돌리고 멈춤")
+    ap.add_argument("--recheck", action="store_true",
+                    help="LLM 없이: 실패한 조문의 마지막 답을 지금 파서(자동 보정 포함)로 다시 검사해 통과하면 수락 (tgt/obj 는 14 로 보충)")
     ap.add_argument("--hours", type=float, default=0, help="이 시간이 지나면 새 조문을 시작하지 않음 (0 = 제한 없음, Ctrl-C 로 멈춤)")
     ap.add_argument("--rate", type=float, default=2.5, help="계획용 처리량 가정 (조문/분, 재시도 포함)")
     ap.add_argument("--max-articles", type=int, default=0, help="계획 조문 수. 0 이면 hours×60×rate, 시간 제한도 없으면 20000")
@@ -284,7 +333,8 @@ def main() -> None:
     from lawlean.ollama import Ollama, OllamaError, ctx_bucket, est_tokens
     client = Ollama(a.host, a.model, backend=a.backend)
     try:
-        client.ping()
+        if not a.recheck:
+            client.ping()
     except Exception as e:  # noqa: BLE001
         sys.exit(f"연결 실패 {client.host}: {e!r}")
     rl = runlog.start(od / "runlog", "sym", client, a)   # usage: od/runlog/sym_<stamp>.json, sym_summary.{json,md}
@@ -324,7 +374,9 @@ def main() -> None:
                 st["laws"].add(r["law"])
                 rows_ok.append(r)
         log.say(1, f"이어서: 끝난 조문 {len(done)}개 (수락 {len(rows_ok)})")
-    todo = [(k, law, g) for k, law, g in plan if k not in done]
+    if a.recheck:     # no LLM: re-validate failed answers, then fall through to the report/Lean with no new work
+        recheck(a, od, store, state, group_of, base_vocab, done, ans_p)
+    todo = [] if a.recheck else [(k, law, g) for k, law, g in plan if k not in done]
     if a.only_failed:
         started = {json.loads(ln)["key"] for ln in ans_p.open(encoding="utf-8")} if ans_p.exists() else set()
         todo = [t for t in todo if t[0] in started]
@@ -426,13 +478,15 @@ def main() -> None:
         ld = od / "lean"
         ld.mkdir(exist_ok=True)
         lean_ok, lean_err, mods = 0, [], []
+        fixes: Counter = Counter()
         for gk, st in (sorted(state.items()) if lean else []):
             if not st["norms"] and not st["sanctions"]:
                 continue
             doc = {"law": gk, "name": f"sym run {a.name}", "vocab": st["vocab"], "norms": st["norms"],
                    "sanctions": st["sanctions"], "deemings": st["deemings"]}
             try:
-                text, _ = to_lean(doc, allow_dangling=True)
+                text, lst = to_lean(doc, allow_dangling=True, autofix=True)
+                fixes.update(lst.get("autofix") or {})
                 text = text.replace("namespace Lawlean.Sym.", "namespace Lawlean.SymRun.").replace("end Lawlean.Sym.", "end Lawlean.SymRun.")
                 (ld / f"{gk}.lean").write_text(text, encoding="utf-8")
                 (ld / f"{gk}.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -462,12 +516,13 @@ def main() -> None:
         el = (time.time() - t_start) / 3600
         md = [f"# sym run {a.name} ({stamp})", "",
               f"- model `{client.model}`, think {a.think}, workers {a.workers}, 계획 {len(plan)}, 이번 실행 {sum(counts.values())} ({dict(counts)}), {el:.2f}시간",
-              f"- 수락 **{len(acc)}/{len(finals)}** ({len(acc) / max(1, len(finals)):.1%}); 시도별 " + ", ".join(f"{k}회 {v}" for k, v in sorted(tries.items())),
+              f"- 수락 **{len(acc)}/{len(finals)}** ({len(acc) / max(1, len(finals)):.1%}); 시도별 " + ", ".join(f"{k}회 {v}" for k, v in sorted(tries.items(), key=lambda kv: str(kv[0]))),
               "- 묶음별 수락: " + ", ".join(f"{g} {o}/{n}" for g, (n, o) in by_g.items()),
               f"- 정답지 비교 ({gs['articles']}조문): 슬롯 정렬 {gs['slots_aligned']:.2f}, 규범 kind {gs['norm_kind']:.2f} (n={gs['norms']}), "
               f"skip 종류 {gs['skip_kind']:.2f} (n={gs['skips']}), tgt_class {gs['tgt_class']:.2f} (n={gs['tgt_n']}), obj_class {gs['obj_class']:.2f} (n={gs['obj_n']})",
               f"- tgt·obj 채움 (규범 {len(nn)}개, 14_sym_axes 보충 포함): tgt {fill_t:.0%}, obj {fill_o:.0%}",
               f"- 평균 출력 토큰 {sum((r.get('out_tok') or 0) for r in allrows) / max(1, len(allrows)):.0f}, 평균 {sum((r.get('sec') or 0) for r in allrows) / max(1, len(allrows)):.0f}초/요청",
+              "- 기계적 보정 (자동 선언 술어·상수 인자→∃·변수 가림): " + (", ".join(f"{k} {v}" for k, v in fixes.items()) or "없음"),
               f"- Lean: 법령 묶음 {lean_ok}개 → `{ld}` (`cd lean && lake env lean {ld.resolve()}/<법령>.lean`); 생성 실패 {len(lean_err)}",
               ""] + [f"  - {x}" for x in lean_err[:20]] + ["", "## 실패 조문의 마지막 오류 (상위 40)", ""]
         for r in [r for r in finals if not r.get("ok")][:40]:

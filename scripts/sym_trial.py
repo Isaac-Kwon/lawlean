@@ -52,7 +52,8 @@ def lexicon_text(vocab: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def check(ans: dict, art_uid: str, slots: list[dict], vocab: list[dict], law: str, accepted: dict) -> tuple[dict, list[str]]:
+def check(ans: dict, art_uid: str, slots: list[dict], vocab: list[dict], law: str, accepted: dict,
+          require_axes: bool = True) -> tuple[dict, list[str]]:
     """Merge one article answer into a sym doc and run the emitter. Returns (doc, errors)."""
     errs: list[str] = []
     short = art_uid.split(".", 1)[1]
@@ -88,7 +89,7 @@ def check(ans: dict, art_uid: str, slots: list[dict], vocab: list[dict], law: st
             continue
         bad_ax = [f for f in ("tgt", "obj") if not n.get(f)] + \
             [f for f, ok in (("tgt_class", TGT_CLASSES), ("obj_class", OBJ_CLASSES)) if n.get(f) not in ok]
-        if bad_ax:
+        if bad_ax and require_axes:
             errs.append(f"{n.get('slot')}: {', '.join(bad_ax)} 없음/허용 밖 (tgt·obj 는 원문 명사구, class 는 목록 값)")
             continue
         if n["kind"] in SKIP_KINDS:
@@ -108,7 +109,7 @@ def check(ans: dict, art_uid: str, slots: list[dict], vocab: list[dict], law: st
             s.setdefault("mandatory", True)
     if not errs:
         try:
-            to_lean(doc, allow_dangling=True)
+            to_lean(doc, allow_dangling=True, autofix=True)
         except (SymError, KeyError, TypeError, ValueError) as e:
             errs.append(f"식 오류: {e}")
     return dict(doc, _new_vocab=new_vocab, _norms=doc_norms), errs
@@ -199,7 +200,7 @@ def main() -> None:
 
     doc = {"law": law, "name": f"sym trial ({client.model})", "vocab": vocab, **accepted}
     (od / "SymTrial.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
-    text, st = to_lean(doc, allow_dangling=True)
+    text, st = to_lean(doc, allow_dangling=True, autofix=True)
     text = text.replace("namespace Lawlean.Sym.L", "namespace Lawlean.SymTrial.L").replace("end Lawlean.Sym.L", "end Lawlean.SymTrial.L")
     (od / "SymTrial.lean").write_text(text, encoding="utf-8")
 
