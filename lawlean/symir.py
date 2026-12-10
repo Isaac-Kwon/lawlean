@@ -15,7 +15,7 @@ import json, re
 from collections import Counter, defaultdict
 
 CORE_ROLES = {"행위자": 2, "상대방": 2, "대상": 2, "내용": 2}
-_TOK = re.compile(r"\s*(?:(@(?:breach|unlicensed|trigger)\[[^\]]+\])|([∀∃¬∧∨→↔⊤⊥().,])|([0-9A-Za-z_가-힣·]+))")
+_TOK = re.compile(r"\s*(?:(@(?:breach|unlicensed|trigger)\[[^\]]+\])|(≠|=|[∀∃¬∧∨→↔⊤⊥().,])|([0-9A-Za-z_가-힣·]+))")
 
 
 class SymError(ValueError):
@@ -47,6 +47,12 @@ class Parser:
             raise SymError(f"expected {tok or 'token'}, got {cur!r} in {self.text!r}")
         self.i += 1
         return cur
+
+    def _arg(self, name):
+        a = self.eat()
+        if a in ("(", ")", ",", "."):
+            raise SymError(f"{name}( 의 인자 자리에 {a!r} — 인자는 변수만 (in {self.text!r})")
+        return a
 
     def parse(self):
         f = self.formula()
@@ -94,10 +100,19 @@ class Parser:
         if p in ("∀", "∃"):
             return self.formula()
         name = self.eat()
+        if self.peek() in ("=", "≠"):       # x = y / x ≠ y between bound variables
+            op = self.eat()
+            return ("eq", op, name, self.eat())
+        if self.peek() != "(":
+            raise SymError(f"'{name}' 뒤에 ( 가 없다 — 식은 술어(변수,…) 꼴만. 특정 기관·사물은 상수가 아니라 "
+                           f"∃ b. {name}(b) ∧ … 처럼 변수와 술어로 (in {self.text!r})")
         self.eat("(")
-        args = [self.eat()]
+        args = [self._arg(name)]
         while self.peek() == ",":
-            self.eat(); args.append(self.eat())
+            self.eat(); args.append(self._arg(name))
+        if self.peek() != ")":
+            raise SymError(f"{name}(…) 의 인자에 식·함수가 있다 ({self.peek()!r}) — 인자는 변수만. "
+                           f"P(x) 를 인자로 넣지 말고 ∃ y. P(y) ∧ {name}(…, y) 로 (in {self.text!r})")
         self.eat(")")
         if name.startswith("@"):
             kind, ref = name[1:-1].split("[", 1)
@@ -142,11 +157,19 @@ class Emitter:
                 if v in scope:
                     raise SymError(f"{self.owner}: variable {v} shadows")
             return f"({k} {' '.join(vs)} : Entity, {self.f(node[2], scope | set(vs))})"
+        if k == "eq":
+            _, op, a, b = node
+            for v in (a, b):
+                if v not in scope:
+                    raise SymError(f"{self.owner}: '{v}' 는 묶인 변수가 아니다 — = 는 변수끼리만 (상수는 술어로: ∃ b. {v}(b) ∧ …)")
+            return f"({a} {op} {b})"
         if k == "atom":
             _, name, args = node
             for a in args:
                 if a not in scope:
-                    raise SymError(f"{self.owner}: free variable {a} in {name}")
+                    hint = (" — 상수를 인자로 쓸 수 없다: ∃ b. " + a + "(b) ∧ " + name + "(…, b) 처럼 변수와 술어로"
+                            if re.search(r"[가-힣]", a) or len(a) > 2 else " — vars 나 ∀/∃ 로 묶을 것")
+                    raise SymError(f"{self.owner}: free variable {a} in {name}{hint}")
             self.uses[name].add(self.owner)
             argv = " ".join(args)
             if name in CORE_ROLES:
@@ -154,7 +177,7 @@ class Emitter:
                 return f"Sym.«{name}» w {argv}"
             v = self.vocab.get(name)
             if not v:
-                raise SymError(f"{self.owner}: undeclared symbol {name}")
+                raise SymError(f"{self.owner}: undeclared symbol {name} — 어휘 목록에 있는 이름을 쓰거나 vocab 에 새로 선언")
             self._arity(name, args, v["arity"])
             kind = v["kind"]
             if kind == "ot":

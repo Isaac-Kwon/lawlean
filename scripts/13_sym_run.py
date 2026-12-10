@@ -274,6 +274,9 @@ def main() -> None:
         print(msg)
         return
 
+    import os
+    # requests wait in the server queue when workers > the server's parallel slots; 600 s timed out (2026-12-10)
+    os.environ.setdefault("LAWLEAN_TIMEOUT", "1800")
     from lawlean.ollama import Ollama, OllamaError, ctx_bucket, est_tokens
     client = Ollama(a.host, a.model, backend=a.backend)
     try:
@@ -354,7 +357,9 @@ def main() -> None:
         packet = store.article_packet(law, key, art) + "\n" + slots_mod.render(sl) + \
             "\n[규칙 분해 힌트 — 술어마다 한 절. 규칙판정이 붙은 슬롯은 skip 으로]\n" + hint
         note = ""
-        for attempt in range(a.retries + 1):
+        attempt, net_fail = -1, 0
+        while attempt < a.retries:
+            attempt += 1
             with locks[gk]:
                 lex = lexicon_for(st["vocab"], base_vocab, art.get("text", "") + json.dumps(art.get("children", []), ensure_ascii=False))
             user = tmpl.replace("{lexicon}", trial.lexicon_text(lex)).replace("{packet}", packet)
@@ -363,14 +368,22 @@ def main() -> None:
             try:
                 ans, meta = client.chat_json(system, user + note, None, 0.0, 1, a.think == "on", ctx)
             except OllamaError as e:
-                write({"key": key, "law": law, "try": attempt + 1, "errors": [f"요청 실패: {e}"], "final": attempt == a.retries})
+                # timeouts / connection errors do not use up the parser-retry budget and never finalize the
+                # article (a resumed run tries it again); give up on it for this run after 3
+                net_fail += 1
+                write({"key": key, "law": law, "try": attempt + 1, "errors": [f"요청 실패: {e}"], "final": False})
+                if net_fail >= 3:
+                    return "net_fail"
+                attempt -= 1
                 continue
             with locks[gk]:
                 known = {v["name"]: v["arity"] for v in st["vocab"]}
                 for b in lex:
                     known.setdefault(b["name"], b["arity"])
                 # same name + same arity declared meanwhile (or a base term) → reuse silently
-                ans["vocab"] = [v for v in ans.get("vocab") or [] if not (isinstance(v, dict) and known.get(v.get("name")) == v.get("arity"))]
+                # a name already in the lexicon (declared meanwhile, or a base term) → reuse it; a different arity
+                # then shows up as an arity error in the formulas, which is the useful message
+                ans["vocab"] = [v for v in ans.get("vocab") or [] if not (isinstance(v, dict) and v.get("name") in known)]
                 used_base = [b for b in lex if b.get("_base") and b["name"] not in {v["name"] for v in st["vocab"]}]
                 vocab_now = st["vocab"] + [{k: v for k, v in b.items() if not k.startswith("_")} for b in used_base]
                 doc, errs = trial.check(ans, key, sl, vocab_now, law, {"norms": st["norms"], "sanctions": st["sanctions"],
