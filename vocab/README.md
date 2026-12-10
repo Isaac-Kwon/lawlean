@@ -16,7 +16,7 @@ and reuses them (`open Lawlean.Base`).
 | `base_review.txt` | generated: terms whose word is not literally in the pinned article (check these) |
 | `../lean/Lawlean/Base/*.lean` | generated Lean modules, one per code, in dependency order |
 | `../lean/Lawlean/Base/Refine.lean` | hand-written: `Refinement`, `resolve` (lex specialis) |
-| `../scripts/09_base_vocab.py` | `build` (vocab → Lean) and `link` (corpus → base links) |
+| `../scripts/12_base_vocab.py` | `build` (vocab → Lean) and `link` (corpus → base links) |
 
 Current draft: 679 terms (Common 12, 헌법 79, 민법 219, 형법 105, 상법 117, 민사소송법 86, 형사소송법 61) and 437 `isa` facts.
 
@@ -58,9 +58,9 @@ scope wins, else the base. A *new* word whose definition names a base genus ("�
 
 ```bash
 # 1. regenerate Lean from the vocab file (OUT = any 01/02 output containing the six codes, e.g. the full run)
-python3 scripts/09_base_vocab.py build --out OUT
+python3 scripts/12_base_vocab.py build --out OUT
 # 2. link the whole corpus to the base (needs 01, 02 and 08_term_clusters output in OUT)
-python3 scripts/09_base_vocab.py link --out OUT [--lean L001872]
+python3 scripts/12_base_vocab.py link --out OUT [--lean L001872]
 #    → OUT/base_links/{overrides,genus,subconcepts}.csv, summary.json, Refine_<law>.lean
 cd lean && lake build
 ```

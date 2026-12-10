@@ -1,7 +1,7 @@
 import Lawlean.Base
 
 /-! Links of 근로기준법 (L001872) to the base vocabulary. GENERATED scaffold by
-    scripts/09_base_vocab.py link --lean — review each mode, then replace `opaque` with the definition.
+    scripts/12_base_vocab.py link --lean — review each mode, then replace `opaque` with the definition.
     Refinement = this law redefines a base word (lex specialis, scoped); isa = new term under a base genus. -/
 
 namespace Lawlean.Law.L001872

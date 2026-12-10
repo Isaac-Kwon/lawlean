@@ -2,7 +2,7 @@
 # 기초 어휘층: 6대 기본법의 핵심 개념. 모든 다른 법령은 이 기호를 import 해서 다시 쓴다.
 #
 # Curated by hand (Claude Opus, 2026-12-10), not by the local LLM. Review status: draft (Isaac to review).
-# scripts/09_base_vocab.py reads this file, resolves each term to a source article, checks that the
+# scripts/12_base_vocab.py reads this file, resolves each term to a source article, checks that the
 # surface form occurs in that law, and writes lean/Lawlean/Base/*.lean.
 #
 # Line format (pipe-separated):
