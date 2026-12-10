@@ -108,10 +108,3 @@ hide: [navigation, toc, footer]
 <p class="lx-note">Source texts: the <a href="https://github.com/legalize-kr">legalize-kr</a> Markdown corpora. Korean statutes and court decisions are public works and free to reuse.</p>
 </section>
 
-<section class="lx-final">
-<h2>Data, scripts and Lean sources are all in the repository.</h2>
-<div class="lx-cta lx-center">
-<a class="lx-btn lx-btn-primary" href="analysis/">Analysis</a>
-<a class="lx-btn" href="docs/getting-started/">Getting started</a>
-</div>
-</section>

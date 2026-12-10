@@ -108,10 +108,3 @@ hide: [navigation, toc, footer]
 <p class="lx-note">원문: <a href="https://github.com/legalize-kr">legalize-kr</a>의 Markdown 코퍼스. 법령과 판결문은 자유 이용이 가능한 공공저작물입니다.</p>
 </section>
 
-<section class="lx-final">
-<h2>데이터와 스크립트, Lean 코드는 모두 저장소에 공개되어 있습니다.</h2>
-<div class="lx-cta lx-center">
-<a class="lx-btn lx-btn-primary" href="analysis/">분석</a>
-<a class="lx-btn" href="docs/getting-started/">시작하기</a>
-</div>
-</section>

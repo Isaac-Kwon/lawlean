@@ -209,10 +209,3 @@ hide: [navigation, toc, footer]
 </div>
 </section>
 
-<section class="lx-final">
-<h2>모든 단계는 저장소에서 그대로 다시 실행할 수 있습니다.</h2>
-<div class="lx-cta lx-center">
-<a class="lx-btn lx-btn-primary" href="../docs/getting-started/">시작하기</a>
-<a class="lx-btn" href="../docs/viewer/">뷰어로 둘러보기</a>
-</div>
-</section>

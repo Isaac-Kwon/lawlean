@@ -209,10 +209,3 @@ hide: [navigation, toc, footer]
 </div>
 </section>
 
-<section class="lx-final">
-<h2>Every stage can be rerun from the repository.</h2>
-<div class="lx-cta lx-center">
-<a class="lx-btn lx-btn-primary" href="../docs/getting-started/">Getting started</a>
-<a class="lx-btn" href="../docs/viewer/">Browse in the viewer</a>
-</div>
-</section>
