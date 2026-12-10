@@ -7,7 +7,7 @@ tgt/tgt_class/obj/obj_class of each norm from the backfill when the answer lacks
 has them wins). Safe to rerun any time; 14 can be rerun later for articles added since.
 원본(13)과 보충본(14)을 조문당 한 줄로 합친다. 답에 이미 있는 tgt·obj 가 우선.
 
-  python3 scripts/15_sym_merge.py --out out --name run6h            [--all-tries]
+  python3 scripts/15_sym_merge.py --out out             [--all-tries]
 Writes out/sym_run/<name>/answers_merged.jsonl and prints fill rates.
 """
 from __future__ import annotations
@@ -16,16 +16,21 @@ import argparse
 import json
 from pathlib import Path
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from lawlean import runlog  # noqa: E402
+
 AX = ("tgt", "tgt_class", "obj", "obj_class")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True, type=Path)
-    ap.add_argument("--name", default="run6h")
+    ap.add_argument("--name", default="latest", help="out/sym_run 아래 디렉터리 (기본: 가장 최근 실행)")
     ap.add_argument("--all-tries", action="store_true", help="조문당 한 줄 대신 모든 시도 줄을 그대로 (축만 채움)")
     a = ap.parse_args()
-    od = a.out / "sym_run" / a.name
+    od = runlog.sym_run_dir(a.out, a.name)
+    print(f"실행 디렉터리 → {od}", flush=True)
     rows = [json.loads(ln) for ln in (od / "answers.jsonl").open(encoding="utf-8")]
     ax = {}
     p = od / "answers_axes.jsonl"

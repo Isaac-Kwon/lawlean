@@ -6,7 +6,7 @@ asked here, one short request per article (slot, unit text, subject/act formulas
 constrained schema. Much cheaper than a rerun: the output is a few words per norm.
 13_sym_run 의 기존 답에 빠진 tgt·obj 만 조문당 짧은 요청으로 채운다 (재실행 불필요).
 
-  LAWLEAN_MODEL=qwen4:35b-a3b python3 scripts/14_sym_axes.py --out out --name run6h --workers 8
+  LAWLEAN_MODEL=qwen4:35b-a3b python3 scripts/14_sym_axes.py --out out  --workers 8
 Writes out/sym_run/<name>/answers_axes.jsonl (resumable; 13's report merges it) and answers_with_axes.jsonl
 (answers.jsonl with the axes filled in, for the review page). Usage log: out/sym_run/<name>/runlog/sym_axes_*.
 """
@@ -46,13 +46,14 @@ class: personal_data 개인정보와 하위 유형 · record 문서·계획·방
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True, type=Path)
-    ap.add_argument("--name", default="run6h")
+    ap.add_argument("--name", default="latest", help="out/sym_run 아래 디렉터리 (기본: 가장 최근 실행)")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--host"); ap.add_argument("--model"); ap.add_argument("--backend", choices=["ollama", "openai"])
     log.add_args(ap)
     a = ap.parse_args()
     log.setup(a)
-    od = a.out / "sym_run" / a.name
+    od = runlog.sym_run_dir(a.out, a.name)
+    print(f"실행 디렉터리 → {od}", flush=True)
     src = od / "answers.jsonl"
     if not src.exists():
         sys.exit(f"없음: {src} (13_sym_run 먼저)")

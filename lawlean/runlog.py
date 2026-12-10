@@ -183,3 +183,20 @@ def start(d: Path, name: str, client: Any, args: Any = None) -> RunLog:
     _current = rl
     atexit.register(rl.finish)
     return rl
+
+
+def sym_run_dir(out: Path, name: str | None, new: bool = False) -> Path:
+    """out/sym_run/<dir>: `name` as given (an alias such as run6h), "latest" (or None when not new) = the most
+    recently active run, None with new=True = a fresh timestamp directory. 기본 이름은 시각, 별칭 가능."""
+    root = Path(out) / "sym_run"
+    if name and name != "latest":
+        return root / name
+    if new and not name:
+        return root / dt.datetime.now().strftime("%Y%m%d_%H%M%S")
+    runs = [p for p in root.glob("*") if p.is_dir() and (p / "plan.tsv").exists()] if root.exists() else []
+    if not runs:
+        raise SystemExit(f"{root} 에 실행 기록이 없음 (13_sym_run 먼저)")
+    def last(p: Path) -> float:
+        f = p / "answers.jsonl"
+        return (f if f.exists() else p / "plan.tsv").stat().st_mtime
+    return max(runs, key=last)

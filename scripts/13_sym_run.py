@@ -18,7 +18,7 @@ Laws run in parallel; a law's lexicon grows as its articles are accepted (merge 
   LAWLEAN_MODEL=qwen4:35b-a3b python3 scripts/13_sym_run.py --out out --workers 8
   Runs until Ctrl-C (or --hours); in-flight requests finish, report.md is rewritten every 50 articles and at the end.
   The same command resumes: finished articles are skipped.
-Writes out/sym_run/<name>/: plan.tsv, answers.jsonl (every try), lean/<law group>.lean + .json, report.md
+Writes out/sym_run/<timestamp or --name>/ (--resume continues the latest run): plan.tsv, answers.jsonl (every try), lean/<law group>.lean + .json, report.md
 (accept rate, tries, tokens, throughput, gold scores: slot alignment, norm kind, skip kind), run_<stamp>.log.
   cd lean && for f in ../out/sym_run/<name>/lean/*.lean; do lake env lean $f; done
 시간 예산 안에서 우선순위 조문 집합에 기호 IR 을 돌린다. 같은 명령으로 이어서 실행된다.
@@ -226,7 +226,8 @@ def gold_scores(gold: dict, accepted_rows: list[dict], ax: dict | None = None) -
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True, type=Path)
-    ap.add_argument("--name", default="run6h")
+    ap.add_argument("--name", help="출력 디렉터리 별칭 (있으면 이어서). 없으면 새 시각 디렉터리 out/sym_run/YYYYMMDD_HHMMSS")
+    ap.add_argument("--resume", action="store_true", help="가장 최근 실행을 이어서 (= --name latest)")
     ap.add_argument("--hours", type=float, default=0, help="이 시간이 지나면 새 조문을 시작하지 않음 (0 = 제한 없음, Ctrl-C 로 멈춤)")
     ap.add_argument("--rate", type=float, default=2.5, help="계획용 처리량 가정 (조문/분, 재시도 포함)")
     ap.add_argument("--max-articles", type=int, default=0, help="계획 조문 수. 0 이면 hours×60×rate, 시간 제한도 없으면 20000")
@@ -240,7 +241,9 @@ def main() -> None:
     log.add_args(ap)
     a = ap.parse_args()
     log.setup(a)
-    od = a.out / "sym_run" / a.name
+    od = runlog.sym_run_dir(a.out, "latest" if a.resume else a.name, new=not a.resume)
+    a.name = od.name
+    print(f"출력 → {od}", file=sys.stderr, flush=True)
     od.mkdir(parents=True, exist_ok=True)
     stamp = dt.datetime.now().strftime("%Y%m%d_%H%M%S")
     if not a.plan_only:
