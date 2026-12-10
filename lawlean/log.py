@@ -25,11 +25,16 @@ LEVEL = int(os.environ.get("LAWLEAN_VERBOSE", "1"))
 
 def add_args(ap) -> None:
     ap.add_argument("-v", "--verbose", action="count", default=0, help="more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기)")
+    ap.add_argument("--no-tui", action="store_true", help="no live dashboard, plain progress lines (실시간 화면 끄기)")
     ap.add_argument("-q", "--quiet", action="store_true", help="no progress bars or intermediate output (조용히)")
 
 
+TUI = True
+
+
 def setup(args) -> int:
-    global LEVEL
+    global LEVEL, TUI
+    TUI = not getattr(args, "no_tui", False)
     if getattr(args, "quiet", False):
         LEVEL = 0
     elif getattr(args, "verbose", 0):

@@ -64,6 +64,7 @@ class Endpoint:
         self.off_day = ""           # date string when the daily quota ran out
         self.used_today = 0
         self.ok = self.err = 0
+        self.last_error = ""
 
     def available(self, now: float, today: str) -> bool:
         if self.off_day == today or now < self.cool_until or self.inflight >= self.max_conc:
@@ -210,6 +211,7 @@ class Pool:
                 with self.cv:
                     e.err += 1
                     what = e.penalize(str(ex), self._today())
+                    e.last_error = f"{time.strftime('%H:%M')} {what}: {str(ex)[:100]}"
                 print(f"[pool] {e.name} 실패 → {what}: {str(ex)[:160]}", file=sys.stderr)
                 tried.add(e.name)
                 last = f"{e.name}: {ex}"
@@ -217,6 +219,27 @@ class Pool:
                 self._release(e)
                 self._save_usage()
         raise OllamaError(f"pool: 모든 시도 실패 (마지막 {last[:300]})")
+
+    def snapshot(self) -> list[dict]:
+        """Per-endpoint state for the live dashboard (lawlean/tui.py)."""
+        now, today = time.time(), self._today()
+        out = []
+        with self.cv:
+            for e in self.eps:
+                if e.off_day == today or (e.daily and e.used_today >= e.daily):
+                    st = "일일 한도 소진"
+                elif now < e.cool_until:
+                    st = f"쿨다운 {int(e.cool_until - now)}s"
+                elif e.inflight >= e.max_conc:
+                    st = "작동 (가득)"
+                elif e.rpm and len([t for t in e.starts if now - t <= 60]) >= e.rpm:
+                    st = "대기 (분당 한도)"
+                else:
+                    st = "작동"
+                out.append({"name": e.name, "model": e.client.model, "state": st,
+                            "inflight": f"{e.inflight}/{e.max_conc}", "daily": f"{e.used_today}/{e.daily}" if e.daily else "-",
+                            "last_error": e.last_error})
+        return out
 
     def status(self) -> str:
         return ", ".join(f"{e.name} 성공 {e.ok}/실패 {e.err}" for e in self.eps)

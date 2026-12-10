@@ -555,6 +555,8 @@ def main() -> None:
 
     intr = interrupt.install()
     stop = intr.stop                       # one() checks it: no new articles after the 1st Ctrl-C
+    from lawlean import tui
+    dash = tui.start("13 sym_run", len(todo), client, intr, sub=f"{od}  workers {a.workers}")
     ex = ThreadPoolExecutor(a.workers)
     futs = {ex.submit(one, *t): t for t in todo}
     i = 0
@@ -566,6 +568,7 @@ def main() -> None:
             r = "error"
             log.say(1, f"  {futs[f][0]}: 예외 {e!r}")
         counts[r] += 1
+        dash.update(i, ok=counts["ok"], fail=counts["fail"], note=f"{futs[f][0]} {r}")
         if i % 20 == 0 or i == len(todo):
             el = (time.time() - t_start) / 60
             n = counts["ok"] + counts["fail"]
@@ -575,6 +578,7 @@ def main() -> None:
         if i % 50 == 0 and not intr.stop.is_set():
             write_report(lean=(i % 200 == 0), quiet=True)   # keep report.md current while running
     interrupt.shutdown(ex, intr)
+    dash.stop()
     write_report(lean=True)
     rl.finish()
     fh.close()

@@ -118,6 +118,8 @@ class Ollama:
         if self.backend == "openrouter" and not self.api_key:
             raise ValueError("OPENROUTER_API_KEY 가 없음")
         self.seed = int(os.environ.get("LAWLEAN_SEED", "42"))
+        self.inflight = 0                   # for the live dashboard (lawlean/tui.py)
+        self.last_error = ""
         self.lang_retry = int(os.environ.get("LAWLEAN_LANG_RETRY", "1"))
 
     def _req(self, path: str, payload: dict[str, Any] | None = None, timeout: float | None = None) -> dict[str, Any]:
@@ -254,7 +256,11 @@ class Ollama:
         for attempt in range(retries):
             try:
                 t0 = time.time()
-                data = self._post(path, payload)
+                self.inflight += 1
+                try:
+                    data = self._post(path, payload)
+                finally:
+                    self.inflight -= 1
                 content, meta = self._parse(data)
                 meta["elapsed"] = round(time.time() - t0, 2)
                 meta["endpoint"] = self.name
@@ -278,5 +284,6 @@ class Ollama:
                     runlog.record({"elapsed": round(time.time() - t0, 2), "endpoint": self.name, "model": self.model},
                                   False, attempt + 1, repr(e))
                 last = e
+                self.last_error = f"{time.strftime('%H:%M')} {str(e)[:120]}"
                 time.sleep(2 ** attempt)
         raise OllamaError(f"{self.host} {self.backend} {self.model}: {last!r}")

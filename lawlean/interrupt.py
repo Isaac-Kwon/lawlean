@@ -18,6 +18,18 @@ from concurrent.futures import FIRST_COMPLETED, Future, wait
 from typing import Iterable, Iterator
 
 
+ON_EXIT: list = []      # callbacks run before os._exit (e.g. the TUI restores the terminal)
+
+
+def _hard_exit(code: int) -> None:
+    for fn in ON_EXIT:
+        try:
+            fn()
+        except Exception:  # noqa: BLE001
+            pass
+    os._exit(code)
+
+
 class Interrupt:
     def __init__(self) -> None:
         self.n = 0
@@ -35,7 +47,7 @@ class Interrupt:
             print("\n[Ctrl-C 2] 기다리지 않고 지금 상태로 보고서를 씀 — 한 번 더: 즉시 종료", file=sys.stderr, flush=True)
         else:
             print("\n[Ctrl-C 3] 즉시 종료", file=sys.stderr, flush=True)
-            os._exit(130)
+            _hard_exit(130)
 
 
 def install() -> Interrupt:
@@ -70,4 +82,4 @@ def exit_if_abandoned(intr: Interrupt, code: int = 130) -> None:
     if intr.abandon.is_set():
         sys.stdout.flush()
         sys.stderr.flush()
-        os._exit(code)
+        _hard_exit(code)

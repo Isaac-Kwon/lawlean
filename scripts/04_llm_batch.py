@@ -297,7 +297,11 @@ def main() -> None:
                 "shard": args.shard, "model": client.model}
     many = len(laws) > 1
     intr = interrupt.install()
-    for law in (log.track(laws, desc=f"{args.task} 문서", unit="문서") if many else laws):
+    from lawlean import tui
+    dash = tui.Null() if args.dry_run else tui.start(f"04 {args.task}", len(laws), client, intr, sub=str(outdir), unit="문서")
+    jc = {"ok": 0, "fail": 0}
+    for di, law in enumerate(log.track(laws, desc=f"{args.task} 문서", unit="문서") if many and not dash.active else laws):
+        dash.update(di, ok=jc["ok"], fail=jc["fail"], note=law)
         path = outdir / f"{law}.{'md' if args.dry_run else 'jsonl'}"
         jobs = list(build_jobs(args.task, store, law, art_filter, args.skip_deleted))
         if args.limit:
@@ -336,9 +340,9 @@ def main() -> None:
                               job_schema(args.task, k, schema), 0.0, 3, think, doc_ctx): k for k, p in jobs}
             prompts = dict(jobs)
             it = interrupt.completed(futs, intr)
-            if not many:
+            if not many and not dash.active:
                 it = log.track(it, total=len(jobs), desc=f"{args.task} {law}", unit="건")
-            for f in it:
+            for ji, f in enumerate(it, 1):
                 key = futs[f]
                 try:
                     result, meta = f.result()
@@ -348,6 +352,8 @@ def main() -> None:
                 with lock:
                     fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
                     fh.flush()
+                jc["ok" if rec["ok"] else "fail"] += 1
+                dash.update(ok=jc["ok"], fail=jc["fail"], note=f"{law} {ji}/{len(jobs)}건")
                 log.say(3, "  " + summarize(args.task, rec))
                 if log.LEVEL >= 4:
                     log.say(4, f"----- 프롬프트 {key} -----\n{prompts[key]}")
@@ -359,6 +365,8 @@ def main() -> None:
         progress["last_doc"] = law
         if progress["docs_done"] % 10 == 0 or progress["docs_done"] == len(laws):
             (outdir / "_progress.json").write_text(json.dumps(progress, ensure_ascii=False), encoding="utf-8")
+    dash.update(len(laws))
+    dash.stop()
     if log.LEVEL >= 0:
         print(f"끝: {total}건" + (" (Ctrl-C 로 중단 — 같은 명령으로 이어서)" if intr.stop.is_set() else ""), file=sys.stderr)
     runlog.finish_current()

@@ -105,14 +105,23 @@ def main() -> None:
 
     ok = 0
     intr = interrupt.install()
+    from lawlean import tui
+    dash = tui.start("14 sym_axes", len(todo), client, intr, sub=str(od))
     ex = ThreadPoolExecutor(a.workers)
     futs = [ex.submit(one, *t) for t in todo]
-    for f in log.track(interrupt.completed(futs, intr), total=len(futs), desc="tgt/obj", unit="조문"):
+    it = interrupt.completed(futs, intr)
+    if not dash.active:
+        it = log.track(it, total=len(futs), desc="tgt/obj", unit="조문")
+    i = 0
+    for f in it:
+        i += 1
         try:
             ok += int(bool(f.result()))
         except Exception as e:  # noqa: BLE001
             log.say(1, f"  예외 {e!r}")
+        dash.update(i, ok=ok, fail=i - ok)
     interrupt.shutdown(ex, intr)
+    dash.stop()
     fh.close()
     rl.finish()
     ax = {}
