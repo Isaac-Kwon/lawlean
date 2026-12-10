@@ -4,6 +4,10 @@
 
 `index.html` 하나로 동작합니다. 파일을 넣고 검토한 뒤 검토된 jsonl 을 내려받습니다. 서버·네트워크가 필요 없습니다.
 
+## Browse model answers without gold · 정답 없이 답 보기
+
+Drop a model answer file together with `OUT/units.jsonl` (answers first, or both at once) and open **Answers · 답 보기**. Works for `OUT/sym_run/<name>/answers.jsonl` (13_sym_run) and `OUT/sym/<stamp>/answers.jsonl` (sym_trial): accepted try or else the latest, errors, per-slot formulas (vars, subject, cond, act, exempt, alt, axes), new vocabulary, sanctions, deemings, every try. Also works for IR outputs (`{key, result}`: bench raw, `OUT/llm/ir/*.jsonl`) with kind/role/addressee/object per slot. Slots sit next to their units in the article text; click a chip or a row to match them. <kbd>[</kbd> <kbd>]</kbd> move between articles. If a gold file is also loaded, articles that have gold link to the review screen.
+
 ## Workflow · 사용 순서
 
 1. Open `viewer/review/index.html` in a browser.

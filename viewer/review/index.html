@@ -54,7 +54,12 @@ td.num { text-align:right; }
 .slot-f.axes select { max-width:220px; } .slot-f.axes label { color:#6b46c1; }
 .axeshelp table { border-collapse:collapse; font-size:12px; margin:4px 0; } .axeshelp td, .axeshelp th { border:1px solid var(--line); padding:2px 6px; text-align:left; vertical-align:top; }
 .axeshelp h4 { margin:10px 0 4px; } .axeshelp ul { margin:2px 0; padding-left:18px; }
-.pcat:empty { display:none; } .badge.cat { background:#fff; } .badge.cat.amb { border-style:dashed; } .cat-alt { font-size:11px; color:var(--muted); }
+.pcat:empty { display:none; }
+.ans { border:1px solid var(--line); border-radius:8px; padding:6px 10px; margin:8px 0; background:var(--panel); } .ans > summary { cursor:pointer; }
+.ntable { border-collapse:collapse; font-size:12.5px; width:100%; margin:6px 0; } .ntable th, .ntable td { border-bottom:1px solid var(--line); padding:3px 5px; text-align:left; vertical-align:top; }
+.ntable th { color:var(--muted); font-weight:normal; } .ntable tr.on { background:var(--sel); } .slotchip.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+code.fx { font-size:12px; white-space:pre-wrap; word-break:break-word; } .fl { display:inline-block; min-width:78px; font-size:11px; color:var(--muted); }
+.errs { color:var(--err); font-size:12px; margin:4px 0; padding-left:18px; } .badge.cat { background:#fff; } .badge.cat.amb { border-style:dashed; } .cat-alt { font-size:11px; color:var(--muted); }
 .implicit { margin-top:12px; border-top:1px dashed var(--line); padding-top:6px; font-size:13px; line-height:1.5; } .implicit ul { padding-left:18px; margin:4px 0; } .implicit li { margin:4px 0; }
 .cand { display:inline-block; border:1px dashed var(--muted); border-radius:6px; padding:0 6px; margin:2px 2px 0 0; font-size:12px; color:var(--muted); }
 .badge.cand { border-style:dashed; }
@@ -66,7 +71,7 @@ pre.json { background:var(--bg); border:1px solid var(--line); border-radius:6px
 <body>
 <header>
   <b>Lawlean gold review</b><span class="muted">정답 라벨 검토</span>
-  <a href="#/">Files · 파일</a> <a href="#/list">List · 목록</a>
+  <a href="#/">Files · 파일</a> <a href="#/list">List · 목록</a> <a href="#/browse">Answers · 답 보기</a>
   <span style="flex:1"></span>
   <label class="muted">Reviewer 검토자 <input id="reviewer" placeholder="your name" style="width:140px"></label>
   <button id="export" class="primary" title="Download reviewed jsonl files + review_log.jsonl">Export · 내보내기</button>
@@ -277,6 +282,7 @@ const S = {
   gold: [],      // {name, kind:'compact'|'expanded', rows}
   models: [],    // {name, label, task, byKey}
   units: new Map(), unitOrder: [],
+  sym: [],      // {name, byKey: key -> {final, tries}}  (13_sym_run answers.jsonl, no gold needed)
   implicit: new Map(), // unit uid -> [{term, candidates}]  (03g, candidates only)
   conventions: CONVENTIONS_BUILTIN, axesHelp: AXES_BUILTIN,
   items: [],     // {task, key}
@@ -289,6 +295,7 @@ const persist = () => localStorage.setItem(LS, JSON.stringify({ saved: S.saved }
 function detect(rows) {
   const r = rows.find((x) => x && typeof x === 'object');
   if (!r) return null;
+  if ('answer' in r && 'key' in r && ('try' in r || 'errors' in r || 'law' in r) && !('labeler' in r)) return 'sym';
   if ('answer' in r && 'key' in r) return 'gold-compact';
   if ('gold' in r && 'key' in r) return 'gold-expanded';
   if (('result' in r) && 'key' in r) return 'model';
@@ -308,6 +315,8 @@ const normNorm = (n) => n && typeof n === 'object' ? { slot: n.slot || '', kind:
 function neededArticles() {
   const s = new Set();
   for (const g of S.gold) for (const r of g.rows) s.add(artOf(r.key));
+  for (const m of S.models) for (const k of Object.keys(m.byKey)) s.add(artOf(k));
+  for (const m of S.sym) for (const k of m.byKey.keys()) s.add(artOf(k));
   return s;
 }
 
@@ -346,13 +355,29 @@ async function loadFile(file) {
     while ((i = buf.indexOf('\n')) >= 0) { handle(buf.slice(0, i)); buf = buf.slice(i + 1); }
   }
   handle(buf);
-  if (kind === 'units') return `${file.name}: units, kept ${nUnits} of ${n}` + (need.size ? '' : ' — load the gold file first (정답 파일을 먼저 넣으세요)');
-  if (kind === 'implicit') return `${file.name}: implicit-term candidates, kept ${nUnits} of ${n}` + (need.size ? '' : ' — load the gold file first (정답 파일을 먼저 넣으세요)');
+  if (kind === 'units') return `${file.name}: units, kept ${nUnits} of ${n}` + (need.size ? '' : ' — load the gold or answer file first (정답이나 답 파일을 먼저 넣으세요)');
+  if (kind === 'implicit') return `${file.name}: implicit-term candidates, kept ${nUnits} of ${n}` + (need.size ? '' : ' — load the gold or answer file first (정답이나 답 파일을 먼저 넣으세요)');
   if (kind === 'gold-compact' || kind === 'gold-expanded') {
     S.gold = S.gold.filter((g) => g.name !== file.name);
     S.gold.push({ name: file.name, kind: kind === 'gold-compact' ? 'compact' : 'expanded', rows });
     buildItems();
     return `${file.name}: gold (${kind === 'gold-compact' ? 'compact ir' : (rows[0].task || 'expanded')}), ${rows.length} rows`;
+  }
+  if (kind === 'sym') {
+    const byKey = new Map();
+    for (const r of rows) {
+      if (!r.key) continue;
+      if (!('ok' in r) && r.answer) r.ok = !(r.errors || []).length; // sym_trial.py rows carry no ok
+      const e = byKey.get(r.key) || { tries: [], final: null };
+      e.tries.push(r);
+      if (r.answer && (!e.final || !e.final.ok)) e.final = r; // the accepted try, else the latest
+      else if (r.empty && !e.final) e.final = r;
+      byKey.set(r.key, e);
+    }
+    S.sym = S.sym.filter((m) => m.name !== file.name);
+    S.sym.push({ name: file.name, label: file.name.replace(/\.jsonl$/, ''), byKey });
+    const ok = [...byKey.values()].filter((e) => e.final?.ok).length;
+    return `${file.name}: sym answers, ${byKey.size} articles (${ok} accepted), ${rows.length} rows`;
   }
   if (kind === 'model') {
     const byTask = {};
@@ -598,15 +623,18 @@ function viewFiles(log = []) {
       <li><b>Gold</b> (정답): <code>gold/ir.compact.jsonl</code> (the source for ir + classify), <code>gold/ir.jsonl</code> (gives the slot → unit map; also exported patched), <code>gold/classify.jsonl</code>, <code>gold/refcheck.jsonl</code>.</li>
       <li><b>Model outputs</b> (모델 출력, any number): <code>gold/baselines/&lt;model&gt;/*.jsonl</code>, <code>OUT/bench/raw_*/*.jsonl</code>, <code>OUT/llm/&lt;task&gt;/*.jsonl</code> — rows with <code>key</code> + <code>result</code>.</li>
       <li><b>Article text</b> (본문, optional but needed for slot highlighting): <code>OUT/units.jsonl</code> (streamed; only the gold articles are kept) or a small extract from <code>viewer/review/extract_units.py</code>. Load the gold file first.</li>
+      <li><b>Sym answers</b> (기호 IR 답, no gold needed): <code>OUT/sym_run/&lt;name&gt;/answers.jsonl</code> from 13_sym_run. Load it with <code>OUT/units.jsonl</code> and open <b>Browse answers</b>. Any model output file above works the same way without gold.</li>
       <li><b>Implicit-term candidates</b> (정의 후보, optional): <code>OUT/implicit_terms.jsonl</code> from stage 03g. Terms an article uses without defining, with possible definitions in other laws. Shown under the text as candidates only, never as references. Load the gold file first.</li>
       <li><b>Conventions</b> (라벨 규칙, optional): <code>gold/README.md</code>. A built-in copy is used otherwise.</li>
     </ul>
     <h3>Loaded · 불러온 파일</h3>
     <ul class="files">${S.gold.map((g) => `<li>${badge('gold')} ${esc(g.name)} — ${g.rows.length} rows (${g.kind})</li>`).join('')}
       ${S.models.map((m) => `<li>${badge('model')} ${esc(m.name)} — ${esc(m.label)} · ${m.task} · ${Object.keys(m.byKey).length} keys</li>`).join('')}
+      ${S.sym.map((m) => `<li>${badge('sym')} ${esc(m.name)} — ${m.byKey.size} articles</li>`).join('')}
       ${S.units.size ? `<li>${badge('text')} ${S.units.size} units</li>` : ''}
       ${S.implicit.size ? `<li>${badge('cand')} implicit-term candidates for ${S.implicit.size} units</li>` : ''}
       ${log.map((l) => `<li class="muted">${esc(l)}</li>`).join('')}</ul>
+    ${browseKeys().length ? `<p><a href="#/browse"><b>Browse answers → ${browseKeys().length} articles</b></a> <span class="muted">(no gold needed · 정답 없이 보기)</span></p>` : ''}
     ${S.items.length ? `<p><a href="#/list"><b>Start reviewing → ${S.items.length} items</b></a> ${reviewed ? `· ${reviewed} reviewed in this browser (kept in local storage until you clear it)` : ''}</p>` : ''}
     <p class="muted">Nothing leaves this page. Reviews are kept in this browser's local storage until you export. <a href="#" id="clear">Clear saved reviews</a> · 검토 내용은 내보내기 전까지 이 브라우저에만 저장됩니다.</p>`;
   const drop = $('#drop');
@@ -662,6 +690,126 @@ function mark(uid) {
   const n = +m[2], b = m[3] ? '의' + m[3] : '';
   return m[1] === 'P' ? (n <= 20 ? CIRCLED[n - 1] : `(${n})`) : m[1] === 'I' ? `${n}${b}.` : m[1] === 'S' ? `${MOK[n - 1] || n}${b}.` : '';
 }
+
+// ---------------- answer browsing (no gold) ----------------
+function browseKeys() {
+  const ks = new Set();
+  for (const m of S.sym) for (const k of m.byKey.keys()) ks.add(k);
+  for (const m of S.models) for (const k of Object.keys(m.byKey)) ks.add(k);
+  const num = (k) => k.split('.').slice(1).map((x) => x.replace(/\D+/g, ' ').trim().split(' ').map(Number));
+  return [...ks].sort((a, b) => { const la = a.split('.')[0], lb = b.split('.')[0]; if (la !== lb) return la < lb ? -1 : 1; const x = num(a)[0] || [], y = num(b)[0] || []; return (x[0] - y[0]) || ((x[1] || 0) - (y[1] || 0)); });
+}
+function symStatus(e) {
+  if (!e) return '';
+  const f = e.final;
+  if (!f) return badge('no answer', 'err');
+  if (f.empty) return badge('no slots', 'warn');
+  return f.ok ? badge(`✓ ok · try ${f.try}`, 'ok') : badge(`✗ ${(f.errors || []).length} errors · ${e.tries.length} tries`, 'err');
+}
+function viewBrowse() {
+  const keys = browseKeys();
+  if (!keys.length) { location.hash = '#/'; return; }
+  const f = S.bfilter || 'all';
+  const bad = (k) => S.sym.some((m) => m.byKey.get(k) && !m.byKey.get(k).final?.ok);
+  const goldKeys = new Set(S.gold.flatMap((g) => g.rows.map((r) => r.key)));
+  const rows = keys.filter((k) => f === 'all' || (f === 'failed' && bad(k)) || (f === 'gold' && goldKeys.has(k)));
+  const title = (k) => S.units.get(artOf(k));
+  $('#main').innerHTML = `<h2>Answers · 모델 답 (${keys.length} articles)</h2>
+    <div class="facets"><span class="muted">Show:</span> ${['all', 'failed', 'gold'].map((x) => `<a href="#" data-f="${x}" class="${f === x ? 'on' : ''}">${x}</a>`).join(' ')}
+      <span class="muted">${S.units.size ? '' : 'Load units.jsonl to see article text · 본문을 보려면 units.jsonl 을 넣으세요'}</span></div>
+    <table><tr><th>Key</th><th>Article 조문</th>${S.sym.map((m) => `<th>${esc(m.label)}</th>`).join('')}${S.models.map((m) => `<th>${esc(m.label)} <span class="muted">${m.task}</span></th>`).join('')}</tr>
+    ${rows.map((k) => { const u = title(k); return `<tr><td><a href="#/v/${encodeURIComponent(k)}">${esc(k)}</a>${goldKeys.has(k) ? ' ' + badge('gold') : ''}</td><td>${u ? esc((u.label_ko || '') + (u.title ? ` (${u.title})` : '')) : ''}</td>`
+      + S.sym.map((m) => `<td>${symStatus(m.byKey.get(k))}</td>`).join('')
+      + S.models.map((m) => { const r = m.byKey[k]; return `<td>${r ? (Array.isArray(r.norms) ? `${r.norms.length} norms` : esc(r.category || '✓')) : ''}</td>`; }).join('') + '</tr>'; }).join('')}</table>`;
+  for (const a of document.querySelectorAll('.facets a')) a.onclick = (e) => { e.preventDefault(); S.bfilter = a.dataset.f; viewBrowse(); };
+}
+// article text with slot chips: slots = [{slot, unit, label}]
+function articleTextHtml(art, slots) {
+  const units = S.unitOrder.filter((u) => u === art || u.startsWith(art + '.')).map((u) => S.units.get(u));
+  if (!units.length) return `<p class="muted">No article text loaded. Drop <code>units.jsonl</code> on the Files page. (본문 없음)</p>`;
+  const byUnit = {};
+  for (const x of slots) (byUnit[x.unit || art] ||= []).push(x);
+  const top = units[0], d0 = art.split('.').length;
+  let h = `<h3 style="margin:4px 0">${esc(top.label_ko || top.uid)}${top.title ? ` (${esc(top.title)})` : ''}</h3>`;
+  for (const u of units) {
+    if (u.uid === art && !u.text && !byUnit[u.uid]) continue;
+    const chips = (byUnit[u.uid] || []).map((x) => `<span class="slotchip" data-slot="${esc(x.slot)}" title="${esc(x.tip || '')}">${esc(x.label)}</span>`).join('');
+    h += `<div class="node d${Math.min(u.uid.split('.').length - d0, 4)}" data-uid="${esc(u.uid)}">${chips ? `<span class="chips">${chips}</span>` : ''}<span class="mk">${esc(mark(u.uid))}</span><span>${esc(u.text)}</span></div>`;
+  }
+  return h;
+}
+const F = (x) => (x == null || x === '' ? '' : `<code class="fx">${esc(typeof x === 'string' ? x : JSON.stringify(x))}</code>`);
+function symHtml(m, e, key) {
+  if (!e) return '';
+  const f = e.final, a = f?.answer || {};
+  const srcOf = Object.fromEntries((f?.part?.norms || []).map((n) => [n.slot, n.src]));
+  let h = `<details class="ans" open><summary><b>${esc(m.label)}</b> ${symStatus(e)} <span class="muted">${f?.sec ? f.sec + ' s' : ''}${f?.out_tok ? ' · ' + f.out_tok + ' tok' : ''}</span></summary>`;
+  if (f && !f.ok && f.errors?.length) h += `<ul class="errs">${f.errors.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  const norms = (a.norms || []).filter((n) => n && typeof n === 'object');
+  if (norms.length) {
+    h += `<table class="ntable"><tr><th>Slot</th><th>Kind</th><th>Formula 식</th></tr>`;
+    for (const n of norms) {
+      const unit = srcOf[n.slot];
+      const body = n.skip ? `<span class="muted">skip: ${esc(n.skip)}</span>` : [
+        n.vars?.length ? `<div><span class="fl">vars</span> ${F(n.vars.join(', '))}</div>` : '',
+        n.subject ? `<div><span class="fl">subject 주체</span> ${F(n.subject)}</div>` : '',
+        n.cond ? `<div><span class="fl">cond 조건</span> ${F(n.cond)}</div>` : '',
+        n.act ? `<div><span class="fl">act 행위</span> ${F(n.act)}</div>` : '',
+        n.exempt ? `<div><span class="fl">exempt 면제</span> ${F(n.exempt)}</div>` : '',
+        n.alt ? `<div><span class="fl">alt 대체이행</span> ${F(n.alt)}</div>` : '',
+        n.axes?.role ? `<div><span class="fl">axes 축</span> ${roleBadge(normAxes({ role: n.axes.role, r2: n.axes.r2, rs: n.axes.rs, to: n.axes.to, to_class: n.axes.to_class, obj: n.axes.tgt ?? n.axes.obj, obj_class: n.axes.tgt_class ?? n.axes.obj_class }))} ${n.axes.to_class ? `<span class="badge">${esc(clsLabel(TO_CLASSES, n.axes.to_class))}</span>` : ''} ${(n.axes.tgt ?? n.axes.obj) ? esc(n.axes.tgt ?? n.axes.obj) : ''} ${(n.axes.tgt_class ?? n.axes.obj_class) ? `<span class="badge">${esc(clsLabel(OBJ_CLASSES, n.axes.tgt_class ?? n.axes.obj_class))}</span>` : ''}</div>` : '',
+        n.note ? `<div class="muted">note: ${esc(n.note)}</div>` : ''].join('');
+      h += `<tr data-slot="${esc(n.slot)}"><td><b>${esc(n.slot || '')}</b>${unit ? `<br><span class="mono muted">${esc(mark(unit) || '')}</span>` : ''}</td><td>${esc(n.kind || n.skip || '')}</td><td>${body}</td></tr>`;
+    }
+    h += '</table>';
+  }
+  if (a.vocab?.length) h += `<details><summary>New vocabulary 새 기호 (${a.vocab.length})</summary><table class="ntable"><tr><th>Name</th><th>Arity</th><th>Kind</th><th>Gloss / def</th></tr>${a.vocab.map((v) => `<tr><td>${esc(v.name)}</td><td>${esc(v.arity ?? '')}</td><td>${esc(v.kind || '')}</td><td>${esc(v.gloss || v.phrase || v.what || '')} ${v.def ? F(v.def) : ''}${v.see ? ` → ${esc(v.see)}` : ''}</td></tr>`).join('')}</table></details>`;
+  if (a.sanctions?.length) h += `<details><summary>Sanctions 제재 (${a.sanctions.length})</summary>${a.sanctions.map((x) => `<div class="snip"><b>${esc(x.id || '')}</b> ${esc(x.sort || '')} · imposer ${esc(x.imposer || '')} ${x.mandatory ? '· mandatory' : ''}<br>trigger ${F(x.trigger)}<br>cap ${F(x.cap)}</div>`).join('')}</details>`;
+  if (a.deemings?.length) h += `<details><summary>Deemings 의제 (${a.deemings.length})</summary>${a.deemings.map((x) => `<div class="snip"><b>${esc(x.id || '')}</b> as ${esc(x.as || '')} · who ${F(x.who)} · scope ${F(x.scope)}</div>`).join('')}</details>`;
+  if (e.tries.length > 1) h += `<details><summary>All tries 모든 시도 (${e.tries.length})</summary>${e.tries.map((t) => `<div class="snip">try ${t.try ?? '?'} ${t.ok ? badge('ok', 'ok') : badge('fail', 'err')} ${esc((t.errors || []).slice(0, 5).join(' · '))}</div>`).join('')}</details>`;
+  h += `<details><summary>Raw JSON</summary><pre class="json">${esc(JSON.stringify(a, null, 1))}</pre></details></details>`;
+  return h;
+}
+function irAnswerHtml(m, r) {
+  const norms = (r.norms || []).filter((n) => n && typeof n === 'object');
+  const ci = catInfo(r);
+  let h = `<details class="ans" open><summary><b>${esc(m.label)}</b> <span class="muted">${m.task}</span> ${ci ? catBadge(ci) : ''}</summary>`;
+  if (norms.length) {
+    const anyAx = norms.some((n) => n.role);
+    h += `<table class="ntable"><tr><th>Slot</th><th>Kind</th>${anyAx ? '<th>Role 역할</th><th>Addressee 수범자</th><th>Object 대상</th>' : ''}<th>Act 행위</th></tr>`;
+    for (const n of norms) {
+      const ax = normAxes(n);
+      h += `<tr data-slot="${esc(n.slot || '')}"><td><b>${esc(n.slot || '')}</b>${n.source ? `<br><span class="mono muted">${esc(mark(n.source))}</span>` : ''}</td><td>${esc(n.kind || '')}</td>${anyAx ? `<td>${roleBadge(ax)}</td><td>${addresseeHtml(ax)}</td><td>${objectHtml(ax)}</td>` : ''}<td>${esc(n.act ?? n.action?.text ?? '')}</td></tr>`;
+    }
+    h += '</table>';
+  }
+  return h + `<details><summary>Raw JSON</summary><pre class="json">${esc(JSON.stringify(r, null, 1))}</pre></details></details>`;
+}
+function viewAnswer(key) {
+  const keys = browseKeys(), i = keys.indexOf(key), art = artOf(key);
+  const slots = [];
+  for (const m of S.sym) { const f = m.byKey.get(key)?.final; for (const n of f?.part?.norms || []) slots.push({ slot: n.slot, unit: n.src, label: `${n.slot} ${n.kind || ''}`, tip: n.act || '' }); if (!f?.part) for (const n of f?.answer?.norms || []) if (n?.slot) slots.push({ slot: n.slot, unit: art, label: `${n.slot} ${n.kind || n.skip || ''}` }); }
+  if (!slots.length) for (const m of S.models) for (const n of m.byKey[key]?.norms || []) if (n?.slot && !slots.some((x) => x.slot === n.slot)) slots.push({ slot: n.slot, unit: n.source || art, label: `${n.slot} ${n.kind || ''}${n.role ? ' · ' + (ROLES[n.role]?.[1] || n.role) : ''}` });
+  const seen = new Set(), uniq = slots.filter((x) => !seen.has(x.slot) && seen.add(x.slot));
+  const goldHere = S.gold.some((g) => g.rows.some((r) => r.key === key));
+  let right = '';
+  for (const m of S.sym) right += symHtml(m, m.byKey.get(key), key);
+  for (const m of S.models) if (m.byKey[key]) right += irAnswerHtml(m, m.byKey[key]);
+  $('#main').innerHTML = `<div class="sib"><span>${i > 0 ? `<kbd>[</kbd> <a href="#/v/${encodeURIComponent(keys[i - 1])}">◀ ${esc(keys[i - 1])}</a>` : ''}</span><a href="#/browse">Answers · 답 목록 (${i + 1}/${keys.length})</a><span>${i < keys.length - 1 ? `<a href="#/v/${encodeURIComponent(keys[i + 1])}">${esc(keys[i + 1])} ▶</a> <kbd>]</kbd>` : ''}</span></div>
+    <h2 style="margin:4px 0">${esc(key)} ${goldHere ? `<a href="#/r/ir/${encodeURIComponent(key)}" class="badge ok">review against gold 정답과 비교</a>` : ''}</h2>
+    <div class="grid2"><div class="text">${articleTextHtml(art, uniq)}${implicitHtml(art)}</div><div>${right || '<p class="muted">No answer for this article.</p>'}</div></div>`;
+  const hl = (slot) => {
+    for (const el of document.querySelectorAll('[data-slot]')) el.classList.toggle('on', el.dataset.slot === slot);
+    document.querySelector(`tr[data-slot="${CSS.escape(slot)}"]`)?.scrollIntoView({ block: 'nearest' });
+  };
+  for (const el of document.querySelectorAll('.slotchip[data-slot], tr[data-slot]')) el.onclick = () => hl(el.dataset.slot);
+}
+document.addEventListener('keydown', (e) => {
+  if (!location.hash.startsWith('#/v/') || (e.target.closest && e.target.closest('input,textarea,select'))) return;
+  const keys = browseKeys(), i = keys.indexOf(decodeURIComponent(location.hash.slice(4)));
+  if (e.key === ']' && i < keys.length - 1) location.hash = '#/v/' + encodeURIComponent(keys[i + 1]);
+  if (e.key === '[' && i > 0) location.hash = '#/v/' + encodeURIComponent(keys[i - 1]);
+});
 
 function neighbors() {
   const its = S.items.filter((x) => x.task === S.cur.task);
@@ -881,6 +1029,9 @@ function route() {
   if (m) return viewItem(m[1], m[2]);
   S.cur = null;
   if (h === '/list') return viewList();
+  if (h === '/browse') return viewBrowse();
+  const v = h.match(/^\/v\/(.+)$/);
+  if (v) return viewAnswer(v[1]);
   viewFiles();
 }
 window.addEventListener('hashchange', route);
