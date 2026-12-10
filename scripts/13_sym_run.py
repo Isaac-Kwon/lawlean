@@ -305,7 +305,7 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
 
     def submit(items, rnd):
         """items = [(key, attempt, note, carries)] → submits (chunked) and records the round."""
-        reqs, meta, est_in = [], {}, 0
+        reqs, meta, est_in, prefixes = [], {}, 0, {}
         for i, (key, attempt, note, carries) in enumerate(sorted(items, key=lambda t: order.get(t[0], 0))):
             law, g = info[key]
             art, sl, packet = prep(key, law)
@@ -314,16 +314,21 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
                 continue
             user, _ = make_user(art, law, packet, note)
             cid = f"r{rnd}_{i}"
-            reqs.append((cid, client.build_params(system, user, think)))
+            reqs.append((cid, client.build_params(system, user, think, ttl="1h")))   # batches run long: 1 h cache
             meta[cid] = {"key": key, "attempt": attempt, "carries": carries}
-            est_in += est_tokens(user)
+            est_in += est_tokens(user[1] if isinstance(user, tuple) else user)
+            prefixes.setdefault(user[0] if isinstance(user, tuple) else "", law)
         if not reqs:
             return False
         n = len(reqs)
         sys_tok = est_tokens(system)
-        est = n * claude_cost(client.model, {"input_tokens": est_in / n, "cache_read_input_tokens": sys_tok * (n - 1) / n,
-                                             "cache_creation_input_tokens": sys_tok / n, "output_tokens": a.est_out}, batch=True)
-        log.say(1, f"배치 {rnd}회차: {n}건, 추정 입력 {est_in + sys_tok * n:,} 토큰 (시스템 {sys_tok:,}은 캐시), "
+        nl = max(1, len(prefixes))
+        P = sum(est_tokens(p) for p in prefixes) / nl              # a law's lexicon block, written once per law
+        est = n * claude_cost(client.model, {"input_tokens": est_in / n,
+                                             "cache_read_input_tokens": (sys_tok + P) * max(0, n - nl) / n,
+                                             "cache_creation": {"ephemeral_1h_input_tokens": (sys_tok + nl * P) / n},
+                                             "output_tokens": a.est_out}, batch=True)
+        log.say(1, f"배치 {rnd}회차: {n}건 (법령 {len(prefixes)}개), 캐시 안 되는 입력 {est_in:,} 토큰, 시스템 {sys_tok:,}·법령 어휘는 캐시, "
                    f"출력 {a.est_out * n:,} 토큰 → 추정 ${est:.2f} (배치 반값, 지금까지 ${bs['spent_usd']:.2f})")
         if a.budget_usd and bs["spent_usd"] + est > a.budget_usd:
             keep = max(0, int(n * (a.budget_usd - bs["spent_usd"]) / max(est, 1e-9)))
@@ -576,11 +581,29 @@ def main() -> None:
             "\n[규칙 분해 힌트 — 술어마다 한 절. 규칙판정이 붙은 슬롯은 skip 으로]\n" + hint
         return art, sl, packet
 
+    claude_cache = getattr(client, "backend", "") == "anthropic"
+
     def make_user(art, law, packet, note=""):
+        """→ (user, lex). For the anthropic backend user is (prefix, rest): the prefix holds the law's whole
+        lexicon (same bytes for every article of the law while its vocabulary does not change, e.g. within one
+        batch round) and gets its own cache breakpoint; base terms found in this article, the packet and the
+        retry note follow uncached."""
         st = state[group_of(law)]
+        text = art.get("text", "") + json.dumps(art.get("children", []), ensure_ascii=False)
         with locks[group_of(law)]:
-            lex = lexicon_for(st["vocab"], base_vocab, art.get("text", "") + json.dumps(art.get("children", []), ensure_ascii=False))
-        return tmpl.replace("{lexicon}", trial.lexicon_text(lex)).replace("{packet}", packet) + note, lex
+            if not claude_cache:
+                lex = lexicon_for(st["vocab"], base_vocab, text)
+                return tmpl.replace("{lexicon}", trial.lexicon_text(lex)).replace("{packet}", packet) + note, lex
+            own = list(st["vocab"][-600:])
+        t = re.sub(r"\s", "", text)
+        names = {v["name"] for v in own}
+        extra = [b for b in base_vocab if b["_surface"] in t and b["name"] not in names][:60]
+        head, tail = tmpl.split("{lexicon}", 1)
+        prefix = head + trial.lexicon_text(own) + "\n"
+        base_lines = trial.lexicon_text(extra).split("\n")[len(trial.CORE_ROLES):] if extra else []
+        rest = (("### 이 조문에 나오는 기본 어휘 (이미 선언됨)\n" + "\n".join(base_lines) + "\n") if base_lines else "") + \
+            tail.replace("{packet}", packet) + note
+        return (prefix, rest), own + extra
 
     def judge(key, law, g, sl, lex, ans, meta, attempt, t0, last_try):
         """Validate one answer, merge it into the law's lexicon state if accepted, write the row.
@@ -638,13 +661,14 @@ def main() -> None:
             phases.job(key, attempt)
             with phases.on("lex"):
                 user, lex = make_user(art, law, packet, note)
+            utext = user if isinstance(user, str) else "".join(user)
             ctx = a.num_ctx            # one value for the whole run: a num_ctx change makes Ollama reload the model
-            if est_tokens(system + user) + 4000 > ctx:
+            if not claude_cache and est_tokens(system + utext) + 4000 > ctx:
                 write({"key": key, "law": law, "group": g, "try": attempt + 1, "ok": False, "final": True,
-                       "errors": [f"too_long: 추정 {est_tokens(system + user)} 토큰 + 출력 4000 > --num-ctx {ctx}"]})
+                       "errors": [f"too_long: 추정 {est_tokens(system + utext)} 토큰 + 출력 4000 > --num-ctx {ctx}"]})
                 return "too_long"
             t0 = time.time()
-            phases.job(key, attempt, f"~{est_tokens(system + user):,} 토큰, ctx {ctx}")
+            phases.job(key, attempt, f"~{est_tokens(system + utext):,} 토큰" + ("" if claude_cache else f", ctx {ctx}"))
             try:
                 with phases.on("req"):
                     ans, meta = client.chat_json(system, user, None, 0.0, 1, a.think == "on", ctx)

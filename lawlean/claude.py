@@ -26,7 +26,7 @@ from lawlean.ollama import OllamaError
 
 # $ per million tokens (input, output) — Claude Haiku 5.5, prompts ≤ 100K tokens (×5 above: $0.50 / $2.50)
 PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.0, 10.0), "claude-opus-5-5": (4.0, 20.0)}
-CACHE_READ, CACHE_WRITE = 0.1, 1.25
+CACHE_READ, CACHE_WRITE = 0.1, 1.25    # 5-minute writes; 1-hour writes cost 2× (usage splits them, see cost())
 
 
 class ClaudeError(OllamaError):
@@ -37,11 +37,17 @@ class ClaudeError(OllamaError):
 
 def cost(model: str, u: dict, batch: bool = False) -> float:
     pin, pout = PRICES.get(model, PRICES["claude-haiku-5-5"])
-    inp = (u.get("input_tokens") or 0) + (u.get("cache_read_input_tokens") or 0) + (u.get("cache_creation_input_tokens") or 0)
+    inp = (u.get("input_tokens") or 0) + (u.get("cache_read_input_tokens") or 0) + \
+        (u.get("cache_creation_input_tokens") or sum((u.get("cache_creation") or {}).values()))
     if model == "claude-haiku-5-5" and inp > 100_000:
         pin, pout = 0.50, 2.50
-    c = ((u.get("input_tokens") or 0) + CACHE_READ * (u.get("cache_read_input_tokens") or 0)
-         + CACHE_WRITE * (u.get("cache_creation_input_tokens") or 0)) * pin / 1e6 + (u.get("output_tokens") or 0) * pout / 1e6
+    cc = u.get("cache_creation") or {}
+    if cc:     # split by TTL: 5-minute writes 1.25×, 1-hour writes 2×
+        write = CACHE_WRITE * (cc.get("ephemeral_5m_input_tokens") or 0) + 2.0 * (cc.get("ephemeral_1h_input_tokens") or 0)
+    else:
+        write = CACHE_WRITE * (u.get("cache_creation_input_tokens") or 0)
+    c = ((u.get("input_tokens") or 0) + CACHE_READ * (u.get("cache_read_input_tokens") or 0) + write) * pin / 1e6 \
+        + (u.get("output_tokens") or 0) * pout / 1e6
     return c * (0.5 if batch else 1.0)
 
 
@@ -93,11 +99,18 @@ class Claude:
         self.client.models.retrieve(self.model)
         return [self.model]
 
-    def build_params(self, system: str, user: str, think: bool | None = None) -> dict[str, Any]:
+    def build_params(self, system: str, user, think: bool | None = None, ttl: str | None = None) -> dict[str, Any]:
+        """user: a string, or (prefix, rest) — the prefix (e.g. a law's whole lexicon, identical for all its
+        articles) gets a second cache breakpoint after the system block."""
+        cc: dict[str, Any] = {"type": "ephemeral", **({"ttl": ttl} if ttl else {})}
+        if isinstance(user, (tuple, list)):
+            content: Any = [{"type": "text", "text": user[0], "cache_control": cc}, {"type": "text", "text": user[1]}]
+        else:
+            content = user
         p: dict[str, Any] = {
             "model": self.model, "max_tokens": self.max_tokens,
-            "system": [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
-            "messages": [{"role": "user", "content": user}],
+            "system": [{"type": "text", "text": system, "cache_control": cc}],
+            "messages": [{"role": "user", "content": content}],
             "thinking": {"type": "adaptive"} if think else {"type": "disabled"}}
         if self.effort:
             p["output_config"] = {"effort": self.effort}
@@ -107,7 +120,8 @@ class Claude:
                   retries: int = 3, think: bool | None = None, num_ctx: int | None = None) -> tuple[dict, dict]:
         import anthropic
         if schema:   # JSON from the prompt; show the schema so the model follows it
-            user = user + "\n\n[출력 JSON 스키마]\n" + json.dumps(schema, ensure_ascii=False)
+            sch = "\n\n[출력 JSON 스키마]\n" + json.dumps(schema, ensure_ascii=False)
+            user = (user[0], user[1] + sch) if isinstance(user, (tuple, list)) else user + sch
         params = self.build_params(system, user, think)
         last: Exception | None = None
         for attempt in range(max(1, retries)):
