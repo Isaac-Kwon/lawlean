@@ -12,6 +12,7 @@ or left as TODO (mutatis = 준용).
   python3 scripts/gold_to_lean.py --sym sym/examples/L011357.sym.json --out lean/Lawlean/Examples/SymPIPA.lean --stats
 """
 import argparse, hashlib, json, re, sys
+from pathlib import Path
 from collections import Counter
 
 MODAL = {"obligation", "prohibition", "permission", "power", "right", "deeming", "presumption",
@@ -29,9 +30,52 @@ def lean_str(s):
     return json.dumps(s or "", ensure_ascii=False)
 
 
+def _txt(o) -> str:
+    """text of a subject/action/condition/exception, or its unit ID when the condition is a whole 호."""
+    if isinstance(o, dict):
+        return str(o.get("text") or o.get("unit") or "")
+    return str(o or "")
+
+
+def _logic_ok(logic: str, ids) -> bool:
+    toks = re.findall(r"c\d+|[∧∨¬()]|\S", logic)
+    pos = 0
+
+    def term():
+        nonlocal pos
+        if pos >= len(toks):
+            return False
+        tk = toks[pos]
+        if tk == "¬":
+            pos += 1
+            return term()
+        if tk == "(":
+            pos += 1
+            if not expr() or pos >= len(toks) or toks[pos] != ")":
+                return False
+            pos += 1
+            return True
+        if tk in ids:
+            pos += 1
+            return True
+        return False
+
+    def expr():
+        nonlocal pos
+        if not term():
+            return False
+        while pos < len(toks) and toks[pos] in ("∧", "∨"):
+            pos += 1
+            if not term():
+                return False
+        return True
+    return expr() and pos == len(toks)
+
+
 class Mapper:
     def __init__(self):
         self.preds = {}            # ident -> source text
+        self.names = set()
         self.stats = Counter()
 
     def pred(self, text):
@@ -44,51 +88,60 @@ class Mapper:
         cs = n.get("conditions") or []
         if not cs:
             return "fun _ _ => True"
-        ids = {c.get("id", f"c{k+1}"): self.pred(c["text"]) for k, c in enumerate(cs)}
+        ids = {str(c.get("id") or f"c{k+1}"): self.pred(_txt(c)) for k, c in enumerate(cs) if isinstance(c, dict)}
+        if not ids:
+            return "fun _ _ => True"
         logic = n.get("condition_logic") or ""
         if len(cs) > 1 and not logic:
             self.stats["multi_cond_no_logic"] += 1
             logic = " ∧ ".join(ids)            # 기본값: 모두 성립
         if not logic:
             logic = next(iter(ids))
+        logic = logic.replace("&", "∧").replace("|", "∨").replace("!", "¬")
+        if not _logic_ok(logic, ids):              # free text, unknown ids, unbalanced → all conditions
+            self.stats["logic_fallback"] += 1
+            logic = " ∧ ".join(ids)
         body = logic
         for cid, p in sorted(ids.items(), key=lambda kv: -len(kv[0])):
             body = re.sub(rf"\b{cid}\b", f"{p} w x", body)
         if re.search(r"\bc\d+\b", body):
             self.stats["logic_unresolved"] += 1
-        body = body.replace("&", "∧").replace("|", "∨").replace("!", "¬ ")
         return f"fun w x => {body}"
 
     def norm(self, n, out):
         k, src = n["kind"], n.get("source") or n["slot"]
         name = src.split(".", 1)[1] + "." + n["slot"] if "." in src else n["slot"]
+        name = re.sub(r"[^0-9A-Za-z_.]", "_", name)
+        while name in self.names:
+            name += "_"
+        self.names.add(name)
         doc = (f"/-- {src} {n['slot']} · role={n.get('role')} · to_class={n.get('addressee_class')}"
                f" · obj={n.get('object')}({n.get('object_class')}) · tgt={n.get('target')}({n.get('target_class')})"
                f"\n    축(role/class)은 Lean 의미에 들어가지 않음 — 색인·검수용 메타데이터. -/")
         self.stats[f"kind:{k}"] += 1
         if k == "delegation":
             out += [doc, f"def {name} : Delegated Pred :=",
-                    f"  {{ src := {lean_str(src)}, instrument := {lean_str(n['subject']['text'])}, what := {lean_str(n['action']['text'])} }}", ""]
+                    f"  {{ src := {lean_str(src)}, instrument := {lean_str(_txt(n.get('subject')))}, what := {lean_str(_txt(n.get('action')))} }}", ""]
             self.stats["routed"] += 1
             return
         if k == "sanction":
             viol = [r for r in n.get("refs") or [] if r.startswith("L")]
             out += [doc, f"def {name} : Sanction :=",
-                    f"  {{ src := {lean_str(src)}, penalty := {lean_str(n['action']['text'])},",
+                    f"  {{ src := {lean_str(src)}, penalty := {lean_str(_txt(n.get('action')))},",
                     f"    forViolationOf := [{', '.join(lean_str(r) for r in viol)}] }}",
                     f"-- 조건 {len(n.get('conditions') or [])}개는 위반 사실의 문장일 뿐, 위 Uid 의 Norm.violatedBy 와 연결되지 않음", ""]
             self.stats["routed"] += 1
             return
         if k not in MODAL:  # no declaration follows: a doc comment here would not parse
-            out += ["/-" + doc[3:], f"-- TODO kind={k}: Core.lean 에 대응 구조 없음 (원문: {n['action']['text'][:60]})", ""]
+            out += ["/-" + doc[3:], f"-- TODO kind={k}: Core.lean 에 대응 구조 없음 (원문: {_txt(n.get('action'))[:60]})", ""]
             self.stats["unmapped"] += 1
             return
-        subj = self.pred(n["subject"]["text"])
-        act = self.pred(n["action"]["text"])
+        subj = self.pred(_txt(n.get("subject")))
+        act = self.pred(_txt(n.get("action")))
         if n.get("time"):
-            act = f"fun w x => {act} w x ∧ OT.timely {lean_str(n['time'])} {lean_str(src)} {lean_str(n['action']['text'][:30])} w x"
+            act = f"fun w x => {act} w x ∧ OT.timely {lean_str(str(n['time']))} {lean_str(src)} {lean_str(_txt(n.get('action'))[:30])} w x"
             self.stats["time_as_OT"] += 1
-        exc = [self.pred(e["text"]) for e in n.get("exceptions") or []]
+        exc = [self.pred(_txt(e)) for e in n.get("exceptions") or [] if isinstance(e, dict)]
         excl = " ∨ ".join(f"{e} w x" for e in exc)
         lines = [doc, f"def {name} : Norm :=",
                  f"  {{ src := {lean_str(src)}",
@@ -106,8 +159,11 @@ class Mapper:
         self.stats["norm"] += 1
 
     def definition(self, d, out):
-        name = ident(d["term"])
-        parts = [self.pred(x) for x in d.get("differentia") or []]
+        name = ident("정의:" + d["term"])         # never clashes with a primitive named after a phrase
+        while name in self.names:
+            name = name[:-1] + "'»"
+        self.names.add(name)
+        parts = [self.pred(str(x)) for x in d.get("differentia") or []]
         genus = self.pred(d.get("genus") or "")
         op = " ∨ " if d.get("logic") == "∨" else " ∧ "
         body = f"{genus} w x ∧ ({op.join(p + ' w x' for p in parts) or 'True'})"
@@ -122,6 +178,7 @@ def main():
     ap.add_argument("--out", default="")
     ap.add_argument("--ns", default="Lawlean.GoldMap")
     ap.add_argument("--stats", action="store_true")
+    ap.add_argument("--raw", default="", help="bench/04 output jsonl ({key, result}) instead of the gold")
     ap.add_argument("--sym", default="", help="symbolic IR file (sym/SPEC.md) instead of gold IR: shared, typed predicates")
     a = ap.parse_args()
     if a.sym:
@@ -133,29 +190,47 @@ def main():
             print(json.dumps(st, ensure_ascii=False, indent=1), file=sys.stderr)
         return
     want = set(filter(None, a.keys.split(",")))
-    m, body = Mapper(), []
-    for line in open(a.gold, encoding="utf-8"):
+    by_law = {}                                   # law → list of (key, ir)
+    src = a.raw or a.gold
+    for line in open(src, encoding="utf-8"):
         r = json.loads(line)
         if want and r["key"] not in want:
             continue
-        ir = r["gold"]["ir"]
-        body.append(f"/-! ## {r['key']} -/")
-        for d in ir.get("definitions") or []:
-            m.definition(d, body)
-        for n in ir["norms"]:
-            m.norm(n, body)
-    head = ["import Lawlean.Core", "", "set_option linter.unusedVariables false", "", "/-! 자동 생성: scripts/gold_to_lean.py (gold IR → Lean, LLM 없음). 생성 후 lake build 로 확인. -/", "",
-            f"namespace {a.ns}", "open Lawlean", "", "/-! ## primitives (원문 구절 그대로, 사람 검토 대상) -/"]
-    head += [f"opaque {i} : Pred  -- {t[:70]}" for i, t in m.preds.items()] + [""]
-    text = "\n".join(head + body + [f"end {a.ns}", ""])
+        ir = r.get("result") if a.raw else (r.get("gold") or {}).get("ir")
+        if not isinstance(ir, dict) or not isinstance(ir.get("norms"), list):
+            continue
+        by_law.setdefault(r["key"].split(".")[0], []).append((r["key"], ir))
+    origin = f"{Path(a.raw).name} (model output)" if a.raw else "gold IR"
+    out = ["import Lawlean.Core", "", "set_option linter.unusedVariables false", "",
+           f"/-! 자동 생성: scripts/gold_to_lean.py ← {origin}. LLM 없이 기계적 변환, 생성 후 lake build 로 확인.",
+           "    문장마다 opaque 술어 하나 (얕은 변환): 형식은 맞지만 술어를 공유하지 않는다 — sym/SPEC.md 참고. -/", "",
+           f"namespace {a.ns}", "open Lawlean", ""]
+    total = Counter()
+    for law, items in by_law.items():
+        m, body = Mapper(), []
+        for key, ir in items:
+            body.append(f"/-! ## {key} -/")
+            for d in ir.get("definitions") or []:
+                if isinstance(d, dict) and d.get("term"):
+                    m.definition(d, body)
+            for n in ir["norms"]:
+                if isinstance(n, dict):
+                    m.norm(n, body)
+        out += [f"namespace {law}", "", "/-! ### primitives (원문 구절 그대로, 사람 검토 대상) -/"]
+        out += [f"opaque {i} : Pred  -- {t[:70]}" for i, t in m.preds.items()] + [""]
+        out += body + [f"end {law}", ""]
+        total.update(m.stats)
+        total["opaque_preds"] += len(m.preds)
+        total["laws"] += 1
+        total["articles"] += len(items)
+    out.append(f"end {a.ns}")
+    text = "\n".join(out) + "\n"
     if a.out:
         open(a.out, "w", encoding="utf-8").write(text)
     else:
         sys.stdout.write(text)
     if a.stats:
-        s = m.stats
-        s["opaque_preds"] = len(m.preds)
-        print(json.dumps(dict(sorted(s.items())), ensure_ascii=False, indent=1), file=sys.stderr)
+        print(json.dumps(dict(sorted(total.items())), ensure_ascii=False, indent=1), file=sys.stderr)
 
 
 if __name__ == "__main__":
