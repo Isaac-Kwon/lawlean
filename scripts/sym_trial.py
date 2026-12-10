@@ -61,9 +61,14 @@ def check(ans: dict, art_uid: str, slots: list[dict], vocab: list[dict], law: st
     known = {v["name"] for v in vocab} | set(CORE_ROLES)
     new_vocab = []
     for v in ans.get("vocab") or []:
+        if isinstance(v, dict) and isinstance(v.get("arity"), str):   # "2" or a variable list "(e,x,d)" → count
+            a = v["arity"].strip()
+            v["arity"] = int(a) if a.isdigit() else len([x for x in a.strip("()").split(",") if x.strip()]) if a.startswith("(") else a
         if not isinstance(v, dict) or not v.get("name") or not isinstance(v.get("arity"), int):
             errs.append(f"vocab 항목 형식 오류: {json.dumps(v, ensure_ascii=False)[:80]} (name, arity 정수, kind 필요)")
             continue
+        if any(v["name"] == w["name"] and v.get("arity") == w.get("arity") for w in new_vocab):
+            continue                       # the same entry twice in one answer → keep one
         if v["name"] in known:
             errs.append(f"vocab '{v['name']}' 는 이미 어휘 목록에 있다 — 다시 선언하지 말고 그대로 쓸 것")
             continue
@@ -82,9 +87,13 @@ def check(ans: dict, art_uid: str, slots: list[dict], vocab: list[dict], law: st
         errs.append(f"norms 의 slot 이 {want} 이어야 하는데 {got}")
     doc_norms = []
     for n in norms:
+        if not n.get("skip") and n.get("kind") in SKIP_KINDS:
+            n["skip"] = n["kind"]          # deeming/sanction/… filed as a norm → treat as skipped (counted in _autoskip)
+            n["_autoskip"] = True
         if n.get("skip"):
             continue
-        miss = [f for f in ("kind", "vars", "subject", "cond", "act") if not n.get(f)]
+        miss = [f for f in ("kind", "subject", "cond", "act") if not n.get(f)] + \
+            ([] if isinstance(n.get("vars"), list) else ["vars"])      # vars [] is fine (formulas bind their own)
         if miss:
             errs.append(f"{n.get('slot')}: {', '.join(miss)} 없음 (위임·벌칙 등이면 skip 으로 표시)")
             continue

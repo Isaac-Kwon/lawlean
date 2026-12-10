@@ -133,6 +133,11 @@ class Parser:
         return ("atom", name, args)
 
 
+def _const(a: str) -> bool:
+    """A constant written as an argument: a Korean name or a number."""
+    return bool(re.search(r"[가-힣]", a) or re.fullmatch(r"\d+(\.\d+)?", a))
+
+
 def lean_type(arity, res="Prop"):
     return "World → " + "".join("Entity → " for _ in range(arity)) + res
 
@@ -190,15 +195,16 @@ class Emitter:
                 if v not in scope:
                     raise SymError(f"{self.owner}: '{v}' 는 묶인 변수가 아니다 — = 는 변수끼리만 (상수는 술어로: ∃ b. {v}(b) ∧ …)")
             return f"({a} {op} {b})"
-        if k == "atom" and self.autofix and any(a not in scope and re.search(r"[가-힣]", a) for a in node[2]):
+        if k == "atom" and self.autofix and any(a not in scope and _const(a) for a in node[2]):
             _, name, args = node
             for i, a in enumerate(args):
-                if a not in scope and re.search(r"[가-힣]", a):
+                if a not in scope and _const(a):
                     self._fresh += 1
                     c = f"auto{self._fresh}"
                     self.fixes["constant_arg"] += 1
                     inner = ("atom", name, args[:i] + [c] + args[i + 1:])
-                    return self.f(("∃", [c], ("∧", [("atom", a, [c]), inner])), scope)
+                    pred = a if re.search(r"[가-힣]", a) else f"수{a}"     # a number 30 → ∃ c, 수30(c) ∧ …
+                    return self.f(("∃", [c], ("∧", [("atom", pred, [c]), inner])), scope)
         if k == "atom":
             _, name, args = node
             for a in args:
@@ -218,12 +224,16 @@ class Emitter:
                 self.fixes["auto_declared"] += 1
             if not v:
                 raise SymError(f"{self.owner}: undeclared symbol {name} — 어휘 목록에 있는 이름을 쓰거나 vocab 에 새로 선언")
-            if self.autofix and len(args) != v["arity"] and v["kind"] in ("prim", "def"):
-                # same name used with another arity → a separate opaque predicate «name/n» (reported in stats)
+            if self.autofix and len(args) != v["arity"] and v["kind"] in ("prim", "def", "ot"):
+                # same name used with another arity → a separate opaque predicate «name/n» (reported in stats);
+                # an open-texture term stays open-texture when the new arity allows it (≤ 2)
                 vn = f"{name}/{len(args)}"
+                self.fixes["arity_variant"] += 1
+                if v["kind"] == "ot" and 1 <= len(args) <= 2:   # open texture: same phrase, other arity, no opaque
+                    fn = "OT.evaluative" if len(args) == 1 else "Sym.evaluative2"
+                    return f"({fn} {q(v.get('phrase', name))} {q(v.get('src', self.law))} w {argv})"
                 if vn not in self.vocab:
                     self.vocab[vn] = self.auto[vn] = {"name": vn, "arity": len(args), "kind": "prim", "auto": True}
-                self.fixes["arity_variant"] += 1
                 return f"(«{vn}» w {argv})"
             self._arity(name, args, v["arity"])
             kind = v["kind"]
