@@ -358,6 +358,23 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
         if not submit([(k, 0, "", 0) for k, _, _ in todo], rnd):
             log.say(1, "제출할 조문 없음")
             return
+
+    class View:          # what the TUI shows: one row per batch of the current round
+        model = client.model
+        rows: list = []
+
+        def snapshot(self):
+            return [dict(r) for r in self.rows]
+    view = View()
+    from lawlean import tui
+    dash = tui.start("13 sym_run · 배치", 0, view, intr, sub=str(od))
+    try:
+        _rounds(a, od, client, bs, save, submit, order, info, prep, make_user, judge, write, intr, rl, view, dash)
+    finally:
+        dash.stop()
+
+
+def _rounds(a, od, client, bs, save, submit, order, info, prep, make_user, judge, write, intr, rl, view, dash) -> None:
     while True:
         cur = next((r for r in bs["rounds"] if not r["collected"]), None)
         if cur is None:
@@ -365,6 +382,14 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
         # wait for every batch of the round
         while True:
             sts = [client.status(b) for b in cur["ids"]]
+            view.rows = [{"name": "…" + x["id"][-10:], "model": client.model,
+                          "state": {"in_progress": "처리 중", "ended": "끝", "canceling": "취소 중"}.get(x["status"], x["status"]),
+                          "inflight": x["processing"], "ok": x["succeeded"], "fail": x["errored"] + x["expired"] + x["canceled"],
+                          "daily": f"{cur['round']}회차", "last_error": f"제출 {cur['submitted']}"} for x in sts]
+            fin = sum(x["succeeded"] + x["errored"] + x["expired"] + x["canceled"] for x in sts)
+            dash.update(fin, total=len(cur["items"]), ok=sum(x["succeeded"] for x in sts),
+                        fail=sum(x["errored"] + x["expired"] for x in sts),
+                        note=f"{cur['round']}회차 서버 처리 중 · {a.batch_poll}초마다 확인 · 누적 ${bs['spent_usd']:.2f}")
             if all(x["status"] == "ended" for x in sts):
                 break
             tot = {k: sum(x[k] for x in sts) for k in ("processing", "succeeded", "errored", "expired")}
@@ -380,7 +405,9 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
                 got[cid] = (parsed, meta, err)
         nxt, spent = [], 0.0
         items = sorted(cur["items"].items(), key=lambda kv: order.get(kv[1]["key"], 0))
-        for cid, it in items:
+        n_ok = n_bad = 0
+        for j, (cid, it) in enumerate(items, 1):
+            dash.update(j, total=len(items), ok=n_ok, fail=n_bad, note=f"{cur['round']}회차 결과 검사 중 · ${spent:.2f}")
             key, attempt = it["key"], it["attempt"]
             law, g = info[key]
             parsed, meta, err = got.get(cid, (None, {}, "missing"))
@@ -392,6 +419,8 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
                 art, sl, packet = prep(key, law)
                 user, lex = make_user(art, law, packet)
                 ok, note = judge(key, law, g, sl, lex, parsed, meta, attempt, time.time(), last)
+                n_ok += ok
+                n_bad += not ok
                 if not ok and not last:
                     nxt.append((key, attempt + 1, note, it["carries"]))
             elif err.startswith(("errored", "expired", "canceled", "missing")) and it["carries"] < 2:
@@ -405,6 +434,7 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
                 if not fin:
                     nxt.append((key, attempt + 1, f"\n\n[이전 답의 오류 — JSON 하나만, 끝까지 답할 것]\n- {err[:300]}",
                                 it["carries"]))
+        dash.update(len(items), total=len(items), ok=n_ok, fail=n_bad, note=f"{cur['round']}회차 검사 끝 · ${spent:.2f}")
         cur["collected"] = True
         cur["spent_usd"] = round(spent, 4)
         bs["spent_usd"] = round(bs["spent_usd"] + spent, 4)

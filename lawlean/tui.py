@@ -213,7 +213,8 @@ class Dash:
                     p["tok60"] += r["output"] if r["ok"] else 0
         for s in snap:
             p = per.get(s["name"]) or (per.get("") if len(snap) == 1 else None) or {"ok": 0, "fail": 0, "rpm": 0, "tok60": 0}
-            s.update(ok=p["ok"], fail=p["fail"], rpm=p["rpm"], tps=p["tok60"] / 60)
+            for k, v in (("ok", p["ok"]), ("fail", p["fail"]), ("rpm", p["rpm"]), ("tps", p["tok60"] / 60)):
+                s.setdefault(k, v)          # a snapshot may bring its own counts (e.g. batch rows)
         return snap
 
     def _draw(self) -> None:
