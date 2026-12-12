@@ -132,9 +132,24 @@ def main() -> None:
         return lid
 
     subordinates: dict[str, list[dict]] = defaultdict(list)
+    rules: dict[str, dict] = defaultdict(dict)  # 시행규칙 by every law whose "부령으로 정하는" it can fill
     for l in laws:
         if l.get("parent_uid"):
             subordinates[l["parent_uid"]].append(l)
+        if l["title"].endswith("시행규칙"):
+            # a rule's parent is the decree; the statute above reaches it through law_uid_root
+            for up in (l.get("parent_uid"), l.get("law_uid_root")):
+                if up:
+                    rules[up][l["uid"]] = l
+
+    def delegation_targets(uid: str, who: str) -> list[dict]:
+        if who in DELEG_TO_SUFFIX:
+            return [s for s in subordinates.get(uid, []) if s["title"].endswith(DELEG_TO_SUFFIX[who])]
+        own = list(rules.get(uid, {}).values())
+        same_kind = [s for s in own if s["kind"] == who]
+        if who.endswith(("부령", "총리령")):
+            return same_kind or own  # ministries are renamed, so the kind need not match
+        return same_kind  # 조례/정관/고시 and other 규칙 are not filled by the 시행규칙
 
     # 모든 단위 uid (참조 대상 존재 확인)
     all_units: set[str] = set(by_uid)
@@ -205,10 +220,7 @@ def main() -> None:
                                     art_deps[art_uid].add(dst_art)
                     elif r.kind == "delegation":
                         who = r.extra["to"]
-                        subs = subordinates.get(l["uid"], [])
-                        want = DELEG_TO_SUFFIX.get(who)
-                        cand = [s for s in subs if (want and s["title"].endswith(want)) or
-                                (not want and (s["kind"] == who or s["title"].endswith("시행규칙")))]
+                        cand = delegation_targets(l["uid"], who)
                         e.update(to=who, dst_law=cand[0]["uid"] if len(cand) == 1 else None,
                                  candidates=[c["uid"] for c in cand] if len(cand) > 1 else None)
                         stats["delegation"] += 1
