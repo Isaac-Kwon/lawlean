@@ -9,7 +9,7 @@ export interface Segment {
 }
 
 /** Code point offset -> UTF-16 index. */
-function utf16(text: string, codePoints: number): number {
+export function utf16(text: string, codePoints: number): number {
   let i = 0;
   for (let n = 0; n < codePoints && i < text.length; n++) i += text.codePointAt(i)! > 0xffff ? 2 : 1;
   return i;

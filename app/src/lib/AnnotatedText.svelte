@@ -1,0 +1,310 @@
+<script lang="ts">
+  // The article text with the sentence role and the Lean counterpart written on its words. Lean counterparts
+  // are named by the Korean term; the romanised identifier is secondary detail.
+  import type { LeanDecl, SymbolInfo, UnitNode } from "../data/contract";
+  import {
+    annotate, declaredAt, identOf, isExact, usedAt,
+    type Conversion, type LeanSpot, type Marks, type Match, type RoleKind, type Word,
+  } from "../data/annotate";
+  import { unitMark } from "../data/uid";
+  import { t } from "./i18n.svelte";
+  import { termMap, tokenize } from "./lean";
+  import { refHref } from "./refs";
+  import { unitHref, wordHref } from "./router.svelte";
+  import { segments } from "./segments";
+
+  interface Props {
+    unit: UnitNode;
+    marks: Marks;
+    mode: "underline" | "labels";
+    decls: LeanDecl[];
+    conversion: Conversion;
+    leanFiles: { file: string; lines: string[] }[];
+    selected: string;
+    activeSlot?: string | null;
+    onslot?: (slot: string) => void;
+    onlean: (spot: LeanSpot) => void;
+  }
+  let { unit, marks, mode, decls, conversion, leanFiles, selected, activeSlot = null, onslot, onlean }: Props = $props();
+
+  const ROLE_NAMES: Record<RoleKind, string> = {
+    reference: "reference", deontic: "deontic", condition: "condition", subject: "subject", object: "object",
+    target: "target", act: "act", proviso: "proviso", term: "defined term", deeming: "deeming", period: "period",
+    open_texture: "open texture",
+  };
+  const MODALITY: Record<string, string> = {
+    may: "may", obligation: "must", prohibition: "must not", cannot: "cannot", negation: "not", "may+not": "may not",
+    deeming: "deemed",
+  };
+  const MATCH: Record<Match, string> = {
+    phrase: "exact: the analysis quotes these words", name: "guess: same spelling as the term",
+    part: "guess: a word of this unit is part of the term", gloss: "guess: a word of this unit is in the term's explanation",
+  };
+  const roleName = (r: { role: RoleKind; detail?: string }) =>
+    r.role === "deontic" ? t(MODALITY[r.detail ?? ""] ?? "deontic") : t(ROLE_NAMES[r.role]);
+  /** Where a symbol's name leads: its declaration, else its first use. */
+  const target = (s: SymbolInfo) => declaredAt(s.name, conversion, leanFiles) ?? usedAt(s.name, conversion, decls, s.phrase)[0];
+  const koreanNames = $derived(termMap(conversion));
+  /** A Lean line with the identifiers read back as their <<terms>>. */
+  const readable = (code: string) => tokenize(code, koreanNames).map((x) => x.text).join("");
+
+  const all = $derived.by(() => {
+    const out = new Map<string, ReturnType<typeof annotate>>();
+    const walk = (u: UnitNode) => {
+      if (u.textStatus === "ok") out.set(u.uid, annotate(u.uid, u.text, marks));
+      u.children.forEach(walk);
+    };
+    walk(unit);
+    return out;
+  });
+  const firstKey = $derived([...all].flatMap(([uid, a]) => (a.words.length ? [`${uid}:0`] : []))[0]);
+
+  // One card at a time: opened by hover or focus, kept by a click or Enter, closed by Escape.
+  let open = $state<{ key: string; pinned: boolean; right: boolean; up: boolean } | null>(null);
+  let current = $state<string | null>(null);
+  let root: HTMLDivElement | undefined = $state();
+
+  function show(key: string, el: HTMLElement, pinned = false) {
+    if (open?.pinned && !pinned && open.key !== key) return;
+    const box = root!.getBoundingClientRect();
+    const right = el.getBoundingClientRect().left - box.left > box.width / 2;
+    const up = el.getBoundingClientRect().top > window.innerHeight * 0.55;
+    open = { key, right, up, pinned: pinned || (open?.key === key && open.pinned) };
+  }
+  const hide = (key: string) => {
+    if (open?.key === key && !open.pinned) open = null;
+  };
+  function focusOut(e: FocusEvent, key: string) {
+    if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node | null) && open?.key === key) open = null;
+  }
+  // The text is one tab stop; arrows move between words.
+  function keys(e: KeyboardEvent, key: string, w: Word) {
+    const self = e.currentTarget as HTMLElement;
+    if (e.key === "Escape") {
+      self.focus();
+      open = null;
+      return;
+    }
+    if (e.target !== self) return;
+    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (step) {
+      const words = [...root!.querySelectorAll<HTMLElement>("[data-word]")];
+      open = null;
+      words[words.indexOf(self) + step]?.focus();
+    } else if (e.key === "Enter" || e.key === " ") {
+      show(key, self, true);
+      pick(w);
+    } else return;
+    e.preventDefault();
+  }
+  function pick(w: Word) {
+    const slot = w.norms[0]?.slot;
+    if (slot) onslot?.(slot);
+  }
+  const declOf = (normId: string) => decls.find((d) => d.norm_id === normId);
+  const toNorm = (normId: string) => {
+    const d = declOf(normId);
+    if (d) onlean({ file: d.file, line: d.startLine, text: "", decl: normId });
+  };
+  const description = (w: Word) => [
+    w.text,
+    ...w.roles.map(roleName),
+    ...w.symbols.map((s) => `Lean ${s.symbol.name}${isExact(s.match) ? "" : ` (${t("guess")})`}`),
+    ...(w.symbols.length ? [] : [t("no Lean symbol")]),
+  ].join(", ");
+
+  /** The text from `start` to `end`, cut at citation and norm-clause boundaries. */
+  function pieces(uid: string, text: string, start: number, end: number) {
+    let from = 0;
+    const slots = (marks.record?.slots ?? []).filter((s) => s.unit === uid);
+    return segments(text, marks.refs.filter((e) => e.src === uid), slots).flatMap((part) => {
+      const at = from;
+      from += part.text.length;
+      if (at >= end || from <= start) return [];
+      return [{ ...part, text: text.slice(Math.max(at, start), Math.min(from, end)) }];
+    });
+  }
+</script>
+
+{#snippet spot(s: LeanSpot, label: string)}
+  <button class="spot" onclick={() => onlean(s)}>{label} <span class="muted">{s.file.split("/").pop()}:{s.line}</span></button>
+  <code>{readable(s.text)}</code>
+{/snippet}
+
+{#snippet card(w: Word, right: boolean, up: boolean)}
+  <span class="card" class:right class:up role="dialog" aria-label={w.text}>
+    <strong>{w.text}</strong>
+    <span class="head">{t("Sentence role")}</span>
+    {#each w.roles as r (r.role)}
+      <span class="row"><span class="dot r-{r.role}"></span>{roleName(r)}
+        {#if r.role === "term" && r.detail}<a href={wordHref(r.detail)}>{r.detail}</a>{/if}
+      </span>
+    {:else}<span class="row muted">{t("No role marked")}</span>{/each}
+    <span class="head">{t("Lean counterpart")}</span>
+    {#each w.symbols as s (s.symbol.name)}
+      {@const at = declaredAt(s.symbol.name, conversion, leanFiles)}
+      {@const ident = identOf(s.symbol.name, conversion)}
+      <span class="sym" class:guess={!isExact(s.match)}>
+        <span class="row"><strong class="term">{s.symbol.name}</strong> <span class="badge" class:warn={!isExact(s.match)}>{t(MATCH[s.match])}</span></span>
+        {#if s.symbol.gloss}<span>{s.symbol.gloss}</span>{/if}
+        {#if ident}<span class="muted ident">{t("Identifier")}: {ident}</span>{/if}
+        {#if at}{@render spot(at, t("Declaration"))}{/if}
+        {#each usedAt(s.symbol.name, conversion, decls, s.symbol.phrase) as u (u.file + u.line)}
+          {@render spot(u, `${u.decl ?? ""} ${u.field ?? ""}`)}
+        {/each}
+      </span>
+    {:else}<span class="row muted" data-testid="unmapped">{t("No Lean symbol is mapped to this word.")}</span>{/each}
+    {#if w.norms.length}
+      <span class="head">{t("In the source clause of (exact, whole clause)")}</span>
+      {#each w.norms as n (n.id)}
+        {@const d = declOf(n.id)}
+        <span class="row">
+          {#if d}<button class="spot" onclick={() => toNorm(n.id)}>def {n.id} <span class="muted">{d.file.split("/").pop()}:{d.startLine}</span></button>
+          {:else}<code>{n.id}</code>{/if}
+          <span class="muted">{t(n.kind)}</span>
+        </span>
+      {/each}
+    {/if}
+  </span>
+{/snippet}
+
+{#snippet run(uid: string, text: string, start: number, end: number)}
+  {#each pieces(uid, text, start, end) as p, j (j)}<span class:slot={p.slots.length} data-slot={p.slots.join(" ") || null}
+    class:active={activeSlot !== null && p.slots.includes(activeSlot)}>{#if p.ref && refHref(p.ref)}<a
+      class="ref {p.ref.kind}" href={refHref(p.ref)}>{p.text}</a>{:else}{p.text}{/if}</span>{/each}
+{/snippet}
+
+{#snippet body(uid: string, text: string)}
+  {@const words = all.get(uid)!.words}
+  {#each words as w, i (w.start)}
+    {@const key = `${uid}:${i}`}
+    {@const prev = words[i - 1]}
+    {#if prev}{@render run(uid, text, prev.end, w.start)}{/if}
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events -->
+    <span class="word" role="group" data-word tabindex={(current ?? firstKey) === key ? 0 : -1} aria-label={description(w)}
+      onmouseenter={(e) => show(key, e.currentTarget)} onmouseleave={() => hide(key)}
+      onfocusin={(e) => { current = key; show(key, e.currentTarget); }} onfocusout={(e) => focusOut(e, key)}
+      onclick={(e) => { if (!(e.target as Element).closest(".card")) { show(key, e.currentTarget, true); pick(w); } }}
+      onkeydown={(e) => keys(e, key, w)}
+      >{#if mode === "labels"}
+        <span class="over" aria-hidden="true">
+          {#each w.roles.filter((r) => r.first) as r (r.role)}<span class="role r-{r.role}">{roleName(r)}</span>{/each}
+        </span>
+      {/if}<span class="text {w.roles[0] ? `marked r-${w.roles[0].role}` : ""}" class:lean={w.symbols.length}
+        class:guess={w.symbols.length && !w.symbols.some((s) => isExact(s.match))}>{@render run(uid, text, w.start, w.end)}</span>{#if mode === "labels"}
+        <span class="under">
+          {#each w.starts as n (n.id)}
+            <button tabindex="-1" class="norm" disabled={!declOf(n.id)} title={t("Norm whose source clause begins here")}
+              onclick={(e) => { e.stopPropagation(); toNorm(n.id); }}>▸{n.id}</button>
+          {/each}
+          {#each w.symbols.filter((s) => s.first) as s (s.symbol.name)}
+            {@const at = target(s.symbol)}
+            <button tabindex="-1" class="name" class:guess={!isExact(s.match)} disabled={!at} title={t(MATCH[s.match])}
+              onclick={(e) => { e.stopPropagation(); if (at) onlean(at); }}>{s.symbol.name}{isExact(s.match) ? "" : "?"}</button>
+          {/each}
+          {#if !w.symbols.length}<span class="none" aria-hidden="true">·</span>{/if}
+        </span>
+      {/if}{#if open?.key === key}{@render card(w, open.right, open.up)}{/if}</span>
+  {/each}
+{/snippet}
+
+{#snippet node(u: UnitNode)}
+  <div class="unit {u.kind}" class:selected={u.uid === selected} class:deleted={u.deleted} data-uid={u.uid}>
+    <p>
+      {#if u.kind !== "article"}<span class="mark">{unitMark(u.uid)}</span>{/if}
+      {#if u.textStatus !== "ok" && !u.deleted}
+        <span class="muted small">{t(u.textStatus === "differs" ? "text not shown: version differs" : "text not available")}</span>
+      {/if}
+      {#if all.has(u.uid)}{@render body(u.uid, u.text)}{/if}
+      {#each u.tags as tag (tag)}<span class="tag-note muted small">{tag}</span>{/each}
+      {#if u.deleted}<span class="badge warn">{t("deleted")}</span>{/if}
+      <a class="uid" href={unitHref(u.uid)}>{u.uid}</a>
+    </p>
+    {#if all.get(u.uid)?.unlocated.length}
+      <p class="unlocated small muted">
+        {t("Lean terms from this unit, words not located")}:
+        {#each all.get(u.uid)!.unlocated as s (s.name)}
+          {@const at = target(s)}
+          <button disabled={!at} title={s.gloss ?? s.what ?? ""} onclick={() => at && onlean(at)}>{s.name}</button>
+        {/each}
+      </p>
+    {/if}
+    {#each u.children as child (child.uid)}{@render node(child)}{/each}
+  </div>
+{/snippet}
+
+<div class="annotated {mode}" bind:this={root} data-testid="annotated">
+  <p class="legend small muted">
+    {#each Object.keys(ROLE_NAMES) as role (role)}<span><span class="dot r-{role}"></span>{t(ROLE_NAMES[role as RoleKind])}</span> {/each}
+    <br />
+    {#if mode === "labels"}{t("Lean under the word: solid = exact, dashed with ? = guess, ▸ = norm of the clause, · = no Lean symbol.")}
+    {:else}{t("λ = Lean symbol (exact), λ? = guessed from spelling, no sign = no Lean symbol. Hover or focus a word.")}{/if}
+    {t("Arrow keys move between words. Roles are rule-based candidates.")}
+  </p>
+  {@render node(unit)}
+</div>
+
+<style>
+  .unit .unit { margin-left: var(--sp-4); }
+  p { margin: var(--sp-1) 0; word-break: keep-all; overflow-wrap: anywhere; }
+  .underline .unit > p { line-height: 2.1; }
+  .legend { white-space: normal; border-bottom: 1px solid var(--border); padding-bottom: var(--sp-1); }
+  .legend span:not(.dot) { white-space: nowrap; margin-right: var(--sp-2); }
+  .selected > p { background: var(--surface); box-shadow: inset 2px 0 0 var(--accent); padding-left: var(--sp-2); }
+  .deleted > p { color: var(--muted); }
+  .mark { margin-right: var(--sp-1); }
+  .tag-note { margin-left: var(--sp-1); }
+  .uid { margin-left: var(--sp-2); font: var(--fs-sm) var(--mono); color: var(--muted); user-select: all; }
+
+  .word { position: relative; border-radius: 2px; cursor: pointer; }
+  .labels .word { display: inline-flex; flex-direction: column; align-items: center; vertical-align: top; margin-bottom: var(--sp-2); }
+  .over, .under { display: flex; gap: 2px; justify-content: center; min-height: 16px; max-width: 16em; font-size: 11px; line-height: 15px; white-space: nowrap; user-select: none; }
+  .role { color: var(--r); font-weight: 600; }
+  .marked { border-bottom: 2px var(--r-line, solid) var(--r); }
+  .labels .marked { align-self: stretch; text-align: center; }
+  .underline .lean::after { content: "λ"; font-size: 10px; vertical-align: super; line-height: 0; color: var(--accent); }
+  .underline .lean.guess::after { content: "λ?"; color: var(--warn); }
+  .slot { background: var(--slot); }
+  .slot.active { background: var(--mark); }
+
+  .under button, .unlocated button { font-size: inherit; line-height: inherit; padding: 0 2px; color: var(--accent); }
+  .under .name { overflow: hidden; text-overflow: ellipsis; }
+  .under .name.guess { border-style: dashed; color: var(--warn); }
+  .under .norm { border-color: transparent; color: var(--muted); }
+  .none { color: var(--muted); }
+  .unlocated { margin-left: var(--sp-4); }
+  .unlocated button { font-size: var(--fs-sm); }
+
+  .card {
+    position: absolute; top: 100%; left: 0; z-index: 20; display: flex; flex-direction: column; gap: 2px;
+    width: max-content; max-width: min(30em, 80vw); max-height: 60vh; overflow: auto; padding: var(--sp-2);
+    background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.25); text-align: left; font-size: var(--fs-sm); line-height: 1.5;
+    white-space: normal; cursor: auto;
+  }
+  .card.right { left: auto; right: 0; }
+  .card.up { top: auto; bottom: 100%; }
+  .head { color: var(--muted); font-weight: 600; border-top: 1px solid var(--border); margin-top: var(--sp-1); }
+  .row { display: flex; flex-wrap: wrap; gap: var(--sp-1); align-items: center; }
+  .sym { display: flex; flex-direction: column; gap: 2px; border-left: 2px solid var(--accent); padding-left: var(--sp-1); }
+  .sym.guess { border-left: 2px dashed var(--warn); }
+  .term { font-size: var(--fs); }
+  .ident { font-size: 11px; }
+  .card .badge { white-space: normal; }
+  .spot { align-self: flex-start; font-size: var(--fs-sm); text-align: left; }
+  .card code { overflow-wrap: anywhere; }
+
+  .dot { display: inline-block; width: 12px; border-bottom: 3px var(--r-line, solid) var(--r); vertical-align: middle; margin-right: 3px; }
+  .r-reference { --r: var(--deleg); }
+  .r-deontic { --r: var(--danger); --r-line: double; }
+  .r-condition { --r: var(--warn); }
+  .r-subject { --r: var(--accent); }
+  .r-object { --r: var(--syn-comment); --r-line: dashed; }
+  .r-target { --r: var(--syn-comment); --r-line: dotted; }
+  .r-act { --r: var(--syn-kw); }
+  .r-proviso { --r: var(--danger); --r-line: dashed; }
+  .r-term { --r: var(--accent); --r-line: dotted; }
+  .r-deeming { --r: var(--syn-str); --r-line: dashed; }
+  .r-period { --r: var(--syn-str); }
+  .r-open_texture { --r: var(--muted); --r-line: dotted; }
+</style>

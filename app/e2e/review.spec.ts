@@ -7,7 +7,7 @@ test("norms highlight their source span and lead to Lean", async ({ page }) => {
 
   await page.getByTestId("norm").nth(1).getByRole("button", { name: "N2" }).click();
   const marked = page.locator(".slot.active");
-  await expect(marked.first()).toContainText("동의를 받을 때에는");
+  await expect(marked.first()).toContainText("동의를");
   expect((await marked.allTextContents()).join("")).toBe("동의를 받을 때에는 다음 각 호의 사항을 정보주체에게 알려야 한다");
 
   await page.getByTestId("norm").nth(1).getByRole("button", { name: "Lean" }).click();
