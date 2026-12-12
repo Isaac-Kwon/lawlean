@@ -13,7 +13,7 @@ open Lawlean Lawlean.Sym
 
 /-- phrase · range s measured by purpose p ("그 목적의 범위") -/
 def «목적범위» : World → Entity → Entity → Prop :=
-  fun w s p => ((«범위» w s) ∧ («기준» w s p))
+  fun w s p => ((«범위» w s) ∧ («범위기준» w s p))
 
 /-- phrase · p is the purpose of processing act e -/
 def «처리목적» : World → Entity → Entity → Prop :=

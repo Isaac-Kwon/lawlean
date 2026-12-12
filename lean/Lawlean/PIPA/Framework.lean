@@ -119,6 +119,13 @@ structure PenaltySpec where
   alternative : Bool := true
   deriving Repr
 
+/-! ## Citations of provisions -/
+
+/-- `provision u w r`: entity `r` is the provision with UID `u` (a citation such as "제64조의2에 따른 과징금":
+`∃ r. provision "L011357.A64_2" w r ∧ 따름 w g r`). The IR writes it `§A64_2(r)`. Where the cited provision
+is formalized and its meaning matters, the formulas refer to its elements directly instead. -/
+opaque provision (u : Uid) : World → Entity → Prop
+
 /-! ## Numbers attached to entities (LOCAL, see module doc) -/
 
 /-- number of members or things of a kind (`what`) that entity `b` has, e.g. members of a committee -/

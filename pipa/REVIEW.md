@@ -13,7 +13,7 @@ the version in force from 2027-03-09; provisions with a later start date are not
 
 - units: 1022 — represented 41, not represented (with reason) 0, deleted 18, containers 3, unaccounted 960
 - articles: 131 — full 6, partial 0, deleted 2, incomplete 123
-- elements: 51 (def 26, norm 25); vocabulary 199 words; relations between provisions 1
+- elements: 51 (def 26, norm 25); vocabulary 294 words; relations between provisions 1
 - readings chosen: 26 (named in the element) + 0 named assumptions (Lean `Assumption`)
 - open questions: 1; review candidates: 1
 - addenda (부칙): 54 units, status recorded for 0

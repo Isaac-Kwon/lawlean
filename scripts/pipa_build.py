@@ -264,7 +264,8 @@ RE_SIG = re.compile(r"^([^\s(/]+)(?:/(\d+))?(?:\(([^)]*)\))?$")
 # ---------------------------------------------------------------- formulas
 
 RE_MACRO = re.compile(r"(?<![@\w가-힣·ㆍ])(!?)([가-힣A-Za-z_][\w가-힣·ㆍ]*)\[([^\[\]]*)\]")
-RE_DOTTED = re.compile(r"(?<![\w가-힣\[.])(A\d+(?:_\d+)?(?:\.[A-Za-z][A-Za-z0-9_]*)+)")
+RE_DOTTED = re.compile(r"(?<![\w가-힣\[.§])(A\d+(?:_\d+)?(?:\.[A-Za-z][A-Za-z0-9_]*)+)")
+RE_PROV = re.compile(r"§((?:L\d{6}\.)?A\d+(?:_\d+)?(?:\.[PIS]\d+(?:_\d+)?)*)")
 
 
 class Formula:
@@ -298,6 +299,13 @@ class Formula:
     def placeholders(text: str) -> tuple[str, dict]:
         mp: dict[str, str] = {}
 
+        def prov(m):
+            uid = m.group(1) if m.group(1).startswith("L") else f"{LAW}.{m.group(1)}"
+            key = f"ZPRV{len(mp)}Z"
+            mp[key] = "§" + uid
+            return key
+        text = RE_PROV.sub(prov, text)
+
         def rep(m):
             name = m.group(1)
             key = f"ZREF{len(mp)}Z"
@@ -329,6 +337,7 @@ class Builder:
         self.consequences: list[dict] = []
         self.buchik_status: dict[str, dict] = {}
         self.uses: dict[str, set] = defaultdict(set)     # symbol → elements using it
+        self.prov_refs: dict[str, set] = defaultdict(set)  # element → provisions it names with §
         self.warnings: list[str] = []
         self.chapter_titles: dict[int, str] = {}
 
@@ -512,6 +521,14 @@ class Builder:
             for a in args:
                 if a not in scope:
                     raise BuildError(f"{owner}: free variable {a!r} in {name}(…)")
+            if name.startswith("§"):
+                uid = name[1:]
+                if uid not in self.units:
+                    raise BuildError(f"{owner}: provision {uid} is not in the corpus")
+                if len(args) != 1:
+                    raise BuildError(f"{owner}: {name}(…) takes one argument")
+                self.prov_refs[owner].add(uid)
+                return f"(provision {q(uid)} w {var_ident(args[0])})"
             s = self.sym(name)
             if s is None:
                 if name in self.elems:
@@ -1030,6 +1047,11 @@ class Builder:
             for k in ("reading", "note", "question", "finding"):
                 if e["attrs"].get(k):
                     row[k] = e["attrs"][k]
+            refs = sorted(r for r in e.get("refs", ()) if r in self.elems)
+            if refs:
+                row["refers_to_elements"] = refs
+            if self.prov_refs.get(n):
+                row["refers_to_provisions"] = sorted(self.prov_refs[n])
             els.append(row)
         return {"law": LAW, "mst": 289415, "corpus": {"name": "legalize-kr", "commit": PIN, "file": CORPUS_FILE},
                 "format": "pipa/README.md", "vocab": [{k: v for k, v in x.items() if k not in ("lean", "at")} for x in self.vocab.values()],
@@ -1134,6 +1156,9 @@ class Builder:
             for u, r in nr:
                 out.append(f"- not represented `{u[len(LAW) + 1:]}`: {r}")
             rels = [r for r in self.relations if r["units"] and self.units[r["units"][0]]["article"] == a]
+            xs = sorted({u for n in els for u in self.prov_refs.get(n, ())})
+            if xs:
+                out.append("- cites (§): " + ", ".join(f"`{u[len(LAW) + 1:]}`" for u in xs))
             for r in rels:
                 out.append(f"- relation {r['kind']}: `{r['source']}` → {', '.join('`' + t + '`' for t in r['targets'])} (encoded: {r['encoded']})" + (f" — {r['note']}" if r["note"] else ""))
             for n in els:
@@ -1170,6 +1195,9 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--check", action="store_true", help="do not write; fail if outputs are stale or coverage is incomplete")
     ap.add_argument("--stats", action="store_true")
+    ap.add_argument("--src", type=Path, default=SRC_DIR, help="directory of .pipa files (default pipa/src)")
+    ap.add_argument("--dry", action="store_true", help="validate only: write nothing, report errors and coverage")
+    ap.add_argument("--range", help="report unaccounted units of these articles only, e.g. A7-A14_2")
     args = ap.parse_args(argv)
     root = corpus_root()
     head = corpus_commit(root)
@@ -1178,7 +1206,7 @@ def main(argv=None) -> int:
         return 2
     units, order, chapters = load_units(root)
     b = Builder(units, order, chapters, load_buchik(root))
-    files = sorted(SRC_DIR.glob("*.pipa"), key=lambda p: (p.name != "vocab.pipa", p.name))
+    files = sorted(args.src.glob("*.pipa"), key=lambda p: (p.name != "vocab.pipa", p.name))
     try:
         b.load(files)
         b.compile()
@@ -1188,6 +1216,13 @@ def main(argv=None) -> int:
         print(f"error: {ex}", file=sys.stderr)
         return 1
     stale = [p for p, t in outs.items() if not p.exists() or p.read_text(encoding="utf-8") != t]
+    if args.range:
+        lo, hi = (unit_key(f"{LAW}.{x}") for x in args.range.split("-"))
+        miss = [u for u in b.cov["missing"] if lo <= unit_key(b.units[u]["article"]) <= hi]
+        print(f"unaccounted in {args.range}: {len(miss)} {' '.join(u[len(LAW) + 1:] for u in miss)}")
+        return 1 if miss else 0
+    if args.dry:
+        return 0
     if args.check:
         for p in stale:
             print(f"stale: {p.relative_to(ROOT)}", file=sys.stderr)

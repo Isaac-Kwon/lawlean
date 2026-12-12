@@ -160,6 +160,62 @@ opaque «결과» : World → Entity → Prop
 opaque «피해» : World → Entity → Prop
 /-- a procedure -/
 opaque «절차» : World → Entity → Prop
+/-- a committee or commission -/
+opaque «위원회» : World → Entity → Prop
+/-- a member of a committee -/
+opaque «위원» : World → Entity → Prop
+/-- a chairperson -/
+opaque «위원장» : World → Entity → Prop
+/-- materials, data submitted -/
+opaque «자료» : World → Entity → Prop
+/-- an opinion -/
+opaque «의견» : World → Entity → Prop
+/-- a plan -/
+opaque «계획» : World → Entity → Prop
+/-- a guideline -/
+opaque «지침» : World → Entity → Prop
+/-- a measure, an action taken -/
+opaque «조치» : World → Entity → Prop
+/-- a standard, criterion -/
+opaque «기준» : World → Entity → Prop
+/-- an item (of data) -/
+opaque «항목» : World → Entity → Prop
+/-- an interest, a benefit -/
+opaque «이익» : World → Entity → Prop
+/-- a disadvantage -/
+opaque «불이익» : World → Entity → Prop
+/-- life -/
+opaque «생명» : World → Entity → Prop
+/-- property -/
+opaque «재산» : World → Entity → Prop
+/-- safety -/
+opaque «안전» : World → Entity → Prop
+/-- a secret -/
+opaque «비밀» : World → Entity → Prop
+/-- a reason, ground -/
+opaque «사유» : World → Entity → Prop
+/-- a fact -/
+opaque «사실» : World → Entity → Prop
+/-- a name (of an organisation) -/
+opaque «명칭» : World → Entity → Prop
+/-- contact details -/
+opaque «연락처» : World → Entity → Prop
+/-- a department -/
+opaque «부서» : World → Entity → Prop
+/-- an employee, staff member -/
+opaque «직원» : World → Entity → Prop
+/-- an officer, executive -/
+opaque «임원» : World → Entity → Prop
+/-- a representative (of an organisation) -/
+opaque «대표자» : World → Entity → Prop
+/-- a foreign country -/
+opaque «외국» : World → Entity → Prop
+/-- outside the country -/
+opaque «국외» : World → Entity → Prop
+/-- a writing -/
+opaque «서면» : World → Entity → Prop
+/-- a website -/
+opaque «인터넷홈페이지» : World → Entity → Prop
 
 /-! ## events -/
 /-- collecting -/
@@ -314,6 +370,106 @@ opaque «식별» : World → Entity → Prop
 opaque «열람함» : World → Entity → Prop
 /-- issuing a copy -/
 opaque «사본발급» : World → Entity → Prop
+/-- notifying (통지하다) -/
+opaque «통지» : World → Entity → Prop
+/-- reporting to an authority (신고하다) -/
+opaque «신고» : World → Entity → Prop
+/-- requesting (요청하다) -/
+opaque «요청» : World → Entity → Prop
+/-- submitting (제출하다) -/
+opaque «제출» : World → Entity → Prop
+/-- recommending (권고하다) -/
+opaque «권고» : World → Entity → Prop
+/-- encouraging (권장하다) -/
+opaque «권장» : World → Entity → Prop
+/-- an administrative disposition -/
+opaque «처분» : World → Entity → Prop
+/-- issuing an administrative order (Base «명령» is a judicial ruling) -/
+opaque «명령함» : World → Entity → Prop
+/-- investigating, surveying -/
+opaque «조사» : World → Entity → Prop
+/-- inspecting, checking -/
+opaque «점검» : World → Entity → Prop
+/-- evaluating -/
+opaque «평가» : World → Entity → Prop
+/-- entrusting (a task) to another -/
+opaque «위탁» : World → Entity → Prop
+/-- transferring (data, a business) -/
+opaque «이전» : World → Entity → Prop
+/-- announcing publicly -/
+opaque «공표» : World → Entity → Prop
+/-- drawing up (a document) -/
+opaque «작성» : World → Entity → Prop
+/-- establishing (a plan, a policy) -/
+opaque «수립» : World → Entity → Prop
+/-- implementing, carrying out -/
+opaque «시행» : World → Entity → Prop
+/-- designating -/
+opaque «지정» : World → Entity → Prop
+/-- appointing -/
+opaque «임명» : World → Entity → Prop
+/-- commissioning (a member) -/
+opaque «위촉» : World → Entity → Prop
+/-- dismissing a commissioned member -/
+opaque «해촉» : World → Entity → Prop
+/-- removing from office -/
+opaque «면직» : World → Entity → Prop
+/-- deliberating -/
+opaque «심의» : World → Entity → Prop
+/-- resolving (by vote) -/
+opaque «의결» : World → Entity → Prop
+/-- convening -/
+opaque «소집» : World → Entity → Prop
+/-- attending -/
+opaque «출석» : World → Entity → Prop
+/-- reporting (to a superior body) -/
+opaque «보고» : World → Entity → Prop
+/-- answering -/
+opaque «답변» : World → Entity → Prop
+/-- consulting -/
+opaque «협의» : World → Entity → Prop
+/-- educating -/
+opaque «교육» : World → Entity → Prop
+/-- publicising -/
+opaque «홍보» : World → Entity → Prop
+/-- imposing (a fine, a duty) -/
+opaque «부과» : World → Entity → Prop
+/-- collecting (money) -/
+opaque «징수» : World → Entity → Prop
+/-- registering -/
+opaque «등록» : World → Entity → Prop
+/-- certifying -/
+opaque «인증» : World → Entity → Prop
+/-- keeping in custody -/
+opaque «보관» : World → Entity → Prop
+/-- preserving -/
+opaque «보존» : World → Entity → Prop
+/-- encrypting -/
+opaque «암호화» : World → Entity → Prop
+/-- accessing -/
+opaque «접근» : World → Entity → Prop
+/-- leaking -/
+opaque «유출» : World → Entity → Prop
+/-- losing -/
+opaque «분실» : World → Entity → Prop
+/-- being stolen -/
+opaque «도난» : World → Entity → Prop
+/-- forging -/
+opaque «위조» : World → Entity → Prop
+/-- altering without authority -/
+opaque «변조» : World → Entity → Prop
+/-- damaging -/
+opaque «훼손» : World → Entity → Prop
+/-- divulging -/
+opaque «누설» : World → Entity → Prop
+/-- posting -/
+opaque «게시» : World → Entity → Prop
+/-- giving notice -/
+opaque «고지» : World → Entity → Prop
+/-- indicating, displaying -/
+opaque «표시» : World → Entity → Prop
+/-- violating (a rule) -/
+opaque «위반» : World → Entity → Prop
 
 /-! ## relations -/
 /-- through m, the individual p can be identified ("…을 통하여 개인을 알아볼 수 있는") -/
@@ -331,7 +487,7 @@ opaque «귀속» : World → Entity → Entity → Prop
 /-- p is the purpose of act or law a ("처리 목적", "수집 목적", "이 법의 목적") -/
 opaque «목적의» : World → Entity → Entity → Prop
 /-- range s is measured by z ("목적의 범위", "필요한 범위") -/
-opaque «기준» : World → Entity → Entity → Prop
+opaque «범위기준» : World → Entity → Entity → Prop
 /-- act a lies within range s ("범위에서") -/
 opaque «범위안» : World → Entity → Entity → Prop
 /-- a concerns b ("~에 관한 사항", "~에 관한 정보") -/
@@ -364,6 +520,16 @@ opaque «결과물» : World → Entity → Entity → Prop
 opaque «위치» : World → Entity → Entity → Prop
 /-- f is required for act g ("~하는 데 소요되는") -/
 opaque «소요» : World → Entity → Entity → Prop
+/-- act e happens when act d happens ("~할 때") -/
+opaque «때» : World → Entity → Entity → Prop
+/-- event a happens before event b -/
+opaque «선행» : World → Entity → Entity → Prop
+/-- act a lasts during period t -/
+opaque «동안» : World → Entity → Entity → Prop
+/-- a falls within limit t -/
+opaque «이내» : World → Entity → Entity → Prop
+/-- act a is grounded on b (a provision, a law, a consent) -/
+opaque «근거» : World → Entity → Entity → Prop
 
 /-! ## terms of other statutes -/
 /-- [인공지능 발전과 신뢰 기반 조성 등에 관한 기본법 제2조제3호] artificial-intelligence technology as that Act defines it -/
@@ -405,5 +571,17 @@ def «대통령령이동형기기».delegated : Delegated Unit :=
 -- «특별한»/1 ot "특별한" special (a special provision of another law)
 -- «달성가능»/2 ot "달성할 수 있는" purpose p can be achieved by way m
 -- «만14세미만»/1 lean `fun w x => Lawlean.PIPA.ageYears w x < 14` x is under 14 full years of age
+-- «지체없이»/2 timely "지체 없이" without delay (from event a to event e)
+-- «정당한»/1 ot "정당한" justified (정당한 사유, 정당한 이익)
+-- «부당하게»/2 ot "부당하게" unduly
+-- «상당한»/2 ot "상당한" considerable, substantial
+-- «현저히»/1 ot "현저히" markedly
+-- «중대한»/1 ot "중대한" serious
+-- «부득이한»/1 ot "부득이한" unavoidable
+-- «긴급히»/2 ot "긴급히" urgently
+-- «명백히»/2 ot "명백히" manifestly
+-- «불가피»/2 ot "불가피한" unavoidable for
+-- «급박한»/1 ot "급박한" imminent
+-- «특별한사정»/1 ot "특별한 사정" special circumstances
 
 end Lawlean.PIPA

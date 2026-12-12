@@ -177,7 +177,7 @@ noun 절차 a procedure
 # ---------------------------------------------------------------- relations
 rel 귀속/2 a belongs to b, a is b's ("~의": b 의 권리, 이익, 업무, 의무 …)
 rel 목적의/2 p is the purpose of act or law a ("처리 목적", "수집 목적", "이 법의 목적")
-rel 기준/2 range s is measured by z ("목적의 범위", "필요한 범위")
+rel 범위기준/2 range s is measured by z ("목적의 범위", "필요한 범위")
 rel 범위안/2 act a lies within range s ("범위에서")
 rel 관한/2 a concerns b ("~에 관한 사항", "~에 관한 정보")
 rel 관련/2 a is related to b ("~와 관련하여", "관련된")
@@ -222,6 +222,106 @@ lean 만14세미만/1 `fun w x => Lawlean.PIPA.ageYears w x < 14` x is under 14 
 
 # ---------------------------------------------------------------- phrases (no open texture inside: an ot word must be keyed by its unit)
 vdef 목적범위(s p) range s measured by purpose p ("그 목적의 범위")
-  : 범위(s) ∧ 기준(s,p)
+  : 범위(s) ∧ 범위기준(s,p)
 vdef 처리목적(e p) p is the purpose of processing act e
   : 목적(p) ∧ 목적의(e,p)
+
+# ---------------------------------------------------------------- common words used across chapters
+# (reuse Base: 신청, 청구, 고발, 취소, 감정, 증인/2, 손해, 손해배상/2, 고의/2, 과실/2, 소송, 소, 판결, 확정판결,
+#  당사자/2, 대리인/2, 배우자/2, 친족/2, 변호사, 사건, 계약, 위임, 영업양도, 합병, 국민, 외국인, 조약,
+#  정당, 국회의원, 지방의회, 대통령, 국무총리, 국무회의, 법률, 대통령령, 총리령, 부령, 조례, 몰수, 추징, 징역, 벌금)
+event 통지 notifying (통지하다)
+event 신고 reporting to an authority (신고하다)
+event 요청 requesting (요청하다)
+event 제출 submitting (제출하다)
+event 권고 recommending (권고하다)
+event 권장 encouraging (권장하다)
+event 처분 an administrative disposition
+event 명령함 issuing an administrative order (Base «명령» is a judicial ruling)
+event 조사 investigating, surveying
+event 점검 inspecting, checking
+event 평가 evaluating
+event 위탁 entrusting (a task) to another
+event 이전 transferring (data, a business)
+event 공표 announcing publicly
+event 작성 drawing up (a document)
+event 수립 establishing (a plan, a policy)
+event 시행 implementing, carrying out
+event 지정 designating
+event 임명 appointing
+event 위촉 commissioning (a member)
+event 해촉 dismissing a commissioned member
+event 면직 removing from office
+event 심의 deliberating
+event 의결 resolving (by vote)
+event 소집 convening
+event 출석 attending
+event 보고 reporting (to a superior body)
+event 답변 answering
+event 협의 consulting
+event 교육 educating
+event 홍보 publicising
+event 부과 imposing (a fine, a duty)
+event 징수 collecting (money)
+event 등록 registering
+event 인증 certifying
+event 보관 keeping in custody
+event 보존 preserving
+event 암호화 encrypting
+event 접근 accessing
+event 유출 leaking
+event 분실 losing
+event 도난 being stolen
+event 위조 forging
+event 변조 altering without authority
+event 훼손 damaging
+event 누설 divulging
+event 게시 posting
+event 고지 giving notice
+event 표시 indicating, displaying
+event 위반 violating (a rule)
+noun 위원회 a committee or commission
+noun 위원 a member of a committee
+noun 위원장 a chairperson
+noun 자료 materials, data submitted
+noun 의견 an opinion
+noun 계획 a plan
+noun 지침 a guideline
+noun 조치 a measure, an action taken
+noun 기준 a standard, criterion
+noun 항목 an item (of data)
+noun 이익 an interest, a benefit
+noun 불이익 a disadvantage
+noun 생명 life
+noun 재산 property
+noun 안전 safety
+noun 비밀 a secret
+noun 사유 a reason, ground
+noun 사실 a fact
+noun 명칭 a name (of an organisation)
+noun 연락처 contact details
+noun 부서 a department
+noun 직원 an employee, staff member
+noun 임원 an officer, executive
+noun 대표자 a representative (of an organisation)
+noun 외국 a foreign country
+noun 국외 outside the country
+noun 서면 a writing
+noun 인터넷홈페이지 a website
+rel 때/2 act e happens when act d happens ("~할 때")
+rel 선행/2 event a happens before event b
+rel 동안/2 act a lasts during period t
+rel 이내/2 a falls within limit t
+rel 근거/2 act a is grounded on b (a provision, a law, a consent)
+timely 지체없이 "지체 없이" without delay (from event a to event e)
+ot 정당한/1 "정당한" justified (정당한 사유, 정당한 이익)
+ot 부당하게/2 "부당하게" unduly
+ot 상당한/2 "상당한" considerable, substantial
+ot 현저히/1 "현저히" markedly
+ot 중대한/1 "중대한" serious
+ot 부득이한/1 "부득이한" unavoidable
+ot 긴급히/2 "긴급히" urgently
+ot 명백히/2 "명백히" manifestly
+ot 불가피/2 "불가피한" unavoidable for
+ot 급박한/1 "급박한" imminent
+ot 특별한사정/1 "특별한 사정" special circumstances

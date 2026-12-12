@@ -979,7 +979,7 @@
    "gloss": "p is the purpose of act or law a (\"처리 목적\", \"수집 목적\", \"이 법의 목적\")"
   },
   {
-   "name": "기준",
+   "name": "범위기준",
    "kind": "rel",
    "arity": 2,
    "gloss": "range s is measured by z (\"목적의 범위\", \"필요한 범위\")"
@@ -1236,8 +1236,8 @@
     "s",
     "p"
    ],
-   "body": "범위(s) ∧ 기준(s,p)",
-   "exp": "범위(s) ∧ 기준(s,p)"
+   "body": "범위(s) ∧ 범위기준(s,p)",
+   "exp": "범위(s) ∧ 범위기준(s,p)"
   },
   {
    "name": "처리목적",
@@ -1250,6 +1250,588 @@
    ],
    "body": "목적(p) ∧ 목적의(e,p)",
    "exp": "목적(p) ∧ 목적의(e,p)"
+  },
+  {
+   "name": "통지",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "notifying (통지하다)"
+  },
+  {
+   "name": "신고",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "reporting to an authority (신고하다)"
+  },
+  {
+   "name": "요청",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "requesting (요청하다)"
+  },
+  {
+   "name": "제출",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "submitting (제출하다)"
+  },
+  {
+   "name": "권고",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "recommending (권고하다)"
+  },
+  {
+   "name": "권장",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "encouraging (권장하다)"
+  },
+  {
+   "name": "처분",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "an administrative disposition"
+  },
+  {
+   "name": "명령함",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "issuing an administrative order (Base «명령» is a judicial ruling)"
+  },
+  {
+   "name": "조사",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "investigating, surveying"
+  },
+  {
+   "name": "점검",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "inspecting, checking"
+  },
+  {
+   "name": "평가",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "evaluating"
+  },
+  {
+   "name": "위탁",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "entrusting (a task) to another"
+  },
+  {
+   "name": "이전",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "transferring (data, a business)"
+  },
+  {
+   "name": "공표",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "announcing publicly"
+  },
+  {
+   "name": "작성",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "drawing up (a document)"
+  },
+  {
+   "name": "수립",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "establishing (a plan, a policy)"
+  },
+  {
+   "name": "시행",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "implementing, carrying out"
+  },
+  {
+   "name": "지정",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "designating"
+  },
+  {
+   "name": "임명",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "appointing"
+  },
+  {
+   "name": "위촉",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "commissioning (a member)"
+  },
+  {
+   "name": "해촉",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "dismissing a commissioned member"
+  },
+  {
+   "name": "면직",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "removing from office"
+  },
+  {
+   "name": "심의",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "deliberating"
+  },
+  {
+   "name": "의결",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "resolving (by vote)"
+  },
+  {
+   "name": "소집",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "convening"
+  },
+  {
+   "name": "출석",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "attending"
+  },
+  {
+   "name": "보고",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "reporting (to a superior body)"
+  },
+  {
+   "name": "답변",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "answering"
+  },
+  {
+   "name": "협의",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "consulting"
+  },
+  {
+   "name": "교육",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "educating"
+  },
+  {
+   "name": "홍보",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "publicising"
+  },
+  {
+   "name": "부과",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "imposing (a fine, a duty)"
+  },
+  {
+   "name": "징수",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "collecting (money)"
+  },
+  {
+   "name": "등록",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "registering"
+  },
+  {
+   "name": "인증",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "certifying"
+  },
+  {
+   "name": "보관",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "keeping in custody"
+  },
+  {
+   "name": "보존",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "preserving"
+  },
+  {
+   "name": "암호화",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "encrypting"
+  },
+  {
+   "name": "접근",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "accessing"
+  },
+  {
+   "name": "유출",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "leaking"
+  },
+  {
+   "name": "분실",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "losing"
+  },
+  {
+   "name": "도난",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "being stolen"
+  },
+  {
+   "name": "위조",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "forging"
+  },
+  {
+   "name": "변조",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "altering without authority"
+  },
+  {
+   "name": "훼손",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "damaging"
+  },
+  {
+   "name": "누설",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "divulging"
+  },
+  {
+   "name": "게시",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "posting"
+  },
+  {
+   "name": "고지",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "giving notice"
+  },
+  {
+   "name": "표시",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "indicating, displaying"
+  },
+  {
+   "name": "위반",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "violating (a rule)"
+  },
+  {
+   "name": "위원회",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a committee or commission"
+  },
+  {
+   "name": "위원",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a member of a committee"
+  },
+  {
+   "name": "위원장",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a chairperson"
+  },
+  {
+   "name": "자료",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "materials, data submitted"
+  },
+  {
+   "name": "의견",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "an opinion"
+  },
+  {
+   "name": "계획",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a plan"
+  },
+  {
+   "name": "지침",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a guideline"
+  },
+  {
+   "name": "조치",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a measure, an action taken"
+  },
+  {
+   "name": "기준",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a standard, criterion"
+  },
+  {
+   "name": "항목",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "an item (of data)"
+  },
+  {
+   "name": "이익",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "an interest, a benefit"
+  },
+  {
+   "name": "불이익",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a disadvantage"
+  },
+  {
+   "name": "생명",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "life"
+  },
+  {
+   "name": "재산",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "property"
+  },
+  {
+   "name": "안전",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "safety"
+  },
+  {
+   "name": "비밀",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a secret"
+  },
+  {
+   "name": "사유",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a reason, ground"
+  },
+  {
+   "name": "사실",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a fact"
+  },
+  {
+   "name": "명칭",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a name (of an organisation)"
+  },
+  {
+   "name": "연락처",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "contact details"
+  },
+  {
+   "name": "부서",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a department"
+  },
+  {
+   "name": "직원",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "an employee, staff member"
+  },
+  {
+   "name": "임원",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "an officer, executive"
+  },
+  {
+   "name": "대표자",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a representative (of an organisation)"
+  },
+  {
+   "name": "외국",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a foreign country"
+  },
+  {
+   "name": "국외",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "outside the country"
+  },
+  {
+   "name": "서면",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a writing"
+  },
+  {
+   "name": "인터넷홈페이지",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a website"
+  },
+  {
+   "name": "때",
+   "kind": "rel",
+   "arity": 2,
+   "gloss": "act e happens when act d happens (\"~할 때\")"
+  },
+  {
+   "name": "선행",
+   "kind": "rel",
+   "arity": 2,
+   "gloss": "event a happens before event b"
+  },
+  {
+   "name": "동안",
+   "kind": "rel",
+   "arity": 2,
+   "gloss": "act a lasts during period t"
+  },
+  {
+   "name": "이내",
+   "kind": "rel",
+   "arity": 2,
+   "gloss": "a falls within limit t"
+  },
+  {
+   "name": "근거",
+   "kind": "rel",
+   "arity": 2,
+   "gloss": "act a is grounded on b (a provision, a law, a consent)"
+  },
+  {
+   "name": "지체없이",
+   "kind": "timely",
+   "arity": 2,
+   "gloss": "without delay (from event a to event e)",
+   "phrase": "지체 없이"
+  },
+  {
+   "name": "정당한",
+   "kind": "ot",
+   "arity": 1,
+   "gloss": "justified (정당한 사유, 정당한 이익)",
+   "phrase": "정당한"
+  },
+  {
+   "name": "부당하게",
+   "kind": "ot",
+   "arity": 2,
+   "gloss": "unduly",
+   "phrase": "부당하게"
+  },
+  {
+   "name": "상당한",
+   "kind": "ot",
+   "arity": 2,
+   "gloss": "considerable, substantial",
+   "phrase": "상당한"
+  },
+  {
+   "name": "현저히",
+   "kind": "ot",
+   "arity": 1,
+   "gloss": "markedly",
+   "phrase": "현저히"
+  },
+  {
+   "name": "중대한",
+   "kind": "ot",
+   "arity": 1,
+   "gloss": "serious",
+   "phrase": "중대한"
+  },
+  {
+   "name": "부득이한",
+   "kind": "ot",
+   "arity": 1,
+   "gloss": "unavoidable",
+   "phrase": "부득이한"
+  },
+  {
+   "name": "긴급히",
+   "kind": "ot",
+   "arity": 2,
+   "gloss": "urgently",
+   "phrase": "긴급히"
+  },
+  {
+   "name": "명백히",
+   "kind": "ot",
+   "arity": 2,
+   "gloss": "manifestly",
+   "phrase": "명백히"
+  },
+  {
+   "name": "불가피",
+   "kind": "ot",
+   "arity": 2,
+   "gloss": "unavoidable for",
+   "phrase": "불가피한"
+  },
+  {
+   "name": "급박한",
+   "kind": "ot",
+   "arity": 1,
+   "gloss": "imminent",
+   "phrase": "급박한"
+  },
+  {
+   "name": "특별한사정",
+   "kind": "ot",
+   "arity": 1,
+   "gloss": "special circumstances",
+   "phrase": "특별한 사정"
   }
  ],
  "elements": [
@@ -1274,6 +1856,10 @@
    ],
    "note": [
     "The purposes echo 헌법 제10조 (존엄과 가치) and 제17조 (사생활의 비밀과 자유), recorded in Lawlean.Constitution.Rights; the Act does not cite them."
+   ],
+   "refers_to_elements": [
+    "개인정보",
+    "처리"
    ]
   },
   {
@@ -1295,6 +1881,11 @@
    ],
    "note": [
     "The lead-in of 제2조 (\"이 법에서 사용하는 용어의 뜻은 다음과 같다\") is represented by the definitions themselves: they live in `Lawlean.PIPA` and are used only by this Act's formulas."
+   ],
+   "refers_to_elements": [
+    "A2.I1.S1",
+    "A2.I1.S2",
+    "A2.I1.S3"
    ]
   },
   {
@@ -1368,6 +1959,9 @@
    },
    "reading": [
     "the second sentence of 나목 binds whoever judges whether i and j are \"easily combinable\" (a controller, the Commission, a court); it constrains how the open word «쉽게» of 나목 is judged and does not change the formula of 나목."
+   ],
+   "refers_to_elements": [
+    "A2.I1.S2.factor"
    ]
   },
   {
@@ -1386,6 +1980,12 @@
    },
    "reading": [
     "\"추가 정보의 사용ㆍ결합 없이는 알아볼 수 없는\" is read as two facts: i alone does not identify p, and i combined with some additional information does."
+   ],
+   "refers_to_elements": [
+    "A2.I1.S1",
+    "A2.I1.S2",
+    "A2.I1_2.method",
+    "처리"
    ]
   },
   {
@@ -1403,6 +2003,10 @@
    },
    "note": [
     "\"(이하 \"가명정보\"라 한다)\" — a 가명정보 stays 개인정보 (다목 is one of the three cases of 제1호)."
+   ],
+   "refers_to_elements": [
+    "A2.I1.S3",
+    "개인정보"
    ]
   },
   {
@@ -1436,6 +2040,11 @@
    },
    "reading": [
     "\"일부 또는 전부를 대체하는\" — replacing the whole is `대체(g) ∧ 대상(g,o)`; replacing or deleting a part names the part h."
+   ],
+   "refers_to_elements": [
+    "A2.I1_2.method",
+    "개인정보",
+    "처리"
    ]
   },
   {
@@ -1471,6 +2080,12 @@
    },
    "reading": [
     "\"처리되는 정보에 의하여 알아볼 수 있는\" is read through 제1호 가–다목 (identifiable directly, by easy combination, or by additional information after pseudonymisation)."
+   ],
+   "refers_to_elements": [
+    "A2.I1.S1",
+    "A2.I1.S2",
+    "A2.I1.S3",
+    "처리"
    ]
   },
   {
@@ -1485,7 +2100,10 @@
    ],
    "formulas": {
     "body": "집합물(f) ∧ (∃ i. 담김(i,f)) ∧ (∀ i. 담김(i,f) → 개인정보(i)) ∧ ∃ r a q. 규칙(r) ∧ ((배열(a) ∧ 대상(a,f)) ∨ (구성(a) ∧ 대상(a,f))) ∧ 따름(a,r) ∧ 체계적(a) ∧ (검색(q) ∧ 대상(q,f)) ∧ 쉽게(q,f) ∧ 위함(a,q)"
-   }
+   },
+   "refers_to_elements": [
+    "개인정보"
+   ]
   },
   {
    "name": "개인정보처리자",
@@ -1502,6 +2120,12 @@
    },
    "reading": [
     "\"스스로 또는 다른 사람을 통하여\" — the processing may be done by x or by someone x acts through (`통하여(x,z)`); x is the one operating the file for its own task."
+   ],
+   "refers_to_elements": [
+    "개인정보",
+    "개인정보파일",
+    "공공기관",
+    "처리"
    ]
   },
   {
@@ -1516,7 +2140,11 @@
    ],
    "formulas": {
     "body": "A2.I6.S1(x) ∨ A2.I6.S2(x)"
-   }
+   },
+   "refers_to_elements": [
+    "A2.I6.S1",
+    "A2.I6.S2"
+   ]
   },
   {
    "name": "A2.I6.S1",
@@ -1548,7 +2176,10 @@
    ],
    "formulas": {
     "body": "¬ A2.I6.S1(x) ∧ (국가기관(x) ∨ 공공단체(x)) ∧ 대통령령공공기관(x)"
-   }
+   },
+   "refers_to_elements": [
+    "A2.I6.S1"
+   ]
   },
   {
    "name": "고정형영상정보처리기기",
@@ -1633,7 +2264,12 @@
     "subject": "개인정보처리자(x)",
     "cond": "개인정보(i) ∧ (처리(e) ∧ 행위자(e,x) ∧ 대상(e,i))",
     "act": "∃ p g. 처리목적(e,p) ∧ (명확화(g) ∧ 행위자(g,x) ∧ 대상(g,p)) ∧ 명확(p)"
-   }
+   },
+   "refers_to_elements": [
+    "개인정보",
+    "개인정보처리자",
+    "처리"
+   ]
   },
   {
    "name": "A3.P1.collect",
@@ -1655,6 +2291,10 @@
    },
    "reading": [
     "\"그 목적에 필요한 범위에서 최소한의 개인정보만을\" — the minimum is measured against the range the purpose needs (`최소한(i,s)`)."
+   ],
+   "refers_to_elements": [
+    "개인정보",
+    "개인정보처리자"
    ]
   },
   {
@@ -1674,7 +2314,12 @@
     "subject": "개인정보처리자(x)",
     "cond": "개인정보(i) ∧ (처리(e) ∧ 행위자(e,x) ∧ 대상(e,i))",
     "act": "∃ p s. 처리목적(e,p) ∧ 목적범위(s,p) ∧ 필요(s,p) ∧ 범위안(e,s) ∧ 적합하게(e)"
-   }
+   },
+   "refers_to_elements": [
+    "개인정보",
+    "개인정보처리자",
+    "처리"
+   ]
   },
   {
    "name": "A3.P2.noOtherUse",
@@ -1694,7 +2339,12 @@
     "subject": "개인정보처리자(x)",
     "cond": "개인정보(i) ∧ ∃ c. (처리(c) ∧ 행위자(c,x) ∧ 대상(c,i)) ∧ 처리목적(c,p)",
     "act": "(활용(e) ∧ 행위자(e,x) ∧ 대상(e,i)) ∧ ∃ u. 용도(u) ∧ 목적의(e,u) ∧ ¬ ∃ s. 목적범위(s,p) ∧ 범위안(e,s)"
-   }
+   },
+   "refers_to_elements": [
+    "개인정보",
+    "개인정보처리자",
+    "처리"
+   ]
   },
   {
    "name": "A3.P3",
@@ -1713,7 +2363,12 @@
     "subject": "개인정보처리자(x)",
     "cond": "개인정보(i) ∧ (처리(e) ∧ 행위자(e,x) ∧ 대상(e,i))",
     "act": "∃ p s g a b c. 처리목적(e,p) ∧ 목적범위(s,p) ∧ 필요(s,p) ∧ 정확성(a) ∧ 완전성(b) ∧ 최신성(c) ∧ 귀속(a,i) ∧ 귀속(b,i) ∧ 귀속(c,i) ∧ (보장(g) ∧ 행위자(g,x) ∧ 대상(g,a)) ∧ 대상(g,b) ∧ 대상(g,c) ∧ 범위안(g,s)"
-   }
+   },
+   "refers_to_elements": [
+    "개인정보",
+    "개인정보처리자",
+    "처리"
+   ]
   },
   {
    "name": "A3.P4",
@@ -1734,6 +2389,12 @@
    },
    "reading": [
     "likelihood and degree of risk are entities that depend on (`따름`) the method and kind of processing; the duty is to manage safely in accordance with having considered both."
+   ],
+   "refers_to_elements": [
+    "개인정보",
+    "개인정보처리자",
+    "정보주체",
+    "처리"
    ]
   },
   {
@@ -1754,6 +2415,12 @@
    },
    "reading": [
     "\"제30조에 따른 개인정보 처리방침 등\" — the policy of 제30조 is always included; further matters about processing come in through the open word «등»."
+   ],
+   "refers_to_elements": [
+    "개인정보",
+    "개인정보처리방침",
+    "개인정보처리자",
+    "처리"
    ]
   },
   {
@@ -1771,7 +2438,13 @@
     "subject": "개인정보처리자(x)",
     "act": "∀ y i r. 개인정보(i) ∧ (∃ e. (처리(e) ∧ 행위자(e,x) ∧ 대상(e,i))) ∧ 정보주체(y,i) ∧ 권리(r) ∧ 귀속(r,y) ∧ (열람청구권(r) ∨ 등(r)) → (∃ e_1. 보장(e_1) ∧ 행위자(e_1,x) ∧ 대상(e_1,r))",
     "cond": "⊤"
-   }
+   },
+   "refers_to_elements": [
+    "개인정보",
+    "개인정보처리자",
+    "정보주체",
+    "처리"
+   ]
   },
   {
    "name": "A3.P6",
@@ -1790,7 +2463,13 @@
     "subject": "개인정보처리자(x)",
     "cond": "개인정보(i) ∧ (처리(e) ∧ 행위자(e,x) ∧ 대상(e,i))",
     "act": "∃ m. 방법(m) ∧ 수단(e,m) ∧ ∀ y s. 정보주체(y,i) ∧ 사생활(s) ∧ 귀속(s,y) → ∃ h g. (침해(h) ∧ 대상(h,s)) ∧ (최소화(g) ∧ 행위자(g,x) ∧ 대상(g,h)) ∧ 수단(g,m)"
-   }
+   },
+   "refers_to_elements": [
+    "개인정보",
+    "개인정보처리자",
+    "정보주체",
+    "처리"
+   ]
   },
   {
    "name": "A3.P7",
@@ -1814,6 +2493,11 @@
    "reading": [
     "\"익명처리가 가능한 경우\" is read as \"익명처리로 목적을 달성할 수 있는 경우\", the complement of the second case (\"익명처리로 목적을 달성할 수 없는 경우\").",
     "\"처리될 수 있도록 하여야\" — x must ensure (`보장`) that the processing is done anonymously or pseudonymously; who performs it is left open."
+   ],
+   "refers_to_elements": [
+    "개인정보",
+    "개인정보처리자",
+    "처리"
    ]
   },
   {
@@ -1834,6 +2518,10 @@
    },
    "reading": [
     "an endeavour duty (\"노력하여야\"): what is owed is the endeavour, made by complying with the Act; the formula does not make every duty of the Act a part of this norm."
+   ],
+   "refers_to_elements": [
+    "개인정보처리자",
+    "정보주체"
    ]
   },
   {
@@ -1852,6 +2540,9 @@
    },
    "reading": [
     "\"제4조에 따른 정보주체의 권리\" (제5조제2항) refers to the rights of 제4조 as entities; their content is the norms A4.I1.right … A4.I6.right."
+   ],
+   "refers_to_elements": [
+    "정보주체"
    ]
   },
   {
@@ -1871,7 +2562,12 @@
     "subject": "정보주체(y,i)",
     "cond": "개인정보(i)",
     "act": "∃ e j g. (처리(e) ∧ 대상(e,i)) ∧ 정보(j) ∧ 관한(j,e) ∧ (제공(g) ∧ 대상(g,j) ∧ 상대방(g,y))"
-   }
+   },
+   "refers_to_elements": [
+    "개인정보",
+    "정보주체",
+    "처리"
+   ]
   },
   {
    "name": "열람",
@@ -1909,6 +2605,11 @@
    },
    "reading": [
     "\"동의 여부\" is the consent d itself (to give it or not); \"동의 범위\" is a range of d."
+   ],
+   "refers_to_elements": [
+    "개인정보",
+    "정보주체",
+    "처리"
    ]
   },
   {
@@ -1927,7 +2628,13 @@
     "subject": "정보주체(y,i)",
     "cond": "개인정보(i)",
     "act": "(∃ g e. 처리(e) ∧ 대상(e,i) ∧ (확인(g) ∧ 행위자(g,y) ∧ 대상(g,e))) ∨ (∃ q a. (열람(a) ∧ 행위자(a,y) ∧ 대상(a,i)) ∧ (요구(q) ∧ 행위자(q,y) ∧ 대상(q,a))) ∨ (∃ q a. (전송(a) ∧ 대상(a,i)) ∧ (요구(q) ∧ 행위자(q,y) ∧ 대상(q,a)))"
-   }
+   },
+   "refers_to_elements": [
+    "개인정보",
+    "열람",
+    "정보주체",
+    "처리"
+   ]
   },
   {
    "name": "A4.I4.right",
@@ -1945,7 +2652,12 @@
     "subject": "정보주체(y,i)",
     "cond": "개인정보(i)",
     "act": "∃ q a. (요구(q) ∧ 행위자(q,y) ∧ 대상(q,a)) ∧ ((∃ e. 정지(a) ∧ (처리(e) ∧ 대상(e,i)) ∧ 대상(a,e)) ∨ ((정정(a) ∨ 삭제(a) ∨ 파기(a)) ∧ 대상(a,i)))"
-   }
+   },
+   "refers_to_elements": [
+    "개인정보",
+    "정보주체",
+    "처리"
+   ]
   },
   {
    "name": "A4.I5.right",
@@ -1963,7 +2675,12 @@
     "subject": "정보주체(y,i)",
     "cond": "개인정보(i)",
     "act": "∃ e h c g. (처리(e) ∧ 대상(e,i)) ∧ 피해(h) ∧ 귀속(h,y) ∧ 원인(h,e) ∧ (구제(g) ∧ 대상(g,h) ∧ 상대방(g,y)) ∧ 절차(c) ∧ 신속공정(c) ∧ 따름(g,c)"
-   }
+   },
+   "refers_to_elements": [
+    "개인정보",
+    "정보주체",
+    "처리"
+   ]
   },
   {
    "name": "A4.I6.right",
@@ -1984,6 +2701,11 @@
    },
    "note": [
     "The rights of 제4조 are general; the enforceable procedures are 제35조 (열람), 제35조의2 (전송), 제36조 (정정ㆍ삭제), 제37조 (처리정지), 제37조의2 (자동화된 결정), 제39조 (손해배상), 제7장–제8장 (분쟁조정, 단체소송)."
+   ],
+   "refers_to_elements": [
+    "개인정보",
+    "정보주체",
+    "처리"
    ]
   },
   {
@@ -2001,6 +2723,9 @@
    },
    "reading": [
     "\"목적 외 수집\" is collection outside the range of its own purpose."
+   ],
+   "refers_to_elements": [
+    "개인정보"
    ]
   },
   {
@@ -2018,7 +2743,10 @@
     "subject": "국가(x) ∨ 지방자치단체(x)",
     "act": "∃ s g a b. 시책(s) ∧ (강구(g) ∧ 행위자(g,x) ∧ 대상(g,s)) ∧ (방지(a) ∧ 행위자(a,x)) ∧ 위함(s,a) ∧ (도모(b) ∧ 행위자(b,x)) ∧ 위함(a,b) ∧ (∀ h. A5.P1.harm(h) → 대상(a,h)) ∧ (∃ d v q p. 인간의존엄(d) ∧ 대상(b,d) ∧ 사생활(v) ∧ 개인(p) ∧ 귀속(v,p) ∧ (보호(q) ∧ 대상(q,v)) ∧ 대상(b,q))",
     "cond": "⊤"
-   }
+   },
+   "refers_to_elements": [
+    "A5.P1.harm"
+   ]
   },
   {
    "name": "A5.P2",
@@ -2035,7 +2763,10 @@
     "subject": "국가(x) ∨ 지방자치단체(x)",
     "act": "∃ s g a. 시책(s) ∧ (마련(g) ∧ 행위자(g,x) ∧ 대상(g,s)) ∧ (보호(a) ∧ 행위자(a,x)) ∧ 위함(s,a) ∧ 필요(s,a) ∧ (∀ r y. A4.right(r,y) → 대상(a,r)) ∧ ((∃ l k. 법령(l) ∧ (개선(k) ∧ 대상(k,l)) ∧ 포함(s,k)) ∨ 등(s))",
     "cond": "⊤"
-   }
+   },
+   "refers_to_elements": [
+    "A4.right"
+   ]
   },
   {
    "name": "A5.P3",
@@ -2055,6 +2786,11 @@
    },
    "reading": [
     "\"명확하게 알 수 있도록\" is read as the goal of the measure (`위함(s,k)`), the child's coming to know (`알게됨`) both the effect of processing and its rights."
+   ],
+   "refers_to_elements": [
+    "A4.right",
+    "개인정보",
+    "처리"
    ]
   },
   {
@@ -2073,6 +2809,9 @@
    },
    "note": [
     "\"개인정보처리자의 자율적인 개인정보 보호활동\"; reused by 제13조."
+   ],
+   "refers_to_elements": [
+    "개인정보"
    ]
   },
   {
@@ -2090,7 +2829,12 @@
     "subject": "국가(x) ∨ 지방자치단체(x)",
     "act": "∃ g k. 관행(k) ∧ 불합리(k) ∧ (∃ e. 처리(e) ∧ 관한(k,e)) ∧ (개선(g) ∧ 행위자(g,x) ∧ 대상(g,k)) ∧ ∀ z a. 개인정보처리자(z) ∧ 자율적보호활동(a,z) → ∃ h1 h2 h3. (존중(h1) ∧ 행위자(h1,x) ∧ 대상(h1,a)) ∧ (촉진(h2) ∧ 행위자(h2,x) ∧ 대상(h2,a)) ∧ (지원(h3) ∧ 행위자(h3,x) ∧ 대상(h3,a)) ∧ 위함(h1,g) ∧ 위함(h2,g) ∧ 위함(h3,g)",
     "cond": "⊤"
-   }
+   },
+   "refers_to_elements": [
+    "개인정보처리자",
+    "자율적보호활동",
+    "처리"
+   ]
   },
   {
    "name": "A5.P5",
@@ -2112,6 +2856,11 @@
    },
    "reading": [
     "\"개인정보 보호 원칙\" is read as the principles of 제3조 (its title); the formula keeps the words and does not name 제3조."
+   ],
+   "refers_to_elements": [
+    "A4.right",
+    "개인정보",
+    "처리"
    ]
   },
   {
@@ -2126,7 +2875,11 @@
    ],
    "formulas": {
     "body": "∃ l r e i. 법률(l) ∧ ¬ 이법(l) ∧ 규정(r) ∧ 담김(r,l) ∧ 특별한(r) ∧ 관한(r,m) ∧ 개인정보(i) ∧ ((처리(e) ∧ 대상(e,i)) ∨ (보호(e) ∧ 대상(e,i))) ∧ 관한(m,e)"
-   }
+   },
+   "refers_to_elements": [
+    "개인정보",
+    "처리"
+   ]
   },
   {
    "name": "A6.P1.reach",
@@ -2143,6 +2896,9 @@
    },
    "note": [
     "The Act governs a matter of processing or protection of personal information unless another statute has a special provision on it. Used by `Checks.scopeFilter` (Foundation.LawScopeFilter, subsidiarity) and `PIPA.NormB.restrictTo`."
+   ],
+   "refers_to_elements": [
+    "A6.P1.special"
    ]
   },
   {
@@ -2165,6 +2921,10 @@
    },
    "finding": [
     "제6조제2항 addresses whoever enacts or amends another statute; a statute of equal rank cannot bind a later legislature (a later special statute prevails), so the clause works as a drafting guideline rather than an enforceable duty."
+   ],
+   "refers_to_elements": [
+    "개인정보",
+    "처리"
    ]
   },
   {
@@ -2183,6 +2943,10 @@
    },
    "note": [
     "\"(이하 \"개인정보 처리방침\"이라 한다)\" — the term; what it must contain is the duty `A30.P1.establish`."
+   ],
+   "refers_to_elements": [
+    "개인정보",
+    "처리"
    ]
   }
  ],
