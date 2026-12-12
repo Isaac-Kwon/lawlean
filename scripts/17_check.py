@@ -19,6 +19,9 @@ Subcommands
   python3 scripts/17_check.py lean --run out/sym_run/haiku_laws --out out --laws L011357,L001242
   python3 scripts/17_check.py verify --dest out/sym_run/haiku_laws/check -j 8
 
+--today (effective-date checks) defaults to the corpus pin date in corpus.lock.json, not the wall clock, so a rerun
+gives the same findings; the value is recorded in DEST/lean/manifest.json and summary.md.
+
 DEST defaults to RUN/check (or OUT/check). The catalogue of defect classes is in lawlean/defects.py and
 Lawlean.Check.catalogue; docs: website/docs/docs/lean/checks.*.md.
 
@@ -42,6 +45,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -51,6 +55,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from lawlean import checklean, defects  # noqa: E402
 from lawlean.defects import CATALOGUE, LEAN_CODES  # noqa: E402
+from lawlean.leangen.header import lock  # noqa: E402
+
+CERT_CODES = ("N3", "N6", "N7")          # finding codes that get a certificate theorem
+CERT_HEAD = "## Certificates not proved / 증명하지 못한 항목"
 
 
 def say(*a):
@@ -167,7 +175,9 @@ def cmd_lean(a, st=None, findings=None) -> None:
     by_group = defaultdict(list)
     for f in findings:
         by_group[f["law"]].append(f)
-    manifest = {"facts": [], "certs": []}
+    lk = lock()
+    manifest = {"today": a.today, "corpus_pinned_at": lk["pinned_at"],
+                "corpus_pins": {c["name"]: c["commit"] for c in lk["corpora"]}, "facts": [], "certs": []}
     for g, F in st["facts"].items():
         exp = Counter()
         for f in by_group.get(g, []):
@@ -177,27 +187,90 @@ def cmd_lean(a, st=None, findings=None) -> None:
         nm = lean_name(g)
         p = ld / "Facts" / f"{nm}.lean"
         p.write_text(checklean.facts_module(F, exp, f"LawleanFacts.{nm}"), encoding="utf-8")
-        manifest["facts"].append({"group": g, "file": str(p.relative_to(a.dest)), "expected": dict(exp)})
+        manifest["facts"].append({"group": g, "file": p.relative_to(a.dest).as_posix(), "expected": dict(exp)})
+        wanted = [f for f in by_group.get(g, []) if f["code"] in CERT_CODES]
+        if not wanted:
+            continue
+        text, thms, note = None, [], "no sym doc for this group"
         if g in st["docs"]:
-            text, thms, note = checklean.cert_module(st["docs"][g], [f for f in by_group.get(g, [])
-                                                                     if f["code"] in ("N3", "N6", "N7")], st["syms"][g])
-            if text and thms:
-                q = ld / "Certs" / f"{nm}.lean"
-                q.write_text(text, encoding="utf-8")
-                manifest["certs"].append({"group": g, "file": str(q.relative_to(a.dest)), "theorems": thms})
-            elif note:
-                manifest["certs"].append({"group": g, "file": None, "note": note,
-                                          "theorems": [{"code": f["code"], "at": f["at"]} for f in by_group.get(g, [])
-                                                       if f["code"] in ("N3", "N6", "N7")]})
+            text, thms, note = checklean.cert_module(st["docs"][g], wanted, st["syms"][g])
+        entry = {"group": g, "file": None, "theorems": [], "missing": []}
+        if text and thms:
+            q = ld / "Certs" / f"{nm}.lean"
+            q.write_text(text, encoding="utf-8")
+            entry.update(file=q.relative_to(a.dest).as_posix(), theorems=thms)
+        have = Counter((t["code"], t["at"]) for t in entry["theorems"])
+        for f in wanted:
+            if have[(f["code"], f["at"])]:
+                have[(f["code"], f["at"])] -= 1
+            else:
+                entry["missing"].append({"code": f["code"], "at": f["at"],
+                                         "reason": note or "the norm named by the finding is not in the sym doc"})
+        manifest["certs"].append(entry)
     (ld / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
+    write_missing(a.dest, [m for c in manifest["certs"] for m in c["missing"]])
     say(f"→ {ld}: {len(manifest['facts'])} fact modules, {sum(1 for c in manifest['certs'] if c.get('file'))} certificate files")
     say(f"  verify: python3 scripts/17_check.py verify --dest {a.dest}")
+
+
+def write_missing(dest: Path, missing: list[dict]) -> None:
+    """(Re)write the last section of summary.md: every N3/N6/N7 finding without a proved certificate, and why."""
+    sm = dest / "summary.md"
+    if not sm.exists():
+        return
+    txt = sm.read_text(encoding="utf-8").split("\n" + CERT_HEAD)[0].rstrip("\n") + "\n"
+    if missing:
+        by = defaultdict(list)
+        for m in missing:
+            by[m["reason"]].append(f"`{m['code']} {m['at']}`")
+        txt += f"\n{CERT_HEAD} ({len(missing):,})\n\n"
+        txt += "".join(f"- {reason}: {', '.join(v[:20])}" + (f" … {len(v) - 20:,} more" if len(v) > 20 else "") + "\n"
+                       for reason, v in by.items())
+    sm.write_text(txt, encoding="utf-8")
+
+
+def _first_error(outp: str) -> str:
+    m = re.search(r"error[^\n]*(\n[^\n]*)?", outp)
+    return " ".join((m.group(0) if m else outp[:200]).split())[:200]
+
+
+def cert_outcome(code: int, outp: str, lines: list[str], theorems: list[dict]) -> dict[str, str]:
+    """theorem name → why it is not certified (names not listed are proved)."""
+    if code == 0:
+        return {}
+    bad: dict[str, str] = {}
+    located = False
+    for ln in outp.splitlines():
+        mm = re.search(r":(\d+):\d+: error", ln)
+        if not mm:
+            continue
+        located = True
+        i = int(mm.group(1)) - 1
+        while i >= 0 and not lines[i].startswith("theorem "):
+            i -= 1
+        msg = "Lean error: " + _first_error(outp[outp.index(ln):])
+        if i >= 0:
+            bad.setdefault(lines[i].split()[1], msg)
+        else:                  # error in the sym part itself: nothing certified
+            bad.setdefault("*", "error in the sym definitions, " + msg)
+    if not located:            # timeout, crash: no theorem can be taken as checked
+        bad["*"] = "Lean did not finish: " + _first_error(outp)
+    return {t["name"]: bad.get("*") or bad[t["name"]] for t in theorems if "*" in bad or t["name"] in bad}
+
+
+def _lean_env_problem(timeout: int) -> str | None:
+    """None when `lake env lean` can elaborate a trivial file importing Lawlean.Check, else its output."""
+    with tempfile.TemporaryDirectory() as td:
+        p = Path(td) / "Probe.lean"
+        p.write_text("import Lawlean.Check\n", encoding="utf-8")
+        code, outp = _lean_one(p, timeout)
+    return None if code == 0 else outp or f"exit {code}"
 
 
 def _lean_one(path: Path, timeout: int) -> tuple[int, str]:
     try:
         r = subprocess.run(["lake", "env", "lean", str(path.resolve())], cwd=ROOT / "lean", capture_output=True,
-                           text=True, timeout=timeout)
+                           text=True, encoding="utf-8", errors="replace", timeout=timeout)
         return r.returncode, (r.stdout + r.stderr)
     except subprocess.TimeoutExpired:
         return -1, f"timeout after {timeout}s"
@@ -213,12 +286,18 @@ def cmd_verify(a) -> dict:
     r = subprocess.run(["lake", "build", "Lawlean.Check"], cwd=ROOT / "lean")
     if r.returncode:
         sys.exit(r.returncode)
+    problem = _lean_env_problem(a.timeout)
+    if problem:     # otherwise every module would be recorded as failed
+        say("Lean cannot run here; nothing verified:\n" + problem[-1500:])
+        sys.exit(2)
+    for m in man["facts"] + man["certs"]:
+        if m.get("file"):           # manifests written on Windows use backslashes
+            m["file"] = m["file"].replace("\\", "/")
     jobs = [("facts", m) for m in man["facts"]] + [("cert", m) for m in man["certs"] if m.get("file")]
     res = {"files": len(man["facts"]), "ok": 0, "mismatch": 0, "error": 0, "cert_ok": 0, "cert_total": 0,
-           "details": []}
-    for c in man["certs"]:
-        if not c.get("file"):
-            res["cert_total"] += len(c["theorems"])
+           "today": man.get("today"), "details": []}
+    missing = [x for c in man["certs"] for x in c.get("missing", [])]
+    res["cert_total"] = len(missing)
 
     def run(job):
         kind, m = job
@@ -238,25 +317,15 @@ def cmd_verify(a) -> dict:
                     res["error"] += 1
                     res["details"].append({"group": m["group"], "kind": "error", "msg": outp[-1500:]})
             else:
-                bad = set(re.findall(r"(cert\d+_N\d+)", " ".join(ln for ln in outp.splitlines() if "error" in ln)))
-                # an error line names the declaration it is in only through its position; map lines → theorems
                 lines = (a.dest / m["file"]).read_text(encoding="utf-8").splitlines()
-                for ln in outp.splitlines():
-                    mm = re.search(r":(\d+):\d+: error", ln)
-                    if mm:
-                        i = int(mm.group(1)) - 1
-                        while i >= 0 and not lines[i].startswith("theorem "):
-                            i -= 1
-                        if i >= 0:
-                            bad.add(lines[i].split()[1])
-                        else:
-                            bad.add("*")       # error in the sym part itself: nothing certified
-                for t in m["theorems"]:
+                bad = cert_outcome(code, outp, lines, m["theorems"])
+                for th in m["theorems"]:
                     res["cert_total"] += 1
-                    ok = code == 0 or ("*" not in bad and t["name"] not in bad)
-                    res["cert_ok"] += ok
-                    if not ok:
-                        res["details"].append({"group": m["group"], "kind": "cert", "theorem": t, "msg": outp[-800:]})
+                    if th["name"] not in bad:
+                        res["cert_ok"] += 1
+                    else:
+                        missing.append({"code": th["code"], "at": th["at"], "reason": bad[th["name"]]})
+                        res["details"].append({"group": m["group"], "kind": "cert", "theorem": th, "msg": outp[-800:]})
             if done % 50 == 0 or done == len(jobs):
                 say(f"  {done}/{len(jobs)}  agree {res['ok']}, mismatch {res['mismatch']}, error {res['error']}, "
                     f"certs {res['cert_ok']}")
@@ -271,6 +340,7 @@ def cmd_verify(a) -> dict:
                 + f"; certificates proved {res['cert_ok']}/{res['cert_total']} (details: lean_verify.json)")
         txt = txt.replace("\n| code |", "\n" + line + "\n\n| code |", 1)
         sm.write_text(txt, encoding="utf-8")
+    write_missing(a.dest, missing)
     say(f"→ {a.dest / 'lean_verify.json'}")
     return res
 
@@ -282,7 +352,8 @@ def main() -> None:
     ap.add_argument("--out", type=Path, help="pipeline output dir (laws.jsonl, units.jsonl, edges.jsonl …)")
     ap.add_argument("--dest", type=Path, help="report dir (default RUN/check or OUT/check)")
     ap.add_argument("--laws", help="only these law groups (comma-separated law uids)")
-    ap.add_argument("--today", default=dt.date.today().isoformat())
+    ap.add_argument("--today", default=lock()["pinned_at"],
+                    help="reference date for effective-date checks (default: the corpus pin date)")
     ap.add_argument("--examples", type=int, default=8, help="examples per defect class in summary.md")
     ap.add_argument("-j", "--jobs", type=int, default=max(1, (os.cpu_count() or 2) // 2), help="parallel Lean processes")
     ap.add_argument("--timeout", type=int, default=600, help="seconds per Lean file")

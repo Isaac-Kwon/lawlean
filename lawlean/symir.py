@@ -14,12 +14,31 @@ written. Grammar (Unicode, whitespace-insensitive):
 import json, re
 from collections import Counter, defaultdict
 
+from lawlean.leangen.header import header_lines
+
 CORE_ROLES = {"행위자": 2, "상대방": 2, "대상": 2, "내용": 2}
 _TOK = re.compile(r"\s*(?:(@(?:breach|unlicensed|trigger)\[[^\]]+\])|(≠|=|[∀∃¬∧∨→↔⊤⊥().,])|([0-9A-Za-z_가-힣·]+))")
 
 
 class SymError(ValueError):
     pass
+
+
+# Norm / sanction / deeming ids are article-relative ("A3.N1"), so an Act and its 시행령 in one group can both
+# have an "A3.N1". The full id carries the law UID; the Lean name keeps it for every law but the group's own.
+_UID = re.compile(r"[LROJ]\d[^.]*\.")
+
+
+def full_id(item, group):
+    if _UID.match(item["id"]):
+        return item["id"]
+    src = item.get("src") or ""
+    law = src.split(".")[0] if _UID.match(src + ".") else group
+    return f"{law}.{item['id']}"
+
+
+def lean_name(full, group):
+    return full[len(group) + 1:] if full.startswith(group + ".") else full
 
 
 def tokenize(s):
@@ -160,10 +179,32 @@ class Emitter:
         self.dangling = {}                     # lean name → (kind, ref, arity)
         self.law = doc["law"]
         self.vocab = {v["name"]: v for v in doc["vocab"]}
-        self.norms = {n["id"]: n for n in doc.get("norms", [])}
-        self.sanctions = {s["id"]: s for s in doc.get("sanctions", [])}
+        self.norms = {full_id(n, self.law): n for n in doc.get("norms", [])}
+        self.sanctions = {full_id(s, self.law): s for s in doc.get("sanctions", [])}
+        self.owner_law = self.law
         self.uses = defaultdict(set)          # symbol -> set of owners (norm/def ids)
         self.owner = None
+
+    def resolve(self, table, ref):
+        """Full id of `ref` in `table`: a full ref as is; else the owner's law, the group law, a unique other one."""
+        if _UID.match(ref):
+            return ref if ref in table else None
+        for law in (self.owner_law, self.law):
+            if f"{law}.{ref}" in table:
+                return f"{law}.{ref}"
+        other = [k for k in table if k.split(".", 1)[1] == ref]
+        return other[0] if len(other) == 1 else None
+
+    def refname(self, table, full):
+        """Lean name to write in the current declaration (the full id where a same-law name would shadow it)."""
+        short = lean_name(full, self.law)
+        shadowed = self.owner_law != self.law and short != full and f"{self.owner_law}.{short}" in table
+        return full if shadowed else short
+
+    def own(self, item):
+        self.owner = item["id"]
+        self.owner_law = full_id(item, self.law).split(".")[0]
+        return lean_name(full_id(item, self.law), self.law)
 
     # ---- formulas ----
     def f(self, node, scope):
@@ -254,7 +295,8 @@ class Emitter:
                     raise SymError(f"{self.owner}: free variable {a} in @{kind}")
             self.uses["@" + ref].add(self.owner)
             if kind in ("breach", "unlicensed"):
-                n = self.norms.get(ref)
+                full = self.resolve(self.norms, ref)
+                n = self.norms.get(full)
                 if not n and self.allow_dangling:
                     nm = f"미형식화.{kind}.{ref.replace('.', '_')}"
                     self.dangling[nm] = (kind, ref, len(args))
@@ -264,15 +306,16 @@ class Emitter:
                 if len(args) != len(n["vars"]):
                     raise SymError(f"@{kind}[{ref}] needs {len(n['vars'])} args")
                 fn = "violatedBy" if kind == "breach" else "unlicensed"
-                return f"(Sym.NormB.{fn} {ref} w ({', '.join(args)}))"
+                return f"(Sym.NormB.{fn} {self.refname(self.norms, full)} w ({', '.join(args)}))"
             if kind == "trigger":
-                if ref not in self.sanctions and self.allow_dangling and len(args) == 1:
+                full = self.resolve(self.sanctions, ref)
+                if not full and self.allow_dangling and len(args) == 1:
                     nm = f"미형식화.trigger.{ref.replace('.', '_')}"
                     self.dangling[nm] = (kind, ref, 1)
                     return f"(«{nm}» w {args[0]})"
-                if ref not in self.sanctions or len(args) != 1:
+                if not full or len(args) != 1:
                     raise SymError(f"@trigger[{ref}] unknown sanction or arity")
-                return f"({ref}.trigger w {args[0]})"
+                return f"({self.refname(self.sanctions, full)}.trigger w {args[0]})"
         raise SymError(f"bad node {node}")
 
     def _arity(self, name, args, n):
@@ -316,8 +359,13 @@ class Emitter:
         return f"fun w {pat} => {body}"
 
     # ---- sections ----
+    def laws(self):
+        """Group law first, then every other law a norm, sanction or deeming comes from."""
+        items = [x for k in ("norms", "sanctions", "deemings") for x in self.doc.get(k) or []]
+        return [self.law] + sorted({full_id(x, self.law).split(".")[0] for x in items} - {self.law})
+
     def emit(self):
-        out = ["import Lawlean.Sym", "", "set_option linter.unusedVariables false", "",
+        out = header_lines(self.laws()) + ["import Lawlean.Sym", "", "set_option linter.unusedVariables false", "",
                f"/-! 자동 생성: lawlean/symir.py ← {self.doc.get('name', self.law)}",
                "    생성 후 lake build 로 확인. 축(role/class)은 주석으로만 — Lean 의미는 아래 식에서 나온다. -/", "",
                f"namespace Lawlean.Sym.L{self.law.lstrip('L')}", "open Lawlean Lawlean.Sym", ""]
@@ -341,7 +389,7 @@ class Emitter:
                 out.append(f"  {{ src := {q(v.get('src', ''))}, instrument := {q(v.get('instrument', ''))}, what := {q(v.get('what', ''))} }}")
         out.append("")
         for v in self._topo(defs):
-            self.owner = "def:" + v["name"]
+            self.owner, self.owner_law = "def:" + v["name"], self.law
             out.append(f"/-- 정의 {v.get('src')}{(' — ' + v['note']) if v.get('note') else ''} -/")
             out.append(f"def «{v['name']}» : {lean_type(v['arity'])} :=")
             out.append(f"  {self.lam(v['def'], v['params'], curried=True)}")
@@ -349,14 +397,14 @@ class Emitter:
 
         out.append("/-! ## norms -/")
         for n in self.doc.get("norms", []):
-            self.owner = n["id"]
+            name = self.own(n)
             vs = n["vars"]
             kappa = " × ".join(["Entity"] * len(vs))
             ax = n.get("axes", {})
             out.append(f"/-- {n['src']} {n.get('slot', '')} · vars ({', '.join(vs)}) · axes "
                        + " ".join(f"{k}={v}" for k, v in ax.items())
                        + (f"\n    {n['note']}" if n.get("note") else "") + " -/")
-            out.append(f"def {n['id']} : NormB ({kappa}) :=")
+            out.append(f"def {name} : NormB ({kappa}) :=")
             out.append(f"  {{ src := {q(n['src'])}")
             out.append(f"    kind := .{n['kind']}")
             for fld in ("subject", "cond", "act", "exempt", "alt"):
@@ -369,7 +417,7 @@ class Emitter:
 
         out.append("/-! ## sanctions -/")
         for s in self.doc.get("sanctions", []):
-            self.owner = s["id"]
+            name = self.own(s)
             caps = []
             for c in s["cap"]:
                 lhs = self.f(Parser(c.get("when", "⊤")).parse(), {"x"})
@@ -384,7 +432,7 @@ class Emitter:
                 caps.append(f"({lhs} → {rhs})")
             out.append(f"/-- {s['src']} {s['sort']} ({'필수' if s['mandatory'] else '재량'}, {s['imposer']})"
                        + (f"\n    {s['trigger_note']}" if s.get("trigger_note") else "") + " -/")
-            out.append(f"def {s['id']} : SanctionB :=")
+            out.append(f"def {name} : SanctionB :=")
             out.append(f"  {{ src := {q(s['src'])}, sort := {q(s['sort'])}, imposer := {q(s['imposer'])}, mandatory := {str(s['mandatory']).lower()}")
             out.append(f"    subject := {self.lam(s['subject'], ['x'])}")
             out.append(f"    trigger := {self.lam(s['trigger'], ['x'])}")
@@ -394,10 +442,10 @@ class Emitter:
 
         out.append("/-! ## deemings -/")
         for d in self.doc.get("deemings", []):
-            self.owner = d["id"]
+            name = self.own(d)
             sc = d.get("scope", {})
-            out.append(f"/-- {d['src']}: … 은(는) 범위 안에서 «{d['as']}» 로 본다. 쓰는 쪽: `{d['id']}.extend ctx penal «{d['as']}»` -/")
-            out.append(f"def {d['id']} : Deeming :=")
+            out.append(f"/-- {d['src']}: … 은(는) 범위 안에서 «{d['as']}» 로 본다. 쓰는 쪽: `{name}.extend ctx penal «{d['as']}»` -/")
+            out.append(f"def {name} : Deeming :=")
             fields = [f"src := {q(d['src'])}", f"who := {self.lam(d['who'], ['x'])}"]
             if sc.get("uids"):
                 fields.append(f"scopeUids := [{', '.join(q(u) for u in sc['uids'])}]")
@@ -410,7 +458,7 @@ class Emitter:
         if self.doc.get("checks"):
             out.append("/-! ## checks (사람이 쓴 회귀 정리: 벌칙 연결 등) -/")
             for c in self.doc["checks"]:
-                self.owner = c["id"]
+                self.owner, self.owner_law = c["id"], self.law
                 st = Parser(c["statement"]).parse()
                 out.append(f"/-- {c.get('note', '')} -/")
                 out.append(f"theorem check.{c['id']} : ∀ w : World, {self.f(st, set())} :=")
