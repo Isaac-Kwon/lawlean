@@ -47,6 +47,9 @@ ART: dict[str, tuple[str, ...]] = {
     "batch_results": (f"{SYM}/batches/",),
     "batch_stats": (f"{SYM}/batch_stats.md", f"{SYM}/batch_stats.json"),
     "batch_mapping": ("recover/",),
+    "lawgo_collect": ("collect.json",),
+    "lawgo_network": ("network/",),
+    "lawgo_reconcile": ("reconcile/",),
     "check_report": ("check/",),
     "closure": ("closure/",),
 }
@@ -88,6 +91,7 @@ class Stage:
     version: int = 1
     copy_inputs: bool = False                    # the script rewrites an input file: never hard link
     continues: bool = False                      # a rule stage that skips finished work when run again
+    secrets: tuple[str, ...] = ()                # must be set where the job runs; checked before a run is made
 
     @property
     def keeps_work(self) -> bool:
@@ -298,6 +302,25 @@ STAGES: list[Stage] = [
                                               "batch-recover run that has results"},
                   "judge_workers": {**INT, "description": "recheck processes (0 = CPU count)"}},
           parallel_unit="law", continues=True),
+    Stage("lawgo_collect", "Collect law.go.kr Open API answers into data/collection", "lawgo_api.py",
+          ["collect", "--units", "{work_dir}", "--cache", "{data_dir}/collection/lawgo-api", "--runs", "{runs_dir}",
+           "--summary", "{work_dir}/collect.json", *flag("--targets", "targets"), *flag("--law", "law"),
+           *flag("--workers", "workers"), *flag("--gap", "gap"), *flag("--retries", "retries"),
+           *flag("--daily-limit", "daily_limit"), *flag("--limit", "limit"), "{param:refresh}"],
+          inputs=[In("laws", L01)], outputs=[Out("lawgo_collect")],
+          params={"targets": {**STR, "description": "comma list; default: all but lnkLsOrdJo"}, "law": STRS,
+                  "workers": {"type": "integer", "minimum": 1, "maximum": 16},
+                  "gap": {"type": "number", "minimum": 0.2}, "retries": INT, "daily_limit": INT, "limit": INT,
+                  "refresh": BOOL},
+          parallel_unit="law", resource_class="io", resumable=True, law_param="law", secrets=("LAWGO_OC",)),
+    Stage("lawgo_build", "Inter-law network from the collected law.go.kr answers", "lawgo_api.py",
+          ["build", "--cache", "{data_dir}/collection/lawgo-api", "--to", "{work_dir}/network"],
+          outputs=[Out("lawgo_network")]),
+    Stage("lawgo_reconcile", "Compare the law.go.kr network with the reference graph", "lawgo_api.py",
+          ["reconcile", "--network", "{work_dir}/network", "--graph", "{work_dir}", "--units", "{work_dir}",
+           "--to", "{work_dir}/reconcile", *flag("--sample", "sample")],
+          inputs=[In("laws", L01), *GRAPH_IN, In("lawgo_network", "lawgo_build")],
+          outputs=[Out("lawgo_reconcile")], params={"sample": INT}),
     Stage("18_batch_stats", "Token and cost statistics of a batch run", "18_batch_stats.py",
           [*SYM_ARGS, *flag("--top", "top")],
           inputs=[In("batch_state", "13_sym_run"), In("batch_results", "17_batch_fetch"),

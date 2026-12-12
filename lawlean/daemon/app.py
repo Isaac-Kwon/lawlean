@@ -132,7 +132,7 @@ async def body_of(request: Request, allowed: dict, required: tuple = ()) -> dict
     if not isinstance(doc, dict):
         raise ApiError("bad_request", "body must be a JSON object")
     for k, v in doc.items():
-        if k not in allowed or not isinstance(v, allowed[k]) or isinstance(v, bool):
+        if k not in allowed or not isinstance(v, allowed[k]) or (isinstance(v, bool) and allowed[k] is not bool):
             raise ApiError("bad_request", f"field {k!r} is unknown or has the wrong type")
     missing = [k for k in required if k not in doc]
     if missing:
@@ -297,6 +297,11 @@ def create_app(manager: Manager, port: int, origins: list[str], health: dict, sh
     @api.post("/v1/jobs/{job_id}/pause")
     async def pause_job(job_id: str, request: Request):
         return await run_in_threadpool(manager.pause, check_job_id(job_id))
+
+    @api.post("/v1/jobs/{job_id}/control")
+    async def control_job(job_id: str, request: Request):
+        changes = await body_of(request, {"paused": bool, "workers": int, "gap": (int, float)})
+        return await run_in_threadpool(manager.control, check_job_id(job_id), changes)
 
     # ---------- presets ----------
 

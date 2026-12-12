@@ -24,6 +24,7 @@ from lawlean.platform import config
 
 REFRESH = 1.0
 LOG_TAIL = 8192
+GAPS = (0.2, 0.3, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 5.0, 10.0, 30.0)
 
 
 def rate_eta(job: dict, now: dt.datetime | None = None) -> str:
@@ -130,6 +131,11 @@ def progress_lines(job: dict) -> list[str]:
     eta = f"  ETA {dt.timedelta(seconds=p['eta_sec'])}" if p.get("eta_sec") is not None else ""
     rate = f"  {p['rate']:,}/min{eta}" if job.get("status") == "running" else ""
     lines = [f"{p['phase']}: {count} {p.get('unit') or ''}{checked}{rate}"]
+    c = p.get("controls")
+    if c:
+        held = "HELD (space continues)  " if c["paused"] else ""
+        latency = f"  latency {p['latency']:.2f} s" if p.get("latency") else ""
+        lines.append(f"{held}workers {c['workers']}  gap {c['gap']:g} s{latency}")
     if p.get("note"):
         lines.append(p["note"])
     return lines
@@ -138,23 +144,58 @@ def progress_lines(job: dict) -> list[str]:
 class JobView(Screen):
     """One job: progress, workers, recent errors and the log, with its controls."""
     BINDINGS = [Binding("escape", "app.pop_screen", "Back"), Binding("c", "app.cancel_job", "Cancel job"),
-                Binding("p", "app.pause_job", "Pause"), Binding("r", "app.resume_job", "Resume")]
+                Binding("p", "app.pause_job", "Stop (resumable)"), Binding("r", "app.resume_job", "Resume"),
+                Binding("space", "hold", "Hold"), Binding("plus", "workers(1)", "Workers +"),
+                Binding("minus", "workers(-1)", "Workers -"),
+                Binding("right_square_bracket", "gap(1)", "Gap +"),
+                Binding("left_square_bracket", "gap(-1)", "Gap -")]
 
     def __init__(self, job_id: str):
         super().__init__()
         self.job_id = job_id
+        self.asked: dict = {}          # controls sent and not yet reported back, so that keys add up
+
+    def controls(self) -> dict | None:
+        reported = ((self.app.jobs.get(self.job_id) or {}).get("progress") or {}).get("controls")
+        if reported is None:
+            return None
+        self.asked = {k: v for k, v in self.asked.items() if reported.get(k) != v}
+        return {**reported, **self.asked}
+
+    def send(self, **change) -> None:
+        if self.app.call(self.app.client.post, f"/v1/jobs/{self.job_id}/control", change):
+            self.asked.update(change)
+
+    def action_hold(self) -> None:
+        c = self.controls()
+        if c:
+            self.send(paused=not c["paused"])
+
+    def action_workers(self, step: int) -> None:
+        c = self.controls()
+        if c:
+            self.send(workers=max(1, min(16, c["workers"] + step)))
+
+    def action_gap(self, step: int) -> None:
+        c = self.controls()
+        if c:
+            near = min(range(len(GAPS)), key=lambda i: abs(GAPS[i] - c["gap"]))
+            self.send(gap=GAPS[max(0, min(len(GAPS) - 1, near + step))])
 
     def compose(self) -> ComposeResult:
         yield Header()
         yield Static("", id="jv-summary", markup=False)
         yield ProgressBar(id="jv-bar", show_eta=False)
+        yield DataTable(id="jv-groups", cursor_type="row")
         yield DataTable(id="jv-workers", cursor_type="row")
         yield Static("", id="jv-errors", markup=False)
         yield Static("", id="jv-log", markup=False)
         yield Footer()
 
     def on_mount(self) -> None:
-        self.query_one("#jv-workers", DataTable).add_columns("worker", "working on", "done", "accepted", "rejected")
+        self.query_one("#jv-groups", DataTable).add_columns("target", "done", "ok", "failed")
+        self.query_one("#jv-workers", DataTable).add_columns("worker", "working on", "state", "done", "ok",
+                                                             "failed", "latency")
         self.show()
 
     def show(self) -> None:
@@ -167,10 +208,18 @@ class JobView(Screen):
         error = [f"error: {job['error']}"] if job.get("error") else []
         self.query_one("#jv-summary", Static).update("\n".join([head, *progress_lines(job), *error]))
         self.query_one("#jv-bar", ProgressBar).update(total=p.get("total"), progress=p.get("done") or 0)
-        self.app.fill(self.query_one("#jv-workers", DataTable), {
-            w["name"]: (w["name"], w["item"] or "idle", f"{w['done']}/{w['total']}" if w["item"] else "",
-                        w["ok"] if w["item"] else "", w["failed"] if w["item"] else "")
-            for w in p.get("workers") or []})
+        groups = self.query_one("#jv-groups", DataTable)
+        groups.display = bool(p.get("groups"))
+        self.app.fill(groups, {g["name"]: (g["name"], f"{g['done']:,}/{g['total']:,}", g["ok"], g["failed"])
+                               for g in p.get("groups") or []})
+        rows = {}
+        for w in p.get("workers") or []:
+            busy = bool(w["item"]) or "latency" in w and w["latency"] is not None
+            done = "" if not busy else f"{w['done']}/{w['total']}" if w.get("total") else w["done"]
+            latency = f"{w['latency']:.2f} s" if w.get("latency") is not None else ""
+            rows[w["name"]] = (w["name"], w["item"] or "idle", w.get("state", ""), done, w["ok"] if busy else "",
+                               w["failed"] if busy else "", latency)
+        self.app.fill(self.query_one("#jv-workers", DataTable), rows)
         errors = p.get("errors") or []
         self.query_one("#jv-errors", Static).update("\n".join(["recent errors:", *errors[-6:]]) if errors else "")
         self.query_one("#jv-log", Static).update("\n".join(self.app.log_tail(job["run_id"])[-6:]))
@@ -186,6 +235,7 @@ class Lawlean(App):
     #detail { height: 14; border-top: solid $primary; }
     #log { height: 1fr; }
     #jv-summary, #jv-errors, #jv-log { height: auto; }
+    #jv-groups { height: auto; max-height: 10; }
     #jv-errors, #jv-log { max-height: 8; border-top: solid $primary; }
     """
     BINDINGS = [
