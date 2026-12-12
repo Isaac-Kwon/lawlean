@@ -114,13 +114,14 @@ def _norm(n: dict) -> dict:
     return rec
 
 
-def record(row: dict, run_id: str, slots: list[dict]) -> dict:
+def record(row: dict, run_id: str, slots: list[dict], model: str = "") -> dict:
     ok = bool(row.get("ok"))
     part = row.get("part") or {}
     answer = row.get("answer") if isinstance(row.get("answer"), dict) else {}
     skipped = [{"slot": str(n.get("slot", "")), "reason": str(n["skip"])}
                for n in answer.get("norms") or [] if isinstance(n, dict) and n.get("skip")]
-    rec = {"article": row["key"], "ok": ok, "run_id": row.get("run_id") or run_id, "model": row.get("model") or "",
+    rec = {"article": row["key"], "ok": ok, "run_id": row.get("run_id") or run_id, "model": row.get("model") or model,
+           "method": "file" if row.get("model") == "manual" else "model",
            "slots": slots,
            "norms": [_norm(n) for n in part.get("norms") or []] if ok else [],
            "sanctions": list(part.get("sanctions") or []) if ok else [],

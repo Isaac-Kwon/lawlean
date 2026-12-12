@@ -142,6 +142,8 @@ export interface Ref {
   to?: string;
   law_name?: string | null;
   ambiguous?: boolean;
+  /** What the law.go.kr API says about the edge (export.md §8); absent = not checked. */
+  api?: string;
   /** The cited uid that does not exist; `dst` then holds its nearest existing ancestor. */
   dst_missing?: Uid;
   range_end?: boolean;
@@ -224,6 +226,8 @@ export interface SymbolInfo {
   params?: string[];
   def?: string;
   gloss?: string;
+  /** Where the symbol was declared (export.md §8); absent = not recorded. */
+  origin?: "model" | "base_vocab" | "hand_lexicon";
   phrase?: string;
   instrument?: string;
   what?: string;
@@ -235,7 +239,8 @@ export interface ArticleNorms {
   article: Uid;
   ok: boolean;
   run_id: RunId; // the run that produced this record (may predate the adopted run, run.md §3.4)
-  model: string;
+  model: string; // "" = not recorded
+  method?: "model" | "file"; // absent in data sets without provenance
   errors?: string[];
   slots: Slot[];
   norms: Norm[];
@@ -253,6 +258,8 @@ export interface LeanDecl {
   name: string;
   article: Uid;
   norm_id?: string;
+  /** Automatic repairs the Lean generator applied to this declaration: rule name -> count. */
+  fixes?: Record<string, number>;
   /** Export path of the Lean file (shard) that holds the declaration, from lean/index.json. */
   file: string;
   /** 1-based inclusive line range of the declaration in `file`. */
@@ -459,6 +466,37 @@ export interface RunControl {
   subscribe(listener: (event: RunEvent) => void): () => void;
 }
 
+// ---- provenance (export.md §8) ----------------------------------------------------------------------------
+
+export interface ProvActivity {
+  method: "source" | "rule" | "model" | "api" | "unknown";
+  name: string;
+  run_id: RunId | null;
+  code_commit: string | null; // null = not recorded
+  /** Further facts of the activity, e.g. model, prompt_files, prompt_hash, params; null = not recorded. */
+  [fact: string]: unknown;
+}
+
+export interface Provenance {
+  schema: "lawlean.provenance/v1";
+  activities: Record<string, ProvActivity>;
+  /** Record kind -> ordered activity ids; an id without an activity is a step the data does not record. */
+  chains: Record<string, string[]>;
+}
+
+/** What differs per article: the model answer behind the record and the checks on it. */
+export interface Lineage {
+  article: Uid;
+  [fact: string]: unknown;
+}
+
+export interface RuleRecord {
+  type: string;
+  rule: string | null;
+  unit: Uid;
+  [fact: string]: unknown;
+}
+
 // ---- source -----------------------------------------------------------------------------------------------
 
 export interface DataReader {
@@ -469,6 +507,11 @@ export interface DataReader {
   article(uid: Uid, options?: { allCiting?: boolean }): Promise<Article | null>;
   norms(article: Uid): Promise<ArticleNorms | null>;
   lean(article: Uid, variant: LeanVariant): Promise<ArticleLean | null>;
+  /** null when the data set carries no provenance. */
+  provenance(): Promise<Provenance | null>;
+  lineage(article: Uid): Promise<Lineage | null>;
+  /** Rule-made records of the units inside the article; null when the data set has none for the law. */
+  ruleRecords(article: Uid): Promise<RuleRecord[] | null>;
   findTerms(query: string, options?: { law?: LawUid; limit?: number }): Promise<TermSummary[]>;
   termUsages(termId: string): Promise<TermUsages | null>;
   wordUsages(word: string): Promise<WordUsages>;

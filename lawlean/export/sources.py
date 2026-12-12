@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from lawlean.export.extras import ANALYSIS_FILES, CLAUSE_FILES
+from lawlean.export.provenance import CHECK_ROLES
 from lawlean.export.serial import ExportError
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -91,6 +92,7 @@ def open_run(spec: str, out_root: Path) -> Run:
         return Run(path, given[16:-5], given)
     files = [path / f for names in ROLES.values() for f in names if (path / f).is_file()]
     files += sym_docs(path) + [path / f for f in ANALYSIS_FILES if (path / f).is_file()]
+    files += [path / f for names in CHECK_ROLES.values() for f in names if (path / f).is_file()]
     if not files:
         raise ExportError(f"{spec}: no pipeline outputs found")
     date = corpus_lock()["pinned_at"].replace("-", "")
@@ -101,6 +103,12 @@ def assign(runs: list[Run]) -> dict[str, Run]:
     """role -> run providing it. A later run on the command line overrides an earlier one."""
     out: dict[str, Run] = {}
     for run in runs:
+        # a check or rule run describes other records; its file names must not be read as primary inputs
+        checks = [role for role, names in CHECK_ROLES.items() if all((run.path / n).is_file() for n in names)]
+        if checks:
+            for role in checks:
+                out[role] = run
+            continue
         found = [role for role, names in ROLES.items() if all((run.path / n).exists() for n in names)]
         if "sym" not in found and sym_docs(run.path):
             found.append("sym")

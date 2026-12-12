@@ -9,6 +9,8 @@ import re
 import sys
 from pathlib import Path
 
+from lawlean.export.provenance import authored
+
 ROOT = Path(__file__).resolve().parents[2]
 CASES = Path(__file__).resolve().parent / "cases"
 LEAN = ROOT / "lean" / "Lawlean"
@@ -48,7 +50,7 @@ def statute_lean() -> dict[str, str]:
 
 
 def export() -> dict:
-    return {"statute": statute_lean(), "cases": [{**c, "lean": case_lean(c["id"])} for c in load_cases()]}
+    return {"made": authored(ROOT, "lawlean/precedent/cases"), "statute": statute_lean(), "cases": [{**c, "lean": case_lean(c["id"])} for c in load_cases()]}
 
 
 if __name__ == "__main__":

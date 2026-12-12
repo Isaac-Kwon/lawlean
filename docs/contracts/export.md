@@ -15,6 +15,7 @@ do sym and Lean results, including the short statute phrases they quote as part 
 
 ```
 export.json                      schema, corpus pins, source runs, index file lists
+provenance.json                  activities behind the records and the chain per record kind
 laws/<law_uid>/
   meta.json                      law metadata and the list of this law's files
   units.jsonl                    hashes of articles, paragraphs, items, sub-items
@@ -28,6 +29,8 @@ laws/<law_uid>/
   lean/human.lean                same declarations with statute comments
   lean/conversion.json           <<term>> <-> identifier
   lean/index.json                declaration -> article and line ranges
+  lineage.jsonl                  per article: model answer, checks, repairs, API mismatches
+  rules.jsonl                    rule-made records, shown next to the model's
 index/
   laws.tsv
   terms.tsv
@@ -218,3 +221,58 @@ that both DuckDB builds support.
 
 On the web the tables are built from the export, so `units.label_ko`, `units.title`, `units.text` and
 `edges.surface` are NULL; queries over statute text (phrase filters) work only in the daemon.
+
+## 8. Provenance and lineage
+
+Everything here is optional: a tree without it is still `lawlean.export/v2`, and a reader then says "not recorded"
+(a sym record with an empty `model` is "unknown model", never a default). Nothing about human review is exported.
+
+`method` of an activity is `source` (the pinned corpus), `rule` (code of this project), `model` (a language model),
+`api` (the official law.go.kr API) or `unknown` (a file whose author is not recorded). A sym record's own `method` is
+`model` or `file` (read from a `*.sym.json` document). The activities `base_vocab` and `hand_lexicon` (word lists
+written in the repository, not by a pipeline run) also carry `file`, `commits`, `model` and `model_source`: the models
+named by git co-author trailers, which show who took part in the commit, not which words are whose; chains
+`vocab:base_vocab` and `vocab:hand_lexicon`. A value of `null` means the input runs do not record
+it. Exception: an activity that did not come from a run (`export`, `slots`, `lean`) has `run_id` null and the
+exporter commit.
+
+**Shared part, stored once.** `provenance.json` has `activities` (id -> `method, name, run_id, code_commit` and,
+for the model request, `model`, `prompt_files`, `prompt_hash`, `params`) and `chains` (record kind -> ordered
+activity ids; an id without an entry in `activities` is a step the data does not record). Kinds: `unit`, `ref`, `delegation`, `term`, `clause`, `sym`, `lean`, `rule` and
+`analysis:<kind>` for the kinds of notes and findings.
+
+**Per record**, the chain is completed by:
+
+| record | where |
+|---|---|
+| any unit | its uid; `meta.mst`, `meta.source` and the corpus pin |
+| reference, delegation | `via` (the rule of the parser); `api` (law.go.kr result; absent = not checked) |
+| defined term | `terms.tsv` `form`, `scope` |
+| norm, sanction, deeming | the lineage line of its article (`src` up to the article) |
+| symbol | `vocab.origin` |
+| Lean declaration | `lean/index.json` `fixes`; `meta.lean_check`; the lineage line of its article (`lean_omitted`) |
+
+`lineage.jsonl` (one line per article, sorted by article uid): `article`; for a model answer `model, round,
+custom_id, batch, message, submitted, in_tok, out_tok, stop, mapped` (how the answer was assigned to the article:
+`confirmed`, `index`, `evidence`), `tries, answers, request_errors`; `accepted_by` (`validator` as answered, or
+`recheck` with the autofix parser; absent = not accepted), `first_ok`, `vocab_dropped` (declarations of the answer
+the code removed), `code_skipped` (slots the code turned into skips); `gate` (`result, checks, detail,
+mapping_suspect`); `grounding` (`[slot, field, term, where]` of terms not found in the text; `[]` = checked, none);
+`citations` (`missing_in_sym`, `only_in_sym`); `rule_fill` (a rule fill of the answer exists in the extract run; the
+shown record does not include it); `api_only` (`[law, article, class]` cited according to law.go.kr and not in the
+graph); `lean_omitted`.
+
+`rules.jsonl`: `type` (`sanction`, `mutatis`, `deeming_official`, `delegation`, `admrule_delegation`,
+`sanction_difference`), `rule` (name/version), `unit`, the values the rule decided (`status`, `why`, `amounts`,
+`targets`, `breach`, …) and for a difference `rule_value` / `model_value`. Statute text is not carried: sentences and
+phrases are `[start, end)` in the unit text (`span`, `who_span`, …).
+
+**Inputs.** Besides the enumerate, graph, clauses, analysis and sym runs, `--run` takes (all optional) a gate run
+(lawlean-ml), a `verify-refs` run, a `lawgo-network` run, an `extract_rules` run, a `sym_lean_compile` run,
+`q2_grounding` and `q2_citations` runs. The gate run must have been made from the same `answers.jsonl`.
+
+**Not recorded by the current runs** (shown as such): the prompt text or hash and the request parameters
+(max_tokens, temperature, effort, thinking) of the message batches, and the commit that sent them; which validator
+repair applied to an accepted answer at recheck (only run totals); which batch an answer came from when two share
+`custom_id` and size; a compile result of the exported Lean files; the run id of analyses made outside a
+`lawlean.run/v1` directory.
