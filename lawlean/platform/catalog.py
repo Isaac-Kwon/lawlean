@@ -224,12 +224,12 @@ def build(cfg: Config, explicit: list[str] | None = None, with_closure: bool = T
 
 # ---------- queries ----------
 
-def connect(cfg: Config) -> duckdb.DuckDBPyConnection:
+def connect(cfg: Config, limits: dict | None = None) -> duckdb.DuckDBPyConnection:
     """Read-only, no file or network access, and the setting cannot be turned back on."""
     p = db_path(cfg)
     if not p.is_file():
         raise CatalogError("no catalog; run `lawlean-cli index build`")
-    con = duckdb.connect(str(p), read_only=True, config={"enable_external_access": False})
+    con = duckdb.connect(str(p), read_only=True, config={"enable_external_access": False, **(limits or {})})
     con.execute("SET lock_configuration = true")
     return con
 

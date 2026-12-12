@@ -197,13 +197,11 @@ def required_corpora(stage: stages.Stage, params: dict, sources) -> set[str]:
 
 # ---------- execution ----------
 
-def execute(cfg: Config, stage_id: str, params: dict | None = None, input_runs: list[str] | None = None,
-            laws: list[str] | None = None, confirm_llm: bool = False, echo=None) -> runs.Run:
-    """Run a stage now. Raises before creating a run for bad params, missing inputs or a pin mismatch."""
+def prepare(cfg: Config, stage_id: str, params: dict | None = None, input_runs: list[str] | None = None,
+            laws: list[str] | None = None) -> runs.Run:
+    """Check params, inputs and pins and create a `queued` run. Nothing is created when a check fails."""
     stage = stages.get(stage_id)
     laws = list(laws or [])
-    if stage.resource_class == "llm" and not confirm_llm:
-        raise StageError(f"{stage.id} calls a model and can cost money; pass --yes to run it")
     params = effective_params(cfg, stage, params or {}, laws)
     store = runs.Store(cfg.out, cfg.workspace)
     sources = resolve_inputs(store, stage, list(input_runs or []))
@@ -221,25 +219,67 @@ def execute(cfg: Config, stage_id: str, params: dict | None = None, input_runs: 
               "parent_runs": sorted({r.id for r, _ in sources})}
     if scope_laws:
         fields["scope"] = {"laws": scope_laws if isinstance(scope_laws, list) else [scope_laws]}
-    run = runs.create(cfg.out, stage.id, stage.version, **fields)
+    return runs.create(cfg.out, stage.id, stage.version, **fields)
+
+
+def _sources(store: runs.Store, run: runs.Run) -> list[tuple[runs.Run, dict]]:
+    """The input (run, output entry) pairs a queued or interrupted run recorded."""
+    found: dict[str, runs.Run] = {}
+    out = []
+    for i in run.m["inputs"]:
+        if i["type"] != "run":
+            continue
+        if i["run_id"] not in found:
+            found[i["run_id"]] = store.get(i["run_id"])
+        src = found[i["run_id"]]
+        entry = next((o for o in src.outputs(i["artifact"]) if o["path"] == i["file"]), None)
+        if entry is None or entry["sha256"] != i["sha256"]:
+            raise StageError(f"input {i['file']} of run {src.id} changed since this run was created")
+        out.append((src, entry))
+    return out
+
+
+def run_prepared(cfg: Config, run: runs.Run, echo=None) -> runs.Run:
+    """Execute (or resume) a prepared run while holding its lock."""
+    stage = stages.get(run.stage)
     lock = runs.Lock(run.dir / ".lock")
     if not lock.acquire():
         raise StageError(f"{run.id} is locked by another process")
     try:
-        _run_locked(cfg, store, stage, run, params, sources, echo)
+        run = runs.read(run.dir / "manifest.json", cfg.workspace)       # the state under the lock
+        store = runs.Store(cfg.out, cfg.workspace)
+        try:
+            pins.verify(cfg, {p["name"] for p in run.m["corpus"]["pins"]})
+            sources = _sources(store, run)
+        except (pins.PinError, StageError, runs.RunError) as e:
+            run.set_status("failed", {"message": str(e)[:2000]})
+            return run
+        _run_locked(cfg, store, stage, run, dict(run.m["params"]), sources, echo)
     finally:
         lock.release()
     return run
+
+
+def execute(cfg: Config, stage_id: str, params: dict | None = None, input_runs: list[str] | None = None,
+            laws: list[str] | None = None, confirm_llm: bool = False, echo=None) -> runs.Run:
+    """Run a stage now. Raises before creating a run for bad params, missing inputs or a pin mismatch."""
+    stage = stages.get(stage_id)
+    if stage.resource_class == "llm" and not confirm_llm:
+        raise StageError(f"{stage.id} calls a model and can cost money; pass --yes to run it")
+    return run_prepared(cfg, prepare(cfg, stage_id, params, input_runs, laws), echo)
 
 
 def _run_locked(cfg, store, stage, run, params, sources, echo) -> None:
     work = run.dir / "work"
     log_path = run.dir / "logs" / "stage.log"
     invocation = {"started_at": runs.now(), "commit": run.m["code"]["commit"], "dirty": run.m["code"]["dirty"]}
-    run.m["invocations"] = [invocation]
+    run.m.setdefault("invocations", []).append(invocation)
     run.set_status("running")
     code: int | None = None
     try:
+        if not stage.keeps_work and work.exists():
+            shutil.rmtree(work)       # a rule stage starts over; an LLM stage continues from its partial answers
+        _reclaim(stage, run.dir, work)
         work.mkdir(exist_ok=True)
         for src, o in sources:
             dst = o["path"].rstrip("/")
@@ -301,6 +341,29 @@ def _spawn(stage, argv, env, work: Path, log_path: Path, echo) -> int:
                 p.wait()
 
 
+def _dest(name: str) -> str:
+    """Place of a work file in the run directory: sym_run/run/x -> x (the producer's run root)."""
+    return name[len(stages.SYM) + 1:] if name.startswith(stages.SYM + "/") else name
+
+
+def _reclaim(stage: stages.Stage, run_dir: Path, work: Path) -> None:
+    """An invocation stopped while collecting may have moved some outputs out of the work directory. A stage
+    that continues gets them back (they hold paid answers); any other stage starts over without them."""
+    for o in stage.outputs:
+        for rel in o.paths():
+            name = rel.rstrip("/")
+            moved = run_dir / _dest(name)
+            if not moved.exists():
+                continue
+            if stage.keeps_work and not (work / name).exists():
+                (work / name).parent.mkdir(parents=True, exist_ok=True)
+                os.replace(moved, work / name)
+            elif moved.is_dir():
+                shutil.rmtree(moved)
+            else:
+                moved.unlink()
+
+
 def _collect(stage: stages.Stage, run: runs.Run, work: Path) -> list[str]:
     """Move declared outputs to the run root and describe them. Returns the missing required paths."""
     outputs, missing = [], []
@@ -312,8 +375,7 @@ def _collect(stage: stages.Stage, run: runs.Run, work: Path) -> list[str]:
                 if not o.optional:
                     missing.append(rel)
                 continue
-            # sym_run/run/x -> x (the producer's run root); sym_run/ (compare) stays
-            dest = name[len(stages.SYM) + 1:] if name.startswith(stages.SYM + "/") else name
+            dest = _dest(name)
             (run.dir / dest).parent.mkdir(parents=True, exist_ok=True)
             os.replace(src, run.dir / dest)
             outputs.append(runs.describe(run.dir / dest, dest, o.artifact))

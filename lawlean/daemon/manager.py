@@ -1,0 +1,400 @@
+"""The job manager: submit, schedule under the resource balancer, watch workers, recover after a restart."""
+from __future__ import annotations
+
+import os
+import sys
+import threading
+import time
+from collections import Counter
+
+import psutil
+
+from lawlean.platform import config, executor, pins, presets, runs, stages
+
+from .events import Hub
+from .proc import Tree
+from .queue import Queue
+
+TICK = 0.3
+ACTIVE = ("queued", "running", "waiting_external")
+
+
+class ApiError(Exception):
+    def __init__(self, code: str, message: str, http: int = 400, details=None):
+        super().__init__(message)
+        self.code, self.message, self.http, self.details = code, message, http, details
+
+
+def as_api_error(e: Exception) -> ApiError:
+    msg = str(e.args[0] if isinstance(e, KeyError) and e.args else e)
+    if isinstance(e, pins.PinError):
+        return ApiError("pin_mismatch", msg, 409)
+    if msg.startswith("missing_input"):
+        return ApiError("missing_input", msg, 409)
+    if msg.startswith("bad params") or isinstance(e, presets.PresetError):
+        return ApiError("invalid_params", msg)
+    if isinstance(e, KeyError) or msg.startswith("no run matches"):
+        return ApiError("not_found", msg, 404)
+    return ApiError("bad_request", msg)
+
+
+class Limits:
+    """Balancer settings: [daemon] of the config files."""
+
+    def __init__(self, doc: dict):
+        cpus = os.cpu_count() or 2
+        self.classes = {"cpu": max(1, cpus // 2), "io": 4, "llm": 4, "lean": 1, **doc.get("limits", {})}
+        self.per_endpoint = int(doc.get("llm_per_endpoint", 1))       # one job already sends `workers` requests
+        self.endpoints = dict(doc.get("endpoints", {}))
+        self.cpu_cap = float(doc.get("cpu_percent", 90))
+        self.mem_cap = float(doc.get("mem_percent", 90))
+
+    def endpoint(self, name: str) -> int:
+        return int(self.endpoints.get(name, self.per_endpoint))
+
+
+def llm_endpoint(stage: stages.Stage, params: dict) -> tuple[str, bool]:
+    """(endpoint key, is an Anthropic batch upload) of a job."""
+    if stage.resource_class != "llm":
+        return "", False
+    backend = params.get("backend") or ("pool" if os.environ.get("LAWLEAN_BACKENDS")
+                                        else (os.environ.get("LAWLEAN_BACKEND") or "ollama").lower())
+    return backend, backend == "anthropic" and stage.id == "13_sym_run" and not params.get("sync")
+
+
+class Manager:
+    def __init__(self, cfg: config.Config, hub: Hub | None = None, worker_argv: list[str] | None = None):
+        self.cfg, self.hub = cfg, hub or Hub()
+        self.worker_argv = worker_argv or [sys.executable, "-m", "lawlean.daemon.worker"]
+        self.limits = Limits(cfg.daemon)
+        self.store = runs.Store(cfg.out, cfg.workspace)
+        self.queue = Queue(cfg.out / "jobs.sqlite")
+        self.lock = threading.RLock()
+        self.procs: dict[str, Tree] = {}
+        self.state: dict[str, dict] = {}         # job_id -> log offset, progress
+        self.wake = threading.Event()
+        self.stopping = False
+        self.thread: threading.Thread | None = None
+        self.current = self.pointers()
+        self._resources_at = 0.0
+        psutil.cpu_percent(None)
+
+    # ---------- views ----------
+
+    def run_of(self, job: dict) -> runs.Run | None:
+        return runs.read(self.cfg.out / "runs" / job["run_id"] / "manifest.json", self.cfg.workspace)
+
+    def view(self, job: dict) -> dict:
+        out = {k: job[k] for k in ("job_id", "stage", "status", "resource_class", "priority", "run_id",
+                                   "base_run", "created_at", "started_at", "ended_at", "error")}
+        out["params"] = job["params"] or {}
+        if job["scope"]:
+            out["scope"] = job["scope"]
+        progress = self.state.get(job["job_id"], {}).get("progress")
+        if progress:
+            out["progress"] = progress
+        return out
+
+    def job(self, job_id: str) -> dict:
+        job = self.queue.get(job_id)
+        if not job:
+            raise ApiError("not_found", f"no job {job_id}", 404)
+        return job
+
+    def resources(self) -> dict:
+        running = Counter(j["resource_class"] for j in self.queue.with_status("running"))
+        return {"cpu_percent": psutil.cpu_percent(None), "mem_percent": psutil.virtual_memory().percent,
+                "classes": {k: {"running": running[k], "limit": int(v)} for k, v in self.limits.classes.items()}}
+
+    def summary(self, run: runs.Run) -> dict:
+        cur = self.store.pointer(run.stage)
+        out = {"run_id": run.id, "stage": run.stage, "status": run.status, "origin": run.m["origin"],
+               "created_at": run.m["created_at"], "ended_at": run.m.get("ended_at"),
+               "current": cur.is_file() and cur.read_text(encoding="utf-8").strip() == run.id,
+               "model": (run.m.get("model") or {}).get("name")}
+        if run.m.get("counts"):
+            out["counts"] = run.m["counts"]
+        return out
+
+    # ---------- submit, cancel, resume ----------
+
+    def submit(self, req: dict, idem_key: str | None = None) -> tuple[dict, bool]:
+        """-> (job, created). Problems with params, inputs or pins are reported and no run is created."""
+        with self.lock:
+            if self.stopping:
+                raise ApiError("conflict", "the daemon is shutting down", 409)
+            body = runs.dumps(req)
+            if idem_key:
+                old = self.queue.by_key(idem_key)
+                if old:
+                    if old["request"] != body:
+                        raise ApiError("conflict", "Idempotency-Key was used for another request", 409)
+                    return self.view(old), False
+            try:
+                stage = stages.get(req["stage"])
+                params = presets.load(self.cfg, req["preset"], stage.id) if req.get("preset") else {}
+                params.update(req.get("params") or {})
+                run = self.prepare(stage, params, req)
+            except ApiError:
+                raise
+            except Exception as e:  # noqa: BLE001
+                raise as_api_error(e) from None
+            endpoint, batch = llm_endpoint(stage, run.m["params"])
+            job_id = self.queue.add(run_id=run.id, stage=stage.id, status="queued",
+                                    resource_class=stage.resource_class, priority=int(req.get("priority") or 0),
+                                    created_at=run.m["created_at"], params=run.m["params"], scope=run.m.get("scope"),
+                                    base_run=run.m.get("base_run"), idem_key=idem_key, request=body,
+                                    endpoint=endpoint, batch=int(batch))
+            job = self.view(self.queue.get(job_id))
+            self.hub.publish("job.queued", job, job_id)
+        self.wake.set()
+        return job, True
+
+    def prepare(self, stage: stages.Stage, params: dict, req: dict) -> runs.Run:
+        for artifact, run_id in (req.get("inputs") or {}).items():
+            if not self.store.get(run_id).outputs(artifact):
+                raise ApiError("missing_input", f"run {run_id} has no {artifact}", 409)
+        input_runs = list(dict.fromkeys((req.get("inputs") or {}).values()))
+        scope = req.get("scope") or {}
+        if req.get("base_run") or scope.get("articles"):
+            raise ApiError("invalid_params", f"{stage.id} does not take base_run or an article scope")
+        return executor.prepare(self.cfg, stage.id, params, input_runs, scope.get("laws"))
+
+    def cancel(self, job_id: str) -> dict:
+        with self.lock:
+            job = self.job(job_id)
+            if job["status"] not in ("queued", "running", "waiting_external", "interrupted"):
+                raise ApiError("conflict", f"job is {job['status']}", 409)
+            tree = self.procs.pop(job_id, None)
+            if tree:
+                tree.kill()
+                tree.close()
+            run = self._locked_run(job)
+            status = run.status if run else "cancelled"
+            if run and status in ("queued", "running", "waiting_external", "interrupted"):
+                run.set_status("cancelled")
+                status = "cancelled"
+            self._finish(job, status, run)
+            return self.view(self.queue.get(job_id))
+
+    def resume(self, job_id: str) -> dict:
+        with self.lock:
+            job = self.job(job_id)
+            if job["status"] not in ("interrupted", "waiting_external", "failed"):
+                raise ApiError("conflict", f"job is {job['status']}", 409)
+            if not stages.get(job["stage"]).resumable:
+                raise ApiError("conflict", f"{job['stage']} is not resumable", 409)
+            self._requeue(job)
+            job = self.view(self.queue.get(job_id))
+            self.hub.publish("job.queued", job, job_id)
+        self.wake.set()
+        return job
+
+    def _requeue(self, job: dict) -> None:
+        run = self.run_of(job)
+        if run is None:
+            raise ApiError("not_found", f"run {job['run_id']} is gone", 404)
+        if run.status in ("interrupted", "failed"):
+            run.set_status("queued")
+        self.queue.update(job["job_id"], status="queued", ended_at=None, error=None)
+
+    def _locked_run(self, job: dict) -> runs.Run | None:
+        """The run's manifest once no process holds its lock (a killed process releases it at once)."""
+        lock = runs.Lock(self.cfg.out / "runs" / job["run_id"] / ".lock")
+        for _ in range(50):
+            if lock.acquire():
+                lock.release()
+                break
+            time.sleep(0.1)
+        else:
+            raise ApiError("conflict", f"run {job['run_id']} is in use by another process", 409)
+        return self.run_of(job)
+
+    # ---------- recovery and shutdown ----------
+
+    def recover(self) -> None:
+        """After a restart: running jobs are interrupted; those of resumable stages are queued again."""
+        with self.lock:
+            for job in self.queue.with_status("running", "interrupted"):
+                try:
+                    run = self._locked_run(job)
+                    if run is None:
+                        self._finish(job, "failed", None, "the run directory is gone")
+                        continue
+                    if run.status == "running":
+                        run.set_status("interrupted")
+                    if run.status in ("succeeded", "failed", "cancelled", "waiting_external"):
+                        self._finish(job, run.status, run)
+                    elif stages.get(job["stage"]).resumable:
+                        self._requeue(job)
+                    else:
+                        self.queue.update(job["job_id"], status=run.status)
+                except (ApiError, runs.RunError, KeyError, OSError) as e:
+                    print(f"recovery of {job['job_id']} failed: {e}", file=sys.stderr)
+
+    def start(self) -> None:
+        self.recover()
+        self.thread = threading.Thread(target=self._loop, name="scheduler", daemon=True)
+        self.thread.start()
+
+    def stop(self) -> None:
+        with self.lock:
+            self.stopping = True
+        self.wake.set()
+        if self.thread:
+            self.thread.join(timeout=10)
+        with self.lock:
+            for job_id, tree in list(self.procs.items()):
+                tree.kill()
+                tree.close()
+                job = self.queue.get(job_id)
+                try:
+                    run = self._locked_run(job)
+                    if run.status == "running":
+                        run.set_status("interrupted")
+                    self.queue.update(job_id, status=run.status)
+                except (ApiError, runs.RunError, OSError) as e:
+                    print(f"could not interrupt {job['run_id']}: {e}", file=sys.stderr)
+            self.procs.clear()
+            self.queue.close()
+
+    # ---------- scheduling ----------
+
+    def _loop(self) -> None:
+        while not self.stopping:
+            try:
+                self.tick()
+            except Exception as e:  # noqa: BLE001  (the scheduler must not die)
+                print(f"scheduler: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
+            self.wake.wait(TICK)
+            self.wake.clear()
+
+    def tick(self) -> None:
+        with self.lock:
+            if self.stopping:
+                return
+            self._watch()
+            self._schedule()
+            pointers = self.pointers()
+            for stage_id, run_id in pointers.items():
+                if self.current.get(stage_id) != run_id:
+                    self.hub.publish("current.changed", {"stage": stage_id, "run_id": run_id})
+            self.current = pointers
+            if self.procs and time.monotonic() - self._resources_at > 5:
+                self._resources_at = time.monotonic()
+                self.hub.publish("resources", self.resources())
+
+    def pointers(self) -> dict[str, str]:
+        out = {}
+        for p in sorted((self.cfg.out / "current").glob("*.txt")):
+            try:
+                out[p.stem] = p.read_text(encoding="utf-8").strip()
+            except OSError:
+                pass
+        return out
+
+    def _may_start(self, job: dict, running: list[dict]) -> bool:
+        cls = job["resource_class"]
+        if sum(r["resource_class"] == cls for r in running) >= self.limits.classes[cls]:
+            return False
+        if job["endpoint"] and sum(r["endpoint"] == job["endpoint"] for r in running) >= \
+                self.limits.endpoint(job["endpoint"]):
+            return False
+        if job["batch"] and any(r["batch"] for r in running):      # Anthropic batch uploads: one at a time
+            return False
+        # machine caps: a loaded machine gets no second job
+        return not running or (psutil.cpu_percent(None) <= self.limits.cpu_cap
+                               and psutil.virtual_memory().percent <= self.limits.mem_cap)
+
+    def _schedule(self) -> None:
+        running = self.queue.with_status("running")
+        for job in self.queue.with_status("queued"):
+            if self._may_start(job, running):
+                self._spawn(job)
+                running.append(job)
+
+    def _env(self) -> dict:
+        root = str(config.repo_root())
+        path = os.environ.get("PYTHONPATH")
+        return {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8",
+                "LAWLEAN_WORKSPACE": str(self.cfg.workspace), "LAWLEAN_OUT": str(self.cfg.out),
+                "LAWLEAN_DATA": str(self.cfg.data), "LAWLEAN_REPO": root,
+                "PYTHONPATH": root + (os.pathsep + path if path else "")}
+
+    def _spawn(self, job: dict) -> None:
+        job_id = job["job_id"]
+        log = self.cfg.out / "runs" / job["run_id"] / "logs" / "worker.log"
+        stage_log = log.with_name("stage.log")
+        self.state[job_id] = {"offset": stage_log.stat().st_size if stage_log.is_file() else 0}
+        try:
+            with log.open("ab") as fh:
+                self.procs[job_id] = Tree([*self.worker_argv, job["run_id"]], config.repo_root(), self._env(), fh)
+        except OSError as e:
+            run = self.run_of(job)
+            if run and run.status == "queued":
+                run.set_status("failed", {"message": f"cannot start the worker: {e}"})
+            self._finish(job, "failed", run)
+            return
+        self.queue.update(job_id, status="running", started_at=runs.now(), ended_at=None, error=None)
+        self.hub.publish("job.started", self.view(self.queue.get(job_id)), job_id)
+
+    # ---------- watching ----------
+
+    def _watch(self) -> None:
+        for job_id, tree in list(self.procs.items()):
+            job = self.queue.get(job_id)
+            code = tree.poll()
+            self._tail(job)
+            if code is None:
+                continue
+            del self.procs[job_id]
+            tree.close()
+            run = self._locked_run(job)
+            if run and run.status in ("queued", "running"):       # the worker died without saying why
+                run.set_status("failed", {"message": f"worker exited with {code}", "log": "logs/worker.log"})
+            self._finish(job, run.status if run else "failed", run)
+
+    def _finish(self, job: dict, status: str, run: runs.Run | None, error: str | None = None) -> None:
+        job_id = job["job_id"]
+        if run:
+            error = (run.m.get("error") or {}).get("message")
+        self.queue.update(job_id, status=status, ended_at=(run.m.get("ended_at") if run else None) or runs.now(),
+                          error=error)
+        view = self.view(self.queue.get(job_id))
+        if "progress" in view:
+            self.hub.publish("job.progress", view["progress"], job_id)     # the last value always goes out
+        if status not in ACTIVE:
+            self.hub.publish("job.finished", view, job_id)
+        if run:
+            self.hub.publish("run.updated", self.summary(run), job_id)
+        self.state.pop(job_id, None)
+
+    def _tail(self, job: dict) -> None:
+        """New lines of the stage log become job.log events; progress comes from them and the work files."""
+        job_id = job["job_id"]
+        st = self.state.setdefault(job_id, {"offset": 0})
+        run_dir = self.cfg.out / "runs" / job["run_id"]
+        log = run_dir / "logs" / "stage.log"
+        lines: list[str] = []
+        if log.is_file() and log.stat().st_size > st["offset"]:
+            with log.open("rb") as fh:
+                fh.seek(st["offset"])
+                chunk = fh.read(256 * 1024)
+            end = chunk.rfind(b"\n") + 1
+            if end:
+                st["offset"] += end
+                text = chunk[:end].decode("utf-8", "replace").replace("\r", "\n")
+                lines = [x for x in text.split("\n") if x.strip()]
+        for line in lines[-20:]:
+            self.hub.publish("job.log", {"line": line[:2000], "stream": "stdout"}, job_id)
+        progress = self.measure(job, run_dir, st) or {"done": 0, "total": None}
+        note = lines[-1][:200] if lines else st.get("progress", {}).get("note")
+        if note:
+            progress["note"] = note
+        if progress != st.get("progress"):
+            st["progress"] = progress
+            self.hub.publish("job.progress", progress, job_id)
+
+    def measure(self, job: dict, run_dir, state: dict) -> dict | None:
+        """done/total of a running job, when its stage leaves something countable."""
+        return None

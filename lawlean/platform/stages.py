@@ -85,6 +85,11 @@ class Stage:
     version: int = 1
     copy_inputs: bool = False                    # the script rewrites an input file: never hard link
 
+    @property
+    def keeps_work(self) -> bool:
+        """The script skips finished work, so a second invocation must find its work directory."""
+        return self.resource_class == "llm"
+
     def schema(self) -> dict:
         s = {"type": "object", "properties": self.params, "additionalProperties": False}
         if self.required_params:
@@ -277,6 +282,12 @@ STAGES: list[Stage] = [
                   "format": enum("md", "json", "dot", "lean", default="md"), "forward": BOOL, "through_laws": BOOL},
           required_params=("query",)),
 ]
+
+# A rule or lean stage starts over in a fresh work directory, so invoking it again is safe and the daemon may
+# re-queue it after a restart (daemon-api.md §4).
+for _s in STAGES:
+    if _s.resource_class in ("cpu", "lean"):
+        _s.resumable = True
 
 BY_ID = {s.id: s for s in STAGES}
 
