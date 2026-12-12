@@ -111,7 +111,7 @@ def main() -> None:
     rank: dict[str, tuple] = {}
     collisions: dict[str, list[str]] = defaultdict(list)
     for l in sorted(laws, key=lambda x: (x["status"] == "시행", ld.promulgated(x["uid"]), x["n_articles"])):
-        for nm in {l["title_norm"], normalize_title(l.get("original_title") or l["title"])}:
+        for nm in dict.fromkeys((l["title_norm"], normalize_title(l.get("original_title") or l["title"]))):
             if nm in rank:
                 collisions[nm].append(l["uid"])
             name_index[nm] = l["law_id"]
@@ -250,7 +250,7 @@ def main() -> None:
             n = 0
             order = {u: i for i, (u, _, _) in enumerate(unit_texts)}
             for uid, art_uid, text in unit_texts:
-                found = {m.group(0) for m in pat.finditer(text)}
+                found = dict.fromkeys(m.group(0) for m in pat.finditer(text))  # text order, not set order
                 for term in found:
                     t = law_terms[term]
                     if t["defined_in"] == uid:
@@ -268,7 +268,7 @@ def main() -> None:
             law_deps[l["uid"]].add(l["parent_uid"])
             law_edge_count[(l["uid"], l["parent_uid"], "subordinate_of")] += 1
 
-        order = dependency_order(art_uids, art_deps)
+        order = dependency_order(art_uids, {k: sorted(v) for k, v in art_deps.items()})  # sets: hash order
         (out / "article_order" / f"{l['uid']}.json").write_text(json.dumps(
             {"law": l["uid"], "title": l["title"], "order": order,
              "cycles": [c for c in order if len(c) > 1]}, ensure_ascii=False), encoding="utf-8")
@@ -287,7 +287,7 @@ def main() -> None:
         for (a, b, t), c in sorted(law_edge_count.items()):
             w.writerow([a, b, t, c])
 
-    order = dependency_order([l["uid"] for l in laws], law_deps)
+    order = dependency_order([l["uid"] for l in laws], {k: sorted(v) for k, v in law_deps.items()})
     (out / "law_order.json").write_text(json.dumps({
         "order": [[(u, by_uid[u]["title"]) for u in comp] for comp in order],
         "cycles": [[by_uid[u]["title"] for u in comp] for comp in order if len(comp) > 1],

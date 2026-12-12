@@ -84,7 +84,6 @@ def main() -> None:
                 claims.add(uid)
     dee_f.close(); per_f.close()
     if args.repo:  # 원문의 [… 헌법재판소에서 위헌 결정된 …] 주석 → 조 단위
-        import re
         head = re.compile(r"^#{2,6}\s*제(\d+)조(?:의(\d+))?")
         for uid, l in log.track(list(laws.items()), desc="위헌 표시"):
             f = args.repo / l["file"]
