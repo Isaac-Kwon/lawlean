@@ -38,6 +38,7 @@ sys.path.insert(0, str(ROOT))
 from lawlean import evalmetrics as em  # noqa: E402
 from lawlean import log  # noqa: E402
 from lawlean import runlog  # noqa: E402
+from lawlean.llmops.policy import bench_worker_spec  # noqa: E402
 from lawlean.ollama import Ollama, OllamaError, ctx_bucket, est_tokens, output_reserve  # noqa: E402
 from lawlean.pool import make_client  # noqa: E402
 from lawlean.store import Store  # noqa: E402
@@ -146,6 +147,7 @@ def main() -> None:
 
     client = make_client(args.host, args.model, backend=args.backend, max_tokens=args.max_tokens, backends=args.backends)
     args.workers = args.workers or (str(client.workers) if getattr(client, "workers", 0) else "1,2,4,8")
+    args.workers = bench_worker_spec(client, args.workers)
     runlog.start(args.out / "bench" / "runlog", "bench", client, args)   # usage log, cumulative over bench runs
     runlog.set_context(task=args.task)
     try:
