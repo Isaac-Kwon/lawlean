@@ -5,10 +5,13 @@ import argparse
 import importlib
 import json
 import sys
+import time
 from importlib import metadata
 from pathlib import Path
 
-from lawlean.platform import config, executor, legacy, pins, presets, runs, stages
+import duckdb
+
+from lawlean.platform import catalog, closure_index, config, executor, legacy, pins, presets, runs, stages
 
 
 def version() -> str:
@@ -176,6 +179,64 @@ def cmd_legacy_import(cfg, a) -> int:
     return 0
 
 
+def cmd_index_build(cfg, a) -> int:
+    p = catalog.build(cfg, a.run, with_closure=not a.no_closure, say=lambda line: print(line, file=sys.stderr))
+    print(p)
+    return 0
+
+
+def emit(cols: list[str], rows: list[tuple], as_json: bool) -> None:
+    if as_json:
+        print(json.dumps([dict(zip(cols, r)) for r in rows], ensure_ascii=False, default=str, indent=1))
+        return
+    clean = lambda v: "" if v is None else str(v).replace("\t", " ").replace("\n", " ")  # noqa: E731
+    print("\t".join(cols))
+    for r in rows:
+        print("\t".join(clean(v) for v in r))
+
+
+def _run_query(cfg, a, sql: str, params: list) -> int:
+    con = catalog.connect(cfg)
+    try:
+        t0 = time.perf_counter()
+        cols, rows, truncated = catalog.query(con, sql, params, a.limit)
+        ms = (time.perf_counter() - t0) * 1000
+    finally:
+        con.close()
+    emit(cols, rows, a.json)
+    print(f"{len(rows)} rows{' (truncated)' if truncated else ''} in {ms:.0f} ms", file=sys.stderr)
+    return 0
+
+
+def cmd_query(cfg, a) -> int:
+    return _run_query(cfg, a, a.sql, a.param)
+
+
+def cmd_search(cfg, a) -> int:
+    sql, params = catalog.search_sql(a.include, a.exclude, a.norm_kind, a.law)
+    if a.count:
+        sql = f"SELECT count(*) AS articles, count(DISTINCT law_uid) AS laws FROM ({sql})"
+    else:
+        sql += " ORDER BY article"
+    return _run_query(cfg, a, sql, params)
+
+
+def cmd_closure(cfg, a) -> int:
+    con = catalog.connect(cfg)
+    try:
+        t0 = time.perf_counter()
+        index = closure_index.ClosureIndex(con)
+        t1 = time.perf_counter()
+        found = index.query(a.item, a.depth, a.rels.split(",") if a.rels else None, a.include, a.exclude,
+                            a.forward, a.through_laws, a.limit, a.group)
+        t2 = time.perf_counter()
+    finally:
+        con.close()
+    emit(["node", "depth", "via"], [(n, d, f"{p[1]} {p[2]} {p[0]}" if p else "") for n, d, p in found], a.json)
+    print(f"{len(found)} nodes; load {t1 - t0:.1f} s, query {t2 - t1:.2f} s", file=sys.stderr)
+    return 0
+
+
 def export_hook(argv: list[str]) -> int:
     """`lawlean-cli export …` is implemented by lawlean.export.cli (main(argv) -> int) when present."""
     try:
@@ -243,6 +304,43 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--source", type=Path, help="default: <workspace>/lawlean/out")
     p.set_defaults(func=cmd_legacy_import)
 
+    s = sub.add_parser("index", help="analytic catalog").add_subparsers(dest="sub", required=True)
+    p = s.add_parser("build", help="rebuild out/index/lawlean.duckdb from runs")
+    p.add_argument("--run", action="append", default=[], help="prefer this run as a source")
+    p.add_argument("--no-closure", action="store_true", help="skip the closure index (faster)")
+    p.set_defaults(func=cmd_index_build)
+
+    def output_args(p, limit=1000):
+        p.add_argument("--limit", type=int, default=limit)
+        p.add_argument("--json", action="store_true")
+
+    p = sub.add_parser("query", help="one SELECT over the catalog")
+    p.add_argument("sql")
+    p.add_argument("--param", action="append", default=[], help="value for ? (repeatable)")
+    output_args(p)
+    p.set_defaults(func=cmd_query)
+
+    p = sub.add_parser("search", help="articles by phrases contained or excluded")
+    p.add_argument("--include", action="append", default=[])
+    p.add_argument("--exclude", action="append", default=[])
+    p.add_argument("--norm-kind", help="needs sym results in the catalog")
+    p.add_argument("--law", help="law uid")
+    p.add_argument("--count", action="store_true")
+    output_args(p)
+    p.set_defaults(func=cmd_search)
+
+    p = sub.add_parser("closure", help="everything linked to a term, unit, actor or act")
+    p.add_argument("item")
+    p.add_argument("--depth", type=int, default=3)
+    p.add_argument("--rels", help="comma-separated relations")
+    p.add_argument("--include", action="append", default=[])
+    p.add_argument("--exclude", action="append", default=[])
+    p.add_argument("--group")
+    p.add_argument("--forward", action="store_true")
+    p.add_argument("--through-laws", action="store_true")
+    output_args(p, 5000)
+    p.set_defaults(func=cmd_closure)
+
     sub.add_parser("config", help="show the effective configuration").set_defaults(func=cmd_config)
     sub.add_parser("export", help="publish data (lawlean.export.cli)")
     return ap
@@ -262,7 +360,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     try:
         return a.func(config.load(), a)
-    except (executor.StageError, pins.PinError, presets.PresetError, runs.RunError, KeyError,
+    except (catalog.CatalogError, duckdb.Error, executor.StageError, pins.PinError, presets.PresetError, runs.RunError, KeyError,
             FileNotFoundError, ValueError) as e:
         print(f"error: {e.args[0] if isinstance(e, KeyError) else e}", file=sys.stderr)
         return 1
