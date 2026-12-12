@@ -1,0 +1,2693 @@
+{
+ "law": "L011357",
+ "mst": 289415,
+ "corpus": {
+  "name": "legalize-kr",
+  "commit": "430ea6e88c58155121b8e0ea48b900a0a425aac3",
+  "file": "kr/개인정보보호법/법률.md"
+ },
+ "format": "pipa/README.md",
+ "vocab": [
+  {
+   "name": "정보",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a piece or body of information"
+  },
+  {
+   "name": "살아있음",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "the person is alive (not deceased)"
+  },
+  {
+   "name": "성명",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a name of a person"
+  },
+  {
+   "name": "주민등록번호",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a resident registration number"
+  },
+  {
+   "name": "영상",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "an image or video"
+  },
+  {
+   "name": "추가정보",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "additional information needed to restore a pseudonymised record"
+  },
+  {
+   "name": "알아봄",
+   "kind": "rel",
+   "arity": 2,
+   "gloss": "through m, the individual p can be identified (\"…을 통하여 개인을 알아볼 수 있는\")"
+  },
+  {
+   "name": "담김",
+   "kind": "rel",
+   "arity": 2,
+   "gloss": "element m is contained in information i"
+  },
+  {
+   "name": "결합",
+   "kind": "rel",
+   "arity": 3,
+   "gloss": "k is the result of combining i with j"
+  },
+  {
+   "name": "입수가능성",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "the availability of other information (제2조제1호나목 제2문)"
+  },
+  {
+   "name": "시간",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "time needed"
+  },
+  {
+   "name": "비용",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "cost needed"
+  },
+  {
+   "name": "기술",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "technology, technique"
+  },
+  {
+   "name": "주체",
+   "kind": "rel",
+   "arity": 2,
+   "gloss": "y is the person the information i is about (\"그 정보의 주체\")"
+  },
+  {
+   "name": "일부",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a part"
+  },
+  {
+   "name": "전부",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "the whole"
+  },
+  {
+   "name": "원래상태",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "the original state (before pseudonymisation)"
+  },
+  {
+   "name": "집합물",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a collection (集合物)"
+  },
+  {
+   "name": "규칙",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a rule (a fixed ordering rule)"
+  },
+  {
+   "name": "업무",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a task, business, function"
+  },
+  {
+   "name": "단체",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "an association or organisation"
+  },
+  {
+   "name": "개인",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "an individual (natural person), as the Act lists it next to 법인 and 단체"
+  },
+  {
+   "name": "아동",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a child"
+  },
+  {
+   "name": "기기",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a device"
+  },
+  {
+   "name": "장치",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "an apparatus"
+  },
+  {
+   "name": "공간",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a space, a place where a device is set up"
+  },
+  {
+   "name": "사물",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a thing (as filmed)"
+  },
+  {
+   "name": "신체",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "the body (of a person)"
+  },
+  {
+   "name": "물체",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a movable object"
+  },
+  {
+   "name": "유무선망",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a wired or wireless network"
+  },
+  {
+   "name": "연구",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "research"
+  },
+  {
+   "name": "기술개발",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "development of technology"
+  },
+  {
+   "name": "실증",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "demonstration, field testing"
+  },
+  {
+   "name": "기초연구",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "basic research"
+  },
+  {
+   "name": "응용연구",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "applied research"
+  },
+  {
+   "name": "민간투자연구",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "privately funded research"
+  },
+  {
+   "name": "과학적방법",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a scientific method"
+  },
+  {
+   "name": "이동가능",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "x can be moved"
+  },
+  {
+   "name": "이법",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "l is this Act (개인정보 보호법)"
+  },
+  {
+   "name": "관계법령",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "l is a related statute or regulation (관계 법령)"
+  },
+  {
+   "name": "규정",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a provision of a statute"
+  },
+  {
+   "name": "열람청구권",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "the right to request inspection (제35조)"
+  },
+  {
+   "name": "정책",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a policy"
+  },
+  {
+   "name": "방침",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a policy document (처리 방침)"
+  },
+  {
+   "name": "제도",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "an institution, a system of rules"
+  },
+  {
+   "name": "중앙선거관리위원회",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "the National Election Commission"
+  },
+  {
+   "name": "행정사무",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "administrative affairs"
+  },
+  {
+   "name": "중앙행정기관",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a central administrative agency"
+  },
+  {
+   "name": "국가기관",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a state organ"
+  },
+  {
+   "name": "소속",
+   "kind": "rel",
+   "arity": 2,
+   "gloss": "a belongs to b (소속 기관)"
+  },
+  {
+   "name": "대통령령공공기관",
+   "kind": "deleg",
+   "arity": 1,
+   "gloss": "",
+   "units": [
+    "L011357.A2.I6.S2"
+   ],
+   "instrument": "대통령령",
+   "what": "그 밖의 국가기관 및 공공단체 중 대통령령으로 정하는 기관"
+  },
+  {
+   "name": "대통령령고정형기기",
+   "kind": "deleg",
+   "arity": 1,
+   "gloss": "",
+   "units": [
+    "L011357.A2.I7"
+   ],
+   "instrument": "대통령령",
+   "what": "대통령령으로 정하는 장치 (고정형 영상정보처리기기)"
+  },
+  {
+   "name": "대통령령이동형기기",
+   "kind": "deleg",
+   "arity": 1,
+   "gloss": "",
+   "units": [
+    "L011357.A2.I7_2"
+   ],
+   "instrument": "대통령령",
+   "what": "대통령령으로 정하는 장치 (이동형 영상정보처리기기)"
+  },
+  {
+   "name": "인공지능기술정의",
+   "kind": "ext",
+   "arity": 1,
+   "gloss": "artificial-intelligence technology as that Act defines it",
+   "see": "인공지능 발전과 신뢰 기반 조성 등에 관한 기본법 제2조제3호"
+  },
+  {
+   "name": "수집",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "collecting"
+  },
+  {
+   "name": "생성",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "generating"
+  },
+  {
+   "name": "연계",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "linking"
+  },
+  {
+   "name": "연동",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "interlocking"
+  },
+  {
+   "name": "기록",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "recording"
+  },
+  {
+   "name": "저장",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "storing"
+  },
+  {
+   "name": "보유",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "retaining"
+  },
+  {
+   "name": "가공",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "processing (altering)"
+  },
+  {
+   "name": "편집",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "editing"
+  },
+  {
+   "name": "검색",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "searching"
+  },
+  {
+   "name": "출력",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "outputting"
+  },
+  {
+   "name": "정정",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "correcting"
+  },
+  {
+   "name": "복구",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "restoring"
+  },
+  {
+   "name": "이용",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "using"
+  },
+  {
+   "name": "제공",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "providing (to another)"
+  },
+  {
+   "name": "공개",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "disclosing, making public"
+  },
+  {
+   "name": "파기",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "destroying"
+  },
+  {
+   "name": "삭제",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "deleting"
+  },
+  {
+   "name": "대체",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "replacing"
+  },
+  {
+   "name": "배열",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "arranging"
+  },
+  {
+   "name": "구성",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "composing, constituting (a collection; a body)"
+  },
+  {
+   "name": "운용",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "operating (a file, a system)"
+  },
+  {
+   "name": "촬영",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "filming"
+  },
+  {
+   "name": "전송",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "transmitting"
+  },
+  {
+   "name": "설치",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "installing"
+  },
+  {
+   "name": "착용",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "wearing"
+  },
+  {
+   "name": "휴대",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "carrying"
+  },
+  {
+   "name": "부착",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "attaching"
+  },
+  {
+   "name": "거치",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "mounting (据置)"
+  },
+  {
+   "name": "적용",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "applying (a method, a law)"
+  },
+  {
+   "name": "정함",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "laying down (a law lays down a matter)"
+  },
+  {
+   "name": "보호",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "protecting"
+  },
+  {
+   "name": "구현",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "realising"
+  },
+  {
+   "name": "명확화",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "making clear"
+  },
+  {
+   "name": "관리",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "managing, keeping"
+  },
+  {
+   "name": "보장",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "guaranteeing, ensuring"
+  },
+  {
+   "name": "활용",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "utilising"
+  },
+  {
+   "name": "고려",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "considering"
+  },
+  {
+   "name": "최소화",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "minimising"
+  },
+  {
+   "name": "달성",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "achieving"
+  },
+  {
+   "name": "준수",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "complying with"
+  },
+  {
+   "name": "실천",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "putting into practice"
+  },
+  {
+   "name": "노력",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "endeavouring"
+  },
+  {
+   "name": "획득",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "obtaining (trust)"
+  },
+  {
+   "name": "판단",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "judging (a question)"
+  },
+  {
+   "name": "침해",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "infringing (a right, privacy)"
+  },
+  {
+   "name": "선택",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "choosing"
+  },
+  {
+   "name": "결정함",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "deciding (Base «결정» is a court decision; this is the act of deciding)"
+  },
+  {
+   "name": "확인",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "confirming, checking"
+  },
+  {
+   "name": "요구",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "demanding, requesting"
+  },
+  {
+   "name": "정지",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "suspending"
+  },
+  {
+   "name": "구제",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "relief, remedy"
+  },
+  {
+   "name": "거부",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "refusing"
+  },
+  {
+   "name": "설명",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "explaining"
+  },
+  {
+   "name": "오용",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "misuse"
+  },
+  {
+   "name": "남용",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "abuse"
+  },
+  {
+   "name": "감시",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "surveillance"
+  },
+  {
+   "name": "추적",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "tracking"
+  },
+  {
+   "name": "방지",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "preventing"
+  },
+  {
+   "name": "도모",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "pursuing (a goal)"
+  },
+  {
+   "name": "강구",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "devising (measures)"
+  },
+  {
+   "name": "마련",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "preparing (measures)"
+  },
+  {
+   "name": "개선",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "improving"
+  },
+  {
+   "name": "존중",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "respecting"
+  },
+  {
+   "name": "촉진",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "promoting"
+  },
+  {
+   "name": "지원",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "supporting"
+  },
+  {
+   "name": "제정",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "enacting"
+  },
+  {
+   "name": "개정",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "amending"
+  },
+  {
+   "name": "동의",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "consenting (행위자 = the person who consents, 상대방 = who receives the consent)"
+  },
+  {
+   "name": "알림",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "informing, notifying"
+  },
+  {
+   "name": "영향",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "affecting (processing affects a child)"
+  },
+  {
+   "name": "알게됨",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "coming to know (the actor learns the content)"
+  },
+  {
+   "name": "수행",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "performing (a task, handling affairs)"
+  },
+  {
+   "name": "식별",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "identifying a person"
+  },
+  {
+   "name": "열람함",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "inspecting in the narrow sense (열람 also covers 사본발급: 제4조제3호, a definition)"
+  },
+  {
+   "name": "사본발급",
+   "kind": "event",
+   "arity": 1,
+   "gloss": "issuing a copy"
+  },
+  {
+   "name": "사항",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a matter"
+  },
+  {
+   "name": "목적",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a purpose"
+  },
+  {
+   "name": "범위",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a range, scope"
+  },
+  {
+   "name": "자유",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a freedom"
+  },
+  {
+   "name": "존엄",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "dignity"
+  },
+  {
+   "name": "가치",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "worth"
+  },
+  {
+   "name": "사생활",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "private life"
+  },
+  {
+   "name": "신뢰",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "trust"
+  },
+  {
+   "name": "책임",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a responsibility"
+  },
+  {
+   "name": "방법",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a method, manner"
+  },
+  {
+   "name": "종류",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a kind, type"
+  },
+  {
+   "name": "가능성",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a possibility, likelihood"
+  },
+  {
+   "name": "위험정도",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a degree of risk"
+  },
+  {
+   "name": "정확성",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "accuracy"
+  },
+  {
+   "name": "완전성",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "completeness"
+  },
+  {
+   "name": "최신성",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "being up to date"
+  },
+  {
+   "name": "용도",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a use, purpose of use"
+  },
+  {
+   "name": "익명",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "anonymity (익명처리: processing into anonymous form)"
+  },
+  {
+   "name": "가명",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "pseudonymity"
+  },
+  {
+   "name": "시책",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a policy measure"
+  },
+  {
+   "name": "폐해",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "harm, ill effect"
+  },
+  {
+   "name": "관행",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a practice"
+  },
+  {
+   "name": "원칙",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a principle"
+  },
+  {
+   "name": "활동",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "an activity"
+  },
+  {
+   "name": "결과",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a result"
+  },
+  {
+   "name": "피해",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "damage, harm suffered"
+  },
+  {
+   "name": "절차",
+   "kind": "noun",
+   "arity": 1,
+   "gloss": "a procedure"
+  },
+  {
+   "name": "귀속",
+   "kind": "rel",
+   "arity": 2,
+   "gloss": "a belongs to b, a is b's (\"~의\": b 의 권리, 이익, 업무, 의무 …)"
+  },
+  {
+   "name": "목적의",
+   "kind": "rel",
+   "arity": 2,
+   "gloss": "p is the purpose of act or law a (\"처리 목적\", \"수집 목적\", \"이 법의 목적\")"
+  },
+  {
+   "name": "기준",
+   "kind": "rel",
+   "arity": 2,
+   "gloss": "range s is measured by z (\"목적의 범위\", \"필요한 범위\")"
+  },
+  {
+   "name": "범위안",
+   "kind": "rel",
+   "arity": 2,
+   "gloss": "act a lies within range s (\"범위에서\")"
+  },
+  {
+   "name": "관한",
+   "kind": "rel",
+   "arity": 2,
+   "gloss": "a concerns b (\"~에 관한 사항\", \"~에 관한 정보\")"
+  },
+  {
+   "name": "관련",
+   "kind": "rel",
+   "arity": 2,
+   "gloss": "a is related to b (\"~와 관련하여\", \"관련된\")"
+  },
+  {
+   "name": "따름",
+   "kind": "rel",
+   "arity": 2,
+   "gloss": "act a follows, is in accordance with b (\"~에 따라\", \"~에 맞게\")"
+  },
+  {
+   "name": "원인",
+   "kind": "rel",
+   "arity": 2,
+   "gloss": "a is caused by b (\"~으로 인하여\", \"~에 따른 폐해\")"
+  },
+  {
+   "name": "통하여",
+   "kind": "rel",
+   "arity": 2,
+   "gloss": "x acts through z (\"다른 사람을 통하여\")"
+  },
+  {
+   "name": "위함",
+   "kind": "rel",
+   "arity": 2,
+   "gloss": "act a serves goal g (\"~을 위하여\", \"~하기 위하여\")"
+  },
+  {
+   "name": "수단",
+   "kind": "rel",
+   "arity": 2,
+   "gloss": "a is done by means of method m (\"~하는 방법으로\", \"~에 의하여\")"
+  },
+  {
+   "name": "포함",
+   "kind": "rel",
+   "arity": 2,
+   "gloss": "a includes b (\"~을 포함한다\")"
+  },
+  {
+   "name": "해당",
+   "kind": "rel",
+   "arity": 2,
+   "gloss": "a falls under b"
+  },
+  {
+   "name": "대한",
+   "kind": "rel",
+   "arity": 2,
+   "gloss": "a is directed at b (\"~에 대한\")"
+  },
+  {
+   "name": "정도",
+   "kind": "rel",
+   "arity": 2,
+   "gloss": "d is the degree of b"
+  },
+  {
+   "name": "적합",
+   "kind": "rel",
+   "arity": 2,
+   "gloss": "act a fits b (\"~에 맞게\", \"적합하게\")"
+  },
+  {
+   "name": "결과물",
+   "kind": "rel",
+   "arity": 2,
+   "gloss": "r is the output of act g"
+  },
+  {
+   "name": "위치",
+   "kind": "rel",
+   "arity": 2,
+   "gloss": "act or thing a is located at s"
+  },
+  {
+   "name": "소요",
+   "kind": "rel",
+   "arity": 2,
+   "gloss": "f is required for act g (\"~하는 데 소요되는\")"
+  },
+  {
+   "name": "필요",
+   "kind": "ot",
+   "arity": 2,
+   "gloss": "a is necessary for b",
+   "phrase": "필요한"
+  },
+  {
+   "name": "최소한",
+   "kind": "ot",
+   "arity": 2,
+   "gloss": "i is the minimum for s",
+   "phrase": "최소한의"
+  },
+  {
+   "name": "명확",
+   "kind": "ot",
+   "arity": 1,
+   "gloss": "made clear",
+   "phrase": "명확하게"
+  },
+  {
+   "name": "적법",
+   "kind": "ot",
+   "arity": 1,
+   "gloss": "lawfully",
+   "phrase": "적법하게"
+  },
+  {
+   "name": "정당하게",
+   "kind": "ot",
+   "arity": 1,
+   "gloss": "fairly, legitimately",
+   "phrase": "정당하게"
+  },
+  {
+   "name": "적합하게",
+   "kind": "ot",
+   "arity": 1,
+   "gloss": "appropriately",
+   "phrase": "적합하게"
+  },
+  {
+   "name": "안전하게",
+   "kind": "ot",
+   "arity": 1,
+   "gloss": "safely",
+   "phrase": "안전하게"
+  },
+  {
+   "name": "쉽게",
+   "kind": "ot",
+   "arity": 2,
+   "gloss": "easily (combinable, searchable)",
+   "phrase": "쉽게"
+  },
+  {
+   "name": "체계적",
+   "kind": "ot",
+   "arity": 1,
+   "gloss": "systematically",
+   "phrase": "체계적으로"
+  },
+  {
+   "name": "유사",
+   "kind": "ot",
+   "arity": 1,
+   "gloss": "similar to the listed acts",
+   "phrase": "그 밖에 이와 유사한"
+  },
+  {
+   "name": "등",
+   "kind": "ot",
+   "arity": 1,
+   "gloss": "further members of an open list ()",
+   "phrase": "등"
+  },
+  {
+   "name": "합리적",
+   "kind": "ot",
+   "arity": 2,
+   "gloss": "reasonably",
+   "phrase": "합리적으로"
+  },
+  {
+   "name": "지속적",
+   "kind": "ot",
+   "arity": 1,
+   "gloss": "continuously or periodically",
+   "phrase": "지속적 또는 주기적으로"
+  },
+  {
+   "name": "무분별",
+   "kind": "ot",
+   "arity": 1,
+   "gloss": "indiscriminate",
+   "phrase": "무분별한"
+  },
+  {
+   "name": "불합리",
+   "kind": "ot",
+   "arity": 1,
+   "gloss": "unreasonable",
+   "phrase": "불합리한"
+  },
+  {
+   "name": "자율적",
+   "kind": "ot",
+   "arity": 1,
+   "gloss": "voluntary, self-regulatory",
+   "phrase": "자율적인"
+  },
+  {
+   "name": "신속공정",
+   "kind": "ot",
+   "arity": 1,
+   "gloss": "prompt and fair",
+   "phrase": "신속하고 공정한"
+  },
+  {
+   "name": "완전자동화",
+   "kind": "ot",
+   "arity": 1,
+   "gloss": "fully automated",
+   "phrase": "완전히 자동화된"
+  },
+  {
+   "name": "특별한",
+   "kind": "ot",
+   "arity": 1,
+   "gloss": "special (a special provision of another law)",
+   "phrase": "특별한"
+  },
+  {
+   "name": "달성가능",
+   "kind": "ot",
+   "arity": 2,
+   "gloss": "purpose p can be achieved by way m",
+   "phrase": "달성할 수 있는"
+  },
+  {
+   "name": "만14세미만",
+   "kind": "lean",
+   "arity": 1,
+   "gloss": "x is under 14 full years of age",
+   "template": "fun w x => Lawlean.PIPA.ageYears w x < 14"
+  },
+  {
+   "name": "목적범위",
+   "kind": "vdef",
+   "arity": 2,
+   "gloss": "range s measured by purpose p (\"그 목적의 범위\")",
+   "params": [
+    "s",
+    "p"
+   ],
+   "body": "범위(s) ∧ 기준(s,p)",
+   "exp": "범위(s) ∧ 기준(s,p)"
+  },
+  {
+   "name": "처리목적",
+   "kind": "vdef",
+   "arity": 2,
+   "gloss": "p is the purpose of processing act e",
+   "params": [
+    "e",
+    "p"
+   ],
+   "body": "목적(p) ∧ 목적의(e,p)",
+   "exp": "목적(p) ∧ 목적의(e,p)"
+  }
+ ],
+ "elements": [
+  {
+   "name": "A1.purpose",
+   "kind": "norm",
+   "units": [
+    "L011357.A1"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "modality": "declaration",
+   "vars": [
+    "l"
+   ],
+   "formulas": {
+    "subject": "이법(l)",
+    "act": "∃ m e i g h y f r d v k. 사항(m) ∧ 개인정보(i) ∧ ((처리(e) ∧ 대상(e,i)) ∨ (보호(e) ∧ 대상(e,i))) ∧ 관한(m,e) ∧ (정함(g) ∧ 행위자(g,l) ∧ 대상(g,m)) ∧ 개인(y) ∧ 자유(f) ∧ 귀속(f,y) ∧ 권리(r) ∧ 귀속(r,y) ∧ (보호(h) ∧ 행위자(h,l) ∧ 대상(h,f)) ∧ 대상(h,r) ∧ 수단(h,g) ∧ 목적의(l,h) ∧ 존엄(d) ∧ 가치(v) ∧ 귀속(d,y) ∧ 귀속(v,y) ∧ (구현(k) ∧ 행위자(k,l) ∧ 대상(k,d)) ∧ 대상(k,v) ∧ 목적의(l,k)",
+    "cond": "⊤"
+   },
+   "reading": [
+    "\"정함으로써\" is read as means (`수단(h,g)`); \"나아가\" (furthermore) orders the two purposes and adds no condition, so it is not represented."
+   ],
+   "note": [
+    "The purposes echo 헌법 제10조 (존엄과 가치) and 제17조 (사생활의 비밀과 자유), recorded in Lawlean.Constitution.Rights; the Act does not cite them."
+   ]
+  },
+  {
+   "name": "개인정보",
+   "kind": "def",
+   "units": [
+    "L011357.A2",
+    "L011357.A2.I1"
+   ],
+   "module": "Lawlean.PIPA.Terms",
+   "params": [
+    "i"
+   ],
+   "formulas": {
+    "body": "∃ p. 개인(p) ∧ 살아있음(p) ∧ 정보(i) ∧ 관한(i,p) ∧ (A2.I1.S1(i,p) ∨ A2.I1.S2(i,p) ∨ A2.I1.S3(i,p))"
+   },
+   "reading": [
+    "one and the same living individual p is the one the information concerns and the one it identifies under 가목, 나목 or 다목."
+   ],
+   "note": [
+    "The lead-in of 제2조 (\"이 법에서 사용하는 용어의 뜻은 다음과 같다\") is represented by the definitions themselves: they live in `Lawlean.PIPA` and are used only by this Act's formulas."
+   ]
+  },
+  {
+   "name": "A2.I1.S1",
+   "kind": "def",
+   "units": [
+    "L011357.A2.I1.S1"
+   ],
+   "module": "Lawlean.PIPA.Terms",
+   "params": [
+    "i",
+    "p"
+   ],
+   "formulas": {
+    "body": "∃ m. (성명(m) ∨ 주민등록번호(m) ∨ 영상(m) ∨ 등(m)) ∧ 담김(m,i) ∧ 알아봄(m,p)"
+   }
+  },
+  {
+   "name": "A2.I1.S2",
+   "kind": "def",
+   "units": [
+    "L011357.A2.I1.S2"
+   ],
+   "module": "Lawlean.PIPA.Terms",
+   "params": [
+    "i",
+    "p"
+   ],
+   "formulas": {
+    "body": "¬ 알아봄(i,p) ∧ ∃ j k. 정보(j) ∧ j ≠ i ∧ 결합(k,i,j) ∧ 쉽게(i,j) ∧ 알아봄(k,p)"
+   },
+   "reading": [
+    "\"해당 정보만으로는 … 알아볼 수 없더라도\" is read as a condition (i alone does not identify p); information that identifies on its own falls under 가목."
+   ],
+   "question": [
+    "나목 is often read to include information that identifies on its own as well (\"없더라도\" = even if); the formula takes the narrow reading and relies on 가목 for the rest. Is any identifying information left out by this split?"
+   ]
+  },
+  {
+   "name": "A2.I1.S2.factor",
+   "kind": "def",
+   "units": [
+    "L011357.A2.I1.S2"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "params": [
+    "f",
+    "j"
+   ],
+   "formulas": {
+    "body": "(입수가능성(f) ∧ 관한(f,j)) ∨ ((시간(f) ∨ 비용(f) ∨ 기술(f)) ∧ ∃ g. 식별(g) ∧ 소요(f,g)) ∨ 등(f)"
+   }
+  },
+  {
+   "name": "A2.I1.S2.consider",
+   "kind": "norm",
+   "units": [
+    "L011357.A2.I1.S2"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "modality": "obligation",
+   "vars": [
+    "x",
+    "i",
+    "j"
+   ],
+   "formulas": {
+    "subject": "∃ g. 판단(g) ∧ 행위자(g,x)",
+    "cond": "정보(i) ∧ 정보(j) ∧ ∃ g. (판단(g) ∧ 행위자(g,x) ∧ 대상(g,i)) ∧ 대상(g,j)",
+    "act": "∀ f. A2.I1.S2.factor(f,j) → ∃ c. (고려(c) ∧ 행위자(c,x) ∧ 대상(c,f)) ∧ 합리적(c,f)"
+   },
+   "reading": [
+    "the second sentence of 나목 binds whoever judges whether i and j are \"easily combinable\" (a controller, the Commission, a court); it constrains how the open word «쉽게» of 나목 is judged and does not change the formula of 나목."
+   ]
+  },
+  {
+   "name": "A2.I1.S3",
+   "kind": "def",
+   "units": [
+    "L011357.A2.I1.S3"
+   ],
+   "module": "Lawlean.PIPA.Terms",
+   "params": [
+    "i",
+    "p"
+   ],
+   "formulas": {
+    "body": "∃ o g. (A2.I1.S1(o,p) ∨ A2.I1.S2(o,p)) ∧ (처리(g) ∧ 대상(g,o)) ∧ A2.I1_2.method(g,o,i) ∧ ¬ 알아봄(i,p) ∧ ∃ j k. 추가정보(j) ∧ 결합(k,i,j) ∧ 알아봄(k,p)"
+   },
+   "reading": [
+    "\"추가 정보의 사용ㆍ결합 없이는 알아볼 수 없는\" is read as two facts: i alone does not identify p, and i combined with some additional information does."
+   ]
+  },
+  {
+   "name": "가명정보",
+   "kind": "def",
+   "units": [
+    "L011357.A2.I1.S3"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "params": [
+    "i"
+   ],
+   "formulas": {
+    "body": "개인정보(i) ∧ ∃ p. A2.I1.S3(i,p)"
+   },
+   "note": [
+    "\"(이하 \"가명정보\"라 한다)\" — a 가명정보 stays 개인정보 (다목 is one of the three cases of 제1호)."
+   ]
+  },
+  {
+   "name": "A2.I1_2.method",
+   "kind": "def",
+   "units": [
+    "L011357.A2.I1_2"
+   ],
+   "module": "Lawlean.PIPA.Terms",
+   "params": [
+    "g",
+    "o",
+    "r"
+   ],
+   "formulas": {
+    "body": "결과물(r,g) ∧ ((∃ h. 일부(h) ∧ 담김(h,o) ∧ (삭제(g) ∨ 대체(g)) ∧ 대상(g,h)) ∨ (대체(g) ∧ 대상(g,o)) ∨ 등(g)) ∧ ∀ p. 관한(o,p) → ¬ 알아봄(r,p)"
+   }
+  },
+  {
+   "name": "가명처리",
+   "kind": "def",
+   "units": [
+    "L011357.A2.I1_2"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "params": [
+    "g"
+   ],
+   "formulas": {
+    "body": "처리(g) ∧ ∃ i r. 개인정보(i) ∧ 대상(g,i) ∧ A2.I1_2.method(g,i,r)"
+   },
+   "reading": [
+    "\"일부 또는 전부를 대체하는\" — replacing the whole is `대체(g) ∧ 대상(g,o)`; replacing or deleting a part names the part h."
+   ]
+  },
+  {
+   "name": "처리",
+   "kind": "def",
+   "units": [
+    "L011357.A2.I2"
+   ],
+   "module": "Lawlean.PIPA.Terms",
+   "params": [
+    "e"
+   ],
+   "formulas": {
+    "body": "수집(e) ∨ 생성(e) ∨ 연계(e) ∨ 연동(e) ∨ 기록(e) ∨ 저장(e) ∨ 보유(e) ∨ 가공(e) ∨ 편집(e) ∨ 검색(e) ∨ 출력(e) ∨ 정정(e) ∨ 복구(e) ∨ 이용(e) ∨ 제공(e) ∨ 공개(e) ∨ 파기(e) ∨ 유사(e)"
+   },
+   "reading": [
+    "\"처리\" is a class of acts; the object (개인정보) is attached at each use with 대상(e, i)."
+   ]
+  },
+  {
+   "name": "정보주체",
+   "kind": "def",
+   "units": [
+    "L011357.A2.I3"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "params": [
+    "y",
+    "i"
+   ],
+   "formulas": {
+    "body": "사람(y) ∧ (∃ e. (처리(e) ∧ 대상(e,i))) ∧ (A2.I1.S1(i,y) ∨ A2.I1.S2(i,y) ∨ A2.I1.S3(i,y)) ∧ 주체(y,i)"
+   },
+   "reading": [
+    "\"처리되는 정보에 의하여 알아볼 수 있는\" is read through 제1호 가–다목 (identifiable directly, by easy combination, or by additional information after pseudonymisation)."
+   ]
+  },
+  {
+   "name": "개인정보파일",
+   "kind": "def",
+   "units": [
+    "L011357.A2.I4"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "params": [
+    "f"
+   ],
+   "formulas": {
+    "body": "집합물(f) ∧ (∃ i. 담김(i,f)) ∧ (∀ i. 담김(i,f) → 개인정보(i)) ∧ ∃ r a q. 규칙(r) ∧ ((배열(a) ∧ 대상(a,f)) ∨ (구성(a) ∧ 대상(a,f))) ∧ 따름(a,r) ∧ 체계적(a) ∧ (검색(q) ∧ 대상(q,f)) ∧ 쉽게(q,f) ∧ 위함(a,q)"
+   }
+  },
+  {
+   "name": "개인정보처리자",
+   "kind": "def",
+   "units": [
+    "L011357.A2.I5"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "params": [
+    "x"
+   ],
+   "formulas": {
+    "body": "(공공기관(x) ∨ 법인(x) ∨ 단체(x) ∨ 개인(x) ∨ 등(x)) ∧ ∃ f o v z i e. 개인정보파일(f) ∧ 업무(o) ∧ (운용(v) ∧ 행위자(v,x) ∧ 대상(v,f)) ∧ 목적의(v,o) ∧ (z = x ∨ 통하여(x,z)) ∧ 개인정보(i) ∧ (처리(e) ∧ 행위자(e,z) ∧ 대상(e,i)) ∧ 위함(e,v)"
+   },
+   "reading": [
+    "\"스스로 또는 다른 사람을 통하여\" — the processing may be done by x or by someone x acts through (`통하여(x,z)`); x is the one operating the file for its own task."
+   ]
+  },
+  {
+   "name": "공공기관",
+   "kind": "def",
+   "units": [
+    "L011357.A2.I6"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "params": [
+    "x"
+   ],
+   "formulas": {
+    "body": "A2.I6.S1(x) ∨ A2.I6.S2(x)"
+   }
+  },
+  {
+   "name": "A2.I6.S1",
+   "kind": "def",
+   "units": [
+    "L011357.A2.I6.S1"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "params": [
+    "x"
+   ],
+   "formulas": {
+    "body": "(∃ o a e. (국회(o) ∨ 법원(o) ∨ 헌법재판소(o) ∨ 중앙선거관리위원회(o)) ∧ 행정사무(a) ∧ 귀속(a,o) ∧ 기관(x) ∧ (수행(e) ∧ 행위자(e,x) ∧ 대상(e,a))) ∨ 중앙행정기관(x) ∨ (∃ c. (대통령(c) ∨ 국무총리(c)) ∧ 기관(x) ∧ 소속(x,c)) ∨ (∃ c. 중앙행정기관(c) ∧ 소속(x,c)) ∨ 지방자치단체(x)"
+   },
+   "reading": [
+    "\"행정사무를 처리하는\" means handling administrative affairs (`수행`), not processing personal data (`처리` of 제2호).",
+    "the parenthesis \"(대통령 소속 기관과 국무총리 소속 기관을 포함한다)\" adds bodies attached to the President or the Prime Minister to 중앙행정기관; \"그 소속 기관\" covers bodies attached to any of them."
+   ]
+  },
+  {
+   "name": "A2.I6.S2",
+   "kind": "def",
+   "units": [
+    "L011357.A2.I6.S2"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "params": [
+    "x"
+   ],
+   "formulas": {
+    "body": "¬ A2.I6.S1(x) ∧ (국가기관(x) ∨ 공공단체(x)) ∧ 대통령령공공기관(x)"
+   }
+  },
+  {
+   "name": "고정형영상정보처리기기",
+   "kind": "def",
+   "units": [
+    "L011357.A2.I7"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "params": [
+    "d"
+   ],
+   "formulas": {
+    "body": "장치(d) ∧ (∃ s a. 공간(s) ∧ (설치(a) ∧ 대상(a,d)) ∧ 위치(a,s)) ∧ (∃ o v. (사람(o) ∨ 사물(o)) ∧ (영상(v) ∨ 등(v)) ∧ 관한(v,o) ∧ ((∃ e. (촬영(e) ∧ 행위자(e,d) ∧ 대상(e,v)) ∧ 지속적(e)) ∨ (∃ e n k. (촬영(e) ∧ 행위자(e,d) ∧ 대상(e,v)) ∧ (전송(n) ∧ 행위자(n,d) ∧ 대상(n,v)) ∧ 유무선망(k) ∧ 수단(n,k)))) ∧ 대통령령고정형기기(d)"
+   },
+   "reading": [
+    "the device is written as the actor of 촬영 and 전송 (instrument as agent).",
+    "\"지속적 또는 주기적으로\" qualifies filming; transmission over a network is the alternative limb (\"촬영하거나 이를 … 전송하는\")."
+   ]
+  },
+  {
+   "name": "이동형영상정보처리기기",
+   "kind": "def",
+   "units": [
+    "L011357.A2.I7_2"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "params": [
+    "d"
+   ],
+   "formulas": {
+    "body": "장치(d) ∧ (∃ a. (∃ h b. 사람(h) ∧ 신체(b) ∧ 귀속(b,h) ∧ ((착용(a) ∧ 행위자(a,h) ∧ 대상(a,d)) ∨ (휴대(a) ∧ 행위자(a,h) ∧ 대상(a,d))) ∧ 위치(a,b)) ∨ (∃ o. 물체(o) ∧ 이동가능(o) ∧ ((부착(a) ∧ 대상(a,d)) ∨ (거치(a) ∧ 대상(a,d))) ∧ 위치(a,o))) ∧ (∃ o v. (사람(o) ∨ 사물(o)) ∧ (영상(v) ∨ 등(v)) ∧ 관한(v,o) ∧ ((∃ e. (촬영(e) ∧ 행위자(e,d) ∧ 대상(e,v))) ∨ (∃ e n k. (촬영(e) ∧ 행위자(e,d) ∧ 대상(e,v)) ∧ (전송(n) ∧ 행위자(n,d) ∧ 대상(n,v)) ∧ 유무선망(k) ∧ 수단(n,k)))) ∧ 대통령령이동형기기(d)"
+   },
+   "reading": [
+    "\"사람이\" governs 착용·휴대 only; who attaches or mounts the device on a movable object is left open."
+   ]
+  },
+  {
+   "name": "과학적연구",
+   "kind": "def",
+   "units": [
+    "L011357.A2.I8"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "params": [
+    "r"
+   ],
+   "formulas": {
+    "body": "연구(r) ∧ (∃ m. 과학적방법(m) ∧ 수단(r,m)) ∧ (기술개발(r) ∨ 실증(r) ∨ 기초연구(r) ∨ 응용연구(r) ∨ 민간투자연구(r) ∨ 등(r))"
+   },
+   "reading": [
+    "the listed kinds are examples (\"… 등\"); the defining feature is the use of a scientific method."
+   ]
+  },
+  {
+   "name": "인공지능기술",
+   "kind": "def",
+   "units": [
+    "L011357.A2.I9"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "params": [
+    "t"
+   ],
+   "formulas": {
+    "body": "인공지능기술정의(t)"
+   }
+  },
+  {
+   "name": "A3.P1.purpose",
+   "kind": "norm",
+   "units": [
+    "L011357.A3.P1"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "modality": "obligation",
+   "vars": [
+    "x",
+    "i",
+    "e"
+   ],
+   "formulas": {
+    "subject": "개인정보처리자(x)",
+    "cond": "개인정보(i) ∧ (처리(e) ∧ 행위자(e,x) ∧ 대상(e,i))",
+    "act": "∃ p g. 처리목적(e,p) ∧ (명확화(g) ∧ 행위자(g,x) ∧ 대상(g,p)) ∧ 명확(p)"
+   }
+  },
+  {
+   "name": "A3.P1.collect",
+   "kind": "norm",
+   "units": [
+    "L011357.A3.P1"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "modality": "obligation",
+   "vars": [
+    "x",
+    "i",
+    "c"
+   ],
+   "formulas": {
+    "subject": "개인정보처리자(x)",
+    "cond": "개인정보(i) ∧ (수집(c) ∧ 행위자(c,x) ∧ 대상(c,i))",
+    "act": "∃ p s. 처리목적(c,p) ∧ 목적범위(s,p) ∧ 필요(s,p) ∧ 범위안(c,s) ∧ 최소한(i,s) ∧ 적법(c) ∧ 정당하게(c)"
+   },
+   "reading": [
+    "\"그 목적에 필요한 범위에서 최소한의 개인정보만을\" — the minimum is measured against the range the purpose needs (`최소한(i,s)`)."
+   ]
+  },
+  {
+   "name": "A3.P2.process",
+   "kind": "norm",
+   "units": [
+    "L011357.A3.P2"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "modality": "obligation",
+   "vars": [
+    "x",
+    "i",
+    "e"
+   ],
+   "formulas": {
+    "subject": "개인정보처리자(x)",
+    "cond": "개인정보(i) ∧ (처리(e) ∧ 행위자(e,x) ∧ 대상(e,i))",
+    "act": "∃ p s. 처리목적(e,p) ∧ 목적범위(s,p) ∧ 필요(s,p) ∧ 범위안(e,s) ∧ 적합하게(e)"
+   }
+  },
+  {
+   "name": "A3.P2.noOtherUse",
+   "kind": "norm",
+   "units": [
+    "L011357.A3.P2"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "modality": "prohibition",
+   "vars": [
+    "x",
+    "i",
+    "p",
+    "e"
+   ],
+   "formulas": {
+    "subject": "개인정보처리자(x)",
+    "cond": "개인정보(i) ∧ ∃ c. (처리(c) ∧ 행위자(c,x) ∧ 대상(c,i)) ∧ 처리목적(c,p)",
+    "act": "(활용(e) ∧ 행위자(e,x) ∧ 대상(e,i)) ∧ ∃ u. 용도(u) ∧ 목적의(e,u) ∧ ¬ ∃ s. 목적범위(s,p) ∧ 범위안(e,s)"
+   }
+  },
+  {
+   "name": "A3.P3",
+   "kind": "norm",
+   "units": [
+    "L011357.A3.P3"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "modality": "obligation",
+   "vars": [
+    "x",
+    "i",
+    "e"
+   ],
+   "formulas": {
+    "subject": "개인정보처리자(x)",
+    "cond": "개인정보(i) ∧ (처리(e) ∧ 행위자(e,x) ∧ 대상(e,i))",
+    "act": "∃ p s g a b c. 처리목적(e,p) ∧ 목적범위(s,p) ∧ 필요(s,p) ∧ 정확성(a) ∧ 완전성(b) ∧ 최신성(c) ∧ 귀속(a,i) ∧ 귀속(b,i) ∧ 귀속(c,i) ∧ (보장(g) ∧ 행위자(g,x) ∧ 대상(g,a)) ∧ 대상(g,b) ∧ 대상(g,c) ∧ 범위안(g,s)"
+   }
+  },
+  {
+   "name": "A3.P4",
+   "kind": "norm",
+   "units": [
+    "L011357.A3.P4"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "modality": "obligation",
+   "vars": [
+    "x",
+    "i"
+   ],
+   "formulas": {
+    "subject": "개인정보처리자(x)",
+    "cond": "개인정보(i) ∧ ∃ e. (처리(e) ∧ 행위자(e,x) ∧ 대상(e,i))",
+    "act": "∃ g k d c1 c2. (관리(g) ∧ 행위자(g,x) ∧ 대상(g,i)) ∧ 안전하게(g) ∧ 가능성(k) ∧ 위험정도(d) ∧ 정도(d,k) ∧ (∃ y r h. 정보주체(y,i) ∧ 권리(r) ∧ 귀속(r,y) ∧ (침해(h) ∧ 대상(h,r)) ∧ 관한(k,h)) ∧ (∃ e m t. (처리(e) ∧ 행위자(e,x) ∧ 대상(e,i)) ∧ (방법(m) ∨ 종류(t) ∨ 등(m)) ∧ 귀속(m,e) ∧ 귀속(t,e) ∧ 따름(k,m) ∧ 따름(k,t)) ∧ (고려(c1) ∧ 행위자(c1,x) ∧ 대상(c1,k)) ∧ (고려(c2) ∧ 행위자(c2,x) ∧ 대상(c2,d)) ∧ 따름(g,c1) ∧ 따름(g,c2)"
+   },
+   "reading": [
+    "likelihood and degree of risk are entities that depend on (`따름`) the method and kind of processing; the duty is to manage safely in accordance with having considered both."
+   ]
+  },
+  {
+   "name": "A3.P5.disclose",
+   "kind": "norm",
+   "units": [
+    "L011357.A3.P5"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "modality": "obligation",
+   "vars": [
+    "x"
+   ],
+   "formulas": {
+    "subject": "개인정보처리자(x)",
+    "act": "∀ m. (개인정보처리방침(m,x) ∨ (등(m) ∧ 사항(m) ∧ ∃ e i. 개인정보(i) ∧ (처리(e) ∧ 행위자(e,x) ∧ 대상(e,i)) ∧ 관한(m,e))) → (∃ e_1. 공개(e_1) ∧ 행위자(e_1,x) ∧ 대상(e_1,m))",
+    "cond": "⊤"
+   },
+   "reading": [
+    "\"제30조에 따른 개인정보 처리방침 등\" — the policy of 제30조 is always included; further matters about processing come in through the open word «등»."
+   ]
+  },
+  {
+   "name": "A3.P5.rights",
+   "kind": "norm",
+   "units": [
+    "L011357.A3.P5"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "modality": "obligation",
+   "vars": [
+    "x"
+   ],
+   "formulas": {
+    "subject": "개인정보처리자(x)",
+    "act": "∀ y i r. 개인정보(i) ∧ (∃ e. (처리(e) ∧ 행위자(e,x) ∧ 대상(e,i))) ∧ 정보주체(y,i) ∧ 권리(r) ∧ 귀속(r,y) ∧ (열람청구권(r) ∨ 등(r)) → (∃ e_1. 보장(e_1) ∧ 행위자(e_1,x) ∧ 대상(e_1,r))",
+    "cond": "⊤"
+   }
+  },
+  {
+   "name": "A3.P6",
+   "kind": "norm",
+   "units": [
+    "L011357.A3.P6"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "modality": "obligation",
+   "vars": [
+    "x",
+    "i",
+    "e"
+   ],
+   "formulas": {
+    "subject": "개인정보처리자(x)",
+    "cond": "개인정보(i) ∧ (처리(e) ∧ 행위자(e,x) ∧ 대상(e,i))",
+    "act": "∃ m. 방법(m) ∧ 수단(e,m) ∧ ∀ y s. 정보주체(y,i) ∧ 사생활(s) ∧ 귀속(s,y) → ∃ h g. (침해(h) ∧ 대상(h,s)) ∧ (최소화(g) ∧ 행위자(g,x) ∧ 대상(g,h)) ∧ 수단(g,m)"
+   }
+  },
+  {
+   "name": "A3.P7",
+   "kind": "norm",
+   "units": [
+    "L011357.A3.P7"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "modality": "obligation",
+   "vars": [
+    "x",
+    "i",
+    "c",
+    "p"
+   ],
+   "formulas": {
+    "subject": "개인정보처리자(x)",
+    "cond": "개인정보(i) ∧ (수집(c) ∧ 행위자(c,x) ∧ 대상(c,i)) ∧ 처리목적(c,p) ∧ ∃ m. (익명(m) ∨ 가명(m)) ∧ 달성가능(m,p)",
+    "act": "((∃ a. 익명(a) ∧ 달성가능(a,p)) → ∃ e a g. 익명(a) ∧ (처리(e) ∧ 대상(e,i)) ∧ 수단(e,a) ∧ (보장(g) ∧ 행위자(g,x) ∧ 대상(g,e))) ∧ ((¬ ∃ a. 익명(a) ∧ 달성가능(a,p)) → ∃ e a g. 가명(a) ∧ (처리(e) ∧ 대상(e,i)) ∧ 수단(e,a) ∧ (보장(g) ∧ 행위자(g,x) ∧ 대상(g,e)))"
+   },
+   "reading": [
+    "\"익명처리가 가능한 경우\" is read as \"익명처리로 목적을 달성할 수 있는 경우\", the complement of the second case (\"익명처리로 목적을 달성할 수 없는 경우\").",
+    "\"처리될 수 있도록 하여야\" — x must ensure (`보장`) that the processing is done anonymously or pseudonymously; who performs it is left open."
+   ]
+  },
+  {
+   "name": "A3.P8",
+   "kind": "norm",
+   "units": [
+    "L011357.A3.P8"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "modality": "obligation",
+   "vars": [
+    "x"
+   ],
+   "formulas": {
+    "subject": "개인정보처리자(x)",
+    "act": "∃ g h t. (노력(g) ∧ 행위자(g,x)) ∧ (획득(h) ∧ 행위자(h,x) ∧ 대상(h,t)) ∧ 신뢰(t) ∧ 위함(g,h) ∧ (∃ y i. 정보주체(y,i) ∧ 귀속(t,y)) ∧ ∃ a o l k. (준수(a) ∨ 실천(a)) ∧ 행위자(a,x) ∧ 수단(g,a) ∧ (책임(o) ∨ 의무(o)) ∧ 귀속(o,x) ∧ 대상(a,o) ∧ (이법(l) ∨ 관계법령(l)) ∧ (정함(k) ∧ 행위자(k,l) ∧ 대상(k,o))",
+    "cond": "⊤"
+   },
+   "reading": [
+    "an endeavour duty (\"노력하여야\"): what is owed is the endeavour, made by complying with the Act; the formula does not make every duty of the Act a part of this norm."
+   ]
+  },
+  {
+   "name": "A4.right",
+   "kind": "def",
+   "units": [
+    "L011357.A4"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "params": [
+    "r",
+    "y"
+   ],
+   "formulas": {
+    "body": "권리(r) ∧ 귀속(r,y) ∧ ∃ i. 정보주체(y,i) ∧ 관련(r,i)"
+   },
+   "reading": [
+    "\"제4조에 따른 정보주체의 권리\" (제5조제2항) refers to the rights of 제4조 as entities; their content is the norms A4.I1.right … A4.I6.right."
+   ]
+  },
+  {
+   "name": "A4.I1.right",
+   "kind": "norm",
+   "units": [
+    "L011357.A4",
+    "L011357.A4.I1"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "modality": "right",
+   "vars": [
+    "y",
+    "i"
+   ],
+   "formulas": {
+    "subject": "정보주체(y,i)",
+    "cond": "개인정보(i)",
+    "act": "∃ e j g. (처리(e) ∧ 대상(e,i)) ∧ 정보(j) ∧ 관한(j,e) ∧ (제공(g) ∧ 대상(g,j) ∧ 상대방(g,y))"
+   }
+  },
+  {
+   "name": "열람",
+   "kind": "def",
+   "units": [
+    "L011357.A4.I3"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "params": [
+    "a"
+   ],
+   "formulas": {
+    "body": "열람함(a) ∨ 사본발급(a)"
+   },
+   "note": [
+    "\"(사본의 발급을 포함한다. 이하 같다)\" — a definition for the whole Act; every later 열람 uses this predicate."
+   ]
+  },
+  {
+   "name": "A4.I2.right",
+   "kind": "norm",
+   "units": [
+    "L011357.A4.I2"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "modality": "right",
+   "vars": [
+    "y",
+    "i"
+   ],
+   "formulas": {
+    "subject": "정보주체(y,i)",
+    "cond": "개인정보(i)",
+    "act": "∃ e d m g h. (처리(e) ∧ 대상(e,i)) ∧ (동의(d) ∧ 행위자(d,y) ∧ 대상(d,e)) ∧ (m = d ∨ (범위(m) ∧ 귀속(m,d)) ∨ 등(m)) ∧ (선택(g) ∧ 행위자(g,y) ∧ 대상(g,m)) ∧ (결정함(h) ∧ 행위자(h,y) ∧ 대상(h,m))"
+   },
+   "reading": [
+    "\"동의 여부\" is the consent d itself (to give it or not); \"동의 범위\" is a range of d."
+   ]
+  },
+  {
+   "name": "A4.I3.right",
+   "kind": "norm",
+   "units": [
+    "L011357.A4.I3"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "modality": "right",
+   "vars": [
+    "y",
+    "i"
+   ],
+   "formulas": {
+    "subject": "정보주체(y,i)",
+    "cond": "개인정보(i)",
+    "act": "(∃ g e. 처리(e) ∧ 대상(e,i) ∧ (확인(g) ∧ 행위자(g,y) ∧ 대상(g,e))) ∨ (∃ q a. (열람(a) ∧ 행위자(a,y) ∧ 대상(a,i)) ∧ (요구(q) ∧ 행위자(q,y) ∧ 대상(q,a))) ∨ (∃ q a. (전송(a) ∧ 대상(a,i)) ∧ (요구(q) ∧ 행위자(q,y) ∧ 대상(q,a)))"
+   }
+  },
+  {
+   "name": "A4.I4.right",
+   "kind": "norm",
+   "units": [
+    "L011357.A4.I4"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "modality": "right",
+   "vars": [
+    "y",
+    "i"
+   ],
+   "formulas": {
+    "subject": "정보주체(y,i)",
+    "cond": "개인정보(i)",
+    "act": "∃ q a. (요구(q) ∧ 행위자(q,y) ∧ 대상(q,a)) ∧ ((∃ e. 정지(a) ∧ (처리(e) ∧ 대상(e,i)) ∧ 대상(a,e)) ∨ ((정정(a) ∨ 삭제(a) ∨ 파기(a)) ∧ 대상(a,i)))"
+   }
+  },
+  {
+   "name": "A4.I5.right",
+   "kind": "norm",
+   "units": [
+    "L011357.A4.I5"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "modality": "right",
+   "vars": [
+    "y",
+    "i"
+   ],
+   "formulas": {
+    "subject": "정보주체(y,i)",
+    "cond": "개인정보(i)",
+    "act": "∃ e h c g. (처리(e) ∧ 대상(e,i)) ∧ 피해(h) ∧ 귀속(h,y) ∧ 원인(h,e) ∧ (구제(g) ∧ 대상(g,h) ∧ 상대방(g,y)) ∧ 절차(c) ∧ 신속공정(c) ∧ 따름(g,c)"
+   }
+  },
+  {
+   "name": "A4.I6.right",
+   "kind": "norm",
+   "units": [
+    "L011357.A4.I6"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "modality": "right",
+   "vars": [
+    "y",
+    "i"
+   ],
+   "formulas": {
+    "subject": "정보주체(y,i)",
+    "cond": "개인정보(i)",
+    "act": "∃ e k. (처리(e) ∧ 대상(e,i)) ∧ 완전자동화(e) ∧ 결정함(k) ∧ 따름(k,e) ∧ ((∃ g. (거부(g) ∧ 행위자(g,y) ∧ 대상(g,k))) ∨ (∃ q a. (설명(a) ∨ 등(a)) ∧ 대한(a,k) ∧ (요구(q) ∧ 행위자(q,y) ∧ 대상(q,a))))"
+   },
+   "note": [
+    "The rights of 제4조 are general; the enforceable procedures are 제35조 (열람), 제35조의2 (전송), 제36조 (정정ㆍ삭제), 제37조 (처리정지), 제37조의2 (자동화된 결정), 제39조 (손해배상), 제7장–제8장 (분쟁조정, 단체소송)."
+   ]
+  },
+  {
+   "name": "A5.P1.harm",
+   "kind": "def",
+   "units": [
+    "L011357.A5.P1"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "params": [
+    "h"
+   ],
+   "formulas": {
+    "body": "폐해(h) ∧ ∃ e i. 개인정보(i) ∧ 원인(h,e) ∧ (((수집(e) ∧ 대상(e,i)) ∧ ∃ p. 처리목적(e,p) ∧ ¬ ∃ s. 목적범위(s,p) ∧ 범위안(e,s)) ∨ (오용(e) ∧ 대상(e,i)) ∨ (남용(e) ∧ 대상(e,i)) ∨ ((감시(e) ∨ 추적(e)) ∧ 무분별(e)) ∨ 등(e))"
+   },
+   "reading": [
+    "\"목적 외 수집\" is collection outside the range of its own purpose."
+   ]
+  },
+  {
+   "name": "A5.P1",
+   "kind": "norm",
+   "units": [
+    "L011357.A5.P1"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "modality": "obligation",
+   "vars": [
+    "x"
+   ],
+   "formulas": {
+    "subject": "국가(x) ∨ 지방자치단체(x)",
+    "act": "∃ s g a b. 시책(s) ∧ (강구(g) ∧ 행위자(g,x) ∧ 대상(g,s)) ∧ (방지(a) ∧ 행위자(a,x)) ∧ 위함(s,a) ∧ (도모(b) ∧ 행위자(b,x)) ∧ 위함(a,b) ∧ (∀ h. A5.P1.harm(h) → 대상(a,h)) ∧ (∃ d v q p. 인간의존엄(d) ∧ 대상(b,d) ∧ 사생활(v) ∧ 개인(p) ∧ 귀속(v,p) ∧ (보호(q) ∧ 대상(q,v)) ∧ 대상(b,q))",
+    "cond": "⊤"
+   }
+  },
+  {
+   "name": "A5.P2",
+   "kind": "norm",
+   "units": [
+    "L011357.A5.P2"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "modality": "obligation",
+   "vars": [
+    "x"
+   ],
+   "formulas": {
+    "subject": "국가(x) ∨ 지방자치단체(x)",
+    "act": "∃ s g a. 시책(s) ∧ (마련(g) ∧ 행위자(g,x) ∧ 대상(g,s)) ∧ (보호(a) ∧ 행위자(a,x)) ∧ 위함(s,a) ∧ 필요(s,a) ∧ (∀ r y. A4.right(r,y) → 대상(a,r)) ∧ ((∃ l k. 법령(l) ∧ (개선(k) ∧ 대상(k,l)) ∧ 포함(s,k)) ∨ 등(s))",
+    "cond": "⊤"
+   }
+  },
+  {
+   "name": "A5.P3",
+   "kind": "norm",
+   "units": [
+    "L011357.A5.P3"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "modality": "obligation",
+   "vars": [
+    "x"
+   ],
+   "formulas": {
+    "subject": "국가(x) ∨ 지방자치단체(x)",
+    "act": "∃ s g. 시책(s) ∧ (마련(g) ∧ 행위자(g,x) ∧ 대상(g,s)) ∧ (∃ h. 위함(s,h) ∧ 필요(s,h) ∧ ∀ a i. 아동(a) ∧ 만14세미만(a) ∧ 개인정보(i) ∧ 관한(i,a) → (보호(h) ∧ 대상(h,i))) ∧ ∀ a. 아동(a) ∧ 만14세미만(a) → ∃ k. (알게됨(k) ∧ 행위자(k,a)) ∧ 명확(k) ∧ 위함(s,k) ∧ (∃ v e. 처리(e) ∧ (영향(v) ∧ 행위자(v,e) ∧ 대상(v,a)) ∧ 대상(k,v)) ∧ (∃ r. (A4.right(r,a) ∨ 등(r)) ∧ 대상(k,r))",
+    "cond": "⊤"
+   },
+   "reading": [
+    "\"명확하게 알 수 있도록\" is read as the goal of the measure (`위함(s,k)`), the child's coming to know (`알게됨`) both the effect of processing and its rights."
+   ]
+  },
+  {
+   "name": "자율적보호활동",
+   "kind": "def",
+   "units": [
+    "L011357.A5.P4"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "params": [
+    "a",
+    "z"
+   ],
+   "formulas": {
+    "body": "활동(a) ∧ 행위자(a,z) ∧ 자율적(a) ∧ ∃ i h. 개인정보(i) ∧ (보호(h) ∧ 행위자(h,z) ∧ 대상(h,i)) ∧ 포함(a,h)"
+   },
+   "note": [
+    "\"개인정보처리자의 자율적인 개인정보 보호활동\"; reused by 제13조."
+   ]
+  },
+  {
+   "name": "A5.P4",
+   "kind": "norm",
+   "units": [
+    "L011357.A5.P4"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "modality": "obligation",
+   "vars": [
+    "x"
+   ],
+   "formulas": {
+    "subject": "국가(x) ∨ 지방자치단체(x)",
+    "act": "∃ g k. 관행(k) ∧ 불합리(k) ∧ (∃ e. 처리(e) ∧ 관한(k,e)) ∧ (개선(g) ∧ 행위자(g,x) ∧ 대상(g,k)) ∧ ∀ z a. 개인정보처리자(z) ∧ 자율적보호활동(a,z) → ∃ h1 h2 h3. (존중(h1) ∧ 행위자(h1,x) ∧ 대상(h1,a)) ∧ (촉진(h2) ∧ 행위자(h2,x) ∧ 대상(h2,a)) ∧ (지원(h3) ∧ 행위자(h3,x) ∧ 대상(h3,a)) ∧ 위함(h1,g) ∧ 위함(h2,g) ∧ 위함(h3,g)",
+    "cond": "⊤"
+   }
+  },
+  {
+   "name": "A5.P5",
+   "kind": "norm",
+   "units": [
+    "L011357.A5.P5"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "modality": "obligation",
+   "vars": [
+    "x",
+    "l",
+    "a"
+   ],
+   "formulas": {
+    "subject": "국가(x) ∨ 지방자치단체(x)",
+    "cond": "(법령(l) ∨ 조례(l)) ∧ (∃ e. 처리(e) ∧ 관한(l,e)) ∧ (적용(a) ∧ 행위자(a,x) ∧ 대상(a,l))",
+    "act": "(∃ o h i. 원칙(o) ∧ 개인정보(i) ∧ (보호(h) ∧ 대상(h,i)) ∧ 관한(o,h) ∧ 적합(a,o)) ∧ ∃ g. 보장(g) ∧ 위함(a,g) ∧ ∀ r y. A4.right(r,y) → 대상(g,r)"
+   },
+   "reading": [
+    "\"개인정보 보호 원칙\" is read as the principles of 제3조 (its title); the formula keeps the words and does not name 제3조."
+   ]
+  },
+  {
+   "name": "A6.P1.special",
+   "kind": "def",
+   "units": [
+    "L011357.A6.P1"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "params": [
+    "m"
+   ],
+   "formulas": {
+    "body": "∃ l r e i. 법률(l) ∧ ¬ 이법(l) ∧ 규정(r) ∧ 담김(r,l) ∧ 특별한(r) ∧ 관한(r,m) ∧ 개인정보(i) ∧ ((처리(e) ∧ 대상(e,i)) ∨ (보호(e) ∧ 대상(e,i))) ∧ 관한(m,e)"
+   }
+  },
+  {
+   "name": "A6.P1.reach",
+   "kind": "def",
+   "units": [
+    "L011357.A6.P1"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "params": [
+    "m"
+   ],
+   "formulas": {
+    "body": "¬ A6.P1.special(m)"
+   },
+   "note": [
+    "The Act governs a matter of processing or protection of personal information unless another statute has a special provision on it. Used by `Checks.scopeFilter` (Foundation.LawScopeFilter, subsidiarity) and `PIPA.NormB.restrictTo`."
+   ]
+  },
+  {
+   "name": "A6.P2",
+   "kind": "norm",
+   "units": [
+    "L011357.A6.P2"
+   ],
+   "module": "Lawlean.PIPA.Ch01",
+   "modality": "obligation",
+   "vars": [
+    "x",
+    "l",
+    "a"
+   ],
+   "formulas": {
+    "subject": "∃ b. (제정(b) ∨ 개정(b)) ∧ 행위자(b,x)",
+    "cond": "법률(l) ∧ ¬ 이법(l) ∧ (∃ e i. 개인정보(i) ∧ ((처리(e) ∧ 대상(e,i)) ∨ (보호(e) ∧ 대상(e,i))) ∧ 관한(l,e)) ∧ ((제정(a) ∧ 행위자(a,x) ∧ 대상(a,l)) ∨ (개정(a) ∧ 행위자(a,x) ∧ 대상(a,l)))",
+    "act": "∃ k p o. 이법(k) ∧ 목적의(k,p) ∧ 적합(l,p) ∧ 원칙(o) ∧ 귀속(o,k) ∧ 적합(l,o)"
+   },
+   "finding": [
+    "제6조제2항 addresses whoever enacts or amends another statute; a statute of equal rank cannot bind a later legislature (a later special statute prevails), so the clause works as a drafting guideline rather than an enforceable duty."
+   ]
+  },
+  {
+   "name": "개인정보처리방침",
+   "kind": "def",
+   "units": [
+    "L011357.A30.P1"
+   ],
+   "module": "Lawlean.PIPA.Terms",
+   "params": [
+    "o",
+    "x"
+   ],
+   "formulas": {
+    "body": "방침(o) ∧ 귀속(o,x) ∧ ∃ i e. 개인정보(i) ∧ (처리(e) ∧ 행위자(e,x) ∧ 대상(e,i)) ∧ 관한(o,e)"
+   },
+   "note": [
+    "\"(이하 \"개인정보 처리방침\"이라 한다)\" — the term; what it must contain is the duty `A30.P1.establish`."
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "kind": "subsidiarity",
+   "source": "A6.P1.reach",
+   "targets": [
+    "L011357"
+   ],
+   "units": [
+    "L011357.A6.P1"
+   ],
+   "encoded": "Checks.scopeFilter (Foundation.LawScopeFilter) and NormB.restrictTo with A6.P1.reach",
+   "note": "whether a provision of another statute is \"특별한 규정\" is a judgment; it stays open (`특별한` at A6.P1)."
+  }
+ ],
+ "not_represented": [],
+ "consequences": [],
+ "addenda": [
+  {
+   "id": "L011357.B10465.A1",
+   "no": "10465",
+   "date": "2011.3.29",
+   "via": "",
+   "article": "A1",
+   "title": "시행일",
+   "text": "제1조(시행일) 이 법은 공포 후 6개월이 경과한 날부터 시행한다. 다만, 제24조제2항 및 제75조제2항제5호는 공포 후 1년이 경과한 날부터 시행한다."
+  },
+  {
+   "id": "L011357.B10465.A2",
+   "no": "10465",
+   "date": "2011.3.29",
+   "via": "",
+   "article": "A2",
+   "title": "다른 법률의 폐지",
+   "text": "제2조(다른 법률의 폐지) 공공기관의 개인정보보호에 관한 법률은 폐지한다."
+  },
+  {
+   "id": "L011357.B10465.A3",
+   "no": "10465",
+   "date": "2011.3.29",
+   "via": "",
+   "article": "A3",
+   "title": "개인정보분쟁조정위원회에 관한 경과조치",
+   "text": "제3조(개인정보분쟁조정위원회에 관한 경과조치) 이 법 시행 당시 종전의 「정보통신망 이용촉진 및 정보보호 등에 관한 법률」에 따른 개인정보분쟁조정위원회의 행위나 개인정보분쟁조정위원회에 대한 행위는 그에 해당하는 이 법에 따른 개인정보 분쟁조정위원회의 행위나 개인정보 분쟁조정위원회에 대한 행위로 본다."
+  },
+  {
+   "id": "L011357.B10465.A4",
+   "no": "10465",
+   "date": "2011.3.29",
+   "via": "",
+   "article": "A4",
+   "title": "처리 중인 개인정보에 관한 경과조치",
+   "text": "제4조(처리 중인 개인정보에 관한 경과조치) 이 법 시행 전에 다른 법령에 따라 적법하게 처리된 개인정보는 이 법에 따라 처리된 것으로 본다."
+  },
+  {
+   "id": "L011357.B10465.A5",
+   "no": "10465",
+   "date": "2011.3.29",
+   "via": "",
+   "article": "A5",
+   "title": "벌칙의 적용에 관한 경과조치",
+   "text": "제5조(벌칙의 적용에 관한 경과조치) ① 이 법 시행 전에 종전의 「공공기관의 개인정보보호에 관한 법률」을 위반한 행위에 대하여 벌칙을 적용할 때에는 종전의 「공공기관의 개인정보보호에 관한 법률」에 따른다. ② 이 법 시행 전에 종전의 「정보통신망 이용촉진 및 정보보호 등에 관한 법률」을 위반한 행위에 대하여 벌칙을 적용할 때에는 종전의 「정보통신망 이용촉진 및 정보보호 등에 관한 법률」에 따른다."
+  },
+  {
+   "id": "L011357.B10465.A6",
+   "no": "10465",
+   "date": "2011.3.29",
+   "via": "",
+   "article": "A6",
+   "title": "다른 법률의 개정",
+   "text": "제6조(다른 법률의 개정) ① 6ㆍ25 전사자유해의 발굴 등에 관한 법률 일부를 다음과 같이 개정한다. 제14조제1항제2호 중 \"「공공기관의 개인정보보호에 관한 법률」 제2조제2호\"를 \"「개인정보 보호법」 제2조제1호\"로 한다. ② 공직자윤리법 일부를 다음과 같이 개정한다. 제6조제6항 및 제9항 중 \"「공공기관의 개인정보보호에 관한 법률」 제10조\"를 각각 \"「개인정보 보호법」 제18조\"로 한다. ③ 국가공무원법 일부를 다음과 같이 개정한다. 제19조의3제3항 중 \"「공공기관의 개인정보보호에 관한 법률」 제2조제1호\"를 \"「개인정보 보호법」 제2조제6호\"로 하고, 같은 조 제4항 중 \"「공공기관의 개인정보보호에 관한 법률」\"을 \"「개인정보 보호법」\"으로 한다. ④ 발명진흥법 일부를 다음과 같이 개정한다. 제20조의2제1항 중 \"「공공기관의 개인정보보호에 관한 법률」\"을 \"「개인정보 보호법」\"으로 한다. ⑤ 신용정보의 이용 및 보호에 관한 법률 일부를 다음과 같이 개정한다. 제23조제2항제2호를 다음과 같이 한다. 2. 「개인정보 보호법」 ⑥ 아동복지법 일부를 다음과 같이 개정한다. 제9조의2제3항 중 \"「공공기관의 개인정보보호에 관한 법률」\"을 \"「개인정보 보호법」\"으로 한다. ⑦ 법률 제10333호 암관리법 전부개정법률 일부를 다음과 같이 개정한다. 제14조제1항 후단 중 \"「공공기관의 개인정보보호에 관한 법률」 제3조제2항\"을 \"「개인정보 보호법」 제58조제1항\"으로 한다. 제49조 중 \"「공공기관의 개인정보보호에 관한 법률」 제10조제3항\"을 \"「개인정보 보호법」 제18조제2항\"으로 한다. ⑧ 장애인차별금지 및 권리구제 등에 관한 법률 일부를 다음과 같이 개정한다. 제3조제8호다목 중 \"「공공기관의 개인정보보호에 관한 법률」 제2조제2호\"를 \"「개인정보 보호법」 제2조제1호\"로 한다. 제22조제2항 중 \"「공공기관의 개인정보보호에 관한 법률」\"을 \"「개인정보 보호법」\"으로 한다. ⑨ 전자서명법 일부를 다음과 같이 개정한다. 제24조제2항을 삭제한다. ⑩ 전자정부법 일부를 다음과 같이 개정한다. 제21조제2항 중 \"「공공기관의 개인정보보호에 관한 법률」 제2조제2호\"를 \"「개인정보 보호법」 제2조제1호\"로 한다. 제39조제4항 중 \"「공공기관의 개인정보보호에 관한 법률」 제5조\"를 \"「개인정보 보호법」 제32조\"로, \"같은 법 제20조제1항에 따른 공공기관개인정보보호심의위원회의 심의를 거쳐\"를 \"「개인정보 보호법」 제7조에 따른 개인정보 보호위원회의 심의ㆍ의결을 거쳐\"로 한다. 제42조제1항 중 \"「공공기관의 개인정보보호에 관한 법률」 제2조제8호\"를 \"「개인정보 보호법」 제2조제3호\"로, \"「공공기관의 개인정보보호에 관한 법률」 제10조제3항제1호 및 같은 조 제5항은\"을 \"「개인정보 보호법」 제18조제2항제1호 및 제19조제1호는\"으로 한다. ⑪ 정보통신망 이용촉진 및 정보보호 등에 관한 법률 일부를 다음과 같이 개정한다. 제4장제4절(제33조, 제33조의2, 제34조부터 제40조까지), 제66조제1호 및 제67조를 각각 삭제한다. 제4조제1항ㆍ제3항, 제64조의2제3항 후단, 제65조제1항 및 제69조 중 \"행정안전부장관, 지식경제부장관 또는 방송통신위원회\"를 각각 \"지식경제부장관 또는 방송통신위원회\"로 한다. 제64조제1항 각 호 외의 부분ㆍ제3항ㆍ제4항 전단ㆍ제5항 전단ㆍ제6항ㆍ제9항ㆍ제10항, 제64조의2제1항ㆍ제2항ㆍ제3항 각 호 외의 부분 전단, 제65조제3항, 제76조제1항제12호 및 제4항부터 제6항까지 중 \"행정안전부장관 또는 방송통신위원회\"를 각각 \"방송통신위원회\"로 한다. ⑫ 채권의 공정한 추심에 관한 법률 일부를 다음과 같이 개정한다. 제2조제5호 중 \"「공공기관의 개인정보보호에 관한 법률」 제2조제2호\"를 \"「개인정보 보호법」 제2조제1호\"로 한다. ⑬ 출입국관리법 일부를 다음과 같이 개정한다. 제12조의2제6항 및 제38조제3항 중 \"「공공기관의 개인정보보호에 관한 법률」\"을 각각 \"「개인정보 보호법」\"으로 한다. ⑭ 한국장학재단 설립 등에 관한 법률 일부를 다음과 같이 개정한다. 제50조제3항 중 \"「공공기관의 개인정보보호에 관한 법률」\"을 \"「개인정보 보호법」\"으로 한다."
+  },
+  {
+   "id": "L011357.B10465.A7",
+   "no": "10465",
+   "date": "2011.3.29",
+   "via": "",
+   "article": "A7",
+   "title": "다른 법령과의 관계",
+   "text": "제7조(다른 법령과의 관계) 이 법 시행 당시 다른 법령에서 종전의 「공공기관의 개인정보보호에 관한 법률」 또는 그 규정을 인용하고 있는 경우 이 법 중 그에 해당하는 규정이 있을 때에는 종전의 규정을 갈음하여 이 법 또는 이 법의 해당 규정을 인용한 것으로 본다."
+  },
+  {
+   "id": "L011357.B11690.A1",
+   "no": "11690",
+   "date": "2013.3.23",
+   "via": "정부조직법",
+   "article": "A1",
+   "title": "시행일",
+   "text": "제1조(시행일) ① 이 법은 공포한 날부터 시행한다. ②생략 제2조부터 제5조까지 생략"
+  },
+  {
+   "id": "L011357.B11690.A6",
+   "no": "11690",
+   "date": "2013.3.23",
+   "via": "정부조직법",
+   "article": "A6",
+   "title": "다른 법률의 개정",
+   "text": "제6조(다른 법률의 개정) ①부터 <149>까지 생략 <150> 개인정보 보호법 일부를 다음과 같이 개정한다. 제9조제1항, 제11조제1항, 제12조제1항, 제13조 각 호 외의 부분, 제24조제4항, 제30조제4항, 제32조제1항 각 호 외의 부분 전단, 같은 조 제3항ㆍ제4항, 제33조제1항 전단ㆍ후단, 같은 조 제3항ㆍ제5항, 제34조제3항 전단ㆍ후단, 제35조제2항, 제40조제3항 각 호 외의 부분, 같은 조 제4항ㆍ제8항, 제61조제1항, 같은 조 제2항 전단ㆍ후단, 제62조제1항, 같은 조 제2항 전단, 같은 조 제4항, 제63조제1항 각 호 외의 부분, 같은 조 제2항 전단, 같은 조 제4항ㆍ제5항, 제64조제1항 각 호 외의 부분, 제65조제1항, 같은 조 제2항 전단ㆍ후단, 제66조제1항, 제68조제1항부터 제3항까지, 제69조 및 제75조제4항 전단 중 \"행정안전부장관\"을 각각 \"안전행정부장관\"으로 한다. 제18조제4항 중 \"행정안전부령\"을 \"안전행정부령\"으로 한다. <151>부터 <710>까지 생략 제7조 생략"
+  },
+  {
+   "id": "L011357.B11990.A1",
+   "no": "11990",
+   "date": "2013.8.6",
+   "via": "",
+   "article": "A1",
+   "title": "시행일",
+   "text": "제1조(시행일) 이 법은 공포 후 1년이 경과한 날부터 시행한다."
+  },
+  {
+   "id": "L011357.B11990.A2",
+   "no": "11990",
+   "date": "2013.8.6",
+   "via": "",
+   "article": "A2",
+   "title": "주민등록번호 처리 제한에 관한 경과조치",
+   "text": "제2조(주민등록번호 처리 제한에 관한 경과조치) ① 이 법 시행 당시 주민등록번호를 처리하고 있는 개인정보처리자는 이 법 시행일부터 2년 이내에 보유하고 있는 주민등록번호를 파기하여야 한다. 다만, 제24조의2제1항 각 호의 개정규정의 어느 하나에 해당하는 경우는 제외한다. ② 제1항에 따른 기간 이내에 보유하고 있는 주민등록번호를 파기하지 아니한 경우에는 제24조의2제1항의 개정규정을 위반한 것으로 본다."
+  },
+  {
+   "id": "L011357.B12504",
+   "no": "12504",
+   "date": "2014.3.24",
+   "via": "",
+   "article": "",
+   "title": "",
+   "text": "이 법은 공포한 날부터 시행한다. 다만, 법률 제11990호 개인정보 보호법 일부개정법률 제24조의2 및 제75조제2항제5호의 개정규정은 2016년 1월 1일부터 시행한다."
+  },
+  {
+   "id": "L011357.B12844.A1",
+   "no": "12844",
+   "date": "2014.11.19",
+   "via": "정부조직법",
+   "article": "A1",
+   "title": "시행일",
+   "text": "제1조(시행일) 이 법은 공포한 날부터 시행한다. 다만, 부칙 제6조에 따라 개정되는 법률 중 이 법 시행 전에 공포되었으나 시행일이 도래하지 아니한 법률을 개정한 부분은 각각 해당 법률의 시행일부터 시행한다. 제2조부터 제5조까지 생략"
+  },
+  {
+   "id": "L011357.B12844.A6",
+   "no": "12844",
+   "date": "2014.11.19",
+   "via": "정부조직법",
+   "article": "A6",
+   "title": "다른 법률의 개정",
+   "text": "제6조(다른 법률의 개정) ①부터 <55>까지 생략 <56> 개인정보 보호법 일부를 다음과 같이 개정한다. 제9조제1항, 제11조제1항, 제12조제1항, 제13조 각 호 외의 부분, 제24조의2제1항제3호, 제30조제4항, 제32조제1항 각 호 외의 부분 전단, 같은 조 제3항ㆍ제4항, 제33조제1항 전단ㆍ후단, 같은 조 제3항ㆍ제5항, 제34조제3항 전단ㆍ후단, 제34조의2제1항 본문, 같은 조 제2항 각 호 외의 부분, 같은 조 제3항 전단, 같은 조 제4항, 제35조제2항, 제40조제3항 각 호 외의 부분, 같은 조 제4항ㆍ제8항, 제61조제1항, 같은 조 제2항 전단ㆍ후단, 제62조제1항, 같은 조 제2항 전단, 같은 조 제4항, 제63조제1항 각 호 외의 부분, 같은 조 제2항 전단, 같은 조 제4항ㆍ제5항, 제64조제1항 각 호 외의 부분, 제65조제1항, 같은 조 제2항 전단ㆍ후단, 제66조제1항, 제68조제1항부터 제3항까지, 제69조 및 제75조제4항 전단 중 \"안전행정부장관\"을 각각 \"행정자치부장관\"으로 한다. 제18조제4항 중 \"안전행정부령\"을 \"행정자치부령\"으로 한다. <57>부터 <258>까지 생략 제7조 생략"
+  },
+  {
+   "id": "L011357.B13423.A1",
+   "no": "13423",
+   "date": "2015.7.24",
+   "via": "",
+   "article": "A1",
+   "title": "시행일",
+   "text": "제1조(시행일) 이 법은 공포한 날부터 시행한다. 다만, 제8조제1항, 제8조의2, 제9조, 제11조제1항, 제32조의2, 제39조제3항ㆍ제4항, 제39조의2, 제40조, 제75조제2항제7호의2의 개정규정은 공포 후 1년이 경과한 날부터, 법률 제12504호 개인정보 보호법 일부개정법률 제24조의2제2항 전단 및 제75조제2항제4호의3의 개정규정은 2016년 1월 1일부터 각각 시행한다."
+  },
+  {
+   "id": "L011357.B13423.A2",
+   "no": "13423",
+   "date": "2015.7.24",
+   "via": "",
+   "article": "A2",
+   "title": "손해배상에 관한 적용례",
+   "text": "제2조(손해배상에 관한 적용례) 제39조제3항ㆍ제4항 및 제39조의2의 개정규정은 이 법 시행 후에 분실ㆍ도난ㆍ유출ㆍ위조ㆍ변조 또는 훼손된 개인정보에 관한 손해배상 청구분부터 적용한다."
+  },
+  {
+   "id": "L011357.B13423.A3",
+   "no": "13423",
+   "date": "2015.7.24",
+   "via": "",
+   "article": "A3",
+   "title": "개인정보 보호 인증에 관한 경과조치",
+   "text": "제3조(개인정보 보호 인증에 관한 경과조치) 이 법 시행 전에 행정자치부장관으로부터 개인정보 보호 인증을 받은 자는 제32조의2의 개정규정에 따른 개인정보 보호 인증을 받은 것으로 본다."
+  },
+  {
+   "id": "L011357.B13423.A4",
+   "no": "13423",
+   "date": "2015.7.24",
+   "via": "",
+   "article": "A4",
+   "title": "개인정보 인증 심사원 자격에 관한 경과조치",
+   "text": "제4조(개인정보 인증 심사원 자격에 관한 경과조치) 이 법 시행 전에 개인정보 보호 인증 심사원의 자격을 취득한 자는 이 법에 따른 개인정보 보호 인증 심사원의 자격을 취득한 것으로 본다."
+  },
+  {
+   "id": "L011357.B13423.A5",
+   "no": "13423",
+   "date": "2015.7.24",
+   "via": "",
+   "article": "A5",
+   "title": "개인정보 분쟁조정위원회 위원의 임기에 관한 경과조치",
+   "text": "제5조(개인정보 분쟁조정위원회 위원의 임기에 관한 경과조치) 이 법 시행 전에 행정자치부장관이 임명하거나 위촉한 분쟁조정위원회 위원은 제40조의 개정규정에 따른 보호위원회가 위촉한 분쟁조정위원회 위원으로 본다."
+  },
+  {
+   "id": "L011357.B13423.A6",
+   "no": "13423",
+   "date": "2015.7.24",
+   "via": "",
+   "article": "A6",
+   "title": "벌칙 등에 관한 경과조치",
+   "text": "제6조(벌칙 등에 관한 경과조치) 이 법 시행 전의 위반행위에 대하여 벌칙 또는 과태료를 적용할 때에는 종전의 규정에 따른다."
+  },
+  {
+   "id": "L011357.B14107.A1",
+   "no": "14107",
+   "date": "2016.3.29",
+   "via": "",
+   "article": "A1",
+   "title": "시행일",
+   "text": "제1조(시행일) 이 법은 공포 후 6개월이 경과한 날부터 시행한다. 다만, 제24조의2제1항제1호 및 제67조제2항제5호의 개정규정은 공포 후 1년이 경과한 날부터 시행한다."
+  },
+  {
+   "id": "L011357.B14107.A2",
+   "no": "14107",
+   "date": "2016.3.29",
+   "via": "",
+   "article": "A2",
+   "title": "정보주체 이외로부터 수집한 개인정보의 수집 출처 등 고지에 관한 적용례",
+   "text": "제2조(정보주체 이외로부터 수집한 개인정보의 수집 출처 등 고지에 관한 적용례) 제20조제2항 및 제3항의 개정규정은 이 법 시행 후 최초로 정보주체 이외로부터 개인정보를 수집하는 경우부터 적용한다."
+  },
+  {
+   "id": "L011357.B14107.A3",
+   "no": "14107",
+   "date": "2016.3.29",
+   "via": "",
+   "article": "A3",
+   "title": "개인정보 처리방침에 관한 경과조치",
+   "text": "제3조(개인정보 처리방침에 관한 경과조치) ① 이 법 시행 당시 종전의 규정에 따른 개인정보 처리방침은 제30조제1항의 개정규정에 따른 개인정보 처리방침으로 본다. ② 개인정보처리자는 이 법 시행 후 6개월 이내에 제1항에 따른 개인정보 처리방침을 제30조제1항의 개정취지에 맞도록 개정하여야 한다."
+  },
+  {
+   "id": "L011357.B14765",
+   "no": "14765",
+   "date": "2017.4.18",
+   "via": "",
+   "article": "",
+   "title": "",
+   "text": "이 법은 공포 후 6개월이 경과한 날부터 시행한다."
+  },
+  {
+   "id": "L011357.B14839.A1",
+   "no": "14839",
+   "date": "2017.7.26",
+   "via": "정부조직법",
+   "article": "A1",
+   "title": "시행일",
+   "text": "제1조(시행일) ① 이 법은 공포한 날부터 시행한다. 다만, 부칙 제5조에 따라 개정되는 법률 중 이 법 시행 전에 공포되었으나 시행일이 도래하지 아니한 법률을 개정한 부분은 각각 해당 법률의 시행일부터 시행한다. 제2조부터 제4조까지 생략"
+  },
+  {
+   "id": "L011357.B14839.A5",
+   "no": "14839",
+   "date": "2017.7.26",
+   "via": "정부조직법",
+   "article": "A5",
+   "title": "다른 법률의 개정",
+   "text": "제5조(다른 법률의 개정) ①부터 <48>까지 생략 <49> 개인정보 보호법 일부를 다음과 같이 개정한다. 제11조제2항, 제12조제1항, 제13조 각 호 외의 부분, 제24조제4항ㆍ제5항, 제30조제4항, 제32조제1항 각 호 외의 부분 전단, 같은 조 제3항ㆍ제4항, 제32조의2제1항, 같은 조 제3항 각 호 외의 부분 본문, 같은 조 제4항ㆍ제5항, 제33조제1항 전단 및 후단, 같은 조 제3항ㆍ제5항, 제34조제3항 전단 및 후단, 제34조의2제1항 본문, 같은 조 제2항 각 호 외의 부분, 같은 조 제3항 전단, 같은 조 제4항, 제35조제2항, 제61조제1항, 같은 조 제2항 전단 및 후단, 제62조제1항, 같은 조 제2항 전단, 같은 조 제4항, 제63조제1항 각 호 외의 부분, 같은 조 제2항 전단, 같은 조 제4항 전단 및 후단, 같은 조 제5항부터 제7항까지, 제64조제1항 각 호 외의 부분, 제65조제1항, 같은 조 제2항 전단 및 후단, 제66조제1항, 제68조제1항부터 제3항까지, 제69조 및 제75조제4항 전단 중 \"행정자치부장관\"을 각각 \"행정안전부장관\"으로 한다. 제18조제4항 중 \"행정자치부령\"을 \"행정안전부령\"으로 한다. 법률 제14765호 개인정보 보호법 일부개정법률 제22조제2항 중 \"행정자치부령\"을 \"행정안전부령\"으로 한다. 제24조의2제1항제3호 중 \"안전행정부령\"을 \"행정안전부령\"으로 하고, 같은 조 제4항 중 \"안전행정부장관\"을 \"행정안전부장관\"으로 한다. <50>부터 <382>까지 생략 제6조 생략"
+  },
+  {
+   "id": "L011357.B16930.A1",
+   "no": "16930",
+   "date": "2020.2.4",
+   "via": "",
+   "article": "A1",
+   "title": "시행일",
+   "text": "제1조(시행일) 이 법은 공포 후 6개월이 경과한 날부터 시행한다."
+  },
+  {
+   "id": "L011357.B16930.A2",
+   "no": "16930",
+   "date": "2020.2.4",
+   "via": "",
+   "article": "A2",
+   "title": "위원 임기에 관한 경과조치",
+   "text": "제2조(위원 임기에 관한 경과조치) 이 법 시행 당시 종전의 규정에 따라 임명된 보호위원회의 위원의 임기는 이 법 시행 전날 만료된 것으로 본다."
+  },
+  {
+   "id": "L011357.B16930.A3",
+   "no": "16930",
+   "date": "2020.2.4",
+   "via": "",
+   "article": "A3",
+   "title": "기능조정에 따른 소관 사무 등에 관한 경과조치",
+   "text": "제3조(기능조정에 따른 소관 사무 등에 관한 경과조치) ① 이 법 시행 당시 「방송통신위원회의 설치 및 운영에 관한 법률」 제11조제1항의 방송통신위원회의 소관사무 중 개인정보 보호에 해당하는 사무는 보호위원회가 승계한다. ② 이 법 시행 당시 행정안전부장관의 소관 사무 중 제7조의8의 개정규정에 따른 사무는 보호위원회가 승계한다. ③ 이 법 시행 전에 행정안전부장관이 행한 고시ㆍ행정처분, 그 밖에 행정안전부장관의 행위와 행정안전부장관에 대한 신청ㆍ신고, 그 밖의 행위 중 그 소관이 행정안전부장관으로부터 보호위원회로 이관되는 사항에 관한 행위는 보호위원회의 행위 또는 보호위원회에 대한 행위로 본다. ④ 이 법 시행 전에 방송통신위원회가 행한 고시ㆍ행정처분, 그 밖의 행위와 신고 등 방송통신위원회에 대한 행위 중 그 소관이 방송통신위원회에서 보호위원회로 이관되는 사항에 관한 행위는 이 법에 따른 보호위원회의 행위 또는 보호위원회에 대한 행위로 본다. ⑤ 이 법 시행 당시 행정안전부ㆍ방송통신위원회 소속 공무원 중 대통령령으로 정하는 공무원은 이 법에 따른 보호위원회 소속 공무원으로 본다."
+  },
+  {
+   "id": "L011357.B16930.A4",
+   "no": "16930",
+   "date": "2020.2.4",
+   "via": "",
+   "article": "A4",
+   "title": "보호위원회에 관한 경과조치",
+   "text": "제4조(보호위원회에 관한 경과조치) ① 이 법 시행 당시 종전의 규정에 따른 보호위원회의 행위나 보호위원회에 대한 행위는 이 법에 따른 보호위원회의 행위나 보호위원회에 대한 행위로 본다."
+  },
+  {
+   "id": "L011357.B16930.A5",
+   "no": "16930",
+   "date": "2020.2.4",
+   "via": "",
+   "article": "A5",
+   "title": "개인정보보호 관리체계 인증기관 등에 관한 경과조치",
+   "text": "제5조(개인정보보호 관리체계 인증기관 등에 관한 경과조치) ① 이 법 시행 당시 「정보통신망 이용촉진 및 정보보호 등에 관한 법률」(이하 \"「정보통신망법」\"이라 한다) 제47조의3에 따라 인증기관 또는 심사기관으로 지정받은 자는 이 법 제32조의2에 따라 전문기관으로 지정받은 것으로 본다. ② 이 법 시행 당시 「정보통신망법」 제47조의3에 따라 개인정보보호 관리체계 인증을 받거나 인증심사원 자격을 부여받은 자는 이 법 제32조의2에 따라 개인정보보호 관리체계 인증을 받거나 인증심사원 자격을 부여받은 것으로 본다."
+  },
+  {
+   "id": "L011357.B16930.A6",
+   "no": "16930",
+   "date": "2020.2.4",
+   "via": "",
+   "article": "A6",
+   "title": "권한의 위임ㆍ위탁에 관한 경과조치",
+   "text": "제6조(권한의 위임ㆍ위탁에 관한 경과조치) 이 법 시행 당시 종전의 규정에 따라 행정안전부장관의 권한 일부를 위임 또는 위탁받은 특별시장, 광역시장, 도지사, 특별자치도지사, 특별자치시장 또는 전문기관은 이 법에 따라 보호위원회의 권한 일부를 위임 또는 위탁받은 것으로 본다."
+  },
+  {
+   "id": "L011357.B16930.A7",
+   "no": "16930",
+   "date": "2020.2.4",
+   "via": "",
+   "article": "A7",
+   "title": "벌칙 및 과태료에 관한 경과조치",
+   "text": "제7조(벌칙 및 과태료에 관한 경과조치) 이 법 시행 전의 행위에 대한 벌칙 및 과태료의 적용은 종전의 규정에 따른다."
+  },
+  {
+   "id": "L011357.B16930.A8",
+   "no": "16930",
+   "date": "2020.2.4",
+   "via": "",
+   "article": "A8",
+   "title": "과징금 부과에 관한 경과조치",
+   "text": "제8조(과징금 부과에 관한 경과조치) 이 법 시행 전에 종료된 행위에 대한 과징금의 부과는 종전의 규정에 따른다."
+  },
+  {
+   "id": "L011357.B16930.A9",
+   "no": "16930",
+   "date": "2020.2.4",
+   "via": "",
+   "article": "A9",
+   "title": "다른 법률의 개정",
+   "text": "제9조(다른 법률의 개정) ① 방송통신위원회의 설치 및 운영에 관한 법률 일부를 다음과 같이 개정한다. 제11조제1항제2호 중 \"개인정보보호윤리\"를 \"인터넷 윤리, 건전한 인터넷 이용환경 조성\"으로 한다. ② 신용정보의 이용 및 보호에 관한 법률 일부를 다음과 같이 개정한다. 제39조의2제4항 중 \"행정안전부장관에게\"를 \"개인정보 보호위원회에\"로 한다. ③ 정부조직법 일부를 다음과 같이 개정한다. 제34조제1항 중 \"전자정부, 개인정보보호\"를 \"전자정부\"로 한다. ④ 주민등록법 일부를 다음과 같이 개정한다. 제7조의5제6항제1호 중 \"관계 행정기관(「개인정보 보호법」 제7조에 따른 개인정보 보호위원회를 포함한다)\"을 \"관계 행정기관\"으로 한다."
+  },
+  {
+   "id": "L011357.B16930.A10",
+   "no": "16930",
+   "date": "2020.2.4",
+   "via": "",
+   "article": "A10",
+   "title": "다른 법령과의 관계",
+   "text": "제10조(다른 법령과의 관계) ① 이 법 시행 당시 다른 법령(이 법 시행 전에 공포되었으나 시행일이 도래하지 아니한 법령을 포함한다)에서 이 법에 따라 보호위원회가 승계하는 방송통신위원회 및 행정안전부의 사무와 관련하여 \"방송통신위원회\" 또는 \"방송통신위원회 위원장\"을 인용한 경우에는 그 법령에서 규정한 내용에 따라 \"보호위원회\" 또는 \"보호위원회 위원장\"을 인용한 것으로, \"방송통신위원회 소속 공무원\"을 인용한 경우에는 \"보호위원회 소속 공무원\"을 인용한 것으로 보며, \"행정안전부\" 또는 \"행정안전부장관\"을 인용한 경우에는 그 법령에서 규정한 내용에 따라 \"보호위원회\" 또는 \"보호위원회 위원장\"을 인용한 것으로, \"행정안전부 소속 공무원\"을 인용한 경우에는 \"보호위원회 소속 공무원\"을 인용한 것으로 본다. ② 이 법 시행 당시 다른 법령에서 종전의 「정보통신망법」 또는 그 규정을 인용하고 있는 경우 이 법에 그에 해당하는 규정이 있는 때에는 이 법 또는 이 법의 해당 규정을 인용한 것으로 본다."
+  },
+  {
+   "id": "L011357.B19234.A1",
+   "no": "19234",
+   "date": "2023.3.14",
+   "via": "",
+   "article": "A1",
+   "title": "시행일",
+   "text": "제1조(시행일) 이 법은 공포 후 6개월이 경과한 날부터 시행한다. 다만, 다음 각 호의 개정규정은 각 호의 구분에 따른 날부터 시행한다. 1. 제11조의2, 제31조, 제35조의3, 제37조의2, 제39조의7, 제60조제5호, 제75조제2항제16호ㆍ제20호ㆍ제21호ㆍ제24호 및 같은 조 제4항제1호ㆍ제9호의 개정규정: 공포 후 1년이 경과한 날 2. 제35조의2의 개정규정: 공포 후 1년이 경과한 날부터 공포 후 2년이 넘지 아니하는 범위에서 대통령령으로 정하는 날"
+  },
+  {
+   "id": "L011357.B19234.A2",
+   "no": "19234",
+   "date": "2023.3.14",
+   "via": "",
+   "article": "A2",
+   "title": "개인정보 유출 등의 통지ㆍ신고에 관한 적용례",
+   "text": "제2조(개인정보 유출 등의 통지ㆍ신고에 관한 적용례) 제34조의 개정규정은 이 법 시행 이후 개인정보가 분실ㆍ도난ㆍ유출되었음을 알게 된 경우부터 적용한다."
+  },
+  {
+   "id": "L011357.B19234.A3",
+   "no": "19234",
+   "date": "2023.3.14",
+   "via": "",
+   "article": "A3",
+   "title": "손해배상청구소송에서 자료의 제출 및 비밀유지 명령 등에 관한 적용례",
+   "text": "제3조(손해배상청구소송에서 자료의 제출 및 비밀유지 명령 등에 관한 적용례) 제39조의3부터 제39조의6까지의 개정규정은 이 법 시행 이후 손해배상청구의 소를 제기하는 경우부터 적용한다."
+  },
+  {
+   "id": "L011357.B19234.A4",
+   "no": "19234",
+   "date": "2023.3.14",
+   "via": "",
+   "article": "A4",
+   "title": "분쟁조정에 관한 적용례",
+   "text": "제4조(분쟁조정에 관한 적용례) 제43조제3항, 제45조제2항부터 제4항까지, 제45조의2 및 제47조제3항ㆍ제4항의 개정규정은 이 법 시행 이후 분쟁조정 또는 집단분쟁조정이 신청되거나 의뢰되는 경우부터 적용한다."
+  },
+  {
+   "id": "L011357.B19234.A5",
+   "no": "19234",
+   "date": "2023.3.14",
+   "via": "",
+   "article": "A5",
+   "title": "적용의 일부 제외에 관한 적용례",
+   "text": "제5조(적용의 일부 제외에 관한 적용례) 제58조의 개정규정은 이 법 시행 이후 개인정보를 처리하는 경우부터 적용한다."
+  },
+  {
+   "id": "L011357.B19234.A6",
+   "no": "19234",
+   "date": "2023.3.14",
+   "via": "",
+   "article": "A6",
+   "title": "결과의 공표에 관한 적용례",
+   "text": "제6조(결과의 공표에 관한 적용례) 제66조제2항의 개정규정은 이 법 시행 이후 제61조에 따른 개선권고, 제64조에 따른 시정조치 명령, 제64조의2에 따른 과징금의 부과, 제65조에 따른 고발 또는 징계권고 및 제75조에 따른 과태료 부과 처분의 대상이 되는 행위를 한 경우부터 적용한다."
+  },
+  {
+   "id": "L011357.B19234.A7",
+   "no": "19234",
+   "date": "2023.3.14",
+   "via": "",
+   "article": "A7",
+   "title": "연차보고에 관한 적용례",
+   "text": "제7조(연차보고에 관한 적용례) 제67조의 개정규정은 이 법 시행 이후 그 다음 연도에 작성하는 보고서부터 적용한다."
+  },
+  {
+   "id": "L011357.B19234.A8",
+   "no": "19234",
+   "date": "2023.3.14",
+   "via": "",
+   "article": "A8",
+   "title": "과징금 부과에 관한 경과조치 등",
+   "text": "제8조(과징금 부과에 관한 경과조치 등) ① 이 법 시행 전에 종료된 위반행위에 대한 과징금의 부과는 제64조의2의 개정규정에도 불구하고 종전의 제28조의6, 제34조의2 및 제39조의15에 따른다. ② 이 법 시행 당시 종료되지 아니한 위반행위에 대한 과징금의 부과는 제64조의2의 개정규정에 따른다."
+  },
+  {
+   "id": "L011357.B19234.A9",
+   "no": "19234",
+   "date": "2023.3.14",
+   "via": "",
+   "article": "A9",
+   "title": "개인정보파일의 등록에 관한 경과조치",
+   "text": "제9조(개인정보파일의 등록에 관한 경과조치) 이 법 시행 당시 종전의 제58조제1항제1호에 따른 개인정보가 포함된 개인정보파일을 운용하고 있는 공공기관의 장은 이 법 시행일부터 60일 이내에 해당 개인정보파일을 제32조의 개정규정에 따라 보호위원회에 등록을 하여야 한다."
+  },
+  {
+   "id": "L011357.B19234.A10",
+   "no": "19234",
+   "date": "2023.3.14",
+   "via": "",
+   "article": "A10",
+   "title": "개인정보 영향평가에 관한 경과조치",
+   "text": "제10조(개인정보 영향평가에 관한 경과조치) 이 법 시행 당시 종전의 제58조제1항제1호에 따른 개인정보가 포함된 개인정보파일(제33조제1항에 따른 영향평가의 대상이 되는 개인정보파일에 한정한다)을 운용하고 있는 공공기관의 장은 이 법 시행일부터 2년 이내에 영향평가를 실시하고 그 결과를 보호위원회에 제출하여야 한다."
+  },
+  {
+   "id": "L011357.B19234.A11",
+   "no": "19234",
+   "date": "2023.3.14",
+   "via": "",
+   "article": "A11",
+   "title": "다른 법률의 개정",
+   "text": "제11조(다른 법률의 개정) ① 공직선거법 일부를 다음과 같이 개정한다. 제176조제3항 중 \"「개인정보 보호법」 제2조제7호에 따른 영상정보처리기기\"를 \"「개인정보 보호법」 제2조제7호에 따른 고정형 영상정보처리기기\"로 한다. ② 국민체육진흥법 일부를 다음과 같이 개정한다. 제18조의15의 제목 중 \"영상정보처리기기\"를 \"고정형 영상정보처리기기\"로 하고, 같은 조 제1항부터 제3항까지 중 \"영상정보처리기기\"를 각각 \"고정형 영상정보처리기기\"로 한다. ③ 법률 제18853호 동물보호법 전부개정법률 일부를 다음과 같이 개정한다. 제87조의 제목 중 \"영상정보처리기기\"를 \"고정형 영상정보처리기기\"로 하고, 같은 조 제1항ㆍ제2항, 같은 조 제3항 각 호 외의 부분, 같은 항 제1호, 같은 조 제4항 각 호 외의 부분 및 같은 조 제5항 중 \"영상정보처리기기\"를 각각 \"고정형 영상정보처리기기\"로 한다. 제97조제3항제9호 중 \"영상정보처리기기\"를 \"고정형 영상정보처리기기\"로 한다. ④ 보행안전 및 편의증진에 관한 법률 일부를 다음과 같이 개정한다. 제6조제1항제3호 중 \"「개인정보 보호법」 제2조제7호에 따른 영상정보처리기기(이하 \"영상정보처리기기\"라 한다)\"를 \"「개인정보 보호법」 제2조제7호에 따른 고정형 영상정보처리기기(이하 \"고정형 영상정보처리기기\"라 한다)\"로 한다. 제10조제2항제3호 중 \"영상정보처리기기\"를 \"고정형 영상정보처리기기\"로 한다. 제24조의 제목 중 \"영상정보처리기기\"를 \"고정형 영상정보처리기기\"로 하고, 같은 조 제1항 본문ㆍ단서, 같은 조 제2항부터 제4항까지 중 \"영상정보처리기기\"를 각각 \"고정형 영상정보처리기기\"로 한다. 제29조제1항 중 \"영상정보처리기기\"를 \"고정형 영상정보처리기기\"로 한다. ⑤ 신용정보의 이용 및 보호에 관한 법률 일부를 다음과 같이 개정한다. 제15조제2항제1호 중 \"「개인정보 보호법」 제15조제1항제2호부터 제6호까지\"를 \"「개인정보 보호법」 제15조제1항제2호부터 제7호까지\"로 한다. 제20조제4항제1호가목 중 \"「개인정보 보호법」 제31조제2항제1호부터 제5호까지의 업무\"를 \"「개인정보 보호법」 제31조제3항제1호부터 제5호까지에 따른 업무\"로 하고, 같은 조 제5항 중 \"「개인정보 보호법」 제31조제3항 및 제5항의 규정\"을 \"「개인정보 보호법」 제31조제4항 및 제6항\"으로 한다. ⑥ 아동복지법 일부를 다음과 같이 개정한다. 제32조의 제목 중 \"영상정보처리기기\"를 \"고정형 영상정보처리기기\"로 하고, 같은 조 제3항 및 제4항 중 \"영상정보처리기기\"를 각각 \"고정형 영상정보처리기기\"로 한다. ⑦ 응급의료에 관한 법률 일부를 다음과 같이 개정한다. 제47조제2항제3호 중 \"「개인정보 보호법」 제2조제7호에 따른 영상정보처리기기\"를 \"「개인정보 보호법」 제2조제7호에 따른 고정형 영상정보처리기기\"로 하고, 같은 조 제4항 중 \"영상정보처리기기\"를 \"고정형 영상정보처리기기\"로 한다. ⑧ 재난 및 안전관리 기본법 일부를 다음과 같이 개정한다. 제74조의3제1항제2호가목 중 \"영상정보처리기기\"를 \"고정형 영상정보처리기기\"로 한다. ⑨ 전자장치 부착 등에 관한 법률 일부를 다음과 같이 개정한다. 제16조의3제2항 중 \"영상정보처리기기\"를 \"고정형 영상정보처리기기\"로 한다. ⑩ 학교체육 진흥법 일부를 다음과 같이 개정한다. 제7조제3항 및 제4항 중 \"영상정보처리기기\"를 각각 \"고정형 영상정보처리기기\"로 한다. ⑪ 학교폭력예방 및 대책에 관한 법률 일부를 다음과 같이 개정한다. 제20조의7제1항 중 \"「개인정보 보호법」 제2조제7호에 따른 영상정보처리기기\"를 \"「개인정보 보호법」 제2조제7호에 따른 고정형 영상정보처리기기\"로 한다."
+  },
+  {
+   "id": "L011357.B20897.A1",
+   "no": "20897",
+   "date": "2025.4.1",
+   "via": "",
+   "article": "A1",
+   "title": "시행일",
+   "text": "제1조(시행일) 이 법은 공포 후 6개월이 경과한 날부터 시행한다."
+  },
+  {
+   "id": "L011357.B20897.A2",
+   "no": "20897",
+   "date": "2025.4.1",
+   "via": "",
+   "article": "A2",
+   "title": "국내대리인 지정에 관한 경과조치",
+   "text": "제2조(국내대리인 지정에 관한 경과조치) 이 법 시행 당시 종전의 규정에 따라 국내대리인을 지정한 개인정보처리자 중 제31조의2제2항 각 호의 개정규정의 어느 하나에 해당하는 법인이 있는 자는 이 법 시행 이후 6개월 이내에 그 법인 중에서 국내대리인을 지정하여야 한다."
+  },
+  {
+   "id": "L011357.B21445.A1",
+   "no": "21445",
+   "date": "2026.3.10",
+   "via": "",
+   "article": "A1",
+   "title": "시행일",
+   "text": "제1조(시행일) 이 법은 공포 후 6개월이 경과한 날부터 시행한다. 다만, 제32조의2제1항 단서 및 제75조제2항제15호의 개정규정은 2027년 7월 1일부터 시행한다."
+  },
+  {
+   "id": "L011357.B21445.A2",
+   "no": "21445",
+   "date": "2026.3.10",
+   "via": "",
+   "article": "A2",
+   "title": "개인정보 유출등의 통지 등에 관한 적용례",
+   "text": "제2조(개인정보 유출등의 통지 등에 관한 적용례) ① 제34조제1항 및 제4항의 개정규정은 이 법 시행 이후 개인정보가 유출등이 되었음을 알게 된 경우부터 적용한다. ② 제34조제2항의 개정규정은 이 법 시행 이후 대통령령으로 정하는 유출등의 가능성이 있음을 알게 된 경우부터 적용한다. ③ 제34조제3항의 개정규정은 이 법 시행 이후 유출등이 된 경우부터 적용한다."
+  },
+  {
+   "id": "L011357.B21445.A3",
+   "no": "21445",
+   "date": "2026.3.10",
+   "via": "",
+   "article": "A3",
+   "title": "과징금 부과에 관한 적용례",
+   "text": "제3조(과징금 부과에 관한 적용례) ① 제64조의2제2항제1호의 개정규정은 이 법 시행 이후 발생한 같은 조 제1항 각 호의 위반행위로 같은 조에 따른 과징금 부과처분을 받은 후 다시 같은 조 제1항 같은 호에 해당하는 위반행위를 한 경우부터 적용한다. ② 제64조의2제2항제2호의 개정규정은 이 법 시행 당시 종료되지 아니한 위반행위에 대해서도 적용한다. ③ 제64조의2제2항제3호의 개정규정은 이 법 시행 이후 제64조제1항에 따른 시정조치 명령을 받은 경우부터 적용한다."
+  },
+  {
+   "id": "L011357.B21445.A4",
+   "no": "21445",
+   "date": "2026.3.10",
+   "via": "",
+   "article": "A4",
+   "title": "다른 법률의 개정",
+   "text": "제4조(다른 법률의 개정) ① 신용정보의 이용 및 보호에 관한 법률 일부를 다음과 같이 개정한다. 제20조제4항제1호가목 중 \"「개인정보 보호법」 제31조제3항제1호부터 제5호까지\"를 \"「개인정보 보호법」 제31조제4항제1호 및 같은 항 제4호부터 제7호까지\"로 하고, 같은 조 제5항 중 \"「개인정보 보호법」 제31조제4항 및 제6항\"을 \"「개인정보 보호법」 제31조제5항 및 제7항\"으로 한다. ② 정보통신망 이용촉진 및 정보보호 등에 관한 법률 일부를 다음과 같이 개정한다. 제45조의3제4항제2호라목 중 \"「개인정보 보호법」 제31조제2항\"을 \"「개인정보 보호법」 제31조제4항\"으로 한다."
+  },
+  {
+   "id": "L011357.B21910",
+   "no": "21910",
+   "date": "2026.9.8",
+   "via": "",
+   "article": "",
+   "title": "",
+   "text": "이 법은 공포 후 6개월이 경과한 날부터 시행한다."
+  }
+ ]
+}

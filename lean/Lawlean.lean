@@ -15,3 +15,4 @@ import Lawlean.Examples.QwenIR
 import Lawlean.Examples.BaseLinks_L001872
 import Lawlean.Examples.ContraReading
 import Lawlean.Precedent
+import Lawlean.PIPA
