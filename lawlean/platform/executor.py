@@ -96,17 +96,20 @@ def resolve_inputs(store: runs.Store, stage: stages.Stage, explicit: list[str],
     out: list[tuple[runs.Run, dict]] = []
     for spec in wanted_inputs(stage, params or {}):
         given_sorted = sorted(given, key=lambda r: r.stage != spec.from_stage)
-        src = next((r for r in given_sorted if _matching(r, spec)), None)
-        if src is None:
+        srcs = [r for r in given_sorted if _matching(r, spec)]
+        if (stage.id, spec.from_stage) != ("16_sym_compare", "13_sym_run"):
+            srcs = srcs[:1]                                     # only the comparison reads several runs
+        if not srcs:
             cur = store.current(spec.from_stage)
-            src = cur if cur and _matching(cur, spec) else None
-        if src is None:
+            srcs = [cur] if cur and _matching(cur, spec) else []
+        if not srcs:
             if spec.required:
                 raise StageError(f"missing_input: {stage.id} needs {spec.artifact} from {spec.from_stage}; "
                                  "run that stage or pass --input-run")
             continue
-        used.add(src.id)
-        out += [(src, o) for o in _matching(src, spec) if (src, o) not in out]
+        for src in srcs:
+            used.add(src.id)
+            out += [(src, o) for o in _matching(src, spec) if (src, o) not in out]
     unused = [r.id for r in given if r.id not in used]
     if unused:
         raise StageError(f"{stage.id} takes nothing from {', '.join(unused)}")
@@ -185,7 +188,7 @@ def _adapt(stage: stages.Stage, argv: list[str], params: dict, work: Path, sourc
     if stage.id == "18_closure" and ({"sym_answers", "sym_lean"} & have):
         argv += ["--run", str(work / stages.SYM)]
     if stage.id == "16_sym_compare":
-        argv += sorted({r.id for r, o in sources})
+        argv += sorted({r.id for r, o in sources if o["artifact"] == "sym_answers"})
     return argv
 
 
@@ -211,6 +214,9 @@ def prepare(cfg: Config, stage_id: str, params: dict | None = None, input_runs: 
             merge: list[str] | None = None) -> runs.Run:
     """Check params, inputs and pins and create a `queued` run. Nothing is created when a check fails."""
     stage = stages.get(stage_id)
+    for name, value in (("laws", laws), ("articles", articles)):
+        if value is not None and not (isinstance(value, (list, tuple)) and all(isinstance(x, str) for x in value)):
+            raise StageError(f"bad params for {stage.id}: scope.{name} must be a list of strings")
     laws, articles = list(laws or []), list(articles or [])
     scoped = stage.id in partial.SCOPED
     if not scoped and (articles or base_run or merge):
@@ -329,7 +335,7 @@ def _run_locked(cfg, store, stage, run, params, sources, echo) -> None:
             if src.id in merged:
                 continue                  # the records of merged runs are combined by partial.seed
             dst = o["path"].rstrip("/")
-            if stage.id == "16_sym_compare":
+            if stage.id == "16_sym_compare" and o["artifact"].startswith("sym_"):
                 dst = f"sym_run/{src.id}/{Path(dst).name}"
             elif o["artifact"].startswith(("sym_", "batch_")):
                 # sym files sit at the run root of the producer; scripts want them under sym_run/run

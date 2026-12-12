@@ -81,15 +81,15 @@ def describe(path: Path, rel: str, artifact: str) -> dict:
 
 # ---------- files ----------
 
-def replace(src: Path, dst: Path) -> None:
+def replace(src: Path, dst: Path, tries: int = 50) -> None:
     """os.replace, retried: Windows refuses while another process (the daemon reading progress) holds
     either path open."""
-    for i in range(50):
+    for i in range(tries):
         try:
             os.replace(src, dst)
             return
         except PermissionError:
-            if i == 49:
+            if i == tries - 1:
                 raise
             time.sleep(0.1)
 
@@ -291,9 +291,13 @@ class Store:
             if r.status == "running":
                 lock = Lock(r.dir / ".lock")
                 if lock.acquire():
-                    r.set_status("interrupted")
-                    lock.release()
-                    done.append(r.id)
+                    try:
+                        r = read(r.dir / "manifest.json", self.workspace)     # it may have finished meanwhile
+                        if r and r.status == "running":
+                            r.set_status("interrupted")
+                            done.append(r.id)
+                    finally:
+                        lock.release()
         return done
 
     # ---------- current pointers ----------

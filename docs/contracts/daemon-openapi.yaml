@@ -332,7 +332,7 @@ components:
         stage: { type: string }
         preset: { type: string }
         params: { type: object, description: Overrides the preset; validated against the stage params schema }
-        inputs: { type: object, additionalProperties: { type: string }, description: "artifact -> run_id; missing entries use current/" }
+        inputs: { type: object, additionalProperties: { oneOf: [{ type: string }, { type: array, items: { type: string }, minItems: 1 }] }, description: "artifact -> run_id, or run_ids for a stage that reads several runs (16_sym_compare); missing entries use current/" }
         scope: { type: object, additionalProperties: false, properties: { laws: { type: array, items: { type: string } }, articles: { type: array, items: { type: string } } } }
         base_run: { type: string, description: "A succeeded run of the same stage that this scoped rerun completes (run.md §3.4); needs scope" }
         priority: { type: integer, default: 0 }

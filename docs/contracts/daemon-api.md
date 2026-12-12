@@ -54,6 +54,8 @@ daemon; it reads the published lawlean-data only.
 - The queue is `out/jobs.sqlite`. After a restart, `queued` jobs stay queued; `running` jobs become
   `interrupted`, and those of resumable stages are re-queued automatically. `waiting_external` jobs are
   collected when the daemon next runs.
+- An `inputs` value is a run_id, or a list of them for a stage that reads several runs (16_sym_compare). A run
+  the stage takes nothing from is refused.
 - `inputs` not given are taken from `current/`. A missing input is `missing_input`; a corpus HEAD different
   from the lock file is `pin_mismatch`. Both are reported at submit time and no run is created.
 - Secrets (API keys) come from the daemon's environment or config, never from a request body.
