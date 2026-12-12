@@ -3,7 +3,7 @@
     python -m lawlean.export --run <run dir | run_id> [--run …] --to <lawlean-data> [--law L011357 …]
 
 `--run` takes lawlean.run/v1 runs or a plain pipeline output directory (01_enumerate + 02_build_graph files,
-optionally a 13_sym_run directory with answers.jsonl). Without --law every law is exported. With --law on a
+optionally a sym directory: a 13_sym_run with answers.jsonl, or one holding *.sym.json documents). Without --law every law is exported. With --law on a
 tree that already exists, only those law directories are rewritten (same enumerate and graph runs required);
 on an empty tree the data set consists of just those laws."""
 from __future__ import annotations

@@ -130,3 +130,28 @@ def test_validates_against_schema(data, tmp_path):
     dest = tmp_path / "out"
     run(data, dest)
     assert validate.check_export(dest) == 0
+
+
+def test_sym_document_and_lean(data, tmp_path):
+    """A *.sym.json directory is a sym input; the group law gets the Lean files."""
+    docs = tmp_path / "symdocs"
+    docs.mkdir()
+    (docs / f"{A}.sym.json").write_text(json.dumps({
+        "law": A, "vocab": [{"name": "동의", "arity": 1, "kind": "prim", "src": f"{A}.A2"}],
+        "norms": [{"id": "A2.N1", "src": f"{A}.A2", "slot": "N1", "kind": "obligation", "vars": ["x"],
+                   "subject": "동의(x)", "cond": "⊤", "act": "동의(x)"}],
+        "sanctions": [], "deemings": []}, ensure_ascii=False), encoding="utf-8")
+    dest = tmp_path / "out"
+    roles = assign([open_run(f"{data}@20261212-000000-legacy-0001", tmp_path), open_run(str(docs), tmp_path)])
+    export(dest, roles, None, COMMIT)
+    first = tree(dest)
+    export(dest, roles, None, COMMIT)
+    assert tree(dest) == first
+    meta = json.loads((dest / f"laws/{A}/meta.json").read_bytes())
+    assert meta["files"]["lean_pure"] == [f"laws/{A}/lean/pure.lean"] and meta["sym_group"] == A
+    assert json.loads(read(dest, f"laws/{A}/sym.jsonl")[0])["model"] == "manual"
+    assert read(dest, "index/laws.tsv")[1].split("\t")[-2:] == ["1", "1"]
+    pytest.importorskip("jsonschema")
+    sys.path.insert(0, str(ROOT / "schemas"))
+    import validate
+    assert validate.check_export(dest) == 0

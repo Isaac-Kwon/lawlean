@@ -8,10 +8,10 @@ import shutil
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from lawlean.export import sym
+from lawlean.export import lean, sym
 from lawlean.export.serial import (MAX_BYTES, ExportError, json_doc, json_line, tsv_line, uid_key, write_bytes,
                                    write_lines)
-from lawlean.export.sources import Run, pins
+from lawlean.export.sources import Run, pins, sym_docs
 
 UNIT_KEYS = ("uid", "parent", "kind", "label_ko", "title", "text", "deleted", "tags", "path")
 EDGE_KEYS = ("src", "kind", "surface", "via", "dst", "dst_law", "dst_missing", "law_name", "to", "candidates",
@@ -26,7 +26,6 @@ HEADERS = {
     "edges_summary": "src_law dst_law kind count",
 }
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-LEAN_FILES = ("lean_pure", "lean_human", "lean_conversion", "lean_index")
 
 
 def law_of(uid: str) -> str:
@@ -91,12 +90,30 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
     # ---- sym rows (a group's vocabulary spans its member laws) ----
     rows: dict[str, dict[str, dict]] = {}
     gvocab: dict[str, dict] = {}
+    lean_docs: dict[str, dict] = {}
+    by_group: dict[str, list] = defaultdict(list)
+    from_docs = False
     if symrun:
-        rows = sym.read_answers(symrun.path / "answers.jsonl", set(all_laws))
-        by_group = defaultdict(list)
+        from_docs = not (symrun.path / "answers.jsonl").is_file()
+        if from_docs:
+            rows, lean_docs = sym.read_docs(sym_docs(symrun.path), set(all_laws))
+        else:
+            rows = sym.read_answers(symrun.path / "answers.jsonl", set(all_laws))
         for law, arts in rows.items():
             by_group[group_of(law)] += [r for r in arts.values() if r.get("ok")]
         gvocab = {g: sym.group_vocab(rs) for g, rs in by_group.items()}
+        if not from_docs:
+            for g, rs in by_group.items():
+                parts = [r.get("part") or {} for r in sorted(rs, key=lambda r: uid_key(r["key"]))]
+                lean_docs[g] = {"law": g, "vocab": list(gvocab[g].values()),
+                                **{k: [x for p in parts for x in p.get(k) or []]
+                                   for k in ("norms", "sanctions", "deemings")}}
+    # Lean files live in the group law's directory, so only groups whose law is in the tree count
+    wanted = {g: d for g, d in lean_docs.items() if by_group.get(g) and g in present_set}
+    if wanted:
+        log("generating Lean")
+    lean_results = lean.generate(wanted, {law for law in rows if group_of(law) in wanted} | set(wanted),
+                                 enum.path, not from_docs, log)
 
     # ---- edges ----
     log("reading edges")
@@ -163,6 +180,11 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
         vocab = sym.vocab_for_law(records, gvocab.get(group_of(law), {})) if records else []
 
         base = f"laws/{law}"
+        group = group_of(law)
+        # a partial export that leaves the group law alone can only point at Lean that is already there
+        has_lean = group in lean_results and (group in write_set
+                                              or (dest / f"laws/{group}/lean/pure.lean").is_file())
+        has_lean = has_lean and (law == group or bool(records))
         shutil.rmtree(dest / base, ignore_errors=True)
         lines = lambda name, items: write_lines(dest, f"{base}/{name}.jsonl", items, max_bytes=max_bytes)  # noqa: E731
         files = {
@@ -172,10 +194,12 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
             "sym": lines("sym", [json_line(r) for r in records]) if records else [],
             "vocab": lines("vocab", [json_line(v) for v in vocab]) if records else [],
         }
-        files.update({k: [] for k in LEAN_FILES})
+        files.update({k: [] for k in lean.NAMES})
+        if has_lean:
+            files.update(lean.write(dest, lean_results[group], max_bytes) if law == group else lean.paths(group))
         n_art = sum(u["kind"] == "article" for u in units)
         units_count[law] = len(units)
-        runs = set(law_runs if records else {(r.stage, r.run_id) for r in (enum, graph)})
+        runs = set(law_runs if records or has_lean else {(r.stage, r.run_id) for r in (enum, graph)})
         if records:
             runs |= {("13_sym_run", r["run_id"]) for r in records if r["run_id"] != symrun.run_id}
         source = row["file"].replace("\\", "/")
@@ -186,7 +210,7 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
             "ministries": list(row.get("ministries") or []), "status": row.get("status"),
             "promulgated": _date(row.get("promulgated")), "effective": _date(row.get("effective")),
             "issued": None, "parent_uid": row.get("parent_uid"),
-            "sym_group": group_of(law) if records else None,
+            "sym_group": group if records or has_lean else None,
             "source": {"corpus": "legalize-kr", "commit": pin["legalize-kr"], "file": source},
             "source_runs": refs(runs), "divisions": parsed.get("divisions") or [], "files": files,
             "counts": {"articles": n_art, "units": len(units), "sym_articles": len(records),
