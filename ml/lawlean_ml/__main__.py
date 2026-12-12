@@ -1,4 +1,4 @@
-"""python -m lawlean_ml triage|build|eval — see README.md."""
+"""python -m lawlean_ml gate|triage|build|eval — see README.md."""
 from __future__ import annotations
 
 import argparse
@@ -62,12 +62,24 @@ def main(argv=None) -> None:
         p.add_argument("--limit", type=int, default=0, help="at most N answers (0 = all)")
         if name == "build":
             p.add_argument("--to", type=Path, required=True, help="output directory, outside this repo")
+    p = sub.add_parser("gate", help="coverage gate v2 and defect checks over a recovery run")
+    p.add_argument("--run", type=Path, required=True, help="recovery run directory")
+    p.add_argument("--name", default="haiku_laws", help="sym run inside <run>/sym_run")
+    p.add_argument("--lawlean-out", type=Path, required=True, help="corpus the batches were built from")
+    p.add_argument("--pin-laws", type=Path, required=True, help="laws.jsonl of the pinned corpus")
+    p.add_argument("--to", type=Path, required=True, help="directory for the new run (out/runs)")
+    p.add_argument("--jobs", type=int, default=0)
+    p.add_argument("--laws", default="", help="only these law uids (comma separated)")
     p = sub.add_parser("eval")
     p.add_argument("--reference", type=Path, required=True)
     p.add_argument("--predictions", type=Path, required=True)
     p.add_argument("--lawlean-out", type=Path, required=True)
     a = ap.parse_args(argv)
 
+    if a.cmd == "gate":
+        from . import gate_run
+        gate_run.main(a)
+        return
     if a.cmd == "eval":
         arts = load.Articles(a.lawlean_out)
         preds = {r["article"]: r.get("answer") for r in jsonl(a.predictions)}

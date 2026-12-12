@@ -5,7 +5,9 @@ switched off before its modules are imported.
 """
 from __future__ import annotations
 
+import copy
 import hashlib
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -27,6 +29,7 @@ sys.path.insert(0, str(repo()))
 from lawlean.corpus.ids import make_uid  # noqa: E402
 from lawlean.corpus.slots import article_slots  # noqa: E402
 from lawlean.lean.symir import Parser, SymError  # noqa: E402
+from lawlean.graph import legal  # noqa: E402
 from lawlean.llm.claude import results_from_file  # noqa: E402
 from lawlean.llm.store import Store  # noqa: E402
 
@@ -52,4 +55,28 @@ def ir_schema() -> dict:
             "prompt_sha256": files["prompts/task_sym.md"]}
 
 
-__all__ = ["make_uid", "article_slots", "Parser", "SymError", "results_from_file", "Store", "ir_schema", "repo"]
+_sym_trial = None
+
+
+def sym_trial():
+    """lawlean scripts/sym_trial.py: the validator of one answer (structure, then the Lean emitter)."""
+    global _sym_trial
+    if _sym_trial is None:
+        spec = importlib.util.spec_from_file_location("lawlean_sym_trial", repo() / "scripts" / "sym_trial.py")
+        _sym_trial = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_sym_trial)
+    return _sym_trial
+
+
+def validate(answer: dict, uid: str, slots: list[dict], law_id: str) -> tuple[dict, list[str]]:
+    """lawlean's validator on one answer by itself (no law lexicon: unknown symbols are auto-declared by the
+    emitter). Returns (doc, errors); the answer is not modified."""
+    empty = {"norms": [], "sanctions": [], "deemings": []}
+    try:
+        return sym_trial().check(copy.deepcopy(answer), uid, slots, [], uid.split(".")[0], empty)
+    except Exception as e:  # noqa: BLE001 — a malformed answer is a failed answer
+        return {}, [f"malformed answer: {type(e).__name__}: {str(e)[:120]}"]
+
+
+__all__ = ["make_uid", "article_slots", "Parser", "SymError", "results_from_file", "Store", "ir_schema", "repo",
+           "legal", "validate", "sym_trial", "file_sha256"]
