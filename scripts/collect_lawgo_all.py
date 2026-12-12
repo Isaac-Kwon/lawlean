@@ -956,11 +956,15 @@ def probe(store: Store, chosen: list[Spec], catalog: dict[str, Spec], key: str, 
 
 # ── command line ─────────────────────────────────────────────────────────────────────────────────────
 
+# current texts already held in the pinned local corpora; collected only when named in --targets (owner)
+SKIP_BY_DEFAULT = ("law", "admrul", "ordin")
+
+
 def select(names: str, everything: list[Spec]) -> list[Spec]:
     """The chosen specs plus the lists their ids come from."""
     catalog = {s.name: s for s in everything}
     if not names:
-        return everything
+        return [s for s in everything if s.name not in SKIP_BY_DEFAULT]
     want = [n for n in names.split(",") if n]
     unknown = [n for n in want if n not in catalog]
     if unknown:
