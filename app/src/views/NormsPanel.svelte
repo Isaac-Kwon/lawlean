@@ -1,0 +1,88 @@
+<script lang="ts">
+  import type { ArticleNorms, Norm } from "../data/contract";
+  import { unitLabel } from "../data/uid";
+  import { t } from "../lib/i18n.svelte";
+  import { unitHref, wordHref } from "../lib/router.svelte";
+
+  interface Props {
+    record: ArticleNorms | null;
+    activeSlot: string | null;
+    onslot: (slot: string) => void;
+    onlean: (slot: string) => void;
+  }
+  let { record, activeSlot, onslot, onlean }: Props = $props();
+
+  const FIELDS: [keyof Norm, string][] = [
+    ["subject", "subject"], ["cond", "condition"], ["act", "act"], ["exempt", "exemption"], ["alt", "alternative"],
+    ["obj", "object"], ["tgt", "target"], ["note", "note"],
+  ];
+  const slotOf = (id: string) => record?.slots.find((s) => s.slot === id);
+  const rest = (x: object) => Object.entries(x).filter(([k]) => k !== "id" && k !== "src")
+    .map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)]);
+</script>
+
+{#if !record}
+  <p class="muted">{t("No analysis for this article.")}</p>
+{:else}
+  <p class="muted small">{record.model} · {record.run_id}</p>
+  {#if !record.ok}
+    <p class="error">{t("Analysis failed for this article.")}</p>
+    <ul>{#each record.errors ?? [] as e, i (i)}<li class="small">{e}</li>{/each}</ul>
+  {/if}
+  {#each record.norms as norm (norm.id)}
+    <article class:active={activeSlot === norm.slot} data-testid="norm">
+      <h4>
+        <button aria-pressed={activeSlot === norm.slot} onclick={() => onslot(norm.slot)}>{norm.slot}</button>
+        <span class="badge">{norm.kind}</span>
+        <a href={unitHref(norm.src)}>{unitLabel(norm.src)}</a>
+        {#if !slotOf(norm.slot)?.span}<span class="badge warn">{t("not located")}</span>{/if}
+        <button class="to-lean" onclick={() => onlean(norm.slot)}>Lean</button>
+      </h4>
+      <dl>
+        {#each FIELDS as [field, name] (field)}
+          {#if norm[field]}<dt>{t(name)}</dt><dd><code>{norm[field]}</code></dd>{/if}
+        {/each}
+      </dl>
+    </article>
+  {/each}
+  {#each [["Sanctions", record.sanctions], ["Deemings", record.deemings]] as const as [heading, list] (heading)}
+    {#if list.length}
+      <h3>{t(heading)}</h3>
+      {#each list as item (item.id)}
+        <article>
+          <h4><span class="badge">{item.id}</span> <a href={unitHref(item.src)}>{unitLabel(item.src)}</a></h4>
+          <dl>{#each rest(item) as [k, v] (k)}<dt>{k}</dt><dd><code>{v}</code></dd>{/each}</dl>
+        </article>
+      {/each}
+    {/if}
+  {/each}
+  {#if record.skipped.length}
+    <h3>{t("Skipped")}</h3>
+    <ul class="plain">
+      {#each record.skipped as s (s.slot)}<li><span class="badge">{s.slot}</span> {s.reason}</li>{/each}
+    </ul>
+  {/if}
+  {#if record.vocab.length}
+    <h3>{t("Symbols used")}</h3>
+    <ul class="plain">
+      {#each record.vocab as v (v.name)}
+        <li>
+          <a href={wordHref(v.name)}><code>{v.name}</code></a>/{v.arity} <span class="badge">{v.kind}</span>
+          <a class="small" href={unitHref(v.src)}>{unitLabel(v.src)}</a>
+          {#if v.def}<div class="small"><code>{v.def}</code></div>{/if}
+          {#if v.gloss}<div class="small muted">{v.gloss}</div>{/if}
+        </li>
+      {/each}
+    </ul>
+  {/if}
+{/if}
+
+<style>
+  article { border-left: 2px solid var(--border); padding-left: var(--sp-2); margin: var(--sp-2) 0; }
+  article.active { border-left-color: var(--accent); }
+  h4 { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; margin: var(--sp-1) 0; }
+  .to-lean { margin-left: auto; }
+  dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0 var(--sp-2); margin: 0; }
+  dt { color: var(--muted); font-size: var(--fs-sm); }
+  dd { margin: 0; overflow-wrap: anywhere; }
+</style>
