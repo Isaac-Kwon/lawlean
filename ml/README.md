@@ -30,10 +30,29 @@ Only `batches/` of the run directory is read.
 
 ## Coverage gate
 
-`lawlean_ml/triage.py` looks for omissions: norm slots, provisos ("다만"), items (호·목), sanctions, 준용 and
-formula syntax. It is rule-based; a failed article is a review candidate, not a proven error. Passing does not
-mean the answer is correct. 준용 is always `deferred` at best, because the IR cannot express it yet. Only
-articles that pass go into the split files.
+`lawlean_ml/triage.py` runs lawlean's answer validator and looks for omissions: norm slots, formula syntax,
+provisos and exception words, item counts, penalty words, 준용, deeming / presumption and delegation. It is
+rule-based; a failed article is a review candidate, not a proven error. Passing does not mean the answer is
+correct. 준용 is `deferred` at best, because the IR cannot express it yet. In a hand sample judged by a model
+(not a lawyer) the failing flags were right about 0.76 (sanctions) to 0.94 (items) of the time, measured on the
+same sample the rules were tuned on, so treat these as optimistic.
+
+## Data and evaluation commands
+
+Every command writes a new run directory with a manifest; `<corpus>` is a lawlean output directory.
+
+    python -m lawlean_ml gate --run <recovery run> --lawlean-out <batch corpus> --pin-laws <pinned laws.jsonl> --to <runs>
+    python -m lawlean_ml groups --gate-run <gate run> --to <runs> [--holdout <gold v2 run>/holdout_laws.jsonl]
+    python -m lawlean_ml goldv2 --corpus <corpus at the pin> --admrule <admrule-kr> --ordinance <ordinance-kr> --to <runs>
+    python -m lawlean_ml score <predictions.jsonl> --name <model> --task sym|ir|classify --lawlean-out <corpus> --to <runs>
+    python -m lawlean_ml baselines --lawlean-out <corpus> --to <runs>
+    python -m lawlean_ml leaderboard --runs <runs> --to <leaderboard.md>
+
+`groups` splits articles into A (passes and is simple: training candidates), B (fails a check: repair and
+rejected samples), C (passes but complex, deferred or with an answer-quality defect: re-check) and X (never
+used). `goldv2` selects the evaluation articles and prepares drafting requests; drafts stay silver until a
+person reviews them. A predictions file has one row per article: `{"article", "answer", "out_tok"?,
+"latency_s"?}`. `goldv2` and the grounding scores need `pyyaml` and `kiwipiepy`.
 
 ## Formats
 
