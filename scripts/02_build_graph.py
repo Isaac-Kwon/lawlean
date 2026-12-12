@@ -197,7 +197,7 @@ def main() -> None:
                     e = {"src": uid, "kind": r.kind, "via": r.via, "surface": r.surface}
                     if r.kind == "ref":
                         tgt = r.target_uid()
-                        e.update(dst=tgt, law_name=r.law_name, ambiguous=r.ambiguous, range_end=r.range_end)
+                        e.update(start=r.start, dst=tgt, law_name=r.law_name, ambiguous=r.ambiguous, range_end=r.range_end)
                         if tgt and tgt not in all_units:
                             # 존재하지 않는 단위 → 가장 가까운 존재하는 상위로 내리고 표시
                             e["dst_missing"] = tgt
