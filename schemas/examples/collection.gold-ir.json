@@ -1,0 +1,33 @@
+{
+  "schema": "lawlean.collection/v1",
+  "name": "gold-ir",
+  "version": "0.1.0",
+  "description": "Human-labelled IR answers for pilot articles.",
+  "license": "CC-BY-4.0",
+  "visibility": "public",
+  "source": "lawlean/gold",
+  "corpus_pins": [
+    {
+      "name": "legalize-kr",
+      "commit": "430ea6e88c58155121b8e0ea48b900a0a425aac3"
+    }
+  ],
+  "items": [
+    {
+      "path": "answer.jsonl",
+      "kind": "answers",
+      "sha256": "ca22f165fec34d6c41dc1fe8e6182cfd5132f114d7f10c2e426114a642e550b3",
+      "rows": 100,
+      "key": "key",
+      "origin": "human"
+    },
+    {
+      "path": "glossary.tsv",
+      "kind": "dictionary",
+      "sha256": "e71f57c9e4e2df3e0701ac2b72ea518405da446336fe50ef08e7b871a3054fcc",
+      "rows": 50,
+      "key": "term",
+      "origin": "mixed"
+    }
+  ]
+}

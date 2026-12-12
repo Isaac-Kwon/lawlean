@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lawlean.dev/schemas/collection.v1.json",
+  "title": "lawlean.collection/v1 — data collection manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "name", "version", "description", "license", "items"],
+  "properties": {
+    "schema": { "const": "lawlean.collection/v1" },
+    "name": { "type": "string", "pattern": "^[a-z0-9]+([_-][a-z0-9]+)*$" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "description": { "type": "string" },
+    "license": { "type": "string", "minLength": 1 },
+    "visibility": { "enum": ["public", "private"] },
+    "source": { "type": "string" },
+    "corpus_pins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "commit"],
+        "properties": {
+          "name": { "type": "string" },
+          "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" }
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "kind", "sha256"],
+        "properties": {
+          "path": { "type": "string", "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$" },
+          "kind": { "enum": ["answers", "dictionary", "lean", "table", "docs"] },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "rows": { "type": "integer", "minimum": 0 },
+          "key": { "type": "string", "description": "column or JSON key that identifies a row, e.g. key, uid, term" },
+          "origin": { "enum": ["human", "model", "rule", "mixed"] },
+          "description": { "type": "string" }
+        }
+      }
+    }
+  }
+}
