@@ -1,9 +1,13 @@
-"""lawlean-cli entry point."""
+"""lawlean-cli: run stages inline and inspect runs. The daemon is not needed."""
 from __future__ import annotations
 
 import argparse
+import importlib
+import json
 import sys
 from importlib import metadata
+
+from lawlean.platform import config, executor, pins, presets, runs, stages
 
 
 def version() -> str:
@@ -13,20 +17,243 @@ def version() -> str:
         return "0.0.0+checkout"
 
 
+# ---------- helpers ----------
+
+def parse_sets(stage: stages.Stage, items: list[str]) -> dict:
+    """--set k=v. Array params take commas or repeats; others are read as JSON when possible."""
+    out: dict = {}
+    for item in items:
+        key, sep, raw = item.partition("=")
+        if not sep:
+            raise executor.StageError(f"--set needs k=v, got {item!r}")
+        schema = stage.params.get(key, {})
+        if schema.get("type") == "string":
+            out[key] = raw
+            continue
+        try:
+            value = json.loads(raw)
+        except ValueError:
+            value = raw
+        if schema.get("type") == "array":
+            value = value if isinstance(value, list) else raw.split(",")
+            out[key] = out.get(key, []) + value
+        else:
+            out[key] = value
+    return out
+
+
+def table(rows: list[tuple], head: tuple) -> None:
+    rows = [head] + [tuple("" if c is None else str(c) for c in r) for r in rows]
+    widths = [max(len(r[i]) for r in rows) for i in range(len(head))]
+    for r in rows:
+        print("  ".join(c.ljust(w) for c, w in zip(r, widths)).rstrip())
+
+
+def store(cfg) -> runs.Store:
+    return runs.Store(cfg.out, cfg.workspace)
+
+
+# ---------- commands ----------
+
+def cmd_run(cfg, a) -> int:
+    stage = stages.get(a.stage)
+    params = presets.load(cfg, a.preset, stage.id) if a.preset else {}
+    params.update(parse_sets(stage, a.set))
+    echo = None if a.quiet else lambda line: print(line, end="", file=sys.stderr)
+    run = executor.execute(cfg, stage.id, params, a.input_run, a.law, confirm_llm=a.yes, echo=echo)
+    print(run.id)
+    if run.status != "succeeded":
+        print(f"{run.status}: {run.m.get('error', {}).get('message', '')} (see {run.dir / 'logs'})", file=sys.stderr)
+        return 1
+    return 0
+
+
+def cmd_stages_ls(cfg, a) -> int:
+    if a.json:
+        print(json.dumps([s.spec() for s in stages.STAGES], ensure_ascii=False, indent=1))
+        return 0
+    table([(s.id, s.status, s.resource_class, s.title) for s in stages.STAGES], ("id", "status", "class", "title"))
+    return 0
+
+
+def cmd_stages_show(cfg, a) -> int:
+    print(json.dumps(stages.get(a.stage).spec(), ensure_ascii=False, indent=1))
+    return 0
+
+
+def cmd_runs_ls(cfg, a) -> int:
+    st = store(cfg)
+    st.mark_interrupted()
+    rows = []
+    for r in st.all():
+        if a.stage and r.stage != a.stage:
+            continue
+        cur = st.current(r.stage)
+        rows.append((r.id, r.status, r.m["origin"], "*" if cur and cur.id == r.id else "", r.m["created_at"],
+                     len(r.m["outputs"])))
+    table(rows, ("run_id", "status", "origin", "cur", "created", "outputs"))
+    return 0
+
+
+def cmd_runs_show(cfg, a) -> int:
+    print(runs.dumps(store(cfg).get(a.run).m), end="")
+    return 0
+
+
+def diff_runs(x: runs.Run, y: runs.Run) -> list[str]:
+    lines = []
+
+    def cmp(label, a, b):
+        if a != b:
+            lines.append(f"{label}: {json.dumps(a, ensure_ascii=False)} -> {json.dumps(b, ensure_ascii=False)}")
+
+    for key in ("status", "origin", "scope", "base_run", "counts"):
+        cmp(key, x.m.get(key), y.m.get(key))
+    cmp("stage", x.m["stage"], y.m["stage"])
+    for k in sorted(set(x.m["params"]) | set(y.m["params"])):
+        cmp(f"params.{k}", x.m["params"].get(k), y.m["params"].get(k))
+    cmp("code.commit", (x.m["code"] or {}).get("commit"), (y.m["code"] or {}).get("commit"))
+    cmp("corpus.pins", x.m["corpus"]["pins"], y.m["corpus"]["pins"])
+    for label, key, name in (("input", "inputs", lambda i: i.get("file") or i.get("name")),
+                             ("output", "outputs", lambda o: o["path"])):
+        xs, ys = ({name(e): e for e in r.m[key]} for r in (x, y))
+        for k in sorted(set(xs) | set(ys)):
+            p, q = xs.get(k), ys.get(k)
+            if p is None or q is None:
+                lines.append(f"{label} {k}: only in {(x if q is None else y).id}")
+            elif p.get("sha256") != q.get("sha256"):
+                lines.append(f"{label} {k}: differs (rows {p.get('rows', '-')} -> {q.get('rows', '-')}, "
+                             f"bytes {p.get('bytes', '-')} -> {q.get('bytes', '-')})")
+    return lines
+
+
+def cmd_runs_diff(cfg, a) -> int:
+    st = store(cfg)
+    lines = diff_runs(st.get(a.a), st.get(a.b))
+    print("\n".join(lines) if lines else "no differences")
+    return 0
+
+
+def cmd_runs_adopt(cfg, a) -> int:
+    st = store(cfg)
+    r = st.get(a.run)
+    st.adopt(r, pins.pinned())
+    print(f"current/{r.stage}.txt -> {r.id}")
+    return 0
+
+
+def cmd_presets_save(cfg, a) -> int:
+    stage = stages.get(a.stage)
+    params = parse_sets(stage, a.set)
+    if a.law:
+        params = executor.effective_params(cfg, stage, params, a.law)
+        params = {k: v for k, v in params.items() if k == stage.law_param or k in parse_sets(stage, a.set)}
+    presets.save(cfg, a.name, stage.id, params, a.description)
+    print(f"saved preset {a.name}")
+    return 0
+
+
+def cmd_presets_ls(cfg, a) -> int:
+    table([(n, p.get("stage"), json.dumps(p.get("params", {}), ensure_ascii=False), p.get("description", ""))
+           for n, p in sorted(presets.all_presets(cfg).items())], ("name", "stage", "params", "description"))
+    return 0
+
+
+def cmd_config(cfg, a) -> int:
+    print(json.dumps({"workspace": str(cfg.workspace), "data": str(cfg.data), "out": str(cfg.out),
+                      "user_config": str(config.user_config_file()), "secrets_file": str(config.secrets_file()),
+                      "secrets_set": sorted(config.secret_env())}, ensure_ascii=False, indent=1))
+    return 0
+
+
+def export_hook(argv: list[str]) -> int:
+    """`lawlean-cli export …` is implemented by lawlean.export.cli (main(argv) -> int) when present."""
+    try:
+        mod = importlib.import_module("lawlean.export.cli")
+    except ModuleNotFoundError as e:
+        if e.name not in ("lawlean.export", "lawlean.export.cli"):
+            raise
+        print("export is not available in this checkout (lawlean.export.cli is missing)", file=sys.stderr)
+        return 2
+    return mod.main(argv) or 0
+
+
+# ---------- parser ----------
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="lawlean-cli", description="Run and inspect lawlean pipeline stages.")
     ap.add_argument("--version", action="version", version=f"lawlean-cli {version()}")
-    ap.add_subparsers(dest="command", metavar="command")
+    sub = ap.add_subparsers(dest="command", metavar="command")
+
+    r = sub.add_parser("run", help="run a stage now")
+    r.add_argument("stage")
+    r.add_argument("--input-run", action="append", default=[], metavar="RUN", help="take inputs from this run")
+    r.add_argument("--preset")
+    r.add_argument("--law", action="append", default=[], help="law uid or title (repeatable)")
+    r.add_argument("--set", action="append", default=[], metavar="k=v")
+    r.add_argument("--yes", action="store_true", help="confirm a stage that calls a model")
+    r.add_argument("-q", "--quiet", action="store_true", help="do not echo the script output")
+    r.set_defaults(func=cmd_run)
+
+    s = sub.add_parser("stages", help="stage registry").add_subparsers(dest="sub", required=True)
+    p = s.add_parser("ls")
+    p.add_argument("--json", action="store_true", help="lawlean.stage/v1 entries")
+    p.set_defaults(func=cmd_stages_ls)
+    p = s.add_parser("show")
+    p.add_argument("stage")
+    p.set_defaults(func=cmd_stages_show)
+
+    s = sub.add_parser("runs", help="runs").add_subparsers(dest="sub", required=True)
+    p = s.add_parser("ls")
+    p.add_argument("--stage")
+    p.set_defaults(func=cmd_runs_ls)
+    p = s.add_parser("show")
+    p.add_argument("run")
+    p.set_defaults(func=cmd_runs_show)
+    p = s.add_parser("diff")
+    p.add_argument("a")
+    p.add_argument("b")
+    p.set_defaults(func=cmd_runs_diff)
+    p = s.add_parser("adopt", help="make a run current for its stage")
+    p.add_argument("run")
+    p.set_defaults(func=cmd_runs_adopt)
+
+    s = sub.add_parser("presets", help="saved parameter sets").add_subparsers(dest="sub", required=True)
+    p = s.add_parser("save")
+    p.add_argument("name")
+    p.add_argument("--stage", required=True)
+    p.add_argument("--set", action="append", default=[], metavar="k=v")
+    p.add_argument("--law", action="append", default=[])
+    p.add_argument("--description", default="")
+    p.set_defaults(func=cmd_presets_save)
+    s.add_parser("ls").set_defaults(func=cmd_presets_ls)
+
+    sub.add_parser("config", help="show the effective configuration").set_defaults(func=cmd_config)
+    sub.add_parser("export", help="publish data (lawlean.export.cli)")
     return ap
 
 
 def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    for stream in (sys.stdout, sys.stderr):          # Korean text on a cp1252/cp949 console
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+    if argv[:1] == ["export"]:
+        return export_hook(argv[1:])
     ap = build_parser()
     a = ap.parse_args(argv)
     if not a.command:
         ap.print_help()
         return 1
-    return 0
+    try:
+        return a.func(config.load(), a)
+    except (executor.StageError, pins.PinError, presets.PresetError, runs.RunError, KeyError,
+            FileNotFoundError, ValueError) as e:
+        print(f"error: {e.args[0] if isinstance(e, KeyError) else e}", file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        print("interrupted", file=sys.stderr)
+        return 130
 
 
 if __name__ == "__main__":

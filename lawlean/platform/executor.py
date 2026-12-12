@@ -1,0 +1,321 @@
+"""Run one stage inline and write its manifest (docs/contracts/run.md)."""
+from __future__ import annotations
+
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+
+from . import pins, runs, stages
+from .config import Config, repo_root, secret_env
+
+SCOPE_STAGES = ("01_enumerate",)
+
+
+class StageError(Exception):
+    pass
+
+
+# ---------- laws and params ----------
+
+def law_dirs(repo: Path, laws: list[str]) -> list[str]:
+    """legalize-kr ``kr/`` directory names for law uids (L011357), 법령ID or titles."""
+    wanted_id = {x[1:] for x in laws if re.fullmatch(r"L\d+", x)}
+    names = {re.sub(r"\s", "", x) for x in laws if not re.fullmatch(r"L\d+", x)}
+    found, hit_ids, hit_names = [], set(), set()
+    for d in sorted(p for p in (repo / "kr").iterdir() if p.is_dir()):
+        match = d.name in names
+        if match:
+            hit_names.add(d.name)
+        if wanted_id - hit_ids:
+            for f in sorted(d.glob("*.md")):
+                with f.open(encoding="utf-8") as fh:
+                    head = fh.read(600)
+                m = re.search(r"^법령ID:\s*'?(\d+)'?\s*$", head, re.M)
+                if m and m.group(1) in wanted_id:
+                    hit_ids.add(m.group(1))
+                    match = True
+        if match:
+            found.append(d.name)
+    missing = [f"L{i}" for i in sorted(wanted_id - hit_ids)] + sorted(names - hit_names)
+    if missing:
+        raise StageError(f"law not found in the corpus: {', '.join(missing)}")
+    return found
+
+
+def effective_params(cfg: Config, stage: stages.Stage, params: dict, laws: list[str]) -> dict:
+    out = dict(params)
+    if laws:
+        if not stage.law_param:
+            raise StageError(f"{stage.id} cannot be restricted by --law; restrict its input runs instead")
+        out[stage.law_param] = law_dirs(cfg.corpus("legalize-kr"), laws) if stage.id == "01_enumerate" else list(laws)
+    for name, schema in stage.params.items():
+        if name not in out and "default" in schema:
+            out[name] = schema["default"]
+    if stage.id == "03_analyses":
+        out.setdefault("today", pins.pinned_at())      # reproducible: not the day of the run
+    errs = list(Draft202012Validator(stage.schema()).iter_errors(out))
+    if errs:
+        raise StageError(f"bad params for {stage.id}: " + "; ".join(e.message for e in errs))
+    return out
+
+
+# ---------- inputs ----------
+
+def _expected_paths(spec: stages.In) -> tuple[str, ...]:
+    producer = stages.BY_ID.get(spec.from_stage)
+    if producer:
+        paths = tuple(p for o in producer.outputs if o.artifact == spec.artifact for p in o.paths())
+        if paths:
+            return paths
+    return stages.ART[spec.artifact]
+
+
+def _matching(run: runs.Run, spec: stages.In) -> list[dict]:
+    want = _expected_paths(spec)
+    return [o for o in run.outputs(spec.artifact) if run.stage == spec.from_stage or o["path"] in want]
+
+
+def resolve_inputs(store: runs.Store, stage: stages.Stage, explicit: list[str]) -> list[tuple[runs.Run, dict]]:
+    """[(source run, its output entry)]: an explicit run first, else current/<producing stage>."""
+    given = [store.get(r) for r in explicit]
+    used: set[str] = set()
+    out: list[tuple[runs.Run, dict]] = []
+    for spec in stage.inputs:
+        given_sorted = sorted(given, key=lambda r: r.stage != spec.from_stage)
+        src = next((r for r in given_sorted if _matching(r, spec)), None)
+        if src is None:
+            cur = store.current(spec.from_stage)
+            src = cur if cur and _matching(cur, spec) else None
+        if src is None:
+            if spec.required:
+                raise StageError(f"missing_input: {stage.id} needs {spec.artifact} from {spec.from_stage}; "
+                                 "run that stage or pass --input-run")
+            continue
+        used.add(src.id)
+        out += [(src, o) for o in _matching(src, spec) if (src, o) not in out]
+    unused = [r.id for r in given if r.id not in used]
+    if unused:
+        raise StageError(f"{stage.id} takes nothing from {', '.join(unused)}")
+    pinned = pins.pinned()
+    for r in {r.id: r for r, _ in out}.values():
+        why = store.adoption_problem(r, pinned)
+        if why:
+            raise StageError(f"input run {r.id} is not usable: {why}")
+    return out
+
+
+def _link(src: Path, dst: Path, copy: bool) -> None:
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if dst.exists():
+        return
+    if not copy:
+        try:
+            os.link(src, dst)
+            return
+        except OSError:
+            pass
+    shutil.copyfile(src, dst)
+
+
+def place(src: Path, dst: Path, copy: bool = False) -> None:
+    """Hard link (or copy) a file or a directory tree into the work directory. Never junctions or symlinks."""
+    if src.is_dir():
+        dst.mkdir(parents=True, exist_ok=True)
+        for name, f in runs.dir_listing(src):
+            _link(f, dst / name, copy)
+    else:
+        _link(src, dst, copy)
+
+
+# ---------- argv ----------
+
+def expand_command(cfg: Config, stage: stages.Stage, params: dict, work: Path) -> list[str]:
+    """The contract command template -> argv. An unset {param:x} also drops the flag before it."""
+    out: list[str] = []
+    for el in ["{python}", "{root}/scripts/" + stage.script, *stage.args]:
+        m = re.fullmatch(r"\{param:(\w+)\}", el)
+        if m:
+            name, value = m.group(1), params.get(m.group(1))
+            flag = out.pop() if out and out[-1].startswith("-") else None
+            if isinstance(value, bool):
+                if value:
+                    out.append(flag or "--" + name.replace("_", "-"))
+            elif isinstance(value, list):
+                for v in value:
+                    out += [flag, str(v)] if flag else [str(v)]
+            elif value is not None:
+                out += [flag, str(value)] if flag else [str(value)]
+            continue
+        c = re.fullmatch(r"\{corpus:(.+)\}", el)
+        if c:
+            name = c.group(1).replace("{param:corpus}", str(params.get("corpus")))
+            out.append(str(cfg.corpus(name)))
+            continue
+        out.append(el.replace("{python}", sys.executable).replace("{root}", repo_root().as_posix())
+                   .replace("{work_dir}", str(work)))
+    return out
+
+
+def _adapt(stage: stages.Stage, argv: list[str], params: dict, work: Path, sources) -> list[str]:
+    """Arguments that depend on which inputs are present."""
+    have = {o["artifact"] for _, o in sources}
+    if stage.id == "02_build_graph" and "aliases" in have:
+        argv += ["--aliases", str(work / "aliases_global.json")]
+    if stage.id == "17_check":
+        if "sym_answers" in have or "sym_lean" in have:
+            argv += ["--run", str(work / stages.SYM)]
+        if {"laws", "units", "edges"} <= have:
+            argv += ["--out", str(work)]
+        if "--run" not in argv and "--out" not in argv:
+            raise StageError("17_check needs a sym run or the 01/02 graph inputs")
+    if stage.id == "18_closure" and ({"sym_answers", "sym_lean"} & have):
+        argv += ["--run", str(work / stages.SYM)]
+    if stage.id == "16_sym_compare":
+        argv += sorted({r.id for r, o in sources})
+    return argv
+
+
+def _portable(cfg: Config, arg: str) -> str:
+    """Recorded form of an argument: '/' and no machine-specific checkout or workspace prefix."""
+    arg = arg.replace("\\", "/")
+    return arg.replace(repo_root().as_posix() + "/", "lawlean/").replace(cfg.workspace.as_posix() + "/", "")
+
+
+def required_corpora(stage: stages.Stage, params: dict, sources) -> set[str]:
+    names = {"legalize-kr", *stage.corpora}
+    if stage.id == "01b_enumerate_ext":
+        names = {f"{params['corpus']}-kr"}
+    for run, _ in sources:
+        names |= {p["name"] for p in run.m["corpus"]["pins"]}
+    return names
+
+
+# ---------- execution ----------
+
+def execute(cfg: Config, stage_id: str, params: dict | None = None, input_runs: list[str] | None = None,
+            laws: list[str] | None = None, confirm_llm: bool = False, echo=None) -> runs.Run:
+    """Run a stage now. Raises before creating a run for bad params, missing inputs or a pin mismatch."""
+    stage = stages.get(stage_id)
+    laws = list(laws or [])
+    if stage.resource_class == "llm" and not confirm_llm:
+        raise StageError(f"{stage.id} calls a model and can cost money; pass --yes to run it")
+    params = effective_params(cfg, stage, params or {}, laws)
+    store = runs.Store(cfg.out, cfg.workspace)
+    sources = resolve_inputs(store, stage, list(input_runs or []))
+    corpus = pins.verify(cfg, required_corpora(stage, params, sources))      # before anything runs
+    scope_laws = laws or (params.get(stage.law_param) if stage.law_param and stage.id != "01_enumerate" else None)
+
+    inputs = [{"type": "run", "run_id": r.id, "file": o["path"], "sha256": o["sha256"], "artifact": o["artifact"]}
+              for r, o in sources]
+    if stage.id == "01c_ccourt" and params.get("file"):
+        f = Path(params["file"]).resolve()
+        params["file"] = str(f)
+        inputs.append({"type": "file", "file": cfg.rel(f), "sha256": runs.sha256_file(f)})
+    fields = {"inputs": inputs, "params": params, "code": runs.code_info(),
+              "corpus": {"lock_sha256": pins.lock_sha256(), "pins": corpus},
+              "parent_runs": sorted({r.id for r, _ in sources})}
+    if scope_laws:
+        fields["scope"] = {"laws": scope_laws if isinstance(scope_laws, list) else [scope_laws]}
+    run = runs.create(cfg.out, stage.id, stage.version, **fields)
+    lock = runs.Lock(run.dir / ".lock")
+    if not lock.acquire():
+        raise StageError(f"{run.id} is locked by another process")
+    try:
+        _run_locked(cfg, store, stage, run, params, sources, echo)
+    finally:
+        lock.release()
+    return run
+
+
+def _run_locked(cfg, store, stage, run, params, sources, echo) -> None:
+    work = run.dir / "work"
+    log_path = run.dir / "logs" / "stage.log"
+    invocation = {"started_at": runs.now(), "commit": run.m["code"]["commit"], "dirty": run.m["code"]["dirty"]}
+    run.m["invocations"] = [invocation]
+    run.set_status("running")
+    code: int | None = None
+    try:
+        work.mkdir(exist_ok=True)
+        for src, o in sources:
+            dst = o["path"].rstrip("/")
+            if stage.id == "16_sym_compare":
+                dst = f"sym_run/{src.id}/{Path(dst).name}"
+            elif o["artifact"].startswith(("sym_", "batch_")):
+                # sym files sit at the run root of the producer; scripts want them under sym_run/run
+                dst = next((p.rstrip("/") for p in stages.ART[o["artifact"]] if Path(p).name == Path(dst).name), dst)
+            place(src.path(o), work / dst, stage.copy_inputs)
+        argv = _adapt(stage, expand_command(cfg, stage, params, work), params, work, sources)
+        run.m["command"] = ["python"] + [_portable(cfg, a) for a in argv[1:]]
+        run.save()
+        env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+        if stage.resource_class in ("llm", "io"):
+            env.update(secret_env())
+        code = _spawn(stage, argv, env, work, log_path, echo)
+        invocation.update(ended_at=runs.now(), exit_code=code)
+        if code != 0:
+            run.set_status("failed", {"message": f"{stage.script} exited with {code}", "exit_code": code,
+                                      "log": "logs/stage.log"})
+            return
+        missing = _collect(stage, run, work)
+        if missing:
+            run.set_status("failed", {"message": f"missing outputs: {', '.join(missing)}", "log": "logs/stage.log"})
+            return
+        shutil.rmtree(work)          # only this run's own copies and hard links
+        run.set_status("succeeded")
+    except KeyboardInterrupt:
+        invocation["ended_at"] = runs.now()
+        run.set_status("interrupted")
+        raise
+    except Exception as e:
+        run.set_status("failed", {"message": f"{type(e).__name__}: {e}"[:2000]})
+        raise
+    if not store.pointer(stage.id).is_file() and not store.adoption_problem(run, pins.pinned()):
+        store.adopt(run, pins.pinned())
+
+
+def _spawn(stage, argv, env, work: Path, log_path: Path, echo) -> int:
+    """Child output goes to logs/stage.log (and to `echo` line by line)."""
+    with log_path.open("ab") as log:
+        if stage.id == "18_closure":          # the result is the script's stdout
+            fmt = argv[argv.index("--format") + 1]
+            (work / "closure").mkdir(exist_ok=True)
+            with (work / "closure" / f"closure.{fmt}").open("wb") as res:
+                return subprocess.run(argv, cwd=repo_root(), env=env, stdout=res, stderr=log,
+                                      stdin=subprocess.DEVNULL).returncode
+        p = subprocess.Popen(argv, cwd=repo_root(), env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                             stdin=subprocess.DEVNULL)
+        try:
+            for line in p.stdout:
+                log.write(line)
+                if echo:
+                    echo(line.decode("utf-8", errors="replace"))
+            return p.wait()
+        finally:
+            if p.poll() is None:
+                p.kill()
+                p.wait()
+
+
+def _collect(stage: stages.Stage, run: runs.Run, work: Path) -> list[str]:
+    """Move declared outputs to the run root and describe them. Returns the missing required paths."""
+    outputs, missing = [], []
+    for o in stage.outputs:
+        for rel in o.paths():
+            name = rel.rstrip("/")
+            src = work / name
+            if not src.exists():
+                if not o.optional:
+                    missing.append(rel)
+                continue
+            # sym_run/run/x -> x (the producer's run root); sym_run/ (compare) stays
+            dest = name[len(stages.SYM) + 1:] if name.startswith(stages.SYM + "/") else name
+            (run.dir / dest).parent.mkdir(parents=True, exist_ok=True)
+            os.replace(src, run.dir / dest)
+            outputs.append(runs.describe(run.dir / dest, dest, o.artifact))
+    run.m["outputs"] = outputs
+    return missing
