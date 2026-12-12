@@ -12,6 +12,8 @@ export interface Clause {
   target: string | null;
   verb: string | null;
   modality: string | null;
+  /** Exact positions of the role words, when the data gives them (published clauses). */
+  spans?: Candidate[];
 }
 
 export const clauseQuery = (article: string): StatsQuery => ({
@@ -83,6 +85,7 @@ export function wordAt(unitText: string, at: number): string {
 }
 
 export function candidates(unitText: string, clause: Clause): Candidate[] {
+  if (clause.spans) return clause.spans;
   const all = [...unitText];
   const inClause = all.slice(clause.start, clause.end);
   const out: Candidate[] = [];

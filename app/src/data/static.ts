@@ -9,6 +9,7 @@ import {
 } from "./contract";
 import { parseSource, unitHash, type SourceLaw, type SourceUnit } from "./lawtext";
 import { parseJsonl, parseTsv } from "./parse";
+import type { ClauseRecord, LawRecord, Quoted } from "./records";
 import { fold, usesName } from "./symbols";
 import { articleTree, lawTree } from "./tree";
 import { articleOf, compareUid, lawGoKr, lawOf, slicePoints, unitLabel, within } from "./uid";
@@ -46,11 +47,15 @@ type FileKey =
   | "units" | "refs_out" | "sym" | "vocab"
   | "lean_pure" | "lean_human" | "lean_conversion" | "lean_index";
 
+/** Absent or empty when the export has nothing of that kind (export.md §1). */
+type ExtraKey = "clauses" | "notes" | "findings";
+
 interface Meta {
   law_uid: string;
   sym_group: string | null;
   source: Source;
-  files: Record<FileKey, string[]>;
+  files: Record<FileKey, string[]> & Partial<Record<ExtraKey, string[]>>;
+  counts?: Record<string, number>;
 }
 
 interface LeanIndex {
@@ -326,6 +331,34 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
     decls.sort((a, b) => (a.file === b.file ? a.startLine - b.startLine : a.file < b.file ? -1 : 1));
     const conversions = await Promise.all(meta.files.lean_conversion.map((p) => this.json<Conversion>(p)));
     return { article: id, variant, decls, conversion: conversions.flatMap((c) => c.entries) };
+  }
+
+  // ---- clauses, notes, findings ---------------------------------------------------------------------------
+
+  /** meta.counts: how far the analysis of a law got. */
+  async lawCounts(law: string): Promise<Record<string, number>> {
+    return (await this.meta(law))?.counts ?? {};
+  }
+
+  /** null when the export has no clause split for the law. */
+  async clauses(article: string): Promise<ClauseRecord[] | null> {
+    const id = articleOf(article);
+    const paths = id ? (await this.meta(lawOf(id)))?.files.clauses : undefined;
+    if (!id || !paths?.length) return null;
+    return (await this.jsonl<ClauseRecord>(paths)).filter((c) => within(c.uid, id));
+  }
+
+  /** Notes and review candidates of a law, with the words at their spans. */
+  async records(law: string): Promise<{ notes: Quoted[]; findings: Quoted[] }> {
+    const meta = await this.meta(law);
+    const read = (key: ExtraKey) => (meta?.files[key]?.length ? this.jsonl<LawRecord>(meta.files[key]!) : Promise.resolve([]));
+    const [notes, findings] = await Promise.all([read("notes"), read("findings")]);
+    const content = [...notes, ...findings].some((r) => r.span) ? await this.content(law) : null;
+    const quote = (r: LawRecord): Quoted => {
+      const unit = content?.byUid.get(r.unit);
+      return { ...r, quote: r.span && unit?.textStatus === "ok" ? slicePoints(unit.text, r.span) : "" };
+    };
+    return { notes: notes.map(quote), findings: findings.map(quote) };
   }
 
   async relations(law: string): Promise<{ cites: Relation[]; citedBy: Relation[] }> {

@@ -37,7 +37,38 @@ test("a law shows related documents and its terms; an article its terms and narr
   await page.getByRole("button", { name: "Terms", exact: true }).click();
   await expect(page.getByTestId("terms-used")).toBeVisible();
   await page.getByRole("button", { name: "Notes", exact: true }).click();
-  await expect(page.getByText("not in the published data")).toBeVisible();
+  await expect(page.getByTestId("record-deeming")).toContainText("동의를 받은 경우");
+});
+
+test("published notes, review candidates and progress, on the web and in the desktop app", async ({ page, problems }) => {
+  const mock = await startMock({ origins: [GUI] });
+  for (const base of ["./", `${GUI}/`]) {
+    if (base !== "./") await page.addInitScript((port) => ((window as { lawleanDaemon?: object }).lawleanDaemon = { port }), mock.port);
+    await page.goto(`${base}#/law/L011357`);
+    await expect(page.getByTestId("progress")).toContainText("2/3");
+    await expect(page.getByTestId("progress")).toContainText("Lean declarations: 3");
+    await page.getByTestId("record-period").locator("summary").click();
+    await expect(page.getByTestId("record-period")).toContainText("period_unit: day");
+
+    await page.goto(`${base}#/analysis/conflicts`);
+    await page.getByLabel("Law", { exact: true }).selectOption("L011357");
+    const found = page.getByTestId("law-findings");
+    await found.getByText("Duties without a sanction").click();
+    await expect(found.getByRole("link", { name: "제15조제2항" })).toBeVisible();
+    await found.getByText("Conflict candidates").click();
+    await found.getByRole("link", { name: "Compare" }).click();
+    await expect(page.getByTestId("conflict")).toContainText("needs_interpretation");
+    await expect(page.getByTestId("side-a")).toContainText("제22조");
+    await expect(page.getByTestId("side-b")).toContainText("제17조");
+
+    await page.goto(`${base}#/law/L011468`);
+    await expect(page.getByTestId("progress")).toContainText("No model analysis");
+    await expect(page.getByText("The data has no notes or findings here.")).toBeVisible();
+  }
+  await mock.close();
+  // The desktop law page also asks the local runs for files they do not have.
+  expect(problems.filter((p) => !/status of (404|416)/.test(p))).toEqual([]);
+  problems.length = 0;
 });
 
 test("desktop: conflicts, notes, run output directories and stored job logs", async ({ page, problems }) => {

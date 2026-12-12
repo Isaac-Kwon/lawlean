@@ -156,6 +156,33 @@ const actVocab = [
   prim("정보주체", 2, `${ACT}.A2.I3`),
 ].sort((a, b) => (a.name < b.name ? -1 : 1));
 
+// ---- clauses, notes, findings --------------------------------------------------------------------------------
+const clauseRecord = (uid, n, phrase, predicate, roles, modality) => ({
+  uid, n, span: spanOf(uid, phrase), kind: n ? "main" : "connective", modality, proviso: false, predicate: spanOf(uid, predicate),
+  // `trim` cuts a particle that was needed to find the right occurrence.
+  roles: roles.map(([role, words, trim = 0]) => {
+    const [start, end] = spanOf(uid, words);
+    return { role, span: [start, end - trim], head: start };
+  }),
+});
+const actClauses = [
+  clauseRecord(`${ACT}.A15.P1`, 0, "개인정보처리자는 다음 각 호의 어느 하나에 해당하는 경우에는 개인정보를 수집할 수 있으며", "수집",
+    [["subject", "개인정보처리자"], ["object", "개인정보를", 1], ["target", "경우"]], "may"),
+  clauseRecord(`${ACT}.A15.P1`, 1, "그 수집 목적의 범위에서 이용할 수 있다.", "이용", [], "may"),
+  clauseRecord(`${ACT}.A15.P2`, 0, "개인정보처리자는 제1항제1호에 따른 동의를 받을 때에는 다음 각 호의 사항을 정보주체에게 알려야 한다.", "알려",
+    [["subject", "개인정보처리자"], ["object", "동의"], ["object", "다음 각 호의 사항"], ["target", "정보주체"]], "obligation"),
+];
+const actNotes = [
+  { kind: "deeming", unit: `${ACT}.A15.P1.I1`, span: spanOf(`${ACT}.A15.P1.I1`, "동의를 받은 경우") },
+  { kind: "open_texture", unit: `${ACT}.A15.P3`, category: "evaluative", span: spanOf(`${ACT}.A15.P3`, "합리적으로 관련된") },
+  { kind: "period", unit: `${ACT}.A22.P1`, amount: 10, period_unit: "day", span: spanOf(`${ACT}.A22.P1`, "동의를 받을 때") },
+  { kind: "transitional", unit: ACT, article: "2", buchik_index: 1, applies_old: false },
+];
+const actFindings = [
+  { kind: "conflict", unit: `${ACT}.A22.P1`, refs: [`${DEC}.A17.P1`], conflict: "term_definition", bucket: "needs_interpretation", llm_verdict: "not_reviewed" },
+  { kind: "unsanctioned_duty", unit: `${ACT}.A15.P2` },
+];
+
 // ---- Lean --------------------------------------------------------------------------------------------------
 const conversion = [["<<개인정보처리자>>", "Controller"], ["<<동의>>", "Consented"], ["<<수집>>", "Collects"], ["<<알림>>", "Notifies"], ["<<정보주체>>", "DataSubject"]];
 const decls = [
@@ -195,7 +222,7 @@ json("export.json", {
 });
 
 const sources = { [ACT]: "kr/개인정보보호법/법률.md", [DEC]: "kr/개인정보보호법/시행령.md" };
-function law(uid, units, meta, symRecs, vocab) {
+function law(uid, units, meta, symRecs, vocab, extra = {}) {
   const dir = `laws/${uid}`;
   const file = join(sourceRoot, sources[uid]);
   mkdirSync(dirname(file), { recursive: true });
@@ -217,6 +244,9 @@ function law(uid, units, meta, symRecs, vocab) {
   const has = symRecs.length > 0;
   if (has) { jsonl(`${dir}/sym.jsonl`, symRecs); jsonl(`${dir}/vocab.jsonl`, vocab); }
   const lean = (f) => (has ? [`laws/${ACT}/lean/${f}`] : []);
+  for (const [name, rows] of Object.entries(extra)) jsonl(`${dir}/${name}.jsonl`, rows);
+  const extraFiles = Object.fromEntries(Object.keys(extra).map((name) => [name, [`${dir}/${name}.jsonl`]]));
+  const progress = has ? { sym_planned: 3, sym_ok: 2, sym_failed: 1, sym_stale: 0, lean_decls: decls.length } : {};
   json(`${dir}/meta.json`, {
     schema: "lawlean.law/v2", law_uid: uid, law_id: uid.slice(1), issued: null, status: "시행",
     ministries: ["개인정보보호위원회"], sym_group: has ? ACT : null, source_runs: has ? runs : runs.slice(0, 2),
@@ -225,13 +255,15 @@ function law(uid, units, meta, symRecs, vocab) {
       units: unitFiles, refs_out: [`${dir}/refs_out.jsonl`],
       sym: has ? [`${dir}/sym.jsonl`] : [], vocab: has ? [`${dir}/vocab.jsonl`] : [],
       lean_pure: lean("pure.lean"), lean_human: lean("human.lean"), lean_conversion: lean("conversion.json"), lean_index: lean("index.json"),
+      ...extraFiles,
     },
-    counts: { articles: units.filter((u) => u.kind === "article").length, sym_articles: symRecs.length, units: units.length },
+    counts: { articles: units.filter((u) => u.kind === "article").length, sym_articles: symRecs.length, units: units.length, ...progress,
+      ...Object.fromEntries(Object.entries(extra).map(([name, rows]) => [name, rows.length])) },
   });
 }
 const actMeta = { title: actTitle, kind: "법률", mst: 289415, parent_uid: null, promulgated: "2026-09-08", effective: "2027-03-09" };
 const decMeta = { title: decTitle, kind: "대통령령", mst: null, parent_uid: ACT, promulgated: null, effective: null };
-law(ACT, actUnits, actMeta, actSym, actVocab);
+law(ACT, actUnits, actMeta, actSym, actVocab, { clauses: actClauses, notes: actNotes, findings: actFindings });
 law(DEC, decUnits, decMeta, [], []);
 for (const [file, text] of Object.entries(leanFiles)) put(file, text);
 json(`laws/${ACT}/lean/conversion.json`, { schema: "lawlean.conversion/v1", entries: conversion.map(([term, ident]) => ({ term, ident })) });

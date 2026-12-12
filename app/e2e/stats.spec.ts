@@ -20,6 +20,6 @@ test("the sentence view splits clauses, marks particle roles and follows words i
   await page.getByRole("button", { name: "Sentence" }).click();
   const first = page.getByTestId("clause").first();
   await expect(first).toContainText("개인정보처리자 + 는 → subject", { timeout: 60000 });
-  await expect(first).toContainText("verb: 수집하다");
+  await expect(first).toContainText("verb: 수집");
   await expect(first.getByRole("row", { name: /개인정보처리자.*subject/ })).toBeVisible();
 });

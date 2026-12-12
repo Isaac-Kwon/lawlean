@@ -7,6 +7,7 @@ export type Route =
   | { view: "jobs" }
   | { view: "search"; q: string }
   | { view: "conflict"; id: string }
+  | { view: "pair"; a: string; b: string }
   | { view: "stats" }
   | { view: "precedents"; id: string }
   | { view: "analysis"; arg: string };
@@ -25,6 +26,7 @@ export function parseRoute(hash: string): Route {
   if (head === "jobs") return { view: "jobs" };
   if (head === "search") return { view: "search", q: arg };
   if (head === "conflict" && arg) return { view: "conflict", id: arg };
+  if (head === "pair" && arg.includes("~")) return { view: "pair", a: arg.split("~")[0]!, b: arg.split("~")[1]! };
   if (head === "stats") return { view: "stats" };
   if (head === "precedents") return { view: "precedents", id: arg };
   if (head === "analysis") return { view: "analysis", arg };
@@ -36,6 +38,7 @@ export const unitHref = (uid: string) => (uid.includes(".") ? `#/u/${encodeURICo
 export const wordHref = (word: string) => `#/words/${encodeURIComponent(word)}`;
 
 export const searchHref = (q: string) => `#/search/${encodeURIComponent(q)}`;
+export const pairHref = (a: string, b: string) => `#/pair/${encodeURIComponent(a)}~${encodeURIComponent(b)}`;
 export const conflictHref = (id: string) => `#/conflict/${encodeURIComponent(id)}`;
 
 export const precedentHref = (id: string) => (id ? `#/precedents/${encodeURIComponent(id)}` : "#/precedents");

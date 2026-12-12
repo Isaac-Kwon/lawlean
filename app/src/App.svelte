@@ -8,6 +8,7 @@
   import AnalysisView from "./views/AnalysisView.svelte";
   import ArticleView from "./views/ArticleView.svelte";
   import ConflictView from "./views/ConflictView.svelte";
+  import PairView from "./views/PairView.svelte";
   import SearchView from "./views/SearchView.svelte";
   import Home from "./views/Home.svelte";
   import JobsView from "./views/JobsView.svelte";
@@ -103,6 +104,8 @@
     <SearchView {source} q={router.route.q} />
   {:else if router.route.view === "conflict"}
     <ConflictView {source} id={router.route.id} />
+  {:else if router.route.view === "pair"}
+    <PairView {source} a={router.route.a} b={router.route.b} />
   {:else if router.route.view === "words"}
     <WordsView {source} word={router.route.word} />
   {:else if router.route.view === "stats"}
