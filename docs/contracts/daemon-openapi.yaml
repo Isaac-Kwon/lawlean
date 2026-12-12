@@ -1,0 +1,399 @@
+openapi: 3.1.0
+info:
+  title: lawleand
+  version: "1.0.0-draft"
+  summary: Local daemon API (REST). Event messages on /v1/events are described by the JobEvent schema.
+  description: See daemon-api.md for binding, security, versioning and job rules.
+  license:
+    name: Same as the lawlean repository
+    identifier: NOASSERTION
+servers:
+  - url: http://127.0.0.1:8765
+security: []
+tags:
+  - name: meta
+  - name: stages
+  - name: runs
+  - name: jobs
+  - name: presets
+  - name: query
+  - name: dataset
+
+paths:
+  /v1/health:
+    get:
+      operationId: getHealth
+      tags: [meta]
+      summary: Liveness, versions, workspace
+      responses:
+        "200":
+          description: OK
+          headers:
+            Lawlean-Api-Version: { $ref: "#/components/headers/ApiVersion" }
+          content: { application/json: { schema: { $ref: "#/components/schemas/Health" } } }
+        4XX: { $ref: "#/components/responses/Error" }
+  /v1/resources:
+    get:
+      operationId: getResources
+      tags: [meta]
+      summary: CPU, memory and per-class concurrency
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Resources" } } } }
+        4XX: { $ref: "#/components/responses/Error" }
+  /v1/shutdown:
+    post:
+      operationId: shutdown
+      tags: [meta]
+      summary: Stop the daemon; running jobs become interrupted
+      parameters: [{ $ref: "#/components/parameters/Client" }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, additionalProperties: false } } } }
+      responses:
+        "202": { description: Accepted }
+        4XX: { $ref: "#/components/responses/Error" }
+
+  /v1/stages:
+    get:
+      operationId: listStages
+      tags: [stages]
+      summary: Stage registry
+      responses:
+        "200":
+          description: OK
+          content: { application/json: { schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: "../../schemas/stage.v1.json" } } } } } }
+        4XX: { $ref: "#/components/responses/Error" }
+  /v1/stages/{stageId}:
+    get:
+      operationId: getStage
+      tags: [stages]
+      summary: One stage
+      parameters: [{ $ref: "#/components/parameters/StageId" }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "../../schemas/stage.v1.json" } } } }
+        4XX: { $ref: "#/components/responses/Error" }
+
+  /v1/runs:
+    get:
+      operationId: listRuns
+      tags: [runs]
+      summary: Runs, newest first
+      parameters:
+        - { name: stage, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { $ref: "#/components/schemas/RunStatus" } }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Cursor" }
+      responses:
+        "200":
+          description: OK
+          content: { application/json: { schema: { type: object, required: [items, next_cursor], properties: { items: { type: array, items: { $ref: "#/components/schemas/RunSummary" } }, next_cursor: { type: [string, "null"] } } } } }
+        4XX: { $ref: "#/components/responses/Error" }
+  /v1/runs/{runId}:
+    get:
+      operationId: getRun
+      tags: [runs]
+      summary: Run manifest
+      parameters: [{ $ref: "#/components/parameters/RunId" }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "../../schemas/run.v1.json" } } } }
+        4XX: { $ref: "#/components/responses/Error" }
+  /v1/runs/{runId}/files/{path}:
+    get:
+      operationId: getRunFile
+      tags: [runs]
+      summary: A declared output or log of a run (Range supported)
+      parameters:
+        - { $ref: "#/components/parameters/RunId" }
+        - { $ref: "#/components/parameters/FilePath" }
+      responses:
+        "200": { description: File bytes, content: { application/octet-stream: {} } }
+        "206": { description: Partial content, content: { application/octet-stream: {} } }
+        4XX: { $ref: "#/components/responses/Error" }
+  /v1/current:
+    get:
+      operationId: getCurrent
+      tags: [runs]
+      summary: Adopted run per stage
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, additionalProperties: { type: string } } } } }
+        4XX: { $ref: "#/components/responses/Error" }
+  /v1/current/{stageId}:
+    put:
+      operationId: setCurrent
+      tags: [runs]
+      summary: Adopt a succeeded run of this stage
+      parameters:
+        - { $ref: "#/components/parameters/StageId" }
+        - { $ref: "#/components/parameters/Client" }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, additionalProperties: false, required: [run_id], properties: { run_id: { type: string } } } } }
+      responses:
+        "204": { description: Adopted }
+        4XX: { $ref: "#/components/responses/Error" }
+
+  /v1/jobs:
+    get:
+      operationId: listJobs
+      tags: [jobs]
+      summary: Jobs, newest first
+      parameters:
+        - { name: status, in: query, schema: { $ref: "#/components/schemas/RunStatus" } }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Cursor" }
+      responses:
+        "200":
+          description: OK
+          content: { application/json: { schema: { type: object, required: [items, next_cursor], properties: { items: { type: array, items: { $ref: "#/components/schemas/Job" } }, next_cursor: { type: [string, "null"] } } } } }
+        4XX: { $ref: "#/components/responses/Error" }
+    post:
+      operationId: submitJob
+      tags: [jobs]
+      summary: Queue a stage execution
+      parameters:
+        - { $ref: "#/components/parameters/Client" }
+        - { name: Idempotency-Key, in: header, schema: { type: string } }
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/JobRequest" } } } }
+      responses:
+        "201": { description: Queued, content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } } }
+        4XX: { $ref: "#/components/responses/Error" }
+  /v1/jobs/{jobId}:
+    get:
+      operationId: getJob
+      tags: [jobs]
+      summary: One job
+      parameters: [{ $ref: "#/components/parameters/JobId" }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } } }
+        4XX: { $ref: "#/components/responses/Error" }
+  /v1/jobs/{jobId}/cancel:
+    post:
+      operationId: cancelJob
+      tags: [jobs]
+      summary: Stop a queued or running job
+      parameters:
+        - { $ref: "#/components/parameters/JobId" }
+        - { $ref: "#/components/parameters/Client" }
+      requestBody: { required: true, content: { application/json: { schema: { type: object, additionalProperties: false } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } } }
+        4XX: { $ref: "#/components/responses/Error" }
+  /v1/jobs/{jobId}/resume:
+    post:
+      operationId: resumeJob
+      tags: [jobs]
+      summary: Continue an interrupted, waiting or failed resumable job in the same run
+      parameters:
+        - { $ref: "#/components/parameters/JobId" }
+        - { $ref: "#/components/parameters/Client" }
+      requestBody: { required: true, content: { application/json: { schema: { type: object, additionalProperties: false } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } } }
+        4XX: { $ref: "#/components/responses/Error" }
+
+  /v1/presets:
+    get:
+      operationId: listPresets
+      tags: [presets]
+      summary: Saved parameter sets
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, required: [items], properties: { items: { type: array, items: { $ref: "#/components/schemas/Preset" } } } } } } }
+        4XX: { $ref: "#/components/responses/Error" }
+  /v1/presets/{name}:
+    put:
+      operationId: savePreset
+      tags: [presets]
+      summary: Create or replace a preset
+      parameters:
+        - { $ref: "#/components/parameters/PresetName" }
+        - { $ref: "#/components/parameters/Client" }
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/Preset" } } } }
+      responses:
+        "204": { description: Saved }
+        4XX: { $ref: "#/components/responses/Error" }
+    delete:
+      operationId: deletePreset
+      tags: [presets]
+      summary: Delete a preset
+      parameters:
+        - { $ref: "#/components/parameters/PresetName" }
+        - { $ref: "#/components/parameters/Client" }
+      responses:
+        "204": { description: Deleted }
+        4XX: { $ref: "#/components/responses/Error" }
+
+  /v1/query:
+    post:
+      operationId: query
+      tags: [query]
+      summary: One read-only SQL statement on the catalog
+      parameters: [{ $ref: "#/components/parameters/Client" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/QueryRequest" } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/QueryResult" } } } }
+        4XX: { $ref: "#/components/responses/Error" }
+
+  /v1/dataset/{path}:
+    get:
+      operationId: getDatasetFile
+      tags: [dataset]
+      summary: A file of the export-format tree built from local runs
+      parameters: [{ $ref: "#/components/parameters/FilePath" }]
+      responses:
+        "200": { description: File bytes, content: { application/json: {}, application/x-ndjson: {}, text/tab-separated-values: {}, text/plain: {} } }
+        4XX: { $ref: "#/components/responses/Error" }
+
+  /v1/events:
+    get:
+      operationId: events
+      tags: [jobs]
+      summary: WebSocket upgrade; the server sends one JobEvent JSON object per message
+      parameters:
+        - { name: since, in: query, schema: { type: integer, minimum: 0 }, description: Last seq already received }
+        - { name: epoch, in: query, schema: { type: string }, description: Epoch that `since` belongs to }
+      responses:
+        "101": { description: Switching protocols, content: { application/json: { schema: { $ref: "#/components/schemas/JobEvent" } } } }
+        4XX: { $ref: "#/components/responses/Error" }
+
+components:
+  headers:
+    ApiVersion:
+      schema: { type: integer }
+      description: Major API version of the server
+  parameters:
+    Client: { name: Lawlean-Client, in: header, required: true, schema: { type: string }, description: "Client name, e.g. cli, tui, gui. Required on every state-changing request and on /v1/query." }
+    StageId: { name: stageId, in: path, required: true, schema: { type: string } }
+    RunId: { name: runId, in: path, required: true, schema: { type: string } }
+    JobId: { name: jobId, in: path, required: true, schema: { type: string } }
+    PresetName: { name: name, in: path, required: true, schema: { type: string, pattern: "^[A-Za-z0-9._-]+$" } }
+    FilePath: { name: path, in: path, required: true, schema: { type: string }, description: Relative path; may contain slashes; no '..' }
+    Limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500, default: 50 } }
+    Cursor: { name: cursor, in: query, schema: { type: string } }
+  responses:
+    Error:
+      description: Error
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { enum: [bad_request, forbidden, not_found, conflict, invalid_params, missing_input, pin_mismatch, api_version_mismatch, query_error, query_timeout, internal] }
+            message: { type: string }
+            details: {}
+    Health:
+      type: object
+      required: [name, version, api_version, workspace]
+      properties:
+        name: { const: lawleand }
+        version: { type: string }
+        api_version: { type: integer }
+        commit: { type: string }
+        workspace: { type: string }
+    Resources:
+      type: object
+      required: [cpu_percent, mem_percent, classes]
+      properties:
+        cpu_percent: { type: number }
+        mem_percent: { type: number }
+        classes:
+          type: object
+          additionalProperties: { type: object, required: [running, limit], properties: { running: { type: integer }, limit: { type: integer } } }
+    RunStatus:
+      enum: [queued, running, waiting_external, interrupted, succeeded, failed, cancelled]
+    Counts:
+      type: object
+      properties:
+        unit: { enum: [law, article, file, row] }
+        total: { type: integer }
+        ok: { type: integer }
+        failed: { type: integer }
+        skipped: { type: integer }
+    RunSummary:
+      type: object
+      required: [run_id, stage, status, origin, created_at]
+      properties:
+        run_id: { type: string }
+        stage: { type: string }
+        status: { $ref: "#/components/schemas/RunStatus" }
+        origin: { enum: [executed, imported] }
+        created_at: { type: string, format: date-time }
+        ended_at: { type: [string, "null"], format: date-time }
+        current: { type: boolean }
+        model: { type: [string, "null"] }
+        counts: { $ref: "#/components/schemas/Counts" }
+    JobRequest:
+      type: object
+      additionalProperties: false
+      required: [stage]
+      properties:
+        stage: { type: string }
+        preset: { type: string }
+        params: { type: object, description: Overrides the preset; validated against the stage params schema }
+        inputs: { type: object, additionalProperties: { type: string }, description: "artifact -> run_id; missing entries use current/" }
+        scope: { type: object, additionalProperties: false, properties: { laws: { type: array, items: { type: string } }, articles: { type: array, items: { type: string } } } }
+        priority: { type: integer, default: 0 }
+    Job:
+      type: object
+      required: [job_id, stage, status, resource_class, created_at, run_id]
+      properties:
+        job_id: { type: string }
+        stage: { type: string }
+        status: { $ref: "#/components/schemas/RunStatus" }
+        resource_class: { enum: [cpu, io, llm, lean] }
+        priority: { type: integer }
+        run_id: { type: string }
+        params: { type: object }
+        progress: { $ref: "#/components/schemas/Progress" }
+        created_at: { type: string, format: date-time }
+        started_at: { type: [string, "null"], format: date-time }
+        ended_at: { type: [string, "null"], format: date-time }
+        error: { type: [string, "null"] }
+    Progress:
+      type: object
+      required: [done, total]
+      properties:
+        done: { type: integer }
+        total: { type: [integer, "null"] }
+        failed: { type: integer }
+        unit: { enum: [law, article, file, row] }
+        note: { type: string }
+    Preset:
+      type: object
+      additionalProperties: false
+      required: [name, stage, params]
+      properties:
+        name: { type: string }
+        stage: { type: string }
+        params: { type: object }
+        description: { type: string }
+    QueryRequest:
+      type: object
+      additionalProperties: false
+      required: [sql]
+      properties:
+        sql: { type: string, maxLength: 20000 }
+        params: { type: array, items: { type: [string, integer, number, boolean, "null"] }, description: "Bound to ? placeholders in order" }
+        limit: { type: integer, minimum: 1, maximum: 100000, default: 1000 }
+    QueryResult:
+      type: object
+      required: [columns, rows, truncated, elapsed_ms]
+      properties:
+        columns: { type: array, items: { type: object, required: [name, type], properties: { name: { type: string }, type: { type: string } } } }
+        rows: { type: array, items: { type: array } }
+        truncated: { type: boolean }
+        elapsed_ms: { type: number }
+    JobEvent:
+      type: object
+      required: [epoch, seq, type, time, data]
+      properties:
+        epoch: { type: string, description: Changes when the daemon restarts }
+        seq: { type: integer, minimum: 0 }
+        type: { enum: [hello, reset, job.queued, job.started, job.progress, job.log, job.finished, run.updated, current.changed, resources] }
+        time: { type: string, format: date-time }
+        job_id: { type: string }
+        data:
+          type: object
+          description: "job.queued/started/finished: the Job; job.progress: Progress; job.log: {line, stream}; run.updated: RunSummary; current.changed: {stage, run_id}; resources: Resources; hello: Health; reset: {}"
