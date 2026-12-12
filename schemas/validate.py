@@ -19,8 +19,8 @@ BY_PREFIX = {"run.": "run.v1.json", "stage.": "stage.v1.json", "collection.": "c
 # TSV index headers (docs/contracts/export.md §6), keyed by the index name in export.json
 TSV_COLUMNS = {
     "laws": "law_uid law_id mst title kind ministries status promulgated effective issued parent_uid n_articles has_sym has_lean",
-    "terms": "term_id term law_uid defined_in form scope n_uses",
-    "term_uses": "term_id src",
+    "terms": "term law_uid defined_in form scope n_uses",
+    "term_uses": "term src",
     "symbols": "group name kind arity src n_articles",
     "symbol_uses": "name article owner",
     "edges_summary": "src_law dst_law kind count",
@@ -104,7 +104,7 @@ def is_repo_file(rel: str) -> bool:
 
 def check_export(root: Path) -> int:
     """Schema of every record, canonical serialization, LF, size limit, sort order, listed files exist."""
-    schema = load(HERE / "export.v1.json")
+    schema = load(HERE / "export.v2.json")
     bad = 0
 
     def one(defname, doc, label):
@@ -118,10 +118,10 @@ def check_export(root: Path) -> int:
         return 1
 
     kinds = {"export.json": "export", "meta.json": "meta", "conversion.json": "conversion", "index.json": "lean_index",
-             "units": "unit", "refs_out": "ref", "refs_in": "ref", "sym": "sym", "vocab": "vocab"}
+             "units": "unit", "refs_out": "ref", "sym": "sym", "vocab": "vocab"}
     sort_keys = {"unit": lambda r: uid_key(r["uid"]), "sym": lambda r: uid_key(r["article"]),
                  "vocab": lambda r: r["name"],
-                 "ref": lambda r: (uid_key(r["src"]), r["kind"], r.get("dst") or r.get("dst_law") or "", r["surface"])}
+                 "ref": lambda r: (uid_key(r["src"]), r["kind"], r.get("dst") or r.get("dst_law") or "", r.get("span") or [-1, -1])}
     listed = set()
     tsv_kind = {}  # path -> index name, from export.json
     exp = load(root / "export.json")
@@ -180,7 +180,7 @@ def check_export(root: Path) -> int:
 
 def main() -> int:
     bad = 0
-    for p in sorted(HERE.glob("*.v1.json")):
+    for p in sorted(HERE.glob("*.v[0-9].json")):
         Draft202012Validator.check_schema(load(p))
     for p in sorted(EXAMPLES.glob("*.json")):
         name = next((v for k, v in BY_PREFIX.items() if p.name.startswith(k)), None)
