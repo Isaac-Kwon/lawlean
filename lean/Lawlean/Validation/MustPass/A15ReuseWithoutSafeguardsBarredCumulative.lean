@@ -5,8 +5,8 @@ safeguards matter (시행령 제14조의2제1항제4호) is not met. -/
 
 open Lawlean Lawlean.Examples.PIPA15
 
-theorem reuse_without_safeguards_barred (hr : A15.reading.cumulative.claim) (w : World) (x i c : Entity)
-    (hno : ∀ e, ¬ «충족» w x e .safeguards) : ¬ A15.P3.use.act w (x, i, c) := by
+theorem reuse_without_safeguards_barred (hr : A15.reading.cumulative.claim) (w : World) (x i c e : Entity)
+    (hno : ¬ A15.P3.favours w x i c e .safeguards) : ¬ A15.P3.use.act w (x, i, c, e) := by
   -- PROOF
-  exact A15.P3.needs_safeguards hr w x i c hno
+  exact A15.P3.needs_safeguards hr w x i c e hno
   -- QED

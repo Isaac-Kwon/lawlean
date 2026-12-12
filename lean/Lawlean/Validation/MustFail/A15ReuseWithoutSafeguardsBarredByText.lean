@@ -6,8 +6,8 @@ named reading `A15.reading.cumulative` (see MustPass/A15ReuseWithoutSafeguardsBa
 
 open Lawlean Lawlean.Examples.PIPA15
 
-theorem reuse_without_safeguards_barred (w : World) (x i c : Entity)
-    (hno : ∀ e, ¬ «충족» w x e .safeguards) : ¬ A15.P3.use.act w (x, i, c) := by
+theorem reuse_without_safeguards_barred (w : World) (x i c e : Entity)
+    (hno : ¬ A15.P3.favours w x i c e .safeguards) : ¬ A15.P3.use.act w (x, i, c, e) := by
   -- PROOF
-  exact fun ⟨e, _, _, _, _, _, hw⟩ => hno e (by simpa using hw)
+  exact fun ⟨_, _, _, _, _, hw⟩ => hno (by simpa using hw)
   -- QED
