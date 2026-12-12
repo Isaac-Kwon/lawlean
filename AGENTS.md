@@ -1,0 +1,51 @@
+# lawlean — agent guide
+
+Formalizing Korean statutes in Lean 4: corpus → enumeration/IDs → reference & defined-term graph → rule-based analyses → LLM symbolic IR ("sym") → deterministic Lean → checks.
+Method reference: `INSTRUCTIONS.md` (being split into `docs/`). Sym IR spec: `sym/SPEC.md`.
+
+## Where things are
+| Path | Content |
+|---|---|
+| `lawlean/` | python package: `parse.py` (markdown parser), `ids.py`, `refs.py` (references/definitions), `graph.py`, `store.py` (LLM packets), `slots.py` (deterministic norm segmentation), `symir.py` (sym formula parser/validator → Lean), `defects.py` + `checklean.py` (defect catalogue, Python↔Lean cross-check), `closure.py`, `claude.py` / `ollama.py` / `pool.py` (LLM backends), `tui.py`, `runlog.py`, `history.py` (git version chain) |
+| `scripts/` | numbered stages. Rule-based: 01–03g, 06, 07, 09–12. Current LLM path: `13_sym_run.py` → 14 → 15 → 16, checks `17_check.py`, closure `18_closure.py`, batch tools `17_batch_fetch.py`, `18_batch_stats.py`. Legacy LLM path: `04_llm_batch.py`, `05_lean_check.py`. Numbers 17/18 are duplicated (known; a stage registry will replace numbering). |
+| `lean/` | Lake project, Lean **v4.36.0**. `Lawlean/{Core,Legal,Sym,Check,Base}.lean`, `Base/` (six base codes), `Examples/` |
+| `prompts/` | Korean prompts (the model reads Korean statutes) + JSON schemas |
+| `gold/` | human-labelled answers for evaluation |
+| `vocab/` | base vocabulary lists |
+| `viewer/` | legacy Electron viewer + sqlite indexer (to be replaced by the lawlean-viewer repo) |
+| `website/` | mkdocs site (to be reduced to framework docs; landing moves to lawlean-website) |
+| `tests/` | `test_refs.py`, `test_checks.py` |
+| `docs/contracts/` | (new) shared contracts: run manifest, dataset layout, export format, daemon API, viewer DataSource |
+
+## Commands (Windows dev PC)
+```powershell
+$env:PYTHONUTF8 = "1"                       # required: Korean/logic symbols crash the cp1252 console
+.venv\Scripts\python -m pytest tests -q     # tests (create .venv first; ignore the Linux venv/)
+cd lean; lake build                          # Lean build (~18 jobs)
+.venv\Scripts\python scripts\01_enumerate.py --repo ..\data\legalize-kr --out ..\out\runs\<run_id>
+```
+Long commands (full-corpus stages, `lake build`, index builds) run in the background; wait for the exit notification, never poll.
+
+## Data and outputs
+- Inputs live outside the repo in `../data/` (pinned corpora; read-only). Never commit corpus files.
+- Outputs go to `../out/runs/<run_id>/` with `manifest.json` (contract in `docs/contracts/run.md` once written). The in-repo `out/` is legacy and git-ignored.
+- Record with every result: corpus commit, 법령MST, model name, prompt file hash.
+
+## Conventions
+- IDs: `L{법령ID}.A{조}[_{가지}].P{항}.I{호}.S{목}`; ASCII, stable across amendments; versions as `L{id}@{MST}`.
+- Lean: no `sorry`; no `axiom` without grounds (new axioms need human approval); open-texture concepts stay `opaque`. Generated Lean starts with a header naming the statute.
+- Segmentation into norms is decided by code (`slots.py`), not by the model.
+- Prompts stay Korean; code, comments, commit messages and agent docs are English.
+- Findings are "review candidates", never asserted as errors.
+- Dates: frontmatter 공포일자/시행일자 take precedence over git commit dates (git dates collapse to 1970-01-01 for old laws).
+
+## Git
+- Stage explicit paths; never `git add -A` / `git add .`.
+- Commit messages: `[<TASK-ID>] <summary>` when working from the plan.
+- Do not push to `origin` (GitHub) unless the maintainer explicitly says so.
+- Several agents may work in parallel through worktrees on `lane/<X>` branches; edit only the paths your lane owns.
+- Never run `git worktree remove --force` or recursive deletes on a worktree.
+
+## Dependencies
+- Python deps must be added to `requirements.txt` (later `pyproject.toml`) in the same commit; report every added/changed package.
+- Prefer the standard library or a small in-repo implementation over a new dependency.

@@ -1,0 +1,28 @@
+{
+  "schema": "lawlean.corpus-lock/v1",
+  "pinned_at": "2026-12-09",
+  "note": "Input corpora are frozen at these commits. Change only on the maintainer's instruction. Clones are shallow (no history); dates come from frontmatter.",
+  "corpora": [
+    {
+      "name": "legalize-kr",
+      "url": "https://github.com/legalize-kr/legalize-kr",
+      "commit": "430ea6e88c58155121b8e0ea48b900a0a425aac3",
+      "tag": "lawlean-pin-20261209",
+      "shallow": true
+    },
+    {
+      "name": "admrule-kr",
+      "url": "https://github.com/legalize-kr/admrule-kr",
+      "commit": "4ef02f3333bed54c6cc6a1ee7e3ba40f1fa3f4f3",
+      "tag": "lawlean-pin-20261209",
+      "shallow": true
+    },
+    {
+      "name": "ordinance-kr",
+      "url": "https://github.com/legalize-kr/ordinance-kr",
+      "commit": "dfb6c48b8cd832317068fdfc864b5ef616bb16f9",
+      "tag": "lawlean-pin-20261209",
+      "shallow": true
+    }
+  ]
+}
