@@ -85,3 +85,16 @@ def test_dry_run_dumps_requests(tmp_path, monkeypatch):
     assert "params" in reqs[0] and "[후보" in reqs[0]["params"]["messages"][0]["content"][1]["text"]
     m = json.loads((rd / "manifest.json").read_text(encoding="utf-8"))
     assert m["stage"] == "ladder" and not (rd / "ladder.json").exists()
+
+
+def test_redo_measures_new_answers(tmp_path):
+    a, rd = setup(tmp_path, "--nemotron-model", "m", "--skip", "haiku-sync", "--skip", "batch")
+    assert ladder.run_ladder(a, rd, PLAN, fake([]))["steps"]["nemotron"]["status"] == "passed"
+
+    def resumes(cmd):               # like 13_sym_run: articles that already have an answer are not asked again
+        return 0 if (Path(cmd[cmd.index("--run-dir") + 1]) / "answers.jsonl").exists() else \
+            fake([], term="행정안전부장관")(cmd)
+
+    a.redo = ["nemotron"]
+    assert ladder.run_ladder(a, rd, PLAN, resumes)["steps"]["nemotron"]["status"] == "failed"
+    assert (rd / "redone" / "nemotron-1" / "answers.jsonl").exists()      # the old output is kept

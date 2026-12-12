@@ -270,7 +270,9 @@ STAGES: list[Stage] = [
           inputs=[In("sym_answers", "13_sym_run"), In("sym_axes", "14_sym_axes", False)],
           outputs=[Out("sym_merged")], params={"all_tries": BOOL}, parallel_unit="article"),
     Stage("16_sym_compare", "Compare sym runs", "16_sym_compare.py", OUT_ARGS,
-          inputs=[In("sym_answers", "13_sym_run")], outputs=[Out("sym_report", "sym_run/")]),
+          inputs=[In("laws", L01), In("units", L01, False), In("parsed_docs", L01), *GRAPH_IN,   # --recheck of 13
+                  In("sym_answers", "13_sym_run"), In("sym_plan", "13_sym_run", False)],
+          outputs=[Out("sym_report", "sym_run/")]),
     Stage("17_batch_fetch", "Download raw batch results", "17_batch_fetch.py", SYM_ARGS,
           inputs=[In("batch_state", "13_sym_run")], outputs=[Out("batch_results")], resource_class="io"),
     Stage("17_check", "Defect checks in Python and Lean", "17_check.py",

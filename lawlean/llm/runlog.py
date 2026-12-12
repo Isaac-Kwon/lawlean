@@ -207,7 +207,8 @@ def sym_run_dir(out: Path, name: str | None, new: bool = False) -> Path:
         return root / name
     if new and not name:
         return root / dt.datetime.now().strftime("%Y%m%d_%H%M%S")
-    runs = [p for p in root.glob("*") if p.is_dir() and (p / "plan.tsv").exists()] if root.exists() else []
+    runs = [p for p in root.glob("*") if p.is_dir() and (p / "plan.tsv").exists()
+            and not p.name.endswith("__cmp")] if root.exists() else []      # 16_sym_compare's scratch copies
     if not runs:
         raise SystemExit(f"{root} 에 실행 기록이 없음 (13_sym_run 먼저)")
     def last(p: Path) -> float:

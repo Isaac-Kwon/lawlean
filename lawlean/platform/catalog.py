@@ -190,6 +190,14 @@ def _build_closure(con, cfg: Config, src, say) -> None:
     shutil.rmtree(work)
 
 
+SWAP_TRIES = 50          # times 0.1 s: how long a build waits for readers to close the catalog
+
+
+def _pending(target: Path) -> Path:
+    """A finished build that could not replace the catalog because a reader held it open (Windows)."""
+    return target.with_name(target.name + ".new")
+
+
 def build(cfg: Config, explicit: list[str] | None = None, with_closure: bool = True, say=print) -> Path:
     """Write the catalog to a temporary file and replace the old one when complete."""
     src = select_sources(cfg, explicit)
@@ -218,7 +226,16 @@ def build(cfg: Config, explicit: list[str] | None = None, with_closure: bool = T
             _build_closure(con, cfg, src, say)
     finally:
         con.close()
-    os.replace(tmp, target)
+    new = _pending(target)
+    try:
+        runs.replace(tmp, new, SWAP_TRIES)
+    except PermissionError:
+        raise CatalogError(f"a reader holds {new}; close it and build again") from None
+    try:
+        runs.replace(new, target, SWAP_TRIES)
+    except PermissionError:
+        say(f"the catalog is open elsewhere: the new one stays at {new.name} until it is closed")
+        return new
     return target
 
 
@@ -227,6 +244,13 @@ def build(cfg: Config, explicit: list[str] | None = None, with_closure: bool = T
 def connect(cfg: Config, limits: dict | None = None) -> duckdb.DuckDBPyConnection:
     """Read-only, no file or network access, and the setting cannot be turned back on."""
     p = db_path(cfg)
+    new = _pending(p)
+    if new.is_file():
+        try:
+            os.replace(new, p)
+        except OSError:
+            if new.is_file():
+                p = new                     # still held: read the newer build where it is
     if not p.is_file():
         raise CatalogError("no catalog; run `lawlean-cli index build`")
     con = duckdb.connect(str(p), read_only=True, config={"enable_external_access": False, **(limits or {})})

@@ -80,6 +80,21 @@ def judge(m: dict, min_validation: float, min_grounding: float) -> str:
     return "passed" if m["validation"] >= min_validation and m["grounding"] >= min_grounding else "failed"
 
 
+def archive(rd: Path, step: str) -> None:
+    """--redo: move the step's output aside (13_sym_run would skip every article that already has an answer)."""
+    step_dir = rd / "sym_run" / step
+    if not step_dir.exists():
+        return
+    bs = step_dir / "batch_state.json"
+    if bs.exists() and any(not r.get("collected") for r in json.loads(bs.read_text(encoding="utf-8"))["rounds"]):
+        raise SystemExit(f"{step}: a submitted batch is not collected yet; run without --redo {step} first")
+    n = 1
+    while (dst := rd / "redone" / f"{step}-{n}").exists():
+        n += 1
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    step_dir.rename(dst)
+
+
 def run_ladder(a, rd: Path, plan: list, execute=None, say=print) -> dict:
     """execute(cmd) → return code (tests replace it). Returns the state written to rd/ladder.json."""
     execute = execute or (lambda cmd: subprocess.run(cmd, env={**os.environ, "PYTHONUTF8": "1"}).returncode)
@@ -113,6 +128,8 @@ def run_ladder(a, rd: Path, plan: list, execute=None, say=print) -> dict:
                 + subprocess.list2cmdline(cmd))
             state["steps"][step] = {"status": "waiting", "command": cmd}
             break
+        if step in a.redo:
+            archive(rd, step)
         code = execute(cmd)
         gate = GATES[step]
         gate = (a.min_validation if a.min_validation is not None else gate[0],

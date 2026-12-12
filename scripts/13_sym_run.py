@@ -145,6 +145,61 @@ def make_plan(store: Store, out: Path, n_max: int, per_base: int, per_hub: int,
     return plan[:n_max]
 
 
+PLAN_FLAGS = ("kinds", "exclude_kinds", "scope", "per_base", "per_hub", "per_law")
+
+
+def resolve_plan(a, ap, od: Path, store: Store, n_max: int, old: list) -> list:
+    """The plan of this invocation, written to plan.tsv when it changes. A run that has submitted or answered
+    something keeps its plan: flags left at their default come from plan_args.json, other values are refused, and
+    a larger --max-articles/--hours only appends. Before that the plan is rebuilt from the flags."""
+    plan_p, args_p, ans = od / "plan.tsv", od / "plan_args.json", od / "answers.jsonl"
+    started = bool(old) and ((od / "batch_state.json").exists() or (ans.exists() and ans.stat().st_size > 0))
+    stored = json.loads(args_p.read_text(encoding="utf-8")) if started and args_p.exists() else {}
+    if stored:
+        other = [k for k in PLAN_FLAGS if getattr(a, k) not in (ap.get_default(k), stored[k])]
+        if other:
+            sys.exit(f"{', '.join('--' + k.replace('_', '-') for k in other)}: not the flags of this run's plan "
+                     f"({plan_p}). Leave them out to continue it, or use another --name for a new plan.")
+        for k in PLAN_FLAGS:
+            setattr(a, k, stored[k])
+
+    def build():
+        plan = make_plan(store, a.out, n_max, a.per_base, a.per_hub,
+                         {k.strip() for k in a.kinds.split(",") if k.strip()} or None, a.scope,
+                         {k.strip() for k in a.exclude_kinds.split(",") if k.strip()} or None)
+        return order(plan)
+
+    def order(plan):
+        if a.per_law and plan:
+            store.filter = {law for _, law, _ in plan}     # the graph loads once, for the plan's laws only
+            plan = perlaw.order_per_law(plan, perlaw.definition_articles(store, plan))
+        return plan
+
+    if a.plan_file:
+        plan = order([tuple(ln.rstrip("\n").split("\t")) for ln in a.plan_file.open(encoding="utf-8")][1:])
+        sp = od / "batch_state.json"
+        if sp.exists():
+            have = {k for k, _, _ in plan}
+            rounds = json.loads(sp.read_text(encoding="utf-8"))["rounds"]
+            if any(it["key"] not in have for r in rounds if not r["collected"] for it in r["items"].values()):
+                sys.exit(f"--plan-file {a.plan_file}: a submitted batch holds articles that are not in this plan")
+    elif not started:
+        plan = build()
+    elif (a.max_articles or a.hours) and n_max > len(old):
+        have = {k for k, _, _ in old}
+        plan = old + [row for row in build() if row[0] not in have][:n_max - len(old)]
+    else:
+        plan = old
+    if plan != old:
+        with plan_p.open("w", encoding="utf-8") as fh:
+            fh.write("article\tlaw\tgroup\n")
+            for row in plan:
+                fh.write("\t".join(row) + "\n")
+    if stored or not started:
+        args_p.write_text(json.dumps({k: getattr(a, k) for k in PLAN_FLAGS}, ensure_ascii=False), encoding="utf-8")
+    return plan
+
+
 # ---------------------------------------------------------------- lexicon
 def load_base_vocab() -> list[dict]:
     if not BASE_VOCAB.exists():
@@ -248,55 +303,14 @@ def gold_scores(gold: dict, accepted_rows: list[dict], ax: dict | None = None) -
             "tgt_class": tc / max(1, has_t), "obj_class": oc / max(1, has_o), "tgt_n": has_t, "obj_n": has_o}
 
 
-def recheck(a, od: Path, store: Store, state: dict, group_of, base_vocab: list, done: set, ans_p: Path,
-            context=None) -> None:
+def recheck(a, od: Path, store: Store, state: dict, group_of, base_vocab: list, ans_p: Path, context=None) -> None:
     """Re-validate the last answer of every article that ended failed, with the current parser (autofix);
-    passing ones are appended as accepted rows (try = "recheck"). No LLM."""
-    rows = [json.loads(ln) for ln in ans_p.open(encoding="utf-8")]
-    last = {}
-    for r in rows:
-        if r.get("answer") is not None:
-            last[r["key"]] = r
-    okk = {r["key"] for r in rows if r.get("ok")}
-    cand = [r for k, r in last.items() if k not in okk]
-    n_ok = 0
-    arts: dict = {}
-    with ans_p.open("a", encoding="utf-8") as fh:
-        for r in cand:
-            law, key = r["law"], r["key"]
-            if law not in arts:
-                arts[law] = dict(store.articles(law))
-            art = arts[law].get(key)
-            if not art:
-                continue
-            sl = slots_mod.article_slots(store.base(law), art)
-            st = state[group_of(law)]
-            ans = r["answer"]
-            known = {v["name"] for v in st["vocab"]}
-            ans["vocab"] = [v for v in ans.get("vocab") or [] if isinstance(v, dict) and v.get("name") not in known]
-            text = art.get("text", "") + json.dumps(art.get("children", []), ensure_ascii=False)
-            used_base = [b for b in lexicon_for(st["vocab"], base_vocab, text) if b.get("_base") and b["name"] not in known]
-            vocab_now = st["vocab"] + [{k: v for k, v in b.items() if not k.startswith("_")} for b in used_base]
-            try:
-                ctx_ = context(key, law, art) if context else None
-                errs = ctx_.resolve(ans) if ctx_ else []
-                if not errs:
-                    doc, errs = trial.check(ans, key, sl, vocab_now, law, {"norms": st["norms"],
-                                            "sanctions": st["sanctions"], "deemings": st["deemings"]}, require_axes=False)
-            except Exception as e:  # noqa: BLE001
-                errs = [repr(e)]
-            if errs:
-                continue
-            ns, nd = len(st["sanctions"]), len(st["deemings"])
-            part = {"vocab": [{k: v for k, v in b.items() if not k.startswith("_")} for b in used_base
-                              if b["name"] in json.dumps(ans, ensure_ascii=False)] + doc["_new_vocab"],
-                    "norms": doc["_norms"], "sanctions": doc["sanctions"][ns:], "deemings": doc["deemings"][nd:]}
-            for f in ("vocab", "norms", "sanctions", "deemings"):
-                st[f] += part[f]
-            fh.write(json.dumps({"key": key, "law": law, "group": r.get("group"), "try": "recheck", "ok": True, "errors": [],
-                                 "answer": ans, "part": part, "final": True}, ensure_ascii=False) + "\n")
-            n_ok += 1
-    print(f"재검사: 실패 조문 {len(cand)}개 중 {n_ok}개 통과 → {ans_p} 에 추가 (tgt/obj 는 14_sym_axes.py 로 보충)")
+    passing ones are appended as accepted rows (try = "recheck"). No LLM. Law groups run in parallel
+    (--judge-workers); see lawlean/llmops/recheck.py."""
+    from lawlean.llmops import recheck as recheck_mod
+    n_cand, n_ok = recheck_mod.run(sys.modules[__name__], store, state, group_of, base_vocab, ans_p,
+                                   workers=a.prep_procs, context=context, say=lambda m: log.say(1, m))
+    print(f"재검사: 실패 조문 {n_cand}개 중 {n_ok}개 통과 → {ans_p} 에 추가 (tgt/obj 는 14_sym_axes.py 로 보충)")
 
 
 # ---------------------------------------------------------------- Anthropic Message Batches
@@ -392,6 +406,9 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
     from lawlean.platform import tui
     dash = tui.start("13 sym_run · 배치", 0, view, intr, sub=str(od))
 
+    upload_errors: list[str] = []
+    retry_of: dict = {}                       # key → (retry note, carries), to send an article that did not go up
+
     def submit(items, rnd):
         """items = [(key, attempt, note, carries)]. Requests are built in parallel processes and uploaded as
         soon as a chunk is ready (an upload thread, so building goes on meanwhile); the server starts on each
@@ -420,6 +437,9 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
         up = ThreadPoolExecutor(max_workers=batch_upload_workers("anthropic", True, a.upload_workers))
         futs = []
         stats = {"up": 0, "built": 0, "empty": 0}
+        planned = {key: attempt for _, key, attempt, _, _ in jobs}
+        retry_of.update({key: (note, carries) for _, key, _, note, carries in jobs})
+        cur["planned"] = planned                                     # what is not in items afterwards is sent later
 
         def upload(chunk, cmeta, est):
             bid = client.submit(chunk)
@@ -437,9 +457,15 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
         chunk, cmeta, size, est_in, prefixes = [], {}, 0, 0, {}
         chunk_law = ""
 
+        committed = 0.0                        # estimate of the chunks handed to the upload thread, done or not
+
+        def over_budget():
+            return a.budget_usd and bs["spent_usd"] + committed + chunk_cost(len(chunk), est_in, prefixes) > a.budget_usd
+
         def flush():
-            nonlocal chunk, cmeta, size, est_in, prefixes
+            nonlocal chunk, cmeta, size, est_in, prefixes, committed
             est = chunk_cost(len(chunk), est_in, prefixes)
+            committed += est
             futs.append(up.submit(upload, chunk, cmeta, est))
             chunk, cmeta, size, est_in, prefixes = [], {}, 0, 0, {}
 
@@ -458,7 +484,7 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
                                 note=f"{rnd}회차 요청 준비 {n_done:,}/{len(jobs):,} · 업로드 {stats['up']:,}건 · "
                                      f"배치 {len(cur['ids'])}개 · 남은 준비 약 {el / n_done * (len(jobs) - n_done) / 60:.0f}분")
                 if a.per_law and chunk and info[key][0] != chunk_law and len(chunk) >= a.batch_min:
-                    if a.budget_usd and bs["spent_usd"] + cur["est_usd"] + chunk_cost(len(chunk), est_in, prefixes) > a.budget_usd:
+                    if over_budget():
                         budget_hit = True
                         break
                     flush()
@@ -470,7 +496,7 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
                     continue
                 sz = len(json.dumps(params, ensure_ascii=False).encode("utf-8"))
                 if chunk and (len(chunk) >= a.batch_chunk or size + sz > 180_000_000):
-                    if a.budget_usd and bs["spent_usd"] + cur["est_usd"] + chunk_cost(len(chunk), est_in, prefixes) > a.budget_usd:
+                    if over_budget():
                         budget_hit = True
                         break
                     flush()
@@ -480,14 +506,18 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
                 est_in += tok
                 prefixes.setdefault(prefix, 1)
             if chunk and not stopped and not budget_hit:
-                flush()
+                if over_budget():
+                    budget_hit = True
+                else:
+                    flush()
         finally:
             if pool:
                 pool.terminate()
             for f in futs:
                 try:
                     f.result()
-                except Exception as e:  # noqa: BLE001 — the round keeps what went up; the rest comes back on --resume
+                except Exception as e:  # noqa: BLE001 — the round keeps what went up; the rest goes with the next one
+                    upload_errors.append(str(e))
                     log.say(1, f"  업로드 실패: {e}")
             up.shutdown()
         if stopped:
@@ -502,23 +532,35 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
             return False
         return True
 
+    def fail_if_unsent():
+        """An upload failed and its articles never went up in a later round either: not a successful run."""
+        if not upload_errors:
+            return
+        sent_ = {it["key"] for r in bs["rounds"] for it in r["items"].values()} | set(bs.get("empty", []))
+        left = [k for k in retry_of if k not in sent_]
+        if left or not bs["rounds"]:
+            sys.exit(f"업로드 실패로 보내지 못한 조문 {len(left)}개 ({upload_errors[-1][:200]}) — 같은 명령에 --resume 으로 다시")
+
     try:
         if not any(not r["collected"] for r in bs["rounds"]):
             first = [t for t in todo if t[0] in vctx["defs"]] or todo      # --per-law: definition articles first
             if not submit([(k, 0, "", 0) for k, _, _ in first], len(bs["rounds"])):
                 log.say(1, "제출한 요청 없음")
                 vctx["finish"]()
+                fail_if_unsent()
                 return
-        _rounds(a, od, client, bs, save, submit, order, info, prep, make_user, judge, write, intr, rl, view, dash, vctx)
+        _rounds(a, od, client, bs, save, submit, retry_of, order, info, prep, make_user, judge, write, intr, rl, view,
+                dash, vctx)
         dash.update(note="Lean 파일과 보고서 쓰는 중 (법령 그룹별 .lean/.json, report.md)")
         t0 = time.time()
         vctx["finish"]()
         log.say(1, f"Lean·보고서 끝 ({time.time() - t0:.0f}초)")
+        fail_if_unsent()
     finally:
         dash.stop()
 
 
-def _rounds(a, od, client, bs, save, submit, order, info, prep, make_user, judge, write, intr, rl, view, dash, vctx) -> None:
+def _rounds(a, od, client, bs, save, submit, retry_of, order, info, prep, make_user, judge, write, intr, rl, view, dash, vctx) -> None:
     while True:
         cur = next((r for r in bs["rounds"] if not r["collected"]), None)
         if cur is None:
@@ -571,6 +613,7 @@ def _rounds(a, od, client, bs, save, submit, order, info, prep, make_user, judge
             key, attempt = it["key"], it["attempt"]
             law, g = info[key]
             parsed, meta, err = got.get(cid, (None, {}, "missing"))
+            spent += meta.get("cost") or 0.0       # every result of the round, also those judged before a restart
             last = attempt >= a.retries
             old = seen.get(bc[key]) or (seen.get(f"0:legacy:{key}") if cur["round"] == 0 and attempt == 0 else None)
             if old is not None and "요청 실패" not in " ".join(old.get("errors") or []):
@@ -582,7 +625,6 @@ def _rounds(a, od, client, bs, save, submit, order, info, prep, make_user, judge
                 continue
             runlog.set_context(law=law, group=g, task="sym")
             runlog.record(meta, parsed is not None, attempt + 1, err)
-            spent += meta.get("cost") or 0.0
             if parsed is not None:
                 groups.setdefault(group_of(law), []).append((key, law, g, attempt, parsed, meta, last))
             elif err.startswith(("errored", "expired", "canceled", "missing")):
@@ -649,9 +691,16 @@ def _rounds(a, od, client, bs, save, submit, order, info, prep, make_user, judge
         log.say(1, f"배치 {cur['round']}회차 결과: 응답 {ok_n}/{len(items)}, 실제 비용 ${spent:.2f} (누적 ${bs['spent_usd']:.2f}), "
                    f"다음 회차 {len(nxt)}건")
         rl.write()
+        sent = {it["key"] for r in bs["rounds"] for it in r["items"].values()} | set(bs.get("empty", []))
+        queued = {t[0] for t in nxt}
+        items_of = {it["key"] for it in cur["items"].values()} | set(bs.get("empty", []))
+        for k, attempt in (cur.get("planned") or {}).items():     # upload failed, budget or Ctrl-C: not sent yet
+            if k not in items_of and k not in queued:
+                note, carries = retry_of.get(k, ("", 0))
+                nxt.append((k, attempt, note, carries))
+                queued.add(k)
         if a.per_law:           # the articles held back while the definition articles ran
-            sent = {it["key"] for r in bs["rounds"] for it in r["items"].values()} | set(bs.get("empty", []))
-            nxt += [(k, 0, "", 0) for k in vctx["todo"] if k not in sent]
+            nxt += [(k, 0, "", 0) for k in vctx["todo"] if k not in sent and k not in queued]
         if nxt and not intr.stop.is_set():
             dash.update(0, total=len(nxt), ok=0, fail=0, note=f"{len(bs['rounds'])}회차 재시도 요청 만드는 중 ({len(nxt):,}건)")
             submit(nxt, len(bs["rounds"]))
@@ -747,8 +796,9 @@ def main() -> None:
                     help="cited: 법령마다 피인용 상위 조문 / all: 고른 법령의 모든 조문 (피인용 많은 법령·조문 먼저)")
     ap.add_argument("--batch-chunk", type=int, default=2000,
                     help="배치 하나에 넣을 요청 수 (준비되는 대로 이만큼씩 바로 업로드; 기본 2000)")
-    ap.add_argument("--prep-procs", type=int, default=0,
-                    help="배치 요청을 만드는 프로세스 수 (기본 0 = CPU 코어 수, fork 가능한 OS에서)")
+    ap.add_argument("--prep-procs", "--judge-workers", type=int, default=0,
+                    help="배치 요청 준비·답 검사·--recheck 프로세스 수 (0 = CPU 코어 수). 배치 쪽은 fork 가능한 OS에서만 병렬, "
+                         "--recheck 는 Windows 에서도 병렬")
     ap.add_argument("--workers", type=int, help="동시 요청 수"+" (기본: --backends JSON 의 workers, 없으면 8)")
     ap.add_argument("--retries", type=int, default=2)
     ap.add_argument("--think", choices=["on", "off"], default="off")
@@ -790,20 +840,7 @@ def main() -> None:
     n_max = a.max_articles or (int(a.hours * 60 * a.rate) if a.hours else (10 ** 7 if a.scope == "all" else 20000))
     plan_p = od / "plan.tsv"
     plan = [tuple(ln.rstrip("\n").split("\t")) for ln in plan_p.open(encoding="utf-8")][1:] if plan_p.exists() else []
-    if a.plan_file or len(plan) < n_max:  # (re)build; the order is deterministic, so a longer plan extends the old one
-        if a.plan_file:
-            plan = [tuple(ln.rstrip("\n").split("\t")) for ln in a.plan_file.open(encoding="utf-8")][1:]
-        else:
-            plan = make_plan(store, a.out, n_max, a.per_base, a.per_hub,
-                             {k.strip() for k in a.kinds.split(",") if k.strip()} or None, a.scope,
-                             {k.strip() for k in a.exclude_kinds.split(",") if k.strip()} or None)
-        if a.per_law:
-            store.filter = {law for _, law, _ in plan}     # the graph loads once, for the plan's laws only
-            plan = perlaw.order_per_law(plan, perlaw.definition_articles(store, plan))
-        with plan_p.open("w", encoding="utf-8") as fh:
-            fh.write("article\tlaw\tgroup\n")
-            for row in plan:
-                fh.write("\t".join(row) + "\n")
+    plan = resolve_plan(a, ap, od, store, n_max, plan)
     store.filter = {law for _, law, _ in plan}
     grp = Counter(g for _, _, g in plan)
     msg = (f"계획 {len(plan)}조문 ({', '.join(f'{k} {v}' for k, v in grp.items())}), 법령 {len({l for _, l, _ in plan})}개; "
@@ -816,7 +853,7 @@ def main() -> None:
 
     # requests wait in the server queue when workers > the server's parallel slots; 600 s timed out (2026-12-10)
     os.environ.setdefault("LAWLEAN_TIMEOUT", "1800")
-    from lawlean.llm.ollama import Ollama, OllamaError, ctx_bucket, est_tokens
+    from lawlean.llm.ollama import AnswerError, Ollama, OllamaError, ctx_bucket, est_tokens
     from lawlean.llm.pool import make_client
     if a.dump_requests:     # no client is constructed: no SDK, key or server needed
         be = (a.backend or os.environ.get("LAWLEAN_BACKEND") or "ollama").lower()
@@ -895,7 +932,7 @@ def main() -> None:
 
             def recheck_ctx(key, law, art):
                 return assembly.Context(tc, law, parent.get(law, ""), key, art)
-        recheck(a, od, store, state, group_of, base_vocab, done, ans_p, recheck_ctx)
+        recheck(a, od, store, state, group_of, base_vocab, ans_p, recheck_ctx)
     todo = [] if a.recheck else [(k, law, g) for k, law, g in plan if k not in done]
     if a.only_failed:
         started = {json.loads(ln)["key"] for ln in ans_p.open(encoding="utf-8")} if ans_p.exists() else set()
@@ -1071,6 +1108,14 @@ def main() -> None:
                 with phases.on("req"):
                     sys_ = system if not gl else (system, gl) if claude_cache else system + "\n\n" + gl
                     ans, meta = client.chat_json(sys_, user, None, 0.0, 1, a.think == "on", ctx)
+            except AnswerError as e:       # refusal, cut off, not JSON: paid for, so it counts as a try
+                fin = attempt == a.retries or "refusal" in str(e)
+                write({"key": key, "law": law, "group": g, "try": attempt + 1, "ok": False, "errors": [str(e)],
+                       "final": fin, "model": client.model})
+                if fin:
+                    return "fail"
+                note = f"\n\n[이전 답의 오류 — JSON 하나만, 끝까지 답할 것]\n- {str(e)[:300]}"
+                continue
             except OllamaError as e:
                 # timeouts / connection errors do not use up the parser-retry budget and never finalize the
                 # article (a resumed run tries it again); give up on it for this run after 3
@@ -1086,7 +1131,8 @@ def main() -> None:
                 return "ok"
         return "fail"
 
-    store._load_graph()   # noqa: SLF001 — load once before the threads (lazy load is not thread-safe)
+    if not a.recheck:     # --recheck asks nothing, so it needs no graph (--candidates loads it itself)
+        store._load_graph()   # noqa: SLF001 — load once before the threads (lazy load is not thread-safe)
     log.say(1, f"모델 {client.model}, 동시 {a.workers}, 남은 조문 {len(todo)}")
     if getattr(client, "capacity", 0) and client.capacity < a.workers:
         log.say(1, f"주의: 엔드포인트 max_concurrency 합 {client.capacity} < workers {a.workers} → 동시 요청은 {client.capacity}개까지만")

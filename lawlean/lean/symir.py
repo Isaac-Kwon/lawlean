@@ -17,7 +17,12 @@ from collections import Counter, defaultdict
 from lawlean.leangen.header import header_lines
 
 CORE_ROLES = {"행위자": 2, "상대방": 2, "대상": 2, "내용": 2}
-_TOK = re.compile(r"\s*(?:(@(?:breach|unlicensed|trigger)\[[^\]]+\])|(≠|=|[∀∃¬∧∨→↔⊤⊥().,])|([0-9A-Za-z_가-힣·]+))")
+# Middle dots inside names (시ㆍ도지사): statutes write U+318D (HANGUL LETTER ARAEA), sometimes U+00B7; answers also
+# use look-alikes. All are name characters, and a use spelled with another dot finds the declared name.
+MIDDLE_DOTS = "\u00b7\u318d\u119e\u2027\u30fb\uff65\u2022\u2219\u22c5"
+_FOLD_DOTS = str.maketrans({c: MIDDLE_DOTS[0] for c in MIDDLE_DOTS})
+_TOK = re.compile(r"\s*(?:(@(?:breach|unlicensed|trigger)\[[^\]]+\])|(≠|=|[∀∃¬∧∨→↔⊤⊥().,])|([0-9A-Za-z_가-힣"
+                  + MIDDLE_DOTS + r"]+))")
 
 
 class SymError(ValueError):
@@ -179,6 +184,7 @@ class Emitter:
         self.dangling = {}                     # lean name → (kind, ref, arity)
         self.law = doc["law"]
         self.vocab = {v["name"]: v for v in doc["vocab"]}
+        self.dotted = {v["name"].translate(_FOLD_DOTS): v["name"] for v in doc["vocab"]}
         self.norms = {full_id(n, self.law): n for n in doc.get("norms", [])}
         self.sanctions = {full_id(s, self.law): s for s in doc.get("sanctions", [])}
         self.owner_law = self.law
@@ -248,6 +254,8 @@ class Emitter:
                     return self.f(("∃", [c], ("∧", [("atom", pred, [c]), inner])), scope)
         if k == "atom":
             _, name, args = node
+            if name not in self.vocab:
+                name = self.dotted.setdefault(name.translate(_FOLD_DOTS), name)
             for a in args:
                 if a not in scope:
                     hint = (" — 상수를 인자로 쓸 수 없다: ∃ b. " + a + "(b) ∧ " + name + "(…, b) 처럼 변수와 술어로"
