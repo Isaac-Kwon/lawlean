@@ -1,0 +1,12 @@
+# Machine -> compute profile mapping. Copy to <workspace>/compute-profiles.local.toml (outside every repo) and
+# fill in your own entries. Profile names and their memory budgets and flags: lawlean_ml/profiles.py.
+# Select an entry with LAWLEAN_ML_MACHINE=<entry name>, or a profile directly with LAWLEAN_ML_PROFILE=<profile>.
+# The entry names and descriptions stay local: they never go into code, records or documents.
+
+[machines.example-workstation]
+profile = "local-12g"
+desc = "free text, local only"
+
+[machines.example-server]
+profile = "large-unified"
+desc = "free text, local only"

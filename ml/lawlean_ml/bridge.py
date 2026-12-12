@@ -5,7 +5,9 @@ switched off before its modules are imported.
 """
 from __future__ import annotations
 
+import copy
 import hashlib
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -27,14 +29,55 @@ sys.path.insert(0, str(repo()))
 from lawlean.corpus.ids import make_uid  # noqa: E402
 from lawlean.corpus.slots import article_slots  # noqa: E402
 from lawlean.lean.symir import Parser, SymError  # noqa: E402
+from lawlean.graph import legal  # noqa: E402
 from lawlean.llm.claude import results_from_file  # noqa: E402
 from lawlean.llm.store import Store  # noqa: E402
 
 
+# sym/v1 = the sym grammar and prompt of lawlean commit 79968e2: sha256 of the files with LF line ends
+SYM_V1 = {
+    "lawlean/lean/symir.py": "06e8d65b64041b411ea55370a3faebf9bf7a6cee14e7df49b8847dc749ee7a5d",
+    "prompts/task_sym.md": "90ae4b3642293a2663e16e575448fa851e38f0c681e4ffae5e023a43aaedea44",
+    "prompts/schemas/ir.json": "7b6dfec2732325a510dd8c8beb07830f3662b340d38602d3ccf3a0e0e264ca6a",
+}
+
+
+def file_sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def ir_schema() -> dict:
-    """Identity of the IR the targets are written in. The schema is not frozen, so the prompt hash stands in."""
-    prompt = repo() / "prompts" / "task_sym.md"
-    return {"name": "sym", "frozen": False, "prompt_sha256": hashlib.sha256(prompt.read_bytes()).hexdigest()}
+    """Identity of the IR the targets are written in: the hashes of the three lawlean files that define it.
+    `drift` names those that differ from sym/v1; whether that makes a new version is the owner's call."""
+    files = {name: file_sha256(repo() / name) for name in SYM_V1}
+    return {"name": "sym", "version": "sym/v1", "files": files,
+            "drift": sorted(n for n in SYM_V1 if files[n] != SYM_V1[n]),
+            "prompt_sha256": files["prompts/task_sym.md"]}
 
 
-__all__ = ["make_uid", "article_slots", "Parser", "SymError", "results_from_file", "Store", "ir_schema", "repo"]
+_sym_trial = None
+
+
+def sym_trial():
+    """lawlean scripts/sym_trial.py: the validator of one answer (structure, then the Lean emitter)."""
+    global _sym_trial
+    if _sym_trial is None:
+        spec = importlib.util.spec_from_file_location("lawlean_sym_trial", repo() / "scripts" / "sym_trial.py")
+        _sym_trial = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_sym_trial)
+    return _sym_trial
+
+
+def validate(answer: dict, uid: str, slots: list[dict], law_id: str) -> tuple[dict, list[str]]:
+    """lawlean's validator on one answer by itself (no law lexicon: unknown symbols are auto-declared by the
+    emitter). tgt / obj axes are not required, as in lawlean's own recheck. Returns (doc, errors); the answer is
+    not modified."""
+    empty = {"norms": [], "sanctions": [], "deemings": []}
+    try:
+        return sym_trial().check(copy.deepcopy(answer), uid, slots, [], uid.split(".")[0], empty, require_axes=False)
+    except Exception as e:  # noqa: BLE001 — a malformed answer is a failed answer
+        return {}, [f"malformed answer: {type(e).__name__}: {str(e)[:120]}"]
+
+
+__all__ = ["make_uid", "article_slots", "Parser", "SymError", "results_from_file", "Store", "ir_schema", "repo",
+           "legal", "validate", "sym_trial", "file_sha256"]
