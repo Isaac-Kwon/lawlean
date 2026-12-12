@@ -1,5 +1,5 @@
-export type Theme = "console" | "system" | "light" | "dark";
-export const THEMES: Theme[] = ["console", "system", "light", "dark"];
+export type Theme = "console" | "modern" | "mono" | "system" | "light" | "dark";
+export const THEMES: Theme[] = ["console", "modern", "mono", "system", "light", "dark"];
 const KEY = "lawlean-viewer:theme";
 
 export function savedTheme(): Theme {

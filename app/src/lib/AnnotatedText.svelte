@@ -279,7 +279,7 @@
   <details class="legend small muted">
     <summary>{t("Legend")}</summary>
     <p class="legend-body">
-      {#each Object.keys(ROLE_NAMES) as role (role)}<span><span class="dot r-{role}"></span>{t(ROLE_NAMES[role as RoleKind])}</span> {/each}
+      {#each Object.keys(ROLE_NAMES) as role (role)}<span><span class="dot r-{role}"></span><span class="r-{role}">{t(ROLE_NAMES[role as RoleKind])}</span></span> {/each}
       <br />
       {#if mode === "labels"}{t("Lean under the word: solid = exact, dashed with ? = guess, ▸ = norm of the clause, · = no Lean symbol.")}
       {:else}{t("λ = Lean symbol (exact), λ? = guessed from spelling, no sign = no Lean symbol. Hover or focus a word.")}{/if}
@@ -348,16 +348,16 @@
   .card code { overflow-wrap: anywhere; }
 
   .dot { display: inline-block; width: 12px; border-bottom: 3px var(--r-line, solid) var(--r); vertical-align: middle; margin-right: 3px; }
-  .r-reference { --r: var(--deleg); }
-  .r-deontic { --r: var(--danger); --r-line: double; }
-  .r-condition { --r: var(--warn); }
-  .r-subject { --r: var(--accent); }
-  .r-object { --r: var(--syn-comment); --r-line: dashed; }
-  .r-target { --r: var(--syn-comment); --r-line: dotted; }
-  .r-act { --r: var(--syn-kw); }
-  .r-proviso { --r: var(--danger); --r-line: dashed; }
-  .r-term { --r: var(--accent); --r-line: dotted; }
-  .r-deeming { --r: var(--syn-str); --r-line: dashed; }
-  .r-period { --r: var(--syn-str); }
-  .r-open_texture { --r: var(--muted); --r-line: dotted; }
+  .r-reference { --r-tag: "참"; --r: var(--deleg); }
+  .r-deontic { --r-tag: "의"; --r: var(--danger); --r-line: double; }
+  .r-condition { --r-tag: "조"; --r: var(--warn); }
+  .r-subject { --r-tag: "주"; --r: var(--accent); }
+  .r-object { --r-tag: "목"; --r: var(--syn-comment); --r-line: dashed; }
+  .r-target { --r-tag: "대"; --r: var(--syn-comment); --r-line: dotted; }
+  .r-act { --r-tag: "행"; --r: var(--syn-kw); }
+  .r-proviso { --r-tag: "단"; --r: var(--danger); --r-line: dashed; }
+  .r-term { --r-tag: "용"; --r: var(--accent); --r-line: dotted; }
+  .r-deeming { --r-tag: "간"; --r: var(--syn-str); --r-line: dashed; }
+  .r-period { --r-tag: "기"; --r: var(--syn-str); }
+  .r-open_texture { --r-tag: "개"; --r: var(--muted); --r-line: dotted; }
 </style>

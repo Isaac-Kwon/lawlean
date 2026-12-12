@@ -109,3 +109,54 @@
   --syn-str: #d5b465;
   --syn-num: #7fb2ff;
 }
+
+/* Modern: square solid cards on near-black, gold for links and live values. Alarm and second-series colours are
+   lightened from the reference until text in them passes AA. */
+:root[data-theme="modern"] {
+  color-scheme: dark;
+  --radius: 0px;
+  --radius-lg: 0px;
+  --bg: #09090b;
+  --surface: #18181b;
+  --bar: #09090b;
+  --bar-text: #fafafa;
+  --border: #2e2e30;
+  --text: #fafafa;
+  --muted: #9f9fa9;
+  --accent: #d5b465;
+  --accent-on: #09090b;
+  --mark: #3f3820;
+  --slot: #27272a;
+  --deleg: #8f9cf0;
+  --warn: #ee9a55;
+  --danger: #f7634b;
+  --syn-kw: #d3a4ee;
+  --syn-comment: #7fc7a2;
+  --syn-str: #d5b465;
+  --syn-num: #8f9cf0;
+}
+
+/* Mono: modern without chroma. Nothing may be told by colour: state is carried by shape and words. */
+:root[data-theme="mono"] {
+  color-scheme: dark;
+  --radius: 0px;
+  --radius-lg: 0px;
+  --bg: #090909;
+  --surface: #181818;
+  --bar: #090909;
+  --bar-text: #fafafa;
+  --border: #2e2e2e;
+  --text: #fafafa;
+  --muted: #a0a0a0;
+  --accent: #e6e6e6;
+  --accent-on: #090909;
+  --mark: #454545;
+  --slot: #262626;
+  --deleg: #c4c4c4;
+  --warn: #d2d2d2;
+  --danger: #ffffff;
+  --syn-kw: #ffffff;
+  --syn-comment: #8f8f8f;
+  --syn-str: #c8c8c8;
+  --syn-num: #dcdcdc;
+}
