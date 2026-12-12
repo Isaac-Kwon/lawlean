@@ -174,6 +174,8 @@ def from_three_way(net: Network, uid: str, doc: dict, target: str) -> None:
             for x in values_of(row, label + "조문"):
                 if isinstance(x, dict) and lawgo.number(x.get("조번호")):
                     other = law_id(x["법령ID"]) if x.get("법령ID") else lower.get(label)
+                    if not other and x.get("법령명"):  # the delegation table names the law only
+                        other = net.law_by_name(str(x["법령명"]))
                     if other:
                         add(act, other, lawgo.article_no(x["조번호"], x.get("조가지번호")))
         for x in lawgo.dicts(row):

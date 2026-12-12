@@ -186,3 +186,15 @@ def test_position_becomes_a_unit_id():
     assert lawgo_net.unit_id("L011357", "제2조제1호") == "L011357.A2.I1"
     assert lawgo_net.unit_id("L011357", "제6조제2항제3호거목") == "L011357.A6.P2.I3"
     assert lawgo_net.unit_id("L011357", "") == ""
+
+
+def test_three_way_delegation_names_the_lower_law_only():
+    from lawlean.llmops import lawgo_net
+    net = lawgo_net.Network()
+    net.by_title[lawgo_net.lawgo.norm_title("시험법 시행령")] = "L000002"
+    doc = {"T": {"위임조문삼단비교": {"법률조문": [
+        {"조번호": "0002", "조가지번호": "00",
+         "시행령조문": {"법령명": "시험법 시행령", "조번호": "0003", "조가지번호": "00"}}]}}}
+    lawgo_net.from_three_way(net, "L000001", doc, "thdCmpDeleg")
+    assert [(e["type"], e["src_article"], e["dst"], e["dst_article"]) for e in net.edges.values()] == [
+        ("delegation", "2", "L000002", "3")]
