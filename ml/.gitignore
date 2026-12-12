@@ -9,3 +9,5 @@ checkpoints/
 *.pt
 *.safetensors
 *.gguf
+.venv/
+.venv-*/

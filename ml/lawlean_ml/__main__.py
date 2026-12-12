@@ -1,4 +1,4 @@
-"""python -m lawlean_ml gate|triage|build|eval — see README.md."""
+"""python -m lawlean_ml gate|triage|build|eval|score|baselines|leaderboard — see README.md."""
 from __future__ import annotations
 
 import argparse
@@ -70,6 +70,22 @@ def main(argv=None) -> None:
     p.add_argument("--to", type=Path, required=True, help="directory for the new run (out/runs)")
     p.add_argument("--jobs", type=int, default=0)
     p.add_argument("--laws", default="", help="only these law uids (comma separated)")
+    p = sub.add_parser("score", help="eval harness v2: score one predictions file")
+    p.add_argument("predictions", type=Path)
+    p.add_argument("--name", required=True)
+    p.add_argument("--task", choices=("sym", "ir", "classify"), default="sym")
+    p.add_argument("--lawlean-out", type=Path, required=True)
+    p.add_argument("--to", type=Path, required=True)
+    p.add_argument("--articles", type=Path, help="file with one article uid per line (default: gold articles)")
+    p.add_argument("--set", dest="set_name", default="gold", help="name of the article set on the leaderboard")
+    p.add_argument("--lean-dir", type=Path, help="built lawlean lean/ directory (compile rate)")
+    p.add_argument("--jobs", type=int, default=8)
+    p = sub.add_parser("baselines", help="score the stored gold baselines of lawlean")
+    p.add_argument("--lawlean-out", type=Path, required=True)
+    p.add_argument("--to", type=Path, required=True)
+    p = sub.add_parser("leaderboard")
+    p.add_argument("--runs", type=Path, required=True)
+    p.add_argument("--to", type=Path, required=True)
     p = sub.add_parser("eval")
     p.add_argument("--reference", type=Path, required=True)
     p.add_argument("--predictions", type=Path, required=True)
@@ -79,6 +95,19 @@ def main(argv=None) -> None:
     if a.cmd == "gate":
         from . import gate_run
         gate_run.main(a)
+        return
+    if a.cmd in ("score", "baselines", "leaderboard"):
+        from . import scoring
+        if a.cmd == "leaderboard":
+            a.to.parent.mkdir(parents=True, exist_ok=True)
+            a.to.write_text(scoring.leaderboard(a.runs), encoding="utf-8")
+        elif a.cmd == "baselines":
+            scoring.baselines(a.lawlean_out, a.to)
+        else:
+            keys = a.articles.read_text(encoding="utf-8").split() if a.articles else None
+            res = scoring.score(a.predictions, a.task, a.lawlean_out, a.lean_dir, keys, a.jobs)
+            run = scoring.write_score(a.to, a.name, a.task, a.predictions, res, a.set_name)
+            print(json.dumps({"run": run.name, "scores": res}, ensure_ascii=False, indent=1))
         return
     if a.cmd == "eval":
         arts = load.Articles(a.lawlean_out)
