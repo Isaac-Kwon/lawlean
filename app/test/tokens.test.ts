@@ -19,15 +19,19 @@ function contrast(a: string, b: string): number {
 
 const light = block(":root");
 const dark = block(':root[data-theme="dark"]');
+const console_ = block(':root[data-theme="console"]');
 
 describe("tokens", () => {
   it("declares the same dark values for explicit and system theme", () => {
     expect(block(':root:not([data-theme="light"])')).toEqual(dark);
     expect(Object.keys(dark).sort()).toEqual(Object.keys(light).sort());
   });
-  it("keeps text readable in both themes", () => {
+  it("gives the console theme every colour", () => {
+    expect(Object.keys(console_).sort()).toEqual(Object.keys(light).sort());
+  });
+  it("keeps text readable in every theme", () => {
     const fg = ["text", "muted", "accent", "deleg", "warn", "danger", "syn-kw", "syn-comment", "syn-str", "syn-num"];
-    for (const theme of [light, dark]) {
+    for (const theme of [light, dark, console_]) {
       for (const f of fg) {
         for (const b of ["bg", "surface"]) expect(contrast(theme[f]!, theme[b]!), `${f} on ${b}`).toBeGreaterThanOrEqual(4.5);
       }

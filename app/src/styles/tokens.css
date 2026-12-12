@@ -84,3 +84,28 @@
     --syn-num: #8fbcf7;
   }
 }
+
+/* The console theme: a dark control-room look. Only colours, corners and labels differ; see console.css. */
+:root[data-theme="console"] {
+  color-scheme: dark;
+  --radius: 0px;
+  --radius-lg: 0px;
+  --bg: #060405;
+  --surface: #12090a;
+  --bar: #0b0607;
+  --bar-text: #f4e8dc;
+  --border: #4a2b12;
+  --text: #f4e8dc;
+  --muted: #ab9d92;
+  --accent: #f08724;
+  --accent-on: #100702;
+  --mark: #46290a;
+  --slot: #25150c;
+  --deleg: #7fb2ff;
+  --warn: #ead45c;
+  --danger: #ff6f61;
+  --syn-kw: #f59ac4;
+  --syn-comment: #5ee39b;
+  --syn-str: #d5b465;
+  --syn-num: #7fb2ff;
+}
