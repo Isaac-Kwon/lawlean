@@ -36,6 +36,10 @@ class OllamaError(RuntimeError):
     pass
 
 
+class AnswerError(OllamaError):
+    """The model answered and the answer is unusable (refusal, cut off, not JSON): a failed try, not an outage."""
+
+
 _HANGUL = re.compile(r"[\uac00-\ud7a3\u3130-\u318f\u4e00-\u9fff]")
 
 
@@ -253,7 +257,9 @@ class Ollama:
         if self.extra:
             payload = {**payload, **self.extra}
         last: Exception | None = None
+        unusable = False                     # the last failure is the model's text, not the connection
         for attempt in range(retries):
+            unusable = False
             try:
                 t0 = time.time()
                 self.inflight += 1
@@ -267,6 +273,7 @@ class Ollama:
                 try:
                     parsed = json.loads(content)
                 except json.JSONDecodeError:
+                    unusable = True
                     runlog.record(meta, False, attempt + 1, "json")
                     raise
                 if self.backend == "ollama":
@@ -286,4 +293,4 @@ class Ollama:
                 last = e
                 self.last_error = f"{time.strftime('%H:%M')} {str(e)[:120]}"
                 time.sleep(2 ** attempt)
-        raise OllamaError(f"{self.host} {self.backend} {self.model}: {last!r}")
+        raise (AnswerError if unusable else OllamaError)(f"{self.host} {self.backend} {self.model}: {last!r}")

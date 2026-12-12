@@ -23,14 +23,14 @@ import time
 from typing import Any
 
 from lawlean.llm import runlog
-from lawlean.llm.ollama import OllamaError
+from lawlean.llm.ollama import AnswerError, OllamaError
 
 # $ per million tokens (input, output) — Claude Haiku 5.5, prompts ≤ 100K tokens (×5 above: $0.50 / $2.50)
 PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.0, 10.0), "claude-opus-5-5": (4.0, 20.0)}
 CACHE_READ, CACHE_WRITE = 0.1, 1.25    # 5-minute writes; 1-hour writes cost 2× (usage splits them, see cost())
 
 
-class ClaudeError(OllamaError):
+class ClaudeError(AnswerError):
     def __init__(self, msg: str, meta: dict | None = None) -> None:
         super().__init__(msg)
         self.meta = meta or {}
@@ -188,6 +188,8 @@ class Claude:
             finally:
                 self.inflight -= 1
         self.last_error = f"{time.strftime('%H:%M')} {str(last)[:120]}"
+        if isinstance(last, ClaudeError):    # the answer itself: the caller counts it as a try
+            raise last
         raise OllamaError(f"anthropic {self.model}: {last}")
 
     # ------------------------------------------------------------ batches

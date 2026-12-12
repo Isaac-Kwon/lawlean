@@ -92,6 +92,31 @@ def test_budget_counts_chunks_still_uploading(sym):
     assert sent() == 2                      # and nothing more once the first chunk's real cost is in
 
 
+class Refusing(FakeClaude):
+    calls = 0
+
+    def chat_json(self, *a, **k):
+        type(self).calls += 1
+        raise claude.ClaudeError("refusal: no")
+
+
+class Truncating(Refusing):
+    calls = 0
+
+    def chat_json(self, *a, **k):
+        type(self).calls += 1
+        raise claude.ClaudeError("max_tokens: cut")
+
+
+@pytest.mark.parametrize("client,tries", [(Refusing, 1), (Truncating, 3)])
+def test_sync_unusable_answer_is_final_and_not_paid_again(sym, client, tries):
+    client.calls = 0
+    sym(client(), "--sync", "--workers", "1")
+    assert client.calls == N * tries
+    sym(client(), "--sync", "--workers", "1")
+    assert client.calls == N * tries
+
+
 class UploadFails(FakeClaude):
     """submit() raises on the calls listed in bad (1-based)."""
 

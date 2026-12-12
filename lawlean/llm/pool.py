@@ -37,7 +37,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from lawlean.llm.ollama import Ollama, OllamaError
+from lawlean.llm.ollama import AnswerError, Ollama, OllamaError
 
 USAGE = Path(os.environ.get("LAWLEAN_POOL_USAGE") or Path.home() / ".cache" / "lawlean" / "pool_usage.json")
 
@@ -236,7 +236,7 @@ class Pool:
                   temperature: float = 0.0, retries: int = 3, think: bool | None = None,
                   num_ctx: int | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
         tried: set[str] = set()
-        last = ""
+        last, failure = "", OllamaError
         for _ in range(max(1, retries) * max(2, len(self.eps))):
             e = self._acquire(tried)
             t_req = time.time()
@@ -254,10 +254,11 @@ class Pool:
                 print(f"[pool] {e.name} 실패 → {what}: {str(ex)[:160]}", file=sys.stderr)
                 tried.add(e.name)
                 last = f"{e.name}: {ex}"
+                failure = AnswerError if isinstance(ex, AnswerError) else OllamaError
             finally:
                 self._release(e)
                 self._save_usage()
-        raise OllamaError(f"pool: 모든 시도 실패 (마지막 {last[:300]})")
+        raise failure(f"pool: 모든 시도 실패 (마지막 {last[:300]})")
 
     def snapshot(self) -> list[dict]:
         """Per-endpoint state for the live dashboard (lawlean/platform/tui.py)."""

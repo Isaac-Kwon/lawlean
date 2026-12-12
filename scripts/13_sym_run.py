@@ -811,7 +811,7 @@ def main() -> None:
 
     # requests wait in the server queue when workers > the server's parallel slots; 600 s timed out (2026-12-10)
     os.environ.setdefault("LAWLEAN_TIMEOUT", "1800")
-    from lawlean.llm.ollama import Ollama, OllamaError, ctx_bucket, est_tokens
+    from lawlean.llm.ollama import AnswerError, Ollama, OllamaError, ctx_bucket, est_tokens
     from lawlean.llm.pool import make_client
     if a.dump_requests:     # no client is constructed: no SDK, key or server needed
         be = (a.backend or os.environ.get("LAWLEAN_BACKEND") or "ollama").lower()
@@ -1066,6 +1066,14 @@ def main() -> None:
                 with phases.on("req"):
                     sys_ = system if not gl else (system, gl) if claude_cache else system + "\n\n" + gl
                     ans, meta = client.chat_json(sys_, user, None, 0.0, 1, a.think == "on", ctx)
+            except AnswerError as e:       # refusal, cut off, not JSON: paid for, so it counts as a try
+                fin = attempt == a.retries or "refusal" in str(e)
+                write({"key": key, "law": law, "group": g, "try": attempt + 1, "ok": False, "errors": [str(e)],
+                       "final": fin, "model": client.model})
+                if fin:
+                    return "fail"
+                note = f"\n\n[이전 답의 오류 — JSON 하나만, 끝까지 답할 것]\n- {str(e)[:300]}"
+                continue
             except OllamaError as e:
                 # timeouts / connection errors do not use up the parser-retry budget and never finalize the
                 # article (a resumed run tries it again); give up on it for this run after 3
