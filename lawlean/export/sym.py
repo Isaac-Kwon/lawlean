@@ -5,7 +5,7 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-from lawlean.export.serial import uid_key
+from lawlean.export.serial import ExportError, uid_key
 from lawlean.corpus.slots import article_slots, clauses, sentences
 from lawlean.lean.symir import tokenize, SymError
 
@@ -30,6 +30,33 @@ def read_answers(path: Path, laws: set[str]) -> dict[str, dict[str, dict]]:
             if row.get("ok") or not (prev and prev.get("ok")):
                 out[law][key] = row
     return dict(out)
+
+
+def read_docs(paths: list[Path], laws: set[str]) -> tuple[dict[str, dict[str, dict]], dict[str, dict]]:
+    """Sym documents as (rows in the shape of `read_answers`, group -> document).
+
+    A document is one symbol group; its items are split into one row per article."""
+    rows: dict[str, dict[str, dict]] = defaultdict(dict)
+    docs: dict[str, dict] = {}
+    for path in paths:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        group = doc.get("law")
+        if group not in laws:
+            continue
+        if group in docs:
+            raise ExportError(f"two sym documents for {group}")
+        docs[group] = doc
+        for kind in ("norms", "sanctions", "deemings"):
+            for item in doc.get(kind) or []:
+                key = ".".join(str(item.get("src", "")).split(".")[:2])
+                law = key.partition(".")[0]
+                if law not in laws:
+                    raise ExportError(f"{path.name}: item {item.get('id')} has no article of a known law")
+                row = rows[law].setdefault(key, {
+                    "key": key, "law": law, "ok": True, "model": "manual",
+                    "part": {"vocab": doc.get("vocab") or [], "norms": [], "sanctions": [], "deemings": []}})
+                row["part"][kind].append(item)
+    return dict(rows), docs
 
 
 def spans(article: dict, law: str) -> list[dict]:

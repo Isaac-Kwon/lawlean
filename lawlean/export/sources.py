@@ -48,6 +48,11 @@ def _sha(paths: list[Path]) -> str:
     return h.hexdigest()
 
 
+def sym_docs(path: Path) -> list[Path]:
+    """Sym documents (sym/SPEC.md), the other form a sym input can take."""
+    return sorted(path.glob("*.sym.json"))
+
+
 def open_run(spec: str, out_root: Path) -> Run:
     """`spec` is a run directory, a run_id under <out_root>/runs, or `<directory>@<run_id>`."""
     path_part, sep, given = spec.rpartition("@")
@@ -72,6 +77,7 @@ def open_run(spec: str, out_root: Path) -> Run:
     if given:
         return Run(path, given[16:-5], given)
     files = [path / f for names in ROLES.values() for f in names if (path / f).is_file()]
+    files += sym_docs(path)
     if not files:
         raise ExportError(f"{spec}: no pipeline outputs found")
     date = corpus_lock()["pinned_at"].replace("-", "")
@@ -83,6 +89,8 @@ def assign(runs: list[Run]) -> dict[str, Run]:
     out: dict[str, Run] = {}
     for run in runs:
         found = [role for role, names in ROLES.items() if all((run.path / n).exists() for n in names)]
+        if "sym" not in found and sym_docs(run.path):
+            found.append("sym")
         if not found:
             raise ExportError(f"{run.path}: provides none of {', '.join(ROLES)}")
         for role in found:
