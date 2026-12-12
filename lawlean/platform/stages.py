@@ -35,6 +35,8 @@ ART: dict[str, tuple[str, ...]] = {
     "base_links": ("base_links/",),
     "law_dates": ("law_dates.jsonl",),
     "clauses": ("clauses.jsonl",),
+    "llm_answers": ("llm/",),
+    "llm_usage": (f"{SYM}/runlog/",),
     "sym_plan": (f"{SYM}/plan.tsv",),
     "sym_answers": (f"{SYM}/answers.jsonl",),
     "sym_axes": (f"{SYM}/answers_axes.jsonl", f"{SYM}/answers_with_axes.jsonl"),
@@ -84,6 +86,11 @@ class Stage:
     law_param: str | None = None                 # param that takes the --law values
     version: int = 1
     copy_inputs: bool = False                    # the script rewrites an input file: never hard link
+
+    @property
+    def keeps_work(self) -> bool:
+        """The script skips finished work, so a second invocation must find its work directory."""
+        return self.resource_class == "llm"
 
     def schema(self) -> dict:
         s = {"type": "object", "properties": self.params, "additionalProperties": False}
@@ -206,6 +213,18 @@ STAGES: list[Stage] = [
           [*OUT_ARGS, *flag("--law", "law"), *flag("--max-cand", "max_cand")],
           inputs=[*BASE_IN, In("terms", L02), In("law_graph", L02)], outputs=[Out("implicit_terms")],
           params={"law": STRS, "max_cand": POS}, law_param="law"),
+    Stage("04_llm_batch", "Per-article LLM analysis (classify, ir, refcheck, lean, holding, conflict)",
+          "04_llm_batch.py",
+          ["--task", "{param:task}", *OUT_ARGS, *LLM_ARGS, *flag("--corpus", "corpus"),
+           "{param:skip_deleted}", *flag("--think", "think"), *flag("--limit", "limit")],
+          inputs=[*BASE_IN, In("parsed_docs", L01), *GRAPH_IN, In("analysis", "06_conflicts", False),
+                  In("llm_answers", "04_llm_batch", False)],
+          outputs=[Out("llm_answers")],
+          params={"task": enum("classify", "ir", "refcheck", "lean", "holding", "conflict"), **LLM,
+                  "corpus": enum("law", "admrule", "ordinance", "precedent"), "skip_deleted": BOOL,
+                  "think": enum("on", "off"), "limit": INT},
+          required_params=("task",), parallel_unit="article", resource_class="llm", resumable=True,
+          copy_inputs=True),
     Stage("06_conflicts", "Conflict candidates and report", "06_conflicts.py", ["{param:cmd}", *OUT_ARGS],
           inputs=[*BASE_IN, In("edges", L02), In("analysis", "03d_legal_checks", False),
                   In("analysis", "03e_temporal", False), In("analysis", "06_conflicts", False),
@@ -234,12 +253,14 @@ STAGES: list[Stage] = [
           outputs=[Out("base_links")], params={"lean": {**STR, "description": "law uid for a Lean scaffold"}}),
     Stage("13_sym_run", "Symbolic IR with an LLM", "13_sym_run.py",
           [*SYM_ARGS, *LLM_ARGS, *flag("--scope", "scope"), *flag("--kinds", "kinds"),
-           *flag("--max-articles", "max_articles"), *flag("--retries", "retries"), *flag("--budget-usd", "budget_usd")],
+           *flag("--max-articles", "max_articles"), *flag("--retries", "retries"), *flag("--budget-usd", "budget_usd"),
+           "{param:sync}", "{param:per_law}"],
           inputs=[In("laws", L01), In("units", L01, False), In("parsed_docs", L01), *GRAPH_IN],
           outputs=[Out("sym_answers"), Out("sym_plan"), Out("sym_lean", optional=True),
-                   Out("sym_report"), Out("batch_state", optional=True)],
+                   Out("sym_report"), Out("batch_state", optional=True), Out("batch_results", optional=True),
+                   Out("llm_usage", optional=True)],
           params={**LLM, "scope": enum("cited", "all"), "kinds": STR, "max_articles": INT, "retries": INT,
-                  "budget_usd": NUM}, parallel_unit="article", resource_class="llm", resumable=True),
+                  "budget_usd": NUM, "sync": BOOL, "per_law": BOOL}, parallel_unit="article", resource_class="llm", resumable=True),
     Stage("14_sym_axes", "Backfill direct object and subject matter", "14_sym_axes.py", [*SYM_ARGS, *LLM_ARGS],
           inputs=[In("laws", L01), In("parsed_docs", L01), In("edges", L02), In("sym_answers", "13_sym_run")],
           outputs=[Out("sym_axes")], params=dict(LLM), parallel_unit="article", resource_class="llm",
@@ -277,6 +298,12 @@ STAGES: list[Stage] = [
                   "format": enum("md", "json", "dot", "lean", default="md"), "forward": BOOL, "through_laws": BOOL},
           required_params=("query",)),
 ]
+
+# A rule or lean stage starts over in a fresh work directory, so invoking it again is safe and the daemon may
+# re-queue it after a restart (daemon-api.md §4).
+for _s in STAGES:
+    if _s.resource_class in ("cpu", "lean"):
+        _s.resumable = True
 
 BY_ID = {s.id: s for s in STAGES}
 

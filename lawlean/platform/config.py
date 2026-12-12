@@ -78,6 +78,7 @@ class Config:
     collections: dict[str, Path] = field(default_factory=dict)
     backends: dict[str, dict] = field(default_factory=dict)
     presets: dict[str, dict] = field(default_factory=dict)
+    daemon: dict = field(default_factory=dict)                 # [daemon]: port, origins, limits, caps
 
     def corpus(self, name: str) -> Path:
         """Lookup order of docs/contracts/dataset.md §2. Missing input is an error."""
@@ -127,6 +128,7 @@ def load(workspace: Path | None = None) -> Config:
         cfg.collections.update({k: (base / v).resolve() for k, v in doc.get("collection", {}).items()})
         cfg.backends.update(doc.get("backends", {}))
         cfg.presets.update(doc.get("presets", {}))
+        cfg.daemon.update(doc.get("daemon", {}))
     if os.environ.get("LAWLEAN_DATA"):
         cfg.data = Path(os.environ["LAWLEAN_DATA"]).resolve()
     if os.environ.get("LAWLEAN_OUT"):

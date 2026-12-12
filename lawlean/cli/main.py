@@ -1,4 +1,4 @@
-"""lawlean-cli: run stages inline and inspect runs. The daemon is not needed."""
+"""lawlean-cli: run stages inline and inspect runs (no daemon needed), or queue jobs on the daemon."""
 from __future__ import annotations
 
 import argparse
@@ -11,7 +11,9 @@ from pathlib import Path
 
 import duckdb
 
-from lawlean.platform import catalog, closure_index, config, executor, legacy, pins, presets, runs, stages
+from lawlean.daemon import client as daemon_client
+from lawlean.platform import (catalog, closure_index, config, executor, legacy, partial, pins, presets, runs,
+                              stages)
 
 
 def version() -> str:
@@ -64,12 +66,23 @@ def cmd_run(cfg, a) -> int:
     params = presets.load(cfg, a.preset, stage.id) if a.preset else {}
     params.update(parse_sets(stage, a.set))
     echo = None if a.quiet else lambda line: print(line, end="", file=sys.stderr)
-    run = executor.execute(cfg, stage.id, params, a.input_run, a.law, confirm_llm=a.yes, echo=echo)
+    run = executor.execute(cfg, stage.id, params, a.input_run, a.law, confirm_llm=a.yes, echo=echo,
+                           articles=a.article, base_run=a.base_run)
+    return report_run(run)
+
+
+def report_run(run: runs.Run) -> int:
     print(run.id)
     if run.status != "succeeded":
         print(f"{run.status}: {run.m.get('error', {}).get('message', '')} (see {run.dir / 'logs'})", file=sys.stderr)
         return 1
     return 0
+
+
+def cmd_runs_merge(cfg, a) -> int:
+    stage = stages.get(store(cfg).get(a.runs[0]).stage)
+    echo = None if a.quiet else lambda line: print(line, end="", file=sys.stderr)
+    return report_run(executor.execute(cfg, stage.id, confirm_llm=a.yes, echo=echo, merge=a.runs, base_run=a.base_run))
 
 
 def cmd_stages_ls(cfg, a) -> int:
@@ -237,6 +250,87 @@ def cmd_closure(cfg, a) -> int:
     return 0
 
 
+# ---------- daemon and jobs ----------
+
+def _daemon(cfg, start: bool = True):
+    from lawlean.daemon import client
+    found = client.ensure(cfg, "cli") if start else client.discover(cfg, "cli")
+    if not found:
+        raise executor.StageError("no daemon is running (lawlean-cli daemon start)")
+    return found
+
+
+def cmd_daemon(cfg, a) -> int:
+    from lawlean.daemon import client
+    if a.sub == "start":
+        d = client.ensure(cfg, "cli")
+        print(f"lawleand on http://127.0.0.1:{d.port}")
+        return 0
+    d = client.discover(cfg, "cli")
+    if not d:
+        print("not running")
+        return 0 if a.sub == "stop" else 1
+    if a.sub == "stop":
+        d.post("/v1/shutdown")
+        print("stopping; running jobs become interrupted")
+    else:
+        print(json.dumps({**d.get("/v1/health"), "port": d.port, **d.get("/v1/resources")}, ensure_ascii=False, indent=1))
+    return 0
+
+
+def job_rows(jobs: list[dict]) -> list[tuple]:
+    rows = []
+    for j in jobs:
+        p = j.get("progress") or {}
+        done = f"{p['done']}/{p['total']}" if p.get("total") else ""
+        rows.append((j["job_id"], j["stage"], j["status"], done, j["run_id"], j.get("error") or ""))
+    return rows
+
+
+def cmd_jobs_ls(cfg, a) -> int:
+    query = f"/v1/jobs?limit={a.limit}" + (f"&status={a.status}" if a.status else "")
+    table(job_rows(_daemon(cfg).get(query)["items"]), ("job_id", "stage", "status", "done", "run_id", "error"))
+    return 0
+
+
+def cmd_jobs_show(cfg, a) -> int:
+    print(json.dumps(_daemon(cfg).get(f"/v1/jobs/{a.job}"), ensure_ascii=False, indent=1))
+    return 0
+
+
+def cmd_jobs_act(cfg, a) -> int:
+    job = _daemon(cfg).post(f"/v1/jobs/{a.job}/{a.sub}")
+    print(f"{job['job_id']} {job['status']}")
+    return 0
+
+
+def cmd_jobs_submit(cfg, a) -> int:
+    stage = stages.get(a.stage)
+    params = parse_sets(stage, a.set)
+    if stage.resource_class == "llm" and not a.yes:
+        model = params.get("model") or "(backend default)"
+        raise executor.StageError(f"{stage.id} calls a model ({model}; scope {', '.join(a.law) or 'as configured'}) "
+                                  "and can cost money; pass --yes to submit it")
+    if a.split_laws and (not a.law or a.article):
+        raise executor.StageError("--split-laws needs --law and no --article")
+    req = {"stage": stage.id, "params": params, "priority": a.priority}
+    if a.base_run:
+        req["base_run"] = a.base_run
+    if a.preset:
+        req["preset"] = a.preset
+    if a.input_run:
+        st = store(cfg)
+        wanted = {i.artifact for i in stage.inputs}
+        req["inputs"] = {o["artifact"]: r.id for r in map(st.get, a.input_run) for o in r.m["outputs"]
+                         if o["artifact"] in wanted}
+    scope = {k: v for k, v in (("laws", a.law), ("articles", a.article)) if v}
+    daemon = _daemon(cfg)
+    for one in ([{"laws": [law]} for law in a.law] if a.split_laws else [scope]):
+        job = daemon.post("/v1/jobs", {**req, **({"scope": one} if one else {})})
+        print(f"{job['job_id']} {job['run_id']}")
+    return 0
+
+
 def export_hook(argv: list[str]) -> int:
     """`lawlean-cli export …` is implemented by lawlean.export.cli (main(argv) -> int) when present."""
     try:
@@ -262,6 +356,8 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--preset")
     r.add_argument("--law", action="append", default=[], help="law uid or title (repeatable)")
     r.add_argument("--set", action="append", default=[], metavar="k=v")
+    r.add_argument("--article", action="append", default=[], help="LLM stages: L….A15, or A15 with one --law")
+    r.add_argument("--base-run", metavar="RUN", help="keep this run's records outside the scope")
     r.add_argument("--yes", action="store_true", help="confirm a stage that calls a model")
     r.add_argument("-q", "--quiet", action="store_true", help="do not echo the script output")
     r.set_defaults(func=cmd_run)
@@ -285,6 +381,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("a")
     p.add_argument("b")
     p.set_defaults(func=cmd_runs_diff)
+    p = s.add_parser("merge", help="combine scoped LLM runs (e.g. one per law) into one run")
+    p.add_argument("runs", nargs="+")
+    p.add_argument("--base-run", metavar="RUN")
+    p.add_argument("--yes", action="store_true", help="confirm (13_sym_run contacts the model endpoint)")
+    p.add_argument("-q", "--quiet", action="store_true")
+    p.set_defaults(func=cmd_runs_merge)
     p = s.add_parser("adopt", help="make a run current for its stage")
     p.add_argument("run")
     p.set_defaults(func=cmd_runs_adopt)
@@ -341,6 +443,35 @@ def build_parser() -> argparse.ArgumentParser:
     output_args(p, 5000)
     p.set_defaults(func=cmd_closure)
 
+    s = sub.add_parser("daemon", help="the job daemon (lawleand)").add_subparsers(dest="sub", required=True)
+    for name in ("start", "stop", "status"):
+        s.add_parser(name).set_defaults(func=cmd_daemon)
+
+    s = sub.add_parser("jobs", help="jobs of the daemon (started if needed)").add_subparsers(dest="sub", required=True)
+    p = s.add_parser("ls")
+    p.add_argument("--status")
+    p.add_argument("--limit", type=int, default=50)
+    p.set_defaults(func=cmd_jobs_ls)
+    p = s.add_parser("show")
+    p.add_argument("job")
+    p.set_defaults(func=cmd_jobs_show)
+    for name in ("cancel", "resume"):
+        p = s.add_parser(name)
+        p.add_argument("job")
+        p.set_defaults(func=cmd_jobs_act)
+    p = s.add_parser("submit", help="queue a stage")
+    p.add_argument("stage")
+    p.add_argument("--input-run", action="append", default=[], metavar="RUN")
+    p.add_argument("--preset")
+    p.add_argument("--law", action="append", default=[])
+    p.add_argument("--set", action="append", default=[], metavar="k=v")
+    p.add_argument("--article", action="append", default=[])
+    p.add_argument("--base-run", metavar="RUN")
+    p.add_argument("--split-laws", action="store_true", help="one job per --law")
+    p.add_argument("--priority", type=int, default=0)
+    p.add_argument("--yes", action="store_true", help="confirm a stage that calls a model")
+    p.set_defaults(func=cmd_jobs_submit)
+
     sub.add_parser("config", help="show the effective configuration").set_defaults(func=cmd_config)
     sub.add_parser("export", help="publish data (lawlean.export.cli)")
     return ap
@@ -360,7 +491,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     try:
         return a.func(config.load(), a)
-    except (catalog.CatalogError, duckdb.Error, executor.StageError, pins.PinError, presets.PresetError, runs.RunError, KeyError,
+    except (daemon_client.DaemonError, catalog.CatalogError, duckdb.Error, executor.StageError, partial.ScopeError, pins.PinError, presets.PresetError, runs.RunError, KeyError,
             FileNotFoundError, ValueError) as e:
         print(f"error: {e.args[0] if isinstance(e, KeyError) else e}", file=sys.stderr)
         return 1

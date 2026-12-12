@@ -1,0 +1,85 @@
+"""Helpers: a synthetic corpus and a real daemon process for a temporary workspace."""
+import sys
+import time
+from pathlib import Path
+
+from lawlean.daemon import client as daemon_client
+from lawlean.platform import config
+
+FAKES = Path(__file__).with_name("fakes.py")
+
+LAW = """---
+제목: 시험법
+법령MST: 1
+법령ID: '000001'
+법령구분: 법률
+소관부처:
+- 시험부
+공포일자: 2020-01-01
+공포번호: '1'
+시행일자: 2020-01-01
+상태: 시행
+---
+
+# 시험법
+
+##### 제1조 (정의)
+
+이 법에서 "시험자"란 시험을 하는 사람을 말한다.
+
+##### 제2조 (의무)
+
+시험자는 제1조에 따라 신고하여야 한다.
+
+##### 제3조 (통지)
+
+시험자는 신고한 사실을 통지하여야 한다.
+"""
+
+
+def make_corpus(ws: Path) -> None:
+    d = ws / "data" / "legalize-kr" / "kr" / "시험법"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "법률.md").write_text(LAW, encoding="utf-8")
+
+
+class Daemon:
+    """A daemon subprocess on a free port."""
+
+    def __init__(self):
+        self.proc = self.client = None
+
+    def start(self):
+        cfg = config.load()
+        (cfg.out / "daemon.json").unlink(missing_ok=True)
+        self.proc = daemon_client.spawn(cfg, [sys.executable, str(FAKES), "daemon", "--port", "0"])
+        deadline = time.monotonic() + 60
+        while time.monotonic() < deadline:
+            self.client = daemon_client.discover(cfg, "test")
+            if self.client:
+                return self.client
+            assert self.proc.poll() is None, (cfg.out / "logs" / "daemon.log").read_text(encoding="utf-8")
+            time.sleep(0.1)
+        raise AssertionError("daemon did not start")
+
+    def stop(self):
+        if self.proc and self.proc.poll() is None:
+            try:
+                self.client.post("/v1/shutdown")
+                self.proc.wait(timeout=30)
+            except Exception:  # noqa: BLE001
+                self.proc.kill()           # our own child, by its handle
+                self.proc.wait(timeout=30)
+
+    def kill(self):
+        self.proc.kill()
+        self.proc.wait(timeout=30)
+
+    def wait_jobs(self, ids, timeout=180, status=("succeeded", "failed", "cancelled", "interrupted")):
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            jobs = {j["job_id"]: j for j in self.client.get("/v1/jobs?limit=500")["items"]}
+            if all(jobs[i]["status"] in status for i in ids):
+                return [jobs[i] for i in ids]
+            time.sleep(0.2)
+        raise AssertionError(f"jobs not finished: {[(j['status'], j['error']) for j in jobs.values()]}")

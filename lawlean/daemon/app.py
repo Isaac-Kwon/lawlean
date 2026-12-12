@@ -1,0 +1,449 @@
+"""The HTTP and WebSocket interface of lawleand (docs/contracts/daemon-openapi.yaml, daemon-api.md)."""
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import re
+import threading
+import time
+from pathlib import Path
+
+import duckdb
+from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse, Response
+from starlette.concurrency import run_in_threadpool
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from lawlean.platform import catalog, pins, presets, runs, stages
+
+from .manager import ApiError, Manager, as_api_error
+
+API_VERSION = 1
+MAX_BODY = 1024 * 1024
+RUN_ID = re.compile(r"^[0-9]{8}-[0-9]{6}-[a-z0-9]+([_-][a-z0-9]+)*-[0-9a-f]{4}$")
+JOB_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+DEVICES = re.compile(r"^(con|nul|aux|prn|com[0-9¹²³]|lpt[0-9¹²³])(\..*)?$", re.I)
+QUERY_TIMEOUT = 30.0
+JOB_REQUEST = {"stage": str, "preset": str, "params": dict, "inputs": dict, "scope": dict, "base_run": str,
+               "priority": int}
+
+
+def error_body(code: str, message: str, details=None) -> dict:
+    return {"error": {"code": code, "message": message, **({"details": details} if details is not None else {})}}
+
+
+def safe_parts(path: str) -> list[str]:
+    """Path rules of daemon-api.md §2 item 5."""
+    parts = path.split("/")
+    for p in parts:
+        if not p or p in (".", "..") or "\\" in p or ":" in p or "\0" in p or p.endswith((".", " ")) or DEVICES.match(p):
+            raise ApiError("bad_request", "path not allowed")
+    return parts
+
+
+def inside(base: Path, parts: list[str]) -> Path:
+    """The real file below `base`, links followed."""
+    p = base.joinpath(*parts).resolve()
+    if not p.is_relative_to(base.resolve()) or not p.is_file():
+        raise ApiError("not_found", "no such file", 404)
+    return p
+
+
+class Guard:
+    """Host, Origin, client header, body size and CORS checks for HTTP and WebSocket (daemon-api.md §2, §3)."""
+
+    def __init__(self, app, port: int, origins: list[str]):
+        self.app, self.origins = app, set(origins)
+        self.hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] not in ("http", "websocket"):
+            return await self.app(scope, receive, send)
+        headers = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope["headers"]}
+        origin = headers.get("origin")
+        cors = {}
+        if origin is not None and origin != "null" and origin in self.origins:
+            cors = {"Access-Control-Allow-Origin": origin, "Vary": "Origin",
+                    "Access-Control-Expose-Headers": "Lawlean-Api-Version, ETag, Content-Range"}
+
+        async def reject(status: int, code: str, message: str):
+            if scope["type"] == "websocket":
+                await receive()
+                return await send({"type": "websocket.close", "code": 1008})
+            res = JSONResponse(error_body(code, message), status, {"Lawlean-Api-Version": str(API_VERSION), **cors})
+            return await res(scope, receive, send)
+
+        if headers.get("host") not in self.hosts:
+            return await reject(403, "forbidden", "Host not allowed")
+        if origin is not None and (origin == "null" or origin not in self.origins):
+            return await reject(403, "forbidden", "Origin not allowed")
+        version = headers.get("lawlean-api-version")
+        if version and version.split(".")[0] != str(API_VERSION):
+            return await reject(409, "api_version_mismatch", f"this daemon speaks v{API_VERSION}")
+        if scope["type"] == "websocket":
+            return await self.app(scope, receive, send)
+
+        method = scope["method"]
+        if method == "OPTIONS" and cors:
+            res = Response(status_code=204, headers={
+                **cors, "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE",
+                "Access-Control-Allow-Headers":
+                    "Content-Type, Lawlean-Client, Lawlean-Api-Version, Idempotency-Key, If-None-Match, Range"})
+            return await res(scope, receive, send)
+        if (method not in ("GET", "HEAD") or scope["path"] == "/v1/query") and not headers.get("lawlean-client"):
+            return await reject(403, "forbidden", "Lawlean-Client header required")
+        body = b""
+        while True:
+            message = await receive()
+            body += message.get("body", b"")
+            if len(body) > MAX_BODY:
+                return await reject(400, "bad_request", "request body over 1 MiB")
+            if not message.get("more_body"):
+                break
+        if body and headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
+            return await reject(400, "bad_request", "Content-Type must be application/json")
+        sent = False
+
+        async def replay():
+            nonlocal sent
+            if not sent:
+                sent = True
+                return {"type": "http.request", "body": body, "more_body": False}
+            return await receive()
+
+        async def with_headers(message):
+            if message["type"] == "http.response.start":
+                extra = {"Lawlean-Api-Version": str(API_VERSION), **cors}
+                added = [(k.lower().encode(), v.encode("latin-1")) for k, v in extra.items()]
+                message = {**message, "headers": [*message.get("headers", []), *added]}
+            await send(message)
+
+        return await self.app(scope, replay, with_headers)
+
+
+async def body_of(request: Request, allowed: dict, required: tuple = ()) -> dict:
+    raw = await request.body()
+    try:
+        doc = json.loads(raw or b"null")
+    except ValueError:
+        raise ApiError("bad_request", "body is not JSON") from None
+    if not isinstance(doc, dict):
+        raise ApiError("bad_request", "body must be a JSON object")
+    for k, v in doc.items():
+        if k not in allowed or not isinstance(v, allowed[k]) or isinstance(v, bool):
+            raise ApiError("bad_request", f"field {k!r} is unknown or has the wrong type")
+    missing = [k for k in required if k not in doc]
+    if missing:
+        raise ApiError("bad_request", f"missing field(s): {', '.join(missing)}")
+    return doc
+
+
+def check_run_id(run_id: str) -> str:
+    if not RUN_ID.match(run_id):
+        raise ApiError("bad_request", "not a run id")
+    return run_id
+
+
+def check_job_id(job_id: str) -> str:
+    if not JOB_ID.match(job_id):
+        raise ApiError("bad_request", "not a job id")
+    return job_id
+
+
+def limit_of(value: int) -> int:
+    if not 1 <= value <= 500:
+        raise ApiError("bad_request", "limit must be 1..500")
+    return value
+
+
+def create_app(manager: Manager, port: int, origins: list[str], health: dict, shutdown) -> Guard:
+    cfg, store = manager.cfg, manager.store
+    api = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    dataset_lock = threading.Lock()
+
+    @api.exception_handler(ApiError)
+    async def _api_error(request, e: ApiError):
+        return JSONResponse(error_body(e.code, e.message, e.details), e.http)
+
+    @api.exception_handler(StarletteHTTPException)
+    async def _http_error(request, e):
+        code = "not_found" if e.status_code in (404, 405) else "bad_request"
+        return JSONResponse(error_body(code, str(e.detail)), e.status_code)
+
+    @api.exception_handler(RequestValidationError)
+    async def _invalid(request, e):
+        return JSONResponse(error_body("bad_request", "invalid request", [str(x["loc"]) for x in e.errors()]), 400)
+
+    @api.exception_handler(Exception)
+    async def _internal(request, e):
+        return JSONResponse(error_body("internal", f"{type(e).__name__}: {e}"), 500)
+
+    def run_or_404(run_id: str) -> runs.Run:
+        check_run_id(run_id)
+        run = next((r for r in store.all() if r.id == run_id), None)
+        if not run:
+            raise ApiError("not_found", f"no run {run_id}", 404)
+        return run
+
+    def stage_or_404(stage_id: str) -> stages.Stage:
+        if stage_id not in stages.BY_ID:
+            raise ApiError("not_found", f"no stage {stage_id}", 404)
+        return stages.BY_ID[stage_id]
+
+    # ---------- meta ----------
+
+    @api.get("/v1/health")
+    def get_health():
+        return health
+
+    @api.get("/v1/resources")
+    def get_resources():
+        return manager.resources()
+
+    @api.post("/v1/shutdown")
+    async def post_shutdown(request: Request):
+        await body_of(request, {})
+        shutdown()
+        return Response(status_code=202)
+
+    # ---------- stages, runs ----------
+
+    @api.get("/v1/stages")
+    def list_stages():
+        return {"items": [s.spec() for s in stages.STAGES]}
+
+    @api.get("/v1/stages/{stage_id}")
+    def get_stage(stage_id: str):
+        return stage_or_404(stage_id).spec()
+
+    @api.get("/v1/runs")
+    def list_runs(stage: str | None = None, status: str | None = None, limit: int = 50, cursor: str | None = None):
+        limit = limit_of(limit)
+        found = [r for r in reversed(store.all())
+                 if (not stage or r.stage == stage) and (not status or r.status == status)]
+        if cursor:
+            after = tuple(cursor.split("|", 1))
+            found = [r for r in found if (r.m["created_at"], r.id) < after]
+        page = found[:limit]
+        nxt = f"{page[-1].m['created_at']}|{page[-1].id}" if len(found) > limit else None
+        return {"items": [manager.summary(r) for r in page], "next_cursor": nxt}
+
+    @api.get("/v1/runs/{run_id}")
+    def get_run(run_id: str):
+        return run_or_404(run_id).m
+
+    @api.get("/v1/runs/{run_id}/files/{path:path}")
+    def get_run_file(run_id: str, path: str):
+        run = run_or_404(run_id)
+        parts = safe_parts(path)
+        if parts[0] == "logs" and len(parts) > 1:
+            return FileResponse(inside(run.dir, parts), media_type="application/octet-stream")
+        for o in run.m["outputs"]:
+            name = o["path"].rstrip("/")
+            declared = path.startswith(name + "/") if o["path"].endswith("/") else path == name
+            if declared:
+                return FileResponse(inside(run.root, parts), media_type="application/octet-stream")
+        raise ApiError("not_found", "not a declared output or log of this run", 404)
+
+    @api.get("/v1/current")
+    def get_current():
+        return manager.pointers()
+
+    @api.put("/v1/current/{stage_id}")
+    async def put_current(stage_id: str, request: Request):
+        stage_or_404(stage_id)
+        doc = await body_of(request, {"run_id": str}, ("run_id",))
+        run = run_or_404(doc["run_id"])
+        if run.stage != stage_id:
+            raise ApiError("conflict", f"run {run.id} is a {run.stage} run", 409)
+        try:
+            store.adopt(run, pins.pinned())
+        except runs.RunError as e:
+            raise ApiError("conflict", str(e), 409) from None
+        manager.wake.set()
+        return Response(status_code=204)
+
+    # ---------- jobs ----------
+
+    @api.get("/v1/jobs")
+    def list_jobs(status: str | None = None, limit: int = 50, cursor: str | None = None):
+        if cursor and not cursor.isdigit():
+            raise ApiError("bad_request", "bad cursor")
+        rows, nxt = manager.queue.page(status, limit_of(limit), int(cursor) if cursor else None)
+        return {"items": [manager.view(j) for j in rows], "next_cursor": str(nxt) if nxt else None}
+
+    @api.post("/v1/jobs")
+    async def submit_job(request: Request):
+        doc = await body_of(request, JOB_REQUEST, ("stage",))
+        job, _ = await run_in_threadpool(manager.submit, doc, request.headers.get("idempotency-key"))
+        return JSONResponse(job, 201)
+
+    @api.get("/v1/jobs/{job_id}")
+    def get_job(job_id: str):
+        return manager.view(manager.job(check_job_id(job_id)))
+
+    @api.post("/v1/jobs/{job_id}/cancel")
+    async def cancel_job(job_id: str, request: Request):
+        await body_of(request, {})
+        return await run_in_threadpool(manager.cancel, check_job_id(job_id))
+
+    @api.post("/v1/jobs/{job_id}/resume")
+    async def resume_job(job_id: str, request: Request):
+        await body_of(request, {})
+        return await run_in_threadpool(manager.resume, check_job_id(job_id))
+
+    # ---------- presets ----------
+
+    def check_preset_name(name: str) -> str:
+        if not presets.NAME.match(name):
+            raise ApiError("bad_request", "bad preset name")
+        return name
+
+    @api.get("/v1/presets")
+    def list_presets():
+        return {"items": [{"name": n, "stage": p.get("stage"), "params": p.get("params", {}),
+                           **({"description": p["description"]} if p.get("description") else {})}
+                          for n, p in sorted(presets.all_presets(cfg).items())]}
+
+    @api.put("/v1/presets/{name}")
+    async def put_preset(name: str, request: Request):
+        check_preset_name(name)
+        doc = await body_of(request, {"name": str, "stage": str, "params": dict, "description": str},
+                            ("name", "stage", "params"))
+        if doc["name"] != name:
+            raise ApiError("bad_request", "name differs from the path")
+        stage_or_404(doc["stage"])
+        try:
+            presets.save(cfg, name, doc["stage"], doc["params"], doc.get("description", ""))
+        except presets.PresetError as e:
+            raise as_api_error(e) from None
+        return Response(status_code=204)
+
+    @api.delete("/v1/presets/{name}")
+    def delete_preset(name: str):
+        p = cfg.out / "presets" / f"{check_preset_name(name)}.json"
+        if not p.is_file():
+            raise ApiError("not_found", "no saved preset of that name (config presets are read only)", 404)
+        p.unlink()
+        return Response(status_code=204)
+
+    # ---------- query ----------
+
+    def run_query(doc: dict) -> dict:
+        limit = doc.get("limit", 1000)
+        params = doc.get("params", [])
+        if len(doc["sql"]) > 20000 or not 1 <= limit <= 100000 or any(isinstance(x, (dict, list)) for x in params):
+            raise ApiError("bad_request", "sql, params or limit out of range")
+        try:
+            con = catalog.connect(cfg, {"memory_limit": str(cfg.daemon.get("query_memory", "1GB")),
+                                        "threads": int(cfg.daemon.get("query_threads", 4))})
+        except (catalog.CatalogError, duckdb.Error) as e:
+            raise ApiError("query_error", str(e)) from None
+        timed_out = threading.Event()
+
+        def interrupt():
+            timed_out.set()
+            con.interrupt()
+
+        timer = threading.Timer(float(cfg.daemon.get("query_timeout", QUERY_TIMEOUT)), interrupt)
+        timer.start()
+        try:
+            t0 = time.perf_counter()
+            stmts = duckdb.extract_statements(doc["sql"])
+            if len(stmts) != 1 or stmts[0].type != duckdb.StatementType.SELECT:
+                raise ApiError("query_error", "only a single SELECT statement is allowed")
+            cur = con.execute(stmts[0], params)
+            rows = cur.fetchmany(limit + 1)
+            columns = [{"name": c[0], "type": str(c[1])} for c in cur.description]
+            ms = (time.perf_counter() - t0) * 1000
+        except duckdb.Error as e:
+            raise ApiError("query_timeout" if timed_out.is_set() else "query_error", str(e)) from None
+        finally:
+            timer.cancel()
+            con.close()
+        safe = json.loads(json.dumps(rows[:limit], default=str))
+        return {"columns": columns, "rows": safe, "truncated": len(rows) > limit, "elapsed_ms": round(ms, 1)}
+
+    @api.post("/v1/query")
+    async def query(request: Request):
+        doc = await body_of(request, {"sql": str, "params": list, "limit": int}, ("sql",))
+        return await run_in_threadpool(run_query, doc)
+
+    # ---------- dataset ----------
+
+    def dataset_tree() -> Path:
+        """The export tree of the adopted runs, built once per combination of pointers."""
+        from lawlean.export.build import export
+        from lawlean.export.sources import assign, open_run
+        found = [store.current(s) for s in ("01_enumerate", "02_build_graph")]
+        if not all(found):
+            raise ApiError("not_found", "no adopted 01_enumerate and 02_build_graph runs yet", 404)
+        sym = store.current("13_sym_run")
+        ids = [r.id for r in [*found, sym] if r]
+        dest = cfg.out / "cache" / "dataset" / hashlib.sha256("|".join(ids).encode()).hexdigest()[:16]
+        with dataset_lock:
+            if not (dest / "export.json").is_file():
+                try:
+                    export(dest, assign([open_run(i, cfg.out) for i in ids]), None, runs.code_info()["commit"],
+                           log=lambda m: None)
+                except Exception as e:  # noqa: BLE001
+                    raise ApiError("internal", f"export failed: {e}", 500) from None
+        return dest
+
+    @api.get("/v1/dataset/{path:path}")
+    def get_dataset(path: str, request: Request):
+        parts = safe_parts(path)
+        f = inside(dataset_tree(), parts)
+        data = f.read_bytes()
+        etag = '"' + hashlib.sha256(data).hexdigest()[:32] + '"'
+        if request.headers.get("if-none-match") == etag:
+            return Response(status_code=304, headers={"ETag": etag})
+        kind = {".json": "application/json", ".jsonl": "application/x-ndjson",
+                ".tsv": "text/tab-separated-values"}.get(f.suffix, "text/plain")
+        return Response(data, media_type=kind, headers={"ETag": etag})
+
+    # ---------- events ----------
+
+    @api.websocket("/v1/events")
+    async def events(ws: WebSocket):
+        await ws.accept()
+        loop = asyncio.get_running_loop()
+        inbox: asyncio.Queue = asyncio.Queue()
+
+        def deliver(ev):
+            loop.call_soon_threadsafe(inbox.put_nowait, ev)
+
+        q = ws.query_params
+        since = int(q["since"]) if q.get("since", "").isdigit() else None
+        replay, reset, seq = manager.hub.subscribe(deliver, q.get("epoch"), since)
+
+        def meta(kind, data):
+            return {"epoch": manager.hub.epoch, "seq": seq, "type": kind, "time": runs.now(), "data": data}
+
+        async def pump():
+            await ws.send_json(meta("hello", health))
+            if reset:
+                await ws.send_json(meta("reset", {}))
+            for ev in replay:
+                await ws.send_json(ev)
+            while True:
+                await ws.send_json(await inbox.get())
+
+        async def watch_close():
+            while (await ws.receive())["type"] != "websocket.disconnect":
+                pass
+
+        tasks = [asyncio.create_task(pump()), asyncio.create_task(watch_close())]
+        try:
+            await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+        except (WebSocketDisconnect, asyncio.CancelledError):
+            pass
+        finally:
+            manager.hub.unsubscribe(deliver)
+            for t in tasks:
+                t.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+
+    return Guard(api, port, origins)
