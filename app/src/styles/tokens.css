@@ -1,0 +1,76 @@
+/* Design tokens. Components use only these. Dark is declared twice (explicit and system); test/tokens.test.ts
+   checks that both blocks are identical and that text colours keep their contrast. */
+:root {
+  --font: system-ui, -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, "D2Coding", "Noto Sans Mono CJK KR", monospace;
+  --fs: 14px;
+  --fs-sm: 12px;
+  --fs-lg: 17px;
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+  --radius: 4px;
+
+  --bg: #ffffff;
+  --surface: #f5f6f7;
+  --bar: #2b2f36;
+  --bar-text: #e8eaed;
+  --border: #d3d7dc;
+  --text: #1d2126;
+  --muted: #565e68;
+  --accent: #1a55ab;
+  --accent-on: #ffffff;
+  --mark: #fff0b8;
+  --slot: #e4ecf8;
+  --deleg: #6b3fa0;
+  --warn: #7d4a00;
+  --danger: #a82020;
+  --syn-kw: #7a2e8e;
+  --syn-comment: #4a654a;
+  --syn-str: #7d4300;
+  --syn-num: #1a55ab;
+}
+:root[data-theme="dark"] {
+  --bg: #1b1e23;
+  --surface: #23272e;
+  --bar: #14161a;
+  --bar-text: #e3e6ea;
+  --border: #3a404a;
+  --text: #dde1e6;
+  --muted: #9fa8b3;
+  --accent: #8cbaf7;
+  --accent-on: #101418;
+  --mark: #4f400c;
+  --slot: #25324a;
+  --deleg: #c9a8f0;
+  --warn: #e2b060;
+  --danger: #f29494;
+  --syn-kw: #d6a2e3;
+  --syn-comment: #98b998;
+  --syn-str: #e0ae70;
+  --syn-num: #8fbcf7;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1b1e23;
+    --surface: #23272e;
+    --bar: #14161a;
+    --bar-text: #e3e6ea;
+    --border: #3a404a;
+    --text: #dde1e6;
+    --muted: #9fa8b3;
+    --accent: #8cbaf7;
+    --accent-on: #101418;
+    --mark: #4f400c;
+    --slot: #25324a;
+    --deleg: #c9a8f0;
+    --warn: #e2b060;
+    --danger: #f29494;
+    --syn-kw: #d6a2e3;
+    --syn-comment: #98b998;
+    --syn-str: #e0ae70;
+    --syn-num: #8fbcf7;
+  }
+}

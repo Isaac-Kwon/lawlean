@@ -1,0 +1,3 @@
+{"ambiguous":false,"dst":"L011357.A15.P1.I1","kind":"ref","law_name":null,"range_end":false,"src":"L011357.A15.P2","surface":"제1항제1호","via":"internal"}
+{"candidates":null,"dst_law":"L011468","kind":"delegation","src":"L011357.A15.P3","surface":"대통령령으로 정하","to":"대통령령","via":"delegation"}
+{"ambiguous":false,"dst":"L011357.A15.P1.I1","kind":"ref","law_name":null,"range_end":false,"src":"L011357.A22.P1.I1","surface":"제15조제1항제1호","via":"internal"}

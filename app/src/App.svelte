@@ -1,0 +1,48 @@
+<script lang="ts">
+  import { createSource } from "./data/source";
+  import { i18n, setLang, t } from "./lib/i18n.svelte";
+  import { router } from "./lib/router.svelte";
+  import { applyTheme, savedTheme, THEMES, type Theme } from "./lib/theme";
+  import Home from "./views/Home.svelte";
+
+  const source = createSource();
+  let theme: Theme = $state(savedTheme());
+</script>
+
+<header>
+  <a class="brand" href="#/">Lawlean</a>
+  <nav>
+    <a href="#/" aria-current={router.route.view === "home" ? "page" : undefined}>{t("Laws")}</a>
+  </nav>
+  <span class="spacer"></span>
+  <label>
+    <span>{t("Theme")}</span>
+    <select bind:value={theme} onchange={() => applyTheme(theme)}>
+      {#each THEMES as name (name)}<option value={name}>{t(name)}</option>{/each}
+    </select>
+  </label>
+  <label>
+    <span>{t("Language")}</span>
+    <select value={i18n.lang} onchange={(e) => setLang(e.currentTarget.value as "en" | "ko")}>
+      <option value="en">English</option>
+      <option value="ko">한국어</option>
+    </select>
+  </label>
+</header>
+
+<main>
+  <Home {source} />
+</main>
+
+<style>
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3);
+    padding: var(--sp-1) var(--sp-3); background: var(--bar); color: var(--bar-text);
+  }
+  header a { color: var(--bar-text); }
+  header a[aria-current="page"] { text-decoration: underline; }
+  .brand { font-weight: 700; }
+  .spacer { flex: 1; }
+  label { display: flex; align-items: center; gap: var(--sp-1); font-size: var(--fs-sm); }
+  main { flex: 1; min-height: 0; overflow: auto; }
+</style>
