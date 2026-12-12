@@ -58,6 +58,103 @@ def test_fetch_all_second_run_downloads_nothing(tmp_path, monkeypatch):
     assert m["params"]["stats"]["downloaded"] == 0 and len(m["history"]) == 1
 
 
+# ---------------------------------------------------------------- mapping
+LAWS = ["L000001", "L000002"]
+
+
+def pipeline_out(out: Path) -> None:
+    (out / "parsed").mkdir(parents=True)
+    with (out / "laws.jsonl").open("w", encoding="utf-8") as fh:
+        for u in LAWS:
+            fh.write(json.dumps({"uid": u, "law_id": u[1:], "title": u, "kind": "법률"}, ensure_ascii=False) + "\n")
+    for u in LAWS:
+        arts = [{"kind": "article", "num": n, "branch": 0, "label": f"제{n}조", "title": "", "children": [],
+                 "text": "사업자는 기록을 보존하여야 한다."} for n in (1, 2, 3)]
+        (out / "parsed" / f"{u}.json").write_text(json.dumps({"articles": arts}, ensure_ascii=False), encoding="utf-8")
+    for f in ("edges.jsonl", "terms.jsonl", "term_uses.jsonl"):
+        (out / f).write_text("", encoding="utf-8")
+    (out / "law_edges.csv").write_text("source,target,type\n", encoding="utf-8")
+    (out / "law_nodes.csv").write_text("id,parent\n" + "".join(f"{u},\n" for u in LAWS), encoding="utf-8")
+
+
+def answer(key, good=True, src=True):
+    name = "기록보존_" + key.replace(".", "_")
+    norm = {"slot": "N1", "kind": "obligation", "vars": ["x"], "subject": "사업자(x)", "cond": "⊤",
+            "act": f"∃ e. {name}(e) ∧ 행위자(e,x)", "tgt": "기록", "tgt_class": "record", "obj": "기록",
+            "obj_class": "record"}
+    vocab = [{"name": "사업자", "arity": 1, "kind": "prim"}, {"name": name, "arity": 1, "kind": "prim"}]
+    if src:
+        for v in vocab:
+            v["src"] = key
+    return {"vocab": vocab, "norms": [norm] if good else [], "sanctions": [], "deemings": []}
+
+
+def line(cid, ans):
+    if ans is None:
+        return {"custom_id": cid, "result": {"type": "errored", "error": {"error": {"type": "overloaded_error"}}}}
+    return {"custom_id": cid, "result": {"type": "succeeded", "message": {
+        "model": "claude-haiku-5-5", "stop_reason": "end_turn", "usage": {"input_tokens": 100, "output_tokens": 50},
+        "content": [{"type": "text", "text": json.dumps(ans, ensure_ascii=False)}]}}}
+
+
+def write_batch(d: Path, bid: str, lines: list) -> None:
+    d.mkdir(parents=True, exist_ok=True)
+    (d / f"{bid}.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in lines), encoding="utf-8")
+
+
+def setup(tmp_path):
+    out, rd = tmp_path / "out", tmp_path / "run"
+    pipeline_out(out)
+    cfg = recover.Config("t", kinds="법률")
+    sym = recover.sym_run_module()
+    plan = [k for k, _, _ in recover.make_plan(sym, sym.Store(out), out, cfg)]
+    assert len(plan) == 6
+    return out, rd, cfg, plan
+
+
+def test_evidence():
+    a = {"vocab": [{"src": "L000001.A2.P1"}], "sanctions": [{"id": "A2.P1", "src": "L000001.A2"}]}
+    assert recover.check_evidence("L000001.A2", a) == "confirmed"
+    assert recover.check_evidence("L000001.A3", a) == "conflict"
+    assert recover.check_evidence("L000001.A3", {"deemings": [{"id": "A3.P1"}]}) == "confirmed"
+    assert recover.check_evidence("L000001.A3", {"norms": []}) == "none"
+
+
+def test_recover_recheck(tmp_path):
+    out, rd, cfg, plan = setup(tmp_path)
+    # round 0: index 2 fails validation (no norm), index 3 has no ids, index 5 errored
+    r0 = [line(f"r0_{i}", None if i == 5 else answer(k, good=i != 2, src=i != 3)) for i, k in enumerate(plan)]
+    write_batch(rd / "batches", "msgbatch_a", r0)
+    # round 1 = the failed ones in plan order (index 2 and 5); the first one does not name its article
+    write_batch(rd / "batches", "msgbatch_b", [line("r1_0", answer(plan[2], src=False)), line("r1_1", answer(plan[5]))])
+    write_batch(rd / "batches", "msgbatch_z", [line("other-task-1", {})])
+
+    od = recover.recover(rd / "batches", rd, out, [cfg])["t"]
+    rep = (rd / "recover_report.md").read_text(encoding="utf-8")
+    assert "mapping rate: **8/8 (100.0%)**" in rep
+    assert "than the index): **0**" in rep
+    st = json.loads((od / "batch_state.json").read_text(encoding="utf-8"))
+    assert [st["rounds"][1]["items"][c]["key"] for c in ("r1_0", "r1_1")] == [plan[2], plan[5]]
+
+    env = {**os.environ, "PYTHONUTF8": "1", "LAWLEAN_BACKENDS": "", "LAWLEAN_BACKEND": ""}
+    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "13_sym_run.py"), "--out", str(out), "--run-dir", str(od),
+                        "--recheck", *cfg.flags()], env=env, capture_output=True, text=True, encoding="utf-8", timeout=300)
+    assert r.returncode == 0, r.stderr[-3000:]
+    rows = [json.loads(x) for x in (od / "answers.jsonl").open(encoding="utf-8")]
+    assert {x["key"] for x in rows if x["ok"]} == set(plan)
+
+
+
+def test_conflicting_ids_are_reported(tmp_path):
+    out, rd, cfg, plan = setup(tmp_path)
+    lines = [line(f"r0_{i}", answer(k)) for i, k in enumerate(plan)]
+    lines[1] = line("r0_1", answer(plan[4]))
+    write_batch(rd / "batches", "msgbatch_a", lines)
+    recover.recover(rd / "batches", rd, out, [cfg])
+    assert "than the index): **1**" in (rd / "recover_report.md").read_text(encoding="utf-8")
+    assert plan[4] in (rd / "mismatches.tsv").read_text(encoding="utf-8")
+
+
 def test_run_dirs(tmp_path):
     a = runs.new_run_dir(tmp_path, "batch-recover")
     assert runs.latest_run_dir(tmp_path, "batch-recover") == a

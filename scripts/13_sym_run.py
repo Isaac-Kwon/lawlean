@@ -671,6 +671,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--name", help="출력 디렉터리 별칭 (있으면 이어서). 없으면 새 시각 디렉터리 out/sym_run/YYYYMMDD_HHMMSS")
+    ap.add_argument("--run-dir", type=Path, help="출력 디렉터리를 직접 지정 (OUT/sym_run/<name> 대신; batch_recover 용)")
     ap.add_argument("--resume", action="store_true", help="가장 최근 실행을 이어서 (= --name latest)")
     ap.add_argument("--retry-failed", action="store_true", help="이어서 할 때 실패로 끝난 조문도 다시 (계획 순서대로, 새 조문과 함께)")
     ap.add_argument("--only-failed", action="store_true", help="실패로 끝난 조문만 다시 돌리고 멈춤")
@@ -710,7 +711,7 @@ def main() -> None:
     log.setup(a)
     if a.only_failed:
         a.retry_failed = True
-    od = runlog.sym_run_dir(a.out, "latest" if a.resume else a.name, new=not a.resume)
+    od = a.run_dir or runlog.sym_run_dir(a.out, "latest" if a.resume else a.name, new=not a.resume)
     a.name = od.name
     print(f"출력 → {od}", file=sys.stderr, flush=True)
     od.mkdir(parents=True, exist_ok=True)
