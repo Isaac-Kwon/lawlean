@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://lawlean.isaack.dev/brand/lawlean-logo-horizontal-dark.svg">
+    <img src="https://lawlean.isaack.dev/brand/lawlean-logo-horizontal.svg" alt="Lawlean" width="300">
+  </picture>
+</p>
+
 # lawlean-ml
 
 Dedicated models for lawlean. So far: data triage, a training-set format and an evaluation harness.
