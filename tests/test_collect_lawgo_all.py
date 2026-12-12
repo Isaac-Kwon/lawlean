@@ -1,6 +1,9 @@
 """scripts/collect_lawgo_all.py against a fake fetcher: no network, no real key."""
+import io
 import json
+import re
 import sys
+import urllib.error
 import urllib.parse
 from pathlib import Path
 
@@ -9,7 +12,9 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import collect_lawgo_all as col  # noqa: E402
-from lawgo_catalog import specs  # noqa: E402
+import lawgo_dashboard as dash  # noqa: E402
+from lawgo_catalog import STAGES, specs  # noqa: E402
+from lawlean.platform import dashkit  # noqa: E402
 
 KEY = "secretkey123"
 
@@ -105,7 +110,7 @@ def test_priority_structure_before_texts():
 def test_screen_and_probe(tmp_path, capsys):
     calls = []
     c, store = run(tmp_path, "lsDelegated", calls)
-    assert len(col.screen(c, 100, 30)) == 29
+    assert len(col.screen(c, 100, 30)) == 30
     everything = specs()
     catalog = {s.name: s for s in everything}
     probed = []
@@ -187,3 +192,84 @@ def test_months_and_names_only(tmp_path):
                                                                          ("20000101", "20000131")]
     assert [s.name for s in col.select("elawList", specs())] == ["elawList"]
     assert spec("elawList").stage == 1
+
+
+# ── dashboard ────────────────────────────────────────────────────────────────────────────────────────
+
+SGR = re.compile(r"\x1b\[[0-9;?]*m")
+
+
+def test_every_stage_is_described():
+    assert {s.stage for s in specs()} <= set(STAGES)
+
+
+def test_cause_keys():
+    assert col.cause_key(col.Fail("network", "HTTPError: HTTP Error 429: Too Many", True)) == "http-429"
+    assert col.cause_key(col.Fail("network", "HTTPError: HTTP Error 503: x", True)) == "http-5xx"
+    assert col.cause_key(col.Fail("network", "URLError: <urlopen error timed out>", True)) == "timeout"
+    assert col.cause_key(col.Fail("network", "ConnectionResetError: reset", True)) == "connection"
+    assert col.cause_key(col.Fail("refused", "인증키 검증에 실패")) == "refused-key"
+    assert col.cause_key(col.Fail("quota", "x")) == "quota"
+
+
+def test_dashboard_at_every_size_without_the_key(tmp_path):
+    calls = []
+    base = fake(calls, fail=("lsStmd",))
+    n = [0]
+
+    def get(url):
+        n[0] += 1
+        if n[0] % 17 == 0:
+            raise urllib.error.HTTPError(url.replace(KEY, "K"), 429, "Too Many Requests", {}, None)
+        if n[0] % 23 == 0:
+            raise TimeoutError(f"timed out {url}")
+        return base(url)
+
+    everything = specs()
+    store = col.Store(tmp_path / "cache", tmp_path)
+    c = col.Collector(store, col.select("lsStmd,lsRlt,lsDelegated", everything), {s.name: s for s in everything},
+                      KEY, get, workers=4, gap=0, retries=1)
+    col.BACKOFF, saved_backoff = (0.0,), col.BACKOFF
+    try:
+        c.disk = dashkit.DiskScan(store.root)
+        c.run(["x"])
+        c.disk.poke((c.bytes_run, c.ok))
+        c.disk.thread.join(10)
+    finally:
+        col.BACKOFF = saved_backoff
+    c.log("한글 메시지 " + "가" * 80)
+    snap = col.snapshot(c)
+    assert snap["causes"] and {"http-429", "timeout", "refused"} <= set(snap["net"]["causes"])
+    assert snap["disk"]["bytes"] and snap["all"]["saved"] == c.ok
+    for glyphs in dashkit.GLYPHS:
+        for help_on in (False, True):
+            ui = {**dash.default_ui(), "glyphs": glyphs, "help": help_on}
+            for cols, rows in ((80, 24), (120, 40), (200, 60), (60, 16), (40, 10)):
+                lines = col.screen(c, cols, rows, ui)
+                assert len(lines) == rows
+                assert all(dashkit.dw(SGR.sub("", x)) == cols - 1 for x in lines), (glyphs, cols, rows)
+                assert not any(KEY in x for x in lines)
+    big = "\n".join(SGR.sub("", x) for x in col.screen(c, 200, 60, dash.default_ui()))
+    for word in ("lsStmd", "dropped", "refused", "http-429", "latency", "projected", "free", "workers", "stages"):
+        assert word in big, word
+
+
+def test_skip_key_needs_two_presses(tmp_path):
+    everything = specs()
+    store = col.Store(tmp_path / "cache", tmp_path)
+    c = col.Collector(store, col.select("lsStmd,lsRlt", everything), {s.name: s for s in everything}, KEY,
+                      fake([]), workers=2, gap=0, retries=0)
+    board = dash.LawgoDashboard("ascii", False, console=dashkit.Console(io.StringIO()))
+    board.ui["sel_name"] = "lsRlt"
+    board.handle_key("s", c)
+    assert not c.skipped
+    board.handle_key("s", c)
+    assert c.skipped == {"lsRlt"}
+    c.run(["x"])
+    assert c.stats["lsRlt"]["skipped"] == 150 and c.stats["lsRlt"]["saved"] == 0
+    assert c.stats["lsStmd"]["saved"] == 150
+    man = json.loads((store.root / "_manifests" / "lsStmd.json").read_text(encoding="utf-8"))
+    assert man["last_run"]["skipped"] == 0
+    board.handle_key("+", c)
+    board.handle_key("]", c)
+    assert c.n_workers == 3 and c.gap == 0.05

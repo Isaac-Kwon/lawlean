@@ -51,6 +51,28 @@ class Spec:
         return self.dir or self.name
 
 
+# (short label, what the stage gets) for the dashboard
+STAGES = {
+    1: ("current lists", "list of current statutes, official English names, versions not yet in force, deletions, "
+                         "abbreviations"),
+    2: ("delegation", "delegation structure: which provision delegates to which rule, statute-ordinance links, "
+                      "three-way comparisons, related statutes"),
+    3: ("lists", "current lists of administrative rules, ordinances, institution rules, legal terms, every statute "
+                 "version, appendices"),
+    4: ("key texts", "full texts: versions not yet in force, English texts, delegated rules and ordinances, "
+                     "legal terms"),
+    5: ("other texts", "full texts of the other current administrative rules, ordinances and institution rules"),
+    6: ("comparisons", "lists of old/new comparisons and treaties, one-view, term knowledge base, everyday terms"),
+    7: ("comparison texts", "full texts of the old/new comparisons and treaties"),
+    9: ("interpretations", "lists of interpretations: legislation office, ministries, audit consulting"),
+    10: ("interp. texts", "full texts of those interpretations"),
+    11: ("files", "appendix and form files (those of delegated rules first), history lists of rules and ordinances"),
+    12: ("statute history", "past statute versions, article and statute change history"),
+    13: ("past rules", "past versions of administrative rules, ordinances and institution rules"),
+    14: ("term relations", "relations between legal terms, everyday terms and articles (very many requests)"),
+}
+
+
 def _list(name, stage, target, id_fields=(), est=1, **kw):
     return Spec(name, "list", stage, target, id_fields=_t(id_fields), est=est, **kw)
 
