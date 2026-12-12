@@ -1,4 +1,4 @@
-// Splits a unit's text at reference surfaces and slot spans, so both can be marked at once.
+// Splits a unit's text at reference and slot spans, so both can be marked at once.
 import type { Ref, Slot } from "../data/contract";
 
 export interface Segment {
@@ -17,19 +17,11 @@ function utf16(text: string, codePoints: number): number {
 
 export function segments(text: string, refs: Ref[] = [], slots: Slot[] = []): Segment[] {
   const marks: { start: number; end: number; ref: Ref }[] = [];
-  let cursor = 0;
   for (const ref of refs) {
-    if (!ref.surface) continue;
-    // Edges are sorted by target, not by position: look after the previous hit first, then anywhere free.
-    const free = (i: number) => i >= 0 && !marks.some((m) => i < m.end && i + ref.surface.length > m.start);
-    let i = text.indexOf(ref.surface, cursor);
-    if (!free(i)) {
-      i = text.indexOf(ref.surface);
-      while (i >= 0 && !free(i)) i = text.indexOf(ref.surface, i + 1);
-    }
-    if (i < 0) continue;
-    cursor = i + ref.surface.length;
-    marks.push({ start: i, end: cursor, ref });
+    if (!ref.span) continue;
+    const [start, end] = [utf16(text, ref.span[0]), utf16(text, ref.span[1])];
+    // Edges can share a citation (a list of candidates); the first one marks it.
+    if (start < end && !marks.some((m) => start < m.end && end > m.start)) marks.push({ start, end, ref });
   }
   const spans = slots.flatMap((s) =>
     s.span ? [{ id: s.slot, start: utf16(text, s.span[0]), end: utf16(text, s.span[1]) }] : []);

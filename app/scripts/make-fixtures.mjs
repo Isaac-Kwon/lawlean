@@ -1,11 +1,14 @@
-// Writes fixtures/export: a small tree in export format v1 (lawlean docs/contracts/export.md).
-// Statute text is excerpted from the public corpus; sym and Lean content is illustrative only.
+// Writes fixtures/export, a small tree in export format v2 (lawlean docs/contracts/export.md), and
+// fixtures/source, the corpus files it points at. Statute text is excerpted from the public corpus and lives only
+// in fixtures/source; sym and Lean content is illustrative.
+import { createHash } from "node:crypto";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "fixtures", "export");
 const COMMIT = "430ea6e88c58155121b8e0ea48b900a0a425aac3";
+const sourceRoot = join(root, "..", "source", "legalize-kr");
 const ACT = "L011357";
 const DEC = "L011468";
 
@@ -37,8 +40,8 @@ function unit(title, uid, kind, text, extra = {}) {
     return "가나다라마바사"[n - 1] + "목";
   }).join("");
   return {
-    uid, parent: segs.slice(0, -1).join("."), kind, label_ko: title + " " + ko, title: "", text,
-    deleted: false, tags: [], path: null, ...extra,
+    uid, kind, title: "", text,
+    tags: [], path: null, ...extra,
   };
 }
 const actTitle = "개인정보 보호법";
@@ -74,6 +77,32 @@ const decUnits = [
   unit(decTitle, `${DEC}.A17.P1`, "paragraph", "개인정보처리자는 법 제22조에 따라 개인정보의 처리에 대하여 정보주체의 동의를 받을 때에는 다음 각 호의 조건을 모두 충족해야 한다.", { tags: ["<신설 2023.9.12>"] }),
   unit(decTitle, `${DEC}.A17.P1.I1`, "item", "정보주체가 자유로운 의사에 따라 동의 여부를 결정할 수 있을 것"),
 ];
+
+// ---- corpus files ------------------------------------------------------------------------------------------
+const MOK = "가나다라마바사아자차카타파하";
+function markdown(title, units, meta) {
+  const out = ["---", `제목: ${title}`, ...(meta.promulgated ? [`공포일자: ${meta.promulgated}`] : []),
+    ...(meta.effective ? [`시행일자: ${meta.effective}`] : []), "---", "", `# ${title}`];
+  let shown = {};
+  for (const u of units) {
+    const [n, b] = u.uid.split(".").pop().slice(1).split("_");
+    const num = n + (b ? "의" + b : "");
+    const body = [u.text, ...u.tags].filter(Boolean).join(" ");
+    out.push("");
+    if (u.kind === "article") {
+      for (const [level, heading] of Object.entries(u.path).sort((a, b) => "편장절관".indexOf(a[0]) - "편장절관".indexOf(b[0]))) {
+        if (shown[level] !== heading) out.push(`## ${heading}`, "");
+      }
+      shown = u.path;
+      out.push(`##### 제${n}조${b ? "의" + b : ""} (${u.title})`);
+      if (body) out.push("", body);
+    } else if (u.kind === "paragraph") out.push(`**${"①②③④⑤⑥⑦⑧⑨"[n - 1]}** ${body}`);
+    else if (u.kind === "item") out.push(`  ${num}\\. ${body}`);
+    else out.push(`    ${MOK[n - 1]}\\. ${body}`);
+  }
+  return out.join("\n") + "\n";
+}
+const hash = (u) => createHash("sha256").update(u.kind === "article" ? `${u.title}\n${u.text}` : u.text).digest("hex").slice(0, 16);
 
 // ---- references --------------------------------------------------------------------------------------------
 const ref = (src, dst, surface, extra = {}) => ({ src, dst, kind: "ref", surface, via: "internal", ambiguous: false, law_name: null, range_end: false, ...extra });
@@ -130,9 +159,9 @@ const actVocab = [
 // ---- Lean --------------------------------------------------------------------------------------------------
 const conversion = [["<<개인정보처리자>>", "Controller"], ["<<동의>>", "Consented"], ["<<수집>>", "Collects"], ["<<알림>>", "Notifies"], ["<<정보주체>>", "DataSubject"]];
 const decls = [
-  { name: "Example.L011357.A15_P1_N1", article: `${ACT}.A15`, norm_id: "A15.P1.N1", human: "/-- 제15조제1항: 개인정보처리자는 … 개인정보를 수집할 수 있으며 -/\ndef A15_P1_N1 (x y : Entity) : Prop :=\n  Controller x ∧ DataSubject y ∧ Consented y x → May (Collects x)", pure: "def A15_P1_N1 (x y : Entity) : Prop :=\n  Controller x ∧ DataSubject y ∧ Consented y x → May (Collects x)" },
-  { name: "Example.L011357.A15_P2_N2", article: `${ACT}.A15`, norm_id: "A15.P2.N2", human: "/-- 제15조제2항: 동의를 받을 때에는 … 알려야 한다 -/\ndef A15_P2_N2 (x y : Entity) : Prop :=\n  Controller x ∧ Consented y x → Must (Notifies x y)", pure: "def A15_P2_N2 (x y : Entity) : Prop :=\n  Controller x ∧ Consented y x → Must (Notifies x y)" },
-  { name: "Example.L011357.A22_P1_N1", article: `${ACT}.A22`, norm_id: "A22.P1.N1", human: "/-- 제22조제1항: 명확하게 인지할 수 있도록 알리고 동의를 받아야 한다 -/\ndef A22_P1_N1 (x y : Entity) : Prop :=\n  Controller x ∧ Consented y x → Must (Notifies x y)", pure: "def A22_P1_N1 (x y : Entity) : Prop :=\n  Controller x ∧ Consented y x → Must (Notifies x y)" },
+  { name: "Example.L011357.A15_P1_N1", article: `${ACT}.A15`, norm_id: "A15.P1.N1", human: "/-- 개인정보 보호법 · L011357.A15.P1 -/\ndef A15_P1_N1 (x y : Entity) : Prop :=\n  Controller x ∧ DataSubject y ∧ Consented y x → May (Collects x)", pure: "def A15_P1_N1 (x y : Entity) : Prop :=\n  Controller x ∧ DataSubject y ∧ Consented y x → May (Collects x)" },
+  { name: "Example.L011357.A15_P2_N2", article: `${ACT}.A15`, norm_id: "A15.P2.N2", human: "/-- 개인정보 보호법 · L011357.A15.P2 -/\ndef A15_P2_N2 (x y : Entity) : Prop :=\n  Controller x ∧ Consented y x → Must (Notifies x y)", pure: "def A15_P2_N2 (x y : Entity) : Prop :=\n  Controller x ∧ Consented y x → Must (Notifies x y)" },
+  { name: "Example.L011357.A22_P1_N1", article: `${ACT}.A22`, norm_id: "A22.P1.N1", human: "/-- 개인정보 보호법 · L011357.A22.P1 -/\ndef A22_P1_N1 (x y : Entity) : Prop :=\n  Controller x ∧ Consented y x → Must (Notifies x y)", pure: "def A22_P1_N1 (x y : Entity) : Prop :=\n  Controller x ∧ Consented y x → Must (Notifies x y)" },
 ];
 const leanFiles = {};
 const index = decls.map((d) => ({ name: d.name, article: d.article, norm_id: d.norm_id }));
@@ -153,12 +182,14 @@ for (const variant of ["human", "pure"]) {
 
 // ---- write -------------------------------------------------------------------------------------------------
 rmSync(root, { recursive: true, force: true });
+rmSync(join(root, "..", "source"), { recursive: true, force: true });
 const exportIndexes = {
   edges_summary: ["index/edges_summary.tsv"], laws: ["index/laws.tsv"], symbols: ["index/symbols.tsv"],
   symbol_uses: [`index/symbol_uses/${ACT}.tsv`], terms: ["index/terms.tsv"], term_uses: [`index/term_uses/${ACT}.tsv`],
 };
 json("export.json", {
-  schema: "lawlean.export/v1", corpus_pins: [{ name: "legalize-kr", commit: COMMIT }], source_runs: runs,
+  schema: "lawlean.export/v2",
+  corpus_pins: [{ name: "legalize-kr", commit: COMMIT, repo: "Isaac-Kwon/legalize-kr", tag: "lawlean-pin-20261209" }], source_runs: runs,
   exporter: { commit: "0".repeat(40) }, max_file_bytes: 5000000, indexes: exportIndexes,
   counts: { laws: 2, units: actUnits.length + decUnits.length },
 });
@@ -166,35 +197,40 @@ json("export.json", {
 const sources = { [ACT]: "kr/개인정보보호법/법률.md", [DEC]: "kr/개인정보보호법/시행령.md" };
 function law(uid, units, meta, symRecs, vocab) {
   const dir = `laws/${uid}`;
+  const file = join(sourceRoot, sources[uid]);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, markdown(meta.title, units, meta));
+  const texts = new Map(units.map((u) => [u.uid, u.text]));
+  const cite = ({ surface, law_name, ...e }) => {
+    const at = texts.get(e.src).indexOf(surface);
+    if (at < 0) throw new Error(`surface not in ${e.src}: ${surface}`);
+    const start = cp(texts.get(e.src).slice(0, at));
+    return { ...e, span: [start, start + cp(surface)] };
+  };
+  const records = units.map((u) => ({ uid: u.uid, hash: hash(u) }));
   units.sort((a, b) => cmp(a.uid, b.uid));
   // The decree's units are split in two shards to exercise shard reading.
   const unitFiles = uid === DEC ? [`${dir}/units.001.jsonl`, `${dir}/units.002.jsonl`] : [`${dir}/units.jsonl`];
-  if (uid === DEC) { jsonl(unitFiles[0], units.slice(0, 2)); jsonl(unitFiles[1], units.slice(2)); }
-  else jsonl(unitFiles[0], units);
-  jsonl(`${dir}/refs_out.jsonl`, edges.filter((e) => docOf(e.src) === uid).sort(bySrc));
-  jsonl(`${dir}/refs_in.jsonl`, edges.filter((e) => dstDoc(e) === uid).sort(bySrc));
+  if (uid === DEC) { jsonl(unitFiles[0], records.slice(0, 2)); jsonl(unitFiles[1], records.slice(2)); }
+  else jsonl(unitFiles[0], records);
+  jsonl(`${dir}/refs_out.jsonl`, edges.filter((e) => docOf(e.src) === uid).sort(bySrc).map(cite));
   const has = symRecs.length > 0;
   if (has) { jsonl(`${dir}/sym.jsonl`, symRecs); jsonl(`${dir}/vocab.jsonl`, vocab); }
   const lean = (f) => (has ? [`laws/${ACT}/lean/${f}`] : []);
   json(`${dir}/meta.json`, {
-    schema: "lawlean.law/v1", law_uid: uid, law_id: uid.slice(1), issued: null, status: "시행",
+    schema: "lawlean.law/v2", law_uid: uid, law_id: uid.slice(1), issued: null, status: "시행",
     ministries: ["개인정보보호위원회"], sym_group: has ? ACT : null, source_runs: has ? runs : runs.slice(0, 2),
-    source: { corpus: "legalize-kr", commit: COMMIT, file: sources[uid] }, ...meta,
+    source: { corpus: "legalize-kr", file: sources[uid] }, ...meta,
     files: {
-      units: unitFiles, refs_out: [`${dir}/refs_out.jsonl`], refs_in: [`${dir}/refs_in.jsonl`],
+      units: unitFiles, refs_out: [`${dir}/refs_out.jsonl`],
       sym: has ? [`${dir}/sym.jsonl`] : [], vocab: has ? [`${dir}/vocab.jsonl`] : [],
       lean_pure: lean("pure.lean"), lean_human: lean("human.lean"), lean_conversion: lean("conversion.json"), lean_index: lean("index.json"),
     },
     counts: { articles: units.filter((u) => u.kind === "article").length, sym_articles: symRecs.length, units: units.length },
   });
 }
-const actMeta = { title: actTitle, kind: "법률", mst: 289415, parent_uid: null, promulgated: "2026-09-08", effective: "2027-03-09",
-  divisions: [
-    { level: "장", label: "제1장", name: "총칙" }, { level: "장", label: "제3장", name: "개인정보의 처리" },
-    { level: "절", label: "제1절", name: "개인정보의 수집, 이용, 제공 등" }, { level: "절", label: "제2절", name: "개인정보의 처리 제한" },
-  ] };
-const decMeta = { title: decTitle, kind: "대통령령", mst: null, parent_uid: ACT, promulgated: null, effective: null,
-  divisions: [{ level: "장", label: "제3장", name: "개인정보의 처리" }] };
+const actMeta = { title: actTitle, kind: "법률", mst: 289415, parent_uid: null, promulgated: "2026-09-08", effective: "2027-03-09" };
+const decMeta = { title: decTitle, kind: "대통령령", mst: null, parent_uid: ACT, promulgated: null, effective: null };
 law(ACT, actUnits, actMeta, actSym, actVocab);
 law(DEC, decUnits, decMeta, [], []);
 for (const [file, text] of Object.entries(leanFiles)) put(file, text);
@@ -208,8 +244,8 @@ tsv("index/laws.tsv", "law_uid law_id mst title kind ministries status promulgat
 const uses = { "개인정보": [`${ACT}.A2.I2`, `${ACT}.A15.P1`], "정보주체": [`${ACT}.A15.P1.I1`, `${ACT}.A15.P2`, `${ACT}.A22.P1`, `${DEC}.A17.P1`], "개인정보처리자": [`${ACT}.A15.P1`, `${ACT}.A15.P2`, `${ACT}.A15.P3`, `${ACT}.A22.P1`, `${DEC}.A17.P1`], "처리": [`${ACT}.A2.I5`, `${ACT}.A22.P1`] };
 const defs = { "개인정보": `${ACT}.A2.I1`, "정보주체": `${ACT}.A2.I3`, "개인정보처리자": `${ACT}.A2.I5`, "처리": `${ACT}.A2.I2` };
 const termNames = Object.keys(uses).sort();
-tsv("index/terms.tsv", "term_id term law_uid defined_in form scope n_uses", termNames.map((t) => [`${ACT}#${t}`, t, ACT, defs[t], "main", "law", uses[t].length]));
-tsv(`index/term_uses/${ACT}.tsv`, "term_id src", termNames.flatMap((t) => [...uses[t]].sort(cmp).map((s) => [`${ACT}#${t}`, s])));
+tsv("index/terms.tsv", "term law_uid defined_in form scope n_uses", termNames.map((t) => [t, ACT, defs[t], "main", "law", uses[t].length]));
+tsv(`index/term_uses/${ACT}.tsv`, "term src", termNames.flatMap((t) => [...uses[t]].sort(cmp).map((s) => [t, s])));
 const owners = actSym.flatMap((r) => r.norms.map((n) => ({ article: r.article, id: n.id, text: [n.subject, n.cond, n.act].join(" ") })));
 const symUses = actVocab.flatMap((v) => owners.filter((o) => o.text.includes(v.name + "(")).map((o) => [v.name, o.article, o.id]));
 tsv("index/symbols.tsv", "group name kind arity src n_articles", actVocab.map((v) => [ACT, v.name, v.kind, v.arity, v.src, new Set(symUses.filter((u) => u[0] === v.name).map((u) => u[1])).size]));
@@ -217,4 +253,13 @@ tsv(`index/symbol_uses/${ACT}.tsv`, "name article owner", symUses);
 const pairs = new Map();
 for (const e of edges) { const k = [docOf(e.src), dstDoc(e), e.kind].join("\t"); pairs.set(k, (pairs.get(k) ?? 0) + 1); }
 tsv("index/edges_summary.tsv", "src_law dst_law kind count", [...pairs.keys()].sort().map((k) => [...k.split("\t"), pairs.get(k)]));
+const clause = (uid, n, phrase, subject, object, target, verb, modality) => {
+  const [start, end] = spanOf(uid, phrase);
+  return [uid, n, start, end, subject, object, target, verb, modality];
+};
+writeFileSync(join(root, "..", "clauses.json"), JSON.stringify([
+  clause(`${ACT}.A15.P1`, 0, "개인정보처리자는 다음 각 호의 어느 하나에 해당하는 경우에는 개인정보를 수집할 수 있으며", "개인정보처리자", "개인정보", "경우", "수집하다", "may"),
+  clause(`${ACT}.A15.P1`, 1, "그 수집 목적의 범위에서 이용할 수 있다.", null, null, null, "이용하다", "may"),
+  clause(`${ACT}.A15.P2`, 0, "개인정보처리자는 제1항제1호에 따른 동의를 받을 때에는 다음 각 호의 사항을 정보주체에게 알려야 한다.", "개인정보처리자", "동의; 다음 각 호의 사항", "정보주체", "알리다", "obligation"),
+], null, 1) + "\n");
 console.log("fixtures written to", root);

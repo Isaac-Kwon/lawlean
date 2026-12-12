@@ -13,7 +13,7 @@
    "parquet/units.parquet"
   ],
   "rows": 19,
-  "bytes": 3238
+  "bytes": 1637
  },
  {
   "table": "edges",
@@ -21,7 +21,7 @@
    "parquet/edges.parquet"
   ],
   "rows": 4,
-  "bytes": 1533
+  "bytes": 1367
  },
  {
   "table": "terms",

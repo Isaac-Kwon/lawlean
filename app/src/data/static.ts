@@ -4,25 +4,52 @@ import {
   type Article, type ArticleLean, type ArticleNorms, type DatasetInfo, type Division, type LawFilter,
   type LawSummary, type LawTree, type LeanVariant, type LoadProgress, type Page, type Ref, type StaticDataSource,
   type StatsQuery, type StatsResult, type DataReader,
-  type SymbolInfo, type SymbolSummary, type TermSummary, type TermUsages, type Unit, type WordUsages,
+  type SymbolInfo, type SymbolSummary, type TermSummary, type TermUsages, type TextStatus, type Unit, type UnitKind,
+  type WordUsages,
 } from "./contract";
+import { parseSource, unitHash, type SourceLaw, type SourceUnit } from "./lawtext";
 import { parseJsonl, parseTsv } from "./parse";
 import { fold, usesName } from "./symbols";
 import { articleTree, lawTree } from "./tree";
-import { articleOf, compareUid, lawOf, within } from "./uid";
+import { articleOf, compareUid, lawGoKr, lawOf, slicePoints, unitLabel, within } from "./uid";
+
+/** Citing laws loaded without asking; a much-cited law has thousands. */
+export const CITING_LAWS = 40;
+
+interface UnitRecord {
+  uid: string;
+  hash: string;
+  deleted?: boolean;
+}
+
+type RefRecord = Omit<Ref, "surface">;
+
+interface Content {
+  status: TextStatus;
+  units: Unit[];
+  byUid: Map<string, Unit>;
+  divisions: Division[];
+}
+
+export interface Source {
+  corpus: string;
+  file: string;
+}
+
+const KINDS: Record<string, UnitKind> = { A: "article", P: "paragraph", I: "item", S: "subitem" };
 
 interface ExportJson extends DatasetInfo {
   indexes: Record<"laws" | "terms" | "term_uses" | "symbols" | "symbol_uses" | "edges_summary", string[]>;
 }
 
 type FileKey =
-  | "units" | "refs_out" | "refs_in" | "sym" | "vocab"
+  | "units" | "refs_out" | "sym" | "vocab"
   | "lean_pure" | "lean_human" | "lean_conversion" | "lean_index";
 
 interface Meta {
   law_uid: string;
   sym_group: string | null;
-  divisions: Division[];
+  source: Source;
   files: Record<FileKey, string[]>;
 }
 
@@ -63,12 +90,12 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
     return hit;
   }
 
-  private text(path: string): Promise<string> {
-    return this.cached("text:" + path, async () => {
+  private text(path: string, base = this.baseUrl): Promise<string> {
+    return this.cached("text:" + base + path, async () => {
       if (/^[/\\]|\.\.|:|\\/.test(path)) throw new DataSourceError("bad_data", `unsafe path: ${path}`);
       let res: Response;
       try {
-        res = await this.fetchFn(this.baseUrl + path.split("/").map(encodeURIComponent).join("/"));
+        res = await this.fetchFn(base + path.split("/").map(encodeURIComponent).join("/"));
       } catch (e) {
         throw new DataSourceError("network", `${path}: ${(e as Error).message}`);
       }
@@ -102,7 +129,7 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
   private exportJson(): Promise<ExportJson> {
     return this.cached("export", async () => {
       const exp = await this.json<ExportJson>("export.json");
-      if (exp.schema !== "lawlean.export/v1") throw new DataSourceError("unsupported", `unsupported data schema ${exp.schema}`);
+      if (exp.schema !== "lawlean.export/v2") throw new DataSourceError("unsupported", `unsupported data schema ${exp.schema}`);
       return exp;
     });
   }
@@ -148,32 +175,114 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
     return { items: all.slice(offset, filter.limit === undefined ? undefined : offset + filter.limit), total: all.length };
   }
 
+  // ---- statute text ---------------------------------------------------------------------------------------
+
+  /** Where the corpus files of a law are: [base URL, path below it]. */
+  protected abstract sourceLocation(source: Source, pins: DatasetInfo["corpus_pins"]): [string, string];
+
+  private async readSource(law: string, source: Source): Promise<SourceLaw | null> {
+    const [base, path] = this.sourceLocation(source, (await this.exportJson()).corpus_pins);
+    try {
+      return parseSource(await this.text(path, base), law);
+    } catch (e) {
+      if (e instanceof DataSourceError && (e.code === "network" || e.code === "not_found")) return null;
+      throw e;
+    }
+  }
+
+  /** The units of a law with their text, where the source file has the analysed version of it. */
+  private content(law: string): Promise<Content | null> {
+    return this.cached("content:" + law, async () => {
+      const [meta, summary] = await Promise.all([this.meta(law), this.laws().then((m) => m.get(law))]);
+      if (!meta || !summary) return null;
+      const [records, src] = await Promise.all([this.jsonl<UnitRecord>(meta.files.units), this.readSource(law, meta.source)]);
+      const status: TextStatus = !src ? "unavailable"
+        : src.promulgated === (summary.promulgated ?? summary.issued) && src.effective === summary.effective ? "ok"
+        : "differs";
+      const units = await Promise.all(records.map(async (r): Promise<Unit> => {
+        const found = status === "ok" ? (src!.units.get(r.uid) ?? []) : [];
+        let same: SourceUnit | undefined;
+        for (const c of found) {
+          if ((await unitHash(c.kind, c.title, c.text)) === r.hash) {
+            same = c;
+            break;
+          }
+        }
+        const parent = r.uid.slice(0, r.uid.lastIndexOf("."));
+        const kind = KINDS[r.uid.slice(parent.length + 1)[0]!]!;
+        return {
+          uid: r.uid, parent, kind, label_ko: `${summary.title} ${unitLabel(r.uid)}`, deleted: r.deleted === true,
+          title: same?.title ?? "", text: same?.text ?? "", tags: same?.tags ?? [],
+          path: kind === "article" ? (same ?? found[0])?.path ?? {} : null,
+          textStatus: status === "ok" && !same ? "differs" : status,
+        };
+      }));
+      return { status, units, byUid: new Map(units.map((u) => [u.uid, u])), divisions: status === "ok" ? src!.divisions : [] };
+    });
+  }
+
+  /** `surface` of each edge, cut from the text of its src unit. */
+  private withSurface(records: RefRecord[], content: Content | null): Ref[] {
+    return records.map((e) => {
+      const text = content?.byUid.get(e.src)?.text;
+      return { ...e, surface: text && e.span ? slicePoints(text, e.span) : "" };
+    });
+  }
+
   // ---- law tree and article -------------------------------------------------------------------------------
 
   async lawTree(law: string): Promise<LawTree | null> {
-    const [meta, summary] = await Promise.all([this.meta(law), this.laws().then((m) => m.get(law))]);
-    if (!meta || !summary) return null;
-    return lawTree(summary, meta.divisions, await this.jsonl<Unit>(meta.files.units));
+    const [summary, content] = await Promise.all([this.laws().then((m) => m.get(law)), this.content(law)]);
+    if (!content || !summary) return null;
+    return {
+      ...lawTree(summary, content.divisions, content.units), textStatus: content.status, lawUrl: lawGoKr(summary),
+    };
   }
 
-  async article(uid: string): Promise<Article | null> {
+  /** Edges that point into `id`, from this law and the citing laws of the data set. */
+  private async citing(law: string, id: string, all: boolean) {
+    const laws = await this.laws();
+    const counts = await this.tsv((await this.exportJson()).indexes.edges_summary);
+    let outside = 0;
+    const others: string[] = [];
+    for (const r of counts) {
+      if (r.dst_law !== law || r.src_law === law) continue;
+      if (!laws.has(r.src_law!)) outside += Number(r.count);
+      else if (!others.includes(r.src_law!)) others.push(r.src_law!);
+    }
+    const omitted = !all && others.length > CITING_LAWS ? others.length : 0;
+    const lists = await Promise.all([law, ...(omitted ? [] : others)].map(async (l) => {
+      const meta = await this.meta(l);
+      return meta ? this.jsonl<RefRecord>(meta.files.refs_out) : [];
+    }));
+    const edges = lists.flat().filter((e) => e.dst && within(e.dst, id));
+    edges.sort((a, b) => compareUid(a.src, b.src));
+    return { edges, omitted, outside };
+  }
+
+  async article(uid: string, options: { allCiting?: boolean } = {}): Promise<Article | null> {
     const id = articleOf(uid);
     if (!id) return null;
     const law = lawOf(id);
-    const [meta, summary] = await Promise.all([this.meta(law), this.laws().then((m) => m.get(law))]);
-    if (!meta || !summary) return null;
-    const [units, out, inn] = await Promise.all([
-      this.jsonl<Unit>(meta.files.units), this.jsonl<Ref>(meta.files.refs_out), this.jsonl<Ref>(meta.files.refs_in),
-    ]);
-    const article = articleTree(units, id);
+    const [meta, summary, content] = await Promise.all([this.meta(law), this.laws().then((m) => m.get(law)), this.content(law)]);
+    if (!meta || !summary || !content) return null;
+    const article = articleTree(content.units, id);
     if (!article) return null;
-    const cites = out.filter((e) => within(e.src, id));
-    const ids = units.filter((u) => u.kind === "article").map((u) => u.uid).sort(compareUid);
+    const [out, inn] = await Promise.all([
+      this.jsonl<RefRecord>(meta.files.refs_out), this.citing(law, id, options.allCiting === true),
+    ]);
+    const cites = this.withSurface(out.filter((e) => within(e.src, id)), content);
+    const inside = content.units.filter((u) => within(u.uid, id));
+    const ids = content.units.filter((u) => u.kind === "article").map((u) => u.uid).sort(compareUid);
     const i = ids.indexOf(id);
     return {
       law: summary, article, cites,
-      citedBy: inn.filter((e) => e.dst && within(e.dst, id)),
+      // The text of other laws is not loaded for their surfaces.
+      citedBy: this.withSurface(inn.edges, content),
       delegations: cites.filter((e) => e.kind === "delegation"),
+      citedByOmitted: inn.omitted, citedByOutside: inn.outside,
+      textStatus: content.status !== "ok" ? content.status : inside.some((u) => u.textStatus !== "ok") ? "differs" : "ok",
+      lawUrl: lawGoKr(summary),
       prev: ids[i - 1] ?? null,
       next: ids[i + 1] ?? null,
     };
@@ -224,7 +333,7 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
   private async terms(): Promise<TermSummary[]> {
     const rows = await this.tsv((await this.exportJson()).indexes.terms);
     return rows.map((r) => ({
-      term_id: r.term_id!, term: r.term!, law_uid: r.law_uid!, defined_in: r.defined_in!,
+      term_id: `${r.law_uid}#${r.term}`, term: r.term!, law_uid: r.law_uid!, defined_in: r.defined_in!,
       form: r.form as TermSummary["form"], scope: r.scope!, n_uses: Number(r.n_uses),
     }));
   }
@@ -237,9 +346,8 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
   }
 
   private async unitText(uid: string): Promise<string | null> {
-    const meta = await this.meta(lawOf(uid));
-    if (!meta) return null;
-    return (await this.jsonl<Unit>(meta.files.units)).find((u) => u.uid === uid)?.text ?? null;
+    const unit = (await this.content(lawOf(uid)))?.byUid.get(uid);
+    return unit?.textStatus === "ok" ? unit.text : null;
   }
 
   async termUsages(termId: string): Promise<TermUsages | null> {
@@ -249,7 +357,7 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
     const [rows, laws, definitionText] = await Promise.all([this.tsv(paths), this.laws(), this.unitText(term.defined_in)]);
     return {
       term, definitionText,
-      uses: rows.filter((r) => r.term_id === termId)
+      uses: rows.filter((r) => r.term === term.term)
         .map((r) => ({ src: r.src!, lawTitle: laws.get(lawOf(r.src!))?.title ?? lawOf(r.src!) })),
     };
   }
@@ -284,10 +392,21 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
   }
 }
 
+/** The public forks of the corpora, where the web viewer reads statute text. */
+export const RAW = "https://raw.githubusercontent.com/";
+
 export class StaticSource extends ExportReader implements StaticDataSource {
   readonly kind = "static";
   readonly canRun = false;
   private engine: Promise<typeof import("./duckdb")> | null = null;
+
+  protected sourceLocation(source: Source, pins: DatasetInfo["corpus_pins"]): [string, string] {
+    const pin = pins.find((p) => p.name === source.corpus);
+    if (!pin || !/^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(pin.repo) || !/^lawlean-pin-\d{8}$/.test(pin.tag)) {
+      throw new DataSourceError("bad_data", `export.json has no usable text source for ${source.corpus}`);
+    }
+    return [`${RAW}${pin.repo}/${pin.tag}/`, source.file];
+  }
 
   async stats(query: StatsQuery, onProgress?: (p: LoadProgress) => void): Promise<StatsResult> {
     // The query engine and its data are large, so they are loaded only when statistics are asked for.

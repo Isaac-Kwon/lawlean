@@ -9,7 +9,7 @@
   const label = $derived.by(() => {
     const title = law && law !== here ? (laws.get(law)?.title ?? edge.law_name ?? law) : "";
     const unit = edge.dst ? unitLabel(edge.dst) : "";
-    return [title, unit].filter(Boolean).join(" ") || edge.law_name || edge.to || edge.surface;
+    return [title, unit].filter(Boolean).join(" ") || edge.law_name || edge.to || edge.surface || t("unresolved target");
   });
   const href = $derived(refHref(edge));
 </script>

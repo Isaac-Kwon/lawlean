@@ -9,6 +9,7 @@
   import Tree from "../lib/Tree.svelte";
   import UnitText from "../lib/UnitText.svelte";
   import GrammarPanel from "./GrammarPanel.svelte";
+  import TextNotice from "../lib/TextNotice.svelte";
   import LeanPanel from "./LeanPanel.svelte";
   import NormsPanel from "./NormsPanel.svelte";
   import RefsPanel from "./RefsPanel.svelte";
@@ -16,7 +17,11 @@
   let { source, uid }: { source: Source; uid: string } = $props();
 
   const law = $derived(lawOf(uid));
-  const data = $derived(Promise.all([source.lawTree(law), source.article(uid), source.listLaws(), source.norms(uid)]));
+  // A much-cited law: citing laws are loaded only when asked for.
+  let allCiting = $state("");
+  const data = $derived(Promise.all([
+    source.lawTree(law), source.article(uid, { allCiting: allCiting === uid }), source.listLaws(), source.norms(uid),
+  ]));
 
   const TABS = [["refs", "References"], ["grammar", "Sentence"], ["norms", "Norms"], ["lean", "Lean"]] as const;
   let tab: (typeof TABS)[number][0] = $state("refs");
@@ -59,6 +64,7 @@
             {#if article.prev}<a href={unitHref(article.prev)}>← {t("Previous article")} {unitLabel(article.prev)}</a>{/if}
             {#if article.next}<a href={unitHref(article.next)}>{t("Next article")} {unitLabel(article.next)} →</a>{/if}
           </p>
+          <TextNotice status={article.textStatus} url={article.lawUrl} />
           <UnitText unit={top} cites={article.cites} slots={record?.slots} selected={uid} {activeSlot}
             onslot={(slot) => { pick(slot); if (tab === "refs") tab = "norms"; }} />
         </section>
@@ -69,7 +75,7 @@
             {/each}
           </div>
           {#if tab === "refs"}
-            <RefsPanel {article} {laws} />
+            <RefsPanel {article} {laws} onall={() => (allCiting = uid)} />
           {:else if tab === "grammar"}
             <GrammarPanel {source} article={top} {record} {activeSlot} onslot={pick} />
           {:else if tab === "norms"}

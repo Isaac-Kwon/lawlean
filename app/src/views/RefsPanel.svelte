@@ -5,7 +5,7 @@
   import RefTarget from "../lib/RefTarget.svelte";
   import { lawHref, unitHref } from "../lib/router.svelte";
 
-  let { article, laws }: { article: Article; laws: Map<string, LawSummary> } = $props();
+  let { article, laws, onall }: { article: Article; laws: Map<string, LawSummary>; onall: () => void } = $props();
   const here = $derived(article.law.law_uid);
   const title = (law: string) => laws.get(law)?.title ?? law;
   /** Articles of the delegated law that point back into this article. */
@@ -28,7 +28,7 @@
       {:else if e.candidates?.length}
         {#each e.candidates as c (c)}{#if laws.has(c)}<a href={lawHref(c)}>{title(c)}</a>{:else}<span>{c}</span>{/if} {/each}
       {:else}
-        <span class="muted">{e.surface}</span>
+        <span class="muted">{e.surface || t("unresolved target")}</span>
       {/if}
       {#if implementing(e).length}
         <ul>
@@ -46,7 +46,7 @@
   {#each article.cites as e, i (i)}
     <li>
       <span class="badge" class:deleg={e.kind === "delegation"}>{e.kind}</span>
-      <span class="muted">{unitLabel(e.src)} “{e.surface}”</span> → <RefTarget edge={e} {here} {laws} />
+      <span class="muted">{unitLabel(e.src)}{e.surface ? ` “${e.surface}”` : ""}</span> → <RefTarget edge={e} {here} {laws} />
     </li>
   {:else}
     <li class="muted">{t("None")}</li>
@@ -59,12 +59,19 @@
     <li>
       <span class="badge">{e.kind}</span>
       {@render source(e.src, lawOf(e.src) === here ? "" : title(lawOf(e.src)))}
-      <span class="muted">“{e.surface}” → {unitLabel(e.dst ?? "")}</span>
+      <span class="muted">{e.surface ? `“${e.surface}” ` : ""}→ {unitLabel(e.dst ?? "")}</span>
     </li>
   {:else}
     <li class="muted">{t("None")}</li>
   {/each}
 </ul>
+
+{#if article.citedByOmitted}
+  <p class="small">{t("Citing laws not loaded")}: {article.citedByOmitted} <button onclick={onall}>{t("Load")}</button></p>
+{/if}
+{#if article.citedByOutside}
+  <p class="muted small">{t("Citations of this law from laws outside this data set")}: {article.citedByOutside}</p>
+{/if}
 
 <style>
   li { margin: var(--sp-1) 0; }

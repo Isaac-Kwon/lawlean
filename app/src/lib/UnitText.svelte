@@ -25,6 +25,9 @@
 <div class="unit {unit.kind}" class:selected={unit.uid === selected} class:deleted={unit.deleted} data-uid={unit.uid}>
   <p>
     {#if unit.kind !== "article"}<span class="mark">{unitMark(unit.uid)}</span>{/if}
+    {#if unit.textStatus !== "ok" && !unit.deleted}
+      <span class="muted small">{t(unit.textStatus === "differs" ? "text not shown: version differs" : "text not available")}</span>
+    {/if}
     {#each parts as part, i (i)}
       {#if part.ref && refHref(part.ref)}
         <a class="ref {part.ref.kind}" class:slot={part.slots.length} class:active={activeSlot !== null && part.slots.includes(activeSlot)}

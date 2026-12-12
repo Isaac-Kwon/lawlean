@@ -28,7 +28,8 @@ const until = (events: RunEvent[], done: (e: RunEvent) => boolean) =>
 describe("DaemonSource", () => {
   it("reads the export tree from the daemon", async () => {
     expect((await source.listLaws({ hasSym: true })).total).toBe(1);
-    expect((await source.article("L011357.A15"))!.article.uid).toBe("L011357.A15");
+    // text comes from the source/ files of the daemon's dataset, not from the public forks
+    expect((await source.article("L011357.A15"))!).toMatchObject({ textStatus: "ok", article: { uid: "L011357.A15" } });
     expect((await source.frequentSymbols(3)).length).toBeGreaterThan(0);
   });
 

@@ -8,13 +8,13 @@ opaque Collects : Entity → Prop
 opaque Notifies : Entity → Entity → Prop
 def May (p : Prop) : Prop := p
 def Must (p : Prop) : Prop := p
-/-- 제15조제1항: 개인정보처리자는 … 개인정보를 수집할 수 있으며 -/
+/-- 개인정보 보호법 · L011357.A15.P1 -/
 def A15_P1_N1 (x y : Entity) : Prop :=
   Controller x ∧ DataSubject y ∧ Consented y x → May (Collects x)
-/-- 제15조제2항: 동의를 받을 때에는 … 알려야 한다 -/
+/-- 개인정보 보호법 · L011357.A15.P2 -/
 def A15_P2_N2 (x y : Entity) : Prop :=
   Controller x ∧ Consented y x → Must (Notifies x y)
-/-- 제22조제1항: 명확하게 인지할 수 있도록 알리고 동의를 받아야 한다 -/
+/-- 개인정보 보호법 · L011357.A22.P1 -/
 def A22_P1_N1 (x y : Entity) : Prop :=
   Controller x ∧ Consented y x → Must (Notifies x y)
 end Example.L011357

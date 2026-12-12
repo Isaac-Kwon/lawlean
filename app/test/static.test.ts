@@ -25,7 +25,7 @@ describe("files", () => {
 describe("StaticSource", () => {
   it("reads dataset info and filters laws", async () => {
     const s = fixtureSource();
-    expect((await s.info()).schema).toBe("lawlean.export/v1");
+    expect((await s.info()).schema).toBe("lawlean.export/v2");
     expect((await s.listLaws({ q: "보호법시행" })).items.map((l) => l.law_uid)).toEqual(["L011468"]);
     expect((await s.listLaws({ hasSym: true })).total).toBe(1);
     expect((await s.listLaws({ limit: 1, offset: 1 })).total).toBe(2);

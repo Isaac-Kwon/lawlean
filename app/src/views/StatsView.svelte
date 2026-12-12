@@ -45,8 +45,9 @@
 <div class="page">
   <h1>{t("Statistics")}</h1>
   <form onsubmit={run}>
-    <label class="field">{t("Contains phrases (comma separated)")}<input bind:value={include} /></label>
-    <label class="field">{t("Excludes phrases")}<input bind:value={exclude} /></label>
+    <label class="field">{t("Contains phrases (comma separated)")}<input bind:value={include} disabled={!source.canRun} /></label>
+    <label class="field">{t("Excludes phrases")}<input bind:value={exclude} disabled={!source.canRun} /></label>
+    {#if !source.canRun}<p class="muted small">{t("Phrase filters need the statute text, which the published data does not carry. The desktop app has them.")}</p>{/if}
     <fieldset>
       <legend>{t("Norm kinds")}</legend>
       {#each NORM_KINDS as k (k)}<label><input type="checkbox" value={k} bind:group={normKinds} /> {k}</label>{/each}

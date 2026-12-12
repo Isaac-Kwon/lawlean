@@ -3,11 +3,11 @@ import type { Ref } from "../src/data/contract";
 import { segments } from "../src/lib/segments";
 import { unitLabel, unitMark } from "../src/data/uid";
 
-const ref = (surface: string, dst: string): Ref => ({ src: "L1.A1", kind: "ref", surface, via: "internal", dst });
+const ref = (span: [number, number], dst: string): Ref => ({ src: "L1.A1", kind: "ref", surface: "", span, via: "internal", dst });
 
 describe("segments", () => {
-  it("splits text at reference surfaces, in any edge order", () => {
-    const parts = segments("제1항 및 제2항에 따라", [ref("제2항", "L1.A1.P2"), ref("제1항", "L1.A1.P1")]);
+  it("splits text at reference spans, in any edge order", () => {
+    const parts = segments("제1항 및 제2항에 따라", [ref([6, 9], "L1.A1.P2"), ref([0, 3], "L1.A1.P1")]);
     expect(parts.filter((p) => p.ref).map((p) => [p.text, p.ref!.dst])).toEqual([["제1항", "L1.A1.P1"], ["제2항", "L1.A1.P2"]]);
     expect(parts.map((p) => p.text).join("")).toBe("제1항 및 제2항에 따라");
   });

@@ -4,7 +4,7 @@ import {
   type DaemonDataSource, type Job, type JobRequest, type Preset, type RunControl, type RunEvent, type RunStatus,
   type RunFile, type RunManifest, type RunSummary, type StageInfo, type StatsQuery, type StatsResult,
 } from "./contract";
-import { ExportReader, type Fetch } from "./static";
+import { ExportReader, type Fetch, type Source } from "./static";
 
 export type DaemonFetch = (url: string, init?: RequestInit) => Promise<Response>;
 
@@ -100,6 +100,11 @@ export class DaemonSource extends ExportReader implements DaemonDataSource {
     }
     if (!res.ok) throw await failure(res, path);
     return (res.status === 204 || res.status === 202 ? undefined : await res.json()) as T;
+  }
+
+  /** The daemon's dataset carries the files of the local pinned corpus. */
+  protected sourceLocation(source: Source): [string, string] {
+    return [this.baseUrl, `source/${source.corpus}/${source.file}`];
   }
 
   stats(q: StatsQuery): Promise<StatsResult> {

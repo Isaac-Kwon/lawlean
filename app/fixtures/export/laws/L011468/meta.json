@@ -4,22 +4,12 @@
   "sym_articles": 0,
   "units": 3
  },
- "divisions": [
-  {
-   "label": "제3장",
-   "level": "장",
-   "name": "개인정보의 처리"
-  }
- ],
  "effective": null,
  "files": {
   "lean_conversion": [],
   "lean_human": [],
   "lean_index": [],
   "lean_pure": [],
-  "refs_in": [
-   "laws/L011468/refs_in.jsonl"
-  ],
   "refs_out": [
    "laws/L011468/refs_out.jsonl"
   ],
@@ -40,9 +30,8 @@
  "mst": null,
  "parent_uid": "L011357",
  "promulgated": null,
- "schema": "lawlean.law/v1",
+ "schema": "lawlean.law/v2",
  "source": {
-  "commit": "430ea6e88c58155121b8e0ea48b900a0a425aac3",
   "corpus": "legalize-kr",
   "file": "kr/개인정보보호법/시행령.md"
  },

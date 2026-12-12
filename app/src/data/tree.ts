@@ -15,7 +15,7 @@ export function articleTree(units: Unit[], article: string): UnitNode | null {
 }
 
 /** Division headings come from each article's `path`; levels are ordered 편, 장, 절, 관. */
-export function lawTree(law: LawSummary, divisions: Division[], units: Unit[]): LawTree {
+export function lawTree(law: LawSummary, divisions: Division[], units: Unit[]): Pick<LawTree, "law" | "divisions" | "root"> {
   const root: TreeNode = { level: "law", label: "", name: law.title, uid: law.law_uid, children: [] };
   const byKey = new Map<string, TreeNode>();
   const articles = units.filter((u) => u.kind === "article").sort((a, b) => compareUid(a.uid, b.uid));

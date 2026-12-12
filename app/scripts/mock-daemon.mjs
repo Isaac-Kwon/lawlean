@@ -81,8 +81,10 @@ export function startMock({ port = 0, origins = [], step = 30, workspace = "mock
 
   const dataset = (res, rel) => {
     const bad = rel.split("/").some((s) => !s || s === "." || s === ".." || /[\\:]/.test(s));
-    const file = resolve(fixtures, rel);
-    if (bad || !file.startsWith(fixtures + sep) || !existsSync(file) || !statSync(file).isFile()) return fail(res, 404, "not_found", rel);
+    // source/<corpus>/<file>: the local corpus files a daemon's dataset carries
+    const base = rel.startsWith("source/") ? join(fixtures, "..") : fixtures;
+    const file = resolve(base, rel);
+    if (bad || !file.startsWith(base + sep) || !existsSync(file) || !statSync(file).isFile()) return fail(res, 404, "not_found", rel);
     res.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
     createReadStream(file).pipe(res);
   };

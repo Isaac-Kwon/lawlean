@@ -65,7 +65,13 @@
     {/each}
   </div>
 
-  {#if tab === "run"}
+  {#if !source.canRun && (tab === "closure" || tab === "texture")}
+    <p class="muted small">{t("Phrase filters need the statute text, which the published data does not carry. The desktop app has them.")}</p>
+  {/if}
+
+  {#if tab === "texture" && !source.canRun}
+    <!-- counts phrases in the statute text -->
+  {:else if tab === "run"}
     {#if source.canRun}
       <RunOutputs control={source.run} run={arg.startsWith("run/") ? arg.slice(4) : ""} />
     {:else}
@@ -79,8 +85,8 @@
           <select bind:value={direction}><option value="cites">{t("Cites")}</option><option value="citedBy">{t("Cited by")}</option></select>
         </label>
         <label>{t("Depth")} <input type="number" min="1" max="6" bind:value={depth} /></label>
-        <label>{t("Contains phrases (comma separated)")} <input bind:value={include} /></label>
-        <label>{t("Excludes phrases")} <input bind:value={exclude} /></label>
+        <label>{t("Contains phrases (comma separated)")} <input bind:value={include} disabled={!source.canRun} /></label>
+        <label>{t("Excludes phrases")} <input bind:value={exclude} disabled={!source.canRun} /></label>
       {:else if tab === "dates"}
         <label>{t("As of")} <input type="date" bind:value={asOf} required /></label>
       {/if}
