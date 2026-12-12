@@ -3,3 +3,4 @@
 PyYAML>=6
 jsonschema>=4.18
 duckdb>=1.1
+kiwipiepy>=0.20
