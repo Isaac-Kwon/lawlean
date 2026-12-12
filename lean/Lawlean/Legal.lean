@@ -12,6 +12,7 @@ import Lawlean.Core
 7. 기간 계산 (`Period`): 민법 제157조 초일 불산입, 제161조 말일이 공휴일이면 다음 날
 8. 위헌·헌법불합치 (`CCDecision`)
 9. 일반원칙(신의칙 등)이 개별 결론을 뒤집을 수 있다는 단서 (`GeneralPrincipleCaveat`)
+10. 반대해석 (`ContraReading`): 명시적 가정으로만, 기본값은 쓰지 않음
 
 Python 쪽 짝: scripts/03d_legal_checks.py, 03e_temporal.py, 06_conflicts.py (INSTRUCTIONS.md §12).
 아직 컴파일 검증 전 (Lean 설치된 머신에서 `lake build`).
@@ -216,5 +217,25 @@ def CCDecision.voidFrom : CCDecision → Option Date
 달라질 수 있다. 결론 명제에 이 단서를 붙여 "형식적 결론"임을 표시한다. -/
 structure GeneralPrincipleCaveat where
   principles : List String := ["신의성실", "권리남용금지", "비례원칙", "신뢰보호"]
+
+/-! ## 10. 반대해석 (contrary reading) — off by default -/
+
+/-- A statute states `p → q` ("p 인 경우에는 q 할 수 있다"). The contrary reading adds `¬p → ¬q`. It is not a rule
+of logic and is often wrong (other provisions may grant `q`), so nothing in this library assumes it: a theorem
+that needs it takes a `ContraReading` as an explicit hypothesis. -/
+def ContraReading {α : Sort _} (p q : α → Prop) : Prop := ∀ a, ¬ p a → ¬ q a
+
+namespace ContraReading
+variable {α : Sort _} {p q : α → Prop}
+
+/-- With the contrary reading, `q` holds only where `p` does (classical logic). -/
+theorem only_if (h : ContraReading p q) {a : α} (hq : q a) : p a :=
+  Classical.byContradiction fun hp => h a hp hq
+
+/-- The stated rule together with its contrary reading is an equivalence. -/
+theorem iff_of (rule : ∀ a, p a → q a) (h : ContraReading p q) (a : α) : p a ↔ q a :=
+  ⟨rule a, h.only_if⟩
+
+end ContraReading
 
 end Lawlean
