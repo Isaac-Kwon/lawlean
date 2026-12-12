@@ -19,6 +19,9 @@ laws/<law_uid>/
   meta.json                      law metadata and the list of this law's files
   units.jsonl                    hashes of articles, paragraphs, items, sub-items
   refs_out.jsonl                 edges whose src is in this law
+  clauses.jsonl                  rule-based clause split: positions and grammatical role candidates
+  notes.jsonl                    legal notes, open texture, candidate definitions, sanctions
+  findings.jsonl                 review candidates: conflicts and the analysis tables
   sym.jsonl                      one line per analysed article
   vocab.jsonl                    symbols used by this law's sym records
   lean/pure.lean                 Lean without explanations
@@ -42,6 +45,9 @@ parent law's group, `meta.sym_group`), and the generated Lean of a group is one 
 So `lean/*` files exist only in the group law's directory, `laws/<sym_group>/lean/`, and hold the declarations
 of every member law. A member law's `meta.files.lean_*` lists those same paths (all paths are relative to the
 export root); `lean/index.json` tells which declarations belong to which article. `vocab.jsonl` stays per law.
+
+`clauses`, `notes` and `findings` are written when the export is given those inputs; an empty or absent list in
+`meta.files` means there is nothing of that kind.
 
 "Cited by" is assembled by the reader: `index/edges_summary.tsv` names the citing laws of a law, and their
 `refs_out.jsonl` files hold the edges. A much-cited law has thousands of citing laws, so readers load them only on
@@ -92,6 +98,8 @@ its descendants. So `A2 < A2_1 < A3 < A10`.
 | `refs_out.jsonl` | src uid, kind, dst (else dst_law, else empty) as a string, span (absent first); remaining ties by the whole serialized line |
 | `sym.jsonl` | article uid |
 | `vocab.jsonl` | name (code point) |
+| `clauses.jsonl` | uid, `n` |
+| `notes.jsonl`, `findings.jsonl` | unit uid, kind, then the whole serialized line |
 | `lean/conversion.json` entries | term |
 | `lean/index.json` decls | name |
 | TSV files | the columns from left to right as code-point strings, except `term_uses.src` and `symbol_uses.article` in uid order and numeric columns numerically (the first column is unique in `laws`, `terms`; the first two in `symbols`) |
@@ -126,6 +134,24 @@ Parquet and other derived indexes are never committed; only the Pages build crea
   `span` is `[start, end)` in Unicode code points of the src unit's normalized text and replaces the citation
   words; it is absent when they are not found. `dst_missing` is a string: the cited uid that does not exist; `dst`
   then holds its nearest existing ancestor, often the law uid.
+
+- `meta.counts` also holds the number of `clauses`, `notes` and `findings`, and for a law that the sym run planned
+  or answered, `sym_planned`, `sym_ok`, `sym_failed`, `sym_stale` (dropped because the article differs from the
+  pinned corpus) and `lean_decls`. Lean is not compiled by the exporter, so no compile results are published.
+- `clauses.jsonl`: `uid, n, span, kind, modality, proviso`, and `conj`, `predicate` (a span), `roles`
+  (`role, span, head`; `head` is where the head noun starts) where present. All positions are code points of the
+  unit's text. A clause whose words do not match the unit's text is left out.
+- `notes.jsonl` (`kind, unit` and): `mutatis` (`refs`, `partial`, `mutatis_mutandis`, `substitutions` as pairs of
+  spans), `deeming`/`presumption` (`span`), `period` (`span, amount, period_unit, open_texture`), `transitional`
+  (`unit` is the law; `buchik_index`, `article` number, `applies_old`, `date`), `cc_decision` (`decision, decided,
+  case_no, action_date`), `open_texture` (`category, span, precedents`), `candidate_definition` (`span`, `targets`
+  of `target, kind, conf_pct`), `sanction` (`refs` are the violated units, `span`).
+- `findings.jsonl` (`kind, unit` and): `conflict` (`refs, conflict, bucket, rule_resolution, resolution, winner,
+  llm_verdict`), `term_conflict` (`refs, term, relation`), `broken_ref`, `drift` (`verdict, removed_by_date,
+  last_version_with_target, ambiguous_pre1970`), `ultra_vires`, `delegation_gap` (`refs` are subordinate laws),
+  `unanchored_subordinate` (`refs` are example citing units, `n_citing`), `unsanctioned_duty`. A conflict between
+  two laws is listed in both. Findings are review candidates, not statements that a statute is wrong.
+  None of these files carries phrases, sentences, headings, lemmas or free-text reasons.
 
 ### Reading the text
 
@@ -167,7 +193,7 @@ value. Lists inside a field are joined with `;`. Booleans are `1`/`0`.
 A term's id (`terms.term_id` of the query tables) is `<law_uid>#<term>`; the law part names the `term_uses/` file.
 A term's definition is the text of its `defined_in` unit.
 
-"Findings" are not part of v1. Any later check results must be labelled as review candidates.
+Entries of `findings.jsonl` and any later check results must be labelled as review candidates.
 
 ## 7. Query tables
 

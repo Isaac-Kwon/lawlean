@@ -22,7 +22,7 @@ Python 3, git, and Lean 4 (only for the Lean steps). See [QUICKSTART.md](QUICKST
 | [docs/layout.md](docs/layout.md) | repository layout |
 
 - Website: https://lawlean.isaack.dev/ (한국어: https://lawlean.isaack.dev/ko/), analysis: https://lawlean.isaack.dev/analysis/
-- Framework documentation site: https://isaack.dev/lawlean/ (source in `website/`)
+- Usage and protocol documentation: https://isaack.dev/lawlean/ (source in `website/`)
 
 <!-- dataset not uploaded yet; re-enable when published:
 ## Citation / 인용

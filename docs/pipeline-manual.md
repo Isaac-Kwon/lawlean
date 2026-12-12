@@ -9,7 +9,7 @@ Every script under `scripts/`, in the order it is normally run. `OUT` is the dir
 - **needs history**: requires git history of the corpus. The pinned corpora are shallow clones ([`corpus.lock.json`](../corpus.lock.json)), so these are deferred.
 - **tool**: run by hand when needed; not a pipeline stage.
 
-**Stage id** is the identifier planned for the stage registry that will replace the numbering. It is proposed here as the script name without `.py`; the registry contract is final where it differs. `-` means no stage is planned.
+**Stage id** is the identifier in the stage registry ([`lawlean/platform/stages.py`](../lawlean/platform/stages.py)), usually the script name without `.py`; the registry is final where it differs. `-` means the script has no stage.
 
 The numbers **17** and **18** are each used twice: `17_batch_fetch` / `17_check` and `18_batch_stats` / `18_closure` are unrelated scripts. Stage 2a also runs before stage 2 despite its name.
 

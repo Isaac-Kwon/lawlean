@@ -34,6 +34,8 @@ def parser(prog: str = "lawlean-cli export") -> argparse.ArgumentParser:
     ap.add_argument("--to", required=True, type=Path, help="export tree (lawlean-data checkout)")
     ap.add_argument("--law", action="append", default=[], help="law uid (repeatable, or comma separated)")
     ap.add_argument("--out-root", type=Path, default=ROOT.parent / "out", help="where run_ids are looked up")
+    ap.add_argument("--sym-units", type=Path,
+                    help="units.jsonl the sym run was made from; articles whose text hash differs are left out")
     return ap
 
 
@@ -50,7 +52,7 @@ def main(argv: list[str] | None = None) -> int:
                   file=sys.stderr)
         selected = [u for item in a.law for u in item.split(",") if u]
         doc = export(a.to, roles, selected or None, commit, log=lambda m: print(m, file=sys.stderr, flush=True),
-                     publish=True)
+                     publish=True, sym_units=a.sym_units)
     except ExportError as e:
         print(f"export failed: {e}", file=sys.stderr)
         return 1
