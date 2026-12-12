@@ -286,3 +286,20 @@ def test_map_recheck_passes_judge_workers(tmp_path, monkeypatch):
               "--recheck", "--judge-workers", "10"])
     (cmd,) = calls
     assert cmd[cmd.index("--judge-workers") + 1] == "10"
+
+
+def test_rounds_beyond_the_default_retries(tmp_path):
+    """A run with more retry rounds than 13's default: the replay must keep predicting retry lists (the retry
+    without an article id in round 3 can only be placed that way)."""
+    out, rd, cfg, plan = setup(tmp_path)
+    write_batch(rd / "batches", "msgbatch_0",
+                [line(f"r0_{i}", answer(k, good=i not in (2, 4))) for i, k in enumerate(plan)])
+    for rnd in (1, 2):
+        write_batch(rd / "batches", f"msgbatch_{rnd}", [line(f"r{rnd}_0", answer(plan[2], good=False)),
+                                                        line(f"r{rnd}_1", answer(plan[4], good=False))])
+    write_batch(rd / "batches", "msgbatch_3",
+                [line("r3_0", answer(plan[2], src=False)), line("r3_1", answer(plan[4]))])
+    od = recover.recover(rd / "batches", rd, out, [cfg])["t"]
+    assert "mapping rate: **12/12 (100.0%)**" in (rd / "recover_report.md").read_text(encoding="utf-8")
+    st = json.loads((od / "batch_state.json").read_text(encoding="utf-8"))
+    assert [st["rounds"][3]["items"][c]["key"] for c in ("r3_0", "r3_1")] == [plan[2], plan[4]]
