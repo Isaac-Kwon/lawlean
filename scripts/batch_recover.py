@@ -5,7 +5,7 @@ ANTHROPIC_API_KEY. Results can be downloaded for 29 days after a batch was creat
   python scripts/batch_recover.py list [--since 2026-12-09] [--json]
   python scripts/batch_recover.py fetch-all [--since …] [--workers N]   # → out/runs/<id>-batch-recover-xxxx/batches/
   python scripts/batch_recover.py plan --out PIPELINE_OUT         # regenerate the plans only (no key)
-  python scripts/batch_recover.py map --out PIPELINE_OUT [--recheck]   # custom_id → article (no key)
+  python scripts/batch_recover.py map --out PIPELINE_OUT [--recheck [--judge-workers N]]   # custom_id → article (no key)
 
 fetch-all downloads N batches at a time (default 4). Ctrl-C: 1st = start no new download, 2nd = abort the running
 ones; rerun to resume. It exits 1 if a batch failed, 130 if interrupted.
@@ -139,7 +139,7 @@ def cmd_map(a) -> None:
             if c.name not in done:
                 continue
             cmd = [sys.executable, str(ROOT / "scripts" / "13_sym_run.py"), "--out", str(a.out),
-                   "--run-dir", str(done[c.name]), "--recheck", *c.flags()]
+                   "--run-dir", str(done[c.name]), "--recheck", "--judge-workers", str(a.judge_workers), *c.flags()]
             seeds = [str(done[s].resolve()) for s in c.seed_from.split(",") if s in done]
             if seeds:
                 cmd += ["--seed-from", ",".join(seeds)]
@@ -183,6 +183,7 @@ def main(argv: list[str] | None = None) -> None:
     sub.add_parser("plan", parents=[common, src]).set_defaults(fn=cmd_plan)
     p = sub.add_parser("map", parents=[common, src])
     p.add_argument("--recheck", action="store_true", help="validate with 13_sym_run.py --recheck")
+    p.add_argument("--judge-workers", type=int, default=0, help="--recheck processes (0 = CPU count)")
     p.set_defaults(fn=cmd_map)
     a = ap.parse_args(argv)
     a.fn(a)

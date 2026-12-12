@@ -248,55 +248,14 @@ def gold_scores(gold: dict, accepted_rows: list[dict], ax: dict | None = None) -
             "tgt_class": tc / max(1, has_t), "obj_class": oc / max(1, has_o), "tgt_n": has_t, "obj_n": has_o}
 
 
-def recheck(a, od: Path, store: Store, state: dict, group_of, base_vocab: list, done: set, ans_p: Path,
-            context=None) -> None:
+def recheck(a, od: Path, store: Store, state: dict, group_of, base_vocab: list, ans_p: Path, context=None) -> None:
     """Re-validate the last answer of every article that ended failed, with the current parser (autofix);
-    passing ones are appended as accepted rows (try = "recheck"). No LLM."""
-    rows = [json.loads(ln) for ln in ans_p.open(encoding="utf-8")]
-    last = {}
-    for r in rows:
-        if r.get("answer") is not None:
-            last[r["key"]] = r
-    okk = {r["key"] for r in rows if r.get("ok")}
-    cand = [r for k, r in last.items() if k not in okk]
-    n_ok = 0
-    arts: dict = {}
-    with ans_p.open("a", encoding="utf-8") as fh:
-        for r in cand:
-            law, key = r["law"], r["key"]
-            if law not in arts:
-                arts[law] = dict(store.articles(law))
-            art = arts[law].get(key)
-            if not art:
-                continue
-            sl = slots_mod.article_slots(store.base(law), art)
-            st = state[group_of(law)]
-            ans = r["answer"]
-            known = {v["name"] for v in st["vocab"]}
-            ans["vocab"] = [v for v in ans.get("vocab") or [] if isinstance(v, dict) and v.get("name") not in known]
-            text = art.get("text", "") + json.dumps(art.get("children", []), ensure_ascii=False)
-            used_base = [b for b in lexicon_for(st["vocab"], base_vocab, text) if b.get("_base") and b["name"] not in known]
-            vocab_now = st["vocab"] + [{k: v for k, v in b.items() if not k.startswith("_")} for b in used_base]
-            try:
-                ctx_ = context(key, law, art) if context else None
-                errs = ctx_.resolve(ans) if ctx_ else []
-                if not errs:
-                    doc, errs = trial.check(ans, key, sl, vocab_now, law, {"norms": st["norms"],
-                                            "sanctions": st["sanctions"], "deemings": st["deemings"]}, require_axes=False)
-            except Exception as e:  # noqa: BLE001
-                errs = [repr(e)]
-            if errs:
-                continue
-            ns, nd = len(st["sanctions"]), len(st["deemings"])
-            part = {"vocab": [{k: v for k, v in b.items() if not k.startswith("_")} for b in used_base
-                              if b["name"] in json.dumps(ans, ensure_ascii=False)] + doc["_new_vocab"],
-                    "norms": doc["_norms"], "sanctions": doc["sanctions"][ns:], "deemings": doc["deemings"][nd:]}
-            for f in ("vocab", "norms", "sanctions", "deemings"):
-                st[f] += part[f]
-            fh.write(json.dumps({"key": key, "law": law, "group": r.get("group"), "try": "recheck", "ok": True, "errors": [],
-                                 "answer": ans, "part": part, "final": True}, ensure_ascii=False) + "\n")
-            n_ok += 1
-    print(f"재검사: 실패 조문 {len(cand)}개 중 {n_ok}개 통과 → {ans_p} 에 추가 (tgt/obj 는 14_sym_axes.py 로 보충)")
+    passing ones are appended as accepted rows (try = "recheck"). No LLM. Law groups run in parallel
+    (--judge-workers); see lawlean/llmops/recheck.py."""
+    from lawlean.llmops import recheck as recheck_mod
+    n_cand, n_ok = recheck_mod.run(sys.modules[__name__], store, state, group_of, base_vocab, ans_p,
+                                   workers=a.prep_procs, context=context, say=lambda m: log.say(1, m))
+    print(f"재검사: 실패 조문 {n_cand}개 중 {n_ok}개 통과 → {ans_p} 에 추가 (tgt/obj 는 14_sym_axes.py 로 보충)")
 
 
 # ---------------------------------------------------------------- Anthropic Message Batches
@@ -747,8 +706,9 @@ def main() -> None:
                     help="cited: 법령마다 피인용 상위 조문 / all: 고른 법령의 모든 조문 (피인용 많은 법령·조문 먼저)")
     ap.add_argument("--batch-chunk", type=int, default=2000,
                     help="배치 하나에 넣을 요청 수 (준비되는 대로 이만큼씩 바로 업로드; 기본 2000)")
-    ap.add_argument("--prep-procs", type=int, default=0,
-                    help="배치 요청을 만드는 프로세스 수 (기본 0 = CPU 코어 수, fork 가능한 OS에서)")
+    ap.add_argument("--prep-procs", "--judge-workers", type=int, default=0,
+                    help="배치 요청 준비·답 검사·--recheck 프로세스 수 (0 = CPU 코어 수). 배치 쪽은 fork 가능한 OS에서만 병렬, "
+                         "--recheck 는 Windows 에서도 병렬")
     ap.add_argument("--workers", type=int, help="동시 요청 수"+" (기본: --backends JSON 의 workers, 없으면 8)")
     ap.add_argument("--retries", type=int, default=2)
     ap.add_argument("--think", choices=["on", "off"], default="off")
@@ -895,7 +855,7 @@ def main() -> None:
 
             def recheck_ctx(key, law, art):
                 return assembly.Context(tc, law, parent.get(law, ""), key, art)
-        recheck(a, od, store, state, group_of, base_vocab, done, ans_p, recheck_ctx)
+        recheck(a, od, store, state, group_of, base_vocab, ans_p, recheck_ctx)
     todo = [] if a.recheck else [(k, law, g) for k, law, g in plan if k not in done]
     if a.only_failed:
         started = {json.loads(ln)["key"] for ln in ans_p.open(encoding="utf-8")} if ans_p.exists() else set()
@@ -1086,7 +1046,8 @@ def main() -> None:
                 return "ok"
         return "fail"
 
-    store._load_graph()   # noqa: SLF001 — load once before the threads (lazy load is not thread-safe)
+    if not a.recheck:     # --recheck asks nothing, so it needs no graph (--candidates loads it itself)
+        store._load_graph()   # noqa: SLF001 — load once before the threads (lazy load is not thread-safe)
     log.say(1, f"모델 {client.model}, 동시 {a.workers}, 남은 조문 {len(todo)}")
     if getattr(client, "capacity", 0) and client.capacity < a.workers:
         log.say(1, f"주의: 엔드포인트 max_concurrency 합 {client.capacity} < workers {a.workers} → 동시 요청은 {client.capacity}개까지만")
