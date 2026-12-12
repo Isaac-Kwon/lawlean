@@ -19,3 +19,5 @@ Formalizing all of the statutes may never be finished. The target is still usefu
 ## Not an error finder
 
 The pipeline reports places that look inconsistent: a reference to a deleted article, a delegation with no matching rule, two definitions that disagree. These are **review candidates**, not errors. A statute may leave room for discretion on purpose, a provision may be read in a way the rules here do not capture, and the formalization itself may be wrong. Deciding what a candidate means is work for a person, and finally for the institutions that interpret the law.
+
+How far the results can be trusted is discussed in [evaluation.md](evaluation.md).
