@@ -335,7 +335,10 @@ def leaderboard(runs_dir: Path) -> str:
     for (task, *_), r in sorted(latest.items()):
         by[task].append(r)
     out = ["# Leaderboard", "", "Gold: lawlean gold (81 articles, machine-labelled, not reviewed by a person). "
-           "Findings are review candidates, not errors.", ""]
+           "Findings are review candidates, not errors.", "",
+           "sym rates (answered, valid, gate, lean ok) are over every article of the set, so an unanswered article counts "
+           "against them; the gold columns cover answered articles only. In rows marked as an older prompt, 0.000 can "
+           "mean the prompt did not ask for that field.", ""]
     if by["sym"]:
         out += _table("sym", [("n", "n_articles"), ("answered", "answered"), ("valid", "valid"),
                               ("gate pass", "gate.pass"), ("gate fail", "gate.fail"), ("lean ok", "lean.compile_ok"),
