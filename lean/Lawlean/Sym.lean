@@ -26,6 +26,12 @@ opaque «상대방» : World → Entity → Entity → Prop   -- 상대방 e y :
 opaque «대상» : World → Entity → Entity → Prop     -- 대상 e o : e 가 o 에 대해 행해진다 (처리·수집되는 정보 등)
 opaque «내용» : World → Entity → Entity → Prop     -- 내용 e c : e 가 전하는 내용 (알리는 사항)
 
+/-! ASCII aliases of the roles, used by the `pure` Lean version (lawlean/leangen/emit.py) -/
+abbrev Actor := «행위자»
+abbrev Recipient := «상대방»
+abbrev Object := «대상»
+abbrev Content := «내용»
+
 /-! ## open texture with arity (Core.OT only has 1-place) -/
 opaque evaluative2 (phrase : String) (at_ : Uid) : World → Entity → Entity → Prop
 /-- days between two events (from the facts) -/
