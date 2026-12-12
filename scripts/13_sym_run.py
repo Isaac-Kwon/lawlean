@@ -49,6 +49,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from lawlean import log  # noqa: E402
 from lawlean import interrupt, runlog  # noqa: E402
+from lawlean.llmops.policy import batch_upload_workers  # noqa: E402
 from lawlean import slots as slots_mod  # noqa: E402
 from lawlean.decompose import decompose  # noqa: E402
 from lawlean.store import Store  # noqa: E402
@@ -405,7 +406,7 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
         log.say(1, f"배치 {rnd}회차: {len(jobs):,}건 준비 시작 (" + (f"프로세스 {procs}개" if ctx else "단일 프로세스") +
                    f"), {a.batch_chunk:,}건 또는 180 MB마다 바로 업로드")
         slock = threading.Lock()
-        up = ThreadPoolExecutor(max_workers=2)
+        up = ThreadPoolExecutor(max_workers=batch_upload_workers("anthropic", True, a.upload_workers))
         futs = []
         stats = {"up": 0, "built": 0, "empty": 0}
 
@@ -672,6 +673,7 @@ def main() -> None:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--name", help="출력 디렉터리 별칭 (있으면 이어서). 없으면 새 시각 디렉터리 out/sym_run/YYYYMMDD_HHMMSS")
     ap.add_argument("--run-dir", type=Path, help="출력 디렉터리를 직접 지정 (OUT/sym_run/<name> 대신; batch_recover 용)")
+    ap.add_argument("--upload-workers", type=int, help="배치 업로드 동시 수 (Anthropic 은 항상 1)")
     ap.add_argument("--resume", action="store_true", help="가장 최근 실행을 이어서 (= --name latest)")
     ap.add_argument("--retry-failed", action="store_true", help="이어서 할 때 실패로 끝난 조문도 다시 (계획 순서대로, 새 조문과 함께)")
     ap.add_argument("--only-failed", action="store_true", help="실패로 끝난 조문만 다시 돌리고 멈춤")
