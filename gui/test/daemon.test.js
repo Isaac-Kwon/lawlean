@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { after, before, test } from "node:test";
-import { attach, daemonCommand, findWorkspace, outDir, probe, readDaemonFile } from "../src/daemon.js";
+import { attach, cmdLine, daemonCommand, findWorkspace, outDir, probe, readDaemonFile } from "../src/daemon.js";
 
 let ws, server, port;
 
@@ -52,4 +52,9 @@ test("builds the daemon command", () => {
   assert.deepEqual(daemonCommand(ws, {}, "linux"), ["lawleand"]);
   assert.deepEqual(daemonCommand(ws, { LAWLEAN_DAEMON_CMD: '["py","-m","lawlean.daemon"]' }), ["py", "-m", "lawlean.daemon"]);
   assert.throws(() => daemonCommand(ws, { LAWLEAN_DAEMON_CMD: '"lawleand"' }));
+});
+
+test("quotes the Windows command line and refuses what cmd.exe would expand", () => {
+  assert.equal(cmdLine(["C:\\a b\\lawleand.exe"], "C:\\o\\d.log"), '/d /s /c ""C:\\a b\\lawleand.exe" >> "C:\\o\\d.log" 2>&1"');
+  assert.throws(() => cmdLine(["%PATH%"], "x"), /cannot pass/);
 });

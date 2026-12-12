@@ -76,25 +76,51 @@ export function daemonCommand(workspace, env = process.env, platform = process.p
   return [venv ?? "lawleand"];
 }
 
-/** Starts the daemon detached, so closing the GUI neither kills it nor breaks its output. */
-export function startDaemon(workspace, out, env = process.env) {
+/**
+ * The cmd.exe command line that runs argv with output appended to the log. Quoted words only, so a value with a
+ * quote or a percent sign is refused.
+ */
+export function cmdLine(argv, log) {
+  const quote = (a) => {
+    if (/["%\r\n]/.test(a)) throw new Error(`cannot pass to cmd.exe: ${a}`);
+    return `"${a}"`;
+  };
+  return `/d /s /c "${argv.map(quote).join(" ")} >> ${quote(log)} 2>&1"`;
+}
+
+/**
+ * Starts the daemon detached, so closing the GUI neither kills it nor breaks its output.
+ *
+ * On Windows a child of the Electron main process inherits its handles and keeps the GUI process from ending, so
+ * the daemon is started through Start-Process, which passes no handles on; cmd.exe redirects the output.
+ */
+export function startDaemon(workspace, out, env = process.env, platform = process.platform) {
   const logs = join(out, "logs");
   mkdirSync(logs, { recursive: true });
-  const log = openSync(join(logs, "daemon.log"), "a");
-  const [command, ...args] = daemonCommand(workspace, env);
-  try {
-    const child = spawn(command, args, {
-      cwd: workspace, detached: true, windowsHide: true, stdio: ["ignore", log, log],
-      env: { ...env, LAWLEAN_WORKSPACE: workspace, PYTHONUTF8: "1", PYTHONIOENCODING: "utf-8" },
-    });
-    let failed = null;
+  const logFile = join(logs, "daemon.log");
+  const argv = daemonCommand(workspace, env, platform);
+  const childEnv = { ...env, LAWLEAN_WORKSPACE: workspace, PYTHONUTF8: "1", PYTHONIOENCODING: "utf-8" };
+  let failed = null;
+  const watch = (child) => {
     child.on("error", (e) => (failed = e.message));
-    child.on("exit", (code) => (failed = `exited with code ${code}`));
+    child.on("exit", (code) => code !== 0 && (failed = `exited with code ${code}`));
     child.unref();
-    return { failure: () => failed };
-  } finally {
-    closeSync(log);
+  };
+  if (platform === "win32") {
+    watch(spawn("powershell.exe", [
+      "-NoProfile", "-NonInteractive", "-Command",
+      "Start-Process -WindowStyle Hidden -FilePath $env:ComSpec -ArgumentList $env:LAWLEAN_SPAWN",
+    ], { cwd: workspace, windowsHide: true, stdio: "ignore", env: { ...childEnv, LAWLEAN_SPAWN: cmdLine(argv, logFile) } }));
+  } else {
+    const log = openSync(logFile, "a");
+    try {
+      const [command, ...args] = argv;
+      watch(spawn(command, args, { cwd: workspace, detached: true, stdio: ["ignore", log, log], env: childEnv }));
+    } finally {
+      closeSync(log);
+    }
   }
+  return { failure: () => failed };
 }
 
 /** The port of the workspace's daemon, starting one when none answers. */
