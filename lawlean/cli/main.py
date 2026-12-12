@@ -6,8 +6,9 @@ import importlib
 import json
 import sys
 from importlib import metadata
+from pathlib import Path
 
-from lawlean.platform import config, executor, pins, presets, runs, stages
+from lawlean.platform import config, executor, legacy, pins, presets, runs, stages
 
 
 def version() -> str:
@@ -166,6 +167,15 @@ def cmd_config(cfg, a) -> int:
     return 0
 
 
+def cmd_legacy_import(cfg, a) -> int:
+    say = lambda line: print(line, file=sys.stderr)  # noqa: E731
+    run = legacy.import_pipeline_out(cfg, a.source, say=say)
+    print(run.id)
+    for r in legacy.import_q1(cfg, say=say):
+        print(r.id)
+    return 0
+
+
 def export_hook(argv: list[str]) -> int:
     """`lawlean-cli export …` is implemented by lawlean.export.cli (main(argv) -> int) when present."""
     try:
@@ -227,6 +237,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--description", default="")
     p.set_defaults(func=cmd_presets_save)
     s.add_parser("ls").set_defaults(func=cmd_presets_ls)
+
+    s = sub.add_parser("legacy", help="register pre-contract output").add_subparsers(dest="sub", required=True)
+    p = s.add_parser("import", help="reference lawlean/out and the wave-1 q1 runs; nothing is moved")
+    p.add_argument("--source", type=Path, help="default: <workspace>/lawlean/out")
+    p.set_defaults(func=cmd_legacy_import)
 
     sub.add_parser("config", help="show the effective configuration").set_defaults(func=cmd_config)
     sub.add_parser("export", help="publish data (lawlean.export.cli)")
