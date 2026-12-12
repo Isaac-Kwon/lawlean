@@ -9,7 +9,10 @@ claims  theorems generated from the *original* document (what each norm and sanc
 suite   the hand-written claims of this law (lean/Lawlean/Validation and the document's `checks`). The mutant is
         caught when a must-pass breaks or a must-fail now proves. This measures how strong those claims are.
 
-  python -m lawlean.leangen.mutants --sym sym/examples/L011357.sym.json [--limit 30] [-j 4] [--out DIR]
+  python -m lawlean.leangen.mutants --sym sym/examples/L011357.sym.json [--limit 30] [-j 4] [--out DIR] [--autofix]
+
+--autofix: for documents assembled from LLM answers (scripts/dev/sym_lean_batch.py doc), which 13_sym_run emits
+with the emitter's mechanical repairs.
 """
 from __future__ import annotations
 
@@ -20,10 +23,11 @@ import re
 import subprocess
 import sys
 import tempfile
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from lawlean.lean.symir import Emitter, Parser, to_lean
+from lawlean.lean.symir import Emitter, Parser, part_ident, to_lean, var_ident
 
 from .header import ROOT
 
@@ -40,7 +44,7 @@ def unparse(n) -> str:
     if k == "¬":
         return f"¬ {unparse(n[1])}"
     if k in ("∧", "∨"):
-        return "(" + f" {k} ".join(unparse(x) for x in n[1]) + ")"
+        return "(" + f" {k} ".join(unparse(x) for x in n[1] if x[0] != "fix") + ")"
     if k in ("→", "↔"):
         return f"({unparse(n[1])} {k} {unparse(n[2])})"
     if k in ("∀", "∃"):
@@ -59,7 +63,7 @@ def drops(tree, negated_only: bool):
     `¬ …` operands of a conjunction (condition-level provisos)."""
     k = tree[0]
     if k in ("∧", "∨"):
-        xs = tree[1]
+        xs = [x for x in tree[1] if x[0] != "fix"]     # parser's repair marker, not an operand
         for j, x in enumerate(xs):
             if (negated_only and k == "∧" and x[0] == "¬") or not negated_only:
                 rest = xs[:j] + xs[j + 1:]
@@ -82,7 +86,11 @@ def candidates(doc: dict) -> dict[str, list[tuple]]:
     """operator → [(section, index, field, new value, description)] in document order."""
     out = {op: [] for op in OPERATORS}
     unary = [v["name"] for v in doc["vocab"] if v["arity"] == 1 and v["kind"] in ("prim", "def", "delegated", "ext")]
-    parties = [p for p in ("공공기관", "개인정보처리자", "보호위원회위원") if p in unary] or unary[:2]
+    parties = [p for p in ("공공기관", "개인정보처리자", "보호위원회위원") if p in unary]
+    if not parties:        # other laws: the predicates most often used as the whole subject
+        whole = Counter(m.group(1) for x in (doc.get("norms") or []) + (doc.get("sanctions") or [])
+                        if (m := re.fullmatch(r"\s*([^\s()]+)\(\w+\)\s*", x.get("subject") or "")))
+        parties = [p for p, _ in whole.most_common() if p in unary][:2] or unary[:2]
     for section in ("norms", "sanctions"):
         for i, x in enumerate(doc.get(section) or []):
             if section == "norms":
@@ -99,6 +107,8 @@ def candidates(doc: dict) -> dict[str, list[tuple]]:
                 if f != "subject":
                     out["operand"] += [(section, i, f, unparse(t), f"{f}: {d}")
                                        for d, t in drops(tree, False) if d not in neg]
+            if section == "norms" and not x["vars"]:
+                continue
             var = x["vars"][0] if section == "norms" else "x"
             current = x.get("subject", "")
             for p in parties:
@@ -135,17 +145,18 @@ def mutants(doc: dict, limit: int = 30) -> list[dict]:
     return out
 
 
-def claims(doc: dict) -> list[tuple[str, str]]:
+def claims(doc: dict, autofix: bool = False) -> list[tuple[str, str]]:
     """(name, Lean theorem) statements of what the original document says, one or two per norm / sanction."""
-    em = Emitter(doc)
+    em = Emitter(doc, allow_dangling=autofix, autofix=autofix)
 
     def f(text, variables):
-        return em.f(Parser(text).parse(), set(variables)) if text else None
+        return em.formula(text, variables) if text else None
 
     out = []
     for n in doc.get("norms", []):
         name, vs = em.own(n), n["vars"]
-        xs, k = " ".join(vs), "(" + ", ".join(vs) + ")"
+        xs, k = " ".join(map(var_ident, vs)), "(" + ", ".join(map(var_ident, vs)) + ")"
+        binder = f"({xs} : Entity) " if vs else ""
         parts = [f(n["subject"], vs), f(n.get("cond"), vs) or "True", f"¬ {f(n.get('exempt'), vs) or 'False'}"]
         hyps, args = ["hs", "hc", "he"], "⟨hs, hc, he⟩"
         act = f(n["act"], vs)
@@ -166,16 +177,16 @@ def claims(doc: dict) -> list[tuple[str, str]]:
         parts += [p for _, p in extra]
         hyps += [h for h, _ in extra]
         head = f"Sym.NormB.{pred} {name} w {k}"
-        tag = name.replace(".", "_")
-        out.append((f"{tag}_holds", f"theorem claim_{tag}_holds (w : World) ({xs} : Entity) "
+        tag = re.sub(r"[«»]", "", name).replace(".", "_")
+        out.append((f"{tag}_holds", f"theorem {part_ident(f'claim_{tag}_holds')} (w : World) {binder}"
                     + " ".join(f"({h} : {p})" for h, p in zip(hyps, parts)) + f" :\n    {head} :=\n  {build}"))
-        out.append((f"{tag}_only", f"theorem claim_{tag}_only (w : World) ({xs} : Entity) (h : {head}) :\n    "
+        out.append((f"{tag}_only", f"theorem {part_ident(f'claim_{tag}_only')} (w : World) {binder}(h : {head}) :\n    "
                     + " ∧ ".join(parts) + f" :=\n  match h with | {split} => {back}"))
     for s in doc.get("sanctions", []):
         name = em.own(s)
-        tag = name.replace(".", "_")
+        tag = re.sub(r"[«»]", "", name).replace(".", "_")
         for field in ("subject", "trigger"):
-            out.append((f"{tag}_{field}", f"theorem claim_{tag}_{field} (w : World) (x : Entity) :\n    "
+            out.append((f"{tag}_{field}", f"theorem {part_ident(f'claim_{tag}_{field}')} (w : World) (x : Entity) :\n    "
                         f"{name}.{field} w x ↔ {f(s[field], ['x'])} :=\n  Iff.rfl"))
     return out
 
@@ -193,10 +204,10 @@ def suite_files(law: str) -> list[tuple[str, str, str]]:
     return out
 
 
-def assemble(doc: dict, stated: list, suite: list) -> tuple[str, list[tuple[str, str, int, int]]]:
+def assemble(doc: dict, stated: list, suite: list, autofix: bool = False) -> tuple[str, list[tuple[str, str, int, int]]]:
     """One Lean file: the module generated from `doc`, then every claim. Returns the text and the line range of
     each block as (group, name, first, last)."""
-    module, _ = to_lean(doc)
+    module, _ = to_lean(doc, allow_dangling=autofix, autofix=autofix)
     lines = module.rstrip("\n").split("\n")
     blocks, law = [], doc["law"]
     for j, line in enumerate(lines):
@@ -244,10 +255,11 @@ def judge(errs: list[int], blocks: list) -> dict:
             "ill_formed": any(not any(b[2] <= e <= b[3] for b in blocks) for e in errs)}
 
 
-def run_mutants(doc: dict, limit: int = 30, jobs: int = 4, timeout: int = 600, keep: Path | None = None):
+def run_mutants(doc: dict, limit: int = 30, jobs: int = 4, timeout: int = 600, keep: Path | None = None,
+                autofix: bool = False):
     """(baseline verdict on the original, one result per mutant)."""
     subprocess.run(["lake", "build", "Lawlean.Sym"], cwd=ROOT / "lean", check=True, capture_output=True)
-    stated, suite = claims(doc), suite_files(doc["law"])
+    stated, suite = claims(doc, autofix), suite_files(doc["law"])
     ms = mutants(doc, limit)
     with tempfile.TemporaryDirectory() as td:
         base = keep or Path(td)
@@ -255,7 +267,7 @@ def run_mutants(doc: dict, limit: int = 30, jobs: int = 4, timeout: int = 600, k
 
         def one(item):
             tag, d = item
-            text, blocks = assemble(d, stated, suite)
+            text, blocks = assemble(d, stated, suite, autofix)
             p = base / f"{tag}.lean"
             p.write_bytes(text.encode("utf-8"))
             return judge(error_lines(p, timeout), blocks)
@@ -297,12 +309,13 @@ def main(argv=None) -> int:
     ap.add_argument("--limit", type=int, default=30, help="mutants per law")
     ap.add_argument("-j", "--jobs", type=int, default=4)
     ap.add_argument("--out", help="run directory (default: out/runs/<run_id>)")
+    ap.add_argument("--autofix", action="store_true", help="batch documents: emit with the mechanical repairs")
     a = ap.parse_args(argv)
     run = Run("lean_mutants", a.out)
     laws, rows, bad = [], [], False
     for path in a.sym:
         doc = json.loads(Path(path).read_text(encoding="utf-8"))
-        base, results = run_mutants(doc, a.limit, a.jobs, keep=run.dir / "work" / doc["law"])
+        base, results = run_mutants(doc, a.limit, a.jobs, keep=run.dir / "work" / doc["law"], autofix=a.autofix)
         if base["claims_failed"] or base["suite_caught"] or base["ill_formed"]:
             print(f"{doc['law']}: the original does not pass its own claims: {base}", file=sys.stderr)
             bad = True
@@ -311,7 +324,7 @@ def main(argv=None) -> int:
     outputs = [(write_text(run.dir / "mutants.jsonl",
                            "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)), "mutants"),
                (write_text(run.dir / "report.md", report(laws)), "report")]
-    run.finish([Path(p) for p in a.sym], outputs, {"limit": a.limit},
+    run.finish([Path(p) for p in a.sym], outputs, {"limit": a.limit, "autofix": a.autofix},
                {"unit": "row", "total": len(rows), "ok": len(rows)})
     for law, _, results in laws:
         print(f"{law}: claims {rate(results, 'claims_failed')}, suite {rate(results, 'suite_caught')}")

@@ -163,7 +163,7 @@ def _collect_notes(doc: dict, em: Emitter, units: dict) -> _Notes:
               for s in doc.get("sanctions", [])]
     items += [("deemings", d, f"간주 «{d.get('as')}»") for d in doc.get("deemings", [])]
     for _, x, head in items:
-        name = em.own(x)
+        name = em.own(x).replace("«", "").replace("»", "")
         extra = [_one(x[k]) for k in ("note", "trigger_note") if x.get(k)]
         notes.add(name, full_id(x, em.law) if not x.get("src") else x["src"], head, extra, x["id"])
         for key, label in labels.items():
@@ -180,7 +180,9 @@ _DECL = re.compile(r"^(?:def|opaque|theorem) (\S+)")
 
 def _decl_name(line: str, term: dict[str, str]) -> str | None:
     m = _DECL.match(line)
-    return term.get(m[1], m[1]) if m else None
+    if not m:
+        return None
+    return term.get(m[1]) or ".".join(term.get(c, c) for c in m[1].split("."))
 
 
 def _annotate(korean: str, notes: _Notes) -> str:
@@ -188,7 +190,7 @@ def _annotate(korean: str, notes: _Notes) -> str:
     for line in korean.split("\n"):
         m = _DECL.match(line)
         if m:
-            cur = m[1].strip("«»")
+            cur = m[1].replace("«", "").replace("»", "")
             out += [MARK + t for t in notes.decl.get(cur, [])]
         elif not line.startswith(" "):
             cur = None
