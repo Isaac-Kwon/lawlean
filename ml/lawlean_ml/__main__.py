@@ -1,0 +1,99 @@
+"""python -m lawlean_ml triage|build|eval — see README.md."""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from collections import Counter
+from pathlib import Path
+
+from . import dataset, evaluate, load
+from .bridge import ir_schema
+from .triage import CHECKS
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def jsonl(path: Path) -> list[dict]:
+    with path.open(encoding="utf-8") as fh:
+        return [json.loads(ln) for ln in fh if ln.strip()]
+
+
+def collect(a) -> tuple[dict[str, dict], Counter]:
+    """Best example per article from a recovered run."""
+    arts, schema = load.Articles(a.lawlean_out), ir_schema()
+    best: dict[str, dict] = {}
+    c: Counter = Counter()
+    for answer, prov in load.answers(a.run, a.files, a.limit):
+        c["answers"] += 1
+        if answer is None:
+            c["unparsed"] += 1
+            continue
+        uid = load.named_article(answer)
+        found = arts.get(uid) if uid else None
+        if not found:
+            c["unmapped"] += 1
+            continue
+        try:
+            ex = dataset.example(uid, *found, answer, prov, schema)
+        except (KeyError, TypeError, AttributeError):
+            c["malformed"] += 1
+            continue
+        c["mapped"] += 1
+        if uid not in best or dataset.better(ex, best[uid]):
+            best[uid] = ex
+    return best, c
+
+
+def summary(best: dict, c: Counter) -> dict:
+    return {"counts": dict(c), "articles": len(best),
+            "gate": dict(Counter(e["gate"]["gate"] for e in best.values())),
+            "checks": {n: dict(Counter(e["gate"]["checks"][n]["status"] for e in best.values())) for n in CHECKS}}
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser(prog="lawlean_ml", description=__doc__)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    for name in ("triage", "build"):
+        p = sub.add_parser(name)
+        p.add_argument("--run", type=Path, required=True, help="recovery run directory (only batches/ is read)")
+        p.add_argument("--lawlean-out", type=Path, required=True, help="directory with laws.jsonl and parsed/")
+        p.add_argument("--files", type=int, default=0, help="first N batch files (0 = all)")
+        p.add_argument("--limit", type=int, default=0, help="at most N answers (0 = all)")
+        if name == "build":
+            p.add_argument("--to", type=Path, required=True, help="output directory, outside this repo")
+    p = sub.add_parser("eval")
+    p.add_argument("--reference", type=Path, required=True)
+    p.add_argument("--predictions", type=Path, required=True)
+    p.add_argument("--lawlean-out", type=Path, required=True)
+    a = ap.parse_args(argv)
+
+    if a.cmd == "eval":
+        arts = load.Articles(a.lawlean_out)
+        preds = {r["article"]: r.get("answer") for r in jsonl(a.predictions)}
+        result = evaluate.evaluate(jsonl(a.reference), preds, arts.get)
+    else:
+        if a.cmd == "build" and a.to.resolve().is_relative_to(ROOT):
+            sys.exit("datasets stay out of the repo: choose --to outside " + str(ROOT))
+        best, c = collect(a)
+        result = summary(best, c)
+        if a.cmd == "build":
+            a.to.mkdir(parents=True, exist_ok=True)
+            names = {}
+            for split in ("train", "dev", "test", "gold"):
+                p = a.to / f"{split}.jsonl"
+                rows = [best[k] for k in sorted(best) if best[k]["split"] == split and best[k]["gate"]["gate"] == "pass"]
+                p.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+                names[split] = {"file": p.name, "examples": len(rows), "sha256": load.sha256(p)}
+            man = a.run / "manifest.json"
+            (a.to / "dataset.json").write_text(json.dumps({
+                "schema": dataset.SCHEMA, "ir_schema": ir_schema(), "trainable": False,
+                "why_not_trainable": "IR schema not frozen", "run_id": a.run.name,
+                "run_manifest_sha256": load.sha256(man) if man.is_file() else None,
+                "params": {"files": a.files, "limit": a.limit}, "splits": names, "triage": result,
+            }, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(json.dumps(result, ensure_ascii=False, indent=1))
+
+
+if __name__ == "__main__":
+    main()
