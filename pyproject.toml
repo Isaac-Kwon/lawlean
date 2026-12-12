@@ -27,7 +27,7 @@ progress = ["tqdm"]
 dev = ["pytest"]
 
 [project.scripts]
-lawlean = "lawlean.cli.stubs:tui"
+lawlean = "lawlean.tui.app:main"
 lawlean-cli = "lawlean.cli.main:main"
 lawlean-gui = "lawlean.cli.stubs:gui"
 lawleand = "lawlean.daemon.main:main"
