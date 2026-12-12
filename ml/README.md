@@ -19,6 +19,15 @@ python -m pytest
 
 Only `batches/` of the run directory is read.
 
+## Compute profiles, experiment records, privacy guard
+
+- Hardware is named only by profile (`lawlean_ml/profiles.py`): a memory budget and capability flags. The mapping
+  from machines to profiles is a local file outside every repo; `profiles.example.toml` shows its shape.
+- Every experiment is one `lawlean-ml.experiment/v1` record (`lawlean_ml/experiment.py`): run ids with manifest
+  hashes, sym version, base model, hyperparameters, profile, library versions, scores.
+- `python -m lawlean_ml.privacy` (also a test) scans tracked files for user paths, emails, addresses and remote
+  URLs, plus a denylist kept outside the repo (`$LAWLEAN_ML_DENYLIST`).
+
 ## Coverage gate
 
 `lawlean_ml/triage.py` looks for omissions: norm slots, provisos ("다만"), items (호·목), sanctions, 준용 and

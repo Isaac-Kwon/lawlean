@@ -12,8 +12,8 @@ dependencies = []
 [project.optional-dependencies]
 test = ["pytest"]
 
-[tool.setuptools]
-packages = ["lawlean_ml"]
+[tool.setuptools.packages.find]
+include = ["lawlean_ml*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

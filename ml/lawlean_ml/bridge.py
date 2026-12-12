@@ -31,10 +31,25 @@ from lawlean.llm.claude import results_from_file  # noqa: E402
 from lawlean.llm.store import Store  # noqa: E402
 
 
+# sym/v1 = the sym grammar and prompt of lawlean commit 79968e2: sha256 of the files with LF line ends
+SYM_V1 = {
+    "lawlean/lean/symir.py": "06e8d65b64041b411ea55370a3faebf9bf7a6cee14e7df49b8847dc749ee7a5d",
+    "prompts/task_sym.md": "90ae4b3642293a2663e16e575448fa851e38f0c681e4ffae5e023a43aaedea44",
+    "prompts/schemas/ir.json": "7b6dfec2732325a510dd8c8beb07830f3662b340d38602d3ccf3a0e0e264ca6a",
+}
+
+
+def file_sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def ir_schema() -> dict:
-    """Identity of the IR the targets are written in. The schema is not frozen, so the prompt hash stands in."""
-    prompt = repo() / "prompts" / "task_sym.md"
-    return {"name": "sym", "frozen": False, "prompt_sha256": hashlib.sha256(prompt.read_bytes()).hexdigest()}
+    """Identity of the IR the targets are written in: the hashes of the three lawlean files that define it.
+    `drift` names those that differ from sym/v1; whether that makes a new version is the owner's call."""
+    files = {name: file_sha256(repo() / name) for name in SYM_V1}
+    return {"name": "sym", "version": "sym/v1", "files": files,
+            "drift": sorted(n for n in SYM_V1 if files[n] != SYM_V1[n]),
+            "prompt_sha256": files["prompts/task_sym.md"]}
 
 
 __all__ = ["make_uid", "article_slots", "Parser", "SymError", "results_from_file", "Store", "ir_schema", "repo"]
