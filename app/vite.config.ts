@@ -29,7 +29,8 @@ function localData(): Plugin {
       res.end("not found");
       return;
     }
-    res.setHeader("content-type", extname(file) === ".json" ? "application/json" : "text/plain; charset=utf-8");
+    const type = { ".json": "application/json", ".gz": "application/gzip" }[extname(file)] ?? "text/plain; charset=utf-8";
+    res.setHeader("content-type", type);
     createReadStream(file).pipe(res);
   };
   return {

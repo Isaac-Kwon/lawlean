@@ -3,6 +3,7 @@ import { AsyncDuckDB, VoidLogger, type AsyncDuckDBConnection } from "@duckdb/duc
 import workerUrl from "@duckdb/duckdb-wasm/dist/duckdb-browser-eh.worker.js?url";
 import wasmUrl from "@duckdb/duckdb-wasm/dist/duckdb-eh.wasm?url";
 import { DataSourceError, type LoadProgress, type StatsQuery, type StatsResult } from "./contract";
+import { gunzip } from "./gzip";
 
 type Progress = (p: LoadProgress) => void;
 
@@ -22,15 +23,18 @@ interface Engine {
 
 const engines = new Map<string, Promise<Engine>>();
 
-async function listing(baseUrl: string): Promise<Table[]> {
-  const res = await fetch(baseUrl + "parquet/tables.json");
+// In a packed tree the listing and the tables are stored as `<path>.gz` (gzip.ts).
+const stored = (path: string, packed: boolean) => (packed ? path + ".gz" : path);
+
+async function listing(baseUrl: string, packed: boolean): Promise<Table[]> {
+  const res = await fetch(baseUrl + stored("parquet/tables.json", packed));
   if (res.status === 404) throw new DataSourceError("unsupported", "this data tree has no query tables (parquet/tables.json)");
   if (!res.ok) throw new DataSourceError("network", `parquet/tables.json: HTTP ${res.status}`);
-  return (await res.json()) as Table[];
+  return JSON.parse(new TextDecoder().decode(await gunzip(new Uint8Array(await res.arrayBuffer())))) as Table[];
 }
 
-async function start(baseUrl: string, onProgress?: Progress): Promise<Engine> {
-  const tables = await listing(baseUrl);
+async function start(baseUrl: string, packed: boolean, onProgress?: Progress): Promise<Engine> {
+  const tables = await listing(baseUrl, packed);
   const db = new AsyncDuckDB(new VoidLogger(), new Worker(workerUrl));
   await db.instantiate(new URL(wasmUrl, document.baseURI).href, null, (p) =>
     onProgress?.({ loadedBytes: p.bytesLoaded, totalBytes: p.bytesTotal || null, label: "query engine" }));
@@ -56,7 +60,7 @@ async function download(url: string, onBytes: (n: number) => void): Promise<Uint
 }
 
 /** Downloads the tables the statement names and makes them views of the same name. */
-async function load(engine: Engine, baseUrl: string, sql: string, onProgress?: Progress): Promise<void> {
+async function load(engine: Engine, baseUrl: string, packed: boolean, sql: string, onProgress?: Progress): Promise<void> {
   const wanted = engine.tables.filter((t) => new RegExp(`\\b${t.table}\\b`, "i").test(sql));
   const missing = wanted.filter((t) => !engine.loaded.has(t.table));
   const totalBytes = missing.reduce((n, t) => n + t.bytes, 0);
@@ -66,10 +70,12 @@ async function load(engine: Engine, baseUrl: string, sql: string, onProgress?: P
     const job = (async () => {
       const names: string[] = [];
       for (const [i, file] of t.files.entries()) {
-        const bytes = await download(baseUrl + file, (n) => {
+        const got = await download(baseUrl + stored(file, packed), (n) => {
           loadedBytes += n;
-          onProgress?.({ loadedBytes, totalBytes, label: t.table });
+          // The listing gives unpacked sizes, so a packed download has no known total.
+          onProgress?.({ loadedBytes, totalBytes: packed ? null : totalBytes, label: t.table });
         });
+        const bytes = await gunzip(got);
         const name = `${t.table}.${i}.parquet`;
         await engine.db.registerFileBuffer(name, bytes);
         names.push(name);
@@ -89,15 +95,15 @@ function plain(value: unknown, type: string): unknown {
   return typeof value === "object" ? String(value) : value;
 }
 
-export async function runQuery(baseUrl: string, q: StatsQuery, onProgress?: Progress): Promise<StatsResult> {
+export async function runQuery(baseUrl: string, q: StatsQuery, onProgress?: Progress, packed = false): Promise<StatsResult> {
   let starting = engines.get(baseUrl);
   if (!starting) {
-    starting = start(baseUrl, onProgress);
+    starting = start(baseUrl, packed, onProgress);
     engines.set(baseUrl, starting);
     starting.catch(() => engines.delete(baseUrl));
   }
   const engine = await starting;
-  await load(engine, baseUrl, q.sql, onProgress);
+  await load(engine, baseUrl, packed, q.sql, onProgress);
   const begin = performance.now();
   const limit = q.limit ?? 1000;
   try {

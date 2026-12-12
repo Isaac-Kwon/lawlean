@@ -24,5 +24,7 @@ test("every item names its origin and opens its chain", async ({ page }) => {
   await expect(decl.getByTestId("prov")).toHaveText(["Code: Rules", "Content: Model: example"]);
 
   await page.goto("./#/law/L011357");
+  await expect(page.getByTestId("law-origins")).toHaveCount(0);
+  await page.getByText("How each part was made", { exact: true }).click();
   await expect(page.getByTestId("law-origins")).toContainText("Norms");
 });

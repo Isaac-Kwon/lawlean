@@ -20,8 +20,8 @@ test("the notice tops every page, in both languages and on a narrow screen", asy
   for (const hash of ["./", "./#/law/L011357", "./#/u/L011357.A15", "./#/words", "./#/precedents"]) {
     await page.goto(hash);
     await expect(page.getByTestId("disclaimer")).toBeInViewport();
-    // The fixtures are no repository: the code commit is named, without a time.
-    await expect(page.getByTestId("data-version")).toContainText("Code commit that built the data: 0000000 · time not recorded");
+    // The fixtures are no repository: the code commit is shown, without a label or a time.
+    await expect(page.getByTestId("data-version")).toHaveText(/^\s*0000000 · time not recorded\s*$/);
     const [notice, header] = [await page.getByTestId("disclaimer").boundingBox(), await page.locator("#app > header").boundingBox()];
     expect(notice!.y).toBe(0);
     expect(header!.y).toBeGreaterThanOrEqual(notice!.height - 1);
@@ -29,7 +29,9 @@ test("the notice tops every page, in both languages and on a narrow screen", asy
     expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
   }
   await page.getByLabel("Language").selectOption("ko");
-  await expect(page.getByTestId("disclaimer")).toContainText("분석이 완료된 자료가 아닙니다. 본 자료는 법적 해석을 대신하지 않습니다.");
+  await expect(page.getByTestId("disclaimer")).toContainText("분석이 완료된 자료가 아닙니다. 부정확한 부분이 다수 있습니다. 본 자료는 법적 해석을 대신하지 않습니다.");
+  await expect(page.getByTestId("disclaimer")).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
 test("the data version comes from version.json at run time", async ({ page }) => {
@@ -38,4 +40,24 @@ test("the data version comes from version.json at run time", async ({ page }) =>
   await page.goto("./");
   await expect(page.getByTestId("data-version")).toHaveText(/Data version:\s*0123456 · 2026-12-12 23:16 UTC/);
   await expect(page.getByTestId("data-version").locator("code")).toHaveAttribute("title", commit);
+});
+
+test("the header links the project site and the source, in every theme, language and width", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto("./");
+  const site = page.locator('#app > header a[href="https://lawlean.isaack.dev"]');
+  const code = page.locator('#app > header a[href="https://github.com/Isaac-Kwon/lawlean"]');
+  for (const theme of ["system", "console", "modern", "mono"]) {
+    await page.getByLabel("Theme").selectOption(theme);
+    for (const link of [site, code]) {
+      await expect(link).toBeInViewport({ ratio: 1 });
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    }
+  }
+  await expect(site).toHaveAccessibleName("Project site");
+  await expect(code).toHaveAccessibleName("Source code on GitHub");
+  await page.getByLabel("Language").selectOption("ko");
+  await expect(site).toHaveAccessibleName("프로젝트 사이트");
+  await expect(code).toHaveAccessibleName("GitHub 소스 코드");
 });

@@ -21,6 +21,9 @@
   import WordsView from "./views/WordsView.svelte";
 
   const source = createSource();
+  // Line drawings: a globe and code brackets.
+  const SITE_ICON = "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18ZM3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18";
+  const SOURCE_ICON = "M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16";
   let query = $state("");
   let box: HTMLInputElement;
   function search(e: SubmitEvent) {
@@ -58,7 +61,7 @@
 <!-- On every page and above the header; it cannot be dismissed. The sign and the words carry it, not the colour. -->
 <div class="disclaimer" role="note" data-testid="disclaimer">
   <span class="sign" aria-hidden="true">!</span>
-  <p>{t("This analysis is not complete. This material does not replace legal interpretation.")}</p>
+  <p>{t("This analysis is not complete. It contains many inaccuracies. This material does not replace legal interpretation.")}</p>
   {#if hasData}<DataVersion {source} />{/if}
 </div>
 
@@ -93,6 +96,14 @@
       <option value="ko">한국어</option>
     </select>
   </label>
+  <!-- In the desktop app the shell opens these in the default browser (its window-open handler). -->
+  <span class="external">
+    {#each [["https://lawlean.isaack.dev", "Project site", SITE_ICON], ["https://github.com/Isaac-Kwon/lawlean", "Source code on GitHub", SOURCE_ICON]] as const as [href, name, path] (href)}
+      <a {href} target="_blank" rel="noopener noreferrer" aria-label={t(name)} title={t(name)}>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d={path} /></svg>
+      </a>
+    {/each}
+  </span>
 </header>
 
 <main>
@@ -158,12 +169,17 @@
   form { flex: 1; display: flex; justify-content: flex-end; min-width: 12rem; }
   form input { width: min(100%, 26rem); }
   select { font-size: var(--fs-sm); }
+  .external { display: flex; gap: var(--sp-1); }
+  .external a { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius); }
+  .external a:hover { background: color-mix(in srgb, var(--bar-text) 15%, transparent); }
+  .external svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   main { position: relative; flex: 1; min-height: 0; overflow: auto; }
   @media (max-width: 640px) {
     header { padding: var(--sp-1) var(--sp-3); }
     nav { order: 2; width: 100%; }
     nav a { padding: 0 var(--sp-2); }
-    form { order: 1; flex-basis: 100%; }
+    form { order: 1; flex: 1 1 0; min-width: 6rem; }
+    .external { order: 1; align-items: center; }
     form input { width: 100%; }
     label:first-of-type { margin-left: auto; }
   }

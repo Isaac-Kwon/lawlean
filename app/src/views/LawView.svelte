@@ -13,6 +13,8 @@
 
   let { source, law }: { source: Source; law: string } = $props();
   const data = $derived(Promise.all([source.lawTree(law), source.listLaws()]));
+  // The term index is large, so it is read only once the list is opened.
+  let termsOf = $state("");
 </script>
 
 <Async promise={data}>
@@ -42,15 +44,17 @@
             </ul>
           {/if}
           <p class="muted">{t("Pick an article in the tree.")}</p>
-          <details>
+          <details ontoggle={(e) => e.currentTarget.open && (termsOf = meta.law_uid)}>
             <summary>{t("Defined terms")}</summary>
-            {#await source.findTerms("", { law: meta.law_uid }) then terms}
-              <ul class="plain" data-testid="law-terms">
-                {#each terms as term (term.term_id)}
-                  <li><a href={wordHref(term.term)}>{term.term}</a> <a class="small" href={unitHref(term.defined_in)}>{unitLabel(term.defined_in)}</a></li>
-                {:else}<li class="muted">{t("None")}</li>{/each}
-              </ul>
-            {/await}
+            {#if termsOf === meta.law_uid}
+              {#await source.findTerms("", { law: meta.law_uid }) then terms}
+                <ul class="plain" data-testid="law-terms">
+                  {#each terms as term (term.term_id)}
+                    <li><a href={wordHref(term.term)}>{term.term}</a> <a class="small" href={unitHref(term.defined_in)}>{unitLabel(term.defined_in)}</a></li>
+                  {:else}<li class="muted">{t("None")}</li>{/each}
+                </ul>
+              {/await}
+            {/if}
           </details>
           <Relations {source} law={meta.law_uid} title={meta.title} />
           <h3>{t("Analysis progress")}</h3>
