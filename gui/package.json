@@ -1,0 +1,17 @@
+{
+  "name": "lawlean-gui",
+  "version": "0.1.0",
+  "description": "Desktop shell for lawlean: attaches to the lawleand daemon and shows the lawlean-viewer build",
+  "private": true,
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "build:ui": "node scripts/build-ui.mjs",
+    "start": "electron .",
+    "test": "node --test test/daemon.test.js test/routing.test.js",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0"
+  }
+}
