@@ -56,6 +56,10 @@ class Limits:
 
 def llm_endpoint(stage: stages.Stage, params: dict) -> tuple[str, bool]:
     """(endpoint key, is an Anthropic batch upload) of a job."""
+    if stage.id == "lawgo_collect":
+        return "law.go.kr", False                # one collection at a time: the pace and the quota are shared
+    if stage.id == "index_build":
+        return "catalog", False                  # one writer of out/index at a time
     if stage.resource_class != "llm":
         return "", False
     backend = params.get("backend") or ("pool" if os.environ.get("LAWLEAN_BACKENDS")
@@ -207,6 +211,8 @@ class Manager:
         if run is None:
             return status
         if run.status in ("queued", "running", "waiting_external", "interrupted") and run.status != status:
+            if run.status == "queued" and status == "interrupted":
+                run.set_status("running")          # the worker was spawned but had not said so yet
             run.set_status(status)
         return run.status
 
@@ -216,6 +222,18 @@ class Manager:
         if tree:
             tree.close()
         self.stopping_as.pop(job_id, None)
+
+    def control(self, job_id: str, changes: dict) -> dict:
+        """Change a running job that reports `controls`: paused, workers, gap."""
+        with self.lock:
+            job = self.job(job_id)
+            directory = self.cfg.out / "runs" / job["run_id"] / "progress"
+            if job["status"] != "running" or "controls" not in (progress.read(directory) or {}):
+                raise ApiError("conflict", "the job is not running or takes no controls", 409)
+            if not changes or not (1 <= changes.get("workers", 1) <= 16 and 0.2 <= changes.get("gap", 1) <= 600):
+                raise ApiError("invalid_params", "give paused, workers (1-16) or gap (0.2-600 s)")
+            progress.set_control(directory, changes)
+            return self.view(job)
 
     def resume(self, job_id: str) -> dict:
         with self.lock:

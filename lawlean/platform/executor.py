@@ -11,7 +11,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator
 
 from . import partial, pins, progress, runs, stages
-from .config import Config, repo_root, secret_env
+from .config import Config, get_secret, repo_root, secret_env
 
 SCOPE_STAGES = ("01_enumerate",)
 
@@ -169,7 +169,8 @@ def expand_command(cfg: Config, stage: stages.Stage, params: dict, work: Path) -
             out.append(str(cfg.corpus(name)))
             continue
         out.append(el.replace("{python}", sys.executable).replace("{root}", repo_root().as_posix())
-                   .replace("{work_dir}", str(work)).replace("{runs_dir}", str(cfg.out / "runs")))
+                   .replace("{work_dir}", str(work)).replace("{runs_dir}", str(cfg.out / "runs")).replace("{data_dir}", str(cfg.data))
+                   .replace("{out_dir}", str(cfg.out)))
     return out
 
 
@@ -221,6 +222,9 @@ def prepare(cfg: Config, stage_id: str, params: dict | None = None, input_runs: 
     scoped = stage.id in partial.SCOPED
     if not scoped and (articles or base_run or merge):
         raise StageError(f"bad params for {stage.id}: it does not take an article scope, base_run or merge")
+    for name in stage.secrets:
+        if not get_secret(name):
+            raise StageError(f"missing_input: {name} is not set (environment or secrets file)")
     store = runs.Store(cfg.out, cfg.workspace)
     earlier, parts, base = None, [], None
     if merge:

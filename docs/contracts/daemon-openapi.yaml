@@ -95,6 +95,32 @@ paths:
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "../../schemas/run.v1.json" } } } }
         4XX: { $ref: "#/components/responses/Error" }
+  /v1/runs/{runId}/files:
+    get:
+      operationId: listRunFiles
+      tags: [runs]
+      summary: The files of a run that getRunFile serves (output directories file by file, and logs)
+      parameters:
+        - { $ref: "#/components/parameters/RunId" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [path, bytes, artifact]
+                      properties:
+                        path: { type: string }
+                        bytes: { type: integer }
+                        artifact: { type: string, description: "artifact id, or log" }
+        4XX: { $ref: "#/components/responses/Error" }
   /v1/runs/{runId}/files/{path}:
     get:
       operationId: getRunFile
@@ -185,6 +211,29 @@ paths:
         - { $ref: "#/components/parameters/JobId" }
         - { $ref: "#/components/parameters/Client" }
       requestBody: { required: true, content: { application/json: { schema: { type: object, additionalProperties: false } } } }
+      responses:
+        "200": { description: The job, content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } } }
+        4XX: { $ref: "#/components/responses/Error" }
+  /v1/jobs/{jobId}/control:
+    post:
+      operationId: controlJob
+      tags: [jobs]
+      summary: Change a running job that reports controls (hold, worker count, gap between requests)
+      parameters:
+        - { $ref: "#/components/parameters/JobId" }
+        - { $ref: "#/components/parameters/Client" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              minProperties: 1
+              properties:
+                paused: { type: boolean }
+                workers: { type: integer, minimum: 1, maximum: 16 }
+                gap: { type: number, minimum: 0.2, maximum: 600, description: seconds }
       responses:
         "200": { description: The job, content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } } }
         4XX: { $ref: "#/components/responses/Error" }
@@ -380,6 +429,25 @@ components:
         rate: { type: number, description: "per minute, current phase" }
         eta_sec: { type: [integer, "null"] }
         errors: { type: array, items: { type: string }, description: "most recent, oldest first" }
+        latency: { type: [number, "null"], description: "mean seconds of recent requests" }
+        controls:
+          type: object
+          description: present when the job takes POST .../control
+          properties:
+            paused: { type: boolean }
+            workers: { type: integer }
+            gap: { type: number }
+        groups:
+          type: array
+          items:
+            type: object
+            required: [name, done, total, ok, failed]
+            properties:
+              name: { type: string }
+              done: { type: integer }
+              total: { type: integer }
+              ok: { type: integer }
+              failed: { type: integer }
         workers:
           type: array
           items:
@@ -388,6 +456,8 @@ components:
             properties:
               name: { type: string }
               item: { type: string, description: "what it works on; empty when idle" }
+              state: { type: string }
+              latency: { type: [number, "null"] }
               done: { type: integer }
               total: { type: [integer, "null"] }
               ok: { type: integer }

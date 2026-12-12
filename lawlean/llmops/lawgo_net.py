@@ -19,6 +19,7 @@ from pathlib import Path
 
 from lawlean.corpus import ids
 from lawlean.llmops import lawgo, runs
+from lawlean.platform import progress
 
 NET_STAGE = "lawgo-network"
 REC_STAGE = "lawgo-reconcile"
@@ -271,11 +272,19 @@ def write_json(path: Path, doc) -> Path:
     return path
 
 
-def build(cache: Path, run_root: Path) -> Path:
+def _run_dir(run_root: Path, stage: str, to: Path | None) -> Path:
+    if to is None:
+        return runs.new_run_dir(run_root, stage)
+    to.mkdir(parents=True, exist_ok=True)
+    return to
+
+
+def build(cache: Path, run_root: Path, to: Path | None = None) -> Path:
+    progress.phase("building the network")
     net, covered = build_network(cache)
     if not net.nodes:
         sys.exit(f"no cached responses in {cache}: run collect first")
-    rd = runs.new_run_dir(run_root, NET_STAGE)
+    rd = _run_dir(run_root, NET_STAGE, to)
     edges = [net.edges[k] for k in sorted(net.edges)]
     stats = {"nodes": dict(Counter(n["kind"] for n in net.nodes.values())),
              "edges": dict(Counter(f"{e['type']}/{e['source']}/{level(e)}" for e in edges)),
@@ -493,7 +502,9 @@ def show(key: tuple, laws: dict) -> str:
     return " · ".join(one(str(x)) for x in key)
 
 
-def reconcile(network: Path, graph: Path, units: Path, run_root: Path, sample: int = 5) -> Path:
+def reconcile(network: Path, graph: Path, units: Path, run_root: Path, sample: int = 5,
+              to: Path | None = None) -> Path:
+    progress.phase("reconciling with the graph")
     laws = lawgo.laws_of(units)
     nodes = list(lawgo.jsonl(network / "nodes.jsonl"))
     covered = read(network / "covered.json")
@@ -544,7 +555,7 @@ def reconcile(network: Path, graph: Path, units: Path, run_root: Path, sample: i
         out += [f"- {show(key, laws)}" for key in sorted(rng.sample(keys, min(sample, len(keys))))]
         out.append("")
 
-    rd = runs.new_run_dir(run_root, REC_STAGE)
+    rd = _run_dir(run_root, REC_STAGE, to)
     diff = [{"type": k, "level": lv, "status": st, "key": list(key),
              **({"api_positions": where[k, lv, key]} if (k, lv, key) in where else {})}
             for k, lv, st, key in rows if st != "both"]
@@ -564,12 +575,12 @@ def reconcile(network: Path, graph: Path, units: Path, run_root: Path, sample: i
 
 def run(a) -> int:
     if a.command == "build":
-        build(a.cache, a.runs)
+        build(a.cache, a.runs, a.to)
         return 0
     if not a.graph:
         sys.exit("reconcile needs --graph")
     network = a.network or runs.latest_run_dir(a.runs, NET_STAGE)
     if not network:
         sys.exit("no network run: run build first (or pass --network)")
-    reconcile(Path(network), Path(a.graph), Path(a.units or a.graph), a.runs, a.sample)
+    reconcile(Path(network), Path(a.graph), Path(a.units or a.graph), a.runs, a.sample, a.to)
     return 0

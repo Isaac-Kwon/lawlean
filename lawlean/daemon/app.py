@@ -132,7 +132,7 @@ async def body_of(request: Request, allowed: dict, required: tuple = ()) -> dict
     if not isinstance(doc, dict):
         raise ApiError("bad_request", "body must be a JSON object")
     for k, v in doc.items():
-        if k not in allowed or not isinstance(v, allowed[k]) or isinstance(v, bool):
+        if k not in allowed or not isinstance(v, allowed[k]) or (isinstance(v, bool) and allowed[k] is not bool):
             raise ApiError("bad_request", f"field {k!r} is unknown or has the wrong type")
     missing = [k for k in required if k not in doc]
     if missing:
@@ -234,6 +234,30 @@ def create_app(manager: Manager, port: int, origins: list[str], health: dict, sh
     def get_run(run_id: str):
         return run_or_404(run_id).m
 
+    @api.get("/v1/runs/{run_id}/files")
+    def list_run_files(run_id: str):
+        """What `files/{path}` serves: declared outputs (directories file by file) and logs."""
+        run = run_or_404(run_id)
+        items = []
+
+        def add(base: Path, rel: str, artifact: str) -> None:
+            try:
+                f = inside(base, safe_parts(rel))
+            except ApiError:
+                return                      # not servable, so not listed
+            items.append({"path": rel, "bytes": f.stat().st_size, "artifact": artifact})
+
+        for o in run.m["outputs"]:
+            name = o["path"].rstrip("/")
+            if o["path"].endswith("/"):
+                for rel, _ in runs.dir_listing(run.root / name):
+                    add(run.root, f"{name}/{rel}", o["artifact"])
+            else:
+                add(run.root, name, o["artifact"])
+        for rel, _ in runs.dir_listing(run.dir / "logs"):
+            add(run.dir, f"logs/{rel}", "log")
+        return {"items": items}
+
     @api.get("/v1/runs/{run_id}/files/{path:path}")
     def get_run_file(run_id: str, path: str):
         run = run_or_404(run_id)
@@ -297,6 +321,11 @@ def create_app(manager: Manager, port: int, origins: list[str], health: dict, sh
     @api.post("/v1/jobs/{job_id}/pause")
     async def pause_job(job_id: str, request: Request):
         return await run_in_threadpool(manager.pause, check_job_id(job_id))
+
+    @api.post("/v1/jobs/{job_id}/control")
+    async def control_job(job_id: str, request: Request):
+        changes = await body_of(request, {"paused": bool, "workers": int, "gap": (int, float)})
+        return await run_in_threadpool(manager.control, check_job_id(job_id), changes)
 
     # ---------- presets ----------
 

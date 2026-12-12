@@ -8,6 +8,8 @@ does nothing, so scripts report unconditionally.
     progress.update(done=…, ok=…, failed=…)                # counts of the main process
     progress.worker("w1", "L000001", done=…, total=…)      # item "" = idle; a busy one's counts add to the main ones
     progress.error("L000001.A2: …")
+    progress.update(groups=[{name, done, total, ok, failed}], latency=…, controls={paused, workers, gap})
+    progress.control()                                     # what a client asked for (control.json)
 
 A worker's counts must be what the main process has not counted yet: report idle before handing a result back.
 A parent that runs scripts as subprocesses names their phases with ``LAWLEAN_PROGRESS_PHASE`` (a prefix).
@@ -17,6 +19,7 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 import time
 from pathlib import Path
 
@@ -26,10 +29,20 @@ KEEP = 10            # errors kept
 _main: dict = {}
 _written: dict[str, tuple[float, str]] = {}       # file name -> (time, item)
 _errors: dict[str, list] = {}                     # file name -> [(time, text)]
+_lock = threading.RLock()                         # threads of one process share the files above
+CONTROL = "control.json"
+_home: str | None = None
 
 
 def _dir() -> Path | None:
+    global _home
     d = os.environ.get(ENV)
+    with _lock:
+        if d != _home:                       # another job in this process (tests, inline runs): start clean
+            _home = d
+            _main.clear()
+            _written.clear()
+            _errors.clear()
     return Path(d) if d else None
 
 
@@ -49,6 +62,29 @@ def _write(name: str, doc: dict) -> None:
                 time.sleep(0.02)
     except OSError:
         pass
+
+
+def control() -> dict:
+    """What a client asked of the job: any of paused (bool), workers (int), gap (seconds)."""
+    d = _dir()
+    return (_load(d / CONTROL) or {}) if d else {}
+
+
+def set_control(directory: Path, changes: dict) -> dict:
+    """Merge `changes` into the job's control file. The daemon calls this."""
+    directory.mkdir(parents=True, exist_ok=True)
+    doc = {**(_load(directory / CONTROL) or {}), **changes}
+    tmp = directory / f"{CONTROL}.tmp"
+    tmp.write_text(json.dumps(doc), encoding="utf-8")
+    for i in range(20):
+        try:
+            os.replace(tmp, directory / CONTROL)
+            break
+        except PermissionError:
+            if i == 19:
+                raise
+            time.sleep(0.05)
+    return doc
 
 
 def _flush(force: bool) -> None:
@@ -76,23 +112,29 @@ def phase(name: str, total: int | None = None, unit: str = "item", done: int = 0
 
 
 def update(done: int | None = None, total: int | None = None, ok: int | None = None, failed: int | None = None,
-           note: str | None = None, force: bool = False) -> None:
+           note: str | None = None, force: bool = False, **extra) -> None:
     if _dir() is None or not _main:
         return
-    _main.update({k: v for k, v in (("done", done), ("total", total), ("ok", ok), ("failed", failed),
-                                    ("note", note)) if v is not None})
-    _flush(force)
+    with _lock:
+        _main.update({k: v for k, v in (("done", done), ("total", total), ("ok", ok), ("failed", failed),
+                                        ("note", note), *extra.items()) if v is not None})
+        _flush(force)
 
 
 def error(text: str) -> None:
-    _errors["main.json"] = [*_errors.get("main.json", []), (time.time(), text[:300])][-KEEP:]
-    if _dir() is not None and _main:
-        _flush(True)
+    if _dir() is None:
+        return
+    with _lock:
+        _errors["main.json"] = [*_errors.get("main.json", []), (time.time(), text[:300])][-KEEP:]
+        if _main:
+            _flush(True)
 
 
 def worker(name: str, item: str = "", done: int = 0, total: int | None = None, ok: int = 0, failed: int = 0,
-           errors: list | tuple = (), force: bool = False) -> None:
-    """State of one worker. `errors` are the new ones since the last call."""
+           errors: list | tuple = (), force: bool = False, counted: bool = False, state: str = "",
+           latency: float | None = None) -> None:
+    """State of one worker. `errors` are the new ones since the last call. counted=True: the main counts already
+    hold this worker's, so do not add them."""
     if _dir() is None:
         return
     file = f"worker-{name}.json"
@@ -100,11 +142,11 @@ def worker(name: str, item: str = "", done: int = 0, total: int | None = None, o
     if errors:
         _errors[file] = [*_errors.get(file, []), *((now, e[:300]) for e in errors)][-KEEP:]
     last, last_item = _written.get(file, (0, None))
-    if not force and item == last_item and now - last < EVERY:
+    if not force and (item, state) == last_item and now - last < EVERY:
         return
-    _written[file] = (now, item)
+    _written[file] = (now, (item, state))
     _write(file, {"name": name, "item": item, "done": done, "total": total, "ok": ok, "failed": failed, "t": now,
-                  "errors": _errors.get(file, [])})
+                  "errors": _errors.get(file, []), "counted": counted, "state": state, "latency": latency})
 
 
 def _load(path: Path) -> dict | None:
@@ -122,11 +164,13 @@ def read(directory: Path) -> dict | None:
         return None
     workers = [w for w in map(_load, sorted(directory.glob("worker-*.json"))) if w]
     out = {k: main.get(k) for k in ("phase", "unit", "total", "note")}
+    out.update({k: main[k] for k in ("groups", "latency", "controls") if k in main})
     for k in ("done", "ok", "failed"):
-        out[k] = (main.get(k) or 0) + sum(w[k] for w in workers if w["item"])
+        out[k] = (main.get(k) or 0) + sum(w[k] for w in workers if w["item"] and not w.get("counted"))
     errors = sorted(e for d in (main, *workers) for e in d.get("errors", []))
     out["errors"] = [text for _, text in errors[-KEEP:]]
-    out["workers"] = [{k: w[k] for k in ("name", "item", "done", "total", "ok", "failed")} for w in workers]
+    out["workers"] = [{k: w[k] for k in ("name", "item", "done", "total", "ok", "failed", "state", "latency")
+                       if k in w} for w in workers]
     try:
         written = (directory / "main.json").stat().st_mtime
     except OSError:

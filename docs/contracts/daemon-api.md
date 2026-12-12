@@ -72,6 +72,11 @@ daemon; it reads the published lawlean-data only.
 - A job may report structured progress (the `phase`, `workers`, `errors` … of `Progress`): the daemon gives
   every stage a directory in `LAWLEAN_PROGRESS`, written through `lawlean/platform/progress.py`. The last
   report stays readable on the finished job.
+- A job whose progress has `controls` takes `POST /v1/jobs/{id}/control` (hold, workers, gap) while running.
+  `lawgo_collect` is such a job; it writes into `data/collection/lawgo-api`, one at a time, and needs `LAWGO_OC`
+  in the daemon's environment or secrets file (`missing_input` otherwise). The key is in no record or response.
+- The query catalog is built by the stage `index_build` (one at a time), like `lawlean-cli index build`.
+  `GET /v1/runs/{id}/files` lists a run's servable files.
 - The CLI can run a stage inline without the daemon; it writes the same manifests. A run directory is worked on
   by one process at a time (the OS lock of [run.md](run.md) §3.1).
 

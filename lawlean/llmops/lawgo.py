@@ -12,6 +12,9 @@ are scrubbed before they are cached.
 
 Cache: <data>/collection/lawgo-api/<target>/<law uid>-<MST>[-pN].json (lists: <target>/all[-pN].json) and
 manifest.json (lawlean.collection/v1). A cached file is not fetched again (--refresh to replace it).
+collect runs --workers requests in flight, each worker pausing --gap seconds between its own; timeouts, lost
+connections, HTTP 429/5xx and cut-off JSON are retried (--retries). Under the daemon it is the stage lawgo_collect,
+with live pause, worker count and gap. Cache files are written to a temporary file and renamed.
 collect also keeps usage.json (requests per day, for --daily-limit) and failed.json beside the manifest.
 
   target       service       what                                                               collect
@@ -35,20 +38,24 @@ from __future__ import annotations
 
 import argparse
 import csv
+import collections
 import datetime as dt
+import http.client
 import json
 import math
 import os
 import re
 import sys
+import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from collections import Counter
 from pathlib import Path
 
 from lawlean.llmops import runs
-from lawlean.platform import config
+from lawlean.platform import config, progress
 
 BASE = "https://www.law.go.kr/DRF/"
 KEY_NAME = "LAWGO_OC"
@@ -60,6 +67,9 @@ LISTS = {"lawList": "law", "lnkLsOrdJo": "lnkLsOrdJo"}           # corpus-wide p
 COLLECT = ("lawList", *TARGETS, *ACT_TARGETS)                    # default of `collect`
 ALL_TARGETS = (*COLLECT, "lnkLsOrdJo")
 MAX_FAILURES = 10
+MAX_WORKERS = 16
+MIN_GAP = 0.2                    # seconds; a live control cannot go below it
+BACKOFF = (5.0, 15.0, 45.0)      # seconds before retry 1, 2, 3 …
 PAGE = 100
 RE_OC = re.compile(r"(?i)([?&;]OC=)[^&\"'\s\\<>]*")
 
@@ -93,7 +103,10 @@ def request_of(target: str, law: dict | None, page: int = 1) -> tuple[str, dict]
 
 def url_of(service: str, params: dict, key: str = "") -> str:
     q = {"OC": key, **params} if key else params
-    return BASE + service + "?" + urllib.parse.urlencode(q)
+    base = os.environ.get("LAWLEAN_LAWGO_BASE", "")           # a mock server in tests; only on this machine,
+    if not base.startswith("http://127.0.0.1:"):              # so that the key cannot be sent elsewhere
+        base = BASE
+    return base + service + "?" + urllib.parse.urlencode(q)
 
 
 def scrub(text: str, key: str) -> str:
@@ -124,40 +137,91 @@ def no_match(doc: dict) -> bool:
 def write_atomic(path: Path, text: str) -> None:
     """A stop in the middle of a write must not leave a file that counts as cached."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text(text, encoding="utf-8", newline="\n")
-    os.replace(tmp, path)
+    tmp = path.with_name(f"{path.name}.{os.getpid()}-{threading.get_ident()}.part")
+    try:
+        with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+            fh.flush()
+            os.fsync(fh.fileno())
+        for i in range(20):
+            try:
+                os.replace(tmp, path)
+                break
+            except PermissionError:          # Windows: a reader holds the target
+                if i == 19:
+                    raise
+                time.sleep(0.05)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+class FetchError(RuntimeError):
+    def __init__(self, message: str, transient: bool = False):
+        super().__init__(message)
+        self.transient = transient
+
+
+def is_transient(e: BaseException) -> bool:
+    if isinstance(e, urllib.error.HTTPError):
+        return e.code == 429 or e.code >= 500
+    return isinstance(e, (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException, OSError))
 
 
 class Client:
-    def __init__(self, key: str, cache: Path, get=http_get, gap: float = 1.0, sleep=time.sleep):
+    def __init__(self, key: str, cache: Path, get=http_get, gap: float = 1.0, sleep=time.sleep, retries: int = 0):
         self.key, self.cache, self.get, self.gap, self.sleep = key, Path(cache), get, gap, sleep
+        self.retries = retries
         self.fetched = self.cached = self.requests = 0
-        self.on_request = None  # called after each real request (daily counter)
+        self.gate = None        # called before each real request (collect: pause, cool-down, limits)
+        self.answered = None    # called after each real request with (seconds, ok)
+        self.wait = time.sleep  # the pause before a retry
 
     def fetch(self, target: str, law: dict | None, page: int = 1, refresh: bool = False) -> dict:
         path = cache_path(self.cache, target, law, page)
         if path.exists() and not refresh:
-            self.cached += 1
-            return json.loads(path.read_text(encoding="utf-8"))
-        if self.requests:
-            self.sleep(self.gap)
+            try:
+                doc = json.loads(path.read_text(encoding="utf-8"))
+                self.cached += 1
+                return doc
+            except ValueError:
+                pass            # damaged: fetch it again
+        attempt = 0
+        while True:
+            if self.gate:
+                self.gate(self)
+            if self.requests:
+                self.sleep(self.gap)
+            self.requests += 1
+            t0 = time.monotonic()
+            try:
+                doc = self._get(target, law, page)
+            except FetchError as e:
+                if self.answered:
+                    self.answered(time.monotonic() - t0, False)
+                if not e.transient or attempt >= self.retries:
+                    raise
+                attempt += 1
+                self.wait(BACKOFF[min(attempt, len(BACKOFF)) - 1])
+                continue
+            if self.answered:
+                self.answered(time.monotonic() - t0, True)
+            self.fetched += 1
+            write_atomic(path, json.dumps(doc, ensure_ascii=False, indent=1) + "\n")
+            return doc
+
+    def _get(self, target: str, law: dict | None, page: int) -> dict:
         who = f"{target} {law['uid'] if law else f'page {page}'}"
-        self.requests += 1
-        if self.on_request:
-            self.on_request()
         try:
             text = self.get(url_of(*request_of(target, law, page), self.key))
             doc = json.loads(scrub(text, self.key))
         except json.JSONDecodeError:
-            raise RuntimeError(f"{who}: not JSON (check {KEY_NAME} and the registered IP)") from None
+            raise FetchError(f"{who}: not JSON (check {KEY_NAME} and the registered IP)",
+                             transient=text.lstrip()[:1] in ("{", "[")) from None
         except Exception as e:  # noqa: BLE001 — the message may hold the URL with the key
-            raise RuntimeError(f"{who}: {scrub(f'{type(e).__name__}: {e}', self.key)}") from None
+            raise FetchError(f"{who}: {scrub(f'{type(e).__name__}: {e}', self.key)}", is_transient(e)) from None
         # a rejected key comes back as {"result": "...", "msg": "..."} with status 200: do not cache it
         if not isinstance(doc, dict) or not doc or (set(doc) <= {"result", "msg", "Law"} and not no_match(doc)):
-            raise RuntimeError(f"{who}: refused: {json.dumps(doc, ensure_ascii=False)[:200]}")
-        self.fetched += 1
-        write_atomic(path, json.dumps(doc, ensure_ascii=False, indent=1) + "\n")
+            raise FetchError(f"{who}: refused: {json.dumps(doc, ensure_ascii=False)[:200]}")
         return doc
 
     def fetch_law(self, target: str, law: dict | None, refresh: bool = False) -> None:
@@ -491,60 +555,237 @@ class Usage:
     def __init__(self, cache: Path, today=lambda: dt.date.today().isoformat()):
         self.path, self.today = Path(cache) / "usage.json", today
         self.days = json.loads(self.path.read_text(encoding="utf-8")) if self.path.exists() else {}
+        self.lock = threading.Lock()
 
     def used(self) -> int:
         return self.days.get(self.today(), 0)
 
-    def add(self) -> None:
-        self.days[self.today()] = self.used() + 1
-        write_atomic(self.path, json.dumps(self.days) + "\n")
+    def add(self, daily: int = 0) -> bool:
+        """Count one request; False when `daily` is already reached."""
+        with self.lock:
+            if daily and self.used() >= daily:
+                return False
+            self.days[self.today()] = self.used() + 1
+            write_atomic(self.path, json.dumps(self.days) + "\n")
+            return True
+
+
+class _Collection:
+    """One `collect`: a queue of jobs, worker threads that share the limits, and the progress report."""
+
+    def __init__(self, client: Client, jobs, daily: int, limit: int, refresh: bool, say, every: int,
+                 workers: int, retries: int):
+        self.first, self.jobs, self.daily, self.limit, self.refresh = client, list(jobs), daily, limit, refresh
+        self.say, self.every = say, every
+        client.retries = max(client.retries, retries)
+        self.usage = Usage(client.cache)
+        self.n_workers = max(1, min(MAX_WORKERS, workers))
+        self.gap, self.paused = client.gap, False
+        self.lock = threading.RLock()
+        self.stop = threading.Event()
+        self.stopped = ""
+        self.queue: collections.deque = collections.deque()
+        self.clients: list[Client] = []
+        self.threads: list[threading.Thread] = []
+        self.failed: list[str] = []
+        self.asked = self.done = self.in_a_row = 0
+        self.cooldown_until = 0.0
+        self.latencies: collections.deque = collections.deque(maxlen=200)
+        self.groups = {t: {"name": t, "done": 0, "total": 0, "ok": 0, "failed": 0} for t, _ in self.jobs}
+        self.started = time.monotonic()
+
+    # ── shared state
+    def apply_controls(self) -> None:
+        c = progress.control()
+        with self.lock:
+            self.paused = bool(c.get("paused", self.paused))
+            if "workers" in c:
+                self.n_workers = max(1, min(MAX_WORKERS, int(c["workers"])))
+            if "gap" in c:
+                self.gap = max(MIN_GAP, float(c["gap"]))
+
+    def report(self, force: bool = False) -> None:
+        with self.lock:
+            ok = sum(g["ok"] for g in self.groups.values())
+            progress.update(done=self.done, ok=ok, failed=len(self.failed), force=force, note=self.stopped,
+                            groups=[dict(g) for g in self.groups.values()],
+                            latency=round(sum(self.latencies) / len(self.latencies), 3) if self.latencies else None,
+                            controls={"paused": self.paused, "workers": self.n_workers, "gap": self.gap})
+
+    def halt(self, why: str) -> None:
+        self.stopped = self.stopped or why
+        self.stop.set()
+
+    def finished(self, job, error: str = "", requested: bool = True) -> None:
+        with self.lock:
+            g = self.groups[job[0]]
+            g["done"] += 1
+            g["failed" if error else "ok"] += 1
+            self.done += 1
+            if error:
+                self.failed.append(error)
+                self.say(error)
+                progress.error(error)
+                self.in_a_row += 1
+                if self.in_a_row >= MAX_FAILURES:
+                    self.halt(f"{MAX_FAILURES} failures in a row: check the key, the registered IP and the quota")
+            elif requested:
+                self.in_a_row = 0
+            if self.done % self.every == 0 or self.done == len(self.jobs):
+                left = (time.monotonic() - self.started) / self.done * (len(self.jobs) - self.done)
+                self.say(f"{self.done}/{len(self.jobs)} jobs, {sum(c.fetched for c in self.clients)} fetched, "
+                         f"{len(self.failed)} failed, about {duration(left)} left")
+            self.report()
+
+    # ── one worker
+    def worker(self, i: int, client: Client) -> None:
+        name, mine = f"w{i + 1}", {"done": 0, "ok": 0, "failed": 0, "latency": None, "item": "", "transient": 0}
+
+        def tell(state: str, force: bool = False) -> None:
+            progress.worker(name, mine["item"], done=mine["done"], ok=mine["ok"], failed=mine["failed"],
+                            counted=True, state=state, latency=mine["latency"], force=force)
+
+        def gate(c: Client) -> None:
+            while not self.stop.is_set():
+                with self.lock:
+                    if self.paused:
+                        state = "held"
+                    elif time.monotonic() < self.cooldown_until:
+                        state = "cooldown"
+                    else:
+                        break
+                tell(state)
+                self.stop.wait(0.2)
+            with self.lock:
+                if self.stop.is_set():
+                    raise Stop(self.stopped)
+                if self.limit and self.asked >= self.limit:
+                    raise Stop(f"--limit {self.limit} reached")
+                if not self.usage.add(self.daily):
+                    raise Stop(f"daily limit of {self.daily} requests reached; run again tomorrow")
+                self.asked += 1
+                c.gap = self.gap
+            tell("request")
+
+        def answered(seconds: float, ok: bool) -> None:
+            with self.lock:
+                mine["latency"] = round(seconds, 3)
+                if ok:
+                    self.latencies.append(seconds)
+                    mine["transient"] = 0
+            tell("gap")
+
+        def wait(seconds: float) -> None:
+            tell("retry", force=True)
+            self.stop.wait(seconds)
+
+        client.gate, client.answered, client.wait = gate, answered, wait
+        try:
+            while not self.stop.is_set():
+                with self.lock:
+                    if not self.queue:
+                        break
+                    job = self.queue.popleft() if i < self.n_workers else None
+                if job is None:                       # fewer workers were asked for
+                    mine["item"] = ""
+                    tell("parked")
+                    self.stop.wait(0.2)
+                    continue
+                target, law = job
+                mine["item"] = f"{target} {law['uid'] if law else ''}".strip()
+                before = client.requests
+                try:
+                    client.fetch_law(target, law, self.refresh)
+                except Stop as e:
+                    self.halt(str(e))
+                    break
+                except RuntimeError as e:
+                    mine["done"] += 1
+                    mine["failed"] += 1
+                    with self.lock:                  # several in a row: everybody holds off
+                        if getattr(e, "transient", False):
+                            mine["transient"] += 1
+                            if self.in_a_row >= 2 and client.retries:
+                                hold = min(60.0, 10.0 * (self.in_a_row - 1))
+                                self.cooldown_until = max(self.cooldown_until, time.monotonic() + hold)
+                    self.finished(job, str(e))
+                    continue
+                mine["done"] += 1
+                mine["ok"] += 1
+                self.finished(job, requested=client.requests > before)
+        except Exception as e:  # noqa: BLE001 — a full disk and the like: stop, do not lose the other results
+            self.halt(scrub(f"{type(e).__name__}: {e}", client.key))
+            progress.error(self.stopped)
+        finally:
+            mine["item"] = ""
+            tell("done", force=True)
+
+    def spawn(self) -> None:
+        while len(self.threads) < self.n_workers and self.queue:
+            i = len(self.threads)
+            c = self.first if i == 0 else Client(self.first.key, self.first.cache, self.first.get, self.gap,
+                                                 self.first.sleep, self.first.retries)
+            self.clients.append(c)
+            t = threading.Thread(target=self.worker, args=(i, c), daemon=True)
+            self.threads.append(t)
+            t.start()
+
+    # ── the whole
+    def run(self) -> dict:
+        todo = []
+        for target, law in self.jobs:
+            self.groups[target]["total"] += 1
+        for target, law in self.jobs:                # what is cached needs no worker
+            if not self.refresh and pending(self.first.cache, target, law, 0) == 0 and \
+                    cache_path(self.first.cache, target, law).exists():
+                try:
+                    self.first.fetch_law(target, law)
+                    self.groups[target]["done"] += 1
+                    self.groups[target]["ok"] += 1
+                    self.done += 1
+                    continue
+                except RuntimeError:
+                    pass
+            todo.append((target, law))
+        self.queue.extend(todo)
+        progress.phase("collecting", total=len(self.jobs), unit="job", done=self.done)
+        try:
+            self.apply_controls()
+            self.report(force=True)
+            self.spawn()
+            while any(t.is_alive() for t in self.threads):
+                self.apply_controls()
+                with self.lock:
+                    self.spawn()
+                self.report()
+                for t in self.threads:
+                    if t.is_alive():
+                        t.join(0.3)
+                        break
+        except KeyboardInterrupt:
+            self.halt("interrupted; run again to continue")
+            for t in self.threads:
+                t.join(5)
+        finally:
+            clients = self.clients or [self.first]
+            fetched, cached = sum(c.fetched for c in clients), sum(c.cached for c in clients)
+            if self.first not in clients:
+                fetched, cached = fetched + self.first.fetched, cached + self.first.cached
+            self.first.gate = self.first.answered = None
+            if fetched or cached:
+                write_collection(self.first.cache, corpus_pins())
+            if any(c.requests for c in clients):
+                write_atomic(self.first.cache / "failed.json",
+                             json.dumps(self.failed, ensure_ascii=False, indent=1) + "\n")
+            self.report(force=True)
+        return {"jobs": len(self.jobs), "fetched": fetched, "cached": cached, "failed": len(self.failed),
+                "today": self.usage.used(), "stopped": self.stopped}
 
 
 def collect(client: Client, jobs, daily: int = 0, limit: int = 0, refresh: bool = False,
-            say=lambda s: print(s, file=sys.stderr, flush=True), every: int = 100) -> dict:
-    usage, failed, in_a_row, stopped = Usage(client.cache), [], 0, ""
-    client.on_request = usage.add
-    fetch = client.fetch
-
-    def guarded(target, law, page=1, again=False):
-        if again or not cache_path(client.cache, target, law, page).exists():
-            if daily and usage.used() >= daily:
-                raise Stop(f"daily limit of {daily} requests reached; run again tomorrow")
-            if limit and client.requests >= limit:
-                raise Stop(f"--limit {limit} reached")
-        return fetch(target, law, page, again)
-
-    client.fetch = guarded
-    started = time.monotonic()
-    try:
-        for n, (target, law) in enumerate(jobs, 1):
-            before = client.requests
-            try:
-                client.fetch_law(target, law, refresh)
-                if client.requests > before:
-                    in_a_row = 0
-            except RuntimeError as e:
-                failed.append(str(e))
-                say(str(e))
-                in_a_row += 1
-                if in_a_row >= MAX_FAILURES:
-                    stopped = f"{MAX_FAILURES} failures in a row: check the key, the registered IP and the quota"
-                    break
-            if n % every == 0 or n == len(jobs):
-                left = (time.monotonic() - started) / n * (len(jobs) - n)
-                say(f"{n}/{len(jobs)} jobs, {client.fetched} fetched, {len(failed)} failed, about {duration(left)} left")
-    except Stop as e:
-        stopped = str(e)
-    except KeyboardInterrupt:
-        stopped = "interrupted; run again to continue"
-    finally:
-        client.fetch = fetch
-        if client.fetched or client.cached:
-            write_collection(client.cache, corpus_pins())
-        if client.requests:
-            write_atomic(client.cache / "failed.json", json.dumps(failed, ensure_ascii=False, indent=1) + "\n")
-    return {"jobs": len(jobs), "fetched": client.fetched, "cached": client.cached, "failed": len(failed),
-            "today": usage.used(), "stopped": stopped}
+            say=lambda s: print(s, file=sys.stderr, flush=True), every: int = 100, workers: int = 1,
+            retries: int = 0) -> dict:
+    return _Collection(client, jobs, daily, limit, refresh, say, every, workers, retries).run()
 
 
 # ── command line ─────────────────────────────────────────────────────────────────────────────────────
@@ -558,7 +799,11 @@ def parser() -> argparse.ArgumentParser:
     ap.add_argument("--network", type=Path, help="build output (reconcile; default: the newest one)")
     ap.add_argument("--law", action="append", help="law uid, e.g. L011357 (repeatable; fetch, compare, collect)")
     ap.add_argument("--targets", help=f"comma list from {', '.join(ALL_TARGETS)}")
-    ap.add_argument("--gap", type=float, default=1.0, help="seconds between requests (collect)")
+    ap.add_argument("--gap", type=float, default=1.0, help="seconds between a worker's requests (collect)")
+    ap.add_argument("--workers", type=int, default=4, help=f"requests in flight, at most {MAX_WORKERS} (collect)")
+    ap.add_argument("--retries", type=int, default=2, help="retries of a transient failure (collect)")
+    ap.add_argument("--summary", type=Path, help="also write the result of collect to this file")
+    ap.add_argument("--to", type=Path, help="write build or reconcile here instead of a new run directory")
     ap.add_argument("--daily-limit", type=int, default=0, help="requests per day, 0 = none (collect)")
     ap.add_argument("--limit", type=int, default=0, help="stop after N requests in this run (collect)")
     ap.add_argument("--latency", type=float, default=0.5, help="assumed seconds per answer (collect --dry-run)")
@@ -600,8 +845,10 @@ def main(argv: list[str] | None = None, client: Client | None = None) -> int:
             if not key:
                 sys.exit(f"{KEY_NAME} is not set (environment or ~/.lawlean/secrets.json); use --dry-run")
             client = Client(key, a.cache, gap=a.gap)
-        result = collect(client, jobs, a.daily_limit, a.limit, a.refresh)
+        result = collect(client, jobs, a.daily_limit, a.limit, a.refresh, workers=a.workers, retries=a.retries)
         print(json.dumps(result, ensure_ascii=False))
+        if a.summary:
+            write_atomic(a.summary, json.dumps(result, ensure_ascii=False, indent=1) + "\n")
         return 1 if result["failed"] else 0
     if a.command == "fetch":
         if a.dry_run:
