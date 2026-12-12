@@ -1,5 +1,8 @@
 # Lawlean Viewer
 
+> **Deprecated.** This viewer is replaced by the `lawlean-viewer` repository (web) and `gui/` (desktop). It stays until the remaining features are ported (`docs/migration.md` there); no new features are added.
+> 이 뷰어는 `lawlean-viewer` 저장소(웹)와 `gui/`(데스크톱)로 대체되었습니다. 남은 기능을 옮길 때까지 보존하며 새 기능은 추가하지 않습니다.
+
 A local app for browsing cross-references between Korean statutes, administrative rules, local ordinances and precedents, and for reading the defined terms, LLM output (IR, classification) and Lean code attached to each article.
 
 법령·행정규칙·자치법규·판례 사이의 참조관계를 바로 찾아보고, 조문마다 정의어·LLM 결과·Lean 코드를 같이 보는 로컬 앱입니다.
