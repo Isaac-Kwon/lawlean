@@ -23,7 +23,8 @@
   {#if open}
     <Async promise={source.termUsages(term.term_id)}>
       {#snippet children(usage)}
-        {#if usage?.definitionText}<blockquote>{usage.definitionText}</blockquote>{/if}
+        {#if usage?.definitionText}<blockquote>{usage.definitionText}</blockquote>
+        {:else}<p class="muted small">{t("text not available")}</p>{/if}
         <ul class="plain">
           {#each usage?.uses ?? [] as use (use.src)}
             <li><a href={unitHref(use.src)}>{use.lawTitle || title(lawOf(use.src))} {unitLabel(use.src)}</a></li>

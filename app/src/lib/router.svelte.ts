@@ -6,6 +6,7 @@ export type Route =
   | { view: "words"; word: string }
   | { view: "jobs" }
   | { view: "stats" }
+  | { view: "precedents"; id: string }
   | { view: "analysis"; arg: string };
 
 export function parseRoute(hash: string): Route {
@@ -21,6 +22,7 @@ export function parseRoute(hash: string): Route {
   if (head === "words") return { view: "words", word: arg };
   if (head === "jobs") return { view: "jobs" };
   if (head === "stats") return { view: "stats" };
+  if (head === "precedents") return { view: "precedents", id: arg };
   if (head === "analysis") return { view: "analysis", arg };
   return { view: "home" };
 }
@@ -28,6 +30,8 @@ export function parseRoute(hash: string): Route {
 export const lawHref = (law: string) => `#/law/${encodeURIComponent(law)}`;
 export const unitHref = (uid: string) => (uid.includes(".") ? `#/u/${encodeURIComponent(uid)}` : lawHref(uid));
 export const wordHref = (word: string) => `#/words/${encodeURIComponent(word)}`;
+
+export const precedentHref = (id: string) => (id ? `#/precedents/${encodeURIComponent(id)}` : "#/precedents");
 
 export const router = $state({ route: parseRoute(typeof location === "undefined" ? "" : location.hash) });
 if (typeof window !== "undefined") window.addEventListener("hashchange", () => (router.route = parseRoute(location.hash)));

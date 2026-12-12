@@ -1,13 +1,17 @@
-// Vendored from the lawlean repo, docs/contracts/datasource.ts (contract v1). Do not edit here; re-copy.
+// Vendored from the lawlean repo, docs/contracts/datasource.ts (contract v2). Do not edit here; re-copy.
 /**
- * Viewer DataSource contract (v1).
+ * Viewer DataSource contract (v2).
  *
  * One viewer codebase reads data through this interface. StaticSource reads the export tree of export.md over
  * HTTP (lawlean-data); DaemonSource reads the same tree from the local daemon (/v1/dataset) and adds run
- * control. Record types keep the field names of the files (schemas/export.v1.json, schemas/run.v1.json,
+ * control. Record types keep the field names of the files (schemas/export.v2.json, schemas/run.v1.json,
  * schemas/stage.v1.json, daemon-openapi.yaml), so no mapping layer is needed. The exceptions are the view
  * types assembled from several files (LawTree, Article, ArticleNorms.vocab, ArticleLean, TermUsages, WordUsages)
  * and RunEvent, which DaemonSource maps from the wire events of /v1/events.
+ *
+ * The export tree holds no statute text (export.md §5). A reader takes it from the corpus file of the law (the
+ * public fork at the pin tag for StaticSource, the local pinned corpus for DaemonSource), finds units by their
+ * numbers and shows a unit's text only if the law's dates and the unit's hash agree (TextStatus "ok").
  *
  * DaemonSource connects to http://127.0.0.1:<port> (never "localhost"; see daemon-api.md §1).
  *
@@ -31,8 +35,9 @@ export class DataSourceError extends Error {
 // ---- dataset ----------------------------------------------------------------------------------------------
 
 export interface DatasetInfo {
-  schema: "lawlean.export/v1";
-  corpus_pins: { name: string; commit: string }[];
+  schema: "lawlean.export/v2";
+  /** `commit` is provenance only; text is read from `repo` at `tag`. */
+  corpus_pins: { name: string; commit: string; repo: string; tag: string }[];
   source_runs: { stage: string; run_id: RunId }[];
   counts: Record<string, number>;
 }
@@ -72,6 +77,12 @@ export interface Page<T> {
 
 export type UnitKind = "article" | "paragraph" | "item" | "subitem";
 
+/**
+ * "ok": the source has this version and the text is shown. "differs": the source file has other dates or another
+ * text for this unit. "unavailable": the source file could not be read. Unless "ok", text and titles are empty.
+ */
+export type TextStatus = "ok" | "differs" | "unavailable";
+
 export interface Unit {
   uid: Uid;
   parent: Uid;
@@ -86,6 +97,7 @@ export interface Unit {
    * articles. Key order is not meaningful: order levels as 편, 장, 절, 관.
    */
   path: Record<string, string> | null;
+  textStatus: TextStatus;
 }
 
 export interface UnitNode extends Unit {
@@ -112,11 +124,18 @@ export interface LawTree {
   law: LawSummary;
   divisions: Division[];
   root: TreeNode;
+  /** Of the law's source file as a whole. */
+  textStatus: TextStatus;
+  /** The law on law.go.kr. */
+  lawUrl: string;
 }
 
 export interface Ref {
   src: Uid;
   kind: "ref" | "delegation" | "mutatis" | "attachment";
+  /** [start, end) in code points of the src unit's text; absent when the exporter could not locate it. */
+  span?: [number, number];
+  /** The words of the citation, cut from the source text; "" when that text is not shown. */
   surface: string;
   via: string;
   dst?: Uid;
@@ -140,6 +159,12 @@ export interface Article {
   cites: Ref[]; // src inside this article
   citedBy: Ref[]; // dst inside this article
   delegations: Ref[]; // the delegation edges among cites
+  /** Citing laws whose edges were not loaded (ask with allCiting). */
+  citedByOmitted: number;
+  /** Citations of this law from laws that are not in the data set (law level: no article is known). */
+  citedByOutside: number;
+  textStatus: TextStatus;
+  lawUrl: string;
   prev: Uid | null;
   next: Uid | null;
 }
@@ -442,7 +467,7 @@ export interface DataReader {
   listLaws(filter?: LawFilter): Promise<Page<LawSummary>>;
   lawTree(law: LawUid): Promise<LawTree | null>;
   /** Accepts any unit uid inside the article. */
-  article(uid: Uid): Promise<Article | null>;
+  article(uid: Uid, options?: { allCiting?: boolean }): Promise<Article | null>;
   norms(article: Uid): Promise<ArticleNorms | null>;
   lean(article: Uid, variant: LeanVariant): Promise<ArticleLean | null>;
   findTerms(query: string, options?: { law?: LawUid; limit?: number }): Promise<TermSummary[]>;

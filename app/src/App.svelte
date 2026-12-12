@@ -9,6 +9,7 @@
   import JobsView from "./views/JobsView.svelte";
   import StatsView from "./views/StatsView.svelte";
   import LawView from "./views/LawView.svelte";
+  import PrecedentsView from "./views/PrecedentsView.svelte";
   import WordsView from "./views/WordsView.svelte";
 
   const source = createSource();
@@ -22,6 +23,7 @@
     <a href="#/words" aria-current={router.route.view === "words" ? "page" : undefined}>{t("Words")}</a>
     <a href="#/stats" aria-current={router.route.view === "stats" ? "page" : undefined}>{t("Statistics")}</a>
     <a href="#/analysis" aria-current={router.route.view === "analysis" ? "page" : undefined}>{t("Analysis")}</a>
+    <a href="#/precedents" aria-current={router.route.view === "precedents" ? "page" : undefined}>{t("Decisions")}</a>
     {#if source.canRun}<a href="#/jobs" aria-current={router.route.view === "jobs" ? "page" : undefined}>{t("Jobs")}</a>{/if}
   </nav>
   <span class="spacer"></span>
@@ -49,6 +51,8 @@
     <WordsView {source} word={router.route.word} />
   {:else if router.route.view === "stats"}
     <StatsView {source} />
+  {:else if router.route.view === "precedents"}
+    <PrecedentsView id={router.route.id} />
   {:else if router.route.view === "analysis"}
     <AnalysisView {source} arg={router.route.arg} />
   {:else if router.route.view === "jobs" && source.canRun}

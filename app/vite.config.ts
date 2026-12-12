@@ -41,8 +41,10 @@ function csp(): Plugin {
       const extra = /^https?:\/\//.test(data) ? " " + new URL(data).origin : "";
       // The desktop build talks to the daemon on the loopback address; the web build never does.
       const daemon = gui ? " http://127.0.0.1:* ws://127.0.0.1:*" : "";
+      // Statute text comes from the public corpus forks; the desktop build gets it from the daemon.
+      const text = gui ? "" : " https://raw.githubusercontent.com";
       const script = gui ? "" : "; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'";
-      const content = `default-src 'self'${script}; connect-src 'self'${extra}${daemon}; img-src 'self' data:; object-src 'none'; base-uri 'self'`;
+      const content = `default-src 'self'${script}; connect-src 'self'${extra}${text}${daemon}; img-src 'self' data:; object-src 'none'; base-uri 'self'`;
       return [{ tag: "meta", attrs: { "http-equiv": "Content-Security-Policy", content }, injectTo: "head-prepend" }];
     },
   };

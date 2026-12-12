@@ -59,3 +59,13 @@ export function unitLabel(uid: string): string {
     return s;
   }).join("");
 }
+
+/** A [start, end) code point range of a text. */
+export const slicePoints = (text: string, [start, end]: [number, number]): string => [...text].slice(start, end).join("");
+
+/** The law on law.go.kr: the analysed version of a statute by its serial number, else the law by name. */
+export function lawGoKr(law: { law_uid: string; title: string; mst: number | null }): string {
+  if (law.law_uid.startsWith("L") && law.mst) return `https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=${law.mst}`;
+  const kind = law.law_uid.startsWith("R") ? "행정규칙" : law.law_uid.startsWith("O") ? "자치법규" : "법령";
+  return `https://www.law.go.kr/${kind}/${encodeURIComponent(law.title.replaceAll(" ", ""))}`;
+}

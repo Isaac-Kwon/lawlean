@@ -3,6 +3,7 @@
   import Async from "../lib/Async.svelte";
   import { t } from "../lib/i18n.svelte";
   import { lawHref } from "../lib/router.svelte";
+  import TextNotice from "../lib/TextNotice.svelte";
   import Tree from "../lib/Tree.svelte";
 
   let { source, law }: { source: Source; law: string } = $props();
@@ -20,6 +21,7 @@
         <nav aria-label={t("Structure")}><Tree nodes={tree.root.children} /></nav>
         <section>
           <h1>{meta.title} <code class="muted">{meta.law_uid}</code></h1>
+          <TextNotice status={tree.textStatus} url={tree.lawUrl} />
           <table>
             <tbody>
               <tr><th>{t("Kind")}</th><td>{meta.kind}{meta.status ? ` · ${meta.status}` : ""}</td></tr>

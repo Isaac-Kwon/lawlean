@@ -2,7 +2,9 @@
  "corpus_pins": [
   {
    "commit": "430ea6e88c58155121b8e0ea48b900a0a425aac3",
-   "name": "legalize-kr"
+   "name": "legalize-kr",
+   "repo": "Isaac-Kwon/legalize-kr",
+   "tag": "lawlean-pin-20261209"
   }
  ],
  "counts": {
@@ -33,7 +35,7 @@
   ]
  },
  "max_file_bytes": 5000000,
- "schema": "lawlean.export/v1",
+ "schema": "lawlean.export/v2",
  "source_runs": [
   {
    "run_id": "20261212-101500-01_enumerate-3fa9",

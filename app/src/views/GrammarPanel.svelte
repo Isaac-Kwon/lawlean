@@ -25,7 +25,7 @@
 {#await data}
   <LoadBar {progress} />
 {:then clauses}
-  {#each flatten(article).filter((u) => clauses.some((c) => c.uid === u.uid)) as unit (unit.uid)}
+  {#each flatten(article).filter((u) => u.textStatus === "ok" && clauses.some((c) => c.uid === u.uid)) as unit (unit.uid)}
     <h3>{unitLabel(unit.uid)}</h3>
     {#each clauses.filter((c) => c.uid === unit.uid) as clause (clause.clause)}
       {@const found = candidates(unit.text, clause)}

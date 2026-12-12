@@ -52,7 +52,7 @@
   <Async promise={source.info()}>
     {#snippet children(info)}
       <p class="muted small">
-        {t("Data")}: {info.schema} · {info.corpus_pins.map((p) => `${p.name} ${p.commit.slice(0, 8)}`).join(", ")}
+        {t("Data")}: {info.schema} · {t("Statute text")}: {info.corpus_pins.map((p) => `${p.repo} @ ${p.tag}`).join(", ")}
       </p>
     {/snippet}
   </Async>

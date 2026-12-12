@@ -9,12 +9,14 @@ test("closure with phrase filters and the other table analyses on the web", asyn
   await page.getByRole("button", { name: "Show" }).click();
   await expect(table.getByRole("link", { name: "제15조" })).toBeVisible({ timeout: 60000 });
 
-  for (const name of ["Most cited laws", "Delegations without a target", "Terms defined in several laws", "Not yet in force", "Open texture"]) {
+  for (const name of ["Most cited laws", "Delegations without a target", "Terms defined in several laws", "Not yet in force"]) {
     await page.getByRole("button", { name, exact: true }).click();
     await page.getByRole("button", { name: "Show" }).click();
     await expect(page.getByRole("button", { name: "Show" })).toBeEnabled();
     await expect(page.getByRole("alert")).toHaveCount(0);
   }
+  await page.getByRole("button", { name: "Open texture", exact: true }).click();
+  await expect(page.getByText("Phrase filters need the statute text")).toBeVisible();
   await page.getByRole("button", { name: "Run outputs" }).click();
   await expect(page.getByText("desktop app reads them")).toBeVisible();
 });
