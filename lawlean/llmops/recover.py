@@ -4,11 +4,15 @@
   recover                    custom_id "r<round>_<i>" → article, rebuilt answers.jsonl + batch_state.json
 
 custom_id i is the position in the list that round submitted: the plan (round 0) or the articles that failed the
-round before, in plan order (later rounds). The plan is rebuilt with 13_sym_run.make_plan; every mapping is
-cross-checked with the article ids inside the answer (vocab/sanctions/deemings "src" and "id").
+round before, in plan order (later rounds). The plan is rebuilt with 13_sym_run.make_plan and need not equal the
+submitted one (an article more or less shifts every later index), so the list of a round is aligned to the plan:
+it is a subsequence of it, hence plan position - index never decreases. The article ids inside the answers
+(vocab/sanctions/deemings "src" and "id") give the anchors: the longest non-decreasing chain of offsets. An id of
+a cited article does not fit the chain, so the position decides, not the id.
 """
 from __future__ import annotations
 
+import bisect
 import copy
 import csv
 import datetime as dt
@@ -30,7 +34,8 @@ RESULT_DAYS = 29        # results stay downloadable this long after a batch was 
 CID = re.compile(r"^r(\d+)_(\d+)$")
 UID = re.compile(r"\b([A-Z]\d+)\.(A\d+(?:_\d+)?)")
 SHORT = re.compile(r"^(A\d+(?:_\d+)?)")
-TRUST = 0.9             # index-only mappings are used when this share of the checkable ones agrees
+REPLAY_MAX = 5000       # replay (re-validation, to predict retry lists) only for runs with at most this many answers:
+                        # its prediction must match every anchor, which a large run does not
 RETRIES = 2             # 13_sym_run --retries default
 REQUEST_ERRORS = ("errored", "expired", "canceled")
 
@@ -308,30 +313,79 @@ def plan_share(items: list[Item], keys) -> float:
     return hit / n if n else 0.0
 
 
-def map_batch(items: list[Item], cand: list, keys, run: str, slot_count) -> None:
-    """Assign an article to every item of a batch. cand = the list custom_id indexes point into."""
-    trusted = score(items, cand) >= TRUST
+def anchors(items: list[Item], pos: dict) -> dict[int, int]:
+    """{index: plan position - index} on the longest chain of answer ids whose offsets never decrease.
+    items: one submitted list (distinct indexes)."""
+    seq = []
+    for it in sorted(items, key=lambda i: i.index):
+        named = {pos[k] - it.index for k in evidence(it.parsed)[0] if k in pos and pos[k] >= it.index}
+        seq += [(it.index, off) for off in sorted(named, reverse=True)]   # descending: one per item in a chain
+    tails, ends, prev = [], [], []
+    for n, (_, off) in enumerate(seq):
+        j = bisect.bisect_right(tails, off)
+        prev.append(ends[j - 1] if j else -1)
+        if j == len(tails):
+            tails.append(off)
+            ends.append(n)
+        else:
+            tails[j], ends[j] = off, n
+    out, n = {}, ends[-1] if ends else -1
+    while n >= 0:
+        out[seq[n][0]] = seq[n][1]
+        n = prev[n]
+    return out
+
+
+def align(items: list[Item], cand: list, run: str, slot_count) -> None:
+    """Assign an article to every item of one submitted list (all its batches). cand = the plan keys; custom_id
+    indexes point into a subsequence of them. An item between anchors with different offsets stays unmapped
+    unless exactly one article it names lies in between."""
+    pos = {k: i for i, k in enumerate(cand)}
+    anc = anchors(items, pos)
+    at = sorted(anc)
+    top = len(cand) - 1 - max((i.index for i in items), default=0)      # largest possible offset
     for it in items:
         it.run = run
-        guess = cand[it.index] if it.index < len(cand) else ""
-        verdict = check_evidence(guess, it.parsed) if guess else "none"
         full, short = evidence(it.parsed)
-        if guess and verdict == "confirmed":
-            it.key, it.how = guess, "confirmed"
+        j = bisect.bisect_left(at, it.index)
+        if it.index in anc:
+            it.key, it.how = cand[it.index + anc[it.index]], "confirmed"
+        else:
+            lo = anc[at[j - 1]] if j else 0
+            hi = anc[at[j]] if j < len(at) else max(lo, top)
+            if lo == hi and 0 <= it.index + lo < len(cand):
+                it.key = cand[it.index + lo]
+                it.how = "confirmed" if check_evidence(it.key, it.parsed) == "confirmed" else "index"
+            else:
+                named = [k for k in cand[it.index + lo:it.index + hi + 1]
+                         if check_evidence(k, it.parsed) == "confirmed"] if full or short else []
+                if len(named) == 1:
+                    it.key, it.how = named[0], "evidence"
+        if not it.key:
             continue
-        if guess and verdict == "none" and trusted:
-            it.key, it.how = guess, "index"
-            if it.parsed is not None:
-                norms = it.parsed.get("norms")
-                got = len([n for n in norms if isinstance(n, dict)]) if isinstance(norms, list) else 0
-                if got != slot_count(guess):
-                    it.mismatch = f"slots: answer {got}, article {slot_count(guess)}"
-            continue
-        if verdict == "conflict":
-            it.mismatch = f"index says {guess}, answer names {', '.join(full) or ', '.join(sorted(short))}"
-        named = [k for k, _ in full.most_common() if k in keys]
-        if named:
-            it.key, it.how = named[0], "evidence"
+        if check_evidence(it.key, it.parsed) == "conflict":
+            it.mismatch = f"index says {it.key}, answer names {', '.join(full) or ', '.join(sorted(short))}"
+        elif it.how == "index" and it.parsed is not None:
+            norms = it.parsed.get("norms")
+            got = len([n for n in norms if isinstance(n, dict)]) if isinstance(norms, list) else 0
+            if got != slot_count(it.key):
+                it.mismatch = f"slots: answer {got}, article {slot_count(it.key)}"
+
+
+def submitted_lists(batches: list[list[Item]]) -> list[list[Item]]:
+    """Batches (in creation order) → the lists they were cut from: same round and disjoint indexes. A directory
+    started again (a smoke test, then the full run) numbers its rounds from 0 again."""
+    lists: list[tuple[int, set, list]] = []
+    for items in batches:
+        idx = {i.index for i in items}
+        for rnd, seen, out in reversed(lists):
+            if rnd == items[0].rnd and not seen & idx:
+                seen |= idx
+                out += items
+                break
+        else:
+            lists.append((items[0].rnd, idx, list(items)))
+    return [out for _, _, out in lists]
 
 
 # ---------------------------------------------------------------- replay (which articles each retry round held)
@@ -406,45 +460,35 @@ class Replay:
 
 
 # ---------------------------------------------------------------- recover
-def assign(batches: dict[str, list[Item]], configs: list[Config], plans: dict, make_replay) -> None:
-    """Map every batch to a run and every item to an article (in place)."""
+def assign(batches: dict[str, list[Item]], configs: list[Config], plans: dict, make_replay,
+           created: dict | None = None) -> None:
+    """Map every batch to a run and every item to an article (in place). created: {batch id: creation time}."""
     orders = {c.name: {k: i for i, (k, _, _) in enumerate(plans[c.name])} for c in configs}
     lists = {c.name: [k for k, _, _ in plans[c.name]] for c in configs}
-    free = dict(batches)
+    mine: dict[str, list] = defaultdict(list)
+    for bid in sorted(batches, key=lambda b: ((created or {}).get(b, ""), b)):
+        items = batches[bid]
+        s, share, name = max((score(items, lists[n]), plan_share(items, orders[n]), n) for n in lists)
+        if s >= 0.5 or share >= 0.5:
+            mine[name].append(items)
 
-    def best(bid: str, cands: dict[str, list]) -> str | None:
-        items = free[bid]
-        s, share, name = max((score(items, cands[n]), plan_share(items, orders[n]), n) for n in cands)
-        return name if (s >= 0.5 or share >= 0.5) else None
-
-    replays: dict[str, Replay] = {}
-    for bid in [b for b, it in free.items() if it[0].rnd == 0]:
-        name = best(bid, lists)
-        if name:
-            r = replays.get(name) or replays.setdefault(name, make_replay(name))
-            map_batch(free.pop(bid), lists[name], orders[name], name, lambda k: len(r.slots(k)))
     for c in configs:       # config order: a seeded run needs the earlier run replayed first
-        done = [it for items in batches.values() for it in items if it.run == c.name]
-        needed = any(c.name in o.seed_from.split(",") for o in configs)     # a later run is seeded from this one
-        if c.seed_from and c.name in replays:       # the replay made above predates the seed run's replay
-            del replays[c.name]
-        r = replays.get(c.name) or replays.setdefault(c.name, make_replay(c.name))
-        rnd = 0
-        while True:
-            later = [b for b, it in free.items() if it[0].rnd == rnd + 1]
-            if not later and not needed:
-                break
-            nxt = r.round([it for it in done if it.rnd == rnd], orders[c.name])
-            rnd += 1
-            found = []
-            for bid in later:
-                if nxt and best(bid, {c.name: nxt}):
-                    items = free.pop(bid)
-                    map_batch(items, nxt, orders[c.name], c.name, lambda k: len(r.slots(k)))
-                    found += items
-            done += found
-            if not found:
-                break
+        r = make_replay(c.name)
+        groups = submitted_lists(mine.get(c.name, []))
+        for g in groups:
+            align(g, lists[c.name], c.name, lambda k: len(r.slots(k)))
+        done = [it for g in groups for it in g]
+        last = max((it.rnd for it in done if not it.key), default=0)
+        if not last or len(done) > REPLAY_MAX:
+            continue
+        for rnd in range(1, last + 1):
+            nxt = r.round([it for it in done if it.rnd == rnd - 1], orders[c.name])
+            for g in groups:
+                open_ = [it for it in g if not it.key] if g[0].rnd == rnd else []
+                held = [it for it in g if it.how == "confirmed"]
+                if open_ and held and max(it.index for it in g) < len(nxt) and all(nxt[i.index] == i.key for i in held):
+                    for it in open_:                    # the predicted list is the submitted one
+                        it.key, it.how = nxt[it.index], "index"
 
 
 # ---------------------------------------------------------------- answers.jsonl / batch_state.json
@@ -501,7 +545,7 @@ def report(batches: dict, other: dict, configs: list[Config], plans: dict) -> st
           f"- batches: {len(batches)}, answers: {len(items)}",
           f"- mapping rate: **{mapped}/{len(items)} ({mapped / max(1, len(items)):.1%})**",
           f"- confirmed by ids in the answer: {how['confirmed']}, by index only: {how['index']}, "
-          f"by ids only: {how['evidence']}, unmapped: {how['unmapped']}",
+          f"by ids inside an index gap: {how['evidence']}, unmapped: {how['unmapped']}",
           f"- mismatch count (answer names another article than the index): **{len(conflicts)}**",
           f"- index-only answers whose norm count differs from the article's slots: {len(slotm)}",
           f"- same article twice in one round: {len(dup)}",
@@ -550,12 +594,12 @@ def recover(batch_dir: Path, rd: Path, out: Path, configs: list[Config] | None =
         replays[name] = r
         return r
 
-    say("mapping …")
-    assign(batches, configs, plans, make_replay)
     created = {}
     meta_p = batch_dir.parent / "batches.json"
     if meta_p.exists():
         created = {b["id"]: b["created_at"] for b in json.loads(meta_p.read_text(encoding="utf-8"))}
+    say("mapping …")
+    assign(batches, configs, plans, make_replay, created)
     runs = {}
     for c in configs:
         mine = [it for v in batches.values() for it in v if it.run == c.name]
