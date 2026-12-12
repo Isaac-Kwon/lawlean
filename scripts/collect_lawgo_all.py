@@ -12,8 +12,11 @@ Official English law names only (rows carry 법령명영문): --targets elawList
 Output: <workspace>/data/collection/lawgo-api/<dir>/... (one raw response per request; existing files are not asked
 again), _manifests/<target>.json (request dates, counts, failures), _manifests/run-<time>.json, _probe/.
 
-Dashboard keys: p or space pause/resume, + - workers, ] [ gap, q quit safely (again: now). Ctrl+C acts like q.
-Without a terminal, or with --plain, progress is printed as lines.
+Dashboard (scripts/lawgo_dashboard.py): overall, stage and target progress with ETAs, speed, workers, network and
+disk state, failures by cause, events. Keys: p or space pause/resume, + - workers, ] [ gap, arrows select a target,
+s s skip it for this run, t table order, l more log, ? help, q quit safely (again: now). Ctrl+C acts like q.
+Without a terminal, with --plain or LAWLEAN_TUI=0, progress is printed as lines. --glyphs ascii for a classic console
+whose font draws box characters two columns wide (chosen automatically for CJK code pages).
 
 A timeout, lost connection, HTTP 429/5xx or cut-off JSON is retried. A target that never answered is dropped for this
 run after 10 failures in a row, one that did answer after 200; the others go on. 40 network or key failures in a row,
@@ -28,12 +31,10 @@ import hashlib
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import threading
 import time
-import unicodedata
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -41,9 +42,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE)]
 
-from lawgo_catalog import Spec, specs  # noqa: E402
+import lawgo_dashboard as dash  # noqa: E402
+from lawgo_catalog import STAGES, Spec, specs  # noqa: E402
 from lawlean.llmops import lawgo  # noqa: E402
-from lawlean.platform import config  # noqa: E402
+from lawlean.platform import config, dashkit  # noqa: E402
 
 PAGE = 100
 TARGET_GUARD = 10
@@ -59,6 +61,8 @@ QUOTA = re.compile(r"한도|초과|일일.*(횟수|건수)|quota|too many", re.I
 FILE_LINK = re.compile(r"(/(?:LSW/)?)flDownload\.do\?([^\"' <>]*)")
 LINK_NUMBER = re.compile(r"[?&](?:MST|ID)=(\d+)")
 TERM_NO_MATCH_GUARD = 100            # a term target whose first answers are all "no match" asks the wrong thing
+BUCKET = 10.0                        # seconds per cell of the speed sparkline
+HTTP_CODE = re.compile(r"HTTP Error (\d{3})")
 
 
 def find_workspace() -> Path:
@@ -352,6 +356,20 @@ class Fail(RuntimeError):
         self.cause, self.transient = cause, transient
 
 
+def cause_key(e: Fail) -> str:
+    """The cause the dashboard counts: network failures split into HTTP codes, timeouts and connections."""
+    msg = str(e)
+    if e.cause == "network":
+        m = HTTP_CODE.search(msg)
+        if m:
+            code = int(m[1])
+            return "http-429" if code == 429 else "http-5xx" if code >= 500 else "http-4xx"
+        return "timeout" if "timed out" in msg.lower() or "timeout" in msg.lower() else "connection"
+    if e.cause == "refused" and KEY_REFUSED.search(msg):
+        return "refused-key"
+    return e.cause
+
+
 def dropped(stats: dict) -> bool:
     if stats["saved"] >= TERM_NO_MATCH_GUARD and stats["nomatch"] == stats["saved"]:
         return True
@@ -452,15 +470,33 @@ class Collector:
         self.row = 0                        # failures in a row
         self.cooldown = 0.0
         self.stats = {s.name: {"total": 0, "cached": 0, "saved": 0, "failed": 0, "row": 0, "dropped": 0, "nomatch": 0,
-                               "first": "", "last": "", "failures": collections.deque(maxlen=200), "built": False}
+                               "skipped": 0, "first": "", "last": "", "failures": collections.deque(maxlen=200),
+                               "built": False, "bytes": 0, "last_at": None,
+                               "times": collections.deque(maxlen=600), "lat": collections.deque(maxlen=200)}
                       for s in chosen}
         self.queued: set[tuple] = set()
         self.workers: list[threading.Thread] = []
-        self.items: dict[int, str] = {}
         self.logs: collections.deque = collections.deque(maxlen=200)
         self.times: collections.deque = collections.deque(maxlen=3000)
         self.t0 = time.monotonic()
+        self.started = time.time()
         self.manifest_at = time.monotonic()
+        # for the dashboard only: nothing below changes what is asked or written
+        self.wstate: list[dict] = []
+        self.lat: collections.deque = collections.deque(maxlen=2000)
+        self.retried = 0
+        self.causes: dict[str, dict] = {}
+        self.buckets: dict[int, list] = {}           # BUCKET-second cell -> [answers, failures, bytes]
+        self.hours: dict[int, int] = {}              # hour since start -> answers
+        self.bytes_run = 0
+        self.skipped: set[str] = set()
+        self.paused_total, self.paused_at = 0.0, None
+        self.last_ok_at: float | None = None
+        self.run_name = ""
+        self.disk: dashkit.DiskScan | None = None
+        self._free: tuple[float, tuple | None] = (0.0, None)
+        self.preparing = ""
+        self.redraw = None
 
     def log(self, msg: str) -> None:
         line = f"{time.strftime('%H:%M:%S')} {lawgo.scrub(msg, self.key)}"
@@ -503,19 +539,33 @@ class Collector:
         for spec in self.chosen:
             if spec.stage == stage:
                 self.log(f"stage {stage}: preparing {spec.name}")
+                self.preparing = spec.name
+                if self.redraw:
+                    self.redraw(True)
                 jobs = jobs_of(spec, self.store, self.catalog)
                 if (not jobs and spec.kind in ("body", "term")
                         and self.store.stems(self.catalog[spec.source].folder)):
                     self.log(f"WARNING {spec.name}: no ids found in the answers of {spec.source}; check them")
                 self.add(jobs)
                 self.stats[spec.name]["built"] = True
+        self.preparing = ""
 
     # ── workers
-    def wait_turn(self, last: float) -> bool:
+    def wset(self, i: int | None, state: str, fresh: bool = False, **kw) -> None:
+        """What worker i is doing, for the dashboard."""
+        if i is None or i >= len(self.wstate):
+            return
+        w = self.wstate[i]
+        if fresh or w["state"] != state:
+            w["state"], w["since"] = state, time.monotonic()
+        w.update(kw)
+
+    def wait_turn(self, last: float, i: int | None = None) -> bool:
         while not self.stop.is_set():
             now = time.monotonic()
             if not self.paused and now >= self.cooldown and now >= last + self.gap:
                 return True
+            self.wset(i, "paused" if self.paused else "cooldown" if now < self.cooldown else "gap")
             self.stop.wait(0.05)
         return False
 
@@ -524,10 +574,13 @@ class Collector:
         while not self.stop.is_set():
             with self.cond:
                 if i >= self.n_workers or not self.queue:
-                    self.items[i] = ""
+                    self.wset(i, "parked" if i >= self.n_workers else "idle", target="", item="", attempt=0)
                     self.cond.wait(0.2)
                     continue
                 job = self.queue.popleft()
+                if job.spec.name in self.skipped:
+                    self.stats[job.spec.name]["skipped"] += 1
+                    continue
                 if dropped(self.stats[job.spec.name]):
                     self.stats[job.spec.name]["dropped"] += 1
                     continue
@@ -537,30 +590,39 @@ class Collector:
                     break
                 self.asked += 1
                 self.in_flight += 1
-                self.items[i] = f"{job.spec.name} {job.stem}"
+                self.wset(i, "gap", target=job.spec.name, item=job.stem, attempt=0)
             try:
-                last = self.do(job, last)
+                last = self.do(job, last, i)
             except Exception as e:  # noqa: BLE001 — full disk and the like
                 self.halt(f"{type(e).__name__}: {e}")
             finally:
                 with self.cond:
                     self.in_flight -= 1
                     self.cond.notify_all()
-        self.items[i] = ""
+        self.wset(i, "stopped", target="", item="")
 
-    def do(self, job: Job, last: float) -> float:
+    def do(self, job: Job, last: float, i: int | None = None) -> float:
         stats = self.stats[job.spec.name]
         for attempt in range(self.retries + 1):
-            if not self.wait_turn(last):
+            if not self.wait_turn(last, i):
                 return last
+            self.wset(i, "request", fresh=True, attempt=attempt + 1)
+            sent = time.monotonic()
             try:
                 data, ext = request(job, self.key, self.get)
                 last = time.monotonic()
+                with self.lock:
+                    self.lat.append(last - sent)
+                    stats["lat"].append(last - sent)
                 break
             except Fail as e:
                 last = time.monotonic()
-                if e.transient and attempt < self.retries:
-                    self.stop.wait(BACKOFF[min(attempt, len(BACKOFF) - 1)])
+                retry = e.transient and attempt < self.retries
+                self.note(job, e, last - sent, retry, i)
+                if retry:
+                    wait = BACKOFF[min(attempt, len(BACKOFF) - 1)]
+                    self.wset(i, "backoff")
+                    self.stop.wait(wait)
                     continue
                 self.failure(job, e)
                 return last
@@ -578,10 +640,44 @@ class Collector:
             self.ok += 1
             stats["last"] = now_iso()
             stats["first"] = stats["first"] or stats["last"]
-            self.times.append(time.monotonic())
+            now = time.monotonic()
+            self.times.append(now)
+            stats["times"].append(now)
+            stats["bytes"] += len(data)
+            stats["last_at"] = now
+            self.bytes_run += len(data)
+            self.last_ok_at = now
+            cell = self.buckets.setdefault(int((now - self.t0) // BUCKET), [0, 0, 0])
+            cell[0] += 1
+            cell[2] += len(data)
+            hour = int((now - self.t0) // 3600)
+            self.hours[hour] = self.hours.get(hour, 0) + 1
+        if i is not None and i < len(self.wstate):
+            w = self.wstate[i]
+            w["ok"] += 1
+            w["last"], w["last_ok"], w["last_at"] = f"ok {dashkit.size(len(data))} {last - sent:.2f}s", True, now
         if job.service == "lawSearch.do" and "page" in job.params and job.page == 1 and ext == ".json":
             self.add(later_pages(job, data.decode("utf-8")), front=True)
         return last
+
+    def note(self, job: Job, e: Fail, latency: float, retried: bool, i: int | None = None) -> None:
+        """Counts of a failed attempt per cause, for the dashboard."""
+        key = cause_key(e)
+        now = time.monotonic()
+        with self.lock:
+            self.lat.append(latency)
+            c = self.causes.setdefault(key, {"n": 0, "r": 0})
+            c["r" if retried else "n"] += 1
+            c.update(at=now, target=job.spec.name, item=job.stem, msg=lawgo.scrub(str(e), self.key)[:300])
+            if retried:
+                self.retried += 1
+            else:
+                self.buckets.setdefault(int((now - self.t0) // BUCKET), [0, 0, 0])[1] += 1
+        if i is not None and i < len(self.wstate):
+            w = self.wstate[i]
+            if not retried:
+                w["fail"] += 1
+            w["last"], w["last_ok"], w["last_at"] = f"{key}{' (retry)' if retried else ''}", False, now
 
     def failure(self, job: Job, e: Fail) -> None:
         stats = self.stats[job.spec.name]
@@ -605,6 +701,18 @@ class Collector:
             self.log(f"{job.spec.name}: {stats['row']} failures in a row, dropped for this run")
         elif e.transient and self.row >= 3:
             self.cooldown = time.monotonic() + min(60.0, 5.0 * self.row)
+
+    def toggle_skip(self, name: str) -> str:
+        """Skip a target for this run (its queued items are passed over and come back next run), or undo that."""
+        with self.cond:
+            if name in self.skipped:
+                self.skipped.discard(name)
+                msg = f"{name}: no longer skipped (items already passed over come back next run)"
+            else:
+                self.skipped.add(name)
+                msg = f"{name}: skipped for this run"
+        self.log(msg)
+        return msg
 
     # ── manifests
     def manifests(self, run_name: str, argv: list[str], final: bool = False) -> None:
@@ -630,7 +738,7 @@ class Collector:
                    "directory": spec.folder, "parameters": spec.params, **base,
                    "first_request": old.get("first_request") or s["first"], "last_request": s["last"],
                    "files_in_directory": len(self.store.stems(spec.folder)),
-                   "last_run": {k: s[k] for k in ("total", "cached", "saved", "failed", "dropped")},
+                   "last_run": {k: s[k] for k in ("total", "cached", "saved", "failed", "dropped", "skipped")},
                    "failures": s["failures"]}
             lawgo.write_atomic(p, json.dumps(doc, ensure_ascii=False, indent=1) + "\n")
         run = {"schema": "lawlean.collection-run/v1", **base, "command": argv, "started": run_name,
@@ -639,11 +747,33 @@ class Collector:
         lawgo.write_atomic(d / f"run-{run_name}.json", json.dumps(run, ensure_ascii=False, indent=1) + "\n")
 
     # ── main loop
+    def spawn(self) -> None:
+        while len(self.workers) < self.n_workers:
+            i = len(self.workers)
+            self.wstate.append({"i": i, "state": "idle", "since": time.monotonic(), "target": "", "item": "",
+                                "attempt": 0, "ok": 0, "fail": 0, "last": "", "last_ok": True, "last_at": None})
+            t = threading.Thread(target=self.work, args=(i,), daemon=True)
+            self.workers.append(t)
+            t.start()
+
     def run(self, argv: list[str], console=None) -> None:
-        run_name = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+        run_name = self.run_name = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
         stages = sorted({s.stage for s in self.chosen})
-        last_status = 0.0
+        ticker = dashkit.Ticker(15)
+        last_draw = [0.0]
+
+        def show(force: bool = False) -> None:
+            pressed = console.keys()
+            for k in pressed:
+                console.handle_key(k, self)
+            if force or pressed or time.monotonic() - last_draw[0] >= 0.25:
+                last_draw[0] = time.monotonic()
+                self.disk.poke((self.bytes_run, self.ok))
+                console.draw(screen(self, *console.size(), console.ui))
+
         if console:
+            self.disk = dashkit.DiskScan(self.store.root)
+            self.redraw = show
             console.enter()
         try:
             for stage in stages:
@@ -652,19 +782,13 @@ class Collector:
                 self.build_stage(stage)
                 while not self.stop.is_set():
                     try:
-                        while len(self.workers) < self.n_workers:
-                            t = threading.Thread(target=self.work, args=(len(self.workers),), daemon=True)
-                            self.workers.append(t)
-                            t.start()
+                        self.spawn()
                         with self.lock:
                             if not self.queue and not self.in_flight:
                                 break
                         if console:
-                            for k in console.keys():
-                                self.key_press(k)
-                            console.draw(screen(self, *console.size()))
-                        elif time.monotonic() - last_status >= 15:
-                            last_status = time.monotonic()
+                            show()
+                        elif ticker.due():
                             print(status_line(self), flush=True)
                         if time.monotonic() - self.manifest_at > 60:
                             self.manifest_at = time.monotonic()
@@ -675,6 +799,7 @@ class Collector:
                         self.interrupt()
                 if not self.stop.is_set():
                     self.manifests(run_name, argv)
+                    self.manifest_at = time.monotonic()
             if not self.stop.is_set():
                 self.reason = "finished"
         except KeyboardInterrupt:
@@ -685,6 +810,10 @@ class Collector:
                 for t in self.workers:
                     while t.is_alive() and not self.force:
                         t.join(0.3)
+                        if console:
+                            show()
+                if console:
+                    show(True)
             except KeyboardInterrupt:
                 pass
             if console:
@@ -699,6 +828,11 @@ class Collector:
     def key_press(self, k: str) -> None:
         if k in ("p", " "):
             self.paused = not self.paused
+            if self.paused:
+                self.paused_at = time.monotonic()
+            elif self.paused_at is not None:
+                self.paused_total += time.monotonic() - self.paused_at
+                self.paused_at = None
             self.log("paused" if self.paused else "resumed")
         elif k in ("+", "="):
             self.n_workers = min(MAX_WORKERS, self.n_workers + 1)
@@ -738,95 +872,155 @@ def status_line(c: Collector) -> str:
             f"  workers {c.n_workers} gap {c.gap:g}{'  PAUSED' if c.paused else ''}")
 
 
-def clip(s: str, width: int) -> str:
-    out, n = [], 0
-    for ch in s:
-        n += 2 if unicodedata.east_asian_width(ch) in "WF" else 1
-        if n > width:
-            break
-        out.append(ch)
-    return "".join(out)
-
-
-def bar(done: int, total: int, width: int = 20) -> str:
-    k = int(width * done / total) if total else 0
-    return "#" * k + "." * (width - k)
-
-
-def screen(c: Collector, cols: int, rows: int) -> list[str]:
-    q, later = remaining(c)
-    r = rate_of(c)
-    state = "STOPPING" if c.stop.is_set() else "PAUSED" if c.paused else "COOLDOWN" if time.monotonic() < c.cooldown \
-        else "RUNNING"
+def snapshot(c: Collector) -> dict:
+    """Everything the dashboard shows, as plain data (lawgo_dashboard.render)."""
+    mono, now = time.monotonic(), time.time()
     with c.lock:
-        stats = [(s, dict(c.stats[s.name])) for s in c.chosen]
-        items = [c.items.get(i, "") for i in range(c.n_workers)]
+        stats = {n: {**{k: v for k, v in s.items() if k not in ("times", "lat", "failures")},
+                     "times": list(s["times"]), "lat": list(s["lat"])} for n, s in c.stats.items()}
+        workers = [dict(w) for w in c.wstate]
+        lat = sorted(c.lat)
+        causes = {k: dict(v) for k, v in c.causes.items()}
+        cur = int((mono - c.t0) // BUCKET)
+        for k in [k for k in c.buckets if k < cur - 720]:
+            del c.buckets[k]
+        cells = [tuple(c.buckets.get(i, (0, 0, 0))) for i in range(max(0, cur - 239), cur + 1)]
+        hours = [c.hours.get(i, 0) for i in range(int((mono - c.t0) // 3600) + 1)]
+        times = list(c.times)
         logs = list(c.logs)
-    done = sum(s["cached"] + s["saved"] + s["failed"] for _, s in stats)
-    total = sum(s["total"] for _, s in stats)
-    out = [f"lawgo collect all  {state}  up {hms(time.monotonic() - c.t0)}  stage {c.stage}  workers {c.n_workers}"
-           f"  gap {c.gap:g}s",
-           f"prepared [{bar(done, total, 30)}] {done:,}/{total:,}  not prepared ~{later:,}",
-           f"saved {c.ok:,}  failed {c.failed:,}  {r:.1f} req/s  eta this stage {hms(q / r) if r else '-'}"
-           f"  everything ~{hms((q + later) / r) if r else '-'} (guess)", ""]
-    active = [(s, x) for s, x in stats if x["built"] and x["total"] > x["cached"] + x["saved"] + x["failed"]]
-    recent = [(s, x) for s, x in stats if x["built"] and (s, x) not in active and (x["saved"] or x["failed"])]
-    room = max(3, (rows - 10) // 2)
-    for s, x in (active[:room] + recent[-max(0, room - len(active)):] if room > len(active) else active[:room]):
-        d = x["cached"] + x["saved"] + x["failed"]
-        out.append(f"{s.name:<22} [{bar(d, x['total'])}] {d:>7,}/{x['total']:<7,} new {x['saved']:,}"
-                   f" fail {x['failed']:,}{'  DROPPED' if dropped(x) else ''}")
-    out.append("")
-    nw = max(1, rows - len(out) - 6)
-    out += [f"w{i + 1:<3} {it or '-'}" for i, it in enumerate(items[:nw])]
-    out.append("")
-    out += logs[-max(1, rows - len(out) - 2):]
-    out = out[:rows - 2] + [""] * max(0, rows - 2 - len(out))
-    out.append("p pause   +/- workers   ]/[ gap   q quit (again: now)")
-    return [clip(x, cols - 1) for x in out]
+        queue, in_flight = len(c.queue), c.in_flight
+    up = mono - c.t0
+    paused = c.paused_total + (mono - c.paused_at if c.paused and c.paused_at is not None else 0.0)
+    active = max(1.0, up - paused)
+
+    def window_rate(ts: list[float], w: float) -> float:
+        return sum(1 for t in ts if mono - t <= w) / max(1.0, min(w, up))
+
+    r10m = sum(x[0] for x in cells[-60:]) / max(1.0, min(600.0, up))
+    rates = {"10s": window_rate(times, 10), "1m": window_rate(times, 60), "10m": r10m, "avg": c.ok / active}
+    speed = rates["10m"] or rates["avg"]
+    busy = {w["target"] for w in workers if w["state"] not in ("idle", "parked", "stopped") and w["target"]}
+
+    # disk
+    d = c.disk
+    res = d.result if d else None
+    disk_now = files_now = None
+    if res:
+        disk_now = res[0] + c.bytes_run - res[3][0]
+        files_now = res[1] + c.ok - res[3][1]
+    avg_file = (disk_now / files_now if files_now else None) or (c.bytes_run / c.ok if c.ok else None)
+    folders = d.folders if d else {}
+    if mono - c._free[0] > 5:
+        c._free = (mono, dashkit.disk_free(c.store.root))
+
+    targets, cum, to_come, any_size = [], 0, 0.0, False
+    for spec in c.chosen:
+        x = stats[spec.name]
+        built = x["built"]
+        total = x["total"] if built else spec.est
+        done = x["cached"] + x["saved"] + x["failed"] + x["dropped"] + x["skipped"] if built else 0
+        left = max(0, total - done)
+        if spec.name in c.skipped:
+            status = "skipped"
+        elif built and dropped(x):
+            status = "dropped"
+        elif not built:
+            status = "waiting"
+        elif total == 0:
+            status = "no ids"
+        elif left == 0:
+            status = "done"
+        elif spec.name in busy:
+            status = "now"
+        else:
+            status = "queued"
+        eta = None
+        if status in ("now", "queued", "waiting") and left:
+            cum += left
+            eta = cum / speed if speed else None
+            fb = folders.get(spec.folder, [0, 0])
+            avg = (x["bytes"] / x["saved"] if x["saved"] >= 5 else fb[0] / fb[1] if fb[1] else avg_file)
+            if avg:
+                to_come += left * avg
+                any_size = True
+        tl = sorted(x["lat"])
+        targets.append({"name": spec.name, "stage": spec.stage, "kind": spec.kind, "folder": spec.folder,
+                        "built": built, "guess": not built, "total": total, "done": done, "left": left,
+                        "cached": x["cached"], "saved": x["saved"], "failed": x["failed"], "dropped": x["dropped"],
+                        "skipped": x["skipped"], "bytes": x["bytes"], "status": status, "eta": eta,
+                        "rate": window_rate(x["times"], 60) if x["times"] else 0.0,
+                        "p50": tl[len(tl) // 2] if tl else 0.0, "_cum": cum,
+                        "last_age": mono - x["last_at"] if x["last_at"] else None})
+
+    stage_nums = sorted({s.stage for s in c.chosen})
+    stages = []
+    for n in stage_nums:
+        ts = [t for t in targets if t["stage"] == n]
+        total, done = sum(t["total"] for t in ts), sum(t["done"] for t in ts)
+        built = all(t["built"] for t in ts)
+        open_ = [t for t in ts if t["eta"] is not None]
+        if n < c.stage or (built and not open_ and n <= c.stage):
+            status = "done"
+        elif n == c.stage:
+            status = "now"
+        elif n == next((m for m in stage_nums if m > c.stage), None):
+            status = "next"
+        else:
+            status = "later"
+        short, desc = STAGES.get(n, (f"stage {n}", f"stage {n}"))
+        stages.append({"n": n, "short": short, "desc": desc, "targets": len(ts), "total": total, "done": done,
+                       "guess": not built, "status": status,
+                       "eta": max(t["_cum"] for t in open_) / speed if open_ and speed else None})
+
+    o = {k: sum(t[k] for t in targets) for k in ("done", "total", "saved", "cached", "failed", "dropped", "skipped")}
+    o["left"] = sum(t["left"] for t in targets if t["status"] in ("now", "queued", "waiting"))
+    o["later"] = sum(t["total"] for t in targets if not t["built"])
+    o["guess"] = any(not t["built"] for t in targets)
+
+    state = ("FINISHED" if c.reason == "finished" else
+             ("STOPPING" if any(t.is_alive() for t in c.workers) else "STOPPED") if c.stop.is_set() else
+             "PREPARING" if c.preparing else "PAUSED" if c.paused else
+             "COOLDOWN" if mono < c.cooldown else "RUNNING")
+    free = c._free[1]
+    disk = {"root": str(c.store.root), "bytes": disk_now, "files": files_now, "scanning": bool(d and d.scanning),
+            "scan_age": mono - res[2] if res else None, "partial": list(d.partial) if d else [0, 0],
+            "avg_file": avg_file, "free": free[0] if free else None, "disk_total": free[1] if free else None,
+            "to_come": to_come if any_size or o["left"] == 0 else None,
+            "projected": disk_now + to_come if disk_now is not None and (any_size or o["left"] == 0) else None}
+    ws = []
+    for w in workers:
+        st = w["state"]
+        if st == "idle" and w["i"] >= c.n_workers:
+            st = "parked"
+        ws.append({**w, "state": st, "age": mono - w["since"],
+                   "item": w["item"], "last_age": mono - w["last_at"] if w["last_at"] else None})
+    cause_rows = [{"cause": k, "n": v["n"], "r": v["r"], "age": mono - v["at"], "target": v["target"],
+                   "item": v["item"], "msg": lawgo.scrub(v["msg"], c.key), "hint": dash.HINTS.get(k, "")}
+                  for k, v in sorted(causes.items(), key=lambda kv: -kv[1]["at"])]
+    return {
+        "now": now, "mono": mono, "state": state, "reason": c.reason or (f"preparing {c.preparing}" if c.preparing
+                                                                          else ""),
+        "up": up, "paused_total": paused, "started": c.started, "run_name": c.run_name,
+        "stage": c.stage, "n_stages": len(stage_nums), "n_targets": len(c.chosen),
+        "stage_pos": stage_nums.index(c.stage) + 1 if c.stage in stage_nums else 0,
+        "all": o, "eta": o["left"] / speed if speed and o["left"] else (0.0 if not o["left"] and c.stage else None),
+        "rates": rates, "cells": [(x[0], x[1]) for x in cells], "hours": hours,
+        "bytes_10m": sum(x[2] for x in cells[-60:]) * 600 / max(1.0, min(600.0, up)),
+        "asked": c.asked, "ok": c.ok, "retried": c.retried, "bytes_run": c.bytes_run, "queue": queue,
+        "in_flight": in_flight, "last_ok_age": mono - c.last_ok_at if c.last_ok_at else None,
+        "stages": stages, "targets": targets, "workers": ws, "lat": lat, "causes": cause_rows,
+        "net": {"causes": {k: v["n"] + v["r"] for k, v in causes.items()}, "quota": "quota" in causes},
+        "row": c.row, "guard": GLOBAL_GUARD, "cooldown_left": max(0.0, c.cooldown - mono), "paused": c.paused,
+        "disk": disk, "logs": logs,
+        "n_workers": c.n_workers, "max_workers": MAX_WORKERS, "gap": c.gap, "gaps": GAPS, "retries": c.retries,
+        "backoff": BACKOFF, "limit": c.limit, "target_guard": (TARGET_GUARD, TARGET_GUARD_ANSWERED),
+        "manifest_age": mono - c.manifest_at,
+    }
 
 
-class Console:
-    def __init__(self) -> None:
-        self.out = sys.__stdout__
-        self.posix = None
-
-    def enter(self) -> None:
-        if os.name == "nt":
-            os.system("")                      # enables escape sequences
-        elif sys.stdin.isatty():
-            import termios
-            import tty
-            self.posix = (sys.stdin.fileno(), termios.tcgetattr(sys.stdin.fileno()))
-            tty.setcbreak(self.posix[0])
-        self.out.write("\x1b[?1049h\x1b[?25l\x1b[2J")
-
-    def leave(self) -> None:
-        self.out.write("\x1b[?25h\x1b[?1049l")
-        self.out.flush()
-        if self.posix:
-            import termios
-            termios.tcsetattr(self.posix[0], termios.TCSADRAIN, self.posix[1])
-
-    def size(self) -> tuple[int, int]:
-        s = shutil.get_terminal_size((120, 40))
-        return max(40, s.columns), max(16, s.lines)
-
-    def draw(self, lines: list[str]) -> None:
-        self.out.write("".join(f"\x1b[{i + 1};1H{x}\x1b[K" for i, x in enumerate(lines)) + "\x1b[J")
-        self.out.flush()
-
-    def keys(self) -> list[str]:
-        out = []
-        if os.name == "nt":
-            import msvcrt
-            while msvcrt.kbhit():
-                out.append(msvcrt.getwch())
-        elif self.posix:
-            import select
-            while select.select([sys.stdin], [], [], 0)[0]:
-                out.append(sys.stdin.read(1))
-        return out
+def screen(c: Collector, cols: int, rows: int, ui: dict | None = None) -> list[str]:
+    """The dashboard as `rows` lines; the key is scrubbed from every line once more."""
+    return [lawgo.scrub(x, c.key) for x in dash.render(snapshot(c), cols, rows, ui)]
 
 
 # ── dry run and probe ────────────────────────────────────────────────────────────────────────────────
@@ -991,7 +1185,10 @@ def main(argv: list[str] | None = None, *, get=None, key: str | None = None) -> 
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--gap", type=float, default=0.2, help="pause of each worker between requests (seconds)")
     ap.add_argument("--retries", type=int, default=2)
-    ap.add_argument("--plain", action="store_true")
+    ap.add_argument("--plain", action="store_true", help="status lines instead of the dashboard")
+    ap.add_argument("--glyphs", choices=("auto", "unicode", "basic", "ascii"), default="auto",
+                    help="dashboard characters (auto: ascii in a classic console with a CJK code page)")
+    ap.add_argument("--no-color", action="store_true", help="dashboard without colours (also NO_COLOR)")
     ap.add_argument("--cache", type=Path, help="default: <workspace>/data/collection/lawgo-api")
     ap.add_argument("--workspace", type=Path, help="default: found from the script's location")
     a = ap.parse_args(argv)
@@ -1015,11 +1212,12 @@ def main(argv: list[str] | None = None, *, get=None, key: str | None = None) -> 
     if a.probe:
         out = probe(store, chosen, catalog, key, get, a.gap)
         return 0 if all(r["result"] in ("ok", "no-match") for r in out) else 1
-    use_tui = not a.plain and sys.__stdout__ is not None and sys.__stdout__.isatty()
+    use_tui = dashkit.use_tui(a.plain)
     workers = max(1, min(MAX_WORKERS, a.workers))
     c = Collector(store, chosen, catalog, key, get, workers, max(0.0, a.gap), max(0, a.retries), a.limit,
                   plain=not use_tui)
-    c.run(list(argv if argv is not None else sys.argv[1:]), Console() if use_tui else None)
+    board = dash.LawgoDashboard(a.glyphs, False if a.no_color else None) if use_tui else None
+    c.run(list(argv if argv is not None else sys.argv[1:]), board)
     print(f"{c.reason}: requests {c.asked:,}, saved {c.ok:,}, failed {c.failed:,}")
     for name, s in c.stats.items():
         if s["failed"]:
