@@ -31,3 +31,11 @@ test("the notice tops every page, in both languages and on a narrow screen", asy
   await page.getByLabel("Language").selectOption("ko");
   await expect(page.getByTestId("disclaimer")).toContainText("분석이 완료된 자료가 아닙니다. 본 자료는 법적 해석을 대신하지 않습니다.");
 });
+
+test("the data version comes from version.json at run time", async ({ page }) => {
+  const commit = "0123456789abcdef0123456789abcdef01234567";
+  await page.route("**/lawlean-data/version.json", (route) => route.fulfill({ json: { commit, time: "2026-12-13T00:16:57+01:00" } }));
+  await page.goto("./");
+  await expect(page.getByTestId("data-version")).toHaveText(/Data version:\s*0123456 · 2026-12-12 23:16 UTC/);
+  await expect(page.getByTestId("data-version").locator("code")).toHaveAttribute("title", commit);
+});

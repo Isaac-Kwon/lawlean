@@ -7,6 +7,7 @@ import {
   type SymbolInfo, type SymbolSummary, type TermSummary, type TermUsages, type TextStatus, type Unit, type UnitKind,
   type WordUsages,
 } from "./contract";
+import { parseVersion, type DataCommit } from "./stamp";
 import { parseSource, unitHash, type SourceLaw, type SourceUnit } from "./lawtext";
 import { parseJsonl, parseTsv } from "./parse";
 import type { ClauseRecord, LawRecord, Quoted } from "./records";
@@ -79,6 +80,7 @@ const orNull = (s: string) => (s === "" ? null : s);
 
 /** Everything that reads an export tree. StaticSource and DaemonSource add the parts that differ. */
 export abstract class ExportReader implements Omit<DataReader, "stats"> {
+  abstract readonly kind: "static" | "daemon";
   readonly baseUrl: string;
   private readonly cache = new Map<string, Promise<unknown>>();
   private readonly fetchFn: Fetch;
@@ -147,6 +149,20 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
   /** The lawlean commit that wrote the export tree. */
   async exporterCommit(): Promise<string | null> {
     return (await this.exportJson()).exporter?.commit ?? null;
+  }
+
+  /**
+   * version.json beside the data, read at run time so that published data names itself without a new viewer
+   * build; null when there is none. The desktop app's data is the daemon's own, which has no such file.
+   */
+  async dataVersion(): Promise<DataCommit | null> {
+    if (this.kind === "daemon") return null;
+    try {
+      return parseVersion(await this.text("version.json"));
+    } catch (e) {
+      if (e instanceof DataSourceError) return null;
+      throw e;
+    }
   }
 
   private async meta(law: string): Promise<Meta | null> {

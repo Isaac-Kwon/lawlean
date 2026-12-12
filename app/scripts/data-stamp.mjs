@@ -1,5 +1,4 @@
-// Read at dev and build time (vite.config.ts): which data, and which code, the page was made from. Only commit
-// hashes, commit times and a fingerprint of export.json go into the page; no paths.
+// Commits for the version line at the top of the page. Only hashes and times leave these functions, no paths.
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -14,40 +13,32 @@ function git(dir, ...args) {
   }
 }
 
-function exportJson(dir) {
-  try {
-    return JSON.parse(readFileSync(resolve(dir, "export.json"), "utf8"));
-  } catch {
-    return null;
-  }
+/**
+ * version.json for a data directory that has none but is the root of its own repository (dev and preview). The
+ * published data has the file, written by its Pages workflow.
+ */
+export function headVersion(dataDir) {
+  if (git(dataDir, "rev-parse", "--show-prefix") !== "") return null;
+  const [commit, time] = (git(dataDir, "log", "-1", "--format=%H %cI") ?? "").split(" ");
+  return HASH.test(commit) && time ? { commit, time } : null;
 }
 
 /**
- * `data`: the last commit of the data directory when it is the root of its own repository (lawlean-data), or the
- * values of LAWLEAN_DATA_COMMIT and LAWLEAN_DATA_COMMIT_TIME. `code`: the commit that exported the data, with its
- * time looked up in the lawlean repository (LAWLEAN_REPO_DIR, or beside this one).
+ * Read at build time: the lawlean commit that exported the data in `dataDir`, with its time looked up in the
+ * lawlean repository (LAWLEAN_REPO_DIR, or beside this one). Named on the page when the data has no version.json.
  */
-export function dataStamp(dataDir, env = process.env, root = process.cwd()) {
-  const exp = exportJson(dataDir);
-  const key = exp ? JSON.stringify([exp.source_runs, exp.counts]) : null;
-  let data = null;
-  if (HASH.test(env.LAWLEAN_DATA_COMMIT ?? "")) {
-    data = { hash: env.LAWLEAN_DATA_COMMIT, time: env.LAWLEAN_DATA_COMMIT_TIME || null, key: env.LAWLEAN_DATA_KEY || key };
-  } else if (git(dataDir, "rev-parse", "--show-prefix") === "") {
-    const [hash, time] = (git(dataDir, "log", "-1", "--format=%H %cI") ?? "").split(" ");
-    if (HASH.test(hash)) data = { hash, time: time || null, key };
+export function codeStamp(dataDir, env = process.env, root = process.cwd()) {
+  let commit;
+  try {
+    commit = JSON.parse(readFileSync(resolve(dataDir, "export.json"), "utf8")).exporter?.commit;
+  } catch {
+    return null;
   }
-  let code = null;
-  const commit = exp?.exporter?.commit;
-  if (HASH.test(commit ?? "")) {
-    for (const dir of [env.LAWLEAN_REPO_DIR, "../lawlean", "../../lawlean"]) {
-      if (!dir || !existsSync(resolve(root, dir))) continue;
-      const time = git(resolve(root, dir), "show", "-s", "--format=%cI", `${commit}^{commit}`);
-      if (time) {
-        code = { hash: commit, time };
-        break;
-      }
-    }
+  if (!HASH.test(commit ?? "")) return null;
+  for (const dir of [env.LAWLEAN_REPO_DIR, "../lawlean", "../../lawlean"]) {
+    if (!dir || !existsSync(resolve(root, dir))) continue;
+    const time = git(resolve(root, dir), "show", "-s", "--format=%cI", `${commit}^{commit}`);
+    if (time) return { hash: commit, time };
   }
-  return { data, code };
+  return null;
 }

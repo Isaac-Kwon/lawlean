@@ -4,8 +4,8 @@
   import { t } from "./i18n.svelte";
 
   let { source }: { source: Source } = $props();
-  const data = $derived(Promise.all([source.info(), source.exporterCommit()])
-    .then(([info, commit]) => version(__DATA_STAMP__, info, commit, source.canRun)));
+  const data = $derived(Promise.all([source.dataVersion(), source.exporterCommit()])
+    .then(([published, commit]) => version(published, __CODE_STAMP__, commit)));
 </script>
 
 {#await data then v}

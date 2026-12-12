@@ -1,9 +1,6 @@
-export interface Commit {
+export interface CodeStamp {
   hash: string;
-  time: string | null;
+  time: string;
 }
-export interface Stamp {
-  data: (Commit & { key: string | null }) | null;
-  code: Commit | null;
-}
-export function dataStamp(dataDir: string, env?: Record<string, string | undefined>, root?: string): Stamp;
+export function headVersion(dataDir: string): { commit: string; time: string } | null;
+export function codeStamp(dataDir: string, env?: Record<string, string | undefined>, root?: string): CodeStamp | null;

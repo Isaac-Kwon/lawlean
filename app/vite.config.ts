@@ -3,7 +3,7 @@ import { extname, resolve, sep } from "node:path";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import type { Connect, Plugin } from "vite";
 import { defineConfig } from "vitest/config";
-import { dataStamp } from "./scripts/data-stamp.mjs";
+import { codeStamp, headVersion } from "./scripts/data-stamp.mjs";
 
 const dataDir = resolve(process.env.LAWLEAN_DATA_DIR ?? "fixtures/export");
 
@@ -17,6 +17,14 @@ function localData(): Plugin {
     const path = decodeURIComponent((req.url ?? "/").split("?")[0]!);
     const file = resolve(dir, "." + path);
     if (!file.startsWith(dir + sep) || !existsSync(file) || !statSync(file).isFile()) {
+      if (path === "/version.json") {
+        // No file: the repository's HEAD stands in; "no content" otherwise, so the page logs no failed request.
+        const head = headVersion(dir);
+        res.statusCode = head ? 200 : 204;
+        res.setHeader("content-type", "application/json");
+        res.end(head ? JSON.stringify(head) : undefined);
+        return;
+      }
       res.statusCode = 404;
       res.end("not found");
       return;
@@ -56,7 +64,7 @@ function csp(): Plugin {
 export default defineConfig({
   // Relative by default, so the site works under any path; BASE_PATH overrides.
   base: process.env.BASE_PATH ?? "./",
-  define: { __NO_WASM__: JSON.stringify(gui), __DATA_STAMP__: JSON.stringify(dataStamp(dataDir)) },
+  define: { __NO_WASM__: JSON.stringify(gui), __CODE_STAMP__: JSON.stringify(codeStamp(dataDir)) },
   build: { outDir: gui ? "dist-gui" : "dist" },
   plugins: [svelte(), localData(), csp()],
   test: { include: ["test/**/*.test.ts"] },
