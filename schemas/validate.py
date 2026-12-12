@@ -119,8 +119,11 @@ def check_export(root: Path) -> int:
 
     kinds = {"export.json": "export", "meta.json": "meta", "conversion.json": "conversion", "index.json": "lean_index",
              "units": "unit", "refs_out": "ref", "sym": "sym", "vocab": "vocab",
-             "clauses": "clause", "notes": "note", "findings": "finding"}
-    sort_keys = {"unit": lambda r: uid_key(r["uid"]), "sym": lambda r: uid_key(r["article"]),
+             "clauses": "clause", "notes": "note", "findings": "finding",
+             "provenance.json": "provenance", "rules": "rule", "lineage": "lineage"}
+    sort_keys = {"lineage": lambda r: uid_key(r["article"]),
+                 "rule": lambda r: (uid_key(r["unit"]), r["type"]),
+                 "unit": lambda r: uid_key(r["uid"]), "sym": lambda r: uid_key(r["article"]),
                  "vocab": lambda r: r["name"], "clause": lambda r: (uid_key(r["uid"]), r["n"]),
                  "note": lambda r: (uid_key(r["unit"]), r["kind"]), "finding": lambda r: (uid_key(r["unit"]), r["kind"]),
                  "ref": lambda r: (uid_key(r["src"]), r["kind"], r.get("dst") or r.get("dst_law") or "", r.get("span") or [-1, -1])}

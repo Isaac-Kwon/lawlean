@@ -21,6 +21,7 @@
         "source_runs": { "$ref": "#/$defs/source_runs" },
         "exporter": { "type": "object", "required": ["commit"], "additionalProperties": false, "properties": { "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" }, "version": { "type": "string" } } },
         "max_file_bytes": { "type": "integer", "maximum": 5000000 },
+        "provenance": { "$ref": "#/$defs/path", "description": "activities and chains behind the records; absent in older trees" },
         "indexes": {
           "type": "object",
           "additionalProperties": false,
@@ -72,9 +73,12 @@
             "lean_pure": { "$ref": "#/$defs/paths" },
             "lean_human": { "$ref": "#/$defs/paths" },
             "lean_conversion": { "$ref": "#/$defs/paths" },
-            "lean_index": { "$ref": "#/$defs/paths" }
+            "lean_index": { "$ref": "#/$defs/paths" },
+            "lineage": { "$ref": "#/$defs/paths" },
+            "rules": { "$ref": "#/$defs/paths" }
           }
         },
+        "lean_check": { "type": "object", "required": ["status", "errors"], "additionalProperties": false, "properties": { "status": { "type": "string" }, "errors": { "type": "integer" } }, "description": "compile result of the sym run's Lean of this group, not of the exported files" },
         "counts": { "type": "object", "additionalProperties": { "type": "integer" } }
       }
     },
@@ -106,6 +110,7 @@
         "ambiguous": { "type": "boolean" },
         "range_end": { "type": "boolean" },
         "negated": { "type": "boolean" },
+        "api": { "type": "string", "description": "law.go.kr: confirmed, unconfirmed, no_target, not_comparable, not_covered, graph_only:<class>, flag:<name>; absent = not checked" },
         "table": { "type": ["string", "null"] },
         "form": { "type": ["string", "null"] },
         "extra": {}
@@ -216,6 +221,7 @@
         "ok": { "type": "boolean" },
         "run_id": { "type": "string" },
         "model": { "type": "string" },
+        "method": { "enum": ["model", "file"] },
         "errors": { "type": "array", "items": { "type": "string" } },
         "slots": {
           "type": "array",
@@ -253,7 +259,8 @@
         "instrument": { "type": "string" },
         "what": { "type": "string" },
         "see": { "type": "string" },
-        "note": { "type": "string" }
+        "note": { "type": "string" },
+        "origin": { "enum": ["model", "base_vocab", "hand_lexicon"] }
       }
     },
     "conversion": {
@@ -282,10 +289,33 @@
               "article": { "$ref": "#/$defs/uid" },
               "norm_id": { "type": "string" },
               "pure": { "$ref": "#/$defs/lines" },
-              "human": { "$ref": "#/$defs/lines" }
+              "human": { "$ref": "#/$defs/lines" },
+              "fixes": { "type": "object", "additionalProperties": { "type": "integer" }, "description": "mechanical repairs the generator made to this item" }
             }
           }
         }
+      }
+    },
+    "lineage": {
+      "type": "object",
+      "required": ["article"],
+      "properties": { "article": { "$ref": "#/$defs/uid" } },
+      "$comment": "what differs per article in the chain (export.md, Provenance and lineage)"
+    },
+    "rule": {
+      "type": "object",
+      "required": ["type", "unit"],
+      "properties": { "type": { "$ref": "#/$defs/code" }, "unit": { "$ref": "#/$defs/uid" }, "rule": { "type": ["string", "null"] }, "span": { "$ref": "#/$defs/span" } },
+      "$comment": "a rule-made record of lawlean.extract, without statute text"
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "activities", "chains"],
+      "properties": {
+        "schema": { "const": "lawlean.provenance/v1" },
+        "activities": { "type": "object", "additionalProperties": { "type": "object", "required": ["method", "name", "run_id", "code_commit"], "properties": { "method": { "enum": ["source", "rule", "model", "api", "unknown"] } } } },
+        "chains": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" } } }
       }
     },
     "lines": {

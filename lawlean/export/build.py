@@ -10,7 +10,7 @@ from collections import Counter, defaultdict
 from functools import lru_cache
 from pathlib import Path
 
-from lawlean.export import lean, sym, textref
+from lawlean.export import lean, provenance, sym, textref
 from lawlean.export.extras import Extras
 from lawlean.export.serial import (MAX_BYTES, ExportError, json_doc, json_line, tsv_line, uid_key, write_bytes,
                                    write_lines)
@@ -59,13 +59,15 @@ def _unit_record(u: dict) -> dict:
     return rec
 
 
-def _edge_record(e: dict, span: list[int] | None) -> dict:
+def _edge_record(e: dict, span: list[int] | None, api: str | None = None) -> dict:
     # a citation of a law outside the corpus has "dst": null; the schema wants the key absent then
     rec = {k: e[k] for k in EDGE_KEYS if k in e and not (k == "dst" and e[k] is None)}
     if rec.get("dst") or rec.get("dst_law") or not rec.get("law_name"):
         rec.pop("law_name", None)
     if span:
         rec["span"] = span
+    if api:
+        rec["api"] = api
     return rec
 
 
@@ -190,6 +192,21 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
     lean_results = lean.generate(wanted, {law for law in rows if group_of(law) in wanted} | set(wanted),
                                  enum.path, not from_docs, log, max_bytes)
 
+    # ---- where the records came from, and the checks and rule-made records about them ----
+    lineage = None
+    if symrun and rows and not from_docs:
+        lineage = provenance.SymLineage(symrun.path, set(rows), roles["gate"].path if "gate" in roles else None, log)
+    api = provenance.Api(roles["verify"].path if "verify" in roles else None,
+                         roles["network"].path if "network" in roles else None, write_set, log)
+    checks = provenance.Checks(roles, set(rows), log)
+    rules = provenance.Rules(roles["rules"].path if "rules" in roles else None, write_set, log)
+    hand = provenance.hand_names(ROOT)
+    base_words = provenance.base_vocab(ROOT)
+    omitted: dict[str, list] = defaultdict(list)
+    for result in lean_results.values():
+        for item in result.get("omitted") or []:
+            omitted[".".join(str(item.get("src")).split(".")[:2])].append(item.get("id"))
+
     # ---- edges ----
     log("reading edges")
     refs_out: dict[str, list] = defaultdict(list)
@@ -224,7 +241,9 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
 
     # ---- source run list ----
     base_runs = [enum, graph] + [r for r in (clause_run, analysis_run) if r]
-    used = base_runs + ([symrun] if symrun and rows else [])
+    base_runs += [roles[r] for r in ("verify", "network", "rules") if r in roles]
+    sym_checks = [roles[r] for r in ("gate", "compile", "grounding", "citations") if r in roles]
+    used = base_runs + ([symrun, *sym_checks] if symrun and rows else [])
     law_runs = {(r.stage, r.run_id) for r in used}
     refs = lambda pairs: [{"run_id": i, "stage": s} for s, i in sorted(pairs)]  # noqa: E731
 
@@ -252,8 +271,18 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
                       for a in parsed["articles"]}
             for key in sorted(arts, key=uid_key):
                 records.append(sym.record(arts[key], symrun.run_id,
-                                          sym.spans(by_uid[key], law) if key in by_uid else []))
+                                          sym.spans(by_uid[key], law) if key in by_uid else [],
+                                          model=(lineage.art.get(key) or {}).get("model", "") if lineage else ""))
         vocab = sym.vocab_for_law(records, gvocab.get(group_of(law), {})) if records else []
+        if vocab:
+            declared = {v.get("name") for key in arts for v in (arts[key].get("part") or {}).get("vocab") or []}
+            for i, v in enumerate(vocab):
+                origin = provenance.vocab_origin(v, base_words, v["name"] in declared)
+                if from_docs:
+                    origin = "hand_lexicon"
+                elif not origin and group_of(law) == "L011357" and v["name"] in hand:
+                    origin = "hand_lexicon"
+                vocab[i] = {**v, "origin": origin} if origin else v
 
         base = f"laws/{law}"
         by_src: dict[str, list] = defaultdict(list)
@@ -261,10 +290,12 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
             by_src[e["src"]].append(e)
         texts = {u["uid"]: u.get("text") or "" for u in units}
         cites = []
+        # in graph order: the API check numbers the delegation edges of a unit in that order
+        checked = {id(e): api.edge(e, None) for edges in by_src.values() for e in edges}
         for src, edges in by_src.items():
             for e, span in zip(edges, textref.spans(texts.get(src, ""), edges)):
                 key = (uid_key(src), e["kind"], e.get("dst") or e.get("dst_law") or "", span or [-1, -1])
-                cites.append((key, json_line(_edge_record(e, span))))
+                cites.append((key, json_line(_edge_record(e, span, checked[id(e)]))))
         group = group_of(law)
         # a partial export that leaves the group law alone can only point at Lean that is already there
         has_lean = group in lean_results and (group in write_set
@@ -280,6 +311,22 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
         }
         extra = extras.records(law, texts)
         files.update({k: lines(k, v) if v else [] for k, v in extra.items()})
+        ruled = rules.records(law, texts)
+        files["rules"] = lines("rules", ruled) if ruled else []
+        traced = []
+        keys = {r["article"] for r in records} | {k for k in api.only if k.startswith(law + ".")}
+        for key in sorted(keys, key=uid_key):
+            rec = {"article": key}
+            if lineage and key in lineage.art:
+                rec.update(lineage.art[key])
+            if symrun and key in {r["article"] for r in records}:
+                rec.update(checks.article(key))
+            if api.only.get(key):
+                rec["api_only"] = sorted(api.only[key], key=json.dumps)
+            if omitted.get(key):
+                rec["lean_omitted"] = sorted(str(x) for x in omitted[key])
+            traced.append(json_line(rec))
+        files["lineage"] = lines("lineage", traced) if traced else []
         files.update({k: [] for k in lean.NAMES})
         if has_lean:
             files.update(lean.write(dest, lean_results[group]) if law == group else lean.paths(group))
@@ -292,7 +339,7 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
         if corpus and (corpus / source).is_file():
             write_bytes(dest, f"source/legalize-kr/{source}", (corpus / source).read_bytes())
         counts = {"articles": n_art, "units": len(units), "sym_articles": len(records), "refs_out": n_edges[law],
-                  **{k: len(v) for k, v in extra.items()}}
+                  **{k: len(v) for k, v in extra.items()}, **({"rules": len(ruled)} if ruled else {})}
         if planned[law] or records or stale[law]:
             # progress of the model and Lean stages for this law
             ok = sum(r["ok"] for r in records)
@@ -302,7 +349,9 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
                 decls = sum(d["article"].startswith(prefix) for d in lean_results[group]["index"]["decls"])
             counts.update(sym_planned=planned[law], sym_ok=ok, sym_failed=len(records) - ok, sym_stale=stale[law],
                           lean_decls=decls)
+        compiled = {"lean_check": checks.compile[group]} if has_lean and group in checks.compile else {}
         write_bytes(dest, f"{base}/meta.json", json_doc({
+            **compiled,
             "schema": "lawlean.law/v2", "law_uid": law, "law_id": str(row["law_id"]),
             "mst": int(row["mst"]) if row.get("mst") is not None else None,
             "title": row["title"], "kind": row.get("kind") or "",
@@ -388,9 +437,19 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
     counts = {"laws": len(metas), "units": sum(m["counts"]["units"] for m in metas.values()),
               "sym_articles": sum(m["counts"]["sym_articles"] for m in metas.values()), "terms": len(terms)}
     tag = next(c["tag"] for c in corpus_lock()["corpora"] if c["name"] == "legalize-kr")
+    corpus_pin = {"name": "legalize-kr", "commit": pin["legalize-kr"], "repo": f"{FORKS}/legalize-kr", "tag": tag}
+    if partial and previous.get("provenance"):
+        # a partial export keeps the shared part of the laws it did not rewrite
+        kept = json.loads((dest / previous["provenance"]).read_text(encoding="utf-8"))
+    else:
+        kept = {"activities": {}, "chains": {}}
+    prov = provenance.document(roles, lineage, bool(rows), commit, corpus_pin, bool(lean_results), ROOT)
+    prov["activities"] = {**kept["activities"], **prov["activities"]}
+    prov["chains"] = {**kept["chains"], **prov["chains"]}
+    write_bytes(dest, "provenance.json", json_doc(prov))
     doc = {"schema": SCHEMA,
-           "corpus_pins": [{"name": "legalize-kr", "commit": pin["legalize-kr"], "repo": f"{FORKS}/legalize-kr",
-                            "tag": tag}],
+           "provenance": "provenance.json",
+           "corpus_pins": [corpus_pin],
            "source_runs": refs(source_runs), "exporter": {"commit": commit},
            "max_file_bytes": max_bytes, "indexes": indexes, "counts": counts}
     write_bytes(dest, "export.json", json_doc(doc))

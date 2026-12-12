@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+from collections import Counter, defaultdict
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -13,6 +14,33 @@ from lawlean.leangen.source import load_units
 
 NAMES = {"lean_pure": "pure.lean", "lean_human": "human.lean", "lean_conversion": "conversion.json",
          "lean_index": "index.json"}
+
+
+class _Recorded(Counter):
+    """The emitter's repair counter, also noting which item was being emitted at each repair."""
+
+    def __init__(self, owner, start: Counter) -> None:
+        super().__init__(start)
+        self.owner, self.by_owner = owner, defaultdict(Counter)
+
+    def __setitem__(self, key: str, value: int) -> None:
+        owner = self.owner.owner if self.owner is not None else None
+        if owner is not None:
+            self.by_owner[owner][key] += value - self.get(key, 0)
+        super().__setitem__(key, value)
+
+
+class Tracked(Emitter):
+    """Emitter that records the repairs per item (`by_owner`); the Lean it writes is the same."""
+
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        self.fixes = _Recorded(None, self.fixes)
+        self.fixes.owner = self
+
+    @property
+    def by_owner(self) -> dict:
+        return self.fixes.by_owner
 
 
 def _without_dangling(doc: dict, log) -> dict:
@@ -64,9 +92,15 @@ def generate(docs: dict[str, dict], laws: set[str], enum_dir: Path, autofix: boo
     with _laws_file(enum_dir / "laws.jsonl"):
         for group, doc in sorted(docs.items()):
             try:
+                omitted = []
                 if autofix:  # model answers; a hand-written document has to be complete
-                    doc = _without_dangling(doc, log)
-                result = emit_group(doc, units, autofix=autofix)
+                    full, doc = doc, _without_dangling(doc, log)
+                    for kind in ("norms", "sanctions", "deemings"):
+                        kept = {id(x) for x in doc.get(kind) or []}
+                        omitted += [{"id": x.get("id"), "src": x.get("src")}
+                                    for x in full.get(kind) or [] if id(x) not in kept]
+                result = emit_group(doc, units, autofix=autofix, emitter=Tracked)
+                result["omitted"] = omitted
             except (ValueError, KeyError, TypeError) as e:
                 log(f"no Lean for {group}: {type(e).__name__}: {e}")
                 continue

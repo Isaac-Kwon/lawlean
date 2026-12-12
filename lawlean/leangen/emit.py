@@ -219,9 +219,9 @@ def _ranges(text: str, term: dict[str, str]) -> dict[str, tuple[int, int]]:
     return out
 
 
-def emit_group(doc: dict, units: dict | None = None, autofix: bool = False) -> dict:
+def emit_group(doc: dict, units: dict | None = None, autofix: bool = False, emitter: type = Emitter) -> dict:
     """{'group', 'pure', 'human', 'conversion', 'index'} for one sym document."""
-    em = Emitter(doc, autofix=autofix)
+    em = emitter(doc, autofix=autofix)
     generated = em.emit()
     laws = em.laws()
     units = load_units(laws) if units is None else units
@@ -243,6 +243,10 @@ def emit_group(doc: dict, units: dict | None = None, autofix: bool = False) -> d
               "pure": {"file": base + "pure.lean", "start": rp[name][0], "end": rp[name][1]},
               "human": {"file": base + "human.lean", "start": rh[name][0], "end": rh[name][1]}}
              for name, meta in sorted(notes.meta.items()) if name in rp]
+    by_owner = getattr(em, "by_owner", {})
+    for d in decls:
+        if by_owner.get(d.get("norm_id")):
+            d["fixes"] = dict(sorted(by_owner[d["norm_id"]].items()))
     return {"group": doc["law"], "pure": pure, "human": human, "conversion": conversion,
             "index": {"schema": "lawlean.lean_index/v1", "decls": decls}}
 
