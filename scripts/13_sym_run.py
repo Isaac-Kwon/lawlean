@@ -23,6 +23,7 @@ Laws run in parallel; a law's lexicon grows as its articles are accepted (merge 
     (submits, waits, validates in plan order, re-submits the failures with their errors; Ctrl-C leaves the batch
     running — the same command with --resume collects it. --sync = direct requests, e.g. a gold smoke test.)
       --per-law: one batch per law (definition articles first, law glossary in the system block);
+      --candidates: subject/tgt/obj chosen among clause candidates and defined terms (llmops/assembly.py);
       --dump-requests FILE: write the first round's requests and exit (no network).
   Runs until Ctrl-C (or --hours); in-flight requests finish, report.md is rewritten every 50 articles and at the end.
   The same command resumes: finished articles are skipped.
@@ -246,7 +247,8 @@ def gold_scores(gold: dict, accepted_rows: list[dict], ax: dict | None = None) -
             "tgt_class": tc / max(1, has_t), "obj_class": oc / max(1, has_o), "tgt_n": has_t, "obj_n": has_o}
 
 
-def recheck(a, od: Path, store: Store, state: dict, group_of, base_vocab: list, done: set, ans_p: Path) -> None:
+def recheck(a, od: Path, store: Store, state: dict, group_of, base_vocab: list, done: set, ans_p: Path,
+            context=None) -> None:
     """Re-validate the last answer of every article that ended failed, with the current parser (autofix);
     passing ones are appended as accepted rows (try = "recheck"). No LLM."""
     rows = [json.loads(ln) for ln in ans_p.open(encoding="utf-8")]
@@ -275,8 +277,11 @@ def recheck(a, od: Path, store: Store, state: dict, group_of, base_vocab: list, 
             used_base = [b for b in lexicon_for(st["vocab"], base_vocab, text) if b.get("_base") and b["name"] not in known]
             vocab_now = st["vocab"] + [{k: v for k, v in b.items() if not k.startswith("_")} for b in used_base]
             try:
-                doc, errs = trial.check(ans, key, sl, vocab_now, law, {"norms": st["norms"], "sanctions": st["sanctions"],
-                                                                     "deemings": st["deemings"]}, require_axes=False)
+                ctx_ = context(key, law, art) if context else None
+                errs = ctx_.resolve(ans) if ctx_ else []
+                if not errs:
+                    doc, errs = trial.check(ans, key, sl, vocab_now, law, {"norms": st["norms"],
+                                            "sanctions": st["sanctions"], "deemings": st["deemings"]}, require_axes=False)
             except Exception as e:  # noqa: BLE001
                 errs = [repr(e)]
             if errs:
@@ -753,12 +758,17 @@ def main() -> None:
                     help="법령 단위 배치: 정의 조문 먼저, 법령 정의어를 system 블록에 (법령마다 배치 하나)")
     ap.add_argument("--batch-min", type=int, default=1,
                     help="--per-law 에서 작은 법령을 묶기: 요청이 이만큼 모이기 전에는 법령이 바뀌어도 업로드하지 않음")
+    ap.add_argument("--candidates", action="store_true",
+                    help="후보 제한 조립: 절·조사 후보를 packet 에 넣고 subject/tgt/obj 는 후보 id 에서만")
     ap.add_argument("--plan-file", type=Path, help="계획을 만들지 않고 이 plan.tsv 를 씀 (article, law, group)")
     ap.add_argument("--dump-requests", type=Path,
                     help="첫 회차 요청을 이 JSONL 에 쓰고 끝냄. 네트워크·API 키 없음 (드라이런)")
     log.add_args(ap)
     a = ap.parse_args()
     log.setup(a)
+    if a.candidates:
+        global assembly
+        from lawlean.llmops import assembly      # needs kiwipiepy
     if a.only_failed:
         a.retry_failed = True
     od = a.run_dir or runlog.sym_run_dir(a.out, "latest" if a.resume else a.name, new=not a.resume)
@@ -876,13 +886,22 @@ def main() -> None:
                 n_voc += len(new_v)
         log.say(1, f"--seed-from {nm}: 그 실행에서 끝난 조문 {n_skip:,}개 건너뜀, 어휘 {n_voc:,}개 가져옴")
     if a.recheck:     # no LLM: re-validate failed answers, then fall through to the report/Lean with no new work
-        recheck(a, od, store, state, group_of, base_vocab, done, ans_p)
+        recheck_ctx = None
+        if a.candidates:
+            tc = assembly.Terms(store)
+
+            def recheck_ctx(key, law, art):
+                return assembly.Context(tc, law, parent.get(law, ""), key, art)
+        recheck(a, od, store, state, group_of, base_vocab, done, ans_p, recheck_ctx)
     todo = [] if a.recheck else [(k, law, g) for k, law, g in plan if k not in done]
     if a.only_failed:
         started = {json.loads(ln)["key"] for ln in ans_p.open(encoding="utf-8")} if ans_p.exists() else set()
         todo = [t for t in todo if t[0] in started]
     system = (trial.batch.PROMPTS / "system_base.md").read_text(encoding="utf-8")
     tmpl = (trial.batch.PROMPTS / "task_sym.md").read_text(encoding="utf-8")
+    if a.candidates:
+        at = tmpl.index("### 어휘 목록")
+        tmpl = tmpl[:at] + (trial.batch.PROMPTS / "task_sym_candidates.md").read_text(encoding="utf-8") + tmpl[at:]
     deadline = time.time() + a.hours * 3600 if a.hours else float("inf")
     stop = threading.Event()
     wlock = threading.Lock()
@@ -914,12 +933,29 @@ def main() -> None:
     from lawlean import watchdog
     phases = watchdog.Phases()
 
+    contexts: dict = {}
+    terms_cache: list = []
+
+    def context(key, law, art):
+        """--candidates: the choices of one article (assembly.Context), else None."""
+        if not a.candidates:
+            return None
+        if key not in contexts:
+            with wlock:
+                if not terms_cache:
+                    terms_cache.append(assembly.Terms(store))
+            contexts[key] = assembly.Context(terms_cache[0], law, parent.get(law, ""), key, art)
+        return contexts[key]
+
     def prep(key, law):
         art = arts_of(law)[key]
         sl = slots_mod.article_slots(store.base(law), art)
         hint, _ = hints(art)
         packet = store.article_packet(law, key, art) + "\n" + slots_mod.render(sl) + \
             "\n[규칙 분해 힌트 — 술어마다 한 절. 규칙판정이 붙은 슬롯은 skip 으로]\n" + hint
+        ctx_ = context(key, law, art)
+        if ctx_:
+            packet += "\n" + ctx_.block()
         return art, sl, packet
 
     claude_cache = getattr(client, "backend", "") == "anthropic"
@@ -970,8 +1006,13 @@ def main() -> None:
             used_base = [b for b in lex if b.get("_base") and b["name"] not in {v["name"] for v in st["vocab"]}]
             vocab_now = st["vocab"] + [{k: v for k, v in b.items() if not k.startswith("_")} for b in used_base]
             try:
-                doc, errs = trial.check(ans, key, sl, vocab_now, law, {"norms": st["norms"], "sanctions": st["sanctions"],
-                                                                       "deemings": st["deemings"]})
+                ctx_ = context(key, law, arts_of(law)[key]) if a.candidates else None
+                errs = ctx_.resolve(ans) if ctx_ else []
+                if errs:
+                    doc = None
+                else:
+                    doc, errs = trial.check(ans, key, sl, vocab_now, law, {"norms": st["norms"],
+                                            "sanctions": st["sanctions"], "deemings": st["deemings"]})
             except Exception as e:  # noqa: BLE001 — a malformed answer is a failed try, never a crash
                 doc, errs = None, [f"답 형식 오류 ({type(e).__name__}: {str(e)[:120]}) — 스키마대로 전체를 다시 답할 것"]
             ok = not errs
@@ -1084,6 +1125,10 @@ def main() -> None:
         finals = list(last.values())
         acc = [r for r in finals if r.get("ok")]
         tries = Counter(r["try"] for r in acc)
+        if a.candidates and terms_cache:
+            pool_rows = assembly.merge_pool(assembly.pool_entries(acc), terms_cache[0].definitions())
+            (od / "newdefs.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in pool_rows),
+                                              encoding="utf-8", newline="\n")
         axes = load_axes(od)
         gs = gold_scores(gold, acc, axes)
         nn = [with_axes(x, r["key"], axes) for r in acc for x in r["answer"].get("norms", []) if isinstance(x, dict) and not x.get("skip")]
@@ -1136,7 +1181,7 @@ def main() -> None:
                     "model": client.model, "mode": ("recheck" if a.recheck else "batch" if is_batch else "sync"),
                     "flags": [f for f, on in (("resume", a.resume), ("retry-failed", a.retry_failed),
                                               ("only-failed", a.only_failed), (f"seed-from {a.seed_from}", a.seed_from),
-                                              ("per-law", a.per_law)) if on],
+                                              ("per-law", a.per_law), ("candidates", a.candidates)) if on],
                     "plan": len(plan), "rows_written": len(new_rows),
                     "tried": len({r["key"] for r in new_rows if isinstance(r.get("try"), int)}),
                     "new_accepted": len(new_acc), "new_by_recheck": len(new_acc & by_rc), "new_by_llm": len(new_acc - by_rc),
