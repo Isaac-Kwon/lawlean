@@ -280,7 +280,8 @@ def main() -> None:
             law_deps[l["uid"]].add(l["parent_uid"])
             law_edge_count[(l["uid"], l["parent_uid"], "subordinate_of")] += 1
 
-        order = dependency_order(art_uids, {k: sorted(v) for k, v in art_deps.items()})  # sets: hash order
+        live = set(art_uids)  # references may point at deleted or nonexistent articles
+        order = dependency_order(art_uids, {k: sorted(v & live) for k, v in art_deps.items()})  # sets: hash order
         (out / "article_order" / f"{l['uid']}.json").write_text(json.dumps(
             {"law": l["uid"], "title": l["title"], "order": order,
              "cycles": [c for c in order if len(c) > 1]}, ensure_ascii=False), encoding="utf-8")
