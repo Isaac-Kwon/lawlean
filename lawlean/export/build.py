@@ -2,16 +2,18 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import re
 import shutil
 from collections import Counter, defaultdict
+from functools import lru_cache
 from pathlib import Path
 
 from lawlean.export import lean, sym, textref
 from lawlean.export.serial import (MAX_BYTES, ExportError, json_doc, json_line, tsv_line, uid_key, write_bytes,
                                    write_lines)
-from lawlean.export.sources import Run, corpus_dir, corpus_lock, pins, sym_docs
+from lawlean.export.sources import ROOT, Run, corpus_dir, corpus_lock, pins, sym_docs
 
 SCHEMA = "lawlean.export/v2"
 # No statute text and nothing derivable: `surface` becomes `span`, `law_name` is kept only for unresolved laws.
@@ -28,6 +30,21 @@ HEADERS = {
     "edges_summary": "src_law dst_law kind count",
 }
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+@lru_cache(maxsize=1)
+def _code_hash() -> str:
+    """The exporter's sources and the corpus lock as first read by this process (uncommitted edits included)."""
+    h = hashlib.sha256()
+    for p in [*sorted((ROOT / "lawlean").rglob("*.py")), ROOT / "corpus.lock.json"]:
+        h.update(p.relative_to(ROOT).as_posix().encode() + b"\0" + p.read_bytes() + b"\0")
+    return h.hexdigest()
+
+
+def tree_key(run_ids: list[str], commit: str, corpus: Path | None) -> str:
+    """Name of a cached tree: everything that changes what export() writes."""
+    parts = [SCHEMA, str(MAX_BYTES), commit, _code_hash(), str(corpus or ""), *run_ids]
+    return hashlib.sha256("|".join(parts).encode("utf-8")).hexdigest()[:16]
 
 
 def law_of(uid: str) -> str:

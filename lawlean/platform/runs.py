@@ -81,19 +81,25 @@ def describe(path: Path, rel: str, artifact: str) -> dict:
 
 # ---------- files ----------
 
+def replace(src: Path, dst: Path) -> None:
+    """os.replace, retried: Windows refuses while another process (the daemon reading progress) holds
+    either path open."""
+    for i in range(50):
+        try:
+            os.replace(src, dst)
+            return
+        except PermissionError:
+            if i == 49:
+                raise
+            time.sleep(0.1)
+
+
 def atomic_write(path: Path, text: str) -> None:
-    """tmp then replace; retried because Windows refuses while a reader holds the target."""
+    """tmp then replace."""
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
     tmp.write_bytes(text.encode("utf-8"))
-    for i in range(10):
-        try:
-            os.replace(tmp, path)
-            return
-        except PermissionError:
-            if i == 9:
-                raise
-            time.sleep(0.1)
+    replace(tmp, path)
 
 
 def dumps(doc) -> str:
