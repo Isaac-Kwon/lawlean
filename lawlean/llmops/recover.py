@@ -62,3 +62,30 @@ def list_batches(client, since: str = "") -> list[dict]:
             continue
         out.append(d)
     return sorted(out, key=lambda d: d["created_at"])
+
+
+def fetch_all(client, download, rd: Path, since: str = "", say=print) -> dict:
+    """download(batch_id, path) writes the raw result lines. Existing files are kept."""
+    stats = {"downloaded": 0, "present": 0, "not_ended": 0, "gone": 0, "failed": 0}
+    batches = list_batches(client, since)
+    for d in batches:
+        p = rd / "batches" / f"{d['id']}.jsonl"
+        if p.exists():
+            stats["present"] += 1
+        elif d["status"] != "ended":
+            stats["not_ended"] += 1
+            say(f"{d['id']}: {d['status']}, skipped")
+        elif d["archived"]:
+            stats["gone"] += 1
+            say(f"{d['id']}: results expired")
+        else:
+            try:
+                download(d["id"], p)
+                stats["downloaded"] += 1
+                say(f"{d['id']}: → {p}")
+            except Exception as e:  # noqa: BLE001 — one batch never stops the others
+                stats["failed"] += 1
+                say(f"{d['id']}: failed {e}")
+    rd.mkdir(parents=True, exist_ok=True)
+    (rd / "batches.json").write_text(json.dumps(batches, ensure_ascii=False, indent=1), encoding="utf-8")
+    return stats
