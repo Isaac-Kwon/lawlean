@@ -1,0 +1,90 @@
+"""Rule extractors on small made-up provisions."""
+from lawlean.extract import compare, delegation, fill, gosi, money, mutatis, sanction, templates
+from lawlean.extract.units import Article, Laws
+
+LAWS = Laws([{"uid": "L000001", "law_id": "000001", "title": "갑법", "title_norm": "갑법", "status": "시행"}])
+
+
+def node(kind, num, text, *children):
+    return {"kind": kind, "num": num, "branch": 0, "text": text, "children": list(children)}
+
+
+def article(num, text="", *children):
+    return Article(LAWS, "L000001", node("article", num, text, *children))
+
+
+def test_money():
+    assert money.won("1억5천만") == 150_000_000
+    assert money.won("2천500만") == 25_000_000
+    assert [w for *_, w in money.amounts("1천만원 이하 또는 1,000원")] == [10_000_000, 1000]
+
+
+def test_sanction_items():
+    art = article(9, "",
+                  node("paragraph", 1, "다음 각 호의 어느 하나에 해당하는 자는 1년 이하의 징역 또는 1천만원 이하의 벌금에 처한다.",
+                       node("item", 1, "1. 제3조를 위반하여 영업한 자"),
+                       node("item", 2, "2. 거짓이나 그 밖의 부정한 방법으로 등록한 자")))
+    rows = sanction.extract(art)
+    assert [r["unit"].rsplit(".", 1)[1] for r in rows] == ["I1", "I2"]
+    first = rows[0]
+    assert first["by"] == "rule" and first["category"] == "형벌" and first["status"] == "decided"
+    assert {a["kind"] for a in first["amounts"]} == {"won", "term"}
+    assert [x["uid"] for x in first["breach"]["refs"]] == ["L000001.A3"]
+    assert rows[1]["status"] == "undecided" and rows[1]["why"]
+
+
+def test_mutatis_substitution_pairs():
+    pairs, ok = mutatis.substitutions('이 경우 "허가"는 "등록"으로, "장관"은 "시장"으로 본다.')
+    assert ok and pairs == [["허가", "등록"], ["장관", "시장"]]
+
+
+def test_mutatis_record():
+    rows = mutatis.extract(article(5, "제2항의 신청에 관하여는 제3조부터 제4조까지를 준용한다."), [(3, 0), (4, 0)])
+    assert rows and rows[0]["by"] == "rule" and rows[0]["targets"]
+    assert not mutatis.extract(article(6, "제3조를 준용하고 있는 시설은 신고하여야 한다."))
+
+
+def test_connective():
+    assert templates.connective("다음 각 호의 어느 하나에 해당하는 자") == "OR"
+    assert templates.connective("다음 각 호의 어느 하나에도 해당하지 아니하는 자") == "NOR"
+    assert templates.connective("다음 각 호의 요건을 모두 갖춘 자") == "AND"
+    assert templates.connective("다음 각 호의 사항을 적어야 한다") == "ENUM"
+    assert templates.connective("그 밖의 경우") is None
+
+
+def test_deeming_scope():
+    text = ("위원회의 위원 중 공무원이 아닌 위원은 「형법」 제127조 및 제129조부터 제132조까지의 규정을 "
+            "적용할 때에는 공무원으로 본다.")
+    row, = templates.deeming_official(article(7, text))
+    assert row["status"] == "decided"
+    assert [u.rsplit("A", 1)[1] for u in row["scope_uids"]] == ["127", "129", "130", "131", "132"]
+
+
+def test_delegation_object():
+    row, = delegation.extract(article(8, "신청의 절차 및 방법 등에 필요한 사항은 대통령령으로 정한다."))
+    assert row["instrument"] == "대통령령" and row["what"] == "신청의 절차 및 방법 등에 필요한 사항"
+    row, = delegation.extract(article(8, "시장은 조례로 정하는 바에 따라 감면할 수 있다."))
+    assert row["what"] == "방법ㆍ절차 (조례로 정하는 바)"
+
+
+def test_gosi_resolve_and_place():
+    index = gosi.admrule_index([{"행정규칙일련번호": "10", "행정규칙ID": "7", "행정규칙명": "가 고시"},
+                                {"행정규칙일련번호": "11", "행정규칙ID": "8", "행정규칙명": "나 고시"},
+                                {"행정규칙일련번호": "12", "행정규칙ID": "9", "행정규칙명": "나 고시"}])
+    assert gosi.resolve({"serial": "10", "title": "x"}, index)["dst_law"] == "R7"
+    assert gosi.resolve({"serial": "0", "title": "가 고시"}, index)["resolved_by"] == "name"
+    assert gosi.resolve({"serial": "0", "title": "나 고시"}, index)["status"] == "undecided"
+    units = {"L000001.A2", "L000001.A2.P1"}
+    assert gosi.source_unit("L000001", "2", "제2조제1항", units) == ("L000001.A2.P1", "unit")
+    texts = {"L000001.A2": "장관이 정하여 고시한다", "L000001.A2.P1": "신고하여야 한다"}
+    assert gosi.place("L000001.A2.P1", "장관이 정하여 고시", texts) == ("L000001.A2", True)
+
+
+def test_compare_and_fill_keep_the_original():
+    art = article(9, "제3조를 위반한 자에게는 100만원 이하의 과태료를 부과한다.")
+    records = sanction.extract(art)
+    assert [d["difference"] for d in compare.compare(records, {})] == ["no_model_sanction"]
+    answer = {"vocab": [], "sanctions": []}
+    filled, added = fill.fill(answer, {"sanctions": records}, {"sanctions"})
+    assert added == {"sanctions": 1} and filled["sanctions"][0]["by"] == "rule"
+    assert answer == {"vocab": [], "sanctions": []}

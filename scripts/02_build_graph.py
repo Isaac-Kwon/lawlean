@@ -10,6 +10,7 @@ Output (same directory):
   law_edges.csv, law_nodes.csv   law → law aggregates (Gephi/Neo4j)
   law_order.json         law-level formalization order (SCC groups, dependencies first)
   article_order/{uid}.json   article order inside each law
+  edges_lawgo_admrule.jsonl  with --lawgo-cache and --admrule: admin-rule delegations law.go.kr lists (own source)
   unresolved_names.json  unresolved 「법령명」 counts (renamed/repealed laws → alias table)
   graph_report.json
 Usage:
@@ -48,6 +49,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from lawlean.platform import log  # noqa: E402
 
+from lawlean.extract import gosi  # noqa: E402
 from lawlean.graph.order import dependency_order  # noqa: E402
 from lawlean.corpus.ids import law_uid, make_uid, normalize_title  # noqa: E402
 from lawlean.graph.refs import Ctx, declared_names, iter_definitions, iter_refs  # noqa: E402
@@ -100,6 +102,8 @@ def main() -> None:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--aliases", type=Path, help="구 법령명→법령ID JSON (개명 법령 보정)")
     ap.add_argument("--max-term-uses", type=int, default=200000, help="법령당 term_uses 상한 (안전장치)")
+    ap.add_argument("--lawgo-cache", type=Path, help="cached law.go.kr answers: also write " + gosi.EDGES_FILE)
+    ap.add_argument("--admrule", type=Path, help="admrule-kr checkout (with --lawgo-cache)")
     log.add_args(ap)
     args = ap.parse_args()
     log.setup(args)
@@ -379,6 +383,8 @@ def main() -> None:
     stats["title_collisions"] = len(collisions)
     stats["law_cycles"] = sum(1 for c in order if len(c) > 1)
     stats["largest_law_cycle"] = max(len(c) for c in order)
+    if args.lawgo_cache and args.admrule:   # a second delegation source, in its own file
+        stats["admrule_delegation_lawgo"] = gosi.write_graph(args.lawgo_cache, args.admrule, out)
     (out / "graph_report.json").write_text(json.dumps(stats, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(stats, ensure_ascii=False))
 
