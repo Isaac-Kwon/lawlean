@@ -1,0 +1,180 @@
+{
+  "statute": {
+    "L011357.A2.I5": "/-- 정의 L011357.A2.I5 -/\ndef «개인정보처리자» : World → Entity → Prop :=\n  fun w x => (∃ f : Entity, ((«개인정보파일» w f) ∧ («업무목적운용» w x f) ∧ (∃ i : Entity, ((«개인정보» w i) ∧ («처리» w x i)))))",
+    "L011357.A18.P1": "/-- 제18조제1항: 개인정보처리자는 … 범위를 초과하여 이용하거나 … 제3자에게 제공하여서는 아니 된다. -/\ndef A18.P1 : NormB (Entity × Entity) :=\n  { src := \"L011357.A18.P1\"\n    kind := .prohibition\n    subject := fun w (x, _) => «개인정보처리자» w x\n    cond := fun w (_, i) => «개인정보» w i\n    act := fun w (x, i) =>\n      (∃ e, usesOutside «이용» (fun w e => «수집목적범위» w e i) w x i e) ∨\n      (∃ e, usesOutside «제공» (fun w e => «제공범위» w e i) w x i e) }",
+    "L011357.A19": "/-- 제19조: 개인정보처리자로부터 개인정보를 제공받은 자 (r, from p, information i) -/\ndef A19 : NormB (Entity × Entity × Entity) :=\n  { src := \"L011357.A19\"\n    kind := .prohibition\n    subject := fun w (r, p, i) => «개인정보처리자» w p ∧ «제공받음» w r p i\n    cond := fun w (_, _, i) => «개인정보» w i\n    exempt := fun w (r, _, i) => «별도동의» w r i ∨ «특별규정» w r i\n    act := fun w (r, _, i) => ∃ e, («이용» w e ∨ «제공» w e) ∧ Sym.«행위자» w e r ∧ Sym.«대상» w e i\n      ∧ ¬ «제공받은목적범위» w e i }"
+  },
+  "cases": [
+    {
+      "id": "2024do14998",
+      "court": "대법원",
+      "case_no": "2024도14998",
+      "decided": "2026-02-26",
+      "source_url": "https://www.law.go.kr/LSW/precInfoP.do?precSeq=618195",
+      "retrieved": "2026-12-12",
+      "law": {
+        "uid": "L011357",
+        "name": "개인정보 보호법",
+        "version_applied_before": "2020-02-04"
+      },
+      "authority": "SUPREME",
+      "articles": [
+        "L011357.A2.I5",
+        "L011357.A18.P1",
+        "L011357.A71"
+      ],
+      "outcome": {
+        "en": "Reversed and remanded: controller status had not been examined enough.",
+        "ko": "개인정보처리자 해당 여부를 충분히 심리하지 않았다는 이유로 파기환송."
+      },
+      "quotes": [
+        {
+          "section": "판시사항",
+          "text": "[1] 어떤 주체가 업무를 목적으로 개인정보파일을 운용하기 위하여 개인정보를 수집, 보유, 이용하는 등 개인정보처리에 해당하는 행위를 실제로 하였다는 사정만으로 당연히 구 개인정보 보호법 제18조 제1항의 수범자인 ‘개인정보처리자’에 해당하는지 여부(소극) / 구 개인정보 보호법상 ‘개인정보처리자’에 해당하는지 판단하는 기준 및 이때 고려하여야 할 사항"
+        },
+        {
+          "section": "판결요지",
+          "text": "따라서 어떤 주체가 업무를 목적으로 개인정보파일을 운용하기 위하여 개인정보를 수집, 보유, 이용하는 등 개인정보처리에 해당하는 행위를 실제로 하였다는 사정만으로 그가 당연히 개인정보처리자에 해당하는 것은 아니다."
+        },
+        {
+          "section": "판결요지",
+          "text": "누가 개인정보처리자인지는 개인정보처리의 목적, 내용, 방법, 절차 등 개인정보처리에 관한 사항을 종국적으로 결정하는 권한이 누구에게 있는지에 따라 판단하여야 한다."
+        }
+      ],
+      "holdings": [
+        {
+          "id": "J2024do14998.H1",
+          "rule_type": "notSufficient",
+          "reading": {
+            "en": "Collecting, keeping or using personal information for work does not by itself make someone a controller.",
+            "ko": "업무를 목적으로 개인정보를 수집·보유·이용했다는 사정만으로 당연히 개인정보처리자가 되는 것은 아니다."
+          },
+          "lean": [
+            "J2024do14998.H1",
+            "J2024do14998.processing_not_enough"
+          ]
+        },
+        {
+          "id": "J2024do14998.H2",
+          "rule_type": "necessary",
+          "reading": {
+            "en": "Controller status depends on who has the final say over the processing. Modelled as a necessary condition, which is stronger than a factor test.",
+            "ko": "처리에 관한 종국적 결정 권한이 누구에게 있는지로 판단한다. 여기서는 필요조건으로 모형화했으며, 종합 고려 기준보다 강한 읽기이다."
+          },
+          "lean": [
+            "J2024do14998.H2",
+            "J2024do14998.no_authority_no_violation"
+          ]
+        }
+      ],
+      "lean": "/-- [1] 처리 행위만으로는 당연히 개인정보처리자가 아니다. -/\ndef J2024do14998.H1 : Interpretation :=\n  { src := \"J2024do14998.H1\", articles := [\"L011357.A2.I5\"], ruleType := .notSufficient\n    concept := «개인정보처리자», facts := «실제처리» }\n\n/-- [1] 처리자인지는 종국적 결정 권한이 누구에게 있는지에 따라 판단한다 (read as a necessary condition). -/\ndef J2024do14998.H2 : Interpretation :=\n  { src := \"J2024do14998.H2\", articles := [\"L011357.A2.I5\", \"L011357.A18.P1\"], ruleType := .necessary\n    concept := «개인정보처리자», facts := «종국적결정권한» }\n\n/-- Under H1, \"whoever processes is a controller\" is false. -/\ntheorem J2024do14998.processing_not_enough (h : J2024do14998.H1.statement) :\n    ¬ ∀ w x, «실제처리» w x → «개인정보처리자» w x := by\n  intro all\n  obtain ⟨w, x, hf, hn⟩ := h\n  exact hn (all w x hf)\n\n/-- Under H2, a person without the final decision authority cannot violate 제18조제1항. -/\ntheorem J2024do14998.no_authority_no_violation (h : J2024do14998.H2.statement)\n    (w : World) (x i : Entity) (noAuth : ¬ «종국적결정권한» w x) : ¬ A18.P1.violatedBy w (x, i) :=\n  fun hv => noAuth (h w x hv.1.1)"
+    },
+    {
+      "id": "2025do266",
+      "court": "대법원",
+      "case_no": "2025도266",
+      "decided": "2025-03-13",
+      "source_url": "https://www.law.go.kr/LSW/precInfoP.do?precSeq=606757",
+      "retrieved": "2026-12-12",
+      "law": {
+        "uid": "L011357",
+        "name": "개인정보 보호법",
+        "version_applied_before": "2023-03-14"
+      },
+      "authority": "SUPREME",
+      "articles": [
+        "L011357.A2.I4",
+        "L011357.A2.I5",
+        "L011357.A2.I6",
+        "L011357.A19",
+        "L011357.A71"
+      ],
+      "outcome": {
+        "en": "Conviction reversed and remanded.",
+        "ko": "유죄 원심 파기환송."
+      },
+      "quotes": [
+        {
+          "section": "판시사항",
+          "text": "개인정보를 제공받은 목적 외의 용도로 이용하거나 제3자에게 제공하는 행위를 금지·처벌하는 구 개인정보 보호법 제71조 제2호, 제19조 위반죄는 ‘개인정보처리자’로부터 개인정보를 제공받은 경우에 성립하는지 여부(적극) / 개개의 사건에 대하여 재판사무를 담당하는 법원(수소법원)이 ‘개인정보처리자’에서 제외되는지 여부(적극) / 재판사무를 담당하는 법원(수소법원)이 피고인의 신청에 따라 재판기록을 열람·복사할 수 있도록 한 경우, ‘개인정보처리자’로서 개인정보를 제공한 것인지 여부(소극)"
+        },
+        {
+          "section": "이유",
+          "text": "이러한 관련 법령의 문언, 규정 체계 및 ‘행정사무를 처리하는 기관’으로서 법원과 ‘재판사무를 처리하는 기관’으로서 법원이 구별되는 점 등을 종합하여 보면, 개개의 사건에 대하여 재판사무를 담당하는 법원(수소법원)은 ‘개인정보처리자’에서 제외된다고 보는 것이 타당하다."
+        },
+        {
+          "section": "이유",
+          "text": "형사소송법 제35조 제1항에서 피고인은 소송계속 중의 관계 서류 또는 증거물을 열람하거나 복사할 수 있도록 규정하고 있고, 이는 피고인의 재판을 받을 권리를 보장하기 위한 수단이므로, 재판사무를 담당하는 법원(수소법원)이 피고인의 신청에 따라 재판기록을 열람·복사할 수 있도록 하였더라도 ‘개인정보처리자’로서 개인정보를 제공한 것으로 볼 수 없다."
+        }
+      ],
+      "holdings": [
+        {
+          "id": "J2025do266.H1",
+          "rule_type": "sufficient",
+          "reading": {
+            "en": "When the trial court lets the defendant copy the trial record, that is not a provision by a controller. Uses the 2021도12868 reading.",
+            "ko": "재판사무를 담당하는 법원이 피고인에게 재판기록을 열람·복사하게 한 것은 개인정보처리자의 제공이 아니다. 2021도12868 해석을 사용."
+          },
+          "lean": [
+            "J2025do266.record_access_not_bound"
+          ]
+        }
+      ],
+      "lean": "/-- 수소법원이 피고인의 신청에 따라 재판기록을 열람·복사하게 한 것은 개인정보처리자의 제공이 아니다.\nApplies the 2021도12868 reading to access to the record (형사소송법 제35조제1항, not formalised). -/\ntheorem J2025do266.record_access_not_bound (h : J2021do12868.H1.statement)\n    (w : World) (defendant court i : Entity) (hc : «수소법원» w court)\n    (got : «제공받음» w defendant court i) : ¬ A19.violatedBy w (defendant, court, i) :=\n  J2021do12868.served_recipient_not_bound h w defendant court i hc"
+    },
+    {
+      "id": "2021do12868",
+      "court": "대법원",
+      "case_no": "2021도12868",
+      "decided": "2024-12-12",
+      "source_url": "https://www.law.go.kr/LSW/precInfoP.do?precSeq=599615",
+      "retrieved": "2026-12-12",
+      "law": {
+        "uid": "L011357",
+        "name": "개인정보 보호법",
+        "version_applied_before": "2020-02-04"
+      },
+      "authority": "SUPREME",
+      "articles": [
+        "L011357.A2.I4",
+        "L011357.A2.I5",
+        "L011357.A2.I6",
+        "L011357.A19",
+        "L011357.A71"
+      ],
+      "outcome": {
+        "en": "Appeal dismissed; the acquittal on the primary charge stands.",
+        "ko": "상고 기각. 주위적 공소사실의 무죄 판단 유지."
+      },
+      "quotes": [
+        {
+          "section": "판시사항",
+          "text": "개개의 사건에 대하여 재판사무를 담당하는 수소법원이 ‘개인정보처리자’에서 제외되는지 여부(적극) 및 수소법원이 그 재판권에 기하여 법에서 정해진 방식에 따라 행하는 공권적 통지행위로서 여러 소송서류 등을 송달하는 경우, ‘개인정보처리자’로서 개인정보를 제공한 것인지 여부(소극)"
+        },
+        {
+          "section": "판결요지",
+          "text": "이러한 관련 법령의 문언, 규정 체계 및 ‘행정사무를 처리하는 기관’으로서의 법원과 ‘재판사무를 처리하는 기관’으로서의 법원의 구별 등을 종합하여 보면, 개개의 사건에 대하여 재판사무를 담당하는 법원(수소법원)은 ‘개인정보처리자’에서 제외된다고 보는 것이 타당하다."
+        },
+        {
+          "section": "판결요지",
+          "text": "따라서 재판사무를 담당하는 법원(수소법원)이 그 재판권에 기하여 법에서 정해진 방식에 따라 행하는 공권적 통지행위로서 여러 소송서류 등을 송달하는 경우에는 ‘개인정보처리자’로서 개인정보를 제공한 것으로 볼 수 없다."
+        }
+      ],
+      "holdings": [
+        {
+          "id": "J2021do12868.H1",
+          "rule_type": "sufficient",
+          "reading": {
+            "en": "A court handling an individual case is not a personal information controller in that capacity, so documents it serves do not put the recipient under Article 19.",
+            "ko": "개별 사건의 재판사무를 담당하는 법원은 그 지위에서 개인정보처리자가 아니므로, 송달받은 자에게는 제19조가 적용되지 않는다."
+          },
+          "lean": [
+            "J2021do12868.H1",
+            "J2021do12868.served_recipient_not_bound"
+          ]
+        }
+      ],
+      "lean": "/-- 수소법원은 개인정보처리자에서 제외된다. -/\ndef J2021do12868.H1 : Interpretation :=\n  { src := \"J2021do12868.H1\", articles := [\"L011357.A2.I5\", \"L011357.A19\"], ruleType := .sufficient\n    concept := fun w x => ¬ «개인정보처리자» w x, facts := «수소법원» }\n\n/-- Documents served by the trial court: 제19조 does not reach the recipient, whatever he does with them. -/\ntheorem J2021do12868.served_recipient_not_bound (h : J2021do12868.H1.statement)\n    (w : World) (r court i : Entity) (hc : «수소법원» w court) : ¬ A19.violatedBy w (r, court, i) :=\n  fun hv => h w court hc hv.1.1.1"
+    }
+  ]
+}

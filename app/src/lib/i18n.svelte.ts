@@ -167,6 +167,17 @@ const ko: Record<string, string> = {
   "Statute text": "법령 본문",
   "Show Lean": "Lean 보기",
   "Hide Lean": "Lean 숨기기",
+  "Decisions": "판례",
+  "All decisions": "판례 목록",
+  "Court decisions": "법원 판결",
+  "Decided": "선고일",
+  "version applied: before the amendment of": "적용 법령: 다음 날짜의 개정 전 판본",
+  "Quoted from the decision": "판결문 인용",
+  "This project's reading": "이 프로젝트의 해석",
+  "Not the court's words. A review candidate, assumed by the theorems and never taken as an axiom.": "법원의 표현이 아니라 검토 후보입니다. 정리에서 가정으로만 쓰며 공리로 두지 않습니다.",
+  "Related provisions in Lean": "관련 조문의 Lean",
+  "The Lean follows a later text of the Act than the one the court applied.": "Lean은 법원이 적용한 것보다 뒤의 법률 판본을 따릅니다.",
+  "A pilot of decisions converted by hand.": "손으로 변환한 시범 판례입니다.",
 };
 
 type Lang = "en" | "ko";
