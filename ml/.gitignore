@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+# datasets, predictions, checkpoints stay out of git
+out/
+data/
+checkpoints/
+*.jsonl
+*.pt
+*.safetensors
+*.gguf
