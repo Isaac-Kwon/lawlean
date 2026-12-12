@@ -126,3 +126,11 @@ def test_cert_outcome_and_default_today():
     assert set(check.cert_outcome(1, "F.lean:1:0: error: bad", lines, thms)) == {"cert0_N6", "cert1_N7"}
     assert set(check.cert_outcome(-1, "timeout after 1s", lines, thms)) == {"cert0_N6", "cert1_N7"}
     assert check.lock()["pinned_at"] == "2026-12-09"
+
+
+def test_generated_lean_has_header():
+    doc = json.loads((ROOT / "sym" / "examples" / "L011357.sym.json").read_text(encoding="utf-8"))
+    head = to_lean(doc)[0].splitlines()[:3]
+    assert head[0].startswith("-- law: ") and "법령ID: 011357" in head[0] and "MST: " in head[0]
+    assert head[1].startswith("-- corpus: legalize-kr @ 430ea6e8")
+    assert head[2] == "import Lawlean.Sym"
