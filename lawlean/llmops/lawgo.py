@@ -15,6 +15,9 @@ manifest.json (lawlean.collection/v1). A cached file is not fetched again (--ref
 collect runs --workers requests in flight, each worker pausing --gap seconds between its own; timeouts, lost
 connections, HTTP 429/5xx and cut-off JSON are retried (--retries). Under the daemon it is the stage lawgo_collect,
 with live pause, worker count and gap. Cache files are written to a temporary file and renamed.
+An answer "일치하는 … 없습니다" is an empty result and is cached. {} is not cached and counts as failed, but does not
+count toward the stop after failures in a row, and collect exits 0 when nothing else failed. What failed in the
+last run (failed.json) is asked last.
 collect also keeps usage.json (requests per day, for --daily-limit) and failed.json beside the manifest.
 
   target       service       what                                                               collect
@@ -156,9 +159,9 @@ def write_atomic(path: Path, text: str) -> None:
 
 
 class FetchError(RuntimeError):
-    def __init__(self, message: str, transient: bool = False):
+    def __init__(self, message: str, transient: bool = False, empty: bool = False):
         super().__init__(message)
-        self.transient = transient
+        self.transient, self.empty = transient, empty
 
 
 def is_transient(e: BaseException) -> bool:
@@ -219,6 +222,8 @@ class Client:
                              transient=text.lstrip()[:1] in ("{", "[")) from None
         except Exception as e:  # noqa: BLE001 — the message may hold the URL with the key
             raise FetchError(f"{who}: {scrub(f'{type(e).__name__}: {e}', self.key)}", is_transient(e)) from None
+        if doc == {} or doc == []:           # nothing for this law: not cached, but no sign of a broken key
+            raise FetchError(f"{who}: empty answer {json.dumps(doc)}", empty=True)
         # a rejected key comes back as {"result": "...", "msg": "..."} with status 200: do not cache it
         if not isinstance(doc, dict) or not doc or (set(doc) <= {"result", "msg", "Law"} and not no_match(doc)):
             raise FetchError(f"{who}: refused: {json.dumps(doc, ensure_ascii=False)[:200]}")
@@ -588,11 +593,26 @@ class _Collection:
         self.clients: list[Client] = []
         self.threads: list[threading.Thread] = []
         self.failed: list[str] = []
-        self.asked = self.done = self.in_a_row = 0
+        self.asked = self.done = self.in_a_row = self.empty = 0
+        self.tried: set[tuple] = set()           # keys of the jobs finished in this run
+        self.before = self.last_failures(client.cache)
         self.cooldown_until = 0.0
         self.latencies: collections.deque = collections.deque(maxlen=200)
         self.groups = {t: {"name": t, "done": 0, "total": 0, "ok": 0, "failed": 0} for t, _ in self.jobs}
         self.started = time.monotonic()
+
+    @staticmethod
+    def last_failures(cache: Path) -> list[str]:
+        try:
+            doc = json.loads((cache / "failed.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return []
+        return [m for m in doc if isinstance(m, str)]
+
+    @staticmethod
+    def key_of(message: str) -> tuple:
+        """("lsStmd", "L000001") or ("lawList", "page") from "lsStmd L000001: …"."""
+        return tuple(message.split(":")[0].split()[:2])
 
     # ── shared state
     def apply_controls(self) -> None:
@@ -616,8 +636,9 @@ class _Collection:
         self.stopped = self.stopped or why
         self.stop.set()
 
-    def finished(self, job, error: str = "", requested: bool = True) -> None:
+    def finished(self, job, error: str = "", requested: bool = True, empty: bool = False) -> None:
         with self.lock:
+            self.tried.add((job[0], job[1]["uid"] if job[1] else "page"))
             g = self.groups[job[0]]
             g["done"] += 1
             g["failed" if error else "ok"] += 1
@@ -626,7 +647,8 @@ class _Collection:
                 self.failed.append(error)
                 self.say(error)
                 progress.error(error)
-                self.in_a_row += 1
+                self.empty += empty
+                self.in_a_row += not empty
                 if self.in_a_row >= MAX_FAILURES:
                     self.halt(f"{MAX_FAILURES} failures in a row: check the key, the registered IP and the quota")
             elif requested:
@@ -708,7 +730,7 @@ class _Collection:
                             if self.in_a_row >= 2 and client.retries:
                                 hold = min(60.0, 10.0 * (self.in_a_row - 1))
                                 self.cooldown_until = max(self.cooldown_until, time.monotonic() + hold)
-                    self.finished(job, str(e))
+                    self.finished(job, str(e), empty=getattr(e, "empty", False))
                     continue
                 mine["done"] += 1
                 mine["ok"] += 1
@@ -743,10 +765,13 @@ class _Collection:
                     self.groups[target]["done"] += 1
                     self.groups[target]["ok"] += 1
                     self.done += 1
+                    self.tried.add((target, law["uid"] if law else "page"))
                     continue
                 except RuntimeError:
                     pass
             todo.append((target, law))
+        failed_before = {self.key_of(m) for m in self.before}      # asked last, so they cannot stop the rest
+        todo.sort(key=lambda j: (j[0], j[1]["uid"] if j[1] else "page") in failed_before)
         self.queue.extend(todo)
         progress.phase("collecting", total=len(self.jobs), unit="job", done=self.done)
         try:
@@ -776,9 +801,11 @@ class _Collection:
                 write_collection(self.first.cache, corpus_pins())
             if any(c.requests for c in clients):
                 write_atomic(self.first.cache / "failed.json",
-                             json.dumps(self.failed, ensure_ascii=False, indent=1) + "\n")
+                             json.dumps(self.failed + [m for m in self.before if self.key_of(m) not in self.tried],
+                                        ensure_ascii=False, indent=1) + "\n")
             self.report(force=True)
         return {"jobs": len(self.jobs), "fetched": fetched, "cached": cached, "failed": len(self.failed),
+                "empty": self.empty,           # of the failed: {} answers
                 "today": self.usage.used(), "stopped": self.stopped}
 
 
@@ -849,7 +876,7 @@ def main(argv: list[str] | None = None, client: Client | None = None) -> int:
         print(json.dumps(result, ensure_ascii=False))
         if a.summary:
             write_atomic(a.summary, json.dumps(result, ensure_ascii=False, indent=1) + "\n")
-        return 1 if result["failed"] else 0
+        return 1 if result["failed"] > result["empty"] else 0
     if a.command == "fetch":
         if a.dry_run:
             for uid in a.law:
