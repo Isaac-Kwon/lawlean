@@ -38,10 +38,6 @@ opaque «비용» : World → Entity → Prop
 opaque «기술» : World → Entity → Prop
 /-- a part -/
 opaque «일부» : World → Entity → Prop
-/-- the whole -/
-opaque «전부» : World → Entity → Prop
-/-- the original state (before pseudonymisation) -/
-opaque «원래상태» : World → Entity → Prop
 /-- a collection (集合物) -/
 opaque «집합물» : World → Entity → Prop
 /-- a rule (a fixed ordering rule) -/
@@ -54,8 +50,6 @@ opaque «단체» : World → Entity → Prop
 opaque «개인» : World → Entity → Prop
 /-- a child -/
 opaque «아동» : World → Entity → Prop
-/-- a device -/
-opaque «기기» : World → Entity → Prop
 /-- an apparatus -/
 opaque «장치» : World → Entity → Prop
 /-- a space, a place where a device is set up -/
@@ -728,8 +722,6 @@ opaque «제도적» : World → Entity → Prop
 opaque «취약점» : World → Entity → Prop
 /-- a corrective plan -/
 opaque «시정방안» : World → Entity → Prop
-/-- a corrective order (시정조치 명령, 제64조제1항) -/
-opaque «시정조치명령» : World → Entity → Prop
 /-- a report (document) -/
 opaque «보고서» : World → Entity → Prop
 /-- the regular session of the National Assembly -/
@@ -758,8 +750,6 @@ opaque «범죄혐의» : World → Entity → Prop
 opaque «이유» : World → Entity → Prop
 /-- an officer or employee -/
 opaque «임직원» : World → Entity → Prop
-/-- an order to publish the fact of a disposition -/
-opaque «공표명령» : World → Entity → Prop
 /-- accounting material (재무제표 등) -/
 opaque «회계자료» : World → Entity → Prop
 /-- material on business operations (상품ㆍ용역의 가격 등) -/
@@ -790,8 +780,6 @@ opaque «사용인» : World → Entity → Prop
 opaque «종업원» : World → Entity → Prop
 /-- money or goods -/
 opaque «금품» : World → Entity → Prop
-/-- the monetary value of a thing -/
-opaque «가액» : World → Entity → Prop
 /-- a motive -/
 opaque «동기» : World → Entity → Prop
 
@@ -1040,8 +1028,6 @@ opaque «변조» : World → Entity → Prop
 opaque «훼손» : World → Entity → Prop
 /-- divulging -/
 opaque «누설» : World → Entity → Prop
-/-- posting -/
-opaque «게시» : World → Entity → Prop
 /-- giving notice -/
 opaque «고지» : World → Entity → Prop
 /-- indicating, displaying -/
@@ -1364,8 +1350,6 @@ opaque «수락» : World → Entity → Prop
 opaque «기명날인» : World → Entity → Prop
 /-- signing -/
 opaque «서명» : World → Entity → Prop
-/-- omitting (a formality) -/
-opaque «생략» : World → Entity → Prop
 /-- commencing (a procedure) -/
 opaque «개시» : World → Entity → Prop
 /-- giving public notice -/

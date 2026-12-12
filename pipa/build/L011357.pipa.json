@@ -99,18 +99,6 @@
    "gloss": "a part"
   },
   {
-   "name": "전부",
-   "kind": "noun",
-   "arity": 1,
-   "gloss": "the whole"
-  },
-  {
-   "name": "원래상태",
-   "kind": "noun",
-   "arity": 1,
-   "gloss": "the original state (before pseudonymisation)"
-  },
-  {
    "name": "집합물",
    "kind": "noun",
    "arity": 1,
@@ -145,12 +133,6 @@
    "kind": "noun",
    "arity": 1,
    "gloss": "a child"
-  },
-  {
-   "name": "기기",
-   "kind": "noun",
-   "arity": 1,
-   "gloss": "a device"
   },
   {
    "name": "장치",
@@ -1526,12 +1508,6 @@
    "kind": "event",
    "arity": 1,
    "gloss": "divulging"
-  },
-  {
-   "name": "게시",
-   "kind": "event",
-   "arity": 1,
-   "gloss": "posting"
   },
   {
    "name": "고지",
@@ -6508,12 +6484,6 @@
    "gloss": "signing"
   },
   {
-   "name": "생략",
-   "kind": "event",
-   "arity": 1,
-   "gloss": "omitting (a formality)"
-  },
-  {
    "name": "개시",
    "kind": "event",
    "arity": 1,
@@ -7208,12 +7178,6 @@
    "phrase": "위험성이 높고"
   },
   {
-   "name": "시정조치명령",
-   "kind": "noun",
-   "arity": 1,
-   "gloss": "a corrective order (시정조치 명령, 제64조제1항)"
-  },
-  {
    "name": "보고서",
    "kind": "noun",
    "arity": 1,
@@ -7320,12 +7284,6 @@
    "kind": "event",
    "arity": 1,
    "gloss": "responding (to an incident)"
-  },
-  {
-   "name": "공표명령",
-   "kind": "noun",
-   "arity": 1,
-   "gloss": "an order to publish the fact of a disposition"
   },
   {
    "name": "매출액",
@@ -7708,12 +7666,6 @@
    "kind": "noun",
    "arity": 1,
    "gloss": "money or goods"
-  },
-  {
-   "name": "가액",
-   "kind": "noun",
-   "arity": 1,
-   "gloss": "the monetary value of a thing"
   },
   {
    "name": "동기",
@@ -33700,7 +33652,9 @@
     "L011357.A6.P1"
    ],
    "encoded": "Checks.scopeFilter (Foundation.LawScopeFilter) and NormB.restrictTo with A6.P1.reach",
-   "note": "whether a provision of another statute is \"특별한 규정\" is a judgment; it stays open (`특별한` at A6.P1)."
+   "note": "whether a provision of another statute is \"특별한 규정\" is a judgment; it stays open (`특별한` at A6.P1).",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "exclusion",
@@ -33712,7 +33666,9 @@
     "L011357.A7.P2"
    ],
    "encoded": "record (Checks: the matters A7.P2.excluded are outside the Prime Minister's supervision)",
-   "note": "정부조직법 제18조 (국무총리의 행정감독권: 지휘ㆍ감독, 명령ㆍ처분의 중지ㆍ취소) does not apply to investigations and dispositions (제7조의8제3호), grievance and dispute handling (제4호) and the infringement-factor evaluation (제7조의9제1항제1호)."
+   "note": "정부조직법 제18조 (국무총리의 행정감독권: 지휘ㆍ감독, 명령ㆍ처분의 중지ㆍ취소) does not apply to investigations and dispositions (제7조의8제3호), grievance and dispute handling (제4호) and the infringement-factor evaluation (제7조의9제1항제1호).",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "notwithstanding",
@@ -33724,7 +33680,9 @@
     "L011357.A7_2.P4"
    ],
    "encoded": "record",
-   "note": "정부조직법 제10조 lists the government delegates (국무조정실장ㆍ차장, 처장ㆍ차관 …); this provision adds the chair, the vice-chair and the head of the secretariat despite that list."
+   "note": "정부조직법 제10조 lists the government delegates (국무조정실장ㆍ차장, 처장ㆍ차관 …); this provision adds the chair, the vice-chair and the head of the secretariat despite that list.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "crossException",
@@ -33736,7 +33694,9 @@
     "L011357.A15.P3"
    ],
    "encoded": "A18.P1.use.exempt contains A15.P3.ground",
-   "note": "reading that a use permitted by 제15조제3항 does not breach 제18조제1항"
+   "note": "reading that a use permitted by 제15조제3항 does not breach 제18조제1항",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "crossException",
@@ -33748,7 +33708,9 @@
     "L011357.A17.P4"
    ],
    "encoded": "A18.P1.provide.exempt contains A17.P4.ground",
-   "note": "reading that a provision permitted by 제17조제4항 does not breach 제18조제1항"
+   "note": "reading that a provision permitted by 제17조제4항 does not breach 제18조제1항",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "notwithstanding",
@@ -33760,7 +33722,9 @@
     "L011357.A18.P2"
    ],
    "encoded": "A18.P1.use.exempt contains A18.P2.ground",
-   "note": "\"제1항에도 불구하고\""
+   "note": "\"제1항에도 불구하고\"",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "notwithstanding",
@@ -33772,7 +33736,9 @@
     "L011357.A18.P2"
    ],
    "encoded": "A18.P1.provide.exempt contains A18.P2.ground",
-   "note": "\"제1항에도 불구하고\""
+   "note": "\"제1항에도 불구하고\"",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "notwithstanding",
@@ -33784,7 +33750,9 @@
     "L011357.A20.P2"
    ],
    "encoded": "none — both duties stand; 제2항 drops the request condition of 제1항 for the controllers it names",
-   "note": "\"제1항에도 불구하고\" here means \"even without a request\"; it does not displace 제1항."
+   "note": "\"제1항에도 불구하고\" here means \"even without a request\"; it does not displace 제1항.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "exclusion",
@@ -33797,7 +33765,9 @@
     "L011357.A20.P4"
    ],
    "encoded": "A20.P1.exempt and A20.P2.exempt contain A20.P4.ground",
-   "note": "\"제1항과 제2항 본문은 … 적용하지 아니한다\""
+   "note": "\"제1항과 제2항 본문은 … 적용하지 아니한다\"",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "notwithstanding",
@@ -33809,7 +33779,9 @@
     "L011357.A22_2.P2"
    ],
    "encoded": "A22_2.P1.consent.exempt contains A22_2.P2.ground",
-   "note": "\"제1항에도 불구하고\""
+   "note": "\"제1항에도 불구하고\"",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "notwithstanding",
@@ -33821,7 +33793,9 @@
     "L011357.A24_2.P1"
    ],
    "encoded": "A24.P1.exempt uses A24_2.P1.ground for resident registration numbers instead of 제24조제1항 각 호",
-   "note": "\"제24조제1항에도 불구하고\" — consent does not license processing a resident registration number."
+   "note": "\"제24조제1항에도 불구하고\" — consent does not license processing a resident registration number.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "notwithstanding",
@@ -33833,7 +33807,9 @@
     "L011357.A24_2.P2"
    ],
    "encoded": "none — both duties apply",
-   "note": "\"제24조제3항에도 불구하고\" — encryption is mandatory for resident registration numbers, whatever measures 제24조제3항 and its decree would otherwise allow."
+   "note": "\"제24조제3항에도 불구하고\" — encryption is mandatory for resident registration numbers, whatever measures 제24조제3항 and its decree would otherwise allow.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "mutatis",
@@ -33845,7 +33821,9 @@
     "L011357.A25_2.P4"
    ],
    "encoded": "A25_2.P4.safety (operator of a mobile device in place of the fixed-device operator)",
-   "note": "\"제25조제6항부터 제8항까지의 규정을 준용한다\""
+   "note": "\"제25조제6항부터 제8항까지의 규정을 준용한다\"",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "mutatis",
@@ -33857,7 +33835,9 @@
     "L011357.A25_2.P4"
    ],
    "encoded": "A25_2.P4.policy",
-   "note": ""
+   "note": "",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "mutatis",
@@ -33870,7 +33850,9 @@
     "L011357.A25_2.P4"
    ],
    "encoded": "A25_2.P4.entrust and A25_2.P4.public",
-   "note": ""
+   "note": "",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "mutatis",
@@ -33922,7 +33904,9 @@
     "L011357.A26.P8"
    ],
    "encoded": "Deeming A26.P8.trustee (scope: the listed articles) extends 개인정보처리자 to 수탁자",
-   "note": "the sanctions cite \"(제26조제8항에 따라 준용되는 경우를 포함한다)\": a trustee's breach of a listed duty is the breach of the same norm under the deeming."
+   "note": "the sanctions cite \"(제26조제8항에 따라 준용되는 경우를 포함한다)\": a trustee's breach of a listed duty is the breach of the same norm under the deeming.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "crossException",
@@ -33936,7 +33920,9 @@
     "L011357.A28_2.P1"
    ],
    "encoded": "record",
-   "note": "특례: for the listed purposes, pseudonymised data may be processed (including provided and used beyond the original purpose) without the consent that 제15조제1항, 제17조제1항 and 제18조제1항 otherwise require. The other rules of the Act stay, subject to 제28조의7."
+   "note": "특례: for the listed purposes, pseudonymised data may be processed (including provided and used beyond the original purpose) without the consent that 제15조제1항, 제17조제1항 and 제18조제1항 otherwise require. The other rules of the Act stay, subject to 제28조의7.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "notwithstanding",
@@ -33948,7 +33934,9 @@
     "L011357.A28_3.P1"
    ],
    "encoded": "A28_3.P1.exempt",
-   "note": "제28조의2 licenses processing; the combination of two controllers' pseudonymised data is still reserved to a designated agency. The permission A28_2.P1 does not exempt the combining act from A28_3.P1."
+   "note": "제28조의2 licenses processing; the combination of two controllers' pseudonymised data is still reserved to a designated agency. The permission A28_2.P1 does not exempt the combining act from A28_3.P1.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "exclusion",
@@ -33968,7 +33956,9 @@
     "L011357.A28_7"
    ],
    "encoded": "A34.P1.notify.exempt, A34.P2.notify.exempt; the other targets: record",
-   "note": "특례: pseudonymised data processed under 제28조의2/제28조의3 fall outside the notice duties (제20조, 제20조의2), the notice on business transfer (제27조), leak notification to data subjects (제34조제1항ㆍ제2항) and the data subject's rights of 제35조–제37조. 제34조제4항 (report to the Commission) and 제29조 still apply."
+   "note": "특례: pseudonymised data processed under 제28조의2/제28조의3 fall outside the notice duties (제20조, 제20조의2), the notice on business transfer (제27조), leak notification to data subjects (제34조제1항ㆍ제2항) and the data subject's rights of 제35조–제37조. 제34조제4항 (report to the Commission) and 제29조 still apply.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "crossException",
@@ -33980,7 +33970,9 @@
     "L011357.A28_8.P1"
    ],
    "encoded": "A28_8.P1.ban.exempt",
-   "note": "\"다만, 다음 각 호의 어느 하나에 해당하는 경우에는 … 이전할 수 있다\"."
+   "note": "\"다만, 다음 각 호의 어느 하나에 해당하는 경우에는 … 이전할 수 있다\".",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "crossException",
@@ -33993,7 +33985,9 @@
     "L011357.A28_8.P1"
    ],
    "encoded": "record",
-   "note": "the ban adds to the general rules: a provision abroad needs a ground of 제17조 and one of 제28조의8제1항 단서; an entrustment abroad needs 제26조 and a ground of 제28조의8제1항 단서 (제3호 is the contract ground). The general rules stay (제28조의8제4항)."
+   "note": "the ban adds to the general rules: a provision abroad needs a ground of 제17조 and one of 제28조의8제1항 단서; an entrustment abroad needs 제26조 and a ground of 제28조의8제1항 단서 (제3호 is the contract ground). The general rules stay (제28조의8제4항).",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "notwithstanding",
@@ -34005,7 +33999,9 @@
     "L011357.A28_10"
    ],
    "encoded": "record",
-   "note": "a transfer licensed by a ground of 제28조의8제1항 단서 may still be restricted for a controller of a state that restricts transfers; the restriction is an act of the authority, not a change of the ban's formula."
+   "note": "a transfer licensed by a ground of 제28조의8제1항 단서 may still be restricted for a controller of a state that restricts transfers; the restriction is an act of the authority, not a change of the ban's formula.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "mutatis",
@@ -34025,7 +34021,9 @@
     "L011357.A28_11"
    ],
    "encoded": "A28_11.deem (deeming, scope 제28조의8–제28조의9)",
-   "note": "제64조의2제1항제7호ㆍ제8호 and 제75조제2항제14호 punish breaches \"제28조의11에 따라 준용되는 경우를 포함\": the same norms, with the deemed controller."
+   "note": "제64조의2제1항제7호ㆍ제8호 and 제75조제2항제14호 punish breaches \"제28조의11에 따라 준용되는 경우를 포함\": the same norms, with the deemed controller.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "crossException",
@@ -34039,7 +34037,9 @@
     "L011357.A28_12.P1"
    ],
    "encoded": "record",
-   "note": "특례: use beyond the purpose of collection without consent, on the Commission's resolution; 제18조 (목적 외 이용) is displaced for this use. Further rules can be disapplied under 제28조의15."
+   "note": "특례: use beyond the purpose of collection without consent, on the Commission's resolution; 제18조 (목적 외 이용) is displaced for this use. Further rules can be disapplied under 제28조의15.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "mutatis",
@@ -34052,7 +34052,9 @@
     "L011357.A28_13.P3"
    ],
    "encoded": "record",
-   "note": "the protection of materials submitted under 제63조 (secrecy, use only for the purpose, 제63조제6항ㆍ제7항) applies to materials submitted under 제28조의13제2항."
+   "note": "the protection of materials submitted under 제63조 (secrecy, use only for the purpose, 제63조제6항ㆍ제7항) applies to materials submitted under 제28조의13제2항.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "exclusion",
@@ -34073,7 +34075,11 @@
     "L011357.A28_15"
    ],
    "encoded": "A28_8.P1.ban.exempt (A28_15.waiver); the targets in 제3장 제1–2절: record",
-   "note": "특례: on a resolution under 제28조의15 the listed rules of 제3장 제1–2절 do not apply to the approved use. The resolution is optional (\"아니할 수 있다\")."
+   "note": "특례: on a resolution under 제28조의15 the listed rules of 제3장 제1–2절 do not apply to the approved use. The resolution is optional (\"아니할 수 있다\").",
+   "finding": [
+    "제23조 (민감정보) and 제24조 (고유식별정보) can be disapplied by resolution, while 제28조의12제3항 makes the processing of such data a reason for a risk evaluation; the two provisions together leave the protection of sensitive data in AI development to the Commission's case-by-case resolution. Review candidate: is the absence of a statutory floor intended?"
+   ],
+   "question": []
   },
   {
    "kind": "crossException",
@@ -34085,7 +34091,9 @@
     "L011357.A31.P1"
    ],
    "encoded": "A31.P1.appoint.exempt",
-   "note": "단서 \"지정하지 아니할 수 있다\"; 제2항 then makes the owner or representative the officer."
+   "note": "단서 \"지정하지 아니할 수 있다\"; 제2항 then makes the owner or representative the officer.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "equivalence",
@@ -34097,7 +34105,9 @@
     "L011357.A31_2.P5"
    ],
    "encoded": "A31_2.P5 (a `deeming` norm: 행위자(a,x))",
-   "note": "the deeming is not limited to sanctions; it imputes the act for every provision of the Act."
+   "note": "the deeming is not limited to sanctions; it imputes the act for every provision of the Act.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "exclusion",
@@ -34110,7 +34120,9 @@
     "L011357.A32.P2"
    ],
    "encoded": "A32.P1.register.exempt, A32.P1.update.exempt",
-   "note": "the excluded files are also outside A32.registrable (제30조제1항 후단)."
+   "note": "the excluded files are also outside A32.registrable (제30조제1항 후단).",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "exclusion",
@@ -34124,7 +34136,9 @@
     "L011357.A32.P6"
    ],
    "encoded": "A32.P1.register.exempt, A32.P1.update.exempt; 제4항: record",
-   "note": "registration and publication for 국회, 법원, 헌법재판소 and 중앙선거관리위원회 (and bodies attached to them) follow their own rules (국회규칙 등)."
+   "note": "registration and publication for 국회, 법원, 헌법재판소 and 중앙선거관리위원회 (and bodies attached to them) follow their own rules (국회규칙 등).",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "crossException",
@@ -34136,7 +34150,9 @@
     "L011357.A32_2.P1"
    ],
    "encoded": "record",
-   "note": "단서: for controllers above the decree's threshold, certification is a duty, not an option."
+   "note": "단서: for controllers above the decree's threshold, certification is a duty, not an option.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "crossException",
@@ -34148,7 +34164,9 @@
     "L011357.A32_2.P3"
    ],
    "encoded": "record",
-   "note": "단서 \"제1호에 해당하는 경우에는 취소하여야 한다\" — the power becomes a duty for certificates obtained by fraud."
+   "note": "단서 \"제1호에 해당하는 경우에는 취소하여야 한다\" — the power becomes a duty for certificates obtained by fraud.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "exclusion",
@@ -34160,7 +34178,9 @@
     "L011357.A33.P10"
    ],
    "encoded": "A33.P1.exempt",
-   "note": "제10항: impact assessment of 국회, 법원, 헌법재판소 and 중앙선거관리위원회 follows their own rules."
+   "note": "제10항: impact assessment of 국회, 법원, 헌법재판소 and 중앙선거관리위원회 follows their own rules.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "crossException",
@@ -34172,7 +34192,9 @@
     "L011357.A33.P7"
    ],
    "encoded": "record",
-   "note": "단서 \"제1호 또는 제2호에 해당하는 경우에는 … 취소하여야 한다\"."
+   "note": "단서 \"제1호 또는 제2호에 해당하는 경우에는 … 취소하여야 한다\".",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "crossException",
@@ -34184,7 +34206,9 @@
     "L011357.A34.P1"
    ],
    "encoded": "A34.P1.notify.alt",
-   "note": "단서: a substitute measure fulfils the duty."
+   "note": "단서: a substitute measure fulfils the duty.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "notwithstanding",
@@ -34196,7 +34220,9 @@
     "L011357.A34.P2"
    ],
    "encoded": "record",
-   "note": "\"제1항에도 불구하고\": where only a possibility is known, the duty of 제2항 applies instead of that of 제1항 (no actual 유출등 is required)."
+   "note": "\"제1항에도 불구하고\": where only a possibility is known, the duty of 제2항 applies instead of that of 제1항 (no actual 유출등 is required).",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "notwithstanding",
@@ -34208,7 +34234,9 @@
     "L011357.A35.P2"
    ],
    "encoded": "record",
-   "note": "\"제1항에도 불구하고\" adds a channel for requests to public bodies; the right of 제1항 stays, so no field of A35.P1 changes."
+   "note": "\"제1항에도 불구하고\" adds a channel for requests to public bodies; the right of 제1항 stays, so no field of A35.P1 changes.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "notwithstanding",
@@ -34221,7 +34249,9 @@
     "L011357.A35_2.P4"
    ],
    "encoded": "record",
-   "note": "\"법률의 관련 규정에도 불구하고\" — the transmission duty prevails over the secrecy clauses of other statutes; A35_2.P4.cond names the data those clauses cover. The other statutes are not modelled here."
+   "note": "\"법률의 관련 규정에도 불구하고\" — the transmission duty prevails over the secrecy clauses of other statutes; A35_2.P4.cond names the data those clauses cover. The other statutes are not modelled here.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "crossException",
@@ -34234,7 +34264,9 @@
     "L011357.A35_2.P5"
    ],
    "encoded": "A35_2.P3.exempt, A35_2.P4.exempt",
-   "note": "a withdrawn request no longer binds the controller."
+   "note": "a withdrawn request no longer binds the controller.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "crossException",
@@ -34247,7 +34279,9 @@
     "L011357.A35_2.P6"
    ],
    "encoded": "A35_2.P3.exempt, A35_2.P4.exempt",
-   "note": ""
+   "note": "",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "notwithstanding",
@@ -34259,7 +34293,9 @@
     "L011357.A35_3.P4"
    ],
    "encoded": "record",
-   "note": "the proviso turns the power into a duty for 제1호 (A35_3.P4.mustCancel); A35_3.P4 keeps the discretion for 제2호. Both norms are stated, so nothing is folded into a field."
+   "note": "the proviso turns the power into a duty for 제1호 (A35_3.P4.mustCancel); A35_3.P4 keeps the discretion for 제2호. Both norms are stated, so nothing is folded into a field.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "exclusion",
@@ -34271,7 +34307,9 @@
     "L011357.A36.P1"
    ],
    "encoded": "A36.P1.delete.exempt",
-   "note": ""
+   "note": "",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "exclusion",
@@ -34284,7 +34322,9 @@
     "L011357.A36.P2"
    ],
    "encoded": "A36.P2.correct.exempt, A36.P2.notifyResult.exempt",
-   "note": "\"다른 법령에 특별한 절차가 규정되어 있는 경우를 제외하고는\"."
+   "note": "\"다른 법령에 특별한 절차가 규정되어 있는 경우를 제외하고는\".",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "exclusion",
@@ -34296,7 +34336,9 @@
     "L011357.A37.P2"
    ],
    "encoded": "A37.P2.stop.exempt",
-   "note": "the proviso of 제2항 (\"다만, … 거절할 수 있다\")."
+   "note": "the proviso of 제2항 (\"다만, … 거절할 수 있다\").",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "crossException",
@@ -34308,7 +34350,9 @@
     "L011357.A37.P3"
    ],
    "encoded": "A37.P3.exempt",
-   "note": "the proviso of 제3항 points to the grounds of 제2항 각 호."
+   "note": "the proviso of 제3항 points to the grounds of 제2항 각 호.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "crossException",
@@ -34322,7 +34366,9 @@
     "L011357.A37_2.P1"
    ],
    "encoded": "A37_2.P1.exempt",
-   "note": "the proviso (\"다만, 자동화된 결정이 제15조제1항제1호ㆍ제2호 및 제4호에 따라 이루어지는 경우에는 그러하지 아니하다\")."
+   "note": "the proviso (\"다만, 자동화된 결정이 제15조제1항제1호ㆍ제2호 및 제4호에 따라 이루어지는 경우에는 그러하지 아니하다\").",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "exclusion",
@@ -34334,7 +34380,9 @@
     "L011357.A39.P3"
    ],
    "encoded": "A39.P3.burden.exempt",
-   "note": "the proviso (\"고의 또는 중대한 과실이 없음을 증명한 경우에는 그러하지 아니하다\") is read as a reversed burden: the fault in A39.P3.cond is presumed by A39.P3.burden and rebutted by proof."
+   "note": "the proviso (\"고의 또는 중대한 과실이 없음을 증명한 경우에는 그러하지 아니하다\") is read as a reversed burden: the fault in A39.P3.cond is presumed by A39.P3.burden and rebutted by proof.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "notwithstanding",
@@ -34346,7 +34394,9 @@
     "L011357.A39_2.P1"
    ],
    "encoded": "record",
-   "note": "\"제39조제1항에도 불구하고\" — an alternative claim that does not need proof of a breach or of the amount of damage; both claims stand side by side (제3항 lets the claimant switch)."
+   "note": "\"제39조제1항에도 불구하고\" — an alternative claim that does not need proof of a breach or of the amount of damage; both claims stand side by side (제3항 lets the claimant switch).",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "exclusion",
@@ -34358,7 +34408,9 @@
     "L011357.A39_3.P1"
    ],
    "encoded": "A39_3.P1.exempt",
-   "note": "the proviso (\"다만, … 정당한 이유가 있으면 그러하지 아니하다\")."
+   "note": "the proviso (\"다만, … 정당한 이유가 있으면 그러하지 아니하다\").",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "crossException",
@@ -34370,7 +34422,9 @@
     "L011357.A39_3.P3"
    ],
    "encoded": "A39_3.P1.reason (its negated clause)",
-   "note": "\"제1항 단서에 따른 정당한 이유로 보지 아니한다\" — a negative deeming written into the definition of the just reason."
+   "note": "\"제1항 단서에 따른 정당한 이유로 보지 아니한다\" — a negative deeming written into the definition of the just reason.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "exclusion",
@@ -34382,7 +34436,9 @@
     "L011357.A39_4.P1"
    ],
    "encoded": "A39_4.P1.exempt",
-   "note": "the proviso (\"다만, 그 신청 시점까지 … 이미 취득하고 있는 경우에는 그러하지 아니하다\")."
+   "note": "the proviso (\"다만, 그 신청 시점까지 … 이미 취득하고 있는 경우에는 그러하지 아니하다\").",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "exclusion",
@@ -34394,7 +34450,9 @@
     "L011357.A39_6.P3"
    ],
    "encoded": "A39_6.P2.exempt",
-   "note": "\"제2항은 … 당사자 모두가 동의하는 경우에는 적용되지 아니한다\"."
+   "note": "\"제2항은 … 당사자 모두가 동의하는 경우에는 적용되지 아니한다\".",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "notwithstanding",
@@ -34406,7 +34464,9 @@
     "L011357.A39_7.P2"
    ],
    "encoded": "A39_7.P1.exempt",
-   "note": "\"제1항에도 불구하고 … 조치를 하지 아니할 수 있다\"."
+   "note": "\"제1항에도 불구하고 … 조치를 하지 아니할 수 있다\".",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "equivalence",
@@ -34418,7 +34478,9 @@
     "L011357.A40.P6"
    ],
    "encoded": "A40.P6.deem (act)",
-   "note": "a panel resolution on a delegated matter counts wherever this Act speaks of a resolution of the committee (제44조제1항 단서, 제49조제2항ㆍ제4항ㆍ제7항 단서)."
+   "note": "a panel resolution on a delegated matter counts wherever this Act speaks of a resolution of the committee (제44조제1항 단서, 제49조제2항ㆍ제4항ㆍ제7항 단서).",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "crossException",
@@ -34430,7 +34492,9 @@
     "L011357.A44.P1"
    ],
    "encoded": "A44.P1.alt",
-   "note": "the proviso (\"다만, 부득이한 사정이 있는 경우에는 … 연장할 수 있다\") lets a resolution extend the 60-day period."
+   "note": "the proviso (\"다만, 부득이한 사정이 있는 경우에는 … 연장할 수 있다\") lets a resolution extend the 60-day period.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "equivalence",
@@ -34442,7 +34506,9 @@
     "L011357.A47.P3"
    ],
    "encoded": "A47.P3 (act)",
-   "note": "deemed acceptance counts as acceptance for 제47조제4항 (\"제3항에 따라 수락한 것으로 보는 경우를 포함한다\")."
+   "note": "deemed acceptance counts as acceptance for 제47조제4항 (\"제3항에 따라 수락한 것으로 보는 경우를 포함한다\").",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "crossException",
@@ -34454,7 +34520,9 @@
     "L011357.A47.P4"
    ],
    "encoded": "A47.P4.alt",
-   "note": "proviso of 제47조제4항 (omission of the parties' signatures when acceptance is deemed)."
+   "note": "proviso of 제47조제4항 (omission of the parties' signatures when acceptance is deemed).",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "equivalence",
@@ -34466,7 +34534,9 @@
     "L011357.A47.P5"
    ],
    "encoded": "A47.P5 (act)",
-   "note": ""
+   "note": "",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "notwithstanding",
@@ -34478,7 +34548,9 @@
     "L011357.A49.P6"
    ],
    "encoded": "A48.P2.exempt",
-   "note": "\"제48조제2항에도 불구하고\" — a suit by some data subjects does not halt a collective mediation."
+   "note": "\"제48조제2항에도 불구하고\" — a suit by some data subjects does not halt a collective mediation.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "crossException",
@@ -34490,7 +34562,9 @@
     "L011357.A49.P7"
    ],
    "encoded": "A49.P7.alt",
-   "note": "proviso of 제49조제7항 (extension by resolution)."
+   "note": "proviso of 제49조제7항 (extension by resolution).",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "mutatis",
@@ -34502,7 +34576,9 @@
     "L011357.A50.P2"
    ],
    "encoded": "record",
-   "note": "the Civil Conciliation Act applies to the committee's running and procedure where this Act is silent; which of its provisions fit an administrative committee is a matter of interpretation."
+   "note": "the Civil Conciliation Act applies to the committee's running and procedure where this Act is silent; which of its provisions fit an administrative committee is a matter of interpretation.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "crossException",
@@ -34515,7 +34591,9 @@
     "L011357.A56.I2"
    ],
    "encoded": "A56.exempt",
-   "note": "proviso of 제56조 (\"다만, … 그러하지 아니하다\"): new evidence from a public body, or a dismissal caused intentionally by the plaintiff."
+   "note": "proviso of 제56조 (\"다만, … 그러하지 아니하다\"): new evidence from a public body, or a dismissal caused intentionally by the plaintiff.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "subsidiarity",
@@ -34527,7 +34605,9 @@
     "L011357.A57.P1"
    ],
    "encoded": "record",
-   "note": "제51조–제56조 and the 대법원규칙 of 제57조제3항 prevail over the Civil Procedure Act; the Act fills the gaps."
+   "note": "제51조–제56조 and the 대법원규칙 of 제57조제3항 prevail over the Civil Procedure Act; the Act fills the gaps.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "mutatis",
@@ -34539,7 +34619,9 @@
     "L011357.A57.P2"
    ],
    "encoded": "record",
-   "note": "provisional remedies (가압류ㆍ가처분) of 민사집행법 제4편 become available once leave is granted."
+   "note": "provisional remedies (가압류ㆍ가처분) of 민사집행법 제4편 become available once leave is granted.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "exclusion",
@@ -34556,7 +34638,11 @@
     "L011357.A58.P1"
    ],
    "encoded": "record (targets are the chapters 제15조–제57조; Checks restricts a sample norm with NormB.restrictTo)",
-   "note": "\"제3장부터 제8장까지를 적용하지 아니한다\" — the duties of 제15조–제57조 do not reach the listed information; 제1장, 제2장, 제9장 and 제10장 still apply, and so does 제4항."
+   "note": "\"제3장부터 제8장까지를 적용하지 아니한다\" — the duties of 제15조–제57조 do not reach the listed information; 제1장, 제2장, 제9장 and 제10장 still apply, and so does 제4항.",
+   "finding": [
+    "제10장 penalties that cite 제59조 (제9장) still reach such information, while those citing 제3장–제8장 do not; a review candidate only if this asymmetry is not intended."
+   ],
+   "question": []
   },
   {
    "kind": "exclusion",
@@ -34574,7 +34660,9 @@
     "L011357.A58.P2"
    ],
    "encoded": "record",
-   "note": "consent, notice of transfer, breach notice and suspension rights do not apply to footage of lawfully installed fixed devices in public places; 제25조 itself governs."
+   "note": "consent, notice of transfer, breach notice and suspension rights do not apply to footage of lawfully installed fixed devices in public places; 제25조 itself governs.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "exclusion",
@@ -34589,7 +34677,9 @@
     "L011357.A58.P3"
    ],
    "encoded": "record",
-   "note": "a club running its membership list needs no consent under 제15조, no privacy policy (제30조, 제30조의3) and no privacy officer (제31조)."
+   "note": "a club running its membership list needs no consent under 제15조, no privacy policy (제30조, 제30조의3) and no privacy officer (제31조).",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "exclusion",
@@ -34601,7 +34691,11 @@
     "L011357.A58_2"
    ],
    "encoded": "record (A58_2.anonymous information is not 개인정보 under 제2조제1호; Checks keeps the two definitions apart)",
-   "note": ""
+   "note": "",
+   "finding": [
+    "제58조의2 restates what follows from 제2조제1호 (information that identifies no one is not personal information); a confirming rule, review candidate only if it is meant to exclude more than 제2조제1호 does."
+   ],
+   "question": []
   },
   {
    "kind": "notwithstanding",
@@ -34621,7 +34715,9 @@
     "L011357.A64_2.P2"
    ],
    "encoded": "record (the higher cap of 제2항 replaces the cap of 제1항 for the same conduct)",
-   "note": "\"제1항에도 불구하고\" — the same conduct, aggravated; 제2항 raises the cap (10/100, 50억원), it does not add a second fine."
+   "note": "\"제1항에도 불구하고\" — the same conduct, aggravated; 제2항 raises the cap (10/100, 50억원), it does not add a second fine.",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "notwithstanding",
@@ -34641,7 +34737,9 @@
     "L011357.A64_2.P2"
    ],
    "encoded": "record",
-   "note": ""
+   "note": "",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "notwithstanding",
@@ -34653,7 +34751,9 @@
     "L011357.A64_2.P2"
    ],
    "encoded": "record",
-   "note": ""
+   "note": "",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "notwithstanding",
@@ -34665,7 +34765,9 @@
     "L011357.A64_2.P12"
    ],
    "encoded": "A64_2.P11.exempt contains A64_2.P12.case; A64_2.P12 states the remainder rule",
-   "note": ""
+   "note": "",
+   "finding": [],
+   "question": []
   },
   {
    "kind": "exclusion",
@@ -34677,7 +34779,9 @@
     "L011357.A76"
    ],
    "encoded": "A76 (a prohibition on the imposing body for the same act v)",
-   "note": "the bar runs per act: a 과징금 for one act does not bar a 과태료 for another."
+   "note": "the bar runs per act: a 과징금 for one act does not bar a 과태료 for another.",
+   "finding": [],
+   "question": []
   }
  ],
  "not_represented": [],

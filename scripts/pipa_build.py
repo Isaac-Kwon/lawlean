@@ -451,7 +451,7 @@ class Builder:
         src, tg = txt.split("->", 1)
         self.relations.append({"kind": words[1], "source": src.strip(), "targets": [t.strip() for t in tg.split(",") if t.strip()],
                                "units": us, "encoded": a.get("encoded", "record"), "note": " ".join(a.get("note", [])),
-                               "at": where(st)})
+                               "finding": a.get("finding", []), "question": a.get("question", []), "at": where(st)})
 
     def load_buchik(self, f: Path):
         ids = {b["id"] for b in self.buchik}
@@ -585,6 +585,11 @@ class Builder:
             if v["kind"] == "vdef":
                 fr = Formula()
                 v["exp"], v["lean"] = self.formula(v["body"], v["params"], name, LAW, fr)
+        for s, owners in self.uses.items():   # open texture is keyed per unit; a vdef has no unit
+            if (self.vocab.get(s) or {}).get("kind") in ("ot", "timely"):
+                bad = sorted(o for o in owners if (self.vocab.get(o) or {}).get("kind") == "vdef")
+                if bad:
+                    raise BuildError(f"vdef {bad[0]} uses the open-texture word {s}; write it at the using element")
         for name in self.elem_order:
             e = self.elems[name]
             fr, a, unit = Formula(), e["attrs"], e["units"][0]
@@ -1138,6 +1143,8 @@ class Builder:
         assumes = [n for n in self.elem_order if self.elems[n]["kind"] == "assume"]
         questions = [(n, x) for n in self.elem_order for x in self.elems[n]["attrs"].get("question", [])]
         findings = [(n, x) for n in self.elem_order for x in self.elems[n]["attrs"].get("finding", [])]
+        findings += [(r["source"], x) for r in self.relations for x in r["finding"]]
+        questions += [(r["source"], x) for r in self.relations for x in r["question"]]
         enforced: dict[str, list[str]] = defaultdict(list)
         for n in self.elem_order:
             if self.elems[n]["kind"] == "sanction":
@@ -1184,6 +1191,10 @@ class Builder:
                 out.append("- cites (§): " + ", ".join(f"`{u[len(LAW) + 1:]}`" for u in xs))
             for r in rels:
                 out.append(f"- relation {r['kind']}: `{r['source']}` → {', '.join('`' + t + '`' for t in r['targets'])} (encoded: {r['encoded']})" + (f" — {r['note']}" if r["note"] else ""))
+                for x in r["question"]:
+                    out.append(f"- **open question** (relation `{r['source']}`): {x}")
+                for x in r["finding"]:
+                    out.append(f"- **review candidate** (relation `{r['source']}`): {x}")
             for n in els:
                 e = self.elems[n]
                 for x in e["attrs"].get("reading", []):

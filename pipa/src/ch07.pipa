@@ -29,7 +29,6 @@ event 원용 invoking (a statement) in proceedings
 event 수락 accepting
 event 기명날인 affixing name and seal
 event 서명 signing
-event 생략 omitting (a formality)
 event 개시 commencing (a procedure)
 event 공고 giving public notice
 event 종료 ending (of a period or of a notice)

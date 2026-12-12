@@ -13,9 +13,9 @@ the version in force from 2027-03-09; provisions with a later start date are not
 
 - units: 1022 — represented 904, not represented (with reason) 0, deleted 18, containers 100, unaccounted 0
 - articles: 131 — full 129, partial 0, deleted 2, incomplete 0
-- elements: 1140 (assume 5, deeming 10, def 566, norm 472, sanction 87); vocabulary 1130 words; relations between provisions 73
+- elements: 1140 (assume 5, deeming 10, def 566, norm 472, sanction 87); vocabulary 1122 words; relations between provisions 73
 - readings chosen: 491 (named in the element) + 5 named assumptions (Lean `Assumption`)
-- open questions: 48; review candidates: 15
+- open questions: 48; review candidates: 18
 - addenda (부칙): 54 units, status recorded for 54
 
 ## 제1장 총칙
@@ -638,6 +638,7 @@ Units: represented 1. Elements: `A28_15.target` (def), `A28_15` (power), `A28_15
 
 - cites (§): `A18`, `A19`, `A20`, `A20_2`, `A23`, `A24`, `A24_2`, `A25`, `A25_2`, `A28_8`
 - relation exclusion: `A28_15.waiver` → `L011357.A18`, `L011357.A19`, `L011357.A20`, `L011357.A20_2`, `L011357.A23`, `L011357.A24`, `L011357.A24_2`, `L011357.A25`, `L011357.A25_2`, `A28_8.P1.ban` (encoded: A28_8.P1.ban.exempt (A28_15.waiver); the targets in 제3장 제1–2절: record) — 특례: on a resolution under 제28조의15 the listed rules of 제3장 제1–2절 do not apply to the approved use. The resolution is optional ("아니할 수 있다").
+- **review candidate** (relation `A28_15.waiver`): 제23조 (민감정보) and 제24조 (고유식별정보) can be disapplied by resolution, while 제28조의12제3항 makes the processing of such data a reason for a risk evaluation; the two provisions together leave the protection of sensitive data in AI development to the Commission's case-by-case resolution. Review candidate: is the absence of a statutory floor intended?
 - reading (`A28_15`): "그 범위에서 … 심의ㆍ의결을 거쳐 … 적용하지 아니할 수 있다" — the Commission resolves which of the listed provisions do not apply to the approved use, within the scope of that use.
 - reading (`A28_15.waiver`): "제28조의8(개인정보를 국외로 처리위탁하는 경우에 한정한다)" — only an entrustment abroad can be released from the transfer ban.
 
@@ -1164,6 +1165,7 @@ Units: container 1, deleted 2, represented 6. Elements: `A58.P1.I2` (def), `A58.
 
 - cites (§): `A25.P1`
 - relation exclusion: `A58.P1.excluded` → `L011357.제3장`, `L011357.제4장`, `L011357.제5장`, `L011357.제6장`, `L011357.제7장`, `L011357.제8장` (encoded: record (targets are the chapters 제15조–제57조; Checks restricts a sample norm with NormB.restrictTo)) — "제3장부터 제8장까지를 적용하지 아니한다" — the duties of 제15조–제57조 do not reach the listed information; 제1장, 제2장, 제9장 and 제10장 still apply, and so does 제4항.
+- **review candidate** (relation `A58.P1.excluded`): 제10장 penalties that cite 제59조 (제9장) still reach such information, while those citing 제3장–제8장 do not; a review candidate only if this asymmetry is not intended.
 - relation exclusion: `A58.P2.cctv` → `L011357.A15`, `L011357.A22`, `L011357.A22_2`, `L011357.A27.P1`, `L011357.A27.P2`, `L011357.A34`, `L011357.A37` (encoded: record) — consent, notice of transfer, breach notice and suspension rights do not apply to footage of lawfully installed fixed devices in public places; 제25조 itself governs.
 - relation exclusion: `A58.P3.club` → `L011357.A15`, `L011357.A30`, `L011357.A30_3`, `L011357.A31` (encoded: record) — a club running its membership list needs no consent under 제15조, no privacy policy (제30조, 제30조의3) and no privacy officer (제31조).
 - reading (`A58.P1.I2`): "수집 또는 제공 요청되는" — the information is collected, or its provision is requested, for the purpose of analysing information related to national security.
@@ -1179,6 +1181,7 @@ Units: container 1, deleted 2, represented 6. Elements: `A58.P1.I2` (def), `A58.
 Units: represented 1. Elements: `A58_2.anonymous` (def)
 
 - relation exclusion: `A58_2.anonymous` → `L011357` (encoded: record (A58_2.anonymous information is not 개인정보 under 제2조제1호; Checks keeps the two definitions apart))
+- **review candidate** (relation `A58_2.anonymous`): 제58조의2 restates what follows from 제2조제1호 (information that identifies no one is not personal information); a confirming rule, review candidate only if it is meant to exclude more than 제2조제1호 does.
 - reading (`A58_2.anonymous`): "시간ㆍ비용ㆍ기술 등을 합리적으로 고려할 때 다른 정보를 사용하여도 더 이상 개인을 알아볼 수 없는" — no individual can be identified from j, alone or combined with other information; the reasonableness test is the factor list of 제2조제1호나목 (A2.I1.S2.factor), read into «알아봄».
 
 ### 제59조 (금지행위) — full

@@ -25,15 +25,12 @@ noun 비용 cost needed
 noun 기술 technology, technique
 rel 주체/2 y is the person the information i is about ("그 정보의 주체")
 noun 일부 a part
-noun 전부 the whole
-noun 원래상태 the original state (before pseudonymisation)
 noun 집합물 a collection (集合物)
 noun 규칙 a rule (a fixed ordering rule)
 noun 업무 a task, business, function
 noun 단체 an association or organisation
 noun 개인 an individual (natural person), as the Act lists it next to 법인 and 단체
 noun 아동 a child
-noun 기기 a device
 noun 장치 an apparatus
 noun 공간 a space, a place where a device is set up
 noun 사물 a thing (as filmed)
@@ -276,7 +273,6 @@ event 위조 forging
 event 변조 altering without authority
 event 훼손 damaging
 event 누설 divulging
-event 게시 posting
 event 고지 giving notice
 event 표시 indicating, displaying
 event 위반 violating (a rule)

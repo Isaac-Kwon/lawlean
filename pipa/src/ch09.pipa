@@ -32,7 +32,6 @@ noun 시정방안 a corrective plan
 event 지도 guiding (지도ㆍ점검)
 ot 일시적 "일시적인" (a suspension) is temporary
 ot 높은 "위험성이 높고" (a risk) is high
-noun 시정조치명령 a corrective order (시정조치 명령, 제64조제1항)
 noun 보고서 a report (document)
 noun 정기국회 the regular session of the National Assembly
 event 개회 opening (of a session)
@@ -51,7 +50,6 @@ noun 범죄혐의 a suspicion of an offence
 noun 이유 a reason (상당한 이유)
 noun 임직원 an officer or employee
 event 대응 responding (to an incident)
-noun 공표명령 an order to publish the fact of a disposition
 measure 매출액/1 the total turnover of x (전체 매출액), in won
 rel 관련매출액/2 t is the turnover of x related to the violation ("위반행위와 관련이 없는 매출액을 제외한 매출액")
 event 추정 estimating
