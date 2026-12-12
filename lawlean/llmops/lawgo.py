@@ -1,26 +1,35 @@
-"""law.go.kr Open API: collect the links the ministry publishes and compare them with the 02 graph (PLAN B3.2).
+"""law.go.kr Open API: collect the links the ministry publishes (PLAN B3.2, B3.3).
 
-  python -m lawlean.llmops.lawgo fetch --units PIPELINE_OUT --law L011357 --dry-run   # URLs only, no network
-  python -m lawlean.llmops.lawgo fetch --units PIPELINE_OUT --law L011357             # needs LAWGO_OC
-  python -m lawlean.llmops.lawgo compare --units PIPELINE_OUT --graph GRAPH_RUN --law L011357
+  python -m lawlean.llmops.lawgo collect   --units PIPELINE_OUT [--gap 1] [--daily-limit N] [--dry-run]
+  python -m lawlean.llmops.lawgo build                                  # API-only network from the cache
+  python -m lawlean.llmops.lawgo reconcile --graph GRAPH_RUN [--network RUN]
+  python -m lawlean.llmops.lawgo fetch     --units PIPELINE_OUT --law L011357 [--dry-run]
+  python -m lawlean.llmops.lawgo compare   --units PIPELINE_OUT --graph GRAPH_RUN --law L011357
 
 LAWGO_OC: environment variable or ~/.lawlean/secrets.json. The API also checks the caller's registered
 IP/domain. The key is never written: URLs are printed without it and responses (their detail links repeat it)
 are scrubbed before they are cached.
 
-Cache: <data>/collection/lawgo-api/<target>/<law uid>-<MST>[-pN].json and manifest.json (lawlean.collection/v1).
-A cached file is not fetched again (--refresh to replace it).
+Cache: <data>/collection/lawgo-api/<target>/<law uid>-<MST>[-pN].json (lists: <target>/all[-pN].json) and
+manifest.json (lawlean.collection/v1). A cached file is not fetched again (--refresh to replace it).
+collect also keeps usage.json (requests per day, for --daily-limit) and failed.json beside the manifest.
 
-  target       service       what
-  lsDelegated  lawService    per article: delegated decrees, rules, ordinances, cited laws (asked by MST)
-  licbyl       lawSearch     appended tables and forms of the law
-  lsRlt        lawSearch     related laws (law level)
-  lsStmd       lawService    law hierarchy (cached; not compared yet)
+  target       service       what                                                               collect
+  lsDelegated  lawService    per article: delegated decrees, rules, ordinances, cited laws      every law
+  licbyl       lawSearch     appended tables and forms of the law                               every law
+  lsRlt        lawSearch     related laws (law level)                                           every law
+  lsStmd       lawService    law hierarchy                                                      every law
+  thdCmpCite   lawService    3-way comparison, citation: act article <- decree/rule articles    acts
+  thdCmpDeleg  lawService    3-way comparison, delegation: act article -> decree/rule articles  acts
+  lawList      lawSearch     all current laws (id, MST, name): the network's nodes              paged list
+  lnkLsOrdJo   lawSearch     ordinance articles linked to statute articles                      opt-in list
 
-compare writes <workspace>/out/runs/<id>-lawgo-compare-xxxx/{compare.jsonl, report.md}. Rows are "both",
-"api_only" or "graph_only". A one-sided row is a review candidate, not an error: the API lists what the ministry
-linked, the graph what the text says, and the API serves the current version of the related laws.
-Response layouts follow the field names of the published guides and are not yet verified against live answers.
+build writes <workspace>/out/runs/<id>-lawgo-network-xxxx/{nodes.jsonl, edges.jsonl, stats.json} from the cache
+alone; reconcile compares it with a 02 graph (lawgo_net.py). compare is the older per-law comparison. A one-sided
+row is a review candidate, not an error: the API lists what the ministry linked, the graph what the text says,
+and the API serves the current version of the related laws.
+lsDelegated, lsRlt and lsStmd are parsed as live answers lay them out (2026-12-12); licbyl, thdCmp and the two
+lists follow the field names of the published guides and are not yet verified against live answers.
 """
 from __future__ import annotations
 
@@ -28,6 +37,8 @@ import argparse
 import csv
 import datetime as dt
 import json
+import math
+import os
 import re
 import sys
 import time
@@ -43,7 +54,12 @@ BASE = "https://www.law.go.kr/DRF/"
 KEY_NAME = "LAWGO_OC"
 STAGE = "lawgo-compare"
 COLLECTION = "lawgo-api"
-TARGETS = ("lsDelegated", "licbyl", "lsRlt", "lsStmd")
+TARGETS = ("lsDelegated", "licbyl", "lsRlt", "lsStmd")          # the per-law targets of `fetch`
+ACT_TARGETS = ("thdCmpCite", "thdCmpDeleg")                      # per law, statutes only
+LISTS = {"lawList": "law", "lnkLsOrdJo": "lnkLsOrdJo"}           # corpus-wide paged lists: name -> API target
+COLLECT = ("lawList", *TARGETS, *ACT_TARGETS)                    # default of `collect`
+ALL_TARGETS = (*COLLECT, "lnkLsOrdJo")
+MAX_FAILURES = 10
 PAGE = 100
 RE_OC = re.compile(r"(?i)([?&;]OC=)[^&\"'\s\\<>]*")
 
@@ -59,8 +75,13 @@ def laws_of(units: Path) -> dict[str, dict]:
     return {r["uid"]: r for r in jsonl(Path(units) / "laws.jsonl")}
 
 
-def request_of(target: str, law: dict, page: int = 1) -> tuple[str, dict]:
-    """(service, parameters without OC)."""
+def request_of(target: str, law: dict | None, page: int = 1) -> tuple[str, dict]:
+    """(service, parameters without OC). `law` is None for the corpus-wide lists."""
+    if target in LISTS:
+        return "lawSearch.do", {"target": LISTS[target], "type": "JSON", "display": str(PAGE), "page": str(page)}
+    if target in ACT_TARGETS:
+        return "lawService.do", {"target": "thdCmp", "type": "JSON", "MST": str(law["mst"]),
+                                 "knd": "1" if target == "thdCmpCite" else "2"}
     p = {"target": target, "type": "JSON"}
     if target in ("lsDelegated", "lsStmd"):
         return "lawService.do", {**p, "MST": str(law["mst"])}
@@ -85,38 +106,64 @@ def http_get(url: str, timeout: float = 60) -> str:
         return r.read().decode("utf-8")
 
 
+def cache_path(cache: Path, target: str, law: dict | None, page: int = 1) -> Path:
+    name = "all" if law is None else f"{law['uid']}-{law['mst']}"
+    return Path(cache) / target / f"{name}{'' if page == 1 else f'-p{page}'}.json"
+
+
+def total_count(doc: dict) -> int:
+    return int(next((d["totalCnt"] for d in dicts(doc) if d.get("totalCnt")), 0))
+
+
+def no_match(doc: dict) -> bool:
+    """{"Law": "일치하는 ... 없습니다"}: the API's answer for "nothing to show", not a refusal."""
+    msg = doc.get("Law")
+    return set(doc) == {"Law"} and isinstance(msg, str) and "일치하는" in msg and "없" in msg
+
+
+def write_atomic(path: Path, text: str) -> None:
+    """A stop in the middle of a write must not leave a file that counts as cached."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8", newline="\n")
+    os.replace(tmp, path)
+
+
 class Client:
     def __init__(self, key: str, cache: Path, get=http_get, gap: float = 1.0, sleep=time.sleep):
         self.key, self.cache, self.get, self.gap, self.sleep = key, Path(cache), get, gap, sleep
-        self.fetched = self.cached = 0
+        self.fetched = self.cached = self.requests = 0
+        self.on_request = None  # called after each real request (daily counter)
 
-    def fetch(self, target: str, law: dict, page: int = 1, refresh: bool = False) -> dict:
-        path = self.cache / target / f"{law['uid']}-{law['mst']}{'' if page == 1 else f'-p{page}'}.json"
+    def fetch(self, target: str, law: dict | None, page: int = 1, refresh: bool = False) -> dict:
+        path = cache_path(self.cache, target, law, page)
         if path.exists() and not refresh:
             self.cached += 1
             return json.loads(path.read_text(encoding="utf-8"))
-        if self.fetched:
+        if self.requests:
             self.sleep(self.gap)
+        who = f"{target} {law['uid'] if law else f'page {page}'}"
+        self.requests += 1
+        if self.on_request:
+            self.on_request()
         try:
             text = self.get(url_of(*request_of(target, law, page), self.key))
             doc = json.loads(scrub(text, self.key))
         except json.JSONDecodeError:
-            raise RuntimeError(f"{target} {law['uid']}: not JSON (check {KEY_NAME} and the registered IP)") from None
+            raise RuntimeError(f"{who}: not JSON (check {KEY_NAME} and the registered IP)") from None
         except Exception as e:  # noqa: BLE001 — the message may hold the URL with the key
-            raise RuntimeError(f"{target} {law['uid']}: {scrub(f'{type(e).__name__}: {e}', self.key)}") from None
+            raise RuntimeError(f"{who}: {scrub(f'{type(e).__name__}: {e}', self.key)}") from None
         # a rejected key comes back as {"result": "...", "msg": "..."} with status 200: do not cache it
-        if not isinstance(doc, dict) or not doc or set(doc) <= {"result", "msg", "Law"}:
-            raise RuntimeError(f"{target} {law['uid']}: refused: {json.dumps(doc, ensure_ascii=False)[:200]}")
+        if not isinstance(doc, dict) or not doc or (set(doc) <= {"result", "msg", "Law"} and not no_match(doc)):
+            raise RuntimeError(f"{who}: refused: {json.dumps(doc, ensure_ascii=False)[:200]}")
         self.fetched += 1
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+        write_atomic(path, json.dumps(doc, ensure_ascii=False, indent=1) + "\n")
         return doc
 
-    def fetch_law(self, target: str, law: dict, refresh: bool = False) -> None:
+    def fetch_law(self, target: str, law: dict | None, refresh: bool = False) -> None:
         doc = self.fetch(target, law, 1, refresh)
-        if target == "licbyl":
-            total = int(next((d["totalCnt"] for d in dicts(doc) if d.get("totalCnt")), 0))
-            for page in range(2, (total + PAGE - 1) // PAGE + 1):
+        if target == "licbyl" or target in LISTS:
+            for page in range(2, math.ceil(total_count(doc) / PAGE) + 1):
                 self.fetch(target, law, page, refresh)
 
 
@@ -175,9 +222,70 @@ DELEGATED = {"위임법령제목": "law", "위임행정규칙제목": "admrule",
              "위임규정제목": "rule", "조약제목": "treaty"}
 
 
+def article_numbers(entry: dict) -> list[str]:
+    """The article numbers of one 위임법령조문정보 entry. Ranges come as "129,130,131" with matching branches;
+    "0" stands for the instrument as a whole."""
+    nos = str(entry.get("위임법령조문번호") or "").split(",")
+    branches = str(entry.get("위임법령조문가지번호") or "").split(",")
+    branches += [""] * len(nos)
+    return [article_no(n, b) for n, b in zip(nos, branches) if number(n)]
+
+
+RE_ALIAS = re.compile(r"^(법|영)(?=\s|$|\s*(?:제\d|별표))")
+
+
+def own_aliases(name: str) -> dict[str, str]:
+    """In a decree or rule, "법" is the act it serves and, in a rule, "영" the act's decree."""
+    base = re.sub(r"\s*시행(령|규칙)$", "", name or "")
+    return {"법": base, "영": base + " 시행령"} if base != (name or "") else {}
+
+
+def title_of(entry: dict, titles: list[str], aliases: dict[str, str] | None = None) -> int | None:
+    """Which of several parallel titles an article entry names, by its link text, its line or the short word
+    ("법", "영") that opens the line."""
+    for field in ("링크텍스트", "라인텍스트"):
+        text = norm_title(str(entry.get(field) or ""))
+        hits = sorted((len(norm_title(t)), i) for i, t in enumerate(titles) if t and norm_title(t) in text)
+        # a title inside a longer one ("X" in "X 시행령") gives way; two unrelated titles decide nothing
+        if hits and all(norm_title(titles[i]) in norm_title(titles[hits[-1][1]]) for _, i in hits):
+            return hits[-1][1]
+    for field in ("링크텍스트", "라인텍스트"):
+        m = RE_ALIAS.match(str(entry.get(field) or ""))
+        full = norm_title((aliases or {}).get(m[1], "")) if m else ""
+        hit = next((i for i, t in enumerate(titles) if full and norm_title(t) == full), None)
+        if hit is not None:
+            return hit
+    return None
+
+
+def target_articles(record: dict, titles: list[str], aliases: dict[str, str] | None = None) -> list[list[str]]:
+    """Per title, the article numbers of the delegated or cited instrument. With several titles the entries are
+    one flat list; an entry naming no title belongs to the one named before it. An entry that opens a 「name」
+    outside the titles ends that run: live title lists do not always hold every instrument of the entries."""
+    info = record.get("위임법령조문정보")
+    entries = info if isinstance(info, list) else [info or record]
+    out: list[list[str]] = [[] for _ in titles]
+    current = 0 if len(titles) == 1 else None
+    for e in entries:
+        if not isinstance(e, dict):
+            continue
+        if re.match(r"별표|별지", str(e.get("링크텍스트") or "")):
+            continue  # the number of such an entry is the table's or form's, not an article's
+        named = title_of(e, titles, aliases)
+        if named is not None:
+            current = named
+        elif str(e.get("링크텍스트") or "").startswith("「"):
+            current = None
+        if current is not None:
+            out[current] += [x for x in article_numbers(e) if x not in out[current]]
+    return out
+
+
 def delegated_links(doc: dict) -> list[dict]:
-    """[{article, kind, title, type, text}]. The source article number is taken from the closest enclosing
-    object that has one (directly or in a child without target fields, such as an article-info block)."""
+    """[{article, kind, title, type, serial, target_article}], one row per target article ("" if none given).
+    The source article number is taken from the closest enclosing object that has one (directly or in a child
+    without target fields, such as an article-info block). Titles, serial numbers and 위임구분 may be parallel
+    lists; rule and ordinance titles sit in lists of their own below the record that names the 위임구분."""
     out: list[dict] = []
 
     def source(d: dict) -> str | None:
@@ -186,6 +294,11 @@ def delegated_links(doc: dict) -> list[dict]:
                 return article_no(c["조문번호"], c.get("조문가지번호"))
         return None
 
+    aliases = own_aliases(next((str(d["법령명"]) for d in dicts(doc) if d.get("법령명")), ""))
+
+    def many(v) -> list:
+        return v if isinstance(v, list) else [v]
+
     def walk(node, article, kind_of):
         if isinstance(node, list):
             for v in node:
@@ -193,11 +306,19 @@ def delegated_links(doc: dict) -> list[dict]:
         elif isinstance(node, dict):
             article = source(node) or article
             kind_of = node.get("위임구분") or kind_of
+            types = many(kind_of)
             for field, kind in DELEGATED.items():
-                titles = node.get(field)
-                for t in titles if isinstance(titles, list) else [titles]:
-                    if t and article:
-                        out.append({"article": article, "kind": kind, "title": str(t), "type": str(kind_of or "")})
+                if not node.get(field) or not article:
+                    continue
+                titles = [str(t or "") for t in many(node[field])]
+                serials = many(node.get(field.removesuffix("제목") + "일련번호"))
+                for i, (title, arts) in enumerate(zip(titles, target_articles(node, titles, aliases))):
+                    if not title:
+                        continue
+                    row = {"article": article, "kind": kind, "title": title,
+                           "type": str(types[min(i, len(types) - 1)] or ""),
+                           "serial": str((serials[i] if i < len(serials) else "") or "")}
+                    out.extend({**row, "target_article": x} for x in arts or [""])
             for v in node.values():
                 walk(v, article, kind_of)
 
@@ -221,7 +342,7 @@ def related_laws(doc: dict) -> set[str]:
 # ── comparison ───────────────────────────────────────────────────────────────────────────────────────
 
 def norm_title(s: str) -> str:
-    return re.sub(r"[\s·ㆍ「」]", "", s or "")
+    return re.sub(r"[\s·ㆍ‧・.「」]", "", s or "")
 
 
 def status(api: set, graph: set):
@@ -314,16 +435,125 @@ def report(rows: list[dict], laws: dict[str, dict], missing: list[str]) -> str:
     return "\n".join(out) + "\n"
 
 
+# ── full-corpus collection ───────────────────────────────────────────────────────────────────────────
+
+class Stop(Exception):
+    """A limit was reached; the next run continues."""
+
+
+def plan(laws: dict[str, dict], targets: list[str]) -> list[tuple[str, dict | None]]:
+    jobs: list[tuple[str, dict | None]] = [(t, None) for t in targets if t in LISTS]
+    for law in laws.values():
+        jobs += [(t, law) for t in targets
+                 if t in TARGETS or (t in ACT_TARGETS and law.get("kind") == "법률")]
+    return jobs
+
+
+def pending(cache: Path, target: str, law: dict | None, n_laws: int) -> int:
+    """Requests still needed. Pages beyond the first are known only once the first is cached; before that
+    a list of laws is estimated from the corpus size and every other job counts as one request."""
+    first = cache_path(cache, target, law)
+    if not first.exists():
+        return math.ceil(n_laws / PAGE) if target == "lawList" else 1
+    if target != "licbyl" and target not in LISTS:
+        return 0
+    pages = math.ceil(total_count(json.loads(first.read_text(encoding="utf-8"))) / PAGE)
+    return sum(not cache_path(cache, target, law, p).exists() for p in range(2, pages + 1))
+
+
+def duration(seconds: float) -> str:
+    return f"{int(seconds // 3600)} h {int(seconds % 3600 // 60)} min"
+
+
+def estimate(jobs, cache: Path, n_laws: int, gap: float, latency: float, daily: int) -> dict:
+    by = Counter()
+    for t, law in jobs:
+        by[t] += pending(cache, t, law, n_laws)
+    n = sum(by.values())
+    return {"laws": n_laws, "requests_left": n, "by_target": dict(by), "gap_s": gap, "assumed_latency_s": latency,
+            "time": duration(n * (gap + latency)), "daily_limit": daily,
+            "days": math.ceil(n / daily) if daily else None,
+            "note": "lower bound: extra result pages of licbyl and lnkLsOrdJo are not known before page 1"}
+
+
+class Usage:
+    """Requests per local day, kept beside the cache so that a restart still respects the limit."""
+
+    def __init__(self, cache: Path, today=lambda: dt.date.today().isoformat()):
+        self.path, self.today = Path(cache) / "usage.json", today
+        self.days = json.loads(self.path.read_text(encoding="utf-8")) if self.path.exists() else {}
+
+    def used(self) -> int:
+        return self.days.get(self.today(), 0)
+
+    def add(self) -> None:
+        self.days[self.today()] = self.used() + 1
+        write_atomic(self.path, json.dumps(self.days) + "\n")
+
+
+def collect(client: Client, jobs, daily: int = 0, limit: int = 0, refresh: bool = False,
+            say=lambda s: print(s, file=sys.stderr, flush=True), every: int = 100) -> dict:
+    usage, failed, in_a_row, stopped = Usage(client.cache), [], 0, ""
+    client.on_request = usage.add
+    fetch = client.fetch
+
+    def guarded(target, law, page=1, again=False):
+        if again or not cache_path(client.cache, target, law, page).exists():
+            if daily and usage.used() >= daily:
+                raise Stop(f"daily limit of {daily} requests reached; run again tomorrow")
+            if limit and client.requests >= limit:
+                raise Stop(f"--limit {limit} reached")
+        return fetch(target, law, page, again)
+
+    client.fetch = guarded
+    started = time.monotonic()
+    try:
+        for n, (target, law) in enumerate(jobs, 1):
+            before = client.requests
+            try:
+                client.fetch_law(target, law, refresh)
+                if client.requests > before:
+                    in_a_row = 0
+            except RuntimeError as e:
+                failed.append(str(e))
+                say(str(e))
+                in_a_row += 1
+                if in_a_row >= MAX_FAILURES:
+                    stopped = f"{MAX_FAILURES} failures in a row: check the key, the registered IP and the quota"
+                    break
+            if n % every == 0 or n == len(jobs):
+                left = (time.monotonic() - started) / n * (len(jobs) - n)
+                say(f"{n}/{len(jobs)} jobs, {client.fetched} fetched, {len(failed)} failed, about {duration(left)} left")
+    except Stop as e:
+        stopped = str(e)
+    except KeyboardInterrupt:
+        stopped = "interrupted; run again to continue"
+    finally:
+        client.fetch = fetch
+        if client.fetched or client.cached:
+            write_collection(client.cache, corpus_pins())
+        if client.requests:
+            write_atomic(client.cache / "failed.json", json.dumps(failed, ensure_ascii=False, indent=1) + "\n")
+    return {"jobs": len(jobs), "fetched": client.fetched, "cached": client.cached, "failed": len(failed),
+            "today": usage.used(), "stopped": stopped}
+
+
 # ── command line ─────────────────────────────────────────────────────────────────────────────────────
 
 def parser() -> argparse.ArgumentParser:
     ws = runs.workspace()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=("fetch", "compare"))
-    ap.add_argument("--units", type=Path, required=True, help="01_enumerate output (laws.jsonl)")
-    ap.add_argument("--graph", type=Path, help="02_build_graph output (compare)")
-    ap.add_argument("--law", action="append", required=True, help="law uid, e.g. L011357 (repeatable)")
-    ap.add_argument("--targets", default=",".join(TARGETS))
+    ap.add_argument("command", choices=("collect", "build", "reconcile", "fetch", "compare"))
+    ap.add_argument("--units", type=Path, help="01_enumerate output (laws.jsonl); reconcile defaults to --graph")
+    ap.add_argument("--graph", type=Path, help="02_build_graph output (compare, reconcile)")
+    ap.add_argument("--network", type=Path, help="build output (reconcile; default: the newest one)")
+    ap.add_argument("--law", action="append", help="law uid, e.g. L011357 (repeatable; fetch, compare, collect)")
+    ap.add_argument("--targets", help=f"comma list from {', '.join(ALL_TARGETS)}")
+    ap.add_argument("--gap", type=float, default=1.0, help="seconds between requests (collect)")
+    ap.add_argument("--daily-limit", type=int, default=0, help="requests per day, 0 = none (collect)")
+    ap.add_argument("--limit", type=int, default=0, help="stop after N requests in this run (collect)")
+    ap.add_argument("--latency", type=float, default=0.5, help="assumed seconds per answer (collect --dry-run)")
+    ap.add_argument("--sample", type=int, default=5, help="rows per type, level and side (reconcile)")
     ap.add_argument("--cache", type=Path, default=ws / "data" / "collection" / COLLECTION)
     ap.add_argument("--runs", type=Path, default=ws / "out" / "runs")
     ap.add_argument("--dry-run", action="store_true")
@@ -333,13 +563,37 @@ def parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None, client: Client | None = None) -> int:
     a = parser().parse_args(argv)
+    if a.command in ("build", "reconcile"):
+        from lawlean.llmops import lawgo_net  # imports this module
+        return lawgo_net.run(a)
+    if not a.units:
+        sys.exit(f"{a.command} needs --units")
+    if a.command != "collect" and not a.law:
+        sys.exit(f"{a.command} needs --law")
     laws = laws_of(a.units)
-    unknown = [u for u in a.law if u not in laws]
+    unknown = [u for u in a.law or [] if u not in laws]
     if unknown:
         sys.exit(f"not in {a.units}/laws.jsonl: {', '.join(unknown)}")
-    targets = [t for t in a.targets.split(",") if t]
-    if set(targets) - set(TARGETS):
-        sys.exit(f"--targets: choose from {', '.join(TARGETS)}")
+    allowed = ALL_TARGETS if a.command == "collect" else TARGETS
+    default = COLLECT if a.command == "collect" else TARGETS
+    targets = [t for t in a.targets.split(",") if t] if a.targets else list(default)
+    if set(targets) - set(allowed):
+        sys.exit(f"--targets: choose from {', '.join(allowed)}")
+    if a.command == "collect":
+        chosen = {u: laws[u] for u in a.law} if a.law else laws
+        jobs = plan(chosen, targets)
+        if a.dry_run:
+            print(json.dumps(estimate(jobs, a.cache, len(chosen), a.gap, a.latency, a.daily_limit),
+                             ensure_ascii=False, indent=1))
+            return 0
+        if client is None:
+            key = config.get_secret(KEY_NAME)
+            if not key:
+                sys.exit(f"{KEY_NAME} is not set (environment or ~/.lawlean/secrets.json); use --dry-run")
+            client = Client(key, a.cache, gap=a.gap)
+        result = collect(client, jobs, a.daily_limit, a.limit, a.refresh)
+        print(json.dumps(result, ensure_ascii=False))
+        return 1 if result["failed"] else 0
     if a.command == "fetch":
         if a.dry_run:
             for uid in a.law:
