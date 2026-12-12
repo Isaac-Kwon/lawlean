@@ -1,0 +1,75 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { startMock } from "../scripts/mock-daemon.mjs";
+import type { RunEvent } from "../src/data/contract";
+import { DaemonSource } from "../src/data/daemon";
+import { defaults, scopeOf } from "../src/data/jobs";
+
+let mock: Awaited<ReturnType<typeof startMock>>;
+let source: DaemonSource;
+
+beforeAll(async () => {
+  mock = await startMock({ step: 5 });
+  source = new DaemonSource(mock.port);
+});
+afterAll(() => mock.close());
+
+const until = (events: RunEvent[], done: (e: RunEvent) => boolean) =>
+  new Promise<void>((resolve, reject) => {
+    const stop = source.run.subscribe((e) => {
+      events.push(e);
+      if (done(e)) {
+        stop();
+        resolve();
+      }
+    });
+    source.run.submit({ stage: "01_enumerate", params: { only: ["L011357"] } }).catch(reject);
+  });
+
+describe("DaemonSource", () => {
+  it("reads the export tree from the daemon", async () => {
+    expect((await source.listLaws({ hasSym: true })).total).toBe(1);
+    expect((await source.article("L011357.A15"))!.article.uid).toBe("L011357.A15");
+    expect((await source.frequentSymbols(3)).length).toBeGreaterThan(0);
+  });
+
+  it("sends the client headers and a query", async () => {
+    const result = await source.stats({ sql: "SELECT 1" });
+    expect(result.columns.map((c) => c.name)).toEqual(["kind", "n"]);
+    const sent = mock.requests.filter((r) => r.url === "/v1/query").at(-1)!;
+    expect(sent.headers["lawlean-client"]).toBe("gui");
+    expect(sent.headers["content-type"]).toBe("application/json");
+  });
+
+  it("maps job events in order and keeps one idempotency key per submit", async () => {
+    const events: RunEvent[] = [];
+    await until(events, (e) => e.type === "run");
+    expect(events.map((e) => e.type)).toContain("progress");
+    expect(events.map((e) => e.type)).toContain("log");
+    expect((await source.run.jobs())[0]!.status).toBe("succeeded");
+    expect(mock.requests.find((r) => r.method === "POST" && r.url === "/v1/jobs")!.headers["idempotency-key"]).toBeTruthy();
+  });
+
+  it("adopts a run and manages presets", async () => {
+    const [run] = await source.run.runs();
+    await source.run.adopt(run!.stage, run!.run_id);
+    expect((await source.run.runs()).find((r) => r.run_id === run!.run_id)!.current).toBe(true);
+    await source.run.savePreset({ name: "pilot", stage: "01_enumerate", params: {} });
+    expect((await source.run.presets()).map((p) => p.name)).toEqual(["pilot"]);
+    await source.run.deletePreset("pilot");
+    expect(await source.run.presets()).toEqual([]);
+  });
+
+  it("turns daemon errors into DataSourceError", async () => {
+    await expect(source.run.submit({ stage: "nope" })).rejects.toMatchObject({ code: "bad_data" });
+    await expect(new DaemonSource(1).run.jobs()).rejects.toMatchObject({ code: "network" });
+  });
+});
+
+describe("job form", () => {
+  it("fills defaults and reads a scope", async () => {
+    const [first] = await source.run.stages();
+    expect(JSON.parse(defaults(first))).toEqual({ only: [] });
+    expect(scopeOf(" ", "")).toBeUndefined();
+    expect(scopeOf("L1, L2", "")).toEqual({ laws: ["L1", "L2"] });
+  });
+});

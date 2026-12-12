@@ -84,7 +84,7 @@ describe("StaticSource", () => {
     const w = await s.wordUsages("동의");
     expect(w.symbols.map((x) => x.name)).toEqual(["동의"]);
     expect(w.symbols[0]!.uses.map((u) => u.article)).toEqual([`${ACT}.A15`, `${ACT}.A15`, `${ACT}.A22`]);
-    expect((await s.topSymbols(1))[0]!.name).toBe("개인정보처리자");
+    expect((await s.frequentSymbols(1))[0]!.name).toBe("개인정보처리자");
   });
 
   it("returns null for what is missing and rejects other failures", async () => {
@@ -93,7 +93,7 @@ describe("StaticSource", () => {
     expect(await s.article("L999999.A1")).toBeNull();
     expect(await s.article(`${ACT}.A99`)).toBeNull();
     expect(await s.termUsages("x#y")).toBeNull();
-    await expect(s.stats()).rejects.toMatchObject({ code: "unsupported" });
+    await expect(s.stats({ sql: "SELECT 1" })).rejects.toMatchObject({ code: "unsupported" });
     const down = new StaticSource(BASE, () => Promise.reject(new Error("offline")));
     await expect(down.info()).rejects.toMatchObject({ code: "network" });
   });

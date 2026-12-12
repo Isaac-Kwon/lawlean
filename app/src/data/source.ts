@@ -1,4 +1,13 @@
+import type { DataSource } from "./contract";
+import { DaemonSource } from "./daemon";
 import { StaticSource } from "./static";
+
+/** Set by the desktop shell's preload; the public web page never has it. */
+declare global {
+  interface Window {
+    lawleanDaemon?: { port: number };
+  }
+}
 
 /**
  * Where the export tree lives. VITE_DATA_URL at build time, else the sibling `lawlean-data/` of the site,
@@ -7,7 +16,11 @@ import { StaticSource } from "./static";
 export const dataUrl = (page: string, configured: string | undefined): string =>
   new URL(configured || "../lawlean-data/", page).href;
 
-export const createSource = () =>
-  new StaticSource(dataUrl(document.baseURI, import.meta.env.VITE_DATA_URL as string | undefined));
+export const createSource = (): DataSource => {
+  const port = typeof window === "undefined" ? undefined : window.lawleanDaemon?.port;
+  return Number.isInteger(port)
+    ? new DaemonSource(port!)
+    : new StaticSource(dataUrl(document.baseURI, import.meta.env.VITE_DATA_URL as string | undefined));
+};
 
-export type Source = ReturnType<typeof createSource>;
+export type Source = DataSource;

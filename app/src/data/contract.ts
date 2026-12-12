@@ -430,6 +430,8 @@ export interface DataReader {
   findTerms(query: string, options?: { law?: LawUid; limit?: number }): Promise<TermSummary[]>;
   termUsages(termId: string): Promise<TermUsages | null>;
   wordUsages(word: string): Promise<WordUsages>;
+  /** Symbols used by the most articles, most first; reads only the symbol index. */
+  frequentSymbols(limit: number): Promise<SymbolSummary[]>;
   /** Loads the engine on first use and reports progress while doing so. */
   stats(query: StatsQuery, onProgress?: (p: LoadProgress) => void): Promise<StatsResult>;
 }

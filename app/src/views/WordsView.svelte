@@ -15,8 +15,7 @@
   const frequent = $derived(word ? null : Promise.all([
     laws,
     source.findTerms("").then((all) => [...all].sort((a, b) => b.n_uses - a.n_uses).slice(0, TOP)),
-    // Not in the DataSource contract; a source without it shows defined terms only.
-    "topSymbols" in source ? source.topSymbols(TOP) : Promise.resolve([]),
+    source.frequentSymbols(TOP),
   ]));
 
   function search(e: SubmitEvent) {

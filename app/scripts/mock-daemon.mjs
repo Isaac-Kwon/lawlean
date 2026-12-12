@@ -1,0 +1,225 @@
+// A stand-in for lawleand that follows docs/contracts/daemon-api.md, for tests and UI work. Not a daemon:
+// jobs only step through progress, and /v1/query returns canned rows.
+// Usage: node scripts/mock-daemon.mjs [port] [allowed origin ...]
+import { createHash, randomUUID } from "node:crypto";
+import { createReadStream, existsSync, statSync } from "node:fs";
+import { createServer } from "node:http";
+import { dirname, join, resolve, sep } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const fixtures = join(dirname(fileURLToPath(import.meta.url)), "..", "fixtures", "export");
+const now = () => new Date().toISOString().replace(/\.\d+Z$/, "Z");
+
+const STAGES = [
+  {
+    id: "01_enumerate", version: 1, title: "Enumerate units", status: "current", inputs: [], outputs: [{ artifact: "units", path: "units.jsonl" }],
+    params: { type: "object", properties: { only: { type: "array", default: [] } } }, parallel_unit: "law", resource_class: "cpu", resumable: true,
+  },
+  {
+    id: "13_sym_run", version: 1, title: "Symbolic IR (model)", status: "current", inputs: [], outputs: [{ artifact: "sym_answers", path: "answers.jsonl" }],
+    params: { type: "object", properties: { model: { type: "string", default: "example-model" } } }, parallel_unit: "article", resource_class: "llm",
+  },
+];
+
+const RUN_FILES = {
+  "analysis/hub_laws.csv": "law_uid,title,in_edges\nL011357,개인정보 보호법,12\nL011468,\"시행령, 개인정보\",3\n",
+  "conflicts/conflicts.json": JSON.stringify({
+    schema: "lawlean.conflicts/v1",
+    conflicts: [{ id: "C0001", bucket: "needs_interpretation", kind: "term_definition", a: "L011357.A2.I1", b: "L011468.A17", why: "example", a_law: "개인정보 보호법", b_law: "개인정보 보호법 시행령" }],
+  }),
+};
+
+const SEED_RUN = "20261212-101500-01_enumerate-3fa9";
+
+export function startMock({ port = 0, origins = [], step = 30, workspace = "mock" } = {}) {
+  const epoch = randomUUID();
+  let seq = 0;
+  const sockets = new Set();
+  const history = [];
+  const jobs = [];
+  const runs = [{
+    run_id: SEED_RUN, stage: "01_enumerate", status: "succeeded", origin: "executed", created_at: "2026-12-12T01:15:00Z", ended_at: "2026-12-12T01:16:00Z", current: false,
+  }];
+  const presets = [];
+  const requests = [];
+  const keys = new Map();
+  let actualPort = port;
+
+  const frame = (text) => {
+    const data = Buffer.from(text);
+    const n = data.length;
+    const head = n < 126 ? Buffer.from([0x81, n]) : n < 65536 ? Buffer.from([0x81, 126, n >> 8, n & 255])
+      : Buffer.concat([Buffer.from([0x81, 127, 0, 0, 0, 0]), Buffer.from([n >>> 24, (n >> 16) & 255, (n >> 8) & 255, n & 255])]);
+    return Buffer.concat([head, data]);
+  };
+  const message = (type, data, job_id) => ({ epoch, seq: ++seq, type, time: now(), data, ...(job_id ? { job_id } : {}) });
+  const emit = (type, data, job_id) => {
+    const m = message(type, data, job_id);
+    history.push(m);
+    for (const s of sockets) s.write(frame(JSON.stringify(m)));
+  };
+
+  function advance(job, done) {
+    if (job.status === "cancelled") return;
+    if (done === 0) {
+      job.status = "running";
+      job.started_at = now();
+      emit("job.started", job, job.job_id);
+    } else {
+      job.progress = { done, total: 3, unit: "law" };
+      emit("job.progress", job.progress, job.job_id);
+      emit("job.log", { line: `processed ${done}/3`, stream: "stdout" }, job.job_id);
+    }
+    if (done < 3) return void setTimeout(() => advance(job, done + 1), step);
+    job.status = "succeeded";
+    job.ended_at = now();
+    const run = { run_id: job.run_id, stage: job.stage, status: "succeeded", origin: "executed", created_at: job.created_at, ended_at: job.ended_at, current: false };
+    runs.unshift(run);
+    emit("job.finished", job, job.job_id);
+    emit("run.updated", run);
+  }
+
+  const dataset = (res, rel) => {
+    const bad = rel.split("/").some((s) => !s || s === "." || s === ".." || /[\\:]/.test(s));
+    const file = resolve(fixtures, rel);
+    if (bad || !file.startsWith(fixtures + sep) || !existsSync(file) || !statSync(file).isFile()) return fail(res, 404, "not_found", rel);
+    res.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
+    createReadStream(file).pipe(res);
+  };
+  const json = (res, status, body) => {
+    res.writeHead(status, { "content-type": "application/json" });
+    res.end(body === undefined ? undefined : JSON.stringify(body));
+  };
+  const fail = (res, status, code, text) => json(res, status, { error: { code, message: text } });
+
+  const allowed = (req) => {
+    const host = req.headers.host;
+    if (host !== `127.0.0.1:${actualPort}` && host !== `localhost:${actualPort}`) return false;
+    const origin = req.headers.origin;
+    return origin === undefined || origins.includes(origin);
+  };
+
+  const server = createServer((req, res) => {
+    requests.push({ method: req.method, url: req.url, headers: req.headers });
+    res.setHeader("Lawlean-Api-Version", "1");
+    if (!allowed(req)) return fail(res, 403, "forbidden", "origin or host not allowed");
+    const origin = req.headers.origin;
+    if (origin) {
+      res.setHeader("access-control-allow-origin", origin);
+      res.setHeader("access-control-expose-headers", "Lawlean-Api-Version, ETag, Content-Range");
+    }
+    if (req.method === "OPTIONS") {
+      res.writeHead(204, {
+        "access-control-allow-methods": "GET, POST, PUT, DELETE",
+        "access-control-allow-headers": "Content-Type, Lawlean-Client, Lawlean-Api-Version, Idempotency-Key, If-None-Match, Range",
+      });
+      return res.end();
+    }
+    const url = new URL(req.url, "http://x");
+    const path = url.pathname;
+    if ((req.method !== "GET" || path === "/v1/query") && !req.headers["lawlean-client"]) return fail(res, 400, "bad_request", "Lawlean-Client required");
+    let text = "";
+    req.setEncoding("utf8");
+    req.on("data", (c) => (text += c));
+    req.on("end", () => route(req, res, path, text ? JSON.parse(text) : undefined));
+  });
+
+  function route(req, res, path, body) {
+    const [, , head, id, action] = path.split("/");
+    if (path.startsWith("/v1/dataset/")) return dataset(res, decodeURIComponent(path.slice("/v1/dataset/".length)));
+    if (path === "/v1/health") return json(res, 200, { name: "lawleand", version: "mock", api_version: 1, workspace });
+    if (path === "/v1/stages") return json(res, 200, { items: STAGES });
+    if (path === "/v1/runs") return json(res, 200, { items: runs, next_cursor: null });
+    if (head === "runs" && action === "files") {
+      const rel = decodeURIComponent(path.split("/").slice(5).join("/"));
+      if (!(rel in RUN_FILES)) return fail(res, 404, "not_found", rel);
+      res.writeHead(200, { "content-type": "application/octet-stream" });
+      return res.end(RUN_FILES[rel]);
+    }
+    if (head === "runs" && id) {
+      const run = runs.find((r) => r.run_id === id);
+      if (!run) return fail(res, 404, "not_found", id);
+      return json(res, 200, { run_id: id, stage: run.stage, status: run.status, outputs: Object.keys(RUN_FILES).map((p) => ({ artifact: p.split("/")[0], path: p })) });
+    }
+    if (head === "current" && req.method === "PUT") {
+      const run = runs.find((r) => r.run_id === body.run_id && r.stage === id);
+      if (!run) return fail(res, 404, "not_found", "no such run");
+      for (const r of runs) if (r.stage === id) r.current = r === run;
+      emit("current.changed", { stage: id, run_id: run.run_id });
+      res.writeHead(204);
+      return res.end();
+    }
+    if (path === "/v1/jobs" && req.method === "GET") return json(res, 200, { items: jobs, next_cursor: null });
+    if (path === "/v1/jobs") {
+      const stage = STAGES.find((s) => s.id === body.stage);
+      if (!stage) return fail(res, 400, "invalid_params", "unknown stage");
+      const key = req.headers["idempotency-key"];
+      if (key && keys.has(key)) return json(res, 201, keys.get(key));
+      const n = jobs.length + 1;
+      const job = {
+        job_id: `j${n}`, run_id: `20261212-12000${n % 10}-${stage.id}-000${n % 10}`, stage: stage.id, status: "queued",
+        resource_class: stage.resource_class, created_at: now(), params: body.params, scope: body.scope,
+      };
+      jobs.unshift(job);
+      keys.set(key, job);
+      json(res, 201, job);
+      emit("job.queued", job, job.job_id);
+      return void setTimeout(() => advance(job, 0), step);
+    }
+    if (head === "jobs" && (action === "cancel" || action === "resume")) {
+      const job = jobs.find((j) => j.job_id === id);
+      if (!job) return fail(res, 404, "not_found", id);
+      job.status = action === "cancel" ? "cancelled" : "queued";
+      emit(action === "cancel" ? "job.finished" : "job.queued", job, job.job_id);
+      return json(res, 200, job);
+    }
+    if (path === "/v1/presets") return json(res, 200, { items: presets });
+    if (head === "presets") {
+      const i = presets.findIndex((p) => p.name === id);
+      if (i >= 0) presets.splice(i, 1);
+      if (req.method === "PUT") presets.push(body);
+      res.writeHead(204);
+      return res.end();
+    }
+    if (path === "/v1/query") {
+      return json(res, 200, { columns: [{ name: "kind", type: "VARCHAR" }, { name: "n", type: "BIGINT" }], rows: [["법률", 2]], truncated: false, elapsed_ms: 1 });
+    }
+    fail(res, 404, "not_found", path);
+  }
+
+  server.on("upgrade", (req, socket) => {
+    requests.push({ method: "UPGRADE", url: req.url, headers: req.headers });
+    const url = new URL(req.url, "http://x");
+    if (!allowed(req) || url.pathname !== "/v1/events") return socket.end("HTTP/1.1 403 Forbidden\r\n\r\n");
+    const accept = createHash("sha1").update(req.headers["sec-websocket-key"] + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").digest("base64");
+    socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
+    socket.write(frame(JSON.stringify({ epoch, seq, type: "hello", time: now(), data: {} })));
+    const since = url.searchParams.get("since");
+    if (since !== null) {
+      if (url.searchParams.get("epoch") !== epoch) socket.write(frame(JSON.stringify(message("reset", {}))));
+      else for (const m of history) if (m.seq > Number(since)) socket.write(frame(JSON.stringify(m)));
+    }
+    sockets.add(socket);
+    // Any frame from the client is a close (the UI sends nothing else).
+    socket.on("data", () => socket.end(Buffer.from([0x88, 0])));
+    socket.on("close", () => sockets.delete(socket));
+    socket.on("error", () => sockets.delete(socket));
+  });
+
+  return new Promise((done) => {
+    server.listen(port, "127.0.0.1", () => {
+      actualPort = server.address().port;
+      done({
+        port: actualPort, requests, jobs, runs, emit,
+        dropSockets: () => { for (const s of sockets) s.destroy(); },
+        close: () => new Promise((r) => { for (const s of sockets) s.destroy(); server.closeAllConnections(); server.close(r); }),
+      });
+    });
+  });
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const [port = "8765", ...origins] = process.argv.slice(2);
+  const mock = await startMock({ port: Number(port), origins, step: 500 });
+  console.log(`mock lawleand on http://127.0.0.1:${mock.port}`);
+}

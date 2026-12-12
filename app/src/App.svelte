@@ -5,6 +5,7 @@
   import { applyTheme, savedTheme, THEMES, type Theme } from "./lib/theme";
   import ArticleView from "./views/ArticleView.svelte";
   import Home from "./views/Home.svelte";
+  import JobsView from "./views/JobsView.svelte";
   import LawView from "./views/LawView.svelte";
   import WordsView from "./views/WordsView.svelte";
 
@@ -17,6 +18,7 @@
   <nav>
     <a href="#/" aria-current={router.route.view === "home" ? "page" : undefined}>{t("Laws")}</a>
     <a href="#/words" aria-current={router.route.view === "words" ? "page" : undefined}>{t("Words")}</a>
+    {#if source.canRun}<a href="#/jobs" aria-current={router.route.view === "jobs" ? "page" : undefined}>{t("Jobs")}</a>{/if}
   </nav>
   <span class="spacer"></span>
   <label>
@@ -41,6 +43,8 @@
     <ArticleView {source} uid={router.route.uid} />
   {:else if router.route.view === "words"}
     <WordsView {source} word={router.route.word} />
+  {:else if router.route.view === "jobs" && source.canRun}
+    <JobsView control={source.run} />
   {:else}
     <Home {source} />
   {/if}
