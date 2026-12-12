@@ -321,8 +321,14 @@ def cmd_jobs_submit(cfg, a) -> int:
     if a.input_run:
         st = store(cfg)
         wanted = {i.artifact for i in stage.inputs}
-        req["inputs"] = {o["artifact"]: r.id for r in map(st.get, a.input_run) for o in r.m["outputs"]
-                         if o["artifact"] in wanted}
+        inputs: dict[str, list[str]] = {}
+        for r in map(st.get, a.input_run):
+            used = {o["artifact"] for o in r.m["outputs"]} & wanted
+            if not used:
+                raise executor.StageError(f"{stage.id} takes nothing from {r.id}")
+            for artifact in sorted(used):
+                inputs.setdefault(artifact, []).append(r.id)
+        req["inputs"] = {k: v[0] if len(v) == 1 else v for k, v in inputs.items()}
     scope = {k: v for k, v in (("laws", a.law), ("articles", a.article)) if v}
     daemon = _daemon(cfg)
     for one in ([{"laws": [law]} for law in a.law] if a.split_laws else [scope]):

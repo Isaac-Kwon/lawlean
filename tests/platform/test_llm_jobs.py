@@ -217,3 +217,13 @@ def test_per_law_jobs_through_the_cli(ws, mock, capsys):
         assert current and json.dumps(current.m["scope"])
     finally:
         daemon.stop()
+
+
+def test_compare_takes_two_sym_runs(ws, mock):
+    a, b = llm(laws=[A]), llm(laws=[A])
+    mock.requests.clear()
+    run = executor.execute(config.load(), "16_sym_compare", input_runs=[a.id, b.id])
+    assert run.status == "succeeded", (run.dir / "logs" / "stage.log").read_text("utf-8")[-2000:]
+    [report] = (run.dir / "sym_run").glob("compare_*.md")
+    assert a.id in report.read_text("utf-8") and b.id in report.read_text("utf-8")
+    assert {a.id, b.id} <= set(run.m["parent_runs"]) and not mock.requests

@@ -74,6 +74,7 @@ class Manager:
         self.state: dict[str, dict] = {}         # job_id -> log offset, progress
         self.wake = threading.Event()
         self.stopping = False
+        self.cancelling: set[str] = set()        # killed by cancel, the run not yet marked
         self.thread: threading.Thread | None = None
         self.current = self.pointers()
         self._resources_at = 0.0
@@ -130,6 +131,9 @@ class Manager:
                     if old["request"] != body:
                         raise ApiError("conflict", "Idempotency-Key was used for another request", 409)
                     return self.view(old), False
+            priority = req.get("priority") or 0
+            if not -2 ** 63 <= priority < 2 ** 63:                 # SQLite INTEGER
+                raise ApiError("invalid_params", "priority is out of range")
             try:
                 stage = stages.get(req["stage"])
                 params = presets.load(self.cfg, req["preset"], stage.id) if req.get("preset") else {}
@@ -141,7 +145,7 @@ class Manager:
                 raise as_api_error(e) from None
             endpoint, batch = llm_endpoint(stage, run.m["params"])
             job_id = self.queue.add(run_id=run.id, stage=stage.id, status="queued",
-                                    resource_class=stage.resource_class, priority=int(req.get("priority") or 0),
+                                    resource_class=stage.resource_class, priority=priority,
                                     created_at=run.m["created_at"], params=run.m["params"], scope=run.m.get("scope"),
                                     base_run=run.m.get("base_run"), idem_key=idem_key, request=body,
                                     endpoint=endpoint, batch=int(batch))
@@ -151,10 +155,16 @@ class Manager:
         return job, True
 
     def prepare(self, stage: stages.Stage, params: dict, req: dict) -> runs.Run:
-        for artifact, run_id in (req.get("inputs") or {}).items():
-            if not self.store.get(run_id).outputs(artifact):
-                raise ApiError("missing_input", f"run {run_id} has no {artifact}", 409)
-        input_runs = list(dict.fromkeys((req.get("inputs") or {}).values()))
+        input_runs: list[str] = []
+        for artifact, value in (req.get("inputs") or {}).items():
+            ids = value if isinstance(value, list) else [value]
+            if not ids or not all(isinstance(x, str) for x in ids):
+                raise ApiError("invalid_params", f"inputs.{artifact} must be a run id or a list of run ids")
+            for run_id in ids:
+                if not self.store.get(run_id).outputs(artifact):
+                    raise ApiError("missing_input", f"run {run_id} has no {artifact}", 409)
+                input_runs.append(run_id)
+        input_runs = list(dict.fromkeys(input_runs))
         scope = req.get("scope") or {}
         if set(scope) - {"laws", "articles"}:
             raise ApiError("invalid_params", "scope takes laws and articles")
@@ -166,17 +176,29 @@ class Manager:
             job = self.job(job_id)
             if job["status"] not in ("queued", "running", "waiting_external", "interrupted"):
                 raise ApiError("conflict", f"job is {job['status']}", 409)
-            tree = self.procs.pop(job_id, None)
+            tree = self.procs.get(job_id)
             if tree:
                 tree.kill()
-                tree.close()
+                self.cancelling.add(job_id)      # if the lock stays busy, _watch finishes the cancel
             run = self._locked_run(job)
-            status = run.status if run else "cancelled"
-            if run and status in ("queued", "running", "waiting_external", "interrupted"):
-                run.set_status("cancelled")
-                status = "cancelled"
+            status = self._cancel_run(run)
+            self._forget(job_id)
             self._finish(job, status, run)
             return self.view(self.queue.get(job_id))
+
+    def _cancel_run(self, run: runs.Run | None) -> str:
+        if run is None:
+            return "cancelled"
+        if run.status in ("queued", "running", "waiting_external", "interrupted"):
+            run.set_status("cancelled")
+        return run.status
+
+    def _forget(self, job_id: str) -> None:
+        """Drop the worker process of a job whose outcome is known."""
+        tree = self.procs.pop(job_id, None)
+        if tree:
+            tree.close()
+        self.cancelling.discard(job_id)
 
     def resume(self, job_id: str) -> dict:
         with self.lock:
@@ -199,10 +221,10 @@ class Manager:
             run.set_status("queued")
         self.queue.update(job["job_id"], status="queued", ended_at=None, error=None)
 
-    def _locked_run(self, job: dict) -> runs.Run | None:
+    def _locked_run(self, job: dict, tries: int = 50) -> runs.Run | None:
         """The run's manifest once no process holds its lock (a killed process releases it at once)."""
         lock = runs.Lock(self.cfg.out / "runs" / job["run_id"] / ".lock")
-        for _ in range(50):
+        for _ in range(tries):
             if lock.acquire():
                 lock.release()
                 break
@@ -348,12 +370,21 @@ class Manager:
             self._tail(job)
             if code is None:
                 continue
-            del self.procs[job_id]
-            tree.close()
-            run = self._locked_run(job)
-            if run and run.status in ("queued", "running"):       # the worker died without saying why
-                run.set_status("failed", {"message": f"worker exited with {code}", "log": "logs/worker.log"})
-            self._finish(job, run.status if run else "failed", run)
+            try:
+                run = self._locked_run(job, tries=1)
+                if job_id in self.cancelling:
+                    status = self._cancel_run(run)
+                else:
+                    if run and run.status in ("queued", "running"):       # the worker died without saying why
+                        run.set_status("failed", {"message": f"worker exited with {code}", "log": "logs/worker.log"})
+                    status = run.status if run else "failed"
+            except ApiError:
+                continue                        # the lock is busy: the process stays listed for the next tick
+            except (runs.RunError, OSError) as e:
+                print(f"finishing {job_id}: {e}", file=sys.stderr, flush=True)
+                continue
+            self._forget(job_id)
+            self._finish(job, status, run)
 
     def _finish(self, job: dict, status: str, run: runs.Run | None, error: str | None = None) -> None:
         job_id = job["job_id"]
