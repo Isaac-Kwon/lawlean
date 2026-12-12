@@ -132,9 +132,24 @@ def main() -> None:
         return lid
 
     subordinates: dict[str, list[dict]] = defaultdict(list)
+    rules: dict[str, dict] = defaultdict(dict)  # 시행규칙 by every law whose "부령으로 정하는" it can fill
     for l in laws:
         if l.get("parent_uid"):
             subordinates[l["parent_uid"]].append(l)
+        if l["title"].endswith("시행규칙"):
+            # a rule's parent is the decree; the statute above reaches it through law_uid_root
+            for up in (l.get("parent_uid"), l.get("law_uid_root")):
+                if up:
+                    rules[up][l["uid"]] = l
+
+    def delegation_targets(uid: str, who: str) -> list[dict]:
+        if who in DELEG_TO_SUFFIX:
+            return [s for s in subordinates.get(uid, []) if s["title"].endswith(DELEG_TO_SUFFIX[who])]
+        own = list(rules.get(uid, {}).values())
+        same_kind = [s for s in own if s["kind"] == who]
+        if who.endswith(("부령", "총리령")):
+            return same_kind or own  # ministries are renamed, so the kind need not match
+        return same_kind  # 조례/정관/고시 and other 규칙 are not filled by the 시행규칙
 
     # 모든 단위 uid (참조 대상 존재 확인)
     all_units: set[str] = set(by_uid)
@@ -182,7 +197,7 @@ def main() -> None:
                     e = {"src": uid, "kind": r.kind, "via": r.via, "surface": r.surface}
                     if r.kind == "ref":
                         tgt = r.target_uid()
-                        e.update(dst=tgt, law_name=r.law_name, ambiguous=r.ambiguous, range_end=r.range_end)
+                        e.update(start=r.start, dst=tgt, law_name=r.law_name, ambiguous=r.ambiguous, range_end=r.range_end)
                         if tgt and tgt not in all_units:
                             # 존재하지 않는 단위 → 가장 가까운 존재하는 상위로 내리고 표시
                             e["dst_missing"] = tgt
@@ -205,10 +220,7 @@ def main() -> None:
                                     art_deps[art_uid].add(dst_art)
                     elif r.kind == "delegation":
                         who = r.extra["to"]
-                        subs = subordinates.get(l["uid"], [])
-                        want = DELEG_TO_SUFFIX.get(who)
-                        cand = [s for s in subs if (want and s["title"].endswith(want)) or
-                                (not want and (s["kind"] == who or s["title"].endswith("시행규칙")))]
+                        cand = delegation_targets(l["uid"], who)
                         e.update(to=who, dst_law=cand[0]["uid"] if len(cand) == 1 else None,
                                  candidates=[c["uid"] for c in cand] if len(cand) > 1 else None)
                         stats["delegation"] += 1
@@ -268,7 +280,8 @@ def main() -> None:
             law_deps[l["uid"]].add(l["parent_uid"])
             law_edge_count[(l["uid"], l["parent_uid"], "subordinate_of")] += 1
 
-        order = dependency_order(art_uids, {k: sorted(v) for k, v in art_deps.items()})  # sets: hash order
+        live = set(art_uids)  # references may point at deleted or nonexistent articles
+        order = dependency_order(art_uids, {k: sorted(v & live) for k, v in art_deps.items()})  # sets: hash order
         (out / "article_order" / f"{l['uid']}.json").write_text(json.dumps(
             {"law": l["uid"], "title": l["title"], "order": order,
              "cycles": [c for c in order if len(c) > 1]}, ensure_ascii=False), encoding="utf-8")

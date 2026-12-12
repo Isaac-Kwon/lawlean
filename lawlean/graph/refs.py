@@ -32,10 +32,11 @@ Q = r"[\"“”']"  # 따옴표 변형
 
 # 한 개의 '참조 덩어리' : [법령지시어] 제N조(의M) 제N항 제N호(의M) 가목  (일부 생략 가능)
 RE_REF = re.compile(
-    r"(?=「|같은\s*[법조항]|전\d?조제|이\s*(?:법|영|규칙)|법\s|영\s|제\d)"
+    r"(?=「|같은\s*[법조항영규]|동\s*[법령영규]|전\d?조제|이\s*(?:법|영|규칙)|법\s|영\s|제\d)"
     r"(?:(?P<ext>「(?P<lawname>[^」]{1,120})」)\s*(?:\(이하[^()]{0,40}\)\s*)?"
-    r"|(?P<same>같은\s*법)(?:\s*(?P<samesub>시행령|시행규칙))?\s*"
-    r"|(?<![가-힣])(?P<this>이\s*(?:법|영|규칙))\s*"
+    r"|(?P<same>(?:같은|(?<![가-힣])동)\s*법(?:률(?!\s*제\d+호))?)(?:\s*(?P<samesub>시행령|시행규칙))?\s*"
+    r"|(?:같은|(?<![가-힣])동)\s*(?P<sametype>영|령|규칙)\s*(?=제\d)"
+    r"|(?<![가-힣])(?P<this>이\s*(?:법(?:률(?!\s*제\d+호))?|영|규칙))\s*"
     r"|(?<![가-힣」])(?P<parent>법|영)\s+"
     r"|(?P<samearticle>같은\s*조)\s*"
     r"|(?P<relart>전(?P<reln>\d?)조)(?=제)"
@@ -49,6 +50,13 @@ RE_REF = re.compile(
     r"(?:\s*(?P<s>[" + MOK_ORDER + r"])목)?"
     r")"
 )
+def _law_type(name: str) -> str | None:
+    """Which of "같은 영" / "같은 규칙" a cited law name can be the antecedent of."""
+    if name.endswith(("령", "규정", "직제")):
+        return "영"
+    return "규칙" if name.endswith("규칙") else None
+
+
 RE_REL = re.compile(r"(?<![가-힣])전(?P<n>\d?)(?P<k>조|항|호)(?!치|정|건|사|직|성|합|달|례|약|명|작|화|목|각|목)")  # not "안전조치", "완전항"
 RE_DELEG = re.compile(
     r"(?P<who>대통령령|총리령|[가-힣]{1,15}부령|[가-힣]{1,20}규칙|조례|정관|고시)(?:으로|로)\s*(?:정하|정한|정할|정함)")
@@ -108,6 +116,7 @@ def iter_refs(text: str, ctx: Ctx, resolve_name) -> Iterator[Ref]:
     # '같은 법' 은 보통 조문 번호와 함께 인용된 직전 법령을 가리킨다. 번호 없이 이름만 나온 법령
     # (「채무자 회생 및 파산에 관한 법률」에 따라)은 건너뛴다. "same law" = last law cited with an article.
     last_ext_chained: tuple[str | None, str | None] = (None, None)
+    last_typed: dict[str, tuple[str | None, str | None]] = {}  # "같은 영" / "같은 규칙"
     last_parts: list[tuple[str, int, int]] = []
     last_law: tuple[str | None, str | None] = (None, ctx.law_id)
     list_law: tuple[str | None, str | None, str] | None = None  # 나열 이어받기
@@ -117,7 +126,6 @@ def iter_refs(text: str, ctx: Ctx, resolve_name) -> Iterator[Ref]:
     for m in RE_REF.finditer(text):
         g = m.groupdict()
         has_chain = any(g[k] for k in ("a", "p", "i", "s"))
-        has_law = any(g[k] for k in ("ext", "same", "this", "parent"))
         if not has_chain and not (g["ext"]):
             continue
         between = text[prev_end:m.start()] if prev_end >= 0 else ""
@@ -138,6 +146,8 @@ def iter_refs(text: str, ctx: Ctx, resolve_name) -> Iterator[Ref]:
             last_ext = (name, r.law_id)
             if has_chain:
                 last_ext_chained = (name, r.law_id)
+            if kind := _law_type(name):
+                last_typed[kind] = (name, r.law_id)
         elif g["same"]:
             ante = last_ext_chained if last_ext_chained[0] else last_ext
             r.via, r.law_name, r.law_id = "same_law", ante[0], ante[1]
@@ -149,8 +159,16 @@ def iter_refs(text: str, ctx: Ctx, resolve_name) -> Iterator[Ref]:
                 # 「X법」 … 같은 법 시행령 제N조  → 'X법 시행령'
                 r.law_name = re.sub(r"\s*(시행령|시행규칙)$", "", last_ext[0]) + " " + g["samesub"]
                 r.law_id = resolve_name(r.law_name)
+                last_typed[_law_type(r.law_name)] = (r.law_name, r.law_id)
+        elif g["sametype"]:
+            kind = "규칙" if g["sametype"] == "규칙" else "영"
+            r.via = "same_law"
+            r.law_name, r.law_id = last_typed.get(kind, (None, None))
+            r.ambiguous = r.law_id is None
         elif g["this"]:
             r.via, r.law_id = "this", ctx.law_id
+            if g["this"].endswith(("영", "규칙")):
+                last_typed["영" if g["this"].endswith("영") else "규칙"] = (None, ctx.law_id)
         elif g["parent"]:
             word = g["parent"]
             if word in ctx.aliases:
@@ -161,6 +179,8 @@ def iter_refs(text: str, ctx: Ctx, resolve_name) -> Iterator[Ref]:
                 r.law_id = ctx.parent_law_id if word == "법" else None
             r.via = "parent"
             r.ambiguous = r.law_id is None
+            if word == "영":
+                last_typed["영"] = (None, r.law_id)
         elif in_list and list_law is not None:
             r.law_name, r.law_id, r.via = list_law[0], list_law[1], list_law[2] + "+list"
         else:

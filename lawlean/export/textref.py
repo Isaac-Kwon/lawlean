@@ -18,21 +18,28 @@ def unit_hash(kind: str, title: str, text: str) -> str:
 def spans(text: str, edges: list[dict]) -> list[list[int] | None]:
     """[start, end) in code points of each edge's `surface` in its source unit's text, in the given order.
 
-    Edges of one kind with the same surface take successive occurrences (the last one repeats)."""
-    seen: dict[tuple, int] = {}
+    An edge's recorded `start` is used when it matches. Without one, edges of one kind take successive
+    occurrences that no earlier edge of that kind covers ("제1항" is not the one inside "제3조제1항");
+    when none is left the last occurrence repeats."""
+    claimed: dict[str, list[tuple[int, int]]] = {}
     out: list[list[int] | None] = []
     for e in edges:
         surface = e.get("surface") or ""
-        found, at = [], text.find(surface) if surface else -1
-        while at >= 0:
-            found.append(at)
-            at = text.find(surface, at + len(surface))
-        if not found:
+        if not surface:
             out.append(None)
             continue
-        key = (e.get("kind"), surface)
-        n = seen.get(key, 0)
-        seen[key] = n + 1
-        start = found[min(n, len(found) - 1)]
+        start = e.get("start")
+        if start is None or text[start:start + len(surface)] != surface:
+            found, at = [], text.find(surface)
+            while at >= 0:
+                found.append(at)
+                at = text.find(surface, at + len(surface))
+            if not found:
+                out.append(None)
+                continue
+            taken = claimed.get(e.get("kind"), [])
+            start = next((a for a in found if not any(a < y and x < a + len(surface) for x, y in taken)),
+                         found[-1])
+        claimed.setdefault(e.get("kind"), []).append((start, start + len(surface)))
         out.append([start, start + len(surface)])
     return out
