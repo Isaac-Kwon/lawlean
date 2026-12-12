@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { ArticleNorms, LoadProgress, UnitNode } from "../data/contract";
   import { candidates, clauseQuery, movements, pieces, toClauses, wordAt } from "../data/grammar";
+  import { toClauses as fromRecords } from "../data/records";
   import type { Source } from "../data/source";
   import { unitLabel } from "../data/uid";
   import { t } from "../lib/i18n.svelte";
@@ -17,7 +18,13 @@
 
   let progress: LoadProgress | null = $state(null);
   const flatten = (u: UnitNode): UnitNode[] => [u, ...u.children.flatMap(flatten)];
-  const data = $derived(source.stats(clauseQuery(article.uid), (p) => (progress = p)).then(toClauses));
+  // The published clause split if the law has one, else the `clauses` query table.
+  async function load(unit: UnitNode) {
+    const published = await source.clauses(unit.uid);
+    if (published) return fromRecords(published, flatten(unit));
+    return toClauses(await source.stats(clauseQuery(unit.uid), (p) => (progress = p)));
+  }
+  const data = $derived(load(article));
   const FIELD = { subject: "subject", cond: "condition", act: "act", exempt: "exemption", alt: "alternative", obj: "object", tgt: "target" };
 </script>
 

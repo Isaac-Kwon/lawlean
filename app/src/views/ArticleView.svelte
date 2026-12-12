@@ -13,6 +13,7 @@
   import LeanPanel from "./LeanPanel.svelte";
   import NormsPanel from "./NormsPanel.svelte";
   import NotesPanel from "./NotesPanel.svelte";
+  import PublishedRecords from "./PublishedRecords.svelte";
   import TermsPanel from "./TermsPanel.svelte";
   import RefsPanel from "./RefsPanel.svelte";
 
@@ -86,10 +87,10 @@
           {:else if tab === "terms"}
             <TermsPanel {source} scope={uid} laws={[law, ...(tree.law.parent_uid ? [tree.law.parent_uid] : [])]} />
           {:else if tab === "notes"}
+            <PublishedRecords {source} scope={uid} open />
             {#if source.canRun}
+              <h3>{t("Local runs")}</h3>
               <NotesPanel control={source.run} scope={uid} />
-            {:else}
-              <p class="muted">{t("Conflict candidates, legal notes and the other pipeline outputs are not in the published data. The desktop app reads them from local runs.")}</p>
             {/if}
           {:else}
             <LeanPanel {source} article={top.uid} norms={record?.norms ?? []} {activeSlot} onslot={pick}

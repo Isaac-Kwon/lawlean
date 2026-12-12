@@ -27,7 +27,7 @@ Features of the old viewer (`src/renderer`) and where each goes. "Data" means ex
 - [x] Norm list per article with source clause (V2.3)
 - [x] Lean with syntax highlighting (V2.3)
 - [x] Terms used and defined in a unit; references narrowed to a paragraph or item; copy unit id
-- [ ] Candidate definitions from other laws (Data)
+- [x] Candidate definitions from other laws
 - [ ] Article category and role / addressee / object badges (Data: not in export v1)
 
 ## Term page
@@ -44,8 +44,9 @@ From local run outputs (desktop only; `Run outputs` reads any CSV, JSONL or JSON
 - [x] Stage 03 CSVs, legal notes, drift and open-texture tables, as tables
 - [x] Conflict detail with both articles and their Lean side by side
 - [x] Per-unit and per-law notes from local runs (desktop)
-- [ ] The same notes and conflicts on the web (Data: not in export v1)
-- [ ] LLM / Lean progress and Lean compile errors per document (Data)
+- [x] Published notes and review candidates per law and article, conflicts side by side, on web and desktop
+- [x] Model and Lean progress counts per law
+- [ ] Lean compile errors per document (Data: the export does not compile)
 
 ## Not carried over
 - Opening a local SQLite index: the GUI uses the daemon instead (V3.1).

@@ -7,13 +7,14 @@
   import LoadBar from "../lib/LoadBar.svelte";
   import ResultTable from "../lib/ResultTable.svelte";
   import ConflictList from "./ConflictList.svelte";
+  import LawFindings from "./LawFindings.svelte";
   import RunOutputs from "./RunOutputs.svelte";
 
   let { source, arg }: { source: Source; arg: string } = $props();
 
   const TABS = [
     ["closure", "Closure"], ["hubs", "Most cited laws"], ["delegations", "Delegations without a target"],
-    ["terms", "Terms defined in several laws"], ["dates", "Not yet in force"], ["texture", "Open texture"], ["conflicts", "Conflict candidates"], ["run", "Run outputs"],
+    ["terms", "Terms defined in several laws"], ["dates", "Not yet in force"], ["texture", "Open texture"], ["conflicts", "Review candidates"], ["run", "Run outputs"],
   ] as const;
   type Tab = (typeof TABS)[number][0];
 
@@ -73,16 +74,16 @@
   {#if tab === "texture" && !source.canRun}
     <!-- counts phrases in the statute text -->
   {:else if tab === "conflicts"}
+    <LawFindings {source} />
     {#if source.canRun}
+      <h3>{t("Conflict candidates")} ({t("Local runs")})</h3>
       <ConflictList control={source.run} />
-    {:else}
-      <p class="muted">{t("Conflict candidates, legal notes and the other pipeline outputs are not in the published data. The desktop app reads them from local runs.")}</p>
     {/if}
   {:else if tab === "run"}
     {#if source.canRun}
       <RunOutputs control={source.run} run={arg.startsWith("run/") ? arg.slice(4) : ""} />
     {:else}
-      <p class="muted">{t("Conflict candidates, legal notes and the other pipeline outputs are not in the published data. The desktop app reads them from local runs.")}</p>
+      <p class="muted">{t("Run outputs are files of local runs. The desktop app reads them.")}</p>
     {/if}
   {:else}
     <form class="toolbar" onsubmit={show}>

@@ -7,6 +7,7 @@
   import TextNotice from "../lib/TextNotice.svelte";
   import Tree from "../lib/Tree.svelte";
   import NotesPanel from "./NotesPanel.svelte";
+  import PublishedRecords from "./PublishedRecords.svelte";
   import Relations from "./Relations.svelte";
 
   let { source, law }: { source: Source; law: string } = $props();
@@ -53,8 +54,24 @@
             {/await}
           </details>
           <Relations {source} law={meta.law_uid} title={meta.title} />
+          <h3>{t("Analysis progress")}</h3>
+          {#await source.lawCounts(meta.law_uid) then c}
+            <ul class="plain" data-testid="progress">
+              {#if c.sym_planned !== undefined}
+                <li>{t("Model analysis")}: {c.sym_ok ?? 0}/{c.sym_planned} {t("articles done")}, {t("failed")} {c.sym_failed ?? 0}, {t("stale")} {c.sym_stale ?? 0}</li>
+              {:else}
+                <li class="muted">{t("No model analysis for this law yet.")}</li>
+              {/if}
+              {#if c.lean_decls !== undefined}<li>{t("Lean declarations")}: {c.lean_decls} <span class="muted small">{t("Not compiled by the export.")}</span></li>{/if}
+              {#each [["clauses", "Clauses"], ["notes", "Notes"], ["findings", "Review candidates"]] as const as [key, name] (key)}
+                {#if c[key] !== undefined}<li>{t(name)}: {c[key]}</li>{/if}
+              {/each}
+            </ul>
+          {/await}
+          <h3>{t("Notes and review candidates")}</h3>
+          <PublishedRecords {source} scope={meta.law_uid} />
           {#if source.canRun}
-            <h3>{t("Notes")}</h3>
+            <h3>{t("Local runs")}</h3>
             <NotesPanel control={source.run} scope={meta.law_uid} />
           {/if}
         </section>

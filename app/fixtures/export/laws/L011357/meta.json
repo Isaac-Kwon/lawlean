@@ -1,11 +1,25 @@
 {
  "counts": {
   "articles": 3,
+  "clauses": 3,
+  "findings": 2,
+  "lean_decls": 3,
+  "notes": 4,
   "sym_articles": 2,
+  "sym_failed": 1,
+  "sym_ok": 2,
+  "sym_planned": 3,
+  "sym_stale": 0,
   "units": 16
  },
  "effective": "2027-03-09",
  "files": {
+  "clauses": [
+   "laws/L011357/clauses.jsonl"
+  ],
+  "findings": [
+   "laws/L011357/findings.jsonl"
+  ],
   "lean_conversion": [
    "laws/L011357/lean/conversion.json"
   ],
@@ -17,6 +31,9 @@
   ],
   "lean_pure": [
    "laws/L011357/lean/pure.lean"
+  ],
+  "notes": [
+   "laws/L011357/notes.jsonl"
   ],
   "refs_out": [
    "laws/L011357/refs_out.jsonl"
