@@ -19,8 +19,10 @@ Each word or phrase of the text becomes a small element that is declared once an
 inside a phrase ("정보주체의 동의", "수집 목적", "개인정보처리자의 정당한 이익") is a relation between elements.
 No predicate stands for a whole phrase.
 
-* Defined terms and acts come from `Examples/SymPIPA.lean` (제2조): «개인정보», «정보주체», «개인정보처리자»,
-  «공공기관»; events «수집», «이용», «제공», «알림», «동의», «공개».
+* The terms 제2조 defines and 제15조 uses are written here as definitions, from the text of each item: «개인정보»
+  (제1호 가–다목), «가명처리» (제1호의2), «처리» (제2호), «정보주체» (제3호), «개인정보파일» (제4호),
+  «개인정보처리자» (제5호), «공공기관» (제6호). They replace the generated ones of `Examples/SymPIPA.lean`.
+* Primitive events come from `Examples/SymPIPA.lean`: «수집», «이용», «제공», «알림», «동의», «공개» and others.
 * Base terms come from `Lawlean.Base`: «권리», «의무», «법령», «법률», «계약», «당사자», «채무», «이행», «기간».
 * Roles of an event come from `Lawlean.Sym`: «행위자» (who does it), «상대방» (to whom), «대상» (to what),
   «내용» (what it conveys).
@@ -59,10 +61,23 @@ Not modelled: time (one situation `w`), 제22조, 제22조의2, 제16조, and th
 
 namespace Lawlean.Examples.PIPA15
 
-open Lawlean Lawlean.Sym Lawlean.Foundation Lawlean.Sym.L011357
+open Lawlean Lawlean.Sym Lawlean.Foundation
+open Lawlean.Sym.L011357 hiding «개인정보» «정보주체» «개인정보처리자» «공공기관» «처리» «처리행위»
 open Lawlean.Base («권리» «의무» «법령» «법률» «계약» «당사자» «채무» «이행» «기간»)
 
 /-! ## Source text -/
+def A2.I1.src : Source := ⟨"L011357.A2.I1", "\"개인정보\"란 살아 있는 개인에 관한 정보로서 다음 각 목의 어느 하나에 해당하는 정보를 말한다."⟩
+def A2.I1.S1.src : Source := ⟨"L011357.A2.I1.S1", "성명, 주민등록번호 및 영상 등을 통하여 개인을 알아볼 수 있는 정보"⟩
+def A2.I1.S2.src : Source := ⟨"L011357.A2.I1.S2", "해당 정보만으로는 특정 개인을 알아볼 수 없더라도 다른 정보와 쉽게 결합하여 알아볼 수 있는 정보. 이 경우 쉽게 결합할 수 있는지 여부는 다른 정보의 입수 가능성 등 개인을 알아보는 데 소요되는 시간, 비용, 기술 등을 합리적으로 고려하여야 한다."⟩
+def A2.I1.S3.src : Source := ⟨"L011357.A2.I1.S3", "가목 또는 나목을 제1호의2에 따라 가명처리함으로써 원래의 상태로 복원하기 위한 추가 정보의 사용ㆍ결합 없이는 특정 개인을 알아볼 수 없는 정보(이하 \"가명정보\"라 한다)"⟩
+def A2.I1_2.src : Source := ⟨"L011357.A2.I1_2", "\"가명처리\"란 개인정보의 일부를 삭제하거나 일부 또는 전부를 대체하는 등의 방법으로 추가 정보가 없이는 특정 개인을 알아볼 수 없도록 처리하는 것을 말한다."⟩
+def A2.I2.src : Source := ⟨"L011357.A2.I2", "\"처리\"란 개인정보의 수집, 생성, 연계, 연동, 기록, 저장, 보유, 가공, 편집, 검색, 출력, 정정(訂正), 복구, 이용, 제공, 공개, 파기(破棄), 그 밖에 이와 유사한 행위를 말한다."⟩
+def A2.I3.src : Source := ⟨"L011357.A2.I3", "\"정보주체\"란 처리되는 정보에 의하여 알아볼 수 있는 사람으로서 그 정보의 주체가 되는 사람을 말한다."⟩
+def A2.I4.src : Source := ⟨"L011357.A2.I4", "\"개인정보파일\"이란 개인정보를 쉽게 검색할 수 있도록 일정한 규칙에 따라 체계적으로 배열하거나 구성한 개인정보의 집합물(集合物)을 말한다."⟩
+def A2.I5.src : Source := ⟨"L011357.A2.I5", "\"개인정보처리자\"란 업무를 목적으로 개인정보파일을 운용하기 위하여 스스로 또는 다른 사람을 통하여 개인정보를 처리하는 공공기관, 법인, 단체 및 개인 등을 말한다."⟩
+def A2.I6.src : Source := ⟨"L011357.A2.I6", "\"공공기관\"이란 다음 각 목의 기관을 말한다."⟩
+def A2.I6.S1.src : Source := ⟨"L011357.A2.I6.S1", "국회, 법원, 헌법재판소, 중앙선거관리위원회의 행정사무를 처리하는 기관, 중앙행정기관(대통령 소속 기관과 국무총리 소속 기관을 포함한다) 및 그 소속 기관, 지방자치단체"⟩
+def A2.I6.S2.src : Source := ⟨"L011357.A2.I6.S2", "그 밖의 국가기관 및 공공단체 중 대통령령으로 정하는 기관"⟩
 def A15.P1.src : Source := ⟨"L011357.A15.P1", "개인정보처리자는 다음 각 호의 어느 하나에 해당하는 경우에는 개인정보를 수집할 수 있으며 그 수집 목적의 범위에서 이용할 수 있다."⟩
 def A15.P1.I1.src : Source := ⟨"L011357.A15.P1.I1", "정보주체의 동의를 받은 경우"⟩
 def A15.P1.I2.src : Source := ⟨"L011357.A15.P1.I2", "법률에 특별한 규정이 있거나 법령상 의무를 준수하기 위하여 불가피한 경우"⟩
@@ -120,7 +135,6 @@ opaque «거부» : World → Entity → Prop
 opaque «보유» : World → Entity → Prop
 opaque «점검» : World → Entity → Prop
 opaque «암호화» : World → Entity → Prop
-opaque «가명처리» : World → Entity → Prop
 
 /-! ### Relations (argument order in the comment) -/
 /-- a 는 b 의 것: b 의 이익·권리·의무·업무·불이익·처리방침 ("~의") -/
@@ -170,6 +184,142 @@ def «특별한» (u : Uid) : World → Entity → Prop := OT.evaluative "특별
 def «지속적» (u : Uid) : World → Entity → Prop := OT.evaluative "지속적으로" u
 /-- "… 등": further members of an open list -/
 def «등» (u : Uid) : World → Entity → Prop := OT.evaluative "등" u
+
+/-! ## 제2조 (정의)
+The defined terms 제15조 uses. Each is a definition; what the text does not define stays `opaque`. -/
+
+/-! ### Words of the definitions -/
+opaque «개인» : World → Entity → Prop
+opaque «살아있는» : World → Entity → Prop
+opaque «사람» : World → Entity → Prop
+opaque «성명» : World → Entity → Prop
+opaque «주민등록번호» : World → Entity → Prop
+opaque «영상» : World → Entity → Prop
+opaque «추가정보» : World → Entity → Prop
+opaque «일부» : World → Entity → Entity → Prop
+opaque «삭제» : World → Entity → Prop
+opaque «대체» : World → Entity → Prop
+opaque «연계» : World → Entity → Prop
+opaque «연동» : World → Entity → Prop
+opaque «기록» : World → Entity → Prop
+opaque «가공» : World → Entity → Prop
+opaque «편집» : World → Entity → Prop
+opaque «검색» : World → Entity → Prop
+opaque «출력» : World → Entity → Prop
+opaque «정정» : World → Entity → Prop
+opaque «복구» : World → Entity → Prop
+opaque «집합물» : World → Entity → Prop
+opaque «규칙» : World → Entity → Prop
+opaque «배열» : World → Entity → Prop
+opaque «구성» : World → Entity → Prop
+opaque «운용» : World → Entity → Prop
+opaque «법인» : World → Entity → Prop
+opaque «단체» : World → Entity → Prop
+opaque «국회» : World → Entity → Prop
+opaque «법원» : World → Entity → Prop
+opaque «헌법재판소» : World → Entity → Prop
+opaque «중앙선거관리위원회» : World → Entity → Prop
+opaque «행정사무» : World → Entity → Prop
+opaque «중앙행정기관» : World → Entity → Prop
+opaque «지방자치단체» : World → Entity → Prop
+opaque «국가기관» : World → Entity → Prop
+opaque «공공단체» : World → Entity → Prop
+/-- 대통령령으로 정하는 기관 (the delegation of 제6호 나목) -/
+opaque «대통령령기관» : World → Entity → Prop
+/-- m 은 정보 i 에 담김 -/
+opaque «담김» : World → Entity → Entity → Prop
+/-- m 만으로 개인 p 를 알아볼 수 있음 -/
+opaque «알아봄» : World → Entity → Entity → Prop
+/-- k 는 정보 i 와 다른 정보 j 를 결합한 것 -/
+opaque «결합» : World → Entity → Entity → Entity → Prop
+/-- y 는 정보 i 의 주체 -/
+opaque «주체» : World → Entity → Entity → Prop
+/-- a 는 b 에 속하는 기관 ("소속 기관") -/
+opaque «소속» : World → Entity → Entity → Prop
+/-- x 가 z 를 통하여 함 ("다른 사람을 통하여") -/
+opaque «통하여» : World → Entity → Entity → Prop
+
+def «쉽게» (u : Uid) : World → Entity → Entity → Prop := evaluative2 "쉽게" u
+def «체계적» (u : Uid) : World → Entity → Prop := OT.evaluative "체계적으로" u
+def «유사» (u : Uid) : World → Entity → Prop := OT.evaluative "그 밖에 이와 유사한" u
+
+/-! ### 제1호 개인정보, 제1호의2 가명처리 -/
+/-- 가목: 성명, 주민등록번호 및 영상 등을 통하여 개인 p 를 알아볼 수 있는 정보 i -/
+def A2.I1.S1 (w : World) (i p : Entity) : Prop :=
+  ∃ m, («성명» w m ∨ «주민등록번호» w m ∨ «영상» w m ∨ «등» "L011357.A2.I1.S1" w m) ∧
+    «담김» w m i ∧ «알아봄» w m p
+
+/-- 나목: i 만으로는 알아볼 수 없어도 다른 정보 j 와 쉽게 결합하여 알아볼 수 있는 정보. 둘째 문장의 고려
+(입수 가능성, 시간, 비용, 기술)는 «쉽게» 의 판단에 맡긴다. -/
+def A2.I1.S2 (w : World) (i p : Entity) : Prop :=
+  ¬ «알아봄» w i p ∧
+  ∃ j k, j ≠ i ∧ «결합» w k i j ∧ «쉽게» "L011357.A2.I1.S2" w i j ∧ «알아봄» w k p
+
+/-- 제1호의2: 개인정보의 일부를 삭제하거나 일부 또는 전부를 대체하는 등의 방법으로, 추가 정보가 없이는 특정
+개인을 알아볼 수 없도록 처리하는 행위 g (대상 o, 결과 r) -/
+def «가명처리» (w : World) (g : Entity) : Prop :=
+  ∃ o r, «대상» w g o ∧ «결과» w r g ∧
+    ((∃ h, «일부» w h o ∧ («삭제» w g ∨ «대체» w g) ∧ «대상» w g h) ∨
+      «대체» w g ∨ «등» "L011357.A2.I1_2" w g) ∧
+    ∀ p, ¬ «알아봄» w r p
+
+/-- 다목 (가명정보): 가목 또는 나목의 정보 o 를 가명처리한 결과 i 로서, 그것만으로는 알아볼 수 없는 것 -/
+def A2.I1.S3 (w : World) (i p : Entity) : Prop :=
+  ∃ o g, (A2.I1.S1 w o p ∨ A2.I1.S2 w o p) ∧
+    «가명처리» w g ∧ «대상» w g o ∧ «결과» w i g ∧ ¬ «알아봄» w i p
+
+/-- 제1호: 살아 있는 개인에 관한 정보로서 가목, 나목, 다목의 어느 하나 -/
+def «개인정보» (w : World) (i : Entity) : Prop :=
+  ∃ p, «개인» w p ∧ «살아있는» w p ∧ «관한» w i p ∧
+    (A2.I1.S1 w i p ∨ A2.I1.S2 w i p ∨ A2.I1.S3 w i p)
+
+/-! ### 제2호 처리, 제3호 정보주체 -/
+/-- 제2호가 드는 행위 -/
+def «처리행위» (w : World) (e : Entity) : Prop :=
+  «수집» w e ∨ «생성» w e ∨ «연계» w e ∨ «연동» w e ∨ «기록» w e ∨ «저장» w e ∨ «보유» w e ∨
+  «가공» w e ∨ «편집» w e ∨ «검색» w e ∨ «출력» w e ∨ «정정» w e ∨ «복구» w e ∨ «이용» w e ∨
+  «제공» w e ∨ «공개» w e ∨ «파기» w e ∨ «유사» "L011357.A2.I2" w e
+
+/-- x 가 정보 i 를 처리함 -/
+def «처리» (w : World) (x i : Entity) : Prop :=
+  ∃ e, «처리행위» w e ∧ «행위자» w e x ∧ «대상» w e i
+
+/-- 제3호: 처리되는 정보 i 에 의하여 알아볼 수 있는 사람으로서 그 정보의 주체가 되는 사람 y -/
+def «정보주체» (w : World) (y i : Entity) : Prop :=
+  «사람» w y ∧ (∃ x, «처리» w x i) ∧
+  (A2.I1.S1 w i y ∨ A2.I1.S2 w i y) ∧ «주체» w y i
+
+/-! ### 제6호 공공기관, 제4호 개인정보파일, 제5호 개인정보처리자 -/
+/-- 가목 -/
+def A2.I6.S1 (w : World) (x : Entity) : Prop :=
+  (∃ o a, («국회» w o ∨ «법원» w o ∨ «헌법재판소» w o ∨ «중앙선거관리위원회» w o) ∧
+    «행정사무» w a ∧ «귀속» w a o ∧ «처리» w x a) ∨
+  «중앙행정기관» w x ∨ (∃ c, «중앙행정기관» w c ∧ «소속» w x c) ∨
+  «지방자치단체» w x
+
+/-- 나목: 그 밖의 국가기관 및 공공단체 중 대통령령으로 정하는 기관 -/
+def A2.I6.S2 (w : World) (x : Entity) : Prop :=
+  ¬ A2.I6.S1 w x ∧ («국가기관» w x ∨ «공공단체» w x) ∧ «대통령령기관» w x
+
+/-- 제6호 -/
+def «공공기관» (w : World) (x : Entity) : Prop :=
+  A2.I6.S1 w x ∨ A2.I6.S2 w x
+
+/-- 제4호: 개인정보를 쉽게 검색할 수 있도록 일정한 규칙에 따라 체계적으로 배열하거나 구성한 개인정보의
+집합물 f -/
+def «개인정보파일» (w : World) (f : Entity) : Prop :=
+  «집합물» w f ∧ (∀ i, «귀속» w i f → «개인정보» w i) ∧
+  ∃ r a, «규칙» w r ∧ («배열» w a ∨ «구성» w a) ∧ «대상» w a f ∧ «기준» w a r ∧
+    «체계적» "L011357.A2.I4" w a ∧
+    ∀ q, «검색» w q → «대상» w q f → «쉽게» "L011357.A2.I4" w q f
+
+/-- 제5호: 업무를 목적으로 개인정보파일을 운용하기 위하여 스스로 또는 다른 사람을 통하여 개인정보를 처리하는
+공공기관, 법인, 단체 및 개인 등 x -/
+def «개인정보처리자» (w : World) (x : Entity) : Prop :=
+  («공공기관» w x ∨ «법인» w x ∨ «단체» w x ∨ «개인» w x ∨ «등» "L011357.A2.I5" w x) ∧
+  ∃ f o v z i, «개인정보파일» w f ∧ «업무» w o ∧
+    «운용» w v ∧ «행위자» w v x ∧ «대상» w v f ∧ «목적의» w v o ∧
+    (z = x ∨ «통하여» w x z) ∧ «귀속» w i f ∧ «개인정보» w i ∧ «처리» w z i
 
 /-! ### Phrases built from the parts -/
 /-- x 가 행위 c 로 정보 i 를 수집함 -/
