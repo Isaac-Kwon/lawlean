@@ -4,7 +4,9 @@
   "clauses": 3,
   "findings": 2,
   "lean_decls": 3,
+  "lineage": 1,
   "notes": 4,
+  "rules": 1,
   "sym_articles": 2,
   "sym_failed": 1,
   "sym_ok": 2,
@@ -32,11 +34,17 @@
   "lean_pure": [
    "laws/L011357/lean/pure.lean"
   ],
+  "lineage": [
+   "laws/L011357/lineage.jsonl"
+  ],
   "notes": [
    "laws/L011357/notes.jsonl"
   ],
   "refs_out": [
    "laws/L011357/refs_out.jsonl"
+  ],
+  "rules": [
+   "laws/L011357/rules.jsonl"
   ],
   "sym": [
    "laws/L011357/sym.jsonl"

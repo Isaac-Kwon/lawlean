@@ -128,7 +128,7 @@ const spanOf = (uid, phrase) => {
   return [start, start + cp(phrase)];
 };
 const p1 = actUnits.find((u) => u.uid === `${ACT}.A15.P1`).text;
-const rec = (article, extra) => ({ article, ok: true, run_id: SYM_RUN, model: "example", slots: [], norms: [], sanctions: [], deemings: [], skipped: [], ...extra });
+const rec = (article, extra) => ({ article, ok: true, run_id: SYM_RUN, model: "example", method: "model", slots: [], norms: [], sanctions: [], deemings: [], skipped: [], ...extra });
 const actSym = [
   rec(`${ACT}.A15`, {
     slots: [
@@ -147,7 +147,7 @@ const actSym = [
     norms: [{ id: "A22.P1.N1", src: `${ACT}.A22.P1`, slot: "N1", kind: "obligation", vars: ["x", "y"], subject: "개인정보처리자(x)", cond: "동의(y,x)", act: "∃ e. 알림(e) ∧ 행위자(e,x) ∧ 상대방(e,y)" }],
   }),
 ];
-const prim = (name, arity, src, extra = {}) => ({ name, kind: "prim", arity, src, ...extra });
+const prim = (name, arity, src, extra = {}) => ({ name, kind: "prim", arity, src, origin: "model", ...extra });
 const actVocab = [
   prim("개인정보처리자", 1, `${ACT}.A2.I5`, { gloss: "personal information controller", phrase: "개인정보처리자" }),
   prim("동의", 2, `${ACT}.A15.P1.I1`, { gloss: "consent of the data subject" }),
@@ -183,6 +183,29 @@ const actFindings = [
   { kind: "unsanctioned_duty", unit: `${ACT}.A15.P2` },
 ];
 
+// ---- provenance (export.md §8) -------------------------------------------------------------------------------
+const activity = (method, name, extra = {}) => ({ method, name, run_id: SYM_RUN, code_commit: null, ...extra });
+const provenance = {
+  schema: "lawlean.provenance/v1",
+  activities: {
+    corpus: activity("source", "legalize-kr", { run_id: null, code_commit: COMMIT }),
+    parse: activity("rule", "statute parser"), graph: activity("rule", "reference parser"),
+    clauses: activity("rule", "clause split"), slots: activity("rule", "clause slots"),
+    sym_model: activity("model", "symbolic IR request", { model: ["example"], prompt_hash: null }),
+    lean: activity("rule", "Lean generator"), rules: activity("rule", "rule-based extraction"),
+    export: activity("rule", "exporter", { run_id: null }),
+  },
+  chains: {
+    ref: ["corpus", "parse", "graph", "api_refs", "export"], delegation: ["corpus", "parse", "graph", "rules", "export"],
+    term: ["corpus", "parse", "graph", "export"], clause: ["corpus", "parse", "clauses", "export"],
+    sym: ["corpus", "parse", "slots", "sym_model", "sym_check", "gate", "rules", "export"],
+    lean: ["corpus", "parse", "slots", "sym_model", "sym_check", "lean", "lean_compile", "export"],
+    rule: ["corpus", "parse", "rules", "export"],
+  },
+};
+const actLineage = [{ article: `${ACT}.A15`, accepted_by: "recheck", batch: "example_batch", model: "example", gate: null }];
+const actRules = [{ type: "sanction", rule: "sanction/1", unit: `${ACT}.A15.P2`, status: "found" }];
+
 // ---- Lean --------------------------------------------------------------------------------------------------
 const conversion = [["<<개인정보처리자>>", "Controller"], ["<<동의>>", "Consented"], ["<<수집>>", "Collects"], ["<<알림>>", "Notifies"], ["<<정보주체>>", "DataSubject"]];
 const decls = [
@@ -192,6 +215,7 @@ const decls = [
 ];
 const leanFiles = {};
 const index = decls.map((d) => ({ name: d.name, article: d.article, norm_id: d.norm_id }));
+index[0].fixes = { example_repair: 1 };
 for (const variant of ["human", "pure"]) {
   const file = `laws/${ACT}/lean/${variant}.lean`;
   const lines = [`-- 개인정보 보호법 (법령ID 011357, MST 289415), legalize-kr 430ea6e8`, "namespace Example.L011357",
@@ -214,8 +238,9 @@ const exportIndexes = {
   edges_summary: ["index/edges_summary.tsv"], laws: ["index/laws.tsv"], symbols: ["index/symbols.tsv"],
   symbol_uses: [`index/symbol_uses/${ACT}.tsv`], terms: ["index/terms.tsv"], term_uses: [`index/term_uses/${ACT}.tsv`],
 };
+json("provenance.json", provenance);
 json("export.json", {
-  schema: "lawlean.export/v2",
+  schema: "lawlean.export/v2", provenance: "provenance.json",
   corpus_pins: [{ name: "legalize-kr", commit: COMMIT, repo: "Isaac-Kwon/legalize-kr", tag: "lawlean-pin-20261209" }], source_runs: runs,
   exporter: { commit: "0".repeat(40) }, max_file_bytes: 5000000, indexes: exportIndexes,
   counts: { laws: 2, units: actUnits.length + decUnits.length },
@@ -263,7 +288,7 @@ function law(uid, units, meta, symRecs, vocab, extra = {}) {
 }
 const actMeta = { title: actTitle, kind: "법률", mst: 289415, parent_uid: null, promulgated: "2026-09-08", effective: "2027-03-09" };
 const decMeta = { title: decTitle, kind: "대통령령", mst: null, parent_uid: ACT, promulgated: null, effective: null };
-law(ACT, actUnits, actMeta, actSym, actVocab, { clauses: actClauses, notes: actNotes, findings: actFindings });
+law(ACT, actUnits, actMeta, actSym, actVocab, { clauses: actClauses, notes: actNotes, findings: actFindings, lineage: actLineage, rules: actRules });
 law(DEC, decUnits, decMeta, [], []);
 for (const [file, text] of Object.entries(leanFiles)) put(file, text);
 json(`laws/${ACT}/lean/conversion.json`, { schema: "lawlean.conversion/v1", entries: conversion.map(([term, ident]) => ({ term, ident })) });

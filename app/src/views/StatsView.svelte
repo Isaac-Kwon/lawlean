@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { BROWSER } from "../data/provenance";
+  import Prov from "../lib/Prov.svelte";
   import type { LoadProgress, StatsResult } from "../data/contract";
   import type { Source } from "../data/source";
   import { NORM_KINDS, phrases, statsQueries, type Aggregate, type StatsFilter } from "../data/stats";
@@ -44,6 +46,10 @@
 
 <div class="page">
   <h1>{t("Statistics")}</h1>
+  <p class="muted small">
+    <Prov origin={BROWSER} title={t("Statistics")} />
+    {t("Counts are computed in your browser from the exported tables. The norms counted were written by models; each law page says which.")}
+  </p>
   <form onsubmit={run}>
     <label class="field">{t("Contains phrases (comma separated)")}<input bind:value={include} disabled={!source.canRun} /></label>
     <label class="field">{t("Excludes phrases")}<input bind:value={exclude} disabled={!source.canRun} /></label>

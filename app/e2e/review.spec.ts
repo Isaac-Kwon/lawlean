@@ -5,7 +5,7 @@ test("norms highlight their source span and lead to Lean", async ({ page }) => {
   await page.getByRole("button", { name: "Norms" }).click();
   await expect(page.getByTestId("norm")).toHaveCount(2);
 
-  await page.getByTestId("norm").nth(1).getByRole("button", { name: "N2" }).click();
+  await page.getByTestId("norm").nth(1).getByRole("button", { name: "N2", exact: true }).click();
   const marked = page.locator(".slot.active");
   await expect(marked.first()).toContainText("동의를");
   expect((await marked.allTextContents()).join("")).toBe("동의를 받을 때에는 다음 각 호의 사항을 정보주체에게 알려야 한다");

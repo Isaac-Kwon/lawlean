@@ -34,6 +34,7 @@
         {#if items[i + 1]}<a href={conflictHref(items[i + 1]!.id)}>{items[i + 1]!.id} →</a>{/if}
       </p>
       <h1>{c.id}</h1>
+      <p class="muted small">{t("Candidates come from rules. A model verdict, where a field shows one, does not record its model here.")}</p>
       <table data-testid="conflict">
         <tbody>
           {#each FIELDS as [key, name] (key)}

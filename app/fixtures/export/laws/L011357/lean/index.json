@@ -2,6 +2,9 @@
  "decls": [
   {
    "article": "L011357.A15",
+   "fixes": {
+    "example_repair": 1
+   },
    "human": {
     "end": 13,
     "file": "laws/L011357/lean/human.lean",

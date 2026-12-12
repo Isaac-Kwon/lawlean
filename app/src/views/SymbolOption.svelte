@@ -1,7 +1,9 @@
 <script lang="ts">
   import type { LawSummary, WordUsages } from "../data/contract";
   import type { Source } from "../data/source";
+  import { symbolOrigin, trace } from "../data/provenance";
   import { lawOf, unitLabel } from "../data/uid";
+  import Prov from "../lib/Prov.svelte";
   import { t } from "../lib/i18n.svelte";
   import { unitHref } from "../lib/router.svelte";
   import UseLean from "./UseLean.svelte";
@@ -19,6 +21,12 @@
       article,
       owners: [...new Set(symbol.uses.filter((u) => u.article === article).map((u) => u.owner))],
     })));
+  const made = $derived.by(async () => {
+    const [entry, prov, record] = await Promise.all([
+      source.symbolEntry(symbol.group, symbol.name), source.provenance(), source.norms(symbol.src),
+    ]);
+    return entry && { entry, record, origin: symbolOrigin(entry, record, prov) };
+  });
   // The definition text and the Lean identifier live with the articles, so they are read from the first use.
   const detail = $derived.by(async () => {
     const first = symbol.uses[0]?.article;
@@ -35,6 +43,10 @@
   <h3>
     <code>{symbol.name}</code>/{symbol.arity} <span class="badge">{symbol.kind}</span>
     <span class="muted small">{title(symbol.group)} · <a href={unitHref(symbol.src)}>{unitLabel(symbol.src)}</a></span>
+    {#await made then m}
+      {#if m}<Prov origin={m.origin} title="{t('Symbol')} {symbol.name}"
+        trace={() => trace(source, { type: "symbol", symbol: m.entry, record: m.record })} />{/if}
+    {/await}
   </h3>
   {#await detail then d}
     {#if d.ident}<p>Lean <code>{d.ident}</code></p>{/if}

@@ -1,7 +1,9 @@
 <script lang="ts">
   import type { LawSummary, TermSummary } from "../data/contract";
   import type { Source } from "../data/source";
+  import { RULE, trace, UNKNOWN } from "../data/provenance";
   import { lawOf, unitLabel } from "../data/uid";
+  import Prov from "../lib/Prov.svelte";
   import Async from "../lib/Async.svelte";
   import { t } from "../lib/i18n.svelte";
   import { unitHref } from "../lib/router.svelte";
@@ -9,6 +11,7 @@
   let { source, term, laws }: { source: Source; term: TermSummary; laws: Map<string, LawSummary> } = $props();
   let open = $state(false);
   const title = (law: string) => laws.get(law)?.title ?? law;
+  const found = $derived(source.provenance().then((p) => (p ? RULE : UNKNOWN)));
 </script>
 
 <article data-testid="term">
@@ -18,6 +21,7 @@
       {title(term.law_uid)} · {t("Defined in")} <a href={unitHref(term.defined_in)}>{unitLabel(term.defined_in)}</a>
       · {t("Uses")} {term.n_uses}
     </span>
+    {#await found then o}<Prov origin={o} title="{t('Defined term')} {term.term}" trace={() => trace(source, { type: "term", term })} />{/await}
   </h3>
   <button aria-expanded={open} onclick={() => (open = !open)}>{t("Used in")}</button>
   {#if open}

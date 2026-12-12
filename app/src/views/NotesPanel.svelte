@@ -16,7 +16,8 @@
   const data = $derived(load(scope));
 </script>
 
-<p class="muted small">{t("From local runs. These are review candidates, not established errors.")}</p>
+<p class="muted small">{t("From local runs. These are review candidates, not established errors.")}
+  {t("They come from rule analyses; a model verdict, where a column shows one, does not record its model here.")}</p>
 {#await data}
   <p class="muted" role="status">{t("Loading…")}</p>
 {:then sources}

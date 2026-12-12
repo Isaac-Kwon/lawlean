@@ -3,7 +3,7 @@ import {
   DataSourceError,
   type Article, type ArticleLean, type ArticleNorms, type DatasetInfo, type Division, type LawFilter,
   type LawSummary, type LawTree, type LeanVariant, type LoadProgress, type Page, type Ref, type StaticDataSource,
-  type StatsQuery, type StatsResult, type DataReader,
+  type StatsQuery, type StatsResult, type DataReader, type LawFacts, type Lineage, type Provenance, type RuleRecord,
   type SymbolInfo, type SymbolSummary, type TermSummary, type TermUsages, type TextStatus, type Unit, type UnitKind,
   type WordUsages,
 } from "./contract";
@@ -41,6 +41,8 @@ const KINDS: Record<string, UnitKind> = { A: "article", P: "paragraph", I: "item
 
 interface ExportJson extends DatasetInfo {
   indexes: Record<"laws" | "terms" | "term_uses" | "symbols" | "symbol_uses" | "edges_summary", string[]>;
+  /** Path of provenance.json; absent in data sets without provenance. */
+  provenance?: string;
 }
 
 type FileKey =
@@ -48,7 +50,7 @@ type FileKey =
   | "lean_pure" | "lean_human" | "lean_conversion" | "lean_index";
 
 /** Absent or empty when the export has nothing of that kind (export.md §1). */
-type ExtraKey = "clauses" | "notes" | "findings";
+type ExtraKey = "clauses" | "notes" | "findings" | "lineage" | "rules";
 
 interface Meta {
   law_uid: string;
@@ -56,10 +58,12 @@ interface Meta {
   source: Source;
   files: Record<FileKey, string[]> & Partial<Record<ExtraKey, string[]>>;
   counts?: Record<string, number>;
+  mst?: number | null;
+  lean_check?: { status: string; errors: number };
 }
 
 interface LeanIndex {
-  decls: ({ name: string; article: string; norm_id?: string } & Record<LeanVariant, { file: string; start: number; end: number }>)[];
+  decls: ({ name: string; article: string; norm_id?: string; fixes?: Record<string, number> } & Record<LeanVariant, { file: string; start: number; end: number }>)[];
 }
 
 interface Conversion {
@@ -323,7 +327,7 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
       const { file, start, end } = d[variant];
       const lines = (await this.text(file)).split("\n");
       return {
-        name: d.name, article: d.article, norm_id: d.norm_id, file, startLine: start, endLine: end,
+        name: d.name, article: d.article, norm_id: d.norm_id, fixes: d.fixes, file, startLine: start, endLine: end,
         code: lines.slice(start - 1, end).join("\n"),
       };
     }));
@@ -385,6 +389,56 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
       return [...out.values()].sort((a, b) => b.total - a.total || (a.law < b.law ? -1 : 1));
     };
     return { cites: side("src_law", "dst_law"), citedBy: side("dst_law", "src_law") };
+  }
+
+  // ---- provenance (export.md §8) --------------------------------------------------------------------------
+
+  async provenance(): Promise<Provenance | null> {
+    const path = (await this.exportJson()).provenance;
+    if (!path) return null;
+    const doc = await this.json<Provenance>(path);
+    return doc.schema === "lawlean.provenance/v1" ? doc : null;
+  }
+
+  async lineage(article: string): Promise<Lineage | null> {
+    const id = articleOf(article);
+    const paths = id ? (await this.meta(lawOf(id)))?.files.lineage : undefined;
+    if (!id || !paths?.length) return null;
+    return (await this.jsonl<Lineage>(paths)).find((l) => l.article === id) ?? null;
+  }
+
+  async ruleRecords(article: string): Promise<RuleRecord[] | null> {
+    const id = articleOf(article);
+    const paths = id ? (await this.meta(lawOf(id)))?.files.rules : undefined;
+    if (!id || !paths?.length) return null;
+    return (await this.jsonl<RuleRecord>(paths)).filter((r) => within(r.unit, id));
+  }
+
+  async lawFacts(law: string): Promise<LawFacts | null> {
+    const meta = await this.meta(law);
+    if (!meta) return null;
+    return { mst: meta.mst ?? null, source: meta.source, sym_group: meta.sym_group, lean_check: meta.lean_check ?? null };
+  }
+
+  async symbolEntry(group: string, name: string): Promise<SymbolInfo | null> {
+    const paths = (await this.meta(group))?.files.vocab;
+    if (!paths?.length) return null;
+    const hit = (await this.jsonl<Omit<SymbolInfo, "group">>(paths)).find((v) => v.name === name);
+    return hit ? { ...hit, group } : null;
+  }
+
+  /** Everything the data set says about one law, for the count of parts by origin. */
+  async lawParts(law: string) {
+    const meta = await this.meta(law);
+    const read = <T,>(paths: string[] | undefined) => (paths?.length ? this.jsonl<T>(paths) : Promise.resolve([] as T[]));
+    const [refs, sym, vocab, clauses, notes, findings, rules, lean] = await Promise.all([
+      read<RefRecord>(meta?.files.refs_out), read<Omit<ArticleNorms, "vocab">>(meta?.files.sym),
+      read<Omit<SymbolInfo, "group">>(meta?.files.vocab), read<ClauseRecord>(meta?.files.clauses),
+      read<LawRecord>(meta?.files.notes), read<LawRecord>(meta?.files.findings), read<RuleRecord>(meta?.files.rules),
+      meta?.files.lean_index[0] ? this.json<LeanIndex>(meta.files.lean_index[0]) : Promise.resolve({ decls: [] }),
+    ]);
+    // Lean files belong to the symbol group; only the declarations of this law's articles are its own.
+    return { refs, sym, vocab, clauses, notes, findings, rules, decls: lean.decls.filter((d) => lawOf(d.article) === law) };
   }
 
   // ---- terms and symbols ----------------------------------------------------------------------------------

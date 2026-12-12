@@ -86,3 +86,16 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   .columns > aside { order: 1; border-left: 0; border-top: 1px solid var(--border); }
   .page { padding: var(--sp-3); }
 }
+
+/* Origin labels (lib/Prov.svelte). The text says the origin; the border style repeats it without colour. */
+.prov {
+  display: inline-block; padding: 0 var(--sp-1); border: 1px solid var(--muted); border-radius: var(--radius);
+  background: transparent; color: var(--muted); font-size: 11px; font-weight: 400; line-height: 15px;
+  text-align: left; white-space: normal; overflow-wrap: anywhere; vertical-align: middle;
+}
+button.prov { min-height: 0; cursor: pointer; }
+button.prov:hover { color: var(--text); border-color: var(--text); }
+.prov.model { border-style: double; border-width: 3px; line-height: 13px; }
+.prov.api { border-width: 1px 1px 1px 4px; }
+.prov.browser { border-style: dotted; }
+.prov.unknown, .prov.file { border-style: dashed; }

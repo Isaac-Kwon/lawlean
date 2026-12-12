@@ -6,6 +6,7 @@
   import { lawHref, unitHref, wordHref } from "../lib/router.svelte";
   import TextNotice from "../lib/TextNotice.svelte";
   import Tree from "../lib/Tree.svelte";
+  import LawOrigins from "./LawOrigins.svelte";
   import NotesPanel from "./NotesPanel.svelte";
   import PublishedRecords from "./PublishedRecords.svelte";
   import Relations from "./Relations.svelte";
@@ -66,6 +67,7 @@
               {/each}
             </ul>
           {/await}
+          <LawOrigins {source} law={meta.law_uid} />
           <h3>{t("Notes and review candidates")}</h3>
           <PublishedRecords {source} scope={meta.law_uid} />
           {#if source.canRun}
