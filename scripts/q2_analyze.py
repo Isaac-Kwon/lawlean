@@ -47,7 +47,9 @@ def main() -> None:
     def go(stage, inputs, fn):
         with stage_run(ws, stage, params, inputs, pins) as sr:
             res = fn(sr)
-            sr.counts = {k: int(v) for k, v in res["counts"].items()}
+            # manifest counts take fixed keys only: the headline numbers are an output file
+            sr.output("stats.json", "analysis").write_text(
+                json.dumps(res["counts"], ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
         print(json.dumps({"run": str(sr.dir), **res["counts"]}, ensure_ascii=False), flush=True)
 
     if "closure" in tasks:     # first, before the large tables are in memory
