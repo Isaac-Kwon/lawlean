@@ -1,4 +1,5 @@
 """Shapes found when compiling a whole batch run: each must give Lean that compiles."""
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -6,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from lawlean.leangen import mutants as M
-from lawlean.lean.symir import SymError, to_lean
+from lawlean.lean.symir import MODALITIES, SymError, to_lean
 
 ROOT = Path(__file__).resolve().parents[2]
 LAW = "L999999"
@@ -36,7 +37,7 @@ def lean(d):
 
 def test_variable_w_and_hangul_variables():
     text, _ = lean(doc([voc("업무", 2)], [norm("A1.N1", ["x", "w"], "∃ 사실 fun. 업무(w, 사실) ∧ 업무(x, fun)")]))
-    assert "fun w (x, w') =>" in text and "(∃ «사실» «fun» : Entity" in text and "«업무» w w' «사실»" in text
+    assert "fun w (x, w') =>" in text and "(∃ «사실'» «fun» : Entity" in text and "«업무» w w' «사실'»" in text
 
 
 def test_norm_without_variables():
@@ -81,9 +82,27 @@ def test_measure_cap_arity_and_run_of_quantifiers():
     assert "(∃ f : Entity, (∃ z : Entity," in text and "«벌금액/1» : World → Entity → Nat" in text
 
 
+def test_modalities_are_those_of_the_lean_type():
+    core = (ROOT / "lean" / "Lawlean" / "Core.lean").read_text(encoding="utf-8")
+    block = core.split("inductive Modality where")[1].split("deriving")[0]
+    assert set(re.findall(r"^\s*\| (\w+)", block, re.M)) == MODALITIES
+
+
+def test_predicate_named_like_an_item_and_self_reference_through_a_constant():
+    text, st = lean(doc([voc("N1", 1), voc("계획", 1, "def", params=["x"], **{"def": "종류(x, 계획)"}), voc("종류", 2)],
+                        [norm("A1.N1", ["x"], "¬ N1(x)"), norm("A1.N2", ["x"], "@breach[A9.N1](x) ∧ 계획(x)"),
+                         norm("A1.N3", ["x", "y"], "@breach[A9.N1](x, y)")]))
+    assert "(«x'» w x)" in lean(doc([voc("x", 1)], [norm("A1.N1", ["x"], "x(x)")]))[0]
+    assert "(«자산» w «자산'»)" in lean(doc([voc("자산", 1)], [norm("A1.N1", ["자산"], "자산(자산)")]))[0]
+    assert "(«N1'» w x)" in text and "opaque «N1'»" in text and "opaque «계획»" in text and st["autofix"]["def_degraded"] == 1
+    assert "«미형식화.breach.A9_N1»" in text and "«미형식화.breach.A9_N1/2»" in text
+
+
 SHAPES = doc([voc("자", 1), voc("벌금액", 2, "measure"), voc("지체없이", 1, "timely", phrase="지체 없이"),
-              voc("계획", 1, "def", params=["x"], **{"def": "계획(x)"})],
-             [norm("A1.N1", ["x", "w"], "∃ 사실. 자(사실) ∧ 계획(w) ∧ 지체없이(x, w, 사실)"), norm("A1.N2", [], "⊤"),
+              voc("계획", 1, "def", params=["x"], **{"def": "계획(x)"}), voc("N2", 1),
+              voc("방침", 1, "def", params=["x"], **{"def": "종류(x, 방침)"}), voc("종류", 2)],
+             [norm("A1.N1", ["x", "w"], "∃ 사실. 자(사실) ∧ 계획(w) ∧ 지체없이(x, w, 사실)"), norm("A1.N2", [], "⊤"), norm("A1.N5", ["x", "방침"], "방침(방침) ∧ 자(방침)"),
+              norm("A1.N4", ["x", "y"], "¬ N2(x) ∧ 방침(x) ∧ @breach[A9.N1](x) ∧ @breach[A9.N1](x, y)", kind="declaration"),
               norm("A1.N3", ["x"], "⊤", kind="may"), norm("A1.P2.단서", ["x"], "⊤", kind="permission")],
              [sanction("A1.N1", cap=[{"when": "⊤", "ratio": [2, 1], "of": "벌금액"}], trigger="@breach[A1.N3](x)")])
 
