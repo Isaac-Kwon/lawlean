@@ -5,12 +5,14 @@ on:
     branches: [main]
     paths:
       - "website/**"
-      - "lean/Lawlean/**"
-      - "prompts/**"
+      - "docs/contracts/**"
+      - "docs/pipeline-manual.md"
       - ".github/workflows/docs.yml"
   pull_request:
     paths:
       - "website/**"
+      - "docs/contracts/**"
+      - "docs/pipeline-manual.md"
   workflow_dispatch:
 
 permissions:

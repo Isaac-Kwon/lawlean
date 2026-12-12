@@ -1,98 +1,72 @@
-# Getting started
+# Install and quickstart
 
 ## Requirements
 
-- Python 3.10+, `pip install -r requirements.txt` (only PyYAML; the LLM client uses the standard library)
-- Source data: the legalize-kr repository
-- (Stage 4) An Ollama server. If it is remote, `:11434` must be reachable, for example over Tailscale.
-- (Stage 5) Lean 4 and `lake` (install with [elan](https://github.com/leanprover/elan))
+- Python 3.11 or newer and git.
+- Optional: Lean 4 through [elan](https://github.com/leanprover/elan) for the Lean steps (version pinned in `lean/lean-toolchain`; build with `cd lean && lake build`).
+- Optional: an LLM backend for the LLM stages, and Node.js for the [desktop app](gui.md).
+
+## Install
+
+A **workspace** is the folder that holds the checkout, the corpora (`data/`) and the outputs (`out/`).
 
 ```bash
-git clone https://github.com/Isaac-Kwon/lawlean && cd lawlean
-pip install -r requirements.txt
-git clone --depth 1 https://github.com/legalize-kr/legalize-kr data/legalize-kr
+mkdir workspace && cd workspace
+git clone https://github.com/Isaac-Kwon/lawlean
+cd lawlean
+python -m venv .venv
+source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
+pip install -e .
+cd ..
 ```
 
-## Everything at once (unattended) {#run-all}
+Install in editable mode (`-e`): scripts, prompts, schemas and `corpus.lock.json` are read from the checkout. Extras: `pip install -e ".[llm]"` (Anthropic client), `".[progress]"` (progress bars), `".[dev]"` (tests). On Windows set `$env:PYTHONUTF8 = "1"`, otherwise Korean text can crash the console.
+
+## Get the data
+
+Results are tied to fixed corpus commits, listed in `lawlean/corpus.lock.json`. A stage refuses to run on another commit.
 
 ```bash
-git clone https://github.com/Isaac-Kwon/lawlean && cd lawlean
-pip install -r requirements.txt tqdm
-export OLLAMA_HOST=http://<tailscale-ip>:11434 LAWLEAN_MODEL=qwen4:latest WORKERS=4
-tmux new -s lawlean 'scripts/run_all.sh data out'     # or: nohup scripts/run_all.sh data out >/dev/null 2>&1 &
+git init data/legalize-kr
+git -C data/legalize-kr config core.longpaths true      # needed on Windows
+git -C data/legalize-kr fetch --depth 1 https://github.com/legalize-kr/legalize-kr 430ea6e88c58155121b8e0ea48b900a0a425aac3
+git -C data/legalize-kr checkout --detach FETCH_HEAD
+python lawlean/scripts/dev/check_pins.py --data data
 ```
 
-`run_all.sh` clones the four source repositories (plus a bare full-history clone of legalize-kr), then runs 18 stages in order: the rule-based stages 01 → 03f, conflict collection (06), the visualizations, and the LLM batches (including conflict review and the conflict report). If it stops, run the same command again: finished rule stages are marked in `out/.done/`, and LLM results already in the jsonl files are skipped.
+For administrative rules and ordinances, fetch `admrule-kr` and `ordinance-kr` the same way (URLs and commits are in the lock file). The check reports every corpus in the lock file, including those you did not fetch.
 
-| Variable | Meaning |
-|---|---|
-| `OLLAMA_HOST`, `LAWLEAN_MODEL` | LLM server and model (required for the LLM stages) |
-| `WORKERS=4` | concurrent requests (match the server's parallel slots) |
-| `SHARD=0/1` | with several servers: `0/2`, `1/2` … |
-| `SKIP_LLM=1` | rule-based stages only |
-| `REDO=1` | redo rule stages from scratch (ignore `out/.done`) |
-| `UPDATE=1` | `git pull` the source repositories |
-| `LAWLEAN_VERBOSE=1` | 0 quiet / 1 progress bar / 2 per document / 3 per resolution / 4 everything |
+## First runs (no LLM)
 
-- Logs: `out/logs/run_all_*.log`. LLM progress: `out/llm/<task>/_progress.json`.
-- Disk about 30 GB (sources 7 GB + outputs 17 GB+), 16 GB+ RAM recommended. The rule stages take a few hours; the LLM stages days to weeks depending on the server (see [LLM speed & accuracy](pipeline/bench.md)).
-- Lean compilation (stage 5) runs separately on a machine with Lean installed.
-- `scripts/run_rules.sh DATA OUT` runs only the rule stages; `scripts/run_llm_all.sh OUT [SHARD]` only the LLM batches.
-
-The sections below run single stages by hand.
-
-## Rule-based stages (1–3): about 2 minutes, no LLM
+From the workspace folder, with the virtual environment active:
 
 ```bash
-python scripts/01_enumerate.py   --repo data/legalize-kr --out out   # enumerate laws and provisions (~1 min)
-python scripts/02_build_graph.py --out out                           # reference & defined-term graph (~1 min)
-python scripts/03_analyses.py    --out out                           # consistency analyses → out/analysis/summary.md
+lawlean-cli config                                    # workspace, data and out directories in use
+lawlean-cli run 01_enumerate --set only=개인정보보호법      # one law; drop --set for every statute
+lawlean-cli run 02a_alias_table
+lawlean-cli run 02_build_graph
+lawlean-cli run 03_analyses
+lawlean-cli runs ls
 ```
 
-To look at a few laws only, pass directory names under `kr/` with `--only` (repeatable).
+Each command prints its run id. Outputs are in `out/runs/<run_id>/`; see [run manifest](protocols/run.md).
+
+## Look at the results
 
 ```bash
-python scripts/01_enumerate.py --repo data/legalize-kr --out out_pipa --only 개인정보보호법
+lawlean-cli index build                               # out/index/lawlean.duckdb
+lawlean-cli search --include 동의 --limit 3
+lawlean-cli query "select count(*) from laws"
+lawlean-cli closure 개인정보처리자 --depth 1
 ```
 
-## LLM stage (4)
+## Next
 
-```bash
-export OLLAMA_HOST=http://<tailscale-host>:11434
-export LAWLEAN_MODEL=qwen4:latest
+- [Command line](cli.md): every command
+- [Daemon and jobs](daemon.md), [Terminal UI](tui.md): queue many jobs and watch them
+- [Pipeline stages](stages.md): all scripts, including the LLM stages
 
-python scripts/04_llm_batch.py --out out --ping                                     # check connection and models
-python scripts/04_llm_batch.py --out out --task ir --law 개인정보보호법 --dry-run    # save prompts only
-python scripts/04_llm_batch.py --out out --task classify --law 개인정보보호법 --workers 4
-python scripts/04_llm_batch.py --out out --task ir   --law L011357 --articles A2,A15
-python scripts/04_llm_batch.py --out out --task lean --law L011357
-```
-
-`--law` accepts a law uid (`L011357`), a `kr/` directory name, or the law's title. Results are appended to one jsonl per law, and items that already succeeded are skipped on re-runs.
-
-## Lean stage (5)
-
-```bash
-cd lean && lake build && cd ..                                   # check Core.lean first
-python scripts/05_lean_check.py --out out --lean-root lean --law L011357
-```
-
-## Tests
-
-```bash
-python tests/test_refs.py
-```
-
-## Viewer
-
-```bash
-python viewer/indexer/build_index.py --out out
-cd viewer/app && npm install && npm start -- --db ../../out/viewer.sqlite
-```
-
-See [Viewer & visualization](viewer.md).
-
-## Previewing this site locally
+## Preview this site
 
 ```bash
 pip install -r website/requirements.txt
