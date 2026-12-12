@@ -490,6 +490,14 @@ export interface Lineage {
   [fact: string]: unknown;
 }
 
+export interface LawFacts {
+  mst: number | null;
+  source: { corpus: string; file: string };
+  sym_group: LawUid | null;
+  /** Compile result of the sym run's group file, not of the exported one. */
+  lean_check: { status: string; errors: number } | null;
+}
+
 export interface RuleRecord {
   type: string;
   rule: string | null;
@@ -512,6 +520,8 @@ export interface DataReader {
   lineage(article: Uid): Promise<Lineage | null>;
   /** Rule-made records of the units inside the article; null when the data set has none for the law. */
   ruleRecords(article: Uid): Promise<RuleRecord[] | null>;
+  lawFacts(law: LawUid): Promise<LawFacts | null>;
+  symbolEntry(group: LawUid, name: string): Promise<SymbolInfo | null>;
   findTerms(query: string, options?: { law?: LawUid; limit?: number }): Promise<TermSummary[]>;
   termUsages(termId: string): Promise<TermUsages | null>;
   wordUsages(word: string): Promise<WordUsages>;
