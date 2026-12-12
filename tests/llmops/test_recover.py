@@ -4,11 +4,16 @@ import json
 import os
 import subprocess
 import sys
+import threading
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from lawlean.llm.claude import Claude  # noqa: E402
 from lawlean.llmops import recover, runs  # noqa: E402
+from lawlean.platform import interrupt  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("batch_recover", ROOT / "scripts" / "batch_recover.py")
 cli = importlib.util.module_from_spec(spec)
@@ -41,14 +46,14 @@ def test_fetch_all_second_run_downloads_nothing(tmp_path, monkeypatch):
     fake = FakeClient([batch(1), batch(2), batch(3, "in_progress"), batch(4, archived="2026-12-11T00:00:00Z")])
     got = []
 
-    def download(bid, path):
+    def download(bid, path, tick=None):
         got.append(bid)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("{}\n", encoding="utf-8")
 
     monkeypatch.setattr(cli, "api", lambda: type("C", (), {"client": fake, "download": staticmethod(download)})())
     cli.main(["fetch-all", "--runs", str(tmp_path)])
-    assert got == ["msgbatch_1", "msgbatch_2"]
+    assert sorted(got) == ["msgbatch_1", "msgbatch_2"]
     cli.main(["fetch-all", "--runs", str(tmp_path)])
     assert len(got) == 2
     (rd,) = tmp_path.iterdir()
@@ -56,6 +61,74 @@ def test_fetch_all_second_run_downloads_nothing(tmp_path, monkeypatch):
     m = json.loads((rd / "manifest.json").read_text(encoding="utf-8"))
     assert m["stage"] == "batch-recover" and len(m["outputs"]) == 3
     assert m["params"]["stats"]["downloaded"] == 0 and len(m["history"]) == 1
+
+
+def writes(bid, path, tick):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("{}\n", encoding="utf-8")
+    tick()
+
+
+def test_fetch_all_runs_in_parallel(tmp_path):
+    meet = threading.Barrier(3, timeout=20)        # only passes if three downloads are in flight at once
+
+    def download(bid, path, tick):
+        meet.wait()
+        writes(bid, path, tick)
+
+    stats = recover.fetch_all(FakeClient([batch(i) for i in range(3)]), download, tmp_path, workers=3, retries=0)
+    assert stats["downloaded"] == 3 and stats["failed"] == 0
+
+
+def test_fetch_all_failure_retry_and_resume(tmp_path, monkeypatch):
+    fake = FakeClient([batch(1), batch(2), batch(3)])
+    calls, broken = [], {"msgbatch_2"}
+
+    def download(bid, path, tick):
+        calls.append(bid)
+        if bid in broken:
+            raise OSError("boom")
+        writes(bid, path, tick)
+
+    monkeypatch.setattr(cli, "api", lambda: type("C", (), {"client": fake, "download": staticmethod(download)})())
+    orig = recover.fetch_all
+    monkeypatch.setattr(recover, "fetch_all", lambda *a, **k: orig(*a, **k, backoff=0))
+    with pytest.raises(SystemExit) as e:
+        cli.main(["fetch-all", "--runs", str(tmp_path), "--workers", "2"])
+    assert e.value.code == 1 and calls.count("msgbatch_2") == 4
+    (rd,) = tmp_path.iterdir()
+    assert sorted(p.name for p in (rd / "batches").iterdir()) == ["msgbatch_1.jsonl", "msgbatch_3.jsonl"]
+    assert json.loads((rd / "manifest.json").read_text(encoding="utf-8"))["status"] == "failed"
+    calls.clear()
+    broken.clear()
+    cli.main(["fetch-all", "--runs", str(tmp_path)])
+    assert calls == ["msgbatch_2"]
+    assert json.loads((rd / "manifest.json").read_text(encoding="utf-8"))["status"] == "ok"
+
+
+def test_fetch_all_stop_starts_nothing_new(tmp_path):
+    intr = interrupt.Interrupt()
+
+    def download(bid, path, tick):
+        intr.stop.set()
+        writes(bid, path, tick)
+
+    stats = recover.fetch_all(FakeClient([batch(i) for i in range(4)]), download, tmp_path, workers=1, intr=intr)
+    assert stats["downloaded"] + stats["cancelled"] == 4 and stats["cancelled"] >= 3
+
+
+def test_download_leaves_no_partial_file(tmp_path):
+    def results(bid):
+        yield type("R", (), {"to_dict": lambda s: {"custom_id": "a"}})()
+        raise ConnectionError("cut")
+
+    c = Claude.__new__(Claude)
+    c.client = type("C", (), {})()
+    c.client.messages = type("M", (), {})()
+    c.client.messages.batches = type("B", (), {"results": staticmethod(results)})()
+    with pytest.raises(ConnectionError):
+        c.download("msgbatch_1", tmp_path / "x.jsonl")
+    assert list(tmp_path.iterdir()) == []
 
 
 # ---------------------------------------------------------------- mapping

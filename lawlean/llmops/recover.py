@@ -16,12 +16,15 @@ import importlib.util
 import json
 import re
 import shutil
+import threading
 from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from lawlean.llm.claude import results_from_file
 from lawlean.llmops.runs import ROOT
+from lawlean.platform import interrupt, log
 
 RESULT_DAYS = 29        # results stay downloadable this long after a batch was created
 CID = re.compile(r"^r(\d+)_(\d+)$")
@@ -52,11 +55,13 @@ def describe(batch: dict) -> dict:
             "archived": bool(batch.get("archived_at"))}
 
 
-def list_batches(client, since: str = "") -> list[dict]:
+def list_batches(client, since: str = "", tick=None) -> list[dict]:
     """client: an anthropic.Anthropic (iterating the page object follows all pages). since: ISO date/time."""
     lo = _time(since) if since else None
     out = []
     for b in client.messages.batches.list(limit=100):
+        if tick:
+            tick()
         d = describe(b if isinstance(b, dict) else b.to_dict(mode="json"))
         if lo and _time(d["created_at"]) < lo:
             continue
@@ -64,10 +69,37 @@ def list_batches(client, since: str = "") -> list[dict]:
     return sorted(out, key=lambda d: d["created_at"])
 
 
-def fetch_all(client, download, rd: Path, since: str = "", say=print) -> dict:
-    """download(batch_id, path) writes the raw result lines. Existing files are kept."""
-    stats = {"downloaded": 0, "present": 0, "not_ended": 0, "gone": 0, "failed": 0}
-    batches = list_batches(client, since)
+class _Cancelled(Exception):
+    pass
+
+
+def _permanent(e: Exception) -> bool:
+    """A client error that another try will not fix (408/409/429 are transient)."""
+    code = getattr(e, "status_code", None)
+    return isinstance(code, int) and 400 <= code < 500 and code not in (408, 409, 429)
+
+
+def _write_atomic(p: Path, text: str) -> None:
+    tmp = p.with_name(p.name + ".part")
+    tmp.write_text(text, encoding="utf-8")
+    tmp.replace(p)
+
+
+def fetch_all(client, download, rd: Path, since: str = "", say=print, workers: int = 4, intr=None,
+              retries: int = 3, backoff: float = 2.0, on_start=None) -> dict:
+    """download(batch_id, path, tick) writes the raw result lines, atomically, calling tick() per result.
+    Existing files are kept. Downloads run in `workers` threads. intr (platform.interrupt.Interrupt): after the
+    1st Ctrl-C no new download starts, after the 2nd the running ones are aborted."""
+    intr = intr or interrupt.Interrupt()
+    stats = {"downloaded": 0, "present": 0, "not_ended": 0, "gone": 0, "failed": 0, "cancelled": 0}
+    listing = log.Bar(None, "listing batches", "batch")
+    try:
+        batches = list_batches(client, since, tick=lambda: listing.update(1))
+    finally:
+        listing.close()
+    rd.mkdir(parents=True, exist_ok=True)
+    _write_atomic(rd / "batches.json", json.dumps(batches, ensure_ascii=False, indent=1))
+    todo = []
     for d in batches:
         p = rd / "batches" / f"{d['id']}.jsonl"
         if p.exists():
@@ -79,15 +111,67 @@ def fetch_all(client, download, rd: Path, since: str = "", say=print) -> dict:
             stats["gone"] += 1
             say(f"{d['id']}: results expired")
         else:
+            todo.append((d, p))
+    if not todo:
+        return stats
+    if on_start:
+        on_start()
+
+    total = sum(sum(v or 0 for v in d["request_counts"].values()) for d, _ in todo)
+    done_bar = log.Bar(len(todo), "batches", "batch")
+    results_bar = log.Bar(total or None, "results", "res")
+    lock = threading.Lock()
+
+    def one(bid: str, p: Path) -> None:
+        for attempt in range(retries + 1):
+            got = 0
+
+            def tick() -> None:
+                nonlocal got
+                if intr.abandon.is_set():
+                    raise _Cancelled
+                got += 1
+                with lock:
+                    results_bar.update(1)
+
+            if intr.stop.is_set():
+                raise _Cancelled
             try:
-                download(d["id"], p)
+                download(bid, p, tick)
+                return
+            except _Cancelled:
+                raise
+            except Exception as e:  # noqa: BLE001
+                with lock:
+                    results_bar.update(-got)
+                if attempt == retries or _permanent(e):
+                    raise
+                say(f"{bid}: {e} — retry {attempt + 1}/{retries}")
+                if intr.stop.wait(backoff * 2 ** attempt):
+                    raise _Cancelled from None
+
+    ex = ThreadPoolExecutor(max_workers=max(1, workers))
+    finished = 0
+    try:
+        futs = {ex.submit(one, d["id"], p): (d["id"], p) for d, p in todo}
+        for f in interrupt.completed(futs, intr):
+            bid, p = futs[f]
+            try:
+                f.result()
                 stats["downloaded"] += 1
-                say(f"{d['id']}: → {p}")
+                say(f"{bid}: → {p}")
+            except _Cancelled:
+                continue
             except Exception as e:  # noqa: BLE001 — one batch never stops the others
                 stats["failed"] += 1
-                say(f"{d['id']}: failed {e}")
-    rd.mkdir(parents=True, exist_ok=True)
-    (rd / "batches.json").write_text(json.dumps(batches, ensure_ascii=False, indent=1), encoding="utf-8")
+                say(f"{bid}: failed {e}")
+            finished += 1
+            done_bar.update(1)
+    finally:
+        interrupt.shutdown(ex, intr)
+        results_bar.close()
+        done_bar.close()
+    stats["cancelled"] = len(todo) - finished
     return stats
 
 

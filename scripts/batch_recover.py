@@ -3,10 +3,12 @@
 ANTHROPIC_API_KEY. Results can be downloaded for 29 days after a batch was created.
 
   python scripts/batch_recover.py list [--since 2026-12-09] [--json]
-  python scripts/batch_recover.py fetch-all [--since …]          # → out/runs/<id>-batch-recover-xxxx/batches/
+  python scripts/batch_recover.py fetch-all [--since …] [--workers N]   # → out/runs/<id>-batch-recover-xxxx/batches/
   python scripts/batch_recover.py plan --out PIPELINE_OUT         # regenerate the plans only (no key)
   python scripts/batch_recover.py map --out PIPELINE_OUT [--recheck]   # custom_id → article (no key)
 
+fetch-all downloads N batches at a time (default 4). Ctrl-C: 1st = start no new download, 2nd = abort the running
+ones; rerun to resume. It exits 1 if a batch failed, 130 if interrupted.
 fetch-all and map work on the newest *-batch-recover run unless --run-dir or --new says otherwise.
 map writes <run>/recover_report.md and <run>/sym_run/<name>/ (plan.tsv, answers.jsonl, batch_state.json,
 batches/); --recheck then validates each with 13_sym_run.py --recheck. --config FILE replaces the default run
@@ -18,13 +20,16 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import signal
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from lawlean.llmops import recover, runs  # noqa: E402
+from lawlean.platform import interrupt, log  # noqa: E402
 
 STAGE = "batch-recover"
 
@@ -54,7 +59,11 @@ def check_pins(data: Path) -> None:
 
 
 def cmd_list(a) -> None:
-    rows = recover.list_batches(api().client, a.since)
+    bar = log.Bar(None, "listing batches", "batch")
+    try:
+        rows = recover.list_batches(api().client, a.since, tick=lambda: bar.update(1))
+    finally:
+        bar.close()
     if a.json:
         print(json.dumps(rows, ensure_ascii=False, indent=1))
         return
@@ -69,12 +78,29 @@ def cmd_list(a) -> None:
 def cmd_fetch(a) -> None:
     c = api()
     rd = run_dir(a)
-    stats = recover.fetch_all(c.client, c.download, rd, a.since)
+    intr = interrupt.Interrupt()
+    previous = signal.getsignal(signal.SIGINT)
+
+    def install() -> None:          # only once downloading starts: Ctrl-C while listing just raises
+        if threading.current_thread() is threading.main_thread():
+            signal.signal(signal.SIGINT, intr)
+
+    try:
+        stats = recover.fetch_all(c.client, c.download, rd, a.since, say=lambda m: log.say(1, m),
+                                  workers=a.workers, intr=intr, on_start=install)
+    finally:
+        if threading.current_thread() is threading.main_thread():
+            signal.signal(signal.SIGINT, previous)
     files = sorted((rd / "batches").glob("*.jsonl"))
-    runs.write_manifest(rd, STAGE, params={"command": "fetch-all", "since": a.since, "stats": stats},
+    status = "interrupted" if stats["cancelled"] else "failed" if stats["failed"] else "ok"
+    runs.write_manifest(rd, STAGE, params={"command": "fetch-all", "since": a.since, "workers": a.workers,
+                                           "stats": stats},
                         inputs=[{"source": "Anthropic Message Batches API"}], outputs=files + [rd / "batches.json"],
-                        status="failed" if stats["failed"] else "ok")
+                        status=status)
     print(f"{stats} → {rd}")
+    interrupt.exit_if_abandoned(intr)
+    if status != "ok":
+        sys.exit(130 if status == "interrupted" else 1)
 
 
 def inputs_of(out: Path) -> list[dict]:
@@ -152,6 +178,7 @@ def main(argv: list[str] | None = None) -> None:
     p.set_defaults(fn=cmd_list)
     p = sub.add_parser("fetch-all", parents=[common])
     p.add_argument("--since", default="")
+    p.add_argument("--workers", type=int, default=4, help="parallel downloads (default 4)")
     p.set_defaults(fn=cmd_fetch)
     sub.add_parser("plan", parents=[common, src]).set_defaults(fn=cmd_plan)
     p = sub.add_parser("map", parents=[common, src])
