@@ -1,0 +1,897 @@
+# 제4장 개인정보의 안전한 관리 (제29조–제34조의2). Format: pipa/README.md.
+chapter 4 개인정보의 안전한 관리
+
+# ================================================================ vocabulary added by this file
+# (words shared with 제3장 제3–5절 — 보호위원회, 제3자, 전문기관, 장/2, 조치함, 기술적, 관리적, 물리적, 안전성, 확보,
+#  거짓, 부정한, 변경, 고시, 인정, 감독, 우려, 위험요인, 분석, 개선사항, 도출, 유형 … — are declared in ch03b.pipa)
+rel 사업주/2 z is the owner of the business of controller x ("개인정보처리자의 사업주")
+noun 예산 a budget
+ot 총괄적/1 "총괄적인", "총괄해서" overall, in charge of the whole
+ot 실효성있게/1 "실효성 있게" effectively
+ot 충분한/1 "충분한" sufficient
+event 해제함 releasing someone from a designation (Base «해제» is a 민법 contract termination)
+noun 체계 a system, organisation (처리 체계)
+noun 불만 a complaint
+noun 고충 a grievance
+noun 내부통제시스템 an internal control system
+noun 협의회 a council (of officers)
+noun 사업 a business, project
+noun 공동 joint, shared among members
+noun 국내법인 a corporation established in Korea
+ot 지배적/1 "지배적인" dominant
+ot 충실히/1 "충실히" faithfully
+noun 물품 an article, goods
+noun 서류 a document (paper)
+rel 소재지/2 n is the location (address) of place s
+noun 전자우편주소 an e-mail address
+noun 인터넷접속정보파일 an internet access-information file (e.g. a cookie)
+noun 자동 done automatically
+ot 유리/2 "유리한" more favourable to y
+noun 통상적 done routinely
+noun 반복적 done repeatedly
+noun 외교 diplomacy, foreign affairs
+noun 교정처분 a correctional disposition
+noun 보안관찰처분 a security-surveillance disposition
+noun 출입국관리 immigration control
+noun 범칙행위 a tax or customs offence under investigation (범칙행위)
+ext 조세범처벌법/1 "조세범 처벌법" l is that Act
+ext 관세법/1 "관세법" l is that Act
+ext 행정절차법/1 "행정절차법" l is that Act
+event 분류 classifying (as secret)
+rel 유효기간/2 period t is the period of validity of c
+event 사후관리 follow-up management (of a certification)
+rel 미달/2 x falls short of standard s
+noun 심사원 an auditor (certification)
+noun 수 a number, a count
+event 첨부 attaching
+event 폐업 closing a business
+ot 부실하게/1 "부실하게" poorly, negligently
+ot 업무부적정/1 "그 업무를 적정하게 수행할 수 없다고 인정되는" unable to perform the task properly
+ot 적극적/1 "적극" actively
+noun 시점 a point in time
+noun 경위 the circumstances (how it happened)
+noun 계좌정보 bank account information
+noun 신용카드정보 credit card information
+noun 정보통신망 an information and communications network
+noun 공중 the public at large (公衆)
+event 노출 exposure (of data)
+event 차단 blocking
+deleg 대통령령안전조치/2 @A29 대통령령 "내부 관리계획 수립, 접속기록 보관 등 대통령령으로 정하는 바 (안전성 확보조치)" — x has taken them for i
+noun 내부관리계획 an internal management plan
+noun 접속기록 an access log
+deleg 대통령령방침사항/1 @A30.P1.I8 대통령령 "그 밖에 개인정보의 처리에 관하여 대통령령으로 정한 사항 (처리방침)"
+deleg 대통령령방침공개/1 @A30.P2 대통령령 "개인정보 처리방침의 공개 방법" — act p is such a method
+deleg 대통령령방침평가/1 @A30_2.P2 대통령령 "개인정보 처리방침의 평가 대상, 기준 및 절차 등" — act v conforms
+deleg 대통령령책임자면제/1 @A31.P1 대통령령 "종업원 수, 매출액 등이 대통령령으로 정하는 기준 (보호책임자 지정 예외)"
+deleg 대통령령책임자규율/1 @A31.P3 대통령령 "매출액, 개인정보의 보유 규모 등을 고려하여 대통령령으로 정하는 기준 (이사회 의결ㆍ신고)"
+deleg 대통령령책임자업무/1 @A31.P4.I9 대통령령 "그 밖에 개인정보의 적절한 처리 및 보호를 위하여 대통령령으로 정한 업무"
+deleg 대통령령협의회사업/1 @A31.P8 대통령령 "대통령령으로 정하는 공동의 사업 (보호책임자 협의회)"
+deleg 대통령령책임자자격/1 @A31.P10 대통령령 "개인정보 보호책임자의 자격요건"
+deleg 대통령령책임자신고/1 @A31.P10 대통령령 "제31조제3항제2호에 따른 신고의 방법 및 절차"
+deleg 대통령령독립성보장/1 @A31.P10 대통령령 "제4항에 따른 업무 및 제7항에 따른 독립성 보장 등"
+deleg 대통령령대리인대상/1 @A31_2.P1 대통령령 "매출액, 개인정보의 보유 규모 등을 고려하여 대통령령으로 정하는 자 (국내대리인 지정 의무)"
+deleg 대통령령지배법인/1 @A31_2.P2.I2 대통령령 "지배적인 영향력을 행사하는 국내 법인으로서 대통령령으로 정하는 법인"
+deleg 대통령령대리인관리/1 @A31_2.P3 대통령령 "국내대리인 교육ㆍ업무현황 점검 등 관리ㆍ감독"
+deleg 대통령령파일등록사항/1 @A32.P1.I7 대통령령 "그 밖에 대통령령으로 정하는 사항 (개인정보파일 등록)"
+deleg 대통령령등록제외파일/1 @A32.P2.I4 대통령령 "일회적으로 운영되는 파일 등 지속적으로 관리할 필요성이 낮다고 인정되어 대통령령으로 정하는 개인정보파일"
+deleg 대통령령등록공개방법/1 @A32.P5 대통령령 "등록과 공개의 방법, 범위 및 절차"
+deleg 국회등파일등록/1 @A32.P6 국회규칙ㆍ대법원규칙ㆍ헌법재판소규칙ㆍ중앙선거관리위원회규칙 "국회, 법원, 헌법재판소, 중앙선거관리위원회의 개인정보파일 등록 및 공개"
+deleg 대통령령인증의무/1 @A32_2.P1 대통령령 "매출액, 개인정보의 처리 규모 등을 고려하여 대통령령으로 정하는 기준 (인증 의무)"
+deleg 대통령령인증취소/1 @A32_2.P3 대통령령 "인증 취소의 방법"
+deleg 대통령령인증기관/1 @A32_2.P5 대통령령 "대통령령으로 정하는 전문기관 (인증 업무)"
+deleg 대통령령인증표시/1 @A32_2.P6 대통령령 "인증의 내용을 표시하거나 홍보하는 방법"
+deleg 대통령령심사원자격/1 @A32_2.P7 대통령령 "인증 심사원의 자격 및 자격 취소 요건 등"
+deleg 대통령령인증기준/1 @A32_2.P8 대통령령 "인증의 기준ㆍ방법ㆍ절차 등 (개인정보 관리체계, 정보주체 권리보장, 안전성 확보조치)"
+deleg 대통령령영향평가대상/1 @A33.P1 대통령령 "대통령령으로 정하는 기준에 해당하는 개인정보파일 (영향평가 대상)"
+deleg 대통령령평가기관요건/1 @A33.P2 대통령령 "인력ㆍ설비 및 그 밖에 필요한 요건 (평가기관)"
+deleg 대통령령영향평가사항/1 @A33.P3.I4 대통령령 "그 밖에 대통령령으로 정한 사항 (영향평가 고려사항)"
+deleg 대통령령평가기관취소/1 @A33.P7.I5 대통령령 "그 밖에 대통령령으로 정하는 사유 (평가기관 지정 취소)"
+deleg 대통령령영향평가기준/1 @A33.P9 대통령령 "영향평가의 기준ㆍ방법ㆍ절차 등"
+deleg 국회등영향평가/1 @A33.P10 국회규칙ㆍ대법원규칙ㆍ헌법재판소규칙ㆍ중앙선거관리위원회규칙 "국회, 법원, 헌법재판소, 중앙선거관리위원회의 영향평가"
+deleg 대통령령통지갈음/1 @A34.P1 대통령령 "통지를 갈음하는 조치"
+deleg 대통령령유출통지사항/1 @A34.P1.I7 대통령령 "그 밖에 개인정보가 유출등이 된 정보주체의 보호를 위하여 대통령령으로 정하는 사항"
+deleg 대통령령유출가능성/1 @A34.P2 대통령령 "대통령령으로 정하는 유출등의 가능성"
+deleg 대통령령가능성통지/1 @A34.P2 대통령령 "피해를 최소화하기 위한 정보 등 대통령령으로 정하는 사항"
+deleg 대통령령유출신고/1 @A34.P4 대통령령 "개인정보의 유형, 유출등의 경로 및 규모 등을 고려하여 대통령령으로 정하는 바 (신고)"
+deleg 대통령령신고기관/1 @A34.P4 대통령령 "대통령령으로 정하는 전문기관 (유출등의 신고)"
+deleg 대통령령통지절차/1 @A34.P5 대통령령 "통지 및 유출등의 신고의 시기, 방법, 절차 등"
+deleg 대통령령노출대응기관/1 @A34_2.P2 대통령령 "대통령령으로 지정한 전문기관 (노출된 개인정보)"
+
+# ---------------------------------------------------------------- 제29조 (안전조치의무)
+def A29.safeguards(x t) @A29
+  : ∃ s a p g1 g2 g3. 안전성(s) ∧ 귀속(s,t) ∧ 확보[a; x, s] ∧ 방지[p; x, _] ∧ (∀ l. (유출등(l) ∧ 대상(l,t)) → 대상(p,l))
+      ∧ 조치함[g1; x, t] ∧ 기술적(g1) ∧ 조치함[g2; x, t] ∧ 관리적(g2) ∧ 조치함[g3; x, t] ∧ 물리적(g3)
+      ∧ 위함(g1,a) ∧ 위함(g2,a) ∧ 위함(g3,a) ∧ 필요(g1,a) ∧ 필요(g2,a) ∧ 필요(g3,a) ∧ 위함(a,p)
+  reading: "유출등이 되지 아니하도록 … 안전성 확보에 필요한 기술적ㆍ관리적 및 물리적 조치" — one measure of each of the three kinds, each needed for securing the safety of t, which serves preventing every 유출등 of t.
+  note: also used by 제28조의4제1항 and 제28조의12제1항제2호.
+
+norm A29 obligation @A29
+  vars: x i
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ ∃ e. 처리[e; x, i]
+  act: A29.safeguards(x,i) ∧ 대통령령안전조치(x,i)
+       ∧ (∃ p a. 내부관리계획(p) ∧ 수립[a; x, p]) ∧ ∃ r b. 접속기록(r) ∧ 관한(r,i) ∧ 보관[b; x, r]
+  reading: "내부 관리계획 수립, 접속기록 보관 등" — the two measures the Act names itself are required in any case; the rest is the decree's list.
+  note: 제75조제2항제5호 (과태료): @breach[A29](x,i). 제64조의2제1항제9호 (과징금 for a leak) is excluded where x took the measures of 제29조: ¬ @breach[A29](x,i).
+
+# ---------------------------------------------------------------- 제30조 (개인정보 처리방침의 수립 및 공개)
+def 개인정보처리방침(o x) @A30.P1
+  : 방침(o) ∧ 귀속(o,x) ∧ ∃ i e. 개인정보(i) ∧ 처리[e; x, i] ∧ 관한(o,e)
+  note: "(이하 "개인정보 처리방침"이라 한다)" — the term; what it must contain is the duty `A30.P1.establish`.
+
+def A30.P1.I1(n x) @A30.P1.I1
+  : 목적(n) ∧ ∃ e i. 개인정보(i) ∧ 처리[e; x, i] ∧ 목적의(e,n)
+
+def A30.P1.I2(n x) @A30.P1.I2
+  : 기간(n) ∧ ∃ e i. 개인정보(i) ∧ (처리[e; x, i] ∨ 보유[e; x, i]) ∧ 동안(e,n)
+
+def A30.P1.I3(n x) @A30.P1.I3
+  : 사항(n) ∧ ∃ e i z. 개인정보(i) ∧ 제3자(z,x,i) ∧ 제공[e; x, i, z] ∧ 관한(n,e)
+  reading: "(해당되는 경우에만 정한다)" — the item exists only where x provides data to a third party; the existential carries the condition (same for 제3호의3, 제4호, 제4호의2 and 제7호).
+
+def A30.P1.I3_2(n x) @A30.P1.I3_2
+  : ((절차(n) ∨ 방법(n)) ∧ ∃ e i. 개인정보(i) ∧ 파기[e; x, i] ∧ 귀속(n,e))
+      ∨ ∃ b i r. 개인정보(i) ∧ 보존[b; x, i] ∧ §A21.P1(r) ∧ 따름(b,r) ∧ ((규정(n) ∧ 근거(b,n)) ∨ (항목(n) ∧ 관한(n,i)))
+  reading: "(제21조제1항 단서에 따라 … 보존하여야 하는 경우에는 그 보존근거와 보존하는 개인정보 항목을 포함한다)" — the legal basis of retention and the retained items.
+
+def A30.P1.I3_3(n x) @A30.P1.I3_3
+  : ∃ i q r. 개인정보(i) ∧ §A23.P1(q) ∧ 해당(i,q) ∧ §A23.P3(r)
+      ∧ ((가능성(n) ∧ ∃ e. 공개[e; _, i] ∧ 관한(n,e)) ∨ (방법(n) ∧ ∃ s. 선택(s) ∧ 수단(s,n) ∧ 관한(s,i)))
+      ∧ 관련(n,r)
+  reading: "제23조제3항에 따른 민감정보의 공개 가능성 및 비공개를 선택하는 방법" — 민감정보 is cited by its definition (§A23.P1); the duty to inform is 제23조제3항.
+
+def A30.P1.I4(n x) @A30.P1.I4
+  : 사항(n) ∧ ∃ e t z. 위탁[e; x, t, z] ∧ 처리(t) ∧ 관한(n,e)
+
+def A30.P1.I4_2(n x) @A30.P1.I4_2
+  : 사항(n) ∧ ∃ e i. A28_4.under(e,x,i) ∧ 관한(n,e)
+
+def A30.P1.I5(n x) @A30.P1.I5
+  : 사항(n) ∧ ∃ y i r. 개인정보(i) ∧ (∃ e. 처리[e; x, i]) ∧ (정보주체(y,i) ∨ ∃ z. 정보주체(z,i) ∧ 법정대리인(y,z))
+      ∧ (권리(r) ∨ 의무(r)) ∧ 귀속(r,y) ∧ (관한(n,r) ∨ ∃ m. 방법(m) ∧ 귀속(m,r) ∧ 관한(n,m))
+
+def A30.P1.I6(n x) @A30.P1.I6
+  : (성명(n) ∧ ∃ p. 개인정보보호책임자(p,x) ∧ 귀속(n,p))
+      ∨ ∃ d o g. 부서(d) ∧ 귀속(d,x) ∧ 업무(o) ∧ 담당[g; d, o]
+          ∧ ((∃ h i. 개인정보(i) ∧ 보호[h; _, i] ∧ 관한(o,h)) ∨ ∃ c. 고충(c) ∧ 관한(o,c))
+          ∧ (명칭(n) ∨ 전화번호(n) ∨ 연락처(n)) ∧ 귀속(n,d)
+  reading: "성명 또는 … 부서의 명칭과 전화번호 등 연락처" — either the officer's name or the department's name and contact details.
+
+def A30.P1.I7(n x) @A30.P1.I7
+  : 사항(n) ∧ ∃ d. 장치(d) ∧ (인터넷접속정보파일(d) ∨ 등(d)) ∧ (∃ c i. 개인정보(i) ∧ 수집[c; d, i] ∧ 자동(c))
+      ∧ ∃ e. (설치[e; x, d] ∨ 운용[e; x, d] ∨ 거부[e; _, d]) ∧ 관한(n,e)
+
+def A30.P1.I8(n x) @A30.P1.I8
+  : 사항(n) ∧ 대통령령방침사항(n) ∧ ∃ e i. 개인정보(i) ∧ 처리[e; x, i] ∧ 관한(n,e)
+
+def A30.P1.item(n x) @A30.P1
+  : A30.P1.I1(n,x) ∨ A30.P1.I2(n,x) ∨ A30.P1.I3(n,x) ∨ A30.P1.I3_2(n,x) ∨ A30.P1.I3_3(n,x) ∨ A30.P1.I4(n,x)
+      ∨ A30.P1.I4_2(n,x) ∨ A30.P1.I5(n,x) ∨ A30.P1.I6(n,x) ∨ A30.P1.I7(n,x) ∨ A30.P1.I8(n,x)
+
+norm A30.P1.establish obligation @A30.P1
+  vars: x
+  subject: 개인정보처리자(x)
+  act: ∃ m g. 개인정보처리방침(m,x) ∧ 정함[g; x, m] ∧ ∀ n. A30.P1.item(n,x) → 포함(m,n)
+  note: 제75조제4항제8호 (과태료, also as applied by 제26조제8항): @breach[A30.P1.establish](x).
+  note: 제58조제3항 disapplies 제30조 to controllers running a social club (동창회, 동호회 등); that exclusion belongs to 제58조.
+
+norm A30.P1.public obligation @A30.P1
+  vars: x f
+  subject: 공공기관(x)
+  cond: A32.registrable(f,x)
+  act: ∃ m g. 개인정보처리방침(m,x) ∧ 관한(m,f) ∧ 정함[g; x, m]
+  reading: "이 경우 공공기관은 제32조에 따라 등록대상이 되는 개인정보파일에 대하여 개인정보 처리방침을 정한다" — a public body's policy covers its registrable files (제32조제1항, less the files of 제32조제2항).
+  question: does the 후단 narrow A30.P1.establish for public bodies (no policy for files outside 제32조), or add a file-by-file duty on top of it? The formula keeps both norms; A30.P1.establish still binds a public body as a 개인정보처리자.
+
+norm A30.P2 obligation @A30.P2
+  vars: x m g
+  subject: 개인정보처리자(x)
+  cond: 개인정보처리방침(m,x) ∧ (수립[g; x, m] ∨ 정함[g; x, m] ∨ 변경[g; x, m])
+  act: ∃ p k. 공개[p; x, m] ∧ 대통령령방침공개(p) ∧ 확인(k) ∧ 대상(k,m) ∧ 쉽게(k,m) ∧ 위함(p,k)
+  reading: "정보주체가 쉽게 확인할 수 있도록" — the goal of the disclosure (`위함`), an easy check by data subjects.
+  note: 제75조제4항제8호: @breach[A30.P2](x,m,g).
+
+norm A30.P3 constitutive @A30.P3
+  vars: y m c n o
+  subject: ∃ x i. 개인정보처리자(x) ∧ 개인정보처리방침(m,x) ∧ 계약(c) ∧ 당사자(x,c) ∧ 당사자(y,c) ∧ 정보주체(y,i)
+  cond: 사항(n) ∧ 담김(n,m) ∧ 사항(o) ∧ 담김(o,c) ∧ 관련(n,o) ∧ n ≠ o
+  act: ∃ u a. (u = n ∨ u = o) ∧ 유리(u,y) ∧ 적용[a; _, u]
+  reading: "내용이 다른 경우에는 정보주체에게 유리한 것을 적용" — compared term by term (n of the policy against o of the contract on the same point).
+
+norm A30.P4 power @A30.P4
+  vars: a x
+  subject: 보호위원회(a)
+  cond: 개인정보처리자(x)
+  act: ∃ k g q. 지침(k) ∧ (∃ w m z. 개인정보처리방침(m,z) ∧ 작성[w; z, m] ∧ 관한(k,w)) ∧ 정함[g; a, k] ∧ 권장[q; a, k, x]
+
+# ---------------------------------------------------------------- 제30조의2 (개인정보 처리방침의 평가 및 개선권고)
+def A30_2.P1.I1(m) @A30_2.P1.I1
+  : ∃ x. 개인정보처리방침(m,x) ∧ ∀ n. (A30.P1.item(n,x) ∨ A31_2.P4.item(n,x) ∨ ∃ e. A28_12.P5.item(n,e) ∧ 행위자(e,x)) → 포함(m,n) ∧ 적정(m,n)
+  reading: "이 법에 따라 개인정보 처리방침에 포함하여야 할 사항" — the items of 제30조제1항, 제31조의2제4항 and 제28조의12제5항.
+
+def A30_2.P1.I2(m) @A30_2.P1.I2
+  : ∃ w. 작성[w; _, m] ∧ 쉽게(w,m)
+  reading: "알기 쉽게 작성" — easy to understand.
+
+def A30_2.P1.I3(m) @A30_2.P1.I3
+  : ∃ p k. 공개[p; _, m] ∧ 확인(k) ∧ 대상(k,m) ∧ 쉽게(k,m) ∧ 위함(p,k)
+
+norm A30_2.P1.evaluate power @A30_2.P1
+  vars: a x m
+  subject: 보호위원회(a)
+  cond: 개인정보처리방침(m,x)
+  act: ∃ v. 평가[v; a, m] ∧ 대통령령방침평가(v)
+  reading: the evaluation asks whether A30_2.P1.I1–I3 hold of m; the result is used by A30_2.P1.recommend.
+
+norm A30_2.P1.recommend power @A30_2.P1
+  vars: a x m
+  subject: 보호위원회(a)
+  cond: 개인정보처리방침(m,x) ∧ (∃ v. 평가[v; a, m]) ∧ ¬ (A30_2.P1.I1(m) ∧ A30_2.P1.I2(m) ∧ A30_2.P1.I3(m))
+  act: ∃ q k r. 개선(k) ∧ 대상(k,m) ∧ 권고[q; a, k, x] ∧ §A61.P2(r) ∧ 따름(q,r)
+  reading: "평가 결과 개선이 필요하다고 인정하는 경우" — read as: one of the three criteria fails.
+
+# ---------------------------------------------------------------- 제30조의3 (사업주 또는 대표자의 책임)
+norm A30_3 obligation @A30_3
+  vars: z x
+  subject: 사업주(z,x) ∨ (대표자(z) ∧ 귀속(z,x))
+  cond: 개인정보처리자(x)
+  act: ∃ g. 조치함[g; z, x] ∧ 관리(g) ∧ 총괄적(g) ∧ 실효성있게(g)
+       ∧ (∃ h i. 개인정보(i) ∧ 보호[h; _, i] ∧ 필요(g,h))
+       ∧ ((∃ s p. 지원[s; z, p] ∧ 전문인력(p) ∧ 포함(g,s)) ∧ (∃ s b. 지원[s; z, b] ∧ 예산(b) ∧ 충분한(b) ∧ 포함(g,s)) ∨ 등(g))
+  reading: "최종적인 책임자로서" states the role; it adds no condition. "전문 인력과 충분한 예산의 지원 등" are examples of the overall management measures.
+  note: 제58조제3항 disapplies 제30조의3 to social clubs.
+
+# ---------------------------------------------------------------- 제31조 (개인정보 보호책임자의 지정 등)
+def A31.P1.task(o) @A31.P1
+  : 업무(o) ∧ ∃ e i. 개인정보(i) ∧ (처리(e) ∨ 보호(e)) ∧ 대상(e,i) ∧ 관한(o,e)
+
+def A31.P1.designated(p x) @A31.P1
+  : ∃ d o g. 지정[d; x, p] ∧ A31.P1.task(o) ∧ 담당[g; p, o] ∧ 총괄적(g)
+
+def A31.P1.small(x) @A31.P1
+  : 대통령령책임자면제(x)
+  reading: "종업원 수, 매출액 등이 대통령령으로 정하는 기준에 해당하는" — the factors are examples; the decree sets the threshold.
+
+def A31.P2.default(p x) @A31.P2
+  : (사업주(p,x) ∨ (대표자(p) ∧ 귀속(p,x))) ∧ A31.P1.small(x) ∧ ¬ ∃ q. A31.P1.designated(q,x)
+
+def 개인정보보호책임자(p x) @A31.P1 @A31.P2
+  : A31.P1.designated(p,x) ∨ A31.P2.default(p,x)
+  note: the officer of x: the person designated under 제1항, or, where a small controller designates none, its business owner or representative (제2항, by law).
+
+norm A31.P1.appoint obligation @A31.P1
+  vars: x
+  subject: 개인정보처리자(x)
+  act: ∃ p. A31.P1.designated(p,x)
+  exempt: A31.P1.small(x)
+  note: 제75조제2항제14호의2 (also as applied by 제26조제8항): @breach[A31.P1.appoint](x).
+  note: 제58조제3항 disapplies 제31조 to social clubs.
+
+relation crossException A31.P1.small -> A31.P1.appoint @A31.P1
+  encoded: A31.P1.appoint.exempt
+  note: 단서 "지정하지 아니할 수 있다"; 제2항 then makes the owner or representative the officer.
+
+norm A31.P10.qualify prohibition @A31.P10 @A31.P1
+  vars: x p d
+  subject: 개인정보처리자(x)
+  act: 지정[d; x, p] ∧ A31.P1.designated(p,x) ∧ ¬ 대통령령책임자자격(p)
+  note: 제75조제2항제14호의2, second half ("자격요건을 갖추지 아니한 자를 개인정보 보호책임자로 지정한 자"): @breach[A31.P10.qualify](x,p,d).
+
+def A31.P3.change(d x) @A31.P3.I1
+  : (지정(d) ∨ 변경(d) ∨ 해제함(d)) ∧ 행위자(d,x) ∧ ∃ p. A31.P1.designated(p,x) ∧ 대상(d,p)
+
+norm A31.P3.I1 obligation @A31.P3 @A31.P3.I1
+  vars: x d
+  subject: 개인정보처리자(x) ∧ 대통령령책임자규율(x)
+  cond: 법인(x) ∧ A31.P3.change(d,x)
+  act: ∃ b v. 이사회(b,x) ∧ 의결[v; b, d] ∧ 선행(v,d)
+  reading: "이사회(법인인 경우로 한정한다. 이하 같다)" — the board resolution is required of corporations only.
+  note: 제75조제2항제14호의3: @breach[A31.P3.I1](x,d).
+
+norm A31.P3.I2 obligation @A31.P3 @A31.P3.I2
+  vars: x d
+  subject: 개인정보처리자(x) ∧ 대통령령책임자규율(x)
+  cond: A31.P3.change(d,x)
+  act: ∃ k a n. 보호위원회(a) ∧ 사항(n) ∧ 관한(n,d) ∧ 신고[k; x, n, a] ∧ 대통령령책임자신고(k)
+  note: 제75조제2항제14호의4: @breach[A31.P3.I2](x,d).
+
+def A31.P4.I1(o x) @A31.P4.I1
+  : (수립(o) ∨ 시행(o)) ∧ ∃ k h i. 계획(k) ∧ 개인정보(i) ∧ 보호[h; _, i] ∧ 관한(k,h) ∧ 대상(o,k)
+
+def A31.P4.I2(o x) @A31.P4.I2
+  : (관리(o) ∧ ∃ w h i. 전문인력(w) ∧ 대상(o,w) ∧ 개인정보(i) ∧ 보호[h; _, i] ∧ 필요(w,h))
+      ∨ (확보(o) ∧ ∃ b. 예산(b) ∧ 대상(o,b))
+
+def A31.P4.I3(o x) @A31.P4.I3
+  : 보고(o) ∧ (∃ z. (사업주(z,x) ∨ (대표자(z) ∧ 귀속(z,x)) ∨ 이사회(z,x)) ∧ 상대방(o,z))
+      ∧ ∃ n h i. (현황(n) ∨ (사항(n) ∧ 주요(n))) ∧ 개인정보(i) ∧ 보호[h; _, i] ∧ 관한(n,h) ∧ 내용(o,n)
+
+def A31.P4.I4(o x) @A31.P4.I4
+  : ((조사(o) ∧ 정기적(o)) ∨ 개선(o)) ∧ ∃ n e i. (실태(n) ∨ 관행(n)) ∧ 개인정보(i) ∧ (처리(e) ∨ 보호(e)) ∧ 대상(e,i) ∧ 관한(n,e) ∧ 대상(o,n)
+
+def A31.P4.I5(o x) @A31.P4.I5
+  : (수행(o) ∧ ∃ c e. 불만(c) ∧ 대상(o,c) ∧ 처리(e) ∧ 관련(c,e)) ∨ (구제(o) ∧ ∃ h e. 피해(h) ∧ 대상(o,h) ∧ 처리(e) ∧ 관련(h,e))
+  reading: "불만의 처리" — handling a complaint (`수행`), not 처리 of personal data in the sense of 제2조제2호.
+
+def A31.P4.I6(o x) @A31.P4.I6
+  : 구축(o) ∧ ∃ s p i a. 내부통제시스템(s) ∧ 대상(o,s) ∧ 개인정보(i) ∧ (유출[p; _, i] ∨ 오용[p; _, i] ∨ 남용[p; _, i]) ∧ 방지[a; _, p] ∧ 위함(s,a)
+
+def A31.P4.I7(o x) @A31.P4.I7
+  : (수립(o) ∨ 시행(o)) ∧ ∃ k t h i. 계획(k) ∧ 교육(t) ∧ 관한(k,t) ∧ 개인정보(i) ∧ 보호[h; _, i] ∧ 관한(t,h) ∧ 대상(o,k)
+
+def A31.P4.I8(o x) @A31.P4.I8
+  : (보호(o) ∨ 관리(o) ∨ 감독(o)) ∧ ∃ f. 개인정보파일(f) ∧ 대상(o,f)
+
+def A31.P4.I9(o x) @A31.P4.I9
+  : 대통령령책임자업무(o) ∧ ∃ e i. 개인정보(i) ∧ (처리(e) ∨ 보호(e)) ∧ 대상(e,i) ∧ 적절한(e) ∧ 위함(o,e)
+
+def A31.P4.task(o x) @A31.P4
+  : A31.P4.I1(o,x) ∨ A31.P4.I2(o,x) ∨ A31.P4.I3(o,x) ∨ A31.P4.I4(o,x) ∨ A31.P4.I5(o,x)
+      ∨ A31.P4.I6(o,x) ∨ A31.P4.I7(o,x) ∨ A31.P4.I8(o,x) ∨ A31.P4.I9(o,x)
+
+norm A31.P4 obligation @A31.P4
+  vars: p x
+  subject: 개인정보보호책임자(p,x)
+  act: ∀ o. A31.P4.task(o,x) → ∃ g. 수행[g; p, o]
+  reading: "다음 각 호의 업무를 수행한다" is read as a duty of the officer; the tasks are kinds of act, performed when the occasion arises.
+
+norm A31.P5 power @A31.P5
+  vars: p x
+  subject: 개인정보보호책임자(p,x)
+  act: ∃ o k n e. A31.P4.task(o,x) ∧ 위함(k,o) ∧ 필요(k,o) ∧ (현황(n) ∨ 체계(n) ∨ 등(n)) ∧ 처리(e) ∧ 관한(n,e)
+       ∧ (조사[k; p, n] ∨ ∃ z. 관련(z,x) ∧ 보고[k; z, n, p])
+  reading: "수시로" (at any time) is not represented: the power has no time limit.
+
+norm A31.P6.fix obligation @A31.P6
+  vars: p x v k
+  subject: 개인정보보호책임자(p,x)
+  cond: 위반(v) ∧ (∃ l. (이법(l) ∨ 관계법령(l)) ∧ 대상(v,l)) ∧ (∃ h i. 개인정보(i) ∧ 보호[h; _, i] ∧ 관련(v,h)) ∧ 알게됨[k; p, v]
+  act: ∃ g. 개선[g; p, v] ∧ 즉시(k,g)
+
+norm A31.P6.report obligation @A31.P6
+  vars: p x v k
+  subject: 개인정보보호책임자(p,x)
+  cond: 위반(v) ∧ (∃ l. (이법(l) ∨ 관계법령(l)) ∧ 대상(v,l)) ∧ 알게됨[k; p, v] ∧ ∃ r. 보고(r) ∧ 필요(r,v)
+  act: ∃ g r h o. 개선[g; p, v] ∧ (기관(o) ∨ 단체(o)) ∧ 소속(p,o) ∧ 장(h,o) ∧ 보고[r; p, g, h]
+  reading: "필요하면" is written as: a report is needed in relation to the violation (`필요(r,v)`).
+
+norm A31.P7.noDetriment prohibition @A31.P7
+  vars: x p
+  subject: 개인정보처리자(x)
+  cond: 개인정보보호책임자(p,x)
+  act: ∃ b g o h z. 불이익(b) ∧ A31.P4.task(o,x) ∧ 수행[g; p, o] ∧ 관련(b,g) ∧ (z = x ∨ 통하여(x,z)) ∧ 부과[h; z, b, p]
+       ∧ ¬ ∃ r. 사유(r) ∧ 정당한(r) ∧ 근거(h,r)
+  reading: "불이익을 주거나 받게 하여서는" — giving a disadvantage directly or causing another (`통하여`) to give it; "정당한 이유 없이" sits in the act.
+
+norm A31.P7.independence obligation @A31.P7
+  vars: x p
+  subject: 개인정보처리자(x)
+  cond: 개인정보보호책임자(p,x)
+  act: ∃ g. 보장[g; x, p] ∧ 대통령령독립성보장(g) ∧ ∀ o. A31.P4.task(o,x) → ∃ s. 수행(s) ∧ 행위자(s,p) ∧ 대상(s,o) ∧ 독립적(s) ∧ 위함(g,s)
+
+def A31.P8.business(s) @A31.P8
+  : 사업(s) ∧ 공동(s) ∧ ((∃ h i. 개인정보(i) ∧ (보호(h) ∨ (처리(h) ∧ 안전하게(h))) ∧ 대상(h,i) ∧ 관한(s,h))
+      ∨ (∃ t j. 교류(t) ∧ 정보(j) ∧ 대상(t,j) ∧ 관한(s,t)) ∨ 대통령령협의회사업(s))
+
+def A31.P8.council(c) @A31.P8
+  : 협의회(c) ∧ ∀ m. 구성원(m,c) → ∃ z. 개인정보보호책임자(m,z)
+
+norm A31.P8 permission @A31.P8
+  vars: x c
+  subject: 개인정보처리자(x)
+  act: A31.P8.council(c) ∧ (!구성[x, c] ∨ !운용[x, c]) ∧ ∃ s g. A31.P8.business(s) ∧ 수행[g; c, s] ∧ 위함(c,g)
+
+norm A31.P9 power @A31.P9
+  vars: a c
+  subject: 보호위원회(a)
+  cond: A31.P8.council(c)
+  act: ∃ s t. 지원[s; a, c] ∧ 활동(t) ∧ 귀속(t,c) ∧ 위함(s,t) ∧ 필요(s,t)
+
+# ---------------------------------------------------------------- 제31조의2 (국내대리인의 지정)
+def A31_2.P1.I1(o x) @A31_2.P1.I1
+  : A31.P4.I5(o,x)
+
+def A31_2.P1.I2(o x) @A31_2.P1.I2
+  : ∃ i l. (유출등(l) ∧ 대상(l,i)) ∧ 관한(o,l)
+      ∧ ((알림(o) ∧ ∃ y. 정보주체(y,i) ∧ 상대방(o,y)) ∨ (신고(o) ∧ ∃ a. (보호위원회(a) ∨ A34.P4.agency(a)) ∧ 상대방(o,a)))
+  reading: "제34조제1항ㆍ제2항에 따른 통지 및 같은 조 제4항에 따른 유출등의 신고" — written by its content (notice to data subjects, report to the Commission or agency).
+
+def A31_2.P1.I3(o x) @A31_2.P1.I3
+  : 제출(o) ∧ ∃ m r. (물품(m) ∨ 서류(m) ∨ 자료(m) ∨ 등(m)) ∧ 대상(o,m) ∧ §A63.P1(r) ∧ 따름(o,r)
+
+def A31_2.P1.matter(o x) @A31_2.P1
+  : A31_2.P1.I1(o,x) ∨ A31_2.P1.I2(o,x) ∨ A31_2.P1.I3(o,x)
+
+def A31_2.P1.foreign(x) @A31_2.P1
+  : 개인정보처리자(x) ∧ (¬ ∃ a. (주소(a,x) ∨ 영업소(a,x)) ∧ 국내(a)) ∧ 대통령령대리인대상(x)
+
+def 국내대리인(z x) @A31_2.P1
+  : 대리인(z,x) ∧ (∃ d. 지정[d; x, z]) ∧ ∀ o. A31_2.P1.matter(o,x) → 대리(o) ∧ 행위자(o,z)
+  note: "(이하 "국내대리인"이라 한다)".
+  reading: "다음 각 호의 사항을 대리하는 자" — z acts for x (`대리인`, Base) in every listed matter.
+
+norm A31_2.P1 obligation @A31_2.P1
+  vars: x
+  subject: A31_2.P1.foreign(x)
+  act: ∃ z d w. 국내대리인(z,x) ∧ 지정[d; x, z] ∧ 문서(w) ∧ 수단(d,w)
+  note: 제75조제3항제2호: @breach[A31_2.P1](x).
+
+def A31_2.P2.corp(c x) @A31_2.P2
+  : 국내법인(c) ∧ (A31_2.P2.I1(c,x) ∨ A31_2.P2.I2(c,x))
+
+def A31_2.P2.I1(c x) @A31_2.P2.I1
+  : ∃ s. 설립[s; x, c]
+
+def A31_2.P2.I2(c x) @A31_2.P2.I2
+  : 대통령령지배법인(c) ∧ ∃ g n. 영향[g; x, n] ∧ 지배적(g)
+      ∧ ((구성(n) ∧ ∃ m. 임원(m) ∧ 귀속(m,c) ∧ 대상(n,m)) ∨ (운용(n) ∧ ∃ s. 사업(s) ∧ 귀속(s,c) ∧ 대상(n,s)) ∨ 등(n))
+
+norm A31_2.P2 prohibition @A31_2.P2
+  vars: x z d
+  subject: A31_2.P1.foreign(x)
+  act: 지정[d; x, z] ∧ 국내대리인(z,x)
+       ∧ ((¬ ∃ a. (주소(a,z) ∨ 영업소(a,z)) ∧ 국내(a)) ∨ ((∃ c. A31_2.P2.corp(c,x)) ∧ ¬ A31_2.P2.corp(z,x)))
+  reading: the two sentences ("국내에 주소 또는 영업소가 있어야 한다"; "그 법인 중에서 국내대리인을 지정하여야 한다") are written as one prohibition, because 제75조제3항제3호 punishes "제31조의2제2항을 위반하여 국내대리인을 지정한 자".
+  note: @breach[A31_2.P2](x,z,d).
+
+norm A31_2.P3 obligation @A31_2.P3
+  vars: x z
+  subject: A31_2.P1.foreign(x)
+  cond: 국내대리인(z,x)
+  act: ∃ g. (관리(g) ∨ 감독(g)) ∧ 행위자(g,x) ∧ 대상(g,z) ∧ 대통령령대리인관리(g)
+       ∧ (∃ t k n. 교육[t; x, z] ∧ 현황(n) ∧ 귀속(n,z) ∧ 점검[k; x, n] ∧ 포함(g,t) ∧ 포함(g,k))
+       ∧ ∃ s o. A31_2.P1.matter(o,x) ∧ 수행[s; z, o] ∧ 충실히(s) ∧ 위함(g,s)
+  note: 제75조제3항제4호: @breach[A31_2.P3](x,z).
+
+def A31_2.P4.I1(n z) @A31_2.P4.I1
+  : (¬ 법인(z) ∧ 성명(n) ∧ 귀속(n,z)) ∨ (법인(z) ∧ ((명칭(n) ∧ 귀속(n,z)) ∨ ∃ r. 대표자(r) ∧ 귀속(r,z) ∧ 성명(n) ∧ 귀속(n,r)))
+
+def A31_2.P4.I2(n z) @A31_2.P4.I2
+  : (¬ 법인(z) ∧ 주소(n,z)) ∨ (법인(z) ∧ ∃ s. 영업소(s,z) ∧ 소재지(n,s)) ∨ ((전화번호(n) ∨ 전자우편주소(n)) ∧ 귀속(n,z))
+
+def A31_2.P4.item(n x) @A31_2.P4
+  : ∃ z. 국내대리인(z,x) ∧ (A31_2.P4.I1(n,z) ∨ A31_2.P4.I2(n,z))
+
+norm A31_2.P4 obligation @A31_2.P4
+  vars: x
+  subject: A31_2.P1.foreign(x)
+  cond: ∃ z. 국내대리인(z,x)
+  act: ∃ m. 개인정보처리방침(m,x) ∧ ∀ n. A31_2.P4.item(n,x) → 포함(m,n)
+  note: 제75조제4항제9호의2: @breach[A31_2.P4](x).
+
+def A31_2.P5.imputed(x a) @A31_2.P5
+  : ∃ z o v l. 국내대리인(z,x) ∧ A31_2.P1.matter(o,x) ∧ 행위자(a,z) ∧ 관련(a,o) ∧ 이법(l) ∧ 위반[v; z, l] ∧ 해당(a,v)
+
+norm A31_2.P5 deeming @A31_2.P5
+  vars: x a
+  subject: 개인정보처리자(x)
+  cond: A31_2.P5.imputed(x,a)
+  act: 행위자(a,x)
+  reading: "개인정보처리자가 그 행위를 한 것으로 본다" — the representative's act a, done in a listed matter in breach of the Act, counts as x's act; x's norms (and sanctions) then reach it.
+
+relation equivalence A31_2.P5 -> L011357 @A31_2.P5
+  encoded: A31_2.P5 (a `deeming` norm: 행위자(a,x))
+  note: the deeming is not limited to sanctions; it imputes the act for every provision of the Act.
+
+# ---------------------------------------------------------------- 제32조 (개인정보파일의 등록 및 공개)
+def A32.P2.I1(f) @A32.P2.I1
+  : ∃ n s c. 사항(n) ∧ 담김(n,f) ∧ 국가(c) ∧ ((안전(s) ∧ 귀속(s,c)) ∨ (비밀(s) ∧ 외교(s)) ∨ (이익(s) ∧ 귀속(s,c) ∧ 중대한(s))) ∧ 관한(n,s)
+
+def A32.P2.I2(f) @A32.P2.I2
+  : ∃ n s. 사항(n) ∧ 담김(n,f) ∧ 관한(n,s)
+      ∧ ((수사(s) ∧ ∃ c. 범죄(c) ∧ 대상(s,c)) ∨ ((제기(s) ∨ 유지(s)) ∧ ∃ c. 공소(c) ∧ 대상(s,c))
+         ∨ (집행(s) ∧ ∃ p. (형(p) ∨ 감호(p)) ∧ 대상(s,p)) ∨ 교정처분(s) ∨ 보호처분(s) ∨ 보안관찰처분(s) ∨ 출입국관리(s))
+
+def A32.P2.I3(f) @A32.P2.I3
+  : ∃ n s c l. 사항(n) ∧ 담김(n,f) ∧ 조사(s) ∧ 관한(n,s) ∧ 범칙행위(c) ∧ 대상(s,c) ∧ (조세범처벌법(l) ∨ 관세법(l)) ∧ 근거(s,l)
+
+def A32.P2.I4(f) @A32.P2.I4
+  : 대통령령등록제외파일(f)
+  reading: "일회적으로 운영되는 파일 등 지속적으로 관리할 필요성이 낮다고 인정되어" — the reason the decree lists a file; the formula leaves the list to the decree.
+
+def A32.P2.I5(f) @A32.P2.I5
+  : ∃ c l s. 분류[c; _, f] ∧ 비밀(s) ∧ 내용(c,s) ∧ 법령(l) ∧ ¬ 이법(l) ∧ 근거(c,l)
+
+def A32.P2.excluded(f) @A32.P2
+  : A32.P2.I1(f) ∨ A32.P2.I2(f) ∨ A32.P2.I3(f) ∨ A32.P2.I4(f) ∨ A32.P2.I5(f)
+
+def A32.P6.body(x) @A32.P6 @A33.P10
+  : ∃ o. (국회(o) ∨ 법원(o) ∨ 헌법재판소(o) ∨ 중앙선거관리위원회(o)) ∧ (x = o ∨ 소속(x,o))
+
+def A32.registrable(f x) @A32.P1
+  : 개인정보파일(f) ∧ 공공기관(x) ∧ !운용[x, f] ∧ ¬ A32.P2.excluded(f)
+  note: "제32조에 따라 등록대상이 되는 개인정보파일" (제30조제1항 후단, 제37조제1항).
+
+def A32.P1.I1(n f x) @A32.P1.I1
+  : 명칭(n) ∧ 귀속(n,f)
+
+def A32.P1.I2(n f x) @A32.P1.I2
+  : ∃ v. 운용[v; x, f] ∧ (근거(v,n) ∨ (목적(n) ∧ 목적의(v,n)))
+
+def A32.P1.I3(n f x) @A32.P1.I3
+  : 항목(n) ∧ ∃ i. 개인정보(i) ∧ 담김(i,f) ∧ 관한(n,i)
+
+def A32.P1.I4(n f x) @A32.P1.I4
+  : 방법(n) ∧ ∃ e i. 개인정보(i) ∧ 담김(i,f) ∧ 처리[e; x, i] ∧ 수단(e,n)
+
+def A32.P1.I5(n f x) @A32.P1.I5
+  : 기간(n) ∧ ∃ e i. 개인정보(i) ∧ 담김(i,f) ∧ 보유[e; x, i] ∧ 동안(e,n)
+
+def A32.P1.I6(n f x) @A32.P1.I6
+  : ∃ e i. 개인정보(i) ∧ 담김(i,f) ∧ 제공[e; x, i, n] ∧ (통상적(e) ∨ 반복적(e))
+
+def A32.P1.I7(n f x) @A32.P1.I7
+  : 대통령령파일등록사항(n) ∧ 관한(n,f)
+
+def A32.P1.item(n f x) @A32.P1
+  : A32.P1.I1(n,f,x) ∨ A32.P1.I2(n,f,x) ∨ A32.P1.I3(n,f,x) ∨ A32.P1.I4(n,f,x) ∨ A32.P1.I5(n,f,x) ∨ A32.P1.I6(n,f,x) ∨ A32.P1.I7(n,f,x)
+
+norm A32.P1.register obligation @A32.P1
+  vars: h x f
+  subject: 공공기관(x) ∧ 장(h,x)
+  cond: 개인정보파일(f) ∧ !운용[x, f]
+  act: ∃ a. 보호위원회(a) ∧ ∀ n. A32.P1.item(n,f,x) → ∃ k. 등록[k; h, n, a] ∧ 대통령령등록공개방법(k)
+  exempt: A32.P2.excluded(f) ∨ A32.P6.body(x)
+  reading: "공공기관의 장이 개인정보파일을 운용하는 경우" — the file is operated by the body; its head registers.
+
+norm A32.P1.update obligation @A32.P1
+  vars: h x f n c
+  subject: 공공기관(x) ∧ 장(h,x)
+  cond: 개인정보파일(f) ∧ A32.P1.item(n,f,x) ∧ (∃ k a. 보호위원회(a) ∧ 등록[k; h, n, a]) ∧ 변경(c) ∧ 대상(c,n)
+  act: ∃ k a. 보호위원회(a) ∧ 등록[k; h, c, a] ∧ 대통령령등록공개방법(k)
+  exempt: A32.P2.excluded(f) ∨ A32.P6.body(x)
+  reading: "등록한 사항이 변경된 경우에도 또한 같다" — the change itself is registered.
+
+relation exclusion A32.P2.excluded -> A32.P1.register, A32.P1.update @A32.P2
+  encoded: A32.P1.register.exempt, A32.P1.update.exempt
+  note: the excluded files are also outside A32.registrable (제30조제1항 후단).
+
+relation exclusion A32.P6.body -> A32.P1.register, A32.P1.update, L011357.A32.P4 @A32.P6
+  encoded: A32.P1.register.exempt, A32.P1.update.exempt; 제4항: record
+  note: registration and publication for 국회, 법원, 헌법재판소 and 중앙선거관리위원회 (and bodies attached to them) follow their own rules (국회규칙 등).
+
+assume A32.P6.ownRules @A32.P6
+  claim: ∀ h x f. A32.P6.body(x) → ¬ @breach[A32.P1.register](h,x,f)
+  basis: 제32조제6항 is read as taking these bodies out of registration with the Commission (제1항) and leaving both registration and publication to their own rules; the text says only that their rules "정한다", which could also be read as rules on the manner of registering with the Commission.
+  contested: yes
+
+norm A32.P3 power @A32.P3
+  vars: a h
+  subject: 보호위원회(a)
+  cond: ∃ x. 공공기관(x) ∧ 장(h,x)
+  act: ∃ v q k f. 개인정보파일(f) ∧ 검토[v; a, f] ∧ 개선(k) ∧ 권고[q; a, k, h] ∧ 따름(q,v) ∧ 필요(v,f)
+  reading: "필요하면 … 등록여부와 그 내용을 검토하여" — the review covers whether and what was registered for file f.
+
+norm A32.P4 power @A32.P4
+  vars: a
+  subject: 보호위원회(a)
+  act: ∃ g n. 현황(n) ∧ (∃ k. 등록(k) ∧ 관한(n,k)) ∧ 공개[g; a, n] ∧ 대통령령등록공개방법(g)
+       ∧ (∃ r. 열람(r) ∧ 대상(r,n) ∧ 쉽게(r,n) ∧ 위함(g,r))
+       ∧ ∃ b y i s. 정보주체(y,i) ∧ 권리(s) ∧ 귀속(s,y) ∧ 보장[b; _, s] ∧ 위함(g,b) ∧ 필요(g,b)
+  reading: "누구든지 쉽게 열람할 수 있도록" — the reader is left open (anyone): no actor on `열람`.
+
+# ---------------------------------------------------------------- 제32조의2 (개인정보 보호 인증)
+def A32_2.cert(c x) @A32_2.P1
+  : 인증(c) ∧ 대상(c,x) ∧ (∃ a. 행위자(c,a) ∧ (보호위원회(a) ∨ A32_2.P5.agency(a)))
+      ∧ ∃ g e i. 조치함[g; x, _] ∧ 개인정보(i) ∧ (처리(e) ∨ 보호(e)) ∧ 대상(e,i) ∧ 관련(g,e) ∧ 관한(c,g)
+  note: "제32조의2에 따른 개인정보 보호 인증" (also cited by 제28조의8제1항제4호).
+
+norm A32_2.P1.certify power @A32_2.P1
+  vars: a x
+  subject: 보호위원회(a)
+  cond: 개인정보처리자(x)
+  act: ∃ c g l. 인증[c; a, x] ∧ 조치함[g; x, _] ∧ 관한(c,g) ∧ 이법(l) ∧ 적합(g,l) ∧ 대통령령인증기준(c)
+  reading: "일련의 조치가 이 법에 부합하는지 등에 관하여 인증" — the certificate attests that x's measures fit (`적합`) the Act.
+
+norm A32_2.P1.mandatory obligation @A32_2.P1
+  vars: x
+  subject: 개인정보처리자(x) ∧ 대통령령인증의무(x)
+  act: ∃ c. A32_2.cert(c,x)
+  note: in force from 2027-07-01 (부칙 <제21445호, 2026.3.10> 제1조 단서: 제32조의2제1항 단서 and 제75조제2항제15호); before that date the proviso does not bind.
+  note: 제75조제2항제15호: @breach[A32_2.P1.mandatory](x).
+
+relation crossException A32_2.P1.mandatory -> A32_2.P1.certify @A32_2.P1
+  encoded: record
+  note: 단서: for controllers above the decree's threshold, certification is a duty, not an option.
+
+norm A32_2.P2 constitutive @A32_2.P2
+  vars: c x
+  subject: A32_2.cert(c,x)
+  act: ∃ t. 기간(t) ∧ 유효기간(t,c) ∧ 삼년(t)
+
+def A32_2.P3.I1(c x) @A32_2.P3.I1
+  : ∃ m. 방법(m) ∧ (거짓(m) ∨ 부정한(m)) ∧ 수단(c,m)
+
+def A32_2.P3.I2(c x) @A32_2.P3.I2
+  : ∃ k r. 사후관리[k; _, c] ∧ (거부[r; x, k] ∨ 방해[r; x, k])
+
+def A32_2.P3.I3(c x) @A32_2.P3.I3
+  : ∃ s. 기준(s) ∧ 대통령령인증기준(s) ∧ 미달(x,s)
+
+def A32_2.P3.I4(c x) @A32_2.P3.I4
+  : ∃ v l r h i. 위반[v; x, l] ∧ 법령(l) ∧ 개인정보(i) ∧ 보호[h; _, i] ∧ 관한(l,h) ∧ 사유(r) ∧ 귀속(r,v) ∧ 중대한(r)
+
+def A32_2.P3.ground(c x) @A32_2.P3
+  : A32_2.P3.I1(c,x) ∨ A32_2.P3.I2(c,x) ∨ A32_2.P3.I3(c,x) ∨ A32_2.P3.I4(c,x)
+
+norm A32_2.P3.revoke power @A32_2.P3
+  vars: a c x
+  subject: 보호위원회(a)
+  cond: A32_2.cert(c,x) ∧ A32_2.P3.ground(c,x)
+  act: ∃ k. 취소함[k; a, c] ∧ 대통령령인증취소(k)
+
+norm A32_2.P3.revokeMust obligation @A32_2.P3
+  vars: a c x
+  subject: 보호위원회(a)
+  cond: A32_2.cert(c,x) ∧ A32_2.P3.I1(c,x)
+  act: ∃ k. 취소함[k; a, c] ∧ 대통령령인증취소(k)
+
+relation crossException A32_2.P3.revokeMust -> A32_2.P3.revoke @A32_2.P3
+  encoded: record
+  note: 단서 "제1호에 해당하는 경우에는 취소하여야 한다" — the power becomes a duty for certificates obtained by fraud.
+
+norm A32_2.P4 obligation @A32_2.P4
+  vars: a c
+  subject: 보호위원회(a)
+  cond: ∃ x. A32_2.cert(c,x)
+  act: ∀ t v. 연도(t) ∧ 유효기간(v,c) ∧ 포함(v,t) → ∃ k g. 사후관리[k; a, c] ∧ 동안(k,t) ∧ 유지(g) ∧ 위함(k,g)
+  reading: "연 1회 이상" — in every year of the certificate's validity at least one follow-up; "실효성 유지를 위하여" is the goal (`유지`).
+
+def A32_2.P5.agency(z) @A32_2.P5
+  : 전문기관(z) ∧ 대통령령인증기관(z)
+
+norm A32_2.P5 power @A32_2.P5
+  vars: a
+  subject: 보호위원회(a)
+  act: ∃ z g o. A32_2.P5.agency(z) ∧ 위탁[g; a, o, z]
+       ∧ (인증(o) ∨ 취소함(o) ∨ 사후관리(o) ∨ (관리(o) ∧ ∃ p. 심사원(p) ∧ 대통령령심사원자격(p) ∧ 대상(o,p)))
+  reading: "전문기관으로 하여금 … 수행하게 할 수 있다" — written as entrusting (`위탁`) the tasks to the agency.
+
+norm A32_2.P6 permission @A32_2.P6
+  vars: x c
+  subject: A32_2.cert(c,x)
+  act: ∃ g. (표시[g; x, c] ∨ 홍보[g; x, c]) ∧ 대통령령인증표시(g)
+
+norm A32_2.P6.false prohibition @A32_2.P6
+  vars: x g
+  subject: ⊤
+  act: (표시[g; x, _] ∨ 홍보[g; x, _]) ∧ ∃ c. 인증(c) ∧ 대상(g,c) ∧ ¬ A32_2.cert(c,x)
+  reading: implied by 제75조제2항제15호의2 ("제32조의2제6항을 위반하여 인증을 받지 아니하였음에도 거짓으로 인증의 내용을 표시하거나 홍보한 자"): displaying a certification that x does not hold.
+  finding: 제32조의2제6항 only permits certified controllers to display the certification; the prohibition the 과태료 punishes is read into it from 제75조. Review candidate: an express prohibition in 제32조의2 would match the sanction.
+  note: @breach[A32_2.P6.false](x,g).
+
+# ---------------------------------------------------------------- 제33조 (개인정보 영향평가)
+def 영향평가(p f) @A33.P1
+  : 평가(p) ∧ ∃ m v k n g. 위험요인(m) ∧ 운용(v) ∧ 대상(v,f) ∧ 원인(m,v) ∧ 분석[k; _, m] ∧ 개선사항(n) ∧ 도출[g; _, n] ∧ 위함(p,k) ∧ 위함(p,g)
+  note: "(이하 "영향평가"라 한다)".
+
+def A33.P1.risk(f v) @A33.P1
+  : 운용(v) ∧ 대상(v,f) ∧ ∃ y i k. 개인정보(i) ∧ 담김(i,f) ∧ 정보주체(y,i) ∧ 침해[k; _, i] ∧ 원인(k,v) ∧ 우려(k)
+
+norm A33.P1 obligation @A33.P1
+  vars: h x f
+  subject: 공공기관(x) ∧ 장(h,x)
+  cond: 개인정보파일(f) ∧ 대통령령영향평가대상(f) ∧ ∃ v. 행위자(v,x) ∧ A33.P1.risk(f,v)
+  act: ∃ p g r k a. 영향평가(p,f) ∧ 시행[g; h, p] ∧ 대통령령영향평가기준(p) ∧ 결과(r) ∧ 결과물(r,p) ∧ 보호위원회(a) ∧ 제출[k; h, r, a]
+  exempt: A32.P6.body(x)
+  note: 제75조제2항제16호: @breach[A33.P1](h,x,f).
+
+relation exclusion A32.P6.body -> A33.P1 @A33.P10
+  encoded: A33.P1.exempt
+  note: 제10항: impact assessment of 국회, 법원, 헌법재판소 and 중앙선거관리위원회 follows their own rules.
+
+def 평가기관(z) @A33.P2
+  : ∃ a d. 보호위원회(a) ∧ 지정[d; a, z] ∧ 대통령령평가기관요건(z)
+  note: "(이하 "평가기관"이라 한다)".
+
+norm A33.P2.designate power @A33.P2
+  vars: a z
+  subject: 보호위원회(a)
+  cond: 대통령령평가기관요건(z)
+  act: ∃ d o. 지정[d; a, z] ∧ 업무(o) ∧ (∃ p f. 영향평가(p,f) ∧ 관한(o,p)) ∧ 내용(d,o)
+
+norm A33.P2.commission obligation @A33.P2
+  vars: h x p f
+  subject: 공공기관(x) ∧ 장(h,x)
+  cond: 영향평가(p,f) ∧ ∃ v. 행위자(v,x) ∧ 운용(v) ∧ 대상(v,f)
+  act: ∃ q z. 평가기관(z) ∧ 의뢰[q; h, p, z]
+
+def A33.P3.I1(n f) @A33.P3.I1
+  : 수(n) ∧ ∃ i. 개인정보(i) ∧ 담김(i,f) ∧ 관한(n,i)
+
+def A33.P3.I2(n f) @A33.P3.I2
+  : 사항(n) ∧ ∃ i e z x. 개인정보(i) ∧ 담김(i,f) ∧ 제3자(z,x,i) ∧ 제공[e; x, i, z] ∧ 관한(n,e)
+  reading: "제3자 제공 여부" — the matter is whether data of f are provided to third parties; the formula names the provision it is about.
+
+def A33.P3.I3(n f) @A33.P3.I3
+  : (가능성(n) ∨ 위험정도(n)) ∧ ∃ y i r h. 개인정보(i) ∧ 담김(i,f) ∧ 정보주체(y,i) ∧ 권리(r) ∧ 귀속(r,y) ∧ 침해[h; _, r] ∧ 관한(n,h)
+
+def A33.P3.I4(n f) @A33.P3.I4
+  : 대통령령영향평가사항(n) ∧ 관한(n,f)
+
+def A33.P3.factor(n f) @A33.P3
+  : A33.P3.I1(n,f) ∨ A33.P3.I2(n,f) ∨ A33.P3.I3(n,f) ∨ A33.P3.I4(n,f)
+
+norm A33.P3 obligation @A33.P3
+  vars: z p f
+  subject: ⊤
+  cond: 영향평가(p,f) ∧ ∃ g. 시행[g; z, p]
+  act: ∀ n. A33.P3.factor(n,f) → ∃ c. 고려[c; z, n] ∧ 포함(p,c)
+  reading: "영향평가를 하는 경우에는" — binds whoever carries out the assessment (the head of the public body, the evaluation agency, or a private controller under 제11항).
+
+norm A33.P4 power @A33.P4
+  vars: a r
+  subject: 보호위원회(a)
+  cond: ∃ p f k h. 영향평가(p,f) ∧ 결과(r) ∧ 결과물(r,p) ∧ 제출[k; h, r, a]
+  act: ∃ g o. 의견(o) ∧ 관한(o,r) ∧ 제시[g; a, o]
+
+norm A33.P5 obligation @A33.P5
+  vars: h x f k
+  subject: 공공기관(x) ∧ 장(h,x)
+  cond: 개인정보파일(f) ∧ (∃ p. 영향평가(p,f)) ∧ (∃ a. 보호위원회(a) ∧ 등록[k; h, _, a]) ∧ 관한(k,f)
+  act: ∃ p r g. 영향평가(p,f) ∧ 결과(r) ∧ 결과물(r,p) ∧ 첨부[g; h, r] ∧ 때(g,k)
+
+norm A33.P6 obligation @A33.P6
+  vars: a
+  subject: 보호위원회(a)
+  act: ∃ s g p q f. 조치(s) ∧ 마련[g; a, s] ∧ 영향평가(q,f) ∧ 활성화[p; _, q] ∧ 위함(s,p) ∧ 필요(s,p)
+       ∧ ((∃ u t. 육성[u; _, t] ∧ 전문가(t) ∧ 포함(s,u)) ∨ (∃ u k. (개발(u) ∨ 보급(u)) ∧ 기준(k) ∧ 관한(k,q) ∧ 대상(u,k) ∧ 포함(s,u)) ∨ 등(s))
+  reading: "관계 전문가의 육성, 영향평가 기준의 개발ㆍ보급 등" — examples of the measures.
+
+def A33.P7.I1(z) @A33.P7.I1
+  : ∃ d m. 지정[d; _, z] ∧ 방법(m) ∧ (거짓(m) ∨ 부정한(m)) ∧ 수단(d,m)
+
+def A33.P7.I2(z) @A33.P7.I2
+  : (∃ q k d. 지정[d; _, z] ∧ 취소함(k) ∧ 대상(k,d) ∧ 요청[q; z, k]) ∨ ∃ c. 폐업[c; z]
+  reading: "스스로 지정취소를 원하거나" — the wish is written as a request (`요청`) for revocation.
+
+def A33.P7.I3(z) @A33.P7.I3
+  : ¬ 대통령령평가기관요건(z)
+
+def A33.P7.I4(z) @A33.P7.I4
+  : ∃ p f g. 영향평가(p,f) ∧ 시행[g; z, p] ∧ (고의(z,g) ∨ (과실(z,g) ∧ 중대한(g))) ∧ 부실하게(g) ∧ 업무부적정(z)
+  reading: "중대한 과실" — the act done with negligence is marked serious (`중대한(g)`); Base «과실» has no degree.
+
+def A33.P7.I5(z) @A33.P7.I5
+  : 대통령령평가기관취소(z)
+
+norm A33.P7.revoke power @A33.P7
+  vars: a z
+  subject: 보호위원회(a)
+  cond: 평가기관(z) ∧ (A33.P7.I1(z) ∨ A33.P7.I2(z) ∨ A33.P7.I3(z) ∨ A33.P7.I4(z) ∨ A33.P7.I5(z))
+  act: ∃ k d. 지정[d; a, z] ∧ 취소함[k; a, d]
+
+norm A33.P7.revokeMust obligation @A33.P7
+  vars: a z
+  subject: 보호위원회(a)
+  cond: 평가기관(z) ∧ (A33.P7.I1(z) ∨ A33.P7.I2(z))
+  act: ∃ k d. 지정[d; a, z] ∧ 취소함[k; a, d]
+
+relation crossException A33.P7.revokeMust -> A33.P7.revoke @A33.P7
+  encoded: record
+  note: 단서 "제1호 또는 제2호에 해당하는 경우에는 … 취소하여야 한다".
+
+norm A33.P8 obligation @A33.P8
+  vars: a z k
+  subject: 보호위원회(a)
+  cond: 평가기관(z) ∧ ∃ d. 지정[d; a, z] ∧ 취소함[k; a, d]
+  act: ∃ h l. 청문[h; a, z] ∧ 행정절차법(l) ∧ 따름(h,l) ∧ 선행(h,k)
+
+norm A33.P11 obligation @A33.P11
+  vars: x f
+  subject: 개인정보처리자(x) ∧ ¬ 공공기관(x)
+  cond: 개인정보파일(f) ∧ ∃ v. 행위자(v,x) ∧ A33.P1.risk(f,v)
+  act: ∃ g p s. 노력[g; x, _] ∧ 적극적(g) ∧ 영향평가(p,f) ∧ 시행[s; x, p] ∧ 위함(g,s)
+  reading: an endeavour duty ("적극 노력하여야"); no sanction.
+
+# ---------------------------------------------------------------- 제34조 (개인정보 유출등의 통지ㆍ신고)
+def A34.P1.I1(n l x) @A34.P1.I1
+  : 항목(n) ∧ ∃ i. 대상(l,i) ∧ 관한(n,i)
+
+def A34.P1.I2(n l x) @A34.P1.I2
+  : (시점(n) ∨ 경위(n)) ∧ 귀속(n,l)
+
+def A34.P1.I3(n l x) @A34.P1.I3
+  : 정보(n) ∧ 구체적(n) ∧ ∃ m h y i g. 방법(m) ∧ 관한(n,m) ∧ 피해(h) ∧ 원인(h,l) ∧ 대상(l,i) ∧ 정보주체(y,i) ∧ 최소화[g; y, h] ∧ 수단(g,m)
+
+def A34.P1.I4(n l x) @A34.P1.I4
+  : (조치(n) ∧ 귀속(n,x) ∧ 대한(n,l)) ∨ (절차(n) ∧ ∃ h g. 피해(h) ∧ 원인(h,l) ∧ 구제(g) ∧ 대상(g,h) ∧ 귀속(n,g))
+
+def A34.P1.I5(n l x) @A34.P1.I5
+  : ∃ d. 부서(d) ∧ 귀속(d,x) ∧ (∃ r q h. 접수[r; d, q] ∧ (신고(q) ∨ 등(q)) ∧ 피해(h) ∧ 원인(h,l) ∧ 관한(q,h)) ∧ (n = d ∨ (연락처(n) ∧ 귀속(n,d)))
+
+def A34.P1.I6(n l x) @A34.P1.I6
+  : 정보(n) ∧ ∃ y i r q. 대상(l,i) ∧ 정보주체(y,i) ∧ 권리(r) ∧ 귀속(r,y) ∧ (§A39(q) ∨ §A39_2(q) ∨ §A43(q) ∨ 등(q)) ∧ 근거(r,q)
+      ∧ (관한(n,r) ∨ ∃ m. 방법(m) ∧ 귀속(m,r) ∧ 관한(n,m))
+  reading: "제39조에 따른 손해배상과 제39조의2에 따른 법정손해배상의 청구 및 제43조에 따른 분쟁조정 등" — the rights are cited by their provisions.
+
+def A34.P1.I7(n l x) @A34.P1.I7
+  : 대통령령유출통지사항(n) ∧ 관련(n,l)
+
+def A34.P1.item(n l x) @A34.P1
+  : A34.P1.I1(n,l,x) ∨ A34.P1.I2(n,l,x) ∨ A34.P1.I3(n,l,x) ∨ A34.P1.I4(n,l,x) ∨ A34.P1.I5(n,l,x) ∨ A34.P1.I6(n,l,x) ∨ A34.P1.I7(n,l,x)
+
+def A34.P1.proviso(x i) @A34.P1
+  : (∃ r. 사유(r) ∧ 정당한(r) ∧ ((∃ y c. 정보주체(y,i) ∧ 연락처(c) ∧ 귀속(c,y) ∧ ¬ ∃ q. 알게됨[q; x, c]) ∨ 등(r)))
+      ∧ ∃ g. 조치함[g; x, i] ∧ 대통령령통지갈음(g)
+  reading: "정보주체의 연락처를 알 수 없는 경우 등 정당한 사유" — not knowing the contact details is the named example.
+
+norm A34.P1.notify obligation @A34.P1
+  vars: x i l k
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ (∃ e. 처리[e; x, i]) ∧ (유출등(l) ∧ 대상(l,i)) ∧ 알게됨[k; x, l]
+  act: ∀ y n. 정보주체(y,i) ∧ A34.P1.item(n,l,x) → ∃ a. 알림[a; x, n, y] ∧ 지체없이(k,a) ∧ 대통령령통지절차(a)
+  exempt: A28_7.pseudo(i)
+  alt: A34.P1.proviso(x,i)
+  note: 제75조제2항제17호 (also as applied by 제26조제8항): @breach[A34.P1.notify](x,i,l,k).
+  note: the 2026.3.10 wording applies where x learned of the 유출등 on or after the amendment's entry into force (부칙 <제21445호> 제2조제1항).
+
+relation crossException A34.P1.proviso -> A34.P1.notify @A34.P1
+  encoded: A34.P1.notify.alt
+  note: 단서: a substitute measure fulfils the duty.
+
+def A34.P2.item(n i) @A34.P2
+  : 대통령령가능성통지(n) ∨ (정보(n) ∧ ∃ h g. 피해(h) ∧ 최소화[g; _, h] ∧ 위함(n,g))
+
+norm A34.P2.notify obligation @A34.P2
+  vars: x i q k
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ (∃ e. 처리[e; x, i]) ∧ 가능성(q) ∧ 대통령령유출가능성(q) ∧ (∃ l. 유출(l) ∧ 대상(l,i) ∧ 관한(q,l)) ∧ 알게됨[k; x, q]
+  act: ∀ y n. 정보주체(y,i) ∧ A34.P2.item(n,i) → ∃ a. 알림[a; x, n, y] ∧ 지체없이(k,a) ∧ 대통령령통지절차(a)
+  exempt: A28_7.pseudo(i)
+  reading: "유출등의 가능성이 있음을 알게 되었을 때" — the possibility q concerns a (possible) 유출등 l of i; l need not have happened. "모든 정보주체" — every data subject of i.
+  reading: the factors "개인정보의 유형, 정보주체에게 미치는 영향 및 유출등의 위험 정도" guide the decree's list (`대통령령유출가능성`).
+  note: 제75조제2항제17호: @breach[A34.P2.notify](x,i,q,k). The paragraph applies to possibilities learned of on or after the 2026.3.10 amendment's entry into force (부칙 제2조제2항).
+  question: the possible event is written with `유출(l)` only; should it range over all six acts of 유출등 (`유출등`)? A possible loss or alteration is as much a "유출등의 가능성".
+
+relation notwithstanding A34.P2.notify -> A34.P1.notify @A34.P2
+  encoded: record
+  note: "제1항에도 불구하고": where only a possibility is known, the duty of 제2항 applies instead of that of 제1항 (no actual 유출등 is required).
+
+norm A34.P3 obligation @A34.P3
+  vars: x i l
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ (∃ e. 처리[e; x, i]) ∧ (유출등(l) ∧ 대상(l,i))
+  act: (∃ p g h m. 대책(p) ∧ 마련[g; x, p] ∧ 피해(h) ∧ 원인(h,l) ∧ 최소화(m) ∧ 대상(m,h) ∧ 위함(p,m)
+         ∧ ∃ s b d. (회수(s) ∨ 삭제(s) ∨ 등(s)) ∧ 대상(s,i) ∧ 확산(d) ∧ 대상(d,h) ∧ 방지[b; _, d] ∧ 위함(s,b) ∧ 포함(p,s))
+       ∧ ∃ c h m. 조치함[c; x, i] ∧ 피해(h) ∧ 원인(h,l) ∧ 최소화(m) ∧ 대상(m,h) ∧ 필요(c,m)
+  note: applies to 유출등 on or after the 2026.3.10 amendment's entry into force (부칙 제2조제3항).
+
+def A34.P4.agency(z) @A34.P4
+  : 전문기관(z) ∧ 대통령령신고기관(z)
+
+norm A34.P4.report obligation @A34.P4
+  vars: x i l k
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ (∃ e. 처리[e; x, i]) ∧ (유출등(l) ∧ 대상(l,i)) ∧ 알게됨[k; x, l] ∧ 대통령령유출신고(l)
+  act: ∃ a. (보호위원회(a) ∨ A34.P4.agency(a)) ∧ ∀ n. A34.P1.item(n,l,x) → ∃ r. 신고[r; x, n, a] ∧ 지체없이(k,r) ∧ 대통령령통지절차(r)
+  reading: "개인정보의 유형, 유출등의 경로 및 규모 등을 고려하여 대통령령으로 정하는 바에 따라" — the decree decides which 유출등 must be reported (`대통령령유출신고(l)`); the items are those of 제1항.
+  note: 제75조제2항제18호 (also as applied by 제26조제8항): @breach[A34.P4.report](x,i,l,k). Not excluded by 제28조의7.
+
+norm A34.P4.support power @A34.P4
+  vars: a
+  subject: 보호위원회(a) ∨ A34.P4.agency(a)
+  act: ∃ s t g h. 지원[s; a, t] ∧ 기술(t) ∧ 피해(h) ∧ 위함(t,g)
+       ∧ ((방지(g) ∧ ∃ d. 확산(d) ∧ 대상(d,h) ∧ 대상(g,d)) ∨ (복구(g) ∧ 대상(g,h)) ∨ 등(g))
+
+# ---------------------------------------------------------------- 제34조의2 (노출된 개인정보의 삭제ㆍ차단)
+def A34_2.P1.kind(i) @A34_2.P1
+  : (∃ r. §A24.P1(r) ∧ 해당(i,r)) ∨ 계좌정보(i) ∨ 신용카드정보(i) ∨ 등(i)
+  reading: "고유식별정보" is cited by its definition (§A24.P1).
+
+def A34_2.exposed(e i) @A34_2.P1
+  : 노출(e) ∧ 대상(e,i) ∧ ∃ k p. 정보통신망(k) ∧ 수단(e,k) ∧ 공중(p) ∧ 상대방(e,p)
+
+norm A34_2.P1 obligation @A34_2.P1
+  vars: x i
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ (∃ e. 처리[e; x, i]) ∧ A34_2.P1.kind(i)
+  act: ¬ ∃ e. A34_2.exposed(e,i)
+  reading: a duty of result ("노출되지 아니하도록 하여야"): the formula is breached by any exposure; whether reasonable care excuses it is open.
+  question: is 제34조의2제1항 a duty of result or of conduct (measures to prevent exposure)? No sanction attaches, so the reading matters only for 제64조 corrective orders.
+
+norm A34_2.P2 obligation @A34_2.P2
+  vars: x i q
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ (∃ e. A34_2.exposed(e,i)) ∧ ∃ a. (보호위원회(a) ∨ (전문기관(a) ∧ 대통령령노출대응기관(a))) ∧ 요청(q) ∧ 행위자(q,a) ∧ 상대방(q,x) ∧ 관한(q,i)
+  act: ∃ g. (삭제[g; x, i] ∨ 차단[g; x, i] ∨ (조치함[g; x, i] ∧ 등(g))) ∧ 따름(g,q)

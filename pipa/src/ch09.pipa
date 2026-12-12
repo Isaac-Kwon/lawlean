@@ -1,0 +1,902 @@
+chapter 9 보칙
+
+# ---------------------------------------------------------------- vocabulary added by this file
+noun 국가안전보장 national security
+noun 언론 a press or broadcasting organisation
+noun 종교단체 a religious organisation
+event 취재 news gathering
+event 보도 news reporting
+event 선교 missionary work
+noun 입후보자 a candidate in an election
+noun 동창회 an alumni association
+noun 동호회 a hobby club
+event 친목도모 fostering friendship among members
+rel 고유목적/2 g is an inherent purpose of organisation x ("고유 목적")
+event 멸실 destroying (so that it is lost)
+rel 초과/2 act a goes beyond authority k ("허용된 권한을 초과하여")
+noun 신고센터 the infringement report centre (개인정보침해 신고센터, 제62조제2항 "이하 신고센터")
+event 상담 counselling
+event 파견 seconding an official to another body
+noun 관계자 a person concerned
+noun 민원 a civil petition
+noun 혐의 a suspicion (of a violation, of an offence)
+event 발견 discovering
+rel 사업장/2 o is a place of business of x
+noun 장부 a book of account
+event 검사함 inspecting (Base «검사» is the public prosecutor)
+noun 침해사고 an incident of infringement of personal information
+noun 제도적 the measure is institutional ("제도적 보완조치")
+event 전자화 digitising records
+noun 취약점 a weakness, vulnerability
+noun 시정방안 a corrective plan
+event 지도 guiding (지도ㆍ점검)
+ot 일시적 "일시적인" (a suspension) is temporary
+ot 높은 "위험성이 높고" (a risk) is high
+noun 보고서 a report (document)
+noun 정기국회 the regular session of the National Assembly
+event 개회 opening (of a session)
+noun 해외 abroad, foreign countries
+noun 입법 legislation
+noun 동향 a trend
+noun 실적 performance, results achieved
+noun 특별시장 the Mayor of Seoul Special City
+noun 광역시장 a Metropolitan City mayor
+noun 도지사 a Provincial governor
+noun 특별자치도지사 a Special Self-Governing Province governor
+noun 경비 expenses
+event 출연 contributing funds
+event 통보 notifying the result (통보)
+noun 범죄혐의 a suspicion of an offence
+noun 이유 a reason (상당한 이유)
+noun 임직원 an officer or employee
+event 대응 responding (to an incident)
+measure 매출액/1 the total turnover of x (전체 매출액), in won
+rel 관련매출액/2 t is the turnover of x related to the violation ("위반행위와 관련이 없는 매출액을 제외한 매출액")
+event 추정 estimating
+noun 회계자료 accounting material (재무제표 등)
+noun 영업현황자료 material on business operations (상품ㆍ용역의 가격 등)
+rel 비슷한규모/2 x and z are controllers of similar size
+rel 동일호/2 violations u and v fall under the same item of 제64조의2제1항
+lean 십일이내/2 `fun w a e => Lawlean.PIPA.withinDays 10 w a e` event e happens within ten days from event a
+lean 삼년이내/2 `fun w a e => Lawlean.PIPA.withinYears 3 w a e` event e happens within three years after event a
+lean 피해천만명이상/1 `fun w v => 10000000 ≤ Lawlean.PIPA.count "피해정보주체" w v` violation v harms ten million or more data subjects
+lean 오년이하/1 `fun w t => Lawlean.PIPA.years w t ≤ 5` period t is at most five years (60 months)
+rel 수사관할/2 investigative body z is competent for the matter of x ("관할 수사기관"; Base «관할» is court jurisdiction)
+noun 과태료 an administrative fine (과태료)
+event 지급 paying out (an amount)
+noun 가산금 a surcharge on an unpaid amount
+noun 환급가산금 interest on a refund
+rel 연6퍼센트/2 surcharge s is 6/100 a year of the unpaid amount g ("연 100분의 6")
+rel 납부기한/2 t is the payment deadline of amount g
+event 납부 paying (an amount due)
+event 독촉 demanding payment
+event 감경 reducing (an amount)
+event 공제함 deducting (an amount from another)
+noun 나머지 the remainder (of an amount)
+ext 국세강제징수/1 "국세징수법 (강제징수)" collection under the national tax collection procedure ("국세강제징수의 예에 따라")
+ext 국가공무원법파견/1 "국가공무원법 제32조의4" a secondment under the State Public Officials Act
+noun 지급불능 inability to pay
+noun 지급정지 suspension of payments
+noun 자본잠식 capital impairment
+noun 능력 an ability (to pay)
+event 오인 mistakenly believing (that one's act is lawful)
+noun 소액 a small amount
+deleg 대통령령63조/1 @A63.P1.I3 대통령령 "그 밖에 정보주체의 개인정보 보호를 위하여 필요한 경우로서 대통령령으로 정하는 경우"
+deleg 대통령령신고전문기관/1 @A62.P2 대통령령 "신고의 접수ㆍ처리 등에 관한 업무를 수행하는 전문기관의 지정"
+deleg 대통령령매출액곤란/1 @A64_2.P1 @A64_2.P2 대통령령 "매출액이 없거나 매출액의 산정이 곤란한 경우"
+deleg 대통령령감경사유/1 @A64_2.P6 대통령령 "개인정보 보호를 위하여 예산ㆍ인력ㆍ설비ㆍ장치 등을 투자하고 운영하는 등의 사유 (과징금 감경)"
+deleg 대통령령부과면제사유/1 @A64_2.P7.I4 대통령령 "정보주체에게 피해가 발생하지 아니하였거나 경미한 경우로서 과징금을 부과하지 아니할 사유"
+deleg 대통령령과징금산정/1 @A64_2.P8 대통령령 "과징금의 구체적인 산정기준과 산정절차"
+deleg 대통령령환급이자율/1 @A64_2.P11 대통령령 "환급가산금의 이자율 (금융회사 등의 예금이자율 등을 고려)"
+deleg 대통령령공표방법/1 @A66.P3 대통령령 "개선권고 사실 등의 공표 및 공표명령의 방법, 기준 및 절차"
+deleg 대통령령권한위임/1 @A68.P1 대통령령 "권한의 일부 위임ㆍ위탁 (대상 및 방법)"
+deleg 대통령령위탁전문기관/1 @A68.P1 대통령령 "권한을 위탁받는 전문기관"
+
+# ================================================================ 제58조 (적용의 일부 제외)
+def A58.P1.I2(i) @A58.P1.I2
+  : 개인정보(i) ∧ ∃ e a g s. (수집[e; _, i] ∨ (요청(e) ∧ ∃ p. 제공[p; _, i] ∧ 대상(e,p)))
+      ∧ 분석(a) ∧ 정보(g) ∧ 대상(a,g) ∧ 국가안전보장(s) ∧ 관련(g,s) ∧ 목적의(e,a)
+  reading: "수집 또는 제공 요청되는" — the information is collected, or its provision is requested, for the purpose of analysing information related to national security.
+
+def A58.P1.I4(i) @A58.P1.I4
+  : 개인정보(i) ∧ ∃ x c g. (수집[c; x, i] ∨ 이용[c; x, i]) ∧ 목적의(c,g) ∧ 고유목적(g,x)
+      ∧ ((언론(x) ∧ (취재(g) ∨ 보도(g)))
+         ∨ (종교단체(x) ∧ 선교(g))
+         ∨ (정당(x) ∧ 추천(g) ∧ ∃ p. 입후보자(p) ∧ 대상(g,p))
+         ∨ 등(g))
+  reading: "각각" pairs each kind of body with its purpose (press — news gathering and reporting; religious body — mission; party — nominating candidates); "등 고유 목적" leaves room for other inherent purposes of the same bodies.
+  question: does "등" extend only the purposes (as written), or also the list of bodies? The formula keeps the bodies closed.
+
+def A58.P1.excluded(i) @A58.P1
+  : A58.P1.I2(i) ∨ A58.P1.I4(i)
+
+relation exclusion A58.P1.excluded -> L011357.제3장, L011357.제4장, L011357.제5장, L011357.제6장, L011357.제7장, L011357.제8장 @A58.P1
+  encoded: record (targets are the chapters 제15조–제57조; Checks restricts a sample norm with NormB.restrictTo)
+  note: "제3장부터 제8장까지를 적용하지 아니한다" — the duties of 제15조–제57조 do not reach the listed information; 제1장, 제2장, 제9장 and 제10장 still apply, and so does 제4항.
+  finding: 제10장 penalties that cite 제59조 (제9장) still reach such information, while those citing 제3장–제8장 do not; a review candidate only if this asymmetry is not intended.
+
+def A58.P2.cctv(i) @A58.P2
+  : 개인정보(i) ∧ ∃ x d a e s r. 고정형영상정보처리기기(d) ∧ 설치운영(x,d,a) ∧ A25.P1.ground(x,d,a) ∧ §A25.P1(r) ∧ 근거(a,r)
+      ∧ 장소(s) ∧ 공개된(s) ∧ 위치(d,s) ∧ 처리[e; x, i] ∧ 원인(e,a)
+  reading: "제25조제1항 각 호에 따라 공개된 장소에 … 설치ㆍ운영하여 처리되는 개인정보" — only lawful installations (one of the grounds of 제25조제1항) are covered.
+
+relation exclusion A58.P2.cctv -> L011357.A15, L011357.A22, L011357.A22_2, L011357.A27.P1, L011357.A27.P2, L011357.A34, L011357.A37 @A58.P2
+  encoded: record
+  note: consent, notice of transfer, breach notice and suspension rights do not apply to footage of lawfully installed fixed devices in public places; 제25조 itself governs.
+
+def A58.P3.club(x i e) @A58.P3
+  : 개인정보처리자(x) ∧ 개인정보(i) ∧ 처리[e; x, i]
+      ∧ ∃ u g h. 단체(u) ∧ (동창회(u) ∨ 동호회(u) ∨ 등(u)) ∧ 친목도모(h) ∧ 위함(u,h) ∧ 운영[g; x, u] ∧ 위함(e,g)
+  reading: "동창회, 동호회 등 친목 도모를 위한 단체" — the examples are open ("등"); what counts is the purpose of fostering friendship.
+
+relation exclusion A58.P3.club -> L011357.A15, L011357.A30, L011357.A30_3, L011357.A31 @A58.P3
+  encoded: record
+  note: a club running its membership list needs no consent under 제15조, no privacy policy (제30조, 제30조의3) and no privacy officer (제31조).
+
+norm A58.P4.minimal obligation @A58.P4
+  vars: x i e
+  subject: 개인정보처리자(x)
+  cond: A58.P1.excluded(i) ∧ 처리[e; x, i]
+  act: ∃ p t. 목적(p) ∧ 목적의(e,p) ∧ 필요(e,p) ∧ 기간(t) ∧ 동안(e,t) ∧ 최소한(t,p) ∧ 최소한(i,p)
+  reading: "제1항 각 호에 따라 개인정보를 처리하는 경우에도" — a duty that survives the exclusion of 제1항; minimal period and minimal data for the purpose.
+
+norm A58.P4.measures obligation @A58.P4
+  vars: x i
+  subject: 개인정보처리자(x)
+  cond: A58.P1.excluded(i) ∧ ∃ e. 처리[e; x, i]
+  act: (∃ m1 m2 m3 g1 g2 g3 h. 조치(m1) ∧ 기술적(m1) ∧ 조치(m2) ∧ 관리적(m2) ∧ 조치(m3) ∧ 물리적(m3)
+         ∧ 관리[h; x, i] ∧ 안전하게(h) ∧ 필요(m1,h) ∧ 필요(m2,h) ∧ 필요(m3,h)
+         ∧ 마련[g1; x, m1] ∧ 마련[g2; x, m2] ∧ 마련[g3; x, m3])
+       ∧ (∃ c g4. 고충처리(c) ∧ (∃ f. 처리[f; x, i] ∧ 관한(c,f)) ∧ 마련[g4; x, c])
+       ∧ (∃ m4 f g5. 조치(m4) ∧ 처리[f; x, i] ∧ 적절한(f) ∧ 필요(m4,f) ∧ 마련[g5; x, m4])
+  reading: three duties joined: protective measures (technical, managerial, physical) for safe keeping, grievance handling, and other measures needed for appropriate processing.
+
+# ================================================================ 제58조의2 (적용제외)
+def A58_2.anonymous(j) @A58_2
+  : 정보(j) ∧ ∀ p k. 개인(p) ∧ 정보(k) ∧ k ≠ j → ¬ (∃ c. 결합(c,j,k) ∧ 알아봄(c,p)) ∧ ¬ 알아봄(j,p)
+  reading: "시간ㆍ비용ㆍ기술 등을 합리적으로 고려할 때 다른 정보를 사용하여도 더 이상 개인을 알아볼 수 없는" — no individual can be identified from j, alone or combined with other information; the reasonableness test is the factor list of 제2조제1호나목 (A2.I1.S2.factor), read into «알아봄».
+  note: "더 이상" — information that once identified someone and no longer does (anonymised information).
+
+relation exclusion A58_2.anonymous -> L011357 @A58_2
+  encoded: record (A58_2.anonymous information is not 개인정보 under 제2조제1호; Checks keeps the two definitions apart)
+  finding: 제58조의2 restates what follows from 제2조제1호 (information that identifies no one is not personal information); a confirming rule, review candidate only if it is meant to exclude more than 제2조제1호 does.
+
+# ================================================================ 제59조 (금지행위)
+def A59.subject(x) @A59
+  : ∃ i e. 개인정보(i) ∧ 처리[e; x, i]
+  reading: "개인정보를 처리하거나 처리하였던 자" — tense folded: anyone who processes or has processed personal data (a former processor stays bound).
+
+norm A59.I1 prohibition @A59 @A59.I1
+  vars: x i a
+  subject: A59.subject(x)
+  act: 개인정보(i) ∧ (취득[a; x, i] ∨ ∃ y e. 정보주체(y,i) ∧ 처리(e) ∧ 대상(e,i) ∧ 동의받음(x,y,a,e))
+       ∧ ∃ m. (거짓(m) ∨ (방법(m) ∧ 부정한(m))) ∧ 수단(a,m)
+  reading: "거짓이나 그 밖의 부정한 수단이나 방법으로" — falsehood is one wrongful means; other wrongful means are open texture.
+
+norm A59.I2 prohibition @A59 @A59.I2
+  vars: x i a
+  subject: A59.subject(x)
+  cond: 개인정보(i) ∧ ∃ k u. 업무(u) ∧ 귀속(u,x) ∧ 알게됨[k; x, i] ∧ 관련(k,u)
+  act: 누설[a; x, i] ∨ ∃ z k2 h. 사람(z) ∧ z ≠ x ∧ 제공[a; x, i, z] ∧ 이용[h; z, i] ∧ 위함(a,h) ∧ 권한(k2) ∧ ¬ 근거(a,k2)
+  reading: "업무상 알게 된" — learned in the course of x's work; "권한 없이 다른 사람이 이용하도록 제공" — handing it over so that another person uses it, with no authority for the handover.
+
+norm A59.I3 prohibition @A59 @A59.I3
+  vars: x i a
+  subject: A59.subject(x)
+  cond: 개인정보(i) ∧ ∃ z. 사람(z) ∧ z ≠ x ∧ 정보주체(z,i)
+  act: (이용[a; x, i] ∨ 훼손[a; x, i] ∨ 멸실[a; x, i] ∨ 변경[a; x, i] ∨ 위조[a; x, i] ∨ 유출[a; x, i])
+       ∧ ((¬ ∃ k. 권한(k) ∧ 정당한(k) ∧ 근거(a,k)) ∨ (∃ k. 권한(k) ∧ 귀속(k,x) ∧ 초과(a,k)))
+  reading: "다른 사람의 개인정보" — data of which another person is the subject; "정당한 권한 없이 또는 허용된 권한을 초과하여" — two alternatives.
+
+# ================================================================ 제60조 (비밀유지 등)
+def A60.I1(u) @A60.I1
+  : 업무(u) ∧ ∃ b r. 보호위원회(b) ∧ 귀속(u,b) ∧ (§A7_8(r) ∨ §A7_9(r)) ∧ 따름(u,r)
+
+def A60.I2(u) @A60.I2
+  : 업무(u) ∧ ∃ r. §A28_3(r) ∧ 따름(u,r) ∧ ((∃ z a. 전문기관(z) ∧ 지정(a) ∧ 대상(a,z) ∧ 관한(u,a)) ∨ ∃ z. 전문기관(z) ∧ 귀속(u,z))
+
+def A60.I3(u) @A60.I3
+  : 업무(u) ∧ ∃ r c. §A32_2(r) ∧ 따름(u,r) ∧ 인증(c) ∧ 관한(u,c)
+
+def A60.I4(u) @A60.I4
+  : 업무(u) ∧ ∃ r f g. §A33(r) ∧ 따름(u,r) ∧ 영향평가(f,g) ∧ 관한(u,f)
+
+def A60.I5(u) @A60.I5
+  : 업무(u) ∧ ∃ r. §A35_3(r) ∧ 따름(u,r) ∧ ((∃ z a. 개인정보관리전문기관(z) ∧ 지정(a) ∧ 대상(a,z) ∧ 관한(u,a)) ∨ ∃ z. 개인정보관리전문기관(z) ∧ 귀속(u,z))
+
+def A60.I6(u) @A60.I6
+  : 업무(u) ∧ ∃ r c d g. §A40(r) ∧ 분쟁조정위원회(c) ∧ 근거(c,r) ∧ 분쟁(d) ∧ 조정[g; c, d] ∧ 관한(u,g)
+
+def A60.duty(u) @A60
+  : A60.I1(u) ∨ A60.I2(u) ∨ A60.I3(u) ∨ A60.I4(u) ∨ A60.I5(u) ∨ A60.I6(u)
+
+norm A60 prohibition @A60
+  vars: x s a
+  subject: ∃ u g. A60.duty(u) ∧ 종사[g; x, u]
+  cond: 비밀(s) ∧ ∃ k d. 직무(d) ∧ 귀속(d,x) ∧ 알게됨[k; x, s] ∧ 관련(k,d)
+  act: (∃ z. 사람(z) ∧ z ≠ x ∧ 누설[a; x, s, z]) ∨ (이용[a; x, s] ∧ ¬ ∃ d p. 직무(d) ∧ 귀속(d,x) ∧ 목적(p) ∧ 귀속(p,d) ∧ 목적의(a,p))
+  exempt: ∃ l r. 법률(l) ∧ ¬ 이법(l) ∧ 규정(r) ∧ 담김(r,l) ∧ 특별한(r) ∧ 관한(r,a)
+  reading: "종사하거나 종사하였던 자" — tense folded, as in 제59조; the duty outlasts the work.
+  reading: "다만, 다른 법률에 특별한 규정이 있는 경우" — the proviso is the exemption; it reaches both disclosure and use.
+
+# ================================================================ 제61조 (의견제시 및 개선권고)
+def A61.P1.law(l) @A61.P1
+  : (법령(l) ∨ 조례(l)) ∧ ∃ c h a. 규정(c) ∧ 포함(l,c) ∧ 개인정보보호(h) ∧ 영향[a; c, h]
+
+norm A61.P1 permission @A61.P1
+  vars: b l z
+  subject: 보호위원회(b)
+  cond: A61.P1.law(l) ∧ 기관(z) ∧ 관련(z,l)
+  act: ∃ o a d v. 의견(o) ∧ 관한(o,l) ∧ 필요인정(a,l) ∧ 심의[d; b, l] ∧ 의결[v; b, l] ∧ 선행(d,a) ∧ 선행(v,a) ∧ 제시[a; b, o, z]
+  reading: "필요하다고 인정하면 심의ㆍ의결을 거쳐" — the Commission's own finding, then deliberation and resolution before the opinion is given.
+
+def A61.rec(a x) @A61.P2 @A61.P3
+  : 권고(a) ∧ 상대방(a,x) ∧ ∃ k s e i. 개선(k) ∧ 대상(a,k) ∧ 실태(s) ∧ 대상(k,s) ∧ 개인정보(i) ∧ 처리[e; x, i] ∧ 관한(s,e)
+  note: "개인정보 처리 실태의 개선을 권고" — shared by 제2항 (Commission) and 제3항 (head of a central agency); the recommender is the actor of a.
+
+norm A61.P2.recommend permission @A61.P2
+  vars: b x
+  subject: 보호위원회(b)
+  cond: 개인정보처리자(x)
+  act: ∃ a h. A61.rec(a,x) ∧ 행위자(a,b) ∧ 개인정보보호(h) ∧ 필요인정(a,h)
+
+norm A61.P3.recommend permission @A61.P3
+  vars: z x
+  subject: ∃ c. 중앙행정기관(c) ∧ 장(z,c)
+  cond: 개인정보처리자(x)
+  act: ∃ a h l. A61.rec(a,x) ∧ 행위자(a,z) ∧ 개인정보보호(h) ∧ 필요인정(a,h) ∧ 법률(l) ∧ 소관(l,z) ∧ 근거(a,l)
+  reading: "관계 중앙행정기관의 장 … 소관 법률에 따라" — the head acts under a statute within its own jurisdiction; being the "관계" agency is carried by that statute.
+
+norm A61.endeavour obligation @A61.P2 @A61.P3
+  vars: x a
+  subject: 개인정보처리자(x)
+  cond: A61.rec(a,x)
+  act: ∃ g c. 노력(g) ∧ 행위자(g,x) ∧ 성실하게(g) ∧ 조치함[c; x, _] ∧ 따름(c,a) ∧ 위함(g,c)
+  reading: "이를 이행하기 위하여 성실하게 노력하여야 하며" — an endeavour duty (effort, not result), the same under 제2항 and 제3항.
+
+norm A61.notify obligation @A61.P2 @A61.P3
+  vars: x a
+  subject: 개인정보처리자(x)
+  cond: A61.rec(a,x)
+  act: ∃ c r n z. 조치(c) ∧ 행위자(c,x) ∧ 따름(c,a) ∧ 결과(r) ∧ 귀속(r,c) ∧ 행위자(a,z) ∧ 알림[n; x, r, z]
+  reading: the result goes to whoever made the recommendation: the Commission (제2항) or the head of the central agency (제3항).
+  question: neither paragraph sets a time limit for the notice.
+
+def A61.P4.body(x) @A61.P4
+  : 중앙행정기관(x) ∨ 지방자치단체(x) ∨ 국회(x) ∨ 법원(x) ∨ 헌법재판소(x) ∨ 중앙선거관리위원회(x)
+
+norm A61.P4 permission @A61.P4
+  vars: x z
+  subject: A61.P4.body(x)
+  cond: (기관(z) ∧ 소속(z,x)) ∨ (공공기관(z) ∧ 소관(z,x))
+  act: (∃ o a h. 의견(o) ∧ 개인정보보호(h) ∧ 관한(o,h) ∧ 제시[a; x, o, z]) ∨ (∃ g k. 지도[g; x, z] ∧ 점검[k; x, z])
+  reading: "지도ㆍ점검" read as one supervisory act made of guidance and inspection.
+
+# ================================================================ 제62조 (침해 사실의 신고 등)
+norm A62.P1 right @A62.P1
+  vars: y h
+  subject: 사람(y)
+  cond: ∃ x i e r. 개인정보처리자(x) ∧ 개인정보(i) ∧ 처리[e; x, i] ∧ (권리(r) ∨ 이익(r)) ∧ 귀속(r,y) ∧ 관한(r,i) ∧ 침해[h; x, r] ∧ 동안(h,e)
+  act: ∃ b n f. 보호위원회(b) ∧ 사실(f) ∧ 귀속(f,h) ∧ 신고[n; y, f, b]
+  reading: "개인정보처리자가 개인정보를 처리할 때 … 침해받은 사람" — the infringement occurs in the course of processing; y need not be the data subject of i in the narrow sense.
+
+norm A62.P2.designate permission @A62.P2
+  vars: b z
+  subject: 보호위원회(b)
+  cond: 전문기관(z) ∧ 대통령령신고전문기관(z)
+  act: ∃ a u g. 지정[a; b, z] ∧ 업무(u) ∧ (∃ n. 신고(n) ∧ (접수(g) ∨ 처리(g)) ∧ 대상(g,n) ∧ 관한(u,g)) ∧ 효율적(u) ∧ 위함(a,u)
+
+norm A62.P2.centre obligation @A62.P2
+  vars: z
+  subject: 전문기관(z) ∧ ∃ b a. 보호위원회(b) ∧ 지정[a; b, z] ∧ ∃ r. §A62.P2(r) ∧ 근거(a,r)
+  act: ∃ c g h. 신고센터(c) ∧ 설치[g; z, c] ∧ 운영[h; z, c]
+  reading: "이 경우 전문기관은 … 신고센터를 설치ㆍ운영하여야 한다" — a duty of the designated body.
+
+def A62.P3.task(u) @A62.P3 @A62.P3.I1..3
+  : (업무(u) ∧ ∃ n g h. 신고(n) ∧ (∃ e i. 개인정보(i) ∧ 처리[e; _, i] ∧ 관련(n,e)) ∧ 접수(g) ∧ 대상(g,n) ∧ 상담(h) ∧ 대상(h,n) ∧ (u = g ∨ u = h))
+    ∨ (∃ f g. 사실(f) ∧ (조사[g; _, f] ∨ 확인[g; _, f]) ∧ u = g)
+    ∨ (∃ p o g. 관계자(p) ∧ 의견(o) ∧ 귀속(o,p) ∧ 청취[g; _, o] ∧ u = g)
+    ∨ (업무(u) ∧ ∃ v. (조사(v) ∨ 확인(v) ∨ 청취(v) ∨ 접수(v) ∨ 상담(v)) ∧ 관련(u,v))
+  reading: items 1–3: receiving and counselling on reports; investigating and confirming facts and hearing the persons concerned; and tasks incidental to those («관련»).
+
+
+norm A62.P3 obligation @A62.P3
+  vars: c u
+  subject: 신고센터(c)
+  cond: A62.P3.task(u)
+  act: !수행[c, u]
+  note: "신고센터는 다음 각 호의 업무를 수행한다" — the centre's task list, read as a duty to carry out those tasks.
+
+norm A62.P4 permission @A62.P4
+  vars: b z
+  subject: 보호위원회(b)
+  cond: 전문기관(z) ∧ ∃ a r. 지정[a; b, z] ∧ §A62.P2(r) ∧ 근거(a,r)
+  act: ∃ p g k f. 공무원(p) ∧ 소속(p,b) ∧ 파견[g; b, p, z] ∧ 국가공무원법파견(g) ∧ 사실(f) ∧ (조사[k; _, f] ∨ 확인[k; _, f]) ∧ 효율적(k) ∧ 필요(g,k)
+  reading: "필요하면" — necessity is the Commission's call, written with the open word «필요»; the secondment follows 국가공무원법 제32조의4 (ext).
+
+# ================================================================ 제63조 (자료제출 요구 및 검사)
+def A63.P1.I1(b x) @A63.P1.I1
+  : ∃ v l k. 이법(l) ∧ 위반[v; x, l] ∧ (발견[k; b, v] ∨ (∃ s. 혐의(s) ∧ 관한(s,v) ∧ 알게됨[k; b, s]))
+
+def A63.P1.I2(b x) @A63.P1.I2
+  : ∃ v l. 이법(l) ∧ 위반[v; x, l] ∧ ((∃ k. 신고(k) ∧ 대상(k,v) ∧ 상대방(k,b)) ∨ (∃ m g. 민원(m) ∧ 관한(m,v) ∧ 접수[g; b, m]))
+  reading: "이 법 위반에 대한 신고를 받거나 민원이 접수된 경우" — a report or petition about a violation.
+  question: the formula writes the violation existentially, so the report must concern an actual violation; should a report of an alleged but unproven violation suffice (a wider reading)?
+
+def A63.P1.I3(b x) @A63.P1.I3
+  : ∃ y i h. 개인정보(i) ∧ 정보주체(y,i) ∧ 보호[h; _, i] ∧ 대통령령63조(h)
+
+def A63.P1.ground(b x) @A63.P1
+  : A63.P1.I1(b,x) ∨ A63.P1.I2(b,x) ∨ A63.P1.I3(b,x)
+
+def A63.P1.request(q b x) @A63.P1
+  : 요구(q) ∧ 행위자(q,b) ∧ 상대방(q,x) ∧ ∃ m s. (물품(m) ∨ 서류(m) ∨ 자료(m)) ∧ 관련(m,x) ∧ 제출(s) ∧ 대상(s,m) ∧ 대상(q,s)
+  note: "관계 물품ㆍ서류 등 자료를 제출하게 할 수 있다" — a request to submit material.
+
+norm A63.P1 permission @A63.P1
+  vars: b x
+  subject: 보호위원회(b)
+  cond: 개인정보처리자(x) ∧ A63.P1.ground(b,x)
+  act: ∃ q. A63.P1.request(q,b,x)
+
+norm A63.P1.submit obligation @A63.P1
+  vars: x q
+  subject: 개인정보처리자(x)
+  cond: ∃ b. 보호위원회(b) ∧ A63.P1.ground(b,x) ∧ A63.P1.request(q,b,x)
+  act: ∃ s m. 제출[s; x, m] ∧ 따름(s,q) ∧ ¬ 거짓(m)
+  reading: "제출하게 할 수 있다" implies a duty to comply; 제75조제2항제25호 ("자료를 제출하지 아니하거나 거짓으로 제출한 자") and 제73조제1항제4호 enforce it.
+  finding: the duty to submit is not written; it is implied from the Commission's power and from the penalties. Review candidate: an express duty would make the sanction grounds clearer.
+
+def A63.P2.inspection(g b x) @A63.P2
+  : ∃ p o. 공무원(p) ∧ 소속(p,b)
+      ∧ (사무소(o,x) ∨ 사업장(o,x) ∨ ∃ z v l. 이법(l) ∧ 위반[v; x, l] ∧ 관계인(z,v) ∧ (사무소(o,z) ∨ 사업장(o,z)))
+      ∧ (∃ k. 출입[k; p, o]) ∧ 검사함(g) ∧ 행위자(g,p) ∧ ∃ m. (업무(m) ∨ 장부(m) ∨ 서류(m) ∨ 등(m)) ∧ 대상(g,m)
+  reading: "개인정보처리자 및 해당 법 위반사실과 관련한 관계인의 사무소나 사업장" — premises of x or of persons concerned by x's violation.
+
+norm A63.P2 permission @A63.P2
+  vars: b x
+  subject: 보호위원회(b)
+  cond: 개인정보처리자(x) ∧ ((∃ q. A63.P1.request(q,b,x) ∧ ¬ ∃ s m. 제출[s; x, m] ∧ 따름(s,q)) ∨ ∃ v l k. 이법(l) ∧ 위반[v; x, l] ∧ 인정[k; b, v])
+  act: ∃ g. A63.P2.inspection(g,b,x)
+
+norm A63.P2.tolerate prohibition @A63.P2
+  vars: x g
+  subject: 개인정보처리자(x) ∨ ∃ v. 관계인(x,v)
+  cond: ∃ b y. 보호위원회(b) ∧ A63.P2.inspection(g,b,y)
+  act: ∃ a. (거부(a) ∨ 방해(a) ∨ 기피함(a)) ∧ 행위자(a,x) ∧ 대상(a,g)
+  reading: implied from the power to inspect and from 제73조제1항제5호 and 제75조제2항제26호 ("출입ㆍ검사를 거부ㆍ방해 또는 기피한 자"); evasion is «기피함» (Base «기피» is the challenge of a judge).
+  finding: as for 제1항, the duty to tolerate the inspection is not written; the sanctions presuppose it.
+
+norm A63.P2.badge obligation @A63.P2
+  vars: p g
+  subject: 공무원(p)
+  cond: 검사함(g) ∧ 행위자(g,p) ∧ ∃ b x. 보호위원회(b) ∧ A63.P2.inspection(g,b,x)
+  act: ∃ c k t z h. 증표(c) ∧ 권한(k) ∧ 귀속(k,p) ∧ 관한(c,k) ∧ 휴대[t; p, c] ∧ 관계인(z,g) ∧ 제시[h; p, c, z]
+  reading: "그 권한을 나타내는 증표를 지니고 이를 관계인에게 내보여야 한다".
+
+def A63.P3.incident(s) @A63.P3
+  : 침해사고(s) ∧ 중대한(s) ∧ ∃ v l. 위반(v) ∧ (이법(l) ∨ (법령(l) ∧ ∃ h. 개인정보보호(h) ∧ 관련(l,h))) ∧ 대상(v,l) ∧ 원인(s,v)
+  reading: "이 법 등 개인정보 보호와 관련된 법규의 위반행위로 인하여 중대한 개인정보 침해사고가 발생한 경우".
+
+def A63.P3.body(c) @A63.P3.I1..3
+  : 중앙행정기관(c) ∨ 지방자치단체(c) ∨ (공공기관(c) ∧ ∃ k l. 권한(k) ∧ 귀속(k,c) ∧ (법령(l) ∨ 조례(l) ∨ 규칙(l)) ∧ 근거(k,l))
+  reading: 제3호 "행정권한을 가지고 있거나 위임 또는 위탁받은" — own, delegated or entrusted powers all count; "자치법규" is written as 조례 or 규칙.
+
+norm A63.P3 permission @A63.P3
+  vars: b z s
+  subject: 보호위원회(b)
+  cond: A63.P3.incident(s) ∧ ∃ c. A63.P3.body(c) ∧ 장(z,c)
+  act: ∃ q h k. 협조(h) ∧ 요청[q; b, h, z] ∧ 대응(k) ∧ 대상(k,s) ∧ 효과적(k) ∧ 위함(q,k)
+
+norm A63.P4 obligation @A63.P4
+  vars: z q
+  subject: ∃ c. A63.P3.body(c) ∧ 장(z,c)
+  cond: ∃ b h. 보호위원회(b) ∧ 협조(h) ∧ 요청[q; b, h, z] ∧ ∃ s. A63.P3.incident(s)
+  act: ∃ a. 행위자(a,z) ∧ 따름(a,q)
+  exempt: ∃ c. 특별한사정(c) ∧ 관한(c,q)
+
+norm A63.P5 permission @A63.P5
+  vars: b
+  subject: 보호위원회(b)
+  act: ∃ m g. 사항(m) ∧ ((∃ q x. A63.P1.request(q,b,x) ∧ 관한(m,q)) ∨ (∃ g2 x. A63.P2.inspection(g2,b,x) ∧ 관한(m,g2))) ∧ 고시[g; b, m]
+  reading: "자료제출 요구, 검사 절차 및 방법 등에 관하여 필요한 사항은 보호위원회가 정하여 고시할 수 있다" — a power to issue a public notice (고시).
+
+def A63.material(m b) @A63.P6
+  : (서류(m) ∨ 자료(m) ∨ 등(m)) ∧ ∃ x g. (∃ q. A63.P1.request(q,b,x) ∧ (∃ s. 제출[s; x, m] ∧ 따름(s,q))) ∨ (A63.P2.inspection(g,b,x) ∧ 수집[g; b, m])
+  reading: "제1항 및 제2항에 따라 제출받거나 수집한 서류ㆍ자료 등".
+
+norm A63.P6 prohibition @A63.P6
+  vars: b m a
+  subject: 보호위원회(b)
+  cond: A63.material(m,b)
+  act: (∃ z. 사람(z) ∧ z ≠ b ∧ 제공[a; b, m, z]) ∨ 공개[a; b, m]
+  exempt: ∃ l r. 이법(l) ∧ 규정(r) ∧ 담김(r,l) ∧ 근거(a,r)
+  reading: "제3자에게 제공하거나 일반에 공개해서는 아니 된다" — 제3자 here is anyone other than the Commission (not the 제3자 of personal data, def 제3자(z,x,i)); "이 법에 따른 경우를 제외하고는" is the exemption.
+
+norm A63.P7 obligation @A63.P7
+  vars: b m
+  subject: 보호위원회(b)
+  cond: A63.material(m,b) ∧ ((∃ s k x. 제출[s; x, m, b] ∧ 정보통신망(k) ∧ 수단(s,k)) ∨ (∃ g. 전자화[g; b, m]))
+  act: ∃ c1 c2 g1 g2 v. 조치(c1) ∧ 제도적(c1) ∧ 조치(c2) ∧ 기술적(c2) ∧ 조치함[g1; b, c1] ∧ 조치함[g2; b, c2] ∧ 방지[v; b, _] ∧ 위함(c1,v) ∧ 위함(c2,v)
+       ∧ ∀ h j. 유출(h) ∧ 대상(h,j) ∧ (개인정보(j) ∨ 영업비밀(j) ∨ 등(j)) ∧ 담김(j,m) → 대상(v,h)
+  reading: "개인정보ㆍ영업비밀 등이 유출되지 아니하도록 제도적ㆍ기술적 보완조치" — institutional and technical measures preventing every leak of personal data, trade secrets and the like contained in the material.
+
+# ================================================================ 제63조의2 (사전 실태점검)
+norm A63_2.P1 permission @A63_2.P1
+  vars: b x
+  subject: 보호위원회(b)
+  cond: 개인정보처리자(x) ∧ ¬ A63.P1.ground(b,x)
+        ∧ (∃ r s. 위험성(r) ∧ 높은(r) ∧ 침해사고(s) ∧ 발생(s) ∧ 관한(r,s) ∧ 관련(s,x))
+        ∧ (∃ k p. 취약점(k) ∧ 관련(k,x) ∧ 점검(p) ∧ 대상(p,k) ∧ 필요인정(p,k))
+  act: ∃ p s. 실태(s) ∧ (∃ h. 개인정보보호(h) ∧ 관한(s,h)) ∧ 관련(s,x) ∧ 점검[p; b, s]
+  reading: "제63조제1항 각 호에 해당하지 아니하는 경우로서" — the advance check is for controllers not already under a ground of 제63조제1항; "필요성이 인정되는" — the Commission's own finding.
+
+def A63_2.check(p b x) @A63_2.P1
+  : 점검(p) ∧ 행위자(p,b) ∧ ∃ s r. 실태(s) ∧ 관련(s,x) ∧ 대상(p,s) ∧ §A63_2.P1(r) ∧ 근거(p,r)
+
+def A63_2.rec(a x) @A63_2.P2
+  : 권고(a) ∧ 상대방(a,x) ∧ ∃ b p v l m. 보호위원회(b) ∧ 행위자(a,b) ∧ A63_2.check(p,b,x) ∧ 이법(l) ∧ 위반[v; x, l] ∧ 발견(v) ∧ 원인(a,p)
+      ∧ 시정방안(m) ∧ 대상(a,m)
+  note: "시정권고" — the recommendation to follow a corrective plan, after an advance check that found a violation.
+
+norm A63_2.P2 permission @A63_2.P2
+  vars: b x
+  subject: 보호위원회(b)
+  cond: ∃ p v l k. A63_2.check(p,b,x) ∧ 이법(l) ∧ 위반[v; x, l] ∧ 발견[k; b, v] ∧ 원인(k,p)
+  act: ∃ a m g. 시정방안(m) ∧ 정함[g; b, m] ∧ 권고[a; b, m, x] ∧ A63_2.rec(a,x)
+
+norm A63_2.P3.answer obligation @A63_2.P3
+  vars: x a
+  subject: 개인정보처리자(x)
+  cond: A63_2.rec(a,x)
+  act: ∃ n b k c. 보호위원회(b) ∧ 통지[n; x, c, b] ∧ (수락(c) ∨ 거부(c)) ∧ 대상(c,a) ∧ 통지(k) ∧ 대상(k,a) ∧ 상대방(k,x) ∧ 십일이내(k,n)
+  reading: "이를 통보받은 날부터 10일 이내에 해당 권고를 수락하는지 여부에 관하여 … 통지" — the answer (accept or not) within ten days from receipt of the recommendation.
+
+norm A63_2.P3.report obligation @A63_2.P3
+  vars: x a
+  subject: 개인정보처리자(x)
+  cond: A63_2.rec(a,x)
+  act: ∃ r c n b g. 보호위원회(b) ∧ 조치(c) ∧ 행위자(c,x) ∧ 따름(c,a) ∧ 결과(r) ∧ 귀속(r,c) ∧ 알림[n; x, r, b] ∧ 고시(g) ∧ 행위자(g,b) ∧ 따름(n,g)
+  reading: "그 이행 결과를 보호위원회가 고시로 정하는 바에 따라" — the form of the report follows the Commission's notice.
+
+def A64.order(o) @A64.P1
+  : 명령함(o) ∧ ∃ b x s r. 보호위원회(b) ∧ 행위자(o,b) ∧ 상대방(o,x) ∧ A64.P1.measure(s,x) ∧ 내용(o,s) ∧ §A64.P1(r) ∧ 근거(o,r)
+  note: "제64조제1항에 따른 시정조치 명령".
+
+def A64.P3.rec(o) @A64.P3
+  : 권고(o) ∧ ∃ b z x s r. 보호위원회(b) ∧ 행위자(o,b) ∧ A64.listed(x) ∧ 장(z,x) ∧ 상대방(o,z) ∧ A64.P1.measure(s,x) ∧ 대상(o,s) ∧ §A64.P3(r) ∧ 근거(o,r)
+  note: "제64조제3항에 따른 권고".
+
+deeming A63_2.P4 @A63_2.P4
+  who: ∃ y c. A63_2.rec(x,y) ∧ 수락[c; y, x] ∧ ¬ A64.listed(y)
+  as: A64.order
+  scope: L011357
+  reading: "시정권고를 … 수락한 때에는 제64조제1항에 따른 시정조치 명령을 받은 것으로 본다" — the accepted recommendation counts as a corrective order; failing to follow it is then a failure to follow an order (제64조의2제2항제3호, 제75조제2항제27호).
+
+deeming A63_2.P4.public @A63_2.P4
+  who: ∃ y c. A63_2.rec(x,y) ∧ 수락[c; y, x] ∧ A64.listed(y)
+  as: A64.P3.rec
+  scope: L011357
+  reading: the parenthesis: for 중앙행정기관, 지방자치단체, 국회, 법원, 헌법재판소, 중앙선거관리위원회 the accepted recommendation counts as a recommendation under 제64조제3항 instead.
+
+norm A63_2.P5 permission @A63_2.P5
+  vars: b x
+  subject: 보호위원회(b)
+  cond: ∃ a. A63_2.rec(a,x) ∧ ((¬ ∃ c. 수락[c; x, a]) ∨ (¬ ∃ c. 조치(c) ∧ 행위자(c,x) ∧ 따름(c,a)))
+  act: ∃ g. A63.P2.inspection(g,b,x)
+  reading: "제63조제2항에 따른 검사를 할 수 있다" — the inspection power of 제63조제2항, here without its own conditions.
+
+norm A63_2.P6 permission @A63_2.P6
+  vars: b z
+  subject: 보호위원회(b)
+  cond: ∃ c. 중앙행정기관(c) ∧ 장(z,c)
+  act: ∃ p x. 개인정보처리자(x) ∧ A63_2.check(p,b,x) ∧ 행위자(p,z)
+  reading: "합동으로" — the check has both the Commission and the head as actors.
+
+# ================================================================ 제64조 (시정조치 등)
+def A64.listed(x) @A64.P1
+  : 중앙행정기관(x) ∨ 지방자치단체(x) ∨ 국회(x) ∨ 법원(x) ∨ 헌법재판소(x) ∨ 중앙선거관리위원회(x)
+  note: the bodies excluded from 제1항 and addressed by 제3항; 제2항 lists the same bodies except 중앙행정기관.
+
+def A64.violator(x) @A64.P1
+  : ∃ v l. 이법(l) ∧ 위반[v; x, l]
+
+def A64.P1.measure(s x) @A64.P1 @A64.P1.I1..3
+  : (중지(s) ∧ ∃ h i. 개인정보(i) ∧ 침해[h; x, i] ∧ 대상(s,h))
+    ∨ (정지(s) ∧ 일시적(s) ∧ ∃ e i. 개인정보(i) ∧ 처리[e; x, i] ∧ 대상(s,e))
+    ∨ (조치(s) ∧ 행위자(s,x) ∧ ∃ h v. 개인정보보호(h) ∧ 방지(v) ∧ (∃ i k. 개인정보(i) ∧ 침해[k; _, i] ∧ 대상(v,k)) ∧ 필요(s,h) ∧ 필요(s,v))
+  reading: item 3 "그 밖에 개인정보의 보호 및 침해 방지를 위하여 필요한 조치" — open-textured («필요»).
+
+norm A64.P1 permission @A64.P1
+  vars: b x
+  subject: 보호위원회(b)
+  cond: A64.violator(x) ∧ ¬ A64.listed(x)
+  act: ∃ o s. 명령함[o; b, x] ∧ A64.P1.measure(s,x) ∧ 내용(o,s)
+
+norm A64.P1.obey obligation @A64.P1
+  vars: x o
+  subject: ¬ A64.listed(x)
+  cond: A64.order(o) ∧ 상대방(o,x)
+  act: ∃ c s. 조치함[c; x, s] ∧ 내용(o,s) ∧ 따름(c,o)
+  reading: the duty to follow the order is implied; 제64조의2제2항제3호 and 제75조제2항제27호 ("시정조치 명령에 따르지 아니한 자") name it.
+
+norm A64.P2 permission @A64.P2
+  vars: x z
+  subject: 지방자치단체(x) ∨ 국회(x) ∨ 법원(x) ∨ 헌법재판소(x) ∨ 중앙선거관리위원회(x)
+  cond: ((기관(z) ∧ 소속(z,x)) ∨ (공공기관(z) ∧ 소관(z,x))) ∧ A64.violator(z)
+  act: ∃ o s. 명령함[o; x, z] ∧ A64.P1.measure(s,z) ∧ 내용(o,s)
+
+norm A64.P3 permission @A64.P3
+  vars: b z x
+  subject: 보호위원회(b)
+  cond: A64.listed(x) ∧ A64.violator(x) ∧ 장(z,x)
+  act: ∃ o s. 권고[o; b, s, z] ∧ A64.P1.measure(s,x)
+
+norm A64.P3.respect obligation @A64.P3
+  vars: x o
+  subject: A64.listed(x)
+  cond: A64.P3.rec(o) ∧ ∃ z. 장(z,x) ∧ 상대방(o,z)
+  act: !존중[x, o]
+  exempt: ∃ r. 사유(r) ∧ 특별한(r) ∧ 관한(r,o)
+  reading: "권고를 받은 기관은 특별한 사유가 없으면 이를 존중하여야 한다" — the duty lies on the body (not only its head).
+
+# ================================================================ 제64조의2 (과징금의 부과)
+# The items cite "(제26조제8항에 따라 준용되는 경우를 포함한다)": a trustee's breach is the breach of the same norm
+# under deeming A26.P8.trustee (the trustee counts as 개인정보처리자), so no separate trigger is written.
+sanction A64_2.P1.I1 과징금 @A64_2.P1 @A64_2.P1.I1
+  subject: 개인정보처리자(x)
+  trigger: (∃ i c. @unlicensed[A15.P1.collect](x,i,c)) ∨ (∃ i e. @unlicensed[A15.P1.use](x,i,e))
+           ∨ (∃ i z g. @unlicensed[A17.P1.provide](x,i,z,g))
+           ∨ (∃ i e. @breach[A18.P1.use](x,i,e)) ∨ (∃ i z g. @breach[A18.P1.provide](x,i,z,g))
+           ∨ (∃ i g. @breach[A19](x,i,g))
+  cap: ratio 3/100 of 매출액 when ¬ 대통령령매출액곤란(x)
+  cap: won 2000000000 when 대통령령매출액곤란(x)
+  imposer: 보호위원회
+  mandatory: no
+  reading: "제18조제1항ㆍ제2항 … 을 위반하여" — 제18조제2항 only licenses exceptions to 제1항, so a use or provision outside both is a breach of 제1항 (A18.P1.use/provide, whose exemption is 제2항).
+  reading: "전체 매출액의 100분의 3을 초과하지 아니하는 범위" is a cap on the amount; the decree case (no turnover, or turnover hard to compute) caps it at 20억원 instead.
+
+sanction A64_2.P1.I2 과징금 @A64_2.P1 @A64_2.P1.I2
+  subject: 개인정보처리자(x)
+  trigger: ∃ a i e. @breach[A22_2.P1.consent](x,a,i,e)
+  cap: ratio 3/100 of 매출액 when ¬ 대통령령매출액곤란(x)
+  cap: won 2000000000 when 대통령령매출액곤란(x)
+  imposer: 보호위원회
+  mandatory: no
+
+sanction A64_2.P1.I3 과징금 @A64_2.P1 @A64_2.P1.I3
+  subject: 개인정보처리자(x)
+  trigger: ∃ i e. @breach[A23.P1](x,i,e) ∧ ¬ ∃ y d. 정보주체(y,i) ∧ 동의받음(x,y,d,e)
+  cap: ratio 3/100 of 매출액 when ¬ 대통령령매출액곤란(x)
+  cap: won 2000000000 when 대통령령매출액곤란(x)
+  imposer: 보호위원회
+  mandatory: no
+  reading: "제23조제1항제1호를 위반하여 정보주체의 동의를 받지 아니하고" — a breach of 제23조제1항 without the data subject's consent; processing without consent but under a law (제2호) is no breach.
+
+sanction A64_2.P1.I4 과징금 @A64_2.P1 @A64_2.P1.I4
+  subject: 개인정보처리자(x)
+  trigger: ∃ i e. @breach[A24.P1](x,i,e) ∨ @breach[A24_2.P1](x,i,e)
+  cap: ratio 3/100 of 매출액 when ¬ 대통령령매출액곤란(x)
+  cap: won 2000000000 when 대통령령매출액곤란(x)
+  imposer: 보호위원회
+  mandatory: no
+
+sanction A64_2.P1.I5 과징금 @A64_2.P1 @A64_2.P1.I5
+  subject: 개인정보처리자(x)
+  trigger: ∃ z. 수탁자(z,x) ∧ @breach[A26.P4](x,z) ∧ ∃ v l. 이법(l) ∧ 위반[v; z, l]
+  cap: ratio 3/100 of 매출액 when ¬ 대통령령매출액곤란(x)
+  cap: won 2000000000 when 대통령령매출액곤란(x)
+  imposer: 보호위원회
+  mandatory: no
+  reading: "관리ㆍ감독 또는 교육을 소홀히 하여 수탁자가 이 법의 규정을 위반한 경우" — x's breach of 제26조제4항 and a violation of this Act by the trustee.
+  question: the causal link ("소홀히 하여") between the lapse and the trustee's violation is not written; must the Commission show it, or does the conjunction suffice?
+
+sanction A64_2.P1.I6 과징금 @A64_2.P1 @A64_2.P1.I6
+  subject: 개인정보처리자(x)
+  trigger: ∃ i e. @breach[A28_5.P1](x,i,e)
+  cap: ratio 3/100 of 매출액 when ¬ 대통령령매출액곤란(x)
+  cap: won 2000000000 when 대통령령매출액곤란(x)
+  imposer: 보호위원회
+  mandatory: no
+
+sanction A64_2.P1.I7 과징금 @A64_2.P1 @A64_2.P1.I7
+  subject: 개인정보처리자(x)
+  trigger: ∃ i e. @breach[A28_8.P1.ban](x,i,e)
+  cap: ratio 3/100 of 매출액 when ¬ 대통령령매출액곤란(x)
+  cap: won 2000000000 when 대통령령매출액곤란(x)
+  imposer: 보호위원회
+  mandatory: no
+  note: "(제26조제8항 및 제28조의11에 따라 준용되는 경우를 포함한다)" — onward transfers are reached through deeming A28_11.deem.
+
+sanction A64_2.P1.I8 과징금 @A64_2.P1 @A64_2.P1.I8
+  subject: 개인정보처리자(x)
+  trigger: ∃ o. @breach[A28_9.P1.obey](x,o)
+  cap: ratio 3/100 of 매출액 when ¬ 대통령령매출액곤란(x)
+  cap: won 2000000000 when 대통령령매출액곤란(x)
+  imposer: 보호위원회
+  mandatory: no
+  finding: the item cites "제28조의9제1항을 위반하여", but that paragraph confers the power to order; the linked norm is the implied duty to obey (A28_9.P1.obey).
+
+sanction A64_2.P1.I9 과징금 @A64_2.P1 @A64_2.P1.I9
+  subject: 개인정보처리자(x)
+  trigger: ∃ i l e. 개인정보(i) ∧ 처리[e; x, i] ∧ 유출등(l) ∧ 대상(l,i) ∧ @breach[A29](x,i)
+  cap: ratio 3/100 of 매출액 when ¬ 대통령령매출액곤란(x)
+  cap: won 2000000000 when 대통령령매출액곤란(x)
+  imposer: 보호위원회
+  mandatory: no
+  reading: "다만, … 제29조에 따른 안전성 확보에 필요한 조치를 다한 경우에는 그러하지 아니하다" — the proviso is written as the second conjunct: a leak and a breach of 제29조 (not having taken all the measures).
+  question: the proviso form suggests the controller must show it took all measures; the trigger as written puts the breach of 제29조 among the facts to be found. Which way does the burden run?
+  question: no causal link between the breach of 제29조 and the leak is required by the text; is one implied?
+
+def A64_2.P2.I1.repeat(x) @A64_2.P2.I1
+  : ∃ p g u v r. 과징금(g) ∧ 부과[p; _, g, x] ∧ §A64_2(r) ∧ 근거(p,r) ∧ 위반(u) ∧ 원인(p,u) ∧ 위반(v) ∧ 행위자(v,x)
+      ∧ 동일호(u,v) ∧ 선행(p,v) ∧ 삼년이내(p,v) ∧ (고의(x,u) ∨ 중과실(x,u)) ∧ (고의(x,v) ∨ 중과실(x,v))
+  reading: "이 조에 따른 과징금 부과처분을 받은 날부터 3년이 경과하기 전에 제1항 같은 호에 해당하는 위반행위" — a new violation v of the same item as the earlier one u, within three years of the earlier imposition; "각각 고의 또는 중대한 과실이 있는 경우로 한정한다" — both violations intentional or grossly negligent.
+
+sanction A64_2.P2.I1 과징금 @A64_2.P2 @A64_2.P2.I1
+  subject: 개인정보처리자(x)
+  trigger: (@trigger[A64_2.P1.I1](x) ∨ @trigger[A64_2.P1.I2](x) ∨ @trigger[A64_2.P1.I3](x) ∨ @trigger[A64_2.P1.I4](x) ∨ @trigger[A64_2.P1.I5](x)
+            ∨ @trigger[A64_2.P1.I6](x) ∨ @trigger[A64_2.P1.I7](x) ∨ @trigger[A64_2.P1.I8](x) ∨ @trigger[A64_2.P1.I9](x))
+           ∧ A64_2.P2.I1.repeat(x)
+  cap: ratio 10/100 of 매출액 when ¬ 대통령령매출액곤란(x)
+  cap: won 5000000000 when 대통령령매출액곤란(x)
+  imposer: 보호위원회
+  mandatory: no
+  question: "같은 호" ties the new violation to the item of the earlier one; the trigger links them only through «동일호» on the violation events, not through the item triggers. A finer model would index the triggers by violation.
+
+sanction A64_2.P2.I2 과징금 @A64_2.P2 @A64_2.P2.I2
+  subject: 개인정보처리자(x)
+  trigger: (@trigger[A64_2.P1.I1](x) ∨ @trigger[A64_2.P1.I2](x) ∨ @trigger[A64_2.P1.I3](x) ∨ @trigger[A64_2.P1.I4](x) ∨ @trigger[A64_2.P1.I5](x)
+            ∨ @trigger[A64_2.P1.I6](x) ∨ @trigger[A64_2.P1.I7](x) ∨ @trigger[A64_2.P1.I8](x) ∨ @trigger[A64_2.P1.I9](x))
+           ∧ ∃ v. 위반(v) ∧ 행위자(v,x) ∧ (고의(x,v) ∨ 중과실(x,v)) ∧ 피해천만명이상(v)
+  cap: ratio 10/100 of 매출액 when ¬ 대통령령매출액곤란(x)
+  cap: won 5000000000 when 대통령령매출액곤란(x)
+  imposer: 보호위원회
+  mandatory: no
+  reading: "정보주체의 피해 규모가 1천만명 이상" — counted as the number of data subjects harmed by the violation.
+
+sanction A64_2.P2.I3 과징금 @A64_2.P2 @A64_2.P2.I3
+  subject: 개인정보처리자(x)
+  trigger: @trigger[A64_2.P1.I9](x) ∧ ∃ o. @breach[A64.P1.obey](x,o)
+  cap: ratio 10/100 of 매출액 when ¬ 대통령령매출액곤란(x)
+  cap: won 5000000000 when 대통령령매출액곤란(x)
+  imposer: 보호위원회
+  mandatory: no
+  reading: an accepted 시정권고 counts as an order here (deeming A63_2.P4).
+  question: "시정조치 명령에 따르지 아니하여 … 제1항제9호의 위반행위를 한 경우" — the causal link between disobeying the order and the leak is not written.
+
+relation notwithstanding A64_2.P2.I1 -> A64_2.P1.I1, A64_2.P1.I2, A64_2.P1.I3, A64_2.P1.I4, A64_2.P1.I5, A64_2.P1.I6, A64_2.P1.I7, A64_2.P1.I8, A64_2.P1.I9 @A64_2.P2
+  encoded: record (the higher cap of 제2항 replaces the cap of 제1항 for the same conduct)
+  note: "제1항에도 불구하고" — the same conduct, aggravated; 제2항 raises the cap (10/100, 50억원), it does not add a second fine.
+
+relation notwithstanding A64_2.P2.I2 -> A64_2.P1.I1, A64_2.P1.I2, A64_2.P1.I3, A64_2.P1.I4, A64_2.P1.I5, A64_2.P1.I6, A64_2.P1.I7, A64_2.P1.I8, A64_2.P1.I9 @A64_2.P2
+  encoded: record
+
+relation notwithstanding A64_2.P2.I3 -> A64_2.P1.I9 @A64_2.P2
+  encoded: record
+
+norm A64_2.P3 obligation @A64_2.P3
+  vars: b x g
+  subject: 보호위원회(b)
+  cond: 과징금(g) ∧ ∃ p. 부과(p) ∧ 행위자(p,b) ∧ 대상(p,g) ∧ 상대방(p,x)
+  act: ∃ s t. 산정[s; b, g] ∧ 관련매출액(t,x) ∧ 근거(s,t)
+  reading: "전체 매출액에서 위반행위와 관련이 없는 매출액을 제외한 매출액을 기준으로" — the base is the turnover related to the violation («관련매출액»).
+
+norm A64_2.P4 permission @A64_2.P4
+  vars: b x g
+  subject: 보호위원회(b)
+  cond: 과징금(g) ∧ (∃ p. 부과(p) ∧ 행위자(p,b) ∧ 대상(p,g) ∧ 상대방(p,x))
+        ∧ ∃ m a. 자료(m) ∧ (∃ s. 산정(s) ∧ 관한(m,s)) ∧ ((거부[a; x, m] ∧ ¬ ∃ r. 사유(r) ∧ 정당한(r) ∧ 근거(a,r)) ∨ (제출[a; x, m] ∧ 거짓(m)))
+  act: ∃ s k z m. 산정[s; b, g] ∧ 근거(s,k) ∧ 추정[k; b, _] ∧ (z = x ∨ (개인정보처리자(z) ∧ 비슷한규모(x,z))) ∧ (회계자료(m) ∨ 영업현황자료(m) ∨ 등(m)) ∧ 관련(m,z) ∧ 근거(k,m)
+  reading: "전체 매출액을 기준으로 산정하되 … 매출액을 추정할 수 있다" — on refusal or false material, the base becomes the total turnover, which may be estimated from x's and comparable controllers' data.
+
+def A64_2.P5.factor(f v x) @A64_2.P5 @A64_2.P5.I1..11
+  : 내용(v,f) ∨ 정도(f,v)
+    ∨ (기간(f) ∧ 동안(v,f)) ∨ 횟수(f)
+    ∨ (이익(f) ∧ 원인(f,v) ∧ ∃ a. 취득[a; x, f])
+    ∨ (노력(f) ∧ 행위자(f,x) ∧ ∃ c. 안전성(c) ∧ 조치함[c; x, _] ∧ (암호화(c) ∨ 등(c)) ∧ 대상(f,c))
+    ∨ (∃ l. 유출등(l) ∧ (관련(l,v) ∧ (f = l ∨ (규모(f) ∧ 귀속(f,l)))))
+    ∨ (조치(f) ∧ 행위자(f,x) ∧ ∃ h. 피해(h) ∧ 원인(h,v) ∧ (구제(f) ∨ 방지(f)) ∧ 대상(f,h))
+    ∨ ((업무(f) ∨ 규모(f)) ∧ 귀속(f,x))
+    ∨ (유형(f) ∧ ∃ i e. 개인정보(i) ∧ 처리[e; x, i] ∧ 관한(f,i))
+    ∨ (규모(f) ∧ ∃ h. 피해(h) ∧ 원인(h,v) ∧ 귀속(f,h))
+    ∨ (노력(f) ∧ 행위자(f,x) ∧ ∃ h. 개인정보보호(h) ∧ 위함(f,h))
+    ∨ (조치(f) ∧ 행위자(f,x) ∧ 시정(f) ∧ 대상(f,v))
+  reading: the eleven factors, one disjunct each: content and degree; period and frequency; gain; security effort (encryption etc.); relation to and scale of a leak; repair and containment; x's business type and size; kind of data and impact on data subjects; scale of harm; protection efforts (certification, self-regulation); cooperation in correcting the violation.
+
+norm A64_2.P5 obligation @A64_2.P5
+  vars: b x g
+  subject: 보호위원회(b)
+  cond: 과징금(g) ∧ ∃ p. 부과(p) ∧ 행위자(p,b) ∧ 대상(p,g) ∧ 상대방(p,x)
+  act: ∀ f v. 위반(v) ∧ 행위자(v,x) ∧ A64_2.P5.factor(f,v,x) → ∃ c. 고려[c; b, f] ∧ 관련(c,g)
+  reading: "비례성과 … 효과성이 확보될 수 있도록 … 고려하여야 한다" — every listed factor must be weighed; the aim (proportionality, deterrence) guides the weighing and is not itself a condition.
+
+norm A64_2.P6 obligation @A64_2.P6
+  vars: b x g
+  subject: 보호위원회(b)
+  cond: 과징금(g) ∧ (∃ p. 부과(p) ∧ 행위자(p,b) ∧ 대상(p,g) ∧ 상대방(p,x)) ∧ 대통령령감경사유(x)
+  act: !감경[b, g]
+  exempt: ∃ v. 위반(v) ∧ 행위자(v,x) ∧ (고의(x,v) ∨ 중과실(x,v))
+  reading: "감경한다" — a mandatory reduction (contrast "감경하거나 면제할 수 있다" in 제75조제5항); the proviso removes it for intentional or grossly negligent violations.
+
+def A64_2.P7.ground(x g) @A64_2.P7 @A64_2.P7.I1..4
+  : (∃ c. (지급불능(c) ∨ 지급정지(c) ∨ 자본잠식(c) ∨ 등(c)) ∧ 귀속(c,x) ∧ ¬ ∃ k. 능력(k) ∧ 귀속(k,x) ∧ 관한(k,g))
+    ∨ (∃ v k r. 위반(v) ∧ 행위자(v,x) ∧ 오인[k; x, v] ∧ 사유(r) ∧ 정당한(r) ∧ 근거(k,r))
+    ∨ (∃ v. 위반(v) ∧ 행위자(v,x) ∧ 경미(v)) ∨ 소액(g)
+    ∨ 대통령령부과면제사유(x)
+  reading: item 1 "객관적으로 과징금을 낼 능력이 없다고 인정되는" — x lacks the means to pay g; item 2 — a justified mistake that the act was lawful; item 3 — a minor violation or a small fine; item 4 — the decree (no or minor harm to data subjects).
+
+norm A64_2.P7 permission @A64_2.P7
+  vars: b x g
+  subject: 보호위원회(b)
+  cond: 과징금(g) ∧ A64_2.P7.ground(x,g)
+  act: ¬ ∃ p. 부과[p; b, g, x]
+  reading: "부과하지 아니할 수 있다" — a permission to forgo the fine.
+
+norm A64_2.P8 constitutive @A64_2.P8
+  vars: g
+  subject: 과징금(g)
+  act: ∃ s. 산정(s) ∧ 대상(s,g) ∧ 대통령령과징금산정(s)
+  reading: "제3항부터 제7항까지를 고려하여 산정하되, 구체적인 산정기준과 산정절차는 대통령령으로 정한다" — the decree fixes the rules; 제3항–제7항 bind the calculation (A64_2.P3–P7).
+
+norm A64_2.P9 obligation @A64_2.P9
+  vars: b x g
+  subject: 보호위원회(b)
+  cond: 과징금(g) ∧ (∃ p. 부과(p) ∧ 행위자(p,b) ∧ 대상(p,g) ∧ 상대방(p,x)) ∧ ∃ t. 납부기한(t,g) ∧ ¬ ∃ a. 납부[a; x, g] ∧ 이내(a,t)
+  act: ∃ s c d. 가산금(s) ∧ 연6퍼센트(s,g) ∧ 징수[c; b, s, x] ∧ 기간(d) ∧ 동안(s,d) ∧ 오년이하(d)
+  reading: "납부기한의 다음 날부터 … 연 100분의 6에 해당하는 가산금" — the surcharge runs from the day after the deadline; "60개월을 초과하지 못한다" — at most five years of surcharge.
+
+norm A64_2.P10 obligation @A64_2.P10
+  vars: b x g
+  subject: 보호위원회(b)
+  cond: 과징금(g) ∧ (∃ p. 부과(p) ∧ 행위자(p,b) ∧ 대상(p,g) ∧ 상대방(p,x)) ∧ ∃ t. 납부기한(t,g) ∧ ¬ ∃ a. 납부[a; x, g] ∧ 이내(a,t)
+  act: ∃ n d. 독촉[n; b, g, x] ∧ 기간(d) ∧ 정함(d) ∧ 내용(n,d)
+       ∧ ((∃ a. 납부[a; x, g] ∧ 이내(a,d)) ∨ ∃ c. 징수[c; b, g, x] ∧ 국세강제징수(c))
+  reading: "기간을 정하여 독촉하고, … 내지 아니하면 국세강제징수의 예에 따라 징수한다" — a demand with a period, then enforced collection if the fine (and the surcharge of 제9항) stays unpaid.
+
+norm A64_2.P11 obligation @A64_2.P11
+  vars: b x g
+  subject: 보호위원회(b)
+  cond: 과징금(g) ∧ ∃ h k. 환급[h; b, g, x] ∧ (판결(k) ∨ 등(k)) ∧ 원인(h,k)
+  act: ∃ s a. 환급가산금(s) ∧ 지급(a) ∧ 행위자(a,b) ∧ 대상(a,s) ∧ 상대방(a,x) ∧ 대통령령환급이자율(s)
+  exempt: A64_2.P12.case(b,x,g)
+  reading: "과징금을 낸 날부터 환급하는 날까지의 기간에 대하여 … 이자율을 적용하여 계산한 환급가산금" — interest at the decree rate over the period from payment to refund.
+
+def A64_2.P12.case(b x g) @A64_2.P12
+  : ∃ k c p q g2. 판결(k) ∧ 부과(p) ∧ 대상(p,g) ∧ 취소함[c; k, p] ∧ 과징금(g2) ∧ 부과[q; b, g2, x] ∧ 근거(q,k)
+  reading: "법원의 판결에 따라 과징금 부과처분이 취소되어 그 판결이유에 따라 새로운 과징금을 부과하는 경우".
+
+norm A64_2.P12 obligation @A64_2.P12
+  vars: b x g
+  subject: 보호위원회(b)
+  cond: A64_2.P12.case(b,x,g)
+  act: ∃ s a n g2 q d. 환급가산금(s) ∧ 나머지(n) ∧ 과징금(g2) ∧ 부과[q; b, g2, x] ∧ 공제함[d; b, g2, g] ∧ 결과(n) ∧ 원인(n,d) ∧ 지급[a; b, s, x] ∧ 관한(s,n)
+       ∧ ∀ s2 m. 환급가산금(s2) ∧ 지급[m; b, s2, x] ∧ 관한(s2,g) → 관한(s2,n)
+  reading: "당초 납부한 과징금에서 새로 부과하기로 결정한 과징금을 공제한 나머지 금액에 대해서만" — interest only on the remainder.
+
+relation notwithstanding A64_2.P12 -> A64_2.P11 @A64_2.P12
+  encoded: A64_2.P11.exempt contains A64_2.P12.case; A64_2.P12 states the remainder rule
+
+# ================================================================ 제65조 (고발 및 징계권고)
+def A65.law(l) @A65.P1
+  : 이법(l) ∨ (법령(l) ∧ ∃ h. 개인정보보호(h) ∧ 관련(l,h))
+  reading: "이 법 등 개인정보 보호와 관련된 법규".
+
+norm A65.P1 permission @A65.P1
+  vars: b x
+  subject: 보호위원회(b)
+  cond: 개인정보처리자(x) ∧ ∃ s v l r. 범죄혐의(s) ∧ 위반[v; x, l] ∧ A65.law(l) ∧ 원인(s,v) ∧ 이유(r) ∧ 상당한(r,s) ∧ 관한(r,s)
+  act: ∃ a z m. 수사기관(z) ∧ 수사관할(z,x) ∧ 내용(a,m) ∧ 고발[a; b, m, z]
+  reading: "범죄혐의가 있다고 인정될 만한 상당한 이유" — a substantial reason (open texture «상당한») for suspecting an offence.
+
+def A65.rec(a x) @A65.P2 @A65.P3
+  : 권고(a) ∧ 상대방(a,x) ∧ ∃ p g. (∃ v r. 위반(v) ∧ 책임(r) ∧ 귀속(r,p) ∧ 관한(r,v)) ∧ (p = x ∨ 대표자(p) ∨ 임원(p) ∨ 직원(p)) ∧ 관련(p,x) ∧ 징계(g) ∧ 대상(g,p) ∧ 대상(a,g)
+  reading: "책임이 있는 자(대표자 및 책임있는 임원을 포함한다)를 징계할 것을 … 권고" — the person disciplined is the one responsible for the violation, including the representative and officers.
+
+norm A65.P2 permission @A65.P2
+  vars: b x
+  subject: 보호위원회(b)
+  cond: 개인정보처리자(x) ∧ ∃ v l r. 위반(v) ∧ 대상(v,l) ∧ A65.law(l) ∧ 관련(v,x) ∧ 이유(r) ∧ 상당한(r,v)
+  act: ∃ a. A65.rec(a,x) ∧ 행위자(a,b)
+
+norm A65.P3 permission @A65.P3
+  vars: z x
+  subject: ∃ c. 중앙행정기관(c) ∧ 장(z,c)
+  cond: 개인정보처리자(x) ∧ ∃ l. 법률(l) ∧ 소관(l,z)
+  act: (∃ a m q. 수사기관(q) ∧ 고발[a; z, m, q] ∧ 관한(m,x)) ∨ (∃ a y c. 장(y,c) ∧ (기관(c) ∨ 단체(c)) ∧ 소속(c,x) ∧ A65.rec(a,y) ∧ 행위자(a,z))
+  reading: "소속 기관ㆍ단체 등의 장에게 … 징계권고" — the recommendation goes to the head of the body to which x belongs.
+
+norm A65.respect obligation @A65.P2 @A65.P3
+  vars: y a
+  subject: 사람(y) ∨ 기관(y) ∨ 개인정보처리자(y)
+  cond: A65.rec(a,y)
+  act: (∃ g. 존중[g; y, a]) ∧ ∃ n r z. 결과(r) ∧ 관한(r,a) ∧ 행위자(a,z) ∧ 통보[n; y, r, z]
+  reading: "권고를 받은 사람은 이를 존중하여야 하며 그 결과를 … 통보하여야 한다" — respect and report back to whoever recommended (the Commission under 제2항, the head of the central agency under 제3항).
+
+# ================================================================ 제66조 (결과의 공표)
+def A66.measure(d x) @A66.P1 @A66.P2
+  : (A61.rec(d,x) ∧ ∃ b. 보호위원회(b) ∧ 행위자(d,b))
+    ∨ (A64.order(d) ∧ 상대방(d,x))
+    ∨ (∃ g. 과징금(g) ∧ 부과[d; _, g, x])
+    ∨ (고발(d) ∧ ∃ m. 대상(d,m) ∧ 관한(m,x))
+    ∨ A65.rec(d,x)
+    ∨ (∃ g. 과태료(g) ∧ 부과[d; _, g, x])
+  reading: "제61조에 따른 개선권고, 제64조에 따른 시정조치 명령, 제64조의2에 따른 과징금의 부과, 제65조에 따른 고발 또는 징계권고 및 제75조에 따른 과태료 부과" — the six kinds of measure whose content and result may be published.
+
+norm A66.P1 permission @A66.P1
+  vars: b d x
+  subject: 보호위원회(b)
+  cond: A66.measure(d,x)
+  act: ∃ a r. (내용(d,r) ∨ (결과(r) ∧ 귀속(r,d))) ∧ 공표[a; b, r]
+
+norm A66.P2 permission @A66.P2
+  vars: b d x
+  subject: 보호위원회(b)
+  cond: A66.measure(d,x)
+  act: ∃ o a f. 명령함[o; b, x] ∧ 사실(f) ∧ 관한(f,d) ∧ 공표[a; x, f] ∧ 내용(o,a) ∧ 대통령령공표방법(a)
+  reading: "처분 등을 받은 자에게 해당 처분 등을 받았다는 사실을 공표할 것을 명할 수 있다"; method, criteria and procedure follow the decree (제3항).
+  question: no sanction attaches to disobeying a publication order; 제75조제2항제27호 covers only orders under 제64조제1항.
+
+# ================================================================ 제67조 (연차보고)
+def A67.report(r b) @A67.P1
+  : 보고서(r) ∧ ∃ w s h. 작성[w; b, r] ∧ 시책(s) ∧ 개인정보보호(h) ∧ 관한(s,h) ∧ (수립(s) ∨ 시행(s) ∨ ∃ g. (수립(g) ∨ 시행(g)) ∧ 대상(g,s)) ∧ 관한(r,s)
+  reading: "개인정보 보호시책의 수립 및 시행에 관한 보고서".
+
+norm A67.P1 obligation @A67.P1
+  vars: b
+  subject: 보호위원회(b)
+  act: ∃ r k n g o m z c. A67.report(r,b) ∧ 국회(k) ∧ 제출[n; b, r, k] ∧ 정기국회(g) ∧ 개회[o; _, g] ∧ 선행(n,o)
+       ∧ 자료(m) ∧ (기관(z) ∨ 등(z)) ∧ 제출[c; z, m, b] ∧ 필요(m,r) ∧ 선행(c,n)
+  reading: "매년" — one report each year; the year is not a variable of the formula. "(정보통신망에 의한 제출을 포함한다)" — submission by network counts as 제출.
+
+norm A67.P2 obligation @A67.P2 @A67.P2.I1..6
+  vars: b r
+  subject: 보호위원회(b)
+  cond: A67.report(r,b)
+  act: (∃ m h y. 내용(r,m) ∧ (권리(h) ∧ 귀속(h,y) ∧ ∃ i. 정보주체(y,i)) ∧ ((∃ a. 침해[a; _, h] ∧ 관한(m,a)) ∧ (∃ c. 구제(c) ∧ 현황(m) ∧ 관한(m,c))))
+       ∧ (∃ m. 내용(r,m) ∧ 결과(m) ∧ ∃ a. (조사(a) ∨ 평가(a) ∨ 등(a)) ∧ 귀속(m,a) ∧ ∃ i e. 개인정보(i) ∧ 처리(e) ∧ 대상(e,i) ∧ 관한(a,e))
+       ∧ (∃ m s. 내용(r,m) ∧ 시책(s) ∧ ∃ h. 개인정보보호(h) ∧ 관한(s,h) ∧ (현황(m) ∨ 실적(m)) ∧ 관한(m,s))
+       ∧ (∃ m. 내용(r,m) ∧ 동향(m) ∧ 해외(m) ∧ ∃ a i. 개인정보(i) ∧ (입법(a) ∨ 정책(a)) ∧ 관련(a,i) ∧ 관한(m,a))
+       ∧ (∃ m. 내용(r,m) ∧ 현황(m) ∧ ∃ l n a. (법률(l) ∨ 대통령령(l) ∨ 국회규칙(l) ∨ 대법원규칙(l) ∨ 헌법재판소규칙(l) ∨ 중앙선거관리위원회규칙(l) ∨ 감사원규칙(l))
+           ∧ 주민등록번호(n) ∧ 처리(a) ∧ 대상(a,n) ∧ 관련(l,a) ∧ (∃ g. (제정(g) ∨ 개정(g)) ∧ 대상(g,l) ∧ 관한(m,g)))
+       ∧ (∃ m. 내용(r,m) ∧ (사항(m) ∨ 등(m)))
+  reading: the six required contents: (1) infringements of data subjects' rights and their remedies; (2) results of surveys of processing and of protection-level evaluations; (3) progress and results of policy; (4) foreign legislation and policy trends; (5) enactments and amendments of rules on resident registration numbers; (6) other matters to publish or report on the policy.
+  note: item 6 "그 밖에 … 공개 또는 보고하여야 할 사항" is open; the formula only requires some further matter.
+
+# ================================================================ 제68조 (권한의 위임ㆍ위탁)
+def A68.delegator(b) @A68.P1
+  : 보호위원회(b) ∨ ∃ c. 중앙행정기관(c) ∧ 장(b,c)
+
+def A68.transfer(a b z) @A68.P1
+  : (위임함(a) ∨ 위탁(a)) ∧ 행위자(a,b) ∧ 상대방(a,z) ∧ ∃ k l. 권한(k) ∧ 귀속(k,b) ∧ 이법(l) ∧ 근거(k,l) ∧ 대상(a,k)
+      ∧ (특별시장(z) ∨ 광역시장(z) ∨ 도지사(z) ∨ 특별자치도지사(z) ∨ (전문기관(z) ∧ 대통령령위탁전문기관(z)))
+  reading: "그 일부를" — only part of the powers may be transferred; the formula names one power k per transfer and does not test that some power stays.
+
+norm A68.P1 permission @A68.P1
+  vars: b z
+  subject: A68.delegator(b)
+  act: ∃ a. A68.transfer(a,b,z) ∧ 대통령령권한위임(a)
+
+norm A68.P2 obligation @A68.P2
+  vars: z a
+  subject: ∃ b. A68.delegator(b) ∧ A68.transfer(a,b,z)
+  act: ∃ n r b u. 행위자(a,b) ∧ 업무(u) ∧ 관한(u,a) ∧ 결과(r) ∧ 귀속(r,u) ∧ 통보[n; z, r, b]
+
+norm A68.P3 permission @A68.P3
+  vars: b z
+  subject: 보호위원회(b)
+  cond: 전문기관(z) ∧ ∃ a. A68.transfer(a,b,z)
+  act: ∃ m g u. 경비(m) ∧ 업무(u) ∧ 귀속(u,z) ∧ 필요(m,u) ∧ 출연[g; b, m, z]
+
+# ================================================================ 제69조 (벌칙 적용 시의 공무원 의제)
+deeming A69.P1 @A69.P1
+  who: (위원(x) ∨ 직원(x)) ∧ ¬ 공무원(x) ∧ ∃ b. 보호위원회(b) ∧ 소속(x,b)
+  as: 공무원
+  scope: allPenal
+  reading: "「형법」이나 그 밖의 법률에 따른 벌칙을 적용할 때" — every penal provision (scopeAllPenal).
+
+deeming A69.P2 @A69.P2
+  who: 임직원(x) ∧ ∃ c u g a b k. 기관(c) ∧ 소속(x,c) ∧ A68.delegator(b) ∧ 권한(k) ∧ 귀속(k,b) ∧ 위탁[a; b, k, c] ∧ 업무(u) ∧ 관한(u,a) ∧ 종사[g; x, u]
+  as: 공무원
+  scope: L001692.A129 L001692.A130 L001692.A131 L001692.A132
+  reading: "보호위원회 또는 관계 중앙행정기관의 장의 권한을 위탁한 업무에 종사하는 관계 기관의 임직원" — entrustment (위탁), not delegation (위임): delegated bodies are public bodies already; scope 형법 제129조–제132조 (bribery offences).

@@ -1,0 +1,434 @@
+# Shared vocabulary of 개인정보 보호법 (L011357). Format: pipa/README.md.
+# Declared once, reused by every article. Base and Foundation words (사람, 법인, 국가, 지방자치단체, 공무원,
+# 법률, 법령, 대통령령, 법원, 국회, 헌법재판소, 권리, 의무, 계약, 손해배상 …) are reused directly and never
+# redeclared (the generator rejects a duplicate).
+#
+# Kinds: noun X (x is an X) · event X (e is an act of kind X; roles 행위자 대상 상대방 내용)
+#        rel X/n (relation) · ot X/n "phrase" (open texture, keyed by the unit that uses it)
+#        timely X "phrase" (Sym.timely between two events) · lean X/n `template` (a number)
+#        ext X/n "statute" (a term of another statute) · deleg X/n @unit instrument "what"
+#        measure X/n (a quantity in won) · vdef X(params) + ": body" (a phrase built from other words)
+
+# ---------------------------------------------------------------- information and persons
+noun 정보 a piece or body of information
+noun 살아있음 the person is alive (not deceased)
+noun 성명 a name of a person
+noun 주민등록번호 a resident registration number
+noun 영상 an image or video
+noun 추가정보 additional information needed to restore a pseudonymised record
+rel 알아봄/2 through m, the individual p can be identified ("…을 통하여 개인을 알아볼 수 있는")
+rel 담김/2 element m is contained in information i
+rel 결합/3 k is the result of combining i with j
+noun 입수가능성 the availability of other information (제2조제1호나목 제2문)
+noun 시간 time needed
+noun 비용 cost needed
+noun 기술 technology, technique
+rel 주체/2 y is the person the information i is about ("그 정보의 주체")
+noun 일부 a part
+noun 집합물 a collection (集合物)
+noun 규칙 a rule (a fixed ordering rule)
+noun 업무 a task, business, function
+noun 단체 an association or organisation
+noun 개인 an individual (natural person), as the Act lists it next to 법인 and 단체
+noun 아동 a child
+noun 장치 an apparatus
+noun 공간 a space, a place where a device is set up
+noun 사물 a thing (as filmed)
+noun 신체 the body (of a person)
+noun 물체 a movable object
+noun 유무선망 a wired or wireless network
+noun 연구 research
+noun 기술개발 development of technology
+noun 실증 demonstration, field testing
+noun 기초연구 basic research
+noun 응용연구 applied research
+noun 민간투자연구 privately funded research
+noun 과학적방법 a scientific method
+noun 이동가능 x can be moved
+noun 이법 l is this Act (개인정보 보호법)
+noun 관계법령 l is a related statute or regulation (관계 법령)
+noun 규정 a provision of a statute
+noun 열람청구권 the right to request inspection (제35조)
+noun 정책 a policy
+noun 방침 a policy document (처리 방침)
+noun 제도 an institution, a system of rules
+
+# ---------------------------------------------------------------- public bodies (Base has 국가, 지방자치단체, 국회, 법원, 헌법재판소, 기관)
+noun 중앙선거관리위원회 the National Election Commission
+noun 행정사무 administrative affairs
+noun 중앙행정기관 a central administrative agency
+noun 국가기관 a state organ
+rel 소속/2 a belongs to b (소속 기관)
+deleg 대통령령공공기관/1 @A2.I6.S2 대통령령 "그 밖의 국가기관 및 공공단체 중 대통령령으로 정하는 기관"
+deleg 대통령령고정형기기/1 @A2.I7 대통령령 "대통령령으로 정하는 장치 (고정형 영상정보처리기기)"
+deleg 대통령령이동형기기/1 @A2.I7_2 대통령령 "대통령령으로 정하는 장치 (이동형 영상정보처리기기)"
+ext 인공지능기술정의/1 "인공지능 발전과 신뢰 기반 조성 등에 관한 기본법 제2조제3호" artificial-intelligence technology as that Act defines it
+
+# ---------------------------------------------------------------- events (acts); roles from Lawlean.Sym
+event 수집 collecting
+event 생성 generating
+event 연계 linking
+event 연동 interlocking
+event 기록 recording
+event 저장 storing
+event 보유 retaining
+event 가공 processing (altering)
+event 편집 editing
+event 검색 searching
+event 출력 outputting
+event 정정 correcting
+event 복구 restoring
+event 이용 using
+event 제공 providing (to another)
+event 공개 disclosing, making public
+event 파기 destroying
+event 삭제 deleting
+event 대체 replacing
+event 배열 arranging
+event 구성 composing, constituting (a collection; a body)
+event 운용 operating (a file, a system)
+event 촬영 filming
+event 전송 transmitting
+event 설치 installing
+event 착용 wearing
+event 휴대 carrying
+event 부착 attaching
+event 거치 mounting (据置)
+event 적용 applying (a method, a law)
+event 정함 laying down (a law lays down a matter)
+event 보호 protecting
+event 구현 realising
+event 명확화 making clear
+event 관리 managing, keeping
+event 보장 guaranteeing, ensuring
+event 활용 utilising
+event 고려 considering
+event 최소화 minimising
+event 달성 achieving
+event 준수 complying with
+event 실천 putting into practice
+event 노력 endeavouring
+event 획득 obtaining (trust)
+event 판단 judging (a question)
+event 침해 infringing (a right, privacy)
+event 선택 choosing
+event 결정함 deciding (Base «결정» is a court decision; this is the act of deciding)
+event 확인 confirming, checking
+event 요구 demanding, requesting
+event 정지 suspending
+event 구제 relief, remedy
+event 거부 refusing
+event 설명 explaining
+event 오용 misuse
+event 남용 abuse
+event 감시 surveillance
+event 추적 tracking
+event 방지 preventing
+event 도모 pursuing (a goal)
+event 강구 devising (measures)
+event 마련 preparing (measures)
+event 개선 improving
+event 존중 respecting
+event 촉진 promoting
+event 지원 supporting
+event 제정 enacting
+event 개정 amending
+event 동의 consenting (행위자 = the person who consents, 상대방 = who receives the consent)
+event 알림 informing, notifying
+event 영향 affecting (processing affects a child)
+event 알게됨 coming to know (the actor learns the content)
+event 수행 performing (a task, handling affairs)
+event 식별 identifying a person
+event 열람함 inspecting in the narrow sense (열람 also covers 사본발급: 제4조제3호, a definition)
+event 사본발급 issuing a copy
+
+# ---------------------------------------------------------------- abstract nouns
+noun 사항 a matter
+noun 목적 a purpose
+noun 범위 a range, scope
+noun 자유 a freedom
+noun 존엄 dignity
+noun 가치 worth
+noun 사생활 private life
+noun 신뢰 trust
+noun 책임 a responsibility
+noun 방법 a method, manner
+noun 종류 a kind, type
+noun 가능성 a possibility, likelihood
+noun 위험정도 a degree of risk
+noun 정확성 accuracy
+noun 완전성 completeness
+noun 최신성 being up to date
+noun 용도 a use, purpose of use
+noun 익명 anonymity (익명처리: processing into anonymous form)
+noun 가명 pseudonymity
+noun 시책 a policy measure
+noun 폐해 harm, ill effect
+noun 관행 a practice
+noun 원칙 a principle
+noun 활동 an activity
+noun 결과 a result
+noun 피해 damage, harm suffered
+noun 절차 a procedure
+
+# ---------------------------------------------------------------- relations
+rel 귀속/2 a belongs to b, a is b's ("~의": b 의 권리, 이익, 업무, 의무 …)
+rel 목적의/2 p is the purpose of act or law a ("처리 목적", "수집 목적", "이 법의 목적")
+rel 범위기준/2 range s is measured by z ("목적의 범위", "필요한 범위")
+rel 범위안/2 act a lies within range s ("범위에서")
+rel 관한/2 a concerns b ("~에 관한 사항", "~에 관한 정보")
+rel 관련/2 a is related to b ("~와 관련하여", "관련된")
+rel 따름/2 act a follows, is in accordance with b ("~에 따라", "~에 맞게")
+rel 원인/2 a is caused by b ("~으로 인하여", "~에 따른 폐해")
+rel 통하여/2 x acts through z ("다른 사람을 통하여")
+rel 위함/2 act a serves goal g ("~을 위하여", "~하기 위하여")
+rel 수단/2 a is done by means of method m ("~하는 방법으로", "~에 의하여")
+rel 포함/2 a includes b ("~을 포함한다")
+rel 해당/2 a falls under b
+rel 대한/2 a is directed at b ("~에 대한")
+rel 정도/2 d is the degree of b
+rel 적합/2 act a fits b ("~에 맞게", "적합하게")
+rel 결과물/2 r is the output of act g
+rel 위치/2 act or thing a is located at s
+rel 소요/2 f is required for act g ("~하는 데 소요되는")
+
+# ---------------------------------------------------------------- open texture (keyed by the unit that uses it)
+ot 필요/2 "필요한" a is necessary for b
+ot 최소한/2 "최소한의" i is the minimum for s
+ot 명확/1 "명확하게" made clear
+ot 적법/1 "적법하게" lawfully
+ot 정당하게/1 "정당하게" fairly, legitimately
+ot 적합하게/1 "적합하게" appropriately
+ot 안전하게/1 "안전하게" safely
+ot 쉽게/2 "쉽게" easily (combinable, searchable)
+ot 체계적/1 "체계적으로" systematically
+ot 유사/1 "그 밖에 이와 유사한" similar to the listed acts
+ot 등/1 "등" further members of an open list ("… 등")
+ot 합리적/2 "합리적으로" reasonably
+ot 지속적/1 "지속적 또는 주기적으로" continuously or periodically
+ot 무분별/1 "무분별한" indiscriminate
+ot 불합리/1 "불합리한" unreasonable
+ot 자율적/1 "자율적인" voluntary, self-regulatory
+ot 신속공정/1 "신속하고 공정한" prompt and fair
+ot 완전자동화/1 "완전히 자동화된" fully automated
+ot 특별한/1 "특별한" special (a special provision of another law)
+ot 달성가능/2 "달성할 수 있는" purpose p can be achieved by way m
+
+# ---------------------------------------------------------------- numbers
+lean 만14세미만/1 `fun w x => Lawlean.PIPA.ageYears w x < 14` x is under 14 full years of age
+
+# ---------------------------------------------------------------- phrases (no open texture inside: an ot word must be keyed by its unit)
+vdef 목적범위(s p) range s measured by purpose p ("그 목적의 범위")
+  : 범위(s) ∧ 범위기준(s,p)
+vdef 처리목적(e p) p is the purpose of processing act e
+  : 목적(p) ∧ 목적의(e,p)
+
+# ---------------------------------------------------------------- common words used across chapters
+# (reuse Base: 신청, 청구, 고발, 취소, 감정, 증인/2, 손해, 손해배상/2, 고의/2, 과실/2, 소송, 소, 판결, 확정판결,
+#  당사자/2, 대리인/2, 배우자/2, 친족/2, 변호사, 사건, 계약, 위임, 영업양도, 합병, 국민, 외국인, 조약,
+#  정당, 국회의원, 지방의회, 대통령, 국무총리, 국무회의, 법률, 대통령령, 총리령, 부령, 조례, 몰수, 추징, 징역, 벌금)
+event 통지 notifying (통지하다)
+event 신고 reporting to an authority (신고하다)
+event 요청 requesting (요청하다)
+event 제출 submitting (제출하다)
+event 권고 recommending (권고하다)
+event 권장 encouraging (권장하다)
+event 처분 an administrative disposition
+event 명령함 issuing an administrative order (Base «명령» is a judicial ruling)
+event 조사 investigating, surveying
+event 점검 inspecting, checking
+event 평가 evaluating
+event 위탁 entrusting (a task) to another
+event 이전 transferring (data, a business)
+event 공표 announcing publicly
+event 작성 drawing up (a document)
+event 수립 establishing (a plan, a policy)
+event 시행 implementing, carrying out
+event 지정 designating
+event 임명 appointing
+event 위촉 commissioning (a member)
+event 해촉 dismissing a commissioned member
+event 면직 removing from office
+event 심의 deliberating
+event 의결 resolving (by vote)
+event 소집 convening
+event 출석 attending
+event 보고 reporting (to a superior body)
+event 답변 answering
+event 협의 consulting
+event 교육 educating
+event 홍보 publicising
+event 부과 imposing (a fine, a duty)
+event 징수 collecting (money)
+event 등록 registering
+event 인증 certifying
+event 보관 keeping in custody
+event 보존 preserving
+event 암호화 encrypting
+event 접근 accessing
+event 유출 leaking
+event 분실 losing
+event 도난 being stolen
+event 위조 forging
+event 변조 altering without authority
+event 훼손 damaging
+event 누설 divulging
+event 고지 giving notice
+event 표시 indicating, displaying
+event 위반 violating (a rule)
+noun 위원회 a committee or commission
+noun 위원 a member of a committee
+noun 위원장 a chairperson
+noun 자료 materials, data submitted
+noun 의견 an opinion
+noun 계획 a plan
+noun 지침 a guideline
+noun 조치 a measure, an action taken
+noun 기준 a standard, criterion
+noun 항목 an item (of data)
+noun 이익 an interest, a benefit
+noun 불이익 a disadvantage
+noun 생명 life
+noun 재산 property
+noun 안전 safety
+noun 비밀 a secret
+noun 사유 a reason, ground
+noun 사실 a fact
+noun 명칭 a name (of an organisation)
+noun 연락처 contact details
+noun 부서 a department
+noun 직원 an employee, staff member
+noun 임원 an officer, executive
+noun 대표자 a representative (of an organisation)
+noun 외국 a foreign country
+noun 국외 outside the country
+noun 서면 a writing
+noun 인터넷홈페이지 a website
+rel 때/2 act e happens when act d happens ("~할 때")
+rel 선행/2 event a happens before event b
+rel 동안/2 act a lasts during period t
+rel 이내/2 a falls within limit t
+rel 근거/2 act a is grounded on b (a provision, a law, a consent)
+timely 지체없이 "지체 없이" without delay (from event a to event e)
+ot 정당한/1 "정당한" justified (정당한 사유, 정당한 이익)
+ot 부당하게/2 "부당하게" unduly
+ot 상당한/2 "상당한" considerable, substantial
+ot 현저히/1 "현저히" markedly
+ot 중대한/1 "중대한" serious
+ot 부득이한/1 "부득이한" unavoidable
+ot 긴급히/2 "긴급히" urgently
+ot 명백히/2 "명백히" manifestly
+ot 불가피/2 "불가피한" unavoidable for
+ot 급박한/1 "급박한" imminent
+ot 특별한사정/1 "특별한 사정" special circumstances
+
+# ---------------------------------------------------------------- words first used in several chapters (merged)
+noun 보호위원회 the Personal Information Protection Commission (개인정보 보호위원회, 제7조제1항 "이하 보호위원회")
+noun 사무 affairs, functions (of a body)
+noun 직무 the duties of an office
+noun 고위공무원단 the Senior Civil Service (국가공무원법 제2조의2)
+noun 분야 a field, area
+noun 의사 the will of a person (의사에 반하여)
+noun 심신장애 a mental or physical disability
+noun 사안 a case or matter before the Commission (해당 사안)
+noun 사정 a circumstance
+event 불허가 a court refusing leave
+event 확정 becoming final (a ruling)
+event 취소함 revoking a prior grant by a decision (Base «취소» is rescission under 민법)
+rel 구성원/2 m is a member of body or group g
+rel 장/2 x is the head of body s (…의 장)
+rel 반함/2 act a goes against will k ("의사에 반하여")
+rel 공동권리자/3 s and z are joint right-holders as to matter c
+rel 공동의무자/3 s and z are joint obligors as to matter c
+noun 연도 a calendar year (매년)
+noun 권익 rights and interests
+noun 대책 a countermeasure
+noun 수준 a level
+noun 실태 the actual state of affairs
+noun 현황 the current status
+noun 유형 a type
+noun 전문인력 specialised personnel
+noun 국제기구 an international organisation
+noun 시민사회단체 a civil-society organisation
+noun 분쟁 a dispute
+event 추천 nominating a person
+event 재직 holding a post or serving in an organisation (actor = person, object = post or body)
+event 담당 being in charge of a task
+event 진술 stating (an opinion)
+event 관여 taking part in, being involved in
+event 증언 testifying
+event 법률자문 giving legal advice
+event 조정 mediating, adjusting (a dispute, opinions)
+event 교류 exchanging (with a body)
+event 보급 disseminating
+event 표준화 standardising
+event 육성 fostering (an organisation)
+event 변경 changing
+event 분석 analysing
+event 검토 reviewing
+event 확산 spreading (a culture)
+event 행사 holding an event
+event 예방 preventing in advance
+event 활성화 invigorating
+event 개발 developing (a technology)
+event 제한 restricting
+event 청취 hearing (opinions)
+event 조회 inquiring (사실조회)
+event 개의 opening a meeting
+event 인정 finding, recognising (that something is so)
+event 운영 running (an organisation)
+event 제시 presenting (an opinion)
+ext 대학/1 "고등교육법 제2조제1호" a university
+ot 독립적/1 "독립적으로" independently
+ot 효율적/1 "효율적인, 효율적으로" efficient(ly)
+lean 삼년/1 `fun w t => Lawlean.PIPA.years w t = 3` period t lasts three years
+lean 삼년이상/1 `fun w a => 3 ≤ Lawlean.PIPA.years w a` tenure a lasted three years or more
+noun 안전성 security of information ("안전성 확보")
+noun 서비스 a service
+noun 국제협정 an international agreement other than a treaty ("그 밖의 국제협정")
+noun 감호 custodial care (감호)
+noun 보호처분 a protective disposition
+noun 내역 a record of acts ("이용ㆍ제공 내역")
+noun 전문기관 a specialised agency
+noun 시스템 a system
+noun 권한 an authority, a power held by someone
+noun 전문가 an expert
+noun 기술적 the measure is technical ("기술적 보호조치")
+noun 관리적 the measure is managerial ("관리적 보호조치")
+noun 전화번호 a telephone number
+event 체결 concluding (a contract; 상대방 = the other party)
+event 철회 withdrawing (a consent)
+event 재생 regenerating (destroyed information)
+event 분리 separating
+event 가입 joining (an organisation)
+event 금지 prohibiting
+event 감독 supervising
+event 유지 maintaining (a prosecution)
+event 구축 building (facilities, systems)
+ot 구체적/1 "구체적으로" specifically
+ot 주기적/1 "주기적으로" periodically
+ot 정기적/1 "정기적으로" regularly
+ot 적절한/1 "적절한" appropriate
+timely 즉시 "즉시" immediately (from event a to event e)
+event 중지 stopping (an act, a processing)
+event 회수 retrieving, recalling
+event 발생 occurring
+ot 우려/1 "우려" a risk that it happens
+event 이의제기 raising an objection
+ot 상응/2 "상응하는" corresponding to
+noun 공익 the public interest ("공공의 이익")
+event 증진 furthering, promoting (an interest)
+noun 거짓 a falsehood ("거짓이나 그 밖의 부정한 방법")
+ot 부정한/1 "부정한" wrongful (a method)
+noun 국내 inside the country (in Korea)
+event 설립 establishing (a corporation)
+event 제기 bringing (a prosecution)
+event 방해 obstructing
+event 의뢰 commissioning (a task) from another
+ext 청문/1 "행정절차법" h is a hearing (청문) under that Act
+event 접수 receiving (a report, a claim)
+event 심사 examining (qualifications)
+event 명시 naming expressly (a law names a matter)
+event 증명 proving
+event 기각 dismissing on the merits (an application)
+event 소명 making a prima facie showing

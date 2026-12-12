@@ -1,0 +1,1029 @@
+# 제2장 개인정보 보호정책의 수립 등 (제7조–제14조). Format: pipa/README.md.
+chapter 2 개인정보 보호정책의 수립 등
+
+# ================================================================ words first used in this chapter
+# (candidates for vocab.pipa: declared here so this file validates alone; move them when merging)
+
+# ---- the Commission and its members
+noun 부위원장 a vice-chairperson
+noun 상임 member x serves full-time (상임위원)
+noun 소위원회 a subcommittee
+noun 사무처 a secretariat
+noun 보호위원회규칙 a rule (規則) enacted by the Commission
+noun 회의 a meeting of a collegiate body
+noun 의안 an agenda item, a bill
+noun 직 a post, an office
+noun 임기 a term of office
+noun 공무원직 j is a civil-service post
+noun 교섭단체 a negotiating group in the National Assembly
+noun 정무직 x holds a political-service post (정무직)
+noun 부교수 x is an associate professor
+noun 교수 x is a full professor
+noun 경력 career experience
+noun 전문지식 expert knowledge
+noun 양심 conscience
+noun 정치 politics
+noun 영리 x is carried on for profit
+noun 면책 a discharge from debts in bankruptcy
+rel 소관/2 a lies within the jurisdiction of body b (소관 사무, 소관 법령, 소관 분야)
+rel 후임/2 n is the successor of m
+rel 개시시점/2 term t starts with act a
+rel 수행불가/3 x cannot perform duty d for reason r ("직무를 수행할 수 없을 때")
+rel 이해관계/2 z has an interest in matter c
+rel 수반/2 policy p involves act e ("수반하는")
+
+# ---- plans, evaluation, guidelines
+noun 침해요인 a factor that may cause an infringement of personal information
+noun 목표 a goal
+noun 방향 a direction (추진방향)
+noun 자율규제 self-regulation
+noun 성과 performance, results achieved
+noun 인증마크 a certification mark
+noun 규약 a code of conduct, an agreement among members
+noun 중요성 importance
+noun 사업자 a business operator
+noun 주간 a week
+noun 문화 a culture
+noun 국제환경 the international environment ("국제적 환경")
+noun 개인정보보호의날 the Personal Information Protection Day (제13조의2)
+noun 구월삼십일 d is 30 September of some year
+
+# ---- acts
+event 제청 recommending a person for appointment (제청)
+event 대표 representing a body
+event 주재 presiding over a meeting
+event 총괄 overseeing affairs
+event 대행 acting for another in a duty
+event 발언 speaking (at a meeting)
+event 건의 proposing to a superior (건의)
+event 연임 reappointing for a further term
+event 궐위 a seat falling vacant (actor = the member who leaves)
+event 퇴직 leaving office
+event 종사 engaging in (a business)
+event 파산선고 adjudication of bankruptcy (상대방 = the debtor)
+event 조언 advising
+event 고충처리 handling a grievance
+event 해석 interpreting (a law)
+event 협력 cooperating
+event 양성 training (personnel)
+event 도입 introducing (a policy, a system)
+event 향상 raising (a level)
+event 포상 awarding a prize
+event 추진 pursuing, carrying forward (a policy, a plan)
+event 시정 correcting (a violation)
+event 폐지 repealing
+event 부의 putting a matter to a meeting
+event 제의 proposing (an agenda item)
+event 찬성 voting in favour
+event 징계 disciplinary action
+
+# ---- other statutes
+ext 국가공무원/1 "국가공무원법 제2조" a state public official
+ext 지방공무원/1 "지방공무원법 제2조" a local public official
+ext 정부위원/1 "정부조직법 제10조" a government delegate (정부위원)
+ext 국가공무원결격/1 "국가공무원법 제33조 각 호" p falls under one of the grounds of disqualification for state public officials
+ext 국가공무원결격2/1 "국가공무원법 제33조제2호" ground 2 (bankrupt, not reinstated)
+ext 국가공무원결격5/1 "국가공무원법 제33조제5호" ground 5 (suspended sentence of 금고 or heavier)
+ext 국가공무원결격기타/1 "국가공무원법 제33조 각 호 (제2호·제5호 외)" one of the other grounds
+ext 당원/1 "정당법 제22조" a member of a political party
+ext 뇌물관련죄/1 "형법 제130조–제132조" a bribery-related offence (third-party bribe, improper act after bribe, mediation bribe)
+ext 업무상횡령배임죄/1 "형법 제356조" embezzlement or breach of trust in the conduct of business
+ext 성폭력범죄/1 "성폭력범죄의 처벌 등에 관한 특례법 제2조" a sexual-violence offence
+ext 아동청소년성범죄/1 "아동ㆍ청소년의 성보호에 관한 법률 제2조제2호" a sexual offence against a child or juvenile
+ext 면책신청기간/1 "채무자 회생 및 파산에 관한 법률" the period within which a discharge must be applied for
+
+# ---- open texture
+ot 풍부한/1 "풍부한" abundant (experience, expertise)
+ot 장기간/1 "장기간" for a long period
+ot 공정곤란/2 "심의ㆍ의결의 공정을 기대하기 어려운" circumstance s makes a fair decision on c hard to expect
+ot 경미/1 "경미하거나" minor
+ot 유사반복/1 "유사ㆍ반복되는" similar or recurring
+ot 성실하게/1 "성실하게" in good faith, diligently
+ot 우수/1 "우수기관" excellent (by the evaluation results)
+
+# ---- numbers (Framework.count, Framework.years)
+lean 위원9명/1 `fun w b => Lawlean.PIPA.count "위원" w b = 9` body b has nine members
+lean 위원3명/1 `fun w b => Lawlean.PIPA.count "위원" w b = 3` body or group b has three members
+lean 위원2명/1 `fun w b => Lawlean.PIPA.count "위원" w b = 2` group b has two members
+lean 위원2명이상/1 `fun w b => 2 ≤ Lawlean.PIPA.count "위원" w b` group b has two or more members
+lean 사분의일이상/2 `fun w g b => Lawlean.PIPA.count "위원" w b ≤ 4 * Lawlean.PIPA.count "위원" w g` group g has at least a quarter of the members of b (재적위원 4분의 1 이상)
+lean 과반수/2 `fun w g b => Lawlean.PIPA.count "위원" w b < 2 * Lawlean.PIPA.count "위원" w g` group g has more than half of the members of b
+lean 십년이상/1 `fun w a => 10 ≤ Lawlean.PIPA.years w a` tenure a lasted ten years or more
+lean 오년이상/1 `fun w a => 5 ≤ Lawlean.PIPA.years w a` tenure a lasted five years or more
+lean 삼급이상/1 `fun w j => Lawlean.PIPA.count "직급" w j ≤ 3` post j is of grade 3 or higher (grade number at most 3)
+
+# ---- delegations
+deleg 대통령령겸직/1 @A7_6.P1.I3 대통령령 "그 밖에 대통령령으로 정하는 직 (겸직 금지)"
+deleg 대통령령영리업무/1 @A7_6.P2 대통령령 "제1항에 따른 영리업무에 관한 사항"
+deleg 대통령령위원회조직/1 @A7_13 대통령령 "이 법에 규정된 것 외에 보호위원회의 조직에 관한 사항"
+deleg 위원회규칙운영/1 @A7_14 보호위원회규칙 "이 법과 다른 법령에 규정된 것 외에 보호위원회의 운영 등에 필요한 사항"
+deleg 대통령령침해요인평가/1 @A8_2.P3 대통령령 "개인정보 침해요인 평가의 절차와 방법에 관하여 필요한 사항"
+deleg 대통령령시행계획/1 @A10.P2 대통령령 "시행계획의 수립ㆍ시행에 필요한 사항"
+deleg 대통령령자료제출/1 @A11.P5 대통령령 "제1항부터 제3항까지에 따른 자료제출 등의 범위와 방법 등 필요한 사항"
+deleg 대통령령평가대상기관/1 @A11_2.P1 대통령령 "그 밖에 대통령령으로 정하는 기관 (개인정보 보호수준 평가의 대상)"
+deleg 대통령령보호수준평가/1 @A11_2.P5 대통령령 "개인정보 보호수준 평가의 기준ㆍ방법ㆍ절차 및 제2항에 따른 자료 제출의 범위 등에 필요한 사항"
+
+# ---- phrases
+vdef 보호위원회위원(m) m is a member of the Commission ("위원")
+  : 위원(m) ∧ ∃ b. 보호위원회(b) ∧ 구성원(m,b)
+vdef 위원집단(g b) g is a group of members of body b
+  : ∀ m. 구성원(m,g) → (위원(m) ∧ 구성원(m,b))
+vdef 소관사무(o b) o is an affair within the jurisdiction of b ("소관 사무")
+  : 사무(o) ∧ 소관(o,b)
+vdef 국외이전(t i) t transfers i to a recipient outside the country ("국외 이전")
+  : 이전(t) ∧ 대상(t,i) ∧ ∃ r z. 상대방(t,r) ∧ 국외(z) ∧ 위치(r,z)
+
+# ================================================================ 제7조 (개인정보 보호위원회)
+def 개인정보보호(h) @A7.P1
+  : 보호(h) ∧ ∃ i. 개인정보(i) ∧ 대상(h,i)
+  note: the phrase "개인정보 보호" (protection of personal information), used throughout the Act as the object of 사무, 업무, 정책, 계획, 교육 …
+
+norm A7.P1 constitutive @A7.P1
+  vars: l
+  subject: 이법(l)
+  act: ∃ b a c. 보호위원회(b) ∧ 위원회(b) ∧ 국무총리(c) ∧ 소속(b,c) ∧ 설치[a; l, b]
+       ∧ ∃ e o h. 사무(o) ∧ 개인정보보호(h) ∧ 관한(o,h) ∧ 수행[e; b, o] ∧ 독립적(e) ∧ 위함(a,e)
+  reading: "둔다" — the Act itself establishes the Commission (actor of 설치 = the Act, as in 제1조); "(이하 "보호위원회"라 한다)" introduces the word 보호위원회.
+  reading: "독립적으로 수행하기 위하여" is the purpose of the establishment; the members' independence is the norm A7_5.P2.
+
+deeming A7.P2 @A7.P2
+  who: 보호위원회(x)
+  as: 중앙행정기관
+  scope: L011357 L001720
+  reading: "「정부조직법」 제2조에 따른 중앙행정기관으로 본다" — scope written as this Act (the Commission is then a 공공기관 under 제2조제6호가목) and 정부조직법; any other statute that refers to 중앙행정기관 of 정부조직법 제2조 is also reached.
+  question: the deeming is general; should its scope be every statute (not only this Act and 정부조직법)?
+
+def A7.P2.I1(m) @A7.P2.I1
+  : A7_8.I3(m) ∨ A7_8.I4(m)
+
+def A7.P2.I2(m) @A7.P2.I2
+  : A7_9.P1.I1(m)
+  note: 제7조의9제1항제1호 is "제8조의2에 따른 개인정보 침해요인 평가에 관한 사항".
+
+def A7.P2.excluded(m) @A7.P2
+  : A7.P2.I1(m) ∨ A7.P2.I2(m)
+
+relation exclusion A7.P2.excluded -> L001720.A18 @A7.P2
+  encoded: record (Checks: the matters A7.P2.excluded are outside the Prime Minister's supervision)
+  note: 정부조직법 제18조 (국무총리의 행정감독권: 지휘ㆍ감독, 명령ㆍ처분의 중지ㆍ취소) does not apply to investigations and dispositions (제7조의8제3호), grievance and dispute handling (제4호) and the infringement-factor evaluation (제7조의9제1항제1호).
+
+# ================================================================ 제7조의2 (보호위원회의 구성 등)
+norm A7_2.P1 constitutive @A7_2.P1
+  vars: b
+  subject: 보호위원회(b)
+  act: 위원9명(b) ∧ (∀ m. 구성원(m,b) → 위원(m))
+       ∧ ∃ g c v. 위원집단(g,b) ∧ 위원2명(g) ∧ (∀ m. 구성원(m,g) ↔ (구성원(m,b) ∧ 상임(m)))
+         ∧ 위원장(c) ∧ 부위원장(v) ∧ c ≠ v ∧ 구성원(c,g) ∧ 구성원(v,g)
+  reading: "상임위원 2명(위원장 1명, 부위원장 1명)" — the two standing members are exactly the chair and the vice-chair; both count among the nine.
+
+def A7_2.P2.pool(p) @A7_2.P2
+  : 사람(p)
+      ∧ (∃ k h. 경력(k) ∧ 귀속(k,p) ∧ 개인정보보호(h) ∧ 관한(k,h) ∧ 풍부한(k))
+      ∧ (∃ k h. 전문지식(k) ∧ 귀속(k,p) ∧ 개인정보보호(h) ∧ 관한(k,h) ∧ 풍부한(k))
+      ∧ (A7_2.P2.I1(p) ∨ A7_2.P2.I2(p) ∨ A7_2.P2.I3(p) ∨ A7_2.P2.I4(p))
+  reading: "경력과 전문지식이 풍부한" requires both, each in personal-information protection, in addition to one of the four items.
+
+def A7_2.P2.I1(p) @A7_2.P2.I1
+  : ∃ j a o. 직(j) ∧ 공무원직(j) ∧ (삼급이상(j) ∨ ∃ s. 고위공무원단(s) ∧ 소속(j,s))
+      ∧ 업무(o) ∧ 귀속(o,j) ∧ (∃ h. 개인정보보호(h) ∧ 관한(o,h)) ∧ 재직[a; p, j]
+  reading: "있거나 있었던" — the IR has no tense; a tenure event a, current or past, satisfies both.
+  reading: "(고위공무원단에 속하는 공무원을 포함한다)" — Senior Civil Service posts carry no grade; the parenthesis adds them.
+
+def A7_2.P2.I2(p) @A7_2.P2.I2
+  : ∃ j a. 직(j) ∧ 재직[a; p, j] ∧ 십년이상(a) ∧ ∀ q c. 재직[c; q, j] → (법관(q) ∨ 검사(q) ∨ 변호사(q))
+  reading: "판사ㆍ검사ㆍ변호사의 직" — a post whose holders are judges, prosecutors or attorneys; Base 법관 stands for 판사.
+  question: may tenures in the three posts be added up to reach ten years? The formula takes one tenure a (which may be read as the aggregate).
+
+def A7_2.P2.I3(p) @A7_2.P2.I3
+  : ((∃ o a. (공공기관(o) ∨ 단체(o)) ∧ 재직[a; p, o] ∧ 임원(p) ∧ 삼년이상(a))
+       ∨ (∃ o c. (공공기관(o) ∨ 단체(o)) ∧ 추천[c; o, p]))
+    ∧ ∃ d o h. 업무(o) ∧ 개인정보보호(h) ∧ 관한(o,h) ∧ 담당[d; p, o] ∧ 삼년이상(d)
+  reading: "…재직하였거나 …추천받은 사람으로서 개인정보 보호 업무를 3년 이상 담당하였던 사람" — the three years in charge of personal-information protection are required in both branches.
+  question: may the last clause be read to qualify only the nominated person (an officer of three years then needing no task experience)?
+  note: "(개인정보처리자로 구성된 단체를 포함한다)" — such an association is a 단체 already; the parenthesis confirms it and adds nothing to the formula.
+
+def A7_2.P2.I4(p) @A7_2.P2.I4
+  : (∃ k f i. 전문지식(k) ∧ 귀속(k,p) ∧ 분야(f) ∧ 관한(k,f) ∧ 개인정보(i) ∧ 관련(f,i))
+    ∧ ∃ s a. 대학(s) ∧ 재직[a; p, s] ∧ (부교수(p) ∨ 교수(p)) ∧ 오년이상(a)
+  reading: "부교수 이상으로" — associate or full professor during the tenure a (no tense in the IR).
+
+def A7_2.P2.ruling(g) @A7_2.P2
+  : 교섭단체(g) ∧ ∃ s z. 정당(s) ∧ 대통령(z) ∧ 소속(z,s) ∧ 귀속(g,s)
+  reading: "대통령이 소속되거나 소속되었던 정당의 교섭단체" — past membership is included (no tense in the IR).
+
+def A7_2.P2.route(m a) @A7_2.P2
+  : ((위원장(m) ∨ 부위원장(m)) ∧ ∃ c q. 국무총리(c) ∧ 제청[q; c, m] ∧ 근거(a,q))
+    ∨ (¬ 위원장(m) ∧ ¬ 부위원장(m)
+       ∧ ((∃ c q. 위원장(c) ∧ 보호위원회위원(c) ∧ 제청[q; c, m] ∧ 근거(a,q)) ∨ (∃ g q. 교섭단체(g) ∧ 추천[q; g, m] ∧ 근거(a,q))))
+
+norm A7_2.P2.appoint obligation @A7_2.P2
+  vars: x m a
+  subject: 대통령(x)
+  cond: 보호위원회위원(m) ∧ (임명[a; x, m] ∨ 위촉[a; x, m])
+  act: A7_2.P2.pool(m) ∧ A7_2.P2.route(m,a)
+  reading: "대통령이 임명 또는 위촉한다" gives the power and its limits: every member comes from the qualified pool and through the route of the seat.
+
+norm A7_2.P2.seats constitutive @A7_2.P2
+  vars: b
+  subject: 보호위원회(b)
+  act: ∃ g1 g2 g3. 위원집단(g1,b) ∧ 위원집단(g2,b) ∧ 위원집단(g3,b) ∧ 위원2명(g1) ∧ 위원2명(g2) ∧ 위원3명(g3)
+       ∧ (∀ m. 구성원(m,g1) ↔ (구성원(m,b) ∧ ¬ 위원장(m) ∧ ¬ 부위원장(m) ∧ ∃ c q. 위원장(c) ∧ 구성원(c,b) ∧ 제청[q; c, m]))
+       ∧ (∀ m. 구성원(m,g2) ↔ (구성원(m,b) ∧ ∃ g q. A7_2.P2.ruling(g) ∧ 추천[q; g, m]))
+       ∧ (∀ m. 구성원(m,g3) ↔ (구성원(m,b) ∧ ∃ g q. 교섭단체(g) ∧ ¬ A7_2.P2.ruling(g) ∧ 추천[q; g, m]))
+  reading: the nine seats: chair and vice-chair on the Prime Minister's 제청 (A7_2.P2.route), two on the chair's 제청, two nominated by the negotiating group of the President's party, three by the other negotiating groups (2 + 2 + 2 + 3).
+
+norm A7_2.P3 obligation @A7_2.P3
+  vars: x m a
+  subject: 대통령(x)
+  cond: 보호위원회위원(m) ∧ (위원장(m) ∨ 부위원장(m)) ∧ (임명[a; x, m] ∨ 위촉[a; x, m])
+  act: 임명(a) ∧ 공무원(m) ∧ 정무직(m)
+  reading: the chair and the vice-chair are appointed (임명), not commissioned (위촉), as political-service officials.
+
+norm A7_2.P4 constitutive @A7_2.P4
+  vars: x
+  subject: ((위원장(x) ∨ 부위원장(x)) ∧ 보호위원회위원(x)) ∨ ∃ s b. 사무처(s) ∧ 보호위원회(b) ∧ 소속(s,b) ∧ 장(x,s)
+  act: 정부위원(x)
+
+relation notwithstanding A7_2.P4 -> L001720.A10 @A7_2.P4
+  encoded: record
+  note: 정부조직법 제10조 lists the government delegates (국무조정실장ㆍ차장, 처장ㆍ차관 …); this provision adds the chair, the vice-chair and the head of the secretariat despite that list.
+
+# ================================================================ 제7조의3 (위원장)
+norm A7_3.P1 constitutive @A7_3.P1
+  vars: x b
+  subject: 위원장(x) ∧ 구성원(x,b)
+  cond: 보호위원회(b)
+  act: !대표[x, b] ∧ (∀ k. 회의(k) ∧ 귀속(k,b) → !주재[x, k]) ∧ (∀ o. 소관사무(o,b) → !총괄[x, o])
+  reading: a rule of competence: the chair represents the Commission, presides over its meetings and oversees its affairs.
+
+def A7_3.P2.unable(c) @A7_3.P2
+  : ∃ d r. 직무(d) ∧ 귀속(d,c) ∧ 사유(r) ∧ 부득이한(r) ∧ 수행불가(c,d,r)
+
+norm A7_3.P2.vice constitutive @A7_3.P2
+  vars: v c b
+  subject: 부위원장(v) ∧ 구성원(v,b)
+  cond: 보호위원회(b) ∧ 위원장(c) ∧ 구성원(c,b) ∧ A7_3.P2.unable(c)
+  act: ∀ d. 직무(d) ∧ 귀속(d,c) → !대행[v, d]
+
+norm A7_3.P2.member constitutive @A7_3.P2
+  vars: z c v b
+  subject: 위원(z) ∧ 구성원(z,b)
+  cond: 보호위원회(b) ∧ 위원장(c) ∧ 구성원(c,b) ∧ 부위원장(v) ∧ 구성원(v,b) ∧ A7_3.P2.unable(c) ∧ A7_3.P2.unable(v) ∧ ∃ g. 지정[g; b, z]
+  act: ∀ d. 직무(d) ∧ 귀속(d,c) → !대행[z, d]
+  reading: "위원회가 미리 정하는 위원" — the member designated by the Commission (지정); "미리" (before the incapacity) is not timed in the formula.
+
+norm A7_3.P3.speak permission @A7_3.P3
+  vars: x b
+  subject: 위원장(x) ∧ 구성원(x,b)
+  cond: 보호위원회(b)
+  act: ∃ k a s n o. 국회(k) ∧ 출석[a; x, k] ∧ 의견(n) ∧ 소관사무(o,b) ∧ 관한(n,o) ∧ 진술[s; x, n] ∧ 때(s,a)
+
+norm A7_3.P3.answer obligation @A7_3.P3
+  vars: x b k q
+  subject: 위원장(x) ∧ 구성원(x,b)
+  cond: 보호위원회(b) ∧ 국회(k) ∧ 요구[q; k, _, x]
+  act: ∃ a r. 출석[a; x, k] ∧ 근거(a,q) ∧ (보고[r; x] ∨ 답변[r; x]) ∧ 때(r,a)
+
+norm A7_3.P4.attend permission @A7_3.P4
+  vars: x b
+  subject: 위원장(x) ∧ 구성원(x,b)
+  cond: 보호위원회(b)
+  act: ∃ k a s. 국무회의(k) ∧ 출석[a; x, k] ∧ 발언[s; x] ∧ 때(s,a)
+
+norm A7_3.P4.propose permission @A7_3.P4
+  vars: x b
+  subject: 위원장(x) ∧ 구성원(x,b)
+  cond: 보호위원회(b)
+  act: ∃ c d o p g. 국무총리(c) ∧ 의안(d) ∧ 소관사무(o,b) ∧ 관한(d,o) ∧ 제출[p; c, d] ∧ 건의[g; x, p, c]
+  reading: "그 소관 사무에 관하여" qualifies the proposal of a bill only; speaking at the Cabinet is not limited to the Commission's affairs.
+
+# ================================================================ 제7조의4 (위원의 임기)
+norm A7_4.P1.term constitutive @A7_4.P1
+  vars: m t
+  subject: 보호위원회위원(m)
+  cond: 임기(t) ∧ 귀속(t,m)
+  act: 삼년(t)
+
+norm A7_4.P1.renew permission @A7_4.P1
+  vars: x m
+  subject: 대통령(x)
+  cond: 보호위원회위원(m)
+  act: !연임[x, m]
+  reading: the reappointment is made by the appointing authority of 제7조의2제2항.
+
+norm A7_4.P1.once prohibition @A7_4.P1
+  vars: x m a1 a2
+  subject: 대통령(x)
+  cond: 보호위원회위원(m) ∧ 연임[a1; _, m]
+  act: 연임[a2; x, m] ∧ a2 ≠ a1
+  reading: "한 차례만" — a second reappointment is barred.
+
+norm A7_4.P2.fill obligation @A7_4.P2
+  vars: x m v
+  subject: 대통령(x)
+  cond: 보호위원회위원(m) ∧ 궐위[v; m]
+  act: ∃ n a. 위원(n) ∧ 후임(n,m) ∧ (임명[a; x, n] ∨ 위촉[a; x, n]) ∧ 지체없이(v,a)
+  reading: the passive "임명 또는 위촉하여야 한다" binds the appointing authority (대통령, 제7조의2제2항); the successor is appointed through the route of the vacated seat (A7_2.P2.appoint).
+
+norm A7_4.P2.newterm constitutive @A7_4.P2
+  vars: n t
+  subject: 위원(n) ∧ ∃ m. 보호위원회위원(m) ∧ 후임(n,m)
+  cond: 임기(t) ∧ 귀속(t,n)
+  act: ∃ a. (임명[a; _, n] ∨ 위촉[a; _, n]) ∧ 개시시점(t,a)
+  reading: the successor's term starts anew with the appointment and so lasts three years (A7_4.P1.term), not the predecessor's remainder.
+
+# ================================================================ 제7조의5 (위원의 신분보장)
+norm A7_5.P1 prohibition @A7_5.P1
+  vars: x m d
+  subject: 대통령(x)
+  cond: 보호위원회위원(m)
+  act: (면직[d; x, m] ∨ 해촉[d; x, m]) ∧ ∃ k. 의사(k) ∧ 귀속(k,m) ∧ 반함(d,k)
+  exempt: A7_5.P1.I1(m) ∨ A7_5.P1.I2(m) ∨ A7_5.P1.I3(m)
+  reading: "면직 또는 해촉되지 아니한다" binds the appointing authority; "제외하고는" makes the three items exceptions (exempt).
+
+def A7_5.P1.I1(m) @A7_5.P1.I1
+  : ∃ s d. 심신장애(s) ∧ 귀속(s,m) ∧ 장기간(s) ∧ 직무(d) ∧ 귀속(d,m) ∧ 수행불가(m,d,s)
+
+def A7_5.P1.I2(m) @A7_5.P1.I2
+  : A7_7.P1.disq(m)
+  reading: "제7조의7의 결격사유" — the grounds of 제7조의7제1항; a member who falls under them leaves office by law (A7_7.P2), so dismissal on this ground matters only where 제2항 does not apply (the narrowed 제33조제2호ㆍ제5호 cases).
+
+def A7_5.P1.I3(m) @A7_5.P1.I3
+  : ∃ o l d v. 의무(o) ∧ 직무(d) ∧ 귀속(d,m) ∧ 관한(o,d) ∧ 귀속(o,m) ∧ (이법(l) ∨ 법률(l)) ∧ 근거(o,l) ∧ 위반[v; m, o]
+
+norm A7_5.P2 obligation @A7_5.P2
+  vars: m d e
+  subject: 보호위원회위원(m)
+  cond: 직무(d) ∧ 귀속(d,m) ∧ 수행[e; m, d]
+  act: ∃ l c. 법률(l) ∧ 양심(c) ∧ 귀속(c,m) ∧ 따름(e,l) ∧ 따름(e,c) ∧ 독립적(e)
+  question: the clause also protects the member against instructions from others (a guarantee of independence); no duty of third parties is represented. Should one be?
+
+# ================================================================ 제7조의6 (겸직금지 등)
+norm A7_6.P1 prohibition @A7_6.P1
+  vars: m t a j
+  subject: 보호위원회위원(m)
+  cond: ∃ b. 보호위원회(b) ∧ 재직[t; m, b]
+  act: ((재직[a; m, j] ∧ (A7_6.P1.I1(j) ∨ A7_6.P1.I2(j) ∨ A7_6.P1.I3(j)))
+        ∨ (종사[a; m, j] ∧ 업무(j) ∧ 영리(j) ∧ (∃ d. 직무(d) ∧ 귀속(d,m) ∧ 관련(j,d)) ∧ 대통령령영리업무(j)))
+       ∧ 때(a,t)
+  reading: "재직 중" — the other post or business overlaps the tenure t at the Commission (`때(a,t)`).
+  reading: the profit business is limited by the decree of 제2항 (`대통령령영리업무`); 제2항 is read as fixing which businesses count.
+
+def A7_6.P1.I1(j) @A7_6.P1.I1
+  : 직(j) ∧ ∀ q c. 재직[c; q, j] → (국회의원(q) ∨ ∃ s. 지방의회(s) ∧ 구성원(q,s))
+
+def A7_6.P1.I2(j) @A7_6.P1.I2
+  : 직(j) ∧ ∀ q c. 재직[c; q, j] → (국가공무원(q) ∨ 지방공무원(q))
+  finding: the chair and the vice-chair are themselves state public officials (정무직, 제7조의2제3항); the ban must be read as aimed at other posts.
+
+def A7_6.P1.I3(j) @A7_6.P1.I3
+  : 직(j) ∧ 대통령령겸직(j)
+
+norm A7_6.P3 prohibition @A7_6.P3
+  vars: m a p
+  subject: 보호위원회위원(m)
+  act: 관여[a; m, p] ∧ 활동(p) ∧ ∃ q. 정치(q) ∧ 관한(p,q)
+
+# ================================================================ 제7조의7 (결격사유)
+def A7_7.P1.disq(p) @A7_7.P1
+  : A7_7.P1.I1(p) ∨ A7_7.P1.I2(p) ∨ A7_7.P1.I3(p)
+
+def A7_7.P1.I1(p) @A7_7.P1.I1
+  : 사람(p) ∧ ¬ 국민(p)
+
+def A7_7.P1.I2(p) @A7_7.P1.I2
+  : 국가공무원결격(p)
+
+def A7_7.P1.I3(p) @A7_7.P1.I3
+  : 당원(p)
+
+norm A7_7.P1 prohibition @A7_7.P1
+  vars: x p a
+  subject: 대통령(x)
+  cond: A7_7.P1.disq(p)
+  act: (임명[a; x, p] ∨ 위촉[a; x, p]) ∧ 보호위원회위원(p)
+  reading: "위원이 될 수 없다" — a rule of capacity; written as a bar on the appointing authority, with the appointment void (A7_7.P1.void).
+
+consequence A7_7.P1.void void @A7_7.P1
+  for: A7_7.P1
+  note: an appointment in breach of 제7조의7제1항 does not make the person a member.
+
+assume A7_7.P2.items @A7_7.P2
+  claim: ∀ p. 국가공무원결격(p) ↔ (국가공무원결격2(p) ∨ 국가공무원결격5(p) ∨ 국가공무원결격기타(p))
+  basis: 국가공무원법 제33조 lists its grounds as items; the proviso of 제7조의7제2항 narrows 제2호 and 제5호 and leaves the others as they are.
+  contested: no
+
+def A7_7.P2.bankrupt(p) @A7_7.P2
+  : ∃ s f. 파산선고[s; _, _, p] ∧ 면책(f) ∧ 귀속(f,p)
+      ∧ ((¬ ∃ a t. 신청[a; p, f] ∧ 면책신청기간(t) ∧ 이내(a,t))
+         ∨ ∃ d. ((결정함(d) ∧ 불허가(d)) ∨ 취소함(d)) ∧ 대상(d,f) ∧ 확정(d))
+
+def A7_7.P2.crime(p) @A7_7.P2
+  : ∃ c s k. 범죄(c) ∧ 행위자(c,p)
+      ∧ (수뢰죄(c) ∨ 뇌물관련죄(c) ∨ 성폭력범죄(c) ∨ 아동청소년성범죄(c)
+         ∨ ((횡령죄(c) ∨ 배임죄(c) ∨ 업무상횡령배임죄(c)) ∧ ∃ d. 직무(d) ∧ 관련(c,d)))
+      ∧ 형(k) ∧ (금고(k) ∨ 징역(k) ∨ 사형(k)) ∧ 선고유예(s) ∧ 대상(s,k) ∧ 상대방(s,p) ∧ 관한(s,c)
+  reading: "직무와 관련하여" qualifies only 형법 제355조ㆍ제356조 (embezzlement, breach of trust); 형법 제129조 is Base «수뢰죄», 제130조–제132조 the ext word.
+  reading: "금고 이상의 형" — 금고, 징역 or 사형 (형법 제41조 order).
+
+def A7_7.P2.ground(m) @A7_7.P2
+  : A7_7.P1.I1(m) ∨ A7_7.P1.I3(m) ∨ 국가공무원결격기타(m)
+      ∨ (국가공무원결격2(m) ∧ A7_7.P2.bankrupt(m)) ∨ (국가공무원결격5(m) ∧ A7_7.P2.crime(m))
+
+norm A7_7.P2 constitutive @A7_7.P2
+  vars: m
+  subject: 보호위원회위원(m)
+  cond: A7_7.P2.ground(m)
+  act: ∃ r b. 보호위원회(b) ∧ 퇴직[r; m, b]
+  reading: "당연 퇴직" — the member leaves office by operation of law; no act of the appointing authority is needed (none is named).
+  finding: the proviso narrows 국가공무원법 제33조제2호ㆍ제5호 for leaving office only; for appointment (제1항) the full grounds apply, so a person who could not be appointed may remain a member. This mirrors 국가공무원법 제69조 and looks intended.
+
+# ================================================================ 제7조의8 (보호위원회의 소관 사무)
+def A7_8.affair(o) @A7_8
+  : A7_8.I1(o) ∨ A7_8.I2(o) ∨ A7_8.I3(o) ∨ A7_8.I4(o) ∨ A7_8.I5(o) ∨ A7_8.I6(o) ∨ A7_8.I7(o) ∨ A7_8.I8(o)
+
+norm A7_8 constitutive @A7_8
+  vars: b
+  subject: 보호위원회(b)
+  act: ∀ o. A7_8.affair(o) → 소관사무(o,b) ∧ ∃ e. 수행[e; b, o]
+  reading: "다음 각 호의 소관 사무를 수행한다" allocates the affairs to the Commission and charges it with them.
+
+def A7_8.I1(o) @A7_8.I1
+  : 사항(o) ∧ ∃ l k h. 법령(l) ∧ 개인정보보호(h) ∧ 관련(l,h) ∧ 개선[k; _, l] ∧ 관한(o,k)
+
+def A7_8.I2(o) @A7_8.I2
+  : 사항(o) ∧ ∃ p a h. (정책(p) ∨ 제도(p) ∨ 계획(p)) ∧ 개인정보보호(h) ∧ 관련(p,h) ∧ (수립[a; _, p] ∨ 시행[a; _, p]) ∧ 관한(o,a)
+  reading: "집행" is written 시행 (carrying out); Base «집행» is the enforcement of a judgment.
+
+def A7_8.I3(o) @A7_8.I3
+  : 사항(o) ∧ ∃ y i r h g. 정보주체(y,i) ∧ 권리(r) ∧ 귀속(r,y) ∧ 침해[h; _, r] ∧ 조사[g; _, h]
+      ∧ (관한(o,g) ∨ ∃ d. 처분(d) ∧ 따름(d,g) ∧ 관한(o,d))
+
+def A7_8.I4(o) @A7_8.I4
+  : ∃ e i. 개인정보(i) ∧ 처리[e; _, i]
+      ∧ ((고충처리(o) ∧ 관련(o,e)) ∨ (구제(o) ∧ 관련(o,e) ∧ ∃ r. 권리(r) ∧ 대상(o,r)) ∨ (조정(o) ∧ ∃ s. 분쟁(s) ∧ 관한(s,i) ∧ 대상(o,s)))
+  reading: "개인정보의 처리와 관련한" qualifies grievance handling and relief; the dispute is "개인정보에 관한".
+
+def A7_8.I5(o) @A7_8.I5
+  : (교류(o) ∨ 협력(o)) ∧ (∃ h. 개인정보보호(h) ∧ 위함(o,h))
+      ∧ ∃ z. 상대방(o,z) ∧ (국제기구(z) ∨ ∃ c h. 외국(c) ∧ 기관(z) ∧ 귀속(z,c) ∧ 개인정보보호(h) ∧ 관련(z,h))
+  reading: "개인정보 보호를 위한" is read as the purpose of the exchange and cooperation; the foreign body is one for personal-information protection.
+
+def A7_8.I6(o) @A7_8.I6
+  : 사항(o) ∧ ∃ a h. 개인정보보호(h) ∧ 관한(o,a)
+      ∧ (((조사(a) ∨ 연구(a)) ∧ ∃ t. (법령(t) ∨ 정책(t) ∨ 제도(t) ∨ 실태(t) ∨ 등(t)) ∧ 관한(t,h) ∧ 대상(a,t))
+         ∨ ((교육(a) ∨ 홍보(a)) ∧ 관한(a,h)))
+
+def A7_8.I7(o) @A7_8.I7
+  : 사항(o) ∧ ∃ a h. 개인정보보호(h) ∧ 관한(o,a)
+      ∧ (((지원(a) ∨ 보급(a)) ∧ ∃ t. 기술개발(t) ∧ 관한(t,h) ∧ 대상(a,t))
+         ∨ (표준화(a) ∧ ∃ t. 기술(t) ∧ 관한(t,h) ∧ 대상(a,t))
+         ∨ (양성(a) ∧ ∃ q. 전문인력(q) ∧ 관한(q,h) ∧ 대상(a,q)))
+
+def A7_8.I8(o) @A7_8.I8
+  : 사항(o) ∧ ∃ l k b. (이법(l) ∨ 법령(l)) ∧ 보호위원회(b) ∧ 사무(o) ∧ 귀속(o,b) ∧ 정함[k; l, o]
+
+# ================================================================ 제7조의9 (보호위원회의 심의ㆍ의결 사항 등)
+def A7_9.P1.resolve(v) @A7_9.P1
+  : ∃ b m. 보호위원회(b) ∧ (심의[v; b, m] ∨ 의결[v; b, m])
+  note: a deliberation or resolution of the Commission; the target of the deeming A7_12.P3.
+
+def A7_9.P1.matter(m) @A7_9.P1
+  : A7_9.P1.I1(m) ∨ A7_9.P1.I2(m) ∨ A7_9.P1.I3(m) ∨ A7_9.P1.I4(m) ∨ A7_9.P1.I5(m) ∨ A7_9.P1.I6(m)
+      ∨ A7_9.P1.I6_2(m) ∨ A7_9.P1.I6_3(m) ∨ A7_9.P1.I6_4(m) ∨ A7_9.P1.I7(m) ∨ A7_9.P1.I8(m) ∨ A7_9.P1.I9(m)
+      ∨ A7_9.P1.I9_2(m) ∨ A7_9.P1.I10(m) ∨ A7_9.P1.I11(m) ∨ A7_9.P1.I12(m) ∨ A7_9.P1.I13(m) ∨ A7_9.P1.I14(m)
+      ∨ A7_9.P1.I15(m) ∨ A7_9.P1.I16(m)
+
+norm A7_9.P1 constitutive @A7_9.P1
+  vars: b m
+  subject: 보호위원회(b)
+  cond: A7_9.P1.matter(m)
+  act: ∃ d v. 심의[d; b, m] ∧ 의결[v; b, m]
+  reading: the listed matters are decided by the Commission as a collegiate body (deliberation and resolution), not by the chair alone.
+  question: is a measure on a listed matter (e.g. a 과징금 under 제64조의2) taken without a resolution void, or only defective? Not represented.
+
+def A7_9.P1.I1(m) @A7_9.P1.I1
+  : ∃ g l. 침해요인평가(g,l) ∧ 관한(m,g)
+
+def A7_9.P1.I2(m) @A7_9.P1.I2
+  : ∃ p. (기본계획(p) ∨ 시행계획(p)) ∧ 관한(m,p)
+
+def A7_9.P1.I3(m) @A7_9.P1.I3
+  : ∃ t k h. (정책(t) ∨ 제도(t) ∨ 법령(t)) ∧ 개인정보보호(h) ∧ 관련(t,h) ∧ 개선[k; _, t] ∧ 관한(m,k)
+
+def A7_9.P1.I4(m) @A7_9.P1.I4
+  : ∃ x z n1 n2 k e i. 공공기관(x) ∧ 공공기관(z) ∧ x ≠ z ∧ 개인정보(i) ∧ 처리[e; _, i]
+      ∧ 의견(n1) ∧ 귀속(n1,x) ∧ 관한(n1,e) ∧ 의견(n2) ∧ 귀속(n2,z) ∧ 관한(n2,e)
+      ∧ 조정[k; _, n1] ∧ 대상(k,n2) ∧ 관한(m,k)
+
+def A7_9.P1.I5(m) @A7_9.P1.I5
+  : ∃ l k h. 법령(l) ∧ 개인정보보호(h) ∧ 관한(l,h) ∧ (해석[k; _, l] ∨ 운용[k; _, l]) ∧ 관한(m,k)
+
+def A7_9.P1.I6(m) @A7_9.P1.I6
+  : ∃ r e i. §A18.P2.I5(r) ∧ 개인정보(i) ∧ (이용[e; _, i] ∨ 제공[e; _, i]) ∧ 따름(e,r) ∧ 관한(m,e)
+
+def A7_9.P1.I6_2(m) @A7_9.P1.I6_2
+  : ∃ r a s t i. §A28_9(r) ∧ 명령함(a) ∧ 따름(a,r) ∧ 개인정보(i) ∧ 국외이전(t,i) ∧ 정지(s) ∧ 대상(s,t) ∧ 내용(a,s) ∧ 관한(m,a)
+
+def A7_9.P1.I6_3(m) @A7_9.P1.I6_3
+  : ∃ r e i t g. (§A28_12.P1(r) ∨ §A28_12.P2(r)) ∧ 개인정보(i) ∧ 이용[e; _, i] ∧ 따름(e,r)
+      ∧ 인공지능기술(t) ∧ 개발[g; _, t] ∧ 위함(e,g) ∧ 관한(m,e)
+
+def A7_9.P1.I6_4(m) @A7_9.P1.I6_4
+  : ∃ r k e i t g. §A28_14.P1(r) ∧ 개인정보(i) ∧ 처리[e; _, i] ∧ 인공지능기술(t) ∧ 개발[g; _, t] ∧ 위함(e,g)
+      ∧ 제한[k; _, e] ∧ 따름(k,r) ∧ 관한(m,k)
+
+def A7_9.P1.I7(m) @A7_9.P1.I7
+  : ∃ r g s. §A33.P4(r) ∧ 평가(g) ∧ 따름(g,r) ∧ 결과(s) ∧ 귀속(s,g) ∧ 관한(m,s)
+
+def A7_9.P1.I8(m) @A7_9.P1.I8
+  : ∃ r a. §A64_2(r) ∧ 부과(a) ∧ 따름(a,r) ∧ 관한(m,a)
+  note: the penalty surcharge (과징금) of 제64조의2; the item names the cited provision instead of the sanction word.
+
+def A7_9.P1.I9(m) @A7_9.P1.I9
+  : ∃ r a. §A61(r) ∧ ((제시(a) ∧ ∃ n. 의견(n) ∧ 대상(a,n)) ∨ (권고(a) ∧ ∃ k. 개선(k) ∧ 대상(a,k))) ∧ 따름(a,r) ∧ 관한(m,a)
+
+def A7_9.P1.I9_2(m) @A7_9.P1.I9_2
+  : ∃ r a k. §A63_2.P2(r) ∧ 권고(a) ∧ 시정(k) ∧ 대상(a,k) ∧ 따름(a,r) ∧ 관한(m,a)
+
+def A7_9.P1.I10(m) @A7_9.P1.I10
+  : ∃ r a. §A64(r) ∧ ((조치(a) ∧ ∃ k. 시정(k) ∧ 위함(a,k)) ∨ 등(a)) ∧ 따름(a,r) ∧ 관한(m,a)
+
+def A7_9.P1.I11(m) @A7_9.P1.I11
+  : ∃ r a. §A65(r) ∧ (고발(a) ∨ (권고(a) ∧ ∃ k. 징계(k) ∧ 대상(a,k))) ∧ 따름(a,r) ∧ 관한(m,a)
+
+def A7_9.P1.I12(m) @A7_9.P1.I12
+  : ∃ r a. §A66(r) ∧ ((공표(a) ∧ ∃ s. 결과(s) ∧ 대상(a,s)) ∨ (명령함(a) ∧ ∃ k. 공표(k) ∧ 내용(a,k))) ∧ 따름(a,r) ∧ 관한(m,a)
+
+def A7_9.P1.I13(m) @A7_9.P1.I13
+  : ∃ r a. §A75(r) ∧ 부과(a) ∧ 따름(a,r) ∧ 관한(m,a)
+  note: the administrative fine (과태료) of 제75조.
+
+def A7_9.P1.I14(m) @A7_9.P1.I14
+  : ∃ l k. ((법령(l) ∧ ∃ b. 보호위원회(b) ∧ 소관(l,b)) ∨ 보호위원회규칙(l))
+      ∧ (제정[k; _, l] ∨ 개정[k; _, l] ∨ 폐지[k; _, l]) ∧ 관한(m,k)
+
+def A7_9.P1.I15(m) @A7_9.P1.I15
+  : ∃ z a k h. 개인정보보호(h) ∧ 관련(m,h)
+      ∧ ((위원장(z) ∧ 보호위원회위원(z)) ∨ (위원2명이상(z) ∧ ∃ b. 보호위원회(b) ∧ 위원집단(z,b)))
+      ∧ 회의(k) ∧ 부의[a; z, m, k]
+
+def A7_9.P1.I16(m) @A7_9.P1.I16
+  : ∃ l k b d. (이법(l) ∨ 법령(l)) ∧ 보호위원회(b) ∧ (심의[d; b, m] ∨ 의결[d; b, m]) ∧ 정함[k; l, d]
+
+norm A7_9.P2 permission @A7_9.P2
+  vars: b m a
+  subject: 보호위원회(b)
+  cond: A7_9.P1.matter(m)
+  act: (A7_9.P2.I1(a,b,m) ∨ A7_9.P2.I2(a,b,m)) ∧ ∃ d. (심의[d; b, m] ∨ 의결[d; b, m]) ∧ 위함(a,d) ∧ 필요(a,d)
+
+def A7_9.P2.I1(a b m) @A7_9.P2.I1
+  : ∃ n z. 의견(n) ∧ 귀속(n,z) ∧ 청취[a; b, n]
+      ∧ ((공무원(z) ∧ 관련(z,m))
+         ∨ (사람(z) ∧ ∃ k h. 전문지식(k) ∧ 귀속(k,z) ∧ 개인정보보호(h) ∧ 관한(k,h))
+         ∨ 시민사회단체(z) ∨ (사업자(z) ∧ 관련(z,m)))
+  reading: "관계 공무원", "관련 사업자" — concerned with the matter m (`관련(z,m)`).
+
+def A7_9.P2.I2(a b m) @A7_9.P2.I2
+  : ∃ z s. (기관(z) ∨ 등(z)) ∧ 관련(z,m) ∧ 요구[a; b, s, z]
+      ∧ ((∃ d. 자료(d) ∧ 제출[s; z, d, b]) ∨ (∃ f. 사실(f) ∧ 조회[s; b, f, z]))
+  reading: "사실조회" — an inquiry s about facts f put to z; what is demanded is z's answer.
+
+norm A7_9.P3 obligation @A7_9.P3
+  vars: z a
+  subject: 기관(z) ∨ 등(z)
+  cond: 상대방(a,z) ∧ ∃ b m. 보호위원회(b) ∧ A7_9.P2.I2(a,b,m)
+  act: ∃ e. 행위자(e,z) ∧ 따름(e,a)
+  exempt: ∃ c. 특별한사정(c) ∧ 귀속(c,z)
+  reading: "이에 따라야 한다" — z acts in accordance with the demand (`따름(e,a)`); "특별한 사정이 없으면" is the exception.
+
+def A7_9.P4.rec(g b) @A7_9.P4
+  : ∃ m d v z k. A7_9.P1.I3(m) ∧ 심의[d; b, m] ∧ 의결[v; b, m] ∧ 기관(z) ∧ 관련(z,m)
+      ∧ 개선(k) ∧ 관한(k,m) ∧ 권고[g; b, k, z] ∧ 선행(v,g)
+
+norm A7_9.P4 permission @A7_9.P4
+  vars: b g
+  subject: 보호위원회(b)
+  act: A7_9.P4.rec(g,b)
+
+norm A7_9.P5 permission @A7_9.P5
+  vars: b g
+  subject: 보호위원회(b)
+  cond: A7_9.P4.rec(g,b)
+  act: ∃ c. 점검[c; b, g]
+  reading: "권고 내용의 이행 여부를 점검" — checking whether the recommendation g has been carried out.
+  question: 제4항 names no duty of the recommended body to follow or answer (unlike 제11조의2제4항); is one implied?
+
+# ================================================================ 제7조의10 (회의)
+norm A7_10.P1 obligation @A7_10.P1
+  vars: x b
+  subject: 위원장(x) ∧ 구성원(x,b)
+  cond: 보호위원회(b)
+        ∧ ((∃ j k. 회의(k) ∧ 귀속(k,b) ∧ 인정[j; x, k]) ∨ (∃ g q. 위원집단(g,b) ∧ 사분의일이상(g,b) ∧ 요구[q; g, _, x]))
+  act: ∃ k c. 회의(k) ∧ 귀속(k,b) ∧ 소집[c; x, k]
+  reading: "위원장이 필요하다고 인정하거나" — the chair's own finding (인정) that a meeting is needed; no open-texture test of necessity.
+  reading: "재적위원" — the members in office (count "위원" of b); vacant seats do not count.
+
+norm A7_10.P2 permission @A7_10.P2
+  vars: z b
+  subject: (위원장(z) ∧ 구성원(z,b)) ∨ (위원집단(z,b) ∧ 위원2명이상(z))
+  cond: 보호위원회(b)
+  act: ∃ d p. 의안(d) ∧ 제의[p; z, d, b]
+
+norm A7_10.P3.open constitutive @A7_10.P3
+  vars: b k o
+  subject: 보호위원회(b)
+  cond: 회의(k) ∧ 귀속(k,b) ∧ 개의[o; _, k]
+  act: ∃ g. 위원집단(g,b) ∧ 과반수(g,b) ∧ ∀ m. 구성원(m,g) → ∃ a. 출석[a; m, k]
+
+norm A7_10.P3.vote constitutive @A7_10.P3
+  vars: b k v
+  subject: 보호위원회(b)
+  cond: 회의(k) ∧ 귀속(k,b) ∧ 의결[v; b, _] ∧ 때(v,k)
+  act: ∃ g h. 위원집단(g,b) ∧ (∀ m. 구성원(m,g) ↔ (구성원(m,b) ∧ ∃ a. 출석[a; m, k]))
+       ∧ 위원집단(h,b) ∧ (∀ m. 구성원(m,h) → (구성원(m,g) ∧ ∃ s. 찬성[s; m, v])) ∧ 과반수(h,g)
+
+# ================================================================ 제7조의11 (위원의 제척ㆍ기피ㆍ회피)
+def A7_11.P1.ground(m c) @A7_11.P1
+  : A7_11.P1.I1(m,c) ∨ A7_11.P1.I2(m,c) ∨ A7_11.P1.I3(m,c) ∨ A7_11.P1.I4(m,c) ∨ A7_11.P1.I5(m,c)
+
+norm A7_11.P1 constitutive @A7_11.P1
+  vars: m c
+  subject: 보호위원회위원(m)
+  cond: 사안(c) ∧ A7_11.P1.ground(m,c)
+  act: 제척(m,c)
+  reading: "심의ㆍ의결에서 제척된다" — excluded by law from deliberating and resolving on c (Base «제척», used for a Commission member).
+
+def A7_11.P1.I1(m c) @A7_11.P1.I1
+  : ∃ s. (s = m ∨ 배우자(s,m))
+      ∧ (당사자(s,c) ∨ ∃ z. 당사자(z,c) ∧ z ≠ s ∧ (공동권리자(s,z,c) ∨ 공동의무자(s,z,c)))
+  reading: "배우자나 배우자였던 자" — Base 배우자 has no time; former spouses are read in.
+
+def A7_11.P1.I2(m c) @A7_11.P1.I2
+  : ∃ z. 당사자(z,c) ∧ 친족(m,z)
+  reading: "친족이거나 친족이었던" — past kinship is read in (no tense).
+
+def A7_11.P1.I3(m c) @A7_11.P1.I3
+  : ∃ a. (증언[a; m] ∨ 감정[a; m] ∨ 법률자문[a; m]) ∧ 관한(a,c)
+
+def A7_11.P1.I4(m c) @A7_11.P1.I4
+  : ∃ z a. 당사자(z,c) ∧ 대리인(m,z) ∧ 관여[a; m, c]
+
+def A7_11.P1.I5(m c) @A7_11.P1.I5
+  : ∃ s z a. (s = m ∨ ((공공기관(s) ∨ 법인(s) ∨ 단체(s) ∨ 등(s)) ∧ 소속(m,s)))
+      ∧ 지원[a; s, _, z] ∧ (조언(a) ∨ 등(a)) ∧ 이해관계(z,c)
+  reading: the member, or the body the member belongs to, is supporting (advising) a person z who has an interest in the case.
+  question: the clause can also be read as "the member or the body has an interest relation with the person giving support"; which person holds the interest?
+
+def A7_11.P2.ground(m c) @A7_11.P2
+  : ∃ s. 사정(s) ∧ 귀속(s,m) ∧ 공정곤란(s,c)
+
+norm A7_11.P2.challenge right @A7_11.P2
+  vars: z m c
+  subject: 당사자(z,c)
+  cond: 사안(c) ∧ 보호위원회위원(m) ∧ A7_11.P2.ground(m,c)
+  act: ∃ a k. 기피(k,m) ∧ 신청[a; z, k]
+
+norm A7_11.P2.decide obligation @A7_11.P2
+  vars: b a
+  subject: 보호위원회(b)
+  cond: ∃ z k m. 기피(k,m) ∧ 보호위원회위원(m) ∧ 신청[a; z, k]
+  act: ∃ v d. 의결[v; b, a] ∧ 결정함[d; b, a] ∧ 수단(d,v)
+
+norm A7_11.P3 permission @A7_11.P3
+  vars: m c
+  subject: 보호위원회위원(m)
+  cond: 사안(c) ∧ (A7_11.P1.ground(m,c) ∨ A7_11.P2.ground(m,c))
+  act: ∃ a. 회피(a,c) ∧ 행위자(a,m)
+  finding: 회피 is permissive ("할 수 있다") even for the grounds of 제1항, where the member is excluded by law anyway; for the grounds of 제2항 the member may stand aside without a challenge.
+
+# ================================================================ 제7조의12 (소위원회)
+def A7_12.P1.scope(m) @A7_12.P1
+  : 사항(m) ∧ ((∃ h k i. 개인정보(i) ∧ 침해[h; _, i] ∧ 관한(m,h) ∧ 정도(k,h) ∧ 경미(k)) ∨ 유사반복(m) ∨ 등(m))
+
+def A7_12.sub(s b) @A7_12.P1
+  : 소위원회(s) ∧ 보호위원회(b) ∧ ∃ a. 설치[a; b, s]
+
+norm A7_12.P1 permission @A7_12.P1
+  vars: b
+  subject: 보호위원회(b)
+  act: ∃ s a e. 소위원회(s) ∧ 설치[a; b, s] ∧ 수행(e) ∧ 행위자(e,b) ∧ 효율적(e) ∧ 위함(a,e)
+       ∧ ∀ m d. (심의[d; s, m] ∨ 의결[d; s, m]) → A7_12.P1.scope(m)
+  reading: the subcommittee may deal only with minor, similar or recurring matters "등"; the open word leaves the list open.
+
+norm A7_12.P2 constitutive @A7_12.P2
+  vars: s b
+  subject: A7_12.sub(s,b)
+  act: 위원3명(s) ∧ 위원집단(s,b)
+
+deeming A7_12.P3 @A7_12.P3
+  who: ∃ s b m. A7_12.sub(s,b) ∧ A7_12.P1.scope(m) ∧ (심의[x; s, m] ∨ 의결[x; s, m])
+  as: A7_9.P1.resolve
+  scope: L011357
+  reading: a deliberation or resolution of the subcommittee within 제1항 counts as the Commission's wherever this Act requires one (e.g. 제7조의9제1항).
+
+norm A7_12.P4 constitutive @A7_12.P4
+  vars: s k v
+  subject: 소위원회(s)
+  cond: 회의(k) ∧ 귀속(k,s) ∧ 의결[v; s, _] ∧ 때(v,k)
+  act: (∀ m. 구성원(m,s) → ∃ a. 출석[a; m, k]) ∧ (∀ m. (구성원(m,s) ∧ ∃ a. 출석[a; m, k]) → ∃ c. 찬성[c; m, v])
+
+# ================================================================ 제7조의13 (사무처), 제7조의14 (운영 등)
+norm A7_13 constitutive @A7_13
+  vars: b
+  subject: 보호위원회(b)
+  act: ∃ s a. 사무처(s) ∧ 소속(s,b) ∧ 설치[a; _, s] ∧ ∃ o e. 사무(o) ∧ 귀속(o,b) ∧ 수행[e; s, o] ∧ 위함(a,e)
+  reading: "사무를 처리하기 위하여" — handling affairs (`수행`), not processing personal data.
+
+norm A7_14 power @A7_14
+  vars: b
+  subject: 보호위원회(b)
+  act: ∃ r k o. 보호위원회규칙(r) ∧ 제정[k; b, r] ∧ (운영(o) ∨ 등(o)) ∧ 귀속(o,b) ∧ 관한(r,o) ∧ 위원회규칙운영(r)
+
+# ================================================================ 제8조의2 (개인정보 침해요인 평가)
+def 침해요인평가(g l) @A8_2.P1
+  : 평가(g) ∧ 법령(l) ∧ ∃ f. 침해요인(f) ∧ 담김(f,l) ∧ 대상(g,f) ∧ ∃ h i. 개인정보(i) ∧ 침해[h; _, i] ∧ 원인(h,f)
+  note: "개인정보 침해요인 평가" of a law l; cited by 제7조의9제1항제1호 and 제7조제2항제2호.
+
+norm A8_2.P1 obligation @A8_2.P1
+  vars: x c l a
+  subject: 중앙행정기관(c) ∧ 장(x,c)
+  cond: 법령(l) ∧ 소관(l,c) ∧ (제정[a; _, l] ∨ 개정[a; _, l])
+        ∧ ∃ p g e i. (정책(p) ∨ 제도(p)) ∧ (도입[g; x, p] ∨ 변경[g; x, p]) ∧ 수단(g,a) ∧ 개인정보(i) ∧ 처리[e; _, i] ∧ 수반(p,e)
+  act: ∃ b q g. 보호위원회(b) ∧ 침해요인평가(g,l) ∧ 요청[q; x, g, b]
+  question: the request must logically precede the enactment or amendment; no time limit is written. Is a request after enactment a breach?
+
+norm A8_2.P2 permission @A8_2.P2
+  vars: b x l q
+  subject: 보호위원회(b)
+  cond: ∃ g. 침해요인평가(g,l) ∧ 요청[q; x, g, b]
+  act: ∃ f n1 n2 z c k m r. 침해요인(f) ∧ 담김(f,l) ∧ 분석[n1; b, f] ∧ 검토[n2; b, f]
+       ∧ 장(z,c) ∧ 소관(l,c) ∧ 개선[k; _, l] ∧ 사항(m) ∧ 필요(m,k) ∧ 권고[r; b, m, z] ∧ 근거(r,n1) ∧ 근거(r,n2)
+
+# ================================================================ 제9조 (기본계획)
+def 기본계획(p) @A9.P1
+  : 계획(p) ∧ (∃ h. 개인정보보호(h) ∧ 관한(p,h)) ∧ ∃ b a. 보호위원회(b) ∧ 수립[a; b, p]
+  note: "개인정보 보호 기본계획(이하 "기본계획"이라 한다)" — the plan the Commission establishes under 제1항.
+
+norm A9.P1 obligation @A9.P1
+  vars: b
+  subject: 보호위원회(b)
+  act: ∀ t. 기간(t) ∧ 삼년(t) →
+         ∃ p a. 기본계획(p) ∧ 수립[a; b, p] ∧ 동안(a,t)
+           ∧ (∃ h k y i r. 개인정보보호(h) ∧ 정보주체(y,i) ∧ 권익(r) ∧ 귀속(r,y) ∧ 보장[k; _, r] ∧ 위함(a,h) ∧ 위함(a,k))
+           ∧ (∀ z c. 중앙행정기관(c) ∧ 관련(c,p) ∧ 장(z,c) → ∃ g. 협의[g; b, _, z] ∧ 선행(g,a))
+  reading: "3년마다" — at least one basic plan is established within every three-year span; whether each plan must cover exactly three years is left open.
+  reading: "관계 중앙행정기관의 장과 협의하여" — consultation with the head of every agency concerned, before establishment.
+
+norm A9.P2 obligation @A9.P2
+  vars: b p
+  subject: 보호위원회(b)
+  cond: 기본계획(p) ∧ ∃ a. 수립[a; b, p]
+  act: (∃ n. A9.P2.I1(n) ∧ 포함(p,n)) ∧ (∃ n. A9.P2.I2(n) ∧ 포함(p,n)) ∧ (∃ n. A9.P2.I3(n) ∧ 포함(p,n))
+       ∧ (∃ n. A9.P2.I4(n) ∧ 포함(p,n)) ∧ (∃ n. A9.P2.I5(n) ∧ 포함(p,n)) ∧ (∃ n. A9.P2.I6(n) ∧ 포함(p,n))
+       ∧ (∀ n. A9.P2.I7(n) → 포함(p,n))
+
+def A9.P2.I1(n) @A9.P2.I1
+  : ∃ g d h. 개인정보보호(h) ∧ 목표(g) ∧ 방향(d) ∧ 관한(g,h) ∧ 관한(d,h) ∧ 포함(n,g) ∧ 포함(n,d)
+  reading: "기본목표와 추진방향" — both a goal and a direction; "기본" and "추진" are not split further.
+
+def A9.P2.I2(n) @A9.P2.I2
+  : ∃ t k h. (제도(t) ∨ 법령(t)) ∧ 개인정보보호(h) ∧ 관련(t,h) ∧ 개선[k; _, t] ∧ 관한(n,k)
+
+def A9.P2.I3(n) @A9.P2.I3
+  : 대책(n) ∧ ∃ a h i. 개인정보(i) ∧ 침해[h; _, i] ∧ 방지[a; _, h] ∧ 위함(n,a)
+
+def A9.P2.I4(n) @A9.P2.I4
+  : ∃ a r h. 자율규제(r) ∧ 개인정보보호(h) ∧ 관한(r,h) ∧ 활성화[a; _, r] ∧ 관한(n,a)
+
+def A9.P2.I5(n) @A9.P2.I5
+  : ∃ a r h. (교육(r) ∨ 홍보(r)) ∧ 개인정보보호(h) ∧ 관한(r,h) ∧ 활성화[a; _, r] ∧ 관한(n,a)
+
+def A9.P2.I6(n) @A9.P2.I6
+  : ∃ a q h. 전문인력(q) ∧ 개인정보보호(h) ∧ 양성[a; _, q] ∧ 위함(a,h) ∧ 관한(n,a)
+
+def A9.P2.I7(n) @A9.P2.I7
+  : 사항(n) ∧ ∃ h. 개인정보보호(h) ∧ 위함(n,h) ∧ 필요(n,h)
+
+norm A9.P3 permission @A9.P3
+  vars: x
+  subject: 국회(x) ∨ 법원(x) ∨ 헌법재판소(x) ∨ 중앙선거관리위원회(x)
+  act: ∃ p a e h. 계획(p) ∧ 개인정보보호(h) ∧ 위함(p,h)
+       ∧ (∀ i. 대상(h,i) → ∃ z u. (z = x ∨ 소속(z,x)) ∧ 처리[u; z, i])
+       ∧ 수립[a; x, p] ∧ 시행[e; x, p]
+  reading: "해당 기관(그 소속 기관을 포함한다)의 개인정보 보호" — protection of the personal information processed by the body or its attached bodies.
+  finding: the constitutional bodies may keep their own basic plans; nothing says how such a plan relates to the Commission's basic plan (제1항) or whether 제10조 reaches them (it binds only heads of central administrative agencies).
+
+# ================================================================ 제10조 (시행계획)
+def 시행계획(p) @A10.P1
+  : 계획(p) ∧ (∃ h. 개인정보보호(h) ∧ 위함(p,h)) ∧ ∃ q. 기본계획(q) ∧ 따름(p,q)
+
+norm A10.P1 obligation @A10.P1
+  vars: x c
+  subject: 중앙행정기관(c) ∧ 장(x,c)
+  act: ∀ t. 연도(t) →
+         ∃ p a s b d v e. 시행계획(p) ∧ 작성[a; x, p] ∧ 동안(a,t) ∧ 보호위원회(b) ∧ 제출[s; x, p, b]
+           ∧ 심의[d; b, p] ∧ 의결[v; b, p] ∧ 시행[e; x, p] ∧ 선행(a,s) ∧ 선행(s,d) ∧ 선행(v,e)
+  reading: "심의ㆍ의결을 거쳐 시행" — implementation follows the Commission's resolution (see 제7조의9제1항제2호).
+
+# ================================================================ 제11조 (자료제출 요구 등)
+def A11.P1.topic(k) @A11.P1
+  : (현황(k) ∧ ∃ x c l. 개인정보처리자(x) ∧ 법령(l) ∧ 준수[c; x, l] ∧ 관한(k,c))
+    ∨ (실태(k) ∧ ∃ g i. 개인정보(i) ∧ 관리[g; _, i] ∧ 관한(k,g))
+    ∨ 등(k)
+  reading: "법규 준수 현황" — 법규 written as Base 법령.
+
+def A11.P1.act(s z) @A11.P1
+  : ∃ m k. A11.P1.topic(k) ∧ 관한(m,k) ∧ ((자료(m) ∧ 제출[s; z, m]) ∨ (의견(m) ∧ 진술[s; z, m]) ∨ 등(s))
+  note: "자료의 제출이나 의견의 진술 등" — reused by 제3항 ("제1항에 따른 자료제출 등") and 제4항.
+
+def A11.P1.addressee(z) @A11.P1
+  : 개인정보처리자(z)
+    ∨ (∃ c h. 중앙행정기관(c) ∧ 개인정보보호(h) ∧ 관련(c,h) ∧ 장(z,c))
+    ∨ (∃ c. 지방자치단체(c) ∧ 장(z,c))
+    ∨ ((기관(z) ∨ 단체(z)) ∧ ∃ h. 개인정보보호(h) ∧ 관련(z,h))
+    ∨ 등(z)
+  reading: "관계" (concerned) is read as concerned with personal-information protection.
+
+norm A11.P1 permission @A11.P1
+  vars: b z
+  subject: 보호위원회(b)
+  cond: A11.P1.addressee(z)
+  act: ∃ q s p a. 기본계획(p) ∧ 수립[a; b, p] ∧ 효율적(a) ∧ 위함(q,a) ∧ 요구[q; b, s, z] ∧ A11.P1.act(s,z)
+
+norm A11.P2 permission @A11.P2
+  vars: b z
+  subject: 보호위원회(b)
+  cond: A11.P1.addressee(z)
+  act: ∃ g k o. 조사[g; b, z] ∧ (수준(k) ∨ 실태(k) ∨ 등(k)) ∧ (∃ i h. 개인정보(i) ∧ 관리[h; z, i] ∧ 관한(k,h)) ∧ 관한(g,k)
+       ∧ ((추진(o) ∧ ∃ p h. 정책(p) ∧ 개인정보보호(h) ∧ 관련(p,h) ∧ 대상(o,p)) ∨ (평가(o) ∧ ∃ f. 성과(f) ∧ 대상(o,f)) ∨ 등(o))
+       ∧ 위함(g,o) ∧ 필요(g,o)
+
+norm A11.P3 permission @A11.P3
+  vars: x c z
+  subject: 중앙행정기관(c) ∧ 장(x,c)
+  cond: 개인정보처리자(z) ∧ ∃ f. 분야(f) ∧ 소관(f,c) ∧ 관련(z,f)
+  act: ∃ q s p a. 시행계획(p) ∧ (수립[a; x, p] ∨ 추진[a; x, p]) ∧ 효율적(a) ∧ 위함(q,a) ∧ 요구[q; x, s, z] ∧ A11.P1.act(s,z)
+
+norm A11.P4 obligation @A11.P4
+  vars: z q
+  subject: A11.P1.addressee(z)
+  cond: 요구(q) ∧ 상대방(q,z) ∧ (∃ s. 대상(q,s) ∧ A11.P1.act(s,z))
+        ∧ ∃ y. 행위자(q,y) ∧ (보호위원회(y) ∨ ∃ c. 중앙행정기관(c) ∧ 장(y,c))
+  act: ∃ e. 행위자(e,z) ∧ 따름(e,q)
+  exempt: ∃ c. 특별한사정(c) ∧ 귀속(c,z)
+  reading: demands made in a survey under 제2항 are covered when they ask for 자료 or opinions.
+  note: no sanction attaches to a refusal here; compare 제63조 (자료제출 요구 및 검사) and 제75조.
+
+# ================================================================ 제11조의2 (개인정보 보호수준 평가)
+def A11_2.P1.target(z) @A11_2.P1
+  : 공공기관(z) ∧ (중앙행정기관(z) ∨ (∃ c. 중앙행정기관(c) ∧ 소속(z,c)) ∨ 지방자치단체(z) ∨ 대통령령평가대상기관(z))
+
+def 보호수준평가(g z) @A11_2.P1
+  : 평가(g) ∧ 대상(g,z) ∧ (∃ b. 보호위원회(b) ∧ 행위자(g,b))
+      ∧ ∃ k. 관한(g,k)
+        ∧ ((∃ p h. (정책(p) ∨ 업무(p)) ∧ 개인정보보호(h) ∧ 관련(p,h) ∧ 수행[k; z, p])
+           ∨ (∃ o l. 의무(o) ∧ 이법(l) ∧ 근거(o,l) ∧ 귀속(o,z) ∧ 준수[k; z, o])
+           ∨ 등(k))
+  note: "(이하 "개인정보 보호수준 평가"라 한다)".
+
+norm A11_2.P1 obligation @A11_2.P1
+  vars: b
+  subject: 보호위원회(b)
+  act: ∀ t z. 연도(t) ∧ A11_2.P1.target(z) → ∃ g. 보호수준평가(g,z) ∧ 행위자(g,b) ∧ 동안(g,t)
+
+norm A11_2.P2 permission @A11_2.P2
+  vars: b z x
+  subject: 보호위원회(b)
+  cond: A11_2.P1.target(z) ∧ 장(x,z)
+  act: ∃ g q s m. 보호수준평가(g,z) ∧ 필요(q,g) ∧ 자료(m) ∧ 관련(m,g) ∧ 요구[q; b, s, x] ∧ 제출[s; x, m, b]
+  question: "제출하게 할 수 있다" — no matching duty of the head to submit is written (contrast 제11조제4항); is one implied?
+
+norm A11_2.P2.submit obligation @A11_2.P2
+  vars: x q
+  subject: ∃ z. A11_2.P1.target(z) ∧ 장(x,z)
+  cond: ∃ b z g. 보호위원회(b) ∧ A11_2.P1.target(z) ∧ 장(x,z) ∧ 보호수준평가(g,z) ∧ 요구(q) ∧ 행위자(q,b) ∧ 상대방(q,x) ∧ 관련(q,g)
+  act: ∃ s m. 자료(m) ∧ 제출[s; x, m] ∧ 따름(s,q) ∧ ¬ 거짓(m)
+  exempt: ∃ r. 사유(r) ∧ 정당한(r) ∧ 관한(r,q)
+  reading: the duty to submit is implied by the Commission's power and named by 제75조제4항제1호 ("제11조의2제2항을 위반하여 정당한 사유 없이 자료를 제출하지 아니하거나 거짓으로 제출한 자"); the justified-reason exemption comes from that item.
+  finding: the paragraph only empowers the Commission ("제출하게 할 수 있다"), yet 제75조제4항제1호 treats it as a duty that can be breached. Review candidate: an express duty would make the 과태료 ground clearer.
+
+norm A11_2.P3 permission @A11_2.P3
+  vars: b
+  subject: 보호위원회(b)
+  act: ∃ g z r a k. 보호수준평가(g,z) ∧ 결과(r) ∧ 귀속(r,g) ∧ (인터넷홈페이지(k) ∨ 등(k)) ∧ 공개[a; b, r] ∧ 수단(a,k)
+
+norm A11_2.P4.reward permission @A11_2.P4
+  vars: b
+  subject: 보호위원회(b)
+  act: ∃ g z r a q. 보호수준평가(g,z) ∧ 결과(r) ∧ 귀속(r,g) ∧ 우수(z) ∧ (q = z ∨ (직원(q) ∧ 소속(q,z))) ∧ 포상[a; b, q] ∧ 근거(a,r)
+
+norm A11_2.P4.recommend permission @A11_2.P4
+  vars: b x z g r
+  subject: 보호위원회(b)
+  cond: A11_2.P1.target(z) ∧ 장(x,z) ∧ 보호수준평가(g,z) ∧ 결과(r) ∧ 귀속(r,g)
+  act: ∃ k a h j. 개선(k) ∧ 개인정보보호(h) ∧ 위함(k,h) ∧ 인정[j; b, k] ∧ 권고[a; b, k, x] ∧ 근거(a,r)
+  reading: "필요하다고 인정하면" — the Commission's own finding (인정); "평가의 결과에 따라" is read to govern the recommendation as well as the reward.
+
+def A11_2.P4.rec(a x) @A11_2.P4
+  : 권고(a) ∧ 상대방(a,x) ∧ ∃ b z g k. 보호위원회(b) ∧ 행위자(a,b) ∧ A11_2.P1.target(z) ∧ 장(x,z) ∧ 보호수준평가(g,z) ∧ 개선(k) ∧ 대상(a,k)
+
+norm A11_2.P4.endeavour obligation @A11_2.P4
+  vars: x a
+  subject: ∃ z. 공공기관(z) ∧ 장(x,z)
+  cond: A11_2.P4.rec(a,x)
+  act: ∃ g. 노력(g) ∧ 행위자(g,x) ∧ 대상(g,a) ∧ 성실하게(g)
+  reading: an endeavour duty: what is owed is diligent effort towards carrying out the recommendation, not the result.
+
+norm A11_2.P4.notify obligation @A11_2.P4
+  vars: x a
+  subject: ∃ z. 공공기관(z) ∧ 장(x,z)
+  cond: A11_2.P4.rec(a,x)
+  act: ∃ n r b c. 보호위원회(b) ∧ 조치(c) ∧ 행위자(c,x) ∧ 따름(c,a) ∧ 결과(r) ∧ 귀속(r,c) ∧ 알림[n; x, r, b]
+  question: no time limit for the notice is written; the decree (제5항) may fix one.
+
+# ================================================================ 제12조 (개인정보 보호지침)
+def 표준지침(g) @A12.P1
+  : 지침(g) ∧ (∃ b a. 보호위원회(b) ∧ 정함[a; b, g])
+      ∧ (∃ m. 기준(m) ∧ 관한(g,m) ∧ ∃ e i. 개인정보(i) ∧ 처리[e; _, i] ∧ 관한(m,e))
+      ∧ (∃ m. 유형(m) ∧ 관한(g,m) ∧ ∃ h i. 개인정보(i) ∧ 침해[h; _, i] ∧ 관한(m,h))
+      ∧ (∃ m. 조치(m) ∧ 관한(g,m) ∧ ∃ h i a. 개인정보(i) ∧ 침해[h; _, i] ∧ 예방[a; _, h] ∧ 위함(m,a))
+  reading: "기준, 유형 및 예방조치 등에 관한" — all three topics; "등" lets the guideline cover more without changing the definition.
+  note: "(이하 "표준지침"이라 한다)".
+
+norm A12.P1 permission @A12.P1
+  vars: b
+  subject: 보호위원회(b)
+  act: ∃ g a. 표준지침(g) ∧ 정함[a; b, g] ∧ ∃ x c r. 개인정보처리자(x) ∧ 준수[c; x, g] ∧ 권장[r; b, c, x]
+  reading: "준수를 권장" — encouragement only; the standard guideline does not bind controllers by itself.
+
+norm A12.P2 permission @A12.P2
+  vars: x c
+  subject: 중앙행정기관(c) ∧ 장(x,c)
+  act: ∃ g s f a. 지침(g) ∧ (∃ h. 개인정보보호(h) ∧ 관한(g,h)) ∧ 표준지침(s) ∧ 따름(g,s) ∧ 분야(f) ∧ 소관(f,c)
+       ∧ (∃ e i. 개인정보(i) ∧ 처리[e; _, i] ∧ 관련(e,f) ∧ 관련(g,e)) ∧ 정함[a; x, g]
+       ∧ ∃ z k r. 개인정보처리자(z) ∧ 준수[k; z, g] ∧ 권장[r; x, k, z]
+
+norm A12.P3 permission @A12.P3
+  vars: x
+  subject: 국회(x) ∨ 법원(x) ∨ 헌법재판소(x) ∨ 중앙선거관리위원회(x)
+  act: ∃ g a e h. 지침(g) ∧ 개인정보보호(h) ∧ 관한(g,h)
+       ∧ (∀ i. 대상(h,i) → ∃ z u. (z = x ∨ 소속(z,x)) ∧ 처리[u; z, i])
+       ∧ 정함[a; x, g] ∧ 시행[e; x, g]
+
+# ================================================================ 제13조 (자율규제의 촉진 및 지원)
+def A13.measure(s) @A13
+  : 시책(s) ∧ ∃ h1 h2. 촉진(h1) ∧ 지원(h2) ∧ 위함(s,h1) ∧ 위함(s,h2) ∧ 필요(s,h1) ∧ 필요(s,h2)
+      ∧ ∀ z a. 개인정보처리자(z) ∧ 자율적보호활동(a,z) → (대상(h1,a) ∧ 대상(h2,a))
+
+norm A13 obligation @A13
+  vars: b
+  subject: 보호위원회(b)
+  act: (∃ s g. A13.measure(s) ∧ A13.I1(s) ∧ 마련[g; b, s]) ∧ (∃ s g. A13.measure(s) ∧ A13.I2(s) ∧ 마련[g; b, s])
+       ∧ (∃ s g. A13.measure(s) ∧ A13.I3(s) ∧ 마련[g; b, s]) ∧ (∃ s g. A13.measure(s) ∧ A13.I4(s) ∧ 마련[g; b, s])
+       ∧ (∀ s. A13.measure(s) ∧ A13.I5(s) → ∃ g. 마련[g; b, s])
+  reading: one measure of each listed kind is owed; under 제5호 every further measure that is needed.
+
+def A13.I1(s) @A13.I1
+  : ∃ a h. (교육(a) ∨ 홍보(a)) ∧ 개인정보보호(h) ∧ 관한(a,h) ∧ 포함(s,a)
+
+def A13.I2(s) @A13.I2
+  : ∃ z a c h. (기관(z) ∨ 단체(z)) ∧ 개인정보보호(h) ∧ 관련(z,h) ∧ 육성[a; _, z] ∧ 지원[c; _, z] ∧ 포함(s,a) ∧ 포함(s,c)
+
+def A13.I3(s) @A13.I3
+  : ∃ k a c h. 인증마크(k) ∧ 개인정보보호(h) ∧ 관한(k,h) ∧ (도입[a; _, k] ∨ 시행[a; _, k]) ∧ 지원[c; _, a] ∧ 포함(s,c)
+
+def A13.I4(s) @A13.I4
+  : ∃ r a c z. 규약(r) ∧ 개인정보처리자(z) ∧ 귀속(r,z) ∧ 자율적(r) ∧ (제정[a; _, r] ∨ 시행[a; _, r]) ∧ 지원[c; _, a] ∧ 포함(s,c)
+
+def A13.I5(s) @A13.I5
+  : 사항(s) ∧ ∃ z a c. 개인정보처리자(z) ∧ 자율적보호활동(a,z) ∧ 지원[c; _, a] ∧ 위함(s,c) ∧ 필요(s,c)
+
+# ================================================================ 제13조의2 (개인정보 보호의 날)
+norm A13_2.P1 constitutive @A13_2.P1
+  vars: l
+  subject: 이법(l)
+  act: ∃ g. 지정(g) ∧ 행위자(g,l) ∧ (∀ d. 구월삼십일(d) → (대상(g,d) ∧ 개인정보보호의날(d)))
+       ∧ ∃ a k. 중요성(k) ∧ (∃ h e i. 개인정보(i) ∧ 보호[h; _, i] ∧ 처리[e; _, i] ∧ 관한(k,h) ∧ 관한(k,e))
+         ∧ 알림[a; _, k] ∧ (∀ p. 국민(p) → 상대방(a,p)) ∧ 위함(g,a)
+  reading: "매년 9월 30일" — every 30 September (구월삼십일 holds of the day in any year).
+
+norm A13_2.P2 permission @A13_2.P2
+  vars: x
+  subject: 국가(x) ∨ 지방자치단체(x)
+  act: ∃ a w d f c h. 행사[a; x] ∧ 주간(w) ∧ 개인정보보호의날(d) ∧ 포함(w,d) ∧ 동안(a,w)
+       ∧ 문화(c) ∧ 개인정보보호(h) ∧ 관한(c,h) ∧ 확산[f; _, c] ∧ 위함(a,f)
+
+# ================================================================ 제14조 (국제협력)
+norm A14.P1 obligation @A14.P1
+  vars: x
+  subject: 정부(x)
+  act: ∃ s g k v h n. 시책(s) ∧ 마련[g; x, s] ∧ 수준(v) ∧ 개인정보보호(h) ∧ 관한(v,h) ∧ 국제환경(n) ∧ 위치(v,n)
+       ∧ 향상[k; _, v] ∧ 위함(s,k) ∧ 필요(s,k)
+
+norm A14.P2 obligation @A14.P2
+  vars: x
+  subject: 정부(x)
+  act: ∃ s g k. 시책(s) ∧ 마련[g; x, s] ∧ 방지(k) ∧ 위함(s,k)
+       ∧ ∀ y i r t h. 정보주체(y,i) ∧ 권리(r) ∧ 귀속(r,y) ∧ 국외이전(t,i) ∧ 침해[h; _, r] ∧ 원인(h,t) → 대상(k,h)
+  reading: "침해되지 아니하도록" — the measures aim at preventing (방지) infringements of data subjects' rights caused by transfers abroad.

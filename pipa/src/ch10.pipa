@@ -1,0 +1,544 @@
+chapter 10 벌칙
+
+# ---------------------------------------------------------------- vocabulary added by this file
+event 말소 erasing (a record)
+noun 마비 a paralysis (of operations)
+ot 심각한 "심각한 지장" (a hindrance is) serious
+event 교사 instigating (another to commit an act)
+event 알선 brokering, arranging (an act between others)
+event 은폐 concealing (a violation)
+event 축소 understating (a violation)
+event 은닉 hiding (material)
+event 폐기 discarding (material)
+noun 사용인 an employee (사용인)
+noun 종업원 a worker (종업원)
+event 주의 exercising care
+noun 금품 money or goods
+noun 동기 a motive
+event 공소제기함 bringing a public prosecution (Base «공소제기» names the institution)
+rel 국내외/2 act a takes place in Korea or abroad ("국내외에서")
+rel 알면서/2 x knows the circumstance of act a ("그 사정을 알면서도")
+
+# ================================================================ 제70조
+# Penalties: "N년 이하의 징역 또는 M원 이하의 벌금" — penalty: prison N fine M (alternative).
+sanction A70.I1 형벌 @A70 @A70.I1
+  subject: 사람(x)
+  trigger: ∃ z i e c h u k. 공공기관(z) ∧ 개인정보(i) ∧ 처리[e; z, i] ∧ 동안(c,e) ∧ (변경[c; x, i] ∨ 말소[c; x, i])
+           ∧ 업무(u) ∧ 귀속(u,z) ∧ (∃ g. 처리(g) ∧ 관한(u,g)) ∧ 방해(h) ∧ 대상(h,u) ∧ 목적의(c,h)
+           ∧ 지장(k) ∧ 심각한(k) ∧ 원인(k,c) ∧ (중단(k) ∨ 마비(k) ∨ 등(k)) ∧ ∃ s. 수행(s) ∧ 대상(s,u) ∧ 대상(k,s)
+  penalty: prison 10 fine 100000000
+  reading: "공공기관에서 처리하고 있는 개인정보" — data the public body is processing at the time; "중단ㆍ마비 등 심각한 지장" — a serious hindrance to the body's work, stoppage and paralysis as examples.
+
+sanction A70.I2 형벌 @A70 @A70.I2
+  subject: 사람(x)
+  trigger: @trigger[A70.I2.main](x) ∨ ∃ w k. (교사[k; x, w] ∨ 알선[k; x, w]) ∧ @trigger[A70.I2.main](w)
+  penalty: prison 10 fine 100000000
+  reading: "이를 교사ㆍ알선한 자" — instigators and brokers of the main act are punished with the same range (the second disjunct).
+
+sanction A70.I2.main 형벌 @A70.I2
+  subject: 사람(x)
+  trigger: ∃ i z e a p y g m. 개인정보(i) ∧ z ≠ x ∧ 처리[e; z, i] ∧ 동안(a,e) ∧ 취득[a; x, i] ∧ (거짓(m) ∨ (방법(m) ∧ 부정한(m))) ∧ 수단(a,m)
+           ∧ 제공[p; x, i, y] ∧ 제3자(y,x,i) ∧ 선행(a,p) ∧ (영리(g) ∨ (목적(g) ∧ 부정한(g))) ∧ 목적의(p,g)
+  penalty: prison 10 fine 100000000
+  reading: "거짓이나 그 밖의 부정한 수단이나 방법으로 다른 사람이 처리하고 있는 개인정보를 취득한 후 이를 영리 또는 부정한 목적으로 제3자에게 제공한 자" — the principal offence, named separately so that the instigation clause of A70.I2 can refer to it.
+  note: A70.I2 cites this trigger for the principal and for the instigator or broker.
+
+# ================================================================ 제71조
+sanction A71.I1 형벌 @A71 @A71.I1
+  subject: 사람(x)
+  trigger: (∃ i z g. @unlicensed[A17.P1.provide](x,i,z,g))
+           ∨ ∃ y i g k. @unlicensed[A17.P1.provide](y,i,x,g) ∧ 알면서(x,g) ∧ 수령[k; x, i] ∧ 원인(k,g)
+  penalty: prison 5 fine 50000000
+  reading: "제17조제1항제2호에 해당하지 아니함에도 같은 항 제1호 … 를 위반하여 정보주체의 동의를 받지 아니하고" — provision with neither consent nor a ground of 제2호: exactly the provision 제17조제1항 does not license.
+  reading: "그 사정을 알면서도 개인정보를 제공받은 자" — the knowing recipient (second disjunct); no profit motive is required here, unlike 제2호.
+
+sanction A71.I2 형벌 @A71 @A71.I2
+  subject: 사람(x)
+  trigger: (∃ i e. @breach[A18.P1.use](x,i,e)) ∨ (∃ i z g. @breach[A18.P1.provide](x,i,z,g))
+           ∨ (∃ i e. @unlicensed[A27.P3](x,i,e))
+           ∨ (∃ i e. @unlicensed[A28_2.P1](x,i,e)) ∨ (∃ i e z. @breach[A28_2.P2](x,i,e,z))
+           ∨ (∃ i g. @breach[A19](x,i,g)) ∨ (∃ i e. @breach[A26.P5](x,i,e))
+           ∨ ∃ y i g k h. 알면서(x,g) ∧ 수령[k; x, i] ∧ 원인(k,g) ∧ (영리(h) ∨ (목적(h) ∧ 부정한(h))) ∧ 목적의(k,h)
+               ∧ ((∃ z. @breach[A18.P1.provide](y,i,z,g)) ∨ (∃ e z. @breach[A28_2.P2](y,i,e,z) ∧ g = e) ∨ @breach[A19](y,i,g) ∨ (@breach[A26.P5](y,i,g)))
+  penalty: prison 5 fine 50000000
+  reading: "제28조의2 … 를 위반하여 개인정보를 이용하거나 제3자에게 제공한" — processing of pseudonymised data outside 제28조의2제1항 (unlicensed) or a provision with identifying information (제2항).
+  reading: "그 사정을 알면서도 영리 또는 부정한 목적으로 개인정보를 제공받은 자" — the knowing recipient with a profit or wrongful purpose.
+
+sanction A71.I3 형벌 @A71 @A71.I3
+  subject: 사람(x)
+  trigger: ∃ a i e. @breach[A22_2.P1.consent](x,a,i,e)
+  penalty: prison 5 fine 50000000
+
+sanction A71.I4 형벌 @A71 @A71.I4
+  subject: 사람(x)
+  trigger: ∃ i e. @breach[A23.P1](x,i,e)
+  penalty: prison 5 fine 50000000
+
+sanction A71.I5 형벌 @A71 @A71.I5
+  subject: 사람(x)
+  trigger: ∃ i e. @breach[A24.P1](x,i,e)
+  penalty: prison 5 fine 50000000
+  note: 제24조의2 (resident registration numbers) is not in this item; its breach is a 과태료 ground (제75조제2항제7호) and a 과징금 ground (제64조의2제1항제4호).
+
+sanction A71.I6 형벌 @A71 @A71.I6
+  subject: 사람(x)
+  trigger: ∃ k. @breach[A28_3.P1](x,k)
+  penalty: prison 5 fine 50000000
+
+sanction A71.I7 형벌 @A71 @A71.I7
+  subject: 사람(x)
+  trigger: (∃ m e z. @breach[A28_3.P2](x,m,e,z))
+           ∨ ∃ y m e z k h. @breach[A28_3.P2](y,m,e,z) ∧ 알면서(x,e) ∧ 수령[k; x, m] ∧ 원인(k,e) ∧ (영리(h) ∨ (목적(h) ∧ 부정한(h))) ∧ 목적의(k,h)
+  penalty: prison 5 fine 50000000
+
+sanction A71.I8 형벌 @A71 @A71.I8
+  subject: 사람(x)
+  trigger: ∃ i e. @breach[A28_5.P1](x,i,e)
+  penalty: prison 5 fine 50000000
+
+sanction A71.I9 형벌 @A71 @A71.I9
+  subject: 사람(x)
+  trigger: (∃ i a. @breach[A59.I2](x,i,a))
+           ∨ ∃ y i a k h. @breach[A59.I2](y,i,a) ∧ 제공(a) ∧ 알면서(x,a) ∧ 수령[k; x, i] ∧ 원인(k,a) ∧ (영리(h) ∨ (목적(h) ∧ 부정한(h))) ∧ 목적의(k,h)
+  penalty: prison 5 fine 50000000
+
+sanction A71.I10 형벌 @A71 @A71.I10
+  subject: 사람(x)
+  trigger: ∃ i a. @breach[A59.I3](x,i,a)
+  penalty: prison 5 fine 50000000
+
+# ================================================================ 제72조
+sanction A72.I1 형벌 @A72 @A72.I1
+  subject: 사람(x)
+  trigger: ∃ d g. @breach[A25.P5.aim](x,d,g) ∨ @breach[A25.P5.record](x,d,g)
+  penalty: prison 3 fine 30000000
+
+sanction A72.I2 형벌 @A72 @A72.I2
+  subject: 사람(x)
+  trigger: (∃ i a. @breach[A59.I1](x,i,a))
+           ∨ ∃ y i a k h. @breach[A59.I1](y,i,a) ∧ 알면서(x,a) ∧ 수령[k; x, i] ∧ (영리(h) ∨ (목적(h) ∧ 부정한(h))) ∧ 목적의(k,h)
+  penalty: prison 3 fine 30000000
+
+sanction A72.I3 형벌 @A72 @A72.I3
+  subject: 사람(x)
+  trigger: ∃ s a. @breach[A60](x,s,a)
+  penalty: prison 3 fine 30000000
+
+# ================================================================ 제73조
+sanction A73.P1.I1 형벌 @A73.P1 @A73.P1.I1
+  subject: 사람(x)
+  trigger: ∃ y i q e. @breach[A36.P2.correct](x,y,i,q) ∧ 계속(e) ∧ (이용[e; x, i] ∨ ∃ z. 제3자(z,x,i) ∧ 제공[e; x, i, z]) ∧ 선행(q,e)
+  penalty: prison 2 fine 20000000
+  reading: "정정ㆍ삭제 등 필요한 조치를 하지 아니하고 개인정보를 계속 이용하거나 이를 제3자에게 제공한" — the breach alone is not enough: the data must still be used or provided after the request.
+
+sanction A73.P1.I2 형벌 @A73.P1 @A73.P1.I2
+  subject: 사람(x)
+  trigger: ∃ y i q e. @breach[A37.P2.stop](x,y,i,q) ∧ 계속(e) ∧ (이용[e; x, i] ∨ ∃ z. 제3자(z,x,i) ∧ 제공[e; x, i, z]) ∧ 선행(q,e)
+  penalty: prison 2 fine 20000000
+
+sanction A73.P1.I3 형벌 @A73.P1 @A73.P1.I3
+  subject: 사람(x)
+  trigger: ∃ o t. @breach[A39_4.order](x,o,t) ∧ 국내외(t,x) ∧ ¬ ∃ r. 이유(r) ∧ 정당한(r) ∧ 관한(r,t)
+  penalty: prison 2 fine 20000000
+  reading: "국내외에서" — the place of the breach does not matter; «국내외» is always satisfied and kept only to mirror the text.
+
+sanction A73.P1.I4 형벌 @A73.P1 @A73.P1.I4
+  subject: 사람(x)
+  trigger: ∃ q a h v. @breach[A63.P1.submit](x,q) ∧ (거부[a; x, q] ∨ ∃ m. 제출[a; x, m] ∧ 거짓(m))
+           ∧ 위반(v) ∧ 행위자(v,x) ∧ (은폐[h; x, v] ∨ 축소[h; x, v]) ∧ 목적의(a,h)
+  penalty: prison 2 fine 20000000
+  reading: "법 위반사항을 은폐 또는 축소할 목적으로" — the purpose separates this offence from the 과태료 ground of 제75조제2항제25호.
+
+sanction A73.P1.I5 형벌 @A73.P1 @A73.P1.I5
+  subject: 사람(x)
+  trigger: ∃ g a m. @breach[A63.P2.tolerate](x,g) ∧ 행위자(a,x) ∧ 대상(a,g)
+           ∧ (은닉[m; x, _] ∨ 폐기[m; x, _] ∨ (거부(m) ∧ ∃ c. 접근(c) ∧ 대상(m,c)) ∨ 위조[m; x, _] ∨ 변조[m; x, _] ∨ 등(m)) ∧ 수단(a,m)
+  penalty: prison 2 fine 20000000
+  reading: "자료의 은닉ㆍ폐기, 접근 거부 또는 위조ㆍ변조 등을 통하여" — the means separate this offence from the 과태료 ground of 제75조제2항제26호.
+
+norm A73.P2 prohibition @A73.P2
+  vars: p a
+  subject: 검사(p)
+  cond: ∃ x. @trigger[A73.P1.I3](x) ∧ 대상(a,x)
+  act: 공소제기함(a) ∧ 행위자(a,p)
+  exempt: ∃ y c o b. 비밀유지명령(o) ∧ 신청(b) ∧ 행위자(b,y) ∧ 대상(b,o) ∧ 고소(c) ∧ 행위자(c,y) ∧ 선행(c,a)
+  reading: "고소가 없으면 공소를 제기할 수 없다" — a complaint offence: without the applicant's complaint no prosecution.
+
+# ================================================================ 제74조 (양벌규정)
+def A74.agent(p x) @A74.P1 @A74.P2
+  : (법인(x) ∧ 대표자(p) ∧ 관련(p,x)) ∨ 대리인(p,x) ∨ ((사용인(p) ∨ 종업원(p)) ∧ 관련(p,x))
+  reading: "법인의 대표자나 법인 또는 개인의 대리인, 사용인, 그 밖의 종업원".
+
+def A74.care(x u) @A74.P1 @A74.P2
+  : ∃ c d. 주의[c; x, u] ∧ 감독[d; x, u] ∧ 상당한(c,u) ∧ 상당한(d,u)
+  reading: "상당한 주의와 감독을 게을리하지 아니한 경우" — due care and supervision over the business in question.
+
+sanction A74.P1 형벌 @A74.P1
+  subject: 법인(x) ∨ 사람(x)
+  trigger: ∃ p u. A74.agent(p,x) ∧ 업무(u) ∧ 귀속(u,x) ∧ (@trigger[A70.I1](p) ∨ @trigger[A70.I2](p)) ∧ ¬ A74.care(x,u)
+  penalty: fine 70000000
+  reading: "그 법인 또는 개인의 업무에 관하여" — the agent's act concerns x's business u; the trigger does not tie the act to u beyond naming u.
+  reading: "다만, … 게을리하지 아니한 경우에는 그러하지 아니하다" — written as ¬ A74.care(x,u).
+
+sanction A74.P2.A71 형벌 @A74.P2
+  subject: 법인(x) ∨ 사람(x)
+  trigger: ∃ p u. A74.agent(p,x) ∧ 업무(u) ∧ 귀속(u,x) ∧ ¬ A74.care(x,u)
+           ∧ (@trigger[A71.I1](p) ∨ @trigger[A71.I2](p) ∨ @trigger[A71.I3](p) ∨ @trigger[A71.I4](p) ∨ @trigger[A71.I5](p)
+              ∨ @trigger[A71.I6](p) ∨ @trigger[A71.I7](p) ∨ @trigger[A71.I8](p) ∨ @trigger[A71.I9](p) ∨ @trigger[A71.I10](p))
+  penalty: fine 50000000
+  reading: "해당 조문의 벌금형" — the fine range of the article the agent breached (제71조: 5천만원).
+
+sanction A74.P2.A72 형벌 @A74.P2
+  subject: 법인(x) ∨ 사람(x)
+  trigger: ∃ p u. A74.agent(p,x) ∧ 업무(u) ∧ 귀속(u,x) ∧ ¬ A74.care(x,u)
+           ∧ (@trigger[A72.I1](p) ∨ @trigger[A72.I2](p) ∨ @trigger[A72.I3](p))
+  penalty: fine 30000000
+
+sanction A74.P2.A73 형벌 @A74.P2
+  subject: 법인(x) ∨ 사람(x)
+  trigger: ∃ p u. A74.agent(p,x) ∧ 업무(u) ∧ 귀속(u,x) ∧ ¬ A74.care(x,u)
+           ∧ (@trigger[A73.P1.I1](p) ∨ @trigger[A73.P1.I2](p) ∨ @trigger[A73.P1.I3](p) ∨ @trigger[A73.P1.I4](p) ∨ @trigger[A73.P1.I5](p))
+  penalty: fine 20000000
+
+# ================================================================ 제74조의2 (몰수ㆍ추징 등)
+def A74_2.offender(x) @A74_2
+  : @trigger[A70.I1](x) ∨ @trigger[A70.I2](x)
+    ∨ @trigger[A71.I1](x) ∨ @trigger[A71.I2](x) ∨ @trigger[A71.I3](x) ∨ @trigger[A71.I4](x) ∨ @trigger[A71.I5](x)
+    ∨ @trigger[A71.I6](x) ∨ @trigger[A71.I7](x) ∨ @trigger[A71.I8](x) ∨ @trigger[A71.I9](x) ∨ @trigger[A71.I10](x)
+    ∨ @trigger[A72.I1](x) ∨ @trigger[A72.I2](x) ∨ @trigger[A72.I3](x)
+    ∨ @trigger[A73.P1.I1](x) ∨ @trigger[A73.P1.I2](x) ∨ @trigger[A73.P1.I3](x) ∨ @trigger[A73.P1.I4](x) ∨ @trigger[A73.P1.I5](x)
+  reading: "제70조부터 제73조까지의 어느 하나에 해당하는 죄를 지은 자".
+
+sanction A74_2 몰수추징 @A74_2
+  subject: 사람(x)
+  trigger: A74_2.offender(x) ∧ ∃ g a v. (금품(g) ∨ 이익(g)) ∧ 취득[a; x, g] ∧ 위반(v) ∧ 행위자(v,x) ∧ 관련(a,v)
+  mandatory: no
+  reading: "몰수할 수 있으며, 이를 몰수할 수 없을 때에는 그 가액을 추징할 수 있다" — discretionary confiscation, and collection of the value when the thing itself cannot be confiscated; "다른 벌칙에 부가하여 과할 수 있다" — an additional penalty.
+
+# ================================================================ 제75조 (과태료)
+# "M원 이하의 과태료를 부과한다" — penalty: fine M; imposer 보호위원회 (제5항).
+sanction A75.P1.I1 과태료 @A75.P1 @A75.P1.I1
+  subject: 사람(x)
+  trigger: ∃ d a s. @breach[A25.P2](x,d,a,s)
+  penalty: fine 50000000
+  imposer: 보호위원회
+
+sanction A75.P1.I2 과태료 @A75.P1 @A75.P1.I2
+  subject: 사람(x)
+  trigger: ∃ g. @breach[A25_2.P2](x,g)
+  penalty: fine 50000000
+  imposer: 보호위원회
+
+sanction A75.P2.I1 과태료 @A75.P2 @A75.P2.I1
+  subject: 사람(x)
+  trigger: ∃ y g. @breach[A16.P3](x,y,g) ∨ @breach[A22.P5](x,y,g)
+  penalty: fine 30000000
+  imposer: 보호위원회
+
+sanction A75.P2.I2 과태료 @A75.P2 @A75.P2.I2
+  subject: 사람(x)
+  trigger: ∃ y i. (∃ q. @breach[A20.P1](x,y,i,q)) ∨ @breach[A20.P2](x,y,i)
+  penalty: fine 30000000
+  imposer: 보호위원회
+
+sanction A75.P2.I3 과태료 @A75.P2 @A75.P2.I3
+  subject: 사람(x)
+  trigger: ∃ y i. @breach[A20_2.P1](x,y,i)
+  penalty: fine 30000000
+  imposer: 보호위원회
+
+sanction A75.P2.I4 과태료 @A75.P2 @A75.P2.I4
+  subject: 사람(x)
+  trigger: ∃ i a. @breach[A21.P1](x,i,a)
+  penalty: fine 30000000
+  imposer: 보호위원회
+
+sanction A75.P2.I5 과태료 @A75.P2 @A75.P2.I5
+  subject: 사람(x)
+  trigger: (∃ i. @breach[A23.P2](x,i) ∨ @breach[A24.P3](x,i) ∨ @breach[A29](x,i))
+           ∨ (∃ d. @breach[A25.P6](x,d) ∨ @breach[A25_2.P4.safety](x,d))
+           ∨ (∃ i e. @breach[A28_4.P1](x,i,e))
+  penalty: fine 30000000
+  imposer: 보호위원회
+  reading: "제25조제6항(제25조의2제4항에 따라 준용되는 경우를 포함한다)" — the mobile-device counterpart is A25_2.P4.safety.
+
+sanction A75.P2.I6 과태료 @A75.P2 @A75.P2.I6
+  subject: 사람(x)
+  trigger: ∃ y i h. @breach[A23.P3](x,y,i,h)
+  penalty: fine 30000000
+  imposer: 보호위원회
+
+sanction A75.P2.I7 과태료 @A75.P2 @A75.P2.I7
+  subject: 사람(x)
+  trigger: ∃ i e. @breach[A24_2.P1](x,i,e)
+  penalty: fine 30000000
+  imposer: 보호위원회
+
+sanction A75.P2.I8 과태료 @A75.P2 @A75.P2.I8
+  subject: 사람(x)
+  trigger: ∃ i. @breach[A24_2.P2](x,i)
+  penalty: fine 30000000
+  imposer: 보호위원회
+
+sanction A75.P2.I9 과태료 @A75.P2 @A75.P2.I9
+  subject: 사람(x)
+  trigger: ∃ y. @breach[A24_2.P3](x,y)
+  penalty: fine 30000000
+  imposer: 보호위원회
+
+sanction A75.P2.I10 과태료 @A75.P2 @A75.P2.I10
+  subject: 사람(x)
+  trigger: ∃ d a. @breach[A25.P1](x,d,a)
+  penalty: fine 30000000
+  imposer: 보호위원회
+
+sanction A75.P2.I11 과태료 @A75.P2 @A75.P2.I11
+  subject: 사람(x)
+  trigger: ∃ g. @breach[A25_2.P1](x,g)
+  penalty: fine 30000000
+  imposer: 보호위원회
+
+sanction A75.P2.I12 과태료 @A75.P2 @A75.P2.I12
+  subject: 사람(x)
+  trigger: ∃ z u y. @breach[A26.P3](x,z,u,y) ∨ ∃ v. @breach[A26.P3.onChange](x,z,u,y,v)
+  penalty: fine 30000000
+  imposer: 보호위원회
+
+sanction A75.P2.I13 과태료 @A75.P2 @A75.P2.I13
+  subject: 사람(x)
+  trigger: ∃ i e j g. @breach[A28_5.P2](x,i,e,j,g)
+  penalty: fine 30000000
+  imposer: 보호위원회
+
+sanction A75.P2.I14 과태료 @A75.P2 @A75.P2.I14
+  subject: 사람(x)
+  trigger: ∃ i e. @breach[A28_8.P4.safeguard](x,i,e)
+  penalty: fine 30000000
+  imposer: 보호위원회
+
+sanction A75.P2.I14_2 과태료 @A75.P2 @A75.P2.I14_2
+  subject: 사람(x)
+  trigger: @breach[A31.P1.appoint](x) ∨ ∃ p d. @breach[A31.P10.qualify](x,p,d)
+  penalty: fine 30000000
+  imposer: 보호위원회
+
+sanction A75.P2.I14_3 과태료 @A75.P2 @A75.P2.I14_3
+  subject: 사람(x)
+  trigger: ∃ d. @breach[A31.P3.I1](x,d)
+  penalty: fine 30000000
+  imposer: 보호위원회
+
+sanction A75.P2.I14_4 과태료 @A75.P2 @A75.P2.I14_4
+  subject: 사람(x)
+  trigger: ∃ d. @breach[A31.P3.I2](x,d)
+  penalty: fine 30000000
+  imposer: 보호위원회
+
+sanction A75.P2.I15 과태료 @A75.P2 @A75.P2.I15
+  subject: 사람(x)
+  trigger: @breach[A32_2.P1.mandatory](x)
+  penalty: fine 30000000
+  imposer: 보호위원회
+  note: in force from 2027-07-01 (부칙), like the proviso of 제32조의2제1항 it enforces.
+
+sanction A75.P2.I15_2 과태료 @A75.P2 @A75.P2.I15_2
+  subject: 사람(x)
+  trigger: ∃ g. @breach[A32_2.P6.false](x,g)
+  penalty: fine 30000000
+  imposer: 보호위원회
+  finding: the item cites "제32조의2제6항을 위반하여", which permits certified controllers to display the certification; the linked norm is the implied prohibition for uncertified controllers (A32_2.P6.false).
+
+sanction A75.P2.I16 과태료 @A75.P2 @A75.P2.I16
+  subject: 사람(x)
+  trigger: ∃ h f. @breach[A33.P1](h,x,f)
+  penalty: fine 30000000
+  imposer: 보호위원회
+  question: A33.P1 binds the head h of the public body x; the item fines "…하지 아니한 자". Is the fined person the head or the body? The trigger takes the body x.
+
+sanction A75.P2.I17 과태료 @A75.P2 @A75.P2.I17
+  subject: 사람(x)
+  trigger: ∃ i k. (∃ l. @breach[A34.P1.notify](x,i,l,k)) ∨ ∃ q. @breach[A34.P2.notify](x,i,q,k)
+  penalty: fine 30000000
+  imposer: 보호위원회
+
+sanction A75.P2.I18 과태료 @A75.P2 @A75.P2.I18
+  subject: 사람(x)
+  trigger: ∃ i l k. @breach[A34.P4.report](x,i,l,k)
+  penalty: fine 30000000
+  imposer: 보호위원회
+
+sanction A75.P2.I19 과태료 @A75.P2 @A75.P2.I19
+  subject: 사람(x)
+  trigger: ∃ y i q. @breach[A35.P3.grant](x,y,i,q)
+  penalty: fine 30000000
+  imposer: 보호위원회
+
+sanction A75.P2.I20 과태료 @A75.P2 @A75.P2.I20
+  subject: 사람(x)
+  trigger: ∃ o g. @breach[A35_3.P1](x,o,g) ∧ A35_3.P1.I2(o)
+  penalty: fine 30000000
+  imposer: 보호위원회
+  reading: "제35조의3제1항에 따른 지정을 받지 아니하고 같은 항 제2호의 업무를 수행한 자" — only the tasks of 제2호.
+
+sanction A75.P2.I21 과태료 @A75.P2 @A75.P2.I21
+  subject: 사람(x)
+  trigger: ∃ a. @breach[A35_3.P3](x,a)
+  penalty: fine 30000000
+  imposer: 보호위원회
+
+sanction A75.P2.I22 과태료 @A75.P2 @A75.P2.I22
+  subject: 사람(x)
+  trigger: ∃ y i q. @breach[A36.P2.correct](x,y,i,q)
+  penalty: fine 30000000
+  imposer: 보호위원회
+
+sanction A75.P2.I23 과태료 @A75.P2 @A75.P2.I23
+  subject: 사람(x)
+  trigger: (∃ y i d k. @breach[A37.P3](x,y,i,d,k)) ∨ ∃ i g. @breach[A37.P5](x,i,g)
+  penalty: fine 30000000
+  imposer: 보호위원회
+
+sanction A75.P2.I24 과태료 @A75.P2 @A75.P2.I24
+  subject: 사람(x)
+  trigger: ∃ y k q. @breach[A37_2.P3](x,y,k,q)
+  penalty: fine 30000000
+  imposer: 보호위원회
+
+sanction A75.P2.I25 과태료 @A75.P2 @A75.P2.I25
+  subject: 사람(x)
+  trigger: ∃ q. @breach[A63.P1.submit](x,q)
+  penalty: fine 30000000
+  imposer: 보호위원회
+
+sanction A75.P2.I26 과태료 @A75.P2 @A75.P2.I26
+  subject: 사람(x)
+  trigger: ∃ g. @breach[A63.P2.tolerate](x,g)
+  penalty: fine 30000000
+  imposer: 보호위원회
+
+sanction A75.P2.I27 과태료 @A75.P2 @A75.P2.I27
+  subject: 사람(x)
+  trigger: ∃ o. @breach[A64.P1.obey](x,o)
+  penalty: fine 30000000
+  imposer: 보호위원회
+  reading: an accepted 시정권고 counts as an order (deeming A63_2.P4).
+
+sanction A75.P3.I1 과태료 @A75.P3 @A75.P3.I1
+  subject: 사람(x)
+  trigger: ∃ z g. @breach[A26.P6](x,z,g)
+  penalty: fine 20000000
+  imposer: 보호위원회
+
+sanction A75.P3.I2 과태료 @A75.P3 @A75.P3.I2
+  subject: 사람(x)
+  trigger: @breach[A31_2.P1](x)
+  penalty: fine 20000000
+  imposer: 보호위원회
+
+sanction A75.P3.I3 과태료 @A75.P3 @A75.P3.I3
+  subject: 사람(x)
+  trigger: ∃ z d. @breach[A31_2.P2](x,z,d)
+  penalty: fine 20000000
+  imposer: 보호위원회
+
+sanction A75.P3.I4 과태료 @A75.P3 @A75.P3.I4
+  subject: 사람(x)
+  trigger: ∃ z. @breach[A31_2.P3](x,z)
+  penalty: fine 20000000
+  imposer: 보호위원회
+
+sanction A75.P4.I1 과태료 @A75.P4 @A75.P4.I1
+  subject: 사람(x)
+  trigger: ∃ q. @breach[A11_2.P2.submit](x,q)
+  penalty: fine 10000000
+  imposer: 보호위원회
+
+sanction A75.P4.I2 과태료 @A75.P4 @A75.P4.I2
+  subject: 사람(x)
+  trigger: ∃ i. @breach[A21.P3](x,i)
+  penalty: fine 10000000
+  imposer: 보호위원회
+
+sanction A75.P4.I3 과태료 @A75.P4 @A75.P4.I3
+  subject: 사람(x)
+  trigger: (∃ y d. (∃ i e. @breach[A22.P1.inform](x,y,i,e,d)) ∨ @breach[A22.P1.separate](x,y,d) ∨ (∃ w. @breach[A22.P2](x,y,d,w))) ∨ (∃ i. @breach[A22.P3](x,i))
+  penalty: fine 10000000
+  imposer: 보호위원회
+  reading: "제22조제1항부터 제3항까지를 위반하여 동의를 받은 자" — consent obtained in breach of the form rules of 제22조①–③.
+
+sanction A75.P4.I4 과태료 @A75.P4 @A75.P4.I4
+  subject: 사람(x)
+  trigger: ∃ z u g. @breach[A26.P1](x,z,u,g)
+  penalty: fine 10000000
+  imposer: 보호위원회
+
+sanction A75.P4.I5 과태료 @A75.P4 @A75.P4.I5
+  subject: 사람(x)
+  trigger: ∃ z u. @breach[A26.P2](x,z,u)
+  penalty: fine 10000000
+  imposer: 보호위원회
+
+sanction A75.P4.I6 과태료 @A75.P4 @A75.P4.I6
+  subject: 사람(x)
+  trigger: ∃ i a. (∃ w. @breach[A27.P1](x,i,w,a)) ∨ @breach[A27.P2](x,i,a)
+  penalty: fine 10000000
+  imposer: 보호위원회
+
+sanction A75.P4.I7 과태료 @A75.P4 @A75.P4.I7
+  subject: 사람(x)
+  trigger: ∃ i e. @breach[A28_4.P3.record](x,i,e) ∨ ∃ d. @breach[A28_4.P3.keep](x,i,e,d)
+  penalty: fine 10000000
+  imposer: 보호위원회
+
+sanction A75.P4.I8 과태료 @A75.P4 @A75.P4.I8
+  subject: 사람(x)
+  trigger: @breach[A30.P1.establish](x) ∨ ∃ m g. @breach[A30.P2](x,m,g)
+  penalty: fine 10000000
+  imposer: 보호위원회
+
+sanction A75.P4.I9_2 과태료 @A75.P4 @A75.P4.I9_2
+  subject: 사람(x)
+  trigger: @breach[A31_2.P4](x)
+  penalty: fine 10000000
+  imposer: 보호위원회
+
+sanction A75.P4.I10 과태료 @A75.P4 @A75.P4.I10
+  subject: 사람(x)
+  trigger: (∃ y q d. @breach[A35.P3.notify](x,y,q,d)) ∨ (∃ y q g. @breach[A35.P4.notify](x,y,q,g))
+           ∨ (∃ y i q. @breach[A36.P2.notifyResult](x,y,i,q) ∨ @breach[A36.P4](x,y,i,q))
+           ∨ (∃ y k. @breach[A37.P4](x,y,k))
+  penalty: fine 10000000
+  imposer: 보호위원회
+
+sanction A75.P4.I11 과태료 @A75.P4 @A75.P4.I11
+  subject: 사람(x)
+  trigger: ∃ q c. @breach[A45.P1.comply](x,q,c)
+  penalty: fine 10000000
+  imposer: 보호위원회
+
+sanction A75.P4.I12 과태료 @A75.P4 @A75.P4.I12
+  subject: 사람(x)
+  trigger: ∃ a. @breach[A45.P2.tolerate](x,a)
+  penalty: fine 10000000
+  imposer: 보호위원회
+
+norm A75.P5 power @A75.P5
+  vars: b x f
+  subject: 보호위원회(b)
+  cond: 과태료(f) ∧ 상대방(f,x)
+  act: (∃ p c. 부과[p; b, f, x] ∧ 징수[c; b, f, x])
+       ∧ ∀ g. (감경[g; b, f] ∨ (면제(g) ∧ 행위자(g,b) ∧ 대상(g,f))) → ∃ k m. 고려[k; b, m] ∧ 근거(g,k)
+           ∧ ((∃ v. 위반(v) ∧ 행위자(v,x) ∧ (정도(m,v) ∨ (동기(m) ∧ 귀속(m,v)) ∨ (결과(m) ∧ 귀속(m,v)))) ∨ (규모(m) ∧ 귀속(m,x)) ∨ 등(m))
+  reading: "대통령령으로 정하는 바에 따라 보호위원회가 부과ㆍ징수한다" — the Commission is the imposing authority (imposer of every 과태료 above); "감경하거나 면제할 수 있다" — any reduction or exemption rests on the listed factors (degree, motive, result of the violation, size of the controller, and the like).
+
+# ================================================================ 제76조 (과태료에 관한 규정 적용의 특례)
+norm A76 prohibition @A76
+  vars: b x v
+  subject: 보호위원회(b)
+  cond: 위반(v) ∧ 행위자(v,x) ∧ ∃ p g r. 과징금(g) ∧ 부과[p; b, g, x] ∧ 원인(p,v) ∧ §A64_2(r) ∧ 근거(p,r)
+  act: ∃ q f. 과태료(f) ∧ 부과[q; b, f, x] ∧ 원인(q,v)
+  reading: "제64조의2에 따라 과징금을 부과한 행위에 대하여는 과태료를 부과할 수 없다" — the same act v cannot carry both.
+
+relation exclusion A76 -> L011357.A75 @A76
+  encoded: A76 (a prohibition on the imposing body for the same act v)
+  note: the bar runs per act: a 과징금 for one act does not bar a 과태료 for another.

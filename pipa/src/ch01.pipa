@@ -1,0 +1,301 @@
+# 제1장 총칙 (제1조–제6조). Format: pipa/README.md.
+chapter 1 총칙
+
+# ---------------------------------------------------------------- 제1조 (목적)
+norm A1.purpose declaration @A1
+  vars: l
+  subject: 이법(l)
+  act: ∃ m e i g h y f r d v k. 사항(m) ∧ 개인정보(i) ∧ (처리[e; _, i] ∨ 보호[e; _, i]) ∧ 관한(m,e) ∧ 정함[g; l, m]
+       ∧ 개인(y) ∧ 자유(f) ∧ 귀속(f,y) ∧ 권리(r) ∧ 귀속(r,y) ∧ 보호[h; l, f] ∧ 대상(h,r) ∧ 수단(h,g) ∧ 목적의(l,h)
+       ∧ 존엄(d) ∧ 가치(v) ∧ 귀속(d,y) ∧ 귀속(v,y) ∧ 구현[k; l, d] ∧ 대상(k,v) ∧ 목적의(l,k)
+  reading: "정함으로써" is read as means (`수단(h,g)`); "나아가" (furthermore) orders the two purposes and adds no condition, so it is not represented.
+  note: The purposes echo 헌법 제10조 (존엄과 가치) and 제17조 (사생활의 비밀과 자유), recorded in Lawlean.Constitution.Rights; the Act does not cite them.
+
+# ---------------------------------------------------------------- 제2조 (정의)
+def 개인정보(i) @A2 @A2.I1
+  : ∃ p. 개인(p) ∧ 살아있음(p) ∧ 정보(i) ∧ 관한(i,p) ∧ (A2.I1.S1(i,p) ∨ A2.I1.S2(i,p) ∨ A2.I1.S3(i,p))
+  reading: one and the same living individual p is the one the information concerns and the one it identifies under 가목, 나목 or 다목.
+  note: The lead-in of 제2조 ("이 법에서 사용하는 용어의 뜻은 다음과 같다") is represented by the definitions themselves: they live in `Lawlean.PIPA` and are used only by this Act's formulas.
+
+def A2.I1.S1(i p) @A2.I1.S1
+  : ∃ m. (성명(m) ∨ 주민등록번호(m) ∨ 영상(m) ∨ 등(m)) ∧ 담김(m,i) ∧ 알아봄(m,p)
+
+def A2.I1.S2(i p) @A2.I1.S2
+  : ¬ 알아봄(i,p) ∧ ∃ j k. 정보(j) ∧ j ≠ i ∧ 결합(k,i,j) ∧ 쉽게(i,j) ∧ 알아봄(k,p)
+  reading: "해당 정보만으로는 … 알아볼 수 없더라도" is read as a condition (i alone does not identify p); information that identifies on its own falls under 가목.
+  question: 나목 is often read to include information that identifies on its own as well ("없더라도" = even if); the formula takes the narrow reading and relies on 가목 for the rest. Is any identifying information left out by this split?
+
+def A2.I1.S2.factor(f j) @A2.I1.S2
+  : (입수가능성(f) ∧ 관한(f,j)) ∨ ((시간(f) ∨ 비용(f) ∨ 기술(f)) ∧ ∃ g. 식별(g) ∧ 소요(f,g)) ∨ 등(f)
+
+norm A2.I1.S2.consider obligation @A2.I1.S2
+  vars: x i j
+  subject: ∃ g. 판단(g) ∧ 행위자(g,x)
+  cond: 정보(i) ∧ 정보(j) ∧ ∃ g. 판단[g; x, i] ∧ 대상(g,j)
+  act: ∀ f. A2.I1.S2.factor(f,j) → ∃ c. 고려[c; x, f] ∧ 합리적(c,f)
+  reading: the second sentence of 나목 binds whoever judges whether i and j are "easily combinable" (a controller, the Commission, a court); it constrains how the open word «쉽게» of 나목 is judged and does not change the formula of 나목.
+
+def A2.I1.S3(i p) @A2.I1.S3
+  : ∃ o g. (A2.I1.S1(o,p) ∨ A2.I1.S2(o,p)) ∧ 처리[g; _, o] ∧ A2.I1_2.method(g,o,i)
+      ∧ ¬ 알아봄(i,p) ∧ ∃ j k. 추가정보(j) ∧ 결합(k,i,j) ∧ 알아봄(k,p)
+  reading: "추가 정보의 사용ㆍ결합 없이는 알아볼 수 없는" is read as two facts: i alone does not identify p, and i combined with some additional information does.
+
+def 가명정보(i) @A2.I1.S3
+  : 개인정보(i) ∧ ∃ p. A2.I1.S3(i,p)
+  note: "(이하 "가명정보"라 한다)" — a 가명정보 stays 개인정보 (다목 is one of the three cases of 제1호).
+
+def A2.I1_2.method(g o r) @A2.I1_2
+  : 결과물(r,g) ∧ ((∃ h. 일부(h) ∧ 담김(h,o) ∧ (삭제(g) ∨ 대체(g)) ∧ 대상(g,h)) ∨ (대체(g) ∧ 대상(g,o)) ∨ 등(g))
+      ∧ ∀ p. 관한(o,p) → ¬ 알아봄(r,p)
+
+def 가명처리(g) @A2.I1_2
+  : 처리(g) ∧ ∃ i r. 개인정보(i) ∧ 대상(g,i) ∧ A2.I1_2.method(g,i,r)
+  reading: "일부 또는 전부를 대체하는" — replacing the whole is `대체(g) ∧ 대상(g,o)`; replacing or deleting a part names the part h.
+
+def 처리(e) @A2.I2
+  : 수집(e) ∨ 생성(e) ∨ 연계(e) ∨ 연동(e) ∨ 기록(e) ∨ 저장(e) ∨ 보유(e) ∨ 가공(e) ∨ 편집(e) ∨ 검색(e)
+      ∨ 출력(e) ∨ 정정(e) ∨ 복구(e) ∨ 이용(e) ∨ 제공(e) ∨ 공개(e) ∨ 파기(e) ∨ 유사(e)
+  reading: "처리" is a class of acts; the object (개인정보) is attached at each use with 대상(e, i).
+
+def 정보주체(y i) @A2.I3
+  : 사람(y) ∧ (∃ e. 처리[e; _, i]) ∧ (A2.I1.S1(i,y) ∨ A2.I1.S2(i,y) ∨ A2.I1.S3(i,y)) ∧ 주체(y,i)
+  reading: "처리되는 정보에 의하여 알아볼 수 있는" is read through 제1호 가–다목 (identifiable directly, by easy combination, or by additional information after pseudonymisation).
+
+def 개인정보파일(f) @A2.I4
+  : 집합물(f) ∧ (∃ i. 담김(i,f)) ∧ (∀ i. 담김(i,f) → 개인정보(i))
+      ∧ ∃ r a q. 규칙(r) ∧ (배열[a; _, f] ∨ 구성[a; _, f]) ∧ 따름(a,r) ∧ 체계적(a) ∧ 검색[q; _, f] ∧ 쉽게(q,f) ∧ 위함(a,q)
+
+def 개인정보처리자(x) @A2.I5
+  : (공공기관(x) ∨ 법인(x) ∨ 단체(x) ∨ 개인(x) ∨ 등(x))
+      ∧ ∃ f o v z i e. 개인정보파일(f) ∧ 업무(o) ∧ 운용[v; x, f] ∧ 목적의(v,o) ∧ (z = x ∨ 통하여(x,z))
+        ∧ 개인정보(i) ∧ 처리[e; z, i] ∧ 위함(e,v)
+  reading: "스스로 또는 다른 사람을 통하여" — the processing may be done by x or by someone x acts through (`통하여(x,z)`); x is the one operating the file for its own task.
+
+def 공공기관(x) @A2.I6
+  : A2.I6.S1(x) ∨ A2.I6.S2(x)
+
+def A2.I6.S1(x) @A2.I6.S1
+  : (∃ o a e. (국회(o) ∨ 법원(o) ∨ 헌법재판소(o) ∨ 중앙선거관리위원회(o)) ∧ 행정사무(a) ∧ 귀속(a,o) ∧ 기관(x) ∧ 수행[e; x, a])
+      ∨ 중앙행정기관(x) ∨ (∃ c. (대통령(c) ∨ 국무총리(c)) ∧ 기관(x) ∧ 소속(x,c))
+      ∨ (∃ c. 중앙행정기관(c) ∧ 소속(x,c)) ∨ 지방자치단체(x)
+  reading: "행정사무를 처리하는" means handling administrative affairs (`수행`), not processing personal data (`처리` of 제2호).
+  reading: the parenthesis "(대통령 소속 기관과 국무총리 소속 기관을 포함한다)" adds bodies attached to the President or the Prime Minister to 중앙행정기관; "그 소속 기관" covers bodies attached to any of them.
+
+def A2.I6.S2(x) @A2.I6.S2
+  : ¬ A2.I6.S1(x) ∧ (국가기관(x) ∨ 공공단체(x)) ∧ 대통령령공공기관(x)
+
+def 고정형영상정보처리기기(d) @A2.I7
+  : 장치(d) ∧ (∃ s a. 공간(s) ∧ 설치[a; _, d] ∧ 위치(a,s))
+      ∧ (∃ o v. (사람(o) ∨ 사물(o)) ∧ (영상(v) ∨ 등(v)) ∧ 관한(v,o)
+          ∧ ((∃ e. 촬영[e; d, v] ∧ 지속적(e)) ∨ (∃ e n k. 촬영[e; d, v] ∧ 전송[n; d, v] ∧ 유무선망(k) ∧ 수단(n,k))))
+      ∧ 대통령령고정형기기(d)
+  reading: the device is written as the actor of 촬영 and 전송 (instrument as agent).
+  reading: "지속적 또는 주기적으로" qualifies filming; transmission over a network is the alternative limb ("촬영하거나 이를 … 전송하는").
+
+def 이동형영상정보처리기기(d) @A2.I7_2
+  : 장치(d)
+      ∧ (∃ a. (∃ h b. 사람(h) ∧ 신체(b) ∧ 귀속(b,h) ∧ (착용[a; h, d] ∨ 휴대[a; h, d]) ∧ 위치(a,b))
+          ∨ (∃ o. 물체(o) ∧ 이동가능(o) ∧ (부착[a; _, d] ∨ 거치[a; _, d]) ∧ 위치(a,o)))
+      ∧ (∃ o v. (사람(o) ∨ 사물(o)) ∧ (영상(v) ∨ 등(v)) ∧ 관한(v,o)
+          ∧ ((∃ e. 촬영[e; d, v]) ∨ (∃ e n k. 촬영[e; d, v] ∧ 전송[n; d, v] ∧ 유무선망(k) ∧ 수단(n,k))))
+      ∧ 대통령령이동형기기(d)
+  reading: "사람이" governs 착용·휴대 only; who attaches or mounts the device on a movable object is left open.
+
+def 과학적연구(r) @A2.I8
+  : 연구(r) ∧ (∃ m. 과학적방법(m) ∧ 수단(r,m))
+      ∧ (기술개발(r) ∨ 실증(r) ∨ 기초연구(r) ∨ 응용연구(r) ∨ 민간투자연구(r) ∨ 등(r))
+  reading: the listed kinds are examples ("… 등"); the defining feature is the use of a scientific method.
+
+def 인공지능기술(t) @A2.I9
+  : 인공지능기술정의(t)
+
+# ---------------------------------------------------------------- 제3조 (개인정보 보호 원칙)
+norm A3.P1.purpose obligation @A3.P1
+  vars: x i e
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ 처리[e; x, i]
+  act: ∃ p g. 처리목적(e,p) ∧ 명확화[g; x, p] ∧ 명확(p)
+
+norm A3.P1.collect obligation @A3.P1
+  vars: x i c
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ 수집[c; x, i]
+  act: ∃ p s. 처리목적(c,p) ∧ 목적범위(s,p) ∧ 필요(s,p) ∧ 범위안(c,s) ∧ 최소한(i,s) ∧ 적법(c) ∧ 정당하게(c)
+  reading: "그 목적에 필요한 범위에서 최소한의 개인정보만을" — the minimum is measured against the range the purpose needs (`최소한(i,s)`).
+
+norm A3.P2.process obligation @A3.P2
+  vars: x i e
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ 처리[e; x, i]
+  act: ∃ p s. 처리목적(e,p) ∧ 목적범위(s,p) ∧ 필요(s,p) ∧ 범위안(e,s) ∧ 적합하게(e)
+
+norm A3.P2.noOtherUse prohibition @A3.P2
+  vars: x i p e
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ ∃ c. 처리[c; x, i] ∧ 처리목적(c,p)
+  act: 활용[e; x, i] ∧ ∃ u. 용도(u) ∧ 목적의(e,u) ∧ ¬ ∃ s. 목적범위(s,p) ∧ 범위안(e,s)
+
+norm A3.P3 obligation @A3.P3
+  vars: x i e
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ 처리[e; x, i]
+  act: ∃ p s g a b c. 처리목적(e,p) ∧ 목적범위(s,p) ∧ 필요(s,p) ∧ 정확성(a) ∧ 완전성(b) ∧ 최신성(c)
+       ∧ 귀속(a,i) ∧ 귀속(b,i) ∧ 귀속(c,i) ∧ 보장[g; x, a] ∧ 대상(g,b) ∧ 대상(g,c) ∧ 범위안(g,s)
+
+norm A3.P4 obligation @A3.P4
+  vars: x i
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ ∃ e. 처리[e; x, i]
+  act: ∃ g k d c1 c2. 관리[g; x, i] ∧ 안전하게(g) ∧ 가능성(k) ∧ 위험정도(d) ∧ 정도(d,k)
+       ∧ (∃ y r h. 정보주체(y,i) ∧ 권리(r) ∧ 귀속(r,y) ∧ 침해[h; _, r] ∧ 관한(k,h))
+       ∧ (∃ e m t. 처리[e; x, i] ∧ (방법(m) ∨ 종류(t) ∨ 등(m)) ∧ 귀속(m,e) ∧ 귀속(t,e) ∧ 따름(k,m) ∧ 따름(k,t))
+       ∧ 고려[c1; x, k] ∧ 고려[c2; x, d] ∧ 따름(g,c1) ∧ 따름(g,c2)
+  reading: likelihood and degree of risk are entities that depend on (`따름`) the method and kind of processing; the duty is to manage safely in accordance with having considered both.
+
+norm A3.P5.disclose obligation @A3.P5
+  vars: x
+  subject: 개인정보처리자(x)
+  act: ∀ m. (개인정보처리방침(m,x) ∨ (등(m) ∧ 사항(m) ∧ ∃ e i. 개인정보(i) ∧ 처리[e; x, i] ∧ 관한(m,e))) → !공개[x, m]
+  reading: "제30조에 따른 개인정보 처리방침 등" — the policy of 제30조 is always included; further matters about processing come in through the open word «등».
+
+norm A3.P5.rights obligation @A3.P5
+  vars: x
+  subject: 개인정보처리자(x)
+  act: ∀ y i r. 개인정보(i) ∧ (∃ e. 처리[e; x, i]) ∧ 정보주체(y,i) ∧ 권리(r) ∧ 귀속(r,y) ∧ (열람청구권(r) ∨ 등(r)) → !보장[x, r]
+
+norm A3.P6 obligation @A3.P6
+  vars: x i e
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ 처리[e; x, i]
+  act: ∃ m. 방법(m) ∧ 수단(e,m) ∧ ∀ y s. 정보주체(y,i) ∧ 사생활(s) ∧ 귀속(s,y) → ∃ h g. 침해[h; _, s] ∧ 최소화[g; x, h] ∧ 수단(g,m)
+
+norm A3.P7 obligation @A3.P7
+  vars: x i c p
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ 수집[c; x, i] ∧ 처리목적(c,p) ∧ ∃ m. (익명(m) ∨ 가명(m)) ∧ 달성가능(m,p)
+  act: ((∃ a. 익명(a) ∧ 달성가능(a,p)) → ∃ e a g. 익명(a) ∧ 처리[e; _, i] ∧ 수단(e,a) ∧ 보장[g; x, e])
+       ∧ ((¬ ∃ a. 익명(a) ∧ 달성가능(a,p)) → ∃ e a g. 가명(a) ∧ 처리[e; _, i] ∧ 수단(e,a) ∧ 보장[g; x, e])
+  reading: "익명처리가 가능한 경우" is read as "익명처리로 목적을 달성할 수 있는 경우", the complement of the second case ("익명처리로 목적을 달성할 수 없는 경우").
+  reading: "처리될 수 있도록 하여야" — x must ensure (`보장`) that the processing is done anonymously or pseudonymously; who performs it is left open.
+
+norm A3.P8 obligation @A3.P8
+  vars: x
+  subject: 개인정보처리자(x)
+  act: ∃ g h t. 노력[g; x, _] ∧ 획득[h; x, t] ∧ 신뢰(t) ∧ 위함(g,h) ∧ (∃ y i. 정보주체(y,i) ∧ 귀속(t,y))
+       ∧ ∃ a o l k. (준수(a) ∨ 실천(a)) ∧ 행위자(a,x) ∧ 수단(g,a) ∧ (책임(o) ∨ 의무(o)) ∧ 귀속(o,x) ∧ 대상(a,o)
+         ∧ (이법(l) ∨ 관계법령(l)) ∧ 정함[k; l, o]
+  reading: an endeavour duty ("노력하여야"): what is owed is the endeavour, made by complying with the Act; the formula does not make every duty of the Act a part of this norm.
+
+# ---------------------------------------------------------------- 제4조 (정보주체의 권리)
+def A4.right(r y) @A4
+  : 권리(r) ∧ 귀속(r,y) ∧ ∃ i. 정보주체(y,i) ∧ 관련(r,i)
+  reading: "제4조에 따른 정보주체의 권리" (제5조제2항) refers to the rights of 제4조 as entities; their content is the norms A4.I1.right … A4.I6.right.
+
+norm A4.I1.right right @A4 @A4.I1
+  vars: y i
+  subject: 정보주체(y,i)
+  cond: 개인정보(i)
+  act: ∃ e j g. 처리[e; _, i] ∧ 정보(j) ∧ 관한(j,e) ∧ 제공[g; _, j, y]
+
+def 열람(a) @A4.I3
+  : 열람함(a) ∨ 사본발급(a)
+  note: "(사본의 발급을 포함한다. 이하 같다)" — a definition for the whole Act; every later 열람 uses this predicate.
+
+norm A4.I2.right right @A4.I2
+  vars: y i
+  subject: 정보주체(y,i)
+  cond: 개인정보(i)
+  act: ∃ e d m g h. 처리[e; _, i] ∧ 동의[d; y, e] ∧ (m = d ∨ (범위(m) ∧ 귀속(m,d)) ∨ 등(m)) ∧ 선택[g; y, m] ∧ 결정함[h; y, m]
+  reading: "동의 여부" is the consent d itself (to give it or not); "동의 범위" is a range of d.
+
+norm A4.I3.right right @A4.I3
+  vars: y i
+  subject: 정보주체(y,i)
+  cond: 개인정보(i)
+  act: (∃ g e. 처리(e) ∧ 대상(e,i) ∧ 확인[g; y, e]) ∨ (∃ q a. 열람[a; y, i] ∧ 요구[q; y, a]) ∨ (∃ q a. 전송[a; _, i] ∧ 요구[q; y, a])
+
+norm A4.I4.right right @A4.I4
+  vars: y i
+  subject: 정보주체(y,i)
+  cond: 개인정보(i)
+  act: ∃ q a. 요구[q; y, a] ∧ ((∃ e. 정지(a) ∧ 처리[e; _, i] ∧ 대상(a,e)) ∨ ((정정(a) ∨ 삭제(a) ∨ 파기(a)) ∧ 대상(a,i)))
+
+norm A4.I5.right right @A4.I5
+  vars: y i
+  subject: 정보주체(y,i)
+  cond: 개인정보(i)
+  act: ∃ e h c g. 처리[e; _, i] ∧ 피해(h) ∧ 귀속(h,y) ∧ 원인(h,e) ∧ 구제[g; _, h, y] ∧ 절차(c) ∧ 신속공정(c) ∧ 따름(g,c)
+
+norm A4.I6.right right @A4.I6
+  vars: y i
+  subject: 정보주체(y,i)
+  cond: 개인정보(i)
+  act: ∃ e k. 처리[e; _, i] ∧ 완전자동화(e) ∧ 결정함(k) ∧ 따름(k,e)
+       ∧ ((∃ g. 거부[g; y, k]) ∨ (∃ q a. (설명(a) ∨ 등(a)) ∧ 대한(a,k) ∧ 요구[q; y, a]))
+  note: The rights of 제4조 are general; the enforceable procedures are 제35조 (열람), 제35조의2 (전송), 제36조 (정정ㆍ삭제), 제37조 (처리정지), 제37조의2 (자동화된 결정), 제39조 (손해배상), 제7장–제8장 (분쟁조정, 단체소송).
+
+# ---------------------------------------------------------------- 제5조 (국가 등의 책무)
+def A5.P1.harm(h) @A5.P1
+  : 폐해(h) ∧ ∃ e i. 개인정보(i) ∧ 원인(h,e)
+      ∧ ((수집[e; _, i] ∧ ∃ p. 처리목적(e,p) ∧ ¬ ∃ s. 목적범위(s,p) ∧ 범위안(e,s))
+         ∨ 오용[e; _, i] ∨ 남용[e; _, i] ∨ ((감시(e) ∨ 추적(e)) ∧ 무분별(e)) ∨ 등(e))
+  reading: "목적 외 수집" is collection outside the range of its own purpose.
+
+norm A5.P1 obligation @A5.P1
+  vars: x
+  subject: 국가(x) ∨ 지방자치단체(x)
+  act: ∃ s g a b. 시책(s) ∧ 강구[g; x, s] ∧ 방지[a; x, _] ∧ 위함(s,a) ∧ 도모[b; x, _] ∧ 위함(a,b)
+       ∧ (∀ h. A5.P1.harm(h) → 대상(a,h))
+       ∧ (∃ d v q p. 인간의존엄(d) ∧ 대상(b,d) ∧ 사생활(v) ∧ 개인(p) ∧ 귀속(v,p) ∧ 보호[q; _, v] ∧ 대상(b,q))
+
+norm A5.P2 obligation @A5.P2
+  vars: x
+  subject: 국가(x) ∨ 지방자치단체(x)
+  act: ∃ s g a. 시책(s) ∧ 마련[g; x, s] ∧ 보호[a; x, _] ∧ 위함(s,a) ∧ 필요(s,a) ∧ (∀ r y. A4.right(r,y) → 대상(a,r))
+       ∧ ((∃ l k. 법령(l) ∧ 개선[k; _, l] ∧ 포함(s,k)) ∨ 등(s))
+
+norm A5.P3 obligation @A5.P3
+  vars: x
+  subject: 국가(x) ∨ 지방자치단체(x)
+  act: ∃ s g. 시책(s) ∧ 마련[g; x, s]
+       ∧ (∃ h. 위함(s,h) ∧ 필요(s,h) ∧ ∀ a i. 아동(a) ∧ 만14세미만(a) ∧ 개인정보(i) ∧ 관한(i,a) → 보호[h; _, i])
+       ∧ ∀ a. 아동(a) ∧ 만14세미만(a) → ∃ k. 알게됨[k; a] ∧ 명확(k) ∧ 위함(s,k)
+           ∧ (∃ v e. 처리(e) ∧ 영향[v; e, a] ∧ 대상(k,v)) ∧ (∃ r. (A4.right(r,a) ∨ 등(r)) ∧ 대상(k,r))
+  reading: "명확하게 알 수 있도록" is read as the goal of the measure (`위함(s,k)`), the child's coming to know (`알게됨`) both the effect of processing and its rights.
+
+def 자율적보호활동(a z) @A5.P4
+  : 활동(a) ∧ 행위자(a,z) ∧ 자율적(a) ∧ ∃ i h. 개인정보(i) ∧ 보호[h; z, i] ∧ 포함(a,h)
+  note: "개인정보처리자의 자율적인 개인정보 보호활동"; reused by 제13조.
+
+norm A5.P4 obligation @A5.P4
+  vars: x
+  subject: 국가(x) ∨ 지방자치단체(x)
+  act: ∃ g k. 관행(k) ∧ 불합리(k) ∧ (∃ e. 처리(e) ∧ 관한(k,e)) ∧ 개선[g; x, k]
+       ∧ ∀ z a. 개인정보처리자(z) ∧ 자율적보호활동(a,z) → ∃ h1 h2 h3. 존중[h1; x, a] ∧ 촉진[h2; x, a] ∧ 지원[h3; x, a] ∧ 위함(h1,g) ∧ 위함(h2,g) ∧ 위함(h3,g)
+
+norm A5.P5 obligation @A5.P5
+  vars: x l a
+  subject: 국가(x) ∨ 지방자치단체(x)
+  cond: (법령(l) ∨ 조례(l)) ∧ (∃ e. 처리(e) ∧ 관한(l,e)) ∧ 적용[a; x, l]
+  act: (∃ o h i. 원칙(o) ∧ 개인정보(i) ∧ 보호[h; _, i] ∧ 관한(o,h) ∧ 적합(a,o)) ∧ ∃ g. 보장(g) ∧ 위함(a,g) ∧ ∀ r y. A4.right(r,y) → 대상(g,r)
+  reading: "개인정보 보호 원칙" is read as the principles of 제3조 (its title); the formula keeps the words and does not name 제3조.
+
+# ---------------------------------------------------------------- 제6조 (다른 법률과의 관계)
+def A6.P1.special(m) @A6.P1
+  : ∃ l r e i. 법률(l) ∧ ¬ 이법(l) ∧ 규정(r) ∧ 담김(r,l) ∧ 특별한(r) ∧ 관한(r,m)
+      ∧ 개인정보(i) ∧ (처리[e; _, i] ∨ 보호[e; _, i]) ∧ 관한(m,e)
+
+def A6.P1.reach(m) @A6.P1
+  : ¬ A6.P1.special(m)
+  note: The Act governs a matter of processing or protection of personal information unless another statute has a special provision on it. Used by `Checks.scopeFilter` (Foundation.LawScopeFilter, subsidiarity) and `PIPA.NormB.restrictTo`.
+
+relation subsidiarity A6.P1.reach -> L011357 @A6.P1
+  encoded: Checks.scopeFilter (Foundation.LawScopeFilter) and NormB.restrictTo with A6.P1.reach
+  note: whether a provision of another statute is "특별한 규정" is a judgment; it stays open (`특별한` at A6.P1).
+
+norm A6.P2 obligation @A6.P2
+  vars: x l a
+  subject: ∃ b. (제정(b) ∨ 개정(b)) ∧ 행위자(b,x)
+  cond: 법률(l) ∧ ¬ 이법(l) ∧ (∃ e i. 개인정보(i) ∧ (처리[e; _, i] ∨ 보호[e; _, i]) ∧ 관한(l,e)) ∧ (제정[a; x, l] ∨ 개정[a; x, l])
+  act: ∃ k p o. 이법(k) ∧ 목적의(k,p) ∧ 적합(l,p) ∧ 원칙(o) ∧ 귀속(o,k) ∧ 적합(l,o)
+  finding: 제6조제2항 addresses whoever enacts or amends another statute; a statute of equal rank cannot bind a later legislature (a later special statute prevails), so the clause works as a drafting guideline rather than an enforceable duty.

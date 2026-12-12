@@ -1,0 +1,7421 @@
+{
+ "law": "L011357",
+ "summary": {
+  "units": 1022,
+  "represented": 904,
+  "container": 100,
+  "deleted": 18,
+  "articles": 131,
+  "articles_full": 129,
+  "articles_deleted": 2,
+  "addenda": 54,
+  "addenda_unaccounted": 0
+ },
+ "missing": [],
+ "addenda_missing": [],
+ "articles": {
+  "L011357.A1": {
+   "status": "full",
+   "counts": {
+    "represented": 1
+   }
+  },
+  "L011357.A2": {
+   "status": "full",
+   "counts": {
+    "represented": 17
+   }
+  },
+  "L011357.A3": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 8
+   }
+  },
+  "L011357.A4": {
+   "status": "full",
+   "counts": {
+    "represented": 7
+   }
+  },
+  "L011357.A5": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 5
+   }
+  },
+  "L011357.A6": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 2
+   }
+  },
+  "L011357.A7": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 4,
+    "deleted": 7
+   }
+  },
+  "L011357.A7_2": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 8
+   }
+  },
+  "L011357.A7_3": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 4
+   }
+  },
+  "L011357.A7_4": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 2
+   }
+  },
+  "L011357.A7_5": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 5
+   }
+  },
+  "L011357.A7_6": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 6
+   }
+  },
+  "L011357.A7_7": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 5
+   }
+  },
+  "L011357.A7_8": {
+   "status": "full",
+   "counts": {
+    "represented": 9
+   }
+  },
+  "L011357.A7_9": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 27
+   }
+  },
+  "L011357.A7_10": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 3
+   }
+  },
+  "L011357.A7_11": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 8
+   }
+  },
+  "L011357.A7_12": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 4
+   }
+  },
+  "L011357.A7_13": {
+   "status": "full",
+   "counts": {
+    "represented": 1
+   }
+  },
+  "L011357.A7_14": {
+   "status": "full",
+   "counts": {
+    "represented": 1
+   }
+  },
+  "L011357.A8": {
+   "status": "deleted",
+   "counts": {
+    "deleted": 1
+   }
+  },
+  "L011357.A8_2": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 3
+   }
+  },
+  "L011357.A9": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 10
+   }
+  },
+  "L011357.A10": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 2
+   }
+  },
+  "L011357.A11": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 5
+   }
+  },
+  "L011357.A11_2": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 5
+   }
+  },
+  "L011357.A12": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 3
+   }
+  },
+  "L011357.A13": {
+   "status": "full",
+   "counts": {
+    "represented": 6
+   }
+  },
+  "L011357.A13_2": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 2
+   }
+  },
+  "L011357.A14": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 2
+   }
+  },
+  "L011357.A15": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 14
+   }
+  },
+  "L011357.A16": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 3
+   }
+  },
+  "L011357.A17": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 10,
+    "deleted": 1
+   }
+  },
+  "L011357.A18": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 19,
+    "deleted": 1
+   }
+  },
+  "L011357.A19": {
+   "status": "full",
+   "counts": {
+    "represented": 3
+   }
+  },
+  "L011357.A20": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 9
+   }
+  },
+  "L011357.A20_2": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 2
+   }
+  },
+  "L011357.A21": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 4
+   }
+  },
+  "L011357.A22": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 13,
+    "deleted": 2
+   }
+  },
+  "L011357.A22_2": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 4
+   }
+  },
+  "L011357.A23": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 5
+   }
+  },
+  "L011357.A24": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 6,
+    "deleted": 1
+   }
+  },
+  "L011357.A24_2": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 7
+   }
+  },
+  "L011357.A25": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 18
+   }
+  },
+  "L011357.A25_2": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 7
+   }
+  },
+  "L011357.A26": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 11
+   }
+  },
+  "L011357.A27": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 6
+   }
+  },
+  "L011357.A28": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 2
+   }
+  },
+  "L011357.A28_2": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 2
+   }
+  },
+  "L011357.A28_3": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 3
+   }
+  },
+  "L011357.A28_4": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 3
+   }
+  },
+  "L011357.A28_5": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 2
+   }
+  },
+  "L011357.A28_6": {
+   "status": "deleted",
+   "counts": {
+    "deleted": 1
+   }
+  },
+  "L011357.A28_7": {
+   "status": "full",
+   "counts": {
+    "represented": 1
+   }
+  },
+  "L011357.A28_8": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 20
+   }
+  },
+  "L011357.A28_9": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 5
+   }
+  },
+  "L011357.A28_10": {
+   "status": "full",
+   "counts": {
+    "represented": 1
+   }
+  },
+  "L011357.A28_11": {
+   "status": "full",
+   "counts": {
+    "represented": 1
+   }
+  },
+  "L011357.A28_12": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 14
+   }
+  },
+  "L011357.A28_13": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 4
+   }
+  },
+  "L011357.A28_14": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 8
+   }
+  },
+  "L011357.A28_15": {
+   "status": "full",
+   "counts": {
+    "represented": 1
+   }
+  },
+  "L011357.A29": {
+   "status": "full",
+   "counts": {
+    "represented": 1
+   }
+  },
+  "L011357.A30": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 15
+   }
+  },
+  "L011357.A30_2": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 5
+   }
+  },
+  "L011357.A30_3": {
+   "status": "full",
+   "counts": {
+    "represented": 1
+   }
+  },
+  "L011357.A31": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 21
+   }
+  },
+  "L011357.A31_2": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 12
+   }
+  },
+  "L011357.A32": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 18
+   }
+  },
+  "L011357.A32_2": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 12
+   }
+  },
+  "L011357.A33": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 20
+   }
+  },
+  "L011357.A34": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 12
+   }
+  },
+  "L011357.A34_2": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 2
+   }
+  },
+  "L011357.A35": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 13
+   }
+  },
+  "L011357.A35_2": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 19
+   }
+  },
+  "L011357.A35_3": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 19
+   }
+  },
+  "L011357.A35_4": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 8
+   }
+  },
+  "L011357.A36": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 6
+   }
+  },
+  "L011357.A37": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 10
+   }
+  },
+  "L011357.A37_2": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 5
+   }
+  },
+  "L011357.A38": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 5
+   }
+  },
+  "L011357.A39": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 11,
+    "deleted": 1
+   }
+  },
+  "L011357.A39_2": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 3
+   }
+  },
+  "L011357.A39_3": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 5
+   }
+  },
+  "L011357.A39_4": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 14
+   }
+  },
+  "L011357.A39_5": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 5
+   }
+  },
+  "L011357.A39_6": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 3
+   }
+  },
+  "L011357.A39_7": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 6
+   }
+  },
+  "L011357.A40": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 14
+   }
+  },
+  "L011357.A41": {
+   "status": "full",
+   "counts": {
+    "represented": 1
+   }
+  },
+  "L011357.A42": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 7
+   }
+  },
+  "L011357.A43": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 3
+   }
+  },
+  "L011357.A44": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 2
+   }
+  },
+  "L011357.A45": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 5
+   }
+  },
+  "L011357.A45_2": {
+   "status": "full",
+   "counts": {
+    "represented": 1
+   }
+  },
+  "L011357.A46": {
+   "status": "full",
+   "counts": {
+    "represented": 1
+   }
+  },
+  "L011357.A47": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 8
+   }
+  },
+  "L011357.A48": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 2
+   }
+  },
+  "L011357.A49": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 8
+   }
+  },
+  "L011357.A50": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 2
+   }
+  },
+  "L011357.A50_2": {
+   "status": "full",
+   "counts": {
+    "represented": 1
+   }
+  },
+  "L011357.A51": {
+   "status": "full",
+   "counts": {
+    "represented": 10
+   }
+  },
+  "L011357.A52": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 2
+   }
+  },
+  "L011357.A53": {
+   "status": "full",
+   "counts": {
+    "represented": 1
+   }
+  },
+  "L011357.A54": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 7
+   }
+  },
+  "L011357.A55": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 4
+   }
+  },
+  "L011357.A56": {
+   "status": "full",
+   "counts": {
+    "represented": 3
+   }
+  },
+  "L011357.A57": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 3
+   }
+  },
+  "L011357.A58": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 6,
+    "deleted": 2
+   }
+  },
+  "L011357.A58_2": {
+   "status": "full",
+   "counts": {
+    "represented": 1
+   }
+  },
+  "L011357.A59": {
+   "status": "full",
+   "counts": {
+    "represented": 4
+   }
+  },
+  "L011357.A60": {
+   "status": "full",
+   "counts": {
+    "represented": 7
+   }
+  },
+  "L011357.A61": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 4
+   }
+  },
+  "L011357.A62": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 7
+   }
+  },
+  "L011357.A63": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 13
+   }
+  },
+  "L011357.A63_2": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 6
+   }
+  },
+  "L011357.A64": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 6
+   }
+  },
+  "L011357.A64_2": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 39
+   }
+  },
+  "L011357.A65": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 3
+   }
+  },
+  "L011357.A66": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 3
+   }
+  },
+  "L011357.A67": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 8
+   }
+  },
+  "L011357.A68": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 3
+   }
+  },
+  "L011357.A69": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 2
+   }
+  },
+  "L011357.A70": {
+   "status": "full",
+   "counts": {
+    "represented": 3
+   }
+  },
+  "L011357.A71": {
+   "status": "full",
+   "counts": {
+    "represented": 11
+   }
+  },
+  "L011357.A72": {
+   "status": "full",
+   "counts": {
+    "represented": 4
+   }
+  },
+  "L011357.A73": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 7
+   }
+  },
+  "L011357.A74": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 2
+   }
+  },
+  "L011357.A74_2": {
+   "status": "full",
+   "counts": {
+    "represented": 1
+   }
+  },
+  "L011357.A75": {
+   "status": "full",
+   "counts": {
+    "container": 1,
+    "represented": 54,
+    "deleted": 1
+   }
+  },
+  "L011357.A76": {
+   "status": "full",
+   "counts": {
+    "represented": 1
+   }
+  }
+ },
+ "units": {
+  "L011357.A1": {
+   "status": "represented",
+   "by": [
+    "A1.purpose"
+   ]
+  },
+  "L011357.A2": {
+   "status": "represented",
+   "by": [
+    "개인정보"
+   ]
+  },
+  "L011357.A2.I1": {
+   "status": "represented",
+   "by": [
+    "개인정보"
+   ]
+  },
+  "L011357.A2.I1.S1": {
+   "status": "represented",
+   "by": [
+    "A2.I1.S1"
+   ]
+  },
+  "L011357.A2.I1.S2": {
+   "status": "represented",
+   "by": [
+    "A2.I1.S2",
+    "A2.I1.S2.factor",
+    "A2.I1.S2.consider"
+   ]
+  },
+  "L011357.A2.I1.S3": {
+   "status": "represented",
+   "by": [
+    "A2.I1.S3",
+    "가명정보"
+   ]
+  },
+  "L011357.A2.I1_2": {
+   "status": "represented",
+   "by": [
+    "A2.I1_2.method",
+    "가명처리"
+   ]
+  },
+  "L011357.A2.I2": {
+   "status": "represented",
+   "by": [
+    "처리"
+   ]
+  },
+  "L011357.A2.I3": {
+   "status": "represented",
+   "by": [
+    "정보주체"
+   ]
+  },
+  "L011357.A2.I4": {
+   "status": "represented",
+   "by": [
+    "개인정보파일"
+   ]
+  },
+  "L011357.A2.I5": {
+   "status": "represented",
+   "by": [
+    "개인정보처리자"
+   ]
+  },
+  "L011357.A2.I6": {
+   "status": "represented",
+   "by": [
+    "공공기관"
+   ]
+  },
+  "L011357.A2.I6.S1": {
+   "status": "represented",
+   "by": [
+    "A2.I6.S1"
+   ]
+  },
+  "L011357.A2.I6.S2": {
+   "status": "represented",
+   "by": [
+    "A2.I6.S2",
+    "대통령령공공기관"
+   ]
+  },
+  "L011357.A2.I7": {
+   "status": "represented",
+   "by": [
+    "고정형영상정보처리기기",
+    "대통령령고정형기기"
+   ]
+  },
+  "L011357.A2.I7_2": {
+   "status": "represented",
+   "by": [
+    "이동형영상정보처리기기",
+    "대통령령이동형기기"
+   ]
+  },
+  "L011357.A2.I8": {
+   "status": "represented",
+   "by": [
+    "과학적연구"
+   ]
+  },
+  "L011357.A2.I9": {
+   "status": "represented",
+   "by": [
+    "인공지능기술"
+   ]
+  },
+  "L011357.A3": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A3.P1": {
+   "status": "represented",
+   "by": [
+    "A3.P1.purpose",
+    "A3.P1.collect"
+   ]
+  },
+  "L011357.A3.P2": {
+   "status": "represented",
+   "by": [
+    "A3.P2.process",
+    "A3.P2.noOtherUse"
+   ]
+  },
+  "L011357.A3.P3": {
+   "status": "represented",
+   "by": [
+    "A3.P3"
+   ]
+  },
+  "L011357.A3.P4": {
+   "status": "represented",
+   "by": [
+    "A3.P4"
+   ]
+  },
+  "L011357.A3.P5": {
+   "status": "represented",
+   "by": [
+    "A3.P5.disclose",
+    "A3.P5.rights"
+   ]
+  },
+  "L011357.A3.P6": {
+   "status": "represented",
+   "by": [
+    "A3.P6"
+   ]
+  },
+  "L011357.A3.P7": {
+   "status": "represented",
+   "by": [
+    "A3.P7"
+   ]
+  },
+  "L011357.A3.P8": {
+   "status": "represented",
+   "by": [
+    "A3.P8"
+   ]
+  },
+  "L011357.A4": {
+   "status": "represented",
+   "by": [
+    "A4.right",
+    "A4.I1.right"
+   ]
+  },
+  "L011357.A4.I1": {
+   "status": "represented",
+   "by": [
+    "A4.I1.right"
+   ]
+  },
+  "L011357.A4.I2": {
+   "status": "represented",
+   "by": [
+    "A4.I2.right"
+   ]
+  },
+  "L011357.A4.I3": {
+   "status": "represented",
+   "by": [
+    "열람",
+    "A4.I3.right"
+   ]
+  },
+  "L011357.A4.I4": {
+   "status": "represented",
+   "by": [
+    "A4.I4.right"
+   ]
+  },
+  "L011357.A4.I5": {
+   "status": "represented",
+   "by": [
+    "A4.I5.right"
+   ]
+  },
+  "L011357.A4.I6": {
+   "status": "represented",
+   "by": [
+    "A4.I6.right"
+   ]
+  },
+  "L011357.A5": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A5.P1": {
+   "status": "represented",
+   "by": [
+    "A5.P1.harm",
+    "A5.P1"
+   ]
+  },
+  "L011357.A5.P2": {
+   "status": "represented",
+   "by": [
+    "A5.P2"
+   ]
+  },
+  "L011357.A5.P3": {
+   "status": "represented",
+   "by": [
+    "A5.P3"
+   ]
+  },
+  "L011357.A5.P4": {
+   "status": "represented",
+   "by": [
+    "자율적보호활동",
+    "A5.P4"
+   ]
+  },
+  "L011357.A5.P5": {
+   "status": "represented",
+   "by": [
+    "A5.P5"
+   ]
+  },
+  "L011357.A6": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A6.P1": {
+   "status": "represented",
+   "by": [
+    "A6.P1.special",
+    "A6.P1.reach",
+    "relation.0"
+   ]
+  },
+  "L011357.A6.P2": {
+   "status": "represented",
+   "by": [
+    "A6.P2"
+   ]
+  },
+  "L011357.A7": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A7.P1": {
+   "status": "represented",
+   "by": [
+    "개인정보보호",
+    "A7.P1"
+   ]
+  },
+  "L011357.A7.P2": {
+   "status": "represented",
+   "by": [
+    "A7.P2",
+    "A7.P2.excluded",
+    "relation.1"
+   ]
+  },
+  "L011357.A7.P2.I1": {
+   "status": "represented",
+   "by": [
+    "A7.P2.I1"
+   ]
+  },
+  "L011357.A7.P2.I2": {
+   "status": "represented",
+   "by": [
+    "A7.P2.I2"
+   ]
+  },
+  "L011357.A7.P3": {
+   "status": "deleted",
+   "by": [],
+   "reason": "삭제 <2020.2.4>"
+  },
+  "L011357.A7.P4": {
+   "status": "deleted",
+   "by": [],
+   "reason": "삭제 <2020.2.4>"
+  },
+  "L011357.A7.P5": {
+   "status": "deleted",
+   "by": [],
+   "reason": "삭제 <2020.2.4>"
+  },
+  "L011357.A7.P6": {
+   "status": "deleted",
+   "by": [],
+   "reason": "삭제 <2020.2.4>"
+  },
+  "L011357.A7.P7": {
+   "status": "deleted",
+   "by": [],
+   "reason": "삭제 <2020.2.4>"
+  },
+  "L011357.A7.P8": {
+   "status": "deleted",
+   "by": [],
+   "reason": "삭제 <2020.2.4>"
+  },
+  "L011357.A7.P9": {
+   "status": "deleted",
+   "by": [],
+   "reason": "삭제 <2020.2.4>"
+  },
+  "L011357.A7_2": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A7_2.P1": {
+   "status": "represented",
+   "by": [
+    "A7_2.P1"
+   ]
+  },
+  "L011357.A7_2.P2": {
+   "status": "represented",
+   "by": [
+    "A7_2.P2.pool",
+    "A7_2.P2.ruling",
+    "A7_2.P2.route",
+    "A7_2.P2.appoint",
+    "A7_2.P2.seats"
+   ]
+  },
+  "L011357.A7_2.P2.I1": {
+   "status": "represented",
+   "by": [
+    "A7_2.P2.I1"
+   ]
+  },
+  "L011357.A7_2.P2.I2": {
+   "status": "represented",
+   "by": [
+    "A7_2.P2.I2"
+   ]
+  },
+  "L011357.A7_2.P2.I3": {
+   "status": "represented",
+   "by": [
+    "A7_2.P2.I3"
+   ]
+  },
+  "L011357.A7_2.P2.I4": {
+   "status": "represented",
+   "by": [
+    "A7_2.P2.I4"
+   ]
+  },
+  "L011357.A7_2.P3": {
+   "status": "represented",
+   "by": [
+    "A7_2.P3"
+   ]
+  },
+  "L011357.A7_2.P4": {
+   "status": "represented",
+   "by": [
+    "A7_2.P4",
+    "relation.2"
+   ]
+  },
+  "L011357.A7_3": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A7_3.P1": {
+   "status": "represented",
+   "by": [
+    "A7_3.P1"
+   ]
+  },
+  "L011357.A7_3.P2": {
+   "status": "represented",
+   "by": [
+    "A7_3.P2.unable",
+    "A7_3.P2.vice",
+    "A7_3.P2.member"
+   ]
+  },
+  "L011357.A7_3.P3": {
+   "status": "represented",
+   "by": [
+    "A7_3.P3.speak",
+    "A7_3.P3.answer"
+   ]
+  },
+  "L011357.A7_3.P4": {
+   "status": "represented",
+   "by": [
+    "A7_3.P4.attend",
+    "A7_3.P4.propose"
+   ]
+  },
+  "L011357.A7_4": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A7_4.P1": {
+   "status": "represented",
+   "by": [
+    "A7_4.P1.term",
+    "A7_4.P1.renew",
+    "A7_4.P1.once"
+   ]
+  },
+  "L011357.A7_4.P2": {
+   "status": "represented",
+   "by": [
+    "A7_4.P2.fill",
+    "A7_4.P2.newterm"
+   ]
+  },
+  "L011357.A7_5": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A7_5.P1": {
+   "status": "represented",
+   "by": [
+    "A7_5.P1"
+   ]
+  },
+  "L011357.A7_5.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A7_5.P1.I1"
+   ]
+  },
+  "L011357.A7_5.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A7_5.P1.I2"
+   ]
+  },
+  "L011357.A7_5.P1.I3": {
+   "status": "represented",
+   "by": [
+    "A7_5.P1.I3"
+   ]
+  },
+  "L011357.A7_5.P2": {
+   "status": "represented",
+   "by": [
+    "A7_5.P2"
+   ]
+  },
+  "L011357.A7_6": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A7_6.P1": {
+   "status": "represented",
+   "by": [
+    "A7_6.P1"
+   ]
+  },
+  "L011357.A7_6.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A7_6.P1.I1"
+   ]
+  },
+  "L011357.A7_6.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A7_6.P1.I2"
+   ]
+  },
+  "L011357.A7_6.P1.I3": {
+   "status": "represented",
+   "by": [
+    "A7_6.P1.I3",
+    "대통령령겸직"
+   ]
+  },
+  "L011357.A7_6.P2": {
+   "status": "represented",
+   "by": [
+    "대통령령영리업무"
+   ]
+  },
+  "L011357.A7_6.P3": {
+   "status": "represented",
+   "by": [
+    "A7_6.P3"
+   ]
+  },
+  "L011357.A7_7": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A7_7.P1": {
+   "status": "represented",
+   "by": [
+    "A7_7.P1.disq",
+    "A7_7.P1",
+    "A7_7.P1.void"
+   ]
+  },
+  "L011357.A7_7.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A7_7.P1.I1"
+   ]
+  },
+  "L011357.A7_7.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A7_7.P1.I2"
+   ]
+  },
+  "L011357.A7_7.P1.I3": {
+   "status": "represented",
+   "by": [
+    "A7_7.P1.I3"
+   ]
+  },
+  "L011357.A7_7.P2": {
+   "status": "represented",
+   "by": [
+    "A7_7.P2.items",
+    "A7_7.P2.bankrupt",
+    "A7_7.P2.crime",
+    "A7_7.P2.ground",
+    "A7_7.P2"
+   ]
+  },
+  "L011357.A7_8": {
+   "status": "represented",
+   "by": [
+    "A7_8.affair",
+    "A7_8"
+   ]
+  },
+  "L011357.A7_8.I1": {
+   "status": "represented",
+   "by": [
+    "A7_8.I1"
+   ]
+  },
+  "L011357.A7_8.I2": {
+   "status": "represented",
+   "by": [
+    "A7_8.I2"
+   ]
+  },
+  "L011357.A7_8.I3": {
+   "status": "represented",
+   "by": [
+    "A7_8.I3"
+   ]
+  },
+  "L011357.A7_8.I4": {
+   "status": "represented",
+   "by": [
+    "A7_8.I4"
+   ]
+  },
+  "L011357.A7_8.I5": {
+   "status": "represented",
+   "by": [
+    "A7_8.I5"
+   ]
+  },
+  "L011357.A7_8.I6": {
+   "status": "represented",
+   "by": [
+    "A7_8.I6"
+   ]
+  },
+  "L011357.A7_8.I7": {
+   "status": "represented",
+   "by": [
+    "A7_8.I7"
+   ]
+  },
+  "L011357.A7_8.I8": {
+   "status": "represented",
+   "by": [
+    "A7_8.I8"
+   ]
+  },
+  "L011357.A7_9": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A7_9.P1": {
+   "status": "represented",
+   "by": [
+    "A7_9.P1.resolve",
+    "A7_9.P1.matter",
+    "A7_9.P1"
+   ]
+  },
+  "L011357.A7_9.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A7_9.P1.I1"
+   ]
+  },
+  "L011357.A7_9.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A7_9.P1.I2"
+   ]
+  },
+  "L011357.A7_9.P1.I3": {
+   "status": "represented",
+   "by": [
+    "A7_9.P1.I3"
+   ]
+  },
+  "L011357.A7_9.P1.I4": {
+   "status": "represented",
+   "by": [
+    "A7_9.P1.I4"
+   ]
+  },
+  "L011357.A7_9.P1.I5": {
+   "status": "represented",
+   "by": [
+    "A7_9.P1.I5"
+   ]
+  },
+  "L011357.A7_9.P1.I6": {
+   "status": "represented",
+   "by": [
+    "A7_9.P1.I6"
+   ]
+  },
+  "L011357.A7_9.P1.I6_2": {
+   "status": "represented",
+   "by": [
+    "A7_9.P1.I6_2"
+   ]
+  },
+  "L011357.A7_9.P1.I6_3": {
+   "status": "represented",
+   "by": [
+    "A7_9.P1.I6_3"
+   ]
+  },
+  "L011357.A7_9.P1.I6_4": {
+   "status": "represented",
+   "by": [
+    "A7_9.P1.I6_4"
+   ]
+  },
+  "L011357.A7_9.P1.I7": {
+   "status": "represented",
+   "by": [
+    "A7_9.P1.I7"
+   ]
+  },
+  "L011357.A7_9.P1.I8": {
+   "status": "represented",
+   "by": [
+    "A7_9.P1.I8"
+   ]
+  },
+  "L011357.A7_9.P1.I9": {
+   "status": "represented",
+   "by": [
+    "A7_9.P1.I9"
+   ]
+  },
+  "L011357.A7_9.P1.I9_2": {
+   "status": "represented",
+   "by": [
+    "A7_9.P1.I9_2"
+   ]
+  },
+  "L011357.A7_9.P1.I10": {
+   "status": "represented",
+   "by": [
+    "A7_9.P1.I10"
+   ]
+  },
+  "L011357.A7_9.P1.I11": {
+   "status": "represented",
+   "by": [
+    "A7_9.P1.I11"
+   ]
+  },
+  "L011357.A7_9.P1.I12": {
+   "status": "represented",
+   "by": [
+    "A7_9.P1.I12"
+   ]
+  },
+  "L011357.A7_9.P1.I13": {
+   "status": "represented",
+   "by": [
+    "A7_9.P1.I13"
+   ]
+  },
+  "L011357.A7_9.P1.I14": {
+   "status": "represented",
+   "by": [
+    "A7_9.P1.I14"
+   ]
+  },
+  "L011357.A7_9.P1.I15": {
+   "status": "represented",
+   "by": [
+    "A7_9.P1.I15"
+   ]
+  },
+  "L011357.A7_9.P1.I16": {
+   "status": "represented",
+   "by": [
+    "A7_9.P1.I16"
+   ]
+  },
+  "L011357.A7_9.P2": {
+   "status": "represented",
+   "by": [
+    "A7_9.P2"
+   ]
+  },
+  "L011357.A7_9.P2.I1": {
+   "status": "represented",
+   "by": [
+    "A7_9.P2.I1"
+   ]
+  },
+  "L011357.A7_9.P2.I2": {
+   "status": "represented",
+   "by": [
+    "A7_9.P2.I2"
+   ]
+  },
+  "L011357.A7_9.P3": {
+   "status": "represented",
+   "by": [
+    "A7_9.P3"
+   ]
+  },
+  "L011357.A7_9.P4": {
+   "status": "represented",
+   "by": [
+    "A7_9.P4.rec",
+    "A7_9.P4"
+   ]
+  },
+  "L011357.A7_9.P5": {
+   "status": "represented",
+   "by": [
+    "A7_9.P5"
+   ]
+  },
+  "L011357.A7_10": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A7_10.P1": {
+   "status": "represented",
+   "by": [
+    "A7_10.P1"
+   ]
+  },
+  "L011357.A7_10.P2": {
+   "status": "represented",
+   "by": [
+    "A7_10.P2"
+   ]
+  },
+  "L011357.A7_10.P3": {
+   "status": "represented",
+   "by": [
+    "A7_10.P3.open",
+    "A7_10.P3.vote"
+   ]
+  },
+  "L011357.A7_11": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A7_11.P1": {
+   "status": "represented",
+   "by": [
+    "A7_11.P1.ground",
+    "A7_11.P1"
+   ]
+  },
+  "L011357.A7_11.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A7_11.P1.I1"
+   ]
+  },
+  "L011357.A7_11.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A7_11.P1.I2"
+   ]
+  },
+  "L011357.A7_11.P1.I3": {
+   "status": "represented",
+   "by": [
+    "A7_11.P1.I3"
+   ]
+  },
+  "L011357.A7_11.P1.I4": {
+   "status": "represented",
+   "by": [
+    "A7_11.P1.I4"
+   ]
+  },
+  "L011357.A7_11.P1.I5": {
+   "status": "represented",
+   "by": [
+    "A7_11.P1.I5"
+   ]
+  },
+  "L011357.A7_11.P2": {
+   "status": "represented",
+   "by": [
+    "A7_11.P2.ground",
+    "A7_11.P2.challenge",
+    "A7_11.P2.decide"
+   ]
+  },
+  "L011357.A7_11.P3": {
+   "status": "represented",
+   "by": [
+    "A7_11.P3"
+   ]
+  },
+  "L011357.A7_12": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A7_12.P1": {
+   "status": "represented",
+   "by": [
+    "A7_12.P1.scope",
+    "A7_12.sub",
+    "A7_12.P1"
+   ]
+  },
+  "L011357.A7_12.P2": {
+   "status": "represented",
+   "by": [
+    "A7_12.P2"
+   ]
+  },
+  "L011357.A7_12.P3": {
+   "status": "represented",
+   "by": [
+    "A7_12.P3"
+   ]
+  },
+  "L011357.A7_12.P4": {
+   "status": "represented",
+   "by": [
+    "A7_12.P4"
+   ]
+  },
+  "L011357.A7_13": {
+   "status": "represented",
+   "by": [
+    "A7_13",
+    "대통령령위원회조직"
+   ]
+  },
+  "L011357.A7_14": {
+   "status": "represented",
+   "by": [
+    "A7_14",
+    "위원회규칙운영"
+   ]
+  },
+  "L011357.A8": {
+   "status": "deleted",
+   "by": [],
+   "reason": "삭제 <2020.2.4>"
+  },
+  "L011357.A8_2": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A8_2.P1": {
+   "status": "represented",
+   "by": [
+    "침해요인평가",
+    "A8_2.P1"
+   ]
+  },
+  "L011357.A8_2.P2": {
+   "status": "represented",
+   "by": [
+    "A8_2.P2"
+   ]
+  },
+  "L011357.A8_2.P3": {
+   "status": "represented",
+   "by": [
+    "대통령령침해요인평가"
+   ]
+  },
+  "L011357.A9": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A9.P1": {
+   "status": "represented",
+   "by": [
+    "기본계획",
+    "A9.P1"
+   ]
+  },
+  "L011357.A9.P2": {
+   "status": "represented",
+   "by": [
+    "A9.P2"
+   ]
+  },
+  "L011357.A9.P2.I1": {
+   "status": "represented",
+   "by": [
+    "A9.P2.I1"
+   ]
+  },
+  "L011357.A9.P2.I2": {
+   "status": "represented",
+   "by": [
+    "A9.P2.I2"
+   ]
+  },
+  "L011357.A9.P2.I3": {
+   "status": "represented",
+   "by": [
+    "A9.P2.I3"
+   ]
+  },
+  "L011357.A9.P2.I4": {
+   "status": "represented",
+   "by": [
+    "A9.P2.I4"
+   ]
+  },
+  "L011357.A9.P2.I5": {
+   "status": "represented",
+   "by": [
+    "A9.P2.I5"
+   ]
+  },
+  "L011357.A9.P2.I6": {
+   "status": "represented",
+   "by": [
+    "A9.P2.I6"
+   ]
+  },
+  "L011357.A9.P2.I7": {
+   "status": "represented",
+   "by": [
+    "A9.P2.I7"
+   ]
+  },
+  "L011357.A9.P3": {
+   "status": "represented",
+   "by": [
+    "A9.P3"
+   ]
+  },
+  "L011357.A10": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A10.P1": {
+   "status": "represented",
+   "by": [
+    "시행계획",
+    "A10.P1"
+   ]
+  },
+  "L011357.A10.P2": {
+   "status": "represented",
+   "by": [
+    "대통령령시행계획"
+   ]
+  },
+  "L011357.A11": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A11.P1": {
+   "status": "represented",
+   "by": [
+    "A11.P1.topic",
+    "A11.P1.act",
+    "A11.P1.addressee",
+    "A11.P1"
+   ]
+  },
+  "L011357.A11.P2": {
+   "status": "represented",
+   "by": [
+    "A11.P2"
+   ]
+  },
+  "L011357.A11.P3": {
+   "status": "represented",
+   "by": [
+    "A11.P3"
+   ]
+  },
+  "L011357.A11.P4": {
+   "status": "represented",
+   "by": [
+    "A11.P4"
+   ]
+  },
+  "L011357.A11.P5": {
+   "status": "represented",
+   "by": [
+    "대통령령자료제출"
+   ]
+  },
+  "L011357.A11_2": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A11_2.P1": {
+   "status": "represented",
+   "by": [
+    "A11_2.P1.target",
+    "보호수준평가",
+    "A11_2.P1",
+    "대통령령평가대상기관"
+   ]
+  },
+  "L011357.A11_2.P2": {
+   "status": "represented",
+   "by": [
+    "A11_2.P2",
+    "A11_2.P2.submit"
+   ]
+  },
+  "L011357.A11_2.P3": {
+   "status": "represented",
+   "by": [
+    "A11_2.P3"
+   ]
+  },
+  "L011357.A11_2.P4": {
+   "status": "represented",
+   "by": [
+    "A11_2.P4.reward",
+    "A11_2.P4.recommend",
+    "A11_2.P4.rec",
+    "A11_2.P4.endeavour",
+    "A11_2.P4.notify"
+   ]
+  },
+  "L011357.A11_2.P5": {
+   "status": "represented",
+   "by": [
+    "대통령령보호수준평가"
+   ]
+  },
+  "L011357.A12": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A12.P1": {
+   "status": "represented",
+   "by": [
+    "표준지침",
+    "A12.P1"
+   ]
+  },
+  "L011357.A12.P2": {
+   "status": "represented",
+   "by": [
+    "A12.P2"
+   ]
+  },
+  "L011357.A12.P3": {
+   "status": "represented",
+   "by": [
+    "A12.P3"
+   ]
+  },
+  "L011357.A13": {
+   "status": "represented",
+   "by": [
+    "A13.measure",
+    "A13"
+   ]
+  },
+  "L011357.A13.I1": {
+   "status": "represented",
+   "by": [
+    "A13.I1"
+   ]
+  },
+  "L011357.A13.I2": {
+   "status": "represented",
+   "by": [
+    "A13.I2"
+   ]
+  },
+  "L011357.A13.I3": {
+   "status": "represented",
+   "by": [
+    "A13.I3"
+   ]
+  },
+  "L011357.A13.I4": {
+   "status": "represented",
+   "by": [
+    "A13.I4"
+   ]
+  },
+  "L011357.A13.I5": {
+   "status": "represented",
+   "by": [
+    "A13.I5"
+   ]
+  },
+  "L011357.A13_2": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A13_2.P1": {
+   "status": "represented",
+   "by": [
+    "A13_2.P1"
+   ]
+  },
+  "L011357.A13_2.P2": {
+   "status": "represented",
+   "by": [
+    "A13_2.P2"
+   ]
+  },
+  "L011357.A14": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A14.P1": {
+   "status": "represented",
+   "by": [
+    "A14.P1"
+   ]
+  },
+  "L011357.A14.P2": {
+   "status": "represented",
+   "by": [
+    "A14.P2"
+   ]
+  },
+  "L011357.A15": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A15.P1": {
+   "status": "represented",
+   "by": [
+    "A15.P1.ground",
+    "A15.P1.collect",
+    "A15.P1.range",
+    "A15.P1.use"
+   ]
+  },
+  "L011357.A15.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A15.P1.I1"
+   ]
+  },
+  "L011357.A15.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A15.P1.I2"
+   ]
+  },
+  "L011357.A15.P1.I3": {
+   "status": "represented",
+   "by": [
+    "법령등",
+    "A15.P1.I3"
+   ]
+  },
+  "L011357.A15.P1.I4": {
+   "status": "represented",
+   "by": [
+    "A15.P1.I4"
+   ]
+  },
+  "L011357.A15.P1.I5": {
+   "status": "represented",
+   "by": [
+    "제3자",
+    "A15.P1.I5"
+   ]
+  },
+  "L011357.A15.P1.I6": {
+   "status": "represented",
+   "by": [
+    "A15.P1.I6.proviso",
+    "A15.P1.I6"
+   ]
+  },
+  "L011357.A15.P1.I7": {
+   "status": "represented",
+   "by": [
+    "A15.P1.I7",
+    "A15.P1.I7.publicHealth"
+   ]
+  },
+  "L011357.A15.P2": {
+   "status": "represented",
+   "by": [
+    "A15.P2.matter",
+    "A15.P2.inform",
+    "A15.P2.onChange",
+    "A15.P2.informedConsent"
+   ]
+  },
+  "L011357.A15.P2.I1": {
+   "status": "represented",
+   "by": [
+    "A15.P2.I1"
+   ]
+  },
+  "L011357.A15.P2.I2": {
+   "status": "represented",
+   "by": [
+    "A15.P2.I2"
+   ]
+  },
+  "L011357.A15.P2.I3": {
+   "status": "represented",
+   "by": [
+    "A15.P2.I3"
+   ]
+  },
+  "L011357.A15.P2.I4": {
+   "status": "represented",
+   "by": [
+    "A15.P2.I4"
+   ]
+  },
+  "L011357.A15.P3": {
+   "status": "represented",
+   "by": [
+    "A15.P3.factor",
+    "A15.P3.ground",
+    "A15.P3.use",
+    "대통령령추가이용",
+    "relation.3"
+   ]
+  },
+  "L011357.A16": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A16.P1": {
+   "status": "represented",
+   "by": [
+    "A16.P1",
+    "A16.P1.burden"
+   ]
+  },
+  "L011357.A16.P2": {
+   "status": "represented",
+   "by": [
+    "A16.P2.beyond",
+    "A16.P2"
+   ]
+  },
+  "L011357.A16.P3": {
+   "status": "represented",
+   "by": [
+    "A16.P3"
+   ]
+  },
+  "L011357.A17": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A17.P1": {
+   "status": "represented",
+   "by": [
+    "제3자",
+    "제공공유",
+    "A17.P1.ground",
+    "A17.P1.provide",
+    "A17.P1.entrustment"
+   ]
+  },
+  "L011357.A17.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A17.P1.I1"
+   ]
+  },
+  "L011357.A17.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A17.P1.I2"
+   ]
+  },
+  "L011357.A17.P2": {
+   "status": "represented",
+   "by": [
+    "A17.P2.matter",
+    "A17.P2.inform",
+    "A17.P2.onChange"
+   ]
+  },
+  "L011357.A17.P2.I1": {
+   "status": "represented",
+   "by": [
+    "A17.P2.I1"
+   ]
+  },
+  "L011357.A17.P2.I2": {
+   "status": "represented",
+   "by": [
+    "A17.P2.I2"
+   ]
+  },
+  "L011357.A17.P2.I3": {
+   "status": "represented",
+   "by": [
+    "A17.P2.I3"
+   ]
+  },
+  "L011357.A17.P2.I4": {
+   "status": "represented",
+   "by": [
+    "A17.P2.I4"
+   ]
+  },
+  "L011357.A17.P2.I5": {
+   "status": "represented",
+   "by": [
+    "A17.P2.I5"
+   ]
+  },
+  "L011357.A17.P3": {
+   "status": "deleted",
+   "by": [],
+   "reason": "삭제 <2023.3.14>"
+  },
+  "L011357.A17.P4": {
+   "status": "represented",
+   "by": [
+    "A17.P4.ground",
+    "A17.P4.provide",
+    "대통령령추가제공",
+    "relation.4"
+   ]
+  },
+  "L011357.A18": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A18.P1": {
+   "status": "represented",
+   "by": [
+    "A18.P1.use",
+    "A18.P1.provide"
+   ]
+  },
+  "L011357.A18.P2": {
+   "status": "represented",
+   "by": [
+    "목적외",
+    "A18.P2.ground",
+    "A18.P2.use",
+    "A18.P2.provide",
+    "relation.5",
+    "relation.6"
+   ]
+  },
+  "L011357.A18.P2.I1": {
+   "status": "represented",
+   "by": [
+    "A18.P2.I1"
+   ]
+  },
+  "L011357.A18.P2.I2": {
+   "status": "represented",
+   "by": [
+    "A18.P2.I2"
+   ]
+  },
+  "L011357.A18.P2.I3": {
+   "status": "represented",
+   "by": [
+    "A18.P2.I3"
+   ]
+  },
+  "L011357.A18.P2.I4": {
+   "status": "deleted",
+   "by": [],
+   "reason": "삭제<2020.2.4>"
+  },
+  "L011357.A18.P2.I5": {
+   "status": "represented",
+   "by": [
+    "A18.P2.I5"
+   ]
+  },
+  "L011357.A18.P2.I6": {
+   "status": "represented",
+   "by": [
+    "A18.P2.I6"
+   ]
+  },
+  "L011357.A18.P2.I7": {
+   "status": "represented",
+   "by": [
+    "A18.P2.I7"
+   ]
+  },
+  "L011357.A18.P2.I8": {
+   "status": "represented",
+   "by": [
+    "A18.P2.I8"
+   ]
+  },
+  "L011357.A18.P2.I9": {
+   "status": "represented",
+   "by": [
+    "A18.P2.I9"
+   ]
+  },
+  "L011357.A18.P2.I10": {
+   "status": "represented",
+   "by": [
+    "A18.P2.I10"
+   ]
+  },
+  "L011357.A18.P3": {
+   "status": "represented",
+   "by": [
+    "A18.P3.matter",
+    "A18.P3.inform",
+    "A18.P3.onChange"
+   ]
+  },
+  "L011357.A18.P3.I1": {
+   "status": "represented",
+   "by": [
+    "A18.P3.I1"
+   ]
+  },
+  "L011357.A18.P3.I2": {
+   "status": "represented",
+   "by": [
+    "A18.P3.I2"
+   ]
+  },
+  "L011357.A18.P3.I3": {
+   "status": "represented",
+   "by": [
+    "A18.P3.I3"
+   ]
+  },
+  "L011357.A18.P3.I4": {
+   "status": "represented",
+   "by": [
+    "A18.P3.I4"
+   ]
+  },
+  "L011357.A18.P3.I5": {
+   "status": "represented",
+   "by": [
+    "A18.P3.I5"
+   ]
+  },
+  "L011357.A18.P4": {
+   "status": "represented",
+   "by": [
+    "A18.P4",
+    "고시목적외게재"
+   ]
+  },
+  "L011357.A18.P5": {
+   "status": "represented",
+   "by": [
+    "안전성확보조치",
+    "A18.P5.request",
+    "A18.P5.recipient"
+   ]
+  },
+  "L011357.A19": {
+   "status": "represented",
+   "by": [
+    "A19"
+   ]
+  },
+  "L011357.A19.I1": {
+   "status": "represented",
+   "by": [
+    "A19.I1"
+   ]
+  },
+  "L011357.A19.I2": {
+   "status": "represented",
+   "by": [
+    "A19.I2"
+   ]
+  },
+  "L011357.A20": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A20.P1": {
+   "status": "represented",
+   "by": [
+    "A20.P1.matter",
+    "A20.P1.indirect",
+    "A20.P1"
+   ]
+  },
+  "L011357.A20.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A20.P1.I1"
+   ]
+  },
+  "L011357.A20.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A20.P1.I2"
+   ]
+  },
+  "L011357.A20.P1.I3": {
+   "status": "represented",
+   "by": [
+    "A20.P1.I3"
+   ]
+  },
+  "L011357.A20.P2": {
+   "status": "represented",
+   "by": [
+    "A20.P2",
+    "대통령령통지기준",
+    "relation.7"
+   ]
+  },
+  "L011357.A20.P3": {
+   "status": "represented",
+   "by": [
+    "대통령령통지방법"
+   ]
+  },
+  "L011357.A20.P4": {
+   "status": "represented",
+   "by": [
+    "A20.P4.ground",
+    "relation.8"
+   ]
+  },
+  "L011357.A20.P4.I1": {
+   "status": "represented",
+   "by": [
+    "A20.P4.I1"
+   ]
+  },
+  "L011357.A20.P4.I2": {
+   "status": "represented",
+   "by": [
+    "A20.P4.I2"
+   ]
+  },
+  "L011357.A20_2": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A20_2.P1": {
+   "status": "represented",
+   "by": [
+    "A20_2.P1.record",
+    "A20_2.P1",
+    "대통령령내역기준"
+   ]
+  },
+  "L011357.A20_2.P2": {
+   "status": "represented",
+   "by": [
+    "대통령령내역통지"
+   ]
+  },
+  "L011357.A21": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A21.P1": {
+   "status": "represented",
+   "by": [
+    "A21.P1.unneeded",
+    "A21.P1.retain",
+    "A21.P1"
+   ]
+  },
+  "L011357.A21.P2": {
+   "status": "represented",
+   "by": [
+    "A21.P2"
+   ]
+  },
+  "L011357.A21.P3": {
+   "status": "represented",
+   "by": [
+    "A21.P3"
+   ]
+  },
+  "L011357.A21.P4": {
+   "status": "represented",
+   "by": [
+    "대통령령파기방법"
+   ]
+  },
+  "L011357.A22": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A22.P1": {
+   "status": "represented",
+   "by": [
+    "A22.P1.subject",
+    "A22.P1.inform",
+    "A22.P1.separate"
+   ]
+  },
+  "L011357.A22.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A22.P1.I1"
+   ]
+  },
+  "L011357.A22.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A22.P1.I2"
+   ]
+  },
+  "L011357.A22.P1.I3": {
+   "status": "represented",
+   "by": [
+    "A22.P1.I3"
+   ]
+  },
+  "L011357.A22.P1.I4": {
+   "status": "represented",
+   "by": [
+    "A22.P1.I4"
+   ]
+  },
+  "L011357.A22.P1.I5": {
+   "status": "represented",
+   "by": [
+    "A22.P1.I5"
+   ]
+  },
+  "L011357.A22.P1.I6": {
+   "status": "represented",
+   "by": [
+    "A22.P1.I6"
+   ]
+  },
+  "L011357.A22.P1.I7": {
+   "status": "represented",
+   "by": [
+    "판촉",
+    "A22.P1.I7"
+   ]
+  },
+  "L011357.A22.P1.I8": {
+   "status": "represented",
+   "by": [
+    "A22.P1.I8",
+    "대통령령구분동의"
+   ]
+  },
+  "L011357.A22.P2": {
+   "status": "represented",
+   "by": [
+    "A22.P2",
+    "대통령령중요내용",
+    "고시동의표시"
+   ]
+  },
+  "L011357.A22.P3": {
+   "status": "represented",
+   "by": [
+    "A22.P3.noConsent",
+    "A22.P3",
+    "A22.P3.burden",
+    "대통령령미동의알림"
+   ]
+  },
+  "L011357.A22.P4": {
+   "status": "deleted",
+   "by": [],
+   "reason": "삭제 <2023.3.14>"
+  },
+  "L011357.A22.P5": {
+   "status": "represented",
+   "by": [
+    "A22.P5.reason",
+    "A22.P5"
+   ]
+  },
+  "L011357.A22.P6": {
+   "status": "deleted",
+   "by": [],
+   "reason": "삭제 <2023.3.14>"
+  },
+  "L011357.A22.P7": {
+   "status": "represented",
+   "by": [
+    "대통령령동의방법"
+   ]
+  },
+  "L011357.A22_2": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A22_2.P1": {
+   "status": "represented",
+   "by": [
+    "만14세미만아동",
+    "A22_2.P1.consent",
+    "A22_2.P1.verify"
+   ]
+  },
+  "L011357.A22_2.P2": {
+   "status": "represented",
+   "by": [
+    "A22_2.P2.ground",
+    "A22_2.P2",
+    "대통령령아동정보",
+    "relation.9"
+   ]
+  },
+  "L011357.A22_2.P3": {
+   "status": "represented",
+   "by": [
+    "A22_2.P3"
+   ]
+  },
+  "L011357.A22_2.P4": {
+   "status": "represented",
+   "by": [
+    "대통령령아동동의"
+   ]
+  },
+  "L011357.A23": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A23.P1": {
+   "status": "represented",
+   "by": [
+    "민감정보",
+    "A23.P1",
+    "대통령령민감정보"
+   ]
+  },
+  "L011357.A23.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A23.P1.I1"
+   ]
+  },
+  "L011357.A23.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A23.P1.I2"
+   ]
+  },
+  "L011357.A23.P2": {
+   "status": "represented",
+   "by": [
+    "유출등",
+    "유출방지조치",
+    "A23.P2"
+   ]
+  },
+  "L011357.A23.P3": {
+   "status": "represented",
+   "by": [
+    "A23.P3"
+   ]
+  },
+  "L011357.A24": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A24.P1": {
+   "status": "represented",
+   "by": [
+    "고유식별정보",
+    "A24.P1",
+    "대통령령고유식별"
+   ]
+  },
+  "L011357.A24.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A24.P1.I1"
+   ]
+  },
+  "L011357.A24.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A24.P1.I2"
+   ]
+  },
+  "L011357.A24.P2": {
+   "status": "deleted",
+   "by": [],
+   "reason": "삭제 <2013.8.6>"
+  },
+  "L011357.A24.P3": {
+   "status": "represented",
+   "by": [
+    "A24.P3",
+    "대통령령고유안전"
+   ]
+  },
+  "L011357.A24.P4": {
+   "status": "represented",
+   "by": [
+    "A24.P4",
+    "대통령령조사기준",
+    "대통령령조사방법"
+   ]
+  },
+  "L011357.A24.P5": {
+   "status": "represented",
+   "by": [
+    "A24.P5",
+    "대통령령전문기관"
+   ]
+  },
+  "L011357.A24_2": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A24_2.P1": {
+   "status": "represented",
+   "by": [
+    "A24_2.P1.ground",
+    "A24_2.P1",
+    "relation.10"
+   ]
+  },
+  "L011357.A24_2.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A24_2.P1.I1"
+   ]
+  },
+  "L011357.A24_2.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A24_2.P1.I2"
+   ]
+  },
+  "L011357.A24_2.P1.I3": {
+   "status": "represented",
+   "by": [
+    "A24_2.P1.I3",
+    "고시주민번호"
+   ]
+  },
+  "L011357.A24_2.P2": {
+   "status": "represented",
+   "by": [
+    "A24_2.P2",
+    "대통령령주민암호",
+    "relation.11"
+   ]
+  },
+  "L011357.A24_2.P3": {
+   "status": "represented",
+   "by": [
+    "A24_2.P3"
+   ]
+  },
+  "L011357.A24_2.P4": {
+   "status": "represented",
+   "by": [
+    "A24_2.P4"
+   ]
+  },
+  "L011357.A25": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A25.P1": {
+   "status": "represented",
+   "by": [
+    "설치운영",
+    "A25.P1.ground",
+    "A25.P1"
+   ]
+  },
+  "L011357.A25.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A25.P1.I1"
+   ]
+  },
+  "L011357.A25.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A25.P1.I2"
+   ]
+  },
+  "L011357.A25.P1.I3": {
+   "status": "represented",
+   "by": [
+    "정당권한자",
+    "A25.P1.I3"
+   ]
+  },
+  "L011357.A25.P1.I4": {
+   "status": "represented",
+   "by": [
+    "A25.P1.I4"
+   ]
+  },
+  "L011357.A25.P1.I5": {
+   "status": "represented",
+   "by": [
+    "A25.P1.I5"
+   ]
+  },
+  "L011357.A25.P1.I6": {
+   "status": "represented",
+   "by": [
+    "A25.P1.I6",
+    "대통령령비저장"
+   ]
+  },
+  "L011357.A25.P2": {
+   "status": "represented",
+   "by": [
+    "A25.P2.place",
+    "A25.P2.facility",
+    "A25.P2",
+    "대통령령구금시설"
+   ]
+  },
+  "L011357.A25.P3": {
+   "status": "represented",
+   "by": [
+    "A25.P3",
+    "대통령령의견수렴"
+   ]
+  },
+  "L011357.A25.P4": {
+   "status": "represented",
+   "by": [
+    "고정형영상정보처리기기운영자",
+    "A25.P4.matter",
+    "A25.P4",
+    "대통령령안내예외"
+   ]
+  },
+  "L011357.A25.P4.I1": {
+   "status": "represented",
+   "by": [
+    "A25.P4.I1"
+   ]
+  },
+  "L011357.A25.P4.I2": {
+   "status": "represented",
+   "by": [
+    "A25.P4.I2"
+   ]
+  },
+  "L011357.A25.P4.I3": {
+   "status": "represented",
+   "by": [
+    "A25.P4.I3"
+   ]
+  },
+  "L011357.A25.P4.I4": {
+   "status": "represented",
+   "by": [
+    "A25.P4.I4",
+    "대통령령안내사항"
+   ]
+  },
+  "L011357.A25.P5": {
+   "status": "represented",
+   "by": [
+    "A25.P5.aim",
+    "A25.P5.record"
+   ]
+  },
+  "L011357.A25.P6": {
+   "status": "represented",
+   "by": [
+    "A25.P6"
+   ]
+  },
+  "L011357.A25.P7": {
+   "status": "represented",
+   "by": [
+    "A25.P7",
+    "대통령령영상방침"
+   ]
+  },
+  "L011357.A25.P8": {
+   "status": "represented",
+   "by": [
+    "A25.P8.entrust",
+    "A25.P8.public",
+    "대통령령영상위탁"
+   ]
+  },
+  "L011357.A25_2": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A25_2.P1": {
+   "status": "represented",
+   "by": [
+    "A25_2.P1.image",
+    "이동형촬영",
+    "이동형영상정보처리기기운영자",
+    "A25_2.P1.ground",
+    "A25_2.P1"
+   ]
+  },
+  "L011357.A25_2.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A25_2.P1.I1"
+   ]
+  },
+  "L011357.A25_2.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A25_2.P1.I2"
+   ]
+  },
+  "L011357.A25_2.P1.I3": {
+   "status": "represented",
+   "by": [
+    "A25_2.P1.I3",
+    "대통령령이동촬영"
+   ]
+  },
+  "L011357.A25_2.P2": {
+   "status": "represented",
+   "by": [
+    "A25_2.P2",
+    "대통령령구조촬영"
+   ]
+  },
+  "L011357.A25_2.P3": {
+   "status": "represented",
+   "by": [
+    "A25_2.P3",
+    "대통령령촬영표시"
+   ]
+  },
+  "L011357.A25_2.P4": {
+   "status": "represented",
+   "by": [
+    "A25_2.P4.safety",
+    "A25_2.P4.policy",
+    "A25_2.P4.entrust",
+    "A25_2.P4.public",
+    "relation.12",
+    "relation.13",
+    "relation.14"
+   ]
+  },
+  "L011357.A26": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A26.P1": {
+   "status": "represented",
+   "by": [
+    "처리업무",
+    "A17.P1.entrustment",
+    "A26.P1"
+   ]
+  },
+  "L011357.A26.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A26.P1.I1"
+   ]
+  },
+  "L011357.A26.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A26.P1.I2"
+   ]
+  },
+  "L011357.A26.P1.I3": {
+   "status": "represented",
+   "by": [
+    "A26.P1.I3",
+    "대통령령위탁문서"
+   ]
+  },
+  "L011357.A26.P2": {
+   "status": "represented",
+   "by": [
+    "수탁자",
+    "위탁자",
+    "A26.P2",
+    "대통령령위탁공개"
+   ]
+  },
+  "L011357.A26.P3": {
+   "status": "represented",
+   "by": [
+    "A26.P3",
+    "A26.P3.onChange",
+    "대통령령위탁알림"
+   ]
+  },
+  "L011357.A26.P4": {
+   "status": "represented",
+   "by": [
+    "A26.P4",
+    "대통령령수탁감독"
+   ]
+  },
+  "L011357.A26.P5": {
+   "status": "represented",
+   "by": [
+    "A26.P5"
+   ]
+  },
+  "L011357.A26.P6": {
+   "status": "represented",
+   "by": [
+    "A26.P6"
+   ]
+  },
+  "L011357.A26.P7": {
+   "status": "represented",
+   "by": [
+    "A26.P7.employee"
+   ]
+  },
+  "L011357.A26.P8": {
+   "status": "represented",
+   "by": [
+    "A26.P8.trustee",
+    "relation.15"
+   ]
+  },
+  "L011357.A27": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A27.P1": {
+   "status": "represented",
+   "by": [
+    "영업양도등",
+    "A27.P1",
+    "대통령령이전통지"
+   ]
+  },
+  "L011357.A27.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A27.P1.I1"
+   ]
+  },
+  "L011357.A27.P1.I2": {
+   "status": "represented",
+   "by": [
+    "영업양수자등",
+    "A27.P1.I2"
+   ]
+  },
+  "L011357.A27.P1.I3": {
+   "status": "represented",
+   "by": [
+    "A27.P1.I3"
+   ]
+  },
+  "L011357.A27.P2": {
+   "status": "represented",
+   "by": [
+    "A27.P2",
+    "대통령령양수통지"
+   ]
+  },
+  "L011357.A27.P3": {
+   "status": "represented",
+   "by": [
+    "A27.P3",
+    "A27.P3.controller"
+   ]
+  },
+  "L011357.A28": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A28.P1": {
+   "status": "represented",
+   "by": [
+    "개인정보취급자",
+    "A28.P1.limit",
+    "A28.P1.supervise"
+   ]
+  },
+  "L011357.A28.P2": {
+   "status": "represented",
+   "by": [
+    "A28.P2"
+   ]
+  },
+  "L011357.A28_2": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A28_2.P1": {
+   "status": "represented",
+   "by": [
+    "A28_2.purpose",
+    "A28_2.P1",
+    "relation.16"
+   ]
+  },
+  "L011357.A28_2.P2": {
+   "status": "represented",
+   "by": [
+    "A28_2.P2"
+   ]
+  },
+  "L011357.A28_3": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A28_3.P1": {
+   "status": "represented",
+   "by": [
+    "A28_3.P1.join",
+    "A28_3.agency",
+    "A28_3.P1",
+    "relation.17"
+   ]
+  },
+  "L011357.A28_3.P2": {
+   "status": "represented",
+   "by": [
+    "A28_3.P2"
+   ]
+  },
+  "L011357.A28_3.P3": {
+   "status": "represented",
+   "by": [
+    "대통령령결합절차"
+   ]
+  },
+  "L011357.A28_4": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A28_4.P1": {
+   "status": "represented",
+   "by": [
+    "A28_4.under",
+    "A28_4.P1",
+    "대통령령가명안전"
+   ]
+  },
+  "L011357.A28_4.P2": {
+   "status": "represented",
+   "by": [
+    "A28_4.P2"
+   ]
+  },
+  "L011357.A28_4.P3": {
+   "status": "represented",
+   "by": [
+    "A28_4.P3.matter",
+    "A28_4.P3.record",
+    "A28_4.P3.keep",
+    "대통령령가명기록"
+   ]
+  },
+  "L011357.A28_5": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A28_5.P1": {
+   "status": "represented",
+   "by": [
+    "A28_5.P1"
+   ]
+  },
+  "L011357.A28_5.P2": {
+   "status": "represented",
+   "by": [
+    "A28_5.P2"
+   ]
+  },
+  "L011357.A28_6": {
+   "status": "deleted",
+   "by": [],
+   "reason": "삭제 <2023.3.14>"
+  },
+  "L011357.A28_7": {
+   "status": "represented",
+   "by": [
+    "A28_7.pseudo",
+    "relation.18"
+   ]
+  },
+  "L011357.A28_8": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A28_8.P1": {
+   "status": "represented",
+   "by": [
+    "A28_8.transfer",
+    "A28_8.recipient",
+    "A28_8.P1.proviso",
+    "A28_8.P1.ban",
+    "relation.19",
+    "relation.20"
+   ]
+  },
+  "L011357.A28_8.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A28_8.P1.I1"
+   ]
+  },
+  "L011357.A28_8.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A28_8.P1.I2"
+   ]
+  },
+  "L011357.A28_8.P1.I3": {
+   "status": "represented",
+   "by": [
+    "A28_8.P1.I3"
+   ]
+  },
+  "L011357.A28_8.P1.I3.S1": {
+   "status": "represented",
+   "by": [
+    "A28_8.P1.I3.S1"
+   ]
+  },
+  "L011357.A28_8.P1.I3.S2": {
+   "status": "represented",
+   "by": [
+    "A28_8.P1.I3.S2",
+    "대통령령이전알림"
+   ]
+  },
+  "L011357.A28_8.P1.I4": {
+   "status": "represented",
+   "by": [
+    "A28_8.P1.I4"
+   ]
+  },
+  "L011357.A28_8.P1.I4.S1": {
+   "status": "represented",
+   "by": [
+    "A28_8.P1.I4.S1"
+   ]
+  },
+  "L011357.A28_8.P1.I4.S2": {
+   "status": "represented",
+   "by": [
+    "A28_8.P1.I4.S2"
+   ]
+  },
+  "L011357.A28_8.P1.I5": {
+   "status": "represented",
+   "by": [
+    "A28_8.P1.I5"
+   ]
+  },
+  "L011357.A28_8.P2": {
+   "status": "represented",
+   "by": [
+    "A28_8.P2.matter",
+    "A28_8.P2"
+   ]
+  },
+  "L011357.A28_8.P2.I1": {
+   "status": "represented",
+   "by": [
+    "A28_8.P2.I1"
+   ]
+  },
+  "L011357.A28_8.P2.I2": {
+   "status": "represented",
+   "by": [
+    "A28_8.P2.I2"
+   ]
+  },
+  "L011357.A28_8.P2.I3": {
+   "status": "represented",
+   "by": [
+    "A28_8.P2.I3"
+   ]
+  },
+  "L011357.A28_8.P2.I4": {
+   "status": "represented",
+   "by": [
+    "A28_8.P2.I4"
+   ]
+  },
+  "L011357.A28_8.P2.I5": {
+   "status": "represented",
+   "by": [
+    "A28_8.P2.I5"
+   ]
+  },
+  "L011357.A28_8.P3": {
+   "status": "represented",
+   "by": [
+    "A28_8.P3"
+   ]
+  },
+  "L011357.A28_8.P4": {
+   "status": "represented",
+   "by": [
+    "A28_8.P4.comply",
+    "A28_8.P4.ch5",
+    "A28_8.P4.safeguard",
+    "대통령령이전보호"
+   ]
+  },
+  "L011357.A28_8.P5": {
+   "status": "represented",
+   "by": [
+    "A28_8.P5"
+   ]
+  },
+  "L011357.A28_8.P6": {
+   "status": "represented",
+   "by": [
+    "대통령령이전기준"
+   ]
+  },
+  "L011357.A28_9": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A28_9.P1": {
+   "status": "represented",
+   "by": [
+    "A28_9.P1",
+    "A28_9.P1.obey"
+   ]
+  },
+  "L011357.A28_9.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A28_9.P1.I1"
+   ]
+  },
+  "L011357.A28_9.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A28_9.P1.I2"
+   ]
+  },
+  "L011357.A28_9.P2": {
+   "status": "represented",
+   "by": [
+    "A28_9.P2"
+   ]
+  },
+  "L011357.A28_9.P3": {
+   "status": "represented",
+   "by": [
+    "대통령령중지명령"
+   ]
+  },
+  "L011357.A28_10": {
+   "status": "represented",
+   "by": [
+    "A28_10",
+    "relation.21"
+   ]
+  },
+  "L011357.A28_11": {
+   "status": "represented",
+   "by": [
+    "A28_11.recipient",
+    "A28_11.deem",
+    "relation.22"
+   ]
+  },
+  "L011357.A28_12": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A28_12.P1": {
+   "status": "represented",
+   "by": [
+    "A28_12.dev",
+    "A28_12.approved",
+    "A28_12.P1",
+    "relation.23"
+   ]
+  },
+  "L011357.A28_12.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A28_12.P1.I1",
+    "A28_12.P1.I1.factor",
+    "A28_12.P1.I1.consider"
+   ]
+  },
+  "L011357.A28_12.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A28_12.P1.I2",
+    "대통령령개발안전"
+   ]
+  },
+  "L011357.A28_12.P1.I3": {
+   "status": "represented",
+   "by": [
+    "A28_12.P1.I3"
+   ]
+  },
+  "L011357.A28_12.P1.I3.S1": {
+   "status": "represented",
+   "by": [
+    "A28_12.P1.I3.S1"
+   ]
+  },
+  "L011357.A28_12.P1.I3.S2": {
+   "status": "represented",
+   "by": [
+    "A28_12.P1.I3.S2"
+   ]
+  },
+  "L011357.A28_12.P2": {
+   "status": "represented",
+   "by": [
+    "A28_12.approved",
+    "A28_12.P2",
+    "A28_12.P2.condition"
+   ]
+  },
+  "L011357.A28_12.P3": {
+   "status": "represented",
+   "by": [
+    "위험요인평가",
+    "A28_12.P3.factor",
+    "A28_12.P3",
+    "대통령령위험평가"
+   ]
+  },
+  "L011357.A28_12.P4": {
+   "status": "represented",
+   "by": [
+    "A28_12.P4",
+    "대통령령심의간소"
+   ]
+  },
+  "L011357.A28_12.P5": {
+   "status": "represented",
+   "by": [
+    "A28_12.P5",
+    "A28_12.P5.item"
+   ]
+  },
+  "L011357.A28_12.P6": {
+   "status": "represented",
+   "by": [
+    "A28_12.P6"
+   ]
+  },
+  "L011357.A28_12.P6.I1": {
+   "status": "represented",
+   "by": [
+    "A28_12.P6.I1"
+   ]
+  },
+  "L011357.A28_12.P6.I2": {
+   "status": "represented",
+   "by": [
+    "A28_12.P6.I2"
+   ]
+  },
+  "L011357.A28_12.P7": {
+   "status": "represented",
+   "by": [
+    "대통령령심의절차"
+   ]
+  },
+  "L011357.A28_13": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A28_13.P1": {
+   "status": "represented",
+   "by": [
+    "A28_13.P1"
+   ]
+  },
+  "L011357.A28_13.P2": {
+   "status": "represented",
+   "by": [
+    "A28_13.P2.request",
+    "A28_13.P2.comply"
+   ]
+  },
+  "L011357.A28_13.P3": {
+   "status": "represented",
+   "by": [
+    "relation.24"
+   ]
+  },
+  "L011357.A28_13.P4": {
+   "status": "represented",
+   "by": [
+    "대통령령사후감독"
+   ]
+  },
+  "L011357.A28_14": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A28_14.P1": {
+   "status": "represented",
+   "by": [
+    "A28_14.P1"
+   ]
+  },
+  "L011357.A28_14.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A28_14.P1.I1"
+   ]
+  },
+  "L011357.A28_14.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A28_14.P1.I2"
+   ]
+  },
+  "L011357.A28_14.P1.I3": {
+   "status": "represented",
+   "by": [
+    "A28_14.P1.I3"
+   ]
+  },
+  "L011357.A28_14.P1.I4": {
+   "status": "represented",
+   "by": [
+    "A28_14.P1.I4"
+   ]
+  },
+  "L011357.A28_14.P1.I5": {
+   "status": "represented",
+   "by": [
+    "A28_14.P1.I5"
+   ]
+  },
+  "L011357.A28_14.P2": {
+   "status": "represented",
+   "by": [
+    "A28_14.P2"
+   ]
+  },
+  "L011357.A28_14.P3": {
+   "status": "represented",
+   "by": [
+    "대통령령처리제한"
+   ]
+  },
+  "L011357.A28_15": {
+   "status": "represented",
+   "by": [
+    "A28_15.target",
+    "A28_15",
+    "A28_15.waiver",
+    "relation.25"
+   ]
+  },
+  "L011357.A29": {
+   "status": "represented",
+   "by": [
+    "A29.safeguards",
+    "A29",
+    "대통령령안전조치"
+   ]
+  },
+  "L011357.A30": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A30.P1": {
+   "status": "represented",
+   "by": [
+    "개인정보처리방침",
+    "A30.P1.item",
+    "A30.P1.establish",
+    "A30.P1.public"
+   ]
+  },
+  "L011357.A30.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A30.P1.I1"
+   ]
+  },
+  "L011357.A30.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A30.P1.I2"
+   ]
+  },
+  "L011357.A30.P1.I3": {
+   "status": "represented",
+   "by": [
+    "A30.P1.I3"
+   ]
+  },
+  "L011357.A30.P1.I3_2": {
+   "status": "represented",
+   "by": [
+    "A30.P1.I3_2"
+   ]
+  },
+  "L011357.A30.P1.I3_3": {
+   "status": "represented",
+   "by": [
+    "A30.P1.I3_3"
+   ]
+  },
+  "L011357.A30.P1.I4": {
+   "status": "represented",
+   "by": [
+    "A30.P1.I4"
+   ]
+  },
+  "L011357.A30.P1.I4_2": {
+   "status": "represented",
+   "by": [
+    "A30.P1.I4_2"
+   ]
+  },
+  "L011357.A30.P1.I5": {
+   "status": "represented",
+   "by": [
+    "A30.P1.I5"
+   ]
+  },
+  "L011357.A30.P1.I6": {
+   "status": "represented",
+   "by": [
+    "A30.P1.I6"
+   ]
+  },
+  "L011357.A30.P1.I7": {
+   "status": "represented",
+   "by": [
+    "A30.P1.I7"
+   ]
+  },
+  "L011357.A30.P1.I8": {
+   "status": "represented",
+   "by": [
+    "A30.P1.I8",
+    "대통령령방침사항"
+   ]
+  },
+  "L011357.A30.P2": {
+   "status": "represented",
+   "by": [
+    "A30.P2",
+    "대통령령방침공개"
+   ]
+  },
+  "L011357.A30.P3": {
+   "status": "represented",
+   "by": [
+    "A30.P3"
+   ]
+  },
+  "L011357.A30.P4": {
+   "status": "represented",
+   "by": [
+    "A30.P4"
+   ]
+  },
+  "L011357.A30_2": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A30_2.P1": {
+   "status": "represented",
+   "by": [
+    "A30_2.P1.evaluate",
+    "A30_2.P1.recommend"
+   ]
+  },
+  "L011357.A30_2.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A30_2.P1.I1"
+   ]
+  },
+  "L011357.A30_2.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A30_2.P1.I2"
+   ]
+  },
+  "L011357.A30_2.P1.I3": {
+   "status": "represented",
+   "by": [
+    "A30_2.P1.I3"
+   ]
+  },
+  "L011357.A30_2.P2": {
+   "status": "represented",
+   "by": [
+    "대통령령방침평가"
+   ]
+  },
+  "L011357.A30_3": {
+   "status": "represented",
+   "by": [
+    "A30_3"
+   ]
+  },
+  "L011357.A31": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A31.P1": {
+   "status": "represented",
+   "by": [
+    "A31.P1.task",
+    "A31.P1.designated",
+    "A31.P1.small",
+    "개인정보보호책임자",
+    "A31.P1.appoint",
+    "A31.P10.qualify",
+    "대통령령책임자면제",
+    "relation.26"
+   ]
+  },
+  "L011357.A31.P2": {
+   "status": "represented",
+   "by": [
+    "A31.P2.default",
+    "개인정보보호책임자"
+   ]
+  },
+  "L011357.A31.P3": {
+   "status": "represented",
+   "by": [
+    "A31.P3.I1",
+    "A31.P3.I2",
+    "대통령령책임자규율"
+   ]
+  },
+  "L011357.A31.P3.I1": {
+   "status": "represented",
+   "by": [
+    "A31.P3.change",
+    "A31.P3.I1"
+   ]
+  },
+  "L011357.A31.P3.I2": {
+   "status": "represented",
+   "by": [
+    "A31.P3.I2"
+   ]
+  },
+  "L011357.A31.P4": {
+   "status": "represented",
+   "by": [
+    "A31.P4.task",
+    "A31.P4"
+   ]
+  },
+  "L011357.A31.P4.I1": {
+   "status": "represented",
+   "by": [
+    "A31.P4.I1"
+   ]
+  },
+  "L011357.A31.P4.I2": {
+   "status": "represented",
+   "by": [
+    "A31.P4.I2"
+   ]
+  },
+  "L011357.A31.P4.I3": {
+   "status": "represented",
+   "by": [
+    "A31.P4.I3"
+   ]
+  },
+  "L011357.A31.P4.I4": {
+   "status": "represented",
+   "by": [
+    "A31.P4.I4"
+   ]
+  },
+  "L011357.A31.P4.I5": {
+   "status": "represented",
+   "by": [
+    "A31.P4.I5"
+   ]
+  },
+  "L011357.A31.P4.I6": {
+   "status": "represented",
+   "by": [
+    "A31.P4.I6"
+   ]
+  },
+  "L011357.A31.P4.I7": {
+   "status": "represented",
+   "by": [
+    "A31.P4.I7"
+   ]
+  },
+  "L011357.A31.P4.I8": {
+   "status": "represented",
+   "by": [
+    "A31.P4.I8"
+   ]
+  },
+  "L011357.A31.P4.I9": {
+   "status": "represented",
+   "by": [
+    "A31.P4.I9",
+    "대통령령책임자업무"
+   ]
+  },
+  "L011357.A31.P5": {
+   "status": "represented",
+   "by": [
+    "A31.P5"
+   ]
+  },
+  "L011357.A31.P6": {
+   "status": "represented",
+   "by": [
+    "A31.P6.fix",
+    "A31.P6.report"
+   ]
+  },
+  "L011357.A31.P7": {
+   "status": "represented",
+   "by": [
+    "A31.P7.noDetriment",
+    "A31.P7.independence"
+   ]
+  },
+  "L011357.A31.P8": {
+   "status": "represented",
+   "by": [
+    "A31.P8.business",
+    "A31.P8.council",
+    "A31.P8",
+    "대통령령협의회사업"
+   ]
+  },
+  "L011357.A31.P9": {
+   "status": "represented",
+   "by": [
+    "A31.P9"
+   ]
+  },
+  "L011357.A31.P10": {
+   "status": "represented",
+   "by": [
+    "A31.P10.qualify",
+    "대통령령책임자자격",
+    "대통령령책임자신고",
+    "대통령령독립성보장"
+   ]
+  },
+  "L011357.A31_2": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A31_2.P1": {
+   "status": "represented",
+   "by": [
+    "A31_2.P1.matter",
+    "A31_2.P1.foreign",
+    "국내대리인",
+    "A31_2.P1",
+    "대통령령대리인대상"
+   ]
+  },
+  "L011357.A31_2.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A31_2.P1.I1"
+   ]
+  },
+  "L011357.A31_2.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A31_2.P1.I2"
+   ]
+  },
+  "L011357.A31_2.P1.I3": {
+   "status": "represented",
+   "by": [
+    "A31_2.P1.I3"
+   ]
+  },
+  "L011357.A31_2.P2": {
+   "status": "represented",
+   "by": [
+    "A31_2.P2.corp",
+    "A31_2.P2"
+   ]
+  },
+  "L011357.A31_2.P2.I1": {
+   "status": "represented",
+   "by": [
+    "A31_2.P2.I1"
+   ]
+  },
+  "L011357.A31_2.P2.I2": {
+   "status": "represented",
+   "by": [
+    "A31_2.P2.I2",
+    "대통령령지배법인"
+   ]
+  },
+  "L011357.A31_2.P3": {
+   "status": "represented",
+   "by": [
+    "A31_2.P3",
+    "대통령령대리인관리"
+   ]
+  },
+  "L011357.A31_2.P4": {
+   "status": "represented",
+   "by": [
+    "A31_2.P4.item",
+    "A31_2.P4"
+   ]
+  },
+  "L011357.A31_2.P4.I1": {
+   "status": "represented",
+   "by": [
+    "A31_2.P4.I1"
+   ]
+  },
+  "L011357.A31_2.P4.I2": {
+   "status": "represented",
+   "by": [
+    "A31_2.P4.I2"
+   ]
+  },
+  "L011357.A31_2.P5": {
+   "status": "represented",
+   "by": [
+    "A31_2.P5.imputed",
+    "A31_2.P5",
+    "relation.27"
+   ]
+  },
+  "L011357.A32": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A32.P1": {
+   "status": "represented",
+   "by": [
+    "A32.registrable",
+    "A32.P1.item",
+    "A32.P1.register",
+    "A32.P1.update"
+   ]
+  },
+  "L011357.A32.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A32.P1.I1"
+   ]
+  },
+  "L011357.A32.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A32.P1.I2"
+   ]
+  },
+  "L011357.A32.P1.I3": {
+   "status": "represented",
+   "by": [
+    "A32.P1.I3"
+   ]
+  },
+  "L011357.A32.P1.I4": {
+   "status": "represented",
+   "by": [
+    "A32.P1.I4"
+   ]
+  },
+  "L011357.A32.P1.I5": {
+   "status": "represented",
+   "by": [
+    "A32.P1.I5"
+   ]
+  },
+  "L011357.A32.P1.I6": {
+   "status": "represented",
+   "by": [
+    "A32.P1.I6"
+   ]
+  },
+  "L011357.A32.P1.I7": {
+   "status": "represented",
+   "by": [
+    "A32.P1.I7",
+    "대통령령파일등록사항"
+   ]
+  },
+  "L011357.A32.P2": {
+   "status": "represented",
+   "by": [
+    "A32.P2.excluded",
+    "relation.28"
+   ]
+  },
+  "L011357.A32.P2.I1": {
+   "status": "represented",
+   "by": [
+    "A32.P2.I1"
+   ]
+  },
+  "L011357.A32.P2.I2": {
+   "status": "represented",
+   "by": [
+    "A32.P2.I2"
+   ]
+  },
+  "L011357.A32.P2.I3": {
+   "status": "represented",
+   "by": [
+    "A32.P2.I3"
+   ]
+  },
+  "L011357.A32.P2.I4": {
+   "status": "represented",
+   "by": [
+    "A32.P2.I4",
+    "대통령령등록제외파일"
+   ]
+  },
+  "L011357.A32.P2.I5": {
+   "status": "represented",
+   "by": [
+    "A32.P2.I5"
+   ]
+  },
+  "L011357.A32.P3": {
+   "status": "represented",
+   "by": [
+    "A32.P3"
+   ]
+  },
+  "L011357.A32.P4": {
+   "status": "represented",
+   "by": [
+    "A32.P4"
+   ]
+  },
+  "L011357.A32.P5": {
+   "status": "represented",
+   "by": [
+    "대통령령등록공개방법"
+   ]
+  },
+  "L011357.A32.P6": {
+   "status": "represented",
+   "by": [
+    "A32.P6.body",
+    "A32.P6.ownRules",
+    "국회등파일등록",
+    "relation.29"
+   ]
+  },
+  "L011357.A32_2": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A32_2.P1": {
+   "status": "represented",
+   "by": [
+    "A32_2.cert",
+    "A32_2.P1.certify",
+    "A32_2.P1.mandatory",
+    "대통령령인증의무",
+    "relation.30"
+   ]
+  },
+  "L011357.A32_2.P2": {
+   "status": "represented",
+   "by": [
+    "A32_2.P2"
+   ]
+  },
+  "L011357.A32_2.P3": {
+   "status": "represented",
+   "by": [
+    "A32_2.P3.ground",
+    "A32_2.P3.revoke",
+    "A32_2.P3.revokeMust",
+    "대통령령인증취소",
+    "relation.31"
+   ]
+  },
+  "L011357.A32_2.P3.I1": {
+   "status": "represented",
+   "by": [
+    "A32_2.P3.I1"
+   ]
+  },
+  "L011357.A32_2.P3.I2": {
+   "status": "represented",
+   "by": [
+    "A32_2.P3.I2"
+   ]
+  },
+  "L011357.A32_2.P3.I3": {
+   "status": "represented",
+   "by": [
+    "A32_2.P3.I3"
+   ]
+  },
+  "L011357.A32_2.P3.I4": {
+   "status": "represented",
+   "by": [
+    "A32_2.P3.I4"
+   ]
+  },
+  "L011357.A32_2.P4": {
+   "status": "represented",
+   "by": [
+    "A32_2.P4"
+   ]
+  },
+  "L011357.A32_2.P5": {
+   "status": "represented",
+   "by": [
+    "A32_2.P5.agency",
+    "A32_2.P5",
+    "대통령령인증기관"
+   ]
+  },
+  "L011357.A32_2.P6": {
+   "status": "represented",
+   "by": [
+    "A32_2.P6",
+    "A32_2.P6.false",
+    "대통령령인증표시"
+   ]
+  },
+  "L011357.A32_2.P7": {
+   "status": "represented",
+   "by": [
+    "대통령령심사원자격"
+   ]
+  },
+  "L011357.A32_2.P8": {
+   "status": "represented",
+   "by": [
+    "대통령령인증기준"
+   ]
+  },
+  "L011357.A33": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A33.P1": {
+   "status": "represented",
+   "by": [
+    "영향평가",
+    "A33.P1.risk",
+    "A33.P1",
+    "대통령령영향평가대상"
+   ]
+  },
+  "L011357.A33.P2": {
+   "status": "represented",
+   "by": [
+    "평가기관",
+    "A33.P2.designate",
+    "A33.P2.commission",
+    "대통령령평가기관요건"
+   ]
+  },
+  "L011357.A33.P3": {
+   "status": "represented",
+   "by": [
+    "A33.P3.factor",
+    "A33.P3"
+   ]
+  },
+  "L011357.A33.P3.I1": {
+   "status": "represented",
+   "by": [
+    "A33.P3.I1"
+   ]
+  },
+  "L011357.A33.P3.I2": {
+   "status": "represented",
+   "by": [
+    "A33.P3.I2"
+   ]
+  },
+  "L011357.A33.P3.I3": {
+   "status": "represented",
+   "by": [
+    "A33.P3.I3"
+   ]
+  },
+  "L011357.A33.P3.I4": {
+   "status": "represented",
+   "by": [
+    "A33.P3.I4",
+    "대통령령영향평가사항"
+   ]
+  },
+  "L011357.A33.P4": {
+   "status": "represented",
+   "by": [
+    "A33.P4"
+   ]
+  },
+  "L011357.A33.P5": {
+   "status": "represented",
+   "by": [
+    "A33.P5"
+   ]
+  },
+  "L011357.A33.P6": {
+   "status": "represented",
+   "by": [
+    "A33.P6"
+   ]
+  },
+  "L011357.A33.P7": {
+   "status": "represented",
+   "by": [
+    "A33.P7.revoke",
+    "A33.P7.revokeMust",
+    "relation.33"
+   ]
+  },
+  "L011357.A33.P7.I1": {
+   "status": "represented",
+   "by": [
+    "A33.P7.I1"
+   ]
+  },
+  "L011357.A33.P7.I2": {
+   "status": "represented",
+   "by": [
+    "A33.P7.I2"
+   ]
+  },
+  "L011357.A33.P7.I3": {
+   "status": "represented",
+   "by": [
+    "A33.P7.I3"
+   ]
+  },
+  "L011357.A33.P7.I4": {
+   "status": "represented",
+   "by": [
+    "A33.P7.I4"
+   ]
+  },
+  "L011357.A33.P7.I5": {
+   "status": "represented",
+   "by": [
+    "A33.P7.I5",
+    "대통령령평가기관취소"
+   ]
+  },
+  "L011357.A33.P8": {
+   "status": "represented",
+   "by": [
+    "A33.P8"
+   ]
+  },
+  "L011357.A33.P9": {
+   "status": "represented",
+   "by": [
+    "대통령령영향평가기준"
+   ]
+  },
+  "L011357.A33.P10": {
+   "status": "represented",
+   "by": [
+    "A32.P6.body",
+    "국회등영향평가",
+    "relation.32"
+   ]
+  },
+  "L011357.A33.P11": {
+   "status": "represented",
+   "by": [
+    "A33.P11"
+   ]
+  },
+  "L011357.A34": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A34.P1": {
+   "status": "represented",
+   "by": [
+    "A34.P1.item",
+    "A34.P1.proviso",
+    "A34.P1.notify",
+    "대통령령통지갈음",
+    "relation.34"
+   ]
+  },
+  "L011357.A34.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A34.P1.I1"
+   ]
+  },
+  "L011357.A34.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A34.P1.I2"
+   ]
+  },
+  "L011357.A34.P1.I3": {
+   "status": "represented",
+   "by": [
+    "A34.P1.I3"
+   ]
+  },
+  "L011357.A34.P1.I4": {
+   "status": "represented",
+   "by": [
+    "A34.P1.I4"
+   ]
+  },
+  "L011357.A34.P1.I5": {
+   "status": "represented",
+   "by": [
+    "A34.P1.I5"
+   ]
+  },
+  "L011357.A34.P1.I6": {
+   "status": "represented",
+   "by": [
+    "A34.P1.I6"
+   ]
+  },
+  "L011357.A34.P1.I7": {
+   "status": "represented",
+   "by": [
+    "A34.P1.I7",
+    "대통령령유출통지사항"
+   ]
+  },
+  "L011357.A34.P2": {
+   "status": "represented",
+   "by": [
+    "A34.P2.item",
+    "A34.P2.notify",
+    "대통령령유출가능성",
+    "대통령령가능성통지",
+    "relation.35"
+   ]
+  },
+  "L011357.A34.P3": {
+   "status": "represented",
+   "by": [
+    "A34.P3"
+   ]
+  },
+  "L011357.A34.P4": {
+   "status": "represented",
+   "by": [
+    "A34.P4.agency",
+    "A34.P4.report",
+    "A34.P4.support",
+    "대통령령유출신고",
+    "대통령령신고기관"
+   ]
+  },
+  "L011357.A34.P5": {
+   "status": "represented",
+   "by": [
+    "대통령령통지절차"
+   ]
+  },
+  "L011357.A34_2": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A34_2.P1": {
+   "status": "represented",
+   "by": [
+    "A34_2.P1.kind",
+    "A34_2.exposed",
+    "A34_2.P1"
+   ]
+  },
+  "L011357.A34_2.P2": {
+   "status": "represented",
+   "by": [
+    "A34_2.P2",
+    "대통령령노출대응기관"
+   ]
+  },
+  "L011357.A35": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A35.P1": {
+   "status": "represented",
+   "by": [
+    "A35.P1"
+   ]
+  },
+  "L011357.A35.P2": {
+   "status": "represented",
+   "by": [
+    "A35.P2",
+    "열람경유절차",
+    "relation.36"
+   ]
+  },
+  "L011357.A35.P3": {
+   "status": "represented",
+   "by": [
+    "A35.P3.grant",
+    "A35.P3.defer",
+    "A35.P3.notify",
+    "A35.P3.resume",
+    "열람기간"
+   ]
+  },
+  "L011357.A35.P4": {
+   "status": "represented",
+   "by": [
+    "A35.P4",
+    "A35.P4.notify"
+   ]
+  },
+  "L011357.A35.P4.I1": {
+   "status": "represented",
+   "by": [
+    "A35.P4.I1"
+   ]
+  },
+  "L011357.A35.P4.I2": {
+   "status": "represented",
+   "by": [
+    "A35.P4.I2"
+   ]
+  },
+  "L011357.A35.P4.I3": {
+   "status": "represented",
+   "by": [
+    "A35.P4.I3"
+   ]
+  },
+  "L011357.A35.P4.I3.S1": {
+   "status": "represented",
+   "by": [
+    "A35.P4.I3.S1"
+   ]
+  },
+  "L011357.A35.P4.I3.S2": {
+   "status": "represented",
+   "by": [
+    "A35.P4.I3.S2"
+   ]
+  },
+  "L011357.A35.P4.I3.S3": {
+   "status": "represented",
+   "by": [
+    "A35.P4.I3.S3"
+   ]
+  },
+  "L011357.A35.P4.I3.S4": {
+   "status": "represented",
+   "by": [
+    "A35.P4.I3.S4"
+   ]
+  },
+  "L011357.A35.P4.I3.S5": {
+   "status": "represented",
+   "by": [
+    "A35.P4.I3.S5"
+   ]
+  },
+  "L011357.A35.P5": {
+   "status": "represented",
+   "by": [
+    "열람절차"
+   ]
+  },
+  "L011357.A35_2": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A35_2.P1": {
+   "status": "represented",
+   "by": [
+    "A35_2.P1",
+    "전송의무자기준"
+   ]
+  },
+  "L011357.A35_2.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A35_2.P1.I1"
+   ]
+  },
+  "L011357.A35_2.P1.I1.S1": {
+   "status": "represented",
+   "by": [
+    "A35_2.P1.I1.S1"
+   ]
+  },
+  "L011357.A35_2.P1.I1.S2": {
+   "status": "represented",
+   "by": [
+    "A35_2.P1.I1.S2"
+   ]
+  },
+  "L011357.A35_2.P1.I1.S3": {
+   "status": "represented",
+   "by": [
+    "A35_2.P1.I1.S3"
+   ]
+  },
+  "L011357.A35_2.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A35_2.P1.I2"
+   ]
+  },
+  "L011357.A35_2.P1.I3": {
+   "status": "represented",
+   "by": [
+    "A35_2.P1.I3"
+   ]
+  },
+  "L011357.A35_2.P2": {
+   "status": "represented",
+   "by": [
+    "A35_2.P2",
+    "제3자전송기준"
+   ]
+  },
+  "L011357.A35_2.P2.I1": {
+   "status": "represented",
+   "by": [
+    "A35_2.P2.I1"
+   ]
+  },
+  "L011357.A35_2.P2.I2": {
+   "status": "represented",
+   "by": [
+    "A35_2.P2.I2",
+    "전송시설기준"
+   ]
+  },
+  "L011357.A35_2.P3": {
+   "status": "represented",
+   "by": [
+    "A35_2.P3"
+   ]
+  },
+  "L011357.A35_2.P4": {
+   "status": "represented",
+   "by": [
+    "A35_2.P4",
+    "relation.37"
+   ]
+  },
+  "L011357.A35_2.P4.I1": {
+   "status": "represented",
+   "by": [
+    "A35_2.P4.I1"
+   ]
+  },
+  "L011357.A35_2.P4.I2": {
+   "status": "represented",
+   "by": [
+    "A35_2.P4.I2"
+   ]
+  },
+  "L011357.A35_2.P4.I3": {
+   "status": "represented",
+   "by": [
+    "A35_2.P4.I3",
+    "전송유사규정"
+   ]
+  },
+  "L011357.A35_2.P5": {
+   "status": "represented",
+   "by": [
+    "A35_2.P5",
+    "relation.38"
+   ]
+  },
+  "L011357.A35_2.P6": {
+   "status": "represented",
+   "by": [
+    "A35_2.P6",
+    "전송거절사유",
+    "relation.39"
+   ]
+  },
+  "L011357.A35_2.P7": {
+   "status": "represented",
+   "by": [
+    "A35_2.P7"
+   ]
+  },
+  "L011357.A35_2.P8": {
+   "status": "represented",
+   "by": [
+    "전송세부사항"
+   ]
+  },
+  "L011357.A35_3": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A35_3.P1": {
+   "status": "represented",
+   "by": [
+    "A35_3.P1.authority",
+    "개인정보관리전문기관",
+    "A35_3.P1",
+    "A35_3.P1.designate",
+    "A35_3.P1.support"
+   ]
+  },
+  "L011357.A35_3.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A35_3.P1.I1"
+   ]
+  },
+  "L011357.A35_3.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A35_3.P1.I2"
+   ]
+  },
+  "L011357.A35_3.P1.I3": {
+   "status": "represented",
+   "by": [
+    "A35_3.P1.I3"
+   ]
+  },
+  "L011357.A35_3.P1.I4": {
+   "status": "represented",
+   "by": [
+    "A35_3.P1.I4",
+    "전문기관업무"
+   ]
+  },
+  "L011357.A35_3.P2": {
+   "status": "represented",
+   "by": [
+    "A35_3.P1.designate",
+    "A35_3.P2"
+   ]
+  },
+  "L011357.A35_3.P2.I1": {
+   "status": "represented",
+   "by": [
+    "A35_3.P2.I1"
+   ]
+  },
+  "L011357.A35_3.P2.I2": {
+   "status": "represented",
+   "by": [
+    "A35_3.P2.I2"
+   ]
+  },
+  "L011357.A35_3.P2.I3": {
+   "status": "represented",
+   "by": [
+    "A35_3.P2.I3"
+   ]
+  },
+  "L011357.A35_3.P3": {
+   "status": "represented",
+   "by": [
+    "A35_3.P3"
+   ]
+  },
+  "L011357.A35_3.P3.I1": {
+   "status": "represented",
+   "by": [
+    "A35_3.P3.I1"
+   ]
+  },
+  "L011357.A35_3.P3.I2": {
+   "status": "represented",
+   "by": [
+    "A35_3.P3.I2",
+    "전문기관금지행위"
+   ]
+  },
+  "L011357.A35_3.P4": {
+   "status": "represented",
+   "by": [
+    "A35_3.P4",
+    "A35_3.P4.mustCancel",
+    "relation.40"
+   ]
+  },
+  "L011357.A35_3.P4.I1": {
+   "status": "represented",
+   "by": [
+    "A35_3.P4.I1"
+   ]
+  },
+  "L011357.A35_3.P4.I2": {
+   "status": "represented",
+   "by": [
+    "A35_3.P4.I2"
+   ]
+  },
+  "L011357.A35_3.P5": {
+   "status": "represented",
+   "by": [
+    "A35_3.P5"
+   ]
+  },
+  "L011357.A35_3.P6": {
+   "status": "represented",
+   "by": [
+    "A35_3.P6"
+   ]
+  },
+  "L011357.A35_3.P7": {
+   "status": "represented",
+   "by": [
+    "A35_3.P7"
+   ]
+  },
+  "L011357.A35_3.P8": {
+   "status": "represented",
+   "by": [
+    "전문기관지정절차"
+   ]
+  },
+  "L011357.A35_4": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A35_4.P1": {
+   "status": "represented",
+   "by": [
+    "A35_4.P1"
+   ]
+  },
+  "L011357.A35_4.P2": {
+   "status": "represented",
+   "by": [
+    "A35_4.P2"
+   ]
+  },
+  "L011357.A35_4.P2.I1": {
+   "status": "represented",
+   "by": [
+    "A35_4.P2.I1"
+   ]
+  },
+  "L011357.A35_4.P2.I2": {
+   "status": "represented",
+   "by": [
+    "A35_4.P2.I2"
+   ]
+  },
+  "L011357.A35_4.P2.I3": {
+   "status": "represented",
+   "by": [
+    "A35_4.P2.I3"
+   ]
+  },
+  "L011357.A35_4.P2.I4": {
+   "status": "represented",
+   "by": [
+    "A35_4.P2.I4"
+   ]
+  },
+  "L011357.A35_4.P3": {
+   "status": "represented",
+   "by": [
+    "A35_4.P3",
+    "A35_4.P3.consult"
+   ]
+  },
+  "L011357.A35_4.P4": {
+   "status": "represented",
+   "by": [
+    "전송지원세부"
+   ]
+  },
+  "L011357.A36": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A36.P1": {
+   "status": "represented",
+   "by": [
+    "A36.P1.correct",
+    "A36.P1.delete",
+    "A36.P1.proviso",
+    "relation.41"
+   ]
+  },
+  "L011357.A36.P2": {
+   "status": "represented",
+   "by": [
+    "A36.P2.special",
+    "A36.P2.correct",
+    "A36.P2.notifyResult",
+    "relation.42"
+   ]
+  },
+  "L011357.A36.P3": {
+   "status": "represented",
+   "by": [
+    "A36.P3.unrecoverable",
+    "A36.P3"
+   ]
+  },
+  "L011357.A36.P4": {
+   "status": "represented",
+   "by": [
+    "A36.P4"
+   ]
+  },
+  "L011357.A36.P5": {
+   "status": "represented",
+   "by": [
+    "A36.P5"
+   ]
+  },
+  "L011357.A36.P6": {
+   "status": "represented",
+   "by": [
+    "정정삭제절차"
+   ]
+  },
+  "L011357.A37": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A37.P1": {
+   "status": "represented",
+   "by": [
+    "A37.P1.registered",
+    "A37.P1.stop",
+    "A37.P1.withdraw"
+   ]
+  },
+  "L011357.A37.P2": {
+   "status": "represented",
+   "by": [
+    "A37.P2.stop",
+    "A37.P2.refuse",
+    "A37.P2.grounds",
+    "relation.43"
+   ]
+  },
+  "L011357.A37.P2.I1": {
+   "status": "represented",
+   "by": [
+    "A37.P2.I1"
+   ]
+  },
+  "L011357.A37.P2.I2": {
+   "status": "represented",
+   "by": [
+    "A37.P2.I2"
+   ]
+  },
+  "L011357.A37.P2.I3": {
+   "status": "represented",
+   "by": [
+    "A37.P2.I3"
+   ]
+  },
+  "L011357.A37.P2.I4": {
+   "status": "represented",
+   "by": [
+    "A37.P2.I4"
+   ]
+  },
+  "L011357.A37.P3": {
+   "status": "represented",
+   "by": [
+    "A37.P3",
+    "relation.44"
+   ]
+  },
+  "L011357.A37.P4": {
+   "status": "represented",
+   "by": [
+    "A37.P4"
+   ]
+  },
+  "L011357.A37.P5": {
+   "status": "represented",
+   "by": [
+    "A37.P5"
+   ]
+  },
+  "L011357.A37.P6": {
+   "status": "represented",
+   "by": [
+    "처리정지절차"
+   ]
+  },
+  "L011357.A37_2": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A37_2.P1": {
+   "status": "represented",
+   "by": [
+    "자동화된결정",
+    "A37_2.P1",
+    "relation.45"
+   ]
+  },
+  "L011357.A37_2.P2": {
+   "status": "represented",
+   "by": [
+    "A37_2.P2"
+   ]
+  },
+  "L011357.A37_2.P3": {
+   "status": "represented",
+   "by": [
+    "A37_2.P3"
+   ]
+  },
+  "L011357.A37_2.P4": {
+   "status": "represented",
+   "by": [
+    "A37_2.P4"
+   ]
+  },
+  "L011357.A37_2.P5": {
+   "status": "represented",
+   "by": [
+    "자동화결정절차"
+   ]
+  },
+  "L011357.A38": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A38.P1": {
+   "status": "represented",
+   "by": [
+    "열람등요구",
+    "A38.P1",
+    "열람등요구방법"
+   ]
+  },
+  "L011357.A38.P2": {
+   "status": "represented",
+   "by": [
+    "A38.P2"
+   ]
+  },
+  "L011357.A38.P3": {
+   "status": "represented",
+   "by": [
+    "A38.P3.fee",
+    "A38.P3.postage",
+    "A38.P3.transfer",
+    "수수료기준"
+   ]
+  },
+  "L011357.A38.P4": {
+   "status": "represented",
+   "by": [
+    "A38.P4.publish",
+    "A38.P4.notHarder"
+   ]
+  },
+  "L011357.A38.P5": {
+   "status": "represented",
+   "by": [
+    "A38.P5"
+   ]
+  },
+  "L011357.A39": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A39.P1": {
+   "status": "represented",
+   "by": [
+    "A39.P1",
+    "A39.P1.burden",
+    "A39.P1.damages"
+   ]
+  },
+  "L011357.A39.P2": {
+   "status": "deleted",
+   "by": [],
+   "reason": "삭제 <2015.7.24>"
+  },
+  "L011357.A39.P3": {
+   "status": "represented",
+   "by": [
+    "A39.P3",
+    "A39.P3.burden",
+    "relation.46"
+   ]
+  },
+  "L011357.A39.P4": {
+   "status": "represented",
+   "by": [
+    "A39.P4"
+   ]
+  },
+  "L011357.A39.P4.I1": {
+   "status": "represented",
+   "by": [
+    "A39.P4.I1"
+   ]
+  },
+  "L011357.A39.P4.I2": {
+   "status": "represented",
+   "by": [
+    "A39.P4.I2"
+   ]
+  },
+  "L011357.A39.P4.I3": {
+   "status": "represented",
+   "by": [
+    "A39.P4.I3"
+   ]
+  },
+  "L011357.A39.P4.I4": {
+   "status": "represented",
+   "by": [
+    "A39.P4.I4"
+   ]
+  },
+  "L011357.A39.P4.I5": {
+   "status": "represented",
+   "by": [
+    "A39.P4.I5"
+   ]
+  },
+  "L011357.A39.P4.I6": {
+   "status": "represented",
+   "by": [
+    "A39.P4.I6"
+   ]
+  },
+  "L011357.A39.P4.I7": {
+   "status": "represented",
+   "by": [
+    "A39.P4.I7"
+   ]
+  },
+  "L011357.A39.P4.I8": {
+   "status": "represented",
+   "by": [
+    "A39.P4.I8"
+   ]
+  },
+  "L011357.A39_2": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A39_2.P1": {
+   "status": "represented",
+   "by": [
+    "A39_2.P1",
+    "A39_2.P1.burden",
+    "relation.47",
+    "A39_2.P1.damages"
+   ]
+  },
+  "L011357.A39_2.P2": {
+   "status": "represented",
+   "by": [
+    "A39_2.P2"
+   ]
+  },
+  "L011357.A39_2.P3": {
+   "status": "represented",
+   "by": [
+    "A39_2.P3"
+   ]
+  },
+  "L011357.A39_3": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A39_3.P1": {
+   "status": "represented",
+   "by": [
+    "A39_3.P1.suit",
+    "A39_3.P1.need",
+    "A39_3.P1",
+    "A39_3.P1.reason",
+    "relation.48"
+   ]
+  },
+  "L011357.A39_3.P2": {
+   "status": "represented",
+   "by": [
+    "A39_3.P2",
+    "A39_3.P2.noShow"
+   ]
+  },
+  "L011357.A39_3.P3": {
+   "status": "represented",
+   "by": [
+    "A39_3.P3.case",
+    "A39_3.P3.scope",
+    "relation.49"
+   ]
+  },
+  "L011357.A39_3.P4": {
+   "status": "represented",
+   "by": [
+    "A39_3.P4.case",
+    "A39_3.P4"
+   ]
+  },
+  "L011357.A39_3.P5": {
+   "status": "represented",
+   "by": [
+    "A39_3.P5"
+   ]
+  },
+  "L011357.A39_4": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A39_4.P1": {
+   "status": "represented",
+   "by": [
+    "A39_4.P1",
+    "A39_4.P1.prior",
+    "A39_4.order",
+    "relation.50"
+   ]
+  },
+  "L011357.A39_4.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A39_4.P1.I1"
+   ]
+  },
+  "L011357.A39_4.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A39_4.P1.I2"
+   ]
+  },
+  "L011357.A39_4.P1.I3": {
+   "status": "represented",
+   "by": [
+    "A39_4.P1.I3"
+   ]
+  },
+  "L011357.A39_4.P2": {
+   "status": "represented",
+   "by": [
+    "비밀유지명령",
+    "A39_4.P2"
+   ]
+  },
+  "L011357.A39_4.P2.I1": {
+   "status": "represented",
+   "by": [
+    "A39_4.P2.I1"
+   ]
+  },
+  "L011357.A39_4.P2.I2": {
+   "status": "represented",
+   "by": [
+    "A39_4.P2.I2"
+   ]
+  },
+  "L011357.A39_4.P3": {
+   "status": "represented",
+   "by": [
+    "A39_4.P3"
+   ]
+  },
+  "L011357.A39_4.P3.I1": {
+   "status": "represented",
+   "by": [
+    "A39_4.P3.I1"
+   ]
+  },
+  "L011357.A39_4.P3.I2": {
+   "status": "represented",
+   "by": [
+    "A39_4.P3.I2"
+   ]
+  },
+  "L011357.A39_4.P3.I3": {
+   "status": "represented",
+   "by": [
+    "A39_4.P3.I3"
+   ]
+  },
+  "L011357.A39_4.P4": {
+   "status": "represented",
+   "by": [
+    "A39_4.P4"
+   ]
+  },
+  "L011357.A39_4.P5": {
+   "status": "represented",
+   "by": [
+    "A39_4.P5"
+   ]
+  },
+  "L011357.A39_4.P6": {
+   "status": "represented",
+   "by": [
+    "A39_4.P6"
+   ]
+  },
+  "L011357.A39_5": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A39_5.P1": {
+   "status": "represented",
+   "by": [
+    "A39_5.P1.court",
+    "A39_5.P1"
+   ]
+  },
+  "L011357.A39_5.P2": {
+   "status": "represented",
+   "by": [
+    "A39_5.P2.onCancel",
+    "A39_5.P2"
+   ]
+  },
+  "L011357.A39_5.P3": {
+   "status": "represented",
+   "by": [
+    "A39_5.P3"
+   ]
+  },
+  "L011357.A39_5.P4": {
+   "status": "represented",
+   "by": [
+    "A39_5.P4"
+   ]
+  },
+  "L011357.A39_5.P5": {
+   "status": "represented",
+   "by": [
+    "A39_5.P5"
+   ]
+  },
+  "L011357.A39_6": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A39_6.P1": {
+   "status": "represented",
+   "by": [
+    "A39_6.P1.request",
+    "A39_6.P1"
+   ]
+  },
+  "L011357.A39_6.P2": {
+   "status": "represented",
+   "by": [
+    "A39_6.P2"
+   ]
+  },
+  "L011357.A39_6.P3": {
+   "status": "represented",
+   "by": [
+    "A39_6.P3.consent",
+    "relation.51"
+   ]
+  },
+  "L011357.A39_7": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A39_7.P1": {
+   "status": "represented",
+   "by": [
+    "A39_7.P1",
+    "손해배상보장기준"
+   ]
+  },
+  "L011357.A39_7.P2": {
+   "status": "represented",
+   "by": [
+    "A39_7.P2",
+    "relation.52"
+   ]
+  },
+  "L011357.A39_7.P2.I1": {
+   "status": "represented",
+   "by": [
+    "A39_7.P2.I1",
+    "보장면제기관"
+   ]
+  },
+  "L011357.A39_7.P2.I2": {
+   "status": "represented",
+   "by": [
+    "A39_7.P2.I2",
+    "소상공인수탁자"
+   ]
+  },
+  "L011357.A39_7.P2.I3": {
+   "status": "represented",
+   "by": [
+    "A39_7.P2.I3"
+   ]
+  },
+  "L011357.A39_7.P3": {
+   "status": "represented",
+   "by": [
+    "보장이행기준"
+   ]
+  },
+  "L011357.A40": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A40.P1": {
+   "status": "represented",
+   "by": [
+    "분쟁조정위원회",
+    "A40.P1"
+   ]
+  },
+  "L011357.A40.P2": {
+   "status": "represented",
+   "by": [
+    "위촉위원",
+    "당연직위원",
+    "A40.P2"
+   ]
+  },
+  "L011357.A40.P3": {
+   "status": "represented",
+   "by": [
+    "당연직위원",
+    "A40.P3.qualified",
+    "A40.P3.commission",
+    "A40.P3.exOfficio",
+    "대통령령당연직기관"
+   ]
+  },
+  "L011357.A40.P3.I1": {
+   "status": "represented",
+   "by": [
+    "A40.P3.I1"
+   ]
+  },
+  "L011357.A40.P3.I2": {
+   "status": "represented",
+   "by": [
+    "A40.P3.I2"
+   ]
+  },
+  "L011357.A40.P3.I3": {
+   "status": "represented",
+   "by": [
+    "A40.P3.I3"
+   ]
+  },
+  "L011357.A40.P3.I4": {
+   "status": "represented",
+   "by": [
+    "A40.P3.I4"
+   ]
+  },
+  "L011357.A40.P3.I5": {
+   "status": "represented",
+   "by": [
+    "A40.P3.I5"
+   ]
+  },
+  "L011357.A40.P4": {
+   "status": "represented",
+   "by": [
+    "A40.P4"
+   ]
+  },
+  "L011357.A40.P5": {
+   "status": "represented",
+   "by": [
+    "A40.P5.term",
+    "A40.P5.renew"
+   ]
+  },
+  "L011357.A40.P6": {
+   "status": "represented",
+   "by": [
+    "조정부",
+    "A40.P6.panel",
+    "A40.P6.deem",
+    "대통령령조정부",
+    "relation.53"
+   ]
+  },
+  "L011357.A40.P7": {
+   "status": "represented",
+   "by": [
+    "A40.P7"
+   ]
+  },
+  "L011357.A40.P8": {
+   "status": "represented",
+   "by": [
+    "A40.P8"
+   ]
+  },
+  "L011357.A40.P9": {
+   "status": "represented",
+   "by": [
+    "대통령령위원회운영"
+   ]
+  },
+  "L011357.A41": {
+   "status": "represented",
+   "by": [
+    "A41"
+   ]
+  },
+  "L011357.A42": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A42.P1": {
+   "status": "represented",
+   "by": [
+    "A42.case",
+    "A42.P1.ground",
+    "A42.P1"
+   ]
+  },
+  "L011357.A42.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A42.P1.I1"
+   ]
+  },
+  "L011357.A42.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A42.P1.I2"
+   ]
+  },
+  "L011357.A42.P1.I3": {
+   "status": "represented",
+   "by": [
+    "A42.P1.I3"
+   ]
+  },
+  "L011357.A42.P1.I4": {
+   "status": "represented",
+   "by": [
+    "A42.P1.I4"
+   ]
+  },
+  "L011357.A42.P2": {
+   "status": "represented",
+   "by": [
+    "A42.P2.ground",
+    "A42.P2.challenge",
+    "A42.P2.decide"
+   ]
+  },
+  "L011357.A42.P3": {
+   "status": "represented",
+   "by": [
+    "A42.P3"
+   ]
+  },
+  "L011357.A43": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A43.P1": {
+   "status": "represented",
+   "by": [
+    "A43.P1"
+   ]
+  },
+  "L011357.A43.P2": {
+   "status": "represented",
+   "by": [
+    "A43.P2"
+   ]
+  },
+  "L011357.A43.P3": {
+   "status": "represented",
+   "by": [
+    "A43.P3"
+   ]
+  },
+  "L011357.A44": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A44.P1": {
+   "status": "represented",
+   "by": [
+    "A44.P1",
+    "A44.P1.extension",
+    "A44.P1.extend",
+    "relation.54"
+   ]
+  },
+  "L011357.A44.P2": {
+   "status": "represented",
+   "by": [
+    "A44.P2"
+   ]
+  },
+  "L011357.A45": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A45.P1": {
+   "status": "represented",
+   "by": [
+    "A45.P1.request",
+    "A45.P1.comply"
+   ]
+  },
+  "L011357.A45.P2": {
+   "status": "represented",
+   "by": [
+    "A45.P2.inspect",
+    "A45.P2.inspector",
+    "A45.P2.inspection",
+    "A45.P2.tolerate",
+    "대통령령사무기구"
+   ]
+  },
+  "L011357.A45.P3": {
+   "status": "represented",
+   "by": [
+    "A45.P3"
+   ]
+  },
+  "L011357.A45.P4": {
+   "status": "represented",
+   "by": [
+    "A45.P4"
+   ]
+  },
+  "L011357.A45.P5": {
+   "status": "represented",
+   "by": [
+    "A45.P5"
+   ]
+  },
+  "L011357.A45_2": {
+   "status": "represented",
+   "by": [
+    "A45_2",
+    "A45_2.excluded"
+   ]
+  },
+  "L011357.A46": {
+   "status": "represented",
+   "by": [
+    "A46"
+   ]
+  },
+  "L011357.A47": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A47.P1": {
+   "status": "represented",
+   "by": [
+    "A47.P1"
+   ]
+  },
+  "L011357.A47.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A47.P1.I1"
+   ]
+  },
+  "L011357.A47.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A47.P1.I2"
+   ]
+  },
+  "L011357.A47.P1.I3": {
+   "status": "represented",
+   "by": [
+    "A47.P1.I3"
+   ]
+  },
+  "L011357.A47.P2": {
+   "status": "represented",
+   "by": [
+    "A47.P2"
+   ]
+  },
+  "L011357.A47.P3": {
+   "status": "represented",
+   "by": [
+    "A47.P3",
+    "relation.55"
+   ]
+  },
+  "L011357.A47.P4": {
+   "status": "represented",
+   "by": [
+    "A47.accepted",
+    "A47.P4",
+    "A47.P4.deemedOnly",
+    "relation.56"
+   ]
+  },
+  "L011357.A47.P5": {
+   "status": "represented",
+   "by": [
+    "A47.P5",
+    "relation.57"
+   ]
+  },
+  "L011357.A48": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A48.P1": {
+   "status": "represented",
+   "by": [
+    "A48.P1.refuse",
+    "A48.P1.notify"
+   ]
+  },
+  "L011357.A48.P2": {
+   "status": "represented",
+   "by": [
+    "A48.P2.suit",
+    "A48.P2"
+   ]
+  },
+  "L011357.A49": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A49.P1": {
+   "status": "represented",
+   "by": [
+    "A49.P1.case",
+    "집단분쟁조정",
+    "A49.P1",
+    "대통령령집단사건"
+   ]
+  },
+  "L011357.A49.P2": {
+   "status": "represented",
+   "by": [
+    "A49.P2.open",
+    "A49.P2.notice",
+    "대통령령공고기간"
+   ]
+  },
+  "L011357.A49.P3": {
+   "status": "represented",
+   "by": [
+    "A49.P3"
+   ]
+  },
+  "L011357.A49.P4": {
+   "status": "represented",
+   "by": [
+    "A49.P4"
+   ]
+  },
+  "L011357.A49.P5": {
+   "status": "represented",
+   "by": [
+    "A49.P5"
+   ]
+  },
+  "L011357.A49.P6": {
+   "status": "represented",
+   "by": [
+    "A49.P6.case",
+    "A49.P6",
+    "relation.58"
+   ]
+  },
+  "L011357.A49.P7": {
+   "status": "represented",
+   "by": [
+    "A49.P7",
+    "A49.P7.extension",
+    "A49.P7.extend",
+    "relation.59"
+   ]
+  },
+  "L011357.A49.P8": {
+   "status": "represented",
+   "by": [
+    "대통령령집단절차"
+   ]
+  },
+  "L011357.A50": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A50.P1": {
+   "status": "represented",
+   "by": [
+    "대통령령조정절차"
+   ]
+  },
+  "L011357.A50.P2": {
+   "status": "represented",
+   "by": [
+    "A50.P2",
+    "relation.60"
+   ]
+  },
+  "L011357.A50_2": {
+   "status": "represented",
+   "by": [
+    "A50_2"
+   ]
+  },
+  "L011357.A51": {
+   "status": "represented",
+   "by": [
+    "A51.refused",
+    "단체소송",
+    "A51"
+   ]
+  },
+  "L011357.A51.I1": {
+   "status": "represented",
+   "by": [
+    "A51.I1"
+   ]
+  },
+  "L011357.A51.I1.S1": {
+   "status": "represented",
+   "by": [
+    "A51.I1.S1"
+   ]
+  },
+  "L011357.A51.I1.S2": {
+   "status": "represented",
+   "by": [
+    "A51.I1.S2"
+   ]
+  },
+  "L011357.A51.I1.S3": {
+   "status": "represented",
+   "by": [
+    "A51.I1.S3"
+   ]
+  },
+  "L011357.A51.I2": {
+   "status": "represented",
+   "by": [
+    "A51.I2"
+   ]
+  },
+  "L011357.A51.I2.S1": {
+   "status": "represented",
+   "by": [
+    "A51.I2.S1"
+   ]
+  },
+  "L011357.A51.I2.S2": {
+   "status": "represented",
+   "by": [
+    "A51.I2.S2"
+   ]
+  },
+  "L011357.A51.I2.S3": {
+   "status": "represented",
+   "by": [
+    "A51.I2.S3"
+   ]
+  },
+  "L011357.A51.I2.S4": {
+   "status": "represented",
+   "by": [
+    "A51.I2.S4"
+   ]
+  },
+  "L011357.A52": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A52.P1": {
+   "status": "represented",
+   "by": [
+    "A52.P1.place",
+    "A52.P1"
+   ]
+  },
+  "L011357.A52.P2": {
+   "status": "represented",
+   "by": [
+    "A52.P2"
+   ]
+  },
+  "L011357.A53": {
+   "status": "represented",
+   "by": [
+    "A53",
+    "A53.counsel"
+   ]
+  },
+  "L011357.A54": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A54.P1": {
+   "status": "represented",
+   "by": [
+    "소송허가신청서",
+    "A54.P1"
+   ]
+  },
+  "L011357.A54.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A54.P1.I1"
+   ]
+  },
+  "L011357.A54.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A54.P1.I2"
+   ]
+  },
+  "L011357.A54.P1.I3": {
+   "status": "represented",
+   "by": [
+    "A54.P1.I3"
+   ]
+  },
+  "L011357.A54.P2": {
+   "status": "represented",
+   "by": [
+    "A54.P2"
+   ]
+  },
+  "L011357.A54.P2.I1": {
+   "status": "represented",
+   "by": [
+    "A54.P2.I1"
+   ]
+  },
+  "L011357.A54.P2.I2": {
+   "status": "represented",
+   "by": [
+    "A54.P2.I2"
+   ]
+  },
+  "L011357.A55": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A55.P1": {
+   "status": "represented",
+   "by": [
+    "A55.P1",
+    "A55.P1.only"
+   ]
+  },
+  "L011357.A55.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A55.P1.I1"
+   ]
+  },
+  "L011357.A55.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A55.P1.I2"
+   ]
+  },
+  "L011357.A55.P2": {
+   "status": "represented",
+   "by": [
+    "A55.P2"
+   ]
+  },
+  "L011357.A56": {
+   "status": "represented",
+   "by": [
+    "A56.final",
+    "A56.proviso",
+    "A56",
+    "A56.dismissal"
+   ]
+  },
+  "L011357.A56.I1": {
+   "status": "represented",
+   "by": [
+    "A56.I1",
+    "relation.61"
+   ]
+  },
+  "L011357.A56.I2": {
+   "status": "represented",
+   "by": [
+    "A56.I2",
+    "relation.61"
+   ]
+  },
+  "L011357.A57": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A57.P1": {
+   "status": "represented",
+   "by": [
+    "A57.P1",
+    "relation.62"
+   ]
+  },
+  "L011357.A57.P2": {
+   "status": "represented",
+   "by": [
+    "A57.P2",
+    "relation.63"
+   ]
+  },
+  "L011357.A57.P3": {
+   "status": "represented",
+   "by": [
+    "대법원규칙단체소송절차"
+   ]
+  },
+  "L011357.A58": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A58.P1": {
+   "status": "represented",
+   "by": [
+    "A58.P1.excluded",
+    "relation.64"
+   ]
+  },
+  "L011357.A58.P1.I1": {
+   "status": "deleted",
+   "by": [],
+   "reason": "삭제<2023.3.14>"
+  },
+  "L011357.A58.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A58.P1.I2"
+   ]
+  },
+  "L011357.A58.P1.I3": {
+   "status": "deleted",
+   "by": [],
+   "reason": "삭제<2023.3.14>"
+  },
+  "L011357.A58.P1.I4": {
+   "status": "represented",
+   "by": [
+    "A58.P1.I4"
+   ]
+  },
+  "L011357.A58.P2": {
+   "status": "represented",
+   "by": [
+    "A58.P2.cctv",
+    "relation.65"
+   ]
+  },
+  "L011357.A58.P3": {
+   "status": "represented",
+   "by": [
+    "A58.P3.club",
+    "relation.66"
+   ]
+  },
+  "L011357.A58.P4": {
+   "status": "represented",
+   "by": [
+    "A58.P4.minimal",
+    "A58.P4.measures"
+   ]
+  },
+  "L011357.A58_2": {
+   "status": "represented",
+   "by": [
+    "A58_2.anonymous",
+    "relation.67"
+   ]
+  },
+  "L011357.A59": {
+   "status": "represented",
+   "by": [
+    "A59.subject",
+    "A59.I1",
+    "A59.I2",
+    "A59.I3"
+   ]
+  },
+  "L011357.A59.I1": {
+   "status": "represented",
+   "by": [
+    "A59.I1"
+   ]
+  },
+  "L011357.A59.I2": {
+   "status": "represented",
+   "by": [
+    "A59.I2"
+   ]
+  },
+  "L011357.A59.I3": {
+   "status": "represented",
+   "by": [
+    "A59.I3"
+   ]
+  },
+  "L011357.A60": {
+   "status": "represented",
+   "by": [
+    "A60.duty",
+    "A60"
+   ]
+  },
+  "L011357.A60.I1": {
+   "status": "represented",
+   "by": [
+    "A60.I1"
+   ]
+  },
+  "L011357.A60.I2": {
+   "status": "represented",
+   "by": [
+    "A60.I2"
+   ]
+  },
+  "L011357.A60.I3": {
+   "status": "represented",
+   "by": [
+    "A60.I3"
+   ]
+  },
+  "L011357.A60.I4": {
+   "status": "represented",
+   "by": [
+    "A60.I4"
+   ]
+  },
+  "L011357.A60.I5": {
+   "status": "represented",
+   "by": [
+    "A60.I5"
+   ]
+  },
+  "L011357.A60.I6": {
+   "status": "represented",
+   "by": [
+    "A60.I6"
+   ]
+  },
+  "L011357.A61": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A61.P1": {
+   "status": "represented",
+   "by": [
+    "A61.P1.law",
+    "A61.P1"
+   ]
+  },
+  "L011357.A61.P2": {
+   "status": "represented",
+   "by": [
+    "A61.rec",
+    "A61.P2.recommend",
+    "A61.endeavour",
+    "A61.notify"
+   ]
+  },
+  "L011357.A61.P3": {
+   "status": "represented",
+   "by": [
+    "A61.rec",
+    "A61.P3.recommend",
+    "A61.endeavour",
+    "A61.notify"
+   ]
+  },
+  "L011357.A61.P4": {
+   "status": "represented",
+   "by": [
+    "A61.P4.body",
+    "A61.P4"
+   ]
+  },
+  "L011357.A62": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A62.P1": {
+   "status": "represented",
+   "by": [
+    "A62.P1"
+   ]
+  },
+  "L011357.A62.P2": {
+   "status": "represented",
+   "by": [
+    "A62.P2.designate",
+    "A62.P2.centre",
+    "대통령령신고전문기관"
+   ]
+  },
+  "L011357.A62.P3": {
+   "status": "represented",
+   "by": [
+    "A62.P3.task",
+    "A62.P3"
+   ]
+  },
+  "L011357.A62.P3.I1": {
+   "status": "represented",
+   "by": [
+    "A62.P3.task"
+   ]
+  },
+  "L011357.A62.P3.I2": {
+   "status": "represented",
+   "by": [
+    "A62.P3.task"
+   ]
+  },
+  "L011357.A62.P3.I3": {
+   "status": "represented",
+   "by": [
+    "A62.P3.task"
+   ]
+  },
+  "L011357.A62.P4": {
+   "status": "represented",
+   "by": [
+    "A62.P4"
+   ]
+  },
+  "L011357.A63": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A63.P1": {
+   "status": "represented",
+   "by": [
+    "A63.P1.ground",
+    "A63.P1.request",
+    "A63.P1",
+    "A63.P1.submit"
+   ]
+  },
+  "L011357.A63.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A63.P1.I1"
+   ]
+  },
+  "L011357.A63.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A63.P1.I2"
+   ]
+  },
+  "L011357.A63.P1.I3": {
+   "status": "represented",
+   "by": [
+    "A63.P1.I3",
+    "대통령령63조"
+   ]
+  },
+  "L011357.A63.P2": {
+   "status": "represented",
+   "by": [
+    "A63.P2.inspection",
+    "A63.P2",
+    "A63.P2.tolerate",
+    "A63.P2.badge"
+   ]
+  },
+  "L011357.A63.P3": {
+   "status": "represented",
+   "by": [
+    "A63.P3.incident",
+    "A63.P3"
+   ]
+  },
+  "L011357.A63.P3.I1": {
+   "status": "represented",
+   "by": [
+    "A63.P3.body"
+   ]
+  },
+  "L011357.A63.P3.I2": {
+   "status": "represented",
+   "by": [
+    "A63.P3.body"
+   ]
+  },
+  "L011357.A63.P3.I3": {
+   "status": "represented",
+   "by": [
+    "A63.P3.body"
+   ]
+  },
+  "L011357.A63.P4": {
+   "status": "represented",
+   "by": [
+    "A63.P4"
+   ]
+  },
+  "L011357.A63.P5": {
+   "status": "represented",
+   "by": [
+    "A63.P5"
+   ]
+  },
+  "L011357.A63.P6": {
+   "status": "represented",
+   "by": [
+    "A63.material",
+    "A63.P6"
+   ]
+  },
+  "L011357.A63.P7": {
+   "status": "represented",
+   "by": [
+    "A63.P7"
+   ]
+  },
+  "L011357.A63_2": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A63_2.P1": {
+   "status": "represented",
+   "by": [
+    "A63_2.P1",
+    "A63_2.check"
+   ]
+  },
+  "L011357.A63_2.P2": {
+   "status": "represented",
+   "by": [
+    "A63_2.rec",
+    "A63_2.P2"
+   ]
+  },
+  "L011357.A63_2.P3": {
+   "status": "represented",
+   "by": [
+    "A63_2.P3.answer",
+    "A63_2.P3.report"
+   ]
+  },
+  "L011357.A63_2.P4": {
+   "status": "represented",
+   "by": [
+    "A63_2.P4",
+    "A63_2.P4.public"
+   ]
+  },
+  "L011357.A63_2.P5": {
+   "status": "represented",
+   "by": [
+    "A63_2.P5"
+   ]
+  },
+  "L011357.A63_2.P6": {
+   "status": "represented",
+   "by": [
+    "A63_2.P6"
+   ]
+  },
+  "L011357.A64": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A64.P1": {
+   "status": "represented",
+   "by": [
+    "A64.order",
+    "A64.listed",
+    "A64.violator",
+    "A64.P1.measure",
+    "A64.P1",
+    "A64.P1.obey"
+   ]
+  },
+  "L011357.A64.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A64.P1.measure"
+   ]
+  },
+  "L011357.A64.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A64.P1.measure"
+   ]
+  },
+  "L011357.A64.P1.I3": {
+   "status": "represented",
+   "by": [
+    "A64.P1.measure"
+   ]
+  },
+  "L011357.A64.P2": {
+   "status": "represented",
+   "by": [
+    "A64.P2"
+   ]
+  },
+  "L011357.A64.P3": {
+   "status": "represented",
+   "by": [
+    "A64.P3.rec",
+    "A64.P3",
+    "A64.P3.respect"
+   ]
+  },
+  "L011357.A64_2": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A64_2.P1": {
+   "status": "represented",
+   "by": [
+    "A64_2.P1.I1",
+    "A64_2.P1.I2",
+    "A64_2.P1.I3",
+    "A64_2.P1.I4",
+    "A64_2.P1.I5",
+    "A64_2.P1.I6",
+    "A64_2.P1.I7",
+    "A64_2.P1.I8",
+    "A64_2.P1.I9",
+    "대통령령매출액곤란"
+   ]
+  },
+  "L011357.A64_2.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A64_2.P1.I1"
+   ]
+  },
+  "L011357.A64_2.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A64_2.P1.I2"
+   ]
+  },
+  "L011357.A64_2.P1.I3": {
+   "status": "represented",
+   "by": [
+    "A64_2.P1.I3"
+   ]
+  },
+  "L011357.A64_2.P1.I4": {
+   "status": "represented",
+   "by": [
+    "A64_2.P1.I4"
+   ]
+  },
+  "L011357.A64_2.P1.I5": {
+   "status": "represented",
+   "by": [
+    "A64_2.P1.I5"
+   ]
+  },
+  "L011357.A64_2.P1.I6": {
+   "status": "represented",
+   "by": [
+    "A64_2.P1.I6"
+   ]
+  },
+  "L011357.A64_2.P1.I7": {
+   "status": "represented",
+   "by": [
+    "A64_2.P1.I7"
+   ]
+  },
+  "L011357.A64_2.P1.I8": {
+   "status": "represented",
+   "by": [
+    "A64_2.P1.I8"
+   ]
+  },
+  "L011357.A64_2.P1.I9": {
+   "status": "represented",
+   "by": [
+    "A64_2.P1.I9"
+   ]
+  },
+  "L011357.A64_2.P2": {
+   "status": "represented",
+   "by": [
+    "A64_2.P2.I1",
+    "A64_2.P2.I2",
+    "A64_2.P2.I3",
+    "대통령령매출액곤란",
+    "relation.68",
+    "relation.69",
+    "relation.70"
+   ]
+  },
+  "L011357.A64_2.P2.I1": {
+   "status": "represented",
+   "by": [
+    "A64_2.P2.I1.repeat",
+    "A64_2.P2.I1"
+   ]
+  },
+  "L011357.A64_2.P2.I2": {
+   "status": "represented",
+   "by": [
+    "A64_2.P2.I2"
+   ]
+  },
+  "L011357.A64_2.P2.I3": {
+   "status": "represented",
+   "by": [
+    "A64_2.P2.I3"
+   ]
+  },
+  "L011357.A64_2.P3": {
+   "status": "represented",
+   "by": [
+    "A64_2.P3"
+   ]
+  },
+  "L011357.A64_2.P4": {
+   "status": "represented",
+   "by": [
+    "A64_2.P4"
+   ]
+  },
+  "L011357.A64_2.P5": {
+   "status": "represented",
+   "by": [
+    "A64_2.P5.factor",
+    "A64_2.P5"
+   ]
+  },
+  "L011357.A64_2.P5.I1": {
+   "status": "represented",
+   "by": [
+    "A64_2.P5.factor"
+   ]
+  },
+  "L011357.A64_2.P5.I2": {
+   "status": "represented",
+   "by": [
+    "A64_2.P5.factor"
+   ]
+  },
+  "L011357.A64_2.P5.I3": {
+   "status": "represented",
+   "by": [
+    "A64_2.P5.factor"
+   ]
+  },
+  "L011357.A64_2.P5.I4": {
+   "status": "represented",
+   "by": [
+    "A64_2.P5.factor"
+   ]
+  },
+  "L011357.A64_2.P5.I5": {
+   "status": "represented",
+   "by": [
+    "A64_2.P5.factor"
+   ]
+  },
+  "L011357.A64_2.P5.I6": {
+   "status": "represented",
+   "by": [
+    "A64_2.P5.factor"
+   ]
+  },
+  "L011357.A64_2.P5.I7": {
+   "status": "represented",
+   "by": [
+    "A64_2.P5.factor"
+   ]
+  },
+  "L011357.A64_2.P5.I8": {
+   "status": "represented",
+   "by": [
+    "A64_2.P5.factor"
+   ]
+  },
+  "L011357.A64_2.P5.I9": {
+   "status": "represented",
+   "by": [
+    "A64_2.P5.factor"
+   ]
+  },
+  "L011357.A64_2.P5.I10": {
+   "status": "represented",
+   "by": [
+    "A64_2.P5.factor"
+   ]
+  },
+  "L011357.A64_2.P5.I11": {
+   "status": "represented",
+   "by": [
+    "A64_2.P5.factor"
+   ]
+  },
+  "L011357.A64_2.P6": {
+   "status": "represented",
+   "by": [
+    "A64_2.P6",
+    "대통령령감경사유"
+   ]
+  },
+  "L011357.A64_2.P7": {
+   "status": "represented",
+   "by": [
+    "A64_2.P7.ground",
+    "A64_2.P7"
+   ]
+  },
+  "L011357.A64_2.P7.I1": {
+   "status": "represented",
+   "by": [
+    "A64_2.P7.ground"
+   ]
+  },
+  "L011357.A64_2.P7.I2": {
+   "status": "represented",
+   "by": [
+    "A64_2.P7.ground"
+   ]
+  },
+  "L011357.A64_2.P7.I3": {
+   "status": "represented",
+   "by": [
+    "A64_2.P7.ground"
+   ]
+  },
+  "L011357.A64_2.P7.I4": {
+   "status": "represented",
+   "by": [
+    "A64_2.P7.ground",
+    "대통령령부과면제사유"
+   ]
+  },
+  "L011357.A64_2.P8": {
+   "status": "represented",
+   "by": [
+    "A64_2.P8",
+    "대통령령과징금산정"
+   ]
+  },
+  "L011357.A64_2.P9": {
+   "status": "represented",
+   "by": [
+    "A64_2.P9"
+   ]
+  },
+  "L011357.A64_2.P10": {
+   "status": "represented",
+   "by": [
+    "A64_2.P10"
+   ]
+  },
+  "L011357.A64_2.P11": {
+   "status": "represented",
+   "by": [
+    "A64_2.P11",
+    "대통령령환급이자율"
+   ]
+  },
+  "L011357.A64_2.P12": {
+   "status": "represented",
+   "by": [
+    "A64_2.P12.case",
+    "A64_2.P12",
+    "relation.71"
+   ]
+  },
+  "L011357.A65": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A65.P1": {
+   "status": "represented",
+   "by": [
+    "A65.law",
+    "A65.P1"
+   ]
+  },
+  "L011357.A65.P2": {
+   "status": "represented",
+   "by": [
+    "A65.rec",
+    "A65.P2",
+    "A65.respect"
+   ]
+  },
+  "L011357.A65.P3": {
+   "status": "represented",
+   "by": [
+    "A65.rec",
+    "A65.P3",
+    "A65.respect"
+   ]
+  },
+  "L011357.A66": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A66.P1": {
+   "status": "represented",
+   "by": [
+    "A66.measure",
+    "A66.P1"
+   ]
+  },
+  "L011357.A66.P2": {
+   "status": "represented",
+   "by": [
+    "A66.measure",
+    "A66.P2"
+   ]
+  },
+  "L011357.A66.P3": {
+   "status": "represented",
+   "by": [
+    "대통령령공표방법"
+   ]
+  },
+  "L011357.A67": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A67.P1": {
+   "status": "represented",
+   "by": [
+    "A67.report",
+    "A67.P1"
+   ]
+  },
+  "L011357.A67.P2": {
+   "status": "represented",
+   "by": [
+    "A67.P2"
+   ]
+  },
+  "L011357.A67.P2.I1": {
+   "status": "represented",
+   "by": [
+    "A67.P2"
+   ]
+  },
+  "L011357.A67.P2.I2": {
+   "status": "represented",
+   "by": [
+    "A67.P2"
+   ]
+  },
+  "L011357.A67.P2.I3": {
+   "status": "represented",
+   "by": [
+    "A67.P2"
+   ]
+  },
+  "L011357.A67.P2.I4": {
+   "status": "represented",
+   "by": [
+    "A67.P2"
+   ]
+  },
+  "L011357.A67.P2.I5": {
+   "status": "represented",
+   "by": [
+    "A67.P2"
+   ]
+  },
+  "L011357.A67.P2.I6": {
+   "status": "represented",
+   "by": [
+    "A67.P2"
+   ]
+  },
+  "L011357.A68": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A68.P1": {
+   "status": "represented",
+   "by": [
+    "A68.delegator",
+    "A68.transfer",
+    "A68.P1",
+    "대통령령권한위임",
+    "대통령령위탁전문기관"
+   ]
+  },
+  "L011357.A68.P2": {
+   "status": "represented",
+   "by": [
+    "A68.P2"
+   ]
+  },
+  "L011357.A68.P3": {
+   "status": "represented",
+   "by": [
+    "A68.P3"
+   ]
+  },
+  "L011357.A69": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A69.P1": {
+   "status": "represented",
+   "by": [
+    "A69.P1"
+   ]
+  },
+  "L011357.A69.P2": {
+   "status": "represented",
+   "by": [
+    "A69.P2"
+   ]
+  },
+  "L011357.A70": {
+   "status": "represented",
+   "by": [
+    "A70.I1",
+    "A70.I2"
+   ]
+  },
+  "L011357.A70.I1": {
+   "status": "represented",
+   "by": [
+    "A70.I1"
+   ]
+  },
+  "L011357.A70.I2": {
+   "status": "represented",
+   "by": [
+    "A70.I2",
+    "A70.I2.main"
+   ]
+  },
+  "L011357.A71": {
+   "status": "represented",
+   "by": [
+    "A71.I1",
+    "A71.I2",
+    "A71.I3",
+    "A71.I4",
+    "A71.I5",
+    "A71.I6",
+    "A71.I7",
+    "A71.I8",
+    "A71.I9",
+    "A71.I10"
+   ]
+  },
+  "L011357.A71.I1": {
+   "status": "represented",
+   "by": [
+    "A71.I1"
+   ]
+  },
+  "L011357.A71.I2": {
+   "status": "represented",
+   "by": [
+    "A71.I2"
+   ]
+  },
+  "L011357.A71.I3": {
+   "status": "represented",
+   "by": [
+    "A71.I3"
+   ]
+  },
+  "L011357.A71.I4": {
+   "status": "represented",
+   "by": [
+    "A71.I4"
+   ]
+  },
+  "L011357.A71.I5": {
+   "status": "represented",
+   "by": [
+    "A71.I5"
+   ]
+  },
+  "L011357.A71.I6": {
+   "status": "represented",
+   "by": [
+    "A71.I6"
+   ]
+  },
+  "L011357.A71.I7": {
+   "status": "represented",
+   "by": [
+    "A71.I7"
+   ]
+  },
+  "L011357.A71.I8": {
+   "status": "represented",
+   "by": [
+    "A71.I8"
+   ]
+  },
+  "L011357.A71.I9": {
+   "status": "represented",
+   "by": [
+    "A71.I9"
+   ]
+  },
+  "L011357.A71.I10": {
+   "status": "represented",
+   "by": [
+    "A71.I10"
+   ]
+  },
+  "L011357.A72": {
+   "status": "represented",
+   "by": [
+    "A72.I1",
+    "A72.I2",
+    "A72.I3"
+   ]
+  },
+  "L011357.A72.I1": {
+   "status": "represented",
+   "by": [
+    "A72.I1"
+   ]
+  },
+  "L011357.A72.I2": {
+   "status": "represented",
+   "by": [
+    "A72.I2"
+   ]
+  },
+  "L011357.A72.I3": {
+   "status": "represented",
+   "by": [
+    "A72.I3"
+   ]
+  },
+  "L011357.A73": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A73.P1": {
+   "status": "represented",
+   "by": [
+    "A73.P1.I1",
+    "A73.P1.I2",
+    "A73.P1.I3",
+    "A73.P1.I4",
+    "A73.P1.I5"
+   ]
+  },
+  "L011357.A73.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A73.P1.I1"
+   ]
+  },
+  "L011357.A73.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A73.P1.I2"
+   ]
+  },
+  "L011357.A73.P1.I3": {
+   "status": "represented",
+   "by": [
+    "A73.P1.I3"
+   ]
+  },
+  "L011357.A73.P1.I4": {
+   "status": "represented",
+   "by": [
+    "A73.P1.I4"
+   ]
+  },
+  "L011357.A73.P1.I5": {
+   "status": "represented",
+   "by": [
+    "A73.P1.I5"
+   ]
+  },
+  "L011357.A73.P2": {
+   "status": "represented",
+   "by": [
+    "A73.P2"
+   ]
+  },
+  "L011357.A74": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A74.P1": {
+   "status": "represented",
+   "by": [
+    "A74.agent",
+    "A74.care",
+    "A74.P1"
+   ]
+  },
+  "L011357.A74.P2": {
+   "status": "represented",
+   "by": [
+    "A74.agent",
+    "A74.care",
+    "A74.P2.A71",
+    "A74.P2.A72",
+    "A74.P2.A73"
+   ]
+  },
+  "L011357.A74_2": {
+   "status": "represented",
+   "by": [
+    "A74_2.offender",
+    "A74_2"
+   ]
+  },
+  "L011357.A75": {
+   "status": "container",
+   "by": []
+  },
+  "L011357.A75.P1": {
+   "status": "represented",
+   "by": [
+    "A75.P1.I1",
+    "A75.P1.I2"
+   ]
+  },
+  "L011357.A75.P1.I1": {
+   "status": "represented",
+   "by": [
+    "A75.P1.I1"
+   ]
+  },
+  "L011357.A75.P1.I2": {
+   "status": "represented",
+   "by": [
+    "A75.P1.I2"
+   ]
+  },
+  "L011357.A75.P2": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I1",
+    "A75.P2.I2",
+    "A75.P2.I3",
+    "A75.P2.I4",
+    "A75.P2.I5",
+    "A75.P2.I6",
+    "A75.P2.I7",
+    "A75.P2.I8",
+    "A75.P2.I9",
+    "A75.P2.I10",
+    "A75.P2.I11",
+    "A75.P2.I12",
+    "A75.P2.I13",
+    "A75.P2.I14",
+    "A75.P2.I14_2",
+    "A75.P2.I14_3",
+    "A75.P2.I14_4",
+    "A75.P2.I15",
+    "A75.P2.I15_2",
+    "A75.P2.I16",
+    "A75.P2.I17",
+    "A75.P2.I18",
+    "A75.P2.I19",
+    "A75.P2.I20",
+    "A75.P2.I21",
+    "A75.P2.I22",
+    "A75.P2.I23",
+    "A75.P2.I24",
+    "A75.P2.I25",
+    "A75.P2.I26",
+    "A75.P2.I27"
+   ]
+  },
+  "L011357.A75.P2.I1": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I1"
+   ]
+  },
+  "L011357.A75.P2.I2": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I2"
+   ]
+  },
+  "L011357.A75.P2.I3": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I3"
+   ]
+  },
+  "L011357.A75.P2.I4": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I4"
+   ]
+  },
+  "L011357.A75.P2.I5": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I5"
+   ]
+  },
+  "L011357.A75.P2.I6": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I6"
+   ]
+  },
+  "L011357.A75.P2.I7": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I7"
+   ]
+  },
+  "L011357.A75.P2.I8": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I8"
+   ]
+  },
+  "L011357.A75.P2.I9": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I9"
+   ]
+  },
+  "L011357.A75.P2.I10": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I10"
+   ]
+  },
+  "L011357.A75.P2.I11": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I11"
+   ]
+  },
+  "L011357.A75.P2.I12": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I12"
+   ]
+  },
+  "L011357.A75.P2.I13": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I13"
+   ]
+  },
+  "L011357.A75.P2.I14": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I14"
+   ]
+  },
+  "L011357.A75.P2.I14_2": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I14_2"
+   ]
+  },
+  "L011357.A75.P2.I14_3": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I14_3"
+   ]
+  },
+  "L011357.A75.P2.I14_4": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I14_4"
+   ]
+  },
+  "L011357.A75.P2.I15": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I15"
+   ]
+  },
+  "L011357.A75.P2.I15_2": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I15_2"
+   ]
+  },
+  "L011357.A75.P2.I16": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I16"
+   ]
+  },
+  "L011357.A75.P2.I17": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I17"
+   ]
+  },
+  "L011357.A75.P2.I18": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I18"
+   ]
+  },
+  "L011357.A75.P2.I19": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I19"
+   ]
+  },
+  "L011357.A75.P2.I20": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I20"
+   ]
+  },
+  "L011357.A75.P2.I21": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I21"
+   ]
+  },
+  "L011357.A75.P2.I22": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I22"
+   ]
+  },
+  "L011357.A75.P2.I23": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I23"
+   ]
+  },
+  "L011357.A75.P2.I24": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I24"
+   ]
+  },
+  "L011357.A75.P2.I25": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I25"
+   ]
+  },
+  "L011357.A75.P2.I26": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I26"
+   ]
+  },
+  "L011357.A75.P2.I27": {
+   "status": "represented",
+   "by": [
+    "A75.P2.I27"
+   ]
+  },
+  "L011357.A75.P3": {
+   "status": "represented",
+   "by": [
+    "A75.P3.I1",
+    "A75.P3.I2",
+    "A75.P3.I3",
+    "A75.P3.I4"
+   ]
+  },
+  "L011357.A75.P3.I1": {
+   "status": "represented",
+   "by": [
+    "A75.P3.I1"
+   ]
+  },
+  "L011357.A75.P3.I2": {
+   "status": "represented",
+   "by": [
+    "A75.P3.I2"
+   ]
+  },
+  "L011357.A75.P3.I3": {
+   "status": "represented",
+   "by": [
+    "A75.P3.I3"
+   ]
+  },
+  "L011357.A75.P3.I4": {
+   "status": "represented",
+   "by": [
+    "A75.P3.I4"
+   ]
+  },
+  "L011357.A75.P4": {
+   "status": "represented",
+   "by": [
+    "A75.P4.I1",
+    "A75.P4.I2",
+    "A75.P4.I3",
+    "A75.P4.I4",
+    "A75.P4.I5",
+    "A75.P4.I6",
+    "A75.P4.I7",
+    "A75.P4.I8",
+    "A75.P4.I9_2",
+    "A75.P4.I10",
+    "A75.P4.I11",
+    "A75.P4.I12"
+   ]
+  },
+  "L011357.A75.P4.I1": {
+   "status": "represented",
+   "by": [
+    "A75.P4.I1"
+   ]
+  },
+  "L011357.A75.P4.I2": {
+   "status": "represented",
+   "by": [
+    "A75.P4.I2"
+   ]
+  },
+  "L011357.A75.P4.I3": {
+   "status": "represented",
+   "by": [
+    "A75.P4.I3"
+   ]
+  },
+  "L011357.A75.P4.I4": {
+   "status": "represented",
+   "by": [
+    "A75.P4.I4"
+   ]
+  },
+  "L011357.A75.P4.I5": {
+   "status": "represented",
+   "by": [
+    "A75.P4.I5"
+   ]
+  },
+  "L011357.A75.P4.I6": {
+   "status": "represented",
+   "by": [
+    "A75.P4.I6"
+   ]
+  },
+  "L011357.A75.P4.I7": {
+   "status": "represented",
+   "by": [
+    "A75.P4.I7"
+   ]
+  },
+  "L011357.A75.P4.I8": {
+   "status": "represented",
+   "by": [
+    "A75.P4.I8"
+   ]
+  },
+  "L011357.A75.P4.I9": {
+   "status": "deleted",
+   "by": [],
+   "reason": "삭제<2026.3.10>"
+  },
+  "L011357.A75.P4.I9_2": {
+   "status": "represented",
+   "by": [
+    "A75.P4.I9_2"
+   ]
+  },
+  "L011357.A75.P4.I10": {
+   "status": "represented",
+   "by": [
+    "A75.P4.I10"
+   ]
+  },
+  "L011357.A75.P4.I11": {
+   "status": "represented",
+   "by": [
+    "A75.P4.I11"
+   ]
+  },
+  "L011357.A75.P4.I12": {
+   "status": "represented",
+   "by": [
+    "A75.P4.I12"
+   ]
+  },
+  "L011357.A75.P5": {
+   "status": "represented",
+   "by": [
+    "A75.P5"
+   ]
+  },
+  "L011357.A76": {
+   "status": "represented",
+   "by": [
+    "A76",
+    "relation.72"
+   ]
+  }
+ }
+}

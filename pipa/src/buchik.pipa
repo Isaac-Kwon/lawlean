@@ -1,0 +1,65 @@
+# 부칙 (addenda) of 개인정보 보호법 — one status per addendum unit, reference date 2026-12-12.
+# Statuses:
+#   spent          an effective-date rule whose date has passed, or a one-off duty whose period has run out
+#   pending        an effective-date rule whose date has not yet come
+#   transitional   a transitional rule (경과조치) that may still govern facts from before an amendment
+#   application    an application rule (적용례) fixing which facts an amendment reaches; still decides old cases
+#   amends-other   amends or repeals another statute; its effect lies in that statute
+#   amends-this    amends this Act (ministry renamings in 정부조직법 addenda); already merged into the pinned text
+# Addenda are not formalised as norms: they decide which version of a rule applies in time, which the
+# Lean model (a single version, the pinned text) does not represent. Each is listed with its effect.
+
+addendum B10465.A1 spent | 시행일: 공포 후 6개월 (2011-09-30); 제24조제2항·제75조제2항제5호 1년 후. Both dates passed.
+addendum B10465.A2 amends-other | repeals 공공기관의 개인정보보호에 관한 법률.
+addendum B10465.A3 transitional | acts of and towards the former 개인정보분쟁조정위원회 (정보통신망법) count as acts of and towards the 분쟁조정위원회 of this Act. Matters from 2011 only.
+addendum B10465.A4 transitional | personal data lawfully processed under other laws before 2011-09-30 count as processed under this Act. Still relevant to data collected before then.
+addendum B10465.A5 transitional | penalties for violations of the repealed 공공기관 Act and of the former 정보통신망법 before 2011-09-30 follow the old law. Prosecution periods have very likely run out.
+addendum B10465.A6 amends-other | amends 14 other statutes to cite this Act in place of the repealed 공공기관 Act.
+addendum B10465.A7 transitional | citations of the repealed 공공기관 Act in other statutes count as citations of the matching provisions of this Act.
+addendum B11690.A1 spent | 정부조직법 addendum: in force on promulgation (2013-03-23).
+addendum B11690.A6 amends-this | renames 행정안전부장관 to 안전행정부장관 in this Act; superseded by later renamings and by the transfer of powers to 보호위원회 (부칙 제16930호).
+addendum B11990.A1 spent | 시행일: 공포 후 1년 (2014-08-07).
+addendum B11990.A2 spent | controllers had to destroy resident registration numbers held at 2014-08-07 within two years unless 제24조의2제1항 allowed them (①); failure counts as a breach of 제24조의2제1항 (②, a deeming). The period ended 2016-08-06; the deeming still decides breaches from that time.
+addendum B12504 spent | 시행일: on promulgation (2014-03-24); 제24조의2 and 제75조제2항제5호 as amended by 제11990호 from 2016-01-01. Both dates passed.
+addendum B12844.A1 spent | 정부조직법 addendum: in force on promulgation (2014-11-19).
+addendum B12844.A6 amends-this | renames 안전행정부장관 to 행정자치부장관 in this Act; superseded.
+addendum B13423.A1 spent | 시행일: on promulgation (2015-07-24), several provisions one year later, 제24조의2제2항 and 제75조제2항제4호의3 from 2016-01-01. All dates passed.
+addendum B13423.A2 application | statutory and punitive damages (제39조제3항·제4항, 제39조의2) apply to claims for data lost, stolen, leaked, forged, altered or damaged after 2015-07-24. Still decides older claims.
+addendum B13423.A3 transitional | certifications given by the minister before the amendment count as certifications under 제32조의2.
+addendum B13423.A4 transitional | auditor qualifications obtained before the amendment count under this Act.
+addendum B13423.A5 transitional | members of the 분쟁조정위원회 appointed by the minister count as appointed by 보호위원회 under 제40조.
+addendum B13423.A6 transitional | penalties and 과태료 for violations before 2015-07-24 follow the old provisions.
+addendum B14107.A1 spent | 시행일: 공포 후 6개월 (2016-09-30); 제24조의2제1항제1호 and 제67조제2항제5호 one year later. Dates passed.
+addendum B14107.A2 application | 제20조제2항·제3항 (notice of the source of data collected from others) apply from the first such collection after 2016-09-30.
+addendum B14107.A3 spent | existing privacy policies count as policies under 제30조제1항 (①); controllers had six months to revise them (②). The period has run out.
+addendum B14765 spent | 시행일: 공포 후 6개월 (2017-10-19).
+addendum B14839.A1 spent | 정부조직법 addendum: in force on promulgation (2017-07-26).
+addendum B14839.A5 amends-this | renames 행정자치부장관 to 행정안전부장관 in this Act; superseded by the transfer to 보호위원회.
+addendum B16930.A1 spent | 시행일: 공포 후 6개월 (2020-08-05).
+addendum B16930.A2 spent | terms of the members of the former 보호위원회 ended the day before 2020-08-05 (a deeming).
+addendum B16930.A3 transitional | 보호위원회 takes over the personal-data tasks of 방송통신위원회 and 행정안전부장관; their earlier notices, dispositions and filings count as those of or to 보호위원회; designated officials count as its officials.
+addendum B16930.A4 transitional | acts of and towards the former 보호위원회 count as acts of and towards 보호위원회 under this Act.
+addendum B16930.A5 transitional | certification and audit bodies and certifications under 정보통신망법 제47조의3 count as designations and certifications under 제32조의2.
+addendum B16930.A6 transitional | delegations and entrustments of the minister's powers count as those of 보호위원회 (제68조).
+addendum B16930.A7 transitional | penalties and 과태료 for acts before 2020-08-05 follow the old provisions.
+addendum B16930.A8 transitional | 과징금 for acts ended before 2020-08-05 follow the old provisions.
+addendum B16930.A9 amends-other | amends 방송통신위원회법, 신용정보법, 정부조직법 and 주민등록법.
+addendum B16930.A10 transitional | citations of 방송통신위원회, 행정안전부 and the former 정보통신망법 provisions in other statutes count as citations of 보호위원회 and of this Act.
+addendum B19234.A1 spent | 시행일: 공포 후 6개월 (2023-09-15); listed provisions one year later (2024-03-15); 제35조의2 on a decree date within two years. All dates passed.
+addendum B19234.A2 application | 제34조 (as amended in 2023) applies to losses, thefts and leaks learned of after 2023-09-15; since amended again by 제21445호.
+addendum B19234.A3 application | 제39조의3–제39조의6 apply to damages actions brought after 2023-09-15.
+addendum B19234.A4 application | the 2023 dispute-mediation amendments (제43조③, 제45조②–④, 제45조의2, 제47조③④) apply to mediation applied for after 2023-09-15.
+addendum B19234.A5 application | 제58조 (as amended) applies to processing after 2023-09-15.
+addendum B19234.A6 application | 제66조제2항 applies to conduct after 2023-09-15.
+addendum B19234.A7 application | 제67조 (as amended) applies from the report drawn up in the year after 2023-09-15.
+addendum B19234.A8 transitional | 과징금 for violations ended before 2023-09-15 follow the old 제28조의6, 제34조의2 and 제39조의15 notwithstanding 제64조의2 (①); continuing violations fall under 제64조의2 (②).
+addendum B19234.A9 spent | public bodies had 60 days to register files holding data under the former 제58조제1항제1호. The period has run out.
+addendum B19234.A10 spent | public bodies had two years to carry out impact assessments of those files (to 2025-09-14). The period has run out.
+addendum B19234.A11 amends-other | amends 11 statutes (fixed CCTV terminology, 신용정보법 cross-references).
+addendum B20897.A1 spent | 시행일: 공포 후 6개월 (2025-10-02).
+addendum B20897.A2 spent | controllers with a qualifying corporation had six months (to about 2026-04-02) to designate it as domestic representative (제31조의2제2항). The period has run out; the duty itself is 제31조의2제2항.
+addendum B21445.A1 pending | 시행일: 공포 후 6개월 (2026-09-10, passed); but 제32조의2제1항 단서 and 제75조제2항제15호 only from 2027-07-01 — not yet in force on the reference date (A32_2.P1.mandatory, A75.P2.I15).
+addendum B21445.A2 application | the 2026 제34조 (breach notices and reports) applies to leaks and possible leaks learned of after 2026-09-10, and 제34조제3항 to leaks after that date.
+addendum B21445.A3 application | 제64조의2제2항: 제1호 only for repeat violations after a 과징금 for a violation after 2026-09-10; 제2호 also for violations not ended at that date; 제3호 for orders received after it.
+addendum B21445.A4 amends-other | amends 신용정보법 and 정보통신망법 cross-references to 제31조.
+addendum B21910 pending | 시행일: 공포 후 6개월 (2027-03-09). The pinned text is this version, so the formalisation describes the Act as it will read from 2027-03-09; the changes made by 제21910호 are not yet in force on the reference date.

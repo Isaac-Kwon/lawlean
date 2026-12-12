@@ -1,0 +1,237 @@
+# 제8장 개인정보 단체소송 (제51조–제57조). Format: pipa/README.md.
+chapter 8 개인정보 단체소송
+
+# ---------------------------------------------------------------- vocabulary added by this file
+event 허가 a court granting leave (object: what is allowed)
+event 나타남 coming to light (actor: through whom, object: what comes to light)
+noun 외국사업자 a foreign business operator
+noun 지방법원본원 the main court (본원) of a district court
+rel 사무소/2 o is an office of organisation x
+rel 업무담당자/2 z is a person in charge of the business of x
+rel 관할구역/2 place p lies within the district of court k
+rel 기재됨/2 document f states matter m
+rel 첨부됨/2 document m is attached to document f
+rel 동일사안/2 suit l2 concerns the same matter as suit l
+ot 주된/1 "주된" main, principal
+ot 상시적/1 "상시적으로" continually
+ot 동일한/2 "법률상 또는 사실상 동일한" infringement k is legally or factually the same as infringement h
+ot 새로운/1 "새로운" new (evidence not available before)
+lean 정회원1천명이상/1 `fun w g => 1000 ≤ Lawlean.PIPA.count "정회원" w g` organisation g has at least 1,000 full members
+lean 상시구성원5천명이상/1 `fun w g => 5000 ≤ Lawlean.PIPA.count "상시 구성원" w g` organisation g has at least 5,000 regular members
+lean 요청인100명이상/1 `fun w q => 100 ≤ Lawlean.PIPA.count "요청한 정보주체" w q` request q is made by at least 100 data subjects
+lean 경과3년/2 `fun w a e => 3 ≤ Lawlean.PIPA.yearGap w a e` at least three years lie between event a and event e
+ext 소비자단체등록/1 "소비자기본법 제29조" registration of a consumer organisation with the Fair Trade Commission under that article
+ext 비영리민간단체/1 "비영리민간단체 지원법 제2조" a non-profit non-governmental organisation as that article defines it
+ext 민사소송법적용/1 "민사소송법" the Civil Procedure Act governs action l where this Act has no special provision
+ext 보전처분/1 "민사집행법 제4편" a provisional remedy (가압류ㆍ가처분) under Part 4 of the Civil Execution Act
+deleg 대법원규칙단체소송절차/1 @A57.P3 대법원규칙 "단체소송의 절차에 관하여 필요한 사항"
+
+# ---------------------------------------------------------------- 제51조 (단체소송의 대상 등)
+def A51.refused(x) @A51
+  : 개인정보처리자(x) ∧ ∃ g. 집단분쟁조정(g)
+      ∧ ((∃ r. 거부[r; x, g]) ∨ ∃ o. 결과(o) ∧ 귀속(o,g) ∧ ¬ ∃ a. 수락[a; x, o])
+  reading: "집단분쟁조정을 거부하거나 집단분쟁조정의 결과를 수락하지 아니한 경우" — the controller refused to take part in the collective mediation (or the mediation itself) or did not accept its outcome.
+
+def A51.I1.S1(g b) @A51.I1.S1
+  : ∃ o p h y i k. 정관(o,g) ∧ 목적(p) ∧ 귀속(p,g) ∧ 근거(p,o) ∧ 주된(p) ∧ 상시적(p)
+      ∧ 정보주체(y,i) ∧ 권익(k) ∧ 귀속(k,y) ∧ 증진[h; g, k] ∧ 관한(p,h)
+  reading: Base «정관» is the articles of a juristic person; a consumer organisation need not be incorporated, so the word is read as the organisation's constitution in general.
+
+def A51.I1.S2(g b) @A51.I1.S2
+  : 정회원1천명이상(g)
+
+def A51.I1.S3(g b) @A51.I1.S3
+  : ∃ a. 소비자단체등록(a) ∧ 대상(a,g) ∧ 경과3년(a,b)
+  reading: the three years are counted from the registration to the filing b of the action.
+
+def A51.I1(g b) @A51.I1
+  : 소비자단체(g) ∧ (∃ a. 소비자단체등록(a) ∧ 대상(a,g)) ∧ A51.I1.S1(g,b) ∧ A51.I1.S2(g,b) ∧ A51.I1.S3(g,b)
+
+def A51.I2.S1(g b) @A51.I2.S1
+  : ∃ q h. 침해(h) ∧ 요청(q) ∧ 상대방(q,g) ∧ 대상(q,b) ∧ 요청인100명이상(q)
+      ∧ ∀ y. 행위자(q,y) → (∃ i. 정보주체(y,i)) ∧ ∃ k. 침해(k) ∧ 입음(y,k) ∧ 동일한(k,h)
+  reading: "단체소송의 제기를 요청받을 것" — the request q is about the filing b (`대상(q,b)`); every requester suffered an infringement legally or factually the same as h.
+
+def A51.I2.S2(g b) @A51.I2.S2
+  : ∃ o p a k. 정관(o,g) ∧ 목적(p) ∧ 귀속(p,g) ∧ (∃ h i. 개인정보(i) ∧ 보호[h; _, i] ∧ 관한(p,h))
+      ∧ 명시[a; g, p, _, o] ∧ 활동(k) ∧ 행위자(k,g) ∧ 위함(k,p) ∧ 선행(a,k) ∧ 경과3년(k,b)
+  reading: "최근 3년 이상 이를 위한 활동실적" — activities for that purpose, after the purpose was written into the constitution, reaching back at least three years before the filing.
+  question: must the activity have been continuous over the three years, or is an activity record that starts three years back enough? The formula takes the second reading.
+
+def A51.I2.S3(g b) @A51.I2.S3
+  : 상시구성원5천명이상(g)
+
+def A51.I2.S4(g b) @A51.I2.S4
+  : ∃ a o. 중앙행정기관(o) ∧ 등록[a; _, g, o]
+
+def A51.I2(g b) @A51.I2
+  : 비영리민간단체(g) ∧ A51.I2.S1(g,b) ∧ A51.I2.S2(g,b) ∧ A51.I2.S3(g,b) ∧ A51.I2.S4(g,b)
+
+def 단체소송(l) @A51
+  : 소송(l) ∧ (∃ g b c. (A51.I1(g,b) ∨ A51.I2(g,b)) ∧ 원고(g,l) ∧ 제기[b; g, l, c] ∧ 법원(c))
+      ∧ ∃ q h k r. 청구(q) ∧ 귀속(q,l) ∧ 침해(k) ∧ 권리(r) ∧ 대상(k,r) ∧ (금지(h) ∨ 중지(h)) ∧ 대상(h,k) ∧ 내용(q,h)
+  note: "(이하 "단체소송"이라 한다)" — an action by a qualified organisation seeking an injunction against, or the stopping of, conduct that infringes rights.
+
+norm A51 right @A51
+  vars: g x
+  subject: 단체(g)
+  cond: A51.refused(x)
+  act: ∃ b l c. 단체소송(l) ∧ 피고(x,l) ∧ 법원(c) ∧ 제기[b; g, l, c] ∧ (A51.I1(g,b) ∨ A51.I2(g,b))
+  reading: the requirements of 제1호ㆍ제2호 are measured at the filing b.
+  question: must the suit be about the same infringement as the refused collective mediation? The text links the two only by the condition; the formula does not tie the suit's subject to the mediation's.
+
+# ---------------------------------------------------------------- 제52조 (전속관할)
+def A52.P1.place(p l) @A52.P1
+  : ∃ x. 피고(x,l)
+      ∧ ((∃ o. (사무소(o,x) ∨ 영업소(o,x)) ∧ 주된(o) ∧ 위치(o,p))
+         ∨ ((¬ ∃ o. (사무소(o,x) ∨ 영업소(o,x)) ∧ 주된(o)) ∧ ∃ z. 업무담당자(z,x) ∧ 주된(z) ∧ 주소(p,z)))
+  reading: "주된" qualifies both 사무소 and 영업소; the address of the main person in charge counts only when there is neither.
+  reading: Base «영업소» is a merchant's place of business (상법); here it is any business establishment of the defendant.
+
+norm A52.P1 constitutive @A52.P1
+  vars: l
+  subject: 단체소송(l)
+  act: ∃ c k p. 합의부(c) ∧ 지방법원본원(k) ∧ 소속(c,k) ∧ A52.P1.place(p,l) ∧ 관할구역(p,k) ∧ 전속관할(c,l)
+       ∧ ∀ e. 전속관할(e,l) → e = c
+  reading: "관할에 전속한다" — only that panel has jurisdiction; no agreement or appearance can create another forum (민사소송법 제31조).
+
+norm A52.P2 constitutive @A52.P2
+  vars: l x
+  subject: 단체소송(l) ∧ 피고(x,l) ∧ 외국사업자(x)
+  act: ∀ p. A52.P1.place(p,l) → 국내(p)
+  reading: for a foreign business operator only its offices, places of business or persons in charge in Korea are considered, so the place under 제1항 is in Korea.
+  question: 제2항 lists 사무소ㆍ영업소 and 업무담당자의 주소 together, without the fallback order of 제1항; is the order of 제1항 kept for foreign operators? The formula keeps it.
+
+# ---------------------------------------------------------------- 제53조 (소송대리인의 선임)
+norm A53 obligation @A53
+  vars: g l
+  subject: 원고(g,l)
+  cond: 단체소송(l)
+  act: ∃ z a. 변호사(z) ∧ 선임[a; g, z] ∧ 소송대리인(z,g)
+  note: the action cannot proceed without counsel (a procedural requirement); the Act attaches no other sanction.
+
+consequence A53.counsel proceduralDefect @A53
+  for: A53
+
+# ---------------------------------------------------------------- 제54조 (소송허가신청)
+def 소송허가신청서(f l) @A54.P1
+  : 문서(f) ∧ ∃ q h. 신청(q) ∧ 허가(h) ∧ 대상(h,l) ∧ 대상(q,h) ∧ 관한(f,q)
+  note: the written application for leave to bring the action.
+
+def A54.P1.I1(f l) @A54.P1.I1
+  : ∃ g. 원고(g,l) ∧ 기재됨(f,g) ∧ ∀ z. 소송대리인(z,g) → 기재됨(f,z)
+
+def A54.P1.I2(f l) @A54.P1.I2
+  : ∃ x. 피고(x,l) ∧ 기재됨(f,x)
+
+def A54.P1.I3(f l) @A54.P1.I3
+  : ∃ m r y i k. 정보주체(y,i) ∧ 권리(r) ∧ 귀속(r,y) ∧ 침해(k) ∧ 대상(k,r) ∧ 사항(m) ∧ 관한(m,r) ∧ 관한(m,k) ∧ 기재됨(f,m)
+  reading: "정보주체의 침해된 권리의 내용" — a statement of what the infringed rights are.
+
+norm A54.P1 obligation @A54.P1
+  vars: g l
+  subject: 단체(g)
+  cond: 단체소송(l) ∧ ∃ b c. 제기[b; g, l, c]
+  act: ∃ f s n c a e. 소송허가신청서(f,l) ∧ A54.P1.I1(f,l) ∧ A54.P1.I2(f,l) ∧ A54.P1.I3(f,l)
+       ∧ 소(n) ∧ 귀속(n,l) ∧ 소장(s,n) ∧ 법원(c) ∧ 제출[a; g, f, c] ∧ 제출[e; g, s, c] ∧ 때(a,e)
+  reading: "소장과 함께" — the application goes in with the complaint (`때(a,e)`).
+
+def A54.P2.I1(m g) @A54.P2.I1
+  : 자료(m) ∧ (∃ b. A51.I1(g,b) ∨ A51.I2(g,b)) ∧ ∃ s. 소명(s) ∧ 수단(s,m) ∧ 대상(s,g)
+  reading: the material makes a prima facie showing (소명) that organisation g meets the requirements of 제51조제1호 or 제2호.
+
+def A54.P2.I2(m l) @A54.P2.I2
+  : 문서(m) ∧ ∃ x s. 피고(x,l) ∧ A51.refused(x) ∧ 증명(s) ∧ 수단(s,m) ∧ 대상(s,x)
+  reading: the document proves (증명, a higher standard than 소명) that the controller refused the mediation or did not accept its result.
+
+norm A54.P2 obligation @A54.P2
+  vars: g f l
+  subject: 단체(g)
+  cond: 소송허가신청서(f,l) ∧ ∃ a c. 제출[a; g, f, c]
+  act: ∃ m1 m2. A54.P2.I1(m1,g) ∧ A54.P2.I2(m2,l) ∧ 첨부됨(m1,f) ∧ 첨부됨(m2,f)
+
+# ---------------------------------------------------------------- 제55조 (소송허가요건 등)
+def A55.P1.I1(l) @A55.P1.I1
+  : ∃ x. 피고(x,l) ∧ A51.refused(x)
+  reading: "분쟁조정위원회의 조정을 거부하거나 조정결과를 수락하지 아니하였을 것" — read through 제51조, which allows the action only after a collective mediation (집단분쟁조정).
+  finding: 제55조제1항제1호 and 제54조제2항제2호 speak of "조정" in general while 제51조 requires "집단분쟁조정"; read literally, leave could rest on a refused individual mediation, but no organisation may sue without 제51조's condition.
+
+def A55.P1.I2(l) @A55.P1.I2
+  : ∃ f. 소송허가신청서(f,l) ∧ A54.P1.I1(f,l) ∧ A54.P1.I2(f,l) ∧ A54.P1.I3(f,l)
+  reading: "기재사항에 흠결이 없을 것" — every item of 제54조제1항 is stated.
+
+norm A55.P1 obligation @A55.P1
+  vars: c l
+  subject: 법원(c)
+  cond: 단체소송(l) ∧ (∃ f g a. 소송허가신청서(f,l) ∧ 제출[a; g, f, c]) ∧ A55.P1.I1(l) ∧ A55.P1.I2(l)
+  act: ∃ h d. 결정(d) ∧ 허가[h; c, l] ∧ 수단(h,d)
+  reading: "허가한다" is read as binding: once both requirements are met the court grants leave by a ruling (결정).
+
+norm A55.P1.only prohibition @A55.P1
+  vars: c l
+  subject: 법원(c)
+  cond: 단체소송(l) ∧ ¬ (A55.P1.I1(l) ∧ A55.P1.I2(l))
+  act: ∃ h. 허가[h; c, l]
+  reading: "…경우에 한하여" — leave may not be granted unless both requirements are met.
+
+norm A55.P2 right @A55.P2
+  vars: p d
+  subject: ∃ l. 단체소송(l) ∧ (원고(p,l) ∨ 피고(p,l))
+  cond: 결정(d) ∧ ∃ h c l. (허가[h; c, l] ∨ 불허가[h; c, l]) ∧ 단체소송(l) ∧ 수단(h,d)
+  act: ∃ a. 즉시항고(a) ∧ 행위자(a,p) ∧ 대상(a,d)
+  reading: the text does not say who may appeal; the formula gives it to the plaintiff organisation and the defendant, the parties the ruling binds.
+
+# ---------------------------------------------------------------- 제56조 (확정판결의 효력)
+def A56.final(l j) @A56
+  : 단체소송(l) ∧ 판결(j) ∧ 귀속(j,l) ∧ ∃ q t. 청구(q) ∧ 귀속(q,l) ∧ 기각[j; _, q] ∧ 확정[t; _, j]
+  reading: "원고의 청구를 기각하는 판결이 확정된 경우" — a final judgment dismissing the claim on the merits.
+
+def A56.I1(l j) @A56.I1
+  : ∃ t e a o. 확정[t; _, j] ∧ 증거(e) ∧ 새로운(e) ∧ 나타남[a; o, e] ∧ 선행(t,a) ∧ 관련(e,l)
+      ∧ (국가(o) ∨ 지방자치단체(o) ∨ (기관(o) ∧ ∃ s z. (국가(z) ∨ 지방자치단체(z)) ∧ 설립[s; z, o]))
+  reading: "그 사안과 관련하여" — the new evidence concerns the matter of the dismissed action.
+
+def A56.I2(l j) @A56.I2
+  : ∃ g a. 원고(g,l) ∧ 행위자(a,g) ∧ 고의(g,a) ∧ 원인(j,a)
+  reading: "원고의 고의로 인한 것임이 밝혀진 경우" — the dismissal results from an act the plaintiff did intentionally; "밝혀진" (established) is not represented separately: the formula states the fact.
+
+def A56.proviso(l j) @A56
+  : A56.I1(l,j) ∨ A56.I2(l,j)
+
+norm A56 prohibition @A56
+  vars: g l j
+  subject: 단체(g) ∧ ∃ b. A51.I1(g,b) ∨ A51.I2(g,b)
+  cond: A56.final(l,j) ∧ ¬ 원고(g,l)
+  act: ∃ m b c. 단체소송(m) ∧ 제기[b; g, m, c] ∧ 동일사안(m,l)
+  exempt: A56.proviso(l,j)
+  reading: "제51조에 따른 다른 단체" — any other qualified organisation; the plaintiff of the dismissed action is bound by res judicata (Base «기판력») instead.
+  note: the bar works as an extension of the dismissal's binding force to other organisations; a suit brought in breach of it is dismissed as inadmissible.
+
+relation crossException A56.proviso -> A56 @A56.I1 @A56.I2
+  encoded: A56.exempt
+  note: proviso of 제56조 ("다만, … 그러하지 아니하다"): new evidence from a public body, or a dismissal caused intentionally by the plaintiff.
+
+consequence A56.dismissal dismissal @A56
+  for: A56
+
+# ---------------------------------------------------------------- 제57조 (「민사소송법」의 적용 등)
+norm A57.P1 constitutive @A57.P1
+  vars: l
+  subject: 단체소송(l)
+  act: 민사소송법적용(l)
+  reading: "이 법에 특별한 규정이 없는 경우" — the Civil Procedure Act governs everything 제51조–제56조 do not regulate.
+
+relation subsidiarity A57.P1 -> ext:민사소송법 @A57.P1
+  encoded: record
+  note: 제51조–제56조 and the 대법원규칙 of 제57조제3항 prevail over the Civil Procedure Act; the Act fills the gaps.
+
+norm A57.P2 power @A57.P2
+  vars: c l
+  subject: 법원(c)
+  cond: 단체소송(l) ∧ ∃ h d k r. 허가[h; k, l] ∧ 결정(d) ∧ 수단(h,d) ∧ §A55.P1(r) ∧ 근거(h,r)
+  act: ∃ a. 보전처분(a) ∧ 행위자(a,c) ∧ 관한(a,l)
+  reading: the court that may order the provisional remedy is any competent court under 민사집행법 (the formula does not restrict it to the court that granted leave).
+
+relation mutatis A57.P2 -> ext:민사집행법 제4편 @A57.P2
+  encoded: record
+  note: provisional remedies (가압류ㆍ가처분) of 민사집행법 제4편 become available once leave is granted.

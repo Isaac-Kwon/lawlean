@@ -1,0 +1,585 @@
+# 제3장 제3절–제5절 (제28조의2–제28조의15): 가명정보 특례, 국외 이전, 인공지능기술 개발 특례. Format: pipa/README.md.
+# The three sections are 특례: each relation statement below says which general rule of 제3장 제1–2절 a provision
+# displaces. Provisions of 제15조–제28조 are cited with § (written in parallel; their element names are not used here).
+
+# ================================================================ vocabulary added by this file
+noun 통계작성 compiling statistics
+noun 공익적기록보존 archiving in the public interest
+event 결합함 combining records (the act; «결합»/3 relates the result to the parts)
+event 반출 taking data out of the place where it is held
+event 승인 approving
+noun 별도 kept or given separately ("별도로", "별도의")
+noun 물리적 of a physical kind (a measure)
+event 확보 securing (안전성 확보, 예산의 확보)
+event 조치함 taking a measure (조치를 하다); noun «조치» is the measure itself
+noun 기록물 a record kept as a document (관련 기록)
+rel 기산/2 period t runs from event d (기산점, "…한 날부터")
+noun 대한민국 the Republic of Korea
+noun 시기 a time, timing
+noun 효과 an effect, a consequence
+event 고시 issuing an administrative notice (고시)
+noun 보호체계 a system of personal data protection
+ot 실질적동등/2 "실질적으로 동등한" level a is substantially equivalent to level b
+noun 계속 the act is still going on ("계속되고 있거나")
+ot 예상/1 "예상되는" expected
+ot 적정/2 "적정하게" adequately, measured against b
+event 수령 receiving (an order, a document)
+lean 칠일이내/2 `fun w a e => Lawlean.PIPA.withinDays 7 w a e` event e happens within 7 days from event a
+noun 성능 performance (of a technology)
+noun 음성 voice, speech
+noun 이미지 an image (still)
+noun 부호 a code, symbol
+noun 문자 text, characters
+noun 특성 a characteristic
+noun 관련성 relevance
+ot 어려움/2 "어려울" goal b is hard to achieve by way m
+noun 안전장치 a safeguard
+noun 환경 an environment (in which processing takes place)
+noun 클라우드환경 a cloud environment
+ot 추가적/1 "추가적" additional (beyond the ordinary measures)
+noun 사회적이익 a social interest
+ot 현저히낮은/1 "현저히 낮을" (a risk) is markedly low
+noun 위험요인 a risk factor
+noun 개선사항 a point to be improved
+event 도출 deriving (results, points)
+ot 실질적동일/2 "실질적으로 동일하거나 유사한" a is substantially the same as or similar to b
+event 간소화 simplifying (a procedure)
+rel 요약/2 n summarises r
+ot 주요/1 "주요" main
+ot 특별한사유/1 "특별한 사유" special reason
+rel 육개월이내/2 event e happens within 6 months from event a (calendar months; Framework has no month helper)
+noun 사정변경 a change of circumstances
+ot 달성불가능/2 "달성하는 것이 … 불가능" purpose p cannot be achieved, given c
+noun 위험 a risk
+deleg 대통령령결합절차/1 @A28_3.P3 대통령령 "결합 절차와 방법, 전문기관의 지정과 지정 취소 기준ㆍ절차, 관리ㆍ감독, 반출 및 승인 기준ㆍ절차 등" — e conforms to them
+deleg 대통령령가명안전/2 @A28_4.P1 대통령령 "가명정보 안전성 확보에 필요한 기술적ㆍ관리적 및 물리적 조치" — x has taken them for i
+deleg 대통령령가명기록/1 @A28_4.P3 대통령령 "가명정보의 처리 내용을 관리하기 위하여 대통령령으로 정하는 사항" — n is such a matter
+deleg 대통령령이전알림/1 @A28_8.P1.I3.S2 대통령령 "전자우편 등 대통령령으로 정하는 방법" — m is such a method
+deleg 대통령령이전보호/1 @A28_8.P4 대통령령 "국외 이전 시 대통령령으로 정하는 보호조치" — g is such a measure
+deleg 대통령령이전기준/1 @A28_8.P6 대통령령 "개인정보 국외 이전의 기준 및 절차 등" — transfer e meets them
+deleg 대통령령중지명령/1 @A28_9.P3 대통령령 "국외 이전 중지 명령의 기준, 불복 절차 등" — order o meets them
+deleg 대통령령개발안전/1 @A28_12.P1.I2 대통령령 "인공지능기술 개발을 위한 처리의 안전장치 기준" — s meets them
+deleg 대통령령위험평가/1 @A28_12.P3 대통령령 "위험요인평가를 하여야 하는 기준" — requested use e falls under them
+deleg 대통령령심의간소/1 @A28_12.P4 대통령령 "심의ㆍ의결 절차를 간소화할 수 있는 경우" — e falls under them
+deleg 대통령령심의절차/1 @A28_12.P7 대통령령 "심의ㆍ의결 요청 방법, 조건, 세부 심의 기준 및 절차, 위험요인평가 등" — act q conforms to them
+deleg 대통령령사후감독/1 @A28_13.P4 대통령령 "관리ㆍ감독 및 자료제출 요구 등" — act g conforms to them
+deleg 대통령령처리제한/1 @A28_14.P3 대통령령 "개인정보 처리 제한의 세부 기준 및 절차 등" — restriction r conforms to them
+
+# ================================================================ 제3절 가명정보의 처리에 관한 특례
+# ---------------------------------------------------------------- 제28조의2 (가명정보의 처리 등)
+def A28_2.purpose(g) @A28_2.P1
+  : 통계작성(g) ∨ 과학적연구(g) ∨ 공익적기록보존(g) ∨ 등(g)
+  note: The same list recurs in 제28조의3제1항.
+
+norm A28_2.P1 permission @A28_2.P1
+  vars: x i e
+  subject: 개인정보처리자(x)
+  cond: 가명정보(i) ∧ ∃ g. A28_2.purpose(g) ∧ 위함(e,g)
+  act: 처리[e; x, i] ∧ ¬ ∃ y d. 정보주체(y,i) ∧ 동의[d; y, e]
+  reading: "정보주체의 동의 없이 … 처리할 수 있다" — the licensed act is processing without consent; processing with consent needs no special rule. @unlicensed[A28_2.P1] is processing of pseudonymised data without consent for some other purpose (제71조제2호 cites 제28조의2).
+
+relation crossException A28_2.P1 -> L011357.A15.P1, L011357.A17.P1, L011357.A18.P1 @A28_2.P1
+  encoded: record
+  note: 특례: for the listed purposes, pseudonymised data may be processed (including provided and used beyond the original purpose) without the consent that 제15조제1항, 제17조제1항 and 제18조제1항 otherwise require. The other rules of the Act stay, subject to 제28조의7.
+
+norm A28_2.P2 prohibition @A28_2.P2
+  vars: x i e z
+  subject: 개인정보처리자(x)
+  cond: 가명정보(i) ∧ 제3자(z,x,i) ∧ (∃ g. A28_2.purpose(g) ∧ 위함(e,g)) ∧ ¬ ∃ y d. 정보주체(y,i) ∧ 동의[d; y, e]
+  act: 제공[e; x, i, z] ∧ ∃ j p k. 정보(j) ∧ 포함(e,j) ∧ 개인(p) ∧ 식별(k) ∧ 대상(k,p) ∧ 수단(k,j)
+  reading: "특정 개인을 알아보기 위하여 사용될 수 있는 정보" — some information j included in the provision e by which an individual can be identified; the possibility is written as an identification k that uses j.
+
+# ---------------------------------------------------------------- 제28조의3 (가명정보의 결합 제한)
+def A28_3.P1.join(k) @A28_3.P1
+  : 결합함(k) ∧ ∃ i j x y g. 가명정보(i) ∧ 가명정보(j) ∧ i ≠ j ∧ 대상(k,i) ∧ 대상(k,j)
+      ∧ 개인정보처리자(x) ∧ 개인정보처리자(y) ∧ x ≠ y ∧ !처리[x, i] ∧ !처리[y, j] ∧ A28_2.purpose(g) ∧ 위함(k,g)
+  reading: "서로 다른 개인정보처리자 간의 가명정보의 결합" — pseudonymised data processed by two different controllers are combined.
+
+def A28_3.agency(z) @A28_3.P1
+  : 전문기관(z) ∧ ∃ a d. 지정[d; a, z] ∧ (보호위원회(a) ∨ ∃ o. 중앙행정기관(o) ∧ 장(a,o)) ∧ 대통령령결합절차(d)
+  reading: "관계 중앙행정기관의 장" — the formula takes the head of any central administrative agency; which agency is "관계" (concerned) is left to the decree.
+
+norm A28_3.P1 prohibition @A28_3.P1
+  vars: z k
+  subject: ⊤
+  cond: A28_3.P1.join(k)
+  act: 행위자(k,z)
+  exempt: A28_3.agency(z) ∧ 대통령령결합절차(k)
+  reading: "결합은 … 전문기관이 수행한다" is read as a prohibition on anyone else (제71조제6호: "전문기관으로 지정받지 아니하고 가명정보를 결합한 자"). The subject is anyone (⊤): the sanction reaches whoever combines.
+
+relation notwithstanding A28_3.P1 -> A28_2.P1 @A28_3.P1
+  encoded: A28_3.P1.exempt
+  note: 제28조의2 licenses processing; the combination of two controllers' pseudonymised data is still reserved to a designated agency. The permission A28_2.P1 does not exempt the combining act from A28_3.P1.
+
+norm A28_3.P2 obligation @A28_3.P2
+  vars: x m e z
+  subject: 개인정보처리자(x)
+  cond: (∃ k. A28_3.P1.join(k) ∧ 행위자(k,z) ∧ 결과물(m,k)) ∧ 반출[e; x, m] ∧ 관련(e,z)
+  act: (가명정보(m) ∨ ∃ r. §A58_2(r) ∧ 해당(m,r))
+       ∧ ∃ a h. 장(h,z) ∧ 승인[a; h, e] ∧ 선행(a,e) ∧ 대통령령결합절차(a)
+  reading: "가명정보 또는 제58조의2에 해당하는 정보로 처리한 뒤" — what is taken out must be pseudonymised data or information to which the Act does not apply (제58조의2, anonymous information); "전문기관의 장" is read as the head of the agency that did the combination.
+  note: 제71조제7호 punishes taking out without approval or providing it to a third party: @breach[A28_3.P2](x,m,e,z).
+
+# ---------------------------------------------------------------- 제28조의4 (가명정보에 대한 안전조치의무 등)
+def A28_4.under(e x i) @A28_4.P1
+  : 가명정보(i) ∧ 처리[e; x, i] ∧ ((∃ g. A28_2.purpose(g) ∧ 위함(e,g)) ∨ ∃ k. A28_3.P1.join(k) ∧ (대상(k,i) ∨ 결과물(i,k)))
+  reading: "제28조의2 또는 제28조의3에 따라 가명정보를 처리하는" — processing for a purpose of 제28조의2, or of data that went into or came out of a combination under 제28조의3.
+
+norm A28_4.P1 obligation @A28_4.P1
+  vars: x i e
+  subject: 개인정보처리자(x)
+  cond: A28_4.under(e,x,i)
+  act: A29.safeguards(x,i) ∧ 대통령령가명안전(x,i)
+       ∧ ∀ j. 추가정보(j) ∧ 관련(j,i) → ∃ a b. 분리[a; x, j] ∧ 보관[b; x, j] ∧ 별도(b) ∧ 선행(a,b)
+  reading: "원래의 상태로 복원하기 위한 추가 정보를 별도로 분리하여 보관ㆍ관리하는 등" — the Act names this measure itself, so it is required in addition to the decree's list.
+  note: 제75조제2항제5호 (과태료) cites 제28조의4제1항: @breach[A28_4.P1](x,i,e).
+
+norm A28_4.P2 permission @A28_4.P2
+  vars: x i e
+  subject: 개인정보처리자(x)
+  cond: A28_4.under(e,x,i)
+  act: ∃ t g c p. 기간(t) ∧ 정함[g; x, t] ∧ 별도(g) ∧ 동안(e,t) ∧ 처리목적(e,p) ∧ 고려[c; x, p] ∧ 따름(g,c)
+  reading: "처리목적 등을 고려하여" — the purpose is the named factor; other factors come in through the decree and practice.
+
+def A28_4.P3.matter(n e) @A28_4.P3
+  : 대통령령가명기록(n) ∨ (목적(n) ∧ 목적의(e,n)) ∨ (상대방(e,n) ∧ ∃ x i. 제3자(n,x,i) ∧ 제공[e; x, i, n])
+      ∨ (기간(n) ∧ 동안(e,n) ∧ ∃ g. 정함(g) ∧ 대상(g,n) ∧ 별도(g))
+  reading: "제3자 제공 시 제공받는 자" — the recipient itself is the matter recorded; "처리 기간(제2항에 따라 … 정한 경우에 한한다)" — only a period set under 제2항.
+
+norm A28_4.P3.record obligation @A28_4.P3
+  vars: x i e
+  subject: 개인정보처리자(x)
+  cond: A28_4.under(e,x,i)
+  act: ∃ r a b. 기록물(r) ∧ 작성[a; x, r] ∧ 보관[b; x, r] ∧ ∀ n. A28_4.P3.matter(n,e) → 담김(n,r)
+  note: 제75조제4항제7호: @breach[A28_4.P3.record](x,i,e).
+
+norm A28_4.P3.keep obligation @A28_4.P3
+  vars: x i e d
+  subject: 개인정보처리자(x)
+  cond: A28_4.under(e,x,i) ∧ 파기[d; x, i]
+  act: ∃ r b t. 기록물(r) ∧ 관한(r,e) ∧ 보관[b; x, r] ∧ 기간(t) ∧ 기산(t,d) ∧ 삼년이상(t) ∧ 동안(b,t)
+  reading: "파기한 날부터 3년 이상 보관" — the record of the destroyed data is kept for a period of at least 3 years that runs from the destruction.
+  note: 제75조제4항제7호 ("관련 기록을 작성하여 보관하지 아니한 자") covers this duty too: @breach[A28_4.P3.keep](x,i,e,d).
+
+# ---------------------------------------------------------------- 제28조의5 (가명정보 처리 시 금지의무 등)
+norm A28_5.P1 prohibition @A28_5.P1
+  vars: x i e
+  subject: ⊤
+  cond: 가명정보(i) ∧ ∃ c. A28_4.under(c,x,i)
+  act: 처리[e; x, i] ∧ ∃ p k. 개인(p) ∧ 식별[k; x, p] ∧ 위함(e,k)
+  reading: "가명정보를 처리하는 자" — anyone processing under 제28조의2 or 제28조의3, not only a 개인정보처리자 (subject ⊤, the condition names the processing).
+  note: 제64조의2제1항제6호 (과징금) and 제71조제8호 (형벌) cite this paragraph: @breach[A28_5.P1](x,i,e).
+
+norm A28_5.P2 obligation @A28_5.P2
+  vars: x i e j g
+  subject: 개인정보처리자(x)
+  cond: A28_4.under(e,x,i) ∧ 정보(j) ∧ 생성[g; _, j] ∧ 관련(g,e) ∧ ∃ p. 개인(p) ∧ 알아봄(j,p)
+  act: (∃ s. 중지[s; x, j] ∧ 즉시(g,s)) ∧ (∃ r. 회수[r; x, j] ∧ 지체없이(g,r)) ∧ ∃ d. 파기[d; x, j] ∧ 지체없이(g,d)
+  reading: "해당 정보의 처리를 중지" — stopping (`중지`) with the generated information j as its object stands for stopping its processing.
+  note: 제75조제2항제13호: @breach[A28_5.P2](x,i,e,j,g).
+
+# ---------------------------------------------------------------- 제28조의7 (적용범위)
+def A28_7.pseudo(i) @A28_7
+  : 가명정보(i) ∧ ∃ e x. A28_4.under(e,x,i)
+
+relation exclusion A28_7.pseudo -> L011357.A20, L011357.A20_2, L011357.A27, A34.P1.notify, A34.P2.notify, L011357.A35, L011357.A35_2, L011357.A36, L011357.A37 @A28_7
+  encoded: A34.P1.notify.exempt, A34.P2.notify.exempt; the other targets: record
+  note: 특례: pseudonymised data processed under 제28조의2/제28조의3 fall outside the notice duties (제20조, 제20조의2), the notice on business transfer (제27조), leak notification to data subjects (제34조제1항ㆍ제2항) and the data subject's rights of 제35조–제37조. 제34조제4항 (report to the Commission) and 제29조 still apply.
+
+# ================================================================ 제4절 개인정보의 국외 이전
+# ---------------------------------------------------------------- 제28조의8 (개인정보의 국외 이전)
+def A28_8.transfer(e x i) @A28_8.P1
+  : 개인정보(i) ∧ ∃ s. 국외(s)
+      ∧ ((∃ z. 위치(z,s) ∧ (제공[e; x, i, z] ∨ (조회[e; z, i] ∧ ∃ h. 보유[h; x, i])))
+         ∨ (∃ z t. 위치(z,s) ∧ 위탁[e; x, t, z] ∧ 처리(t) ∧ 대상(t,i))
+         ∨ (보관[e; x, i] ∧ 위치(e,s)))
+  reading: "국외로 제공(조회되는 경우를 포함한다)ㆍ처리위탁ㆍ보관(이하 이 절에서 "이전")" — three kinds of act; a look-up from abroad of data x holds counts as provision by x (e is then the look-up).
+
+def A28_8.recipient(z e) @A28_8.P1
+  : 상대방(e,z) ∨ 행위자(e,z) ∧ 조회(e)
+  note: "개인정보를 이전받는 자" — the recipient of a provision or an entrustment, or whoever looks the data up from abroad.
+
+def A28_8.P1.I1(x i e) @A28_8.P1.I1
+  : ∃ y d. 정보주체(y,i) ∧ 동의[d; y, e, x] ∧ 별도(d)
+
+def A28_8.P1.I2(x i e) @A28_8.P1.I2
+  : ∃ l r. ((법률(l) ∨ 국제협정(l) ∨ (조약(l) ∧ ∃ k. 대한민국(k) ∧ 당사자(k,l))) ∧ 규정(r) ∧ 담김(r,l) ∧ 특별한(r) ∧ 관한(r,e))
+
+def A28_8.P1.I3(x i e) @A28_8.P1.I3
+  : (위탁(e) ∨ 보관(e)) ∧ (∃ y c a b. 정보주체(y,i) ∧ 계약(c) ∧ 당사자(y,c) ∧ 당사자(x,c) ∧ 체결[a; x, c] ∧ 이행(b,c) ∧ 필요(e,a) ∧ 필요(e,b))
+      ∧ (A28_8.P1.I3.S1(x,e) ∨ A28_8.P1.I3.S2(x,i,e))
+  reading: "계약의 체결 및 이행을 위하여 … 필요한" — the entrustment or storage is needed for both concluding and performing a contract with the data subject; provision (제공) does not qualify under 제3호.
+
+def A28_8.P1.I3.S1(x e) @A28_8.P1.I3.S1
+  : ∃ m g. 개인정보처리방침(m,x) ∧ 공개[g; x, m] ∧ ∀ n. A28_8.P2.matter(n,e) → 포함(m,n)
+
+def A28_8.P1.I3.S2(x i e) @A28_8.P1.I3.S2
+  : ∃ y. 정보주체(y,i) ∧ ∀ n. A28_8.P2.matter(n,e) → ∃ a m. 알림[a; x, n, y] ∧ (대통령령이전알림(m) ∨ 등(m)) ∧ 수단(a,m)
+  reading: "전자우편 등 대통령령으로 정하는 방법" — e-mail is an example of the decree's methods.
+
+def A28_8.P1.I4(x i e) @A28_8.P1.I4
+  : ∃ z c. A28_8.recipient(z,e) ∧ 인증[c; _, z]
+      ∧ (∃ q a g. (A32_2.cert(c,z) ∨ 등(c)) ∧ 종류(q) ∧ 해당(c,q) ∧ 보호위원회(a) ∧ 고시[g; a, q])
+      ∧ A28_8.P1.I4.S1(z,i) ∧ A28_8.P1.I4.S2(z,c,e)
+  reading: "제32조의2에 따른 개인정보 보호 인증 등 보호위원회가 정하여 고시하는 인증" — the certification is of a kind the Commission has announced; the 제32조의2 certification is one listed example.
+
+def A28_8.P1.I4.S1(z i) @A28_8.P1.I4.S1
+  : (∃ g h. 조치함[g; z, _] ∧ 보호[h; _, i] ∧ 위함(g,h) ∧ 필요(g,h))
+      ∧ ∃ y r g h. 정보주체(y,i) ∧ 권리(r) ∧ 귀속(r,y) ∧ 조치함[g; z, _] ∧ 보장[h; _, r] ∧ 위함(g,h) ∧ 필요(g,h)
+
+def A28_8.P1.I4.S2(z c e) @A28_8.P1.I4.S2
+  : ∃ g n b s. 조치함[g; z, _] ∧ 사항(n) ∧ 관한(n,c) ∧ 시행[b; z, n] ∧ 외국(s) ∧ 위치(e,s) ∧ 위치(b,s) ∧ 위함(g,b) ∧ 필요(g,b)
+  reading: "인증받은 사항을 개인정보가 이전되는 국가에서 이행" — carrying out (`시행`) the certified matters in the country of destination.
+
+def A28_8.P1.I5(x i e) @A28_8.P1.I5
+  : ∃ s v u l a d. ((외국(s) ∧ 위치(e,s)) ∨ (국제기구(s) ∧ 상대방(e,s)))
+      ∧ 수준(v) ∧ 귀속(v,s) ∧ (∃ m. (보호체계(m) ∨ (범위(m) ∧ ∃ y r h. 정보주체(y,i) ∧ 권리(r) ∧ 귀속(r,y) ∧ 보장[h; _, r] ∧ 귀속(m,h))
+            ∨ (절차(m) ∧ ∃ h g. 피해(h) ∧ 구제[g; _, h] ∧ 관한(m,g)) ∨ 등(m)) ∧ 귀속(m,s) ∧ 포함(v,m))
+      ∧ 이법(l) ∧ 수준(u) ∧ 따름(u,l) ∧ 실질적동등(v,u) ∧ 보호위원회(a) ∧ 인정[d; a, v]
+  reading: "피해구제 절차" — a procedure of the destination about remedies (`구제`) for harm.
+  question: 제5호 asks for an adequacy finding of the Commission; the formula needs the finding (`인정`) as a fact. Does a finding lapse when the destination's level drops (제28조의9제1항제2호), or does it stay until withdrawn?
+
+def A28_8.P1.proviso(x i e) @A28_8.P1
+  : A28_8.P1.I1(x,i,e) ∨ A28_8.P1.I2(x,i,e) ∨ A28_8.P1.I3(x,i,e) ∨ A28_8.P1.I4(x,i,e) ∨ A28_8.P1.I5(x,i,e)
+
+norm A28_8.P1.ban prohibition @A28_8.P1
+  vars: x i e
+  subject: 개인정보처리자(x)
+  act: A28_8.transfer(e,x,i)
+  exempt: A28_8.P1.proviso(x,i,e) ∨ A28_15.waiver(x,i,e)
+  note: 제64조의2제1항제7호 (과징금) cites 제28조의8제1항, also as applied by 제26조제8항 and 제28조의11: @breach[A28_8.P1.ban](x,i,e).
+  reading: the 단서 grounds are written as `exempt`: where one holds, the ban does not apply and the transfer is licensed.
+
+relation crossException A28_8.P1.proviso -> A28_8.P1.ban @A28_8.P1
+  encoded: A28_8.P1.ban.exempt
+  note: "다만, 다음 각 호의 어느 하나에 해당하는 경우에는 … 이전할 수 있다".
+
+relation crossException A28_8.P1.ban -> L011357.A17.P1, L011357.A26 @A28_8.P1
+  encoded: record
+  note: the ban adds to the general rules: a provision abroad needs a ground of 제17조 and one of 제28조의8제1항 단서; an entrustment abroad needs 제26조 and a ground of 제28조의8제1항 단서 (제3호 is the contract ground). The general rules stay (제28조의8제4항).
+
+def A28_8.P2.I1(n e) @A28_8.P2.I1
+  : 항목(n) ∧ ∃ i. 개인정보(i) ∧ 대상(e,i) ∧ 관한(n,i)
+
+def A28_8.P2.I2(n e) @A28_8.P2.I2
+  : ((외국(n) ∨ 국제기구(n)) ∧ (위치(e,n) ∨ 상대방(e,n))) ∨ ((시기(n) ∨ 방법(n)) ∧ 귀속(n,e))
+
+def A28_8.P2.I3(n e) @A28_8.P2.I3
+  : ∃ z. A28_8.recipient(z,e) ∧ ((¬ 법인(z) ∧ 성명(n) ∧ 귀속(n,z)) ∨ (법인(z) ∧ (명칭(n) ∨ 연락처(n)) ∧ 귀속(n,z)))
+
+def A28_8.P2.I4(n e) @A28_8.P2.I4
+  : ∃ z. A28_8.recipient(z,e) ∧ ((목적(n) ∧ ∃ u. 이용(u) ∧ 행위자(u,z) ∧ 목적의(u,n))
+      ∨ (기간(n) ∧ ∃ u. (보유(u) ∨ 이용(u)) ∧ 행위자(u,z) ∧ 동안(u,n)))
+
+def A28_8.P2.I5(n e) @A28_8.P2.I5
+  : ∃ r. 거부(r) ∧ 대상(r,e) ∧ (((방법(n) ∨ 절차(n)) ∧ 귀속(n,r)) ∨ (효과(n) ∧ 원인(n,r)))
+
+def A28_8.P2.matter(n e) @A28_8.P2
+  : A28_8.P2.I1(n,e) ∨ A28_8.P2.I2(n,e) ∨ A28_8.P2.I3(n,e) ∨ A28_8.P2.I4(n,e) ∨ A28_8.P2.I5(n,e)
+
+norm A28_8.P2 obligation @A28_8.P2
+  vars: x i e y d
+  subject: 개인정보처리자(x)
+  cond: A28_8.transfer(e,x,i) ∧ 정보주체(y,i) ∧ 동의[d; y, e, x] ∧ 별도(d)
+  act: ∀ n. A28_8.P2.matter(n,e) → ∃ a. 알림[a; x, n, y] ∧ 선행(a,d)
+
+norm A28_8.P3 obligation @A28_8.P3
+  vars: x i e y n c
+  subject: 개인정보처리자(x)
+  cond: A28_8.transfer(e,x,i) ∧ 정보주체(y,i) ∧ A28_8.P2.matter(n,e) ∧ 변경[c; x, n] ∧ ∃ d. 동의[d; y, e, x] ∧ 별도(d)
+  act: (∃ a. 알림[a; x, c, y]) ∧ ∃ d. 동의[d; y, c, x]
+  reading: the change concerns a transfer for which separate consent was taken (제1항제1호); for the other grounds the duty to inform is that of the ground itself.
+  question: 제3항 does not repeat "제1항제1호에 따른"; does it also bind transfers made on 제3호–제5호 (where the items were disclosed, not consented)? The formula takes the narrow reading.
+
+norm A28_8.P4.comply obligation @A28_8.P4
+  vars: x i e
+  subject: 개인정보처리자(x)
+  cond: A28_8.transfer(e,x,i) ∧ A28_8.P1.proviso(x,i,e)
+  act: (∀ r. (§A17(r) ∨ §A18(r) ∨ §A19(r) ∨ A28_8.P4.ch5(r) ∨ (∃ l. 규정(r) ∧ 담김(r,l) ∧ 이법(l) ∧ 관한(r,e))) → !준수[x, r])
+       ∧ 대통령령이전기준(e)
+  reading: "국외 이전과 관련한 이 법의 다른 규정, 제17조부터 제19조까지의 규정 및 제5장의 규정을 준수" — a reminder: those provisions apply by their own terms; the paragraph confirms that a lawful transfer does not displace them.
+  reading: the decree's "기준 및 절차" of 제6항 (`대통령령이전기준`) are read as part of the rules a transfer must follow.
+
+def A28_8.P4.ch5(r) @A28_8.P4
+  : §A35(r) ∨ §A35_2(r) ∨ §A35_3(r) ∨ §A35_4(r) ∨ §A36(r) ∨ §A37(r) ∨ §A37_2(r) ∨ §A38(r) ∨ §A39(r) ∨ §A39_2(r)
+  note: 제5장 (정보주체의 권리 보장) = 제35조–제39조의2.
+
+norm A28_8.P4.safeguard obligation @A28_8.P4
+  vars: x i e
+  subject: 개인정보처리자(x)
+  cond: A28_8.transfer(e,x,i) ∧ A28_8.P1.proviso(x,i,e)
+  act: ∃ g. 조치함[g; x, i] ∧ 대통령령이전보호(g) ∧ 관련(g,e)
+  note: 제75조제2항제14호 (also as applied by 제26조제8항 and 제28조의11): @breach[A28_8.P4.safeguard](x,i,e).
+
+norm A28_8.P5 prohibition @A28_8.P5
+  vars: x c
+  subject: 개인정보처리자(x)
+  act: 계약(c) ∧ !체결[x, c] ∧ (∃ e i. A28_8.transfer(e,x,i) ∧ 관한(c,e))
+       ∧ ∃ m l v. 사항(m) ∧ 담김(m,c) ∧ 이법(l) ∧ 위반(v) ∧ 대상(v,l) ∧ 해당(m,v)
+
+# ---------------------------------------------------------------- 제28조의9 (개인정보의 국외 이전 중지 명령)
+def A28_9.P1.I1(x i e) @A28_9.P1.I1
+  : @breach[A28_8.P1.ban](x,i,e) ∨ @breach[A28_8.P4.comply](x,i,e) ∨ @breach[A28_8.P4.safeguard](x,i,e)
+      ∨ ∃ c. @breach[A28_8.P5](x,c) ∧ 관한(c,e)
+
+def A28_9.P1.I2(x i e) @A28_9.P1.I2
+  : ∃ z u l. (A28_8.recipient(z,e) ∨ (외국(z) ∧ 위치(e,z)) ∨ (국제기구(z) ∧ 상대방(e,z)))
+      ∧ 수준(u) ∧ 이법(l) ∧ 따름(u,l) ∧ ¬ (∃ h. 보호[h; z, i] ∧ 적정(h,u))
+      ∧ ∃ y h. 정보주체(y,i) ∧ 피해(h) ∧ 귀속(h,y) ∧ ((∃ k. 발생[k; _, h]) ∨ (우려(h) ∧ 현저히(h)))
+
+norm A28_9.P1 power @A28_9.P1
+  vars: a x i e
+  subject: 보호위원회(a)
+  cond: 개인정보처리자(x) ∧ A28_8.transfer(e,x,i) ∧ (계속(e) ∨ ∃ f. A28_8.transfer(f,x,i) ∧ 예상(f))
+        ∧ (A28_9.P1.I1(x,i,e) ∨ A28_9.P1.I2(x,i,e))
+  act: ∃ o s. 명령함[o; a, s, x] ∧ 중지(s) ∧ 행위자(s,x) ∧ 대상(s,e) ∧ 대통령령중지명령(o)
+
+norm A28_9.P1.obey obligation @A28_9.P1
+  vars: x o
+  subject: 개인정보처리자(x)
+  cond: ∃ a s e. 보호위원회(a) ∧ 명령함[o; a, s, x] ∧ 중지(s) ∧ 대상(s,e) ∧ ∃ i. A28_8.transfer(e,x,i)
+  act: ∃ s e. 중지[s; x, e] ∧ 따름(s,o)
+  finding: 제64조의2제1항제8호 cites "제28조의9제1항을 위반하여", but 제1항 confers a power on the Commission; the controller's duty to obey is only implied. Review candidate: an express duty would make the 과징금 ground clearer.
+  reading: the duty to obey is implied by the power to order; 제64조의2제1항제8호 ("국외 이전 중지 명령을 따르지 아니한 경우", also as applied by 제26조제8항 and 제28조의11) names it: @breach[A28_9.P1.obey](x,o).
+
+norm A28_9.P2 right @A28_9.P2
+  vars: x o
+  subject: 개인정보처리자(x)
+  cond: ∃ a s. 보호위원회(a) ∧ 명령함[o; a, s, x] ∧ 중지(s)
+  act: ∃ b q a. 보호위원회(a) ∧ 수령[b; x, o] ∧ 이의제기[q; x, o, a] ∧ 칠일이내(b,q) ∧ 대통령령중지명령(q)
+  reading: "명령을 받은 날부터 7일 이내" — counted from the receipt of the order (`수령`); the day count is `withinDays` (민법 제157조 초일 불산입 is assumed in `Sym.gap`).
+
+# ---------------------------------------------------------------- 제28조의10 (상호주의)
+norm A28_10 power @A28_10
+  vars: a x
+  subject: ⊤
+  cond: 개인정보처리자(x) ∧ ∃ s r. 외국(s) ∧ 소속(x,s) ∧ 제한[r; s, _] ∧ ∃ e z i. A28_8.transfer(e,z,i) ∧ 대상(r,e)
+  act: ∃ r q s. 제한[r; a, x] ∧ 외국(s) ∧ 소속(x,s) ∧ 제한[q; s, _] ∧ 상응(r,q)
+  exempt: ∃ t b. (조약(t) ∨ 국제협정(t)) ∧ 이행(b,t) ∧ 관련(b,x)
+  reading: "개인정보의 국외 이전을 제한하는 국가" — a foreign state that restricts transfers of personal data out of its territory; "해당 국가의 수준에 상응하는 제한" — the restriction on x corresponds to that state's restriction.
+  reading: the 단서 ("조약 또는 그 밖의 국제협정의 이행에 필요한 경우") is written as an exemption when performing a treaty or agreement concerns x; whether non-restriction is *needed* for it stays a judgment.
+  question: who may restrict is not said (subject ⊤); the Commission (제28조의9) or the Government generally? The Act does not settle it.
+
+relation notwithstanding A28_10 -> A28_8.P1.ban @A28_10
+  encoded: record
+  note: a transfer licensed by a ground of 제28조의8제1항 단서 may still be restricted for a controller of a state that restricts transfers; the restriction is an act of the authority, not a change of the ban's formula.
+
+# ---------------------------------------------------------------- 제28조의11 (준용규정)
+def A28_11.recipient(x) @A28_11
+  : ∃ e z i. A28_8.transfer(e,z,i) ∧ A28_8.P1.proviso(z,i,e) ∧ A28_8.recipient(x,e)
+
+deeming A28_11.deem @A28_11
+  who: A28_11.recipient(x)
+  as: 개인정보처리자
+  scope: A28_8 A28_9
+  note: "이 경우 "개인정보처리자"는 "개인정보를 이전받은 자"로 … 본다" — within 제28조의8 and 제28조의9, the onward transferor stands in the controller's place. The second substitution ("개인정보를 이전받는 자" → "제3국에서 개인정보를 이전받는 자") changes `A28_8.recipient` to the onward recipient in the third country; it is recorded here, not written as a second formula.
+  question: the onward transfer is to a "제3국" (neither Korea nor the first recipient's country). `A28_8.transfer` only says "국외" (outside Korea); a transfer inside the first recipient's own country is caught by the deeming as written. Should a narrower transfer predicate be used for 제28조의11?
+
+relation mutatis A28_11.recipient -> A28_8.P1.ban, A28_8.P2, A28_8.P3, A28_8.P4.comply, A28_8.P4.safeguard, A28_8.P5, A28_9.P1, A28_9.P1.obey, A28_9.P2 @A28_11
+  encoded: A28_11.deem (deeming, scope 제28조의8–제28조의9)
+  note: 제64조의2제1항제7호ㆍ제8호 and 제75조제2항제14호 punish breaches "제28조의11에 따라 준용되는 경우를 포함": the same norms, with the deemed controller.
+
+# ================================================================ 제5절 인공지능기술 개발을 위한 개인정보 처리의 특례
+# note: 제5절 was added by 법률 제21910호 (2026.9.8), in force 6 months after promulgation (2027-03-09 by the pinned
+# MST). The norms below model the pinned text.
+# ---------------------------------------------------------------- 제28조의12 (인공지능기술 개발을 위한 개인정보의 이용)
+def A28_12.dev(d) @A28_12.P1
+  : ∃ t. 인공지능기술(t) ∧ ((기술개발(d) ∧ 대상(d,t)) ∨ (개선(d) ∧ ∃ f. 성능(f) ∧ 귀속(f,t) ∧ 대상(d,f)))
+  note: "인공지능기술 개발(성능 개선을 포함한다. 이하 이 절에서 같다)" — a definition for 제5절.
+
+def A28_12.approved(x e u) @A28_12.P1 @A28_12.P2
+  : ∃ a v q. 보호위원회(a) ∧ 요청[q; x, e, a] ∧ 심의[v; a, e] ∧ 의결[u; a, e] ∧ 선행(v,u)
+  reading: "보호위원회의 심의ㆍ의결을 거친" — a resolution u of the Commission on the requested use e, after deliberation.
+
+def A28_12.P1.I1(i d) @A28_12.P1.I1
+  : ∀ m. (익명(m) ∨ 가명(m)) → 어려움(m,d)
+  reading: "영상, 음성, 이미지, 부호 및 문자 등 처리되는 정보의 특성, 인공지능기술 개발과의 관련성 등을 고려하였을 때" — the factors of the judgement of «곤란» (A28_12.P1.I1.factor); they do not change the formula.
+
+def A28_12.P1.I1.factor(f i d) @A28_12.P1.I1
+  : (특성(f) ∧ 귀속(f,i) ∧ (영상(i) ∨ 음성(i) ∨ 이미지(i) ∨ 부호(i) ∨ 문자(i) ∨ 등(i))) ∨ (관련성(f) ∧ 관한(f,d) ∧ 관한(f,i)) ∨ 등(f)
+
+norm A28_12.P1.I1.consider obligation @A28_12.P1.I1
+  vars: x i d
+  subject: ∃ g. 판단(g) ∧ 행위자(g,x)
+  cond: 개인정보(i) ∧ A28_12.dev(d) ∧ ∃ g. 판단[g; x, d] ∧ 대상(g,i)
+  act: ∀ f. A28_12.P1.I1.factor(f,i,d) → ∃ c. 고려[c; x, f]
+  reading: binds whoever judges 제1호 (the controller when requesting, the Commission when deliberating under 제2항); same pattern as 제2조제1호나목 제2문.
+
+def A28_12.P1.I2(x i) @A28_12.P1.I2
+  : ∃ s g. 안전장치(s) ∧ 마련[g; x, s] ∧ 대통령령개발안전(s)
+      ∧ ((∃ v e. 환경(v) ∧ 처리[e; x, i] ∧ 위치(e,v) ∧ ∃ z. A29.safeguards(z,v) ∧ 포함(s,v))
+         ∨ (∃ h c. 조치함[h; x, i] ∧ 추가적(h) ∧ (클라우드환경(c) ∨ 등(c)) ∧ 관련(h,c) ∧ 포함(s,h))
+         ∨ 등(s))
+  reading: "… 조치가 된 환경에서 처리하거나 … 추가적 안전조치를 이행하는 등" — two examples of the decree's safeguards; `A29.safeguards(z,v)` says the environment v has technical, managerial and physical measures (by whoever runs it).
+
+def A28_12.P1.I3(d i) @A28_12.P1.I3
+  : (A28_12.P1.I3.S1(d) ∨ A28_12.P1.I3.S2(d,i))
+      ∧ ∀ y b. (정보주체(y,i) ∨ ∃ x. 제3자(y,x,i)) ∧ 이익(b) ∧ 귀속(b,y)
+          → ∃ k. 가능성(k) ∧ 현저히낮은(k) ∧ ∃ h. 침해[h; _, b] ∧ 부당하게(h,b) ∧ 관한(k,h) ∧ 원인(h,d)
+  reading: "우려가 현저히 낮을 것" — for every interest of the data subject or of a third party, the likelihood that the development unduly infringes it is markedly low.
+
+def A28_12.P1.I3.S1(d) @A28_12.P1.I3.S1
+  : ∃ b g. 공익(b) ∧ 증진[g; _, b] ∧ 위함(d,g)
+
+def A28_12.P1.I3.S2(d i) @A28_12.P1.I3.S2
+  : (∃ y b h. (정보주체(y,i) ∨ ∃ x. 제3자(y,x,i)) ∧ 이익(b) ∧ 귀속(b,y) ∧ 보호[h; _, b] ∧ 위함(d,h))
+      ∨ ∃ b g. 사회적이익(b) ∧ 증진[g; _, b] ∧ 위함(d,g)
+
+norm A28_12.P1 permission @A28_12.P1
+  vars: x i e p d
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ (∃ c l. 수집[c; x, i] ∧ 처리목적(c,p) ∧ 적법(c) ∧ (이법(l) ∨ 법령(l)) ∧ 근거(c,l))
+        ∧ A28_12.dev(d) ∧ 위함(e,d) ∧ A28_12.P1.I1(i,d) ∧ A28_12.P1.I2(x,i) ∧ A28_12.P1.I3(d,i)
+        ∧ ∃ u. A28_12.approved(x,e,u) ∧ 선행(u,e)
+  act: 이용[e; x, i] ∧ ¬ ∃ s. 목적범위(s,p) ∧ 범위안(e,s)
+  reading: the three requirements and the Commission's resolution are cumulative ("요건을 모두 갖추고 … 심의ㆍ의결을 거친 경우").
+
+relation crossException A28_12.P1 -> L011357.A15.P1, L011357.A18.P1, L011357.A18.P2 @A28_12.P1
+  encoded: record
+  note: 특례: use beyond the purpose of collection without consent, on the Commission's resolution; 제18조 (목적 외 이용) is displaced for this use. Further rules can be disapplied under 제28조의15.
+
+norm A28_12.P2 obligation @A28_12.P2
+  vars: x i e
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ 이용[e; x, i] ∧ (∃ d. A28_12.dev(d) ∧ 위함(e,d)) ∧ ∃ p c. 수집[c; x, i] ∧ 처리목적(c,p) ∧ ¬ ∃ s. 목적범위(s,p) ∧ 범위안(e,s)
+  act: ∃ a q v u. 보호위원회(a) ∧ 요청[q; x, e, a] ∧ 대통령령심의절차(q) ∧ 심의[v; a, e] ∧ 의결[u; a, e] ∧ 선행(u,e)
+  reading: the duty to obtain the resolution before the use; without it the use is @unlicensed[A28_12.P1].
+
+norm A28_12.P2.condition power @A28_12.P2
+  vars: a e
+  subject: 보호위원회(a)
+  cond: ∃ x u. A28_12.approved(x,e,u)
+  act: ∃ u c g s h. 의결[u; a, e] ∧ 조건(c,u) ∧ 부과[g; a, c] ∧ 대통령령심의절차(g) ∧ 범위(s) ∧ 범위안(g,s) ∧ 필요(s,h)
+       ∧ ((∃ y i r. 개인정보(i) ∧ 대상(e,i) ∧ 정보주체(y,i) ∧ 권리(r) ∧ 귀속(r,y) ∧ 보장[h; _, r])
+          ∨ (∃ i. 개인정보(i) ∧ 대상(e,i) ∧ 처리[h; _, i] ∧ 안전하게(h)))
+  reading: "정보주체의 권리 보장 및 개인정보의 안전한 처리를 위하여 필요한 범위에서" — the conditions stay within what one of the two goals needs.
+
+def 위험요인평가(f e) @A28_12.P3
+  : 평가(f) ∧ ∃ m k n g. 위험요인(m) ∧ 처리(e) ∧ 원인(m,e) ∧ 분석[k; _, m] ∧ 개선사항(n) ∧ 도출[g; _, n] ∧ 위함(f,k) ∧ 위함(f,g)
+  note: "(이하 "위험요인평가"라 한다)" — same shape as 영향평가 (제33조제1항), here for the processing e of a 제28조의12 request.
+
+def A28_12.P3.factor(f e) @A28_12.P3
+  : (∃ i r. 개인정보(i) ∧ 대상(e,i) ∧ (§A23.P1(r) ∨ §A24.P1(r) ∨ 등(r)) ∧ 해당(i,r) ∧ 관한(f,i))
+      ∨ (∃ y i r. 개인정보(i) ∧ 대상(e,i) ∧ 정보주체(y,i) ∧ (권리(r) ∨ 이익(r)) ∧ 귀속(r,y) ∧ ∃ h. 영향[h; e, r] ∧ 관한(f,h))
+      ∨ (위험(f) ∧ ∃ d. 위험정도(d) ∧ 정도(d,f) ∧ 원인(f,e)) ∨ 등(f)
+  reading: "민감정보ㆍ고유식별정보 등의 처리 여부" — whether the data are of the kinds defined at 제23조제1항 (민감정보) and 제24조제1항 (고유식별정보); cited by § because their definitions belong to 제3장 제2절.
+
+norm A28_12.P3 obligation @A28_12.P3
+  vars: a x e
+  subject: 보호위원회(a)
+  cond: (∃ q. 요청[q; x, e, a]) ∧ 대통령령위험평가(e)
+  act: (∀ f. A28_12.P3.factor(f,e) → ∃ c. 고려[c; a, f])
+       ∧ ∃ q t f. 기간(t) ∧ 요구[q; a, f, x] ∧ 위험요인평가(f,e) ∧ 행위자(f,x) ∧ 동안(f,t)
+         ∧ (∃ r k. 결과(r) ∧ 결과물(r,f) ∧ 제출[k; x, r, a] ∧ 동안(k,t))
+         ∧ ∀ u. 의결[u; a, e] → 선행(q,u)
+  reading: "기간을 정하여 … 평가를 하고 그 결과를 제출하도록 하여야" — the Commission requires (`요구`) the evaluation and its submission within a period t it sets, before the resolution.
+
+norm A28_12.P4 power @A28_12.P4
+  vars: a e
+  subject: 보호위원회(a)
+  cond: (∃ x q. 요청[q; x, e, a]) ∧ 대통령령심의간소(e) ∧ ∃ o y w u. A28_12.approved(y,o,u) ∧ 선행(u,w) ∧ 요청[w; _, e, a] ∧ 실질적동일(e,o)
+  act: ∃ g p m k. 절차(p) ∧ (심의(p) ∨ 의결(p)) ∧ 간소화[g; a, p] ∧ 방법(m) ∧ 고시[k; a, m] ∧ 따름(g,m) ∧ 관련(p,e)
+  reading: "종전에 … 심의ㆍ의결을 거친 인공지능 기술ㆍ서비스의 내용ㆍ방식ㆍ형태 등과 실질적으로 동일하거나 유사한" — compared with an earlier approved request o.
+
+norm A28_12.P5 obligation @A28_12.P5
+  vars: x i e
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ 이용[e; x, i] ∧ ∃ u. A28_12.approved(x,e,u)
+  act: ∃ m. 개인정보처리방침(m,x) ∧ ∀ n. A28_12.P5.item(n,e) → 포함(m,n)
+
+def A28_12.P5.item(n e) @A28_12.P5
+  : (목적(n) ∧ 목적의(e,n)) ∨ (유형(n) ∧ 귀속(n,e))
+  note: also a matter the policy must contain under this Act (제30조의2제1항제1호).
+
+def A28_12.P6.I1(n u) @A28_12.P6.I1
+  : ∃ q x. 요청(q) ∧ 행위자(q,x) ∧ 관련(u,q) ∧ (n = x ∨ (사항(n) ∧ 담김(n,q) ∧ 주요(n)))
+
+def A28_12.P6.I2(n u) @A28_12.P6.I2
+  : ∃ f e r. 위험요인평가(f,e) ∧ 관련(u,f) ∧ 결과(r) ∧ 결과물(r,f) ∧ 요약(n,r)
+
+norm A28_12.P6 obligation @A28_12.P6
+  vars: a u
+  subject: 보호위원회(a)
+  cond: ∃ x e. A28_12.approved(x,e,u) ∧ 의결[u; a, e]
+  act: ∀ n. A28_12.P6.I1(n,u) ∨ A28_12.P6.I2(n,u) → ∃ g s. 공개[g; a, n] ∧ (인터넷홈페이지(s) ∨ 등(s)) ∧ 수단(g,s)
+
+# ---------------------------------------------------------------- 제28조의13 (… 관리ㆍ감독)
+norm A28_13.P1 obligation @A28_13.P1
+  vars: a u
+  subject: 보호위원회(a)
+  cond: ∃ x e. A28_12.approved(x,e,u) ∧ 의결[u; a, e]
+  act: ∃ g h. 관리[g; a, u] ∧ 감독[h; a, u] ∧ 주기적(g) ∧ 주기적(h) ∧ 대통령령사후감독(g)
+  reading: "심의ㆍ의결한 사항에 대하여 … 이행 여부를 관리ㆍ감독" — the object is compliance with what the resolution u approved (and its conditions).
+
+norm A28_13.P2.request power @A28_13.P2
+  vars: a x
+  subject: 보호위원회(a)
+  cond: ∃ e u. A28_12.approved(x,e,u)
+  act: ∃ q k m g. 자료(m) ∧ 제출(k) ∧ 행위자(k,x) ∧ 대상(k,m) ∧ 요구[q; a, k, x] ∧ 대통령령사후감독(q)
+       ∧ (관리(g) ∨ 감독(g)) ∧ 행위자(g,a) ∧ 필요(q,g) ∧ 위함(q,g)
+
+norm A28_13.P2.comply obligation @A28_13.P2
+  vars: x q
+  subject: 개인정보처리자(x)
+  cond: ∃ a k. 보호위원회(a) ∧ 요구[q; a, k, x] ∧ 제출(k)
+  act: ∃ k m. 제출[k; x, m] ∧ 자료(m) ∧ 따름(k,q)
+  exempt: ∃ s. 특별한사정(s) ∧ 관련(s,q)
+
+relation mutatis A28_13.P2.request -> L011357.A63.P6, L011357.A63.P7 @A28_13.P3
+  encoded: record
+  note: the protection of materials submitted under 제63조 (secrecy, use only for the purpose, 제63조제6항ㆍ제7항) applies to materials submitted under 제28조의13제2항.
+
+# ---------------------------------------------------------------- 제28조의14 (… 처리 제한)
+def A28_14.P1.I1(x) @A28_14.P1.I1
+  : ∃ e u q m. A28_12.approved(x,e,u) ∧ 요청[q; x, e, _] ∧ 방법(m) ∧ (거짓(m) ∨ 부정한(m)) ∧ 수단(q,m)
+
+def A28_14.P1.I2(x) @A28_14.P1.I2
+  : ∃ e u i d. A28_12.approved(x,e,u) ∧ 대상(e,i) ∧ A28_12.dev(d) ∧ 위함(e,d)
+      ∧ ¬ (A28_12.P1.I1(i,d) ∧ A28_12.P1.I2(x,i) ∧ A28_12.P1.I3(d,i))
+
+def A28_14.P1.I3(x) @A28_14.P1.I3
+  : ∃ e u c. A28_12.approved(x,e,u) ∧ 조건(c,u) ∧ ¬ ∃ g. 준수[g; x, c]
+
+def A28_14.P1.I4(x) @A28_14.P1.I4
+  : ∃ e u d. A28_12.approved(x,e,u) ∧ A28_12.dev(d) ∧ 위함(e,d)
+      ∧ (¬ ∃ s i. 처리[s; x, i] ∧ 위함(s,d) ∧ 육개월이내(u,s)) ∧ ¬ ∃ r. 특별한사유(r) ∧ 관련(r,x)
+  reading: "심의ㆍ의결을 받은 날부터 6개월 이내에 … 처리를 시작하지 아니한" — no processing for the development within six months of the resolution u.
+  note: «육개월이내» is an opaque relation: Framework has `withinDays`/`withinYears` but no calendar-month helper (민법 제160조).
+
+def A28_14.P1.I5(x) @A28_14.P1.I5
+  : ∃ e u p c. A28_12.approved(x,e,u) ∧ 목적(p) ∧ 목적의(e,p) ∧ 사정변경(c) ∧ 중대한(c) ∧ 달성불가능(p,c) ∧ 명백히(c,p)
+  reading: "명백히 불가능하다고 판단되는" — the impossibility is manifest; who judges is left open (in practice the Commission).
+
+norm A28_14.P1 obligation @A28_14.P1
+  vars: a x
+  subject: 보호위원회(a)
+  cond: (∃ e u. A28_12.approved(x,e,u)) ∧ (A28_14.P1.I1(x) ∨ A28_14.P1.I2(x) ∨ A28_14.P1.I3(x) ∨ A28_14.P1.I4(x) ∨ A28_14.P1.I5(x))
+  act: ∃ v r. 의결[v; a, r] ∧ 제한[r; a, _, x] ∧ 대통령령처리제한(r) ∧ ∀ e u i. A28_12.approved(x,e,u) ∧ 처리[e; x, i] → 대상(r,e)
+  reading: "개인정보 처리의 전부를 제한하여야" — a mandatory restriction of every processing covered by x's approvals; the Commission decides by resolution.
+
+norm A28_14.P2 obligation @A28_14.P2
+  vars: x r
+  subject: 개인정보처리자(x)
+  cond: ∃ a v. 보호위원회(a) ∧ 의결[v; a, r] ∧ 제한[r; a, _, x]
+  act: ∃ g n k a. 조치함[g; x, _] ∧ 필요(g,r) ∧ 지체없이(r,g) ∧ 결과(n) ∧ 결과물(n,g) ∧ 보호위원회(a) ∧ 알림[k; x, n, a]
+
+# ---------------------------------------------------------------- 제28조의15 (이용 특례에 따른 적용의 일부 제외)
+def A28_15.target(r) @A28_15
+  : §A18(r) ∨ §A19(r) ∨ §A20(r) ∨ §A20_2(r) ∨ §A23(r) ∨ §A24(r) ∨ §A24_2(r) ∨ §A25(r) ∨ §A25_2(r) ∨ §A28_8(r)
+
+norm A28_15 power @A28_15
+  vars: a x e
+  subject: 보호위원회(a)
+  cond: ∃ u. A28_12.approved(x,e,u)
+  act: ∃ v r. 의결[v; a, r] ∧ A28_15.target(r) ∧ 관련(v,e)
+  reading: "그 범위에서 … 심의ㆍ의결을 거쳐 … 적용하지 아니할 수 있다" — the Commission resolves which of the listed provisions do not apply to the approved use, within the scope of that use.
+
+def A28_15.waiver(x i e) @A28_15
+  : 위탁(e) ∧ A28_8.transfer(e,x,i)
+      ∧ ∃ f u a v r. A28_12.approved(x,f,u) ∧ 대상(f,i) ∧ 관련(e,f) ∧ 보호위원회(a) ∧ 의결[v; a, r] ∧ §A28_8(r) ∧ 관련(v,f)
+  reading: "제28조의8(개인정보를 국외로 처리위탁하는 경우에 한정한다)" — only an entrustment abroad can be released from the transfer ban.
+
+relation exclusion A28_15.waiver -> L011357.A18, L011357.A19, L011357.A20, L011357.A20_2, L011357.A23, L011357.A24, L011357.A24_2, L011357.A25, L011357.A25_2, A28_8.P1.ban @A28_15
+  encoded: A28_8.P1.ban.exempt (A28_15.waiver); the targets in 제3장 제1–2절: record
+  note: 특례: on a resolution under 제28조의15 the listed rules of 제3장 제1–2절 do not apply to the approved use. The resolution is optional ("아니할 수 있다").
+  finding: 제23조 (민감정보) and 제24조 (고유식별정보) can be disapplied by resolution, while 제28조의12제3항 makes the processing of such data a reason for a risk evaluation; the two provisions together leave the protection of sensitive data in AI development to the Commission's case-by-case resolution. Review candidate: is the absence of a statutory floor intended?
