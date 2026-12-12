@@ -15,7 +15,7 @@ LLM 서버 처리량 벤치마크: 동시 요청 수 × thinking 조합별 tok/s
   # Ollama: 서버를 OLLAMA_NUM_PARALLEL=8 로 띄운 뒤
   python scripts/bench_llm.py --out out --law 개인정보 보호법 --task ir --workers 1,2,4,8 --think off,on --n 16
   # vLLM/SGLang (OpenAI 호환)
-  LAWLEAN_BACKEND=openai OLLAMA_HOST=http://spark:8000 LAWLEAN_MODEL=qwen4 \\
+  LAWLEAN_BACKEND=openai OLLAMA_HOST=http://<llm-host>:8000 LAWLEAN_MODEL=qwen4 \\
     python scripts/bench_llm.py --out out --law 개인정보 보호법 --task classify --workers 1,4,8,16,32
   # 두 서버 비교: --host 를 바꿔 두 번 돌리고 md 를 나란히 보면 됨
 """

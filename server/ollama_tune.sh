@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ollama 처리량 설정 (Linux systemd, 예: DGX Spark). 서버 머신에서: sudo server/ollama_tune.sh [병렬수=8]
+# Ollama 처리량 설정 (Linux systemd). 서버 머신에서: sudo server/ollama_tune.sh [병렬수=8]
 #
 # 핵심: 한 요청의 속도(tok/s)는 메모리 대역폭이 정한다. 전체 코퍼스 소요 시간은 "동시에 몇 개를
 # 디코딩하느냐"로 줄인다 → OLLAMA_NUM_PARALLEL 을 올리고 클라이언트 WORKERS 를 같게 맞춘다.
