@@ -12,7 +12,7 @@ OLD = [
     "lean", "lean/example", "lean/open-texture", "lean/legal",
 ]
 
-WEBSITE = "https://isaack.dev/lawlean-website/"
+WEBSITE = "https://lawlean.isaack.dev/"
 
 STUB = """<!doctype html><html><head><meta charset="utf-8"><title>Moved</title>
 <link rel="canonical" href="{to}"><meta name="robots" content="noindex">

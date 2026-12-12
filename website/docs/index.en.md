@@ -9,5 +9,5 @@ hide: [navigation, toc]
 This site documents how Lawlean works: the pipeline, the ID scheme and the Lean design.
 
 - [Read the documentation](docs/index.md)
-- [Project website](https://isaack.dev/lawlean-website/): introduction and corpus analysis
+- [Project website](https://lawlean.isaack.dev/): introduction and corpus analysis
 - [Source code](https://github.com/Isaac-Kwon/lawlean)

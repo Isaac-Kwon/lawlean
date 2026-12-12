@@ -9,5 +9,5 @@ hide: [navigation, toc]
 파이프라인, ID 체계, Lean 설계 등 Lawlean의 동작 방식을 설명합니다.
 
 - [문서 읽기](docs/index.md)
-- [프로젝트 웹사이트](https://isaack.dev/lawlean-website/ko/): 소개와 코퍼스 분석
+- [프로젝트 웹사이트](https://lawlean.isaack.dev/ko/): 소개와 코퍼스 분석
 - [소스 코드](https://github.com/Isaac-Kwon/lawlean)
