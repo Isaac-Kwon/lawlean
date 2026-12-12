@@ -351,6 +351,9 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
     from lawlean.platform import tui
     dash = tui.start("13 sym_run · 배치", 0, view, intr, sub=str(od))
 
+    upload_errors: list[str] = []
+    retry_of: dict = {}                       # key → (retry note, carries), to send an article that did not go up
+
     def submit(items, rnd):
         """items = [(key, attempt, note, carries)]. Requests are built in parallel processes and uploaded as
         soon as a chunk is ready (an upload thread, so building goes on meanwhile); the server starts on each
@@ -379,6 +382,9 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
         up = ThreadPoolExecutor(max_workers=batch_upload_workers("anthropic", True, a.upload_workers))
         futs = []
         stats = {"up": 0, "built": 0, "empty": 0}
+        planned = {key: attempt for _, key, attempt, _, _ in jobs}
+        retry_of.update({key: (note, carries) for _, key, _, note, carries in jobs})
+        cur["planned"] = planned                                     # what is not in items afterwards is sent later
 
         def upload(chunk, cmeta, est):
             bid = client.submit(chunk)
@@ -455,7 +461,8 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
             for f in futs:
                 try:
                     f.result()
-                except Exception as e:  # noqa: BLE001 — the round keeps what went up; the rest comes back on --resume
+                except Exception as e:  # noqa: BLE001 — the round keeps what went up; the rest goes with the next one
+                    upload_errors.append(str(e))
                     log.say(1, f"  업로드 실패: {e}")
             up.shutdown()
         if stopped:
@@ -470,23 +477,35 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
             return False
         return True
 
+    def fail_if_unsent():
+        """An upload failed and its articles never went up in a later round either: not a successful run."""
+        if not upload_errors:
+            return
+        sent_ = {it["key"] for r in bs["rounds"] for it in r["items"].values()} | set(bs.get("empty", []))
+        left = [k for k in retry_of if k not in sent_]
+        if left or not bs["rounds"]:
+            sys.exit(f"업로드 실패로 보내지 못한 조문 {len(left)}개 ({upload_errors[-1][:200]}) — 같은 명령에 --resume 으로 다시")
+
     try:
         if not any(not r["collected"] for r in bs["rounds"]):
             first = [t for t in todo if t[0] in vctx["defs"]] or todo      # --per-law: definition articles first
             if not submit([(k, 0, "", 0) for k, _, _ in first], len(bs["rounds"])):
                 log.say(1, "제출한 요청 없음")
                 vctx["finish"]()
+                fail_if_unsent()
                 return
-        _rounds(a, od, client, bs, save, submit, order, info, prep, make_user, judge, write, intr, rl, view, dash, vctx)
+        _rounds(a, od, client, bs, save, submit, retry_of, order, info, prep, make_user, judge, write, intr, rl, view,
+                dash, vctx)
         dash.update(note="Lean 파일과 보고서 쓰는 중 (법령 그룹별 .lean/.json, report.md)")
         t0 = time.time()
         vctx["finish"]()
         log.say(1, f"Lean·보고서 끝 ({time.time() - t0:.0f}초)")
+        fail_if_unsent()
     finally:
         dash.stop()
 
 
-def _rounds(a, od, client, bs, save, submit, order, info, prep, make_user, judge, write, intr, rl, view, dash, vctx) -> None:
+def _rounds(a, od, client, bs, save, submit, retry_of, order, info, prep, make_user, judge, write, intr, rl, view, dash, vctx) -> None:
     while True:
         cur = next((r for r in bs["rounds"] if not r["collected"]), None)
         if cur is None:
@@ -617,9 +636,16 @@ def _rounds(a, od, client, bs, save, submit, order, info, prep, make_user, judge
         log.say(1, f"배치 {cur['round']}회차 결과: 응답 {ok_n}/{len(items)}, 실제 비용 ${spent:.2f} (누적 ${bs['spent_usd']:.2f}), "
                    f"다음 회차 {len(nxt)}건")
         rl.write()
+        sent = {it["key"] for r in bs["rounds"] for it in r["items"].values()} | set(bs.get("empty", []))
+        queued = {t[0] for t in nxt}
+        items_of = {it["key"] for it in cur["items"].values()} | set(bs.get("empty", []))
+        for k, attempt in (cur.get("planned") or {}).items():     # upload failed, budget or Ctrl-C: not sent yet
+            if k not in items_of and k not in queued:
+                note, carries = retry_of.get(k, ("", 0))
+                nxt.append((k, attempt, note, carries))
+                queued.add(k)
         if a.per_law:           # the articles held back while the definition articles ran
-            sent = {it["key"] for r in bs["rounds"] for it in r["items"].values()} | set(bs.get("empty", []))
-            nxt += [(k, 0, "", 0) for k in vctx["todo"] if k not in sent]
+            nxt += [(k, 0, "", 0) for k in vctx["todo"] if k not in sent and k not in queued]
         if nxt and not intr.stop.is_set():
             dash.update(0, total=len(nxt), ok=0, fail=0, note=f"{len(bs['rounds'])}회차 재시도 요청 만드는 중 ({len(nxt):,}건)")
             submit(nxt, len(bs["rounds"]))

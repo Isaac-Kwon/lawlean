@@ -90,3 +90,30 @@ def test_budget_counts_chunks_still_uploading(sym):
     FakeClaude.batches = []
     sym(SlowUpload(), "--batch-chunk", "2", "--budget-usd", str(one_chunk * 1.5))
     assert sent() == 2                      # and nothing more once the first chunk's real cost is in
+
+
+class UploadFails(FakeClaude):
+    """submit() raises on the calls listed in bad (1-based)."""
+
+    def __init__(self, bad):
+        self.bad, self.n = bad, 0
+
+    def submit(self, requests):
+        self.n += 1
+        if self.n in self.bad:
+            raise RuntimeError("upload boom")
+        return super().submit(requests)
+
+
+def test_failed_upload_is_sent_again(sym):
+    sym(UploadFails({2}), "--batch-chunk", "2")
+    assert sent() == N
+
+
+def test_failed_upload_that_stays_failed_exits_with_an_error(sym):
+    with pytest.raises(SystemExit) as e:
+        sym(UploadFails(set(range(2, 100))), "--batch-chunk", "2")
+    assert e.value.code
+    assert sent() == 2
+    sym(FakeClaude(), "--batch-chunk", "2")         # the next run collects nothing new and sends the rest
+    assert sent() == N
