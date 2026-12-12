@@ -234,6 +234,30 @@ def create_app(manager: Manager, port: int, origins: list[str], health: dict, sh
     def get_run(run_id: str):
         return run_or_404(run_id).m
 
+    @api.get("/v1/runs/{run_id}/files")
+    def list_run_files(run_id: str):
+        """What `files/{path}` serves: declared outputs (directories file by file) and logs."""
+        run = run_or_404(run_id)
+        items = []
+
+        def add(base: Path, rel: str, artifact: str) -> None:
+            try:
+                f = inside(base, safe_parts(rel))
+            except ApiError:
+                return                      # not servable, so not listed
+            items.append({"path": rel, "bytes": f.stat().st_size, "artifact": artifact})
+
+        for o in run.m["outputs"]:
+            name = o["path"].rstrip("/")
+            if o["path"].endswith("/"):
+                for rel, _ in runs.dir_listing(run.root / name):
+                    add(run.root, f"{name}/{rel}", o["artifact"])
+            else:
+                add(run.root, name, o["artifact"])
+        for rel, _ in runs.dir_listing(run.dir / "logs"):
+            add(run.dir, f"logs/{rel}", "log")
+        return {"items": items}
+
     @api.get("/v1/runs/{run_id}/files/{path:path}")
     def get_run_file(run_id: str, path: str):
         run = run_or_404(run_id)

@@ -95,6 +95,32 @@ paths:
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "../../schemas/run.v1.json" } } } }
         4XX: { $ref: "#/components/responses/Error" }
+  /v1/runs/{runId}/files:
+    get:
+      operationId: listRunFiles
+      tags: [runs]
+      summary: The files of a run that getRunFile serves (output directories file by file, and logs)
+      parameters:
+        - { $ref: "#/components/parameters/RunId" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [path, bytes, artifact]
+                      properties:
+                        path: { type: string }
+                        bytes: { type: integer }
+                        artifact: { type: string, description: "artifact id, or log" }
+        4XX: { $ref: "#/components/responses/Error" }
   /v1/runs/{runId}/files/{path}:
     get:
       operationId: getRunFile

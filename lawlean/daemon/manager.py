@@ -58,6 +58,8 @@ def llm_endpoint(stage: stages.Stage, params: dict) -> tuple[str, bool]:
     """(endpoint key, is an Anthropic batch upload) of a job."""
     if stage.id == "lawgo_collect":
         return "law.go.kr", False                # one collection at a time: the pace and the quota are shared
+    if stage.id == "index_build":
+        return "catalog", False                  # one writer of out/index at a time
     if stage.resource_class != "llm":
         return "", False
     backend = params.get("backend") or ("pool" if os.environ.get("LAWLEAN_BACKENDS")
@@ -209,6 +211,8 @@ class Manager:
         if run is None:
             return status
         if run.status in ("queued", "running", "waiting_external", "interrupted") and run.status != status:
+            if run.status == "queued" and status == "interrupted":
+                run.set_status("running")          # the worker was spawned but had not said so yet
             run.set_status(status)
         return run.status
 

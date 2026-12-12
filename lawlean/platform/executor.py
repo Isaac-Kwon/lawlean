@@ -169,7 +169,8 @@ def expand_command(cfg: Config, stage: stages.Stage, params: dict, work: Path) -
             out.append(str(cfg.corpus(name)))
             continue
         out.append(el.replace("{python}", sys.executable).replace("{root}", repo_root().as_posix())
-                   .replace("{work_dir}", str(work)).replace("{runs_dir}", str(cfg.out / "runs")).replace("{data_dir}", str(cfg.data)))
+                   .replace("{work_dir}", str(work)).replace("{runs_dir}", str(cfg.out / "runs")).replace("{data_dir}", str(cfg.data))
+                   .replace("{out_dir}", str(cfg.out)))
     return out
 
 
