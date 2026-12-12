@@ -396,9 +396,15 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
         chunk, cmeta, size, est_in, prefixes = [], {}, 0, 0, {}
         chunk_law = ""
 
+        committed = 0.0                        # estimate of the chunks handed to the upload thread, done or not
+
+        def over_budget():
+            return a.budget_usd and bs["spent_usd"] + committed + chunk_cost(len(chunk), est_in, prefixes) > a.budget_usd
+
         def flush():
-            nonlocal chunk, cmeta, size, est_in, prefixes
+            nonlocal chunk, cmeta, size, est_in, prefixes, committed
             est = chunk_cost(len(chunk), est_in, prefixes)
+            committed += est
             futs.append(up.submit(upload, chunk, cmeta, est))
             chunk, cmeta, size, est_in, prefixes = [], {}, 0, 0, {}
 
@@ -417,7 +423,7 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
                                 note=f"{rnd}회차 요청 준비 {n_done:,}/{len(jobs):,} · 업로드 {stats['up']:,}건 · "
                                      f"배치 {len(cur['ids'])}개 · 남은 준비 약 {el / n_done * (len(jobs) - n_done) / 60:.0f}분")
                 if a.per_law and chunk and info[key][0] != chunk_law and len(chunk) >= a.batch_min:
-                    if a.budget_usd and bs["spent_usd"] + cur["est_usd"] + chunk_cost(len(chunk), est_in, prefixes) > a.budget_usd:
+                    if over_budget():
                         budget_hit = True
                         break
                     flush()
@@ -429,7 +435,7 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
                     continue
                 sz = len(json.dumps(params, ensure_ascii=False).encode("utf-8"))
                 if chunk and (len(chunk) >= a.batch_chunk or size + sz > 180_000_000):
-                    if a.budget_usd and bs["spent_usd"] + cur["est_usd"] + chunk_cost(len(chunk), est_in, prefixes) > a.budget_usd:
+                    if over_budget():
                         budget_hit = True
                         break
                     flush()
@@ -439,7 +445,10 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
                 est_in += tok
                 prefixes.setdefault(prefix, 1)
             if chunk and not stopped and not budget_hit:
-                flush()
+                if over_budget():
+                    budget_hit = True
+                else:
+                    flush()
         finally:
             if pool:
                 pool.terminate()

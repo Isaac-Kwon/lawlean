@@ -1,0 +1,81 @@
+"""Money and data-safety rules of 13_sym_run's batch and sync paths. Fake clients only: no network, no key."""
+import importlib.util
+import json
+import sys
+import threading
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from lawlean.llm import claude, pool, runlog  # noqa: E402
+from tests.llmops.test_perlaw import pipeline_out  # noqa: E402
+from tests.llmops.test_perlaw_batch import FakeClaude  # noqa: E402
+
+N = 6       # articles of the synthetic pipeline output
+
+
+def load(name: str, file: str):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / file)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.fixture
+def sym(tmp_path, monkeypatch):
+    """run(client, *flags) → 13_sym_run.main() into tmp_path/run."""
+    out, rd = tmp_path / "out", tmp_path / "run"
+    pipeline_out(out)
+    monkeypatch.setenv("LAWLEAN_BACKENDS", "")
+    FakeClaude.batches = []
+
+    def run(client, *flags, scope=True):
+        monkeypatch.setattr(pool, "make_client", lambda *a, **k: client)
+        mod = load("sym_run_fix", "13_sym_run.py")
+        monkeypatch.setattr(sys, "argv", ["13", "--out", str(out), "--run-dir", str(rd), "--prep-procs", "1",
+                                          *(["--scope", "all"] if scope else []), *flags])
+        mod.main()
+
+    run.out, run.rd = out, rd
+    return run
+
+
+def sent() -> int:
+    return sum(map(len, FakeClaude.batches))
+
+
+def state(rd: Path) -> dict:
+    return json.loads((rd / "batch_state.json").read_text(encoding="utf-8"))
+
+
+def test_budget_caps_the_last_chunk(sym):
+    sym(FakeClaude(), "--budget-usd", "0.0000001")
+    assert sent() == 0
+
+
+class Paid(FakeClaude):
+    """A refusal that is billed."""
+
+    def results(self, bid, raw_dir=None):
+        for cid, _ in FakeClaude.batches[int(bid.split('_')[1]) - 1]:
+            yield claude.parse_result({"custom_id": cid, "result": {"type": "succeeded", "message": {
+                "model": self.model, "stop_reason": "refusal", "content": [],
+                "usage": {"input_tokens": 1_000_000, "output_tokens": 1000}}}}, self.model)
+
+
+class SlowUpload(Paid):
+    def submit(self, requests):
+        threading.Event().wait(0.3)         # the next chunk is checked while this one is still uploading
+        return super().submit(requests)
+
+
+def test_budget_counts_chunks_still_uploading(sym):
+    sym(FakeClaude(), "--batch-chunk", "2")
+    one_chunk = state(sym.rd)["rounds"][0]["est_usd"] / 3
+    for f in ("batch_state.json", "answers.jsonl"):
+        (sym.rd / f).unlink()
+    FakeClaude.batches = []
+    sym(SlowUpload(), "--batch-chunk", "2", "--budget-usd", str(one_chunk * 1.5))
+    assert sent() == 2                      # and nothing more once the first chunk's real cost is in
