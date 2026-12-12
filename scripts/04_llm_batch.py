@@ -31,7 +31,7 @@ Connection: --host or OLLAMA_HOST, --backend or LAWLEAN_BACKEND (ollama | openai
           --model 또는 LAWLEAN_MODEL (기본 qwen4:latest)
 
 예)
-  export OLLAMA_HOST=http://100.101.102.103:11434
+  export OLLAMA_HOST=http://<llm-host>:11434
   python scripts/04_llm_batch.py --out out --ping
   python scripts/04_llm_batch.py --out out --task classify --law 개인정보보호법 --workers 4
   python scripts/04_llm_batch.py --out out --task ir --law L011357 --articles A15,A17,A22

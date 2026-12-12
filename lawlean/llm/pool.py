@@ -14,7 +14,7 @@ breaks usage and cost down by both (mixing models changes results; record which 
 
 Config (see server/backends.example.json):
 {"endpoints": [
-  {"name": "spark", "backend": "ollama", "base_url": "http://localhost:11434", "model": "qwen4:35b-a3b",
+  {"name": "local", "backend": "ollama", "base_url": "http://localhost:11434", "model": "qwen4:35b-a3b",
    "max_concurrency": 8, "weight": 1},
   {"name": "nvidia", "backend": "openai", "base_url": "https://integrate.api.nvidia.com/v1",
    "api_key_env": "NVIDIA_API_KEY", "model": "...", "max_concurrency": 4, "rpm": 40, "think_param": false},

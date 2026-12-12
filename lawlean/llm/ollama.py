@@ -3,7 +3,7 @@
 설정 (우선순위: 인자 > 환경변수 > 기본값)
   LAWLEAN_BACKEND  ollama (기본) | openai   — openai = vLLM / SGLang / llama-server 의 /v1/chat/completions
   OLLAMA_HOST      예) http://ollama-box:11434  (Tailscale MagicDNS 이름이나 100.x IP)
-                   openai 백엔드면 예) http://spark:8000  (/v1 은 붙이지 않음)
+                   openai 백엔드면 예) http://<llm-host>:8000  (/v1 은 붙이지 않음)
   LAWLEAN_MODEL    기본 qwen4:latest (ollama list / GET /v1/models 에 보이는 이름 그대로)
   LAWLEAN_NUM_CTX  컨텍스트 길이 (기본 16384, ollama 만)
   LAWLEAN_MAX_TOKENS 응답 최대 토큰 (기본 0 = 제한 없음). thinking 이 끝없이 길어지는 것 방지용
