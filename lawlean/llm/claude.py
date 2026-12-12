@@ -205,19 +205,26 @@ class Claude:
         return {"id": b.id, "status": b.processing_status, "processing": c.processing, "succeeded": c.succeeded,
                 "errored": c.errored, "canceled": c.canceled, "expired": c.expired}
 
-    def download(self, batch_id: str, path) -> Path:
+    def download(self, batch_id: str, path, tick=None) -> Path:
         """Save the raw result lines of a batch (the API's JSONL, one {custom_id, result} per line, usage
         included) to path. Written to a .part file and renamed when complete; an existing complete file is
-        never overwritten. Results stay downloadable for 29 days after the batch was created."""
+        never overwritten. Results stay downloadable for 29 days after the batch was created. tick() is called
+        after each result line (progress; raising from it aborts and removes the .part file)."""
         path = Path(path)
         if path.exists():
             return path
         path.parent.mkdir(parents=True, exist_ok=True)
         part = path.with_name(path.name + ".part")
-        with part.open("w", encoding="utf-8") as fh:
-            for r in self.client.messages.batches.results(batch_id):
-                fh.write(json.dumps(r.to_dict(), ensure_ascii=False) + "\n")
-        part.replace(path)
+        try:
+            with part.open("w", encoding="utf-8") as fh:
+                for r in self.client.messages.batches.results(batch_id):
+                    fh.write(json.dumps(r.to_dict(), ensure_ascii=False) + "\n")
+                    if tick:
+                        tick()
+            part.replace(path)
+        except BaseException:
+            part.unlink(missing_ok=True)
+            raise
         return path
 
     def results(self, batch_id: str, raw_dir=None):
