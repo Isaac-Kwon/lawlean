@@ -238,3 +238,51 @@ def test_run_dirs(tmp_path):
     a = runs.new_run_dir(tmp_path, "batch-recover")
     assert runs.latest_run_dir(tmp_path, "batch-recover") == a
     assert runs.latest_run_dir(tmp_path, "other") is None
+
+
+def test_align_shifted_plan_and_cited_ids():
+    """The rebuilt plan has an article the submitted list did not (every later index shifts), one answer names
+    only a cited article (with other slots) and one names nothing: the position decides."""
+    cand = [f"L000001.A{n}" for n in range(1, 8)]
+    sent = [k for k in cand if k != "L000001.A2"]           # index 1.. is plan position 2..
+    named = [sent[0], sent[1], sent[2], "L000001.A1", None, sent[5]]
+    items = [recover.Item("b", f"r0_{i}", 0, i, answer(k, src=True) if k else answer(sent[i], src=False), {}, "")
+             for i, k in enumerate(named)]
+    recover.align(items, cand, "t", lambda k: ["N1"] if k != "L000001.A1" else ["P1", "P2"])
+    assert [i.key for i in items] == sent
+    assert items[3].mismatch.startswith("index says L000001.A5")
+    assert [len(g) for g in recover.submitted_lists([items[:2], items[2:], items[:1]])] == [6, 1]
+
+
+def test_align_slots_overrule_the_position():
+    """Two neighbours are swapped in the rebuilt plan: the answer's slots say which article it is."""
+    cand = [f"L000001.A{n}" for n in range(1, 5)]
+    sent = [cand[0], cand[2], cand[1], cand[3]]
+    slots = {cand[1]: ["P1", "P2"]}
+    items = []
+    for i, k in enumerate(sent):
+        a = answer(k)
+        a["norms"] = [dict(a["norms"][0], slot=s) for s in slots.get(k, ["N1"])]
+        items.append(recover.Item("b", f"r0_{i}", 0, i, a, {}, ""))
+    recover.align(items, cand, "t", lambda k: slots.get(k, ["N1"]))
+    assert [i.key for i in items] == sent
+
+
+def test_map_recheck_passes_judge_workers(tmp_path, monkeypatch):
+    out, rd, cfg, plan = setup(tmp_path)
+    write_batch(rd / "batches", "msgbatch_a", [line(f"r0_{i}", answer(k)) for i, k in enumerate(plan)])
+    (tmp_path / "cfg.json").write_text(json.dumps([cfg.__dict__], ensure_ascii=False), encoding="utf-8")
+    calls, real = [], subprocess.run
+
+    def run(cmd, *args, **kw):
+        if "--recheck" not in cmd:                  # git calls for the manifest
+            return real(cmd, *args, **kw)
+        calls.append(cmd)
+        return subprocess.CompletedProcess(cmd, 0)
+
+    monkeypatch.setattr(cli, "check_pins", lambda data: None)
+    monkeypatch.setattr(cli.subprocess, "run", run)
+    cli.main(["map", "--run-dir", str(rd), "--out", str(out), "--config", str(tmp_path / "cfg.json"),
+              "--recheck", "--judge-workers", "10"])
+    (cmd,) = calls
+    assert cmd[cmd.index("--judge-workers") + 1] == "10"

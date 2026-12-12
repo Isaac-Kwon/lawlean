@@ -19,18 +19,20 @@ import json
 from pathlib import Path
 import os
 import re
+import sys
 import time
 from typing import Any
 
 from lawlean.llm import runlog
-from lawlean.llm.ollama import OllamaError
+from lawlean.llm.ollama import AnswerError, OllamaError
 
 # $ per million tokens (input, output) — Claude Haiku 5.5, prompts ≤ 100K tokens (×5 above: $0.50 / $2.50)
 PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.0, 10.0), "claude-opus-5-5": (4.0, 20.0)}
+_unpriced: set = set()     # unlisted models already warned about
 CACHE_READ, CACHE_WRITE = 0.1, 1.25    # 5-minute writes; 1-hour writes cost 2× (usage splits them, see cost())
 
 
-class ClaudeError(OllamaError):
+class ClaudeError(AnswerError):
     def __init__(self, msg: str, meta: dict | None = None) -> None:
         super().__init__(msg)
         self.meta = meta or {}
@@ -52,6 +54,10 @@ def cache_writes(u: dict) -> tuple[int, int]:
 
 
 def cost(model: str, u: dict, batch: bool = False) -> float:
+    if model not in PRICES and model not in _unpriced:
+        _unpriced.add(model)
+        print(f"warning: no price for model {model!r}: costs and budgets use the claude-haiku-5-5 price, "
+              f"which may be far too low", file=sys.stderr)
     pin, pout = PRICES.get(model, PRICES["claude-haiku-5-5"])
     inp = (u.get("input_tokens") or 0) + (u.get("cache_read_input_tokens") or 0) + \
         (u.get("cache_creation_input_tokens") or sum((u.get("cache_creation") or {}).values()))
@@ -188,6 +194,8 @@ class Claude:
             finally:
                 self.inflight -= 1
         self.last_error = f"{time.strftime('%H:%M')} {str(last)[:120]}"
+        if isinstance(last, ClaudeError):    # the answer itself: the caller counts it as a try
+            raise last
         raise OllamaError(f"anthropic {self.model}: {last}")
 
     # ------------------------------------------------------------ batches

@@ -19,15 +19,20 @@ CIRCLED = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳"
 class Store:
     CORPORA = ("admrule", "ordinance", "precedent")
 
-    def __init__(self, out: Path, laws_filter: set[str] | None = None) -> None:
+    def __init__(self, out: Path, laws_filter: set[str] | None = None, docs: dict[str, dict] | None = None) -> None:
+        """docs: ready-made index entries (a worker that reads a few laws): the index files are not read."""
         self.out = out
         # 법령 + 행정규칙(R) + 자치법규(O) + 판례(J) 문서를 한 색인에. (옛 판본 L…@MST 는 versions/ 에 따로)
-        self.laws = {l["uid"]: dict(l, corpus="law") for l in map(json.loads, (out / "laws.jsonl").open(encoding="utf-8"))}
-        for c in self.CORPORA:
-            p = out / f"docs_{c}.jsonl"
-            if p.exists():
-                for d in map(json.loads, p.open(encoding="utf-8")):
-                    self.laws[d["uid"]] = d
+        if docs is not None:
+            self.laws = docs
+        else:
+            self.laws = {l["uid"]: dict(l, corpus="law")
+                         for l in map(json.loads, (out / "laws.jsonl").open(encoding="utf-8"))}
+            for c in self.CORPORA:
+                p = out / f"docs_{c}.jsonl"
+                if p.exists():
+                    for d in map(json.loads, p.open(encoding="utf-8")):
+                        self.laws[d["uid"]] = d
         self.filter = laws_filter
         self._edges: dict[str, list[dict]] | None = None
         self._rev: dict[str, list[dict]] | None = None

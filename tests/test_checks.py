@@ -144,3 +144,16 @@ def test_generated_lean_has_header():
     assert head[0].startswith("-- law: ") and "법령ID: 011357" in head[0] and "MST: " in head[0]
     assert head[1].startswith("-- corpus: legalize-kr @ 430ea6e8")
     assert head[2] == "import Lawlean.Sym"
+
+
+def test_middle_dots_in_names():
+    """시ㆍ도지사 (U+318D, the statutes' dot) is one name; a use spelled with U+00B7 finds the same declaration."""
+    from lawlean.lean.symir import tokenize
+    assert tokenize("시ㆍ도지사(x)")[0] == "시ㆍ도지사"
+    assert tokenize("시‧도(x) ∧ 시•도(x)")[0] == "시‧도"
+    doc = {"law": "L000001", "vocab": [{"name": "시ㆍ도지사", "arity": 1, "kind": "prim"}], "sanctions": [],
+           "deemings": [], "norms": [{"id": "A1.N1", "src": "L000001.A1", "kind": "obligation", "vars": ["x"],
+                                      "subject": "시ㆍ도지사(x)", "cond": "시·도지사(x)", "act": "시ㆍ도지사(x)"}]}
+    text, stats = to_lean(doc, autofix=True)
+    assert text.count("«시ㆍ도지사» w x") == 3 and "«시·도지사»" not in text
+    assert "auto_declared" not in stats["autofix"]
