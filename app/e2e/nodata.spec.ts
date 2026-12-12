@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { startMock } from "../scripts/mock-daemon.mjs";
 import { expect, test } from "./fixtures";
 
@@ -9,8 +10,16 @@ const expected = (problems: string[]) => {
   problems.splice(0, problems.length, ...rest);
 };
 
-test("web: says there is no data, in both languages, and shows it once published", async ({ page, problems }) => {
-  await page.route("**/lawlean-data/**", (route) => route.fulfill({ status: 404, body: "not found" }));
+/** The web data tree answers 404 until `publish` is called. */
+const unpublished = async (page: Page) => {
+  let published = false;
+  await page.route("**/lawlean-data/**", (route) =>
+    published ? route.continue() : route.fulfill({ status: 404, body: "not found" }));
+  return { publish: () => void (published = true) };
+};
+
+test("web: says there is no data on every data view, in both languages", async ({ page, problems }) => {
+  await unpublished(page);
   await page.goto("./");
   const empty = page.getByTestId("no-data");
   await expect(empty).toContainText("The analysis data has not been published yet.");
@@ -21,10 +30,31 @@ test("web: says there is no data, in both languages, and shows it once published
   }
   await page.getByLabel("Language").selectOption("ko");
   await expect(empty).toContainText("아직 데이터가 없습니다");
+  expected(problems);
+});
 
-  await page.unroute("**/lawlean-data/**");
-  await empty.getByRole("button", { name: "다시 확인" }).click();
+// Each way of picking data up is tested alone: a check still unanswered when the data appears would also find it.
+test("web: the button shows the data once published", async ({ page, problems }) => {
+  const data = await unpublished(page);
+  await page.goto("./");
+  const empty = page.getByTestId("no-data");
+  await expect(empty).toBeVisible();
+  data.publish();
+  await empty.getByRole("button", { name: "Check again" }).click();
   await expect(empty).toHaveCount(0);
+  await expect(page.getByRole("table")).toBeVisible();
+  expected(problems);
+});
+
+test("web: navigating shows the data once published", async ({ page, problems }) => {
+  const data = await unpublished(page);
+  await page.goto("./");
+  const empty = page.getByTestId("no-data");
+  await expect(empty).toBeVisible();
+  data.publish();
+  await page.getByRole("link", { name: "Words", exact: true }).click();
+  await expect(empty).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Words" })).toBeVisible();
   expected(problems);
 });
 
