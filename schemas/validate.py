@@ -91,6 +91,17 @@ def uid_key(uid: str):
     return (doc, out)
 
 
+# Repository files of an export tree that are not export data (docs/contracts/export.md Â§1 lists only
+# export.json, laws/ and index/). Matched at the root of the tree only; data files are never skipped.
+REPO_DIRS = {".git", ".github", "scripts"}
+REPO_FILES = {"README.md", "CITATION.cff", ".gitattributes", ".gitignore", "AGENTS.md", "CLAUDE.md"}
+
+
+def is_repo_file(rel: str) -> bool:
+    parts = rel.split("/")
+    return parts[0] in REPO_DIRS or (len(parts) == 1 and parts[0] in REPO_FILES)
+
+
 def check_export(root: Path) -> int:
     """Schema of every record, canonical serialization, LF, size limit, sort order, listed files exist."""
     schema = load(HERE / "export.v1.json")
@@ -122,6 +133,8 @@ def check_export(root: Path) -> int:
     n = 0
     for p in sorted(x for x in root.rglob("*") if x.is_file()):
         rel = p.relative_to(root).as_posix()
+        if is_repo_file(rel):
+            continue
         raw = p.read_bytes()
         n += 1
         if len(raw) > 5_000_000 or b"\r" in raw or raw.startswith(b"\xef\xbb\xbf") or not raw.endswith(b"\n"):
