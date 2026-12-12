@@ -5,6 +5,10 @@ import Lawlean.Core
 
 LLM(task_lean) 이 만들어야 하는 코드의 모양을 보여주기 위한 파일이다.
 Lean v4.36.0 에서 빌드됨 (1c4085a).
+
+Known gaps, kept on purpose: `act := «수집»` has no object (tests/lean/test_backtranslate.py uses this file as
+the negative example), the use limb of 제1항 and the second sentence of 제6호 are missing. The full hand-written
+reading of 제15조제1항–제3항 is `Examples/PIPA_A15_Reading.lean`.
 -/
 
 namespace Lawlean.L011357

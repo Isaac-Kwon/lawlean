@@ -7,6 +7,7 @@ import Lawlean.Foundation
 import Lawlean.Constitution
 import Lawlean.CivilAct
 import Lawlean.Examples.PIPA_A15
+import Lawlean.Examples.PIPA_A15_Reading
 import Lawlean.Examples.Precedent_Template
 import Lawlean.Examples.GoldMap
 import Lawlean.Examples.SymPIPA
