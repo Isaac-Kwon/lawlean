@@ -13,6 +13,11 @@
     article.citedBy.filter((c) => e.dst_law && lawOf(c.src) === e.dst_law);
 </script>
 
+<!-- A citing law outside the data set has no page to link to. -->
+{#snippet source(uid: string, name: string)}
+  {#if laws.has(lawOf(uid))}<a href={unitHref(uid)}>{name} {unitLabel(uid)}</a>{:else}<span>{name} {unitLabel(uid)}</span>{/if}
+{/snippet}
+
 <h3>{t("Delegations")} <span class="muted">{article.delegations.length}</span></h3>
 <ul class="plain" data-testid="delegations">
   {#each article.delegations as e, i (i)}
@@ -21,13 +26,13 @@
       {#if e.dst || e.dst_law}
         <RefTarget edge={e} {here} {laws} />
       {:else if e.candidates?.length}
-        {#each e.candidates as c (c)}<a href={lawHref(c)}>{title(c)}</a> {/each}
+        {#each e.candidates as c (c)}{#if laws.has(c)}<a href={lawHref(c)}>{title(c)}</a>{:else}<span>{c}</span>{/if} {/each}
       {:else}
         <span class="muted">{e.surface}</span>
       {/if}
       {#if implementing(e).length}
         <ul>
-          {#each implementing(e) as c, j (j)}<li><a href={unitHref(c.src)}>{title(lawOf(c.src))} {unitLabel(c.src)}</a></li>{/each}
+          {#each implementing(e) as c, j (j)}<li>{@render source(c.src, title(lawOf(c.src)))}</li>{/each}
         </ul>
       {/if}
     </li>
@@ -53,7 +58,7 @@
   {#each article.citedBy as e, i (i)}
     <li>
       <span class="badge">{e.kind}</span>
-      <a href={unitHref(e.src)}>{lawOf(e.src) === here ? "" : title(lawOf(e.src)) + " "}{unitLabel(e.src)}</a>
+      {@render source(e.src, lawOf(e.src) === here ? "" : title(lawOf(e.src)))}
       <span class="muted">“{e.surface}” → {unitLabel(e.dst ?? "")}</span>
     </li>
   {:else}

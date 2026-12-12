@@ -13,6 +13,7 @@
   const laws = $derived(source.listLaws().then((p) => new Map(p.items.map((l) => [l.law_uid, l]))));
   const usage = $derived(word ? Promise.all([source.wordUsages(word), laws]) : null);
   const frequent = $derived(word ? null : Promise.all([
+    laws,
     source.findTerms("").then((all) => [...all].sort((a, b) => b.n_uses - a.n_uses).slice(0, TOP)),
     // Not in the DataSource contract; a source without it shows defined terms only.
     "topSymbols" in source ? source.topSymbols(TOP) : Promise.resolve([]),
@@ -49,7 +50,7 @@
     </Async>
   {:else if frequent}
     <Async promise={frequent}>
-      {#snippet children([terms, symbols])}
+      {#snippet children([byId, terms, symbols])}
         {#if symbols.length}
           <h2>{t("Frequent symbols")}</h2>
           <table>
@@ -63,10 +64,14 @@
         {/if}
         <h2>{t("Frequent defined terms")}</h2>
         <table>
-          <thead><tr><th>{t("Word")}</th><th class="num">{t("Uses")}</th></tr></thead>
+          <thead><tr><th>{t("Word")}</th><th>{t("Laws")}</th><th class="num">{t("Uses")}</th></tr></thead>
           <tbody>
             {#each terms as term (term.term_id)}
-              <tr><td><a href={wordHref(term.term)}>{term.term}</a></td><td class="num">{term.n_uses}</td></tr>
+              <tr>
+                <td><a href={wordHref(term.term)}>{term.term}</a></td>
+                <td>{byId.get(term.law_uid)?.title ?? term.law_uid}</td>
+                <td class="num">{term.n_uses}</td>
+              </tr>
             {/each}
           </tbody>
         </table>
