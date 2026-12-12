@@ -13,7 +13,7 @@ from collections import Counter
 
 from lawlean.lean import propfm
 from lawlean.leangen.header import header_lines
-from lawlean.lean.symir import SymError, full_id, lean_name, to_lean
+from lawlean.lean.symir import SymError, decl_ident, full_id, lean_name, to_lean
 
 CHUNK = 800
 
@@ -98,7 +98,7 @@ def cert_module(doc: dict, findings: list[dict], sym: dict) -> tuple[str | None,
     ns = f"Lawlean.SymRun.L{group.lstrip('L')}"
     text = text.replace("namespace Lawlean.Sym.", "namespace Lawlean.SymRun.").replace("end Lawlean.Sym.", "end Lawlean.SymRun.")
     text = text.replace("import Lawlean.Sym\n", "import Lawlean.Check\n", 1)
-    short = {i: lean_name(i, group) for i in ids}        # full id (as in findings) → Lean name
+    short = {i: decl_ident(lean_name(i, group)) for i in ids}        # full id (as in findings) → Lean name
     thms, lines = [], ["", "/-! ## certificates (scripts/17_check.py) — one theorem per finding, from Lawlean.Check.Sem -/", "",
                       f"namespace {ns}", "open Lawlean Lawlean.Sym Lawlean.Check", ""]
     for i, f in enumerate(findings):

@@ -37,3 +37,17 @@ def test_original_passes_and_a_swapped_modality_fails():
     base, results = M.run_mutants(DOC, limit=2, jobs=2)
     assert not base["claims_failed"] and not base["suite_caught"] and not base["ill_formed"]
     assert results[0]["operator"] == "modality" and results[0]["claims_failed"]
+
+
+def test_batch_shapes_nested_argument_and_subject_parties():
+    voc = [{"name": n, "arity": 1, "kind": "prim"} for n in ("갑", "을", "병", "물건")]
+    voc.append({"name": "가짐", "arity": 2, "kind": "prim"})
+    norm = lambda i, subject, act: {"id": i, "src": "L999999.A1", "kind": "obligation", "vars": ["x"],
+                                    "subject": subject, "cond": "⊤", "act": act}
+    doc = {"law": "L999999", "vocab": voc, "sanctions": [],
+           "norms": [norm("A1.N1", "병(x)", "∃ y. 가짐(x, 물건(y)) ∧ 을(y)"), norm("A1.N2", "병(x)", "갑(x)"),
+                     norm("A1.N3", "을(x)", "갑(x)")]}
+    ms = M.mutants(doc, 40)
+    assert not any("fix" in m["change"] for m in ms)
+    assert any(m["change"].endswith("→ 을(x)") for m in ms)     # the most used subject, not the first declared
+    assert any(n.startswith("A1_N1") for n, _ in M.claims(doc, True))
