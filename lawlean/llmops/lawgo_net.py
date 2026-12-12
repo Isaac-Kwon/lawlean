@@ -2,7 +2,8 @@
 
 build() reads nothing but the response cache of lawgo.py. reconcile() is the only step that reads our graph.
   nodes  {id, kind, name, mst, ...}: id "L<법령ID>" for laws, "<kind>:<name>" for everything else
-  edges  {src, src_article, dst, dst_article, type, source, rel}: article fields are "" when not given
+  edges  {src, src_article, dst, dst_article, type, source, rel, src_unit, link}: fields are "" when not given;
+         src_unit is the place in the source law as a unit id (L…A…P…I…S…), link the text the API links there
   types  delegation, citation, hierarchy (parent -> child), related:<법령간관계>, table, ordinance_link
 One-sided rows of the comparison are review candidates, not errors.
 """
@@ -16,6 +17,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from lawlean.corpus import ids
 from lawlean.llmops import lawgo, runs
 from lawlean.platform import progress
 
@@ -23,6 +25,23 @@ NET_STAGE = "lawgo-network"
 REC_STAGE = "lawgo-reconcile"
 RE_FILE = re.compile(r"(L\d+)-(\d+)(?:-p(\d+))?\.json")
 RE_LAW = re.compile(r"L\d+")
+RE_PLACE = re.compile(r"제(\d+)조(?:의(\d+))?(?:제(\d+)항)?(?:제(\d+)호(?:의(\d+))?)?(?:([가-힣])목(?:의(\d+))?)?")
+
+
+def unit_id(uid: str, position: str) -> str:
+    """"제3조제2항제5호" -> "L….A3.P2.I5". 목 past 하 (거, 너, …) have no unit in the repo: the 호 stands."""
+    m = RE_PLACE.fullmatch(re.sub(r"\s", "", position or ""))
+    if not m:
+        return ""
+    article, branch, para, item, item_branch, mok, mok_branch = m.groups()
+    parts = [("article", int(article), int(branch or 0))]
+    if para:
+        parts.append(("paragraph", int(para), 0))
+    if item:
+        parts.append(("item", int(item), int(item_branch or 0)))
+    if mok and mok in ids.MOK_ORDER:
+        parts.append(("subitem", ids.MOK_ORDER.index(mok) + 1, int(mok_branch or 0)))
+    return ids.make_uid(uid.removeprefix("L"), parts)
 
 
 def law_id(value) -> str:
@@ -87,12 +106,13 @@ class Network:
         return uid or self.named("law_unresolved", name)
 
     def edge(self, src: str, dst: str, kind: str, source: str, src_article: str = "", dst_article: str = "",
-             rel: str = "") -> None:
+             rel: str = "", src_unit: str = "", link: str = "") -> None:
         if src == dst:
             return  # the network is between instruments
-        key = (src, src_article, dst, dst_article, kind, source)
+        key = (src, src_article, dst, dst_article, kind, source, src_unit, link)
         self.edges.setdefault(key, {"src": src, "src_article": src_article, "dst": dst, "dst_article": dst_article,
-                                    "type": kind, "source": source, "rel": rel})
+                                    "type": kind, "source": source, "rel": rel, "src_unit": src_unit,
+                                    "link": link})
 
 
 def law_list(net: Network, cache: Path) -> None:
@@ -126,8 +146,9 @@ def from_delegated(net: Network, uid: str, doc: dict) -> None:
     for x in lawgo.delegated_links(doc):
         cites = x["kind"] == "law" and "인용" in x["type"]
         dst = net.law_by_name(x["title"], x["serial"]) if x["kind"] == "law" else net.named(x["kind"], x["title"])
+        unit = unit_id(uid, x["position"])
         net.edge(uid, dst, "citation" if cites else "delegation", "lsDelegated", x["article"], x["target_article"],
-                 x["type"])
+                 x["type"], unit if article_of(unit) == x["article"] else "", x["link"])
 
 
 def from_three_way(net: Network, uid: str, doc: dict, target: str) -> None:
@@ -416,6 +437,58 @@ def relations(edges, graph: Path) -> Counter:
                    for e in edges if e["type"].startswith("related"))
 
 
+def positions(edges: list[dict]) -> dict:
+    """(type, level, key) -> [[src_unit, link]] for the keys the API positions."""
+    out: dict[tuple, set] = defaultdict(set)
+    for e in edges:
+        if e.get("src_unit"):
+            for (kind, lv), keys in api_sets([e]).items():
+                for key in keys:
+                    out[kind, lv, key].add((e["src_unit"], e["link"]))
+    return {k: [list(x) for x in sorted(v)] for k, v in out.items()}
+
+
+def graph_targets(edges: list[dict], graph: Path, covered: dict) -> tuple[list[dict], Counter]:
+    """The graph's delegations to a law (they name no target article) and the articles the API gives for them:
+    at the same unit, else from elsewhere in the same source article. Only laws with a cached lsDelegated or
+    delegation table are counted."""
+    by_unit, by_article = defaultdict(set), defaultdict(set)
+    for e in edges:
+        if e["type"] == "delegation" and e["dst_article"] and RE_LAW.fullmatch(e["dst"]):
+            if e.get("src_unit"):
+                by_unit[e["src_unit"], e["dst"]].add(e["dst_article"])
+            by_article[e["src"], e["src_article"], e["dst"]].add(e["dst_article"])
+    have = set(covered.get("lsDelegated", ())) | set(covered.get("thdCmpDeleg", ()))
+    rows, count = [], Counter()
+    for e in lawgo.jsonl(graph / "edges.jsonl"):
+        if e["kind"] != "delegation" or e.get("to") == "정관" or lawgo.delegation_class(e.get("to", "")) != "law":
+            continue
+        count["graph_delegations"] += 1
+        src = e["src"].split(".")[0]
+        if src not in have:
+            continue
+        count["in_covered_laws"] += 1
+        targets = [e["dst_law"]] if e.get("dst_law") else e.get("candidates") or []
+        if not targets:
+            count["no_target_law"] += 1
+        found = {t: by_unit[e["src"], t] for t in targets if (e["src"], t) in by_unit}
+        match = "unit"
+        if not found:
+            art = article_of(e["src"])
+            found = {t: by_article[src, art, t] for t in targets if (src, art, t) in by_article}
+            match = "article"
+        if not found:
+            count["no_target_article"] += 1
+            continue
+        count[f"same_{match}"] += 1
+        if not e.get("dst_law"):
+            count["candidates_narrowed"] += 1
+        if len(found) == 1 and len(next(iter(found.values()))) == 1:
+            count[f"same_{match}_single_article"] += 1
+        rows.append({"src": e["src"], "match": match, "targets": {t: sorted(v) for t, v in sorted(found.items())}})
+    return rows, count
+
+
 def source_level(uid: str, laws: dict) -> str:
     kind = laws[uid].get("kind") if uid in laws else None
     if uid not in laws:
@@ -436,9 +509,12 @@ def reconcile(network: Path, graph: Path, units: Path, run_root: Path, sample: i
     nodes = list(lawgo.jsonl(network / "nodes.jsonl"))
     covered = read(network / "covered.json")
     node_rows, node_count = compare_nodes(nodes, laws)
-    rows = compare_edges(lawgo.jsonl(network / "edges.jsonl"), graph, covered)
+    edges = list(lawgo.jsonl(network / "edges.jsonl"))
+    rows = compare_edges(edges, graph, covered)
+    where = positions(edges)
+    target_rows, targets = graph_targets(edges, graph, covered)
     count = Counter((k, lv, source_level(key[0], laws), st) for k, lv, st, key in rows)
-    ordinance = sum(e["type"] == "ordinance_link" for e in lawgo.jsonl(network / "edges.jsonl"))
+    ordinance = sum(e["type"] == "ordinance_link" for e in edges)
 
     out = ["# law.go.kr network vs the reference graph", "",
            "One-sided rows are review candidates, not errors.",
@@ -453,11 +529,19 @@ def reconcile(network: Path, graph: Path, units: Path, run_root: Path, sample: i
     for k, lv, group in sorted({c[:3] for c in count}):
         out.append(f"| {k} | {lv} | {group} | {count[k, lv, group, 'both']} | {count[k, lv, group, 'api_only']} | "
                    f"{count[k, lv, group, 'graph_only']} |")
-    by_relation = relations(lawgo.jsonl(network / "edges.jsonl"), graph)
+    by_relation = relations(edges, graph)
     if by_relation:
         out += ["", "| related-law relation (as directed by the API) | both | api only |", "|---|---|---|"]
         out += [f"| {r} | {by_relation[r, 'both']} | {by_relation[r, 'api_only']} |"
                 for r in sorted({r for r, _ in by_relation})]
+    out += ["", "## Target articles for the graph's delegations", "",
+            "02 delegation edges to a law (decree, rule) name no target article. same_unit: the API links that",
+            "very unit to articles of the law; same_article: only elsewhere in the source article. no_target_law (the",
+            "graph has no law to match) is part of no_target_article.", "",
+            "| count | edges |", "|---|---|"]
+    out += [f"| {k} | {targets[k]} |" for k in (
+        "graph_delegations", "in_covered_laws", "same_unit", "same_unit_single_article", "same_article",
+        "same_article_single_article", "no_target_article", "no_target_law", "candidates_narrowed")]
     if ordinance:
         out += ["", f"ordinance_link edges (not compared, 02 has no ordinance side): {ordinance}"]
     out += ["", "Covered laws: " + ", ".join(f"{t} {len(v)}" for t, v in covered.items()), "", "## Sample", ""]
@@ -472,11 +556,14 @@ def reconcile(network: Path, graph: Path, units: Path, run_root: Path, sample: i
         out.append("")
 
     rd = _run_dir(run_root, REC_STAGE, to)
-    diff = [{"type": k, "level": lv, "status": st, "key": list(key)} for k, lv, st, key in rows if st != "both"]
-    counts = {"laws": node_count,
+    diff = [{"type": k, "level": lv, "status": st, "key": list(key),
+             **({"api_positions": where[k, lv, key]} if (k, lv, key) in where else {})}
+            for k, lv, st, key in rows if st != "both"]
+    counts = {"laws": node_count, "target_articles": targets,
               "links": [dict(zip(("type", "level", "source", "status"), c), n=n) for c, n in sorted(count.items())]}
     (rd / "report.md").write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
     outputs = [write_jsonl(rd / "nodes_diff.jsonl", node_rows), write_jsonl(rd / "edges_diff.jsonl", diff),
+               write_jsonl(rd / "target_articles.jsonl", target_rows),
                write_json(rd / "counts.json", counts), rd / "report.md"]
     inputs = [network / "nodes.jsonl", network / "edges.jsonl", graph / "edges.jsonl", graph / "law_edges.csv",
               units / "laws.jsonl"]

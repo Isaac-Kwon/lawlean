@@ -322,13 +322,14 @@ def title_of(entry: dict, titles: list[str], aliases: dict[str, str] | None = No
     return None
 
 
-def target_articles(record: dict, titles: list[str], aliases: dict[str, str] | None = None) -> list[list[str]]:
-    """Per title, the article numbers of the delegated or cited instrument. With several titles the entries are
+def target_links(record: dict, titles: list[str], aliases: dict[str, str] | None = None) -> list[list[dict]]:
+    """Per title, the links to the delegated or cited instrument: {target_article ("" = as a whole), position
+    (조항호목, where in the source law), link (링크텍스트)}. With several titles the entries are
     one flat list; an entry naming no title belongs to the one named before it. An entry that opens a 「name」
     outside the titles ends that run: live title lists do not always hold every instrument of the entries."""
     info = record.get("위임법령조문정보")
     entries = info if isinstance(info, list) else [info or record]
-    out: list[list[str]] = [[] for _ in titles]
+    out: list[list[dict]] = [[] for _ in titles]
     current = 0 if len(titles) == 1 else None
     for e in entries:
         if not isinstance(e, dict):
@@ -341,12 +342,20 @@ def target_articles(record: dict, titles: list[str], aliases: dict[str, str] | N
         elif str(e.get("링크텍스트") or "").startswith("「"):
             current = None
         if current is not None:
-            out[current] += [x for x in article_numbers(e) if x not in out[current]]
-    return out
+            for x in article_numbers(e) or [""]:
+                row = {"target_article": x, "position": str(e.get("조항호목") or ""),
+                       "link": str(e.get("링크텍스트") or "")}
+                if row not in out[current]:
+                    out[current].append(row)
+    # the name of an instrument adds nothing where the same place also names its articles
+    numbered = [{r["position"] for r in rows if r["target_article"]} for rows in out]
+    return [[r for r in rows if r["target_article"] or r["position"] not in seen]
+            for rows, seen in zip(out, numbered)]
 
 
 def delegated_links(doc: dict) -> list[dict]:
-    """[{article, kind, title, type, serial, target_article}], one row per target article ("" if none given).
+    """[{article, kind, title, type, serial, target_article, position, link}], one row per place, link text and
+    target article ("" if none given).
     The source article number is taken from the closest enclosing object that has one (directly or in a child
     without target fields, such as an article-info block). Titles, serial numbers and 위임구분 may be parallel
     lists; rule and ordinance titles sit in lists of their own below the record that names the 위임구분."""
@@ -376,13 +385,13 @@ def delegated_links(doc: dict) -> list[dict]:
                     continue
                 titles = [str(t or "") for t in many(node[field])]
                 serials = many(node.get(field.removesuffix("제목") + "일련번호"))
-                for i, (title, arts) in enumerate(zip(titles, target_articles(node, titles, aliases))):
+                for i, (title, links) in enumerate(zip(titles, target_links(node, titles, aliases))):
                     if not title:
                         continue
                     row = {"article": article, "kind": kind, "title": title,
                            "type": str(types[min(i, len(types) - 1)] or ""),
                            "serial": str((serials[i] if i < len(serials) else "") or "")}
-                    out.extend({**row, "target_article": x} for x in arts or [""])
+                    out.extend({**row, **x} for x in links or [{"target_article": "", "position": "", "link": ""}])
             for v in node.values():
                 walk(v, article, kind_of)
 
