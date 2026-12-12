@@ -34,7 +34,17 @@ pipeline stage. Generated Lean for other laws may use their names.
 | `C.foreigner-definition` | borrowed definition (not contested) | 외국인 ↔ 사람 ∧ ¬국민 | 출입국관리법 제2조제2호 |
 | `SubjectClass.Sound` | hypothesis bundle (like `Base.taxonomy`) | every edge of the class graph holds of the meanings | edge bases in `parentsWithBasis` (민법 제3조·제34조, 국가공무원법 제2조제2항제2호, …) |
 
-Constitution and Civil Act assumptions are listed in their own module docs and added here as they land.
+Constitution (L3.2, `lean/Lawlean/Constitution/`). Readings are passed as values, so each theorem names the
+one it uses; where two readings exist, both are defined and neither is the default.
+
+| Name | Kind | Claim | Basis |
+|---|---|---|---|
+| `C.foreigner-dignity` | `HolderReading` (example) | 제10조 제1문 reaches foreigners (`person`) | doctrine of rights of human beings; which rights belong there is disputed |
+| `C.A6.treaty-rank-by-consent` | `TreatyRankReading` | treaty with Assembly consent ranks as statute, otherwise as decree | 제6조제1항 with 제60조제1항; contested for some treaties |
+| `C.A11.grounds-exhaustive` / `C.A11.grounds-illustrative` | `GroundsReading` | the grounds list of 제11조제1항 제2문 is closed / open | wording vs. doctrine |
+| `C.A16.text-only` / `C.A16.proviso-applies` | `HomeSearchReading` | the 단서 of 제12조제3항 does not / does reach home searches (제16조 제2문) | 제16조 has no 단서; disputed |
+| `C.A37.form-statute` / `C.A37.form-delegated` | `FormReading` | "법률로써" means a statute / also a lower rule under specific delegation | wording vs. 제75조·제95조 |
+| `A27.P4.presumption.statement` | the clause itself as hypothesis | defendant ∧ ¬final conviction → treated as not guilty | 제27조제4항 |
 
 ## Design choices worth checking
 
@@ -46,6 +56,26 @@ Constitution and Civil Act assumptions are listed in their own module docs and a
 - `SubjectClass` puts 피의자·피고인·형사피해자 under `legalSubject`, not `person`: juristic persons can be
   prosecuted (양벌규정). 체포·구속된 자 is under `person`.
 - 국민 and 외국인 are not disjoint by construction; use `foreignerDefinition` when a proof needs it.
+- Constitution `chapter1`/`chapter2`: "모든 국민" is recorded as holder `national`, "누구든지" as `person`;
+  `ClauseKind` is read off the verb, not off doctrine (an `endeavour` clause may or may not be enforceable).
+- 제12조제3항 단서 "사후에 영장을 청구할 수 있다" is read as: in the listed cases a warrant requested afterwards
+  replaces the prior one; with no warrant at all the clause is violated (`A12.P3.met`).
+- `restrictionAllowed` = 제37조제2항 permits ∧ 제21조제2항 does not bar; licensing of expression and assembly
+  is therefore excluded regardless of necessity.
+- Constitutional clauses are not axioms. A theorem that relies on one takes it as a hypothesis
+  (`A27.P4.until_final`) or proves a fact about its definition (`A12.P3`, `A29.rules`, `A37.P2`).
+
+## Constitution coverage (L3.2)
+
+| Part | Recorded (`Source` + `Clause`) | Formalised (definitions + theorems) |
+|---|---|---|
+| 제1장 제1조–제9조 | all 17 paragraphs | 제2조제1항 (delegation), 제6조제1항 (treaty rank reading) |
+| 제2장 제10조–제39조 | all 76 paragraphs | 제10조, 제11조제1항, 제12조제3항, 제12조제7항 (+ 제2항), 제13조제1항 전단, 제16조, 제21조제2항, 제27조제4항, 제29조, 제37조제2항 |
+| 전문, 제3장–제10장, 부칙 | — | — |
+
+Not formalised in chapter 2 (recorded only): the content of each freedom (what counts as interfering), double
+jeopardy (제13조제1항 후단), retroactive legislation (제13조제2항), the social rights' content (제31조–제36조),
+the duties of 제38조·제39조, 제37조제1항 (unenumerated rights).
 
 ## Not covered
 

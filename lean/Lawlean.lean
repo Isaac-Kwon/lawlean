@@ -4,6 +4,7 @@ import Lawlean.Sym
 import Lawlean.Check
 import Lawlean.Base
 import Lawlean.Foundation
+import Lawlean.Constitution
 import Lawlean.Examples.PIPA_A15
 import Lawlean.Examples.Precedent_Template
 import Lawlean.Examples.GoldMap
