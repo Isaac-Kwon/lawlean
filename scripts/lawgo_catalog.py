@@ -132,18 +132,13 @@ def specs() -> list[Spec]:
         s.append(Spec(name, "term", 7, target, source=src, id_fields=(field_,), id_param="query", est=n))
     # ── stage 8: appendix and form files (delegated instruments' first)
     s.append(Spec("files", "files", 8, sources=("admbyl", "licbyl", "ordinbyl", "admrul"), est=200000))
-    # ── stage 9: interpretations and decisions
+    # ── stage 9: interpretations (court cases, committee decisions and administrative appeals are excluded: owner)
     _pair(s, "expc", 9, "expc", "법령해석례일련번호", 90, 8600)
     for m in (*MINISTRIES, *LIST_ONLY_MINISTRIES):
         if m in LIST_ONLY_MINISTRIES:
             s.append(_list(m + "CgmExpcList", 9, m + "CgmExpc", "법령해석일련번호", 100))
         else:
             _pair(s, m + "CgmExpc", 9, m + "CgmExpc", "법령해석일련번호", 30, 2000)
-    for name, target, idf in COMMITTEES:
-        _pair(s, name, 9, target, idf, 40, 3000)
-    _pair(s, "decc", 9, "decc", "행정심판재결례일련번호", 400, 36000)
-    for t in ("acr", "adap", "kmst", "tt"):
-        _pair(s, t + "SpecialDecc", 9, t + "SpecialDecc", "특별행정심판재결례일련번호", 200, 15000)
     _pair(s, "baiPvcs", 9, "baiPvcs", "감사원사전컨설팅의견서일련번호", 10, 600)
     # ── stage 11: history
     s += [_list("admrulHistList", 11, "admrul", admrul_id, 1500, params={"nw": "2"}),
