@@ -452,11 +452,16 @@ def graph_of(graph: Path, uid: str) -> dict:
     return {"delegation": deleg, "citation": cites, "table": tables, "related": related - {uid}}
 
 
+# rules of constitutional bodies are statutes; 취업규칙, 운영규칙, a commission's 위원회규칙 … are not
+STATUTE_RULES = {"대법원규칙", "국회규칙", "헌법재판소규칙", "중앙선거관리위원회규칙", "선거관리위원회규칙", "감사원규칙"}
+
+
 def delegation_class(to: str) -> str:
-    """law (decree, ministry or constitutional-body rule), ordinance or rule (notices) — from the graph's word."""
+    """law (decree, ministry or constitutional-body rule), ordinance or rule (notices and other rules) — from the
+    graph's word."""
     if "조례" in to or to == "교육규칙":
         return "ordinance"
-    return "law" if to.endswith(("령", "규칙")) else "rule"
+    return "law" if to.endswith("령") or to in STATUTE_RULES else "rule"
 
 
 def compare(law: dict, laws: dict[str, dict], graph: Path, delegated: dict | None, tables: list[dict],
