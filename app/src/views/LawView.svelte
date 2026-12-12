@@ -2,9 +2,12 @@
   import type { Source } from "../data/source";
   import Async from "../lib/Async.svelte";
   import { t } from "../lib/i18n.svelte";
-  import { lawHref } from "../lib/router.svelte";
+  import { unitLabel } from "../data/uid";
+  import { lawHref, unitHref, wordHref } from "../lib/router.svelte";
   import TextNotice from "../lib/TextNotice.svelte";
   import Tree from "../lib/Tree.svelte";
+  import NotesPanel from "./NotesPanel.svelte";
+  import Relations from "./Relations.svelte";
 
   let { source, law }: { source: Source; law: string } = $props();
   const data = $derived(Promise.all([source.lawTree(law), source.listLaws()]));
@@ -39,6 +42,21 @@
             </ul>
           {/if}
           <p class="muted">{t("Pick an article in the tree.")}</p>
+          <details>
+            <summary>{t("Defined terms")}</summary>
+            {#await source.findTerms("", { law: meta.law_uid }) then terms}
+              <ul class="plain" data-testid="law-terms">
+                {#each terms as term (term.term_id)}
+                  <li><a href={wordHref(term.term)}>{term.term}</a> <a class="small" href={unitHref(term.defined_in)}>{unitLabel(term.defined_in)}</a></li>
+                {:else}<li class="muted">{t("None")}</li>{/each}
+              </ul>
+            {/await}
+          </details>
+          <Relations {source} law={meta.law_uid} title={meta.title} />
+          {#if source.canRun}
+            <h3>{t("Notes")}</h3>
+            <NotesPanel control={source.run} scope={meta.law_uid} />
+          {/if}
         </section>
       </div>
     {/if}

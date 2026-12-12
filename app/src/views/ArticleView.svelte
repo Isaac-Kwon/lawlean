@@ -12,6 +12,8 @@
   import TextNotice from "../lib/TextNotice.svelte";
   import LeanPanel from "./LeanPanel.svelte";
   import NormsPanel from "./NormsPanel.svelte";
+  import NotesPanel from "./NotesPanel.svelte";
+  import TermsPanel from "./TermsPanel.svelte";
   import RefsPanel from "./RefsPanel.svelte";
 
   let { source, uid }: { source: Source; uid: string } = $props();
@@ -23,7 +25,7 @@
     source.lawTree(law), source.article(uid, { allCiting: allCiting === uid }), source.listLaws(), source.norms(uid),
   ]));
 
-  const TABS = [["refs", "References"], ["grammar", "Sentence"], ["norms", "Norms"], ["lean", "Lean"]] as const;
+  const TABS = [["refs", "References"], ["grammar", "Sentence"], ["norms", "Norms"], ["lean", "Lean"], ["terms", "Terms"], ["notes", "Notes"]] as const;
   let tab: (typeof TABS)[number][0] = $state("refs");
   let variant: LeanVariant = $state("pure");
   let showTerms = $state(false);
@@ -60,6 +62,7 @@
             {#each ["편", "장", "절", "관"] as level (level)}{#if top.path?.[level]} › {top.path[level]}{/if}{/each}
           </p>
           <h1>{unitLabel(top.uid)}{top.title ? ` (${top.title})` : ""}</h1>
+          <p class="muted small"><code>{uid}</code> <button onclick={() => navigator.clipboard.writeText(uid)}>{t("Copy ID")}</button></p>
           <p class="toolbar">
             {#if article.prev}<a href={unitHref(article.prev)}>← {t("Previous article")} {unitLabel(article.prev)}</a>{/if}
             {#if article.next}<a href={unitHref(article.next)}>{t("Next article")} {unitLabel(article.next)} →</a>{/if}
@@ -75,11 +78,19 @@
             {/each}
           </div>
           {#if tab === "refs"}
-            <RefsPanel {article} {laws} onall={() => (allCiting = uid)} />
+            <RefsPanel {article} {laws} {uid} onall={() => (allCiting = uid)} />
           {:else if tab === "grammar"}
             <GrammarPanel {source} article={top} {record} {activeSlot} onslot={pick} />
           {:else if tab === "norms"}
             <NormsPanel {record} {activeSlot} onslot={pick} onlean={(slot) => { pick(slot); tab = "lean"; }} />
+          {:else if tab === "terms"}
+            <TermsPanel {source} scope={uid} laws={[law, ...(tree.law.parent_uid ? [tree.law.parent_uid] : [])]} />
+          {:else if tab === "notes"}
+            {#if source.canRun}
+              <NotesPanel control={source.run} scope={uid} />
+            {:else}
+              <p class="muted">{t("Conflict candidates, legal notes and the other pipeline outputs are not in the published data. The desktop app reads them from local runs.")}</p>
+            {/if}
           {:else}
             <LeanPanel {source} article={top.uid} norms={record?.norms ?? []} {activeSlot} onslot={pick}
               bind:variant bind:showTerms bind:showTable />

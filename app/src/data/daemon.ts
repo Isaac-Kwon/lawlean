@@ -123,6 +123,8 @@ export class DaemonSource extends ExportReader implements DaemonDataSource {
     } catch (e) {
       throw new DataSourceError("network", `daemon not reachable: ${(e as Error).message}`);
     }
+    // No range of an empty file can be satisfied (a stage with no findings writes one).
+    if (res.status === 416) return { text: "", truncated: false };
     if (!res.ok) throw await failure(res, path);
     const total = Number(res.headers.get("content-range")?.split("/")[1] ?? 0);
     return { text: await res.text(), truncated: res.status === 206 && total > maxBytes };

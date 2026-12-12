@@ -3,10 +3,12 @@
   import { DataSourceError } from "./data/contract";
   import { createSource } from "./data/source";
   import { i18n, setLang, t } from "./lib/i18n.svelte";
-  import { router } from "./lib/router.svelte";
+  import { router, searchHref } from "./lib/router.svelte";
   import { applyTheme, savedTheme, THEMES, type Theme } from "./lib/theme";
   import AnalysisView from "./views/AnalysisView.svelte";
   import ArticleView from "./views/ArticleView.svelte";
+  import ConflictView from "./views/ConflictView.svelte";
+  import SearchView from "./views/SearchView.svelte";
   import Home from "./views/Home.svelte";
   import JobsView from "./views/JobsView.svelte";
   import StatsView from "./views/StatsView.svelte";
@@ -16,6 +18,19 @@
   import WordsView from "./views/WordsView.svelte";
 
   const source = createSource();
+  let query = $state("");
+  let box: HTMLInputElement;
+  function search(e: SubmitEvent) {
+    e.preventDefault();
+    if (query.trim()) location.hash = searchHref(query.trim());
+  }
+  /** "/" goes to the search box, unless the user is typing somewhere. */
+  function slash(e: KeyboardEvent) {
+    if (e.key !== "/" || (e.target instanceof Element && e.target.closest("input, textarea, select"))) return;
+    e.preventDefault();
+    box.focus();
+    box.select();
+  }
   let theme: Theme = $state(savedTheme());
 
   // Whether there is an export tree to read. Asked again on navigation until there is one, so data that appears
@@ -35,7 +50,14 @@
   });
 </script>
 
+<svelte:window onkeydown={slash} />
+
 <header>
+  {#if source.canRun}
+    <!-- The desktop window has no browser buttons. -->
+    <button type="button" aria-label={t("Back")} onclick={() => history.back()}>←</button>
+    <button type="button" aria-label={t("Forward")} onclick={() => history.forward()}>→</button>
+  {/if}
   <a class="brand" href="#/">Lawlean</a>
   <nav>
     <a href="#/" aria-current={router.route.view === "home" ? "page" : undefined}>{t("Laws")}</a>
@@ -46,6 +68,9 @@
     {#if source.canRun}<a href="#/jobs" aria-current={router.route.view === "jobs" ? "page" : undefined}>{t("Jobs")}</a>{/if}
   </nav>
   <span class="spacer"></span>
+  <form role="search" onsubmit={search}>
+    <input type="search" bind:this={box} bind:value={query} aria-label={t("Search")} placeholder={t("Title, citation or ID ( / )")} />
+  </form>
   <label>
     <span>{t("Theme")}</span>
     <select bind:value={theme} onchange={() => applyTheme(theme)}>
@@ -74,6 +99,10 @@
     <LawView {source} law={router.route.law} />
   {:else if router.route.view === "unit"}
     <ArticleView {source} uid={router.route.uid} />
+  {:else if router.route.view === "search"}
+    <SearchView {source} q={router.route.q} />
+  {:else if router.route.view === "conflict"}
+    <ConflictView {source} id={router.route.id} />
   {:else if router.route.view === "words"}
     <WordsView {source} word={router.route.word} />
   {:else if router.route.view === "stats"}

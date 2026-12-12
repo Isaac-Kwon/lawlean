@@ -63,9 +63,14 @@ describe("DaemonSource", () => {
   it("reads a run's outputs, cut at the size asked for", async () => {
     const [run] = await source.run.runs();
     const manifest = await source.run.manifest(run!.run_id);
-    expect(manifest.outputs.map((o) => o.path)).toContain("analysis/hub_laws.csv");
+    expect(manifest.outputs.map((o) => o.path)).toContain("analysis/");
     expect((await source.run.runFile(run!.run_id, "analysis/hub_laws.csv")).truncated).toBe(false);
     expect(await source.run.runFile(run!.run_id, "analysis/hub_laws.csv", 6)).toEqual({ text: "law_ui", truncated: true });
+  });
+
+  it("reads an empty output as empty, not as an error", async () => {
+    const [run] = await source.run.runs();
+    expect(await source.run.runFile(run!.run_id, "legal/cc_decisions.jsonl")).toEqual({ text: "", truncated: false });
   });
 
   it("turns daemon errors into DataSourceError", async () => {

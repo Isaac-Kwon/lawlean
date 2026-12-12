@@ -6,17 +6,18 @@
   import { t } from "../lib/i18n.svelte";
   import LoadBar from "../lib/LoadBar.svelte";
   import ResultTable from "../lib/ResultTable.svelte";
+  import ConflictList from "./ConflictList.svelte";
   import RunOutputs from "./RunOutputs.svelte";
 
   let { source, arg }: { source: Source; arg: string } = $props();
 
   const TABS = [
     ["closure", "Closure"], ["hubs", "Most cited laws"], ["delegations", "Delegations without a target"],
-    ["terms", "Terms defined in several laws"], ["dates", "Not yet in force"], ["texture", "Open texture"], ["run", "Run outputs"],
+    ["terms", "Terms defined in several laws"], ["dates", "Not yet in force"], ["texture", "Open texture"], ["conflicts", "Conflict candidates"], ["run", "Run outputs"],
   ] as const;
   type Tab = (typeof TABS)[number][0];
 
-  let tab: Tab = $derived(arg.startsWith("run") ? "run" : "closure");
+  let tab: Tab = $derived(arg.startsWith("run") ? "run" : arg === "conflicts" ? "conflicts" : "closure");
   let start = $state("L011357.A15");
   let direction: ClosureFilter["direction"] = $state("cites");
   let depth = $state(2);
@@ -71,6 +72,12 @@
 
   {#if tab === "texture" && !source.canRun}
     <!-- counts phrases in the statute text -->
+  {:else if tab === "conflicts"}
+    {#if source.canRun}
+      <ConflictList control={source.run} />
+    {:else}
+      <p class="muted">{t("Conflict candidates, legal notes and the other pipeline outputs are not in the published data. The desktop app reads them from local runs.")}</p>
+    {/if}
   {:else if tab === "run"}
     {#if source.canRun}
       <RunOutputs control={source.run} run={arg.startsWith("run/") ? arg.slice(4) : ""} />

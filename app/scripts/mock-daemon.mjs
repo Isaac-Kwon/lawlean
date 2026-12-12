@@ -25,8 +25,11 @@ const RUN_FILES = {
   "analysis/hub_laws.csv": "law_uid,title,in_edges\nL011357,개인정보 보호법,12\nL011468,\"시행령, 개인정보\",3\n",
   "conflicts/conflicts.json": JSON.stringify({
     schema: "lawlean.conflicts/v1",
-    conflicts: [{ id: "C0001", bucket: "needs_interpretation", kind: "term_definition", a: "L011357.A2.I1", b: "L011468.A17", why: "example", a_law: "개인정보 보호법", b_law: "개인정보 보호법 시행령" }],
+    items: [{ id: "C0001", bucket: "needs_interpretation", kind: "term_definition", a: "L011357.A2.I1", b: "L011468.A17", why: "example", a_law: "개인정보 보호법", b_law: "개인정보 보호법 시행령" }],
   }),
+  "legal/periods.jsonl": JSON.stringify({ src: "L011357.A15.P1", amount: 14, unit: "일", surface: "14일" }) + "\n",
+  "legal/cc_decisions.jsonl": "",
+  "logs/stage.log": "enumerate: 2 laws\n",
 };
 
 const SEED_RUN = "20261212-101500-01_enumerate-3fa9";
@@ -137,6 +140,7 @@ export function startMock({ port = 0, origins = [], step = 30, workspace = "mock
       if (!(rel in RUN_FILES)) return fail(res, 404, "not_found", rel);
       const bytes = Buffer.from(RUN_FILES[rel]);
       const end = Number(/^bytes=0-(\d+)$/.exec(req.headers.range ?? "")?.[1] ?? NaN);
+      if (!bytes.length && !Number.isNaN(end)) return fail(res, 416, "bad_request", "range");
       const part = Number.isNaN(end) ? bytes : bytes.subarray(0, end + 1);
       res.writeHead(Number.isNaN(end) ? 200 : 206, {
         "content-type": "application/octet-stream",
@@ -147,7 +151,7 @@ export function startMock({ port = 0, origins = [], step = 30, workspace = "mock
     if (head === "runs" && id) {
       const run = runs.find((r) => r.run_id === id);
       if (!run) return fail(res, 404, "not_found", id);
-      return json(res, 200, { run_id: id, stage: { id: run.stage, version: 1 }, status: run.status, outputs: Object.keys(RUN_FILES).map((p) => ({ artifact: p.split("/")[0], path: p })) });
+      return json(res, 200, { run_id: id, stage: { id: run.stage, version: 1 }, status: run.status, outputs: ["analysis", "legal", "conflicts"].map((d) => ({ artifact: "analysis", path: d + "/" })) });
     }
     if (head === "current" && req.method === "PUT") {
       const run = runs.find((r) => r.run_id === body.run_id && r.stage === id);

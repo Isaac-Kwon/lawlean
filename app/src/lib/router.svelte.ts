@@ -5,6 +5,8 @@ export type Route =
   | { view: "unit"; uid: string }
   | { view: "words"; word: string }
   | { view: "jobs" }
+  | { view: "search"; q: string }
+  | { view: "conflict"; id: string }
   | { view: "stats" }
   | { view: "precedents"; id: string }
   | { view: "analysis"; arg: string };
@@ -21,6 +23,8 @@ export function parseRoute(hash: string): Route {
   if (head === "u" && arg) return { view: "unit", uid: arg };
   if (head === "words") return { view: "words", word: arg };
   if (head === "jobs") return { view: "jobs" };
+  if (head === "search") return { view: "search", q: arg };
+  if (head === "conflict" && arg) return { view: "conflict", id: arg };
   if (head === "stats") return { view: "stats" };
   if (head === "precedents") return { view: "precedents", id: arg };
   if (head === "analysis") return { view: "analysis", arg };
@@ -30,6 +34,9 @@ export function parseRoute(hash: string): Route {
 export const lawHref = (law: string) => `#/law/${encodeURIComponent(law)}`;
 export const unitHref = (uid: string) => (uid.includes(".") ? `#/u/${encodeURIComponent(uid)}` : lawHref(uid));
 export const wordHref = (word: string) => `#/words/${encodeURIComponent(word)}`;
+
+export const searchHref = (q: string) => `#/search/${encodeURIComponent(q)}`;
+export const conflictHref = (id: string) => `#/conflict/${encodeURIComponent(id)}`;
 
 export const precedentHref = (id: string) => (id ? `#/precedents/${encodeURIComponent(id)}` : "#/precedents");
 

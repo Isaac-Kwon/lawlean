@@ -1,11 +1,19 @@
 <script lang="ts">
   import type { Article, LawSummary, Ref } from "../data/contract";
-  import { lawOf, unitLabel } from "../data/uid";
+  import { lawOf, unitLabel, within } from "../data/uid";
   import { t } from "../lib/i18n.svelte";
   import RefTarget from "../lib/RefTarget.svelte";
   import { lawHref, unitHref } from "../lib/router.svelte";
 
-  let { article, laws, onall }: { article: Article; laws: Map<string, LawSummary>; onall: () => void } = $props();
+  let { article, laws, uid, onall }: { article: Article; laws: Map<string, LawSummary>; uid: string; onall: () => void } = $props();
+
+  // A paragraph or item in the route narrows the lists to it, unless the whole article is asked for.
+  const inside = $derived(uid !== article.article.uid);
+  let whole = $state(false);
+  const narrow = $derived(inside && !whole);
+  const cites = $derived(narrow ? article.cites.filter((e) => within(e.src, uid)) : article.cites);
+  const delegations = $derived(narrow ? article.delegations.filter((e) => within(e.src, uid)) : article.delegations);
+  const citedBy = $derived(narrow ? article.citedBy.filter((e) => e.dst && within(e.dst, uid)) : article.citedBy);
   const here = $derived(article.law.law_uid);
   const title = (law: string) => laws.get(law)?.title ?? law;
   /** Articles of the delegated law that point back into this article. */
@@ -18,9 +26,13 @@
   {#if laws.has(lawOf(uid))}<a href={unitHref(uid)}>{name} {unitLabel(uid)}</a>{:else}<span>{name} {unitLabel(uid)}</span>{/if}
 {/snippet}
 
-<h3>{t("Delegations")} <span class="muted">{article.delegations.length}</span></h3>
+{#if inside}
+  <p class="small"><label><input type="checkbox" bind:checked={whole} /> {t("Whole article")}</label> <span class="muted">{unitLabel(uid)}</span></p>
+{/if}
+
+<h3>{t("Delegations")} <span class="muted">{delegations.length}</span></h3>
 <ul class="plain" data-testid="delegations">
-  {#each article.delegations as e, i (i)}
+  {#each delegations as e, i (i)}
     <li>
       <span class="badge deleg">{e.to ?? e.kind}</span> <span class="muted">{unitLabel(e.src)}</span> →
       {#if e.dst || e.dst_law}
@@ -41,9 +53,9 @@
   {/each}
 </ul>
 
-<h3>{t("Cites")} <span class="muted">{article.cites.length}</span></h3>
+<h3>{t("Cites")} <span class="muted">{cites.length}</span></h3>
 <ul class="plain" data-testid="cites">
-  {#each article.cites as e, i (i)}
+  {#each cites as e, i (i)}
     <li>
       <span class="badge" class:deleg={e.kind === "delegation"}>{e.kind}</span>
       <span class="muted">{unitLabel(e.src)}{e.surface ? ` “${e.surface}”` : ""}</span> → <RefTarget edge={e} {here} {laws} />
@@ -53,9 +65,9 @@
   {/each}
 </ul>
 
-<h3>{t("Cited by")} <span class="muted">{article.citedBy.length}</span></h3>
+<h3>{t("Cited by")} <span class="muted">{citedBy.length}</span></h3>
 <ul class="plain" data-testid="cited-by">
-  {#each article.citedBy as e, i (i)}
+  {#each citedBy as e, i (i)}
     <li>
       <span class="badge">{e.kind}</span>
       {@render source(e.src, lawOf(e.src) === here ? "" : title(lawOf(e.src)))}

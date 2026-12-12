@@ -5,8 +5,8 @@ Features of the old viewer (`src/renderer`) and where each goes. "Data" means ex
 ## Navigation and search
 - [x] Hash routes; browser back and forward work
 - [x] Law title search with kind filter
-- [ ] Keyboard shortcuts (`/` focuses search)
-- [ ] Jump by citation text ("민법 제14조의2") or unit id from one search box
+- [x] Keyboard shortcuts (`/` focuses search); back and forward buttons on desktop
+- [x] Jump by citation text ("민법 제14조의2") or unit id from one search box
 - [x] Phrase search over article text, include and exclude (Statistics view, V3.2)
 - [ ] Corpus filter: admin rules, ordinances (with data), precedents and old versions (Data)
 
@@ -14,9 +14,10 @@ Features of the old viewer (`src/renderer`) and where each goes. "Data" means ex
 - [x] Article outline with 편/장/절/관 headings (V2.2)
 - [x] Metadata: kind, status, dates, ministries, source file (V2.2)
 - [x] Parent and subordinate laws (V2.2)
-- [ ] Relations graph around the document (V3.4; `index/edges_summary.tsv`)
-- [ ] Documents cited / citing, with counts per kind (V3.4)
-- [ ] Defined terms of the law on its page (search them on the Words page)
+- [x] Relations graph around the document (V3.4; `index/edges_summary.tsv`)
+- [x] Documents cited / citing, with counts per kind (V3.4)
+- [x] Defined terms of the law on its page
+- [x] Full text search (desktop only, needs the query catalog; the export has no text)
 
 ## Article page
 - [x] Text with 항/호/목 marks, unit ids, amendment tags (V2.2)
@@ -25,7 +26,7 @@ Features of the old viewer (`src/renderer`) and where each goes. "Data" means ex
 - [x] Cites, cited by, delegation targets (V2.2)
 - [x] Norm list per article with source clause (V2.3)
 - [x] Lean with syntax highlighting (V2.3)
-- [ ] Terms used and defined in a unit
+- [x] Terms used and defined in a unit; references narrowed to a paragraph or item; copy unit id
 - [ ] Candidate definitions from other laws (Data)
 - [ ] Article category and role / addressee / object badges (Data: not in export v1)
 
@@ -41,9 +42,10 @@ From the public query tables (web and desktop, `#/analysis`):
 From local run outputs (desktop only; `Run outputs` reads any CSV, JSONL or JSON output of a run):
 - [x] Conflict candidates (`conflicts.json`): list and text filter
 - [x] Stage 03 CSVs, legal notes, drift and open-texture tables, as tables
-- [ ] Conflict detail with both articles and their Lean side by side
-- [ ] Per-unit notes on the article page (needs these records in the export format)
-- [ ] LLM / Lean progress per document (Data)
+- [x] Conflict detail with both articles and their Lean side by side
+- [x] Per-unit and per-law notes from local runs (desktop)
+- [ ] The same notes and conflicts on the web (Data: not in export v1)
+- [ ] LLM / Lean progress and Lean compile errors per document (Data)
 
 ## Not carried over
 - Opening a local SQLite index: the GUI uses the daemon instead (V3.1).

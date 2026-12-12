@@ -328,6 +328,25 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
     return { article: id, variant, decls, conversion: conversions.flatMap((c) => c.entries) };
   }
 
+  async relations(law: string): Promise<{ cites: Relation[]; citedBy: Relation[] }> {
+    const [rows, laws] = await Promise.all([
+      this.exportJson().then((e) => this.tsv(e.indexes.edges_summary)), this.laws(),
+    ]);
+    const side = (mine: "src_law" | "dst_law", other: "src_law" | "dst_law") => {
+      const out = new Map<string, Relation>();
+      for (const r of rows) {
+        const id = r[other];
+        if (r[mine] !== law || !id || id === law) continue;
+        const entry = out.get(id) ?? { law: id, title: laws.get(id)?.title ?? null, total: 0, kinds: {} };
+        entry.total += Number(r.count);
+        entry.kinds[r.kind!] = (entry.kinds[r.kind!] ?? 0) + Number(r.count);
+        out.set(id, entry);
+      }
+      return [...out.values()].sort((a, b) => b.total - a.total || (a.law < b.law ? -1 : 1));
+    };
+    return { cites: side("src_law", "dst_law"), citedBy: side("dst_law", "src_law") };
+  }
+
   // ---- terms and symbols ----------------------------------------------------------------------------------
 
   private async terms(): Promise<TermSummary[]> {
@@ -390,6 +409,14 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
   protected clearCache(): void {
     this.cache.clear();
   }
+}
+
+/** A document that a law cites or is cited by, with edge counts per kind (index/edges_summary.tsv). */
+export interface Relation {
+  law: string;
+  title: string | null;
+  total: number;
+  kinds: Record<string, number>;
 }
 
 /** The public forks of the corpora, where the web viewer reads statute text. */

@@ -14,7 +14,7 @@
 
   const FIELDS: [keyof Norm, string][] = [
     ["subject", "subject"], ["cond", "condition"], ["act", "act"], ["exempt", "exemption"], ["alt", "alternative"],
-    ["obj", "object"], ["tgt", "target"], ["note", "note"],
+    ["obj", "object"], ["obj_class", "object class"], ["tgt", "target"], ["tgt_class", "target class"], ["note", "note"],
   ];
   const slotOf = (id: string) => record?.slots.find((s) => s.slot === id);
   const rest = (x: object) => Object.entries(x).filter(([k]) => k !== "id" && k !== "src")
@@ -41,6 +41,9 @@
       <dl>
         {#each FIELDS as [field, name] (field)}
           {#if norm[field]}<dt>{t(name)}</dt><dd><code>{norm[field]}</code></dd>{/if}
+        {/each}
+        {#each Object.entries(norm.axes ?? {}).filter(([k]) => !["tgt", "tgt_class", "obj", "obj_class"].includes(k)) as [k, v] (k)}
+          <dt>{k}</dt><dd><code>{v}</code></dd>
         {/each}
       </dl>
     </article>

@@ -17,6 +17,9 @@
   let laws = $state("");
   let articles = $state("");
   let newPreset = $state("");
+  /** Input artifacts taken from a chosen run instead of the adopted one, and the run a partial rerun completes. */
+  let inputs: Record<string, string> = $state({});
+  let baseRun = $state("");
   /** A request waiting for the user to confirm, for stages that call a model. */
   let asking: JobRequest | null = $state(null);
   let logJob = $state("");
@@ -65,6 +68,8 @@
   function pickStage(): void {
     presetName = "";
     params = defaults(stage);
+    inputs = {};
+    baseRun = "";
     asking = null;
   }
 
@@ -75,7 +80,23 @@
 
   function request(): JobRequest {
     const parsed = JSON.parse(params || "{}") as Record<string, unknown>;
-    return { stage: stageId, params: parsed, scope: scopeOf(laws, articles), preset: presetName || undefined };
+    const chosen = Object.fromEntries(Object.entries(inputs).filter(([, v]) => v));
+    return {
+      stage: stageId, params: parsed, scope: scopeOf(laws, articles), preset: presetName || undefined,
+      ...(Object.keys(chosen).length ? { inputs: chosen } : {}), ...(baseRun ? { base_run: baseRun } : {}),
+    };
+  }
+
+  // Lines arrive as events only while the page is open; the rest is in the run's log file.
+  let stored: Record<string, string> = $state({});
+  async function showLog(job: Job): Promise<void> {
+    logJob = logJob === job.job_id ? "" : job.job_id;
+    if (!logJob || logs[job.job_id]?.length) return;
+    try {
+      stored[job.job_id] = (await control.runFile(job.run_id, "logs/stage.log")).text;
+    } catch {
+      stored[job.job_id] = "";
+    }
   }
 
   async function submit(confirmed: JobRequest | null): Promise<void> {
@@ -154,6 +175,20 @@
     <label>{t("Parameters (JSON)")}<textarea rows="5" bind:value={params} spellcheck="false"></textarea></label>
     <label>{t("Laws (ids, empty for all)")}<input bind:value={laws} placeholder="L011357 L000167" /></label>
     <label>{t("Articles (ids)")}<input bind:value={articles} placeholder="L011357.A15" /></label>
+    {#each stage?.inputs ?? [] as input (input.artifact)}
+      <label>{t("Input")}: {input.artifact}
+        <select bind:value={() => inputs[input.artifact] ?? "", (v) => (inputs[input.artifact] = v)}>
+          <option value="">{t("current")}</option>
+          {#each runs.filter((r) => r.stage === input.from_stage && r.status === "succeeded") as r (r.run_id)}<option>{r.run_id}</option>{/each}
+        </select>
+      </label>
+    {/each}
+    <label>{t("Complete an earlier run (partial rerun, needs laws or articles)")}
+      <select bind:value={baseRun}>
+        <option value="">{t("None")}</option>
+        {#each runs.filter((r) => r.stage === stageId) as r (r.run_id)}<option>{r.run_id}</option>{/each}
+      </select>
+    </label>
   </div>
   <div class="toolbar">
     <button type="button" onclick={() => submit(null)} disabled={!stageId}>{t("Submit")}</button>
@@ -189,7 +224,7 @@
           <td>
             {#if cancellable(job)}<button onclick={() => act(() => control.cancel(job.job_id))}>{t("Cancel")}</button>{/if}
             {#if resumable(job)}<button onclick={() => act(() => control.resume(job.job_id))}>{t("Resume")}</button>{/if}
-            <button aria-pressed={logJob === job.job_id} onclick={() => (logJob = logJob === job.job_id ? "" : job.job_id)}>{t("Log")}</button>
+            <button aria-pressed={logJob === job.job_id} onclick={() => showLog(job)}>{t("Log")}</button>
           </td>
         </tr>
       {:else}
@@ -197,7 +232,7 @@
       {/each}
     </tbody>
   </table>
-  {#if logJob}<pre class="log" data-testid="log">{(logs[logJob] ?? []).join("\n")}</pre>{/if}
+  {#if logJob}<pre class="log" data-testid="log">{logs[logJob]?.join("\n") ?? stored[logJob] ?? ""}</pre>{/if}
 
   <h2>{t("Runs")}</h2>
   <table data-testid="runs">
