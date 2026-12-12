@@ -1,0 +1,617 @@
+# 제7장 개인정보 분쟁조정위원회 (제40조–제50조의2). Format: pipa/README.md.
+chapter 7 개인정보 분쟁조정위원회
+
+# ---------------------------------------------------------------- vocabulary added by this file
+event 조정신청 applying for mediation (actor: applicant, object: the dispute, recipient: the mediating body)
+noun 조정안 a draft mediation settlement (조정안)
+noun 조정서 a written mediation settlement (조정서)
+rel 정본/2 x is the authenticated original copy (정본) of document y
+noun 증표 a credential (identification showing an authority)
+noun 참고인 a non-party witness heard by an administrative body
+noun 준재심 a quasi-retrial (준재심) against a settlement that has the effect of a judgment
+noun 합의 an agreement between the parties
+noun 직위 a post, position or office
+noun 공공부문 the public sector
+noun 연구기관 a research institute
+noun 부교수직 the post of associate professor
+noun 판사직 the office of judge (판사)
+noun 검사직 the office of public prosecutor (검사)
+noun 변호사직 practice as an attorney-at-law (변호사)
+noun 임원직 an executive post in an organisation
+noun 소비자단체 a consumer organisation
+noun 사업자단체 a trade association of business operators
+noun 협조 cooperation
+noun 보상계획서 a written compensation plan
+event 연장 extending (a period)
+event 응함 taking part in a procedure one is called to (응하다)
+event 출입 entering a place
+event 원용 invoking (a statement) in proceedings
+event 수락 accepting
+event 기명날인 affixing name and seal
+event 서명 signing
+event 생략 omitting (a formality)
+event 개시 commencing (a procedure)
+event 공고 giving public notice
+event 종료 ending (of a period or of a notice)
+event 선임 appointing (a representative, an attorney)
+event 참가신청 applying to be added as a party
+event 위임함 a body delegating a matter to a sub-body
+event 제외함 removing a person from a procedure
+event 선고 pronouncing a sentence (recipient: the convicted person, content: the penalty)
+event 관장 being in charge of (a field of work)
+event 기피함 evading (an inspection)
+event 하게함 having someone do an act (actor: who orders, object: who does, content: the act)
+rel 임기의/2 t is the term of office of x
+rel 경험/2 x has experience in work o
+rel 수행불능/2 n is an inability to perform duty o
+rel 이상의형/2 penalty p is at least as severe as penalty q (형법 제41조ㆍ제50조)
+rel 배우자였던/2 x was formerly the spouse of y
+rel 친족이었던/2 x was formerly a relative of y
+rel 원함/2 y wishes act g to happen
+rel 처리기간/2 t is the processing period of application a
+rel 관계인/2 k is a person concerned by act g
+rel 대표당사자/2 z is a representative party of collective mediation g
+rel 담당분야/2 body b handles field f
+rel 위임사항/2 m is a matter delegated by act a
+rel 입음/2 y suffered harm or infringement h
+ot 공인된/1 "공인된" officially recognised
+ot 필요인정/2 "필요하다고 인정하면" the body finds measure a necessary for b
+ot 기대곤란/2 "공정한 심의ㆍ의결을 기대하기 어려운" circumstance f makes a fair deliberation by member x hard to expect
+ot 부적합/2 "분쟁의 성질상 … 조정하는 것이 적합하지 아니하다고 인정" mediation g is unsuitable for dispute d by its nature
+ot 같거나비슷한/2 "같거나 비슷한" a is the same as or similar to b
+ot 일괄적/1 "일괄적인" collective, in one batch
+ot 가장적합/2 "공동의 이익을 대표하기에 가장 적합한" z is the most suitable to represent the common interest in g
+lean 위원30명이내/1 `fun w c => Lawlean.PIPA.count "위원" w c ≤ 30` body c has at most 30 members
+lean 위원장1명/1 `fun w c => Lawlean.PIPA.count "위원장" w c = 1` body c has one chairperson
+lean 위원5명이내/1 `fun w b => Lawlean.PIPA.count "위원" w b ≤ 5` body b has at most 5 members
+lean 임기2년/1 `fun w t => Lawlean.PIPA.years w t = 2` term t is two years
+lean 연임1회이내/1 `fun w x => Lawlean.PIPA.count "연임" w x ≤ 1` x has been reappointed at most once
+lean 재적과반수출석/1 `fun w m => Lawlean.PIPA.count "재적위원" w m < 2 * Lawlean.PIPA.count "출석위원" w m` more than half of the enrolled members attend meeting m
+lean 출석과반수찬성/1 `fun w v => Lawlean.PIPA.count "출석위원" w v < 2 * Lawlean.PIPA.count "찬성위원" w v` more than half of the attending members vote for resolution v
+lean 기한60일/2 `Lawlean.PIPA.withinDays 60` event e is at most 60 days after event a
+lean 기한15일/2 `Lawlean.PIPA.withinDays 15` event e is at most 15 days after event a
+deleg 대통령령당연직기관/1 @A40.P3 대통령령 "대통령령으로 정하는 국가기관 (당연직위원의 소속)"
+deleg 대통령령조정부/1 @A40.P6 대통령령 "대통령령으로 정하는 바에 따라 (조정부의 설치ㆍ구성)"
+deleg 대통령령위원회운영/1 @A40.P9 대통령령 "분쟁조정위원회 운영에 필요한 사항"
+deleg 대통령령사무기구/1 @A45.P2 대통령령 "대통령령으로 정하는 사무기구"
+deleg 대통령령집단사건/1 @A49.P1 대통령령 "다수의 정보주체에게 같거나 비슷한 유형으로 피해가 발생하는 경우로서 대통령령으로 정하는 사건"
+deleg 대통령령공고기간/1 @A49.P2 대통령령 "대통령령으로 정하는 기간 (집단분쟁조정 개시의 공고)"
+deleg 대통령령집단절차/1 @A49.P8 대통령령 "집단분쟁조정의 절차 등에 관하여 필요한 사항"
+deleg 대통령령조정절차/1 @A50.P1 대통령령 "분쟁의 조정방법, 조정절차 및 조정업무의 처리 등에 필요한 사항"
+ext 민사조정법준용/1 "민사조정법" the Civil Conciliation Act applies with the necessary changes to matter m
+
+# ---------------------------------------------------------------- 제40조 (설치 및 구성)
+def 분쟁조정위원회(c) @A40.P1
+  : 위원회(c) ∧ ∃ a r. 설치[a; _, c] ∧ §A40.P1(r) ∧ 근거(a,r)
+      ∧ ∃ g d i. 분쟁(d) ∧ 개인정보(i) ∧ 관한(d,i) ∧ 조정[g; c, d] ∧ 위함(a,g)
+  note: "(이하 "분쟁조정위원회"라 한다)" — the committee set up by 제40조제1항 to mediate disputes about personal information.
+
+norm A40.P1 constitutive @A40.P1
+  vars: l
+  subject: 이법(l)
+  act: ∃ c. 분쟁조정위원회(c) ∧ ∀ e. 분쟁조정위원회(e) → e = c
+  reading: "둔다" sets up exactly one committee; the uniqueness clause lets later provisions speak of "the" committee.
+
+def 위촉위원(x c) @A40.P2
+  : 위원(x) ∧ 소속(x,c) ∧ ∃ a. 위촉[a; _, x]
+
+def 당연직위원(x c) @A40.P2 @A40.P3
+  : 위원(x) ∧ 소속(x,c) ∧ 공무원(x) ∧ ∃ b. 기관(b) ∧ 대통령령당연직기관(b) ∧ 소속(x,b)
+  reading: a member ex officio holds the seat by virtue of being an official of an agency the decree names (제3항 second clause); no act of appointment is needed.
+
+norm A40.P2 constitutive @A40.P2
+  vars: c
+  subject: 분쟁조정위원회(c)
+  act: 위원30명이내(c) ∧ 위원장1명(c) ∧ (∀ x. 위원장(x) ∧ 소속(x,c) → 위원(x))
+       ∧ ∀ x. 위원(x) ∧ 소속(x,c) → (당연직위원(x,c) ∨ 위촉위원(x,c))
+  reading: "위원장 1명을 포함한 30명 이내" — the chairperson is one of the at most 30 members.
+
+def A40.P3.I1(x) @A40.P3.I1
+  : (∃ s o g b h i. 공무원(x) ∧ 재직[s; x, o] ∧ 종료(s) ∧ 고위공무원단(o) ∧ 중앙행정기관(b) ∧ 소속(o,b)
+        ∧ 관장[g; b, h] ∧ 업무(h) ∧ 개인정보(i) ∧ ∃ k. 보호[k; _, i] ∧ 관한(h,k))
+    ∨ (∃ s o p b. 재직[s; x, o] ∧ 직위(o) ∧ 고위공무원단(p) ∧ 상응(o,p) ∧ (공공부문(b) ∨ (단체(b) ∧ ∃ q. 공공부문(q) ∧ 관련(b,q))) ∧ 소속(o,b)
+        ∧ ∃ h i k. 업무(h) ∧ 개인정보(i) ∧ 보호[k; _, i] ∧ 관한(h,k) ∧ 경험(x,h))
+  reading: "재직하였던" (first limb) is a post the person has left (`종료(s)`); "재직하고 있거나 재직하였던" (second limb) is any tenure, past or present.
+  reading: "개인정보 보호업무의 경험이 있는 사람으로서" qualifies the second limb only (equivalent public-sector or related posts); former senior civil servants of the competent ministry qualify without it.
+  question: does "으로서 개인정보 보호업무의 경험이 있는 사람" also qualify the first limb? The comma-free sentence allows both readings.
+
+def A40.P3.I2(x) @A40.P3.I2
+  : ∃ s o p b. 재직[s; x, o] ∧ 소속(o,b) ∧ (대학(b) ∨ (연구기관(b) ∧ 공인된(b)))
+      ∧ (부교수직(o) ∨ (직위(o) ∧ 부교수직(p) ∧ 상응(o,p)))
+  reading: "부교수 이상 또는 이에 상당하는 직" — a post at or above associate professor is read into `상응(o,p)`, the open word for "equivalent"; professor posts satisfy it.
+
+def A40.P3.I3(x) @A40.P3.I3
+  : ∃ s o. 재직[s; x, o] ∧ (판사직(o) ∨ 검사직(o) ∨ 변호사직(o))
+
+def A40.P3.I4(x) @A40.P3.I4
+  : ∃ a g h i k. 추천[a; g, x] ∧ (시민사회단체(g) ∨ 소비자단체(g)) ∧ 개인정보(i) ∧ 보호[k; _, i] ∧ 관련(g,k)
+  reading: "개인정보 보호와 관련된" qualifies both kinds of organisation.
+
+def A40.P3.I5(x) @A40.P3.I5
+  : ∃ s o g. 재직[s; x, o] ∧ 임원직(o) ∧ 소속(o,g) ∧ 사업자단체(g) ∧ ∀ m. 구성원(m,g) → 개인정보처리자(m)
+
+def A40.P3.qualified(x) @A40.P3
+  : A40.P3.I1(x) ∨ A40.P3.I2(x) ∨ A40.P3.I3(x) ∨ A40.P3.I4(x) ∨ A40.P3.I5(x)
+
+norm A40.P3.commission power @A40.P3
+  vars: z
+  subject: 위원장(z) ∧ ∃ b. 보호위원회(b) ∧ 소속(z,b)
+  act: ∃ a x c. 위촉[a; z, x] ∧ 분쟁조정위원회(c) ∧ 위촉위원(x,c) ∧ A40.P3.qualified(x)
+  reading: the power to commission is limited to persons under one of 제1호–제5호 ("다음 각 호의 어느 하나에 해당하는 사람 중에서").
+
+norm A40.P3.exOfficio constitutive @A40.P3
+  vars: x
+  subject: 공무원(x) ∧ ∃ b. 기관(b) ∧ 대통령령당연직기관(b) ∧ 소속(x,b)
+  act: ∃ c. 분쟁조정위원회(c) ∧ 당연직위원(x,c)
+  question: the decree designates agencies, not posts; does every official of a named agency become a member, or only the official the decree names? The formula follows the wording and leaves the selection to the decree.
+
+# ---------------------------------------------------------------- 제40조제4항–제9항
+norm A40.P4 constitutive @A40.P4
+  vars: x c
+  subject: 위원장(x) ∧ 소속(x,c) ∧ 분쟁조정위원회(c)
+  act: 위원(x) ∧ ¬ 공무원(x) ∧ ∃ a z b. 위촉[a; z, x] ∧ 위원장(z) ∧ 소속(z,b) ∧ 보호위원회(b)
+  reading: the chairperson is chosen among the members, must not be a public official, and is commissioned by the chairperson of the Protection Commission.
+
+norm A40.P5.term constitutive @A40.P5
+  vars: x c
+  subject: 분쟁조정위원회(c) ∧ ((위원장(x) ∧ 소속(x,c)) ∨ 위촉위원(x,c))
+  act: ∃ t. 임기의(t,x) ∧ 임기2년(t)
+  note: members ex officio have no term; they sit while holding the office.
+
+norm A40.P5.renew permission @A40.P5
+  vars: x c
+  subject: 분쟁조정위원회(c) ∧ ((위원장(x) ∧ 소속(x,c)) ∨ 위촉위원(x,c))
+  act: ∃ a. 위촉[a; _, x] ∧ 연임1회이내(x)
+  reading: "1차에 한하여 연임할 수 있다" — reappointment is allowed as long as the member is reappointed at most once in total (`연임1회이내`).
+
+def 조정부(b c) @A40.P6
+  : 분쟁조정위원회(c) ∧ 위원5명이내(b) ∧ (∀ x. 위원(x) ∧ 소속(x,b) → 소속(x,c))
+      ∧ (∃ a. 설치[a; c, b]) ∧ ∃ f. 분야(f) ∧ 담당분야(b,f) ∧ ∃ k. 사건(k) ∧ 관한(f,k)
+  reading: "조정사건의 분야별로" — each panel handles one field of mediation cases (`담당분야(b,f)`).
+
+norm A40.P6.panel power @A40.P6
+  vars: c
+  subject: 분쟁조정위원회(c)
+  cond: ∃ g o. 업무(o) ∧ (∃ d k. 분쟁(d) ∧ 조정[k; c, d] ∧ 관한(o,k)) ∧ 수행[g; c, o] ∧ 효율적(g)
+  act: ∃ a b. 설치[a; c, b] ∧ 조정부(b,c) ∧ 대통령령조정부(a) ∧ ∃ h g. 수행[g; c, h] ∧ 효율적(g) ∧ 필요(a,g)
+  reading: "필요하면" is read as the panel being necessary for the efficient performance of the mediation work.
+
+norm A40.P6.deem deeming @A40.P6
+  vars: b c v
+  subject: 조정부(b,c)
+  cond: 의결[v; b] ∧ ∃ a m. 위임함[a; c, _, b] ∧ 위임사항(m,a) ∧ 대상(v,m)
+  act: 행위자(v,c)
+  reading: "분쟁조정위원회에서 의결한 것으로 본다" — the panel's resolution on a delegated matter counts as the committee's own resolution (`행위자(v,c)`).
+
+relation equivalence A40.P6.deem -> 분쟁조정위원회 @A40.P6
+  encoded: A40.P6.deem (act)
+  note: a panel resolution on a delegated matter counts wherever this Act speaks of a resolution of the committee (제44조제1항 단서, 제49조제2항ㆍ제4항ㆍ제7항 단서).
+
+norm A40.P7 constitutive @A40.P7
+  vars: b v
+  subject: 분쟁조정위원회(b) ∨ ∃ c. 조정부(b,c)
+  cond: 의결[v; b]
+  act: (∃ m. 개의[m; b] ∧ 재적과반수출석(m) ∧ 포함(m,v)) ∧ 출석과반수찬성(v)
+  reading: a resolution is valid only if taken at a meeting opened with a majority of enrolled members present and carried by a majority of those present.
+
+norm A40.P8 power @A40.P8
+  vars: b
+  subject: 보호위원회(b)
+  act: ∃ k o. 사무(o) ∧ 수행[k; b, o]
+       ∧ (∃ g d. 조정(g) ∧ 분쟁(d) ∧ 대상(g,d) ∧ 필요(o,g))
+       ∧ (∃ a. (접수(a) ∨ (확인(a) ∧ ∃ f. 사실(f) ∧ 대상(a,f)) ∨ 등(a)) ∧ 관한(o,a))
+  reading: "사무를 처리할 수 있다" — handling administrative work (`수행`), not processing personal information (`처리` of 제2조제2호).
+
+# ---------------------------------------------------------------- 제41조 (위원의 신분보장)
+norm A41 prohibition @A41
+  vars: z x
+  subject: ∃ a. (면직(a) ∨ 해촉(a)) ∧ 행위자(a,z)
+  cond: 위원(x) ∧ ∃ c. 분쟁조정위원회(c) ∧ 소속(x,c)
+  act: ∃ a d. (면직[a; z, x] ∨ 해촉[a; z, x]) ∧ 의사(d) ∧ 귀속(d,x) ∧ 반함(a,d)
+  exempt: (∃ s p q. 선고[s; _, _, x, p] ∧ 형(p) ∧ 자격정지(q) ∧ 이상의형(p,q))
+          ∨ (∃ h o n. 심신장애(h) ∧ 귀속(h,x) ∧ 직무(o) ∧ 귀속(o,x) ∧ 수행불능(n,o) ∧ 귀속(n,x) ∧ 원인(n,h))
+  reading: the two grounds of 제41조 ("…경우를 제외하고는") are the exemption; outside them a member may not be removed against their will.
+  reading: "자격정지 이상의 형" — any penalty at least as severe as suspension of qualifications in the order of 형법 제41조 (`이상의형`).
+  question: must the sentence be final (확정)? The text says "선고받거나"; the formula follows the text and does not require finality.
+
+# ---------------------------------------------------------------- 제42조 (위원의 제척ㆍ기피ㆍ회피)
+def A42.case(k c) @A42.P1
+  : 사건(k) ∧ 분쟁조정위원회(c) ∧ ∃ a y d r. 조정신청[a; y, d, c] ∧ 관한(k,d) ∧ §A43.P1(r) ∧ 근거(a,r)
+  note: "(이하 이 조에서 "사건"이라 한다)" — a mediation case filed under 제43조제1항; the term holds in 제42조 only.
+
+def A42.P1.I1(x k) @A42.P1.I1
+  : ∃ v. (v = x ∨ 배우자(v,x) ∨ 배우자였던(v,x))
+      ∧ (당사자(v,k) ∨ ∃ p. 당사자(p,k) ∧ (공동권리자(v,p,k) ∨ 공동의무자(v,p,k)))
+
+def A42.P1.I2(x k) @A42.P1.I2
+  : ∃ p. 당사자(p,k) ∧ (친족(x,p) ∨ 친족이었던(x,p))
+
+def A42.P1.I3(x k) @A42.P1.I3
+  : ∃ a. (증언[a; x] ∨ 감정[a; x] ∨ 법률자문[a; x]) ∧ 관한(a,k)
+
+def A42.P1.I4(x k) @A42.P1.I4
+  : ∃ a p. 관여[a; x] ∧ 관한(a,k) ∧ 당사자(p,k) ∧ 대리인(x,p)
+  reading: "관여하거나 관여하였던" — past and present involvement are both covered (no tense in the formula).
+
+def A42.P1.ground(x k) @A42.P1
+  : A42.P1.I1(x,k) ∨ A42.P1.I2(x,k) ∨ A42.P1.I3(x,k) ∨ A42.P1.I4(x,k)
+
+norm A42.P1 constitutive @A42.P1
+  vars: x k c
+  subject: 위원(x) ∧ 소속(x,c) ∧ 분쟁조정위원회(c)
+  cond: A42.case(k,c) ∧ A42.P1.ground(x,k)
+  act: 제척(x,k)
+  reading: the Base word «제척» (민사소송법 제41조, for judges) is used for committee members; the effect is the same: x takes no part in the deliberation or resolution of case k by operation of law.
+  note: 제42조 runs parallel to 제7조의11 (제척ㆍ기피ㆍ회피 of members of the Protection Commission); the two are drafted in the same pattern but are separate elements here.
+
+def A42.P2.ground(x k) @A42.P2
+  : ∃ f. 사정(f) ∧ 관한(f,k) ∧ 기대곤란(f,x)
+
+norm A42.P2.challenge right @A42.P2
+  vars: p k c x
+  subject: 당사자(p,k)
+  cond: A42.case(k,c) ∧ 위원(x) ∧ 소속(x,c) ∧ A42.P2.ground(x,k)
+  act: ∃ a h. 기피(a,x) ∧ 행위자(a,p) ∧ 위원장(h) ∧ 소속(h,c) ∧ 상대방(a,h)
+  reading: the Base word «기피» (challenge against a judge) is used for a challenge against a committee member.
+
+norm A42.P2.decide power @A42.P2
+  vars: h a
+  subject: 위원장(h) ∧ ∃ c. 분쟁조정위원회(c) ∧ 소속(h,c)
+  cond: ∃ x. 기피(a,x) ∧ 상대방(a,h)
+  act: ∃ d. 결정함[d; h, a] ∧ ¬ ∃ v. 의결(v) ∧ 근거(d,v)
+  reading: "의결을 거치지 아니하고 결정한다" — the chairperson decides alone; the decision rests on no committee resolution.
+
+norm A42.P3 permission @A42.P3
+  vars: x k c
+  subject: 위원(x) ∧ 소속(x,c) ∧ 분쟁조정위원회(c)
+  cond: A42.case(k,c) ∧ (A42.P1.ground(x,k) ∨ A42.P2.ground(x,k))
+  act: ∃ a. 회피(a,k) ∧ 행위자(a,x)
+  reading: the Base word «회피» (recusal of a judge) is used for a member's own withdrawal.
+
+# ---------------------------------------------------------------- 제43조 (조정의 신청 등)
+norm A43.P1 right @A43.P1
+  vars: y d
+  subject: ∃ g. 조정(g) ∧ 대상(g,d) ∧ 원함(y,g)
+  cond: 분쟁(d) ∧ ∃ i. 개인정보(i) ∧ 관련(d,i)
+  act: ∃ a c. 분쟁조정위원회(c) ∧ 조정신청[a; y, d, c]
+  reading: "분쟁의 조정을 원하는 자" — anyone who wants the dispute mediated (an data subject, a controller, or another party to the dispute).
+
+norm A43.P2 obligation @A43.P2
+  vars: c a p d
+  subject: 분쟁조정위원회(c)
+  cond: 조정신청[a; p, d, c] ∧ 당사자(p,d)
+  act: ∀ q. 당사자(q,d) ∧ q ≠ p → ∃ m. 내용(a,m) ∧ !알림[c, m, q]
+  reading: "상대방" is every other party to the dispute.
+
+norm A43.P3 obligation @A43.P3
+  vars: x d c
+  subject: 개인정보처리자(x)
+  cond: 분쟁조정위원회(c) ∧ 분쟁(d) ∧ ∃ n a r. 알림[n; c, _, x] ∧ 조정신청(a) ∧ 대상(a,d) ∧ 관한(n,a) ∧ §A43.P2(r) ∧ 근거(n,r)
+  act: ∃ g e. 조정[g; c, d] ∧ 응함[e; x, g]
+  exempt: ∃ s. 사유(s) ∧ 특별한(s) ∧ 귀속(s,x)
+  reading: "특별한 사유가 없으면" — the open word «특별한» (keyed to this unit) decides when a controller may decline.
+  note: the duty carries no sanction in 제75조; a controller that declines bears only the consequences of 제51조 (단체소송) where 집단분쟁조정 is concerned.
+
+# ---------------------------------------------------------------- 제44조 (처리기간)
+norm A44.P1 obligation @A44.P1
+  vars: c a
+  subject: 분쟁조정위원회(c)
+  cond: ∃ p d r. 조정신청[a; p, d, c] ∧ §A43.P1(r) ∧ 근거(a,r)
+  act: ∃ s o q. 심사[s; c, a] ∧ 작성[o; c, q] ∧ 조정안(q) ∧ 관한(q,a) ∧ 기한60일(a,o)
+  alt: ∃ s o q x t. 심사[s; c, a] ∧ 작성[o; c, q] ∧ 조정안(q) ∧ 관한(q,a) ∧ A44.P1.extension(x,c,a,t) ∧ 이내(o,t)
+  reading: the period runs from receipt of the application; the application event a stands for its receipt.
+  reading: a lawful extension under the proviso is an alternative way of meeting the duty: drawing up the draft within the extended period.
+
+def A44.P1.extension(x c a t) @A44.P1
+  : 처리기간(t,a) ∧ 연장[x; c, t] ∧ ∃ v f. 의결[v; c] ∧ 근거(x,v) ∧ 사정(f) ∧ 부득이한(f) ∧ 원인(x,f)
+
+norm A44.P1.extend power @A44.P1
+  vars: c a
+  subject: 분쟁조정위원회(c)
+  cond: (∃ p d. 조정신청[a; p, d, c]) ∧ ∃ f. 사정(f) ∧ 부득이한(f)
+  act: ∃ x t. A44.P1.extension(x,c,a,t)
+
+relation crossException A44.P1.extend -> A44.P1 @A44.P1
+  encoded: A44.P1.alt
+  note: the proviso ("다만, 부득이한 사정이 있는 경우에는 … 연장할 수 있다") lets a resolution extend the 60-day period.
+
+norm A44.P2 obligation @A44.P2
+  vars: c x a p
+  subject: 분쟁조정위원회(c)
+  cond: (∃ t. A44.P1.extension(x,c,a,t)) ∧ 조정신청(a) ∧ 행위자(a,p)
+  act: ∀ m. ((사유(m) ∧ 귀속(m,x)) ∨ (사항(m) ∧ 관한(m,x))) → !알림[c, m, p]
+  reading: "기간연장의 사유와 그 밖의 기간연장에 관한 사항" — every reason for and matter about the extension goes to the applicant.
+
+# ---------------------------------------------------------------- 제45조 (자료의 요청 및 사실조사 등)
+norm A45.P1.request power @A45.P1
+  vars: c a
+  subject: 분쟁조정위원회(c)
+  cond: ∃ p d r. 조정신청[a; p, d, c] ∧ §A43.P1(r) ∧ 근거(a,r)
+  act: ∃ q m y d2 g. 자료(m) ∧ 대상(a,d2) ∧ 당사자(y,d2) ∧ 요청[q; c, m, y] ∧ 조정[g; c, d2] ∧ 필요(m,g)
+
+norm A45.P1.comply obligation @A45.P1
+  vars: p q c
+  subject: ∃ d. 분쟁(d) ∧ 당사자(p,d)
+  cond: 분쟁조정위원회(c) ∧ 요청[q; c, _, p] ∧ ∃ r. §A45.P1(r) ∧ 근거(q,r)
+  act: ∀ m. 자료(m) ∧ 대상(q,m) → ∃ s. 제출[s; p, m, c] ∧ ¬ 거짓(s)
+  exempt: ∃ s. 사유(s) ∧ 정당한(s) ∧ 귀속(s,p)
+  reading: "요청에 따라야 한다" — submitting the requested materials truthfully; 제75조제4항제11호 fines both not submitting and submitting falsely, so truthfulness is part of the duty.
+
+norm A45.P2.inspect power @A45.P2
+  vars: c
+  subject: 분쟁조정위원회(c)
+  cond: ∃ g d f k. 조정[g; c, d] ∧ 사실(f) ∧ 확인[k; c, f] ∧ 필요(k,g)
+  act: ∃ h z a. A45.P2.inspector(z,c) ∧ 하게함[h; c, z, _, a] ∧ A45.P2.inspection(a,z,c)
+  reading: "…으로 하여금 … 하게 할 수 있다" — the committee has a member or an official do the inspection (`하게함`, content = the inspection).
+
+def A45.P2.inspector(z c) @A45.P2
+  : (위원(z) ∧ 소속(z,c)) ∨ (공무원(z) ∧ ∃ o. 대통령령사무기구(o) ∧ 소속(z,o))
+
+def A45.P2.inspection(a z c) @A45.P2
+  : 분쟁조정위원회(c) ∧ A45.P2.inspector(z,c)
+      ∧ ∃ e k m d. 출입[e; z, k] ∧ 장소(k) ∧ 사건(d) ∧ 관련(k,d) ∧ 자료(m) ∧ 관련(m,d) ∧ (조사[a; z, m] ∨ 열람[a; z, m]) ∧ 선행(e,a)
+  reading: 열람 is the Act-wide term of 제4조제3호 (viewing, including copies).
+
+norm A45.P2.tolerate prohibition @A45.P2
+  vars: p a
+  subject: ∃ d. 분쟁(d) ∧ 당사자(p,d)
+  cond: ∃ z c. A45.P2.inspection(a,z,c)
+  act: ∃ b. (거부[b; p, a] ∨ 방해[b; p, a] ∨ 기피함[b; p, a])
+  exempt: ∃ s n. 사유(s) ∧ 정당한(s) ∧ 대한(s,a) ∧ 소명[n; p, s]
+  reading: the second sentence ("정당한 사유가 있을 때에는 그 사유를 소명하고 … 따르지 아니할 수 있다") presupposes a duty to accept the inspection; the duty is written as a ban on refusing, obstructing or evading it (the conduct 제75조제4항제12호 fines), lifted when a justified reason is shown.
+  question: if a party has a justified reason but does not 소명 it, is refusing a breach? The formula says yes (both are needed).
+
+norm A45.P3 obligation @A45.P3
+  vars: z a
+  subject: ∃ c. A45.P2.inspector(z,c)
+  cond: ∃ c. A45.P2.inspection(a,z,c)
+  act: ∃ t h p e. 증표(t) ∧ 권한(p) ∧ 귀속(p,z) ∧ 표시[e; t, p] ∧ 휴대[h; z, t] ∧ 동안(h,a)
+       ∧ ∀ k. 관계인(k,a) → !제시[z, t, k]
+
+norm A45.P4 power @A45.P4
+  vars: c
+  subject: 분쟁조정위원회(c)
+  cond: ∃ g d k. 조정[g; c, d] ∧ 협조(k) ∧ 필요인정(k,g)
+  act: ∃ q o k d. 분쟁(d) ∧ (기관(o) ∨ 등(o)) ∧ 관련(o,d) ∧ 협조(k) ∧ 요청[q; c, k, o]
+       ∧ ((∃ m s. (자료(m) ∨ 의견(m)) ∧ 제출(s) ∧ 대상(s,m) ∧ 포함(k,s)) ∨ 등(k))
+  reading: "관계 기관 등" — bodies concerned with the dispute; the list is open (`등`).
+
+norm A45.P5 power @A45.P5
+  vars: c
+  subject: 분쟁조정위원회(c)
+  cond: ∃ g d h. 조정[g; c, d] ∧ 청취(h) ∧ 필요인정(h,g)
+  act: ∃ z d a h m. 분쟁(d) ∧ (당사자(z,d) ∨ 참고인(z)) ∧ 출석[a; z, c] ∧ 의견(m) ∧ 귀속(m,z) ∧ 청취[h; c, m] ∧ 선행(a,h)
+  note: no duty to appear is attached and no sanction follows non-attendance.
+
+# ---------------------------------------------------------------- 제45조의2 (진술의 원용 제한)
+norm A45_2 prohibition @A45_2
+  vars: x m l
+  subject: ∃ a. 원용(a) ∧ 행위자(a,x)
+  cond: (의견(m) ∨ 진술(m)) ∧ 소송(l) ∧ ∃ g p c d. 조정[g; c, d] ∧ 분쟁조정위원회(c) ∧ 절차(p) ∧ 관한(p,g) ∧ 위치(m,p)
+  act: ∃ a. 원용[a; x, m] ∧ 위치(a,l)
+  exempt: 준재심(l) ∧ ∃ g c d. 조정[g; c, d] ∧ 위치(m,g) ∧ 대한(l,g)
+  reading: "(해당 조정에 대한 준재심은 제외한다)" — only a quasi-retrial against the same mediation may use the statements.
+
+consequence A45_2.excluded evidenceExcluded @A45_2
+  for: A45_2
+  note: a statement invoked against the ban is not taken into account by the court.
+
+# ---------------------------------------------------------------- 제46조 (조정 전 합의 권고)
+norm A46 power @A46
+  vars: c a d
+  subject: 분쟁조정위원회(c)
+  cond: ∃ p r. 조정신청[a; p, d, c] ∧ §A43.P1(r) ∧ 근거(a,r)
+  act: ∀ y. 당사자(y,d) → ∃ m g h k e. 내용(a,m) ∧ 제시[g; c, m, y] ∧ 합의(k) ∧ 대상(k,d) ∧ 권고[h; c, k, y] ∧ 조정(e) ∧ 대상(e,d) ∧ 선행(k,e)
+  reading: "그 내용" — the content of the application; "조정 전 합의" — an agreement reached before the mediation (`선행(k,e)`).
+
+# ---------------------------------------------------------------- 제47조 (분쟁의 조정)
+def A47.P1.I1(m d) @A47.P1.I1
+  : 중지(m) ∧ ∃ h g. 침해(h) ∧ 관한(h,d) ∧ 조사(g) ∧ 대상(g,h) ∧ 대상(m,h)
+
+def A47.P1.I2(m d) @A47.P1.I2
+  : 조치(m) ∧ 관한(m,d) ∧ (원상회복(m) ∨ (∃ l. 손해(l) ∧ 손해배상(m,l)) ∨ ((∃ h y. 피해(h) ∧ 귀속(h,y) ∧ 구제[m; _, h, y]) ∧ ∃ g. 필요(m,g)))
+  reading: the Base word «원상회복» (민법 제548조, restitution after rescission) is used for restoration to the former state in general.
+
+def A47.P1.I3(m d) @A47.P1.I3
+  : 조치(m) ∧ 관한(m,d) ∧ ∃ h k a. 침해(h) ∧ 관한(h,d) ∧ 침해(k) ∧ 같거나비슷한(k,h) ∧ 방지[a; _, k] ∧ 필요(m,a)
+  reading: "같은 … 침해의 재발" — preventing a recurrence: the infringement k to be prevented is the same as or similar to the one in dispute.
+
+norm A47.P1 power @A47.P1
+  vars: c a
+  subject: 분쟁조정위원회(c)
+  cond: ∃ p d. 조정신청[a; p, d, c]
+  act: ∃ o q m d2. 대상(a,d2) ∧ 작성[o; c, q] ∧ 조정안(q) ∧ 관한(q,a) ∧ 포함(q,m)
+       ∧ (A47.P1.I1(m,d2) ∨ A47.P1.I2(m,d2) ∨ A47.P1.I3(m,d2))
+
+norm A47.P2 obligation @A47.P2
+  vars: c q o
+  subject: 분쟁조정위원회(c)
+  cond: 조정안(q) ∧ 작성[o; c, q]
+  act: ∀ y. (∃ a d. 관한(q,a) ∧ 대상(a,d) ∧ 당사자(y,d)) → ∃ g. 제시[g; c, q, y] ∧ 지체없이(o,g)
+
+norm A47.P3 deeming @A47.P3
+  vars: y g
+  subject: ∃ q c. 조정안(q) ∧ 제시[g; c, q, y]
+  cond: ¬ ∃ n m. 알림[n; y, m] ∧ 관한(m,g) ∧ 기한15일(g,n)
+  act: ∃ a q. 수락[a; y, q] ∧ 대상(g,q)
+  reading: "수락 여부를 알리지 아니하면" — no notice of acceptance or refusal within 15 days of receiving the draft; acceptance is then deemed (`수락` as an act of y).
+
+relation equivalence A47.P3 -> A47.P4 @A47.P3
+  encoded: A47.P3 (act)
+  note: deemed acceptance counts as acceptance for 제47조제4항 ("제3항에 따라 수락한 것으로 보는 경우를 포함한다").
+
+def A47.accepted(c q) @A47.P4
+  : 조정안(q) ∧ ∃ o. 작성[o; c, q] ∧ ∀ y. (∃ a d. 관한(q,a) ∧ 대상(a,d) ∧ 당사자(y,d)) → ∃ b. 수락[b; y, q]
+  reading: the mediation is accepted when every party has accepted the draft, actually or by 제3항.
+
+norm A47.P4 obligation @A47.P4
+  vars: c q
+  subject: 분쟁조정위원회(c)
+  cond: A47.accepted(c,q)
+  act: ∃ o s. 조정서(s) ∧ 작성[o; c, s] ∧ 관한(s,q)
+       ∧ (∀ z. (위원장(z) ∧ 소속(z,c)) ∨ (∃ a d. 관한(q,a) ∧ 대상(a,d) ∧ 당사자(z,d)) → ∃ e. (기명날인[e; z, s] ∨ 서명[e; z, s]))
+       ∧ ∃ t. 정본(t,s) ∧ ∀ y. (∃ a d. 관한(q,a) ∧ 대상(a,d) ∧ 당사자(y,d)) → ∃ e v h. (v = y ∨ 대리인(v,y)) ∧ 송달(e) ∧ 행위자(e,c) ∧ 대상(e,t) ∧ 상대방(e,v) ∧ 선행(h,e) ∧ 지체없이(h,e) ∧ (기명날인(h) ∨ 서명(h)) ∧ 대상(h,s)
+  alt: ∃ o s. 조정서(s) ∧ 작성[o; c, s] ∧ 관한(s,q) ∧ A47.P4.deemedOnly(q)
+       ∧ (∀ z. 위원장(z) ∧ 소속(z,c) → ∃ e. (기명날인[e; z, s] ∨ 서명[e; z, s]))
+       ∧ ∃ t. 정본(t,s) ∧ ∀ y. (∃ a d. 관한(q,a) ∧ 대상(a,d) ∧ 당사자(y,d)) → ∃ e v. (v = y ∨ 대리인(v,y)) ∧ 송달(e) ∧ 행위자(e,c) ∧ 대상(e,t) ∧ 상대방(e,v)
+  reading: the time limit runs from the last signature (`지체없이(h,e)`); 송달 is the Base word of 민사소송법 제174조.
+  reading: the proviso is written as the alternative: where acceptance is deemed under 제3항, the parties' signatures may be omitted and only the chairperson signs.
+  question: the proviso says "각 당사자의 기명날인 및 서명을 생략할 수 있다"; if only some parties were deemed to accept, may the signatures of the others be omitted too? The formula requires deemed acceptance by every party (`A47.P4.deemedOnly`).
+
+def A47.P4.deemedOnly(q) @A47.P4
+  : ∀ y. (∃ a d. 관한(q,a) ∧ 대상(a,d) ∧ 당사자(y,d)) → ∃ g c. 제시[g; c, q, y] ∧ ¬ ∃ n m. 알림[n; y, m] ∧ 관한(m,g) ∧ 기한15일(g,n)
+
+relation crossException A47.P4.deemedOnly -> A47.P4 @A47.P4
+  encoded: A47.P4.alt
+  note: proviso of 제47조제4항 (omission of the parties' signatures when acceptance is deemed).
+
+norm A47.P5 deeming @A47.P5
+  vars: s
+  subject: 조정서(s)
+  cond: ∃ o c q. 분쟁조정위원회(c) ∧ 작성[o; c, s] ∧ 관한(s,q) ∧ A47.accepted(c,q)
+  act: ∃ k. 내용(s,k) ∧ 재판상화해(k)
+  reading: "재판상 화해와 동일한 효력을 갖는다" — the content of the settlement is treated as a judicial settlement (Base «재판상화해», 민사소송법 제220조: the effect of a final judgment, enforceable, open to 준재심).
+
+relation equivalence A47.P5 -> ext:민사소송법 제220조 @A47.P5
+  encoded: A47.P5 (act)
+
+# ---------------------------------------------------------------- 제48조 (조정의 거부 및 중지)
+norm A48.P1.refuse power @A48.P1
+  vars: c a
+  subject: 분쟁조정위원회(c)
+  cond: ∃ p d. 조정신청[a; p, d, c]
+        ∧ ((∃ g. 조정(g) ∧ 대상(g,d) ∧ 행위자(g,c) ∧ 부적합(g,d)) ∨ (∃ o. 목적(o) ∧ 목적의(a,o) ∧ 부정한(o)))
+  act: ∃ r. 거부[r; c, a]
+  reading: both grounds are the committee's own assessment ("…다고 인정하는 경우"), carried by the open words «부적합» and «부정한» keyed to this unit.
+
+norm A48.P1.notify obligation @A48.P1
+  vars: c a r
+  subject: 분쟁조정위원회(c)
+  cond: 거부[r; c, a] ∧ 조정신청(a) ∧ ∃ t. §A48.P1(t) ∧ 근거(r,t)
+  act: ∀ p. 행위자(a,p) → ∃ m. (사유(m) ∨ 등(m)) ∧ 관한(m,r) ∧ !알림[c, m, p]
+
+def A48.P2.suit(c a s) @A48.P2
+  : ∃ p d e. 조정신청[a; p, d, c] ∧ 절차(e) ∧ 관한(e,a) ∧ 동안(s,e) ∧ 소(s) ∧ ∃ y. 당사자(y,d) ∧ 행위자(s,y)
+
+norm A48.P2 obligation @A48.P2
+  vars: c a s
+  subject: 분쟁조정위원회(c)
+  cond: A48.P2.suit(c,a,s)
+  act: ∃ h. 중지[h; c, a] ∧ ∀ y. (∃ d. 대상(a,d) ∧ 당사자(y,d)) → !알림[c, h, y]
+  exempt: A49.P6.case(c,a,s)
+  reading: "한 쪽 당사자가 소를 제기하면" — a suit by any party during the procedure; the suit s is the 소 filed (Base «소»).
+
+# ---------------------------------------------------------------- 제49조 (집단분쟁조정)
+def A49.P1.case(k) @A49.P1
+  : 사건(k) ∧ 대통령령집단사건(k)
+      ∧ ∃ h. (피해(h) ∨ (침해(h) ∧ ∃ r. 권리(r) ∧ 대상(h,r))) ∧ 관한(k,h)
+        ∧ ∀ y. 입음(y,h) → ∃ i. 정보주체(y,i)
+      ∧ ∃ y1 y2 h1 h2. y1 ≠ y2 ∧ 입음(y1,h1) ∧ 입음(y2,h2) ∧ 같거나비슷한(h1,h2) ∧ 관한(k,h1) ∧ 관한(k,h2)
+  reading: "다수의 정보주체에게 같거나 비슷한 유형으로 발생하는" — the formula requires at least two data subjects with similar harm; the number that makes "다수" is left to the decree (대통령령집단사건).
+
+def 집단분쟁조정(g) @A49.P1
+  : 조정(g) ∧ 일괄적(g) ∧ ∃ k c. 분쟁조정위원회(c) ∧ 행위자(g,c) ∧ A49.P1.case(k) ∧ 대상(g,k)
+  note: "(이하 "집단분쟁조정"이라 한다)".
+
+norm A49.P1 right @A49.P1
+  vars: x
+  subject: 국가(x) ∨ 지방자치단체(x) ∨ ((단체(x) ∨ 기관(x)) ∧ ∃ h i. 개인정보(i) ∧ 보호[h; x, i]) ∨ (∃ i. 정보주체(x,i)) ∨ 개인정보처리자(x)
+  act: ∃ a g c k. 분쟁조정위원회(c) ∧ 집단분쟁조정(g) ∧ A49.P1.case(k) ∧ 대상(g,k) ∧ (의뢰[a; x, g, c] ∨ 조정신청[a; x, k, c])
+  reading: "의뢰 또는 신청" — public bodies and protection organisations refer (의뢰), data subjects and controllers apply (신청); the formula lets each listed person do either.
+  reading: "개인정보 보호단체 및 기관" — organisations and bodies that protect personal information (`보호[h; x, i]`).
+
+norm A49.P2.open power @A49.P2
+  vars: c a
+  subject: 분쟁조정위원회(c)
+  cond: ∃ x g r. 집단분쟁조정(g) ∧ (의뢰[a; x, g, c] ∨ 조정신청[a; x, _, c]) ∧ §A49.P1(r) ∧ 근거(a,r)
+  act: ∃ v o p. 의결[v; c] ∧ 개시[o; c, p] ∧ 절차(p) ∧ 관한(p,a) ∧ 근거(o,v)
+  reading: "제3항부터 제7항까지의 규정에 따른 집단분쟁조정의 절차" — the procedure p is the one 제49조제3항–제7항 govern.
+
+norm A49.P2.notice obligation @A49.P2
+  vars: c o p
+  subject: 분쟁조정위원회(c)
+  cond: 개시[o; c, p] ∧ ∃ g. 집단분쟁조정(g) ∧ 관한(p,g)
+  act: ∃ n t. 공고[n; c, o] ∧ 기간(t) ∧ 대통령령공고기간(t) ∧ 동안(n,t)
+
+norm A49.P3 power @A49.P3
+  vars: c g
+  subject: 분쟁조정위원회(c)
+  cond: 집단분쟁조정(g) ∧ 행위자(g,c)
+  act: ∃ y a. ¬ 당사자(y,g) ∧ ((∃ i. 정보주체(y,i)) ∨ 개인정보처리자(y)) ∧ 참가신청[a; y, g, c]
+       ∧ ∃ b. 접수[b; c, a]
+  reading: "신청을 받을 수 있다" — the committee may receive applications to be added as a party; whether a party is then added is not stated (left to the decree, 제49조제8항).
+
+norm A49.P4 power @A49.P4
+  vars: c g
+  subject: 분쟁조정위원회(c)
+  cond: 집단분쟁조정(g) ∧ 행위자(g,c)
+  act: ∃ v a. 의결[v; c] ∧ 선임[a; c, _] ∧ 근거(a,v)
+       ∧ (∃ z. 대상(a,z)) ∧ ∀ z. 대상(a,z) → 당사자(z,g) ∧ 가장적합(z,g) ∧ 대표당사자(z,g)
+  reading: "1인 또는 수인" — at least one representative; all chosen from the parties of 제1항 and 제3항.
+
+norm A49.P5 power @A49.P5
+  vars: c g x
+  subject: 분쟁조정위원회(c)
+  cond: 집단분쟁조정(g) ∧ 행위자(g,c) ∧ 개인정보처리자(x) ∧ ∃ a k. 내용(g,k) ∧ 수락[a; x, k]
+  act: ∃ h p. 보상계획서(p) ∧ 권고[h; c, _, x] ∧ 내용(h,p)
+       ∧ (∀ y. (∃ i. 정보주체(y,i)) ∧ ¬ 당사자(y,g) ∧ (∃ d. 피해(d) ∧ 입음(y,d) ∧ 관한(d,g)) → 관한(p,y))
+       ∧ ∃ o s. 작성(o) ∧ 대상(o,p) ∧ 제출(s) ∧ 대상(s,p) ∧ 상대방(s,c) ∧ 위함(h,s)
+  reading: the recommendation asks the controller to draw up and submit to the committee a plan compensating data subjects who suffered harm but are not parties.
+
+def A49.P6.case(c a s) @A49.P6
+  : A48.P2.suit(c,a,s) ∧ ∃ g y. 집단분쟁조정(g) ∧ 관한(a,g) ∧ (∃ i. 정보주체(y,i)) ∧ 당사자(y,g) ∧ 행위자(s,y)
+      ∧ ∃ z. 당사자(z,g) ∧ ¬ 행위자(s,z) ∧ ∃ i. 정보주체(z,i)
+  reading: "다수의 정보주체 중 일부" — some data-subject parties sue while others do not.
+
+norm A49.P6 obligation @A49.P6
+  vars: c a s
+  subject: 분쟁조정위원회(c)
+  cond: A49.P6.case(c,a,s)
+  act: (¬ ∃ h. 중지[h; c, a]) ∧ ∀ y. 행위자(s,y) → ∃ e. 제외함(e) ∧ 행위자(e,c) ∧ 대상(e,y) ∧ 관한(e,a)
+  reading: the suing data subjects are removed from the procedure; it goes on for the others.
+
+relation notwithstanding A49.P6 -> A48.P2 @A49.P6
+  encoded: A48.P2.exempt
+  note: "제48조제2항에도 불구하고" — a suit by some data subjects does not halt a collective mediation.
+
+norm A49.P7 obligation @A49.P7
+  vars: c g n
+  subject: 분쟁조정위원회(c)
+  cond: 집단분쟁조정(g) ∧ 행위자(g,c) ∧ 공고(n) ∧ 행위자(n,c) ∧ (∃ o p. 개시(o) ∧ 대상(o,p) ∧ 관한(p,g) ∧ 대상(n,o))
+  act: ∃ e f. 종료(e) ∧ 대상(e,n) ∧ 종료(f) ∧ 대상(f,g) ∧ 기한60일(e,f)
+  alt: ∃ f x t. 종료(f) ∧ 대상(f,g) ∧ A49.P7.extension(x,c,g,t) ∧ 이내(f,t)
+  reading: "기간은 … 60일 이내로 한다" is read as a duty of the committee to finish the collective mediation within 60 days; the count starts on the day after the notice ends (the usual exclusion of the first day; `기한60일` counts from the end of the notice).
+
+def A49.P7.extension(x c g t) @A49.P7
+  : 처리기간(t,g) ∧ 연장[x; c, t] ∧ ∃ v f. 의결[v; c] ∧ 근거(x,v) ∧ 사정(f) ∧ 부득이한(f) ∧ 원인(x,f)
+
+norm A49.P7.extend power @A49.P7
+  vars: c g
+  subject: 분쟁조정위원회(c)
+  cond: 집단분쟁조정(g) ∧ 행위자(g,c) ∧ ∃ f. 사정(f) ∧ 부득이한(f)
+  act: ∃ x t. A49.P7.extension(x,c,g,t)
+
+relation crossException A49.P7.extend -> A49.P7 @A49.P7
+  encoded: A49.P7.alt
+  note: proviso of 제49조제7항 (extension by resolution).
+
+# ---------------------------------------------------------------- 제50조 (조정절차 등), 제50조의2 (개선의견의 통보)
+norm A50.P2 constitutive @A50.P2
+  vars: m
+  subject: 사항(m) ∧ ∃ c g. 분쟁조정위원회(c) ∧ (((운용(g) ∨ 관리(g)) ∧ 대상(g,c)) ∨ (∃ p d. 절차(p) ∧ 조정[g; c, d] ∧ 관한(p,g) ∧ 관한(m,p))) ∧ 관한(m,g)
+  cond: ¬ ∃ l r. 이법(l) ∧ 규정(r) ∧ 담김(r,l) ∧ 관한(r,m)
+  act: 민사조정법준용(m)
+  reading: "운영" (running the committee) is written with the vocabulary words 운용/관리.
+
+relation mutatis A50.P2 -> ext:민사조정법 @A50.P2
+  encoded: record
+  note: the Civil Conciliation Act applies to the committee's running and procedure where this Act is silent; which of its provisions fit an administrative committee is a matter of interpretation.
+
+norm A50_2 power @A50_2
+  vars: c
+  subject: 분쟁조정위원회(c)
+  act: ∃ n m b. 의견(m) ∧ (∃ k. 개선(k) ∧ 관한(m,k))
+       ∧ (∃ h i. 개인정보(i) ∧ 보호[h; _, i] ∧ 위함(m,h)) ∧ (∃ h r y i. 정보주체(y,i) ∧ 권리(r) ∧ 귀속(r,y) ∧ 보호[h; _, r] ∧ 위함(m,h))
+       ∧ (∃ g o. 업무(o) ∧ 귀속(o,c) ∧ 수행[g; c, o] ∧ 관련(m,g))
+       ∧ (보호위원회(b) ∨ ∃ o. 중앙행정기관(o) ∧ 장(b,o)) ∧ 통지[n; c, m, b]
+  reading: "보호위원회 및 관계 중앙행정기관의 장" — the opinion may go to the Protection Commission or to the head of a ministry concerned; recipient b ranges over both.

@@ -1,0 +1,298 @@
+# 제6장 (제39조의3–제39조의7). Format: see the header of vocab.pipa.
+# The chapter heading reads "삭제 <2023.3.14>" in the pinned text, but 제39조의3–제39조의7 stand under it.
+chapter 6 삭제
+
+# ---------------------------------------------------------------- vocabulary added by this file
+event 각하 dismissing as inadmissible (an application)
+event 주장 asserting (a party asserts a fact or a reason)
+event 진실인정 accepting an assertion as true (a court)
+event 특정 identifying, specifying
+event 적립 setting aside (a reserve)
+noun 준비서면 a preparatory brief
+noun 비밀기재부분 the part of a case file that holds the secret (비밀 기재부분)
+noun 결정서 the written decision
+noun 효력 legal effect
+noun 기재 a statement written in a document
+noun 보험 an insurance
+noun 공제 a mutual-aid scheme (공제)
+ot 충분/2 "충분한" fact m is enough for act g
+ot 반드시필요/2 "반드시 필요한" document d is indispensable for act v
+lean 이주일이내/2 `fun w a e => Lawlean.PIPA.withinDays 14 w a e` event e falls within two weeks of event a
+ext 영업비밀/1 "부정경쟁방지 및 영업비밀보호에 관한 법률 제2조제2호" t is a trade secret as that Act defines it
+ext 열람제한결정/1 "민사소송법 제163조제1항" d is a decision limiting inspection of a case file to the parties
+ext 소상공인/1 "소상공인기본법 제2조제1항" x is a small business owner as that Act defines it
+deleg 손해배상보장기준/1 @A39_7.P1 대통령령 "매출액, 개인정보의 보유 규모 등을 고려하여 정하는 기준" x meets the criteria
+deleg 보장면제기관/1 @A39_7.P2.I1 대통령령 "공공기관, 비영리법인 및 단체" x is a body the decree names
+deleg 소상공인수탁자/1 @A39_7.P2.I2 대통령령 "개인정보 처리를 위탁받는 자" z is a trustee the decree names
+deleg 보장이행기준/1 @A39_7.P3 대통령령 "손해배상책임 이행 기준 등"
+
+# ---------------------------------------------------------------- 제39조의3 (자료의 제출)
+def A39_3.P1.suit(s) @A39_3.P1
+  : 소송(s) ∧ ∃ c m h a l. 청구(c) ∧ 귀속(c,s) ∧ 손해배상(m,h) ∧ 대상(c,m) ∧ 위반(a) ∧ 이법(l) ∧ 대상(a,l) ∧ 원인(h,a)
+  note: "이 법을 위반한 행위로 인한 손해배상청구소송"; reused by 제39조의4.
+
+def A39_3.P1.need(d) @A39_3.P1
+  : (∃ h v. 손해(h) ∧ 증명[v; _, h] ∧ 필요(d,v)) ∨ (∃ u v. 손해액(u) ∧ 산정[v; _, u] ∧ 필요(d,v))
+
+norm A39_3.P1 power @A39_3.P1
+  vars: c s p b a
+  subject: 법원(c)
+  cond: A39_3.P1.suit(s) ∧ 당사자(p,s) ∧ 당사자(b,s) ∧ p ≠ b ∧ 신청[a; p] ∧ 대한(a,c) ∧ 관련(a,s)
+  act: ∃ o k d. 자료(d) ∧ A39_3.P1.need(d) ∧ 제출[k; b, d] ∧ 명령[o; c, k, b] ∧ 따름(o,a)
+  exempt: ∃ u. A39_3.P1.reason(b,u)
+
+def A39_3.P1.reason(b u) @A39_3.P1
+  : 사유(u) ∧ 정당한(u) ∧ (∃ d k g. 자료(d) ∧ 제출[k; b, d] ∧ 거부[g; b, k] ∧ 근거(g,u))
+      ∧ ¬ ∃ d t. 자료(d) ∧ A39_3.P3.case(d) ∧ 영업비밀(t) ∧ 담김(t,d) ∧ 관한(u,t)
+  reading: "제출을 거부할 정당한 이유"; by 제3항 a trade secret is not such a reason where the document is indispensable.
+
+relation exclusion A39_3.P1.reason -> A39_3.P1 @A39_3.P1
+  encoded: A39_3.P1.exempt
+  note: the proviso ("다만, … 정당한 이유가 있으면 그러하지 아니하다").
+
+norm A39_3.P2 power @A39_3.P2
+  vars: c b o m
+  subject: 법원(c)
+  cond: (∃ k r. 제출(k) ∧ 명령[o; c, k, b] ∧ §A39_3.P1(r) ∧ 근거(o,r)) ∧ ∃ u. 주장[m; b, u] ∧ 사유(u) ∧ 관한(u,o)
+  act: ∃ o2 k d j. 자료(d) ∧ 제시[k; b, d, c] ∧ 명령[o2; c, k, b] ∧ 판단[j; c, m] ∧ 위함(o2,j)
+
+norm A39_3.P2.noShow prohibition @A39_3.P2
+  vars: c d
+  subject: 법원(c)
+  cond: 자료(d) ∧ ∃ k b o r. 제시[k; b, d, c] ∧ 명령(o) ∧ 대상(o,k) ∧ §A39_3.P2(r) ∧ 근거(o,r)
+  act: ∃ p v g. 사람(p) ∧ 열람함[v; p, d] ∧ 행위자(g,c) ∧ 원인(v,g)
+  question: "다른 사람" — the judges who decide on the presentation must see the document; the formula does not set them apart from other persons p.
+
+def A39_3.P3.case(d) @A39_3.P3
+  : ∃ t. 영업비밀(t) ∧ 담김(t,d)
+      ∧ ((∃ h v. 손해(h) ∧ 증명[v; _, h] ∧ 반드시필요(d,v)) ∨ (∃ u v. 손해액(u) ∧ 산정[v; _, u] ∧ 반드시필요(d,v)))
+  note: "영업비밀(이하 "영업비밀"이라 한다)" is the external term 영업비밀.
+
+relation crossException A39_3.P3.case -> A39_3.P1.reason @A39_3.P3
+  encoded: A39_3.P1.reason (its negated clause)
+  note: "제1항 단서에 따른 정당한 이유로 보지 아니한다" — a negative deeming written into the definition of the just reason.
+
+norm A39_3.P3.scope obligation @A39_3.P3
+  vars: c o
+  subject: 법원(c)
+  cond: ∃ k b d r. 제출[k; b, d] ∧ 명령[o; c, k, b] ∧ §A39_3.P1(r) ∧ 근거(o,r) ∧ A39_3.P3.case(d)
+  act: ∃ g m p s. 지정[g; c, m] ∧ ((범위(m) ∧ ∃ v. 열람함(v) ∧ 범위안(v,m)) ∨ (사람(m) ∧ ∃ v. 열람함[v; m]))
+       ∧ 목적(p) ∧ 목적의(o,p) ∧ 목적범위(s,p) ∧ 범위안(g,s)
+
+def A39_3.P4.case(c b o p d) @A39_3.P4
+  : (∃ k r a. 자료(d) ∧ 제출[k; b, d] ∧ 명령[o; c, k, b] ∧ §A39_3.P1(r) ∧ 근거(o,r) ∧ 신청[a; p] ∧ 따름(o,a))
+      ∧ (¬ ∃ g. 따름(g,o) ∧ 행위자(g,b)) ∧ ¬ ∃ u. A39_3.P1.reason(b,u)
+  reading: b was ordered to submit document d on p's application and did not comply, without a just reason.
+
+norm A39_3.P4 power @A39_3.P4
+  vars: c b o p d
+  subject: 법원(c)
+  cond: A39_3.P4.case(c,b,o,p,d)
+  act: ∃ m t j. 기재(t) ∧ 담김(t,d) ∧ 주장[m; p, t] ∧ 진실인정[j; c, m]
+
+norm A39_3.P5 power @A39_3.P5
+  vars: c b o p d
+  subject: 법원(c)
+  cond: A39_3.P4.case(c,b,o,p,d)
+        ∧ (∃ s t m. 사정(s) ∧ 곤란(s) ∧ 현저히(s) ∧ 기재(t) ∧ 담김(t,d) ∧ 주장(m) ∧ 행위자(m,p) ∧ 대상(m,t) ∧ 구체적(m) ∧ 관한(s,m))
+        ∧ ∃ f g1 g2 v. 사실(f) ∧ 증명[g1; p, f] ∧ 수단(g1,d) ∧ 증명[g2; p, f] ∧ 증거(v) ∧ v ≠ d ∧ 수단(g2,v) ∧ 곤란(g2)
+  act: ∃ m f g j. 사실(f) ∧ 증명[g; p, f] ∧ 수단(g,d) ∧ 주장[m; p, f] ∧ 진실인정[j; c, m]
+  reading: "기대하기도 어려운" is written with the open word «곤란» on the proof by other evidence.
+
+# ---------------------------------------------------------------- 제39조의4 (비밀유지명령)
+def 비밀유지명령(o) @A39_4.P2
+  : 명령(o) ∧ ∃ r. §A39_4.P1(r) ∧ 근거(o,r)
+  note: "제1항에 따른 명령(이하 "비밀유지명령"이라 한다)".
+
+norm A39_4.P1 power @A39_4.P1
+  vars: c s p a z
+  subject: 법원(c)
+  cond: A39_3.P1.suit(s) ∧ 당사자(p,s) ∧ 신청[a; p] ∧ 대한(a,c) ∧ 관련(a,s)
+        ∧ (A39_4.P1.I1(z,s,p) ∨ A39_4.P1.I2(z,s) ∨ A39_4.P1.I3(z,s))
+  act: ∃ d o t h. 영업비밀(t) ∧ 보유[h; p, t] ∧ 결정(d) ∧ 행위자(d,c) ∧ 따름(d,a)
+       ∧ 비밀유지명령(o) ∧ 행위자(o,c) ∧ 상대방(o,z) ∧ 대상(o,t) ∧ 수단(o,d)
+  exempt: A39_4.P1.prior(z,a)
+  note: The content of the order is the prohibition A39_4.order.
+
+def A39_4.P1.prior(z a) @A39_4.P1
+  : ∃ t g. 영업비밀(t) ∧ 취득[g; z, t] ∧ 선행(g,a)
+      ∧ ¬ ∃ v. ((열람(v) ∧ ∃ b. 준비서면(b) ∧ 대상(v,b)) ∨ 증거조사(v)) ∧ 수단(g,v)
+  reading: the secret t z already held is the secret the application names; the formula does not tie them.
+
+relation exclusion A39_4.P1.prior -> A39_4.P1 @A39_4.P1
+  encoded: A39_4.P1.exempt
+  note: the proviso ("다만, 그 신청 시점까지 … 이미 취득하고 있는 경우에는 그러하지 아니하다").
+
+norm A39_4.order prohibition @A39_4.P1
+  vars: z o t
+  subject: 비밀유지명령(o) ∧ 상대방(o,z)
+  cond: 영업비밀(t) ∧ 대상(o,t) ∧ ∃ f g. 효력(f) ∧ 귀속(f,o) ∧ 발생[g; _, f]
+  act: (∃ u. 이용[u; z, t] ∧ ¬ ∃ s k. 소송(s) ∧ 관련(o,s) ∧ 수행(k) ∧ 대상(k,s) ∧ 위함(u,k))
+       ∨ (∃ g p. 공개[g; z, t, p] ∧ ¬ ∃ o2. 비밀유지명령(o2) ∧ 대상(o2,t) ∧ 상대방(o2,p))
+  reading: "해당 소송의 계속적인 수행 외의 목적으로 사용하거나 … 이 항에 따른 명령을 받은 자 외의 자에게 공개" — the duty of the person bound by the order; it applies once the order takes effect (제5항).
+  note: 제73조제1항제3호 sanctions a breach "국내외에서 정당한 이유 없이" (prosecuted only on complaint, 같은 조 제2항).
+
+def A39_4.P1.I1(z s p) @A39_4.P1.I1
+  : ∃ q. 당사자(q,s) ∧ q ≠ p ∧ ((¬ 법인(q) ∧ z = q) ∨ (법인(q) ∧ 대표자(z) ∧ 귀속(z,q)))
+
+def A39_4.P1.I2(z s) @A39_4.P1.I2
+  : ∃ q. 당사자(q,s) ∧ 소송대리인(z,q)
+
+def A39_4.P1.I3(z s) @A39_4.P1.I3
+  : ∃ t k. 영업비밀(t) ∧ 알게됨[k; z, t] ∧ 원인(k,s)
+
+norm A39_4.P2 obligation @A39_4.P2
+  vars: p a
+  subject: ∃ c. 법원(c) ∧ 신청[a; p] ∧ 대한(a,c)
+  cond: ∃ o. 비밀유지명령(o) ∧ 대상(a,o)
+  act: ∃ m t s. 소명[m; p, t] ∧ 영업비밀(t) ∧ 소송(s) ∧ 관련(a,s) ∧ A39_4.P2.I1(t,s) ∧ A39_4.P2.I2(t,p,s)
+  reading: "다음 각 호의 사유를 모두 소명하여야" — a burden of the applicant: the showing concerns the secret t, and both grounds must hold.
+
+def A39_4.P2.I1(t s) @A39_4.P2.I1
+  : ∃ d. (준비서면(d) ∨ 증거(d) ∨ (자료(d) ∧ ∃ k r. 제출[k; _, d] ∧ §A39_3.P1(r) ∧ 근거(k,r))) ∧ 관련(d,s) ∧ 담김(t,d)
+  reading: "이미 제출하였거나 제출하여야 할", "이미 조사하였거나 조사하여야 할" — past and coming submissions are not told apart.
+
+def A39_4.P2.I2(t p s) @A39_4.P2.I2
+  : ∃ u h b k g. (이용(u) ∨ 공개(u)) ∧ 대상(u,t) ∧ (¬ ∃ n. 수행(n) ∧ 대상(n,s) ∧ 위함(u,n))
+      ∧ 영업(b,p) ∧ 지장(h) ∧ 대상(h,b) ∧ 원인(h,u) ∧ 우려(h) ∧ 방지[k; _, h] ∧ 제한(g) ∧ 대상(g,u) ∧ 위함(g,k) ∧ 필요(g,k)
+
+norm A39_4.P3 obligation @A39_4.P3
+  vars: p a
+  subject: ∃ c. 법원(c) ∧ 신청[a; p] ∧ 대한(a,c)
+  cond: ∃ o. 비밀유지명령(o) ∧ 대상(a,o)
+  act: ∃ d. 서면(d) ∧ 수단(a,d) ∧ (∀ m. (A39_4.P3.I1(m,a) ∨ A39_4.P3.I2(m,a) ∨ A39_4.P3.I3(m,a)) → 담김(m,d))
+
+def A39_4.P3.I1(m a) @A39_4.P3.I1
+  : 사항(m) ∧ ∃ o z. 비밀유지명령(o) ∧ 대상(a,o) ∧ 상대방(o,z) ∧ 관한(m,z)
+
+def A39_4.P3.I2(m a) @A39_4.P3.I2
+  : 사실(m) ∧ ∃ o t g. 비밀유지명령(o) ∧ 대상(a,o) ∧ 대상(o,t) ∧ 영업비밀(t) ∧ 특정[g; _, t] ∧ 충분(m,g)
+
+def A39_4.P3.I3(m a) @A39_4.P3.I3
+  : 사실(m) ∧ ∃ o t s p. 비밀유지명령(o) ∧ 대상(a,o) ∧ 대상(o,t) ∧ 행위자(a,p) ∧ 소송(s) ∧ 관련(a,s)
+      ∧ (A39_4.P2.I1(t,s) ∨ A39_4.P2.I2(t,p,s)) ∧ 관한(m,t)
+
+norm A39_4.P4 obligation @A39_4.P4
+  vars: c o
+  subject: 법원(c)
+  cond: 비밀유지명령(o) ∧ ∃ d. 결정[d; c, o]
+  act: ∀ z. 상대방(o,z) → ∃ k d n. 결정서(k) ∧ 결정(d) ∧ 대상(d,o) ∧ 귀속(k,d) ∧ 송달[n; c, k, z]
+
+norm A39_4.P5 constitutive @A39_4.P5
+  vars: o z n
+  subject: 비밀유지명령(o) ∧ 상대방(o,z)
+  cond: ∃ k d. 결정서(k) ∧ 결정(d) ∧ 대상(d,o) ∧ 귀속(k,d) ∧ 송달[n; _, k, z]
+  act: ∃ f g. 효력(f) ∧ 귀속(f,o) ∧ 발생[g; _, f] ∧ 때(g,n)
+
+norm A39_4.P6 right @A39_4.P6
+  vars: p k
+  subject: ∃ a o. 신청[a; p, o] ∧ 비밀유지명령(o) ∧ 대상(k,a)
+  cond: 재판(k) ∧ (기각(k) ∨ 각하(k))
+  act: ∃ j. 즉시항고[j; p, k]
+  reading: the applicant is the one aggrieved by the dismissal; the text names no appellant.
+
+# ---------------------------------------------------------------- 제39조의5 (비밀유지명령의 취소)
+def A39_5.P1.court(c o) @A39_5.P1
+  : 법원(c) ∧ ((∃ s r k. 소송기록(r,s) ∧ 관련(o,s) ∧ 보관[k; c, r])
+      ∨ ((¬ ∃ c2 s r k. 법원(c2) ∧ 소송기록(r,s) ∧ 관련(o,s) ∧ 보관[k; c2, r]) ∧ 행위자(o,c)))
+  note: "소송기록을 보관하고 있는 법원(… 없는 경우에는 비밀유지명령을 내린 법원을 말한다)".
+
+norm A39_5.P1 right @A39_5.P1
+  vars: p o
+  subject: (∃ a. 신청[a; p, o]) ∨ 상대방(o,p)
+  cond: 비밀유지명령(o) ∧ ∃ t s q. 대상(o,t) ∧ 소송(s) ∧ 관련(o,s) ∧ 당사자(q,s) ∧ 귀속(t,q)
+        ∧ ¬ (A39_4.P2.I1(t,s) ∧ A39_4.P2.I2(t,q,s))
+  act: ∃ a m c. 취소함(m) ∧ 대상(m,o) ∧ 신청[a; p, m] ∧ A39_5.P1.court(c,o) ∧ 대한(a,c)
+  reading: "제39조의4제2항 각 호의 사유에 부합하지 아니하는 사실이나 사정" — the grounds of the order no longer hold together.
+
+def A39_5.P2.onCancel(k) @A39_5.P2
+  : 재판(k) ∧ ∃ a m o. 신청(a) ∧ 대상(a,m) ∧ 취소함(m) ∧ 대상(m,o) ∧ 비밀유지명령(o) ∧ 대한(k,a)
+
+norm A39_5.P2 obligation @A39_5.P2
+  vars: c k
+  subject: 법원(c)
+  cond: 행위자(k,c) ∧ A39_5.P2.onCancel(k)
+  act: ∃ d. 결정서(d) ∧ 귀속(d,k) ∧ (∀ z. (∃ a. 신청(a) ∧ 대한(k,a) ∧ (행위자(a,z) ∨ 상대방(a,z))) → ∃ n. 송달[n; c, d, z])
+
+norm A39_5.P3 right @A39_5.P3
+  vars: p k
+  subject: ∃ a. 신청(a) ∧ 대한(k,a) ∧ (행위자(a,p) ∨ 상대방(a,p))
+  cond: A39_5.P2.onCancel(k)
+  act: ∃ j. 즉시항고[j; p, k]
+
+norm A39_5.P4 constitutive @A39_5.P4
+  vars: k o
+  subject: 재판(k) ∧ 취소함(k) ∧ 대상(k,o) ∧ 비밀유지명령(o)
+  act: ∀ f g. (효력(f) ∧ 귀속(f,k) ∧ 발생[g; _, f]) → ∃ h. 확정(h) ∧ 대상(h,k) ∧ ¬ 선행(g,h)
+
+norm A39_5.P5 obligation @A39_5.P5
+  vars: c k
+  subject: 법원(c)
+  cond: 재판(k) ∧ 행위자(k,c) ∧ 취소함(k) ∧ ∃ o. 대상(k,o) ∧ 비밀유지명령(o)
+  act: ∀ z. ((∃ o t o2. 대상(k,o) ∧ 비밀유지명령(o) ∧ 대상(o,t) ∧ 영업비밀(t) ∧ 비밀유지명령(o2) ∧ 대상(o2,t) ∧ 상대방(o2,z))
+            ∧ ¬ ∃ a. 신청(a) ∧ 대한(k,a) ∧ (행위자(a,z) ∨ 상대방(a,z)))
+          → ∃ n m. 사실(m) ∧ 관한(m,k) ∧ 알림[n; c, m, z] ∧ 즉시(k,n)
+
+# ---------------------------------------------------------------- 제39조의6 (소송기록 열람 등의 청구 통지 등)
+def A39_6.P1.request(q r u) @A39_6.P1
+  : ∃ s. 소송(s) ∧ 소송기록(r,s)
+      ∧ (∃ o. 비밀유지명령(o) ∧ 관련(o,s) ∧ ¬ ∃ m. 취소함(m) ∧ 대상(m,o))
+      ∧ (∃ d. 열람제한결정(d) ∧ 대상(d,r))
+      ∧ (∃ p v b. 당사자(p,s) ∧ 비밀기재부분(b) ∧ 담김(b,r) ∧ 열람(v) ∧ 대상(v,b) ∧ 청구함[q; p, v])
+      ∧ (∃ h. 수행[h; u, q]) ∧ ¬ ∃ o. 비밀유지명령(o) ∧ 관련(o,s) ∧ 상대방(o,u)
+  reading: "(모든 비밀유지명령이 취소된 소송은 제외한다)" — at least one order in the suit stands; "열람 등" is read through 열람 (inspection including copies, 제4조제3호).
+
+norm A39_6.P1 obligation @A39_6.P1
+  vars: z q r u
+  subject: 법원사무관등(z)
+  cond: A39_6.P1.request(q,r,u)
+  act: ∀ p. ((∃ a d. 신청[a; p] ∧ 열람제한결정(d) ∧ 따름(d,a) ∧ 대상(d,r)) ∧ ¬ 행위자(q,p))
+         → ∃ n m. 사실(m) ∧ 관한(m,q) ∧ 알림[n; z, m, p] ∧ 즉시(q,n)
+  note: "법원서기관, 법원사무관, 법원주사 또는 법원주사보(이하 이 조에서 "법원사무관등")" is the Base word «법원사무관등» (민사소송법); "그 청구 직후에" is written with «즉시».
+
+norm A39_6.P2 prohibition @A39_6.P2
+  vars: z q r u
+  subject: 법원사무관등(z)
+  cond: A39_6.P1.request(q,r,u)
+  act: ∃ v b g. 비밀기재부분(b) ∧ 담김(b,r) ∧ 열람[v; u, b] ∧ 행위자(g,z) ∧ 원인(v,g)
+       ∧ (이주일이내(q,v)
+          ∨ ∃ a o. 비밀유지명령(o) ∧ 상대방(o,u) ∧ 신청[a; _, o] ∧ 이주일이내(q,a)
+              ∧ ¬ ∃ k h. 재판(k) ∧ 대한(k,a) ∧ 확정(h) ∧ 대상(h,k) ∧ 선행(h,v))
+  exempt: A39_6.P3.consent(r,u)
+  reading: the bar lasts two weeks from the request, or, if an order against u is applied for within that time, until the ruling on it becomes final.
+
+def A39_6.P3.consent(r u) @A39_6.P3
+  : ∀ p. (∃ a d. 신청[a; p] ∧ 열람제한결정(d) ∧ 따름(d,a) ∧ 대상(d,r)) → ∃ k v. 열람(v) ∧ 행위자(v,u) ∧ 동의[k; p, v]
+
+relation exclusion A39_6.P3.consent -> A39_6.P2 @A39_6.P3
+  encoded: A39_6.P2.exempt
+  note: "제2항은 … 당사자 모두가 동의하는 경우에는 적용되지 아니한다".
+
+# ---------------------------------------------------------------- 제39조의7 (손해배상의 보장)
+norm A39_7.P1 obligation @A39_7.P1
+  vars: x
+  subject: 개인정보처리자(x) ∧ 손해배상보장기준(x)
+  act: ∃ g h o r. ((∃ d. (보험(d) ∨ 공제(d)) ∧ 가입[g; x, d]) ∨ (∃ d. 준비금(d,x) ∧ 적립[g; x, d]) ∨ (조치(g) ∧ 행위자(g,x) ∧ 등(g)))
+       ∧ 필요(g,h) ∧ 위함(g,h) ∧ 이행(h,o) ∧ 책임(o) ∧ 귀속(o,x) ∧ (§A39(r) ∨ §A39_2(r)) ∧ 근거(o,r)
+  exempt: A39_7.P2(x)
+  note: no sanction in 제75조.
+
+def A39_7.P2(x) @A39_7.P2
+  : A39_7.P2.I1(x) ∨ A39_7.P2.I2(x) ∨ A39_7.P2.I3(x)
+
+relation notwithstanding A39_7.P2 -> A39_7.P1 @A39_7.P2
+  encoded: A39_7.P1.exempt
+  note: "제1항에도 불구하고 … 조치를 하지 아니할 수 있다".
+
+def A39_7.P2.I1(x) @A39_7.P2.I1
+  : (공공기관(x) ∨ 비영리법인(x) ∨ 단체(x)) ∧ 보장면제기관(x)
+
+def A39_7.P2.I2(x) @A39_7.P2.I2
+  : 소상공인(x) ∧ ∃ z e g i. 소상공인수탁자(z) ∧ 개인정보(i) ∧ 처리(e) ∧ 대상(e,i) ∧ 위탁[g; x, e, z]
+  reading: "소상공인으로서 대통령령으로 정하는 자에게 개인정보 처리를 위탁한 자" — x is the small business owner and entrusted processing to a trustee the decree names.
+  question: the clause can also be read with "소상공인으로서" describing only x and "대통령령으로 정하는 자" as the trustee, or with both on x; which does the decree follow?
+
+def A39_7.P2.I3(x) @A39_7.P2.I3
+  : 개인정보처리자(x) ∧ ∃ l g d h o r k. 법률(l) ∧ ¬ 이법(l)
+      ∧ ((((보험(d) ∨ 공제(d)) ∧ 가입[g; x, d]) ∨ (준비금(d,x) ∧ 적립[g; x, d])) ∧ 따름(g,l))
+      ∧ 이행(h,o) ∧ 책임(o) ∧ 귀속(o,x) ∧ (§A39(r) ∨ §A39_2(r)) ∧ 근거(o,r) ∧ 보장[k; d, h]

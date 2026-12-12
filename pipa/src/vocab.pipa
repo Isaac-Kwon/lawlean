@@ -325,3 +325,114 @@ ot 명백히/2 "명백히" manifestly
 ot 불가피/2 "불가피한" unavoidable for
 ot 급박한/1 "급박한" imminent
 ot 특별한사정/1 "특별한 사정" special circumstances
+
+# ---------------------------------------------------------------- words first used in several chapters (merged)
+noun 보호위원회 the Personal Information Protection Commission (개인정보 보호위원회, 제7조제1항 "이하 보호위원회")
+noun 사무 affairs, functions (of a body)
+noun 직무 the duties of an office
+noun 고위공무원단 the Senior Civil Service (국가공무원법 제2조의2)
+noun 분야 a field, area
+noun 의사 the will of a person (의사에 반하여)
+noun 심신장애 a mental or physical disability
+noun 사안 a case or matter before the Commission (해당 사안)
+noun 사정 a circumstance
+event 불허가 a court refusing leave
+event 확정 becoming final (a ruling)
+event 취소함 revoking a prior grant by a decision (Base «취소» is rescission under 민법)
+rel 구성원/2 m is a member of body or group g
+rel 장/2 x is the head of body s (…의 장)
+rel 반함/2 act a goes against will k ("의사에 반하여")
+rel 공동권리자/3 s and z are joint right-holders as to matter c
+rel 공동의무자/3 s and z are joint obligors as to matter c
+noun 연도 a calendar year (매년)
+noun 권익 rights and interests
+noun 대책 a countermeasure
+noun 수준 a level
+noun 실태 the actual state of affairs
+noun 현황 the current status
+noun 유형 a type
+noun 전문인력 specialised personnel
+noun 국제기구 an international organisation
+noun 시민사회단체 a civil-society organisation
+noun 분쟁 a dispute
+event 추천 nominating a person
+event 재직 holding a post or serving in an organisation (actor = person, object = post or body)
+event 담당 being in charge of a task
+event 진술 stating (an opinion)
+event 관여 taking part in, being involved in
+event 증언 testifying
+event 법률자문 giving legal advice
+event 조정 mediating, adjusting (a dispute, opinions)
+event 교류 exchanging (with a body)
+event 보급 disseminating
+event 표준화 standardising
+event 육성 fostering (an organisation)
+event 변경 changing
+event 분석 analysing
+event 검토 reviewing
+event 확산 spreading (a culture)
+event 행사 holding an event
+event 예방 preventing in advance
+event 활성화 invigorating
+event 개발 developing (a technology)
+event 제한 restricting
+event 청취 hearing (opinions)
+event 조회 inquiring (사실조회)
+event 개의 opening a meeting
+event 인정 finding, recognising (that something is so)
+event 운영 running (an organisation)
+event 제시 presenting (an opinion)
+ext 대학/1 "고등교육법 제2조제1호" a university
+ot 독립적/1 "독립적으로" independently
+ot 효율적/1 "효율적인, 효율적으로" efficient(ly)
+lean 삼년/1 `fun w t => Lawlean.PIPA.years w t = 3` period t lasts three years
+lean 삼년이상/1 `fun w a => 3 ≤ Lawlean.PIPA.years w a` tenure a lasted three years or more
+noun 안전성 security of information ("안전성 확보")
+noun 서비스 a service
+noun 국제협정 an international agreement other than a treaty ("그 밖의 국제협정")
+noun 감호 custodial care (감호)
+noun 보호처분 a protective disposition
+noun 내역 a record of acts ("이용ㆍ제공 내역")
+noun 전문기관 a specialised agency
+noun 시스템 a system
+noun 권한 an authority, a power held by someone
+noun 전문가 an expert
+noun 기술적 the measure is technical ("기술적 보호조치")
+noun 관리적 the measure is managerial ("관리적 보호조치")
+noun 전화번호 a telephone number
+event 체결 concluding (a contract; 상대방 = the other party)
+event 철회 withdrawing (a consent)
+event 재생 regenerating (destroyed information)
+event 분리 separating
+event 가입 joining (an organisation)
+event 금지 prohibiting
+event 감독 supervising
+event 유지 maintaining (a prosecution)
+event 구축 building (facilities, systems)
+ot 구체적/1 "구체적으로" specifically
+ot 주기적/1 "주기적으로" periodically
+ot 정기적/1 "정기적으로" regularly
+ot 적절한/1 "적절한" appropriate
+timely 즉시 "즉시" immediately (from event a to event e)
+event 중지 stopping (an act, a processing)
+event 회수 retrieving, recalling
+event 발생 occurring
+ot 우려/1 "우려" a risk that it happens
+event 이의제기 raising an objection
+ot 상응/2 "상응하는" corresponding to
+noun 공익 the public interest ("공공의 이익")
+event 증진 furthering, promoting (an interest)
+noun 거짓 a falsehood ("거짓이나 그 밖의 부정한 방법")
+ot 부정한/1 "부정한" wrongful (a method)
+noun 국내 inside the country (in Korea)
+event 설립 establishing (a corporation)
+event 제기 bringing (a prosecution)
+event 방해 obstructing
+event 의뢰 commissioning (a task) from another
+ext 청문/1 "행정절차법" h is a hearing (청문) under that Act
+event 접수 receiving (a report, a claim)
+event 심사 examining (qualifications)
+event 명시 naming expressly (a law names a matter)
+event 증명 proving
+event 기각 dismissing on the merits (an application)
+event 소명 making a prima facie showing

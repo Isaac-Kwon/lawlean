@@ -19,6 +19,34 @@ def «목적범위» : World → Entity → Entity → Prop :=
 def «처리목적» : World → Entity → Entity → Prop :=
   fun w e p => ((«목적» w p) ∧ («목적의» w e p))
 
+/-- phrase · m is a member of the Commission ("위원") -/
+def «보호위원회위원» : World → Entity → Prop :=
+  fun w m => ((«위원» w m) ∧ (∃ b : Entity, ((«보호위원회» w b) ∧ («구성원» w m b))))
+
+/-- phrase · g is a group of members of body b -/
+def «위원집단» : World → Entity → Entity → Prop :=
+  fun w g b => (∀ m : Entity, ((«구성원» w m g) → ((«위원» w m) ∧ («구성원» w m b))))
+
+/-- phrase · o is an affair within the jurisdiction of b ("소관 사무") -/
+def «소관사무» : World → Entity → Entity → Prop :=
+  fun w o b => ((«사무» w o) ∧ («소관» w o b))
+
+/-- phrase · t transfers i to a recipient outside the country ("국외 이전") -/
+def «국외이전» : World → Entity → Entity → Prop :=
+  fun w t i => ((«이전» w t) ∧ Sym.«대상» w t i ∧ (∃ r z : Entity, (Sym.«상대방» w t r ∧ («국외» w z) ∧ («위치» w r z))))
+
+/-- phrase · x obtains consent d from y to act a ("동의를 받다") -/
+def «동의받음» : World → Entity → Entity → Entity → Entity → Prop :=
+  fun w x y d a => ((«동의» w d) ∧ Sym.«행위자» w d y ∧ Sym.«대상» w d a ∧ Sym.«상대방» w d x)
+
+/-- phrase · x obtains from y a consent d whose only object is a ("별도의 동의", "구분하여 … 동의") -/
+def «별도동의받음» : World → Entity → Entity → Entity → Entity → Prop :=
+  fun w x y d a => (((«동의» w d) ∧ Sym.«행위자» w d y ∧ Sym.«대상» w d a ∧ Sym.«상대방» w d x) ∧ (∀ u v : Entity, ((Sym.«대상» w d u ∧ Sym.«대상» w d v) → (u = v))))
+
+/-- phrase · when obtaining consent d, x informs y of m ("동의를 받을 때에는 … 알려야") -/
+def «동의시알림» : World → Entity → Entity → Entity → Entity → Prop :=
+  fun w x y m d => (∃ g : Entity, (((«알림» w g) ∧ Sym.«행위자» w g x ∧ Sym.«상대방» w g y ∧ Sym.«내용» w g m) ∧ («때» w g d)))
+
 /-- def · A2.I1.S1
   A2.I1.S1: 성명, 주민등록번호 및 영상 등을 통하여 개인을 알아볼 수 있는 정보 -/
 def A2.I1.S1 : World → Entity → Entity → Prop :=
@@ -56,10 +84,34 @@ def A2.I1.S3 : World → Entity → Entity → Prop :=
 def «개인정보» : World → Entity → Prop :=
   fun w i => (∃ p : Entity, ((«개인» w p) ∧ («살아있음» w p) ∧ («정보» w i) ∧ («관한» w i p) ∧ ((A2.I1.S1 w i p) ∨ (A2.I1.S2 w i p) ∨ (A2.I1.S3 w i p))))
 
+/-- def · A23.P2
+  A23.P2: 개인정보처리자가 제1항 각 호에 따라 민감정보를 처리하는 경우에는 그 민감정보가 분실ㆍ도난ㆍ유출ㆍ위조ㆍ변조 또는 훼손(이하 "유출등"이라 한다)이 되지 아니하도록 제29조에 따른 안전성 확보에 필요한 조치를 하여야 한다.
+  note: "분실ㆍ도난ㆍ유출ㆍ위조ㆍ변조 또는 훼손(이하 "유출등"이라 한다)" — a definition for the whole Act. -/
+def «유출등» : World → Entity → Prop :=
+  fun w h => ((«분실» w h) ∨ («도난» w h) ∨ («유출» w h) ∨ («위조» w h) ∨ («변조» w h) ∨ («훼손» w h))
+
+/-- def · A29
+  A29: 개인정보처리자는 개인정보가 유출등이 되지 아니하도록 내부 관리계획 수립, 접속기록 보관 등 대통령령으로 정하는 바에 따라 안전성 확보에 필요한 기술적ㆍ관리적 및 물리적 조치를 하여야 한다.
+  reading: "유출등이 되지 아니하도록 … 안전성 확보에 필요한 기술적ㆍ관리적 및 물리적 조치" — one measure of each of the three kinds, each needed for securing the safety of t, which serves preventing every 유출등 of t.
+  note: also used by 제28조의4제1항 and 제28조의12제1항제2호. -/
+def A29.safeguards : World → Entity → Entity → Prop :=
+  fun w x t => (∃ s a p g1 g2 g3 : Entity, ((«안전성» w s) ∧ («귀속» w s t) ∧ ((«확보» w a) ∧ Sym.«행위자» w a x ∧ Sym.«대상» w a s) ∧ ((«방지» w p) ∧ Sym.«행위자» w p x) ∧ (∀ l : Entity, (((«유출등» w l) ∧ Sym.«대상» w l t) → Sym.«대상» w p l)) ∧ ((«조치함» w g1) ∧ Sym.«행위자» w g1 x ∧ Sym.«대상» w g1 t) ∧ («기술적» w g1) ∧ ((«조치함» w g2) ∧ Sym.«행위자» w g2 x ∧ Sym.«대상» w g2 t) ∧ («관리적» w g2) ∧ ((«조치함» w g3) ∧ Sym.«행위자» w g3 x ∧ Sym.«대상» w g3 t) ∧ («물리적» w g3) ∧ («위함» w g1 a) ∧ («위함» w g2 a) ∧ («위함» w g3 a) ∧ (Sym.evaluative2 "필요한" "L011357.A29" w g1 a) ∧ (Sym.evaluative2 "필요한" "L011357.A29" w g2 a) ∧ (Sym.evaluative2 "필요한" "L011357.A29" w g3 a) ∧ («위함» w a p)))
+
 /-- def · A30.P1
   A30.P1: 개인정보처리자는 다음 각 호의 사항이 포함된 개인정보의 처리 방침(이하 "개인정보 처리방침"이라 한다)을 정하여야 한다. 이 경우 공공기관은 제32조에 따라 등록대상이 되는 개인정보파일에 대하여 개인정보 처리방침을 정한다.
   note: "(이하 "개인정보 처리방침"이라 한다)" — the term; what it must contain is the duty `A30.P1.establish`. -/
 def «개인정보처리방침» : World → Entity → Entity → Prop :=
   fun w o x => ((«방침» w o) ∧ («귀속» w o x) ∧ (∃ i e : Entity, ((«개인정보» w i) ∧ ((«처리» w e) ∧ Sym.«행위자» w e x ∧ Sym.«대상» w e i) ∧ («관한» w o e))))
+
+/-- def · A32_2.P5
+  A32_2.P5: 보호위원회는 대통령령으로 정하는 전문기관으로 하여금 제1항에 따른 인증, 제3항에 따른 인증 취소, 제4항에 따른 사후관리 및 제7항에 따른 인증 심사원 관리 업무를 수행하게 할 수 있다. -/
+def A32_2.P5.agency : World → Entity → Prop :=
+  fun w z => ((«전문기관» w z) ∧ («대통령령인증기관» w z))
+
+/-- def · A32_2.P1
+  A32_2.P1: 보호위원회는 개인정보처리자의 개인정보 처리 및 보호와 관련한 일련의 조치가 이 법에 부합하는지 등에 관하여 인증할 수 있다. 다만, 매출액, 개인정보의 처리 규모 등을 고려하여 대통령령으로 정하는 기준에 해당하는 개인정보처리자는 인증을 받아야 한다.
+  note: "제32조의2에 따른 개인정보 보호 인증" (also cited by 제28조의8제1항제4호). -/
+def A32_2.cert : World → Entity → Entity → Prop :=
+  fun w c x => ((«인증» w c) ∧ Sym.«대상» w c x ∧ (∃ a : Entity, (Sym.«행위자» w c a ∧ ((«보호위원회» w a) ∨ (A32_2.P5.agency w a)))) ∧ (∃ g e i : Entity, (((«조치함» w g) ∧ Sym.«행위자» w g x) ∧ («개인정보» w i) ∧ ((«처리» w e) ∨ («보호» w e)) ∧ Sym.«대상» w e i ∧ («관련» w g e) ∧ («관한» w c g))))
 
 end Lawlean.PIPA

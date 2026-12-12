@@ -1,0 +1,837 @@
+# 제5장 정보주체의 권리 보장 (제35조–제39조의2). Format: see the header of vocab.pipa.
+chapter 5 정보주체의 권리 보장
+
+# ---------------------------------------------------------------- vocabulary added by this file
+rel 갖춤/2 z has, is equipped with q ("갖추다")
+rel 처리가능/2 data in form f can be processed by device d
+rel 중과실/2 x is grossly negligent in act y ("중대한 과실")
+event 연기 postponing
+event 거절 refusing a request
+event 위해 harming (생명ㆍ신체를 "해하다")
+event 환급 refunding (a tax)
+event 선발 selecting (applicants)
+event 산정 calculating (an amount)
+event 감사함 auditing (Base «감사» is the auditor of a corporation)
+event 채용 hiring
+event 중단 stopping an act in progress
+event 통합 integrating
+event 약정 agreeing to (provide a service)
+event 재처리 reprocessing
+event 우송 mailing
+event 안내 informing someone of a procedure
+event 충족 meeting (a requirement, a standard)
+event 강요 coercing
+event 유도 inducing
+event 소멸 ceasing to exist (a reason)
+event 청구함 claiming payment or performance from another (Base «청구» is the claim of a lawsuit)
+event 증거조사 taking evidence (a court)
+event 종결 closing (a hearing)
+event 인식 being aware of
+event 취득 acquiring (a benefit, a secret)
+noun 지장 a hindrance
+noun 조세 a tax
+noun 성적 school grades
+noun 입학자 an admitted student
+noun 시험 an examination
+noun 학력 educational attainment
+noun 기능 a skill (as tested in a skills examination)
+noun 자격 a qualification
+noun 보상금 compensation money
+noun 급부금 a benefit payment
+noun 진행중 the evaluation, audit or investigation is under way
+noun 고등교육기관 an institution of higher education
+noun 컴퓨터 a computer
+noun 정보처리장치 an information-processing device
+noun 형태 a form, format
+noun 기술수준 a level of technology
+noun 전문성 expertise
+noun 재정능력 financial capacity
+noun 플랫폼 a platform
+noun 활용내역 a record of use
+noun 관리실태 the actual state of management
+noun 목록 a list
+noun 이력 a log of past events
+noun 지원기능 a support function
+noun 증거자료 supporting evidence
+noun 인적개입 human intervention
+noun 수수료 a fee
+noun 우송료 postage
+noun 사본 a copy
+noun 설비 equipment
+noun 규모 a scale, size
+noun 경제적이익 an economic benefit
+noun 과징금 a penalty surcharge
+noun 횟수 a number of times
+noun 재산상태 a financial situation
+noun 취지 the gist (변론 전체의 취지)
+noun 사실심 a fact-finding instance
+noun 손해액 an amount of damage
+ot 허용합리/1 "…으로 허용되는 합리적인" range s is reasonable within what technology (time, cost) permits
+ot 효과적/1 "효과적으로" effectively
+ot 안정적/1 "안정적인" stable
+ot 더어려움/2 "어렵지 아니하도록" method m is more difficult than method n
+ot 곤란/1 "곤란한" difficult, hardly possible
+lean 손해액5배이내/2 `fun w m h => Lawlean.PIPA.count "원" w m ≤ 5 * Lawlean.PIPA.count "원" w h` amount m is at most five times the damage h
+lean 삼백만원이하/1 `fun w m => Lawlean.PIPA.count "원" w m ≤ 3000000` amount m is at most 3,000,000 won
+ext 각급학교/1 "초ㆍ중등교육법, 고등교육법" a school of any level under those Acts
+ext 평생교육시설/1 "평생교육법" a lifelong-education facility under that Act
+ext 국세비밀규정/1 "국세기본법 제81조의13" provision r is the tax-secrecy clause of that Act
+ext 지방세비밀규정/1 "지방세기본법 제86조" provision r is the local-tax secrecy clause of that Act
+ext 자동적처분/1 "행정기본법 제20조" k is an automatic disposition of an administrative agency
+deleg 열람경유절차/1 @A35.P2 대통령령 "보호위원회를 통한 열람 요구의 방법" request q goes through the Commission as the decree prescribes
+deleg 열람기간/1 @A35.P3 대통령령 "열람하게 하여야 하는 기간" t is the period the decree sets
+deleg 열람절차/1 @A35.P5 대통령령 "열람 요구, 열람 제한, 통지 등의 방법 및 절차"
+deleg 전송의무자기준/1 @A35_2.P1 대통령령 "개인정보 처리 능력 등을 고려하여 정하는 기준 (본인에게 전송)" x meets the criteria
+deleg 제3자전송기준/1 @A35_2.P2 대통령령 "매출액, 보유 규모, 처리 능력, 산업별 특성 등을 고려하여 정하는 기준 (제3자에게 전송)" x meets the criteria
+deleg 전송시설기준/1 @A35_2.P2.I2 대통령령 "시설 및 기술 기준" k is the facility and technology standard
+deleg 전송유사규정/1 @A35_2.P4.I3 대통령령 "제1호 및 제2호와 유사한 법률의 규정" r is such a provision
+deleg 전송거절사유/1 @A35_2.P6 대통령령 "정보주체의 본인 여부가 확인되지 아니하는 경우 등 전송 요구를 거절하거나 전송을 중단할 수 있는 경우" request q falls under such a case
+deleg 전송세부사항/1 @A35_2.P8 대통령령 "전송 요구 대상 정보의 범위, 요구 방법, 전송 기한과 방법, 철회 방법, 거절ㆍ중단 방법 등"
+deleg 전문기관업무/1 @A35_3.P1.I4 대통령령 "정보주체의 권리행사를 효과적으로 지원하기 위한 그 밖의 업무" o is such a task
+deleg 전문기관금지행위/1 @A35_3.P3.I2 대통령령 "개인정보를 침해하거나 정보주체의 권리를 제한할 우려가 있는 행위" a is such an act
+deleg 전문기관지정절차/1 @A35_3.P8 대통령령 "지정 절차, 지정요건의 세부기준, 지정취소의 절차 등"
+deleg 전송지원세부/1 @A35_4.P4 대통령령 "관리ㆍ감독과 전송지원 플랫폼의 구축 및 운영에 필요한 사항"
+deleg 정정삭제절차/1 @A36.P6 대통령령 "정정 또는 삭제 요구, 통지 방법 및 절차 등"
+deleg 처리정지절차/1 @A37.P6 대통령령 "처리정지 요구, 동의 철회, 처리정지 거절, 통지 등의 방법 및 절차"
+deleg 자동화결정절차/1 @A37_2.P5 대통령령 "거부ㆍ설명 요구의 절차와 방법, 필요한 조치, 기준ㆍ절차ㆍ처리 방식의 공개 등"
+deleg 열람등요구방법/1 @A38.P1 대통령령 "문서 등 열람등요구의 방법ㆍ절차" request q is made in the prescribed form
+deleg 수수료기준/1 @A38.P3 대통령령 "수수료와 우송료의 청구" claim c follows the decree
+
+# ---------------------------------------------------------------- shared phrases of this chapter
+def A35_3.P1.authority(b) @A35_3.P1
+  : 보호위원회(b) ∨ ∃ c. 중앙행정기관(c) ∧ 장(b,c)
+  reading: "보호위원회 또는 관계 중앙행정기관의 장" — the Commission is written as the committee established under 제7조제1항; "관계" (the ministry concerned) is not narrowed further.
+
+# ---------------------------------------------------------------- 제35조 (개인정보의 열람)
+norm A35.P1 right @A35.P1
+  vars: y x i
+  subject: 정보주체(y,i)
+  cond: 개인정보(i) ∧ 개인정보처리자(x) ∧ ∃ e. 처리[e; x, i]
+  act: ∃ q a. 열람[a; y, i] ∧ 요구[q; y, a, x]
+  note: The controller's side is A35.P3.grant; 열람 includes the issue of a copy (제4조제3호).
+
+norm A35.P2 right @A35.P2
+  vars: y x i
+  subject: 정보주체(y,i)
+  cond: 개인정보(i) ∧ 공공기관(x) ∧ 개인정보처리자(x) ∧ ∃ e. 처리[e; x, i]
+  act: ∃ q a. 열람[a; y, i] ∧ 요구[q; y, a, x]
+       ∧ ((¬ ∃ b. 통하여(q,b)) ∨ ∃ b. 보호위원회(b) ∧ 통하여(q,b) ∧ 열람경유절차(q))
+  reading: "직접 열람을 요구하거나 … 보호위원회를 통하여 열람을 요구할 수 있다" — the same request addressed to the public body, either with no intermediary or passed through the Commission (`통하여(q,b)`).
+
+relation notwithstanding A35.P2 -> A35.P1 @A35.P2
+  encoded: record
+  note: "제1항에도 불구하고" adds a channel for requests to public bodies; the right of 제1항 stays, so no field of A35.P1 changes.
+
+norm A35.P3.grant obligation @A35.P3
+  vars: x y i q
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ 정보주체(y,i) ∧ (∃ a. 열람[a; y, i] ∧ 요구[q; y, a, x]) ∧ ∃ r. (§A35.P1(r) ∨ §A35.P2(r)) ∧ 근거(q,r)
+  act: ∃ g a t. 열람[a; y, i] ∧ 따름(a,q) ∧ 보장[g; x, a] ∧ 기간(t) ∧ 열람기간(t) ∧ 이내(a,t)
+  alt: ∃ d s n. 연기[d; x, q] ∧ 사유(s) ∧ 정당한(s) ∧ 근거(d,s) ∧ 알림[n; x, s, y]
+  exempt: ∃ a g. 대상(q,a) ∧ (A35.P4.I1(a) ∨ A35.P4.I2(a,y) ∨ A35.P4.I3(a,x)) ∧ (제한[g; x, a] ∨ 거절[g; x, q])
+  reading: "열람할 수 있도록 하여야" — x must ensure (`보장`) the inspection within the decreed period; a justified postponement with notice (second sentence) is an alternative performance (alt), and a restriction or refusal on a ground of 제4항 takes the case out of the duty (exempt).
+  note: 제75조제2항제19호 sanctions restricting or refusing inspection in breach of this paragraph.
+
+norm A35.P3.defer permission @A35.P3
+  vars: x y i q
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ 정보주체(y,i) ∧ (∃ a. 열람[a; y, i] ∧ 요구[q; y, a, x])
+        ∧ ∃ s t. 사유(s) ∧ 정당한(s) ∧ 기간(t) ∧ 열람기간(t) ∧ 관한(s,t)
+  act: ∃ d. 연기[d; x, q]
+  reading: "해당 기간 내에 열람할 수 없는 정당한 사유" — a justified reason concerning the decreed period; whether inspection was really impossible in time is left to the open word «정당한».
+
+norm A35.P3.notify obligation @A35.P3
+  vars: x y q d
+  subject: 개인정보처리자(x)
+  cond: 연기[d; x, q] ∧ ∃ a i. 정보주체(y,i) ∧ 열람[a; y, i] ∧ 요구[q; y, a, x]
+  act: ∃ n s. 사유(s) ∧ 근거(d,s) ∧ 알림[n; x, s, y]
+  note: Written as a separate duty because 제75조제3항제10호 sanctions the failure to notify under this paragraph.
+
+norm A35.P3.resume obligation @A35.P3
+  vars: x y q d m
+  subject: 개인정보처리자(x)
+  cond: 연기[d; x, q] ∧ (∃ a i. 정보주체(y,i) ∧ 열람[a; y, i] ∧ 요구[q; y, a, x]) ∧ ∃ s. 사유(s) ∧ 근거(d,s) ∧ 소멸[m; _, s]
+  act: ∃ g a i. 열람[a; y, i] ∧ 따름(a,q) ∧ 보장[g; x, a] ∧ 지체없이(m,g)
+
+norm A35.P4 permission @A35.P4
+  vars: x y i q a
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ 정보주체(y,i) ∧ 열람[a; y, i] ∧ 요구[q; y, a, x] ∧ (A35.P4.I1(a) ∨ A35.P4.I2(a,y) ∨ A35.P4.I3(a,x))
+  act: ∃ g. 제한[g; x, a] ∨ 거절[g; x, q]
+
+norm A35.P4.notify obligation @A35.P4
+  vars: x y q g
+  subject: 개인정보처리자(x)
+  cond: ∃ a i. 정보주체(y,i) ∧ 열람[a; y, i] ∧ 요구[q; y, a, x] ∧ (A35.P4.I1(a) ∨ A35.P4.I2(a,y) ∨ A35.P4.I3(a,x))
+        ∧ (제한[g; x, a] ∨ 거절[g; x, q])
+  act: ∃ n s. 사유(s) ∧ 근거(g,s) ∧ 알림[n; x, s, y]
+  reading: "그 사유를 알리고 … 제한하거나 거절할 수 있다" — the notice is owed whenever x restricts or refuses on a ground of 제4항; the order (notice first) is not represented.
+  note: 제75조제3항제10호 sanctions the failure to notify under this paragraph.
+
+def A35.P4.I1(a) @A35.P4.I1
+  : ∃ l g. 법률(l) ∧ (금지[g; l, a] ∨ 제한[g; l, a])
+
+def A35.P4.I2(a y) @A35.P4.I2
+  : ∃ p. 사람(p) ∧ p ≠ y
+      ∧ ((∃ v h. (생명(v) ∨ 신체(v)) ∧ 귀속(v,p) ∧ 위해[h; _, v] ∧ 원인(h,a) ∧ 우려(h))
+         ∨ (∃ v h. (재산(v) ∨ 이익(v)) ∧ 귀속(v,p) ∧ 침해[h; _, v] ∧ 부당하게(h,v) ∧ 원인(h,a) ∧ 우려(h)))
+  reading: "다른 사람" is anyone other than the data subject y; "재산과 그 밖의 이익" is read as property or any other interest.
+
+def A35.P4.I3(a x) @A35.P4.I3
+  : 공공기관(x) ∧ ∃ o g h. 업무(o)
+      ∧ (A35.P4.I3.S1(o) ∨ A35.P4.I3.S2(o) ∨ A35.P4.I3.S3(o) ∨ A35.P4.I3.S4(o) ∨ A35.P4.I3.S5(o))
+      ∧ 수행[g; x, o] ∧ 지장(h) ∧ 중대한(h) ∧ 대상(h,g) ∧ 원인(h,a)
+
+def A35.P4.I3.S1(o) @A35.P4.I3.S1
+  : ∃ t g. 조세(t) ∧ (부과[g; _, t] ∨ 징수[g; _, t] ∨ 환급[g; _, t]) ∧ 관한(o,g)
+
+def A35.P4.I3.S2(o) @A35.P4.I3.S2
+  : ∃ s g. (각급학교(s) ∨ 평생교육시설(s) ∨ (고등교육기관(s) ∧ ∃ l k. 법률(l) ∧ 설치[k; _, s] ∧ 근거(k,l)))
+      ∧ ((∃ m. 평가[g; _, m] ∧ 성적(m)) ∨ (∃ m. 선발[g; _, m] ∧ 입학자(m))) ∧ 위치(g,s) ∧ 관한(o,g)
+
+def A35.P4.I3.S3(o) @A35.P4.I3.S3
+  : ∃ g. ((시험(g) ∧ ∃ m. (학력(m) ∨ 기능(m) ∨ 채용(m)) ∧ 관한(g,m)) ∨ (∃ m. 심사[g; _, m] ∧ 자격(m))) ∧ 관한(o,g)
+
+def A35.P4.I3.S4(o) @A35.P4.I3.S4
+  : ∃ g c. (평가(g) ∨ 판단(g)) ∧ 진행중(g) ∧ 대한(g,c)
+      ∧ ((∃ m. 산정[c; _, m] ∧ (보상금(m) ∨ 급부금(m))) ∨ 등(c)) ∧ 관한(o,g)
+
+def A35.P4.I3.S5(o) @A35.P4.I3.S5
+  : ∃ g l. (감사함(g) ∨ 조사(g)) ∧ 진행중(g) ∧ 법률(l) ∧ ¬ 이법(l) ∧ 근거(g,l) ∧ 관한(o,g)
+
+# ---------------------------------------------------------------- 제35조의2 (개인정보의 전송 요구)
+norm A35_2.P1 right @A35_2.P1
+  vars: y x i
+  subject: 정보주체(y,i)
+  cond: 개인정보(i) ∧ 개인정보처리자(x) ∧ 전송의무자기준(x) ∧ (∃ e. 처리[e; x, i])
+        ∧ A35_2.P1.I1(i,y) ∧ A35_2.P1.I2(i,x) ∧ A35_2.P1.I3(i)
+  act: ∃ q a. 전송[a; x, i, y] ∧ 요구[q; y, a, x]
+  note: The controller's side is A35_2.P3 (no sanction in 제75조).
+
+def A35_2.P1.I1(i y) @A35_2.P1.I1
+  : 관한(i,y) ∧ (A35_2.P1.I1.S1(i) ∨ A35_2.P1.I1.S2(i) ∨ A35_2.P1.I1.S3(i))
+
+def A35_2.P1.I1.S1(i) @A35_2.P1.I1.S1
+  : ∃ e d r. 처리[e; _, i] ∧ 동의(d) ∧ 근거(e,d) ∧ (§A15.P1.I1(r) ∨ §A23.P1.I1(r) ∨ §A24.P1.I1(r)) ∧ 근거(d,r)
+
+def A35_2.P1.I1.S2(i) @A35_2.P1.I1.S2
+  : ∃ e r c g. 처리[e; _, i] ∧ §A15.P1.I4(r) ∧ 근거(e,r) ∧ 계약(c) ∧ 위함(e,g)
+      ∧ (이행(g,c) ∨ ∃ k m p u. 체결(k) ∧ 대상(k,c) ∧ 정보주체(u,i) ∧ 요청[p; u] ∧ 조치(m) ∧ 따름(m,p) ∧ 수행[g; _, m] ∧ 동안(g,k))
+
+def A35_2.P1.I1.S3(i) @A35_2.P1.I1.S3
+  : (∃ e r. 처리[e; _, i] ∧ (§A15.P1.I2(r) ∨ §A15.P1.I3(r) ∨ §A23.P1.I2(r) ∨ §A24.P1.I2(r)) ∧ 근거(e,r))
+      ∧ ∃ b k g h j z c p. 보호위원회(b) ∧ 심의[g; b, k] ∧ 의결[h; b, k] ∧ 지정[k; b, i]
+        ∧ 중앙행정기관(c) ∧ 관련(c,i) ∧ 장(z,c) ∧ 요청[j; z, k, b] ∧ 따름(k,j) ∧ 위함(k,p)
+        ∧ ((이익(p) ∧ ∃ u. 정보주체(u,i) ∧ 귀속(p,u)) ∨ (목적(p) ∧ 공익(p)))
+  reading: "전송 요구의 대상으로 지정한 개인정보" — the designation k names i (`지정[k; b, i]`) as data that may be requested under 제1항; that it is a designation for this purpose is carried by the unit, not by a separate word.
+
+def A35_2.P1.I2(i x) @A35_2.P1.I2
+  : ¬ ∃ j c g n. 개인정보(j) ∧ j ≠ i ∧ 수집[c; x, j] ∧ (분석[g; x, j] ∨ 가공[g; x, j]) ∧ 생성[n; x, i] ∧ 수단(n,g)
+  reading: "별도로 생성한 정보" — information i that x newly generated from collected data j by analysis or alteration.
+
+def A35_2.P1.I3(i) @A35_2.P1.I3
+  : ∃ e d. 처리[e; _, i] ∧ 정보처리장치(d) ∧ (컴퓨터(d) ∨ 등(d)) ∧ 수단(e,d)
+
+norm A35_2.P2 right @A35_2.P2
+  vars: y x i
+  subject: 정보주체(y,i)
+  cond: 개인정보(i) ∧ 개인정보처리자(x) ∧ 제3자전송기준(x) ∧ (∃ e. 처리[e; x, i])
+        ∧ A35_2.P1.I1(i,y) ∧ A35_2.P1.I2(i,x) ∧ A35_2.P1.I3(i)
+  act: ∃ q a z s m. (A35_2.P2.I1(z) ∨ A35_2.P2.I2(z)) ∧ 전송[a; x, i, z] ∧ 요구[q; y, a, x]
+       ∧ 범위(s) ∧ 범위안(a,s) ∧ 허용합리(s) ∧ 기술(m) ∧ 범위기준(s,m)
+  reading: "제1항에 따른 전송 요구 대상인 개인정보" — the three conditions of 제1항 are repeated in cond.
+
+def A35_2.P2.I1(z) @A35_2.P2.I1
+  : 개인정보관리전문기관(z)
+
+def A35_2.P2.I2(z) @A35_2.P2.I2
+  : (∃ o r g. 의무(o) ∧ 귀속(o,z) ∧ §A29(r) ∧ 근거(o,r) ∧ 이행(g,o) ∧ 행위자(g,z))
+      ∧ ∃ k h. 기준(k) ∧ 전송시설기준(k) ∧ 충족[h; z, k]
+  reading: "제29조에 따른 안전조치의무를 이행하고" — z performs the duty of 제29조 as its own (z is then a controller of the received data).
+
+norm A35_2.P3 obligation @A35_2.P3
+  vars: x y i q
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ 정보주체(y,i) ∧ (∃ a. 전송[a; _, i] ∧ 요구[q; y, a, x]) ∧ ∃ r. (§A35_2.P1(r) ∨ §A35_2.P2(r)) ∧ 근거(q,r)
+  act: ∃ b s m1 m2 m3 f d. 전송[b; x, i] ∧ 따름(b,q) ∧ 범위(s) ∧ 범위안(b,s) ∧ 허용합리(s)
+       ∧ 시간(m1) ∧ 비용(m2) ∧ 기술(m3) ∧ 범위기준(s,m1) ∧ 범위기준(s,m2) ∧ 범위기준(s,m3)
+       ∧ 형태(f) ∧ 따름(b,f) ∧ 정보처리장치(d) ∧ (컴퓨터(d) ∨ 등(d)) ∧ 처리가능(f,d)
+  exempt: (∃ k. 철회[k; y, q])
+          ∨ (전송거절사유(q) ∧ ∃ g. 거절[g; x, q] ∨ (중단(g) ∧ 행위자(g,x) ∧ ∃ b. 전송(b) ∧ 따름(b,q) ∧ 대상(g,b)))
+  reading: the recipient (y or a body of 제2항) is the one the request names (`따름(b,q)`).
+
+norm A35_2.P4 obligation @A35_2.P4
+  vars: x y i q
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ 정보주체(y,i) ∧ (∃ a. 전송[a; _, i] ∧ 요구[q; y, a, x]) ∧ (∃ r. (§A35_2.P1(r) ∨ §A35_2.P2(r)) ∧ 근거(q,r))
+        ∧ ∃ r2. (A35_2.P4.I1(r2) ∨ A35_2.P4.I2(r2) ∨ A35_2.P4.I3(r2)) ∧ 관한(r2,i)
+  act: ∃ b. 전송[b; x, i] ∧ 따름(b,q)
+  exempt: (∃ k. 철회[k; y, q])
+          ∨ (전송거절사유(q) ∧ ∃ g. 거절[g; x, q] ∨ (중단(g) ∧ 행위자(g,x) ∧ ∃ b. 전송(b) ∧ 따름(b,q) ∧ 대상(g,b)))
+  reading: the duty is the duty of 제3항, stated for data that a secrecy clause of 제1호–제3호 covers.
+
+def A35_2.P4.I1(r) @A35_2.P4.I1
+  : 국세비밀규정(r)
+
+def A35_2.P4.I2(r) @A35_2.P4.I2
+  : 지방세비밀규정(r)
+
+def A35_2.P4.I3(r) @A35_2.P4.I3
+  : 규정(r) ∧ 유사(r) ∧ 전송유사규정(r) ∧ ∃ l. 법률(l) ∧ 담김(r,l)
+
+relation notwithstanding A35_2.P4 -> ext:국세기본법 제81조의13, ext:지방세기본법 제86조 @A35_2.P4
+  encoded: record
+  note: "법률의 관련 규정에도 불구하고" — the transmission duty prevails over the secrecy clauses of other statutes; A35_2.P4.cond names the data those clauses cover. The other statutes are not modelled here.
+
+norm A35_2.P5 right @A35_2.P5
+  vars: y q
+  subject: ∃ i. 정보주체(y,i)
+  cond: (∃ a x. 전송(a) ∧ 요구[q; y, a, x]) ∧ ∃ r. (§A35_2.P1(r) ∨ §A35_2.P2(r)) ∧ 근거(q,r)
+  act: ∃ k. 철회[k; y, q]
+
+relation crossException A35_2.P5 -> A35_2.P3, A35_2.P4 @A35_2.P5
+  encoded: A35_2.P3.exempt, A35_2.P4.exempt
+  note: a withdrawn request no longer binds the controller.
+
+norm A35_2.P6 permission @A35_2.P6
+  vars: x q
+  subject: 개인정보처리자(x)
+  cond: (∃ y a. 전송(a) ∧ 요구[q; y, a, x]) ∧ (∃ r. (§A35_2.P1(r) ∨ §A35_2.P2(r)) ∧ 근거(q,r)) ∧ 전송거절사유(q)
+  act: ∃ g. 거절[g; x, q] ∨ (중단(g) ∧ 행위자(g,x) ∧ ∃ b. 전송(b) ∧ 따름(b,q) ∧ 대상(g,b))
+  reading: "정보주체의 본인 여부가 확인되지 아니하는 경우 등" is the decree's leading example; the formula keeps only the delegated class.
+
+relation crossException A35_2.P6 -> A35_2.P3, A35_2.P4 @A35_2.P6
+  encoded: A35_2.P3.exempt, A35_2.P4.exempt
+
+norm A35_2.P7 prohibition @A35_2.P7
+  vars: y q
+  subject: ∃ i. 정보주체(y,i)
+  cond: ∃ a x. 전송(a) ∧ 요구[q; y, a, x]
+  act: ∃ p v h. 사람(p) ∧ p ≠ y ∧ (권리(v) ∨ (이익(v) ∧ 정당한(v))) ∧ 귀속(v,p) ∧ 침해[h; _, v] ∧ 원인(h,q)
+
+# ---------------------------------------------------------------- 제35조의3 (개인정보관리 전문기관)
+def 개인정보관리전문기관(z) @A35_3.P1
+  : ∃ k b. 지정[k; b, z] ∧ A35_3.P1.authority(b) ∧ (∃ r. §A35_3.P1(r) ∧ 근거(k,r)) ∧ ¬ ∃ m. 취소함[m; _, k]
+  reading: a body designated under 제1항 whose designation has not been cancelled (제4항).
+
+norm A35_3.P1 obligation @A35_3.P1
+  vars: z o g
+  subject: 사람(z) ∨ 법인(z) ∨ 단체(z)
+  cond: (A35_3.P1.I1(o) ∨ A35_3.P1.I2(o) ∨ A35_3.P1.I3(o) ∨ A35_3.P1.I4(o)) ∧ 수행[g; z, o]
+  act: 개인정보관리전문기관(z)
+  reading: "수행하려는 자는 … 지정을 받아야 한다" — whoever performs a listed task must be a designated body; the moment of designation (before the task) is not represented.
+  note: 제75조제2항제20호 sanctions performing the task of 제2호 without designation: @breach[A35_3.P1](z,o,g) ∧ A35_3.P1.I2(o).
+
+norm A35_3.P1.designate power @A35_3.P1 @A35_3.P2
+  vars: b z
+  subject: A35_3.P1.authority(b)
+  cond: A35_3.P2(z)
+  act: ∃ k. 지정[k; b, z]
+  reading: the requirements of 제2항 are conditions of the designation of 제1항.
+
+def A35_3.P1.support(h) @A35_3.P1
+  : 지원(h) ∧ ∃ k y v i. 정보주체(y,i) ∧ 권리(v) ∧ 귀속(v,y) ∧ 행사[k; y, v] ∧ 대상(h,k)
+
+def A35_3.P1.I1(o) @A35_3.P1.I1
+  : 업무(o) ∧ ∃ h k v r. 지원(h) ∧ 행사(k) ∧ 대상(h,k) ∧ 권리(v) ∧ 대상(k,v) ∧ §A35_2(r) ∧ 근거(v,r) ∧ 포함(o,h)
+
+def A35_3.P1.I2(o) @A35_3.P1.I2
+  : 업무(o) ∧ ∃ s g h. 시스템(s) ∧ (∃ a i. 전송(a) ∧ 개인정보(i) ∧ 대상(a,i) ∧ 위함(s,a))
+      ∧ (구축[g; _, s] ∨ 표준화[g; _, s]) ∧ A35_3.P1.support(h) ∧ 위함(g,h) ∧ 포함(o,g)
+
+def A35_3.P1.I3(o) @A35_3.P1.I3
+  : 업무(o) ∧ ∃ g h i. 개인정보(i) ∧ (관리[g; _, i] ∨ 분석[g; _, i]) ∧ A35_3.P1.support(h) ∧ 위함(g,h) ∧ 포함(o,g)
+
+def A35_3.P1.I4(o) @A35_3.P1.I4
+  : 업무(o) ∧ 전문기관업무(o) ∧ ∃ h. A35_3.P1.support(h) ∧ 효과적(h) ∧ 위함(o,h)
+
+def A35_3.P2(z) @A35_3.P2
+  : A35_3.P2.I1(z) ∧ A35_3.P2.I2(z) ∧ A35_3.P2.I3(z)
+  note: "지정요건"; used by A35_3.P1.designate and 제4항제2호.
+
+def A35_3.P2.I1(z) @A35_3.P2.I1
+  : ∃ l t. 기술수준(l) ∧ 전문성(t) ∧ 갖춤(z,l) ∧ 갖춤(z,t)
+      ∧ ∃ a i. 개인정보(i) ∧ (전송(a) ∨ 관리(a) ∨ 분석(a)) ∧ 대상(a,i) ∧ 관한(l,a) ∧ 관한(t,a)
+
+def A35_3.P2.I2(z) @A35_3.P2.I2
+  : ∃ m l. 조치(m) ∧ 수준(l) ∧ 정도(l,m) ∧ 갖춤(z,l) ∧ ∃ g i. 개인정보(i) ∧ 관리[g; z, i] ∧ 안전하게(g) ∧ 위함(m,g)
+  reading: "안전성 확보조치 수준" — the level of the safety measures z has in place; the measures of 제29조 are not cited because the text does not cite them.
+
+def A35_3.P2.I3(z) @A35_3.P2.I3
+  : ∃ f g. 재정능력(f) ∧ 갖춤(z,f) ∧ 운영(g) ∧ 대상(g,z) ∧ 안정적(g) ∧ 필요(f,g)
+
+norm A35_3.P3 prohibition @A35_3.P3
+  vars: z a
+  subject: 개인정보관리전문기관(z)
+  act: 행위자(a,z) ∧ (A35_3.P3.I1(a) ∨ A35_3.P3.I2(a))
+  note: 제75조제2항제21호 sanctions a breach of this paragraph.
+
+def A35_3.P3.I1(a) @A35_3.P3.I1
+  : ∃ y i q b. 정보주체(y,i) ∧ 전송(b) ∧ 대상(b,i) ∧ 요구[q; y, b]
+      ∧ (강요[a; _, q, y] ∨ (유도[a; _, q, y] ∧ 부당하게(a,q)))
+
+def A35_3.P3.I2(a) @A35_3.P3.I2
+  : 전문기관금지행위(a)
+      ∧ ((∃ i h. 개인정보(i) ∧ 침해[h; _, i] ∧ 원인(h,a) ∧ 우려(h))
+         ∨ (∃ y i v h. 정보주체(y,i) ∧ 권리(v) ∧ 귀속(v,y) ∧ 제한[h; _, v] ∧ 원인(h,a) ∧ 우려(h)))
+
+norm A35_3.P4 power @A35_3.P4
+  vars: b z
+  subject: A35_3.P1.authority(b)
+  cond: 개인정보관리전문기관(z) ∧ (A35_3.P4.I1(z) ∨ A35_3.P4.I2(z))
+  act: ∃ k m. 지정[k; _, z] ∧ 취소함[m; b, k]
+
+norm A35_3.P4.mustCancel obligation @A35_3.P4
+  vars: b z
+  subject: A35_3.P1.authority(b)
+  cond: 개인정보관리전문기관(z) ∧ A35_3.P4.I1(z)
+  act: ∃ k m. 지정[k; _, z] ∧ 취소함[m; b, k]
+
+relation notwithstanding A35_3.P4.mustCancel -> A35_3.P4 @A35_3.P4
+  encoded: record
+  note: the proviso turns the power into a duty for 제1호 (A35_3.P4.mustCancel); A35_3.P4 keeps the discretion for 제2호. Both norms are stated, so nothing is folded into a field.
+
+def A35_3.P4.I1(z) @A35_3.P4.I1
+  : ∃ k m. 지정[k; _, z] ∧ 방법(m) ∧ 수단(k,m) ∧ (거짓(m) ∨ 부정한(m))
+
+def A35_3.P4.I2(z) @A35_3.P4.I2
+  : ¬ A35_3.P2(z)
+
+norm A35_3.P5 obligation @A35_3.P5
+  vars: b z m
+  subject: A35_3.P1.authority(b)
+  cond: ∃ k r. 지정[k; _, z] ∧ 취소함[m; b, k] ∧ §A35_3.P4(r) ∧ 근거(m,r)
+  act: ∃ h. 청문(h) ∧ 행위자(h,b) ∧ 상대방(h,z) ∧ 선행(h,m)
+
+norm A35_3.P6 permission @A35_3.P6
+  vars: b z
+  subject: A35_3.P1.authority(b)
+  cond: 개인정보관리전문기관(z)
+  act: ∃ s g o. 업무(o) ∧ 수행[g; z, o] ∧ 지원[s; b, _, z] ∧ 필요(s,g)
+
+norm A35_3.P7 permission @A35_3.P7
+  vars: z y g
+  subject: 개인정보관리전문기관(z)
+  cond: (∃ i. 정보주체(y,i)) ∧ ∃ o q. (A35_3.P1.I1(o) ∨ A35_3.P1.I2(o) ∨ A35_3.P1.I3(o) ∨ A35_3.P1.I4(o))
+        ∧ 수행[g; z, o] ∧ 요구[q; y, g] ∧ 따름(g,q)
+  act: ∃ c m. 비용(m) ∧ 필요(m,g) ∧ 징수[c; z, m, y]
+
+# ---------------------------------------------------------------- 제35조의4 (개인정보 전송 관리 및 지원)
+norm A35_4.P1 obligation @A35_4.P1
+  vars: b
+  subject: 보호위원회(b)
+  act: ∀ z m. ((개인정보관리전문기관(z) ∨ (개인정보처리자(z) ∧ (전송의무자기준(z) ∨ 제3자전송기준(z))))
+              ∧ (현황(m) ∨ 활용내역(m) ∨ 관리실태(m) ∨ 등(m)) ∧ 귀속(m,z))
+         → ∃ g h. 관리[g; b, m] ∧ 감독[h; b, m] ∧ 체계적(g) ∧ 체계적(h)
+  reading: "제35조의2제1항 및 제2항에 따른 개인정보처리자" are the controllers meeting the decreed criteria of those paragraphs.
+
+norm A35_4.P2 permission @A35_4.P2
+  vars: b
+  subject: 보호위원회(b)
+  act: ∃ p g h. 플랫폼(p) ∧ 구축[g; b, p] ∧ 운영[h; b, p]
+       ∧ (∃ a i s. 전송(a) ∧ 개인정보(i) ∧ 대상(a,i) ∧ 안전하게(a) ∧ 효율적(a) ∧ 지원(s) ∧ 대상(s,a) ∧ 위함(p,s))
+       ∧ ∀ m. (A35_4.P2.I1(m) ∨ A35_4.P2.I2(m) ∨ A35_4.P2.I3(m) ∨ A35_4.P2.I4(m)) → 포함(p,m)
+
+def A35_4.P2.I1(m) @A35_4.P2.I1
+  : (현황(m) ∧ ∃ z. 개인정보관리전문기관(z) ∧ 관한(m,z))
+      ∨ (목록(m) ∧ ∃ t i a. 항목(t) ∧ 개인정보(i) ∧ 귀속(t,i) ∧ 전송(a) ∧ 대상(a,i) ∧ 포함(m,t))
+
+def A35_4.P2.I2(m) @A35_4.P2.I2
+  : 내역(m) ∧ ∃ y i a q. 정보주체(y,i) ∧ 전송(a) ∧ 대상(a,i) ∧ 요구[q; y, a]
+      ∧ (관한(m,q) ∨ ∃ k. 철회[k; y, q] ∧ 관한(m,k))
+
+def A35_4.P2.I3(m) @A35_4.P2.I3
+  : 지원기능(m) ∧ ((∃ g h a i. 이력(h) ∧ 전송(a) ∧ 개인정보(i) ∧ 대상(a,i) ∧ 관한(h,a) ∧ 관리[g; _, h] ∧ 포함(m,g)) ∨ 등(m))
+
+def A35_4.P2.I4(m) @A35_4.P2.I4
+  : 사항(m) ∧ ∃ a i. 전송(a) ∧ 개인정보(i) ∧ 대상(a,i) ∧ 필요(m,a)
+
+norm A35_4.P3 permission @A35_4.P3
+  vars: b
+  subject: 보호위원회(b)
+  act: ∃ s g k p. 시스템(s) ∧ (∃ z h. 개인정보관리전문기관(z) ∧ (구축[h; z, s] ∨ 운영[h; z, s]))
+       ∧ (연계[g; b, s] ∨ 통합[g; b, s]) ∧ 플랫폼(p) ∧ 운영[k; b, p] ∧ 효율적(k) ∧ 위함(g,k)
+
+norm A35_4.P3.consult obligation @A35_4.P3
+  vars: b g z
+  subject: 보호위원회(b)
+  cond: 개인정보관리전문기관(z) ∧ ∃ s h. 시스템(s) ∧ (구축[h; z, s] ∨ 운영[h; z, s]) ∧ (연계[g; b, s] ∨ 통합[g; b, s])
+  act: (∃ c u k. 중앙행정기관(c) ∧ 관련(c,z) ∧ 장(u,c) ∧ 협의[k; b, _, u] ∧ 선행(k,g)) ∧ ∃ k2. 협의[k2; b, _, z] ∧ 선행(k2,g)
+
+# ---------------------------------------------------------------- 제36조 (개인정보의 정정ㆍ삭제)
+norm A36.P1.correct right @A36.P1
+  vars: y x i
+  subject: 정보주체(y,i)
+  cond: 개인정보(i) ∧ 개인정보처리자(x) ∧ (∃ e. 처리[e; x, i]) ∧ ∃ a r. 열람[a; y, i] ∧ §A35(r) ∧ 근거(a,r)
+  act: ∃ q a. 정정[a; x, i] ∧ 요구[q; y, a, x]
+
+norm A36.P1.delete right @A36.P1
+  vars: y x i
+  subject: 정보주체(y,i)
+  cond: 개인정보(i) ∧ 개인정보처리자(x) ∧ (∃ e. 처리[e; x, i]) ∧ ∃ a r. 열람[a; y, i] ∧ §A35(r) ∧ 근거(a,r)
+  act: ∃ q a. 삭제[a; x, i] ∧ 요구[q; y, a, x]
+  exempt: A36.P1.proviso(i)
+
+def A36.P1.proviso(i) @A36.P1
+  : ∃ l c m. 법령(l) ∧ ¬ 이법(l) ∧ 수집(c) ∧ 대상(c,i) ∧ 명시[m; l, c]
+  reading: "다른 법령에서 그 개인정보가 수집 대상으로 명시되어 있는 경우" — another statute or regulation names the collection of i.
+
+relation exclusion A36.P1.proviso -> A36.P1.delete @A36.P1
+  encoded: A36.P1.delete.exempt
+
+def A36.P2.special(i) @A36.P2
+  : ∃ l c a k. 법령(l) ∧ ¬ 이법(l) ∧ 절차(c) ∧ 특별한(c) ∧ 정함[k; l, c] ∧ (정정(a) ∨ 삭제(a)) ∧ 대상(a,i) ∧ 관한(c,a)
+
+norm A36.P2.correct obligation @A36.P2
+  vars: x y i q
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ 정보주체(y,i) ∧ (∃ a. (정정(a) ∨ 삭제(a)) ∧ 대상(a,i) ∧ 요구[q; y, a, x]) ∧ ∃ r. §A36.P1(r) ∧ 근거(q,r)
+  act: ∃ c g. 조사[c; x, i] ∧ 지체없이(q,c) ∧ (정정(g) ∨ 삭제(g) ∨ 등(g)) ∧ 행위자(g,x) ∧ 대상(g,i) ∧ 따름(g,q) ∧ 필요(g,q) ∧ 선행(c,g)
+  exempt: A36.P2.special(i) ∨ (A36.P1.proviso(i) ∧ ∃ a. 삭제(a) ∧ 대상(q,a))
+  reading: "지체 없이" governs the investigation; the correction or deletion follows it ("조사하여 … 조치를 한 후").
+  note: 제75조제2항제22호 sanctions not taking the measures; 제73조제1항제1호 sanctions continuing to use or provide the data in breach of this paragraph.
+
+norm A36.P2.notifyResult obligation @A36.P2
+  vars: x y i q
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ 정보주체(y,i) ∧ (∃ a. (정정(a) ∨ 삭제(a)) ∧ 대상(a,i) ∧ 요구[q; y, a, x]) ∧ ∃ r. §A36.P1(r) ∧ 근거(q,r)
+  act: ∃ g n r. 행위자(g,x) ∧ 대상(g,i) ∧ 따름(g,q) ∧ 결과(r) ∧ 귀속(r,g) ∧ 알림[n; x, r, y] ∧ 선행(g,n)
+  exempt: A36.P2.special(i) ∨ (A36.P1.proviso(i) ∧ ∃ a. 삭제(a) ∧ 대상(q,a))
+  note: 제75조제3항제10호 sanctions the failure to notify under this paragraph.
+
+relation exclusion A36.P2.special -> A36.P2.correct, A36.P2.notifyResult @A36.P2
+  encoded: A36.P2.correct.exempt, A36.P2.notifyResult.exempt
+  note: "다른 법령에 특별한 절차가 규정되어 있는 경우를 제외하고는".
+
+def A36.P3.unrecoverable(h i) @A36.P3
+  : 방지(h) ∧ ∀ r. ((복구(r) ∨ 재생(r)) ∧ 대상(r,i)) → 대상(h,r)
+  note: "복구 또는 재생되지 아니하도록"; reused by 제37조제3항.
+
+norm A36.P3 obligation @A36.P3
+  vars: x i g
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ 삭제[g; x, i] ∧ ∃ q r. 요구(q) ∧ 따름(g,q) ∧ §A36.P2(r) ∧ 근거(g,r)
+  act: ∃ m h. 조치(m) ∧ 행위자(m,x) ∧ 대상(m,i) ∧ A36.P3.unrecoverable(h,i) ∧ 수단(h,m)
+
+norm A36.P4 obligation @A36.P4
+  vars: x y i q
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ 정보주체(y,i) ∧ (∃ a. 삭제(a) ∧ 대상(a,i) ∧ 요구[q; y, a, x]) ∧ A36.P1.proviso(i)
+  act: ∃ n m. 사항(m) ∧ 관한(m,q) ∧ 알림[n; x, m, y] ∧ 지체없이(q,n)
+  reading: "그 내용" — that the request falls under the proviso of 제1항.
+  note: 제75조제3항제10호 sanctions the failure to notify under this paragraph.
+
+norm A36.P5 permission @A36.P5
+  vars: x y c
+  subject: 개인정보처리자(x)
+  cond: ∃ i q. 정보주체(y,i) ∧ 조사[c; x, i] ∧ 요구[q; y, _, x] ∧ 위함(c,q)
+  act: ∃ k s d h m. 증거자료(d) ∧ 요구[k; x, s, y] ∧ 제출[s; y, d, x] ∧ 확인(h) ∧ 사항(m) ∧ 대상(h,m)
+       ∧ (∃ q. 요구(q) ∧ 행위자(q,y) ∧ 귀속(m,q)) ∧ 필요(d,h) ∧ 필요(k,c)
+
+# ---------------------------------------------------------------- 제37조 (개인정보의 처리정지 등)
+def A37.P1.registered(i) @A37.P1
+  : ∃ f g r. 개인정보파일(f) ∧ 담김(i,f) ∧ 등록(g) ∧ 대상(g,f) ∧ §A32(r) ∧ 근거(g,r)
+  reading: "제32조에 따라 등록 대상이 되는 개인정보파일" is read as a file registered under 제32조; a file that should be but is not registered is not covered.
+  question: should an unregistered file that is subject to registration count (the words say "등록 대상")?
+
+norm A37.P1.stop right @A37.P1
+  vars: y x i
+  subject: 정보주체(y,i)
+  cond: 개인정보(i) ∧ 개인정보처리자(x) ∧ (∃ e. 처리[e; x, i]) ∧ (공공기관(x) → A37.P1.registered(i))
+  act: ∃ q a e. 처리[e; x, i] ∧ 정지[a; x, e] ∧ 요구[q; y, a, x]
+  reading: the second sentence narrows the right against a public body to data in files of 제32조.
+
+norm A37.P1.withdraw right @A37.P1
+  vars: y x i
+  subject: 정보주체(y,i)
+  cond: 개인정보(i) ∧ 개인정보처리자(x) ∧ (∃ e. 처리[e; x, i]) ∧ (공공기관(x) → A37.P1.registered(i))
+  act: ∃ d k e. 처리[e; x, i] ∧ 동의[d; y, e, x] ∧ 철회[k; y, d]
+
+norm A37.P2.stop obligation @A37.P2
+  vars: x y i q
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ 정보주체(y,i) ∧ (∃ a e. 처리[e; x, i] ∧ 정지(a) ∧ 대상(a,e) ∧ 요구[q; y, a, x]) ∧ ∃ r. §A37.P1(r) ∧ 근거(q,r)
+  act: ∃ g e. 처리[e; x, i] ∧ 정지[g; x, e] ∧ 따름(g,q) ∧ 지체없이(q,g)
+  exempt: A37.P2.grounds(x,y,i,q) ∧ ∃ k. 거절[k; x, q]
+  reading: "전부를 정지하거나 일부를 정지" — the extent follows the request (`따름(g,q)`).
+  note: 제73조제1항제2호 sanctions continuing to use or provide the data without stopping, in breach of this paragraph.
+
+norm A37.P2.refuse permission @A37.P2
+  vars: x y i q
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ 정보주체(y,i) ∧ (∃ a e. 처리[e; x, i] ∧ 정지(a) ∧ 대상(a,e) ∧ 요구[q; y, a, x]) ∧ A37.P2.grounds(x,y,i,q)
+  act: ∃ k. 거절[k; x, q]
+
+relation exclusion A37.P2.refuse -> A37.P2.stop @A37.P2
+  encoded: A37.P2.stop.exempt
+  note: the proviso of 제2항 ("다만, … 거절할 수 있다").
+
+def A37.P2.grounds(x y i a) @A37.P2
+  : A37.P2.I1(x,i) ∨ A37.P2.I2(a,y) ∨ A37.P2.I3(x,i) ∨ A37.P2.I4(x,y,i)
+  note: the grounds of 제2항 각 호; reused by 제3항 단서 and 제4항.
+
+def A37.P2.I1(x i) @A37.P2.I1
+  : (∃ l r e. 법률(l) ∧ 규정(r) ∧ 담김(r,l) ∧ 특별한(r) ∧ 처리[e; x, i] ∧ 관한(r,e))
+      ∨ (∃ o l c e. 의무(o) ∧ 법령(l) ∧ 근거(o,l) ∧ 귀속(o,x) ∧ 준수[c; x, o] ∧ 처리[e; x, i] ∧ 불가피(e,c))
+
+def A37.P2.I2(a y) @A37.P2.I2
+  : A35.P4.I2(a,y)
+  note: same wording as 제35조제4항제2호; here a is the requested stop (or the withdrawal, 제3항 단서).
+
+def A37.P2.I3(x i) @A37.P2.I3
+  : 공공기관(x) ∧ ∃ o l k e g. 업무(o) ∧ 귀속(o,x) ∧ 법률(l) ∧ ¬ 이법(l) ∧ 정함[k; l, o] ∧ 처리[e; x, i] ∧ 수행[g; x, o] ∧ 불가피(e,g)
+  reading: "처리하지 아니하면 … 소관 업무를 수행할 수 없는" — the counterfactual is read as the processing being indispensable (`불가피`) for the task.
+
+def A37.P2.I4(x y i) @A37.P2.I4
+  : ∃ c e g. 계약(c) ∧ 당사자(x,c) ∧ 당사자(y,c) ∧ 처리[e; x, i] ∧ 이행(g,c) ∧ 행위자(g,x) ∧ 곤란(g)
+      ∧ ((∃ s h k. 서비스(s) ∧ 약정[h; x, s, y] ∧ 제공[k; x, s, y] ∧ 포함(g,k)) ∨ 등(g))
+      ∧ ¬ ∃ m n p. 해지(m) ∧ 대상(m,c) ∧ 의사(n) ∧ 대상(n,m) ∧ 표시[p; y, n] ∧ 명확(p)
+  reading: "처리하지 아니하면 … 이행이 곤란한" — the open word «곤란» carries the counterfactual (performance would be difficult without the processing).
+
+norm A37.P3 obligation @A37.P3
+  vars: x y i d k
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ 정보주체(y,i) ∧ (∃ e c. 처리[e; x, i] ∧ 동의[d; y, e] ∧ 수집[c; x, i]) ∧ 철회[k; y, d]
+  act: ∃ g h. (파기[g; x, i] ∨ (조치(g) ∧ 행위자(g,x) ∧ 등(g))) ∧ 필요(g,k) ∧ 지체없이(k,g) ∧ A36.P3.unrecoverable(h,i) ∧ 수단(h,g)
+  exempt: A37.P2.grounds(x,y,i,k)
+  note: 제75조제2항제23호 sanctions not destroying the data in breach of this paragraph.
+
+relation crossException A37.P2.grounds -> A37.P3 @A37.P3
+  encoded: A37.P3.exempt
+  note: the proviso of 제3항 points to the grounds of 제2항 각 호.
+
+norm A37.P4 obligation @A37.P4
+  vars: x y k
+  subject: 개인정보처리자(x)
+  cond: (∃ i q. 정보주체(y,i) ∧ 요구[q; y, _, x] ∧ 거절[k; x, q] ∧ A37.P2.grounds(x,y,i,q))
+        ∨ (∃ i d e. 정보주체(y,i) ∧ 처리[e; x, i] ∧ 동의[d; y, e] ∧ 철회[k; y, d] ∧ A37.P2.grounds(x,y,i,k)
+           ∧ ¬ ∃ g. (파기(g) ∨ 조치(g)) ∧ 행위자(g,x) ∧ 따름(g,k))
+  act: ∃ n s. 사유(s) ∧ 관한(s,k) ∧ 알림[n; x, s, y] ∧ 지체없이(k,n)
+  reading: k is the refusal (제2항 단서) or the withdrawal that x did not act on (제3항 단서).
+  note: 제75조제3항제10호 sanctions the failure to notify under this paragraph.
+
+norm A37.P5 obligation @A37.P5
+  vars: x i g
+  subject: 개인정보처리자(x)
+  cond: 개인정보(i) ∧ ∃ y q e. 정보주체(y,i) ∧ 요구(q) ∧ 행위자(q,y) ∧ 처리[e; _, i] ∧ 정지[g; _, e] ∧ 따름(g,q)
+  act: ∃ h. (파기[h; x, i] ∨ (조치(h) ∧ 행위자(h,x) ∧ 등(h))) ∧ 필요(h,g) ∧ 지체없이(g,h)
+  note: 제75조제2항제23호 sanctions not destroying the data in breach of this paragraph.
+  question: 제5항 asks for destruction of data whose processing was stopped, while 제2항 only stops processing; does "파기 등" leave room for keeping the data stopped but stored?
+
+# ---------------------------------------------------------------- 제37조의2 (자동화된 결정에 대한 정보주체의 권리 등)
+def 자동화된결정(k) @A37_2.P1
+  : 결정함(k) ∧ ¬ 자동적처분(k)
+      ∧ ∃ s e i. 시스템(s) ∧ (완전자동화(s) ∨ ∃ t. 인공지능기술(t) ∧ 수단(s,t)) ∧ 개인정보(i) ∧ 처리[e; s, i] ∧ 따름(k,e)
+  reading: "(인공지능기술을 적용한 시스템을 포함한다)" is read literally: a system using AI technology counts even if a person takes part.
+  question: is the parenthesis only a clarification (AI systems count when fully automated)? Then the second disjunct should also require «완전자동화».
+
+norm A37_2.P1 right @A37_2.P1
+  vars: y x k
+  subject: ∃ i. 정보주체(y,i)
+  cond: 개인정보처리자(x) ∧ 자동화된결정(k) ∧ 행위자(k,x)
+        ∧ (∃ e i. 정보주체(y,i) ∧ 처리[e; _, i] ∧ 따름(k,e))
+        ∧ ∃ v h. (권리(v) ∨ 의무(v)) ∧ 귀속(v,y) ∧ 영향[h; k, v] ∧ 중대한(h)
+  act: ∃ g. 거부[g; y, k, x]
+  exempt: ∃ r. (§A15.P1.I1(r) ∨ §A15.P1.I2(r) ∨ §A15.P1.I4(r)) ∧ 근거(k,r)
+  note: The controller's side is A37_2.P3.
+
+relation crossException A37_2.P1 -> L011357.A15.P1.I1, L011357.A15.P1.I2, L011357.A15.P1.I4 @A37_2.P1
+  encoded: A37_2.P1.exempt
+  note: the proviso ("다만, 자동화된 결정이 제15조제1항제1호ㆍ제2호 및 제4호에 따라 이루어지는 경우에는 그러하지 아니하다").
+
+norm A37_2.P2 right @A37_2.P2
+  vars: y x k
+  subject: ∃ i. 정보주체(y,i)
+  cond: 개인정보처리자(x) ∧ 자동화된결정(k) ∧ 행위자(k,x) ∧ ∃ e i. 정보주체(y,i) ∧ 처리[e; _, i] ∧ 따름(k,e)
+  act: ∃ q a. (설명(a) ∨ 등(a)) ∧ 대한(a,k) ∧ 요구[q; y, a, x]
+
+norm A37_2.P3 obligation @A37_2.P3
+  vars: x y k q
+  subject: 개인정보처리자(x)
+  cond: 자동화된결정(k) ∧ 행위자(k,x) ∧ (∃ i. 정보주체(y,i))
+        ∧ (거부[q; y, k, x] ∨ ∃ a. (설명(a) ∨ 등(a)) ∧ 대한(a,k) ∧ 요구[q; y, a, x])
+  act: (¬ ∃ a. 적용[a; x, k]) ∨ ∃ g h. (재처리(g) ∨ 설명(g) ∨ 등(g)) ∧ 행위자(g,x) ∧ 대상(g,k) ∧ 인적개입(h) ∧ 수단(g,h) ∧ 필요(g,q)
+  exempt: ∃ s. 사유(s) ∧ 정당한(s) ∧ 관한(s,q)
+  reading: "인적 개입에 의한" qualifies both 재처리 and 설명.
+  note: 제75조제2항제24호 sanctions not complying with the request without a justified reason.
+
+norm A37_2.P4 obligation @A37_2.P4
+  vars: x
+  subject: 개인정보처리자(x)
+  cond: ∃ k. 자동화된결정(k) ∧ 행위자(k,x)
+  act: ∀ m. (((기준(m) ∨ 절차(m)) ∧ ∃ k. 자동화된결정(k) ∧ 행위자(k,x) ∧ 귀속(m,k))
+            ∨ ((방법(m) ∨ 등(m)) ∧ ∃ e i. 개인정보(i) ∧ 처리[e; x, i] ∧ 귀속(m,e)))
+          → ∃ p c. 공개[p; x, m] ∧ 확인(c) ∧ 대상(c,m) ∧ 쉽게(c,m) ∧ 위함(p,c)
+  reading: "개인정보가 처리되는 방식" is written with the vocabulary word «방법» (method, manner).
+
+# ---------------------------------------------------------------- 제38조 (권리행사의 방법 및 절차)
+def 열람등요구(q) @A38.P1
+  : 요구(q) ∧ ∃ a r. 대상(q,a)
+      ∧ ((열람(a) ∧ §A35(r)) ∨ (전송(a) ∧ §A35_2(r)) ∨ ((정정(a) ∨ 삭제(a)) ∧ §A36(r))
+         ∨ ((정지(a) ∨ 철회(a)) ∧ §A37(r)) ∨ ((거부(a) ∨ 설명(a) ∨ 등(a)) ∧ §A37_2(r)))
+      ∧ 근거(q,r)
+  reading: "(이하 "열람등요구"라 한다)" — the withdrawal of consent (제37조) and the refusal of an automated decision (제37조의2) count as requests because the Act groups them so.
+
+norm A38.P1 permission @A38.P1
+  vars: y q
+  subject: ∃ i. 정보주체(y,i)
+  cond: 열람등요구(q) ∧ ∃ i. 정보주체(y,i) ∧ 관한(q,i)
+  act: ∃ z d. 대리인(z,y) ∧ 행위자(q,z) ∧ (문서(d) ∨ 등(d)) ∧ 수단(q,d) ∧ 열람등요구방법(q)
+
+norm A38.P2 right @A38.P2
+  vars: z c
+  subject: 법정대리인(z,c) ∧ 아동(c) ∧ 만14세미만(c)
+  act: ∃ q i x. 열람등요구(q) ∧ 행위자(q,z) ∧ 개인정보(i) ∧ 정보주체(c,i) ∧ 관한(q,i) ∧ 개인정보처리자(x) ∧ 상대방(q,x)
+
+norm A38.P3.fee permission @A38.P3
+  vars: x z q
+  subject: 개인정보처리자(x)
+  cond: 열람등요구(q) ∧ 행위자(q,z) ∧ 상대방(q,x)
+  act: ∃ c f. 수수료(f) ∧ 청구함[c; x, f, z] ∧ 수수료기준(c)
+
+norm A38.P3.postage permission @A38.P3
+  vars: x z q
+  subject: 개인정보처리자(x)
+  cond: 열람등요구(q) ∧ 행위자(q,z) ∧ 상대방(q,x) ∧ ∃ s m h. 사본(s) ∧ 우송[m; x, s, z] ∧ 요구[h; z, m, x]
+  act: ∃ c f. 우송료(f) ∧ 청구함[c; x, f, z] ∧ 수수료기준(c)
+  reading: "(사본의 우송을 청구하는 경우에 한한다)" limits the postage only, not the fee.
+
+norm A38.P3.transfer permission @A38.P3
+  vars: x z q
+  subject: 개인정보처리자(x)
+  cond: 열람등요구(q) ∧ 행위자(q,z) ∧ 상대방(q,x) ∧ ∃ a r. 전송(a) ∧ 대상(q,a) ∧ §A35_2.P2(r) ∧ 근거(q,r)
+  act: ∃ c f g s a. 수수료(f) ∧ 산정[c; x, f] ∧ 설비(s) ∧ 전송(a) ∧ 대상(q,a) ∧ 필요(s,a) ∧ 고려[g; x, s] ∧ 따름(c,g)
+  note: the proviso widens what the fee may reflect for requests under 제35조의2제2항; it excepts nothing from the main sentence, so no relation is recorded.
+
+norm A38.P4.publish obligation @A38.P4
+  vars: x
+  subject: 개인정보처리자(x)
+  act: ∃ m c g p. 방법(m) ∧ 절차(c) ∧ 구체적(m) ∧ 구체적(c)
+       ∧ (∃ q. 열람등요구(q) ∧ 상대방(q,x) ∧ 관한(m,q) ∧ 관한(c,q))
+       ∧ 마련[g; x, m] ∧ 대상(g,c) ∧ 공개[p; x, m] ∧ 대상(p,c)
+       ∧ ∃ y i h. 정보주체(y,i) ∧ 알게됨[h; y, m] ∧ 위함(p,h)
+  reading: the method and procedure are written as concerning requests to x (`관한(m,q)`); the formula needs one such request to exist, a simplification of "열람등요구를 할 수 있는".
+
+norm A38.P4.notHarder obligation @A38.P4
+  vars: x
+  subject: 개인정보처리자(x)
+  act: ∀ m n i. ((방법(m) ∨ 절차(m)) ∧ 귀속(m,x) ∧ (∃ q. 열람등요구(q) ∧ 관한(q,i) ∧ 관한(m,q))
+               ∧ (방법(n) ∨ 절차(n)) ∧ ∃ c. 수집[c; x, i] ∧ 귀속(n,c))
+          → ¬ 더어려움(m,n)
+
+norm A38.P5 obligation @A38.P5
+  vars: x
+  subject: 개인정보처리자(x)
+  act: ∃ c g h. 절차(c) ∧ 마련[g; x, c] ∧ 안내[h; x, c]
+       ∧ ∀ k. ((거절(k) ∨ 조치(k)) ∧ 행위자(k,x) ∧ ∃ q. 열람등요구(q) ∧ 대한(k,q))
+         → ∃ o. 이의제기(o) ∧ 대한(o,k) ∧ 위함(c,o) ∧ 필요(c,o)
+  reading: "불복이 있는 경우" is folded into the objection o; the procedure must be available for every refusal or other measure on a request.
+
+# ---------------------------------------------------------------- 제39조 (손해배상책임)
+norm A39.P1 right @A39.P1
+  vars: y x a
+  subject: ∃ i. 정보주체(y,i)
+  cond: 개인정보처리자(x) ∧ 위반[a; x] ∧ (∃ l. 이법(l) ∧ 대상(a,l)) ∧ ∃ h. 손해(h) ∧ 귀속(h,y) ∧ 원인(h,a)
+  act: ∃ c h m. 손해(h) ∧ 귀속(h,y) ∧ 원인(h,a) ∧ 손해배상(m,h) ∧ 청구함[c; y, m, x]
+
+consequence A39.P1.damages damages @A39.P1
+  for: all-duties
+  note: "이 법을 위반한 행위로 손해를 입으면" — every duty or prohibition of the Act; fault is presumed (A39.P1.burden).
+
+norm A39.P1.burden presumption @A39.P1
+  vars: x a
+  subject: 개인정보처리자(x)
+  cond: 위반[a; x] ∧ (∃ l. 이법(l) ∧ 대상(a,l)) ∧ ∃ y c i. 정보주체(y,i) ∧ 청구함[c; y, _, x] ∧ 근거(c,a)
+  act: 고의(x,a) ∨ 과실(x,a)
+  exempt: ¬ 고의(x,a) ∧ ¬ 과실(x,a) ∧ ∃ p. 증명[p; x, a]
+  reading: "고의 또는 과실이 없음을 입증하지 아니하면 책임을 면할 수 없다" — fault is presumed; it falls away when x proves (`증명[p; x, a]`) that there was none.
+
+norm A39.P3 power @A39.P3
+  vars: c x y g h
+  subject: 법원(c)
+  cond: 개인정보처리자(x) ∧ (∃ i e. (개인정보(i) ∧ 유출등(g) ∧ 대상(g,i)) ∧ 정보주체(y,i) ∧ 처리[e; x, i]) ∧ (고의(x,g) ∨ 중과실(x,g))
+        ∧ 손해(h) ∧ 귀속(h,y) ∧ 원인(h,g)
+  act: ∃ d m. 손해배상(m,h) ∧ 정함[d; c, m] ∧ 손해액5배이내(m,h)
+  reading: x's intent or gross negligence is taken on the leak event g ("고의 또는 중대한 과실로 인하여 … 유출등이 된").
+
+norm A39.P3.burden presumption @A39.P3
+  vars: x g
+  subject: 개인정보처리자(x)
+  cond: ∃ i y h e. (개인정보(i) ∧ 유출등(g) ∧ 대상(g,i)) ∧ 정보주체(y,i) ∧ 처리[e; x, i] ∧ 손해(h) ∧ 귀속(h,y) ∧ 원인(h,g)
+  act: 고의(x,g) ∨ 중과실(x,g)
+  exempt: ¬ 고의(x,g) ∧ ¬ 중과실(x,g) ∧ ∃ p. 증명[p; x, g]
+
+relation exclusion A39.P3.burden -> A39.P3 @A39.P3
+  encoded: A39.P3.burden.exempt
+  note: the proviso ("고의 또는 중대한 과실이 없음을 증명한 경우에는 그러하지 아니하다") is read as a reversed burden: the fault in A39.P3.cond is presumed by A39.P3.burden and rebutted by proof.
+
+norm A39.P4 obligation @A39.P4
+  vars: c d x
+  subject: 법원(c)
+  cond: 개인정보처리자(x) ∧ ∃ m h r. 손해배상(m,h) ∧ 정함[d; c, m, x] ∧ §A39.P3(r) ∧ 근거(d,r)
+  act: ∀ f. (A39.P4.I1(f,x) ∨ A39.P4.I2(f,x) ∨ A39.P4.I3(f,x) ∨ A39.P4.I4(f,x)
+            ∨ A39.P4.I5(f,x) ∨ A39.P4.I6(f,x) ∨ A39.P4.I7(f,x) ∨ A39.P4.I8(f,x))
+          → ∃ g. 고려[g; c, f] ∧ 따름(d,g)
+
+def A39.P4.I1(f x) @A39.P4.I1
+  : (∃ a. 위반[a; x] ∧ 고의(x,a) ∧ 정도(f,a)) ∨ (∃ k h. 인식[k; x, h] ∧ 손해(h) ∧ 우려(h) ∧ 정도(f,k))
+
+def A39.P4.I2(f x) @A39.P4.I2
+  : 규모(f) ∧ ∃ a h. 위반[a; x] ∧ 피해(h) ∧ 원인(h,a) ∧ 귀속(f,h)
+
+def A39.P4.I3(f x) @A39.P4.I3
+  : 경제적이익(f) ∧ ∃ a g. 위반[a; x] ∧ 취득[g; x, f] ∧ 원인(g,a)
+  reading: "위법행위" (제3호) and "위반행위" (제2호, 제4호, 제5호) are read as the same act.
+
+def A39.P4.I4(f x) @A39.P4.I4
+  : (벌금(f) ∨ 과징금(f)) ∧ ∃ a. 위반[a; x] ∧ 원인(f,a)
+
+def A39.P4.I5(f x) @A39.P4.I5
+  : ∃ a. 위반[a; x] ∧ (기간(f) ∨ 횟수(f) ∨ 등(f)) ∧ 귀속(f,a)
+
+def A39.P4.I6(f x) @A39.P4.I6
+  : 재산상태(f) ∧ 귀속(f,x)
+
+def A39.P4.I7(f x) @A39.P4.I7
+  : ∃ i l h g. 개인정보(i) ∧ (분실[l; _, i] ∨ 도난[l; _, i] ∨ 유출[l; _, i]) ∧ 회수[h; x, i] ∧ 선행(l,h) ∧ 노력[g; x, _] ∧ 위함(g,h) ∧ 정도(f,g)
+
+def A39.P4.I8(f x) @A39.P4.I8
+  : ∃ y i h k g. 정보주체(y,i) ∧ 피해(h) ∧ 귀속(h,y) ∧ 구제[k; _, h, y] ∧ 노력[g; x, _] ∧ 위함(g,k) ∧ 정도(f,g)
+
+# ---------------------------------------------------------------- 제39조의2 (법정손해배상의 청구)
+norm A39_2.P1 right @A39_2.P1
+  vars: y x g
+  subject: ∃ i. 정보주체(y,i) ∧ (개인정보(i) ∧ 유출등(g) ∧ 대상(g,i))
+  cond: 개인정보처리자(x) ∧ (∃ i e. (개인정보(i) ∧ 유출등(g) ∧ 대상(g,i)) ∧ 처리[e; x, i]) ∧ (고의(x,g) ∨ 과실(x,g))
+  act: ∃ c m h. 손해(h) ∧ 귀속(h,y) ∧ 원인(h,g) ∧ 손해배상(m,h) ∧ 삼백만원이하(m) ∧ 상당한(m,h) ∧ 청구함[c; y, m, x]
+  reading: "300만원 이하의 범위에서 상당한 금액을 손해액으로 하여" — the claimed amount m stands for the damage h; the claimant need not prove the amount (제2항 lets the court find it).
+
+relation notwithstanding A39_2.P1 -> A39.P1 @A39_2.P1
+  encoded: record
+  note: "제39조제1항에도 불구하고" — an alternative claim that does not need proof of a breach or of the amount of damage; both claims stand side by side (제3항 lets the claimant switch).
+
+consequence A39_2.P1.damages damages @A39_2.P1
+  for: all-duties
+  note: statutory damages: the trigger is a leak (유출등) caused by intent or negligence, not the breach of a named duty; listed against all duties because a leak is in practice a breach of a safety duty.
+
+norm A39_2.P1.burden presumption @A39_2.P1
+  vars: x g
+  subject: 개인정보처리자(x)
+  cond: (∃ i e. (개인정보(i) ∧ 유출등(g) ∧ 대상(g,i)) ∧ 처리[e; x, i]) ∧ ∃ y c r. 청구함[c; y, _, x] ∧ §A39_2.P1(r) ∧ 근거(c,r)
+  act: 고의(x,g) ∨ 과실(x,g)
+  exempt: ¬ 고의(x,g) ∧ ¬ 과실(x,g) ∧ ∃ p. 증명[p; x, g]
+
+norm A39_2.P2 power @A39_2.P2
+  vars: c q
+  subject: 법원(c)
+  cond: 청구함(q) ∧ ∃ r. §A39_2.P1(r) ∧ 근거(q,r)
+  act: ∃ d m s b t e k1 k2. 손해액(m) ∧ 인정[d; c, m] ∧ 삼백만원이하(m) ∧ 상당한(m,q)
+       ∧ 취지(s) ∧ 변론(b) ∧ 귀속(s,b) ∧ 결과(t) ∧ 증거조사(e) ∧ 결과물(t,e)
+       ∧ 고려[k1; c, s] ∧ 고려[k2; c, t] ∧ 따름(d,k1) ∧ 따름(d,k2)
+
+norm A39_2.P3 right @A39_2.P3
+  vars: y c
+  subject: ∃ i. 정보주체(y,i)
+  cond: 청구함[c; y] ∧ ∃ r m h. §A39(r) ∧ 근거(c,r) ∧ 손해배상(m,h) ∧ 대상(c,m)
+  act: ∃ k d r2 b s n. 변경[k; y, c] ∧ 청구함(d) ∧ 결과물(d,k) ∧ §A39_2.P1(r2) ∧ 근거(d,r2)
+       ∧ 변론(b) ∧ 사실심(s) ∧ 귀속(b,s) ∧ 종결(n) ∧ 대상(n,b) ∧ 선행(k,n)
