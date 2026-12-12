@@ -3,13 +3,16 @@ import { extname, resolve, sep } from "node:path";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import type { Connect, Plugin } from "vite";
 import { defineConfig } from "vitest/config";
+import { dataStamp } from "./scripts/data-stamp.mjs";
+
+const dataDir = resolve(process.env.LAWLEAN_DATA_DIR ?? "fixtures/export");
 
 /**
  * Dev and preview only: serves an export tree at /lawlean-data/ (the default data URL, a sibling of the site).
  * LAWLEAN_DATA_DIR points it at real data; the default is the fixtures. Nothing is copied into the build.
  */
 function localData(): Plugin {
-  const dir = resolve(process.env.LAWLEAN_DATA_DIR ?? "fixtures/export");
+  const dir = dataDir;
   const serve: Connect.NextHandleFunction = (req, res) => {
     const path = decodeURIComponent((req.url ?? "/").split("?")[0]!);
     const file = resolve(dir, "." + path);
@@ -53,7 +56,7 @@ function csp(): Plugin {
 export default defineConfig({
   // Relative by default, so the site works under any path; BASE_PATH overrides.
   base: process.env.BASE_PATH ?? "./",
-  define: { __NO_WASM__: JSON.stringify(gui) },
+  define: { __NO_WASM__: JSON.stringify(gui), __DATA_STAMP__: JSON.stringify(dataStamp(dataDir)) },
   build: { outDir: gui ? "dist-gui" : "dist" },
   plugins: [svelte(), localData(), csp()],
   test: { include: ["test/**/*.test.ts"] },

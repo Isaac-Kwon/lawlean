@@ -3,6 +3,7 @@
   import { DataSourceError } from "./data/contract";
   import { createSource } from "./data/source";
   import { i18n, setLang, t } from "./lib/i18n.svelte";
+  import DataVersion from "./lib/DataVersion.svelte";
   import LineageDialog from "./lib/LineageDialog.svelte";
   import { router, searchHref } from "./lib/router.svelte";
   import { applyTheme, savedTheme, THEMES, type Theme } from "./lib/theme";
@@ -53,6 +54,13 @@
 </script>
 
 <svelte:window onkeydown={slash} />
+
+<!-- On every page and above the header; it cannot be dismissed. The sign and the words carry it, not the colour. -->
+<div class="disclaimer" role="note" data-testid="disclaimer">
+  <span class="sign" aria-hidden="true">!</span>
+  <p>{t("This analysis is not complete. This material does not replace legal interpretation.")}</p>
+  {#if hasData}<DataVersion {source} />{/if}
+</div>
 
 <header>
   {#if source.canRun}
@@ -119,6 +127,17 @@
 <LineageDialog />
 
 <style>
+  .disclaimer {
+    flex: none; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--sp-1) var(--sp-2);
+    padding: 6px var(--sp-3);
+    background: var(--mark); color: var(--text); border-bottom: 2px solid var(--warn); font-weight: 700;
+    text-align: center; word-break: keep-all; overflow-wrap: anywhere;
+  }
+  .disclaimer p { margin: 0; line-height: 1.45; flex: 0 1 auto; max-width: calc(100% - 2.5em); }
+  .sign {
+    flex: none; display: grid; place-items: center; width: 1.4em; height: 1.4em; line-height: 1;
+    border: 2px solid var(--text); border-radius: var(--radius);
+  }
   header {
     display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-4);
     padding: 0 var(--sp-4); min-height: 44px; background: var(--bar); color: var(--bar-text);
@@ -139,7 +158,7 @@
   form { flex: 1; display: flex; justify-content: flex-end; min-width: 12rem; }
   form input { width: min(100%, 26rem); }
   select { font-size: var(--fs-sm); }
-  main { flex: 1; min-height: 0; overflow: auto; }
+  main { position: relative; flex: 1; min-height: 0; overflow: auto; }
   @media (max-width: 640px) {
     header { padding: var(--sp-1) var(--sp-3); }
     nav { order: 2; width: 100%; }
