@@ -12,7 +12,9 @@ from .q2data import Answers, Corpus, Lean, art
 from .stagerun import write_jsonl, write_text
 from .runio import ROOT
 
-RE_WORD = re.compile(r"[가-힣]{2,}")
+# names only the instruction example (개인정보 보호법 제34조) has a reason to use: in a law without them they were
+# carried over, even when their parts are grounded
+EXAMPLE_ONLY = {"개인정보처리자", "정보주체", "통지불능사유", "통지갈음조치", "유출항목", "유출등", "지체없이"}
 
 
 @lru_cache(maxsize=None)
@@ -75,6 +77,7 @@ def run(sr, ans: Answers, corpus: Corpus, lean: Lean) -> dict:
         return Sources([t["term"] + " " + (t.get("definition_text") or "") for t in corpus.law_terms.get(law, [])])
 
     rows, st, prompt_use = [], Counter(), defaultdict(Counter)
+    carried: set[str] = set()
     for status, table in (("accepted", ans.accepted), ("rejected", ans.rejected)):
         for key, e in sorted(table.items()):
             law = key.split(".")[0]
@@ -100,6 +103,8 @@ def run(sr, ans: Answers, corpus: Corpus, lean: Lean) -> dict:
             for w in words & prompt:
                 if norm(w) not in law_src(law).flat:
                     prompt_use[w][status] += 1
+                    if w in EXAMPLE_ONLY:
+                        carried.add(key)
 
     freq = Counter((r["term"]) for r in {(r["key"], r["term"]): r for r in rows}.values())
     for r in rows:
@@ -125,11 +130,12 @@ def run(sr, ans: Answers, corpus: Corpus, lean: Lean) -> dict:
         rerun[k].append("rejected")
     for k in ans.unanswered:
         rerun[k].append("unanswered")
+    for k in sorted(carried & set(ans.accepted)):
+        rerun[k].append("prompt_word")
     for r in acc:
         if r["where"] != "not_in_law":
             continue
-        why = ("prompt_word" if r["origin"] == "prompt_example"
-               else "actor_not_in_law" if r["actor"] else "subject_not_in_law" if r["field"] == "subject" else "")
+        why = ("actor_not_in_law" if r["actor"] else "subject_not_in_law" if r["field"] == "subject" else "")
         if why and why not in rerun[r["key"]]:
             rerun[r["key"]].append(why)
     write_text(sr.output("b41_rerun.tsv", "analysis"),
