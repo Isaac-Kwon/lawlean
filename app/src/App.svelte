@@ -59,7 +59,7 @@
     <button type="button" aria-label={t("Back")} onclick={() => history.back()}>←</button>
     <button type="button" aria-label={t("Forward")} onclick={() => history.forward()}>→</button>
   {/if}
-  <a class="brand" href="#/">Lawlean</a>
+  <a class="brand" href="#/"><img src={`${import.meta.env.BASE_URL}lawlean-mark-dark.svg`} alt="" width="24" height="24" />Lawlean</a>
   <nav>
     <a href="#/" aria-current={router.route.view === "home" ? "page" : undefined}>{t("Laws")}</a>
     <a href="#/words" aria-current={router.route.view === "words" ? "page" : undefined}>{t("Words")}</a>
@@ -128,7 +128,8 @@
   header input::placeholder { color: color-mix(in srgb, var(--bar-text) 75%, transparent); }
   header :focus-visible { outline-color: var(--bar-text); }
   option { background: var(--bg); color: var(--text); }
-  .brand { font-weight: 700; font-size: var(--fs-lg); }
+  .brand { display: inline-flex; align-items: center; gap: var(--sp-2); font-weight: 700; font-size: var(--fs-lg); }
+  .brand img { display: block; height: 1.5em; width: auto; }
   nav { display: flex; align-self: stretch; overflow-x: auto; }
   nav a { display: flex; align-items: center; padding: 0 var(--sp-3); border-bottom: 2px solid transparent; white-space: nowrap; min-height: 36px; }
   nav a:hover { text-decoration: none; border-bottom-color: color-mix(in srgb, var(--bar-text) 40%, transparent); }
