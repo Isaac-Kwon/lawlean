@@ -1,0 +1,1 @@
+{"key": "L000167.A4", "law": "L000167", "ok": true, "answer": {"vocab": [{"name": "측정망설치계획", "arity": 1, "kind": "prim"}], "norms": [{"slot": "N1", "kind": "obligation", "vars": ["x", "p"], "subject": "기후에너지환경부장관(x)", "cond": "측정망설치계획(p)", "act": "∀ y. 교육감(y) → ∃ e. 고시(e) ∧ 행위자(e,x) ∧ 상대방(e,y) ∧ 대상(e,p)", "tgt": "측정망 설치계획", "obj": "측정망"}]}}
