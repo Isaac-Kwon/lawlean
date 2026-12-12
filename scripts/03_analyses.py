@@ -35,6 +35,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from lawlean.platform import log  # noqa: E402
+from lawlean.quality import dates  # noqa: E402
 
 OPEN_TEXTURE = ["정당한 사유", "정당한 이유", "부득이한", "상당한", "현저히", "현저한", "적절한", "합리적",
                 "필요한 경우", "필요하다고 인정", "공익", "중대한", "선량한 풍속", "사회질서", "신의",
@@ -66,6 +67,7 @@ def main() -> None:
     ad.mkdir(exist_ok=True)
 
     laws = {l["uid"]: l for l in map(json.loads, (out / "laws.jsonl").open(encoding="utf-8"))}
+    ld = dates.LawDates.for_run(out, laws.values())
     title = lambda u: laws.get(u.split(".")[0], {}).get("title", "?")  # noqa: E731
 
     # --- 단위 정보 (삭제 여부, 조 제목, 의무 문구, 불확정 개념) ---
@@ -177,7 +179,7 @@ def main() -> None:
     pilots.sort(key=lambda r: (r[3], -r[4]))
     stats["pilot_candidates"] = write_csv(ad / "pilot_candidates.csv",
                                           ["law", "title", "articles", "out_refs_to_other_laws", "in_refs", "mutatis"], pilots[:200])
-    pend = [[u, l["title"], l["effective"], l["promulgated"]] for u, l in laws.items() if l["effective"] > args.today]
+    pend = [[u, l["title"], ld.effective(u), ld.promulgated(u)] for u, l in laws.items() if ld.effective(u) > args.today]
     stats["pending_changes"] = write_csv(ad / "pending_changes.csv", ["law", "title", "effective", "promulgated"], sorted(pend, key=lambda r: r[2]))
 
     md = ["# 규칙 기반 분석 요약", "", f"기준일 {args.today}, 법령 {len(laws)}건", ""]

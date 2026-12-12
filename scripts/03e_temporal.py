@@ -39,6 +39,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from lawlean.platform import log  # noqa: E402
 from lawlean.corpus.history import History  # noqa: E402
 from lawlean.corpus.ids import make_uid, normalize_title  # noqa: E402
+from lawlean.quality import dates  # noqa: E402
 
 
 def walk(doc_uid: str, node: dict, parts=None):
@@ -233,7 +234,13 @@ def main() -> None:
     log.setup(args)
     laws = {l["uid"]: l for l in map(json.loads, (args.out / "laws.jsonl").open(encoding="utf-8"))}
     log.say(1, "git 이력 색인 …")
-    hist = History(args.history_git, args.out / "history_log.txt")
+    hist, note = dates.open_history(args.history_git, args.out / "history_log.txt")
+    if hist is None:
+        od = args.out / "temporal"
+        od.mkdir(exist_ok=True)
+        (od / "history_unavailable.txt").write_text(note + "\n", encoding="utf-8")
+        print(f"{note} — {args.cmd} not run", file=sys.stderr)
+        return
     try:
         {"drift": drift, "snapshot": snapshot, "diff": diff}[args.cmd](args, laws, hist)
     finally:

@@ -50,6 +50,7 @@ from lawlean.platform import log  # noqa: E402
 from lawlean.graph.order import dependency_order  # noqa: E402
 from lawlean.corpus.ids import law_uid, make_uid, normalize_title  # noqa: E402
 from lawlean.graph.refs import Ctx, iter_definitions, iter_refs  # noqa: E402
+from lawlean.quality import dates  # noqa: E402
 
 DELEG_TO_SUFFIX = {"대통령령": "시행령"}
 RE_DELEG_TERM = re.compile(r"^(?:대통령령|총리령|[가-힣]{1,15}부령|[가-힣]{1,20}규칙|조례)(?:으로|로)\s*정")
@@ -104,16 +105,17 @@ def main() -> None:
 
     laws = load_laws(out)
     by_uid = {l["uid"]: l for l in laws}
+    ld = dates.LawDates.for_run(out, laws)
     # 같은 정규화 이름을 여러 법령이 공유하면 (예: 1973년 폐지법률 vs 현행 법률) 최신 공포 + 조문 많은 쪽
     name_index: dict[str, str] = {"헌법": "", "대한민국헌법": ""}
     rank: dict[str, tuple] = {}
     collisions: dict[str, list[str]] = defaultdict(list)
-    for l in sorted(laws, key=lambda x: (x["status"] == "시행", x["promulgated"], x["n_articles"])):
+    for l in sorted(laws, key=lambda x: (x["status"] == "시행", ld.promulgated(x["uid"]), x["n_articles"])):
         for nm in {l["title_norm"], normalize_title(l.get("original_title") or l["title"])}:
             if nm in rank:
                 collisions[nm].append(l["uid"])
             name_index[nm] = l["law_id"]
-            rank[nm] = (l["promulgated"],)
+            rank[nm] = (ld.promulgated(l["uid"]),)
     for l in laws:
         if l["kind"] == "헌법":
             name_index["헌법"] = name_index["대한민국헌법"] = l["law_id"]

@@ -40,6 +40,7 @@ from lawlean.platform import log  # noqa: E402
 
 from lawlean.corpus.ids import label_ko, law_uid, make_uid, normalize_title  # noqa: E402
 from lawlean.corpus.parse import parse_file  # noqa: E402
+from lawlean.quality import dates  # noqa: E402
 
 SUFFIXES = (" 시행령", " 시행규칙")
 
@@ -144,8 +145,7 @@ def main() -> None:
                 "original_title": meta.get("원본제목"),
                 "kind": meta.get("법령구분"),
                 "ministries": meta.get("소관부처") or [],
-                "promulgated": str(meta.get("공포일자", "")),
-                "effective": str(meta.get("시행일자", "")),
+                **dates.meta_dates(meta),
                 "status": meta.get("상태"),
                 "file": str(f.relative_to(args.repo)),
                 "dir": d.name,

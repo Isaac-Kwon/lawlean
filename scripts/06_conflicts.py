@@ -28,6 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from lawlean.platform import log  # noqa: E402
+from lawlean.quality import dates  # noqa: E402
 
 TIER = {"헌법": 0, "법률": 1, "대통령령": 2, "총리령": 3, "부령": 3, "대법원규칙": 3, "국회규칙": 3,
         "헌법재판소규칙": 3, "중앙선거관리위원회규칙": 3, "감사원규칙": 3}
@@ -51,6 +52,7 @@ def art_of(uid: str) -> str:
 def collect(args) -> None:
     out = args.out
     laws = {l["uid"]: l for l in map(json.loads, (out / "laws.jsonl").open(encoding="utf-8"))}
+    ld = dates.LawDates.for_run(out, laws.values())
     cands: list[dict] = []
 
     def add(kind: str, a: str, b: str, why: str, **extra) -> None:
@@ -120,6 +122,7 @@ def collect(args) -> None:
             res, winner, note = "needs_interpretation", None, ""
             ta, tb = tier_of(A), tier_of(B)
             aa, bb = art_of(c["a"]), art_of(c["b"])
+            pa, pb = ld.promulgated(c["a"]), ld.promulgated(c["b"])
             if c["kind"] in ("amendment_drift",):
                 res, note = "not_a_norm_conflict", "참조 정비 누락: 해소 규칙 대상 아님 (개정 필요)"
             elif A and B and ta != tb:
@@ -135,12 +138,12 @@ def collect(args) -> None:
                     "특별법" in B.get("title", "") or "특례" in B.get("title", "")):
                 sp = c["a"] if ("특별법" in A.get("title", "") or "특례" in A.get("title", "")) else c["b"]
                 res, winner, note = "specialis", sp, "제목 기준 특별법 추정 (확인 필요)"
-            elif A and B and A["uid"] != B["uid"] and A.get("promulgated") and B.get("promulgated") and A["promulgated"] != B["promulgated"]:
-                res, winner, note = "posterior", (c["a"] if A["promulgated"] > B["promulgated"] else c["b"]), \
+            elif A and B and A["uid"] != B["uid"] and pa and pb and pa != pb:
+                res, winner, note = "posterior", (c["a"] if pa > pb else c["b"]), \
                     "같은 위계 → 신법 우선 (특별법 관계가 아니라는 전제)"
             c.update({"rule_resolution": res, "rule_winner": winner, "rule_note": note,
                       "a_law": A.get("title"), "b_law": B.get("title"), "a_tier": ta, "b_tier": tb,
-                      "a_promulgated": A.get("promulgated"), "b_promulgated": B.get("promulgated"),
+                      "a_promulgated": pa or None, "b_promulgated": pb or None,
                       "a_text": c.get("a_text") or texts.get(aa, "")[:600], "b_text": c.get("b_text") or texts.get(bb, "")[:600],
                       "precedents": sorted(set(cites.get(aa, []) + cites.get(bb, [])))[:20]})
             stats[f"{c['kind']}:{res}"] += 1

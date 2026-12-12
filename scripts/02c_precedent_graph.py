@@ -43,9 +43,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from lawlean.platform import log  # noqa: E402
 
-from lawlean.corpus.history import History  # noqa: E402
 from lawlean.corpus.ids import label_ko, make_uid, normalize_title  # noqa: E402
 from lawlean.corpus.precedent_refs import parse_ref_articles, parse_ref_cases  # noqa: E402
+from lawlean.quality import dates  # noqa: E402
 
 
 def walk(doc_uid: str, node: dict, parts=None):
@@ -84,7 +84,11 @@ def main() -> None:
     gpath = out / "aliases_global.json"
     global_alias = json.loads(gpath.read_text(encoding="utf-8")) if gpath.exists() else {}
     print("git 이력 색인 …", flush=True)
-    hist = History(args.history_git, out / "history_log.txt")
+    hist, no_history = dates.open_history(args.history_git, out / "history_log.txt")
+    if hist is None:
+        print(f"{no_history} — statute references get no version or target (version_note history_unavailable)",
+              file=sys.stderr)
+        hist = dates.NoHistory()
 
     precs = [json.loads(l) for l in (out / "docs_precedent.jsonl").open(encoding="utf-8")]
     if args.limit:
@@ -173,7 +177,7 @@ def main() -> None:
                     # git 이력에 없는 경로: 현행본으로 대신하지 않는다 (그 시점 판본을 알 수 없음 → 표시만)
                     stats["ref_no_history"] += 1
                     e["ambiguous"] = True
-                    e["version_note"] = "no_history"
+                    e["version_note"] = "history_unavailable" if no_history else "no_history"
                     e["version_of"] = by_file[path]["uid"] if path in by_file else None
                     edges_f.write(json.dumps(e, ensure_ascii=False) + "\n")
                     continue
@@ -233,8 +237,9 @@ def main() -> None:
     stats["unresolved_name_kinds"] = len(unresolved_names)
     (out / "unresolved_names_precedent.json").write_text(
         json.dumps(unresolved_names.most_common(), ensure_ascii=False, indent=1), encoding="utf-8")
-    (out / "precedent_graph_report.json").write_text(json.dumps(stats, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(json.dumps(stats, ensure_ascii=False))
+    report = {**stats, **({"history": no_history} if no_history else {})}
+    (out / "precedent_graph_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(json.dumps(report, ensure_ascii=False))
 
 
 if __name__ == "__main__":
