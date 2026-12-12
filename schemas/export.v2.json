@@ -123,7 +123,7 @@
         "n": { "type": "integer", "minimum": 0 },
         "span": { "$ref": "#/$defs/span" },
         "kind": { "$ref": "#/$defs/code" },
-        "modality": { "$ref": "#/$defs/code" },
+        "modality": { "type": "string", "pattern": "^[a-z0-9_]+([+][a-z0-9_]+)*$" },
         "proviso": { "type": "boolean" },
         "conj": { "$ref": "#/$defs/code" },
         "predicate": { "$ref": "#/$defs/span" },

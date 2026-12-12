@@ -1,16 +1,38 @@
 """Lean files of a symbol group (export.md: laws/<sym_group>/lean/), made by lawlean.leangen.emit."""
 from __future__ import annotations
 
+import json
 import os
 from contextlib import contextmanager
 from pathlib import Path
 
 from lawlean.export.serial import json_doc, write_bytes
+from lawlean.lean.symir import Emitter
 from lawlean.leangen.emit import emit_group
 from lawlean.leangen.source import load_units
 
 NAMES = {"lean_pure": "pure.lean", "lean_human": "human.lean", "lean_conversion": "conversion.json",
          "lean_index": "index.json"}
+
+
+def _without_dangling(doc: dict, log) -> dict:
+    """The document without the items that cite a norm or sanction it does not hold (a failed or left-out article).
+
+    The emitter rejects a whole group over one such reference; the sym records themselves keep every item."""
+    kinds = ("norms", "sanctions", "deemings")
+    before = sum(len(doc.get(k) or []) for k in kinds)
+    for _ in range(10):
+        emitter = Emitter(doc, allow_dangling=True, autofix=True)
+        emitter.emit()
+        refs = [f"@{kind}[{ref}]" for kind, ref, _n in emitter.dangling.values()]
+        if not refs:
+            break
+        doc = {**doc, **{k: [x for x in doc.get(k) or []
+                             if not any(r in json.dumps(x, ensure_ascii=False) for r in refs)] for k in kinds}}
+    left = before - sum(len(doc.get(k) or []) for k in kinds)
+    if left:
+        log(f"Lean of {doc['law']}: {left} items citing an absent norm or sanction are left out")
+    return doc
 
 
 @contextmanager
@@ -42,6 +64,8 @@ def generate(docs: dict[str, dict], laws: set[str], enum_dir: Path, autofix: boo
     with _laws_file(enum_dir / "laws.jsonl"):
         for group, doc in sorted(docs.items()):
             try:
+                if autofix:  # model answers; a hand-written document has to be complete
+                    doc = _without_dangling(doc, log)
                 result = emit_group(doc, units, autofix=autofix)
             except (ValueError, KeyError, TypeError) as e:
                 log(f"no Lean for {group}: {type(e).__name__}: {e}")
