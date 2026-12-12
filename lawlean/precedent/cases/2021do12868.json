@@ -1,0 +1,53 @@
+{
+  "id": "2021do12868",
+  "court": "대법원",
+  "case_no": "2021도12868",
+  "decided": "2024-12-12",
+  "source_url": "https://www.law.go.kr/LSW/precInfoP.do?precSeq=599615",
+  "retrieved": "2026-12-12",
+  "law": {
+    "uid": "L011357",
+    "name": "개인정보 보호법",
+    "version_applied_before": "2020-02-04"
+  },
+  "authority": "SUPREME",
+  "articles": [
+    "L011357.A2.I4",
+    "L011357.A2.I5",
+    "L011357.A2.I6",
+    "L011357.A19",
+    "L011357.A71"
+  ],
+  "outcome": {
+    "en": "Appeal dismissed; the acquittal on the primary charge stands.",
+    "ko": "상고 기각. 주위적 공소사실의 무죄 판단 유지."
+  },
+  "quotes": [
+    {
+      "section": "판시사항",
+      "text": "개개의 사건에 대하여 재판사무를 담당하는 수소법원이 ‘개인정보처리자’에서 제외되는지 여부(적극) 및 수소법원이 그 재판권에 기하여 법에서 정해진 방식에 따라 행하는 공권적 통지행위로서 여러 소송서류 등을 송달하는 경우, ‘개인정보처리자’로서 개인정보를 제공한 것인지 여부(소극)"
+    },
+    {
+      "section": "판결요지",
+      "text": "이러한 관련 법령의 문언, 규정 체계 및 ‘행정사무를 처리하는 기관’으로서의 법원과 ‘재판사무를 처리하는 기관’으로서의 법원의 구별 등을 종합하여 보면, 개개의 사건에 대하여 재판사무를 담당하는 법원(수소법원)은 ‘개인정보처리자’에서 제외된다고 보는 것이 타당하다."
+    },
+    {
+      "section": "판결요지",
+      "text": "따라서 재판사무를 담당하는 법원(수소법원)이 그 재판권에 기하여 법에서 정해진 방식에 따라 행하는 공권적 통지행위로서 여러 소송서류 등을 송달하는 경우에는 ‘개인정보처리자’로서 개인정보를 제공한 것으로 볼 수 없다."
+    }
+  ],
+  "holdings": [
+    {
+      "id": "J2021do12868.H1",
+      "rule_type": "sufficient",
+      "reading": {
+        "en": "A court handling an individual case is not a personal information controller in that capacity, so documents it serves do not put the recipient under Article 19.",
+        "ko": "개별 사건의 재판사무를 담당하는 법원은 그 지위에서 개인정보처리자가 아니므로, 송달받은 자에게는 제19조가 적용되지 않는다."
+      },
+      "lean": [
+        "J2021do12868.H1",
+        "J2021do12868.served_recipient_not_bound"
+      ]
+    }
+  ]
+}
