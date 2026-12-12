@@ -117,9 +117,9 @@ def samples(cross: list, flagged: list, missed: list, graph: core.Graph, seed: i
 
 
 def precision(rows: list, labels: dict, name: str, key, group) -> dict[str, list]:
-    """{group: [labelled, correct]} over the labelled rows."""
+    """{group: [labelled, correct]} over the labelled rows; rows sharing a key were read once and count once."""
     out: dict[str, list] = defaultdict(lambda: [0, 0])
-    for r in rows:
+    for r in {key(r): r for r in rows}.values():
         lab = labels.get((name, key(r)))
         if lab:
             out[group(r)][0] += 1
