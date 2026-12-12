@@ -1,0 +1,132 @@
+"""Exporter tests on a tiny hand-made input (no corpus needed)."""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+from lawlean.export.build import export  # noqa: E402
+from lawlean.export.serial import ExportError, write_lines  # noqa: E402
+from lawlean.export.sources import assign, open_run  # noqa: E402
+
+COMMIT = "0" * 40
+A, D = "L011357", "L011468"
+
+
+def jsonl(path: Path, rows) -> None:
+    path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+
+
+def unit(uid, parent, kind, text):
+    return {"uid": uid, "parent": parent, "law_uid": uid.split(".")[0], "kind": kind, "label_ko": uid, "title": "",
+            "text": text, "deleted": False, "tags": [], "path": {} if kind == "article" else None, "n_children": 0}
+
+
+def law(uid, title, parent=None):
+    return {"uid": uid, "law_id": uid[1:], "mst": 1, "title": title, "kind": "법률", "ministries": [], "status": "시행",
+            "promulgated": "2020-01-01", "effective": "", "file": f"kr/{title}/법률.md", "parent_uid": parent}
+
+
+TEXT = "처리자는 동의를 받아야 한다."
+
+
+@pytest.fixture()
+def data(tmp_path):
+    src = tmp_path / "in"
+    (src / "parsed").mkdir(parents=True)
+    jsonl(src / "laws.jsonl", [law(A, "법"), law(D, "법 시행령", A)])
+    jsonl(src / "units.jsonl", [unit(f"{A}.A10", A, "article", "삭제"), unit(f"{A}.A2", A, "article", TEXT),
+                                unit(f"{D}.A1", D, "article", "목적")])
+    for uid in (A, D):
+        arts = [{"kind": "article", "num": 2, "branch": 0, "text": TEXT, "children": []}] if uid == A else []
+        (src / "parsed" / f"{uid}.json").write_text(json.dumps({"divisions": [], "articles": arts}), encoding="utf-8")
+    jsonl(src / "edges.jsonl", [
+        {"src": f"{D}.A1", "kind": "ref", "via": "ext", "surface": "법 제2조", "dst": f"{A}.A2"},
+        {"src": f"{A}.A2", "kind": "ref", "via": "ext", "surface": "「구법」", "dst": None},
+    ])
+    jsonl(src / "terms.jsonl", [{"id": f"{A}#동의", "term": "동의", "law_uid": A, "defined_in": f"{A}.A2",
+                                 "form": "main", "scope": "law"}])
+    jsonl(src / "term_uses.jsonl", [{"src": f"{D}.A1", "term_id": f"{A}#동의"}])
+    (src / "law_nodes.csv").write_text(f"id,label,parent\n{A},a,\n{D},b,{A}\n", encoding="utf-8")
+    ok = {"key": f"{A}.A2", "law": A, "ok": True, "final": True, "model": "m",
+          "answer": {"norms": [{"slot": "N2", "skip": "delegation"}]},
+          "part": {"vocab": [{"name": "동의", "arity": 1, "kind": "prim", "src": f"{A}.A2"},
+                             {"name": "안씀", "arity": 1, "kind": "prim"}],
+                   "norms": [{"id": "A2.N1", "src": f"{A}.A2", "slot": "N1", "kind": "obligation", "vars": ["x"],
+                              "subject": "동의(x)", "cond": "⊤", "act": "동의(x)", "axes": {"tgt": "동의"}}],
+                   "sanctions": [], "deemings": []}}
+    bad = dict(ok, ok=False, errors=["x"], part=None)
+    jsonl(src / "answers.jsonl", [ok, bad])
+    return src
+
+
+def run(src, dest, selected=None, **kw):
+    spec = f"{src}@20261212-000000-legacy-0001"
+    return export(dest, assign([open_run(spec, src.parent)]), selected, COMMIT, **kw)
+
+
+def tree(dest):
+    return {p.relative_to(dest).as_posix(): p.read_bytes() for p in dest.rglob("*") if p.is_file()}
+
+
+def read(dest, rel):
+    return (dest / rel).read_text(encoding="utf-8").splitlines()
+
+
+def test_layout_order_and_determinism(data, tmp_path):
+    dest = tmp_path / "out"
+    run(data, dest)
+    first = tree(dest)
+    run(data, dest)
+    assert tree(dest) == first
+    assert not any(b"\r" in v for v in first.values())
+    assert [json.loads(x)["uid"] for x in read(dest, f"laws/{A}/units.jsonl")] == [f"{A}.A2", f"{A}.A10"]
+    assert "dst" not in json.loads(read(dest, f"laws/{A}/refs_out.jsonl")[0])
+    assert read(dest, "index/edges_summary.tsv")[1:] == [f"{D}\t{A}\tref\t1"]
+    assert read(dest, "index/terms.tsv")[1].endswith("\t1")
+    meta = json.loads((dest / f"laws/{A}/meta.json").read_bytes())
+    assert meta["effective"] is None and meta["source"]["file"] == "kr/법/법률.md"
+
+
+def test_sym_records_and_symbols(data, tmp_path):
+    dest = tmp_path / "out"
+    run(data, dest)
+    rec = json.loads(read(dest, f"laws/{A}/sym.jsonl")[0])
+    assert rec["ok"] and rec["norms"][0]["tgt"] == "동의" and "axes" not in rec["norms"][0]
+    assert rec["skipped"] == [{"slot": "N2", "reason": "delegation"}]
+    assert rec["slots"][0]["span"] == [0, len(TEXT)]
+    assert [json.loads(x)["name"] for x in read(dest, f"laws/{A}/vocab.jsonl")] == ["동의"]
+    assert read(dest, "index/symbols.tsv")[1].split("\t") == [A, "동의", "prim", "1", f"{A}.A2", "1"]
+    assert read(dest, f"index/symbol_uses/{A}.tsv")[1].split("\t") == ["동의", f"{A}.A2", "A2.N1"]
+
+
+def test_partial_export(data, tmp_path):
+    dest = tmp_path / "out"
+    run(data, dest, [A])
+    assert [x.split("\t")[0] for x in read(dest, "index/laws.tsv")[1:]] == [A]
+    run(data, dest, [D])
+    assert [x.split("\t")[0] for x in read(dest, "index/laws.tsv")[1:]] == [A, D]
+    with pytest.raises(ExportError):
+        export(dest, assign([open_run(f"{data}@20261213-000000-legacy-0002", tmp_path)]), [A], COMMIT)
+
+
+def test_shards(tmp_path):
+    names = write_lines(tmp_path, "i/t.tsv", ["aaaa", "bbbb", "cccc"], header="h", max_bytes=12)
+    assert names == ["i/t.001.tsv", "i/t.002.tsv"]
+    assert (tmp_path / names[0]).read_bytes() == b"h\naaaa\nbbbb\n"
+    assert (tmp_path / names[1]).read_bytes() == b"h\ncccc\n"
+
+
+def test_validates_against_schema(data, tmp_path):
+    jsonschema = pytest.importorskip("jsonschema")
+    assert jsonschema
+    sys.path.insert(0, str(ROOT / "schemas"))
+    import validate
+    dest = tmp_path / "out"
+    run(data, dest)
+    assert validate.check_export(dest) == 0
