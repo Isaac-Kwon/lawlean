@@ -21,7 +21,8 @@ Python 3, git, and Lean 4 (only for the Lean steps). See [QUICKSTART.md](QUICKST
 | [sym/SPEC.md](sym/SPEC.md) | symbolic IR that maps to Lean |
 | [docs/layout.md](docs/layout.md) | repository layout |
 
-Website (English / 한국어): https://isaack.dev/lawlean/
+- Website: https://lawlean.isaack.dev/ (한국어: https://lawlean.isaack.dev/ko/), analysis: https://lawlean.isaack.dev/analysis/
+- Framework documentation site: https://isaack.dev/lawlean/ (source in `website/`)
 
 <!-- dataset not uploaded yet; re-enable when published:
 ## Citation / 인용
