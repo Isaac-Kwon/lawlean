@@ -1,2 +1,2 @@
-law_uid	law_id	mst	title	kind	ministries	status	promulgated	effective	parent_uid	n_articles	has_sym	has_lean
-L011357	011357	289415	개인정보 보호법	법률	개인정보보호위원회	시행	2026-09-08	2027-03-09		1	1	1
+law_uid	law_id	mst	title	kind	ministries	status	promulgated	effective	issued	parent_uid	n_articles	has_sym	has_lean
+L011357	011357	289415	개인정보 보호법	법률	개인정보보호위원회	시행	2026-09-08	2027-03-09			1	1	1

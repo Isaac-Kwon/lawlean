@@ -55,7 +55,8 @@ made against), `items[]` (`path`, `kind`, `sha256`, `rows`, `key`, `origin`).
 | `docs` | Markdown |
 
 All text is UTF-8 without BOM with LF line endings. TSV fields escape tab, newline and backslash as `\t`,
-`\n`, `\\`.
+`\n`, `\\`. Every collection repository commits a `.gitattributes` with `* -text` (or `* text eol=lf`) so that
+a Windows checkout with `core.autocrlf` keeps the bytes the `sha256` values were computed from.
 
 Rules:
 

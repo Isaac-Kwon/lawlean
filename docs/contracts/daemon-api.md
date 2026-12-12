@@ -5,11 +5,17 @@ The CLI, TUI and GUI are clients of one local daemon. Paths and bodies:
 
 ## 1. Binding and discovery
 
-- Listens on `127.0.0.1` only (default port 8765). No option to bind another address.
+- Listens on `127.0.0.1` only (default port 8765; if it is taken, the daemon picks a free port). No option to
+  bind another address, and no IPv6 listener.
 - On start the daemon writes `out/daemon.json` `{"pid", "port", "version", "api_version", "started_at"}` and
-  removes it on clean exit. Clients read it, then call `/v1/health` and compare `workspace`.
+  removes it on clean exit. Clients read it, then call `/v1/health` and compare `workspace`. A stale file (no
+  answer on that port, or another workspace) is ignored.
+- Clients connect to `http://127.0.0.1:<port>`, never `localhost`: on Windows `localhost` may resolve to `::1`
+  first, which the daemon does not listen on.
 - One daemon per workspace; a second start finds the live one and exits.
-- Closing a client never stops a job.
+- Closing a client never stops a job. The GUI and TUI start the daemon as a detached process (on Windows
+  without a console window and outside the client's job object) with stdout/stderr going to
+  `out/logs/daemon.log`, so closing the client neither kills it nor breaks its output pipes.
 
 ## 2. No authentication, but not open to web pages
 
@@ -18,14 +24,22 @@ browser must not be able to, so the daemon:
 
 1. rejects requests whose `Host` is not `127.0.0.1:<port>` or `localhost:<port>` (DNS rebinding);
 2. rejects any `Origin` not in the allow list (the GUI's app origin, plus origins set in the config for
-   development); `Origin: null` is rejected. This applies to the WebSocket handshake too. No wildcard CORS;
+   development); `Origin: null` is rejected. A request without `Origin` (CLI, TUI, scripts) is allowed. This
+   applies to the WebSocket handshake too. No wildcard CORS: for an allowed origin the daemon answers with that
+   exact origin, allows the request headers `Content-Type`, `Lawlean-Client`, `Lawlean-Api-Version`,
+   `Idempotency-Key`, `If-None-Match`, `Range`, and exposes `Lawlean-Api-Version`, `ETag`, `Content-Range`;
 3. requires the `Lawlean-Client` header on state-changing requests and on `/v1/query`, and
-   `Content-Type: application/json` on request bodies, which forces a CORS preflight;
+   `Content-Type: application/json` on request bodies, which forces a CORS preflight; bodies over 1 MiB are
+   rejected (400 `bad_request`);
 4. never passes request values through a shell; stage commands are argv arrays and params are checked against
-   the stage schema;
-5. resolves file paths and refuses anything outside the run directory or dataset root.
+   the stage schema; path ids (`runId`, `stageId`, preset names) must match their patterns in the OpenAPI file;
+5. serves files only by relative paths: it rejects `\`, `:`, empty, `.` or `..` segments, segments ending in a
+   dot or space, and Windows device names (`CON`, `NUL`, `AUX`, `PRN`, `COM1`…, `LPT1`…, with or without an
+   extension); it then resolves the real path (following links) and refuses anything outside the run
+   directory or the dataset tree. Run files are limited to declared outputs and `logs/`.
 
-The GUI must load its UI from a custom app origin (not `file://`).
+The GUI must load its UI from a custom app origin (not `file://`). The public web viewer never talks to a local
+daemon; it reads the published lawlean-data only.
 
 ## 3. Versioning
 
@@ -47,8 +61,12 @@ The GUI must load its UI from a custom app origin (not `file://`).
   at a time.
 - Submitting an LLM job can cost money: clients show the stage, scope and model before sending. An
   `Idempotency-Key` makes a retried submit return the same job.
+- `base_run` in a job request asks for a partial rerun that completes an earlier run ([run.md](run.md) §3.4).
+- Cancelling a job stops the whole process tree of the stage (on Windows the daemon starts each stage in its
+  own job object and terminates that; elsewhere a process group). Child processes get the UTF-8 environment of
+  [run.md](run.md) §3.3.
 - The CLI can run a stage inline without the daemon; it writes the same manifests. A run directory is worked on
-  by one process at a time (lock file in the run directory).
+  by one process at a time (the OS lock of [run.md](run.md) §3.1).
 
 ## 5. Events
 
@@ -62,7 +80,8 @@ limited (at most about 2 per second per job); the last value before `job.finishe
 `POST /v1/query` runs one statement over the catalog (table names: [export.md](export.md) §7).
 
 - Read-only connection, external access disabled (no file or network functions, no `COPY`, `ATTACH`, `INSTALL`
-  or `SET`). Only `SELECT`/`WITH`.
+  or `SET`), then `lock_configuration` so a statement cannot turn it back on; memory and thread limits set
+  by the daemon. Only `SELECT`/`WITH`.
 - Parameters are bound with `?`. Results are capped by `limit` (`truncated` says so) and by a server timeout
   (`query_timeout`).
 - The catalog is rebuildable from runs and may lag behind a running job.
@@ -71,7 +90,9 @@ limited (at most about 2 per second per job); the last value before `job.finishe
 
 `GET /v1/dataset/<path>` serves the tree of [export.md](export.md) (`export.json`, `laws/…`, `index/…`) built
 from the adopted runs. The viewer therefore reads local and published data with the same code; only the base
-URL differs. The daemon may build files on demand and cache them; it sends `ETag`.
+URL differs. The daemon may build files on demand and cache them; it sends `ETag` and honours
+`If-None-Match`. When a `current/` pointer changes, the tree changes too: the daemon sends `current.changed`, and
+clients drop their cached dataset files.
 
 ## 8. Errors
 

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://lawlean.dev/schemas/collection.v1.json",
+  "$id": "https://lawlean.isaack.dev/schemas/collection.v1.json",
   "title": "lawlean.collection/v1 — data collection manifest",
   "type": "object",
   "additionalProperties": false,

@@ -1,13 +1,15 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://lawlean.dev/schemas/export.v1.json",
+  "$id": "https://lawlean.isaack.dev/schemas/export.v1.json",
   "title": "lawlean.export/v1 — records of the exported dataset",
   "$comment": "Each file type has its own entry under $defs; validate with a {$ref} to the entry. TSV files are described in docs/contracts/export.md.",
   "$defs": {
     "uid": { "type": "string", "pattern": "^[LROJ][0-9A-Za-z_]+(@[0-9]+)?(\\.[APISHY][0-9]+(_[0-9]+)?)*$" },
     "law_uid": { "type": "string", "pattern": "^[LROJ][0-9A-Za-z_]+(@[0-9]+)?$" },
     "nstr": { "type": ["string", "null"] },
+    "date": { "oneOf": [{ "type": "null" }, { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }] },
     "paths": { "type": "array", "items": { "type": "string", "pattern": "^(?![/\\\\])(?!.*\\.\\.)[^\\\\]+$" } },
+    "source_runs": { "type": "array", "items": { "type": "object", "required": ["stage", "run_id"], "additionalProperties": false, "properties": { "stage": { "type": "string" }, "run_id": { "type": "string" } } } },
     "export": {
       "type": "object",
       "additionalProperties": false,
@@ -15,8 +17,8 @@
       "properties": {
         "schema": { "const": "lawlean.export/v1" },
         "corpus_pins": { "type": "array", "items": { "type": "object", "required": ["name", "commit"], "additionalProperties": false, "properties": { "name": { "type": "string" }, "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" } } } },
-        "source_runs": { "type": "array", "items": { "type": "object", "required": ["stage", "run_id"], "additionalProperties": false, "properties": { "stage": { "type": "string" }, "run_id": { "type": "string" } } } },
-        "exporter": { "type": "object", "required": ["commit"], "additionalProperties": false, "properties": { "commit": { "type": "string" }, "version": { "type": "string" } } },
+        "source_runs": { "$ref": "#/$defs/source_runs" },
+        "exporter": { "type": "object", "required": ["commit"], "additionalProperties": false, "properties": { "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" }, "version": { "type": "string" } } },
         "max_file_bytes": { "type": "integer", "maximum": 5000000 },
         "indexes": {
           "type": "object",
@@ -37,7 +39,7 @@
     "meta": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["schema", "law_uid", "law_id", "mst", "title", "kind", "ministries", "status", "promulgated", "effective", "parent_uid", "source", "divisions", "files", "counts"],
+      "required": ["schema", "law_uid", "law_id", "mst", "title", "kind", "ministries", "status", "promulgated", "effective", "issued", "parent_uid", "sym_group", "source", "source_runs", "divisions", "files", "counts"],
       "properties": {
         "schema": { "const": "lawlean.law/v1" },
         "law_uid": { "$ref": "#/$defs/law_uid" },
@@ -46,12 +48,14 @@
         "title": { "type": "string" },
         "kind": { "type": "string" },
         "ministries": { "type": "array", "items": { "type": "string" } },
-        "status": { "type": "string" },
-        "promulgated": { "$ref": "#/$defs/nstr" },
-        "effective": { "$ref": "#/$defs/nstr" },
-        "parent_uid": { "$ref": "#/$defs/nstr" },
-        "sym_group": { "$ref": "#/$defs/nstr" },
-        "source": { "type": "object", "required": ["corpus", "commit", "file"], "additionalProperties": false, "properties": { "corpus": { "type": "string" }, "commit": { "type": "string" }, "file": { "type": "string" } } },
+        "status": { "$ref": "#/$defs/nstr" },
+        "promulgated": { "$ref": "#/$defs/date" },
+        "effective": { "$ref": "#/$defs/date" },
+        "issued": { "$ref": "#/$defs/date" },
+        "parent_uid": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/law_uid" }] },
+        "sym_group": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/law_uid" }] },
+        "source": { "type": "object", "required": ["corpus", "commit", "file"], "additionalProperties": false, "properties": { "corpus": { "type": "string" }, "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" }, "file": { "type": "string" } } },
+        "source_runs": { "$ref": "#/$defs/source_runs" },
         "divisions": { "type": "array", "items": { "type": "object", "required": ["level", "label", "name"], "additionalProperties": false, "properties": { "level": { "type": "string" }, "label": { "type": "string" }, "name": { "type": "string" } } } },
         "files": {
           "type": "object",
@@ -99,7 +103,7 @@
         "via": { "type": "string" },
         "dst": { "$ref": "#/$defs/uid" },
         "dst_law": { "$ref": "#/$defs/nstr" },
-        "dst_missing": { "type": "boolean" },
+        "dst_missing": { "$ref": "#/$defs/uid", "description": "the cited unit that does not exist; dst is then the nearest existing ancestor (usually the law)" },
         "law_name": { "$ref": "#/$defs/nstr" },
         "to": { "type": "string" },
         "candidates": { "type": ["array", "null"] },

@@ -13,7 +13,7 @@
     {
       "started_at": "2026-12-12T11:00:02+09:00",
       "ended_at": "2026-12-12T11:04:10+09:00",
-      "commit": "5de5c13",
+      "commit": "5de5c13b60429129a26c7cd6d79c85e74454b6c8",
       "dirty": false,
       "exit_code": 0
     }
@@ -71,7 +71,7 @@
   },
   "code": {
     "repo": "lawlean",
-    "commit": "5de5c13",
+    "commit": "5de5c13b60429129a26c7cd6d79c85e74454b6c8",
     "dirty": false
   },
   "model": {

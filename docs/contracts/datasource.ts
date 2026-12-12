@@ -4,7 +4,11 @@
  * One viewer codebase reads data through this interface. StaticSource reads the export tree of export.md over
  * HTTP (lawlean-data); DaemonSource reads the same tree from the local daemon (/v1/dataset) and adds run
  * control. Record types keep the field names of the files (schemas/export.v1.json, schemas/run.v1.json,
- * schemas/stage.v1.json, daemon-openapi.yaml), so no mapping layer is needed.
+ * schemas/stage.v1.json, daemon-openapi.yaml), so no mapping layer is needed. The exceptions are the view
+ * types assembled from several files (LawTree, Article, ArticleNorms.vocab, ArticleLean, TermUsages, WordUsages)
+ * and RunEvent, which DaemonSource maps from the wire events of /v1/events.
+ *
+ * DaemonSource connects to http://127.0.0.1:<port> (never "localhost"; see daemon-api.md §1).
  *
  * Conventions: methods are async; a missing law, article or symbol resolves to null (or an empty list);
  * other failures reject with DataSourceError. Lists keep the order of export.md §3 unless stated otherwise.
@@ -35,13 +39,14 @@ export interface DatasetInfo {
 export interface LawSummary {
   law_uid: LawUid;
   law_id: string;
-  mst: number | null;
+  mst: number | null; // integer below 2^53
   title: string;
   kind: string;
   ministries: string[];
-  status: string;
+  status: string | null;
   promulgated: string | null; // YYYY-MM-DD
   effective: string | null;
+  issued: string | null; // 발령일자 (administrative rules)
   parent_uid: LawUid | null;
   n_articles: number;
   has_sym: boolean;
@@ -75,7 +80,11 @@ export interface Unit {
   text: string;
   deleted: boolean;
   tags: string[];
-  path: Record<string, string> | null; // articles only, e.g. {"장": "제3장 …"}
+  /**
+   * Articles only, e.g. {"장": "제3장 …", "절": "제1절 …"}; {} when the law has no divisions; null below
+   * articles. Key order is not meaningful: order levels as 편, 장, 절, 관.
+   */
+  path: Record<string, string> | null;
 }
 
 export interface UnitNode extends Unit {
@@ -114,9 +123,14 @@ export interface Ref {
   to?: string;
   law_name?: string | null;
   ambiguous?: boolean;
-  dst_missing?: boolean;
+  /** The cited uid that does not exist; `dst` then holds its nearest existing ancestor. */
+  dst_missing?: Uid;
   range_end?: boolean;
   negated?: boolean;
+  candidates?: LawUid[] | null; // delegation edges with several possible target laws
+  table?: string | null; // attachment edges: 별표 number
+  form?: string | null; // attachment edges: 별지 서식 number
+  extra?: Record<string, unknown>;
 }
 
 export interface Article {
@@ -186,12 +200,16 @@ export interface SymbolInfo {
   def?: string;
   gloss?: string;
   phrase?: string;
+  instrument?: string;
+  what?: string;
+  see?: string;
+  note?: string;
 }
 
 export interface ArticleNorms {
   article: Uid;
   ok: boolean;
-  run_id: RunId;
+  run_id: RunId; // the run that produced this record (may predate the adopted run, run.md §3.4)
   model: string;
   errors?: string[];
   slots: Slot[];
@@ -210,12 +228,16 @@ export interface LeanDecl {
   name: string;
   article: Uid;
   norm_id?: string;
-  /** 1-based inclusive line numbers inside `code`. */
+  /** Export path of the Lean file (shard) that holds the declaration, from lean/index.json. */
+  file: string;
+  /** 1-based inclusive line range of the declaration in `file`. */
   startLine: number;
   endLine: number;
+  /** The text of those lines. */
   code: string;
 }
 
+/** Lean lives with the symbol group (export.md §1): a 시행령's article may resolve to its parent's files. */
 export interface ArticleLean {
   article: Uid;
   variant: LeanVariant;
@@ -237,7 +259,7 @@ export interface TermSummary {
 
 export interface TermUsages {
   term: TermSummary;
-  definitionText: string | null;
+  definitionText: string | null; // text of the defined_in unit
   uses: { src: Uid; lawTitle: string }[];
 }
 
@@ -302,9 +324,20 @@ export interface StageInfo {
   description?: string;
   status: "current" | "legacy";
   inputs: { artifact: string; required: boolean; from_stage?: string }[];
+  outputs: { artifact: string; path: string; optional?: boolean }[];
+  requires_corpora?: string[];
   params: { type: "object"; properties: Record<string, unknown>; required?: string[] };
   parallel_unit: "none" | "law" | "article";
   resource_class: "cpu" | "io" | "llm" | "lean";
+  resumable?: boolean;
+}
+
+export interface Counts {
+  unit?: "law" | "article" | "file" | "row";
+  total?: number;
+  ok?: number;
+  failed?: number;
+  skipped?: number;
 }
 
 export interface RunSummary {
@@ -316,6 +349,7 @@ export interface RunSummary {
   ended_at?: string | null;
   current?: boolean;
   model?: string | null;
+  counts?: Counts;
 }
 
 export interface JobRequest {
@@ -324,6 +358,8 @@ export interface JobRequest {
   params?: Record<string, unknown>;
   inputs?: Record<string, RunId>;
   scope?: { laws?: LawUid[]; articles?: Uid[] };
+  /** Partial rerun completing this earlier run of the same stage (run.md §3.4); needs scope. */
+  base_run?: RunId;
   priority?: number;
 }
 
@@ -338,6 +374,8 @@ export interface Job {
   ended_at?: string | null;
   progress?: Progress;
   params?: Record<string, unknown>;
+  scope?: { laws?: LawUid[]; articles?: Uid[] };
+  base_run?: RunId | null;
   error?: string | null;
 }
 
@@ -348,11 +386,18 @@ export interface Preset {
   description?: string;
 }
 
+/**
+ * Mapped from the wire events (daemon-openapi.yaml JobEvent): job.queued/started/finished -> "job",
+ * job.progress -> "progress", job.log -> "log", run.updated -> "run", current.changed -> "current", reset ->
+ * "reset". hello and resources are handled inside the source.
+ */
 export type RunEvent =
   | { type: "job"; job: Job }
   | { type: "progress"; job_id: string; progress: Progress }
   | { type: "log"; job_id: string; line: string; stream: string }
   | { type: "run"; run: RunSummary }
+  /** An adopted run changed, so dataset files may have changed: the source has already dropped its cache. */
+  | { type: "current"; stage: string; run_id: RunId }
   /** State may have been missed (daemon restart or buffer overrun): reload jobs and runs. */
   | { type: "reset" };
 

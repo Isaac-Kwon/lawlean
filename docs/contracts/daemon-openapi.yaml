@@ -260,11 +260,11 @@ components:
       description: Major API version of the server
   parameters:
     Client: { name: Lawlean-Client, in: header, required: true, schema: { type: string }, description: "Client name, e.g. cli, tui, gui. Required on every state-changing request and on /v1/query." }
-    StageId: { name: stageId, in: path, required: true, schema: { type: string } }
-    RunId: { name: runId, in: path, required: true, schema: { type: string } }
-    JobId: { name: jobId, in: path, required: true, schema: { type: string } }
-    PresetName: { name: name, in: path, required: true, schema: { type: string, pattern: "^[A-Za-z0-9._-]+$" } }
-    FilePath: { name: path, in: path, required: true, schema: { type: string }, description: Relative path; may contain slashes; no '..' }
+    StageId: { name: stageId, in: path, required: true, schema: { type: string, pattern: "^[a-z0-9]+([_-][a-z0-9]+)*$" } }
+    RunId: { name: runId, in: path, required: true, schema: { type: string, pattern: "^[0-9]{8}-[0-9]{6}-[a-z0-9]+([_-][a-z0-9]+)*-[0-9a-f]{4}$" } }
+    JobId: { name: jobId, in: path, required: true, schema: { type: string, pattern: "^[A-Za-z0-9_-]{1,64}$" } }
+    PresetName: { name: name, in: path, required: true, schema: { type: string, pattern: "^[a-z0-9][a-z0-9_-]{0,63}$" }, description: "Lower case so names are safe as file names on case-insensitive file systems" }
+    FilePath: { name: path, in: path, required: true, schema: { type: string }, description: "Relative path with '/' separators; may contain slashes. The path rules of daemon-api.md §2 item 5 apply." }
     Limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500, default: 50 } }
     Cursor: { name: cursor, in: query, schema: { type: string } }
   responses:
@@ -334,6 +334,7 @@ components:
         params: { type: object, description: Overrides the preset; validated against the stage params schema }
         inputs: { type: object, additionalProperties: { type: string }, description: "artifact -> run_id; missing entries use current/" }
         scope: { type: object, additionalProperties: false, properties: { laws: { type: array, items: { type: string } }, articles: { type: array, items: { type: string } } } }
+        base_run: { type: string, description: "A succeeded run of the same stage that this scoped rerun completes (run.md §3.4); needs scope" }
         priority: { type: integer, default: 0 }
     Job:
       type: object
@@ -346,11 +347,13 @@ components:
         priority: { type: integer }
         run_id: { type: string }
         params: { type: object }
+        scope: { type: object }
+        base_run: { type: [string, "null"] }
         progress: { $ref: "#/components/schemas/Progress" }
         created_at: { type: string, format: date-time }
         started_at: { type: [string, "null"], format: date-time }
         ended_at: { type: [string, "null"], format: date-time }
-        error: { type: [string, "null"] }
+        error: { type: [string, "null"], description: "error.message of the run manifest" }
     Progress:
       type: object
       required: [done, total]
