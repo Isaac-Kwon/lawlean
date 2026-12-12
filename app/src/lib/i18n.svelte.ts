@@ -1,5 +1,9 @@
 // UI strings: English is the source, Korean is optional. Statute text is never translated.
 const ko: Record<string, string> = {
+  "Data version": "데이터 버전",
+  "Code commit that built the data": "데이터를 만든 코드 커밋",
+  "time not recorded": "시각 기록 없음",
+  "This analysis is not complete. This material does not replace legal interpretation.": "분석이 완료된 자료가 아닙니다. 본 자료는 법적 해석을 대신하지 않습니다.",
   "modern": "모던",
   "mono": "모노",
   "console": "콘솔",

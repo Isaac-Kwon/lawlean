@@ -40,6 +40,7 @@ export interface Source {
 const KINDS: Record<string, UnitKind> = { A: "article", P: "paragraph", I: "item", S: "subitem" };
 
 interface ExportJson extends DatasetInfo {
+  exporter?: { commit?: string };
   indexes: Record<"laws" | "terms" | "term_uses" | "symbols" | "symbol_uses" | "edges_summary", string[]>;
   /** Path of provenance.json; absent in data sets without provenance. */
   provenance?: string;
@@ -141,6 +142,11 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
       if (exp.schema !== "lawlean.export/v2") throw new DataSourceError("unsupported", `unsupported data schema ${exp.schema}`);
       return exp;
     });
+  }
+
+  /** The lawlean commit that wrote the export tree. */
+  async exporterCommit(): Promise<string | null> {
+    return (await this.exportJson()).exporter?.commit ?? null;
   }
 
   private async meta(law: string): Promise<Meta | null> {
