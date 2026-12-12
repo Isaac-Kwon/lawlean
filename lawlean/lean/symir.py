@@ -30,7 +30,8 @@ class SymError(ValueError):
 
 
 # the constructors of Lawlean.Modality (lean/Lawlean/Core.lean)
-MODALITIES = {"obligation", "prohibition", "permission", "power", "right", "deeming", "presumption", "constitutive"}
+MODALITIES = {"obligation", "prohibition", "permission", "power", "right", "deeming", "presumption", "constitutive",
+              "declaration"}
 
 _LEAN_WORDS = frozenset("""abbrev at attribute axiom by calc class def deriving do else end example exists export extends
 finally for forall from fun have hiding if import in inductive infix infixl infixr instance let local macro match mutual
@@ -50,13 +51,19 @@ def decl_ident(name):
 
 
 def var_ident(v):
-    """A bound variable. `w` is the world parameter of every generated function, so a variable `w` is renamed."""
-    return "w'" if v == "w" else part_ident(v)
+    """A bound variable. `w` is the world parameter of every generated function, so a variable `w` is renamed.
+    A non-ASCII variable (「잔액」) may also be a predicate name, which it would hide: it gets a prime, which no
+    predicate name can contain."""
+    if v == "w":
+        return "w'"
+    return part_ident(v) if v.isascii() else f"«{v}'»"
 
 
 def _uses_atom(tree, name, arity):
-    if isinstance(tree, tuple) and tree[:2] == ("atom", name) and len(tree[2]) == arity:
-        return True
+    """Does the formula apply `name` with this arity, also as a constant argument (→ ∃ c, name(c) ∧ …)?"""
+    if isinstance(tree, tuple) and tree[:1] == ("atom",):
+        if tree[1] == name and len(tree[2]) == arity or arity == 1 and name in tree[2]:
+            return True
     return isinstance(tree, (tuple, list)) and any(_uses_atom(x, name, arity) for x in tree)
 
 
@@ -248,6 +255,10 @@ class Emitter:
                 self.fixes["duplicate_id"] += 1
             taken.add(name)
             self.names[id(item)] = decl_ident(name)
+        # inside `def A5.N3`, a predicate «N1» would resolve to the item A5.N1, and a predicate «x» to the variable
+        # x: such predicates get a prime
+        self.clash = {c.strip("«»") for n in self.names.values() for c in n.split(".")[1:]}
+        self.clash |= {v for n in doc.get("norms", []) for v in n.get("vars") or [] if v.isascii()}   # others: var_ident
         # a definition that cannot be written as a Lean def stays an opaque primitive
         for v in list(self.vocab.values()):
             if v["kind"] != "def":
@@ -364,7 +375,7 @@ class Emitter:
                     return f"({fn} {q(v.get('phrase', name))} {q(v.get('src', self.law))} w {argv})"
                 if vn not in self.vocab:
                     self.vocab[vn] = self.auto[vn] = {"name": vn, "arity": len(args), "kind": "prim", "auto": True}
-                return f"(«{vn}» w {argv})"
+                return f"(«{self.lv(vn)}» w {argv})"
             if not (self.autofix and v["kind"] == "timely"):     # there: always 2 arguments by now
                 self._arity(name, args, v["arity"])
             kind = v["kind"]
@@ -377,7 +388,7 @@ class Emitter:
                 return f"(Sym.timely {q(v.get('phrase', name))} {q(v.get('src', self.law))} w {argv})"
             if kind == "measure":
                 raise SymError(f"{name} is a measure (Nat), not a predicate")
-            return f"(«{name}» w {argv})"
+            return f"(«{self.lv(name)}» w {argv})"
         if k == "ref":
             _, kind, ref, args = node
             for a in args:
@@ -389,6 +400,8 @@ class Emitter:
                 n = self.norms.get(full)
                 if not n and self.allow_dangling:
                     nm = f"미형식화.{kind}.{ref.replace('.', '_')}"
+                    if self.dangling.get(nm, (0, 0, len(args)))[2] != len(args):   # the same ref with two arities
+                        nm = f"{nm}/{len(args)}"
                     self.dangling[nm] = (kind, ref, len(args))
                     return f"(«{nm}» w {' '.join(map(var_ident, args))})"
                 if not n:
@@ -407,6 +420,10 @@ class Emitter:
                     raise SymError(f"@trigger[{ref}] unknown sanction or arity")
                 return f"({self.refname(self.sanctions, full)}.trigger w {var_ident(args[0])})"
         raise SymError(f"bad node {node}")
+
+    def lv(self, name):
+        """Lean name of a vocabulary symbol."""
+        return f"{name}'" if name in self.clash else name
 
     def _arity(self, name, args, n):
         if len(args) != n:
@@ -478,15 +495,15 @@ class Emitter:
                 out.append(f"-- «{v['name']}» : {tag} {q(v.get('phrase'))} @ {v.get('src')}{gloss}")
                 continue
             out.append(f"/-- {v.get('src', '')} [{tag}]{gloss} -/")
-            out.append(f"opaque «{v['name']}» : {lean_type(v['arity'], res)}")
+            out.append(f"opaque «{self.lv(v['name'])}» : {lean_type(v['arity'], res)}")
             if v["kind"] == "delegated":
-                out.append(f"def «{v['name']}».delegated : Delegated Unit :=")
+                out.append(f"def «{self.lv(v['name'])}».delegated : Delegated Unit :=")
                 out.append(f"  {{ src := {q(v.get('src', ''))}, instrument := {q(v.get('instrument', ''))}, what := {q(v.get('what', ''))} }}")
         out.append("")
         for v in self._topo(defs):
             self.owner, self.owner_law = "def:" + v["name"], self.law
             out.append(f"/-- 정의 {v.get('src')}{(' — ' + v['note']) if v.get('note') else ''} -/")
-            out.append(f"def «{v['name']}» : {lean_type(v['arity'])} :=")
+            out.append(f"def «{self.lv(v['name'])}» : {lean_type(v['arity'])} :=")
             out.append(f"  {self.lam(v['def'], v['params'], curried=True)}")
         out.append("")
 
@@ -534,7 +551,7 @@ class Emitter:
                         of = f"{of}/1"
                         self.fixes["arity_variant"] += 1
                         self.vocab[of] = self.auto[of] = {"name": of, "arity": 1, "kind": "measure", "auto": True}
-                    rhs = f"m * {den} ≤ {num} * «{of}» w x"
+                    rhs = f"m * {den} ≤ {num} * «{self.lv(of)}» w x"
                 caps.append(f"({lhs} → {rhs})")
             out.append(f"/-- {s['src']} {s['sort']} ({'필수' if s['mandatory'] else '재량'}, {s['imposer']})"
                        + (f"\n    {s['trigger_note']}" if s.get("trigger_note") else "") + " -/")
@@ -573,7 +590,7 @@ class Emitter:
         out.append(f"end Lawlean.Sym.L{self.law.lstrip('L')}")
         if self.auto:
             out[dangling_at:dangling_at] = ["/-- 자동 선언 (식에 쓰였으나 vocab 에 없던 술어; 인자 수는 쓰임에서) -/"] + \
-                [f"opaque «{nm}» : {lean_type(v['arity'], 'Nat' if v['kind'] == 'measure' else 'Prop')}"
+                [f"opaque «{self.lv(nm)}» : {lean_type(v['arity'], 'Nat' if v['kind'] == 'measure' else 'Prop')}"
                  for nm, v in sorted(self.auto.items())]
         if self.dangling:
             decl = ["/-- 아직 형식화하지 않은 규범·벌칙을 가리키는 자리표시자 (그 조문을 형식화하면 대체) -/"]
