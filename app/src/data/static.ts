@@ -404,7 +404,10 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
       .slice(0, options.limit);
   }
 
-  /** For each unit inside `scope`: the terms of the given laws that it uses or defines. */
+  /**
+   * For each unit inside `scope`: the terms of the given laws that it uses. Only their use lists are read; the
+   * term index is several MB with all laws.
+   */
   async unitTerms(scope: string, laws: string[]): Promise<Map<string, string[]>> {
     const out = new Map<string, string[]>();
     const add = (unit: string, term: string) => {
@@ -412,11 +415,10 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
       const list = out.get(unit) ?? [];
       if (!list.includes(term)) out.set(unit, [...list, term]);
     };
-    const [terms, exp] = await Promise.all([this.terms(), this.exportJson()]);
+    const exp = await this.exportJson();
     for (const law of laws) {
       const rows = await this.tsv(exp.indexes.term_uses.filter((p) => hasStem(p, law)));
       for (const r of rows) add(r.src!, r.term!);
-      for (const t of terms) if (t.law_uid === law) add(t.defined_in, t.term);
     }
     return out;
   }

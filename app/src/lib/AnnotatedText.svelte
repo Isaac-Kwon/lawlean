@@ -234,27 +234,38 @@
 {/snippet}
 
 <div class="annotated {mode}" bind:this={root} data-testid="annotated">
-  <p class="legend small muted">
-    {#each Object.keys(ROLE_NAMES) as role (role)}<span><span class="dot r-{role}"></span>{t(ROLE_NAMES[role as RoleKind])}</span> {/each}
-    <br />
-    {#if mode === "labels"}{t("Lean under the word: solid = exact, dashed with ? = guess, ▸ = norm of the clause, · = no Lean symbol.")}
-    {:else}{t("λ = Lean symbol (exact), λ? = guessed from spelling, no sign = no Lean symbol. Hover or focus a word.")}{/if}
-    {t("Arrow keys move between words. Roles are rule-based candidates.")}
-  </p>
+  <details class="legend small muted">
+    <summary>{t("Legend")}</summary>
+    <p class="legend-body">
+      {#each Object.keys(ROLE_NAMES) as role (role)}<span><span class="dot r-{role}"></span>{t(ROLE_NAMES[role as RoleKind])}</span> {/each}
+      <br />
+      {#if mode === "labels"}{t("Lean under the word: solid = exact, dashed with ? = guess, ▸ = norm of the clause, · = no Lean symbol.")}
+      {:else}{t("λ = Lean symbol (exact), λ? = guessed from spelling, no sign = no Lean symbol. Hover or focus a word.")}{/if}
+      {t("Arrow keys move between words. Roles are rule-based candidates.")}
+    </p>
+  </details>
   {@render node(unit)}
 </div>
 
 <style>
-  .unit .unit { margin-left: var(--sp-4); }
-  p { margin: var(--sp-1) 0; word-break: keep-all; overflow-wrap: anywhere; }
-  .underline .unit > p { line-height: 2.1; }
-  .legend { white-space: normal; border-bottom: 1px solid var(--border); padding-bottom: var(--sp-1); }
+  .unit { font-size: var(--fs-read); line-height: var(--lh-read); }
+  .paragraph { margin-top: var(--sp-2); }
+  .item, .subitem { margin-left: var(--hang); }
+  p { margin: 2px 0; padding-left: var(--hang); word-break: keep-all; overflow-wrap: anywhere; }
+  .article > p, p.legend-body, p.unlocated { padding-left: 0; }
+  .underline .unit > p { line-height: 2.15; }
+  .legend { border-bottom: 1px solid var(--border); padding-bottom: var(--sp-2); margin: var(--sp-1) 0 var(--sp-3); }
+  .legend summary { cursor: pointer; }
   .legend span:not(.dot) { white-space: nowrap; margin-right: var(--sp-2); }
-  .selected > p { background: var(--surface); box-shadow: inset 2px 0 0 var(--accent); padding-left: var(--sp-2); }
+  .selected:not(.article) > p { background: var(--surface); box-shadow: inset 2px 0 0 var(--accent); }
   .deleted > p { color: var(--muted); }
-  .mark { margin-right: var(--sp-1); }
+  .mark { display: inline-block; width: var(--hang); margin-left: calc(-1 * var(--hang)); }
   .tag-note { margin-left: var(--sp-1); }
-  .uid { margin-left: var(--sp-2); font: var(--fs-sm) var(--mono); color: var(--muted); user-select: all; }
+  /* The unit id floats over the end of its unit, so it never takes a line; shown on hover, focus and selection. */
+  p { position: relative; }
+  .uid { position: absolute; right: 0; bottom: -0.5em; padding: 0 var(--sp-1); font: 11px/1.4 var(--mono); color: var(--muted); background: var(--bg); user-select: all; opacity: 0; }
+  p:hover > .uid, p:focus-within > .uid, .selected:not(.article) > p > .uid { opacity: 1; }
+  .article > p > .uid { position: static; opacity: 1; padding: 0; }
 
   .word { position: relative; border-radius: 2px; cursor: pointer; }
   .labels .word { display: inline-flex; flex-direction: column; align-items: center; vertical-align: top; margin-bottom: var(--sp-2); }
@@ -264,7 +275,6 @@
   .labels .marked { align-self: stretch; text-align: center; }
   .underline .lean::after { content: "λ"; font-size: 10px; vertical-align: super; line-height: 0; color: var(--accent); }
   .underline .lean.guess::after { content: "λ?"; color: var(--warn); }
-  .slot { background: var(--slot); }
   .slot.active { background: var(--mark); }
 
   .under button, .unlocated button { font-size: inherit; line-height: inherit; padding: 0 2px; color: var(--accent); }
@@ -272,7 +282,7 @@
   .under .name.guess { border-style: dashed; color: var(--warn); }
   .under .norm { border-color: transparent; color: var(--muted); }
   .none { color: var(--muted); }
-  .unlocated { margin-left: var(--sp-4); }
+  .unlocated { margin-left: var(--hang); }
   .unlocated button { font-size: var(--fs-sm); }
 
   .card {

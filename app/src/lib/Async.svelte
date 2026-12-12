@@ -6,9 +6,23 @@
 </script>
 
 {#await promise}
-  <p class="muted page" role="status">{t("Loading…")}</p>
+  <div class="page loading" role="status">
+    <span class="sr-only">{t("Loading…")}</span>
+    <i></i><i></i><i></i>
+  </div>
 {:then value}
   {@render children(value)}
 {:catch error}
-  <p class="error page" role="alert">{error.message}</p>
+  <div class="page">
+    <p class="state error" role="alert">{error.message} <button type="button" onclick={() => location.reload()}>{t("Reload")}</button></p>
+  </div>
 {/await}
+
+<style>
+  /* Placeholder lines, shown only when loading takes noticeably long. */
+  .loading { animation: appear 0.1s 0.15s both; }
+  i { display: block; height: 12px; margin: var(--sp-3) 0; border-radius: var(--radius); background: var(--surface); }
+  i:first-of-type { width: 40%; height: 20px; }
+  i:last-of-type { width: 75%; }
+  @keyframes appear { from { opacity: 0; } }
+</style>

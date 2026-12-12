@@ -51,10 +51,16 @@
 </ul>
 
 <style>
-  ul { list-style: none; margin: 0; padding-left: var(--sp-2); }
-  summary { cursor: pointer; font-weight: 600; }
-  a { display: block; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: var(--radius); }
-  a[aria-current="true"] { background: var(--accent); color: var(--accent-on); }
-  a[aria-current="true"] span { color: inherit; }
-  .deleted { text-decoration: line-through; }
+  ul { list-style: none; margin: 0; padding-left: 0; }
+  li ul { padding-left: var(--sp-3); }
+  summary { cursor: pointer; font-weight: 700; padding: var(--sp-2) 0 var(--sp-1); word-break: keep-all; line-height: 1.4; }
+  summary::marker { color: var(--muted); }
+  a {
+    display: block; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    padding: 1px var(--sp-2); border-left: 2px solid transparent;
+  }
+  a:hover { text-decoration: none; background: var(--bg); }
+  a[aria-current="true"] { background: var(--slot); border-left-color: var(--accent); font-weight: 600; }
+  a[aria-current="true"] span { color: var(--text); }
+  .deleted { text-decoration: line-through; color: var(--muted); }
 </style>

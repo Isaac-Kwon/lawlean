@@ -3,7 +3,7 @@
   import type { LeanSpot, Marks } from "../data/annotate";
   import type { LeanDecl, LeanVariant } from "../data/contract";
   import type { Source } from "../data/source";
-  import { lawOf, unitLabel } from "../data/uid";
+  import { articleOf, lawOf, unitLabel } from "../data/uid";
   import Async from "../lib/Async.svelte";
   import { t } from "../lib/i18n.svelte";
   import { lawHref, unitHref } from "../lib/router.svelte";
@@ -89,6 +89,7 @@
 
   $effect(() => {
     const target = uid;
+    if (target === articleOf(target)) return;
     void data.then(async () => {
       await tick();
       document.querySelector(`section [data-uid="${CSS.escape(target)}"]`)?.scrollIntoView({ block: "nearest" });
@@ -109,15 +110,15 @@
           <Tree nodes={tree.root.children} open={top} selected={uid} />
         </nav>
         <section>
-          <p class="muted small">
+          <p class="crumbs muted small">
             <a href={lawHref(law)}>{tree.law.title}</a>
             {#each ["편", "장", "절", "관"] as level (level)}{#if top.path?.[level]} › {top.path[level]}{/if}{/each}
           </p>
           <h1>{unitLabel(top.uid)}{top.title ? ` (${top.title})` : ""}</h1>
-          <p class="muted small"><code>{uid}</code> <button onclick={() => navigator.clipboard.writeText(uid)}>{t("Copy ID")}</button></p>
-          <p class="toolbar">
+          <p class="toolbar small">
             {#if article.prev}<a href={unitHref(article.prev)}>← {t("Previous article")} {unitLabel(article.prev)}</a>{/if}
             {#if article.next}<a href={unitHref(article.next)}>{t("Next article")} {unitLabel(article.next)} →</a>{/if}
+            <span class="id muted"><code>{uid}</code> <button onclick={() => navigator.clipboard.writeText(uid)}>{t("Copy ID")}</button></span>
           </p>
           <TextNotice status={article.textStatus} url={article.lawUrl} />
           <div class="seg" role="group" aria-label={t("Marks on the text")}>
@@ -148,7 +149,7 @@
           {/if}
         </section>
         <aside>
-          <div class="seg" role="group">
+          <div class="tabs" role="group">
             {#each TABS as [id, name] (id)}
               <button aria-pressed={tab === id} onclick={() => (tab = id)}>{t(name)}</button>
             {/each}
@@ -176,3 +177,9 @@
     {/if}
   {/snippet}
 </Async>
+
+<style>
+  .crumbs { margin: 0; }
+  .toolbar { gap: var(--sp-4); border-bottom: 1px solid var(--border); padding-bottom: var(--sp-2); }
+  .id { margin-left: auto; display: flex; gap: var(--sp-2); align-items: center; }
+</style>

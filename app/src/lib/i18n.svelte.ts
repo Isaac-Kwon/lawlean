@@ -1,5 +1,11 @@
 // UI strings: English is the source, Korean is optional. Statute text is never translated.
 const ko: Record<string, string> = {
+  "Order": "정렬",
+  "By title": "제목순",
+  "Newest effective date": "시행일 최신순",
+  "Show more": "더 보기",
+  "Reload": "새로고침",
+  "Legend": "범례",
   "Plain": "본문만",
   "Underline": "밑줄",
   "Labels on words": "낱말 위 표시",

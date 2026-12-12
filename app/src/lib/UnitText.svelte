@@ -48,13 +48,20 @@
 </div>
 
 <style>
-  .unit > :global(.unit) { margin-left: var(--sp-4); }
-  p { margin: var(--sp-1) 0; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
-  .selected > p { background: var(--surface); box-shadow: inset 2px 0 0 var(--accent); padding-left: var(--sp-2); }
+  .unit { font-size: var(--fs-read); line-height: var(--lh-read); }
+  .paragraph { margin-top: var(--sp-2); }
+  .item, .subitem { margin-left: var(--hang); }
+  p { margin: 2px 0; padding-left: var(--hang); white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+  .article > p { padding-left: 0; }
+  .selected:not(.article) > p { background: var(--surface); box-shadow: inset 2px 0 0 var(--accent); }
   .deleted > p { color: var(--muted); }
-  .mark { margin-right: var(--sp-1); }
+  .mark { display: inline-block; width: var(--hang); margin-left: calc(-1 * var(--hang)); }
   .tag { margin-left: var(--sp-1); }
-  .uid { margin-left: var(--sp-2); font: var(--fs-sm) var(--mono); color: var(--muted); user-select: all; }
+    /* The unit id floats over the end of its unit, so it never takes a line; shown on hover, focus and selection. */
+  p { position: relative; }
+  .uid { position: absolute; right: 0; bottom: -0.5em; padding: 0 var(--sp-1); font: 11px/1.4 var(--mono); color: var(--muted); background: var(--bg); user-select: all; opacity: 0; }
+  p:hover > .uid, p:focus-within > .uid, .selected:not(.article) > p > .uid { opacity: 1; }
+  .article > p > .uid { position: static; opacity: 1; padding: 0; }
   .ref { text-decoration: underline; }
   .ref.delegation { color: var(--deleg); text-decoration-style: dashed; }
   .slot { background: var(--slot); cursor: pointer; }
