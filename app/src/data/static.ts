@@ -333,6 +333,13 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
     return { article: id, variant, decls, conversion: conversions.flatMap((c) => c.entries) };
   }
 
+  /** The Lean files of the article's symbol group, for the lines where symbols are declared. */
+  async leanFiles(article: string, variant: LeanVariant): Promise<{ file: string; lines: string[] }[]> {
+    const id = articleOf(article);
+    const paths = id ? (await this.meta(lawOf(id)))?.files[`lean_${variant}`] ?? [] : [];
+    return Promise.all(paths.map(async (file) => ({ file, lines: (await this.text(file)).split("\n") })));
+  }
+
   // ---- clauses, notes, findings ---------------------------------------------------------------------------
 
   /** meta.counts: how far the analysis of a law got. */
@@ -395,6 +402,25 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
     return (await this.terms())
       .filter((t) => (!q || fold(t.term).includes(q)) && (!options.law || t.law_uid === options.law))
       .slice(0, options.limit);
+  }
+
+  /**
+   * For each unit inside `scope`: the terms of the given laws that it uses. Only their use lists are read; the
+   * term index is several MB with all laws.
+   */
+  async unitTerms(scope: string, laws: string[]): Promise<Map<string, string[]>> {
+    const out = new Map<string, string[]>();
+    const add = (unit: string, term: string) => {
+      if (!within(unit, scope)) return;
+      const list = out.get(unit) ?? [];
+      if (!list.includes(term)) out.set(unit, [...list, term]);
+    };
+    const exp = await this.exportJson();
+    for (const law of laws) {
+      const rows = await this.tsv(exp.indexes.term_uses.filter((p) => hasStem(p, law)));
+      for (const r of rows) add(r.src!, r.term!);
+    }
+    return out;
   }
 
   private async unitText(uid: string): Promise<string | null> {

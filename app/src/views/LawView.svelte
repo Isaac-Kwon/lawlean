@@ -24,18 +24,16 @@
       <div class="columns two">
         <nav aria-label={t("Structure")}><Tree nodes={tree.root.children} /></nav>
         <section>
-          <h1>{meta.title} <code class="muted">{meta.law_uid}</code></h1>
+          <h1>{meta.title} <code class="muted small">{meta.law_uid}</code></h1>
           <TextNotice status={tree.textStatus} url={tree.lawUrl} />
-          <table>
-            <tbody>
-              <tr><th>{t("Kind")}</th><td>{meta.kind}{meta.status ? ` · ${meta.status}` : ""}</td></tr>
-              {#if meta.promulgated}<tr><th>{t("Promulgated")}</th><td>{meta.promulgated}</td></tr>{/if}
-              {#if meta.effective}<tr><th>{t("Effective")}</th><td>{meta.effective}</td></tr>{/if}
-              {#if meta.issued}<tr><th>{t("Issued")}</th><td>{meta.issued}</td></tr>{/if}
-              <tr><th>{t("Ministry")}</th><td>{meta.ministries.join(", ")}</td></tr>
-              <tr><th>{t("Articles")}</th><td>{meta.n_articles}</td></tr>
-            </tbody>
-          </table>
+          <dl>
+            <div><dt>{t("Kind")}</dt><dd>{meta.kind}{meta.status ? ` · ${meta.status}` : ""}</dd></div>
+            {#if meta.promulgated}<div><dt>{t("Promulgated")}</dt><dd>{meta.promulgated}</dd></div>{/if}
+            {#if meta.effective}<div><dt>{t("Effective")}</dt><dd>{meta.effective}</dd></div>{/if}
+            {#if meta.issued}<div><dt>{t("Issued")}</dt><dd>{meta.issued}</dd></div>{/if}
+            <div><dt>{t("Ministry")}</dt><dd>{meta.ministries.join(", ")}</dd></div>
+            <div><dt>{t("Articles")}</dt><dd>{meta.n_articles}</dd></div>
+          </dl>
           {#if related.length}
             <h3>{t("Parent and subordinate laws")}</h3>
             <ul class="plain">
@@ -79,3 +77,9 @@
     {/if}
   {/snippet}
 </Async>
+
+<style>
+  dl { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-6); margin: var(--sp-3) 0; padding: var(--sp-3) 0; border-block: 1px solid var(--border); }
+  dt { color: var(--muted); font-size: var(--fs-sm); }
+  dd { margin: 0; }
+</style>

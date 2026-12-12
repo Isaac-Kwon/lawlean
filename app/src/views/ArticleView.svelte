@@ -1,13 +1,15 @@
 <script lang="ts">
   import { tick } from "svelte";
-  import type { LeanVariant } from "../data/contract";
+  import type { LeanSpot, Marks } from "../data/annotate";
+  import type { LeanDecl, LeanVariant } from "../data/contract";
   import type { Source } from "../data/source";
-  import { lawOf, unitLabel } from "../data/uid";
+  import { articleOf, lawOf, unitLabel } from "../data/uid";
   import Async from "../lib/Async.svelte";
   import { t } from "../lib/i18n.svelte";
   import { lawHref, unitHref } from "../lib/router.svelte";
   import Tree from "../lib/Tree.svelte";
   import UnitText from "../lib/UnitText.svelte";
+  import AnnotatedText from "../lib/AnnotatedText.svelte";
   import GrammarPanel from "./GrammarPanel.svelte";
   import TextNotice from "../lib/TextNotice.svelte";
   import LeanPanel from "./LeanPanel.svelte";
@@ -36,8 +38,58 @@
   const activeSlot = $derived(picked?.uid === uid ? picked.slot : null);
   const pick = (slot: string) => (picked = { uid, slot });
 
+  const MODES = [["plain", "Plain"], ["underline", "Underline"], ["labels", "Labels on words"]] as const;
+  type Mode = (typeof MODES)[number][0];
+  const MODE_KEY = "lawlean-viewer:text-marks";
+  const saved = (): Mode => {
+    try {
+      return MODES.find(([m]) => m === localStorage.getItem(MODE_KEY))?.[0] ?? "underline";
+    } catch {
+      return "underline"; // storage may be blocked
+    }
+  };
+  let mode: Mode = $state(saved());
+  function setMode(m: Mode) {
+    mode = m;
+    try {
+      localStorage.setItem(MODE_KEY, m);
+    } catch {
+      // storage may be blocked
+    }
+  }
+  /** The Lean line a word led to; dropped with the article. */
+  let focus = $state<(LeanSpot & { uid: string }) | null>(null);
+  function toLean(spot: LeanSpot) {
+    focus = { ...spot, uid };
+    tab = "lean";
+    showTerms = true; // Korean terms rather than the romanised identifiers
+  }
+
+  interface Loaded {
+    marks: Omit<Marks, "refs" | "record">;
+    decls: LeanDecl[];
+    conversion: { term: string; ident: string }[];
+    leanFiles: { file: string; lines: string[] }[];
+    /** False when the export has no clause split for this law. */
+    hasClauses: boolean;
+  }
+  async function load(article: string, leanVariant: LeanVariant): Promise<Loaded> {
+    const own = lawOf(article);
+    const parent = (await source.lawTree(own))?.law.parent_uid;
+    const [clauses, terms, records, lean, leanFiles] = await Promise.all([
+      source.clauses(article), source.unitTerms(article, parent ? [own, parent] : [own]), source.records(own),
+      source.lean(article, leanVariant), source.leanFiles(article, leanVariant),
+    ]);
+    return {
+      marks: { clauses: clauses ?? [], terms, notes: records.notes }, hasClauses: clauses !== null,
+      decls: lean?.decls ?? [], conversion: lean?.conversion ?? [], leanFiles,
+    };
+  }
+  const extra = $derived(mode === "plain" ? null : load(uid, variant));
+
   $effect(() => {
     const target = uid;
+    if (target === articleOf(target)) return;
     void data.then(async () => {
       await tick();
       document.querySelector(`section [data-uid="${CSS.escape(target)}"]`)?.scrollIntoView({ block: "nearest" });
@@ -58,22 +110,46 @@
           <Tree nodes={tree.root.children} open={top} selected={uid} />
         </nav>
         <section>
-          <p class="muted small">
+          <p class="crumbs muted small">
             <a href={lawHref(law)}>{tree.law.title}</a>
             {#each ["편", "장", "절", "관"] as level (level)}{#if top.path?.[level]} › {top.path[level]}{/if}{/each}
           </p>
           <h1>{unitLabel(top.uid)}{top.title ? ` (${top.title})` : ""}</h1>
-          <p class="muted small"><code>{uid}</code> <button onclick={() => navigator.clipboard.writeText(uid)}>{t("Copy ID")}</button></p>
-          <p class="toolbar">
+          <p class="toolbar small">
             {#if article.prev}<a href={unitHref(article.prev)}>← {t("Previous article")} {unitLabel(article.prev)}</a>{/if}
             {#if article.next}<a href={unitHref(article.next)}>{t("Next article")} {unitLabel(article.next)} →</a>{/if}
+            <span class="id muted"><code>{uid}</code> <button onclick={() => navigator.clipboard.writeText(uid)}>{t("Copy ID")}</button></span>
           </p>
           <TextNotice status={article.textStatus} url={article.lawUrl} />
-          <UnitText unit={top} cites={article.cites} slots={record?.slots} selected={uid} {activeSlot}
-            onslot={(slot) => { pick(slot); if (tab === "refs") tab = "norms"; }} />
+          <div class="seg" role="group" aria-label={t("Marks on the text")}>
+            {#each MODES as [id, name] (id)}
+              <button aria-pressed={mode === id} onclick={() => setMode(id)}>{t(name)}</button>
+            {/each}
+          </div>
+          {#snippet plain()}
+            <UnitText unit={top} cites={article.cites} slots={record?.slots} selected={uid} {activeSlot}
+              onslot={(slot) => { pick(slot); if (tab === "refs") tab = "norms"; }} />
+          {/snippet}
+          {#if !extra}
+            {@render plain()}
+          {:else}
+            {#await extra}
+              <p class="muted small" role="status">{t("Loading marks…")}</p>
+              {@render plain()}
+            {:then x}
+              {#if !x.hasClauses}<p class="muted small">{t("No sentence roles for this law: the data has no clause split.")}</p>{/if}
+              {#if !record}<p class="muted small">{t("No model analysis for this article, so no Lean counterparts.")}</p>{/if}
+              <AnnotatedText unit={top} marks={{ ...x.marks, refs: article.cites, record }}
+                mode={mode === "labels" ? "labels" : "underline"} decls={x.decls} conversion={x.conversion}
+                leanFiles={x.leanFiles} selected={uid} {activeSlot} onslot={pick} onlean={toLean} />
+            {:catch error}
+              <p class="muted small" role="alert">{t("Marks are not available.")} {error.message}</p>
+              {@render plain()}
+            {/await}
+          {/if}
         </section>
         <aside>
-          <div class="seg" role="group">
+          <div class="tabs" role="group">
             {#each TABS as [id, name] (id)}
               <button aria-pressed={tab === id} onclick={() => (tab = id)}>{t(name)}</button>
             {/each}
@@ -94,10 +170,16 @@
             {/if}
           {:else}
             <LeanPanel {source} article={top.uid} norms={record?.norms ?? []} {activeSlot} onslot={pick}
-              bind:variant bind:showTerms bind:showTable />
+              bind:variant bind:showTerms bind:showTable focus={focus?.uid === uid ? focus : null} />
           {/if}
         </aside>
       </div>
     {/if}
   {/snippet}
 </Async>
+
+<style>
+  .crumbs { margin: 0; }
+  .toolbar { gap: var(--sp-4); border-bottom: 1px solid var(--border); padding-bottom: var(--sp-2); }
+  .id { margin-left: auto; display: flex; gap: var(--sp-2); align-items: center; }
+</style>

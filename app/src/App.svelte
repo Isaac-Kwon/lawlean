@@ -68,18 +68,17 @@
     <a href="#/precedents" aria-current={router.route.view === "precedents" ? "page" : undefined}>{t("Decisions")}</a>
     {#if source.canRun}<a href="#/jobs" aria-current={router.route.view === "jobs" ? "page" : undefined}>{t("Jobs")}</a>{/if}
   </nav>
-  <span class="spacer"></span>
   <form role="search" onsubmit={search}>
     <input type="search" bind:this={box} bind:value={query} aria-label={t("Search")} placeholder={t("Title, citation or ID ( / )")} />
   </form>
   <label>
-    <span>{t("Theme")}</span>
+    <span class="sr-only">{t("Theme")}</span>
     <select bind:value={theme} onchange={() => applyTheme(theme)}>
       {#each THEMES as name (name)}<option value={name}>{t(name)}</option>{/each}
     </select>
   </label>
   <label>
-    <span>{t("Language")}</span>
+    <span class="sr-only">{t("Language")}</span>
     <select value={i18n.lang} onchange={(e) => setLang(e.currentTarget.value as "en" | "ko")}>
       <option value="en">English</option>
       <option value="ko">한국어</option>
@@ -119,13 +118,31 @@
 
 <style>
   header {
-    display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3);
-    padding: var(--sp-1) var(--sp-3); background: var(--bar); color: var(--bar-text);
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-4);
+    padding: 0 var(--sp-4); min-height: 44px; background: var(--bar); color: var(--bar-text);
   }
   header a { color: var(--bar-text); }
-  header a[aria-current="page"] { text-decoration: underline; }
-  .brand { font-weight: 700; }
-  .spacer { flex: 1; }
-  label { display: flex; align-items: center; gap: var(--sp-1); font-size: var(--fs-sm); }
+  header button, header select, header input {
+    background: transparent; color: var(--bar-text); border-color: color-mix(in srgb, var(--bar-text) 35%, transparent);
+  }
+  header input::placeholder { color: color-mix(in srgb, var(--bar-text) 75%, transparent); }
+  header :focus-visible { outline-color: var(--bar-text); }
+  option { background: var(--bg); color: var(--text); }
+  .brand { font-weight: 700; font-size: var(--fs-lg); }
+  nav { display: flex; align-self: stretch; overflow-x: auto; }
+  nav a { display: flex; align-items: center; padding: 0 var(--sp-3); border-bottom: 2px solid transparent; white-space: nowrap; min-height: 36px; }
+  nav a:hover { text-decoration: none; border-bottom-color: color-mix(in srgb, var(--bar-text) 40%, transparent); }
+  nav a[aria-current="page"] { border-bottom-color: var(--bar-text); font-weight: 600; }
+  form { flex: 1; display: flex; justify-content: flex-end; min-width: 12rem; }
+  form input { width: min(100%, 26rem); }
+  select { font-size: var(--fs-sm); }
   main { flex: 1; min-height: 0; overflow: auto; }
+  @media (max-width: 640px) {
+    header { padding: var(--sp-1) var(--sp-3); }
+    nav { order: 2; width: 100%; }
+    nav a { padding: 0 var(--sp-2); }
+    form { order: 1; flex-basis: 100%; }
+    form input { width: 100%; }
+    label:first-of-type { margin-left: auto; }
+  }
 </style>

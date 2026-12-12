@@ -1,11 +1,21 @@
 /* Design tokens. Components use only these. Dark is declared twice (explicit and system); test/tokens.test.ts
    checks that both blocks are identical and that text colours keep their contrast. */
 :root {
-  --font: system-ui, -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  /* Installed Korean UI faces first, so Hangul and Latin come from one design; nothing is downloaded. */
+  --font: "Pretendard Variable", Pretendard, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR",
+    "Malgun Gothic", system-ui, sans-serif;
   --mono: ui-monospace, "Cascadia Mono", Consolas, "D2Coding", "Noto Sans Mono CJK KR", monospace;
   --fs: 14px;
   --fs-sm: 12px;
   --fs-lg: 17px;
+  --fs-xl: 22px;
+  /* Statute text: larger, open leading, a measure of about 40 Hangul syllables. */
+  --fs-read: 16px;
+  --lh-read: 1.85;
+  --measure: 46rem;
+  --hang: 1.9em;
+  --control-h: 30px;
+  --radius-lg: 6px;
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;
@@ -73,4 +83,29 @@
     --syn-str: #e0ae70;
     --syn-num: #8fbcf7;
   }
+}
+
+/* The console theme: a dark control-room look. Only colours, corners and labels differ; see console.css. */
+:root[data-theme="console"] {
+  color-scheme: dark;
+  --radius: 0px;
+  --radius-lg: 0px;
+  --bg: #060405;
+  --surface: #12090a;
+  --bar: #0b0607;
+  --bar-text: #f4e8dc;
+  --border: #4a2b12;
+  --text: #f4e8dc;
+  --muted: #ab9d92;
+  --accent: #f08724;
+  --accent-on: #100702;
+  --mark: #46290a;
+  --slot: #25150c;
+  --deleg: #7fb2ff;
+  --warn: #ead45c;
+  --danger: #ff6f61;
+  --syn-kw: #f59ac4;
+  --syn-comment: #5ee39b;
+  --syn-str: #d5b465;
+  --syn-num: #7fb2ff;
 }
