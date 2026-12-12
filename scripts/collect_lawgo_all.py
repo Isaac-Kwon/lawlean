@@ -956,8 +956,11 @@ def probe(store: Store, chosen: list[Spec], catalog: dict[str, Spec], key: str, 
 
 # ── command line ─────────────────────────────────────────────────────────────────────────────────────
 
-# current texts already held in the pinned local corpora; collected only when named in --targets (owner)
-SKIP_BY_DEFAULT = ("law", "admrul", "ordin")
+# collected only when named in --targets (owner): current texts already held in the pinned local corpora,
+# and past versions, not needed for now
+SKIP_BY_DEFAULT = ("law", "admrul", "ordin",
+                   "eflawHist", "admrulHistList", "ordinHistList", "schoolHistList",
+                   "admrulHist", "ordinHist", "schoolHist", "lsHstInf", "lsJoHstInf")
 
 
 def select(names: str, everything: list[Spec]) -> list[Spec]:
