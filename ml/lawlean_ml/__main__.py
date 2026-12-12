@@ -1,4 +1,4 @@
-"""python -m lawlean_ml gate|triage|build|eval|score|baselines|leaderboard — see README.md."""
+"""python -m lawlean_ml gate|groups|goldv2|triage|build|eval|score|baselines|leaderboard — see README.md."""
 from __future__ import annotations
 
 import argparse
@@ -70,6 +70,16 @@ def main(argv=None) -> None:
     p.add_argument("--to", type=Path, required=True, help="directory for the new run (out/runs)")
     p.add_argument("--jobs", type=int, default=0)
     p.add_argument("--laws", default="", help="only these law uids (comma separated)")
+    p = sub.add_parser("groups", help="triage groups A/B/C from a gate run")
+    p.add_argument("--gate-run", type=Path, required=True)
+    p.add_argument("--to", type=Path, required=True, help="directory for the new run (out/runs)")
+    p.add_argument("--holdout", type=Path, action="append", help='jsonl with a "law" field per row')
+    p = sub.add_parser("goldv2", help="gold v2 selection, drafting requests and review sheet")
+    p.add_argument("--corpus", type=Path, required=True, help="law corpus directory at the pin")
+    p.add_argument("--admrule", type=Path, required=True)
+    p.add_argument("--ordinance", type=Path, required=True)
+    p.add_argument("--to", type=Path, required=True)
+    p.add_argument("--pool", type=int, default=3000, help="documents sampled from admrule / ordinance")
     p = sub.add_parser("score", help="eval harness v2: score one predictions file")
     p.add_argument("predictions", type=Path)
     p.add_argument("--name", required=True)
@@ -95,6 +105,14 @@ def main(argv=None) -> None:
     if a.cmd == "gate":
         from . import gate_run
         gate_run.main(a)
+        return
+    if a.cmd == "goldv2":
+        from . import goldv2
+        goldv2.main(a)
+        return
+    if a.cmd == "groups":
+        from . import groups
+        groups.main(a)
         return
     if a.cmd in ("score", "baselines", "leaderboard"):
         from . import scoring
