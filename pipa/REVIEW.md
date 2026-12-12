@@ -11,12 +11,12 @@ the version in force from 2027-03-09; provisions with a later start date are not
 
 ## Summary
 
-- units: 1022 — represented 709, not represented (with reason) 0, deleted 18, containers 85, unaccounted 210
-- articles: 131 — full 106, partial 0, deleted 2, incomplete 23
-- elements: 939 (assume 5, deeming 6, def 519, norm 409); vocabulary 1020 words; relations between provisions 64
-- readings chosen: 388 (named in the element) + 5 named assumptions (Lean `Assumption`)
-- open questions: 38; review candidates: 10
-- addenda (부칙): 54 units, status recorded for 0
+- units: 1022 — represented 904, not represented (with reason) 0, deleted 18, containers 100, unaccounted 0
+- articles: 131 — full 129, partial 0, deleted 2, incomplete 0
+- elements: 1140 (assume 5, deeming 10, def 566, norm 472, sanction 87); vocabulary 1130 words; relations between provisions 73
+- readings chosen: 491 (named in the element) + 5 named assumptions (Lean `Assumption`)
+- open questions: 48; review candidates: 15
+- addenda (부칙): 54 units, status recorded for 54
 
 ## 제1장 총칙
 
@@ -249,9 +249,12 @@ Units: container 1, represented 5. Elements: `A11.P1.topic` (def), `A11.P1.act` 
 
 ### 제11조의2 (개인정보 보호수준 평가) — full
 
-Units: container 1, represented 5. Elements: `A11_2.P1.target` (def), `보호수준평가` (def), `A11_2.P1` (obligation), `A11_2.P2` (permission), `A11_2.P3` (permission), `A11_2.P4.reward` (permission), `A11_2.P4.recommend` (permission), `A11_2.P4.rec` (def), `A11_2.P4.endeavour` (obligation), `A11_2.P4.notify` (obligation)
+Units: container 1, represented 5. Elements: `A11_2.P1.target` (def), `보호수준평가` (def), `A11_2.P1` (obligation), `A11_2.P2` (permission), `A11_2.P2.submit` (obligation), `A11_2.P3` (permission), `A11_2.P4.reward` (permission), `A11_2.P4.recommend` (permission), `A11_2.P4.rec` (def), `A11_2.P4.endeavour` (obligation), `A11_2.P4.notify` (obligation)
 
+- sanctioned: `A11_2.P2.submit` ← `A75.P4.I1`
 - **open question** (`A11_2.P2`): "제출하게 할 수 있다" — no matching duty of the head to submit is written (contrast 제11조제4항); is one implied?
+- reading (`A11_2.P2.submit`): the duty to submit is implied by the Commission's power and named by 제75조제4항제1호 ("제11조의2제2항을 위반하여 정당한 사유 없이 자료를 제출하지 아니하거나 거짓으로 제출한 자"); the justified-reason exemption comes from that item.
+- **review candidate** (`A11_2.P2.submit`): the paragraph only empowers the Commission ("제출하게 할 수 있다"), yet 제75조제4항제1호 treats it as a duty that can be breached. Review candidate: an express duty would make the 과태료 ground clearer.
 - reading (`A11_2.P4.recommend`): "필요하다고 인정하면" — the Commission's own finding (인정); "평가의 결과에 따라" is read to govern the recommendation as well as the reward.
 - reading (`A11_2.P4.endeavour`): an endeavour duty: what is owed is diligent effort towards carrying out the recommendation, not the result.
 - **open question** (`A11_2.P4.notify`): no time limit for the notice is written; the decree (제5항) may fix one.
@@ -287,6 +290,7 @@ Units: container 1, represented 2. Elements: `A14.P1` (obligation), `A14.P2` (ob
 
 Units: container 1, represented 14. Elements: `제3자` (def), `A15.P1.I1` (def), `법령등` (def), `A15.P1.I2` (def), `A15.P1.I3` (def), `A15.P1.I4` (def), `A15.P1.I5` (def), `A15.P1.I6.proviso` (def), `A15.P1.I6` (def), `A15.P1.I7` (def), `A15.P1.I7.publicHealth` (assume), `A15.P1.ground` (def), `A15.P1.collect` (permission), `A15.P1.range` (def), `A15.P1.use` (permission), `A15.P2.I1` (def), `A15.P2.I2` (def), `A15.P2.I3` (def), `A15.P2.I4` (def), `A15.P2.matter` (def), `A15.P2.inform` (obligation), `A15.P2.onChange` (obligation), `A15.P2.informedConsent` (assume), `A15.P3.factor` (def), `A15.P3.ground` (def), `A15.P3.use` (permission)
 
+- sanctioned: `A15.P1.collect` ← `A64_2.P1.I1`, `A64_2.P2.I1`, `A64_2.P2.I2`; `A15.P1.use` ← `A64_2.P1.I1`, `A64_2.P2.I1`, `A64_2.P2.I2`
 - relation crossException: `A15.P3.use` → `A18.P1.use` (encoded: A18.P1.use.exempt contains A15.P3.ground) — reading that a use permitted by 제15조제3항 does not breach 제18조제1항
 - reading (`제3자`): (R6) "제3자" is anyone who is neither a data subject of the information i nor the controller x itself.
 - reading (`A15.P1.I1`): (R2) every data subject of i consents to the act c; information about several persons needs each one's consent.
@@ -314,6 +318,7 @@ Units: container 1, represented 14. Elements: `제3자` (def), `A15.P1.I1` (def)
 
 Units: container 1, represented 3. Elements: `A16.P1` (obligation), `A16.P1.burden` (declaration), `A16.P2.beyond` (def), `A16.P2` (obligation), `A16.P3` (prohibition)
 
+- sanctioned: `A16.P3` ← `A75.P2.I1`
 - reading (`A16.P1.burden`): the second sentence allocates the burden of proving that the collection was minimal to the controller; it lays down no duty of conduct.
 - reading (`A16.P2.beyond`): "필요한 최소한의 정보 외의 개인정보" — information j that is not part of the minimum the purpose of c needs.
 - reading (`A16.P2`): "동의하지 아니할 수 있다는 사실" — the fact whose content is the data subject's refusal of the collection of information beyond the minimum; "알리고 … 수집하여야" — the notice precedes the collection.
@@ -323,6 +328,7 @@ Units: container 1, represented 3. Elements: `A16.P1` (obligation), `A16.P1.burd
 
 Units: container 1, deleted 1, represented 10. Elements: `제공공유` (def), `A17.P1.I1` (def), `A17.P1.I2` (def), `A17.P1.ground` (def), `A17.P1.provide` (permission), `A17.P1.entrustment` (assume), `A17.P2.I1` (def), `A17.P2.I2` (def), `A17.P2.I3` (def), `A17.P2.I4` (def), `A17.P2.I5` (def), `A17.P2.matter` (def), `A17.P2.inform` (obligation), `A17.P2.onChange` (obligation), `A17.P4.ground` (def), `A17.P4.provide` (permission)
 
+- sanctioned: `A17.P1.provide` ← `A64_2.P1.I1`, `A64_2.P2.I1`, `A64_2.P2.I2`, `A71.I1`, `A74.P2.A71`, `A74_2`
 - relation crossException: `A17.P4.provide` → `A18.P1.provide` (encoded: A18.P1.provide.exempt contains A17.P4.ground) — reading that a provision permitted by 제17조제4항 does not breach 제18조제1항
 - named assumption `A17.P1.entrustment` (contested): `∀ x z i g u h. (위탁(h) ∧ 행위자(h,x) ∧ 대상(h,u) ∧ 상대방(h,z)) ∧ 처리업무(u) ∧ (이전(g) ∧ 행위자(g,x) ∧ 대상(g,i) ∧ 상대방(g,z)) ∧ 위함(g,h) → ¬ 제공공유(g)` — 제26조제1항 calls the trustee a "제3자", yet a handover for entrusted processing is generally read as entrustment (제26조), not provision (제17조), since it serves the controller's own task (e.g. 대법원 2017. 4. 7. 선고 2016도13263 판결; citation to be checked).
 
@@ -330,6 +336,7 @@ Units: container 1, deleted 1, represented 10. Elements: `제공공유` (def), `
 
 Units: container 1, deleted 1, represented 19. Elements: `목적외` (def), `안전성확보조치` (def), `A18.P1.use` (prohibition), `A18.P1.provide` (prohibition), `A18.P2.I1` (def), `A18.P2.I2` (def), `A18.P2.I3` (def), `A18.P2.I5` (def), `A18.P2.I6` (def), `A18.P2.I7` (def), `A18.P2.I8` (def), `A18.P2.I9` (def), `A18.P2.I10` (def), `A18.P2.ground` (def), `A18.P2.use` (permission), `A18.P2.provide` (permission), `A18.P3.I1` (def), `A18.P3.I2` (def), `A18.P3.I3` (def), `A18.P3.I4` (def), `A18.P3.I5` (def), `A18.P3.matter` (def), `A18.P3.inform` (obligation), `A18.P3.onChange` (obligation), `A18.P4` (obligation), `A18.P5.request` (obligation), `A18.P5.recipient` (obligation)
 
+- sanctioned: `A18.P1.use` ← `A64_2.P1.I1`, `A64_2.P2.I1`, `A64_2.P2.I2`, `A71.I2`, `A74.P2.A71`, `A74_2`; `A18.P1.provide` ← `A64_2.P1.I1`, `A64_2.P2.I1`, `A64_2.P2.I2`, `A71.I2`, `A74.P2.A71`, `A74_2`
 - cites (§): `A28_8.P1`
 - relation notwithstanding: `A18.P2.use` → `A18.P1.use` (encoded: A18.P1.use.exempt contains A18.P2.ground) — "제1항에도 불구하고"
 - relation notwithstanding: `A18.P2.provide` → `A18.P1.provide` (encoded: A18.P1.provide.exempt contains A18.P2.ground) — "제1항에도 불구하고"
@@ -349,12 +356,14 @@ Units: container 1, deleted 1, represented 19. Elements: `목적외` (def), `안
 
 Units: represented 3. Elements: `A19.I1` (def), `A19.I2` (def), `A19` (prohibition)
 
+- sanctioned: `A19` ← `A64_2.P1.I1`, `A64_2.P2.I1`, `A64_2.P2.I2`, `A71.I2`, `A74.P2.A71`, `A74_2`
 - reading (`A19`): "제공받은 목적" — the purpose of the provision c by which z received i (the recipient's purpose of use under 제17조제2항제2호).
 
 ### 제20조 (정보주체 이외로부터 수집한 개인정보의 수집 출처 등 통지) — full
 
 Units: container 1, represented 9. Elements: `A20.P1.I1` (def), `A20.P1.I2` (def), `A20.P1.I3` (def), `A20.P1.matter` (def), `A20.P1.indirect` (def), `A20.P1` (obligation), `A20.P2` (obligation), `A20.P4.I1` (def), `A20.P4.I2` (def), `A20.P4.ground` (def)
 
+- sanctioned: `A20.P1` ← `A75.P2.I2`; `A20.P2` ← `A75.P2.I2`
 - cites (§): `A32.P2`, `A37.P1`
 - relation notwithstanding: `A20.P2` → `A20.P1` (encoded: none — both duties stand; 제2항 drops the request condition of 제1항 for the controllers it names) — "제1항에도 불구하고" here means "even without a request"; it does not displace 제1항.
 - relation exclusion: `A20.P4.ground` → `A20.P1`, `A20.P2` (encoded: A20.P1.exempt and A20.P2.exempt contain A20.P4.ground) — "제1항과 제2항 본문은 … 적용하지 아니한다"
@@ -368,12 +377,14 @@ Units: container 1, represented 9. Elements: `A20.P1.I1` (def), `A20.P1.I2` (def
 
 Units: container 1, represented 2. Elements: `A20_2.P1.record` (def), `A20_2.P1` (obligation)
 
+- sanctioned: `A20_2.P1` ← `A75.P2.I3`
 - reading (`A20_2.P1`): the proviso ("통지하지 아니할 수 있다") is an exemption: x holds no contact data or the like through which y could be notified.
 
 ### 제21조 (개인정보의 파기) — full
 
 Units: container 1, represented 4. Elements: `A21.P1.unneeded` (def), `A21.P1.retain` (def), `A21.P1` (obligation), `A21.P2` (obligation), `A21.P3` (obligation)
 
+- sanctioned: `A21.P1` ← `A75.P2.I4`; `A21.P3` ← `A75.P4.I2`
 - reading (`A21.P1.unneeded`): a is the event by which i became unnecessary; the three named events are examples ("… 등 그 개인정보가 불필요하게 되었을 때").
 - reading (`A21.P3`): "다른 개인정보와 분리하여서" — the formula does not name the other information the retained data is kept apart from.
 
@@ -381,6 +392,7 @@ Units: container 1, represented 4. Elements: `A21.P1.unneeded` (def), `A21.P1.re
 
 Units: container 1, deleted 2, represented 13. Elements: `판촉` (def), `A22.P1.subject` (def), `A22.P1.inform` (obligation), `A22.P1.I1` (def), `A22.P1.I2` (def), `A22.P1.I3` (def), `A22.P1.I4` (def), `A22.P1.I5` (def), `A22.P1.I6` (def), `A22.P1.I7` (def), `A22.P1.I8` (def), `A22.P1.separate` (obligation), `A22.P2` (obligation), `A22.P3.noConsent` (def), `A22.P3` (obligation), `A22.P3.burden` (declaration), `A22.P5.reason` (def), `A22.P5` (prohibition)
 
+- sanctioned: `A22.P1.inform` ← `A75.P4.I3`; `A22.P1.separate` ← `A75.P4.I3`; `A22.P2` ← `A75.P4.I3`; `A22.P3` ← `A75.P4.I3`; `A22.P5` ← `A75.P2.I1`
 - cites (§): `A30.P2`
 - reading (`A22.P1.I7`): the goods or services promoted need not be x's own.
 - reading (`A22.P1.separate`): "동의 사항을 구분하여 각각 동의를 받아야" — each consent of the listed kinds has a single object; a consent bundled with another processing breaches the duty.
@@ -394,6 +406,7 @@ Units: container 1, deleted 2, represented 13. Elements: `판촉` (def), `A22.P1
 
 Units: container 1, represented 4. Elements: `만14세미만아동` (def), `A22_2.P1.consent` (obligation), `A22_2.P1.verify` (obligation), `A22_2.P2.ground` (def), `A22_2.P2` (permission), `A22_2.P3` (obligation)
 
+- sanctioned: `A22_2.P1.consent` ← `A64_2.P1.I2`, `A64_2.P2.I1`, `A64_2.P2.I2`, `A71.I3`, `A74.P2.A71`, `A74_2`
 - relation notwithstanding: `A22_2.P2` → `A22_2.P1.consent` (encoded: A22_2.P1.consent.exempt contains A22_2.P2.ground) — "제1항에도 불구하고"
 - reading (`A22_2.P1.consent`): "이 법에 따른 동의를 받아야 할 때" — processing that rests on consent, read as processing of information not collected on a ground other than consent (A22.P3.noConsent).
 - reading (`A22_2.P2.ground`): "해당 아동으로부터 직접 수집" — the child is the 상대방 (source) of the collection, which serves obtaining the guardian's consent.
@@ -402,6 +415,7 @@ Units: container 1, represented 4. Elements: `만14세미만아동` (def), `A22_
 
 Units: container 1, represented 5. Elements: `유출등` (def), `유출방지조치` (def), `민감정보` (def), `A23.P1.I1` (def), `A23.P1.I2` (def), `A23.P1` (prohibition), `A23.P2` (obligation), `A23.P3` (obligation)
 
+- sanctioned: `A23.P1` ← `A64_2.P1.I3`, `A64_2.P2.I1`, `A64_2.P2.I2`, `A71.I4`, `A74.P2.A71`, `A74_2`; `A23.P2` ← `A75.P2.I5`; `A23.P3` ← `A75.P2.I6`
 - cites (§): `A29`
 - reading (`유출방지조치`): "유출등이 되지 아니하도록 … 조치" — a measure of u by which u prevents every loss, theft, leak, forgery, alteration or damage of i.
 - reading (`민감정보`): the named kinds (사상ㆍ신념 … 성생활 등) are sensitive by the Act itself; the delegation ("… 개인정보로서 대통령령으로 정하는 정보") fixes the further class "그 밖에 … 우려가 있는 개인정보".
@@ -412,6 +426,7 @@ Units: container 1, represented 5. Elements: `유출등` (def), `유출방지조
 
 Units: container 1, deleted 1, represented 6. Elements: `고유식별정보` (def), `A24.P1.I1` (def), `A24.P1.I2` (def), `A24.P1` (prohibition), `A24.P3` (obligation), `A24.P4` (obligation), `A24.P5` (power)
 
+- sanctioned: `A24.P1` ← `A64_2.P1.I4`, `A64_2.P2.I1`, `A64_2.P2.I2`, `A71.I5`, `A74.P2.A71`, `A74_2`; `A24.P3` ← `A75.P2.I5`
 - reading (`A24.P1`): "처리할 수 없다" is a prohibition; for a resident registration number the exceptions are those of 제24조의2제1항 ("제24조제1항에도 불구하고").
 - reading (`A24.P4`): the inquiry concerns whether x took the measures of 제3항 for the unique identifiers it processes; 보호위원회 is cited through 제7조제1항.
 - reading (`A24.P5`): "…로 하여금 제4항에 따른 조사를 수행하게 할 수 있다" — z causes (`시킴`) the agency o to carry out the inquiry h of 제4항.
@@ -420,6 +435,7 @@ Units: container 1, deleted 1, represented 6. Elements: `고유식별정보` (de
 
 Units: container 1, represented 7. Elements: `A24_2.P1.I1` (def), `A24_2.P1.I2` (def), `A24_2.P1.I3` (def), `A24_2.P1.ground` (def), `A24_2.P1` (prohibition), `A24_2.P2` (obligation), `A24_2.P3` (obligation), `A24_2.P4` (power)
 
+- sanctioned: `A24_2.P1` ← `A64_2.P1.I4`, `A64_2.P2.I1`, `A64_2.P2.I2`, `A75.P2.I7`; `A24_2.P2` ← `A75.P2.I8`; `A24_2.P3` ← `A75.P2.I9`
 - relation notwithstanding: `A24_2.P1` → `A24.P1` (encoded: A24.P1.exempt uses A24_2.P1.ground for resident registration numbers instead of 제24조제1항 각 호) — "제24조제1항에도 불구하고" — consent does not license processing a resident registration number.
 - relation notwithstanding: `A24_2.P2` → `A24.P3` (encoded: none — both duties apply) — "제24조제3항에도 불구하고" — encryption is mandatory for resident registration numbers, whatever measures 제24조제3항 and its decree would otherwise allow.
 - reading (`A24_2.P2`): the second sentence delegates the objects of encryption and their dates of application; `대통령령주민암호(i)` holds of a number the decree subjects to encryption at the time.
@@ -428,6 +444,7 @@ Units: container 1, represented 7. Elements: `A24_2.P1.I1` (def), `A24_2.P1.I2` 
 
 Units: container 1, represented 18. Elements: `설치운영` (def), `A25.P1.I1` (def), `A25.P1.I2` (def), `정당권한자` (def), `A25.P1.I3` (def), `A25.P1.I4` (def), `A25.P1.I5` (def), `A25.P1.I6` (def), `A25.P1.ground` (def), `A25.P1` (prohibition), `A25.P2.place` (def), `A25.P2.facility` (def), `A25.P2` (prohibition), `A25.P3` (obligation), `고정형영상정보처리기기운영자` (def), `A25.P4.I1` (def), `A25.P4.I2` (def), `A25.P4.I3` (def), `A25.P4.I4` (def), `A25.P4.matter` (def), `A25.P4` (obligation), `A25.P5.aim` (prohibition), `A25.P5.record` (prohibition), `A25.P6` (obligation), `A25.P7` (obligation), `A25.P8.entrust` (permission), `A25.P8.public` (obligation)
 
+- sanctioned: `A25.P1` ← `A75.P2.I10`; `A25.P2` ← `A75.P1.I1`; `A25.P5.aim` ← `A72.I1`, `A74.P2.A72`, `A74_2`; `A25.P5.record` ← `A72.I1`, `A74.P2.A72`, `A74_2`; `A25.P6` ← `A75.P2.I5`
 - cites (§): `A29`
 - reading (`A25.P1`): "누구든지" — the prohibition binds everyone, not only controllers.
 - reading (`A25.P2`): "내부를 볼 수 있도록" — the device's field of view covers the inside of the place (`시야`).
@@ -442,6 +459,7 @@ Units: container 1, represented 18. Elements: `설치운영` (def), `A25.P1.I1` 
 
 Units: container 1, represented 7. Elements: `A25_2.P1.image` (def), `이동형촬영` (def), `이동형영상정보처리기기운영자` (def), `A25_2.P1.I1` (def), `A25_2.P1.I2` (def), `A25_2.P1.I3` (def), `A25_2.P1.ground` (def), `A25_2.P1` (prohibition), `A25_2.P2` (prohibition), `A25_2.P3` (obligation), `A25_2.P4.safety` (obligation), `A25_2.P4.policy` (obligation), `A25_2.P4.entrust` (permission), `A25_2.P4.public` (obligation)
 
+- sanctioned: `A25_2.P1` ← `A75.P2.I11`; `A25_2.P2` ← `A75.P1.I2`; `A25_2.P4.safety` ← `A75.P2.I5`
 - cites (§): `A29`
 - relation mutatis: `A25_2.P4.safety` → `A25.P6` (encoded: A25_2.P4.safety (operator of a mobile device in place of the fixed-device operator)) — "제25조제6항부터 제8항까지의 규정을 준용한다"
 - relation mutatis: `A25_2.P4.policy` → `A25.P7` (encoded: A25_2.P4.policy)
@@ -456,6 +474,7 @@ Units: container 1, represented 7. Elements: `A25_2.P1.image` (def), `이동형�
 
 Units: container 1, represented 11. Elements: `처리업무` (def), `A26.P1.I1` (def), `A26.P1.I2` (def), `A26.P1.I3` (def), `A26.P1` (obligation), `수탁자` (def), `위탁자` (def), `A26.P2` (obligation), `A26.P3` (obligation), `A26.P3.onChange` (obligation), `A26.P4` (obligation), `A26.P5` (prohibition), `A26.P6` (obligation), `A26.P7.employee` (deeming), `A26.P8.trustee` (deeming)
 
+- sanctioned: `A26.P1` ← `A75.P4.I4`; `A26.P2` ← `A75.P4.I5`; `A26.P3` ← `A75.P2.I12`; `A26.P3.onChange` ← `A75.P2.I12`; `A26.P4` ← `A64_2.P1.I5`, `A64_2.P2.I1`, `A64_2.P2.I2`; `A26.P5` ← `A71.I2`, `A74.P2.A71`, `A74_2`; `A26.P6` ← `A75.P3.I1`
 - relation mutatis: `A26.P8.trustee` → `L011357.A15`, `L011357.A16`, `L011357.A17`, `L011357.A18`, `L011357.A21`, `L011357.A22`, `L011357.A22_2`, `L011357.A23`, `L011357.A24`, `L011357.A24_2`, `L011357.A25`, `L011357.A25_2`, `L011357.A27`, `L011357.A28`, `L011357.A28_2`, `L011357.A28_3`, `L011357.A28_4`, `L011357.A28_5`, `L011357.A28_7`, `L011357.A28_8`, `L011357.A28_9`, `L011357.A28_10`, `L011357.A28_11`, `L011357.A29`, `L011357.A30`, `L011357.A30_2`, `L011357.A30_3`, `L011357.A31`, `L011357.A33`, `L011357.A34`, `L011357.A34_2`, `L011357.A35`, `L011357.A35_2`, `L011357.A36`, `L011357.A37`, `L011357.A37_2`, `L011357.A38`, `L011357.A59`, `L011357.A63`, `L011357.A63_2`, `L011357.A64_2` (encoded: Deeming A26.P8.trustee (scope: the listed articles) extends 개인정보처리자 to 수탁자) — the sanctions cite "(제26조제8항에 따라 준용되는 경우를 포함한다)": a trustee's breach of a listed duty is the breach of the same norm under the deeming.
 - reading (`수탁자`): "(… 위탁받은 업무를 다시 위탁받은 제3자를 포함하며, 이하 "수탁자"라 한다)" — z is a trustee of controller x directly, or by one further entrustment of (part of) the task.
 - **open question** (`수탁자`): Is a trustee at a third or later level of entrustment also a 수탁자? The text names one re-entrustment; the formula takes one level.
@@ -469,6 +488,7 @@ Units: container 1, represented 11. Elements: `처리업무` (def), `A26.P1.I1` 
 
 Units: container 1, represented 6. Elements: `영업양도등` (def), `영업양수자등` (def), `A27.P1.I1` (def), `A27.P1.I2` (def), `A27.P1.I3` (def), `A27.P1` (obligation), `A27.P2` (obligation), `A27.P3` (permission), `A27.P3.controller` (deeming)
 
+- sanctioned: `A27.P1` ← `A75.P4.I6`; `A27.P2` ← `A75.P4.I6`; `A27.P3` ← `A71.I2`, `A74.P2.A71`, `A74_2`
 - reading (`A27.P1.I2`): "성명(법인의 경우에는 법인의 명칭을 말한다)".
 - reading (`A27.P1.I3`): "원하지 아니하는 경우 조치할 수 있는 방법 및 절차" — the ways in which the data subject can act against the transfer a.
 - reading (`A27.P1`): "미리" — before the transfer (`선행`).
@@ -486,6 +506,7 @@ Units: container 1, represented 2. Elements: `개인정보취급자` (def), `A28
 
 Units: container 1, represented 2. Elements: `A28_2.purpose` (def), `A28_2.P1` (permission), `A28_2.P2` (prohibition)
 
+- sanctioned: `A28_2.P1` ← `A71.I2`, `A74.P2.A71`, `A74_2`; `A28_2.P2` ← `A71.I2`, `A74.P2.A71`, `A74_2`
 - relation crossException: `A28_2.P1` → `L011357.A15.P1`, `L011357.A17.P1`, `L011357.A18.P1` (encoded: record) — 특례: for the listed purposes, pseudonymised data may be processed (including provided and used beyond the original purpose) without the consent that 제15조제1항, 제17조제1항 and 제18조제1항 otherwise require. The other rules of the Act stay, subject to 제28조의7.
 - reading (`A28_2.P1`): "정보주체의 동의 없이 … 처리할 수 있다" — the licensed act is processing without consent; processing with consent needs no special rule. @unlicensed[A28_2.P1] is processing of pseudonymised data without consent for some other purpose (제71조제2호 cites 제28조의2).
 - reading (`A28_2.P2`): "특정 개인을 알아보기 위하여 사용될 수 있는 정보" — some information j included in the provision e by which an individual can be identified; the possibility is written as an identification k that uses j.
@@ -494,6 +515,7 @@ Units: container 1, represented 2. Elements: `A28_2.purpose` (def), `A28_2.P1` (
 
 Units: container 1, represented 3. Elements: `A28_3.P1.join` (def), `A28_3.agency` (def), `A28_3.P1` (prohibition), `A28_3.P2` (obligation)
 
+- sanctioned: `A28_3.P1` ← `A71.I6`, `A74.P2.A71`, `A74_2`; `A28_3.P2` ← `A71.I7`, `A74.P2.A71`, `A74_2`
 - cites (§): `A58_2`
 - relation notwithstanding: `A28_3.P1` → `A28_2.P1` (encoded: A28_3.P1.exempt) — 제28조의2 licenses processing; the combination of two controllers' pseudonymised data is still reserved to a designated agency. The permission A28_2.P1 does not exempt the combining act from A28_3.P1.
 - reading (`A28_3.P1.join`): "서로 다른 개인정보처리자 간의 가명정보의 결합" — pseudonymised data processed by two different controllers are combined.
@@ -505,6 +527,7 @@ Units: container 1, represented 3. Elements: `A28_3.P1.join` (def), `A28_3.agenc
 
 Units: container 1, represented 3. Elements: `A28_4.under` (def), `A28_4.P1` (obligation), `A28_4.P2` (permission), `A28_4.P3.matter` (def), `A28_4.P3.record` (obligation), `A28_4.P3.keep` (obligation)
 
+- sanctioned: `A28_4.P1` ← `A75.P2.I5`; `A28_4.P3.record` ← `A75.P4.I7`; `A28_4.P3.keep` ← `A75.P4.I7`
 - reading (`A28_4.under`): "제28조의2 또는 제28조의3에 따라 가명정보를 처리하는" — processing for a purpose of 제28조의2, or of data that went into or came out of a combination under 제28조의3.
 - reading (`A28_4.P1`): "원래의 상태로 복원하기 위한 추가 정보를 별도로 분리하여 보관ㆍ관리하는 등" — the Act names this measure itself, so it is required in addition to the decree's list.
 - reading (`A28_4.P2`): "처리목적 등을 고려하여" — the purpose is the named factor; other factors come in through the decree and practice.
@@ -515,6 +538,7 @@ Units: container 1, represented 3. Elements: `A28_4.under` (def), `A28_4.P1` (ob
 
 Units: container 1, represented 2. Elements: `A28_5.P1` (prohibition), `A28_5.P2` (obligation)
 
+- sanctioned: `A28_5.P1` ← `A64_2.P1.I6`, `A64_2.P2.I1`, `A64_2.P2.I2`, `A71.I8`, `A74.P2.A71`, `A74_2`; `A28_5.P2` ← `A75.P2.I13`
 - reading (`A28_5.P1`): "가명정보를 처리하는 자" — anyone processing under 제28조의2 or 제28조의3, not only a 개인정보처리자 (subject ⊤, the condition names the processing).
 - reading (`A28_5.P2`): "해당 정보의 처리를 중지" — stopping (`중지`) with the generated information j as its object stands for stopping its processing.
 
@@ -533,6 +557,7 @@ Units: represented 1. Elements: `A28_7.pseudo` (def)
 
 Units: container 1, represented 20. Elements: `A28_8.transfer` (def), `A28_8.recipient` (def), `A28_8.P1.I1` (def), `A28_8.P1.I2` (def), `A28_8.P1.I3` (def), `A28_8.P1.I3.S1` (def), `A28_8.P1.I3.S2` (def), `A28_8.P1.I4` (def), `A28_8.P1.I4.S1` (def), `A28_8.P1.I4.S2` (def), `A28_8.P1.I5` (def), `A28_8.P1.proviso` (def), `A28_8.P1.ban` (prohibition), `A28_8.P2.I1` (def), `A28_8.P2.I2` (def), `A28_8.P2.I3` (def), `A28_8.P2.I4` (def), `A28_8.P2.I5` (def), `A28_8.P2.matter` (def), `A28_8.P2` (obligation), `A28_8.P3` (obligation), `A28_8.P4.comply` (obligation), `A28_8.P4.ch5` (def), `A28_8.P4.safeguard` (obligation), `A28_8.P5` (prohibition)
 
+- sanctioned: `A28_8.P1.ban` ← `A64_2.P1.I7`, `A64_2.P2.I1`, `A64_2.P2.I2`; `A28_8.P4.safeguard` ← `A75.P2.I14`
 - cites (§): `A17`, `A18`, `A19`, `A35`, `A35_2`, `A35_3`, `A35_4`, `A36`, `A37`, `A37_2`, `A38`, `A39`, `A39_2`
 - relation crossException: `A28_8.P1.proviso` → `A28_8.P1.ban` (encoded: A28_8.P1.ban.exempt) — "다만, 다음 각 호의 어느 하나에 해당하는 경우에는 … 이전할 수 있다".
 - relation crossException: `A28_8.P1.ban` → `L011357.A17.P1`, `L011357.A26` (encoded: record) — the ban adds to the general rules: a provision abroad needs a ground of 제17조 and one of 제28조의8제1항 단서; an entrustment abroad needs 제26조 and a ground of 제28조의8제1항 단서 (제3호 is the contract ground). The general rules stay (제28조의8제4항).
@@ -553,6 +578,7 @@ Units: container 1, represented 20. Elements: `A28_8.transfer` (def), `A28_8.rec
 
 Units: container 1, represented 5. Elements: `A28_9.P1.I1` (def), `A28_9.P1.I2` (def), `A28_9.P1` (power), `A28_9.P1.obey` (obligation), `A28_9.P2` (right)
 
+- sanctioned: `A28_9.P1.obey` ← `A64_2.P1.I8`, `A64_2.P2.I1`, `A64_2.P2.I2`
 - reading (`A28_9.P1.obey`): the duty to obey is implied by the power to order; 제64조의2제1항제8호 ("국외 이전 중지 명령을 따르지 아니한 경우", also as applied by 제26조제8항 and 제28조의11) names it: @breach[A28_9.P1.obey](x,o).
 - **review candidate** (`A28_9.P1.obey`): 제64조의2제1항제8호 cites "제28조의9제1항을 위반하여", but 제1항 confers a power on the Commission; the controller's duty to obey is only implied. Review candidate: an express duty would make the 과징금 ground clearer.
 - reading (`A28_9.P2`): "명령을 받은 날부터 7일 이내" — counted from the receipt of the order (`수령`); the day count is `withinDays` (민법 제157조 초일 불산입 is assumed in `Sym.gap`).
@@ -621,6 +647,7 @@ Units: represented 1. Elements: `A28_15.target` (def), `A28_15` (power), `A28_15
 
 Units: represented 1. Elements: `A29.safeguards` (def), `A29` (obligation)
 
+- sanctioned: `A29` ← `A64_2.P1.I9`, `A64_2.P2.I1`, `A64_2.P2.I2`, `A64_2.P2.I3`, `A75.P2.I5`
 - reading (`A29.safeguards`): "유출등이 되지 아니하도록 … 안전성 확보에 필요한 기술적ㆍ관리적 및 물리적 조치" — one measure of each of the three kinds, each needed for securing the safety of t, which serves preventing every 유출등 of t.
 - reading (`A29`): "내부 관리계획 수립, 접속기록 보관 등" — the two measures the Act names itself are required in any case; the rest is the decree's list.
 
@@ -628,6 +655,7 @@ Units: represented 1. Elements: `A29.safeguards` (def), `A29` (obligation)
 
 Units: container 1, represented 15. Elements: `개인정보처리방침` (def), `A30.P1.I1` (def), `A30.P1.I2` (def), `A30.P1.I3` (def), `A30.P1.I3_2` (def), `A30.P1.I3_3` (def), `A30.P1.I4` (def), `A30.P1.I4_2` (def), `A30.P1.I5` (def), `A30.P1.I6` (def), `A30.P1.I7` (def), `A30.P1.I8` (def), `A30.P1.item` (def), `A30.P1.establish` (obligation), `A30.P1.public` (obligation), `A30.P2` (obligation), `A30.P3` (constitutive), `A30.P4` (power)
 
+- sanctioned: `A30.P1.establish` ← `A75.P4.I8`; `A30.P2` ← `A75.P4.I8`
 - cites (§): `A21.P1`, `A23.P1`, `A23.P3`
 - reading (`A30.P1.I3`): "(해당되는 경우에만 정한다)" — the item exists only where x provides data to a third party; the existential carries the condition (same for 제3호의3, 제4호, 제4호의2 and 제7호).
 - reading (`A30.P1.I3_2`): "(제21조제1항 단서에 따라 … 보존하여야 하는 경우에는 그 보존근거와 보존하는 개인정보 항목을 포함한다)" — the legal basis of retention and the retained items.
@@ -658,6 +686,7 @@ Units: represented 1. Elements: `A30_3` (obligation)
 
 Units: container 1, represented 21. Elements: `A31.P1.task` (def), `A31.P1.designated` (def), `A31.P1.small` (def), `A31.P2.default` (def), `개인정보보호책임자` (def), `A31.P1.appoint` (obligation), `A31.P10.qualify` (prohibition), `A31.P3.change` (def), `A31.P3.I1` (obligation), `A31.P3.I2` (obligation), `A31.P4.I1` (def), `A31.P4.I2` (def), `A31.P4.I3` (def), `A31.P4.I4` (def), `A31.P4.I5` (def), `A31.P4.I6` (def), `A31.P4.I7` (def), `A31.P4.I8` (def), `A31.P4.I9` (def), `A31.P4.task` (def), `A31.P4` (obligation), `A31.P5` (power), `A31.P6.fix` (obligation), `A31.P6.report` (obligation), `A31.P7.noDetriment` (prohibition), `A31.P7.independence` (obligation), `A31.P8.business` (def), `A31.P8.council` (def), `A31.P8` (permission), `A31.P9` (power)
 
+- sanctioned: `A31.P1.appoint` ← `A75.P2.I14_2`; `A31.P10.qualify` ← `A75.P2.I14_2`; `A31.P3.I1` ← `A75.P2.I14_3`; `A31.P3.I2` ← `A75.P2.I14_4`
 - relation crossException: `A31.P1.small` → `A31.P1.appoint` (encoded: A31.P1.appoint.exempt) — 단서 "지정하지 아니할 수 있다"; 제2항 then makes the owner or representative the officer.
 - reading (`A31.P1.small`): "종업원 수, 매출액 등이 대통령령으로 정하는 기준에 해당하는" — the factors are examples; the decree sets the threshold.
 - reading (`A31.P3.I1`): "이사회(법인인 경우로 한정한다. 이하 같다)" — the board resolution is required of corporations only.
@@ -671,6 +700,7 @@ Units: container 1, represented 21. Elements: `A31.P1.task` (def), `A31.P1.desig
 
 Units: container 1, represented 12. Elements: `A31_2.P1.I1` (def), `A31_2.P1.I2` (def), `A31_2.P1.I3` (def), `A31_2.P1.matter` (def), `A31_2.P1.foreign` (def), `국내대리인` (def), `A31_2.P1` (obligation), `A31_2.P2.corp` (def), `A31_2.P2.I1` (def), `A31_2.P2.I2` (def), `A31_2.P2` (prohibition), `A31_2.P3` (obligation), `A31_2.P4.I1` (def), `A31_2.P4.I2` (def), `A31_2.P4.item` (def), `A31_2.P4` (obligation), `A31_2.P5.imputed` (def), `A31_2.P5` (deeming)
 
+- sanctioned: `A31_2.P1` ← `A75.P3.I2`; `A31_2.P2` ← `A75.P3.I3`; `A31_2.P3` ← `A75.P3.I4`; `A31_2.P4` ← `A75.P4.I9_2`
 - cites (§): `A63.P1`
 - relation equivalence: `A31_2.P5` → `L011357` (encoded: A31_2.P5 (a `deeming` norm: 행위자(a,x))) — the deeming is not limited to sanctions; it imputes the act for every provision of the Act.
 - reading (`A31_2.P1.I2`): "제34조제1항ㆍ제2항에 따른 통지 및 같은 조 제4항에 따른 유출등의 신고" — written by its content (notice to data subjects, report to the Commission or agency).
@@ -695,6 +725,7 @@ Units: container 1, represented 18. Elements: `A32.P2.I1` (def), `A32.P2.I2` (de
 
 Units: container 1, represented 12. Elements: `A32_2.cert` (def), `A32_2.P1.certify` (power), `A32_2.P1.mandatory` (obligation), `A32_2.P2` (constitutive), `A32_2.P3.I1` (def), `A32_2.P3.I2` (def), `A32_2.P3.I3` (def), `A32_2.P3.I4` (def), `A32_2.P3.ground` (def), `A32_2.P3.revoke` (power), `A32_2.P3.revokeMust` (obligation), `A32_2.P4` (obligation), `A32_2.P5.agency` (def), `A32_2.P5` (power), `A32_2.P6` (permission), `A32_2.P6.false` (prohibition)
 
+- sanctioned: `A32_2.P1.mandatory` ← `A75.P2.I15`; `A32_2.P6.false` ← `A75.P2.I15_2`
 - relation crossException: `A32_2.P1.mandatory` → `A32_2.P1.certify` (encoded: record) — 단서: for controllers above the decree's threshold, certification is a duty, not an option.
 - relation crossException: `A32_2.P3.revokeMust` → `A32_2.P3.revoke` (encoded: record) — 단서 "제1호에 해당하는 경우에는 취소하여야 한다" — the power becomes a duty for certificates obtained by fraud.
 - reading (`A32_2.P1.certify`): "일련의 조치가 이 법에 부합하는지 등에 관하여 인증" — the certificate attests that x's measures fit (`적합`) the Act.
@@ -707,6 +738,7 @@ Units: container 1, represented 12. Elements: `A32_2.cert` (def), `A32_2.P1.cert
 
 Units: container 1, represented 20. Elements: `영향평가` (def), `A33.P1.risk` (def), `A33.P1` (obligation), `평가기관` (def), `A33.P2.designate` (power), `A33.P2.commission` (obligation), `A33.P3.I1` (def), `A33.P3.I2` (def), `A33.P3.I3` (def), `A33.P3.I4` (def), `A33.P3.factor` (def), `A33.P3` (obligation), `A33.P4` (power), `A33.P5` (obligation), `A33.P6` (obligation), `A33.P7.I1` (def), `A33.P7.I2` (def), `A33.P7.I3` (def), `A33.P7.I4` (def), `A33.P7.I5` (def), `A33.P7.revoke` (power), `A33.P7.revokeMust` (obligation), `A33.P8` (obligation), `A33.P11` (obligation)
 
+- sanctioned: `A33.P1` ← `A75.P2.I16`
 - relation exclusion: `A32.P6.body` → `A33.P1` (encoded: A33.P1.exempt) — 제10항: impact assessment of 국회, 법원, 헌법재판소 and 중앙선거관리위원회 follows their own rules.
 - relation crossException: `A33.P7.revokeMust` → `A33.P7.revoke` (encoded: record) — 단서 "제1호 또는 제2호에 해당하는 경우에는 … 취소하여야 한다".
 - reading (`A33.P3.I2`): "제3자 제공 여부" — the matter is whether data of f are provided to third parties; the formula names the provision it is about.
@@ -720,6 +752,7 @@ Units: container 1, represented 20. Elements: `영향평가` (def), `A33.P1.risk
 
 Units: container 1, represented 12. Elements: `A34.P1.I1` (def), `A34.P1.I2` (def), `A34.P1.I3` (def), `A34.P1.I4` (def), `A34.P1.I5` (def), `A34.P1.I6` (def), `A34.P1.I7` (def), `A34.P1.item` (def), `A34.P1.proviso` (def), `A34.P1.notify` (obligation), `A34.P2.item` (def), `A34.P2.notify` (obligation), `A34.P3` (obligation), `A34.P4.agency` (def), `A34.P4.report` (obligation), `A34.P4.support` (power)
 
+- sanctioned: `A34.P1.notify` ← `A75.P2.I17`; `A34.P2.notify` ← `A75.P2.I17`; `A34.P4.report` ← `A75.P2.I18`
 - cites (§): `A39`, `A39_2`, `A43`
 - relation crossException: `A34.P1.proviso` → `A34.P1.notify` (encoded: A34.P1.notify.alt) — 단서: a substitute measure fulfils the duty.
 - relation notwithstanding: `A34.P2.notify` → `A34.P1.notify` (encoded: record) — "제1항에도 불구하고": where only a possibility is known, the duty of 제2항 applies instead of that of 제1항 (no actual 유출등 is required).
@@ -745,6 +778,7 @@ Units: container 1, represented 2. Elements: `A34_2.P1.kind` (def), `A34_2.expos
 
 Units: container 1, represented 13. Elements: `A35.P1` (right), `A35.P2` (right), `A35.P3.grant` (obligation), `A35.P3.defer` (permission), `A35.P3.notify` (obligation), `A35.P3.resume` (obligation), `A35.P4` (permission), `A35.P4.notify` (obligation), `A35.P4.I1` (def), `A35.P4.I2` (def), `A35.P4.I3` (def), `A35.P4.I3.S1` (def), `A35.P4.I3.S2` (def), `A35.P4.I3.S3` (def), `A35.P4.I3.S4` (def), `A35.P4.I3.S5` (def)
 
+- sanctioned: `A35.P3.grant` ← `A75.P2.I19`; `A35.P3.notify` ← `A75.P4.I10`; `A35.P4.notify` ← `A75.P4.I10`
 - cites (§): `A35.P1`, `A35.P2`
 - relation notwithstanding: `A35.P2` → `A35.P1` (encoded: record) — "제1항에도 불구하고" adds a channel for requests to public bodies; the right of 제1항 stays, so no field of A35.P1 changes.
 - reading (`A35.P2`): "직접 열람을 요구하거나 … 보호위원회를 통하여 열람을 요구할 수 있다" — the same request addressed to the public body, either with no intermediary or passed through the Commission (`통하여(q,b)`).
@@ -773,6 +807,7 @@ Units: container 1, represented 19. Elements: `A35_2.P1` (right), `A35_2.P1.I1` 
 
 Units: container 1, represented 19. Elements: `A35_3.P1.authority` (def), `개인정보관리전문기관` (def), `A35_3.P1` (obligation), `A35_3.P1.designate` (power), `A35_3.P1.support` (def), `A35_3.P1.I1` (def), `A35_3.P1.I2` (def), `A35_3.P1.I3` (def), `A35_3.P1.I4` (def), `A35_3.P2` (def), `A35_3.P2.I1` (def), `A35_3.P2.I2` (def), `A35_3.P2.I3` (def), `A35_3.P3` (prohibition), `A35_3.P3.I1` (def), `A35_3.P3.I2` (def), `A35_3.P4` (power), `A35_3.P4.mustCancel` (obligation), `A35_3.P4.I1` (def), `A35_3.P4.I2` (def), `A35_3.P5` (obligation), `A35_3.P6` (permission), `A35_3.P7` (permission)
 
+- sanctioned: `A35_3.P1` ← `A75.P2.I20`; `A35_3.P3` ← `A75.P2.I21`
 - cites (§): `A35_2`, `A35_3.P1`, `A35_3.P4`
 - relation notwithstanding: `A35_3.P4.mustCancel` → `A35_3.P4` (encoded: record) — the proviso turns the power into a duty for 제1호 (A35_3.P4.mustCancel); A35_3.P4 keeps the discretion for 제2호. Both norms are stated, so nothing is folded into a field.
 - reading (`A35_3.P1.authority`): "보호위원회 또는 관계 중앙행정기관의 장" — the Commission is written as the committee established under 제7조제1항; "관계" (the ministry concerned) is not narrowed further.
@@ -791,6 +826,7 @@ Units: container 1, represented 8. Elements: `A35_4.P1` (obligation), `A35_4.P2`
 
 Units: container 1, represented 6. Elements: `A36.P1.correct` (right), `A36.P1.delete` (right), `A36.P1.proviso` (def), `A36.P2.special` (def), `A36.P2.correct` (obligation), `A36.P2.notifyResult` (obligation), `A36.P3.unrecoverable` (def), `A36.P3` (obligation), `A36.P4` (obligation), `A36.P5` (permission)
 
+- sanctioned: `A36.P2.correct` ← `A73.P1.I1`, `A74.P2.A73`, `A74_2`, `A75.P2.I22`; `A36.P2.notifyResult` ← `A75.P4.I10`; `A36.P4` ← `A75.P4.I10`
 - cites (§): `A35`, `A36.P1`, `A36.P2`
 - relation exclusion: `A36.P1.proviso` → `A36.P1.delete` (encoded: A36.P1.delete.exempt)
 - relation exclusion: `A36.P2.special` → `A36.P2.correct`, `A36.P2.notifyResult` (encoded: A36.P2.correct.exempt, A36.P2.notifyResult.exempt) — "다른 법령에 특별한 절차가 규정되어 있는 경우를 제외하고는".
@@ -802,6 +838,7 @@ Units: container 1, represented 6. Elements: `A36.P1.correct` (right), `A36.P1.d
 
 Units: container 1, represented 10. Elements: `A37.P1.registered` (def), `A37.P1.stop` (right), `A37.P1.withdraw` (right), `A37.P2.stop` (obligation), `A37.P2.refuse` (permission), `A37.P2.grounds` (def), `A37.P2.I1` (def), `A37.P2.I2` (def), `A37.P2.I3` (def), `A37.P2.I4` (def), `A37.P3` (obligation), `A37.P4` (obligation), `A37.P5` (obligation)
 
+- sanctioned: `A37.P2.stop` ← `A73.P1.I2`, `A74.P2.A73`, `A74_2`; `A37.P3` ← `A75.P2.I23`; `A37.P4` ← `A75.P4.I10`; `A37.P5` ← `A75.P2.I23`
 - cites (§): `A32`, `A37.P1`
 - relation exclusion: `A37.P2.refuse` → `A37.P2.stop` (encoded: A37.P2.stop.exempt) — the proviso of 제2항 ("다만, … 거절할 수 있다").
 - relation crossException: `A37.P2.grounds` → `A37.P3` (encoded: A37.P3.exempt) — the proviso of 제3항 points to the grounds of 제2항 각 호.
@@ -818,6 +855,7 @@ Units: container 1, represented 10. Elements: `A37.P1.registered` (def), `A37.P1
 
 Units: container 1, represented 5. Elements: `자동화된결정` (def), `A37_2.P1` (right), `A37_2.P2` (right), `A37_2.P3` (obligation), `A37_2.P4` (obligation)
 
+- sanctioned: `A37_2.P3` ← `A75.P2.I24`
 - cites (§): `A15.P1.I1`, `A15.P1.I2`, `A15.P1.I4`
 - relation crossException: `A37_2.P1` → `L011357.A15.P1.I1`, `L011357.A15.P1.I2`, `L011357.A15.P1.I4` (encoded: A37_2.P1.exempt) — the proviso ("다만, 자동화된 결정이 제15조제1항제1호ㆍ제2호 및 제4호에 따라 이루어지는 경우에는 그러하지 아니하다").
 - reading (`자동화된결정`): "(인공지능기술을 적용한 시스템을 포함한다)" is read literally: a system using AI technology counts even if a person takes part.
@@ -871,6 +909,7 @@ Units: container 1, represented 5. Elements: `A39_3.P1.suit` (def), `A39_3.P1.ne
 
 Units: container 1, represented 14. Elements: `비밀유지명령` (def), `A39_4.P1` (power), `A39_4.P1.prior` (def), `A39_4.order` (prohibition), `A39_4.P1.I1` (def), `A39_4.P1.I2` (def), `A39_4.P1.I3` (def), `A39_4.P2` (obligation), `A39_4.P2.I1` (def), `A39_4.P2.I2` (def), `A39_4.P3` (obligation), `A39_4.P3.I1` (def), `A39_4.P3.I2` (def), `A39_4.P3.I3` (def), `A39_4.P4` (obligation), `A39_4.P5` (constitutive), `A39_4.P6` (right)
 
+- sanctioned: `A39_4.order` ← `A73.P1.I3`, `A74.P2.A73`, `A74_2`
 - cites (§): `A39_3.P1`, `A39_4.P1`
 - relation exclusion: `A39_4.P1.prior` → `A39_4.P1` (encoded: A39_4.P1.exempt) — the proviso ("다만, 그 신청 시점까지 … 이미 취득하고 있는 경우에는 그러하지 아니하다").
 - reading (`A39_4.P1.prior`): the secret t z already held is the secret the application names; the formula does not tie them.
@@ -970,6 +1009,7 @@ Units: container 1, represented 2. Elements: `A44.P1` (obligation), `A44.P1.exte
 
 Units: container 1, represented 5. Elements: `A45.P1.request` (power), `A45.P1.comply` (obligation), `A45.P2.inspect` (power), `A45.P2.inspector` (def), `A45.P2.inspection` (def), `A45.P2.tolerate` (prohibition), `A45.P3` (obligation), `A45.P4` (power), `A45.P5` (power)
 
+- sanctioned: `A45.P1.comply` ← `A75.P4.I11`; `A45.P2.tolerate` ← `A75.P4.I12`
 - cites (§): `A43.P1`, `A45.P1`
 - reading (`A45.P1.comply`): "요청에 따라야 한다" — submitting the requested materials truthfully; 제75조제4항제11호 fines both not submitting and submitting falsely, so truthfulness is part of the duty.
 - reading (`A45.P2.inspect`): "…으로 하여금 … 하게 할 수 있다" — the committee has a member or an official do the inspection (`하게함`, content = the inspection).
@@ -1118,179 +1158,315 @@ Units: container 1, represented 3. Elements: `A57.P1` (constitutive), `A57.P2` (
 
 ## 제9장 보칙
 
-### 제58조 (적용의 일부 제외) — incomplete
+### 제58조 (적용의 일부 제외) — full
 
-Units: deleted 2, unaccounted 7. Elements: —
+Units: container 1, deleted 2, represented 6. Elements: `A58.P1.I2` (def), `A58.P1.I4` (def), `A58.P1.excluded` (def), `A58.P2.cctv` (def), `A58.P3.club` (def), `A58.P4.minimal` (obligation), `A58.P4.measures` (obligation)
 
+- cites (§): `A25.P1`
+- relation exclusion: `A58.P1.excluded` → `L011357.제3장`, `L011357.제4장`, `L011357.제5장`, `L011357.제6장`, `L011357.제7장`, `L011357.제8장` (encoded: record (targets are the chapters 제15조–제57조; Checks restricts a sample norm with NormB.restrictTo)) — "제3장부터 제8장까지를 적용하지 아니한다" — the duties of 제15조–제57조 do not reach the listed information; 제1장, 제2장, 제9장 and 제10장 still apply, and so does 제4항.
+- relation exclusion: `A58.P2.cctv` → `L011357.A15`, `L011357.A22`, `L011357.A22_2`, `L011357.A27.P1`, `L011357.A27.P2`, `L011357.A34`, `L011357.A37` (encoded: record) — consent, notice of transfer, breach notice and suspension rights do not apply to footage of lawfully installed fixed devices in public places; 제25조 itself governs.
+- relation exclusion: `A58.P3.club` → `L011357.A15`, `L011357.A30`, `L011357.A30_3`, `L011357.A31` (encoded: record) — a club running its membership list needs no consent under 제15조, no privacy policy (제30조, 제30조의3) and no privacy officer (제31조).
+- reading (`A58.P1.I2`): "수집 또는 제공 요청되는" — the information is collected, or its provision is requested, for the purpose of analysing information related to national security.
+- reading (`A58.P1.I4`): "각각" pairs each kind of body with its purpose (press — news gathering and reporting; religious body — mission; party — nominating candidates); "등 고유 목적" leaves room for other inherent purposes of the same bodies.
+- **open question** (`A58.P1.I4`): does "등" extend only the purposes (as written), or also the list of bodies? The formula keeps the bodies closed.
+- reading (`A58.P2.cctv`): "제25조제1항 각 호에 따라 공개된 장소에 … 설치ㆍ운영하여 처리되는 개인정보" — only lawful installations (one of the grounds of 제25조제1항) are covered.
+- reading (`A58.P3.club`): "동창회, 동호회 등 친목 도모를 위한 단체" — the examples are open ("등"); what counts is the purpose of fostering friendship.
+- reading (`A58.P4.minimal`): "제1항 각 호에 따라 개인정보를 처리하는 경우에도" — a duty that survives the exclusion of 제1항; minimal period and minimal data for the purpose.
+- reading (`A58.P4.measures`): three duties joined: protective measures (technical, managerial, physical) for safe keeping, grievance handling, and other measures needed for appropriate processing.
 
-### 제58조의2 (적용제외) — incomplete
+### 제58조의2 (적용제외) — full
 
-Units: unaccounted 1. Elements: —
+Units: represented 1. Elements: `A58_2.anonymous` (def)
 
+- relation exclusion: `A58_2.anonymous` → `L011357` (encoded: record (A58_2.anonymous information is not 개인정보 under 제2조제1호; Checks keeps the two definitions apart))
+- reading (`A58_2.anonymous`): "시간ㆍ비용ㆍ기술 등을 합리적으로 고려할 때 다른 정보를 사용하여도 더 이상 개인을 알아볼 수 없는" — no individual can be identified from j, alone or combined with other information; the reasonableness test is the factor list of 제2조제1호나목 (A2.I1.S2.factor), read into «알아봄».
 
-### 제59조 (금지행위) — incomplete
+### 제59조 (금지행위) — full
 
-Units: unaccounted 4. Elements: —
+Units: represented 4. Elements: `A59.subject` (def), `A59.I1` (prohibition), `A59.I2` (prohibition), `A59.I3` (prohibition)
 
+- sanctioned: `A59.I1` ← `A72.I2`, `A74.P2.A72`, `A74_2`; `A59.I2` ← `A71.I9`, `A74.P2.A71`, `A74_2`; `A59.I3` ← `A71.I10`, `A74.P2.A71`, `A74_2`
+- reading (`A59.subject`): "개인정보를 처리하거나 처리하였던 자" — tense folded: anyone who processes or has processed personal data (a former processor stays bound).
+- reading (`A59.I1`): "거짓이나 그 밖의 부정한 수단이나 방법으로" — falsehood is one wrongful means; other wrongful means are open texture.
+- reading (`A59.I2`): "업무상 알게 된" — learned in the course of x's work; "권한 없이 다른 사람이 이용하도록 제공" — handing it over so that another person uses it, with no authority for the handover.
+- reading (`A59.I3`): "다른 사람의 개인정보" — data of which another person is the subject; "정당한 권한 없이 또는 허용된 권한을 초과하여" — two alternatives.
 
-### 제60조 (비밀유지 등) — incomplete
+### 제60조 (비밀유지 등) — full
 
-Units: unaccounted 7. Elements: —
+Units: represented 7. Elements: `A60.I1` (def), `A60.I2` (def), `A60.I3` (def), `A60.I4` (def), `A60.I5` (def), `A60.I6` (def), `A60.duty` (def), `A60` (prohibition)
 
+- sanctioned: `A60` ← `A72.I3`, `A74.P2.A72`, `A74_2`
+- cites (§): `A28_3`, `A32_2`, `A33`, `A35_3`, `A40`, `A7_8`, `A7_9`
+- reading (`A60`): "종사하거나 종사하였던 자" — tense folded, as in 제59조; the duty outlasts the work.
+- reading (`A60`): "다만, 다른 법률에 특별한 규정이 있는 경우" — the proviso is the exemption; it reaches both disclosure and use.
 
-### 제61조 (의견제시 및 개선권고) — incomplete
+### 제61조 (의견제시 및 개선권고) — full
 
-Units: unaccounted 5. Elements: —
+Units: container 1, represented 4. Elements: `A61.P1.law` (def), `A61.P1` (permission), `A61.rec` (def), `A61.P2.recommend` (permission), `A61.P3.recommend` (permission), `A61.endeavour` (obligation), `A61.notify` (obligation), `A61.P4.body` (def), `A61.P4` (permission)
 
+- reading (`A61.P1`): "필요하다고 인정하면 심의ㆍ의결을 거쳐" — the Commission's own finding, then deliberation and resolution before the opinion is given.
+- reading (`A61.P3.recommend`): "관계 중앙행정기관의 장 … 소관 법률에 따라" — the head acts under a statute within its own jurisdiction; being the "관계" agency is carried by that statute.
+- reading (`A61.endeavour`): "이를 이행하기 위하여 성실하게 노력하여야 하며" — an endeavour duty (effort, not result), the same under 제2항 and 제3항.
+- reading (`A61.notify`): the result goes to whoever made the recommendation: the Commission (제2항) or the head of the central agency (제3항).
+- **open question** (`A61.notify`): neither paragraph sets a time limit for the notice.
+- reading (`A61.P4`): "지도ㆍ점검" read as one supervisory act made of guidance and inspection.
 
-### 제62조 (침해 사실의 신고 등) — incomplete
+### 제62조 (침해 사실의 신고 등) — full
 
-Units: unaccounted 8. Elements: —
+Units: container 1, represented 7. Elements: `A62.P1` (right), `A62.P2.designate` (permission), `A62.P2.centre` (obligation), `A62.P3.task` (def), `A62.P3` (obligation), `A62.P4` (permission)
 
+- cites (§): `A62.P2`
+- reading (`A62.P1`): "개인정보처리자가 개인정보를 처리할 때 … 침해받은 사람" — the infringement occurs in the course of processing; y need not be the data subject of i in the narrow sense.
+- reading (`A62.P2.centre`): "이 경우 전문기관은 … 신고센터를 설치ㆍ운영하여야 한다" — a duty of the designated body.
+- reading (`A62.P3.task`): items 1–3: receiving and counselling on reports; investigating and confirming facts and hearing the persons concerned; and tasks incidental to those («관련»).
+- reading (`A62.P4`): "필요하면" — necessity is the Commission's call, written with the open word «필요»; the secondment follows 국가공무원법 제32조의4 (ext).
 
-### 제63조 (자료제출 요구 및 검사) — incomplete
+### 제63조 (자료제출 요구 및 검사) — full
 
-Units: unaccounted 14. Elements: —
+Units: container 1, represented 13. Elements: `A63.P1.I1` (def), `A63.P1.I2` (def), `A63.P1.I3` (def), `A63.P1.ground` (def), `A63.P1.request` (def), `A63.P1` (permission), `A63.P1.submit` (obligation), `A63.P2.inspection` (def), `A63.P2` (permission), `A63.P2.tolerate` (prohibition), `A63.P2.badge` (obligation), `A63.P3.incident` (def), `A63.P3.body` (def), `A63.P3` (permission), `A63.P4` (obligation), `A63.P5` (permission), `A63.material` (def), `A63.P6` (prohibition), `A63.P7` (obligation)
 
+- sanctioned: `A63.P1.submit` ← `A73.P1.I4`, `A74.P2.A73`, `A74_2`, `A75.P2.I25`; `A63.P2.tolerate` ← `A73.P1.I5`, `A74.P2.A73`, `A74_2`, `A75.P2.I26`
+- reading (`A63.P1.I2`): "이 법 위반에 대한 신고를 받거나 민원이 접수된 경우" — a report or petition about a violation.
+- **open question** (`A63.P1.I2`): the formula writes the violation existentially, so the report must concern an actual violation; should a report of an alleged but unproven violation suffice (a wider reading)?
+- reading (`A63.P1.submit`): "제출하게 할 수 있다" implies a duty to comply; 제75조제2항제25호 ("자료를 제출하지 아니하거나 거짓으로 제출한 자") and 제73조제1항제4호 enforce it.
+- **review candidate** (`A63.P1.submit`): the duty to submit is not written; it is implied from the Commission's power and from the penalties. Review candidate: an express duty would make the sanction grounds clearer.
+- reading (`A63.P2.inspection`): "개인정보처리자 및 해당 법 위반사실과 관련한 관계인의 사무소나 사업장" — premises of x or of persons concerned by x's violation.
+- reading (`A63.P2.tolerate`): implied from the power to inspect and from 제73조제1항제5호 and 제75조제2항제26호 ("출입ㆍ검사를 거부ㆍ방해 또는 기피한 자"); evasion is «기피함» (Base «기피» is the challenge of a judge).
+- **review candidate** (`A63.P2.tolerate`): as for 제1항, the duty to tolerate the inspection is not written; the sanctions presuppose it.
+- reading (`A63.P2.badge`): "그 권한을 나타내는 증표를 지니고 이를 관계인에게 내보여야 한다".
+- reading (`A63.P3.incident`): "이 법 등 개인정보 보호와 관련된 법규의 위반행위로 인하여 중대한 개인정보 침해사고가 발생한 경우".
+- reading (`A63.P3.body`): 제3호 "행정권한을 가지고 있거나 위임 또는 위탁받은" — own, delegated or entrusted powers all count; "자치법규" is written as 조례 or 규칙.
+- reading (`A63.P5`): "자료제출 요구, 검사 절차 및 방법 등에 관하여 필요한 사항은 보호위원회가 정하여 고시할 수 있다" — a power to issue a public notice (고시).
+- reading (`A63.material`): "제1항 및 제2항에 따라 제출받거나 수집한 서류ㆍ자료 등".
+- reading (`A63.P6`): "제3자에게 제공하거나 일반에 공개해서는 아니 된다" — 제3자 here is anyone other than the Commission (not the 제3자 of personal data, def 제3자(z,x,i)); "이 법에 따른 경우를 제외하고는" is the exemption.
+- reading (`A63.P7`): "개인정보ㆍ영업비밀 등이 유출되지 아니하도록 제도적ㆍ기술적 보완조치" — institutional and technical measures preventing every leak of personal data, trade secrets and the like contained in the material.
 
-### 제63조의2 (사전 실태점검) — incomplete
+### 제63조의2 (사전 실태점검) — full
 
-Units: unaccounted 7. Elements: —
+Units: container 1, represented 6. Elements: `A63_2.P1` (permission), `A63_2.check` (def), `A63_2.rec` (def), `A63_2.P2` (permission), `A63_2.P3.answer` (obligation), `A63_2.P3.report` (obligation), `A63_2.P4` (deeming), `A63_2.P4.public` (deeming), `A63_2.P5` (permission), `A63_2.P6` (permission)
 
+- cites (§): `A63_2.P1`
+- reading (`A63_2.P1`): "제63조제1항 각 호에 해당하지 아니하는 경우로서" — the advance check is for controllers not already under a ground of 제63조제1항; "필요성이 인정되는" — the Commission's own finding.
+- reading (`A63_2.P3.answer`): "이를 통보받은 날부터 10일 이내에 해당 권고를 수락하는지 여부에 관하여 … 통지" — the answer (accept or not) within ten days from receipt of the recommendation.
+- reading (`A63_2.P3.report`): "그 이행 결과를 보호위원회가 고시로 정하는 바에 따라" — the form of the report follows the Commission's notice.
+- reading (`A63_2.P4`): "시정권고를 … 수락한 때에는 제64조제1항에 따른 시정조치 명령을 받은 것으로 본다" — the accepted recommendation counts as a corrective order; failing to follow it is then a failure to follow an order (제64조의2제2항제3호, 제75조제2항제27호).
+- reading (`A63_2.P4.public`): the parenthesis: for 중앙행정기관, 지방자치단체, 국회, 법원, 헌법재판소, 중앙선거관리위원회 the accepted recommendation counts as a recommendation under 제64조제3항 instead.
+- reading (`A63_2.P5`): "제63조제2항에 따른 검사를 할 수 있다" — the inspection power of 제63조제2항, here without its own conditions.
+- reading (`A63_2.P6`): "합동으로" — the check has both the Commission and the head as actors.
 
-### 제64조 (시정조치 등) — incomplete
+### 제64조 (시정조치 등) — full
 
-Units: unaccounted 7. Elements: —
+Units: container 1, represented 6. Elements: `A64.order` (def), `A64.P3.rec` (def), `A64.listed` (def), `A64.violator` (def), `A64.P1.measure` (def), `A64.P1` (permission), `A64.P1.obey` (obligation), `A64.P2` (permission), `A64.P3` (permission), `A64.P3.respect` (obligation)
 
+- sanctioned: `A64.P1.obey` ← `A64_2.P2.I3`, `A75.P2.I27`
+- cites (§): `A64.P1`, `A64.P3`
+- reading (`A64.P1.measure`): item 3 "그 밖에 개인정보의 보호 및 침해 방지를 위하여 필요한 조치" — open-textured («필요»).
+- reading (`A64.P1.obey`): the duty to follow the order is implied; 제64조의2제2항제3호 and 제75조제2항제27호 ("시정조치 명령에 따르지 아니한 자") name it.
+- reading (`A64.P3.respect`): "권고를 받은 기관은 특별한 사유가 없으면 이를 존중하여야 한다" — the duty lies on the body (not only its head).
 
-### 제64조의2 (과징금의 부과) — incomplete
+### 제64조의2 (과징금의 부과) — full
 
-Units: unaccounted 40. Elements: —
+Units: container 1, represented 39. Elements: `A64_2.P1.I1` (sanction), `A64_2.P1.I2` (sanction), `A64_2.P1.I3` (sanction), `A64_2.P1.I4` (sanction), `A64_2.P1.I5` (sanction), `A64_2.P1.I6` (sanction), `A64_2.P1.I7` (sanction), `A64_2.P1.I8` (sanction), `A64_2.P1.I9` (sanction), `A64_2.P2.I1.repeat` (def), `A64_2.P2.I1` (sanction), `A64_2.P2.I2` (sanction), `A64_2.P2.I3` (sanction), `A64_2.P3` (obligation), `A64_2.P4` (permission), `A64_2.P5.factor` (def), `A64_2.P5` (obligation), `A64_2.P6` (obligation), `A64_2.P7.ground` (def), `A64_2.P7` (permission), `A64_2.P8` (constitutive), `A64_2.P9` (obligation), `A64_2.P10` (obligation), `A64_2.P11` (obligation), `A64_2.P12.case` (def), `A64_2.P12` (obligation)
 
+- cites (§): `A64_2`
+- relation notwithstanding: `A64_2.P2.I1` → `A64_2.P1.I1`, `A64_2.P1.I2`, `A64_2.P1.I3`, `A64_2.P1.I4`, `A64_2.P1.I5`, `A64_2.P1.I6`, `A64_2.P1.I7`, `A64_2.P1.I8`, `A64_2.P1.I9` (encoded: record (the higher cap of 제2항 replaces the cap of 제1항 for the same conduct)) — "제1항에도 불구하고" — the same conduct, aggravated; 제2항 raises the cap (10/100, 50억원), it does not add a second fine.
+- relation notwithstanding: `A64_2.P2.I2` → `A64_2.P1.I1`, `A64_2.P1.I2`, `A64_2.P1.I3`, `A64_2.P1.I4`, `A64_2.P1.I5`, `A64_2.P1.I6`, `A64_2.P1.I7`, `A64_2.P1.I8`, `A64_2.P1.I9` (encoded: record)
+- relation notwithstanding: `A64_2.P2.I3` → `A64_2.P1.I9` (encoded: record)
+- relation notwithstanding: `A64_2.P12` → `A64_2.P11` (encoded: A64_2.P11.exempt contains A64_2.P12.case; A64_2.P12 states the remainder rule)
+- reading (`A64_2.P1.I1`): "제18조제1항ㆍ제2항 … 을 위반하여" — 제18조제2항 only licenses exceptions to 제1항, so a use or provision outside both is a breach of 제1항 (A18.P1.use/provide, whose exemption is 제2항).
+- reading (`A64_2.P1.I1`): "전체 매출액의 100분의 3을 초과하지 아니하는 범위" is a cap on the amount; the decree case (no turnover, or turnover hard to compute) caps it at 20억원 instead.
+- reading (`A64_2.P1.I3`): "제23조제1항제1호를 위반하여 정보주체의 동의를 받지 아니하고" — a breach of 제23조제1항 without the data subject's consent; processing without consent but under a law (제2호) is no breach.
+- reading (`A64_2.P1.I5`): "관리ㆍ감독 또는 교육을 소홀히 하여 수탁자가 이 법의 규정을 위반한 경우" — x's breach of 제26조제4항 and a violation of this Act by the trustee.
+- **open question** (`A64_2.P1.I5`): the causal link ("소홀히 하여") between the lapse and the trustee's violation is not written; must the Commission show it, or does the conjunction suffice?
+- **review candidate** (`A64_2.P1.I8`): the item cites "제28조의9제1항을 위반하여", but that paragraph confers the power to order; the linked norm is the implied duty to obey (A28_9.P1.obey).
+- reading (`A64_2.P1.I9`): "다만, … 제29조에 따른 안전성 확보에 필요한 조치를 다한 경우에는 그러하지 아니하다" — the proviso is written as the second conjunct: a leak and a breach of 제29조 (not having taken all the measures).
+- **open question** (`A64_2.P1.I9`): the proviso form suggests the controller must show it took all measures; the trigger as written puts the breach of 제29조 among the facts to be found. Which way does the burden run?
+- **open question** (`A64_2.P1.I9`): no causal link between the breach of 제29조 and the leak is required by the text; is one implied?
+- reading (`A64_2.P2.I1.repeat`): "이 조에 따른 과징금 부과처분을 받은 날부터 3년이 경과하기 전에 제1항 같은 호에 해당하는 위반행위" — a new violation v of the same item as the earlier one u, within three years of the earlier imposition; "각각 고의 또는 중대한 과실이 있는 경우로 한정한다" — both violations intentional or grossly negligent.
+- **open question** (`A64_2.P2.I1`): "같은 호" ties the new violation to the item of the earlier one; the trigger links them only through «동일호» on the violation events, not through the item triggers. A finer model would index the triggers by violation.
+- reading (`A64_2.P2.I2`): "정보주체의 피해 규모가 1천만명 이상" — counted as the number of data subjects harmed by the violation.
+- reading (`A64_2.P2.I3`): an accepted 시정권고 counts as an order here (deeming A63_2.P4).
+- **open question** (`A64_2.P2.I3`): "시정조치 명령에 따르지 아니하여 … 제1항제9호의 위반행위를 한 경우" — the causal link between disobeying the order and the leak is not written.
+- reading (`A64_2.P3`): "전체 매출액에서 위반행위와 관련이 없는 매출액을 제외한 매출액을 기준으로" — the base is the turnover related to the violation («관련매출액»).
+- reading (`A64_2.P4`): "전체 매출액을 기준으로 산정하되 … 매출액을 추정할 수 있다" — on refusal or false material, the base becomes the total turnover, which may be estimated from x's and comparable controllers' data.
+- reading (`A64_2.P5.factor`): the eleven factors, one disjunct each: content and degree; period and frequency; gain; security effort (encryption etc.); relation to and scale of a leak; repair and containment; x's business type and size; kind of data and impact on data subjects; scale of harm; protection efforts (certification, self-regulation); cooperation in correcting the violation.
+- reading (`A64_2.P5`): "비례성과 … 효과성이 확보될 수 있도록 … 고려하여야 한다" — every listed factor must be weighed; the aim (proportionality, deterrence) guides the weighing and is not itself a condition.
+- reading (`A64_2.P6`): "감경한다" — a mandatory reduction (contrast "감경하거나 면제할 수 있다" in 제75조제5항); the proviso removes it for intentional or grossly negligent violations.
+- reading (`A64_2.P7.ground`): item 1 "객관적으로 과징금을 낼 능력이 없다고 인정되는" — x lacks the means to pay g; item 2 — a justified mistake that the act was lawful; item 3 — a minor violation or a small fine; item 4 — the decree (no or minor harm to data subjects).
+- reading (`A64_2.P7`): "부과하지 아니할 수 있다" — a permission to forgo the fine.
+- reading (`A64_2.P8`): "제3항부터 제7항까지를 고려하여 산정하되, 구체적인 산정기준과 산정절차는 대통령령으로 정한다" — the decree fixes the rules; 제3항–제7항 bind the calculation (A64_2.P3–P7).
+- reading (`A64_2.P9`): "납부기한의 다음 날부터 … 연 100분의 6에 해당하는 가산금" — the surcharge runs from the day after the deadline; "60개월을 초과하지 못한다" — at most five years of surcharge.
+- reading (`A64_2.P10`): "기간을 정하여 독촉하고, … 내지 아니하면 국세강제징수의 예에 따라 징수한다" — a demand with a period, then enforced collection if the fine (and the surcharge of 제9항) stays unpaid.
+- reading (`A64_2.P11`): "과징금을 낸 날부터 환급하는 날까지의 기간에 대하여 … 이자율을 적용하여 계산한 환급가산금" — interest at the decree rate over the period from payment to refund.
+- reading (`A64_2.P12.case`): "법원의 판결에 따라 과징금 부과처분이 취소되어 그 판결이유에 따라 새로운 과징금을 부과하는 경우".
+- reading (`A64_2.P12`): "당초 납부한 과징금에서 새로 부과하기로 결정한 과징금을 공제한 나머지 금액에 대해서만" — interest only on the remainder.
 
-### 제65조 (고발 및 징계권고) — incomplete
+### 제65조 (고발 및 징계권고) — full
 
-Units: unaccounted 4. Elements: —
+Units: container 1, represented 3. Elements: `A65.law` (def), `A65.P1` (permission), `A65.rec` (def), `A65.P2` (permission), `A65.P3` (permission), `A65.respect` (obligation)
 
+- reading (`A65.law`): "이 법 등 개인정보 보호와 관련된 법규".
+- reading (`A65.P1`): "범죄혐의가 있다고 인정될 만한 상당한 이유" — a substantial reason (open texture «상당한») for suspecting an offence.
+- reading (`A65.rec`): "책임이 있는 자(대표자 및 책임있는 임원을 포함한다)를 징계할 것을 … 권고" — the person disciplined is the one responsible for the violation, including the representative and officers.
+- reading (`A65.P3`): "소속 기관ㆍ단체 등의 장에게 … 징계권고" — the recommendation goes to the head of the body to which x belongs.
+- reading (`A65.respect`): "권고를 받은 사람은 이를 존중하여야 하며 그 결과를 … 통보하여야 한다" — respect and report back to whoever recommended (the Commission under 제2항, the head of the central agency under 제3항).
 
-### 제66조 (결과의 공표) — incomplete
+### 제66조 (결과의 공표) — full
 
-Units: unaccounted 4. Elements: —
+Units: container 1, represented 3. Elements: `A66.measure` (def), `A66.P1` (permission), `A66.P2` (permission)
 
+- reading (`A66.measure`): "제61조에 따른 개선권고, 제64조에 따른 시정조치 명령, 제64조의2에 따른 과징금의 부과, 제65조에 따른 고발 또는 징계권고 및 제75조에 따른 과태료 부과" — the six kinds of measure whose content and result may be published.
+- reading (`A66.P2`): "처분 등을 받은 자에게 해당 처분 등을 받았다는 사실을 공표할 것을 명할 수 있다"; method, criteria and procedure follow the decree (제3항).
+- **open question** (`A66.P2`): no sanction attaches to disobeying a publication order; 제75조제2항제27호 covers only orders under 제64조제1항.
 
-### 제67조 (연차보고) — incomplete
+### 제67조 (연차보고) — full
 
-Units: unaccounted 9. Elements: —
+Units: container 1, represented 8. Elements: `A67.report` (def), `A67.P1` (obligation), `A67.P2` (obligation)
 
+- reading (`A67.report`): "개인정보 보호시책의 수립 및 시행에 관한 보고서".
+- reading (`A67.P1`): "매년" — one report each year; the year is not a variable of the formula. "(정보통신망에 의한 제출을 포함한다)" — submission by network counts as 제출.
+- reading (`A67.P2`): the six required contents: (1) infringements of data subjects' rights and their remedies; (2) results of surveys of processing and of protection-level evaluations; (3) progress and results of policy; (4) foreign legislation and policy trends; (5) enactments and amendments of rules on resident registration numbers; (6) other matters to publish or report on the policy.
 
-### 제68조 (권한의 위임ㆍ위탁) — incomplete
+### 제68조 (권한의 위임ㆍ위탁) — full
 
-Units: unaccounted 4. Elements: —
+Units: container 1, represented 3. Elements: `A68.delegator` (def), `A68.transfer` (def), `A68.P1` (permission), `A68.P2` (obligation), `A68.P3` (permission)
 
+- reading (`A68.transfer`): "그 일부를" — only part of the powers may be transferred; the formula names one power k per transfer and does not test that some power stays.
 
-### 제69조 (벌칙 적용 시의 공무원 의제) — incomplete
+### 제69조 (벌칙 적용 시의 공무원 의제) — full
 
-Units: unaccounted 3. Elements: —
+Units: container 1, represented 2. Elements: `A69.P1` (deeming), `A69.P2` (deeming)
 
+- reading (`A69.P1`): "「형법」이나 그 밖의 법률에 따른 벌칙을 적용할 때" — every penal provision (scopeAllPenal).
+- reading (`A69.P2`): "보호위원회 또는 관계 중앙행정기관의 장의 권한을 위탁한 업무에 종사하는 관계 기관의 임직원" — entrustment (위탁), not delegation (위임): delegated bodies are public bodies already; scope 형법 제129조–제132조 (bribery offences).
 
 ## 제10장 벌칙
 
-### 제70조 (벌칙) — incomplete
+### 제70조 (벌칙) — full
 
-Units: unaccounted 3. Elements: —
+Units: represented 3. Elements: `A70.I1` (sanction), `A70.I2` (sanction), `A70.I2.main` (sanction)
 
+- reading (`A70.I1`): "공공기관에서 처리하고 있는 개인정보" — data the public body is processing at the time; "중단ㆍ마비 등 심각한 지장" — a serious hindrance to the body's work, stoppage and paralysis as examples.
+- reading (`A70.I2`): "이를 교사ㆍ알선한 자" — instigators and brokers of the main act are punished with the same range (the second disjunct).
+- reading (`A70.I2.main`): "거짓이나 그 밖의 부정한 수단이나 방법으로 다른 사람이 처리하고 있는 개인정보를 취득한 후 이를 영리 또는 부정한 목적으로 제3자에게 제공한 자" — the principal offence, named separately so that the instigation clause of A70.I2 can refer to it.
 
-### 제71조 (벌칙) — incomplete
+### 제71조 (벌칙) — full
 
-Units: unaccounted 11. Elements: —
+Units: represented 11. Elements: `A71.I1` (sanction), `A71.I2` (sanction), `A71.I3` (sanction), `A71.I4` (sanction), `A71.I5` (sanction), `A71.I6` (sanction), `A71.I7` (sanction), `A71.I8` (sanction), `A71.I9` (sanction), `A71.I10` (sanction)
 
+- reading (`A71.I1`): "제17조제1항제2호에 해당하지 아니함에도 같은 항 제1호 … 를 위반하여 정보주체의 동의를 받지 아니하고" — provision with neither consent nor a ground of 제2호: exactly the provision 제17조제1항 does not license.
+- reading (`A71.I1`): "그 사정을 알면서도 개인정보를 제공받은 자" — the knowing recipient (second disjunct); no profit motive is required here, unlike 제2호.
+- reading (`A71.I2`): "제28조의2 … 를 위반하여 개인정보를 이용하거나 제3자에게 제공한" — processing of pseudonymised data outside 제28조의2제1항 (unlicensed) or a provision with identifying information (제2항).
+- reading (`A71.I2`): "그 사정을 알면서도 영리 또는 부정한 목적으로 개인정보를 제공받은 자" — the knowing recipient with a profit or wrongful purpose.
 
-### 제72조 (벌칙) — incomplete
+### 제72조 (벌칙) — full
 
-Units: unaccounted 4. Elements: —
-
-
-### 제73조 (벌칙) — incomplete
-
-Units: unaccounted 8. Elements: —
-
-
-### 제74조 (양벌규정) — incomplete
-
-Units: unaccounted 3. Elements: —
+Units: represented 4. Elements: `A72.I1` (sanction), `A72.I2` (sanction), `A72.I3` (sanction)
 
 
-### 제74조의2 (몰수ㆍ추징 등) — incomplete
+### 제73조 (벌칙) — full
 
-Units: unaccounted 1. Elements: —
+Units: container 1, represented 7. Elements: `A73.P1.I1` (sanction), `A73.P1.I2` (sanction), `A73.P1.I3` (sanction), `A73.P1.I4` (sanction), `A73.P1.I5` (sanction), `A73.P2` (prohibition)
 
+- reading (`A73.P1.I1`): "정정ㆍ삭제 등 필요한 조치를 하지 아니하고 개인정보를 계속 이용하거나 이를 제3자에게 제공한" — the breach alone is not enough: the data must still be used or provided after the request.
+- reading (`A73.P1.I3`): "국내외에서" — the place of the breach does not matter; «국내외» is always satisfied and kept only to mirror the text.
+- reading (`A73.P1.I4`): "법 위반사항을 은폐 또는 축소할 목적으로" — the purpose separates this offence from the 과태료 ground of 제75조제2항제25호.
+- reading (`A73.P1.I5`): "자료의 은닉ㆍ폐기, 접근 거부 또는 위조ㆍ변조 등을 통하여" — the means separate this offence from the 과태료 ground of 제75조제2항제26호.
+- reading (`A73.P2`): "고소가 없으면 공소를 제기할 수 없다" — a complaint offence: without the applicant's complaint no prosecution.
 
-### 제75조 (과태료) — incomplete
+### 제74조 (양벌규정) — full
 
-Units: deleted 1, unaccounted 55. Elements: —
+Units: container 1, represented 2. Elements: `A74.agent` (def), `A74.care` (def), `A74.P1` (sanction), `A74.P2.A71` (sanction), `A74.P2.A72` (sanction), `A74.P2.A73` (sanction)
 
+- reading (`A74.agent`): "법인의 대표자나 법인 또는 개인의 대리인, 사용인, 그 밖의 종업원".
+- reading (`A74.care`): "상당한 주의와 감독을 게을리하지 아니한 경우" — due care and supervision over the business in question.
+- reading (`A74.P1`): "그 법인 또는 개인의 업무에 관하여" — the agent's act concerns x's business u; the trigger does not tie the act to u beyond naming u.
+- reading (`A74.P1`): "다만, … 게을리하지 아니한 경우에는 그러하지 아니하다" — written as ¬ A74.care(x,u).
+- reading (`A74.P2.A71`): "해당 조문의 벌금형" — the fine range of the article the agent breached (제71조: 5천만원).
 
-### 제76조 (과태료에 관한 규정 적용의 특례) — incomplete
+### 제74조의2 (몰수ㆍ추징 등) — full
 
-Units: unaccounted 1. Elements: —
+Units: represented 1. Elements: `A74_2.offender` (def), `A74_2` (sanction)
 
+- reading (`A74_2.offender`): "제70조부터 제73조까지의 어느 하나에 해당하는 죄를 지은 자".
+- reading (`A74_2`): "몰수할 수 있으며, 이를 몰수할 수 없을 때에는 그 가액을 추징할 수 있다" — discretionary confiscation, and collection of the value when the thing itself cannot be confiscated; "다른 벌칙에 부가하여 과할 수 있다" — an additional penalty.
+
+### 제75조 (과태료) — full
+
+Units: container 1, deleted 1, represented 54. Elements: `A75.P1.I1` (sanction), `A75.P1.I2` (sanction), `A75.P2.I1` (sanction), `A75.P2.I2` (sanction), `A75.P2.I3` (sanction), `A75.P2.I4` (sanction), `A75.P2.I5` (sanction), `A75.P2.I6` (sanction), `A75.P2.I7` (sanction), `A75.P2.I8` (sanction), `A75.P2.I9` (sanction), `A75.P2.I10` (sanction), `A75.P2.I11` (sanction), `A75.P2.I12` (sanction), `A75.P2.I13` (sanction), `A75.P2.I14` (sanction), `A75.P2.I14_2` (sanction), `A75.P2.I14_3` (sanction), `A75.P2.I14_4` (sanction), `A75.P2.I15` (sanction), `A75.P2.I15_2` (sanction), `A75.P2.I16` (sanction), `A75.P2.I17` (sanction), `A75.P2.I18` (sanction), `A75.P2.I19` (sanction), `A75.P2.I20` (sanction), `A75.P2.I21` (sanction), `A75.P2.I22` (sanction), `A75.P2.I23` (sanction), `A75.P2.I24` (sanction), `A75.P2.I25` (sanction), `A75.P2.I26` (sanction), `A75.P2.I27` (sanction), `A75.P3.I1` (sanction), `A75.P3.I2` (sanction), `A75.P3.I3` (sanction), `A75.P3.I4` (sanction), `A75.P4.I1` (sanction), `A75.P4.I2` (sanction), `A75.P4.I3` (sanction), `A75.P4.I4` (sanction), `A75.P4.I5` (sanction), `A75.P4.I6` (sanction), `A75.P4.I7` (sanction), `A75.P4.I8` (sanction), `A75.P4.I9_2` (sanction), `A75.P4.I10` (sanction), `A75.P4.I11` (sanction), `A75.P4.I12` (sanction), `A75.P5` (power)
+
+- reading (`A75.P2.I5`): "제25조제6항(제25조의2제4항에 따라 준용되는 경우를 포함한다)" — the mobile-device counterpart is A25_2.P4.safety.
+- **review candidate** (`A75.P2.I15_2`): the item cites "제32조의2제6항을 위반하여", which permits certified controllers to display the certification; the linked norm is the implied prohibition for uncertified controllers (A32_2.P6.false).
+- **open question** (`A75.P2.I16`): A33.P1 binds the head h of the public body x; the item fines "…하지 아니한 자". Is the fined person the head or the body? The trigger takes the body x.
+- reading (`A75.P2.I20`): "제35조의3제1항에 따른 지정을 받지 아니하고 같은 항 제2호의 업무를 수행한 자" — only the tasks of 제2호.
+- reading (`A75.P2.I27`): an accepted 시정권고 counts as an order (deeming A63_2.P4).
+- reading (`A75.P4.I3`): "제22조제1항부터 제3항까지를 위반하여 동의를 받은 자" — consent obtained in breach of the form rules of 제22조①–③.
+- reading (`A75.P5`): "대통령령으로 정하는 바에 따라 보호위원회가 부과ㆍ징수한다" — the Commission is the imposing authority (imposer of every 과태료 above); "감경하거나 면제할 수 있다" — any reduction or exemption rests on the listed factors (degree, motive, result of the violation, size of the controller, and the like).
+
+### 제76조 (과태료에 관한 규정 적용의 특례) — full
+
+Units: represented 1. Elements: `A76` (prohibition)
+
+- cites (§): `A64_2`
+- relation exclusion: `A76` → `L011357.A75` (encoded: A76 (a prohibition on the imposing body for the same act v)) — the bar runs per act: a 과징금 for one act does not bar a 과태료 for another.
+- reading (`A76`): "제64조의2에 따라 과징금을 부과한 행위에 대하여는 과태료를 부과할 수 없다" — the same act v cannot carry both.
 
 ## 부칙 (addenda)
 
 | unit | 부칙 | title | status | note |
 |---|---|---|---|---|
-| B10465.A1 | 2011.3.29 | 시행일 | **unaccounted** |  |
-| B10465.A2 | 2011.3.29 | 다른 법률의 폐지 | **unaccounted** |  |
-| B10465.A3 | 2011.3.29 | 개인정보분쟁조정위원회에 관한 경과조치 | **unaccounted** |  |
-| B10465.A4 | 2011.3.29 | 처리 중인 개인정보에 관한 경과조치 | **unaccounted** |  |
-| B10465.A5 | 2011.3.29 | 벌칙의 적용에 관한 경과조치 | **unaccounted** |  |
-| B10465.A6 | 2011.3.29 | 다른 법률의 개정 | **unaccounted** |  |
-| B10465.A7 | 2011.3.29 | 다른 법령과의 관계 | **unaccounted** |  |
-| B11690.A1 | 2013.3.23 (정부조직법) | 시행일 | **unaccounted** |  |
-| B11690.A6 | 2013.3.23 (정부조직법) | 다른 법률의 개정 | **unaccounted** |  |
-| B11990.A1 | 2013.8.6 | 시행일 | **unaccounted** |  |
-| B11990.A2 | 2013.8.6 | 주민등록번호 처리 제한에 관한 경과조치 | **unaccounted** |  |
-| B12504 | 2014.3.24 |  | **unaccounted** |  |
-| B12844.A1 | 2014.11.19 (정부조직법) | 시행일 | **unaccounted** |  |
-| B12844.A6 | 2014.11.19 (정부조직법) | 다른 법률의 개정 | **unaccounted** |  |
-| B13423.A1 | 2015.7.24 | 시행일 | **unaccounted** |  |
-| B13423.A2 | 2015.7.24 | 손해배상에 관한 적용례 | **unaccounted** |  |
-| B13423.A3 | 2015.7.24 | 개인정보 보호 인증에 관한 경과조치 | **unaccounted** |  |
-| B13423.A4 | 2015.7.24 | 개인정보 인증 심사원 자격에 관한 경과조치 | **unaccounted** |  |
-| B13423.A5 | 2015.7.24 | 개인정보 분쟁조정위원회 위원의 임기에 관한 경과조치 | **unaccounted** |  |
-| B13423.A6 | 2015.7.24 | 벌칙 등에 관한 경과조치 | **unaccounted** |  |
-| B14107.A1 | 2016.3.29 | 시행일 | **unaccounted** |  |
-| B14107.A2 | 2016.3.29 | 정보주체 이외로부터 수집한 개인정보의 수집 출처 등 고지에 관한 적용례 | **unaccounted** |  |
-| B14107.A3 | 2016.3.29 | 개인정보 처리방침에 관한 경과조치 | **unaccounted** |  |
-| B14765 | 2017.4.18 |  | **unaccounted** |  |
-| B14839.A1 | 2017.7.26 (정부조직법) | 시행일 | **unaccounted** |  |
-| B14839.A5 | 2017.7.26 (정부조직법) | 다른 법률의 개정 | **unaccounted** |  |
-| B16930.A1 | 2020.2.4 | 시행일 | **unaccounted** |  |
-| B16930.A2 | 2020.2.4 | 위원 임기에 관한 경과조치 | **unaccounted** |  |
-| B16930.A3 | 2020.2.4 | 기능조정에 따른 소관 사무 등에 관한 경과조치 | **unaccounted** |  |
-| B16930.A4 | 2020.2.4 | 보호위원회에 관한 경과조치 | **unaccounted** |  |
-| B16930.A5 | 2020.2.4 | 개인정보보호 관리체계 인증기관 등에 관한 경과조치 | **unaccounted** |  |
-| B16930.A6 | 2020.2.4 | 권한의 위임ㆍ위탁에 관한 경과조치 | **unaccounted** |  |
-| B16930.A7 | 2020.2.4 | 벌칙 및 과태료에 관한 경과조치 | **unaccounted** |  |
-| B16930.A8 | 2020.2.4 | 과징금 부과에 관한 경과조치 | **unaccounted** |  |
-| B16930.A9 | 2020.2.4 | 다른 법률의 개정 | **unaccounted** |  |
-| B16930.A10 | 2020.2.4 | 다른 법령과의 관계 | **unaccounted** |  |
-| B19234.A1 | 2023.3.14 | 시행일 | **unaccounted** |  |
-| B19234.A2 | 2023.3.14 | 개인정보 유출 등의 통지ㆍ신고에 관한 적용례 | **unaccounted** |  |
-| B19234.A3 | 2023.3.14 | 손해배상청구소송에서 자료의 제출 및 비밀유지 명령 등에 관한 적용례 | **unaccounted** |  |
-| B19234.A4 | 2023.3.14 | 분쟁조정에 관한 적용례 | **unaccounted** |  |
-| B19234.A5 | 2023.3.14 | 적용의 일부 제외에 관한 적용례 | **unaccounted** |  |
-| B19234.A6 | 2023.3.14 | 결과의 공표에 관한 적용례 | **unaccounted** |  |
-| B19234.A7 | 2023.3.14 | 연차보고에 관한 적용례 | **unaccounted** |  |
-| B19234.A8 | 2023.3.14 | 과징금 부과에 관한 경과조치 등 | **unaccounted** |  |
-| B19234.A9 | 2023.3.14 | 개인정보파일의 등록에 관한 경과조치 | **unaccounted** |  |
-| B19234.A10 | 2023.3.14 | 개인정보 영향평가에 관한 경과조치 | **unaccounted** |  |
-| B19234.A11 | 2023.3.14 | 다른 법률의 개정 | **unaccounted** |  |
-| B20897.A1 | 2025.4.1 | 시행일 | **unaccounted** |  |
-| B20897.A2 | 2025.4.1 | 국내대리인 지정에 관한 경과조치 | **unaccounted** |  |
-| B21445.A1 | 2026.3.10 | 시행일 | **unaccounted** |  |
-| B21445.A2 | 2026.3.10 | 개인정보 유출등의 통지 등에 관한 적용례 | **unaccounted** |  |
-| B21445.A3 | 2026.3.10 | 과징금 부과에 관한 적용례 | **unaccounted** |  |
-| B21445.A4 | 2026.3.10 | 다른 법률의 개정 | **unaccounted** |  |
-| B21910 | 2026.9.8 |  | **unaccounted** |  |
+| B10465.A1 | 2011.3.29 | 시행일 | spent | 시행일: 공포 후 6개월 (2011-09-30); 제24조제2항·제75조제2항제5호 1년 후. Both dates passed. |
+| B10465.A2 | 2011.3.29 | 다른 법률의 폐지 | amends-other | repeals 공공기관의 개인정보보호에 관한 법률. |
+| B10465.A3 | 2011.3.29 | 개인정보분쟁조정위원회에 관한 경과조치 | transitional | acts of and towards the former 개인정보분쟁조정위원회 (정보통신망법) count as acts of and towards the 분쟁조정위원회 of this Act. Matters from 2011 only. |
+| B10465.A4 | 2011.3.29 | 처리 중인 개인정보에 관한 경과조치 | transitional | personal data lawfully processed under other laws before 2011-09-30 count as processed under this Act. Still relevant to data collected before then. |
+| B10465.A5 | 2011.3.29 | 벌칙의 적용에 관한 경과조치 | transitional | penalties for violations of the repealed 공공기관 Act and of the former 정보통신망법 before 2011-09-30 follow the old law. Prosecution periods have very likely run out. |
+| B10465.A6 | 2011.3.29 | 다른 법률의 개정 | amends-other | amends 14 other statutes to cite this Act in place of the repealed 공공기관 Act. |
+| B10465.A7 | 2011.3.29 | 다른 법령과의 관계 | transitional | citations of the repealed 공공기관 Act in other statutes count as citations of the matching provisions of this Act. |
+| B11690.A1 | 2013.3.23 (정부조직법) | 시행일 | spent | 정부조직법 addendum: in force on promulgation (2013-03-23). |
+| B11690.A6 | 2013.3.23 (정부조직법) | 다른 법률의 개정 | amends-this | renames 행정안전부장관 to 안전행정부장관 in this Act; superseded by later renamings and by the transfer of powers to 보호위원회 (부칙 제16930호). |
+| B11990.A1 | 2013.8.6 | 시행일 | spent | 시행일: 공포 후 1년 (2014-08-07). |
+| B11990.A2 | 2013.8.6 | 주민등록번호 처리 제한에 관한 경과조치 | spent | controllers had to destroy resident registration numbers held at 2014-08-07 within two years unless 제24조의2제1항 allowed them (①); failure counts as a breach of 제24조의2제1항 (②, a deeming). The period ended 2016-08-06; the deeming still decides breaches from that time. |
+| B12504 | 2014.3.24 |  | spent | 시행일: on promulgation (2014-03-24); 제24조의2 and 제75조제2항제5호 as amended by 제11990호 from 2016-01-01. Both dates passed. |
+| B12844.A1 | 2014.11.19 (정부조직법) | 시행일 | spent | 정부조직법 addendum: in force on promulgation (2014-11-19). |
+| B12844.A6 | 2014.11.19 (정부조직법) | 다른 법률의 개정 | amends-this | renames 안전행정부장관 to 행정자치부장관 in this Act; superseded. |
+| B13423.A1 | 2015.7.24 | 시행일 | spent | 시행일: on promulgation (2015-07-24), several provisions one year later, 제24조의2제2항 and 제75조제2항제4호의3 from 2016-01-01. All dates passed. |
+| B13423.A2 | 2015.7.24 | 손해배상에 관한 적용례 | application | statutory and punitive damages (제39조제3항·제4항, 제39조의2) apply to claims for data lost, stolen, leaked, forged, altered or damaged after 2015-07-24. Still decides older claims. |
+| B13423.A3 | 2015.7.24 | 개인정보 보호 인증에 관한 경과조치 | transitional | certifications given by the minister before the amendment count as certifications under 제32조의2. |
+| B13423.A4 | 2015.7.24 | 개인정보 인증 심사원 자격에 관한 경과조치 | transitional | auditor qualifications obtained before the amendment count under this Act. |
+| B13423.A5 | 2015.7.24 | 개인정보 분쟁조정위원회 위원의 임기에 관한 경과조치 | transitional | members of the 분쟁조정위원회 appointed by the minister count as appointed by 보호위원회 under 제40조. |
+| B13423.A6 | 2015.7.24 | 벌칙 등에 관한 경과조치 | transitional | penalties and 과태료 for violations before 2015-07-24 follow the old provisions. |
+| B14107.A1 | 2016.3.29 | 시행일 | spent | 시행일: 공포 후 6개월 (2016-09-30); 제24조의2제1항제1호 and 제67조제2항제5호 one year later. Dates passed. |
+| B14107.A2 | 2016.3.29 | 정보주체 이외로부터 수집한 개인정보의 수집 출처 등 고지에 관한 적용례 | application | 제20조제2항·제3항 (notice of the source of data collected from others) apply from the first such collection after 2016-09-30. |
+| B14107.A3 | 2016.3.29 | 개인정보 처리방침에 관한 경과조치 | spent | existing privacy policies count as policies under 제30조제1항 (①); controllers had six months to revise them (②). The period has run out. |
+| B14765 | 2017.4.18 |  | spent | 시행일: 공포 후 6개월 (2017-10-19). |
+| B14839.A1 | 2017.7.26 (정부조직법) | 시행일 | spent | 정부조직법 addendum: in force on promulgation (2017-07-26). |
+| B14839.A5 | 2017.7.26 (정부조직법) | 다른 법률의 개정 | amends-this | renames 행정자치부장관 to 행정안전부장관 in this Act; superseded by the transfer to 보호위원회. |
+| B16930.A1 | 2020.2.4 | 시행일 | spent | 시행일: 공포 후 6개월 (2020-08-05). |
+| B16930.A2 | 2020.2.4 | 위원 임기에 관한 경과조치 | spent | terms of the members of the former 보호위원회 ended the day before 2020-08-05 (a deeming). |
+| B16930.A3 | 2020.2.4 | 기능조정에 따른 소관 사무 등에 관한 경과조치 | transitional | 보호위원회 takes over the personal-data tasks of 방송통신위원회 and 행정안전부장관; their earlier notices, dispositions and filings count as those of or to 보호위원회; designated officials count as its officials. |
+| B16930.A4 | 2020.2.4 | 보호위원회에 관한 경과조치 | transitional | acts of and towards the former 보호위원회 count as acts of and towards 보호위원회 under this Act. |
+| B16930.A5 | 2020.2.4 | 개인정보보호 관리체계 인증기관 등에 관한 경과조치 | transitional | certification and audit bodies and certifications under 정보통신망법 제47조의3 count as designations and certifications under 제32조의2. |
+| B16930.A6 | 2020.2.4 | 권한의 위임ㆍ위탁에 관한 경과조치 | transitional | delegations and entrustments of the minister's powers count as those of 보호위원회 (제68조). |
+| B16930.A7 | 2020.2.4 | 벌칙 및 과태료에 관한 경과조치 | transitional | penalties and 과태료 for acts before 2020-08-05 follow the old provisions. |
+| B16930.A8 | 2020.2.4 | 과징금 부과에 관한 경과조치 | transitional | 과징금 for acts ended before 2020-08-05 follow the old provisions. |
+| B16930.A9 | 2020.2.4 | 다른 법률의 개정 | amends-other | amends 방송통신위원회법, 신용정보법, 정부조직법 and 주민등록법. |
+| B16930.A10 | 2020.2.4 | 다른 법령과의 관계 | transitional | citations of 방송통신위원회, 행정안전부 and the former 정보통신망법 provisions in other statutes count as citations of 보호위원회 and of this Act. |
+| B19234.A1 | 2023.3.14 | 시행일 | spent | 시행일: 공포 후 6개월 (2023-09-15); listed provisions one year later (2024-03-15); 제35조의2 on a decree date within two years. All dates passed. |
+| B19234.A2 | 2023.3.14 | 개인정보 유출 등의 통지ㆍ신고에 관한 적용례 | application | 제34조 (as amended in 2023) applies to losses, thefts and leaks learned of after 2023-09-15; since amended again by 제21445호. |
+| B19234.A3 | 2023.3.14 | 손해배상청구소송에서 자료의 제출 및 비밀유지 명령 등에 관한 적용례 | application | 제39조의3–제39조의6 apply to damages actions brought after 2023-09-15. |
+| B19234.A4 | 2023.3.14 | 분쟁조정에 관한 적용례 | application | the 2023 dispute-mediation amendments (제43조③, 제45조②–④, 제45조의2, 제47조③④) apply to mediation applied for after 2023-09-15. |
+| B19234.A5 | 2023.3.14 | 적용의 일부 제외에 관한 적용례 | application | 제58조 (as amended) applies to processing after 2023-09-15. |
+| B19234.A6 | 2023.3.14 | 결과의 공표에 관한 적용례 | application | 제66조제2항 applies to conduct after 2023-09-15. |
+| B19234.A7 | 2023.3.14 | 연차보고에 관한 적용례 | application | 제67조 (as amended) applies from the report drawn up in the year after 2023-09-15. |
+| B19234.A8 | 2023.3.14 | 과징금 부과에 관한 경과조치 등 | transitional | 과징금 for violations ended before 2023-09-15 follow the old 제28조의6, 제34조의2 and 제39조의15 notwithstanding 제64조의2 (①); continuing violations fall under 제64조의2 (②). |
+| B19234.A9 | 2023.3.14 | 개인정보파일의 등록에 관한 경과조치 | spent | public bodies had 60 days to register files holding data under the former 제58조제1항제1호. The period has run out. |
+| B19234.A10 | 2023.3.14 | 개인정보 영향평가에 관한 경과조치 | spent | public bodies had two years to carry out impact assessments of those files (to 2025-09-14). The period has run out. |
+| B19234.A11 | 2023.3.14 | 다른 법률의 개정 | amends-other | amends 11 statutes (fixed CCTV terminology, 신용정보법 cross-references). |
+| B20897.A1 | 2025.4.1 | 시행일 | spent | 시행일: 공포 후 6개월 (2025-10-02). |
+| B20897.A2 | 2025.4.1 | 국내대리인 지정에 관한 경과조치 | spent | controllers with a qualifying corporation had six months (to about 2026-04-02) to designate it as domestic representative (제31조의2제2항). The period has run out; the duty itself is 제31조의2제2항. |
+| B21445.A1 | 2026.3.10 | 시행일 | pending | 시행일: 공포 후 6개월 (2026-09-10, passed); but 제32조의2제1항 단서 and 제75조제2항제15호 only from 2027-07-01 — not yet in force on the reference date (A32_2.P1.mandatory, A75.P2.I15). |
+| B21445.A2 | 2026.3.10 | 개인정보 유출등의 통지 등에 관한 적용례 | application | the 2026 제34조 (breach notices and reports) applies to leaks and possible leaks learned of after 2026-09-10, and 제34조제3항 to leaks after that date. |
+| B21445.A3 | 2026.3.10 | 과징금 부과에 관한 적용례 | application | 제64조의2제2항: 제1호 only for repeat violations after a 과징금 for a violation after 2026-09-10; 제2호 also for violations not ended at that date; 제3호 for orders received after it. |
+| B21445.A4 | 2026.3.10 | 다른 법률의 개정 | amends-other | amends 신용정보법 and 정보통신망법 cross-references to 제31조. |
+| B21910 | 2026.9.8 |  | pending | 시행일: 공포 후 6개월 (2027-03-09). The pinned text is this version, so the formalisation describes the Act as it will read from 2027-03-09; the changes made by 제21910호 are not yet in force on the reference date. |
 

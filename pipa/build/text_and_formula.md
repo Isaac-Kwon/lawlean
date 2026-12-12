@@ -1197,6 +1197,13 @@ in the sym notation (macros expanded). Lean names are the element names in `Lawl
   - cond: `A11_2.P1.target(z) ∧ 장(x,z)`
   - act: `∃ g q s m. 보호수준평가(g,z) ∧ 필요(q,g) ∧ 자료(m) ∧ 관련(m,g) ∧ (요구(q) ∧ 행위자(q,b) ∧ 대상(q,s) ∧ 상대방(q,x)) ∧ (제출(s) ∧ 행위자(s,x) ∧ 대상(s,m) ∧ 상대방(s,b))`
   - *question*: "제출하게 할 수 있다" — no matching duty of the head to submit is written (contrast 제11조제4항); is one implied?
+- `A11_2.P2.submit` norm obligation(x q)
+  - subject: `∃ z. A11_2.P1.target(z) ∧ 장(x,z)`
+  - cond: `∃ b z g. 보호위원회(b) ∧ A11_2.P1.target(z) ∧ 장(x,z) ∧ 보호수준평가(g,z) ∧ 요구(q) ∧ 행위자(q,b) ∧ 상대방(q,x) ∧ 관련(q,g)`
+  - act: `∃ s m. 자료(m) ∧ (제출(s) ∧ 행위자(s,x) ∧ 대상(s,m)) ∧ 따름(s,q) ∧ ¬ 거짓(m)`
+  - exempt: `∃ r. 사유(r) ∧ 정당한(r) ∧ 관한(r,q)`
+  - *reading*: the duty to submit is implied by the Commission's power and named by 제75조제4항제1호 ("제11조의2제2항을 위반하여 정당한 사유 없이 자료를 제출하지 아니하거나 거짓으로 제출한 자"); the justified-reason exemption comes from that item.
+  - *finding*: the paragraph only empowers the Commission ("제출하게 할 수 있다"), yet 제75조제4항제1호 treats it as a duty that can be breached. Review candidate: an express duty would make the 과태료 ground clearer.
 
 **A11_2.P3** 보호위원회는 개인정보 보호수준 평가의 결과를 인터넷 홈페이지 등을 통하여 공개할 수 있다.
 
@@ -5839,6 +5846,9 @@ in the sym notation (macros expanded). Lean names are the element names in `Lawl
 
 **A58.P1** 다음 각 호의 어느 하나에 해당하는 개인정보에 관하여는 제3장부터 제8장까지를 적용하지 아니한다.
 
+- `A58.P1.excluded` def(i)
+  - body: `A58.P1.I2(i) ∨ A58.P1.I4(i)`
+- `relation.64` (see Registry)
 
 **A58.P1.I1** 삭제<2023.3.14>
 
@@ -5846,6 +5856,9 @@ in the sym notation (macros expanded). Lean names are the element names in `Lawl
 
 **A58.P1.I2** 국가안전보장과 관련된 정보 분석을 목적으로 수집 또는 제공 요청되는 개인정보
 
+- `A58.P1.I2` def(i)
+  - body: `개인정보(i) ∧ ∃ e a g s. ((수집(e) ∧ 대상(e,i)) ∨ (요청(e) ∧ ∃ p. (제공(p) ∧ 대상(p,i)) ∧ 대상(e,p))) ∧ 분석(a) ∧ 정보(g) ∧ 대상(a,g) ∧ 국가안전보장(s) ∧ 관련(g,s) ∧ 목적의(e,a)`
+  - *reading*: "수집 또는 제공 요청되는" — the information is collected, or its provision is requested, for the purpose of analysing information related to national security.
 
 **A58.P1.I3** 삭제<2023.3.14>
 
@@ -5853,361 +5866,887 @@ in the sym notation (macros expanded). Lean names are the element names in `Lawl
 
 **A58.P1.I4** 언론, 종교단체, 정당이 각각 취재ㆍ보도, 선교, 선거 입후보자 추천 등 고유 목적을 달성하기 위하여 수집ㆍ이용하는 개인정보
 
+- `A58.P1.I4` def(i)
+  - body: `개인정보(i) ∧ ∃ x c g. ((수집(c) ∧ 행위자(c,x) ∧ 대상(c,i)) ∨ (이용(c) ∧ 행위자(c,x) ∧ 대상(c,i))) ∧ 목적의(c,g) ∧ 고유목적(g,x) ∧ ((언론(x) ∧ (취재(g) ∨ 보도(g))) ∨ (종교단체(x) ∧ 선교(g)) ∨ (정당(x) ∧ 추천(g) ∧ ∃ p. 입후보자(p) ∧ 대상(g,p)) ∨ 등(g))`
+  - *reading*: "각각" pairs each kind of body with its purpose (press — news gathering and reporting; religious body — mission; party — nominating candidates); "등 고유 목적" leaves room for other inherent purposes of the same bodies.
+  - *question*: does "등" extend only the purposes (as written), or also the list of bodies? The formula keeps the bodies closed.
 
 **A58.P2** 제25조제1항 각 호에 따라 공개된 장소에 고정형 영상정보처리기기를 설치ㆍ운영하여 처리되는 개인정보에 대해서는 제15조, 제22조, 제22조의2, 제27조제1항ㆍ제2항, 제34조 및 제37조를 적용하지 아니한다.
 
+- `A58.P2.cctv` def(i)
+  - body: `개인정보(i) ∧ ∃ x d a e s r. 고정형영상정보처리기기(d) ∧ 설치운영(x,d,a) ∧ A25.P1.ground(x,d,a) ∧ §A25.P1(r) ∧ 근거(a,r) ∧ 장소(s) ∧ 공개된(s) ∧ 위치(d,s) ∧ (처리(e) ∧ 행위자(e,x) ∧ 대상(e,i)) ∧ 원인(e,a)`
+  - *reading*: "제25조제1항 각 호에 따라 공개된 장소에 … 설치ㆍ운영하여 처리되는 개인정보" — only lawful installations (one of the grounds of 제25조제1항) are covered.
+- `relation.65` (see Registry)
 
 **A58.P3** 개인정보처리자가 동창회, 동호회 등 친목 도모를 위한 단체를 운영하기 위하여 개인정보를 처리하는 경우에는 제15조, 제30조, 제30조의3 및 제31조를 적용하지 아니한다.
 
+- `A58.P3.club` def(x i e)
+  - body: `개인정보처리자(x) ∧ 개인정보(i) ∧ (처리(e) ∧ 행위자(e,x) ∧ 대상(e,i)) ∧ ∃ u g h. 단체(u) ∧ (동창회(u) ∨ 동호회(u) ∨ 등(u)) ∧ 친목도모(h) ∧ 위함(u,h) ∧ (운영(g) ∧ 행위자(g,x) ∧ 대상(g,u)) ∧ 위함(e,g)`
+  - *reading*: "동창회, 동호회 등 친목 도모를 위한 단체" — the examples are open ("등"); what counts is the purpose of fostering friendship.
+- `relation.66` (see Registry)
 
 **A58.P4** 개인정보처리자는 제1항 각 호에 따라 개인정보를 처리하는 경우에도 그 목적을 위하여 필요한 범위에서 최소한의 기간에 최소한의 개인정보만을 처리하여야 하며, 개인정보의 안전한 관리를 위하여 필요한 기술적ㆍ관리적 및 물리적 보호조치, 개인정보의 처리에 관한 고충처리, 그 밖에 개인정보의 적절한 처리를 위하여 필요한 조치를 마련하여야 한다.
 
+- `A58.P4.minimal` norm obligation(x i e)
+  - subject: `개인정보처리자(x)`
+  - cond: `A58.P1.excluded(i) ∧ (처리(e) ∧ 행위자(e,x) ∧ 대상(e,i))`
+  - act: `∃ p t. 목적(p) ∧ 목적의(e,p) ∧ 필요(e,p) ∧ 기간(t) ∧ 동안(e,t) ∧ 최소한(t,p) ∧ 최소한(i,p)`
+  - *reading*: "제1항 각 호에 따라 개인정보를 처리하는 경우에도" — a duty that survives the exclusion of 제1항; minimal period and minimal data for the purpose.
+- `A58.P4.measures` norm obligation(x i)
+  - subject: `개인정보처리자(x)`
+  - cond: `A58.P1.excluded(i) ∧ ∃ e. (처리(e) ∧ 행위자(e,x) ∧ 대상(e,i))`
+  - act: `(∃ m1 m2 m3 g1 g2 g3 h. 조치(m1) ∧ 기술적(m1) ∧ 조치(m2) ∧ 관리적(m2) ∧ 조치(m3) ∧ 물리적(m3) ∧ (관리(h) ∧ 행위자(h,x) ∧ 대상(h,i)) ∧ 안전하게(h) ∧ 필요(m1,h) ∧ 필요(m2,h) ∧ 필요(m3,h) ∧ (마련(g1) ∧ 행위자(g1,x) ∧ 대상(g1,m1)) ∧ (마련(g2) ∧ 행위자(g2,x) ∧ 대상(g2,m2)) ∧ (마련(g3) ∧ 행위자(g3,x) ∧ 대상(g3,m3))) ∧ (∃ c g4. 고충처리(c) ∧ (∃ f. (처리(f) ∧ 행위자(f,x) ∧ 대상(f,i)) ∧ 관한(c,f)) ∧ (마련(g4) ∧ 행위자(g4,x) ∧ 대상(g4,c))) ∧ (∃ m4 f g5. 조치(m4) ∧ (처리(f) ∧ 행위자(f,x) ∧ 대상(f,i)) ∧ 적절한(f) ∧ 필요(m4,f) ∧ (마련(g5) ∧ 행위자(g5,x) ∧ 대상(g5,m4)))`
+  - *reading*: three duties joined: protective measures (technical, managerial, physical) for safe keeping, grievance handling, and other measures needed for appropriate processing.
 
 ### 제58조의2 (적용제외)
 
 **A58_2** 이 법은 시간ㆍ비용ㆍ기술 등을 합리적으로 고려할 때 다른 정보를 사용하여도 더 이상 개인을 알아볼 수 없는 정보에는 적용하지 아니한다.
 
+- `A58_2.anonymous` def(j)
+  - body: `정보(j) ∧ ∀ p k. 개인(p) ∧ 정보(k) ∧ k ≠ j → ¬ (∃ c. 결합(c,j,k) ∧ 알아봄(c,p)) ∧ ¬ 알아봄(j,p)`
+  - *reading*: "시간ㆍ비용ㆍ기술 등을 합리적으로 고려할 때 다른 정보를 사용하여도 더 이상 개인을 알아볼 수 없는" — no individual can be identified from j, alone or combined with other information; the reasonableness test is the factor list of 제2조제1호나목 (A2.I1.S2.factor), read into «알아봄».
+- `relation.67` (see Registry)
 
 ### 제59조 (금지행위)
 
 **A59** 개인정보를 처리하거나 처리하였던 자는 다음 각 호의 어느 하나에 해당하는 행위를 하여서는 아니 된다.
 
+- `A59.subject` def(x)
+  - body: `∃ i e. 개인정보(i) ∧ (처리(e) ∧ 행위자(e,x) ∧ 대상(e,i))`
+  - *reading*: "개인정보를 처리하거나 처리하였던 자" — tense folded: anyone who processes or has processed personal data (a former processor stays bound).
+- `A59.I1` norm prohibition(x i a)
+  - subject: `A59.subject(x)`
+  - act: `개인정보(i) ∧ ((취득(a) ∧ 행위자(a,x) ∧ 대상(a,i)) ∨ ∃ y e. 정보주체(y,i) ∧ 처리(e) ∧ 대상(e,i) ∧ 동의받음(x,y,a,e)) ∧ ∃ m. (거짓(m) ∨ (방법(m) ∧ 부정한(m))) ∧ 수단(a,m)`
+  - cond: `⊤`
+  - *reading*: "거짓이나 그 밖의 부정한 수단이나 방법으로" — falsehood is one wrongful means; other wrongful means are open texture.
+- `A59.I2` norm prohibition(x i a)
+  - subject: `A59.subject(x)`
+  - cond: `개인정보(i) ∧ ∃ k u. 업무(u) ∧ 귀속(u,x) ∧ (알게됨(k) ∧ 행위자(k,x) ∧ 대상(k,i)) ∧ 관련(k,u)`
+  - act: `(누설(a) ∧ 행위자(a,x) ∧ 대상(a,i)) ∨ ∃ z k2 h. 사람(z) ∧ z ≠ x ∧ (제공(a) ∧ 행위자(a,x) ∧ 대상(a,i) ∧ 상대방(a,z)) ∧ (이용(h) ∧ 행위자(h,z) ∧ 대상(h,i)) ∧ 위함(a,h) ∧ 권한(k2) ∧ ¬ 근거(a,k2)`
+  - *reading*: "업무상 알게 된" — learned in the course of x's work; "권한 없이 다른 사람이 이용하도록 제공" — handing it over so that another person uses it, with no authority for the handover.
+- `A59.I3` norm prohibition(x i a)
+  - subject: `A59.subject(x)`
+  - cond: `개인정보(i) ∧ ∃ z. 사람(z) ∧ z ≠ x ∧ 정보주체(z,i)`
+  - act: `((이용(a) ∧ 행위자(a,x) ∧ 대상(a,i)) ∨ (훼손(a) ∧ 행위자(a,x) ∧ 대상(a,i)) ∨ (멸실(a) ∧ 행위자(a,x) ∧ 대상(a,i)) ∨ (변경(a) ∧ 행위자(a,x) ∧ 대상(a,i)) ∨ (위조(a) ∧ 행위자(a,x) ∧ 대상(a,i)) ∨ (유출(a) ∧ 행위자(a,x) ∧ 대상(a,i))) ∧ ((¬ ∃ k. 권한(k) ∧ 정당한(k) ∧ 근거(a,k)) ∨ (∃ k. 권한(k) ∧ 귀속(k,x) ∧ 초과(a,k)))`
+  - *reading*: "다른 사람의 개인정보" — data of which another person is the subject; "정당한 권한 없이 또는 허용된 권한을 초과하여" — two alternatives.
 
 **A59.I1** 거짓이나 그 밖의 부정한 수단이나 방법으로 개인정보를 취득하거나 처리에 관한 동의를 받는 행위
 
+- `A59.I1` (see its first unit A59)
 
 **A59.I2** 업무상 알게 된 개인정보를 누설하거나 권한 없이 다른 사람이 이용하도록 제공하는 행위
 
+- `A59.I2` (see its first unit A59)
 
 **A59.I3** 정당한 권한 없이 또는 허용된 권한을 초과하여 다른 사람의 개인정보를 이용, 훼손, 멸실, 변경, 위조 또는 유출하는 행위
 
+- `A59.I3` (see its first unit A59)
 
 ### 제60조 (비밀유지 등)
 
 **A60** 다음 각 호의 업무에 종사하거나 종사하였던 자는 직무상 알게 된 비밀을 다른 사람에게 누설하거나 직무상 목적 외의 용도로 이용하여서는 아니 된다. 다만, 다른 법률에 특별한 규정이 있는 경우에는 그러하지 아니하다.
 
+- `A60.duty` def(u)
+  - body: `A60.I1(u) ∨ A60.I2(u) ∨ A60.I3(u) ∨ A60.I4(u) ∨ A60.I5(u) ∨ A60.I6(u)`
+- `A60` norm prohibition(x s a)
+  - subject: `∃ u g. A60.duty(u) ∧ (종사(g) ∧ 행위자(g,x) ∧ 대상(g,u))`
+  - cond: `비밀(s) ∧ ∃ k d. 직무(d) ∧ 귀속(d,x) ∧ (알게됨(k) ∧ 행위자(k,x) ∧ 대상(k,s)) ∧ 관련(k,d)`
+  - act: `(∃ z. 사람(z) ∧ z ≠ x ∧ (누설(a) ∧ 행위자(a,x) ∧ 대상(a,s) ∧ 상대방(a,z))) ∨ ((이용(a) ∧ 행위자(a,x) ∧ 대상(a,s)) ∧ ¬ ∃ d p. 직무(d) ∧ 귀속(d,x) ∧ 목적(p) ∧ 귀속(p,d) ∧ 목적의(a,p))`
+  - exempt: `∃ l r. 법률(l) ∧ ¬ 이법(l) ∧ 규정(r) ∧ 담김(r,l) ∧ 특별한(r) ∧ 관한(r,a)`
+  - *reading*: "종사하거나 종사하였던 자" — tense folded, as in 제59조; the duty outlasts the work.
+  - *reading*: "다만, 다른 법률에 특별한 규정이 있는 경우" — the proviso is the exemption; it reaches both disclosure and use.
 
 **A60.I1** 제7조의8 및 제7조의9에 따른 보호위원회의 업무
 
+- `A60.I1` def(u)
+  - body: `업무(u) ∧ ∃ b r. 보호위원회(b) ∧ 귀속(u,b) ∧ (§A7_8(r) ∨ §A7_9(r)) ∧ 따름(u,r)`
 
 **A60.I2** 제28조의3에 따른 전문기관의 지정 업무 및 전문기관의 업무
 
+- `A60.I2` def(u)
+  - body: `업무(u) ∧ ∃ r. §A28_3(r) ∧ 따름(u,r) ∧ ((∃ z a. 전문기관(z) ∧ 지정(a) ∧ 대상(a,z) ∧ 관한(u,a)) ∨ ∃ z. 전문기관(z) ∧ 귀속(u,z))`
 
 **A60.I3** 제32조의2에 따른 개인정보 보호 인증 업무
 
+- `A60.I3` def(u)
+  - body: `업무(u) ∧ ∃ r c. §A32_2(r) ∧ 따름(u,r) ∧ 인증(c) ∧ 관한(u,c)`
 
 **A60.I4** 제33조에 따른 영향평가 업무
 
+- `A60.I4` def(u)
+  - body: `업무(u) ∧ ∃ r f g. §A33(r) ∧ 따름(u,r) ∧ 영향평가(f,g) ∧ 관한(u,f)`
 
 **A60.I5** 제35조의3에 따른 개인정보관리 전문기관의 지정 업무 및 개인정보관리 전문기관의 업무
 
+- `A60.I5` def(u)
+  - body: `업무(u) ∧ ∃ r. §A35_3(r) ∧ 따름(u,r) ∧ ((∃ z a. 개인정보관리전문기관(z) ∧ 지정(a) ∧ 대상(a,z) ∧ 관한(u,a)) ∨ ∃ z. 개인정보관리전문기관(z) ∧ 귀속(u,z))`
 
 **A60.I6** 제40조에 따른 분쟁조정위원회의 분쟁조정 업무
 
+- `A60.I6` def(u)
+  - body: `업무(u) ∧ ∃ r c d g. §A40(r) ∧ 분쟁조정위원회(c) ∧ 근거(c,r) ∧ 분쟁(d) ∧ (조정(g) ∧ 행위자(g,c) ∧ 대상(g,d)) ∧ 관한(u,g)`
 
 ### 제61조 (의견제시 및 개선권고)
 
 **A61.P1** 보호위원회는 개인정보 보호에 영향을 미치는 내용이 포함된 법령이나 조례에 대하여 필요하다고 인정하면 심의ㆍ의결을 거쳐 관계 기관에 의견을 제시할 수 있다.
 
+- `A61.P1.law` def(l)
+  - body: `(법령(l) ∨ 조례(l)) ∧ ∃ c h a. 규정(c) ∧ 포함(l,c) ∧ 개인정보보호(h) ∧ (영향(a) ∧ 행위자(a,c) ∧ 대상(a,h))`
+- `A61.P1` norm permission(b l z)
+  - subject: `보호위원회(b)`
+  - cond: `A61.P1.law(l) ∧ 기관(z) ∧ 관련(z,l)`
+  - act: `∃ o a d v. 의견(o) ∧ 관한(o,l) ∧ 필요인정(a,l) ∧ (심의(d) ∧ 행위자(d,b) ∧ 대상(d,l)) ∧ (의결(v) ∧ 행위자(v,b) ∧ 대상(v,l)) ∧ 선행(d,a) ∧ 선행(v,a) ∧ (제시(a) ∧ 행위자(a,b) ∧ 대상(a,o) ∧ 상대방(a,z))`
+  - *reading*: "필요하다고 인정하면 심의ㆍ의결을 거쳐" — the Commission's own finding, then deliberation and resolution before the opinion is given.
 
 **A61.P2** 보호위원회는 개인정보 보호를 위하여 필요하다고 인정하면 개인정보처리자에게 개인정보 처리 실태의 개선을 권고할 수 있다. 이 경우 권고를 받은 개인정보처리자는 이를 이행하기 위하여 성실하게 노력하여야 하며, 그 조치 결과를 보호위원회에 알려야 한다.
 
+- `A61.rec` def(a x)
+  - body: `권고(a) ∧ 상대방(a,x) ∧ ∃ k s e i. 개선(k) ∧ 대상(a,k) ∧ 실태(s) ∧ 대상(k,s) ∧ 개인정보(i) ∧ (처리(e) ∧ 행위자(e,x) ∧ 대상(e,i)) ∧ 관한(s,e)`
+- `A61.P2.recommend` norm permission(b x)
+  - subject: `보호위원회(b)`
+  - cond: `개인정보처리자(x)`
+  - act: `∃ a h. A61.rec(a,x) ∧ 행위자(a,b) ∧ 개인정보보호(h) ∧ 필요인정(a,h)`
+- `A61.endeavour` norm obligation(x a)
+  - subject: `개인정보처리자(x)`
+  - cond: `A61.rec(a,x)`
+  - act: `∃ g c. 노력(g) ∧ 행위자(g,x) ∧ 성실하게(g) ∧ (조치함(c) ∧ 행위자(c,x)) ∧ 따름(c,a) ∧ 위함(g,c)`
+  - *reading*: "이를 이행하기 위하여 성실하게 노력하여야 하며" — an endeavour duty (effort, not result), the same under 제2항 and 제3항.
+- `A61.notify` norm obligation(x a)
+  - subject: `개인정보처리자(x)`
+  - cond: `A61.rec(a,x)`
+  - act: `∃ c r n z. 조치(c) ∧ 행위자(c,x) ∧ 따름(c,a) ∧ 결과(r) ∧ 귀속(r,c) ∧ 행위자(a,z) ∧ (알림(n) ∧ 행위자(n,x) ∧ 대상(n,r) ∧ 상대방(n,z))`
+  - *reading*: the result goes to whoever made the recommendation: the Commission (제2항) or the head of the central agency (제3항).
+  - *question*: neither paragraph sets a time limit for the notice.
 
 **A61.P3** 관계 중앙행정기관의 장은 개인정보 보호를 위하여 필요하다고 인정하면 소관 법률에 따라 개인정보처리자에게 개인정보 처리 실태의 개선을 권고할 수 있다. 이 경우 권고를 받은 개인정보처리자는 이를 이행하기 위하여 성실하게 노력하여야 하며, 그 조치 결과를 관계 중앙행정기관의 장에게 알려야 한다.
 
+- `A61.rec` (see its first unit A61.P2)
+- `A61.P3.recommend` norm permission(z x)
+  - subject: `∃ c. 중앙행정기관(c) ∧ 장(z,c)`
+  - cond: `개인정보처리자(x)`
+  - act: `∃ a h l. A61.rec(a,x) ∧ 행위자(a,z) ∧ 개인정보보호(h) ∧ 필요인정(a,h) ∧ 법률(l) ∧ 소관(l,z) ∧ 근거(a,l)`
+  - *reading*: "관계 중앙행정기관의 장 … 소관 법률에 따라" — the head acts under a statute within its own jurisdiction; being the "관계" agency is carried by that statute.
+- `A61.endeavour` (see its first unit A61.P2)
+- `A61.notify` (see its first unit A61.P2)
 
 **A61.P4** 중앙행정기관, 지방자치단체, 국회, 법원, 헌법재판소, 중앙선거관리위원회는 그 소속 기관 및 소관 공공기관에 대하여 개인정보 보호에 관한 의견을 제시하거나 지도ㆍ점검을 할 수 있다.
 
+- `A61.P4.body` def(x)
+  - body: `중앙행정기관(x) ∨ 지방자치단체(x) ∨ 국회(x) ∨ 법원(x) ∨ 헌법재판소(x) ∨ 중앙선거관리위원회(x)`
+- `A61.P4` norm permission(x z)
+  - subject: `A61.P4.body(x)`
+  - cond: `(기관(z) ∧ 소속(z,x)) ∨ (공공기관(z) ∧ 소관(z,x))`
+  - act: `(∃ o a h. 의견(o) ∧ 개인정보보호(h) ∧ 관한(o,h) ∧ (제시(a) ∧ 행위자(a,x) ∧ 대상(a,o) ∧ 상대방(a,z))) ∨ (∃ g k. (지도(g) ∧ 행위자(g,x) ∧ 대상(g,z)) ∧ (점검(k) ∧ 행위자(k,x) ∧ 대상(k,z)))`
+  - *reading*: "지도ㆍ점검" read as one supervisory act made of guidance and inspection.
 
 ### 제62조 (침해 사실의 신고 등)
 
 **A62.P1** 개인정보처리자가 개인정보를 처리할 때 개인정보에 관한 권리 또는 이익을 침해받은 사람은 보호위원회에 그 침해 사실을 신고할 수 있다.
 
+- `A62.P1` norm right(y h)
+  - subject: `사람(y)`
+  - cond: `∃ x i e r. 개인정보처리자(x) ∧ 개인정보(i) ∧ (처리(e) ∧ 행위자(e,x) ∧ 대상(e,i)) ∧ (권리(r) ∨ 이익(r)) ∧ 귀속(r,y) ∧ 관한(r,i) ∧ (침해(h) ∧ 행위자(h,x) ∧ 대상(h,r)) ∧ 동안(h,e)`
+  - act: `∃ b n f. 보호위원회(b) ∧ 사실(f) ∧ 귀속(f,h) ∧ (신고(n) ∧ 행위자(n,y) ∧ 대상(n,f) ∧ 상대방(n,b))`
+  - *reading*: "개인정보처리자가 개인정보를 처리할 때 … 침해받은 사람" — the infringement occurs in the course of processing; y need not be the data subject of i in the narrow sense.
 
 **A62.P2** 보호위원회는 제1항에 따른 신고의 접수ㆍ처리 등에 관한 업무를 효율적으로 수행하기 위하여 대통령령으로 정하는 바에 따라 전문기관을 지정할 수 있다. 이 경우 전문기관은 개인정보침해 신고센터(이하 "신고센터"라 한다)를 설치ㆍ운영하여야 한다.
 
+- `A62.P2.designate` norm permission(b z)
+  - subject: `보호위원회(b)`
+  - cond: `전문기관(z) ∧ 대통령령신고전문기관(z)`
+  - act: `∃ a u g. (지정(a) ∧ 행위자(a,b) ∧ 대상(a,z)) ∧ 업무(u) ∧ (∃ n. 신고(n) ∧ (접수(g) ∨ 처리(g)) ∧ 대상(g,n) ∧ 관한(u,g)) ∧ 효율적(u) ∧ 위함(a,u)`
+- `A62.P2.centre` norm obligation(z)
+  - subject: `전문기관(z) ∧ ∃ b a. 보호위원회(b) ∧ (지정(a) ∧ 행위자(a,b) ∧ 대상(a,z)) ∧ ∃ r. §A62.P2(r) ∧ 근거(a,r)`
+  - act: `∃ c g h. 신고센터(c) ∧ (설치(g) ∧ 행위자(g,z) ∧ 대상(g,c)) ∧ (운영(h) ∧ 행위자(h,z) ∧ 대상(h,c))`
+  - cond: `⊤`
+  - *reading*: "이 경우 전문기관은 … 신고센터를 설치ㆍ운영하여야 한다" — a duty of the designated body.
+- `대통령령신고전문기관` (see Registry)
 
 **A62.P3** 신고센터는 다음 각 호의 업무를 수행한다.
 
+- `A62.P3.task` def(u)
+  - body: `(업무(u) ∧ ∃ n g h. 신고(n) ∧ (∃ e i. 개인정보(i) ∧ (처리(e) ∧ 대상(e,i)) ∧ 관련(n,e)) ∧ 접수(g) ∧ 대상(g,n) ∧ 상담(h) ∧ 대상(h,n) ∧ (u = g ∨ u = h)) ∨ (∃ f g. 사실(f) ∧ ((조사(g) ∧ 대상(g,f)) ∨ (확인(g) ∧ 대상(g,f))) ∧ u = g) ∨ (∃ p o g. 관계자(p) ∧ 의견(o) ∧ 귀속(o,p) ∧ (청취(g) ∧ 대상(g,o)) ∧ u = g) ∨ (업무(u) ∧ ∃ v. (조사(v) ∨ 확인(v) ∨ 청취(v) ∨ 접수(v) ∨ 상담(v)) ∧ 관련(u,v))`
+  - *reading*: items 1–3: receiving and counselling on reports; investigating and confirming facts and hearing the persons concerned; and tasks incidental to those («관련»).
+- `A62.P3` norm obligation(c u)
+  - subject: `신고센터(c)`
+  - cond: `A62.P3.task(u)`
+  - act: `(∃ e_1. 수행(e_1) ∧ 행위자(e_1,c) ∧ 대상(e_1,u))`
 
 **A62.P3.I1** 개인정보 처리와 관련한 신고의 접수ㆍ상담
 
+- `A62.P3.task` (see its first unit A62.P3)
 
 **A62.P3.I2** 사실의 조사ㆍ확인 및 관계자의 의견 청취
 
+- `A62.P3.task` (see its first unit A62.P3)
 
 **A62.P3.I3** 제1호 및 제2호에 따른 업무에 딸린 업무
 
+- `A62.P3.task` (see its first unit A62.P3)
 
 **A62.P4** 보호위원회는 제3항제2호의 사실 조사ㆍ확인 등의 업무를 효율적으로 하기 위하여 필요하면 「국가공무원법」 제32조의4에 따라 소속 공무원을 제2항에 따른 전문기관에 파견할 수 있다.
 
+- `A62.P4` norm permission(b z)
+  - subject: `보호위원회(b)`
+  - cond: `전문기관(z) ∧ ∃ a r. (지정(a) ∧ 행위자(a,b) ∧ 대상(a,z)) ∧ §A62.P2(r) ∧ 근거(a,r)`
+  - act: `∃ p g k f. 공무원(p) ∧ 소속(p,b) ∧ (파견(g) ∧ 행위자(g,b) ∧ 대상(g,p) ∧ 상대방(g,z)) ∧ 국가공무원법파견(g) ∧ 사실(f) ∧ ((조사(k) ∧ 대상(k,f)) ∨ (확인(k) ∧ 대상(k,f))) ∧ 효율적(k) ∧ 필요(g,k)`
+  - *reading*: "필요하면" — necessity is the Commission's call, written with the open word «필요»; the secondment follows 국가공무원법 제32조의4 (ext).
 
 ### 제63조 (자료제출 요구 및 검사)
 
 **A63.P1** 보호위원회는 다음 각 호의 어느 하나에 해당하는 경우에는 개인정보처리자에게 관계 물품ㆍ서류 등 자료를 제출하게 할 수 있다.
 
+- `A63.P1.ground` def(b x)
+  - body: `A63.P1.I1(b,x) ∨ A63.P1.I2(b,x) ∨ A63.P1.I3(b,x)`
+- `A63.P1.request` def(q b x)
+  - body: `요구(q) ∧ 행위자(q,b) ∧ 상대방(q,x) ∧ ∃ m s. (물품(m) ∨ 서류(m) ∨ 자료(m)) ∧ 관련(m,x) ∧ 제출(s) ∧ 대상(s,m) ∧ 대상(q,s)`
+- `A63.P1` norm permission(b x)
+  - subject: `보호위원회(b)`
+  - cond: `개인정보처리자(x) ∧ A63.P1.ground(b,x)`
+  - act: `∃ q. A63.P1.request(q,b,x)`
+- `A63.P1.submit` norm obligation(x q)
+  - subject: `개인정보처리자(x)`
+  - cond: `∃ b. 보호위원회(b) ∧ A63.P1.ground(b,x) ∧ A63.P1.request(q,b,x)`
+  - act: `∃ s m. (제출(s) ∧ 행위자(s,x) ∧ 대상(s,m)) ∧ 따름(s,q) ∧ ¬ 거짓(m)`
+  - *reading*: "제출하게 할 수 있다" implies a duty to comply; 제75조제2항제25호 ("자료를 제출하지 아니하거나 거짓으로 제출한 자") and 제73조제1항제4호 enforce it.
+  - *finding*: the duty to submit is not written; it is implied from the Commission's power and from the penalties. Review candidate: an express duty would make the sanction grounds clearer.
 
 **A63.P1.I1** 이 법을 위반하는 사항을 발견하거나 혐의가 있음을 알게 된 경우
 
+- `A63.P1.I1` def(b x)
+  - body: `∃ v l k. 이법(l) ∧ (위반(v) ∧ 행위자(v,x) ∧ 대상(v,l)) ∧ ((발견(k) ∧ 행위자(k,b) ∧ 대상(k,v)) ∨ (∃ s. 혐의(s) ∧ 관한(s,v) ∧ (알게됨(k) ∧ 행위자(k,b) ∧ 대상(k,s))))`
 
 **A63.P1.I2** 이 법 위반에 대한 신고를 받거나 민원이 접수된 경우
 
+- `A63.P1.I2` def(b x)
+  - body: `∃ v l. 이법(l) ∧ (위반(v) ∧ 행위자(v,x) ∧ 대상(v,l)) ∧ ((∃ k. 신고(k) ∧ 대상(k,v) ∧ 상대방(k,b)) ∨ (∃ m g. 민원(m) ∧ 관한(m,v) ∧ (접수(g) ∧ 행위자(g,b) ∧ 대상(g,m))))`
+  - *reading*: "이 법 위반에 대한 신고를 받거나 민원이 접수된 경우" — a report or petition about a violation.
+  - *question*: the formula writes the violation existentially, so the report must concern an actual violation; should a report of an alleged but unproven violation suffice (a wider reading)?
 
 **A63.P1.I3** 그 밖에 정보주체의 개인정보 보호를 위하여 필요한 경우로서 대통령령으로 정하는 경우
 
+- `A63.P1.I3` def(b x)
+  - body: `∃ y i h. 개인정보(i) ∧ 정보주체(y,i) ∧ (보호(h) ∧ 대상(h,i)) ∧ 대통령령63조(h)`
+- `대통령령63조` (see Registry)
 
 **A63.P2** 보호위원회는 개인정보처리자가 제1항에 따른 자료를 제출하지 아니하거나 이 법을 위반한 사실이 있다고 인정되면 소속 공무원으로 하여금 개인정보처리자 및 해당 법 위반사실과 관련한 관계인의 사무소나 사업장에 출입하여 업무 상황, 장부 또는 서류 등을 검사하게 할 수 있다. 이 경우 검사를 하는 공무원은 그 권한을 나타내는 증표를 지니고 이를 관계인에게 내보여야 한다.
 
+- `A63.P2.inspection` def(g b x)
+  - body: `∃ p o. 공무원(p) ∧ 소속(p,b) ∧ (사무소(o,x) ∨ 사업장(o,x) ∨ ∃ z v l. 이법(l) ∧ (위반(v) ∧ 행위자(v,x) ∧ 대상(v,l)) ∧ 관계인(z,v) ∧ (사무소(o,z) ∨ 사업장(o,z))) ∧ (∃ k. (출입(k) ∧ 행위자(k,p) ∧ 대상(k,o))) ∧ 검사함(g) ∧ 행위자(g,p) ∧ ∃ m. (업무(m) ∨ 장부(m) ∨ 서류(m) ∨ 등(m)) ∧ 대상(g,m)`
+  - *reading*: "개인정보처리자 및 해당 법 위반사실과 관련한 관계인의 사무소나 사업장" — premises of x or of persons concerned by x's violation.
+- `A63.P2` norm permission(b x)
+  - subject: `보호위원회(b)`
+  - cond: `개인정보처리자(x) ∧ ((∃ q. A63.P1.request(q,b,x) ∧ ¬ ∃ s m. (제출(s) ∧ 행위자(s,x) ∧ 대상(s,m)) ∧ 따름(s,q)) ∨ ∃ v l k. 이법(l) ∧ (위반(v) ∧ 행위자(v,x) ∧ 대상(v,l)) ∧ (인정(k) ∧ 행위자(k,b) ∧ 대상(k,v)))`
+  - act: `∃ g. A63.P2.inspection(g,b,x)`
+- `A63.P2.tolerate` norm prohibition(x g)
+  - subject: `개인정보처리자(x) ∨ ∃ v. 관계인(x,v)`
+  - cond: `∃ b y. 보호위원회(b) ∧ A63.P2.inspection(g,b,y)`
+  - act: `∃ a. (거부(a) ∨ 방해(a) ∨ 기피함(a)) ∧ 행위자(a,x) ∧ 대상(a,g)`
+  - *reading*: implied from the power to inspect and from 제73조제1항제5호 and 제75조제2항제26호 ("출입ㆍ검사를 거부ㆍ방해 또는 기피한 자"); evasion is «기피함» (Base «기피» is the challenge of a judge).
+  - *finding*: as for 제1항, the duty to tolerate the inspection is not written; the sanctions presuppose it.
+- `A63.P2.badge` norm obligation(p g)
+  - subject: `공무원(p)`
+  - cond: `검사함(g) ∧ 행위자(g,p) ∧ ∃ b x. 보호위원회(b) ∧ A63.P2.inspection(g,b,x)`
+  - act: `∃ c k t z h. 증표(c) ∧ 권한(k) ∧ 귀속(k,p) ∧ 관한(c,k) ∧ (휴대(t) ∧ 행위자(t,p) ∧ 대상(t,c)) ∧ 관계인(z,g) ∧ (제시(h) ∧ 행위자(h,p) ∧ 대상(h,c) ∧ 상대방(h,z))`
+  - *reading*: "그 권한을 나타내는 증표를 지니고 이를 관계인에게 내보여야 한다".
 
 **A63.P3** 보호위원회는 이 법 등 개인정보 보호와 관련된 법규의 위반행위로 인하여 중대한 개인정보 침해사고가 발생한 경우 신속하고 효과적인 대응을 위하여 다음 각 호의 어느 하나에 해당하는 관계 기관의 장에게 협조를 요청할 수 있다.
 
+- `A63.P3.incident` def(s)
+  - body: `침해사고(s) ∧ 중대한(s) ∧ ∃ v l. 위반(v) ∧ (이법(l) ∨ (법령(l) ∧ ∃ h. 개인정보보호(h) ∧ 관련(l,h))) ∧ 대상(v,l) ∧ 원인(s,v)`
+  - *reading*: "이 법 등 개인정보 보호와 관련된 법규의 위반행위로 인하여 중대한 개인정보 침해사고가 발생한 경우".
+- `A63.P3` norm permission(b z s)
+  - subject: `보호위원회(b)`
+  - cond: `A63.P3.incident(s) ∧ ∃ c. A63.P3.body(c) ∧ 장(z,c)`
+  - act: `∃ q h k. 협조(h) ∧ (요청(q) ∧ 행위자(q,b) ∧ 대상(q,h) ∧ 상대방(q,z)) ∧ 대응(k) ∧ 대상(k,s) ∧ 효과적(k) ∧ 위함(q,k)`
 
 **A63.P3.I1** 중앙행정기관
 
+- `A63.P3.body` def(c)
+  - body: `중앙행정기관(c) ∨ 지방자치단체(c) ∨ (공공기관(c) ∧ ∃ k l. 권한(k) ∧ 귀속(k,c) ∧ (법령(l) ∨ 조례(l) ∨ 규칙(l)) ∧ 근거(k,l))`
+  - *reading*: 제3호 "행정권한을 가지고 있거나 위임 또는 위탁받은" — own, delegated or entrusted powers all count; "자치법규" is written as 조례 or 규칙.
 
 **A63.P3.I2** 지방자치단체
 
+- `A63.P3.body` (see its first unit A63.P3.I1)
 
 **A63.P3.I3** 그 밖에 법령 또는 자치법규에 따라 행정권한을 가지고 있거나 위임 또는 위탁받은 공공기관
 
+- `A63.P3.body` (see its first unit A63.P3.I1)
 
 **A63.P4** 제3항에 따라 협조를 요청받은 관계 기관의 장은 특별한 사정이 없으면 이에 따라야 한다.
 
+- `A63.P4` norm obligation(z q)
+  - subject: `∃ c. A63.P3.body(c) ∧ 장(z,c)`
+  - cond: `∃ b h. 보호위원회(b) ∧ 협조(h) ∧ (요청(q) ∧ 행위자(q,b) ∧ 대상(q,h) ∧ 상대방(q,z)) ∧ ∃ s. A63.P3.incident(s)`
+  - act: `∃ a. 행위자(a,z) ∧ 따름(a,q)`
+  - exempt: `∃ c. 특별한사정(c) ∧ 관한(c,q)`
 
 **A63.P5** 제1항 및 제2항에 따른 자료제출 요구, 검사 절차 및 방법 등에 관하여 필요한 사항은 보호위원회가 정하여 고시할 수 있다.
 
+- `A63.P5` norm permission(b)
+  - subject: `보호위원회(b)`
+  - act: `∃ m g. 사항(m) ∧ ((∃ q x. A63.P1.request(q,b,x) ∧ 관한(m,q)) ∨ (∃ g2 x. A63.P2.inspection(g2,b,x) ∧ 관한(m,g2))) ∧ (고시(g) ∧ 행위자(g,b) ∧ 대상(g,m))`
+  - cond: `⊤`
+  - *reading*: "자료제출 요구, 검사 절차 및 방법 등에 관하여 필요한 사항은 보호위원회가 정하여 고시할 수 있다" — a power to issue a public notice (고시).
 
 **A63.P6** 보호위원회는 제1항 및 제2항에 따라 제출받거나 수집한 서류ㆍ자료 등을 이 법에 따른 경우를 제외하고는 제3자에게 제공하거나 일반에 공개해서는 아니 된다.
 
+- `A63.material` def(m b)
+  - body: `(서류(m) ∨ 자료(m) ∨ 등(m)) ∧ ∃ x g. (∃ q. A63.P1.request(q,b,x) ∧ (∃ s. (제출(s) ∧ 행위자(s,x) ∧ 대상(s,m)) ∧ 따름(s,q))) ∨ (A63.P2.inspection(g,b,x) ∧ (수집(g) ∧ 행위자(g,b) ∧ 대상(g,m)))`
+  - *reading*: "제1항 및 제2항에 따라 제출받거나 수집한 서류ㆍ자료 등".
+- `A63.P6` norm prohibition(b m a)
+  - subject: `보호위원회(b)`
+  - cond: `A63.material(m,b)`
+  - act: `(∃ z. 사람(z) ∧ z ≠ b ∧ (제공(a) ∧ 행위자(a,b) ∧ 대상(a,m) ∧ 상대방(a,z))) ∨ (공개(a) ∧ 행위자(a,b) ∧ 대상(a,m))`
+  - exempt: `∃ l r. 이법(l) ∧ 규정(r) ∧ 담김(r,l) ∧ 근거(a,r)`
+  - *reading*: "제3자에게 제공하거나 일반에 공개해서는 아니 된다" — 제3자 here is anyone other than the Commission (not the 제3자 of personal data, def 제3자(z,x,i)); "이 법에 따른 경우를 제외하고는" is the exemption.
 
 **A63.P7** 보호위원회는 정보통신망을 통하여 자료의 제출 등을 받은 경우나 수집한 자료 등을 전자화한 경우에는 개인정보ㆍ영업비밀 등이 유출되지 아니하도록 제도적ㆍ기술적 보완조치를 하여야 한다.
 
+- `A63.P7` norm obligation(b m)
+  - subject: `보호위원회(b)`
+  - cond: `A63.material(m,b) ∧ ((∃ s k x. (제출(s) ∧ 행위자(s,x) ∧ 대상(s,m) ∧ 상대방(s,b)) ∧ 정보통신망(k) ∧ 수단(s,k)) ∨ (∃ g. (전자화(g) ∧ 행위자(g,b) ∧ 대상(g,m))))`
+  - act: `∃ c1 c2 g1 g2 v. 조치(c1) ∧ 제도적(c1) ∧ 조치(c2) ∧ 기술적(c2) ∧ (조치함(g1) ∧ 행위자(g1,b) ∧ 대상(g1,c1)) ∧ (조치함(g2) ∧ 행위자(g2,b) ∧ 대상(g2,c2)) ∧ (방지(v) ∧ 행위자(v,b)) ∧ 위함(c1,v) ∧ 위함(c2,v) ∧ ∀ h j. 유출(h) ∧ 대상(h,j) ∧ (개인정보(j) ∨ 영업비밀(j) ∨ 등(j)) ∧ 담김(j,m) → 대상(v,h)`
+  - *reading*: "개인정보ㆍ영업비밀 등이 유출되지 아니하도록 제도적ㆍ기술적 보완조치" — institutional and technical measures preventing every leak of personal data, trade secrets and the like contained in the material.
 
 ### 제63조의2 (사전 실태점검)
 
 **A63_2.P1** 보호위원회는 제63조제1항 각 호에 해당하지 아니하는 경우로서 개인정보 침해사고 발생의 위험성이 높고 개인정보 보호의 취약점을 사전에 점검할 필요성이 인정되는 개인정보처리자에 대하여 개인정보 보호실태를 점검할 수 있다.
 
+- `A63_2.P1` norm permission(b x)
+  - subject: `보호위원회(b)`
+  - cond: `개인정보처리자(x) ∧ ¬ A63.P1.ground(b,x) ∧ (∃ r s. 위험성(r) ∧ 높은(r) ∧ 침해사고(s) ∧ 발생(s) ∧ 관한(r,s) ∧ 관련(s,x)) ∧ (∃ k p. 취약점(k) ∧ 관련(k,x) ∧ 점검(p) ∧ 대상(p,k) ∧ 필요인정(p,k))`
+  - act: `∃ p s. 실태(s) ∧ (∃ h. 개인정보보호(h) ∧ 관한(s,h)) ∧ 관련(s,x) ∧ (점검(p) ∧ 행위자(p,b) ∧ 대상(p,s))`
+  - *reading*: "제63조제1항 각 호에 해당하지 아니하는 경우로서" — the advance check is for controllers not already under a ground of 제63조제1항; "필요성이 인정되는" — the Commission's own finding.
+- `A63_2.check` def(p b x)
+  - body: `점검(p) ∧ 행위자(p,b) ∧ ∃ s r. 실태(s) ∧ 관련(s,x) ∧ 대상(p,s) ∧ §A63_2.P1(r) ∧ 근거(p,r)`
 
 **A63_2.P2** 보호위원회는 제1항에 따른 실태점검을 실시하여 이 법을 위반하는 사항을 발견한 경우 해당 개인정보처리자에 대하여 시정방안을 정하여 이에 따를 것을 권고할 수 있다.
 
+- `A63_2.rec` def(a x)
+  - body: `권고(a) ∧ 상대방(a,x) ∧ ∃ b p v l m. 보호위원회(b) ∧ 행위자(a,b) ∧ A63_2.check(p,b,x) ∧ 이법(l) ∧ (위반(v) ∧ 행위자(v,x) ∧ 대상(v,l)) ∧ 발견(v) ∧ 원인(a,p) ∧ 시정방안(m) ∧ 대상(a,m)`
+- `A63_2.P2` norm permission(b x)
+  - subject: `보호위원회(b)`
+  - cond: `∃ p v l k. A63_2.check(p,b,x) ∧ 이법(l) ∧ (위반(v) ∧ 행위자(v,x) ∧ 대상(v,l)) ∧ (발견(k) ∧ 행위자(k,b) ∧ 대상(k,v)) ∧ 원인(k,p)`
+  - act: `∃ a m g. 시정방안(m) ∧ (정함(g) ∧ 행위자(g,b) ∧ 대상(g,m)) ∧ (권고(a) ∧ 행위자(a,b) ∧ 대상(a,m) ∧ 상대방(a,x)) ∧ A63_2.rec(a,x)`
 
 **A63_2.P3** 제2항에 따른 시정권고를 받은 개인정보처리자는 이를 통보받은 날부터 10일 이내에 해당 권고를 수락하는지 여부에 관하여 보호위원회에 통지하여야 하며, 그 이행 결과를 보호위원회가 고시로 정하는 바에 따라 보호위원회에 알려야 한다.
 
+- `A63_2.P3.answer` norm obligation(x a)
+  - subject: `개인정보처리자(x)`
+  - cond: `A63_2.rec(a,x)`
+  - act: `∃ n b k c. 보호위원회(b) ∧ (통지(n) ∧ 행위자(n,x) ∧ 대상(n,c) ∧ 상대방(n,b)) ∧ (수락(c) ∨ 거부(c)) ∧ 대상(c,a) ∧ 통지(k) ∧ 대상(k,a) ∧ 상대방(k,x) ∧ 십일이내(k,n)`
+  - *reading*: "이를 통보받은 날부터 10일 이내에 해당 권고를 수락하는지 여부에 관하여 … 통지" — the answer (accept or not) within ten days from receipt of the recommendation.
+- `A63_2.P3.report` norm obligation(x a)
+  - subject: `개인정보처리자(x)`
+  - cond: `A63_2.rec(a,x)`
+  - act: `∃ r c n b g. 보호위원회(b) ∧ 조치(c) ∧ 행위자(c,x) ∧ 따름(c,a) ∧ 결과(r) ∧ 귀속(r,c) ∧ (알림(n) ∧ 행위자(n,x) ∧ 대상(n,r) ∧ 상대방(n,b)) ∧ 고시(g) ∧ 행위자(g,b) ∧ 따름(n,g)`
+  - *reading*: "그 이행 결과를 보호위원회가 고시로 정하는 바에 따라" — the form of the report follows the Commission's notice.
 
 **A63_2.P4** 제2항에 따른 시정권고를 받은 자가 해당 권고를 수락한 때에는 제64조제1항에 따른 시정조치 명령(중앙행정기관, 지방자치단체, 국회, 법원, 헌법재판소, 중앙선거관리위원회의 경우에는 제64조제3항에 따른 권고를 말한다)을 받은 것으로 본다.
 
+- `A63_2.P4` deeming
+  - who: `∃ y c. A63_2.rec(x,y) ∧ (수락(c) ∧ 행위자(c,y) ∧ 대상(c,x)) ∧ ¬ A64.listed(y)`
+  - *reading*: "시정권고를 … 수락한 때에는 제64조제1항에 따른 시정조치 명령을 받은 것으로 본다" — the accepted recommendation counts as a corrective order; failing to follow it is then a failure to follow an order (제64조의2제2항제3호, 제75조제2항제27호).
+- `A63_2.P4.public` deeming
+  - who: `∃ y c. A63_2.rec(x,y) ∧ (수락(c) ∧ 행위자(c,y) ∧ 대상(c,x)) ∧ A64.listed(y)`
+  - *reading*: the parenthesis: for 중앙행정기관, 지방자치단체, 국회, 법원, 헌법재판소, 중앙선거관리위원회 the accepted recommendation counts as a recommendation under 제64조제3항 instead.
 
 **A63_2.P5** 보호위원회는 제2항에 따른 시정권고를 받은 자가 해당 권고를 수락하지 아니하거나 이행하지 아니한 경우 제63조제2항에 따른 검사를 할 수 있다.
 
+- `A63_2.P5` norm permission(b x)
+  - subject: `보호위원회(b)`
+  - cond: `∃ a. A63_2.rec(a,x) ∧ ((¬ ∃ c. (수락(c) ∧ 행위자(c,x) ∧ 대상(c,a))) ∨ (¬ ∃ c. 조치(c) ∧ 행위자(c,x) ∧ 따름(c,a)))`
+  - act: `∃ g. A63.P2.inspection(g,b,x)`
+  - *reading*: "제63조제2항에 따른 검사를 할 수 있다" — the inspection power of 제63조제2항, here without its own conditions.
 
 **A63_2.P6** 보호위원회는 관계 중앙행정기관의 장과 합동으로 제1항에 따른 개인정보 보호실태를 점검할 수 있다.
 
+- `A63_2.P6` norm permission(b z)
+  - subject: `보호위원회(b)`
+  - cond: `∃ c. 중앙행정기관(c) ∧ 장(z,c)`
+  - act: `∃ p x. 개인정보처리자(x) ∧ A63_2.check(p,b,x) ∧ 행위자(p,z)`
+  - *reading*: "합동으로" — the check has both the Commission and the head as actors.
 
 ### 제64조 (시정조치 등)
 
 **A64.P1** 보호위원회는 이 법을 위반한 자(중앙행정기관, 지방자치단체, 국회, 법원, 헌법재판소, 중앙선거관리위원회는 제외한다)에 대하여 다음 각 호에 해당하는 조치를 명할 수 있다.
 
+- `A64.order` def(o)
+  - body: `명령함(o) ∧ ∃ b x s r. 보호위원회(b) ∧ 행위자(o,b) ∧ 상대방(o,x) ∧ A64.P1.measure(s,x) ∧ 내용(o,s) ∧ §A64.P1(r) ∧ 근거(o,r)`
+- `A64.listed` def(x)
+  - body: `중앙행정기관(x) ∨ 지방자치단체(x) ∨ 국회(x) ∨ 법원(x) ∨ 헌법재판소(x) ∨ 중앙선거관리위원회(x)`
+- `A64.violator` def(x)
+  - body: `∃ v l. 이법(l) ∧ (위반(v) ∧ 행위자(v,x) ∧ 대상(v,l))`
+- `A64.P1.measure` def(s x)
+  - body: `(중지(s) ∧ ∃ h i. 개인정보(i) ∧ (침해(h) ∧ 행위자(h,x) ∧ 대상(h,i)) ∧ 대상(s,h)) ∨ (정지(s) ∧ 일시적(s) ∧ ∃ e i. 개인정보(i) ∧ (처리(e) ∧ 행위자(e,x) ∧ 대상(e,i)) ∧ 대상(s,e)) ∨ (조치(s) ∧ 행위자(s,x) ∧ ∃ h v. 개인정보보호(h) ∧ 방지(v) ∧ (∃ i k. 개인정보(i) ∧ (침해(k) ∧ 대상(k,i)) ∧ 대상(v,k)) ∧ 필요(s,h) ∧ 필요(s,v))`
+  - *reading*: item 3 "그 밖에 개인정보의 보호 및 침해 방지를 위하여 필요한 조치" — open-textured («필요»).
+- `A64.P1` norm permission(b x)
+  - subject: `보호위원회(b)`
+  - cond: `A64.violator(x) ∧ ¬ A64.listed(x)`
+  - act: `∃ o s. (명령함(o) ∧ 행위자(o,b) ∧ 대상(o,x)) ∧ A64.P1.measure(s,x) ∧ 내용(o,s)`
+- `A64.P1.obey` norm obligation(x o)
+  - subject: `¬ A64.listed(x)`
+  - cond: `A64.order(o) ∧ 상대방(o,x)`
+  - act: `∃ c s. (조치함(c) ∧ 행위자(c,x) ∧ 대상(c,s)) ∧ 내용(o,s) ∧ 따름(c,o)`
+  - *reading*: the duty to follow the order is implied; 제64조의2제2항제3호 and 제75조제2항제27호 ("시정조치 명령에 따르지 아니한 자") name it.
 
 **A64.P1.I1** 개인정보 침해행위의 중지
 
+- `A64.P1.measure` (see its first unit A64.P1)
 
 **A64.P1.I2** 개인정보 처리의 일시적인 정지
 
+- `A64.P1.measure` (see its first unit A64.P1)
 
 **A64.P1.I3** 그 밖에 개인정보의 보호 및 침해 방지를 위하여 필요한 조치
 
+- `A64.P1.measure` (see its first unit A64.P1)
 
 **A64.P2** 지방자치단체, 국회, 법원, 헌법재판소, 중앙선거관리위원회는 그 소속 기관 및 소관 공공기관이 이 법을 위반하였을 때에는 제1항 각 호에 해당하는 조치를 명할 수 있다.
 
+- `A64.P2` norm permission(x z)
+  - subject: `지방자치단체(x) ∨ 국회(x) ∨ 법원(x) ∨ 헌법재판소(x) ∨ 중앙선거관리위원회(x)`
+  - cond: `((기관(z) ∧ 소속(z,x)) ∨ (공공기관(z) ∧ 소관(z,x))) ∧ A64.violator(z)`
+  - act: `∃ o s. (명령함(o) ∧ 행위자(o,x) ∧ 대상(o,z)) ∧ A64.P1.measure(s,z) ∧ 내용(o,s)`
 
 **A64.P3** 보호위원회는 중앙행정기관, 지방자치단체, 국회, 법원, 헌법재판소, 중앙선거관리위원회가 이 법을 위반하였을 때에는 해당 기관의 장에게 제1항 각 호에 해당하는 조치를 하도록 권고할 수 있다. 이 경우 권고를 받은 기관은 특별한 사유가 없으면 이를 존중하여야 한다.
 
+- `A64.P3.rec` def(o)
+  - body: `권고(o) ∧ ∃ b z x s r. 보호위원회(b) ∧ 행위자(o,b) ∧ A64.listed(x) ∧ 장(z,x) ∧ 상대방(o,z) ∧ A64.P1.measure(s,x) ∧ 대상(o,s) ∧ §A64.P3(r) ∧ 근거(o,r)`
+- `A64.P3` norm permission(b z x)
+  - subject: `보호위원회(b)`
+  - cond: `A64.listed(x) ∧ A64.violator(x) ∧ 장(z,x)`
+  - act: `∃ o s. (권고(o) ∧ 행위자(o,b) ∧ 대상(o,s) ∧ 상대방(o,z)) ∧ A64.P1.measure(s,x)`
+- `A64.P3.respect` norm obligation(x o)
+  - subject: `A64.listed(x)`
+  - cond: `A64.P3.rec(o) ∧ ∃ z. 장(z,x) ∧ 상대방(o,z)`
+  - act: `(∃ e_1. 존중(e_1) ∧ 행위자(e_1,x) ∧ 대상(e_1,o))`
+  - exempt: `∃ r. 사유(r) ∧ 특별한(r) ∧ 관한(r,o)`
+  - *reading*: "권고를 받은 기관은 특별한 사유가 없으면 이를 존중하여야 한다" — the duty lies on the body (not only its head).
 
 ### 제64조의2 (과징금의 부과)
 
 **A64_2.P1** 보호위원회는 다음 각 호의 어느 하나에 해당하는 경우에는 해당 개인정보처리자에게 전체 매출액의 100분의 3을 초과하지 아니하는 범위에서 과징금을 부과할 수 있다. 다만, 매출액이 없거나 매출액의 산정이 곤란한 경우로서 대통령령으로 정하는 경우에는 20억원을 초과하지 아니하는 범위에서 과징금을 부과할 수 있다.
 
+- `A64_2.P1.I1` sanction
+  - subject: `개인정보처리자(x)`
+  - trigger: `(∃ i c. @unlicensed[A15.P1.collect](x,i,c)) ∨ (∃ i e. @unlicensed[A15.P1.use](x,i,e)) ∨ (∃ i z g. @unlicensed[A17.P1.provide](x,i,z,g)) ∨ (∃ i e. @breach[A18.P1.use](x,i,e)) ∨ (∃ i z g. @breach[A18.P1.provide](x,i,z,g)) ∨ (∃ i g. @breach[A19](x,i,g))`
+  - *reading*: "제18조제1항ㆍ제2항 … 을 위반하여" — 제18조제2항 only licenses exceptions to 제1항, so a use or provision outside both is a breach of 제1항 (A18.P1.use/provide, whose exemption is 제2항).
+  - *reading*: "전체 매출액의 100분의 3을 초과하지 아니하는 범위" is a cap on the amount; the decree case (no turnover, or turnover hard to compute) caps it at 20억원 instead.
+- `A64_2.P1.I2` sanction
+  - subject: `개인정보처리자(x)`
+  - trigger: `∃ a i e. @breach[A22_2.P1.consent](x,a,i,e)`
+- `A64_2.P1.I3` sanction
+  - subject: `개인정보처리자(x)`
+  - trigger: `∃ i e. @breach[A23.P1](x,i,e) ∧ ¬ ∃ y d. 정보주체(y,i) ∧ 동의받음(x,y,d,e)`
+  - *reading*: "제23조제1항제1호를 위반하여 정보주체의 동의를 받지 아니하고" — a breach of 제23조제1항 without the data subject's consent; processing without consent but under a law (제2호) is no breach.
+- `A64_2.P1.I4` sanction
+  - subject: `개인정보처리자(x)`
+  - trigger: `∃ i e. @breach[A24.P1](x,i,e) ∨ @breach[A24_2.P1](x,i,e)`
+- `A64_2.P1.I5` sanction
+  - subject: `개인정보처리자(x)`
+  - trigger: `∃ z. 수탁자(z,x) ∧ @breach[A26.P4](x,z) ∧ ∃ v l. 이법(l) ∧ (위반(v) ∧ 행위자(v,z) ∧ 대상(v,l))`
+  - *reading*: "관리ㆍ감독 또는 교육을 소홀히 하여 수탁자가 이 법의 규정을 위반한 경우" — x's breach of 제26조제4항 and a violation of this Act by the trustee.
+  - *question*: the causal link ("소홀히 하여") between the lapse and the trustee's violation is not written; must the Commission show it, or does the conjunction suffice?
+- `A64_2.P1.I6` sanction
+  - subject: `개인정보처리자(x)`
+  - trigger: `∃ i e. @breach[A28_5.P1](x,i,e)`
+- `A64_2.P1.I7` sanction
+  - subject: `개인정보처리자(x)`
+  - trigger: `∃ i e. @breach[A28_8.P1.ban](x,i,e)`
+- `A64_2.P1.I8` sanction
+  - subject: `개인정보처리자(x)`
+  - trigger: `∃ o. @breach[A28_9.P1.obey](x,o)`
+  - *finding*: the item cites "제28조의9제1항을 위반하여", but that paragraph confers the power to order; the linked norm is the implied duty to obey (A28_9.P1.obey).
+- `A64_2.P1.I9` sanction
+  - subject: `개인정보처리자(x)`
+  - trigger: `∃ i l e. 개인정보(i) ∧ (처리(e) ∧ 행위자(e,x) ∧ 대상(e,i)) ∧ 유출등(l) ∧ 대상(l,i) ∧ @breach[A29](x,i)`
+  - *reading*: "다만, … 제29조에 따른 안전성 확보에 필요한 조치를 다한 경우에는 그러하지 아니하다" — the proviso is written as the second conjunct: a leak and a breach of 제29조 (not having taken all the measures).
+  - *question*: the proviso form suggests the controller must show it took all measures; the trigger as written puts the breach of 제29조 among the facts to be found. Which way does the burden run?
+  - *question*: no causal link between the breach of 제29조 and the leak is required by the text; is one implied?
+- `대통령령매출액곤란` (see Registry)
 
 **A64_2.P1.I1** 제15조제1항, 제17조제1항, 제18조제1항ㆍ제2항(제26조제8항에 따라 준용되는 경우를 포함한다) 또는 제19조를 위반하여 개인정보를 처리한 경우
 
+- `A64_2.P1.I1` (see its first unit A64_2.P1)
 
 **A64_2.P1.I2** 제22조의2제1항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 법정대리인의 동의를 받지 아니하고 만 14세 미만인 아동의 개인정보를 처리한 경우
 
+- `A64_2.P1.I2` (see its first unit A64_2.P1)
 
 **A64_2.P1.I3** 제23조제1항제1호(제26조제8항에 따라 준용되는 경우를 포함한다)를 위반하여 정보주체의 동의를 받지 아니하고 민감정보를 처리한 경우
 
+- `A64_2.P1.I3` (see its first unit A64_2.P1)
 
 **A64_2.P1.I4** 제24조제1항ㆍ제24조의2제1항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 고유식별정보 또는 주민등록번호를 처리한 경우
 
+- `A64_2.P1.I4` (see its first unit A64_2.P1)
 
 **A64_2.P1.I5** 제26조제4항에 따른 관리ㆍ감독 또는 교육을 소홀히 하여 수탁자가 이 법의 규정을 위반한 경우
 
+- `A64_2.P1.I5` (see its first unit A64_2.P1)
 
 **A64_2.P1.I6** 제28조의5제1항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 특정 개인을 알아보기 위한 목적으로 정보를 처리한 경우
 
+- `A64_2.P1.I6` (see its first unit A64_2.P1)
 
 **A64_2.P1.I7** 제28조의8제1항(제26조제8항 및 제28조의11에 따라 준용되는 경우를 포함한다)을 위반하여 개인정보를 국외로 이전한 경우
 
+- `A64_2.P1.I7` (see its first unit A64_2.P1)
 
 **A64_2.P1.I8** 제28조의9제1항(제26조제8항 및 제28조의11에 따라 준용되는 경우를 포함한다)을 위반하여 국외 이전 중지 명령을 따르지 아니한 경우
 
+- `A64_2.P1.I8` (see its first unit A64_2.P1)
 
 **A64_2.P1.I9** 개인정보처리자가 처리하는 개인정보가 유출등이 된 경우. 다만, 개인정보가 유출등이 되지 아니하도록 개인정보처리자가 제29조(제26조제8항에 따라 준용되는 경우를 포함한다)에 따른 안전성 확보에 필요한 조치를 다한 경우에는 그러하지 아니하다.
 
+- `A64_2.P1.I9` (see its first unit A64_2.P1)
 
 **A64_2.P2** 제1항에도 불구하고 보호위원회는 다음 각 호의 어느 하나에 해당하는 경우에는 해당 개인정보처리자에게 전체 매출액의 100분의 10을 초과하지 아니하는 범위에서 과징금을 부과할 수 있다. 다만, 매출액이 없거나 매출액의 산정이 곤란한 경우로서 대통령령으로 정하는 경우에는 50억원을 초과하지 아니하는 범위에서 과징금을 부과할 수 있다.
 
+- `A64_2.P2.I1` sanction
+  - subject: `개인정보처리자(x)`
+  - trigger: `(@trigger[A64_2.P1.I1](x) ∨ @trigger[A64_2.P1.I2](x) ∨ @trigger[A64_2.P1.I3](x) ∨ @trigger[A64_2.P1.I4](x) ∨ @trigger[A64_2.P1.I5](x) ∨ @trigger[A64_2.P1.I6](x) ∨ @trigger[A64_2.P1.I7](x) ∨ @trigger[A64_2.P1.I8](x) ∨ @trigger[A64_2.P1.I9](x)) ∧ A64_2.P2.I1.repeat(x)`
+  - *question*: "같은 호" ties the new violation to the item of the earlier one; the trigger links them only through «동일호» on the violation events, not through the item triggers. A finer model would index the triggers by violation.
+- `A64_2.P2.I2` sanction
+  - subject: `개인정보처리자(x)`
+  - trigger: `(@trigger[A64_2.P1.I1](x) ∨ @trigger[A64_2.P1.I2](x) ∨ @trigger[A64_2.P1.I3](x) ∨ @trigger[A64_2.P1.I4](x) ∨ @trigger[A64_2.P1.I5](x) ∨ @trigger[A64_2.P1.I6](x) ∨ @trigger[A64_2.P1.I7](x) ∨ @trigger[A64_2.P1.I8](x) ∨ @trigger[A64_2.P1.I9](x)) ∧ ∃ v. 위반(v) ∧ 행위자(v,x) ∧ (고의(x,v) ∨ 중과실(x,v)) ∧ 피해천만명이상(v)`
+  - *reading*: "정보주체의 피해 규모가 1천만명 이상" — counted as the number of data subjects harmed by the violation.
+- `A64_2.P2.I3` sanction
+  - subject: `개인정보처리자(x)`
+  - trigger: `@trigger[A64_2.P1.I9](x) ∧ ∃ o. @breach[A64.P1.obey](x,o)`
+  - *reading*: an accepted 시정권고 counts as an order here (deeming A63_2.P4).
+  - *question*: "시정조치 명령에 따르지 아니하여 … 제1항제9호의 위반행위를 한 경우" — the causal link between disobeying the order and the leak is not written.
+- `대통령령매출액곤란` (see Registry)
+- `relation.68` (see Registry)
+- `relation.69` (see Registry)
+- `relation.70` (see Registry)
 
 **A64_2.P2.I1** 이 조에 따른 과징금 부과처분을 받은 날부터 3년이 경과하기 전에 제1항 같은 호에 해당하는 위반행위를 한 경우(각각 고의 또는 중대한 과실이 있는 경우로 한정한다)
 
+- `A64_2.P2.I1.repeat` def(x)
+  - body: `∃ p g u v r. 과징금(g) ∧ (부과(p) ∧ 대상(p,g) ∧ 상대방(p,x)) ∧ §A64_2(r) ∧ 근거(p,r) ∧ 위반(u) ∧ 원인(p,u) ∧ 위반(v) ∧ 행위자(v,x) ∧ 동일호(u,v) ∧ 선행(p,v) ∧ 삼년이내(p,v) ∧ (고의(x,u) ∨ 중과실(x,u)) ∧ (고의(x,v) ∨ 중과실(x,v))`
+  - *reading*: "이 조에 따른 과징금 부과처분을 받은 날부터 3년이 경과하기 전에 제1항 같은 호에 해당하는 위반행위" — a new violation v of the same item as the earlier one u, within three years of the earlier imposition; "각각 고의 또는 중대한 과실이 있는 경우로 한정한다" — both violations intentional or grossly negligent.
+- `A64_2.P2.I1` (see its first unit A64_2.P2)
 
 **A64_2.P2.I2** 고의 또는 중대한 과실로 제1항 각 호의 어느 하나에 해당하는 위반행위를 하고 정보주체의 피해 규모가 1천만명 이상인 경우
 
+- `A64_2.P2.I2` (see its first unit A64_2.P2)
 
 **A64_2.P2.I3** 제64조제1항에 따른 시정조치 명령에 따르지 아니하여 개인정보처리자가 제1항제9호의 위반행위를 한 경우
 
+- `A64_2.P2.I3` (see its first unit A64_2.P2)
 
 **A64_2.P3** 보호위원회는 제1항 및 제2항에 따른 과징금을 부과하려는 경우 전체 매출액에서 위반행위와 관련이 없는 매출액을 제외한 매출액을 기준으로 과징금을 산정한다.
 
+- `A64_2.P3` norm obligation(b x g)
+  - subject: `보호위원회(b)`
+  - cond: `과징금(g) ∧ ∃ p. 부과(p) ∧ 행위자(p,b) ∧ 대상(p,g) ∧ 상대방(p,x)`
+  - act: `∃ s t. (산정(s) ∧ 행위자(s,b) ∧ 대상(s,g)) ∧ 관련매출액(t,x) ∧ 근거(s,t)`
+  - *reading*: "전체 매출액에서 위반행위와 관련이 없는 매출액을 제외한 매출액을 기준으로" — the base is the turnover related to the violation («관련매출액»).
 
 **A64_2.P4** 보호위원회는 제1항 및 제2항에 따른 과징금을 부과하려는 경우 개인정보처리자가 정당한 사유 없이 매출액 산정자료의 제출을 거부하거나 거짓의 자료를 제출한 경우에는 해당 개인정보처리자의 전체 매출액을 기준으로 산정하되 해당 개인정보처리자 및 비슷한 규모의 개인정보처리자의 개인정보 보유 규모, 재무제표 등 회계자료, 상품ㆍ용역의 가격 등 영업현황 자료에 근거하여 매출액을 추정할 수 있다.
 
+- `A64_2.P4` norm permission(b x g)
+  - subject: `보호위원회(b)`
+  - cond: `과징금(g) ∧ (∃ p. 부과(p) ∧ 행위자(p,b) ∧ 대상(p,g) ∧ 상대방(p,x)) ∧ ∃ m a. 자료(m) ∧ (∃ s. 산정(s) ∧ 관한(m,s)) ∧ (((거부(a) ∧ 행위자(a,x) ∧ 대상(a,m)) ∧ ¬ ∃ r. 사유(r) ∧ 정당한(r) ∧ 근거(a,r)) ∨ ((제출(a) ∧ 행위자(a,x) ∧ 대상(a,m)) ∧ 거짓(m)))`
+  - act: `∃ s k z m. (산정(s) ∧ 행위자(s,b) ∧ 대상(s,g)) ∧ 근거(s,k) ∧ (추정(k) ∧ 행위자(k,b)) ∧ (z = x ∨ (개인정보처리자(z) ∧ 비슷한규모(x,z))) ∧ (회계자료(m) ∨ 영업현황자료(m) ∨ 등(m)) ∧ 관련(m,z) ∧ 근거(k,m)`
+  - *reading*: "전체 매출액을 기준으로 산정하되 … 매출액을 추정할 수 있다" — on refusal or false material, the base becomes the total turnover, which may be estimated from x's and comparable controllers' data.
 
 **A64_2.P5** 보호위원회는 제1항 및 제2항에 따른 과징금을 부과하는 경우에는 위반행위에 상응하는 비례성과 침해 예방에 대한 효과성이 확보될 수 있도록 다음 각 호의 사항을 고려하여야 한다.
 
+- `A64_2.P5.factor` def(f v x)
+  - body: `내용(v,f) ∨ 정도(f,v) ∨ (기간(f) ∧ 동안(v,f)) ∨ 횟수(f) ∨ (이익(f) ∧ 원인(f,v) ∧ ∃ a. (취득(a) ∧ 행위자(a,x) ∧ 대상(a,f))) ∨ (노력(f) ∧ 행위자(f,x) ∧ ∃ c. 안전성(c) ∧ (조치함(c) ∧ 행위자(c,x)) ∧ (암호화(c) ∨ 등(c)) ∧ 대상(f,c)) ∨ (∃ l. 유출등(l) ∧ (관련(l,v) ∧ (f = l ∨ (규모(f) ∧ 귀속(f,l))))) ∨ (조치(f) ∧ 행위자(f,x) ∧ ∃ h. 피해(h) ∧ 원인(h,v) ∧ (구제(f) ∨ 방지(f)) ∧ 대상(f,h)) ∨ ((업무(f) ∨ 규모(f)) ∧ 귀속(f,x)) ∨ (유형(f) ∧ ∃ i e. 개인정보(i) ∧ (처리(e) ∧ 행위자(e,x) ∧ 대상(e,i)) ∧ 관한(f,i)) ∨ (규모(f) ∧ ∃ h. 피해(h) ∧ 원인(h,v) ∧ 귀속(f,h)) ∨ (노력(f) ∧ 행위자(f,x) ∧ ∃ h. 개인정보보호(h) ∧ 위함(f,h)) ∨ (조치(f) ∧ 행위자(f,x) ∧ 시정(f) ∧ 대상(f,v))`
+  - *reading*: the eleven factors, one disjunct each: content and degree; period and frequency; gain; security effort (encryption etc.); relation to and scale of a leak; repair and containment; x's business type and size; kind of data and impact on data subjects; scale of harm; protection efforts (certification, self-regulation); cooperation in correcting the violation.
+- `A64_2.P5` norm obligation(b x g)
+  - subject: `보호위원회(b)`
+  - cond: `과징금(g) ∧ ∃ p. 부과(p) ∧ 행위자(p,b) ∧ 대상(p,g) ∧ 상대방(p,x)`
+  - act: `∀ f v. 위반(v) ∧ 행위자(v,x) ∧ A64_2.P5.factor(f,v,x) → ∃ c. (고려(c) ∧ 행위자(c,b) ∧ 대상(c,f)) ∧ 관련(c,g)`
+  - *reading*: "비례성과 … 효과성이 확보될 수 있도록 … 고려하여야 한다" — every listed factor must be weighed; the aim (proportionality, deterrence) guides the weighing and is not itself a condition.
 
 **A64_2.P5.I1** 위반행위의 내용 및 정도
 
+- `A64_2.P5.factor` (see its first unit A64_2.P5)
 
 **A64_2.P5.I2** 위반행위의 기간 및 횟수
 
+- `A64_2.P5.factor` (see its first unit A64_2.P5)
 
 **A64_2.P5.I3** 위반행위로 인하여 취득한 이익의 규모
 
+- `A64_2.P5.factor` (see its first unit A64_2.P5)
 
 **A64_2.P5.I4** 암호화 등 안전성 확보 조치 이행 노력
 
+- `A64_2.P5.factor` (see its first unit A64_2.P5)
 
 **A64_2.P5.I5** 개인정보가 유출등이 된 경우 위반행위와의 관련성 및 유출등의 규모
 
+- `A64_2.P5.factor` (see its first unit A64_2.P5)
 
 **A64_2.P5.I6** 위반행위로 인한 피해의 회복 및 피해 확산 방지 조치의 이행 여부
 
+- `A64_2.P5.factor` (see its first unit A64_2.P5)
 
 **A64_2.P5.I7** 개인정보처리자의 업무 형태 및 규모
 
+- `A64_2.P5.factor` (see its first unit A64_2.P5)
 
 **A64_2.P5.I8** 개인정보처리자가 처리하는 개인정보의 유형과 정보주체에게 미치는 영향
 
+- `A64_2.P5.factor` (see its first unit A64_2.P5)
 
 **A64_2.P5.I9** 위반행위로 인한 정보주체의 피해 규모
 
+- `A64_2.P5.factor` (see its first unit A64_2.P5)
 
 **A64_2.P5.I10** 개인정보 보호 인증, 자율적인 보호 활동 등 개인정보 보호를 위한 노력
 
+- `A64_2.P5.factor` (see its first unit A64_2.P5)
 
 **A64_2.P5.I11** 보호위원회와의 협조 등 위반행위를 시정하기 위한 조치 여부
 
+- `A64_2.P5.factor` (see its first unit A64_2.P5)
 
 **A64_2.P6** 보호위원회는 개인정보 보호를 위하여 예산ㆍ인력ㆍ설비ㆍ장치 등을 투자하고 운영하는 등 대통령령으로 정하는 사유가 있는 경우에는 제1항 및 제2항에 따른 과징금을 감경한다. 다만, 개인정보처리자의 고의 또는 중대한 과실로 위반행위를 한 경우는 제외한다.
 
+- `A64_2.P6` norm obligation(b x g)
+  - subject: `보호위원회(b)`
+  - cond: `과징금(g) ∧ (∃ p. 부과(p) ∧ 행위자(p,b) ∧ 대상(p,g) ∧ 상대방(p,x)) ∧ 대통령령감경사유(x)`
+  - act: `(∃ e_1. 감경(e_1) ∧ 행위자(e_1,b) ∧ 대상(e_1,g))`
+  - exempt: `∃ v. 위반(v) ∧ 행위자(v,x) ∧ (고의(x,v) ∨ 중과실(x,v))`
+  - *reading*: "감경한다" — a mandatory reduction (contrast "감경하거나 면제할 수 있다" in 제75조제5항); the proviso removes it for intentional or grossly negligent violations.
+- `대통령령감경사유` (see Registry)
 
 **A64_2.P7** 보호위원회는 다음 각 호의 어느 하나에 해당하는 사유가 있는 경우에는 과징금을 부과하지 아니할 수 있다.
 
+- `A64_2.P7.ground` def(x g)
+  - body: `(∃ c. (지급불능(c) ∨ 지급정지(c) ∨ 자본잠식(c) ∨ 등(c)) ∧ 귀속(c,x) ∧ ¬ ∃ k. 능력(k) ∧ 귀속(k,x) ∧ 관한(k,g)) ∨ (∃ v k r. 위반(v) ∧ 행위자(v,x) ∧ (오인(k) ∧ 행위자(k,x) ∧ 대상(k,v)) ∧ 사유(r) ∧ 정당한(r) ∧ 근거(k,r)) ∨ (∃ v. 위반(v) ∧ 행위자(v,x) ∧ 경미(v)) ∨ 소액(g) ∨ 대통령령부과면제사유(x)`
+  - *reading*: item 1 "객관적으로 과징금을 낼 능력이 없다고 인정되는" — x lacks the means to pay g; item 2 — a justified mistake that the act was lawful; item 3 — a minor violation or a small fine; item 4 — the decree (no or minor harm to data subjects).
+- `A64_2.P7` norm permission(b x g)
+  - subject: `보호위원회(b)`
+  - cond: `과징금(g) ∧ A64_2.P7.ground(x,g)`
+  - act: `¬ ∃ p. (부과(p) ∧ 행위자(p,b) ∧ 대상(p,g) ∧ 상대방(p,x))`
+  - *reading*: "부과하지 아니할 수 있다" — a permission to forgo the fine.
 
 **A64_2.P7.I1** 지급불능ㆍ지급정지 또는 자본잠식 등의 사유로 객관적으로 과징금을 낼 능력이 없다고 인정되는 경우
 
+- `A64_2.P7.ground` (see its first unit A64_2.P7)
 
 **A64_2.P7.I2** 본인의 행위가 위법하지 아니한 것으로 잘못 인식할 만한 정당한 사유가 있는 경우
 
+- `A64_2.P7.ground` (see its first unit A64_2.P7)
 
 **A64_2.P7.I3** 위반행위의 내용ㆍ정도가 경미하거나 산정된 과징금이 소액인 경우
 
+- `A64_2.P7.ground` (see its first unit A64_2.P7)
 
 **A64_2.P7.I4** 그 밖에 정보주체에게 피해가 발생하지 아니하였거나 경미한 경우로서 대통령령으로 정하는 사유가 있는 경우
 
+- `A64_2.P7.ground` (see its first unit A64_2.P7)
+- `대통령령부과면제사유` (see Registry)
 
 **A64_2.P8** 제1항 및 제2항에 따른 과징금은 제3항부터 제7항까지를 고려하여 산정하되, 구체적인 산정기준과 산정절차는 대통령령으로 정한다.
 
+- `A64_2.P8` norm constitutive(g)
+  - subject: `과징금(g)`
+  - act: `∃ s. 산정(s) ∧ 대상(s,g) ∧ 대통령령과징금산정(s)`
+  - cond: `⊤`
+  - *reading*: "제3항부터 제7항까지를 고려하여 산정하되, 구체적인 산정기준과 산정절차는 대통령령으로 정한다" — the decree fixes the rules; 제3항–제7항 bind the calculation (A64_2.P3–P7).
+- `대통령령과징금산정` (see Registry)
 
 **A64_2.P9** 보호위원회는 제1항 및 제2항에 따른 과징금을 내야 할 자가 납부기한까지 이를 내지 아니하면 납부기한의 다음 날부터 내지 아니한 과징금의 연 100분의 6에 해당하는 가산금을 징수한다. 이 경우 가산금을 징수하는 기간은 60개월을 초과하지 못한다.
 
+- `A64_2.P9` norm obligation(b x g)
+  - subject: `보호위원회(b)`
+  - cond: `과징금(g) ∧ (∃ p. 부과(p) ∧ 행위자(p,b) ∧ 대상(p,g) ∧ 상대방(p,x)) ∧ ∃ t. 납부기한(t,g) ∧ ¬ ∃ a. (납부(a) ∧ 행위자(a,x) ∧ 대상(a,g)) ∧ 이내(a,t)`
+  - act: `∃ s c d. 가산금(s) ∧ 연6퍼센트(s,g) ∧ (징수(c) ∧ 행위자(c,b) ∧ 대상(c,s) ∧ 상대방(c,x)) ∧ 기간(d) ∧ 동안(s,d) ∧ 오년이하(d)`
+  - *reading*: "납부기한의 다음 날부터 … 연 100분의 6에 해당하는 가산금" — the surcharge runs from the day after the deadline; "60개월을 초과하지 못한다" — at most five years of surcharge.
 
 **A64_2.P10** 보호위원회는 제1항 및 제2항에 따른 과징금을 내야 할 자가 납부기한까지 내지 아니한 경우에는 기간을 정하여 독촉하고, 독촉으로 지정한 기간 내에 과징금과 제9항에 따른 가산금을 내지 아니하면 국세강제징수의 예에 따라 징수한다.
 
+- `A64_2.P10` norm obligation(b x g)
+  - subject: `보호위원회(b)`
+  - cond: `과징금(g) ∧ (∃ p. 부과(p) ∧ 행위자(p,b) ∧ 대상(p,g) ∧ 상대방(p,x)) ∧ ∃ t. 납부기한(t,g) ∧ ¬ ∃ a. (납부(a) ∧ 행위자(a,x) ∧ 대상(a,g)) ∧ 이내(a,t)`
+  - act: `∃ n d. (독촉(n) ∧ 행위자(n,b) ∧ 대상(n,g) ∧ 상대방(n,x)) ∧ 기간(d) ∧ 정함(d) ∧ 내용(n,d) ∧ ((∃ a. (납부(a) ∧ 행위자(a,x) ∧ 대상(a,g)) ∧ 이내(a,d)) ∨ ∃ c. (징수(c) ∧ 행위자(c,b) ∧ 대상(c,g) ∧ 상대방(c,x)) ∧ 국세강제징수(c))`
+  - *reading*: "기간을 정하여 독촉하고, … 내지 아니하면 국세강제징수의 예에 따라 징수한다" — a demand with a period, then enforced collection if the fine (and the surcharge of 제9항) stays unpaid.
 
 **A64_2.P11** 보호위원회는 법원의 판결 등의 사유로 제1항 및 제2항에 따라 부과된 과징금을 환급하는 경우에는 과징금을 낸 날부터 환급하는 날까지의 기간에 대하여 금융회사 등의 예금이자율 등을 고려하여 대통령령으로 정하는 이자율을 적용하여 계산한 환급가산금을 지급하여야 한다.
 
+- `A64_2.P11` norm obligation(b x g)
+  - subject: `보호위원회(b)`
+  - cond: `과징금(g) ∧ ∃ h k. (환급(h) ∧ 행위자(h,b) ∧ 대상(h,g) ∧ 상대방(h,x)) ∧ (판결(k) ∨ 등(k)) ∧ 원인(h,k)`
+  - act: `∃ s a. 환급가산금(s) ∧ 지급(a) ∧ 행위자(a,b) ∧ 대상(a,s) ∧ 상대방(a,x) ∧ 대통령령환급이자율(s)`
+  - exempt: `A64_2.P12.case(b,x,g)`
+  - *reading*: "과징금을 낸 날부터 환급하는 날까지의 기간에 대하여 … 이자율을 적용하여 계산한 환급가산금" — interest at the decree rate over the period from payment to refund.
+- `대통령령환급이자율` (see Registry)
 
 **A64_2.P12** 보호위원회는 제11항에도 불구하고 법원의 판결에 따라 과징금 부과처분이 취소되어 그 판결이유에 따라 새로운 과징금을 부과하는 경우에는 당초 납부한 과징금에서 새로 부과하기로 결정한 과징금을 공제한 나머지 금액에 대해서만 환급가산금을 계산하여 지급한다.
 
+- `A64_2.P12.case` def(b x g)
+  - body: `∃ k c p q g2. 판결(k) ∧ 부과(p) ∧ 대상(p,g) ∧ (취소함(c) ∧ 행위자(c,k) ∧ 대상(c,p)) ∧ 과징금(g2) ∧ (부과(q) ∧ 행위자(q,b) ∧ 대상(q,g2) ∧ 상대방(q,x)) ∧ 근거(q,k)`
+  - *reading*: "법원의 판결에 따라 과징금 부과처분이 취소되어 그 판결이유에 따라 새로운 과징금을 부과하는 경우".
+- `A64_2.P12` norm obligation(b x g)
+  - subject: `보호위원회(b)`
+  - cond: `A64_2.P12.case(b,x,g)`
+  - act: `∃ s a n g2 q d. 환급가산금(s) ∧ 나머지(n) ∧ 과징금(g2) ∧ (부과(q) ∧ 행위자(q,b) ∧ 대상(q,g2) ∧ 상대방(q,x)) ∧ (공제함(d) ∧ 행위자(d,b) ∧ 대상(d,g2) ∧ 상대방(d,g)) ∧ 결과(n) ∧ 원인(n,d) ∧ (지급(a) ∧ 행위자(a,b) ∧ 대상(a,s) ∧ 상대방(a,x)) ∧ 관한(s,n) ∧ ∀ s2 m. 환급가산금(s2) ∧ (지급(m) ∧ 행위자(m,b) ∧ 대상(m,s2) ∧ 상대방(m,x)) ∧ 관한(s2,g) → 관한(s2,n)`
+  - *reading*: "당초 납부한 과징금에서 새로 부과하기로 결정한 과징금을 공제한 나머지 금액에 대해서만" — interest only on the remainder.
+- `relation.71` (see Registry)
 
 ### 제65조 (고발 및 징계권고)
 
 **A65.P1** 보호위원회는 개인정보처리자에게 이 법 등 개인정보 보호와 관련된 법규의 위반에 따른 범죄혐의가 있다고 인정될 만한 상당한 이유가 있을 때에는 관할 수사기관에 그 내용을 고발할 수 있다.
 
+- `A65.law` def(l)
+  - body: `이법(l) ∨ (법령(l) ∧ ∃ h. 개인정보보호(h) ∧ 관련(l,h))`
+  - *reading*: "이 법 등 개인정보 보호와 관련된 법규".
+- `A65.P1` norm permission(b x)
+  - subject: `보호위원회(b)`
+  - cond: `개인정보처리자(x) ∧ ∃ s v l r. 범죄혐의(s) ∧ (위반(v) ∧ 행위자(v,x) ∧ 대상(v,l)) ∧ A65.law(l) ∧ 원인(s,v) ∧ 이유(r) ∧ 상당한(r,s) ∧ 관한(r,s)`
+  - act: `∃ a z m. 수사기관(z) ∧ 수사관할(z,x) ∧ 내용(a,m) ∧ (고발(a) ∧ 행위자(a,b) ∧ 대상(a,m) ∧ 상대방(a,z))`
+  - *reading*: "범죄혐의가 있다고 인정될 만한 상당한 이유" — a substantial reason (open texture «상당한») for suspecting an offence.
 
 **A65.P2** 보호위원회는 이 법 등 개인정보 보호와 관련된 법규의 위반행위가 있다고 인정될 만한 상당한 이유가 있을 때에는 책임이 있는 자(대표자 및 책임있는 임원을 포함한다)를 징계할 것을 해당 개인정보처리자에게 권고할 수 있다. 이 경우 권고를 받은 사람은 이를 존중하여야 하며 그 결과를 보호위원회에 통보하여야 한다.
 
+- `A65.rec` def(a x)
+  - body: `권고(a) ∧ 상대방(a,x) ∧ ∃ p g. (∃ v r. 위반(v) ∧ 책임(r) ∧ 귀속(r,p) ∧ 관한(r,v)) ∧ (p = x ∨ 대표자(p) ∨ 임원(p) ∨ 직원(p)) ∧ 관련(p,x) ∧ 징계(g) ∧ 대상(g,p) ∧ 대상(a,g)`
+  - *reading*: "책임이 있는 자(대표자 및 책임있는 임원을 포함한다)를 징계할 것을 … 권고" — the person disciplined is the one responsible for the violation, including the representative and officers.
+- `A65.P2` norm permission(b x)
+  - subject: `보호위원회(b)`
+  - cond: `개인정보처리자(x) ∧ ∃ v l r. 위반(v) ∧ 대상(v,l) ∧ A65.law(l) ∧ 관련(v,x) ∧ 이유(r) ∧ 상당한(r,v)`
+  - act: `∃ a. A65.rec(a,x) ∧ 행위자(a,b)`
+- `A65.respect` norm obligation(y a)
+  - subject: `사람(y) ∨ 기관(y) ∨ 개인정보처리자(y)`
+  - cond: `A65.rec(a,y)`
+  - act: `(∃ g. (존중(g) ∧ 행위자(g,y) ∧ 대상(g,a))) ∧ ∃ n r z. 결과(r) ∧ 관한(r,a) ∧ 행위자(a,z) ∧ (통보(n) ∧ 행위자(n,y) ∧ 대상(n,r) ∧ 상대방(n,z))`
+  - *reading*: "권고를 받은 사람은 이를 존중하여야 하며 그 결과를 … 통보하여야 한다" — respect and report back to whoever recommended (the Commission under 제2항, the head of the central agency under 제3항).
 
 **A65.P3** 관계 중앙행정기관의 장은 소관 법률에 따라 개인정보처리자에 대하여 제1항에 따른 고발을 하거나 소속 기관ㆍ단체 등의 장에게 제2항에 따른 징계권고를 할 수 있다. 이 경우 제2항에 따른 권고를 받은 사람은 이를 존중하여야 하며 그 결과를 관계 중앙행정기관의 장에게 통보하여야 한다.
 
+- `A65.rec` (see its first unit A65.P2)
+- `A65.P3` norm permission(z x)
+  - subject: `∃ c. 중앙행정기관(c) ∧ 장(z,c)`
+  - cond: `개인정보처리자(x) ∧ ∃ l. 법률(l) ∧ 소관(l,z)`
+  - act: `(∃ a m q. 수사기관(q) ∧ (고발(a) ∧ 행위자(a,z) ∧ 대상(a,m) ∧ 상대방(a,q)) ∧ 관한(m,x)) ∨ (∃ a y c. 장(y,c) ∧ (기관(c) ∨ 단체(c)) ∧ 소속(c,x) ∧ A65.rec(a,y) ∧ 행위자(a,z))`
+  - *reading*: "소속 기관ㆍ단체 등의 장에게 … 징계권고" — the recommendation goes to the head of the body to which x belongs.
+- `A65.respect` (see its first unit A65.P2)
 
 ### 제66조 (결과의 공표)
 
 **A66.P1** 보호위원회는 제61조에 따른 개선권고, 제64조에 따른 시정조치 명령, 제64조의2에 따른 과징금의 부과, 제65조에 따른 고발 또는 징계권고 및 제75조에 따른 과태료 부과의 내용 및 결과에 대하여 공표할 수 있다.
 
+- `A66.measure` def(d x)
+  - body: `(A61.rec(d,x) ∧ ∃ b. 보호위원회(b) ∧ 행위자(d,b)) ∨ (A64.order(d) ∧ 상대방(d,x)) ∨ (∃ g. 과징금(g) ∧ (부과(d) ∧ 대상(d,g) ∧ 상대방(d,x))) ∨ (고발(d) ∧ ∃ m. 대상(d,m) ∧ 관한(m,x)) ∨ A65.rec(d,x) ∨ (∃ g. 과태료(g) ∧ (부과(d) ∧ 대상(d,g) ∧ 상대방(d,x)))`
+  - *reading*: "제61조에 따른 개선권고, 제64조에 따른 시정조치 명령, 제64조의2에 따른 과징금의 부과, 제65조에 따른 고발 또는 징계권고 및 제75조에 따른 과태료 부과" — the six kinds of measure whose content and result may be published.
+- `A66.P1` norm permission(b d x)
+  - subject: `보호위원회(b)`
+  - cond: `A66.measure(d,x)`
+  - act: `∃ a r. (내용(d,r) ∨ (결과(r) ∧ 귀속(r,d))) ∧ (공표(a) ∧ 행위자(a,b) ∧ 대상(a,r))`
 
 **A66.P2** 보호위원회는 제61조에 따른 개선권고, 제64조에 따른 시정조치 명령, 제64조의2에 따른 과징금의 부과, 제65조에 따른 고발 또는 징계권고 및 제75조에 따른 과태료 부과처분 등을 한 경우에는 처분 등을 받은 자에게 해당 처분 등을 받았다는 사실을 공표할 것을 명할 수 있다.
 
+- `A66.measure` (see its first unit A66.P1)
+- `A66.P2` norm permission(b d x)
+  - subject: `보호위원회(b)`
+  - cond: `A66.measure(d,x)`
+  - act: `∃ o a f. (명령함(o) ∧ 행위자(o,b) ∧ 대상(o,x)) ∧ 사실(f) ∧ 관한(f,d) ∧ (공표(a) ∧ 행위자(a,x) ∧ 대상(a,f)) ∧ 내용(o,a) ∧ 대통령령공표방법(a)`
+  - *reading*: "처분 등을 받은 자에게 해당 처분 등을 받았다는 사실을 공표할 것을 명할 수 있다"; method, criteria and procedure follow the decree (제3항).
+  - *question*: no sanction attaches to disobeying a publication order; 제75조제2항제27호 covers only orders under 제64조제1항.
 
 **A66.P3** 제1항 및 제2항에 따른 개선권고 사실 등의 공표 및 공표명령의 방법, 기준 및 절차 등은 대통령령으로 정한다.
 
+- `대통령령공표방법` (see Registry)
 
 ### 제67조 (연차보고)
 
 **A67.P1** 보호위원회는 관계 기관 등으로부터 필요한 자료를 제출받아 매년 개인정보 보호시책의 수립 및 시행에 관한 보고서를 작성하여 정기국회 개회 전까지 국회에 제출(정보통신망에 의한 제출을 포함한다)하여야 한다.
 
+- `A67.report` def(r b)
+  - body: `보고서(r) ∧ ∃ w s h. (작성(w) ∧ 행위자(w,b) ∧ 대상(w,r)) ∧ 시책(s) ∧ 개인정보보호(h) ∧ 관한(s,h) ∧ (수립(s) ∨ 시행(s) ∨ ∃ g. (수립(g) ∨ 시행(g)) ∧ 대상(g,s)) ∧ 관한(r,s)`
+  - *reading*: "개인정보 보호시책의 수립 및 시행에 관한 보고서".
+- `A67.P1` norm obligation(b)
+  - subject: `보호위원회(b)`
+  - act: `∃ r k n g o m z c. A67.report(r,b) ∧ 국회(k) ∧ (제출(n) ∧ 행위자(n,b) ∧ 대상(n,r) ∧ 상대방(n,k)) ∧ 정기국회(g) ∧ (개회(o) ∧ 대상(o,g)) ∧ 선행(n,o) ∧ 자료(m) ∧ (기관(z) ∨ 등(z)) ∧ (제출(c) ∧ 행위자(c,z) ∧ 대상(c,m) ∧ 상대방(c,b)) ∧ 필요(m,r) ∧ 선행(c,n)`
+  - cond: `⊤`
+  - *reading*: "매년" — one report each year; the year is not a variable of the formula. "(정보통신망에 의한 제출을 포함한다)" — submission by network counts as 제출.
 
 **A67.P2** 제1항에 따른 보고서에는 다음 각 호의 내용이 포함되어야 한다.
 
+- `A67.P2` norm obligation(b r)
+  - subject: `보호위원회(b)`
+  - cond: `A67.report(r,b)`
+  - act: `(∃ m h y. 내용(r,m) ∧ (권리(h) ∧ 귀속(h,y) ∧ ∃ i. 정보주체(y,i)) ∧ ((∃ a. (침해(a) ∧ 대상(a,h)) ∧ 관한(m,a)) ∧ (∃ c. 구제(c) ∧ 현황(m) ∧ 관한(m,c)))) ∧ (∃ m. 내용(r,m) ∧ 결과(m) ∧ ∃ a. (조사(a) ∨ 평가(a) ∨ 등(a)) ∧ 귀속(m,a) ∧ ∃ i e. 개인정보(i) ∧ 처리(e) ∧ 대상(e,i) ∧ 관한(a,e)) ∧ (∃ m s. 내용(r,m) ∧ 시책(s) ∧ ∃ h. 개인정보보호(h) ∧ 관한(s,h) ∧ (현황(m) ∨ 실적(m)) ∧ 관한(m,s)) ∧ (∃ m. 내용(r,m) ∧ 동향(m) ∧ 해외(m) ∧ ∃ a i. 개인정보(i) ∧ (입법(a) ∨ 정책(a)) ∧ 관련(a,i) ∧ 관한(m,a)) ∧ (∃ m. 내용(r,m) ∧ 현황(m) ∧ ∃ l n a. (법률(l) ∨ 대통령령(l) ∨ 국회규칙(l) ∨ 대법원규칙(l) ∨ 헌법재판소규칙(l) ∨ 중앙선거관리위원회규칙(l) ∨ 감사원규칙(l)) ∧ 주민등록번호(n) ∧ 처리(a) ∧ 대상(a,n) ∧ 관련(l,a) ∧ (∃ g. (제정(g) ∨ 개정(g)) ∧ 대상(g,l) ∧ 관한(m,g))) ∧ (∃ m. 내용(r,m) ∧ (사항(m) ∨ 등(m)))`
+  - *reading*: the six required contents: (1) infringements of data subjects' rights and their remedies; (2) results of surveys of processing and of protection-level evaluations; (3) progress and results of policy; (4) foreign legislation and policy trends; (5) enactments and amendments of rules on resident registration numbers; (6) other matters to publish or report on the policy.
 
 **A67.P2.I1** 정보주체의 권리침해 및 그 구제현황
 
+- `A67.P2` (see its first unit A67.P2)
 
 **A67.P2.I2** 개인정보 처리에 관한 실태조사 및 개인정보 보호수준 평가 등의 결과
 
+- `A67.P2` (see its first unit A67.P2)
 
 **A67.P2.I3** 개인정보 보호시책의 추진현황 및 실적
 
+- `A67.P2` (see its first unit A67.P2)
 
 **A67.P2.I4** 개인정보 관련 해외의 입법 및 정책 동향
 
+- `A67.P2` (see its first unit A67.P2)
 
 **A67.P2.I5** 주민등록번호 처리와 관련된 법률ㆍ대통령령ㆍ국회규칙ㆍ대법원규칙ㆍ헌법재판소규칙ㆍ중앙선거관리위원회규칙 및 감사원규칙의 제정ㆍ개정 현황
 
+- `A67.P2` (see its first unit A67.P2)
 
 **A67.P2.I6** 그 밖에 개인정보 보호시책에 관하여 공개 또는 보고하여야 할 사항
 
+- `A67.P2` (see its first unit A67.P2)
 
 ### 제68조 (권한의 위임ㆍ위탁)
 
 **A68.P1** 이 법에 따른 보호위원회 또는 관계 중앙행정기관의 장의 권한은 그 일부를 대통령령으로 정하는 바에 따라 특별시장, 광역시장, 도지사, 특별자치도지사 또는 대통령령으로 정하는 전문기관에 위임하거나 위탁할 수 있다.
 
+- `A68.delegator` def(b)
+  - body: `보호위원회(b) ∨ ∃ c. 중앙행정기관(c) ∧ 장(b,c)`
+- `A68.transfer` def(a b z)
+  - body: `(위임함(a) ∨ 위탁(a)) ∧ 행위자(a,b) ∧ 상대방(a,z) ∧ ∃ k l. 권한(k) ∧ 귀속(k,b) ∧ 이법(l) ∧ 근거(k,l) ∧ 대상(a,k) ∧ (특별시장(z) ∨ 광역시장(z) ∨ 도지사(z) ∨ 특별자치도지사(z) ∨ (전문기관(z) ∧ 대통령령위탁전문기관(z)))`
+  - *reading*: "그 일부를" — only part of the powers may be transferred; the formula names one power k per transfer and does not test that some power stays.
+- `A68.P1` norm permission(b z)
+  - subject: `A68.delegator(b)`
+  - act: `∃ a. A68.transfer(a,b,z) ∧ 대통령령권한위임(a)`
+  - cond: `⊤`
+- `대통령령권한위임` (see Registry)
+- `대통령령위탁전문기관` (see Registry)
 
 **A68.P2** 제1항에 따라 보호위원회 또는 관계 중앙행정기관의 장의 권한을 위임 또는 위탁받은 기관은 위임 또는 위탁받은 업무의 처리 결과를 보호위원회 또는 관계 중앙행정기관의 장에게 통보하여야 한다.
 
+- `A68.P2` norm obligation(z a)
+  - subject: `∃ b. A68.delegator(b) ∧ A68.transfer(a,b,z)`
+  - act: `∃ n r b u. 행위자(a,b) ∧ 업무(u) ∧ 관한(u,a) ∧ 결과(r) ∧ 귀속(r,u) ∧ (통보(n) ∧ 행위자(n,z) ∧ 대상(n,r) ∧ 상대방(n,b))`
+  - cond: `⊤`
 
 **A68.P3** 보호위원회는 제1항에 따른 전문기관에 권한의 일부를 위임하거나 위탁하는 경우 해당 전문기관의 업무 수행을 위하여 필요한 경비를 출연할 수 있다.
 
+- `A68.P3` norm permission(b z)
+  - subject: `보호위원회(b)`
+  - cond: `전문기관(z) ∧ ∃ a. A68.transfer(a,b,z)`
+  - act: `∃ m g u. 경비(m) ∧ 업무(u) ∧ 귀속(u,z) ∧ 필요(m,u) ∧ (출연(g) ∧ 행위자(g,b) ∧ 대상(g,m) ∧ 상대방(g,z))`
 
 ### 제69조 (벌칙 적용 시의 공무원 의제)
 
 **A69.P1** 보호위원회의 위원 중 공무원이 아닌 위원 및 공무원이 아닌 직원은 「형법」이나 그 밖의 법률에 따른 벌칙을 적용할 때에는 공무원으로 본다.
 
+- `A69.P1` deeming
+  - who: `(위원(x) ∨ 직원(x)) ∧ ¬ 공무원(x) ∧ ∃ b. 보호위원회(b) ∧ 소속(x,b)`
+  - *reading*: "「형법」이나 그 밖의 법률에 따른 벌칙을 적용할 때" — every penal provision (scopeAllPenal).
 
 **A69.P2** 보호위원회 또는 관계 중앙행정기관의 장의 권한을 위탁한 업무에 종사하는 관계 기관의 임직원은 「형법」 제129조부터 제132조까지의 규정을 적용할 때에는 공무원으로 본다.
 
+- `A69.P2` deeming
+  - who: `임직원(x) ∧ ∃ c u g a b k. 기관(c) ∧ 소속(x,c) ∧ A68.delegator(b) ∧ 권한(k) ∧ 귀속(k,b) ∧ (위탁(a) ∧ 행위자(a,b) ∧ 대상(a,k) ∧ 상대방(a,c)) ∧ 업무(u) ∧ 관한(u,a) ∧ (종사(g) ∧ 행위자(g,x) ∧ 대상(g,u))`
+  - *reading*: "보호위원회 또는 관계 중앙행정기관의 장의 권한을 위탁한 업무에 종사하는 관계 기관의 임직원" — entrustment (위탁), not delegation (위임): delegated bodies are public bodies already; scope 형법 제129조–제132조 (bribery offences).
 
 ## 제10장 벌칙
 
@@ -6215,246 +6754,574 @@ in the sym notation (macros expanded). Lean names are the element names in `Lawl
 
 **A70** 다음 각 호의 어느 하나에 해당하는 자는 10년 이하의 징역 또는 1억원 이하의 벌금에 처한다.
 
+- `A70.I1` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ z i e c h u k. 공공기관(z) ∧ 개인정보(i) ∧ (처리(e) ∧ 행위자(e,z) ∧ 대상(e,i)) ∧ 동안(c,e) ∧ ((변경(c) ∧ 행위자(c,x) ∧ 대상(c,i)) ∨ (말소(c) ∧ 행위자(c,x) ∧ 대상(c,i))) ∧ 업무(u) ∧ 귀속(u,z) ∧ (∃ g. 처리(g) ∧ 관한(u,g)) ∧ 방해(h) ∧ 대상(h,u) ∧ 목적의(c,h) ∧ 지장(k) ∧ 심각한(k) ∧ 원인(k,c) ∧ (중단(k) ∨ 마비(k) ∨ 등(k)) ∧ ∃ s. 수행(s) ∧ 대상(s,u) ∧ 대상(k,s)`
+  - *reading*: "공공기관에서 처리하고 있는 개인정보" — data the public body is processing at the time; "중단ㆍ마비 등 심각한 지장" — a serious hindrance to the body's work, stoppage and paralysis as examples.
+- `A70.I2` sanction
+  - subject: `사람(x)`
+  - trigger: `@trigger[A70.I2.main](x) ∨ ∃ w k. ((교사(k) ∧ 행위자(k,x) ∧ 대상(k,w)) ∨ (알선(k) ∧ 행위자(k,x) ∧ 대상(k,w))) ∧ @trigger[A70.I2.main](w)`
+  - *reading*: "이를 교사ㆍ알선한 자" — instigators and brokers of the main act are punished with the same range (the second disjunct).
 
 **A70.I1** 공공기관의 개인정보 처리업무를 방해할 목적으로 공공기관에서 처리하고 있는 개인정보를 변경하거나 말소하여 공공기관의 업무 수행의 중단ㆍ마비 등 심각한 지장을 초래한 자
 
+- `A70.I1` (see its first unit A70)
 
 **A70.I2** 거짓이나 그 밖의 부정한 수단이나 방법으로 다른 사람이 처리하고 있는 개인정보를 취득한 후 이를 영리 또는 부정한 목적으로 제3자에게 제공한 자와 이를 교사ㆍ알선한 자
 
+- `A70.I2` (see its first unit A70)
+- `A70.I2.main` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ i z e a p y g m. 개인정보(i) ∧ z ≠ x ∧ (처리(e) ∧ 행위자(e,z) ∧ 대상(e,i)) ∧ 동안(a,e) ∧ (취득(a) ∧ 행위자(a,x) ∧ 대상(a,i)) ∧ (거짓(m) ∨ (방법(m) ∧ 부정한(m))) ∧ 수단(a,m) ∧ (제공(p) ∧ 행위자(p,x) ∧ 대상(p,i) ∧ 상대방(p,y)) ∧ 제3자(y,x,i) ∧ 선행(a,p) ∧ (영리(g) ∨ (목적(g) ∧ 부정한(g))) ∧ 목적의(p,g)`
+  - *reading*: "거짓이나 그 밖의 부정한 수단이나 방법으로 다른 사람이 처리하고 있는 개인정보를 취득한 후 이를 영리 또는 부정한 목적으로 제3자에게 제공한 자" — the principal offence, named separately so that the instigation clause of A70.I2 can refer to it.
 
 ### 제71조 (벌칙)
 
 **A71** 다음 각 호의 어느 하나에 해당하는 자는 5년 이하의 징역 또는 5천만원 이하의 벌금에 처한다.
 
+- `A71.I1` sanction
+  - subject: `사람(x)`
+  - trigger: `(∃ i z g. @unlicensed[A17.P1.provide](x,i,z,g)) ∨ ∃ y i g k. @unlicensed[A17.P1.provide](y,i,x,g) ∧ 알면서(x,g) ∧ (수령(k) ∧ 행위자(k,x) ∧ 대상(k,i)) ∧ 원인(k,g)`
+  - *reading*: "제17조제1항제2호에 해당하지 아니함에도 같은 항 제1호 … 를 위반하여 정보주체의 동의를 받지 아니하고" — provision with neither consent nor a ground of 제2호: exactly the provision 제17조제1항 does not license.
+  - *reading*: "그 사정을 알면서도 개인정보를 제공받은 자" — the knowing recipient (second disjunct); no profit motive is required here, unlike 제2호.
+- `A71.I2` sanction
+  - subject: `사람(x)`
+  - trigger: `(∃ i e. @breach[A18.P1.use](x,i,e)) ∨ (∃ i z g. @breach[A18.P1.provide](x,i,z,g)) ∨ (∃ i e. @unlicensed[A27.P3](x,i,e)) ∨ (∃ i e. @unlicensed[A28_2.P1](x,i,e)) ∨ (∃ i e z. @breach[A28_2.P2](x,i,e,z)) ∨ (∃ i g. @breach[A19](x,i,g)) ∨ (∃ i e. @breach[A26.P5](x,i,e)) ∨ ∃ y i g k h. 알면서(x,g) ∧ (수령(k) ∧ 행위자(k,x) ∧ 대상(k,i)) ∧ 원인(k,g) ∧ (영리(h) ∨ (목적(h) ∧ 부정한(h))) ∧ 목적의(k,h) ∧ ((∃ z. @breach[A18.P1.provide](y,i,z,g)) ∨ (∃ e z. @breach[A28_2.P2](y,i,e,z) ∧ g = e) ∨ @breach[A19](y,i,g) ∨ (@breach[A26.P5](y,i,g)))`
+  - *reading*: "제28조의2 … 를 위반하여 개인정보를 이용하거나 제3자에게 제공한" — processing of pseudonymised data outside 제28조의2제1항 (unlicensed) or a provision with identifying information (제2항).
+  - *reading*: "그 사정을 알면서도 영리 또는 부정한 목적으로 개인정보를 제공받은 자" — the knowing recipient with a profit or wrongful purpose.
+- `A71.I3` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ a i e. @breach[A22_2.P1.consent](x,a,i,e)`
+- `A71.I4` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ i e. @breach[A23.P1](x,i,e)`
+- `A71.I5` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ i e. @breach[A24.P1](x,i,e)`
+- `A71.I6` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ k. @breach[A28_3.P1](x,k)`
+- `A71.I7` sanction
+  - subject: `사람(x)`
+  - trigger: `(∃ m e z. @breach[A28_3.P2](x,m,e,z)) ∨ ∃ y m e z k h. @breach[A28_3.P2](y,m,e,z) ∧ 알면서(x,e) ∧ (수령(k) ∧ 행위자(k,x) ∧ 대상(k,m)) ∧ 원인(k,e) ∧ (영리(h) ∨ (목적(h) ∧ 부정한(h))) ∧ 목적의(k,h)`
+- `A71.I8` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ i e. @breach[A28_5.P1](x,i,e)`
+- `A71.I9` sanction
+  - subject: `사람(x)`
+  - trigger: `(∃ i a. @breach[A59.I2](x,i,a)) ∨ ∃ y i a k h. @breach[A59.I2](y,i,a) ∧ 제공(a) ∧ 알면서(x,a) ∧ (수령(k) ∧ 행위자(k,x) ∧ 대상(k,i)) ∧ 원인(k,a) ∧ (영리(h) ∨ (목적(h) ∧ 부정한(h))) ∧ 목적의(k,h)`
+- `A71.I10` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ i a. @breach[A59.I3](x,i,a)`
 
 **A71.I1** 제17조제1항제2호에 해당하지 아니함에도 같은 항 제1호(제26조제8항에 따라 준용되는 경우를 포함한다)를 위반하여 정보주체의 동의를 받지 아니하고 개인정보를 제3자에게 제공한 자 및 그 사정을 알면서도 개인정보를 제공받은 자
 
+- `A71.I1` (see its first unit A71)
 
 **A71.I2** 제18조제1항ㆍ제2항, 제27조제3항 또는 제28조의2(제26조제8항에 따라 준용되는 경우를 포함한다), 제19조 또는 제26조제5항을 위반하여 개인정보를 이용하거나 제3자에게 제공한 자 및 그 사정을 알면서도 영리 또는 부정한 목적으로 개인정보를 제공받은 자
 
+- `A71.I2` (see its first unit A71)
 
 **A71.I3** 제22조의2제1항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 법정대리인의 동의를 받지 아니하고 만 14세 미만인 아동의 개인정보를 처리한 자
 
+- `A71.I3` (see its first unit A71)
 
 **A71.I4** 제23조제1항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 민감정보를 처리한 자
 
+- `A71.I4` (see its first unit A71)
 
 **A71.I5** 제24조제1항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 고유식별정보를 처리한 자
 
+- `A71.I5` (see its first unit A71)
 
 **A71.I6** 제28조의3제1항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 보호위원회 또는 관계 중앙행정기관의 장으로부터 전문기관으로 지정받지 아니하고 가명정보를 결합한 자
 
+- `A71.I6` (see its first unit A71)
 
 **A71.I7** 제28조의3제2항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 전문기관의 장의 승인을 받지 아니하고 결합을 수행한 기관 외부로 결합된 정보를 반출하거나 이를 제3자에게 제공한 자 및 그 사정을 알면서도 영리 또는 부정한 목적으로 결합된 정보를 제공받은 자
 
+- `A71.I7` (see its first unit A71)
 
 **A71.I8** 제28조의5제1항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 특정 개인을 알아보기 위한 목적으로 가명정보를 처리한 자
 
+- `A71.I8` (see its first unit A71)
 
 **A71.I9** 제59조제2호를 위반하여 업무상 알게 된 개인정보를 누설하거나 권한 없이 다른 사람이 이용하도록 제공한 자 및 그 사정을 알면서도 영리 또는 부정한 목적으로 개인정보를 제공받은 자
 
+- `A71.I9` (see its first unit A71)
 
 **A71.I10** 제59조제3호를 위반하여 다른 사람의 개인정보를 이용, 훼손, 멸실, 변경, 위조 또는 유출한 자
 
+- `A71.I10` (see its first unit A71)
 
 ### 제72조 (벌칙)
 
 **A72** 다음 각 호의 어느 하나에 해당하는 자는 3년 이하의 징역 또는 3천만원 이하의 벌금에 처한다.
 
+- `A72.I1` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ d g. @breach[A25.P5.aim](x,d,g) ∨ @breach[A25.P5.record](x,d,g)`
+- `A72.I2` sanction
+  - subject: `사람(x)`
+  - trigger: `(∃ i a. @breach[A59.I1](x,i,a)) ∨ ∃ y i a k h. @breach[A59.I1](y,i,a) ∧ 알면서(x,a) ∧ (수령(k) ∧ 행위자(k,x) ∧ 대상(k,i)) ∧ (영리(h) ∨ (목적(h) ∧ 부정한(h))) ∧ 목적의(k,h)`
+- `A72.I3` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ s a. @breach[A60](x,s,a)`
 
 **A72.I1** 제25조제5항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 고정형 영상정보처리기기의 설치 목적과 다른 목적으로 고정형 영상정보처리기기를 임의로 조작하거나 다른 곳을 비추는 자 또는 녹음기능을 사용한 자
 
+- `A72.I1` (see its first unit A72)
 
 **A72.I2** 제59조제1호를 위반하여 거짓이나 그 밖의 부정한 수단이나 방법으로 개인정보를 취득하거나 개인정보 처리에 관한 동의를 받는 행위를 한 자 및 그 사정을 알면서도 영리 또는 부정한 목적으로 개인정보를 제공받은 자
 
+- `A72.I2` (see its first unit A72)
 
 **A72.I3** 제60조를 위반하여 직무상 알게 된 비밀을 누설하거나 직무상 목적 외에 이용한 자
 
+- `A72.I3` (see its first unit A72)
 
 ### 제73조 (벌칙)
 
 **A73.P1** 다음 각 호의 어느 하나에 해당하는 자는 2년 이하의 징역 또는 2천만원 이하의 벌금에 처한다.
 
+- `A73.P1.I1` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ y i q e. @breach[A36.P2.correct](x,y,i,q) ∧ 계속(e) ∧ ((이용(e) ∧ 행위자(e,x) ∧ 대상(e,i)) ∨ ∃ z. 제3자(z,x,i) ∧ (제공(e) ∧ 행위자(e,x) ∧ 대상(e,i) ∧ 상대방(e,z))) ∧ 선행(q,e)`
+  - *reading*: "정정ㆍ삭제 등 필요한 조치를 하지 아니하고 개인정보를 계속 이용하거나 이를 제3자에게 제공한" — the breach alone is not enough: the data must still be used or provided after the request.
+- `A73.P1.I2` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ y i q e. @breach[A37.P2.stop](x,y,i,q) ∧ 계속(e) ∧ ((이용(e) ∧ 행위자(e,x) ∧ 대상(e,i)) ∨ ∃ z. 제3자(z,x,i) ∧ (제공(e) ∧ 행위자(e,x) ∧ 대상(e,i) ∧ 상대방(e,z))) ∧ 선행(q,e)`
+- `A73.P1.I3` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ o t. @breach[A39_4.order](x,o,t) ∧ 국내외(t,x) ∧ ¬ ∃ r. 이유(r) ∧ 정당한(r) ∧ 관한(r,t)`
+  - *reading*: "국내외에서" — the place of the breach does not matter; «국내외» is always satisfied and kept only to mirror the text.
+- `A73.P1.I4` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ q a h v. @breach[A63.P1.submit](x,q) ∧ ((거부(a) ∧ 행위자(a,x) ∧ 대상(a,q)) ∨ ∃ m. (제출(a) ∧ 행위자(a,x) ∧ 대상(a,m)) ∧ 거짓(m)) ∧ 위반(v) ∧ 행위자(v,x) ∧ ((은폐(h) ∧ 행위자(h,x) ∧ 대상(h,v)) ∨ (축소(h) ∧ 행위자(h,x) ∧ 대상(h,v))) ∧ 목적의(a,h)`
+  - *reading*: "법 위반사항을 은폐 또는 축소할 목적으로" — the purpose separates this offence from the 과태료 ground of 제75조제2항제25호.
+- `A73.P1.I5` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ g a m. @breach[A63.P2.tolerate](x,g) ∧ 행위자(a,x) ∧ 대상(a,g) ∧ ((은닉(m) ∧ 행위자(m,x)) ∨ (폐기(m) ∧ 행위자(m,x)) ∨ (거부(m) ∧ ∃ c. 접근(c) ∧ 대상(m,c)) ∨ (위조(m) ∧ 행위자(m,x)) ∨ (변조(m) ∧ 행위자(m,x)) ∨ 등(m)) ∧ 수단(a,m)`
+  - *reading*: "자료의 은닉ㆍ폐기, 접근 거부 또는 위조ㆍ변조 등을 통하여" — the means separate this offence from the 과태료 ground of 제75조제2항제26호.
 
 **A73.P1.I1** 제36조제2항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 정정ㆍ삭제 등 필요한 조치를 하지 아니하고 개인정보를 계속 이용하거나 이를 제3자에게 제공한 자
 
+- `A73.P1.I1` (see its first unit A73.P1)
 
 **A73.P1.I2** 제37조제2항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 개인정보의 처리를 정지하지 아니하고 개인정보를 계속 이용하거나 제3자에게 제공한 자
 
+- `A73.P1.I2` (see its first unit A73.P1)
 
 **A73.P1.I3** 국내외에서 정당한 이유 없이 제39조의4에 따른 비밀유지명령을 위반한 자
 
+- `A73.P1.I3` (see its first unit A73.P1)
 
 **A73.P1.I4** 제63조제1항(제26조제8항에 따라 준용되는 경우를 포함한다)에 따른 자료제출 요구에 대하여 법 위반사항을 은폐 또는 축소할 목적으로 자료제출을 거부하거나 거짓의 자료를 제출한 자
 
+- `A73.P1.I4` (see its first unit A73.P1)
 
 **A73.P1.I5** 제63조제2항(제26조제8항에 따라 준용되는 경우를 포함한다)에 따른 출입ㆍ검사 시 자료의 은닉ㆍ폐기, 접근 거부 또는 위조ㆍ변조 등을 통하여 조사를 거부ㆍ방해 또는 기피한 자
 
+- `A73.P1.I5` (see its first unit A73.P1)
 
 **A73.P2** 제1항제3호의 죄는 비밀유지명령을 신청한 자의 고소가 없으면 공소를 제기할 수 없다.
 
+- `A73.P2` norm prohibition(p a)
+  - subject: `검사(p)`
+  - cond: `∃ x. @trigger[A73.P1.I3](x) ∧ 대상(a,x)`
+  - act: `공소제기함(a) ∧ 행위자(a,p)`
+  - exempt: `∃ y c o b. 비밀유지명령(o) ∧ 신청(b) ∧ 행위자(b,y) ∧ 대상(b,o) ∧ 고소(c) ∧ 행위자(c,y) ∧ 선행(c,a)`
+  - *reading*: "고소가 없으면 공소를 제기할 수 없다" — a complaint offence: without the applicant's complaint no prosecution.
 
 ### 제74조 (양벌규정)
 
 **A74.P1** 법인의 대표자나 법인 또는 개인의 대리인, 사용인, 그 밖의 종업원이 그 법인 또는 개인의 업무에 관하여 제70조에 해당하는 위반행위를 하면 그 행위자를 벌하는 외에 그 법인 또는 개인을 7천만원 이하의 벌금에 처한다. 다만, 법인 또는 개인이 그 위반행위를 방지하기 위하여 해당 업무에 관하여 상당한 주의와 감독을 게을리하지 아니한 경우에는 그러하지 아니하다.
 
+- `A74.agent` def(p x)
+  - body: `(법인(x) ∧ 대표자(p) ∧ 관련(p,x)) ∨ 대리인(p,x) ∨ ((사용인(p) ∨ 종업원(p)) ∧ 관련(p,x))`
+  - *reading*: "법인의 대표자나 법인 또는 개인의 대리인, 사용인, 그 밖의 종업원".
+- `A74.care` def(x u)
+  - body: `∃ c d. (주의(c) ∧ 행위자(c,x) ∧ 대상(c,u)) ∧ (감독(d) ∧ 행위자(d,x) ∧ 대상(d,u)) ∧ 상당한(c,u) ∧ 상당한(d,u)`
+  - *reading*: "상당한 주의와 감독을 게을리하지 아니한 경우" — due care and supervision over the business in question.
+- `A74.P1` sanction
+  - subject: `법인(x) ∨ 사람(x)`
+  - trigger: `∃ p u. A74.agent(p,x) ∧ 업무(u) ∧ 귀속(u,x) ∧ (@trigger[A70.I1](p) ∨ @trigger[A70.I2](p)) ∧ ¬ A74.care(x,u)`
+  - *reading*: "그 법인 또는 개인의 업무에 관하여" — the agent's act concerns x's business u; the trigger does not tie the act to u beyond naming u.
+  - *reading*: "다만, … 게을리하지 아니한 경우에는 그러하지 아니하다" — written as ¬ A74.care(x,u).
 
 **A74.P2** 법인의 대표자나 법인 또는 개인의 대리인, 사용인, 그 밖의 종업원이 그 법인 또는 개인의 업무에 관하여 제71조부터 제73조까지의 어느 하나에 해당하는 위반행위를 하면 그 행위자를 벌하는 외에 그 법인 또는 개인에게도 해당 조문의 벌금형을 과(科)한다. 다만, 법인 또는 개인이 그 위반행위를 방지하기 위하여 해당 업무에 관하여 상당한 주의와 감독을 게을리하지 아니한 경우에는 그러하지 아니하다.
 
+- `A74.agent` (see its first unit A74.P1)
+- `A74.care` (see its first unit A74.P1)
+- `A74.P2.A71` sanction
+  - subject: `법인(x) ∨ 사람(x)`
+  - trigger: `∃ p u. A74.agent(p,x) ∧ 업무(u) ∧ 귀속(u,x) ∧ ¬ A74.care(x,u) ∧ (@trigger[A71.I1](p) ∨ @trigger[A71.I2](p) ∨ @trigger[A71.I3](p) ∨ @trigger[A71.I4](p) ∨ @trigger[A71.I5](p) ∨ @trigger[A71.I6](p) ∨ @trigger[A71.I7](p) ∨ @trigger[A71.I8](p) ∨ @trigger[A71.I9](p) ∨ @trigger[A71.I10](p))`
+  - *reading*: "해당 조문의 벌금형" — the fine range of the article the agent breached (제71조: 5천만원).
+- `A74.P2.A72` sanction
+  - subject: `법인(x) ∨ 사람(x)`
+  - trigger: `∃ p u. A74.agent(p,x) ∧ 업무(u) ∧ 귀속(u,x) ∧ ¬ A74.care(x,u) ∧ (@trigger[A72.I1](p) ∨ @trigger[A72.I2](p) ∨ @trigger[A72.I3](p))`
+- `A74.P2.A73` sanction
+  - subject: `법인(x) ∨ 사람(x)`
+  - trigger: `∃ p u. A74.agent(p,x) ∧ 업무(u) ∧ 귀속(u,x) ∧ ¬ A74.care(x,u) ∧ (@trigger[A73.P1.I1](p) ∨ @trigger[A73.P1.I2](p) ∨ @trigger[A73.P1.I3](p) ∨ @trigger[A73.P1.I4](p) ∨ @trigger[A73.P1.I5](p))`
 
 ### 제74조의2 (몰수ㆍ추징 등)
 
 **A74_2** 제70조부터 제73조까지의 어느 하나에 해당하는 죄를 지은 자가 해당 위반행위와 관련하여 취득한 금품이나 그 밖의 이익은 몰수할 수 있으며, 이를 몰수할 수 없을 때에는 그 가액을 추징할 수 있다. 이 경우 몰수 또는 추징은 다른 벌칙에 부가하여 과할 수 있다.
 
+- `A74_2.offender` def(x)
+  - body: `@trigger[A70.I1](x) ∨ @trigger[A70.I2](x) ∨ @trigger[A71.I1](x) ∨ @trigger[A71.I2](x) ∨ @trigger[A71.I3](x) ∨ @trigger[A71.I4](x) ∨ @trigger[A71.I5](x) ∨ @trigger[A71.I6](x) ∨ @trigger[A71.I7](x) ∨ @trigger[A71.I8](x) ∨ @trigger[A71.I9](x) ∨ @trigger[A71.I10](x) ∨ @trigger[A72.I1](x) ∨ @trigger[A72.I2](x) ∨ @trigger[A72.I3](x) ∨ @trigger[A73.P1.I1](x) ∨ @trigger[A73.P1.I2](x) ∨ @trigger[A73.P1.I3](x) ∨ @trigger[A73.P1.I4](x) ∨ @trigger[A73.P1.I5](x)`
+  - *reading*: "제70조부터 제73조까지의 어느 하나에 해당하는 죄를 지은 자".
+- `A74_2` sanction
+  - subject: `사람(x)`
+  - trigger: `A74_2.offender(x) ∧ ∃ g a v. (금품(g) ∨ 이익(g)) ∧ (취득(a) ∧ 행위자(a,x) ∧ 대상(a,g)) ∧ 위반(v) ∧ 행위자(v,x) ∧ 관련(a,v)`
+  - *reading*: "몰수할 수 있으며, 이를 몰수할 수 없을 때에는 그 가액을 추징할 수 있다" — discretionary confiscation, and collection of the value when the thing itself cannot be confiscated; "다른 벌칙에 부가하여 과할 수 있다" — an additional penalty.
 
 ### 제75조 (과태료)
 
 **A75.P1** 다음 각 호의 어느 하나에 해당하는 자에게는 5천만원 이하의 과태료를 부과한다.
 
+- `A75.P1.I1` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ d a s. @breach[A25.P2](x,d,a,s)`
+- `A75.P1.I2` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ g. @breach[A25_2.P2](x,g)`
 
 **A75.P1.I1** 제25조제2항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 고정형 영상정보처리기기를 설치ㆍ운영한 자
 
+- `A75.P1.I1` (see its first unit A75.P1)
 
 **A75.P1.I2** 제25조의2제2항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 이동형 영상정보처리기기로 사람 또는 그 사람과 관련된 사물의 영상을 촬영한 자
 
+- `A75.P1.I2` (see its first unit A75.P1)
 
 **A75.P2** 다음 각 호의 어느 하나에 해당하는 자에게는 3천만원 이하의 과태료를 부과한다.
 
+- `A75.P2.I1` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ y g. @breach[A16.P3](x,y,g) ∨ @breach[A22.P5](x,y,g)`
+- `A75.P2.I2` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ y i. (∃ q. @breach[A20.P1](x,y,i,q)) ∨ @breach[A20.P2](x,y,i)`
+- `A75.P2.I3` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ y i. @breach[A20_2.P1](x,y,i)`
+- `A75.P2.I4` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ i a. @breach[A21.P1](x,i,a)`
+- `A75.P2.I5` sanction
+  - subject: `사람(x)`
+  - trigger: `(∃ i. @breach[A23.P2](x,i) ∨ @breach[A24.P3](x,i) ∨ @breach[A29](x,i)) ∨ (∃ d. @breach[A25.P6](x,d) ∨ @breach[A25_2.P4.safety](x,d)) ∨ (∃ i e. @breach[A28_4.P1](x,i,e))`
+  - *reading*: "제25조제6항(제25조의2제4항에 따라 준용되는 경우를 포함한다)" — the mobile-device counterpart is A25_2.P4.safety.
+- `A75.P2.I6` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ y i h. @breach[A23.P3](x,y,i,h)`
+- `A75.P2.I7` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ i e. @breach[A24_2.P1](x,i,e)`
+- `A75.P2.I8` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ i. @breach[A24_2.P2](x,i)`
+- `A75.P2.I9` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ y. @breach[A24_2.P3](x,y)`
+- `A75.P2.I10` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ d a. @breach[A25.P1](x,d,a)`
+- `A75.P2.I11` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ g. @breach[A25_2.P1](x,g)`
+- `A75.P2.I12` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ z u y. @breach[A26.P3](x,z,u,y) ∨ ∃ v. @breach[A26.P3.onChange](x,z,u,y,v)`
+- `A75.P2.I13` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ i e j g. @breach[A28_5.P2](x,i,e,j,g)`
+- `A75.P2.I14` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ i e. @breach[A28_8.P4.safeguard](x,i,e)`
+- `A75.P2.I14_2` sanction
+  - subject: `사람(x)`
+  - trigger: `@breach[A31.P1.appoint](x) ∨ ∃ p d. @breach[A31.P10.qualify](x,p,d)`
+- `A75.P2.I14_3` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ d. @breach[A31.P3.I1](x,d)`
+- `A75.P2.I14_4` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ d. @breach[A31.P3.I2](x,d)`
+- `A75.P2.I15` sanction
+  - subject: `사람(x)`
+  - trigger: `@breach[A32_2.P1.mandatory](x)`
+- `A75.P2.I15_2` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ g. @breach[A32_2.P6.false](x,g)`
+  - *finding*: the item cites "제32조의2제6항을 위반하여", which permits certified controllers to display the certification; the linked norm is the implied prohibition for uncertified controllers (A32_2.P6.false).
+- `A75.P2.I16` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ h f. @breach[A33.P1](h,x,f)`
+  - *question*: A33.P1 binds the head h of the public body x; the item fines "…하지 아니한 자". Is the fined person the head or the body? The trigger takes the body x.
+- `A75.P2.I17` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ i k. (∃ l. @breach[A34.P1.notify](x,i,l,k)) ∨ ∃ q. @breach[A34.P2.notify](x,i,q,k)`
+- `A75.P2.I18` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ i l k. @breach[A34.P4.report](x,i,l,k)`
+- `A75.P2.I19` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ y i q. @breach[A35.P3.grant](x,y,i,q)`
+- `A75.P2.I20` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ o g. @breach[A35_3.P1](x,o,g) ∧ A35_3.P1.I2(o)`
+  - *reading*: "제35조의3제1항에 따른 지정을 받지 아니하고 같은 항 제2호의 업무를 수행한 자" — only the tasks of 제2호.
+- `A75.P2.I21` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ a. @breach[A35_3.P3](x,a)`
+- `A75.P2.I22` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ y i q. @breach[A36.P2.correct](x,y,i,q)`
+- `A75.P2.I23` sanction
+  - subject: `사람(x)`
+  - trigger: `(∃ y i d k. @breach[A37.P3](x,y,i,d,k)) ∨ ∃ i g. @breach[A37.P5](x,i,g)`
+- `A75.P2.I24` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ y k q. @breach[A37_2.P3](x,y,k,q)`
+- `A75.P2.I25` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ q. @breach[A63.P1.submit](x,q)`
+- `A75.P2.I26` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ g. @breach[A63.P2.tolerate](x,g)`
+- `A75.P2.I27` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ o. @breach[A64.P1.obey](x,o)`
+  - *reading*: an accepted 시정권고 counts as an order (deeming A63_2.P4).
 
 **A75.P2.I1** 제16조제3항ㆍ제22조제5항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 재화 또는 서비스의 제공을 거부한 자
 
+- `A75.P2.I1` (see its first unit A75.P2)
 
 **A75.P2.I2** 제20조제1항ㆍ제2항을 위반하여 정보주체에게 같은 조 제1항 각 호의 사실을 알리지 아니한 자
 
+- `A75.P2.I2` (see its first unit A75.P2)
 
 **A75.P2.I3** 제20조의2제1항을 위반하여 개인정보의 이용ㆍ제공 내역이나 이용ㆍ제공 내역을 확인할 수 있는 정보시스템에 접속하는 방법을 통지하지 아니한 자
 
+- `A75.P2.I3` (see its first unit A75.P2)
 
 **A75.P2.I4** 제21조제1항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 개인정보의 파기 등 필요한 조치를 하지 아니한 자
 
+- `A75.P2.I4` (see its first unit A75.P2)
 
 **A75.P2.I5** 제23조제2항ㆍ제24조제3항ㆍ제25조제6항(제25조의2제4항에 따라 준용되는 경우를 포함한다)ㆍ제28조의4제1항ㆍ제29조(제26조제8항에 따라 준용되는 경우를 포함한다)를 위반하여 안전성 확보에 필요한 조치를 하지 아니한 자
 
+- `A75.P2.I5` (see its first unit A75.P2)
 
 **A75.P2.I6** 제23조제3항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 민감정보의 공개 가능성 및 비공개를 선택하는 방법을 알리지 아니한 자
 
+- `A75.P2.I6` (see its first unit A75.P2)
 
 **A75.P2.I7** 제24조의2제1항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 주민등록번호를 처리한 자
 
+- `A75.P2.I7` (see its first unit A75.P2)
 
 **A75.P2.I8** 제24조의2제2항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 암호화 조치를 하지 아니한 자
 
+- `A75.P2.I8` (see its first unit A75.P2)
 
 **A75.P2.I9** 제24조의2제3항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 정보주체가 주민등록번호를 사용하지 아니할 수 있는 방법을 제공하지 아니한 자
 
+- `A75.P2.I9` (see its first unit A75.P2)
 
 **A75.P2.I10** 제25조제1항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 고정형 영상정보처리기기를 설치ㆍ운영한 자
 
+- `A75.P2.I10` (see its first unit A75.P2)
 
 **A75.P2.I11** 제25조의2제1항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 사람 또는 그 사람과 관련된 사물의 영상을 촬영한 자
 
+- `A75.P2.I11` (see its first unit A75.P2)
 
 **A75.P2.I12** 제26조제3항을 위반하여 정보주체에게 알려야 할 사항을 알리지 아니한 자
 
+- `A75.P2.I12` (see its first unit A75.P2)
 
 **A75.P2.I13** 제28조의5제2항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 개인을 알아볼 수 있는 정보가 생성되었음에도 이용을 중지하지 아니하거나 이를 회수ㆍ파기하지 아니한 자
 
+- `A75.P2.I13` (see its first unit A75.P2)
 
 **A75.P2.I14** 제28조의8제4항(제26조제8항 및 제28조의11에 따라 준용되는 경우를 포함한다)을 위반하여 보호조치를 하지 아니한 자
 
+- `A75.P2.I14` (see its first unit A75.P2)
 
 **A75.P2.I14_2** 제31조제1항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 개인정보 보호책임자를 지정하지 아니하거나 제31조제10항(제26조제8항에 따라 준용되는 경우를 포함한다)에 따른 개인정보 보호책임자의 자격요건을 갖추지 아니한 자를 개인정보 보호책임자로 지정한 자
 
+- `A75.P2.I14_2` (see its first unit A75.P2)
 
 **A75.P2.I14_3** 제31조제3항제1호(제26조제8항에 따라 준용되는 경우를 포함한다)를 위반하여 개인정보 보호책임자를 지정하거나 그 지정을 변경 또는 해제할 때에 이사회의 의결을 거치지 아니한 자
 
+- `A75.P2.I14_3` (see its first unit A75.P2)
 
 **A75.P2.I14_4** 제31조제3항제2호(제26조제8항에 따라 준용되는 경우를 포함한다)를 위반하여 개인정보 보호책임자의 지정ㆍ변경 또는 해제에 관한 사항을 신고하지 아니한 자
 
+- `A75.P2.I14_4` (see its first unit A75.P2)
 
 **A75.P2.I15** 제32조의2제1항 단서를 위반하여 인증을 받지 아니한 자
 
+- `A75.P2.I15` (see its first unit A75.P2)
 
 **A75.P2.I15_2** 제32조의2제6항을 위반하여 인증을 받지 아니하였음에도 거짓으로 인증의 내용을 표시하거나 홍보한 자
 
+- `A75.P2.I15_2` (see its first unit A75.P2)
 
 **A75.P2.I16** 제33조제1항을 위반하여 영향평가를 하지 아니하거나 그 결과를 보호위원회에 제출하지 아니한 자
 
+- `A75.P2.I16` (see its first unit A75.P2)
 
 **A75.P2.I17** 제34조제1항 또는 같은 조 제2항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 정보주체에게 제34조제1항 각 호의 사항 또는 같은 조 제2항의 피해를 최소화하기 위한 정보 등의 사항을 알리지 아니한 자
 
+- `A75.P2.I17` (see its first unit A75.P2)
 
 **A75.P2.I18** 제34조제4항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 보호위원회 또는 대통령령으로 정하는 전문기관에 신고하지 아니한 자
 
+- `A75.P2.I18` (see its first unit A75.P2)
 
 **A75.P2.I19** 제35조제3항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 열람을 제한하거나 거절한 자
 
+- `A75.P2.I19` (see its first unit A75.P2)
 
 **A75.P2.I20** 제35조의3제1항에 따른 지정을 받지 아니하고 같은 항 제2호의 업무를 수행한 자
 
+- `A75.P2.I20` (see its first unit A75.P2)
 
 **A75.P2.I21** 제35조의3제3항을 위반한 자
 
+- `A75.P2.I21` (see its first unit A75.P2)
 
 **A75.P2.I22** 제36조제2항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 정정ㆍ삭제 등 필요한 조치를 하지 아니한 자
 
+- `A75.P2.I22` (see its first unit A75.P2)
 
 **A75.P2.I23** 제37조제3항 또는 제5항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 파기 등 필요한 조치를 하지 아니한 자
 
+- `A75.P2.I23` (see its first unit A75.P2)
 
 **A75.P2.I24** 제37조의2제3항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 정당한 사유 없이 정보주체의 요구에 따르지 아니한 자
 
+- `A75.P2.I24` (see its first unit A75.P2)
 
 **A75.P2.I25** 제63조제1항(제26조제8항에 따라 준용되는 경우를 포함한다)에 따른 관계 물품ㆍ서류 등 자료를 제출하지 아니하거나 거짓으로 제출한 자
 
+- `A75.P2.I25` (see its first unit A75.P2)
 
 **A75.P2.I26** 제63조제2항(제26조제8항에 따라 준용되는 경우를 포함한다)에 따른 출입ㆍ검사를 거부ㆍ방해 또는 기피한 자
 
+- `A75.P2.I26` (see its first unit A75.P2)
 
 **A75.P2.I27** 제64조제1항에 따른 시정조치 명령에 따르지 아니한 자
 
+- `A75.P2.I27` (see its first unit A75.P2)
 
 **A75.P3** 다음 각 호의 어느 하나에 해당하는 자에게는 2천만원 이하의 과태료를 부과한다.
 
+- `A75.P3.I1` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ z g. @breach[A26.P6](x,z,g)`
+- `A75.P3.I2` sanction
+  - subject: `사람(x)`
+  - trigger: `@breach[A31_2.P1](x)`
+- `A75.P3.I3` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ z d. @breach[A31_2.P2](x,z,d)`
+- `A75.P3.I4` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ z. @breach[A31_2.P3](x,z)`
 
 **A75.P3.I1** 제26조제6항을 위반하여 위탁자의 동의를 받지 아니하고 제3자에게 다시 위탁한 자
 
+- `A75.P3.I1` (see its first unit A75.P3)
 
 **A75.P3.I2** 제31조의2제1항을 위반하여 국내대리인을 지정하지 아니한 자
 
+- `A75.P3.I2` (see its first unit A75.P3)
 
 **A75.P3.I3** 제31조의2제2항을 위반하여 국내대리인을 지정한 자
 
+- `A75.P3.I3` (see its first unit A75.P3)
 
 **A75.P3.I4** 제31조의2제3항을 위반하여 국내대리인을 관리ㆍ감독하지 아니한 자
 
+- `A75.P3.I4` (see its first unit A75.P3)
 
 **A75.P4** 다음 각 호의 어느 하나에 해당하는 자에게는 1천만원 이하의 과태료를 부과한다.
 
+- `A75.P4.I1` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ q. @breach[A11_2.P2.submit](x,q)`
+- `A75.P4.I2` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ i. @breach[A21.P3](x,i)`
+- `A75.P4.I3` sanction
+  - subject: `사람(x)`
+  - trigger: `(∃ y d. (∃ i e. @breach[A22.P1.inform](x,y,i,e,d)) ∨ @breach[A22.P1.separate](x,y,d) ∨ (∃ w. @breach[A22.P2](x,y,d,w))) ∨ (∃ i. @breach[A22.P3](x,i))`
+  - *reading*: "제22조제1항부터 제3항까지를 위반하여 동의를 받은 자" — consent obtained in breach of the form rules of 제22조①–③.
+- `A75.P4.I4` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ z u g. @breach[A26.P1](x,z,u,g)`
+- `A75.P4.I5` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ z u. @breach[A26.P2](x,z,u)`
+- `A75.P4.I6` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ i a. (∃ w. @breach[A27.P1](x,i,w,a)) ∨ @breach[A27.P2](x,i,a)`
+- `A75.P4.I7` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ i e. @breach[A28_4.P3.record](x,i,e) ∨ ∃ d. @breach[A28_4.P3.keep](x,i,e,d)`
+- `A75.P4.I8` sanction
+  - subject: `사람(x)`
+  - trigger: `@breach[A30.P1.establish](x) ∨ ∃ m g. @breach[A30.P2](x,m,g)`
+- `A75.P4.I9_2` sanction
+  - subject: `사람(x)`
+  - trigger: `@breach[A31_2.P4](x)`
+- `A75.P4.I10` sanction
+  - subject: `사람(x)`
+  - trigger: `(∃ y q d. @breach[A35.P3.notify](x,y,q,d)) ∨ (∃ y q g. @breach[A35.P4.notify](x,y,q,g)) ∨ (∃ y i q. @breach[A36.P2.notifyResult](x,y,i,q) ∨ @breach[A36.P4](x,y,i,q)) ∨ (∃ y k. @breach[A37.P4](x,y,k))`
+- `A75.P4.I11` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ q c. @breach[A45.P1.comply](x,q,c)`
+- `A75.P4.I12` sanction
+  - subject: `사람(x)`
+  - trigger: `∃ a. @breach[A45.P2.tolerate](x,a)`
 
 **A75.P4.I1** 제11조의2제2항을 위반하여 정당한 사유 없이 자료를 제출하지 아니하거나 거짓으로 제출한 자
 
+- `A75.P4.I1` (see its first unit A75.P4)
 
 **A75.P4.I2** 제21조제3항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 개인정보를 분리하여 저장ㆍ관리하지 아니한 자
 
+- `A75.P4.I2` (see its first unit A75.P4)
 
 **A75.P4.I3** 제22조제1항부터 제3항까지(제26조제8항에 따라 준용되는 경우를 포함한다)를 위반하여 동의를 받은 자
 
+- `A75.P4.I3` (see its first unit A75.P4)
 
 **A75.P4.I4** 제26조제1항을 위반하여 업무 위탁 시 같은 항 각 호의 내용이 포함된 문서로 하지 아니한 자
 
+- `A75.P4.I4` (see its first unit A75.P4)
 
 **A75.P4.I5** 제26조제2항을 위반하여 위탁하는 업무의 내용과 수탁자를 공개하지 아니한 자
 
+- `A75.P4.I5` (see its first unit A75.P4)
 
 **A75.P4.I6** 제27조제1항ㆍ제2항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 정보주체에게 개인정보의 이전 사실을 알리지 아니한 자
 
+- `A75.P4.I6` (see its first unit A75.P4)
 
 **A75.P4.I7** 제28조의4제3항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 관련 기록을 작성하여 보관하지 아니한 자
 
+- `A75.P4.I7` (see its first unit A75.P4)
 
 **A75.P4.I8** 제30조제1항 또는 제2항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 개인정보 처리방침을 정하지 아니하거나 이를 공개하지 아니한 자
 
+- `A75.P4.I8` (see its first unit A75.P4)
 
 **A75.P4.I9** 삭제<2026.3.10>
 
@@ -6462,21 +7329,36 @@ in the sym notation (macros expanded). Lean names are the element names in `Lawl
 
 **A75.P4.I9_2** 제31조의2제4항을 위반하여 국내대리인의 성명ㆍ주소ㆍ전화번호 및 전자우편 주소를 개인정보 처리방침에 포함하지 아니한 자
 
+- `A75.P4.I9_2` (see its first unit A75.P4)
 
 **A75.P4.I10** 제35조제3항ㆍ제4항, 제36조제2항ㆍ제4항 또는 제37조제4항(제26조제8항에 따라 준용되는 경우를 포함한다)을 위반하여 정보주체에게 알려야 할 사항을 알리지 아니한 자
 
+- `A75.P4.I10` (see its first unit A75.P4)
 
 **A75.P4.I11** 제45조제1항에 따른 자료를 정당한 사유 없이 제출하지 아니하거나 거짓으로 제출한 자
 
+- `A75.P4.I11` (see its first unit A75.P4)
 
 **A75.P4.I12** 제45조제2항에 따른 출입ㆍ조사ㆍ열람을 정당한 사유 없이 거부ㆍ방해 또는 기피한 자
 
+- `A75.P4.I12` (see its first unit A75.P4)
 
 **A75.P5** 제1항부터 제4항까지에 따른 과태료는 대통령령으로 정하는 바에 따라 보호위원회가 부과ㆍ징수한다. 이 경우 보호위원회는 위반행위의 정도ㆍ동기ㆍ결과, 개인정보처리자의 규모 등을 고려하여 과태료를 감경하거나 면제할 수 있다.
 
+- `A75.P5` norm power(b x f)
+  - subject: `보호위원회(b)`
+  - cond: `과태료(f) ∧ 상대방(f,x)`
+  - act: `(∃ p c. (부과(p) ∧ 행위자(p,b) ∧ 대상(p,f) ∧ 상대방(p,x)) ∧ (징수(c) ∧ 행위자(c,b) ∧ 대상(c,f) ∧ 상대방(c,x))) ∧ ∀ g. ((감경(g) ∧ 행위자(g,b) ∧ 대상(g,f)) ∨ (면제(g) ∧ 행위자(g,b) ∧ 대상(g,f))) → ∃ k m. (고려(k) ∧ 행위자(k,b) ∧ 대상(k,m)) ∧ 근거(g,k) ∧ ((∃ v. 위반(v) ∧ 행위자(v,x) ∧ (정도(m,v) ∨ (동기(m) ∧ 귀속(m,v)) ∨ (결과(m) ∧ 귀속(m,v)))) ∨ (규모(m) ∧ 귀속(m,x)) ∨ 등(m))`
+  - *reading*: "대통령령으로 정하는 바에 따라 보호위원회가 부과ㆍ징수한다" — the Commission is the imposing authority (imposer of every 과태료 above); "감경하거나 면제할 수 있다" — any reduction or exemption rests on the listed factors (degree, motive, result of the violation, size of the controller, and the like).
 
 ### 제76조 (과태료에 관한 규정 적용의 특례)
 
 **A76** 제75조의 과태료에 관한 규정을 적용할 때 제64조의2에 따라 과징금을 부과한 행위에 대하여는 과태료를 부과할 수 없다.
 
+- `A76` norm prohibition(b x v)
+  - subject: `보호위원회(b)`
+  - cond: `위반(v) ∧ 행위자(v,x) ∧ ∃ p g r. 과징금(g) ∧ (부과(p) ∧ 행위자(p,b) ∧ 대상(p,g) ∧ 상대방(p,x)) ∧ 원인(p,v) ∧ §A64_2(r) ∧ 근거(p,r)`
+  - act: `∃ q f. 과태료(f) ∧ (부과(q) ∧ 행위자(q,b) ∧ 대상(q,f) ∧ 상대방(q,x)) ∧ 원인(q,v)`
+  - *reading*: "제64조의2에 따라 과징금을 부과한 행위에 대하여는 과태료를 부과할 수 없다" — the same act v cannot carry both.
+- `relation.72` (see Registry)
 

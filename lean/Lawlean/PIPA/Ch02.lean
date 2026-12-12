@@ -1025,6 +1025,18 @@ def A11_2.P2 : Sym.NormB (Entity × Entity × Entity) :=
     cond := fun w (b, z, x) => ((A11_2.P1.target w z) ∧ («장» w x z))
     act := fun w (b, z, x) => (∃ g q s m : Entity, ((«보호수준평가» w g z) ∧ (Sym.evaluative2 "필요한" "L011357.A11_2.P2" w q g) ∧ («자료» w m) ∧ («관련» w m g) ∧ ((«요구» w q) ∧ Sym.«행위자» w q b ∧ Sym.«대상» w q s ∧ Sym.«상대방» w q x) ∧ ((«제출» w s) ∧ Sym.«행위자» w s x ∧ Sym.«대상» w s m ∧ Sym.«상대방» w s b))) }
 
+/-- norm · A11_2.P2
+  A11_2.P2: 보호위원회는 개인정보 보호수준 평가에 필요한 경우 해당 공공기관의 장에게 관련 자료를 제출하게 할 수 있다.
+  reading: the duty to submit is implied by the Commission's power and named by 제75조제4항제1호 ("제11조의2제2항을 위반하여 정당한 사유 없이 자료를 제출하지 아니하거나 거짓으로 제출한 자"); the justified-reason exemption comes from that item.
+  review candidate: the paragraph only empowers the Commission ("제출하게 할 수 있다"), yet 제75조제4항제1호 treats it as a duty that can be breached. Review candidate: an express duty would make the 과태료 ground clearer. -/
+def A11_2.P2.submit : Sym.NormB (Entity × Entity) :=
+  { src := "L011357.A11_2.P2"
+    kind := .obligation
+    subject := fun w (x, q) => (∃ z : Entity, ((A11_2.P1.target w z) ∧ («장» w x z)))
+    cond := fun w (x, q) => (∃ b z g : Entity, ((«보호위원회» w b) ∧ (A11_2.P1.target w z) ∧ («장» w x z) ∧ («보호수준평가» w g z) ∧ («요구» w q) ∧ Sym.«행위자» w q b ∧ Sym.«상대방» w q x ∧ («관련» w q g)))
+    act := fun w (x, q) => (∃ s m : Entity, ((«자료» w m) ∧ ((«제출» w s) ∧ Sym.«행위자» w s x ∧ Sym.«대상» w s m) ∧ («따름» w s q) ∧ ¬ («거짓» w m)))
+    exempt := fun w (x, q) => (∃ r : Entity, ((«사유» w r) ∧ (OT.evaluative "정당한" "L011357.A11_2.P2" w r) ∧ («관한» w r q))) }
+
 /-- norm · A11_2.P3
   A11_2.P3: 보호위원회는 개인정보 보호수준 평가의 결과를 인터넷 홈페이지 등을 통하여 공개할 수 있다. -/
 def A11_2.P3 : Sym.NormB (Entity) :=

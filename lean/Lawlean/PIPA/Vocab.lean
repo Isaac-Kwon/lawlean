@@ -698,6 +698,102 @@ opaque «보상계획서» : World → Entity → Prop
 opaque «외국사업자» : World → Entity → Prop
 /-- the main court (본원) of a district court -/
 opaque «지방법원본원» : World → Entity → Prop
+/-- national security -/
+opaque «국가안전보장» : World → Entity → Prop
+/-- a press or broadcasting organisation -/
+opaque «언론» : World → Entity → Prop
+/-- a religious organisation -/
+opaque «종교단체» : World → Entity → Prop
+/-- a candidate in an election -/
+opaque «입후보자» : World → Entity → Prop
+/-- an alumni association -/
+opaque «동창회» : World → Entity → Prop
+/-- a hobby club -/
+opaque «동호회» : World → Entity → Prop
+/-- the infringement report centre (개인정보침해 신고센터, 제62조제2항 "이하 신고센터") -/
+opaque «신고센터» : World → Entity → Prop
+/-- a person concerned -/
+opaque «관계자» : World → Entity → Prop
+/-- a civil petition -/
+opaque «민원» : World → Entity → Prop
+/-- a suspicion (of a violation, of an offence) -/
+opaque «혐의» : World → Entity → Prop
+/-- a book of account -/
+opaque «장부» : World → Entity → Prop
+/-- an incident of infringement of personal information -/
+opaque «침해사고» : World → Entity → Prop
+/-- the measure is institutional ("제도적 보완조치") -/
+opaque «제도적» : World → Entity → Prop
+/-- a weakness, vulnerability -/
+opaque «취약점» : World → Entity → Prop
+/-- a corrective plan -/
+opaque «시정방안» : World → Entity → Prop
+/-- a corrective order (시정조치 명령, 제64조제1항) -/
+opaque «시정조치명령» : World → Entity → Prop
+/-- a report (document) -/
+opaque «보고서» : World → Entity → Prop
+/-- the regular session of the National Assembly -/
+opaque «정기국회» : World → Entity → Prop
+/-- abroad, foreign countries -/
+opaque «해외» : World → Entity → Prop
+/-- legislation -/
+opaque «입법» : World → Entity → Prop
+/-- a trend -/
+opaque «동향» : World → Entity → Prop
+/-- performance, results achieved -/
+opaque «실적» : World → Entity → Prop
+/-- the Mayor of Seoul Special City -/
+opaque «특별시장» : World → Entity → Prop
+/-- a Metropolitan City mayor -/
+opaque «광역시장» : World → Entity → Prop
+/-- a Provincial governor -/
+opaque «도지사» : World → Entity → Prop
+/-- a Special Self-Governing Province governor -/
+opaque «특별자치도지사» : World → Entity → Prop
+/-- expenses -/
+opaque «경비» : World → Entity → Prop
+/-- a suspicion of an offence -/
+opaque «범죄혐의» : World → Entity → Prop
+/-- a reason (상당한 이유) -/
+opaque «이유» : World → Entity → Prop
+/-- an officer or employee -/
+opaque «임직원» : World → Entity → Prop
+/-- an order to publish the fact of a disposition -/
+opaque «공표명령» : World → Entity → Prop
+/-- accounting material (재무제표 등) -/
+opaque «회계자료» : World → Entity → Prop
+/-- material on business operations (상품ㆍ용역의 가격 등) -/
+opaque «영업현황자료» : World → Entity → Prop
+/-- an administrative fine (과태료) -/
+opaque «과태료» : World → Entity → Prop
+/-- a surcharge on an unpaid amount -/
+opaque «가산금» : World → Entity → Prop
+/-- interest on a refund -/
+opaque «환급가산금» : World → Entity → Prop
+/-- the remainder (of an amount) -/
+opaque «나머지» : World → Entity → Prop
+/-- inability to pay -/
+opaque «지급불능» : World → Entity → Prop
+/-- suspension of payments -/
+opaque «지급정지» : World → Entity → Prop
+/-- capital impairment -/
+opaque «자본잠식» : World → Entity → Prop
+/-- an ability (to pay) -/
+opaque «능력» : World → Entity → Prop
+/-- a small amount -/
+opaque «소액» : World → Entity → Prop
+/-- a paralysis (of operations) -/
+opaque «마비» : World → Entity → Prop
+/-- an employee (사용인) -/
+opaque «사용인» : World → Entity → Prop
+/-- a worker (종업원) -/
+opaque «종업원» : World → Entity → Prop
+/-- money or goods -/
+opaque «금품» : World → Entity → Prop
+/-- the monetary value of a thing -/
+opaque «가액» : World → Entity → Prop
+/-- a motive -/
+opaque «동기» : World → Entity → Prop
 
 /-! ## events -/
 /-- collecting -/
@@ -1296,6 +1392,68 @@ opaque «하게함» : World → Entity → Prop
 opaque «허가» : World → Entity → Prop
 /-- coming to light (actor: through whom, object: what comes to light) -/
 opaque «나타남» : World → Entity → Prop
+/-- news gathering -/
+opaque «취재» : World → Entity → Prop
+/-- news reporting -/
+opaque «보도» : World → Entity → Prop
+/-- missionary work -/
+opaque «선교» : World → Entity → Prop
+/-- fostering friendship among members -/
+opaque «친목도모» : World → Entity → Prop
+/-- destroying (so that it is lost) -/
+opaque «멸실» : World → Entity → Prop
+/-- counselling -/
+opaque «상담» : World → Entity → Prop
+/-- seconding an official to another body -/
+opaque «파견» : World → Entity → Prop
+/-- discovering -/
+opaque «발견» : World → Entity → Prop
+/-- inspecting (Base «검사» is the public prosecutor) -/
+opaque «검사함» : World → Entity → Prop
+/-- digitising records -/
+opaque «전자화» : World → Entity → Prop
+/-- guiding (지도ㆍ점검) -/
+opaque «지도» : World → Entity → Prop
+/-- opening (of a session) -/
+opaque «개회» : World → Entity → Prop
+/-- contributing funds -/
+opaque «출연» : World → Entity → Prop
+/-- notifying the result (통보) -/
+opaque «통보» : World → Entity → Prop
+/-- responding (to an incident) -/
+opaque «대응» : World → Entity → Prop
+/-- estimating -/
+opaque «추정» : World → Entity → Prop
+/-- paying out (an amount) -/
+opaque «지급» : World → Entity → Prop
+/-- paying (an amount due) -/
+opaque «납부» : World → Entity → Prop
+/-- demanding payment -/
+opaque «독촉» : World → Entity → Prop
+/-- reducing (an amount) -/
+opaque «감경» : World → Entity → Prop
+/-- deducting (an amount from another) -/
+opaque «공제함» : World → Entity → Prop
+/-- mistakenly believing (that one's act is lawful) -/
+opaque «오인» : World → Entity → Prop
+/-- erasing (a record) -/
+opaque «말소» : World → Entity → Prop
+/-- instigating (another to commit an act) -/
+opaque «교사» : World → Entity → Prop
+/-- brokering, arranging (an act between others) -/
+opaque «알선» : World → Entity → Prop
+/-- concealing (a violation) -/
+opaque «은폐» : World → Entity → Prop
+/-- understating (a violation) -/
+opaque «축소» : World → Entity → Prop
+/-- hiding (material) -/
+opaque «은닉» : World → Entity → Prop
+/-- discarding (material) -/
+opaque «폐기» : World → Entity → Prop
+/-- exercising care -/
+opaque «주의» : World → Entity → Prop
+/-- bringing a public prosecution (Base «공소제기» names the institution) -/
+opaque «공소제기함» : World → Entity → Prop
 
 /-! ## relations -/
 /-- through m, the individual p can be identified ("…을 통하여 개인을 알아볼 수 있는") -/
@@ -1442,6 +1600,28 @@ opaque «기재됨» : World → Entity → Entity → Prop
 opaque «첨부됨» : World → Entity → Entity → Prop
 /-- suit l2 concerns the same matter as suit l -/
 opaque «동일사안» : World → Entity → Entity → Prop
+/-- g is an inherent purpose of organisation x ("고유 목적") -/
+opaque «고유목적» : World → Entity → Entity → Prop
+/-- act a goes beyond authority k ("허용된 권한을 초과하여") -/
+opaque «초과» : World → Entity → Entity → Prop
+/-- o is a place of business of x -/
+opaque «사업장» : World → Entity → Entity → Prop
+/-- t is the turnover of x related to the violation ("위반행위와 관련이 없는 매출액을 제외한 매출액") -/
+opaque «관련매출액» : World → Entity → Entity → Prop
+/-- x and z are controllers of similar size -/
+opaque «비슷한규모» : World → Entity → Entity → Prop
+/-- violations u and v fall under the same item of 제64조의2제1항 -/
+opaque «동일호» : World → Entity → Entity → Prop
+/-- investigative body z is competent for the matter of x ("관할 수사기관"; Base «관할» is court jurisdiction) -/
+opaque «수사관할» : World → Entity → Entity → Prop
+/-- surcharge s is 6/100 a year of the unpaid amount g ("연 100분의 6") -/
+opaque «연6퍼센트» : World → Entity → Entity → Prop
+/-- t is the payment deadline of amount g -/
+opaque «납부기한» : World → Entity → Entity → Prop
+/-- act a takes place in Korea or abroad ("국내외에서") -/
+opaque «국내외» : World → Entity → Entity → Prop
+/-- x knows the circumstance of act a ("그 사정을 알면서도") -/
+opaque «알면서» : World → Entity → Entity → Prop
 
 /-! ## terms of other statutes -/
 /-- [인공지능 발전과 신뢰 기반 조성 등에 관한 기본법 제2조제3호] artificial-intelligence technology as that Act defines it -/
@@ -1514,6 +1694,10 @@ opaque «비영리민간단체» : World → Entity → Prop
 opaque «민사소송법적용» : World → Entity → Prop
 /-- [민사집행법 제4편] a provisional remedy (가압류ㆍ가처분) under Part 4 of the Civil Execution Act -/
 opaque «보전처분» : World → Entity → Prop
+/-- [국세징수법 (강제징수)] collection under the national tax collection procedure () -/
+opaque «국세강제징수» : World → Entity → Prop
+/-- [국가공무원법 제32조의4] a secondment under the State Public Officials Act -/
+opaque «국가공무원법파견» : World → Entity → Prop
 
 /-! ## delegations -/
 /-- [대통령령 · A2.I6.S2] 그 밖의 국가기관 및 공공단체 중 대통령령으로 정하는 기관 -/
@@ -2048,6 +2232,50 @@ def «대통령령조정절차».delegated : Delegated Unit :=
 opaque «대법원규칙단체소송절차» : World → Entity → Prop
 def «대법원규칙단체소송절차».delegated : Delegated Unit :=
   { src := "L011357.A57.P3", instrument := "대법원규칙", what := "단체소송의 절차에 관하여 필요한 사항" }
+/-- [대통령령 · A63.P1.I3] 그 밖에 정보주체의 개인정보 보호를 위하여 필요한 경우로서 대통령령으로 정하는 경우 -/
+opaque «대통령령63조» : World → Entity → Prop
+def «대통령령63조».delegated : Delegated Unit :=
+  { src := "L011357.A63.P1.I3", instrument := "대통령령", what := "그 밖에 정보주체의 개인정보 보호를 위하여 필요한 경우로서 대통령령으로 정하는 경우" }
+/-- [대통령령 · A62.P2] 신고의 접수ㆍ처리 등에 관한 업무를 수행하는 전문기관의 지정 -/
+opaque «대통령령신고전문기관» : World → Entity → Prop
+def «대통령령신고전문기관».delegated : Delegated Unit :=
+  { src := "L011357.A62.P2", instrument := "대통령령", what := "신고의 접수ㆍ처리 등에 관한 업무를 수행하는 전문기관의 지정" }
+/-- [대통령령 · A64_2.P1 A64_2.P2] 매출액이 없거나 매출액의 산정이 곤란한 경우 -/
+opaque «대통령령매출액곤란» : World → Entity → Prop
+def «대통령령매출액곤란».delegated : Delegated Unit :=
+  { src := "L011357.A64_2.P1", instrument := "대통령령", what := "매출액이 없거나 매출액의 산정이 곤란한 경우" }
+/-- [대통령령 · A64_2.P6] 개인정보 보호를 위하여 예산ㆍ인력ㆍ설비ㆍ장치 등을 투자하고 운영하는 등의 사유 (과징금 감경) -/
+opaque «대통령령감경사유» : World → Entity → Prop
+def «대통령령감경사유».delegated : Delegated Unit :=
+  { src := "L011357.A64_2.P6", instrument := "대통령령", what := "개인정보 보호를 위하여 예산ㆍ인력ㆍ설비ㆍ장치 등을 투자하고 운영하는 등의 사유 (과징금 감경)" }
+/-- [대통령령 · A64_2.P7.I4] 정보주체에게 피해가 발생하지 아니하였거나 경미한 경우로서 과징금을 부과하지 아니할 사유 -/
+opaque «대통령령부과면제사유» : World → Entity → Prop
+def «대통령령부과면제사유».delegated : Delegated Unit :=
+  { src := "L011357.A64_2.P7.I4", instrument := "대통령령", what := "정보주체에게 피해가 발생하지 아니하였거나 경미한 경우로서 과징금을 부과하지 아니할 사유" }
+/-- [대통령령 · A64_2.P8] 과징금의 구체적인 산정기준과 산정절차 -/
+opaque «대통령령과징금산정» : World → Entity → Prop
+def «대통령령과징금산정».delegated : Delegated Unit :=
+  { src := "L011357.A64_2.P8", instrument := "대통령령", what := "과징금의 구체적인 산정기준과 산정절차" }
+/-- [대통령령 · A64_2.P11] 환급가산금의 이자율 (금융회사 등의 예금이자율 등을 고려) -/
+opaque «대통령령환급이자율» : World → Entity → Prop
+def «대통령령환급이자율».delegated : Delegated Unit :=
+  { src := "L011357.A64_2.P11", instrument := "대통령령", what := "환급가산금의 이자율 (금융회사 등의 예금이자율 등을 고려)" }
+/-- [대통령령 · A66.P3] 개선권고 사실 등의 공표 및 공표명령의 방법, 기준 및 절차 -/
+opaque «대통령령공표방법» : World → Entity → Prop
+def «대통령령공표방법».delegated : Delegated Unit :=
+  { src := "L011357.A66.P3", instrument := "대통령령", what := "개선권고 사실 등의 공표 및 공표명령의 방법, 기준 및 절차" }
+/-- [대통령령 · A68.P1] 권한의 일부 위임ㆍ위탁 (대상 및 방법) -/
+opaque «대통령령권한위임» : World → Entity → Prop
+def «대통령령권한위임».delegated : Delegated Unit :=
+  { src := "L011357.A68.P1", instrument := "대통령령", what := "권한의 일부 위임ㆍ위탁 (대상 및 방법)" }
+/-- [대통령령 · A68.P1] 권한을 위탁받는 전문기관 -/
+opaque «대통령령위탁전문기관» : World → Entity → Prop
+def «대통령령위탁전문기관».delegated : Delegated Unit :=
+  { src := "L011357.A68.P1", instrument := "대통령령", what := "권한을 위탁받는 전문기관" }
+
+/-! ## measures -/
+/-- the total turnover of x (전체 매출액), in won -/
+opaque «매출액» : World → Entity → Nat
 
 /-! ## open-texture words and number templates (expanded at each use) -/
 -- «필요»/2 ot "필요한" a is necessary for b
@@ -2182,5 +2410,12 @@ def «대법원규칙단체소송절차».delegated : Delegated Unit :=
 -- «상시구성원5천명이상»/1 lean `fun w g => 5000 ≤ Lawlean.PIPA.count "상시 구성원" w g` organisation g has at least 5,000 regular members
 -- «요청인100명이상»/1 lean `fun w q => 100 ≤ Lawlean.PIPA.count "요청한 정보주체" w q` request q is made by at least 100 data subjects
 -- «경과3년»/2 lean `fun w a e => 3 ≤ Lawlean.PIPA.yearGap w a e` at least three years lie between event a and event e
+-- «일시적»/1 ot "일시적인" (a suspension) is temporary
+-- «높은»/1 ot "위험성이 높고" (a risk) is high
+-- «십일이내»/2 lean `fun w a e => Lawlean.PIPA.withinDays 10 w a e` event e happens within ten days from event a
+-- «삼년이내»/2 lean `fun w a e => Lawlean.PIPA.withinYears 3 w a e` event e happens within three years after event a
+-- «피해천만명이상»/1 lean `fun w v => 10000000 ≤ Lawlean.PIPA.count "피해정보주체" w v` violation v harms ten million or more data subjects
+-- «오년이하»/1 lean `fun w t => Lawlean.PIPA.years w t ≤ 5` period t is at most five years (60 months)
+-- «심각한»/1 ot "심각한 지장" (a hindrance is) serious
 
 end Lawlean.PIPA

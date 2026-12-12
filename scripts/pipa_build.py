@@ -733,6 +733,21 @@ class Builder:
         pat = " ".join(ids) if not tuple_ or len(ids) == 1 else "(" + ", ".join(ids) + ")"
         return f"fun w {pat} => {body}"
 
+    def linked_norms(self, n: str) -> set[str]:
+        """Norms a sanction enforces: cited directly, or through the defs and sanction triggers it cites."""
+        out, seen, todo = set(), {n}, list(self.elems[n].get("refs", ()))
+        while todo:
+            r = todo.pop()
+            if r in seen or r not in self.elems:
+                continue
+            seen.add(r)
+            kind = self.elems[r]["kind"]
+            if kind == "norm":
+                out.add(r)
+            elif kind in ("def", "sanction"):
+                todo.extend(self.elems[r].get("refs", ()))
+        return out
+
     def emit_elem(self, n: str) -> list[str]:
         e = self.elems[n]
         ident = decl_ident(n)
@@ -753,7 +768,7 @@ class Builder:
             caps = [c["lean"] for c in e["caps"]]
             if "fine" in e["penalty"] and not caps:
                 caps.append(f"m ≤ {e['penalty']['fine']}")
-            viol = sorted(r for r in e.get("refs", ()) if self.elems.get(r, {}).get("kind") == "norm")
+            viol = sorted(self.linked_norms(n))
             out.append(f"def {ident} : Sym.SanctionB :=")
             out.append(f"  {{ src := {q(e['units'][0])}, sort := {q(e['sort'])}, imposer := {q(e['attrs'].get('imposer', '법원'))}, "
                        f"mandatory := {'false' if e['attrs'].get('mandatory', 'yes') == 'no' else 'true'}")
@@ -935,7 +950,7 @@ class Builder:
         rows = []
         for n in sanc:
             e = self.elems[n]
-            viol = sorted(r for r in e.get("refs", ()) if self.elems.get(r, {}).get("kind") == "norm")
+            viol = sorted(self.linked_norms(n))
             rows.append(f"  {{ src := {q(e['units'][0])}, effect := effectOfSort {q(e['sort'])}, forBreachOf := [{', '.join(q(v) for v in viol)}] }}")
         for c in self.consequences:
             rows.append(f"  {{ src := {q(c['units'][0])}, effect := .{c['effect']}, forBreachOf := [{', '.join(q(v) for v in self.cons_targets(c))}] }}")
@@ -1038,7 +1053,7 @@ class Builder:
                 row["params"] = e["params"]
             if e["kind"] == "sanction":
                 row["sort"], row["penalty"], row["caps"] = e["sort"], e["penalty"], [{k: v for k, v in c.items() if k != "lean"} for c in e["caps"]]
-                row["violates"] = sorted(r for r in e.get("refs", ()) if self.elems.get(r, {}).get("kind") == "norm")
+                row["violates"] = sorted(self.linked_norms(n))
             if e["kind"] == "deeming":
                 row["as"], row["scope"] = e["attrs"]["as"], e["attrs"].get("scope", "")
             if e["kind"] == "assume":
@@ -1123,6 +1138,11 @@ class Builder:
         assumes = [n for n in self.elem_order if self.elems[n]["kind"] == "assume"]
         questions = [(n, x) for n in self.elem_order for x in self.elems[n]["attrs"].get("question", [])]
         findings = [(n, x) for n in self.elem_order for x in self.elems[n]["attrs"].get("finding", [])]
+        enforced: dict[str, list[str]] = defaultdict(list)
+        for n in self.elem_order:
+            if self.elems[n]["kind"] == "sanction":
+                for v in self.linked_norms(n):
+                    enforced[v].append(n)
         out = ["# 개인정보 보호법 — review sheet", "", GEN_NOTE, "",
                "For a legal reviewer. Per article: how much of the text is represented, the readings chosen where the",
                "text allows more than one, open questions, and review candidates (points worth a second look; not",
@@ -1152,6 +1172,9 @@ class Builder:
             els = self.elems_of_article(a)
             out.append(f"Units: {counts}. Elements: " + (", ".join(f"`{n}` ({self.elems[n]['kind'] if self.elems[n]['kind'] != 'norm' else self.elems[n]['modality']})" for n in els) or "—"))
             out.append("")
+            enf = [f"`{n}` ← {', '.join('`' + s + '`' for s in enforced[n])}" for n in els if enforced.get(n)]
+            if enf:
+                out.append("- sanctioned: " + "; ".join(enf))
             nr = [(u, cov["units"][u]["reason"]) for u in self.order if self.units[u]["article"] == a and cov["units"][u]["status"] == "not_represented"]
             for u, r in nr:
                 out.append(f"- not represented `{u[len(LAW) + 1:]}`: {r}")

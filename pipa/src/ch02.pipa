@@ -899,6 +899,15 @@ norm A11_2.P2 permission @A11_2.P2
   act: ∃ g q s m. 보호수준평가(g,z) ∧ 필요(q,g) ∧ 자료(m) ∧ 관련(m,g) ∧ 요구[q; b, s, x] ∧ 제출[s; x, m, b]
   question: "제출하게 할 수 있다" — no matching duty of the head to submit is written (contrast 제11조제4항); is one implied?
 
+norm A11_2.P2.submit obligation @A11_2.P2
+  vars: x q
+  subject: ∃ z. A11_2.P1.target(z) ∧ 장(x,z)
+  cond: ∃ b z g. 보호위원회(b) ∧ A11_2.P1.target(z) ∧ 장(x,z) ∧ 보호수준평가(g,z) ∧ 요구(q) ∧ 행위자(q,b) ∧ 상대방(q,x) ∧ 관련(q,g)
+  act: ∃ s m. 자료(m) ∧ 제출[s; x, m] ∧ 따름(s,q) ∧ ¬ 거짓(m)
+  exempt: ∃ r. 사유(r) ∧ 정당한(r) ∧ 관한(r,q)
+  reading: the duty to submit is implied by the Commission's power and named by 제75조제4항제1호 ("제11조의2제2항을 위반하여 정당한 사유 없이 자료를 제출하지 아니하거나 거짓으로 제출한 자"); the justified-reason exemption comes from that item.
+  finding: the paragraph only empowers the Commission ("제출하게 할 수 있다"), yet 제75조제4항제1호 treats it as a duty that can be breached. Review candidate: an express duty would make the 과태료 ground clearer.
+
 norm A11_2.P3 permission @A11_2.P3
   vars: b
   subject: 보호위원회(b)
