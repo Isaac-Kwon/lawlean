@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lawlean"
+version = "0.1.0"
+description = "Formalizing Korean statutes in Lean 4: pipeline, run library and command line"
+requires-python = ">=3.11"
+dependencies = [
+    "PyYAML>=6",
+    "jsonschema>=4.18",
+    "duckdb>=1.1",
+]
+
+[project.optional-dependencies]
+llm = ["anthropic"]
+nlp = ["kiwipiepy"]
+progress = ["tqdm"]
+dev = ["pytest"]
+
+[project.scripts]
+lawlean = "lawlean.cli.stubs:tui"
+lawlean-cli = "lawlean.cli.main:main"
+lawlean-gui = "lawlean.cli.stubs:gui"
+lawleand = "lawlean.daemon.stub:main"
+
+# Scripts, prompts, vocab, schemas and corpus.lock.json are read from the checkout,
+# so install in editable mode (pip install -e .).
+[tool.setuptools.packages.find]
+include = ["lawlean*"]
+namespaces = true
