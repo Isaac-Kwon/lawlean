@@ -3,23 +3,22 @@
   python -m lawlean_ml.encoder.train --data <dataset dir> --model <local model dir> --out <run dir>
         --profile <compute profile> [--teacher <teacher.jsonl>] [--baseline <classify.jsonl> ...]
 
-Writes model.safetensors, predictions, scores.json and experiment.json into --out. Only local model files are
+Writes model.safetensors, predictions, scores.json and an experiment record into --out. Only local model files are
 read and no remote model code is run. Needs requirements-train.txt.
 """
 from __future__ import annotations
 
 import argparse
 import json
-import platform
 import random
 import sys
 import time
 from pathlib import Path
 
+from .. import experiment, profiles
+from ..load import sha256
 from . import labels, metrics
 from .data import ROOT, jsonl, write_jsonl
-
-PROFILES = ("infer-10g", "train-20g", "large-unified", "local-12g", "legacy-15g", "cpu")
 
 
 def load_encoder(path: Path):
@@ -134,13 +133,39 @@ def apply_teacher(train: list[dict], teacher: Path) -> int:
     return n
 
 
+def experiment_record(a, train_rows, teacher_rows, peak, history, scores) -> dict:
+    """lawlean-ml.experiment/v1 record of one training run."""
+    info = json.loads((a.data / "dataset.json").read_text(encoding="utf-8"))
+    runs = [{"run_id": info["run_id"], "manifest_sha256": info["run_manifest_sha256"]},
+            {"run_id": a.data.name, "manifest_sha256": sha256(a.data / "manifest.json")
+             if (a.data / "manifest.json").is_file() else sha256(a.data / "dataset.json")}]
+    flat = {"peak_reserved_mib": peak}
+    for split, v in scores.items():
+        if split != "gold_llm_baselines":
+            flat.update({f"{split}.category_accuracy": v["category"]["accuracy"],
+                         f"{split}.category_macro_f1": v["category"]["macro_f1"],
+                         f"{split}.kinds_macro_f1": v["kinds"]["macro_f1"],
+                         f"{split}.needs_sym_precision": v["needs_sym"]["needs_sym"]["precision"],
+                         f"{split}.needs_sym_recall": v["needs_sym"]["needs_sym"]["recall"],
+                         f"{split}.no_sym_precision": v["needs_sym"]["no_sym"]["precision"],
+                         f"{split}.no_sym_recall": v["needs_sym"]["no_sym"]["recall"]})
+    return experiment.record(
+        a.out.name, "train", a.profile, data=runs, base_model=a.model.name,
+        hyperparameters={"epochs": a.epochs, "batch": a.batch, "batch_tokens": a.batch_tokens, "lr": a.lr,
+                         "max_len": a.max_len, "seed": a.seed, "train_rows": train_rows,
+                         "teacher_rows": teacher_rows, "teacher_repeat": a.teacher_repeat if teacher_rows else 0,
+                         "label_schema": info["classify_version"], "history": history},
+        libraries=("torch", "transformers"), scores=flat)
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", type=Path, required=True)
     ap.add_argument("--model", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--profile", choices=PROFILES, required=True)
+    ap.add_argument("--profile", choices=list(profiles.PROFILES), required=True)
     ap.add_argument("--teacher", type=Path)
+    ap.add_argument("--data-run", type=Path, help="lawlean run the labels come from (recorded by id and hash)")
     ap.add_argument("--teacher-repeat", type=int, default=3, help="copies of each teacher-labelled row per epoch")
     ap.add_argument("--baseline", type=Path, action="append", default=[])
     ap.add_argument("--epochs", type=int, default=3)
@@ -225,24 +250,9 @@ def main(argv=None) -> None:
                                     for p in a.baseline}
     (a.out / "scores.json").write_text(json.dumps(scores, ensure_ascii=False, indent=1), encoding="utf-8")
 
-    info = json.loads((a.data / "dataset.json").read_text(encoding="utf-8"))
-    experiment = {
-        "schema": "lawlean-ml.experiment/v1", "task": "M5.6 classify", "profile": a.profile,
-        "data_run_ids": [info["run_id"], a.data.name], "label_schema": info["classify_version"],
-        "base_model": {"name": a.model.name},
-        "hyperparameters": {"epochs": a.epochs, "batch": a.batch, "lr": a.lr, "max_len": a.max_len, "batch_tokens": a.batch_tokens, "seed": a.seed,
-                            "train_rows": len(train), "teacher_rows": n_teacher,
-                            "teacher_repeat": a.teacher_repeat if n_teacher else 0},
-        "libraries": {"python": platform.python_version(), "torch": torch.__version__,
-                      "transformers": transformers.__version__},
-        "peak_reserved_mib": peak, "history": history,
-        "eval": {s: {"category_accuracy": v["category"]["accuracy"], "category_macro_f1": v["category"]["macro_f1"],
-                     "kinds_macro_f1": v["kinds"]["macro_f1"],
-                     "needs_sym": v["needs_sym"]["needs_sym"], "no_sym": v["needs_sym"]["no_sym"]}
-                 for s, v in scores.items() if s != "gold_llm_baselines"},
-    }
-    (a.out / "experiment.json").write_text(json.dumps(experiment, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(json.dumps(experiment["eval"], indent=1))
+    record = experiment_record(a, len(train), n_teacher, peak, history, scores)
+    experiment.write(record, a.out)
+    print(json.dumps(record["eval"], indent=1))
 
 
 if __name__ == "__main__":
