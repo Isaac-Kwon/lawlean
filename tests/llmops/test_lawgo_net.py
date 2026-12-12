@@ -138,8 +138,8 @@ def test_network_and_reconcile(tmp_path, capsys):
         ("delegation", "article_pair", "api_only"): 1,
         ("hierarchy", "law", "both"): 1, ("related", "law", "both"): 1, ("related", "law", "graph_only"): 1,
     }
-    assert counts["target_articles"] == {"graph_delegations": 1, "in_covered_laws": 1, "same_unit": 1,
-                                         "same_unit_single_article": 1}
+    assert counts["target_articles"] == {"graph_delegations": 1, "same_unit": 1,
+                                         "of_which_same_unit_single_article": 1}
     filled = list(lawgo.jsonl(rd / "target_articles.jsonl"))
     assert filled == [{"src": "L000001.A2.P1", "match": "unit", "targets": {"L000002": ["3"]}}]
     diff = list(lawgo.jsonl(rd / "edges_diff.jsonl"))
@@ -198,3 +198,33 @@ def test_three_way_delegation_names_the_lower_law_only():
     lawgo_net.from_three_way(net, "L000001", doc, "thdCmpDeleg")
     assert [(e["type"], e["src_article"], e["dst"], e["dst_article"]) for e in net.edges.values()] == [
         ("delegation", "2", "L000002", "3")]
+
+
+def test_serial_number_picks_the_law_and_the_newest_of_a_shared_title():
+    from lawlean.llmops import lawgo_net
+    net = lawgo_net.Network()
+    title = lawgo_net.lawgo.norm_title("시험법 시행규칙")
+    net.titled[title] = {"L000006", "L000007"}
+    net.by_title[title] = "L000006"                      # the old law was read first
+    net.version("L000006", 100)
+    net.version("L000007", 900)
+    assert net.law_by_name("시험법 시행규칙", "100") == "L000006"
+    assert net.law_by_name("시험법 시행규칙", "555") == "L000007"    # unknown serial: the newest of the title
+
+
+def test_every_delegation_edge_is_counted_once(tmp_path):
+    from lawlean.llmops import lawgo_net
+    edges = [{"src": "L000001.A1", "kind": "delegation", "to": to, **more} for to, more in (
+        ("대통령령", {"dst_law": "L000002"}), ("대통령령", {}), ("조례", {}), ("취업규칙", {}), ("정관", {}),
+        ("국회규칙", {}))]
+    edges.append({"src": "L000009.A1", "kind": "delegation", "to": "대통령령"})
+    (tmp_path / "edges.jsonl").write_text("".join(json.dumps(e) + "\n" for e in edges), encoding="utf-8")
+    _, count = lawgo_net.graph_targets([], tmp_path, {"lsDelegated": ["L000001"]})
+    assert sum(count[k] for k in lawgo_net.TARGET_ROWS) == count["graph_delegations"] == len(edges)
+    assert count["not_compared_rule"] == 1 and count["no_target_law"] == 2
+
+
+def test_only_statute_rules_are_laws():
+    assert lawgo.delegation_class("대법원규칙") == lawgo.delegation_class("총리령") == "law"
+    assert lawgo.delegation_class("취업규칙") == lawgo.delegation_class("위원회규칙") == "rule"
+    assert lawgo.delegation_class("교육규칙") == "ordinance"

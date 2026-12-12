@@ -4,6 +4,7 @@
 Input: output of 01_enumerate.py (laws.jsonl, parsed/).
 Output (same directory):
   edges.jsonl            unit → unit references (ref / delegation / mutatis), with resolution and ambiguity flags
+  delegation_fills.jsonl delegation wording a subordinate statute repeats from its parent (not a delegation)
   terms.jsonl            defined terms (definition unit, scope, borrowed from another law?)
   term_uses.jsonl        units using a defined term
   law_edges.csv, law_nodes.csv   law → law aggregates (Gephi/Neo4j)
@@ -49,10 +50,11 @@ from lawlean.platform import log  # noqa: E402
 
 from lawlean.graph.order import dependency_order  # noqa: E402
 from lawlean.corpus.ids import law_uid, make_uid, normalize_title  # noqa: E402
-from lawlean.graph.refs import Ctx, iter_definitions, iter_refs  # noqa: E402
+from lawlean.graph.refs import Ctx, declared_names, iter_definitions, iter_refs  # noqa: E402
 from lawlean.quality import dates  # noqa: E402
 
 DELEG_TO_SUFFIX = {"대통령령": "시행령"}
+RE_MINISTRY = re.compile(r"[가-힣]{1,15}부령|총리령")
 RE_DELEG_TERM = re.compile(r"^(?:대통령령|총리령|[가-힣]{1,15}부령|[가-힣]{1,20}규칙|조례)(?:으로|로)\s*정")
 
 
@@ -123,6 +125,14 @@ def main() -> None:
     if args.aliases:
         for k, v in json.loads(args.aliases.read_text(encoding="utf-8")).items():
             name_index[normalize_title(k)] = v
+    # 01 links a subordinate statute to whichever law of the parent's title it saw last, which may be a
+    # superseded one; take the one the name index takes
+    for l in laws:
+        for key in ("parent_uid", "law_uid_root"):
+            old = by_uid.get(l.get(key) or "")
+            best = old and name_index.get(old["title_norm"])
+            if best and by_uid.get(law_uid(best), {}).get("title_norm") == old["title_norm"]:
+                l[key] = law_uid(best)
     unresolved = Counter()
 
     def resolve(name: str) -> str | None:
@@ -142,24 +152,51 @@ def main() -> None:
                 if up:
                     rules[up][l["uid"]] = l
 
-    def delegation_targets(uid: str, who: str) -> list[dict]:
-        if who in DELEG_TO_SUFFIX:
-            return [s for s in subordinates.get(uid, []) if s["title"].endswith(DELEG_TO_SUFFIX[who])]
-        own = list(rules.get(uid, {}).values())
-        same_kind = [s for s in own if s["kind"] == who]
-        if who.endswith(("부령", "총리령")):
-            return same_kind or own  # ministries are renamed, so the kind need not match
-        return same_kind  # 조례/정관/고시 and other 규칙 are not filled by the 시행규칙
-
     # 모든 단위 uid (참조 대상 존재 확인)
     all_units: set[str] = set(by_uid)
+    purpose: dict[str, str] = defaultdict(str)          # text of 제1조
+    ministries: dict[str, set] = defaultdict(set)       # ministry ordinances a law names
     for line in log.lines(out / "units.jsonl", "단위 읽기"):
-        all_units.add(json.loads(line)["uid"])
+        u = json.loads(line)
+        all_units.add(u["uid"])
+        parts = u["uid"].split(".")
+        if len(parts) > 1 and parts[1] == "A1":
+            purpose[parts[0]] += " " + (u.get("text") or "")
+        ministries[parts[0]].update(RE_MINISTRY.findall(u.get("text") or ""))
+
+    # a statute not titled 시행령/시행규칙 (court and assembly rules, 직제 …) says in 제1조 whose delegation it fills
+    implementers: dict[str, list[dict]] = defaultdict(list)
+    for uid, text in purpose.items():
+        if "위임" not in text or uid not in by_uid or by_uid[uid]["title"].endswith(("시행령", "시행규칙")):
+            continue
+        for name in dict.fromkeys(re.findall(r"「([^」]+)」", text)):
+            up = name_index.get(normalize_title(name))
+            if up and law_uid(up) != uid:
+                implementers[law_uid(up)].append(by_uid[uid])
+
+    def delegation_targets(uid: str, who: str) -> tuple[list[dict], bool]:
+        """(candidate subordinate laws, whether a single one can be taken as the target)."""
+        filling = [s for s in implementers.get(uid, []) if s["kind"] == who]
+        if who in DELEG_TO_SUFFIX:
+            named = [s for s in subordinates.get(uid, []) if s["title"].endswith(DELEG_TO_SUFFIX[who])]
+            return named or filling, True
+        own = list(rules.get(uid, {}).values())
+        same_kind = [s for s in own if s["kind"] == who]
+        if same_kind:
+            return same_kind, True
+        if filling:
+            # a ministry has several rules besides a 시행규칙, so one naming the law need not be the target
+            return filling, not who.endswith(("부령", "총리령"))
+        if not who.endswith(("부령", "총리령")):
+            return [], True  # 조례/정관/고시 and other 규칙 are not filled by the 시행규칙
+        # ministries are renamed, so the kind need not match; a law that names both ministries means two
+        return own, not any(s["kind"] in ministries[uid] for s in own)
 
     edges_f = (out / "edges.jsonl").open("w", encoding="utf-8")
     terms_f = (out / "terms.jsonl").open("w", encoding="utf-8")
     uses_f = (out / "term_uses.jsonl").open("w", encoding="utf-8")
     (out / "article_order").mkdir(exist_ok=True)
+    fills_f = (out / "delegation_fills.jsonl").open("w", encoding="utf-8")
 
     stats = Counter()
     law_edge_count: Counter = Counter()
@@ -177,11 +214,29 @@ def main() -> None:
         art_uids: list[str] = []
         unit_texts: list[tuple[str, str, str]] = []  # (uid, article_uid, text)
 
+        live_articles = [(a["num"], a["branch"]) for a in doc["articles"]]
+        aliases: dict[str, str] = {}   # short names declared so far in this law
+
+        def declare(text: str, table: dict, scoped: bool) -> None:
+            for short, full, local in declared_names(text):
+                if local != scoped:
+                    continue
+                known = name_index.get(normalize_title(full))
+                if not known:
+                    continue
+                table.setdefault(short, known)
+                if len(short) > 1:  # "약칭 시행령 제N조"
+                    for suffix in ("시행령", "시행규칙"):
+                        sub_id = name_index.get(normalize_title(f"{full} {suffix}"))
+                        if sub_id:
+                            table.setdefault(f"{short} {suffix}", sub_id)
+
         for art in doc["articles"]:
             if art["deleted"]:
                 continue
             art_uid = make_uid(law_id, [("article", art["num"], art["branch"])])
             art_uids.append(art_uid)
+            article_aliases: dict[str, str] = {}
             for node, parts, para, item in walk(law_id, art):
                 uid = make_uid(law_id, parts)
                 text = node["text"]
@@ -189,7 +244,10 @@ def main() -> None:
                     unit_texts.append((uid, art_uid, text))
                 else:
                     unit_texts.append((uid, art_uid, text))
-                ctx = Ctx(law_id=law_id,
+                if "이하" in text:
+                    declare(text, aliases, scoped=False)
+                    declare(text, article_aliases, scoped=True)
+                ctx = Ctx(aliases={**aliases, **article_aliases}, articles=live_articles, law_id=law_id,
                           parent_law_id=parent["law_id"] if parent else None,
                           root_law_id=root["law_id"] if root else (parent["law_id"] if parent else None),
                           article=(art["num"], art["branch"]), paragraph=para, item=item, is_rule=is_rule)
@@ -220,9 +278,19 @@ def main() -> None:
                                     art_deps[art_uid].add(dst_art)
                     elif r.kind == "delegation":
                         who = r.extra["to"]
-                        cand = delegation_targets(l["uid"], who)
-                        e.update(to=who, dst_law=cand[0]["uid"] if len(cand) == 1 else None,
-                                 candidates=[c["uid"] for c in cand] if len(cand) > 1 else None)
+                        # a decree quoting "대통령령으로 정하는" fills that delegation; it delegates nothing. A rule
+                        # issued by several ministries carries one of their kinds, so any 부령 counts for any other
+                        ordinance = ("부령", "총리령")
+                        own = who == l["kind"] or (who.endswith(ordinance) and l["kind"].endswith(ordinance))
+                        if r.extra["mentions"] or (r.extra["restates"] and own):
+                            fills_f.write(json.dumps({"src": uid, "surface": r.surface, "to": who},
+                                                     ensure_ascii=False) + "\n")
+                            stats["delegation_quoted"] += 1
+                            continue
+                        cand, sure = delegation_targets(l["uid"], who)
+                        one = len(cand) == 1 and sure
+                        e.update(to=who, dst_law=cand[0]["uid"] if one else None,
+                                 candidates=None if one or not cand else [c["uid"] for c in cand])
                         stats["delegation"] += 1
                     elif r.kind == "attachment":
                         e.update(dst_law=l["uid"], **r.extra)
@@ -287,7 +355,7 @@ def main() -> None:
              "cycles": [c for c in order if len(c) > 1]}, ensure_ascii=False), encoding="utf-8")
         stats["laws"] += 1
 
-    edges_f.close(); terms_f.close(); uses_f.close()
+    edges_f.close(); terms_f.close(); uses_f.close(); fills_f.close()
 
     with (out / "law_nodes.csv").open("w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)

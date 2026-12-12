@@ -89,6 +89,13 @@ class Network:
         self.edges: dict[tuple, dict] = {}
         self.by_title: dict[str, str] = {}
         self.by_mst: dict[str, str] = {}
+        self.mst_of: dict[str, int] = {}                 # the newest MST seen of a law
+        self.titled: dict[str, set] = defaultdict(set)   # title -> every law id of that title
+
+    def version(self, uid: str, mst) -> None:
+        if str(mst).isdigit():
+            self.by_mst[str(mst)] = uid
+            self.mst_of[uid] = max(int(mst), self.mst_of.get(uid, 0))
 
     def node(self, nid: str, kind: str, name: str = "", **more) -> str:
         n = self.nodes.setdefault(nid, {"id": nid, "kind": kind, "name": "", "in_list": False})
@@ -102,7 +109,12 @@ class Network:
         return self.node(f"{kind}:{lawgo.norm_title(name)}", kind, name)
 
     def law_by_name(self, name: str, serial: str = "") -> str:
-        uid = self.by_mst.get(serial) or self.by_title.get(lawgo.norm_title(name))
+        """By the serial number (MST) the answer gives, else by title; of laws sharing a title, the newest."""
+        uid = self.by_mst.get(serial)
+        if not uid:
+            title = lawgo.norm_title(name)
+            same = self.titled.get(title)
+            uid = max(sorted(same), key=lambda u: self.mst_of.get(u, 0)) if same else self.by_title.get(title)
         return uid or self.named("law_unresolved", name)
 
     def edge(self, src: str, dst: str, kind: str, source: str, src_article: str = "", dst_article: str = "",
@@ -127,7 +139,8 @@ def law_list(net: Network, cache: Path) -> None:
         for uid, n in net.nodes.items():
             if n.get(field):
                 net.by_title[lawgo.norm_title(n[field])] = uid
-    net.by_mst = {n["mst"]: uid for uid, n in net.nodes.items() if n.get("mst")}
+    for uid, n in net.nodes.items():
+        net.version(uid, n.get("mst", ""))
 
 
 def response_names(net: Network, cache: Path) -> None:
@@ -135,11 +148,13 @@ def response_names(net: Network, cache: Path) -> None:
     for target in ("lsDelegated", "lsStmd", "lsRlt"):
         for uid, files in law_files(cache, target).items():
             net.node(uid, "law")
+            net.version(uid, RE_FILE.fullmatch(files[0].name)[2])
             for d in (d for f in files for d in lawgo.dicts(read(f))):
                 for idk, namek in (("법령ID", "법령명"), ("관련법령ID", "관련법령명"), ("기준법령ID", "기준법령명")):
                     if d.get(idk) and d.get(namek):
                         nid = net.node(law_id(d[idk]), "law", str(d[namek]))
                         net.by_title.setdefault(lawgo.norm_title(str(d[namek])), nid)
+                        net.titled[lawgo.norm_title(str(d[namek]))].add(nid)
 
 
 def from_delegated(net: Network, uid: str, doc: dict) -> None:
@@ -450,10 +465,15 @@ def positions(edges: list[dict]) -> dict:
     return {k: [list(x) for x in sorted(v)] for k, v in out.items()}
 
 
+# every delegation edge is in exactly one of these
+TARGET_ROWS = ("same_unit", "same_article", "no_target_article", "no_target_law", "not_compared_no_api_answer",
+               "not_compared_ordinance", "not_compared_rule", "not_compared_articles_of_association")
+
+
 def graph_targets(edges: list[dict], graph: Path, covered: dict) -> tuple[list[dict], Counter]:
-    """The graph's delegations to a law (they name no target article) and the articles the API gives for them:
-    at the same unit, else from elsewhere in the same source article. Only laws with a cached lsDelegated or
-    delegation table are counted."""
+    """The graph's delegation edges, each counted in exactly one of TARGET_ROWS. Those to a law (they name no
+    target article) are compared with the articles the API gives: at the same unit, else from elsewhere in the
+    same source article; only for source laws with a cached lsDelegated or delegation table."""
     by_unit, by_article = defaultdict(set), defaultdict(set)
     for e in edges:
         if e["type"] == "delegation" and e["dst_article"] and RE_LAW.fullmatch(e["dst"]):
@@ -463,16 +483,22 @@ def graph_targets(edges: list[dict], graph: Path, covered: dict) -> tuple[list[d
     have = set(covered.get("lsDelegated", ())) | set(covered.get("thdCmpDeleg", ()))
     rows, count = [], Counter()
     for e in lawgo.jsonl(graph / "edges.jsonl"):
-        if e["kind"] != "delegation" or e.get("to") == "정관" or lawgo.delegation_class(e.get("to", "")) != "law":
+        if e["kind"] != "delegation":
             continue
         count["graph_delegations"] += 1
+        cls = lawgo.delegation_class(e.get("to", ""))
+        if e.get("to") == "정관" or cls != "law":
+            count["not_compared_articles_of_association" if e.get("to") == "정관" else
+                  f"not_compared_{cls}"] += 1
+            continue
         src = e["src"].split(".")[0]
         if src not in have:
+            count["not_compared_no_api_answer"] += 1
             continue
-        count["in_covered_laws"] += 1
         targets = [e["dst_law"]] if e.get("dst_law") else e.get("candidates") or []
         if not targets:
             count["no_target_law"] += 1
+            continue
         found = {t: by_unit[e["src"], t] for t in targets if (e["src"], t) in by_unit}
         match = "unit"
         if not found:
@@ -484,9 +510,9 @@ def graph_targets(edges: list[dict], graph: Path, covered: dict) -> tuple[list[d
             continue
         count[f"same_{match}"] += 1
         if not e.get("dst_law"):
-            count["candidates_narrowed"] += 1
+            count["of_which_candidates_narrowed"] += 1
         if len(found) == 1 and len(next(iter(found.values()))) == 1:
-            count[f"same_{match}_single_article"] += 1
+            count[f"of_which_same_{match}_single_article"] += 1
         rows.append({"src": e["src"], "match": match, "targets": {t: sorted(v) for t, v in sorted(found.items())}})
     return rows, count
 
@@ -537,13 +563,18 @@ def reconcile(network: Path, graph: Path, units: Path, run_root: Path, sample: i
         out += [f"| {r} | {by_relation[r, 'both']} | {by_relation[r, 'api_only']} |"
                 for r in sorted({r for r, _ in by_relation})]
     out += ["", "## Target articles for the graph's delegations", "",
-            "02 delegation edges to a law (decree, rule) name no target article. same_unit: the API links that",
-            "very unit to articles of the law; same_article: only elsewhere in the source article. no_target_law (the",
-            "graph has no law to match) is part of no_target_article.", "",
-            "| count | edges |", "|---|---|"]
-    out += [f"| {k} | {targets[k]} |" for k in (
-        "graph_delegations", "in_covered_laws", "same_unit", "same_unit_single_article", "same_article",
-        "same_article_single_article", "no_target_article", "no_target_law", "candidates_narrowed")]
+            "02 delegation edges name no target article. Every edge is in exactly one row. same_unit: the API links",
+            "that very unit to articles of the edge's law; same_article: only elsewhere in the source article;",
+            "no_target_article: the API gives none; no_target_law: the graph has no law to match. Rows",
+            "not_compared_* were never compared: the source law has no cached answer, or the edge is to an ordinance,",
+            "to notices or other rules, or to articles of association. So the figures say nothing about those, and a",
+            "confirmed row confirms the law, not that the delegation wording was read rightly.", "",
+            "| row | edges |", "|---|---|"]
+    out += [f"| {k} | {targets[k]} |" for k in TARGET_ROWS]
+    out += [f"| total | {targets['graph_delegations']} |", ""]
+    out += [f"{k}: {targets[k]}." for k in ("of_which_same_unit_single_article",
+                                            "of_which_same_article_single_article",
+                                            "of_which_candidates_narrowed")]
     if ordinance:
         out += ["", f"ordinance_link edges (not compared, 02 has no ordinance side): {ordinance}"]
     out += ["", "Covered laws: " + ", ".join(f"{t} {len(v)}" for t, v in covered.items()), "", "## Sample", ""]
