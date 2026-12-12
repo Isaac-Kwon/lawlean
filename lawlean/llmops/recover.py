@@ -37,7 +37,7 @@ UID = re.compile(r"\b([A-Z]\d+)\.(A\d+(?:_\d+)?)")
 SHORT = re.compile(r"^(A\d+(?:_\d+)?)")
 REPLAY_MAX = 5000       # replay (re-validation, to predict retry lists) only for runs with at most this many answers:
                         # its prediction must match every anchor, which a large run does not
-RETRIES = 2             # 13_sym_run --retries default
+RETRIES = 2             # 13_sym_run --retries default; a run with later rounds used at least that many (assign)
 REQUEST_ERRORS = ("errored", "expired", "canceled")
 
 
@@ -411,6 +411,7 @@ class Replay:
         lambda: {"vocab": [], "norms": [], "sanctions": [], "deemings": []}))
     arts: dict = field(default_factory=dict)
     carries: dict = field(default_factory=dict)
+    retries: int = RETRIES
 
     def article(self, key: str):
         law = key.split(".")[0]
@@ -432,10 +433,10 @@ class Replay:
                     self.carries[it.key] = self.carries.get(it.key, 0) + 1
                     if self.carries[it.key] <= 2:
                         nxt.add(it.key)
-                elif it.rnd < RETRIES and not it.error.startswith("refusal"):
+                elif it.rnd < self.retries and not it.error.startswith("refusal"):
                     nxt.add(it.key)
                 continue
-            if not self._judge(it, snap) and it.rnd < RETRIES:
+            if not self._judge(it, snap) and it.rnd < self.retries:
                 nxt.add(it.key)
         return sorted(nxt, key=order.__getitem__)
 
@@ -492,6 +493,7 @@ def assign(batches: dict[str, list[Item]], configs: list[Config], plans: dict, m
         last = max((it.rnd for it in done if not it.key), default=0)
         if not last or len(done) > REPLAY_MAX:
             continue
+        r.retries = max(RETRIES, max(it.rnd for it in done))
         for rnd in range(1, last + 1):
             nxt = r.round([it for it in done if it.rnd == rnd - 1], orders[c.name])
             for g in groups:
