@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/lawlean-logo-dark.svg">
+    <img src="docs/brand/lawlean-logo.svg" alt="Lawlean" width="280">
+  </picture>
+</p>
+
 # Lawlean — formalizing Korean statutes in Lean 4 / 한국 법령 → Lean 4 형식화
 
 <!-- dataset not uploaded yet; re-enable when published: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25047670.svg)](https://doi.org/10.5281/zenodo.25047670) -->
