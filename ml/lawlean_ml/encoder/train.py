@@ -221,7 +221,7 @@ def main(argv=None) -> None:
         scores[split] = metrics.score(data[split], preds)
         write_jsonl(a.out / f"pred_{split}.jsonl",
                     [{"article": r["article"], **p, "kinds": sorted(p["kinds"])} for r, p in zip(data[split], preds)])
-    scores["gold_llm_baselines"] = {p.parent.name: metrics.score(data["gold"], metrics.llm_predictions(p, data["gold"]))
+    scores["gold_llm_baselines"] = {f"{p.parent.name}/{p.stem}": metrics.score(data["gold"], metrics.llm_predictions(p, data["gold"]))
                                     for p in a.baseline}
     (a.out / "scores.json").write_text(json.dumps(scores, ensure_ascii=False, indent=1), encoding="utf-8")
 

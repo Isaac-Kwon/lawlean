@@ -4,6 +4,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from ..bridge import repo  # noqa: F401  (puts lawlean on the path)
+from lawlean.llm.categories import convert_v1  # noqa: E402
 from . import labels
 
 
@@ -58,7 +60,9 @@ def score(rows: list[dict], preds: list[dict]) -> dict:
 
 
 def llm_predictions(path: Path, rows: list[dict]) -> list[dict]:
-    """Predictions of a stored LLM classify run (lawlean gold/baselines/*/classify.jsonl)."""
+    """Predictions of a stored LLM run: lawlean gold/baselines/*/classify.jsonl or ir.jsonl.
+
+    Categories of the older taxonomy are mapped with lawlean's convert_v1, which is approximate."""
     by_key = {}
     with path.open(encoding="utf-8") as fh:
         for line in fh:
@@ -70,6 +74,11 @@ def llm_predictions(path: Path, rows: list[dict]) -> list[dict]:
         if not res:
             out.append({})
             continue
-        kinds = labels.classify_answer_kinds(res)
-        out.append({"category": res.get("category"), "kinds": kinds, "needs_sym": labels.needs_sym(kinds)})
+        kinds = labels.classify_answer_kinds(res) if "unit_kinds" in res else labels.kinds_of_answer(res)
+        pred = {"kinds": kinds, "needs_sym": labels.needs_sym(kinds)}
+        category = res.get("category")
+        if category:
+            pred["category"] = category if category in labels.CATEGORIES and category != "principle" else \
+                convert_v1(category, row.get("title", ""))
+        out.append(pred)
     return out

@@ -57,3 +57,13 @@ def test_batches_respect_size_and_token_budget():
     plan = batches(ids, 3, 1000)
     assert sorted(i for b in plan for i in b) == list(range(6))
     assert all(len(b) <= 3 and max(len(ids[i]) for i in b) * len(b) <= 1000 for b in plan)
+
+
+def test_llm_predictions_reads_classify_and_ir_answers(tmp_path):
+    p = tmp_path / "base.jsonl"
+    data.write_jsonl(p, [{"key": "a", "result": {"category": "power", "unit_kinds": [{"unit": "a", "kind": "power"}]}},
+                         {"key": "b", "result": {"category": "purpose", "norms": [{"kind": "declaration"}]}}])
+    got = metrics.llm_predictions(p, [{"article": "a", "title": "예제"}, {"article": "b"}, {"article": "c"}])
+    assert got[0] == {"kinds": {"power"}, "needs_sym": True, "category": "substantive"}
+    assert got[1] == {"kinds": {"declaration"}, "needs_sym": False, "category": "purpose"}
+    assert got[2] == {}
