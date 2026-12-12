@@ -41,6 +41,7 @@ _spec.loader.exec_module(batch)  # type: ignore[union-attr]
 OBJ_CLASSES = ("personal_data", "record", "body", "proceeding", "money", "measure", "right", "rule", "act")
 TGT_CLASSES = OBJ_CLASSES + ("person",)
 SKIP_KINDS = {"delegation", "sanction", "deeming", "definition", "mutatis"}
+EXAMPLE_PREFIX = "예제_"      # every invented name of prompts/task_sym.md starts with it: no statute uses it
 
 
 def lexicon_text(vocab: list[dict]) -> str:
@@ -57,6 +58,8 @@ def check(ans: dict, art_uid: str, slots: list[dict], vocab: list[dict], law: st
           require_axes: bool = True) -> tuple[dict, list[str]]:
     """Merge one article answer into a sym doc and run the emitter. Returns (doc, errors)."""
     errs: list[str] = []
+    if EXAMPLE_PREFIX in json.dumps(ans, ensure_ascii=False):
+        errs.append(f"'{EXAMPLE_PREFIX}' 로 시작하는 이름은 지시문의 형식 예시다 — 조문에 나오는 말로 바꿀 것")
     short = art_uid.split(".", 1)[1]
     known = {v["name"] for v in vocab} | set(CORE_ROLES)
     new_vocab = []
