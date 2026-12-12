@@ -156,3 +156,14 @@ def test_resume_with_other_plan_flags_is_refused(sym):
     with pytest.raises(SystemExit) as e:
         sym(FakeClaude(), "--kinds", "시행령")
     assert "plan" in str(e.value.code)
+
+
+def test_latest_run_skips_compare_copies(tmp_path):
+    for name in ("real", "real__cmp"):
+        d = tmp_path / "sym_run" / name
+        d.mkdir(parents=True)
+        (d / "plan.tsv").write_text("article\tlaw\tgroup\n", encoding="utf-8")
+        (d / "answers.jsonl").write_text("", encoding="utf-8")
+    import os
+    os.utime(tmp_path / "sym_run" / "real" / "answers.jsonl", (1, 1))
+    assert runlog.sym_run_dir(tmp_path, "latest").name == "real"
