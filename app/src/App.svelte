@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { untrack } from "svelte";
+  import { DataSourceError } from "./data/contract";
   import { createSource } from "./data/source";
   import { i18n, setLang, t } from "./lib/i18n.svelte";
   import { router } from "./lib/router.svelte";
@@ -9,11 +11,28 @@
   import JobsView from "./views/JobsView.svelte";
   import StatsView from "./views/StatsView.svelte";
   import LawView from "./views/LawView.svelte";
+  import NoData from "./views/NoData.svelte";
   import PrecedentsView from "./views/PrecedentsView.svelte";
   import WordsView from "./views/WordsView.svelte";
 
   const source = createSource();
   let theme: Theme = $state(savedTheme());
+
+  // Whether there is an export tree to read. Asked again on navigation until there is one, so data that appears
+  // later is picked up. Other failures are left to the views, which show them.
+  let hasData: boolean | null = $state(null);
+  async function checkData(): Promise<void> {
+    try {
+      await source.info();
+      hasData = true;
+    } catch (e) {
+      hasData = !(e instanceof DataSourceError && e.code === "not_found");
+    }
+  }
+  $effect(() => {
+    void router.route;
+    if (untrack(() => hasData) !== true) void checkData();
+  });
 </script>
 
 <header>
@@ -43,7 +62,15 @@
 </header>
 
 <main>
-  {#if router.route.view === "law"}
+  {#if router.route.view === "precedents"}
+    <PrecedentsView id={router.route.id} />
+  {:else if router.route.view === "jobs" && source.canRun}
+    <JobsView control={source.run} />
+  {:else if hasData === null}
+    <p class="muted page" role="status">{t("Loading…")}</p>
+  {:else if !hasData}
+    <NoData desktop={source.canRun} onretry={checkData} />
+  {:else if router.route.view === "law"}
     <LawView {source} law={router.route.law} />
   {:else if router.route.view === "unit"}
     <ArticleView {source} uid={router.route.uid} />
@@ -51,12 +78,8 @@
     <WordsView {source} word={router.route.word} />
   {:else if router.route.view === "stats"}
     <StatsView {source} />
-  {:else if router.route.view === "precedents"}
-    <PrecedentsView id={router.route.id} />
   {:else if router.route.view === "analysis"}
     <AnalysisView {source} arg={router.route.arg} />
-  {:else if router.route.view === "jobs" && source.canRun}
-    <JobsView control={source.run} />
   {:else}
     <Home {source} />
   {/if}

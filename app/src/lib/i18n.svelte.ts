@@ -1,6 +1,10 @@
 // UI strings: English is the source, Korean is optional. Statute text is never translated.
 const ko: Record<string, string> = {
   "Laws": "법령",
+  "No data yet": "아직 데이터가 없습니다",
+  "The workspace has no analysis results. Run 01_enumerate and 02_build_graph under Jobs and adopt the runs.": "작업 공간에 분석 결과가 없습니다. 작업 화면에서 01_enumerate와 02_build_graph를 실행한 뒤 결과를 채택해 주세요.",
+  "The analysis data has not been published yet. It will appear here once it is.": "분석 데이터가 아직 공개되지 않았습니다. 공개되면 이 화면에 표시됩니다.",
+  "Check again": "다시 확인",
   "Analysis": "분석",
   "These lists are review candidates, not established errors.": "아래 목록은 검토 후보이며 오류로 확정된 것이 아닙니다.",
   "Closure": "연결 탐색",
