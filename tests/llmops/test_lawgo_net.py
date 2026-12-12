@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from lawlean.llmops import lawgo  # noqa: E402
+from lawlean.llmops import lawgo, lawgo_net  # noqa: E402
 
 KEY = "secret-oc"
 
@@ -29,7 +29,7 @@ def answer(url: str) -> dict:
         return {"lsDelegated": {"법령": {"법령ID": "1", "법령명": "시험법", "위임조문정보": [
             {"조정보": {"조문번호": "2"}, "위임정보": [
                 {"위임구분": "시행령", "위임법령일련번호": "12", "위임법령제목": "시험법 시행령",
-                 "위임법령조문정보": [{"위임법령조문번호": "3"}]},
+                 "위임법령조문정보": [{"위임법령조문번호": "3", "조항호목": "제2조제1항", "링크텍스트": "대통령령"}]},
                 {"위임구분": "인용법령", "위임법령제목": "다른 법률", "위임법령조문번호": "7"}]}]}}}
     if target == "thdCmp" and mst == "11" and q["knd"] == "2":
         return {"ThdCmp": {"기본정보": {"법령ID": "1", "시행령ID": "2", "시행령명": "시험법 시행령"},
@@ -138,6 +138,13 @@ def test_network_and_reconcile(tmp_path, capsys):
         ("delegation", "article_pair", "api_only"): 1,
         ("hierarchy", "law", "both"): 1, ("related", "law", "both"): 1, ("related", "law", "graph_only"): 1,
     }
+    assert counts["target_articles"] == {"graph_delegations": 1, "in_covered_laws": 1, "same_unit": 1,
+                                         "same_unit_single_article": 1}
+    filled = list(lawgo.jsonl(rd / "target_articles.jsonl"))
+    assert filled == [{"src": "L000001.A2.P1", "match": "unit", "targets": {"L000002": ["3"]}}]
+    diff = list(lawgo.jsonl(rd / "edges_diff.jsonl"))
+    pair = next(r for r in diff if r["type"] == "delegation" and r["level"] == "article_pair")
+    assert pair["api_positions"] == [["L000001.A2.P1", "대통령령"]]
     report = (rd / "report.md").read_text(encoding="utf-8")
     assert "review candidates" in report and "다른 법" in report
 
@@ -172,3 +179,10 @@ def test_short_words_name_the_parent_and_table_links_are_no_articles():
             {"링크텍스트": "「나법」", "라인텍스트": "「나법」", "위임법령조문번호": "0"}]}}]}}
     got = {(x["title"], x["target_article"]) for x in lawgo.delegated_links(doc)}
     assert got == {("가법", "5"), ("나법", "")}
+
+
+def test_position_becomes_a_unit_id():
+    assert lawgo_net.unit_id("L011357", "제2조의2제3항제1호의2다목") == "L011357.A2_2.P3.I1_2.S3"
+    assert lawgo_net.unit_id("L011357", "제2조제1호") == "L011357.A2.I1"
+    assert lawgo_net.unit_id("L011357", "제6조제2항제3호거목") == "L011357.A6.P2.I3"
+    assert lawgo_net.unit_id("L011357", "") == ""
