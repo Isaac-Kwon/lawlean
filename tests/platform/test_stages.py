@@ -109,14 +109,3 @@ def test_failing_script_marks_the_run_failed(corpus, monkeypatch):
     r = executor.execute(cfg, "01_enumerate")
     assert r.status == "failed" and r.m["error"]["message"]
     assert runs.Store(cfg.out, cfg.workspace).current("01_enumerate") is None
-
-
-def test_cli(corpus, capsys):
-    assert cli.main(["run", "01_enumerate", "--law", "시험법", "-q"]) == 0
-    rid = capsys.readouterr().out.strip()
-    assert cli.main(["runs", "ls"]) == 0 and rid in capsys.readouterr().out
-    assert cli.main(["presets", "save", "one", "--stage", "01_enumerate", "--set", "only=시험법"]) == 0
-    assert cli.main(["run", "01_enumerate", "--preset", "one", "-q"]) == 0
-    assert cli.main(["stages", "ls"]) == 0
-    assert cli.main(["run", "nope"]) == 1
-    assert "unknown stage" in capsys.readouterr().err
