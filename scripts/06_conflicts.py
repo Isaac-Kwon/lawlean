@@ -27,12 +27,34 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from lawlean.export import textref  # noqa: E402
 from lawlean.platform import log  # noqa: E402
 from lawlean.quality import dates  # noqa: E402
 
 TIER = {"헌법": 0, "법률": 1, "대통령령": 2, "총리령": 3, "부령": 3, "대법원규칙": 3, "국회규칙": 3,
         "헌법재판소규칙": 3, "중앙선거관리위원회규칙": 3, "감사원규칙": 3}
 RE_SPECIAL_DEFER = re.compile(r"다른\s*법률에\s*특별한\s*규정이\s*있는\s*경우를?\s*제외하고(?:는)?|다른\s*법률에\s*특별한\s*규정이\s*없으면")
+
+# what may stand between a cited provision and "…에도 불구하고" besides further citations
+RE_OVERRIDE_JOIN = re.compile(r"\s*(?:,|ㆍ|및|또는|와|과|부터|까지|내지|의\s*(?:각\s*)?규정|각\s*호|본문|단서|전단|후단|\([^()]*\))")
+RE_OVERRIDE = re.compile(r"\s*에(?:도)?\s*불구하고")
+
+
+def overridden(text: str, edges: list[dict]) -> list[dict]:
+    """The reference edges of one unit whose citation is what "…에도 불구하고" sets aside."""
+    spans = textref.spans(text, edges)
+    cited = {sp[0]: sp[1] for sp in spans if sp}
+    out = []
+    for e, sp in zip(edges, spans):
+        at = sp[1] if sp else None
+        while at is not None:
+            if RE_OVERRIDE.match(text, at):
+                out.append(e)
+                break
+            rest = at + len(text[at:]) - len(text[at:].lstrip())
+            join = RE_OVERRIDE_JOIN.match(text, at)
+            at = cited.get(rest) or (join.end() if join else None)
+    return out
 
 
 def tier_of(law: dict) -> int:
@@ -99,20 +121,23 @@ def collect(args) -> None:
                 k = art_of(d.split("@")[0] + ("." + d.split(".", 1)[1] if "@" in d and "." in d else ""))
                 if k in want and len(cites[k]) < 20:
                     cites[k].append(e["src"])
-    # overrides ("…에도 불구하고") from the reference graph
-    overrides: set[tuple[str, str]] = set()
+    # overrides ("…에도 불구하고"): the edges carry no unit text, so read it from the units
+    refs: dict[str, list[dict]] = defaultdict(list)
     for line in log.lines(out / "edges.jsonl", "불구하고 참조"):
-        if "불구하고" not in line:
-            continue
         e = json.loads(line)
-        if e.get("dst"):
-            overrides.add((art_of(e["src"]), art_of(e["dst"])))
+        if e["kind"] == "ref" and art_of(e["src"]) in want:
+            refs[e["src"]].append(e)
     texts: dict[str, str] = {}
+    overrides: set[tuple[str, str]] = set()
     for line in log.lines(out / "units.jsonl", "조문 본문"):
         uid = line[9:line.index('"', 9)]
+        if uid not in want and uid not in refs:
+            continue
+        text = json.loads(line).get("text") or ""
         if uid in want:
-            texts[uid] = json.loads(line).get("text") or ""
-
+            texts[uid] = text
+        if uid in refs and "불구하고" in text:
+            overrides.update((art_of(uid), art_of(e["dst"])) for e in overridden(text, refs[uid]) if e.get("dst"))
     stats = Counter()
     od = out / "conflicts"
     od.mkdir(exist_ok=True)
