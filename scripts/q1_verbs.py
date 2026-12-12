@@ -3,7 +3,7 @@
 
   python scripts/q1_verbs.py --out <rule-run out dir> [--top 200] [--workers N]
 
-Counts the predicates the way stage 09 does (lawlean/decompose.py over every statute unit), but keeps up to 3
+Counts the predicates the way stage 09 does (lawlean/nlp/decompose.py over every statute unit), but keeps up to 3
 example units from different laws per verb. Frequencies and the run manifest go to out/runs/<id>-q1-verbs-*/.
 """
 from __future__ import annotations
@@ -20,12 +20,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from lawlean import log  # noqa: E402
-from lawlean.decompose import decompose  # noqa: E402
+from lawlean.platform import log  # noqa: E402
+from lawlean.nlp.decompose import decompose  # noqa: E402
 from lawlean.quality import verbs  # noqa: E402
 from lawlean.quality.runio import Run, workspace  # noqa: E402
 from lawlean.quality.units import own_texts  # noqa: E402
-from lawlean.slots import sentences  # noqa: E402
+from lawlean.corpus.slots import sentences  # noqa: E402
 
 RE_LEMMA = re.compile(r"^[가-힣ㆍ· ]+다$")
 

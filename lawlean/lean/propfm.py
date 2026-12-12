@@ -15,7 +15,7 @@ Skeleton = nested tuples: ("tt",) ("ff",) ("atom", i) ("neg", a) ("and", a, b) (
 """
 from __future__ import annotations
 
-from lawlean.symir import Parser
+from lawlean.lean.symir import Parser
 
 MAX_WIDTH = 16          # Lean Fm.maxWidth
 TT, FF = ("tt",), ("ff",)

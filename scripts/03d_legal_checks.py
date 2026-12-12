@@ -10,7 +10,7 @@ Usage: python scripts/03d_legal_checks.py --out out --repo data/legalize-kr   (I
   mutatis.jsonl          준용: 어느 조문을 어떤 범위에, 어떤 치환("A"는 "B"로)으로 가져오는가 → Lean Mutatis
   deeming.jsonl          간주(본다, 반증 불가) / 추정(추정한다, 반증 가능) → Lean Deeming / Presumption
   transitional.jsonl     부칙 경과규정 ("종전의 규정에 따른다") → Lean Transitional
-  periods.jsonl          기간 표현 (N일 이내, 지체 없이 …) → Lean Period / OT.timely, lawlean.legal.deadline() 으로 말일 계산
+  periods.jsonl          기간 표현 (N일 이내, 지체 없이 …) → Lean Period / OT.timely, lawlean.graph.legal.deadline() 으로 말일 계산
   cc_decisions.jsonl     조문에 붙은 위헌·헌법불합치 표시 (+ OUT/ccourt.jsonl 외부 결정례가 있으면 병합) → Lean CCDecision
   term_scope_conflicts.csv  같은 용어·다른 정의가 서로 인용하는 법령(법-시행령 등) 사이에 있을 때만 (실제 충돌 후보)
   ultra_vires.csv        시행령·시행규칙이 "법 제N조에 따라 …령으로 정하는"이라 하는데 그 조문에 위임 문구가 없음
@@ -29,7 +29,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from lawlean import legal, log  # noqa: E402
+from lawlean.graph import legal  # noqa: E402
+from lawlean.platform import log  # noqa: E402
 
 
 def art_of(uid: str) -> str:

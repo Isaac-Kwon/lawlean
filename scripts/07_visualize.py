@@ -211,7 +211,7 @@ def laws_graph(args) -> str:
               "tip": f"{laws[s]['title']} → {laws[t]['title']} ({EDGE_STYLE.get(k, {'label': k})['label']} ×{n})"} for (s, t, k), n in top]
     data = json.dumps({"nodes": nodes, "edges": edges}, ensure_ascii=False)
     # citation ranking + giant SCC: written as files beside the HTML (not drawn in the network; too many nodes)
-    from lawlean.citations import report
+    from lawlean.graph.citations import report
     cdir = (args.html.parent / (args.html.stem + "_citations")) if args.html else (out / "citations")
     r = report(out, cdir, top=args.rank_top, with_subordinate=args.with_subordinate, peel=args.peel,
                max_cycle_len=args.max_cycle_len, cycle_cap=args.cycle_cap)

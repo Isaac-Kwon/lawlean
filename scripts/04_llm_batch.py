@@ -51,14 +51,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from lawlean import log  # noqa: E402
-from lawlean import interrupt, runlog  # noqa: E402
-from lawlean.ids import normalize_title  # noqa: E402
-from lawlean import irfmt, slots as slots_mod  # noqa: E402
-from lawlean.categories import CATEGORIES, convert_v1  # noqa: E402
-from lawlean.ollama import Ollama, OllamaError, ctx_bucket, est_tokens, output_reserve  # noqa: E402
-from lawlean.pool import make_client  # noqa: E402
-from lawlean.store import Store, precedent_packet  # noqa: E402
+from lawlean.platform import log  # noqa: E402
+from lawlean.platform import interrupt  # noqa: E402
+from lawlean.llm import runlog  # noqa: E402
+from lawlean.corpus.ids import normalize_title  # noqa: E402
+from lawlean.llm import irfmt  # noqa: E402
+from lawlean.corpus import slots as slots_mod  # noqa: E402
+from lawlean.llm.categories import CATEGORIES, convert_v1  # noqa: E402
+from lawlean.llm.ollama import Ollama, OllamaError, ctx_bucket, est_tokens, output_reserve  # noqa: E402
+from lawlean.llm.pool import make_client  # noqa: E402
+from lawlean.llm.store import Store, precedent_packet  # noqa: E402
 
 PROMPTS = ROOT / "prompts"
 
@@ -124,7 +126,7 @@ def job_schema(task: str, key: str, schema: dict) -> dict:
 
 
 def finish_result(task: str, key: str, result: dict, store) -> dict:
-    """ir answers come back compact; expand to the full IR format (lawlean/irfmt.py)."""
+    """ir answers come back compact; expand to the full IR format (lawlean/llm/irfmt.py)."""
     if task == "ir" and isinstance(result, dict):
         return irfmt.expand(key, result, SLOTS.get(key, []), store.unit_text)
     if task == "classify" and isinstance(result, dict) and result.get("category") not in CATEGORIES:
@@ -297,7 +299,7 @@ def main() -> None:
                 "shard": args.shard, "model": client.model}
     many = len(laws) > 1
     intr = interrupt.install()
-    from lawlean import tui
+    from lawlean.platform import tui
     dash = tui.Null() if args.dry_run else tui.start(f"04 {args.task}", len(laws), client, intr, sub=str(outdir), unit="문서")
     jc = {"ok": 0, "fail": 0}
     for di, law in enumerate(log.track(laws, desc=f"{args.task} 문서", unit="문서") if many and not dash.active else laws):

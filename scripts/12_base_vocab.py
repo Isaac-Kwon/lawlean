@@ -31,7 +31,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from lawlean import log  # noqa: E402
+from lawlean.platform import log  # noqa: E402
 
 VOCAB = ROOT / "vocab" / "base_terms.txt"
 RESOLVED = ROOT / "vocab" / "base_terms.resolved.jsonl"

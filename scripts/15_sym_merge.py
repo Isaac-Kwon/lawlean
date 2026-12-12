@@ -18,7 +18,7 @@ from pathlib import Path
 
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from lawlean import runlog  # noqa: E402
+from lawlean.llm import runlog  # noqa: E402
 
 AX = ("tgt", "tgt_class", "obj", "obj_class")
 

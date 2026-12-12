@@ -23,7 +23,7 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from lawlean.symir import Emitter, Parser, to_lean
+from lawlean.lean.symir import Emitter, Parser, to_lean
 
 from .header import ROOT
 

@@ -2,7 +2,7 @@
 Auth: `ant auth login` (Claude Console sign-in) or ANTHROPIC_API_KEY.
 
 Two ways to run:
-  - synchronous, same interface as lawlean.ollama.Ollama (chat_json/ping/model/...) — for smoke tests
+  - synchronous, same interface as lawlean.llm.ollama.Ollama (chat_json/ping/model/...) — for smoke tests
   - Message Batches (50 % price, results within 24 h): build_params() gives the request body, submit()/poll()/
     results() wrap the batch calls; 13_sym_run.py --batch drives rounds (the default for this backend).
 
@@ -22,8 +22,8 @@ import re
 import time
 from typing import Any
 
-from lawlean import runlog
-from lawlean.ollama import OllamaError
+from lawlean.llm import runlog
+from lawlean.llm.ollama import OllamaError
 
 # $ per million tokens (input, output) — Claude Haiku 5.5, prompts ≤ 100K tokens (×5 above: $0.50 / $2.50)
 PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.0, 10.0), "claude-opus-5-5": (4.0, 20.0)}

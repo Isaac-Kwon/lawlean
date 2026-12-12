@@ -183,7 +183,7 @@ def main():
     a = ap.parse_args()
     if a.sym:
         sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1]))
-        from lawlean.symir import to_lean
+        from lawlean.lean.symir import to_lean
         text, st = to_lean(json.load(open(a.sym, encoding="utf-8")))
         open(a.out, "w", encoding="utf-8").write(text) if a.out else sys.stdout.write(text)
         if a.stats:

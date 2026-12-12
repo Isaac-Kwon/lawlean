@@ -1,4 +1,4 @@
-// Article category v2 (role of the article; lawlean/categories.py, gold/category_v2.md).
+// Article category v2 (role of the article; lawlean/llm/categories.py, gold/category_v2.md).
 // A copy of CAT_V2 / convertV1 / catInfo also lives in viewer/review/index.html (standalone page): keep them in sync.
 // [한국어] category = 조문의 역할. 규범의 성격은 norm 의 kind.
 (function (g) {
@@ -18,11 +18,11 @@
     deleted: ['deleted', '삭제', '#a0aec0'],
     other: ['other', '그 밖', '#a0aec0'],
   };
-  const AMBIG_MARGIN = 0.2, AMBIG_TOP = 0.5; // same as lawlean/irfmt.py
+  const AMBIG_MARGIN = 0.2, AMBIG_TOP = 0.5; // same as lawlean/llm/irfmt.py
   const SUPERVISION = ['자료제출', '자료의 제출', '조사', '검사', '시정', '중지', '명령', '권고', '의견', '평가', '인증', '감독'];
   const SANCTION = ['벌칙', '양벌', '벌금', '징역'];
 
-  // Port of lawlean/categories.py convert_v1 (best-effort v1 → v2).
+  // Port of lawlean/llm/categories.py convert_v1 (best-effort v1 → v2).
   function convertV1(old, title = '') {
     if (CAT_V2[old] && old !== 'principle') return old;
     const t = title || '';
@@ -70,7 +70,7 @@
   }
 
 
-  // ---------- v3 norm-level axes (gold/norm_axes.md; lawlean/categories.py ROLES / TO_CLASSES / OBJ_CLASSES) ----------
+  // ---------- v3 norm-level axes (gold/norm_axes.md; lawlean/llm/categories.py ROLES / TO_CLASSES / OBJ_CLASSES) ----------
   const ROLES = {
     purpose: ['purpose', '목적', '#2b6cb0'], principle: ['principle', '원칙·책무', '#3182ce'], definition: ['definition', '정의', '#2c7a7b'],
     scope: ['scope', '적용범위', '#4a5568'], establishment: ['establishment', '설치', '#553c9a'], composition: ['composition', '구성', '#6b46c1'],

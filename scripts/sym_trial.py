@@ -3,7 +3,7 @@
 """Can a local model write the symbolic IR (sym/SPEC.md)? Trial on a few articles, with parser feedback.
 
 For each article (in order): send prompts/task_sym.md with the lexicon so far (base PIPA lexicon + symbols
-earlier articles added) → parse with lawlean/symir.py → on error, re-ask with the error and the previous answer
+earlier articles added) → parse with lawlean/lean/symir.py → on error, re-ask with the error and the previous answer
 (up to --retries) → keep the accepted answer and add its new symbols to the lexicon. At the end, write
 one Lean file for all accepted articles and a report.
 
@@ -27,12 +27,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from lawlean import log  # noqa: E402
-from lawlean import slots as slots_mod  # noqa: E402
-from lawlean.ollama import Ollama, OllamaError, ctx_bucket, est_tokens  # noqa: E402
-from lawlean.pool import make_client  # noqa: E402
-from lawlean.store import Store  # noqa: E402
-from lawlean.symir import CORE_ROLES, Parser, SymError, to_lean  # noqa: E402
+from lawlean.platform import log  # noqa: E402
+from lawlean.corpus import slots as slots_mod  # noqa: E402
+from lawlean.llm.ollama import Ollama, OllamaError, ctx_bucket, est_tokens  # noqa: E402
+from lawlean.llm.pool import make_client  # noqa: E402
+from lawlean.llm.store import Store  # noqa: E402
+from lawlean.lean.symir import CORE_ROLES, Parser, SymError, to_lean  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("batch", ROOT / "scripts" / "04_llm_batch.py")
 batch = importlib.util.module_from_spec(_spec)

@@ -3,7 +3,7 @@
 법령은 규칙 목록만으로는 다루기 어렵습니다. 서로 충돌하고 메타 규칙으로 해소되며, 시간에 따라 바뀌고, 다른 조문을 준용하고, 간주·추정하고, 한계 안에서 위임하고, 기간을 특유의 방식으로 세고, 헌법재판소가 효력을 없애기도 합니다. 이 페이지는 Lawlean 이 각각을 어떻게 다루는지 설명합니다.
 
 - Lean: `lean/Lawlean/Legal.lean` (초안, 컴파일 전)
-- Python: `lawlean/legal.py`, `scripts/03d_legal_checks.py`, `scripts/03e_temporal.py`, `scripts/06_conflicts.py`, `scripts/01c_ccourt.py`
+- Python: `lawlean/graph/legal.py`, `scripts/03d_legal_checks.py`, `scripts/03e_temporal.py`, `scripts/06_conflicts.py`, `scripts/01c_ccourt.py`
 
 ## 충돌을 찾은 다음 {#conflicts}
 
@@ -58,7 +58,7 @@ flowchart LR
 | 추정 (반증 가능) | "…로 추정한다" | `deeming.jsonl`, kind=presumption | `Presumption` (`rebut` 포함) |
 | 겹친 예외 | 본문 < 단서 < 단서의 단서 | IR `exceptions` | `Defeasible.Outcome` |
 | 위임 한계 | 위임입법의 한계 | `ultra_vires.csv` | `DelegationScope`, `UltraVires` |
-| 기간 | 민법 §157 초일 불산입, §160, §161 공휴일 순연 | `periods.jsonl`, `lawlean.legal.deadline()` | `Period`, `WithinPeriod` |
+| 기간 | 민법 §157 초일 불산입, §160, §161 공휴일 순연 | `periods.jsonl`, `lawlean.graph.legal.deadline()` | `Period`, `WithinPeriod` |
 | 정의 범위 | 이 법/장/조에서 | `term_scope_conflicts.csv` | 법령별 어휘 네임스페이스 |
 | 헌재 결정 | 위헌 · 헌법불합치 · 한정위헌 | `cc_decisions.jsonl` (+ `01c_ccourt.py`) | `CCDecision.voidFrom` |
 | 일반 원칙 | 신의칙 · 권리남용 · 비례원칙 | 결론에 단서 | `GeneralPrincipleCaveat` |

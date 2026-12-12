@@ -204,7 +204,7 @@ def open_history(git_dir: Path, log_cache: Path | None = None) -> tuple[Any, str
             return None, f"history unavailable: {git_dir} does not exist"
         if is_shallow(Path(git_dir)):
             return None, "history unavailable: the corpus clone is shallow (pinned snapshot only)"
-        from lawlean.history import History
+        from lawlean.corpus.history import History
         gd = Path(git(Path(git_dir), "rev-parse", "--absolute-git-dir"))
         return History(gd, log_cache), ""
     except (RuntimeError, OSError) as e:

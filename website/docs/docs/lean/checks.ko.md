@@ -6,7 +6,7 @@
 2. **개념 연쇄** (`scripts/18_closure.py`). 한 항목(용어·조문·행위자·행위)에서 시작해 정의·참조·위임·상위어·규범 관계로 이어지는 항목을 모두 모읍니다.
 
 - Lean: `lean/Lawlean/Check.lean`
-- Python: `lawlean/defects.py`, `lawlean/propfm.py`, `lawlean/checklean.py`, `lawlean/closure.py`
+- Python: `lawlean/lean/defects.py`, `lawlean/lean/propfm.py`, `lawlean/lean/checklean.py`, `lawlean/graph/closure.py`
 - 테스트: `tests/test_checks.py`. 기호 IR 결함마다 예를 하나씩 넣은 가상 법령(`tests/check_doc.json`)을 씁니다.
 
 ## 기호 IR 실행 뒤 돌리는 법 {#run}
@@ -114,7 +114,7 @@ N4~N8 은 식이 참이 될 수 있는지 판정해야 합니다. `Fm` 은 기�
 
 ### 증명서 {#certs}
 
-N3·N6·N7 결과마다 `Certs/<묶음>.lean` 은 그 묶음의 기호 IR Lean(`lawlean/symir.py` 출력과 같음)을 다시 싣고, 실제 규범에 대한 정리를 덧붙입니다. 예:
+N3·N6·N7 결과마다 `Certs/<묶음>.lean` 은 그 묶음의 기호 IR Lean(`lawlean/lean/symir.py` 출력과 같음)을 다시 싣고, 실제 규범에 대한 정리를 덧붙입니다. 예:
 
 ```lean
 theorem cert0_N6 : ∀ w k, ¬ Sym.NormB.applies A32_5.N1 w k := by

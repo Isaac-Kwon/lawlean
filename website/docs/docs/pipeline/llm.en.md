@@ -78,7 +78,7 @@ The system prompt shared by every task (written in Korean, since the input is Ko
 
 ## Input packet
 
-`article_packet()` in `lawlean/store.py` builds one per article: the law, location and full article (with unit IDs) + defined terms used and their definitions + extracted references and the opening text of each target + delegation targets + back-references from subordinate laws. Statute packets also carry a `[판례]` (case law) section: the opening of the holdings of decisions that cite the article. Use `--dry-run` to see the actual prompts (saved to `llm/_dry/`, no server call).
+`article_packet()` in `lawlean/llm/store.py` builds one per article: the law, location and full article (with unit IDs) + defined terms used and their definitions + extracted references and the opening text of each target + delegation targets + back-references from subordinate laws. Statute packets also carry a `[판례]` (case law) section: the opening of the holdings of decisions that cite the article. Use `--dry-run` to see the actual prompts (saved to `llm/_dry/`, no server call).
 
 ## IR schema (`prompts/schemas/ir.json`)
 
@@ -97,7 +97,7 @@ Conditions are an "atom list + formula string" instead of a recursive tree becau
 
 ## LLM server and client settings
 
-The client (`lawlean/ollama.py`) speaks either the Ollama API or an OpenAI-compatible API (vLLM, SGLang). Server tuning and measurements are on [LLM speed & accuracy](bench.md).
+The client (`lawlean/llm/ollama.py`) speaks either the Ollama API or an OpenAI-compatible API (vLLM, SGLang). Server tuning and measurements are on [LLM speed & accuracy](bench.md).
 
 | Setting | Value |
 |---|---|

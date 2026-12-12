@@ -32,7 +32,7 @@ import json
 from collections import defaultdict, deque
 from pathlib import Path
 
-from lawlean import defects
+from lawlean.lean import defects
 
 FORWARD_ONLY = {"in"}
 
@@ -117,7 +117,7 @@ def build(out: Path | None = None, run: Path | None = None, base: Path | None = 
             for ln in up.open(encoding="utf-8"):
                 u = json.loads(ln)
                 g.add(u["src"], "uses_term", "term:" + u["term_id"])
-    base = base or Path(__file__).resolve().parent.parent / "vocab" / "base_terms.resolved.jsonl"
+    base = base or Path(__file__).resolve().parents[2] / "vocab" / "base_terms.resolved.jsonl"
     base_names = set()
     if base.exists():
         for ln in base.open(encoding="utf-8"):

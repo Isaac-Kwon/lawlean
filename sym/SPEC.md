@@ -1,6 +1,6 @@
 # Symbolic IR (sym) — v0 draft
 
-**Goal:** an IR detailed enough that Lean follows *mechanically* (`lawlean/symir.py`, no LLM in the last step).
+**Goal:** an IR detailed enough that Lean follows *mechanically* (`lawlean/lean/symir.py`, no LLM in the last step).
 The v3 axes (role / to_class / obj_class / tgt_class) stay as classification for analysis and QA. They do not
 carry Lean semantics; only the formulas below do.
 
@@ -54,7 +54,7 @@ was missing:
 
 **Norm variables:** `vars[0]` is the addressee. The other variables are those the condition introduces and the act reuses. The Lean type is `NormB (Entity × …)`.
 
-**Formula grammar** (see `lawlean/symir.py`): `∀/∃ v… . f`, `→ ↔ ∨ ∧ ¬`, `⊤ ⊥`, `Name(v, …)`, `@breach[ID](…)`,
+**Formula grammar** (see `lawlean/lean/symir.py`): `∀/∃ v… . f`, `→ ↔ ∨ ∧ ¬`, `⊤ ⊥`, `Name(v, …)`, `@breach[ID](…)`,
 `@unlicensed[ID](…)`, `@trigger[ID](x)`. The parser rejects undeclared symbols, wrong arity, free variables and
 shadowing. These are the automatic error signals for model output.
 

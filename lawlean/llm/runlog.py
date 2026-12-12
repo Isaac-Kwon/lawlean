@@ -1,13 +1,13 @@
 """Usage log for LLM runs: every request the client makes is recorded, and each run writes machine-readable
 stats (JSON) plus a short markdown summary, with cumulative totals over all runs of the same name (resumes).
 
-  from lawlean import runlog
+  from lawlean.llm import runlog
   rl = runlog.start(out_dir / "runlog", "sym_run6h", client, args)    # once, after the client exists
   runlog.call_with({"law": law, "task": "sym"}, client.chat_json, ...)  # or runlog.set_context(law=…) per thread
   (written every 100 requests, at rl.finish(), and at exit — Ctrl-C included)
 
 Files in <dir>/: <name>_<stamp>.json (one run), <name>_summary.json and <name>_summary.md (all runs of <name>).
-Recorded per request by lawlean/ollama.py: ok/failed, attempt, prompt/output tokens, cached prompt tokens
+Recorded per request by lawlean/llm/ollama.py: ok/failed, attempt, prompt/output tokens, cached prompt tokens
 (OpenAI-compatible servers that report them; Ollama does not), thinking characters (≈ tokens / 1.5 for Korean
 is not exact, so characters are kept), latency, decode seconds. Breakdown by the context keys (law, task …).
 LLM 실행 사용량 기록: 요청마다 토큰·지연을 모으고, 실행마다 JSON + 요약 md, 같은 이름 실행들의 누적 합계.
@@ -28,7 +28,7 @@ from typing import Any
 
 _local = threading.local()
 _current: "RunLog | None" = None
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def set_context(**kw: Any) -> None:
@@ -46,7 +46,7 @@ def call_with(ctx: dict, fn, *args, **kwargs):
 
 
 def record(meta: dict | None, ok: bool, attempt: int = 1, error: str = "") -> None:
-    from lawlean import watchdog
+    from lawlean.platform import watchdog
     watchdog.kick()                        # a request finished: the process is alive
     if _current is not None:
         ctx = dict(getattr(_local, "ctx", None) or {})

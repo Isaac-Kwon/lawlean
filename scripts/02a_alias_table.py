@@ -27,9 +27,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from lawlean import log  # noqa: E402
-from lawlean.ids import normalize_title  # noqa: E402
-from lawlean.refs import RE_ALIAS_DECL  # noqa: E402
+from lawlean.platform import log  # noqa: E402
+from lawlean.corpus.ids import normalize_title  # noqa: E402
+from lawlean.graph.refs import RE_ALIAS_DECL  # noqa: E402
 
 
 def main() -> None:

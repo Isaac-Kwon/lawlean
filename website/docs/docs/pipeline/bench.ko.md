@@ -33,7 +33,7 @@ LAWLEAN_BACKEND=openai OLLAMA_HOST=http://spark:8000 LAWLEAN_MODEL=qwen4 \
 - JSON 실패율
 - 평균 출력 토큰 (thinking 포함)
 
-## 정확도 지표 (`lawlean/evalmetrics.py`)
+## 정확도 지표 (`lawlean/quality/evalmetrics.py`)
 
 결과마다 계산해서 설정별로 평균합니다. 사람 정답이 없어도 됩니다.
 

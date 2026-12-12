@@ -23,8 +23,8 @@ import math
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from lawlean import log
-from lawlean.graph import scc
+from lawlean.platform import log
+from lawlean.graph.order import scc
 
 
 

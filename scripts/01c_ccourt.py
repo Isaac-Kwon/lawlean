@@ -30,8 +30,8 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from lawlean import log  # noqa: E402
-from lawlean.ids import normalize_title  # noqa: E402
+from lawlean.platform import log  # noqa: E402
+from lawlean.corpus.ids import normalize_title  # noqa: E402
 
 KIND = {"단순위헌": "unconstitutional", "위헌": "unconstitutional", "헌법불합치": "nonconforming",
         "한정위헌": "limited_unconstitutional", "한정합헌": "limited_constitutional", "합헌": "constitutional",

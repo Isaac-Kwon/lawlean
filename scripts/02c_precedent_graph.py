@@ -41,11 +41,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from lawlean import log  # noqa: E402
+from lawlean.platform import log  # noqa: E402
 
-from lawlean.history import History  # noqa: E402
-from lawlean.ids import label_ko, make_uid, normalize_title  # noqa: E402
-from lawlean.precedent_refs import parse_ref_articles, parse_ref_cases  # noqa: E402
+from lawlean.corpus.history import History  # noqa: E402
+from lawlean.corpus.ids import label_ko, make_uid, normalize_title  # noqa: E402
+from lawlean.corpus.precedent_refs import parse_ref_articles, parse_ref_cases  # noqa: E402
 
 
 def walk(doc_uid: str, node: dict, parts=None):

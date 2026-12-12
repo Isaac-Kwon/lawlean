@@ -4,7 +4,7 @@ import Lawlean.Sym
 
 set_option linter.unusedVariables false
 
-/-! 자동 생성: lawlean/symir.py ← 개인정보 보호법 (worked spec: 제2조·제15조①·제23조②(유출등)·제34조①·제64조의2①·제69조·제75조②17호)
+/-! 자동 생성: lawlean/lean/symir.py ← 개인정보 보호법 (worked spec: 제2조·제15조①·제23조②(유출등)·제34조①·제64조의2①·제69조·제75조②17호)
     생성 후 lake build 로 확인. 축(role/class)은 주석으로만 — Lean 의미는 아래 식에서 나온다. -/
 
 namespace Lawlean.Sym.L011357

@@ -1,4 +1,4 @@
-"""17_check / lawlean.defects regression tests. Run: python -m pytest tests
+"""17_check / lawlean.lean.defects regression tests. Run: python -m pytest tests
 결함 검사 회귀 테스트 (tests/check_doc.json = 결함마다 한 예씩 넣은 가상 법령)."""
 import importlib
 import json
@@ -12,8 +12,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from lawlean import checklean, closure, defects, propfm  # noqa: E402
-from lawlean.symir import to_lean  # noqa: E402
+from lawlean.lean import checklean, defects, propfm  # noqa: E402
+from lawlean.graph import closure  # noqa: E402
+from lawlean.lean.symir import to_lean  # noqa: E402
 
 DOC = json.loads((ROOT / "tests" / "check_doc.json").read_text(encoding="utf-8"))
 

@@ -19,7 +19,7 @@ import re
 from functools import lru_cache
 from typing import Any
 
-from lawlean.slots import sentences
+from lawlean.corpus.slots import sentences
 
 _OPEN, _CLOSE = "(「“[", ")」”]"
 _PREDICATE_TAGS = ("VV", "VA", "VX", "XSV", "XSA", "VCN")

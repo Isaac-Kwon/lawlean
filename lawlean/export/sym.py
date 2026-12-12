@@ -6,8 +6,8 @@ from collections import defaultdict
 from pathlib import Path
 
 from lawlean.export.serial import uid_key
-from lawlean.slots import article_slots, clauses, sentences
-from lawlean.symir import tokenize, SymError
+from lawlean.corpus.slots import article_slots, clauses, sentences
+from lawlean.lean.symir import tokenize, SymError
 
 NORM_KEYS = ("id", "src", "slot", "kind", "vars", "subject", "cond", "act", "exempt", "alt", "overrides",
              "tgt", "tgt_class", "obj", "obj_class", "axes", "note")

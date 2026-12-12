@@ -4,7 +4,7 @@ Section numbers (§) follow the index in [INSTRUCTIONS.md](../../INSTRUCTIONS.md
 
 ## 12. Law-specific problems / 법령이라서 생기는 문제
 
-Lean side: `lean/Lawlean/Legal.lean`. Python side: `lawlean/legal.py`, `scripts/03d_legal_checks.py`, `scripts/03e_temporal.py`, `scripts/06_conflicts.py`, `scripts/01c_ccourt.py`.
+Lean side: `lean/Lawlean/Legal.lean`. Python side: `lawlean/graph/legal.py`, `scripts/03d_legal_checks.py`, `scripts/03e_temporal.py`, `scripts/06_conflicts.py`, `scripts/01c_ccourt.py`.
 
 ### 12.1 After a conflict is found / 충돌을 찾은 다음
 
@@ -38,7 +38,7 @@ Candidate sources today: same term defined differently between laws that cite ea
 | Presumption (rebuttable) | 추정 "…로 추정한다" | `legal/deeming.jsonl` kind=presumption | `Presumption` (with `rebut`) |
 | Nested exceptions | 본문 < 단서 < 단서의 단서 | IR exceptions | `Defeasible.Outcome` |
 | Delegation limits | 위임입법의 한계 | `legal/ultra_vires.csv` | `DelegationScope`, `UltraVires` |
-| Periods | 기간 (민법 §157 초일 불산입, §160, §161 공휴일 순연) | `legal/periods.jsonl`, `lawlean.legal.deadline()` | `Period`, `WithinPeriod` |
+| Periods | 기간 (민법 §157 초일 불산입, §160, §161 공휴일 순연) | `legal/periods.jsonl`, `lawlean.graph.legal.deadline()` | `Period`, `WithinPeriod` |
 | Definition scope | 정의 범위 (이 법/장/조에서, 특정 조항 풀이) | `legal/term_scope_conflicts.csv` | per-law vocabulary namespace |
 | Constitutional decisions | 위헌·헌법불합치·한정위헌 | `legal/cc_decisions.jsonl` (+ `01c_ccourt.py`) | `CCDecision.voidFrom` |
 | General principles | 신의칙·권리남용·비례원칙 | caveat on conclusions | `GeneralPrincipleCaveat` |

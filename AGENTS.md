@@ -6,7 +6,7 @@ Method reference: `INSTRUCTIONS.md` (being split into `docs/`). Sym IR spec: `sy
 ## Where things are
 | Path | Content |
 |---|---|
-| `lawlean/` | python package: `parse.py` (markdown parser), `ids.py`, `refs.py` (references/definitions), `graph.py`, `store.py` (LLM packets), `slots.py` (deterministic norm segmentation), `symir.py` (sym formula parser/validator → Lean), `defects.py` + `checklean.py` (defect catalogue, Python↔Lean cross-check), `closure.py`, `claude.py` / `ollama.py` / `pool.py` (LLM backends), `tui.py`, `runlog.py`, `history.py` (git version chain) |
+| `lawlean/` | python package, by subpackage: `corpus/` (`parse.py` markdown parser, `ids.py`, `corpora.py`, `slots.py` deterministic norm segmentation, `history.py` git version chain, `precedent_refs.py`), `graph/` (`refs.py` references/definitions, `order.py`, `closure.py`, `citations.py`, `legal.py`), `llm/` (`claude.py` / `ollama.py` / `pool.py` backends, `store.py` LLM packets, `irfmt.py`, `categories.py`, `runlog.py`), `lean/` (`symir.py` sym formula parser/validator → Lean, `defects.py` + `checklean.py` defect catalogue and Python↔Lean cross-check, `propfm.py`), `nlp/` (`actions.py`, `decompose.py`, clause split), `quality/`, `platform/` (config, runs, stages, catalog; `log.py`, `tui.py`, `interrupt.py`, `watchdog.py`), `leangen/`, `llmops/`, `export/`, `cli/`, `daemon/` |
 | `scripts/` | numbered stages. Rule-based: 01–03g, 06, 07, 09–12. Current LLM path: `13_sym_run.py` → 14 → 15 → 16, checks `17_check.py`, closure `18_closure.py`, batch tools `17_batch_fetch.py`, `18_batch_stats.py`. Legacy LLM path: `04_llm_batch.py`, `05_lean_check.py`. Numbers 17/18 are duplicated (known; a stage registry will replace numbering). |
 | `lean/` | Lake project, Lean **v4.36.0**. `Lawlean/{Core,Legal,Sym,Check,Base}.lean`, `Base/` (six base codes), `Examples/` |
 | `prompts/` | Korean prompts (the model reads Korean statutes) + JSON schemas |
@@ -34,7 +34,7 @@ Long commands (full-corpus stages, `lake build`, index builds) run in the backgr
 ## Conventions
 - IDs: `L{법령ID}.A{조}[_{가지}].P{항}.I{호}.S{목}`; ASCII, stable across amendments; versions as `L{id}@{MST}`.
 - Lean: no `sorry`; no `axiom` without grounds (new axioms need human approval); open-texture concepts stay `opaque`. Generated Lean starts with a header naming the statute.
-- Segmentation into norms is decided by code (`slots.py`), not by the model.
+- Segmentation into norms is decided by code (`lawlean/corpus/slots.py`), not by the model.
 - Prompts stay Korean; code, comments, commit messages and agent docs are English.
 - Findings are "review candidates", never asserted as errors.
 - Dates: frontmatter 공포일자/시행일자 take precedence over git commit dates (git dates collapse to 1970-01-01 for old laws).

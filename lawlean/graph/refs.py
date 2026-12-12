@@ -26,7 +26,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Iterator
 
-from .ids import MOK_ORDER, make_uid, law_uid
+from lawlean.corpus.ids import MOK_ORDER, make_uid, law_uid
 
 Q = r"[\"“”']"  # 따옴표 변형
 

@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from lawlean.claude import Claude  # noqa: E402
+from lawlean.llm.claude import Claude  # noqa: E402
 from lawlean.llmops import perlaw, recover  # noqa: E402
 
 LAWS = ["L000001", "L000002"]

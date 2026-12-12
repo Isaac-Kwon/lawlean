@@ -36,9 +36,9 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from lawlean import log  # noqa: E402
-from lawlean.history import History  # noqa: E402
-from lawlean.ids import make_uid, normalize_title  # noqa: E402
+from lawlean.platform import log  # noqa: E402
+from lawlean.corpus.history import History  # noqa: E402
+from lawlean.corpus.ids import make_uid, normalize_title  # noqa: E402
 
 
 def walk(doc_uid: str, node: dict, parts=None):

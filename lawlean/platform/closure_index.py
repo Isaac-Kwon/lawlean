@@ -1,12 +1,12 @@
 """Concept closure over the catalog, kept in memory once loaded (the daemon reuses one instance).
 
-Traversal is lawlean.closure.bfs. Phrase filters are applied to the result by a join on the unit text:
+Traversal is lawlean.graph.closure.bfs. Phrase filters are applied to the result by a join on the unit text:
 a term node is judged by the unit that defines it, a norm/sanction/deeming node by its unit, an article by all
 its sub-units. Nodes without a unit (law, sym, base) are dropped when a phrase or unit filter is given.
 """
 from __future__ import annotations
 
-from lawlean import closure
+from lawlean.graph import closure
 
 
 class ClosureIndex:

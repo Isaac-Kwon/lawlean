@@ -40,7 +40,7 @@ Laws 5,786 / articles 208,178 / paragraphs 422,063 / items 502,817 / sub-items 5
 
 `via` records how a reference was resolved: `ext` (「」), `same_law` (같은 법), `parent` (법/영), `this` (이 법), `internal`, `same_article`, `same_paragraph`, `relative` (전조·전항), `…+list` (inherited inside a list). `ambiguous=true` and `dst_missing` are the input of 4b (refcheck).
 
-### 3.2 Resolution rules (`lawlean/refs.py`)
+### 3.2 Resolution rules (`lawlean/graph/refs.py`)
 1. 「법령명」 → normalize (drop spaces, `·`→`ㆍ`) and look up titles and former titles. With several matches, prefer in force and latest promulgation.
 2. `법 제N조` inside a 시행령/시행규칙 → the parent statute; `영 제N조` inside a 시행규칙 → the 시행령. Alias declarations such as `「X」(이하 "법"이라 한다)` are handled.
 3. Missing upper levels are filled from the previous reference inside a list (`제3조, 제5조 및 제7조`, `제15조제1항제2호 또는 제3호`, `부터/까지/내지`, parenthetical `(제3호는 제외한다)`), otherwise from the current position.

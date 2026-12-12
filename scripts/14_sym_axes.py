@@ -21,12 +21,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from lawlean import interrupt, log, runlog  # noqa: E402
-from lawlean.decompose import decompose  # noqa: E402
-from lawlean.ollama import Ollama, OllamaError  # noqa: E402
-from lawlean.pool import make_client  # noqa: E402
-from lawlean.slots import sentences  # noqa: E402
-from lawlean.store import Store  # noqa: E402
+from lawlean.platform import interrupt, log  # noqa: E402
+from lawlean.llm import runlog  # noqa: E402
+from lawlean.nlp.decompose import decompose  # noqa: E402
+from lawlean.llm.ollama import Ollama, OllamaError  # noqa: E402
+from lawlean.llm.pool import make_client  # noqa: E402
+from lawlean.corpus.slots import sentences  # noqa: E402
+from lawlean.llm.store import Store  # noqa: E402
 
 OBJ = ["personal_data", "record", "body", "proceeding", "money", "measure", "right", "rule", "act"]
 SCHEMA = {"type": "object", "required": ["norms"], "properties": {"norms": {"type": "array", "items": {
@@ -105,7 +106,7 @@ def main() -> None:
 
     ok = 0
     intr = interrupt.install()
-    from lawlean import tui
+    from lawlean.platform import tui
     dash = tui.start("14 sym_axes", len(todo), client, intr, sub=str(od))
     ex = ThreadPoolExecutor(a.workers)
     futs = [ex.submit(one, *t) for t in todo]

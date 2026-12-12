@@ -22,7 +22,7 @@ Subcommands
 --today (effective-date checks) defaults to the corpus pin date in corpus.lock.json, not the wall clock, so a rerun
 gives the same findings; the value is recorded in DEST/lean/manifest.json and summary.md.
 
-DEST defaults to RUN/check (or OUT/check). The catalogue of defect classes is in lawlean/defects.py and
+DEST defaults to RUN/check (or OUT/check). The catalogue of defect classes is in lawlean/lean/defects.py and
 Lawlean.Check.catalogue; docs: website/docs/docs/lean/checks.*.md.
 
 [한국어]
@@ -53,8 +53,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from lawlean import checklean, defects  # noqa: E402
-from lawlean.defects import CATALOGUE, LEAN_CODES  # noqa: E402
+from lawlean.lean import checklean, defects  # noqa: E402
+from lawlean.lean.defects import CATALOGUE, LEAN_CODES  # noqa: E402
 from lawlean.leangen.header import lock  # noqa: E402
 
 CERT_CODES = ("N3", "N6", "N7")          # finding codes that get a certificate theorem

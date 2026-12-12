@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Split multi-predicate sentences into one clause per predicate and slot each clause (lawlean/decompose.py).
+"""Split multi-predicate sentences into one clause per predicate and slot each clause (lawlean/nlp/decompose.py).
 
   python3 scripts/10_decompose.py --out out                       # all statutes
   python3 scripts/10_decompose.py --out out --law 개인정보 보호법
@@ -21,9 +21,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from lawlean import log  # noqa: E402
-from lawlean.decompose import decompose  # noqa: E402
-from lawlean.slots import sentences  # noqa: E402
+from lawlean.platform import log  # noqa: E402
+from lawlean.nlp.decompose import decompose  # noqa: E402
+from lawlean.corpus.slots import sentences  # noqa: E402
 
 
 def iter_texts(out: Path, want: set):

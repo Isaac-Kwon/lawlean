@@ -17,7 +17,7 @@
 ## Files
 
 - `ir.compact.jsonl` — the source labels, written in the same compact format the model answers in (`prompts/task_ir.md`).
-- `build_gold.py` — keeps review fields from the source rows (`reviewed`, `reviewer`, `reviewed_at`, `labeler`, `labeler_original`, `note`, as exported by viewer/review) and keeps an existing `refcheck.jsonl` as is (the built-in list only seeds missing rows). It checks each label against the current slots (`lawlean/slots.py`), expands it with `lawlean/irfmt.py` and writes `ir.jsonl`, `classify.jsonl`, `refcheck.jsonl`. **Re-run after slots.py changes**: rows whose slot count no longer matches become `labeled: false` and are listed.
+- `build_gold.py` — keeps review fields from the source rows (`reviewed`, `reviewer`, `reviewed_at`, `labeler`, `labeler_original`, `note`, as exported by viewer/review) and keeps an existing `refcheck.jsonl` as is (the built-in list only seeds missing rows). It checks each label against the current slots (`lawlean/corpus/slots.py`), expands it with `lawlean/llm/irfmt.py` and writes `ir.jsonl`, `classify.jsonl`, `refcheck.jsonl`. **Re-run after slots.py changes**: rows whose slot count no longer matches become `labeled: false` and are listed.
   `python gold/build_gold.py --out OUT` (OUT = output of stages 01/02)
 - `baselines/<model>/*.jsonl` — Claude Sonnet / Haiku answers on the same prompts (see below).
 
@@ -28,7 +28,7 @@ Row format: `{"key", "task", "labeled", "labeler", "reviewed", "note", "gold": {
 
 ## Segmentation / 분절
 
-Norm count is decided by code, not by the labeler: one norm per slot from `lawlean.slots.article_slots` (b85d28a). The gold follows the slots exactly, so gold and model norms align 1:1 by `slot`.
+Norm count is decided by code, not by the labeler: one norm per slot from `lawlean.corpus.slots.article_slots` (b85d28a). The gold follows the slots exactly, so gold and model norms align 1:1 by `slot`.
 
 ## Labeling conventions (where the prompt is silent) / 라벨 규칙
 
@@ -47,7 +47,7 @@ These are the choices that decide `kind`. The prompt does not state most of them
 
 ## Top-2 scores and ambiguity / 1·2순위 점수와 애매함
 
-Every gold row carries Opus's top-2 scores (compact: `cat2`, `cs` per article; `k2`, `ks` per norm; expanded by `lawlean/irfmt.py` to `category_score` / `norms[].kind_score` = `{alt, scores:[s1,s2], margin, ambiguous}`). Scores are how well each label fits (0–1, need not sum to 1). `ambiguous` = s1 − s2 < 0.2 or s1 < 0.5. Norms without an explicit runner-up carry `ks` [0.9, 0.1] (labeler confident). `score_gold` reports strict accuracy and lenient accuracy (either gold label counts when gold is ambiguous).
+Every gold row carries Opus's top-2 scores (compact: `cat2`, `cs` per article; `k2`, `ks` per norm; expanded by `lawlean/llm/irfmt.py` to `category_score` / `norms[].kind_score` = `{alt, scores:[s1,s2], margin, ambiguous}`). Scores are how well each label fits (0–1, need not sum to 1). `ambiguous` = s1 − s2 < 0.2 or s1 < 0.5. Norms without an explicit runner-up carry `ks` [0.9, 0.1] (labeler confident). `score_gold` reports strict accuracy and lenient accuracy (either gold label counts when gold is ambiguous).
 
 With category v2 (role only), 12/81 article categories and 18/429 norm kinds are ambiguous (v1 had 22/81 categories ambiguous, mostly the role-vs-norm-character axis that v2 removes). Remaining ambiguous categories are role borderlines: procedure vs organization (제척·기피), substantive vs procedure (동의 방법, 유출 통지), supervision vs principle (기본계획, 연차보고).
 
@@ -63,7 +63,7 @@ Isaac (2026-12-09): an article with several roles (제31조 = organization + pro
 
 ## Model baselines
 
-Claude models run as subagents: each gets the same system prompt + task prompt per article that bench sends (no JSON-mode enforcement, no thinking switch). This is a proxy for an API call, not a bench run. Scored with `lawlean/evalmetrics.py` against this gold. Raw answers: `baselines/<model>/` (current prompts), `baselines/<model>_prompt_<commit>/` (older; 893ac58 = category v2 run).
+Claude models run as subagents: each gets the same system prompt + task prompt per article that bench sends (no JSON-mode enforcement, no thinking switch). This is a proxy for an API call, not a bench run. Scored with `lawlean/quality/evalmetrics.py` against this gold. Raw answers: `baselines/<model>/` (current prompts), `baselines/<model>_prompt_<commit>/` (older; 893ac58 = category v2 run).
 
 Prompts e978b77 (ir v3 with two object readings: `tgt` = the verb's direct object, `obj` = the subject matter; gold 4029a72). Per-slot over 429 slots, Sonnet / Haiku:
 
@@ -148,6 +148,6 @@ Caveat: the kind conventions were written by the same labeler who made the gold,
 
 - 개인정보 보호법 48조(bench 기본 표본), 시행령 16조, 국가배상법 17조 전부 = 81조, 규범 328개. 국가배상법은 국가책임·준용·간주·절차 위주라 문체가 달라서 골랐다.
 - Claude Opus 가 legalize-kr 원문을 읽고 라벨했다 (`labeler: claude-opus`, `reviewed: false`). 사람이 검토하면 줄마다 `reviewed: true` 로.
-- 규범 개수는 코드 슬롯(`lawlean/slots.py`)이 정하고 정답은 슬롯마다 하나다. slots.py 가 바뀌면 `python gold/build_gold.py --out OUT` 를 다시 돌린다 (안 맞는 줄은 labeled=false).
+- 규범 개수는 코드 슬롯(`lawlean/corpus/slots.py`)이 정하고 정답은 슬롯마다 하나다. slots.py 가 바뀌면 `python gold/build_gold.py --out OUT` 를 다시 돌린다 (안 맞는 줄은 labeled=false).
 - 위 "라벨 규칙" 1–9 는 프롬프트에 아직 없는 판단 기준이다. 특히 서술형 "~한다"(권한 배분·기속행위·효과 발생)를 어떻게 나눌지가 모델 간 불일치의 대부분이다.
 - 기준선 (프롬프트 7391aaa): 슬롯별 종류 정확도 Sonnet 0.963 / Haiku 0.954 (예전 프롬프트 Haiku 0.851), 조문 분류 0.84 / 0.75, 참조 F1 0.96 / 0.92, classify 0.80 / 0.73, 스키마·언어 오류 0. 라벨 규칙을 정답 작성자가 만들어 프롬프트에 넣었으므로 사람 검토 전까지는 일치도 성격이 섞여 있다.

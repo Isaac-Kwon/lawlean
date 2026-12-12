@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Q1.2: clause split + particle role candidates for pilot laws, compared with lawlean/decompose.py.
+"""Q1.2: clause split + particle role candidates for pilot laws, compared with lawlean/nlp/decompose.py.
 
   python scripts/q1_clauses.py --out <rule-run out dir> --law L011357 --law L000167
 
@@ -16,9 +16,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from lawlean import log  # noqa: E402
-from lawlean.actions import lemma  # noqa: E402
-from lawlean.decompose import decompose  # noqa: E402
+from lawlean.platform import log  # noqa: E402
+from lawlean.nlp.actions import lemma  # noqa: E402
+from lawlean.nlp.decompose import decompose  # noqa: E402
 from lawlean.nlp.clauses import analyze  # noqa: E402
 from lawlean.quality.runio import Run, workspace  # noqa: E402
 from lawlean.quality.units import own_texts  # noqa: E402
@@ -95,12 +95,12 @@ def main() -> None:
                 for c in clauses:
                     fh.write(json.dumps({"uid": uid, "law": law, **c}, ensure_ascii=False) + "\n")
                     n += 1
-                from lawlean.slots import sentences
+                from lawlean.corpus.slots import sentences
                 for i, sent in enumerate(sentences(text)):
                     rows.append((uid, sent, [c for c in clauses if c["s"] == i], decompose(sent)))
         st, ex = compare(rows)
         pct = lambda x, y: f"{x}/{y} ({x / max(1, y):.0%})"  # noqa: E731
-        md = [f"# Clause split: Kiwi (lawlean/nlp) vs lawlean/decompose.py — {', '.join(laws)}", "",
+        md = [f"# Clause split: Kiwi (lawlean/nlp) vs lawlean/nlp/decompose.py — {', '.join(laws)}", "",
               "Both are rule outputs without gold labels: the numbers are agreement, not accuracy. Differences are "
               "review candidates.", "",
               f"- sentences {st['sentences']}; clauses: kiwi {st['kiwi_clauses']} (of which condition clauses "

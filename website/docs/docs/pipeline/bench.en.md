@@ -33,7 +33,7 @@ Each combination of `--workers` × `--think` is one setting. Results go to `out/
 - JSON failure rate
 - average output tokens, thinking included
 
-## Accuracy metrics (`lawlean/evalmetrics.py`)
+## Accuracy metrics (`lawlean/quality/evalmetrics.py`)
 
 Computed per result and averaged per setting. None of them needs a human label:
 

@@ -12,7 +12,7 @@ from pathlib import Path
 
 import duckdb
 
-from lawlean import closure
+from lawlean.graph import closure
 
 from . import pins, runs
 from .config import Config
@@ -155,7 +155,7 @@ def _load_sym(con, path: Path, run_id: str) -> None:
 
 
 def _build_closure(con, cfg: Config, src, say) -> None:
-    """closure_edges and name_index, with the graph rules of lawlean.closure.build (18_closure.py)."""
+    """closure_edges and name_index, with the graph rules of lawlean.graph.closure.build (18_closure.py)."""
     work = cfg.out / "index" / "work"
     shutil.rmtree(work, ignore_errors=True)          # our own hard links only
     work.mkdir(parents=True)

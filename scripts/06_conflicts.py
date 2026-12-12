@@ -27,7 +27,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from lawlean import log  # noqa: E402
+from lawlean.platform import log  # noqa: E402
 
 TIER = {"헌법": 0, "법률": 1, "대통령령": 2, "총리령": 3, "부령": 3, "대법원규칙": 3, "국회규칙": 3,
         "헌법재판소규칙": 3, "중앙선거관리위원회규칙": 3, "감사원규칙": 3}

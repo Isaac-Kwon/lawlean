@@ -34,7 +34,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from lawlean import log  # noqa: E402
+from lawlean.platform import log  # noqa: E402
 
 OPEN_TEXTURE = ["정당한 사유", "정당한 이유", "부득이한", "상당한", "현저히", "현저한", "적절한", "합리적",
                 "필요한 경우", "필요하다고 인정", "공익", "중대한", "선량한 풍속", "사회질서", "신의",

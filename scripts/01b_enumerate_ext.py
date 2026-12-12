@@ -33,10 +33,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from lawlean import log  # noqa: E402
+from lawlean.platform import log  # noqa: E402
 
-from lawlean.corpora import ADAPTERS  # noqa: E402
-from lawlean.ids import label_ko, make_uid  # noqa: E402
+from lawlean.corpus.corpora import ADAPTERS  # noqa: E402
+from lawlean.corpus.ids import label_ko, make_uid  # noqa: E402
 
 
 def walk_units(doc_id: str, title: str, article: dict, out: list[dict]) -> None:

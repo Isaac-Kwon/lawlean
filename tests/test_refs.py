@@ -4,13 +4,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from lawlean.refs import Ctx, iter_definitions, iter_refs  # noqa: E402
+from lawlean.graph.refs import Ctx, iter_definitions, iter_refs  # noqa: E402
 
 NAMES = {"개인정보보호법": "P", "개인정보보호법시행령": "PV", "형법": "C"}
 
 
 def refs(text, ctx=None):
-    from lawlean.ids import normalize_title
+    from lawlean.corpus.ids import normalize_title
     ctx = ctx or Ctx("SELF", "PARENT", "PARENT", (10, 0), 2)
     return [(r.law_id, r.parts) for r in iter_refs(text, ctx, lambda n: NAMES.get(normalize_title(n))) if r.kind == "ref"]
 
@@ -73,7 +73,7 @@ def test_definitions():
 
 
 # ---- 판례 참조조문 / 참조판례 ----
-from lawlean.precedent_refs import parse_ref_articles, parse_ref_cases  # noqa: E402
+from lawlean.corpus.precedent_refs import parse_ref_articles, parse_ref_cases  # noqa: E402
 
 
 def test_precedent_old_version():

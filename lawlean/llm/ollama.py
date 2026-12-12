@@ -28,7 +28,7 @@ import time
 import urllib.error
 import urllib.request
 import re
-from lawlean import runlog
+from lawlean.llm import runlog
 from typing import Any
 
 
@@ -92,7 +92,7 @@ class Ollama:
                  backend: str | None = None, max_tokens: int | None = None, api_key: str | None = None,
                  name: str | None = None, provider: dict | None = None, extra: dict | None = None,
                  think_param: bool = True) -> None:
-        # name/provider/extra/think_param are set per endpoint by lawlean/pool.py (multi-endpoint configs)
+        # name/provider/extra/think_param are set per endpoint by lawlean/llm/pool.py (multi-endpoint configs)
         self.backend = (backend or os.environ.get("LAWLEAN_BACKEND") or "ollama").lower()
         if self.backend not in ("ollama", "openai", "openrouter"):
             raise ValueError(f"LAWLEAN_BACKEND={self.backend!r}: ollama, openai 또는 openrouter")
@@ -118,7 +118,7 @@ class Ollama:
         if self.backend == "openrouter" and not self.api_key:
             raise ValueError("OPENROUTER_API_KEY 가 없음")
         self.seed = int(os.environ.get("LAWLEAN_SEED", "42"))
-        self.inflight = 0                   # for the live dashboard (lawlean/tui.py)
+        self.inflight = 0                   # for the live dashboard (lawlean/platform/tui.py)
         self.last_error = ""
         self.lang_retry = int(os.environ.get("LAWLEAN_LANG_RETRY", "1"))
 
@@ -225,7 +225,7 @@ class Ollama:
         """JSON result as a dict, returns (parsed, meta). If the output mixes in foreign script (Chinese, kana,
         Cyrillic … not present in the input), re-ask once with a corrective note (LAWLEAN_LANG_RETRY).
         외국 문자가 섞이면 교정 지시를 붙여 한 번 더 묻는다."""
-        from lawlean.evalmetrics import lang_mix
+        from lawlean.quality.evalmetrics import lang_mix
         parsed, meta = self._chat_json(system, user, schema, temperature, retries, think, num_ctx)
         bad = lang_mix(parsed, user + system)
         tries = 0

@@ -12,7 +12,7 @@ General laws: 민법, 형법, 민사소송법, 형사소송법, 행정기본법,
 
 Output: OUT/implicit_terms.jsonl  {unit, article, term, candidates:[{target, law, law_title, title, kind, conf}]}
         OUT/implicit_terms_report.md
-The packet builder (lawlean/store.py) adds them to the ir prompt as "[다른 법령의 정의 후보]".
+The packet builder (lawlean/llm/store.py) adds them to the ir prompt as "[다른 법령의 정의 후보]".
 
 [한국어]
 정의도 인용도 없이 쓰였지만 다른 법령(주로 일반법)에 정의·규율이 있는 용어를 후보로 잇는다 (친족 → 민법 제777조).
@@ -35,7 +35,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from lawlean import log  # noqa: E402
+from lawlean.platform import log  # noqa: E402
 
 GENERAL = ["민법", "형법", "민사소송법", "형사소송법", "행정기본법", "행정절차법", "민사집행법", "가사소송법",
            "국가공무원법", "지방공무원법", "상법", "변호사법"]

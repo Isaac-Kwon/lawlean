@@ -36,10 +36,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from lawlean import log  # noqa: E402
+from lawlean.platform import log  # noqa: E402
 
-from lawlean.ids import label_ko, law_uid, make_uid, normalize_title  # noqa: E402
-from lawlean.parse import parse_file  # noqa: E402
+from lawlean.corpus.ids import label_ko, law_uid, make_uid, normalize_title  # noqa: E402
+from lawlean.corpus.parse import parse_file  # noqa: E402
 
 SUFFIXES = (" 시행령", " 시행규칙")
 

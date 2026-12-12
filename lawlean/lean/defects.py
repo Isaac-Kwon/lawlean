@@ -16,8 +16,8 @@ from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
-from lawlean import propfm
-from lawlean.symir import CORE_ROLES, SymError
+from lawlean.lean import propfm
+from lawlean.lean.symir import CORE_ROLES, SymError
 
 # code: (layer, severity, lean?, en, ko) — same order and text as Lawlean.Check.catalogue
 CATALOGUE: dict[str, tuple] = {
@@ -146,7 +146,7 @@ def load_sym(run: Path, parent_of=None, say=print) -> dict[str, dict]:
         d = json.loads(ans.read_text(encoding="utf-8"))
         return {d["law"]: d}
     seen = set()
-    pipa = Path(__file__).resolve().parent.parent / "sym" / "examples" / "L011357.sym.json"
+    pipa = Path(__file__).resolve().parents[2] / "sym" / "examples" / "L011357.sym.json"
     for ln in ans.open(encoding="utf-8"):
         r = json.loads(ln)
         if not r.get("ok") or not r.get("part") or r["key"] in seen:

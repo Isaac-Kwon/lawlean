@@ -40,7 +40,7 @@ inductive Modality where
   | declaration   -- 목적·이념·책무 선언 (직접 효과 없음)
   deriving Repr, DecidableEq
 
-/-- 규범의 위계. 작을수록 상위 (lawlean/corpora.py 의 TIER 와 같은 순서). -/
+/-- 규범의 위계. 작을수록 상위 (lawlean/corpus/corpora.py 의 TIER 와 같은 순서). -/
 inductive Tier where
   | constitution   -- 헌법
   | statute        -- 법률

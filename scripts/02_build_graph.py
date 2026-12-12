@@ -45,11 +45,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from lawlean import log  # noqa: E402
+from lawlean.platform import log  # noqa: E402
 
-from lawlean.graph import dependency_order  # noqa: E402
-from lawlean.ids import law_uid, make_uid, normalize_title  # noqa: E402
-from lawlean.refs import Ctx, iter_definitions, iter_refs  # noqa: E402
+from lawlean.graph.order import dependency_order  # noqa: E402
+from lawlean.corpus.ids import law_uid, make_uid, normalize_title  # noqa: E402
+from lawlean.graph.refs import Ctx, iter_definitions, iter_refs  # noqa: E402
 
 DELEG_TO_SUFFIX = {"대통령령": "시행령"}
 RE_DELEG_TERM = re.compile(r"^(?:대통령령|총리령|[가-힣]{1,15}부령|[가-힣]{1,20}규칙|조례)(?:으로|로)\s*정")

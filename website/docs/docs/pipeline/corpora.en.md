@@ -43,7 +43,7 @@ In-document declarations such as `「full title」(이하 "법"/"○○법"이�
 
 Needs a bare clone with full history: `git clone --bare https://github.com/legalize-kr/legalize-kr data/legalize-kr.git`.
 
-### Citation parser (`lawlean/precedent_refs.py`)
+### Citation parser (`lawlean/corpus/precedent_refs.py`)
 
 `## 참조조문` (cited provisions) uses its own conventions, which the statute extractor does not handle: spaced forms like `제2조 제2호 (라)목`, `[1] … / [2] …` and `가. … / 나. …` groupings, omitted titles (inherit the previous law), and `구 ○○법(… 개정되기 전의 것)` ("former X Act, before its amendment by …").
 

@@ -1,6 +1,6 @@
 # Norm-level axes (v3 draft, 2026-12-09)
 
-Isaac (2026-12-09): article categories are too coarse ("너무 뭉뚱그려서 분석이 제대로 안 된다", "더 갈라라"). The unit of analysis moves down to the **norm slot** (lawlean/slots.py). Every norm gets four axes, each with an optional runner-up and scores. Article and paragraph categories are no longer hand labels; they are **derived** from the norms (see Aggregation).
+Isaac (2026-12-09): article categories are too coarse ("너무 뭉뚱그려서 분석이 제대로 안 된다", "더 갈라라"). The unit of analysis moves down to the **norm slot** (lawlean/corpus/slots.py). Every norm gets four axes, each with an optional runner-up and scores. Article and paragraph categories are no longer hand labels; they are **derived** from the norms (see Aggregation).
 
 [한국어] 분석 단위를 조문에서 규범 슬롯으로 내린다. 규범마다 4축(역할 role, 성격 kind, 수범자 addressee, 대상 object)을 붙이고, 확실하지 않으면 2순위와 점수를 쓴다. 조문·항 카테고리는 손으로 달지 않고 규범에서 집계한다.
 

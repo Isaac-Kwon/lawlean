@@ -39,11 +39,11 @@ Run reports (`scripts/13_sym_run.py` writes `report.md`; `scripts/16_sym_compare
 
 ### Parser validation and Lean build
 
-`lawlean/symir.py` rejects malformed formulas, and the model is asked again with the error. Lean then type-checks the generated files (`lake build`). This catches broken output, not wrong meaning.
+`lawlean/lean/symir.py` rejects malformed formulas, and the model is asked again with the error. Lean then type-checks the generated files (`lake build`). This catches broken output, not wrong meaning.
 
 ### Defect checks
 
-`scripts/17_check.py` applies a catalogue of defect classes (`lawlean/defects.py`) to the reference graph and the symbolic IR: dangling references, sanctions with no identifiable duty, obligation and prohibition of the same act, conditions that can never hold, and so on. Many classes are written twice, in Python and in Lean, and the two counts must agree. Agreement shows that the check is implemented consistently, not that a finding matters legally.
+`scripts/17_check.py` applies a catalogue of defect classes (`lawlean/lean/defects.py`) to the reference graph and the symbolic IR: dangling references, sanctions with no identifiable duty, obligation and prohibition of the same act, conditions that can never hold, and so on. Many classes are written twice, in Python and in Lean, and the two counts must agree. Agreement shows that the check is implemented consistently, not that a finding matters legally.
 
 ### Network vs Lean cross-check
 
