@@ -16,7 +16,7 @@ from pathlib import Path
 
 from lawlean.corpus import slots as slots_mod
 from lawlean.llm.store import Store
-from lawlean.platform import log
+from lawlean.platform import log, progress
 
 FIELDS = ("vocab", "norms", "sanctions", "deemings")
 _W: dict = {}       # per worker process: the 13_sym_run module, the pipeline out dir, the base vocabulary
@@ -40,14 +40,19 @@ def candidates(ans_p: Path) -> list[tuple[str, str, int]]:
 
 
 def recheck_group(sym, store: Store, base_vocab: list, state: dict, items: list, ans_p: Path,
-                  context=None) -> list[str]:
-    """Validate one group's candidates in order. state is not modified. → accepted rows as JSON lines."""
+                  context=None, name: str = "main", group: str = "") -> list[str]:
+    """Validate one group's candidates in order. state is not modified. → accepted rows as JSON lines.
+    name/group: the progress worker entry, left idle on return (the caller then counts the group)."""
     trial = sym.trial
     st = {f: list(state[f]) for f in FIELDS}
     out: list[str] = []
     arts: dict = {}
+    rejected: list[str] = []
+    n_rejected = 0
     with ans_p.open("rb") as src:
-        for key, law, off in items:
+        for i, (key, law, off) in enumerate(items):
+            progress.worker(name, group, done=i, total=len(items), ok=len(out), failed=n_rejected, errors=rejected)
+            rejected = []
             if law not in arts:
                 arts[law] = dict(store.articles(law))
             art = arts[law].get(key)
@@ -73,6 +78,8 @@ def recheck_group(sym, store: Store, base_vocab: list, state: dict, items: list,
             except Exception as e:  # noqa: BLE001
                 errs = [repr(e)]
             if errs:
+                n_rejected += 1
+                rejected = [f"{key}: {errs[0]}"]
                 continue
             ns, nd = len(st["sanctions"]), len(st["deemings"])
             part = {"vocab": [{k: v for k, v in b.items() if not k.startswith("_")} for b in used_base
@@ -82,6 +89,7 @@ def recheck_group(sym, store: Store, base_vocab: list, state: dict, items: list,
                 st[f] += part[f]
             out.append(json.dumps({"key": key, "law": law, "group": r.get("group"), "try": "recheck", "ok": True,
                                    "errors": [], "answer": ans, "part": part, "final": True}, ensure_ascii=False))
+    progress.worker(name, errors=rejected, force=True)
     return out
 
 
@@ -97,7 +105,8 @@ def _init(out: str, base_vocab: list) -> None:
 def _group_job(job):
     gk, state, items, docs, ans_p = job
     store = Store(_W["out"], docs=docs)
-    return gk, len(items), recheck_group(_W["sym"], store, _W["base_vocab"], state, items, Path(ans_p))
+    return gk, len(items), recheck_group(_W["sym"], store, _W["base_vocab"], state, items, Path(ans_p),
+                                         name=f"w{os.getpid()}", group=gk)
 
 
 def run(sym, store: Store, state: dict, group_of, base_vocab: list, ans_p: Path, workers: int = 0,
@@ -117,6 +126,7 @@ def run(sym, store: Store, state: dict, group_of, base_vocab: list, ans_p: Path,
     say(f"재검사 시작: 실패 조문 {len(cand):,}개, 법령 그룹 {len(groups):,}개, 프로세스 {procs}개 "
         f"(가장 큰 그룹 {len(order[0][1]) if order else 0:,}개)")
 
+    progress.phase("recheck", total=len(cand), unit="article")
     pool = it = None
     if procs > 1:
         import multiprocessing as mp
@@ -128,7 +138,7 @@ def run(sym, store: Store, state: dict, group_of, base_vocab: list, ans_p: Path,
         pool = mp.get_context("spawn").Pool(procs, initializer=_init, initargs=(str(store.out), base_vocab))
         it = pool.imap_unordered(_group_job, (job(*g) for g in order))
     else:
-        it = ((gk, len(items), recheck_group(sym, store, base_vocab, state[gk], items, ans_p, context))
+        it = ((gk, len(items), recheck_group(sym, store, base_vocab, state[gk], items, ans_p, context, group=gk))
               for gk, items in order)
 
     n_ok = n_done = n_groups = 0
@@ -152,6 +162,8 @@ def run(sym, store: Store, state: dict, group_of, base_vocab: list, ans_p: Path,
                 n_ok += len(lines)
                 n_done += n
                 n_groups += 1
+                progress.update(done=n_done, ok=n_ok, failed=n_done - n_ok, force=n_groups == len(order),
+                                note=f"{n_groups:,}/{len(order):,} law groups, {procs} processes")
                 if time.time() - shown >= 5 or n_groups == len(order):
                     shown = time.time()
                     say(f"  재검사 그룹 {n_groups:,}/{len(order):,}, 조문 {n_done:,}/{len(cand):,}, "

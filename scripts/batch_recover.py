@@ -10,6 +10,7 @@ ANTHROPIC_API_KEY. Results can be downloaded for 29 days after a batch was creat
 fetch-all downloads N batches at a time (default 4). Ctrl-C: 1st = start no new download, 2nd = abort the running
 ones; rerun to resume. It exits 1 if a batch failed, 130 if interrupted.
 fetch-all and map work on the newest *-batch-recover run unless --run-dir or --new says otherwise.
+map --from-run NAME reads the results of another run directory. Under the daemon this is the stage batch_map.
 map writes <run>/recover_report.md and <run>/sym_run/<name>/ (plan.tsv, answers.jsonl, batch_state.json,
 batches/); --recheck then validates each with 13_sym_run.py --recheck. --config FILE replaces the default run
 list (haiku_laws, haiku_rest): a JSON list of {"name", "kinds", "exclude_kinds", "scope", "max_articles",
@@ -29,7 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from lawlean.llmops import recover, runs  # noqa: E402
-from lawlean.platform import interrupt, log  # noqa: E402
+from lawlean.platform import interrupt, log, progress  # noqa: E402
 
 STAGE = "batch-recover"
 
@@ -128,11 +129,47 @@ def cmd_plan(a) -> None:
                         inputs=inputs_of(a.out), outputs=written)
 
 
+def source_batches(a, rd: Path) -> Path:
+    """The downloaded results to map: --from-run, else the run directory's own, else with --latest-source the
+    newest batch-recover run that has some."""
+    d = rd / "batches"
+    if a.from_run:
+        d = a.runs / a.from_run / "batches"
+    elif a.latest_source and not any(d.glob("*.jsonl")):
+        found = sorted(p for p in a.runs.glob(f"*-{STAGE}-????/batches") if any(p.glob("*.jsonl")))
+        d = found[-1] if found else d
+    if not any(d.glob("*.jsonl")):
+        sys.exit(f"no batch results in {d}")
+    print(f"batch results: {d}", flush=True)
+    return d
+
+
+def cut_partial_line(p: Path) -> None:
+    """Drop a last line that a killed process did not finish."""
+    if p.is_file():
+        data = p.read_bytes()
+        if data and not data.endswith(b"\n"):
+            with p.open("r+b") as fh:
+                fh.truncate(data.rfind(b"\n") + 1)
+
+
 def cmd_map(a) -> None:
-    check_pins(a.data)
+    if not a.pins_checked:
+        check_pins(a.data)
     rd = run_dir(a)
     cfg = configs(a)
-    done = recover.recover(rd / "batches", rd, a.out, cfg)
+    marker = rd / "mapped.json"
+    if a.resume and marker.is_file():          # the mapping is complete: keep it and the accepted rows
+        saved = json.loads(marker.read_text(encoding="utf-8"))
+        batch_dir = Path(saved["batches"])
+        done = {name: rd / rel for name, rel in saved["runs"].items()}
+        for od in done.values():
+            cut_partial_line(od / "answers.jsonl")
+    else:
+        batch_dir = source_batches(a, rd)
+        done = recover.recover(batch_dir, rd, a.out, cfg)
+        marker.write_text(json.dumps({"batches": str(batch_dir), "runs": {
+            name: od.relative_to(rd).as_posix() for name, od in done.items()}}), encoding="utf-8")
     failed = []
     if a.recheck:
         for c in cfg:                      # in config order: a seeded run needs the earlier one validated
@@ -143,9 +180,12 @@ def cmd_map(a) -> None:
             seeds = [str(done[s].resolve()) for s in c.seed_from.split(",") if s in done]
             if seeds:
                 cmd += ["--seed-from", ",".join(seeds)]
-            if subprocess.run(cmd, env={**os.environ, "PYTHONUTF8": "1"}).returncode:
+            progress.phase(f"{c.name}: loading")
+            env = {**os.environ, "PYTHONUTF8": "1", progress.PHASE_ENV: c.name}
+            if subprocess.run(cmd, env=env).returncode:
                 failed.append(c.name)
-    batch_files = sorted((rd / "batches").glob("*.jsonl"))
+                progress.error(f"{c.name}: recheck failed")
+    batch_files = sorted(batch_dir.glob("*.jsonl"))
     outputs = [rd / "recover_report.md", rd / "mismatches.tsv"] + \
         [p for od in done.values() for p in (od / "plan.tsv", od / "answers.jsonl", od / "batch_state.json")]
     runs.write_manifest(rd, STAGE,
@@ -184,6 +224,11 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("map", parents=[common, src])
     p.add_argument("--recheck", action="store_true", help="validate with 13_sym_run.py --recheck")
     p.add_argument("--judge-workers", type=int, default=0, help="--recheck processes (0 = CPU count)")
+    p.add_argument("--from-run", help="map the batches/ of this run directory under --runs")
+    p.add_argument("--latest-source", action="store_true",
+                   help="without --from-run or own batches: the newest batch-recover run that has results")
+    p.add_argument("--resume", action="store_true", help="keep a finished mapping of the run directory")
+    p.add_argument("--pins-checked", action="store_true", help="the caller has verified the corpus pins")
     p.set_defaults(fn=cmd_map)
     a = ap.parse_args(argv)
     a.fn(a)

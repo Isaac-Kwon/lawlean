@@ -29,7 +29,7 @@ from pathlib import Path
 
 from lawlean.llm.claude import results_from_file
 from lawlean.llmops.runs import ROOT
-from lawlean.platform import interrupt, log
+from lawlean.platform import interrupt, log, progress
 
 RESULT_DAYS = 29        # results stay downloadable this long after a batch was created
 CID = re.compile(r"^r(\d+)_(\d+)$")
@@ -580,13 +580,18 @@ def recover(batch_dir: Path, rd: Path, out: Path, configs: list[Config] | None =
     """Write rd/sym_run/<run>/{plan.tsv, answers.jsonl, batch_state.json, batches/}, rd/recover_report.md and
     rd/mismatches.tsv. → {run name: directory}."""
     configs = configs or DEFAULT_CONFIGS
+    progress.phase("reading batches", unit="batch")
     batches, other = load_batches(batch_dir)
     if not batches:
         raise SystemExit(f"no 13_sym_run results in {batch_dir}")
     sym = sym_run_module()
     store = sym.Store(out)
     say("building plans …")
-    plans = {c.name: make_plan(sym, store, out, c) for c in configs}
+    progress.phase("building plans", total=len(configs), unit="run")
+    plans = {}
+    for c in configs:
+        plans[c.name] = make_plan(sym, store, out, c)
+        progress.update(done=len(plans), force=True)
     with (out / "law_nodes.csv").open(encoding="utf-8") as fh:
         parent = {r["id"]: r.get("parent") or "" for r in csv.DictReader(fh)}
 
@@ -612,6 +617,7 @@ def recover(batch_dir: Path, rd: Path, out: Path, configs: list[Config] | None =
     if meta_p.exists():
         created = {b["id"]: b["created_at"] for b in json.loads(meta_p.read_text(encoding="utf-8"))}
     say("mapping …")
+    progress.phase("mapping", unit="batch", total=len(batches))
     assign(batches, configs, plans, make_replay, created)
     runs = {}
     for c in configs:

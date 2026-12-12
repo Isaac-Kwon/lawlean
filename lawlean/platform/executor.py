@@ -10,7 +10,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
-from . import partial, pins, runs, stages
+from . import partial, pins, progress, runs, stages
 from .config import Config, repo_root, secret_env
 
 SCOPE_STAGES = ("01_enumerate",)
@@ -169,7 +169,7 @@ def expand_command(cfg: Config, stage: stages.Stage, params: dict, work: Path) -
             out.append(str(cfg.corpus(name)))
             continue
         out.append(el.replace("{python}", sys.executable).replace("{root}", repo_root().as_posix())
-                   .replace("{work_dir}", str(work)))
+                   .replace("{work_dir}", str(work)).replace("{runs_dir}", str(cfg.out / "runs")))
     return out
 
 
@@ -346,7 +346,10 @@ def _run_locked(cfg, store, stage, run, params, sources, echo) -> None:
         argv = partial.argv(run, work, argv)
         run.m["command"] = ["python"] + [_portable(cfg, a) for a in argv[1:]]
         run.save()
-        env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+        shutil.rmtree(run.dir / "progress", ignore_errors=True)
+        env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8",
+               progress.ENV: str(run.dir / "progress")}
+        env.pop(progress.PHASE_ENV, None)
         if stage.resource_class in ("llm", "io"):
             env.update(secret_env())
         code = _spawn(stage, argv, env, work, log_path, echo) if partial.needs_script(run) else 0

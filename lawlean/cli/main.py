@@ -461,7 +461,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = s.add_parser("show")
     p.add_argument("job")
     p.set_defaults(func=cmd_jobs_show)
-    for name in ("cancel", "resume"):
+    for name in ("cancel", "pause", "resume"):
         p = s.add_parser(name)
         p.add_argument("job")
         p.set_defaults(func=cmd_jobs_act)

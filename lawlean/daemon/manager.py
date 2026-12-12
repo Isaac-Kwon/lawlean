@@ -9,13 +9,14 @@ from collections import Counter
 
 import psutil
 
-from lawlean.platform import config, executor, partial, pins, presets, runs, stages
+from lawlean.platform import config, executor, partial, pins, presets, progress, runs, stages
 
 from .events import Hub
 from .proc import Tree
 from .queue import Queue
 
 TICK = 0.3
+PAUSED = "paused by the user"
 ACTIVE = ("queued", "running", "waiting_external")
 
 
@@ -74,7 +75,7 @@ class Manager:
         self.state: dict[str, dict] = {}         # job_id -> log offset, progress
         self.wake = threading.Event()
         self.stopping = False
-        self.cancelling: set[str] = set()        # killed by cancel, the run not yet marked
+        self.stopping_as: dict[str, str] = {}    # killed by cancel or pause, the run not yet marked
         self.thread: threading.Thread | None = None
         self.current = self.pointers()
         self._resources_at = 0.0
@@ -91,9 +92,10 @@ class Manager:
         out["params"] = job["params"] or {}
         if job["scope"]:
             out["scope"] = job["scope"]
-        progress = self.state.get(job["job_id"], {}).get("progress")
-        if progress:
-            out["progress"] = progress
+        reported = self.state.get(job["job_id"], {}).get("progress") \
+            or progress.read(self.cfg.out / "runs" / job["run_id"] / "progress")
+        if reported:
+            out["progress"] = reported
         return out
 
     def job(self, job_id: str) -> dict:
@@ -177,20 +179,35 @@ class Manager:
             if job["status"] not in ("queued", "running", "waiting_external", "interrupted"):
                 raise ApiError("conflict", f"job is {job['status']}", 409)
             tree = self.procs.get(job_id)
-            if tree:
-                tree.kill()
-                self.cancelling.add(job_id)      # if the lock stays busy, _watch finishes the cancel
-            run = self._locked_run(job)
-            status = self._cancel_run(run)
-            self._forget(job_id)
-            self._finish(job, status, run)
-            return self.view(self.queue.get(job_id))
+            return self._stop_job(job, "cancelled")
 
-    def _cancel_run(self, run: runs.Run | None) -> str:
+    def pause(self, job_id: str) -> dict:
+        """Stop a running job so that `resume` continues it; a daemon restart leaves it stopped."""
+        with self.lock:
+            job = self.job(job_id)
+            if job["status"] != "running" or job_id not in self.procs:
+                raise ApiError("conflict", f"job is {job['status']}", 409)
+            if not stages.get(job["stage"]).resumable:
+                raise ApiError("conflict", f"{job['stage']} is not resumable", 409)
+            return self._stop_job(job, "interrupted")
+
+    def _stop_job(self, job: dict, status: str) -> dict:
+        job_id = job["job_id"]
+        tree = self.procs.get(job_id)
+        if tree:
+            tree.kill()
+            self.stopping_as[job_id] = status      # if the lock stays busy, _watch finishes this
+        run = self._locked_run(job)
+        status = self._stopped(run, status)
+        self._forget(job_id)
+        self._finish(job, status, run, PAUSED if status == "interrupted" else None)
+        return self.view(self.queue.get(job_id))
+
+    def _stopped(self, run: runs.Run | None, status: str) -> str:
         if run is None:
-            return "cancelled"
-        if run.status in ("queued", "running", "waiting_external", "interrupted"):
-            run.set_status("cancelled")
+            return status
+        if run.status in ("queued", "running", "waiting_external", "interrupted") and run.status != status:
+            run.set_status(status)
         return run.status
 
     def _forget(self, job_id: str) -> None:
@@ -198,7 +215,7 @@ class Manager:
         tree = self.procs.pop(job_id, None)
         if tree:
             tree.close()
-        self.cancelling.discard(job_id)
+        self.stopping_as.pop(job_id, None)
 
     def resume(self, job_id: str) -> dict:
         with self.lock:
@@ -248,7 +265,7 @@ class Manager:
                         run.set_status("interrupted")
                     if run.status in ("succeeded", "failed", "cancelled", "waiting_external"):
                         self._finish(job, run.status, run)
-                    elif stages.get(job["stage"]).resumable:
+                    elif stages.get(job["stage"]).resumable and job["error"] != PAUSED:
                         self._requeue(job)
                     else:
                         self.queue.update(job["job_id"], status=run.status)
@@ -372,8 +389,9 @@ class Manager:
                 continue
             try:
                 run = self._locked_run(job, tries=1)
-                if job_id in self.cancelling:
-                    status = self._cancel_run(run)
+                wanted = self.stopping_as.get(job_id)
+                if wanted:
+                    status = self._stopped(run, wanted)
                 else:
                     if run and run.status in ("queued", "running"):       # the worker died without saying why
                         run.set_status("failed", {"message": f"worker exited with {code}", "log": "logs/worker.log"})
@@ -384,12 +402,12 @@ class Manager:
                 print(f"finishing {job_id}: {e}", file=sys.stderr, flush=True)
                 continue
             self._forget(job_id)
-            self._finish(job, status, run)
+            self._finish(job, status, run, PAUSED if wanted == "interrupted" else None)
 
     def _finish(self, job: dict, status: str, run: runs.Run | None, error: str | None = None) -> None:
         job_id = job["job_id"]
         if run:
-            error = (run.m.get("error") or {}).get("message")
+            error = (run.m.get("error") or {}).get("message") or error
         self.queue.update(job_id, status=status, ended_at=(run.m.get("ended_at") if run else None) or runs.now(),
                           error=error)
         view = self.view(self.queue.get(job_id))
@@ -419,16 +437,19 @@ class Manager:
                 lines = [x for x in text.split("\n") if x.strip()]
         for line in lines[-20:]:
             self.hub.publish("job.log", {"line": line[:2000], "stream": "stdout"}, job_id)
-        progress = self.measure(job, run_dir, st) or {"done": 0, "total": None}
+        found = self.measure(job, run_dir, st) or {"done": 0, "total": None}
         note = lines[-1][:200] if lines else st.get("progress", {}).get("note")
-        if note:
-            progress["note"] = note
-        if progress != st.get("progress"):
-            st["progress"] = progress
-            self.hub.publish("job.progress", progress, job_id)
+        if note and not found.get("note"):
+            found["note"] = note
+        if found != st.get("progress"):
+            st["progress"] = found
+            self.hub.publish("job.progress", found, job_id)
 
     def measure(self, job: dict, run_dir, state: dict) -> dict | None:
-        """done/total of a running job, when its stage leaves something countable."""
+        """What the job reports (progress.py), else done/total when its stage leaves something countable."""
+        reported = progress.read(run_dir / "progress")
+        if reported:
+            return reported
         if job["resource_class"] != "llm":
             return None
         return partial.progress(job["stage"], job["params"], run_dir / "work")

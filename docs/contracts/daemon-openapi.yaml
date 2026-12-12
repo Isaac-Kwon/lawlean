@@ -176,6 +176,18 @@ paths:
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } } }
         4XX: { $ref: "#/components/responses/Error" }
+  /v1/jobs/{jobId}/pause:
+    post:
+      operationId: pauseJob
+      tags: [jobs]
+      summary: Stop a running resumable job as interrupted; it stays so until resumed, also across restarts
+      parameters:
+        - { $ref: "#/components/parameters/JobId" }
+        - { $ref: "#/components/parameters/Client" }
+      requestBody: { required: true, content: { application/json: { schema: { type: object, additionalProperties: false } } } }
+      responses:
+        "200": { description: The job, content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } } }
+        4XX: { $ref: "#/components/responses/Error" }
   /v1/jobs/{jobId}/resume:
     post:
       operationId: resumeJob
@@ -361,8 +373,25 @@ components:
         done: { type: integer }
         total: { type: [integer, "null"] }
         failed: { type: integer }
-        unit: { enum: [law, article, file, row] }
+        unit: { type: string }
         note: { type: string }
+        phase: { type: string, description: "present when the job reports structured progress" }
+        ok: { type: integer }
+        rate: { type: number, description: "per minute, current phase" }
+        eta_sec: { type: [integer, "null"] }
+        errors: { type: array, items: { type: string }, description: "most recent, oldest first" }
+        workers:
+          type: array
+          items:
+            type: object
+            required: [name, item, done, total, ok, failed]
+            properties:
+              name: { type: string }
+              item: { type: string, description: "what it works on; empty when idle" }
+              done: { type: integer }
+              total: { type: [integer, "null"] }
+              ok: { type: integer }
+              failed: { type: integer }
     Preset:
       type: object
       additionalProperties: false

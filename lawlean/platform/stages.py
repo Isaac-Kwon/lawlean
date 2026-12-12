@@ -46,6 +46,7 @@ ART: dict[str, tuple[str, ...]] = {
     "batch_state": (f"{SYM}/batch_state.json",),
     "batch_results": (f"{SYM}/batches/",),
     "batch_stats": (f"{SYM}/batch_stats.md", f"{SYM}/batch_stats.json"),
+    "batch_mapping": ("recover/",),
     "check_report": ("check/",),
     "closure": ("closure/",),
 }
@@ -86,11 +87,12 @@ class Stage:
     law_param: str | None = None                 # param that takes the --law values
     version: int = 1
     copy_inputs: bool = False                    # the script rewrites an input file: never hard link
+    continues: bool = False                      # a rule stage that skips finished work when run again
 
     @property
     def keeps_work(self) -> bool:
         """The script skips finished work, so a second invocation must find its work directory."""
-        return self.resource_class == "llm"
+        return self.resource_class == "llm" or self.continues
 
     def schema(self) -> dict:
         s = {"type": "object", "properties": self.params, "additionalProperties": False}
@@ -285,6 +287,17 @@ STAGES: list[Stage] = [
           outputs=[Out("check_report")],
           params={"cmd": enum("check", "lean", "all", default="check"), "laws": STR, "today": STR,
                   "examples": INT, "jobs": POS, "timeout": POS}, resource_class="lean"),
+    Stage("batch_map", "Map downloaded batch results to articles and recheck them", "batch_recover.py",
+          ["map", *OUT_ARGS, "--runs", "{runs_dir}", "--run-dir", "{work_dir}/recover", "--latest-source",
+           *flag("--from-run", "from_run"), "--pins-checked", "--resume", "--recheck",
+           *flag("--judge-workers", "judge_workers")],
+          inputs=[In("laws", L01), In("units", L01, False), In("parsed_docs", L01), *GRAPH_IN],
+          outputs=[Out("batch_mapping")],
+          params={"from_run": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+                               "description": "directory under out/runs with batches/; default: the newest "
+                                              "batch-recover run that has results"},
+                  "judge_workers": {**INT, "description": "recheck processes (0 = CPU count)"}},
+          parallel_unit="law", continues=True),
     Stage("18_batch_stats", "Token and cost statistics of a batch run", "18_batch_stats.py",
           [*SYM_ARGS, *flag("--top", "top")],
           inputs=[In("batch_state", "13_sym_run"), In("batch_results", "17_batch_fetch"),
