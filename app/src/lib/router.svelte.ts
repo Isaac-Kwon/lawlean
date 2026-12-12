@@ -1,0 +1,27 @@
+// Hash routes, so the site needs no server rewrites under any base path.
+export type Route =
+  | { view: "home" }
+  | { view: "law"; law: string }
+  | { view: "unit"; uid: string }
+  | { view: "words"; word: string };
+
+export function parseRoute(hash: string): Route {
+  const [head, ...rest] = hash.replace(/^#\/?/, "").split("/");
+  let arg = rest.join("/");
+  try {
+    arg = decodeURIComponent(arg);
+  } catch {
+    // keep the raw text
+  }
+  if (head === "law" && arg) return { view: "law", law: arg };
+  if (head === "u" && arg) return { view: "unit", uid: arg };
+  if (head === "words") return { view: "words", word: arg };
+  return { view: "home" };
+}
+
+export const lawHref = (law: string) => `#/law/${encodeURIComponent(law)}`;
+export const unitHref = (uid: string) => (uid.includes(".") ? `#/u/${encodeURIComponent(uid)}` : lawHref(uid));
+export const wordHref = (word: string) => `#/words/${encodeURIComponent(word)}`;
+
+export const router = $state({ route: parseRoute(typeof location === "undefined" ? "" : location.hash) });
+if (typeof window !== "undefined") window.addEventListener("hashchange", () => (router.route = parseRoute(location.hash)));

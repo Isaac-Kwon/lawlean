@@ -1,0 +1,6 @@
+group	name	kind	arity	src	n_articles
+L011357	개인정보처리자	prim	1	L011357.A2.I5	2
+L011357	동의	prim	2	L011357.A15.P1.I1	2
+L011357	수집	prim	1	L011357.A2.I2	1
+L011357	알림	prim	1	L011357.A15.P2	2
+L011357	정보주체	prim	2	L011357.A2.I3	1
