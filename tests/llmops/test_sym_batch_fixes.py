@@ -177,3 +177,12 @@ def test_batch_stats_after_retry_failed(tmp_path):
     p.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
     ok = stats.tries_ok(p)
     assert (ok["0:r0_0"], ok["1:r1_0"]) == (False, True)
+
+
+def test_unlisted_model_price_is_announced(capsys):
+    claude.cost("claude-unknown-9", {"input_tokens": 10})
+    claude.cost("claude-unknown-9", {"input_tokens": 10})
+    err = capsys.readouterr().err
+    assert err.count("claude-unknown-9") == 1
+    claude.cost("claude-haiku-5-5", {"input_tokens": 10})
+    assert capsys.readouterr().err == ""
