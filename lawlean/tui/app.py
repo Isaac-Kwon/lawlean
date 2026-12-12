@@ -313,11 +313,16 @@ class Lawlean(App):
 
     def submit(self, req: dict) -> None:
         body = {"stage": req["stage"], "params": req["params"]}
-        if req["laws"]:
-            body["scope"] = {"laws": req["laws"]}
-        job = self.call(self.client.post, "/v1/jobs", body)
-        if job:
-            self.notify(f"queued {job['job_id']}", markup=False)
+        scopes = [req["laws"]]
+        if self.stage_list[req["stage"]]["resource_class"] == "llm":
+            scopes = [[law] for law in req["laws"]] or [[]]          # LLM stages: one job per law
+        queued = []
+        for laws in scopes:
+            job = self.call(self.client.post, "/v1/jobs", {**body, **({"scope": {"laws": laws}} if laws else {})})
+            if job:
+                queued.append(job["job_id"])
+        if queued:
+            self.notify(f"queued {', '.join(queued)}", markup=False)
             self.screen_stack[0].query_one("#tabs", TabbedContent).active = "jobs-tab"
             self.refresh_jobs()
 

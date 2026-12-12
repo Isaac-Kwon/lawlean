@@ -9,7 +9,7 @@ from collections import Counter
 
 import psutil
 
-from lawlean.platform import config, executor, pins, presets, runs, stages
+from lawlean.platform import config, executor, partial, pins, presets, runs, stages
 
 from .events import Hub
 from .proc import Tree
@@ -31,7 +31,7 @@ def as_api_error(e: Exception) -> ApiError:
         return ApiError("pin_mismatch", msg, 409)
     if msg.startswith("missing_input"):
         return ApiError("missing_input", msg, 409)
-    if msg.startswith("bad params") or isinstance(e, presets.PresetError):
+    if msg.startswith("bad params") or isinstance(e, (presets.PresetError, partial.ScopeError)):
         return ApiError("invalid_params", msg)
     if isinstance(e, KeyError) or msg.startswith("no run matches"):
         return ApiError("not_found", msg, 404)
@@ -156,9 +156,10 @@ class Manager:
                 raise ApiError("missing_input", f"run {run_id} has no {artifact}", 409)
         input_runs = list(dict.fromkeys((req.get("inputs") or {}).values()))
         scope = req.get("scope") or {}
-        if req.get("base_run") or scope.get("articles"):
-            raise ApiError("invalid_params", f"{stage.id} does not take base_run or an article scope")
-        return executor.prepare(self.cfg, stage.id, params, input_runs, scope.get("laws"))
+        if set(scope) - {"laws", "articles"}:
+            raise ApiError("invalid_params", "scope takes laws and articles")
+        return executor.prepare(self.cfg, stage.id, params, input_runs, scope.get("laws"), scope.get("articles"),
+                                req.get("base_run"))
 
     def cancel(self, job_id: str) -> dict:
         with self.lock:
@@ -397,4 +398,6 @@ class Manager:
 
     def measure(self, job: dict, run_dir, state: dict) -> dict | None:
         """done/total of a running job, when its stage leaves something countable."""
-        return None
+        if job["resource_class"] != "llm":
+            return None
+        return partial.progress(job["stage"], job["params"], run_dir / "work")

@@ -12,7 +12,8 @@ from pathlib import Path
 import duckdb
 
 from lawlean.daemon import client as daemon_client
-from lawlean.platform import catalog, closure_index, config, executor, legacy, pins, presets, runs, stages
+from lawlean.platform import (catalog, closure_index, config, executor, legacy, partial, pins, presets, runs,
+                              stages)
 
 
 def version() -> str:
@@ -65,12 +66,23 @@ def cmd_run(cfg, a) -> int:
     params = presets.load(cfg, a.preset, stage.id) if a.preset else {}
     params.update(parse_sets(stage, a.set))
     echo = None if a.quiet else lambda line: print(line, end="", file=sys.stderr)
-    run = executor.execute(cfg, stage.id, params, a.input_run, a.law, confirm_llm=a.yes, echo=echo)
+    run = executor.execute(cfg, stage.id, params, a.input_run, a.law, confirm_llm=a.yes, echo=echo,
+                           articles=a.article, base_run=a.base_run)
+    return report_run(run)
+
+
+def report_run(run: runs.Run) -> int:
     print(run.id)
     if run.status != "succeeded":
         print(f"{run.status}: {run.m.get('error', {}).get('message', '')} (see {run.dir / 'logs'})", file=sys.stderr)
         return 1
     return 0
+
+
+def cmd_runs_merge(cfg, a) -> int:
+    stage = stages.get(store(cfg).get(a.runs[0]).stage)
+    echo = None if a.quiet else lambda line: print(line, end="", file=sys.stderr)
+    return report_run(executor.execute(cfg, stage.id, confirm_llm=a.yes, echo=echo, merge=a.runs, base_run=a.base_run))
 
 
 def cmd_stages_ls(cfg, a) -> int:
@@ -299,7 +311,11 @@ def cmd_jobs_submit(cfg, a) -> int:
         model = params.get("model") or "(backend default)"
         raise executor.StageError(f"{stage.id} calls a model ({model}; scope {', '.join(a.law) or 'as configured'}) "
                                   "and can cost money; pass --yes to submit it")
+    if a.split_laws and (not a.law or a.article):
+        raise executor.StageError("--split-laws needs --law and no --article")
     req = {"stage": stage.id, "params": params, "priority": a.priority}
+    if a.base_run:
+        req["base_run"] = a.base_run
     if a.preset:
         req["preset"] = a.preset
     if a.input_run:
@@ -307,10 +323,11 @@ def cmd_jobs_submit(cfg, a) -> int:
         wanted = {i.artifact for i in stage.inputs}
         req["inputs"] = {o["artifact"]: r.id for r in map(st.get, a.input_run) for o in r.m["outputs"]
                          if o["artifact"] in wanted}
-    if a.law:
-        req["scope"] = {"laws": a.law}
-    job = _daemon(cfg).post("/v1/jobs", req)
-    print(f"{job['job_id']} {job['run_id']}")
+    scope = {k: v for k, v in (("laws", a.law), ("articles", a.article)) if v}
+    daemon = _daemon(cfg)
+    for one in ([{"laws": [law]} for law in a.law] if a.split_laws else [scope]):
+        job = daemon.post("/v1/jobs", {**req, **({"scope": one} if one else {})})
+        print(f"{job['job_id']} {job['run_id']}")
     return 0
 
 
@@ -339,6 +356,8 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--preset")
     r.add_argument("--law", action="append", default=[], help="law uid or title (repeatable)")
     r.add_argument("--set", action="append", default=[], metavar="k=v")
+    r.add_argument("--article", action="append", default=[], help="LLM stages: L….A15, or A15 with one --law")
+    r.add_argument("--base-run", metavar="RUN", help="keep this run's records outside the scope")
     r.add_argument("--yes", action="store_true", help="confirm a stage that calls a model")
     r.add_argument("-q", "--quiet", action="store_true", help="do not echo the script output")
     r.set_defaults(func=cmd_run)
@@ -362,6 +381,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("a")
     p.add_argument("b")
     p.set_defaults(func=cmd_runs_diff)
+    p = s.add_parser("merge", help="combine scoped LLM runs (e.g. one per law) into one run")
+    p.add_argument("runs", nargs="+")
+    p.add_argument("--base-run", metavar="RUN")
+    p.add_argument("--yes", action="store_true", help="confirm (13_sym_run contacts the model endpoint)")
+    p.add_argument("-q", "--quiet", action="store_true")
+    p.set_defaults(func=cmd_runs_merge)
     p = s.add_parser("adopt", help="make a run current for its stage")
     p.add_argument("run")
     p.set_defaults(func=cmd_runs_adopt)
@@ -440,6 +465,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--preset")
     p.add_argument("--law", action="append", default=[])
     p.add_argument("--set", action="append", default=[], metavar="k=v")
+    p.add_argument("--article", action="append", default=[])
+    p.add_argument("--base-run", metavar="RUN")
+    p.add_argument("--split-laws", action="store_true", help="one job per --law")
     p.add_argument("--priority", type=int, default=0)
     p.add_argument("--yes", action="store_true", help="confirm a stage that calls a model")
     p.set_defaults(func=cmd_jobs_submit)
@@ -463,7 +491,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     try:
         return a.func(config.load(), a)
-    except (daemon_client.DaemonError, catalog.CatalogError, duckdb.Error, executor.StageError, pins.PinError, presets.PresetError, runs.RunError, KeyError,
+    except (daemon_client.DaemonError, catalog.CatalogError, duckdb.Error, executor.StageError, partial.ScopeError, pins.PinError, presets.PresetError, runs.RunError, KeyError,
             FileNotFoundError, ValueError) as e:
         print(f"error: {e.args[0] if isinstance(e, KeyError) else e}", file=sys.stderr)
         return 1

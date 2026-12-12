@@ -1,4 +1,4 @@
-"""Run one stage inline and write its manifest (docs/contracts/run.md)."""
+"""Prepare and execute one stage run and write its manifest (docs/contracts/run.md)."""
 from __future__ import annotations
 
 import os
@@ -10,7 +10,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
-from . import pins, runs, stages
+from . import partial, pins, runs, stages
 from .config import Config, repo_root, secret_env
 
 SCOPE_STAGES = ("01_enumerate",)
@@ -80,12 +80,21 @@ def _matching(run: runs.Run, spec: stages.In) -> list[dict]:
     return [o for o in run.outputs(spec.artifact) if run.stage == spec.from_stage or o["path"] in want]
 
 
-def resolve_inputs(store: runs.Store, stage: stages.Stage, explicit: list[str]) -> list[tuple[runs.Run, dict]]:
+def wanted_inputs(stage: stages.Stage, params: dict) -> list[stages.In]:
+    """04 reads earlier answers only to draft Lean, and conflict candidates only to review them."""
+    if stage.id != "04_llm_batch":
+        return stage.inputs
+    only = {"llm_answers": "lean", "analysis": "conflict"}
+    return [i for i in stage.inputs if only.get(i.artifact, params.get("task")) == params.get("task")]
+
+
+def resolve_inputs(store: runs.Store, stage: stages.Stage, explicit: list[str],
+                   params: dict | None = None) -> list[tuple[runs.Run, dict]]:
     """[(source run, its output entry)]: an explicit run first, else current/<producing stage>."""
     given = [store.get(r) for r in explicit]
     used: set[str] = set()
     out: list[tuple[runs.Run, dict]] = []
-    for spec in stage.inputs:
+    for spec in wanted_inputs(stage, params or {}):
         given_sorted = sorted(given, key=lambda r: r.stage != spec.from_stage)
         src = next((r for r in given_sorted if _matching(r, spec)), None)
         if src is None:
@@ -198,13 +207,34 @@ def required_corpora(stage: stages.Stage, params: dict, sources) -> set[str]:
 # ---------- execution ----------
 
 def prepare(cfg: Config, stage_id: str, params: dict | None = None, input_runs: list[str] | None = None,
-            laws: list[str] | None = None) -> runs.Run:
+            laws: list[str] | None = None, articles: list[str] | None = None, base_run: str | None = None,
+            merge: list[str] | None = None) -> runs.Run:
     """Check params, inputs and pins and create a `queued` run. Nothing is created when a check fails."""
     stage = stages.get(stage_id)
-    laws = list(laws or [])
-    params = effective_params(cfg, stage, params or {}, laws)
+    laws, articles = list(laws or []), list(articles or [])
+    scoped = stage.id in partial.SCOPED
+    if not scoped and (articles or base_run or merge):
+        raise StageError(f"bad params for {stage.id}: it does not take an article scope, base_run or merge")
     store = runs.Store(cfg.out, cfg.workspace)
-    sources = resolve_inputs(store, stage, list(input_runs or []))
+    earlier, parts, base = None, [], None
+    if merge:
+        parts = [partial.check_earlier(store, stage, r, pins.pinned(), "merged run") for r in merge]
+        if laws or articles or not all(p.m.get("scope") for p in parts):
+            raise StageError("a merge takes its scope from scoped runs; give no laws or articles")
+        params = {**parts[0].m["params"], **(params or {})}
+    if base_run:
+        base = partial.check_earlier(store, stage, base_run, pins.pinned(), "base run")
+        if not (laws or articles or merge):
+            raise StageError("base_run needs a scope (laws or articles)")
+    params = effective_params(cfg, stage, params or {}, [] if scoped else laws)
+    sources = resolve_inputs(store, stage, list(input_runs or []), params)
+    for part in parts:
+        sources += [(part, o) for o in part.outputs(partial.ANSWERS[stage.id])]
+    if scoped and merge:
+        earlier = partial.union([p.m["scope"] for p in parts])
+    elif scoped and (laws or articles):
+        laws_in = next((r.path(o) for r, o in sources if o["artifact"] == "laws"), None)
+        earlier = partial.resolve_scope(laws_in, laws, articles)
     corpus = pins.verify(cfg, required_corpora(stage, params, sources))      # before anything runs
     scope_laws = laws or (params.get(stage.law_param) if stage.law_param and stage.id != "01_enumerate" else None)
 
@@ -217,8 +247,20 @@ def prepare(cfg: Config, stage_id: str, params: dict | None = None, input_runs: 
     fields = {"inputs": inputs, "params": params, "code": runs.code_info(),
               "corpus": {"lock_sha256": pins.lock_sha256(), "pins": corpus},
               "parent_runs": sorted({r.id for r, _ in sources})}
-    if scope_laws:
+    if earlier:
+        fields["scope"] = earlier
+    elif scope_laws and not scoped:
         fields["scope"] = {"laws": scope_laws if isinstance(scope_laws, list) else [scope_laws]}
+    if base:
+        fields["base_run"] = base.id
+        fields["parent_runs"] = sorted({base.id, *fields["parent_runs"]})
+    if parts:
+        fields["note"] = partial.MERGE_NOTE + ",".join(p.id for p in parts)
+    if stage.id == "04_llm_batch" and earlier:
+        if params["task"] == "conflict":
+            raise StageError("bad params for 04_llm_batch: the conflict task has no law scope")
+        partial.argv(runs.Run(cfg.out, {"stage": {"id": stage.id}, "params": params, "scope": earlier}, cfg.out),
+                     cfg.out, [])                                   # reject an impossible scope now
     return runs.create(cfg.out, stage.id, stage.version, **fields)
 
 
@@ -261,12 +303,13 @@ def run_prepared(cfg: Config, run: runs.Run, echo=None) -> runs.Run:
 
 
 def execute(cfg: Config, stage_id: str, params: dict | None = None, input_runs: list[str] | None = None,
-            laws: list[str] | None = None, confirm_llm: bool = False, echo=None) -> runs.Run:
+            laws: list[str] | None = None, confirm_llm: bool = False, echo=None,
+            articles: list[str] | None = None, base_run: str | None = None, merge: list[str] | None = None) -> runs.Run:
     """Run a stage now. Raises before creating a run for bad params, missing inputs or a pin mismatch."""
     stage = stages.get(stage_id)
     if stage.resource_class == "llm" and not confirm_llm:
         raise StageError(f"{stage.id} calls a model and can cost money; pass --yes to run it")
-    return run_prepared(cfg, prepare(cfg, stage_id, params, input_runs, laws), echo)
+    return run_prepared(cfg, prepare(cfg, stage_id, params, input_runs, laws, articles, base_run, merge), echo)
 
 
 def _run_locked(cfg, store, stage, run, params, sources, echo) -> None:
@@ -281,7 +324,10 @@ def _run_locked(cfg, store, stage, run, params, sources, echo) -> None:
             shutil.rmtree(work)       # a rule stage starts over; an LLM stage continues from its partial answers
         _reclaim(stage, run.dir, work)
         work.mkdir(exist_ok=True)
+        merged = partial.merged_ids(run)
         for src, o in sources:
+            if src.id in merged:
+                continue                  # the records of merged runs are combined by partial.seed
             dst = o["path"].rstrip("/")
             if stage.id == "16_sym_compare":
                 dst = f"sym_run/{src.id}/{Path(dst).name}"
@@ -289,18 +335,28 @@ def _run_locked(cfg, store, stage, run, params, sources, echo) -> None:
                 # sym files sit at the run root of the producer; scripts want them under sym_run/run
                 dst = next((p.rstrip("/") for p in stages.ART[o["artifact"]] if Path(p).name == Path(dst).name), dst)
             place(src.path(o), work / dst, stage.copy_inputs)
+        partial.seed(store, run, work)
         argv = _adapt(stage, expand_command(cfg, stage, params, work), params, work, sources)
+        argv = partial.argv(run, work, argv)
         run.m["command"] = ["python"] + [_portable(cfg, a) for a in argv[1:]]
         run.save()
         env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
         if stage.resource_class in ("llm", "io"):
             env.update(secret_env())
-        code = _spawn(stage, argv, env, work, log_path, echo)
+        code = _spawn(stage, argv, env, work, log_path, echo) if partial.needs_script(run) else 0
+        if stage.resource_class == "llm":
+            run.m["model"] = partial.model_record(run, work, env)
         invocation.update(ended_at=runs.now(), exit_code=code)
         if code != 0:
             run.set_status("failed", {"message": f"{stage.script} exited with {code}", "exit_code": code,
                                       "log": "logs/stage.log"})
             return
+        if stage.id == "14_sym_axes" and run.m.get("scope"):
+            full = next(r.path(o) for r, o in sources if o["artifact"] == "sym_answers")
+            partial.finish_axes(run, work, full)
+        found = partial.counts(run, work)
+        if found:
+            run.m["counts"] = found
         missing = _collect(stage, run, work)
         if missing:
             run.set_status("failed", {"message": f"missing outputs: {', '.join(missing)}", "log": "logs/stage.log"})
