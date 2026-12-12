@@ -40,9 +40,6 @@ hooks:
 extra_css:
   - assets/extra.css
 
-extra_javascript:
-  - assets/dep.js
-
 plugins:
   - search:
       separator: '[\s\-\.\(\)「」]+'
@@ -59,7 +56,6 @@ plugins:
           site_description: 한국 법령을 Lean 4 로 형식화하는 방법론과 도구
           nav_translations:
             Home: 홈
-            Analysis: 분석
             Docs: 문서
             Getting started: 시작하기
             Methodology: 방법론
@@ -107,7 +103,6 @@ markdown_extensions:
 
 nav:
   - Home: index.md
-  - Analysis: analysis.md
   - Docs:
       - docs/index.md
       - Getting started: docs/getting-started.md
