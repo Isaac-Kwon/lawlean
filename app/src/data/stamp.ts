@@ -1,6 +1,11 @@
 // The version line at the top of every page.
-import type { Stamp } from "../../scripts/data-stamp.mjs";
-import type { DatasetInfo } from "./contract";
+import type { CodeStamp } from "../../scripts/data-stamp.mjs";
+
+/** version.json of the data: the commit it was published from. */
+export interface DataCommit {
+  commit: string;
+  time: string;
+}
 
 export interface Version {
   /** "data": a commit of the published data; "code": the lawlean commit that exported it. */
@@ -15,14 +20,18 @@ export function utc(time: string | null): string | null {
   return at && !Number.isNaN(at.getTime()) ? `${at.toISOString().slice(0, 16).replace("T", " ")} UTC` : null;
 }
 
-/**
- * The data commit is named only while the data read is the data the page was built with (published data can move
- * on without a new build), and never in the desktop app, whose data comes from the daemon.
- */
-export function version(stamp: Stamp, info: DatasetInfo, exporter: string | null, desktop: boolean): Version {
-  const { data, code } = stamp;
-  if (!desktop && data && data.key === JSON.stringify([info.source_runs, info.counts])) {
-    return { kind: "data", hash: data.hash, time: utc(data.time) };
+/** The content of version.json, or null when it is not in the expected form. */
+export function parseVersion(text: string): DataCommit | null {
+  try {
+    const v = JSON.parse(text) as Partial<DataCommit> | null;
+    return v && typeof v.commit === "string" && /^[0-9a-f]{40}$/.test(v.commit) && typeof v.time === "string"
+      ? { commit: v.commit, time: v.time } : null;
+  } catch {
+    return null;
   }
+}
+
+export function version(data: DataCommit | null, code: CodeStamp | null, exporter: string | null): Version {
+  if (data) return { kind: "data", hash: data.commit, time: utc(data.time) };
   return { kind: "code", hash: exporter, time: code && code.hash === exporter ? utc(code.time) : null };
 }
