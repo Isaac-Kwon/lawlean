@@ -60,17 +60,19 @@ def pct(xs: list, q: float) -> int:
 
 
 def tries_ok(answers: Path) -> dict:
-    """(article, try) → accepted. A later "recheck" acceptance counts for the article's last numbered try."""
+    """request → accepted. The request is its bcid "<round>:<custom_id>" ("try" starts again at 1 with
+    --retry-failed), or (article, try) for rows without one. A later "recheck" acceptance counts for the article's
+    last numbered try."""
     ok, last = {}, {}
     for ln in answers.open(encoding="utf-8"):
         r = json.loads(ln)
         t = r.get("try")
         if t == "recheck":
             if r.get("ok") and r["key"] in last:
-                ok[(r["key"], last[r["key"]])] = True
+                ok[last[r["key"]]] = True
         elif t is not None:
-            ok[(r["key"], t)] = bool(r.get("ok"))
-            last[r["key"]] = t
+            last[r["key"]] = r.get("bcid") or (r["key"], t)
+            ok[last[r["key"]]] = bool(r.get("ok"))
     return ok
 
 
@@ -136,7 +138,8 @@ def main() -> None:
             kind = kind_of.get(law, "?")
             for acc in (tot, by_round[rnd], by_batch[b], by_kind[kind], by_law[law]):
                 add(acc, u)
-            ok = ok_try.get((key, it.get("attempt", 0) + 1))      # None = not validated yet
+            ok = ok_try.get(f"{rnd}:{r['custom_id']}",            # None = not validated yet
+                            ok_try.get((key, it.get("attempt", 0) + 1)))
             add(acc_u if ok else pend_u if ok is None else waste_u, u)
             kind_ok[kind]["ok" if ok else "pending" if ok is None else "bad"] += 1
 

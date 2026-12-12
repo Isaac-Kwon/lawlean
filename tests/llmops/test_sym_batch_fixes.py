@@ -167,3 +167,13 @@ def test_latest_run_skips_compare_copies(tmp_path):
     import os
     os.utime(tmp_path / "sym_run" / "real" / "answers.jsonl", (1, 1))
     assert runlog.sym_run_dir(tmp_path, "latest").name == "real"
+
+
+def test_batch_stats_after_retry_failed(tmp_path):
+    """--retry-failed restarts "try" at 1: the two requests of one article are told apart by bcid."""
+    stats = load("batch_stats_fix", "18_batch_stats.py")
+    p = tmp_path / "answers.jsonl"
+    rows = [{"key": "k", "try": 1, "ok": False, "bcid": "0:r0_0"}, {"key": "k", "try": 1, "ok": True, "bcid": "1:r1_0"}]
+    p.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    ok = stats.tries_ok(p)
+    assert (ok["0:r0_0"], ok["1:r1_0"]) == (False, True)
