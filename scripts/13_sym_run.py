@@ -797,11 +797,13 @@ def main() -> None:
                              {k.strip() for k in a.kinds.split(",") if k.strip()} or None, a.scope,
                              {k.strip() for k in a.exclude_kinds.split(",") if k.strip()} or None)
         if a.per_law:
+            store.filter = {law for _, law, _ in plan}     # the graph loads once, for the plan's laws only
             plan = perlaw.order_per_law(plan, perlaw.definition_articles(store, plan))
         with plan_p.open("w", encoding="utf-8") as fh:
             fh.write("article\tlaw\tgroup\n")
             for row in plan:
                 fh.write("\t".join(row) + "\n")
+    store.filter = {law for _, law, _ in plan}
     grp = Counter(g for _, _, g in plan)
     msg = (f"계획 {len(plan)}조문 ({', '.join(f'{k} {v}' for k, v in grp.items())}), 법령 {len({l for _, l, _ in plan})}개; "
            f"{a.rate}조문/분이면 {len(plan) / a.rate / 60:.1f}시간 "
@@ -1083,7 +1085,6 @@ def main() -> None:
                 return "ok"
         return "fail"
 
-    store.filter = {law for _, law, _ in plan}
     store._load_graph()   # noqa: SLF001 — load once before the threads (lazy load is not thread-safe)
     log.say(1, f"모델 {client.model}, 동시 {a.workers}, 남은 조문 {len(todo)}")
     if getattr(client, "capacity", 0) and client.capacity < a.workers:
