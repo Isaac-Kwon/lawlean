@@ -58,7 +58,7 @@ def canon(node, ren: dict | None = None, names: bool = False, depth: list | None
         return f"{k}{','.join(ren[v] for v in node[1])}.{canon(node[2], ren, names, depth)}"
     if k == "eq":
         _, op, a, b = node
-        return "=" if names else f"{ren.get(a, a)}{op}{ren.get(b, b)}"
+        return op if names else f"{ren.get(a, a)}{op}{ren.get(b, b)}"
     if k == "atom":
         _, name, args = node
         return name if names else f"{name}({','.join(ren.get(a, a) for a in args)})"
@@ -96,9 +96,10 @@ def skel(node, atoms: Atoms, names: bool = False, ren: dict | None = None) -> tu
             return TT
         return atoms(canon(node, ren, names))
     if k == "eq":
-        if names:
-            return atoms("=")
         _, op, a, b = node
+        if names:
+            x = atoms("=")
+            return x if op == "=" else ("neg", x)
         r = ren or {}
         a, b = r.get(a, a), r.get(b, b)
         if a == b:
