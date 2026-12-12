@@ -51,6 +51,11 @@ def origin(term: str, key: str, law: str, prompt: set[str], lean: Lean) -> str:
     return "not_declared"
 
 
+def tier(reasons: list[str]) -> int:
+    """1: no usable answer, or an instruction-example word; 2: an actor or subject the law never names."""
+    return 1 if {"rejected", "unanswered", "prompt_word"} & set(reasons) else 2
+
+
 def run(sr, ans: Answers, corpus: Corpus, lean: Lean) -> dict:
     base = Sources(grounding.base_vocab())
     template = (ROOT / "prompts" / "task_sym.md").read_text(encoding="utf-8")
@@ -128,8 +133,11 @@ def run(sr, ans: Answers, corpus: Corpus, lean: Lean) -> dict:
         if why and why not in rerun[r["key"]]:
             rerun[r["key"]].append(why)
     write_text(sr.output("b41_rerun.tsv", "analysis"),
-               ["article\treasons"] + [f"{k}\t{','.join(v)}" for k, v in sorted(rerun.items()) if v])
+               ["article\ttier\treasons"] + [f"{k}\t{tier(v)}\t{','.join(v)}"
+                                  for k, v in sorted(rerun.items(), key=lambda kv: (tier(kv[1]), kv[0])) if v])
     reasons = Counter(x for v in rerun.values() for x in v)
+    for t, c in Counter(tier(v) for v in rerun.values() if v).items():
+        st[f"b41_tier{t}"] = c
     st["b41_articles"] = sum(bool(v) for v in rerun.values())
     for k, v in reasons.items():
         st[f"b41_{k}"] = v

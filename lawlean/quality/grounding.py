@@ -30,6 +30,7 @@ PHRASES = ("tgt", "obj")
 CORE_ROLES = {"행위자", "상대방", "대상", "내용"}
 GENERIC = {"행위", "사건", "해당", "관련", "대상", "사실", "여부", "사람", "자", "것", "일", "그", "밖"}
 RE_ATOM = re.compile(r"(?<![@\w\[.])([가-힣A-Za-z_][0-9A-Za-z_가-힣·ㆍ]*)\s*\(")
+RE_OF_HEAD = re.compile(r"의\s+장")   # "지방자치단체의 장" names the actor 지방자치단체장 ("의장" is a chair)
 RE_ACTOR = re.compile(r"(장|장관|감|청|지사|위원회)$")
 _CONTENT = ("NNG", "NNP", "NNB", "NR", "XR", "VV", "VA", "SL", "SN")
 
@@ -49,6 +50,9 @@ class Sources:
     def __init__(self, texts: Iterable[str]) -> None:
         texts = [t for t in texts if t]
         self.flat = norm(" ".join(texts))
+        heads = [RE_OF_HEAD.sub("장", t) for t in texts if RE_OF_HEAD.search(t)]
+        if heads:
+            self.flat += "\x00" + norm(" ".join(heads))
         self.lemmas = {m for t in texts for m in morphemes(t)}
 
     def has(self, term: str) -> bool:

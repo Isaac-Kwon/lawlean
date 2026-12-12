@@ -67,3 +67,9 @@ def test_a_citation_of_an_unformalized_article_is_reported(tmp_path):
 def test_log_odds_sign():
     assert q2words.log_odds_z(5, 1000, 100, 1000, 10, 1000) < -3
     assert q2words.log_odds_z(100, 1000, 100, 1000, 10, 1000) == 0
+
+
+def test_the_head_of_an_organisation_is_grounded_by_x_ui_jang():
+    from lawlean.quality.grounding import Sources
+    src = Sources(["지방자치단체의 장은 신고를 받는다."])
+    assert src.has("지방자치단체장") and src.has("지방자치단체의장") and not src.has("중앙행정기관장")
