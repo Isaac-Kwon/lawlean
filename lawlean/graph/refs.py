@@ -152,6 +152,10 @@ def _name_before(head: str, names: list[str]) -> str | None:
     return None
 
 
+# "…로 정하도록 한 사항": names a delegation made elsewhere (special-province acts hand it to an ordinance)
+RE_MENTIONED = re.compile(r"^[가-힣]{0,3}?도록\s*(?:한|하고\s*있는|규정한|되어\s*있는)\s*사항")
+
+
 def _restates(text: str, start: int) -> bool:
     """The phrase at `start` is inside quotation marks or follows the citation of the provision it repeats."""
     before = text[:start]
@@ -337,7 +341,8 @@ def iter_refs(text: str, ctx: Ctx, resolve_name) -> Iterator[Ref]:
 
     for m in RE_DELEG.finditer(text):
         yield Ref("delegation", m.group(0), m.start(), via="delegation",
-                  extra={"to": m.group("who"), "restates": _restates(text, m.start())})
+                  extra={"to": m.group("who"), "restates": _restates(text, m.start()),
+                         "mentions": bool(RE_MENTIONED.match(text[m.end():]))})
     for m in RE_ATTACH.finditer(text):
         yield Ref("attachment", m.group(0), m.start(), via="attachment", law_id=ctx.law_id,
                   extra={"table": m.group("n"), "form": m.group("f")})

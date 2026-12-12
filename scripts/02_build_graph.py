@@ -182,8 +182,11 @@ def main() -> None:
             return named or filling, True
         own = list(rules.get(uid, {}).values())
         same_kind = [s for s in own if s["kind"] == who]
-        if same_kind or filling:
-            return same_kind or filling, True
+        if same_kind:
+            return same_kind, True
+        if filling:
+            # a ministry has several rules besides a 시행규칙, so one naming the law need not be the target
+            return filling, not who.endswith(("부령", "총리령"))
         if not who.endswith(("부령", "총리령")):
             return [], True  # 조례/정관/고시 and other 규칙 are not filled by the 시행규칙
         # ministries are renamed, so the kind need not match; a law that names both ministries means two
@@ -275,8 +278,11 @@ def main() -> None:
                                     art_deps[art_uid].add(dst_art)
                     elif r.kind == "delegation":
                         who = r.extra["to"]
-                        if r.extra["restates"] and who == l["kind"]:
-                            # a decree quoting "대통령령으로 정하는" fills that delegation; it delegates nothing
+                        # a decree quoting "대통령령으로 정하는" fills that delegation; it delegates nothing. A rule
+                        # issued by several ministries carries one of their kinds, so any 부령 counts for any other
+                        ordinance = ("부령", "총리령")
+                        own = who == l["kind"] or (who.endswith(ordinance) and l["kind"].endswith(ordinance))
+                        if r.extra["mentions"] or (r.extra["restates"] and own):
                             fills_f.write(json.dumps({"src": uid, "surface": r.surface, "to": who},
                                                      ensure_ascii=False) + "\n")
                             stats["delegation_quoted"] += 1

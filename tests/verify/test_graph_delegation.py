@@ -52,3 +52,14 @@ def test_court_rule_is_found_by_its_purpose_article_and_two_ministries_stay_open
     assert got["L000001.A1"] == ("L000002", None)
     assert got["L000001.A2"] == ("L000003", None)
     assert got["L000001.A3"] == (None, ["L000003"])
+
+
+def test_rule_of_another_ministry_quoting_the_law_and_mentioned_delegations(tmp_path):
+    laws = [law(1, "시험법", "법률"), law(2, "시험법 시행규칙", "환경부령", "L000001"),
+            law(3, "시험 징계규칙", "교육부령")]
+    edges = build(tmp_path, laws, {
+        "L000001": ["대통령령으로 정하도록 한 사항은 조례로 정한다.", "서식은 교육부령으로 정한다."],
+        "L000002": ['법 제1조에서 "국방부령으로 정하는 시설"이란 다음을 말한다.'],
+        "L000003": ["이 규칙은 「시험법」에서 위임된 징계를 정한다."]})
+    got = {(e["src"], e["to"]): (e["dst_law"], e["candidates"]) for e in edges}
+    assert got == {("L000001.A1", "조례"): (None, None), ("L000001.A2", "교육부령"): (None, ["L000003"])}
