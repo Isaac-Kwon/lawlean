@@ -234,27 +234,62 @@ def _first_error(outp: str) -> str:
     return " ".join((m.group(0) if m else outp[:200]).split())[:200]
 
 
+# a declaration start: optional attributes and modifiers, any indentation; `namespace` / `end` close the previous one
+RE_DECL = re.compile(r"^\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|partial|unsafe|nonrec)\s+)*"
+                     r"(theorem|lemma|def|abbrev|opaque|instance|structure|inductive|example|namespace|end)\b\s*([^\s:({\[]*)")
+
+
+def owning_theorem(lines: list[str], line: int) -> str | None:
+    """Name of the theorem / lemma that contains 1-based `line`; None when it is in something else."""
+    i = min(line, len(lines)) - 1
+    # an attribute or doc comment line belongs to the declaration that follows it
+    j, in_doc = i, False
+    while j < len(lines) and not RE_DECL.match(lines[j]):
+        s = lines[j].strip()
+        if in_doc or s.startswith("/-"):
+            in_doc = "-/" not in s
+        elif not re.fullmatch(r"@\[[^\]]*\]", s):
+            break
+        j += 1
+    if j > i and j < len(lines) and RE_DECL.match(lines[j]):
+        i = j
+    while i >= 0:
+        m = RE_DECL.match(lines[i])
+        if m:
+            return m.group(2) if m.group(1) in ("theorem", "lemma") else None
+        i -= 1
+    return None
+
+
+def diagnostics(outp: str) -> list[tuple[int, str]]:
+    """(line, message) of every error in `lean --json` output."""
+    out = []
+    for ln in outp.splitlines():
+        try:
+            d = json.loads(ln)
+        except ValueError:
+            continue
+        if isinstance(d, dict) and d.get("severity") == "error" and d.get("pos"):
+            out.append((int(d["pos"]["line"]), " ".join(str(d.get("data", "")).split())[:200]))
+    return out
+
+
 def cert_outcome(code: int, outp: str, lines: list[str], theorems: list[dict]) -> dict[str, str]:
-    """theorem name → why it is not certified (names not listed are proved)."""
+    """theorem name → why it is not certified (names not listed are proved). `outp` is `lean --json` output."""
     if code == 0:
         return {}
+    if code == -1:             # timeout: no theorem can be taken as checked
+        return {t["name"]: f"timeout ({outp})" for t in theorems}
     bad: dict[str, str] = {}
-    located = False
-    for ln in outp.splitlines():
-        mm = re.search(r":(\d+):\d+: error", ln)
-        if not mm:
-            continue
-        located = True
-        i = int(mm.group(1)) - 1
-        while i >= 0 and not lines[i].startswith("theorem "):
-            i -= 1
-        msg = "Lean error: " + _first_error(outp[outp.index(ln):])
-        if i >= 0:
-            bad.setdefault(lines[i].split()[1], msg)
+    errors = diagnostics(outp)
+    for line, msg in errors:
+        name = owning_theorem(lines, line)
+        if name:
+            bad.setdefault(name, "Lean error: " + msg)
         else:                  # error in the sym part itself: nothing certified
-            bad.setdefault("*", "error in the sym definitions, " + msg)
-    if not located:            # timeout, crash: no theorem can be taken as checked
-        bad["*"] = "Lean did not finish: " + _first_error(outp)
+            bad.setdefault("*", "error in the sym definitions: " + msg)
+    if not errors:             # crash or lake failure
+        bad["*"] = "Lean did not finish: " + " ".join(outp.split())[:200]
     return {t["name"]: bad.get("*") or bad[t["name"]] for t in theorems if "*" in bad or t["name"] in bad}
 
 
@@ -267,9 +302,9 @@ def _lean_env_problem(timeout: int) -> str | None:
     return None if code == 0 else outp or f"exit {code}"
 
 
-def _lean_one(path: Path, timeout: int) -> tuple[int, str]:
+def _lean_one(path: Path, timeout: int, flags: tuple = ()) -> tuple[int, str]:
     try:
-        r = subprocess.run(["lake", "env", "lean", str(path.resolve())], cwd=ROOT / "lean", capture_output=True,
+        r = subprocess.run(["lake", "env", "lean", *flags, str(path.resolve())], cwd=ROOT / "lean", capture_output=True,
                            text=True, encoding="utf-8", errors="replace", timeout=timeout)
         return r.returncode, (r.stdout + r.stderr)
     except subprocess.TimeoutExpired:
@@ -295,18 +330,20 @@ def cmd_verify(a) -> dict:
             m["file"] = m["file"].replace("\\", "/")
     jobs = [("facts", m) for m in man["facts"]] + [("cert", m) for m in man["certs"] if m.get("file")]
     res = {"files": len(man["facts"]), "ok": 0, "mismatch": 0, "error": 0, "cert_ok": 0, "cert_total": 0,
-           "today": man.get("today"), "details": []}
+           "today": man.get("today"), "timeout": 0, "details": []}
     missing = [x for c in man["certs"] for x in c.get("missing", [])]
-    res["cert_total"] = len(missing)
+    res["cert_total"] = res["cert_not_generated"] = len(missing)
+    res["groups_without_certs"] = sum(1 for c in man["certs"] if not c.get("file"))
 
     def run(job):
         kind, m = job
-        code, outp = _lean_one(a.dest / m["file"], a.timeout)
+        code, outp = _lean_one(a.dest / m["file"], a.timeout, ("--json",) if kind == "cert" else ())
         return kind, m, code, outp
     done = 0
     with ThreadPoolExecutor(a.jobs) as ex:
         for kind, m, code, outp in ex.map(run, jobs):
             done += 1
+            res["timeout"] += code == -1
             if kind == "facts":
                 if code == 0:
                     res["ok"] += 1
@@ -337,7 +374,9 @@ def cmd_verify(a) -> dict:
         line = (f"- Lean: {res['ok']}/{res['files']} fact modules agree with Python"
                 + (f", {res['mismatch']} disagree" if res["mismatch"] else "")
                 + (f", {res['error']} failed to build" if res["error"] else "")
-                + f"; certificates proved {res['cert_ok']}/{res['cert_total']} (details: lean_verify.json)")
+                + f"; certificates proved {res['cert_ok']}/{res['cert_total']}"
+                + f" ({res['cert_not_generated']} not generated, {res['groups_without_certs']} groups without a "
+                + f"certificate file; {res['timeout']} Lean runs timed out; details: lean_verify.json)")
         txt = txt.replace("\n| code |", "\n" + line + "\n\n| code |", 1)
         sm.write_text(txt, encoding="utf-8")
     write_missing(a.dest, missing)

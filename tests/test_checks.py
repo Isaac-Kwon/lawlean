@@ -120,11 +120,20 @@ def test_group_norm_names_carry_law_uid():
 def test_cert_outcome_and_default_today():
     check = importlib.import_module("17_check")
     thms = [{"name": "cert0_N6"}, {"name": "cert1_N7"}]
-    lines = ["def x := 1", "theorem cert0_N6 : True := by", "  grind", "theorem cert1_N7 : True := by", "  trivial"]
-    assert check.cert_outcome(0, "", lines, thms) == {}
-    assert set(check.cert_outcome(1, "F.lean:3:2: error: grind failed", lines, thms)) == {"cert0_N6"}
-    assert set(check.cert_outcome(1, "F.lean:1:0: error: bad", lines, thms)) == {"cert0_N6", "cert1_N7"}
-    assert set(check.cert_outcome(-1, "timeout after 1s", lines, thms)) == {"cert0_N6", "cert1_N7"}
+    lines = ["def x := 1", "  @[simp] theorem cert0_N6 : True := by", "  grind", "/-- doc -/", "@[simp]",
+             "lemma cert1_N7 : True := by", "  trivial"]
+
+    def err(line):
+        return json.dumps({"severity": "error", "pos": {"line": line, "column": 0}, "data": "grind failed"})
+
+    def bad(code, outp):
+        return set(check.cert_outcome(code, outp, lines, thms))
+    assert bad(0, "") == set()
+    assert bad(1, err(3)) == {"cert0_N6"}
+    assert bad(1, err(4)) == {"cert1_N7"}                       # doc comment line of the next declaration
+    assert bad(1, err(7)) == {"cert1_N7"}
+    assert bad(1, err(1)) == {"cert0_N6", "cert1_N7"}           # sym definitions
+    assert bad(1, "error: no such file") == bad(-1, "timeout after 1s") == {"cert0_N6", "cert1_N7"}
     assert check.lock()["pinned_at"] == "2026-12-09"
 
 
