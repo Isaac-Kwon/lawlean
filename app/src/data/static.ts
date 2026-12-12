@@ -2,7 +2,8 @@
 import {
   DataSourceError,
   type Article, type ArticleLean, type ArticleNorms, type DatasetInfo, type Division, type LawFilter,
-  type LawSummary, type LawTree, type LeanVariant, type Page, type Ref, type StaticDataSource, type StatsResult,
+  type LawSummary, type LawTree, type LeanVariant, type LoadProgress, type Page, type Ref, type StaticDataSource,
+  type StatsQuery, type StatsResult, type DataReader,
   type SymbolInfo, type SymbolSummary, type TermSummary, type TermUsages, type Unit, type WordUsages,
 } from "./contract";
 import { parseJsonl, parseTsv } from "./parse";
@@ -39,9 +40,8 @@ export type Fetch = (url: string) => Promise<Response>;
 const hasStem = (path: string, stem: string) => path.split("/").pop()!.split(".")[0] === stem;
 const orNull = (s: string) => (s === "" ? null : s);
 
-export class StaticSource implements StaticDataSource {
-  readonly kind = "static";
-  readonly canRun = false;
+/** Everything that reads an export tree. StaticSource and DaemonSource add the parts that differ. */
+export abstract class ExportReader implements Omit<DataReader, "stats"> {
   readonly baseUrl: string;
   private readonly cache = new Map<string, Promise<unknown>>();
   private readonly fetchFn: Fetch;
@@ -262,8 +262,7 @@ export class StaticSource implements StaticDataSource {
     }));
   }
 
-  /** Symbols used by the most articles. Reads only the symbol index. Not part of the contract. */
-  async topSymbols(limit: number): Promise<SymbolSummary[]> {
+  async frequentSymbols(limit: number): Promise<SymbolSummary[]> {
     return [...(await this.symbols())].sort((a, b) => b.n_articles - a.n_articles).slice(0, limit);
   }
 
@@ -279,7 +278,23 @@ export class StaticSource implements StaticDataSource {
     return { word, terms: await this.findTerms(word), symbols };
   }
 
-  stats(): Promise<StatsResult> {
-    return Promise.reject(new DataSourceError("unsupported", "statistics are not available in this build"));
+  /** Drops cached files, for when the data behind the base URL changed. */
+  protected clearCache(): void {
+    this.cache.clear();
+  }
+}
+
+export class StaticSource extends ExportReader implements StaticDataSource {
+  readonly kind = "static";
+  readonly canRun = false;
+  private engine: Promise<typeof import("./duckdb")> | null = null;
+
+  async stats(query: StatsQuery, onProgress?: (p: LoadProgress) => void): Promise<StatsResult> {
+    // The query engine and its data are large, so they are loaded only when statistics are asked for.
+    // In the desktop build the daemon answers queries and the engine is left out.
+    if (typeof __NO_WASM__ === "boolean" && __NO_WASM__) throw new DataSourceError("unsupported", "statistics come from the daemon in this build");
+    if (typeof Worker === "undefined") throw new DataSourceError("unsupported", "statistics need a browser with workers");
+    this.engine ??= import("./duckdb");
+    return (await this.engine).runQuery(this.baseUrl, query, onProgress);
   }
 }

@@ -3,7 +3,10 @@ export type Route =
   | { view: "home" }
   | { view: "law"; law: string }
   | { view: "unit"; uid: string }
-  | { view: "words"; word: string };
+  | { view: "words"; word: string }
+  | { view: "jobs" }
+  | { view: "stats" }
+  | { view: "analysis"; arg: string };
 
 export function parseRoute(hash: string): Route {
   const [head, ...rest] = hash.replace(/^#\/?/, "").split("/");
@@ -16,6 +19,9 @@ export function parseRoute(hash: string): Route {
   if (head === "law" && arg) return { view: "law", law: arg };
   if (head === "u" && arg) return { view: "unit", uid: arg };
   if (head === "words") return { view: "words", word: arg };
+  if (head === "jobs") return { view: "jobs" };
+  if (head === "stats") return { view: "stats" };
+  if (head === "analysis") return { view: "analysis", arg };
   return { view: "home" };
 }
 

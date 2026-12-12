@@ -28,6 +28,9 @@ function localData(): Plugin {
   };
 }
 
+/** LAWLEAN_TARGET=gui builds the UI that the desktop shell loads. */
+const gui = process.env.LAWLEAN_TARGET === "gui";
+
 /** Content-Security-Policy for the built page (the dev server needs inline styles for HMR). */
 function csp(): Plugin {
   return {
@@ -36,7 +39,10 @@ function csp(): Plugin {
     transformIndexHtml() {
       const data = process.env.VITE_DATA_URL ?? "";
       const extra = /^https?:\/\//.test(data) ? " " + new URL(data).origin : "";
-      const content = `default-src 'self'; connect-src 'self'${extra}; img-src 'self' data:; object-src 'none'; base-uri 'self'`;
+      // The desktop build talks to the daemon on the loopback address; the web build never does.
+      const daemon = gui ? " http://127.0.0.1:* ws://127.0.0.1:*" : "";
+      const script = gui ? "" : "; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'";
+      const content = `default-src 'self'${script}; connect-src 'self'${extra}${daemon}; img-src 'self' data:; object-src 'none'; base-uri 'self'`;
       return [{ tag: "meta", attrs: { "http-equiv": "Content-Security-Policy", content }, injectTo: "head-prepend" }];
     },
   };
@@ -45,6 +51,8 @@ function csp(): Plugin {
 export default defineConfig({
   // Relative by default, so the site works under any path; BASE_PATH overrides.
   base: process.env.BASE_PATH ?? "./",
+  define: { __NO_WASM__: JSON.stringify(gui) },
+  build: { outDir: gui ? "dist-gui" : "dist" },
   plugins: [svelte(), localData(), csp()],
   test: { include: ["test/**/*.test.ts"] },
 });

@@ -1,0 +1,66 @@
+[
+ {
+  "table": "laws",
+  "files": [
+   "parquet/laws.parquet"
+  ],
+  "rows": 2,
+  "bytes": 1629
+ },
+ {
+  "table": "units",
+  "files": [
+   "parquet/units.parquet"
+  ],
+  "rows": 19,
+  "bytes": 3238
+ },
+ {
+  "table": "edges",
+  "files": [
+   "parquet/edges.parquet"
+  ],
+  "rows": 4,
+  "bytes": 1533
+ },
+ {
+  "table": "terms",
+  "files": [
+   "parquet/terms.parquet"
+  ],
+  "rows": 4,
+  "bytes": 1128
+ },
+ {
+  "table": "term_uses",
+  "files": [
+   "parquet/term_uses.parquet"
+  ],
+  "rows": 13,
+  "bytes": 591
+ },
+ {
+  "table": "sym_norms",
+  "files": [
+   "parquet/sym_norms.parquet"
+  ],
+  "rows": 3,
+  "bytes": 2825
+ },
+ {
+  "table": "sym_symbols",
+  "files": [
+   "parquet/sym_symbols.parquet"
+  ],
+  "rows": 5,
+  "bytes": 1132
+ },
+ {
+  "table": "clauses",
+  "files": [
+   "parquet/clauses.parquet"
+  ],
+  "rows": 3,
+  "bytes": 1630
+ }
+]
