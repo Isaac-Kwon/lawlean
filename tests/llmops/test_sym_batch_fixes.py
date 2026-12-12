@@ -142,3 +142,17 @@ def test_failed_upload_that_stays_failed_exits_with_an_error(sym):
     assert sent() == 2
     sym(FakeClaude(), "--batch-chunk", "2")         # the next run collects nothing new and sends the rest
     assert sent() == N
+
+
+def test_resume_without_the_flags_keeps_the_plan(sym):
+    sym(FakeClaude())
+    plan = (sym.rd / "plan.tsv").read_text(encoding="utf-8")
+    sym(FakeClaude(), scope=False)                  # default scope "cited" would give an empty plan here
+    assert (sym.rd / "plan.tsv").read_text(encoding="utf-8") == plan
+
+
+def test_resume_with_other_plan_flags_is_refused(sym):
+    sym(FakeClaude())
+    with pytest.raises(SystemExit) as e:
+        sym(FakeClaude(), "--kinds", "시행령")
+    assert "plan" in str(e.value.code)

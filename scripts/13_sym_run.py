@@ -145,6 +145,61 @@ def make_plan(store: Store, out: Path, n_max: int, per_base: int, per_hub: int,
     return plan[:n_max]
 
 
+PLAN_FLAGS = ("kinds", "exclude_kinds", "scope", "per_base", "per_hub", "per_law")
+
+
+def resolve_plan(a, ap, od: Path, store: Store, n_max: int, old: list) -> list:
+    """The plan of this invocation, written to plan.tsv when it changes. A run that has submitted or answered
+    something keeps its plan: flags left at their default come from plan_args.json, other values are refused, and
+    a larger --max-articles/--hours only appends. Before that the plan is rebuilt from the flags."""
+    plan_p, args_p, ans = od / "plan.tsv", od / "plan_args.json", od / "answers.jsonl"
+    started = bool(old) and ((od / "batch_state.json").exists() or (ans.exists() and ans.stat().st_size > 0))
+    stored = json.loads(args_p.read_text(encoding="utf-8")) if started and args_p.exists() else {}
+    if stored:
+        other = [k for k in PLAN_FLAGS if getattr(a, k) not in (ap.get_default(k), stored[k])]
+        if other:
+            sys.exit(f"{', '.join('--' + k.replace('_', '-') for k in other)}: not the flags of this run's plan "
+                     f"({plan_p}). Leave them out to continue it, or use another --name for a new plan.")
+        for k in PLAN_FLAGS:
+            setattr(a, k, stored[k])
+
+    def build():
+        plan = make_plan(store, a.out, n_max, a.per_base, a.per_hub,
+                         {k.strip() for k in a.kinds.split(",") if k.strip()} or None, a.scope,
+                         {k.strip() for k in a.exclude_kinds.split(",") if k.strip()} or None)
+        return order(plan)
+
+    def order(plan):
+        if a.per_law and plan:
+            store.filter = {law for _, law, _ in plan}     # the graph loads once, for the plan's laws only
+            plan = perlaw.order_per_law(plan, perlaw.definition_articles(store, plan))
+        return plan
+
+    if a.plan_file:
+        plan = order([tuple(ln.rstrip("\n").split("\t")) for ln in a.plan_file.open(encoding="utf-8")][1:])
+        sp = od / "batch_state.json"
+        if sp.exists():
+            have = {k for k, _, _ in plan}
+            rounds = json.loads(sp.read_text(encoding="utf-8"))["rounds"]
+            if any(it["key"] not in have for r in rounds if not r["collected"] for it in r["items"].values()):
+                sys.exit(f"--plan-file {a.plan_file}: a submitted batch holds articles that are not in this plan")
+    elif not started:
+        plan = build()
+    elif (a.max_articles or a.hours) and n_max > len(old):
+        have = {k for k, _, _ in old}
+        plan = old + [row for row in build() if row[0] not in have][:n_max - len(old)]
+    else:
+        plan = old
+    if plan != old:
+        with plan_p.open("w", encoding="utf-8") as fh:
+            fh.write("article\tlaw\tgroup\n")
+            for row in plan:
+                fh.write("\t".join(row) + "\n")
+    if stored or not started:
+        args_p.write_text(json.dumps({k: getattr(a, k) for k in PLAN_FLAGS}, ensure_ascii=False), encoding="utf-8")
+    return plan
+
+
 # ---------------------------------------------------------------- lexicon
 def load_base_vocab() -> list[dict]:
     if not BASE_VOCAB.exists():
@@ -785,20 +840,7 @@ def main() -> None:
     n_max = a.max_articles or (int(a.hours * 60 * a.rate) if a.hours else (10 ** 7 if a.scope == "all" else 20000))
     plan_p = od / "plan.tsv"
     plan = [tuple(ln.rstrip("\n").split("\t")) for ln in plan_p.open(encoding="utf-8")][1:] if plan_p.exists() else []
-    if a.plan_file or len(plan) < n_max:  # (re)build; the order is deterministic, so a longer plan extends the old one
-        if a.plan_file:
-            plan = [tuple(ln.rstrip("\n").split("\t")) for ln in a.plan_file.open(encoding="utf-8")][1:]
-        else:
-            plan = make_plan(store, a.out, n_max, a.per_base, a.per_hub,
-                             {k.strip() for k in a.kinds.split(",") if k.strip()} or None, a.scope,
-                             {k.strip() for k in a.exclude_kinds.split(",") if k.strip()} or None)
-        if a.per_law:
-            store.filter = {law for _, law, _ in plan}     # the graph loads once, for the plan's laws only
-            plan = perlaw.order_per_law(plan, perlaw.definition_articles(store, plan))
-        with plan_p.open("w", encoding="utf-8") as fh:
-            fh.write("article\tlaw\tgroup\n")
-            for row in plan:
-                fh.write("\t".join(row) + "\n")
+    plan = resolve_plan(a, ap, od, store, n_max, plan)
     store.filter = {law for _, law, _ in plan}
     grp = Counter(g for _, _, g in plan)
     msg = (f"계획 {len(plan)}조문 ({', '.join(f'{k} {v}' for k, v in grp.items())}), 법령 {len({l for _, l, _ in plan})}개; "
