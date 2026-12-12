@@ -21,9 +21,12 @@ from lawlean.claude import Claude  # noqa: E402
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=Path("out"))
-    ap.add_argument("--name", required=True, help="실행 이름 (out/sym_run/<name>)")
+    ap.add_argument("--name", help="실행 이름 (out/sym_run/<name>)")
+    ap.add_argument("--run-dir", type=Path, help="실행 디렉터리를 직접 지정")
     a = ap.parse_args()
-    od = a.out / "sym_run" / a.name
+    if not (a.name or a.run_dir):
+        ap.error("--name or --run-dir is required")
+    od = a.run_dir or a.out / "sym_run" / a.name
     bs = json.loads((od / "batch_state.json").read_text(encoding="utf-8"))
     c = Claude()
     for rnd in bs["rounds"]:

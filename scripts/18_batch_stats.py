@@ -59,13 +59,32 @@ def pct(xs: list, q: float) -> int:
     return xs[min(len(xs) - 1, int(q * (len(xs) - 1) + 0.5))]
 
 
+def tries_ok(answers: Path) -> dict:
+    """(article, try) → accepted. A later "recheck" acceptance counts for the article's last numbered try."""
+    ok, last = {}, {}
+    for ln in answers.open(encoding="utf-8"):
+        r = json.loads(ln)
+        t = r.get("try")
+        if t == "recheck":
+            if r.get("ok") and r["key"] in last:
+                ok[(r["key"], last[r["key"]])] = True
+        elif t is not None:
+            ok[(r["key"], t)] = bool(r.get("ok"))
+            last[r["key"]] = t
+    return ok
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=Path("out"))
-    ap.add_argument("--name", required=True)
+    ap.add_argument("--name")
+    ap.add_argument("--run-dir", type=Path, help="run directory, instead of OUT/sym_run/<name>")
     ap.add_argument("--top", type=int, default=20, help="비용 상위 법령 몇 개")
     a = ap.parse_args()
-    od = a.out / "sym_run" / a.name
+    if not (a.name or a.run_dir):
+        ap.error("--name or --run-dir is required")
+    od = a.run_dir or a.out / "sym_run" / a.name
+    a.name = od.name
     bs = json.loads((od / "batch_state.json").read_text(encoding="utf-8"))
     cid_info, bid_round = {}, {}
     for r in bs["rounds"]:
@@ -79,13 +98,8 @@ def main() -> None:
         for ln in pp.open(encoding="utf-8").read().splitlines()[1:]:
             k, law, _ = ln.split("\t")
             law_of[k] = law
-    ok_try = {}
     ap_ = od / "answers.jsonl"
-    if ap_.exists():
-        for ln in ap_.open(encoding="utf-8"):
-            r = json.loads(ln)
-            if r.get("try") is not None:
-                ok_try[(r["key"], r["try"])] = bool(r.get("ok"))
+    ok_try = tries_ok(ap_) if ap_.exists() else {}
     kind_of = {}
     try:
         for ln in (a.out / "laws.jsonl").open(encoding="utf-8"):

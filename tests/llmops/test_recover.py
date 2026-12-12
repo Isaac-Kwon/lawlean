@@ -120,7 +120,7 @@ def test_evidence():
     assert recover.check_evidence("L000001.A3", {"norms": []}) == "none"
 
 
-def test_recover_recheck(tmp_path):
+def test_recover_recheck_stats(tmp_path):
     out, rd, cfg, plan = setup(tmp_path)
     # round 0: index 2 fails validation (no norm), index 3 has no ids, index 5 errored
     r0 = [line(f"r0_{i}", None if i == 5 else answer(k, good=i != 2, src=i != 3)) for i, k in enumerate(plan)]
@@ -143,6 +143,12 @@ def test_recover_recheck(tmp_path):
     rows = [json.loads(x) for x in (od / "answers.jsonl").open(encoding="utf-8")]
     assert {x["key"] for x in rows if x["ok"]} == set(plan)
 
+    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "18_batch_stats.py"), "--out", str(out),
+                        "--run-dir", str(od)], env=env, capture_output=True, text=True, encoding="utf-8", timeout=300)
+    assert r.returncode == 0, r.stderr[-3000:]
+    stats = json.loads((od / "batch_stats.json").read_text(encoding="utf-8"))
+    assert (od / "batch_stats.md").exists()
+    assert stats["accepted"]["n"] == 6 and stats["wasted"]["n"] == 1     # the errored request has no usage
 
 
 def test_conflicting_ids_are_reported(tmp_path):
