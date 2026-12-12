@@ -22,6 +22,8 @@ Laws run in parallel; a law's lexicon grows as its articles are accepted (merge 
     LAWLEAN_BACKEND=anthropic python3 scripts/13_sym_run.py --out out --name haiku_rest --exclude-kinds 법률,헌법 --scope all --seed-from haiku_laws
     (submits, waits, validates in plan order, re-submits the failures with their errors; Ctrl-C leaves the batch
     running — the same command with --resume collects it. --sync = direct requests, e.g. a gold smoke test.)
+      --per-law: one batch per law (definition articles first, law glossary in the system block);
+      --dump-requests FILE: write the first round's requests and exit (no network).
   Runs until Ctrl-C (or --hours); in-flight requests finish, report.md is rewritten every 50 articles and at the end.
   The same command resumes: finished articles are skipped.
 Writes out/sym_run/<timestamp or --name>/ (--resume continues the latest run): plan.tsv, answers.jsonl (every try), lean/<law group>.lean + .json, report.md
@@ -44,11 +46,13 @@ import time
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from lawlean import log  # noqa: E402
 from lawlean import interrupt, runlog  # noqa: E402
+from lawlean.llmops import perlaw  # noqa: E402
 from lawlean.llmops.policy import batch_upload_workers  # noqa: E402
 from lawlean import slots as slots_mod  # noqa: E402
 from lawlean.decompose import decompose  # noqa: E402
@@ -355,9 +359,10 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
             return i, key, attempt, carries, None, None, 0, ""
         user, _ = make_user(art, law, packet, note)
         cid = f"r{rnd}_{i}"
-        params = client.build_params(system, user, think, ttl="1h")     # batches run long: 1 h cache
+        gl = vctx["glossary"](law)                                      # "" unless --per-law
+        params = client.build_params((system, gl) if gl else system, user, think, ttl="1h")  # batches run long: 1 h cache
         return (i, key, attempt, carries, cid, params, est_tokens(user[1] if isinstance(user, tuple) else user),
-                user[0] if isinstance(user, tuple) else "")
+                gl + (user[0] if isinstance(user, tuple) else ""))
 
     sys_tok = est_tokens(system)
 
@@ -424,6 +429,7 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
             log.say(1, f"  업로드 {len(chunk):,}건 → {bid} (추정 ${est:.2f}, 이번 회차 누적 ${cur['est_usd']:.2f})")
 
         chunk, cmeta, size, est_in, prefixes = [], {}, 0, 0, {}
+        chunk_law = ""
 
         def flush():
             nonlocal chunk, cmeta, size, est_in, prefixes
@@ -445,7 +451,14 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
                     dash.update(n_done, total=len(jobs), ok=stats["up"], fail=stats["empty"],
                                 note=f"{rnd}회차 요청 준비 {n_done:,}/{len(jobs):,} · 업로드 {stats['up']:,}건 · "
                                      f"배치 {len(cur['ids'])}개 · 남은 준비 약 {el / n_done * (len(jobs) - n_done) / 60:.0f}분")
+                if a.per_law and chunk and info[key][0] != chunk_law and len(chunk) >= a.batch_min:
+                    if a.budget_usd and bs["spent_usd"] + cur["est_usd"] + chunk_cost(len(chunk), est_in, prefixes) > a.budget_usd:
+                        budget_hit = True
+                        break
+                    flush()
+                chunk_law = info[key][0]
                 if params is None:
+                    bs.setdefault("empty", []).append(key)
                     stats["empty"] += 1
                     write({"key": key, "law": info[key][0], "final": True, "ok": False, "empty": True})
                     continue
@@ -485,7 +498,8 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
 
     try:
         if not any(not r["collected"] for r in bs["rounds"]):
-            if not submit([(k, 0, "", 0) for k, _, _ in todo], len(bs["rounds"])):
+            first = [t for t in todo if t[0] in vctx["defs"]] or todo      # --per-law: definition articles first
+            if not submit([(k, 0, "", 0) for k, _, _ in first], len(bs["rounds"])):
                 log.say(1, "제출한 요청 없음")
                 vctx["finish"]()
                 return
@@ -629,9 +643,36 @@ def _rounds(a, od, client, bs, save, submit, order, info, prep, make_user, judge
         log.say(1, f"배치 {cur['round']}회차 결과: 응답 {ok_n}/{len(items)}, 실제 비용 ${spent:.2f} (누적 ${bs['spent_usd']:.2f}), "
                    f"다음 회차 {len(nxt)}건")
         rl.write()
+        if a.per_law:           # the articles held back while the definition articles ran
+            sent = {it["key"] for r in bs["rounds"] for it in r["items"].values()} | set(bs.get("empty", []))
+            nxt += [(k, 0, "", 0) for k in vctx["todo"] if k not in sent]
         if nxt and not intr.stop.is_set():
             dash.update(0, total=len(nxt), ok=0, fail=0, note=f"{len(bs['rounds'])}회차 재시도 요청 만드는 중 ({len(nxt):,}건)")
             submit(nxt, len(bs["rounds"]))
+
+
+def dump_requests(a, client, system: str, todo: list, prep, make_user, glossary) -> None:
+    """--dump-requests: the first round's requests as JSONL {custom_id, key, law, params | system+user}."""
+    from lawlean.claude import Claude
+    shim = SimpleNamespace(model=client.model, max_tokens=int(os.environ.get("LAWLEAN_MAX_TOKENS") or 16000),
+                           effort=os.environ.get("LAWLEAN_EFFORT") or None)
+    a.dump_requests.parent.mkdir(parents=True, exist_ok=True)
+    n = 0
+    with a.dump_requests.open("w", encoding="utf-8", newline="\n") as out:
+        for i, (key, law, _) in enumerate(todo):
+            art, sl, packet = prep(key, law)
+            if not sl:
+                continue
+            user, _ = make_user(art, law, packet)
+            gl = glossary(law)
+            row = {"custom_id": f"r0_{i}", "key": key, "law": law}
+            if client.backend == "anthropic":
+                row["params"] = Claude.build_params(shim, (system, gl) if gl else system, user, a.think == "on", "1h")
+            else:
+                row.update(model=client.model, system=system + ("\n\n" + gl if gl else ""), user=user)
+            out.write(json.dumps(row, ensure_ascii=False) + "\n")
+            n += 1
+    print(f"dry run: {n} requests → {a.dump_requests}")
 
 
 def write_history(od: Path, entry: dict) -> None:
@@ -708,6 +749,13 @@ def main() -> None:
     ap.add_argument("--plan-only", action="store_true")
     ap.add_argument("--host"); ap.add_argument("--model"); ap.add_argument("--backend", choices=["ollama", "openai", "openrouter", "anthropic"])
     ap.add_argument("--backends", help="여러 엔드포인트 부하분산 JSON (server/backends.example.json). 기본 LAWLEAN_BACKENDS")
+    ap.add_argument("--per-law", action="store_true",
+                    help="법령 단위 배치: 정의 조문 먼저, 법령 정의어를 system 블록에 (법령마다 배치 하나)")
+    ap.add_argument("--batch-min", type=int, default=1,
+                    help="--per-law 에서 작은 법령을 묶기: 요청이 이만큼 모이기 전에는 법령이 바뀌어도 업로드하지 않음")
+    ap.add_argument("--plan-file", type=Path, help="계획을 만들지 않고 이 plan.tsv 를 씀 (article, law, group)")
+    ap.add_argument("--dump-requests", type=Path,
+                    help="첫 회차 요청을 이 JSONL 에 쓰고 끝냄. 네트워크·API 키 없음 (드라이런)")
     log.add_args(ap)
     a = ap.parse_args()
     log.setup(a)
@@ -731,10 +779,15 @@ def main() -> None:
     n_max = a.max_articles or (int(a.hours * 60 * a.rate) if a.hours else (10 ** 7 if a.scope == "all" else 20000))
     plan_p = od / "plan.tsv"
     plan = [tuple(ln.rstrip("\n").split("\t")) for ln in plan_p.open(encoding="utf-8")][1:] if plan_p.exists() else []
-    if len(plan) < n_max:      # (re)build; the order is deterministic, so a longer plan extends the old one
-        plan = make_plan(store, a.out, n_max, a.per_base, a.per_hub,
-                         {k.strip() for k in a.kinds.split(",") if k.strip()} or None, a.scope,
-                         {k.strip() for k in a.exclude_kinds.split(",") if k.strip()} or None)
+    if a.plan_file or len(plan) < n_max:  # (re)build; the order is deterministic, so a longer plan extends the old one
+        if a.plan_file:
+            plan = [tuple(ln.rstrip("\n").split("\t")) for ln in a.plan_file.open(encoding="utf-8")][1:]
+        else:
+            plan = make_plan(store, a.out, n_max, a.per_base, a.per_hub,
+                             {k.strip() for k in a.kinds.split(",") if k.strip()} or None, a.scope,
+                             {k.strip() for k in a.exclude_kinds.split(",") if k.strip()} or None)
+        if a.per_law:
+            plan = perlaw.order_per_law(plan, perlaw.definition_articles(store, plan))
         with plan_p.open("w", encoding="utf-8") as fh:
             fh.write("article\tlaw\tgroup\n")
             for row in plan:
@@ -748,19 +801,23 @@ def main() -> None:
         print(msg)
         return
 
-    import os
     # requests wait in the server queue when workers > the server's parallel slots; 600 s timed out (2026-12-10)
     os.environ.setdefault("LAWLEAN_TIMEOUT", "1800")
     from lawlean.ollama import Ollama, OllamaError, ctx_bucket, est_tokens
     from lawlean.pool import make_client
-    client = make_client(a.host, a.model, backend=a.backend, backends=a.backends)
+    if a.dump_requests:     # no client is constructed: no SDK, key or server needed
+        be = (a.backend or os.environ.get("LAWLEAN_BACKEND") or "ollama").lower()
+        model = a.model or os.environ.get("LAWLEAN_MODEL") or ("claude-haiku-5-5" if be == "anthropic" else "qwen4:latest")
+        client = SimpleNamespace(backend=be, model=model, host="dry-run", workers=1)
+    else:
+        client = make_client(a.host, a.model, backend=a.backend, backends=a.backends)
     a.workers = a.workers or getattr(client, "workers", 0) or 8
     try:
-        if not a.recheck:
+        if not a.recheck and not a.dump_requests:
             client.ping()
     except Exception as e:  # noqa: BLE001
         sys.exit(f"연결 실패 {client.host}: {e!r}")
-    rl = runlog.start(od / "runlog", "sym", client, a)   # usage: od/runlog/sym_<stamp>.json, sym_summary.{json,md}
+    rl = None if a.dump_requests else runlog.start(od / "runlog", "sym", client, a)   # usage: od/runlog/sym_<stamp>.json, sym_summary.{json,md}
     gold = {}
     gp = ROOT / "gold" / "ir.jsonl"
     if gp.exists():
@@ -889,6 +946,15 @@ def main() -> None:
             tail.replace("{packet}", packet) + note
         return (prefix, rest), own + extra
 
+    glossaries: dict[str, str] = {}
+
+    def glossary(law):
+        if not a.per_law:
+            return ""
+        if law not in glossaries:
+            glossaries[law] = perlaw.law_glossary(store, law, parent.get(law, ""))
+        return glossaries[law]
+
     def judge(key, law, g, sl, lex, ans, meta, attempt, t0, last_try):
         """Validate one answer, merge it into the law's lexicon state if accepted, write the row.
         Returns (ok, retry note)."""
@@ -950,15 +1016,17 @@ def main() -> None:
                 user, lex = make_user(art, law, packet, note)
             utext = user if isinstance(user, str) else "".join(user)
             ctx = a.num_ctx            # one value for the whole run: a num_ctx change makes Ollama reload the model
-            if not claude_cache and est_tokens(system + utext) + 4000 > ctx:
+            if not claude_cache and est_tokens(system + glossary(law) + utext) + 4000 > ctx:
                 write({"key": key, "law": law, "group": g, "try": attempt + 1, "ok": False, "final": True,
                        "errors": [f"too_long: 추정 {est_tokens(system + utext)} 토큰 + 출력 4000 > --num-ctx {ctx}"]})
                 return "too_long"
             t0 = time.time()
             phases.job(key, attempt, f"~{est_tokens(system + utext):,} 토큰" + ("" if claude_cache else f", ctx {ctx}"))
             try:
+                gl = glossary(law)
                 with phases.on("req"):
-                    ans, meta = client.chat_json(system, user, None, 0.0, 1, a.think == "on", ctx)
+                    sys_ = system if not gl else (system, gl) if claude_cache else system + "\n\n" + gl
+                    ans, meta = client.chat_json(sys_, user, None, 0.0, 1, a.think == "on", ctx)
             except OllamaError as e:
                 # timeouts / connection errors do not use up the parser-retry budget and never finalize the
                 # article (a resumed run tries it again); give up on it for this run after 3
@@ -981,6 +1049,11 @@ def main() -> None:
         log.say(1, f"주의: 엔드포인트 max_concurrency 합 {client.capacity} < workers {a.workers} → 동시 요청은 {client.capacity}개까지만")
     if getattr(client, "capacity", 0) > a.workers:
         log.say(1, f"참고: 엔드포인트 동시 용량 합 {client.capacity} > --workers {a.workers}; 다 쓰려면 --workers {client.capacity}")
+    if a.dump_requests:
+        dump_requests(a, client, system, todo, prep, make_user, glossary)
+        fh.close()
+        return
+
     def write_report(lean: bool = True, quiet: bool = False):
         ld = od / "lean"
         ld.mkdir(exist_ok=True)
@@ -1062,7 +1135,8 @@ def main() -> None:
                     "commit": rl.info["git"].get("commit", "") + ("+" if rl.info["git"].get("dirty") else ""),
                     "model": client.model, "mode": ("recheck" if a.recheck else "batch" if is_batch else "sync"),
                     "flags": [f for f, on in (("resume", a.resume), ("retry-failed", a.retry_failed),
-                                              ("only-failed", a.only_failed), (f"seed-from {a.seed_from}", a.seed_from)) if on],
+                                              ("only-failed", a.only_failed), (f"seed-from {a.seed_from}", a.seed_from),
+                                              ("per-law", a.per_law)) if on],
                     "plan": len(plan), "rows_written": len(new_rows),
                     "tried": len({r["key"] for r in new_rows if isinstance(r.get("try"), int)}),
                     "new_accepted": len(new_acc), "new_by_recheck": len(new_acc & by_rc), "new_by_llm": len(new_acc - by_rc),
@@ -1081,7 +1155,9 @@ def main() -> None:
         log.say(1, "  참고: LAWLEAN_BACKENDS 환경변수의 풀로 돌고 있음. Haiku 배치는 --backend anthropic (또는 unset LAWLEAN_BACKENDS)")
     if is_batch:
         run_batch(a, od, client, system, todo, plan, prep, make_user, judge, write, intr, rl,
-                  vctx={"state": state, "group_of": group_of, "rows_ok": rows_ok,
+                  vctx={"state": state, "group_of": group_of, "rows_ok": rows_ok, "glossary": glossary,
+                        "todo": [k for k, _, _ in todo],
+                        "defs": perlaw.definition_articles(store, todo) if a.per_law else set(),
                         "finish": lambda: write_report(lean=True)})
         rl.finish()
         fh.close()
