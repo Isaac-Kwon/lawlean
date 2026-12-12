@@ -136,8 +136,9 @@ class Claude:
         self.client.models.retrieve(self.model)
         return [self.model]
 
-    def build_params(self, system: str, user, think: bool | None = None, ttl: str | None = None) -> dict[str, Any]:
-        """user: a string, or (prefix, rest) — the prefix (e.g. a law's whole lexicon, identical for all its
+    def build_params(self, system, user, think: bool | None = None, ttl: str | None = None) -> dict[str, Any]:
+        """system: a string, or a sequence of blocks (e.g. task instructions, law glossary), each with its own
+        cache breakpoint. user: a string, or (prefix, rest) — the prefix (e.g. a law's whole lexicon, identical for all its
         articles) gets a second cache breakpoint after the system block."""
         cc: dict[str, Any] = {"type": "ephemeral", **({"ttl": ttl} if ttl else {})}
         if isinstance(user, (tuple, list)):
@@ -146,7 +147,8 @@ class Claude:
             content = user
         p: dict[str, Any] = {
             "model": self.model, "max_tokens": self.max_tokens,
-            "system": [{"type": "text", "text": system, "cache_control": cc}],
+            "system": [{"type": "text", "text": s, "cache_control": cc}
+                       for s in ([system] if isinstance(system, str) else system) if s],
             "messages": [{"role": "user", "content": content}],
             "thinking": {"type": "adaptive"} if think else {"type": "disabled"}}
         if self.effort:
