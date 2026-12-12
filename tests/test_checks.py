@@ -1,5 +1,6 @@
 """17_check / lawlean.defects regression tests. Run: python -m pytest tests
 결함 검사 회귀 테스트 (tests/check_doc.json = 결함마다 한 예씩 넣은 가상 법령)."""
+import importlib
 import json
 import shutil
 import subprocess
@@ -9,8 +10,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
 
 from lawlean import checklean, closure, defects, propfm  # noqa: E402
+from lawlean.symir import to_lean  # noqa: E402
 
 DOC = json.loads((ROOT / "tests" / "check_doc.json").read_text(encoding="utf-8"))
 
@@ -97,3 +100,46 @@ def test_lean_roundtrip(tmp_path):
     for f in (p, q):
         r = subprocess.run(["lake", "env", "lean", str(f)], cwd=ROOT / "lean", capture_output=True, text=True)
         assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_group_norm_names_carry_law_uid():
+    """An Act and its subordinate rule may both have an "A3.N1": the rule's Lean name carries its law UID."""
+    norm = {"id": "A3.N1", "slot": "N1", "kind": "obligation", "vars": ["x"], "subject": "갑(x)", "cond": "⊤",
+            "act": "을(x)"}
+    doc = {"law": "L999999", "vocab": [{"name": "갑", "arity": 1, "kind": "prim"}, {"name": "을", "arity": 1, "kind": "prim"}],
+           "norms": [dict(norm, src="L999999.A3"), dict(norm, src="L999998.A3")], "deemings": [],
+           "sanctions": [{"id": "A9.P1", "src": "L999998.A9", "sort": "과태료", "imposer": "장", "mandatory": True,
+                          "subject": "갑(x)", "trigger": "@breach[A3.N1](x) ∨ @breach[L999999.A3.N1](x)", "cap": []}]}
+    text, _ = to_lean(doc)
+    assert "def A3.N1 : NormB" in text and "def L999998.A3.N1 : NormB" in text
+    assert "def L999998.A9.P1 : SanctionB" in text
+    # the rule's own norm first; the explicit ref to the Act's norm is written in full (it would be shadowed)
+    assert "violatedBy L999998.A3.N1 w" in text and "violatedBy L999999.A3.N1 w" in text
+
+
+def test_cert_outcome_and_default_today():
+    check = importlib.import_module("17_check")
+    thms = [{"name": "cert0_N6"}, {"name": "cert1_N7"}]
+    lines = ["def x := 1", "  @[simp] theorem cert0_N6 : True := by", "  grind", "/-- doc -/", "@[simp]",
+             "lemma cert1_N7 : True := by", "  trivial"]
+
+    def err(line):
+        return json.dumps({"severity": "error", "pos": {"line": line, "column": 0}, "data": "grind failed"})
+
+    def bad(code, outp):
+        return set(check.cert_outcome(code, outp, lines, thms))
+    assert bad(0, "") == set()
+    assert bad(1, err(3)) == {"cert0_N6"}
+    assert bad(1, err(4)) == {"cert1_N7"}                       # doc comment line of the next declaration
+    assert bad(1, err(7)) == {"cert1_N7"}
+    assert bad(1, err(1)) == {"cert0_N6", "cert1_N7"}           # sym definitions
+    assert bad(1, "error: no such file") == bad(-1, "timeout after 1s") == {"cert0_N6", "cert1_N7"}
+    assert check.lock()["pinned_at"] == "2026-12-09"
+
+
+def test_generated_lean_has_header():
+    doc = json.loads((ROOT / "sym" / "examples" / "L011357.sym.json").read_text(encoding="utf-8"))
+    head = to_lean(doc)[0].splitlines()[:3]
+    assert head[0].startswith("-- law: ") and "법령ID: 011357" in head[0] and "MST: " in head[0]
+    assert head[1].startswith("-- corpus: legalize-kr @ 430ea6e8")
+    assert head[2] == "import Lawlean.Sym"

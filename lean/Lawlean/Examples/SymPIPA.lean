@@ -1,3 +1,5 @@
+-- law: 개인정보 보호법 | 법령ID: 011357 | MST: 289415
+-- corpus: legalize-kr @ 430ea6e88c58155121b8e0ea48b900a0a425aac3 (pinned 2026-12-09)
 import Lawlean.Sym
 
 set_option linter.unusedVariables false

@@ -201,7 +201,9 @@ def main():
             continue
         by_law.setdefault(r["key"].split(".")[0], []).append((r["key"], ir))
     origin = f"{Path(a.raw).name} (model output)" if a.raw else "gold IR"
-    out = ["import Lawlean.Core", "", "set_option linter.unusedVariables false", "",
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from lawlean.leangen.header import header_lines
+    out = header_lines(list(by_law)) + ["import Lawlean.Core", "", "set_option linter.unusedVariables false", "",
            f"/-! 자동 생성: scripts/gold_to_lean.py ← {origin}. LLM 없이 기계적 변환, 생성 후 lake build 로 확인.",
            "    문장마다 opaque 술어 하나 (얕은 변환): 형식은 맞지만 술어를 공유하지 않는다 — sym/SPEC.md 참고. -/", "",
            f"namespace {a.ns}", "open Lawlean", ""]

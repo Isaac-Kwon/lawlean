@@ -12,7 +12,8 @@ import re
 from collections import Counter
 
 from lawlean import propfm
-from lawlean.symir import SymError, to_lean
+from lawlean.leangen.header import header_lines
+from lawlean.symir import SymError, full_id, lean_name, to_lean
 
 CHUNK = 800
 
@@ -43,7 +44,8 @@ def _list(name: str, typ: str, items: list[str], out: list[str]) -> str:
 
 
 def facts_module(F: dict, expected: Counter, module_ns: str) -> str:
-    out = ["import Lawlean.Check", "", "set_option maxRecDepth 100000", "",
+    laws = [F["law"]] + [m for m in F.get("members") or [] if m != F["law"]]
+    out = header_lines(laws) + ["import Lawlean.Check", "", "set_option maxRecDepth 100000", "",
            f"/-! 자동 생성: scripts/17_check.py lean — {F['law']}. 고치지 말 것 (다시 생성). -/", "",
            f"namespace {module_ns}", "open Lawlean Lawlean.Check", ""]
     fields = {}
@@ -85,7 +87,7 @@ def facts_module(F: dict, expected: Counter, module_ns: str) -> str:
 def cert_module(doc: dict, findings: list[dict], sym: dict) -> tuple[str | None, list[dict], str]:
     """Sym run Lean for one group + theorems for its N3/N6/N7 findings. Returns (text, theorems, note)."""
     group = doc["law"]
-    ids = [n["id"] for n in doc.get("norms") or []]
+    ids = [full_id(n, group) for n in doc.get("norms") or []]
     dup = [i for i, c in Counter(ids).items() if c > 1]
     if dup:
         return None, [], f"norm ids repeated in the group ({', '.join(dup[:3])}) — symir would not compile it"
@@ -96,7 +98,7 @@ def cert_module(doc: dict, findings: list[dict], sym: dict) -> tuple[str | None,
     ns = f"Lawlean.SymRun.L{group.lstrip('L')}"
     text = text.replace("namespace Lawlean.Sym.", "namespace Lawlean.SymRun.").replace("end Lawlean.Sym.", "end Lawlean.SymRun.")
     text = text.replace("import Lawlean.Sym\n", "import Lawlean.Check\n", 1)
-    short = {f"{(n.get('src') or group).split('.')[0]}.{n['id']}": n["id"] for n in doc.get("norms") or []}
+    short = {i: lean_name(i, group) for i in ids}        # full id (as in findings) → Lean name
     thms, lines = [], ["", "/-! ## certificates (scripts/17_check.py) — one theorem per finding, from Lawlean.Check.Sem -/", "",
                       f"namespace {ns}", "open Lawlean Lawlean.Sym Lawlean.Check", ""]
     for i, f in enumerate(findings):
