@@ -15,12 +15,16 @@ from lawlean.corpus import parse
 
 ROOT = Path(__file__).resolve().parents[2]
 LEAN_DIRS = [ROOT / "lean" / "Lawlean" / d for d in ("Foundation", "Constitution", "CivilAct")]
+# hand-written examples outside those directories that also quote statute text
+LEAN_FILES = [ROOT / "lean" / "Lawlean" / "Examples" / "PIPA_A15_Reading.lean"]
 # law id -> statute file under legalize-kr/kr (the frontmatter 법령ID is checked too)
 LAW_FILES = {
     "001444": "대한민국헌법/헌법.md",
     "001362": "행정절차법/법률.md",
     "014041": "행정기본법/법률.md",
     "001706": "민법/법률.md",
+    "011357": "개인정보보호법/법률.md",
+    "011468": "개인정보보호법/시행령.md",
 }
 RE_SOURCE = re.compile(r'⟨\s*"(L\d{6}(?:\.[A-Z]\d+(?:_\d+)?)+)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*⟩')
 RE_SEG = re.compile(r"([APIS])(\d+)(?:_(\d+))?")
@@ -36,12 +40,12 @@ def corpus_root() -> Path | None:
 
 def lean_sources() -> list[tuple[str, str, str]]:
     out = []
-    for d in LEAN_DIRS:
-        for f in sorted(d.rglob("*.lean")) if d.is_dir() else []:
-            text = f.read_text(encoding="utf-8")
-            for m in RE_SOURCE.finditer(text):
-                lit = m.group(2).replace('\\"', '"').replace("\\\\", "\\")
-                out.append((f.relative_to(ROOT).as_posix(), m.group(1), lit))
+    files = [f for d in LEAN_DIRS if d.is_dir() for f in sorted(d.rglob("*.lean"))]
+    for f in files + [f for f in LEAN_FILES if f.is_file()]:
+        text = f.read_text(encoding="utf-8")
+        for m in RE_SOURCE.finditer(text):
+            lit = m.group(2).replace('\\"', '"').replace("\\\\", "\\")
+            out.append((f.relative_to(ROOT).as_posix(), m.group(1), lit))
     return out
 
 
