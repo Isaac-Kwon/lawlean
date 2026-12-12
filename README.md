@@ -16,6 +16,7 @@ Python 3, git, and Lean 4 (only for the Lean steps). See [QUICKSTART.md](QUICKST
 |---|---|
 | [QUICKSTART.md](QUICKSTART.md) | install, get the data, run the pipeline, checks, visualization |
 | [docs/](docs/README.md) | documentation index |
+| [docs/purpose.md](docs/purpose.md) ([한국어](docs/purpose.ko.md)) | why this project exists |
 | [INSTRUCTIONS.md](INSTRUCTIONS.md) | method and conventions (section index into `docs/method/`) |
 | [sym/SPEC.md](sym/SPEC.md) | symbolic IR that maps to Lean |
 | [docs/layout.md](docs/layout.md) | repository layout |
