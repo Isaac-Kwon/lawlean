@@ -5,7 +5,7 @@ Isaac (2026-12-10): breaking a sentence with several predicates is the most impo
 
 decompose(sentence) → list of Clause dicts:
   text       the clause alone, rewritten to end in a plain verb (수집하거나 → 수집한다)
-  pred       action key via lawlean.actions.lemma (신고, 승인받다, 정하다 …)
+  pred       action key via lawlean.nlp.actions.lemma (신고, 승인받다, 정하다 …)
   mod        modality (obligation/may/prohibition/cannot/negation/deeming/declarative …); a clause without its
              own modality ending takes the one of the last clause it is coordinated with
   conj       how it joins the NEXT clause: and | or | seq (한 후/하여) | last
@@ -24,7 +24,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from lawlean.actions import FAMILIES, lemma
+from lawlean.nlp.actions import FAMILIES, lemma
 
 _OPEN, _CLOSE = "(「“[<", ")」”]>"
 

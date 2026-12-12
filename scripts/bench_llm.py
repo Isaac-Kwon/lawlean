@@ -35,13 +35,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from lawlean import evalmetrics as em  # noqa: E402
-from lawlean import log  # noqa: E402
-from lawlean import runlog  # noqa: E402
+from lawlean.quality import evalmetrics as em  # noqa: E402
+from lawlean.platform import log  # noqa: E402
+from lawlean.llm import runlog  # noqa: E402
 from lawlean.llmops.policy import bench_worker_spec  # noqa: E402
-from lawlean.ollama import Ollama, OllamaError, ctx_bucket, est_tokens, output_reserve  # noqa: E402
-from lawlean.pool import make_client  # noqa: E402
-from lawlean.store import Store  # noqa: E402
+from lawlean.llm.ollama import Ollama, OllamaError, ctx_bucket, est_tokens, output_reserve  # noqa: E402
+from lawlean.llm.pool import make_client  # noqa: E402
+from lawlean.llm.store import Store  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("batch", ROOT / "scripts" / "04_llm_batch.py")
 batch = importlib.util.module_from_spec(_spec)

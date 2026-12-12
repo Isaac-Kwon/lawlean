@@ -13,7 +13,7 @@
 
 `via` 는 해소 근거입니다: `ext`(「」), `same_law`(같은 법), `parent`(법/영), `this`(이 법), `internal`, `same_article`, `same_paragraph`, `relative`(전조·전항), `…+list`(나열 이어받기). `ambiguous=true` 와 `dst_missing` 인 간선은 [4b refcheck](llm.md) 의 입력이 됩니다.
 
-## 해소 규칙 (`lawlean/refs.py`)
+## 해소 규칙 (`lawlean/graph/refs.py`)
 
 1. **「법령명」** → 정규화(공백 제거, `·`→`ㆍ`) 후 제목·원본제목 인덱스에서 찾습니다. 같은 이름이 여럿이면 시행 중·최신 공포본 우선.
 2. **`법 제N조`** (시행령·시행규칙 안) → 모법, **`영 제N조`** (시행규칙 안) → 시행령. `「X」(이하 "법"이라 한다)` 같은 약칭 선언도 처리합니다.

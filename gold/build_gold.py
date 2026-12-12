@@ -3,7 +3,7 @@
 
 The ir labels are kept in the same compact format the model answers in (gold/ir.compact.jsonl, one row per
 article, one norm per code slot). This script checks every label against the current slots
-(lawlean/slots.py), expands it with lawlean/irfmt.py into the full IR format and writes the scored files.
+(lawlean/corpus/slots.py), expands it with lawlean/llm/irfmt.py into the full IR format and writes the scored files.
 Re-run it after slots.py changes: rows whose slot count no longer matches are reported and written with
 labeled=false so they are not scored until re-keyed.
 
@@ -24,9 +24,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from lawlean import irfmt, slots as slots_mod  # noqa: E402
-from lawlean.evalmetrics import art_of, ids_in  # noqa: E402
-from lawlean.store import Store  # noqa: E402
+from lawlean.llm import irfmt  # noqa: E402
+from lawlean.corpus import slots as slots_mod  # noqa: E402
+from lawlean.quality.evalmetrics import art_of, ids_in  # noqa: E402
+from lawlean.llm.store import Store  # noqa: E402
 
 GOLD = ROOT / "gold"
 
@@ -64,7 +65,7 @@ def expand_parts(key: str, parts: list | None, art) -> list | None:
     조문 안에 역할이 여럿이면 항 묶음마다 category 를 따로 단다. 모든 항을 정확히 한 번씩 덮어야 한다."""
     if not parts:
         return []
-    from lawlean.categories import CATEGORIES
+    from lawlean.llm.categories import CATEGORIES
     paras = [f"P{c['num']}" + (f"_{c['branch']}" if c.get("branch") else "")
              for c in art.get("children", []) if c.get("kind") == "paragraph"]
     seen = [u for p in parts for u in p["units"]]

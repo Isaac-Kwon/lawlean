@@ -43,7 +43,7 @@
 
 전체 이력이 든 bare clone 이 필요합니다: `git clone --bare https://github.com/legalize-kr/legalize-kr data/legalize-kr.git`.
 
-### 참조조문 파서 (`lawlean/precedent_refs.py`)
+### 참조조문 파서 (`lawlean/corpus/precedent_refs.py`)
 
 `## 참조조문` 은 법령 추출기가 다루지 않는 표기를 씁니다: 띄어 쓴 `제2조 제2호 (라)목`, `[1] … / [2] …` 와 `가. … / 나. …` 묶음, 이름 생략(앞 법령 이어받기), `구 ○○법(… 개정되기 전의 것)`.
 

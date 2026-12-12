@@ -78,7 +78,7 @@
 
 ## 입력 패킷 (packet)
 
-`lawlean/store.py` 의 `article_packet()` 이 조문 하나에 대해 만듭니다: 법령·위치·조문 전체(단위 ID 포함) + 쓰인 정의어와 정의문 + 추출된 참조와 대상 본문 앞부분 + 위임 대상 + 하위법령의 역참조. 법령 packet 에는 그 조문을 참조조문으로 든 판례의 판시사항 앞부분(`[판례]` 섹션)도 붙습니다. 실제 프롬프트는 `--dry-run` 으로 확인할 수 있다 (`llm/_dry/` 에 저장, 서버 호출 없음).
+`lawlean/llm/store.py` 의 `article_packet()` 이 조문 하나에 대해 만듭니다: 법령·위치·조문 전체(단위 ID 포함) + 쓰인 정의어와 정의문 + 추출된 참조와 대상 본문 앞부분 + 위임 대상 + 하위법령의 역참조. 법령 packet 에는 그 조문을 참조조문으로 든 판례의 판시사항 앞부분(`[판례]` 섹션)도 붙습니다. 실제 프롬프트는 `--dry-run` 으로 확인할 수 있다 (`llm/_dry/` 에 저장, 서버 호출 없음).
 
 ## IR 스키마 (`prompts/schemas/ir.json`)
 
@@ -97,7 +97,7 @@
 
 ## LLM 서버·클라이언트 설정
 
-클라이언트(`lawlean/ollama.py`)는 Ollama API 와 OpenAI 호환 API(vLLM, SGLang) 를 모두 씁니다. 서버 튜닝과 측정은 [LLM 속도와 정확도](bench.md) 에 있습니다.
+클라이언트(`lawlean/llm/ollama.py`)는 Ollama API 와 OpenAI 호환 API(vLLM, SGLang) 를 모두 씁니다. 서버 튜닝과 측정은 [LLM 속도와 정확도](bench.md) 에 있습니다.
 
 | 설정 | 값 |
 |---|---|

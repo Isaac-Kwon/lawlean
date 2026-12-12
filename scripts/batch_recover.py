@@ -30,7 +30,7 @@ STAGE = "batch-recover"
 
 
 def api():
-    from lawlean.claude import Claude
+    from lawlean.llm.claude import Claude
     return Claude()
 
 

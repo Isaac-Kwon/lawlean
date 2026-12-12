@@ -1,5 +1,5 @@
 """Load balancing over several LLM endpoints from one JSON file (local Ollama, vLLM/NVIDIA-style OpenAI APIs,
-OpenRouter). The pool has the same interface as lawlean.ollama.Ollama (chat_json, ping, model, backend, host),
+OpenRouter). The pool has the same interface as lawlean.llm.ollama.Ollama (chat_json, ping, model, backend, host),
 so every script takes it via make_client(); select it with --backends FILE or LAWLEAN_BACKENDS=FILE.
 
 Scheduling: each request goes to the endpoint with the most free capacity (weight × free share of
@@ -37,7 +37,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from lawlean.ollama import Ollama, OllamaError
+from lawlean.llm.ollama import Ollama, OllamaError
 
 USAGE = Path(os.environ.get("LAWLEAN_POOL_USAGE") or Path.home() / ".cache" / "lawlean" / "pool_usage.json")
 
@@ -50,7 +50,7 @@ class Endpoint:
         if cfg.get("api_key_env") and not key:
             raise ValueError(f"{self.name}: 환경변수 {cfg['api_key_env']} 가 비어 있음")
         if cfg.get("backend") == "anthropic":
-            from lawlean.claude import Claude
+            from lawlean.llm.claude import Claude
             self.client = Claude(cfg.get("model"), cfg.get("max_tokens"), cfg.get("timeout"), name=self.name)
         else:
             self.client = Ollama(cfg.get("base_url"), cfg.get("model"), cfg.get("num_ctx"), cfg.get("timeout"),
@@ -260,7 +260,7 @@ class Pool:
         raise OllamaError(f"pool: 모든 시도 실패 (마지막 {last[:300]})")
 
     def snapshot(self) -> list[dict]:
-        """Per-endpoint state for the live dashboard (lawlean/tui.py)."""
+        """Per-endpoint state for the live dashboard (lawlean/platform/tui.py)."""
         now, today = time.time(), self._today()
         out = []
         with self.cv:
@@ -292,6 +292,6 @@ def make_client(host: str | None = None, model: str | None = None, num_ctx: int 
     if path:
         return Pool.from_file(path)
     if (backend or os.environ.get("LAWLEAN_BACKEND") or "").lower() == "anthropic":
-        from lawlean.claude import Claude
+        from lawlean.llm.claude import Claude
         return Claude(model, max_tokens)
     return Ollama(host, model, num_ctx, backend=backend, max_tokens=max_tokens)

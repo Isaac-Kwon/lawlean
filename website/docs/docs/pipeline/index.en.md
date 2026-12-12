@@ -60,18 +60,18 @@ flowchart TD
 ## Code layout
 
 ```
-lawlean/    parse.py           Markdown parser
-            ids.py             ID rules
-            refs.py            reference & definition extraction
-            precedent_refs.py  parser for case-law citations (참조조문, 참조판례)
-            corpora.py         per-corpus adapters, tiers
-            legal.py           mutatis, deeming, transitional rules, periods (deadline())
-            history.py         former editions from git history
-            graph.py           strongly connected components, topological order
-            store.py           LLM input packets
-            ollama.py          LLM client: Ollama or OpenAI-compatible (vLLM/SGLang), standard library only
-            evalmetrics.py     accuracy metrics for bench_llm
-            log.py             verbosity levels and progress bars
+lawlean/    corpus/parse.py           Markdown parser
+            corpus/ids.py             ID rules
+            corpus/corpora.py         per-corpus adapters, tiers
+            corpus/history.py         former editions from git history
+            corpus/precedent_refs.py  parser for case-law citations (참조조문, 참조판례)
+            graph/refs.py             reference & definition extraction
+            graph/order.py            strongly connected components, topological order
+            graph/legal.py            mutatis, deeming, transitional rules, periods (deadline())
+            llm/store.py              LLM input packets
+            llm/ollama.py             LLM client: Ollama or OpenAI-compatible (vLLM/SGLang), standard library only
+            quality/evalmetrics.py    accuracy metrics for bench_llm
+            platform/log.py           verbosity levels and progress bars
 scripts/    01 … 07, bench_llm.py, run_all.sh, run_rules.sh, run_llm_all.sh
 prompts/    system_base.md + task_*.md + schemas/*.json
 lean/       Lawlean/Core.lean, Lawlean/Legal.lean, Examples/PIPA_A15.lean, Examples/Precedent_Template.lean

@@ -2,7 +2,7 @@
 endpoint (state, in flight, done, ok/fail, req/min, tok/s, daily use, last error) and a log pane that takes
 everything the script prints (pool cooldowns, Ctrl-C notices, warnings) instead of letting it scroll.
 No dependencies (plain ANSI, alternate screen). Off when stderr is not a terminal, with -q, --no-tui or
-LAWLEAN_TUI=0; then the scripts print their usual progress lines. Ctrl-C keeps its meaning (lawlean/interrupt.py).
+LAWLEAN_TUI=0; then the scripts print their usual progress lines. Ctrl-C keeps its meaning (lawlean/platform/interrupt.py).
 LLM 스크립트 실시간 화면: 전체 진행 막대, 엔드포인트별 상태, 로그 창. 터미널이 아니면 기존 줄 출력.
 
   dash = tui.start("13 sym_run", total, client, intr, sub=str(od))
@@ -22,7 +22,7 @@ import time
 import unicodedata
 from typing import Any
 
-from lawlean import runlog
+from lawlean.llm import runlog
 
 _ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 ENABLED = os.environ.get("LAWLEAN_TUI", "1") != "0"
@@ -121,7 +121,7 @@ class Dash:
         self.th.start()
         atexit.register(self.stop)
         try:
-            from lawlean import interrupt
+            from lawlean.platform import interrupt
             interrupt.ON_EXIT.append(self._restore)   # Ctrl-C ×3 (os._exit) must still restore the terminal
         except Exception:  # noqa: BLE001
             pass
@@ -259,7 +259,7 @@ class Dash:
 
 def start(title: str, total: int, client: Any, intr: Any = None, sub: str = "", unit: str = "조문"):
     """The dashboard if stderr is a terminal and the TUI is on, else a no-op stand-in."""
-    from lawlean import log
+    from lawlean.platform import log
     if not ENABLED or not getattr(log, "TUI", True) or log.LEVEL < 1 or not sys.__stderr__.isatty():
         return Null()
     return Dash(title, total, client, intr, sub, unit)

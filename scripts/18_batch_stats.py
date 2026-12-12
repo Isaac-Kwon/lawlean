@@ -18,7 +18,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from lawlean.claude import cache_writes, cost  # noqa: E402
+from lawlean.llm.claude import cache_writes, cost  # noqa: E402
 
 KEYS = ("in", "cache_read", "cache_w5m", "cache_w1h", "out", "usd", "n")
 

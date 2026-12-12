@@ -13,7 +13,7 @@
 
 `via` records how an edge was resolved: `ext` (「」), `same_law`, `parent` (법/영 = the Act / the Decree), `this` (이 법, this Act), `internal`, `same_article`, `same_paragraph`, `relative` (전조·전항, preceding article/paragraph), `…+list` (carried over in a list). Edges with `ambiguous=true` or `dst_missing` become input to [4b refcheck](llm.md).
 
-## Resolution rules (`lawlean/refs.py`)
+## Resolution rules (`lawlean/graph/refs.py`)
 
 1. **「Law title」** → normalize (drop spaces, `·`→`ㆍ`) and look up in the title and original-title index. With several matches, prefer the one in force and most recently promulgated.
 2. **`법 제N조`** inside a decree or rule → the parent Act; **`영 제N조`** inside a rule → the Enforcement Decree. Abbreviation declarations such as `「X」(이하 "법"이라 한다)` ("hereinafter the Act") are handled too.

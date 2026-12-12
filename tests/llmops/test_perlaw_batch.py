@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from lawlean import claude  # noqa: E402
+from lawlean.llm import claude  # noqa: E402
 from tests.llmops.test_perlaw import keys, pipeline_out  # noqa: E402
 
 
@@ -38,7 +38,7 @@ class FakeClaude:
 def test_definitions_round_then_the_rest(tmp_path, monkeypatch):
     out, rd = tmp_path / "out", tmp_path / "run"
     pipeline_out(out)
-    from lawlean import pool
+    from lawlean.llm import pool
     monkeypatch.setattr(pool, "make_client", lambda *a, **k: FakeClaude())
     monkeypatch.setenv("LAWLEAN_BACKENDS", "")
     spec = importlib.util.spec_from_file_location("sym_run_batch", ROOT / "scripts" / "13_sym_run.py")

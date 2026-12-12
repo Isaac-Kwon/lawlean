@@ -2,7 +2,7 @@
 
 | Path | Content |
 |---|---|
-| `lawlean/` | python package: parser (`parse.py`), ID scheme (`ids.py`), references and definitions (`refs.py`), graph (`graph.py`), LLM input packets (`store.py`), norm segmentation (`slots.py`), symbolic IR parser and Lean emitter (`symir.py`), defect checks (`defects.py`, `checklean.py`), closure (`closure.py`), LLM backends (`claude.py`, `ollama.py`, `pool.py`), logging and dashboard (`log.py`, `runlog.py`, `tui.py`) |
+| `lawlean/` | python package: `corpus/` (parser, ID scheme, per-corpus adapters, norm segmentation, version history), `graph/` (references and definitions, ordering, closure, statute-specific structures), `llm/` (backends, LLM input packets, answer formats), `lean/` (symbolic IR parser and Lean emitter, defect checks), `nlp/` (clause split, predicates), `quality/` (metrics, grounding, date table), `platform/` (configuration, runs, stage registry, logging and dashboard), `leangen/`, `llmops/`, `export/`, `cli/` |
 | `scripts/` | pipeline stages and tools ([manual](pipeline-manual.md)) |
 | `lean/` | Lake project: core types, `Legal.lean` (time, conflicts, 준용, 간주/추정 …), `Sym.lean`, checks, base codes, examples |
 | `prompts/` | Korean prompts and JSON schemas (the model reads Korean statute text) |

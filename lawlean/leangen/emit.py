@@ -18,8 +18,8 @@ import re
 import sys
 from pathlib import Path
 
-from lawlean.slots import clauses, sentences
-from lawlean.symir import Emitter, full_id, tokenize
+from lawlean.corpus.slots import clauses, sentences
+from lawlean.lean.symir import Emitter, full_id, tokenize
 
 from .header import header_lines, law_meta
 from .source import article_of, chain, load_units, units_path

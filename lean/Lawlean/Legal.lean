@@ -181,7 +181,7 @@ structure Period where
   /-- "이내"(기간 안) / "까지"(특정 일까지) / "지체 없이"(OT.timely 로) -/
   phrase   : String := "이내"
 
-/-- 기간의 말일 계산은 달력·공휴일이 필요하므로 외부 함수로 둔다 (Python lawlean/legal.py: deadline()).
+/-- 기간의 말일 계산은 달력·공휴일이 필요하므로 외부 함수로 둔다 (Python lawlean/graph/legal.py: deadline()).
 여기서는 계산 결과를 받아 "기간 안에 했다"는 술어만 정의. -/
 opaque deadline : Period → Date → Date
 

@@ -2,7 +2,7 @@
 
 facts/<LAW>.lean   `def facts : Facts := …` + `#eval expect facts [(code, n) …]` — the build fails if Lean's
                    `Check.run` and Python's `defects.check_facts` count differently.
-certs/<GROUP>.lean the sym run's Lean for that group (lawlean/symir.py) + one theorem per N3/N6/N7 finding, proved
+certs/<GROUP>.lean the sym run's Lean for that group (lawlean/lean/symir.py) + one theorem per N3/N6/N7 finding, proved
                    with the lemmas of `Lawlean.Check.Sem`. A theorem that fails is reported as "not certified".
 """
 from __future__ import annotations
@@ -11,9 +11,9 @@ import json
 import re
 from collections import Counter
 
-from lawlean import propfm
+from lawlean.lean import propfm
 from lawlean.leangen.header import header_lines
-from lawlean.symir import SymError, full_id, lean_name, to_lean
+from lawlean.lean.symir import SymError, full_id, lean_name, to_lean
 
 CHUNK = 800
 

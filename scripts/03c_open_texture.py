@@ -37,7 +37,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from lawlean import log  # noqa: E402
+from lawlean.platform import log  # noqa: E402
 
 PHRASES = {
     "evaluative": ["정당한 사유", "정당한 이유", "부득이한 사유", "부득이한 경우", "현저히", "현저한", "중대한 과실",

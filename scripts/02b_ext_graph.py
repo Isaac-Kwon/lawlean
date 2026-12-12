@@ -38,10 +38,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from lawlean import log  # noqa: E402
+from lawlean.platform import log  # noqa: E402
 
-from lawlean.ids import make_uid, normalize_title  # noqa: E402
-from lawlean.refs import Ctx, expand_aliases, iter_definitions, iter_refs, scan_aliases  # noqa: E402
+from lawlean.corpus.ids import make_uid, normalize_title  # noqa: E402
+from lawlean.graph.refs import Ctx, expand_aliases, iter_definitions, iter_refs, scan_aliases  # noqa: E402
 
 
 def walk(doc_uid: str, article: dict):

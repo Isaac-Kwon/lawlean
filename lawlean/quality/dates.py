@@ -129,6 +129,16 @@ def record(corpus: str, rel: str, text: str) -> dict[str, Any]:
     }
 
 
+def meta_dates(meta: dict) -> dict[str, str]:
+    """promulgated / effective of a parsed frontmatter dict, as stage 01 writes them to laws.jsonl: the restored
+    original (원문) when the corpus replaced a date, YYYY-MM-DD when it parses, else as written ("" if absent)."""
+    def written(key: str) -> str:
+        v = meta.get(key + "원문") if str(meta.get(key + "보정", "")).lower() == "true" else None
+        s = str(v or meta.get(key) or "").strip()
+        return iso_date(s) or s
+    return {"promulgated": written("공포일자"), "effective": written("시행일자")}
+
+
 def iter_corpus(corpus: str, data: Path, commit: str, limit: int | None = None) -> Iterator[dict]:
     for i, (rel, text) in enumerate(blobs(data / CORPUS_SPECS[corpus][0], commit, wanted(corpus))):
         if i == limit:
@@ -175,6 +185,20 @@ class LawDates:
         with path.open(encoding="utf-8") as fh:
             return cls(map(json.loads, fh))
 
+    @classmethod
+    def for_run(cls, out: Path, laws: Iterable[dict]) -> "LawDates":
+        """The table the stages read: the frontmatter dates in laws.jsonl rows, overridden by OUT/law_dates.jsonl
+        (scripts/q1_law_dates.py) for laws whose row there has the same 법령MST."""
+        table = cls({"uid": l["uid"], "mst": str(l.get("mst")), "status": l.get("status"), "promulgated_iso": iso_date(l.get("promulgated")),
+                     "effective_iso": None if str(l.get("effective")).startswith("9999") else iso_date(l.get("effective"))}
+                    for l in laws)
+        path = Path(out) / "law_dates.jsonl"
+        if path.is_file():
+            for uid, r in cls.load(path).by_uid.items():
+                if uid not in table.by_uid or str(r.get("mst")) == table.by_uid[uid]["mst"]:
+                    table.by_uid[uid] = r
+        return table
+
     def get(self, uid: str) -> dict:
         return self.by_uid.get(uid.split(".")[0].split("@")[0], {})
 
@@ -197,6 +221,20 @@ def is_shallow(git_dir: Path) -> bool:
     return git(git_dir, "rev-parse", "--is-shallow-repository") == "true"
 
 
+class NoHistory:
+    """Stands in for history.History when there is none: no paths, no versions."""
+    by_path: dict = {}
+
+    def find_paths(self, name: str) -> set[str]:
+        return set()
+
+    def version_at(self, path: str, cutoff: str, mode: str = "at") -> None:
+        return None
+
+    def close(self) -> None:
+        pass
+
+
 def open_history(git_dir: Path, log_cache: Path | None = None) -> tuple[Any, str]:
     """(History, "") when the clone has history; (None, "history unavailable: …") otherwise."""
     try:
@@ -204,7 +242,7 @@ def open_history(git_dir: Path, log_cache: Path | None = None) -> tuple[Any, str
             return None, f"history unavailable: {git_dir} does not exist"
         if is_shallow(Path(git_dir)):
             return None, "history unavailable: the corpus clone is shallow (pinned snapshot only)"
-        from lawlean.history import History
+        from lawlean.corpus.history import History
         gd = Path(git(Path(git_dir), "rev-parse", "--absolute-git-dir"))
         return History(gd, log_cache), ""
     except (RuntimeError, OSError) as e:

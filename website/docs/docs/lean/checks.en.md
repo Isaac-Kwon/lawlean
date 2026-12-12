@@ -6,7 +6,7 @@ This page describes the verification step that runs after the symbolic IR run (`
 2. **Concept closure** (`scripts/18_closure.py`). Given one item (a term, an article, an actor or an act), the closure collects every item linked to it through definitions, references, delegations, genus relations and norms.
 
 - Lean: `lean/Lawlean/Check.lean`
-- Python: `lawlean/defects.py`, `lawlean/propfm.py`, `lawlean/checklean.py`, `lawlean/closure.py`
+- Python: `lawlean/lean/defects.py`, `lawlean/lean/propfm.py`, `lawlean/lean/checklean.py`, `lawlean/graph/closure.py`
 - Tests: `tests/test_checks.py`, with one synthetic law that contains one example of each sym defect (`tests/check_doc.json`)
 
 ## Running it after a sym run {#run}
@@ -114,7 +114,7 @@ N4 to N8 need to decide whether a formula can be true. `Fm` is the propositional
 
 ### Certificates {#certs}
 
-For each N3, N6 and N7 finding, `Certs/<group>.lean` repeats the group's sym Lean (the same output as `lawlean/symir.py`) and adds a theorem about the actual norm. For example:
+For each N3, N6 and N7 finding, `Certs/<group>.lean` repeats the group's sym Lean (the same output as `lawlean/lean/symir.py`) and adds a theorem about the actual norm. For example:
 
 ```lean
 theorem cert0_N6 : ∀ w k, ¬ Sym.NormB.applies A32_5.N1 w k := by

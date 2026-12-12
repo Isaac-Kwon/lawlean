@@ -5,7 +5,7 @@ Section numbers (§) follow the index in [INSTRUCTIONS.md](../../INSTRUCTIONS.md
 ## 7. Quality control / 품질 관리
 
 - **Regression tests:** `tests/test_refs.py` holds reference-extraction cases. Add a line for every error you find.
-- **LLM output checks:** `lawlean/evalmetrics.py` (used by `bench_llm.py`) checks the following automatically:
+- **LLM output checks:** `lawlean/quality/evalmetrics.py` (used by `bench_llm.py`) checks the following automatically:
   - schema validity
   - language mixing
   - invented IDs

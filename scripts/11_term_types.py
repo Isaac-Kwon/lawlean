@@ -5,7 +5,7 @@ Each rule casts weighted votes for a type; the type with the most weight wins, a
 confidence. What stays generic (사항, 조치, 내용 …) or has no clear winner goes to llm_residual.tsv.
 여러 기계적 규칙(접미사, 조사 역할, 정의문, 약칭, 부처·법령 목록, 수식어 떼기)이 각자 표를 던지고 합쳐서 유형을 정한다.
 
-Types: action (a noun that names an action in lawlean/actions.py FAMILIES: 동의, 처리, 제공 …), person, agency, document, money, law, right, facility, info, proceeding, period, act, place, generic,
+Types: action (a noun that names an action in lawlean/nlp/actions.py FAMILIES: 동의, 처리, 제공 …), person, agency, document, money, law, right, facility, info, proceeding, period, act, place, generic,
        function (다만, 각 호 …), verb_form (알려야 …: a josa/ending split error upstream)
 Signals (weight):
   suffix      head-noun suffix: ~자/인/관/장/원(위원·직원) person; ~청/부/처/위원회/공단/기관/법원 agency;
@@ -33,8 +33,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from lawlean import log  # noqa: E402
-from lawlean.actions import FAMILIES  # noqa: E402
+from lawlean.platform import log  # noqa: E402
+from lawlean.nlp.actions import FAMILIES  # noqa: E402
 
 ACTION_NOUNS = {m for mem in FAMILIES.values() for m in mem if not m.endswith("다") and " " not in m}
 

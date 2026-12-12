@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import re
 
-from lawlean.ids import make_uid
+from lawlean.corpus.ids import make_uid
 from lawlean.nlp.clauses import analyze
 from lawlean.quality.grounding import RE_ATOM, norm
 

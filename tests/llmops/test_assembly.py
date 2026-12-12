@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from lawlean import claude  # noqa: E402
+from lawlean.llm import claude  # noqa: E402
 from lawlean.llmops import assembly  # noqa: E402
 from tests.llmops.test_perlaw import pipeline_out  # noqa: E402
 from tests.llmops.test_perlaw_batch import FakeClaude  # noqa: E402
@@ -103,7 +103,7 @@ def test_batch_run_with_candidates(tmp_path, monkeypatch):
         for art in doc["articles"]:
             art["text"] = ART["text"]
         f.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
-    from lawlean import pool
+    from lawlean.llm import pool
     monkeypatch.setattr(pool, "make_client", lambda *a, **k: GoodClaude())
     monkeypatch.setenv("LAWLEAN_BACKENDS", "")
     spec = importlib.util.spec_from_file_location("sym_run_cand", ROOT / "scripts" / "13_sym_run.py")

@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from lawlean import log  # noqa: E402
+from lawlean.platform import log  # noqa: E402
 
 # longest first: compound particles before their parts
 JOSA = sorted("""은 는 이 가 을 를 의 에 에게 에게서 께 에서 에서는 에서의 에게는 으로 로 으로서 로서 으로써 로써 으로부터 로부터

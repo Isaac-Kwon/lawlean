@@ -14,12 +14,12 @@ Two levels.
    `DefectClass` has a decidable predicate here; `run` lists the findings, and the generated module compares them
    with the Python report, failing the build when the two implementations disagree.
 
-The catalogue (`catalogue`) is the single list of defect classes; Python (`lawlean/defects.py`) uses the same
+The catalogue (`catalogue`) is the single list of defect classes; Python (`lawlean/lean/defects.py`) uses the same
 codes. Propositional skeletons (`Fm`) abstract each atom and each quantified subformula to a variable, so
 *unsatisfiable skeleton ⇒ unsatisfiable formula* (sound for "dead condition"); a satisfiable skeleton says nothing.
 
 법령에 생길 수 있는 결함을 Lean 으로 적는다. 의미 수준의 보조정리(왜 결함인가)와, 생성된 사실 모듈에 대해 돌리는
-유한 검사(어디에 있는가) 두 층으로 나뉜다. 코드는 `lawlean/defects.py` 와 같다.
+유한 검사(어디에 있는가) 두 층으로 나뉜다. 코드는 `lawlean/lean/defects.py` 와 같다.
 -/
 
 set_option linter.unusedVariables false
@@ -193,7 +193,7 @@ def width : Fm → Nat
 /-- Skeletons wider than this are not decided (`sat` answers `true`, i.e. "not shown unsatisfiable"). -/
 def maxWidth : Nat := 16
 
-/-- Truth-table satisfiability. Python (`lawlean/propfm.py`) numbers atoms from 0 and uses the same bound. -/
+/-- Truth-table satisfiability. Python (`lawlean/lean/propfm.py`) numbers atoms from 0 and uses the same bound. -/
 def sat (f : Fm) : Bool :=
   if f.width > maxWidth then true
   else (List.range (2 ^ f.width)).any fun m => f.eval (fun i => m.testBit i)

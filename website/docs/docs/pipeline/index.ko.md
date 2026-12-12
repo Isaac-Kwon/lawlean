@@ -60,18 +60,18 @@ flowchart TD
 ## 코드 구성
 
 ```
-lawlean/    parse.py           마크다운 파서
-            ids.py             ID 규칙
-            refs.py            참조·정의 추출
-            precedent_refs.py  판례 참조조문·참조판례 파서
-            corpora.py         코퍼스별 어댑터, 위계(tier)
-            legal.py           준용·간주·경과규정·기간(deadline())
-            history.py         git 이력에서 옛 판본 꺼내기
-            graph.py           SCC(강한 연결 요소)·위상정렬
-            store.py           LLM 입력 패킷(packet)
-            ollama.py          LLM 클라이언트: Ollama 또는 OpenAI 호환(vLLM/SGLang), 표준 라이브러리만
-            evalmetrics.py     bench_llm 정확도 지표
-            log.py             출력 수준·진행 막대
+lawlean/    corpus/parse.py           마크다운 파서
+            corpus/ids.py             ID 규칙
+            corpus/corpora.py         코퍼스별 어댑터, 위계(tier)
+            corpus/history.py         git 이력에서 옛 판본 꺼내기
+            corpus/precedent_refs.py  판례 참조조문·참조판례 파서
+            graph/refs.py             참조·정의 추출
+            graph/order.py            SCC(강한 연결 요소)·위상정렬
+            graph/legal.py            준용·간주·경과규정·기간(deadline())
+            llm/store.py              LLM 입력 패킷(packet)
+            llm/ollama.py             LLM 클라이언트: Ollama 또는 OpenAI 호환(vLLM/SGLang), 표준 라이브러리만
+            quality/evalmetrics.py    bench_llm 정확도 지표
+            platform/log.py           출력 수준·진행 막대
 scripts/    01 … 07, bench_llm.py, run_all.sh, run_rules.sh, run_llm_all.sh
 prompts/    system_base.md + task_*.md + schemas/*.json
 lean/       Lawlean/Core.lean, Lawlean/Legal.lean, Examples/PIPA_A15.lean, Examples/Precedent_Template.lean

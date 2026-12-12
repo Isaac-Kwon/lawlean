@@ -20,7 +20,7 @@ Section numbers (§) follow the index in [INSTRUCTIONS.md](../../INSTRUCTIONS.md
 - **Undeclared short names:** names such as "보조금법" or "국가계약법 시행령" are resolved with a global alias table built from declarations across the whole corpus (`aliases_global.json`). It keeps only aliases used for one law at least 90% of the time.
 
 ### 10.3 Precedent → statute version
-- **Parser:** a dedicated parser for `## 참조조문` (`precedent_refs.py`) handles:
+- **Parser:** a dedicated parser for `## 참조조문` (`lawlean/corpus/precedent_refs.py`) handles:
   - spaced references such as `제2조 제2호 (라)목`
   - groups `[1] … / [2] …` and `가. … / 나. …`
   - omitted law names (inherited from the previous reference)

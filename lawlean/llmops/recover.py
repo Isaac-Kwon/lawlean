@@ -20,7 +20,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from lawlean.claude import results_from_file
+from lawlean.llm.claude import results_from_file
 from lawlean.llmops.runs import ROOT
 
 RESULT_DAYS = 29        # results stay downloadable this long after a batch was created

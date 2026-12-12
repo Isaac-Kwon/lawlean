@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from lawlean.leangen import mutants as M
-from lawlean.symir import Parser
+from lawlean.lean.symir import Parser
 
 ROOT = Path(__file__).resolve().parents[2]
 DOC = json.loads((ROOT / "sym/examples/L011357.sym.json").read_text(encoding="utf-8"))

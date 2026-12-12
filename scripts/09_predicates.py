@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """Frequent clause-final predicates → action keys, modality, and action families (shared Lean action symbols).
 
-Each sentence is split into one clause per predicate (lawlean/decompose.py), the clause-final predicate is lemmatized and its
-modality ending removed (lawlean/actions.py): "신고하여야 한다" → action 신고, obligation; "승인을 받아야 한다"
+Each sentence is split into one clause per predicate (lawlean/nlp/decompose.py), the clause-final predicate is lemmatized and its
+modality ending removed (lawlean/nlp/actions.py): "신고하여야 한다" → action 신고, obligation; "승인을 받아야 한다"
 → 승인받다; "처리하여서는 아니 된다" → 처리, prohibition. Actions are grouped by the editable seed families in
-lawlean/actions.py (신고/보고/제출 → report …); unassigned frequent actions are listed for review, with the
+lawlean/nlp/actions.py (신고/보고/제출 → report …); unassigned frequent actions are listed for review, with the
 family their objects most resemble as a suggestion.
 
   python3 scripts/09_predicates.py --out out                     # all statutes
   python3 scripts/09_predicates.py --out out --law 개인정보 보호법
 Writes out/predicates/: predicates.tsv, families.md, actions_lexicon.json (family → Lean symbol, members, counts).
-자주 나오는 서술어를 기본형·양태로 나누고 행위 묶음(family)을 만든다. 묶음은 lawlean/actions.py 에서 고친다.
+자주 나오는 서술어를 기본형·양태로 나누고 행위 묶음(family)을 만든다. 묶음은 lawlean/nlp/actions.py 에서 고친다.
 """
 from __future__ import annotations
 
@@ -23,10 +23,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from lawlean import log  # noqa: E402
-from lawlean.actions import FAMILIES, JOSA_TAIL, family_of, lemma  # noqa: E402
-from lawlean.decompose import decompose  # noqa: E402
-from lawlean.slots import sentences  # noqa: E402
+from lawlean.platform import log  # noqa: E402
+from lawlean.nlp.actions import FAMILIES, JOSA_TAIL, family_of, lemma  # noqa: E402
+from lawlean.nlp.decompose import decompose  # noqa: E402
+from lawlean.corpus.slots import sentences  # noqa: E402
 
 
 def main() -> None:
@@ -67,7 +67,7 @@ def main() -> None:
         if not text or text in par:
             continue
         for s in sentences(text):
-            for d in decompose(s):     # one clause per predicate (lawlean/decompose.py), modality shared
+            for d in decompose(s):     # one clause per predicate (lawlean/nlp/decompose.py), modality shared
                 n_cl += 1
                 if not d["pred"]:
                     continue
@@ -128,7 +128,7 @@ def main() -> None:
         md.append(f"| {f} | `{d['lean']}` | {d['total']} | " + ", ".join(f"{m} ({c})" for m, c in
                   sorted(d["members"].items(), key=lambda kv: -kv[1])) + " | "
                   + ", ".join(f"{m} {c}" for m, c in sorted(d["modality"].items(), key=lambda kv: -kv[1])[:4]) + " |")
-    md += ["", "## 아직 묶이지 않은 자주 나온 행위 (lawlean/actions.py FAMILIES 에 추가)", "",
+    md += ["", "## 아직 묶이지 않은 자주 나온 행위 (lawlean/nlp/actions.py FAMILIES 에 추가)", "",
            "| 행위 | 빈도 | 법령 수 | 제안 | 기본형 | 양태 | 자주 쓰인 목적어 | 예 |", "|---|---|---|---|---|---|---|---|"]
     for k in [k for k in keys if not family_of(k)][:150]:
         md.append(f"| {k} | {cnt[k]} | {len(laws[k])} | {suggest(k)} | {lemmas[k].most_common(1)[0][0]} | "

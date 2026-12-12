@@ -2,7 +2,7 @@
 """Concept closure: every concept linked to one item (term, article, actor, act), transitively.
 
 Builds a typed graph from the reference graph (--out: 02 output), the base vocabulary (vocab/) and a sym run
-(--run: 13 output) and walks it breadth-first. Relations and node kinds: lawlean/closure.py.
+(--run: 13 output) and walks it breadth-first. Relations and node kinds: lawlean/graph/closure.py.
 
   python3 scripts/18_closure.py 개인정보처리자 --run out/sym_run/haiku_laws --out out
   python3 scripts/18_closure.py L011357.A15 --out out --depth 2
@@ -30,8 +30,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from lawlean import closure  # noqa: E402
-from lawlean.checklean import s as lean_str  # noqa: E402
+from lawlean.graph import closure  # noqa: E402
+from lawlean.lean.checklean import s as lean_str  # noqa: E402
 
 
 def say(*a):

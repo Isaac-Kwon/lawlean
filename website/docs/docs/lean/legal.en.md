@@ -3,7 +3,7 @@
 Statutes are more than a list of rules: they conflict and get resolved by meta-rules, change over time, borrow each other's provisions, deem and presume, delegate within limits, count periods in particular ways, and can be struck down by the Constitutional Court. This page covers how Lawlean handles each of these.
 
 - Lean: `lean/Lawlean/Legal.lean` (drafted, not compiled yet)
-- Python: `lawlean/legal.py`, `scripts/03d_legal_checks.py`, `scripts/03e_temporal.py`, `scripts/06_conflicts.py`, `scripts/01c_ccourt.py`
+- Python: `lawlean/graph/legal.py`, `scripts/03d_legal_checks.py`, `scripts/03e_temporal.py`, `scripts/06_conflicts.py`, `scripts/01c_ccourt.py`
 
 ## After a conflict is found {#conflicts}
 
@@ -58,7 +58,7 @@ All three take `--history-git data/legalize-kr.git`. Decisions are tied to the e
 | Presumption (rebuttable) | 추정 "…로 추정한다" | `deeming.jsonl`, kind=presumption | `Presumption` (with `rebut`) |
 | Nested exceptions | main text < proviso < proviso to the proviso | IR `exceptions` | `Defeasible.Outcome` |
 | Limits of delegation | 위임입법의 한계 | `ultra_vires.csv` | `DelegationScope`, `UltraVires` |
-| Periods | 기간 (Civil Act Art. 157 first day excluded, Art. 160, Art. 161 holidays roll over) | `periods.jsonl`, `lawlean.legal.deadline()` | `Period`, `WithinPeriod` |
+| Periods | 기간 (Civil Act Art. 157 first day excluded, Art. 160, Art. 161 holidays roll over) | `periods.jsonl`, `lawlean.graph.legal.deadline()` | `Period`, `WithinPeriod` |
 | Definition scope | 정의 범위 ("in this Act / chapter / article") | `term_scope_conflicts.csv` | per-law vocabulary namespace |
 | Constitutional decisions | 위헌 · 헌법불합치 · 한정위헌 | `cc_decisions.jsonl` (+ `01c_ccourt.py`) | `CCDecision.voidFrom` |
 | General principles | 신의칙 · 권리남용 · 비례원칙 (good faith, abuse of rights, proportionality) | caveat on conclusions | `GeneralPrincipleCaveat` |

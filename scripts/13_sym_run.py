@@ -7,11 +7,11 @@ Article set, in priority order (validation first), cut to the time budget:
   3. hub laws by law-level in-citations (law_edges.csv): each law's most-cited articles (--per-hub)
 Needs only 01_enumerate + 02a + 02_build_graph output (run_all.sh stages 01_law/02a_alias/02_law); the rule
 decomposition runs inline and the base vocabulary ships in the repo (vocab/). Missing inputs are reported.
-Input per article: the article packet + norm slots (lawlean/slots.py) + rule decomposition hints
-(lawlean/decompose.py: one clause per predicate with actor/target/recipient/cond/modality, and
+Input per article: the article packet + norm slots (lawlean/corpus/slots.py) + rule decomposition hints
+(lawlean/nlp/decompose.py: one clause per predicate with actor/target/recipient/cond/modality, and
 delegation/sanction/mutatis/definition flags → those slots are to be skipped) + a lexicon: symbols this law
 (or its parent law) already has, and base-vocabulary terms (vocab/base_terms.resolved.jsonl) that occur in the text.
-Each answer is parsed and emitted to Lean (lawlean/symir.py); on error the model is re-asked with the error.
+Each answer is parsed and emitted to Lean (lawlean/lean/symir.py); on error the model is re-asked with the error.
 Laws run in parallel; a law's lexicon grows as its articles are accepted (merge under a per-law lock).
 
   python3 scripts/13_sym_run.py --out out --plan-only               # show the set and the expected hours
@@ -51,14 +51,15 @@ from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from lawlean import log  # noqa: E402
-from lawlean import interrupt, runlog  # noqa: E402
+from lawlean.platform import log  # noqa: E402
+from lawlean.platform import interrupt  # noqa: E402
+from lawlean.llm import runlog  # noqa: E402
 from lawlean.llmops import perlaw  # noqa: E402
 from lawlean.llmops.policy import batch_upload_workers  # noqa: E402
-from lawlean import slots as slots_mod  # noqa: E402
-from lawlean.decompose import decompose  # noqa: E402
-from lawlean.store import Store  # noqa: E402
-from lawlean.symir import CORE_ROLES, SymError, to_lean  # noqa: E402
+from lawlean.corpus import slots as slots_mod  # noqa: E402
+from lawlean.nlp.decompose import decompose  # noqa: E402
+from lawlean.llm.store import Store  # noqa: E402
+from lawlean.lean.symir import CORE_ROLES, SymError, to_lean  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("sym_trial", ROOT / "scripts" / "sym_trial.py")
 trial = importlib.util.module_from_spec(_spec)
@@ -343,8 +344,8 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
     answer failed validation, re-asked with the errors (up to --retries). State in batch_state.json, so the same
     command (--resume) picks up a submitted batch after a restart. Results are validated in plan order.
     배치 제출 → 대기 → 결과 검사 → 실패분은 오류를 붙여 다음 배치. 같은 명령(--resume)으로 이어짐."""
-    from lawlean.claude import cost as claude_cost
-    from lawlean.ollama import est_tokens
+    from lawlean.llm.claude import cost as claude_cost
+    from lawlean.llm.ollama import est_tokens
     sp = od / "batch_state.json"
     bs = json.loads(sp.read_text(encoding="utf-8")) if sp.exists() else {"rounds": [], "spent_usd": 0.0}
     order = {k: i for i, (k, _, _) in enumerate(plan)}
@@ -388,7 +389,7 @@ def run_batch(a, od: Path, client, system: str, todo, plan, prep, make_user, jud
             rs.sort(key=lambda r: (r.get("state") == "끝", -r["_i"]))
             return rs
     view = View()
-    from lawlean import tui
+    from lawlean.platform import tui
     dash = tui.start("13 sym_run · 배치", 0, view, intr, sub=str(od))
 
     def submit(items, rnd):
@@ -658,7 +659,7 @@ def _rounds(a, od, client, bs, save, submit, order, info, prep, make_user, judge
 
 def dump_requests(a, client, system: str, todo: list, prep, make_user, glossary) -> None:
     """--dump-requests: the first round's requests as JSONL {custom_id, key, law, params | system+user}."""
-    from lawlean.claude import Claude
+    from lawlean.llm.claude import Claude
     shim = SimpleNamespace(model=client.model, max_tokens=int(os.environ.get("LAWLEAN_MAX_TOKENS") or 16000),
                            effort=os.environ.get("LAWLEAN_EFFORT") or None)
     a.dump_requests.parent.mkdir(parents=True, exist_ok=True)
@@ -815,8 +816,8 @@ def main() -> None:
 
     # requests wait in the server queue when workers > the server's parallel slots; 600 s timed out (2026-12-10)
     os.environ.setdefault("LAWLEAN_TIMEOUT", "1800")
-    from lawlean.ollama import Ollama, OllamaError, ctx_bucket, est_tokens
-    from lawlean.pool import make_client
+    from lawlean.llm.ollama import Ollama, OllamaError, ctx_bucket, est_tokens
+    from lawlean.llm.pool import make_client
     if a.dump_requests:     # no client is constructed: no SDK, key or server needed
         be = (a.backend or os.environ.get("LAWLEAN_BACKEND") or "ollama").lower()
         model = a.model or os.environ.get("LAWLEAN_MODEL") or ("claude-haiku-5-5" if be == "anthropic" else "qwen4:latest")
@@ -932,7 +933,7 @@ def main() -> None:
         cut = tmpl.index("### 어휘 목록")
         system, tmpl = system + "\n\n" + tmpl[:cut].rstrip() + "\n", tmpl[cut:]
 
-    from lawlean import watchdog
+    from lawlean.platform import watchdog
     phases = watchdog.Phases()
 
     contexts: dict = {}
@@ -1209,7 +1210,7 @@ def main() -> None:
         fh.close()
         return
     stop = intr.stop                       # one() checks it: no new articles after the 1st Ctrl-C
-    from lawlean import tui
+    from lawlean.platform import tui
     dash = tui.start("13 sym_run", len(todo), client, intr, sub=f"{od}  workers {a.workers}")
     dash.extra = lambda: "작업자: " + phases.text()
     dash.workers = phases.workers
