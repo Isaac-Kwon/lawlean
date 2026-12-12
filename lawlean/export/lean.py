@@ -35,7 +35,8 @@ def generate(docs: dict[str, dict], laws: set[str], enum_dir: Path, autofix: boo
     """group -> emitter result. A group whose document the emitter rejects is logged and gets no Lean."""
     if not docs:
         return {}
-    units = load_units(sorted(laws), enum_dir / "units.jsonl")
+    # the human version quotes a unit's text when it has one; the export carries no statute text
+    units = {u: {**r, "text": ""} for u, r in load_units(sorted(laws), enum_dir / "units.jsonl").items()}
     out = {}
     with _laws_file(enum_dir / "laws.jsonl"):
         for group, doc in sorted(docs.items()):

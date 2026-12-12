@@ -8,19 +8,21 @@ import shutil
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from lawlean.export import lean, sym
+from lawlean.export import lean, sym, textref
 from lawlean.export.serial import (MAX_BYTES, ExportError, json_doc, json_line, tsv_line, uid_key, write_bytes,
                                    write_lines)
-from lawlean.export.sources import Run, pins, sym_docs
+from lawlean.export.sources import Run, corpus_dir, corpus_lock, pins, sym_docs
 
-UNIT_KEYS = ("uid", "parent", "kind", "label_ko", "title", "text", "deleted", "tags", "path")
-EDGE_KEYS = ("src", "kind", "surface", "via", "dst", "dst_law", "dst_missing", "law_name", "to", "candidates",
+SCHEMA = "lawlean.export/v2"
+# No statute text and nothing derivable: `surface` becomes `span`, `law_name` is kept only for unresolved laws.
+EDGE_KEYS = ("src", "kind", "via", "dst", "dst_law", "dst_missing", "law_name", "to", "candidates",
              "ambiguous", "range_end", "negated", "table", "form", "extra")
+FORKS = "Isaac-Kwon"  # public forks of the corpora, tagged lawlean-pin-YYYYMMDD
 HEADERS = {
     "laws": "law_uid law_id mst title kind ministries status promulgated effective issued parent_uid n_articles "
             "has_sym has_lean",
-    "terms": "term_id term law_uid defined_in form scope n_uses",
-    "term_uses": "term_id src",
+    "terms": "term law_uid defined_in form scope n_uses",
+    "term_uses": "term src",
     "symbols": "group name kind arity src n_articles",
     "symbol_uses": "name article owner",
     "edges_summary": "src_law dst_law kind count",
@@ -30,6 +32,23 @@ DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 def law_of(uid: str) -> str:
     return uid.partition(".")[0]
+
+
+def _unit_record(u: dict) -> dict:
+    rec = {"uid": u["uid"], "hash": textref.unit_hash(u["kind"], u.get("title") or "", u.get("text") or "")}
+    if u.get("deleted"):
+        rec["deleted"] = True
+    return rec
+
+
+def _edge_record(e: dict, span: list[int] | None) -> dict:
+    # a citation of a law outside the corpus has "dst": null; the schema wants the key absent then
+    rec = {k: e[k] for k in EDGE_KEYS if k in e and not (k == "dst" and e[k] is None)}
+    if rec.get("dst") or rec.get("dst_law") or not rec.get("law_name"):
+        rec.pop("law_name", None)
+    if span:
+        rec["span"] = span
+    return rec
 
 
 def _header(name: str) -> str:
@@ -54,7 +73,13 @@ def _existing_laws(dest: Path) -> set[str]:
 
 
 def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit: str,
-           max_bytes: int = MAX_BYTES, log=lambda msg: None) -> dict:
+           max_bytes: int = MAX_BYTES, log=lambda msg: None, publish: bool = False,
+           corpus: Path | None = None) -> dict:
+    """Write the tree. `publish=True` (the command line) writes analysis only. Otherwise the tree is for this
+    machine (the daemon's dataset): the source files of its laws are copied under source/ from the local pinned
+    corpus, so the desktop app shows text without the network. Such a tree is never published."""
+    if not publish and (dest / ".git").exists():
+        raise ExportError(f"{dest} is a repository; a tree with local statute text must not be written there")
     enum, graph, symrun = roles["enumerate"], roles["graph"], roles.get("sym")
     all_laws = {}
     for row in _jsonl(enum.path / "laws.jsonl"):
@@ -64,6 +89,8 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
         else None
     existing = _existing_laws(dest)
     partial = bool(selected) and previous is not None
+    if partial and previous.get("schema") != SCHEMA:
+        raise ExportError(f"the existing tree is {previous.get('schema')}; run a full export (no --law)")
     if selected:
         unknown = sorted(set(selected) - set(all_laws))
         if unknown:
@@ -118,24 +145,16 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
     # ---- edges ----
     log("reading edges")
     refs_out: dict[str, list] = defaultdict(list)
-    refs_in: dict[str, list] = defaultdict(list)
+    n_edges: Counter = Counter()
     summary: Counter = Counter()
     for e in _jsonl(graph.path / "edges.jsonl"):
         src_law = law_of(e["src"])
         dst_law = e.get("dst_law") or (law_of(e["dst"]) if e.get("dst") else None)
-        out, inn = src_law in write_set, dst_law in write_set
         if dst_law and (src_law in present_set or dst_law in present_set):
             summary[src_law, dst_law, e["kind"]] += 1
-        if not (out or inn):
-            continue
-        # a citation of a law outside the corpus has "dst": null; the schema wants the key absent then
-        rec = {k: e[k] for k in EDGE_KEYS if k in e and not (k == "dst" and e[k] is None)}
-        key = (uid_key(e["src"]), e["kind"], e.get("dst") or e.get("dst_law") or "", e.get("surface", ""))
-        item = (key, json_line(rec))
-        if out:
-            refs_out[src_law].append(item)
-        if inn:
-            refs_in[dst_law].append(item)
+        if src_law in write_set:
+            refs_out[src_law].append(e)
+            n_edges[src_law] += 1
 
     # ---- terms ----
     log("reading terms")
@@ -156,6 +175,9 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
     refs = lambda pairs: [{"run_id": i, "stage": s} for s, i in sorted(pairs)]  # noqa: E731
 
     pin = pins()
+    if publish or not partial:
+        shutil.rmtree(dest / "source", ignore_errors=True)
+    corpus = None if publish else corpus or corpus_dir("legalize-kr")
 
     # ---- per-law files (units.jsonl is grouped by law) ----
     log("writing law directories")
@@ -180,6 +202,15 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
         vocab = sym.vocab_for_law(records, gvocab.get(group_of(law), {})) if records else []
 
         base = f"laws/{law}"
+        by_src: dict[str, list] = defaultdict(list)
+        for e in refs_out.pop(law, []):
+            by_src[e["src"]].append(e)
+        texts = {u["uid"]: u.get("text") or "" for u in units}
+        cites = []
+        for src, edges in by_src.items():
+            for e, span in zip(edges, textref.spans(texts.get(src, ""), edges)):
+                key = (uid_key(src), e["kind"], e.get("dst") or e.get("dst_law") or "", span or [-1, -1])
+                cites.append((key, json_line(_edge_record(e, span))))
         group = group_of(law)
         # a partial export that leaves the group law alone can only point at Lean that is already there
         has_lean = group in lean_results and (group in write_set
@@ -188,9 +219,8 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
         shutil.rmtree(dest / base, ignore_errors=True)
         lines = lambda name, items: write_lines(dest, f"{base}/{name}.jsonl", items, max_bytes=max_bytes)  # noqa: E731
         files = {
-            "units": lines("units", [json_line({k: u.get(k) for k in UNIT_KEYS}) for u in units]),
-            "refs_out": lines("refs_out", [s for _, s in sorted(refs_out.get(law, []))]),
-            "refs_in": lines("refs_in", [s for _, s in sorted(refs_in.get(law, []))]),
+            "units": lines("units", [json_line(_unit_record(u)) for u in units]),
+            "refs_out": lines("refs_out", [line for _, line in sorted(cites)]),
             "sym": lines("sym", [json_line(r) for r in records]) if records else [],
             "vocab": lines("vocab", [json_line(v) for v in vocab]) if records else [],
         }
@@ -203,18 +233,20 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
         if records:
             runs |= {("13_sym_run", r["run_id"]) for r in records if r["run_id"] != symrun.run_id}
         source = row["file"].replace("\\", "/")
+        if corpus and (corpus / source).is_file():
+            write_bytes(dest, f"source/legalize-kr/{source}", (corpus / source).read_bytes())
         write_bytes(dest, f"{base}/meta.json", json_doc({
-            "schema": "lawlean.law/v1", "law_uid": law, "law_id": str(row["law_id"]),
+            "schema": "lawlean.law/v2", "law_uid": law, "law_id": str(row["law_id"]),
             "mst": int(row["mst"]) if row.get("mst") is not None else None,
             "title": row["title"], "kind": row.get("kind") or "",
             "ministries": list(row.get("ministries") or []), "status": row.get("status"),
             "promulgated": _date(row.get("promulgated")), "effective": _date(row.get("effective")),
             "issued": None, "parent_uid": row.get("parent_uid"),
             "sym_group": group if records or has_lean else None,
-            "source": {"corpus": "legalize-kr", "commit": pin["legalize-kr"], "file": source},
-            "source_runs": refs(runs), "divisions": parsed.get("divisions") or [], "files": files,
+            "source": {"corpus": "legalize-kr", "file": source},
+            "source_runs": refs(runs), "files": files,
             "counts": {"articles": n_art, "units": len(units), "sym_articles": len(records),
-                       "refs_out": len(refs_out.get(law, [])), "refs_in": len(refs_in.get(law, []))},
+                       "refs_out": n_edges[law]},
         }))
 
     law, units = None, []
@@ -250,12 +282,13 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
          m["effective"], m["issued"], m["parent_uid"], m["counts"]["articles"], bool(m["files"]["sym"]),
          bool(m["files"]["lean_pure"])] for u, m in sorted(metas.items())])
     indexes["terms"] = index("terms", "index/terms.tsv", [
-        [i, t["term"], t["law_uid"], t.get("defined_in"), t.get("form"), t.get("scope"), n_uses[i]]
+        [t["term"], t["law_uid"], t.get("defined_in"), t.get("form"), t.get("scope"), n_uses[i]]
         for i, t in sorted(terms.items())])
     indexes["term_uses"] = []
     for owner in sorted(term_uses):
         indexes["term_uses"] += index("term_uses", f"index/term_uses/{owner}.tsv",
-                                      [list(x) for x in sorted(term_uses[owner], key=lambda x: (x[0], uid_key(x[1])))])
+                                      [[terms[i]["term"], src] for i, src in
+                                       sorted(term_uses[owner], key=lambda x: (x[0], uid_key(x[1])))])
 
     symbols: dict[tuple, dict] = {}
     symbol_uses: dict[str, set] = defaultdict(set)
@@ -288,8 +321,10 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
     source_runs |= {(r.stage, r.run_id) for r in (enum, graph)}
     counts = {"laws": len(metas), "units": sum(m["counts"]["units"] for m in metas.values()),
               "sym_articles": sum(m["counts"]["sym_articles"] for m in metas.values()), "terms": len(terms)}
-    doc = {"schema": "lawlean.export/v1",
-           "corpus_pins": [{"name": "legalize-kr", "commit": pin["legalize-kr"]}],
+    tag = next(c["tag"] for c in corpus_lock()["corpora"] if c["name"] == "legalize-kr")
+    doc = {"schema": SCHEMA,
+           "corpus_pins": [{"name": "legalize-kr", "commit": pin["legalize-kr"], "repo": f"{FORKS}/legalize-kr",
+                            "tag": tag}],
            "source_runs": refs(source_runs), "exporter": {"commit": commit},
            "max_file_bytes": max_bytes, "indexes": indexes, "counts": counts}
     write_bytes(dest, "export.json", json_doc(doc))

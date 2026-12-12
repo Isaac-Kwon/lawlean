@@ -49,7 +49,8 @@ def main(argv: list[str] | None = None) -> int:
             print("warning: uncommitted changes under lawlean/; export.json records the HEAD commit",
                   file=sys.stderr)
         selected = [u for item in a.law for u in item.split(",") if u]
-        doc = export(a.to, roles, selected or None, commit, log=lambda m: print(m, file=sys.stderr, flush=True))
+        doc = export(a.to, roles, selected or None, commit, log=lambda m: print(m, file=sys.stderr, flush=True),
+                     publish=True)
     except ExportError as e:
         print(f"export failed: {e}", file=sys.stderr)
         return 1

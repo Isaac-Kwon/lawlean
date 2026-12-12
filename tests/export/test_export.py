@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from lawlean.export.build import export  # noqa: E402
+from lawlean.export import textref  # noqa: E402
 from lawlean.export.serial import ExportError, write_lines  # noqa: E402
 from lawlean.export.sources import assign, open_run  # noqa: E402
 
@@ -41,7 +42,7 @@ def data(tmp_path):
     (src / "parsed").mkdir(parents=True)
     jsonl(src / "laws.jsonl", [law(A, "법"), law(D, "법 시행령", A)])
     jsonl(src / "units.jsonl", [unit(f"{A}.A10", A, "article", "삭제"), unit(f"{A}.A2", A, "article", TEXT),
-                                unit(f"{D}.A1", D, "article", "목적")])
+                                unit(f"{D}.A1", D, "article", "법 제2조에 따른다.")])
     for uid in (A, D):
         arts = [{"kind": "article", "num": 2, "branch": 0, "text": TEXT, "children": []}] if uid == A else []
         (src / "parsed" / f"{uid}.json").write_text(json.dumps({"divisions": [], "articles": arts}), encoding="utf-8")
@@ -67,6 +68,7 @@ def data(tmp_path):
 
 def run(src, dest, selected=None, **kw):
     spec = f"{src}@20261212-000000-legacy-0001"
+    kw.setdefault("publish", True)
     return export(dest, assign([open_run(spec, src.parent)]), selected, COMMIT, **kw)
 
 
@@ -93,6 +95,41 @@ def test_layout_order_and_determinism(data, tmp_path):
     assert meta["effective"] is None and meta["source"]["file"] == "kr/법/법률.md"
 
 
+def test_analysis_only_records(data, tmp_path):
+    dest = tmp_path / "out"
+    doc = run(data, dest)
+    assert doc["schema"] == "lawlean.export/v2" and doc["corpus_pins"][0]["tag"].startswith("lawlean-pin-")
+    units = [json.loads(x) for x in read(dest, f"laws/{A}/units.jsonl")]
+    assert units[0] == {"uid": f"{A}.A2", "hash": textref.unit_hash("article", "", TEXT)}
+    edge = json.loads(read(dest, f"laws/{D}/refs_out.jsonl")[0])
+    assert edge["span"] == [0, 5] and "surface" not in edge
+    outside = json.loads(read(dest, f"laws/{A}/refs_out.jsonl")[0])
+    assert "law_name" not in outside and "span" not in outside
+    assert read(dest, "index/terms.tsv")[0] == "term\tlaw_uid\tdefined_in\tform\tscope\tn_uses"
+    assert read(dest, f"index/term_uses/{A}.tsv")[1] == f"동의\t{D}.A1"
+    everything = b"".join(tree(dest).values()).decode("utf-8")
+    assert TEXT not in everything and "refs_in" not in everything and not (dest / "source").exists()
+
+
+def test_local_tree_carries_the_source_files(data, tmp_path):
+    corpus = tmp_path / "corpus"
+    (corpus / "kr" / "법").mkdir(parents=True)
+    (corpus / "kr" / "법" / "법률.md").write_text("본문", encoding="utf-8")
+    dest = tmp_path / "out"
+    run(data, dest, publish=False, corpus=corpus)
+    assert (dest / "source/legalize-kr/kr/법/법률.md").read_text(encoding="utf-8") == "본문"
+    run(data, dest)  # publishing over it removes the text
+    assert not (dest / "source").exists()
+    (dest / ".git").mkdir()
+    with pytest.raises(ExportError):
+        run(data, dest, publish=False, corpus=corpus)
+
+
+def test_spans_take_successive_occurrences():
+    edges = [{"kind": "ref", "surface": "제1조"}, {"kind": "ref", "surface": "제1조"}, {"kind": "ref", "surface": "없음"}]
+    assert textref.spans("제1조와 제1조", edges) == [[0, 3], [5, 8], None]
+
+
 def test_sym_records_and_symbols(data, tmp_path):
     dest = tmp_path / "out"
     run(data, dest)
@@ -112,7 +149,7 @@ def test_partial_export(data, tmp_path):
     run(data, dest, [D])
     assert [x.split("\t")[0] for x in read(dest, "index/laws.tsv")[1:]] == [A, D]
     with pytest.raises(ExportError):
-        export(dest, assign([open_run(f"{data}@20261213-000000-legacy-0002", tmp_path)]), [A], COMMIT)
+        export(dest, assign([open_run(f"{data}@20261213-000000-legacy-0002", tmp_path)]), [A], COMMIT, publish=True)
 
 
 def test_shards(tmp_path):
@@ -143,9 +180,9 @@ def test_sym_document_and_lean(data, tmp_path):
         "sanctions": [], "deemings": []}, ensure_ascii=False), encoding="utf-8")
     dest = tmp_path / "out"
     roles = assign([open_run(f"{data}@20261212-000000-legacy-0001", tmp_path), open_run(str(docs), tmp_path)])
-    export(dest, roles, None, COMMIT)
+    export(dest, roles, None, COMMIT, publish=True)
     first = tree(dest)
-    export(dest, roles, None, COMMIT)
+    export(dest, roles, None, COMMIT, publish=True)
     assert tree(dest) == first
     meta = json.loads((dest / f"laws/{A}/meta.json").read_bytes())
     assert meta["files"]["lean_pure"] == [f"laws/{A}/lean/pure.lean"] and meta["sym_group"] == A

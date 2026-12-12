@@ -39,6 +39,15 @@ def pins() -> dict[str, str]:
     return {c["name"]: c["commit"] for c in corpus_lock()["corpora"]}
 
 
+def corpus_dir(name: str) -> Path | None:
+    """The local clone of a corpus, or None when this machine has none."""
+    from lawlean.platform import config
+    try:
+        return config.load().corpus(name)
+    except (FileNotFoundError, OSError):
+        return None
+
+
 def _sha(paths: list[Path]) -> str:
     h = hashlib.sha256()
     for p in paths:
