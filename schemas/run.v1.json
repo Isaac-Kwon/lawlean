@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lawlean.dev/schemas/run.v1.json",
+  "title": "lawlean.run/v1 — run manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "run_id", "stage", "origin", "status", "created_at", "inputs", "corpus", "params", "code", "model", "outputs", "parent_runs"],
+  "properties": {
+    "schema": { "const": "lawlean.run/v1" },
+    "run_id": { "$ref": "#/$defs/run_id" },
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": { "$ref": "#/$defs/stage_id" },
+        "version": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "origin": { "enum": ["executed", "imported"] },
+    "status": { "enum": ["queued", "running", "waiting_external", "interrupted", "succeeded", "failed", "cancelled"] },
+    "created_at": { "$ref": "#/$defs/timestamp" },
+    "started_at": { "$ref": "#/$defs/timestamp" },
+    "ended_at": { "$ref": "#/$defs/timestamp" },
+    "invocations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["started_at"],
+        "properties": {
+          "started_at": { "$ref": "#/$defs/timestamp" },
+          "ended_at": { "$ref": "#/$defs/timestamp" },
+          "commit": { "$ref": "#/$defs/commit" },
+          "dirty": { "type": "boolean" },
+          "exit_code": { "type": "integer" }
+        }
+      }
+    },
+    "command": { "type": "array", "items": { "type": "string" } },
+    "host": { "type": "string" },
+    "env": { "type": "object", "propertyNames": { "pattern": "^LAWLEAN_" }, "additionalProperties": { "type": "string" } },
+    "inputs": { "type": "array", "items": { "$ref": "#/$defs/input" } },
+    "corpus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lock_sha256", "pins"],
+      "properties": {
+        "lock_sha256": { "oneOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] },
+        "pins": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "commit"],
+            "properties": { "name": { "type": "string" }, "commit": { "$ref": "#/$defs/commit" } }
+          }
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "laws": { "type": "array", "items": { "type": "string" } },
+        "articles": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "params": { "type": "object" },
+    "code": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["repo", "commit", "dirty"],
+          "properties": {
+            "repo": { "type": "string" },
+            "commit": { "$ref": "#/$defs/commit" },
+            "dirty": { "type": "boolean" }
+          }
+        }
+      ]
+    },
+    "model": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["backend", "name", "prompt_files"],
+          "properties": {
+            "backend": { "type": "string" },
+            "name": { "type": "string" },
+            "endpoint": { "type": "string" },
+            "settings": { "type": "object" },
+            "prompt_files": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["path", "sha256"],
+                "properties": { "path": { "$ref": "#/$defs/relpath" }, "sha256": { "$ref": "#/$defs/sha256" } }
+              }
+            },
+            "usage": {
+              "type": "object",
+              "properties": {
+                "requests": { "type": "integer" },
+                "prompt_tokens": { "type": "integer" },
+                "cached_prompt_tokens": { "type": "integer" },
+                "output_tokens": { "type": "integer" },
+                "cost_usd": { "type": "number" }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "outputs": { "type": "array", "items": { "$ref": "#/$defs/output" } },
+    "parent_runs": { "type": "array", "items": { "$ref": "#/$defs/run_id" }, "uniqueItems": true },
+    "external": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "id"],
+        "properties": { "kind": { "type": "string" }, "id": { "type": "string" } }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "unit": { "enum": ["law", "article", "file", "row"] },
+        "total": { "type": "integer", "minimum": 0 },
+        "ok": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "skipped": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["message"],
+      "properties": { "message": { "type": "string" }, "exit_code": { "type": "integer" }, "log": { "$ref": "#/$defs/relpath" } }
+    },
+    "note": { "type": "string" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "origin": { "const": "executed" } }, "required": ["origin"] },
+      "then": { "properties": { "code": { "type": "object" }, "corpus": { "properties": { "lock_sha256": { "type": "string" } } } } }
+    },
+    {
+      "if": { "properties": { "status": { "enum": ["succeeded", "failed", "cancelled"] }, "origin": { "const": "executed" } }, "required": ["status", "origin"] },
+      "then": { "required": ["started_at", "ended_at"] }
+    },
+    {
+      "if": { "properties": { "status": { "const": "failed" } }, "required": ["status"] },
+      "then": { "required": ["error"] }
+    },
+    {
+      "if": { "properties": { "status": { "const": "waiting_external" } }, "required": ["status"] },
+      "then": { "required": ["external"], "properties": { "external": { "minItems": 1 } } }
+    }
+  ],
+  "$defs": {
+    "run_id": { "type": "string", "pattern": "^[0-9]{8}-[0-9]{6}-[a-z0-9]+([_-][a-z0-9]+)*-[0-9a-f]{4}$" },
+    "stage_id": { "type": "string", "pattern": "^[a-z0-9]+([_-][a-z0-9]+)*$" },
+    "artifact": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "commit": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+    "timestamp": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$" },
+    "relpath": { "type": "string", "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*(^|/)\\.\\.(/|$))[^\\\\]+$" },
+    "input": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "run_id", "file", "sha256", "artifact"],
+          "properties": {
+            "type": { "const": "run" },
+            "run_id": { "$ref": "#/$defs/run_id" },
+            "file": { "$ref": "#/$defs/relpath" },
+            "sha256": { "$ref": "#/$defs/sha256" },
+            "artifact": { "$ref": "#/$defs/artifact" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "file", "sha256"],
+          "properties": {
+            "type": { "const": "file" },
+            "file": { "$ref": "#/$defs/relpath" },
+            "sha256": { "$ref": "#/$defs/sha256" },
+            "artifact": { "$ref": "#/$defs/artifact" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "name", "manifest_sha256"],
+          "properties": {
+            "type": { "const": "collection" },
+            "name": { "type": "string" },
+            "manifest_sha256": { "$ref": "#/$defs/sha256" },
+            "commit": { "$ref": "#/$defs/commit" }
+          }
+        }
+      ]
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "artifact", "sha256", "bytes"],
+      "properties": {
+        "path": { "$ref": "#/$defs/relpath" },
+        "artifact": { "$ref": "#/$defs/artifact" },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "bytes": { "type": "integer", "minimum": 0 },
+        "rows": { "type": "integer", "minimum": 0 },
+        "files": { "type": "integer", "minimum": 0 }
+      },
+      "if": { "properties": { "path": { "pattern": "/$" } } },
+      "then": { "required": ["files"] }
+    }
+  }
+}

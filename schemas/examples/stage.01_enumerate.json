@@ -1,0 +1,24 @@
+{
+  "schema": "lawlean.stage/v1",
+  "id": "01_enumerate",
+  "version": 1,
+  "title": "Enumerate statutes and units",
+  "status": "current",
+  "command": ["{python}", "{root}/scripts/01_enumerate.py", "--repo", "{corpus:legalize-kr}", "--out", "{run_dir}"],
+  "inputs": [],
+  "requires_corpora": ["legalize-kr"],
+  "outputs": [
+    { "artifact": "laws", "path": "laws.jsonl" },
+    { "artifact": "units", "path": "units.jsonl" },
+    { "artifact": "parsed_docs", "path": "parsed/" },
+    { "artifact": "enumerate_report", "path": "enumerate_report.json" }
+  ],
+  "params": {
+    "type": "object",
+    "properties": { "only": { "type": "array", "items": { "type": "string" }, "description": "kr/ directory names" } },
+    "additionalProperties": false
+  },
+  "parallel_unit": "law",
+  "resource_class": "cpu",
+  "resumable": false
+}
