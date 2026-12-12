@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { candidates, clauseQuery, movements, pieces, words, type Clause } from "../src/data/grammar";
+import { candidates, clauseQuery, movements, pieces, wordAt, words, type Clause } from "../src/data/grammar";
 import { fixtureSource } from "./helpers";
 
 const text = "개인정보처리자는 동의를 정보주체에게 알려야 한다.";
@@ -15,6 +15,12 @@ describe("clauses", () => {
     const cut = pieces(text, clause, found);
     expect(cut.map((p) => p.text).join("")).toBe(text);
     expect(cut.filter((p) => p.role).map((p) => p.text)).toEqual(["개인정보처리자는", "동의를", "정보주체에게"]);
+  });
+  it("takes the occurrence that carries the particle, not one inside a compound", () => {
+    const t = "개인정보처리자는 개인정보를 수집한다";
+    const found = candidates(t, { ...clause, end: [...t].length, subject: null, object: "개인정보", target: null });
+    expect(found).toMatchObject([{ start: 9, particle: "를" }]);
+    expect(wordAt(t, 9)).toBe("개인정보를");
   });
   it("counts offsets in code points", () => {
     const t = "𠀋 갑은 한다";

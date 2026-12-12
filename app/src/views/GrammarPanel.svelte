@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { ArticleNorms, LoadProgress, UnitNode } from "../data/contract";
-  import { candidates, clauseQuery, movements, pieces, slice, toClauses } from "../data/grammar";
+  import { candidates, clauseQuery, movements, pieces, toClauses, wordAt } from "../data/grammar";
   import type { Source } from "../data/source";
   import { unitLabel } from "../data/uid";
   import { t } from "../lib/i18n.svelte";
@@ -49,7 +49,7 @@
                 <tr class:active={activeSlot === m.slot}>
                   <td>
                     {#if m.at === null}<span class="muted">{m.word} ({t("not written in this unit")})</span>
-                    {:else}{m.word} <span class="muted small">@{m.at}{slice(unit.text, m.at, m.at + [...m.word].length) === m.word ? "" : " ~"}</span>{/if}
+                    {:else}{m.word} <span class="muted small">← {wordAt(unit.text, m.at)}</span>{/if}
                   </td>
                   <td><button aria-pressed={activeSlot === m.slot} onclick={() => onslot(m.slot)}>{m.slot}</button> {t(FIELD[m.field])}</td>
                 </tr>

@@ -353,6 +353,21 @@ export interface RunSummary {
   counts?: Counts;
 }
 
+/** The parts of a run manifest (run.md, schemas/run.v1.json) the viewer reads. */
+export interface RunManifest {
+  run_id: RunId;
+  stage: { id: string; version?: number };
+  status: RunStatus;
+  /** A `path` ending in "/" is a directory, which cannot be fetched as a file. */
+  outputs: { artifact: string; path: string; bytes?: number; rows?: number }[];
+}
+
+export interface RunFile {
+  text: string;
+  /** True when the file is longer than what was asked for; `text` is its beginning. */
+  truncated: boolean;
+}
+
 export interface JobRequest {
   stage: string;
   preset?: string;
@@ -405,6 +420,9 @@ export type RunEvent =
 export interface RunControl {
   stages(): Promise<StageInfo[]>;
   runs(filter?: { stage?: string; status?: RunStatus; limit?: number }): Promise<RunSummary[]>; // newest first
+  manifest(runId: RunId): Promise<RunManifest>;
+  /** A declared output or log of a run (/v1/runs/{id}/files/{path}), at most `maxBytes` from the start. */
+  runFile(runId: RunId, path: string, maxBytes?: number): Promise<RunFile>;
   jobs(filter?: { status?: RunStatus; limit?: number }): Promise<Job[]>; // newest first
   submit(request: JobRequest): Promise<Job>;
   cancel(jobId: string): Promise<Job>;

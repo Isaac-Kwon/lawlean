@@ -2,7 +2,7 @@
 import {
   DataSourceError,
   type DaemonDataSource, type Job, type JobRequest, type Preset, type RunControl, type RunEvent, type RunStatus,
-  type RunSummary, type StageInfo, type StatsQuery, type StatsResult,
+  type RunFile, type RunManifest, type RunSummary, type StageInfo, type StatsQuery, type StatsResult,
 } from "./contract";
 import { ExportReader, type Fetch } from "./static";
 
@@ -110,10 +110,25 @@ export class DaemonSource extends ExportReader implements DaemonDataSource {
     return (await this.call<{ items: T[] }>("GET", path)).items;
   }
 
+  private async file(runId: string, path: string, maxBytes = 2_000_000): Promise<RunFile> {
+    const rel = path.split("/").map(encodeURIComponent).join("/");
+    let res: Response;
+    try {
+      res = await this.send(`${this.api}/runs/${encodeURIComponent(runId)}/files/${rel}`, { headers: { Range: `bytes=0-${maxBytes - 1}` } });
+    } catch (e) {
+      throw new DataSourceError("network", `daemon not reachable: ${(e as Error).message}`);
+    }
+    if (!res.ok) throw await failure(res, path);
+    const total = Number(res.headers.get("content-range")?.split("/")[1] ?? 0);
+    return { text: await res.text(), truncated: res.status === 206 && total > maxBytes };
+  }
+
   readonly run: RunControl = {
     stages: () => this.items<StageInfo>("/stages"),
     runs: (f: { stage?: string; status?: RunStatus; limit?: number } = {}) => this.items<RunSummary>("/runs" + query(f)),
     jobs: (f: { status?: RunStatus; limit?: number } = {}) => this.items<Job>("/jobs" + query(f)),
+    manifest: (runId) => this.call<RunManifest>("GET", `/runs/${encodeURIComponent(runId)}`),
+    runFile: (runId, path, maxBytes) => this.file(runId, path, maxBytes),
     submit: async (request: JobRequest) => {
       const key = JSON.stringify(request);
       const id = this.pending.get(key) ?? crypto.randomUUID();

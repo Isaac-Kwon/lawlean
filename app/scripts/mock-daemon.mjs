@@ -133,13 +133,19 @@ export function startMock({ port = 0, origins = [], step = 30, workspace = "mock
     if (head === "runs" && action === "files") {
       const rel = decodeURIComponent(path.split("/").slice(5).join("/"));
       if (!(rel in RUN_FILES)) return fail(res, 404, "not_found", rel);
-      res.writeHead(200, { "content-type": "application/octet-stream" });
-      return res.end(RUN_FILES[rel]);
+      const bytes = Buffer.from(RUN_FILES[rel]);
+      const end = Number(/^bytes=0-(\d+)$/.exec(req.headers.range ?? "")?.[1] ?? NaN);
+      const part = Number.isNaN(end) ? bytes : bytes.subarray(0, end + 1);
+      res.writeHead(Number.isNaN(end) ? 200 : 206, {
+        "content-type": "application/octet-stream",
+        ...(Number.isNaN(end) ? {} : { "content-range": `bytes 0-${part.length - 1}/${bytes.length}` }),
+      });
+      return res.end(part);
     }
     if (head === "runs" && id) {
       const run = runs.find((r) => r.run_id === id);
       if (!run) return fail(res, 404, "not_found", id);
-      return json(res, 200, { run_id: id, stage: run.stage, status: run.status, outputs: Object.keys(RUN_FILES).map((p) => ({ artifact: p.split("/")[0], path: p })) });
+      return json(res, 200, { run_id: id, stage: { id: run.stage, version: 1 }, status: run.status, outputs: Object.keys(RUN_FILES).map((p) => ({ artifact: p.split("/")[0], path: p })) });
     }
     if (head === "current" && req.method === "PUT") {
       const run = runs.find((r) => r.run_id === body.run_id && r.stage === id);

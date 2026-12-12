@@ -7,7 +7,7 @@ Features of the old viewer (`src/renderer`) and where each goes. "Data" means ex
 - [x] Law title search with kind filter
 - [ ] Keyboard shortcuts (`/` focuses search)
 - [ ] Jump by citation text ("민법 제14조의2") or unit id from one search box
-- [ ] Full-text search over unit text (V3.2: needs query tables)
+- [x] Phrase search over article text, include and exclude (Statistics view, V3.2)
 - [ ] Corpus filter: admin rules, ordinances (with data), precedents and old versions (Data)
 
 ## Law page
@@ -34,9 +34,15 @@ Features of the old viewer (`src/renderer`) and where each goes. "Data" means ex
 - [x] Same-named definitions in other laws (one entry per law on the Words page)
 
 ## Analysis views (V3.4)
-- [ ] Conflict candidates: list, filters, detail (Data)
-- [ ] Legal notes: mutatis, deeming/presumption, periods, transitional rules, unconstitutionality, missed amendments (Data)
-- [ ] Analysis results and open-texture concepts (Data)
+From the public query tables (web and desktop, `#/analysis`):
+- [x] Closure over references with phrase include/exclude; hub laws; delegations without a target
+- [x] Terms defined in several laws; laws not yet in force at a date; open-texture phrase counts
+
+From local run outputs (desktop only; `Run outputs` reads any CSV, JSONL or JSON output of a run):
+- [x] Conflict candidates (`conflicts.json`): list and text filter
+- [x] Stage 03 CSVs, legal notes, drift and open-texture tables, as tables
+- [ ] Conflict detail with both articles and their Lean side by side
+- [ ] Per-unit notes on the article page (needs these records in the export format)
 - [ ] LLM / Lean progress per document (Data)
 
 ## Not carried over
@@ -45,4 +51,5 @@ Features of the old viewer (`src/renderer`) and where each goes. "Data" means ex
 ## Running
 - `npm run dev` or `npm run preview` serves `fixtures/export` at `/lawlean-data/`; `LAWLEAN_DATA_DIR=<dir>` serves another export tree.
 - Build settings: `BASE_PATH` (default relative), `VITE_DATA_URL` (default `../lawlean-data/`, beside the site).
-- `npm test`, `npm run check`, `npm run e2e`, `npm run fixtures`.
+- `npm test`, `npm run check`, `npm run e2e`, `npm run fixtures`, then `python scripts/make-parquet.py`.
+- `LAWLEAN_TARGET=gui npm run build` writes the desktop build to `dist-gui/`; `node scripts/mock-daemon.mjs` stands in for the daemon.

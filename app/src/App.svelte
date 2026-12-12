@@ -3,6 +3,7 @@
   import { i18n, setLang, t } from "./lib/i18n.svelte";
   import { router } from "./lib/router.svelte";
   import { applyTheme, savedTheme, THEMES, type Theme } from "./lib/theme";
+  import AnalysisView from "./views/AnalysisView.svelte";
   import ArticleView from "./views/ArticleView.svelte";
   import Home from "./views/Home.svelte";
   import JobsView from "./views/JobsView.svelte";
@@ -20,6 +21,7 @@
     <a href="#/" aria-current={router.route.view === "home" ? "page" : undefined}>{t("Laws")}</a>
     <a href="#/words" aria-current={router.route.view === "words" ? "page" : undefined}>{t("Words")}</a>
     <a href="#/stats" aria-current={router.route.view === "stats" ? "page" : undefined}>{t("Statistics")}</a>
+    <a href="#/analysis" aria-current={router.route.view === "analysis" ? "page" : undefined}>{t("Analysis")}</a>
     {#if source.canRun}<a href="#/jobs" aria-current={router.route.view === "jobs" ? "page" : undefined}>{t("Jobs")}</a>{/if}
   </nav>
   <span class="spacer"></span>
@@ -47,6 +49,8 @@
     <WordsView {source} word={router.route.word} />
   {:else if router.route.view === "stats"}
     <StatsView {source} />
+  {:else if router.route.view === "analysis"}
+    <AnalysisView {source} arg={router.route.arg} />
   {:else if router.route.view === "jobs" && source.canRun}
     <JobsView control={source.run} />
   {:else}
