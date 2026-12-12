@@ -11,6 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from lawlean.export import lean, sym, textref
+from lawlean.export.extras import Extras
 from lawlean.export.serial import (MAX_BYTES, ExportError, json_doc, json_line, tsv_line, uid_key, write_bytes,
                                    write_lines)
 from lawlean.export.sources import ROOT, Run, corpus_dir, corpus_lock, pins, sym_docs
@@ -84,6 +85,25 @@ def _jsonl(path: Path):
                 yield json.loads(line)
 
 
+def _article_digests(path: Path, laws: set[str]) -> dict[str, set]:
+    """article uid -> (uid, text hash) of the article and every unit under it, for the laws given."""
+    out: dict[str, set] = defaultdict(set)
+    for u in _jsonl(path):
+        if u["law_uid"] in laws:
+            rec = _unit_record(u)
+            out[".".join(u["uid"].split(".")[:2])].add((rec["uid"], rec["hash"]))
+    return out
+
+
+def _planned(run: Run) -> Counter:
+    """law -> articles the sym run was asked to analyse (plan.tsv of 13_sym_run, when there is one)."""
+    path = run.path / "plan.tsv"
+    if not path.is_file():
+        return Counter()
+    with path.open(encoding="utf-8", newline="") as fh:
+        return Counter(r["law"] for r in csv.DictReader(fh, delimiter="\t"))
+
+
 def _existing_laws(dest: Path) -> set[str]:
     laws = dest / "laws"
     return {p.name for p in laws.iterdir() if (p / "meta.json").is_file()} if laws.is_dir() else set()
@@ -91,8 +111,9 @@ def _existing_laws(dest: Path) -> set[str]:
 
 def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit: str,
            max_bytes: int = MAX_BYTES, log=lambda msg: None, publish: bool = False,
-           corpus: Path | None = None) -> dict:
-    """Write the tree. `publish=True` (the command line) writes analysis only. Otherwise the tree is for this
+           corpus: Path | None = None, sym_units: Path | None = None) -> dict:
+    """Write the tree. `sym_units` is the units.jsonl the sym run was made from: an article whose units differ from
+    the enumerate run's (by text hash) loses its sym record. `publish=True` (the command line) writes analysis only. Otherwise the tree is for this
     machine (the daemon's dataset): the source files of its laws are copied under source/ from the local pinned
     corpus, so the desktop app shows text without the network. Such a tree is never published."""
     if not publish and (dest / ".git").exists():
@@ -137,12 +158,22 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
     lean_docs: dict[str, dict] = {}
     by_group: dict[str, list] = defaultdict(list)
     from_docs = False
+    stale = Counter()
+    planned = _planned(symrun) if symrun else Counter()
     if symrun:
         from_docs = not (symrun.path / "answers.jsonl").is_file()
         if from_docs:
             rows, lean_docs = sym.read_docs(sym_docs(symrun.path), set(all_laws))
         else:
-            rows = sym.read_answers(symrun.path / "answers.jsonl", set(all_laws))
+            rows = sym.read_answers(symrun.path / "answers.jsonl", present_set)
+        if sym_units:
+            log("checking sym articles against the corpus")
+            made = _article_digests(sym_units, set(rows))
+            now = _article_digests(enum.path / "units.jsonl", set(rows))
+            for law, arts in rows.items():
+                for key in [k for k in arts if made.get(k) != now.get(k) or not now.get(k)]:
+                    del arts[key]
+                    stale[law] += 1
         for law, arts in rows.items():
             by_group[group_of(law)] += [r for r in arts.values() if r.get("ok")]
         gvocab = {g: sym.group_vocab(rs) for g, rs in by_group.items()}
@@ -157,7 +188,7 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
     if wanted:
         log("generating Lean")
     lean_results = lean.generate(wanted, {law for law in rows if group_of(law) in wanted} | set(wanted),
-                                 enum.path, not from_docs, log)
+                                 enum.path, not from_docs, log, max_bytes)
 
     # ---- edges ----
     log("reading edges")
@@ -186,8 +217,14 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
             term_uses[t["law_uid"]].add((u["term_id"], u["src"]))
             n_uses[u["term_id"]] += 1
 
+    # ---- clauses, notes and findings ----
+    clause_run, analysis_run = roles.get("clauses"), roles.get("analysis")
+    log("reading clauses and analyses")
+    extras = Extras(clause_run.path if clause_run else None, analysis_run.path if analysis_run else None, write_set)
+
     # ---- source run list ----
-    used = [enum, graph] + ([symrun] if symrun and rows else [])
+    base_runs = [enum, graph] + [r for r in (clause_run, analysis_run) if r]
+    used = base_runs + ([symrun] if symrun and rows else [])
     law_runs = {(r.stage, r.run_id) for r in used}
     refs = lambda pairs: [{"run_id": i, "stage": s} for s, i in sorted(pairs)]  # noqa: E731
 
@@ -241,17 +278,30 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
             "sym": lines("sym", [json_line(r) for r in records]) if records else [],
             "vocab": lines("vocab", [json_line(v) for v in vocab]) if records else [],
         }
+        extra = extras.records(law, texts)
+        files.update({k: lines(k, v) if v else [] for k, v in extra.items()})
         files.update({k: [] for k in lean.NAMES})
         if has_lean:
-            files.update(lean.write(dest, lean_results[group], max_bytes) if law == group else lean.paths(group))
+            files.update(lean.write(dest, lean_results[group]) if law == group else lean.paths(group))
         n_art = sum(u["kind"] == "article" for u in units)
         units_count[law] = len(units)
-        runs = set(law_runs if records or has_lean else {(r.stage, r.run_id) for r in (enum, graph)})
+        runs = set(law_runs if records or has_lean else {(r.stage, r.run_id) for r in base_runs})
         if records:
             runs |= {("13_sym_run", r["run_id"]) for r in records if r["run_id"] != symrun.run_id}
         source = row["file"].replace("\\", "/")
         if corpus and (corpus / source).is_file():
             write_bytes(dest, f"source/legalize-kr/{source}", (corpus / source).read_bytes())
+        counts = {"articles": n_art, "units": len(units), "sym_articles": len(records), "refs_out": n_edges[law],
+                  **{k: len(v) for k, v in extra.items()}}
+        if planned[law] or records or stale[law]:
+            # progress of the model and Lean stages for this law
+            ok = sum(r["ok"] for r in records)
+            decls = 0
+            if has_lean and group in lean_results:
+                prefix = law + "."
+                decls = sum(d["article"].startswith(prefix) for d in lean_results[group]["index"]["decls"])
+            counts.update(sym_planned=planned[law], sym_ok=ok, sym_failed=len(records) - ok, sym_stale=stale[law],
+                          lean_decls=decls)
         write_bytes(dest, f"{base}/meta.json", json_doc({
             "schema": "lawlean.law/v2", "law_uid": law, "law_id": str(row["law_id"]),
             "mst": int(row["mst"]) if row.get("mst") is not None else None,
@@ -262,8 +312,7 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
             "sym_group": group if records or has_lean else None,
             "source": {"corpus": "legalize-kr", "file": source},
             "source_runs": refs(runs), "files": files,
-            "counts": {"articles": n_art, "units": len(units), "sym_articles": len(records),
-                       "refs_out": n_edges[law]},
+            "counts": counts,
         }))
 
     law, units = None, []
@@ -335,7 +384,7 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
                                      [[s, d, k, n] for (s, d, k), n in sorted(summary.items())])
 
     source_runs = {(r["stage"], r["run_id"]) for m in metas.values() for r in m["source_runs"]}
-    source_runs |= {(r.stage, r.run_id) for r in (enum, graph)}
+    source_runs |= {(r.stage, r.run_id) for r in base_runs}
     counts = {"laws": len(metas), "units": sum(m["counts"]["units"] for m in metas.values()),
               "sym_articles": sum(m["counts"]["sym_articles"] for m in metas.values()), "terms": len(terms)}
     tag = next(c["tag"] for c in corpus_lock()["corpora"] if c["name"] == "legalize-kr")

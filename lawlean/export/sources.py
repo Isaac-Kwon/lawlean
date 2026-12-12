@@ -10,6 +10,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from lawlean.export.extras import ANALYSIS_FILES, CLAUSE_FILES
 from lawlean.export.serial import ExportError
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -18,6 +19,7 @@ ROLES = {
     "enumerate": ("laws.jsonl", "units.jsonl", "parsed"),
     "graph": ("edges.jsonl", "terms.jsonl", "term_uses.jsonl"),
     "sym": ("answers.jsonl",),
+    "clauses": CLAUSE_FILES,
 }
 
 
@@ -76,17 +78,19 @@ def open_run(spec: str, out_root: Path) -> Run:
     if manifest.is_file():
         m = json.loads(manifest.read_text(encoding="utf-8"))
         if m.get("schema") == "lawlean.run/v1":
-            if m.get("status") != "succeeded":
+            # the run helper of lane Q writes the stage as a string and "ok" for success
+            stage = m["stage"]["id"] if isinstance(m.get("stage"), dict) else m.get("stage")
+            if m.get("status") != ("succeeded" if isinstance(m.get("stage"), dict) else "ok"):
                 raise ExportError(f"{spec}: run status is {m.get('status')!r}, only succeeded runs are exported")
             lock = pins()
             for p in (m.get("corpus") or {}).get("pins") or []:
                 if lock.get(p["name"]) != p["commit"]:
                     raise ExportError(f"{spec}: built from {p['name']} {p['commit']}, not the pinned commit")
-            return Run(path, m["stage"]["id"], m["run_id"])
+            return Run(path, stage, m["run_id"])
     if given:
         return Run(path, given[16:-5], given)
     files = [path / f for names in ROLES.values() for f in names if (path / f).is_file()]
-    files += sym_docs(path)
+    files += sym_docs(path) + [path / f for f in ANALYSIS_FILES if (path / f).is_file()]
     if not files:
         raise ExportError(f"{spec}: no pipeline outputs found")
     date = corpus_lock()["pinned_at"].replace("-", "")
@@ -100,8 +104,10 @@ def assign(runs: list[Run]) -> dict[str, Run]:
         found = [role for role, names in ROLES.items() if all((run.path / n).exists() for n in names)]
         if "sym" not in found and sym_docs(run.path):
             found.append("sym")
+        if any((run.path / f).is_file() for f in ANALYSIS_FILES):
+            found.append("analysis")
         if not found:
-            raise ExportError(f"{run.path}: provides none of {', '.join(ROLES)}")
+            raise ExportError(f"{run.path}: provides none of {', '.join([*ROLES, 'analysis'])}")
         for role in found:
             out[role] = run
     missing = [r for r in ("enumerate", "graph") if r not in out]

@@ -192,3 +192,61 @@ def test_sym_document_and_lean(data, tmp_path):
     sys.path.insert(0, str(ROOT / "schemas"))
     import validate
     assert validate.check_export(dest) == 0
+
+
+def extras_inputs(src):
+    """Clause and analysis outputs beside the pipeline files; the phrases in them must not reach the export."""
+    (src / "legal").mkdir()
+    (src / "analysis").mkdir()
+    (src / "conflicts").mkdir()
+    base = {"uid": f"{A}.A2", "c": 0, "start": 0, "end": len(TEXT), "text": TEXT, "kind": "main", "proviso": False,
+            "modality": "obligation", "predicate": {"lemma": "받다", "start": 9, "end": 16},
+            "candidates": [{"role": "subject", "particle": "는", "start": 0, "head_start": 0, "end": 4,
+                            "text": "처리자"}]}
+    jsonl(src / "clauses.jsonl", [base, dict(base, c=1, text="다른 본문")])
+    jsonl(src / "legal" / "deeming.jsonl", [{"src": f"{A}.A2", "kind": "deeming", "sentence": "동의를 받아야"},
+                                            {"src": f"{A}.A99", "kind": "deeming", "sentence": "없는 조문"}])
+    jsonl(src / "implicit_terms.jsonl", [{"unit": f"{D}.A1", "term": "따른다",
+                                          "candidates": [{"target": f"{A}.A2", "law": A, "law_title": "법",
+                                                          "title": "동의", "kind": "defined", "conf": 0.6}]}])
+    (src / "analysis" / "unsanctioned_duties.csv").write_text(f"article,law,title\n{A}.A2,법,동의\n",
+                                                             encoding="utf-8")
+    (src / "conflicts" / "conflicts.json").write_text(json.dumps({"items": [
+        {"kind": "delegation_scope", "a": f"{A}.A2", "b": f"{D}.A1", "why": "설명", "bucket": "needs_interpretation",
+         "rule_resolution": "superior", "resolution": "superior", "winner": f"{A}.A2",
+         "llm_verdict": "not_reviewed"}]}, ensure_ascii=False), encoding="utf-8")
+
+
+def test_clauses_notes_findings(data, tmp_path):
+    pytest.importorskip("jsonschema")
+    sys.path.insert(0, str(ROOT / "schemas"))
+    from validate import check_export
+    extras_inputs(data)
+    out = tmp_path / "out"
+    run(data, out)
+    assert check_export(out) == 0
+    clauses = [json.loads(x) for x in read(out, f"laws/{A}/clauses.jsonl")]
+    assert clauses == [{"uid": f"{A}.A2", "n": 0, "span": [0, len(TEXT)], "kind": "main", "modality": "obligation",
+                        "proviso": False, "predicate": [9, 16], "roles": [{"role": "subject", "span": [0, 4],
+                                                                           "head": 0}]}]
+    at = TEXT.index("동의를")
+    assert [json.loads(x) for x in read(out, f"laws/{A}/notes.jsonl")] == [
+        {"kind": "deeming", "unit": f"{A}.A2", "span": [at, at + 7]}]
+    assert [json.loads(x)["kind"] for x in read(out, f"laws/{A}/findings.jsonl")] == ["conflict", "unsanctioned_duty"]
+    assert json.loads(read(out, f"laws/{D}/findings.jsonl")[0])["kind"] == "conflict"
+    note = json.loads(read(out, f"laws/{D}/notes.jsonl")[0])
+    assert note["targets"] == [{"target": f"{A}.A2", "kind": "defined", "conf_pct": 60}]
+    blob = b"".join(v for k, v in tree(out).items() if k.endswith(("clauses.jsonl", "notes.jsonl", "findings.jsonl")))
+    for phrase in ("처리자", "받다", "동의", "따른다", "설명"):
+        assert phrase.encode() not in blob
+
+
+def test_sym_articles_that_differ_from_the_corpus_are_left_out(data, tmp_path):
+    units = [json.loads(x) for x in (data / "units.jsonl").read_text(encoding="utf-8").splitlines()]
+    other = tmp_path / "sym_units.jsonl"
+    jsonl(other, [dict(u, text=u["text"] + " 바뀜") for u in units])
+    meta = lambda d: json.loads((d / "laws" / A / "meta.json").read_text(encoding="utf-8"))  # noqa: E731
+    run(data, tmp_path / "stale", sym_units=other)
+    assert meta(tmp_path / "stale")["files"]["sym"] == [] and meta(tmp_path / "stale")["counts"]["sym_stale"] == 1
+    run(data, tmp_path / "same", sym_units=data / "units.jsonl")
+    assert meta(tmp_path / "same")["counts"]["sym_ok"] == 1

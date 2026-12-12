@@ -27,9 +27,9 @@ def json_line(obj) -> str:
     return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
 
-def json_doc(obj) -> bytes:
+def json_doc(obj, limit: int | None = MAX_BYTES) -> bytes:
     data = (json.dumps(obj, ensure_ascii=False, sort_keys=True, indent=1) + "\n").encode("utf-8")
-    if len(data) > MAX_BYTES:
+    if limit is not None and len(data) > limit:
         raise ExportError(f"a .json file would be {len(data)} bytes; .json files are never sharded")
     return data
 

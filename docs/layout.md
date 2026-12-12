@@ -13,4 +13,4 @@
 | `tests/` | reference-extraction and defect-check tests |
 | `sample_out/` | stage 1–2 output on six files and a full-corpus summary |
 | `viewer/` | legacy Electron viewer and indexer |
-| `website/` | mkdocs site with the framework documentation (the landing site is separate: https://lawlean.isaack.dev/), built on GitHub Pages (`.github/workflows/docs.yml`) and Vercel (`vercel.json`; set `SITE_URL` to the production URL, otherwise the Vercel production domain is used) |
+| `website/` | mkdocs site with usage and protocol documentation (the landing site is separate: https://lawlean.isaack.dev/), built on GitHub Pages (`.github/workflows/docs.yml`) and Vercel (`vercel.json`; set `SITE_URL` to the production URL, otherwise the Vercel production domain is used) |
