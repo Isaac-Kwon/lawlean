@@ -10,7 +10,7 @@
 
 {#await data then v}
   <span class="version" data-testid="data-version">
-    {t(v.kind === "data" ? "Data version" : "Code commit that built the data")}:
+    {#if v.kind === "data"}{t("Data version")}:{/if}
     {#if v.hash}<code title={v.hash}>{v.hash.slice(0, 7)}</code> · {v.time ?? t("time not recorded")}
     {:else}{t("not recorded")}{/if}
   </span>

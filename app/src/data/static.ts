@@ -1,4 +1,5 @@
 // DataSource over an export tree served as static files (export.md).
+import { gunzip } from "./gzip";
 import {
   DataSourceError,
   type Article, type ArticleLean, type ArticleNorms, type DatasetInfo, type Division, type LawFilter,
@@ -43,6 +44,8 @@ const KINDS: Record<string, UnitKind> = { A: "article", P: "paragraph", I: "item
 interface ExportJson extends DatasetInfo {
   exporter?: { commit?: string };
   indexes: Record<"laws" | "terms" | "term_uses" | "symbols" | "symbol_uses" | "edges_summary", string[]>;
+  /** "gzip" in a packed tree (gzip.ts); absent when the files are stored as they are. */
+  encoding?: string;
   /** Path of provenance.json; absent in data sets without provenance. */
   provenance?: string;
 }
@@ -102,7 +105,16 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
     return hit;
   }
 
-  private text(path: string, base = this.baseUrl): Promise<string> {
+  /** A file of the export tree, decompressed where the tree is packed. */
+  private treeFile(path: string): Promise<string> {
+    return this.cached("file:" + path, async () => {
+      const { encoding } = await this.exportJson();
+      return encoding === "gzip" ? this.text(path + ".gz", this.baseUrl, true) : this.text(path);
+    });
+  }
+
+  /** A file as it is stored: export.json, version.json, statute sources, and what `treeFile` asks for. */
+  private text(path: string, base = this.baseUrl, packed = false): Promise<string> {
     return this.cached("text:" + base + path, async () => {
       if (/^[/\\]|\.\.|:|\\/.test(path)) throw new DataSourceError("bad_data", `unsafe path: ${path}`);
       let res: Response;
@@ -113,13 +125,19 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
       }
       if (res.status === 404) throw new DataSourceError("not_found", `${path}: not found`);
       if (!res.ok) throw new DataSourceError("network", `${path}: HTTP ${res.status}`);
-      return res.text();
+      if (!packed) return res.text();
+      try {
+        return new TextDecoder().decode(await gunzip(new Uint8Array(await res.arrayBuffer())));
+      } catch (e) {
+        throw new DataSourceError("bad_data", `${path}: ${(e as Error).message}`);
+      }
     });
   }
 
   private json<T>(path: string): Promise<T> {
     return this.cached("json:" + path, async () => {
-      const text = await this.text(path);
+      // export.json says how the other files are stored, so it is itself always plain.
+      const text = await (path === "export.json" ? this.text(path) : this.treeFile(path));
       try {
         return JSON.parse(text) as T;
       } catch {
@@ -130,20 +148,27 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
 
   private jsonl<T>(paths: string[]): Promise<T[]> {
     return this.cached("jsonl:" + paths.join("|"), async () =>
-      (await Promise.all(paths.map(async (p) => parseJsonl<T>(await this.text(p), p)))).flat());
+      (await Promise.all(paths.map(async (p) => parseJsonl<T>(await this.treeFile(p), p)))).flat());
   }
 
   private tsv(paths: string[]): Promise<Record<string, string>[]> {
     return this.cached("tsv:" + paths.join("|"), async () =>
-      (await Promise.all(paths.map(async (p) => parseTsv(await this.text(p), p)))).flat());
+      (await Promise.all(paths.map(async (p) => parseTsv(await this.treeFile(p), p)))).flat());
   }
 
   private exportJson(): Promise<ExportJson> {
     return this.cached("export", async () => {
       const exp = await this.json<ExportJson>("export.json");
       if (exp.schema !== "lawlean.export/v2") throw new DataSourceError("unsupported", `unsupported data schema ${exp.schema}`);
+      if (exp.encoding && exp.encoding !== "gzip") {
+        throw new DataSourceError("unsupported", `unsupported data encoding ${exp.encoding}`);
+      }
       return exp;
     });
+  }
+
+  protected async packed(): Promise<boolean> {
+    return (await this.exportJson()).encoding === "gzip";
   }
 
   /** The lawlean commit that wrote the export tree. */
@@ -347,7 +372,7 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
     if (!mine.length) return null;
     const decls = await Promise.all(mine.map(async (d) => {
       const { file, start, end } = d[variant];
-      const lines = (await this.text(file)).split("\n");
+      const lines = (await this.treeFile(file)).split("\n");
       return {
         name: d.name, article: d.article, norm_id: d.norm_id, fixes: d.fixes, file, startLine: start, endLine: end,
         code: lines.slice(start - 1, end).join("\n"),
@@ -363,7 +388,7 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
   async leanFiles(article: string, variant: LeanVariant): Promise<{ file: string; lines: string[] }[]> {
     const id = articleOf(article);
     const paths = id ? (await this.meta(lawOf(id)))?.files[`lean_${variant}`] ?? [] : [];
-    return Promise.all(paths.map(async (file) => ({ file, lines: (await this.text(file)).split("\n") })));
+    return Promise.all(paths.map(async (file) => ({ file, lines: (await this.treeFile(file)).split("\n") })));
   }
 
   // ---- clauses, notes, findings ---------------------------------------------------------------------------
@@ -576,6 +601,7 @@ export class StaticSource extends ExportReader implements StaticDataSource {
     if (typeof __NO_WASM__ === "boolean" && __NO_WASM__) throw new DataSourceError("unsupported", "statistics come from the daemon in this build");
     if (typeof Worker === "undefined") throw new DataSourceError("unsupported", "statistics need a browser with workers");
     this.engine ??= import("./duckdb");
-    return (await this.engine).runQuery(this.baseUrl, query, onProgress);
+    const [engine, packed] = await Promise.all([this.engine, this.packed()]);
+    return engine.runQuery(this.baseUrl, query, onProgress, packed);
   }
 }
