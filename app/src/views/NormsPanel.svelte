@@ -1,16 +1,26 @@
 <script lang="ts">
   import type { ArticleNorms, Norm } from "../data/contract";
+  import { RULE, recordOrigin, symbolOrigin, trace, type SymKind } from "../data/provenance";
+  import type { Source } from "../data/source";
   import { unitLabel } from "../data/uid";
+  import Prov from "../lib/Prov.svelte";
+  import RuleRecords from "./RuleRecords.svelte";
   import { t } from "../lib/i18n.svelte";
   import { unitHref, wordHref } from "../lib/router.svelte";
 
   interface Props {
+    source: Source;
+    article: string;
     record: ArticleNorms | null;
     activeSlot: string | null;
     onslot: (slot: string) => void;
     onlean: (slot: string) => void;
   }
-  let { record, activeSlot, onslot, onlean }: Props = $props();
+  let { source, article, record, activeSlot, onslot, onlean }: Props = $props();
+  const prov = $derived(source.provenance());
+  const origin = $derived(recordOrigin(record));
+  const sym = (kind: SymKind, item?: { id?: string; src?: string; slot?: string }) => () =>
+    trace(source, { type: "sym", kind, record: record!, item });
 
   const FIELDS: [keyof Norm, string][] = [
     ["subject", "subject"], ["cond", "condition"], ["act", "act"], ["exempt", "exemption"], ["alt", "alternative"],
@@ -24,7 +34,9 @@
 {#if !record}
   <p class="muted">{t("No analysis for this article.")}</p>
 {:else}
-  <p class="muted small">{record.model} · {record.run_id}</p>
+  <p class="muted small">
+    <Prov {origin} title="{t('Analysis of')} {unitLabel(record.article)}" trace={sym("record")} /> {record.run_id}
+  </p>
   {#if !record.ok}
     <p class="error">{t("Analysis failed for this article.")}</p>
     <ul>{#each record.errors ?? [] as e, i (i)}<li class="small">{e}</li>{/each}</ul>
@@ -36,6 +48,7 @@
         <span class="badge">{norm.kind}</span>
         <a href={unitHref(norm.src)}>{unitLabel(norm.src)}</a>
         {#if !slotOf(norm.slot)?.span}<span class="badge warn">{t("not located")}</span>{/if}
+        <Prov {origin} title="{t('Norm')} {norm.id}" trace={sym("norm", norm)} />
         <button class="to-lean" onclick={() => onlean(norm.slot)}>Lean</button>
       </h4>
       <dl>
@@ -53,7 +66,10 @@
       <h3>{t(heading)}</h3>
       {#each list as item (item.id)}
         <article>
-          <h4><span class="badge">{item.id}</span> <a href={unitHref(item.src)}>{unitLabel(item.src)}</a></h4>
+          <h4>
+            <span class="badge">{item.id}</span> <a href={unitHref(item.src)}>{unitLabel(item.src)}</a>
+            <Prov {origin} title="{t(heading)} {item.id}" trace={sym(heading === "Sanctions" ? "sanction" : "deeming", item)} />
+          </h4>
           <dl>{#each rest(item) as [k, v] (k)}<dt>{k}</dt><dd><code>{v}</code></dd>{/each}</dl>
         </article>
       {/each}
@@ -62,7 +78,10 @@
   {#if record.skipped.length}
     <h3>{t("Skipped")}</h3>
     <ul class="plain">
-      {#each record.skipped as s (s.slot)}<li><span class="badge">{s.slot}</span> {s.reason}</li>{/each}
+      {#each record.skipped as s (s.slot)}<li>
+          <span class="badge">{s.slot}</span> {s.reason}
+          <Prov {origin} title="{t('Skipped')} {s.slot}" trace={sym("skipped", { slot: s.slot })} />
+        </li>{/each}
     </ul>
   {/if}
   {#if record.vocab.length}
@@ -72,6 +91,10 @@
         <li>
           <a href={wordHref(v.name)}><code>{v.name}</code></a>/{v.arity} <span class="badge">{v.kind}</span>
           <a class="small" href={unitHref(v.src)}>{unitLabel(v.src)}</a>
+          {#await prov then p}
+            <Prov origin={symbolOrigin(v, record, p)} title="{t('Symbol')} {v.name}"
+              trace={() => trace(source, { type: "symbol", symbol: v, record })} />
+          {/await}
           {#if v.def}<div class="small"><code>{v.def}</code></div>{/if}
           {#if v.gloss}<div class="small muted">{v.gloss}</div>{/if}
         </li>
@@ -79,6 +102,7 @@
     </ul>
   {/if}
 {/if}
+<RuleRecords {source} {article} />
 
 <style>
   article { border-left: 2px solid var(--border); padding-left: var(--sp-2); margin: var(--sp-2) 0; }

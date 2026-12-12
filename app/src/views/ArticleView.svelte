@@ -17,6 +17,7 @@
   import NotesPanel from "./NotesPanel.svelte";
   import PublishedRecords from "./PublishedRecords.svelte";
   import TermsPanel from "./TermsPanel.svelte";
+  import OriginLegend from "../lib/OriginLegend.svelte";
   import RefsPanel from "./RefsPanel.svelte";
 
   let { source, uid }: { source: Source; uid: string } = $props();
@@ -139,7 +140,7 @@
             {:then x}
               {#if !x.hasClauses}<p class="muted small">{t("No sentence roles for this law: the data has no clause split.")}</p>{/if}
               {#if !record}<p class="muted small">{t("No model analysis for this article, so no Lean counterparts.")}</p>{/if}
-              <AnnotatedText unit={top} marks={{ ...x.marks, refs: article.cites, record }}
+              <AnnotatedText {source} unit={top} marks={{ ...x.marks, refs: article.cites, record }}
                 mode={mode === "labels" ? "labels" : "underline"} decls={x.decls} conversion={x.conversion}
                 leanFiles={x.leanFiles} selected={uid} {activeSlot} onslot={pick} onlean={toLean} />
             {:catch error}
@@ -154,12 +155,13 @@
               <button aria-pressed={tab === id} onclick={() => (tab = id)}>{t(name)}</button>
             {/each}
           </div>
+          <OriginLegend />
           {#if tab === "refs"}
-            <RefsPanel {article} {laws} {uid} onall={() => (allCiting = uid)} />
+            <RefsPanel {source} {article} {laws} {uid} onall={() => (allCiting = uid)} />
           {:else if tab === "grammar"}
             <GrammarPanel {source} article={top} {record} {activeSlot} onslot={pick} />
           {:else if tab === "norms"}
-            <NormsPanel {record} {activeSlot} onslot={pick} onlean={(slot) => { pick(slot); tab = "lean"; }} />
+            <NormsPanel {source} article={top.uid} {record} {activeSlot} onslot={pick} onlean={(slot) => { pick(slot); tab = "lean"; }} />
           {:else if tab === "terms"}
             <TermsPanel {source} scope={uid} laws={[law, ...(tree.law.parent_uid ? [tree.law.parent_uid] : [])]} />
           {:else if tab === "notes"}
@@ -169,7 +171,7 @@
               <NotesPanel control={source.run} scope={uid} />
             {/if}
           {:else}
-            <LeanPanel {source} article={top.uid} norms={record?.norms ?? []} {activeSlot} onslot={pick}
+            <LeanPanel {source} article={top.uid} {record} {activeSlot} onslot={pick}
               bind:variant bind:showTerms bind:showTable focus={focus?.uid === uid ? focus : null} />
           {/if}
         </aside>

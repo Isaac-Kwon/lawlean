@@ -7,6 +7,8 @@
   import { unitHref } from "../lib/router.svelte";
   import TextNotice from "../lib/TextNotice.svelte";
   import UnitText from "../lib/UnitText.svelte";
+  import { recordOrigin, trace } from "../data/provenance";
+  import Prov from "../lib/Prov.svelte";
 
   let { source, uid, law }: { source: Source; uid: string; law: string } = $props();
 
@@ -30,11 +32,16 @@
       <UnitText unit={article.article} cites={article.cites} selected={uid} />
       <h3>{t("Norms")}</h3>
       <ul class="plain">
-        {#each record?.norms ?? [] as n (n.id)}<li><span class="badge">{n.slot}</span> <span class="badge">{n.kind}</span> <code>{n.act ?? n.cond ?? ""}</code></li>
+        {#each record?.norms ?? [] as n (n.id)}<li><span class="badge">{n.slot}</span> <span class="badge">{n.kind}</span> <code>{n.act ?? n.cond ?? ""}</code>
+          <Prov origin={recordOrigin(record)} title="{t('Norm')} {n.id}" trace={() => trace(source, { type: "sym", kind: "norm", record: record!, item: n })} /></li>
         {:else}<li class="muted">{t("No analysis for this article.")}</li>{/each}
       </ul>
       <h3>Lean</h3>
-      {#each lean?.decls ?? [] as d (d.name)}<LeanCode code={d.code} />{:else}<p class="muted">{t("No Lean for this article.")}</p>{/each}
+      {#each lean?.decls ?? [] as d (d.name)}
+        <LeanCode code={d.code} />
+        <Prov origin={recordOrigin(record)} role="Content" title={d.name}
+          trace={() => trace(source, { type: "lean", decl: d, variant: "human", record: record ?? null })} />
+      {:else}<p class="muted">{t("No Lean for this article.")}</p>{/each}
     {/if}
   {/snippet}
 </Async>

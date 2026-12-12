@@ -1,7 +1,9 @@
 <script lang="ts">
   import type { TermSummary } from "../data/contract";
   import type { Source } from "../data/source";
+  import { RULE, trace, UNKNOWN } from "../data/provenance";
   import { unitLabel, within } from "../data/uid";
+  import Prov from "../lib/Prov.svelte";
   import Async from "../lib/Async.svelte";
   import { t } from "../lib/i18n.svelte";
   import { unitHref, wordHref } from "../lib/router.svelte";
@@ -19,6 +21,7 @@
     return { defined: terms.filter((x) => within(x.defined_in, at)), used };
   }
   const data = $derived(load(scope, laws));
+  const found = $derived(source.provenance().then((p) => (p ? RULE : UNKNOWN)));
 </script>
 
 <Async promise={data}>
@@ -27,7 +30,9 @@
       <h3>{t(heading)} <span class="muted">{list.length}</span></h3>
       <ul class="plain" data-testid={id}>
         {#each list as term (term.term_id)}
-          <li><a href={wordHref(term.term)}>{term.term}</a> <a class="small" href={unitHref(term.defined_in)}>{unitLabel(term.defined_in)}</a> <span class="badge">{term.form}</span></li>
+          <li><a href={wordHref(term.term)}>{term.term}</a> <a class="small" href={unitHref(term.defined_in)}>{unitLabel(term.defined_in)}</a> <span class="badge">{term.form}</span>
+            {#await found then o}<Prov origin={o} title="{t('Defined term')} {term.term}" trace={() => trace(source, { type: "term", term })} />{/await}
+          </li>
         {:else}<li class="muted">{t("None")}</li>{/each}
       </ul>
     {/each}

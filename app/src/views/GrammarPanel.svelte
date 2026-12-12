@@ -3,7 +3,9 @@
   import { candidates, clauseQuery, movements, pieces, toClauses, wordAt } from "../data/grammar";
   import { toClauses as fromRecords } from "../data/records";
   import type { Source } from "../data/source";
+  import { RULE, trace, UNKNOWN } from "../data/provenance";
   import { unitLabel } from "../data/uid";
+  import Prov from "../lib/Prov.svelte";
   import { t } from "../lib/i18n.svelte";
   import LoadBar from "../lib/LoadBar.svelte";
 
@@ -25,6 +27,7 @@
     return toClauses(await source.stats(clauseQuery(unit.uid), (p) => (progress = p)));
   }
   const data = $derived(load(article));
+  const split = $derived(source.provenance().then((p) => (p ? RULE : UNKNOWN)));
   const FIELD = { subject: "subject", cond: "condition", act: "act", exempt: "exemption", alt: "alternative", obj: "object", tgt: "target" };
 </script>
 
@@ -47,6 +50,10 @@
           {#each found as c (c.role + c.start)}<span class="badge">{c.text} + {c.particle || "?"} → {t(c.role)}</span> {/each}
           {#if clause.verb}<span class="badge">{t("verb")}: {clause.verb}</span>{/if}
           {#if clause.modality}<span class="badge">{t("modality")}: {clause.modality}</span>{/if}
+          {#await split then o}
+            <Prov origin={o} title="{t('Clause')} {unitLabel(clause.uid)} {clause.clause}"
+              trace={() => trace(source, { type: "clause", unit: clause.uid, clause: clause.clause })} />
+          {/await}
         </p>
         {#if moved.length}
           <table class="moves">

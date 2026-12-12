@@ -1,7 +1,9 @@
 <script lang="ts">
   import { fields, FINDING_KINDS, KIND_TITLES, NOTE_KINDS, type Quoted } from "../data/records";
   import type { Source } from "../data/source";
+  import { RULE, trace, UNKNOWN } from "../data/provenance";
   import { articleOf, lawOf, unitLabel, within } from "../data/uid";
+  import Prov from "../lib/Prov.svelte";
   import Async from "../lib/Async.svelte";
   import { t } from "../lib/i18n.svelte";
   import { lawHref, pairHref, unitHref } from "../lib/router.svelte";
@@ -17,11 +19,12 @@
   const TOP = 100;
 
   async function load(at: string, findingsOnly: boolean) {
-    const [records, laws] = await Promise.all([source.records(lawOf(at)), source.listLaws()]);
+    const [records, laws, prov] = await Promise.all([source.records(lawOf(at)), source.listLaws(), source.provenance()]);
     const all = [...(findingsOnly ? [] : records.notes), ...records.findings].filter((r) => within(r.unit, at));
     const kinds = [...NOTE_KINDS, ...FINDING_KINDS];
     for (const r of all) if (!kinds.includes(r.kind)) kinds.push(r.kind);
     return {
+      origin: prov ? RULE : UNKNOWN,
       titles: new Map(laws.items.map((l) => [l.law_uid, l.title])),
       groups: kinds.map((kind) => ({ kind, rows: all.filter((r) => r.kind === kind) })).filter((g) => g.rows.length),
     };
@@ -35,12 +38,12 @@
 
 <Async promise={data}>
   {#snippet children(r)}
-    {#if r.groups.length}<p class="muted small">{t("Found by rules or a model. These are review candidates, not established errors.")}</p>{/if}
+    {#if r.groups.length}<p class="muted small">{t("These are review candidates, not established errors.")}</p>{/if}
     {#each r.groups as g (g.kind)}
       <details {open} data-testid="record-{g.kind}">
         <summary>{t(KIND_TITLES[g.kind] ?? g.kind)} <span class="muted">{g.rows.length}</span></summary>
         <ul class="plain">
-          {#each g.rows.slice(0, TOP) as row, i (i)}{@render line(row, r.titles)}{/each}
+          {#each g.rows.slice(0, TOP) as row, i (i)}{@render line(row, r.titles, r.origin)}{/each}
         </ul>
         {#if g.rows.length > TOP}<p class="muted small">{t("Only the first rows are shown.")}</p>{/if}
       </details>
@@ -50,7 +53,7 @@
   {/snippet}
 </Async>
 
-{#snippet line(row: Quoted, titles: Map<string, string>)}
+{#snippet line(row: Quoted, titles: Map<string, string>, origin: typeof RULE)}
   <li>
     <a href={href(row.unit)}>{name(row.unit, titles) || t("This law")}</a>
     {#if row.quote}<q>{row.quote}</q>{/if}
@@ -58,6 +61,7 @@
     {#each row.refs ?? [] as ref (ref)}<a class="small" href={href(ref)}>→ {name(ref, titles)}</a> {/each}
     {#each row.targets ?? [] as x (x.target + x.kind)}<a class="small" href={href(x.target)}>→ {name(x.target, titles)}</a> <span class="muted small">{x.kind} {x.conf_pct}%</span> {/each}
     {#if row.kind === "conflict" && row.refs?.[0]}<a class="small" href={pairHref(row.unit, row.refs[0])}>{t("Compare")}</a>{/if}
+    <Prov {origin} title="{t(KIND_TITLES[row.kind] ?? row.kind)} {row.unit}" trace={() => trace(source, { type: "analysis", record: row })} />
   </li>
 {/snippet}
 

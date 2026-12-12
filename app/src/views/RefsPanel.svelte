@@ -1,11 +1,24 @@
 <script lang="ts">
   import type { Article, LawSummary, Ref } from "../data/contract";
+  import { RULE, trace, UNKNOWN } from "../data/provenance";
+  import type { Source } from "../data/source";
   import { lawOf, unitLabel, within } from "../data/uid";
+  import { apiWords } from "../lib/origin";
+  import Prov from "../lib/Prov.svelte";
   import { t } from "../lib/i18n.svelte";
   import RefTarget from "../lib/RefTarget.svelte";
   import { lawHref, unitHref } from "../lib/router.svelte";
 
-  let { article, laws, uid, onall }: { article: Article; laws: Map<string, LawSummary>; uid: string; onall: () => void } = $props();
+  interface Props {
+    source: Source;
+    article: Article;
+    laws: Map<string, LawSummary>;
+    uid: string;
+    onall: () => void;
+  }
+  let { source, article, laws, uid, onall }: Props = $props();
+  // Every edge is made by the reference parser; only a data set with provenance says so.
+  const parsed = $derived(source.provenance().then((p) => (p ? RULE : UNKNOWN)));
 
   // A paragraph or item in the route narrows the lists to it, unless the whole article is asked for.
   const inside = $derived(uid !== article.article.uid);
@@ -21,8 +34,16 @@
     article.citedBy.filter((c) => e.dst_law && lawOf(c.src) === e.dst_law);
 </script>
 
+{#snippet origin(e: Ref)}
+  {#await parsed then o}
+    <Prov origin={o} title="{t(e.kind)} {unitLabel(e.src)} {e.surface}" trace={() => trace(source, { type: "ref", edge: e })} />
+  {/await}
+  {#if e.api}<Prov origin={{ method: "api", detail: apiWords(e.api) }} title="{t(e.kind)} {unitLabel(e.src)} {e.surface}"
+    trace={() => trace(source, { type: "ref", edge: e })} />{/if}
+{/snippet}
+
 <!-- A citing law outside the data set has no page to link to. -->
-{#snippet source(uid: string, name: string)}
+{#snippet from(uid: string, name: string)}
   {#if laws.has(lawOf(uid))}<a href={unitHref(uid)}>{name} {unitLabel(uid)}</a>{:else}<span>{name} {unitLabel(uid)}</span>{/if}
 {/snippet}
 
@@ -42,9 +63,10 @@
       {:else}
         <span class="muted">{e.surface || t("unresolved target")}</span>
       {/if}
+      {@render origin(e)}
       {#if implementing(e).length}
         <ul>
-          {#each implementing(e) as c, j (j)}<li>{@render source(c.src, title(lawOf(c.src)))}</li>{/each}
+          {#each implementing(e) as c, j (j)}<li>{@render from(c.src, title(lawOf(c.src)))}</li>{/each}
         </ul>
       {/if}
     </li>
@@ -59,6 +81,7 @@
     <li>
       <span class="badge" class:deleg={e.kind === "delegation"}>{e.kind}</span>
       <span class="muted">{unitLabel(e.src)}{e.surface ? ` “${e.surface}”` : ""}</span> → <RefTarget edge={e} {here} {laws} />
+      {@render origin(e)}
     </li>
   {:else}
     <li class="muted">{t("None")}</li>
@@ -70,8 +93,9 @@
   {#each citedBy as e, i (i)}
     <li>
       <span class="badge">{e.kind}</span>
-      {@render source(e.src, lawOf(e.src) === here ? "" : title(lawOf(e.src)))}
+      {@render from(e.src, lawOf(e.src) === here ? "" : title(lawOf(e.src)))}
       <span class="muted">{e.surface ? `“${e.surface}” ` : ""}→ {unitLabel(e.dst ?? "")}</span>
+      {@render origin(e)}
     </li>
   {:else}
     <li class="muted">{t("None")}</li>

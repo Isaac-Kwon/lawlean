@@ -1,5 +1,7 @@
 <script lang="ts">
+  import type { Origin, Step } from "../data/provenance";
   import LeanCode from "../lib/LeanCode.svelte";
+  import Prov from "../lib/Prov.svelte";
   import { i18n, t } from "../lib/i18n.svelte";
   import { precedentHref, unitHref } from "../lib/router.svelte";
   import data from "../precedents/data.json";
@@ -9,6 +11,15 @@
   const statute: Record<string, string> = data.statute;
   const current = $derived(data.cases.find((c) => c.id === id));
   const lang = $derived(i18n.lang);
+  // The readings and their Lean are written in the repository, not by a pipeline run: only git says by what.
+  const made = (data as { made?: { file: string; commits: string[]; model: string[] | null; model_source: string | null } }).made;
+  const origin: Origin = made?.model ? { method: "model", detail: made.model.join(", ") } : { method: "unknown" };
+  const chain = (url: string) => async (): Promise<Step[]> => [{
+    id: "precedent", title: "Case file and readings", method: made?.model ? "model" : "unknown",
+    name: null, runId: null, commit: made?.commits[0] ?? null,
+    facts: [["decision text from", url], ["file", made?.file ?? null], ["model", made?.model ?? null],
+      ["how the model is known", made?.model_source ?? null], ["prompt", null]],
+  }];
 </script>
 
 <article>
@@ -30,7 +41,7 @@
       </figure>
     {/each}
 
-    <h2>{t("This project's reading")}</h2>
+    <h2>{t("This project's reading")} <Prov {origin} title={current.case_no} trace={chain(current.source_url)} /></h2>
     <p class="meta">{t("Not the court's words. A review candidate, assumed by the theorems and never taken as an axiom.")}</p>
     <ul>
       {#each current.holdings as holding (holding.id)}
@@ -47,7 +58,7 @@
     {/each}
   {:else}
     <h1>{t("Court decisions")}</h1>
-    <p class="meta">{t("A pilot of decisions converted by hand.")}</p>
+    <p class="meta">{t("A pilot of court decisions.")} <Prov {origin} title={t("Court decisions")} trace={chain("law.go.kr")} /></p>
     <ul>
       {#each data.cases as item (item.id)}
         <li><a href={precedentHref(item.id)}>{item.court} {item.case_no}</a> ({item.decided}) {item.outcome[lang]}</li>

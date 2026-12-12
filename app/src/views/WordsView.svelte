@@ -2,6 +2,7 @@
   import type { Source } from "../data/source";
   import Async from "../lib/Async.svelte";
   import { t } from "../lib/i18n.svelte";
+  import OriginLegend from "../lib/OriginLegend.svelte";
   import { wordHref } from "../lib/router.svelte";
   import SymbolOption from "./SymbolOption.svelte";
   import TermItem from "./TermItem.svelte";
@@ -26,6 +27,7 @@
 
 <div class="page">
   <h1>{t("Words")}{word ? `: ${word}` : ""}</h1>
+  <OriginLegend />
   <form class="toolbar" role="search" onsubmit={search}>
     <input type="search" bind:value={input} placeholder={t("Search a word")} aria-label={t("Search a word")} />
     <button type="submit">{t("Search")}</button>
@@ -52,6 +54,7 @@
       {#snippet children([byId, terms, symbols])}
         {#if symbols.length}
           <h2>{t("Frequent symbols")}</h2>
+          <p class="muted small">{t("Symbols come from model analyses or a word list. Open a word to see which.")}</p>
           <table>
             <thead><tr><th>{t("Word")}</th><th class="num">{t("Articles")}</th></tr></thead>
             <tbody>
@@ -62,6 +65,7 @@
           </table>
         {/if}
         <h2>{t("Frequent defined terms")}</h2>
+        <p class="muted small">{t("Defined terms and their uses are found by rules.")}</p>
         <table>
           <thead><tr><th>{t("Word")}</th><th>{t("Laws")}</th><th class="num">{t("Uses")}</th></tr></thead>
           <tbody>

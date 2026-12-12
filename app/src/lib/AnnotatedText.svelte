@@ -1,7 +1,12 @@
 <script lang="ts">
   // The article text with the sentence role and the Lean counterpart written on its words. Lean counterparts
   // are named by the Korean term; the romanised identifier is secondary detail.
-  import type { LeanDecl, SymbolInfo, UnitNode } from "../data/contract";
+  import type { LeanDecl, Provenance, SymbolInfo, UnitNode } from "../data/contract";
+  import {
+    BROWSER, recordOrigin, RULE, symbolOrigin, trace, traceInBrowser, UNKNOWN, type Subject,
+  } from "../data/provenance";
+  import type { Source } from "../data/source";
+  import Prov from "./Prov.svelte";
   import {
     annotate, declaredAt, identOf, isExact, usedAt,
     type Conversion, type LeanSpot, type Marks, type Match, type RoleKind, type Word,
@@ -14,6 +19,7 @@
   import { segments } from "./segments";
 
   interface Props {
+    source: Source;
     unit: UnitNode;
     marks: Marks;
     mode: "underline" | "labels";
@@ -25,7 +31,35 @@
     onslot?: (slot: string) => void;
     onlean: (spot: LeanSpot) => void;
   }
-  let { unit, marks, mode, decls, conversion, leanFiles, selected, activeSlot = null, onslot, onlean }: Props = $props();
+  let { source, unit, marks, mode, decls, conversion, leanFiles, selected, activeSlot = null, onslot, onlean }: Props = $props();
+
+  let prov = $state<Provenance | null>(null);
+  $effect(() => {
+    void source.provenance().then((p) => (prov = p), () => {});
+  });
+
+  /** What the data holds behind a role mark of a word of `uid`. */
+  async function roleSubject(uid: string, w: Word, r: Word["roles"][number]): Promise<Subject> {
+    if (r.role === "reference") {
+      const text = marks.refs.filter((e) => e.src === uid && e.surface);
+      const edge = text.find((e) => w.text.includes(e.surface) || e.surface.includes(w.text)) ?? text[0];
+      if (edge) return { type: "ref", edge };
+    }
+    if (r.role === "term" && r.detail) {
+      const term = (await source.findTerms(r.detail)).find((t) => t.term === r.detail);
+      if (term) return { type: "term", term };
+    }
+    if (r.role === "deeming" || r.role === "period" || r.role === "open_texture") {
+      const note = marks.notes.find((n) => n.unit === uid && (n.kind === r.role || (r.role === "deeming" && n.kind === "presumption")));
+      if (note) return { type: "analysis", record: note };
+    }
+    return { type: "clause", unit: uid };
+  }
+  const roleTrace = (uid: string, w: Word, r: Word["roles"][number]) => async () =>
+    traceInBrowser(source, await roleSubject(uid, w, r), [["word", w.text], ["placement", "from positions in the data, onto this word"]]);
+  const matchTrace = (w: Word, s: Word["symbols"][number]) => () =>
+    traceInBrowser(source, { type: "symbol", symbol: s.symbol, record: marks.record },
+      [["word", w.text], ["match", MATCH[s.match]]]);
 
   const ROLE_NAMES: Record<RoleKind, string> = {
     reference: "reference", deontic: "deontic", condition: "condition", subject: "subject", object: "object",
@@ -131,13 +165,14 @@
   <code>{readable(s.text)}</code>
 {/snippet}
 
-{#snippet card(w: Word, right: boolean, up: boolean)}
+{#snippet card(uid: string, w: Word, right: boolean, up: boolean)}
   <span class="card" class:right class:up role="dialog" aria-label={w.text}>
     <strong>{w.text}</strong>
     <span class="head">{t("Sentence role")}</span>
     {#each w.roles as r (r.role)}
       <span class="row"><span class="dot r-{r.role}"></span>{roleName(r)}
         {#if r.role === "term" && r.detail}<a href={wordHref(r.detail)}>{r.detail}</a>{/if}
+        <Prov origin={prov ? RULE : UNKNOWN} title="{w.text}: {roleName(r)}" trace={roleTrace(uid, w, r)} />
       </span>
     {:else}<span class="row muted">{t("No role marked")}</span>{/each}
     <span class="head">{t("Lean counterpart")}</span>
@@ -146,6 +181,11 @@
       {@const ident = identOf(s.symbol.name, conversion)}
       <span class="sym" class:guess={!isExact(s.match)}>
         <span class="row"><strong class="term">{s.symbol.name}</strong> <span class="badge" class:warn={!isExact(s.match)}>{t(MATCH[s.match])}</span></span>
+        <span class="row">
+          <Prov origin={symbolOrigin(s.symbol, marks.record, prov)} role="Symbol" title={s.symbol.name}
+            trace={() => trace(source, { type: "symbol", symbol: s.symbol, record: marks.record })} />
+          <Prov origin={BROWSER} role="Match" title="{w.text}: {s.symbol.name}" trace={matchTrace(w, s)} />
+        </span>
         {#if s.symbol.gloss}<span>{s.symbol.gloss}</span>{/if}
         {#if ident}<span class="muted ident">{t("Identifier")}: {ident}</span>{/if}
         {#if at}{@render spot(at, t("Declaration"))}{/if}
@@ -162,6 +202,8 @@
           {#if d}<button class="spot" onclick={() => toNorm(n.id)}>def {n.id} <span class="muted">{d.file.split("/").pop()}:{d.startLine}</span></button>
           {:else}<code>{n.id}</code>{/if}
           <span class="muted">{t(n.kind)}</span>
+          <Prov origin={recordOrigin(marks.record)} title="{t('Norm')} {n.id}"
+            trace={() => trace(source, { type: "sym", kind: "norm", record: marks.record!, item: n })} />
         </span>
       {/each}
     {/if}
@@ -204,7 +246,7 @@
           {/each}
           {#if !w.symbols.length}<span class="none" aria-hidden="true">·</span>{/if}
         </span>
-      {/if}{#if open?.key === key}{@render card(w, open.right, open.up)}{/if}</span>
+      {/if}{#if open?.key === key}{@render card(uid, w, open.right, open.up)}{/if}</span>
   {/each}
 {/snippet}
 
@@ -242,6 +284,7 @@
       {#if mode === "labels"}{t("Lean under the word: solid = exact, dashed with ? = guess, ▸ = norm of the clause, · = no Lean symbol.")}
       {:else}{t("λ = Lean symbol (exact), λ? = guessed from spelling, no sign = no Lean symbol. Hover or focus a word.")}{/if}
       {t("Arrow keys move between words. Roles are rule-based candidates.")}
+      {t("Words are matched and placed in your browser. A word's card names the origin of each mark.")}
     </p>
   </details>
   {@render node(unit)}

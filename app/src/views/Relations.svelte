@@ -3,7 +3,9 @@
   import type { Relation } from "../data/static";
   import Async from "../lib/Async.svelte";
   import { t } from "../lib/i18n.svelte";
+  import { RULE, UNKNOWN } from "../data/provenance";
   import { lawHref } from "../lib/router.svelte";
+  import Prov from "../lib/Prov.svelte";
 
   let { source, law, title }: { source: Source; law: string; title: string } = $props();
   const TOP = 100;
@@ -35,7 +37,10 @@
   }
 </script>
 
-<h3>{t("Related documents")}</h3>
+<h3>
+  {t("Related documents")}
+  {#await source.provenance() then p}<Prov origin={p ? RULE : UNKNOWN} title={t("Related documents")} />{/await}
+</h3>
 <Async promise={data}>
   {#snippet children(r)}
     {#if r.cites.length || r.citedBy.length}

@@ -1,4 +1,14 @@
 {
+  "made": {
+    "file": "lawlean/precedent/cases",
+    "commits": [
+      "2bcb585"
+    ],
+    "model": [
+      "Claude Sonnet 5.5"
+    ],
+    "model_source": "git co-author trailer"
+  },
   "statute": {
     "L011357.A2.I5": "/-- 정의 L011357.A2.I5 -/\ndef «개인정보처리자» : World → Entity → Prop :=\n  fun w x => (∃ f : Entity, ((«개인정보파일» w f) ∧ («업무목적운용» w x f) ∧ (∃ i : Entity, ((«개인정보» w i) ∧ («처리» w x i)))))",
     "L011357.A18.P1": "/-- 제18조제1항: 개인정보처리자는 … 범위를 초과하여 이용하거나 … 제3자에게 제공하여서는 아니 된다. -/\ndef A18.P1 : NormB (Entity × Entity) :=\n  { src := \"L011357.A18.P1\"\n    kind := .prohibition\n    subject := fun w (x, _) => «개인정보처리자» w x\n    cond := fun w (_, i) => «개인정보» w i\n    act := fun w (x, i) =>\n      (∃ e, usesOutside «이용» (fun w e => «수집목적범위» w e i) w x i e) ∨\n      (∃ e, usesOutside «제공» (fun w e => «제공범위» w e i) w x i e) }",

@@ -3,6 +3,7 @@
   import { DataSourceError } from "./data/contract";
   import { createSource } from "./data/source";
   import { i18n, setLang, t } from "./lib/i18n.svelte";
+  import LineageDialog from "./lib/LineageDialog.svelte";
   import { router, searchHref } from "./lib/router.svelte";
   import { applyTheme, savedTheme, THEMES, type Theme } from "./lib/theme";
   import AnalysisView from "./views/AnalysisView.svelte";
@@ -115,6 +116,7 @@
     <Home {source} />
   {/if}
 </main>
+<LineageDialog />
 
 <style>
   header {

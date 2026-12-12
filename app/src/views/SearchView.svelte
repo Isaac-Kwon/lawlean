@@ -55,6 +55,7 @@
         {:else}<li class="muted">{t("No results")}</li>{/each}
       </ul>
       <h2>{t("Defined terms")} <span class="muted">{r.terms.length}</span></h2>
+      <p class="muted small">{t("Defined terms and their uses are found by rules.")}</p>
       <ul class="plain">
         {#each r.terms as term (term.term_id)}
           <li><a href={wordHref(term.term)}>{term.term}</a> <a class="small" href={unitHref(term.defined_in)}>{r.titles.get(term.law_uid)} {unitLabel(term.defined_in)}</a></li>
