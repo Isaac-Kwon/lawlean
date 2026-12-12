@@ -70,10 +70,11 @@ def sym_trial():
 
 def validate(answer: dict, uid: str, slots: list[dict], law_id: str) -> tuple[dict, list[str]]:
     """lawlean's validator on one answer by itself (no law lexicon: unknown symbols are auto-declared by the
-    emitter). Returns (doc, errors); the answer is not modified."""
+    emitter). tgt / obj axes are not required, as in lawlean's own recheck. Returns (doc, errors); the answer is
+    not modified."""
     empty = {"norms": [], "sanctions": [], "deemings": []}
     try:
-        return sym_trial().check(copy.deepcopy(answer), uid, slots, [], uid.split(".")[0], empty)
+        return sym_trial().check(copy.deepcopy(answer), uid, slots, [], uid.split(".")[0], empty, require_axes=False)
     except Exception as e:  # noqa: BLE001 — a malformed answer is a failed answer
         return {}, [f"malformed answer: {type(e).__name__}: {str(e)[:120]}"]
 

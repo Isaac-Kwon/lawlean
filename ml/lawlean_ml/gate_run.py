@@ -111,7 +111,7 @@ def group_job(job):
         except Exception as e:  # noqa: BLE001 — one odd answer never stops the run
             rows.append(dict(row, gate="fail", checks={}, problem=f"{type(e).__name__}: {str(e)[:120]}"))
             continue
-        row.update(gate=g["gate"], checks={n: c["status"] for n, c in g["checks"].items()},
+        row.update(gate=g["gate"], axes_missing=g["axes_missing"], checks={n: c["status"] for n, c in g["checks"].items()},
                    detail={n: c["detail"][:3] for n, c in g["checks"].items() if c["status"] == "fail"})
         rows.append(row)
         rank = (_RANK[g["gate"]], sum(c["status"] == "fail" for c in g["checks"].values()),
@@ -124,7 +124,7 @@ def group_job(job):
         art = arts[law][key]
         f = features(store.base(law), art)
         rec = {"key": key, "law": law, "group": group, "bcid": row["bcid"], "gate": row["gate"],
-               "checks": row["checks"], "features": f, "category": rule_category(f, art),
+               "checks": row["checks"], "axes_missing": row.get("axes_missing", 0), "features": f, "category": rule_category(f, art),
                "n_answers": sum(x["key"] == key for x in rows), "recorded_accept": key in ok_keys,
                "out_tok": row["out_tok"]}
         doc = None

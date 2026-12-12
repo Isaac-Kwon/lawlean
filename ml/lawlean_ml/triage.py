@@ -27,7 +27,14 @@ CHECKS = ("valid", "slots", "formula", "proviso", "items", "sanctions", "mutatis
 OMISSION_CHECKS = ("proviso", "items", "sanctions", "mutatis", "deeming", "delegation")
 ITEM_OVERLAP = 0.25    # share of an item's character bigrams that must occur in the answer
 _EXCEPTION = re.compile(r"(다만[,\s]|그러하지\s*(?:아니|않)|제외(?:하고|한다|하되|하며|한\s|된다)|불구하고)")
-_SANCTION = re.compile(r"(처한다|과태료를 부과한다|과징금을 부과|과료에 처|몰수한다|추징한다)")
+_SANCTION = re.compile(r"(처한다|과태료[를을]? ?부과한다|과태료를 부과|과징금을 부과|과료에 처|몰수한다)")
+# a penalty named by the unit: the slot hint alone also matches taxes ("…부과한다") and tax recapture ("추징한다")
+_PENALTY_WORD = re.compile(r"(과태료|과징금|벌금|징역|금고|과료|몰수|처한다)")
+_PENALTY_PROCEDURE = re.compile(r"부과ㆍ징수|부과[·]징수|중\s*가장\s*중한")
+# "…에도 불구하고" toward another statute has no override target inside this law
+_OTHER_LAW_NOTWITHSTANDING = re.compile(r"(?:「[^」]*」(?:[^.。「]{0,60}?)|다른\s*법(?:률|령)(?:의\s*규정)?)에도\s*불구하고")
+# 준용 substitution ("A"는 "B"로 본다): not a legal fiction of its own
+_SUBSTITUTION = re.compile(r"[“\"][^”\"]{1,60}[”\"]\s*(?:은|는)\s*[“\"][^”\"]{1,80}[”\"]\s*(?:으로|로)")
 _MUTATIS = re.compile(r"준용(한다|하며|하고|된다|되며|하되)")
 _DELEGATION = re.compile(r"(대통령령|총리령|부령|[가-힣]+부령|[가-힣]+규칙|조례|고시|훈령)\s*(?:등)?(?:으로|로)\s*정(?:한다|하는|할|해|하여|한 )")
 _ONE_OF = re.compile(r"어느\s*하나")
@@ -110,6 +117,10 @@ def _alternatives(answer: dict) -> int:
     return max((str(f).count("∨") + 1 for _, f in _formulas(answer)), default=0)
 
 
+def _has_exception(text: str) -> bool:
+    return bool(_EXCEPTION.search(_OTHER_LAW_NOTWITHSTANDING.sub(" ", text)))
+
+
 def _check(status: str, detail=()) -> dict:
     return {"status": status, "detail": list(detail)}
 
@@ -121,9 +132,9 @@ def _proviso(slots, us, norms, answer) -> dict:
     for s in slots:
         by_unit.setdefault(s["unit"], []).append(s)
     for u in us:
-        if _live(u) and _EXCEPTION.search(u["text"]):
+        if _live(u) and _has_exception(u["text"]):
             flagged |= {s["slot"] for s in by_unit.get(u["uid"], [])[-1:]}
-    loose = [u["uid"] for u in us if _live(u) and u["uid"] not in by_unit and _EXCEPTION.search(u["text"])]
+    loose = [u["uid"] for u in us if _live(u) and u["uid"] not in by_unit and _has_exception(u["text"])]
     if not flagged and not loose:
         return _check("n/a")
     anywhere = _answer_negates(answer)
@@ -169,8 +180,16 @@ def _items(slots, us, answer, blob) -> dict:
 
 
 def _sanctions(slots, us, answer) -> dict:
-    need = [s["unit"] for s in slots if s["hint"] == "sanction"]
-    texts = [u["text"] for u in us if _live(u) and _SANCTION.search(u["text"])]
+    text_of = {u["uid"]: u["text"] for u in us}
+    parent_of = {u["uid"]: u["parent"] for u in us}
+
+    def named(uid):    # the unit or the list head above it names a penalty, and is not about procedure
+        chain = [text_of.get(uid, ""), text_of.get(parent_of.get(uid), "")]
+        return any(_PENALTY_WORD.search(t) for t in chain) and not _PENALTY_PROCEDURE.search(chain[0])
+
+    need = [s["unit"] for s in slots if s["hint"] == "sanction" and named(s["unit"])]
+    texts = [u["text"] for u in us
+             if _live(u) and _SANCTION.search(u["text"]) and not _PENALTY_PROCEDURE.search(u["text"])]
     if not need and not texts:
         return _check("n/a")
     have = _rows(answer, "sanctions")
@@ -178,7 +197,8 @@ def _sanctions(slots, us, answer) -> dict:
         return _check("fail", need or ["no sanctions entry"])
     lost = []
     per_item = [x for x in need if ".I" in x]
-    if len(need) > 1 and len(have) < len(need):
+    branches = sum(str(h.get("trigger", "")).count("∨") + 1 for h in have)
+    if len(need) > 1 and len(have) < len(need) and branches < len(per_item):
         names = " ".join(f"{h.get('id')} {h.get('src')}" for h in have)
         lost = [x for x in per_item if not _mentions(names, x)]
     triggers = " ".join(str(h.get("trigger", "")) for h in have)
@@ -196,7 +216,8 @@ def _mutatis(slots, us, norms, blob) -> dict:
 
 
 def _deeming(us, norms, answer) -> dict:
-    found = [(u["uid"], d["kind"]) for u in us if _live(u) for d in legal.deeming(u["text"])]
+    found = [(u["uid"], d["kind"]) for u in us if _live(u) for d in legal.deeming(u["text"])
+             if not _SUBSTITUTION.search(d["sentence"])]
     if not found:
         return _check("n/a")
     has_entry = bool(_rows(answer, "deemings"))
@@ -254,7 +275,9 @@ def triage(law_id: str, article: dict, answer: dict, lexicon: dict | None = None
 
     states = {c["status"] for c in checks.values()}
     gate = "fail" if "fail" in states else "deferred" if "deferred" in states else "pass"
-    return {"gate": gate, "checks": checks}
+    missing_axes = sum(not all(n.get(f) for f in ("tgt", "tgt_class", "obj", "obj_class"))
+                       for n in norms.values() if not n.get("skip"))
+    return {"gate": gate, "checks": checks, "axes_missing": missing_axes}
 
 
 def features(law_id: str, article: dict) -> dict:
@@ -263,7 +286,7 @@ def features(law_id: str, article: dict) -> dict:
     us = [u for u in units(law_id, article) if _live(u)]
     text = " ".join(u["text"] for u in us)
     return {"slots": len(slots), "chars": len(text),
-            "provisos": sum(bool(_EXCEPTION.search(u["text"])) for u in us),
+            "provisos": sum(_has_exception(u["text"]) for u in us),
             "items": sum(u["kind"] in ("item", "subitem") for u in us),
             "sanction_sentences": sum(bool(_SANCTION.search(u["text"])) for u in us),
             "mutatis": sum(bool(_MUTATIS.search(u["text"])) for u in us),
