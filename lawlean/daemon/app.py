@@ -294,6 +294,10 @@ def create_app(manager: Manager, port: int, origins: list[str], health: dict, sh
         await body_of(request, {})
         return await run_in_threadpool(manager.resume, check_job_id(job_id))
 
+    @api.post("/v1/jobs/{job_id}/pause")
+    async def pause_job(job_id: str, request: Request):
+        return await run_in_threadpool(manager.pause, check_job_id(job_id))
+
     # ---------- presets ----------
 
     def check_preset_name(name: str) -> str:

@@ -67,6 +67,11 @@ daemon; it reads the published lawlean-data only.
 - Cancelling a job stops the whole process tree of the stage (on Windows the daemon starts each stage in its
   own job object and terminates that; elsewhere a process group). Child processes get the UTF-8 environment of
   [run.md](run.md) §3.3.
+- Pausing a running job of a resumable stage stops its process tree and leaves job and run `interrupted`;
+  a restart of the daemon does not start it again, `resume` does.
+- A job may report structured progress (the `phase`, `workers`, `errors` … of `Progress`): the daemon gives
+  every stage a directory in `LAWLEAN_PROGRESS`, written through `lawlean/platform/progress.py`. The last
+  report stays readable on the finished job.
 - The CLI can run a stage inline without the daemon; it writes the same manifests. A run directory is worked on
   by one process at a time (the OS lock of [run.md](run.md) §3.1).
 

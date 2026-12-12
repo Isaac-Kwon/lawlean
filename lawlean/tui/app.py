@@ -15,7 +15,7 @@ from textual import on
 from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical, VerticalScroll
-from textual.screen import ModalScreen
+from textual.screen import ModalScreen, Screen
 from textual.widgets import (Button, DataTable, Footer, Header, Input, Label, ProgressBar, Static, TabbedContent,
                              TabPane)
 
@@ -120,6 +120,62 @@ class Launch(ModalScreen[dict | None]):
         self.dismiss(None)
 
 
+def progress_lines(job: dict) -> list[str]:
+    """Phase, counts, rate and ETA of a job that reports them (progress.py)."""
+    p = job.get("progress") or {}
+    if "phase" not in p:
+        return []
+    count = f"{p['done']:,}/{p['total']:,} ({p['done'] / p['total']:.1%})" if p.get("total") else f"{p['done']:,}"
+    checked = f"  accepted {p['ok']:,}  rejected {p['failed']:,}" if p.get("ok") or p.get("failed") else ""
+    eta = f"  ETA {dt.timedelta(seconds=p['eta_sec'])}" if p.get("eta_sec") is not None else ""
+    rate = f"  {p['rate']:,}/min{eta}" if job.get("status") == "running" else ""
+    lines = [f"{p['phase']}: {count} {p.get('unit') or ''}{checked}{rate}"]
+    if p.get("note"):
+        lines.append(p["note"])
+    return lines
+
+
+class JobView(Screen):
+    """One job: progress, workers, recent errors and the log, with its controls."""
+    BINDINGS = [Binding("escape", "app.pop_screen", "Back"), Binding("c", "app.cancel_job", "Cancel job"),
+                Binding("p", "app.pause_job", "Pause"), Binding("r", "app.resume_job", "Resume")]
+
+    def __init__(self, job_id: str):
+        super().__init__()
+        self.job_id = job_id
+
+    def compose(self) -> ComposeResult:
+        yield Header()
+        yield Static("", id="jv-summary", markup=False)
+        yield ProgressBar(id="jv-bar", show_eta=False)
+        yield DataTable(id="jv-workers", cursor_type="row")
+        yield Static("", id="jv-errors", markup=False)
+        yield Static("", id="jv-log", markup=False)
+        yield Footer()
+
+    def on_mount(self) -> None:
+        self.query_one("#jv-workers", DataTable).add_columns("worker", "working on", "done", "accepted", "rejected")
+        self.show()
+
+    def show(self) -> None:
+        job = self.app.jobs.get(self.job_id)
+        tables = self.query("#jv-workers")
+        if not job or not tables or not tables.first(DataTable).columns:          # not mounted yet
+            return
+        p = job.get("progress") or {}
+        head = f"{job['job_id']}  {job['stage']}  {job['status']}  run {job['run_id']}"
+        error = [f"error: {job['error']}"] if job.get("error") else []
+        self.query_one("#jv-summary", Static).update("\n".join([head, *progress_lines(job), *error]))
+        self.query_one("#jv-bar", ProgressBar).update(total=p.get("total"), progress=p.get("done") or 0)
+        self.app.fill(self.query_one("#jv-workers", DataTable), {
+            w["name"]: (w["name"], w["item"] or "idle", f"{w['done']}/{w['total']}" if w["item"] else "",
+                        w["ok"] if w["item"] else "", w["failed"] if w["item"] else "")
+            for w in p.get("workers") or []})
+        errors = p.get("errors") or []
+        self.query_one("#jv-errors", Static).update("\n".join(["recent errors:", *errors[-6:]]) if errors else "")
+        self.query_one("#jv-log", Static).update("\n".join(self.app.log_tail(job["run_id"])[-6:]))
+
+
 class Lawlean(App):
     TITLE = "lawlean"
     CSS = """
@@ -129,10 +185,13 @@ class Lawlean(App):
     DataTable { height: 1fr; }
     #detail { height: 14; border-top: solid $primary; }
     #log { height: 1fr; }
+    #jv-summary, #jv-errors, #jv-log { height: auto; }
+    #jv-errors, #jv-log { max-height: 8; border-top: solid $primary; }
     """
     BINDINGS = [
         Binding("q", "quit", "Detach"),
         Binding("c", "cancel_job", "Cancel job"),
+        Binding("p", "pause_job", "Pause job"),
         Binding("r", "resume_job", "Resume job"),
         Binding("a", "adopt", "Adopt run"),
         Binding("d", "delete_preset", "Delete preset"),
@@ -212,6 +271,8 @@ class Lawlean(App):
             rows[key] = (key, j["stage"], j["status"], done, j["run_id"])
         self.fill(self.screen_stack[0].query_one("#jobs", DataTable), rows)
         self.show_detail()
+        if isinstance(self.screen, JobView):
+            self.screen.show()
 
     def show_detail(self) -> None:
         main = self.screen_stack[0]
@@ -226,6 +287,7 @@ class Lawlean(App):
         failed = f", failed {p['failed']}" if p.get("failed") else ""
         lines = [f"{job['stage']} {job['status']}{failed}  {rate_eta(job)}".rstrip(),
                  f"run {job['run_id']}  {json.dumps(job.get('scope') or {}, ensure_ascii=False)}"]
+        lines += progress_lines(job)
         if job.get("error"):
             lines.append(f"error: {job['error']}")
         summary.update("\n".join(lines))
@@ -274,6 +336,10 @@ class Lawlean(App):
     @on(DataTable.RowHighlighted, "#jobs")
     def job_highlighted(self) -> None:
         self.show_detail()
+
+    @on(DataTable.RowSelected, "#jobs")
+    def job_selected(self, event: DataTable.RowSelected) -> None:
+        self.push_screen(JobView(event.row_key.value))
 
     @on(TabbedContent.TabActivated)
     def tab_changed(self, event: TabbedContent.TabActivated) -> None:
@@ -326,14 +392,24 @@ class Lawlean(App):
             self.screen_stack[0].query_one("#tabs", TabbedContent).active = "jobs-tab"
             self.refresh_jobs()
 
+    def current_job(self) -> str | None:
+        """The job of the open job view, else the selected one."""
+        for screen in reversed(self.screen_stack):
+            if isinstance(screen, JobView):
+                return screen.job_id
+        return self.selected(self.screen_stack[0].query_one("#jobs", DataTable))
+
     def _job_action(self, action: str) -> None:
-        job_id = self.selected(self.screen_stack[0].query_one("#jobs", DataTable))
+        job_id = self.current_job()
         if job_id:
             self.call(self.client.post, f"/v1/jobs/{job_id}/{action}")
             self.refresh_jobs()
 
+    def action_pause_job(self) -> None:
+        self._job_action("pause")
+
     def action_cancel_job(self) -> None:
-        job_id = self.selected(self.screen_stack[0].query_one("#jobs", DataTable))
+        job_id = self.current_job()
         if job_id:
             self.push_screen(Confirm(f"Cancel job {job_id}?"),
                              lambda yes: self._job_action("cancel") if yes else None)
