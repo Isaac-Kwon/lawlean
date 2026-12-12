@@ -14,6 +14,8 @@ LLM 에는 규칙으로 풀 수 없는 부분만 맡긴다.
 
 ## 1. Pipeline / 단계별 파이프라인
 
+The table lists the original stages. The current list of scripts, including the symbolic IR path, is in the [pipeline manual](../pipeline-manual.md).
+
 | Stage | Script | LLM | Output | Note |
 |---|---|---|---|---|
 | 1 enumerate | `01_enumerate.py` | ✗ | `laws.jsonl`, `units.jsonl`, `parsed/` | ~1 min for all |

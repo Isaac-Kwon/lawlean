@@ -51,7 +51,7 @@ python scripts/03g_implicit_terms.py --out out                        # candidat
 python scripts/06_conflicts.py collect --out out                      # conflict candidates with rule-based resolution
 ```
 
-Stages that need git history (`02c`, `03e`) do not work on the pinned shallow clones.
+Every script, with inputs and outputs, is listed in [docs/pipeline-manual.md](docs/pipeline-manual.md). Stages that need git history (`02c`, `03e`) do not work on the pinned shallow clones.
 
 ## Symbolic IR and Lean (LLM)
 
