@@ -46,3 +46,16 @@ export function unitMark(uid: string): string {
 export function shortLabel(label: string, lawTitle: string): string {
   return label.startsWith(lawTitle + " ") ? label.slice(lawTitle.length + 1) : label;
 }
+
+/** "L1.A15_2.P1.I3" -> "제15조의2제1항제3호"; "" for a law uid. */
+export function unitLabel(uid: string): string {
+  return uid.split(".").slice(1).map((s) => {
+    const [n, b] = s.slice(1).split("_");
+    const branch = b ? "의" + b : "";
+    if (s[0] === "A") return `제${n}조${branch}`;
+    if (s[0] === "P") return `제${n}항${branch}`;
+    if (s[0] === "I") return `제${n}호${branch}`;
+    if (s[0] === "S") return `${MOK[Number(n) - 1] ?? n}${branch}목`;
+    return s;
+  }).join("");
+}

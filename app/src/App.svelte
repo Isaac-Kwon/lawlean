@@ -3,7 +3,9 @@
   import { i18n, setLang, t } from "./lib/i18n.svelte";
   import { router } from "./lib/router.svelte";
   import { applyTheme, savedTheme, THEMES, type Theme } from "./lib/theme";
+  import ArticleView from "./views/ArticleView.svelte";
   import Home from "./views/Home.svelte";
+  import LawView from "./views/LawView.svelte";
 
   const source = createSource();
   let theme: Theme = $state(savedTheme());
@@ -31,7 +33,13 @@
 </header>
 
 <main>
-  <Home {source} />
+  {#if router.route.view === "law"}
+    <LawView {source} law={router.route.law} />
+  {:else if router.route.view === "unit"}
+    <ArticleView {source} uid={router.route.uid} />
+  {:else}
+    <Home {source} />
+  {/if}
 </main>
 
 <style>
