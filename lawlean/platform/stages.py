@@ -1,0 +1,287 @@
+"""Stage registry (lawlean.stage/v1): the existing scripts wrapped as subprocess adapters.
+
+Every stage runs in ``runs/<run_id>/work``, which is laid out like the single ``--out`` directory the scripts
+expect (``ART`` gives the place of each artifact in it). Inputs are linked there, the script runs, and the
+declared outputs are moved to the run directory root (run.md §3.3). Sym stages use ``work/sym_run/run``.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+SYM = "sym_run/run"
+
+# artifact id -> paths relative to the work directory (a trailing slash marks a directory)
+ART: dict[str, tuple[str, ...]] = {
+    "laws": ("laws.jsonl",),
+    "units": ("units.jsonl",),
+    "parsed_docs": ("parsed/",),
+    "enumerate_report": ("enumerate_report.json",),
+    **{f"{k}_{c}": (f"{k}_{c}.jsonl",) for k in ("docs", "units", "edges", "terms", "term_uses")
+       for c in ("admrule", "ordinance", "precedent")},
+    "aliases": ("aliases_global.json",),
+    "edges": ("edges.jsonl",),
+    "terms": ("terms.jsonl",),
+    "term_uses": ("term_uses.jsonl",),
+    "law_graph": ("law_nodes.csv", "law_edges.csv", "law_order.json"),
+    "article_order": ("article_order/",),
+    "graph_report": ("graph_report.json", "unresolved_names.json"),
+    "ccourt": ("ccourt.jsonl",),
+    "analysis": ("analysis/",),
+    "predicates": ("predicates/",),
+    "decomp": ("decomp/",),
+    "term_clusters": ("terms/",),
+    "term_types": ("terms/term_types.tsv", "terms/types.md", "terms/llm_residual.tsv"),
+    "implicit_terms": ("implicit_terms.jsonl", "implicit_terms_report.md"),
+    "base_links": ("base_links/",),
+    "law_dates": ("law_dates.jsonl",),
+    "clauses": ("clauses.jsonl",),
+    "sym_plan": (f"{SYM}/plan.tsv",),
+    "sym_answers": (f"{SYM}/answers.jsonl",),
+    "sym_axes": (f"{SYM}/answers_axes.jsonl", f"{SYM}/answers_with_axes.jsonl"),
+    "sym_merged": (f"{SYM}/answers_merged.jsonl",),
+    "sym_lean": (f"{SYM}/lean/",),
+    "sym_report": (f"{SYM}/report.json", f"{SYM}/report.md"),
+    "batch_state": (f"{SYM}/batch_state.json",),
+    "batch_results": (f"{SYM}/batches/",),
+    "batch_stats": (f"{SYM}/batch_stats.md", f"{SYM}/batch_stats.json"),
+    "check_report": ("check/",),
+    "closure": ("closure/",),
+}
+
+
+@dataclass(frozen=True)
+class In:
+    artifact: str
+    from_stage: str
+    required: bool = True
+
+
+@dataclass(frozen=True)
+class Out:
+    artifact: str
+    path: str | None = None          # default: every path of ART[artifact]
+    optional: bool = False
+
+    def paths(self) -> tuple[str, ...]:
+        return (self.path,) if self.path else ART[self.artifact]
+
+
+@dataclass
+class Stage:
+    id: str
+    title: str
+    script: str
+    args: list[str]                              # argv after the script, contract placeholders
+    inputs: list[In] = field(default_factory=list)
+    outputs: list[Out] = field(default_factory=list)
+    params: dict = field(default_factory=dict)   # name -> JSON Schema
+    required_params: tuple[str, ...] = ()
+    corpora: tuple[str, ...] = ()
+    parallel_unit: str = "none"
+    resource_class: str = "cpu"
+    status: str = "current"
+    resumable: bool = False
+    law_param: str | None = None                 # param that takes the --law values
+    version: int = 1
+    copy_inputs: bool = False                    # the script rewrites an input file: never hard link
+
+    def schema(self) -> dict:
+        s = {"type": "object", "properties": self.params, "additionalProperties": False}
+        if self.required_params:
+            s["required"] = list(self.required_params)
+        return s
+
+    def spec(self) -> dict:
+        """The public lawlean.stage/v1 entry."""
+        return {"schema": "lawlean.stage/v1", "id": self.id, "version": self.version, "title": self.title,
+                "status": self.status, "command": ["{python}", "{root}/scripts/" + self.script, *self.args],
+                "inputs": [{"artifact": i.artifact, "required": i.required, "from_stage": i.from_stage}
+                           for i in self.inputs],
+                "requires_corpora": list(self.corpora),
+                "outputs": [{"artifact": o.artifact, "path": p, **({"optional": True} if o.optional else {})}
+                            for o in self.outputs for p in o.paths()],
+                "params": self.schema(), "parallel_unit": self.parallel_unit,
+                "resource_class": self.resource_class, "resumable": self.resumable}
+
+
+STR = {"type": "string"}
+INT = {"type": "integer", "minimum": 0}
+POS = {"type": "integer", "minimum": 1}
+NUM = {"type": "number", "minimum": 0}
+BOOL = {"type": "boolean"}
+STRS = {"type": "array", "items": {"type": "string"}}
+BACKEND = {"enum": ["ollama", "openai", "openrouter", "anthropic"]}
+
+
+def enum(*values, default=None):
+    return {"enum": list(values), **({"default": default} if default is not None else {})}
+
+
+def flag(flag_name: str, p: str) -> list[str]:
+    """`--flag {param:p}`: dropped together with the flag when the parameter is unset."""
+    return [flag_name, "{param:%s}" % p]
+
+
+ONE = enum("admrule", "ordinance", "precedent")
+L01, L02 = "01_enumerate", "02_build_graph"
+OUT_ARGS = ["--out", "{work_dir}"]
+BASE_IN = [In("laws", L01), In("units", L01)]
+GRAPH_IN = [In("edges", L02), In("terms", L02), In("term_uses", L02), In("law_graph", L02)]
+SYM_ARGS = [*OUT_ARGS, "--name", "run"]
+LLM = dict(backend=BACKEND, model=STR, workers=POS)
+LLM_ARGS = [*flag("--backend", "backend"), *flag("--model", "model"), *flag("--workers", "workers")]
+
+
+def _corpus_outputs(*kinds):
+    return [Out(f"{k}_{c}", optional=True) for k in kinds for c in ("admrule", "ordinance", "precedent")]
+
+
+STAGES: list[Stage] = [
+    Stage("01_enumerate", "Enumerate statutes and units", "01_enumerate.py",
+          ["--repo", "{corpus:legalize-kr}", *OUT_ARGS, *flag("--only", "only")],
+          outputs=[Out("laws"), Out("units"), Out("parsed_docs"), Out("enumerate_report")],
+          params={"only": {**STRS, "description": "kr/ directory names"}}, corpora=("legalize-kr",),
+          parallel_unit="law", law_param="only"),
+    Stage("01b_enumerate_ext", "Enumerate administrative rules, ordinances or precedents", "01b_enumerate_ext.py",
+          [*flag("--corpus", "corpus"), "--repo", "{corpus:{param:corpus}-kr}", *OUT_ARGS, *flag("--limit", "limit")],
+          outputs=[*_corpus_outputs("docs", "units"), Out("parsed_docs")],
+          params={"corpus": ONE, "limit": INT}, required_params=("corpus",)),
+    Stage("01c_ccourt", "Constitutional Court decisions", "01c_ccourt.py",
+          ["{param:mode}", *OUT_ARGS, *flag("--file", "file"), *flag("--max-pages", "max_pages")],
+          inputs=[In("laws", L01)], outputs=[Out("ccourt")],
+          params={"mode": enum("import", "fetch", default="import"), "file": STR, "max_pages": POS},
+          resource_class="io"),
+    Stage("02a_alias_table", "Corpus-wide table of short law names", "02a_alias_table.py",
+          [*OUT_ARGS, *flag("--min-count", "min_count"), *flag("--min-share", "min_share")],
+          inputs=[*BASE_IN, *[In(f"units_{c}", "01b_enumerate_ext", False) for c in ("admrule", "ordinance", "precedent")]],
+          outputs=[Out("aliases")], params={"min_count": POS, "min_share": NUM}),
+    Stage("02_build_graph", "Name and reference graph", "02_build_graph.py",
+          [*OUT_ARGS, *flag("--max-term-uses", "max_term_uses")],
+          inputs=[*BASE_IN, In("parsed_docs", L01), In("aliases", "02a_alias_table", False)],
+          outputs=[Out("edges"), Out("terms"), Out("term_uses"), Out("law_graph"), Out("article_order"),
+                   Out("graph_report")], params={"max_term_uses": INT}),
+    Stage("02b_ext_graph", "References of administrative rules and ordinances", "02b_ext_graph.py",
+          [*OUT_ARGS, *flag("--corpus", "corpus"), *flag("--limit", "limit")],
+          inputs=[*BASE_IN, In("aliases", "02a_alias_table", False),
+                  *[In(f"{k}_{c}", "01b_enumerate_ext", False) for k in ("docs", "units") for c in ("admrule", "ordinance")],
+                  In("parsed_docs", "01b_enumerate_ext")],
+          outputs=_corpus_outputs("edges", "terms", "term_uses"),
+          params={"corpus": enum("admrule", "ordinance"), "limit": INT}, required_params=("corpus",)),
+    Stage("02c_precedent_graph", "Precedent to statute graph (needs full history)", "02c_precedent_graph.py",
+          [*OUT_ARGS, *flag("--history-git", "history_git"), *flag("--limit", "limit")],
+          inputs=[*BASE_IN, In("docs_precedent", "01b_enumerate_ext"), In("parsed_docs", "01b_enumerate_ext")],
+          outputs=[Out("edges_precedent")], params={"history_git": STR, "limit": INT},
+          required_params=("history_git",), corpora=("precedent-kr",)),
+    Stage("03_analyses", "Rule-based analyses on the graph", "03_analyses.py",
+          [*OUT_ARGS, *flag("--today", "today")], inputs=[*BASE_IN, *GRAPH_IN], outputs=[Out("analysis")],
+          params={"today": {**STR, "description": "YYYY-MM-DD; default: the corpus pin date"}}),
+    Stage("03b_ext_analyses", "Analyses across rules, ordinances and precedents", "03b_ext_analyses.py", OUT_ARGS,
+          inputs=[*BASE_IN, In("edges", L02),
+                  *[In(f"{k}_{c}", s, False) for k, s in (("docs", "01b_enumerate_ext"), ("units", "01b_enumerate_ext"))
+                    for c in ("admrule", "ordinance", "precedent")],
+                  *[In(f"edges_{c}", "02b_ext_graph", False) for c in ("admrule", "ordinance")],
+                  In("edges_precedent", "02c_precedent_graph", False)],
+          outputs=[Out("analysis", "analysis_ext/")]),
+    Stage("03c_open_texture", "Open-texture registry", "03c_open_texture.py",
+          [*OUT_ARGS, *flag("--corpus", "corpus")],
+          inputs=[In("units", L01), In("units_admrule", "01b_enumerate_ext", False),
+                  In("units_ordinance", "01b_enumerate_ext", False), In("units_precedent", "01b_enumerate_ext", False),
+                  In("edges_precedent", "02c_precedent_graph", False)],
+          outputs=[Out("analysis", "open_texture/")],
+          params={"corpus": {"type": "array", "items": enum("law", "admrule", "ordinance")}}),
+    Stage("03d_legal_checks", "Statute-specific structures and checks", "03d_legal_checks.py",
+          [*OUT_ARGS, *flag("--min-cite", "min_cite"), "--repo", "{corpus:legalize-kr}"],
+          inputs=[*BASE_IN, In("parsed_docs", L01), *GRAPH_IN, In("ccourt", "01c_ccourt", False)],
+          outputs=[Out("analysis", "legal/")], params={"min_cite": INT}, corpora=("legalize-kr",)),
+    Stage("03e_temporal", "Time axis over the version chain (needs full history)", "03e_temporal.py",
+          ["{param:cmd}", *OUT_ARGS, *flag("--history-git", "history_git"), *flag("--at", "at"),
+           *flag("--at2", "at2"), *flag("--law", "law")],
+          inputs=[*BASE_IN, In("edges", L02)], outputs=[Out("analysis", "temporal/")],
+          params={"cmd": enum("drift", "snapshot", "diff", default="drift"), "history_git": STR, "at": STR,
+                  "at2": STR, "law": STRS},
+          required_params=("history_git",), law_param="law"),
+    Stage("03f_unit_cycles", "Cycles at article and unit level", "03f_unit_cycles.py", OUT_ARGS,
+          inputs=[In("laws", L01), *GRAPH_IN], outputs=[Out("analysis")]),
+    Stage("03g_implicit_terms", "Implicit cross-law term links", "03g_implicit_terms.py",
+          [*OUT_ARGS, *flag("--law", "law"), *flag("--max-cand", "max_cand")],
+          inputs=[*BASE_IN, In("terms", L02), In("law_graph", L02)], outputs=[Out("implicit_terms")],
+          params={"law": STRS, "max_cand": POS}, law_param="law"),
+    Stage("06_conflicts", "Conflict candidates and report", "06_conflicts.py", ["{param:cmd}", *OUT_ARGS],
+          inputs=[*BASE_IN, In("edges", L02), In("analysis", "03d_legal_checks", False),
+                  In("analysis", "03e_temporal", False), In("analysis", "06_conflicts", False),
+                  In("edges_precedent", "02c_precedent_graph", False)],
+          outputs=[Out("analysis", "conflicts/")], params={"cmd": enum("collect", "report", default="collect")},
+          copy_inputs=True),
+    Stage("08_term_clusters", "Frequent terms and clusters", "08_term_clusters.py",
+          [*OUT_ARGS, *flag("--law", "law"), *flag("--top", "top"), *flag("--min-freq", "min_freq"),
+           *flag("--min-variety", "min_variety")],
+          inputs=BASE_IN, outputs=[Out("term_clusters")],
+          params={"law": STRS, "top": INT, "min_freq": INT, "min_variety": INT}, law_param="law"),
+    Stage("09_predicates", "Clause-final predicates and action families", "09_predicates.py",
+          [*OUT_ARGS, *flag("--law", "law"), *flag("--min-freq", "min_freq"), *flag("--examples", "examples")],
+          inputs=BASE_IN, outputs=[Out("predicates")],
+          params={"law": STRS, "min_freq": INT, "examples": INT}, law_param="law"),
+    Stage("10_decompose", "Split sentences into clauses", "10_decompose.py",
+          [*OUT_ARGS, *flag("--law", "law"), *flag("--samples", "samples")],
+          inputs=BASE_IN, outputs=[Out("decomp")], params={"law": STRS, "samples": INT}, law_param="law"),
+    Stage("11_term_types", "Rule-based term types", "11_term_types.py",
+          [*OUT_ARGS, *flag("--min-margin", "min_margin")],
+          inputs=[In("laws", L01), In("term_clusters", "08_term_clusters"), In("decomp", "10_decompose", False)],
+          outputs=[Out("term_types")], params={"min_margin": NUM}, copy_inputs=True),
+    Stage("12_base_vocab", "Links from the corpus to the base vocabulary", "12_base_vocab.py",
+          ["link", *OUT_ARGS, *flag("--lean", "lean")],
+          inputs=[*BASE_IN, In("terms", L02), In("term_clusters", "08_term_clusters", False)],
+          outputs=[Out("base_links")], params={"lean": {**STR, "description": "law uid for a Lean scaffold"}}),
+    Stage("13_sym_run", "Symbolic IR with an LLM", "13_sym_run.py",
+          [*SYM_ARGS, *LLM_ARGS, *flag("--scope", "scope"), *flag("--kinds", "kinds"),
+           *flag("--max-articles", "max_articles"), *flag("--retries", "retries"), *flag("--budget-usd", "budget_usd")],
+          inputs=[In("laws", L01), In("units", L01, False), In("parsed_docs", L01), *GRAPH_IN],
+          outputs=[Out("sym_answers"), Out("sym_plan"), Out("sym_lean", optional=True),
+                   Out("sym_report"), Out("batch_state", optional=True)],
+          params={**LLM, "scope": enum("cited", "all"), "kinds": STR, "max_articles": INT, "retries": INT,
+                  "budget_usd": NUM}, parallel_unit="article", resource_class="llm", resumable=True),
+    Stage("14_sym_axes", "Backfill direct object and subject matter", "14_sym_axes.py", [*SYM_ARGS, *LLM_ARGS],
+          inputs=[In("laws", L01), In("parsed_docs", L01), In("edges", L02), In("sym_answers", "13_sym_run")],
+          outputs=[Out("sym_axes")], params=dict(LLM), parallel_unit="article", resource_class="llm",
+          resumable=True),
+    Stage("15_sym_merge", "Merge sym answers, one row per article", "15_sym_merge.py",
+          [*SYM_ARGS, "{param:all_tries}"],
+          inputs=[In("sym_answers", "13_sym_run"), In("sym_axes", "14_sym_axes", False)],
+          outputs=[Out("sym_merged")], params={"all_tries": BOOL}, parallel_unit="article"),
+    Stage("16_sym_compare", "Compare sym runs", "16_sym_compare.py", OUT_ARGS,
+          inputs=[In("sym_answers", "13_sym_run")], outputs=[Out("sym_report", "sym_run/")]),
+    Stage("17_batch_fetch", "Download raw batch results", "17_batch_fetch.py", SYM_ARGS,
+          inputs=[In("batch_state", "13_sym_run")], outputs=[Out("batch_results")], resource_class="io"),
+    Stage("17_check", "Defect checks in Python and Lean", "17_check.py",
+          ["{param:cmd}", "--dest", "{work_dir}/check", *flag("--laws", "laws"), *flag("--today", "today"),
+           *flag("--examples", "examples"), *flag("--jobs", "jobs"), *flag("--timeout", "timeout")],
+          inputs=[In("laws", L01, False), In("units", L01, False), In("edges", L02, False),
+                  In("terms", L02, False), In("term_uses", L02, False), In("analysis", "03d_legal_checks", False),
+                  In("analysis", "03e_temporal", False), In("sym_answers", "13_sym_run", False),
+                  In("sym_lean", "13_sym_run", False)],
+          outputs=[Out("check_report")],
+          params={"cmd": enum("check", "lean", "all", default="check"), "laws": STR, "today": STR,
+                  "examples": INT, "jobs": POS, "timeout": POS}, resource_class="lean"),
+    Stage("18_batch_stats", "Token and cost statistics of a batch run", "18_batch_stats.py",
+          [*SYM_ARGS, *flag("--top", "top")],
+          inputs=[In("batch_state", "13_sym_run"), In("batch_results", "17_batch_fetch"),
+                  In("sym_answers", "13_sym_run"), In("sym_plan", "13_sym_run"), In("laws", L01, False)],
+          outputs=[Out("batch_stats")], params={"top": POS}),
+    Stage("18_closure", "Concept closure of a term, article, actor or act", "18_closure.py",
+          ["{param:query}", "--out", "{work_dir}", *flag("--group", "group"), *flag("--depth", "depth"),
+           *flag("--rels", "rels"), *flag("--limit", "limit"), *flag("--format", "format"),
+           "{param:forward}", "{param:through_laws}"],
+          inputs=[*BASE_IN, *GRAPH_IN, In("sym_answers", "13_sym_run", False), In("sym_lean", "13_sym_run", False)],
+          outputs=[Out("closure")],
+          params={"query": {**STRS, "minItems": 1}, "group": STR, "depth": INT, "rels": STR, "limit": POS,
+                  "format": enum("md", "json", "dot", "lean", default="md"), "forward": BOOL, "through_laws": BOOL},
+          required_params=("query",)),
+]
+
+BY_ID = {s.id: s for s in STAGES}
+
+
+def get(stage_id: str) -> Stage:
+    if stage_id not in BY_ID:
+        raise KeyError(f"unknown stage {stage_id!r} (see `lawlean-cli stages ls`)")
+    return BY_ID[stage_id]
