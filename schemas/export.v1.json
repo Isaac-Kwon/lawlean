@@ -1,0 +1,231 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lawlean.isaack.dev/schemas/export.v1.json",
+  "title": "lawlean.export/v1 — records of the exported dataset",
+  "$comment": "Each file type has its own entry under $defs; validate with a {$ref} to the entry. TSV files are described in docs/contracts/export.md.",
+  "$defs": {
+    "uid": { "type": "string", "pattern": "^[LROJ][0-9A-Za-z_]+(@[0-9]+)?(\\.[APISHY][0-9]+(_[0-9]+)?)*$" },
+    "law_uid": { "type": "string", "pattern": "^[LROJ][0-9A-Za-z_]+(@[0-9]+)?$" },
+    "nstr": { "type": ["string", "null"] },
+    "date": { "oneOf": [{ "type": "null" }, { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }] },
+    "paths": { "type": "array", "items": { "type": "string", "pattern": "^(?![/\\\\])(?!.*\\.\\.)[^\\\\]+$" } },
+    "source_runs": { "type": "array", "items": { "type": "object", "required": ["stage", "run_id"], "additionalProperties": false, "properties": { "stage": { "type": "string" }, "run_id": { "type": "string" } } } },
+    "export": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "corpus_pins", "source_runs", "exporter", "max_file_bytes", "indexes", "counts"],
+      "properties": {
+        "schema": { "const": "lawlean.export/v1" },
+        "corpus_pins": { "type": "array", "items": { "type": "object", "required": ["name", "commit"], "additionalProperties": false, "properties": { "name": { "type": "string" }, "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" } } } },
+        "source_runs": { "$ref": "#/$defs/source_runs" },
+        "exporter": { "type": "object", "required": ["commit"], "additionalProperties": false, "properties": { "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" }, "version": { "type": "string" } } },
+        "max_file_bytes": { "type": "integer", "maximum": 5000000 },
+        "indexes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["laws", "terms", "term_uses", "symbols", "symbol_uses", "edges_summary"],
+          "properties": {
+            "laws": { "$ref": "#/$defs/paths" },
+            "terms": { "$ref": "#/$defs/paths" },
+            "term_uses": { "$ref": "#/$defs/paths" },
+            "symbols": { "$ref": "#/$defs/paths" },
+            "symbol_uses": { "$ref": "#/$defs/paths" },
+            "edges_summary": { "$ref": "#/$defs/paths" }
+          }
+        },
+        "counts": { "type": "object", "additionalProperties": { "type": "integer" } }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "law_uid", "law_id", "mst", "title", "kind", "ministries", "status", "promulgated", "effective", "issued", "parent_uid", "sym_group", "source", "source_runs", "divisions", "files", "counts"],
+      "properties": {
+        "schema": { "const": "lawlean.law/v1" },
+        "law_uid": { "$ref": "#/$defs/law_uid" },
+        "law_id": { "type": "string" },
+        "mst": { "type": ["integer", "null"] },
+        "title": { "type": "string" },
+        "kind": { "type": "string" },
+        "ministries": { "type": "array", "items": { "type": "string" } },
+        "status": { "$ref": "#/$defs/nstr" },
+        "promulgated": { "$ref": "#/$defs/date" },
+        "effective": { "$ref": "#/$defs/date" },
+        "issued": { "$ref": "#/$defs/date" },
+        "parent_uid": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/law_uid" }] },
+        "sym_group": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/law_uid" }] },
+        "source": { "type": "object", "required": ["corpus", "commit", "file"], "additionalProperties": false, "properties": { "corpus": { "type": "string" }, "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" }, "file": { "type": "string" } } },
+        "source_runs": { "$ref": "#/$defs/source_runs" },
+        "divisions": { "type": "array", "items": { "type": "object", "required": ["level", "label", "name"], "additionalProperties": false, "properties": { "level": { "type": "string" }, "label": { "type": "string" }, "name": { "type": "string" } } } },
+        "files": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["units", "refs_out", "refs_in", "sym", "vocab", "lean_pure", "lean_human", "lean_conversion", "lean_index"],
+          "properties": {
+            "units": { "$ref": "#/$defs/paths" },
+            "refs_out": { "$ref": "#/$defs/paths" },
+            "refs_in": { "$ref": "#/$defs/paths" },
+            "sym": { "$ref": "#/$defs/paths" },
+            "vocab": { "$ref": "#/$defs/paths" },
+            "lean_pure": { "$ref": "#/$defs/paths" },
+            "lean_human": { "$ref": "#/$defs/paths" },
+            "lean_conversion": { "$ref": "#/$defs/paths" },
+            "lean_index": { "$ref": "#/$defs/paths" }
+          }
+        },
+        "counts": { "type": "object", "additionalProperties": { "type": "integer" } }
+      }
+    },
+    "unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["uid", "parent", "kind", "label_ko", "title", "text", "deleted", "tags", "path"],
+      "properties": {
+        "uid": { "$ref": "#/$defs/uid" },
+        "parent": { "$ref": "#/$defs/uid" },
+        "kind": { "enum": ["article", "paragraph", "item", "subitem"] },
+        "label_ko": { "type": "string" },
+        "title": { "type": "string" },
+        "text": { "type": "string" },
+        "deleted": { "type": "boolean" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "path": { "type": ["object", "null"], "additionalProperties": { "type": "string" } }
+      }
+    },
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["src", "kind", "surface", "via"],
+      "properties": {
+        "src": { "$ref": "#/$defs/uid" },
+        "kind": { "enum": ["ref", "delegation", "mutatis", "attachment"] },
+        "surface": { "type": "string" },
+        "via": { "type": "string" },
+        "dst": { "$ref": "#/$defs/uid" },
+        "dst_law": { "$ref": "#/$defs/nstr" },
+        "dst_missing": { "$ref": "#/$defs/uid", "description": "the cited unit that does not exist; dst is then the nearest existing ancestor (usually the law)" },
+        "law_name": { "$ref": "#/$defs/nstr" },
+        "to": { "type": "string" },
+        "candidates": { "type": ["array", "null"] },
+        "ambiguous": { "type": "boolean" },
+        "range_end": { "type": "boolean" },
+        "negated": { "type": "boolean" },
+        "table": { "type": ["string", "null"] },
+        "form": { "type": ["string", "null"] },
+        "extra": {}
+      }
+    },
+    "formula": { "type": "string" },
+    "norm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "src", "slot", "kind", "vars"],
+      "properties": {
+        "id": { "type": "string" },
+        "src": { "$ref": "#/$defs/uid" },
+        "slot": { "type": "string" },
+        "kind": { "type": "string" },
+        "vars": { "type": "array", "items": { "type": "string" } },
+        "subject": { "$ref": "#/$defs/formula" },
+        "cond": { "$ref": "#/$defs/formula" },
+        "act": { "$ref": "#/$defs/formula" },
+        "exempt": { "$ref": "#/$defs/formula" },
+        "alt": { "$ref": "#/$defs/formula" },
+        "overrides": { "type": "array", "items": { "type": "string" } },
+        "tgt": { "type": "string" },
+        "tgt_class": { "type": "string" },
+        "obj": { "type": "string" },
+        "obj_class": { "type": "string" },
+        "axes": { "type": "object" },
+        "note": { "type": "string" }
+      }
+    },
+    "sym": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["article", "ok", "run_id", "model", "slots", "norms", "sanctions", "deemings", "skipped"],
+      "properties": {
+        "article": { "$ref": "#/$defs/uid" },
+        "ok": { "type": "boolean" },
+        "run_id": { "type": "string" },
+        "model": { "type": "string" },
+        "errors": { "type": "array", "items": { "type": "string" } },
+        "slots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["slot", "unit", "span"],
+            "properties": {
+              "slot": { "type": "string" },
+              "unit": { "$ref": "#/$defs/uid" },
+              "hint": { "type": "string" },
+              "span": { "oneOf": [{ "type": "null" }, { "type": "array", "items": { "type": "integer", "minimum": 0 }, "minItems": 2, "maxItems": 2 }] }
+            }
+          }
+        },
+        "norms": { "type": "array", "items": { "$ref": "#/$defs/norm" } },
+        "sanctions": { "type": "array", "items": { "type": "object", "required": ["id", "src", "sort"] } },
+        "deemings": { "type": "array", "items": { "type": "object", "required": ["id", "src", "as", "who"] } },
+        "skipped": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["slot", "reason"], "properties": { "slot": { "type": "string" }, "reason": { "type": "string" } } } }
+      }
+    },
+    "vocab": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "kind", "arity", "src"],
+      "properties": {
+        "name": { "type": "string" },
+        "kind": { "enum": ["prim", "def", "delegated", "ot", "timely", "measure", "ext"] },
+        "arity": { "type": "integer", "minimum": 0 },
+        "src": { "type": "string" },
+        "params": { "type": "array", "items": { "type": "string" } },
+        "def": { "$ref": "#/$defs/formula" },
+        "gloss": { "type": "string" },
+        "phrase": { "type": "string" },
+        "instrument": { "type": "string" },
+        "what": { "type": "string" },
+        "see": { "type": "string" },
+        "note": { "type": "string" }
+      }
+    },
+    "conversion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "entries"],
+      "properties": {
+        "schema": { "const": "lawlean.conversion/v1" },
+        "entries": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["term", "ident"], "properties": { "term": { "type": "string", "pattern": "^<<.+>>$" }, "ident": { "type": "string" } } } }
+      }
+    },
+    "lean_index": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "decls"],
+      "properties": {
+        "schema": { "const": "lawlean.lean_index/v1" },
+        "decls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "article", "pure", "human"],
+            "properties": {
+              "name": { "type": "string" },
+              "article": { "$ref": "#/$defs/uid" },
+              "norm_id": { "type": "string" },
+              "pure": { "$ref": "#/$defs/lines" },
+              "human": { "$ref": "#/$defs/lines" }
+            }
+          }
+        }
+      }
+    },
+    "lines": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "start", "end"],
+      "properties": { "file": { "type": "string" }, "start": { "type": "integer", "minimum": 1 }, "end": { "type": "integer", "minimum": 1 } }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+ "decls": [
+  {
+   "article": "L011357.A15",
+   "human": {
+    "end": 5,
+    "file": "laws/L011357/lean/human.lean",
+    "start": 4
+   },
+   "name": "Example.L011357.A15_P1_N1",
+   "norm_id": "A15.P1.N1",
+   "pure": {
+    "end": 4,
+    "file": "laws/L011357/lean/pure.lean",
+    "start": 4
+   }
+  }
+ ],
+ "schema": "lawlean.lean_index/v1"
+}

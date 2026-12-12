@@ -1,0 +1,36 @@
+{
+  "schema": "lawlean.stage/v1",
+  "id": "13_sym_run",
+  "version": 1,
+  "title": "Symbolic IR with an LLM",
+  "status": "current",
+  "command": ["{python}", "{root}/scripts/13_sym_run.py", "--out", "{work_dir}", "--name", "run"],
+  "inputs": [
+    { "artifact": "laws", "required": true, "from_stage": "01_enumerate" },
+    { "artifact": "parsed_docs", "required": true, "from_stage": "01_enumerate" },
+    { "artifact": "edges", "required": true, "from_stage": "02_build_graph" }
+  ],
+  "outputs": [
+    { "artifact": "sym_answers", "path": "answers.jsonl" },
+    { "artifact": "sym_plan", "path": "plan.tsv" },
+    { "artifact": "sym_lean", "path": "lean/", "optional": true },
+    { "artifact": "sym_report", "path": "report.json" }
+  ],
+  "params": {
+    "type": "object",
+    "properties": {
+      "backend": { "enum": ["ollama", "openai", "openrouter", "anthropic"] },
+      "model": { "type": "string" },
+      "scope": { "enum": ["cited", "all"] },
+      "kinds": { "type": "string" },
+      "max_articles": { "type": "integer", "minimum": 0 },
+      "workers": { "type": "integer", "minimum": 1 },
+      "retries": { "type": "integer", "minimum": 0 },
+      "budget_usd": { "type": "number", "minimum": 0 }
+    },
+    "additionalProperties": false
+  },
+  "parallel_unit": "article",
+  "resource_class": "llm",
+  "resumable": true
+}

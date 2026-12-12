@@ -1,0 +1,111 @@
+{
+  "schema": "lawlean.run/v1",
+  "run_id": "20261212-110000-13_sym_run-b204",
+  "stage": {
+    "id": "13_sym_run",
+    "version": 1
+  },
+  "origin": "executed",
+  "status": "waiting_external",
+  "created_at": "2026-12-12T11:00:00+09:00",
+  "started_at": "2026-12-12T11:00:02+09:00",
+  "invocations": [
+    {
+      "started_at": "2026-12-12T11:00:02+09:00",
+      "ended_at": "2026-12-12T11:04:10+09:00",
+      "commit": "5de5c13b60429129a26c7cd6d79c85e74454b6c8",
+      "dirty": false,
+      "exit_code": 0
+    }
+  ],
+  "env": {
+    "LAWLEAN_BACKEND": "anthropic"
+  },
+  "inputs": [
+    {
+      "type": "run",
+      "run_id": "20261212-101500-01_enumerate-3fa9",
+      "file": "laws.jsonl",
+      "sha256": "58c4d8b25df3541c1c58d6b5e44ccb045c17f3fd9b0186c7d058d4b68547d814",
+      "artifact": "laws"
+    },
+    {
+      "type": "run",
+      "run_id": "20261212-101500-01_enumerate-3fa9",
+      "file": "parsed/",
+      "sha256": "01a69ad4ca66ebebd8fc22725e20358dd0ecdcd438746c6e546473cd4810b78b",
+      "artifact": "parsed_docs"
+    },
+    {
+      "type": "run",
+      "run_id": "20261212-103000-02_build_graph-0c1e",
+      "file": "edges.jsonl",
+      "sha256": "131d8f4bfe875b8a40bee12fbf4f0227128484ad2308c8c984cd30c9a345efeb",
+      "artifact": "edges"
+    },
+    {
+      "type": "file",
+      "file": "lawlean/vocab/base_terms.resolved.jsonl",
+      "sha256": "00aaa7dae2c6219356c017a9b6264b79fab28c9bc06d551c36bfab47ae127cba"
+    }
+  ],
+  "corpus": {
+    "lock_sha256": "6d8672a8eaea3a6d77254d04a5918c1ecb7cf40f3da13e8dbb98c3dc1cd7424f",
+    "pins": [
+      {
+        "name": "legalize-kr",
+        "commit": "430ea6e88c58155121b8e0ea48b900a0a425aac3"
+      }
+    ]
+  },
+  "scope": {
+    "laws": [
+      "L011357"
+    ]
+  },
+  "params": {
+    "backend": "anthropic",
+    "model": "claude-haiku-5-5",
+    "scope": "all",
+    "retries": 2
+  },
+  "code": {
+    "repo": "lawlean",
+    "commit": "5de5c13b60429129a26c7cd6d79c85e74454b6c8",
+    "dirty": false
+  },
+  "model": {
+    "backend": "anthropic",
+    "name": "claude-haiku-5-5",
+    "settings": {
+      "think": "off"
+    },
+    "prompt_files": [
+      {
+        "path": "prompts/system_base.md",
+        "sha256": "518b67e652531c5fe7e25d6b2c3b4ef6224e7d90da2091967dd47eb082b26a19"
+      },
+      {
+        "path": "prompts/task_sym.md",
+        "sha256": "0ebb429fa86d481c2630fac53db1c91cffed5d4d41d1021c179444eb67e7ee0b"
+      }
+    ]
+  },
+  "outputs": [],
+  "parent_runs": [
+    "20261212-101500-01_enumerate-3fa9",
+    "20261212-103000-02_build_graph-0c1e"
+  ],
+  "external": [
+    {
+      "kind": "anthropic_batch",
+      "id": "msgbatch_EXAMPLE"
+    }
+  ],
+  "counts": {
+    "unit": "article",
+    "total": 120,
+    "ok": 0,
+    "failed": 0
+  }
+}
