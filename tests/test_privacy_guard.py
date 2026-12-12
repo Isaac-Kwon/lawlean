@@ -151,7 +151,7 @@ class PrivacyGuard(unittest.TestCase):
         ]
         for line in allowed:
             self.assertEqual(scan_line(line, "a.md", deny), [], line)
-        self.assertEqual(scan_line("Apache Spark", "a.md", deny_pattern(["spark"])), [])
+        self.assertEqual(scan_line("Apache Sp" "ark", "a.md", deny_pattern(["sp" "ark"])), [])
         self.assertTrue(scan_line('{"ho' + 'st": "mybox"}', "m.json", None))
 
 
