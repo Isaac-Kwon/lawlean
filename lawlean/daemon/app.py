@@ -374,20 +374,25 @@ def create_app(manager: Manager, port: int, origins: list[str], health: dict, sh
     # ---------- dataset ----------
 
     def dataset_tree() -> Path:
-        """The export tree of the adopted runs, built once per combination of pointers."""
-        from lawlean.export.build import export
+        """The export tree of the adopted runs, built once per combination of pointers, code and corpus."""
+        from lawlean.export.build import export, tree_key
         from lawlean.export.sources import assign, open_run
         found = [store.current(s) for s in ("01_enumerate", "02_build_graph")]
         if not all(found):
             raise ApiError("not_found", "no adopted 01_enumerate and 02_build_graph runs yet", 404)
         sym = store.current("13_sym_run")
         ids = [r.id for r in [*found, sym] if r]
-        dest = cfg.out / "cache" / "dataset" / hashlib.sha256("|".join(ids).encode()).hexdigest()[:16]
+        try:
+            corpus = cfg.corpus("legalize-kr")
+        except FileNotFoundError:
+            corpus = None          # the tree then has no source/ files
+        commit = runs.code_info()["commit"]
+        dest = cfg.out / "cache" / "dataset" / tree_key(ids, commit, corpus)
         with dataset_lock:
             if not (dest / "export.json").is_file():
                 try:
-                    export(dest, assign([open_run(i, cfg.out) for i in ids]), None, runs.code_info()["commit"],
-                           log=lambda m: None)
+                    export(dest, assign([open_run(i, cfg.out) for i in ids]), None, commit,
+                           log=lambda m: None, corpus=corpus)
                 except Exception as e:  # noqa: BLE001
                     raise ApiError("internal", f"export failed: {e}", 500) from None
         return dest
