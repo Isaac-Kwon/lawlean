@@ -118,3 +118,72 @@ def test_screen_and_probe(tmp_path, capsys):
 def test_unknown_target(names):
     with pytest.raises(SystemExit):
         col.select(names, specs())
+
+
+# ── layouts as the live answers have them (values are made up) ───────────────────────────────────────
+
+def spec(name):
+    return next(s for s in specs() if s.name == name)
+
+
+def put(store, name, doc, stem="all"):
+    col.write_bytes(store.path(spec(name), stem, ".json"), json.dumps(doc, ensure_ascii=False).encode())
+
+
+def jobs(store, name):
+    return col.jobs_of(spec(name), store, {s.name: s for s in specs()})
+
+
+def answer(job, doc):
+    return col.request(job, KEY, lambda url: json.dumps(doc, ensure_ascii=False).encode())
+
+
+@pytest.mark.parametrize("doc,pages", [
+    ({"lstrmAISearch": {"검색결과개수": "250", "법령용어": [{"id": str(i)} for i in range(100)]}}, 3),
+    ({"LawSearch": {"totalCnt": "2719", "law": [{"id": str(i)} for i in range(2719)]}}, 1),   # display ignored
+    ({"LawSearch": {"totalCnt": "150", "law": [{"id": str(i)} for i in range(100)]}}, 2),
+])
+def test_page_count(doc, pages):
+    first = col.list_job(spec("lawList"), "", {})
+    assert len(col.later_pages(first, json.dumps(doc, ensure_ascii=False))) == pages - 1
+
+
+def test_bodies_are_asked_with_the_fields_of_the_list_rows(tmp_path):
+    store = col.Store(tmp_path, tmp_path)
+    put(store, "elawList", {"LawSearch": {"law": [{"법령일련번호": "7", "법령명영문": "SAMPLE ACT"}]}})
+    put(store, "lstrmList", {"LsTrmSearch": {"lstrm": [{"법령용어명": "가", "법령용어ID": "11,12"}]}})
+    put(store, "lstrmAI", {"lstrmAISearch": {"법령용어": [
+        {"법령용어명": "나", "용어간관계링크": "/DRF/lawService.do?OC=&target=lstrmRlt&type=XML&MST=99"}]}})
+    assert jobs(store, "elaw")[0].params["MST"] == "7"
+    assert jobs(store, "lstrm")[0].params["trmSeqs"] == "11,12"
+    assert jobs(store, "lstrmRlt")[0].params["MST"] == "99"
+    assert jobs(store, "lstrmRltJo")[0].params["query"] == "나"
+
+
+def test_english_body_is_not_a_refusal_and_a_missing_body_is_not_cached():
+    job = col.body_job(spec("elaw"), ("7",))
+    assert answer(job, {"Law": {"JoSection": {"Jo": []}}})[1] == ".json"
+    none = {"Law": "일치하는 법령이 없습니다."}
+    with pytest.raises(col.Fail) as e:
+        answer(job, none)
+    assert e.value.cause == "no-match"
+    assert answer(col.law_job(spec("lsRlt"), {"uid": "L1", "law_id": "1", "mst": "2"}), none)[1] == ".json"
+
+
+def test_attachment_links_keep_path_and_gubun():
+    row = {"별표서식파일링크": "/LSW/flDownload.do?gubun=ELIS&flSeq=5&flNm=\"x\"",
+           "별표첨부파일명": "http://www.law.go.kr/flDownload.do?gubun=ELIS&flSeq=6&flNm=y",
+           "첨부파일링크": ["http://law.go.kr/flDownload.do?flSeq=5"], "별표명": "x"}
+    assert list(col.file_links(row)) == [
+        ("ELIS-5", "https://www.law.go.kr/LSW/flDownload.do?gubun=ELIS&flSeq=5"),
+        ("ELIS-6", "https://www.law.go.kr/flDownload.do?gubun=ELIS&flSeq=6"),
+        ("5", "https://www.law.go.kr/flDownload.do?flSeq=5")]
+
+
+def test_months_and_names_only(tmp_path):
+    import datetime as dt
+    m = col.jobs_of(spec("lsJoHstInf"), col.Store(tmp_path, tmp_path), {}, dt.date(2000, 3, 15))
+    assert [(j.params["fromRegDt"], j.params["toRegDt"]) for j in m] == [("20000201", "20000229"),
+                                                                         ("20000101", "20000131")]
+    assert [s.name for s in col.select("elawList", specs())] == ["elawList"]
+    assert spec("elawList").stage == 1

@@ -7,6 +7,8 @@
 Needs LAWGO_OC (environment or ~/.lawlean/secrets.json). The key is never written or shown: responses and messages
 are scrubbed. What is collected and in which order: lawgo_catalog.py.
 
+Official English law names only (rows carry 법령명영문): --targets elawList
+
 Output: <workspace>/data/collection/lawgo-api/<dir>/... (one raw response per request; existing files are not asked
 again), _manifests/<target>.json (request dates, counts, failures), _manifests/run-<time>.json, _probe/.
 
@@ -54,6 +56,9 @@ FILE_HOST = "https://www.law.go.kr"
 EXTS = (".json", ".html", ".xml", ".pdf", ".hwp", ".hwpx", ".bin")
 KEY_REFUSED = re.compile("검증에 실패|인증")
 QUOTA = re.compile(r"한도|초과|일일.*(횟수|건수)|quota|too many", re.I)
+FILE_LINK = re.compile(r"(/(?:LSW/)?)flDownload\.do\?([^\"' <>]*)")
+LINK_NUMBER = re.compile(r"[?&](?:MST|ID)=(\d+)")
+TERM_NO_MATCH_GUARD = 100            # a term target whose first answers are all "no match" asks the wrong thing
 
 
 def find_workspace() -> Path:
@@ -185,22 +190,56 @@ def body_job(spec: Spec, ident: tuple) -> Job:
     return Job(spec, "-".join(safe(x) for x in ident), "lawService.do", params)
 
 
-def term_job(spec: Spec, name: str) -> Job:
-    return Job(spec, hashlib.sha1(name.encode("utf-8")).hexdigest()[:20], "lawService.do",
-               {"target": spec.target, "type": spec.fmt, "query": name})
+def term_job(spec: Spec, value: str) -> Job:
+    return Job(spec, hashlib.sha1(value.encode("utf-8")).hexdigest()[:20], "lawService.do",
+               {"target": spec.target, "type": spec.fmt, spec.id_param: value})
+
+
+def term_values(spec: Spec, rows: list[dict]) -> list[str]:
+    """What a term service is asked for, per list row: a name, the row's term ids, or the number in its link."""
+    out = []
+    for d in rows:
+        v = str(d.get(spec.id_fields[0], ""))
+        if spec.id_param == "MST":
+            m = LINK_NUMBER.search(v)
+            v = m[1] if m else ""
+        if v:
+            out.append(v)
+    return list(dict.fromkeys(out))
+
+
+def file_link(value: str) -> tuple[str, str] | None:
+    """(stem, URL) of an appendix link. The path and `gubun` are kept: ordinance files (gubun=ELIS) are numbered
+    apart from the others."""
+    m = FILE_LINK.search(value)
+    if not m:
+        return None
+    q = dict(urllib.parse.parse_qsl(m[2]))
+    seq, gubun = q.get("flSeq", ""), safe(q.get("gubun", ""))
+    if not seq.isdigit():
+        return None
+    query = (f"gubun={gubun}&" if gubun else "") + f"flSeq={seq}"
+    return (f"{gubun}-{seq}" if gubun else seq), f"{FILE_HOST}{m[1]}flDownload.do?{query}"
+
+
+def file_links(d: dict):
+    for k, v in d.items():
+        if "파일" in k:
+            for x in v if isinstance(v, list) else [v]:
+                found = file_link(str(x))
+                if found:
+                    yield found
 
 
 def law_job(spec: Spec, law: dict) -> Job:
     value = law["law_id"] if spec.id_param == "ID" else law["mst"]
     params = {"target": spec.target, "type": spec.fmt, **spec.params, spec.id_param: value}
-    service = "lawSearch.do" if spec.name in ("lsRlt", "lsJoHstInf") else "lawService.do"
-    if service == "lawSearch.do" and spec.name != "lsRlt":
-        params.update(display=str(PAGE), page="1")
+    service = "lawSearch.do" if spec.name == "lsRlt" else "lawService.do"
     return Job(spec, f"{law['uid']}-{law['mst']}", service, params)
 
 
 def file_jobs(spec: Spec, store: Store, catalog: dict[str, Spec]) -> list[Job]:
-    """One job per linked file (flSeq), those of delegated instruments first."""
+    """One job per linked file, those of delegated instruments first."""
     serials, _ = store.delegation()
     wanted = serials["admrul"] | serials["ordin"] | serials["school"]
     jobs: dict[str, tuple[int, Job]] = {}
@@ -212,14 +251,9 @@ def file_jobs(spec: Spec, store: Store, catalog: dict[str, Spec]) -> list[Job]:
                 continue
             for d in lawgo.dicts(doc):
                 first = 0 if str(d.get("관련행정규칙일련번호") or d.get("관련자치법규일련번호") or "") in wanted else 1
-                for k, v in d.items():
-                    if "링크" not in k or "파일" not in k:
-                        continue
-                    for link in v if isinstance(v, list) else [v]:
-                        m = re.search(r"flDownload\.do\?(?:[^\"']*&)?flSeq=(\d+)", str(link))
-                        if m and m[1] not in jobs:
-                            url = f"{FILE_HOST}/LSW/flDownload.do?flSeq={m[1]}"
-                            jobs[m[1]] = (first, Job(spec, m[1], url=url))
+                for stem, url in file_links(d):
+                    if stem not in jobs:
+                        jobs[stem] = (first, Job(spec, stem, url=url))
     return [j for _, j in sorted(jobs.values(), key=lambda x: x[0])]
 
 
@@ -245,13 +279,20 @@ def jobs_of(spec: Spec, store: Store, catalog: dict[str, Spec], today: dt.date |
             out.append(list_job(spec, "", {"regDt": day.strftime("%Y%m%d")}, stem=day.strftime("%Y%m%d")))
             day -= dt.timedelta(days=1)
         return out + cached_pages(spec, store, out)
+    if spec.kind == "months":
+        out, end = [], (today or dt.date.today()).replace(day=1) - dt.timedelta(days=1)
+        while end >= dt.date.fromisoformat(spec.since):
+            first = end.replace(day=1)
+            out.append(list_job(spec, "", {"fromRegDt": first.strftime("%Y%m%d"), "toRegDt": end.strftime("%Y%m%d")},
+                                stem=first.strftime("%Y%m")))
+            end = first - dt.timedelta(days=1)
+        return out + cached_pages(spec, store, out)
     source = catalog[spec.source]
     if spec.kind == "term":
-        return [term_job(spec, str(d[spec.id_fields[0]])) for d in store.rows(source.folder, spec.id_fields)]
+        return [term_job(spec, v) for v in term_values(spec, store.rows(source.folder, spec.id_fields))]
     if spec.kind == "body":
         return [body_job(spec, tuple(str(d.get(x, "")) for x in spec.id_fields))
-                for d in store.rows(source.folder, spec.id_fields)
-                if all(v in str(d.get(k, "")) for k, v in spec.where)]
+                for d in store.rows(source.folder, spec.id_fields)]
     serials, names = store.delegation()
     ids = []
     if not spec.name.endswith("ByName"):
@@ -274,13 +315,30 @@ def cached_pages(spec: Spec, store: Store, firsts: list[Job]) -> list[Job]:
     return out
 
 
+def total_of(doc) -> int:
+    """Rows of the whole list. The term knowledge-base lists call it 검색결과개수 instead of totalCnt."""
+    for key in ("totalCnt", "검색결과개수"):
+        for d in lawgo.dicts(doc):
+            if str(d.get(key, "")).isdigit():
+                return int(d[key])
+    return 0
+
+
+def page_size(doc) -> int:
+    """Rows of this page as answered: some services ignore `display` (lsAbrv answers with everything at once)."""
+    n = max((len(v) for d in lawgo.dicts(doc) for v in d.values()
+             if isinstance(v, list) and v and isinstance(v[0], dict)), default=0)
+    return n if n >= 20 else PAGE           # 20 is the API's default page size; fewer says nothing
+
+
 def later_pages(first: Job, text: str) -> list[Job]:
     try:
-        total = lawgo.total_count(json.loads(text))
-    except (ValueError, TypeError):
+        doc = json.loads(text)
+    except ValueError:
         return []
+    total, size = total_of(doc), page_size(doc)
     out = []
-    for page in range(2, (total + PAGE - 1) // PAGE + 1):
+    for page in range(2, (total + size - 1) // size + 1):
         params = {**first.params, "page": str(page)}
         out.append(Job(first.spec, f"{first.stem}-p{page}", first.service, params, page, variant=first.variant))
     return out
@@ -295,6 +353,8 @@ class Fail(RuntimeError):
 
 
 def dropped(stats: dict) -> bool:
+    if stats["saved"] >= TERM_NO_MATCH_GUARD and stats["nomatch"] == stats["saved"]:
+        return True
     return stats["row"] >= (TARGET_GUARD_ANSWERED if stats["saved"] or stats["cached"] else TARGET_GUARD)
 
 
@@ -332,7 +392,13 @@ def request(job: Job, key: str, get) -> tuple[bytes, str]:
         raise Fail("empty", "empty answer")
     if not isinstance(doc, dict):
         return body, ".json"
-    if set(doc) <= {"result", "msg", "Law"} and not lawgo.no_match(doc):
+    if lawgo.no_match(doc):
+        # an id taken from a list must have a body: do not cache "no match" for it, or a wrong parameter would
+        # fill the directory with nothing
+        if job.spec.kind == "body" or (job.spec.kind == "term" and job.spec.id_param == "trmSeqs"):
+            raise Fail("no-match", json.dumps(doc, ensure_ascii=False)[:200])
+    # a refusal holds only texts; the English law body is {"Law": {...}}
+    elif set(doc) <= {"result", "msg", "Law"} and not isinstance(doc.get("Law"), (dict, list)):
         msg = json.dumps(doc, ensure_ascii=False)[:200]
         raise Fail("quota" if QUOTA.search(msg) else "refused", msg)
     return body, ".json"
@@ -385,7 +451,7 @@ class Collector:
         self.ok = self.failed = 0
         self.row = 0                        # failures in a row
         self.cooldown = 0.0
-        self.stats = {s.name: {"total": 0, "cached": 0, "saved": 0, "failed": 0, "row": 0, "dropped": 0,
+        self.stats = {s.name: {"total": 0, "cached": 0, "saved": 0, "failed": 0, "row": 0, "dropped": 0, "nomatch": 0,
                                "first": "", "last": "", "failures": collections.deque(maxlen=200), "built": False}
                       for s in chosen}
         self.queued: set[tuple] = set()
@@ -437,7 +503,11 @@ class Collector:
         for spec in self.chosen:
             if spec.stage == stage:
                 self.log(f"stage {stage}: preparing {spec.name}")
-                self.add(jobs_of(spec, self.store, self.catalog))
+                jobs = jobs_of(spec, self.store, self.catalog)
+                if (not jobs and spec.kind in ("body", "term")
+                        and self.store.stems(self.catalog[spec.source].folder)):
+                    self.log(f"WARNING {spec.name}: no ids found in the answers of {spec.source}; check them")
+                self.add(jobs)
                 self.stats[spec.name]["built"] = True
 
     # ── workers
@@ -499,6 +569,11 @@ class Collector:
             self.store.stems(job.spec.folder).add(job.stem)
             stats["saved"] += 1
             stats["row"] = 0
+            if job.spec.kind == "term" and ext == ".json" and lawgo.no_match(json.loads(data)):
+                stats["nomatch"] += 1
+                if stats["nomatch"] == stats["saved"] == TERM_NO_MATCH_GUARD:
+                    self.log(f"WARNING {job.spec.name}: the first {TERM_NO_MATCH_GUARD} answers are all 'no match'; "
+                             "dropped for this run. Check the parameter, then delete its directory")
             self.row = 0
             self.ok += 1
             stats["last"] = now_iso()
@@ -772,15 +847,20 @@ def dry_run(store: Store, chosen: list[Spec], catalog: dict[str, Spec], workers:
             guess = True
             left = left or s.est
         if s.kind == "law" and not source_ready:
-            left = s.est
+            left, guess = max(0, s.est - len(store.stems(s.folder))), True
         elif guess:
             left = s.est
         rows.append((s.stage, s.name, left, guess))
     total = sum(r[2] for r in rows)
     for stage, name, left, guess in rows:
         print(f"{stage:>2}  {name:<24} {'~' if guess else ' '}{left:>9,}")
-    print(f"total about {total:,} requests; at 1.0 s per answer, {workers} workers, gap {gap:g}: "
-          f"about {total * (1.0 + gap) / workers / 3600:.0f} h. '~' are guesses, not measurements.")
+    low, high = (total * (s + gap) / workers / 3600 for s in (1.0, 2.0))
+    print(f"total about {total:,} requests; {workers} workers, gap {gap:g}, 1 to 2 s per answer (assumed): "
+          f"about {low:.0f} to {high:.0f} h. '~' are guesses, not measurements.")
+    done = 0
+    for stage in sorted({r[0] for r in rows}):
+        done += sum(r[2] for r in rows if r[0] == stage)
+        print(f"  through stage {stage:>2}: {done:>10,} requests, about {done * (1.0 + gap) / workers / 3600:.1f} h")
     return rows
 
 
@@ -800,7 +880,14 @@ def probe(store: Store, chosen: list[Spec], catalog: dict[str, Spec], key: str, 
     def run_one(spec: Spec, job: Job) -> None:
         res = {"target": spec.name, "api_target": spec.target, "result": "ok", "detail": ""}
         try:
-            data, ext = request(job, key, get)
+            for attempt in range(3):
+                try:
+                    data, ext = request(job, key, get)
+                    break
+                except Fail as e:
+                    if not e.transient or attempt == 2:
+                        raise
+                    time.sleep(gap * 10)
             write_bytes(store.root / "_probe" / f"{spec.name}{ext}", data)
             res["detail"] = f"{len(data):,} bytes"
             if ext == ".json":
@@ -808,19 +895,16 @@ def probe(store: Store, chosen: list[Spec], catalog: dict[str, Spec], key: str, 
                 if spec.kind == "list":
                     rows = [d for d in lawgo.dicts(doc) if spec.id_fields and d.get(spec.id_fields[0])]
                     seen_rows[spec.name] = rows
-                    res["detail"] += f", total {lawgo.total_count(doc):,}"
+                    res["detail"] += f", total {total_of(doc):,}"
                     if spec.id_fields:
                         res["detail"] += f", rows with {spec.id_fields[0]}: {len(rows)}"
                         if not rows:
                             res["result"] = "CHECK"
                     for d in lawgo.dicts(doc):
-                        for k, v in d.items():
-                            m = re.search(r"flDownload\.do\?[^\"']*flSeq=(\d+)", str(v)) if "파일" in k else None
-                            if m:
-                                links.append(Job(catalog["files"], m[1],
-                                                 url=f"{FILE_HOST}/LSW/flDownload.do?flSeq={m[1]}"))
+                        links.extend(Job(catalog["files"], stem, url=url) for stem, url in file_links(d))
                 elif lawgo.no_match(doc):
-                    res["result"] = "no-match"
+                    # the sample came from a list, so a term service should know it
+                    res["result"] = "CHECK" if spec.kind == "term" else "no-match"
         except Fail as e:
             res["result"], res["detail"] = e.cause.upper(), str(e)[:160]
         if spec.kind == "list":
@@ -836,6 +920,8 @@ def probe(store: Store, chosen: list[Spec], catalog: dict[str, Spec], key: str, 
             continue
         if spec.kind == "days":
             job = jobs_of(spec, store, catalog, dt.date.today() - dt.timedelta(days=2))[0]
+        elif spec.kind == "months":
+            job = jobs_of(spec, store, catalog)[0]
         elif spec.kind == "law":
             if not laws:
                 for d in sample_rows(catalog["lawList"]):
@@ -850,7 +936,8 @@ def probe(store: Store, chosen: list[Spec], catalog: dict[str, Spec], key: str, 
         else:
             rows = sample_rows(catalog[spec.source])
             if rows and spec.kind == "term":
-                job = term_job(spec, str(rows[0][spec.id_fields[0]]))
+                values = term_values(spec, rows)
+                job = term_job(spec, values[0]) if values else None
             elif rows:
                 job = body_job(spec, tuple(str(rows[0].get(x, "")) for x in spec.id_fields))
         if job is None:
