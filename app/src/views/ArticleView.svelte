@@ -8,6 +8,7 @@
   import { lawHref, unitHref } from "../lib/router.svelte";
   import Tree from "../lib/Tree.svelte";
   import UnitText from "../lib/UnitText.svelte";
+  import GrammarPanel from "./GrammarPanel.svelte";
   import LeanPanel from "./LeanPanel.svelte";
   import NormsPanel from "./NormsPanel.svelte";
   import RefsPanel from "./RefsPanel.svelte";
@@ -17,7 +18,7 @@
   const law = $derived(lawOf(uid));
   const data = $derived(Promise.all([source.lawTree(law), source.article(uid), source.listLaws(), source.norms(uid)]));
 
-  const TABS = [["refs", "References"], ["norms", "Norms"], ["lean", "Lean"]] as const;
+  const TABS = [["refs", "References"], ["grammar", "Sentence"], ["norms", "Norms"], ["lean", "Lean"]] as const;
   let tab: (typeof TABS)[number][0] = $state("refs");
   let variant: LeanVariant = $state("pure");
   let showTerms = $state(false);
@@ -69,6 +70,8 @@
           </div>
           {#if tab === "refs"}
             <RefsPanel {article} {laws} />
+          {:else if tab === "grammar"}
+            <GrammarPanel {source} article={top} {record} {activeSlot} onslot={pick} />
           {:else if tab === "norms"}
             <NormsPanel {record} {activeSlot} onslot={pick} onlean={(slot) => { pick(slot); tab = "lean"; }} />
           {:else}

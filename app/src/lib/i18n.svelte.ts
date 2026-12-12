@@ -1,6 +1,15 @@
 // UI strings: English is the source, Korean is optional. Statute text is never translated.
 const ko: Record<string, string> = {
   "Laws": "법령",
+  "Sentence": "문장 구조",
+  "Grammatical analysis from particles. Candidates, not legal roles.": "조사를 기준으로 한 문법 분석입니다. 법적 역할이 아니라 후보입니다.",
+  "verb": "서술어",
+  "modality": "양태",
+  "In the sentence": "문장 속 단어",
+  "Norm field": "규범 항목",
+  "not written in this unit": "이 단위에 없는 말",
+  "No clause data for this article.": "이 조문의 절 분석 자료가 없습니다.",
+  "Clause data is not available here.": "여기서는 절 분석 자료를 볼 수 없습니다.",
   "Statistics": "통계",
   "Contains phrases (comma separated)": "포함 어구 (쉼표로 구분)",
   "Excludes phrases": "제외 어구",

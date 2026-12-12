@@ -1,0 +1,77 @@
+<script lang="ts">
+  import type { ArticleNorms, LoadProgress, UnitNode } from "../data/contract";
+  import { candidates, clauseQuery, movements, pieces, slice, toClauses } from "../data/grammar";
+  import type { Source } from "../data/source";
+  import { unitLabel } from "../data/uid";
+  import { t } from "../lib/i18n.svelte";
+  import LoadBar from "../lib/LoadBar.svelte";
+
+  interface Props {
+    source: Source;
+    article: UnitNode;
+    record: ArticleNorms | null;
+    activeSlot: string | null;
+    onslot: (slot: string) => void;
+  }
+  let { source, article, record, activeSlot, onslot }: Props = $props();
+
+  let progress: LoadProgress | null = $state(null);
+  const flatten = (u: UnitNode): UnitNode[] => [u, ...u.children.flatMap(flatten)];
+  const data = $derived(source.stats(clauseQuery(article.uid), (p) => (progress = p)).then(toClauses));
+  const FIELD = { subject: "subject", cond: "condition", act: "act", exempt: "exemption", alt: "alternative", obj: "object", tgt: "target" };
+</script>
+
+<p class="muted small">{t("Grammatical analysis from particles. Candidates, not legal roles.")}</p>
+{#await data}
+  <LoadBar {progress} />
+{:then clauses}
+  {#each flatten(article).filter((u) => clauses.some((c) => c.uid === u.uid)) as unit (unit.uid)}
+    <h3>{unitLabel(unit.uid)}</h3>
+    {#each clauses.filter((c) => c.uid === unit.uid) as clause (clause.clause)}
+      {@const found = candidates(unit.text, clause)}
+      {@const moved = movements(unit.text, clause, record)}
+      <article data-testid="clause">
+        <p class="sentence">
+          {#each pieces(unit.text, clause, found) as piece, i (i)}
+            {#if piece.role}<span class="role {piece.role}">{piece.text}<sup>{t(piece.role)}</sup></span>{:else}{piece.text}{/if}
+          {/each}
+        </p>
+        <p class="small">
+          {#each found as c (c.role + c.start)}<span class="badge">{c.text} + {c.particle || "?"} → {t(c.role)}</span> {/each}
+          {#if clause.verb}<span class="badge">{t("verb")}: {clause.verb}</span>{/if}
+          {#if clause.modality}<span class="badge">{t("modality")}: {clause.modality}</span>{/if}
+        </p>
+        {#if moved.length}
+          <table class="moves">
+            <thead><tr><th>{t("In the sentence")}</th><th>{t("Norm field")}</th></tr></thead>
+            <tbody>
+              {#each moved as m (m.normId + m.field + m.word)}
+                <tr class:active={activeSlot === m.slot}>
+                  <td>
+                    {#if m.at === null}<span class="muted">{m.word} ({t("not written in this unit")})</span>
+                    {:else}{m.word} <span class="muted small">@{m.at}{slice(unit.text, m.at, m.at + [...m.word].length) === m.word ? "" : " ~"}</span>{/if}
+                  </td>
+                  <td><button aria-pressed={activeSlot === m.slot} onclick={() => onslot(m.slot)}>{m.slot}</button> {t(FIELD[m.field])}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        {/if}
+      </article>
+    {/each}
+  {:else}
+    <p class="muted">{t("No clause data for this article.")}</p>
+  {/each}
+{:catch error}
+  <p class="muted" role="alert">{t("Clause data is not available here.")} <span class="small">{error.message}</span></p>
+{/await}
+
+<style>
+  article { border-left: 2px solid var(--border); padding-left: var(--sp-2); margin: var(--sp-2) 0; }
+  .sentence { word-break: keep-all; overflow-wrap: anywhere; line-height: 2.2; margin: 0; }
+  .role { border-bottom: 2px solid var(--accent); }
+  .role.object { border-bottom-style: dashed; border-color: var(--deleg); }
+  .role.target { border-bottom-style: dotted; border-color: var(--warn); }
+  sup { color: var(--muted); margin-left: 1px; }
+  tr.active td { background: var(--mark); }
+</style>
