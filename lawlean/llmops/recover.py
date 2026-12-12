@@ -8,7 +8,8 @@ round before, in plan order (later rounds). The plan is rebuilt with 13_sym_run.
 submitted one (an article more or less shifts every later index), so the list of a round is aligned to the plan:
 it is a subsequence of it, hence plan position - index never decreases. The article ids inside the answers
 (vocab/sanctions/deemings "src" and "id") give the anchors: the longest non-decreasing chain of offsets. An id of
-a cited article does not fit the chain, so the position decides, not the id.
+a cited article does not fit the chain. The rebuilt plan can also differ by local reordering, so the article found by
+position is checked against the answer's norm slots (13's validator requires them to be exactly the article's).
 """
 from __future__ import annotations
 
@@ -336,10 +337,12 @@ def anchors(items: list[Item], pos: dict) -> dict[int, int]:
     return out
 
 
-def align(items: list[Item], cand: list, run: str, slot_count) -> None:
+def align(items: list[Item], cand: list, run: str, slots_of) -> None:
     """Assign an article to every item of one submitted list (all its batches). cand = the plan keys; custom_id
     indexes point into a subsequence of them. An item between anchors with different offsets stays unmapped
-    unless exactly one article it names lies in between."""
+    unless exactly one article it names lies in between. Then the slots: if the article at the position does not
+    have the answer's norm slots and exactly one named article does, that one is taken; if both have them and the
+    answer does not name the position's article, the item stays unmapped. slots_of(key) → the article's slot ids."""
     pos = {k: i for i, k in enumerate(cand)}
     anc = anchors(items, pos)
     at = sorted(anc)
@@ -363,13 +366,21 @@ def align(items: list[Item], cand: list, run: str, slot_count) -> None:
                     it.key, it.how = named[0], "evidence"
         if not it.key:
             continue
+        norms = it.parsed.get("norms") if it.parsed is not None else None
+        got = [n.get("slot") for n in norms if isinstance(n, dict)] if isinstance(norms, list) else []
+        if it.parsed is not None:
+            fits = [k for k in full if k in pos and k != it.key and slots_of(k) == got]
+            if slots_of(it.key) != got:
+                if len(fits) == 1:
+                    it.key, it.how = fits[0], "evidence"
+            elif fits and check_evidence(it.key, it.parsed) == "conflict":
+                it.mismatch = f"index says {it.key}, answer names {', '.join(full)}; both have these slots"
+                it.key, it.how = "", "unmapped"
+                continue
         if check_evidence(it.key, it.parsed) == "conflict":
             it.mismatch = f"index says {it.key}, answer names {', '.join(full) or ', '.join(sorted(short))}"
-        elif it.how == "index" and it.parsed is not None:
-            norms = it.parsed.get("norms")
-            got = len([n for n in norms if isinstance(n, dict)]) if isinstance(norms, list) else 0
-            if got != slot_count(it.key):
-                it.mismatch = f"slots: answer {got}, article {slot_count(it.key)}"
+        elif it.how == "index" and it.parsed is not None and slots_of(it.key) != got:
+            it.mismatch = f"slots: answer {len(got)}, article {len(slots_of(it.key))}"
 
 
 def submitted_lists(batches: list[list[Item]]) -> list[list[Item]]:
@@ -476,7 +487,7 @@ def assign(batches: dict[str, list[Item]], configs: list[Config], plans: dict, m
         r = make_replay(c.name)
         groups = submitted_lists(mine.get(c.name, []))
         for g in groups:
-            align(g, lists[c.name], c.name, lambda k: len(r.slots(k)))
+            align(g, lists[c.name], c.name, lambda k: [s["slot"] for s in r.slots(k)])
         done = [it for g in groups for it in g]
         last = max((it.rnd for it in done if not it.key), default=0)
         if not last or len(done) > REPLAY_MAX:
