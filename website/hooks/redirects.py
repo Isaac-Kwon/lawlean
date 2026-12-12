@@ -1,18 +1,19 @@
-"""Write redirect stubs for docs pages that moved from / to /docs/ (2026-12-10).
+"""Write redirect stubs for URLs whose page is no longer here.
 
-Old links such as /lawlean/pipeline/graph/ and /lawlean/ko/lean/ keep working.
-The analysis page moved to the lawlean-website repository; /analysis/ points there.
+Explanatory pages (methodology, pipeline, Lean design, viewer, roadmap) and the analysis page live on
+https://lawlean.isaack.dev/. Two older layouts must keep working: pages under /docs/, and, before 2026-12-10,
+the same pages directly under the site root.
 """
 import os
 
-OLD = [
-    "getting-started", "methodology", "ids", "viewer", "roadmap",
+WEBSITE = "https://lawlean.isaack.dev/"
+MOVED = [
+    "methodology", "viewer", "roadmap",
     "pipeline", "pipeline/enumerate", "pipeline/graph", "pipeline/analyses",
     "pipeline/llm", "pipeline/lean-check", "pipeline/corpora", "pipeline/bench",
-    "lean", "lean/example", "lean/open-texture", "lean/legal",
+    "lean", "lean/example", "lean/open-texture", "lean/legal", "lean/checks",
 ]
-
-WEBSITE = "https://lawlean.isaack.dev/"
+KEPT = ["getting-started", "ids"]  # still here under docs/
 
 STUB = """<!doctype html><html><head><meta charset="utf-8"><title>Moved</title>
 <link rel="canonical" href="{to}"><meta name="robots" content="noindex">
@@ -22,19 +23,23 @@ STUB = """<!doctype html><html><head><meta charset="utf-8"><title>Moved</title>
 """
 
 
-def write_stub(path, to):
-    if os.path.exists(path):
+def write_stub(site, path, to):
+    target = os.path.join(site, path, "index.html")
+    if os.path.exists(target):
         return
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    with open(target, "w", encoding="utf-8") as f:
         f.write(STUB.format(to=to))
 
 
 def on_post_build(config, **kwargs):
     site = config["site_dir"]
     for prefix in ("", "ko/"):
-        for old in OLD:
-            depth = (prefix + old).count("/") + 1
-            to = "../" * depth + prefix + "docs/" + old + "/"
-            write_stub(os.path.join(site, prefix, old, "index.html"), to)
-        write_stub(os.path.join(site, prefix, "analysis", "index.html"), WEBSITE + prefix + "analysis/")
+        for page in MOVED:
+            to = WEBSITE + prefix + "docs/" + page + "/"
+            write_stub(site, prefix + page, to)
+            write_stub(site, prefix + "docs/" + page, to)
+        for page in KEPT:
+            up = "../" * ((prefix + page).count("/") + 1)
+            write_stub(site, prefix + page, up + prefix + "docs/" + page + "/")
+        write_stub(site, prefix + "analysis", WEBSITE + prefix + "analysis/")

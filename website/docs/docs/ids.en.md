@@ -30,11 +30,11 @@ legalize-kr frontmatter carries both `법령ID` (law ID) and `법령MST` (master
 - The **MST** changes with every amendment → used only to mark the edition (version).
 
 !!! warning "Full revisions"
-    A full revision (전부개정) that renumbers articles can make the same ID point at different content. Every formalization therefore records the `법령MST` too. Whether to cover the full amendment history (git commits) is *[decision needed]*.
+    A full revision (전부개정) that renumbers articles can make the same ID point at different content. Every formalization therefore records the `법령MST` too.
 
 ## Prefixes for other corpora
 
-Administrative rules, local ordinances and case law keep `L…` as is and add prefixes. → [Other corpora](pipeline/corpora.md)
+Administrative rules, local ordinances and case law keep `L…` as is and add prefixes. → [Other corpora](https://lawlean.isaack.dev/docs/pipeline/corpora/)
 
 | Prefix | Corpus | Example |
 |---|---|---|
@@ -56,3 +56,7 @@ def A15.P1 : Norm := { src := "L011357.A15.P1", ... }
 ```
 
 Defined terms and primitives keep their Korean wording, wrapped in `«»` (`«개인정보처리자»`, "personal information controller"), because Lean 4 does not accept Hangul as identifier characters.
+
+## Order
+
+Unit ids sort by document id, then segment by segment (`A P I S H Y`), number, branch number: `A2 < A2_1 < A3 < A10`. A unit comes before its descendants ([export format](protocols/export.md)).

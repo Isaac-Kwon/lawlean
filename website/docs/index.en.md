@@ -1,13 +1,15 @@
 ---
 title: Lawlean
-description: "Framework documentation of Lawlean: formalizing Korean statutes in Lean 4."
+description: "Usage and protocols of the Lawlean tools."
 hide: [navigation, toc]
 ---
 
-# Lawlean framework documentation
+# Lawlean documentation
 
-This site documents how Lawlean works: the pipeline, the ID scheme and the Lean design.
+How to run the Lawlean tools, and the formats they speak.
 
-- [Read the documentation](docs/index.md)
-- [Project website](https://lawlean.isaack.dev/): introduction and corpus analysis
+- [Install and quickstart](docs/getting-started.md)
+- [Usage](docs/index.md): command line, daemon, terminal UI, desktop app, pipeline stages
+- [Protocols](docs/protocols/index.md): run manifest, dataset layout, export format, daemon API, viewer DataSource, IDs
+- [Project website](https://lawlean.isaack.dev/): what the project is, method, Lean design, analysis, roadmap
 - [Source code](https://github.com/Isaac-Kwon/lawlean)

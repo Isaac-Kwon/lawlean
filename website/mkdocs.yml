@@ -1,10 +1,13 @@
 site_name: Lawlean
-site_description: Methodology and tools for formalizing Korean statutes in Lean 4
+site_description: Usage and protocols of the Lawlean tools
 site_url: !ENV [SITE_URL, "https://isaack.dev/lawlean/"]
 repo_url: https://github.com/Isaac-Kwon/lawlean
 repo_name: Isaac-Kwon/lawlean
 edit_uri: edit/main/website/docs/
 docs_dir: docs
+# moved to lawlean.isaack.dev; the files only keep links inside the repository valid
+exclude_docs: |
+  docs/lean/
 copyright: Lawlean · source data legalize-kr
 
 theme:
@@ -35,6 +38,7 @@ theme:
     - toc.follow
 
 hooks:
+  - hooks/include.py
   - hooks/redirects.py
 
 extra_css:
@@ -53,28 +57,24 @@ plugins:
         - locale: ko
           name: 한국어
           build: true
-          site_description: 한국 법령을 Lean 4 로 형식화하는 방법론과 도구
+          site_description: Lawlean 도구의 사용법과 프로토콜
           nav_translations:
             Home: 홈
-            Docs: 문서
-            Getting started: 시작하기
-            Methodology: 방법론
-            Pipeline: 파이프라인
-            1. Enumeration: 1. 열거
-            2. Reference graph: 2. 관계도
-            3. Consistency analyses: 3. 정합성 분석
-            4. LLM tasks: 4. LLM 작업
-            5. Lean compilation: 5. Lean 컴파일
+            Usage: 사용법
+            Install and quickstart: 설치와 빠른 시작
+            Command line: 명령줄
+            Daemon and jobs: 데몬과 작업
+            Terminal UI: 터미널 UI
+            Desktop app: 데스크톱 앱
+            Pipeline stages: 파이프라인 단계
+            Protocols: 프로토콜
+            Run manifest and stages: 실행 manifest 와 단계
+            Dataset layout: 데이터 디렉터리
+            Export format: 내보내기 형식
+            Daemon API: 데몬 API
+            Viewer DataSource: 뷰어 DataSource
             ID scheme: ID 체계
-            Lean design: Lean 설계
-            Example — Personal Information Protection Act: 예시 — 개인정보 보호법
-            Roadmap: 로드맵
-            Other corpora: 확장 코퍼스
-            LLM speed & accuracy: LLM 속도와 정확도
-            Open texture & case law: 불확정 개념과 판례
-            Viewer: 뷰어
-            Law-specific problems: 법령이라서 생기는 문제
-            Defect checks & concept closure: 결함 검사와 개념 연쇄
+            Project website: 프로젝트 웹사이트
 
 markdown_extensions:
   - admonition
@@ -91,10 +91,6 @@ markdown_extensions:
   - pymdownx.inlinehilite
   - pymdownx.tabbed:
       alternate_style: true
-  - pymdownx.snippets:
-      # mkdocs 는 website/ 에서 실행한다. ".." = 저장소 루트 → 코드 파일을 그대로 끌어와 문서와 코드가 어긋나지 않게 한다.
-      base_path: [".."]
-      check_paths: true
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid
@@ -103,25 +99,20 @@ markdown_extensions:
 
 nav:
   - Home: index.md
-  - Docs:
+  - Usage:
       - docs/index.md
-      - Getting started: docs/getting-started.md
-      - Methodology: docs/methodology.md
-      - Pipeline:
-          - docs/pipeline/index.md
-          - 1. Enumeration: docs/pipeline/enumerate.md
-          - 2. Reference graph: docs/pipeline/graph.md
-          - 3. Consistency analyses: docs/pipeline/analyses.md
-          - 4. LLM tasks: docs/pipeline/llm.md
-          - 5. Lean compilation: docs/pipeline/lean-check.md
-          - Other corpora: docs/pipeline/corpora.md
-          - LLM speed & accuracy: docs/pipeline/bench.md
+      - Install and quickstart: docs/getting-started.md
+      - Command line: docs/cli.md
+      - Daemon and jobs: docs/daemon.md
+      - Terminal UI: docs/tui.md
+      - Desktop app: docs/gui.md
+      - Pipeline stages: docs/stages.md
+  - Protocols:
+      - docs/protocols/index.md
+      - Run manifest and stages: docs/protocols/run.md
+      - Dataset layout: docs/protocols/dataset.md
+      - Export format: docs/protocols/export.md
+      - Daemon API: docs/protocols/daemon-api.md
+      - Viewer DataSource: docs/protocols/datasource.md
       - ID scheme: docs/ids.md
-      - Lean design:
-          - docs/lean/index.md
-          - Example — Personal Information Protection Act: docs/lean/example.md
-          - Open texture & case law: docs/lean/open-texture.md
-          - Law-specific problems: docs/lean/legal.md
-          - Defect checks & concept closure: docs/lean/checks.md
-      - Viewer: docs/viewer.md
-      - Roadmap: docs/roadmap.md
+  - Project website: https://lawlean.isaack.dev/
