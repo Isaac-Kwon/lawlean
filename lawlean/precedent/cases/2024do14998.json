@@ -1,0 +1,63 @@
+{
+  "id": "2024do14998",
+  "court": "대법원",
+  "case_no": "2024도14998",
+  "decided": "2026-02-26",
+  "source_url": "https://www.law.go.kr/LSW/precInfoP.do?precSeq=618195",
+  "retrieved": "2026-12-12",
+  "law": {
+    "uid": "L011357",
+    "name": "개인정보 보호법",
+    "version_applied_before": "2020-02-04"
+  },
+  "authority": "SUPREME",
+  "articles": [
+    "L011357.A2.I5",
+    "L011357.A18.P1",
+    "L011357.A71"
+  ],
+  "outcome": {
+    "en": "Reversed and remanded: controller status had not been examined enough.",
+    "ko": "개인정보처리자 해당 여부를 충분히 심리하지 않았다는 이유로 파기환송."
+  },
+  "quotes": [
+    {
+      "section": "판시사항",
+      "text": "[1] 어떤 주체가 업무를 목적으로 개인정보파일을 운용하기 위하여 개인정보를 수집, 보유, 이용하는 등 개인정보처리에 해당하는 행위를 실제로 하였다는 사정만으로 당연히 구 개인정보 보호법 제18조 제1항의 수범자인 ‘개인정보처리자’에 해당하는지 여부(소극) / 구 개인정보 보호법상 ‘개인정보처리자’에 해당하는지 판단하는 기준 및 이때 고려하여야 할 사항"
+    },
+    {
+      "section": "판결요지",
+      "text": "따라서 어떤 주체가 업무를 목적으로 개인정보파일을 운용하기 위하여 개인정보를 수집, 보유, 이용하는 등 개인정보처리에 해당하는 행위를 실제로 하였다는 사정만으로 그가 당연히 개인정보처리자에 해당하는 것은 아니다."
+    },
+    {
+      "section": "판결요지",
+      "text": "누가 개인정보처리자인지는 개인정보처리의 목적, 내용, 방법, 절차 등 개인정보처리에 관한 사항을 종국적으로 결정하는 권한이 누구에게 있는지에 따라 판단하여야 한다."
+    }
+  ],
+  "holdings": [
+    {
+      "id": "J2024do14998.H1",
+      "rule_type": "notSufficient",
+      "reading": {
+        "en": "Collecting, keeping or using personal information for work does not by itself make someone a controller.",
+        "ko": "업무를 목적으로 개인정보를 수집·보유·이용했다는 사정만으로 당연히 개인정보처리자가 되는 것은 아니다."
+      },
+      "lean": [
+        "J2024do14998.H1",
+        "J2024do14998.processing_not_enough"
+      ]
+    },
+    {
+      "id": "J2024do14998.H2",
+      "rule_type": "necessary",
+      "reading": {
+        "en": "Controller status depends on who has the final say over the processing. Modelled as a necessary condition, which is stronger than a factor test.",
+        "ko": "처리에 관한 종국적 결정 권한이 누구에게 있는지로 판단한다. 여기서는 필요조건으로 모형화했으며, 종합 고려 기준보다 강한 읽기이다."
+      },
+      "lean": [
+        "J2024do14998.H2",
+        "J2024do14998.no_authority_no_violation"
+      ]
+    }
+  ]
+}
