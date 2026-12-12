@@ -539,6 +539,7 @@ def _rounds(a, od, client, bs, save, submit, order, info, prep, make_user, judge
             key, attempt = it["key"], it["attempt"]
             law, g = info[key]
             parsed, meta, err = got.get(cid, (None, {}, "missing"))
+            spent += meta.get("cost") or 0.0       # every result of the round, also those judged before a restart
             last = attempt >= a.retries
             old = seen.get(bc[key]) or (seen.get(f"0:legacy:{key}") if cur["round"] == 0 and attempt == 0 else None)
             if old is not None and "요청 실패" not in " ".join(old.get("errors") or []):
@@ -550,7 +551,6 @@ def _rounds(a, od, client, bs, save, submit, order, info, prep, make_user, judge
                 continue
             runlog.set_context(law=law, group=g, task="sym")
             runlog.record(meta, parsed is not None, attempt + 1, err)
-            spent += meta.get("cost") or 0.0
             if parsed is not None:
                 groups.setdefault(group_of(law), []).append((key, law, g, attempt, parsed, meta, last))
             elif err.startswith(("errored", "expired", "canceled", "missing")):

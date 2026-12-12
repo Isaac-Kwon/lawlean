@@ -65,6 +65,17 @@ class Paid(FakeClaude):
                 "usage": {"input_tokens": 1_000_000, "output_tokens": 1000}}}}, self.model)
 
 
+def test_recollecting_a_round_keeps_its_cost(sym):
+    sym(Paid())
+    bs = state(sym.rd)
+    full = bs["spent_usd"]
+    assert full > 0
+    bs["rounds"][-1]["collected"], bs["spent_usd"] = False, 0     # stopped after the rows, before the round was closed
+    (sym.rd / "batch_state.json").write_text(json.dumps(bs), encoding="utf-8")
+    sym(Paid())
+    assert state(sym.rd)["spent_usd"] == pytest.approx(full)
+
+
 class SlowUpload(Paid):
     def submit(self, requests):
         threading.Event().wait(0.3)         # the next chunk is checked while this one is still uploading
