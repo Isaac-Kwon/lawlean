@@ -413,7 +413,7 @@ def _reclaim(stage: stages.Stage, run_dir: Path, work: Path) -> None:
                 continue
             if stage.keeps_work and not (work / name).exists():
                 (work / name).parent.mkdir(parents=True, exist_ok=True)
-                os.replace(moved, work / name)
+                runs.replace(moved, work / name)
             elif moved.is_dir():
                 shutil.rmtree(moved)
             else:
@@ -433,7 +433,7 @@ def _collect(stage: stages.Stage, run: runs.Run, work: Path) -> list[str]:
                 continue
             dest = _dest(name)
             (run.dir / dest).parent.mkdir(parents=True, exist_ok=True)
-            os.replace(src, run.dir / dest)
+            runs.replace(src, run.dir / dest)
             outputs.append(runs.describe(run.dir / dest, dest, o.artifact))
     run.m["outputs"] = outputs
     return missing
