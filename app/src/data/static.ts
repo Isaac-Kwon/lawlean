@@ -287,7 +287,14 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
 export class StaticSource extends ExportReader implements StaticDataSource {
   readonly kind = "static";
   readonly canRun = false;
-  stats(_query: StatsQuery, _onProgress?: (p: LoadProgress) => void): Promise<StatsResult> {
-    return Promise.reject(new DataSourceError("unsupported", "statistics are not available in this build"));
+  private engine: Promise<typeof import("./duckdb")> | null = null;
+
+  async stats(query: StatsQuery, onProgress?: (p: LoadProgress) => void): Promise<StatsResult> {
+    // The query engine and its data are large, so they are loaded only when statistics are asked for.
+    // In the desktop build the daemon answers queries and the engine is left out.
+    if (typeof __NO_WASM__ === "boolean" && __NO_WASM__) throw new DataSourceError("unsupported", "statistics come from the daemon in this build");
+    if (typeof Worker === "undefined") throw new DataSourceError("unsupported", "statistics need a browser with workers");
+    this.engine ??= import("./duckdb");
+    return (await this.engine).runQuery(this.baseUrl, query, onProgress);
   }
 }
