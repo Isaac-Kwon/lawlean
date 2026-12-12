@@ -1,13 +1,12 @@
 {% extends "base.html" %}
 
-{#- Open Graph / Twitter card meta. Images: assets/og-{en,ko}.png, assets/og-analysis-{en,ko}.png (made by /mnt/project-files/lawlean/website-gen/og.js). Absolute URLs come from site_url (SITE_URL env on Vercel). -#}
+{#- Open Graph / Twitter card meta. Images: assets/og-{en,ko}.png. Absolute URLs come from site_url (SITE_URL env on Vercel). -#}
 {% block extrahead %}
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   {%- set lang = config.theme.language or "en" -%}
   {%- set root = config.site_url or "https://isaack.dev/lawlean/" -%}
-  {%- set is_analysis = page and page.file and page.file.src_uri.startswith("analysis.") -%}
-  {%- set image = root ~ "assets/og-" ~ ("analysis-" if is_analysis else "") ~ ("ko" if lang == "ko" else "en") ~ ".png" -%}
+  {%- set image = root ~ "assets/og-" ~ ("ko" if lang == "ko" else "en") ~ ".png" -%}
   {%- if page and page.meta and page.meta.og_title -%}
     {%- set og_title = page.meta.og_title -%}
   {%- elif page and (page.is_homepage or page.file.src_uri.startswith("index.")) -%}
