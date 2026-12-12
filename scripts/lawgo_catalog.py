@@ -2,7 +2,7 @@
 
 Field and parameter names follow the public guide pages and were checked against a --probe of every target
 (2026-12-12). Not verified by an answer yet (probe again): eflawPendingList, lsJoHstInf by month, lstrm by
-trmSeqs, lstrmRlt by MST, lstrmRltJo with a knowledge-base term, oneview bodies as XML. est values are request
+trmSeqs, lstrmRlt by MST, lstrmRltJo with a knowledge-base term. est values are request
 counts derived from the totals of that probe where a list reports one; the others are guesses.
 Not collected: case law (판례, 헌재결정례: excluded), mobile variants (same data as HTML), custom (맞춤형) lists (filtered
 views of the same data), article-only lookups (eflawjosub, lawjosub, per-article lsJoHstInf and joRltLstrm: subsets or
@@ -141,7 +141,6 @@ def specs() -> list[Spec]:
     _pair(s, "admrulOldAndNew", 6, "admrulOldAndNew", "신구법일련번호", 244, 24390)
     _pair(s, "trty", 6, "trty", "조약일련번호", 37, 3619)
     s += [_list("oneviewList", 6, "oneview", "법령일련번호", 2),
-          _body("oneview", 7, "oneview", "oneviewList", "법령일련번호", 190, "MST", fmt="XML"),
           _list("lstrmAI", 6, "lstrmAI", "법령용어명", 1464),
           _list("dlytrmList", 6, "dlytrm", "일상용어명", 2228)]
     # ── stage 9: interpretations (court cases, committee decisions and administrative appeals are excluded: owner)
