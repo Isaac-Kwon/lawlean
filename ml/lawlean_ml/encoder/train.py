@@ -33,7 +33,8 @@ def load_encoder(path: Path):
         def __init__(self):
             super().__init__()
             self.encoder = AutoModel.from_pretrained(path, local_files_only=True, trust_remote_code=False,
-                                                     use_safetensors=True, dtype=torch.float32)
+                                                     use_safetensors=True, dtype=torch.float32,
+                                                     use_kernels=False)      # Hub kernels are remote code
             size = self.encoder.config.hidden_size
             self.drop = nn.Dropout(0.1)
             self.category = nn.Linear(size, len(labels.CATEGORIES))
@@ -52,17 +53,29 @@ def encode(tok, rows, max_len):
     return tok([r["text"] for r in rows], truncation=True, max_length=max_len)["input_ids"]
 
 
-def batches(ids, size, rng=None):
+def cut(order, ids, size, budget):
+    """Cut an ordered index list into batches of at most `size` rows and `budget` padded tokens."""
+    out, cur, width = [], [], 0
+    for i in order:
+        w = max(width, len(ids[i]))
+        if cur and (len(cur) == size or w * (len(cur) + 1) > budget):
+            out.append(cur)
+            cur, w = [], len(ids[i])
+        cur.append(i)
+        width = w
+    return out + [cur] if cur else out
+
+
+def batches(ids, size, budget, rng=None):
     """Index batches grouped by length (less padding); shuffled when rng is given."""
-    order = sorted(range(len(ids)), key=lambda i: len(ids[i]))
+    length = lambda i: len(ids[i])
     if rng is None:
-        return [order[i:i + size] for i in range(0, len(order), size)]
+        return cut(sorted(range(len(ids)), key=length), ids, size, budget)
+    order = list(range(len(ids)))
     rng.shuffle(order)
-    pool = size * 50
     out = []
-    for i in range(0, len(order), pool):
-        chunk = sorted(order[i:i + pool], key=lambda j: len(ids[j]))
-        out += [chunk[k:k + size] for k in range(0, len(chunk), size)]
+    for i in range(0, len(order), size * 50):
+        out += cut(sorted(order[i:i + size * 50], key=length), ids, size, budget)
     rng.shuffle(out)
     return out
 
@@ -84,12 +97,12 @@ def autocast(device):
     return torch.autocast(device_type=device, dtype=dtype, enabled=device == "cuda")
 
 
-def predict(model, ids, pad_id, device, size=64) -> list[dict]:
+def predict(model, ids, pad_id, device, size=64, budget=16384) -> list[dict]:
     import torch
     model.eval()
     out = [None] * len(ids)
     with torch.inference_mode():
-        for idx in batches(ids, size):
+        for idx in batches(ids, size, budget):
             with autocast(device):
                 cat, kinds, sym = model(*pad(ids, idx, pad_id, device))
             cat, kinds, sym = cat.argmax(-1).tolist(), kinds.float().sigmoid().tolist(), sym.float().sigmoid().tolist()
@@ -134,6 +147,7 @@ def main(argv=None) -> None:
     ap.add_argument("--batch", type=int, default=32)
     ap.add_argument("--lr", type=float, default=3e-5)
     ap.add_argument("--max-len", type=int, default=512)
+    ap.add_argument("--batch-tokens", type=int, default=8192, help="padded tokens per training batch at most")
     ap.add_argument("--limit", type=int, default=0, help="first N train rows (smoke test)")
     ap.add_argument("--seed", type=int, default=13)
     a = ap.parse_args(argv)
@@ -158,7 +172,10 @@ def main(argv=None) -> None:
     model.to(device)
     ids = {s: encode(tok, rows, a.max_len) for s, rows in data.items()}
     train = data["train"]
-    steps = a.epochs * -(-len(train) // a.batch)
+    if device == "cuda":
+        torch.cuda.set_per_process_memory_fraction(0.9)      # fail instead of spilling into host memory
+    plans = [batches(ids["train"], a.batch, a.batch_tokens, rng) for _ in range(a.epochs)]
+    steps = sum(len(p) for p in plans)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=0.01, fused=device == "cuda")
     sched = transformers.get_linear_schedule_with_warmup(opt, steps // 20, steps)
     scaler = torch.amp.GradScaler(enabled=device == "cuda" and not torch.cuda.is_bf16_supported())
@@ -171,7 +188,7 @@ def main(argv=None) -> None:
     for epoch in range(a.epochs):
         model.train()
         total = 0.0
-        for idx in batches(ids["train"], a.batch, rng):
+        for idx in plans[epoch]:
             cat_t, kinds_t, sym_t = targets(train, idx, device)
             with autocast(device):
                 cat, kinds, sym = model(*pad(ids["train"], idx, tok.pad_token_id, device))
@@ -213,7 +230,7 @@ def main(argv=None) -> None:
         "schema": "lawlean-ml.experiment/v1", "task": "M5.6 classify", "profile": a.profile,
         "data_run_ids": [info["run_id"], a.data.name], "label_schema": info["classify_version"],
         "base_model": {"name": a.model.name},
-        "hyperparameters": {"epochs": a.epochs, "batch": a.batch, "lr": a.lr, "max_len": a.max_len, "seed": a.seed,
+        "hyperparameters": {"epochs": a.epochs, "batch": a.batch, "lr": a.lr, "max_len": a.max_len, "batch_tokens": a.batch_tokens, "seed": a.seed,
                             "train_rows": len(train), "teacher_rows": n_teacher,
                             "teacher_repeat": a.teacher_repeat if n_teacher else 0},
         "libraries": {"python": platform.python_version(), "torch": torch.__version__,

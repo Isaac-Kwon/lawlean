@@ -49,3 +49,11 @@ def test_render_and_pin_differences(tmp_path):
     data.write_jsonl(tmp_path / "laws.jsonl", [{"uid": "L1", "mst": 1}, {"uid": "L2", "mst": 2}])
     data.write_jsonl(tmp_path / "pin.jsonl", [{"uid": "L1", "mst": 1}, {"uid": "L2", "mst": 3}])
     assert data.pin_differences(tmp_path, tmp_path / "pin.jsonl") == {"L2"}
+
+
+def test_batches_respect_size_and_token_budget():
+    from lawlean_ml.encoder.train import batches
+    ids = [[0] * n for n in (10, 500, 12, 480, 11, 300)]
+    plan = batches(ids, 3, 1000)
+    assert sorted(i for b in plan for i in b) == list(range(6))
+    assert all(len(b) <= 3 and max(len(ids[i]) for i in b) * len(b) <= 1000 for b in plan)
