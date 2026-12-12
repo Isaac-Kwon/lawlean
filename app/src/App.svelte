@@ -6,6 +6,7 @@
   import ArticleView from "./views/ArticleView.svelte";
   import Home from "./views/Home.svelte";
   import LawView from "./views/LawView.svelte";
+  import WordsView from "./views/WordsView.svelte";
 
   const source = createSource();
   let theme: Theme = $state(savedTheme());
@@ -15,6 +16,7 @@
   <a class="brand" href="#/">Lawlean</a>
   <nav>
     <a href="#/" aria-current={router.route.view === "home" ? "page" : undefined}>{t("Laws")}</a>
+    <a href="#/words" aria-current={router.route.view === "words" ? "page" : undefined}>{t("Words")}</a>
   </nav>
   <span class="spacer"></span>
   <label>
@@ -37,6 +39,8 @@
     <LawView {source} law={router.route.law} />
   {:else if router.route.view === "unit"}
     <ArticleView {source} uid={router.route.uid} />
+  {:else if router.route.view === "words"}
+    <WordsView {source} word={router.route.word} />
   {:else}
     <Home {source} />
   {/if}

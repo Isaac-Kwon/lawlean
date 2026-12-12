@@ -60,6 +60,7 @@ const ko: Record<string, string> = {
   "Term": "용어",
   "Identifier": "식별자",
   "Search a word": "단어 검색",
+  "Word": "단어",
   "Search": "검색",
   "Frequent defined terms": "자주 쓰이는 정의어",
   "Frequent symbols": "자주 쓰이는 기호",
