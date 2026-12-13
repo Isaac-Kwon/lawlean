@@ -112,7 +112,7 @@ def write_manifest(out: Path, args, stats: Counter) -> None:
     names = ["edges.jsonl", "law_edges.csv", "delegation_fills.jsonl", "terms.jsonl", "term_uses.jsonl", "graph_report.json",
              "law_order.json", "law_nodes.csv", "unresolved_names.json"]
     inputs = [{"file": n, "sha256": runs.sha256(out / n)} for n in ("laws.jsonl", "units.jsonl")]
-    params = {"command": " ".join(sys.argv), "overlay": str(args.overlay) if args.overlay else None,
+    params = {"command": " ".join(sys.argv), "note": args.note, "overlay": str(args.overlay) if args.overlay else None,
               "stats": dict(stats)}
     if args.overlay:
         report = json.loads((out / "overlay.json").read_text(encoding="utf-8"))
@@ -129,6 +129,7 @@ def main() -> None:
     ap.add_argument("--overlay", type=Path, help="directory with the layout of the pinned corpus (kr/<dir>/<kind>.md): "
                     "a law in it replaces the pinned law of the same 법령ID in OUT's enumeration before the graph is built "
                     "(OUT must be a copy of the 01 output, it is changed in place)")
+    ap.add_argument("--note", default="", help="free text for the manifest")
     ap.add_argument("--max-term-uses", type=int, default=200000, help="법령당 term_uses 상한 (안전장치)")
     ap.add_argument("--lawgo-cache", type=Path, help="cached law.go.kr answers: also write " + gosi.EDGES_FILE)
     ap.add_argument("--admrule", type=Path, help="admrule-kr checkout (with --lawgo-cache)")

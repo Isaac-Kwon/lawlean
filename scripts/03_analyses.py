@@ -43,12 +43,14 @@ import csv
 import datetime as dt
 import json
 import re
+import shutil
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from lawlean.graph import broken as brk  # noqa: E402
+from lawlean.llmops import runs  # noqa: E402
 from lawlean.platform import log  # noqa: E402
 from lawlean.quality import dates  # noqa: E402
 
@@ -70,6 +72,7 @@ def write_csv(path: Path, header: list[str], rows) -> int:
     return n
 
 
+GRAPH_FILES = ["laws.jsonl", "units.jsonl", "edges.jsonl", "terms.jsonl", "term_uses.jsonl", "law_edges.csv", "law_order.json"]
 BROKEN_HEADER = ["src", "law", "surface", "target", "reason", "via", "start", "kind", "src_in_force", "tgt_in_force",
                  "legacy", "grade", "cause"]
 
@@ -129,10 +132,21 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--today", default=dt.date.today().isoformat())
+    ap.add_argument("--graph", type=Path, help="stage 02 run directory: its laws, units, edges, terms, term_uses, "
+                    "law_edges.csv and law_order.json are copied into --out first (their hashes go in the manifest)")
+    ap.add_argument("--note", default="", help="free text for the manifest")
+    ap.add_argument("--supersedes", default="", help="run id this run replaces, for the manifest")
     log.add_args(ap)
     args = ap.parse_args()
     log.setup(args)
     out = args.out
+    inputs: list[dict] = []
+    if args.graph:
+        out.mkdir(parents=True, exist_ok=True)
+        for name in GRAPH_FILES:
+            shutil.copyfile(args.graph / name, out / name)
+            inputs.append({"type": "run", "run_id": args.graph.name, "file": name, "copied_to": name,
+                           "sha256": runs.sha256(out / name)})
     ad = out / "analysis"
     ad.mkdir(exist_ok=True)
 
@@ -261,6 +275,10 @@ def main() -> None:
     md += ["", "## 불확정 개념 (상위 10)"] + [f"- {p}: {c}" for p, c in ot_total.most_common(10)]
     md += ["", "## 시범 형식화 후보 (외부 의존 적은 순 상위 15)"] + [f"- {r[1]} ({r[2]}개 조, 외부참조 {r[3]})" for r in pilots[:15]]
     (ad / "summary.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    outputs = sorted(p for p in ad.iterdir() if p.is_file())
+    runs.write_manifest(out, "analyses", params={"command": " ".join(sys.argv), "today": args.today, "note": args.note,
+                                                 "supersedes": args.supersedes, "stats": stats},
+                        inputs=inputs, outputs=outputs)
     print(json.dumps(stats, ensure_ascii=False))
 
 
