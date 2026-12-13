@@ -55,6 +55,7 @@ TOOLS: list[Tool] = [
     # --- graph
     T("graph", "compare-graphs", "scripts/compare_graphs.py", "Compare two graph runs and list what changed",
       out_flag="to"),
+    T("graph", "lawmap-domain-table", "scripts/lawmap.py", "Make or check the ministry-to-domain table of the law map", sub="domain-table"),
     T("graph", "visualize-ego", "scripts/07_visualize.py", "HTML view of the neighbourhood of one unit",
       sub="ego", out_flag="out"),
     T("graph", "visualize-laws", "scripts/07_visualize.py", "HTML view of the law-to-law graph", sub="laws",
@@ -109,6 +110,8 @@ TOOLS: list[Tool] = [
     T("lean", "emit", "module:lawlean.leangen.emit", "Two Lean versions of one symbol group from a sym document", run_as="lawlean.leangen.emit"),
     T("lean", "mutants", "module:lawlean.leangen.mutants", "Mutate a sym document and check that Lean rejects the mutants",
       resource_class="lean", run_as="lawlean.leangen.mutants"),
+    T("lean", "civil-minor-table", "scripts/civil_minor_table.py", "Decision table of the Lean model of minors' acts and rescission (민법)",
+      resource_class="lean", out_flag="to", corpora=("legalize-kr",)),
     T("lean", "backtranslate", "module:lawlean.leangen.backtranslate", "Lean back to plain Korean by templates",
       run_as="lawlean.leangen.backtranslate"),
     # --- export
