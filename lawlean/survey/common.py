@@ -182,6 +182,14 @@ class Life:
     def out(self, name: str, artifact: str = "survey") -> Path:
         return self.sr.output(name, artifact) if self.sr else self.dir / name
 
+    def write_view(self, stage: str, title: str, summary: str = "", labels: tuple[str, ...] = ("review_candidates", "rule_based")) -> None:
+        """view.json of the run (docs/contracts/view.md): the counts, the judged precision and a table view per result file."""
+        from lawlean.platform import view
+        view.auto(self.dir, stage, title, counts=self.counts, descriptions=self.descriptions, precision=self.precision,
+                  labels=list(labels), summary=summary)
+        if self.sr:
+            self.sr.artifacts.append((view.FILE, "view"))
+
 
 @contextmanager
 def lifecycle(stage: str, params: dict, inputs: list[Path], out: Path | None) -> Iterator[Life]:

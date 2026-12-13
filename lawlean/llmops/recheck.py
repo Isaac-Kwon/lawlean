@@ -143,6 +143,7 @@ def run(sym, store: Store, state: dict, group_of, base_vocab: list, ans_p: Path,
               for gk, items in order)
 
     n_ok = n_done = n_groups = 0
+    recent: list = []
     shown = time.time()
     try:
         with ans_p.open("a", encoding="utf-8") as fh:
@@ -165,6 +166,11 @@ def run(sym, store: Store, state: dict, group_of, base_vocab: list, ans_p: Path,
                 n_groups += 1
                 progress.update(done=n_done, ok=n_ok, failed=n_done - n_ok, force=n_groups == len(order),
                                 note=f"{n_groups:,}/{len(order):,} law groups, {procs} processes")
+                recent = [*recent[-(progress.PEEK_ROWS - 1):], [gk, n, len(lines)]]
+                if progress.peek_due():            # the progress state view: the law groups just rechecked
+                    progress.peek(["law group", "articles", "passed"], list(recent),
+                                  {"groups": n_groups, "of groups": len(order), "articles": n_done, "passed": n_ok},
+                                  title="recheck")
                 if time.time() - shown >= 5 or n_groups == len(order):
                     shown = time.time()
                     say(f"  재검사 그룹 {n_groups:,}/{len(order):,}, 조문 {n_done:,}/{len(cand):,}, "

@@ -259,6 +259,15 @@ def create_app(manager: Manager, port: int, origins: list[str], health: dict, sh
             add(run.dir, f"logs/{rel}", "log")
         return {"items": items}
 
+    @api.get("/v1/runs/{run_id}/view")
+    def get_run_view(run_id: str):
+        """The run's view.json (docs/contracts/view.md): steps, outputs and how to show the result."""
+        from lawlean.platform import view
+        doc = view.load(run_or_404(run_id).root)
+        if doc is None:
+            raise ApiError("not_found", "this run has no view.json", 404)
+        return doc
+
     @api.get("/v1/runs/{run_id}/files/{path:path}")
     def get_run_file(run_id: str, path: str):
         run = run_or_404(run_id)

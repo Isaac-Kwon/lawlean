@@ -15,6 +15,8 @@
 """
 from __future__ import annotations
 
+import collections
+
 import os
 import sys
 import time
@@ -143,6 +145,7 @@ def track(it: Iterable[T], total: int | None = None, desc: str = "", unit: str =
     else:
         bar = Bar(total, desc, unit)
     n = 0
+    recent: collections.deque = collections.deque(maxlen=prog.PEEK_ROWS) if prog else None
     try:
         for x in it:
             yield x
@@ -151,6 +154,10 @@ def track(it: Iterable[T], total: int | None = None, desc: str = "", unit: str =
                 bar.update(1)
             if prog:
                 prog.update(done=n, ok=n)
+                recent.append((n, x))
+                if prog.peek_due():                 # the progress state view: the items just done (the text is made only now)
+                    prog.peek(["#", "item"], [[i, repr(v)[:prog.PEEK_CELL]] for i, v in recent],
+                              {"done": n, **({"total": total} if total else {})}, title=desc or "work")
     finally:
         if bar:
             bar.close()
