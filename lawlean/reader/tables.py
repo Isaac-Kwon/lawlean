@@ -1,7 +1,7 @@
 """The pinned vocabulary tables of RE2: ``vocab/actors.tsv`` and ``vocab/filings.tsv``.
 
 Both are plain tab-separated files, ``#`` lines are comments, and every row has a ``reason`` column that says where
-the row comes from. ``tools`` below regenerates the count columns from a graph run (``python -m lawlean.reader.tables``);
+the row comes from. ``tools`` below regenerates the count columns from a graph run (``from lawlean.reader import tables; tables.generate(graph_run_dir)``);
 the choice of rows is made by hand and stays in ``ACTORS`` / ``FILINGS`` there.
 """
 from __future__ import annotations
@@ -229,6 +229,3 @@ def generate(graph: Path) -> None:
         for noun, kind, why in FILINGS:
             fh.write(f"{noun}\t{kind}\t{fil[noun]}\t{why}\n")
 
-
-if __name__ == "__main__":
-    generate(Path(sys.argv[1]))
