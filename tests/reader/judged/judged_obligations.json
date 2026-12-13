@@ -1,0 +1,58 @@
+{
+ "made_by": "lane RE (agent), seeded samples of each sheet read against the statute text of the unit",
+ "model": "claude-sonnet-5-5",
+ "graph_run": "20261213-124225-graph-g74a",
+ "extract_rules_run": "20261213-125555-extract_rules-db03",
+ "laws": [
+  {"law": "L001805", "title": "식품위생법", "later_text": true, "verdict": "correct", "why": "Application, registration and licence duties carry the right recipient (식품의약품안전처장) and forms; the 제97조 penalties link as exact. Weak spot: 조리사가 되려는 자 has no table actor and stays marked uncertain.",
+   "units": [
+    {"unit": "L001805.A48_2.P2", "actor": "(person described by a clause)", "noun": "신청", "verdict": "correct", "why": "연장신청 by the person extending the certification; clause actor marked uncertain."},
+    {"unit": "L001805.A53.P1", "actor": "(subject not stated)", "noun": "면허", "verdict": "partly", "why": "Licence duty is right, the actor (조리사가 되려는 자) is a clause the stage cannot read, so it is flagged."},
+    {"unit": "L001805.A49.P1", "actor": "(person described by a clause)", "noun": "등록", "verdict": "correct", "why": "Registration with 식품의약품안전처장 by the person who wants traceability management."}]},
+  {"law": "L001823", "title": "건축법", "later_text": true, "verdict": "correct", "why": "Authority-to-authority reports with 즉시/지체 없이 and the permit-holder approvals are read correctly; the 허가권자등 subject is not in the table.",
+   "units": [
+    {"unit": "L001823.A18.P6", "actor": "특별시장ㆍ광역시장ㆍ도지사", "noun": "보고", "verdict": "correct", "why": "Must report to 국토교통부장관 immediately."},
+    {"unit": "L001823.A77_6.P1", "actor": "대표자", "noun": "인가", "verdict": "correct", "why": "Representative of the agreement body must obtain approval; forms 별지 제27호의8/9."},
+    {"unit": "L001823.A4_7.P3", "actor": "(subject not stated)", "noun": "통보", "verdict": "partly", "why": "Duty and 10-day deadline right; actor 허가권자등 is not in the table."}]},
+  {"law": "L001556", "title": "관세법", "later_text": false, "verdict": "correct", "why": "Reports and submissions to 세관장 with deadlines match the text; penalty links to 제276/277조 shown, ancestor links marked uncertain.",
+   "units": [
+    {"unit": "L001556.A161.P2", "actor": "세관장", "noun": "통지", "verdict": "correct", "why": "Customs chief notifies within 10 days."},
+    {"unit": "L001556.A37.P1", "actor": "(person described by a clause)", "noun": "신고", "verdict": "correct", "why": "Person who must file the tax declaration asks 관세청장; form 별지 제1호의5."},
+    {"unit": "L001556.A138.P4", "actor": "(subject not stated)", "noun": "보고", "verdict": "partly", "why": "선장이나 기장 is not a table actor; duty, recipient, deadline and the 과태료 link are right."}]},
+  {"law": "L010513", "title": "자본시장과 금융투자업에 관한 법률", "later_text": false, "verdict": "correct", "why": "Registration, approval and notification duties are right; annex tables (별표) attached as forms are loosely related.",
+   "units": [
+    {"unit": "L010513.A365.P3", "actor": "(person described by a clause)", "noun": "제출", "verdict": "correct", "why": "Applicant submits the registration application to 금융위원회."},
+    {"unit": "L010513.A425.P2", "actor": "금융위원회", "noun": "통지", "verdict": "correct", "why": "Notify the result of the objection within 60 days."},
+    {"unit": "L010513.A323_11.P2", "actor": "(unknown)", "noun": "승인", "verdict": "partly", "why": "승인 duty right; the clearing company subject is not in the table and is listed as unknown."}]},
+  {"law": "L001702", "title": "상법", "later_text": false, "verdict": "partly", "why": "Corporate notices are right. One unit is a false filing: a general duty of the insurer matched a filing noun.",
+   "units": [
+    {"unit": "L001702.A724.P3", "actor": "보험자", "noun": "통지", "verdict": "correct", "why": "Insurer notifies the insured without delay."},
+    {"unit": "L001702.A462_2.P5", "actor": "이사", "noun": "통지", "verdict": "correct", "why": "Directors notify shareholders without delay."},
+    {"unit": "L001702.A638_2.P3", "actor": "보험자", "noun": "검사", "verdict": "wrong", "why": "A duty on the insurer, not a filing or inspection to be received; known false positive of the noun match."}]},
+  {"law": "L007364", "title": "산업안전보건법 시행규칙", "later_text": false, "verdict": "partly", "why": "Application, forms and deadlines are right; one unit has the wrong actor because the applicant is not named and a named authority was taken.",
+   "units": [
+    {"unit": "L007364.A124.P1", "actor": "(person described by a clause)", "noun": "검사", "verdict": "correct", "why": "Safety-inspection applicant submits form 별지 제50호서식 30 days before the cycle ends."},
+    {"unit": "L007364.A162.P1", "actor": "공단", "noun": "통보", "verdict": "correct", "why": "The corporation decides within one month and notifies on form 별지 제64호서식."},
+    {"unit": "L007364.A108.P2", "actor": "고용노동부장관", "noun": "제출", "verdict": "wrong", "why": "The person who applies for certification submits the sample; the minister only sets the notice. Actor is wrong."}]},
+  {"law": "L007928", "title": "자동차관리법 시행규칙", "later_text": false, "verdict": "correct", "why": "Applications with forms and recipients are right; two units lack a table actor.",
+   "units": [
+    {"unit": "L007928.A102.P1", "actor": "소유자", "noun": "제출", "verdict": "correct", "why": "Owner submits form 별지 제67호서식 to the district head."},
+    {"unit": "L007928.A98_4.P3", "actor": "하자차량소유자", "noun": "제출", "verdict": "correct", "why": "Applicant for mediation submits form 별지 제62호의3서식 to the committee."},
+    {"unit": "L007928.A57_10.P1", "actor": "국토교통부장관", "noun": "제출", "verdict": "partly", "why": "Form and recipient right, but the minister is the recipient, the applicant is the 내압용기제조자등 (not in the table)."}]},
+  {"law": "L008561", "title": "특허법 시행규칙", "later_text": false, "verdict": "correct", "why": "Submissions to 지식재산처장 on named forms are read correctly.",
+   "units": [
+    {"unit": "L008561.A5_4", "actor": "(person described by a clause)", "noun": "제출", "verdict": "correct", "why": "Withdraw the blanket delegation on form 별지 제3호서식."},
+    {"unit": "L008561.A88_2.P2", "actor": "(person described by a clause)", "noun": "제출", "verdict": "correct", "why": "Evidence documents on form 별지 제35호서식."},
+    {"unit": "L008561.A69.P2", "actor": "(unknown)", "noun": "통지", "verdict": "partly", "why": "심판장 is a panel role not in the table; the duty to notify is right."}]},
+  {"law": "L003626", "title": "병역법 시행령", "later_text": true, "verdict": "correct", "why": "Notices between authorities, deadlines (매년 12월 31일까지) and forms are right. Later-text law, counted separately.",
+   "units": [
+    {"unit": "L003626.A10.P3", "actor": "병무청장", "noun": "통보", "verdict": "correct", "why": "Notify the chiefs of staff by 31 December each year."},
+    {"unit": "L003626.A18_6.P2", "actor": "(person described by a clause)", "noun": "제출", "verdict": "correct", "why": "Deferral applicant submits the request to 지방병무청장 before the day before the inspection."},
+    {"unit": "L003626.A87.P1", "actor": "(unknown)", "noun": "승인", "verdict": "partly", "why": "병역지정업체의 장 is not in the table."}]},
+  {"law": "L003956", "title": "소득세법 시행령", "later_text": false, "verdict": "correct", "why": "Filings to 세무서장 are right. Forms were attached from a lower article citing many articles before the fix (MAX_BASIS); that is now excluded.",
+   "units": [
+    {"unit": "L003956.A138.P2", "actor": "(person described by a clause)", "noun": "제출", "verdict": "correct", "why": "Applicant for the tax reduction submits the application by the 10th."},
+    {"unit": "L003956.A201_11.P3", "actor": "원천징수의무자", "noun": "제출", "verdict": "correct", "why": "Withholding agent submits the year-end settlement form."},
+    {"unit": "L003956.A60.P3", "actor": "(person described by a clause)", "noun": "제출", "verdict": "correct", "why": "Business wanting 제32조제2항 applies with the confirmation return."}]}
+ ]
+}

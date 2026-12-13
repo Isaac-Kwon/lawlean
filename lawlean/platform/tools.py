@@ -83,6 +83,8 @@ TOOLS: list[Tool] = [
       sub="impact", out_flag="dest"),
     T("analysis", "reader-bundle", "scripts/reader.py", "Article reading bundles: 준용 targets, terms, delegation chain, 부칙, decisions (RE1)",
       sub="bundle", out_flag="dest"),
+    T("analysis", "reader-obligations", "scripts/reader.py", "Per-actor obligation sheets: filings, deadlines, forms, sanctions (RE2)",
+      sub="obligations", out_flag="dest"),
     T("analysis", "prefilter", "scripts/t0_prefilter.py", "Rule routes over the pinned corpora (T0 prefilter)",
       corpora=("legalize-kr", "admrule-kr", "ordinance-kr")),
     # --- llm
