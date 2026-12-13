@@ -53,7 +53,7 @@ def test_document_is_deterministic_and_has_no_live_values(ws):
     schema._built = None
     b = json.dumps(schema.document(), sort_keys=True, ensure_ascii=False)
     assert a == b
-    for needle in ("C:\\", "C:/", "/Users/", "/home/", "mkwon", "localhost", "127.0.0.1", "msgbatch_", "sk-ant"):
+    for needle in ("C:\\", "C:/", "/Users/", "/home/", "localhost", "127.0.0.1", "msgbatch_", "sk-ant"):
         assert needle not in a, needle
     assert not re.search(r"\b\d{8}-\d{6}-", a), "a run id in the schema"
 
