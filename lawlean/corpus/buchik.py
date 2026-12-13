@@ -42,6 +42,14 @@ def article_uid(law_uid: str, prom: int | None, num: int, branch: int = 0) -> st
     return f"{block_uid(law_uid, prom)}.{ids.seg('article', num, branch)}" if prom else f"{law_uid}.부칙"
 
 
+def parse_uid(uid: str) -> tuple[str, int, tuple[int, int] | None] | None:
+    """`L001327.B8793.A2_1` → ("L001327", 8793, (2, 1)); a block id gives article None; anything else None."""
+    m = re.fullmatch(r"(L\d+)\.B(\d+)(?:\.A(\d+)(?:_(\d+))?)?", uid)
+    if not m:
+        return None
+    return m.group(1), int(m.group(2)), (int(m.group(3)), int(m.group(4) or 0)) if m.group(3) else None
+
+
 def is_buchik_uid(uid: str) -> bool:
     return bool(re.search(r"\.B\d+(?:\.A\d+(?:_\d+)?)?$", uid)) or uid.endswith(".부칙")
 
@@ -114,7 +122,8 @@ def _name_candidates(name: str) -> list[str]:
 
 
 def resolve_ref(text: str, start: int, surface: str, resolve: Callable[[str], str | None], host: list[str],
-                blocks: Callable[[str], dict[int, set]]) -> dict | None:
+                blocks: Callable[[str], dict[int, set]], title: Callable[[str], str | None] = lambda lid: None
+                ) -> dict | None:
     """A reference "…법률 제N호 X법 일부개정법률 부칙 제M조" → {dst, law_id, law_name, promulgation}, or None when the
     text names no act number, the law is unknown, or the law has no such block or article.
     `host`: the law ids that a bare "법 제N호 부칙" may mean (this law, its parent); `blocks(law_id)`: promulgation → articles."""
@@ -143,5 +152,6 @@ def resolve_ref(text: str, start: int, surface: str, resolve: Callable[[str], st
         arts = blocks(lid).get(prom)
         if arts is not None and (num, branch) in arts:
             uid = article_uid(ids.law_uid(lid), prom, num, branch)
-            return {"dst": uid, "law_id": lid, "law_name": nm, "promulgation": prom}
+            # a cite that names no law ("법 제N호 부칙") takes the title of the law whose block was found
+            return {"dst": uid, "law_id": lid, "law_name": nm or title(lid), "promulgation": prom}
     return None

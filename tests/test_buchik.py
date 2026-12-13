@@ -58,29 +58,39 @@ def test_resolve_ref_into_buchik():
     assert buchik.resolve_ref(t2, t2.index("제3조"), "제3조", laws.get, ["001788"], lambda l: blocks.get(l, {})) is None
     # a bare "법 제N호 부칙" is the host law
     t3 = "법 제10609호 부칙 제1조에 따른"
-    r = buchik.resolve_ref(t3, t3.index("제1조"), "제1조", laws.get, ["001788"], lambda l: blocks.get(l, {}))
-    assert r and r["dst"] == "L001788.B10609.A1"
+    r = buchik.resolve_ref(t3, t3.index("제1조"), "제1조", laws.get, ["001788"], lambda l: blocks.get(l, {}),
+                           {"001788": "의료법"}.get)
+    assert r and r["dst"] == "L001788.B10609.A1" and r["law_name"] == "의료법"
+    assert buchik.parse_uid(r["dst"]) == ("L001788", 10609, (1, 0))
+    assert buchik.parse_uid("L001788.B10609") == ("L001788", 10609, None) and buchik.parse_uid("L001788.A1") is None
 
 
-# the 13 annotations that lane L judged by hand (audit of SP1): 12 obsolete, 1 active
-LANE_L = [
-    ("L001327.B8793.A2", "unconstitutional", "삭제", "obsolete"), ("L001718", "unconstitutional", "삭제", "obsolete"),
-    ("L001781", "nonconforming", "개정", "obsolete"), ("L001706", "nonconforming", "개정", "obsolete"),
-    ("L001710", "limited_unconstitutional", "개정", "obsolete"), ("L001710", "limited_unconstitutional", "개정", "obsolete"),
-    ("L001563.B9267.A9", "unconstitutional", None, "active"),
-    ("L000311", "nonconforming", "개정", "obsolete"), ("L011009", "unconstitutional", "삭제", "obsolete"),
-    ("L001615", "unconstitutional", "삭제", "obsolete"), ("L000639", "nonconforming", "개정", "obsolete"),
-    ("L004787", "unconstitutional", "삭제", "obsolete"), ("L001692", "unconstitutional", "개정", "obsolete"),
-]
+# the 13 rows of cc_decisions.jsonl (run survey_legal_checks-8289) that lane L judged by hand: 12 obsolete, 1 active
+REAL_ROWS = """L001327.B8793.A2 unconstitutional 삭제
+L001718.B9402.A2 unconstitutional 삭제
+L001781.B15267.A2 nonconforming 개정
+L001706.B6591 nonconforming 개정
+L001710.B10861.A1 limited_unconstitutional 개정
+L001710.B10861.A2 limited_unconstitutional 개정
+L001563.B9267.A9 unconstitutional -
+L000311.B6225 nonconforming 개정
+L011009.B15154.A2 unconstitutional 삭제
+L001615.B9908.A1 unconstitutional 삭제
+L000639.B6080 nonconforming 개정
+L004787.B26626.A2 unconstitutional 삭제
+L001692.B12575.A2 unconstitutional 개정"""
 
 
 def test_thirteen_annotations_classified_as_lane_l_judged(tmp_path):
+    rows = [r.split() for r in REAL_ROWS.splitlines()]
     p = tmp_path / "cc_decisions.jsonl"
-    p.write_text("\n".join(json.dumps({"target": t, "kind": k, "legislative_action": a, "decided": "2011-06-30"})
-                           for t, k, a, _ in LANE_L) + "\n", encoding="utf-8")
+    p.write_text("\n".join(json.dumps({"target": t, "kind": k, "legislative_action": None if a == "-" else a,
+                                       "decided": "2011-06-30", "source": "law_text_annotation"}, ensure_ascii=False)
+                           for t, k, a in rows) + "\n", encoding="utf-8")
     got = defects.cc_annotation_kinds(p)
     assert len(got["obsolete"]) == 12 and len(got["active"]) == 1
     assert got["active"][0]["target"] == "L001563.B9267.A9"
+    assert all(buchik.parse_uid(r["target"]) for k in got.values() for r in k)
     # a 한정합헌 decision strikes nothing
     p.write_text(json.dumps({"target": "L1", "kind": "limited_constitutional", "legislative_action": None}) + "\n",
                  encoding="utf-8")

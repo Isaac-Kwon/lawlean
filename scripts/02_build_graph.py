@@ -325,8 +325,10 @@ def process_law(law_key: str) -> dict:
                 e = {"src": uid, "kind": r.kind, "via": r.via, "surface": r.surface}
                 if r.kind == "nonref" and r.extra["cause"] == "buchik_article" and (
                         t := buchik.resolve_ref(text, r.start, r.surface, quiet,
-                                                [law_id, parent["law_id"] if parent else None], buchik_blocks)):
+                                                [law_id, parent["law_id"] if parent else None], buchik_blocks,
+                                                lambda lid: (by_uid.get(law_uid(lid)) or {}).get("title"))):
                     # "법률 제N호 X법 일부개정법률 부칙 제M조": an edge into that 부칙 article (SP1b), outside the unit graph
+                    # a "법 제N호" cite names no law: the law of the block found is the one
                     e.update(kind="buchik_ref", via="buchik", start=r.start, dst=t["dst"], law_name=t["law_name"],
                              promulgation=t["promulgation"])
                     stats["buchik_ref"] += 1
