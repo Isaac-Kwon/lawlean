@@ -43,8 +43,10 @@ BUCKET_CAP = 40
 MAXH = (1 << 31) - 1
 RE_DIGIT = re.compile(r"\d+")
 RE_SPACE = re.compile(r"\s+")
-RE_ORG = re.compile(r"[가-힣ㆍ]*(?:위원회|위원장|협의회|심의회|조정회|장관|청장|처장|교육감|도지사|구청장|군수|시장|공단|공사|센터)"
-                    r"(?=(?:은|는|이|가|을|를|의|에게|에서|에|와|과|으로|로|도|만|께|이나|나|이며|이고|및|등)?(?![가-힣]))")   # a word of its own: not 공사기간, 군수품
+RE_ORG_LIST = re.compile(r"<기관>(?:\s*(?:및|또는|,|ㆍ|·)?\s*<기관>)+")   # an enumeration of organs, ministers or office-holders is one slot
+PARTICLE = "은|는|이|가|을|를|의|에게|에서|에|와|과|으로|로|도|만|께|이나|나|이며|이고"
+RE_ORG = re.compile(r"[가-힣ㆍ]*(?:위원회|위원장|협의회|심의회|조정회|장관|청장|처장|교육감|도지사|구청장|군수|시장|공단|공사|센터|부위원장|이사장|사장|회장|부회장|의장|부의장|총장|대표이사|차관|차장|원장|본부장|국장|실장|연구원|진흥원|평가원)(?:등)?"
+                    rf"(?:{PARTICLE})?(?![가-힣])")   # a word of its own: not 공사기간, 군수품
 SLOT_MIN = 3
 RE_RANGE = re.compile(r"§\s*(?:부터|내지|ㆍ|·|,|및|또는|와|과|이나|나)?\s*§(?:\s*까지)?|§\s*까지")   # 제N조부터 제M조까지 / 제N조ㆍ제M조 / 제N조 내지 제M조
 RE_PUNCT = re.compile(r"[ㆍ·,;:\"'“”‘’「」『』()\[\]]")
@@ -57,12 +59,23 @@ def normalize(text: str, numbers: bool = True) -> str:
     """Law names and article numbers (§), numbers and amounts (0; only with numbers=True, the default used for clustering), and names of bodies and offices (<기관>) become placeholders;
     citation ranges (부터/까지, 내지, ㆍ, 및 between two §) become one §; middle dots, commas, quotes and brackets become spaces."""
     t = scrub(text)
-    t = RE_ORG.sub("<기관>", RE_DIGIT.sub("0", t) if numbers else t)
+    t = RE_ORG.sub("<기관>", RE_DIGIT.sub("0", t) if numbers else t)   # an organ or body name is a slot filler; its particle goes with it
     prev = None
     while prev != t:                      # a list of three citations needs two passes
         prev, t = t, RE_RANGE.sub("§", t)
     t = re.sub(r"§의\s*규정", "§", t)
-    return RE_SPACE.sub(" ", RE_PUNCT.sub(" ", t)).strip()
+    t = RE_SPACE.sub(" ", RE_PUNCT.sub(" ", t)).strip()
+    return RE_ORG_LIST.sub("<기관>", t)
+
+
+RE_TRAIL = re.compile(rf"(?:{PARTICLE})$")
+
+
+def bare(tok: str) -> str:
+    """A token without a closing full stop and one trailing particle (은/는/이/가/을/를/의/에게/에서 ...): particle-only differences are benign."""
+    t = tok.rstrip(".")
+    s = RE_TRAIL.sub("", t)
+    return s if len(s) >= 2 or s in ("§", "<기관>") else t
 
 
 def slot_spans(major: list[str], others: list[list[str]]) -> set[tuple[int, int]]:
@@ -79,7 +92,7 @@ def real_diff(major: list[str], form: list[str], slots: set[tuple[int, int]]) ->
     """Differences of `form` from the majority outside the fill-in slots, as 'majority tokens -> form tokens'."""
     out = []
     for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, major, form, autojunk=False).get_opcodes():
-        if tag != "equal" and (i1, i2) not in slots and "".join(major[i1:i2]) != "".join(form[j1:j2]):   # spacing only: not a difference
+        if tag != "equal" and (i1, i2) not in slots and "".join(map(bare, major[i1:i2])) != "".join(map(bare, form[j1:j2])):   # spacing or a particle only: not a difference
             out.append(f"{' '.join(major[i1:i2])} -> {' '.join(form[j1:j2])}")
     return out
 

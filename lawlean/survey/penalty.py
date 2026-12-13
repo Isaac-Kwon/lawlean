@@ -7,9 +7,12 @@ maxima (months of imprisonment, won of fine) are facts of the text and sit in la
 
 Per sanction record (one per unit): `prison_months` = the largest term amount, `fine_won` = the largest won amount of a 형벌 or 과태료
 record, category from the record. Severity (provisional) = prison_months + fine_won / won_per_month of the `main` row.
-Violation type: the legal verb of vocab/legal_verbs.tsv (lemmas ending in 하다, stem form) whose last occurrence is the latest in the
-record's condition text; a type needs MIN_ARTICLES articles to be compared. Within a type, an article is an outlier when its severity
-(the largest of its units) lies outside the log-scale IQR fence (1.5 x); the reference article is the type's median-severity article.
+Violation = the duty the sanction clause cites: the breach refs of the sanction record ("제N조를 위반한 자", "제N조제M항에 따른 ... 하지 아니한 자")
+resolved to article uids, and the duty is the normalized title of the cited article (신고, 변경등록, 보고). A clause that cites nothing resolvable,
+only non-duty articles (NON_DUTY, with reasons) or articles of different duties is left out (`no_resolvable_cited_duty`). Penalties are compared only
+within one duty and one form (imprisonment-and-fine or fine only), and a duty needs MIN_ARTICLES sanction articles. Within a group an article is an outlier
+when its severity (the largest of its units) lies outside the log-scale IQR fence (1.5 x); the reference article is the group's median-severity article,
+and both articles and the articles they cite are listed.
 The ratio check: records with both a term and a fine have an implied ratio (fine_won / prison_months); it is outside the table's band
 when below band_low or above band_high. `ratio_sensitivity.provisional.tsv` repeats the count for each table row as the centre of a band
 a factor 2 wide, which documents the effect of changing the table.
@@ -19,18 +22,18 @@ from __future__ import annotations
 
 import math
 import re
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
 from . import common
 from .common import IN_FORCE, LATER, Ctx, article_of, law_of
 
-GRAPH_FILES: tuple = ()
+GRAPH_FILES = ("units.jsonl",)
 RULE_FILES = ("sanctions.jsonl",)
-EXTRA_INPUTS = ("vocab/penalty_conversion.tsv", "vocab/legal_verbs.tsv")
+EXTRA_INPUTS = ("vocab/penalty_conversion.tsv",)
 TABLE = Path(__file__).resolve().parents[2] / "vocab" / "penalty_conversion.tsv"
-VERBS = Path(__file__).resolve().parents[2] / "vocab" / "legal_verbs.tsv"
-MIN_ARTICLES = 20
+MIN_ARTICLES = 12
 CAP_BINS = (1_000_000, 3_000_000, 5_000_000, 10_000_000, 30_000_000, 50_000_000, 100_000_000)
 SKIP_STEMS = {"정", "말", "같", "하", "되", "있", "없"}
 
@@ -41,22 +44,41 @@ def load_table(path: Path = TABLE) -> list[dict]:
     return [dict(zip(head, ln.split("\t"))) for ln in lines[1:]]
 
 
-def load_stems(path: Path = VERBS) -> list[str]:
-    out = []
-    for r in common.read_tsv(path):
-        lem = r["lemma"]
-        if lem.endswith("하다") and len(lem) > 3:
-            out.append(lem[:-2])
-    return sorted(set(out), key=lambda s: (-len(s), s))
+NON_DUTY = {
+    "정의": "a definitions article names no duty", "목적": "a purpose article names no duty", "적용범위": "scope article, no duty",
+    "적용 범위": "scope article, no duty", "벌칙": "a penalty article cited from another penalty article is not a duty",
+    "과태료": "a penalty article is not a duty", "양벌규정": "a penalty article is not a duty", "준용": "an application clause, no duty",
+    "다른 법률과의 관계": "relation clause, no duty",
+    "금지행위": "the title covers many unrelated prohibitions (judge: unrelated comparators)", "행위제한": "the title covers many unrelated restrictions",
+    "감독": "a supervision article, not one duty", "허가의취소": "a consequence of another duty, not a duty", "위임": "delegation clause, no duty", "시행규칙": "delegation clause, no duty",
+}
+RE_PAREN = re.compile(r"\([^)]*\)")
 
 
-def violation_type(condition: str, stems: list[str]) -> str:
-    best, pos = "", -1
-    for s in stems:
-        i = condition.rfind(s)
-        if i >= 0 and (i, len(s)) > (pos, len(best)):
-            best, pos = s, i
-    return best
+def norm_title(title: str) -> str:
+    """Article title without parentheses and spaces: the name of the duty an article states (신고, 변경등록, 보고)."""
+    t = RE_PAREN.sub("", title or "").replace(" ", "").strip()
+    t = re.sub(r"(?<=[가-힣])의(?=금지|제한|의무|제공|요청|누설)", "", t)      # 비밀누설의금지 = 비밀누설금지 (but 의견제출 stays)
+    return re.sub(r"등(?!록)", "", t).replace("및", "").replace("ㆍ", "")
+
+
+def duty_of(rec: dict, titles: dict[str, str]) -> tuple[str, list[str]] | None:
+    """(duty, cited article uids) from the articles the sanction clause cites ("제N조를 위반한 자"), resolved through the breach refs.
+    None when the clause cites nothing resolvable, cites only non-duty articles (NON_DUTY), or cites articles of different duties."""
+    b = rec.get("breach") or {}
+    if b.get("status") != "decided":
+        return None
+    arts = []
+    for r in b.get("refs") or []:
+        a = article_of(r["uid"]) if r.get("uid") else ""
+        if a and a in titles and a not in arts:
+            arts.append(a)
+    ts = {norm_title(titles[a]) for a in arts}
+    ts.discard("")
+    ts -= set(NON_DUTY)
+    if len(ts) != 1:
+        return None
+    return next(iter(ts)), arts
 
 
 def amounts(rec: dict) -> tuple[float, int]:
@@ -83,7 +105,9 @@ def type_fence(sev: dict[str, float]) -> tuple[float, float, str]:
     iqr = q3 - q1
     med = sorted(logs.values())[len(logs) // 2]
     ref = min(sorted(logs), key=lambda a: (abs(logs[a] - med), a))
-    return 10 ** (q1 - 1.5 * iqr), 10 ** (q3 + 1.5 * iqr), ref
+    medv = 10 ** med
+    # a group whose middle half is a single value would flag every other value: the fence is at least a factor 2 around the median
+    return min(10 ** (q1 - 1.5 * iqr), medv / 2), max(10 ** (q3 + 1.5 * iqr), medv * 2), ref
 
 
 def outside_band(ratio: float, lo: float, hi: float) -> bool:
@@ -96,7 +120,7 @@ def run(ctx: Ctx, life) -> dict:
     main = next(float(r["won_per_month"]) for r in table if r["role"] == "main")
     lo = float(next(r["won_per_month"] for r in table if r["role"] == "band_low"))
     hi = float(next(r["won_per_month"] for r in table if r["role"] == "band_high"))
-    stems = load_stems()
+    titles = {u["uid"]: u.get("title") or "" for u in common.jsonl(ctx.graph / "units.jsonl") if u["kind"] == "article" and not u.get("deleted")}
     recs = []
     drop = Counter()
     for d in common.jsonl(ctx.rules / "sanctions.jsonl"):
@@ -115,15 +139,18 @@ def run(ctx: Ctx, life) -> dict:
         if not m and not w:
             drop["zero_amounts"] += 1
             continue
+        du = duty_of(d, titles)
+        if du is None:
+            drop["no_resolvable_cited_duty"] += 1
         recs.append({"key": d["unit"], "unit": d["unit"], "article": d["article"], "law": d["law"], "title": lw["title"],
                      "ministry": lw["ministry"], "force": lw["force"], "category": d.get("category") or "", "prison_months": m, "fine_won": w,
-                     "type": violation_type(d.get("condition") or "", stems), "condition": (d.get("condition") or "")[:200],
+                     "type": du[0] if du else "", "cited": " ".join(du[1]) if du else "", "condition": (d.get("condition") or "")[:200],
                      "head_sentence": (d.get("head_sentence") or "")[:200]})
     for r in recs:
         r["ratio"] = round(r["fine_won"] / r["prison_months"]) if r["prison_months"] and r["fine_won"] and r["category"] == "형벌" else ""
         r["severity"] = round(severity(r["prison_months"], r["fine_won"], main), 2) if r["category"] == "형벌" else ""
     scatter = [r for r in recs if r["category"] == "형벌"]
-    common.write_tsv(life.out("scatter.provisional.tsv"), ["unit", "article", "law", "force", "category", "prison_months", "fine_won", "ratio", "severity", "type"], scatter)
+    common.write_tsv(life.out("scatter.provisional.tsv"), ["unit", "article", "cited", "law", "force", "category", "prison_months", "fine_won", "ratio", "severity", "type"], scatter)
 
     both = [r for r in scatter if r["ratio"] != ""]
     outside = [r for r in both if outside_band(r["ratio"], lo, hi)]
@@ -138,7 +165,7 @@ def run(ctx: Ctx, life) -> dict:
     by_art = defaultdict(list)
     for r in scatter:
         if r["type"]:
-            by_art[(r["type"], r["article"])].append(r)
+            by_art[(r["type"] + ("/징역" if r["prison_months"] else "/벌금"), r["article"])].append(r)    # same cited duty, same form of penalty
     groups = defaultdict(dict)
     for (t, art), rs in by_art.items():
         top = max(rs, key=lambda r: (r["severity"], r["unit"]))
@@ -155,13 +182,13 @@ def run(ctx: Ctx, life) -> dict:
         for a, r in sorted(arts.items()):
             if r["severity"] < fl or r["severity"] > fh:
                 rr = arts[ref]
-                outliers.append({"key": r["unit"], "type": t, "article": a, "law": r["law"], "title": r["title"], "force": r["force"],
+                outliers.append({"key": r["unit"], "type": t, "article": a, "cited": r["cited"], "law": r["law"], "title": r["title"], "force": r["force"],
                                  "prison_months": r["prison_months"], "fine_won": r["fine_won"], "severity": r["severity"],
-                                 "ref_article": ref, "ref_prison_months": rr["prison_months"], "ref_fine_won": rr["fine_won"],
+                                 "ref_article": ref, "ref_cited": rr["cited"], "ref_prison_months": rr["prison_months"], "ref_fine_won": rr["fine_won"],
                                  "ref_severity": rr["severity"], "direction": "heavier" if r["severity"] > fh else "lighter",
                                  "condition": r["condition"]})
     common.write_tsv(life.out("types.provisional.tsv"), ["type", "articles", "median_severity", "fence_low", "fence_high", "ref_article"], per_type)
-    ocols = ["type", "article", "law", "title", "force", "direction", "prison_months", "fine_won", "severity", "ref_article", "ref_prison_months",
+    ocols = ["type", "article", "cited", "law", "title", "force", "direction", "prison_months", "fine_won", "severity", "ref_article", "ref_cited", "ref_prison_months",
              "ref_fine_won", "ref_severity", "condition"]
     common.write_tsv(life.out("outliers.provisional.tsv"), ocols, outliers)
     common.write_tsv(life.out("ratio_outside.provisional.tsv"), ["unit", "article", "law", "title", "force", "prison_months", "fine_won", "ratio", "head_sentence"],

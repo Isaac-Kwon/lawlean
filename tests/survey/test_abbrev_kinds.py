@@ -54,3 +54,48 @@ def test_term_never_used_positive_and_negative():
     assert "term_never_used" not in kinds([defn, u("L000001.A3.P1", "심의회는 정책을 심의한다.", "심의")])
     outside = u("L000001.A2.I1", '"심의회"란 정책을 심의하는 기관을 말한다.', "목적")
     assert "term_never_used" not in kinds([outside, u("L000001.A3.P1", "국가는 정책을 수립하여야 한다.")])
+
+
+def test_citing_the_declaring_article_anywhere_in_the_sentence_is_set_apart():
+    # judge item L013784.A13.P1: "제13조에 따라 ... 취업지원 프로그램" cites the article by number, far before the term
+    cited = u("L000001.A4.P1", "국가는 제19조에 따라 등록한 회사 중에서 대통령령으로 정하는 요건을 갖춘 해외건설투자회사를 지원할 수 있다.")
+    ks = kinds([cited, MID, DECL])
+    assert "before_definition_article" in ks and "used_before_defined" not in ks
+
+
+def test_ordinary_nouns_of_the_stoplist_are_not_a_use_before_definition():
+    decl = u("L000001.A19.P1", '이 법에 따라 설치한 회의(이하 "회의"라 한다)는 심의한다.')
+    early = u("L000001.A4.P1", "국가는 회의를 지원할 수 있다.")
+    assert "used_before_defined" not in kinds([early, MID, decl])
+    assert all(r.strip() for r in abbrev.load_stoplist().values())
+
+
+def test_a_term_that_follows_a_law_name_belongs_to_that_law():
+    # judge item L005805.A96.P1: 「국가공무원법」 제78조에 따른 징계사유
+    early = u("L000001.A4.P1", "「국가공무원법」 제78조에 따른 해외건설투자회사는 지원한다.")
+    assert "used_before_defined" not in kinds([early, MID, DECL])
+
+
+def test_full_form_that_is_a_law_name_is_not_abbreviated():
+    decl = u("L000001.A2.P1", '한국학교설치법(이하 "학교법"이라 한다)에 따른다.')
+    assert "full_after_defined" not in kinds([decl, u("L000001.A3.P1", "한국학교설치법에 따라 보고한다.")])
+
+
+def test_any_article_number_before_the_term_sets_it_apart():
+    # judge items: "제33조에 따른 표준규격품", "제8조제1항에 따른 사업시행자"
+    early = u("L000001.A4.P1", "국가는 제8조제1항에 따른 해외건설투자회사를 지원할 수 있다.")
+    ks = kinds([early, MID, DECL])
+    assert "before_definition_article" in ks and "used_before_defined" not in ks
+    far = u("L000001.A4.P1", "국가는 해외건설투자회사를 지원할 수 있다.")
+    assert "used_before_defined" in kinds([far, MID, DECL])
+
+
+def test_citation_far_before_the_term_still_counts():
+    early = u("L000001.A4.P1", "국가는 제8조에 따라 허가를 받은 해외건설투자회사를 지원할 수 있다.")
+    assert "used_before_defined" not in kinds([early, MID, DECL])
+
+
+def test_two_character_short_form_without_full_form_is_ordinary_noun():
+    t = "이 법에서 사용하는 용어의 뜻은 다음과 같다. 1. 갑이 한 일(이하 \"사건\"이라 한다)"
+    early = u("L000001.A2.P1", "사건은 접수한다.")
+    assert not [k for k in kinds([early, u("L000001.A3.P1", t)]) if k in ("used_before_defined", "before_definition_article")]
