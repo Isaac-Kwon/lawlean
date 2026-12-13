@@ -46,6 +46,13 @@
       },
       "lean": [
         "J2025do266.record_access_not_bound"
+      ],
+      "excluded_factors": [
+        {
+          "en": "The trial court processing personal information as part of evidence or documents while hearing a case does not make it a controller.",
+          "ko": "재판 과정에서 증거나 서면의 일부 등으로 개인정보를 처리하는지 여부는 개인정보처리자 해당 여부를 바꾸지 않는다.",
+          "quote": "증거나 서면의 일부 등으로 개인정보를 처리하더라도"
+        }
       ]
     }
   ]
