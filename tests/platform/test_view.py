@@ -130,3 +130,63 @@ def test_the_lawmap_stage_declares_the_view_as_an_optional_output():
     from lawlean.platform import stages
     outs = {(o.artifact, p, o.optional) for o in stages.get("lawmap").outputs for p in o.paths()}
     assert ("view", "lawmap/view.json", True) in outs
+
+
+def held_doc() -> dict:
+    v = view.View("demo", "Demo", labels=["provisional"])
+    v.step("run", "Run")
+    v.output("rows", "rows.csv", "table", rows=2, step="run", held=True, held_reason="waits for the owner's ratio",
+             held_reason_ko="소유자 확인 대기")
+    v.output("other", "other.csv", "table", rows=1, step="run")
+    v.table("rows_table", "Rows", "rows", [view.col("a", "A")], rows=[{"a": 1}], labels=["provisional"])
+    v.table("other_table", "Other", "other", [view.col("a", "A")])
+    v.counts("counts", "Counts", {"n": 2, "split": {"a": 1}}, titles_ko={"n": "개수", "split.a": "가"})
+    return v.doc
+
+
+def test_held_is_a_first_class_field_on_outputs_and_views():
+    doc = held_doc()
+    assert view.validate(doc)                                  # the table view reads a held output but is not held
+    assert any("must be held too" in p for p in view.validate(doc))
+    v = view.View("demo", "Demo")
+    v.output("rows", "rows.csv", "table", held=True, held_reason="r", held_reason_ko="사유")
+    v.table("t", "T", "rows", [view.col("a", "A")])
+    v.hold("t", "r", "사유")
+    assert v.validate() == [] and by_schema(v.doc)
+    assert view.held_ids(v.doc) == {"outputs": ["rows"], "views": ["t"]}
+    assert v.doc["outputs"][0]["held_reason_ko"] == "사유" and v.doc["views"][0]["held"] is True
+    with pytest.raises(KeyError):
+        v.hold("ghost")
+
+
+def test_held_is_optional_and_checked():
+    doc = json.loads(EXAMPLE.read_text(encoding="utf-8"))
+    assert view.held_ids(doc) == {"outputs": [], "views": []} and view.validate(doc) == [] and by_schema(doc)
+    doc["outputs"][0]["held"] = "yes"
+    assert any("held must be a boolean" in p for p in view.validate(doc)) and not by_schema(doc)
+    doc["outputs"][0]["held"] = False
+    doc["outputs"][0]["held_reason"] = "why"
+    assert any("needs held: true" in p for p in view.validate(doc))
+    del doc["outputs"][0]["held_reason"]
+    doc["views"][0]["held_reason_ko"] = "왜"
+    assert any("needs held: true" in p for p in view.validate(doc)) and not by_schema(doc)
+
+
+def test_counts_items_take_a_korean_title():
+    doc = held_doc()
+    items = {i["key"]: i for i in next(x for x in doc["views"] if x["kind"] == "counts")["items"]}
+    assert items["n"]["title_ko"] == "개수" and items["split.a"]["title_ko"] == "가" and by_schema({**doc, "views": [
+        x for x in doc["views"] if x["kind"] == "counts"], "outputs": [], "steps": []})
+
+
+def test_the_tui_shows_a_held_view_without_its_content():
+    from lawlean.tui import viewscreen
+    v = view.View("demo", "Demo")
+    v.output("rows", "rows.csv", "table", held=True)
+    v.table("t", "Secret rows", "rows", [view.col("a", "A")], rows=[{"a": "LEAKED"}])
+    v.hold("t", "waits for the owner", "소유자 확인 대기")
+    import re
+    plain = lambda ls: re.sub(r"\x1b\[[0-9;]*m", "", "\n".join(ls))   # noqa: E731
+    en = plain(viewscreen.result_lines(v.doc, (100, 20), color=False))
+    ko = plain(viewscreen.result_lines(v.doc, (100, 20), color=False, ko=True))
+    assert "held back: waits for the owner" in en and "LEAKED" not in en and "소유자 확인 대기" in ko

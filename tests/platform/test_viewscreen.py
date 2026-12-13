@@ -99,12 +99,11 @@ def test_view_endpoint_and_run_view_screen(isolated, monkeypatch):
         async def look():
             app = make_app(client)
             async with app.run_test(size=(140, 45)) as pilot:
-                await pilot.pause()
-                app.action_refresh()
-                await pilot.pause()
+                await settle(pilot, lambda: (app.action_refresh(), app.query_one("#runs", DataTable).row_count)[1] == 1)
                 app.open_view(run.id)
-                await pilot.pause()
-                assert isinstance(app.screen, RunView) and app.screen.mode == "steps"
+                await settle(pilot, lambda: isinstance(app.screen, RunView) and app.screen.is_mounted)
+                assert app.screen.mode == "steps"
+                app.screen.show()
                 assert "Read the graph" in str(app.screen.query_one("#rv-screen").render())
                 await pilot.press("tab")
                 await settle(pilot, lambda: app.screen.mode == "results")
@@ -115,7 +114,8 @@ def test_view_endpoint_and_run_view_screen(isolated, monkeypatch):
                 await settle(pilot, lambda: not isinstance(app.screen, RunView))
                 (run.dir / "view.json").unlink()                  # without a view the screen still opens and says so
                 app.open_view(run.id)
-                await pilot.pause()
+                await settle(pilot, lambda: isinstance(app.screen, RunView) and app.screen.is_mounted)
+                app.screen.show()
                 assert "no view.json" in str(app.screen.query_one("#rv-screen").render())
 
         asyncio.run(look())

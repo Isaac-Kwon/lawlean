@@ -103,6 +103,9 @@ def _table_section(v: dict, doc: dict, th: D.Theme, W: int, ko: bool) -> D.Secti
 def _view_section(v: dict, doc: dict, th: D.Theme, W: int, ko: bool) -> D.Section:
     title = D.Line((pick(v, ko, "title"), "title"), "  ", *[(t, r) for t, r in labels_line(doc, v.get("labels"), ko).segs])
     kind = v["kind"]
+    if v.get("held"):                      # held back: say so and why, never the content
+        why = (v.get("held_reason_ko") if ko else "") or v.get("held_reason") or ""
+        return D.Section(title, [D.Line(("held back" + (f": {why}" if why else ""), "warnb"))])
     if kind == "table":
         sec = _table_section(v, doc, th, W, ko)
         sec.title = title

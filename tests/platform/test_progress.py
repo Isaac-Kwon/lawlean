@@ -141,17 +141,21 @@ def test_job_view_in_the_tui(ws):
         async def look():
             app = make_app(client)
             async with app.run_test(size=(140, 45)) as pilot:
-                await pilot.pause()                      # the screen is mounted
-                app.action_refresh()                     # read the jobs now instead of waiting for the timer
-                await pilot.pause()
-                assert app.query_one("#jobs", DataTable).row_count == 1
-                app.query_one("#jobs", DataTable).focus()
+                table = app.query_one("#jobs", DataTable)
+                # read the jobs by hand (no timer) until the table has the job, then wait on state, not on time
+                await settle(pilot, lambda: (app.action_refresh(), table.row_count)[1] == 1)
+                table.focus()
+                await settle(pilot, lambda: table.has_focus)
                 await pilot.press("enter")
-                await settle(pilot, lambda: isinstance(app.screen, JobView))
-                app.screen.show()
-                text = str(app.screen.query_one("#jv-screen").render())
-                assert "recheck" in text and "3/3" in text and "accepted 2" in text and "rejected 1" in text
-                assert "workers" in text and "L000001.A3" in text
+                await settle(pilot, lambda: isinstance(app.screen, JobView) and app.screen.is_mounted)
+
+                def drawn() -> str:
+                    app.screen.show()
+                    return str(app.screen.query_one("#jv-screen").render())
+
+                await settle(pilot, lambda: "3/3" in drawn() and "L000001.A3" in drawn())
+                text = drawn()
+                assert "recheck" in text and "accepted 2" in text and "rejected 1" in text and "workers" in text
                 await pilot.press("escape")
                 await settle(pilot, lambda: not isinstance(app.screen, JobView))
 
@@ -178,12 +182,12 @@ def test_peek_reaches_the_client_and_the_progress_tab_shows_it(ws):
             app = make_app(client)
             app.clock = lambda: peek["t"] + 4               # time is driven by the test, not by the wall clock
             async with app.run_test(size=(140, 45)) as pilot:
-                await pilot.pause()
-                app.action_refresh()
-                await pilot.pause()
-                app.query_one("#jobs", DataTable).focus()
+                table = app.query_one("#jobs", DataTable)
+                await settle(pilot, lambda: (app.action_refresh(), table.row_count)[1] == 1)
+                table.focus()
+                await settle(pilot, lambda: table.has_focus)
                 await pilot.press("enter")
-                await settle(pilot, lambda: isinstance(app.screen, JobView))
+                await settle(pilot, lambda: isinstance(app.screen, JobView) and app.screen.is_mounted)
                 assert app.screen.tab == "state"
                 await pilot.press("tab")
                 await settle(pilot, lambda: app.screen.tab == "progress")
