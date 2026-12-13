@@ -53,7 +53,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from lawlean.lean import checklean, defects  # noqa: E402
+from lawlean.lean import checklean, defects, propfm  # noqa: E402
 from lawlean.lean.defects import CATALOGUE, LEAN_CODES  # noqa: E402
 from lawlean.leangen.header import lock  # noqa: E402
 
@@ -121,9 +121,21 @@ def write_report(a, st: dict, findings: list[dict], lean: dict | None = None) ->
     for code, fs in by.items():
         with (bd / f"{code}.csv").open("w", encoding="utf-8", newline="") as fh:
             w = csv.writer(fh)
-            w.writerow(["code", "group", "at", "info", "law_title"])
+            w.writerow(["id", "code", "kind", "severity", "group", "at", "info", "law_title"])
             for f in fs:
-                w.writerow([code, f["law"], f["at"], f["info"], finding_label(st["graph"], f)])
+                w.writerow([f["id"], code, f.get("kind", ""), defects.severity(f), f["law"], f["at"], f["info"], finding_label(st["graph"], f)])
+    skipped = [r for F in st["facts"].values() for r in defects.skipped_by_width(F)]
+    with (dest / "skipped_wide.csv").open("w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["law", "norm", "checks", "atoms", "law_title"])
+        for r in skipped:
+            w.writerow([r["law"], r["norm"], " ".join(r["checks"]), r["width"], label(st["graph"], r["law"])])
+    removed = [r for F in st["facts"].values() for r in defects.role_removed_pairs(F)]
+    cols = ["code", "law", "a", "b", "a_tgt", "a_obj", "b_tgt", "b_obj"]
+    with (dest / "n4n5_role_removed.csv").open("w", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, cols)
+        w.writeheader()
+        w.writerows(removed)
     n_norms = sum(len(s["norms"]) for s in st["syms"].values())
     n_sanc = sum(len(s["sanctions"]) for s in st["syms"].values())
     perr = sum(len(s["parse_errors"]) for s in st["syms"].values())
@@ -140,6 +152,11 @@ def write_report(a, st: dict, findings: list[dict], lean: dict | None = None) ->
     L += ["| code | layer | sev | defect | 결함 | count | Lean |", "|---|---|---|---|---|---:|---|"]
     for code, (layer, sev, in_lean, en, ko) in CATALOGUE.items():
         L.append(f"| {code} | {layer} | {sev} | {en} | {ko} | {len(by.get(code, [])):,} | {'✓' if in_lean else '–'} |")
+    for code in CATALOGUE:
+        kinds = Counter(f["kind"] for f in by.get(code, []) if f.get("kind"))
+        if kinds:
+            L += ["", f"{code} by cause / 원인별: " + ", ".join(
+                f"{k} {n:,} (severity {defects.X3_KINDS.get(k, '-')})" for k, n in sorted(kinds.items()))]
     L += ["", "Severity: 3 = the legal effect breaks, 2 = needs review, 1 = informational. "
           "Lean ✓ = same definition in lean/Lawlean/Check.lean, cross-checked per law group.",
           "심각도: 3 = 법적 효과가 깨짐, 2 = 검토 필요, 1 = 참고.", ""]
@@ -150,10 +167,28 @@ def write_report(a, st: dict, findings: list[dict], lean: dict | None = None) ->
         L += [f"## {code} — {CATALOGUE[code][3]} / {CATALOGUE[code][4]} ({len(fs):,})", ""]
         for f in fs[: a.examples]:
             t = finding_label(st["graph"], f)
-            L.append(f"- `{f['at']}` {f['info']}" + (f" — {t}" if t else ""))
+            L.append(f"- `{f['id']}` `{f['at']}` {f['info']}" + (f" — {t}" if t else ""))
         if len(fs) > a.examples:
             L.append(f"- … {len(fs) - a.examples:,} more in by_code/{code}.csv")
         L.append("")
+    rc = Counter(r["code"] for r in removed)
+    L += ["## N4/N5 candidates removed by the role comparison / 인자 역할 비교로 빠진 후보", "",
+          f"A pair is a candidate only if the heads meet and the `tgt` / `obj` slots are equal or one is unknown. "
+          f"After: N4 {len(by.get('N4', [])):,}, N5 {len(by.get('N5', [])):,}. Removed by the slots: N4 {rc['N4']:,}, "
+          f"N5 {rc['N5']:,} (so the head-only counts would have been N4 {len(by.get('N4', [])) + rc['N4']:,}, "
+          f"N5 {len(by.get('N5', [])) + rc['N5']:,}). Rows: n4n5_role_removed.csv.", ""]
+    by_law = Counter(r["law"] for r in skipped)
+    L += [f"## Norms the {propfm.MAX_WIDTH}-atom limit skipped / 원자 {propfm.MAX_WIDTH}개 한도로 검사하지 못한 규범 "
+          f"({len(skipped):,} of {n_norms:,}, {len(by_law):,} law groups)", "",
+          f"`Fm.sat` does not decide a skeleton wider than {propfm.MAX_WIDTH} atoms and answers \"not shown unsatisfiable\", "
+          "so N6, N7, N8 and the N4/N5 joint test passed these norms unexamined: their absence from the findings "
+          "above says nothing. Rows in skipped_wide.csv. / 원자 수가 한도를 넘는 규범은 N6·N7·N8·N4/N5 검사를 "
+          "통과한 것으로 처리되므로, 위 결과에 없다고 문제가 없다는 뜻이 아닙니다.", ""]
+    for law, n in by_law.most_common(a.examples * 2):
+        L.append(f"- `{law}` {n:,} norms" + (f" — {label(st['graph'], law)}" if label(st['graph'], law) else ""))
+    if len(by_law) > a.examples * 2:
+        L.append(f"- … {len(by_law) - a.examples * 2:,} more law groups in skipped_wide.csv")
+    L.append("")
     (dest / "summary.md").write_text("\n".join(L), encoding="utf-8")
     say(f"→ {dest / 'summary.md'}")
 
@@ -165,6 +200,7 @@ def cmd_check(a) -> tuple[dict, list[dict]]:
     for F in st["facts"].values():
         findings += defects.check_facts(F)
     findings += defects.corpus_checks(st["graph"], st["syms"], a.today, st["want"])
+    defects.stamp_ids(findings)
     write_report(a, st, findings)
     c = Counter(f["code"] for f in findings)
     say("  " + ", ".join(f"{k} {c[k]:,}" for k in CATALOGUE if c[k]) + f"  ({time.time() - t0:.0f}s)")
