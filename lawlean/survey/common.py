@@ -130,6 +130,28 @@ def merge_judgements(samples: list[dict], judged: dict | None, group: str) -> li
     return out
 
 
+PRECISION_CLASS = {"candidate": "correct", "correct": "correct", "benign": "partly", "partly": "partly"}
+
+
+def precision(judged_by_group: dict, judged_file: dict | None) -> dict:
+    """Precision record of the judged samples: sample_n (judged rows), correct (candidate/correct: the item holds as flagged),
+    partly (benign: a true detection with nothing to review), wrong (every other verdict), judged_by, date; by_group as well."""
+    tot = {"sample_n": 0, "correct": 0, "partly": 0, "wrong": 0}
+    by = {}
+    for g, c in sorted((judged_by_group or {}).items()):
+        row = {"sample_n": 0, "correct": 0, "partly": 0, "wrong": 0}
+        for v, n in c.items():
+            if v == "unjudged":
+                continue
+            row["sample_n"] += n
+            row[PRECISION_CLASS.get(v, "wrong")] += n
+        by[g] = row
+        for k in tot:
+            tot[k] += row[k]
+    j = judged_file or {}
+    return {**tot, "judged_by": f"{j.get('made_by', '')} ({j.get('model', '')})".strip(), "date": j.get("date", ""), "by_group": by}
+
+
 def judged_counts(rows: list[dict]) -> dict:
     c: dict = defaultdict(lambda: defaultdict(int))
     for r in rows:
@@ -141,8 +163,8 @@ class Ctx:
     """What a survey function receives: input directories, seed, a progress callback, the pin date."""
 
     def __init__(self, graph: Path, analyses: Path | None, rules: Path | None, seed: int, judged: dict | None,
-                 progress=None) -> None:
-        self.graph, self.analyses, self.rules = graph, analyses, rules
+                 progress=None, legal: Path | None = None) -> None:
+        self.graph, self.analyses, self.rules, self.legal = graph, analyses, rules, legal
         self.seed, self.judged = seed, judged
         self.pinned_at = pinned_at()
         self._progress = progress or (lambda phase, done=0, total=0: None)
@@ -155,7 +177,7 @@ class Life:
     """The output side of a survey run: `dir`, `out(name, artifact)` (registers a file) and `counts`."""
 
     def __init__(self, dir: Path, sr=None) -> None:
-        self.dir, self.sr, self.counts = dir, sr, {}
+        self.dir, self.sr, self.counts, self.descriptions, self.precision = dir, sr, {}, {}, None
 
     def out(self, name: str, artifact: str = "survey") -> Path:
         return self.sr.output(name, artifact) if self.sr else self.dir / name
@@ -171,7 +193,7 @@ def lifecycle(stage: str, params: dict, inputs: list[Path], out: Path | None) ->
         out.mkdir(parents=True, exist_ok=True)
         life = Life(out)
         yield life
-        doc = {"schema": "lawlean.survey-manifest/v1", "stage": stage, "params": params, "counts": life.counts,
+        doc = {"schema": "lawlean.survey-manifest/v1", "stage": stage, "params": params, "counts": life.counts, "count_descriptions": life.descriptions, "precision": life.precision,
                "corpus_pins": {n: c["pin"] for n, c in pins.items()},
                "inputs": [{"run": run_id_of(p), "file": p.name, "sha256": runio.sha256(p)} for p in inputs],
                "outputs": [{"file": p.name, "sha256": runio.sha256(p)} for p in sorted(out.iterdir())
@@ -181,5 +203,5 @@ def lifecycle(stage: str, params: dict, inputs: list[Path], out: Path | None) ->
     with stage_run(ws, stage, params, inputs, pins) as sr:
         life = Life(sr.dir, sr)
         yield life
-        write_json(life.out("counts.json"), life.counts)  # the manifest schema allows only unit/total/ok in counts
+        write_json(life.out("counts.json"), {**life.counts, "descriptions": life.descriptions, **({"precision": life.precision} if life.precision else {})})  # the manifest schema allows only unit/total/ok in counts
         sr.counts = {"unit": "row", "total": int(next(iter(life.counts.values()), 0))}

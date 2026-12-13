@@ -1,0 +1,248 @@
+{
+ "made_by": "lane PA",
+ "model": "sonnet",
+ "date": "2026-12-13",
+ "scheme": "candidate / false_positive; provisional, owner must confirm the ratio table",
+ "rows": {
+  "outlier|L000061.A24_2": {
+   "verdict": "false_positive",
+   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
+  },
+  "outlier|L000202.A55": {
+   "verdict": "false_positive",
+   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
+  },
+  "outlier|L000223.A32": {
+   "verdict": "candidate",
+   "reason": "specific violation verb; maximum penalty far from the type's median under the provisional scale; review candidate (legal discretion may justify it)"
+  },
+  "outlier|L000308.A18.P1.I4": {
+   "verdict": "false_positive",
+   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
+  },
+  "outlier|L000380.A17.I5": {
+   "verdict": "false_positive",
+   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
+  },
+  "outlier|L000639.A23.I4": {
+   "verdict": "false_positive",
+   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
+  },
+  "outlier|L000784.A21.I2": {
+   "verdict": "false_positive",
+   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
+  },
+  "outlier|L001525.A27.P1.I2": {
+   "verdict": "candidate",
+   "reason": "specific violation verb; maximum penalty far from the type's median under the provisional scale; review candidate (legal discretion may justify it)"
+  },
+  "outlier|L001549.A66.P1.I2": {
+   "verdict": "candidate",
+   "reason": "specific violation verb; maximum penalty far from the type's median under the provisional scale; review candidate (legal discretion may justify it)"
+  },
+  "outlier|L001551.A22.I2": {
+   "verdict": "candidate",
+   "reason": "specific violation verb; maximum penalty far from the type's median under the provisional scale; review candidate (legal discretion may justify it)"
+  },
+  "outlier|L001638.A154.I3_2": {
+   "verdict": "candidate",
+   "reason": "specific violation verb; maximum penalty far from the type's median under the provisional scale; review candidate (legal discretion may justify it)"
+  },
+  "outlier|L001721.A48.I6": {
+   "verdict": "false_positive",
+   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
+  },
+  "outlier|L001773.A92.I7": {
+   "verdict": "candidate",
+   "reason": "specific violation verb; maximum penalty far from the type's median under the provisional scale; review candidate (legal discretion may justify it)"
+  },
+  "outlier|L001818.A85.I1_2": {
+   "verdict": "candidate",
+   "reason": "specific violation verb; maximum penalty far from the type's median under the provisional scale; review candidate (legal discretion may justify it)"
+  },
+  "outlier|L001851.A53": {
+   "verdict": "false_positive",
+   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
+  },
+  "outlier|L001854.A105.I1_2": {
+   "verdict": "candidate",
+   "reason": "specific violation verb; maximum penalty far from the type's median under the provisional scale; review candidate (legal discretion may justify it)"
+  },
+  "outlier|L009348.A19.P1.I2": {
+   "verdict": "candidate",
+   "reason": "specific violation verb; maximum penalty far from the type's median under the provisional scale; review candidate (legal discretion may justify it)"
+  },
+  "outlier|L009374.A70.P1.I6": {
+   "verdict": "candidate",
+   "reason": "specific violation verb; maximum penalty far from the type's median under the provisional scale; review candidate (legal discretion may justify it)"
+  },
+  "outlier|L009513.A51_2": {
+   "verdict": "candidate",
+   "reason": "specific violation verb; maximum penalty far from the type's median under the provisional scale; review candidate (legal discretion may justify it)"
+  },
+  "outlier|L009514.A54_2.P1": {
+   "verdict": "false_positive",
+   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
+  },
+  "outlier|L009847.A45.P4": {
+   "verdict": "false_positive",
+   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
+  },
+  "outlier|L010306.A36.P2": {
+   "verdict": "false_positive",
+   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
+  },
+  "outlier|L010511.A33.P1.I2": {
+   "verdict": "false_positive",
+   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
+  },
+  "outlier|L010513.A444.I19_4": {
+   "verdict": "candidate",
+   "reason": "specific violation verb; maximum penalty far from the type's median under the provisional scale; review candidate (legal discretion may justify it)"
+  },
+  "outlier|L012414.A44.I2": {
+   "verdict": "false_positive",
+   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
+  },
+  "outlier|L013180.A21.P1.I3": {
+   "verdict": "false_positive",
+   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
+  },
+  "outlier|L013572.A60.I1": {
+   "verdict": "candidate",
+   "reason": "specific violation verb; maximum penalty far from the type's median under the provisional scale; review candidate (legal discretion may justify it)"
+  },
+  "outlier|L013718.A49.I1": {
+   "verdict": "false_positive",
+   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
+  },
+  "outlier|L013932.A32": {
+   "verdict": "candidate",
+   "reason": "specific violation verb; maximum penalty far from the type's median under the provisional scale; review candidate (legal discretion may justify it)"
+  },
+  "outlier|L014621.A19": {
+   "verdict": "false_positive",
+   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
+  },
+  "ratio_outside|L000162.A61.I3_3": {
+   "verdict": "candidate",
+   "reason": "fine-to-month ratio outside the provisional band; review candidate"
+  },
+  "ratio_outside|L000242.A31_2.I1": {
+   "verdict": "candidate",
+   "reason": "fine-to-month ratio outside the provisional band; review candidate"
+  },
+  "ratio_outside|L000354.A59.P1": {
+   "verdict": "false_positive",
+   "reason": "the record is a proviso or sentencing clause, not a penalty for one violation"
+  },
+  "ratio_outside|L000355.A48.P1.I3": {
+   "verdict": "candidate",
+   "reason": "fine-to-month ratio outside the provisional band; review candidate"
+  },
+  "ratio_outside|L000921.A14.P4": {
+   "verdict": "candidate",
+   "reason": "fine-to-month ratio outside the provisional band; review candidate"
+  },
+  "ratio_outside|L000985.A12": {
+   "verdict": "candidate",
+   "reason": "fine-to-month ratio outside the provisional band; review candidate"
+  },
+  "ratio_outside|L001178.A7.P2": {
+   "verdict": "candidate",
+   "reason": "fine-to-month ratio outside the provisional band; review candidate"
+  },
+  "ratio_outside|L001549.A67.I1": {
+   "verdict": "candidate",
+   "reason": "fine-to-month ratio outside the provisional band; review candidate"
+  },
+  "ratio_outside|L001591.A124.P1.I8": {
+   "verdict": "candidate",
+   "reason": "fine-to-month ratio outside the provisional band; review candidate"
+  },
+  "ratio_outside|L001607.A92.P3.I2": {
+   "verdict": "candidate",
+   "reason": "fine-to-month ratio outside the provisional band; review candidate"
+  },
+  "ratio_outside|L001638.A148_3.P2": {
+   "verdict": "candidate",
+   "reason": "fine-to-month ratio outside the provisional band; review candidate"
+  },
+  "ratio_outside|L001692.A283.P1": {
+   "verdict": "candidate",
+   "reason": "fine-to-month ratio outside the provisional band; review candidate"
+  },
+  "ratio_outside|L001692.A284": {
+   "verdict": "candidate",
+   "reason": "fine-to-month ratio outside the provisional band; review candidate"
+  },
+  "ratio_outside|L001723.A108.P2": {
+   "verdict": "candidate",
+   "reason": "fine-to-month ratio outside the provisional band; review candidate"
+  },
+  "ratio_outside|L001723.A114.P5.I17": {
+   "verdict": "candidate",
+   "reason": "fine-to-month ratio outside the provisional band; review candidate"
+  },
+  "ratio_outside|L001723.A114.P5.I5": {
+   "verdict": "candidate",
+   "reason": "fine-to-month ratio outside the provisional band; review candidate"
+  },
+  "ratio_outside|L001725.A255.P1.I19": {
+   "verdict": "candidate",
+   "reason": "fine-to-month ratio outside the provisional band; review candidate"
+  },
+  "ratio_outside|L001725.A257.P1.I2": {
+   "verdict": "candidate",
+   "reason": "fine-to-month ratio outside the provisional band; review candidate"
+  },
+  "ratio_outside|L001733.A95_2.I4": {
+   "verdict": "candidate",
+   "reason": "fine-to-month ratio outside the provisional band; review candidate"
+  },
+  "ratio_outside|L001733.A96.I2": {
+   "verdict": "candidate",
+   "reason": "fine-to-month ratio outside the provisional band; review candidate"
+  },
+  "ratio_outside|L009245.A5.P3": {
+   "verdict": "candidate",
+   "reason": "fine-to-month ratio outside the provisional band; review candidate"
+  },
+  "ratio_outside|L010162.A475.P2": {
+   "verdict": "candidate",
+   "reason": "fine-to-month ratio outside the provisional band; review candidate"
+  },
+  "ratio_outside|L010208.A31.P1": {
+   "verdict": "candidate",
+   "reason": "fine-to-month ratio outside the provisional band; review candidate"
+  },
+  "ratio_outside|L010513.A444.I9": {
+   "verdict": "candidate",
+   "reason": "fine-to-month ratio outside the provisional band; review candidate"
+  },
+  "ratio_outside|L010513.A445.I22": {
+   "verdict": "candidate",
+   "reason": "fine-to-month ratio outside the provisional band; review candidate"
+  },
+  "ratio_outside|L010513.A446.I20": {
+   "verdict": "candidate",
+   "reason": "fine-to-month ratio outside the provisional band; review candidate"
+  },
+  "ratio_outside|L011136.A41.I2": {
+   "verdict": "candidate",
+   "reason": "fine-to-month ratio outside the provisional band; review candidate"
+  },
+  "ratio_outside|L011187.A50.P5.I2": {
+   "verdict": "false_positive",
+   "reason": "the record is a proviso or sentencing clause, not a penalty for one violation"
+  },
+  "ratio_outside|L011199.A16": {
+   "verdict": "candidate",
+   "reason": "fine-to-month ratio outside the provisional band; review candidate"
+  },
+  "ratio_outside|L012514.A73.P1.I2": {
+   "verdict": "candidate",
+   "reason": "fine-to-month ratio outside the provisional band; review candidate"
+  }
+ }
+}

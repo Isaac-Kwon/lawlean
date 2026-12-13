@@ -1,0 +1,129 @@
+{
+ "made_by": "lane PA, hand judgement against the statute text",
+ "model": "Claude Sonnet 5.5",
+ "date": "2026-12-13",
+ "scheme": "outlier: candidate = a real deadline of the procedure that differs from the usual one, wrong_procedure = misassigned; assigned: correct/wrong; unassigned: correct = no table procedure applies, missed_noun = the table should have matched",
+ "rows": {
+  "outlier|L000143.A12.P1|3일 이내|고용노동부장관, 특별시장ㆍ광역시장ㆍ특별자치시장ㆍ도지사ㆍ": {
+   "verdict": "candidate",
+   "reason": "the period belongs to the named procedure and differs from the procedure's usual period; review candidate"
+  },
+  "outlier|L000222.A45.P2|3일 이내|제1항에 따른 정신의료기관등의 장은 입원등을 한 날부터": {
+   "verdict": "candidate",
+   "reason": "the period belongs to the named procedure and differs from the procedure's usual period; review candidate"
+  },
+  "outlier|L000603.A15.P3|12개월 이내|거주자는 제14조에 따라 정상가격 산출방법이 승인된 경": {
+   "verdict": "candidate",
+   "reason": "the period belongs to the named procedure and differs from the procedure's usual period; review candidate"
+  },
+  "outlier|L000899.A59_10.P3|90일 이내|다만, 이 경우에도 90일 이내에는 검토 결과를 교육부": {
+   "verdict": "candidate",
+   "reason": "the period belongs to the named procedure and differs from the procedure's usual period; review candidate"
+  },
+  "outlier|L001015.A3_3.P1.I1|6개월 이내|유ㆍ도선사업자가 사망한 경우 그 상속인(피상속인이 사망": {
+   "verdict": "candidate",
+   "reason": "the period belongs to the named procedure and differs from the procedure's usual period; review candidate"
+  },
+  "outlier|L001565.A160_5.P3|6개월 이내|복식부기의무자는 복식부기의무자에 해당하는 과세기간의 개": {
+   "verdict": "candidate",
+   "reason": "the period belongs to the named procedure and differs from the procedure's usual period; review candidate"
+  },
+  "outlier|L001586.A48.P2.I1.S5|6개월 이내|법정신고기한이 지난 후 1년 초과 1년 6개월 이내에 ": {
+   "verdict": "wrong_procedure",
+   "reason": "the period is a tier, bound or condition of another clause, not the deadline of the named procedure"
+  },
+  "outlier|L001586.A48.P2.I2.S3|6개월 이내|법정신고기한이 지난 후 3개월 초과 6개월 이내에 기한": {
+   "verdict": "wrong_procedure",
+   "reason": "the period is a tier, bound or condition of another clause, not the deadline of the named procedure"
+  },
+  "outlier|L002317.A25.P9|6개월 이내|시험실시기관의 장은 다음 각 호의 사정으로 결원을 보충": {
+   "verdict": "wrong_procedure",
+   "reason": "the period is a tier, bound or condition of another clause, not the deadline of the named procedure"
+  },
+  "outlier|L003440.A26.P2.I4|4개월 이내|다른 회사의 주식취득, 자산의 증감 또는 그 밖의 사유": {
+   "verdict": "wrong_procedure",
+   "reason": "the period is a tier, bound or condition of another clause, not the deadline of the named procedure"
+  },
+  "assigned|L000165.A10.P3|1개월 이내|제1항에 따라 샘물등의 개발의 임시 허가를 받은 자가 ": {
+   "verdict": "correct",
+   "reason": "the procedure noun is the act the period applies to"
+  },
+  "assigned|L000416.A13.P2|30일 이내|제1항에 따라 비료생산업자등의 지위를 승계한 자는 농림": {
+   "verdict": "correct",
+   "reason": "the procedure noun is the act the period applies to"
+  },
+  "assigned|L000955.A20.P2|3개월 이내|공제회는 회계연도가 끝난 후 3개월 이내에 결산보고서,": {
+   "verdict": "correct",
+   "reason": "the procedure noun is the act the period applies to"
+  },
+  "assigned|L001471.A15_2.P2|2개월 이내|제1항에 따라 매수청구를 받은 벤처기업은 청구를 받은 ": {
+   "verdict": "correct",
+   "reason": "the procedure noun is the act the period applies to"
+  },
+  "assigned|L001754.A24_2.P3|180일 이내|승인관청은 제2항에 따른 변경신고를 받은 날부터 180": {
+   "verdict": "correct",
+   "reason": "the procedure noun is the act the period applies to"
+  },
+  "assigned|L003626.A68_11.P3|14일 이내|제2항에 따른 예술ㆍ체육요원 추천원서를 받은 문화체육관": {
+   "verdict": "correct",
+   "reason": "the procedure noun is the act the period applies to"
+  },
+  "assigned|L003626.A83.P2|30일 이내|전문연구요원이나 산업기능요원은 의무복무기간 중 병역지정": {
+   "verdict": "correct",
+   "reason": "the procedure noun is the act the period applies to"
+  },
+  "assigned|L001416.A32_4.P1.I4|2년 이내|의원 임기 개시 전 2년 이내에 의원 본인이 대리하거나": {
+   "verdict": "wrong",
+   "reason": "the period belongs to another act or is a limitation period, not this procedure"
+  },
+  "assigned|L001701.A31.P9|8년 이내|제1항부터 제4항까지의 규정에 따른 손해배상책임은 그 ": {
+   "verdict": "wrong",
+   "reason": "the period belongs to another act or is a limitation period, not this procedure"
+  },
+  "assigned|L001740.A55_4.P1|3년 이내|이하 \"체불선박소유자\"라 한다)가 명단 공개 기준일 이": {
+   "verdict": "wrong",
+   "reason": "the period belongs to another act or is a limitation period, not this procedure"
+  },
+  "unassigned|L000166.A65.P1|3개월 이내|이 경우 제63조제1호부터 제4호까지의 어느 하나에 해": {
+   "verdict": "correct",
+   "reason": "the procedure noun is the act the period applies to"
+  },
+  "unassigned|L000478.A37.P5|90일 이내|이 경우에 그 청산금은 환지 인가가 있는 날부터 90일": {
+   "verdict": "correct",
+   "reason": "the procedure noun is the act the period applies to"
+  },
+  "unassigned|L001205.A36.P3|3개월 이내|중재판정 취소의 소는 중재판정의 취소를 구하는 당사자가": {
+   "verdict": "correct",
+   "reason": "the procedure noun is the act the period applies to"
+  },
+  "unassigned|L001463.A45_24.P3|2개월 이내|공단은 매 회계연도가 끝난 후 2개월 이내에 다음 각 ": {
+   "verdict": "missed_noun",
+   "reason": "the act (제출) is named beyond the 30-character window, so no procedure was assigned"
+  },
+  "unassigned|L001501.A9.P1.I1|6개월 이내|수의학을 전공하는 대학(수의학과가 설치된 대학의 수의학": {
+   "verdict": "correct",
+   "reason": "the procedure noun is the act the period applies to"
+  },
+  "unassigned|L001584.A97_9.P2|2개월 이내|제1항을 적용받은 내국인이 다음 각 호의 어느 하나에 ": {
+   "verdict": "correct",
+   "reason": "the procedure noun is the act the period applies to"
+  },
+  "unassigned|L001607.A66_2.P2|10년 이내|제1항에 따라 국유재산을 사용허가하는 경우에는 그 기간": {
+   "verdict": "correct",
+   "reason": "the procedure noun is the act the period applies to"
+  },
+  "unassigned|L001626.A7.P2.I1|3년 이내|다음 각 목의 어느 하나에 해당하는 사람을 퇴직한 날부": {
+   "verdict": "correct",
+   "reason": "the procedure noun is the act the period applies to"
+  },
+  "unassigned|L002907.A48.P2|1년 이내|법 제45조제1항에 따라 예약을 한 자는 계약일부터 1": {
+   "verdict": "correct",
+   "reason": "the procedure noun is the act the period applies to"
+  },
+  "unassigned|L002942.A132.P1.I1.S1|12개월 이내|다국적기업그룹의 글로벌최저한세소득이 발생한 사업연도 종": {
+   "verdict": "correct",
+   "reason": "the procedure noun is the act the period applies to"
+  }
+ },
+ "note": "first 10 rows of each 30-row sample judged after the clause-binding change"
+}

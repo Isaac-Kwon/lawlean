@@ -28,9 +28,15 @@
 | [`reader-impact`](#analysis-reader-impact) | 개정 영향 색인: 조문마다 무엇이 어느 깊이까지 의존하는지 (RE3) |
 | [`reader-obligations`](#analysis-reader-obligations) | 주체별 의무 시트: 신고, 기한, 서식, 벌칙 (RE2) |
 | [`survey-abbrev`](#analysis-survey-abbrev) | 정의된 용어와 약칭의 일관성 검토 후보 (PA4) |
+| [`survey-bodies`](#analysis-survey-bodies) | Registry of bodies created by statute, who refers to them, near-duplicate names (PA9) |
+| [`survey-boilerplate`](#analysis-survey-boilerplate) | Boilerplate clusters (shingles + MinHash), deviants and 양벌규정 without the due-care proviso (PA6) |
 | [`survey-complexity`](#analysis-survey-complexity) | 법령, 부처, 연도별 조문 복잡도 지표와 종합 점수 (PA2) |
 | [`survey-delegation-scope`](#analysis-survey-delegation-scope) | 위임의 범위 유형: 명시, 일부, 포괄, 절차 (PA7) |
+| [`survey-legal-checks`](#analysis-survey-legal-checks) | Stage 03d on the graph run: periods, deeming, 준용, transitional rules, court annotations (input of PA8) |
 | [`survey-network`](#analysis-survey-network) | 법령과 조문 네트워크: 연결 정도, PageRank, k-core, 매개 중심성, 공동체, 읽기 부담 (PA1) |
+| [`survey-penalty`](#analysis-survey-penalty) | Penalty proportionality on sanction records; provisional, owner must confirm the ratio table (PA5) |
+| [`survey-procedure-periods`](#analysis-survey-procedure-periods) | The same procedure with different periods, by procedure noun, with the outliers (PA8) |
+| [`survey-style`](#analysis-survey-style) | Plain-statute wording rule hits per law and ministry, from a sourced rule table (PA3) |
 | [`sym-analyze`](#analysis-sym-analyze) | 복구한 sym 실행의 낱말, 인용, 폐포, 근거 분석 (Q2) |
 | [`temporal`](#analysis-temporal) | 개정 이력을 따르는 시간축 (전체 이력 필요) |
 | [`term-clusters`](#analysis-term-clusters) | 빈출 용어와 군집 |
@@ -590,6 +596,46 @@ lawlean-cli analysis survey-abbrev --graph <GRAPH>
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 상태 줄로 출력합니다 (기본값. 단계 래퍼를 위해 남겨 둠) |
 | `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
+### `analysis survey-bodies` { #analysis-survey-bodies }
+
+Registry of bodies created by statute, who refers to them, near-duplicate names (PA9)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+**예시**
+
+```bash
+lawlean-cli analysis survey-bodies --graph <GRAPH>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--graph` | `string` |  | 예 | `runs`에서 | 그래프 실행 (out/runs 아래의 ID 또는 디렉터리) |
+| `--seed` | `integer` | `20261213` |  | 자유 입력 (number) | 모든 표본 추출 단계의 시드 |
+| `--judgements` | `path` |  |  | 자유 입력 (path) | 30행 표본에 대한 수작업 판정이 든 json 파일 |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 상태 줄로 출력합니다 (기본값. 단계 래퍼를 위해 남겨 둠) |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+
+### `analysis survey-boilerplate` { #analysis-survey-boilerplate }
+
+Boilerplate clusters (shingles + MinHash), deviants and 양벌규정 without the due-care proviso (PA6)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+**예시**
+
+```bash
+lawlean-cli analysis survey-boilerplate --graph <GRAPH>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--graph` | `string` |  | 예 | `runs`에서 | 그래프 실행 (out/runs 아래의 ID 또는 디렉터리) |
+| `--seed` | `integer` | `20261213` |  | 자유 입력 (number) | 모든 표본 추출 단계의 시드 |
+| `--judgements` | `path` |  |  | 자유 입력 (path) | 30행 표본에 대한 수작업 판정이 든 json 파일 |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 상태 줄로 출력합니다 (기본값. 단계 래퍼를 위해 남겨 둠) |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+
 ### `analysis survey-complexity` { #analysis-survey-complexity }
 
 법령, 부처, 연도별 조문 복잡도 지표와 종합 점수 (PA2)
@@ -625,7 +671,27 @@ lawlean-cli analysis survey-delegation-scope --graph <GRAPH> --rules <RULES>
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
 | `--graph` | `string` |  | 예 | `runs`에서 | 그래프 실행 (out/runs 아래의 ID 또는 디렉터리) |
-| `--rules` | `string` |  | 예 | `runs`에서 | delegations.jsonl이 든 extract_rules 실행 |
+| `--rules` | `string` |  | 예 | `runs`에서 | extract_rules run with the rule records (id under out/runs or directory) |
+| `--seed` | `integer` | `20261213` |  | 자유 입력 (number) | 모든 표본 추출 단계의 시드 |
+| `--judgements` | `path` |  |  | 자유 입력 (path) | 30행 표본에 대한 수작업 판정이 든 json 파일 |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 상태 줄로 출력합니다 (기본값. 단계 래퍼를 위해 남겨 둠) |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+
+### `analysis survey-legal-checks` { #analysis-survey-legal-checks }
+
+Stage 03d on the graph run: periods, deeming, 준용, transitional rules, court annotations (input of PA8)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+**예시**
+
+```bash
+lawlean-cli analysis survey-legal-checks --graph <GRAPH>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--graph` | `string` |  | 예 | `runs`에서 | 그래프 실행 (out/runs 아래의 ID 또는 디렉터리) |
 | `--seed` | `integer` | `20261213` |  | 자유 입력 (number) | 모든 표본 추출 단계의 시드 |
 | `--judgements` | `path` |  |  | 자유 입력 (path) | 30행 표본에 대한 수작업 판정이 든 json 파일 |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 상태 줄로 출력합니다 (기본값. 단계 래퍼를 위해 남겨 둠) |
@@ -646,7 +712,69 @@ lawlean-cli analysis survey-network --graph <GRAPH>
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
 | `--graph` | `string` |  | 예 | `runs`에서 | 그래프 실행 (out/runs 아래의 ID 또는 디렉터리) |
-| `--analyses` | `string` |  |  | `runs`에서 | hub_laws 교차 확인에 쓸 분석 실행 |
+| `--analyses` | `string` |  |  | `runs`에서 | analyses run, for the hub_laws cross-check (id under out/runs or directory) |
+| `--seed` | `integer` | `20261213` |  | 자유 입력 (number) | 모든 표본 추출 단계의 시드 |
+| `--judgements` | `path` |  |  | 자유 입력 (path) | 30행 표본에 대한 수작업 판정이 든 json 파일 |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 상태 줄로 출력합니다 (기본값. 단계 래퍼를 위해 남겨 둠) |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+
+### `analysis survey-penalty` { #analysis-survey-penalty }
+
+Penalty proportionality on sanction records; provisional, owner must confirm the ratio table (PA5)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+**예시**
+
+```bash
+lawlean-cli analysis survey-penalty --graph <GRAPH> --rules <RULES>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--graph` | `string` |  | 예 | `runs`에서 | 그래프 실행 (out/runs 아래의 ID 또는 디렉터리) |
+| `--rules` | `string` |  | 예 | `runs`에서 | extract_rules run with the rule records (id under out/runs or directory) |
+| `--seed` | `integer` | `20261213` |  | 자유 입력 (number) | 모든 표본 추출 단계의 시드 |
+| `--judgements` | `path` |  |  | 자유 입력 (path) | 30행 표본에 대한 수작업 판정이 든 json 파일 |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 상태 줄로 출력합니다 (기본값. 단계 래퍼를 위해 남겨 둠) |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+
+### `analysis survey-procedure-periods` { #analysis-survey-procedure-periods }
+
+The same procedure with different periods, by procedure noun, with the outliers (PA8)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+**예시**
+
+```bash
+lawlean-cli analysis survey-procedure-periods --graph <GRAPH> --legal <LEGAL>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--graph` | `string` |  | 예 | `runs`에서 | 그래프 실행 (out/runs 아래의 ID 또는 디렉터리) |
+| `--legal` | `string` |  | 예 | 자유 입력 (text) | legal-checks run with legal/periods.jsonl (id under out/runs or directory) |
+| `--seed` | `integer` | `20261213` |  | 자유 입력 (number) | 모든 표본 추출 단계의 시드 |
+| `--judgements` | `path` |  |  | 자유 입력 (path) | 30행 표본에 대한 수작업 판정이 든 json 파일 |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 상태 줄로 출력합니다 (기본값. 단계 래퍼를 위해 남겨 둠) |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+
+### `analysis survey-style` { #analysis-survey-style }
+
+Plain-statute wording rule hits per law and ministry, from a sourced rule table (PA3)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+**예시**
+
+```bash
+lawlean-cli analysis survey-style --graph <GRAPH>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--graph` | `string` |  | 예 | `runs`에서 | 그래프 실행 (out/runs 아래의 ID 또는 디렉터리) |
 | `--seed` | `integer` | `20261213` |  | 자유 입력 (number) | 모든 표본 추출 단계의 시드 |
 | `--judgements` | `path` |  |  | 자유 입력 (path) | 30행 표본에 대한 수작업 판정이 든 json 파일 |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 상태 줄로 출력합니다 (기본값. 단계 래퍼를 위해 남겨 둠) |
