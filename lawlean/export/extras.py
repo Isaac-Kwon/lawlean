@@ -12,6 +12,7 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
+from lawlean.corpus import buchik
 from lawlean.export.serial import json_line, uid_key
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -195,7 +196,7 @@ class Extras:
                "analysis/unsanctioned_duties.csv": "article",
                "analysis/sanction_map.csv": "sanction_unit"}.get(name, "src")
         value = str(r.get(key) or "")
-        if name == "legal/cc_decisions.jsonl" and value.endswith(".부칙"):
+        if name == "legal/cc_decisions.jsonl" and buchik.is_buchik_uid(value):
             value = law
         u = unit(value)
         if u is None:

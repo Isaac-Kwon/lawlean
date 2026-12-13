@@ -7,7 +7,9 @@ Output (same directory):
   edges.jsonl            unit → unit references (ref / delegation / mutatis), with resolution and ambiguity flags;
                          kind "nonref" = reference-like text that cites no unit here (annex row, treaty article,
                          tariff heading, 부칙 article, quoted replacement wording, table layout, amending act), with
-                         `cause`; kept for lineage, outside the reference graph. A ref repaired by a drafting
+                         `cause`; kept for lineage, outside the reference graph. Kind "buchik_ref" = a citation of a
+                         부칙 article by act number ("법률 제N호 X법 일부개정법률 부칙 제M조", SP1b); dst is
+                         L{id}.B{공포번호}.A{조} (lawlean/corpus/buchik.py), not a unit of the statute. A ref repaired by a drafting
                          convention carries extra.repair (lawlean/graph/repair.py).
   delegation_fills.jsonl delegation wording a subordinate statute repeats from its parent (not a delegation)
   terms.jsonl            defined terms (definition unit, scope, borrowed from another law?)
@@ -74,6 +76,7 @@ from lawlean.extract import gosi  # noqa: E402
 from lawlean.graph import lawgo_links, overlay, records  # noqa: E402
 from lawlean.graph.order import dependency_order  # noqa: E402
 from lawlean.llmops.lawgo import delegation_class  # noqa: E402
+from lawlean.corpus import buchik  # noqa: E402
 from lawlean.corpus.ids import law_uid, make_uid, normalize_title  # noqa: E402
 from lawlean.graph.refs import RE_AMENDING_TITLE, Ctx, declared_scopes, iter_definitions, iter_refs  # noqa: E402
 from lawlean.graph.repair import repair  # noqa: E402
@@ -135,6 +138,15 @@ def init_state(state: dict) -> None:
 def quiet(name: str) -> str | None:
     """A name's law id without counting a miss (names written without 「」 are tried, most are no law)."""
     return G.name_index.get(normalize_title(name))
+
+
+def buchik_blocks(law_id: str) -> dict:
+    """promulgation number → the articles of that 부칙 block, of a law (cached per worker)."""
+    cache = G.__dict__.setdefault("buchik_cache", {})
+    if law_id not in cache:
+        p = G.out / "parsed" / f"{law_uid(law_id)}.json"
+        cache[law_id] = buchik.blocks_of(json.loads(p.read_text(encoding="utf-8"))) if p.exists() else {}
+    return cache[law_id]
 
 
 def resolve(name: str) -> str | None:
@@ -311,6 +323,17 @@ def process_law(law_key: str) -> dict:
             unit_edges: list[dict] = []
             for r in iter_refs(text, ctx, resolve):
                 e = {"src": uid, "kind": r.kind, "via": r.via, "surface": r.surface}
+                if r.kind == "nonref" and r.extra["cause"] == "buchik_article" and (
+                        t := buchik.resolve_ref(text, r.start, r.surface, quiet,
+                                                [law_id, parent["law_id"] if parent else None], buchik_blocks,
+                                                lambda lid: (by_uid.get(law_uid(lid)) or {}).get("title"))):
+                    # "법률 제N호 X법 일부개정법률 부칙 제M조": an edge into that 부칙 article (SP1b), outside the unit graph
+                    # a "법 제N호" cite names no law: the law of the block found is the one
+                    e.update(kind="buchik_ref", via="buchik", start=r.start, dst=t["dst"], law_name=t["law_name"],
+                             promulgation=t["promulgation"])
+                    stats["buchik_ref"] += 1
+                    edges.append(json.dumps(e, ensure_ascii=False) + "\n")
+                    continue
                 if r.kind == "nonref":
                     # reference-like text that cites no unit here (annex row, treaty article, quoted
                     # replacement wording …); kept for lineage, outside the reference graph
