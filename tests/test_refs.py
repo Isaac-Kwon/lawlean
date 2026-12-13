@@ -100,3 +100,58 @@ if __name__ == "__main__":
         if k.startswith("test_"):
             v()
             print("ok", k)
+
+
+# --- G7.1: causes of false broken references (audit 2026-12-13) --------------------------------------------------
+
+def nonrefs(text, ctx=None):
+    from lawlean.corpus.ids import normalize_title
+    ctx = ctx or Ctx("SELF", "PARENT", "PARENT", (10, 0), 2)
+    return [(r.surface, r.extra["cause"]) for r in iter_refs(text, ctx, lambda n: NAMES.get(normalize_title(n)))
+            if r.kind == "nonref"]
+
+
+def test_bare_law_name_and_list():
+    assert refs("형법 제92조 내지 제97조ㆍ제99조에 규정된") == [
+        ("C", [A(92)]), ("C", [A(97)]), ("C", [A(99)])]
+    assert refs("형법(이하 \"법\"이라 한다) 제2조제1호에 따른") == [("C", [A(2), I(1)])]
+    # a name that is no corpus law is still a law: the number is not ours
+    assert refs("구상법 제279조제1항의 규정")[0][0] is None
+
+
+def test_same_article_old_style_and_relative_paragraph():
+    assert refs("제2조제1항의 규정에 의한 수당은 동조 제3항의 규정") == [
+        ("SELF", [A(2), P(1)]), ("SELF", [A(2), P(3)])]
+    assert refs("전항 제1호에 따른", Ctx("SELF", None, None, (10, 0), 3)) == [("SELF", [A(10), P(2), I(1)])]
+
+
+def test_nonrefs_are_not_unit_references():
+    assert nonrefs("「관세법」에 따른 품목번호 제8703호에 해당하는") == [("제8703호", "number_not_item")]
+    assert nonrefs("협정 제2.11조 제5항에 따라") == [("제5항", "treaty_article")]
+    assert nonrefs("법 부칙 제14조제3항에 따라") == [("제14조제3항", "buchik_article")]
+    assert nonrefs("별표 3에 따른 제1급제6호ㆍ제8호, 제4급제6호") == [
+        ("제6호", "annex_row"), ("제8호", "annex_row"), ("제6호", "annex_row")]
+    assert nonrefs("제1항 중 \"제63조제1항제1호\"는 \"제3조\"로 본다") == [
+        ("제63조제1항제1호", "replacement_text"), ("제3조", "replacement_text")]
+    assert nonrefs("┌───┐ │제3조│ └───┘") == [("제3조", "table_layout")]
+    assert nonrefs("제3조", Ctx("SELF", None, None, (1, 0), None, amending=True)) == [("제3조", "amending_act")]
+
+
+def test_items_follow_the_paragraph_named_before():
+    from lawlean.corpus.ids import normalize_title
+    ctx = Ctx("SELF", None, None, (136, 25), 9)
+    out = [r for r in iter_refs("제8항에 따라 인수한 서류 중 제4호 및 제5호", ctx, lambda n: None) if r.kind == "ref"]
+    assert out[1].parts == [A(136, 25), P(9), I(4)]
+    assert out[1].alts == [("SELF", [A(136, 25), P(8), I(4)], None, "item_of_named_paragraph")]
+
+
+def test_resolver_conventions():
+    from lawlean.graph.repair import repair
+    from lawlean.corpus.ids import make_uid
+    have = {make_uid("1", [A(2), P(1), I(3)]), make_uid("1", [A(5)]), make_uid("1", [A(5), I(1)]),
+            make_uid("9", [A(7)])}
+    ex = have.__contains__
+    assert repair("1", [A(2), I(3)], [], ex)[1:3] == ([A(2), P(1), I(3)], "paragraph_omitted")
+    assert repair("1", [A(5), P(1)], [], ex)[1:3] == ([A(5)], "single_paragraph")
+    assert repair("1", [A(7)], [("9", [A(7)], "X", "earlier_named_law")], ex) == ("9", [A(7)], "earlier_named_law", "X")
+    assert repair("1", [A(8)], [], ex)[1:3] == ([A(8)], "")

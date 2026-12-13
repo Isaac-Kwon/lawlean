@@ -112,7 +112,7 @@ def check(payload: dict, exists: dict) -> dict:
     law = payload["law"]
     order = article_flow(units)
     res = {"edges": 0, "cross_edges": 0, "ok": 0, "flags": Counter(), "flagged": [], "candidates": Counter(),
-           "missed": [], "range_interior": 0, "range_edges": 0, "by_via": Counter(), "mentions": 0, "covered": 0}
+           "missed": [], "range_interior": 0, "range_edges": 0, "by_via": Counter(), "mentions": 0, "covered": 0, "not_unit": 0}
     for uid, text, deleted in units:
         edges = sorted(refs.get(uid, []), key=lambda e: e["start"])
         prev = None
@@ -144,6 +144,9 @@ def check(payload: dict, exists: dict) -> dict:
             res["mentions"] += 1
             if core.covering(edges, m.start(), m.end()):
                 res["covered"] += 1
+                continue
+            if core.covering(payload.get("nonref", {}).get(uid, []), m.start(), m.end()):
+                res["not_unit"] += 1          # 02 saw it and decided it cites no unit (annex row, treaty …)
                 continue
             kind = candidate_kind(m, text)
             res["candidates"][kind] += 1

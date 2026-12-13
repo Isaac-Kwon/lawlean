@@ -35,9 +35,13 @@ def api_evidence(edges: list[dict]) -> dict[str, list]:
 
 
 def locate(edges: list[dict], text: str) -> list[tuple[int, int]]:
-    """Positions of the delegation edges of one unit (02 writes no offset; edges are in text order)."""
+    """Positions of the delegation edges of one unit: their `start`, or (older graphs, edges in text order) where
+    the surface is found."""
     out, at = [], 0
     for e in edges:
+        if "start" in e:
+            out.append((e["start"], e["start"] + len(e["surface"])))
+            continue
         i = text.find(e["surface"], at)
         if i < 0:
             i = max(text.find(e["surface"]), 0)
@@ -94,6 +98,9 @@ def check(payload: dict, api: list, info: dict) -> dict:
 
             if who == "정관":
                 status, sub = "not_comparable", "정관"
+            elif cls == "law" and e.get("target_by") == "lawgo":
+                # 02 took the target from law.go.kr itself: comparing with the API again would prove nothing
+                status, sub = "target_from_api", f"law.go.kr links the {e.get('target_level')}"
             elif cls == "law" and not targets:
                 status = "no_target"
                 sub = no_target_cause(who, law, info)
@@ -110,7 +117,7 @@ def check(payload: dict, api: list, info: dict) -> dict:
                        "the API has other delegations in the article" if by_article.get(article) else
                        "the API has no delegation in the article")
             res["rows"].append({"src": uid, "n": n, "to": who, "cls": "articles" if who == "정관" else cls, "status": status, "sub": sub,
-                                "targets": targets, "start": start,
+                                "targets": targets, "start": start, "via": e.get("via", ""),
                                 "api_has_law": any(target_class(x) == "law" for x in by_article.get(article, ())),
                                 "text": core.snippet(text, start, end, 90)})
 
