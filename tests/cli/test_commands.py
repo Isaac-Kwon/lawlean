@@ -125,3 +125,14 @@ def test_old_script_command_lines_still_work(script):
     r = subprocess.run([sys.executable, str(ROOT / "scripts" / script), "--help"], capture_output=True, text=True,
                        encoding="utf-8", cwd=ROOT, env={**__import__("os").environ, "PYTHONUTF8": "1"})
     assert r.returncode == 0 and "usage" in r.stdout.lower(), r.stderr[-300:]
+
+
+def test_tracked_loops_report_structured_progress(tmp_path, monkeypatch):
+    """01_enumerate and every other script that loops with log.track report phase and counts to the daemon."""
+    from lawlean.platform import log, progress
+    monkeypatch.setenv(progress.ENV, str(tmp_path / "p"))
+    monkeypatch.setattr(log, "LEVEL", 0)
+    seen = list(log.track(range(7), desc="law directories", unit="dir"))
+    assert seen == list(range(7))
+    got = progress.read(tmp_path / "p")
+    assert got["phase"] == "law directories" and got["done"] == 7 and got["total"] == 7 and got["unit"] == "dir"

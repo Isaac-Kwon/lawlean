@@ -29,6 +29,7 @@ ENTRY_POINTS = {
     "lawlean/daemon/worker.py": "daemon worker process, started by lawleand for each job",
     "lawlean/daemon/stub.py": "stand-in daemon for tests",
     "lawlean/cli/main.py": "lawlean-cli itself",
+    "lawlean/gui/launcher.py": "lawlean-gui (starts the daemon and opens the desktop shell)",
     "lawlean/cli/introspect.py": "reads a script's argparse definition to make cli/tool_specs.json",
     "lawlean/platform/tools.py": "regenerates cli/tool_specs.json (--regen)",
     "lawlean/platform/argvrun.py": "starts a script with arguments read from a file (long lists)",
@@ -50,8 +51,12 @@ SHELL = {
 
 
 def source_of(stage: stages.Stage) -> str:
-    return f"lawlean/{stage.module.replace('.', '/')}.py" if stage.module and stage.module != "lawlean_ml" \
-        else "lawlean-ml/lawlean_ml/__main__.py" if stage.module == "lawlean_ml" else f"scripts/{stage.script}"
+    if stage.module == "lawlean_ml":
+        return "lawlean-ml/lawlean_ml/__main__.py"
+    if stage.module:
+        path = stage.module.replace(".", "/")
+        return path + "/__main__.py" if stage.module == "lawlean.export" else path + ".py"
+    return f"scripts/{stage.script}"
 
 
 def _row(source: str, behaviour: str, command: str, status: str, before: bool = False, note: str = "") -> dict:

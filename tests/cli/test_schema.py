@@ -113,3 +113,14 @@ def test_old_stage_commands_still_parse():
     a = ap.parse_args(["jobs", "submit", "13_sym_run", "--yes", "--law", "L1"])
     assert a.yes
     assert ap.parse_args(["stages", "ls"]).sub == "ls"
+
+
+def test_inventory_lists_every_script_and_entry_point_of_the_checkout():
+    root = config.repo_root()
+    listed = {r["source"] for r in inventory.rows()}
+    files = [p.relative_to(root).as_posix() for pat in ("scripts/*.py", "scripts/*.sh", "scripts/dev/*.py",
+                                                       "scripts/dev/*.ps1", "scripts/dev/*.sh") for p in root.glob(pat)]
+    mains = [p.relative_to(root).as_posix() for p in (root / "lawlean").rglob("*.py")
+             if "if __name__ == \"__main__\"" in p.read_text(encoding="utf-8")]
+    for f in files + mains:
+        assert f in listed or f.replace("/__main__.py", ".py") in listed, f"{f} is not in the inventory"
