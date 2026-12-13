@@ -87,7 +87,7 @@ class Run:
             commit, dirty = "", False
         lock = ROOT / "corpus.lock.json"
         m = {
-            "schema": "lawlean.run/v1", "run_id": self.run_id, "stage": self.stage, "status": status,
+            "schema": "lawlean.run/v1", "run_id": self.run_id, "stage": self.stage, "stage_id": self.stage, "status": status,
             "started": self.started, "finished": dt.datetime.now().isoformat(timespec="seconds"),
             "inputs": [{"file": str(p), "sha256": sha256(p)} for p in self.inputs if p.is_file()],
             "corpus_pins": self.corpora, "corpus_lock_sha256": sha256(lock) if lock.is_file() else None,

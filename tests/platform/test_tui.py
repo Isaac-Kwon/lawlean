@@ -38,6 +38,17 @@ async def run_form(app, pilot, command_id: str, **fields):
     await pilot.pause()
 
 
+async def queued_after(pilot, client, before: set, limit: int = 5000) -> list[str]:
+    """The jobs queued since `before`. The form's callback runs a message or two after the Submit press, so wait on
+    the daemon's own job list (not on time): each pilot.pause() lets the app process what is pending."""
+    for _ in range(limit):
+        new = [j["job_id"] for j in client.get("/v1/jobs")["items"] if j["job_id"] not in before]
+        if new:
+            return new
+        await pilot.pause()
+    return []
+
+
 def test_launch_detach_and_attach_again(isolated):
     make_corpus(isolated)
     daemon = Daemon()
@@ -54,7 +65,8 @@ def test_launch_detach_and_attach_again(isolated):
             assert isinstance(app.screen, CommandForm)
             app.screen.query_one("#preset-name", Input).value = "mine"
             app.screen.query_one("#submit", Button).press()
-            await pilot.pause()
+            assert len(await queued_after(pilot, client, set())) == 1      # the daemon has the job
+            app.refresh_jobs()
             assert app.query_one("#jobs", DataTable).row_count == 1
             assert "mine" in app.presets
             await pilot.press("q")
@@ -94,13 +106,14 @@ def test_chain_collection_graph_analyses_catalog_inside_the_tui(isolated):
             for command in ("collection.enumerate", "graph.build", "analysis.analyses", "export.index"):
                 before = {j["job_id"] for j in client.get("/v1/jobs")["items"]}
                 await run_form(app, pilot, command)
-                new = [j["job_id"] for j in client.get("/v1/jobs")["items"] if j["job_id"] not in before]
+                new = await queued_after(pilot, client, before)
                 assert len(new) == 1, command
                 [done] = daemon.wait_jobs(new)
                 assert done["status"] == "succeeded", (command, done["error"])
                 app.action_refresh()
                 await pilot.pause()
                 assert app.jobs[new[0]]["status"] == "succeeded"
+            app.refresh_jobs()
             assert app.query_one("#jobs", DataTable).row_count == 4
 
     try:
