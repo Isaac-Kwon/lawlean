@@ -255,7 +255,12 @@ def connect(cfg: Config, limits: dict | None = None) -> duckdb.DuckDBPyConnectio
     if not p.is_file():
         raise CatalogError("no catalog; run `lawlean-cli index build`")
     con = duckdb.connect(str(p), read_only=True, config={"enable_external_access": False, **(limits or {})})
-    con.execute("SET lock_configuration = true")
+    try:
+        con.execute("SET lock_configuration = true")
+    except duckdb.InvalidInputException as e:
+        if "lock_configuration" not in str(e) and "has been locked" not in str(e):
+            raise
+        # newer DuckDB shares one instance per file in a process and it is already locked
     return con
 
 

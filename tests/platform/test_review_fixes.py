@@ -179,3 +179,22 @@ def test_scope_must_be_a_list_for_every_stage(manager, laws):
         with pytest.raises(ApiError, match="list of strings") as e:
             manager.submit({"stage": stage, "scope": {"laws": laws}})
         assert e.value.http == 400 and manager.store.all() == []
+
+
+class _FakeCon:
+    def __init__(self, message):
+        self.message = message
+
+    def execute(self, sql):
+        raise __import__("duckdb").InvalidInputException(self.message)
+
+
+def test_catalog_connect_ignores_only_the_locked_configuration_error(built, monkeypatch):
+    import duckdb
+    catalog.build(built) if hasattr(catalog, "build") else build_catalog(built)
+    monkeypatch.setattr(duckdb, "connect", lambda *a, **k: _FakeCon(
+        'Invalid Input Error: Cannot change configuration option "lock_configuration" - the configuration has been locked'))
+    assert catalog.connect(built) is not None
+    monkeypatch.setattr(duckdb, "connect", lambda *a, **k: _FakeCon("Invalid Input Error: something else"))
+    with pytest.raises(duckdb.InvalidInputException, match="something else"):
+        catalog.connect(built)

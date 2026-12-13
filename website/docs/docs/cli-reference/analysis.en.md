@@ -12,7 +12,7 @@ Rule-based analyses over the corpus and the graph.
 | [`conflicts`](#analysis-conflicts) | Conflict candidates and report |
 | [`decompose`](#analysis-decompose) | Split sentences into clauses |
 | [`ext-analyses`](#analysis-ext-analyses) | Analyses across rules, ordinances and precedents |
-| [`extract-rules`](#analysis-extract-rules) | Extract by rule what needs no model: sanctions, delegations, comparisons |
+| [`extract-rules`](#analysis-extract-rules) | Extract by rule what needs no model: `sanctions`, `delegations`, `comparisons` |
 | [`foundation-measure`](#analysis-foundation-measure) | Measure how sym answers name their predicates (ADR 0004) |
 | [`gosi-link`](#analysis-gosi-link) | Link administrative rules to the statute provisions that delegate to them (Q3.1) |
 | [`implicit-terms`](#analysis-implicit-terms) | Implicit cross-law term links |
@@ -24,14 +24,14 @@ Rule-based analyses over the corpus and the graph.
 | [`q5-compare`](#analysis-q5-compare) | Compare sym answers across the corpus (Q5) |
 | [`q5-corpus`](#analysis-q5-corpus) | Corpus measurements for Q5 |
 | [`quantities`](#analysis-quantities) | Numbers in sym answers as typed values (N1.1) |
-| [`reader-bundle`](#analysis-reader-bundle) | Article reading bundles: 준용 targets, terms, delegation chain, 부칙, decisions (RE1) |
+| [`reader-bundle`](#analysis-reader-bundle) | Article reading bundles: 준용 `targets`, `terms`, `delegation` chain, 부칙, decisions (RE1) |
 | [`reader-impact`](#analysis-reader-impact) | Amendment impact index: what depends on each article, to what depth (RE3) |
-| [`reader-obligations`](#analysis-reader-obligations) | Per-actor obligation sheets: filings, deadlines, forms, sanctions (RE2) |
+| [`reader-obligations`](#analysis-reader-obligations) | Per-actor obligation sheets: `filings`, `deadlines`, `forms`, `sanctions` (RE2) |
 | [`survey-abbrev`](#analysis-survey-abbrev) | Defined-term and abbreviation consistency review candidates (PA4) |
 | [`survey-complexity`](#analysis-survey-complexity) | Article complexity metrics and composite score by law, ministry and year (PA2) |
-| [`survey-delegation-scope`](#analysis-survey-delegation-scope) | Scope classes of the delegations: stated, partial, blanket, procedure (PA7) |
-| [`survey-network`](#analysis-survey-network) | Law and article network: degree, PageRank, k-core, betweenness, communities, reading burden (PA1) |
-| [`sym-analyze`](#analysis-sym-analyze) | Word, citation, closure and grounding analyses of a recovered sym run (Q2) |
+| [`survey-delegation-scope`](#analysis-survey-delegation-scope) | Scope classes of the delegations: `stated`, `partial`, `blanket`, `procedure` (PA7) |
+| [`survey-network`](#analysis-survey-network) | Law and article network: degree, PageRank, k-core, `betweenness`, `communities`, `reading` burden (PA1) |
+| [`sym-analyze`](#analysis-sym-analyze) | `Word`, `citation`, `closure` and grounding analyses of a recovered sym run (Q2) |
 | [`temporal`](#analysis-temporal) | Time axis over the version chain (needs full history) |
 | [`term-clusters`](#analysis-term-clusters) | Frequent terms and clusters |
 | [`term-types`](#analysis-term-types) | Rule-based term types |
@@ -61,7 +61,7 @@ Rule-based analyses on the graph
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Rule-based analyses on the graph. Reads the outputs of earlier runs: edges, law_graph, laws, term_uses, terms, units (the current run of the producing stage unless --input-run names another). Writes: analysis.
+Rule-based analyses on the graph. Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `term_uses`, `terms`, `units` (the current run of the producing stage unless --input-run names another). Writes: `analysis`.
 
 **Examples**
 
@@ -83,7 +83,7 @@ Links from the corpus to the base vocabulary
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Links from the corpus to the base vocabulary. Reads the outputs of earlier runs: laws, terms, units (the current run of the producing stage unless --input-run names another). Writes: base_links.
+Links from the corpus to the base vocabulary. Reads the outputs of earlier runs: `laws`, `terms`, `units` (the current run of the producing stage unless --input-run names another). Writes: `base_links`.
 
 **Examples**
 
@@ -149,7 +149,7 @@ Conflict candidates and report
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Conflict candidates and report. Reads the outputs of earlier runs: edges, laws, units (the current run of the producing stage unless --input-run names another). Writes: analysis.
+Conflict candidates and report. Reads the outputs of earlier runs: `edges`, `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `analysis`.
 
 **Examples**
 
@@ -160,7 +160,7 @@ lawlean-cli analysis conflicts --job
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--cmd` | `string` | `collect` |  | one of `collect`, `report` | collect: gather conflict candidates; report: write the report after the model review. |
+| `--cmd` | `string` | `collect` |  | one of `collect`, `report` | `collect`: gather conflict candidates; `report`: write the report after the model review. |
 | `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
@@ -171,7 +171,7 @@ Split sentences into clauses
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Split sentences into clauses. Reads the outputs of earlier runs: laws, units (the current run of the producing stage unless --input-run names another). Writes: decomp.
+Split sentences into clauses. Reads the outputs of earlier runs: `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `decomp`.
 
 **Examples**
 
@@ -194,7 +194,7 @@ Analyses across rules, ordinances and precedents
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Analyses across rules, ordinances and precedents. Reads the outputs of earlier runs: edges, laws, units (the current run of the producing stage unless --input-run names another). Writes: analysis.
+Analyses across rules, ordinances and precedents. Reads the outputs of earlier runs: `edges`, `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `analysis`.
 
 **Examples**
 
@@ -211,7 +211,7 @@ lawlean-cli analysis ext-analyses --job
 
 ### `analysis extract-rules` { #analysis-extract-rules }
 
-Extract by rule what needs no model: sanctions, delegations, comparisons
+Extract by rule what needs no model: `sanctions`, `delegations`, `comparisons`
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
@@ -287,7 +287,7 @@ Implicit cross-law term links
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Implicit cross-law term links. Reads the outputs of earlier runs: law_graph, laws, terms, units (the current run of the producing stage unless --input-run names another). Writes: implicit_terms.
+Implicit cross-law term links. Reads the outputs of earlier runs: `law_graph`, `laws`, `terms`, `units` (the current run of the producing stage unless --input-run names another). Writes: `implicit_terms`.
 
 **Examples**
 
@@ -318,12 +318,12 @@ lawlean-cli analysis law-dates <CMD>
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `cmd` (positional) | `string` |  | yes | one of `build`, `at`, `verify` | build: make the date table; at: laws in force on a date; verify: check the table. |
+| `cmd` (positional) | `string` |  | yes | one of `build`, `at`, `verify` | `build`: make the date table; `at`: laws in force on a date; `verify`: check the table. |
 | `--data` | `path` |  |  | from `data_dirs` | Data directory that holds the corpora (the workspace data folder by default). |
 | `--corpus` (repeatable) | `string` |  |  | one of `law`, `admrule`, `ordinance` | Corpus to work on. The choices list the corpora of this command. |
 | `--run` | `path` |  |  | from `runs` | Run of the date table to read. |
 | `--at` | `string` |  |  | free date | Date to look at, as YYYY-MM-DD. |
-| `--list` | `string` |  |  | one of `in_force`, `pending`, `unavailable`, `repealed`, `unknown` | Which kind of law to list: in force, pending, unavailable, repealed or unknown. |
+| `--list` | `string` |  |  | one of `in_force`, `pending`, `unavailable`, `repealed`, `unknown` | Which kind of law to list: in `force`, `pending`, `unavailable`, `repealed` or unknown. |
 | `--limit` | `integer` | `10` |  | free number | Stop after this many items (0 or empty: no limit). |
 | `--seed` | `integer` | `0` |  | free number | Seed of the random sample, so a run can be repeated. |
 | `--verbose -v` | `string` | `0` |  | free text | Print more detail. |
@@ -337,7 +337,7 @@ Statute-specific structures and checks
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Statute-specific structures and checks. Reads the outputs of earlier runs: edges, law_graph, laws, parsed_docs, term_uses, terms, units (the current run of the producing stage unless --input-run names another). Writes: analysis.
+Statute-specific structures and checks. Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `parsed_docs`, `term_uses`, `terms`, `units` (the current run of the producing stage unless --input-run names another). Writes: `analysis`.
 
 **Examples**
 
@@ -359,7 +359,7 @@ Open-texture registry
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Open-texture registry. Reads the outputs of earlier runs: units (the current run of the producing stage unless --input-run names another). Writes: analysis.
+Open-texture registry. Reads the outputs of earlier runs: `units` (the current run of the producing stage unless --input-run names another). Writes: `analysis`.
 
 **Examples**
 
@@ -381,7 +381,7 @@ Clause-final predicates and action families
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Clause-final predicates and action families. Reads the outputs of earlier runs: laws, units (the current run of the producing stage unless --input-run names another). Writes: predicates.
+Clause-final predicates and action families. Reads the outputs of earlier runs: `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `predicates`.
 
 **Examples**
 
@@ -467,6 +467,8 @@ Numbers in sym answers as typed values (N1.1)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+Environment: `LAWLEAN_LAWS`
+
 **Examples**
 
 ```bash
@@ -494,7 +496,7 @@ lawlean-cli analysis quantities --sym <SYM>
 
 ### `analysis reader-bundle` { #analysis-reader-bundle }
 
-Article reading bundles: 준용 targets, terms, delegation chain, 부칙, decisions (RE1)
+Article reading bundles: 준용 `targets`, `terms`, `delegation` chain, 부칙, decisions (RE1)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
@@ -506,17 +508,17 @@ lawlean-cli analysis reader-bundle --graph <GRAPH> --extract-rules <EXTRACT_RULE
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--graph` | `path` |  | yes | from `runs` | graph run (units, laws, edges, parsed/) |
-| `--analyses` | `path` |  |  | free path | analyses run (stage 03): hub_laws.csv and the reference date |
+| `--graph` | `path` |  | yes | from `runs` | graph run (`units`, `laws`, `edges`, `parsed/`) |
+| `--analyses` | `path` |  |  | from `runs` | analyses run (stage 03): hub_laws.csv and the reference date |
 | `--today` | `string` |  |  | free date | reference date YYYY-MM-DD for in-force status (default: the analyses run's date) |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
-| `--extract-rules` | `path` |  | yes | free path | extract_rules run (mutatis.jsonl with substitutions) |
+| `--extract-rules` | `path` |  | yes | from `runs` | extract_rules run (mutatis.jsonl with substitutions) |
 | `--budget` | `integer` | `20000` |  | free number | largest size of one bundle in bytes |
 | `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | law uid to build; repeat for several (default: every law) |
 | `--sample` | `integer` | `0` |  | free number | also write this many seeded articles with their source text for judging |
 | `--article` (repeatable) | `string` |  |  | free text; accepts `@file` | article uid to write with its source text for judging; repeat for several |
 | `--seed` | `integer` | `7` |  | free number | seed of the sample |
-| `--ccourt` | `path` |  |  | free path | ccourt.jsonl of 01c_ccourt (Constitutional Court decisions), if collected |
+| `--ccourt` | `path` |  |  | from `runs` | ccourt.jsonl of 01c_ccourt (Constitutional Court decisions), if collected |
 | `--judgements` | `path` |  |  | free path | json with the hand judgement of the sample (kept in the run) |
 | `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
@@ -534,8 +536,8 @@ lawlean-cli analysis reader-impact --graph <GRAPH>
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--graph` | `path` |  | yes | from `runs` | graph run (units, laws, edges, parsed/) |
-| `--analyses` | `path` |  |  | free path | analyses run (stage 03): hub_laws.csv and the reference date |
+| `--graph` | `path` |  | yes | from `runs` | graph run (`units`, `laws`, `edges`, `parsed/`) |
+| `--analyses` | `path` |  |  | from `runs` | analyses run (stage 03): hub_laws.csv and the reference date |
 | `--today` | `string` |  |  | free date | reference date YYYY-MM-DD for in-force status (default: the analyses run's date) |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
 | `--max-depth` | `integer` | `3` |  | free number | how many steps of dependents to follow |
@@ -545,7 +547,7 @@ lawlean-cli analysis reader-impact --graph <GRAPH>
 
 ### `analysis reader-obligations` { #analysis-reader-obligations }
 
-Per-actor obligation sheets: filings, deadlines, forms, sanctions (RE2)
+Per-actor obligation sheets: `filings`, `deadlines`, `forms`, `sanctions` (RE2)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
@@ -557,11 +559,11 @@ lawlean-cli analysis reader-obligations --graph <GRAPH> --extract-rules <EXTRACT
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--graph` | `path` |  | yes | from `runs` | graph run (units, laws, edges, parsed/) |
-| `--analyses` | `path` |  |  | free path | analyses run (stage 03): hub_laws.csv and the reference date |
+| `--graph` | `path` |  | yes | from `runs` | graph run (`units`, `laws`, `edges`, `parsed/`) |
+| `--analyses` | `path` |  |  | from `runs` | analyses run (stage 03): hub_laws.csv and the reference date |
 | `--today` | `string` |  |  | free date | reference date YYYY-MM-DD for in-force status (default: the analyses run's date) |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
-| `--extract-rules` | `path` |  | yes | free path | extract_rules run (sanctions.jsonl) |
+| `--extract-rules` | `path` |  | yes | from `runs` | extract_rules run (sanctions.jsonl) |
 | `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | law uid to build; repeat for several (default: every law) |
 | `--export` | `string` | `md` |  | one of `md`, `docx`, `both`, `none` | sheet files to write next to the JSON |
 | `--actors` | `path` |  |  | free path | actor table (default vocab/actors.tsv) |
@@ -610,7 +612,7 @@ lawlean-cli analysis survey-complexity --graph <GRAPH>
 
 ### `analysis survey-delegation-scope` { #analysis-survey-delegation-scope }
 
-Scope classes of the delegations: stated, partial, blanket, procedure (PA7)
+Scope classes of the delegations: `stated`, `partial`, `blanket`, `procedure` (PA7)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
@@ -623,7 +625,7 @@ lawlean-cli analysis survey-delegation-scope --graph <GRAPH> --rules <RULES>
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--graph` | `string` |  | yes | from `runs` | graph run (id under out/runs or directory) |
-| `--rules` | `string` |  | yes | free text | extract_rules run with delegations.jsonl |
+| `--rules` | `string` |  | yes | from `runs` | extract_rules run with delegations.jsonl |
 | `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
@@ -631,7 +633,7 @@ lawlean-cli analysis survey-delegation-scope --graph <GRAPH> --rules <RULES>
 
 ### `analysis survey-network` { #analysis-survey-network }
 
-Law and article network: degree, PageRank, k-core, betweenness, communities, reading burden (PA1)
+Law and article network: degree, PageRank, k-core, `betweenness`, `communities`, `reading` burden (PA1)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
@@ -644,7 +646,7 @@ lawlean-cli analysis survey-network --graph <GRAPH>
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--graph` | `string` |  | yes | from `runs` | graph run (id under out/runs or directory) |
-| `--analyses` | `string` |  |  | free text | analyses run, for the hub_laws cross-check |
+| `--analyses` | `string` |  |  | from `runs` | analyses run, for the hub_laws cross-check |
 | `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
@@ -652,7 +654,7 @@ lawlean-cli analysis survey-network --graph <GRAPH>
 
 ### `analysis sym-analyze` { #analysis-sym-analyze }
 
-Word, citation, closure and grounding analyses of a recovered sym run (Q2)
+`Word`, `citation`, `closure` and grounding analyses of a recovered sym run (Q2)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
@@ -675,7 +677,7 @@ Time axis over the version chain (needs full history)
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Time axis over the version chain (needs full history). Reads the outputs of earlier runs: edges, laws, units (the current run of the producing stage unless --input-run names another). Writes: analysis.
+Time axis over the version chain (needs full history). Reads the outputs of earlier runs: `edges`, `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `analysis`.
 
 **Examples**
 
@@ -686,7 +688,7 @@ lawlean-cli analysis temporal --history-git <HISTORY_GIT> --job
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--cmd` | `string` | `drift` |  | one of `drift`, `snapshot`, `diff` | drift: laws whose amendments missed a dependent; snapshot: the state at one date; diff: the changes between two dates. |
+| `--cmd` | `string` | `drift` |  | one of `drift`, `snapshot`, `diff` | `drift`: laws whose amendments missed a dependent; `snapshot`: the state at one date; `diff`: the changes between two dates. |
 | `--history-git` | `string` |  | yes | free text | Bare git history of the statute corpus (needs the full history, not the pinned shallow clone). |
 | `--at` | `string` |  |  | free date | Date to look at, as YYYY-MM-DD. |
 | `--at2` | `string` |  |  | free date | Second date of a comparison, as YYYY-MM-DD. |
@@ -701,7 +703,7 @@ Frequent terms and clusters
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Frequent terms and clusters. Reads the outputs of earlier runs: laws, units (the current run of the producing stage unless --input-run names another). Writes: term_clusters.
+Frequent terms and clusters. Reads the outputs of earlier runs: `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `term_clusters`.
 
 **Examples**
 
@@ -726,7 +728,7 @@ Rule-based term types
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Rule-based term types. Reads the outputs of earlier runs: laws, term_clusters (the current run of the producing stage unless --input-run names another). Writes: term_types.
+Rule-based term types. Reads the outputs of earlier runs: `laws`, `term_clusters` (the current run of the producing stage unless --input-run names another). Writes: `term_types`.
 
 **Examples**
 
@@ -748,7 +750,7 @@ Cycles at article and unit level
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Cycles at article and unit level. Reads the outputs of earlier runs: edges, law_graph, laws, term_uses, terms (the current run of the producing stage unless --input-run names another). Writes: analysis.
+Cycles at article and unit level. Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `term_uses`, `terms` (the current run of the producing stage unless --input-run names another). Writes: `analysis`.
 
 **Examples**
 

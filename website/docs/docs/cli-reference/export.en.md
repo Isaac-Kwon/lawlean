@@ -16,6 +16,8 @@ Export runs to a lawlean-data tree
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+Environment: `LAWLEAN_LAWS`
+
 **Examples**
 
 ```bash
@@ -38,7 +40,9 @@ Build the query catalog (statistics, text search) from the adopted runs
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Build the query catalog (statistics, text search) from the adopted runs. Writes: catalog_report.
+Build the query catalog (statistics, text search) from the adopted runs. Writes: `catalog_report`.
+
+Environment: `LAWLEAN_LAWS`
 
 **Examples**
 
@@ -59,6 +63,8 @@ Write the viewer's precedent data
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+Environment: `LAWLEAN_LAWS`
+
 **Examples**
 
 ```bash
@@ -75,6 +81,8 @@ lawlean-cli export precedent <TO>
 Build the analysis dataset release (Parquet and CSV tables)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+Environment: `LAWLEAN_LAWS`
 
 **Examples**
 
@@ -95,6 +103,8 @@ lawlean-cli export release --db <DB> --to <TO> --data-repo <DATA_REPO>
 Split one export tree into a data tree and a Lean tree
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+Environment: `LAWLEAN_LAWS`
 
 **Examples**
 
