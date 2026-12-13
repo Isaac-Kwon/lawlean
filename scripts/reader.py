@@ -5,7 +5,7 @@
   python scripts/reader.py impact --graph <graph run> [--analyses <analyses run>] [--max-depth 3] [--cap 300]
   python scripts/reader.py obligations --graph <graph run> --extract-rules <extract_rules run> [--law L001999] [--export md|docx|both]
   python scripts/reader.py similar --graph <graph run> [--article UID ...] [--text TEXT ...] [--queries FILE] [--boilerplate <PA6 run>]
-  python scripts/reader.py lint FILE --graph <graph run> [--kind statute] [--parent LAW]
+  python scripts/reader.py lint FILE... --graph <graph run> [--complexity-run <PA2 run>] [--kind statute] [--parent LAW]
   python scripts/reader.py bundle --graph <graph run> --extract-rules <extract_rules run> [--budget 20000]
                                   [--law L001692 ...] [--sample 20] [--judgements FILE]
 
@@ -172,12 +172,14 @@ def cmd_similar(a) -> int:
 def cmd_lint(a) -> int:
     from lawlean.reader import lint
     g = a.graph.resolve()
-    f = a.file.resolve()
-    inputs = [common.file_input(f), common.file_input(g / "laws.jsonl", run_id_of(g)), common.dir_input(g / "parsed", run_id_of(g))]
+    files = [f.resolve() for f in a.file]
+    cr = (a.complexity_run and a.complexity_run.resolve()) or lint.default_complexity_run()
+    inputs = [common.file_input(f) for f in files] + [common.file_input(g / "laws.jsonl", run_id_of(g)), common.dir_input(g / "parsed", run_id_of(g)),
+                                                     common.file_input(cr / lint.METRICS_FILE, run_id_of(cr))]
     for n in lint.RULE_FILES:
         inputs.append(common.file_input(lint.VOCAB / n))
-    params = {"graph_run": run_id_of(g), "draft": f.name, "kind": a.kind, "parent": a.parent}
-    cfg = {"graph": g, "file": f, "kind": KINDS[a.kind], "parent": a.parent}
+    params = {"graph_run": run_id_of(g), "complexity_run": run_id_of(cr), "drafts": [f.name for f in files], "kind": a.kind, "parent": a.parent}
+    cfg = {"graph": g, "files": files, "complexity_run": cr, "kind": KINDS[a.kind], "parent": a.parent}
 
     def body(path_of, progress):
         return lint.run(cfg, path_of, params, progress)
@@ -242,8 +244,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--judgements", type=Path, help="json with the hand judgement of the queries (kept in the run, precision in counts)")
     p.set_defaults(func=cmd_similar)
     p = sub.add_parser("lint", help="draft lint: parsing-only checks on pasted draft text (RE5)")
-    p.add_argument("file", type=Path, help="draft text file (markdown like the corpus: ##### 제1조 (제목), ① paragraphs, 1. items)")
+    p.add_argument("file", type=Path, nargs="+", help="draft text file (markdown like the corpus: ##### 제1조 (제목), ① paragraphs, 1. items)")
     p.add_argument("--graph", type=Path, required=True, help="graph run (laws, parsed/) the citations are resolved against")
+    p.add_argument("--complexity-run", type=Path, help="survey_complexity run whose article metrics give the complexity limits (default: the newest one not superseded)")
     p.add_argument("--kind", default="statute", choices=sorted(KINDS), help="kind of the drafted rule")
     p.add_argument("--parent", help="title of the parent statute, when the draft is a decree or a rule")
     p.add_argument("--show", action="store_true", help="print the findings after the run")

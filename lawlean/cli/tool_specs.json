@@ -5758,7 +5758,7 @@
       "flags": [],
       "help": "draft text file (markdown like the corpus: ##### 제1조 (제목), ① paragraphs, 1. items)",
       "metavar": null,
-      "multiple": false,
+      "multiple": true,
       "name": "file",
       "positional": true,
       "required": true,
@@ -5777,6 +5777,21 @@
       "name": "graph",
       "positional": false,
       "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "complexity_run",
+      "flags": [
+       "--complexity-run"
+      ],
+      "help": "survey_complexity run whose article metrics give the complexity limits (default: the newest one not superseded)",
+      "metavar": null,
+      "multiple": false,
+      "name": "complexity_run",
+      "positional": false,
+      "required": false,
       "type": "path"
      },
      {

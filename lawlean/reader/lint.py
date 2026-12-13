@@ -6,7 +6,7 @@ layout: a line that begins ``제N조(제목)`` becomes an article heading, a lin
 ``가.`` a sub-item. The checks reuse the code of the parsing-only analyses and the pinned rule tables:
 
   PA2 complexity    sentence length, nesting depth, 다만, parenthesis depth, 「」 per sentence of an article, against the 95th
-                    percentile of the live articles of the adopted PA2 run (``COMPLEXITY``)
+                    percentile of the live articles of a PA2 run read at run time (``load_limits``; the run id is in the output)
   PA3 style         ``vocab/style_rules.tsv``; the rules S01-S07 are ``practice (unverified)`` and are labelled so
   PA4 abbreviation  ``lawlean.survey.abbrev.analyse_law`` on the draft as one law
   PA7 delegation    ``lawlean.extract.delegation`` + ``vocab/delegation_scope_rules.tsv``: blanket and partial delegations
@@ -34,13 +34,39 @@ VOCAB = Path(__file__).resolve().parents[2] / "vocab"
 RULE_FILES = ("style_rules.tsv", "delegation_scope_rules.tsv")
 DRAFT = "DRAFT"                      # law id of the draft; its units are DRAFT.A1.P1 ...
 WORDING = "review candidate"
-# 95th percentile of the live articles of the adopted PA2 run 20261213-142626-survey_complexity-f588 (article_metrics.complexity.tsv)
-COMPLEXITY = {"max_sentence_len": 199, "max_depth": 3, "dampi": 1, "paren_depth": 1, "quote_per_sentence": 1.0}
+LIMIT_METRICS = ("max_sentence_len", "max_depth", "dampi", "paren_depth", "quote_per_sentence")
+PERCENTILE = 95
+METRICS_FILE = "article_metrics.complexity.tsv"
 COMPLEXITY_LABEL = {"max_sentence_len": "longest sentence (characters)", "max_depth": "nesting depth (조 1, 항 2, 호 3, 목 4)",
                     "dampi": "다만 count", "paren_depth": "parenthesis depth", "quote_per_sentence": "「」 pairs per sentence"}
 RE_ART = re.compile(r"^(제\d+조(?:의\d+)?)\s*(\(.*?\))")
 RE_ITEM = re.compile(r"^(\d+(?:의\d+)?)\.\s")
 RE_SUB = re.compile(r"^([가-하])\.\s")
+
+
+def default_complexity_run(ws: Path | None = None) -> Path:
+    """The newest succeeded survey_complexity run that is not marked as superseded."""
+    from lawlean.quality import runio
+    root = (ws or runio.workspace()) / "out" / "runs"
+    for d in sorted(root.glob("*-survey_complexity-*"), reverse=True):
+        try:
+            m = json.loads((d / "manifest.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if m.get("status") == "succeeded" and "SUPERSEDED" not in (m.get("note") or "") and (d / METRICS_FILE).exists():
+            return d
+    raise SystemExit("no usable survey_complexity run in out/runs; give --complexity-run")
+
+
+def load_limits(run: Path) -> dict:
+    """95th percentile of each metric over the live articles of a PA2 run, with where it came from."""
+    import csv
+    import numpy as np
+    with (run / METRICS_FILE).open(encoding="utf-8", newline="") as fh:
+        rows = [r for r in csv.DictReader(fh, delimiter="\t") if r["deleted"] == "0"]
+    lim = {k: float(np.percentile([float(r[k]) for r in rows], PERCENTILE)) for k in LIMIT_METRICS}
+    return {"limits": {k: (int(v) if v == int(v) else round(v, 4)) for k, v in lim.items()}, "run": run.name,
+            "percentile": PERCENTILE, "articles": len(rows)}
 
 
 def to_corpus_layout(src: str) -> str:
@@ -134,7 +160,7 @@ def finding(check: str, rid: str, u: dict, message: str, evidence: str = "", **e
 
 
 # ── checks ───────────────────────────────────────────────────────────────────────────────────────────────
-def check_complexity(units: list[dict]) -> list[dict]:
+def check_complexity(units: list[dict], source: dict) -> list[dict]:
     out = []
     arts: dict[str, list[dict]] = {}
     for u in units:
@@ -147,10 +173,10 @@ def check_complexity(units: list[dict]) -> list[dict]:
         ns = acc["n_sentences"]
         m = {"max_sentence_len": acc["max_sentence_len"], "max_depth": acc["max_depth"], "dampi": acc["dampi"],
              "paren_depth": acc["paren_depth"], "quote_per_sentence": round(acc["quotes"] / ns, 4) if ns else 0}
-        for k, limit in COMPLEXITY.items():
+        for k, limit in source["limits"].items():
             if m[k] > limit:
-                out.append(finding("PA2", k, us[0], f"{COMPLEXITY_LABEL[k]} is {m[k]}, above the {limit} that 95% of the live articles of the pinned corpus stay within",
-                                   value=m[k], limit=limit, scope="article"))
+                out.append(finding("PA2", k, us[0], f"{COMPLEXITY_LABEL[k]} is {m[k]}, above the {limit} that {source['percentile']}% of the live articles stay within (limits of run {source['run']})",
+                                   value=m[k], limit=limit, limits_run=source["run"], scope="article"))
     return out
 
 
@@ -273,20 +299,24 @@ def check_citations(units: list[dict], env: Env, kind: str, parent: str | None) 
     return out
 
 
-def lint_text(src: str, env: Env, kind: str = "법률", parent: str | None = None) -> list[dict]:
+def lint_text(src: str, env: Env, limits: dict, kind: str = "법률", parent: str | None = None) -> list[dict]:
     doc = parse.parse_text(to_corpus_layout(src))
     units = flatten(doc)
-    found = (check_complexity(units) + check_style(units, style.load_rules()) + check_abbrev(units)
+    found = (check_complexity(units, limits) + check_style(units, style.load_rules()) + check_abbrev(units)
              + check_delegation(units, kind) + check_citations(units, env, kind, parent))
     order = {u["uid"]: i for i, u in enumerate(units)}
     found.sort(key=lambda f: (order.get(f["unit"], 0), f["check"], f["rule"], f["message"]))
     return found
 
 
-def report_md(file: str, found: list[dict]) -> str:
+def report_md(file: str, found: list[dict], limits: dict | None = None) -> str:
     out = [f"# Draft lint of {file}", "",
            f"All findings are {WORDING}s: legal discretion and interpretation may make them valid. Style rules marked "
-           "`practice (unverified)` follow drafting practice whose guidance source has not been verified.", ""]
+           "`practice (unverified)` follow drafting practice whose guidance source has not been verified."]
+    if limits:
+        out.append(f"Complexity limits: {limits['percentile']}th percentile of the live articles of run {limits['run']}: "
+                   + ", ".join(f"{k} {v}" for k, v in limits["limits"].items()) + ".")
+    out.append("")
     if not found:
         out.append("No findings.")
     for f in found:
@@ -296,15 +326,20 @@ def report_md(file: str, found: list[dict]) -> str:
 
 
 def run(cfg: dict, path_of, params: dict, progress) -> dict:
-    progress({"phase": "reading", "done": 0, "total": 3})
+    files = cfg["files"]
+    progress({"phase": "reading", "done": 0, "total": len(files)})
     env = Env(cfg["graph"])
-    src = cfg["file"].read_text(encoding="utf-8")
-    progress({"phase": "checking", "done": 1, "total": 3})
-    found = lint_text(src, env, cfg["kind"], cfg.get("parent"))
-    progress({"phase": "writing", "done": 2, "total": 3})
-    path_of("lint.json").write_text(json.dumps({"rule": RULE, "wording": WORDING, "file": cfg["file"].name, "findings": found},
+    limits = load_limits(cfg["complexity_run"])
+    docs, md, by = {}, [], Counter()
+    for i, f in enumerate(files):
+        progress({"phase": "checking", "done": i, "total": len(files)})
+        found = lint_text(f.read_text(encoding="utf-8"), env, limits, cfg["kind"], cfg.get("parent"))
+        docs[f.name] = found
+        md.append(report_md(f.name, found, limits if i == 0 else None))
+        by.update(x["check"] for x in found)
+    progress({"phase": "writing", "done": len(files), "total": len(files)})
+    path_of("lint.json").write_text(json.dumps({"rule": RULE, "wording": WORDING, "complexity_limits": limits, "files": docs},
                                                ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
-    path_of("lint.md").write_text(report_md(cfg["file"].name, found), encoding="utf-8", newline="\n")
-    by = Counter(f["check"] for f in found)
-    progress({"phase": "done", "done": 3, "total": 3})
-    return {"counts": {"findings": len(found), **dict(sorted(by.items()))}, "outputs": ["lint.json", "lint.md"]}
+    path_of("lint.md").write_text("\n".join(md), encoding="utf-8", newline="\n")
+    progress({"phase": "done", "done": 1, "total": 1})
+    return {"counts": {"files": len(files), "findings": sum(by.values()), **dict(sorted(by.items()))}, "outputs": ["lint.json", "lint.md"]}

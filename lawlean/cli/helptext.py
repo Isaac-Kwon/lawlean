@@ -214,10 +214,11 @@ BY_COMMAND: dict[str, dict[str, str]] = {
                       "no_repeat": "Skip re-running the first setting; that repeat measures the noise between runs.",
                       "gold_only": "Send exactly the gold-labelled articles (every law of the gold file; --law and --n are ignored) so gold scores compare across runs.",
                       "gold": "Gold answers corrected by hand (jsonl; only lines with labeled=true are scored). Default gold/<task>.jsonl."},
-    "analysis.reader-lint": {"file": "Draft text file to check: article headings, circled-number paragraphs, numbered items, lettered sub-items.",
+    "analysis.reader-lint": {"file": "Draft text files to check: article headings, circled-number paragraphs, numbered items, lettered sub-items.",
                              "graph": "Graph run whose laws and parsed/ files the citations of the draft are resolved against.",
                              "kind": "Kind of the drafted rule: `statute`, `presidential`, `ministerial` or `ordinance`; a blanket delegation in a statute next to penalties or duties is a candidate.",
                              "parent": "Title of the parent statute when the draft is an enforcement decree or rule, so that its short citations resolve.",
+                             "complexity_run": "Complexity run whose article metrics give the 95th-percentile limits; default: the newest one that is not superseded.",
                              "show": "Print the findings after the run."},
     "analysis.law-dates": {"cmd": "`build`: make the date table; `at`: laws in force on a date; `verify`: check the table.",
                            "run": "Run of the date table to read.", "list": "Which kind of law to list: in force, pending, unavailable, repealed or unknown."},
@@ -876,14 +877,16 @@ KO: dict[str, str] = {
         "hub_laws 교차 확인에 쓸 분석 실행 (out/runs 아래의 ID 또는 디렉터리)",
     "legal-checks run with legal/periods.jsonl (id under out/runs or directory)":
         "legal/periods.jsonl이 든 legal-checks 실행 (out/runs 아래의 ID 또는 디렉터리)",
-    "Draft text file to check: article headings, circled-number paragraphs, numbered items, lettered sub-items.":
-        "점검할 초안 텍스트 파일: 조 제목, 원숫자 항, 숫자 호, 가나다 목.",
+    "Draft text files to check: article headings, circled-number paragraphs, numbered items, lettered sub-items.":
+        "점검할 초안 텍스트 파일(여러 개 가능): 조 제목, 원숫자 항, 숫자 호, 가나다 목.",
     "Graph run whose laws and parsed/ files the citations of the draft are resolved against.":
         "초안의 인용을 해소하는 데 쓰는 그래프 실행 (laws와 parsed/ 파일).",
     "Kind of the drafted rule: `statute`, `presidential`, `ministerial` or `ordinance`; a blanket delegation in a statute next to penalties or duties is a candidate.":
         "초안의 종류: `statute`, `presidential`, `ministerial`, `ordinance`. 법률에서 벌칙이나 의무 곁의 포괄 위임은 검토 후보로 봅니다.",
     "Title of the parent statute when the draft is an enforcement decree or rule, so that its short citations resolve.":
         "초안이 시행령이나 시행규칙일 때 모법의 제목. 약식 인용을 해소하는 데 씁니다.",
+    "Complexity run whose article metrics give the 95th-percentile limits; default: the newest one that is not superseded.":
+        "복잡도 한계(95번째 백분위수)를 주는 조문 지표가 든 복잡도 실행. 기본값은 대체되지 않은 가장 최근 실행입니다.",
     "Print the findings after the run.":
         "실행이 끝나면 점검 결과를 화면에 출력합니다.",
     "article or unit uid to look up; repeat for several":
