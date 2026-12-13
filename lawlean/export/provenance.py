@@ -385,6 +385,8 @@ def document(roles: dict, lineage: SymLineage | None, used_sym: bool, exporter_c
     if sym:
         models = lineage.used_models() if lineage else []
         human = not (sym.path / "answers.jsonl").is_file()
+        acts["align"] = {"method": "rule", "name": "lawlean.export.align (words of the symbols in the unit text)",
+                         "run_id": None, "code_commit": exporter_commit}
         acts["slots"] = {"method": "rule", "name": "lawlean.corpus.slots (clause slots)", "run_id": None,
                          "code_commit": exporter_commit}
         if human:
@@ -433,6 +435,7 @@ def document(roles: dict, lineage: SymLineage | None, used_sym: bool, exporter_c
         "sym": sym_chain,
         "lean": sym_chain[:-1] + ["lean", "lean_compile", "export"],
         "rule": ["corpus", "parse", "graph", "rules", "export"],
+        "align": ["corpus", "parse", "slots", "align", "export"],
         "vocab:base_vocab": ["base_vocab", "export"],
         "vocab:hand_lexicon": ["hand_lexicon", "export"],
     }

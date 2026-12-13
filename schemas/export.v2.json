@@ -254,7 +254,24 @@
         "norms": { "type": "array", "items": { "$ref": "#/$defs/norm" } },
         "sanctions": { "type": "array", "items": { "type": "object", "required": ["id", "src", "sort"] } },
         "deemings": { "type": "array", "items": { "type": "object", "required": ["id", "src", "as", "who"] } },
-        "skipped": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["slot", "reason"], "properties": { "slot": { "type": "string" }, "reason": { "type": "string" } } } }
+        "skipped": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["slot", "reason"], "properties": { "slot": { "type": "string" }, "reason": { "type": "string" } } } },
+        "align": {
+          "type": "array",
+          "description": "[unit, start, end, symbol name, how it was found, uses] (export.md section 5)",
+          "items": {
+            "type": "array",
+            "minItems": 6,
+            "maxItems": 6,
+            "prefixItems": [
+              { "$ref": "#/$defs/uid" },
+              { "type": "integer", "minimum": 0 },
+              { "type": "integer", "minimum": 0 },
+              { "type": "string" },
+              { "enum": ["phrase", "name", "compound", "inflected", "parts", "gloss"] },
+              { "type": "array", "items": { "type": "string" } }
+            ]
+          }
+        }
       }
     },
     "vocab": {
@@ -305,6 +322,19 @@
               "pure": { "$ref": "#/$defs/lines" },
               "human": { "$ref": "#/$defs/lines" },
               "fixes": { "type": "object", "additionalProperties": { "type": "integer" }, "description": "mechanical repairs the generator made to this item" }
+            }
+          }
+        },
+        "symbols": {
+          "type": "object",
+          "description": "term -> lines of its declaration and uses in pure.lean and human.lean",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["uses"],
+            "properties": {
+              "decl": { "type": "string", "pattern": "^[0-9]+ [0-9]+$", "description": "pure line, human line" },
+              "uses": { "type": "array", "items": { "type": "string", "pattern": "^\\S+ \\S+ [0-9]+ [0-9]+$", "description": "item id, field or -, pure line, human line" } }
             }
           }
         }

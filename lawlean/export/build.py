@@ -10,7 +10,7 @@ from collections import Counter, defaultdict
 from functools import lru_cache
 from pathlib import Path
 
-from lawlean.export import lean, leantree, provenance, sym, textref
+from lawlean.export import align, lean, leantree, provenance, sym, textref
 from lawlean.export.extras import Extras
 from lawlean.export.serial import (MAX_BYTES, ExportError, json_doc, json_line, tsv_line, uid_key, write_bytes,
                                    write_lines)
@@ -291,6 +291,15 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
                 elif not origin and group_of(law) == "L011357" and v["name"] in hand:
                     origin = "hand_lexicon"
                 vocab[i] = {**v, "origin": origin} if origin else v
+        if records:
+            # where the words of each symbol are, among the units of its article
+            by_art: dict[str, dict] = defaultdict(dict)
+            for u in units:
+                by_art[".".join(u["uid"].split(".")[:2])][u["uid"]] = u.get("text") or ""
+            known = {v["name"]: v for v in vocab}
+            for r in records:
+                if r["ok"]:
+                    r["align"] = align.align(r, by_art.get(r["article"], {}), known)
 
         base = f"laws/{law}"
         by_src: dict[str, list] = defaultdict(list)

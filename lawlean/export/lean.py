@@ -7,6 +7,7 @@ from collections import Counter, defaultdict
 from contextlib import contextmanager
 from pathlib import Path
 
+from lawlean.export import leansymbols
 from lawlean.export.serial import json_doc, write_bytes
 from lawlean.lean.symir import Emitter
 from lawlean.leangen.emit import emit_group
@@ -101,6 +102,7 @@ def generate(docs: dict[str, dict], laws: set[str], enum_dir: Path, autofix: boo
                                     for x in full.get(kind) or [] if id(x) not in kept]
                 result = emit_group(doc, units, autofix=autofix, emitter=Tracked)
                 result["omitted"] = omitted
+                _add_symbols(result, doc, max_bytes, log)
             except (ValueError, KeyError, TypeError) as e:
                 log(f"no Lean for {group}: {type(e).__name__}: {e}")
                 continue
@@ -110,6 +112,16 @@ def generate(docs: dict[str, dict], laws: set[str], enum_dir: Path, autofix: boo
             else:
                 out[group] = result
     return out
+
+
+def _add_symbols(result: dict, doc: dict, max_bytes: int, log) -> None:
+    """Put the symbol lines in the index; leave them out rather than lose a group's Lean to the file limit."""
+    quoted = {v["phrase"]: v["name"] for v in doc.get("vocab") or [] if v.get("kind") == "ot" and v.get("phrase")}
+    index = result["index"]
+    result["index"] = {**index, "symbols": leansymbols.symbols(result, quoted)}
+    if len(_data(result, "lean_index")) > max_bytes:
+        log(f"Lean of {doc['law']}: the symbol lines do not fit the file limit and are left out")
+        result["index"] = index
 
 
 def _data(result: dict, key: str) -> bytes:

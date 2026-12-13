@@ -1,22 +1,28 @@
 #!/usr/bin/env python3
-"""Q1.2: clause split + particle role candidates for pilot laws, compared with lawlean/nlp/decompose.py.
+"""Q1.2: clause split + particle role candidates.
 
   python scripts/q1_clauses.py --out <rule-run out dir> --law L011357 --law L000167
+  python scripts/q1_clauses.py --out <rule-run out dir> --all [--jobs N] [--plain]
 
-Writes out/runs/<id>-q1-clauses-*/: clauses.jsonl, compare.md, manifest.json. The input is units.jsonl of a
-stage-01 run (read-only).
+Writes out/runs/<id>-q1-clauses-*/: clauses.jsonl, manifest.json, and for chosen laws compare.md (the split compared
+with lawlean/nlp/decompose.py). The input is units.jsonl of a stage-01 run (read-only). Rules on Kiwi morphemes, no
+language model. --all splits every statute in N processes; on a terminal a progress screen is shown (q stops), with
+--plain or without a terminal progress is printed as lines. The output order is that of units.jsonl either way.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import multiprocessing
+import os
 import sys
+import time
 from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from lawlean.platform import log  # noqa: E402
+from lawlean.platform import dashkit, log  # noqa: E402
 from lawlean.nlp.actions import lemma  # noqa: E402
 from lawlean.nlp.decompose import decompose  # noqa: E402
 from lawlean.nlp.clauses import analyze  # noqa: E402
@@ -77,15 +83,77 @@ def compare(rows: list[tuple[str, str, list[dict], list[dict]]]) -> tuple[Counte
     return st, ex
 
 
+def _split(unit: tuple[str, str, str]) -> tuple[str, str, list[str], str]:
+    """(uid, law, clause lines, error) of one unit, in a worker."""
+    uid, law, text = unit
+    try:
+        return uid, law, [json.dumps({"uid": uid, "law": law, **c}, ensure_ascii=False) + "\n"
+                          for c in analyze(text)], ""
+    except Exception as e:  # noqa: BLE001 - one bad unit must not end a corpus run
+        return uid, law, [], f"{type(e).__name__}: {e}"
+
+
+def split_all(units: Path, jobs: int, plain: bool) -> None:
+    todo = list(own_texts(units))
+    total = len(todo)
+    board = dashkit.Dashboard() if dashkit.use_tui(plain) else None
+    ticker = dashkit.Ticker(0.3 if board else 15.0)
+    start = time.monotonic()
+    params = {"all": True, "jobs": jobs, "out": str(units.parent)}
+    with Run("q1-clauses", params=params, inputs=[units]) as run, multiprocessing.Pool(jobs) as pool, \
+            (run.dir / "clauses.jsonl").open("w", encoding="utf-8", newline="\n") as fh:
+        n, failed, law_count, last = 0, [], set(), ""
+        if board:
+            board.enter()
+        try:
+            for done, (uid, law, lines, error) in enumerate(pool.imap(_split, todo, chunksize=100), 1):
+                fh.writelines(lines)
+                n += len(lines)
+                law_count.add(law)
+                if error:
+                    failed.append(f"{uid}: {error}")
+                if done < total and not ticker.due():
+                    continue
+                spent = time.monotonic() - start
+                left = spent / done * (total - done)
+                status = f"{done}/{total} units, {n} clauses, {len(failed)} failed, {jobs} workers"
+                if not board:
+                    print(f"{status}, {dashkit.dur(spent)} spent, {dashkit.dur(left)} left", file=sys.stderr,
+                          flush=True)
+                    continue
+                if "q" in board.keys():
+                    raise KeyboardInterrupt
+                width = board.size()[0]
+                cells = max(10, min(50, width - 30))
+                filled = cells * done // max(1, total)
+                board.draw([dashkit.cut(s, width) for s in (
+                    "Splitting every statute into clauses (q stops)", "",
+                    f"[{'#' * filled}{'.' * (cells - filled)}] {100 * done // max(1, total)}%", status,
+                    f"{dashkit.dur(spent)} spent, {dashkit.dur(left)} left", uid,
+                    failed[-1] if failed else "")])
+        finally:
+            if board:
+                board.leave()
+        run.stats = {"units": total, "laws": len(law_count), "units_clauses": n, "failed_units": len(failed),
+                     "failures": failed[:50]}
+    print(json.dumps({"run": str(run.dir), **run.stats}, ensure_ascii=False))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=workspace() / "lawlean" / "out")
     ap.add_argument("--law", action="append", default=[], help="L-ID (repeat)")
+    ap.add_argument("--all", action="store_true", help="every statute (no comparison)")
+    ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 2))
+    ap.add_argument("--plain", action="store_true", help="status lines instead of the progress screen")
     log.add_args(ap)
     a = ap.parse_args()
     log.setup(a)
     laws = a.law or ["L011357", "L000167"]
     units = a.out / "units.jsonl"
+    if a.all:
+        split_all(units, a.jobs, a.plain or a.no_tui)
+        return
     with Run("q1-clauses", params={"laws": laws, "out": str(a.out)}, inputs=[units]) as run:
         rows = []
         n = 0
