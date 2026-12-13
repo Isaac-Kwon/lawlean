@@ -868,6 +868,9 @@ def main() -> None:
     except Exception as e:  # noqa: BLE001
         sys.exit(f"연결 실패 {client.host}: {e!r}")
     rl = None if a.dump_requests else runlog.start(od / "runlog", "sym", client, a)   # usage: od/runlog/sym_<stamp>.json, sym_summary.{json,md}
+    if rl is not None:                  # which prompt wording produced these answers (rerun manifests read it)
+        rl.record_prompts([ROOT / "prompts" / n for n in ("system_base.md", "task_sym.md")]
+                          + ([ROOT / "prompts" / "task_sym_candidates.md"] if a.candidates else []), ROOT)
     gold = {}
     gp = ROOT / "gold" / "ir.jsonl"
     if gp.exists():
