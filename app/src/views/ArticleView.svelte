@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tick } from "svelte";
   import type { LeanSpot, Marks } from "../data/annotate";
-  import type { LeanDecl, LeanVariant } from "../data/contract";
+  import type { ArticleLean, LeanDecl, LeanVariant } from "../data/contract";
   import type { Source } from "../data/source";
   import { articleOf, lawOf, unitLabel } from "../data/uid";
   import Async from "../lib/Async.svelte";
@@ -71,6 +71,8 @@
     decls: LeanDecl[];
     conversion: { term: string; ident: string }[];
     leanFiles: { file: string; lines: string[] }[];
+    leanSymbols: ArticleLean["symbols"];
+    variant: LeanVariant;
     /** False when the export has no clause split for this law. */
     hasClauses: boolean;
   }
@@ -84,7 +86,8 @@
     ]);
     return {
       marks: { clauses: clauses ?? [], terms, notes: records.notes }, hasClauses: clauses !== null,
-      decls: lean?.decls ?? [], conversion: lean?.conversion ?? [], leanFiles,
+      decls: lean?.decls ?? [], conversion: lean?.conversion ?? [], leanFiles, leanSymbols: lean?.symbols,
+      variant: leanVariant,
     };
   }
   const extra = $derived(mode === "plain" ? null : load(uid, variant));
@@ -143,7 +146,7 @@
               {#if !record}<p class="muted small">{t("No model analysis for this article, so no Lean counterparts.")}</p>{/if}
               <AnnotatedText {source} unit={top} marks={{ ...x.marks, refs: article.cites, record }}
                 mode={mode === "labels" ? "labels" : "underline"} decls={x.decls} conversion={x.conversion}
-                leanFiles={x.leanFiles} selected={uid} {activeSlot} onslot={pick} onlean={toLean} />
+                leanFiles={x.leanFiles} leanSymbols={x.leanSymbols} variant={x.variant} selected={uid} {activeSlot} onslot={pick} onlean={toLean} />
             {:catch error}
               <p class="muted small" role="alert">{t("Marks are not available.")} {error.message}</p>
               {@render plain()}

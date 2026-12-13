@@ -1,14 +1,14 @@
 <script lang="ts">
   // The article text with the sentence role and the Lean counterpart written on its words. Lean counterparts
   // are named by the Korean term; the romanised identifier is secondary detail.
-  import type { LeanDecl, Provenance, SymbolInfo, UnitNode } from "../data/contract";
+  import type { AlignVia, ArticleLean, LeanDecl, LeanVariant, Provenance, SymbolInfo, UnitNode } from "../data/contract";
   import {
     BROWSER, recordOrigin, RULE, symbolOrigin, trace, traceInBrowser, UNKNOWN, type Subject,
   } from "../data/provenance";
   import type { Source } from "../data/source";
   import Prov from "./Prov.svelte";
   import {
-    annotate, declaredAt, identOf, isExact, usedAt,
+    annotate, declaredAt, identOf, indexedSpots, isExact, usedAt,
     type Conversion, type LeanSpot, type Marks, type Match, type RoleKind, type Word,
   } from "../data/annotate";
   import { unitMark } from "../data/uid";
@@ -26,12 +26,15 @@
     decls: LeanDecl[];
     conversion: Conversion;
     leanFiles: { file: string; lines: string[] }[];
+    /** Lines per symbol from the Lean index; without it the lines are searched for in the code. */
+    leanSymbols?: ArticleLean["symbols"];
+    variant?: LeanVariant;
     selected: string;
     activeSlot?: string | null;
     onslot?: (slot: string) => void;
     onlean: (spot: LeanSpot) => void;
   }
-  let { source, unit, marks, mode, decls, conversion, leanFiles, selected, activeSlot = null, onslot, onlean }: Props = $props();
+  let { source, unit, marks, mode, decls, conversion, leanFiles, leanSymbols, variant = "pure", selected, activeSlot = null, onslot, onlean }: Props = $props();
 
   let prov = $state<Provenance | null>(null);
   $effect(() => {
@@ -59,7 +62,10 @@
     traceInBrowser(source, await roleSubject(uid, w, r), [["word", w.text], ["placement", "from positions in the data, onto this word"]]);
   const matchTrace = (w: Word, s: Word["symbols"][number]) => () =>
     traceInBrowser(source, { type: "symbol", symbol: s.symbol, record: marks.record },
-      [["word", w.text], ["match", MATCH[s.match]]]);
+      [["word", w.text], ["match", matchName(s)],
+        ...(s.match === "exported"
+          ? [["position", "from the data: rules of the exporter (lawlean.export.align), no model"] as [string, unknown]]
+          : [])]);
 
   const ROLE_NAMES: Record<RoleKind, string> = {
     reference: "reference", deontic: "deontic", condition: "condition", subject: "subject", object: "object",
@@ -70,14 +76,31 @@
     may: "may", obligation: "must", prohibition: "must not", cannot: "cannot", negation: "not", "may+not": "may not",
     deeming: "deemed",
   };
-  const MATCH: Record<Match, string> = {
+  const VIA: Record<AlignVia, string> = {
+    phrase: "exported: the analysis quotes these words", name: "exported: the word is the term",
+    compound: "exported: these words spell the term", inflected: "exported: the term without its verb ending",
+    parts: "exported: the term's pieces, in order", gloss: "exported: words of the term's explanation",
+  };
+  const MATCH: Record<Exclude<Match, "exported">, string> = {
     phrase: "exact: the analysis quotes these words", name: "guess: same spelling as the term",
     part: "guess: a word of this unit is part of the term", gloss: "guess: a word of this unit is in the term's explanation",
   };
+  const matchName = (s: Word["symbols"][number]) => (s.match === "exported" ? VIA[s.via!] : MATCH[s.match]);
   const roleName = (r: { role: RoleKind; detail?: string }) =>
     r.role === "deontic" ? t(MODALITY[r.detail ?? ""] ?? "deontic") : t(ROLE_NAMES[r.role]);
+  /** A symbol's Lean lines: from the index, else searched in the code (older data). */
+  function spots(s: SymbolInfo): { declared: LeanSpot | null; used: LeanSpot[] } {
+    if (leanSymbols) {
+      const entry = leanSymbols[s.name];
+      return entry ? indexedSpots(entry, variant, decls, leanFiles) : { declared: null, used: [] };
+    }
+    return { declared: declaredAt(s.name, conversion, leanFiles), used: usedAt(s.name, conversion, decls, s.phrase) };
+  }
   /** Where a symbol's name leads: its declaration, else its first use. */
-  const target = (s: SymbolInfo) => declaredAt(s.name, conversion, leanFiles) ?? usedAt(s.name, conversion, decls, s.phrase)[0];
+  const target = (s: SymbolInfo) => {
+    const x = spots(s);
+    return x.declared ?? x.used[0];
+  };
   const koreanNames = $derived(termMap(conversion));
   /** A Lean line with the identifiers read back as their <<terms>>. */
   const readable = (code: string) => tokenize(code, koreanNames).map((x) => x.text).join("");
@@ -177,23 +200,28 @@
     {:else}<span class="row muted">{t("No role marked")}</span>{/each}
     <span class="head">{t("Lean counterpart")}</span>
     {#each w.symbols as s (s.symbol.name)}
-      {@const at = declaredAt(s.symbol.name, conversion, leanFiles)}
+      {@const lines = spots(s.symbol)}
       {@const ident = identOf(s.symbol.name, conversion)}
       <span class="sym" class:guess={!isExact(s.match)}>
-        <span class="row"><strong class="term">{s.symbol.name}</strong> <span class="badge" class:warn={!isExact(s.match)}>{t(MATCH[s.match])}</span></span>
+        <span class="row"><strong class="term">{s.symbol.name}</strong> <span class="badge" class:warn={!isExact(s.match)}>{t(matchName(s))}</span></span>
         <span class="row">
           <Prov origin={symbolOrigin(s.symbol, marks.record, prov)} role="Symbol" title={s.symbol.name}
             trace={() => trace(source, { type: "symbol", symbol: s.symbol, record: marks.record })} />
-          <Prov origin={BROWSER} role="Match" title="{w.text}: {s.symbol.name}" trace={matchTrace(w, s)} />
+          <Prov origin={s.match === "exported" ? RULE : BROWSER} role="Match" title="{w.text}: {s.symbol.name}" trace={matchTrace(w, s)} />
         </span>
         {#if s.symbol.gloss}<span>{s.symbol.gloss}</span>{/if}
         {#if ident}<span class="muted ident">{t("Identifier")}: {ident}</span>{/if}
-        {#if at}{@render spot(at, t("Declaration"))}{/if}
-        {#each usedAt(s.symbol.name, conversion, decls, s.symbol.phrase) as u (u.file + u.line)}
+        {#if s.uses?.length}<span class="muted ident">{t("Taken from here by")}: {s.uses.join(", ")}</span>{/if}
+        {#if lines.declared}{@render spot(lines.declared, t("Declaration"))}{/if}
+        {#each lines.used as u (u.file + u.line)}
           {@render spot(u, `${u.decl ?? ""} ${u.field ?? ""}`)}
         {/each}
       </span>
     {:else}<span class="row muted" data-testid="unmapped">{t("No Lean symbol is mapped to this word.")}</span>{/each}
+    {#if w.fields.length}
+      <span class="head">{t("Norm fields written from this word")}</span>
+      <span class="row"><code>{w.fields.join(", ")}</code></span>
+    {/if}
     {#if w.norms.length}
       <span class="head">{t("In the source clause of (exact, whole clause)")}</span>
       {#each w.norms as n (n.id)}
@@ -241,7 +269,7 @@
           {/each}
           {#each w.symbols.filter((s) => s.first) as s (s.symbol.name)}
             {@const at = target(s.symbol)}
-            <button tabindex="-1" class="name" class:guess={!isExact(s.match)} disabled={!at} title={t(MATCH[s.match])}
+            <button tabindex="-1" class="name" class:guess={!isExact(s.match)} disabled={!at} title={t(matchName(s))}
               onclick={(e) => { e.stopPropagation(); if (at) onlean(at); }}>{s.symbol.name}{isExact(s.match) ? "" : "?"}</button>
           {/each}
           {#if !w.symbols.length}<span class="none" aria-hidden="true">·</span>{/if}
@@ -281,10 +309,10 @@
     <p class="legend-body">
       {#each Object.keys(ROLE_NAMES) as role (role)}<span><span class="dot r-{role}"></span><span class="r-{role}">{t(ROLE_NAMES[role as RoleKind])}</span></span> {/each}
       <br />
-      {#if mode === "labels"}{t("Lean under the word: solid = exact, dashed with ? = guess, ▸ = norm of the clause, · = no Lean symbol.")}
-      {:else}{t("λ = Lean symbol (exact), λ? = guessed from spelling, no sign = no Lean symbol. Hover or focus a word.")}{/if}
+      {#if mode === "labels"}{t("Lean under the word: solid = placed by the data, dashed with ? = browser guess, ▸ = norm of the clause, · = no Lean symbol.")}
+      {:else}{t("λ = Lean symbol placed by the data, λ? = guessed from spelling in the browser, no sign = no Lean symbol. Hover or focus a word.")}{/if}
       {t("Arrow keys move between words. Roles are rule-based candidates.")}
-      {t("Words are matched and placed in your browser. A word's card names the origin of each mark.")}
+      {t("A word's card names the rule or guess behind each mark.")}
     </p>
   </details>
   {@render node(unit)}

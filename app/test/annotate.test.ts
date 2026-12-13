@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { annotate, declaredAt, identOf, usedAt, type Marks } from "../src/data/annotate";
+import { annotate, declaredAt, identOf, indexedSpots, usedAt, type Marks } from "../src/data/annotate";
 import type { ArticleNorms, SymbolInfo } from "../src/data/contract";
 
 const text = "처리자는 동의를 받은 경우에는 개인정보를 수집할 수 있다.";
@@ -43,6 +43,27 @@ describe("annotate", () => {
   it("puts the norm on its whole source clause, labelled once", () => {
     expect(words.every((w) => w.norms.length === 1)).toBe(true);
     expect(words.filter((w) => w.starts.length).map((w) => w.text)).toEqual(["처리자는"]);
+  });
+  it("uses the data's positions first and guesses only for what the data does not place", () => {
+    const align: NonNullable<ArticleNorms["align"]> = [
+      ["L1.A1", 5, 11, "동의받음", "inflected", ["A1.N1.cond"]],
+      ["L1.A1", 18, 23, "", "name", ["A1.N1.obj"]],
+    ];
+    const { words } = annotate("L1.A1", text, { ...marks, record: { ...record, align } });
+    const word = (w: string) => words.find((x) => x.text === w)!;
+    expect(word("동의를").symbols).toMatchObject([{ match: "exported", via: "inflected", uses: ["A1.N1.cond"] }]);
+    // a phrase the analysis quotes is exact, so it stays beside the exported mark
+    expect(word("받은").symbols.map((s) => `${s.symbol.name}:${s.match}`)).toEqual(["동의받음:exported", "수집요건:phrase"]);
+    expect(word("개인정보를").symbols).toMatchObject([{ match: "name" }]);
+    expect(word("개인정보를").fields).toEqual(["A1.N1.obj"]);
+  });
+  it("reads the Lean lines the index records, per variant", () => {
+    const files = [{ file: "human.lean", lines: ["opaque «동의» : Prop", "  cond := «동의»"] }];
+    const decls = [{ norm_id: "A1.N1", name: "Lawlean.Sym.L1.A1.N1", file: "human.lean" }];
+    const entry = { decl: "9 1", uses: ["A1.N1 cond 9 2", "A9.N1 act 9 2"] };
+    expect(indexedSpots(entry, "human", decls, files)).toMatchObject({
+      declared: { line: 1 }, used: [{ line: 2, decl: "A1.N1", field: "cond" }],
+    });
   });
   it("finds the Lean lines of a symbol in both variants", () => {
     const conversion = [{ term: "<<동의>>", ident: "Dongui" }];

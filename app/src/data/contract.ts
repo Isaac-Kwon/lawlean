@@ -249,6 +249,18 @@ export interface ArticleNorms {
   deemings: Deeming[];
   skipped: { slot: string; reason: string }[];
   vocab: SymbolInfo[]; // symbols used by these records
+  /** Where each symbol's words are (export.md §5); absent in data sets whose exporter did not record them. */
+  align?: AlignRow[];
+}
+
+export type AlignVia = "phrase" | "name" | "compound" | "inflected" | "parts" | "gloss";
+/** [unit, start, end (code points), symbol name ("" = a tgt / obj field), rule, "<item id>.<field>" uses]. */
+export type AlignRow = [Uid, number, number, string, AlignVia, string[]];
+
+/** Lines of a symbol in the Lean files: "<pure> <human>" for the declaration, "<item> <field|-> <pure> <human>" per use. */
+export interface LeanSymbol {
+  decl?: string;
+  uses: string[];
 }
 
 // ---- Lean -------------------------------------------------------------------------------------------------
@@ -276,6 +288,8 @@ export interface ArticleLean {
   variant: LeanVariant;
   decls: LeanDecl[];
   conversion: { term: string; ident: string }[]; // "<<term>>" <-> identifier
+  /** term -> lines in the file of this variant (lean/index.json `symbols`); absent = not recorded. */
+  symbols?: Record<string, LeanSymbol>;
 }
 
 // ---- terms and symbols ------------------------------------------------------------------------------------
