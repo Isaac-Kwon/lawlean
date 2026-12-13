@@ -79,6 +79,6 @@ Within v1 changes are additive.
 
 ## 6. Who emits it
 
-Stages that emit it: survey (every subcommand), reader (impact, bundle, obligations) and the law map. Other lanes
+Stages that emit it: survey (every subcommand; steps from the progress phases, ko/en column labels from `lawlean/survey/viewspec.py`; PA5 marks its provisional tables, counts and text with the label `held`, "held, waits on review", kind `provisional`, and copies no preview rows of them), reader (impact, bundle, obligations) and the law map. Other lanes
 adopt it with the call above and add the file to their declared outputs (`Out("view", optional=True)`; tool stages need
 nothing, `tool/` is already an output).
