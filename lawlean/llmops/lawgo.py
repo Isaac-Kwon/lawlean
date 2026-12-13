@@ -637,6 +637,10 @@ class _Collection:
                             groups=[dict(g) for g in self.groups.values()],
                             latency=round(sum(self.latencies) / len(self.latencies), 3) if self.latencies else None,
                             controls={"paused": self.paused, "workers": self.n_workers, "gap": self.gap})
+            if progress.peek_due():              # the progress state view: the targets and how far each is
+                progress.peek(["target", "done", "total", "ok", "failed"],
+                              [[g["name"], g["done"], g["total"], g["ok"], g["failed"]] for g in self.groups.values()],
+                              {"done": self.done, "ok": ok, "failed": len(self.failed)}, title="collecting")
 
     def halt(self, why: str) -> None:
         self.stopped = self.stopped or why

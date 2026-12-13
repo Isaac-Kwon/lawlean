@@ -116,12 +116,15 @@ def cmd_run(a) -> int:
                 res = stage.run(cfg, ctx, progress)
                 progress({"phase": "writing", "done": 0, "total": 0})
                 _write(res, a.dest / "lawmap.json")
+                _write_view(res, a.dest)
                 where = a.dest
             else:
                 with stage_run(ws, "lawmap", params, files, pins) as sr:
                     res = stage.run(cfg, ctx, progress)
                     progress({"phase": "writing", "done": 0, "total": 0})
                     _write(res, sr.output("lawmap.json", "lawmap"))
+                    _write_view(res, sr.dir)
+                    sr.artifacts.append(("view.json", "view"))
                     sr.counts = {"unit": "law", "total": res["counts"]["laws"]}
                     sr.run.m["params"]["stats"] = res["counts"]
                     sr.run.m["params"]["lsstmd_files"] = res["used"]
@@ -137,6 +140,17 @@ def cmd_run(a) -> int:
     print(where)
     print(json.dumps(res["counts"], ensure_ascii=False))
     return 0
+
+
+def _write_view(res: dict, directory: Path) -> None:
+    """view.json beside lawmap.json (docs/contracts/view.md): the counts of the law map."""
+    from lawlean.platform import view
+    v = view.View("lawmap", "Law map", title_ko="법령 지도", labels=["rule_based"],
+                  summary="Domains, folded laws, aggregated cross-law edges and finding counts")
+    v.step("build", "Build the law map", counts={k: n for k, n in res["counts"].items() if isinstance(n, (int, float))})
+    v.output("lawmap", "lawmap.json", "json", bytes=(directory / "lawmap.json").stat().st_size, step="build")
+    v.counts("counts", "Counts", res["counts"])
+    v.write(directory)
 
 
 def _write(res: dict, path: Path) -> None:

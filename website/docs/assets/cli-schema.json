@@ -7475,6 +7475,219 @@
    "target": "tool_analysis_reader_impact"
   },
   {
+   "description": "Draft lint: `complexity`, `style`, `abbreviations`, `delegation` scope and citations of pasted draft text (RE5)",
+   "description_ko": "초안 점검: 붙여 넣은 초안의 복잡도, 문체, 약칭, 위임 범위, 인용 (RE5)",
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "examples": [
+    "lawlean-cli analysis reader-lint <FILE> --graph <GRAPH>"
+   ],
+   "group": "analysis",
+   "id": "analysis.reader-lint",
+   "kind": "tool",
+   "name": "reader-lint",
+   "options": [
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "file"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "Draft text files to check: article headings, circled-number paragraphs, numbered items, lettered sub-items.",
+     "help_ko": "점검할 초안 텍스트 파일(여러 개 가능): 조 제목, 원숫자 항, 숫자 호, 가나다 목.",
+     "multiple": true,
+     "name": "file",
+     "positional": true,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": true,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--graph"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Graph run whose laws and parsed/ files the citations of the draft are resolved against.",
+     "help_ko": "초안의 인용을 해소하는 데 쓰는 그래프 실행 (laws와 parsed/ 파일).",
+     "multiple": false,
+     "name": "graph",
+     "positional": false,
+     "provider": "runs",
+     "provider_args": {
+      "artifact": "edges"
+     },
+     "provider_where": "Runs in out/runs and out/legacy. Arguments: stage (several separated by commas), artifact (the run must output it; several separated by commas mean any of them), stage, status (default succeeded). The run that is current for its stage is marked.",
+     "required": true,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--complexity-run"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "Complexity run whose article metrics give the 95th-percentile limits; default: the newest one that is not superseded.",
+     "help_ko": "복잡도 한계(95번째 백분위수)를 주는 조문 지표가 든 복잡도 실행. 기본값은 대체되지 않은 가장 최근 실행입니다.",
+     "multiple": false,
+     "name": "complexity_run",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": false,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": [
+      "ministerial",
+      "ordinance",
+      "presidential",
+      "statute"
+     ],
+     "default": "statute",
+     "flags": [
+      "--kind"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Kind of the drafted rule: `statute`, `presidential`, `ministerial` or `ordinance`; a blanket delegation in a statute next to penalties or duties is a candidate.",
+     "help_ko": "초안의 종류: `statute`, `presidential`, `ministerial`, `ordinance`. 법률에서 벌칙이나 의무 곁의 포괄 위임은 검토 후보로 봅니다.",
+     "multiple": false,
+     "name": "kind",
+     "positional": false,
+     "provider": "enum",
+     "provider_args": {},
+     "provider_where": "A fixed list of values of this command.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--parent"
+     ],
+     "free_text": true,
+     "free_text_kind": "text",
+     "help": "Title of the parent statute when the draft is an enforcement decree or rule, so that its short citations resolve.",
+     "help_ko": "초안이 시행령이나 시행규칙일 때 모법의 제목. 약식 인용을 해소하는 데 씁니다.",
+     "multiple": false,
+     "name": "parent",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: free text.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": false,
+     "flags": [
+      "--show"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Print the findings after the run.",
+     "help_ko": "실행이 끝나면 점검 결과를 화면에 출력합니다.",
+     "multiple": false,
+     "name": "show",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [
+      "--plain"
+     ],
+     "choices": null,
+     "default": false,
+     "flags": [
+      "--no-tui"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "status lines instead of the screen",
+     "help_ko": "화면 대신 상태 줄로 출력합니다",
+     "multiple": false,
+     "name": "plain",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--job"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Queue the command on the daemon instead of running it here.",
+     "help_ko": "여기서 실행하지 않고 데몬의 대기열에 올립니다.",
+     "multiple": false,
+     "name": "job",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Draft lint: `complexity`, `style`, `abbreviations`, `delegation` scope and citations of pasted draft text (RE5)",
+   "summary_ko": "초안 점검: 붙여 넣은 초안의 복잡도, 문체, 약칭, 위임 범위, 인용 (RE5)",
+   "target": "tool_analysis_reader_lint"
+  },
+  {
    "description": "Per-actor obligation sheets: `filings`, `deadlines`, `forms`, `sanctions` (RE2)",
    "description_ko": "주체별 의무 시트: 신고, 기한, 서식, 벌칙 (RE2)",
    "env": [
@@ -7732,6 +7945,256 @@
    "summary": "Per-actor obligation sheets: `filings`, `deadlines`, `forms`, `sanctions` (RE2)",
    "summary_ko": "주체별 의무 시트: 신고, 기한, 서식, 벌칙 (RE2)",
    "target": "tool_analysis_reader_obligations"
+  },
+  {
+   "description": "Similar-provision finder: nearest boilerplate cluster members and the majority form (RE4)",
+   "description_ko": "비슷한 조항 찾기: 가장 가까운 상투 문구 군집 구성원과 군집의 다수 문언 (RE4)",
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "examples": [
+    "lawlean-cli analysis reader-similar --graph <GRAPH>"
+   ],
+   "group": "analysis",
+   "id": "analysis.reader-similar",
+   "kind": "tool",
+   "name": "reader-similar",
+   "options": [
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--graph"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "graph run (`units`, `laws`, `edges`, `parsed/`)",
+     "help_ko": "그래프 실행 (`units`, `laws`, `edges`, `parsed/`)",
+     "multiple": false,
+     "name": "graph",
+     "positional": false,
+     "provider": "runs",
+     "provider_args": {
+      "artifact": "edges"
+     },
+     "provider_where": "Runs in out/runs and out/legacy. Arguments: stage (several separated by commas), artifact (the run must output it; several separated by commas mean any of them), stage, status (default succeeded). The run that is current for its stage is marked.",
+     "required": true,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [
+      "--plain"
+     ],
+     "choices": null,
+     "default": false,
+     "flags": [
+      "--no-tui"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "status lines instead of the screen",
+     "help_ko": "화면 대신 상태 줄로 출력합니다",
+     "multiple": false,
+     "name": "plain",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": true,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--article"
+     ],
+     "free_text": true,
+     "free_text_kind": "text",
+     "help": "article or unit uid to look up; repeat for several",
+     "help_ko": "찾아볼 조문 또는 단위 uid. 여러 번 지정할 수 있습니다",
+     "multiple": true,
+     "name": "article",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: free text.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": true,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--text"
+     ],
+     "free_text": true,
+     "free_text_kind": "text",
+     "help": "pasted provision text to look up; repeat for several",
+     "help_ko": "찾아볼 조항 텍스트. 여러 번 지정할 수 있습니다",
+     "multiple": true,
+     "name": "text",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: free text.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--queries"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "file with one uid or one text per line",
+     "help_ko": "한 줄에 uid 하나 또는 텍스트 하나가 든 파일",
+     "multiple": false,
+     "name": "queries",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": false,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--boilerplate"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "adopted survey_boilerplate run; checked that the clusters are reproduced",
+     "help_ko": "채택된 survey_boilerplate 실행. 군집이 그대로 재현되는지 확인합니다",
+     "multiple": false,
+     "name": "boilerplate",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": false,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": 20261213,
+     "flags": [
+      "--seed"
+     ],
+     "free_text": true,
+     "free_text_kind": "number",
+     "help": "seed of the MinHash (the adopted PA6 run used 20261213)",
+     "help_ko": "MinHash 시드 (채택된 PA6 실행은 20261213을 썼습니다)",
+     "multiple": false,
+     "name": "seed",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a number.",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--index-cache"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "directory that keeps the built index between runs",
+     "help_ko": "만든 색인을 실행 사이에 보관하는 디렉터리",
+     "multiple": false,
+     "name": "index_cache",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": false,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--judgements"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "json with the hand judgement of the queries (kept in the run, precision in counts)",
+     "help_ko": "질의를 손으로 판정한 json (실행에 보관하며 정밀도는 counts에 기록합니다)",
+     "multiple": false,
+     "name": "judgements",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": false,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--job"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Queue the command on the daemon instead of running it here.",
+     "help_ko": "여기서 실행하지 않고 데몬의 대기열에 올립니다.",
+     "multiple": false,
+     "name": "job",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Similar-provision finder: nearest boilerplate cluster members and the majority form (RE4)",
+   "summary_ko": "비슷한 조항 찾기: 가장 가까운 상투 문구 군집 구성원과 군집의 다수 문언 (RE4)",
+   "target": "tool_analysis_reader_similar"
   },
   {
    "description": "Defined-term and abbreviation consistency review candidates (PA4)",
@@ -19460,6 +19923,66 @@
    "target": "pipeline.llm"
   },
   {
+   "description": "Run every analysis of the official law.go.kr data whose inputs exist, in plan order (no model calls). Steps: `lawgo_build`, `lawgo_reconcile`. Each step is a stage run; its inputs are the current runs of the earlier stages. A step whose input data is missing is skipped with a plain message; the others still run.",
+   "description_ko": "공식 law.go.kr 자료로 하는 분석을 입력이 있는 것부터 계획 순서대로 실행 (모델 호출 없음). 단계: `lawgo_build`, `lawgo_reconcile`. 각 단계는 단계 실행이며, 입력은 앞선 단계의 현재 실행입니다. 입력 자료가 없는 단계는 안내 문구와 함께 건너뛰고 나머지는 계속 실행합니다.",
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "examples": [
+    "lawlean-cli pipeline official"
+   ],
+   "group": "pipeline",
+   "id": "pipeline.official",
+   "kind": "native",
+   "name": "official",
+   "options": [
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": [
+      "lawgo_build",
+      "lawgo_reconcile"
+     ],
+     "default": null,
+     "flags": [
+      "--from-stage"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Start at this step; earlier steps are skipped.",
+     "help_ko": "이 단계부터 시작합니다. 앞 단계는 건너뜁니다.",
+     "multiple": false,
+     "name": "from_stage",
+     "positional": false,
+     "provider": "enum",
+     "provider_args": {},
+     "provider_where": "A fixed list of values of this command.",
+     "required": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Run every analysis of the official law.go.kr data whose inputs exist, in plan order (no model calls)",
+   "summary_ko": "공식 law.go.kr 자료로 하는 분석을 입력이 있는 것부터 계획 순서대로 실행 (모델 호출 없음)",
+   "target": "pipeline.official"
+  },
+  {
    "description": "Run every rule-based stage in order (no model calls). Steps: `01_enumerate`, `01b_enumerate_ext:admrule`, `01b_enumerate_ext:ordinance`, `01b_enumerate_ext:precedent`, `02a_alias_table`, `02_build_graph`, `02b_ext_graph:admrule`, `02b_ext_graph:ordinance`, `03_analyses`, `03b_ext_analyses`, `03c_open_texture`, `03d_legal_checks`, `03f_unit_cycles`, `03g_implicit_terms`, `06_conflicts`. Each step is a stage run; its inputs are the current runs of the earlier stages.",
    "description_ko": "규칙 기반 단계를 모두 순서대로 실행 (모델 호출 없음). 단계: `01_enumerate`, `01b_enumerate_ext:admrule`, `01b_enumerate_ext:ordinance`, `01b_enumerate_ext:precedent`, `02a_alias_table`, `02_build_graph`, `02b_ext_graph:admrule`, `02b_ext_graph:ordinance`, `03_analyses`, `03b_ext_analyses`, `03c_open_texture`, `03d_legal_checks`, `03f_unit_cycles`, `03g_implicit_terms`, `06_conflicts`. 각 단계는 단계 실행이며, 입력은 앞선 단계의 현재 실행입니다.",
    "env": [
@@ -19693,7 +20216,9 @@
     "analysis.quantities",
     "analysis.reader-bundle",
     "analysis.reader-impact",
+    "analysis.reader-lint",
     "analysis.reader-obligations",
+    "analysis.reader-similar",
     "analysis.survey-abbrev",
     "analysis.survey-bodies",
     "analysis.survey-boilerplate",
@@ -19758,6 +20283,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": null,
@@ -20202,7 +20728,9 @@
     "analysis.quantities",
     "analysis.reader-bundle",
     "analysis.reader-impact",
+    "analysis.reader-lint",
     "analysis.reader-obligations",
+    "analysis.reader-similar",
     "analysis.survey-abbrev",
     "analysis.survey-bodies",
     "analysis.survey-boilerplate",
@@ -20267,6 +20795,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": null,
@@ -20405,7 +20934,9 @@
     "analysis.quantities",
     "analysis.reader-bundle",
     "analysis.reader-impact",
+    "analysis.reader-lint",
     "analysis.reader-obligations",
+    "analysis.reader-similar",
     "analysis.survey-abbrev",
     "analysis.survey-bodies",
     "analysis.survey-boilerplate",
@@ -20470,6 +21001,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": null,
@@ -20619,7 +21151,9 @@
     "analysis.quantities",
     "analysis.reader-bundle",
     "analysis.reader-impact",
+    "analysis.reader-lint",
     "analysis.reader-obligations",
+    "analysis.reader-similar",
     "analysis.survey-abbrev",
     "analysis.survey-bodies",
     "analysis.survey-boilerplate",
@@ -20684,6 +21218,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": "1",
@@ -20755,7 +21290,9 @@
     "analysis.quantities",
     "analysis.reader-bundle",
     "analysis.reader-impact",
+    "analysis.reader-lint",
     "analysis.reader-obligations",
+    "analysis.reader-similar",
     "analysis.survey-abbrev",
     "analysis.survey-bodies",
     "analysis.survey-boilerplate",
@@ -20820,6 +21357,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": null,
@@ -20876,7 +21414,9 @@
     "analysis.quantities",
     "analysis.reader-bundle",
     "analysis.reader-impact",
+    "analysis.reader-lint",
     "analysis.reader-obligations",
+    "analysis.reader-similar",
     "analysis.survey-abbrev",
     "analysis.survey-bodies",
     "analysis.survey-boilerplate",
@@ -20941,6 +21481,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": "1",
@@ -21010,7 +21551,9 @@
     "analysis.quantities",
     "analysis.reader-bundle",
     "analysis.reader-impact",
+    "analysis.reader-lint",
     "analysis.reader-obligations",
+    "analysis.reader-similar",
     "analysis.survey-abbrev",
     "analysis.survey-bodies",
     "analysis.survey-boilerplate",
@@ -21075,6 +21618,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": null,
@@ -21131,7 +21675,9 @@
     "analysis.quantities",
     "analysis.reader-bundle",
     "analysis.reader-impact",
+    "analysis.reader-lint",
     "analysis.reader-obligations",
+    "analysis.reader-similar",
     "analysis.survey-abbrev",
     "analysis.survey-bodies",
     "analysis.survey-boilerplate",
@@ -21196,6 +21742,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": null,
@@ -21376,7 +21923,9 @@
     "analysis.quantities",
     "analysis.reader-bundle",
     "analysis.reader-impact",
+    "analysis.reader-lint",
     "analysis.reader-obligations",
+    "analysis.reader-similar",
     "analysis.survey-abbrev",
     "analysis.survey-bodies",
     "analysis.survey-boilerplate",
@@ -21441,6 +21990,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": null,
@@ -21497,7 +22047,9 @@
     "analysis.quantities",
     "analysis.reader-bundle",
     "analysis.reader-impact",
+    "analysis.reader-lint",
     "analysis.reader-obligations",
+    "analysis.reader-similar",
     "analysis.survey-abbrev",
     "analysis.survey-bodies",
     "analysis.survey-boilerplate",
@@ -21562,6 +22114,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": null,
@@ -21631,7 +22184,9 @@
     "analysis.quantities",
     "analysis.reader-bundle",
     "analysis.reader-impact",
+    "analysis.reader-lint",
     "analysis.reader-obligations",
+    "analysis.reader-similar",
     "analysis.survey-abbrev",
     "analysis.survey-bodies",
     "analysis.survey-boilerplate",
@@ -21696,6 +22251,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": null,
@@ -21752,7 +22308,9 @@
     "analysis.quantities",
     "analysis.reader-bundle",
     "analysis.reader-impact",
+    "analysis.reader-lint",
     "analysis.reader-obligations",
+    "analysis.reader-similar",
     "analysis.survey-abbrev",
     "analysis.survey-bodies",
     "analysis.survey-boilerplate",
@@ -21817,6 +22375,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": null,
@@ -21922,7 +22481,9 @@
     "analysis.quantities",
     "analysis.reader-bundle",
     "analysis.reader-impact",
+    "analysis.reader-lint",
     "analysis.reader-obligations",
+    "analysis.reader-similar",
     "analysis.survey-abbrev",
     "analysis.survey-bodies",
     "analysis.survey-boilerplate",
@@ -21987,6 +22548,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": null,
@@ -22043,7 +22605,9 @@
     "analysis.quantities",
     "analysis.reader-bundle",
     "analysis.reader-impact",
+    "analysis.reader-lint",
     "analysis.reader-obligations",
+    "analysis.reader-similar",
     "analysis.survey-abbrev",
     "analysis.survey-bodies",
     "analysis.survey-boilerplate",
@@ -22108,6 +22672,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": null,
@@ -22164,7 +22729,9 @@
     "analysis.quantities",
     "analysis.reader-bundle",
     "analysis.reader-impact",
+    "analysis.reader-lint",
     "analysis.reader-obligations",
+    "analysis.reader-similar",
     "analysis.survey-abbrev",
     "analysis.survey-bodies",
     "analysis.survey-boilerplate",
@@ -22229,6 +22796,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": null,
@@ -22285,7 +22853,9 @@
     "analysis.quantities",
     "analysis.reader-bundle",
     "analysis.reader-impact",
+    "analysis.reader-lint",
     "analysis.reader-obligations",
+    "analysis.reader-similar",
     "analysis.survey-abbrev",
     "analysis.survey-bodies",
     "analysis.survey-boilerplate",
@@ -22350,6 +22920,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": null,

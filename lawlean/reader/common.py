@@ -68,11 +68,14 @@ def execute(stage: str, title: str, params: dict, inputs: list[dict], plain: boo
                 dest.mkdir(parents=True, exist_ok=True)
                 res = body(lambda n: dest / n, progress)
                 where = dest
+                write_view(dest, stage, title, res)
                 write_manifest(where / "reader_manifest.json", stage, params, inputs, pins, res, extra_manifest)
             else:
                 with stage_run(ws, stage, params, files, pins) as sr:
                     res = body(lambda n: sr.output(n, "reader"), progress)
-                    sr.counts = None
+                    sr.counts = res.get("run_counts")
+                    if write_view(sr.dir, stage, title, res):
+                        sr.artifacts.append(("view.json", "view"))
                     for i in inputs:
                         if i["type"] == "dir":
                             sr.run.m["inputs"].append({"type": "file", "file": i["file"], "sha256": i["sha256"]})
@@ -86,6 +89,17 @@ def execute(stage: str, title: str, params: dict, inputs: list[dict], plain: boo
         print("stopped; the output is incomplete", file=sys.stderr)
         raise SystemExit(130)
     return where, res
+
+
+def write_view(directory: Path, stage: str, title: str, res: dict) -> bool:
+    """view.json of a reader run (docs/contracts/view.md); a failure to describe never fails the run."""
+    from lawlean.platform import view
+    try:
+        view.auto(directory, stage, title, counts=res.get("counts") or {}, labels=["rule_based"])
+    except (OSError, ValueError) as e:
+        print(f"warning: view.json not written: {e}", file=sys.stderr)
+        return False
+    return True
 
 
 def _inside(p: Path, ws: Path) -> bool:

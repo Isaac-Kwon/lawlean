@@ -5,6 +5,7 @@ Whole sequences of stages run in order.
 | Commands | Summary |
 |---|---|
 | [`llm`](#pipeline-llm) | Run the per-article model stages in order (costs money) |
+| [`official`](#pipeline-official) | Run every analysis of the official law.go.kr data whose inputs exist, in plan order (no model calls) |
 | [`rules`](#pipeline-rules) | Run every rule-based stage in order (no model calls) |
 
 ### `pipeline llm` { #pipeline-llm }
@@ -27,6 +28,24 @@ lawlean-cli pipeline llm
 |---|---|---|---|---|---|
 | `--from-stage` | `string` |  |  | one of `04_llm_batch:classify`, `04_llm_batch:refcheck`, `04_llm_batch:ir`, `04_llm_batch:lean`, `04_llm_batch:holding` | Start at this step; earlier steps are skipped. |
 | `--yes` | `boolean` |  |  | switch | Confirm that the steps call a model and can cost money. |
+
+### `pipeline official` { #pipeline-official }
+
+Run every analysis of the official law.go.kr data whose inputs exist, in plan order (no model calls)
+
+Kind: native (implemented in the CLI); Resource class: `cpu`
+
+Run every analysis of the official law.go.kr data whose inputs exist, in plan order (no model calls). Steps: `lawgo_build`, `lawgo_reconcile`. Each step is a stage run; its inputs are the current runs of the earlier stages. A step whose input data is missing is skipped with a plain message; the others still run.
+
+**Examples**
+
+```bash
+lawlean-cli pipeline official
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--from-stage` | `string` |  |  | one of `lawgo_build`, `lawgo_reconcile` | Start at this step; earlier steps are skipped. |
 
 ### `pipeline rules` { #pipeline-rules }
 

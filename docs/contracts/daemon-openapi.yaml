@@ -121,6 +121,16 @@ paths:
                         bytes: { type: integer }
                         artifact: { type: string, description: "artifact id, or log" }
         4XX: { $ref: "#/components/responses/Error" }
+  /v1/runs/{runId}/view:
+    get:
+      operationId: getRunView
+      tags: [runs]
+      summary: The view.json of a run (lawlean.view/v1, docs/contracts/view.md); 404 when the run has none
+      parameters:
+        - { $ref: "#/components/parameters/RunId" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "../../schemas/view.v1.json" } } } }
+        4XX: { $ref: "#/components/responses/Error" }
   /v1/runs/{runId}/files/{path}:
     get:
       operationId: getRunFile
@@ -462,6 +472,17 @@ components:
               total: { type: [integer, "null"] }
               ok: { type: integer }
               failed: { type: integer }
+        peek:
+          type: object
+          description: "a live excerpt of the current step (progress state view), sent by the job at most every ~10 s; absent until a step sends one; cleared when a new phase starts"
+          properties:
+            title: { type: string, maxLength: 120 }
+            step: { type: string, description: "the phase that sent it" }
+            note: { type: string, maxLength: 240 }
+            t: { type: number, description: "when it was made, seconds since the epoch" }
+            columns: { type: array, maxItems: 20, items: { type: string, maxLength: 40 } }
+            rows: { type: array, maxItems: 20, items: { type: array, maxItems: 20, items: {} }, description: "most recent last; cells are numbers or text of at most 120 characters" }
+            counts: { type: object, maxProperties: 20, propertyNames: { maxLength: 40 }, additionalProperties: { type: number } }
     Preset:
       type: object
       additionalProperties: false
