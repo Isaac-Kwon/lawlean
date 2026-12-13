@@ -1,0 +1,53 @@
+# procedure nouns of PA8 (survey.py procedure-periods): the noun found in the sentence of a 03d period names its procedure.
+# match: substring, longest noun first; the noun within 30 characters after the period phrase is preferred ("30일 이내에 신고하여야"), else the nearest one within 15 characters before it.
+# source/reason: where the procedure is named, and why the noun is in the table. The table is a pinned list, not a model.
+noun	procedure	source	reason
+이의신청	이의신청	statutes (named step in many laws); 행정기본법 제36조 처분에 대한 이의신청	an objection to a decision; its period is set law by law
+이의제기	이의신청	statutes	same step as 이의신청, other wording
+행정심판	행정심판	행정심판법	appeal to an administrative appeals commission
+심판청구	행정심판	행정심판법; 국세기본법	request for an appeal
+심사청구	심사청구	국세기본법; 지방세기본법	request for review of a tax decision
+재심사	재심	statutes	re-examination of a decision
+재심의	재심	statutes	re-deliberation of a decision
+재심	재심	statutes	retrial or re-review
+소송	소송	statutes	a court action; the period is the filing limit
+제소	소송	statutes	filing an action
+청문	청문	행정절차법 제2조제5호, 제22조	hearing before a disadvantageous decision
+공청회	공청회	행정절차법 제2조제6호	public hearing
+의견제출	의견제출	행정절차법 제2조제7호, 제27조	submission of an opinion
+의견서	의견제출	행정절차법 제27조	written opinion
+사전통지	사전통지	행정절차법 제21조	advance notice of a disadvantageous decision
+변경신고	변경신고	statutes	notice of a change in a filed matter
+폐업신고	폐업신고	statutes	notice of closing a business
+휴업신고	폐업신고	statutes	notice of suspending a business (kept with 폐업신고)
+신고	신고	행정절차법 제40조; statutes	a filing or report to an authority
+신청	신청	행정절차법 제17조; statutes	an application
+통지	통지	행정절차법 제21조; statutes	a notice to the person concerned
+통보	통지	statutes	notice between authorities or to a person; kept with 통지
+공고	공고	statutes	a public notice
+고시	공고	statutes	an official notice; kept with 공고
+보고	보고	statutes	a report to an authority
+제출	제출	statutes	handing in a document
+회신	회신	statutes	a reply
+답변	회신	statutes	an answer; kept with 회신
+허가	허가	statutes	a permit
+등록	등록	statutes	a registration
+인가	인가	statutes	an approval that completes a private act
+승인	승인	statutes	an approval
+인증	인증	statutes	a certification
+납부	납부	statutes	payment of an amount due
+환급	환급	statutes	refund
+시정	시정	statutes	correction ordered of a violation
+이행	이행	statutes	performance of an ordered duty
+심의	심의	statutes	deliberation by a committee
+조사	조사	statutes	an investigation
+검사	검사	statutes	an inspection
+공개	공개	statutes	disclosure
+의결	의결	statutes	a resolution of a body
+추천	추천	statutes	a recommendation
+소집	소집	statutes	convening a meeting
+등기	등기	상법; 비송사건절차법; statutes	registration in a register of the court; its period is set law by law
+항고	소송	statutes (민사소송법 and special acts)	an appeal against a ruling; kept with 소송
+재항고	소송	statutes	a further appeal against a ruling; kept with 소송
+청구	청구	statutes	a claim or request made to an authority or an organ
+요청	요청	statutes	a request between authorities or to a person

@@ -29,7 +29,9 @@ Rule-based analyses over the corpus and the graph.
 | [`survey-abbrev`](#analysis-survey-abbrev) | Defined-term and abbreviation consistency review candidates (PA4) |
 | [`survey-complexity`](#analysis-survey-complexity) | Article complexity metrics and composite score by law, ministry and year (PA2) |
 | [`survey-delegation-scope`](#analysis-survey-delegation-scope) | Scope classes of the delegations: stated, partial, blanket, procedure (PA7) |
+| [`survey-legal-checks`](#analysis-survey-legal-checks) | Stage 03d on the graph run: periods, deeming, 준용, transitional rules, court annotations (input of PA8) |
 | [`survey-network`](#analysis-survey-network) | Law and article network: degree, PageRank, k-core, betweenness, communities, reading burden (PA1) |
+| [`survey-procedure-periods`](#analysis-survey-procedure-periods) | The same procedure with different periods, by procedure noun, with the outliers (PA8) |
 | [`sym-analyze`](#analysis-sym-analyze) | Word, citation, closure and grounding analyses of a recovered sym run (Q2) |
 | [`temporal`](#analysis-temporal) | Time axis over the version chain (needs full history) |
 | [`term-clusters`](#analysis-term-clusters) | Frequent terms and clusters |
@@ -597,7 +599,27 @@ lawlean-cli analysis survey-delegation-scope --graph <GRAPH> --rules <RULES>
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--graph` | `string` |  | yes | from `runs` | graph run (id under out/runs or directory) |
-| `--rules` | `string` |  | yes | free text | extract_rules run with delegations.jsonl |
+| `--rules` | `string` |  | yes | free text | extract_rules run with the rule records (id under out/runs or directory) |
+| `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
+| `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+
+### `analysis survey-legal-checks` { #analysis-survey-legal-checks }
+
+Stage 03d on the graph run: periods, deeming, 준용, transitional rules, court annotations (input of PA8)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+**Examples**
+
+```bash
+lawlean-cli analysis survey-legal-checks --graph <GRAPH>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--graph` | `string` |  | yes | from `runs` | graph run (id under out/runs or directory) |
 | `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
@@ -618,7 +640,28 @@ lawlean-cli analysis survey-network --graph <GRAPH>
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--graph` | `string` |  | yes | from `runs` | graph run (id under out/runs or directory) |
-| `--analyses` | `string` |  |  | free text | analyses run, for the hub_laws cross-check |
+| `--analyses` | `string` |  |  | free text | analyses run, for the hub_laws cross-check (id under out/runs or directory) |
+| `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
+| `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+
+### `analysis survey-procedure-periods` { #analysis-survey-procedure-periods }
+
+The same procedure with different periods, by procedure noun, with the outliers (PA8)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+**Examples**
+
+```bash
+lawlean-cli analysis survey-procedure-periods --graph <GRAPH> --legal <LEGAL>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--graph` | `string` |  | yes | from `runs` | graph run (id under out/runs or directory) |
+| `--legal` | `string` |  | yes | free text | legal-checks run with legal/periods.jsonl (id under out/runs or directory) |
 | `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |

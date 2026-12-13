@@ -140,8 +140,8 @@ class Ctx:
     """What a survey function receives: input directories, seed, a progress callback, the pin date."""
 
     def __init__(self, graph: Path, analyses: Path | None, rules: Path | None, seed: int, judged: dict | None,
-                 progress=None) -> None:
-        self.graph, self.analyses, self.rules = graph, analyses, rules
+                 progress=None, legal: Path | None = None) -> None:
+        self.graph, self.analyses, self.rules, self.legal = graph, analyses, rules, legal
         self.seed, self.judged = seed, judged
         self.pinned_at = pinned_at()
         self._progress = progress or (lambda phase, done=0, total=0: None)

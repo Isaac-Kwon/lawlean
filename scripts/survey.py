@@ -5,6 +5,8 @@
   python scripts/survey.py complexity       --graph <graph run>                                        (PA2)
   python scripts/survey.py abbrev           --graph <graph run>                                        (PA4)
   python scripts/survey.py delegation-scope --graph <graph run> --rules <extract_rules run>            (PA7)
+  python scripts/survey.py legal-checks     --graph <graph run>                                        (03d, input of PA8)
+  python scripts/survey.py procedure-periods --graph <graph run> --legal <legal-checks run>             (PA8)
 
 A run is an id under out/runs or a directory. Standalone, each subcommand makes a run (manifest with the sha256 of
 every input file); with --out the files are written there (the platform tool wrapper does this).
@@ -27,11 +29,18 @@ from lawlean.quality import runio                                      # noqa: E
 from lawlean.survey import common                                      # noqa: E402
 
 SEED = 20261213
+MODULES = {"network": "network", "complexity": "complexity", "abbrev": "abbrev", "delegation-scope": "delegscope",
+           "legal-checks": "legalrun", "procedure-periods": "periods"}
+OPTIONS = {"network": ("analyses",), "delegation-scope": ("rules",), "procedure-periods": ("legal",)}
+HELP = {"analyses": "analyses run, for the hub_laws cross-check", "rules": "extract_rules run with the rule records",
+        "legal": "legal-checks run with legal/periods.jsonl"}
 SUBS = {
+    "legal-checks": ("PA8", "survey_legal_checks", "Stage 03d (periods, deeming, 준용 ...) on the graph run, as a run of its own"),
     "network": ("PA1", "survey_network", "Network structure of the law and article graphs: PageRank, k-core, betweenness, communities, reading burden"),
     "complexity": ("PA2", "survey_complexity", "Drafting complexity per article, law, ministry and promulgation year"),
     "abbrev": ("PA4", "survey_abbrev", "In-law abbreviation and definition consistency"),
     "delegation-scope": ("PA7", "survey_delegation_scope", "Scope classes of delegation clauses: stated, partly stated, blanket"),
+    "procedure-periods": ("PA8", "survey_procedure_periods", "The same procedure with different periods, by procedure noun"),
 }
 
 
@@ -41,10 +50,8 @@ def build_parser() -> argparse.ArgumentParser:
     for name, (task, _stage, summary) in SUBS.items():
         p = sub.add_parser(name, help=f"{task}: {summary}", description=summary)
         p.add_argument("--graph", required=True, help="graph run (id under out/runs or directory)")
-        if name == "network":
-            p.add_argument("--analyses", help="analyses run, for the hub_laws cross-check")
-        if name == "delegation-scope":
-            p.add_argument("--rules", required=True, help="extract_rules run with delegations.jsonl")
+        for opt in OPTIONS.get(name, ()):
+            p.add_argument("--" + opt, required=opt != "analyses", help=f"{HELP[opt]} (id under out/runs or directory)")
         p.add_argument("--seed", type=int, default=SEED, help="seed of every sampling step")
         p.add_argument("--judgements", type=Path, help="json file with the hand judgement of the 30-row samples")
         p.add_argument("--out", type=Path, help="write the outputs here instead of a new run")
@@ -62,6 +69,7 @@ def main(argv: list[str] | None = None) -> int:
     graph = common.resolve_run(a.graph, ws)
     analyses = common.resolve_run(a.analyses, ws) if getattr(a, "analyses", None) else None
     rules = common.resolve_run(a.rules, ws) if getattr(a, "rules", None) else None
+    legal = common.resolve_run(a.legal, ws) if getattr(a, "legal", None) else None
     judged = json.loads(a.judgements.read_text(encoding="utf-8")) if a.judgements else None
     t0, last = time.monotonic(), [0.0]
 
@@ -73,21 +81,25 @@ def main(argv: list[str] | None = None) -> int:
         tail = f": {done:,}/{total:,}" if total else (f": {done:,}" if done else "")
         print(f"[{int(now - t0):4d}s] {task} {phase}{tail}", file=sys.stderr, flush=True)
 
-    ctx = common.Ctx(graph, analyses, rules, a.seed, judged, progress)
+    ctx = common.Ctx(graph, analyses, rules, a.seed, judged, progress, legal=legal)
     inputs = [graph / "laws.jsonl"]
     import importlib
-    mod = importlib.import_module("lawlean.survey." + {"network": "network", "complexity": "complexity", "abbrev": "abbrev",
-                                                        "delegation-scope": "delegscope"}[a.cmd])
+    mod = importlib.import_module("lawlean.survey." + MODULES[a.cmd])
     inputs += [graph / f for f in mod.GRAPH_FILES]
+    for d in getattr(mod, "GRAPH_DIRS", ()):
+        inputs += sorted(p for p in (graph / d).iterdir() if p.is_file())
     if analyses and a.cmd == "network":
         inputs.append(analyses / "analysis" / "hub_laws.csv")
     if rules:
         inputs += [rules / f for f in mod.RULE_FILES]
+    if legal:
+        inputs += [legal / f for f in mod.LEGAL_FILES]
     inputs += [Path(__file__).resolve().parents[1] / f for f in getattr(mod, "EXTRA_INPUTS", ())]
     if a.judgements:
         inputs.append(a.judgements)
     params = {"graph_run": common.run_id_of(graph), "analyses_run": common.run_id_of(analyses) if analyses else None,
-              "rules_run": common.run_id_of(rules) if rules else None, "seed": a.seed,
+              "rules_run": common.run_id_of(rules) if rules else None,
+              "legal_run": common.run_id_of(legal) if legal else None, "seed": a.seed,
               "judgements_sha256": runio.sha256(a.judgements) if a.judgements else None}
     try:
         with common.lifecycle(stage, params, inputs, a.out) as life:
