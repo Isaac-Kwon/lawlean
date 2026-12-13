@@ -23,6 +23,7 @@ from pathlib import Path
 from lawlean.corpus.ids import normalize_title
 from lawlean.extract import gosi
 from lawlean.llmops import lawgo, lawgo_net
+from lawlean.platform import parallel
 
 SNAPSHOT_FILE = "lawgo_snapshot.jsonl"
 ORDINANCE_FILE = "edges_lawgo_ordinance.jsonl"
@@ -159,8 +160,23 @@ class Instruments:
                 "why": "several_ordinances_of_that_name" if same else "not_in_ordinance_corpus"}
 
 
+_CACHE: Path | None = None
+
+
+def _init(cache: Path) -> None:
+    global _CACHE
+    _CACHE = cache
+
+
+def _read_head(job: tuple[str, str, tuple[str, ...]]) -> dict | None:
+    """The head fields of one cached rule / ordinance body (None: no such block), read in a worker."""
+    rel, block, fields = job
+    info = next((d[block] for d in lawgo.dicts(lawgo_net.read(_CACHE / rel)) if isinstance(d.get(block), dict)), None)
+    return {k: str(info.get(k) or "") for k in fields} if info else None
+
+
 def load_instruments(cache: Path, files: set[str], admrule: Path | None, ordinance: Path | None,
-                     track=lambda xs, desc: xs) -> Instruments:
+                     track=lambda xs, desc: xs, workers: int = 0) -> Instruments:
     ins = Instruments()
     if admrule:
         ins.commits["admrule-kr"], heads = git_heads(admrule, RULE_FIELDS, track=track)
@@ -171,20 +187,19 @@ def load_instruments(cache: Path, files: set[str], admrule: Path | None, ordinan
         for h in heads:
             ins.add_ordinance(h, "ordinance-kr")
     have = {h.get("행정규칙일련번호") for h in ins.rule_heads}    # a rule the checkout holds is taken from there
-    for rel in track(sorted(f for f in files if f.startswith("admrul/")), "law.go.kr rule bodies"):
-        if Path(rel).stem in have:
-            continue
-        info = next((d["행정규칙기본정보"] for d in lawgo.dicts(lawgo_net.read(Path(cache) / rel))
-                     if isinstance(d.get("행정규칙기본정보"), dict)), None)
+    rel_rules = [rel for rel in sorted(f for f in files if f.startswith("admrul/")) if Path(rel).stem not in have]
+    for info in parallel.pmap(_read_head, [(rel, "행정규칙기본정보", RULE_FIELDS) for rel in rel_rules], workers,
+                              initializer=_init, initargs=(Path(cache),), desc="law.go.kr rule bodies", unit="건"):
         if info:
-            ins.add_rule({k: str(info.get(k) or "") for k in RULE_FIELDS}, "lawgo")
-    for rel in track(sorted(f for f in files if f.startswith("ordin/")), "law.go.kr ordinance bodies"):
-        if Path(rel).stem in ins.ordinances:
-            continue
-        info = next((d["자치법규기본정보"] for d in lawgo.dicts(lawgo_net.read(Path(cache) / rel))
-                     if isinstance(d.get("자치법규기본정보"), dict)), None)
-        if info:
-            ins.add_ordinance({k: str(info.get(k) or "") for k in ORDINANCE_FIELDS}, "lawgo")
+            ins.add_rule(info, "lawgo")
+    # a body whose serial an earlier ordinance already holds is skipped; the check is repeated when the results
+    # are added, in sorted order, so the result is that of the serial loop
+    rel_ords = [rel for rel in sorted(f for f in files if f.startswith("ordin/")) if Path(rel).stem not in ins.ordinances]
+    for rel, info in zip(rel_ords, parallel.pmap(_read_head, [(rel, "자치법규기본정보", ORDINANCE_FIELDS) for rel in rel_ords],
+                                                  workers, initializer=_init, initargs=(Path(cache),),
+                                                  desc="law.go.kr ordinance bodies", unit="건")):
+        if info and Path(rel).stem not in ins.ordinances:
+            ins.add_ordinance(info, "lawgo")
     ins.done()
     return ins
 
@@ -202,19 +217,30 @@ def delegated_files(files: set[str], msts: dict[str, int]) -> dict[str, str]:
     return {uid: v.get(msts.get(uid, -1)) or v[max(v)] for uid, v in found.items()}
 
 
+def _delegated_rows(rel: str) -> list[dict]:
+    """The delegation rows of one cached lsDelegated answer, read in a worker."""
+    return lawgo.delegated_links(lawgo_net.read(_CACHE / rel))
+
+
 class Links:
     """The delegation rows law.go.kr gives for the corpus's laws, placed at units, with law targets resolved."""
 
-    def __init__(self, cache: Path, files: set[str], laws: list[dict], name_index: dict[str, str]) -> None:
+    def __init__(self, cache: Path, files: set[str], laws: list[dict], name_index: dict[str, str],
+                 workers: int = 1) -> None:
         self.cache = Path(cache)
         self.by_uid = {l["uid"]: l for l in laws}
         by_mst = {str(l.get("mst")): l["uid"] for l in laws if l.get("mst")}
         self.files = delegated_files(files, {l["uid"]: int(l["mst"]) for l in laws if str(l.get("mst", "")).isdigit()})
         self.rows: dict[str, list[dict]] = {}
         self.stats = Counter()
-        for uid, rel in sorted(self.files.items()):
+        items = sorted(self.files.items())
+        # parsing a cached answer into rows is the slow part and needs no shared state: workers do it, the rest
+        # (placing rows at units, resolving law targets) runs here in file order
+        parsed = parallel.pmap(_delegated_rows, [rel for _, rel in items], workers, initializer=_init,
+                               initargs=(self.cache,), desc="law.go.kr delegation links", unit="건")
+        for (uid, rel), rows in zip(items, parsed):
             out = []
-            for r in lawgo.delegated_links(lawgo_net.read(self.cache / rel)):
+            for r in rows:
                 if r["kind"] == "law" and "인용" in r["type"]:
                     continue                                   # a citation, not a delegation
                 unit = lawgo_net.unit_id(uid, r["position"])
@@ -271,11 +297,34 @@ def kind_fits(who: str, kind: str) -> bool:
     return kind == who
 
 
-def instrument_edges(links: Links, ins: Instruments, arts: dict[str, dict[str, str]]) -> tuple[list, list]:
+_INDEX: dict = {}
+
+
+def _init_edges(cache: Path, index: dict) -> None:
+    global _CACHE
+    _CACHE = cache
+    _INDEX["rules"] = index
+
+
+def _rule_edges(job: tuple[str, dict]) -> list[dict]:
+    """The admin-rule edges of one cached answer; `texts` holds only the articles of that law."""
+    rel, texts = job
+    return gosi.edges(_CACHE / rel, _INDEX["rules"], texts)
+
+
+def instrument_edges(links: Links, ins: Instruments, arts: dict[str, dict[str, str]],
+                     workers: int = 1) -> tuple[list, list]:
     """(admin-rule edges, ordinance edges) law.go.kr lists, with the source unit placed in the corpus text."""
     rules, ordinances = [], []
-    for uid, rel in sorted(links.files.items()):
-        for e in gosi.edges(links.cache / rel, ins.rules, arts):
+    items = sorted(links.files.items())
+    by_law: dict[str, dict] = defaultdict(dict)
+    for a, texts in arts.items():
+        by_law[a.split(".", 1)[0]][a] = texts
+    # each job carries only its law's article texts (the whole corpus text is too large to hand every worker)
+    found = parallel.pmap(_rule_edges, [(rel, by_law.get(uid, {})) for uid, rel in items], workers,
+                          initializer=_init_edges, initargs=(links.cache, ins.rules), desc="admin-rule edges", unit="건")
+    for (uid, rel), edges in zip(items, found):
+        for e in edges:
             e["body"] = ins.source.get(e["dst_law"] or "")
             rules.append(e)
         seen = set()
