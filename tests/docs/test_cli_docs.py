@@ -125,9 +125,16 @@ def server(site):
 
 
 @pytest.fixture(scope="session")
-def browser():
+def pw():
     sync_api = pytest.importorskip("playwright.sync_api")
     with sync_api.sync_playwright() as p:
+        yield p
+
+
+@pytest.fixture(scope="session")
+def browser(pw):
+    if True:
+        p = pw
         try:
             exe = os.environ.get("LAWLEAN_CHROMIUM")  # a chrome.exe when playwright's own download is not installed
             b = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
@@ -694,4 +701,59 @@ def test_explainer_tree_fits_a_phone(browser, server):
     page.locator("svg.cx-graph g.cx-node[data-id='g:llm']").click() if page.evaluate("window.lawleanCliExplorer.mode()") == "graph" else None
     r = page.evaluate("({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth})")
     assert r["sw"] <= r["cw"]
+    context.close()
+
+
+# ---------------------------------------------------------------- explainer keeps the site navigation (W11)
+@pytest.fixture(scope="session", params=["chromium", "webkit"])
+def engine(request, pw):
+    try:
+        b = getattr(pw, request.param).launch()
+    except Exception as exc:
+        pytest.skip(f"no {request.param} for playwright: {exc}")
+    yield b
+    b.close()
+
+
+@pytest.mark.parametrize("lang", ["en", "ko"])
+@pytest.mark.parametrize("width", [1280, 1440, 390])
+def test_explainer_shows_the_navigation_and_fits_the_page(engine, server, lang, width):
+    context, page, errors = open_explorer(engine, server, lang, viewport={"width": width, "height": 900})
+    r = page.evaluate("({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth})")
+    assert r["sw"] <= r["cw"], r
+    side = page.locator(".md-sidebar--primary")
+    assert side.count() == 1
+    if width >= 1280:
+        assert side.is_visible()
+        assert side.locator("a.md-nav__link").count() > 5  # the other usage pages are listed
+        assert page.evaluate("document.querySelector('#cli-explorer').getBoundingClientRect().left") > page.evaluate(
+            "document.querySelector('.md-sidebar--primary').getBoundingClientRect().right") - 1
+    else:
+        edge = "document.querySelector('.md-sidebar--primary').getBoundingClientRect().right"
+        assert page.evaluate(edge) <= 0  # off canvas: the drawer, as on the other pages
+        page.locator("label.md-header__button[for='__drawer']").click()
+        page.wait_for_timeout(500)
+        assert page.evaluate(edge) > 100 and side.locator("a.md-nav__link").count() > 5
+    # the explainer still works: picking a command updates the line and the panel
+    page.evaluate("window.lawleanCliExplorer.select('g:llm')")
+    cmd = page.evaluate("window.lawleanCliExplorer.model.nodeIds.find(i => i.startsWith('c:'))")
+    page.evaluate("id => window.lawleanCliExplorer.select(id)", cmd)
+    line = page.inner_text(".cx-line")
+    assert "lawlean-cli" in line and len(line.split()) >= 3
+    assert page.evaluate("window.lawleanCliExplorer.state().sel") == cmd
+    assert page.inner_text(".cx-detail").strip()
+    r = page.evaluate("({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth})")
+    assert r["sw"] <= r["cw"], r
+    assert errors == []
+    context.close()
+
+
+@pytest.mark.parametrize("width", [1280, 1440, 1920])
+def test_explainer_panes_fit_the_column_with_the_sidebar(browser, server, width):
+    context, page, errors = open_explorer(browser, server, viewport={"width": width, "height": 900})
+    g = page.evaluate("""() => { const r = s => document.querySelector(s).getBoundingClientRect();
+        return {cx: r('.cx'), tree: r('.cx-treebox'), det: r('.cx-detail'), term: r('.cx-term')}; }""")
+    assert g["tree"]["width"] >= 400 and g["det"]["width"] >= 230
+    assert g["det"]["left"] >= g["tree"]["right"] - 1 and abs(g["det"]["top"] - g["tree"]["top"]) < 2  # side by side
+    assert g["det"]["right"] <= g["cx"]["right"] + 1 and g["term"]["right"] <= g["cx"]["right"] + 1
     context.close()

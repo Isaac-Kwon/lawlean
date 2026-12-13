@@ -10,7 +10,7 @@
   --cx-soft: var(--md-code-bg-color);
   --cx-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 6px 18px -8px rgb(0 0 0 / .16);
   --cx-t: .2s; --cx-ease: cubic-bezier(.2, .7, .2, 1);
-  margin: 1rem 0 2rem; font-size: .8rem;
+  margin: 1rem 0 2rem; font-size: .8rem; container: cx / inline-size;
 }
 [data-md-color-scheme="slate"] .cx {
   --k-group: #9db0ff; --k-command: #5fcdc4; --k-option: #e4b252; --k-value: #ec9fba;
@@ -56,13 +56,13 @@
 
 /* ---------- layout ---------- */
 .cx-body { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 1rem; margin-top: .8rem; align-items: start; }
-@media (max-width: 60rem) { .cx-body { grid-template-columns: minmax(0, 1fr); } }
+@container cx (max-width: 44rem) { .cx-body { grid-template-columns: minmax(0, 1fr); } }
 .cx-treebox, .cx-detail { min-width: 0; }
 .cx-treebox { border: 1px solid var(--cx-line); border-radius: .6rem; padding: .6rem .7rem .7rem; box-shadow: var(--cx-shadow);
   background-color: var(--cx-bg);
   background-image: radial-gradient(color-mix(in srgb, var(--cx-fg) 13%, transparent) 1px, transparent 1.2px); background-size: 16px 16px; }
 .cx-detail { position: sticky; top: 3.6rem; max-height: calc(100vh - 4.6rem); overflow: auto; }
-@media (max-width: 60rem) { .cx-detail { position: static; max-height: none; } }
+@container cx (max-width: 44rem) { .cx-detail { position: static; max-height: none; } }
 
 /* ---------- diagram (wide) ---------- */
 .cx-scroll { height: 24rem; transition: height var(--cx-t) var(--cx-ease); overflow: auto; margin-top: .3rem; border-radius: .4rem; scrollbar-width: thin; }
