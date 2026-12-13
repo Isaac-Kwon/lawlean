@@ -11,6 +11,11 @@ does nothing, so scripts report unconditionally.
     progress.error("L000001.A2: …")
     progress.update(groups=[{name, done, total, ok, failed}], latency=…, controls={paused, workers, gap})
     progress.control()                                     # what a client asked for (control.json)
+    progress.peek(columns=[...], rows=[[...]], counts={...})   # a live excerpt of the current step, at most every ~10 s
+
+`peek` (any process of the job may send it, analyses and other jobs alike) is a small excerpt of the step in progress:
+recent rows and counts. It is rate limited here (PEEK_EVERY) and capped in size (PEEK_ROWS, PEEK_CELL), is written to
+``peek.json`` (the latest writer wins), is cleared when a new phase starts, and `read` returns it as ``peek``.
 
 A worker's counts must be what the main process has not counted yet: report idle before handing a result back.
 A parent that runs scripts as subprocesses names their phases with ``LAWLEAN_PROGRESS_PHASE`` (a prefix).
@@ -32,11 +37,21 @@ _written: dict[str, tuple[float, str]] = {}       # file name -> (time, item)
 _errors: dict[str, list] = {}                     # file name -> [(time, text)]
 _lock = threading.RLock()                         # threads of one process share the files above
 CONTROL = "control.json"
+PEEK = "peek.json"
+PEEK_EVERY = 10.0    # seconds between peeks of one process
+PEEK_ROWS = 20       # rows kept
+PEEK_CELL = 120      # characters kept per cell
+PEEK_BYTES = 16384   # size cap of the whole payload
+_peeked = 0.0
 _home: str | None = None
 
 
+def _now() -> float:
+    return time.time()
+
+
 def _dir() -> Path | None:
-    global _home
+    global _home, _peeked
     d = os.environ.get(ENV)
     with _lock:
         if d != _home:                       # another job in this process (tests, inline runs): start clean
@@ -44,6 +59,7 @@ def _dir() -> Path | None:
             _main.clear()
             _written.clear()
             _errors.clear()
+            _peeked = 0.0
     return Path(d) if d else None
 
 
@@ -96,15 +112,47 @@ def _flush(force: bool) -> None:
     _write("main.json", {**_main, "errors": _errors.get("main.json", [])})
 
 
+def peek_due() -> bool:
+    """True when `peek` would write now: a job reads progress and the last peek is older than PEEK_EVERY.
+    Check it before building rows that cost something."""
+    return _dir() is not None and _now() - _peeked >= PEEK_EVERY
+
+
+def peek(columns: list | tuple = (), rows: list | tuple = (), counts: dict | None = None, title: str = "",
+         note: str = "", force: bool = False) -> bool:
+    """Send a live excerpt of the current step: `columns` (names), `rows` (lists of cells, the most recent last) and
+    `counts` ({name: number}). Returns True when it was written; a call within PEEK_EVERY of the last one does nothing
+    unless `force`. Cells are cut to PEEK_CELL characters, rows to the last PEEK_ROWS."""
+    global _peeked
+    if _dir() is None:
+        return False
+    now = _now()
+    with _lock:
+        if not force and now - _peeked < PEEK_EVERY:
+            return False
+        _peeked = now
+    cut = lambda c: c if isinstance(c, (int, float, bool)) or c is None else str(c)[:PEEK_CELL]   # noqa: E731
+    doc = {"title": title[:PEEK_CELL], "note": note[:PEEK_CELL * 2], "t": now, "step": _main.get("phase", ""),
+           "columns": [str(c)[:PEEK_CELL] for c in columns],
+           "rows": [[cut(c) for c in r] for r in list(rows)[-PEEK_ROWS:]],
+           "counts": {str(k)[:PEEK_CELL]: v for k, v in (counts or {}).items() if isinstance(v, (int, float))}}
+    while len(json.dumps(doc, ensure_ascii=False)) > PEEK_BYTES and doc["rows"]:
+        doc["rows"] = doc["rows"][1:]
+    _write(PEEK, doc)
+    return True
+
+
 def phase(name: str, total: int | None = None, unit: str = "item", done: int = 0) -> None:
     d = _dir()
     if d is None:
         return
-    for p in d.glob("worker-*.json"):
+    for p in (*d.glob("worker-*.json"), d / PEEK):
         try:
             p.unlink()
         except OSError:
             pass
+    global _peeked
+    _peeked = 0.0
     prefix = os.environ.get(PHASE_ENV)
     _main.clear()
     _main.update(phase=f"{prefix}: {name}" if prefix else name, total=total, unit=unit, done=done, done0=done,
@@ -169,6 +217,9 @@ def read(directory: Path) -> dict | None:
     for k in ("done", "ok", "failed"):
         out[k] = (main.get(k) or 0) + sum(w[k] for w in workers if w["item"] and not w.get("counted"))
     errors = sorted(e for d in (main, *workers) for e in d.get("errors", []))
+    shown = _load(directory / PEEK)
+    if shown:
+        out["peek"] = shown
     out["errors"] = [text for _, text in errors[-KEEP:]]
     out["workers"] = [{k: w[k] for k in ("name", "item", "done", "total", "ok", "failed", "state", "latency")
                        if k in w} for w in workers]
