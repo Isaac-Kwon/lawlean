@@ -70,6 +70,41 @@ describe("law map colours", () => {
   });
 });
 
+describe("metric colours", () => {
+  const all = { light, dark, ...styles };
+  const steps = [0, 1, 2, 3, 4];
+  it("keeps the ink readable on every sequential and diverging fill", () => {
+    for (const [name, theme] of Object.entries(all)) {
+      for (const f of ["mseq", "mdiv"]) {
+        for (const i of steps) expect(contrast(theme[`${f}-ink-${i}`]!, theme[`${f}-${i}`]!), `${name} ${f}-${i}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+  it("orders the sequential fills by lightness, light to dark on the light theme and dark to light on the others", () => {
+    for (const [name, theme] of Object.entries(all)) {
+      const l = steps.map((i) => luminance(theme[`mseq-${i}`]!));
+      for (let i = 1; i < l.length; i++) {
+        if (name === "light") expect(l[i]!, `${name} ${i}`).toBeLessThan(l[i - 1]!);
+        else expect(l[i]!, `${name} ${i}`).toBeGreaterThan(l[i - 1]!);
+      }
+    }
+  });
+  it("keeps neighbouring steps apart and the diverging midpoint between its two arms", () => {
+    for (const [name, theme] of Object.entries(all)) {
+      for (const f of ["mseq", "mdiv"]) {
+        for (const i of [1, 2, 3, 4]) {
+          expect(contrast(theme[`${f}-${i}`]!, theme[`${f}-${i - 1}`]!), `${name} ${f}-${i}`).toBeGreaterThanOrEqual(1.25);
+        }
+      }
+      expect(theme["mdiv-2"], `${name} midpoint is neutral`).toMatch(/^#([0-9a-f]{2})\1\1$/);
+    }
+  });
+  it("keeps the diverging arms apart in the mono theme by lightness alone", () => {
+    const l = steps.map((i) => luminance(styles.mono![`mdiv-${i}`]!));
+    for (let i = 1; i < l.length; i++) expect(l[i]!).toBeGreaterThan(l[i - 1]!);
+  });
+});
+
 describe("Korean strings", () => {
   it("avoids the excluded sentence endings", () => {
     for (const text of Object.values(koreanStrings)) expect(text).not.toMatch(/(남|붙)습니다/);

@@ -5,9 +5,11 @@
     binLabel, buildEdges, controlPoint, findingCount, fitView, hitEdge, KIND_INDEX, layoutMap, lawKinds, pickEdges,
     searchLaws, visibleOf, type LawMap, type MapCell, type MapFilter,
   } from "@lawlean/data/lawmap";
+  import { binMetric, binOf, binRange, formatMetric, METRICS, topLaws, type MetricDef } from "@lawlean/data/metrics";
   import type { Source } from "@lawlean/data/source";
   import { t } from "../lib/i18n.svelte";
   import { loadLawMap } from "../lib/lawmapCache";
+  import { loadMetric } from "../lib/metricCache";
   import { mapUi } from "../lib/mapState.svelte";
   import { egoHref, lawHref } from "../lib/router.svelte";
 
@@ -24,6 +26,28 @@
     );
   });
 
+  // ---- colour by metric (PV1) -----------------------------------------------------------------------------------
+  let metricValues = $state.raw<Map<string, number> | null>(null);
+  let metricState = $state<"none" | "loading" | "ready" | "missing">("none");
+  const metricDef = $derived<MetricDef | null>(METRICS.find((m) => m.id === mapUi.metric) ?? null);
+  $effect(() => {
+    const def = metricDef;
+    metricValues = null;
+    if (!def) { metricState = "none"; return; }
+    metricState = "loading";
+    let live = true;
+    loadMetric(source, def).then((v) => { if (live) { metricValues = v; metricState = v ? "ready" : "missing"; } }, () => { if (live) metricState = "missing"; });
+    return () => { live = false; };
+  });
+  const binning = $derived(metricValues ? binMetric(metricValues, mapUi.scale) : null);
+  /** Class of a law box: the step of its value on the scale, or none. */
+  function metricClass(c: MapCell): string {
+    if (!binning || !metricValues || c.type !== "law") return "";
+    const v = metricValues.get(c.uid!);
+    return v === undefined ? "mnone" : `m${mapUi.scale}-${binOf(binning, v)}`;
+  }
+  const metricNote = (uid: string) => (metricDef && metricValues?.has(uid) ? ` · ${t(metricDef.label)}: ${formatMetric(metricValues.get(uid)!, metricDef.digits)}` : metricDef && metricState === "ready" ? ` · ${t("no value")}` : "");
+
   // ---- layout -------------------------------------------------------------------------------------------------
   let vw = $state(1000);
   let vh = $state(600);
@@ -34,6 +58,12 @@
   }) : null);
   const set = $derived(map && layout ? buildEdges(map, layout) : null);
   const picked = $derived(map && set && layout ? pickEdges(map, set, layout, mapUi.sel) : new Uint32Array());
+  const metricRows = $derived.by(() => {
+    if (!metricValues || !layout) return [];
+    const uids = new Set(layout.cellOf.keys());
+    return topLaws(metricValues, 12, uids);
+  });
+  const withoutValue = $derived(metricValues && layout ? [...layout.cellOf.keys()].filter((u) => !metricValues!.has(u)).length : 0);
   const shownLaws = $derived(layout ? layout.cellOf.size : 0);
   const neighbours = $derived.by(() => {
     const ids = new Set<string>();
@@ -279,7 +309,7 @@
     if (c.type === "law") {
       const n = map!.byUid.get(c.uid!)!;
       const f = findingCount(n, mapUi.finding || null);
-      return `${n.title} · ${n.kind} · ${t("cited by")} ${n.in_degree}${f ? ` · ${f} ${t("review candidates")}` : ""}`;
+      return `${n.title} · ${n.kind} · ${t("cited by")} ${n.in_degree}${f ? ` · ${f} ${t("review candidates")}` : ""}${metricNote(c.uid!)}`;
     }
     return `${c.label} · ${c.count} ${t("laws")}${c.findings ? ` · ${c.findings} ${t("review candidates")}` : ""}`;
   }
@@ -387,6 +417,18 @@
           </select>
         </label>
       </details>
+      <label>{t("Colour by")}
+        <select bind:value={mapUi.metric} data-testid="metric-select">
+          <option value={null}>{t("No metric")}</option>
+          {#each METRICS as m (m.id)}<option value={m.id}>{t(m.label)}</option>{/each}
+        </select>
+      </label>
+      {#if mapUi.metric}
+        <span class="seg" role="group" aria-label={t("Scale")}>
+          <button type="button" aria-pressed={mapUi.scale === "seq"} onclick={() => (mapUi.scale = "seq")}>{t("Sequential")}</button>
+          <button type="button" aria-pressed={mapUi.scale === "div"} onclick={() => (mapUi.scale = "div")}>{t("Diverging")}</button>
+        </span>
+      {/if}
       <label><input type="checkbox" bind:checked={mapUi.emphasise} /> {t("Emphasise review candidates")}</label>
       <label><input type="checkbox" bind:checked={mapUi.arcs} /> {t("Arcs")}</label>
       {#if mapUi.expanded.length}<button type="button" onclick={() => (mapUi.expanded = [])}>{t("Fold all")}</button>{/if}
@@ -414,7 +456,7 @@
         {#if layout}
           {#each layout.cells as c (c.id)}
             <div
-              class="cell {c.type}" data-cell={c.id} data-type={c.type} data-count={c.count}
+              class="cell {c.type} {metricClass(c)}" data-cell={c.id} data-type={c.type} data-count={c.count}
               class:selected={(sel?.type === "law" && sel.uid === c.uid) || (sel?.type === "cluster" && sel.id === c.id)}
               class:near={neighbours.has(c.id)}
               class:find={mapUi.emphasise && c.findings > 0 && (c.type === "law" || c.type === "fold")}
@@ -456,6 +498,32 @@
           <p class="muted small">{selCell.type === "domain" ? t("Domain") : t("Group")} · {selCell.count} {t("laws")}</p>
           <p>{picked.length} {t("arcs into and out of this cluster")}</p>
           <p class="toolbar"><button type="button" onclick={() => (mapUi.sel = null)}>{t("Clear selection")}</button></p>
+        </section>
+      {/if}
+      {#if metricDef}
+        <section data-testid="metric-legend" data-metric={metricDef.id} data-scale={mapUi.scale}>
+          <h2>{t(metricDef.label)}</h2>
+          {#if metricState === "loading"}
+            <p class="muted small" role="status">{t("Loading…")}</p>
+          {:else if metricState === "missing"}
+            <p class="state" data-testid="metric-missing">{t("This data set has no table for this metric.")}</p>
+          {:else if binning}
+            <p class="small muted">{mapUi.scale === "seq" ? t("Five bins with about as many laws each, listed from the lowest value to the highest.") : `${t("Two bins below and two above the middle bin; the median is")} ${formatMetric(binning.median, metricDef.digits)}.`}</p>
+            <ul class="plain">
+              {#each [0, 1, 2, 3, 4] as i (i)}
+                {#if binning.counts[i]}
+                  <li data-bin={i}><span class="swatch m{mapUi.scale}-{i}"></span> {binRange(binning, i, metricDef.digits)} <span class="muted small">({binning.counts[i]})</span></li>
+                {/if}
+              {/each}
+              <li><span class="swatch"></span> {t("no value")} <span class="muted small">({withoutValue})</span></li>
+            </ul>
+            <h3>{t("Highest values")}</h3>
+            <ol class="rank" data-testid="metric-rank">
+              {#each metricRows as [uid, v] (uid)}
+                <li><button type="button" class="link" onclick={() => focusLaw(uid)}>{titleOf(uid)}</button> <span class="muted small">{formatMetric(v, metricDef.digits)}</span></li>
+              {/each}
+            </ol>
+          {/if}
         </section>
       {/if}
       <section data-testid="map-legend">
@@ -546,6 +614,17 @@
   aside svg { flex: none; }
   .sw0 { stroke: var(--map-0); } .sw1 { stroke: var(--map-1); } .sw2 { stroke: var(--map-2); } .sw3 { stroke: var(--map-3); } .sw4 { stroke: var(--map-4); }
   .swbasis { stroke: var(--map-basis); } .swdeleg { stroke: var(--deleg); }
+  .rank { margin: 0; padding-left: var(--sp-4); } .rank li { margin: 2px 0; }
+  .cell.law.mseq-0, .swatch.mseq-0 { background: var(--mseq-0); } .cell.law.mseq-0 .lab { color: var(--mseq-ink-0); }
+  .cell.law.mdiv-0, .swatch.mdiv-0 { background: var(--mdiv-0); } .cell.law.mdiv-0 .lab { color: var(--mdiv-ink-0); }
+  .cell.law.mseq-1, .swatch.mseq-1 { background: var(--mseq-1); } .cell.law.mseq-1 .lab { color: var(--mseq-ink-1); }
+  .cell.law.mdiv-1, .swatch.mdiv-1 { background: var(--mdiv-1); } .cell.law.mdiv-1 .lab { color: var(--mdiv-ink-1); }
+  .cell.law.mseq-2, .swatch.mseq-2 { background: var(--mseq-2); } .cell.law.mseq-2 .lab { color: var(--mseq-ink-2); }
+  .cell.law.mdiv-2, .swatch.mdiv-2 { background: var(--mdiv-2); } .cell.law.mdiv-2 .lab { color: var(--mdiv-ink-2); }
+  .cell.law.mseq-3, .swatch.mseq-3 { background: var(--mseq-3); } .cell.law.mseq-3 .lab { color: var(--mseq-ink-3); }
+  .cell.law.mdiv-3, .swatch.mdiv-3 { background: var(--mdiv-3); } .cell.law.mdiv-3 .lab { color: var(--mdiv-ink-3); }
+  .cell.law.mseq-4, .swatch.mseq-4 { background: var(--mseq-4); } .cell.law.mseq-4 .lab { color: var(--mseq-ink-4); }
+  .cell.law.mdiv-4, .swatch.mdiv-4 { background: var(--mdiv-4); } .cell.law.mdiv-4 .lab { color: var(--mdiv-ink-4); }
   .swatch { display: inline-block; width: 34px; height: 14px; border: 1px solid var(--muted); flex: none; text-align: center; font-size: 10px; line-height: 12px; }
   .swatch.fold { border-style: dashed; }
   .swatch.find { background: var(--mark); border: 2px solid var(--warn); }

@@ -70,7 +70,7 @@ def jl(path: Path, rows) -> None:
 
 
 def run_dir(out_root: Path, stage: str, n: int) -> Path:
-    d = out_root / "runs" / f"20261213-00000{n}-{stage}-000{n}"
+    d = out_root / "runs" / f"20261213-{n:06d}-{stage}-{n:04x}"
     d.mkdir(parents=True)
     (d / "manifest.json").write_text(json.dumps({"status": "succeeded", "corpus": {"pins": [{"commit": PIN}]}}), encoding="utf-8")
     return d
@@ -171,6 +171,68 @@ def bodies_run(out_root: Path) -> None:
     (d / "stats.json").write_text(json.dumps({"seed": 1}), encoding="utf-8")
 
 
+def survey_runs(out_root: Path, doc: dict) -> None:
+    """Complexity, style and delegation-scope families with values that differ from law to law (PV1, PV3 charts)."""
+    tsv = lambda cols, rs: "\t".join(cols) + "\n" + "".join("\t".join(str(c) for c in r) + "\n" for r in rs)
+    nodes = doc["nodes"]
+    force = lambda n: "in_force" if n["in_force"] else "not_yet_in_force"
+    year = lambda i: 2018 + i % 6
+    ccols = ["uid", "title", "kind", "ministry", "force", "promulgated", "n_articles", "n_live", "branch_density", "deleted_shell_share",
+             "max_sentence_len_p90", "max_sentence_len_mean", "mean_sentence_len_mean", "max_depth_mean", "dampi_mean", "igyeongu_mean",
+             "danseo_mean", "paren_depth_mean", "quote_per_sentence_mean"]
+    rows = []
+    for i, n in enumerate(nodes):
+        rows.append([n["uid"], n["title"], n["kind"], n["group"], force(n), f"{year(i)}-03-01", 10 + i, 10 + i, round(0.02 * (i % 7), 4), 0,
+                     100 + 9 * i, 60 + 7 * i, 40 + 3 * i, round(1 + (i % 5) * 0.4, 4), round(0.05 * (i % 4), 4), round(0.02 * (i % 3), 4),
+                     round(0.01 * (i % 5), 4), round(0.3 * (i % 3), 4), round(0.1 * (i % 6), 4)])
+    d = run_dir(out_root, "survey_complexity", 9)
+    (d / "law_metrics.complexity.tsv").write_text(tsv(ccols, rows), encoding="utf-8")
+    key = ["key", "force", "n_laws", "n_articles", "n_live", "deleted_shell_share", "branch_share", "max_sentence_len_mean", "max_sentence_len_p90",
+           "mean_sentence_len_mean", "mean_sentence_len_p90", "max_depth_mean", "max_depth_p90", "dampi_mean", "dampi_p90", "igyeongu_mean",
+           "igyeongu_p90", "danseo_mean", "danseo_p90", "paren_depth_mean", "paren_depth_p90", "quote_per_sentence_mean", "quote_per_sentence_p90"]
+    trend = []
+    for y in range(2018, 2024):
+        for f in ("in_force", "not_yet_in_force"):
+            if f == "not_yet_in_force" and y < 2021:
+                continue
+            k = y - 2018 + (3 if f == "not_yet_in_force" else 0)
+            trend.append([y, f, 3 + k, 100 * (1 + k), 100 * (1 + k), 0.02, 0.05, 70 + 4 * k, 130 + 6 * k, 50 + 2 * k, 90, round(1.3 + 0.07 * k, 3), 2,
+                          round(0.08 + 0.01 * k, 3), 1, 0.03, 0, 0.01, 0, 0.2, 1, 0.05, 0])
+    (d / "trend_by_year.tsv").write_text(tsv(key, trend), encoding="utf-8")
+    mins = sorted({n["group"] for n in nodes})
+    (d / "by_ministry.tsv").write_text(tsv(key, [[m, "in_force", 3, 100, 100, 0.02, 0.05, 80, 130, 50, 90, 1.5, 2, 0.1, 1, 0.03, 0, 0.01, 0, 0.2, 1, 0.05, 0] for m in mins]), encoding="utf-8")
+    (d / "article_metrics.complexity.tsv").write_text(tsv(["uid", "law_uid", "force", "title", "score"], []), encoding="utf-8")
+    (d / "top_articles.tsv").write_text(tsv(["rank", "law", "ministry", "uid", "title", "score"], []), encoding="utf-8")
+    (d / "counts.json").write_text(json.dumps({"laws": len(nodes)}), encoding="utf-8")
+    (d / "stats.json").write_text(json.dumps({"seed": 1}), encoding="utf-8")
+    rules = [f"S{k:02d}" for k in range(1, 14)]
+    scols = ["uid", "title", "kind", "ministry", "force", "promulgated"] + [f"n_{r}" for r in rules] + ["rules_hit", "total"]
+    srows = []
+    for i, n in enumerate(nodes):
+        hits = [((i * (k + 3)) % 5) if (i + k) % 3 else 0 for k in range(13)]
+        srows.append([n["uid"], n["title"], n["kind"], n["group"], force(n), f"{year(i)}-03-01", *hits, sum(1 for h in hits if h), sum(hits)])
+    d = run_dir(out_root, "survey_style", 10)
+    (d / "law_metrics.style.tsv").write_text(tsv(scols, srows), encoding="utf-8")
+    (d / "rule_counts.tsv").write_text(tsv(["id", "label", "kind", "basis", "occurrences", "occurrences_in_force", "occurrences_not_yet", "laws", "laws_in_force", "laws_not_yet",
+                                            "share_of_in_force_laws", "suggestion", "source"],
+                                           [[r, f"rule {r}", "match", "practice (unverified)", 10, 9, 1, 5, 4, 1, 0.2, "", "fixture"] for r in rules]), encoding="utf-8")
+    (d / "by_ministry.tsv").write_text(tsv(["ministry", "force", *rules], [[m, "in_force", *range(13)] for m in mins]), encoding="utf-8")
+    (d / "by_promulgation_year.tsv").write_text(tsv(["year", "force", "laws", *rules], [[y, "in_force", 3, *range(13)] for y in range(2018, 2024)]), encoding="utf-8")
+    (d / "samples.tsv").write_text(tsv(["key", "snippet"], []), encoding="utf-8")
+    (d / "counts.json").write_text(json.dumps({"laws_with_any_hit": len(nodes), "occurrences": 1}), encoding="utf-8")
+    (d / "stats.json").write_text(json.dumps({"seed": 1}), encoding="utf-8")
+    dcols = ["uid", "title", "kind", "ministry", "force", "n_delegations", "n_stated", "n_partial", "n_blanket", "n_procedure", "n_unclassified", "blanket_share", "candidates"]
+    drows = [[n["uid"], n["title"], n["kind"], n["group"], force(n), 4 + i % 5, 2, 1, i % 3, 0, 0, round((i % 3) / (4 + i % 5), 4), i % 3]
+             for i, n in enumerate(nodes) if i % 2 == 0]
+    d = run_dir(out_root, "survey_delegation_scope", 11)
+    (d / "law_metrics.delegation_scope.tsv").write_text(tsv(dcols, drows), encoding="utf-8")
+    (d / "by_ministry.tsv").write_text(tsv(["ministry", "force", "stated", "partial", "blanket", "procedure", "unclassified", "candidate"], []), encoding="utf-8")
+    (d / "delegations.scope.tsv").write_text(tsv(["uid", "law", "law_kind", "ministry", "sentence", "article_title"], []), encoding="utf-8")
+    (d / "samples.tsv").write_text(tsv(["key", "sentence", "article_title"], []), encoding="utf-8")
+    (d / "counts.json").write_text(json.dumps({"delegations": 1}), encoding="utf-8")
+    (d / "stats.json").write_text(json.dumps({"seed": 1}), encoding="utf-8")
+
+
 def reader_runs(out_root: Path) -> None:
     law = "L011357"
     a15 = {"uid": f"{law}.A15", "law": law, "law_title": "개인정보 보호법", "label": "제15조", "title": "수집", "in_force": True,
@@ -236,10 +298,12 @@ def main() -> int:
         doc = lawmap_run(tmp, runs, a.src)
         network_run(tmp, doc)
         bodies_run(tmp)
+        survey_runs(tmp, doc)
         reader_runs(tmp)
         dest = tmp / "dest"
         dest.mkdir()
-        A.PA = {"network": A.PA["network"], "bodies": A.PA["bodies"]}          # the other PA families are not part of the fixture
+        A.PA = {"network": A.PA["network"], "bodies": A.PA["bodies"],
+                "complexity": A.PA["complexity"], "style": A.PA["style"], "delegation_scope": A.PA["delegation_scope"]}          # the other PA families are not part of the fixture
         A.export_analyses(dest, tmp, {"map", "pa", "re"}, {}, workers=1, allow_dirty=True)
         target = OUT / "analyses"
         shutil.rmtree(target, ignore_errors=True)

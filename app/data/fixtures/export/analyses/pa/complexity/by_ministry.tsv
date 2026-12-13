@@ -1,0 +1,5 @@
+key	force	n_laws	n_articles	n_live	deleted_shell_share	branch_share	max_sentence_len_mean	max_sentence_len_p90	mean_sentence_len_mean	mean_sentence_len_p90	max_depth_mean	max_depth_p90	dampi_mean	dampi_p90	igyeongu_mean	igyeongu_p90	danseo_mean	danseo_p90	paren_depth_mean	paren_depth_p90	quote_per_sentence_mean	quote_per_sentence_p90
+개인정보보호위원회	in_force	3	100	100	0.02	0.05	80	130	50	90	1.5	2	0.1	1	0.03	0	0.01	0	0.2	1	0.05	0
+교육부	in_force	3	100	100	0.02	0.05	80	130	50	90	1.5	2	0.1	1	0.03	0	0.01	0	0.2	1	0.05	0
+국토교통부	in_force	3	100	100	0.02	0.05	80	130	50	90	1.5	2	0.1	1	0.03	0	0.01	0	0.2	1	0.05	0
+법무부	in_force	3	100	100	0.02	0.05	80	130	50	90	1.5	2	0.1	1	0.03	0	0.01	0	0.2	1	0.05	0

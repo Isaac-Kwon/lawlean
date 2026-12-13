@@ -18,6 +18,9 @@ export const mapUi = $state({
   finding: null as string | null,
   emphasise: false,
   arcs: true,
+  /** Metric the law boxes are coloured by (id of METRICS), null for none; and its scale. */
+  metric: null as string | null,
+  scale: "seq" as "seq" | "div",
   mode: "map" as "map" | "table",
   q: "",
   view: null as MapView | null,

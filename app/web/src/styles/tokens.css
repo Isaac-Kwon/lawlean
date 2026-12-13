@@ -48,6 +48,26 @@
   --map-3: #264573;
   --map-4: #192e4d;
   --map-basis: #4a5360;
+  --mseq-0: #cce3fd;
+  --mseq-1: #84b9f3;
+  --mseq-2: #338ced;
+  --mseq-3: #1b64be;
+  --mseq-4: #0e3d7e;
+  --mseq-ink-0: #191919;
+  --mseq-ink-1: #191919;
+  --mseq-ink-2: #191919;
+  --mseq-ink-3: #ffffff;
+  --mseq-ink-4: #ffffff;
+  --mdiv-0: #0f4a96;
+  --mdiv-1: #84b9f3;
+  --mdiv-2: #efefef;
+  --mdiv-3: #f3a9a9;
+  --mdiv-4: #b3202b;
+  --mdiv-ink-0: #ffffff;
+  --mdiv-ink-1: #191919;
+  --mdiv-ink-2: #191919;
+  --mdiv-ink-3: #191919;
+  --mdiv-ink-4: #ffffff;
 }
 :root[data-theme="dark"] {
   --bg: #1b1e23;
@@ -74,6 +94,26 @@
   --map-3: #a4bee5;
   --map-4: #d0ddf1;
   --map-basis: #aab3bf;
+  --mseq-0: #0e3d7e;
+  --mseq-1: #1757ac;
+  --mseq-2: #2370cd;
+  --mseq-3: #6aabf1;
+  --mseq-4: #b6d5f8;
+  --mseq-ink-0: #ffffff;
+  --mseq-ink-1: #ffffff;
+  --mseq-ink-2: #ffffff;
+  --mseq-ink-3: #191919;
+  --mseq-ink-4: #191919;
+  --mdiv-0: #9dc8f7;
+  --mdiv-1: #2a5d99;
+  --mdiv-2: #383838;
+  --mdiv-3: #8a3033;
+  --mdiv-4: #f08283;
+  --mdiv-ink-0: #191919;
+  --mdiv-ink-1: #ffffff;
+  --mdiv-ink-2: #ffffff;
+  --mdiv-ink-3: #ffffff;
+  --mdiv-ink-4: #191919;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -101,9 +141,30 @@
     --map-3: #a4bee5;
     --map-4: #d0ddf1;
     --map-basis: #aab3bf;
+    --mseq-0: #0e3d7e;
+    --mseq-1: #1757ac;
+    --mseq-2: #2370cd;
+    --mseq-3: #6aabf1;
+    --mseq-4: #b6d5f8;
+    --mseq-ink-0: #ffffff;
+    --mseq-ink-1: #ffffff;
+    --mseq-ink-2: #ffffff;
+    --mseq-ink-3: #191919;
+    --mseq-ink-4: #191919;
+    --mdiv-0: #9dc8f7;
+    --mdiv-1: #2a5d99;
+    --mdiv-2: #383838;
+    --mdiv-3: #8a3033;
+    --mdiv-4: #f08283;
+    --mdiv-ink-0: #191919;
+    --mdiv-ink-1: #ffffff;
+    --mdiv-ink-2: #ffffff;
+    --mdiv-ink-3: #ffffff;
+    --mdiv-ink-4: #191919;
   }
 }
 
+/* --mseq-0..4 / --mdiv-0..4: fills of the law map and the heatmaps coloured by a metric (sequential one hue; diverging two hues around a neutral midpoint), with the ink that is read on each (dataviz palette steps). */
 /* --map-0 .. --map-4: law map arcs by the in-degree bin of the cited law (weak to strong); --map-basis: the line of a
    subordinate law to its parent. Each is at least 3:1 against --bg and --surface (test/tokens.test.ts). */
 /* The console theme: a dark control-room look. Only colours, corners and labels differ; see console.css. */
@@ -135,6 +196,26 @@
   --map-3: #f6c292;
   --map-4: #fadfc6;
   --map-basis: #c9b8a8;
+  --mseq-0: #0e3d7e;
+  --mseq-1: #1757ac;
+  --mseq-2: #2370cd;
+  --mseq-3: #6aabf1;
+  --mseq-4: #b6d5f8;
+  --mseq-ink-0: #ffffff;
+  --mseq-ink-1: #ffffff;
+  --mseq-ink-2: #ffffff;
+  --mseq-ink-3: #191919;
+  --mseq-ink-4: #191919;
+  --mdiv-0: #9dc8f7;
+  --mdiv-1: #2a5d99;
+  --mdiv-2: #383838;
+  --mdiv-3: #8a3033;
+  --mdiv-4: #f08283;
+  --mdiv-ink-0: #191919;
+  --mdiv-ink-1: #ffffff;
+  --mdiv-ink-2: #ffffff;
+  --mdiv-ink-3: #ffffff;
+  --mdiv-ink-4: #191919;
 }
 
 /* Modern: square solid cards on near-black, gold for links and live values. Alarm and second-series colours are
@@ -167,6 +248,26 @@
   --map-3: #e5d3a4;
   --map-4: #f1e8d0;
   --map-basis: #b9b9c3;
+  --mseq-0: #0e3d7e;
+  --mseq-1: #1757ac;
+  --mseq-2: #2370cd;
+  --mseq-3: #6aabf1;
+  --mseq-4: #b6d5f8;
+  --mseq-ink-0: #ffffff;
+  --mseq-ink-1: #ffffff;
+  --mseq-ink-2: #ffffff;
+  --mseq-ink-3: #191919;
+  --mseq-ink-4: #191919;
+  --mdiv-0: #9dc8f7;
+  --mdiv-1: #2a5d99;
+  --mdiv-2: #383838;
+  --mdiv-3: #8a3033;
+  --mdiv-4: #f08283;
+  --mdiv-ink-0: #191919;
+  --mdiv-ink-1: #ffffff;
+  --mdiv-ink-2: #ffffff;
+  --mdiv-ink-3: #ffffff;
+  --mdiv-ink-4: #191919;
 }
 
 /* Mono: modern without chroma. Nothing may be told by colour: state is carried by shape and words. */
@@ -198,4 +299,24 @@
   --map-3: #c4c4c4;
   --map-4: #e0e0e0;
   --map-basis: #f0f0f0;
+  --mseq-0: #2a2a2a;
+  --mseq-1: #555555;
+  --mseq-2: #888888;
+  --mseq-3: #bbbbbb;
+  --mseq-4: #eeeeee;
+  --mseq-ink-0: #ffffff;
+  --mseq-ink-1: #ffffff;
+  --mseq-ink-2: #191919;
+  --mseq-ink-3: #191919;
+  --mseq-ink-4: #191919;
+  --mdiv-0: #151515;
+  --mdiv-1: #383838;
+  --mdiv-2: #666666;
+  --mdiv-3: #a0a0a0;
+  --mdiv-4: #eeeeee;
+  --mdiv-ink-0: #ffffff;
+  --mdiv-ink-1: #ffffff;
+  --mdiv-ink-2: #ffffff;
+  --mdiv-ink-3: #191919;
+  --mdiv-ink-4: #191919;
 }

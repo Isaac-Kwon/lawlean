@@ -1,2 +1,2 @@
-uid	title	kind	ministry	force	bodies_created	refs_out	refs_in_other_laws
+law_uid	title	kind	ministry	force	bodies_created	refs_out	refs_in_other_laws
 L900010	시험 법령 03	법률	법무부	in_force	1	0	6

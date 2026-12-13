@@ -1,4 +1,4 @@
-uid	title	kind	ministry	domain	force	in_degree	out_degree	pagerank	kcore	betweenness	community	community_size	community_domain	community_share	burden_laws	burden_articles	burden_depth	burden_d1	burden_d2	burden_d3	burden_weighted	own_domain_in_community	mismatch
+law_uid	title	kind	ministry	domain	force	in_degree	out_degree	pagerank	kcore	betweenness	community	community_size	community_domain	community_share	burden_laws	burden_articles	burden_depth	burden_d1	burden_d2	burden_d3	burden_weighted	own_domain_in_community	mismatch
 L011357	개인정보 보호법	법률		science_ict	in_force	5	3	0	1	0	0	17	science_ict	1	8	6460	3	3	4	1	5.25	1	0
 L011468	개인정보 보호법 시행령	대통령령		science_ict	in_force	0	3	0	1	0	0	17	science_ict	1	8	6760	3	3	3	2	5.0	1	0
 L900001	시험 법령 01	법률		science_ict	in_force	0	3	0	1	0	0	17	science_ict	1	10	7063	4	3	3	3	5.375	1	0
