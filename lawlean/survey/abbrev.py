@@ -28,7 +28,9 @@ Units are read in file order (document order) and deleted units are skipped.
 from __future__ import annotations
 
 import bisect
+import functools
 import re
+from pathlib import Path
 from collections import Counter, defaultdict
 
 from lawlean.graph.refs import iter_definitions
@@ -49,6 +51,10 @@ DEFINIENS = 80          # an occurrence this close before "(이하" belongs to t
 RE_HANJA = re.compile(r"\([一-鿿\s]+\)")
 RE_QUOTED_PARENT = re.compile(r"(?:에서|본문에서|단서에서|전단에서|후단에서)\s*$")
 RE_DELEG_TERM = re.compile(r"(?:대통령령|[가-힣]+부령|총리령|조례|규칙)(?:으로|로)\s*정하는")
+STOPLIST_FILE = Path(__file__).resolve().parents[2] / "vocab" / "abbrev_stoplist.tsv"
+EXTRA_INPUTS = ("vocab/abbrev_stoplist.tsv",)
+RE_SENT_BREAK = re.compile(r"[.\n]")
+RE_LAW_NAME_BEFORE = re.compile(r"「[^」]{2,60}」")
 RE_DEF_END = re.compile(r"라\s*한다\)")
 HANGUL = lambda c: "가" <= c <= "힣"
 
@@ -118,18 +124,51 @@ def _cite_of(art: str) -> str:
     return f"제{a}조" + (f"의{b}" if b else "")
 
 
+@functools.lru_cache(maxsize=1)
+def load_stoplist(path: Path = STOPLIST_FILE) -> dict[str, str]:
+    """term -> reason."""
+    lines = [ln for ln in path.read_text(encoding="utf-8").splitlines() if ln and not ln.startswith("#")]
+    head = lines[0].split("\t")
+    return {r["term"]: r["reason"] for r in (dict(zip(head, ln.split("\t"))) for ln in lines[1:])}
+
+
+def _sentence_before(text: str, p: int) -> str:
+    """The part of the sentence (or unit) that lies before offset p."""
+    m = None
+    for m in RE_SENT_BREAK.finditer(text, max(0, p - 300), p):
+        pass
+    return text[(m.end() if m else max(0, p - 300)):p]
+
+
 def _cites(text: str, p: int, cite: str) -> bool:
-    """The occurrence at p is introduced by a reference to the declaring article ("제15조의5제1항에 따른 X")."""
-    w = text[max(0, p - 40):p]
-    i = w.rfind(cite)
-    return i != -1 and not w[i + len(cite):i + len(cite) + 1].isdigit() and "\n" not in w[i:]
+    """The occurrence at p is introduced by a reference to the declaring article by number ("제15조의5제1항에 따른 X"): the citation
+    stands anywhere before it in the same sentence."""
+    w = _sentence_before(text, p)
+    for m in re.finditer(re.escape(cite), w):
+        if not w[m.end():m.end() + 1].isdigit():
+            return True
+    return False
+
+
+RE_NUM_CITE = re.compile(r"제\d+조(?:의\d+)?(?:제\d+항)?(?:제\d+호)?(?:[가-힣]목)?(?:\s*(?:및|또는|,)\s*제\d+[조항호](?:의\d+)?)*[^.\n]{0,12}$")
+
+
+def _numeric_cite(text: str, p: int) -> bool:
+    """The occurrence is introduced by an article number ("제8조제1항에 따른 X"): the term names what that article defines."""
+    return bool(RE_NUM_CITE.search(_sentence_before(text, p)))
+
+
+def _other_law_term(text: str, p: int) -> bool:
+    """The occurrence follows a 「law name」 in its sentence: it is a term of that other law ("「국가공무원법」 제78조에 따른 징계사유")."""
+    return bool(RE_LAW_NAME_BEFORE.search(_sentence_before(text, p)))
 
 
 def snippet(lt: LawText, off: int, n: int = 40) -> str:
     return lt.text[max(0, off - n):off + n].replace("\n", " / ")
 
 
-def analyse_law(law: dict, units: list[dict]) -> list[dict]:
+def analyse_law(law: dict, units: list[dict], stop: dict[str, str] | None = None) -> list[dict]:
+    stop = load_stoplist() if stop is None else stop
     lt = LawText(units)
     items = []
     nospace = None
@@ -159,20 +198,24 @@ def analyse_law(law: dict, units: list[dict]) -> list[dict]:
                        "scope": d["scope_hint"] or "law"}
                 # an occurrence that ends at the "(이하" is the phrase being abbreviated, not a use
                 before = [p for p in find_standalone(lt.text, x, lo, start, names=True) if start - p > DEFINIENS]
+                if x in stop:
+                    before = []                      # an ordinary noun (STOPLIST): the earlier use is not the defined term
+                else:
+                    before = [p for p in before if not _other_law_term(lt.text, p)]    # a term of another law named just before it
                 if before:
                     j = lt.unit_at(before[0])
                     # normal drafting: the purpose article (제1조) or any earlier article naming a term that a
                     # 정의 article declares later; reported apart so that the remaining kind is the less expected case
                     cite = _cite_of(art)
                     normal = "정의" in (u.get("_title") or "") or all(
-                        article_of(units[lt.unit_at(p)]["uid"]).endswith(".A1") or _cites(lt.text, p, cite) for p in before)
+                        article_of(units[lt.unit_at(p)]["uid"]).endswith(".A1") or _cites(lt.text, p, cite) or _numeric_cite(lt.text, p) for p in before)
                     items.append({**rec, "kind": "before_definition_article" if normal else "used_before_defined",
                                   "n_hits": len(before),
                                   "evidence_uid": units[j]["uid"], "evidence": snippet(lt, before[0])})
                 # "never used" is the strict negative: X does not occur at all (even inside a longer word) after the declaration
                 if x.replace(" ", "") not in lt.text[end:hi].replace(" ", ""):
                     items.append({**rec, "kind": "abbr_never_used", "n_hits": 0, "evidence_uid": "", "evidence": ""})
-                if full:
+                if full and not full.endswith(("법", "령", "규칙", "조례")):      # a full form that is a law name is not a phrase to abbreviate
                     fa = [q for q in find_standalone(lt.text, full, end, hi)
                           if "이와 유사한 명칭" not in lt.text[q:q + len(full) + 60]]   # name-protection clause
                     if fa:

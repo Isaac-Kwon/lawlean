@@ -1,0 +1,9 @@
+# stoplist of PA4 (survey.py abbrev): terms whose earlier standalone use is not counted as "use before definition".
+# term: the abbreviation or defined term. reason: why an earlier use is not a use of the defined term. example: a corpus unit the independent judge marked wrong because of it.
+# A term in this list is an ordinary noun that statutes use generically (회의, 위원장) before a law narrows it by definition; the earlier use means something else.
+term	reason	example
+회의	ordinary noun for any meeting; a law that defines 회의 as one specific body of meeting uses the plain word before	L003311.A7.P1
+위원장	generic chair of any committee; the later definition picks one committee's chair	L012290.A3.P2
+위원회	generic committee, usually named in the purpose or organisation article before the defined name	L005883.A3
+학교	ordinary noun; the earlier occurrence may be part of a law or institution name	L002268.A2.P1
+심의위원회	generic deliberation committee named in many articles of one law before a definition fixes one body	L000193.A6.P1
