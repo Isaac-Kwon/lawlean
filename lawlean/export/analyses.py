@@ -38,7 +38,8 @@ SCHEMA = "lawlean.analyses/v1"
 MAX_RAW = RULES["budgets"]["per_file_raw_bytes"]
 WORKSPACE = ROOT.parent.parent if ROOT.parent.name == ".wt" else ROOT.parent
 JUDGE_DIRS = {"r1": WORKSPACE / "out" / "judge" / "20261213-pa-independent",
-              "r2": WORKSPACE / "out" / "judge" / "20261213-pa-independent-r2"}
+              "r2": WORKSPACE / "out" / "judge" / "20261213-pa-independent-r2",
+              "r3": WORKSPACE / "out" / "judge" / "20261213-pa-independent-r3"}
 
 # PA families: run stage, exported files, columns removed (statute text and article headings), the independent
 # judge file and what the family is.  A family or file in RULES["holds"] is never exported.
@@ -71,7 +72,7 @@ PA = {
                   "trend_by_year.tsv": [], "top_articles.tsv": ["title"]},
     },
     "boilerplate": {
-        "stage": "survey_boilerplate", "judge": "r2/boilerplate", "kind": "review_candidates",
+        "stage": "survey_boilerplate", "judge": "r3/boilerplate", "kind": "review_candidates",
         "label": "Deviants from a cluster's majority form are review candidates; many are fill-in names. "
                  "Statute text is not exported, only the difference.",
         "files": {"law_metrics.boilerplate.tsv": [], "clusters.tsv": ["majority_form"],
@@ -80,11 +81,20 @@ PA = {
                   "samples.tsv": ["key", "text", "majority_form", "raw_text", "raw_majority"]},
     },
     "bodies": {
-        "stage": "survey_bodies", "judge": "r2/bodies", "kind": "registry",
+        "stage": "survey_bodies", "judge": "r3/bodies", "kind": "registry",
         "label": "Registry of bodies named by 설치/둔다 patterns; the lane's own sample judged 17 of 30 registry "
                  "rows correct (generic names are the main miss). The stale/creator_newer flag is not exported.",
         "files": {"bodies.tsv": ["sentence"], "body_edges.tsv": [], "duplicate_names.tsv": [],
                   "near_duplicate_names.tsv": [], "law_metrics.bodies.tsv": [], "samples.tsv": ["key", "sentence"]},
+    },
+    "abbrev": {
+        "stage": "survey_abbrev", "judge": "r3/abbrev", "kind": "review_candidates",
+        "label": "Defined-term and abbreviation consistency review candidates. before_definition_article rows are "
+                 "informational: citing an article by its number before the definition is normal drafting, not a "
+                 "defect. The other groups are review candidates.",
+        "group_labels": {"before_definition_article": "informational"},
+        "files": {"law_metrics.abbrev.tsv": [], "by_ministry.tsv": [],
+                  "items.tsv": ["evidence", "law", "ministry"], "samples.tsv": ["key", "evidence", "sentence"]},
     },
     "penalty": {
         "stage": "survey_penalty", "judge": "r2/penalty", "kind": "review_candidates",
@@ -290,6 +300,8 @@ def pa_family(root: Path, out_root: Path, family: str, spec: dict, override: str
     if pat:
         counts_out, stats_out = scrub(counts_out, pat), scrub(stats, pat)
     counts_out["precision"] = precision_block(family, spec, counts)
+    if spec.get("group_labels"):
+        counts_out["group_labels"] = spec["group_labels"]
     files.append(put(root, f"pa/{family}/counts.json", compact(counts_out)))
     files.append(put(root, f"pa/{family}/stats.json", compact(stats_out)))
     held_cols = {c for hc in RULES["held_columns"] if hc["family"] == family for c in hc["columns"]}
@@ -304,14 +316,19 @@ def pa_family(root: Path, out_root: Path, family: str, spec: dict, override: str
                 drop.add("article")
         keep = [i for i, c in enumerate(header) if c not in drop]
         stem, _, ext = name.rpartition(".")
+        out_header = [header[i] for i in keep]
         lines = ["\t".join(r[i] for i in keep) for r in rows]
+        if name == "items.tsv" and spec.get("group_labels") and "kind" in header:   # label column of the groups
+            k = header.index("kind")
+            out_header.append("label")
+            lines = [ln + "\t" + spec["group_labels"].get(r[k], "review_candidate") for ln, r in zip(lines, rows)]
         # keep the source cell text as written (already escaped by the run's writer)
-        names_out = write_lines(root / "analyses", f"pa/{family}/{name}", lines, "\t".join(header[i] for i in keep),
+        names_out = write_lines(root / "analyses", f"pa/{family}/{name}", lines, "\t".join(out_header),
                                 max_bytes=MAX_RAW)
         for n in names_out:
             data = (root / "analyses" / n).read_bytes()
             files.append(entry(n, data, family=family))
-        columns[name] = [header[i] for i in keep]
+        columns[name] = out_header
         log(f"pa/{family}/{name}: {len(rows)} rows, columns dropped: {sorted(set(header) & drop) or '-'}")
     for f in files:
         f["family"] = family
@@ -408,11 +425,18 @@ def _bundle_law(args):
             if len(set(vals)) == 1 and k in eff[0]:
                 common[k] = eff[0][k]
     common = lean(drop_keys(common, BUNDLE_DROP))
-    lines, kept = [json_line({"kind": "law", "law": law, "effective": common})], 0
+    flags = {}
+    for k in ("in_force", "later_text"):
+        vals = {bool(r.get(k)) for r in recs}
+        if len(vals) == 1:
+            flags[k] = vals.pop()
+    head = {"kind": "law", "law": law, "effective": common}
+    head.update({k: v for k, v in flags.items() if v})
+    lines, kept = [json_line(head)], 0
     for r in recs:
         if not r.get("parts"):
             continue
-        r = drop_keys({k: v for k, v in r.items() if k != "law"}, BUNDLE_DROP)
+        r = drop_keys({k: v for k, v in r.items() if k != "law" and k not in flags}, BUNDLE_DROP)
         r["effective"] = {k: v for k, v in r.get("effective", {}).items() if k not in common}
         for e in r.get("delegation", {}).get("lower_articles", []):
             if e.get("cites") == r["uid"]:
@@ -431,13 +455,20 @@ def _group_lines(src: Path, key: Callable[[dict], str], make: Callable[[dict], d
                 yield key(r), json_line(out)
 
 
+def _trim(row: list) -> list:
+    """Trailing nulls and false values of a row are absent (a reader reads a short row as padded)."""
+    while row and (row[-1] is None or row[-1] is False):
+        row.pop()
+    return row
+
+
 def _impact_article(r: dict) -> dict | None:
     """Depth-1 entries only: deeper entries are what following those entries gives (counts keep the totals)."""
     d1 = [e for e in r["entries"] if e.get("depth") == 1]
     out = {"u": r["uid"], "a": [[e["article"], e["kind"], e["via"], e["src_units"], e["target_units"]] for e in d1],
            "c": r.get("counts"), "d": r.get("deleted"), "l": r.get("later_text"), "t": r.get("entries_truncated"),
-           "lw": [[x.get("kind"), x.get("level"), x.get("unit"), x.get("instrument"), x.get("dst"), x.get("via"),
-                   x.get("what"), x.get("link"), x.get("target_kind"), x.get("uncertain"), x.get("issuer")]
+           "lw": [_trim([x.get("kind"), x.get("level"), x.get("unit"), x.get("instrument"), x.get("dst"), x.get("via"),
+                         x.get("link"), x.get("target_kind"), x.get("uncertain"), x.get("issuer")])
                   for x in r.get("lower", [])],
            "b": r.get("bodies")}
     out = lean(shrink(out, r["uid"], r["uid"].split(".")[0]))
@@ -550,6 +581,7 @@ def export_analyses(dest: Path, out_root: Path, only: set[str], overrides: dict[
             inputs.append(ref)
             pins.add(corpus_pin(run))
             families[family] = {"stage": spec["stage"], "run_id": run.name, "kind": spec["kind"], "label": spec["label"],
+                                "group_labels": spec.get("group_labels", {}),
                                 "precision": prec, "files": sorted(c for c in cols), "columns": cols}
             if spec["judge"]:
                 rnd, _, nm = spec["judge"].partition("/")

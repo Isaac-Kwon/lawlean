@@ -38,14 +38,6 @@
     "scatter*"
    ],
    "reason": "PA5 penalty-ratio outputs (outliers, ratio_outside, scatter, types and samples, all named *.provisional.tsv) are not published until the owner confirms the ratio; the maxima per law and the fine caps are exported"
-  },
-  {
-   "family": "abbrev",
-   "stage": "survey_abbrev",
-   "files": [
-    "*"
-   ],
-   "reason": "independent judge round 2: 7 of 20 correct, 11 partly, 2 wrong; used_before_defined did not improve (citations by number, common words, other referents); held until a new run passes"
   }
  ],
  "held_columns": [

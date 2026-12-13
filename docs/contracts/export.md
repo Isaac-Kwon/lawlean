@@ -366,3 +366,10 @@ delegation table) are not repeated.
 written `~` plus the rest (`~.P1`); the same for the law's uid with `^` (`^.A2.I3`). The keys `u`, `uid` and `law` are
 never shortened. A `why` text of the rule table is written as its code (`manifest.json` `codes.why`). `defined_law` is
 dropped (it is the law part of `defined_in`).
+
+`in_force` and `later_text` of a bundle article are given in the law's header line when they are the same for every article of
+the law (absent = false); otherwise each article carries them. Impact lower rules `lw` are rows
+`[kind, level, unit, instrument, dst, via, link, target_kind, uncertain, issuer]` without trailing empty values; the `what`
+label of a delegation is in the bundle of the same article. `pa/abbrev/items.tsv` has a `label` column: the
+`before_definition_article` rows are `informational` (citing an article by its number before the definition is normal
+drafting, not a defect; a view must say so), the others `review_candidate`.

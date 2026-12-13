@@ -233,6 +233,9 @@ def check_analyses(root: Path) -> int:
             bad += fail(f"manifest.json: family {fam} has no precision block or reason")
         if f.get("kind") == "review_candidates" and "review candidate" not in f.get("label", ""):
             bad += fail(f"manifest.json: family {fam} label must say review candidates")
+        for g, lab in f.get("group_labels", {}).items():
+            if not lab.startswith("informational"):
+                bad += fail(f"manifest.json: family {fam} group {g} label must be informational")
         if pr.get("independent") and pr["independent"].get("judged_by") != "independent":
             bad += fail(f"manifest.json: family {fam} independent block must say judged_by independent")
     listed = {f["path"]: f for f in man.get("files", [])}
@@ -304,6 +307,11 @@ def check_analyses(root: Path) -> int:
                 if ln != json.dumps(json.loads(ln), ensure_ascii=False, sort_keys=True, separators=(",", ":")):
                     bad += fail(f"{rel}:{i}: not canonical")
                     break
+        if parts[:2] == ["pa", "abbrev"] and name.startswith("items"):
+            hdr, *rows = [ln.split("\t") for ln in raw.decode("utf-8").split("\n")[:-1]]
+            if "label" not in hdr or any(r[hdr.index("kind")] == "before_definition_article"
+                                         and r[hdr.index("label")] != "informational" for r in rows):
+                bad += fail(f"{rel}: before_definition_article rows must carry the label informational")
         if name == "rule_counts.tsv" and parts[:2] == ["pa", "style"]:
             hdr, *rows = [ln.split("\t") for ln in raw.decode("utf-8").split("\n")[:-1]]
             for r in rows:

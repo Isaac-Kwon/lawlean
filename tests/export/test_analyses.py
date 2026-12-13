@@ -60,7 +60,6 @@ def test_valid_tree(tmp_path, capsys):
     ("pa/penalty/outliers.provisional.tsv", "article\ttype\nL1.A1\tx\n"),
     ("pa/penalty/scatter.provisional.tsv", "uid\tn\nL1\t1\n"),
     ("pa/penalty/ratio_outside.tsv", "uid\tn\nL1\t1\n"),
-    ("pa/abbrev/items.tsv", "uid\tterm\nL1.A1\tx\n"),
     ("pa/style/ratio_by_law.tsv", "uid\tn\nL1\t1\n"),
 ])
 def test_holds_rejected(tmp_path, rel, text, capsys):
@@ -88,8 +87,14 @@ def test_privacy_and_headings_rejected(tmp_path):
 def test_style_label_and_held_input(tmp_path):
     bad = {"pa/style/rule_counts.tsv": "id\tbasis\nS01\tpractice\n", "pa/style/counts.json": '{"a":1}\n'}
     assert validate.check_analyses(build(tmp_path, bad)) > 0
-    held = [{"run_id": "20261213-155628-survey_abbrev-26be", "stage": "survey_abbrev", "manifest_sha256": SHA, "files": {}}]
-    assert validate.check_analyses(build(tmp_path, GOOD, inputs=held)) > 0
+
+
+
+def test_abbrev_informational_label(tmp_path):
+    ok = {"pa/abbrev/items.tsv": "kind\tuid\tlabel\nbefore_definition_article\tL1.A1\tinformational\n"}
+    bad = {"pa/abbrev/items.tsv": "kind\tuid\tlabel\nbefore_definition_article\tL1.A1\treview_candidate\n"}
+    assert validate.check_analyses(build(tmp_path, {**GOOD, **ok})) == 0
+    assert validate.check_analyses(build(tmp_path, {**GOOD, **bad})) > 0
 
 
 def test_size_budgets(tmp_path, monkeypatch):
