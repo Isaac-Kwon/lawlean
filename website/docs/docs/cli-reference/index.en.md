@@ -1,16 +1,16 @@
 # Command reference
 
-Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`lawlean.cli-schema/v1`): 9 groups, 108 commands, 710 options. To see how a command line is put together, use the [interactive explainer](explorer.md).
+Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`lawlean.cli-schema/v1`): 9 groups, 109 commands, 721 options. To see how a command line is put together, use the [interactive explainer](explorer.md).
 
 | Group | Commands | Summary |
 |---|---|---|
 | [`collection`](collection.md) | 8 | Collect and enumerate inputs: corpora, law.go.kr Open API answers, court decisions. |
 | [`graph`](graph.md) | 11 | Reference graph of laws, articles and terms; graph comparison and views. |
-| [`analysis`](analysis.md) | 39 | Rule-based analyses over the corpus and the graph. |
+| [`analysis`](analysis.md) | 41 | Rule-based analyses over the corpus and the graph. |
 | [`llm`](llm.md) | 16 | Model work: per-article analysis, symbolic IR, batches, benchmarks. |
 | [`quality`](quality.md) | 8 | Checks of answers and references. |
 | [`lean`](lean.md) | 9 | Lean generation, compilation and validation. |
-| [`export`](export.md) | 6 | Publish data: export trees, release bundles, the query catalog. |
+| [`export`](export.md) | 5 | Publish data: export trees, release bundles, the query catalog. |
 | [`ml`](ml.md) | 9 | Dedicated models in lawlean-ml (optional package). |
 | [`pipeline`](pipeline.md) | 2 | Whole sequences of stages run in order. |
 
@@ -29,7 +29,7 @@ Every environment variable lawlean reads. Keys are secrets: no value is shown or
 | `LAWLEAN_GUI_BIN` | user | `path` |  | Executable of a packaged desktop build for lawlean-gui. | An installed build or the viewer checkout is used. | none (entry point) |
 | `LAWLEAN_KEEP_ALIVE` | user | `string` | `30m` | How long ollama keeps the model loaded. | 30m is used. | 17 |
 | `LAWLEAN_LANG_RETRY` | user | `integer` | `1` | How many times an answer in the wrong language is asked again. | 1 is used. | 17 |
-| `LAWLEAN_LAWS` | user | `path` |  | laws.jsonl that gives the law names of the Lean header. | The nearest out/ of the checkout or workspace is searched. | 16 |
+| `LAWLEAN_LAWS` | user | `path` |  | laws.jsonl that gives the law names of the Lean header. | The nearest out/ of the checkout or workspace is searched. | 15 |
 | `LAWLEAN_LOGPROBS` | user | `boolean` |  | Set to 1 to ask ollama for log probabilities (label confidence). | Not requested. | 17 |
 | `LAWLEAN_MAX_TOKENS` | user | `integer` |  | Largest number of tokens in one model answer. | The room left in the context (ollama) or 16000 (anthropic). | 17 |
 | `LAWLEAN_ML_PATH` | user | `path` |  | Directory of the lawlean-ml checkout (the optional ml package). | A lawlean-ml folder next to the checkout is used when there is one. | 9 |

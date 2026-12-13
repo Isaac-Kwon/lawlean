@@ -214,6 +214,12 @@ BY_COMMAND: dict[str, dict[str, str]] = {
                       "no_repeat": "Skip re-running the first setting; that repeat measures the noise between runs.",
                       "gold_only": "Send exactly the gold-labelled articles (every law of the gold file; --law and --n are ignored) so gold scores compare across runs.",
                       "gold": "Gold answers corrected by hand (jsonl; only lines with labeled=true are scored). Default gold/<task>.jsonl."},
+    "analysis.reader-lint": {"file": "Draft text files to check: article headings, circled-number paragraphs, numbered items, lettered sub-items.",
+                             "graph": "Graph run whose laws and parsed/ files the citations of the draft are resolved against.",
+                             "kind": "Kind of the drafted rule: `statute`, `presidential`, `ministerial` or `ordinance`; a blanket delegation in a statute next to penalties or duties is a candidate.",
+                             "parent": "Title of the parent statute when the draft is an enforcement decree or rule, so that its short citations resolve.",
+                             "complexity_run": "Complexity run whose article metrics give the 95th-percentile limits; default: the newest one that is not superseded.",
+                             "show": "Print the findings after the run."},
     "analysis.law-dates": {"cmd": "`build`: make the date table; `at`: laws in force on a date; `verify`: check the table.",
                            "run": "Run of the date table to read.", "list": "Which kind of law to list: in force, pending, unavailable, repealed or unknown."},
 }
@@ -881,6 +887,32 @@ KO: dict[str, str] = {
         "hub_laws 교차 확인에 쓸 분석 실행 (out/runs 아래의 ID 또는 디렉터리)",
     "legal-checks run with legal/periods.jsonl (id under out/runs or directory)":
         "legal/periods.jsonl이 든 legal-checks 실행 (out/runs 아래의 ID 또는 디렉터리)",
+    "Draft text files to check: article headings, circled-number paragraphs, numbered items, lettered sub-items.":
+        "점검할 초안 텍스트 파일(여러 개 가능): 조 제목, 원숫자 항, 숫자 호, 가나다 목.",
+    "Graph run whose laws and parsed/ files the citations of the draft are resolved against.":
+        "초안의 인용을 해소하는 데 쓰는 그래프 실행 (laws와 parsed/ 파일).",
+    "Kind of the drafted rule: `statute`, `presidential`, `ministerial` or `ordinance`; a blanket delegation in a statute next to penalties or duties is a candidate.":
+        "초안의 종류: `statute`, `presidential`, `ministerial`, `ordinance`. 법률에서 벌칙이나 의무 곁의 포괄 위임은 검토 후보로 봅니다.",
+    "Title of the parent statute when the draft is an enforcement decree or rule, so that its short citations resolve.":
+        "초안이 시행령이나 시행규칙일 때 모법의 제목. 약식 인용을 해소하는 데 씁니다.",
+    "Complexity run whose article metrics give the 95th-percentile limits; default: the newest one that is not superseded.":
+        "복잡도 한계(95번째 백분위수)를 주는 조문 지표가 든 복잡도 실행. 기본값은 대체되지 않은 가장 최근 실행입니다.",
+    "Print the findings after the run.":
+        "실행이 끝나면 점검 결과를 화면에 출력합니다.",
+    "article or unit uid to look up; repeat for several":
+        "찾아볼 조문 또는 단위 uid. 여러 번 지정할 수 있습니다",
+    "pasted provision text to look up; repeat for several":
+        "찾아볼 조항 텍스트. 여러 번 지정할 수 있습니다",
+    "file with one uid or one text per line":
+        "한 줄에 uid 하나 또는 텍스트 하나가 든 파일",
+    "adopted survey_boilerplate run; checked that the clusters are reproduced":
+        "채택된 survey_boilerplate 실행. 군집이 그대로 재현되는지 확인합니다",
+    "seed of the MinHash (the adopted PA6 run used 20261213)":
+        "MinHash 시드 (채택된 PA6 실행은 20261213을 썼습니다)",
+    "directory that keeps the built index between runs":
+        "만든 색인을 실행 사이에 보관하는 디렉터리",
+    "json with the hand judgement of the queries (kept in the run, precision in counts)":
+        "질의를 손으로 판정한 json (실행에 보관하며 정밀도는 counts에 기록합니다)",
 }
 
 
@@ -905,6 +937,8 @@ SUMMARY_KO: dict[str, str] = {
     "analysis.survey-procedure-periods": "같은 절차인데 기간이 다른 경우를 절차 명사별로, 벗어난 값과 함께 (PA8)",
     "analysis.survey-style": "근거 있는 규칙표로 본 법령과 부처별 쉬운 법령 문체 규칙 적중 수 (PA3)",
     "quality.spdx": "추적 중인 모든 소스 파일의 SPDX 라이선스 머리말 점검 또는 추가",
+    "analysis.reader-similar": "비슷한 조항 찾기: 가장 가까운 상투 문구 군집 구성원과 군집의 다수 문언 (RE4)",
+    "analysis.reader-lint": "초안 점검: 붙여 넣은 초안의 복잡도, 문체, 약칭, 위임 범위, 인용 (RE5)",
     "analysis.reader-obligations": "주체별 의무 시트: 신고, 기한, 서식, 벌칙 (RE2)",
     "analysis.survey-abbrev": "정의된 용어와 약칭의 일관성 검토 후보 (PA4)",
     "analysis.survey-complexity": "법령, 부처, 연도별 조문 복잡도 지표와 종합 점수 (PA2)",
