@@ -24,7 +24,7 @@ test("web: says there is no data on every data view, in both languages", async (
   const empty = page.getByTestId("no-data");
   await expect(empty).toContainText("The analysis data has not been published yet.");
   await expect(page.getByRole("alert")).toHaveCount(0);
-  for (const name of ["Words", "Statistics", "Analysis"]) {
+  for (const name of ["Words"]) {
     await page.getByRole("link", { name, exact: true }).click();
     await expect(empty).toBeVisible();
   }

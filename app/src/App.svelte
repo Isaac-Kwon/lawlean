@@ -75,8 +75,6 @@
   <nav>
     <a href="#/" aria-current={router.route.view === "home" ? "page" : undefined}>{t("Laws")}</a>
     <a href="#/words" aria-current={router.route.view === "words" ? "page" : undefined}>{t("Words")}</a>
-    <a href="#/stats" aria-current={router.route.view === "stats" ? "page" : undefined}>{t("Statistics")}</a>
-    <a href="#/analysis" aria-current={router.route.view === "analysis" ? "page" : undefined}>{t("Analysis")}</a>
     <a href="#/precedents" aria-current={router.route.view === "precedents" ? "page" : undefined}>{t("Decisions")}</a>
     {#if source.canRun}<a href="#/jobs" aria-current={router.route.view === "jobs" ? "page" : undefined}>{t("Jobs")}</a>{/if}
   </nav>
