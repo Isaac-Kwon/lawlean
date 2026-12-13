@@ -95,7 +95,11 @@ def build_flow(doc: dict | None = None) -> dict:
                 "inputs": [], "outputs": [], "env": list(c.get("env") or []), "secrets": list(c.get("secrets") or []),
                 "required_options": [{"name": o["name"], "flag": o["flags"][0], "positional": bool(o.get("positional")),
                                       "type": o["type"]}
-                                     for o in c["options"] if o["required"] and o["name"] != "input_run"]}
+                                     for o in c["options"] if o["required"] and o["name"] != "input_run"],
+                # what a script needs of the options a plan puts on the command line: required ones, runs it reads, --input-run
+                "options": {o["name"]: {"type": o["type"], "multiple": bool(o["multiple"]), "help": o.get("help") or "",
+                                        "help_ko": o.get("help_ko") or ""}
+                            for o in c["options"] if o["required"] or o["provider"] in ("runs", "sym_runs") or o["name"] == "input_run"}}
         s = registry.get(c["target"]) if c["kind"] in ("stage", "tool") else None
         if s is not None:
             if c["kind"] == "stage":
