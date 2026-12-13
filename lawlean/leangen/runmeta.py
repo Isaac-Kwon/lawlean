@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Minimal `lawlean.run/v1` manifest for the Lean tools (docs/contracts/run.md); the shared run library may replace it."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Anthropic (Claude) backend: LAWLEAN_BACKEND=anthropic, default model claude-haiku-5-5, official `anthropic` SDK.
 Auth: `ant auth login` (Claude Console sign-in) or ANTHROPIC_API_KEY.
 

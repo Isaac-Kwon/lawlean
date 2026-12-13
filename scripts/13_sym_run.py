@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Time-boxed, resumable sym run over a prioritized article set (the step before the full corpus).
 
 Article set, in priority order (validation first), cut to the time budget:

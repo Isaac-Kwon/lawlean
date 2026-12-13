@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Ministry -> domain table (vocab/ministry_domain.tsv), made by rules from the ministries of the pinned corpus.
 
 The front matter field 법령분야 is empty in every file, so a law's domain comes from its 소관부처. Two rule kinds,

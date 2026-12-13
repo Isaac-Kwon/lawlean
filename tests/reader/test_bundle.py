@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """One group of tests per bundle part (mutatis, terms, delegation, effective, decisions), plus budget and run."""
 import json
 

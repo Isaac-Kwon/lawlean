@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Fixed wordings: deeming as a public official, the connective of a list head, plain "그러하지 아니하다"
 provisos."""
 from __future__ import annotations

@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Examples.SymPIPA
 
 /-! 제15조제1항제1호: consent of the data subject is a ground. -/

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Merge sym answers into one file: one row per article, tgt/obj filled from the backfill where missing.
 
 Reads out/sym_run/<name>/answers.jsonl (13_sym_run, keeps growing while it runs) and answers_axes.jsonl

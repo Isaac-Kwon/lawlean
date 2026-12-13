@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # All checks: pytest, lake build, Lean validation suite. Works from the main checkout and from a worktree.
 # Python: $env:LAWLEAN_PYTHON, else .venv of this checkout, else .venv of the main checkout.
 $ErrorActionPreference = 'Stop'
@@ -24,6 +25,7 @@ function Invoke-Step($name, $dir, [scriptblock]$cmd) {
     if ($code -ne 0) { Write-Host "check: $name failed ($code)"; exit $code }
 }
 
+Invoke-Step 'SPDX headers' $root { & $py scripts\dev\spdx.py --check }
 Invoke-Step 'pytest' $root { & $py -m pytest tests -q }
 Invoke-Step 'lake build' (Join-Path $root 'lean') { lake build }
 if (Test-Path (Join-Path $root 'scripts\dev\validate_lean.py')) {

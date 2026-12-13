@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Build the 개인정보 보호법 (L011357) formalization from its hand-written IR.
 
 Input (hand-written): pipa/src/*.pipa — the shared vocabulary (vocab.pipa), one file per chapter, and the status

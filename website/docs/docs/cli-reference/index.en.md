@@ -1,6 +1,6 @@
 # Command reference
 
-Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`lawlean.cli-schema/v1`): 9 groups, 100 commands, 665 options. To see how a command line is put together, use the [interactive explainer](explorer.md).
+Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`lawlean.cli-schema/v1`): 9 groups, 101 commands, 669 options. To see how a command line is put together, use the [interactive explainer](explorer.md).
 
 | Group | Commands | Summary |
 |---|---|---|
@@ -8,7 +8,7 @@ Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`law
 | [`graph`](graph.md) | 11 | Reference graph of laws, articles and terms; graph comparison and views. |
 | [`analysis`](analysis.md) | 33 | Rule-based analyses over the corpus and the graph. |
 | [`llm`](llm.md) | 16 | Model work: per-article analysis, symbolic IR, batches, benchmarks. |
-| [`quality`](quality.md) | 7 | Checks of answers and references. |
+| [`quality`](quality.md) | 8 | Checks of answers and references. |
 | [`lean`](lean.md) | 9 | Lean generation, compilation and validation. |
 | [`export`](export.md) | 5 | Publish data: export trees, release bundles, the query catalog. |
 | [`ml`](ml.md) | 9 | Dedicated models in lawlean-ml (optional package). |

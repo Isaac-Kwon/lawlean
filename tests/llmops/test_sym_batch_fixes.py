@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Money and data-safety rules of 13_sym_run's batch and sync paths. Fake clients only: no network, no key."""
 import importlib.util
 import json

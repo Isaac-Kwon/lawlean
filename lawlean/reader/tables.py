@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The pinned vocabulary tables of RE2: ``vocab/actors.tsv`` and ``vocab/filings.tsv``.
 
 Both are plain tab-separated files, ``#`` lines are comments, and every row has a ``reason`` column that says where

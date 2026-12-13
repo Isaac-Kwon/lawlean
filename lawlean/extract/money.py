@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Korean money amounts ("1억5천만원", "2천500만원", "500만원", "1,000만원") in won."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Finding, starting and attaching to the lawleand daemon (docs/contracts/daemon-api.md §1).
 // No Electron imports, so node --test covers it.
 import { spawn } from "node:child_process";

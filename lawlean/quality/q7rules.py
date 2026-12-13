@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """SP4 rule checks that need no IR: citation wording, sanctions whose target is deleted, R3 split by deeming rules.
 
 Reads the output of stages 01-02 (units.jsonl, laws.jsonl, edges.jsonl, parsed/*.json) and, for the sanction

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Deterministic norm segmentation ("slots") for the ir task.
 
 The model used to decide by itself how many norms an article holds (1 vs 5 vs 10 obligations), which made

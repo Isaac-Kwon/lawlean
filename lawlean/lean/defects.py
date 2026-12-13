@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Defect catalogue and checks over (a) the reference graph and (b) a sym run (scripts/17_check.py).
 
 The catalogue and every check marked `lean=True` are implemented twice: here and in lean/Lawlean/Check.lean.

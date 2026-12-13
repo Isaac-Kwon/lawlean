@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Regression tests of the parsing-only surveys (PA1, PA2, PA4, PA7) on tiny hand-made inputs."""
 from __future__ import annotations
 

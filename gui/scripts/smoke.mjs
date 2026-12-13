@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Starts the real shell against the viewer's mock daemon and checks that the UI loads and reads from it.
 // Needs `npm run build:ui` first. Uses a temporary workspace and profile.
 import { spawn } from "node:child_process";

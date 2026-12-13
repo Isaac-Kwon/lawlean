@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Register output made before this contract, without moving or changing it (run.md, origin `imported`).
 
 The manifest goes to ``out/legacy/…/manifest.json`` with a ``ref.json`` beside it naming the workspace-relative

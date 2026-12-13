@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Build the viewer index: pipeline OUT directory -> a single SQLite file.
 (뷰어 색인 만들기: 파이프라인 출력 → SQLite 파일 하나)
 

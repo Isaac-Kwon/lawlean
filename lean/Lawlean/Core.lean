@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 /-!
 # Lawlean.Core — 한국 법령 형식화 공통 어휘 (v0)
 

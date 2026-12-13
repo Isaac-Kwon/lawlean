@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Examples.SymPIPA
 
 /-! 제15조제1항: with no consent and none of the other grounds, collection is not permitted. -/

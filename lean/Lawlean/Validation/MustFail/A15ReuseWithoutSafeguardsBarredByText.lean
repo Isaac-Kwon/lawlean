@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Examples.PIPA_A15_Reading
 
 /-! False claim: by the text alone, 개인정보 보호법 제15조제3항 rules out a use for which the safeguards matter of

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Cut OUT/units.jsonl down to the articles in gold files, for the review page (viewer/review/index.html).
 리뷰 페이지용으로 정답 파일에 나오는 조문의 단위만 뽑는다 (units.jsonl 전체를 넣어도 되지만 느리다).
 

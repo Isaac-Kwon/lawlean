@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The extraction run: rule records over the pinned graph run, admin-rule delegation edges, the sanction
 comparison with model answers, rule-filled answer copies and the coverage gate before and after. See
 scripts/extract_rules.py."""

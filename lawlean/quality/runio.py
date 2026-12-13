@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Run directories and manifests for lane Q outputs (PLAN §0.2, §1.3), plus corpus pin lookup.
 
 Outputs go to <workspace>/out/runs/<YYYYMMDD-HHMMSS>-<stage>-<4hex>/ with a manifest.json. The workspace is

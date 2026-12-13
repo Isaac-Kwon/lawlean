@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """T0 prefilter (PLAN_ML M5.0): rule routes over the pinned corpora, with counts and a seeded hand-check sample.
 
   python scripts/t0_prefilter.py [--corpus legalize-kr ...] [--workers N] [--sample 100] [--seed 20261212]

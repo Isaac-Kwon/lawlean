@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Download the raw results of every Message Batch of a 13_sym_run run (from its batch_state.json) to
 out/sym_run/<name>/batches/<batch_id>.jsonl. Existing complete files are kept; results stay downloadable
 for 29 days after a batch was created.

@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Examples.ContraReading
 
 /-! With the contrary reading of 제15조제1항, no ground means not allowed. -/

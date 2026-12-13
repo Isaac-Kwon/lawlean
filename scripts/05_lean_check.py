@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Stage 5: collect the LLM's Lean drafts into files and compile them (run where Lean is installed).
   out/llm/lean/{law}.jsonl → lean/Lawlean/Gen/{law}.lean → lake env lean
 Errors go to out/llm/lean_errors/{law}.json and are fed back to the lean task (repair loop).

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """LLM stages as per-law jobs: scope, partial reruns on a base run, merging, counts and model record (run.md §3.4).
 
 The scripts are not changed. A scoped run gets only the work of its scope; records outside the scope are copied

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """lawlean-cli: run stages inline and inspect runs (no daemon needed), or queue jobs on the daemon."""
 from __future__ import annotations
 

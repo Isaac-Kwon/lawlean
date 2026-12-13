@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Type every frequent term by combining rule-based signals, like fitting puzzle pieces (Isaac, 2026-12-10).
 
 Each rule casts weighted votes for a type; the type with the most weight wins, and the margin is the

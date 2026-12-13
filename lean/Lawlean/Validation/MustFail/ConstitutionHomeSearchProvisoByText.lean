@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Constitution.Rights
 
 /-! False claim: on the text of 제16조 alone, a home search in the act with a warrant requested afterwards

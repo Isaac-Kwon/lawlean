@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Examples.SymPIPA
 
 /-! False claim: removing the hypothesis of the 제9호 단서 keeps the conclusion (no surcharge). -/

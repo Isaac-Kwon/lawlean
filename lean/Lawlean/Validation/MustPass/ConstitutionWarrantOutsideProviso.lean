@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Constitution.Rights
 
 /-! 제12조제3항: an arrest for an offence with a two-year maximum, not in the act, without a prior warrant,

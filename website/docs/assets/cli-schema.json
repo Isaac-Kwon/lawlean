@@ -12205,6 +12205,102 @@
    "target": "q7_rule_checks"
   },
   {
+   "description": "Check or add the SPDX licence header of every tracked source file",
+   "examples": [
+    "lawlean-cli quality spdx"
+   ],
+   "group": "quality",
+   "id": "quality.spdx",
+   "kind": "tool",
+   "name": "spdx",
+   "options": [
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": false,
+     "flags": [
+      "--check"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "report files without the header; exit 1 if any",
+     "multiple": false,
+     "name": "check",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": false,
+     "flags": [
+      "--write"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "add the header to files that lack it",
+     "multiple": false,
+     "name": "write",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": false,
+     "flags": [
+      "--list-excluded"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "also print skipped files with the reason",
+     "multiple": false,
+     "name": "list_excluded",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--job"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Queue the command on the daemon instead of running it here.",
+     "multiple": false,
+     "name": "job",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Check or add the SPDX licence header of every tracked source file",
+   "target": "tool_quality_spdx"
+  },
+  {
    "description": "Check the graph's article references (review candidates)",
    "examples": [
     "lawlean-cli quality verify-refs --graph <GRAPH>"

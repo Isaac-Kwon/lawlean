@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Defect checks over the reference graph and a sym run, in Python and in Lean (lean/Lawlean/Check.lean).
 
 Run it after 13_sym_run (e.g. the Haiku batch run). Inputs:

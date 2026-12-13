@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """A minimal .docx writer with the standard library (headings, paragraphs, one table style): no dependency."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Two Lean versions of one symbol group, from a sym document (sym/SPEC.md).
 
 pure    the declarations only: no comments (except the header block naming law and corpus pin) and ASCII

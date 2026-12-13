@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Q3.1: administrative rules -> statute provisions, on the public noise/vibration network notice."""
 from lawlean.quality import gosi
 

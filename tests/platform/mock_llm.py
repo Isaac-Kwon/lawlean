@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """A stand-in for an Ollama server: the real client code talks to it over HTTP, no model is involved."""
 import json
 import re

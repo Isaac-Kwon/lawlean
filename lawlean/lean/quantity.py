@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Numbers in statutes as typed values (N1.1): Korean wording and sym names → values → Lean terms.
 
 Deterministic and conservative: a number is a value only when its unit or marker says what it is (일, 개월, 년, 세,

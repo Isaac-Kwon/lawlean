@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Job events for /v1/events: numbered per daemon start (epoch), with a replay buffer."""
 from __future__ import annotations
 

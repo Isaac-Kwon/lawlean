@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # vLLM (OpenAI 호환) 서버를 GPU 서버에서 띄운다. 대량 배치에서는 Ollama 보다 처리량이 크게 높다
 # (continuous batching, 공유 system prompt 의 prefix cache, FP8 같은 저정밀 체크포인트).
 #

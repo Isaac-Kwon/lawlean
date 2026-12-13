@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Start a script with its arguments read from a file: ``python -m lawlean.platform.argvrun <args.json>``.
 
 Windows refuses a command line over 32,767 characters (WinError 206), and a stage over thousands of law names

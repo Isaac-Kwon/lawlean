@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Structured progress of a long job (lawlean.progress/v1), for the daemon and the terminal client.
 
 The daemon gives a job a directory in ``LAWLEAN_PROGRESS``. The job's main process writes ``main.json`` (phase and

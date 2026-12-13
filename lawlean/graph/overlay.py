@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """In-force texts in place of pinned ones (G7.2, `02_build_graph --overlay DIR`).
 
 The pinned corpus holds, for 349 laws, a version that takes effect after the reference date, or only a repeal stub.

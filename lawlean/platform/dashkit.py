@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Building blocks for full-screen terminal dashboards of long-running scripts. Standard library only.
 
 Nothing here knows a particular script: a script makes a snapshot of its state, draws it with these pieces and maps
