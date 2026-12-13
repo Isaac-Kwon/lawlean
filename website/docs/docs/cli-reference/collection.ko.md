@@ -1,25 +1,25 @@
 # 수집 (collection)
 
-Collect and enumerate inputs: corpora, law.go.kr Open API answers, court decisions.
+입력을 모으고 열거합니다: 말뭉치, law.go.kr 공개 API 응답, 법원 결정.
 
 | 명령 | 요약 |
 |---|---|
-| [`ccourt`](#collection-ccourt) | Constitutional Court decisions |
-| [`enumerate`](#collection-enumerate) | Enumerate statutes and units |
-| [`enumerate-ext`](#collection-enumerate-ext) | Enumerate administrative rules, ordinances or precedents |
-| [`lawgo-api`](#collection-lawgo-api) | law.go.kr Open API: collect, build the network, reconcile, fetch one answer, compare (all modes) |
-| [`lawgo-build`](#collection-lawgo-build) | Inter-law network from the collected law.go.kr answers |
-| [`lawgo-collect`](#collection-lawgo-collect) | Collect law.go.kr Open API answers into data/collection |
-| [`lawgo-collect-all`](#collection-lawgo-collect-all) | Collect every law.go.kr Open API target except case law |
-| [`lawgo-reconcile`](#collection-lawgo-reconcile) | Compare the law.go.kr network with the reference graph |
+| [`ccourt`](#collection-ccourt) | 헌법재판소 결정 |
+| [`enumerate`](#collection-enumerate) | 법령과 단위(조, 항 등) 열거 |
+| [`enumerate-ext`](#collection-enumerate-ext) | 행정규칙, 조례, 판례 열거 |
+| [`lawgo-api`](#collection-lawgo-api) | law.go.kr 공개 API: 수집, 네트워크 구축, 대조, 응답 하나 가져오기, 비교 (모든 모드) |
+| [`lawgo-build`](#collection-lawgo-build) | 수집한 law.go.kr 응답으로 만드는 법령 간 네트워크 |
+| [`lawgo-collect`](#collection-lawgo-collect) | law.go.kr 공개 API 응답을 data/collection에 수집 |
+| [`lawgo-collect-all`](#collection-lawgo-collect-all) | 판례를 뺀 law.go.kr 공개 API의 모든 대상 수집 |
+| [`lawgo-reconcile`](#collection-lawgo-reconcile) | law.go.kr 네트워크와 참조 그래프를 대조 |
 
 ### `collection ccourt` { #collection-ccourt }
 
-Constitutional Court decisions
+헌법재판소 결정
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `io`
 
-Constitutional Court decisions. Reads the outputs of earlier runs: laws (the current run of the producing stage unless --input-run names another). Writes: ccourt.
+헌법재판소 결정. 앞선 실행의 산출물을 읽습니다: laws (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: ccourt.
 
 **예시**
 
@@ -30,20 +30,20 @@ lawlean-cli collection ccourt --job
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--mode` | `string` | `import` |  | 다음 중 하나 `import`, `fetch` | Whether to import a file or fetch from the server. |
-| `--file` | `string` |  |  | 자유 입력 (path) | Local file to read instead of fetching. |
-| `--max-pages` | `integer` |  |  | 자유 입력 (number) | Stop after this many result pages. |
-| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | `presets`에서 | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the stage on the daemon instead of running it here. |
+| `--mode` | `string` | `import` |  | 다음 중 하나 `import`, `fetch` | 파일을 가져올지 서버에서 내려받을지. |
+| `--file` | `string` |  |  | 자유 입력 (path) | 내려받는 대신 읽을 로컬 파일. |
+| `--max-pages` | `integer` |  |  | 자유 입력 (number) | 결과 페이지를 이 개수만큼 받으면 멈춥니다. |
+| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
 
 ### `collection enumerate` { #collection-enumerate }
 
-Enumerate statutes and units
+법령과 단위(조, 항 등) 열거
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-Enumerate statutes and units. Writes: enumerate_report, laws, parsed_docs, units.
+법령과 단위(조, 항 등) 열거. 쓰는 산출물: enumerate_report, laws, parsed_docs, units.
 
 **예시**
 
@@ -54,17 +54,17 @@ lawlean-cli collection enumerate --job
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--only` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | kr/ directory names |
-| `--preset` | `string` |  |  | `presets`에서 | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the stage on the daemon instead of running it here. |
+| `--only` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | kr/ 아래 디렉터리 이름 |
+| `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
 
 ### `collection enumerate-ext` { #collection-enumerate-ext }
 
-Enumerate administrative rules, ordinances or precedents
+행정규칙, 조례, 판례 열거
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-Enumerate administrative rules, ordinances or precedents. Writes: parsed_docs.
+행정규칙, 조례, 판례 열거. 쓰는 산출물: parsed_docs.
 
 **예시**
 
@@ -75,18 +75,18 @@ lawlean-cli collection enumerate-ext --corpus <CORPUS> --job
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--corpus` | `string` |  | 예 | 다음 중 하나 `admrule`, `ordinance`, `precedent` | Which corpus to enumerate: admrule, ordinance or precedent. |
-| `--limit` | `integer` |  |  | 자유 입력 (number) | Stop after this many items (0 or empty: no limit). |
-| `--preset` | `string` |  |  | `presets`에서 | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the stage on the daemon instead of running it here. |
+| `--corpus` | `string` |  | 예 | 다음 중 하나 `admrule`, `ordinance`, `precedent` | 열거할 말뭉치: admrule(행정규칙), ordinance(조례), precedent(판례). |
+| `--limit` | `integer` |  |  | 자유 입력 (number) | 이 개수만큼 처리하면 멈춥니다 (0 또는 비움: 제한 없음). |
+| `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
 
 ### `collection lawgo-api` { #collection-lawgo-api }
 
-law.go.kr Open API: collect, build the network, reconcile, fetch one answer, compare (all modes)
+law.go.kr 공개 API: 수집, 네트워크 구축, 대조, 응답 하나 가져오기, 비교 (모든 모드)
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `io`; 읽는 비밀값: `LAWGO_OC`
 
-The whole command line of the law.go.kr collector. The stages lawgo_collect, lawgo_build and lawgo_reconcile cover the usual runs with a run manifest each; use this when you need fetch or compare, or an option the stages do not offer.
+law.go.kr 수집기의 전체 명령줄입니다. lawgo_collect, lawgo_build, lawgo_reconcile 단계가 실행마다 매니페스트를 남기며 흔한 실행을 맡습니다. fetch나 compare가 필요하거나 단계에 없는 옵션이 필요할 때 이 명령을 씁니다.
 
 **예시**
 
@@ -96,34 +96,34 @@ lawlean-cli collection lawgo-api <COMMAND>
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `command` (위치 인자) | `string` |  | 예 | 다음 중 하나 `collect`, `build`, `reconcile`, `fetch`, `compare` | Which action to run: collect, build, reconcile, fetch or compare. |
-| `--units` | `path` |  |  | `runs`에서 | 01_enumerate output (laws.jsonl); reconcile defaults to --graph |
-| `--graph` | `path` |  |  | `runs`에서 | 02_build_graph output (compare, reconcile) |
-| `--network` | `path` |  |  | `runs`에서 | build output (reconcile; default: the newest one) |
-| `--law` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | law uid, e.g. L011357 (repeatable; fetch, compare, collect) |
-| `--targets` | `string` |  |  | `lawgo_targets`에서 | comma list from lawList, lsDelegated, licbyl, lsRlt, lsStmd, thdCmpCite, thdCmpDeleg, lnkLsOrdJo |
-| `--gap` | `number` | `1.0` |  | 자유 입력 (number) | seconds between a worker's requests (collect) |
-| `--workers` | `integer` | `4` |  | 자유 입력 (number) | requests in flight, at most 16 (collect) |
-| `--retries` | `integer` | `2` |  | 자유 입력 (number) | retries of a transient failure (collect) |
-| `--summary` | `path` |  |  | 자유 입력 (path) | also write the result of collect to this file |
-| `--to` | `path` |  |  | 자유 입력 (path) | write build or reconcile here instead of a new run directory |
-| `--daily-limit` | `integer` | `0` |  | 자유 입력 (number) | requests per day, 0 = none (collect) |
-| `--limit` | `integer` | `0` |  | 자유 입력 (number) | stop after N requests in this run (collect) |
-| `--latency` | `number` | `0.5` |  | 자유 입력 (number) | assumed seconds per answer (collect --dry-run) |
-| `--sample` | `integer` | `5` |  | 자유 입력 (number) | rows per type, level and side (reconcile) |
-| `--cache` | `path` |  |  | 자유 입력 (path) | Directory with the cached law.go.kr answers. |
-| `--runs` | `path` |  |  | `out_dirs`에서 | Directory that holds the runs (out/runs by default). |
-| `--dry-run` | `boolean` | `false` |  | 켜고 끄는 스위치 | Show what would be done and stop; nothing is requested or written. |
-| `--refresh` | `boolean` | `false` |  | 켜고 끄는 스위치 | Fetch again even when the answer is cached. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+| `command` (위치 인자) | `string` |  | 예 | 다음 중 하나 `collect`, `build`, `reconcile`, `fetch`, `compare` | 실행할 동작: collect, build, reconcile, fetch, compare. |
+| `--units` | `path` |  |  | `runs`에서 | 01_enumerate 산출물 (laws.jsonl). reconcile의 기본값은 --graph |
+| `--graph` | `path` |  |  | `runs`에서 | 02_build_graph 산출물 (compare, reconcile) |
+| `--network` | `path` |  |  | `runs`에서 | 빌드 산출물 (reconcile. 기본: 가장 최근 것) |
+| `--law` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 법령 uid, 예: L011357 (반복 가능. fetch, compare, collect) |
+| `--targets` | `string` |  |  | `lawgo_targets`에서 | 쉼표로 구분한 목록: lawList, lsDelegated, licbyl, lsRlt, lsStmd, thdCmpCite, thdCmpDeleg, lnkLsOrdJo |
+| `--gap` | `number` | `1.0` |  | 자유 입력 (number) | 작업자 하나의 요청 사이 간격(초) (collect) |
+| `--workers` | `integer` | `4` |  | 자유 입력 (number) | 동시에 진행하는 요청 수, 최대 16 (collect) |
+| `--retries` | `integer` | `2` |  | 자유 입력 (number) | 일시적 실패의 재시도 횟수 (collect) |
+| `--summary` | `path` |  |  | 자유 입력 (path) | collect의 결과도 이 파일에 씁니다 |
+| `--to` | `path` |  |  | 자유 입력 (path) | 새 실행 디렉터리 대신 build나 reconcile 결과를 여기에 씁니다 |
+| `--daily-limit` | `integer` | `0` |  | 자유 입력 (number) | 하루 요청 수, 0 = 제한 없음 (collect) |
+| `--limit` | `integer` | `0` |  | 자유 입력 (number) | 이 실행에서 N번 요청하면 멈춥니다 (collect) |
+| `--latency` | `number` | `0.5` |  | 자유 입력 (number) | 답 하나당 가정하는 시간(초) (collect --dry-run) |
+| `--sample` | `integer` | `5` |  | 자유 입력 (number) | 유형, 수준, 쪽마다의 행 수 (reconcile) |
+| `--cache` | `path` |  |  | 자유 입력 (path) | law.go.kr 응답을 캐시해 둔 디렉터리. |
+| `--runs` | `path` |  |  | `out_dirs`에서 | 실행들이 있는 디렉터리 (기본: out/runs). |
+| `--dry-run` | `boolean` | `false` |  | 켜고 끄는 스위치 | 할 일만 보여 주고 멈춥니다. 요청도 쓰기도 하지 않습니다. |
+| `--refresh` | `boolean` | `false` |  | 켜고 끄는 스위치 | 응답이 캐시에 있어도 다시 내려받습니다. |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `collection lawgo-build` { #collection-lawgo-build }
 
-Inter-law network from the collected law.go.kr answers
+수집한 law.go.kr 응답으로 만드는 법령 간 네트워크
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-Inter-law network from the collected law.go.kr answers. Writes: lawgo_network.
+수집한 law.go.kr 응답으로 만드는 법령 간 네트워크. 쓰는 산출물: lawgo_network.
 
 **예시**
 
@@ -134,16 +134,16 @@ lawlean-cli collection lawgo-build --job
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--preset` | `string` |  |  | `presets`에서 | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the stage on the daemon instead of running it here. |
+| `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
 
 ### `collection lawgo-collect` { #collection-lawgo-collect }
 
-Collect law.go.kr Open API answers into data/collection
+law.go.kr 공개 API 응답을 data/collection에 수집
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `io`; 읽는 비밀값: `LAWGO_OC`
 
-Collect law.go.kr Open API answers into data/collection. Reads the outputs of earlier runs: laws (the current run of the producing stage unless --input-run names another). Writes: lawgo_collect.
+law.go.kr 공개 API 응답을 data/collection에 수집. 앞선 실행의 산출물을 읽습니다: laws (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: lawgo_collect.
 
 **예시**
 
@@ -154,25 +154,25 @@ lawlean-cli collection lawgo-collect --job
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--targets` | `string` |  |  | `lawgo_targets`에서 | comma list; default: all but lnkLsOrdJo |
-| `--law` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | Law to work on, by uid or title; repeat for several. |
-| `--workers` | `integer` |  |  | 자유 입력 (number) | Number of parallel workers. |
-| `--gap` | `number` |  |  | 자유 입력 (number) | Seconds to wait between requests to the same server. |
-| `--retries` | `integer` |  |  | 자유 입력 (number) | How many times a failed request is tried again. |
-| `--daily-limit` | `integer` |  |  | 자유 입력 (number) | Stop after this many requests in one day (the Open API has a daily quota). |
-| `--limit` | `integer` |  |  | 자유 입력 (number) | Stop after this many requests. |
-| `--refresh` | `boolean` |  |  | 켜고 끄는 스위치 | Fetch again even when the answer is cached. |
-| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | `presets`에서 | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the stage on the daemon instead of running it here. |
+| `--targets` | `string` |  |  | `lawgo_targets`에서 | 쉼표로 구분한 목록. 기본: lnkLsOrdJo를 뺀 전체 |
+| `--law` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 작업할 법령. uid나 제목으로 지정하며 여러 개면 반복. |
+| `--workers` | `integer` |  |  | 자유 입력 (number) | 병렬 작업자 수. |
+| `--gap` | `number` |  |  | 자유 입력 (number) | 같은 서버에 보내는 요청 사이의 대기 시간(초). |
+| `--retries` | `integer` |  |  | 자유 입력 (number) | 실패한 요청을 몇 번 다시 시도할지. |
+| `--daily-limit` | `integer` |  |  | 자유 입력 (number) | 하루에 이 횟수만큼 요청하면 멈춥니다 (공개 API에는 일일 할당량이 있습니다). |
+| `--limit` | `integer` |  |  | 자유 입력 (number) | 이 횟수만큼 요청하면 멈춥니다. |
+| `--refresh` | `boolean` |  |  | 켜고 끄는 스위치 | 응답이 캐시에 있어도 다시 내려받습니다. |
+| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
 
 ### `collection lawgo-collect-all` { #collection-lawgo-collect-all }
 
-Collect every law.go.kr Open API target except case law
+판례를 뺀 law.go.kr 공개 API의 모든 대상 수집
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `io`; 읽는 비밀값: `LAWGO_OC`
 
-Collect every law.go.kr Open API target except case law. Writes: lawgo_collect_all.
+판례를 뺀 law.go.kr 공개 API의 모든 대상 수집. 쓰는 산출물: lawgo_collect_all.
 
 **예시**
 
@@ -183,21 +183,21 @@ lawlean-cli collection lawgo-collect-all --job
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--targets` | `string` |  |  | `lawgo_targets`에서 | comma list; default: all (--list shows them) |
-| `--workers` | `integer` |  |  | 자유 입력 (number) | Number of parallel workers. |
-| `--gap` | `number` |  |  | 자유 입력 (number) | Seconds to wait between requests to the same server. |
-| `--retries` | `integer` |  |  | 자유 입력 (number) | How many times a failed request is tried again. |
-| `--limit` | `integer` |  |  | 자유 입력 (number) | Stop after this many requests per target. |
-| `--preset` | `string` |  |  | `presets`에서 | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the stage on the daemon instead of running it here. |
+| `--targets` | `string` |  |  | `lawgo_targets`에서 | 쉼표로 구분한 목록. 기본: 전체 (--list로 확인) |
+| `--workers` | `integer` |  |  | 자유 입력 (number) | 병렬 작업자 수. |
+| `--gap` | `number` |  |  | 자유 입력 (number) | 같은 서버에 보내는 요청 사이의 대기 시간(초). |
+| `--retries` | `integer` |  |  | 자유 입력 (number) | 실패한 요청을 몇 번 다시 시도할지. |
+| `--limit` | `integer` |  |  | 자유 입력 (number) | 대상마다 이 횟수만큼 요청하면 멈춥니다. |
+| `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
 
 ### `collection lawgo-reconcile` { #collection-lawgo-reconcile }
 
-Compare the law.go.kr network with the reference graph
+law.go.kr 네트워크와 참조 그래프를 대조
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-Compare the law.go.kr network with the reference graph. Reads the outputs of earlier runs: edges, law_graph, lawgo_network, laws, term_uses, terms (the current run of the producing stage unless --input-run names another). Writes: lawgo_reconcile.
+law.go.kr 네트워크와 참조 그래프를 대조. 앞선 실행의 산출물을 읽습니다: edges, law_graph, lawgo_network, laws, term_uses, terms (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: lawgo_reconcile.
 
 **예시**
 
@@ -208,7 +208,7 @@ lawlean-cli collection lawgo-reconcile --job
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--sample` | `integer` |  |  | 자유 입력 (number) | Number of disagreeing links kept as examples in the report. |
-| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | `presets`에서 | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the stage on the daemon instead of running it here. |
+| `--sample` | `integer` |  |  | 자유 입력 (number) | 보고서에 예시로 남기는 불일치 링크 수. |
+| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |

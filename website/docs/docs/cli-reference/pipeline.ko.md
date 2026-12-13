@@ -1,19 +1,19 @@
 # 파이프라인 (pipeline)
 
-Whole sequences of stages run in order.
+여러 단계를 순서대로 이어 실행하는 묶음.
 
 | 명령 | 요약 |
 |---|---|
-| [`llm`](#pipeline-llm) | Run the per-article model stages in order (costs money) |
-| [`rules`](#pipeline-rules) | Run every rule-based stage in order (no model calls) |
+| [`llm`](#pipeline-llm) | 조문별 모델 단계를 순서대로 실행 (비용 발생) |
+| [`rules`](#pipeline-rules) | 규칙 기반 단계를 모두 순서대로 실행 (모델 호출 없음) |
 
 ### `pipeline llm` { #pipeline-llm }
 
-Run the per-article model stages in order (costs money)
+조문별 모델 단계를 순서대로 실행 (비용 발생)
 
 종류: 내장 (CLI 안에 구현); 자원 등급: `llm`
 
-Run the per-article model stages in order (costs money). Steps: 04_llm_batch:classify, 04_llm_batch:refcheck, 04_llm_batch:ir, 04_llm_batch:lean, 04_llm_batch:holding. Each step is a stage run; its inputs are the current runs of the earlier stages.
+조문별 모델 단계를 순서대로 실행 (비용 발생). 단계: 04_llm_batch:classify, 04_llm_batch:refcheck, 04_llm_batch:ir, 04_llm_batch:lean, 04_llm_batch:holding. 각 단계는 단계 실행이며, 입력은 앞선 단계의 현재 실행입니다.
 
 **예시**
 
@@ -23,16 +23,16 @@ lawlean-cli pipeline llm
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--from-stage` | `string` |  |  | 다음 중 하나 `04_llm_batch:classify`, `04_llm_batch:refcheck`, `04_llm_batch:ir`, `04_llm_batch:lean`, `04_llm_batch:holding` | Start at this step; earlier steps are skipped. |
-| `--yes` | `boolean` |  |  | 켜고 끄는 스위치 | Confirm that the steps call a model and can cost money. |
+| `--from-stage` | `string` |  |  | 다음 중 하나 `04_llm_batch:classify`, `04_llm_batch:refcheck`, `04_llm_batch:ir`, `04_llm_batch:lean`, `04_llm_batch:holding` | 이 단계부터 시작합니다. 앞 단계는 건너뜁니다. |
+| `--yes` | `boolean` |  |  | 켜고 끄는 스위치 | 이 단계들이 모델을 호출하며 비용이 들 수 있음을 확인합니다. |
 
 ### `pipeline rules` { #pipeline-rules }
 
-Run every rule-based stage in order (no model calls)
+규칙 기반 단계를 모두 순서대로 실행 (모델 호출 없음)
 
 종류: 내장 (CLI 안에 구현); 자원 등급: `cpu`
 
-Run every rule-based stage in order (no model calls). Steps: 01_enumerate, 01b_enumerate_ext:admrule, 01b_enumerate_ext:ordinance, 01b_enumerate_ext:precedent, 02a_alias_table, 02_build_graph, 02b_ext_graph:admrule, 02b_ext_graph:ordinance, 03_analyses, 03b_ext_analyses, 03c_open_texture, 03d_legal_checks, 03f_unit_cycles, 03g_implicit_terms, 06_conflicts. Each step is a stage run; its inputs are the current runs of the earlier stages.
+규칙 기반 단계를 모두 순서대로 실행 (모델 호출 없음). 단계: 01_enumerate, 01b_enumerate_ext:admrule, 01b_enumerate_ext:ordinance, 01b_enumerate_ext:precedent, 02a_alias_table, 02_build_graph, 02b_ext_graph:admrule, 02b_ext_graph:ordinance, 03_analyses, 03b_ext_analyses, 03c_open_texture, 03d_legal_checks, 03f_unit_cycles, 03g_implicit_terms, 06_conflicts. 각 단계는 단계 실행이며, 입력은 앞선 단계의 현재 실행입니다.
 
 **예시**
 
@@ -42,4 +42,4 @@ lawlean-cli pipeline rules
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--from-stage` | `string` |  |  | 다음 중 하나 `01_enumerate`, `01b_enumerate_ext:admrule`, `01b_enumerate_ext:ordinance`, `01b_enumerate_ext:precedent`, `02a_alias_table`, `02_build_graph`, `02b_ext_graph:admrule`, `02b_ext_graph:ordinance`, `03_analyses`, `03b_ext_analyses`, `03c_open_texture`, `03d_legal_checks`, `03f_unit_cycles`, `03g_implicit_terms`, `06_conflicts` | Start at this step; earlier steps are skipped. |
+| `--from-stage` | `string` |  |  | 다음 중 하나 `01_enumerate`, `01b_enumerate_ext:admrule`, `01b_enumerate_ext:ordinance`, `01b_enumerate_ext:precedent`, `02a_alias_table`, `02_build_graph`, `02b_ext_graph:admrule`, `02b_ext_graph:ordinance`, `03_analyses`, `03b_ext_analyses`, `03c_open_texture`, `03d_legal_checks`, `03f_unit_cycles`, `03g_implicit_terms`, `06_conflicts` | 이 단계부터 시작합니다. 앞 단계는 건너뜁니다. |

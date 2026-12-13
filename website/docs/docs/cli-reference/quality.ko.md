@@ -1,24 +1,24 @@
 # 품질 (quality)
 
-Checks of answers and references.
+답과 참조의 점검.
 
 | 명령 | 요약 |
 |---|---|
-| [`check`](#quality-check) | Defect checks in Python and Lean |
-| [`check-pins`](#quality-check-pins) | Check that every corpus is at its pinned commit |
-| [`coverage`](#quality-coverage) | Source-to-IR coverage gate (omission checks and anchors) |
-| [`grounding`](#quality-grounding) | Check that every predicate of a sym answer is grounded in the source text |
-| [`linkcheck`](#quality-linkcheck) | Check relative links and heading anchors in Markdown files |
-| [`rule-checks`](#quality-rule-checks) | Rule checks without IR (citation wording, sanction to deleted article, R3 deeming) |
-| [`verify-refs`](#quality-verify-refs) | Check the graph's article references (review candidates) |
+| [`check`](#quality-check) | 파이썬과 Lean의 결함 점검 |
+| [`check-pins`](#quality-check-pins) | 모든 말뭉치가 고정 커밋에 있는지 점검 |
+| [`coverage`](#quality-coverage) | 원문에서 IR로의 범위 점검 (누락 확인과 앵커) |
+| [`grounding`](#quality-grounding) | sym 답의 모든 술어가 원문에 근거하는지 점검 |
+| [`linkcheck`](#quality-linkcheck) | 마크다운 파일의 상대 링크와 제목 앵커 점검 |
+| [`rule-checks`](#quality-rule-checks) | IR 없이 하는 규칙 점검 (인용 문구, 삭제된 조문을 가리키는 벌칙, R3 간주) |
+| [`verify-refs`](#quality-verify-refs) | 그래프의 조문 참조 점검 (검토 후보) |
 
 ### `quality check` { #quality-check }
 
-Defect checks in Python and Lean
+파이썬과 Lean의 결함 점검
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `lean`
 
-Defect checks in Python and Lean. Writes: check_report.
+파이썬과 Lean의 결함 점검. 쓰는 산출물: check_report.
 
 **예시**
 
@@ -29,19 +29,19 @@ lawlean-cli quality check --job
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--cmd` | `string` | `check` |  | 다음 중 하나 `check`, `lean`, `all` | check: Python checks; lean: compile the Lean files; all: both. |
-| `--laws` | `string` |  |  | `laws`에서 | Comma-separated law uids to work on. |
-| `--today` | `string` |  |  | 자유 입력 (date) | Date taken as today, as YYYY-MM-DD (default: the corpus pin date). |
-| `--examples` | `integer` |  |  | 자유 입력 (number) | Number of example rows kept per finding. |
-| `--jobs` | `integer` |  |  | 자유 입력 (number) | Number of parallel processes. |
-| `--timeout` | `integer` |  |  | 자유 입력 (number) | Seconds before a single step is given up. |
-| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | `presets`에서 | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the stage on the daemon instead of running it here. |
+| `--cmd` | `string` | `check` |  | 다음 중 하나 `check`, `lean`, `all` | check: 파이썬 검사, lean: Lean 파일 컴파일, all: 둘 다. |
+| `--laws` | `string` |  |  | `laws`에서 | 작업할 법령 uid. 쉼표로 구분. |
+| `--today` | `string` |  |  | 자유 입력 (date) | 오늘로 삼을 날짜. YYYY-MM-DD 형식 (기본: 말뭉치 고정일). |
+| `--examples` | `integer` |  |  | 자유 입력 (number) | 발견 사항마다 남기는 예시 행 수. |
+| `--jobs` | `integer` |  |  | 자유 입력 (number) | 병렬 프로세스 수. |
+| `--timeout` | `integer` |  |  | 자유 입력 (number) | 한 단계를 포기하기까지의 시간(초). |
+| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
 
 ### `quality check-pins` { #quality-check-pins }
 
-Check that every corpus is at its pinned commit
+모든 말뭉치가 고정 커밋에 있는지 점검
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
@@ -53,18 +53,18 @@ lawlean-cli quality check-pins
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--lock` | `path` |  |  | 자유 입력 (path) | Path of the corpus lock file (corpus.lock.json by default). |
-| `--data` | `path` |  |  | `data_dirs`에서 | Data directory that holds the corpora (the workspace data folder by default). |
-| `--tree` | `boolean` | `false` |  | 켜고 끄는 스위치 | also require `git status` to be clean |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+| `--lock` | `path` |  |  | 자유 입력 (path) | 말뭉치 잠금 파일 경로 (기본: corpus.lock.json). |
+| `--data` | `path` |  |  | `data_dirs`에서 | 말뭉치가 있는 데이터 디렉터리 (기본: 작업 공간의 data 폴더). |
+| `--tree` | `boolean` | `false` |  | 켜고 끄는 스위치 | `git status`가 깨끗해야 한다는 조건도 확인합니다 |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `quality coverage` { #quality-coverage }
 
-Source-to-IR coverage gate (omission checks and anchors)
+원문에서 IR로의 범위 점검 (누락 확인과 앵커)
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-Source-to-IR coverage gate (omission checks and anchors). Reads the outputs of earlier runs: laws, parsed_docs, sym_answers (the current run of the producing stage unless --input-run names another). Writes: coverage_report.
+원문에서 IR로의 범위 점검 (누락 확인과 앵커). 앞선 실행의 산출물을 읽습니다: laws, parsed_docs, sym_answers (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: coverage_report.
 
 **예시**
 
@@ -75,15 +75,15 @@ lawlean-cli quality coverage --job
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--laws` | `string` |  |  | `laws`에서 | Comma-separated law uids to work on. |
-| `--workers` | `integer` |  |  | 자유 입력 (number) | Number of parallel workers. |
-| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | `presets`에서 | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the stage on the daemon instead of running it here. |
+| `--laws` | `string` |  |  | `laws`에서 | 작업할 법령 uid. 쉼표로 구분. |
+| `--workers` | `integer` |  |  | 자유 입력 (number) | 병렬 작업자 수. |
+| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
 
 ### `quality grounding` { #quality-grounding }
 
-Check that every predicate of a sym answer is grounded in the source text
+sym 답의 모든 술어가 원문에 근거하는지 점검
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
@@ -95,14 +95,14 @@ lawlean-cli quality grounding --run <RUN>
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--run` | `path` |  | 예 | `runs`에서 | Run (or run directory) to read the input from. |
-| `--out` | `path` |  |  | 자유 입력 (path) | stage 01–02 outputs (default: two levels above --run if it has units.jsonl, else <workspace>/lawlean/out) |
-| `--glossary` | `path` |  |  | 자유 입력 (path) | File with the glossary of accepted terms. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+| `--run` | `path` |  | 예 | `runs`에서 | 입력을 읽을 실행 (또는 실행 디렉터리). |
+| `--out` | `path` |  |  | 자유 입력 (path) | 01–02단계 산출물 (기본: --run의 두 단계 위에 units.jsonl이 있으면 그곳, 없으면 <workspace>/lawlean/out) |
+| `--glossary` | `path` |  |  | 자유 입력 (path) | 인정된 용어집 파일. |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `quality linkcheck` { #quality-linkcheck }
 
-Check relative links and heading anchors in Markdown files
+마크다운 파일의 상대 링크와 제목 앵커 점검
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
@@ -114,17 +114,17 @@ lawlean-cli quality linkcheck
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `paths` (위치 인자) (반복 가능) | `string` |  |  | 자유 입력 (path) | Markdown files or directories to check. |
-| `--all` | `boolean` | `false` |  | 켜고 끄는 스위치 | include website/ |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+| `paths` (위치 인자) (반복 가능) | `string` |  |  | 자유 입력 (path) | 점검할 마크다운 파일 또는 디렉터리. |
+| `--all` | `boolean` | `false` |  | 켜고 끄는 스위치 | website/ 포함 |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `quality rule-checks` { #quality-rule-checks }
 
-Rule checks without IR (citation wording, sanction to deleted article, R3 deeming)
+IR 없이 하는 규칙 점검 (인용 문구, 삭제된 조문을 가리키는 벌칙, R3 간주)
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-Rule checks without IR (citation wording, sanction to deleted article, R3 deeming). Reads the outputs of earlier runs: edges, laws, parsed_docs, units (the current run of the producing stage unless --input-run names another). Writes: rule_checks.
+IR 없이 하는 규칙 점검 (인용 문구, 삭제된 조문을 가리키는 벌칙, R3 간주). 앞선 실행의 산출물을 읽습니다: edges, laws, parsed_docs, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: rule_checks.
 
 **예시**
 
@@ -135,15 +135,15 @@ lawlean-cli quality rule-checks --job
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--sanctions` | `string` |  |  | `runs`에서 | Run of extract_rules whose sanction records are checked (or a sanctions.jsonl path); empty skips the sanction check. |
-| `--judgements` | `string` |  |  | 자유 입력 (text) | JSON file with the hand judgement of the 30-row samples; its hash is kept in the run. |
-| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | `presets`에서 | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the stage on the daemon instead of running it here. |
+| `--sanctions` | `string` |  |  | `runs`에서 | 벌칙 기록을 점검할 extract_rules 실행 (또는 sanctions.jsonl 경로). 비우면 벌칙 점검을 건너뜁니다. |
+| `--judgements` | `string` |  |  | 자유 입력 (text) | 30행 표본에 대한 수작업 판정이 든 JSON 파일. 해시는 실행에 기록됩니다. |
+| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
 
 ### `quality verify-refs` { #quality-verify-refs }
 
-Check the graph's article references (review candidates)
+그래프의 조문 참조 점검 (검토 후보)
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
@@ -155,15 +155,15 @@ lawlean-cli quality verify-refs --graph <GRAPH>
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--graph` | `path` |  | 예 | `runs`에서 | stage 02 run directory |
-| `--cache` | `path` |  |  | 자유 입력 (path) | Directory with the cached law.go.kr answers. |
-| `--network` | `path` |  |  | `runs`에서 | use this lawgo-network run instead of rebuilding from the cache |
-| `--out` | `path` |  |  | 자유 입력 (path) | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
-| `--workers` | `integer` | `4` |  | 자유 입력 (number) | Number of parallel workers. |
-| `--seed` | `integer` | `0` |  | 자유 입력 (number) | Seed of the random sample, so a run can be repeated. |
-| `--broken-csv` | `path` |  |  | 자유 입력 (path) | analysis/broken_refs.csv of the matching 03 run: adds precision per grade |
-| `--snapshot` | `path` |  |  | 자유 입력 (path) | read only the cache files this list names (default: the graph's lawgo_snapshot.jsonl if it has one) |
+| `--graph` | `path` |  | 예 | `runs`에서 | 02단계 실행 디렉터리 |
+| `--cache` | `path` |  |  | 자유 입력 (path) | law.go.kr 응답을 캐시해 둔 디렉터리. |
+| `--network` | `path` |  |  | `runs`에서 | 캐시에서 다시 만드는 대신 이 lawgo-network 실행을 씁니다 |
+| `--out` | `path` |  |  | 자유 입력 (path) | 결과를 쓸 디렉터리. 파이프라인 스크립트에서는 입력을 읽는 곳이기도 합니다. |
+| `--workers` | `integer` | `4` |  | 자유 입력 (number) | 병렬 작업자 수. |
+| `--seed` | `integer` | `0` |  | 자유 입력 (number) | 무작위 표본의 시드. 같은 실행을 되풀이할 수 있게 합니다. |
+| `--broken-csv` | `path` |  |  | 자유 입력 (path) | 짝이 되는 03 실행의 analysis/broken_refs.csv: 등급별 정밀도를 더합니다 |
+| `--snapshot` | `path` |  |  | 자유 입력 (path) | 이 목록에 적힌 캐시 파일만 읽습니다 (기본: 그래프에 lawgo_snapshot.jsonl이 있으면 그것) |
 | `--verbose -v` | `string` | `0` |  | 자유 입력 (text) | more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기) |
 | `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | no live dashboard, plain progress lines (실시간 화면 끄기) |
 | `--quiet -q` | `boolean` | `false` |  | 켜고 끄는 스위치 | no progress bars or intermediate output (조용히) |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |

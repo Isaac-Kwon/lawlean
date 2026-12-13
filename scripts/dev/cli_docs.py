@@ -97,6 +97,11 @@ def help_of(option: dict, lang: str) -> str:
     return option.get("help") or ""
 
 
+def pick(item: dict, key: str, lang: str) -> str:
+    """The text of ``key`` in the language of the page (Korean falls back to English)."""
+    return (lang == "ko" and item.get(key + "_ko")) or item.get(key) or ""
+
+
 def values_cell(option: dict, t: dict) -> str:
     parts = []
     if option.get("choices"):
@@ -122,7 +127,7 @@ def default_cell(option: dict) -> str:
 def command_section(cmd: dict, lang: str) -> str:
     t = TEXT[lang]
     anchor = f"{cmd['group']}-{cmd['name']}"
-    lines = [f"### `{cmd['group']} {cmd['name']}` {{ #{anchor} }}", "", esc(cmd["summary"]), ""]
+    lines = [f"### `{cmd['group']} {cmd['name']}` {{ #{anchor} }}", "", esc(pick(cmd, "summary", lang)), ""]
     meta = [f"{t['kind']}: {t['kinds'].get(cmd['kind'], cmd['kind'])}"]
     if cmd.get("resource_class"):
         meta.append(f"{t['resource']}: `{cmd['resource_class']}`")
@@ -130,7 +135,7 @@ def command_section(cmd: dict, lang: str) -> str:
         meta.append(f"{t['secrets']}: " + ", ".join(f"`{s}`" for s in cmd["secrets"]))
     lines += ["; ".join(meta), ""]
     if cmd.get("description") and cmd["description"].strip() != cmd["summary"].strip():
-        lines += [cmd["description"].strip(), ""]
+        lines += [pick(cmd, "description", lang).strip(), ""]
     if cmd.get("examples"):
         lines += [f"**{t['examples']}**", "", "```bash", *cmd["examples"], "```", ""]
     opts = cmd.get("options") or []
@@ -154,10 +159,10 @@ def command_section(cmd: dict, lang: str) -> str:
 def group_page(group: dict, commands: list[dict], lang: str) -> str:
     t = TEXT[lang]
     title = group["name"] if lang == "en" else f"{GROUP_TITLE_KO.get(group['name'], group['name'])} ({group['name']})"
-    out = [f"# `lawlean-cli {group['name']}`" if lang == "en" else f"# {title}", "", group["summary"], "",
+    out = [f"# `lawlean-cli {group['name']}`" if lang == "en" else f"# {title}", "", pick(group, "summary", lang), "",
            f"| {t['commands']} | {t['summary']} |", "|---|---|"]
     for c in commands:
-        out.append(f"| [`{c['name']}`](#{c['group']}-{c['name']}) | {esc(c['summary'])} |")
+        out.append(f"| [`{c['name']}`](#{c['group']}-{c['name']}) | {esc(pick(c, 'summary', lang))} |")
     out.append("")
     for c in commands:
         out.append(command_section(c, lang))
@@ -173,7 +178,7 @@ def index_page(doc: dict, lang: str) -> str:
            f"| {t['group']} | {t['commands']} | {t['summary']} |", "|---|---|---|"]
     for g in doc["groups"]:
         n = sum(1 for c in doc["commands"] if c["group"] == g["name"])
-        out.append(f"| [`{g['name']}`]({g['name']}.md) | {n} | {esc(g['summary'])} |")
+        out.append(f"| [`{g['name']}`]({g['name']}.md) | {n} | {esc(pick(g, 'summary', lang))} |")
     out += ["", f"## {t['providers']}", "", t["providers_lead"], "", f"| {t['provider']} | {t['where']} |", "|---|---|"]
     for p in doc["providers"]:
         out.append(f"| `{p['name']}` | {esc(p['where'])} |")

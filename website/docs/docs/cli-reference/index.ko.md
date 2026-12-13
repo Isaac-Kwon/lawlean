@@ -4,15 +4,15 @@
 
 | 그룹 | 명령 | 요약 |
 |---|---|---|
-| [`collection`](collection.md) | 8 | Collect and enumerate inputs: corpora, law.go.kr Open API answers, court decisions. |
-| [`graph`](graph.md) | 11 | Reference graph of laws, articles and terms; graph comparison and views. |
-| [`analysis`](analysis.md) | 28 | Rule-based analyses over the corpus and the graph. |
-| [`llm`](llm.md) | 16 | Model work: per-article analysis, symbolic IR, batches, benchmarks. |
-| [`quality`](quality.md) | 7 | Checks of answers and references. |
-| [`lean`](lean.md) | 9 | Lean generation, compilation and validation. |
-| [`export`](export.md) | 5 | Publish data: export trees, release bundles, the query catalog. |
-| [`ml`](ml.md) | 9 | Dedicated models in lawlean-ml (optional package). |
-| [`pipeline`](pipeline.md) | 2 | Whole sequences of stages run in order. |
+| [`collection`](collection.md) | 8 | 입력을 모으고 열거합니다: 말뭉치, law.go.kr 공개 API 응답, 법원 결정. |
+| [`graph`](graph.md) | 11 | 법령, 조문, 용어의 참조 그래프. 그래프 비교와 보기. |
+| [`analysis`](analysis.md) | 28 | 말뭉치와 그래프에 대한 규칙 기반 분석. |
+| [`llm`](llm.md) | 16 | 모델 작업: 조문별 분석, 심볼릭 IR, 배치, 벤치마크. |
+| [`quality`](quality.md) | 7 | 답과 참조의 점검. |
+| [`lean`](lean.md) | 9 | Lean 생성, 컴파일, 검증. |
+| [`export`](export.md) | 5 | 데이터 공개: 내보내기 트리, 릴리스 묶음, 질의 카탈로그. |
+| [`ml`](ml.md) | 9 | lawlean-ml의 전용 모델 (선택 설치 패키지). |
+| [`pipeline`](pipeline.md) | 2 | 여러 단계를 순서대로 이어 실행하는 묶음. |
 
 ## 선택지 제공자
 

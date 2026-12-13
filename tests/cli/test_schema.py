@@ -144,3 +144,26 @@ def test_python_dash_m_lawlean_cli():
     r = subprocess.run([sys.executable, "-m", "lawlean.cli", "--version"], capture_output=True, text=True,
                        cwd=config.repo_root(), env={**__import__("os").environ, "PYTHONUTF8": "1"})
     assert r.returncode == 0 and "lawlean-cli" in r.stdout
+
+
+def test_every_group_command_and_option_has_korean_text():
+    doc = schema.document()
+    hangul = schema.HANGUL
+    for g in doc["groups"]:
+        assert hangul.search(g["summary_ko"]), g["name"]
+    for c in doc["commands"]:
+        assert hangul.search(c["summary_ko"]), c["id"]
+        assert hangul.search(c["description_ko"]), c["id"]
+        assert "{S}" not in c["description_ko"], c["id"]
+        for o in c["options"]:
+            assert hangul.search(o.get("help_ko", "")), (c["id"], o["name"])
+    for text in [g["summary_ko"] for g in doc["groups"]] + [c["description_ko"] for c in doc["commands"]] + [
+            o["help_ko"] for c in doc["commands"] for o in c["options"]]:
+        assert "남습니다" not in text and "붙습니다" not in text
+
+
+def test_korean_schema_json_is_deterministic():
+    import json
+    first = json.dumps(schema.document(), ensure_ascii=False, sort_keys=True)
+    schema._built = None
+    assert json.dumps(schema.document(), ensure_ascii=False, sort_keys=True) == first

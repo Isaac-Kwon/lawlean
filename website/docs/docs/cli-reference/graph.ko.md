@@ -1,28 +1,28 @@
 # 그래프 (graph)
 
-Reference graph of laws, articles and terms; graph comparison and views.
+법령, 조문, 용어의 참조 그래프. 그래프 비교와 보기.
 
 | 명령 | 요약 |
 |---|---|
-| [`alias-table`](#graph-alias-table) | Corpus-wide table of short law names |
-| [`build`](#graph-build) | Name and reference graph |
-| [`closure`](#graph-closure) | Concept closure of a term, article, actor or act |
-| [`compare-graphs`](#graph-compare-graphs) | Compare two graph runs and list what changed |
-| [`ext-graph`](#graph-ext-graph) | References of administrative rules and ordinances |
-| [`lawmap`](#graph-lawmap) | Law map data (domains, folding, aggregated cross-law edges, finding counts) |
-| [`lawmap-domain-table`](#graph-lawmap-domain-table) | Make or check the ministry-to-domain table of the law map |
-| [`precedent-graph`](#graph-precedent-graph) | Precedent to statute graph (needs full history) |
-| [`visualize-dashboard`](#graph-visualize-dashboard) | HTML dashboard of the graph statistics |
-| [`visualize-ego`](#graph-visualize-ego) | HTML view of the neighbourhood of one unit |
-| [`visualize-laws`](#graph-visualize-laws) | HTML view of the law-to-law graph |
+| [`alias-table`](#graph-alias-table) | 말뭉치 전체의 법령 약칭 표 |
+| [`build`](#graph-build) | 명칭과 참조 그래프 |
+| [`closure`](#graph-closure) | 용어, 조문, 주체, 행위의 개념 폐포 |
+| [`compare-graphs`](#graph-compare-graphs) | 두 그래프 실행을 비교해 바뀐 점을 나열 |
+| [`ext-graph`](#graph-ext-graph) | 행정규칙과 조례의 참조 |
+| [`lawmap`](#graph-lawmap) | 법령 지도 데이터 (분야, 접기, 법령 간 간선 집계, 발견 수) |
+| [`lawmap-domain-table`](#graph-lawmap-domain-table) | 법령 지도의 부처-분야 대응표 만들기 또는 점검 |
+| [`precedent-graph`](#graph-precedent-graph) | 판례에서 법령으로 가는 그래프 (전체 이력 필요) |
+| [`visualize-dashboard`](#graph-visualize-dashboard) | 그래프 통계의 HTML 대시보드 |
+| [`visualize-ego`](#graph-visualize-ego) | 단위 하나의 이웃을 보여 주는 HTML 보기 |
+| [`visualize-laws`](#graph-visualize-laws) | 법령 간 그래프의 HTML 보기 |
 
 ### `graph alias-table` { #graph-alias-table }
 
-Corpus-wide table of short law names
+말뭉치 전체의 법령 약칭 표
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-Corpus-wide table of short law names. Reads the outputs of earlier runs: laws, units (the current run of the producing stage unless --input-run names another). Writes: aliases.
+말뭉치 전체의 법령 약칭 표. 앞선 실행의 산출물을 읽습니다: laws, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: aliases.
 
 **예시**
 
@@ -33,19 +33,19 @@ lawlean-cli graph alias-table --job
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--min-count` | `integer` |  |  | 자유 입력 (number) | Smallest number of laws that must use a short name. |
-| `--min-share` | `number` |  |  | 자유 입력 (number) | Smallest share of the corpus that must use a short name. |
-| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | `presets`에서 | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the stage on the daemon instead of running it here. |
+| `--min-count` | `integer` |  |  | 자유 입력 (number) | 약칭을 쓰는 법령의 최소 수. |
+| `--min-share` | `number` |  |  | 자유 입력 (number) | 약칭을 쓰는 말뭉치 비율의 최솟값. |
+| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
 
 ### `graph build` { #graph-build }
 
-Name and reference graph
+명칭과 참조 그래프
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-Name and reference graph. Reads the outputs of earlier runs: laws, parsed_docs, units (the current run of the producing stage unless --input-run names another). Writes: article_order, edges, graph_report, law_graph, term_uses, terms.
+명칭과 참조 그래프. 앞선 실행의 산출물을 읽습니다: laws, parsed_docs, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: article_order, edges, graph_report, law_graph, term_uses, terms.
 
 **예시**
 
@@ -56,18 +56,18 @@ lawlean-cli graph build --job
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--max-term-uses` | `integer` |  |  | 자유 입력 (number) | Largest number of uses kept per term. |
-| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | `presets`에서 | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the stage on the daemon instead of running it here. |
+| `--max-term-uses` | `integer` |  |  | 자유 입력 (number) | 용어마다 남기는 용례의 최대 수. |
+| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
 
 ### `graph closure` { #graph-closure }
 
-Concept closure of a term, article, actor or act
+용어, 조문, 주체, 행위의 개념 폐포
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-Concept closure of a term, article, actor or act. Reads the outputs of earlier runs: edges, law_graph, laws, term_uses, terms, units (the current run of the producing stage unless --input-run names another). Writes: closure.
+용어, 조문, 주체, 행위의 개념 폐포. 앞선 실행의 산출물을 읽습니다: edges, law_graph, laws, term_uses, terms, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: closure.
 
 **예시**
 
@@ -78,21 +78,21 @@ lawlean-cli graph closure --query <QUERY> --job
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--query` (반복 가능) | `string` |  | 예 | 자유 입력 (text); `@파일` 가능 | Term, article, actor or act to start from; repeat for several. |
-| `--group` | `string` |  |  | 자유 입력 (text) | Restrict the closure to one group of units. |
-| `--depth` | `integer` |  |  | 자유 입력 (number) | How many steps of relations to follow from the query. |
-| `--rels` | `string` |  |  | 자유 입력 (text) | Comma-separated relation names to follow. |
-| `--limit` | `integer` |  |  | 자유 입력 (number) | Largest number of nodes returned. |
-| `--format` | `string` | `md` |  | 다음 중 하나 `md`, `json`, `dot`, `lean` | Output format: md, json, dot (graph) or lean. |
-| `--forward` | `boolean` |  |  | 켜고 끄는 스위치 | Follow links forward (what the item refers to) instead of backward (what refers to it). |
-| `--through-laws` | `boolean` |  |  | 켜고 끄는 스위치 | Follow links across law boundaries. |
-| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | `presets`에서 | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the stage on the daemon instead of running it here. |
+| `--query` (반복 가능) | `string` |  | 예 | 자유 입력 (text); `@파일` 가능 | 시작할 용어, 조문, 주체, 행위. 여러 개면 반복. |
+| `--group` | `string` |  |  | 자유 입력 (text) | 폐포를 단위 한 그룹으로 제한합니다. |
+| `--depth` | `integer` |  |  | 자유 입력 (number) | 질의에서 관계를 몇 단계까지 따라갈지. |
+| `--rels` | `string` |  |  | 자유 입력 (text) | 따라갈 관계 이름. 쉼표로 구분. |
+| `--limit` | `integer` |  |  | 자유 입력 (number) | 돌려주는 노드의 최대 수. |
+| `--format` | `string` | `md` |  | 다음 중 하나 `md`, `json`, `dot`, `lean` | 출력 형식: md, json, dot(그래프), lean. |
+| `--forward` | `boolean` |  |  | 켜고 끄는 스위치 | 링크를 거꾸로(이 항목을 인용하는 쪽) 따르지 않고 앞으로(이 항목이 인용하는 쪽) 따릅니다. |
+| `--through-laws` | `boolean` |  |  | 켜고 끄는 스위치 | 법령 경계를 넘어서도 링크를 따릅니다. |
+| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
 
 ### `graph compare-graphs` { #graph-compare-graphs }
 
-Compare two graph runs and list what changed
+두 그래프 실행을 비교해 바뀐 점을 나열
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
@@ -104,22 +104,22 @@ lawlean-cli graph compare-graphs --old <OLD> --new <NEW>
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--old` | `path` |  | 예 | `runs`에서 | The older graph run. |
-| `--new` | `path` |  | 예 | `runs`에서 | The newer graph run. |
-| `--out` | `path` |  |  | 자유 입력 (path) | Directory with the pinned graph, for lookups. |
-| `--seed` | `integer` | `0` |  | 자유 입력 (number) | Seed of the random sample, so a run can be repeated. |
+| `--old` | `path` |  | 예 | `runs`에서 | 더 오래된 그래프 실행. |
+| `--new` | `path` |  | 예 | `runs`에서 | 더 새로운 그래프 실행. |
+| `--out` | `path` |  |  | 자유 입력 (path) | 조회에 쓸 고정 그래프가 있는 디렉터리. |
+| `--seed` | `integer` | `0` |  | 자유 입력 (number) | 무작위 표본의 시드. 같은 실행을 되풀이할 수 있게 합니다. |
 | `--verbose -v` | `string` | `0` |  | 자유 입력 (text) | more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기) |
 | `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | no live dashboard, plain progress lines (실시간 화면 끄기) |
 | `--quiet -q` | `boolean` | `false` |  | 켜고 끄는 스위치 | no progress bars or intermediate output (조용히) |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `graph ext-graph` { #graph-ext-graph }
 
-References of administrative rules and ordinances
+행정규칙과 조례의 참조
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-References of administrative rules and ordinances. Reads the outputs of earlier runs: laws, parsed_docs, units (the current run of the producing stage unless --input-run names another).
+행정규칙과 조례의 참조. 앞선 실행의 산출물을 읽습니다: laws, parsed_docs, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행).
 
 **예시**
 
@@ -130,19 +130,19 @@ lawlean-cli graph ext-graph --corpus <CORPUS> --job
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--corpus` | `string` |  | 예 | 다음 중 하나 `admrule`, `ordinance` | Which corpus to build the reference graph for. |
-| `--limit` | `integer` |  |  | 자유 입력 (number) | Stop after this many items (0 or empty: no limit). |
-| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | `presets`에서 | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the stage on the daemon instead of running it here. |
+| `--corpus` | `string` |  | 예 | 다음 중 하나 `admrule`, `ordinance` | 참조 그래프를 만들 말뭉치. |
+| `--limit` | `integer` |  |  | 자유 입력 (number) | 이 개수만큼 처리하면 멈춥니다 (0 또는 비움: 제한 없음). |
+| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
 
 ### `graph lawmap` { #graph-lawmap }
 
-Law map data (domains, folding, aggregated cross-law edges, finding counts)
+법령 지도 데이터 (분야, 접기, 법령 간 간선 집계, 발견 수)
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-Law map data (domains, folding, aggregated cross-law edges, finding counts). Reads the outputs of earlier runs: edges, law_graph, laws (the current run of the producing stage unless --input-run names another). Writes: lawmap.
+법령 지도 데이터 (분야, 접기, 법령 간 간선 집계, 발견 수). 앞선 실행의 산출물을 읽습니다: edges, law_graph, laws (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: lawmap.
 
 **예시**
 
@@ -153,20 +153,20 @@ lawlean-cli graph lawmap --job
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--analyses-run` | `string` |  |  | `runs`에서 | analyses run (stage 03) for the broken-reference counts |
-| `--checks-run` | `string` |  |  | `runs`에서 | 17_check run for the defect counts |
-| `--rules-run` | `string` |  |  | `runs`에서 | q7_rule_checks run for the rule-check counts |
-| `--verify-run` | `string` |  |  | `runs`에서 | verify_refs run for the law.go.kr disagreement counts |
-| `--lawgo-cache` | `string` |  |  | 자유 입력 (text) | lsStmd cache directory (parent fallback) |
-| `--today` | `string` |  |  | 자유 입력 (date) | YYYY-MM-DD for the pending flag |
-| `--note` | `string` |  |  | 자유 입력 (text) | Free text recorded in the run manifest. |
-| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | `presets`에서 | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the stage on the daemon instead of running it here. |
+| `--analyses-run` | `string` |  |  | `runs`에서 | 깨진 참조 수를 낼 분석 실행(03단계) |
+| `--checks-run` | `string` |  |  | `runs`에서 | 결함 수를 낼 17_check 실행 |
+| `--rules-run` | `string` |  |  | `runs`에서 | 규칙 점검 수를 낼 q7_rule_checks 실행 |
+| `--verify-run` | `string` |  |  | `runs`에서 | law.go.kr 불일치 수를 낼 verify_refs 실행 |
+| `--lawgo-cache` | `string` |  |  | 자유 입력 (text) | lsStmd 캐시 디렉터리 (없으면 상위 디렉터리) |
+| `--today` | `string` |  |  | 자유 입력 (date) | 시행 예정 표시에 쓸 날짜. YYYY-MM-DD |
+| `--note` | `string` |  |  | 자유 입력 (text) | 실행 매니페스트에 기록할 자유 형식 메모. |
+| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
 
 ### `graph lawmap-domain-table` { #graph-lawmap-domain-table }
 
-Make or check the ministry-to-domain table of the law map
+법령 지도의 부처-분야 대응표 만들기 또는 점검
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
@@ -178,17 +178,17 @@ lawlean-cli graph lawmap-domain-table
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--write` | `boolean` | `false` |  | 켜고 끄는 스위치 | Rewrite vocab/ministry_domain.tsv from the ministries at the corpus pin. |
-| `--check` | `boolean` | `false` |  | 켜고 끄는 스위치 | Compare the table with what the rules make; exit 1 if it differs. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+| `--write` | `boolean` | `false` |  | 켜고 끄는 스위치 | 고정 말뭉치의 부처 정보로 vocab/ministry_domain.tsv를 다시 씁니다. |
+| `--check` | `boolean` | `false` |  | 켜고 끄는 스위치 | 표를 규칙이 만든 결과와 견주고, 다르면 종료 코드 1로 끝냅니다. |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `graph precedent-graph` { #graph-precedent-graph }
 
-Precedent to statute graph (needs full history)
+판례에서 법령으로 가는 그래프 (전체 이력 필요)
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-Precedent to statute graph (needs full history). Reads the outputs of earlier runs: docs_precedent, laws, parsed_docs, units (the current run of the producing stage unless --input-run names another). Writes: edges_precedent.
+판례에서 법령으로 가는 그래프 (전체 이력 필요). 앞선 실행의 산출물을 읽습니다: docs_precedent, laws, parsed_docs, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: edges_precedent.
 
 **예시**
 
@@ -199,15 +199,15 @@ lawlean-cli graph precedent-graph --history-git <HISTORY_GIT> --job
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--history-git` | `string` |  | 예 | 자유 입력 (text) | Bare git history of the statute corpus (needs the full history, not the pinned shallow clone). |
-| `--limit` | `integer` |  |  | 자유 입력 (number) | Stop after this many items (0 or empty: no limit). |
-| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | `presets`에서 | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the stage on the daemon instead of running it here. |
+| `--history-git` | `string` |  | 예 | 자유 입력 (text) | 법령 말뭉치의 bare git 이력 (고정 커밋의 얕은 복제가 아니라 전체 이력이 필요합니다). |
+| `--limit` | `integer` |  |  | 자유 입력 (number) | 이 개수만큼 처리하면 멈춥니다 (0 또는 비움: 제한 없음). |
+| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
 
 ### `graph visualize-dashboard` { #graph-visualize-dashboard }
 
-HTML dashboard of the graph statistics
+그래프 통계의 HTML 대시보드
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
@@ -220,11 +220,11 @@ lawlean-cli graph visualize-dashboard
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
 | `--html` | `path` |  |  | 자유 입력 (path) | 저장 경로 (없으면 표준출력) |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `graph visualize-ego` { #graph-visualize-ego }
 
-HTML view of the neighbourhood of one unit
+단위 하나의 이웃을 보여 주는 HTML 보기
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
@@ -236,16 +236,16 @@ lawlean-cli graph visualize-ego --unit <UNIT>
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--unit` | `string` |  | 예 | 자유 입력 (text) | Unit (article or paragraph) to start from, for example L011357.A15. |
-| `--depth` | `integer` | `1` |  | 자유 입력 (number) | How many steps to follow from the start item. |
-| `--max-edges` | `integer` | `400` |  | 자유 입력 (number) | Largest number of edges drawn. |
+| `--unit` | `string` |  | 예 | 자유 입력 (text) | 시작할 단위(조 또는 항). 예: L011357.A15. |
+| `--depth` | `integer` | `1` |  | 자유 입력 (number) | 시작 항목에서 몇 단계까지 따라갈지. |
+| `--max-edges` | `integer` | `400` |  | 자유 입력 (number) | 그리는 간선의 최대 수. |
 | `--html` | `path` |  |  | 자유 입력 (path) | 저장 경로 (없으면 표준출력) |
 | `--vis-js` | `path` |  |  | 자유 입력 (path) | 오프라인용: 로컬 vis-network.min.js 를 HTML 에 넣음 (CDN 대신) |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `graph visualize-laws` { #graph-visualize-laws }
 
-HTML view of the law-to-law graph
+법령 간 그래프의 HTML 보기
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
@@ -257,7 +257,7 @@ lawlean-cli graph visualize-laws
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--top` | `integer` | `150` |  | 자유 입력 (number) | How many of the highest-ranked items to keep. |
+| `--top` | `integer` | `150` |  | 자유 입력 (number) | 순위가 높은 항목을 몇 개 남길지. |
 | `--rank-top` | `integer` | `2000` |  | 자유 입력 (number) | 피인용 순위 목록(top2000.md)에 넣을 개수 |
 | `--with-subordinate` | `boolean` | `false` |  | 켜고 끄는 스위치 | SCC 에 시행령→법률 간선도 포함 |
 | `--peel` | `integer` | `30` |  | 자유 입력 (number) | 거대 SCC 에서 허브를 하나씩 빼 볼 횟수 |
@@ -265,4 +265,4 @@ lawlean-cli graph visualize-laws
 | `--cycle-cap` | `integer` | `200000` |  | 자유 입력 (number) | 열거할 순환 개수 상한 |
 | `--html` | `path` |  |  | 자유 입력 (path) | 저장 경로 (없으면 표준출력) |
 | `--vis-js` | `path` |  |  | 자유 입력 (path) | 오프라인용: 로컬 vis-network.min.js 를 HTML 에 넣음 (CDN 대신) |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |

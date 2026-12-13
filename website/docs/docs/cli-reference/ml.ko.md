@@ -1,22 +1,22 @@
 # ML (ml)
 
-Dedicated models in lawlean-ml (optional package).
+lawlean-ml의 전용 모델 (선택 설치 패키지).
 
 | 명령 | 요약 |
 |---|---|
-| [`baselines`](#ml-baselines) | Score the stored gold baselines of lawlean |
-| [`build`](#ml-build) | Write the training dataset from a recovered run |
-| [`eval`](#ml-eval) | Compare predictions with a reference file |
-| [`gate`](#ml-gate) | Coverage gate v2 and defect checks over a recovery run |
-| [`goldv2`](#ml-goldv2) | Gold v2 selection, drafting requests and review sheet |
-| [`groups`](#ml-groups) | Triage groups A, B and C from a gate run |
-| [`leaderboard`](#ml-leaderboard) | Rebuild the leaderboard from scored runs |
-| [`score`](#ml-score) | Evaluation harness: score one predictions file |
-| [`triage`](#ml-triage) | Gate and split a recovered run into training examples (summary only) |
+| [`baselines`](#ml-baselines) | lawlean에 저장된 정답 기준선 채점 |
+| [`build`](#ml-build) | 복구한 실행으로 학습 데이터셋 쓰기 |
+| [`eval`](#ml-eval) | 예측을 기준 파일과 비교 |
+| [`gate`](#ml-gate) | 복구 실행에 대한 범위 점검 v2와 결함 점검 |
+| [`goldv2`](#ml-goldv2) | 정답 v2 선정, 초안 요청, 검토 시트 |
+| [`groups`](#ml-groups) | gate 실행에서 분류 그룹 A, B, C 나누기 |
+| [`leaderboard`](#ml-leaderboard) | 채점된 실행으로 리더보드 다시 만들기 |
+| [`score`](#ml-score) | 평가 도구: 예측 파일 하나 채점 |
+| [`triage`](#ml-triage) | 복구한 실행을 gate로 거르고 학습 예시로 나누기 (요약만) |
 
 ### `ml baselines` { #ml-baselines }
 
-Score the stored gold baselines of lawlean
+lawlean에 저장된 정답 기준선 채점
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
@@ -28,13 +28,13 @@ lawlean-cli ml baselines --lawlean-out <LAWLEAN_OUT> --to <TO>
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--lawlean-out` | `path` |  | 예 | `runs`에서 | Pipeline result (a run with laws and parsed text) that the articles are read from. |
-| `--to` | `path` |  | 예 | 자유 입력 (path) | Directory the result is written to. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+| `--lawlean-out` | `path` |  | 예 | `runs`에서 | 조문을 읽어 올 파이프라인 결과 (법령과 파싱된 본문이 든 실행). |
+| `--to` | `path` |  | 예 | 자유 입력 (path) | 결과를 쓸 디렉터리. |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `ml build` { #ml-build }
 
-Write the training dataset from a recovered run
+복구한 실행으로 학습 데이터셋 쓰기
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
@@ -46,16 +46,16 @@ lawlean-cli ml build --run <RUN> --lawlean-out <LAWLEAN_OUT> --to <TO>
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--run` | `path` |  | 예 | `runs`에서 | recovery run directory (only batches/ is read) |
-| `--lawlean-out` | `path` |  | 예 | `runs`에서 | directory with laws.jsonl and parsed/ |
-| `--files` | `integer` | `0` |  | 자유 입력 (number) | first N batch files (0 = all) |
-| `--limit` | `integer` | `0` |  | 자유 입력 (number) | at most N answers (0 = all) |
-| `--to` | `path` |  | 예 | 자유 입력 (path) | output directory, outside this repo |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+| `--run` | `path` |  | 예 | `runs`에서 | 복구 실행 디렉터리 (batches/만 읽음) |
+| `--lawlean-out` | `path` |  | 예 | `runs`에서 | laws.jsonl과 parsed/가 있는 디렉터리 |
+| `--files` | `integer` | `0` |  | 자유 입력 (number) | 앞의 N개 배치 파일 (0 = 전체) |
+| `--limit` | `integer` | `0` |  | 자유 입력 (number) | 답을 최대 N개까지 (0 = 전체) |
+| `--to` | `path` |  | 예 | 자유 입력 (path) | 이 저장소 밖에 둘 출력 디렉터리 |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `ml eval` { #ml-eval }
 
-Compare predictions with a reference file
+예측을 기준 파일과 비교
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
@@ -67,14 +67,14 @@ lawlean-cli ml eval --reference <REFERENCE> --predictions <PREDICTIONS> --lawlea
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--reference` | `path` |  | 예 | 자유 입력 (path) | File with the reference answers. |
-| `--predictions` | `path` |  | 예 | `runs`에서 | File with the predicted answers, one JSON object per line. |
-| `--lawlean-out` | `path` |  | 예 | `runs`에서 | Pipeline result (a run with laws and parsed text) that the articles are read from. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+| `--reference` | `path` |  | 예 | 자유 입력 (path) | 기준 답이 든 파일. |
+| `--predictions` | `path` |  | 예 | `runs`에서 | 예측 답이 든 파일. 한 줄에 JSON 객체 하나. |
+| `--lawlean-out` | `path` |  | 예 | `runs`에서 | 조문을 읽어 올 파이프라인 결과 (법령과 파싱된 본문이 든 실행). |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `ml gate` { #ml-gate }
 
-Coverage gate v2 and defect checks over a recovery run
+복구 실행에 대한 범위 점검 v2와 결함 점검
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
@@ -86,18 +86,18 @@ lawlean-cli ml gate --run <RUN> --lawlean-out <LAWLEAN_OUT> --pin-laws <PIN_LAWS
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--run` | `path` |  | 예 | `runs`에서 | recovery run directory |
-| `--name` | `string` | `haiku_laws` |  | 자유 입력 (text) | sym run inside <run>/sym_run |
-| `--lawlean-out` | `path` |  | 예 | `runs`에서 | corpus the batches were built from |
-| `--pin-laws` | `path` |  | 예 | 자유 입력 (path) | laws.jsonl of the pinned corpus |
-| `--to` | `path` |  | 예 | 자유 입력 (path) | directory for the new run (out/runs) |
-| `--jobs` | `integer` | `0` |  | 자유 입력 (number) | Number of parallel processes. |
-| `--laws` | `string` |  |  | `laws`에서 | only these law uids (comma separated) |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+| `--run` | `path` |  | 예 | `runs`에서 | 복구 실행 디렉터리 |
+| `--name` | `string` | `haiku_laws` |  | 자유 입력 (text) | <run>/sym_run 안의 sym 실행 |
+| `--lawlean-out` | `path` |  | 예 | `runs`에서 | 배치를 만든 말뭉치 |
+| `--pin-laws` | `path` |  | 예 | 자유 입력 (path) | 고정 말뭉치의 laws.jsonl |
+| `--to` | `path` |  | 예 | 자유 입력 (path) | 새 실행을 만들 디렉터리 (out/runs) |
+| `--jobs` | `integer` | `0` |  | 자유 입력 (number) | 병렬 프로세스 수. |
+| `--laws` | `string` |  |  | `laws`에서 | 이 법령 uid만 (쉼표로 구분) |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `ml goldv2` { #ml-goldv2 }
 
-Gold v2 selection, drafting requests and review sheet
+정답 v2 선정, 초안 요청, 검토 시트
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
@@ -109,16 +109,16 @@ lawlean-cli ml goldv2 --corpus <CORPUS> --admrule <ADMRULE> --ordinance <ORDINAN
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--corpus` | `path` |  | 예 | 자유 입력 (path) | law corpus directory at the pin |
-| `--admrule` | `path` |  | 예 | 자유 입력 (path) | Directory of the administrative-rule corpus (admrule-kr checkout at the pinned commit). |
-| `--ordinance` | `path` |  | 예 | 자유 입력 (path) | Directory of the ordinance corpus (ordinance-kr checkout at the pinned commit). |
-| `--to` | `path` |  | 예 | 자유 입력 (path) | Directory the result is written to. |
-| `--pool` | `integer` | `3000` |  | 자유 입력 (number) | documents sampled from admrule / ordinance |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+| `--corpus` | `path` |  | 예 | 자유 입력 (path) | 고정 커밋의 법령 말뭉치 디렉터리 |
+| `--admrule` | `path` |  | 예 | 자유 입력 (path) | 행정규칙 말뭉치(고정 커밋의 admrule-kr 체크아웃) 디렉터리. |
+| `--ordinance` | `path` |  | 예 | 자유 입력 (path) | 조례 말뭉치(고정 커밋의 ordinance-kr 체크아웃) 디렉터리. |
+| `--to` | `path` |  | 예 | 자유 입력 (path) | 결과를 쓸 디렉터리. |
+| `--pool` | `integer` | `3000` |  | 자유 입력 (number) | 행정규칙/조례에서 뽑는 문서 수 |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `ml groups` { #ml-groups }
 
-Triage groups A, B and C from a gate run
+gate 실행에서 분류 그룹 A, B, C 나누기
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
@@ -130,14 +130,14 @@ lawlean-cli ml groups --gate-run <GATE_RUN> --to <TO>
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--gate-run` | `path` |  | 예 | `runs`에서 | Run of the coverage gate whose result is grouped. |
-| `--to` | `path` |  | 예 | 자유 입력 (path) | directory for the new run (out/runs) |
-| `--holdout` (반복 가능) | `path` |  |  | 자유 입력 (path); `@파일` 가능 | jsonl with a "law" field per row |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+| `--gate-run` | `path` |  | 예 | `runs`에서 | 결과를 묶어 볼 범위 점검(coverage gate) 실행. |
+| `--to` | `path` |  | 예 | 자유 입력 (path) | 새 실행을 만들 디렉터리 (out/runs) |
+| `--holdout` (반복 가능) | `path` |  |  | 자유 입력 (path); `@파일` 가능 | 행마다 "law" 필드가 있는 jsonl |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `ml leaderboard` { #ml-leaderboard }
 
-Rebuild the leaderboard from scored runs
+채점된 실행으로 리더보드 다시 만들기
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
@@ -149,13 +149,13 @@ lawlean-cli ml leaderboard --runs <RUNS> --to <TO>
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--runs` | `path` |  | 예 | `out_dirs`에서 | Directory that holds the runs (out/runs by default). |
-| `--to` | `path` |  | 예 | 자유 입력 (path) | Directory the result is written to. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+| `--runs` | `path` |  | 예 | `out_dirs`에서 | 실행들이 있는 디렉터리 (기본: out/runs). |
+| `--to` | `path` |  | 예 | 자유 입력 (path) | 결과를 쓸 디렉터리. |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `ml score` { #ml-score }
 
-Evaluation harness: score one predictions file
+평가 도구: 예측 파일 하나 채점
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
@@ -167,20 +167,20 @@ lawlean-cli ml score <PREDICTIONS> --name <NAME> --lawlean-out <LAWLEAN_OUT> --t
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `predictions` (위치 인자) | `path` |  | 예 | `runs`에서 | File with the predicted answers, one JSON object per line. |
-| `--name` | `string` |  | 예 | 자유 입력 (text) | Name of the result (used in file names and on the leaderboard). |
-| `--task` | `string` | `sym` |  | 다음 중 하나 `sym`, `ir`, `classify` | What the model is asked to do. The choices list the tasks of this command. |
-| `--lawlean-out` | `path` |  | 예 | `runs`에서 | Pipeline result (a run with laws and parsed text) that the articles are read from. |
-| `--to` | `path` |  | 예 | 자유 입력 (path) | Directory the result is written to. |
-| `--articles` | `path` |  |  | 자유 입력 (path) | file with one article uid per line (default: gold articles) |
-| `--set` | `string` | `gold` |  | 자유 입력 (text) | name of the article set on the leaderboard |
-| `--lean-dir` | `path` |  |  | `lean_dirs`에서 | built lawlean lean/ directory (compile rate) |
-| `--jobs` | `integer` | `8` |  | 자유 입력 (number) | Number of parallel processes. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+| `predictions` (위치 인자) | `path` |  | 예 | `runs`에서 | 예측 답이 든 파일. 한 줄에 JSON 객체 하나. |
+| `--name` | `string` |  | 예 | 자유 입력 (text) | 결과의 이름 (파일 이름과 리더보드에 쓰입니다). |
+| `--task` | `string` | `sym` |  | 다음 중 하나 `sym`, `ir`, `classify` | 모델에게 시킬 작업. 선택지에 이 명령의 작업이 나옵니다. |
+| `--lawlean-out` | `path` |  | 예 | `runs`에서 | 조문을 읽어 올 파이프라인 결과 (법령과 파싱된 본문이 든 실행). |
+| `--to` | `path` |  | 예 | 자유 입력 (path) | 결과를 쓸 디렉터리. |
+| `--articles` | `path` |  |  | 자유 입력 (path) | 한 줄에 조문 uid 하나씩 적은 파일 (기본: 정답 조문) |
+| `--set` | `string` | `gold` |  | 자유 입력 (text) | 리더보드에 표시할 조문 집합 이름 |
+| `--lean-dir` | `path` |  |  | `lean_dirs`에서 | 빌드된 lawlean lean/ 디렉터리 (컴파일 성공률) |
+| `--jobs` | `integer` | `8` |  | 자유 입력 (number) | 병렬 프로세스 수. |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `ml triage` { #ml-triage }
 
-Gate and split a recovered run into training examples (summary only)
+복구한 실행을 gate로 거르고 학습 예시로 나누기 (요약만)
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
@@ -192,8 +192,8 @@ lawlean-cli ml triage --run <RUN> --lawlean-out <LAWLEAN_OUT>
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--run` | `path` |  | 예 | `runs`에서 | recovery run directory (only batches/ is read) |
-| `--lawlean-out` | `path` |  | 예 | `runs`에서 | directory with laws.jsonl and parsed/ |
-| `--files` | `integer` | `0` |  | 자유 입력 (number) | first N batch files (0 = all) |
-| `--limit` | `integer` | `0` |  | 자유 입력 (number) | at most N answers (0 = all) |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+| `--run` | `path` |  | 예 | `runs`에서 | 복구 실행 디렉터리 (batches/만 읽음) |
+| `--lawlean-out` | `path` |  | 예 | `runs`에서 | laws.jsonl과 parsed/가 있는 디렉터리 |
+| `--files` | `integer` | `0` |  | 자유 입력 (number) | 앞의 N개 배치 파일 (0 = 전체) |
+| `--limit` | `integer` | `0` |  | 자유 입력 (number) | 답을 최대 N개까지 (0 = 전체) |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |

@@ -10,10 +10,10 @@ documentation. Source: `lawlean/cli/schema.py` (module docstring has the field l
 
 ## Shape
 
-    {schema, groups[{name, summary}], providers[{name, where}],
-     commands[{id "group.name", group, name, kind stage|tool|native, target, summary, description, examples[],
+    {schema, groups[{name, summary, summary_ko}], providers[{name, where}],
+     commands[{id "group.name", group, name, kind stage|tool|native, target, summary, summary_ko, description, description_ko, examples[],
                resource_class, secrets[],
-               options[{name, flags[1], aliases[], type, required, default, multiple, positional, help, help_ko?,
+               options[{name, flags[1], aliases[], type, required, default, multiple, positional, help, help_ko,
                         provider, provider_args, provider_where, free_text, free_text_kind, choices, accepts_file}]}]}
 
 Every option is chosen in exactly one way: a **choice provider** (`provider`, listed under `providers`), the
@@ -26,6 +26,14 @@ or a paid API and are cached by the state of `out/runs`. `provider_args` narrow 
 `accepts_file`: a repeatable option also takes `@file` (one value per line). Use it for long lists. Whatever the
 size, the executor passes the arguments to the script through `args.json` in the run directory when they exceed
 about 12,000 characters (Windows limit 32,767), so a stage over thousands of law names runs.
+
+## Korean
+
+Every group, command and option has Korean text: `summary_ko` (groups, commands), `description_ko` (commands) and
+`help_ko` (options). The tables are in `lawlean/cli/helptext.py` (`GROUP_KO`, `SUMMARY_KO`, `DESC_KO`, `KO`, and the
+term choices in the comment at its top); `KO` is keyed by the English help text, so a new option needs an English
+text there and a Korean one beside it. A script's own Korean help text is kept as `help_ko`. A test fails when a
+Korean text is missing.
 
 ## Kinds
 
