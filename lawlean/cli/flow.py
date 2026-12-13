@@ -167,9 +167,9 @@ def build_flow(doc: dict | None = None) -> dict:
     for e in grouped.values():
         e["artifacts"].sort(key=lambda a: (a["artifact"] or "~", a["option"]))
     edges = sorted(grouped.values(), key=lambda e: (e["from"], e["to"]))
-    doc = stages.ARTIFACT_DOC
+    adoc = stages.ARTIFACT_DOC
     artifacts = {a: {"paths": list(stages.ART.get(a, ())), "producers": sorted(p),
-                     "desc": doc.get(a, ("", ""))[0], "desc_ko": doc.get(a, ("", ""))[1]}
+                     "desc": adoc.get(a, ("", ""))[0], "desc_ko": adoc.get(a, ("", ""))[1]}
                  for a, p in sorted(producers.items())}
     gaps["undescribed"] = sorted([f"artifact {a}" for a, v in artifacts.items() if not (v["desc"] and v["desc_ko"])]
                                  + [f"command {n['id']}" for n in nodes if not (n.get("summary") and n.get("summary_ko"))])
