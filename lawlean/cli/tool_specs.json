@@ -5189,6 +5189,21 @@
      },
      {
       "choices": null,
+      "default": null,
+      "dest": "article",
+      "flags": [
+       "--article"
+      ],
+      "help": "article uid to write with its source text for judging; repeat for several",
+      "metavar": null,
+      "multiple": true,
+      "name": "article",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
       "default": 7,
       "dest": "seed",
       "flags": [

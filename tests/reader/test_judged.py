@@ -8,7 +8,7 @@ from lawlean.reader import bundle, graphio
 
 from .conftest import EXTRACT, GRAPH, real
 
-J = json.loads((Path(__file__).parent / "data" / "judged_bundles.json").read_text(encoding="utf-8"))
+J = json.loads((Path(__file__).parent / "judged" / "judged_bundles.json").read_text(encoding="utf-8"))
 
 
 @pytest.fixture(scope="module")
