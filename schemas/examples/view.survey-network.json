@@ -1,0 +1,145 @@
+{
+ "schema": "lawlean.view/v1",
+ "stage": "survey_network",
+ "title": "Law network (PA1)",
+ "steps": [
+  {
+   "id": "read",
+   "title": "Read the graph",
+   "status": "done",
+   "counts": {
+    "laws": 3,
+    "edges": 5
+   }
+  },
+  {
+   "id": "score",
+   "title": "Rank laws",
+   "status": "done",
+   "counts": {
+    "ranked": 3
+   }
+  }
+ ],
+ "outputs": [
+  {
+   "id": "law_rank",
+   "path": "law_rank.csv",
+   "kind": "table",
+   "rows": 3,
+   "step": "score"
+  },
+  {
+   "id": "summary",
+   "path": "summary.md",
+   "kind": "markdown",
+   "step": "score"
+  }
+ ],
+ "views": [
+  {
+   "id": "law_rank",
+   "kind": "table",
+   "title": "Laws by PageRank",
+   "source": "law_rank",
+   "columns": [
+    {
+     "key": "law",
+     "title": "Law",
+     "type": "law_id"
+    },
+    {
+     "key": "rank",
+     "title": "PageRank",
+     "type": "number"
+    },
+    {
+     "key": "article",
+     "title": "Article",
+     "type": "unit_id"
+    }
+   ],
+   "rows": [
+    {
+     "law": "L000001",
+     "rank": 0.41,
+     "article": "L000001.A2"
+    }
+   ],
+   "total": 3,
+   "sort": "-rank"
+  },
+  {
+   "id": "counts",
+   "kind": "counts",
+   "title": "Counts",
+   "items": [
+    {
+     "key": "laws",
+     "title": "laws",
+     "value": 3
+    },
+    {
+     "key": "edges",
+     "title": "edges",
+     "value": 5
+    },
+    {
+     "key": "in_force.in_force",
+     "title": "in_force / in_force",
+     "value": 2,
+     "group": "in_force"
+    },
+    {
+     "key": "in_force.later",
+     "title": "in_force / later",
+     "value": 1,
+     "group": "in_force"
+    }
+   ]
+  },
+  {
+   "id": "degree",
+   "kind": "chart",
+   "title": "Degree distribution",
+   "chart": "histogram",
+   "source": "law_rank",
+   "x": "rank"
+  },
+  {
+   "id": "precision",
+   "kind": "precision",
+   "title": "Precision of the judged sample",
+   "labels": [
+    "review_candidates"
+   ],
+   "sample_n": 30,
+   "correct": 24,
+   "partly": 3,
+   "wrong": 3,
+   "judged_by": "hand",
+   "date": "2026-12-13"
+  },
+  {
+   "id": "method",
+   "kind": "text",
+   "title": "Method",
+   "markdown": "Rules only; items are review candidates."
+  }
+ ],
+ "labels": [
+  {
+   "id": "review_candidates",
+   "kind": "review_candidates",
+   "text": "review candidates, not errors",
+   "text_ko": "검토 후보이며 오류로 단정하지 않는다"
+  },
+  {
+   "id": "rule_based",
+   "kind": "rule_based",
+   "text": "rule-based, no model",
+   "text_ko": "규칙 기반(모델 미사용)"
+  }
+ ],
+ "title_ko": "법령 네트워크"
+}
