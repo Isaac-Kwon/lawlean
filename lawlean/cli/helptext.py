@@ -17,13 +17,13 @@ BY_NAME: dict[str, str] = {
     "at": "Date to look at, as YYYY-MM-DD.",
     "at2": "Second date of a comparison, as YYYY-MM-DD.",
     "autofix": "Repair small Lean errors automatically and report each repair.",
-    "backend": "Model backend that answers: ollama, openai (any OpenAI-compatible server), openrouter or anthropic.",
+    "backend": "Model backend that answers: `ollama`, `openai` (any OpenAI-compatible server), `openrouter` or `anthropic`.",
     "backends": "Name of a backend section of the configuration file ([backends.<name>]); sets backend and endpoint together.",
     "budget_usd": "Stop before the estimated cost of the model calls exceeds this many US dollars.",
     "cache": "Directory with the cached law.go.kr answers.",
     "candidates": "Include candidate articles in the sample.",
     "cmd": "Which action to run; the choices list every action of this command.",
-    "command": "Which action to run: collect, build, reconcile, fetch or compare.",
+    "command": "Which action to run: `collect`, `build`, `reconcile`, `fetch` or `compare`.",
     "config": "Path of a configuration file for the batch planner.",
     "corpus": "Corpus to work on. The choices list the corpora of this command.",
     "daily_limit": "Stop after this many requests in one day (the Open API has a daily quota).",
@@ -32,7 +32,7 @@ BY_NAME: dict[str, str] = {
     "dry_run": "Show what would be done and stop; nothing is requested or written.",
     "examples": "Number of example rows to keep per finding in the report.",
     "file": "Local file to read instead of fetching.",
-    "format": "Output format: md, json, dot (graph) or lean.",
+    "format": "Output format: `md`, `json`, `dot` (graph) or `lean`.",
     "forward": "Follow links forward (what the item refers to) instead of backward (what refers to it).",
     "gap": "Seconds to wait between requests to the same server.",
     "gate_run": "Run of the coverage gate whose result is grouped.",
@@ -207,11 +207,13 @@ BY_COMMAND: dict[str, dict[str, str]] = {
                                   "check": "Compare the table with what the rules make; exit 1 if it differs."},
     "graph.compare-graphs": {"out": "Directory with the pinned graph, for lookups.", "to": "Directory the comparison is written to."},
     "llm.batch-list": {"json": "Print the batches as JSON."},
-    "llm.bench-llm": {"n": "Requests per setting; raised to 4 times the largest worker count so the tail does not dominate.",
+    "collection.lawgo-api": {"graph": "02_build_graph output (`compare`, `reconcile`)"},
+    "llm.bench-llm": {"no_log": "Do not write the log file out/bench/bench_<stamp>.log.",
+                      "n": "Requests per setting; raised to 4 times the largest worker count so the tail does not dominate.",
                       "no_repeat": "Skip re-running the first setting; that repeat measures the noise between runs.",
                       "gold_only": "Send exactly the gold-labelled articles (every law of the gold file; --law and --n are ignored) so gold scores compare across runs.",
                       "gold": "Gold answers corrected by hand (jsonl; only lines with labeled=true are scored). Default gold/<task>.jsonl."},
-    "analysis.law-dates": {"cmd": "build: make the date table; at: laws in force on a date; verify: check the table.",
+    "analysis.law-dates": {"cmd": "`build`: make the date table; `at`: laws in force on a date; `verify`: check the table.",
                            "run": "Run of the date table to read.", "list": "Which kind of law to list: in force, pending, unavailable, repealed or unknown."},
 }
 
@@ -220,16 +222,16 @@ STAGE_PARAM: dict[tuple[str, str], str] = {
     ("01_enumerate", "workers"): "Processes that parse the law directories (0 = the smaller of 8 and the CPU count, 1 = one process). The result is identical for any value.",
     ("02_build_graph", "workers"): "Processes for the per-law relation loop and the law.go.kr reads (0 = the smaller of 8 and the CPU count, 1 = one process). The result is identical for any value.",
     ("lawmap", "note"): "Free text recorded in the run manifest.",
-    ("03e_temporal", "cmd"): "drift: laws whose amendments missed a dependent; snapshot: the state at one date; diff: the changes between two dates.",
-    ("06_conflicts", "cmd"): "collect: gather conflict candidates; report: write the report after the model review.",
-    ("17_check", "cmd"): "check: Python checks; lean: compile the Lean files; all: both.",
+    ("03e_temporal", "cmd"): "`drift`: laws whose amendments missed a dependent; `snapshot`: the state at one date; `diff`: the changes between two dates.",
+    ("06_conflicts", "cmd"): "`collect`: gather conflict candidates; `report`: write the report after the model review.",
+    ("17_check", "cmd"): "`check`: Python checks; `lean`: compile the Lean files; `all`: both.",
     ("17_check", "examples"): "Number of example rows kept per finding.",
     ("09_predicates", "examples"): "Number of example sentences kept per predicate.",
-    ("01b_enumerate_ext", "corpus"): "Which corpus to enumerate: admrule, ordinance or precedent.",
+    ("01b_enumerate_ext", "corpus"): "Which corpus to enumerate: `admrule`, `ordinance` or `precedent`.",
     ("02b_ext_graph", "corpus"): "Which corpus to build the reference graph for.",
     ("03c_open_texture", "corpus"): "Corpora to scan; empty means all.",
     ("04_llm_batch", "corpus"): "Corpus the articles are read from.",
-    ("04_llm_batch", "task"): "What the model is asked to do: classify, ir, refcheck, lean, holding or conflict.",
+    ("04_llm_batch", "task"): "What the model is asked to do: `classify`, `ir`, `refcheck`, `lean`, `holding` or `conflict`.",
     ("13_sym_run", "kinds"): "Kinds of provisions to include.",
     ("13_sym_run", "retries"): "How many times an answer that fails validation is asked again with its errors.",
     ("01c_ccourt", "limit"): "",
@@ -282,8 +284,8 @@ KO: dict[str, str] = {
         "배치 문서: 기계적 수정을 적용해 내보냅니다",
     "examples only where this axis is wrong":
         "이 축이 틀린 경우의 예시만",
-    "Model backend that answers: ollama, openai (any OpenAI-compatible server), openrouter or anthropic.":
-        "답하는 모델 백엔드: ollama, openai(OpenAI 호환 서버), openrouter, anthropic.",
+    "Model backend that answers: `ollama`, `openai` (any OpenAI-compatible server), `openrouter` or `anthropic`.":
+        "답하는 모델 백엔드: `ollama`, `openai`(OpenAI 호환 서버), `openrouter`, `anthropic`.",
     "Keep this run's records outside the scope (a partial run is merged into it).":
         "범위 밖의 기록은 이 실행의 것을 유지합니다 (부분 실행을 여기에 합칩니다).",
     "articles of the batch step (0 = whole plan)":
@@ -312,16 +314,16 @@ KO: dict[str, str] = {
         "결함 수를 낼 17_check 실행",
     "Which action to run; the choices list every action of this command.":
         "실행할 동작. 선택지에 이 명령의 동작이 모두 나옵니다.",
-    "build: make the date table; at: laws in force on a date; verify: check the table.":
-        "build: 날짜 표 만들기, at: 특정 날짜에 시행 중인 법령, verify: 표 검증.",
-    "check: Python checks; lean: compile the Lean files; all: both.":
-        "check: 파이썬 검사, lean: Lean 파일 컴파일, all: 둘 다.",
-    "collect: gather conflict candidates; report: write the report after the model review.":
-        "collect: 충돌 후보 모으기, report: 모델 검토 뒤 보고서 쓰기.",
-    "drift: laws whose amendments missed a dependent; snapshot: the state at one date; diff: the changes between two dates.":
-        "drift: 개정이 종속 법령에 반영되지 않은 법령, snapshot: 한 날짜의 상태, diff: 두 날짜 사이의 변경.",
-    "Which action to run: collect, build, reconcile, fetch or compare.":
-        "실행할 동작: collect, build, reconcile, fetch, compare.",
+    "`build`: make the date table; `at`: laws in force on a date; `verify`: check the table.":
+        "`build`: 날짜 표 만들기, `at`: 특정 날짜에 시행 중인 법령, `verify`: 표 검증.",
+    "`check`: Python checks; `lean`: compile the Lean files; `all`: both.":
+        "`check`: 파이썬 검사, `lean`: Lean 파일 컴파일, `all`: 둘 다.",
+    "`collect`: gather conflict candidates; `report`: write the report after the model review.":
+        "`collect`: 충돌 후보 모으기, `report`: 모델 검토 뒤 보고서 쓰기.",
+    "`drift`: laws whose amendments missed a dependent; `snapshot`: the state at one date; `diff`: the changes between two dates.":
+        "`drift`: 개정이 종속 법령에 반영되지 않은 법령, `snapshot`: 한 날짜의 상태, `diff`: 두 날짜 사이의 변경.",
+    "Which action to run: `collect`, `build`, `reconcile`, `fetch` or `compare`.":
+        "실행할 동작: `collect`, `build`, `reconcile`, `fetch`, `compare`.",
     "Path of a configuration file for the batch planner.":
         "배치 계획기의 설정 파일 경로.",
     "conversion.json of a pure.lean input":
@@ -334,7 +336,7 @@ KO: dict[str, str] = {
         "작업할 말뭉치. 선택지에 이 명령의 말뭉치가 나옵니다.",
     "Which corpus to build the reference graph for.":
         "참조 그래프를 만들 말뭉치.",
-    "Which corpus to enumerate: admrule, ordinance or precedent.":
+    "Which corpus to enumerate: `admrule`, `ordinance` or `precedent`.":
         "열거할 말뭉치: admrule(행정규칙), ordinance(조례), precedent(판례).",
     "default: all three":
         "기본: 셋 모두",
@@ -374,7 +376,7 @@ KO: dict[str, str] = {
         "내려받는 대신 읽을 로컬 파일.",
     "first N batch files (0 = all)":
         "앞의 N개 배치 파일 (0 = 전체)",
-    "Output format: md, json, dot (graph) or lean.":
+    "Output format: `md`, `json`, `dot` (graph) or `lean`.":
         "출력 형식: md, json, dot(그래프), lean.",
     "Follow links forward (what the item refers to) instead of backward (what refers to it).":
         "링크를 거꾸로(이 항목을 인용하는 쪽) 따르지 않고 앞으로(이 항목이 인용하는 쪽) 따릅니다.",
@@ -386,8 +388,8 @@ KO: dict[str, str] = {
         "같은 서버에 보내는 요청 사이의 대기 시간(초).",
     "seconds between a worker's requests (collect)":
         "작업자 하나의 요청 사이 간격(초) (collect)",
-    "02_build_graph output (compare, reconcile)":
-        "02_build_graph 산출물 (compare, reconcile)",
+    "02_build_graph output (`compare`, `reconcile`)":
+        "02_build_graph 산출물 (`compare`, `reconcile`)",
     "graph run (units, laws, edges, parsed/)":
         "그래프 실행 (units, laws, edges, parsed/)",
     "stage 02 run directory":
@@ -728,8 +730,8 @@ KO: dict[str, str] = {
         "쉼표로 구분한 목록. 기본: lnkLsOrdJo를 뺀 전체",
     "What the model is asked to do. The choices list the tasks of this command.":
         "모델에게 시킬 작업. 선택지에 이 명령의 작업이 나옵니다.",
-    "What the model is asked to do: classify, ir, refcheck, lean, holding or conflict.":
-        "모델에게 시킬 작업: classify, ir, refcheck, lean, holding, conflict.",
+    "What the model is asked to do: `classify`, `ir`, `refcheck`, `lean`, `holding` or `conflict`.":
+        "모델에게 시킬 작업: `classify`, `ir`, `refcheck`, `lean`, `holding`, `conflict`.",
     "Comma-separated analyses to run (all when empty).":
         "실행할 분석. 쉼표로 구분하며 비우면 전체.",
     "stage 02 terms.jsonl of the full corpus (law-defined terms)":
@@ -854,6 +856,8 @@ KO: dict[str, str] = {
         "법령 디렉터리를 파싱하는 프로세스 수 (0 = 8과 CPU 수 중 작은 값, 1 = 프로세스 하나). 값에 관계없이 결과는 같습니다.",
     "Processes for the per-law relation loop and the law.go.kr reads (0 = the smaller of 8 and the CPU count, 1 = one process). The result is identical for any value.":
         "법령별 관계 계산과 law.go.kr 읽기에 쓰는 프로세스 수 (0 = 8과 CPU 수 중 작은 값, 1 = 프로세스 하나). 값에 관계없이 결과는 같습니다.",
+    "Do not write the log file out/bench/bench_<stamp>.log.":
+        "로그 파일 out/bench/bench_<stamp>.log를 쓰지 않습니다.",
 }
 
 
@@ -923,7 +927,7 @@ SUMMARY_KO: dict[str, str] = {
     "analysis.term-types": "규칙 기반 용어 유형",
     "analysis.unit-cycles": "조문 및 단위 수준의 순환",
     "analysis.verbs": "법률 동사 어휘 후보 (Q1.3)",
-    "llm.batch": "조문별 LLM 분석 (classify, ir, refcheck, lean, holding, conflict)",
+    "llm.batch": "조문별 LLM 분석 (`classify`, `ir`, `refcheck`, `lean`, `holding`, `conflict`)",
     "llm.batch-fetch": "배치 결과 원본 내려받기",
     "llm.batch-fetch-all": "기록된 모든 배치의 결과 내려받기",
     "llm.batch-list": "로컬 기록에 있는 Anthropic 배치 목록",

@@ -179,7 +179,7 @@ def test_korean_schema_json_is_deterministic():
 
 def test_korean_fields_hold_no_run_of_english_words():
     import re
-    run = re.compile(r"\b[A-Za-z]{2,}(?: [A-Za-z]{2,}){3,}\b")
+    run = schema.ENGLISH_RUN      # four English words, however they are separated (spaces, commas, underscores, slashes)
     strip = re.compile(r"`[^`]*`|--[\w-]+|\S+\.\w+|\S*/\S*|<[^>]*>")
     doc = schema.document()
     texts = [g["summary_ko"] for g in doc["groups"]]
@@ -187,12 +187,18 @@ def test_korean_fields_hold_no_run_of_english_words():
         texts += [c["summary_ko"], c["description_ko"]] + [o["help_ko"] for o in c["options"]]
     bad = [t for t in texts if run.search(strip.sub("", t))]
     assert not bad, bad[:5]
+    # identifiers are written as code, in English and Korean
+    plain = [t for t in texts + [c["summary"] for c in doc["commands"]] + [c["description"] for c in doc["commands"]]
+             + [o["help"] for c in doc["commands"] for o in c["options"]] if schema.IDENT_LIST.search(t)]
+    assert not plain, plain[:5]
 
 
 def test_mixed_english_and_korean_script_help_is_not_taken_as_korean():
     assert schema.english("no live dashboard, plain progress lines (실시간 화면 끄기)") == ("", "")
     assert schema.english("거대 SCC 에서 허브를 하나씩 빼 볼 횟수") == ("", "거대 SCC 에서 허브를 하나씩 빼 볼 횟수")
     assert schema.english("Plain English") == ("Plain English", "")
+    # a path with underscores and an apostrophe must not hide the English words
+    assert schema.english("don't write out/bench/bench_<stamp>.log (로그 파일 끄기)") == ("", "")
 
 
 def test_run_arguments_of_the_reader_and_survey_commands_have_run_pickers():

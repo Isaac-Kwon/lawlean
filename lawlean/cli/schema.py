@@ -38,7 +38,15 @@ from lawlean.platform import partial, stages, tools
 
 SCHEMA = "lawlean.cli-schema/v1"
 HANGUL = re.compile("[ㄱ-ㆎ가-힣]")
-ENGLISH_RUN = re.compile(r"(?:\b[A-Za-z]{2,}\b[^A-Za-z]*){4}")     # four or more English words in one text
+ENGLISH_RUN = re.compile(r"(?:(?<![A-Za-z])[A-Za-z]{2,}(?![A-Za-z])[^A-Za-z]*){4}")     # four or more English words in one text
+# a list of three or more bare identifiers, "classify, ir, refcheck": written as code, `classify`, `ir`, `refcheck`
+TOKEN = r"[A-Za-z_][A-Za-z0-9_]*/?"
+IDENT_LIST = re.compile(rf"(?<![`\w:./<>-])({TOKEN}(?:, {TOKEN}){{2,}})(?![`\w:./<>-])")
+
+
+def code(text: str) -> str:
+    """Put every identifier of a bare list in backticks, so that the explainer styles it as code."""
+    return IDENT_LIST.sub(lambda m: ", ".join(f"`{t}`" for t in m.group(1).split(", ")), text) if text else text
 
 GROUPS = {
     "collection": "Collect and enumerate inputs: corpora, law.go.kr Open API answers, court decisions.",
@@ -239,11 +247,11 @@ def stage_command(s: stages.Stage, group: str, name: str) -> Command:
     desc = s.title + "."
     desc_ko = "{S}."
     if ins:
-        desc_ko += " " + helptext.READS_KO.format(names=", ".join(ins))
-        desc += " Reads the outputs of earlier runs: " + ", ".join(ins) + " (the current run of the producing stage unless --input-run names another)."
+        desc_ko += " " + helptext.READS_KO.format(names=", ".join(f"`{x}`" for x in ins))
+        desc += " Reads the outputs of earlier runs: " + ", ".join(f"`{x}`" for x in ins) + " (the current run of the producing stage unless --input-run names another)."
     if outs:
-        desc += " Writes: " + ", ".join(outs) + "."
-        desc_ko += " " + helptext.WRITES_KO.format(names=", ".join(outs))
+        desc += " Writes: " + ", ".join(f"`{x}`" for x in outs) + "."
+        desc_ko += " " + helptext.WRITES_KO.format(names=", ".join(f"`{x}`" for x in outs))
     if s.resource_class == "llm":
         desc += " Calls a model and can cost money: it asks for confirmation (--yes)."
         desc_ko += " " + helptext.LLM_KO
@@ -317,8 +325,8 @@ PIPELINES = {
 def pipeline_command(name: str) -> Command:
     summary, steps = PIPELINES[name]
     cmd = Command("pipeline", name, "native", f"pipeline.{name}", summary,
-                  summary + ". Steps: " + ", ".join(steps) + ". Each step is a stage run; its inputs are the current runs of the earlier stages.")
-    cmd.description_ko = "{S}. " + helptext.STEPS_KO.format(names=", ".join(steps))
+                  summary + ". Steps: " + ", ".join(f"`{x}`" for x in steps) + ". Each step is a stage run; its inputs are the current runs of the earlier stages.")
+    cmd.description_ko = "{S}. " + helptext.STEPS_KO.format(names=", ".join(f"`{x}`" for x in steps))
     cid = cmd.id
     cmd.options = [
         decorate(cid, Option("from_stage", ["--from-stage"], "string", help="Start at this step; earlier steps are skipped.", choices=[x for x in steps])),
@@ -334,10 +342,13 @@ def pipeline_command(name: str) -> Command:
 def add_korean(cmd: Command) -> None:
     """Korean summary, description and option help from helptext (the text of a script's own Korean help is kept)."""
     cmd.summary_ko = helptext.SUMMARY_KO.get(cmd.id, "")
+    cmd.summary, cmd.description = code(cmd.summary), code(cmd.description)
     cmd.description_ko = (helptext.DESC_KO.get(cmd.id) or cmd.description_ko.replace("{S}", cmd.summary_ko)
                           or (cmd.summary_ko if cmd.description else ""))
+    cmd.summary_ko, cmd.description_ko = code(cmd.summary_ko), code(cmd.description_ko)
     for o in cmd.options:
         o.help_ko = o.help_ko or helptext.KO.get(o.help, "")
+        o.help, o.help_ko = code(o.help), code(o.help_ko)
 
 
 def build() -> list[Command]:
