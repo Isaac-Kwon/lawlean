@@ -678,6 +678,14 @@ def export_re(root: Path, out_root: Path, overrides: dict, workers: int, log: Lo
             progress("bundles", i, len(todo))
     files += pack_shards(root, "bundles", per_law, "re_bundles")
     per_law = {}
+    digest = hashlib.sha256("".join(f"{k} {v}\n" for k, v in sorted(shas.items())).encode()).hexdigest()
+    inputs.append(source_ref(runs["reader_bundle"], {"bundles/": digest}))
+    log(f"re/bundles: {len(todo)} laws, {nrec} articles, {nkept} with content kept")
+    dst_seen: set[str] = set()
+    f2, s2 = export_re_impact(root, runs["reader_impact"], log, dst_seen)
+    files += f2
+    inputs.append(source_ref(runs["reader_impact"], s2))
+    progress("impact", 1, 1)
     # one shared id -> title lookup for every id a re/ file names (laws, administrative rules, ordinances)
     for n in nodes:
         titles.setdefault(n["uid"], n["title"])
@@ -696,14 +704,6 @@ def export_re(root: Path, out_root: Path, overrides: dict, workers: int, log: Lo
     rows = "".join(f"{k}\t{v}\n" for k, v in sorted(titles.items()))
     files.append(put(root, "re/titles.tsv", ("id\ttitle\n" + rows).encode("utf-8"), family="re_bundles", rows=len(titles)))
     log(f"re/titles.tsv: {len(titles)} ids")
-    digest = hashlib.sha256("".join(f"{k} {v}\n" for k, v in sorted(shas.items())).encode()).hexdigest()
-    inputs.append(source_ref(runs["reader_bundle"], {"bundles/": digest}))
-    log(f"re/bundles: {len(todo)} laws, {nrec} articles, {nkept} with content kept")
-    dst_seen: set[str] = set()
-    f2, s2 = export_re_impact(root, runs["reader_impact"], log, dst_seen)
-    files += f2
-    inputs.append(source_ref(runs["reader_impact"], s2))
-    progress("impact", 1, 1)
     odir = runs["reader_obligations"] / "obligations"
     todo = [str(p) for p in sorted(odir.glob("L*.json"))]
     shas = {}
