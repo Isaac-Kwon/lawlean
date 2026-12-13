@@ -2674,6 +2674,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "io",
    "summary": "Constitutional Court decisions",
    "summary_ko": "헌법재판소 결정",
@@ -2715,6 +2716,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Enumerate statutes and units",
    "summary_ko": "법령과 단위(조, 항 등) 열거",
@@ -2777,6 +2779,14 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "--corpus",
+     "name": "corpus",
+     "positional": false,
+     "type": "string"
+    }
+   ],
    "resource_class": "cpu",
    "summary": "Enumerate administrative rules, ordinances or precedents",
    "summary_ko": "행정규칙, 조례, 판례 열거",
@@ -2826,6 +2836,14 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "command",
+     "name": "command",
+     "positional": true,
+     "type": "string"
+    }
+   ],
    "resource_class": "io",
    "summary": "law.go.kr Open API: collect, build the `network`, `reconcile`, `fetch` one answer, compare (all modes)",
    "summary_ko": "law.go.kr 공개 API: 수집, 네트워크 구축, 대조, 응답 하나 가져오기, 비교 (모든 모드)",
@@ -2846,6 +2864,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Inter-law network from the collected law.go.kr answers",
    "summary_ko": "수집한 law.go.kr 응답으로 만드는 법령 간 네트워크",
@@ -2876,6 +2895,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "io",
    "summary": "Collect law.go.kr Open API answers into data/collection",
    "summary_ko": "law.go.kr 공개 API 응답을 data/collection에 수집",
@@ -2896,6 +2916,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "io",
    "summary": "Collect every law.go.kr Open API target except case law",
    "summary_ko": "판례를 뺀 law.go.kr 공개 API의 모든 대상 수집",
@@ -2971,6 +2992,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Compare the law.go.kr network with the reference graph",
    "summary_ko": "law.go.kr 네트워크와 참조 그래프를 대조",
@@ -3037,6 +3059,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Corpus-wide table of short law names",
    "summary_ko": "말뭉치 전체의 법령 약칭 표",
@@ -3132,6 +3155,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Name and reference graph",
    "summary_ko": "명칭과 참조 그래프",
@@ -3225,6 +3249,14 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "--query",
+     "name": "query",
+     "positional": false,
+     "type": "string"
+    }
+   ],
    "resource_class": "cpu",
    "summary": "Concept closure of a `term`, `article`, `actor` or act",
    "summary_ko": "용어, 조문, 주체, 행위의 개념 폐포",
@@ -3263,6 +3295,20 @@
      "paths": [
       "tool/"
      ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--old",
+     "name": "old",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--new",
+     "name": "new",
+     "positional": false,
+     "type": "path"
     }
    ],
    "resource_class": "cpu",
@@ -3414,6 +3460,14 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "--corpus",
+     "name": "corpus",
+     "positional": false,
+     "type": "string"
+    }
+   ],
    "resource_class": "cpu",
    "summary": "References of administrative rules and ordinances",
    "summary_ko": "행정규칙과 조례의 참조",
@@ -3509,6 +3563,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Law map data (`domains`, `folding`, `aggregated` cross-law edges, finding counts)",
    "summary_ko": "법령 지도 데이터 (분야, 접기, 법령 간 간선 집계, 발견 수)",
@@ -3530,6 +3585,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Make or check the ministry-to-domain table of the law map",
    "summary_ko": "법령 지도의 부처-분야 대응표 만들기 또는 점검",
@@ -3587,6 +3643,14 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "--history-git",
+     "name": "history_git",
+     "positional": false,
+     "type": "string"
+    }
+   ],
    "resource_class": "cpu",
    "summary": "Precedent to statute graph (needs full history)",
    "summary_ko": "판례에서 법령으로 가는 그래프 (전체 이력 필요)",
@@ -3608,6 +3672,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "HTML dashboard of the graph statistics",
    "summary_ko": "그래프 통계의 HTML 대시보드",
@@ -3627,6 +3692,14 @@
      "paths": [
       "tool/"
      ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--unit",
+     "name": "unit",
+     "positional": false,
+     "type": "string"
     }
    ],
    "resource_class": "cpu",
@@ -3650,6 +3723,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "HTML view of the law-to-law graph",
    "summary_ko": "법령 간 그래프의 HTML 보기",
@@ -3671,6 +3745,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Measurements quoted in the architecture decision records (Q3.2)",
    "summary_ko": "설계 결정 기록(ADR)에 인용한 측정값 (Q3.2)",
@@ -3746,6 +3821,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Rule-based analyses on the graph",
    "summary_ko": "그래프에 대한 규칙 기반 분석",
@@ -3803,6 +3879,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Links from the corpus to the base vocabulary",
    "summary_ko": "말뭉치에서 기본 어휘로 가는 링크",
@@ -3822,6 +3899,14 @@
      "paths": [
       "tool/"
      ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--out",
+     "name": "out",
+     "positional": false,
+     "type": "path"
     }
    ],
    "resource_class": "cpu",
@@ -3845,6 +3930,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Clause split and particle role candidates (Q1.2)",
    "summary_ko": "절 나누기와 조사 역할 후보 (Q1.2)",
@@ -3929,6 +4015,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Conflict candidates and report",
    "summary_ko": "충돌 후보와 보고서",
@@ -3968,6 +4055,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Split sentences into clauses",
    "summary_ko": "문장을 절로 나누기",
@@ -4097,6 +4185,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Analyses across rules, ordinances and precedents",
    "summary_ko": "행정규칙, 조례, 판례에 걸친 분석",
@@ -4144,6 +4233,26 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "--graph",
+     "name": "graph",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--gate",
+     "name": "gate",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--answers",
+     "name": "answers",
+     "positional": false,
+     "type": "path"
+    }
+   ],
    "resource_class": "cpu",
    "summary": "Extract by rule what needs no model: `sanctions`, `delegations`, `comparisons`",
    "summary_ko": "모델 없이 규칙으로 뽑을 수 있는 것을 추출: 벌칙, 위임, 대조",
@@ -4173,6 +4282,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Measure how sym answers name their predicates (ADR 0004)",
    "summary_ko": "sym 답이 술어를 어떻게 이름 붙이는지 측정 (ADR 0004)",
@@ -4194,6 +4304,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Link administrative rules to the statute provisions that delegate to them (Q3.1)",
    "summary_ko": "행정규칙을 이를 위임한 법령 조항에 연결 (Q3.1)",
@@ -4252,6 +4363,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Implicit cross-law term links",
    "summary_ko": "법령 간 암묵적 용어 링크",
@@ -4279,6 +4391,14 @@
      "paths": [
       "tool/"
      ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "cmd",
+     "name": "cmd",
+     "positional": true,
+     "type": "string"
     }
    ],
    "resource_class": "cpu",
@@ -4374,6 +4494,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Statute-specific structures and checks",
    "summary_ko": "법령 특유의 구조와 점검",
@@ -4440,6 +4561,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Open-texture registry",
    "summary_ko": "개방적 구조(open texture) 목록",
@@ -4479,6 +4601,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Clause-final predicates and action families",
    "summary_ko": "절 끝 술어와 행위 계열",
@@ -4500,6 +4623,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Rule routes over the pinned corpora (T0 prefilter)",
    "summary_ko": "고정 말뭉치에 대한 규칙 경로 (T0 사전 필터)",
@@ -4531,6 +4655,20 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "--sym",
+     "name": "sym",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--out",
+     "name": "out",
+     "positional": false,
+     "type": "path"
+    }
+   ],
    "resource_class": "cpu",
    "summary": "Compare sym answers across the corpus (Q5)",
    "summary_ko": "말뭉치 전체에서 sym 답 비교 (Q5)",
@@ -4550,6 +4688,14 @@
      "paths": [
       "tool/"
      ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--out",
+     "name": "out",
+     "positional": false,
+     "type": "path"
     }
    ],
    "resource_class": "cpu",
@@ -4581,6 +4727,14 @@
      "paths": [
       "tool/"
      ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--sym",
+     "name": "sym",
+     "positional": false,
+     "type": "path"
     }
    ],
    "resource_class": "cpu",
@@ -4644,6 +4798,20 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "--graph",
+     "name": "graph",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--extract-rules",
+     "name": "extract_rules",
+     "positional": false,
+     "type": "path"
+    }
+   ],
    "resource_class": "cpu",
    "summary": "Article reading bundles: 준용 `targets`, `terms`, `delegation` chain, 부칙, decisions (RE1)",
    "summary_ko": "조문 읽기 묶음: 준용 대상, 용어, 위임 사슬, 부칙, 결정 (RE1)",
@@ -4685,6 +4853,14 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "--graph",
+     "name": "graph",
+     "positional": false,
+     "type": "path"
+    }
+   ],
    "resource_class": "cpu",
    "summary": "Amendment impact index: what depends on each article, to what depth (RE3)",
    "summary_ko": "개정 영향 색인: 조문마다 무엇이 어느 깊이까지 의존하는지 (RE3)",
@@ -4714,6 +4890,20 @@
      "paths": [
       "tool/"
      ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "file",
+     "name": "file",
+     "positional": true,
+     "type": "path"
+    },
+    {
+     "flag": "--graph",
+     "name": "graph",
+     "positional": false,
+     "type": "path"
     }
    ],
    "resource_class": "cpu",
@@ -4767,6 +4957,20 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "--graph",
+     "name": "graph",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--extract-rules",
+     "name": "extract_rules",
+     "positional": false,
+     "type": "path"
+    }
+   ],
    "resource_class": "cpu",
    "summary": "Per-actor obligation sheets: `filings`, `deadlines`, `forms`, `sanctions` (RE2)",
    "summary_ko": "주체별 의무 시트: 신고, 기한, 서식, 벌칙 (RE2)",
@@ -4796,6 +5000,14 @@
      "paths": [
       "tool/"
      ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--graph",
+     "name": "graph",
+     "positional": false,
+     "type": "path"
     }
    ],
    "resource_class": "cpu",
@@ -4829,6 +5041,14 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "--graph",
+     "name": "graph",
+     "positional": false,
+     "type": "string"
+    }
+   ],
    "resource_class": "cpu",
    "summary": "Defined-term and abbreviation consistency review candidates (PA4)",
    "summary_ko": "정의된 용어와 약칭의 일관성 검토 후보 (PA4)",
@@ -4858,6 +5078,14 @@
      "paths": [
       "tool/"
      ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--graph",
+     "name": "graph",
+     "positional": false,
+     "type": "string"
     }
    ],
    "resource_class": "cpu",
@@ -4891,6 +5119,14 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "--graph",
+     "name": "graph",
+     "positional": false,
+     "type": "string"
+    }
+   ],
    "resource_class": "cpu",
    "summary": "Boilerplate clusters (shingles + MinHash), deviants and 양벌규정 without the due-care proviso (PA6)",
    "summary_ko": "상투 문구 군집(shingle과 MinHash), 벗어난 문구, 주의 의무 단서가 없는 양벌규정 (PA6)",
@@ -4920,6 +5156,14 @@
      "paths": [
       "tool/"
      ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--graph",
+     "name": "graph",
+     "positional": false,
+     "type": "string"
     }
    ],
    "resource_class": "cpu",
@@ -4963,6 +5207,20 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "--graph",
+     "name": "graph",
+     "positional": false,
+     "type": "string"
+    },
+    {
+     "flag": "--rules",
+     "name": "rules",
+     "positional": false,
+     "type": "string"
+    }
+   ],
    "resource_class": "cpu",
    "summary": "Scope classes of the delegations: `stated`, `partial`, `blanket`, `procedure` (PA7)",
    "summary_ko": "위임의 범위 유형: 명시, 일부, 포괄, 절차 (PA7)",
@@ -4992,6 +5250,14 @@
      "paths": [
       "tool/"
      ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--graph",
+     "name": "graph",
+     "positional": false,
+     "type": "string"
     }
    ],
    "resource_class": "cpu",
@@ -5035,6 +5301,14 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "--graph",
+     "name": "graph",
+     "positional": false,
+     "type": "string"
+    }
+   ],
    "resource_class": "cpu",
    "summary": "Law and article network: degree, PageRank, k-core, `betweenness`, `communities`, `reading` burden (PA1)",
    "summary_ko": "법령과 조문 네트워크: 연결 정도, PageRank, k-core, 매개 중심성, 공동체, 읽기 부담 (PA1)",
@@ -5076,6 +5350,20 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "--graph",
+     "name": "graph",
+     "positional": false,
+     "type": "string"
+    },
+    {
+     "flag": "--rules",
+     "name": "rules",
+     "positional": false,
+     "type": "string"
+    }
+   ],
    "resource_class": "cpu",
    "summary": "Penalty proportionality on sanction records; provisional, owner must confirm the ratio table (PA5)",
    "summary_ko": "벌칙 기록의 비례성. 잠정이며 비율표는 소유자가 확인해야 합니다 (PA5)",
@@ -5105,6 +5393,20 @@
      "paths": [
       "tool/"
      ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--graph",
+     "name": "graph",
+     "positional": false,
+     "type": "string"
+    },
+    {
+     "flag": "--legal",
+     "name": "legal",
+     "positional": false,
+     "type": "string"
     }
    ],
    "resource_class": "cpu",
@@ -5138,6 +5440,14 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "--graph",
+     "name": "graph",
+     "positional": false,
+     "type": "string"
+    }
+   ],
    "resource_class": "cpu",
    "summary": "Plain-statute wording rule hits per law and ministry, from a sourced rule table (PA3)",
    "summary_ko": "근거 있는 규칙표로 본 법령과 부처별 쉬운 법령 문체 규칙 적중 수 (PA3)",
@@ -5165,6 +5475,20 @@
      "paths": [
       "tool/"
      ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--run",
+     "name": "run",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--out",
+     "name": "out",
+     "positional": false,
+     "type": "path"
     }
    ],
    "resource_class": "cpu",
@@ -5215,6 +5539,14 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "--history-git",
+     "name": "history_git",
+     "positional": false,
+     "type": "string"
+    }
+   ],
    "resource_class": "cpu",
    "summary": "Time axis over the version chain (needs full history)",
    "summary_ko": "개정 이력을 따르는 시간축 (전체 이력 필요)",
@@ -5254,6 +5586,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Frequent terms and clusters",
    "summary_ko": "빈출 용어와 군집",
@@ -5304,6 +5637,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Rule-based term types",
    "summary_ko": "규칙 기반 용어 유형",
@@ -5370,6 +5704,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Cycles at article and unit level",
    "summary_ko": "조문 및 단위 수준의 순환",
@@ -5391,6 +5726,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Legal verb lexicon candidates (Q1.3)",
    "summary_ko": "법률 동사 어휘 후보 (Q1.3)",
@@ -5503,6 +5839,14 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "--task",
+     "name": "task",
+     "positional": false,
+     "type": "string"
+    }
+   ],
    "resource_class": "llm",
    "summary": "Per-article LLM analysis (`classify`, `ir`, `refcheck`, `lean`, `holding`, `conflict`)",
    "summary_ko": "조문별 LLM 분석 (`classify`, `ir`, `refcheck`, `lean`, `holding`, `conflict`)",
@@ -5533,6 +5877,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "io",
    "summary": "Download raw batch results",
    "summary_ko": "배치 결과 원본 내려받기",
@@ -5554,6 +5899,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "io",
    "summary": "Download the results of every recorded batch",
    "summary_ko": "기록된 모든 배치의 결과 내려받기",
@@ -5575,6 +5921,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "List Anthropic batches known from the local record",
    "summary_ko": "로컬 기록에 있는 Anthropic 배치 목록",
@@ -5666,6 +6013,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Map downloaded batch results to articles and recheck them",
    "summary_ko": "내려받은 배치 결과를 조문에 대응시키고 재검증",
@@ -5685,6 +6033,14 @@
      "paths": [
       "tool/"
      ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--out",
+     "name": "out",
+     "positional": false,
+     "type": "path"
     }
    ],
    "resource_class": "cpu",
@@ -5754,6 +6110,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Token and cost statistics of a batch run",
    "summary_ko": "배치 실행의 토큰과 비용 통계",
@@ -5775,6 +6132,14 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "raw",
+     "name": "raw",
+     "positional": true,
+     "type": "path"
+    }
+   ],
    "resource_class": "cpu",
    "summary": "Explain low per-slot axis scores of one bench raw file",
    "summary_ko": "벤치마크 원본 파일 하나의 슬롯별 축 점수가 낮은 이유 설명",
@@ -5794,6 +6159,14 @@
      "paths": [
       "tool/"
      ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--out",
+     "name": "out",
+     "positional": false,
+     "type": "path"
     }
    ],
    "resource_class": "llm",
@@ -5843,6 +6216,14 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "--units",
+     "name": "units",
+     "positional": false,
+     "type": "path"
+    }
+   ],
    "resource_class": "llm",
    "summary": "Quick choice questions to a decision model",
    "summary_ko": "판단용 모델에게 묻는 간단한 선택 질문",
@@ -5862,6 +6243,14 @@
      "paths": [
       "tool/"
      ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--out",
+     "name": "out",
+     "positional": false,
+     "type": "path"
     }
    ],
    "resource_class": "llm",
@@ -5932,6 +6321,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "llm",
    "summary": "Backfill direct object and subject matter",
    "summary_ko": "직접 목적어와 규율 대상 채워 넣기",
@@ -6034,6 +6424,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Compare sym runs",
    "summary_ko": "sym 실행 비교",
@@ -6073,6 +6464,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Merge sym answers, one row per article",
    "summary_ko": "조문마다 한 행으로 sym 답 합치기",
@@ -6210,6 +6602,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "llm",
    "summary": "Symbolic IR with an LLM",
    "summary_ko": "LLM으로 만드는 심볼릭 IR",
@@ -6229,6 +6622,14 @@
      "paths": [
       "tool/"
      ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--out",
+     "name": "out",
+     "positional": false,
+     "type": "path"
     }
    ],
    "resource_class": "llm",
@@ -6333,6 +6734,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "lean",
    "summary": "Defect checks in Python and Lean",
    "summary_ko": "파이썬과 Lean의 결함 점검",
@@ -6354,6 +6756,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Check that every corpus is at its pinned commit",
    "summary_ko": "모든 말뭉치가 고정 커밋에 있는지 점검",
@@ -6402,6 +6805,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Source-to-IR coverage gate (omission checks and anchors)",
    "summary_ko": "원문에서 IR로의 범위 점검 (누락 확인과 앵커)",
@@ -6431,6 +6835,14 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "--run",
+     "name": "run",
+     "positional": false,
+     "type": "path"
+    }
+   ],
    "resource_class": "cpu",
    "summary": "Check that every predicate of a sym answer is grounded in the source text",
    "summary_ko": "sym 답의 모든 술어가 원문에 근거하는지 점검",
@@ -6452,6 +6864,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Check relative links and heading anchors in Markdown files",
    "summary_ko": "마크다운 파일의 상대 링크와 제목 앵커 점검",
@@ -6528,6 +6941,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Rule checks without IR (citation wording, sanction to deleted article, R3 deeming)",
    "summary_ko": "IR 없이 하는 규칙 점검 (인용 문구, 삭제된 조문을 가리키는 벌칙, R3 간주)",
@@ -6549,6 +6963,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Check or add the SPDX licence header of every tracked source file",
    "summary_ko": "추적 중인 모든 소스 파일의 SPDX 라이선스 머리말 점검 또는 추가",
@@ -6589,6 +7004,14 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "--graph",
+     "name": "graph",
+     "positional": false,
+     "type": "path"
+    }
+   ],
    "resource_class": "cpu",
    "summary": "Check the graph's article references (review candidates)",
    "summary_ko": "그래프의 조문 참조 점검 (검토 후보)",
@@ -6608,6 +7031,14 @@
      "paths": [
       "tool/"
      ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--lean",
+     "name": "lean",
+     "positional": false,
+     "type": "string"
     }
    ],
    "resource_class": "cpu",
@@ -6631,6 +7062,26 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "--out",
+     "name": "out",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--lean-root",
+     "name": "lean_root",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--law",
+     "name": "law",
+     "positional": false,
+     "type": "string"
+    }
+   ],
    "resource_class": "lean",
    "summary": "Collect Lean drafts and compile them",
    "summary_ko": "Lean 초안을 모아 컴파일",
@@ -6652,6 +7103,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "lean",
    "summary": "Decision table of the Lean model of minors' acts and rescission (민법)",
    "summary_ko": "미성년자의 법률행위와 취소를 다룬 Lean 모형의 결정표 (민법)",
@@ -6681,6 +7133,14 @@
      "paths": [
       "tool/"
      ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--sym",
+     "name": "sym",
+     "positional": false,
+     "type": "string"
     }
    ],
    "resource_class": "cpu",
@@ -6714,6 +7174,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Deterministic IR to Lean mapping (no model)",
    "summary_ko": "IR에서 Lean으로의 결정적 변환 (모델 없음)",
@@ -6745,6 +7206,14 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "--sym",
+     "name": "sym",
+     "positional": false,
+     "type": "string"
+    }
+   ],
    "resource_class": "lean",
    "summary": "Mutate a sym document and check that Lean rejects the mutants",
    "summary_ko": "sym 문서를 변이시켜 Lean이 변이본을 거부하는지 확인",
@@ -6766,6 +7235,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Build the PIPA formalisation from its hand-written IR",
    "summary_ko": "손으로 쓴 IR로 개인정보 보호법(PIPA) 형식화 만들기",
@@ -6804,6 +7274,20 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "cmd",
+     "name": "cmd",
+     "positional": true,
+     "type": "string"
+    },
+    {
+     "flag": "--run",
+     "name": "run",
+     "positional": false,
+     "type": "path"
+    }
+   ],
    "resource_class": "lean",
    "summary": "Accepted sym answers to Lean per law group, compiled",
    "summary_ko": "채택된 sym 답을 법령 그룹별 Lean으로 바꿔 컴파일",
@@ -6825,6 +7309,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "lean",
    "summary": "Run the Lean validation suite",
    "summary_ko": "Lean 검증 모음 실행",
@@ -6852,6 +7337,14 @@
      "paths": [
       "tool/"
      ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--to",
+     "name": "to",
+     "positional": false,
+     "type": "path"
     }
    ],
    "resource_class": "cpu",
@@ -6883,6 +7376,20 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "--run",
+     "name": "run",
+     "positional": false,
+     "type": "string"
+    },
+    {
+     "flag": "--to",
+     "name": "to",
+     "positional": false,
+     "type": "path"
+    }
+   ],
    "resource_class": "cpu",
    "summary": "Export runs to a lawlean-data tree",
    "summary_ko": "실행 결과를 lawlean-data 트리로 내보내기",
@@ -6903,6 +7410,7 @@
      ]
     }
    ],
+   "required_options": [],
    "resource_class": "cpu",
    "summary": "Build the query catalog (statistics, text search) from the adopted runs",
    "summary_ko": "채택된 실행으로 질의 카탈로그(통계, 본문 검색) 만들기",
@@ -6922,6 +7430,14 @@
      "paths": [
       "tool/"
      ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "to",
+     "name": "to",
+     "positional": true,
+     "type": "path"
     }
    ],
    "resource_class": "cpu",
@@ -6945,6 +7461,26 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "--db",
+     "name": "db",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--to",
+     "name": "to",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--data-repo",
+     "name": "data_repo",
+     "positional": false,
+     "type": "path"
+    }
+   ],
    "resource_class": "cpu",
    "summary": "Build the analysis dataset release (Parquet and CSV tables)",
    "summary_ko": "분석 데이터셋 릴리스(Parquet, CSV 표) 만들기",
@@ -6964,6 +7500,26 @@
      "paths": [
       "tool/"
      ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "tree",
+     "name": "tree",
+     "positional": true,
+     "type": "path"
+    },
+    {
+     "flag": "--to",
+     "name": "to",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--lean-to",
+     "name": "lean_to",
+     "positional": false,
+     "type": "path"
     }
    ],
    "resource_class": "cpu",
@@ -6995,6 +7551,20 @@
      "paths": [
       "tool/"
      ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--lawlean-out",
+     "name": "lawlean_out",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--to",
+     "name": "to",
+     "positional": false,
+     "type": "path"
     }
    ],
    "resource_class": "cpu",
@@ -7033,6 +7603,26 @@
      "paths": [
       "tool/"
      ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--run",
+     "name": "run",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--lawlean-out",
+     "name": "lawlean_out",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--to",
+     "name": "to",
+     "positional": false,
+     "type": "path"
     }
    ],
    "resource_class": "cpu",
@@ -7075,6 +7665,26 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "--reference",
+     "name": "reference",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--predictions",
+     "name": "predictions",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--lawlean-out",
+     "name": "lawlean_out",
+     "positional": false,
+     "type": "path"
+    }
+   ],
    "resource_class": "cpu",
    "summary": "Compare predictions with a reference file",
    "summary_ko": "예측을 기준 파일과 비교",
@@ -7113,6 +7723,32 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "--run",
+     "name": "run",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--lawlean-out",
+     "name": "lawlean_out",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--pin-laws",
+     "name": "pin_laws",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--to",
+     "name": "to",
+     "positional": false,
+     "type": "path"
+    }
+   ],
    "resource_class": "cpu",
    "summary": "Coverage gate v2 and defect checks over a recovery run",
    "summary_ko": "복구 실행에 대한 범위 점검 v2와 결함 점검",
@@ -7132,6 +7768,32 @@
      "paths": [
       "tool/"
      ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--corpus",
+     "name": "corpus",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--admrule",
+     "name": "admrule",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--ordinance",
+     "name": "ordinance",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--to",
+     "name": "to",
+     "positional": false,
+     "type": "path"
     }
    ],
    "resource_class": "cpu",
@@ -7166,6 +7828,20 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "--gate-run",
+     "name": "gate_run",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--to",
+     "name": "to",
+     "positional": false,
+     "type": "path"
+    }
+   ],
    "resource_class": "cpu",
    "summary": "Triage groups A, B and C from a gate run",
    "summary_ko": "gate 실행에서 분류 그룹 `A`, `B`, `C` 나누기",
@@ -7185,6 +7861,20 @@
      "paths": [
       "tool/"
      ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--runs",
+     "name": "runs",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--to",
+     "name": "to",
+     "positional": false,
+     "type": "path"
     }
    ],
    "resource_class": "cpu",
@@ -7227,6 +7917,32 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "predictions",
+     "name": "predictions",
+     "positional": true,
+     "type": "path"
+    },
+    {
+     "flag": "--name",
+     "name": "name",
+     "positional": false,
+     "type": "string"
+    },
+    {
+     "flag": "--lawlean-out",
+     "name": "lawlean_out",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--to",
+     "name": "to",
+     "positional": false,
+     "type": "path"
+    }
+   ],
    "resource_class": "cpu",
    "summary": "Evaluation harness: score one predictions file",
    "summary_ko": "평가 도구: 예측 파일 하나 채점",
@@ -7265,6 +7981,20 @@
      ]
     }
    ],
+   "required_options": [
+    {
+     "flag": "--run",
+     "name": "run",
+     "positional": false,
+     "type": "path"
+    },
+    {
+     "flag": "--lawlean-out",
+     "name": "lawlean_out",
+     "positional": false,
+     "type": "path"
+    }
+   ],
    "resource_class": "cpu",
    "summary": "Gate and split a recovered run into training examples (summary only)",
    "summary_ko": "복구한 실행을 gate로 거르고 학습 예시로 나누기 (요약만)",
@@ -7277,6 +8007,7 @@
    "kind": "native",
    "name": "llm",
    "outputs": [],
+   "required_options": [],
    "resource_class": "llm",
    "steps": [
     "llm.batch"
@@ -7292,6 +8023,7 @@
    "kind": "native",
    "name": "official",
    "outputs": [],
+   "required_options": [],
    "resource_class": "cpu",
    "steps": [
     "collection.lawgo-build",
@@ -7308,6 +8040,7 @@
    "kind": "native",
    "name": "rules",
    "outputs": [],
+   "required_options": [],
    "resource_class": "cpu",
    "steps": [
     "collection.enumerate",
