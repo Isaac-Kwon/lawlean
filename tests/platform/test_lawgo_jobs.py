@@ -208,10 +208,14 @@ def test_controls_from_the_tui(ws, api):
                 await pilot.pause()
                 app.query_one("#jobs", DataTable).focus()
                 await pilot.press("enter")
-                for _ in range(100):
+                # Wait for what the later asserts need, not only for the controls: the target table comes from
+                # separate progress events, and holding the job before the first one leaves the table empty for good.
+                for _ in range(300):
                     await pilot.pause(0.2)
-                    if (app.jobs[job["job_id"]].get("progress") or {}).get("controls"):
+                    shown = app.jobs[job["job_id"]].get("progress") or {}
+                    if shown.get("controls") and shown.get("groups"):
                         break
+                assert shown.get("controls") and shown.get("groups"), shown
                 assert isinstance(app.screen, JobView)
 
                 async def until(key, value):
