@@ -219,6 +219,7 @@ const ko: Record<string, string> = {
   "Progress": "진행",
   "Run": "실행",
   "failed": "실패",
+  "Pause": "일시 중지",
   "Resume": "이어서 실행",
   "Log": "로그",
   "Runs": "실행 기록",

@@ -472,6 +472,8 @@ export interface RunControl {
   jobs(filter?: { status?: RunStatus; limit?: number }): Promise<Job[]>; // newest first
   submit(request: JobRequest): Promise<Job>;
   cancel(jobId: string): Promise<Job>;
+  /** Stops a running job of a resumable stage; it becomes `interrupted` and `resume` continues it. */
+  pause(jobId: string): Promise<Job>;
   resume(jobId: string): Promise<Job>;
   adopt(stageId: string, runId: RunId): Promise<void>;
   presets(): Promise<Preset[]>;
