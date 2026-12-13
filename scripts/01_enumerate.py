@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -42,14 +43,13 @@ from lawlean.corpus.ids import label_ko, law_uid, make_uid, normalize_title  # n
 from lawlean.corpus.parse import parse_file  # noqa: E402
 from lawlean.quality import dates  # noqa: E402
 
-SUFFIXES = (" 시행령", " 시행규칙")
+# "X 시행령", "X시행령" (older titles have no space), "○○부 소관 X 시행규칙" (one rule per ministry)
+RE_SUBORDINATE = re.compile(r"^(?:[가-힣]+(?:부|처|청|위원회) 소관\s+)?(?P<parent>.+?)\s*(?:시행령|시행규칙)$")
 
 
 def guess_parent_title(title: str) -> str | None:
-    for s in SUFFIXES:
-        if title.endswith(s):
-            return title[: -len(s)]
-    return None
+    m = RE_SUBORDINATE.match(title)
+    return m.group("parent") if m and m.group("parent") else None
 
 
 def walk_units(law_id: str, law_title: str, article: dict, out: list[dict]) -> None:
@@ -69,6 +69,9 @@ def walk_units(law_id: str, law_title: str, article: dict, out: list[dict]) -> N
             "tags": node["tags"],
             "path": node.get("path", {}) if node["kind"] == "article" else None,
             "n_children": len(node["children"]),
+            # an amending act's article: the wording below its instruction is the amended law's (parse.py)
+            **({"amends": node["amends"]} if "amends" in node else {}),
+            **({"amendment_text": True} if node.get("amendment_text") else {}),
         })
         for c in node["children"]:
             rec(c, p, uid, label)

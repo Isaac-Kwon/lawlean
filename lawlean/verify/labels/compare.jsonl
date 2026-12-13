@@ -1,0 +1,158 @@
+{"set": "compare", "key": "amends|L015268.A2|amendment|국회예산정책처장ㆍ국회입법조사처장ㆍ국회기록원장 추천위원회 구성 등에 관한 규칙|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "amends|L015268.A5|amendment|전문위원임용자격에관한규칙|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "amends|L015268.A1|amendment|공무원의 구분 변경에 따른 국회공무원의 전직임용 등에 관한 특례규칙|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "amends|L015268.A3|amendment|국회인사규칙|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "amends|L015268.A4|amendment|부패방지 및 국민권익위원회의 설치와 운영에 관한 법률의 시행에 관한 국회규칙|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "amends|L201682.A0|amendment||0", "verdict": "unclear", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "bare amendment line inside the law's own body; the amended instrument is not named"}
+{"set": "compare", "key": "delegation|L010974.A21_3.P4|delegation_notice|교육부장관이 정하여 고시|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L014044.A26.P1.I7|delegation_notice|금융위원회가 정하여 고시|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L011866.A16.P4|delegation_notice|해양수산부장관이 정하여 고시|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L004093.A3.P3|delegation_notice|농림축산식품부장관이 정하여 고시|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L010817.A346.P2.I5|delegation_notice|금융위원회가 정하여 고시|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L008749.A11.P2|delegation_notice|국립농산물품질관리원장이 정하여 고시|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L005256.A49.P1.I4|delegation_notice|법무부장관이 정하여 고시|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L010639.A27.P1.I1|delegation_notice|산림청장이 정하여 고시|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L014000.A7.P4|delegation_notice|해양수산부장관이 정하여 고시|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L001807.A37.P1|delegation_notice|국토교통부장관이 정하여 고시|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L014750.A28.P2.I3|delegation_notice|금융위원회가 정하여 고시|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L009740.A18_4.P4|delegation_notice|식품의약품안전처장이 정하여 고시|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L004797.A9_4.P6|delegation_notice|방송미디어통신위원회가 정하여 고시|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L014003.A3_4.P5|delegation_notice|국가유산청장이 정하여 고시|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L004019.A32.P3|delegation_notice|해양수산부장관이 정하여 고시|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L008561.A36_2.P2.I6|delegation_notice|지식재산처장이 정하여 고시|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L014991.A9.P7|delegation_notice|농림식품축산부장관이 정하여 고시|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "issuer spelt as in the source text"}
+{"set": "compare", "key": "delegation|L013646.A11.P4|delegation_notice|해양수산부장관이 정하여 고시|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L013745.A35_2.P6|delegation_notice|국토교통부장관이 정하여 고시|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L007928.A154_3.P4|delegation_notice|국토교통부장관이 정하여 고시|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L011023.A25.P2|delegation|국토교통부령으로 정한|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "law.go.kr links this unit to the 지적측량 rule"}
+{"set": "compare", "key": "delegation|L011023.A25.P1|delegation|국토교통부령으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "law.go.kr links this unit to the 지적측량 rule"}
+{"set": "compare", "key": "delegation|L011023.A23.P2|delegation|국토교통부령으로 정한|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "law.go.kr links this unit to the 지적측량 rule"}
+{"set": "compare", "key": "delegation|L011023.A15_2.P5|delegation|국토교통부령으로 정한|0", "verdict": "old_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "law-level law.go.kr targets add a second ministry rule as candidate, so the edge is left undecided"}
+{"set": "compare", "key": "delegation|L011023.A8.P5|delegation|국토교통부령으로 정하|0", "verdict": "old_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "law-level law.go.kr targets add a second ministry rule as candidate, so the edge is left undecided"}
+{"set": "compare", "key": "delegation|L011023.A8.P7|delegation|국토교통부령으로 정한|0", "verdict": "old_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "law-level law.go.kr targets add a second ministry rule as candidate, so the edge is left undecided"}
+{"set": "compare", "key": "delegation|L011023.A65.P3|delegation|국토교통부령으로 정한|0", "verdict": "old_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "law-level law.go.kr targets add a second ministry rule as candidate, so the edge is left undecided"}
+{"set": "compare", "key": "delegation|L011023.A90|delegation|국토교통부령으로 정하|0", "verdict": "old_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "law-level law.go.kr targets add a second ministry rule as candidate, so the edge is left undecided"}
+{"set": "compare", "key": "delegation|L011023.A15_2.P1|delegation|국토교통부령으로 정하|0", "verdict": "old_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "law-level law.go.kr targets add a second ministry rule as candidate, so the edge is left undecided"}
+{"set": "compare", "key": "delegation|L001616.A36.P3|delegation|대통령령으로 정한|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L000956.A17|delegation|대통령령으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L011215.A42.I2|delegation|대법원규칙으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L001710.A53_2.P6|delegation|대법원규칙으로 정한|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L001978.A90.P2|delegation|해양수산부령으로 정한|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L011565.A20.P6|delegation|해양수산부령으로 정한|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L001697.A29.I5|delegation|대법원규칙으로 정한|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L014418.A3.P1|delegation|보건복지부령으로 정하|1", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L000990.A5|delegation|대통령령으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "law.go.kr links the academic regulation, which sets the college's head and teaching posts"}
+{"set": "compare", "key": "delegation|L001783.A42.P8|delegation|총리령으로 정하|1", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L005238.A75_2|delegation|대통령령으로 정한|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L001725.A261.P9|delegation|중앙선거관리위원회규칙으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L001725.A60_2.P2|delegation|중앙선거관리위원회규칙으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L001212.A4|delegation|대법원규칙으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L001722.A7.P1.I6|delegation|중앙선거관리위원회규칙으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L001725.A60_2.P9|delegation|중앙선거관리위원회규칙으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L004948.A18.P4|delegation|국토교통부령으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L000008.A17.P4|delegation|대통령령으로 정한|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L001671.A245_8.P3|delegation|대통령령으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L004950.A7.P2|delegation|법무부령으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L014217.A14.P5|delegation|대통령령으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "older same-title instrument is a superseded version kept in the corpus or the parent was a ministry-prefixed rule"}
+{"set": "compare", "key": "delegation|L010728.A5.P4|delegation|대통령령으로 정한|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "older same-title instrument is a superseded version kept in the corpus or the parent was a ministry-prefixed rule"}
+{"set": "compare", "key": "delegation|L010673.A40.P2|delegation|보건복지부령으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "older same-title instrument is a superseded version kept in the corpus or the parent was a ministry-prefixed rule"}
+{"set": "compare", "key": "delegation|L014217.A11.P1|delegation|대통령령으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "older same-title instrument is a superseded version kept in the corpus or the parent was a ministry-prefixed rule"}
+{"set": "compare", "key": "delegation|L010607.A27.P2|delegation|농림축산식품부령으로 정한|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "older same-title instrument is a superseded version kept in the corpus or the parent was a ministry-prefixed rule"}
+{"set": "compare", "key": "delegation|L009636.A5.P1|delegation|대통령령으로 정하|1", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "older same-title instrument is a superseded version kept in the corpus or the parent was a ministry-prefixed rule"}
+{"set": "compare", "key": "delegation|L000419.A30.P4|delegation|해양수산부령으로 정한|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "older same-title instrument is a superseded version kept in the corpus or the parent was a ministry-prefixed rule"}
+{"set": "compare", "key": "delegation|L010607.A26.P7|delegation|농림축산식품부령으로 정한|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "older same-title instrument is a superseded version kept in the corpus or the parent was a ministry-prefixed rule"}
+{"set": "compare", "key": "delegation|L000419.A20.P4|delegation|해양수산부령으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "older same-title instrument is a superseded version kept in the corpus or the parent was a ministry-prefixed rule"}
+{"set": "compare", "key": "delegation|L010728.A19_2.P3|delegation|대통령령으로 정한|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "older same-title instrument is a superseded version kept in the corpus or the parent was a ministry-prefixed rule"}
+{"set": "compare", "key": "delegation|L010673.A18.P1|delegation|보건복지부령으로 정한|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "older same-title instrument is a superseded version kept in the corpus or the parent was a ministry-prefixed rule"}
+{"set": "compare", "key": "delegation|L014217.A27.P5|delegation|대통령령으로 정한|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "older same-title instrument is a superseded version kept in the corpus or the parent was a ministry-prefixed rule"}
+{"set": "compare", "key": "delegation|L000419.A23_2.P3.I3|delegation|해양수산부령으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "older same-title instrument is a superseded version kept in the corpus or the parent was a ministry-prefixed rule"}
+{"set": "compare", "key": "delegation|L000419.A26.P2|delegation|해양수산부령으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "older same-title instrument is a superseded version kept in the corpus or the parent was a ministry-prefixed rule"}
+{"set": "compare", "key": "delegation|L014217.A9.P1|delegation|대통령령으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "older same-title instrument is a superseded version kept in the corpus or the parent was a ministry-prefixed rule"}
+{"set": "compare", "key": "delegation|L010728.A6.P2|delegation|대통령령으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "older same-title instrument is a superseded version kept in the corpus or the parent was a ministry-prefixed rule"}
+{"set": "compare", "key": "delegation|L000419.A34.P2|delegation|해양수산부령으로 정한|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "older same-title instrument is a superseded version kept in the corpus or the parent was a ministry-prefixed rule"}
+{"set": "compare", "key": "delegation|L010728.A9.P3|delegation|대통령령으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "older same-title instrument is a superseded version kept in the corpus or the parent was a ministry-prefixed rule"}
+{"set": "compare", "key": "delegation|L000419.A28|delegation|해양수산부령으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "older same-title instrument is a superseded version kept in the corpus or the parent was a ministry-prefixed rule"}
+{"set": "compare", "key": "delegation|L000419.A22.P1|delegation|해양수산부령으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "older same-title instrument is a superseded version kept in the corpus or the parent was a ministry-prefixed rule"}
+{"set": "compare", "key": "delegation|L000409.A17.P2.I4|delegation|대통령령으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L000299.A27.P1|delegation|대통령령으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L010793.A11_3.P3|delegation|농림축산식품부령으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L002009.A13.P4|delegation|대통령령으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L001551.A5.P2|delegation|대통령령으로 정한|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L000299.A8.P3|delegation|대통령령으로 정한|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L000299.A35.P2|delegation|대통령령으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L001144.A8|delegation|대통령령으로 정한|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L009426.A11|delegation|대통령령으로 정한|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L000299.A12_5.P1|delegation|대통령령으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L003193.A44.P3|delegation|농림축산식품부령으로 정한|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L000690.A16.P2|delegation|대통령령으로 정한|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L000917.A4.P2|delegation|대통령령이 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L001858.A9.P1.I10|delegation|대통령령으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L000299.A27_3.P2|delegation|대통령령으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L009536.A18.P6|delegation|대통령령으로 정한|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L000409.A18.P2.I6|delegation|대통령령으로 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L001855.A16_2.P1|delegation|대통령령으로 정하|1", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L000941.A5.P1|delegation|대통령령으로 정한|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "delegation|L001348.A2.P1|delegation|대통령령이 정하|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "mutatis|L015268.A3.P2|mutatis|준용한다|1", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "mutatis|L015268.A3.P8|mutatis|준용한다|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "mutatis|L015268.A3.P2|mutatis|준용한다|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "mutatis|L003626.A68_13.P2|mutatis|준용한다|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "mutatis|L009589.A48_2.P10.I3|mutatis|준용한다|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "mutatis|L001565.A118_5.P2|mutatis|준용한다|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "mutatis|L012575.A12.P1|mutatis|준용한다|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "mutatis|L013031.A35.P4|mutatis|준용한다|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "mutatis|L009286.A30.P11|mutatis|준용한다|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "mutatis|L001791.A21.P4|mutatis|준용한다|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "mutatis|L004097.A43.P3|mutatis|준용한다|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "mutatis|L001870.A145_2|mutatis|준용한다|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "mutatis|L012834.A58|mutatis|준용한다|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "mutatis|L000091.A49|mutatis|준용한다|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "mutatis|L001818.A32.P3|mutatis|준용한다|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "mutatis|L010513.A323_20.P5|mutatis|준용한다|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "mutatis|L005694.A95.P1|mutatis|준용한다|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "mutatis|L009997.A42.P2|mutatis|준용한다|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "mutatis|L004856.A6_2.P6|mutatis|준용한다|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "mutatis|L001649.A103_9.P1|mutatis|준용한다|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "mutatis|L001700.A164_5.P1|mutatis|준용한다|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "mutatis|L001792.A63_2.P5|mutatis|준용한다|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "mutatis|L006203.A25.P2|mutatis|준용한다|0", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L015268.A3.P2|289|제63조", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L015268.A3.P4|600|제31조", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L015268.A3.P2|1067|법 제78조제4항", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L015268.A3.P2|172|법 제39조제3항", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L015268.A3.P6|123|제37조제3항", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L015268.A4|168|제4조제1항제4호", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L015268.A3.P6|318|법 제32조의3", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L015268.A3.P3|72|법 제43조제1항", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L015268.A3.P6|161|제1항", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L015268.A1|153|제16조", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L015268.A3.P5|194|법 제32조제4항", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L015268.A3.P3|7|제2항", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L015268.A3.P2|366|제29조", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L015268.A3.P5|509|제6조", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L015268.A3.P5|423|「공무원 인재개발법」", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L015268.A3.P2|194|제5항", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L015268.A3.P4|6|제2항", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L015268.A3.P2|201|법 제71조제1항제3호", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L015268.A3.P2|895|법 제73조의3제1항제6호", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L015268.A3.P9|0|「법원조직법」 제72조", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L003325.A18_4.P6|7|법 제12조의5제4항", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L004685.A13_2|0|법 제9조제1항제10호", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L003055.A9|13|법 제15조", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L003325.A28.P1|22|같은 조 제2항", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L002262.A8.P1|9|법 제9조", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L002262.A7.P1.I2|15|법 제10조", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L005401.A14_9.P1|0|법 제16조의8", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L005401.A13.P1|4|법 제12조제2항", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L003325.A2.P3|0|법 제2조제2호사목", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L004685.A2.P1|0|법 제2조제2호", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L003325.A18_7.P2|60|법 제10조", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L003639.A5|0|법 제10조", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L009569.A50.P1|9|법 제38조", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L002262.A15.P4|9|법 제21조제3항", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L009569.A31.P1|9|법 제23조제4항", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L003325.A27_3.P1|0|법 제27조의3제1항제3호", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L005475.A10|15|같은 조 제2항", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L006240.A34.P2|0|영 제16조제3항", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L004685.A17|4|법 제22조", "verdict": "new_right", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "compare", "key": "ref|L006240.A42.P1|0|법 제24조제3항", "verdict": "both_wrong", "judge": "claude-opus-5.5 (lane K, K1.2)", "note": "'법' in a rule under a decree that has no parent resolves to the decree; should be the statute"}

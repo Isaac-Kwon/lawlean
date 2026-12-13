@@ -25,6 +25,18 @@ NET_STAGE = "lawgo-network"
 REC_STAGE = "lawgo-reconcile"
 RE_FILE = re.compile(r"(L\d+)-(\d+)(?:-p(\d+))?\.json")
 RE_LAW = re.compile(r"L\d+")
+# When set, only these cache files (paths relative to the cache, as a snapshot lists them) are read: the collector
+# may be writing into the cache while a run reads it.
+ONLY: set[str] | None = None
+# When set (law uid -> MST of the corpus version), a law's answers for that version are read rather than the newest
+# cached: the cache holds answers for versions newer than the pinned corpus too.
+PREFER: dict[str, int] = {}
+
+
+def _allowed(cache: Path, f: Path) -> bool:
+    return ONLY is None or f.relative_to(cache).as_posix() in ONLY
+
+
 RE_PLACE = re.compile(r"제(\d+)조(?:의(\d+))?(?:제(\d+)항)?(?:제(\d+)호(?:의(\d+))?)?(?:([가-힣])목(?:의(\d+))?)?")
 
 
@@ -71,15 +83,20 @@ def law_files(cache: Path, target: str) -> dict[str, list[Path]]:
     """uid -> the cached pages of its highest MST."""
     found: dict[str, dict[int, list]] = defaultdict(lambda: defaultdict(list))
     for f in (cache / target).glob("L*.json"):
+        if not _allowed(cache, f):
+            continue
         m = RE_FILE.fullmatch(f.name)
         if m:
             found[m[1]][int(m[2])].append((int(m[3] or 1), f))
-    return {uid: [f for _, f in sorted(v[max(v)])] for uid, v in sorted(found.items())}
+    return {uid: [f for _, f in sorted(v[PREFER.get(uid) if PREFER.get(uid) in v else max(v)])]
+            for uid, v in sorted(found.items())}
 
 
 def list_docs(cache: Path, target: str):
     """Every object of every cached page of a corpus-wide list."""
     for f in sorted((cache / target).glob("all*.json")):
+        if not _allowed(cache, f):
+            continue
         yield from lawgo.dicts(read(f))
 
 

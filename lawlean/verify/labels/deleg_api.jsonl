@@ -28,3 +28,33 @@
 {"set": "deleg_api", "key": "L009352|7|admrule:제주도여행객면세점공급실적명세서및지정면세점주류반입신고서서식고시", "verdict": "ok"}
 {"set": "deleg_api", "key": "L012322|27|admrule:사회보장급여부정수급신고포상금지급에관한고시", "verdict": "ok"}
 {"set": "deleg_api", "key": "L001719|32_4|L002194", "verdict": "ok"}
+{"set": "deleg_api", "key": "L004105|16|admrule:신용정보업감독규정", "verdict": "ok", "judge": "claude-opus-5.5 (lane K, K1.2)", "cause": "notice form with 는 … 정하여 고시할 수 있다"}
+{"set": "deleg_api", "key": "L001532|125|L007282", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_api", "key": "L009359|8_3|admrule:재해구호전문인력양성기관지정기준절차및교육운영규정", "verdict": "ok", "judge": "claude-opus-5.5 (lane K, K1.2)", "cause": "delegation to a minister without an instrument word"}
+{"set": "deleg_api", "key": "L001719|32|L002315", "verdict": "ok", "judge": "claude-opus-5.5 (lane K, K1.2)", "cause": "the API names the specific decree; the graph took another"}
+{"set": "deleg_api", "key": "L011460|12|L011648", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_api", "key": "L001821|103|L007081", "verdict": "ok", "judge": "claude-opus-5.5 (lane K, K1.2)", "cause": "'국토교통부령 또는 … 조례로' — the ministry-rule half has no edge"}
+{"set": "deleg_api", "key": "L002143|10|rule:(서울올림픽기념국민체육진흥공단)경륜관리규정", "verdict": "ok", "judge": "claude-opus-5.5 (lane K, K1.2)", "cause": "delegation to an agency's own rules or standards"}
+{"set": "deleg_api", "key": "L001378|9|L003548", "verdict": "ok", "judge": "claude-opus-5.5 (lane K, K1.2)", "cause": "the API names the organisation decree; plausible"}
+{"set": "deleg_api", "key": "L001713|63_2|L006602", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_api", "key": "L001325|20|admrule:국방환자관리훈령", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_api", "key": "L011023|74|L011120", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_api", "key": "L000549|4|admrule:금융실명거래및비밀보장에관한법률에서위임한서식관련규정", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_api", "key": "L001563|21|L007229", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_api", "key": "L001656|18|L009629", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_api", "key": "L007095|67|admrule:고압가스안전관리법,액화석유가스의안전관리및사업법및도시가스사업법의운영에관한규정", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_api", "key": "L007807|87_2|admrule:선납라벨이용에관한고시", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_api", "key": "L001629|22|L002967", "verdict": "ok", "judge": "claude-opus-5.5 (lane K, K1.2)", "cause": "the API names the specific decree; the graph took another"}
+{"set": "deleg_api", "key": "L001404|8|L006011", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_api", "key": "L002027|16|admrule:민영교도소운영경비회계등에관한지침", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_api", "key": "L013114|16|admrule:기계설비유지관리기준", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_api", "key": "L001971|99|admrule:업무정지처분에갈음한과징금적용기준", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_api", "key": "L012591|25|admrule:국방부고충심사예규", "verdict": "ok", "judge": "claude-opus-5.5 (lane K, K1.2)", "cause": "delegation to a minister without an instrument word"}
+{"set": "deleg_api", "key": "L001592|52_4|L006350", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_api", "key": "L000173|27_2|L013524", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_api", "key": "L011873|32_2|admrule:인터넷에의한후견등기사항부존재증명서의발급등에관한업무처리지침", "verdict": "ok", "judge": "claude-opus-5.5 (lane K, K1.2)", "cause": "delegation to a court directive (예규)"}
+{"set": "deleg_api", "key": "L001754|36|L007100", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_api", "key": "L011896|2|admrule:지방세입정보시스템의운영및관리규정", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_api", "key": "L012484|2|admrule:토지이용인허가에따른지방도시계획위원회운영지침", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_api", "key": "L011658|3|admrule:교육국제화특구지정고시", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_api", "key": "L001783|52|admrule:대한민국약전외한약(생약)규격집", "verdict": "ok", "judge": "claude-opus-5.5 (lane K, K1.2)", "cause": "delegation to an agency's own rules or standards"}

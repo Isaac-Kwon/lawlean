@@ -14,7 +14,9 @@ Output (same directory):
   law_edges.csv, law_nodes.csv   law → law aggregates (Gephi/Neo4j)
   law_order.json         law-level formalization order (SCC groups, dependencies first)
   article_order/{uid}.json   article order inside each law
-  edges_lawgo_admrule.jsonl  with --lawgo-cache and --admrule: admin-rule delegations law.go.kr lists (own source)
+  edges_lawgo_admrule.jsonl  with --lawgo-cache: admin-rule delegations law.go.kr lists (own source)
+  edges_lawgo_ordinance.jsonl with --lawgo-cache: ordinances law.go.kr lists for a delegating unit (own source)
+  lawgo_snapshot.jsonl   with --lawgo-cache: the cached answers read (path, size, sha256); verify_refs reads the same
   unresolved_names.json  unresolved 「법령명」 counts (renamed/repealed laws → alias table)
   graph_report.json
 Usage:
@@ -22,6 +24,13 @@ Usage:
   python scripts/02_build_graph.py --out out --overlay DIR   # DIR/kr/<dir>/<kind>.md replaces the pinned law of the
                                                               # same 법령ID (in-force texts, F7.2); OUT is changed in place
 A manifest.json is written to OUT (inputs with hashes, command, overlay files, outputs).
+  python scripts/02_build_graph.py --out out --lawgo-cache <data>/collection/lawgo-api --admrule <data>/admrule-kr
+         --ordinance <data>/ordinance-kr [--snapshot FILE] [--rule-records <extract_rules run>]
+With --lawgo-cache, law.go.kr's own delegation links (read from the cache, never fetched) link renamed decrees to
+their act and name the targets the text leaves open; every such value is marked `*_by: "lawgo"`. With
+--rule-records, rule-made records of an extract_rules run that belong to the graph are joined to its edges: the
+subject a delegation hands over (`what`) and the provisions a 준용 applies (`targets`). Progress shows as bars on a
+terminal and as plain lines otherwise (-q, -v, --no-tui).
 
 [한국어]
 2단계: 이름·참조 관계도 구축 (규칙 기반, LLM 불필요).
@@ -58,8 +67,9 @@ from lawlean.llmops import runs  # noqa: E402
 from lawlean.platform import log  # noqa: E402
 
 from lawlean.extract import gosi  # noqa: E402
-from lawlean.graph import overlay  # noqa: E402
+from lawlean.graph import lawgo_links, overlay, records  # noqa: E402
 from lawlean.graph.order import dependency_order  # noqa: E402
+from lawlean.llmops.lawgo import delegation_class  # noqa: E402
 from lawlean.corpus.ids import law_uid, make_uid, normalize_title  # noqa: E402
 from lawlean.graph.refs import RE_AMENDING_TITLE, Ctx, declared_scopes, iter_definitions, iter_refs  # noqa: E402
 from lawlean.graph.repair import repair  # noqa: E402
@@ -133,6 +143,11 @@ def main() -> None:
     ap.add_argument("--max-term-uses", type=int, default=200000, help="법령당 term_uses 상한 (안전장치)")
     ap.add_argument("--lawgo-cache", type=Path, help="cached law.go.kr answers: also write " + gosi.EDGES_FILE)
     ap.add_argument("--admrule", type=Path, help="admrule-kr checkout (with --lawgo-cache)")
+    ap.add_argument("--ordinance", type=Path, help="ordinance-kr checkout (with --lawgo-cache)")
+    ap.add_argument("--snapshot", type=Path, help="read the cached files this snapshot lists instead of taking one")
+    ap.add_argument("--settle", type=float, default=120.0,
+                    help="snapshot: skip cache files written less than this many seconds ago (collector running)")
+    ap.add_argument("--rule-records", type=Path, help="extract_rules run whose delegation and 준용 records to join")
     log.add_args(ap)
     args = ap.parse_args()
     log.setup(args)
@@ -168,6 +183,31 @@ def main() -> None:
             best = old and name_index.get(old["title_norm"])
             if best and by_uid.get(law_uid(best), {}).get("title_norm") == old["title_norm"]:
                 l[key] = law_uid(best)
+    stats = Counter()
+    links = instruments = snapshot_files = None
+    track = lambda xs, d: log.track(xs, desc=d)  # noqa: E731
+    if args.lawgo_cache:
+        if args.snapshot:
+            snapshot_files = lawgo_links.read_snapshot(args.snapshot)
+            (out / lawgo_links.SNAPSHOT_FILE).write_text(args.snapshot.read_text(encoding="utf-8"), encoding="utf-8",
+                                                         newline="\n")
+        else:
+            rows, counts = lawgo_links.take_snapshot(args.lawgo_cache, settle=args.settle, track=track)
+            lawgo_links.write_snapshot(out / lawgo_links.SNAPSHOT_FILE, rows)
+            snapshot_files = {r["path"] for r in rows}
+            stats.update({f"snapshot_{k}": v for k, v in counts.items()})
+        links = lawgo_links.Links(args.lawgo_cache, snapshot_files, laws, name_index)
+        instruments = lawgo_links.load_instruments(args.lawgo_cache, snapshot_files, args.admrule, args.ordinance,
+                                                   track=track)
+        stats.update({f"commit_{k}": v for k, v in instruments.commits.items()})
+        stats.update({f"lawgo_{k}": v for k, v in links.stats.items()})
+        # a decree renamed with its act (or before it) keeps no title 01 can match: law.go.kr points at it
+        for sub, up in links.parents(laws).items():
+            s, p = by_uid[sub], by_uid[up]
+            s["parent_uid"], s["parent_by"] = up, "lawgo"
+            if s["title"].endswith("시행규칙"):
+                s["law_uid_root"] = p.get("parent_uid") if p["kind"] == "대통령령" else up
+            stats["parent_by_lawgo"] += 1
     unresolved = Counter()
 
     def quiet(name: str) -> str | None:
@@ -216,13 +256,23 @@ def main() -> None:
             if up and law_uid(up) != uid:
                 implementers[law_uid(up)].append(by_uid[uid])
 
+    def newest(cands: list[dict]) -> list[dict]:
+        """Of statutes sharing a title but for spacing ("교육세법시행령" of 1961, "교육세법 시행령"), the newest."""
+        best: dict[str, dict] = {}
+        for s in cands:
+            k = s["title_norm"]
+            if k not in best or (ld.promulgated(s["uid"]), s["n_articles"]) > \
+                    (ld.promulgated(best[k]["uid"]), best[k]["n_articles"]):
+                best[k] = s
+        return [s for s in cands if best[s["title_norm"]] is s]
+
     def delegation_targets(uid: str, who: str) -> tuple[list[dict], bool]:
         """(candidate subordinate laws, whether a single one can be taken as the target)."""
         filling = [s for s in implementers.get(uid, []) if s["kind"] == who]
         if who in DELEG_TO_SUFFIX:
-            named = [s for s in subordinates.get(uid, []) if s["title"].endswith(DELEG_TO_SUFFIX[who])]
+            named = newest([s for s in subordinates.get(uid, []) if s["title"].endswith(DELEG_TO_SUFFIX[who])])
             return named or filling, True
-        own = list(rules.get(uid, {}).values())
+        own = newest(list(rules.get(uid, {}).values()))
         same_kind = [s for s in own if s["kind"] == who]
         if same_kind:
             return same_kind, True
@@ -239,8 +289,38 @@ def main() -> None:
     uses_f = (out / "term_uses.jsonl").open("w", encoding="utf-8")
     (out / "article_order").mkdir(exist_ok=True)
     fills_f = (out / "delegation_fills.jsonl").open("w", encoding="utf-8")
+    recs = records.load(args.rule_records) if args.rule_records else None
 
-    stats = Counter()
+    def api_targets(e: dict, law: dict, uid: str, who: str) -> None:
+        """Targets law.go.kr gives for a delegation edge the text leaves open (marked target_by: lawgo)."""
+        cls = delegation_class(who) if who != "정관" else None
+        if cls == "law":
+            if e["dst_law"]:
+                return
+            rows, level = links.at(law["uid"], uid, "law")
+            pool = {r["law"] for r in rows if r.get("law") in by_uid
+                    and lawgo_links.kind_fits(who, by_uid[r["law"]]["kind"] or "")}
+            if not pool and who == "대통령령":   # the law's one decree, wherever law.go.kr links it
+                pool, level = {x for x in links.law_targets(law["uid"]) if by_uid.get(x, {}).get("kind") == "대통령령"}, "law"
+            if e["candidates"]:
+                pool &= set(e["candidates"])
+            if len(pool) == 1:
+                e.update(dst_law=pool.pop(), candidates=None, target_by="lawgo", target_level=level)
+                stats["delegation_target_by_lawgo"] += 1
+        elif cls == "rule":
+            rows, level = links.at(law["uid"], uid, "admrule")
+            found = sorted({gosi.resolve(r, instruments.rules)["dst_law"] or "" for r in rows} - {""})
+            if rows:
+                e.update(dst_rules=found, n_rules_api=len({r["serial"] or r["title"] for r in rows}),
+                         target_by="lawgo", target_level=level)
+                stats["delegation_rules_by_lawgo"] += 1
+        elif cls == "ordinance":
+            rows, level = links.at(law["uid"], uid, "ordinance")
+            if rows:
+                e.update(n_ordinances_api=len({r["serial"] or r["title"] for r in rows}), target_by="lawgo",
+                         target_level=level)
+                stats["delegation_ordinances_by_lawgo"] += 1
+
     law_edge_count: Counter = Counter()
     law_deps: dict[str, set] = defaultdict(set)
 
@@ -301,6 +381,17 @@ def main() -> None:
             for node, parts, para, item in walk(law_id, art):
                 uid = make_uid(law_id, parts)
                 text = node["text"]
+                if node.get("amendment_text"):
+                    # an amending act quotes the amended law's wording: neither its references nor its terms
+                    stats["amendment_units"] += 1
+                    if node["kind"] == "article":
+                        name = art.get("amends") or ""
+                        dst = name_index.get(normalize_title(name)) if name else None
+                        edges_f.write(json.dumps({"src": uid, "kind": "amends", "via": "amendment", "surface": name,
+                                                  "dst_law": law_uid(dst) if dst else None},
+                                                 ensure_ascii=False) + "\n")
+                        stats["amends"] += 1
+                    continue
                 if node["kind"] == "article" and node.get("title"):
                     unit_texts.append((uid, art_uid, text))
                 else:
@@ -315,6 +406,7 @@ def main() -> None:
                           parent_law_id=parent["law_id"] if parent else None,
                           root_law_id=root["law_id"] if root else (parent["law_id"] if parent and not parent["title"].endswith("시행령") else None),
                           article=(art["num"], art["branch"]), paragraph=para, item=item, is_rule=is_rule)
+                unit_edges: list[dict] = []
                 for r in iter_refs(text, ctx, resolve):
                     e = {"src": uid, "kind": r.kind, "via": r.via, "surface": r.surface}
                     if r.kind == "nonref":
@@ -367,16 +459,25 @@ def main() -> None:
                             continue
                         cand, sure = delegation_targets(l["uid"], who)
                         one = len(cand) == 1 and sure
-                        e.update(to=who, dst_law=cand[0]["uid"] if one else None,
+                        e.update(to=who, start=r.start, dst_law=cand[0]["uid"] if one else None,
                                  candidates=None if one or not cand else [c["uid"] for c in cand])
+                        if r.via == "delegation_notice":
+                            e["issuer"] = r.extra["issuer"]
+                            stats["delegation_notice"] += 1
+                        if links:
+                            api_targets(e, l, uid, who)
                         stats["delegation"] += 1
                     elif r.kind == "attachment":
                         e.update(dst_law=l["uid"], **r.extra)
                         stats["attachment"] += 1
                     else:
-                        e.update(negated=r.extra.get("negated"))
+                        e.update(start=r.start, negated=r.extra.get("negated"))
                         stats["mutatis"] += 1
                     log.say(3, f"  {e['src']} \"{e['surface']}\" → {e.get('dst') or e.get('dst_law') or '?'} ({e['kind']}/{e['via']})")
+                    unit_edges.append(e)
+                if recs:
+                    records.join(text, unit_edges, recs, uid, stats)
+                for e in unit_edges:
                     edges_f.write(json.dumps(e, ensure_ascii=False) + "\n")
 
                 for d in iter_definitions(text):
@@ -437,9 +538,10 @@ def main() -> None:
 
     with (out / "law_nodes.csv").open("w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["id", "label", "kind", "status", "n_articles", "parent"])
+        w.writerow(["id", "label", "kind", "status", "n_articles", "parent", "parent_by"])
         for l in laws:
-            w.writerow([l["uid"], l["title"], l["kind"], l["status"], l["n_articles"], l.get("parent_uid") or ""])
+            w.writerow([l["uid"], l["title"], l["kind"], l["status"], l["n_articles"], l.get("parent_uid") or "",
+                        l.get("parent_by") or ("title" if l.get("parent_uid") else "")])
     with (out / "law_edges.csv").open("w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["source", "target", "type", "weight"])
@@ -457,8 +559,18 @@ def main() -> None:
     stats["title_collisions"] = len(collisions)
     stats["law_cycles"] = sum(1 for c in order if len(c) > 1)
     stats["largest_law_cycle"] = max(len(c) for c in order)
-    if args.lawgo_cache and args.admrule:   # a second delegation source, in its own file
-        stats["admrule_delegation_lawgo"] = gosi.write_graph(args.lawgo_cache, args.admrule, out)
+    if links:   # second delegation sources, in files of their own
+        arts = gosi.article_texts(out / "units.jsonl")
+        rule_edges, ord_edges = lawgo_links.instrument_edges(links, instruments, arts)
+        for name, rows in ((gosi.EDGES_FILE, rule_edges), (lawgo_links.ORDINANCE_FILE, ord_edges)):
+            with (out / name).open("w", encoding="utf-8", newline="\n") as fh:
+                fh.writelines(json.dumps(x, ensure_ascii=False) + "\n" for x in rows)
+        stats["admrule_delegation_lawgo"] = len(rule_edges)
+        stats["ordinance_delegation_lawgo"] = len(ord_edges)
+        for kind, rows in (("admrule", rule_edges), ("ordinance", ord_edges)):
+            for x in rows:
+                stats[f"{kind}_lawgo_{x['status']}"] += 1
+                stats[f"{kind}_lawgo_body_{x.get('body') or 'none'}"] += 1
     (out / "graph_report.json").write_text(json.dumps(stats, ensure_ascii=False, indent=2), encoding="utf-8")
     write_manifest(out, args, stats)
     print(json.dumps(stats, ensure_ascii=False))

@@ -2,7 +2,8 @@
 """Check the graph's article references (review candidates, not errors).
 
   python scripts/verify_refs.py --graph <graph run> [--cache <data>/collection/lawgo-api] [--network RUN]
-                                [--out <workspace>/out/runs] [--to DIR] [--workers 4] [--seed 0] [--broken-csv broken_refs.csv] [--no-tui]
+                                [--out <workspace>/out/runs] [--to DIR] [--workers 4] [--seed 0] [--broken-csv broken_refs.csv]
+                                [--snapshot FILE] [--no-tui]
 
 Cross-law article citations are compared with law.go.kr (the API network is rebuilt from the response cache, so
 answers collected since the last run are picked up; the API is never called). References inside one law are
@@ -36,13 +37,15 @@ def main() -> int:
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--broken-csv", type=Path, help="analysis/broken_refs.csv of the matching 03 run: adds precision per grade")
+    ap.add_argument("--snapshot", type=Path, help="read only the cache files this list names (default: the graph's "
+                                                     "lawgo_snapshot.jsonl if it has one)")
     log.add_args(ap)
     args = ap.parse_args()
     log.setup(args)
     with dash.Dash("verify_refs", tui=not args.no_tui, workers=args.workers) as view:
         try:
             rd = run.run(args.graph, args.cache, args.out, view, network=args.network, to=args.to, seed=args.seed,
-                         broken_csv=args.broken_csv)
+                         broken_csv=args.broken_csv, snapshot=args.snapshot)
         except (dash.Stopped, KeyboardInterrupt):
             view.log("stopped; nothing written")
             return 130

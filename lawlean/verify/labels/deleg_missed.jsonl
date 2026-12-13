@@ -18,3 +18,23 @@
 {"set": "deleg_missed", "key": "L014460.A24.P4|52", "verdict": "ok"}
 {"set": "deleg_missed", "key": "L010817.A126.P3|55", "verdict": "ok"}
 {"set": "deleg_missed", "key": "L006971.A11_2|66", "verdict": "ok"}
+{"set": "deleg_missed", "key": "L001645.A36.I1|0", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_missed", "key": "L003793.A73.P3|37", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_missed", "key": "L001419.A70.P4|29", "verdict": "ok", "judge": "claude-opus-5.5 (lane K, K1.2)", "cause": "delegation to a court rule written with 이/에서, missed"}
+{"set": "deleg_missed", "key": "L010355.A27.P2|35", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_missed", "key": "L010449.A28.P7|70", "verdict": "ok", "judge": "claude-opus-5.5 (lane K, K1.2)", "cause": "'각각' between the instrument and 정하, missed"}
+{"set": "deleg_missed", "key": "L008561.A106_40.P2.I5|21", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_missed", "key": "L003608.A44.P4.I1|43", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_missed", "key": "L011160.A1|34", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_missed", "key": "L001702.A218.I1|0", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_missed", "key": "L001706.A71|41", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_missed", "key": "L003786.A22.P1.I1|43", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_missed", "key": "L001732.A22.P1|84", "verdict": "ok", "judge": "claude-opus-5.5 (lane K, K1.2)", "cause": "'각각' between the instrument and 정하, missed"}
+{"set": "deleg_missed", "key": "L010735.A1|53", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_missed", "key": "L002813.A76_3.P1.I4|92", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_missed", "key": "L009595.A12.P4|231", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_missed", "key": "L006697.A10_2.P3.I1.S1|86", "verdict": "ok", "judge": "claude-opus-5.5 (lane K, K1.2)", "cause": "notice by a minister without 정하여, missed"}
+{"set": "deleg_missed", "key": "L001233.A10.P1|107", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_missed", "key": "L001740.A122|0", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}
+{"set": "deleg_missed", "key": "L002298.A8_2.P2.I5|20", "verdict": "ok", "judge": "claude-opus-5.5 (lane K, K1.2)", "cause": "delegation to a court rule written with 이/에서, missed"}
+{"set": "deleg_missed", "key": "L001233.A48|107", "verdict": "wrong", "judge": "claude-opus-5.5 (lane K, K1.2)"}

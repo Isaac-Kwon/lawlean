@@ -176,13 +176,40 @@ def parse_text(src: str) -> dict[str, Any]:
         if not a.children and not a.text and not a.title:
             a.deleted = True
 
+    out_articles = [dict(a.to_dict(), path=a.__dict__.get("path", {})) for a in articles]
+    for a in out_articles:
+        mark_amendment(a)
     return {
         "meta": meta,
         "divisions": divisions,
-        "articles": [dict(a.to_dict(), path=a.__dict__.get("path", {})) for a in articles],
+        "articles": out_articles,
         "buchik": parse_buchik(buchik_lines),
         "preamble": "\n".join(preamble),
     }
+
+
+# An article of an amending act: "「X」 일부를 다음과 같이 개정한다. 제9조 중 "…"을 "…"로 한다. 제3조를 다음과 같이
+# 한다. 제3조(정의) …". Everything after the instruction is the amended law's wording, and the paragraphs and items
+# the parser finds there are that law's, quoted. Also the bare form of old amending acts ("제18조제1항을 다음과 같이
+# 한다.") that do not name the law.
+RE_AMENDS = re.compile(r"^「?(?P<name>[^「」.]{2,120}?)」?\s*(?:일부|전부)를\s*다음과\s*같이\s*개정한다"
+                       r"|^제\d+조(?:의\d+)?(?:제\d+항)?[^.]{0,40}?(?:을|를)\s*다음과\s*같이\s*(?:개정)?한다")
+
+
+def mark_amendment(article: dict[str, Any]) -> None:
+    """Mark an amending article: `amends` (the amended law's name, "" when not named) on the article and
+    `amendment_text` on it and every unit below it (their wording belongs to the amended law)."""
+    m = RE_AMENDS.match(article.get("text") or "")
+    if not m or article.get("deleted"):
+        return
+    article["amends"] = (m.group("name") or "").strip()
+
+    def rec(node: dict[str, Any]) -> None:
+        node["amendment_text"] = True
+        for c in node["children"]:
+            rec(c)
+
+    rec(article)
 
 
 def parse_buchik(lines: list[str]) -> list[dict[str, Any]]:
