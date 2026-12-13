@@ -77,7 +77,7 @@ PA = {
                  "Statute text is not exported, only the difference.",
         "files": {"law_metrics.boilerplate.tsv": [], "clusters.tsv": ["majority_form"],
                   "deviants.tsv": ["text", "majority_form", "raw_text", "raw_majority"],
-                  "yangbeol.tsv": ["text"], "yangbeol_deviants.tsv": ["text"],
+                  "yangbeol.tsv": ["text", "title"], "yangbeol_deviants.tsv": ["text", "title"],
                   "samples.tsv": ["key", "text", "majority_form", "raw_text", "raw_majority"]},
     },
     "bodies": {
@@ -98,8 +98,9 @@ PA = {
     },
     "penalty": {
         "stage": "survey_penalty", "judge": "r2/penalty", "kind": "review_candidates",
-        "label": "Penalty maxima per law (prison months, fine, 과태료) as read from the sanction records. The "
-                 "outlier and ratio outputs (*.provisional.tsv) are not exported until the owner confirms the ratio.",
+        "label": "Penalty maxima per law (prison months, fine, 과태료) as read from the sanction records; "
+                 "unusual values are review candidates, not errors. The outlier and ratio outputs "
+                 "(*.provisional.tsv) are not exported until the owner confirms the ratio.",
         "files": {"law_metrics.penalty.tsv": [], "fine_caps.tsv": []},
     },
     "procedure_periods": {
@@ -185,6 +186,18 @@ def scrub(obj, pattern: re.Pattern):
         return {k: scrub(v, pattern) for k, v in obj.items() if not pattern.search(k)}
     if isinstance(obj, list):
         return [scrub(v, pattern) for v in obj]
+    return obj
+
+
+# keys that name a category but collide with a column that is never published (the name check is on keys)
+RENAME_KEYS = {"procedure_periods": {"sentence": "in_sentence"}}
+
+
+def rename_keys(obj, names: dict[str, str]):
+    if isinstance(obj, dict):
+        return {names.get(k, k): rename_keys(v, names) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [rename_keys(v, names) for v in obj]
     return obj
 
 
@@ -299,6 +312,9 @@ def pa_family(root: Path, out_root: Path, family: str, spec: dict, override: str
     stats_out = stats
     if pat:
         counts_out, stats_out = scrub(counts_out, pat), scrub(stats, pat)
+    if family in RENAME_KEYS:
+        counts_out = rename_keys(counts_out, RENAME_KEYS[family])
+        stats_out = rename_keys(stats_out, RENAME_KEYS[family])
     counts_out["precision"] = precision_block(family, spec, counts)
     if spec.get("group_labels"):
         counts_out["group_labels"] = spec["group_labels"]
