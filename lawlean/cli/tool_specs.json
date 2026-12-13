@@ -5695,6 +5695,169 @@
      }
     ],
     "subcommands": {}
+   },
+   "obligations": {
+    "description": "",
+    "help": "per-actor obligation sheets (RE2)",
+    "options": [
+     {
+      "choices": null,
+      "default": null,
+      "dest": "graph",
+      "flags": [
+       "--graph"
+      ],
+      "help": "graph run (units, laws, edges, parsed/)",
+      "metavar": null,
+      "multiple": false,
+      "name": "graph",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "analyses",
+      "flags": [
+       "--analyses"
+      ],
+      "help": "analyses run (stage 03): hub_laws.csv and the reference date",
+      "metavar": null,
+      "multiple": false,
+      "name": "analyses",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "today",
+      "flags": [
+       "--today"
+      ],
+      "help": "reference date YYYY-MM-DD for in-force status (default: the analyses run's date)",
+      "metavar": null,
+      "multiple": false,
+      "name": "today",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "dest",
+      "flags": [
+       "--dest"
+      ],
+      "help": "write the outputs here (platform adapter) instead of a new run",
+      "metavar": null,
+      "multiple": false,
+      "name": "dest",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines instead of the screen",
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "extract_rules",
+      "flags": [
+       "--extract-rules"
+      ],
+      "help": "extract_rules run (sanctions.jsonl)",
+      "metavar": null,
+      "multiple": false,
+      "name": "extract_rules",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "law",
+      "flags": [
+       "--law"
+      ],
+      "help": "law uid to build; repeat for several (default: every law)",
+      "metavar": null,
+      "multiple": true,
+      "name": "law",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": [
+       "md",
+       "docx",
+       "both",
+       "none"
+      ],
+      "default": "md",
+      "dest": "export",
+      "flags": [
+       "--export"
+      ],
+      "help": "sheet files to write next to the JSON",
+      "metavar": null,
+      "multiple": false,
+      "name": "export",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "actors",
+      "flags": [
+       "--actors"
+      ],
+      "help": "actor table (default vocab/actors.tsv)",
+      "metavar": null,
+      "multiple": false,
+      "name": "actors",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "filings",
+      "flags": [
+       "--filings"
+      ],
+      "help": "filing-noun table (default vocab/filings.tsv)",
+      "metavar": null,
+      "multiple": false,
+      "name": "filings",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     }
+    ],
+    "subcommands": {}
    }
   }
  },
@@ -5761,6 +5924,374 @@
    }
   ],
   "subcommands": {}
+ },
+ "scripts/survey.py": {
+  "description": "Parsing-only analyses (wave 11): rules over the parsed corpus and the reference graph. No model, no Lean.",
+  "options": [],
+  "subcommands": {
+   "abbrev": {
+    "description": "In-law abbreviation and definition consistency",
+    "help": "PA4: In-law abbreviation and definition consistency",
+    "options": [
+     {
+      "choices": null,
+      "default": null,
+      "dest": "graph",
+      "flags": [
+       "--graph"
+      ],
+      "help": "graph run (id under out/runs or directory)",
+      "metavar": null,
+      "multiple": false,
+      "name": "graph",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": 20261213,
+      "dest": "seed",
+      "flags": [
+       "--seed"
+      ],
+      "help": "seed of every sampling step",
+      "metavar": null,
+      "multiple": false,
+      "name": "seed",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "judgements",
+      "flags": [
+       "--judgements"
+      ],
+      "help": "json file with the hand judgement of the 30-row samples",
+      "metavar": null,
+      "multiple": false,
+      "name": "judgements",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "write the outputs here instead of a new run",
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines (the default; kept for the stage wrapper)",
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   },
+   "complexity": {
+    "description": "Drafting complexity per article, law, ministry and promulgation year",
+    "help": "PA2: Drafting complexity per article, law, ministry and promulgation year",
+    "options": [
+     {
+      "choices": null,
+      "default": null,
+      "dest": "graph",
+      "flags": [
+       "--graph"
+      ],
+      "help": "graph run (id under out/runs or directory)",
+      "metavar": null,
+      "multiple": false,
+      "name": "graph",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": 20261213,
+      "dest": "seed",
+      "flags": [
+       "--seed"
+      ],
+      "help": "seed of every sampling step",
+      "metavar": null,
+      "multiple": false,
+      "name": "seed",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "judgements",
+      "flags": [
+       "--judgements"
+      ],
+      "help": "json file with the hand judgement of the 30-row samples",
+      "metavar": null,
+      "multiple": false,
+      "name": "judgements",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "write the outputs here instead of a new run",
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines (the default; kept for the stage wrapper)",
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   },
+   "delegation-scope": {
+    "description": "Scope classes of delegation clauses: stated, partly stated, blanket",
+    "help": "PA7: Scope classes of delegation clauses: stated, partly stated, blanket",
+    "options": [
+     {
+      "choices": null,
+      "default": null,
+      "dest": "graph",
+      "flags": [
+       "--graph"
+      ],
+      "help": "graph run (id under out/runs or directory)",
+      "metavar": null,
+      "multiple": false,
+      "name": "graph",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "rules",
+      "flags": [
+       "--rules"
+      ],
+      "help": "extract_rules run with delegations.jsonl",
+      "metavar": null,
+      "multiple": false,
+      "name": "rules",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": 20261213,
+      "dest": "seed",
+      "flags": [
+       "--seed"
+      ],
+      "help": "seed of every sampling step",
+      "metavar": null,
+      "multiple": false,
+      "name": "seed",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "judgements",
+      "flags": [
+       "--judgements"
+      ],
+      "help": "json file with the hand judgement of the 30-row samples",
+      "metavar": null,
+      "multiple": false,
+      "name": "judgements",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "write the outputs here instead of a new run",
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines (the default; kept for the stage wrapper)",
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   },
+   "network": {
+    "description": "Network structure of the law and article graphs: PageRank, k-core, betweenness, communities, reading burden",
+    "help": "PA1: Network structure of the law and article graphs: PageRank, k-core, betweenness, communities, reading burden",
+    "options": [
+     {
+      "choices": null,
+      "default": null,
+      "dest": "graph",
+      "flags": [
+       "--graph"
+      ],
+      "help": "graph run (id under out/runs or directory)",
+      "metavar": null,
+      "multiple": false,
+      "name": "graph",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "analyses",
+      "flags": [
+       "--analyses"
+      ],
+      "help": "analyses run, for the hub_laws cross-check",
+      "metavar": null,
+      "multiple": false,
+      "name": "analyses",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": 20261213,
+      "dest": "seed",
+      "flags": [
+       "--seed"
+      ],
+      "help": "seed of every sampling step",
+      "metavar": null,
+      "multiple": false,
+      "name": "seed",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "judgements",
+      "flags": [
+       "--judgements"
+      ],
+      "help": "json file with the hand judgement of the 30-row samples",
+      "metavar": null,
+      "multiple": false,
+      "name": "judgements",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "write the outputs here instead of a new run",
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines (the default; kept for the stage wrapper)",
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   }
+  }
  },
  "scripts/sym_trial.py": {
   "description": "Can a local model write the symbolic IR (sym/SPEC.md)? Trial on a few articles, with parser feedback.",
