@@ -24,10 +24,35 @@ def test_severity_puts_fine_on_the_month_scale():
     assert penalty.severity(12, 10_000_000, 1_000_000) == 22
 
 
-def test_violation_type_is_the_latest_verb_stem():
-    stems = ["제출", "신고", "보고"]
-    assert penalty.violation_type("신고를 하지 아니하고 서류를 제출하지 아니한 자", stems) == "제출"
-    assert penalty.violation_type("그 밖의 자", stems) == ""
+TITLES = {"L1.A5": "신고", "L1.A6": "표지(標識)의 표시", "L1.A7": "정의", "L2.A9": "변경 신고"}
+
+
+def rec(*uids, status="decided"):
+    return {"breach": {"status": status, "refs": [{"uid": u} for u in uids]}}
+
+
+def test_duty_comes_from_the_cited_article_title():
+    assert penalty.duty_of(rec("L1.A5.P1"), TITLES) == ("신고", ["L1.A5"])
+    assert penalty.duty_of(rec("L2.A9.P2.I1", "L2.A9.P3"), TITLES) == ("변경신고", ["L2.A9"])
+
+
+def test_wrong_items_of_the_independent_judge_have_no_duty():
+    # catch-all 위반 with nothing resolvable, a definitions article, two different duties, an undecided breach
+    assert penalty.duty_of({"breach": {"status": "decided", "refs": []}}, TITLES) is None
+    assert penalty.duty_of(rec("L1.A7.P1"), TITLES) is None
+    assert penalty.duty_of(rec("L1.A5.P1", "L2.A9.P1"), TITLES) is None
+    assert penalty.duty_of(rec("L1.A5.P1", status="undecided"), TITLES) is None
+    assert penalty.duty_of(rec("L9.A1.P1"), TITLES) is None
+
+
+def test_incidental_words_of_the_condition_do_not_make_the_duty():
+    # 표시한 표지, 민원사무처리과정, a 준용 clause: only the cited article counts
+    r = {"condition": "제6조를 위반하여 표시한 표지를 사용한 자", **rec("L1.A6.P1")}
+    assert penalty.duty_of(r, TITLES)[0] == "표지의표시"
+
+
+def test_non_duty_titles_carry_a_reason():
+    assert all(v.strip() for v in penalty.NON_DUTY.values())
 
 
 def test_quartiles_ordered():
@@ -54,3 +79,15 @@ def test_band_follows_the_table_rows():
     rows = {r["role"]: float(r["won_per_month"]) for r in penalty.load_table()}
     assert rows["band_low"] < rows["main"] < rows["band_high"]
     assert penalty.outside_band(rows["band_high"] * 1.5, rows["band_low"], rows["band_high"])
+
+
+def test_fence_is_at_least_a_factor_two_around_the_median():
+    sev = {f"A{i}": 110.0 for i in range(20)}
+    sev["B"] = 150.0
+    lo, hi, ref = penalty.type_fence(sev)
+    assert lo <= 55.0 and hi >= 219.9 and sev["B"] <= hi
+
+
+def test_title_variants_of_one_duty_share_a_key():
+    assert penalty.norm_title("비밀 누설의 금지") == penalty.norm_title("비밀누설금지 등") == "비밀누설금지"
+    assert penalty.norm_title("비밀유지의무") == "비밀유지의무"

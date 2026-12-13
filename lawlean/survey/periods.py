@@ -3,8 +3,9 @@
 
 Input: `legal/periods.jsonl` of a legal-checks run (stage 03d, reused as is) and the graph run's units. Each period of the
 form "N일/주/개월/년 이내|안에" is attached to a procedure by the pinned noun table `vocab/procedure_nouns.tsv`:
-the noun is looked for in the sentence of the period (the noun within 30 characters after the period phrase is preferred, else the
-nearest one within 15 characters before it), then in the article title. Periods are normalised to days (week 7, month 30, year 365) so that laws compare.
+the noun is looked for in the sentence of the period (inside the clause of the period only; the noun within 60 characters after the period phrase, the one nearest the predicate, is preferred, else the
+nearest one within 15 characters before it that does not name the trigger event of the period; there is no fallback to the article title).
+Only a deadline construction counts (role `deadline`, see classify_role): durations (이내로 한다, 기간이 N개월 이내인 경우), descriptors (최근 N개월 이내에 촬영한, 초과 N개월 이내, table bands) are separate roles left out of the distributions. Periods are normalised to days (week 7, month 30, year 365) so that laws compare.
 A period followed by "의" or "에서" ("6개월 이내의 기간을 정하여 정지를 명할 수 있다", "1년 이내에서 ...") is a bound on the length of an
 order or a measure, not the deadline of an act: role `bound`, kept in the item table, left out of the distributions.
 Per procedure: the distribution (split by in force at the pin), and the outliers: a period outside
@@ -30,7 +31,7 @@ EXTRA_INPUTS = ("vocab/procedure_nouns.tsv",)
 DAYS = {"day": 1, "week": 7, "month": 30, "year": 365}
 WITHIN = ("이내", "안에")        # "within N": the period of an act; the other phrases (이상, 이후 ...) are thresholds, not deadlines
 MIN_N = 30
-NEAR_AFTER, NEAR_BEFORE = 30, 15   # characters: the act of the period follows it closely ("30일 이내에 ... 신고하여야")
+NEAR_AFTER, NEAR_BEFORE = 60, 15   # characters: the act of the period follows it closely ("30일 이내에 ... 신고하여야")
 RE_SENT = re.compile(r"(?<=[다요])\.\s+|\n+")
 
 
@@ -99,6 +100,32 @@ def find_procedure(sentence: str, offset: int, surface: str, nouns: list[dict]) 
     return "", ""
 
 
+RE_PARTICIPLE = re.compile(r"^에\s*(?:\S+\s+){0,2}(?:찍은|촬영한|발급된|발급받은|작성된|발행된|작성한|발행한)(?:\s|것)")   # "6개월 이내에 발급된 것", "3개월 이내에 찍은 사진"
+RE_PRED_END = re.compile(r"(?:[가-힣]다[.\s]*$|[하해]야|수 있|하며|하고|하도록)")
+
+
+def classify_role(sent: str, off: int, surface: str) -> str:
+    """deadline: "...날부터 N일 이내에 <act>" with a predicate in the sentence. Other roles (left out of every distribution):
+    bound (N일 이내의 / 에서: a measure bounded by a period), duration (이내로 한다, 기간이 N개월 이내인 경우), descriptor (최근 N개월 이내 촬영한,
+    초과 N개월 이내, a band of a table: no 이내에 + predicate)."""
+    end = off + len(surface)
+    after = sent[end:end + 12]
+    before = sent[max(0, off - 8):off]
+    if after.startswith(("의", "에서")):
+        return "bound"
+    if after.startswith(("로", "으로", "인 ", "인,", "이며", "이고", "이다", "이 ")):
+        return "duration"
+    if re.search(r"(?:최근|초과|이상|미만|넘지|전후|지난|각각)\s*$", before):
+        return "descriptor"
+    if RE_PARTICIPLE.search(sent[end:end + 40]):
+        return "descriptor"
+    if not after.startswith(("에", "안에")):
+        return "descriptor"
+    if not RE_PRED_END.search(sent[end:]):
+        return "descriptor"
+    return "deadline"
+
+
 def quartiles(xs: list[float]) -> tuple[float, float]:
     s = sorted(xs)
     q = lambda f: s[min(len(s) - 1, int(f * (len(s) - 1) + 0.5))]
@@ -151,18 +178,14 @@ def run(ctx: Ctx, life) -> dict:
             continue
         sent, off = sentence_of(t, r["surface"])
         proc, noun = find_procedure(sent, off, r["surface"], nouns)
-        how = "sentence"
-        if not proc:
-            proc, noun = find_procedure(title.get(article_of(uid), ""), 0, "", nouns)
-            how = "article_title" if proc else ""
+        how = "sentence" if proc else ""     # no fallback to the article title: it names another act as often as this one
         if r.get("open_texture"):
             open_tex[proc or "(none)"] += 1
             continue
         if r["phrase"] not in WITHIN:
             continue
         days = r["amount"] * DAYS[r["unit"]]
-        after = sent[off + len(r["surface"]):off + len(r["surface"]) + 3]
-        role = "bound" if (after.startswith("의") or after.startswith("에서")) else "deadline"
+        role = classify_role(sent, off, r["surface"])
         items.append({"uid": uid, "article": article_of(uid), "law_uid": lw["uid"], "law": lw["title"], "law_kind": lw["kind"],
                       "ministry": lw["ministry"], "force": lw["force"], "procedure": proc, "noun": noun, "found_in": how, "role": role,
                       "amount": r["amount"], "unit": r["unit"], "days": days, "surface": r["surface"], "sentence": sent[:300]})
@@ -230,7 +253,7 @@ def run(ctx: Ctx, life) -> dict:
                                                 "days", "surface", "sentence", "verdict", "reason"], samples)
 
     stats = {"seed": ctx.seed, "pinned_at": ctx.pinned_at, "periods_records": len(recs), "records_without_unit_text": no_text,
-             "within_periods": len(items), "bound_periods": sum(r["role"] == "bound" for r in items), "assigned": len(assigned), "unassigned": sum(1 for r in items if r["role"] == "deadline") - len(assigned),
+             "within_periods": len(items), "bound_periods": sum(r["role"] == "bound" for r in items), "roles": dict(Counter(r["role"] for r in items)), "assigned": len(assigned), "unassigned": sum(1 for r in items if r["role"] == "deadline") - len(assigned),
              "coverage": round(len(assigned) / max(1, sum(1 for r in items if r["role"] == "deadline")), 4),
              "coverage_by_force": {f: round(sum(1 for r in assigned if r["force"] == f) / max(1, sum(1 for r in items if r["force"] == f and r["role"] == "deadline")), 4)
                                    for f in (IN_FORCE, LATER)},

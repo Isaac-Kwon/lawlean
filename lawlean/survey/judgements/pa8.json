@@ -4,126 +4,126 @@
  "date": "2026-12-13",
  "scheme": "outlier: candidate = a real deadline of the procedure that differs from the usual one, wrong_procedure = misassigned; assigned: correct/wrong; unassigned: correct = no table procedure applies, missed_noun = the table should have matched",
  "rows": {
-  "outlier|L000143.A12.P1|3일 이내|고용노동부장관, 특별시장ㆍ광역시장ㆍ특별자치시장ㆍ도지사ㆍ": {
+  "outlier|L000243.A46.P1|3개월 이내|임대사업자는 민간임대주택의 임대차기간, 임대료 및 임차": {
    "verdict": "candidate",
-   "reason": "the period belongs to the named procedure and differs from the procedure's usual period; review candidate"
+   "reason": "a deadline construction (…부터 N 이내에 <act>) bound to its own clause; the period differs from the procedure's usual period; review candidate"
   },
-  "outlier|L000222.A45.P2|3일 이내|제1항에 따른 정신의료기관등의 장은 입원등을 한 날부터": {
+  "outlier|L000312.A23.P8|3개월 이내|제3항에 따라 지역지식재산센터로 등록한 자는 매 사업연": {
    "verdict": "candidate",
-   "reason": "the period belongs to the named procedure and differs from the procedure's usual period; review candidate"
-  },
-  "outlier|L000603.A15.P3|12개월 이내|거주자는 제14조에 따라 정상가격 산출방법이 승인된 경": {
-   "verdict": "candidate",
-   "reason": "the period belongs to the named procedure and differs from the procedure's usual period; review candidate"
+   "reason": "a deadline construction (…부터 N 이내에 <act>) bound to its own clause; the period differs from the procedure's usual period; review candidate"
   },
   "outlier|L000899.A59_10.P3|90일 이내|다만, 이 경우에도 90일 이내에는 검토 결과를 교육부": {
    "verdict": "candidate",
-   "reason": "the period belongs to the named procedure and differs from the procedure's usual period; review candidate"
+   "reason": "a deadline construction (…부터 N 이내에 <act>) bound to its own clause; the period differs from the procedure's usual period; review candidate"
   },
-  "outlier|L001015.A3_3.P1.I1|6개월 이내|유ㆍ도선사업자가 사망한 경우 그 상속인(피상속인이 사망": {
+  "outlier|L001487.A163.P2|3개월 이내|중앙회는 매 회계연도가 지난 후 3개월 이내에 그 결산": {
    "verdict": "candidate",
-   "reason": "the period belongs to the named procedure and differs from the procedure's usual period; review candidate"
+   "reason": "a deadline construction (…부터 N 이내에 <act>) bound to its own clause; the period differs from the procedure's usual period; review candidate"
   },
   "outlier|L001565.A160_5.P3|6개월 이내|복식부기의무자는 복식부기의무자에 해당하는 과세기간의 개": {
    "verdict": "candidate",
-   "reason": "the period belongs to the named procedure and differs from the procedure's usual period; review candidate"
+   "reason": "a deadline construction (…부터 N 이내에 <act>) bound to its own clause; the period differs from the procedure's usual period; review candidate"
   },
-  "outlier|L001586.A48.P2.I1.S5|6개월 이내|법정신고기한이 지난 후 1년 초과 1년 6개월 이내에 ": {
+  "outlier|L001592.A40_13.P1|3개월 이내|외국공인회계사 및 외국회계법인은 총리령으로 정하는 영업": {
+   "verdict": "candidate",
+   "reason": "a deadline construction (…부터 N 이내에 <act>) bound to its own clause; the period differs from the procedure's usual period; review candidate"
+  },
+  "outlier|L001708.A58_9.P2|3개월 이내|법무법인(유한)은 제1항의 회계처리기준에 따른 대차대조": {
+   "verdict": "candidate",
+   "reason": "a deadline construction (…부터 N 이내에 <act>) bound to its own clause; the period differs from the procedure's usual period; review candidate"
+  },
+  "outlier|L001725.A82_4.P6|3일 이내|제4항에 따라 선거관리위원회로부터 요청을 받은 인터넷 ": {
+   "verdict": "candidate",
+   "reason": "a deadline construction (…부터 N 이내에 <act>) bound to its own clause; the period differs from the procedure's usual period; review candidate"
+  },
+  "outlier|L002671.A83|3개월 이내|대부를 받은 자가 사망한 경우에 그 재산상속인이 법 제": {
+   "verdict": "candidate",
+   "reason": "a deadline construction (…부터 N 이내에 <act>) bound to its own clause; the period differs from the procedure's usual period; review candidate"
+  },
+  "outlier|L003239.A19_10.P3.I2|6개월 이내|제1호의 농업인이 사망한 날부터 6개월 이내에 담보농지": {
    "verdict": "wrong_procedure",
-   "reason": "the period is a tier, bound or condition of another clause, not the deadline of the named procedure"
+   "reason": "the period is a descriptor of a person or thing (the date range of a condition), not the deadline of the named procedure"
   },
-  "outlier|L001586.A48.P2.I2.S3|6개월 이내|법정신고기한이 지난 후 3개월 초과 6개월 이내에 기한": {
-   "verdict": "wrong_procedure",
-   "reason": "the period is a tier, bound or condition of another clause, not the deadline of the named procedure"
-  },
-  "outlier|L002317.A25.P9|6개월 이내|시험실시기관의 장은 다음 각 호의 사정으로 결원을 보충": {
-   "verdict": "wrong_procedure",
-   "reason": "the period is a tier, bound or condition of another clause, not the deadline of the named procedure"
-  },
-  "outlier|L003440.A26.P2.I4|4개월 이내|다른 회사의 주식취득, 자산의 증감 또는 그 밖의 사유": {
-   "verdict": "wrong_procedure",
-   "reason": "the period is a tier, bound or condition of another clause, not the deadline of the named procedure"
-  },
-  "assigned|L000165.A10.P3|1개월 이내|제1항에 따라 샘물등의 개발의 임시 허가를 받은 자가 ": {
+  "assigned|L000202.A22.P3|2개월 이내|제1항에 따라 해임명령을 받은 법인은 2개월 이내에 임": {
    "verdict": "correct",
    "reason": "the procedure noun is the act the period applies to"
   },
-  "assigned|L000416.A13.P2|30일 이내|제1항에 따라 비료생산업자등의 지위를 승계한 자는 농림": {
+  "assigned|L000243.A60_2.P4|1개월 이내|임대사업자는 제3항에 따른 통지를 받은 후 1개월 이내": {
    "verdict": "correct",
    "reason": "the procedure noun is the act the period applies to"
   },
-  "assigned|L000955.A20.P2|3개월 이내|공제회는 회계연도가 끝난 후 3개월 이내에 결산보고서,": {
-   "verdict": "correct",
-   "reason": "the procedure noun is the act the period applies to"
-  },
-  "assigned|L001471.A15_2.P2|2개월 이내|제1항에 따라 매수청구를 받은 벤처기업은 청구를 받은 ": {
-   "verdict": "correct",
-   "reason": "the procedure noun is the act the period applies to"
-  },
-  "assigned|L001754.A24_2.P3|180일 이내|승인관청은 제2항에 따른 변경신고를 받은 날부터 180": {
-   "verdict": "correct",
-   "reason": "the procedure noun is the act the period applies to"
-  },
-  "assigned|L003626.A68_11.P3|14일 이내|제2항에 따른 예술ㆍ체육요원 추천원서를 받은 문화체육관": {
-   "verdict": "correct",
-   "reason": "the procedure noun is the act the period applies to"
-  },
-  "assigned|L003626.A83.P2|30일 이내|전문연구요원이나 산업기능요원은 의무복무기간 중 병역지정": {
-   "verdict": "correct",
-   "reason": "the procedure noun is the act the period applies to"
-  },
-  "assigned|L001416.A32_4.P1.I4|2년 이내|의원 임기 개시 전 2년 이내에 의원 본인이 대리하거나": {
+  "assigned|L000729.A37.P4|20일 이내|보조금 교부 결정의 내용에 관한 이의신청자가 제3항에 ": {
    "verdict": "wrong",
-   "reason": "the period belongs to another act or is a limitation period, not this procedure"
+   "reason": "the act the period applies to is another act (수락, 통지) than the assigned procedure"
   },
-  "assigned|L001701.A31.P9|8년 이내|제1항부터 제4항까지의 규정에 따른 손해배상책임은 그 ": {
+  "assigned|L001359.A35.P2|10일 이내|행정기관의 장은 이의신청을 받은 날부터 10일 이내에 ": {
+   "verdict": "correct",
+   "reason": "the procedure noun is the act the period applies to"
+  },
+  "assigned|L001519.A92.P1|3주일 이내|지역농협이 주된 사무소를 이전하였으면 종전 소재지 또는": {
+   "verdict": "correct",
+   "reason": "the procedure noun is the act the period applies to"
+  },
+  "assigned|L001561.A70.P2|2개월 이내|제1항에 따라 납부할 금액이 1천만원을 초과하는 경우에": {
+   "verdict": "correct",
+   "reason": "the procedure noun is the act the period applies to"
+  },
+  "assigned|L001622.A33_9|14일 이내|문화체육관광부장관은 예술ㆍ체육요원이 해당 분야에 복무하": {
+   "verdict": "correct",
+   "reason": "the procedure noun is the act the period applies to"
+  },
+  "assigned|L001849.A5.P8|7일 이내|시장ㆍ군수ㆍ구청장은 제1항부터 제3항까지 또는 제7항에": {
    "verdict": "wrong",
-   "reason": "the period belongs to another act or is a limitation period, not this procedure"
+   "reason": "the act the period applies to is another act (수락, 통지) than the assigned procedure"
   },
-  "assigned|L001740.A55_4.P1|3년 이내|이하 \"체불선박소유자\"라 한다)가 명단 공개 기준일 이": {
-   "verdict": "wrong",
-   "reason": "the period belongs to another act or is a limitation period, not this procedure"
-  },
-  "unassigned|L000166.A65.P1|3개월 이내|이 경우 제63조제1호부터 제4호까지의 어느 하나에 해": {
+  "assigned|L002111.A29.P4|3개월 이내|기술평가기관이 법 제11조제5항에 따라 수익사업을 하는": {
    "verdict": "correct",
    "reason": "the procedure noun is the act the period applies to"
   },
-  "unassigned|L000478.A37.P5|90일 이내|이 경우에 그 청산금은 환지 인가가 있는 날부터 90일": {
+  "assigned|L002249.A3_2.P2|3개월 이내|소속기관의 장은 제1항에 따라 보험가입 의사가 있는 것": {
    "verdict": "correct",
    "reason": "the procedure noun is the act the period applies to"
   },
-  "unassigned|L001205.A36.P3|3개월 이내|중재판정 취소의 소는 중재판정의 취소를 구하는 당사자가": {
+  "unassigned|L000183.A15_9.P2.I2|3개월 이내|제15조의2 각 호의 어느 하나에 해당하는 경우. 다만": {
    "verdict": "correct",
    "reason": "the procedure noun is the act the period applies to"
   },
-  "unassigned|L001463.A45_24.P3|2개월 이내|공단은 매 회계연도가 끝난 후 2개월 이내에 다음 각 ": {
+  "unassigned|L000243.A44.P3|1년 이내|제2항에 따른 임대료 증액 청구는 임대차계약 또는 약정": {
+   "verdict": "correct",
+   "reason": "the procedure noun is the act the period applies to"
+  },
+  "unassigned|L000667.A19_3.P4|4개월 이내|공정거래위원회는 사업자 및 사업자단체가 제3항의 권고를": {
+   "verdict": "correct",
+   "reason": "the procedure noun is the act the period applies to"
+  },
+  "unassigned|L001275.A18.P3|30일 이내|제1항에 따라 낸 금액이 제2항에 따라 결정된 금액에 ": {
+   "verdict": "correct",
+   "reason": "the procedure noun is the act the period applies to"
+  },
+  "unassigned|L001486.A11.P2|2년 이내|시장ㆍ군수ㆍ구청장은 제34조제1호 및 제3호부터 제6호": {
+   "verdict": "correct",
+   "reason": "the procedure noun is the act the period applies to"
+  },
+  "unassigned|L001550.A102.P1|3개월 이내|한국은행은 매 회계연도가 지난 후 3개월 이내에 해당 ": {
    "verdict": "missed_noun",
-   "reason": "the act (제출) is named beyond the 30-character window, so no procedure was assigned"
+   "reason": "the act (제출) is named beyond the 60-character window, so no procedure was assigned"
   },
-  "unassigned|L001501.A9.P1.I1|6개월 이내|수의학을 전공하는 대학(수의학과가 설치된 대학의 수의학": {
+  "unassigned|L001584.A104_31.P3|5년 이내|제1항을 적용할 때 배당금액이 해당 사업연도의 소득금액": {
    "verdict": "correct",
    "reason": "the procedure noun is the act the period applies to"
   },
-  "unassigned|L001584.A97_9.P2|2개월 이내|제1항을 적용받은 내국인이 다음 각 호의 어느 하나에 ": {
+  "unassigned|L001700.A444.P1|1주 이내|즉시항고는 재판이 고지된 날부터 1주 이내에 하여야 한": {
    "verdict": "correct",
    "reason": "the procedure noun is the act the period applies to"
   },
-  "unassigned|L001607.A66_2.P2|10년 이내|제1항에 따라 국유재산을 사용허가하는 경우에는 그 기간": {
+  "unassigned|L001733.A38.P5|60일 이내|기간통신사업자는 다른 전기통신사업자가 도매제공을 요청한": {
    "verdict": "correct",
    "reason": "the procedure noun is the act the period applies to"
   },
-  "unassigned|L001626.A7.P2.I1|3년 이내|다음 각 목의 어느 하나에 해당하는 사람을 퇴직한 날부": {
-   "verdict": "correct",
-   "reason": "the procedure noun is the act the period applies to"
-  },
-  "unassigned|L002907.A48.P2|1년 이내|법 제45조제1항에 따라 예약을 한 자는 계약일부터 1": {
-   "verdict": "correct",
-   "reason": "the procedure noun is the act the period applies to"
-  },
-  "unassigned|L002942.A132.P1.I1.S1|12개월 이내|다국적기업그룹의 글로벌최저한세소득이 발생한 사업연도 종": {
+  "unassigned|L001748.A44_2.P2|5년 이내|다만, 주유업자등이 유류구매카드의 거래기능이 정지된 날": {
    "verdict": "correct",
    "reason": "the procedure noun is the act the period applies to"
   }
  },
- "note": "first 10 rows of each 30-row sample judged after the clause-binding change"
+ "note": "first 10 rows of each 30-row sample judged after the deadline-construction roles (deadline/bound/duration/descriptor), no article-title fallback and a 60-character window: outlier 9 candidate 1 wrong; assigned 8 correct 2 wrong; unassigned 9 correct 1 missed"
 }
