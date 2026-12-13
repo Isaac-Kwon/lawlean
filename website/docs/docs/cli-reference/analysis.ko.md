@@ -24,6 +24,8 @@ Rule-based analyses over the corpus and the graph.
 | [`q5-compare`](#analysis-q5-compare) | Compare sym answers across the corpus (Q5) |
 | [`q5-corpus`](#analysis-q5-corpus) | Corpus measurements for Q5 |
 | [`quantities`](#analysis-quantities) | Numbers in sym answers as typed values (N1.1) |
+| [`reader-bundle`](#analysis-reader-bundle) | Article reading bundles: 준용 targets, terms, delegation chain, 부칙, decisions (RE1) |
+| [`reader-impact`](#analysis-reader-impact) | Amendment impact index: what depends on each article, to what depth (RE3) |
 | [`sym-analyze`](#analysis-sym-analyze) | Word, citation, closure and grounding analyses of a recovered sym run (Q2) |
 | [`temporal`](#analysis-temporal) | Time axis over the version chain (needs full history) |
 | [`term-clusters`](#analysis-term-clusters) | Frequent terms and clusters |
@@ -483,6 +485,57 @@ lawlean-cli analysis quantities --sym <SYM>
 | `--workers` | `integer` | `6` |  | 자유 입력 (number) | Number of parallel workers. |
 | `--timeout` | `integer` | `1800` |  | 자유 입력 (number) | Seconds before a single step is given up. |
 | `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | Print plain lines instead of the full-screen dashboard. |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+
+### `analysis reader-bundle` { #analysis-reader-bundle }
+
+Article reading bundles: 준용 targets, terms, delegation chain, 부칙, decisions (RE1)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+**예시**
+
+```bash
+lawlean-cli analysis reader-bundle --graph <GRAPH> --extract-rules <EXTRACT_RULES>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--graph` | `path` |  | 예 | `runs`에서 | graph run (units, laws, edges, parsed/) |
+| `--analyses` | `path` |  |  | 자유 입력 (path) | analyses run (stage 03): hub_laws.csv and the reference date |
+| `--today` | `string` |  |  | 자유 입력 (date) | reference date YYYY-MM-DD for in-force status (default: the analyses run's date) |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | status lines instead of the screen |
+| `--extract-rules` | `path` |  | 예 | 자유 입력 (path) | extract_rules run (mutatis.jsonl with substitutions) |
+| `--budget` | `integer` | `20000` |  | 자유 입력 (number) | largest size of one bundle in bytes |
+| `--law` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | law uid to build; repeat for several (default: every law) |
+| `--sample` | `integer` | `0` |  | 자유 입력 (number) | also write this many seeded articles with their source text for judging |
+| `--article` (반복 가능) | `string` |  |  | 자유 입력 (text); `@파일` 가능 | article uid to write with its source text for judging; repeat for several |
+| `--seed` | `integer` | `7` |  | 자유 입력 (number) | seed of the sample |
+| `--ccourt` | `path` |  |  | 자유 입력 (path) | ccourt.jsonl of 01c_ccourt (Constitutional Court decisions), if collected |
+| `--judgements` | `path` |  |  | 자유 입력 (path) | json with the hand judgement of the sample (kept in the run) |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+
+### `analysis reader-impact` { #analysis-reader-impact }
+
+Amendment impact index: what depends on each article, to what depth (RE3)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+**예시**
+
+```bash
+lawlean-cli analysis reader-impact --graph <GRAPH>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--graph` | `path` |  | 예 | `runs`에서 | graph run (units, laws, edges, parsed/) |
+| `--analyses` | `path` |  |  | 자유 입력 (path) | analyses run (stage 03): hub_laws.csv and the reference date |
+| `--today` | `string` |  |  | 자유 입력 (date) | reference date YYYY-MM-DD for in-force status (default: the analyses run's date) |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | status lines instead of the screen |
+| `--max-depth` | `integer` | `3` |  | 자유 입력 (number) | how many steps of dependents to follow |
+| `--cap` | `integer` | `300` |  | 자유 입력 (number) | largest number of entries listed per article |
+| `--check` (반복 가능) | `string` |  |  | 자유 입력 (text); `@파일` 가능 | article uid to check against an independent scan; repeat for several |
 | `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
 
 ### `analysis sym-analyze` { #analysis-sym-analyze }

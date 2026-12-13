@@ -5896,6 +5896,466 @@
    "target": "tool_analysis_quantities"
   },
   {
+   "description": "Article reading bundles: 준용 targets, terms, delegation chain, 부칙, decisions (RE1)",
+   "examples": [
+    "lawlean-cli analysis reader-bundle --graph <GRAPH> --extract-rules <EXTRACT_RULES>"
+   ],
+   "group": "analysis",
+   "id": "analysis.reader-bundle",
+   "kind": "tool",
+   "name": "reader-bundle",
+   "options": [
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--graph"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "graph run (units, laws, edges, parsed/)",
+     "multiple": false,
+     "name": "graph",
+     "positional": false,
+     "provider": "runs",
+     "provider_args": {
+      "artifact": "edges"
+     },
+     "provider_where": "Runs in out/runs and out/legacy. Arguments: stage (several separated by commas), artifact (the run must output it; several separated by commas mean any of them), stage, status (default succeeded). The run that is current for its stage is marked.",
+     "required": true,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--analyses"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "analyses run (stage 03): hub_laws.csv and the reference date",
+     "multiple": false,
+     "name": "analyses",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": false,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--today"
+     ],
+     "free_text": true,
+     "free_text_kind": "date",
+     "help": "reference date YYYY-MM-DD for in-force status (default: the analyses run's date)",
+     "multiple": false,
+     "name": "today",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a date, YYYY-MM-DD.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [
+      "--plain"
+     ],
+     "choices": null,
+     "default": false,
+     "flags": [
+      "--no-tui"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "status lines instead of the screen",
+     "multiple": false,
+     "name": "plain",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--extract-rules"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "extract_rules run (mutatis.jsonl with substitutions)",
+     "multiple": false,
+     "name": "extract_rules",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": true,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": 20000,
+     "flags": [
+      "--budget"
+     ],
+     "free_text": true,
+     "free_text_kind": "number",
+     "help": "largest size of one bundle in bytes",
+     "multiple": false,
+     "name": "budget",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a number.",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "accepts_file": true,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--law"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "law uid to build; repeat for several (default: every law)",
+     "multiple": true,
+     "name": "law",
+     "positional": false,
+     "provider": "laws",
+     "provider_args": {},
+     "provider_where": "Laws of the current 01_enumerate run: uid and title (the corpus at the pinned commit).",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": 0,
+     "flags": [
+      "--sample"
+     ],
+     "free_text": true,
+     "free_text_kind": "number",
+     "help": "also write this many seeded articles with their source text for judging",
+     "multiple": false,
+     "name": "sample",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a number.",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "accepts_file": true,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--article"
+     ],
+     "free_text": true,
+     "free_text_kind": "text",
+     "help": "article uid to write with its source text for judging; repeat for several",
+     "multiple": true,
+     "name": "article",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: free text.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": 7,
+     "flags": [
+      "--seed"
+     ],
+     "free_text": true,
+     "free_text_kind": "number",
+     "help": "seed of the sample",
+     "multiple": false,
+     "name": "seed",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a number.",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--ccourt"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "ccourt.jsonl of 01c_ccourt (Constitutional Court decisions), if collected",
+     "multiple": false,
+     "name": "ccourt",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": false,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--judgements"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "json with the hand judgement of the sample (kept in the run)",
+     "multiple": false,
+     "name": "judgements",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": false,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--job"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Queue the command on the daemon instead of running it here.",
+     "multiple": false,
+     "name": "job",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Article reading bundles: 준용 targets, terms, delegation chain, 부칙, decisions (RE1)",
+   "target": "tool_analysis_reader_bundle"
+  },
+  {
+   "description": "Amendment impact index: what depends on each article, to what depth (RE3)",
+   "examples": [
+    "lawlean-cli analysis reader-impact --graph <GRAPH>"
+   ],
+   "group": "analysis",
+   "id": "analysis.reader-impact",
+   "kind": "tool",
+   "name": "reader-impact",
+   "options": [
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--graph"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "graph run (units, laws, edges, parsed/)",
+     "multiple": false,
+     "name": "graph",
+     "positional": false,
+     "provider": "runs",
+     "provider_args": {
+      "artifact": "edges"
+     },
+     "provider_where": "Runs in out/runs and out/legacy. Arguments: stage (several separated by commas), artifact (the run must output it; several separated by commas mean any of them), stage, status (default succeeded). The run that is current for its stage is marked.",
+     "required": true,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--analyses"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "analyses run (stage 03): hub_laws.csv and the reference date",
+     "multiple": false,
+     "name": "analyses",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": false,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--today"
+     ],
+     "free_text": true,
+     "free_text_kind": "date",
+     "help": "reference date YYYY-MM-DD for in-force status (default: the analyses run's date)",
+     "multiple": false,
+     "name": "today",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a date, YYYY-MM-DD.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [
+      "--plain"
+     ],
+     "choices": null,
+     "default": false,
+     "flags": [
+      "--no-tui"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "status lines instead of the screen",
+     "multiple": false,
+     "name": "plain",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": 3,
+     "flags": [
+      "--max-depth"
+     ],
+     "free_text": true,
+     "free_text_kind": "number",
+     "help": "how many steps of dependents to follow",
+     "multiple": false,
+     "name": "max_depth",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a number.",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": 300,
+     "flags": [
+      "--cap"
+     ],
+     "free_text": true,
+     "free_text_kind": "number",
+     "help": "largest number of entries listed per article",
+     "multiple": false,
+     "name": "cap",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a number.",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "accepts_file": true,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--check"
+     ],
+     "free_text": true,
+     "free_text_kind": "text",
+     "help": "article uid to check against an independent scan; repeat for several",
+     "multiple": true,
+     "name": "check",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: free text.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--job"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Queue the command on the daemon instead of running it here.",
+     "multiple": false,
+     "name": "job",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Amendment impact index: what depends on each article, to what depth (RE3)",
+   "target": "tool_analysis_reader_impact"
+  },
+  {
    "description": "Word, citation, closure and grounding analyses of a recovered sym run (Q2)",
    "examples": [
     "lawlean-cli analysis sym-analyze --run <RUN> --out <OUT>"

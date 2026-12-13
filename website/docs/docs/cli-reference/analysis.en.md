@@ -24,6 +24,8 @@ Rule-based analyses over the corpus and the graph.
 | [`q5-compare`](#analysis-q5-compare) | Compare sym answers across the corpus (Q5) |
 | [`q5-corpus`](#analysis-q5-corpus) | Corpus measurements for Q5 |
 | [`quantities`](#analysis-quantities) | Numbers in sym answers as typed values (N1.1) |
+| [`reader-bundle`](#analysis-reader-bundle) | Article reading bundles: 준용 targets, terms, delegation chain, 부칙, decisions (RE1) |
+| [`reader-impact`](#analysis-reader-impact) | Amendment impact index: what depends on each article, to what depth (RE3) |
 | [`sym-analyze`](#analysis-sym-analyze) | Word, citation, closure and grounding analyses of a recovered sym run (Q2) |
 | [`temporal`](#analysis-temporal) | Time axis over the version chain (needs full history) |
 | [`term-clusters`](#analysis-term-clusters) | Frequent terms and clusters |
@@ -483,6 +485,57 @@ lawlean-cli analysis quantities --sym <SYM>
 | `--workers` | `integer` | `6` |  | free number | Number of parallel workers. |
 | `--timeout` | `integer` | `1800` |  | free number | Seconds before a single step is given up. |
 | `--no-tui` | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+
+### `analysis reader-bundle` { #analysis-reader-bundle }
+
+Article reading bundles: 준용 targets, terms, delegation chain, 부칙, decisions (RE1)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+**Examples**
+
+```bash
+lawlean-cli analysis reader-bundle --graph <GRAPH> --extract-rules <EXTRACT_RULES>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--graph` | `path` |  | yes | from `runs` | graph run (units, laws, edges, parsed/) |
+| `--analyses` | `path` |  |  | free path | analyses run (stage 03): hub_laws.csv and the reference date |
+| `--today` | `string` |  |  | free date | reference date YYYY-MM-DD for in-force status (default: the analyses run's date) |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--extract-rules` | `path` |  | yes | free path | extract_rules run (mutatis.jsonl with substitutions) |
+| `--budget` | `integer` | `20000` |  | free number | largest size of one bundle in bytes |
+| `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | law uid to build; repeat for several (default: every law) |
+| `--sample` | `integer` | `0` |  | free number | also write this many seeded articles with their source text for judging |
+| `--article` (repeatable) | `string` |  |  | free text; accepts `@file` | article uid to write with its source text for judging; repeat for several |
+| `--seed` | `integer` | `7` |  | free number | seed of the sample |
+| `--ccourt` | `path` |  |  | free path | ccourt.jsonl of 01c_ccourt (Constitutional Court decisions), if collected |
+| `--judgements` | `path` |  |  | free path | json with the hand judgement of the sample (kept in the run) |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+
+### `analysis reader-impact` { #analysis-reader-impact }
+
+Amendment impact index: what depends on each article, to what depth (RE3)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+**Examples**
+
+```bash
+lawlean-cli analysis reader-impact --graph <GRAPH>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--graph` | `path` |  | yes | from `runs` | graph run (units, laws, edges, parsed/) |
+| `--analyses` | `path` |  |  | free path | analyses run (stage 03): hub_laws.csv and the reference date |
+| `--today` | `string` |  |  | free date | reference date YYYY-MM-DD for in-force status (default: the analyses run's date) |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--max-depth` | `integer` | `3` |  | free number | how many steps of dependents to follow |
+| `--cap` | `integer` | `300` |  | free number | largest number of entries listed per article |
+| `--check` (repeatable) | `string` |  |  | free text; accepts `@file` | article uid to check against an independent scan; repeat for several |
 | `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis sym-analyze` { #analysis-sym-analyze }
