@@ -154,7 +154,7 @@ class Life:
     """The output side of a survey run: `dir`, `out(name, artifact)` (registers a file) and `counts`."""
 
     def __init__(self, dir: Path, sr=None) -> None:
-        self.dir, self.sr, self.counts = dir, sr, {}
+        self.dir, self.sr, self.counts, self.descriptions = dir, sr, {}, {}
 
     def out(self, name: str, artifact: str = "survey") -> Path:
         return self.sr.output(name, artifact) if self.sr else self.dir / name
@@ -170,7 +170,7 @@ def lifecycle(stage: str, params: dict, inputs: list[Path], out: Path | None) ->
         out.mkdir(parents=True, exist_ok=True)
         life = Life(out)
         yield life
-        doc = {"schema": "lawlean.survey-manifest/v1", "stage": stage, "params": params, "counts": life.counts,
+        doc = {"schema": "lawlean.survey-manifest/v1", "stage": stage, "params": params, "counts": life.counts, "count_descriptions": life.descriptions,
                "corpus_pins": {n: c["pin"] for n, c in pins.items()},
                "inputs": [{"run": run_id_of(p), "file": p.name, "sha256": runio.sha256(p)} for p in inputs],
                "outputs": [{"file": p.name, "sha256": runio.sha256(p)} for p in sorted(out.iterdir())
@@ -180,5 +180,5 @@ def lifecycle(stage: str, params: dict, inputs: list[Path], out: Path | None) ->
     with stage_run(ws, stage, params, inputs, pins) as sr:
         life = Life(sr.dir, sr)
         yield life
-        write_json(life.out("counts.json"), life.counts)  # the manifest schema allows only unit/total/ok in counts
+        write_json(life.out("counts.json"), {**life.counts, "descriptions": life.descriptions})  # the manifest schema allows only unit/total/ok in counts
         sr.counts = {"unit": "row", "total": int(next(iter(life.counts.values()), 0))}

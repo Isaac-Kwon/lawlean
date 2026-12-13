@@ -59,9 +59,27 @@ def sentence_of(text: str, surface: str) -> tuple[str, int]:
     return text, i
 
 
+RE_TRIGGER = re.compile(r"(?:날|때|일|달|해)(?:로)?부터")   # "<noun>을 받은 날부터": the noun names the event that starts the period, not the procedure
+RE_CLAUSE_END = re.compile(r"(?:하며|하고|하되|이며|이고|으며|으나|하거나|이거나),?\s+|;\s*")
+
+
+def clause_span(sentence: str, offset: int) -> tuple[int, int]:
+    """(start, end) of the clause that holds `offset`: clauses end after 하며/하고/하되/... or a semicolon, so a period does
+    not take the procedure noun of another clause of the same sentence."""
+    start = 0
+    for m in RE_CLAUSE_END.finditer(sentence):
+        if m.end() <= offset:
+            start = m.end()
+        elif m.start() >= offset:
+            return start, m.end()
+    return start, len(sentence)
+
+
 def find_procedure(sentence: str, offset: int, surface: str, nouns: list[dict]) -> tuple[str, str]:
-    """-> (procedure, noun) from the sentence, or ("", "") when no table noun occurs."""
+    """-> (procedure, noun) from the clause of the period, or ("", "") when no table noun occurs in it."""
     end = offset + len(surface)
+    c0, c1 = clause_span(sentence, offset)
+    sentence = " " * c0 + sentence[c0:c1]
     hits = []                 # (start, noun row); longest nouns first so that 변경신고 hides 신고
     taken = [False] * len(sentence)
     for r in nouns:
@@ -72,9 +90,9 @@ def find_procedure(sentence: str, offset: int, surface: str, nouns: list[dict]) 
                 hits.append((m.start(), r))
     after = sorted((s, r) for s, r in hits if end <= s <= end + NEAR_AFTER)
     if after:
-        return after[0][1]["procedure"], after[0][1]["noun"]
-    before = sorted(((offset - s, r) for s, r in hits if s < offset and offset - s <= NEAR_BEFORE),
-                    key=lambda x: (x[0], x[1]["noun"]))
+        return after[-1][1]["procedure"], after[-1][1]["noun"]      # the noun nearest the predicate of the clause
+    before = sorted(((offset - s, r) for s, r in hits if s < offset and offset - s <= NEAR_BEFORE
+                     and not RE_TRIGGER.search(sentence[s:offset])), key=lambda x: (x[0], x[1]["noun"]))
     if before:
         return before[0][1]["procedure"], before[0][1]["noun"]
     return "", ""
@@ -84,6 +102,24 @@ def quartiles(xs: list[float]) -> tuple[float, float]:
     s = sorted(xs)
     q = lambda f: s[min(len(s) - 1, int(f * (len(s) - 1) + 0.5))]
     return q(0.25), q(0.75)
+
+
+def fence(days: list[float]) -> tuple[float, float]:
+    """Log-scale IQR fence (1.5 x) of a list of day counts."""
+    q1, q3 = quartiles([math.log(x) for x in days])
+    iqr = q3 - q1
+    return math.exp(q1 - 1.5 * iqr), math.exp(q3 + 1.5 * iqr)
+
+
+def mark(row: dict, bounds: tuple[float, float] | None) -> tuple[int, str]:
+    """(outlier flag, side): only deadlines not given in years, for a procedure that has a fence."""
+    if not bounds or row["role"] != "deadline" or row["unit"] == "year":
+        return 0, ""
+    if row["days"] < bounds[0] - 1e-9:
+        return 1, "short"
+    if row["days"] > bounds[1] + 1e-9:
+        return 1, "long"
+    return 0, ""
 
 
 def run(ctx: Ctx, life) -> dict:
@@ -206,5 +242,13 @@ def run(ctx: Ctx, life) -> dict:
              "nouns_unused": sorted({r["noun"] for r in nouns} - {r["noun"] for r in assigned}),
              "judged": common.judged_counts(samples)}
     common.write_json(life.out("stats.json"), stats)
-    life.counts = {"periods": len(items), "assigned": len(assigned), "procedures": len(dist), "outliers": len(outs)}
+    with_proc = [r for r in items if r["procedure"]]
+    life.counts = {"periods": len(items), "assigned": len(assigned), "with_procedure_any_role": len(with_proc),
+                   "with_procedure_unique_uids": len({r["uid"] for r in with_proc}), "procedures": len(dist), "outliers": len(outs)}
+    life.descriptions = {
+        "periods": "rows of periods.items.tsv: 이내/안에 periods of legal/periods.jsonl found in a unit text",
+        "assigned": "rows of periods.items.tsv with role == deadline and a non-empty procedure column (the figure used for coverage and outliers)",
+        "with_procedure_any_role": "rows of periods.items.tsv with a non-empty procedure column, whatever the role (deadline or bound)",
+        "with_procedure_unique_uids": "distinct uid values among those rows (one unit can hold several periods)",
+        "procedures": "rows of distribution.tsv", "outliers": "rows of outliers.tsv"}
     return stats

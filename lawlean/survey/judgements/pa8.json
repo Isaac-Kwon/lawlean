@@ -4,365 +4,126 @@
  "date": "2026-12-13",
  "scheme": "outlier: candidate = a real deadline of the procedure that differs from the usual one, wrong_procedure = misassigned; assigned: correct/wrong; unassigned: correct = no table procedure applies, missed_noun = the table should have matched",
  "rows": {
-  "outlier|L000239.A6.P4|9개월 이내|제1항제6호에 해당하는 사유가 발생하여 등록 말소를 신": {
-   "verdict": "wrong_procedure",
-   "reason": "the sentence is about another act (or a tier, a validity period or a start date); the noun picked is incidental"
-  },
-  "outlier|L000994.A10.P1|6개월 이내|시장ㆍ군수는 온천이 발견된 지역 중 대통령령으로 정하는": {
-   "verdict": "wrong_procedure",
-   "reason": "the sentence is about another act (or a tier, a validity period or a start date); the noun picked is incidental"
-  },
-  "outlier|L001185.A2.P3|60일 이내|제1항의 경우에 부동산의 소유권을 이전받을 것을 내용으": {
+  "outlier|L000143.A12.P1|3일 이내|고용노동부장관, 특별시장ㆍ광역시장ㆍ특별자치시장ㆍ도지사ㆍ": {
    "verdict": "candidate",
-   "reason": "the period is the deadline of the assigned procedure and differs from the usual one; worth a reviewer's look"
+   "reason": "the period belongs to the named procedure and differs from the procedure's usual period; review candidate"
   },
-  "outlier|L001498.A78.P2|3개월 이내|제75조제2항제2호의 사항에 관한 변경등기는 제1항에도": {
+  "outlier|L000222.A45.P2|3일 이내|제1항에 따른 정신의료기관등의 장은 입원등을 한 날부터": {
    "verdict": "candidate",
-   "reason": "the period is the deadline of the assigned procedure and differs from the usual one; worth a reviewer's look"
+   "reason": "the period belongs to the named procedure and differs from the procedure's usual period; review candidate"
   },
-  "outlier|L001532.A137.P3|7일 이내|등기소는 제2항의 촉탁을 받으면 7일 이내에 그 등기를": {
+  "outlier|L000603.A15.P3|12개월 이내|거주자는 제14조에 따라 정상가격 산출방법이 승인된 경": {
    "verdict": "candidate",
-   "reason": "the period is the deadline of the assigned procedure and differs from the usual one; worth a reviewer's look"
+   "reason": "the period belongs to the named procedure and differs from the procedure's usual period; review candidate"
   },
-  "outlier|L001556.A106_2.P1.I1|6개월 이내|수입신고 수리일부터 6개월 이내에 보세구역 또는 「자유": {
-   "verdict": "wrong_procedure",
-   "reason": "the sentence is about another act (or a tier, a validity period or a start date); the noun picked is incidental"
+  "outlier|L000899.A59_10.P3|90일 이내|다만, 이 경우에도 90일 이내에는 검토 결과를 교육부": {
+   "verdict": "candidate",
+   "reason": "the period belongs to the named procedure and differs from the procedure's usual period; review candidate"
+  },
+  "outlier|L001015.A3_3.P1.I1|6개월 이내|유ㆍ도선사업자가 사망한 경우 그 상속인(피상속인이 사망": {
+   "verdict": "candidate",
+   "reason": "the period belongs to the named procedure and differs from the procedure's usual period; review candidate"
+  },
+  "outlier|L001565.A160_5.P3|6개월 이내|복식부기의무자는 복식부기의무자에 해당하는 과세기간의 개": {
+   "verdict": "candidate",
+   "reason": "the period belongs to the named procedure and differs from the procedure's usual period; review candidate"
   },
   "outlier|L001586.A48.P2.I1.S5|6개월 이내|법정신고기한이 지난 후 1년 초과 1년 6개월 이내에 ": {
    "verdict": "wrong_procedure",
-   "reason": "the sentence is about another act (or a tier, a validity period or a start date); the noun picked is incidental"
+   "reason": "the period is a tier, bound or condition of another clause, not the deadline of the named procedure"
   },
-  "outlier|L001754.A24_2.P3|180일 이내|승인관청은 제2항에 따른 변경신고를 받은 날부터 180": {
-   "verdict": "candidate",
-   "reason": "the period is the deadline of the assigned procedure and differs from the usual one; worth a reviewer's look"
-  },
-  "outlier|L001777.A39_17.P10|3개월 이내|관할행정기관의 장은 노인관련기관의 장이 정당한 사유 없": {
-   "verdict": "candidate",
-   "reason": "the period is the deadline of the assigned procedure and differs from the usual one; worth a reviewer's look"
-  },
-  "outlier|L001993.A4.P3|90일 이내|제2항에 따라 이행계획을 통보한 공공기관등은 이행계획에": {
+  "outlier|L001586.A48.P2.I2.S3|6개월 이내|법정신고기한이 지난 후 3개월 초과 6개월 이내에 기한": {
    "verdict": "wrong_procedure",
-   "reason": "the sentence is about another act (or a tier, a validity period or a start date); the noun picked is incidental"
+   "reason": "the period is a tier, bound or condition of another clause, not the deadline of the named procedure"
   },
-  "outlier|L003302.A40.P3|5일 이내|제2항에 따라 해당 유류의 회수처리명령 또는 사용금지명": {
+  "outlier|L002317.A25.P9|6개월 이내|시험실시기관의 장은 다음 각 호의 사정으로 결원을 보충": {
    "verdict": "wrong_procedure",
-   "reason": "the sentence is about another act (or a tier, a validity period or a start date); the noun picked is incidental"
+   "reason": "the period is a tier, bound or condition of another clause, not the deadline of the named procedure"
   },
-  "outlier|L004641.A18.P1|3일 이내|대리인의 촉탁에 의하여 공정증서를 작성하였을 때에는 별": {
+  "outlier|L003440.A26.P2.I4|4개월 이내|다른 회사의 주식취득, 자산의 증감 또는 그 밖의 사유": {
    "verdict": "wrong_procedure",
-   "reason": "the sentence is about another act (or a tier, a validity period or a start date); the noun picked is incidental"
+   "reason": "the period is a tier, bound or condition of another clause, not the deadline of the named procedure"
   },
-  "outlier|L004862.A42_3.P2|3개월 이내|다만, 제1항제6호에 따른 출자금 총액의 변경등기는 매": {
-   "verdict": "candidate",
-   "reason": "the period is the deadline of the assigned procedure and differs from the usual one; worth a reviewer's look"
-  },
-  "outlier|L004920.A106_13.P9|6개월 이내|법 제106조의9제9항에 따라 환급을 보류할 수 있는 ": {
-   "verdict": "wrong_procedure",
-   "reason": "the sentence is about another act (or a tier, a validity period or a start date); the noun picked is incidental"
-  },
-  "outlier|L005868.A109.P2.I1|3개월 이내|등기필정보를 전산정보처리조직으로 통지받아야 할 자가 수": {
-   "verdict": "wrong_procedure",
-   "reason": "the sentence is about another act (or a tier, a validity period or a start date); the noun picked is incidental"
-  },
-  "outlier|L006780.A87.P1|36개월 이내|영 제138조제5항제2호에 따른 통보는 영 제141조제": {
-   "verdict": "wrong_procedure",
-   "reason": "the sentence is about another act (or a tier, a validity period or a start date); the noun picked is incidental"
-  },
-  "outlier|L006780.A87.P2|6개월 이내|영 제138조제5항제2호에 따른 소명은 적용면제가 없었": {
-   "verdict": "wrong_procedure",
-   "reason": "the sentence is about another act (or a tier, a validity period or a start date); the noun picked is incidental"
-  },
-  "outlier|L006839.A13.P1|6개월 이내|이 경우 납입기한은 반납 통지일부터 6개월 이내로 한다": {
-   "verdict": "wrong_procedure",
-   "reason": "the sentence is about another act (or a tier, a validity period or a start date); the noun picked is incidental"
-  },
-  "outlier|L009641.A86.P3|90일 이내|다만, 관계 중앙행정기관의 장이 실증특례 부여의 여부를": {
-   "verdict": "candidate",
-   "reason": "the period is the deadline of the assigned procedure and differs from the usual one; worth a reviewer's look"
-  },
-  "outlier|L009655.A3.P2.I2.S1|3개월 이내|주택수요자가 주택을 건축ㆍ구입ㆍ임차(전세를 포함한다) ": {
-   "verdict": "wrong_procedure",
-   "reason": "the sentence is about another act (or a tier, a validity period or a start date); the noun picked is incidental"
-  },
-  "outlier|L010297.A28.P4|6개월 이내|시장ㆍ군수ㆍ구청장은 제3항에 따라 적합통보를 받은 자가": {
-   "verdict": "wrong_procedure",
-   "reason": "the sentence is about another act (or a tier, a validity period or a start date); the noun picked is incidental"
-  },
-  "outlier|L010730.A49.P5|90일 이내|다만, 이 경우에도 90일 이내에는 검토결과를 회신하여": {
-   "verdict": "candidate",
-   "reason": "the period is the deadline of the assigned procedure and differs from the usual one; worth a reviewer's look"
-  },
-  "outlier|L011093.A20.P1|6개월 이내|제19조제1항에 따라 운수권 또는 영공통과 이용권을 재": {
-   "verdict": "wrong_procedure",
-   "reason": "the sentence is about another act (or a tier, a validity period or a start date); the noun picked is incidental"
-  },
-  "outlier|L011372.A10_6.P4|90일 이내|다만, 이 경우에도 90일 이내에는 검토결과를 회신하여": {
-   "verdict": "candidate",
-   "reason": "the period is the deadline of the assigned procedure and differs from the usual one; worth a reviewer's look"
-  },
-  "outlier|L011484.A39.P1|18개월 이내|위원회는 제36조제2항 및 제5항에 따른 평가보고서를 ": {
-   "verdict": "wrong_procedure",
-   "reason": "the sentence is about another act (or a tier, a validity period or a start date); the noun picked is incidental"
-  },
-  "outlier|L012345.A10_2.P3|6개월 이내|의무관리대상 전환 공동주택의 입주자등이 공동주택을 위탁": {
-   "verdict": "wrong_procedure",
-   "reason": "the sentence is about another act (or a tier, a validity period or a start date); the noun picked is incidental"
-  },
-  "outlier|L012797.A15.P5|3개월 이내|다만, 허가목적을 달성하거나 허가기간이 종료된 경우에는": {
-   "verdict": "candidate",
-   "reason": "the period is the deadline of the assigned procedure and differs from the usual one; worth a reviewer's look"
-  },
-  "outlier|L013740.A8_3.P1.I4|6개월 이내|최근 6개월 이내에 촬영한 증명사진(가로 2.5센티미터": {
-   "verdict": "wrong_procedure",
-   "reason": "the sentence is about another act (or a tier, a validity period or a start date); the noun picked is incidental"
-  },
-  "outlier|L014171.A8.P1|6개월 이내|대표자 또는 수임자는 제6조제2항에 따른 공표가 있은 ": {
-   "verdict": "wrong_procedure",
-   "reason": "the sentence is about another act (or a tier, a validity period or a start date); the noun picked is incidental"
-  },
-  "outlier|L014457.A31.P3|180일 이내|기후에너지환경부장관은 제2항에 따른 변경신고를 받은 날": {
-   "verdict": "candidate",
-   "reason": "the period is the deadline of the assigned procedure and differs from the usual one; worth a reviewer's look"
-  },
-  "assigned|L000154.A18_2.P5|10일 이내|기후에너지환경부장관은 제1항 또는 제2항에 따라 수출신": {
+  "assigned|L000165.A10.P3|1개월 이내|제1항에 따라 샘물등의 개발의 임시 허가를 받은 자가 ": {
    "verdict": "correct",
-   "reason": "the procedure noun names the act whose deadline the period is"
+   "reason": "the procedure noun is the act the period applies to"
   },
-  "assigned|L000355.A18.P4|7일 이내|시ㆍ도지사는 제3항에 따른 변경신고를 받은 날부터 7일": {
+  "assigned|L000416.A13.P2|30일 이내|제1항에 따라 비료생산업자등의 지위를 승계한 자는 농림": {
    "verdict": "correct",
-   "reason": "the procedure noun names the act whose deadline the period is"
+   "reason": "the procedure noun is the act the period applies to"
   },
-  "assigned|L001359.A35.P1|60일 이내|법정민원에 대한 행정기관의 장의 거부처분에 불복하는 민": {
+  "assigned|L000955.A20.P2|3개월 이내|공제회는 회계연도가 끝난 후 3개월 이내에 결산보고서,": {
    "verdict": "correct",
-   "reason": "the procedure noun names the act whose deadline the period is"
+   "reason": "the procedure noun is the act the period applies to"
   },
-  "assigned|L001455.A132_17|3개월 이내|특허거절결정 또는 특허권의 존속기간의 연장등록거절결정을": {
+  "assigned|L001471.A15_2.P2|2개월 이내|제1항에 따라 매수청구를 받은 벤처기업은 청구를 받은 ": {
    "verdict": "correct",
-   "reason": "the procedure noun names the act whose deadline the period is"
+   "reason": "the procedure noun is the act the period applies to"
   },
-  "assigned|L001649.A120.P1|15일 이내|다음 각 호의 어느 하나에 해당하는 자는 과세기준일부터": {
+  "assigned|L001754.A24_2.P3|180일 이내|승인관청은 제2항에 따른 변경신고를 받은 날부터 180": {
    "verdict": "correct",
-   "reason": "the procedure noun names the act whose deadline the period is"
+   "reason": "the procedure noun is the act the period applies to"
   },
-  "assigned|L001707.A4_5.P1|10일 이내|제4조제1항 또는 제2항에 따라 출국이 금지되거나 제4": {
+  "assigned|L003626.A68_11.P3|14일 이내|제2항에 따른 예술ㆍ체육요원 추천원서를 받은 문화체육관": {
    "verdict": "correct",
-   "reason": "the procedure noun names the act whose deadline the period is"
+   "reason": "the procedure noun is the act the period applies to"
   },
-  "assigned|L001722.A20.P4|14일 이내|흡수합당으로 존속하는 정당의 대표자는 제19조제1항의 ": {
+  "assigned|L003626.A83.P2|30일 이내|전문연구요원이나 산업기능요원은 의무복무기간 중 병역지정": {
+   "verdict": "correct",
+   "reason": "the procedure noun is the act the period applies to"
+  },
+  "assigned|L001416.A32_4.P1.I4|2년 이내|의원 임기 개시 전 2년 이내에 의원 본인이 대리하거나": {
    "verdict": "wrong",
-   "reason": "the period belongs to another act (송부, 공고, 부여 ...) than the noun found"
+   "reason": "the period belongs to another act or is a limitation period, not this procedure"
   },
-  "assigned|L003305.A17.P4|30일 이내|법 제11조의4제2항 단서에 따라 부담금의 분할납부를 ": {
-   "verdict": "correct",
-   "reason": "the procedure noun names the act whose deadline the period is"
-  },
-  "assigned|L004787.A21.P4|20일 이내|제3항에 따라 통지를 받은 자는 20일 이내에 해당 시": {
-   "verdict": "correct",
-   "reason": "the procedure noun names the act whose deadline the period is"
-  },
-  "assigned|L004856.A13_3.P5|180일 이내|위원회는 제4항에 따른 실무위원회의 요청을 받은 날부터": {
-   "verdict": "correct",
-   "reason": "the procedure noun names the act whose deadline the period is"
-  },
-  "assigned|L005447.A4|3주일 이내|이하 같다)를 설치한 경우에는 설치 후 3주일 이내에 ": {
-   "verdict": "correct",
-   "reason": "the procedure noun names the act whose deadline the period is"
-  },
-  "assigned|L006191.A5.P1|7일 이내|허가권자는 법 제10조제4항에 따라 사전결정을 한 후 ": {
+  "assigned|L001701.A31.P9|8년 이내|제1항부터 제4항까지의 규정에 따른 손해배상책임은 그 ": {
    "verdict": "wrong",
-   "reason": "the period belongs to another act (송부, 공고, 부여 ...) than the noun found"
+   "reason": "the period belongs to another act or is a limitation period, not this procedure"
   },
-  "assigned|L006506.A12.P3|15일 이내|사무소장은 제1항에 따른 승인 신청을 받은 날부터 15": {
-   "verdict": "correct",
-   "reason": "the procedure noun names the act whose deadline the period is"
-  },
-  "assigned|L008749.A63.P5|7일 이내|공시심사 결과에 대해 이의가 있는 자가 법 제38조제3": {
-   "verdict": "correct",
-   "reason": "the procedure noun names the act whose deadline the period is"
-  },
-  "assigned|L009199.A43.P2|10일 이내|행정안전부장관 및 이용기관의 장은 제1항에 따른 정보주": {
-   "verdict": "correct",
-   "reason": "the procedure noun names the act whose deadline the period is"
-  },
-  "assigned|L009731.A6_2.P1|30일 이내|소방시설업자는 법 제6조의2제1항에 따라 휴업ㆍ폐업 또": {
-   "verdict": "correct",
-   "reason": "the procedure noun names the act whose deadline the period is"
-  },
-  "assigned|L010422.A15.P3|10일 이내|시장등은 제2항에 따른 심의를 마친 날부터 10일 이내": {
+  "assigned|L001740.A55_4.P1|3년 이내|이하 \"체불선박소유자\"라 한다)가 명단 공개 기준일 이": {
    "verdict": "wrong",
-   "reason": "the period belongs to another act (송부, 공고, 부여 ...) than the noun found"
+   "reason": "the period belongs to another act or is a limitation period, not this procedure"
   },
-  "assigned|L010422.A16.P3|30일 이내|특별시장, 광역시장 및 도지사는 제2항에 따른 자료를 ": {
-   "verdict": "wrong",
-   "reason": "the period belongs to another act (송부, 공고, 부여 ...) than the noun found"
-  },
-  "assigned|L010422.A29.P4|10일 이내|시장등은 제1항 및 제2항에 따른 의견이나 이의가 없는": {
-   "verdict": "wrong",
-   "reason": "the period belongs to another act (송부, 공고, 부여 ...) than the noun found"
-  },
-  "assigned|L011484.A144.P2|14일 이내|의견수렴대상지역 시장ㆍ군수ㆍ구청장은 제1항에 따라 통보": {
+  "unassigned|L000166.A65.P1|3개월 이내|이 경우 제63조제1호부터 제4호까지의 어느 하나에 해": {
    "verdict": "correct",
-   "reason": "the procedure noun names the act whose deadline the period is"
+   "reason": "the procedure noun is the act the period applies to"
   },
-  "assigned|L012262.A17.P3|15일 이내|성평등가족부장관은 양육비 채무자가 양육비 채무를 이행한": {
+  "unassigned|L000478.A37.P5|90일 이내|이 경우에 그 청산금은 환지 인가가 있는 날부터 90일": {
    "verdict": "correct",
-   "reason": "the procedure noun names the act whose deadline the period is"
+   "reason": "the procedure noun is the act the period applies to"
   },
-  "assigned|L012848.A317_4.P3|2개월 이내|국토교통부장관은 제2항에 따른 안전투자 공시내역서를 받": {
+  "unassigned|L001205.A36.P3|3개월 이내|중재판정 취소의 소는 중재판정의 취소를 구하는 당사자가": {
    "verdict": "correct",
-   "reason": "the procedure noun names the act whose deadline the period is"
+   "reason": "the procedure noun is the act the period applies to"
   },
-  "assigned|L012849.A42.P2|30일 이내|법 제42조제1항 후단에 따라 변경신고를 하려는 자는 ": {
-   "verdict": "correct",
-   "reason": "the procedure noun names the act whose deadline the period is"
+  "unassigned|L001463.A45_24.P3|2개월 이내|공단은 매 회계연도가 끝난 후 2개월 이내에 다음 각 ": {
+   "verdict": "missed_noun",
+   "reason": "the act (제출) is named beyond the 30-character window, so no procedure was assigned"
   },
-  "assigned|L014396.A52.P3.I1|30일 이내|제42조에 따라 어업허가를 유예받은 자가 새로운 어업허": {
+  "unassigned|L001501.A9.P1.I1|6개월 이내|수의학을 전공하는 대학(수의학과가 설치된 대학의 수의학": {
    "verdict": "correct",
-   "reason": "the procedure noun names the act whose deadline the period is"
+   "reason": "the procedure noun is the act the period applies to"
   },
-  "assigned|L014623.A6.P6|3개월 이내|이 경우 그 이행의무자는 권리와 의무를 승계한 날부터 ": {
+  "unassigned|L001584.A97_9.P2|2개월 이내|제1항을 적용받은 내국인이 다음 각 호의 어느 하나에 ": {
    "verdict": "correct",
-   "reason": "the procedure noun names the act whose deadline the period is"
+   "reason": "the procedure noun is the act the period applies to"
   },
-  "assigned|L014739.A16.P2|15일 이내|국가유산청장은 법 제28조제2항에 따라 보조를 하는 경": {
+  "unassigned|L001607.A66_2.P2|10년 이내|제1항에 따라 국유재산을 사용허가하는 경우에는 그 기간": {
    "verdict": "correct",
-   "reason": "the procedure noun names the act whose deadline the period is"
-  },
-  "assigned|L014751.A20.P2|14일 이내|수사기관등은 법 제12조제2항에 따라 전자화대상문서의 ": {
-   "verdict": "correct",
-   "reason": "the procedure noun names the act whose deadline the period is"
-  },
-  "assigned|L014792.A7.P3|30일 이내|농림축산식품부장관은 제1항에 따른 신고 또는 제2항에 ": {
-   "verdict": "correct",
-   "reason": "the procedure noun names the act whose deadline the period is"
-  },
-  "assigned|L014834.A37.P2.I2|3개월 이내|계속검사: 제1호의 최초검사 또는 제3호의 변경검사를 ": {
-   "verdict": "correct",
-   "reason": "the procedure noun names the act whose deadline the period is"
-  },
-  "assigned|L215640.A25|14일 이내|천재 기타 불가피한 사변으로 법정기간을 해태한 경우에 ": {
-   "verdict": "correct",
-   "reason": "the procedure noun names the act whose deadline the period is"
-  },
-  "unassigned|L000222.A43.P5|3개월 이내|제4항에 따른 입원등의 기간은 최초로 입원등을 한 날부": {
-   "verdict": "correct",
-   "reason": "no table noun names the act (a duration of a measure, a look-back or a start-date clause)"
-  },
-  "unassigned|L000285.A6.P3|30일 이내|전기공사의 발주자 및 수급인은 특별한 사유가 있는 경우": {
-   "verdict": "correct",
-   "reason": "no table noun names the act (a duration of a measure, a look-back or a start-date clause)"
-  },
-  "unassigned|L000751.A60.P1|1년 이내|소프트웨어사업자는 국가기관등과 소프트웨어사업 계약을 체": {
-   "verdict": "correct",
-   "reason": "no table noun names the act (a duration of a measure, a look-back or a start-date clause)"
-  },
-  "unassigned|L001416.A85_2.P3|30일 이내|다만, 법제사법위원회는 신속처리대상안건에 대한 체계ㆍ자": {
-   "verdict": "correct",
-   "reason": "no table noun names the act (a duration of a measure, a look-back or a start-date clause)"
-  },
-  "unassigned|L001539.A24_3.P4|6개월 이내|경영관리의 기간은 6개월 이내로 하되, 금융위원회가 경": {
-   "verdict": "correct",
-   "reason": "no table noun names the act (a duration of a measure, a look-back or a start-date clause)"
-  },
-  "unassigned|L001561.A2.I1.S2|10년 이내|「민법」 제562조에 따른 증여자의 사망으로 인하여 효": {
-   "verdict": "correct",
-   "reason": "no table noun names the act (a duration of a measure, a look-back or a start-date clause)"
-  },
-  "unassigned|L001584.A108_2.P1|25일 이내|스크랩등사업자가 스크랩등에 대하여 제108조제1항에 따": {
-   "verdict": "correct",
-   "reason": "no table noun names the act (a duration of a measure, a look-back or a start-date clause)"
+   "reason": "the procedure noun is the act the period applies to"
   },
   "unassigned|L001626.A7.P2.I1|3년 이내|다음 각 목의 어느 하나에 해당하는 사람을 퇴직한 날부": {
    "verdict": "correct",
-   "reason": "no table noun names the act (a duration of a measure, a look-back or a start-date clause)"
+   "reason": "the procedure noun is the act the period applies to"
   },
-  "unassigned|L001707.A33_2.P1.I2|2년 이내|이 법 시행 당시 영주자격을 취득한 날부터 10년이 경": {
+  "unassigned|L002907.A48.P2|1년 이내|법 제45조제1항에 따라 예약을 한 자는 계약일부터 1": {
    "verdict": "correct",
-   "reason": "no table noun names the act (a duration of a measure, a look-back or a start-date clause)"
+   "reason": "the procedure noun is the act the period applies to"
   },
-  "unassigned|L001719.A72.I7_2|1년 이내|제71조제2항제4호의2에 따른 휴직 기간은 1년 이내로": {
+  "unassigned|L002942.A132.P1.I1.S1|12개월 이내|다국적기업그룹의 글로벌최저한세소득이 발생한 사업연도 종": {
    "verdict": "correct",
-   "reason": "no table noun names the act (a duration of a measure, a look-back or a start-date clause)"
-  },
-  "unassigned|L001760.A90_2.P1|2년 이내|제40조에 따른 요양급여나 재요양을 받은 사람이 요양이": {
-   "verdict": "correct",
-   "reason": "no table noun names the act (a duration of a measure, a look-back or a start-date clause)"
-  },
-  "unassigned|L003751.A39.P1.I2|1년 이내|제41조에 따른 교원정원의 2분의 1 이상의 교원을 확": {
-   "verdict": "correct",
-   "reason": "no table noun names the act (a duration of a measure, a look-back or a start-date clause)"
-  },
-  "unassigned|L003778.A44.P3|3년 이내|연구인력지원사업의 지원기간은 3년 이내로 하되, 1차에": {
-   "verdict": "correct",
-   "reason": "no table noun names the act (a duration of a measure, a look-back or a start-date clause)"
-  },
-  "unassigned|L004958.A16.P6|3년 이내|전문연구평가기관의 지정 기간은 지정된 날부터 3년 이내": {
-   "verdict": "correct",
-   "reason": "no table noun names the act (a duration of a measure, a look-back or a start-date clause)"
-  },
-  "unassigned|L005256.A36.P2|10일 이내|제1항제2호에 해당하는 사람 중 기소중지 또는 수사중지": {
-   "verdict": "correct",
-   "reason": "no table noun names the act (a duration of a measure, a look-back or a start-date clause)"
-  },
-  "unassigned|L005354.A19_6.P2|10일 이내|법 제22조의4제2항에 따른 독촉은 납부기한이 지난 후": {
-   "verdict": "correct",
-   "reason": "no table noun names the act (a duration of a measure, a look-back or a start-date clause)"
-  },
-  "unassigned|L006237.A17.P2|3년이내|영 제11조제1항의 근무성적평정점은 명부작성기준일부터 ": {
-   "verdict": "correct",
-   "reason": "no table noun names the act (a duration of a measure, a look-back or a start-date clause)"
-  },
-  "unassigned|L007507.A72.P2|5년 이내|이 경우 주택 및 그 부수토지의 일부가 「공익사업을 위": {
-   "verdict": "correct",
-   "reason": "no table noun names the act (a duration of a measure, a look-back or a start-date clause)"
-  },
-  "unassigned|L007717.A3.P1.I3|1개월 이내|제2항제1호ㆍ제2호 및 제4호의 사항은 매 분기 종료 ": {
-   "verdict": "correct",
-   "reason": "no table noun names the act (a duration of a measure, a look-back or a start-date clause)"
-  },
-  "unassigned|L007898.A8_12.P5|3년 이내|생계비융자의 기간은 3년 이내 거치 후 5년 이내 분할": {
-   "verdict": "correct",
-   "reason": "no table noun names the act (a duration of a measure, a look-back or a start-date clause)"
-  },
-  "unassigned|L010513.A234.P1.I3|30일 이내|수익증권 또는 투자회사 주식이 해당 투자신탁의 설정일 ": {
-   "verdict": "correct",
-   "reason": "no table noun names the act (a duration of a measure, a look-back or a start-date clause)"
-  },
-  "unassigned|L010597.A17.P4|20년 이내|제2항에 따라 민간사업자가 공유재산을 대부ㆍ사용ㆍ수익하": {
-   "verdict": "correct",
-   "reason": "no table noun names the act (a duration of a measure, a look-back or a start-date clause)"
-  },
-  "unassigned|L011186.A54.P8|1년 이내|원상회복 의무자가 원상회복 명령을 받은 날부터 1년 이": {
-   "verdict": "correct",
-   "reason": "no table noun names the act (a duration of a measure, a look-back or a start-date clause)"
-  },
-  "unassigned|L011358.A26.P3|5년 이내|제1항에 따른 보상금의 지급신청은 공공기관의 수입의 회": {
-   "verdict": "correct",
-   "reason": "no table noun names the act (a duration of a measure, a look-back or a start-date clause)"
-  },
-  "unassigned|L012111.A17|20년 이내|다만, 시ㆍ도지사는 해당 사업구역별 감차규모 및 택시운": {
-   "verdict": "correct",
-   "reason": "no table noun names the act (a duration of a measure, a look-back or a start-date clause)"
-  },
-  "unassigned|L013171.A44.P2|1년 이내|인사혁신처장은 제1항에도 불구하고 장해등급재판정대상자가": {
-   "verdict": "correct",
-   "reason": "no table noun names the act (a duration of a measure, a look-back or a start-date clause)"
-  },
-  "unassigned|L013740.A8.P2|30일 이내|관리주체는 제1항에 따라 기계설비유지관리자를 선임하는 ": {
-   "verdict": "correct",
-   "reason": "no table noun names the act (a duration of a measure, a look-back or a start-date clause)"
-  },
-  "unassigned|L013742.A31.P3|14일 이내|빈 건축물 소유자는 제1항에 따라 직권 해체 결정을 알": {
-   "verdict": "missed_noun",
-   "reason": "the table noun 추천 is present but further than 30 characters after the period"
-  },
-  "unassigned|L013745.A35.P2|7일 이내|인증기관은 보험 또는 공제나 준비금으로 손해를 배상한 ": {
-   "verdict": "correct",
-   "reason": "no table noun names the act (a duration of a measure, a look-back or a start-date clause)"
-  },
-  "unassigned|L014455.A57.P1|1년 이내|다만, 통합 지방자치단체가 설치된 날부터 1년 이내에 ": {
-   "verdict": "correct",
-   "reason": "no table noun names the act (a duration of a measure, a look-back or a start-date clause)"
+   "reason": "the procedure noun is the act the period applies to"
   }
- }
+ },
+ "note": "first 10 rows of each 30-row sample judged after the clause-binding change"
 }
