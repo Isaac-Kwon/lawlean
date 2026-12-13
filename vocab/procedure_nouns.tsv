@@ -1,5 +1,5 @@
 # procedure nouns of PA8 (survey.py procedure-periods): the noun found in the sentence of a 03d period names its procedure.
-# match: substring, longest noun first; the noun within 30 characters after the period phrase is preferred ("30일 이내에 신고하여야"), else the nearest one within 15 characters before it.
+# match: substring, longest noun first; the noun within 60 characters after the period phrase in the same clause is preferred ("30일 이내에 신고하여야"), else the nearest one within 15 characters before it that is not the trigger event; no article-title fallback.
 # source/reason: where the procedure is named, and why the noun is in the table. The table is a pinned list, not a model.
 noun	procedure	source	reason
 이의신청	이의신청	statutes (named step in many laws); 행정기본법 제36조 처분에 대한 이의신청 (example: L000030.A44_12 정보통신망 이용촉진 및 정보보호 등에 관한 법률)	an objection to a decision; its period is set law by law
