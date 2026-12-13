@@ -74,21 +74,17 @@ def test_unique_ids_and_known_targets():
         assert c.group in schema.GROUPS
 
 
-def absent_ml(spec) -> bool:
-    """True for the one error that is allowed: the optional lawlean_ml package is not importable here."""
-    err = spec.get("error", "") if isinstance(spec, dict) else ""
-    return "lawlean_ml" in err and ("ModuleNotFoundError" in err or "ImportError" in err or "No module" in err)
-
-
 def test_tool_specs_snapshot_is_current():
     """The snapshot of the scripts' own argparse definitions must equal a fresh read (regenerate with
     ``python -m lawlean.platform.tools --regen``)."""
     fresh, saved = tools.regenerate(), tools.load_specs()
-    # The ml package (absent on CI) reads as an error entry and is skipped; every other error fails.
+    # The ml targets are skipped only when lawlean_ml is truly not importable for the introspection process
+    # (decided by find_spec, not by the error text). Any other error, or an error on a present package, fails.
     # Never depend on a sibling checkout.
-    ok = {k for k, v in fresh.items() if not absent_ml(v)}
-    # any other error is a failure, so it must differ from the snapshot, which holds no errors
-    assert not [k for k, v in fresh.items() if isinstance(v, dict) and "error" in v and k not in ok]
+    ml_absent = not tools.ml_importable()
+    ok = {k for k in fresh if not (ml_absent and k.startswith("module:lawlean_ml"))}
+    errors = {k: v["error"] for k, v in fresh.items() if k in ok and isinstance(v, dict) and "error" in v}
+    assert not errors, f"targets that could not be introspected (ml absent: {ml_absent}): {errors}"
     assert ok, "no target could be introspected"
     assert {k: fresh[k] for k in ok} == {k: saved[k] for k in ok}
     assert set(fresh) == set(saved)

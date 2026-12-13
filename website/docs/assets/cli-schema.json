@@ -7880,7 +7880,7 @@
   },
   {
    "description": "Registry of bodies created by statute, who refers to them, near-duplicate names (PA9)",
-   "description_ko": "",
+   "description_ko": "법령이 만든 기구의 목록, 이를 인용하는 곳, 비슷한 이름 (PA9)",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -8020,12 +8020,12 @@
    "resource_class": "cpu",
    "secrets": [],
    "summary": "Registry of bodies created by statute, who refers to them, near-duplicate names (PA9)",
-   "summary_ko": "",
+   "summary_ko": "법령이 만든 기구의 목록, 이를 인용하는 곳, 비슷한 이름 (PA9)",
    "target": "tool_analysis_survey_bodies"
   },
   {
    "description": "Boilerplate clusters (shingles + MinHash), deviants and 양벌규정 without the due-care proviso (PA6)",
-   "description_ko": "",
+   "description_ko": "상투 문구 군집(shingle과 MinHash), 벗어난 문구, 주의 의무 단서가 없는 양벌규정 (PA6)",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -8165,7 +8165,7 @@
    "resource_class": "cpu",
    "secrets": [],
    "summary": "Boilerplate clusters (shingles + MinHash), deviants and 양벌규정 without the due-care proviso (PA6)",
-   "summary_ko": "",
+   "summary_ko": "상투 문구 군집(shingle과 MinHash), 벗어난 문구, 주의 의무 단서가 없는 양벌규정 (PA6)",
    "target": "tool_analysis_survey_boilerplate"
   },
   {
@@ -8376,6 +8376,7 @@
      "free_text": false,
      "free_text_kind": "none",
      "help": "extract_rules run with the rule records (id under out/runs or directory)",
+     "help_ko": "규칙 기록이 든 extract_rules 실행 (out/runs 아래의 ID 또는 디렉터리)",
      "multiple": false,
      "name": "rules",
      "positional": false,
@@ -8482,7 +8483,7 @@
   },
   {
    "description": "Stage 03d on the graph run: periods, deeming, 준용, transitional rules, court annotations (input of PA8)",
-   "description_ko": "",
+   "description_ko": "그래프 실행에 대한 03d 단계: 기간, 간주, 준용, 경과 규정, 법원 주석 (PA8의 입력)",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -8622,7 +8623,7 @@
    "resource_class": "cpu",
    "secrets": [],
    "summary": "Stage 03d on the graph run: periods, deeming, 준용, transitional rules, court annotations (input of PA8)",
-   "summary_ko": "",
+   "summary_ko": "그래프 실행에 대한 03d 단계: 기간, 간주, 준용, 경과 규정, 법원 주석 (PA8의 입력)",
    "target": "tool_analysis_survey_legal_checks"
   },
   {
@@ -8688,6 +8689,7 @@
      "free_text": false,
      "free_text_kind": "none",
      "help": "analyses run, for the hub_laws cross-check (id under out/runs or directory)",
+     "help_ko": "hub_laws 교차 확인에 쓸 분석 실행 (out/runs 아래의 ID 또는 디렉터리)",
      "multiple": false,
      "name": "analyses",
      "positional": false,
@@ -8794,7 +8796,7 @@
   },
   {
    "description": "Penalty proportionality on sanction records; provisional, owner must confirm the ratio table (PA5)",
-   "description_ko": "",
+   "description_ko": "벌칙 기록의 비례성. 잠정이며 비율표는 소유자가 확인해야 합니다 (PA5)",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -8855,6 +8857,7 @@
      "free_text": false,
      "free_text_kind": "none",
      "help": "extract_rules run with the rule records (id under out/runs or directory)",
+     "help_ko": "규칙 기록이 든 extract_rules 실행 (out/runs 아래의 ID 또는 디렉터리)",
      "multiple": false,
      "name": "rules",
      "positional": false,
@@ -8956,12 +8959,12 @@
    "resource_class": "cpu",
    "secrets": [],
    "summary": "Penalty proportionality on sanction records; provisional, owner must confirm the ratio table (PA5)",
-   "summary_ko": "",
+   "summary_ko": "벌칙 기록의 비례성. 잠정이며 비율표는 소유자가 확인해야 합니다 (PA5)",
    "target": "tool_analysis_survey_penalty"
   },
   {
    "description": "The same procedure with different periods, by procedure noun, with the outliers (PA8)",
-   "description_ko": "",
+   "description_ko": "같은 절차인데 기간이 다른 경우를 절차 명사별로, 벗어난 값과 함께 (PA8)",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -9022,6 +9025,7 @@
      "free_text": true,
      "free_text_kind": "text",
      "help": "legal-checks run with legal/periods.jsonl (id under out/runs or directory)",
+     "help_ko": "legal/periods.jsonl이 든 legal-checks 실행 (out/runs 아래의 ID 또는 디렉터리)",
      "multiple": false,
      "name": "legal",
      "positional": false,
@@ -9121,12 +9125,12 @@
    "resource_class": "cpu",
    "secrets": [],
    "summary": "The same procedure with different periods, by procedure noun, with the outliers (PA8)",
-   "summary_ko": "",
+   "summary_ko": "같은 절차인데 기간이 다른 경우를 절차 명사별로, 벗어난 값과 함께 (PA8)",
    "target": "tool_analysis_survey_procedure_periods"
   },
   {
    "description": "Plain-statute wording rule hits per law and ministry, from a sourced rule table (PA3)",
-   "description_ko": "",
+   "description_ko": "근거 있는 규칙표로 본 법령과 부처별 쉬운 법령 문체 규칙 적중 수 (PA3)",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -9266,7 +9270,7 @@
    "resource_class": "cpu",
    "secrets": [],
    "summary": "Plain-statute wording rule hits per law and ministry, from a sourced rule table (PA3)",
-   "summary_ko": "",
+   "summary_ko": "근거 있는 규칙표로 본 법령과 부처별 쉬운 법령 문체 규칙 적중 수 (PA3)",
    "target": "tool_analysis_survey_style"
   },
   {

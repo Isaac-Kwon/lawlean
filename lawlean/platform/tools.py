@@ -207,14 +207,27 @@ def build() -> list:
     return out
 
 
-def regenerate() -> dict:
-    """Run the introspection in a fresh interpreter and return the specs (what the snapshot must equal)."""
-    root = Path(__file__).resolve().parents[2]
-    targets = sorted({t.target for t in TOOLS if not t.target.startswith("manual:")})
+def introspection_env() -> tuple[Path, dict]:
+    """(repo root, environment) of the introspection process: the checkout and, when there is one, lawlean-ml."""
     import os
+    root = Path(__file__).resolve().parents[2]
     env_path = os.environ.get("LAWLEAN_ML_PATH") or next(
         (str(p / "lawlean-ml") for p in root.parents if (p / "lawlean-ml" / "lawlean_ml").is_dir()), "")
-    env = {**os.environ, "PYTHONUTF8": "1", "PYTHONPATH": os.pathsep.join(filter(None, [str(root), env_path]))}
+    return root, {**os.environ, "PYTHONUTF8": "1", "PYTHONPATH": os.pathsep.join(filter(None, [str(root), env_path]))}
+
+
+def ml_importable() -> bool:
+    """Whether lawlean_ml is a real package for the introspection process (a bare directory does not count)."""
+    root, env = introspection_env()
+    r = subprocess.run([sys.executable, "-c", "import importlib.util as u; s = u.find_spec('lawlean_ml'); "
+                        "print(bool(s and s.origin))"], capture_output=True, text=True, env=env, cwd=root)
+    return r.stdout.strip() == "True"
+
+
+def regenerate() -> dict:
+    """Run the introspection in a fresh interpreter and return the specs (what the snapshot must equal)."""
+    root, env = introspection_env()
+    targets = sorted({t.target for t in TOOLS if not t.target.startswith("manual:")})
     r = subprocess.run([sys.executable, "-m", "lawlean.cli.introspect", *[
         str(root / t) if t.startswith("scripts/") else t for t in targets]], capture_output=True, text=True,
         encoding="utf-8", env=env, cwd=root)
