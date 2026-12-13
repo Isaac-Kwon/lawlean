@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Command line of the exporter.
 
     python -m lawlean.export --run <run dir | run_id> [--run …] --to <lawlean-data> [--law L011357 …] [--lean-to <lawlean-lean>]

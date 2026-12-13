@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Regression tests for reference-extraction defects found by scripts/verify_refs.py (review of statute text)."""
 import sys
 from pathlib import Path

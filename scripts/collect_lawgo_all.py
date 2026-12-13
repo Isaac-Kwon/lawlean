@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Collect everything the law.go.kr Open API offers (except case law) as raw responses, with a live dashboard.
 
   python scripts/collect_lawgo_all.py --probe          # one request per service: layout and refusals

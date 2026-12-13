@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Tiny Lean 4 syntax highlighter (no dependencies). For reading only, not a real parser.
 'use strict';
 (function () {

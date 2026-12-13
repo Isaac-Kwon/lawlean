@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Release bundle from a tiny hand-made catalog."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Legal
 
 /-! False claim: the substituted condition alone gives the borrowed norm's condition, whatever the scope. -/

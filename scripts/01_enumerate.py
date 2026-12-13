@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Stage 1: enumerate statutes and their units (article / paragraph / item / sub-item).
 
 Input: path to the legalize-kr repository (the directory containing kr/).

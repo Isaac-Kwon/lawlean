@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Statute text of the units a sym document cites (units.jsonl of 01_enumerate, pinned corpus)."""
 from __future__ import annotations
 

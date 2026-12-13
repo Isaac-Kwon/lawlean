@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Live terminal dashboard for the LLM scripts (13, 04, 14): overall progress bar, ETA, accept rate, one row per
 endpoint (state, in flight, done, ok/fail, req/min, tok/s, daily use, last error) and a log pane that takes
 everything the script prints (pool cooldowns, Ctrl-C notices, warnings) instead of letting it scroll.

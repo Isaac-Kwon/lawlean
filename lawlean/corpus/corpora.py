@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Adapters for the sibling repositories (admrule-kr, ordinance-kr, precedent-kr): each turns one file into (docinfo, parsed).
 
 [한국어]

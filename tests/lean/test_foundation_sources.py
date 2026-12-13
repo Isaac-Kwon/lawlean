@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Every `Source` literal in the hand-written Lean foundation matches the pinned corpus text.
 
 A `Source` is written ⟨"L001444.A12.P3", "체포ㆍ구속…"⟩ (Lawlean.Foundation.Basic). This test parses the statute

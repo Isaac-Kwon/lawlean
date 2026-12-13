@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Loading of an adopted graph run for the reader stages (RE1, RE3).
 
 Reads laws.jsonl, units.jsonl, edges.jsonl and the two law.go.kr edge files of one graph run. Nothing is parsed

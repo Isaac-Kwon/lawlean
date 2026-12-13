@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The list of citations that ends right before a verb phrase ("제3조, 제5조 또는 제7조를 위반")."""
 from __future__ import annotations
 

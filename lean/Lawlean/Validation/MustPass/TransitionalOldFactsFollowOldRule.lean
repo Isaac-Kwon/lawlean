@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Legal
 
 /-! 부칙 경과규정: facts that the old rule still governs get the old condition and act. -/

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """PA4: in-law abbreviation and definition consistency.
 
 Definitions are found with the graph's own patterns (`lawlean.graph.refs.iter_definitions`): `(이하 "X"라 한다)`

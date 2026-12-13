@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Concept closure: every concept linked to one item (term, article, actor, act), transitively.
 
 Builds a typed graph from the reference graph (--out: 02 output), the base vocabulary (vocab/) and a sym run

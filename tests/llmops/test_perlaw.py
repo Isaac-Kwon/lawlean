@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """13_sym_run --per-law and --dump-requests on a tiny synthetic pipeline output. No network, no key."""
 import json
 import os

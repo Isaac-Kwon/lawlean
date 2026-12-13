@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Extract by rule what needs no model: sanction records, admin-rule delegation edges, 준용 records, fixed
 wordings, and rule-filled copies of model answers measured with the coverage gate. No LLM, no network. Every
 record says it was made by rule; findings are review candidates, not errors.

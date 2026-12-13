@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """PA1: network structure of the law graph and the article graph (plain Python, seeded, deterministic).
 
 Law graph: node = law (laws.jsonl uid); edge A -> B means "A depends on B" and is one of

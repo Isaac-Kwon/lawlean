@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Legal
 
 /-! False claim: a narrower scope settles the conflict by 특별법 우선 even when the tiers differ. -/

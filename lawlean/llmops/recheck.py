@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """13_sym_run --recheck: re-validate the last answer of every article that ended failed, in parallel by law group.
 
 A law group's lexicon grows only within the group, so groups are independent: each one is validated in plan

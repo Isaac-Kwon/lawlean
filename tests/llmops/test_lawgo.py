@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """law.go.kr client and graph comparison against constructed responses. No network, no key."""
 import json
 import sys

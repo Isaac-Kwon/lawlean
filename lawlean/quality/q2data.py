@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Loading shared by the Q2 analyses: the recovered sym run and the stage 01–02 outputs it was built from.
 Both are read-only."""
 from __future__ import annotations

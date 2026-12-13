@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Run library: manifests, hashes, status, locks and current pointers (docs/contracts/run.md)."""
 from __future__ import annotations
 

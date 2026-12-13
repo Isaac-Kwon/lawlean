@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Hand labels of broken references (G7.1): shape, and the regression check against a graph run."""
 import json
 import os

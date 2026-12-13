@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Check relative links (files and heading anchors) in the repository's Markdown files.
 
   python scripts/dev/linkcheck.py                 # tracked and new .md files, website/ excluded

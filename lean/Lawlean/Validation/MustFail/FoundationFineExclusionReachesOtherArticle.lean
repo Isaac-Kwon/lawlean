@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Foundation.Scope
 
 /-! False claim: the 제36조제8항제6호 exclusion also keeps a norm of 제5조 from applying to a fine matter.

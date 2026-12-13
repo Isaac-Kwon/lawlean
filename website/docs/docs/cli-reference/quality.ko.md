@@ -10,6 +10,7 @@ Checks of answers and references.
 | [`grounding`](#quality-grounding) | Check that every predicate of a sym answer is grounded in the source text |
 | [`linkcheck`](#quality-linkcheck) | Check relative links and heading anchors in Markdown files |
 | [`rule-checks`](#quality-rule-checks) | Rule checks without IR (citation wording, sanction to deleted article, R3 deeming) |
+| [`spdx`](#quality-spdx) | Check or add the SPDX licence header of every tracked source file |
 | [`verify-refs`](#quality-verify-refs) | Check the graph's article references (review candidates) |
 
 ### `quality check` { #quality-check }
@@ -140,6 +141,25 @@ lawlean-cli quality rule-checks --job
 | `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` | `string` |  |  | `presets`에서 | Start from this saved parameter set. |
 | `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the stage on the daemon instead of running it here. |
+
+### `quality spdx` { #quality-spdx }
+
+Check or add the SPDX licence header of every tracked source file
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+**예시**
+
+```bash
+lawlean-cli quality spdx
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--check` | `boolean` | `false` |  | 켜고 끄는 스위치 | report files without the header; exit 1 if any |
+| `--write` | `boolean` | `false` |  | 켜고 끄는 스위치 | add the header to files that lack it |
+| `--list-excluded` | `boolean` | `false` |  | 켜고 끄는 스위치 | also print skipped files with the reason |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
 
 ### `quality verify-refs` { #quality-verify-refs }
 

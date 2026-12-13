@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Compare two stage-02 graph runs (review candidates, not errors).
 
   python scripts/compare_graphs.py --old <graph run> --new <graph run> [--out <workspace>/out/runs] [--to DIR]

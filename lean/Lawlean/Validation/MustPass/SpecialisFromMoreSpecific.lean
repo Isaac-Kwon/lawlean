@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Legal
 
 /-! 특별법 우선: same tier and a narrower scope make `.specialis` the right resolution. -/

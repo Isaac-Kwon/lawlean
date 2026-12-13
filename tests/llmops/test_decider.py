@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Decider questions against a fake transport. No network, no key."""
 import json
 import sys

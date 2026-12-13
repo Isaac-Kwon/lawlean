@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """What collect_lawgo_all.py collects from the law.go.kr Open API (guide: open.law.go.kr/LSO/openApi/guideList.do).
 
 Field and parameter names follow the public guide pages and were checked against a --probe of every target

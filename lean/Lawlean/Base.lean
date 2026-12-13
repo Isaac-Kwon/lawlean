@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Base.Refine
 import Lawlean.Base.Common
 import Lawlean.Base.Constitution

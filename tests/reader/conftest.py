@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """A tiny graph run (three laws) laid out like a real one, inside a workspace with data/legalize-kr."""
 import json
 import sys

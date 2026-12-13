@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The lawmap stage: one lawmap.json (lawlean.lawmap/v1) from a graph run, with analyses and finding runs."""
 from __future__ import annotations
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """PLAN Q3.1: link administrative rules (admrule-kr) to the statute provisions named as their legal basis.
 
 Input: admrule-kr (read-only, pinned) and a full stage-01 output (laws.jsonl, units.jsonl) of the statutes.

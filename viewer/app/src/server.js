@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Web server mode: same API and UI in a plain browser, no Electron.
 //   node src/server.js --db out/viewer.sqlite [--port 8765] [--host 127.0.0.1]
 // Binds to 127.0.0.1 by default. Read-only.

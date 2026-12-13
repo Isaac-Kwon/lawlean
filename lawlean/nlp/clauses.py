@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Kiwi-based clause split and particle-based role candidates for statute sentences (PLAN Q1.2).
 
 analyze(text) → one dict per clause:

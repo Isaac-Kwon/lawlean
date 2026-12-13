@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Check the graph's article references (review candidates, not errors).
 
   python scripts/verify_refs.py --graph <graph run> [--cache <data>/collection/lawgo-api] [--network RUN]

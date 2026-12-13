@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Q6.1 driver: the coverage gate (coverage.py) over the answers of a sym run, one row per answer and per article.
 
 Reads  <sym run>/answers.jsonl (one JSON line per try; rows with "part" were accepted, rows with "recovered" were

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """One job: execute a prepared run. Started by the daemon as ``python -m lawlean.daemon.worker <run_id>``."""
 from __future__ import annotations
 

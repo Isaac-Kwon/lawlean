@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """How the export points at statute text without carrying it (export.md §5): unit hashes and citation spans."""
 from __future__ import annotations
 

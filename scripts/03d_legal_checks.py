@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Stage 3d: structures specific to statutes, extracted and checked by rules (no LLM). Output: out/legal/
   mutatis.jsonl (준용 + substitutions), deeming.jsonl (간주 vs 추정), transitional.jsonl (부칙 경과규정),
   periods.jsonl (기간; deadline() computes end dates), cc_decisions.jsonl (위헌·헌법불합치),

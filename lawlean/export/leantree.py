@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The separate Lean tree (export.md §1, "Two trees"): its export.json, and splitting a single tree into two."""
 from __future__ import annotations
 

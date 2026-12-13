@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """RE1: the article reading bundle.
 
 One bundle per article, five parts, each statement pointing to its source unit:

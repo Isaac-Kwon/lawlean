@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Per-law batching (13_sym_run --per-law): plan order, definition articles, law glossary.
 
 Plan order: the laws keep their first-appearance order, each law's articles are contiguous and its definition

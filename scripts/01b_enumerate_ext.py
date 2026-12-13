@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Stage 1b: enumerate the sibling repositories: administrative rules (admrule-kr),
 local ordinances (ordinance-kr), precedents (precedent-kr).
 

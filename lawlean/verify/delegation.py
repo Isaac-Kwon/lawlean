@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Delegation edges of the 02 graph: confirmed by law.go.kr or not, those without a target law, the API's
 delegations the graph lacks, and delegation wording in the text with no edge. All are review candidates.
 

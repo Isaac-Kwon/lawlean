@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Split statute sentences that carry several predicates into one clause per predicate, and slot each clause.
 
 Isaac (2026-12-10): breaking a sentence with several predicates is the most important step before Lean.

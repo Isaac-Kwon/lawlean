@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Examples.PIPA_A15_Reading
 
 /-! Under the named reading `A15.reading.cumulative`, a use under 개인정보 보호법 제15조제3항 is ruled out when the

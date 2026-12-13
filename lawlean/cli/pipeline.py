@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """``lawlean-cli pipeline rules|llm``: the stage sequences that scripts/run_rules.sh and run_llm_all.sh ran.
 
 Each step is an ordinary stage run (with a manifest); its inputs are the current runs of the stages before it.

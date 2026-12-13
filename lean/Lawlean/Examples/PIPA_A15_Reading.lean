@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 -- law: 개인정보 보호법 (L011357, MST 289415) 제15조 · 개인정보 보호법 시행령 (L011468, MST 291731) 제14조의2
 -- corpus: legalize-kr @ 430ea6e8 (pinned 2026-12-09)
 import Lawlean.Examples.SymPIPA

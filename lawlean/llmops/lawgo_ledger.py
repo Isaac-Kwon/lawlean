@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The item ledger of the law.go.kr collection: for every item a target was asked for, what became of it.
 
 One plain-text file per target, `<collection>/_ledger/<target>.jsonl`, one JSON row per item, sorted by item, so a

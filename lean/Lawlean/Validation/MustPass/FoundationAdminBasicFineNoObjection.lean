@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Foundation.Scope
 
 /-! 행정기본법 제36조제8항제6호: a fine matter (과태료 부과 및 징수) is outside the norms of 제36조 (이의신청). -/

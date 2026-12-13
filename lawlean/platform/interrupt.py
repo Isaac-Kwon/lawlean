@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Ctrl-C for the multithreaded LLM scripts: 1st press = no new requests, wait for in-flight ones;
 2nd = stop waiting and write the report now; 3rd = exit at once (even mid-report).
 Ctrl-C 1번: 새 요청 안 함·진행 중인 요청 마저 / 2번: 기다리지 않고 바로 보고서 / 3번: 즉시 종료.

@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Constitution.Rights
 
 /-! False claim: a statute licensing assemblies is allowed when it is necessary for public order and does not

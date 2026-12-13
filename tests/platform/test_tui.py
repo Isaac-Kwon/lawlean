@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The TUI against a real daemon (headless Textual)."""
 import asyncio
 import datetime as dt

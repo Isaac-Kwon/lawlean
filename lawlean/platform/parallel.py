@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Ordered process-pool map for the slow per-item corpus loops (wave 13).
 
     for result in parallel.pmap(fn, items, workers, initializer=_init, initargs=(state,), desc="...", unit="..."):

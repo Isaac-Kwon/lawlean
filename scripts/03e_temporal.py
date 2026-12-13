@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Stage 3e: time axis over the version chain (legalize-kr git history). Output: out/temporal/
   drift     references broken by a later amendment: which amendment removed the target, and whether the
             citing law was amended afterwards (drift.csv, drift_summary.md)

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Provenance, lineage and rule-made records of the export (export.md §8)."""
 from __future__ import annotations
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Compare sym runs (e.g. qwen vs Claude Haiku on the gold set) on equal terms: every run's answers are
 re-validated with the *current* validator/autofix (13_sym_run.py --recheck on a copy, no LLM), then one table:
 acceptance, tries, gold agreement (norm kind, skip kind, tgt_class, obj_class), tgt/obj fill, requests,

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Decision table of the Lean model of 민법 minors' acts and the right of rescission (L7.1).
 
   python scripts/civil_minor_table.py [--out <workspace>/out/runs] [--to DIR] [--no-tui]

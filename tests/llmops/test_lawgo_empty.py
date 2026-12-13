@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Laws the API has nothing for: a "일치하는 … 없습니다" answer is a result, {} is a miss that must not stop the
 run, and what failed last time is asked last. Hand-made responses, no network."""
 import json

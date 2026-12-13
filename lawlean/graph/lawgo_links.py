@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """law.go.kr's own delegation links, read from the cached answers of the collector (never the network), for stage 02.
 
 The collector may still be writing into the cache, so a run first takes a snapshot: the files of the targets used

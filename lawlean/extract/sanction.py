@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Sanction records: per penalty sentence, or per item under a penalty list head: breached provisions, sanction
 sorts, amounts and prison terms, and the condition text."""
 from __future__ import annotations
