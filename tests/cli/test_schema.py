@@ -1,0 +1,126 @@
+"""The command schema: complete, documented, deterministic, and every option can be chosen."""
+import json
+import re
+
+import pytest
+from jsonschema import Draft202012Validator
+
+from lawlean.cli import groups, inventory, providers, schema
+from lawlean.cli.main import build_parser, main
+from lawlean.platform import config, executor, stages, tools
+
+HANGUL = re.compile("[\u3131-\u318e\uac00-\ud7a3]")
+
+DOC_SCHEMA = {
+    "type": "object", "required": ["schema", "groups", "providers", "commands"],
+    "properties": {"schema": {"const": schema.SCHEMA}, "commands": {"type": "array", "items": {
+        "type": "object", "required": ["id", "group", "name", "kind", "summary", "description", "examples", "options"],
+        "properties": {"kind": {"enum": ["stage", "tool", "native"]}, "summary": {"type": "string", "minLength": 8},
+                       "options": {"type": "array", "items": {"type": "object", "required": [
+                           "name", "flags", "aliases", "type", "required", "default", "help", "provider",
+                           "provider_where", "free_text"], "properties": {
+                           "type": {"enum": ["string", "integer", "number", "boolean", "path"]},
+                           "help": {"type": "string", "minLength": 8}}}}}}}},
+}
+
+
+def test_document_validates_and_every_option_has_help():
+    doc = schema.document()
+    Draft202012Validator(DOC_SCHEMA).validate(doc)
+    for c in doc["commands"]:
+        assert c["summary"] and c["description"] and c["examples"], c["id"]
+        for o in c["options"]:
+            assert o["help"].strip(), (c["id"], o["name"])
+            assert not HANGUL.search(o["help"]), (c["id"], o["name"], "English help holds Korean text; use help_ko")
+            if "help_ko" in o:
+                assert not re.search("남습니다|붙습니다", o["help_ko"])
+
+
+def test_every_option_is_chosen_by_a_provider_or_declared_free_text():
+    for c in schema.commands():
+        for o in c.options:
+            assert o.provider or o.free_text, (c.id, o.name)
+            assert not (o.provider and o.free_text), (c.id, o.name)
+            if o.provider and o.provider not in ("enum",):
+                assert o.provider in providers.PROVIDERS, (c.id, o.name, o.provider)
+            if o.provider == "enum":
+                assert o.choices, (c.id, o.name)
+            assert o.provider_where, (c.id, o.name)
+
+
+def test_document_is_deterministic_and_has_no_live_values(ws):
+    a = json.dumps(schema.document(), sort_keys=True, ensure_ascii=False)
+    schema._built = None
+    b = json.dumps(schema.document(), sort_keys=True, ensure_ascii=False)
+    assert a == b
+    for needle in ("C:\\", "C:/", "/Users/", "/home/", "localhost", "127.0.0.1", "msgbatch_", "sk-ant"):
+        assert needle not in a, needle
+    assert not re.search(r"\b\d{8}-\d{6}-", a), "a run id in the schema"
+
+
+def test_schema_json_command(capsys):
+    assert main(["schema", "--json"]) == 0
+    doc = json.loads(capsys.readouterr().out)
+    assert doc["schema"] == schema.SCHEMA and len(doc["commands"]) >= 80
+
+
+def test_unique_ids_and_known_targets():
+    ids = [c.id for c in schema.commands()]
+    assert len(ids) == len(set(ids))
+    for c in schema.commands():
+        if c.kind != "native":
+            assert c.target in stages.BY_ID, c.id
+        assert c.group in schema.GROUPS
+
+
+def test_tool_specs_snapshot_is_current():
+    """The snapshot of the scripts' own argparse definitions must equal a fresh read (regenerate with
+    ``python -m lawlean.platform.tools --regen``)."""
+    assert tools.regenerate() == tools.load_specs()
+
+
+@pytest.mark.parametrize("cmd", schema.commands(), ids=lambda c: c.id)
+def test_help_and_choices_for_every_command(cmd, ws, capsys):
+    with pytest.raises(SystemExit) as e:
+        main([cmd.group, cmd.name, "--help"])
+    assert e.value.code == 0
+    out = capsys.readouterr().out
+    assert cmd.summary.split()[0] in out
+    for o in cmd.options:
+        assert main(["choices", cmd.group, cmd.name, o.name]) == 0, (cmd.id, o.name)
+        capsys.readouterr()
+        res = groups.resolve_choices(config.load(), cmd.group, cmd.name, o.name)
+        assert res["provider"] == o.provider
+        if o.provider == "enum":
+            assert [i["value"] for i in res["items"]] == [str(x) for x in o.choices]
+        if o.free_text:
+            assert res["items"] == []
+
+
+def test_inventory_has_nothing_missing():
+    t = inventory.totals()
+    assert t["missing"] == 0 and t["covered"] >= 100
+    commands = {c.id for c in schema.commands()}
+    for r in inventory.rows():
+        if r["status"] == "covered":
+            assert r["command"].split(" ")[0] in commands, r
+
+
+def test_old_stage_commands_still_parse():
+    ap = build_parser()
+    a = ap.parse_args(["run", "01_enumerate", "--law", "L1", "--set", "only=x"])
+    assert a.stage == "01_enumerate"
+    a = ap.parse_args(["jobs", "submit", "13_sym_run", "--yes", "--law", "L1"])
+    assert a.yes
+    assert ap.parse_args(["stages", "ls"]).sub == "ls"
+
+
+def test_inventory_lists_every_script_and_entry_point_of_the_checkout():
+    root = config.repo_root()
+    listed = {r["source"] for r in inventory.rows()}
+    files = [p.relative_to(root).as_posix() for pat in ("scripts/*.py", "scripts/*.sh", "scripts/dev/*.py",
+                                                       "scripts/dev/*.ps1", "scripts/dev/*.sh") for p in root.glob(pat)]
+    mains = [p.relative_to(root).as_posix() for p in (root / "lawlean").rglob("*.py")
+             if "if __name__ == \"__main__\"" in p.read_text(encoding="utf-8")]
+    for f in files + mains:
+        assert f in listed or f.replace("/__main__.py", ".py") in listed, f"{f} is not in the inventory"

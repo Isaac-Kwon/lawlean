@@ -1,0 +1,213 @@
+"""Tool stages: every script or module that is not a pipeline stage, made runnable like one.
+
+Each entry of ``TOOLS`` becomes a ``Stage`` (kind ``tool``), so the command runs inline (``lawlean-cli run``), as a
+daemon job, from the TUI and from the GUI, and leaves a run directory with a manifest. The options come from
+``lawlean/cli/tool_specs.json``, a snapshot of each script's own argparse definition made by
+``python -m lawlean.platform.tools --regen`` (a test regenerates it and compares).
+
+``out_flag`` names the option that is the script's result directory. It is not offered to the user: the run
+directory provides it, and the files end up in ``<run>/tool/``. Every other path option is passed as given.
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+
+SPECS_FILE = Path(__file__).resolve().parents[1] / "cli" / "tool_specs.json"
+
+
+@dataclass(frozen=True)
+class Tool:
+    group: str
+    name: str
+    target: str                       # scripts/<file>.py | module:<dotted> | call:<module>:<parser function>
+    summary: str
+    sub: str | None = None            # sub-command of the target
+    out_flag: str | None = None       # option (dest) that receives the run directory
+    resource_class: str = "cpu"
+    secrets: tuple[str, ...] = ()
+    description: str = ""
+    examples: tuple[str, ...] = ()
+    run_as: str | None = None         # module to start instead of the target (call: targets)
+    corpora: tuple[str, ...] = ()     # corpora the tool reads by itself: their pins are checked before it runs
+
+    @property
+    def id(self) -> str:
+        return f"tool_{self.group}_{self.name}".replace("-", "_")
+
+
+def T(group, name, target, summary, **kw) -> Tool:
+    return Tool(group, name, target, summary, **kw)
+
+
+TOOLS: list[Tool] = [
+    # --- collection
+    T("collection", "lawgo-api", "module:lawlean.llmops.lawgo",
+      "law.go.kr Open API: collect, build the network, reconcile, fetch one answer, compare (all modes)",
+      resource_class="io", secrets=("LAWGO_OC",), run_as="lawlean.llmops.lawgo",
+      description="The whole command line of the law.go.kr collector. The stages lawgo_collect, lawgo_build and "
+                  "lawgo_reconcile cover the usual runs with a run manifest each; use this when you need "
+                  "fetch or compare, or an option the stages do not offer."),
+    # --- graph
+    T("graph", "compare-graphs", "scripts/compare_graphs.py", "Compare two graph runs and list what changed",
+      out_flag="to"),
+    T("graph", "lawmap-domain-table", "scripts/lawmap.py", "Make or check the ministry-to-domain table of the law map", sub="domain-table"),
+    T("graph", "visualize-ego", "scripts/07_visualize.py", "HTML view of the neighbourhood of one unit",
+      sub="ego", out_flag="out"),
+    T("graph", "visualize-laws", "scripts/07_visualize.py", "HTML view of the law-to-law graph", sub="laws",
+      out_flag="out"),
+    T("graph", "visualize-dashboard", "scripts/07_visualize.py", "HTML dashboard of the graph statistics",
+      sub="dashboard", out_flag="out"),
+    # --- analysis
+    T("analysis", "base-vocab-build", "scripts/12_base_vocab.py", "Build the base vocabulary files", sub="build"),
+    T("analysis", "clauses", "scripts/q1_clauses.py", "Clause split and particle role candidates (Q1.2)"),
+    T("analysis", "law-dates", "scripts/q1_law_dates.py", "Date table of the pinned snapshot and date-based queries (Q1.1)"),
+    T("analysis", "verbs", "scripts/q1_verbs.py", "Legal verb lexicon candidates (Q1.3)"),
+    T("analysis", "sym-analyze", "scripts/q2_analyze.py", "Word, citation, closure and grounding analyses of a recovered sym run (Q2)"),
+    T("analysis", "adr-measure", "scripts/q3_adr_measure.py", "Measurements quoted in the architecture decision records (Q3.2)"),
+    T("analysis", "gosi-link", "scripts/q3_gosi_link.py", "Link administrative rules to the statute provisions that delegate to them (Q3.1)"),
+    T("analysis", "q5-compare", "scripts/q5_compare.py", "Compare sym answers across the corpus (Q5)"),
+    T("analysis", "q5-corpus", "scripts/q5_corpus.py", "Corpus measurements for Q5"),
+    T("analysis", "quantities", "scripts/quantities.py", "Numbers in sym answers as typed values (N1.1)"),
+    T("analysis", "extract-rules", "scripts/extract_rules.py", "Extract by rule what needs no model: sanctions, delegations, comparisons", out_flag="to"),
+    T("analysis", "foundation-measure", "scripts/foundation_measure.py", "Measure how sym answers name their predicates (ADR 0004)"),
+    T("analysis", "prefilter", "scripts/t0_prefilter.py", "Rule routes over the pinned corpora (T0 prefilter)",
+      corpora=("legalize-kr", "admrule-kr", "ordinance-kr")),
+    # --- llm
+    T("llm", "bench-llm", "scripts/bench_llm.py", "Throughput and accuracy of a model server by concurrency and thinking mode",
+      resource_class="llm"),
+    T("llm", "bench-diag", "scripts/bench_diag.py", "Explain low per-slot axis scores of one bench raw file"),
+    T("llm", "sym-trial", "scripts/sym_trial.py", "Trial: can a local model write the symbolic IR for a few articles",
+      resource_class="llm"),
+    T("llm", "ladder", "module:lawlean.llmops.ladder", "Ladder runner: small local sample, then Haiku sync, then batch",
+      resource_class="llm", run_as="lawlean.llmops.ladder"),
+    T("llm", "decider", "module:lawlean.llmops.decider", "Quick choice questions to a decision model",
+      resource_class="llm", run_as="lawlean.llmops.decider"),
+    T("llm", "batch-list", "scripts/batch_recover.py", "List Anthropic batches known from the local record", sub="list"),
+    T("llm", "batch-fetch-all", "scripts/batch_recover.py", "Download the results of every recorded batch", sub="fetch-all",
+      resource_class="io"),
+    T("llm", "batch-plan", "scripts/batch_recover.py", "Plan how batch results map back to articles", sub="plan"),
+    # --- quality
+    T("quality", "verify-refs", "scripts/verify_refs.py", "Check the graph's article references (review candidates)", out_flag="to"),
+    T("quality", "grounding", "module:lawlean.quality.grounding", "Check that every predicate of a sym answer is grounded in the source text",
+      run_as="lawlean.quality.grounding"),
+    T("quality", "check-pins", "scripts/dev/check_pins.py", "Check that every corpus is at its pinned commit"),
+    T("quality", "linkcheck", "scripts/dev/linkcheck.py", "Check relative links and heading anchors in Markdown files"),
+    # --- lean
+    T("lean", "check", "scripts/05_lean_check.py", "Collect Lean drafts and compile them", resource_class="lean"),
+    T("lean", "validate", "scripts/dev/validate_lean.py", "Run the Lean validation suite", resource_class="lean"),
+    T("lean", "gold-to-lean", "scripts/gold_to_lean.py", "Deterministic IR to Lean mapping (no model)"),
+    T("lean", "pipa-build", "scripts/pipa_build.py", "Build the PIPA formalisation from its hand-written IR"),
+    T("lean", "sym-lean-batch", "scripts/dev/sym_lean_batch.py", "Accepted sym answers to Lean per law group, compiled", resource_class="lean"),
+    T("lean", "emit", "module:lawlean.leangen.emit", "Two Lean versions of one symbol group from a sym document", run_as="lawlean.leangen.emit"),
+    T("lean", "mutants", "module:lawlean.leangen.mutants", "Mutate a sym document and check that Lean rejects the mutants",
+      resource_class="lean", run_as="lawlean.leangen.mutants"),
+    T("lean", "backtranslate", "module:lawlean.leangen.backtranslate", "Lean back to plain Korean by templates",
+      run_as="lawlean.leangen.backtranslate"),
+    # --- export
+    T("export", "data", "call:lawlean.export.cli:parser", "Export runs to a lawlean-data tree", run_as="lawlean.export"),
+    T("export", "release", "module:lawlean.export.release", "Build the analysis dataset release (Parquet and CSV tables)",
+      run_as="lawlean.export.release"),
+    T("export", "split", "scripts/split_export.py", "Split one export tree into a data tree and a Lean tree"),
+    T("export", "precedent", "manual:precedent_export", "Write the viewer's precedent data", run_as="lawlean.precedent.export"),
+    # --- ml (lawlean-ml, optional)
+    *[T("ml", n, "module:lawlean_ml", s, sub=n, run_as="lawlean_ml") for n, s in (
+        ("triage", "Gate and split a recovered run into training examples (summary only)"),
+        ("build", "Write the training dataset from a recovered run"),
+        ("gate", "Coverage gate v2 and defect checks over a recovery run"),
+        ("groups", "Triage groups A, B and C from a gate run"),
+        ("goldv2", "Gold v2 selection, drafting requests and review sheet"),
+        ("score", "Evaluation harness: score one predictions file"),
+        ("baselines", "Score the stored gold baselines of lawlean"),
+        ("leaderboard", "Rebuild the leaderboard from scored runs"),
+        ("eval", "Compare predictions with a reference file"))],
+]
+
+MANUAL_SPECS = {
+    "manual:precedent_export": {"description": "Write the viewer's precedent data", "subcommands": {}, "options": [
+        {"name": "to", "flags": [], "dest": "to", "type": "path", "multiple": False, "positional": True,
+         "required": True, "default": None, "choices": None, "metavar": "to",
+         "help": "JSON file to write (the viewer's src/precedents/data.json)"}]},
+}
+
+
+def load_specs() -> dict:
+    return json.loads(SPECS_FILE.read_text(encoding="utf-8"))
+
+
+def spec_for(tool: Tool, specs: dict | None = None) -> dict:
+    node = (specs or load_specs())[tool.target]
+    if tool.sub:
+        node = node["subcommands"][tool.sub]
+    return node
+
+
+def tool_options(tool: Tool, specs: dict | None = None) -> list[dict]:
+    """Options of the tool as the user sees them (the result directory option is left out)."""
+    return [o for o in spec_for(tool, specs)["options"] if o["dest"] != tool.out_flag]
+
+
+def _json_type(o: dict) -> dict:
+    base = {"int": {"type": "integer"}, "float": {"type": "number"}, "bool": {"type": "boolean"}}.get(o["type"], {"type": "string"})
+    if o.get("choices"):
+        base = {"enum": list(o["choices"])}
+    return {"type": "array", "items": base} if o["multiple"] else base
+
+
+def build() -> list:
+    from .stages import Stage, Out
+    specs = load_specs()
+    out = []
+    for t in TOOLS:
+        opts = tool_options(t, specs)
+        args: list[str] = [t.sub] if t.sub else []
+        params, required = {}, []
+        for o in sorted(opts, key=lambda o: not o["positional"]):
+            d = o["dest"]
+            params[d] = _json_type(o)
+            if o["required"]:
+                required.append(d)
+            if o["positional"]:
+                args.append("{param:%s}" % d)
+            elif o["type"] == "bool":
+                args.append("{bool:%s:%s}" % (d, o["flags"][-1]))
+            else:
+                args += [o["flags"][-1], "{param:%s}" % d]
+        if t.out_flag:
+            flag = next(o["flags"][-1] for o in spec_for(t, specs)["options"] if o["dest"] == t.out_flag)
+            args += [flag, "{work_dir}/tool"]
+        script = t.target[len("scripts/"):] if t.target.startswith("scripts/") else ""
+        out.append(Stage(t.id, t.summary, script, args, outputs=[Out("tool_output", optional=True)], params=params,
+                         required_params=tuple(required), resource_class=t.resource_class, secrets=t.secrets,
+                         kind="tool", module=t.run_as, corpora=t.corpora))
+    return out
+
+
+def regenerate() -> dict:
+    """Run the introspection in a fresh interpreter and return the specs (what the snapshot must equal)."""
+    root = Path(__file__).resolve().parents[2]
+    targets = sorted({t.target for t in TOOLS if not t.target.startswith("manual:")})
+    import os
+    env_path = os.environ.get("LAWLEAN_ML_PATH") or next(
+        (str(p / "lawlean-ml") for p in root.parents if (p / "lawlean-ml" / "lawlean_ml").is_dir()), "")
+    env = {**os.environ, "PYTHONUTF8": "1", "PYTHONPATH": os.pathsep.join(filter(None, [str(root), env_path]))}
+    r = subprocess.run([sys.executable, "-m", "lawlean.cli.introspect", *[
+        str(root / t) if t.startswith("scripts/") else t for t in targets]], capture_output=True, text=True,
+        encoding="utf-8", env=env, cwd=root)
+    got = json.loads(r.stdout)
+    specs = {}
+    for t in targets:
+        specs[t] = got[str(root / t) if t.startswith("scripts/") else t]
+    specs.update(MANUAL_SPECS)
+    return specs
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--regen"]:
+        SPECS_FILE.write_text(json.dumps(regenerate(), ensure_ascii=False, indent=1, sort_keys=True) + "\n",
+                              encoding="utf-8", newline="\n")
+        print(f"wrote {SPECS_FILE}")

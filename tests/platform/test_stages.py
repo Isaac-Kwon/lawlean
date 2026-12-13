@@ -47,7 +47,7 @@ def test_registry_entries_follow_the_stage_contract():
     assert len(ids) == len(set(ids))
     for s in stages.STAGES:
         Draft202012Validator(schema).validate(s.spec())
-        assert (config.repo_root() / "scripts" / s.script).is_file(), s.script
+        assert s.module or (config.repo_root() / "scripts" / s.script).is_file(), s.script
         for i in s.inputs:
             assert i.from_stage in stages.BY_ID, (s.id, i)
             assert i.artifact in stages.ART, (s.id, i)

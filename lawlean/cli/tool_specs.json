@@ -1,0 +1,5861 @@
+{
+ "call:lawlean.export.cli:parser": {
+  "description": "Command line of the exporter.",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "run",
+    "flags": [
+     "--run"
+    ],
+    "help": "input run (repeatable; later ones win)",
+    "metavar": null,
+    "multiple": true,
+    "name": "run",
+    "positional": false,
+    "required": true,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "to",
+    "flags": [
+     "--to"
+    ],
+    "help": "export tree (lawlean-data checkout)",
+    "metavar": null,
+    "multiple": false,
+    "name": "to",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "lean_to",
+    "flags": [
+     "--lean-to"
+    ],
+    "help": "write the Lean files to their own tree (lawlean-lean checkout)",
+    "metavar": null,
+    "multiple": false,
+    "name": "lean_to",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "law",
+    "flags": [
+     "--law"
+    ],
+    "help": "law uid (repeatable, or comma separated)",
+    "metavar": null,
+    "multiple": true,
+    "name": "law",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "out_root",
+    "flags": [
+     "--out-root"
+    ],
+    "help": "where run_ids are looked up",
+    "metavar": null,
+    "multiple": false,
+    "name": "out_root",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "sym_units",
+    "flags": [
+     "--sym-units"
+    ],
+    "help": "units.jsonl the sym run was made from; articles whose text hash differs are left out",
+    "metavar": null,
+    "multiple": false,
+    "name": "sym_units",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   }
+  ],
+  "subcommands": {}
+ },
+ "manual:precedent_export": {
+  "description": "Write the viewer's precedent data",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "to",
+    "flags": [],
+    "help": "JSON file to write (the viewer's src/precedents/data.json)",
+    "metavar": "to",
+    "multiple": false,
+    "name": "to",
+    "positional": true,
+    "required": true,
+    "type": "path"
+   }
+  ],
+  "subcommands": {}
+ },
+ "module:lawlean.export.release": {
+  "description": "Analysis dataset release: Parquet tables (and CSV for the small ones) from the DuckDB catalog.",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "db",
+    "flags": [
+     "--db"
+    ],
+    "help": "catalog (out/index/lawlean.duckdb)",
+    "metavar": null,
+    "multiple": false,
+    "name": "db",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "to",
+    "flags": [
+     "--to"
+    ],
+    "help": "new bundle directory",
+    "metavar": null,
+    "multiple": false,
+    "name": "to",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "data_repo",
+    "flags": [
+     "--data-repo"
+    ],
+    "help": "lawlean-data checkout (LICENSE, CITATION.cff)",
+    "metavar": null,
+    "multiple": false,
+    "name": "data_repo",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "name",
+    "flags": [
+     "--name"
+    ],
+    "help": "release name (default: the directory name)",
+    "metavar": null,
+    "multiple": false,
+    "name": "name",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   }
+  ],
+  "subcommands": {}
+ },
+ "module:lawlean.leangen.backtranslate": {
+  "description": "Lean → plain Korean, by templates (no model), and a comparison with the statute text.",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "lean",
+    "flags": [
+     "--lean"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": true,
+    "name": "lean",
+    "positional": false,
+    "required": true,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "conversion",
+    "flags": [
+     "--conversion"
+    ],
+    "help": "conversion.json of a pure.lean input",
+    "metavar": null,
+    "multiple": false,
+    "name": "conversion",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "out",
+    "flags": [
+     "--out"
+    ],
+    "help": "run directory (default: out/runs/<run_id>)",
+    "metavar": null,
+    "multiple": false,
+    "name": "out",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   }
+  ],
+  "subcommands": {}
+ },
+ "module:lawlean.leangen.emit": {
+  "description": "Two Lean versions of one symbol group, from a sym document (sym/SPEC.md).",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "sym",
+    "flags": [
+     "--sym"
+    ],
+    "help": "sym document(s), one per symbol group",
+    "metavar": null,
+    "multiple": true,
+    "name": "sym",
+    "positional": false,
+    "required": true,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "out",
+    "flags": [
+     "--out"
+    ],
+    "help": "run directory (default: out/runs/<run_id>)",
+    "metavar": null,
+    "multiple": false,
+    "name": "out",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "autofix",
+    "flags": [
+     "--autofix"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "autofix",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
+ "module:lawlean.leangen.mutants": {
+  "description": "Automatic must-fail generation: mutate a sym document and check that Lean rejects the mutant.",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "sym",
+    "flags": [
+     "--sym"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": true,
+    "name": "sym",
+    "positional": false,
+    "required": true,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": 30,
+    "dest": "limit",
+    "flags": [
+     "--limit"
+    ],
+    "help": "mutants per law",
+    "metavar": null,
+    "multiple": false,
+    "name": "limit",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": 4,
+    "dest": "jobs",
+    "flags": [
+     "-j",
+     "--jobs"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "jobs",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "out",
+    "flags": [
+     "--out"
+    ],
+    "help": "run directory (default: out/runs/<run_id>)",
+    "metavar": null,
+    "multiple": false,
+    "name": "out",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "autofix",
+    "flags": [
+     "--autofix"
+    ],
+    "help": "batch documents: emit with the mechanical repairs",
+    "metavar": null,
+    "multiple": false,
+    "name": "autofix",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
+ "module:lawlean.llmops.decider": {
+  "description": "Quick choice questions to a decision model (PLAN B3.1; default perplexity/pplx-decider-v1.3 on OpenRouter).",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "units",
+    "flags": [
+     "--units"
+    ],
+    "help": "01_enumerate output (units.jsonl)",
+    "metavar": null,
+    "multiple": false,
+    "name": "units",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "lean_run",
+    "flags": [
+     "--lean-run"
+    ],
+    "help": "lean_emit run (laws/*/lean/pure.lean, index.json)",
+    "metavar": null,
+    "multiple": false,
+    "name": "lean_run",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "sym_run",
+    "flags": [
+     "--sym-run"
+    ],
+    "help": "13_sym_run directory (answers.jsonl)",
+    "metavar": null,
+    "multiple": false,
+    "name": "sym_run",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": "faithful,norm_kind",
+    "dest": "questions",
+    "flags": [
+     "--questions"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "questions",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": "perplexity/pplx-decider-v1.3:free",
+    "dest": "model",
+    "flags": [
+     "--model"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "model",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": "https://openrouter.ai/api/alpha/decisions",
+    "dest": "url",
+    "flags": [
+     "--url"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "url",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": 20,
+    "dest": "rpm",
+    "flags": [
+     "--rpm"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "rpm",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": 0,
+    "dest": "limit",
+    "flags": [
+     "--limit"
+    ],
+    "help": "ask at most N new requests",
+    "metavar": null,
+    "multiple": false,
+    "name": "limit",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "dry_run",
+    "flags": [
+     "--dry-run"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "dry_run",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "runs",
+    "flags": [
+     "--runs"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "runs",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "run_dir",
+    "flags": [
+     "--run-dir"
+    ],
+    "help": "resume this run",
+    "metavar": null,
+    "multiple": false,
+    "name": "run_dir",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   }
+  ],
+  "subcommands": {}
+ },
+ "module:lawlean.llmops.ladder": {
+  "description": "Ladder runner (PLAN B2.3): nemotron small sample → Claude Haiku sync sample → Haiku Message Batch.",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "out",
+    "flags": [
+     "--out"
+    ],
+    "help": "outputs of stages 01–02",
+    "metavar": null,
+    "multiple": false,
+    "name": "out",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "data",
+    "flags": [
+     "--data"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "data",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "runs",
+    "flags": [
+     "--runs"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "runs",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "run_dir",
+    "flags": [
+     "--run-dir"
+    ],
+    "help": "continue this ladder run",
+    "metavar": null,
+    "multiple": false,
+    "name": "run_dir",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "plan_file",
+    "flags": [
+     "--plan-file"
+    ],
+    "help": "sample from this plan.tsv instead of building one",
+    "metavar": null,
+    "multiple": false,
+    "name": "plan_file",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": "법률,헌법",
+    "dest": "kinds",
+    "flags": [
+     "--kinds"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "kinds",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": 10,
+    "dest": "nemotron_n",
+    "flags": [
+     "--nemotron-n"
+    ],
+    "help": "articles of the nemotron step (0 = whole plan)",
+    "metavar": null,
+    "multiple": false,
+    "name": "nemotron_n",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": 30,
+    "dest": "haiku_n",
+    "flags": [
+     "--haiku-n"
+    ],
+    "help": "articles of the haiku-sync step (0 = whole plan)",
+    "metavar": null,
+    "multiple": false,
+    "name": "haiku_n",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": 500,
+    "dest": "batch_n",
+    "flags": [
+     "--batch-n"
+    ],
+    "help": "articles of the batch step (0 = whole plan)",
+    "metavar": null,
+    "multiple": false,
+    "name": "batch_n",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": [
+     "ollama",
+     "openai",
+     "openrouter"
+    ],
+    "default": "openrouter",
+    "dest": "nemotron_backend",
+    "flags": [
+     "--nemotron-backend"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "nemotron_backend",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": "",
+    "dest": "nemotron_model",
+    "flags": [
+     "--nemotron-model"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "nemotron_model",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": "",
+    "dest": "nemotron_host",
+    "flags": [
+     "--nemotron-host"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "nemotron_host",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": "claude-haiku-5-5",
+    "dest": "haiku_model",
+    "flags": [
+     "--haiku-model"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "haiku_model",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": 0,
+    "dest": "budget_usd",
+    "flags": [
+     "--budget-usd"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "budget_usd",
+    "positional": false,
+    "required": false,
+    "type": "float"
+   },
+   {
+    "choices": null,
+    "default": true,
+    "dest": "per_law",
+    "flags": [
+     "--per-law",
+     "--no-per-law"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "no_per_law",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": true,
+    "dest": "candidates",
+    "flags": [
+     "--candidates",
+     "--no-candidates"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "no_candidates",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "min_validation",
+    "flags": [
+     "--min-validation"
+    ],
+    "help": "override every step's gate",
+    "metavar": null,
+    "multiple": false,
+    "name": "min_validation",
+    "positional": false,
+    "required": false,
+    "type": "float"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "min_grounding",
+    "flags": [
+     "--min-grounding"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "min_grounding",
+    "positional": false,
+    "required": false,
+    "type": "float"
+   },
+   {
+    "choices": [
+     "nemotron",
+     "haiku-sync",
+     "batch"
+    ],
+    "default": null,
+    "dest": "skip",
+    "flags": [
+     "--skip"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": true,
+    "name": "skip",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": [
+     "nemotron",
+     "haiku-sync",
+     "batch"
+    ],
+    "default": null,
+    "dest": "redo",
+    "flags": [
+     "--redo"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": true,
+    "name": "redo",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "submit_batch",
+    "flags": [
+     "--submit-batch"
+    ],
+    "help": "really submit the batch step",
+    "metavar": null,
+    "multiple": false,
+    "name": "submit_batch",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "dry_run",
+    "flags": [
+     "--dry-run"
+    ],
+    "help": "write every step's first requests; no network",
+    "metavar": null,
+    "multiple": false,
+    "name": "dry_run",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
+ "module:lawlean.llmops.lawgo": {
+  "description": "law.go.kr Open API: collect the links the ministry publishes (PLAN B3.2, B3.3).",
+  "options": [
+   {
+    "choices": [
+     "collect",
+     "build",
+     "reconcile",
+     "fetch",
+     "compare"
+    ],
+    "default": null,
+    "dest": "command",
+    "flags": [],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "command",
+    "positional": true,
+    "required": true,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "units",
+    "flags": [
+     "--units"
+    ],
+    "help": "01_enumerate output (laws.jsonl); reconcile defaults to --graph",
+    "metavar": null,
+    "multiple": false,
+    "name": "units",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "graph",
+    "flags": [
+     "--graph"
+    ],
+    "help": "02_build_graph output (compare, reconcile)",
+    "metavar": null,
+    "multiple": false,
+    "name": "graph",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "network",
+    "flags": [
+     "--network"
+    ],
+    "help": "build output (reconcile; default: the newest one)",
+    "metavar": null,
+    "multiple": false,
+    "name": "network",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "law",
+    "flags": [
+     "--law"
+    ],
+    "help": "law uid, e.g. L011357 (repeatable; fetch, compare, collect)",
+    "metavar": null,
+    "multiple": true,
+    "name": "law",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "targets",
+    "flags": [
+     "--targets"
+    ],
+    "help": "comma list from lawList, lsDelegated, licbyl, lsRlt, lsStmd, thdCmpCite, thdCmpDeleg, lnkLsOrdJo",
+    "metavar": null,
+    "multiple": false,
+    "name": "targets",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": 1.0,
+    "dest": "gap",
+    "flags": [
+     "--gap"
+    ],
+    "help": "seconds between a worker's requests (collect)",
+    "metavar": null,
+    "multiple": false,
+    "name": "gap",
+    "positional": false,
+    "required": false,
+    "type": "float"
+   },
+   {
+    "choices": null,
+    "default": 4,
+    "dest": "workers",
+    "flags": [
+     "--workers"
+    ],
+    "help": "requests in flight, at most 16 (collect)",
+    "metavar": null,
+    "multiple": false,
+    "name": "workers",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": 2,
+    "dest": "retries",
+    "flags": [
+     "--retries"
+    ],
+    "help": "retries of a transient failure (collect)",
+    "metavar": null,
+    "multiple": false,
+    "name": "retries",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "summary",
+    "flags": [
+     "--summary"
+    ],
+    "help": "also write the result of collect to this file",
+    "metavar": null,
+    "multiple": false,
+    "name": "summary",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "to",
+    "flags": [
+     "--to"
+    ],
+    "help": "write build or reconcile here instead of a new run directory",
+    "metavar": null,
+    "multiple": false,
+    "name": "to",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": 0,
+    "dest": "daily_limit",
+    "flags": [
+     "--daily-limit"
+    ],
+    "help": "requests per day, 0 = none (collect)",
+    "metavar": null,
+    "multiple": false,
+    "name": "daily_limit",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": 0,
+    "dest": "limit",
+    "flags": [
+     "--limit"
+    ],
+    "help": "stop after N requests in this run (collect)",
+    "metavar": null,
+    "multiple": false,
+    "name": "limit",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": 0.5,
+    "dest": "latency",
+    "flags": [
+     "--latency"
+    ],
+    "help": "assumed seconds per answer (collect --dry-run)",
+    "metavar": null,
+    "multiple": false,
+    "name": "latency",
+    "positional": false,
+    "required": false,
+    "type": "float"
+   },
+   {
+    "choices": null,
+    "default": 5,
+    "dest": "sample",
+    "flags": [
+     "--sample"
+    ],
+    "help": "rows per type, level and side (reconcile)",
+    "metavar": null,
+    "multiple": false,
+    "name": "sample",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "cache",
+    "flags": [
+     "--cache"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "cache",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "runs",
+    "flags": [
+     "--runs"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "runs",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "dry_run",
+    "flags": [
+     "--dry-run"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "dry_run",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "refresh",
+    "flags": [
+     "--refresh"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "refresh",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
+ "module:lawlean.quality.grounding": {
+  "description": "Grounding check (PLAN Q1.4): every predicate and phrase of a sym answer must come from somewhere.",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "run",
+    "flags": [
+     "--run"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "run",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "out",
+    "flags": [
+     "--out"
+    ],
+    "help": "stage 01–02 outputs (default: two levels above --run if it has units.jsonl, else <workspace>/lawlean/out)",
+    "metavar": null,
+    "multiple": false,
+    "name": "out",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "glossary",
+    "flags": [
+     "--glossary"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "glossary",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   }
+  ],
+  "subcommands": {}
+ },
+ "module:lawlean_ml": {
+  "description": "python -m lawlean_ml gate|groups|goldv2|triage|build|eval|score|baselines|leaderboard — see README.md.",
+  "options": [],
+  "subcommands": {
+   "baselines": {
+    "description": "",
+    "help": "score the stored gold baselines of lawlean",
+    "options": [
+     {
+      "choices": null,
+      "default": null,
+      "dest": "lawlean_out",
+      "flags": [
+       "--lawlean-out"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "lawlean_out",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "to",
+      "flags": [
+       "--to"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "to",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     }
+    ],
+    "subcommands": {}
+   },
+   "build": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "default": null,
+      "dest": "run",
+      "flags": [
+       "--run"
+      ],
+      "help": "recovery run directory (only batches/ is read)",
+      "metavar": null,
+      "multiple": false,
+      "name": "run",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "lawlean_out",
+      "flags": [
+       "--lawlean-out"
+      ],
+      "help": "directory with laws.jsonl and parsed/",
+      "metavar": null,
+      "multiple": false,
+      "name": "lawlean_out",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": 0,
+      "dest": "files",
+      "flags": [
+       "--files"
+      ],
+      "help": "first N batch files (0 = all)",
+      "metavar": null,
+      "multiple": false,
+      "name": "files",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "default": 0,
+      "dest": "limit",
+      "flags": [
+       "--limit"
+      ],
+      "help": "at most N answers (0 = all)",
+      "metavar": null,
+      "multiple": false,
+      "name": "limit",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "to",
+      "flags": [
+       "--to"
+      ],
+      "help": "output directory, outside this repo",
+      "metavar": null,
+      "multiple": false,
+      "name": "to",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     }
+    ],
+    "subcommands": {}
+   },
+   "eval": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "default": null,
+      "dest": "reference",
+      "flags": [
+       "--reference"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "reference",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "predictions",
+      "flags": [
+       "--predictions"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "predictions",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "lawlean_out",
+      "flags": [
+       "--lawlean-out"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "lawlean_out",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     }
+    ],
+    "subcommands": {}
+   },
+   "gate": {
+    "description": "",
+    "help": "coverage gate v2 and defect checks over a recovery run",
+    "options": [
+     {
+      "choices": null,
+      "default": null,
+      "dest": "run",
+      "flags": [
+       "--run"
+      ],
+      "help": "recovery run directory",
+      "metavar": null,
+      "multiple": false,
+      "name": "run",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": "haiku_laws",
+      "dest": "name",
+      "flags": [
+       "--name"
+      ],
+      "help": "sym run inside <run>/sym_run",
+      "metavar": null,
+      "multiple": false,
+      "name": "name",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "lawlean_out",
+      "flags": [
+       "--lawlean-out"
+      ],
+      "help": "corpus the batches were built from",
+      "metavar": null,
+      "multiple": false,
+      "name": "lawlean_out",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "pin_laws",
+      "flags": [
+       "--pin-laws"
+      ],
+      "help": "laws.jsonl of the pinned corpus",
+      "metavar": null,
+      "multiple": false,
+      "name": "pin_laws",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "to",
+      "flags": [
+       "--to"
+      ],
+      "help": "directory for the new run (out/runs)",
+      "metavar": null,
+      "multiple": false,
+      "name": "to",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": 0,
+      "dest": "jobs",
+      "flags": [
+       "--jobs"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "jobs",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "default": "",
+      "dest": "laws",
+      "flags": [
+       "--laws"
+      ],
+      "help": "only these law uids (comma separated)",
+      "metavar": null,
+      "multiple": false,
+      "name": "laws",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     }
+    ],
+    "subcommands": {}
+   },
+   "goldv2": {
+    "description": "",
+    "help": "gold v2 selection, drafting requests and review sheet",
+    "options": [
+     {
+      "choices": null,
+      "default": null,
+      "dest": "corpus",
+      "flags": [
+       "--corpus"
+      ],
+      "help": "law corpus directory at the pin",
+      "metavar": null,
+      "multiple": false,
+      "name": "corpus",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "admrule",
+      "flags": [
+       "--admrule"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "admrule",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "ordinance",
+      "flags": [
+       "--ordinance"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "ordinance",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "to",
+      "flags": [
+       "--to"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "to",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": 3000,
+      "dest": "pool",
+      "flags": [
+       "--pool"
+      ],
+      "help": "documents sampled from admrule / ordinance",
+      "metavar": null,
+      "multiple": false,
+      "name": "pool",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     }
+    ],
+    "subcommands": {}
+   },
+   "groups": {
+    "description": "",
+    "help": "triage groups A/B/C from a gate run",
+    "options": [
+     {
+      "choices": null,
+      "default": null,
+      "dest": "gate_run",
+      "flags": [
+       "--gate-run"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "gate_run",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "to",
+      "flags": [
+       "--to"
+      ],
+      "help": "directory for the new run (out/runs)",
+      "metavar": null,
+      "multiple": false,
+      "name": "to",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "holdout",
+      "flags": [
+       "--holdout"
+      ],
+      "help": "jsonl with a \"law\" field per row",
+      "metavar": null,
+      "multiple": true,
+      "name": "holdout",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     }
+    ],
+    "subcommands": {}
+   },
+   "leaderboard": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "default": null,
+      "dest": "runs",
+      "flags": [
+       "--runs"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "runs",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "to",
+      "flags": [
+       "--to"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "to",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     }
+    ],
+    "subcommands": {}
+   },
+   "score": {
+    "description": "",
+    "help": "eval harness v2: score one predictions file",
+    "options": [
+     {
+      "choices": null,
+      "default": null,
+      "dest": "predictions",
+      "flags": [],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "predictions",
+      "positional": true,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "name",
+      "flags": [
+       "--name"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "name",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": [
+       "sym",
+       "ir",
+       "classify"
+      ],
+      "default": "sym",
+      "dest": "task",
+      "flags": [
+       "--task"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "task",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "lawlean_out",
+      "flags": [
+       "--lawlean-out"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "lawlean_out",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "to",
+      "flags": [
+       "--to"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "to",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "articles",
+      "flags": [
+       "--articles"
+      ],
+      "help": "file with one article uid per line (default: gold articles)",
+      "metavar": null,
+      "multiple": false,
+      "name": "articles",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": "gold",
+      "dest": "set_name",
+      "flags": [
+       "--set"
+      ],
+      "help": "name of the article set on the leaderboard",
+      "metavar": null,
+      "multiple": false,
+      "name": "set",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "lean_dir",
+      "flags": [
+       "--lean-dir"
+      ],
+      "help": "built lawlean lean/ directory (compile rate)",
+      "metavar": null,
+      "multiple": false,
+      "name": "lean_dir",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": 8,
+      "dest": "jobs",
+      "flags": [
+       "--jobs"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "jobs",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     }
+    ],
+    "subcommands": {}
+   },
+   "triage": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "default": null,
+      "dest": "run",
+      "flags": [
+       "--run"
+      ],
+      "help": "recovery run directory (only batches/ is read)",
+      "metavar": null,
+      "multiple": false,
+      "name": "run",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "lawlean_out",
+      "flags": [
+       "--lawlean-out"
+      ],
+      "help": "directory with laws.jsonl and parsed/",
+      "metavar": null,
+      "multiple": false,
+      "name": "lawlean_out",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": 0,
+      "dest": "files",
+      "flags": [
+       "--files"
+      ],
+      "help": "first N batch files (0 = all)",
+      "metavar": null,
+      "multiple": false,
+      "name": "files",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "default": 0,
+      "dest": "limit",
+      "flags": [
+       "--limit"
+      ],
+      "help": "at most N answers (0 = all)",
+      "metavar": null,
+      "multiple": false,
+      "name": "limit",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     }
+    ],
+    "subcommands": {}
+   }
+  }
+ },
+ "scripts/05_lean_check.py": {
+  "description": "Stage 5: collect the LLM's Lean drafts into files and compile them (run where Lean is installed).",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "out",
+    "flags": [
+     "--out"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "out",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "lean_root",
+    "flags": [
+     "--lean-root"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "lean_root",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "law",
+    "flags": [
+     "--law"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": true,
+    "name": "law",
+    "positional": false,
+    "required": true,
+    "type": "str"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/07_visualize.py": {
+  "description": "Stage 7: visualization as standalone HTML files.",
+  "options": [],
+  "subcommands": {
+   "dashboard": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "html",
+      "flags": [
+       "--html"
+      ],
+      "help": "저장 경로 (없으면 표준출력)",
+      "metavar": null,
+      "multiple": false,
+      "name": "html",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     }
+    ],
+    "subcommands": {}
+   },
+   "ego": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "default": null,
+      "dest": "unit",
+      "flags": [
+       "--unit"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "unit",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": 1,
+      "dest": "depth",
+      "flags": [
+       "--depth"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "depth",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "default": 400,
+      "dest": "max_edges",
+      "flags": [
+       "--max-edges"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "max_edges",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "html",
+      "flags": [
+       "--html"
+      ],
+      "help": "저장 경로 (없으면 표준출력)",
+      "metavar": null,
+      "multiple": false,
+      "name": "html",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "vis_js",
+      "flags": [
+       "--vis-js"
+      ],
+      "help": "오프라인용: 로컬 vis-network.min.js 를 HTML 에 넣음 (CDN 대신)",
+      "metavar": null,
+      "multiple": false,
+      "name": "vis_js",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     }
+    ],
+    "subcommands": {}
+   },
+   "laws": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "default": 150,
+      "dest": "top",
+      "flags": [
+       "--top"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "top",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "default": 2000,
+      "dest": "rank_top",
+      "flags": [
+       "--rank-top"
+      ],
+      "help": "피인용 순위 목록(top2000.md)에 넣을 개수",
+      "metavar": null,
+      "multiple": false,
+      "name": "rank_top",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "default": false,
+      "dest": "with_subordinate",
+      "flags": [
+       "--with-subordinate"
+      ],
+      "help": "SCC 에 시행령→법률 간선도 포함",
+      "metavar": null,
+      "multiple": false,
+      "name": "with_subordinate",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "default": 30,
+      "dest": "peel",
+      "flags": [
+       "--peel"
+      ],
+      "help": "거대 SCC 에서 허브를 하나씩 빼 볼 횟수",
+      "metavar": null,
+      "multiple": false,
+      "name": "peel",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "default": 4,
+      "dest": "max_cycle_len",
+      "flags": [
+       "--max-cycle-len"
+      ],
+      "help": "열거할 짧은 순환의 최대 길이",
+      "metavar": null,
+      "multiple": false,
+      "name": "max_cycle_len",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "default": 200000,
+      "dest": "cycle_cap",
+      "flags": [
+       "--cycle-cap"
+      ],
+      "help": "열거할 순환 개수 상한",
+      "metavar": null,
+      "multiple": false,
+      "name": "cycle_cap",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "html",
+      "flags": [
+       "--html"
+      ],
+      "help": "저장 경로 (없으면 표준출력)",
+      "metavar": null,
+      "multiple": false,
+      "name": "html",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "vis_js",
+      "flags": [
+       "--vis-js"
+      ],
+      "help": "오프라인용: 로컬 vis-network.min.js 를 HTML 에 넣음 (CDN 대신)",
+      "metavar": null,
+      "multiple": false,
+      "name": "vis_js",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     }
+    ],
+    "subcommands": {}
+   }
+  }
+ },
+ "scripts/12_base_vocab.py": {
+  "description": "Base vocabulary layer: the six foundational codes as shared Lean symbols.",
+  "options": [],
+  "subcommands": {
+   "build": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "01/02 output dir that contains the six codes",
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": 0,
+      "dest": "verbose",
+      "flags": [
+       "-v",
+       "--verbose"
+      ],
+      "help": "more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기)",
+      "metavar": null,
+      "multiple": false,
+      "name": "verbose",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": false,
+      "dest": "no_tui",
+      "flags": [
+       "--no-tui"
+      ],
+      "help": "no live dashboard, plain progress lines (실시간 화면 끄기)",
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "default": false,
+      "dest": "quiet",
+      "flags": [
+       "-q",
+       "--quiet"
+      ],
+      "help": "no progress bars or intermediate output (조용히)",
+      "metavar": null,
+      "multiple": false,
+      "name": "quiet",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   },
+   "link": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "01/02/08 output dir (whole corpus)",
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "lean",
+      "flags": [
+       "--lean"
+      ],
+      "help": "law uid: write a Lean Refinement scaffold for that law",
+      "metavar": null,
+      "multiple": false,
+      "name": "lean",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": 0,
+      "dest": "verbose",
+      "flags": [
+       "-v",
+       "--verbose"
+      ],
+      "help": "more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기)",
+      "metavar": null,
+      "multiple": false,
+      "name": "verbose",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": false,
+      "dest": "no_tui",
+      "flags": [
+       "--no-tui"
+      ],
+      "help": "no live dashboard, plain progress lines (실시간 화면 끄기)",
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "default": false,
+      "dest": "quiet",
+      "flags": [
+       "-q",
+       "--quiet"
+      ],
+      "help": "no progress bars or intermediate output (조용히)",
+      "metavar": null,
+      "multiple": false,
+      "name": "quiet",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   }
+  }
+ },
+ "scripts/batch_recover.py": {
+  "description": "Recover Message Batch results from the Anthropic account. Owner-only tool: `list` and `fetch-all` need",
+  "options": [],
+  "subcommands": {
+   "fetch-all": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "default": null,
+      "dest": "runs",
+      "flags": [
+       "--runs"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "runs",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "run_dir",
+      "flags": [
+       "--run-dir"
+      ],
+      "help": "use this run directory",
+      "metavar": null,
+      "multiple": false,
+      "name": "run_dir",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": false,
+      "dest": "new",
+      "flags": [
+       "--new"
+      ],
+      "help": "start a new run directory",
+      "metavar": null,
+      "multiple": false,
+      "name": "new",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "default": "",
+      "dest": "since",
+      "flags": [
+       "--since"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "since",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": 4,
+      "dest": "workers",
+      "flags": [
+       "--workers"
+      ],
+      "help": "parallel downloads (default 4)",
+      "metavar": null,
+      "multiple": false,
+      "name": "workers",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     }
+    ],
+    "subcommands": {}
+   },
+   "list": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "default": "",
+      "dest": "since",
+      "flags": [
+       "--since"
+      ],
+      "help": "created at or after (ISO date or time)",
+      "metavar": null,
+      "multiple": false,
+      "name": "since",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": false,
+      "dest": "json",
+      "flags": [
+       "--json"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "json",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   },
+   "map": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "default": null,
+      "dest": "runs",
+      "flags": [
+       "--runs"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "runs",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "run_dir",
+      "flags": [
+       "--run-dir"
+      ],
+      "help": "use this run directory",
+      "metavar": null,
+      "multiple": false,
+      "name": "run_dir",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": false,
+      "dest": "new",
+      "flags": [
+       "--new"
+      ],
+      "help": "start a new run directory",
+      "metavar": null,
+      "multiple": false,
+      "name": "new",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "outputs of stages 01–02 (laws.jsonl, edges.jsonl …)",
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "data",
+      "flags": [
+       "--data"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "data",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "config",
+      "flags": [
+       "--config"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "config",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": false,
+      "dest": "recheck",
+      "flags": [
+       "--recheck"
+      ],
+      "help": "validate with 13_sym_run.py --recheck",
+      "metavar": null,
+      "multiple": false,
+      "name": "recheck",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "default": 0,
+      "dest": "judge_workers",
+      "flags": [
+       "--judge-workers"
+      ],
+      "help": "--recheck processes (0 = CPU count)",
+      "metavar": null,
+      "multiple": false,
+      "name": "judge_workers",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "from_run",
+      "flags": [
+       "--from-run"
+      ],
+      "help": "map the batches/ of this run directory under --runs",
+      "metavar": null,
+      "multiple": false,
+      "name": "from_run",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": false,
+      "dest": "latest_source",
+      "flags": [
+       "--latest-source"
+      ],
+      "help": "without --from-run or own batches: the newest batch-recover run that has results",
+      "metavar": null,
+      "multiple": false,
+      "name": "latest_source",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "default": false,
+      "dest": "resume",
+      "flags": [
+       "--resume"
+      ],
+      "help": "keep a finished mapping of the run directory",
+      "metavar": null,
+      "multiple": false,
+      "name": "resume",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "default": false,
+      "dest": "pins_checked",
+      "flags": [
+       "--pins-checked"
+      ],
+      "help": "the caller has verified the corpus pins",
+      "metavar": null,
+      "multiple": false,
+      "name": "pins_checked",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   },
+   "plan": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "default": null,
+      "dest": "runs",
+      "flags": [
+       "--runs"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "runs",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "run_dir",
+      "flags": [
+       "--run-dir"
+      ],
+      "help": "use this run directory",
+      "metavar": null,
+      "multiple": false,
+      "name": "run_dir",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": false,
+      "dest": "new",
+      "flags": [
+       "--new"
+      ],
+      "help": "start a new run directory",
+      "metavar": null,
+      "multiple": false,
+      "name": "new",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "outputs of stages 01–02 (laws.jsonl, edges.jsonl …)",
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "data",
+      "flags": [
+       "--data"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "data",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "config",
+      "flags": [
+       "--config"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "config",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     }
+    ],
+    "subcommands": {}
+   }
+  }
+ },
+ "scripts/bench_diag.py": {
+  "description": "Why do per-slot axis scores look low? Compare one bench raw file with the gold, slot by slot.",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "raw",
+    "flags": [],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "raw",
+    "positional": true,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "gold",
+    "flags": [
+     "--gold"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "gold",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": 15,
+    "dest": "examples",
+    "flags": [
+     "--examples"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "examples",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": "",
+    "dest": "axis",
+    "flags": [
+     "--axis"
+    ],
+    "help": "examples only where this axis is wrong",
+    "metavar": null,
+    "multiple": false,
+    "name": "axis",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/bench_llm.py": {
+  "description": "LLM server benchmark: throughput and accuracy for each concurrency × thinking setting.",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "out",
+    "flags": [
+     "--out"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "out",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "law",
+    "flags": [
+     "--law"
+    ],
+    "help": "파일럿 법령 (기본: 개인정보 보호법)",
+    "metavar": null,
+    "multiple": true,
+    "name": "law",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": [
+     "classify",
+     "ir",
+     "refcheck",
+     "holding"
+    ],
+    "default": "ir",
+    "dest": "task",
+    "flags": [
+     "--task"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "task",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "workers",
+    "flags": [
+     "--workers"
+    ],
+    "help": "쉼표로 여러 값 (기본: --backends JSON 의 workers, 없으면 1,2,4,8)",
+    "metavar": null,
+    "multiple": false,
+    "name": "workers",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": "off,on",
+    "dest": "think",
+    "flags": [
+     "--think"
+    ],
+    "help": "off,on 중 하나 또는 둘",
+    "metavar": null,
+    "multiple": false,
+    "name": "think",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": 48,
+    "dest": "n",
+    "flags": [
+     "--n"
+    ],
+    "help": "requests per setting; raised to 4× the largest worker count so the tail doesn't dominate (설정마다 요청 수)",
+    "metavar": null,
+    "multiple": false,
+    "name": "n",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "no_repeat",
+    "flags": [
+     "--no-repeat"
+    ],
+    "help": "skip re-running the first setting (the repeat measures run-to-run noise / 같은 설정 반복 일치도)",
+    "metavar": null,
+    "multiple": false,
+    "name": "no_repeat",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "default": 1,
+    "dest": "warmup",
+    "flags": [
+     "--warmup"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "warmup",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "host",
+    "flags": [
+     "--host"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "host",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "model",
+    "flags": [
+     "--model"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "model",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": [
+     "ollama",
+     "openai",
+     "openrouter",
+     "anthropic"
+    ],
+    "default": null,
+    "dest": "backend",
+    "flags": [
+     "--backend"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "backend",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "backends",
+    "flags": [
+     "--backends"
+    ],
+    "help": "여러 엔드포인트 부하분산 JSON (server/backends.example.json). 기본 LAWLEAN_BACKENDS",
+    "metavar": null,
+    "multiple": false,
+    "name": "backends",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "max_tokens",
+    "flags": [
+     "--max-tokens"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "max_tokens",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "num_ctx",
+    "flags": [
+     "--num-ctx"
+    ],
+    "help": "fixed num_ctx (default: longest sampled prompt + reserve, bucketed)",
+    "metavar": null,
+    "multiple": false,
+    "name": "num_ctx",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "gold",
+    "flags": [
+     "--gold"
+    ],
+    "help": "사람이 고친 정답 jsonl (labeled=true 인 줄만 채점). 기본 gold/<task>.jsonl",
+    "metavar": null,
+    "multiple": false,
+    "name": "gold",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "gold_only",
+    "flags": [
+     "--gold-only"
+    ],
+    "help": "send exactly the gold-labeled articles (all laws in the gold file, ignores --law/--n) so gold scores are comparable across runs / 정답지에 있는 조문만, 전부",
+    "metavar": null,
+    "multiple": false,
+    "name": "gold_only",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "make_gold",
+    "flags": [
+     "--make-gold"
+    ],
+    "help": "첫 설정의 결과로 정답 틀 gold/<task>.draft.jsonl 생성 (사람이 고치고 labeled=true)",
+    "metavar": null,
+    "multiple": false,
+    "name": "make_gold",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "default": 0,
+    "dest": "corpus_jobs",
+    "flags": [
+     "--corpus-jobs"
+    ],
+    "help": "전체 코퍼스 요청 수 (예상 소요 시간 계산용, 0 이면 units 에서 조 수를 셈)",
+    "metavar": null,
+    "multiple": false,
+    "name": "corpus_jobs",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": 0,
+    "dest": "verbose",
+    "flags": [
+     "-v",
+     "--verbose"
+    ],
+    "help": "more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기)",
+    "metavar": null,
+    "multiple": false,
+    "name": "verbose",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "no_tui",
+    "flags": [
+     "--no-tui"
+    ],
+    "help": "no live dashboard, plain progress lines (실시간 화면 끄기)",
+    "metavar": null,
+    "multiple": false,
+    "name": "no_tui",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "quiet",
+    "flags": [
+     "-q",
+     "--quiet"
+    ],
+    "help": "no progress bars or intermediate output (조용히)",
+    "metavar": null,
+    "multiple": false,
+    "name": "quiet",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "no_log",
+    "flags": [
+     "--no-log"
+    ],
+    "help": "don't write out/bench/bench_<stamp>.log (로그 파일 끄기)",
+    "metavar": null,
+    "multiple": false,
+    "name": "no_log",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/compare_graphs.py": {
+  "description": "Compare two stage-02 graph runs (review candidates, not errors).",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "old",
+    "flags": [
+     "--old"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "old",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "new",
+    "flags": [
+     "--new"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "new",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "out",
+    "flags": [
+     "--out"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "out",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "to",
+    "flags": [
+     "--to"
+    ],
+    "help": "write into this directory instead of a new run directory",
+    "metavar": null,
+    "multiple": false,
+    "name": "to",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": 0,
+    "dest": "seed",
+    "flags": [
+     "--seed"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "seed",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": 0,
+    "dest": "verbose",
+    "flags": [
+     "-v",
+     "--verbose"
+    ],
+    "help": "more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기)",
+    "metavar": null,
+    "multiple": false,
+    "name": "verbose",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "no_tui",
+    "flags": [
+     "--no-tui"
+    ],
+    "help": "no live dashboard, plain progress lines (실시간 화면 끄기)",
+    "metavar": null,
+    "multiple": false,
+    "name": "no_tui",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "quiet",
+    "flags": [
+     "-q",
+     "--quiet"
+    ],
+    "help": "no progress bars or intermediate output (조용히)",
+    "metavar": null,
+    "multiple": false,
+    "name": "quiet",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/dev/check_pins.py": {
+  "description": "Check that every input corpus is checked out at its pinned commit (corpus.lock.json).",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "lock",
+    "flags": [
+     "--lock"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "lock",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "data",
+    "flags": [
+     "--data"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "data",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "tree",
+    "flags": [
+     "--tree"
+    ],
+    "help": "also require `git status` to be clean",
+    "metavar": null,
+    "multiple": false,
+    "name": "tree",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/dev/linkcheck.py": {
+  "description": "Check relative links (files and heading anchors) in the repository's Markdown files.",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "paths",
+    "flags": [],
+    "help": "",
+    "metavar": null,
+    "multiple": true,
+    "name": "paths",
+    "positional": true,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "all",
+    "flags": [
+     "--all"
+    ],
+    "help": "include website/",
+    "metavar": null,
+    "multiple": false,
+    "name": "all",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/dev/sym_lean_batch.py": {
+  "description": "Accepted sym answers of a run → Lean per law group → compile, with a pass-rate report. No LLM.",
+  "options": [
+   {
+    "choices": [
+     "gen",
+     "compile",
+     "report",
+     "doc"
+    ],
+    "default": null,
+    "dest": "cmd",
+    "flags": [],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "cmd",
+    "positional": true,
+    "required": true,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "law",
+    "flags": [
+     "--law"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "law",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "run",
+    "flags": [
+     "--run"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "run",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "sym",
+    "flags": [
+     "--sym"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "sym",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "out",
+    "flags": [
+     "--out"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "out",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "lean_dir",
+    "flags": [
+     "--lean-dir"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "lean_dir",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": 10,
+    "dest": "jobs",
+    "flags": [
+     "-j",
+     "--jobs"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "jobs",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": 1800,
+    "dest": "timeout",
+    "flags": [
+     "--timeout"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "timeout",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": 0,
+    "dest": "sample",
+    "flags": [
+     "--sample"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "sample",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": 1,
+    "dest": "seed",
+    "flags": [
+     "--seed"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "seed",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/dev/validate_lean.py": {
+  "description": "Validation suite of the Lean formalisation: lean/Lawlean/Validation/{MustPass,MustFail}/*.lean.",
+  "options": [
+   {
+    "choices": null,
+    "default": 600,
+    "dest": "timeout",
+    "flags": [
+     "--timeout"
+    ],
+    "help": "seconds per Lean call",
+    "metavar": null,
+    "multiple": false,
+    "name": "timeout",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/extract_rules.py": {
+  "description": "Extract by rule what needs no model: sanction records, admin-rule delegation edges, 준용 records, fixed",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "graph",
+    "flags": [
+     "--graph"
+    ],
+    "help": "stage 02 run directory",
+    "metavar": null,
+    "multiple": false,
+    "name": "graph",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "gate",
+    "flags": [
+     "--gate"
+    ],
+    "help": "ml_gate run (best.jsonl, articles.jsonl)",
+    "metavar": null,
+    "multiple": false,
+    "name": "gate",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "answers",
+    "flags": [
+     "--answers"
+    ],
+    "help": "batch recovery run",
+    "metavar": null,
+    "multiple": false,
+    "name": "answers",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": "haiku_laws",
+    "dest": "name",
+    "flags": [
+     "--name"
+    ],
+    "help": "sym run inside <answers>/sym_run",
+    "metavar": null,
+    "multiple": false,
+    "name": "name",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "corpus",
+    "flags": [
+     "--corpus"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "corpus",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "ml",
+    "flags": [
+     "--ml"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "ml",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "cache",
+    "flags": [
+     "--cache"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "cache",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "admrule",
+    "flags": [
+     "--admrule"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "admrule",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "out",
+    "flags": [
+     "--out"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "out",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "to",
+    "flags": [
+     "--to"
+    ],
+    "help": "write into this directory instead of a new run directory",
+    "metavar": null,
+    "multiple": false,
+    "name": "to",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": 6,
+    "dest": "workers",
+    "flags": [
+     "--workers"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "workers",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": 20261212,
+    "dest": "seed",
+    "flags": [
+     "--seed"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "seed",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": "local",
+    "dest": "profile",
+    "flags": [
+     "--profile"
+    ],
+    "help": "compute profile name recorded in the manifest",
+    "metavar": null,
+    "multiple": false,
+    "name": "profile",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": 0,
+    "dest": "verbose",
+    "flags": [
+     "-v",
+     "--verbose"
+    ],
+    "help": "more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기)",
+    "metavar": null,
+    "multiple": false,
+    "name": "verbose",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "no_tui",
+    "flags": [
+     "--no-tui"
+    ],
+    "help": "no live dashboard, plain progress lines (실시간 화면 끄기)",
+    "metavar": null,
+    "multiple": false,
+    "name": "no_tui",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "quiet",
+    "flags": [
+     "-q",
+     "--quiet"
+    ],
+    "help": "no progress bars or intermediate output (조용히)",
+    "metavar": null,
+    "multiple": false,
+    "name": "quiet",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/foundation_measure.py": {
+  "description": "ADR 0004 measurements: how sym answers name their predicates, and how many occurrences could bind to the",
+  "options": [
+   {
+    "choices": [
+     "measure",
+     "score"
+    ],
+    "default": "measure",
+    "dest": "cmd",
+    "flags": [],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "cmd",
+    "positional": true,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "run",
+    "flags": [
+     "--run"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "run",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": 40,
+    "dest": "sample_per_tier",
+    "flags": [
+     "--sample-per-tier"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "sample_per_tier",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": 20261212,
+    "dest": "seed",
+    "flags": [
+     "--seed"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "seed",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "terms",
+    "flags": [
+     "--terms"
+    ],
+    "help": "stage 02 terms.jsonl of the full corpus (law-defined terms)",
+    "metavar": null,
+    "multiple": false,
+    "name": "terms",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "sample",
+    "flags": [
+     "--sample"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "sample",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/gold_to_lean.py": {
+  "description": "Deterministic IR → Lean mapping (no LLM), to test what the IR/gold fields actually supply.",
+  "options": [
+   {
+    "choices": null,
+    "default": "gold/ir.jsonl",
+    "dest": "gold",
+    "flags": [
+     "--gold"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "gold",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": "",
+    "dest": "keys",
+    "flags": [
+     "--keys"
+    ],
+    "help": "쉼표로 구분한 조문 키 (없으면 전부)",
+    "metavar": null,
+    "multiple": false,
+    "name": "keys",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": "",
+    "dest": "out",
+    "flags": [
+     "--out"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "out",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": "Lawlean.GoldMap",
+    "dest": "ns",
+    "flags": [
+     "--ns"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "ns",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "stats",
+    "flags": [
+     "--stats"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "stats",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "default": "",
+    "dest": "raw",
+    "flags": [
+     "--raw"
+    ],
+    "help": "bench/04 output jsonl ({key, result}) instead of the gold",
+    "metavar": null,
+    "multiple": false,
+    "name": "raw",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": "",
+    "dest": "sym",
+    "flags": [
+     "--sym"
+    ],
+    "help": "symbolic IR file (sym/SPEC.md) instead of gold IR: shared, typed predicates",
+    "metavar": null,
+    "multiple": false,
+    "name": "sym",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/lawmap.py": {
+  "description": "MP1 law map data: one lawmap.json (lawlean.lawmap/v1) from a graph run.",
+  "options": [],
+  "subcommands": {
+   "domain-table": {
+    "description": "",
+    "help": "make or check vocab/ministry_domain.tsv",
+    "options": [
+     {
+      "choices": null,
+      "default": false,
+      "dest": "write",
+      "flags": [
+       "--write"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "write",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "default": false,
+      "dest": "check",
+      "flags": [
+       "--check"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "check",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   },
+   "run": {
+    "description": "",
+    "help": "build lawmap.json",
+    "options": [
+     {
+      "choices": null,
+      "default": null,
+      "dest": "graph",
+      "flags": [
+       "--graph"
+      ],
+      "help": "graph run (id under out/runs, or a directory)",
+      "metavar": null,
+      "multiple": false,
+      "name": "graph",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "analyses",
+      "flags": [
+       "--analyses-run",
+       "--analyses"
+      ],
+      "help": "analyses run (analysis/broken_refs.csv)",
+      "metavar": null,
+      "multiple": false,
+      "name": "analyses_run",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "checks",
+      "flags": [
+       "--checks-run",
+       "--checks"
+      ],
+      "help": "17_check run (check/defects.jsonl)",
+      "metavar": null,
+      "multiple": false,
+      "name": "checks_run",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "rules",
+      "flags": [
+       "--rules-run",
+       "--rules"
+      ],
+      "help": "q7_rule_checks run (items.jsonl)",
+      "metavar": null,
+      "multiple": false,
+      "name": "rules_run",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "verify",
+      "flags": [
+       "--verify-run",
+       "--verify"
+      ],
+      "help": "verify_refs run (cross_pairs.jsonl)",
+      "metavar": null,
+      "multiple": false,
+      "name": "verify_run",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "lawgo_cache",
+      "flags": [
+       "--lawgo-cache"
+      ],
+      "help": "lsStmd cache directory (default: data/collection/lawgo-api/lsStmd)",
+      "metavar": null,
+      "multiple": false,
+      "name": "lawgo_cache",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "today",
+      "flags": [
+       "--today"
+      ],
+      "help": "date for the pending flag (default: the analyses run's date, else 2026-12-09)",
+      "metavar": null,
+      "multiple": false,
+      "name": "today",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "audited_cross_law_refs",
+      "flags": [
+       "--audited-cross-law-refs"
+      ],
+      "help": "audited figure to show beside the reconciliation",
+      "metavar": null,
+      "multiple": false,
+      "name": "audited_cross_law_refs",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "default": "",
+      "dest": "note",
+      "flags": [
+       "--note"
+      ],
+      "help": "free text recorded in the manifest",
+      "metavar": null,
+      "multiple": false,
+      "name": "note",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "dest",
+      "flags": [
+       "--dest"
+      ],
+      "help": "write here (platform adapter) instead of a new run",
+      "metavar": null,
+      "multiple": false,
+      "name": "dest",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines instead of the screen",
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   }
+  }
+ },
+ "scripts/pipa_build.py": {
+  "description": "Build the 개인정보 보호법 (L011357) formalization from its hand-written IR.",
+  "options": [
+   {
+    "choices": null,
+    "default": false,
+    "dest": "check",
+    "flags": [
+     "--check"
+    ],
+    "help": "do not write; fail if outputs are stale or coverage is incomplete",
+    "metavar": null,
+    "multiple": false,
+    "name": "check",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "stats",
+    "flags": [
+     "--stats"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "stats",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "src",
+    "flags": [
+     "--src"
+    ],
+    "help": "directory of .pipa files (default pipa/src)",
+    "metavar": null,
+    "multiple": false,
+    "name": "src",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "dry",
+    "flags": [
+     "--dry"
+    ],
+    "help": "validate only: write nothing, report errors and coverage",
+    "metavar": null,
+    "multiple": false,
+    "name": "dry",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "range",
+    "flags": [
+     "--range"
+    ],
+    "help": "report unaccounted units of these articles only, e.g. A7-A14_2",
+    "metavar": null,
+    "multiple": false,
+    "name": "range",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/q1_clauses.py": {
+  "description": "Q1.2: clause split + particle role candidates.",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "out",
+    "flags": [
+     "--out"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "out",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "law",
+    "flags": [
+     "--law"
+    ],
+    "help": "L-ID (repeat)",
+    "metavar": null,
+    "multiple": true,
+    "name": "law",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "all",
+    "flags": [
+     "--all"
+    ],
+    "help": "every statute (no comparison)",
+    "metavar": null,
+    "multiple": false,
+    "name": "all",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "default": 22,
+    "dest": "jobs",
+    "flags": [
+     "--jobs"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "jobs",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "plain",
+    "flags": [
+     "--plain"
+    ],
+    "help": "status lines instead of the progress screen",
+    "metavar": null,
+    "multiple": false,
+    "name": "plain",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "default": 0,
+    "dest": "verbose",
+    "flags": [
+     "-v",
+     "--verbose"
+    ],
+    "help": "more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기)",
+    "metavar": null,
+    "multiple": false,
+    "name": "verbose",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "no_tui",
+    "flags": [
+     "--no-tui"
+    ],
+    "help": "no live dashboard, plain progress lines (실시간 화면 끄기)",
+    "metavar": null,
+    "multiple": false,
+    "name": "no_tui",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "quiet",
+    "flags": [
+     "-q",
+     "--quiet"
+    ],
+    "help": "no progress bars or intermediate output (조용히)",
+    "metavar": null,
+    "multiple": false,
+    "name": "quiet",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/q1_law_dates.py": {
+  "description": "Q1.1: date table of the pinned snapshot (frontmatter only) and date-based views.",
+  "options": [
+   {
+    "choices": [
+     "build",
+     "at",
+     "verify"
+    ],
+    "default": null,
+    "dest": "cmd",
+    "flags": [],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "cmd",
+    "positional": true,
+    "required": true,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "data",
+    "flags": [
+     "--data"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "data",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": [
+     "law",
+     "admrule",
+     "ordinance"
+    ],
+    "default": null,
+    "dest": "corpus",
+    "flags": [
+     "--corpus"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": true,
+    "name": "corpus",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "run",
+    "flags": [
+     "--run"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "run",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "at",
+    "flags": [
+     "--at"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "at",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": [
+     "in_force",
+     "pending",
+     "unavailable",
+     "repealed",
+     "unknown"
+    ],
+    "default": null,
+    "dest": "list",
+    "flags": [
+     "--list"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "list",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": 10,
+    "dest": "limit",
+    "flags": [
+     "--limit"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "limit",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": 0,
+    "dest": "seed",
+    "flags": [
+     "--seed"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "seed",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": 0,
+    "dest": "verbose",
+    "flags": [
+     "-v",
+     "--verbose"
+    ],
+    "help": "more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기)",
+    "metavar": null,
+    "multiple": false,
+    "name": "verbose",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "no_tui",
+    "flags": [
+     "--no-tui"
+    ],
+    "help": "no live dashboard, plain progress lines (실시간 화면 끄기)",
+    "metavar": null,
+    "multiple": false,
+    "name": "no_tui",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "quiet",
+    "flags": [
+     "-q",
+     "--quiet"
+    ],
+    "help": "no progress bars or intermediate output (조용히)",
+    "metavar": null,
+    "multiple": false,
+    "name": "quiet",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/q1_verbs.py": {
+  "description": "Q1.3: legal verb lexicon candidates → vocab/legal_verbs.tsv (top 200 clause-final predicates).",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "out",
+    "flags": [
+     "--out"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "out",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": 200,
+    "dest": "top",
+    "flags": [
+     "--top"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "top",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": 22,
+    "dest": "workers",
+    "flags": [
+     "--workers"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "workers",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "tsv",
+    "flags": [
+     "--tsv"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "tsv",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": 0,
+    "dest": "verbose",
+    "flags": [
+     "-v",
+     "--verbose"
+    ],
+    "help": "more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기)",
+    "metavar": null,
+    "multiple": false,
+    "name": "verbose",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "no_tui",
+    "flags": [
+     "--no-tui"
+    ],
+    "help": "no live dashboard, plain progress lines (실시간 화면 끄기)",
+    "metavar": null,
+    "multiple": false,
+    "name": "no_tui",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "quiet",
+    "flags": [
+     "-q",
+     "--quiet"
+    ],
+    "help": "no progress bars or intermediate output (조용히)",
+    "metavar": null,
+    "multiple": false,
+    "name": "quiet",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/q2_analyze.py": {
+  "description": "Q2.1–Q2.5 over a recovered sym run. Each task writes its own run under <workspace>/out/runs/.",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "run",
+    "flags": [
+     "--run"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "run",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "out",
+    "flags": [
+     "--out"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "out",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": "grounding,citations,closure,words,glossary",
+    "dest": "tasks",
+    "flags": [
+     "--tasks"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "tasks",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/q3_adr_measure.py": {
+  "description": "PLAN Q3.2: the measurements quoted in docs/adr/0001-0003. No LLM calls.",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "statutes",
+    "flags": [
+     "--statutes"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "statutes",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/q3_gosi_link.py": {
+  "description": "PLAN Q3.1: link administrative rules (admrule-kr) to the statute provisions named as their legal basis.",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "data",
+    "flags": [
+     "--data"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "data",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "statutes",
+    "flags": [
+     "--statutes"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "statutes",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": 0,
+    "dest": "limit",
+    "flags": [
+     "--limit"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "limit",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/q5_compare.py": {
+  "description": "",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "sym",
+    "flags": [
+     "--sym"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "sym",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "out",
+    "flags": [
+     "--out"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "out",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": 8,
+    "dest": "workers",
+    "flags": [
+     "--workers"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "workers",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": 25,
+    "dest": "sample",
+    "flags": [
+     "--sample"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "sample",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/q5_corpus.py": {
+  "description": "",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "out",
+    "flags": [
+     "--out"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "out",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": 8,
+    "dest": "workers",
+    "flags": [
+     "--workers"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "workers",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": 100,
+    "dest": "sample",
+    "flags": [
+     "--sample"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "sample",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/quantities.py": {
+  "description": "Numbers in existing sym answers as typed values (N1.1): re-emit every law group with lawlean.lean.quantity, count",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "sym",
+    "flags": [
+     "--sym"
+    ],
+    "help": "sym run directory with answers.jsonl",
+    "metavar": null,
+    "multiple": false,
+    "name": "sym",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "out",
+    "flags": [
+     "--out"
+    ],
+    "help": "pipeline out the answers were made from",
+    "metavar": null,
+    "multiple": false,
+    "name": "out",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "sanctions",
+    "flags": [
+     "--sanctions"
+    ],
+    "help": "sanctions.jsonl of an extract_rules run (rule ceilings)",
+    "metavar": null,
+    "multiple": false,
+    "name": "sanctions",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "lean_dir",
+    "flags": [
+     "--lean-dir"
+    ],
+    "help": "built Lake project (lake build Lawlean.Sym)",
+    "metavar": null,
+    "multiple": false,
+    "name": "lean_dir",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "compile",
+    "flags": [
+     "--compile"
+    ],
+    "help": "elaborate PIPA and --sample-laws other groups",
+    "metavar": null,
+    "multiple": false,
+    "name": "compile",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "default": 20,
+    "dest": "sample_laws",
+    "flags": [
+     "--sample-laws"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "sample_laws",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": 400,
+    "dest": "max_lean_kb",
+    "flags": [
+     "--max-lean-kb"
+    ],
+    "help": "skip larger groups in the compile sample",
+    "metavar": null,
+    "multiple": false,
+    "name": "max_lean_kb",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": 50,
+    "dest": "sample",
+    "flags": [
+     "--sample"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "sample",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": 20261213,
+    "dest": "seed",
+    "flags": [
+     "--seed"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "seed",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "labels",
+    "flags": [
+     "--labels"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "labels",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "runs",
+    "flags": [
+     "--runs"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "runs",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "to",
+    "flags": [
+     "--to"
+    ],
+    "help": "write into this directory instead of a new run directory",
+    "metavar": null,
+    "multiple": false,
+    "name": "to",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": 6,
+    "dest": "workers",
+    "flags": [
+     "--workers"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "workers",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": 1800,
+    "dest": "timeout",
+    "flags": [
+     "--timeout"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "timeout",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "no_tui",
+    "flags": [
+     "--no-tui"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "no_tui",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/split_export.py": {
+  "description": "Split a single export tree into a data tree and a Lean tree without exporting again (export.md §1).",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "tree",
+    "flags": [],
+    "help": "single export tree",
+    "metavar": null,
+    "multiple": false,
+    "name": "tree",
+    "positional": true,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "to",
+    "flags": [
+     "--to"
+    ],
+    "help": "data tree to write",
+    "metavar": null,
+    "multiple": false,
+    "name": "to",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "lean_to",
+    "flags": [
+     "--lean-to"
+    ],
+    "help": "Lean tree to write",
+    "metavar": null,
+    "multiple": false,
+    "name": "lean_to",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "plain",
+    "flags": [
+     "--plain"
+    ],
+    "help": "status lines instead of the progress screen",
+    "metavar": null,
+    "multiple": false,
+    "name": "plain",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/sym_trial.py": {
+  "description": "Can a local model write the symbolic IR (sym/SPEC.md)? Trial on a few articles, with parser feedback.",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "out",
+    "flags": [
+     "--out"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "out",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": "개인정보 보호법",
+    "dest": "law",
+    "flags": [
+     "--law"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "law",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": "",
+    "dest": "articles",
+    "flags": [
+     "--articles"
+    ],
+    "help": "조문 목록 (A15,A34,…). 없으면 정답지의 이 법 조문에서 --n 개",
+    "metavar": null,
+    "multiple": false,
+    "name": "articles",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": 12,
+    "dest": "n",
+    "flags": [
+     "--n"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "n",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": 2,
+    "dest": "retries",
+    "flags": [
+     "--retries"
+    ],
+    "help": "파서 오류 시 다시 묻는 횟수",
+    "metavar": null,
+    "multiple": false,
+    "name": "retries",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "lexicon",
+    "flags": [
+     "--lexicon"
+    ],
+    "help": "시작 어휘 (sym 파일의 vocab)",
+    "metavar": null,
+    "multiple": false,
+    "name": "lexicon",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": [
+     "on",
+     "off"
+    ],
+    "default": "off",
+    "dest": "think",
+    "flags": [
+     "--think"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "think",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "host",
+    "flags": [
+     "--host"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "host",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "model",
+    "flags": [
+     "--model"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "model",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": [
+     "ollama",
+     "openai",
+     "openrouter",
+     "anthropic"
+    ],
+    "default": null,
+    "dest": "backend",
+    "flags": [
+     "--backend"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "backend",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "backends",
+    "flags": [
+     "--backends"
+    ],
+    "help": "여러 엔드포인트 부하분산 JSON (server/backends.example.json). 기본 LAWLEAN_BACKENDS",
+    "metavar": null,
+    "multiple": false,
+    "name": "backends",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": 0,
+    "dest": "verbose",
+    "flags": [
+     "-v",
+     "--verbose"
+    ],
+    "help": "more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기)",
+    "metavar": null,
+    "multiple": false,
+    "name": "verbose",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "no_tui",
+    "flags": [
+     "--no-tui"
+    ],
+    "help": "no live dashboard, plain progress lines (실시간 화면 끄기)",
+    "metavar": null,
+    "multiple": false,
+    "name": "no_tui",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "quiet",
+    "flags": [
+     "-q",
+     "--quiet"
+    ],
+    "help": "no progress bars or intermediate output (조용히)",
+    "metavar": null,
+    "multiple": false,
+    "name": "quiet",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/t0_prefilter.py": {
+  "description": "T0 prefilter (PLAN_ML M5.0): rule routes over the pinned corpora, with counts and a seeded hand-check sample.",
+  "options": [
+   {
+    "choices": [
+     "admrule-kr",
+     "legalize-kr",
+     "ordinance-kr"
+    ],
+    "default": null,
+    "dest": "corpus",
+    "flags": [
+     "--corpus"
+    ],
+    "help": "default: all three",
+    "metavar": null,
+    "multiple": true,
+    "name": "corpus",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": 8,
+    "dest": "workers",
+    "flags": [
+     "--workers"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "workers",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": 100,
+    "dest": "sample",
+    "flags": [
+     "--sample"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "sample",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": 20261212,
+    "dest": "seed",
+    "flags": [
+     "--seed"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "seed",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": 0,
+    "dest": "verbose",
+    "flags": [
+     "-v",
+     "--verbose"
+    ],
+    "help": "more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기)",
+    "metavar": null,
+    "multiple": false,
+    "name": "verbose",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "no_tui",
+    "flags": [
+     "--no-tui"
+    ],
+    "help": "no live dashboard, plain progress lines (실시간 화면 끄기)",
+    "metavar": null,
+    "multiple": false,
+    "name": "no_tui",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "quiet",
+    "flags": [
+     "-q",
+     "--quiet"
+    ],
+    "help": "no progress bars or intermediate output (조용히)",
+    "metavar": null,
+    "multiple": false,
+    "name": "quiet",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/verify_refs.py": {
+  "description": "Check the graph's article references (review candidates, not errors).",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "graph",
+    "flags": [
+     "--graph"
+    ],
+    "help": "stage 02 run directory",
+    "metavar": null,
+    "multiple": false,
+    "name": "graph",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "cache",
+    "flags": [
+     "--cache"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "cache",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "network",
+    "flags": [
+     "--network"
+    ],
+    "help": "use this lawgo-network run instead of rebuilding from the cache",
+    "metavar": null,
+    "multiple": false,
+    "name": "network",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "out",
+    "flags": [
+     "--out"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "out",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "to",
+    "flags": [
+     "--to"
+    ],
+    "help": "write into this directory instead of a new run directory",
+    "metavar": null,
+    "multiple": false,
+    "name": "to",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": 4,
+    "dest": "workers",
+    "flags": [
+     "--workers"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "workers",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": 0,
+    "dest": "seed",
+    "flags": [
+     "--seed"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "seed",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "broken_csv",
+    "flags": [
+     "--broken-csv"
+    ],
+    "help": "analysis/broken_refs.csv of the matching 03 run: adds precision per grade",
+    "metavar": null,
+    "multiple": false,
+    "name": "broken_csv",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "snapshot",
+    "flags": [
+     "--snapshot"
+    ],
+    "help": "read only the cache files this list names (default: the graph's lawgo_snapshot.jsonl if it has one)",
+    "metavar": null,
+    "multiple": false,
+    "name": "snapshot",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": 0,
+    "dest": "verbose",
+    "flags": [
+     "-v",
+     "--verbose"
+    ],
+    "help": "more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기)",
+    "metavar": null,
+    "multiple": false,
+    "name": "verbose",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "no_tui",
+    "flags": [
+     "--no-tui"
+    ],
+    "help": "no live dashboard, plain progress lines (실시간 화면 끄기)",
+    "metavar": null,
+    "multiple": false,
+    "name": "no_tui",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "quiet",
+    "flags": [
+     "-q",
+     "--quiet"
+    ],
+    "help": "no progress bars or intermediate output (조용히)",
+    "metavar": null,
+    "multiple": false,
+    "name": "quiet",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ }
+}

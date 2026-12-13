@@ -69,3 +69,12 @@ def verify_refs(run: Path) -> tuple[dict, list[Path]]:
     rows = [(d["key"][0], d["status"]) for d in build.iter_jsonl(pairs) if d["status"] != "both"]
     rows += [(build.law_of(d["src"]), "flag:" + d["flag"]) for d in build.iter_jsonl(flags)]
     return build.count_findings(rows), [pairs, flags]
+
+
+# the files each finding source reads, relative to its run directory
+SOURCE_FILES = {"analyses": ("analysis/broken_refs.csv",), "checks": ("check/defects.jsonl",),
+                "rules": ("items.jsonl",), "verify": ("cross_pairs.jsonl", "same_flagged.jsonl")}
+
+
+def source_files(key: str, run: Path) -> list[Path]:
+    return [run / f for f in SOURCE_FILES[key]]

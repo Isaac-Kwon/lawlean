@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """MP1 law map data: one lawmap.json (lawlean.lawmap/v1) from a graph run.
 
-  python scripts/lawmap.py run --graph <graph run id or dir> [--analyses R] [--checks R] [--rules R] [--verify R]
+  python scripts/lawmap.py run --graph <graph run id or dir> [--analyses-run R] [--checks-run R] [--rules-run R] [--verify-run R]
       [--lawgo-cache DIR] [--today YYYY-MM-DD] [--dest DIR] [--plain]
   python scripts/lawmap.py domain-table [--write | --check]
 
@@ -97,6 +97,8 @@ def cmd_run(a) -> int:
         print(f"warning: input run is superseded: {s}", file=sys.stderr)
     input_runs = {k: inputs.run_id_of(v) for k, v in (("graph", g), *opt.items())}
     files = [g / "laws.jsonl", g / "edges.jsonl", g / "law_edges.csv"]
+    for k, v in opt.items():                  # every file the stage reads goes into inputs[] with its hash
+        files += inputs.source_files(k, v)
     cfg = {"graph": g, "lawgo_cache": cache if cache.is_dir() else None, "today": today, "table": table,
            "audited_cross_law_refs": a.audited_cross_law_refs, **opt}
     ctx = {"corpus_commit": commit, "code_commit": runio.git(ROOT, "rev-parse", "HEAD"), "input_runs": input_runs}
@@ -122,6 +124,8 @@ def cmd_run(a) -> int:
                     sr.counts = {"unit": "law", "total": res["counts"]["laws"]}
                     sr.run.m["params"]["stats"] = res["counts"]
                     sr.run.m["params"]["lsstmd_files"] = res["used"]
+                    sr.run.m["inputs"] += [{"type": "file", "file": (cache / u["file"]).resolve().relative_to(ws.resolve()).as_posix(),
+                                            "sha256": u["sha256"]} for u in res["used"]]
                 where = sr.dir
         finally:
             if board:
@@ -150,7 +154,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--graph", required=True, help="graph run (id under out/runs, or a directory)")
     for k, h in (("analyses", "analyses run (analysis/broken_refs.csv)"), ("checks", "17_check run (check/defects.jsonl)"),
                  ("rules", "q7_rule_checks run (items.jsonl)"), ("verify", "verify_refs run (cross_pairs.jsonl)")):
-        r.add_argument(f"--{k}", help=h)
+        r.add_argument(f"--{k}-run", f"--{k}", dest=k, help=h)
     r.add_argument("--lawgo-cache", help="lsStmd cache directory (default: data/collection/lawgo-api/lsStmd)")
     r.add_argument("--today", help="date for the pending flag (default: the analyses run's date, else 2026-12-09)")
     r.add_argument("--audited-cross-law-refs", type=int, help="audited figure to show beside the reconciliation")

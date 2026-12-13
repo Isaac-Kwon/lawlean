@@ -5,7 +5,9 @@ import datetime as dt
 from textual.widgets import Button, DataTable, Input, TabbedContent
 
 from daemon_util import Daemon, make_corpus
-from lawlean.tui.app import Lawlean, Launch, parse_params, rate_eta
+from lawlean.cli import schema
+from lawlean.tui.app import Lawlean, parse_params, rate_eta
+from lawlean.tui.forms import CommandForm
 
 
 def test_parse_params_and_eta():
@@ -17,6 +19,25 @@ def test_parse_params_and_eta():
     assert rate_eta(dict(job, status="succeeded")) == ""
 
 
+def select_command(app, command_id: str):
+    """Put the cursor of the Commands tab on a command (the table lists every command of the schema)."""
+    app.query_one("#tabs", TabbedContent).active = "commands-tab"
+    table = app.query_one("#commands", DataTable)
+    table.move_cursor(row=list(app.commands).index(command_id))
+    table.focus()
+
+
+async def run_form(app, pilot, command_id: str, **fields):
+    select_command(app, command_id)
+    await pilot.press("enter")
+    await pilot.pause()
+    assert isinstance(app.screen, CommandForm) and app.screen.cmd.id == command_id
+    for name, value in fields.items():
+        app.screen.query_one("#opt-" + name.replace("_", "-"), Input).value = value
+    app.screen.query_one("#submit", Button).press()
+    await pilot.pause()
+
+
 def test_launch_detach_and_attach_again(isolated):
     make_corpus(isolated)
     daemon = Daemon()
@@ -25,13 +46,12 @@ def test_launch_detach_and_attach_again(isolated):
     async def first():
         app = Lawlean(client, refresh=0.2)
         async with app.run_test(size=(140, 45)) as pilot:
-            stages = app.query_one("#stages", DataTable)
-            assert stages.row_count > 10
-            app.query_one("#tabs", TabbedContent).active = "stages-tab"
-            stages.focus()
-            await pilot.press("enter")                         # the first row is 01_enumerate
             await pilot.pause()
-            assert isinstance(app.screen, Launch)
+            assert app.query_one("#commands", DataTable).row_count == len(schema.commands())
+            select_command(app, "collection.enumerate")
+            await pilot.press("enter")
+            await pilot.pause()
+            assert isinstance(app.screen, CommandForm)
             app.screen.query_one("#preset-name", Input).value = "mine"
             app.screen.query_one("#submit", Button).press()
             await pilot.pause()
@@ -46,7 +66,9 @@ def test_launch_detach_and_attach_again(isolated):
     async def second():
         app = Lawlean(client, refresh=0.2)
         async with app.run_test(size=(140, 45)) as pilot:
-            await pilot.pause(0.5)
+            await pilot.pause()
+            app.action_refresh()                                # the first poll, without waiting for the timer
+            await pilot.pause()
             assert app.jobs[job_id]["status"] == "succeeded"
             assert app.log_tail(app.jobs[job_id]["run_id"])
             app.query_one("#tabs", TabbedContent).active = "runs-tab"
@@ -57,3 +79,62 @@ def test_launch_detach_and_attach_again(isolated):
         asyncio.run(second())
     finally:
         daemon.stop()
+
+
+def test_chain_collection_graph_analyses_catalog_inside_the_tui(isolated):
+    """One session, no other program: enumerate -> graph -> analyses -> catalog, each started from its form."""
+    make_corpus(isolated)
+    daemon = Daemon()
+    client = daemon.start()
+
+    async def chain():
+        app = Lawlean(client, refresh=0.2)
+        async with app.run_test(size=(140, 45)) as pilot:
+            await pilot.pause()
+            for command in ("collection.enumerate", "graph.build", "analysis.analyses", "export.index"):
+                before = {j["job_id"] for j in client.get("/v1/jobs")["items"]}
+                await run_form(app, pilot, command)
+                new = [j["job_id"] for j in client.get("/v1/jobs")["items"] if j["job_id"] not in before]
+                assert len(new) == 1, command
+                [done] = daemon.wait_jobs(new)
+                assert done["status"] == "succeeded", (command, done["error"])
+                app.action_refresh()
+                await pilot.pause()
+                assert app.jobs[new[0]]["status"] == "succeeded"
+            assert app.query_one("#jobs", DataTable).row_count == 4
+
+    try:
+        asyncio.run(chain())
+    finally:
+        daemon.stop()
+
+
+def test_every_command_has_a_form_with_all_its_choices(isolated):
+    """The form of every command shows every option; options with a choice provider have a Pick button, and the
+    picker lists the provider's values."""
+    from lawlean.cli import groups
+    from lawlean.tui.forms import PickScreen
+    daemon_client = type("C", (), {"port": 0, "get": lambda *a: {"items": []}, "post": lambda *a: None})()
+    cfg = __import__("lawlean.platform.config", fromlist=["load"]).load()
+
+    async def look():
+        app = Lawlean(daemon_client, refresh=60, cfg=cfg)
+        async with app.run_test(size=(140, 45)) as pilot:
+            await pilot.pause()
+            for cmd in schema.commands():
+                app.push_screen(CommandForm(cfg, cmd))
+                await pilot.pause()
+                form = app.screen
+                for o in cmd.options:
+                    assert form.query("#opt-" + o.name.replace("_", "-")), (cmd.id, o.name)
+                    has_pick = bool(form.query("#pick-opt-" + o.name.replace("_", "-")))
+                    assert has_pick == bool(o.provider and o.provider != "boolean"), (cmd.id, o.name)
+                app.pop_screen()
+                await pilot.pause()
+            cmd = schema.find("collection", "enumerate-ext")
+            app.push_screen(PickScreen(cfg, cmd, cmd.option("corpus")))
+            await pilot.pause()
+            assert app.screen.items == groups.resolve_choices(cfg, "collection", "enumerate-ext", "corpus")["items"]
+            assert [i["value"] for i in app.screen.items] == ["admrule", "ordinance", "precedent"]
+
+    asyncio.run(look())

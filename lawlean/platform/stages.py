@@ -57,6 +57,7 @@ ART: dict[str, tuple[str, ...]] = {
     "rule_checks": ("rule_checks/",),
     "closure": ("closure/",),
     "lawmap": ("lawmap.json",),
+    "tool_output": ("tool/",),
 }
 
 
@@ -97,6 +98,8 @@ class Stage:
     copy_inputs: bool = False                    # the script rewrites an input file: never hard link
     continues: bool = False                      # a rule stage that skips finished work when run again
     secrets: tuple[str, ...] = ()                # must be set where the job runs; checked before a run is made
+    kind: str = "stage"                          # "tool": a script or module that has no outputs of its own (platform/tools.py)
+    module: str | None = None                    # tool run as ``python -m <module>`` instead of scripts/<script>
 
     @property
     def keeps_work(self) -> bool:
@@ -112,7 +115,9 @@ class Stage:
     def spec(self) -> dict:
         """The public lawlean.stage/v1 entry."""
         return {"schema": "lawlean.stage/v1", "id": self.id, "version": self.version, "title": self.title,
-                "status": self.status, "command": ["{python}", "{root}/scripts/" + self.script, *self.args],
+                "status": self.status,
+                "command": ["{python}", *(["-m", self.module] if self.module else ["{root}/scripts/" + self.script]),
+                            *self.args],
                 "inputs": [{"artifact": i.artifact, "required": i.required, "from_stage": i.from_stage}
                            for i in self.inputs],
                 "requires_corpora": list(self.corpora),
@@ -297,8 +302,17 @@ STAGES: list[Stage] = [
           inputs=[In("laws", L01), In("units", L01), In("parsed_docs", L01), In("edges", L02)],
           outputs=[Out("rule_checks")], params={"sanctions": STR}, parallel_unit="none"),
     Stage("lawmap", "Law map data (domains, folding, aggregated cross-law edges, finding counts)", "lawmap.py",
-          ["run", "--graph", "{work_dir}", "--dest", "{work_dir}/lawmap", "--plain"],
-          inputs=[In("laws", L01), In("edges", L02), In("law_graph", L02)], outputs=[Out("lawmap", "lawmap/lawmap.json")]),
+          ["run", "--graph", "{work_dir}", "--dest", "{work_dir}/lawmap", *flag("--analyses-run", "analyses_run"),
+           *flag("--checks-run", "checks_run"), *flag("--rules-run", "rules_run"), *flag("--verify-run", "verify_run"),
+           *flag("--lawgo-cache", "lawgo_cache"), *flag("--today", "today"), *flag("--note", "note"), "--plain"],
+          inputs=[In("laws", L01), In("edges", L02), In("law_graph", L02)], outputs=[Out("lawmap", "lawmap/lawmap.json")],
+          params={**{k: {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$", "description": d} for k, d in (
+                      ("analyses_run", "analyses run (stage 03) for the broken-reference counts"),
+                      ("checks_run", "17_check run for the defect counts"),
+                      ("rules_run", "q7_rule_checks run for the rule-check counts"),
+                      ("verify_run", "verify_refs run for the law.go.kr disagreement counts"))},
+                  "lawgo_cache": {**STR, "description": "lsStmd cache directory (parent fallback)"},
+                  "today": {**STR, "description": "YYYY-MM-DD for the pending flag"}, "note": STR}),
     Stage("17_check", "Defect checks in Python and Lean", "17_check.py",
           ["{param:cmd}", "--dest", "{work_dir}/check", *flag("--laws", "laws"), *flag("--today", "today"),
            *flag("--examples", "examples"), *flag("--jobs", "jobs"), *flag("--timeout", "timeout")],
@@ -375,6 +389,17 @@ for _s in STAGES:
         _s.resumable = True
 
 BY_ID = {s.id: s for s in STAGES}
+
+
+def _register_tools() -> None:
+    from lawlean.platform import tools
+    for t in tools.build():
+        if t.id not in BY_ID:
+            STAGES.append(t)
+            BY_ID[t.id] = t
+
+
+_register_tools()
 
 
 def get(stage_id: str) -> Stage:
