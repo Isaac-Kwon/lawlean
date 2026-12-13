@@ -28,3 +28,20 @@ def test_near_pairs_need_a_shared_start_and_length():
 
 def test_spacing_variants_are_found():
     assert bodies.near_pairs(["국가 인권위원회", "국가인권위원회"])[0][2] == "same_after_spacing"
+
+
+def test_creator_newer_needs_another_law_promulgated_later():
+    old = {"uid": "L1", "promulgated": "2000-01-01"}
+    new = {"uid": "L2", "promulgated": "2020-01-01"}
+    assert bodies.creator_newer(new, old) == 1
+    assert bodies.creator_newer(old, new) == 0
+    assert bodies.creator_newer(old, {"uid": "L1", "promulgated": "1990-01-01"}) == 0
+    assert bodies.creator_newer({"uid": "L3"}, old) == 0
+
+
+def test_stale_edge_must_be_unambiguous_refers_with_newer_creator():
+    e = {"edge": "refers", "creator_newer": 1, "ambiguous": 0}
+    assert bodies.is_stale(e)
+    assert not bodies.is_stale({**e, "ambiguous": 1})
+    assert not bodies.is_stale({**e, "creator_newer": 0})
+    assert not bodies.is_stale({**e, "edge": "creates"})

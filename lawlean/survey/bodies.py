@@ -88,6 +88,16 @@ def near_pairs(names: list[str]) -> list[tuple[str, str, str]]:
     return sorted(out)
 
 
+def creator_newer(creator_law: dict, referrer_law: dict) -> int:
+    """1 when the creating law was promulgated after the referring law (and is another law): the reference may be stale."""
+    return int(referrer_law["uid"] != creator_law["uid"] and (creator_law.get("promulgated") or "") > (referrer_law.get("promulgated") or ""))
+
+
+def is_stale(edge: dict) -> bool:
+    """A review candidate: a refers edge, creator newer, resolved to one creator."""
+    return edge["edge"] == "refers" and bool(edge["creator_newer"]) and not edge["ambiguous"]
+
+
 def run(ctx: Ctx, life) -> dict:
     laws = common.load_laws(ctx.graph)
     ctx.progress("creations")
@@ -170,7 +180,7 @@ def run(ctx: Ctx, life) -> dict:
                 edges.append({"body_id": c["body_id"], "body": c["body"], "creator_law": c["creator_law_uid"],
                               "creator_uid": c["creator_uid"], "src_uid": u["uid"], "src_article": article_of(u["uid"]),
                               "src_law": lw["uid"], "edge": "refers", "ambiguous": amb,
-                              "creator_newer": int(lw["uid"] != cl["uid"] and (cl.get("promulgated") or "") > (lw.get("promulgated") or "")),
+                              "creator_newer": creator_newer(cl, lw),
                               "force": lw["force"]})
     edges.sort(key=lambda e: (e["body_id"], e["edge"], e["src_uid"]))
     common.write_tsv(life.out("bodies.tsv"), ["body_id", "body", "creator_law_uid", "creator_law", "kind", "creator_uid", "article",
@@ -191,7 +201,7 @@ def run(ctx: Ctx, life) -> dict:
     common.write_tsv(life.out("near_duplicate_names.tsv"), ["a", "b", "why", "a_laws", "b_laws", "a_uid", "b_uid"], near)
 
     refs = [e for e in edges if e["edge"] == "refers"]
-    stale = [e for e in refs if e["creator_newer"] and not e["ambiguous"]]
+    stale = [e for e in refs if is_stale(e)]
     bylaw = defaultdict(Counter)
     for r in reg:
         bylaw[r["creator_law_uid"]]["bodies_created"] += 1
@@ -219,7 +229,7 @@ def run(ctx: Ctx, life) -> dict:
              "by_force": {f: sum(1 for r in reg if r["force"] == f) for f in (IN_FORCE, LATER)},
              "by_how": dict(Counter(r["how"] for r in reg)),
              "names_with_several_creators": len(dup_same), "near_duplicate_pairs": len(near),
-             "reference_edges": len(refs), "references_from_other_laws": sum(1 for e in refs if e["src_law"] != e["creator_law"]),
+             "reference_edges": len(refs), "edges_refers": len(refs), "edges_creates": len(edges) - len(refs), "edges_total": len(edges), "references_from_other_laws": sum(1 for e in refs if e["src_law"] != e["creator_law"]),
              "ambiguous_edges": sum(e["ambiguous"] for e in refs), "creator_newer_edges": sum(e["creator_newer"] for e in refs),
              "creator_newer_unambiguous": len(stale),
              "refs_by_force": {f: sum(1 for e in refs if e["force"] == f) for f in (IN_FORCE, LATER)},
@@ -227,5 +237,11 @@ def run(ctx: Ctx, life) -> dict:
              "generic_names": sum(r["generic"] for r in reg),
              "judged": common.judged_counts(samples)}
     common.write_json(life.out("stats.json"), stats)
-    life.counts = {"bodies": len(reg), "reference_edges": len(refs), "near_duplicate_pairs": len(near), "creator_newer": len(stale)}
+    creates = [e for e in edges if e["edge"] == "creates"]
+    life.counts = {"bodies": len(reg), "edges_total": len(edges), "edges_refers": len(refs), "edges_creates": len(creates),
+                   "near_duplicate_pairs": len(near), "creator_newer": len(stale)}
+    life.descriptions = {"edges_total": "rows of body_edges.tsv (edges_refers + edges_creates)",
+                         "edges_refers": "rows with edge == refers: a later unit that names a registry body",
+                         "edges_creates": "rows with edge == creates: the creating unit of each body (one per body)",
+                         "creator_newer": "refers edges with creator_newer == 1 and ambiguous == 0 (rows of the stale sample pool)"}
     return stats
