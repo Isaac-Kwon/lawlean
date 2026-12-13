@@ -1,4 +1,5 @@
 import Lawlean.Core
+import Lawlean.Quantity
 
 /-!
 # Lawlean.Sym — target of the symbolic IR (sym/SPEC.md)
@@ -91,6 +92,9 @@ structure SanctionB where
   /-- 상한 (원): capOk w x m ↔ 금액 m 이 상한 안 -/
   capOk    : World → Entity → Nat → Prop
   violates : List Uid := []
+  /-- 법정형·상한 as typed values with the sanction word (`("벌금", .bound .le (.money 30000000))`,
+  `("징역", .bound .le (.period { years := 3 }))`), read by rule from the statute text (N1.1) -/
+  ceilings : List (String × Quantity.Value) := []
 
 /-! ## deeming with scope ("벌칙을 적용할 때에는 공무원으로 본다") -/
 structure Deeming where
