@@ -18,6 +18,9 @@
 .md-search__form { background-color: var(--md-code-bg-color); }
 .md-search__input, .md-search__input::placeholder, .md-search__icon { color: var(--md-default-fg-color--light); }
 .md-source { color: var(--md-default-fg-color--light); }
+/* The drawer (phone) shows the repository block on the dark primary header: keep it light there (the rule above is for the top bar). */
+.md-nav__source .md-source, .md-nav__source .md-source__repository { color: var(--md-primary-bg-color); }
+.md-nav__source .md-source__facts { color: var(--md-primary-bg-color); opacity: .8; }
 
 .md-typeset h1, .md-typeset h2 { font-weight: 700; letter-spacing: -.01em; }
 
