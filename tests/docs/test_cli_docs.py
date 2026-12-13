@@ -632,3 +632,66 @@ def test_environment_screenshots(browser, server, doc):
         page.locator("#cli-explorer").screenshot(path=str(out / f"env-{what}-{lang}-{device}-{scheme}.png"))
         assert errors == []
         context.close()
+
+
+# ---------------------------------------------------------------- phone layout (W10): nothing widens the page
+def _content_pages(site):
+    """Built pages, without the redirect stubs for pages that moved to the website."""
+    return sorted(p.parent.relative_to(site).as_posix() for p in site.rglob("index.html") if "Moved" not in p.read_text(encoding="utf-8")[:300])
+
+
+def _open(browser, server, path, width, height=800):
+    context = browser.new_context(viewport={"width": width, "height": height})
+    page = context.new_page()
+    page.goto(f"{server}/{path}/" if path != "." else f"{server}/")
+    return context, page
+
+
+@pytest.mark.parametrize("width", [375, 390])
+def test_no_page_level_horizontal_overflow_on_a_phone(browser, server, site, width):
+    context = browser.new_context(viewport={"width": width, "height": 800})
+    page = context.new_page()
+    bad = []
+    pages = _content_pages(site)
+    assert len(pages) > 30
+    for p in pages:
+        page.goto(f"{server}/{p}/" if p != "." else f"{server}/")
+        r = page.evaluate("({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth})")
+        if r["sw"] > r["cw"]:
+            bad.append(f"{p}: {r['sw']} > {r['cw']}")
+    context.close()
+    assert bad == []
+
+
+BOXES = "[...document.querySelectorAll('.md-typeset__scrollwrap')].map(e => ({sw: e.scrollWidth, cw: e.clientWidth, ox: getComputedStyle(e).overflowX, bar: e.offsetHeight - e.clientHeight, tab: e.getAttribute('tabindex'), role: e.getAttribute('role'), label: e.getAttribute('aria-label')}))"
+
+
+def test_wide_table_scrolls_in_its_own_box_and_shows_no_bar_when_it_fits(browser, server):
+    path = "docs/cli-reference/analysis"
+    c1, phone = _open(browser, server, path, 375)
+    narrow = phone.evaluate(BOXES)
+    assert narrow and all(b["ox"] == "auto" and b["tab"] == "0" and b["role"] == "region" and b["label"] for b in narrow)
+    wide = [i for i, b in enumerate(narrow) if b["sw"] > b["cw"]]
+    assert wide, "no table is wider than the phone column"
+    assert phone.evaluate("document.documentElement.scrollWidth") == phone.evaluate("document.documentElement.clientWidth")
+    box = phone.locator(".md-typeset__scrollwrap").nth(wide[0])
+    box.evaluate("e => { e.scrollLeft = 9999 }")
+    assert box.evaluate("e => e.scrollLeft") > 0
+    assert phone.evaluate("document.documentElement.scrollLeft") == 0
+    c2, desk = _open(browser, server, path, 1440, 900)
+    for i, b in enumerate(desk.evaluate(BOXES)):
+        if b["sw"] <= b["cw"]:
+            assert b["bar"] == 0, f"box {i} shows a scrollbar although it fits"
+    # at least one box that needed scrolling on the phone fits on the desktop
+    assert any(b["sw"] <= b["cw"] for i, b in enumerate(desk.evaluate(BOXES)) if i in wide)
+    c1.close(); c2.close()
+
+
+def test_explainer_tree_fits_a_phone(browser, server):
+    context, page, errors = open_explorer(browser, server, viewport={"width": 375, "height": 812})
+    r = page.evaluate("({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth})")
+    assert r["sw"] <= r["cw"]
+    page.locator("svg.cx-graph g.cx-node[data-id='g:llm']").click() if page.evaluate("window.lawleanCliExplorer.mode()") == "graph" else None
+    r = page.evaluate("({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth})")
+    assert r["sw"] <= r["cw"]
+    context.close()
