@@ -33,7 +33,7 @@ describe("viewSteps", () => {
   const view = { schema: "lawlean.view/v1" as const, stage: "s", title: "T", steps: [{ id: "a", title: "Read", title_ko: "읽기", status: "done" as const, counts: { n: 2 } }] };
   it("picks the Korean title when asked and present", () => {
     expect(viewSteps(view, true)[0]!).toMatchObject({ title: "읽기", counts: [{ name: "n", value: 2 }] });
-    expect(viewSteps(view, false)[0].title).toBe("Read");
+    expect(viewSteps(view, false)[0]!.title).toBe("Read");
     expect(viewSteps(null, true)).toEqual([]);
   });
 });
