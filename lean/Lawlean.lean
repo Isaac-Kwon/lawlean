@@ -1,6 +1,7 @@
 import Lawlean.Core
 import Lawlean.Quantity
 import Lawlean.Legal
+import Lawlean.Meta
 import Lawlean.Sym
 import Lawlean.Check
 import Lawlean.Base
