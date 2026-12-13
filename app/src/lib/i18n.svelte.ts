@@ -508,3 +508,5 @@ export function setLang(lang: Lang): void {
 
 export const t = (key: string): string => (i18n.lang === "ko" ? (ko[key] ?? key) : key);
 export const koreanStrings: Readonly<Record<string, string>> = ko;
+/** Adds Korean strings of a part that only some builds contain (the desktop workbench). */
+export const addKorean = (extra: Record<string, string>): void => void Object.assign(ko, extra);

@@ -20,7 +20,7 @@
   import OriginLegend from "../lib/OriginLegend.svelte";
   import RefsPanel from "./RefsPanel.svelte";
 
-  let { source, uid }: { source: Source; uid: string } = $props();
+  let { source, uid, initialTab = "refs" }: { source: Source; uid: string; initialTab?: string } = $props();
 
   const law = $derived(lawOf(uid));
   // A much-cited law: citing laws are loaded only when asked for.
@@ -30,7 +30,7 @@
   ]));
 
   const TABS = [["refs", "References"], ["grammar", "Sentence"], ["norms", "Norms"], ["lean", "Lean"], ["terms", "Terms"], ["notes", "Notes"]] as const;
-  let tab: (typeof TABS)[number][0] = $state("refs");
+  let tab: (typeof TABS)[number][0] = $state(TABS.find(([id]) => id === initialTab)?.[0] ?? "refs");
   let variant: LeanVariant = $state("pure");
   let showTerms = $state(false);
   let showTable = $state(false);
