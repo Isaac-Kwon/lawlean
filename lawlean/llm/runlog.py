@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import atexit
 import datetime as dt
+import hashlib
 import json
 import os
 import socket
@@ -88,6 +89,21 @@ class RunLog:
                      "args": a, "env": {k: os.environ[k] for k in os.environ if k.startswith("LAWLEAN_")}}
         self.finished = False
 
+    def record_prompts(self, paths: list[Path], root: Path | None = None) -> dict:
+        """Record the sha256 of the prompt files this run sends (info["prompts"], info["prompt_hash"] = their
+        combined hash), so a rerun manifest can say which wording produced its answers. Missing files are skipped.
+        이 실행이 보내는 프롬프트 파일의 해시를 실행 기록에 남긴다."""
+        files = {}
+        for p in paths:
+            p = Path(p)
+            if p.is_file():
+                key = p.relative_to(root).as_posix() if root and p.is_relative_to(root) else p.name
+                files[key] = hashlib.sha256(p.read_bytes()).hexdigest()
+        self.info["prompts"] = files
+        self.info["prompt_hash"] = hashlib.sha256("".join(f"{k}:{v}\n" for k, v in files.items()).encode()).hexdigest() \
+            if files else None
+        return files
+
     def add(self, meta: dict, ok: bool, attempt: int, error: str, ctx: dict) -> None:
         r = {"ok": ok, "attempt": attempt, "t": round(time.time() - self.t0, 2), "ctx": ctx, "error": error[:200],
              "prompt": meta.get("prompt_tokens") or 0, "output": meta.get("output_tokens") or 0,
@@ -155,7 +171,7 @@ class RunLog:
                     for f in b:
                         by[k][kk][f] = by[k][kk].get(f, 0) + b[f]
         (self.d / f"{self.name}_summary.json").write_text(json.dumps({"name": self.name, "total": tot, "by": by,
-                                                                     "runs": [{**{k: r.get(k) for k in ("stamp", "start", "end", "model", "backend", "server", "git")},
+                                                                     "runs": [{**{k: r.get(k) for k in ("stamp", "start", "end", "model", "backend", "server", "git", "prompts", "prompt_hash")},
                                                                                "stats": {k: v for k, v in r["stats"].items() if k != "by"}} for r in runs]},
                                                                     ensure_ascii=False, indent=1), encoding="utf-8")
         h = lambda n: f"{n:,}"  # noqa: E731
