@@ -1,0 +1,268 @@
+# `lawlean-cli graph`
+
+Reference graph of laws, articles and terms; graph comparison and views.
+
+| Commands | Summary |
+|---|---|
+| [`alias-table`](#graph-alias-table) | Corpus-wide table of short law names |
+| [`build`](#graph-build) | Name and reference graph |
+| [`closure`](#graph-closure) | Concept closure of a term, article, actor or act |
+| [`compare-graphs`](#graph-compare-graphs) | Compare two graph runs and list what changed |
+| [`ext-graph`](#graph-ext-graph) | References of administrative rules and ordinances |
+| [`lawmap`](#graph-lawmap) | Law map data (domains, folding, aggregated cross-law edges, finding counts) |
+| [`lawmap-domain-table`](#graph-lawmap-domain-table) | Make or check the ministry-to-domain table of the law map |
+| [`precedent-graph`](#graph-precedent-graph) | Precedent to statute graph (needs full history) |
+| [`visualize-dashboard`](#graph-visualize-dashboard) | HTML dashboard of the graph statistics |
+| [`visualize-ego`](#graph-visualize-ego) | HTML view of the neighbourhood of one unit |
+| [`visualize-laws`](#graph-visualize-laws) | HTML view of the law-to-law graph |
+
+### `graph alias-table` { #graph-alias-table }
+
+Corpus-wide table of short law names
+
+Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+Corpus-wide table of short law names. Reads the outputs of earlier runs: laws, units (the current run of the producing stage unless --input-run names another). Writes: aliases.
+
+**Examples**
+
+```bash
+lawlean-cli graph alias-table
+lawlean-cli graph alias-table --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--min-count` | `integer` |  |  | free number | Smallest number of laws that must use a short name. |
+| `--min-share` | `number` |  |  | free number | Smallest share of the corpus that must use a short name. |
+| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+
+### `graph build` { #graph-build }
+
+Name and reference graph
+
+Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+Name and reference graph. Reads the outputs of earlier runs: laws, parsed_docs, units (the current run of the producing stage unless --input-run names another). Writes: article_order, edges, graph_report, law_graph, term_uses, terms.
+
+**Examples**
+
+```bash
+lawlean-cli graph build
+lawlean-cli graph build --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--max-term-uses` | `integer` |  |  | free number | Largest number of uses kept per term. |
+| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+
+### `graph closure` { #graph-closure }
+
+Concept closure of a term, article, actor or act
+
+Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+Concept closure of a term, article, actor or act. Reads the outputs of earlier runs: edges, law_graph, laws, term_uses, terms, units (the current run of the producing stage unless --input-run names another). Writes: closure.
+
+**Examples**
+
+```bash
+lawlean-cli graph closure --query <QUERY>
+lawlean-cli graph closure --query <QUERY> --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--query` (repeatable) | `string` |  | yes | free text; accepts `@file` | Term, article, actor or act to start from; repeat for several. |
+| `--group` | `string` |  |  | free text | Restrict the closure to one group of units. |
+| `--depth` | `integer` |  |  | free number | How many steps of relations to follow from the query. |
+| `--rels` | `string` |  |  | free text | Comma-separated relation names to follow. |
+| `--limit` | `integer` |  |  | free number | Largest number of nodes returned. |
+| `--format` | `string` | `md` |  | one of `md`, `json`, `dot`, `lean` | Output format: md, json, dot (graph) or lean. |
+| `--forward` | `boolean` |  |  | switch | Follow links forward (what the item refers to) instead of backward (what refers to it). |
+| `--through-laws` | `boolean` |  |  | switch | Follow links across law boundaries. |
+| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+
+### `graph compare-graphs` { #graph-compare-graphs }
+
+Compare two graph runs and list what changed
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+**Examples**
+
+```bash
+lawlean-cli graph compare-graphs --old <OLD> --new <NEW>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--old` | `path` |  | yes | from `runs` | The older graph run. |
+| `--new` | `path` |  | yes | from `runs` | The newer graph run. |
+| `--out` | `path` |  |  | free path | Directory with the pinned graph, for lookups. |
+| `--seed` | `integer` | `0` |  | free number | Seed of the random sample, so a run can be repeated. |
+| `--verbose -v` | `string` | `0` |  | free text | Print more detail. |
+| `--no-tui` | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
+| `--quiet -q` | `boolean` | `false` |  | switch | Print only warnings and errors. |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+
+### `graph ext-graph` { #graph-ext-graph }
+
+References of administrative rules and ordinances
+
+Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+References of administrative rules and ordinances. Reads the outputs of earlier runs: laws, parsed_docs, units (the current run of the producing stage unless --input-run names another).
+
+**Examples**
+
+```bash
+lawlean-cli graph ext-graph --corpus <CORPUS>
+lawlean-cli graph ext-graph --corpus <CORPUS> --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--corpus` | `string` |  | yes | one of `admrule`, `ordinance` | Which corpus to build the reference graph for. |
+| `--limit` | `integer` |  |  | free number | Stop after this many items (0 or empty: no limit). |
+| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+
+### `graph lawmap` { #graph-lawmap }
+
+Law map data (domains, folding, aggregated cross-law edges, finding counts)
+
+Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+Law map data (domains, folding, aggregated cross-law edges, finding counts). Reads the outputs of earlier runs: edges, law_graph, laws (the current run of the producing stage unless --input-run names another). Writes: lawmap.
+
+**Examples**
+
+```bash
+lawlean-cli graph lawmap
+lawlean-cli graph lawmap --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--analyses-run` | `string` |  |  | from `runs` | analyses run (stage 03) for the broken-reference counts |
+| `--checks-run` | `string` |  |  | from `runs` | 17_check run for the defect counts |
+| `--rules-run` | `string` |  |  | from `runs` | q7_rule_checks run for the rule-check counts |
+| `--verify-run` | `string` |  |  | from `runs` | verify_refs run for the law.go.kr disagreement counts |
+| `--lawgo-cache` | `string` |  |  | free text | lsStmd cache directory (parent fallback) |
+| `--today` | `string` |  |  | free date | YYYY-MM-DD for the pending flag |
+| `--note` | `string` |  |  | free text | Free text recorded in the run manifest. |
+| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+
+### `graph lawmap-domain-table` { #graph-lawmap-domain-table }
+
+Make or check the ministry-to-domain table of the law map
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+**Examples**
+
+```bash
+lawlean-cli graph lawmap-domain-table
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--write` | `boolean` | `false` |  | switch | Rewrite vocab/ministry_domain.tsv from the ministries at the corpus pin. |
+| `--check` | `boolean` | `false` |  | switch | Compare the table with what the rules make; exit 1 if it differs. |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+
+### `graph precedent-graph` { #graph-precedent-graph }
+
+Precedent to statute graph (needs full history)
+
+Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+Precedent to statute graph (needs full history). Reads the outputs of earlier runs: docs_precedent, laws, parsed_docs, units (the current run of the producing stage unless --input-run names another). Writes: edges_precedent.
+
+**Examples**
+
+```bash
+lawlean-cli graph precedent-graph --history-git <HISTORY_GIT>
+lawlean-cli graph precedent-graph --history-git <HISTORY_GIT> --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--history-git` | `string` |  | yes | free text | Bare git history of the statute corpus (needs the full history, not the pinned shallow clone). |
+| `--limit` | `integer` |  |  | free number | Stop after this many items (0 or empty: no limit). |
+| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+
+### `graph visualize-dashboard` { #graph-visualize-dashboard }
+
+HTML dashboard of the graph statistics
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+**Examples**
+
+```bash
+lawlean-cli graph visualize-dashboard
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--html` | `path` |  |  | free path | Path of the HTML file to write. |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+
+### `graph visualize-ego` { #graph-visualize-ego }
+
+HTML view of the neighbourhood of one unit
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+**Examples**
+
+```bash
+lawlean-cli graph visualize-ego --unit <UNIT>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--unit` | `string` |  | yes | free text | Unit (article or paragraph) to start from, for example L011357.A15. |
+| `--depth` | `integer` | `1` |  | free number | How many steps to follow from the start item. |
+| `--max-edges` | `integer` | `400` |  | free number | Largest number of edges drawn. |
+| `--html` | `path` |  |  | free path | Path of the HTML file to write. |
+| `--vis-js` | `path` |  |  | free path | Path of a local vis-network script to embed instead of the default. |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+
+### `graph visualize-laws` { #graph-visualize-laws }
+
+HTML view of the law-to-law graph
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+**Examples**
+
+```bash
+lawlean-cli graph visualize-laws
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--top` | `integer` | `150` |  | free number | How many of the highest-ranked items to keep. |
+| `--rank-top` | `integer` | `2000` |  | free number | Number of top-ranked laws to label. |
+| `--with-subordinate` | `boolean` | `false` |  | switch | Include subordinate regulations (decrees and rules). |
+| `--peel` | `integer` | `30` |  | free number | Remove laws with at most this many links, repeatedly, before drawing. |
+| `--max-cycle-len` | `integer` | `4` |  | free number | Longest cycle to search for. |
+| `--cycle-cap` | `integer` | `200000` |  | free number | Largest number of cycles to list. |
+| `--html` | `path` |  |  | free path | Path of the HTML file to write. |
+| `--vis-js` | `path` |  |  | free path | Path of a local vis-network script to embed instead of the default. |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |

@@ -1,0 +1,201 @@
+# `lawlean-cli lean`
+
+Lean generation, compilation and validation.
+
+| Commands | Summary |
+|---|---|
+| [`backtranslate`](#lean-backtranslate) | Lean back to plain Korean by templates |
+| [`check`](#lean-check) | Collect Lean drafts and compile them |
+| [`civil-minor-table`](#lean-civil-minor-table) | Decision table of the Lean model of minors' acts and rescission (민법) |
+| [`emit`](#lean-emit) | Two Lean versions of one symbol group from a sym document |
+| [`gold-to-lean`](#lean-gold-to-lean) | Deterministic IR to Lean mapping (no model) |
+| [`mutants`](#lean-mutants) | Mutate a sym document and check that Lean rejects the mutants |
+| [`pipa-build`](#lean-pipa-build) | Build the PIPA formalisation from its hand-written IR |
+| [`sym-lean-batch`](#lean-sym-lean-batch) | Accepted sym answers to Lean per law group, compiled |
+| [`validate`](#lean-validate) | Run the Lean validation suite |
+
+### `lean backtranslate` { #lean-backtranslate }
+
+Lean back to plain Korean by templates
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+**Examples**
+
+```bash
+lawlean-cli lean backtranslate --lean <LEAN>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--lean` (repeatable) | `string` |  | yes | free text; accepts `@file` | Lean file or directory to read. |
+| `--conversion` | `string` |  |  | free path | conversion.json of a pure.lean input |
+| `--out` | `string` |  |  | free path | run directory (default: out/runs/<run_id>) |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+
+### `lean check` { #lean-check }
+
+Collect Lean drafts and compile them
+
+Kind: tool (a script behind one command); Resource class: `lean`
+
+**Examples**
+
+```bash
+lawlean-cli lean check --out <OUT> --lean-root <LEAN_ROOT> --law <LAW>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--out` | `path` |  | yes | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
+| `--lean-root` | `path` |  | yes | from `lean_dirs` | Root directory of the Lean project. |
+| `--law` (repeatable) | `string` |  | yes | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+
+### `lean civil-minor-table` { #lean-civil-minor-table }
+
+Decision table of the Lean model of minors' acts and rescission (민법)
+
+Kind: tool (a script behind one command); Resource class: `lean`
+
+**Examples**
+
+```bash
+lawlean-cli lean civil-minor-table
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--out` | `path` |  |  | free path | directory of run directories |
+| `--corpus` | `path` |  |  | free path | pinned legalize-kr checkout (read only) |
+| `--verbose -v` | `string` | `0` |  | free text | Print more detail. |
+| `--no-tui` | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
+| `--quiet -q` | `boolean` | `false` |  | switch | Print only warnings and errors. |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+
+### `lean emit` { #lean-emit }
+
+Two Lean versions of one symbol group from a sym document
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+**Examples**
+
+```bash
+lawlean-cli lean emit --sym <SYM>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--sym` (repeatable) | `string` |  | yes | from `sym_runs`; accepts `@file` | sym document(s), one per symbol group |
+| `--out` | `string` |  |  | free path | run directory (default: out/runs/<run_id>) |
+| `--autofix` | `boolean` | `false` |  | switch | Repair small Lean errors automatically and report each repair. |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+
+### `lean gold-to-lean` { #lean-gold-to-lean }
+
+Deterministic IR to Lean mapping (no model)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+**Examples**
+
+```bash
+lawlean-cli lean gold-to-lean
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--gold` | `string` | `gold/ir.jsonl` |  | free path | Gold answers file to compare with. |
+| `--keys` | `string` |  |  | free text | Keys of the items to convert. |
+| `--out` | `string` |  |  | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
+| `--ns` | `string` | `Lawlean.GoldMap` |  | free text | Lean namespace for the generated declarations. |
+| `--stats` | `boolean` | `false` |  | switch | Print statistics and write nothing. |
+| `--raw` | `string` |  |  | free path | bench/04 output jsonl ({key, result}) instead of the gold |
+| `--sym` | `string` |  |  | from `sym_runs` | symbolic IR file (sym/SPEC.md) instead of gold IR: shared, typed predicates |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+
+### `lean mutants` { #lean-mutants }
+
+Mutate a sym document and check that Lean rejects the mutants
+
+Kind: tool (a script behind one command); Resource class: `lean`
+
+**Examples**
+
+```bash
+lawlean-cli lean mutants --sym <SYM>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--sym` (repeatable) | `string` |  | yes | from `sym_runs`; accepts `@file` | Run or directory with the sym (symbolic IR) answers. |
+| `--limit` | `integer` | `30` |  | free number | mutants per law |
+| `--jobs -j` | `integer` | `4` |  | free number | Number of parallel processes. |
+| `--out` | `string` |  |  | free path | run directory (default: out/runs/<run_id>) |
+| `--autofix` | `boolean` | `false` |  | switch | batch documents: emit with the mechanical repairs |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+
+### `lean pipa-build` { #lean-pipa-build }
+
+Build the PIPA formalisation from its hand-written IR
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+**Examples**
+
+```bash
+lawlean-cli lean pipa-build
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--check` | `boolean` | `false` |  | switch | do not write; fail if outputs are stale or coverage is incomplete |
+| `--stats` | `boolean` | `false` |  | switch | Print statistics and write nothing. |
+| `--src` | `path` |  |  | free path | directory of .pipa files (default pipa/src) |
+| `--dry` | `boolean` | `false` |  | switch | validate only: write nothing, report errors and coverage |
+| `--range` | `string` |  |  | free text | report unaccounted units of these articles only, e.g. A7-A14_2 |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+
+### `lean sym-lean-batch` { #lean-sym-lean-batch }
+
+Accepted sym answers to Lean per law group, compiled
+
+Kind: tool (a script behind one command); Resource class: `lean`
+
+**Examples**
+
+```bash
+lawlean-cli lean sym-lean-batch <CMD> --run <RUN>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `cmd` (positional) | `string` |  | yes | one of `gen`, `compile`, `report`, `doc` | Which action to run; the choices list every action of this command. |
+| `--law` | `string` |  |  | from `laws` | Law to work on, by uid or title; repeat for several. |
+| `--run` | `path` |  | yes | from `runs` | Run (or run directory) to read the input from. |
+| `--sym` | `path` |  |  | from `sym_runs` | Run or directory with the sym (symbolic IR) answers. |
+| `--out` | `path` |  |  | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
+| `--lean-dir` | `path` |  |  | from `lean_dirs` | Directory with the built Lean files. |
+| `--jobs -j` | `integer` | `10` |  | free number | Number of parallel processes. |
+| `--timeout` | `integer` | `1800` |  | free number | Seconds before a single step is given up. |
+| `--sample` | `integer` | `0` |  | free number | Use a random sample of this size instead of everything. |
+| `--seed` | `integer` | `1` |  | free number | Seed of the random sample, so a run can be repeated. |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+
+### `lean validate` { #lean-validate }
+
+Run the Lean validation suite
+
+Kind: tool (a script behind one command); Resource class: `lean`
+
+**Examples**
+
+```bash
+lawlean-cli lean validate
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--timeout` | `integer` | `600` |  | free number | seconds per Lean call |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |

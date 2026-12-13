@@ -40,9 +40,11 @@ theme:
 hooks:
   - hooks/include.py
   - hooks/redirects.py
+  - hooks/cli_docs_check.py
 
 extra_css:
   - assets/extra.css
+  - assets/cli-explorer.css
 
 plugins:
   - search:
@@ -63,6 +65,8 @@ plugins:
             Usage: 사용법
             Install and quickstart: 설치와 빠른 시작
             Command line: 명령줄
+            Command reference: 명령 레퍼런스
+            Command explainer: 명령 설명기
             Daemon and jobs: 데몬과 작업
             Terminal UI: 터미널 UI
             Desktop app: 데스크톱 앱
@@ -103,6 +107,18 @@ nav:
       - docs/index.md
       - Install and quickstart: docs/getting-started.md
       - Command line: docs/cli.md
+      - Command reference:
+          - docs/cli-reference/index.md
+          - Command explainer: docs/cli-reference/explorer.md
+          - collection: docs/cli-reference/collection.md
+          - graph: docs/cli-reference/graph.md
+          - analysis: docs/cli-reference/analysis.md
+          - llm: docs/cli-reference/llm.md
+          - quality: docs/cli-reference/quality.md
+          - lean: docs/cli-reference/lean.md
+          - export: docs/cli-reference/export.md
+          - ml: docs/cli-reference/ml.md
+          - pipeline: docs/cli-reference/pipeline.md
       - Daemon and jobs: docs/daemon.md
       - Terminal UI: docs/tui.md
       - Desktop app: docs/gui.md

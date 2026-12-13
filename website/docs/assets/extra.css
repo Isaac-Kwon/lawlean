@@ -19,3 +19,9 @@
 .md-source { color: var(--md-default-fg-color--light); }
 
 .md-typeset h1, .md-typeset h2 { font-weight: 700; letter-spacing: -.01em; }
+
+/* Header: when the page title takes over from the site name (after scrolling), the site name must leave the layout
+   for good, not only fade, so the two never overlap on narrow screens. */
+.md-header__title--active .md-header__topic:first-child { visibility: hidden; transition: transform .4s cubic-bezier(1, .7, .1, .1), opacity .15s, visibility 0s .15s; }
+.md-header__title--active .md-header__topic + .md-header__topic { z-index: 1; }
+@media (prefers-reduced-motion: reduce) { .md-header__topic { transition: none !important; } }
