@@ -1,6 +1,6 @@
 """PA3: plain-language and style review candidates by a pinned rule table (`vocab/style_rules.tsv`).
 
-Rules are regexes with a stated source or reason (column `basis`: guidance = an item of the 법제처 plain-statute drafting guidance,
+Rules are regexes with a stated source or reason (column `basis`: practice (unverified) = drafting practice following the 법제처 plain-statute guidance, title and edition not verified,
 reason = a stated reason only). `match` rules count occurrences in the text of a unit; `mixed` rules fire once per article that
 holds both patterns. Citation wording ("제5조제1항에 의하여", "「법」 제3조") is scrubbed to § before matching: it belongs to q7.
 Results are review candidates: older laws use the old wording legitimately. Per rule: counts split by in force at the pin, per

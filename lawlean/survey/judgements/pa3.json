@@ -1132,126 +1132,6 @@
    "verdict": "candidate",
    "reason": "detection-level judgement: the rule fires only when one article holds both 경우에는 and 때에는; the text was not re-read per row; review candidate"
   },
-  "S13|L000583.A25_2|A:L000583.A25_2.P2 B:L000583.A": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
-  "S13|L001025.A32|A:L001025.A32.P1 B:L001025.A32": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
-  "S13|L001178.A11|A:L001178.A11.P1 B:L001178.A11": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
-  "S13|L001482.A100|A:L001482.A100.P2 B:L001482.A1": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
-  "S13|L001571.A61|A:L001571.A61.P2 B:L001571.A61": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
-  "S13|L001584.A104_19|A:L001584.A104_19.P1 B:L001584": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
-  "S13|L001815.A77|A:L001815.A77.I6 B:L001815.A77": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
-  "S13|L002210.A7|A:L002210.A7.P2 B:L002210.A7.P": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
-  "S13|L002303.A10|A:L002303.A10.P1 B:L002303.A10": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
-  "S13|L002569.A17_2|A:L002569.A17_2.P2 B:L002569.A": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
-  "S13|L003956.A155|A:L003956.A155.P1 B:L003956.A1": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
-  "S13|L004920.A116_31|A:L004920.A116_31.P11 B:L00492": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
-  "S13|L005963.A2|A:L005963.A2.P1 B:L005963.A2.P": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
-  "S13|L007292.A15|A:L007292.A15.P2.I1 B:L007292.": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
-  "S13|L007292.A4|A:L007292.A4.P2 B:L007292.A4.P": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
-  "S13|L007939.A15_2|A:L007939.A15_2.P2.I1 B:L00793": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
-  "S13|L008243.A53|A:L008243.A53.I1 B:L008243.A53": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
-  "S13|L009358.A17|A:L009358.A17.P2.I5 B:L009358.": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
-  "S13|L009588.A7|A:L009588.A7.P2.I9_2 B:L009588": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
-  "S13|L009890.A44_7|A:L009890.A44_7.P3.I2 B:L00989": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
-  "S13|L009968.A3|A:L009968.A3.P1.I1 B:L009968.A": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
-  "S13|L010106.A19|A:L010106.A19.P5 B:L010106.A19": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
-  "S13|L011019.A54|A:L011019.A54.P1 B:L011019.A54": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
-  "S13|L011178.A35|A:L011178.A35.P1 B:L011178.A35": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
-  "S13|L011178.A36_3|A:L011178.A36_3.P1 B:L011178.A": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
-  "S13|L011468.A39_3|A:L011468.A39_3.P4 B:L011468.A": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
-  "S13|L011643.A14|A:L011643.A14 B:L011643.A14": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
-  "S13|L012524.A86|A:L012524.A86.P1 B:L012524.A86": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
-  "S13|L014269.A3|A:L014269.A3.P3.I1 B:L014269.A": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
-  "S13|L014768.A8|A:L014768.A8.P1.I3.S2 B:L01476": {
-   "verdict": "candidate",
-   "reason": "detection-level judgement: the rule fires only when one article holds both Arabic and Hangul numerals; the text was not re-read per row; review candidate"
-  },
   "S05|L000129.A6.P6.I1|근로자가 자기의 사정으로 소정근로시간 또는 소정의 근로": {
    "verdict": "candidate",
    "reason": "listed word has a plainer drafting form in the 법제처 guidance; review candidate"
@@ -1371,6 +1251,126 @@
   "S05|L113032.A16.I2|수습 검찰관 또는 수습 법관으로서 소정 과목을 수습하고": {
    "verdict": "candidate",
    "reason": "listed word has a plainer drafting form in the 법제처 guidance; review candidate"
+  },
+  "S13|L001025.A32|A:L001025.A32.P1 B:L001025.A32": {
+   "verdict": "candidate",
+   "reason": "one article writes quantities in Arabic numerals and also in Hangul (한/두/세 + counter); the quantities were read in the printed context of both nodes; review candidate"
+  },
+  "S13|L001178.A11|A:L001178.A11.P1 B:L001178.A11": {
+   "verdict": "candidate",
+   "reason": "one article writes quantities in Arabic numerals and also in Hangul (한/두/세 + counter); the quantities were read in the printed context of both nodes; review candidate"
+  },
+  "S13|L001416.A5_2|A:L001416.A5_2.P1 B:L001416.A5": {
+   "verdict": "candidate",
+   "reason": "one article writes quantities in Arabic numerals and also in Hangul (한/두/세 + counter); the quantities were read in the printed context of both nodes; review candidate"
+  },
+  "S13|L001482.A100|A:L001482.A100.P2 B:L001482.A1": {
+   "verdict": "candidate",
+   "reason": "one article writes quantities in Arabic numerals and also in Hangul (한/두/세 + counter); the quantities were read in the printed context of both nodes; review candidate"
+  },
+  "S13|L001482.A19|A:L001482.A19.P1 B:L001482.A19": {
+   "verdict": "candidate",
+   "reason": "one article writes quantities in Arabic numerals and also in Hangul (한/두/세 + counter); the quantities were read in the printed context of both nodes; review candidate"
+  },
+  "S13|L001645.A9|A:L001645.A9.P2 B:L001645.A9.P": {
+   "verdict": "candidate",
+   "reason": "one article writes quantities in Arabic numerals and also in Hangul (한/두/세 + counter); the quantities were read in the printed context of both nodes; review candidate"
+  },
+  "S13|L001708.A58_6|A:L001708.A58_6.P1 B:L001708.A": {
+   "verdict": "candidate",
+   "reason": "one article writes quantities in Arabic numerals and also in Hangul (한/두/세 + counter); the quantities were read in the printed context of both nodes; review candidate"
+  },
+  "S13|L001809.A2|A:L001809.A2.I25.S2 B:L001809.": {
+   "verdict": "candidate",
+   "reason": "one article writes quantities in Arabic numerals and also in Hangul (한/두/세 + counter); the quantities were read in the printed context of both nodes; review candidate"
+  },
+  "S13|L002413.A24|A:L002413.A24.P1.I3 B:L002413.": {
+   "verdict": "candidate",
+   "reason": "one article writes quantities in Arabic numerals and also in Hangul (한/두/세 + counter); the quantities were read in the printed context of both nodes; review candidate"
+  },
+  "S13|L002942.A26|A:L002942.A26.P1.I2 B:L002942.": {
+   "verdict": "candidate",
+   "reason": "one article writes quantities in Arabic numerals and also in Hangul (한/두/세 + counter); the quantities were read in the printed context of both nodes; review candidate"
+  },
+  "S13|L003263.A63|A:L003263.A63.P1 B:L003263.A63": {
+   "verdict": "candidate",
+   "reason": "one article writes quantities in Arabic numerals and also in Hangul (한/두/세 + counter); the quantities were read in the printed context of both nodes; review candidate"
+  },
+  "S13|L003750.A7|A:L003750.A7.P2 B:L003750.A7.P": {
+   "verdict": "candidate",
+   "reason": "one article writes quantities in Arabic numerals and also in Hangul (한/두/세 + counter); the quantities were read in the printed context of both nodes; review candidate"
+  },
+  "S13|L004163.A9|A:L004163.A9.P1 B:L004163.A9.P": {
+   "verdict": "candidate",
+   "reason": "one article writes quantities in Arabic numerals and also in Hangul (한/두/세 + counter); the quantities were read in the printed context of both nodes; review candidate"
+  },
+  "S13|L006358.A14|A:L006358.A14.P2.I1 B:L006358.": {
+   "verdict": "candidate",
+   "reason": "one article writes quantities in Arabic numerals and also in Hangul (한/두/세 + counter); the quantities were read in the printed context of both nodes; review candidate"
+  },
+  "S13|L006780.A2|A:L006780.A2.P2.I2 B:L006780.A": {
+   "verdict": "candidate",
+   "reason": "one article writes quantities in Arabic numerals and also in Hangul (한/두/세 + counter); the quantities were read in the printed context of both nodes; review candidate"
+  },
+  "S13|L007316.A5|A:L007316.A5.P1.I1 B:L007316.A": {
+   "verdict": "candidate",
+   "reason": "one article writes quantities in Arabic numerals and also in Hangul (한/두/세 + counter); the quantities were read in the printed context of both nodes; review candidate"
+  },
+  "S13|L007354.A3|A:L007354.A3.P4 B:L007354.A3.P": {
+   "verdict": "candidate",
+   "reason": "one article writes quantities in Arabic numerals and also in Hangul (한/두/세 + counter); the quantities were read in the printed context of both nodes; review candidate"
+  },
+  "S13|L007531.A23|A:L007531.A23.P1.I1 B:L007531.": {
+   "verdict": "candidate",
+   "reason": "one article writes quantities in Arabic numerals and also in Hangul (한/두/세 + counter); the quantities were read in the printed context of both nodes; review candidate"
+  },
+  "S13|L008243.A40|A:L008243.A40.P1 B:L008243.A40": {
+   "verdict": "candidate",
+   "reason": "one article writes quantities in Arabic numerals and also in Hangul (한/두/세 + counter); the quantities were read in the printed context of both nodes; review candidate"
+  },
+  "S13|L009740.A3|A:L009740.A3.P1.I1 B:L009740.A": {
+   "verdict": "candidate",
+   "reason": "one article writes quantities in Arabic numerals and also in Hangul (한/두/세 + counter); the quantities were read in the printed context of both nodes; review candidate"
+  },
+  "S13|L009842.A19_3|A:L009842.A19_3.P1.I2 B:L00984": {
+   "verdict": "false_positive",
+   "reason": "한 here is the verb 하다 in '근로를 한 개월 수', not the numeral 'one'"
+  },
+  "S13|L010291.A10_2|A:L010291.A10_2.P2.I1 B:L01029": {
+   "verdict": "candidate",
+   "reason": "one article writes quantities in Arabic numerals and also in Hangul (한/두/세 + counter); the quantities were read in the printed context of both nodes; review candidate"
+  },
+  "S13|L010655.A2|A:L010655.A2.I14 B:L010655.A2.": {
+   "verdict": "candidate",
+   "reason": "one article writes quantities in Arabic numerals and also in Hangul (한/두/세 + counter); the quantities were read in the printed context of both nodes; review candidate"
+  },
+  "S13|L011019.A21_6|A:L011019.A21_6.P6 B:L011019.A": {
+   "verdict": "candidate",
+   "reason": "one article writes quantities in Arabic numerals and also in Hangul (한/두/세 + counter); the quantities were read in the printed context of both nodes; review candidate"
+  },
+  "S13|L011019.A54|A:L011019.A54.P1 B:L011019.A54": {
+   "verdict": "candidate",
+   "reason": "one article writes quantities in Arabic numerals and also in Hangul (한/두/세 + counter); the quantities were read in the printed context of both nodes; review candidate"
+  },
+  "S13|L013021.A12|A:L013021.A12.P1 B:L013021.A12": {
+   "verdict": "candidate",
+   "reason": "one article writes quantities in Arabic numerals and also in Hangul (한/두/세 + counter); the quantities were read in the printed context of both nodes; review candidate"
+  },
+  "S13|L013021.A31|A:L013021.A31.P1 B:L013021.A31": {
+   "verdict": "candidate",
+   "reason": "one article writes quantities in Arabic numerals and also in Hangul (한/두/세 + counter); the quantities were read in the printed context of both nodes; review candidate"
+  },
+  "S13|L014483.A91|A:L014483.A91.P1.I1 B:L014483.": {
+   "verdict": "candidate",
+   "reason": "one article writes quantities in Arabic numerals and also in Hangul (한/두/세 + counter); the quantities were read in the printed context of both nodes; review candidate"
+  },
+  "S13|L014846.A5|A:L014846.A5.P1.I1 B:L014846.A": {
+   "verdict": "candidate",
+   "reason": "one article writes quantities in Arabic numerals and also in Hangul (한/두/세 + counter); the quantities were read in the printed context of both nodes; review candidate"
+  },
+  "S13|L014861.A17|A:L014861.A17.P2 B:L014861.A17": {
+   "verdict": "candidate",
+   "reason": "one article writes quantities in Arabic numerals and also in Hangul (한/두/세 + counter); the quantities were read in the printed context of both nodes; review candidate"
   }
  }
 }
