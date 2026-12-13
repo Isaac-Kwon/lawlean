@@ -5747,6 +5747,122 @@
     ],
     "subcommands": {}
    },
+   "lint": {
+    "description": "",
+    "help": "draft lint: parsing-only checks on pasted draft text (RE5)",
+    "options": [
+     {
+      "choices": null,
+      "default": null,
+      "dest": "file",
+      "flags": [],
+      "help": "draft text file (markdown like the corpus: ##### 제1조 (제목), ① paragraphs, 1. items)",
+      "metavar": null,
+      "multiple": false,
+      "name": "file",
+      "positional": true,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "graph",
+      "flags": [
+       "--graph"
+      ],
+      "help": "graph run (laws, parsed/) the citations are resolved against",
+      "metavar": null,
+      "multiple": false,
+      "name": "graph",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": [
+       "ministerial",
+       "ordinance",
+       "presidential",
+       "statute"
+      ],
+      "default": "statute",
+      "dest": "kind",
+      "flags": [
+       "--kind"
+      ],
+      "help": "kind of the drafted rule",
+      "metavar": null,
+      "multiple": false,
+      "name": "kind",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "parent",
+      "flags": [
+       "--parent"
+      ],
+      "help": "title of the parent statute, when the draft is a decree or a rule",
+      "metavar": null,
+      "multiple": false,
+      "name": "parent",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": false,
+      "dest": "show",
+      "flags": [
+       "--show"
+      ],
+      "help": "print the findings after the run",
+      "metavar": null,
+      "multiple": false,
+      "name": "show",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "dest",
+      "flags": [
+       "--dest"
+      ],
+      "help": "write the outputs here (platform adapter) instead of a new run",
+      "metavar": null,
+      "multiple": false,
+      "name": "dest",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines instead of the screen",
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   },
    "obligations": {
     "description": "",
     "help": "per-actor obligation sheets (RE2)",
@@ -5903,6 +6019,164 @@
       "metavar": null,
       "multiple": false,
       "name": "filings",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     }
+    ],
+    "subcommands": {}
+   },
+   "similar": {
+    "description": "",
+    "help": "similar-provision finder over the PA6 boilerplate clusters (RE4)",
+    "options": [
+     {
+      "choices": null,
+      "default": null,
+      "dest": "graph",
+      "flags": [
+       "--graph"
+      ],
+      "help": "graph run (units, laws, edges, parsed/)",
+      "metavar": null,
+      "multiple": false,
+      "name": "graph",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "dest",
+      "flags": [
+       "--dest"
+      ],
+      "help": "write the outputs here (platform adapter) instead of a new run",
+      "metavar": null,
+      "multiple": false,
+      "name": "dest",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines instead of the screen",
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "article",
+      "flags": [
+       "--article"
+      ],
+      "help": "article or unit uid to look up; repeat for several",
+      "metavar": null,
+      "multiple": true,
+      "name": "article",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "text",
+      "flags": [
+       "--text"
+      ],
+      "help": "pasted provision text to look up; repeat for several",
+      "metavar": null,
+      "multiple": true,
+      "name": "text",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "queries",
+      "flags": [
+       "--queries"
+      ],
+      "help": "file with one uid or one text per line",
+      "metavar": null,
+      "multiple": false,
+      "name": "queries",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "boilerplate",
+      "flags": [
+       "--boilerplate"
+      ],
+      "help": "adopted survey_boilerplate run; checked that the clusters are reproduced",
+      "metavar": null,
+      "multiple": false,
+      "name": "boilerplate",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": 20261213,
+      "dest": "seed",
+      "flags": [
+       "--seed"
+      ],
+      "help": "seed of the MinHash (the adopted PA6 run used 20261213)",
+      "metavar": null,
+      "multiple": false,
+      "name": "seed",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "index_cache",
+      "flags": [
+       "--index-cache"
+      ],
+      "help": "directory that keeps the built index between runs",
+      "metavar": null,
+      "multiple": false,
+      "name": "index_cache",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "judgements",
+      "flags": [
+       "--judgements"
+      ],
+      "help": "json with the hand judgement of the queries (kept in the run, precision in counts)",
+      "metavar": null,
+      "multiple": false,
+      "name": "judgements",
       "positional": false,
       "required": false,
       "type": "path"

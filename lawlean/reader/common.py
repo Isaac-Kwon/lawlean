@@ -72,7 +72,7 @@ def execute(stage: str, title: str, params: dict, inputs: list[dict], plain: boo
             else:
                 with stage_run(ws, stage, params, files, pins) as sr:
                     res = body(lambda n: sr.output(n, "reader"), progress)
-                    sr.counts = None
+                    sr.counts = res.get("run_counts")
                     for i in inputs:
                         if i["type"] == "dir":
                             sr.run.m["inputs"].append({"type": "file", "file": i["file"], "sha256": i["sha256"]})
