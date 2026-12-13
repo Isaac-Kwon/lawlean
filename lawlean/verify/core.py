@@ -64,10 +64,14 @@ class Graph:
         self.laws = lawgo.laws_of(graph)
         self.units: dict[str, list[tuple]] = defaultdict(list)   # law uid -> [(uid, text, deleted)]
         self.exists: dict[str, bool] = {}                        # uid -> deleted
+        self.amendment_units = 0
         for u in lawgo.jsonl(graph / "units.jsonl"):
             law = law_of(u["uid"])
-            self.units[law].append((u["uid"], u.get("text") or "", bool(u.get("deleted"))))
             self.exists[u["uid"]] = bool(u.get("deleted"))
+            if u.get("amendment_text"):        # an amending act quoting another law's wording: not checked here
+                self.amendment_units += 1
+                continue
+            self.units[law].append((u["uid"], u.get("text") or "", bool(u.get("deleted"))))
         say("reading edges")
         self.refs: dict[str, dict[str, list[dict]]] = defaultdict(lambda: defaultdict(list))
         self.deleg: dict[str, dict[str, list[dict]]] = defaultdict(lambda: defaultdict(list))

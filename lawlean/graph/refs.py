@@ -16,7 +16,7 @@ LLM 없이 정규식만으로 처리한다(재현 가능, 빠름). LLM 단계는
   제3조, 제5조 및 제7조                   나열: 앞 항목의 법령을 이어받음
   제3조부터 제7조까지                     범위: 양 끝만 기록 + range 플래그
   전조 / 전항 / 전2조 / 전호              상대 참조 (구법 문체)
-위임:  대통령령/총리령/○○부령/○○규칙/조례 으로(로) 정하는|정한다|정할
+위임:  대통령령/총리령/○○부령/○○규칙/조례 으로(로) 정하는|정한다|정할;  ○○장관이 정하여 고시(공고)하는
 준용:  ... 을(를) 준용한다
 정의:  "X"란 ... 말한다  /  (이하 [이 조에서] "X"라 한다)
 """
@@ -65,6 +65,9 @@ RE_DELEG = re.compile(                      # "…이 정하는" is the older wo
     r"(?P<who>대통령령|총리령|[가-힣]{1,15}부령|[가-힣]{1,20}규칙|조례|정관|고시)"
     r"(?:(?:으로|로)|(?<=령)(?:이|에서)|(?<=조례)(?:가|에서)|(?<=정관)(?:이|에서)|(?<=위원회규칙)(?:이|에서)|(?<=법원규칙)(?:이|에서))"
     r"\s*(?:따로\s*|별도로\s*)?(?:정하|정한|정할|정함|정해)")
+# "○○부장관이 정하여 고시하는 기준": a delegation to a notice of that authority, with no instrument word of its own
+RE_NOTICE_DELEG = re.compile(r"(?P<issuer>[가-힣]+(?:장관|청장|처장|위원회|위원장|원장|본부장|총장|장))\s*(?:이|가)\s*"
+                             r"(?:따로\s*|별도로\s*|미리\s*)?(?:정하여|정해)\s*(?P<form>고시|공고)")
 # '별표 1 제4호', '별지 제2호서식', '법률 제20427호', '대통령령 제123호' 는 조문 참조가 아님
 RE_NOT_REF_BEFORE = re.compile(r"(?:별지|별표\s*\d*(?:의\d+)?|같은\s*표|법률|[가-힣]령|규칙|고시|훈령|조약|협정|협약|공포번호)\s*$")
 RE_NOT_REF_AFTER = re.compile(r"^\s*서식")
@@ -342,6 +345,10 @@ def iter_refs(text: str, ctx: Ctx, resolve_name) -> Iterator[Ref]:
     for m in RE_DELEG.finditer(text):
         yield Ref("delegation", m.group(0), m.start(), via="delegation",
                   extra={"to": m.group("who"), "restates": _restates(text, m.start()),
+                         "mentions": bool(RE_MENTIONED.match(text[m.end():]))})
+    for m in RE_NOTICE_DELEG.finditer(text):
+        yield Ref("delegation", m.group(0), m.start(), via="delegation_notice",
+                  extra={"to": m.group("form"), "issuer": m.group("issuer"), "restates": _restates(text, m.start()),
                          "mentions": bool(RE_MENTIONED.match(text[m.end():]))})
     for m in RE_ATTACH.finditer(text):
         yield Ref("attachment", m.group(0), m.start(), via="attachment", law_id=ctx.law_id,

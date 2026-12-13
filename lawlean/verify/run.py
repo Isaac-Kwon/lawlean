@@ -6,7 +6,8 @@ import random
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from lawlean.llmops import lawgo, runs
+from lawlean.graph import lawgo_links
+from lawlean.llmops import lawgo, lawgo_net, runs
 from lawlean.llmops.lawgo_net import write_json, write_jsonl
 from lawlean.verify import core, crosslaw, delegation, samelaw
 
@@ -16,7 +17,8 @@ _EXISTS: dict = {}
 _TITLES: dict = {}
 _INFO: dict = {}
 PER_CLASS, PER_FLAG, PER_KIND, N_EDGES, N_UNITS = 8, 5, 5, 100, 40
-N_DELEG = {"confirmed": 40, "unconfirmed": 40, "no_target": 40, "not_covered": 10}
+N_DELEG = {"confirmed": 40, "unconfirmed": 40, "no_target": 40, "not_covered": 10, "target_from_api": 40}
+N_NOTICE = 40      # delegation edges of the "○○장관이 정하여 고시" form, a stratum of their own
 N_DELEG_API, N_DELEG_MISSED, N_FILLS = 30, 20, 30
 
 
@@ -137,6 +139,9 @@ def delegation_section(drows: list, dapi: list, dmissed: list, phrases: Counter,
     subs = Counter((r["status"], r["sub"]) for r in drows)
     api_subs = Counter(r["sub"] for r in dapi)
     edge = precision(picked["deleg"], labels, "deleg", deleg_key, lambda r: r["status"])
+    notice = precision(picked.get("deleg_notice", []), labels, "deleg", deleg_key, lambda r: "all")
+    notice_rows = [r for r in drows if r.get("via") == "delegation_notice"]
+    notice_status = Counter(r["status"] for r in notice_rows)
     causes = Counter()
     for r in picked["deleg"]:
         lab = labels.get(("deleg", deleg_key(r)))
@@ -157,6 +162,10 @@ def delegation_section(drows: list, dapi: list, dmissed: list, phrases: Counter,
         out.append(f"| {k} | {n} | {frac(edge.get(k))} |")
     out += ["", "| stratum | detail | edges |", "|---|---|---|"]
     out += [f"| {a} | {b} | {n} |" for (a, b), n in sorted(subs.items(), key=lambda kv: (kv[0][0], -kv[1]))]
+    if notice_rows:
+        out += ["", f"Of these, {len(notice_rows)} edges are of the '○○장관이 정하여 고시' form (no instrument word; "
+                "target class: notice): " + ", ".join(f"{k} {n}" for k, n in notice_status.most_common())
+                + f". Hand-checked sample of that form: {frac(notice.get('all'))}."]
     if causes:
         out += ["", "Notes from the hand check:", ""]
         out += [f"- {a}, {v}: {c} ({n})" for (a, v, c), n in sorted(causes.items())]
@@ -170,18 +179,22 @@ def delegation_section(drows: list, dapi: list, dmissed: list, phrases: Counter,
     out += [f"| {k} | {n} |" for k, n in api_subs.most_common()]
     out += ["", f"Delegation wording in live articles: {total}. With an edge: {phrases['instrument_covered']} of "
             f"{phrases['instrument']} naming an instrument, {phrases['notice_covered']} of {phrases['notice']} "
-            "of the '장관이 정하여 고시' form (the extractor does not read that form).",
+            "of the '장관이 정하여 고시' form.",
             f"Without an edge: {len(dmissed)}. Hand-checked sample, really a delegation: "
             f"{frac(miss_real.get('all'))}.", ""]
     counts = {"edges": len(drows), "status": status, "sub": {f"{a}/{b}": n for (a, b), n in sorted(subs.items())},
               "api_only": api_subs, "phrases": phrases, "precision": edge,
               "api_only_real": api_real.get("all"), "missed_real": miss_real.get("all"),
+              "notice_edges": len(notice_rows), "notice_status": notice_status, "notice_precision": notice.get("all"),
               "quoted_left_out": fills_ok.get("all")}
     return out, counts
 
 
 def run(graph_dir: Path, cache: Path, out_root: Path, view, network: Path | None = None, to: Path | None = None,
-        seed: int = 0) -> Path:
+        seed: int = 0, snapshot: Path | None = None) -> Path:
+    if snapshot is None and (Path(graph_dir) / lawgo_links.SNAPSHOT_FILE).exists():
+        snapshot = Path(graph_dir) / lawgo_links.SNAPSHOT_FILE      # the cached answers the graph itself read
+    lawgo_net.ONLY = lawgo_links.read_snapshot(snapshot) if snapshot else None
     view.phase("building the API network from the response cache")
     edges, covered, mst = crosslaw.api_network(cache, network)
     view.phase("comparing article pairs")
@@ -239,6 +252,8 @@ def run(graph_dir: Path, cache: Path, out_root: Path, view, network: Path | None
     picked = samples(cross, flagged, missed, graph, seed)
     picked["deleg"] = [r for s, n in N_DELEG.items()
                        for r in pick(random.Random(f"{seed}|deleg|{s}"), [x for x in drows if x["status"] == s], n)]
+    picked["deleg_notice"] = pick(random.Random(f"{seed}|deleg_notice"),
+                                  [x for x in drows if x.get("via") == "delegation_notice"], N_NOTICE)
     picked["deleg_api"] = pick(random.Random(f"{seed}|deleg_api"), dapi, N_DELEG_API)
     picked["deleg_missed"] = pick(random.Random(f"{seed}|deleg_missed"), dmissed, N_DELEG_MISSED)
     picked["deleg_fills"] = pick(random.Random(f"{seed}|deleg_fills"), dfills, N_FILLS)
@@ -269,7 +284,10 @@ def run(graph_dir: Path, cache: Path, out_root: Path, view, network: Path | None
            "Every row and flag is a review candidate, not an error.", "",
            f"Graph: {Path(graph_dir).name}. API answers cached: "
            + ", ".join(f"{t} {len(v)}" for t, v in covered.items()) + f". MST mismatches: {len(mst_bad)}.",
-           "Answers collected later are picked up by a rerun.", "",
+           (f"Cached answers read: the {len(lawgo_net.ONLY)} files of the snapshot {Path(snapshot).name} "
+            f"(sha256 {runs.sha256(Path(snapshot))[:12]}…)." if snapshot else
+            "Answers collected later are picked up by a rerun."),
+           f"Units of amending acts quoting another law's wording, not checked: {graph.amendment_units}.", "",
            "## Cross-law article citations (against law.go.kr)", "",
            f"Article pairs: both {status['both']}, API only {status['api_only']}, graph only {status['graph_only']}.",
            "Graph-only pairs are counted only between laws for which the API gives some target article.",
@@ -308,8 +326,9 @@ def run(graph_dir: Path, cache: Path, out_root: Path, view, network: Path | None
     inputs = [Path(graph_dir) / n for n in ("edges.jsonl", "units.jsonl", "laws.jsonl", "law_edges.csv")]
     manifest = Path(cache) / "manifest.json"
     inputs += [manifest] if manifest.exists() else []
+    inputs += [Path(snapshot)] if snapshot else []
     runs.write_manifest(rd, STAGE, params={"graph": str(graph_dir), "cache": str(cache), "network": str(network or ""),
-                                           "seed": seed},
+                                           "seed": seed, "snapshot": str(snapshot or "")},
                         outputs=outputs, inputs=[{"file": p.as_posix(), "sha256": runs.sha256(p)} for p in inputs])
     view.log(f"wrote {rd.name}: " + json.dumps(dict(status)))
     return rd

@@ -2,7 +2,8 @@
 """Check the graph's article references (review candidates, not errors).
 
   python scripts/verify_refs.py --graph <graph run> [--cache <data>/collection/lawgo-api] [--network RUN]
-                                [--out <workspace>/out/runs] [--to DIR] [--workers 4] [--seed 0] [--no-tui]
+                                [--snapshot FILE] [--out <workspace>/out/runs] [--to DIR] [--workers 4] [--seed 0]
+                                [--no-tui]
 
 Cross-law article citations are compared with law.go.kr (the API network is rebuilt from the response cache, so
 answers collected since the last run are picked up; the API is never called). References inside one law are
@@ -34,12 +35,15 @@ def main() -> int:
     ap.add_argument("--to", type=Path, help="write into this directory instead of a new run directory")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--snapshot", type=Path, help="read only the cache files this list names (default: the graph's "
+                                                     "lawgo_snapshot.jsonl if it has one)")
     log.add_args(ap)
     args = ap.parse_args()
     log.setup(args)
     with dash.Dash("verify_refs", tui=not args.no_tui, workers=args.workers) as view:
         try:
-            rd = run.run(args.graph, args.cache, args.out, view, network=args.network, to=args.to, seed=args.seed)
+            rd = run.run(args.graph, args.cache, args.out, view, network=args.network, to=args.to, seed=args.seed,
+                         snapshot=args.snapshot)
         except (dash.Stopped, KeyboardInterrupt):
             view.log("stopped; nothing written")
             return 130
