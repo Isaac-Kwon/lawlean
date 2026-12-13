@@ -865,6 +865,12 @@ KO: dict[str, str] = {
         "머리말이 없는 파일에 머리말을 추가합니다.",
     "also print skipped files with the reason":
         "건너뛴 파일도 이유와 함께 출력합니다.",
+    "extract_rules run with the rule records (id under out/runs or directory)":
+        "규칙 기록이 든 extract_rules 실행 (out/runs 아래의 ID 또는 디렉터리)",
+    "analyses run, for the hub_laws cross-check (id under out/runs or directory)":
+        "hub_laws 교차 확인에 쓸 분석 실행 (out/runs 아래의 ID 또는 디렉터리)",
+    "legal-checks run with legal/periods.jsonl (id under out/runs or directory)":
+        "legal/periods.jsonl이 든 legal-checks 실행 (out/runs 아래의 ID 또는 디렉터리)",
 }
 
 
@@ -882,6 +888,12 @@ GROUP_KO: dict[str, str] = {
 }
 
 SUMMARY_KO: dict[str, str] = {
+    "analysis.survey-bodies": "법령이 만든 기구의 목록, 이를 인용하는 곳, 비슷한 이름 (PA9)",
+    "analysis.survey-boilerplate": "상투 문구 군집(shingle과 MinHash), 벗어난 문구, 주의 의무 단서가 없는 양벌규정 (PA6)",
+    "analysis.survey-legal-checks": "그래프 실행에 대한 03d 단계: 기간, 간주, 준용, 경과 규정, 법원 주석 (PA8의 입력)",
+    "analysis.survey-penalty": "벌칙 기록의 비례성. 잠정이며 비율표는 소유자가 확인해야 합니다 (PA5)",
+    "analysis.survey-procedure-periods": "같은 절차인데 기간이 다른 경우를 절차 명사별로, 벗어난 값과 함께 (PA8)",
+    "analysis.survey-style": "근거 있는 규칙표로 본 법령과 부처별 쉬운 법령 문체 규칙 적중 수 (PA3)",
     "quality.spdx": "추적 중인 모든 소스 파일의 SPDX 라이선스 머리말 점검 또는 추가",
     "analysis.reader-obligations": "주체별 의무 시트: 신고, 기한, 서식, 벌칙 (RE2)",
     "analysis.survey-abbrev": "정의된 용어와 약칭의 일관성 검토 후보 (PA4)",
