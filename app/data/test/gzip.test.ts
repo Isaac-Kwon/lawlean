@@ -1,6 +1,6 @@
 import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { StaticSource, type Fetch } from "../src/data/static";
+import { StaticSource, type Fetch } from "../src/static";
 import { BASE, fileFetch, fixtureSource } from "./helpers";
 
 /** The fixtures as a packed tree. `decoded`: a server with Content-Encoding, so the browser hands over plain bytes. */

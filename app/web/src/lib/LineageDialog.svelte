@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Step } from "../data/provenance";
+  import type { Step } from "@lawlean/data/provenance";
   import { t } from "./i18n.svelte";
   import { router } from "./router.svelte";
   import { lineage } from "./trace.svelte";

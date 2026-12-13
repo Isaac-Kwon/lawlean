@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { Job, JobRequest, Preset, RunControl, RunEvent, RunSummary, StageInfo } from "../data/contract";
-  import { defaults, scopeOf } from "../data/jobs";
+  import type { Job, JobRequest, Preset, RunControl, RunEvent, RunSummary, StageInfo } from "@lawlean/data/contract";
+  import { defaults, scopeOf } from "@lawlean/data/jobs";
   import { t } from "../lib/i18n.svelte";
 
   let { control }: { control: RunControl } = $props();

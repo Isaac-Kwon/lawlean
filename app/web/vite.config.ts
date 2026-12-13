@@ -3,9 +3,9 @@ import { extname, resolve, sep } from "node:path";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import type { Connect, Plugin } from "vite";
 import { defineConfig } from "vitest/config";
-import { codeStamp, headVersion } from "./scripts/data-stamp.mjs";
+import { codeStamp, headVersion } from "@lawlean/data/data-stamp";
 
-const dataDir = resolve(process.env.LAWLEAN_DATA_DIR ?? "fixtures/export");
+const dataDir = resolve(process.env.LAWLEAN_DATA_DIR ?? "../data/fixtures/export");
 
 const leanDir = process.env.LAWLEAN_LEAN_DIR ? resolve(process.env.LAWLEAN_LEAN_DIR) : null;
 
@@ -46,30 +46,6 @@ function localData(): Plugin {
   };
 }
 
-/** LAWLEAN_TARGET=gui builds the UI that the desktop shell loads. */
-const gui = process.env.LAWLEAN_TARGET === "gui";
-
-/**
- * Desktop build only: the three web style sheets that main.ts imports are replaced by the desktop ones
- * (src/gui/styles). The web build is not touched, so its CSS stays byte-identical.
- */
-function guiStyles(): Plugin {
-  const swap: Record<string, string> = {
-    "tokens.css": "src/gui/styles/tokens.css",
-    "ui.css": "src/gui/styles/ui.css",
-    "console.css": "src/gui/styles/empty.css",
-  };
-  return {
-    name: "lawlean-gui-styles",
-    enforce: "pre",
-    resolveId(id, importer) {
-      const m = /^\.\/styles\/([\w.]+\.css)$/.exec(id);
-      if (!gui || !m || !importer || !/[\\/]src[\\/]main\.ts$/.test(importer) || !swap[m[1]!]) return null;
-      return resolve(swap[m[1]!]!);
-    },
-  };
-}
-
 /** Content-Security-Policy for the built page (the dev server needs inline styles for HMR). */
 function csp(): Plugin {
   return {
@@ -78,12 +54,8 @@ function csp(): Plugin {
     transformIndexHtml() {
       const data = process.env.VITE_DATA_URL ?? "";
       const extra = /^https?:\/\//.test(data) ? " " + new URL(data).origin : "";
-      // The desktop build talks to the daemon on the loopback address; the web build never does.
-      const daemon = gui ? " http://127.0.0.1:* ws://127.0.0.1:*" : "";
-      // Statute text comes from the public corpus forks; the desktop build gets it from the daemon.
-      const text = gui ? "" : " https://raw.githubusercontent.com";
-      const script = gui ? "" : "; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'";
-      const content = `default-src 'self'${script}; connect-src 'self'${extra}${text}${daemon}; img-src 'self' data:; object-src 'none'; base-uri 'self'`;
+      // Statute text comes from the public corpus forks. The web build never talks to a daemon (the desktop app does).
+      const content = `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'${extra} https://raw.githubusercontent.com; img-src 'self' data:; object-src 'none'; base-uri 'self'`;
       return [{ tag: "meta", attrs: { "http-equiv": "Content-Security-Policy", content }, injectTo: "head-prepend" }];
     },
   };
@@ -92,8 +64,8 @@ function csp(): Plugin {
 export default defineConfig({
   // Relative by default, so the site works under any path; BASE_PATH overrides.
   base: process.env.BASE_PATH ?? "./",
-  define: { __NO_WASM__: JSON.stringify(gui), __CODE_STAMP__: JSON.stringify(codeStamp(dataDir)) },
-  build: { outDir: gui ? "dist-gui" : "dist" },
-  plugins: [guiStyles(), svelte(), localData(), csp()],
+  define: { __NO_WASM__: "false", __CODE_STAMP__: JSON.stringify(codeStamp(dataDir)) },
+  build: { outDir: "dist" },
+  plugins: [svelte(), localData(), csp()],
   test: { include: ["test/**/*.test.ts"] },
 });

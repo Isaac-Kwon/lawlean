@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { phrases, selection, statsQueries } from "../src/data/stats";
+import { phrases, selection, statsQueries } from "../src/stats";
 
 const none = { include: [], exclude: [], normKinds: [], lawKinds: [] };
 

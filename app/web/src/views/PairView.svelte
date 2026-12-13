@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { fields } from "../data/records";
-  import type { Source } from "../data/source";
-  import { lawOf } from "../data/uid";
+  import { fields } from "@lawlean/data/records";
+  import type { Source } from "@lawlean/data/source";
+  import { lawOf } from "@lawlean/data/uid";
   import Async from "../lib/Async.svelte";
   import { t } from "../lib/i18n.svelte";
   import ConflictSide from "./ConflictSide.svelte";

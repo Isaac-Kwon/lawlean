@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { lawSummary, recordOrigin, symbolOrigin, trace } from "../src/data/provenance";
-import { StaticSource } from "../src/data/static";
+import { lawSummary, recordOrigin, symbolOrigin, trace } from "../src/provenance";
+import { StaticSource } from "../src/static";
 import { BASE, fileFetch, fixtureSource } from "./helpers";
 
 const ACT = "L011357";

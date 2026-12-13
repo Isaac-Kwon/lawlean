@@ -1,9 +1,9 @@
 <script lang="ts">
   // What the rules alone say about the same units, to set beside the model's norms (export.md §8).
-  import type { RuleRecord, UnitNode } from "../data/contract";
-  import { RULE, trace } from "../data/provenance";
-  import type { Source } from "../data/source";
-  import { slicePoints, unitLabel } from "../data/uid";
+  import type { RuleRecord, UnitNode } from "@lawlean/data/contract";
+  import { RULE, trace } from "@lawlean/data/provenance";
+  import type { Source } from "@lawlean/data/source";
+  import { slicePoints, unitLabel } from "@lawlean/data/uid";
   import Async from "../lib/Async.svelte";
   import { t } from "../lib/i18n.svelte";
   import Prov from "../lib/Prov.svelte";

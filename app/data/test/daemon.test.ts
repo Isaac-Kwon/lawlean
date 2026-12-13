@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { startMock } from "../scripts/mock-daemon.mjs";
-import type { RunEvent } from "../src/data/contract";
-import { DaemonSource } from "../src/data/daemon";
-import { defaults, scopeOf } from "../src/data/jobs";
+import { startMock } from "./mock-daemon.mjs";
+import type { RunEvent } from "../src/contract";
+import { DaemonSource } from "../src/daemon";
+import { defaults, scopeOf } from "../src/jobs";
 
 let mock: Awaited<ReturnType<typeof startMock>>;
 let source: DaemonSource;

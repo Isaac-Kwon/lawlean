@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { StatsResult } from "../data/contract";
-  import { unitLabel } from "../data/uid";
+  import type { StatsResult } from "@lawlean/data/contract";
+  import { unitLabel } from "@lawlean/data/uid";
   import { t } from "./i18n.svelte";
   import { unitHref } from "./router.svelte";
 

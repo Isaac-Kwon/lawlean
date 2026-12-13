@@ -1,8 +1,5 @@
 import type { Page } from "@playwright/test";
-import { startMock } from "../scripts/mock-daemon.mjs";
 import { expect, test } from "./fixtures";
-
-const GUI = "http://127.0.0.1:4320";
 
 // The browser reports a failed fetch as a console error; that one is the point of these tests.
 const expected = (problems: string[]) => {
@@ -55,22 +52,5 @@ test("web: navigating shows the data once published", async ({ page, problems })
   await page.getByRole("link", { name: "Words", exact: true }).click();
   await expect(empty).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Words" })).toBeVisible();
-  expected(problems);
-});
-
-test("desktop: an empty workspace says so and keeps the job view", async ({ page, problems }) => {
-  const mock = await startMock({ origins: [GUI] });
-  await page.addInitScript((port) => ((window as { lawleanDaemon?: object }).lawleanDaemon = { port }), mock.port);
-  await page.route(`http://127.0.0.1:${mock.port}/v1/dataset/**`, (route) =>
-    route.fulfill({
-      status: 404, contentType: "application/json", headers: { "Access-Control-Allow-Origin": GUI },
-      body: JSON.stringify({ error: { code: "not_found", message: "no adopted runs yet" } }),
-    }));
-  await page.goto(`${GUI}/`);
-  await expect(page.getByTestId("no-data")).toContainText("Run 01_enumerate and 02_build_graph");
-  await page.keyboard.press("Control+Shift+n"); // New Job, in the workbench
-  await expect(page.getByLabel("Stage")).toBeVisible();
-  await page.goto("about:blank");
-  await mock.close();
   expected(problems);
 });

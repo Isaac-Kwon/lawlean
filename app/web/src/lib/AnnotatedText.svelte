@@ -1,22 +1,22 @@
 <script lang="ts">
   // The article text with the sentence role and the Lean counterpart written on its words. Lean counterparts
   // are named by the Korean term; the romanised identifier is secondary detail.
-  import type { AlignVia, ArticleLean, LeanDecl, LeanVariant, Provenance, SymbolInfo, UnitNode } from "../data/contract";
+  import type { AlignVia, ArticleLean, LeanDecl, LeanVariant, Provenance, SymbolInfo, UnitNode } from "@lawlean/data/contract";
   import {
     BROWSER, recordOrigin, RULE, symbolOrigin, trace, traceInBrowser, UNKNOWN, type Subject,
-  } from "../data/provenance";
-  import type { Source } from "../data/source";
+  } from "@lawlean/data/provenance";
+  import type { Source } from "@lawlean/data/source";
   import Prov from "./Prov.svelte";
   import {
     annotate, declaredAt, identOf, indexedSpots, isExact, usedAt,
     type Conversion, type LeanSpot, type Marks, type Match, type RoleKind, type Word,
-  } from "../data/annotate";
-  import { unitMark } from "../data/uid";
+  } from "@lawlean/data/annotate";
+  import { unitMark } from "@lawlean/data/uid";
   import { t } from "./i18n.svelte";
   import { termMap, tokenize } from "./lean";
   import { refHref } from "./refs";
   import { unitHref, wordHref } from "./router.svelte";
-  import { segments } from "./segments";
+  import { segments } from "@lawlean/data/segments";
 
   interface Props {
     source: Source;

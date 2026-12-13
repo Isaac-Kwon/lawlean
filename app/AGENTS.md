@@ -1,6 +1,6 @@
-# lawlean-viewer — agent guide
+# lawlean app (web viewer and shared data layer) — agent guide
 
-Web viewer for lawlean results, deployed on GitHub Pages. The same UI runs inside the desktop GUI (`lawlean-gui`, Electron shell in the lawlean repo).
+Web viewer for lawlean results (`web/`) and the data layer it shares with the desktop app (`data/`). The viewer is built by the lawlean Actions workflow and deployed to the lawlean-viewer GitHub Pages. The desktop app is the separate repo lawlean-desktop (sibling checkout); it imports `data/` and the shared views by relative path, so changes to `data/src` or to `web/src/lib` and `web/src/views` must keep it building.
 
 ## Purpose
 1. Let a person understand the structure of each statute (편/장/절/조/항/호/목, citations, delegations).
@@ -9,7 +9,7 @@ Web viewer for lawlean results, deployed on GitHub Pages. The same UI runs insid
 4. Fast statistics with include/exclude filters (phrases, norm kinds, law categories).
 
 ## Architecture
-- Vite + TypeScript + Svelte 5. All data access goes through the `DataSource` interface (contract: `docs/contracts/datasource.ts` in the lawlean repo):
+- Vite + TypeScript + Svelte 5. All data access goes through the `DataSource` interface (contract: `docs/contracts/datasource.ts` at the lawlean repo root):
   - `StaticSource`: fetches sharded files from lawlean-data (`https://isaack.dev/lawlean-data/` or a local path in dev).
   - `DaemonSource`: talks to the local `lawleand` daemon (GUI). Run controls and job monitor appear only when `source.canRun`.
 - Heavy queries on the web use DuckDB-WASM and must show a loading bar; desktop runs them in the daemon. Keep the same SQL for both.

@@ -1,4 +1,4 @@
-import type { Origin } from "../data/provenance";
+import type { Origin } from "@lawlean/data/provenance";
 import { t } from "./i18n.svelte";
 
 export function originLabel(origin: Origin): string {

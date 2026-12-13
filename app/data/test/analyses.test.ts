@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { closureQuery, openTexture } from "../src/data/analyses";
-import { filterRows, parseCsv, parseTable } from "../src/data/tables";
+import { closureQuery, openTexture } from "../src/analyses";
+import { filterRows, parseCsv, parseTable } from "../src/tables";
 
 describe("closure query", () => {
   it("binds start, depth and phrases in order and swaps the direction", () => {

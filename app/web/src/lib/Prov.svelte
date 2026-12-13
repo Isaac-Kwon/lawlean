@@ -1,6 +1,6 @@
 <script lang="ts">
   // The origin badge of one item. The words carry the meaning; the border style only repeats it.
-  import type { Origin, Step } from "../data/provenance";
+  import type { Origin, Step } from "@lawlean/data/provenance";
   import { t } from "./i18n.svelte";
   import { originLabel } from "./origin";
   import { showLineage } from "./trace.svelte";

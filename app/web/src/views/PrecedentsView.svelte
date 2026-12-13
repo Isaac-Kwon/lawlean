@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Origin, Step } from "../data/provenance";
+  import type { Origin, Step } from "@lawlean/data/provenance";
   import LeanCode from "../lib/LeanCode.svelte";
   import Prov from "../lib/Prov.svelte";
   import { i18n, t } from "../lib/i18n.svelte";

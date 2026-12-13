@@ -2,7 +2,7 @@
 // defined terms and notes) and the Lean counterpart (from the article's norms and their symbols). All offsets
 // here are UTF-16. Positions the data carries (sym `align`, the Lean index `symbols`) are used first, each with
 // the rule that found it; a word that the browser itself matches by spelling is a guess.
-import { utf16 } from "../lib/segments";
+import { utf16 } from "./segments";
 import type { AlignVia, ArticleNorms, LeanSymbol, LeanVariant, Norm, Ref, SymbolInfo } from "./contract";
 import type { ClauseRecord, LawRecord } from "./records";
 

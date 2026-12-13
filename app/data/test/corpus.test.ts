@@ -3,8 +3,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { parseSource, unitHash } from "../src/data/lawtext";
-import { parseJsonl, parseTsv } from "../src/data/parse";
+import { parseSource, unitHash } from "../src/lawtext";
+import { parseJsonl, parseTsv } from "../src/parse";
 
 const tree = process.env.LAWLEAN_EXPORT;
 const corpus = process.env.LAWLEAN_CORPUS;

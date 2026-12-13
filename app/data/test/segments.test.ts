@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { Ref } from "../src/data/contract";
-import { segments } from "../src/lib/segments";
-import { unitLabel, unitMark } from "../src/data/uid";
+import type { Ref } from "../src/contract";
+import { segments } from "../src/segments";
+import { unitLabel, unitMark } from "../src/uid";
 
 const ref = (span: [number, number], dst: string): Ref => ({ src: "L1.A1", kind: "ref", surface: "", span, via: "internal", dst });
 

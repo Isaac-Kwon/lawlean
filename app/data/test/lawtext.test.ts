@@ -1,9 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { isoDate, parseSource, unitHash } from "../src/data/lawtext";
-import { RAW, StaticSource, type Fetch } from "../src/data/static";
-import { lawGoKr } from "../src/data/uid";
+import { isoDate, parseSource, unitHash } from "../src/lawtext";
+import { RAW, StaticSource, type Fetch } from "../src/static";
+import { lawGoKr } from "../src/uid";
 import { BASE, fileFetch, fixtureSource, sources } from "./helpers";
 
 const ACT = "L011357";

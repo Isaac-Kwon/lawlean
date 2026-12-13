@@ -1,5 +1,5 @@
 // Splits a unit's text at reference and slot spans, so both can be marked at once.
-import type { Ref, Slot } from "../data/contract";
+import type { Ref, Slot } from "./contract";
 
 export interface Segment {
   text: string;

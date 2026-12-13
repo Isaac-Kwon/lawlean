@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "./fixtures";
 
-const tree = join(import.meta.dirname, "..", "fixtures", "export");
+const tree = join(import.meta.dirname, "..", "..", "data", "fixtures", "export");
 const commit = "89abcdef".repeat(5);
 
 /** The fixtures split on the way to the browser; `lean: false` is a Lean site that is not there. */

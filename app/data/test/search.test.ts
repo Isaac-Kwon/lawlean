@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { StatsResult } from "../src/data/contract";
-import { rowsAbout, toConflicts } from "../src/data/notes";
-import { lawByName, parseCitation, pickUnit, UID_RE } from "../src/data/search";
+import type { StatsResult } from "../src/contract";
+import { rowsAbout, toConflicts } from "../src/notes";
+import { lawByName, parseCitation, pickUnit, UID_RE } from "../src/search";
 import { fixtureSource } from "./helpers";
 
 const laws = (await fixtureSource().listLaws()).items;

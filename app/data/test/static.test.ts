@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { parseTsv } from "../src/data/parse";
-import { dataUrl } from "../src/data/source";
-import { StaticSource } from "../src/data/static";
-import { compareUid } from "../src/data/uid";
+import { parseTsv } from "../src/parse";
+import { dataUrl } from "../src/source";
+import { StaticSource } from "../src/static";
+import { compareUid } from "../src/uid";
 import { BASE, fixtureSource } from "./helpers";
 
 const ACT = "L011357";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { annotate, declaredAt, identOf, indexedSpots, usedAt, type Marks } from "../src/data/annotate";
-import type { ArticleNorms, SymbolInfo } from "../src/data/contract";
+import { annotate, declaredAt, identOf, indexedSpots, usedAt, type Marks } from "../src/annotate";
+import type { ArticleNorms, SymbolInfo } from "../src/contract";
 
 const text = "처리자는 동의를 받은 경우에는 개인정보를 수집할 수 있다.";
 const symbol = (name: string, more: Partial<SymbolInfo> = {}): SymbolInfo =>

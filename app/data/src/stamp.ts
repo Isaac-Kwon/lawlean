@@ -1,5 +1,5 @@
 // The version line at the top of every page.
-import type { CodeStamp } from "../../scripts/data-stamp.mjs";
+import type { CodeStamp } from "../data-stamp.mjs";
 
 /** version.json of the data: the commit it was published from. */
 export interface DataCommit {

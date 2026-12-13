@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { Source } from "../data/source";
-  import { version, type Version } from "../data/stamp";
+  import type { Source } from "@lawlean/data/source";
+  import { version, type Version } from "@lawlean/data/stamp";
   import { t } from "./i18n.svelte";
 
   let { source }: { source: Source } = $props();

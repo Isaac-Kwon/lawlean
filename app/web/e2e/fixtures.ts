@@ -2,7 +2,7 @@ import { expect, test as base } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-export const sourceDir = join(import.meta.dirname, "..", "fixtures", "source");
+export const sourceDir = join(import.meta.dirname, "..", "..", "data", "fixtures", "source");
 /** "/Isaac-Kwon/legalize-kr/<tag>/kr/…" -> the fixture's corpus file. */
 export const sourceFile = (url: string) => {
   const [, , repo, , ...path] = decodeURIComponent(new URL(url).pathname).split("/");

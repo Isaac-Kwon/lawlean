@@ -1,8 +1,8 @@
 <script lang="ts">
-  import type { TermSummary } from "../data/contract";
-  import type { Source } from "../data/source";
-  import { RULE, trace, UNKNOWN } from "../data/provenance";
-  import { unitLabel, within } from "../data/uid";
+  import type { TermSummary } from "@lawlean/data/contract";
+  import type { Source } from "@lawlean/data/source";
+  import { RULE, trace, UNKNOWN } from "@lawlean/data/provenance";
+  import { unitLabel, within } from "@lawlean/data/uid";
   import Prov from "../lib/Prov.svelte";
   import Async from "../lib/Async.svelte";
   import { t } from "../lib/i18n.svelte";

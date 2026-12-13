@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { RAW, StaticSource, type Fetch } from "../src/data/static";
+import { RAW, StaticSource, type Fetch } from "../src/static";
 
 export const fixtures = join(import.meta.dirname, "..", "fixtures", "export");
 export const BASE = "http://data.test/x/";

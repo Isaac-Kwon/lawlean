@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { hubLaws, closureQuery, notYetInForce, openDelegations, openTexture, sharedTerms, type ClosureFilter } from "../data/analyses";
-  import type { LoadProgress, StatsQuery, StatsResult } from "../data/contract";
-  import type { Source } from "../data/source";
-  import { phrases } from "../data/stats";
+  import { hubLaws, closureQuery, notYetInForce, openDelegations, openTexture, sharedTerms, type ClosureFilter } from "@lawlean/data/analyses";
+  import type { LoadProgress, StatsQuery, StatsResult } from "@lawlean/data/contract";
+  import type { Source } from "@lawlean/data/source";
+  import { phrases } from "@lawlean/data/stats";
   import { t } from "../lib/i18n.svelte";
   import LoadBar from "../lib/LoadBar.svelte";
   import ResultTable from "../lib/ResultTable.svelte";

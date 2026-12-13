@@ -1,9 +1,9 @@
 <script lang="ts">
-  import type { UnitNode } from "../data/contract";
-  import { parseCitation, pickUnit, UID_RE } from "../data/search";
-  import type { Source } from "../data/source";
-  import { fold } from "../data/symbols";
-  import { articleOf, lawOf, unitLabel } from "../data/uid";
+  import type { UnitNode } from "@lawlean/data/contract";
+  import { parseCitation, pickUnit, UID_RE } from "@lawlean/data/search";
+  import type { Source } from "@lawlean/data/source";
+  import { fold } from "@lawlean/data/symbols";
+  import { articleOf, lawOf, unitLabel } from "@lawlean/data/uid";
   import Async from "../lib/Async.svelte";
   import { t } from "../lib/i18n.svelte";
   import { lawHref, unitHref, wordHref } from "../lib/router.svelte";

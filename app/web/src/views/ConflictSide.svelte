@@ -1,13 +1,13 @@
 <script lang="ts">
-  import type { Source } from "../data/source";
-  import { articleOf, lawOf, unitLabel } from "../data/uid";
+  import type { Source } from "@lawlean/data/source";
+  import { articleOf, lawOf, unitLabel } from "@lawlean/data/uid";
   import Async from "../lib/Async.svelte";
   import { t } from "../lib/i18n.svelte";
   import LeanCode from "../lib/LeanCode.svelte";
   import { unitHref } from "../lib/router.svelte";
   import TextNotice from "../lib/TextNotice.svelte";
   import UnitText from "../lib/UnitText.svelte";
-  import { recordOrigin, trace } from "../data/provenance";
+  import { recordOrigin, trace } from "@lawlean/data/provenance";
   import Prov from "../lib/Prov.svelte";
 
   let { source, uid, law }: { source: Source; uid: string; law: string } = $props();

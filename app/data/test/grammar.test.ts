@@ -1,6 +1,6 @@
-import { DataSourceError } from "../src/data/contract";
+import { DataSourceError } from "../src/contract";
 import { describe, expect, it } from "vitest";
-import { candidates, clauseQuery, movements, pieces, wordAt, words, type Clause, noClauseTable } from "../src/data/grammar";
+import { candidates, clauseQuery, movements, pieces, wordAt, words, type Clause, noClauseTable } from "../src/grammar";
 import { fixtureSource } from "./helpers";
 
 const text = "개인정보처리자는 동의를 정보주체에게 알려야 한다.";

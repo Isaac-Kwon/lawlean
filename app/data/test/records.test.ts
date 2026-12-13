@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { UnitNode } from "../src/data/contract";
-import { candidates } from "../src/data/grammar";
-import { fields, toClauses } from "../src/data/records";
+import type { UnitNode } from "../src/contract";
+import { candidates } from "../src/grammar";
+import { fields, toClauses } from "../src/records";
 import { fixtureSource } from "./helpers";
 
 const source = fixtureSource();

@@ -1,9 +1,9 @@
 <script lang="ts">
-  import type { Source } from "../data/source";
-  import type { Relation } from "../data/static";
+  import type { Source } from "@lawlean/data/source";
+  import type { Relation } from "@lawlean/data/static";
   import Async from "../lib/Async.svelte";
   import { t } from "../lib/i18n.svelte";
-  import { RULE, UNKNOWN } from "../data/provenance";
+  import { RULE, UNKNOWN } from "@lawlean/data/provenance";
   import { lawHref } from "../lib/router.svelte";
   import Prov from "../lib/Prov.svelte";
 

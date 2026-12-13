@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { LawSummary, Ref } from "../data/contract";
-  import { lawOf, unitLabel } from "../data/uid";
+  import type { LawSummary, Ref } from "@lawlean/data/contract";
+  import { lawOf, unitLabel } from "@lawlean/data/uid";
   import { t } from "./i18n.svelte";
   import { refHref } from "./refs";
 

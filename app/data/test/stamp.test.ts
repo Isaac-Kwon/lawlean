@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { parseVersion, utc, version } from "../src/data/stamp";
+import { parseVersion, utc, version } from "../src/stamp";
 import { BASE, fileFetch } from "./helpers";
-import { StaticSource } from "../src/data/static";
+import { StaticSource } from "../src/static";
 
 const data = { commit: "a".repeat(40), time: "2026-12-13T00:16:57+01:00" };
 const code = { hash: "b".repeat(40), time: "2026-12-12T10:00:00Z" };

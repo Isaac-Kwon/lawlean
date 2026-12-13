@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { expect, test } from "./fixtures";
 
-const tree = join(import.meta.dirname, "..", "fixtures", "export");
+const tree = join(import.meta.dirname, "..", "..", "data", "fixtures", "export");
 
 test("a gzip data tree reads like a plain one, statistics included", async ({ page }) => {
   const asked: string[] = [];

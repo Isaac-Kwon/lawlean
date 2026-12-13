@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { TextStatus } from "../data/contract";
+  import type { TextStatus } from "@lawlean/data/contract";
   import { t } from "./i18n.svelte";
 
   let { status, url }: { status: TextStatus; url: string } = $props();

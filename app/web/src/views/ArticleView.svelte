@@ -1,9 +1,9 @@
 <script lang="ts">
   import { tick } from "svelte";
-  import type { LeanSpot, Marks } from "../data/annotate";
-  import type { ArticleLean, LeanDecl, LeanVariant } from "../data/contract";
-  import type { Source } from "../data/source";
-  import { articleOf, lawOf, unitLabel } from "../data/uid";
+  import type { LeanSpot, Marks } from "@lawlean/data/annotate";
+  import type { ArticleLean, LeanDecl, LeanVariant } from "@lawlean/data/contract";
+  import type { Source } from "@lawlean/data/source";
+  import { articleOf, lawOf, unitLabel } from "@lawlean/data/uid";
   import Async from "../lib/Async.svelte";
   import { t } from "../lib/i18n.svelte";
   import { lawHref, unitHref } from "../lib/router.svelte";

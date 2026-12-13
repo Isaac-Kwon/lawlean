@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { LoadProgress } from "../data/contract";
+  import type { LoadProgress } from "@lawlean/data/contract";
   import { t } from "./i18n.svelte";
 
   let { progress }: { progress: LoadProgress | null } = $props();

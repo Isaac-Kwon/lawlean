@@ -1,10 +1,10 @@
 <script lang="ts">
-  import type { Ref, Slot, UnitNode } from "../data/contract";
-  import { unitMark } from "../data/uid";
+  import type { Ref, Slot, UnitNode } from "@lawlean/data/contract";
+  import { unitMark } from "@lawlean/data/uid";
   import { t } from "./i18n.svelte";
   import { refHref } from "./refs";
   import { unitHref } from "./router.svelte";
-  import { segments } from "./segments";
+  import { segments } from "@lawlean/data/segments";
   import UnitText from "./UnitText.svelte";
 
   interface Props {

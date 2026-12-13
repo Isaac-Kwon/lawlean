@@ -1,8 +1,8 @@
 <script lang="ts">
-  import type { ArticleNorms, Norm } from "../data/contract";
-  import { RULE, recordOrigin, symbolOrigin, trace, type SymKind } from "../data/provenance";
-  import type { Source } from "../data/source";
-  import { unitLabel } from "../data/uid";
+  import type { ArticleNorms, Norm } from "@lawlean/data/contract";
+  import { RULE, recordOrigin, symbolOrigin, trace, type SymKind } from "@lawlean/data/provenance";
+  import type { Source } from "@lawlean/data/source";
+  import { unitLabel } from "@lawlean/data/uid";
   import Prov from "../lib/Prov.svelte";
   import RuleRecords from "./RuleRecords.svelte";
   import { t } from "../lib/i18n.svelte";

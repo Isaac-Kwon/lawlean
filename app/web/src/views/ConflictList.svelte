@@ -1,7 +1,7 @@
 <script lang="ts">
-  import type { RunControl } from "../data/contract";
-  import { latestFile, toConflicts, type Conflict } from "../data/notes";
-  import { unitLabel } from "../data/uid";
+  import type { RunControl } from "@lawlean/data/contract";
+  import { latestFile, toConflicts, type Conflict } from "@lawlean/data/notes";
+  import { unitLabel } from "@lawlean/data/uid";
   import { t } from "../lib/i18n.svelte";
   import { conflictHref, unitHref } from "../lib/router.svelte";
 

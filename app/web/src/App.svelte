@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import { DataSourceError } from "./data/contract";
-  import { createSource } from "./data/source";
+  import { DataSourceError } from "@lawlean/data/contract";
+  import { createSource } from "@lawlean/data/source";
   import { i18n, setLang, t } from "./lib/i18n.svelte";
   import DataVersion from "./lib/DataVersion.svelte";
   import LineageDialog from "./lib/LineageDialog.svelte";

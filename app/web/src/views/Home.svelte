@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { LawSummary } from "../data/contract";
-  import type { Source } from "../data/source";
+  import type { LawSummary } from "@lawlean/data/contract";
+  import type { Source } from "@lawlean/data/source";
   import Async from "../lib/Async.svelte";
   import { t } from "../lib/i18n.svelte";
   import { lawHref } from "../lib/router.svelte";

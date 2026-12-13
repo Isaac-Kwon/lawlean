@@ -1,4 +1,4 @@
-import type { Ref } from "../data/contract";
+import type { Ref } from "@lawlean/data/contract";
 import { lawHref, unitHref } from "./router.svelte";
 
 /** Where a reference leads, or null when it has no target in the data. */

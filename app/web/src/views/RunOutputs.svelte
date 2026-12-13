@@ -1,7 +1,7 @@
 <script lang="ts">
-  import type { RunControl, RunManifest, RunSummary, StatsResult } from "../data/contract";
-  import { NOTE_SOURCES, OTHER_OUTPUTS } from "../data/notes";
-  import { filterRows, parseTable } from "../data/tables";
+  import type { RunControl, RunManifest, RunSummary, StatsResult } from "@lawlean/data/contract";
+  import { NOTE_SOURCES, OTHER_OUTPUTS } from "@lawlean/data/notes";
+  import { filterRows, parseTable } from "@lawlean/data/tables";
   import { t } from "../lib/i18n.svelte";
   import ResultTable from "../lib/ResultTable.svelte";
 

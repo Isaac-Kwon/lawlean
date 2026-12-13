@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { TreeNode, UnitNode } from "../data/contract";
-  import { unitMark } from "../data/uid";
+  import type { TreeNode, UnitNode } from "@lawlean/data/contract";
+  import { unitMark } from "@lawlean/data/uid";
   import { unitHref } from "./router.svelte";
   import Tree from "./Tree.svelte";
 

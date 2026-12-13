@@ -1,10 +1,10 @@
 <script lang="ts">
-  import type { ArticleNorms, LoadProgress, UnitNode } from "../data/contract";
-  import { candidates, clauseQuery, movements, noClauseTable, pieces, toClauses, wordAt } from "../data/grammar";
-  import { toClauses as fromRecords } from "../data/records";
-  import type { Source } from "../data/source";
-  import { RULE, trace, UNKNOWN } from "../data/provenance";
-  import { unitLabel } from "../data/uid";
+  import type { ArticleNorms, LoadProgress, UnitNode } from "@lawlean/data/contract";
+  import { candidates, clauseQuery, movements, noClauseTable, pieces, toClauses, wordAt } from "@lawlean/data/grammar";
+  import { toClauses as fromRecords } from "@lawlean/data/records";
+  import type { Source } from "@lawlean/data/source";
+  import { RULE, trace, UNKNOWN } from "@lawlean/data/provenance";
+  import { unitLabel } from "@lawlean/data/uid";
   import Prov from "../lib/Prov.svelte";
   import { t } from "../lib/i18n.svelte";
   import LoadBar from "../lib/LoadBar.svelte";

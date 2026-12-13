@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { BROWSER } from "../data/provenance";
+  import { BROWSER } from "@lawlean/data/provenance";
   import Prov from "../lib/Prov.svelte";
-  import type { LoadProgress, StatsResult } from "../data/contract";
-  import type { Source } from "../data/source";
-  import { NORM_KINDS, phrases, statsQueries, type Aggregate, type StatsFilter } from "../data/stats";
+  import type { LoadProgress, StatsResult } from "@lawlean/data/contract";
+  import type { Source } from "@lawlean/data/source";
+  import { NORM_KINDS, phrases, statsQueries, type Aggregate, type StatsFilter } from "@lawlean/data/stats";
   import { t } from "../lib/i18n.svelte";
   import LoadBar from "../lib/LoadBar.svelte";
   import ResultTable from "../lib/ResultTable.svelte";

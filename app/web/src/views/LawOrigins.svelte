@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { lawSummary } from "../data/provenance";
-  import type { Source } from "../data/source";
+  import { lawSummary } from "@lawlean/data/provenance";
+  import type { Source } from "@lawlean/data/source";
   import Async from "../lib/Async.svelte";
   import { t } from "../lib/i18n.svelte";
   import OriginLegend from "../lib/OriginLegend.svelte";

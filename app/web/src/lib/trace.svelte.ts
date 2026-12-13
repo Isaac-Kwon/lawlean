@@ -1,5 +1,5 @@
 // The one open lineage dialog. Badges only say what to load; LineageDialog shows it.
-import type { Step } from "../data/provenance";
+import type { Step } from "@lawlean/data/provenance";
 
 export const lineage = $state<{ open: { title: string; load: Promise<Step[]> } | null }>({ open: null });
 

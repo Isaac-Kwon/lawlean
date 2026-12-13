@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { latestFile, toConflicts, type Conflict } from "../data/notes";
-  import type { Source } from "../data/source";
-  import { unitLabel } from "../data/uid";
+  import { latestFile, toConflicts, type Conflict } from "@lawlean/data/notes";
+  import type { Source } from "@lawlean/data/source";
+  import { unitLabel } from "@lawlean/data/uid";
   import { t } from "../lib/i18n.svelte";
   import { conflictHref, unitHref } from "../lib/router.svelte";
   import ConflictSide from "./ConflictSide.svelte";

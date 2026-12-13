@@ -1,8 +1,8 @@
 <script lang="ts">
-  import type { Source } from "../data/source";
+  import type { Source } from "@lawlean/data/source";
   import Async from "../lib/Async.svelte";
   import { t } from "../lib/i18n.svelte";
-  import { unitLabel } from "../data/uid";
+  import { unitLabel } from "@lawlean/data/uid";
   import { lawHref, unitHref, wordHref } from "../lib/router.svelte";
   import TextNotice from "../lib/TextNotice.svelte";
   import Tree from "../lib/Tree.svelte";
