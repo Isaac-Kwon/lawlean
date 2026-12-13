@@ -75,6 +75,20 @@ def quartiles(xs: list[float]) -> tuple[float, float]:
     return q(0.25), q(0.75)
 
 
+def type_fence(sev: dict[str, float]) -> tuple[float, float, str]:
+    """(low fence, high fence, reference article) of {article: severity} on the log scale (IQR x 1.5); the reference is the median article."""
+    logs = {a: math.log10(max(v, 0.01)) for a, v in sev.items()}
+    q1, q3 = quartiles(list(logs.values()))
+    iqr = q3 - q1
+    med = sorted(logs.values())[len(logs) // 2]
+    ref = min(sorted(logs), key=lambda a: (abs(logs[a] - med), a))
+    return 10 ** (q1 - 1.5 * iqr), 10 ** (q3 + 1.5 * iqr), ref
+
+
+def outside_band(ratio: float, lo: float, hi: float) -> bool:
+    return ratio < lo or ratio > hi
+
+
 def run(ctx: Ctx, life) -> dict:
     laws = common.load_laws(ctx.graph)
     table = load_table()
@@ -83,14 +97,22 @@ def run(ctx: Ctx, life) -> dict:
     hi = float(next(r["won_per_month"] for r in table if r["role"] == "band_high"))
     stems = load_stems()
     recs = []
+    drop = Counter()
     for d in common.jsonl(ctx.rules / "sanctions.jsonl"):
-        if d.get("type") != "sanction" or not d.get("amounts"):
+        drop["lines"] += 1
+        if d.get("type") != "sanction":
+            drop["not_a_sanction_record"] += 1
+            continue
+        if not d.get("amounts"):
+            drop["no_amounts"] += 1
             continue
         lw = laws.get(d["law"])
         if not lw:
+            drop["law_not_in_graph"] += 1
             continue
         m, w = amounts(d)
         if not m and not w:
+            drop["zero_amounts"] += 1
             continue
         recs.append({"key": d["unit"], "unit": d["unit"], "article": d["article"], "law": d["law"], "title": lw["title"],
                      "ministry": lw["ministry"], "force": lw["force"], "category": d.get("category") or "", "prison_months": m, "fine_won": w,
@@ -103,7 +125,7 @@ def run(ctx: Ctx, life) -> dict:
     common.write_tsv(life.out("scatter.provisional.tsv"), ["unit", "article", "law", "force", "category", "prison_months", "fine_won", "ratio", "severity", "type"], scatter)
 
     both = [r for r in scatter if r["ratio"] != ""]
-    outside = [r for r in both if r["ratio"] < lo or r["ratio"] > hi]
+    outside = [r for r in both if outside_band(r["ratio"], lo, hi)]
     sens = []
     for row in table:
         c = float(row["won_per_month"])
@@ -126,21 +148,16 @@ def run(ctx: Ctx, life) -> dict:
         arts = groups[t]
         if len(arts) < MIN_ARTICLES:
             continue
-        logs = {a: math.log10(max(r["severity"], 0.01)) for a, r in arts.items()}
-        q1, q3 = quartiles(list(logs.values()))
-        iqr = q3 - q1
-        fl, fh = q1 - 1.5 * iqr, q3 + 1.5 * iqr
-        med = sorted(logs.values())[len(logs) // 2]
-        ref = min(sorted(arts), key=lambda a: (abs(logs[a] - med), a))
-        per_type.append({"type": t, "articles": len(arts), "median_severity": round(10 ** med, 2), "fence_low": round(10 ** fl, 2),
-                         "fence_high": round(10 ** fh, 2), "ref_article": ref})
+        fl, fh, ref = type_fence({a: r["severity"] for a, r in arts.items()})
+        per_type.append({"type": t, "articles": len(arts), "median_severity": arts[ref]["severity"], "fence_low": round(fl, 2),
+                         "fence_high": round(fh, 2), "ref_article": ref})
         for a, r in sorted(arts.items()):
-            if logs[a] < fl or logs[a] > fh:
+            if r["severity"] < fl or r["severity"] > fh:
                 rr = arts[ref]
                 outliers.append({"key": r["unit"], "type": t, "article": a, "law": r["law"], "title": r["title"], "force": r["force"],
                                  "prison_months": r["prison_months"], "fine_won": r["fine_won"], "severity": r["severity"],
                                  "ref_article": ref, "ref_prison_months": rr["prison_months"], "ref_fine_won": rr["fine_won"],
-                                 "ref_severity": rr["severity"], "direction": "heavier" if logs[a] > fh else "lighter",
+                                 "ref_severity": rr["severity"], "direction": "heavier" if r["severity"] > fh else "lighter",
                                  "condition": r["condition"]})
     common.write_tsv(life.out("types.provisional.tsv"), ["type", "articles", "median_severity", "fence_low", "fence_high", "ref_article"], per_type)
     ocols = ["type", "article", "law", "title", "force", "direction", "prison_months", "fine_won", "severity", "ref_article", "ref_prison_months",
@@ -180,7 +197,7 @@ def run(ctx: Ctx, life) -> dict:
         samples += common.merge_judgements(common.sample_rows(pool, "key", ctx.seed), ctx.judged, g)
     common.write_tsv(life.out("samples.provisional.tsv"), ["group", "key", "type", "article", "law", "title", "force", "direction", "prison_months", "fine_won", "ratio",
                                                           "ref_article", "ref_prison_months", "ref_fine_won", "condition", "head_sentence", "verdict", "reason"], samples)
-    stats = {"seed": ctx.seed, "pinned_at": ctx.pinned_at, "sanction_records": len(recs),
+    stats = {"seed": ctx.seed, "pinned_at": ctx.pinned_at, "sanction_records": len(recs), "filter": dict(drop),
              "by_category": dict(Counter(r["category"] for r in recs)),
              "by_force": {f: sum(1 for r in recs if r["force"] == f) for f in (IN_FORCE, LATER)},
              "raw": {"prison_months": common.describe([r["prison_months"] for r in scatter if r["prison_months"]]),
@@ -194,5 +211,10 @@ def run(ctx: Ctx, life) -> dict:
                              "ratio": common.describe([r["ratio"] for r in both])},
              "judged": common.judged_counts(samples)}
     common.write_json(life.out("stats.json"), stats)
-    life.counts = {"sanction_records": len(recs), "records_with_term_and_fine": len(both), "ratio_outside_band": len(outside), "outlier_articles": len(outliers)}
+    life.descriptions = {"lines": "lines of sanctions.jsonl in the extract_rules run",
+                         "not_a_sanction_record": "lines whose type is not sanction (sentence-only records)",
+                         "no_amounts": "sanction lines with an empty amounts list", "law_not_in_graph": "sanction lines whose law is not in the graph run",
+                         "zero_amounts": "sanction lines whose amounts give neither a term nor a won value",
+                         "sanction_records": "lines kept = lines - the four filters above; rows of the records behind scatter and caps"}
+    life.counts = {"sanction_records": len(recs), **{k: drop[k] for k in ("lines", "not_a_sanction_record", "no_amounts", "law_not_in_graph", "zero_amounts")}, "records_with_term_and_fine": len(both), "ratio_outside_band": len(outside), "outlier_articles": len(outliers)}
     return stats
