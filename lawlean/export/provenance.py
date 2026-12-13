@@ -410,7 +410,7 @@ def document(roles: dict, lineage: SymLineage | None, used_sym: bool, exporter_c
             acts["citations"] = _activity("rule", "citation coverage check (lawlean.quality.q2cite)",
                                           roles["citations"])
     if has_lean:
-        acts["lean"] = {"method": "rule", "name": "lawlean.leangen.emit (autofix)", "run_id": None,
+        acts["lean"] = {"method": "rule", "name": "lawlean.leangen.emit (autofix; numbers as values: lawlean.lean.quantity)", "run_id": None,
                         "code_commit": exporter_commit}
         acts["lean_compile"] = _activity("rule", "lake build of the sym run's Lean", roles["compile"],
                                          scope="group file of the sym run, not the exported file") \

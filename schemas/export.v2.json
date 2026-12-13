@@ -88,6 +88,7 @@
             "lean_human": { "$ref": "#/$defs/paths" },
             "lean_conversion": { "$ref": "#/$defs/paths" },
             "lean_index": { "$ref": "#/$defs/paths" },
+            "lean_quantities": { "$ref": "#/$defs/paths" },
             "lineage": { "$ref": "#/$defs/paths" },
             "rules": { "$ref": "#/$defs/paths" }
           }
@@ -338,6 +339,18 @@
             }
           }
         }
+      }
+    },
+    "quantities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "counts", "uses", "sanctions"],
+      "properties": {
+        "schema": { "const": "lawlean.quantities/v1" },
+        "counts": { "type": "object", "additionalProperties": { "type": "integer" } },
+        "uses": { "type": "array", "items": { "type": "object", "required": ["owner", "name", "status"] } },
+        "sanctions": { "type": "array", "items": { "type": "object", "required": ["id", "status", "ceilings"] } },
+        "omitted": { "const": true }
       }
     },
     "lineage": {

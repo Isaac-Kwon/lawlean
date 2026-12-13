@@ -29,6 +29,7 @@ laws/<law_uid>/
   lean/human.lean                same declarations with statute comments
   lean/conversion.json           <<term>> <-> identifier
   lean/index.json                declaration -> article and line ranges
+  lean/quantities.json           numbers in symbol names: the value read, or why the name was kept
   lineage.jsonl                  per article: model answer, checks, repairs, API mismatches
   rules.jsonl                    rule-made records, shown next to the model's
 index/
@@ -194,6 +195,12 @@ those numbers has the same hash. Otherwise it says that the version differs and 
   empty) was looked at; one without it comes from an older exporter.
 - `vocab.jsonl`: `name, kind, arity, src` plus `params`/`def`, `gloss`, `phrase`, `instrument`, `see`. Symbol
   identity is (`sym_group`, `name`): equal names in different groups are not merged.
+- `lean/quantities.json` (`lawlean.quantities/v1`, sym/SPEC.md §5, listed as `meta.files.lean_quantities`):
+  `counts`; `uses` (`owner`, `src`, `name`, `status`, and for a typed one `stem`, `values`, `how`); `sanctions`
+  (rule-read ceilings against the model's won caps). `omitted: true` means the lists did not fit the file limit.
+  In the Lean code a typed name is not spelled, so `index.json.symbols` gives the lines where its value is written.
+  A reference in a name becomes a unit uid only if that unit exists and the unit's text does not cite the number
+  only for another statute.
 - `lean/*`: `human.lean` comments name the law, the source uid and the analysis and do not quote the statute.
   `conversion.json` maps each `<<term>>` to the Lean identifier; `index.json` gives for every
   declaration its article, norm id and line range in both versions (1-based, inclusive). Its `symbols` (absent

@@ -197,8 +197,10 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
     wanted = {g: d for g, d in lean_docs.items() if by_group.get(g) and g in present_set}
     if wanted:
         log("generating Lean")
+    ruled_caps = roles["rules"].path / "sanctions.jsonl" if "rules" in roles else None
     lean_results = lean.generate(wanted, {law for law in rows if group_of(law) in wanted} | set(wanted),
-                                 enum.path, not from_docs, log, max_bytes)
+                                 enum.path, not from_docs, log, max_bytes,
+                                 ruled_caps if ruled_caps and ruled_caps.is_file() else None)
 
     # ---- where the records came from, and the checks and rule-made records about them ----
     lineage = None
