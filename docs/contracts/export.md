@@ -305,3 +305,46 @@ phrases are `[start, end)` in the unit text (`span`, `who_span`, …).
 repair applied to an accepted answer at recheck (only run totals); which batch an answer came from when two share
 `custom_id` and size; a compile result of the exported Lean files; the run id of analyses made outside a
 `lawlean.run/v1` directory.
+
+## 9. Analyses tree (`analyses/`, MP2, PD1, RD1)
+
+Written by `scripts/export_analyses.py` (`lawlean-cli export analyses`) into the data tree, next to `laws/` and `index/`,
+and checked by `check_export` (`schemas/validate.py`, `check_analyses`). It is not part of `export.json`.
+All files are plain text, UTF-8, LF; `.json` and `.jsonl` are compact with sorted keys; TSV follows §6 rules; a file
+over the limit is sharded as in §4. Statute text is not exported (§ intro): text columns and article headings are
+removed, readers take text from the pinned corpus by uid.
+
+```
+analyses/manifest.json                      lawlean.analyses/v1 (schemas/analyses.v1.json), indent-1 canonical JSON
+analyses/map/lawmap.light.json              first paint: domains, groups, nodes, edges [src,dst,kind,n] without samples
+analyses/map/lawmap.samples.json            lazy: {"samples": {"src|dst|kind": [[unit, …], …]}}
+analyses/pa/<family>/<table>.tsv            PA tables, law_metrics.* included; counts.json (with precision), stats.json
+analyses/re/bundles/<law>.jsonl             first line {"kind":"law","effective":…}, then one line per article with content
+analyses/re/impact/<law>.articles.jsonl     amendment impact entries per article
+analyses/re/impact/<law>.units.jsonl        … per unit
+analyses/re/obligations/<law>.json          obligation sheet records of one law
+```
+
+**Manifest.** `inputs` (run id, stage, sha256 of the run manifest and of every exported source file; a directory of
+files by one digest), `judge_inputs` (independent judge files with sha256), `exporter` (`commit`, `dirty` always
+false), `budgets`, `holds`, `labels`, `families` (per PA family: `stage`, `run_id`, `kind`, `label`, `precision`) and
+`files` (`path`, `bytes`, `gz_bytes`, `sha256`, `family`). No host names or absolute paths.
+
+**Precision.** `counts.json` of a PA family carries `precision` = `{lane, independent, note}`. `lane` is the stage's
+own self-judged block; `independent` is the seeded sample of the independent judge (`judged_by: independent`, with the
+items' uid, verdict and reason); either is null with a `note` when none exists. Findings are review candidates; the
+style rules S01-S13 are drafting practice and carry the basis `practice (unverified)`.
+
+**Holds.** `schemas/analyses.rules.json` is the single list, read by the exporter and by `check_export`: held families
+or files (with reasons), held columns, forbidden name patterns (`*.provisional.*`, `*ratio*`, `*scatter*`: PA5
+penalty-ratio outputs, not published until the owner confirms the ratio) and forbidden columns (statute text). Lifting a
+hold means editing that file in a commit that gives the reason. `check_export` fails on any such file, column or
+JSON key, on an input run of a held stage, and on a manifest whose `holds` differ from the file.
+
+**Budgets.** `budgets.total_gz_bytes` (gzip level 9, as served by Pages), per-file raw (5,000,000) and gzip bytes, listed
+exceptions, and a cap per family. `check_export` recomputes sizes, compares them with the manifest and fails over a budget.
+
+**Reader bundles (RD1).** Statute text, article headings, sentences and citation words are removed from the RE1 bundles, so what is
+published is the structure the viewer needs (준용 targets by uid, terms, delegation chains, effective-date facts);
+law-level `effective` fields, equal on every article, are stored once in the first line. Articles without any part
+(no 준용, term, delegation or date content) are omitted; a reader treats an absent article as empty.

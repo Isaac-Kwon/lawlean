@@ -1,0 +1,115 @@
+# SPDX-License-Identifier: Apache-2.0
+"""analyses/ export: holds, text-free columns, privacy and budgets are enforced by check_export (MP2/PD1/RD1)."""
+from __future__ import annotations
+
+import gzip
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "schemas"))
+import validate  # noqa: E402
+
+from lawlean.export import analyses  # noqa: E402
+
+RULES = json.loads((ROOT / "schemas" / "analyses.rules.json").read_text(encoding="utf-8"))
+SHA = "0" * 64
+
+
+def build(tmp: Path, files: dict[str, str], families=None, inputs=None) -> Path:
+    tmp = tmp / f"t{len(list(tmp.glob('t*')))}"
+    base = tmp / "analyses"
+    base.mkdir(parents=True)
+    entries = []
+    for rel, text in files.items():
+        data = text.encode("utf-8")
+        (base / rel).parent.mkdir(parents=True, exist_ok=True)
+        (base / rel).write_bytes(data)
+        entries.append({"path": rel, "bytes": len(data), "gz_bytes": len(gzip.compress(data, 9, mtime=0)),
+                        "sha256": hashlib.sha256(data).hexdigest(), "family": rel.split("/")[1] if rel.startswith("pa/") else rel.split("/")[0]})
+    doc = {
+        "schema": "lawlean.analyses/v1", "corpus_pins": [{"commit": "a" * 40, "name": "legalize-kr"}],
+        "exporter": {"commit": "b" * 40, "dirty": False},
+        "inputs": inputs or [{"run_id": "20261213-155424-survey_style-041c", "stage": "survey_style", "manifest_sha256": SHA, "files": {}}],
+        "budgets": RULES["budgets"],
+        "holds": [{"family": h["family"], "files": h["files"], "reason": h["reason"]} for h in RULES["holds"]]
+        + [{"family": h["family"], "columns": h["columns"], "reason": h["reason"]} for h in RULES["held_columns"]],
+        "labels": {"findings": "review candidates, not errors", "statute_text": "not exported", "precision": "p"},
+        "families": families or {"style": {"stage": "survey_style", "run_id": "20261213-155424-survey_style-041c",
+                                          "kind": "review_candidates", "label": "review candidates",
+                                          "precision": {"lane": {"correct": 1}, "independent": None, "note": "n"}}},
+        "by_family": {}, "total": {}, "files": sorted(entries, key=lambda e: e["path"]),
+    }
+    (base / "manifest.json").write_text(json.dumps(doc, ensure_ascii=False, sort_keys=True, indent=1) + "\n", encoding="utf-8")
+    return tmp
+
+
+GOOD = {"pa/style/rule_counts.tsv": "id\tbasis\nS01\tpractice (unverified)\n",
+        "pa/style/counts.json": '{"occurrences":1}\n'}
+
+
+def test_valid_tree(tmp_path, capsys):
+    assert validate.check_analyses(build(tmp_path, GOOD)) == 0
+
+
+@pytest.mark.parametrize("rel,text", [
+    ("pa/penalty/outliers.provisional.tsv", "article\ttype\nL1.A1\tx\n"),
+    ("pa/penalty/law_metrics.penalty.tsv", "uid\tmax_fine_won\nL1\t1\n"),
+    ("pa/abbrev/items.tsv", "uid\tterm\nL1.A1\tx\n"),
+    ("pa/procedure_periods/outliers.tsv", "uid\tn\nL1\t1\n"),
+    ("pa/bodies/samples.tsv", "group\tbody\nstale\tx\n"),
+    ("pa/style/ratio_by_law.tsv", "uid\tn\nL1\t1\n"),
+])
+def test_holds_rejected(tmp_path, rel, text, capsys):
+    assert validate.check_analyses(build(tmp_path, {**GOOD, rel: text})) > 0
+
+
+def test_hold_column_and_text_rejected(tmp_path):
+    assert validate.check_analyses(build(tmp_path, {**GOOD, "pa/bodies/body_edges.tsv": "body_id\tcreator_newer\nB1\t1\n"})) > 0
+    assert validate.check_analyses(build(tmp_path, {**GOOD, "pa/style/samples.tsv": "uid\tsentence\nL1.A1\tabc\n"})) > 0
+    assert validate.check_analyses(build(tmp_path, {**GOOD, "re/bundles/L1.jsonl": '{"text":"abc","uid":"L1.A1"}\n'})) > 0
+
+
+def test_privacy_and_headings_rejected(tmp_path):
+    assert validate.check_analyses(build(tmp_path, {**GOOD, "pa/style/counts.json": '{"host":"x"}\n'})) > 0
+    assert validate.check_analyses(build(tmp_path, {**GOOD, "pa/style/counts.json": '{"p":"C:\\\\Users\\\\a"}\n'})) > 0
+    assert validate.check_analyses(build(tmp_path, {**GOOD, "pa/network/t.tsv": "uid\tarticle\ttitle\nL1.A1\tL1.A1\tHeading\n"})) > 0
+
+
+def test_style_label_and_held_input(tmp_path):
+    bad = {"pa/style/rule_counts.tsv": "id\tbasis\nS01\tpractice\n", "pa/style/counts.json": '{"a":1}\n'}
+    assert validate.check_analyses(build(tmp_path, bad)) > 0
+    held = [{"run_id": "20261213-155628-survey_penalty-33f8", "stage": "survey_penalty", "manifest_sha256": SHA, "files": {}}]
+    assert validate.check_analyses(build(tmp_path, GOOD, inputs=held)) > 0
+
+
+def test_size_budgets(tmp_path, monkeypatch):
+    big = "uid\tv\n" + "L1\t" + "x" * 5_100_000 + "\n"
+    assert validate.check_analyses(build(tmp_path, {**GOOD, "pa/style/big.tsv": big})) > 0
+
+
+def test_unlisted_and_changed_files(tmp_path):
+    root = build(tmp_path, GOOD)
+    (root / "analyses" / "pa" / "style" / "extra.tsv").write_text("a\n", encoding="utf-8")
+    assert validate.check_analyses(root) > 0
+
+
+def test_independent_label_and_newest_run(tmp_path):
+    for rid, sup in (("20261213-100000-survey_style-aaaa", "x"), ("20261213-110000-survey_style-bbbb", None)):
+        d = tmp_path / "runs" / rid
+        d.mkdir(parents=True)
+        (d / "manifest.json").write_text(json.dumps({"status": "succeeded", "superseded_by": sup}), encoding="utf-8")
+    assert analyses.newest_run(tmp_path, "survey_style").name == "20261213-110000-survey_style-bbbb"
+    (tmp_path / "runs" / "20261213-110000-survey_style-bbbb" / "manifest.json").write_text(
+        json.dumps({"status": "succeeded", "superseded_by": "z"}), encoding="utf-8")
+    with pytest.raises(analyses.ExportError):
+        analyses.newest_run(tmp_path, "survey_style")
+
+
+def test_scrub_and_drop():
+    assert analyses.scrub({"a": 1, "creator_newer": 2, "n": {"stale": 1, "k": 2}}, analyses.SCRUB_KEYS["bodies"]) == {"a": 1, "n": {"k": 2}}
+    assert analyses.drop_keys({"text": 1, "a": [{"title": 2, "b": 3}]}, analyses.BUNDLE_DROP) == {"a": [{"b": 3}]}
