@@ -271,16 +271,18 @@ def _pick(cands: list[str], key: str, artifact, consumer: str, choices: dict, pi
 
 
 def _step(sid: str, node: dict, deps: dict, seen: dict) -> dict:
-    inputs, params, holders, reads = {}, {}, {}, {}
+    inputs, params, holders, reads, input_runs = {}, {}, {}, {}, []
     for dep, arts in deps.items():
         ref = f"step:{seen[dep]}"
         reads[seen[dep]] = [a["artifact"] or a["option"] for a in arts]
         for a in arts:
             if a["option"] == "--input-run":
                 inputs[a["artifact"]] = ref
+                if seen[dep] not in input_runs:
+                    input_runs.append(seen[dep])
             else:
                 params[_flag_name(a["option"])] = ref
-                holders[a["option"]] = f"<{dep} run>"
+                holders[a["option"]] = f"<run of {seen[dep]}>"
     shell = ["lawlean-cli", node["group"], node["name"]]
     for r in node["required_options"]:
         if r["name"] in params:
@@ -298,6 +300,8 @@ def _step(sid: str, node: dict, deps: dict, seen: dict) -> dict:
     for flag, value in holders.items():
         if not any(r["flag"] == flag for r in node["required_options"]):
             shell.append(f"{flag} {value}")
+    for run_step in input_runs:
+        shell += ["--input-run", f"<run of {run_step}>"]
     request: dict = {"stage": node["target"]}
     if inputs:
         request["inputs"] = inputs

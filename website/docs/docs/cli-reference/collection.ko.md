@@ -37,7 +37,7 @@ lawlean-cli collection ccourt --job
 | `--max-pages` | `integer` |  |  | 자유 입력 (number) | 결과 페이지를 이 개수만큼 받으면 멈춥니다. |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
-| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `collection enumerate` { #collection-enumerate }
 
@@ -61,7 +61,7 @@ lawlean-cli collection enumerate --job
 | `--only` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | kr/ 아래 디렉터리 이름 |
 | `--workers` | `integer` |  |  | 자유 입력 (number) | 법령 디렉터리를 파싱하는 프로세스 수 (0 = 8과 CPU 수 중 작은 값, 1 = 프로세스 하나). 값에 관계없이 결과는 같습니다. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
-| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `collection enumerate-ext` { #collection-enumerate-ext }
 
@@ -85,7 +85,7 @@ lawlean-cli collection enumerate-ext --corpus <CORPUS> --job
 | `--corpus` | `string` |  | 예 | 다음 중 하나 `admrule`, `ordinance`, `precedent` | 열거할 말뭉치: admrule(행정규칙), ordinance(조례), precedent(판례). |
 | `--limit` | `integer` |  |  | 자유 입력 (number) | 이 개수만큼 처리하면 멈춥니다 (0 또는 비움: 제한 없음). |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
-| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `collection lawgo-api` { #collection-lawgo-api }
 
@@ -148,7 +148,7 @@ lawlean-cli collection lawgo-build --job
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
-| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `collection lawgo-collect` { #collection-lawgo-collect }
 
@@ -181,7 +181,7 @@ lawlean-cli collection lawgo-collect --job
 | `--refresh` | `boolean` |  |  | 켜고 끄는 스위치 | 응답이 캐시에 있어도 다시 내려받습니다. |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
-| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `collection lawgo-collect-all` { #collection-lawgo-collect-all }
 
@@ -210,7 +210,7 @@ lawlean-cli collection lawgo-collect-all --job
 | `--retries` | `integer` |  |  | 자유 입력 (number) | 실패한 요청을 몇 번 다시 시도할지. |
 | `--limit` | `integer` |  |  | 자유 입력 (number) | 대상마다 이 횟수만큼 요청하면 멈춥니다. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
-| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `collection lawgo-reconcile` { #collection-lawgo-reconcile }
 
@@ -234,4 +234,4 @@ lawlean-cli collection lawgo-reconcile --job
 | `--sample` | `integer` |  |  | 자유 입력 (number) | 보고서에 예시로 남기는 불일치 링크 수. |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
-| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |

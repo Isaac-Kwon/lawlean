@@ -55,8 +55,8 @@ lawlean-cli llm batch --task <TASK> --job
 | `--article` (반복 가능) | `string` |  |  | 자유 입력 (text) | 실행을 이 조문으로 제한합니다. L<uid>.A<n> 형식이며, --law가 하나면 A<n>도 됩니다. |
 | `--base-run` | `string` |  |  | `runs`에서 | 범위 밖의 기록은 이 실행의 것을 유지합니다 (부분 실행을 여기에 합칩니다). |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
-| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
-| `--yes` | `boolean` |  |  | 켜고 끄는 스위치 | 이 단계가 모델을 호출하며 비용이 들 수 있음을 확인합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--yes` | `boolean` |  |  | 켜고 끄는 스위치 | 이 명령이 모델을 호출하며 비용이 들 수 있음을 확인합니다. |
 
 ### `llm batch-fetch` { #llm-batch-fetch }
 
@@ -81,7 +81,7 @@ lawlean-cli llm batch-fetch --job
 |---|---|---|---|---|---|
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
-| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `llm batch-fetch-all` { #llm-batch-fetch-all }
 
@@ -155,7 +155,7 @@ lawlean-cli llm batch-map --job
 | `--judge-workers` | `integer` |  |  | 자유 입력 (number) | 재검증 프로세스 수 (0 = CPU 수) |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
-| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `llm batch-plan` { #llm-batch-plan }
 
@@ -207,7 +207,7 @@ lawlean-cli llm batch-stats --job
 | `--top` | `integer` |  |  | 자유 입력 (number) | 비용이 큰 순서로 나열할 조문 수. |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
-| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `llm bench-diag` { #llm-bench-diag }
 
@@ -380,8 +380,8 @@ lawlean-cli llm sym-axes --job
 | `--article` (반복 가능) | `string` |  |  | 자유 입력 (text) | 실행을 이 조문으로 제한합니다. L<uid>.A<n> 형식이며, --law가 하나면 A<n>도 됩니다. |
 | `--base-run` | `string` |  |  | `runs`에서 | 범위 밖의 기록은 이 실행의 것을 유지합니다 (부분 실행을 여기에 합칩니다). |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
-| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
-| `--yes` | `boolean` |  |  | 켜고 끄는 스위치 | 이 단계가 모델을 호출하며 비용이 들 수 있음을 확인합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--yes` | `boolean` |  |  | 켜고 끄는 스위치 | 이 명령이 모델을 호출하며 비용이 들 수 있음을 확인합니다. |
 
 ### `llm sym-compare` { #llm-sym-compare }
 
@@ -406,7 +406,7 @@ lawlean-cli llm sym-compare --job
 |---|---|---|---|---|---|
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
-| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `llm sym-merge` { #llm-sym-merge }
 
@@ -432,7 +432,7 @@ lawlean-cli llm sym-merge --job
 | `--all-tries` | `boolean` |  |  | 켜고 끄는 스위치 | 채택된 시도만이 아니라 조문의 모든 시도를 남깁니다. |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
-| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `llm sym-run` { #llm-sym-run }
 
@@ -470,8 +470,8 @@ lawlean-cli llm sym-run --job
 | `--article` (반복 가능) | `string` |  |  | 자유 입력 (text) | 실행을 이 조문으로 제한합니다. L<uid>.A<n> 형식이며, --law가 하나면 A<n>도 됩니다. |
 | `--base-run` | `string` |  |  | `runs`에서 | 범위 밖의 기록은 이 실행의 것을 유지합니다 (부분 실행을 여기에 합칩니다). |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
-| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
-| `--yes` | `boolean` |  |  | 켜고 끄는 스위치 | 이 단계가 모델을 호출하며 비용이 들 수 있음을 확인합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--yes` | `boolean` |  |  | 켜고 끄는 스위치 | 이 명령이 모델을 호출하며 비용이 들 수 있음을 확인합니다. |
 
 ### `llm sym-trial` { #llm-sym-trial }
 

@@ -40,7 +40,7 @@ lawlean-cli quality check --job
 | `--timeout` | `integer` |  |  | free number | Seconds before a single step is given up. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `quality check-pins` { #quality-check-pins }
 
@@ -86,7 +86,7 @@ lawlean-cli quality coverage --job
 | `--workers` (common) | `integer` |  |  | free number | Number of parallel workers. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `quality grounding` { #quality-grounding }
 
@@ -152,7 +152,7 @@ lawlean-cli quality rule-checks --job
 | `--judgements` | `string` |  |  | free text | JSON file with the hand judgement of the 30-row samples; its hash is kept in the run. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `quality spdx` { #quality-spdx }
 

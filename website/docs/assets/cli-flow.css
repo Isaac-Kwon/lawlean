@@ -33,12 +33,12 @@
 .cf-lg i { width: .55rem; height: .55rem; border-radius: 2px; background: var(--tk); display: inline-block; }
 .cf-lg.k-stage, .cf-card.k-stage { --tk: var(--k-command); } .cf-lg.k-tool, .cf-card.k-tool { --tk: var(--k-option); }
 .cf-lg.k-native, .cf-card.k-native { --tk: var(--k-group); }
-.cf-note { color: var(--cf-mute); margin-left: auto; }
+.cf-note { color: var(--cf-fg); flex: 1 1 16rem; min-width: 0; text-align: right; overflow-wrap: anywhere; }
 
-.cf-body { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 1rem; align-items: start; }
-@container cf (max-width: 46rem) { .cf-body { grid-template-columns: minmax(0, 1fr); } }
+.cf-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; }
+@container cf (min-width: 1100px) { .cf-body { grid-template-columns: minmax(0, 1fr) 24rem; } }
 .cf-stage, .cf-panel { min-width: 0; }
-.cf-scroll { height: 30rem; overflow: auto; border: 1px solid var(--cf-line); border-radius: .6rem; box-shadow: var(--cf-shadow); scrollbar-width: thin;
+.cf-scroll { min-height: 10rem; max-height: 36rem; overflow: auto; border: 1px solid var(--cf-line); border-radius: .6rem; box-shadow: var(--cf-shadow); scrollbar-width: thin;
   background-color: var(--cf-bg);
   background-image: radial-gradient(color-mix(in srgb, var(--cf-fg) 13%, transparent) 1px, transparent 1.2px); background-size: 16px 16px; }
 .md-typeset .cf-svg { max-width: none; display: block; font-family: var(--md-code-font); font-size: 12px; user-select: none; }
@@ -61,8 +61,8 @@
 .cf-lab { fill: var(--cf-fg); font-weight: 600; }
 .cf-sub { fill: var(--cf-fg); opacity: .78; font-family: var(--md-text-font); font-size: 10.5px; }
 
-.cf-panel { position: sticky; top: 3.6rem; max-height: calc(100vh - 4.6rem); overflow: auto; }
-@container cf (max-width: 46rem) { .cf-panel { position: static; max-height: none; } }
+.cf-panel { max-width: 100%; }
+@container cf (min-width: 1100px) { .cf-panel { position: sticky; top: 3.6rem; max-height: calc(100vh - 4.6rem); overflow: auto; } }
 .cf-card { --tk: var(--cf-fg); border: 1px solid var(--cf-line); border-top: 3px solid var(--tk); border-radius: .6rem; padding: .8rem .9rem 1rem; background: var(--cf-bg); box-shadow: var(--cf-shadow); }
 .cf-head { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
 .md-typeset .cf-title { margin: 0; font-family: var(--md-code-font); font-size: .95rem; font-weight: 600; letter-spacing: 0; color: var(--cf-fg); overflow-wrap: anywhere; }
@@ -76,7 +76,7 @@
 .md-typeset .cf-sec-t { margin: 0 0 .3rem; font-size: .62rem; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--cf-mute); }
 .cf-none { margin: 0; color: var(--cf-mute); }
 .cf-tbox { overflow: auto; border: 1px solid var(--cf-line); border-radius: .4rem; max-width: 100%; }
-.md-typeset .cf-table { display: table; width: 100%; min-width: 29rem; margin: 0; font-size: .7rem; }
+.md-typeset .cf-table { display: table; width: 100%; min-width: 0; margin: 0; font-size: .7rem; }
 .md-typeset .cf-table td:nth-child(-n+4) { white-space: nowrap; }
 .md-typeset .cf-table td:nth-child(5) { min-width: 9rem; }
 .md-typeset .cf-table th, .md-typeset .cf-table td { padding: .25rem .4rem; vertical-align: top; }
@@ -110,3 +110,11 @@
 .md-typeset .cf-shell { display: block; margin-top: .25rem; font-size: .68rem; overflow-wrap: anywhere; white-space: normal; }
 .cf .cf-pre { white-space: pre; margin: 0 0 .4rem; padding: .5rem .65rem; background: #14171d; color: #d8dde6; border-radius: .4rem; overflow: auto; max-height: 14rem; font-size: .68rem; }
 .cf .cf-pre code { background: none; color: inherit; padding: 0; }
+
+/* folded groups (W17) */
+.cf-group { cursor: pointer; outline: none; }
+.cf-gbox { fill: color-mix(in srgb, var(--k-value) 8%, var(--cf-bg)); stroke: var(--k-value); stroke-width: 1.4; stroke-dasharray: 5 3; }
+.cf-group:hover .cf-gbox { fill: color-mix(in srgb, var(--k-value) 16%, var(--cf-bg)); }
+.cf-group:focus-visible .cf-gbox { stroke: var(--cf-fg); stroke-width: 2.6; }
+.cf-node.is-row .cf-pill { stroke-width: .8; }
+.cf-node.is-row .cf-lab { font-size: 11.5px; font-weight: 500; }

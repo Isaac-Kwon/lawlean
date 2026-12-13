@@ -86,7 +86,7 @@ lawlean-cli export index --job
 |---|---|---|---|---|---|
 | `--no-closure` | `boolean` |  |  | switch | Skip building the closure index (faster, but closure queries are unavailable). |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `export precedent` { #export-precedent }
 

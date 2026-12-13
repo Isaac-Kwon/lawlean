@@ -128,7 +128,7 @@
       "stage": "02_build_graph"
      },
      "resource_class": "cpu",
-     "shell": "lawlean-cli graph build"
+     "shell": "lawlean-cli graph build --input-run <run of s1>"
     },
     {
      "command": "llm.sym-run",
@@ -158,7 +158,7 @@
       "stage": "13_sym_run"
      },
      "resource_class": "llm",
-     "shell": "lawlean-cli llm sym-run"
+     "shell": "lawlean-cli llm sym-run --input-run <run of s1> --input-run <run of s2>"
     },
     {
      "command": "llm.sym-merge",
@@ -175,7 +175,7 @@
       "stage": "15_sym_merge"
      },
      "resource_class": "cpu",
-     "shell": "lawlean-cli llm sym-merge"
+     "shell": "lawlean-cli llm sym-merge --input-run <run of s3>"
     }
    ]
   },
@@ -324,7 +324,7 @@
       "stage": "02_build_graph"
      },
      "resource_class": "cpu",
-     "shell": "lawlean-cli graph build"
+     "shell": "lawlean-cli graph build --input-run <run of s1>"
     },
     {
      "command": "llm.sym-run",
@@ -354,7 +354,7 @@
       "stage": "13_sym_run"
      },
      "resource_class": "llm",
-     "shell": "lawlean-cli llm sym-run"
+     "shell": "lawlean-cli llm sym-run --input-run <run of s1> --input-run <run of s2>"
     },
     {
      "command": "analysis.extract-rules",
@@ -381,7 +381,7 @@
       "stage": "tool_analysis_extract_rules"
      },
      "resource_class": "cpu",
-     "shell": "lawlean-cli analysis extract-rules --graph <graph.build run> --gate <gate run> --answers <llm.sym-run run>"
+     "shell": "lawlean-cli analysis extract-rules --graph <run of s2> --gate <gate run> --answers <run of s3>"
     },
     {
      "command": "analysis.survey-penalty",
@@ -400,7 +400,7 @@
       "stage": "tool_analysis_survey_penalty"
      },
      "resource_class": "cpu",
-     "shell": "lawlean-cli analysis survey-penalty --graph <graph.build run> --rules <analysis.extract-rules run>"
+     "shell": "lawlean-cli analysis survey-penalty --graph <run of s2> --rules <run of s4>"
     }
    ]
   },
@@ -538,7 +538,7 @@
       "stage": "02_build_graph"
      },
      "resource_class": "cpu",
-     "shell": "lawlean-cli graph build"
+     "shell": "lawlean-cli graph build --input-run <run of s1>"
     },
     {
      "command": "analysis.analyses",
@@ -561,7 +561,7 @@
       "stage": "03_analyses"
      },
      "resource_class": "cpu",
-     "shell": "lawlean-cli analysis analyses"
+     "shell": "lawlean-cli analysis analyses --input-run <run of s1> --input-run <run of s2>"
     }
    ]
   }

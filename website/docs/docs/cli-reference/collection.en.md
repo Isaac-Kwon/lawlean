@@ -37,7 +37,7 @@ lawlean-cli collection ccourt --job
 | `--max-pages` | `integer` |  |  | free number | Stop after this many result pages. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `collection enumerate` { #collection-enumerate }
 
@@ -61,7 +61,7 @@ lawlean-cli collection enumerate --job
 | `--only` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | kr/ directory names |
 | `--workers` | `integer` |  |  | free number | Processes that parse the law directories (0 = the smaller of 8 and the CPU count, 1 = one process). The result is identical for any value. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `collection enumerate-ext` { #collection-enumerate-ext }
 
@@ -85,7 +85,7 @@ lawlean-cli collection enumerate-ext --corpus <CORPUS> --job
 | `--corpus` | `string` |  | yes | one of `admrule`, `ordinance`, `precedent` | Which corpus to enumerate: `admrule`, `ordinance` or `precedent`. |
 | `--limit` | `integer` |  |  | free number | Stop after this many items (0 or empty: no limit). |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `collection lawgo-api` { #collection-lawgo-api }
 
@@ -148,7 +148,7 @@ lawlean-cli collection lawgo-build --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `collection lawgo-collect` { #collection-lawgo-collect }
 
@@ -181,7 +181,7 @@ lawlean-cli collection lawgo-collect --job
 | `--refresh` | `boolean` |  |  | switch | Fetch again even when the answer is cached. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `collection lawgo-collect-all` { #collection-lawgo-collect-all }
 
@@ -210,7 +210,7 @@ lawlean-cli collection lawgo-collect-all --job
 | `--retries` | `integer` |  |  | free number | How many times a failed request is tried again. |
 | `--limit` | `integer` |  |  | free number | Stop after this many requests per target. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `collection lawgo-reconcile` { #collection-lawgo-reconcile }
 
@@ -234,4 +234,4 @@ lawlean-cli collection lawgo-reconcile --job
 | `--sample` | `integer` |  |  | free number | Number of disagreeing links kept as examples in the report. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |

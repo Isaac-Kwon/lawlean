@@ -55,8 +55,8 @@ lawlean-cli llm batch --task <TASK> --job
 | `--article` (repeatable) | `string` |  |  | free text | Restrict the run to these articles, as L<uid>.A<n>, or A<n> with one --law. |
 | `--base-run` | `string` |  |  | from `runs` | Keep this run's records outside the scope (a partial run is merged into it). |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
-| `--yes` | `boolean` |  |  | switch | Confirm that the stage calls a model and can cost money. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--yes` | `boolean` |  |  | switch | Confirm that the command calls a model and can cost money. |
 
 ### `llm batch-fetch` { #llm-batch-fetch }
 
@@ -81,7 +81,7 @@ lawlean-cli llm batch-fetch --job
 |---|---|---|---|---|---|
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `llm batch-fetch-all` { #llm-batch-fetch-all }
 
@@ -155,7 +155,7 @@ lawlean-cli llm batch-map --job
 | `--judge-workers` | `integer` |  |  | free number | recheck processes (0 = CPU count) |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `llm batch-plan` { #llm-batch-plan }
 
@@ -207,7 +207,7 @@ lawlean-cli llm batch-stats --job
 | `--top` | `integer` |  |  | free number | Number of most expensive articles to list. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `llm bench-diag` { #llm-bench-diag }
 
@@ -380,8 +380,8 @@ lawlean-cli llm sym-axes --job
 | `--article` (repeatable) | `string` |  |  | free text | Restrict the run to these articles, as L<uid>.A<n>, or A<n> with one --law. |
 | `--base-run` | `string` |  |  | from `runs` | Keep this run's records outside the scope (a partial run is merged into it). |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
-| `--yes` | `boolean` |  |  | switch | Confirm that the stage calls a model and can cost money. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--yes` | `boolean` |  |  | switch | Confirm that the command calls a model and can cost money. |
 
 ### `llm sym-compare` { #llm-sym-compare }
 
@@ -406,7 +406,7 @@ lawlean-cli llm sym-compare --job
 |---|---|---|---|---|---|
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `llm sym-merge` { #llm-sym-merge }
 
@@ -432,7 +432,7 @@ lawlean-cli llm sym-merge --job
 | `--all-tries` | `boolean` |  |  | switch | Keep every try of an article, not only the accepted one. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `llm sym-run` { #llm-sym-run }
 
@@ -470,8 +470,8 @@ lawlean-cli llm sym-run --job
 | `--article` (repeatable) | `string` |  |  | free text | Restrict the run to these articles, as L<uid>.A<n>, or A<n> with one --law. |
 | `--base-run` | `string` |  |  | from `runs` | Keep this run's records outside the scope (a partial run is merged into it). |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
-| `--yes` | `boolean` |  |  | switch | Confirm that the stage calls a model and can cost money. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--yes` | `boolean` |  |  | switch | Confirm that the command calls a model and can cost money. |
 
 ### `llm sym-trial` { #llm-sym-trial }
 

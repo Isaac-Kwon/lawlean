@@ -865,19 +865,27 @@ def test_flow_pick_shows_predecessors_successors_and_chips(engine, server, lang,
     page.evaluate("([id]) => { window.lawleanCmdFlow.setDepth(1, 1); window.lawleanCmdFlow.select(id); }", [cmd])
     pre, suc = _reach(flow, cmd, "to", "from", 1), _reach(flow, cmd, "from", "to", 1)
     want = set(pre) | set(suc)
-    assert set(page.evaluate("window.lawleanCmdFlow.visible()")) == want
+    hidden = {m for g in page.evaluate("window.lawleanCmdFlow.groups()") for m in g["members"]}
+    assert set(page.evaluate("window.lawleanCmdFlow.visible()")) | hidden == want  # a crowded column is folded into groups
     x = lambda i: page.evaluate("i => document.querySelector(`g.cf-node[data-id='${i}']`).getBoundingClientRect().left", i)
     for p in pre:
-        if p != cmd:
+        if p != cmd and p not in hidden:
             assert x(p) < x(cmd)
     for s in suc:
-        if s != cmd:
+        if s != cmd and s not in hidden:
             assert x(s) > x(cmd)
     for e in flow["edges"]:
         if (e["to"] == cmd and e["from"] in pre) or (e["from"] == cmd and e["to"] in suc):
+            names = {a["artifact"] or a["option"] for a in e["artifacts"]}
+            if e["from"] in hidden or e["to"] in hidden:
+                other = e["from"] if e["from"] in hidden else e["to"]
+                grp = next(g["id"] for g in page.evaluate("window.lawleanCmdFlow.groups()") if other in g["members"])
+                sel = f"g.cf-chip[data-to='{grp}']" if e["to"] in hidden else f"g.cf-chip[data-from='{grp}']"
+                got = set(",".join(page.locator(sel).evaluate_all("els => els.map(e => e.dataset.artifacts)")).split(","))
+                assert names <= got, e
+                continue
             chip = page.locator(f"g.cf-chip[data-from='{e['from']}'][data-to='{e['to']}']")
             assert chip.count() == 1, e
-            names = {a["artifact"] or a["option"] for a in e["artifacts"]}
             assert set(chip.get_attribute("data-artifacts").split(",")) == names
             first = sorted(names)[0] if len(names) == 1 else None
             if first:
@@ -900,7 +908,8 @@ def test_flow_click_recentres_and_depth_control(engine, server):
     page.locator("#cf-after").select_option("3")
     assert len(page.evaluate("window.lawleanCmdFlow.visible()")) > n1
     page.locator("#cf-after").select_option("1")
-    target = next(iter(_reach(flow, "graph.build", "from", "to", 1).keys() - {"graph.build"}))
+    shown = set(page.evaluate("window.lawleanCmdFlow.visible()"))
+    target = next(i for i in sorted(_reach(flow, "graph.build", "from", "to", 1).keys() - {"graph.build"}) if i in shown)
     page.locator(f"g.cf-node[data-id='{target}']").click()
     assert page.evaluate("window.lawleanCmdFlow.state().sel") == target
     assert page.evaluate("document.activeElement.dataset.id") == target
@@ -1165,3 +1174,118 @@ def test_goal_hash_opens_the_plan_and_the_page_fits_a_phone(engine, server):
     assert r["sw"] <= r["cw"], r
     assert errors == []
     context.close()
+
+
+# ---------------------------------------------------------------- flow layout (W17): nothing is cut off
+CLIP_JS = """() => {
+  const canvas = document.querySelector('.cf-scroll'), c = canvas.getBoundingClientRect();
+  const scrolls = canvas.scrollWidth > canvas.clientWidth + 1 || canvas.scrollHeight > canvas.clientHeight + 1;
+  const bad = [];
+  document.querySelectorAll('.cf-svg g.cf-node, .cf-svg g.cf-group').forEach(g => {
+    const r = g.getBoundingClientRect();
+    const inside = r.left >= c.left - 1 && r.right <= c.right + 1 && r.top >= c.top - 1 && r.bottom <= c.bottom + 1;
+    if (!inside && !scrolls) bad.push(g.dataset.id || g.dataset.group);
+    // a node that is cut by the svg itself (not by scrolling) has its label outside the svg box
+    const t = g.querySelector('text'), s = document.querySelector('.cf-svg').getBoundingClientRect();
+    if (t) { const tr = t.getBoundingClientRect(); if (tr.right > s.right + 1 || tr.left < s.left - 1) bad.push('label:' + (g.dataset.id || g.dataset.group)); }
+  });
+  return {bad, scrolls, canvas: {sw: canvas.scrollWidth, cw: canvas.clientWidth}};
+}"""
+
+# elements of the flow page that are cut horizontally by their own box without a way to scroll to them
+OVERFLOW_JS = """() => {
+  const out = [];
+  const scrollable = el => { const o = getComputedStyle(el).overflowX; return o === 'auto' || o === 'scroll'; };
+  document.querySelectorAll('#cli-flow *').forEach(el => {
+    if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') return;
+    const r = el.getBoundingClientRect(); if (!r.width) return;
+    let p = el.parentElement;
+    while (p && p.id !== 'cli-flow') {
+      const pr = p.getBoundingClientRect();
+      const o = getComputedStyle(p).overflowX;
+      if ((o === 'hidden' || o === 'clip') && (r.right > pr.right + 1 || r.left < pr.left - 1)) { out.push(el.className && el.className.baseVal === undefined ? el.className : el.tagName); break; }
+      if (scrollable(p)) break;
+      p = p.parentElement;
+    }
+    if (!p || p.id === 'cli-flow') { const h = document.querySelector('#cli-flow').getBoundingClientRect(); if (r.right > h.right + 1) out.push('page:' + el.tagName + '.' + (el.className.baseVal === undefined ? el.className : '')); }
+  });
+  return out;
+}"""
+
+
+@pytest.mark.parametrize("width", [390, 1280, 1440])
+@pytest.mark.parametrize("view", ["focus", "full", "goal"])
+def test_flow_nothing_is_clipped(engine, server, width, view):
+    context, page, errors = open_flow(engine, server, viewport={"width": width, "height": 900})
+    page.evaluate("window.lawleanCmdFlow.select('graph.build')")
+    if view == "full":
+        page.evaluate("window.lawleanCmdFlow.setView('full')")
+    if view == "goal":
+        page.evaluate("window.lawleanCmdFlow.setGoal('command', 'analysis.survey-penalty')")
+    for step in range(2):
+        r = page.evaluate(CLIP_JS)
+        assert r["bad"] == [], (view, width, r)
+        assert page.evaluate(OVERFLOW_JS) == [], (view, width)
+        d = page.evaluate("({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth})")
+        assert d["sw"] <= d["cw"], d
+        if step == 0 and view == "focus":
+            page.evaluate("window.lawleanCmdFlow.setDepth(3, 3)")
+    # the status line wraps instead of being cut
+    note = page.evaluate("(() => { const n = document.querySelector('.cf-note').getBoundingClientRect(), h = document.querySelector('#cli-flow').getBoundingClientRect(); return n.right <= h.right + 1 && n.left >= h.left - 1; })()")
+    assert note
+    context.close()
+
+
+def test_flow_focus_folds_a_crowded_column_and_expands_it(engine, server):
+    context, page, errors = open_flow(engine, server, viewport={"width": 1440, "height": 900})
+    page.evaluate("window.lawleanCmdFlow.select('graph.build')")
+    groups = page.evaluate("window.lawleanCmdFlow.groups()")
+    assert groups and sum(len(g["members"]) for g in groups) > 8
+    biggest = max(groups, key=lambda g: len(g["members"]))
+    pill = page.locator(f"g.cf-group[data-group='{biggest['id']}']")
+    assert pill.count() == 1 and str(len(biggest["members"])) in pill.inner_text() if False else pill.count() == 1
+    assert str(len(biggest["members"])) in pill.text_content() and biggest["key"] in pill.text_content()
+    assert pill.get_attribute("aria-expanded") == "false"
+    # drawn nodes: no pile of identical pills
+    assert len(page.evaluate("window.lawleanCmdFlow.visible()")) < 20
+    pill.click()
+    assert page.locator(f"g.cf-group[data-group='{biggest['id']}']").get_attribute("aria-expanded") == "true"
+    rows = page.locator(f"g.cf-node.is-row")
+    assert rows.count() == len(biggest["members"])
+    assert page.evaluate(CLIP_JS)["bad"] == []
+    rows.first.click()
+    assert page.evaluate("window.lawleanCmdFlow.state().sel") == biggest["members"][0]
+    context.close()
+
+
+@pytest.mark.parametrize("lang", ["en", "ko"])
+def test_flow_goal_shows_every_step_on_a_phone(engine, server, lang):
+    plan_ = next(p for p in _fixture_plans() if p["goal"]["id"] == "analysis.survey-penalty")
+    context, page, errors = open_flow(engine, server, lang, viewport={"width": 390, "height": 844})
+    page.evaluate("window.lawleanCmdFlow.setGoal('command', 'analysis.survey-penalty')")
+    assert set(page.evaluate("window.lawleanCmdFlow.visible()")) == {s["command"] for s in plan_["steps"]}
+    r = page.evaluate(CLIP_JS)
+    assert r["bad"] == []
+    # top to bottom on a narrow canvas: each step lies below the one it needs
+    ys = page.evaluate("() => Object.fromEntries([...document.querySelectorAll('g.cf-node')].map(g => [g.dataset.id, g.getBoundingClientRect().top]))")
+    for s in plan_["steps"]:
+        for d in s["depends_on"]:
+            dc = next(x["command"] for x in plan_["steps"] if x["id"] == d)
+            assert ys[dc] < ys[s["command"]]
+    d = page.evaluate("({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth})")
+    assert d["sw"] <= d["cw"], d
+    assert errors == []
+    context.close()
+
+
+def test_dependent_shell_lines_name_the_upstream_step():
+    plan_ = next(p for p in _fixture_plans() if p["goal"]["id"] == "llm.sym-merge")
+    assert plan_["steps"][1]["shell"] == "lawlean-cli graph build --input-run <run of s1>"
+    assert plan_["steps"][3]["shell"] == "lawlean-cli llm sym-merge --input-run <run of s3>"
+    tool = next(p for p in _fixture_plans() if p["goal"]["id"] == "analysis.survey-penalty")
+    assert "--graph <run of s2>" in tool["steps"][-1]["shell"]
+
+
+def test_common_options_list_job_once(doc):
+    names = [e["name"] for e in cli_docs.common_options(doc)["options"]]
+    assert names.count("job") == 1 and names.count("yes") <= 1

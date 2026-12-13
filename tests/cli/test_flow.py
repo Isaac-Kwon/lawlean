@@ -95,6 +95,8 @@ def test_command_goal_plan(fl):
     p = cflow.plan(fl, {"kind": "command", "id": "llm.sym-merge"})
     assert [s["command"] for s in p["steps"]] == ["collection.enumerate", "graph.build", "llm.sym-run", "llm.sym-merge"]
     assert p["steps"][-1]["request"] == {"stage": "15_sym_merge", "inputs": {"sym_answers": "step:s3"}}
+    assert p["steps"][1]["shell"] == "lawlean-cli graph build --input-run <run of s1>"
+    assert p["steps"][2]["shell"] == "lawlean-cli llm sym-run --input-run <run of s1> --input-run <run of s2>"
     assert p["steps"][1]["request"]["inputs"]["laws"] == "step:s1" and p["steps"][-1]["depends_on"] == ["s3"]
     assert p["choices"] == []
 
@@ -103,7 +105,7 @@ def test_tool_options_become_params_and_placeholders(fl):
     p = cflow.plan(fl, {"kind": "command", "id": "analysis.survey-penalty"})
     last = p["steps"][-1]
     assert last["request"]["params"] == {"graph": "step:s2", "rules": "step:s4"}
-    assert last["shell"] == "lawlean-cli analysis survey-penalty --graph <graph.build run> --rules <analysis.extract-rules run>"
+    assert last["shell"] == "lawlean-cli analysis survey-penalty --graph <run of s2> --rules <run of s4>"
     extract = next(s for s in p["steps"] if s["command"] == "analysis.extract-rules")
     assert extract["request"]["params"]["gate"] == "<gate run>"   # an option that takes any run stays a placeholder
 
