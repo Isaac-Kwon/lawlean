@@ -4,11 +4,36 @@
 
 | 명령 | 요약 |
 |---|---|
+| [`analyses`](#export-analyses) | 지도, 구문 분석 분석 결과, 독자용 분석 결과를 데이터 트리(analyses/)로 내보내기 |
 | [`data`](#export-data) | 실행 결과를 lawlean-data 트리로 내보내기 |
 | [`index`](#export-index) | 채택된 실행으로 질의 카탈로그(통계, 본문 검색) 만들기 |
 | [`precedent`](#export-precedent) | 뷰어용 판례 데이터 쓰기 |
 | [`release`](#export-release) | 분석 데이터셋 릴리스(Parquet, CSV 표) 만들기 |
 | [`split`](#export-split) | 내보내기 트리 하나를 데이터 트리와 Lean 트리로 나누기 |
+
+### `export analyses` { #export-analyses }
+
+지도, 구문 분석 분석 결과, 독자용 분석 결과를 데이터 트리(analyses/)로 내보내기
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+환경 변수: `LAWLEAN_LAWS`
+
+**예시**
+
+```bash
+lawlean-cli export analyses --to <TO>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--to` | `path` |  | 예 | 자유 입력 (path) | lawlean-data 체크아웃 |
+| `--run` (반복 가능) | `string` |  |  | `runs`에서; `@파일` 가능 | 단계의 실행을 직접 지정합니다. 형식은 `STAGE=RUN_ID`입니다 |
+| `--out-root` | `path` |  |  | 자유 입력 (path) | 실행 id를 찾는 디렉터리 |
+| `--workers` | `integer` | `0` |  | 자유 입력 (number) | 독자용 파일을 처리하는 프로세스 수 (기본값은 모든 코어) |
+| `--allow-dirty` | `boolean` | `false` |  | 켜고 끄는 스위치 | 커밋하지 않은 코드로도 내보냅니다 (매니페스트에 기록됩니다) |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄로 출력합니다 |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `export data` { #export-data }
 
