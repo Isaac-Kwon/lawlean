@@ -1,6 +1,6 @@
 // Natural-language structure of a unit: clauses (the `clauses` query table), particle roles as a grammatical
 // analysis, and where each word of the sentence went in the norm. All offsets are Unicode code points.
-import type { ArticleNorms, StatsQuery, StatsResult } from "./contract";
+import { DataSourceError, type ArticleNorms, type StatsQuery, type StatsResult } from "./contract";
 
 export interface Clause {
   uid: string;
@@ -22,6 +22,10 @@ export const clauseQuery = (article: string): StatsQuery => ({
   params: [article, article + "."],
   limit: 2000,
 });
+
+/** The data simply has no clause table (or no query tables at all): an absence, not a failure. */
+export const noClauseTable = (e: unknown): boolean =>
+  e instanceof DataSourceError && (e.code === "unsupported" || /Table with name "?clauses"? does not exist/i.test(e.message));
 
 export const toClauses = (r: StatsResult): Clause[] =>
   r.rows.map((row) => Object.fromEntries(r.columns.map((c, i) => [c.name, row[i]])) as unknown as Clause);
