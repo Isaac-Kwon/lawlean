@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Access to the lawlean package (slot segmentation, article store, formula parser, prompts).
 
 lawlean-ml lives in the lawlean repository as ``ml/``, so the repository is this directory's parent. Order: $LAWLEAN_REPO,

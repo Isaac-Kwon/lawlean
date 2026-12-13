@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Small pure parts of the job form.
 import type { JobRequest, StageInfo } from "./contract";
 

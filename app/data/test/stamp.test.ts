@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
 import { parseVersion, utc, version } from "../src/stamp";
 import { BASE, fileFetch } from "./helpers";

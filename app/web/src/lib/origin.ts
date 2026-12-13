@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import type { Origin } from "@lawlean/data/provenance";
 import { t } from "./i18n.svelte";
 

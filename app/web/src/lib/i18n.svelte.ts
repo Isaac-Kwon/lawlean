@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // UI strings: English is the source, Korean is optional. Statute text is never translated.
 const ko: Record<string, string> = {
   "Project site": "프로젝트 사이트", "Source code on GitHub": "GitHub 소스 코드",

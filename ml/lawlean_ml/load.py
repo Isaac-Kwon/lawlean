@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Read recovered batch result files and pair each answer with its article.
 
 The article is taken from the ids the answer itself names (vocab / sanctions / deemings "src"): the position

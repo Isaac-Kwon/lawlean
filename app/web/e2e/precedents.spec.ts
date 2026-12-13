@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { expect, test } from "./fixtures";
 
 test("lists decisions and shows one with its quotes and Lean", async ({ page }) => {

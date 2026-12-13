@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 from lawlean_ml import groups
 
 ART = {"key": "L1.A1", "law": "L1", "bcid": "0:x", "gate": "pass", "checks": {"valid": "ok"}, "axes_missing": 0,

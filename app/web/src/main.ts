@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import "./styles/tokens.css";
 import "./styles/ui.css";
 import "./styles/console.css";

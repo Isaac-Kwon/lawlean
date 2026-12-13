@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // DuckDB-WASM over the Parquet files of a static data tree (export.md §7). Loaded only by StaticSource.stats.
 import { AsyncDuckDB, VoidLogger, type AsyncDuckDBConnection } from "@duckdb/duckdb-wasm";
 import workerUrl from "@duckdb/duckdb-wasm/dist/duckdb-browser-eh.worker.js?url";

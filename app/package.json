@@ -2,6 +2,7 @@
   "name": "lawlean-app",
   "version": "0.2.0",
   "private": true,
+  "license": "Apache-2.0",
   "description": "The lawlean web viewer and the data layer shared with the desktop app",
   "workspaces": [
     "data",

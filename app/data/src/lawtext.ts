@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Locates units by their numbers in a statute Markdown file of the corpus. A port of the pipeline's parser
 // (lawlean/corpus/parse.py): the export carries a hash of each unit's normalized text, so this must produce the
 // same string, character for character. Self-contained, so that node can run it directly.

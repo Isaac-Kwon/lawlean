@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { expect, sourceFile, test } from "./fixtures";
 
 test("law list, division tree, article with references and delegation", async ({ page }) => {

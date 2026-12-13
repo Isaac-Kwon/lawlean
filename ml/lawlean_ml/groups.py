@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Triage into groups (PLAN_ML M5.3) from the articles of a gate run.
 
     python -m lawlean_ml groups --gate-run <ml_gate run> --to <out/runs> [--holdout <jsonl with "law">]

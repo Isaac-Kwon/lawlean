@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // The per-law analysis records of export/v2: clauses.jsonl, notes.jsonl, findings.jsonl (export.md §5). They carry
 // positions and codes, never statute text; words are cut from the corpus text here.
 import type { UnitNode } from "./contract";

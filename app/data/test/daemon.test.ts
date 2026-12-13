@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startMock } from "./mock-daemon.mjs";
 import type { RunEvent } from "../src/contract";

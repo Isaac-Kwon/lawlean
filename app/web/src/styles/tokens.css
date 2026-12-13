@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Design tokens. Components use only these. Dark is declared twice (explicit and system); test/tokens.test.ts
    checks that both blocks are identical and that text colours keep their contrast. */
 :root {

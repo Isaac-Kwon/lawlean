@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // The two line formats of the export tree (export.md §2, §6).
 import { DataSourceError } from "./contract";
 

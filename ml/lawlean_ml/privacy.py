@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Privacy guard: find machine and personal data in text and in the tracked files of this repo.
 
 Built-in patterns: absolute user paths, email addresses, IP addresses, ssh/git remotes with a host. Names that

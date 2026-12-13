@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { expect, test } from "./fixtures";
 
 test("search by citation, by title and by id", async ({ page }) => {

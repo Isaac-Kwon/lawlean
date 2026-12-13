@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { defineConfig, devices } from "@playwright/test";
 
 // Against the production builds. The ports are ours alone; never reuse a server someone else started.

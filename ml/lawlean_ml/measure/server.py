@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """A local llama-server we start and stop ourselves, and the length-sort / prompt-cache measurement on it.
 
   python -m lawlean_ml.measure.server --llama <dir> --model <x.gguf> --prefix <prompt file> --texts <dataset.jsonl>

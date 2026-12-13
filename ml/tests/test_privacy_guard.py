@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The guard itself, and a scan of every tracked file. Planted strings are assembled at run time, so that this
 file holds none of them."""
 from __future__ import annotations

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Builds the law tree and article subtrees from flat unit records.
 import type { Division, LawSummary, LawTree, TreeNode, Unit, UnitNode } from "./contract";
 import { compareUid, shortLabel, within } from "./uid";

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Run directories of lawlean-ml: <out>/<stamp>-<stage>-<hex>/ with a manifest (lawlean-ml.run/v1).
 
 The manifest holds no host name, user name or absolute path: inputs are a label, a file name and a hash.

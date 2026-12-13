@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Train and score the multi-head classify encoder (category, norm kinds, needs sym).
 
   python -m lawlean_ml.encoder.train --data <dataset dir> --model <local model dir> --out <run dir>

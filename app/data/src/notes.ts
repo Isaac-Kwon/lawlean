@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Run outputs that the export does not carry (conflict candidates, legal checks, rule analyses). Desktop only:
 // they are read from the local daemon's runs.
 import { DataSourceError, type RunControl, type StatsResult } from "./contract";

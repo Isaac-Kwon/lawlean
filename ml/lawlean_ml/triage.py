@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Coverage gate v2: does a sym answer account for what the article text contains?
 
 A rule-based omission check, not a correctness check. A failed article is a review candidate.

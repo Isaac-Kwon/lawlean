@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // The version line at the top of every page.
 import type { CodeStamp } from "../data-stamp.mjs";
 

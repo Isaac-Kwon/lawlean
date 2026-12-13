@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Small Lean 4 tokenizer for reading (not a parser), with optional <<term>> names for identifiers.
 
 export type TokenKind = "" | "comment" | "string" | "keyword" | "number" | "operator" | "term";

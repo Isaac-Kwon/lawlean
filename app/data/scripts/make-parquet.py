@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Query tables of the fixture tree: parquet/ built the way the Pages workflow does it, plus a small clauses table.
 
     python scripts/make-parquet.py [path to lawlean-data]     (run after `npm run fixtures`; needs duckdb)

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """llama-batched-bench over batch sizes and KV cache types, with peak device memory.
 
   python -m lawlean_ml.measure.bench --llama <llama.cpp dir> --model <x.gguf> --profile <name> --out <run dir>

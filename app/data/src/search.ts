@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // What the search box understands: a unit or law id, a citation ("민법 제14조의2 제1항"), else words.
 import type { LawSummary, Unit } from "./contract";
 import { fold } from "./symbols";

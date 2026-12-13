@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import type { Ref } from "@lawlean/data/contract";
 import { lawHref, unitHref } from "./router.svelte";
 

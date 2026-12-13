@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Coverage gate v2 and defect checks over every mapped answer of a recovery run.
 
     python -m lawlean_ml gate --run <recovery run> --lawlean-out <batch corpus> --pin-laws <pinned laws.jsonl>

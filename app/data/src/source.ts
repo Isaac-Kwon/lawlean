@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import type { DataSource } from "./contract";
 import { DaemonSource } from "./daemon";
 import { StaticSource, type ExportReader } from "./static";

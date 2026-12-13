@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Vendored from the lawlean repo, docs/contracts/datasource.ts (contract v2). Do not edit here; re-copy.
 /**
  * Viewer DataSource contract (v2).

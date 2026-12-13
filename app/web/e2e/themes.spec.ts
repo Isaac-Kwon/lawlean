@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { expect, test } from "./fixtures";
 
 test("each theme can be chosen, is kept, and leaves the origin dialog usable", async ({ page }) => {

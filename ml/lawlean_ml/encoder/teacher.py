@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Category labels from a local open-weight teacher model served by llama.cpp (no API).
 
   python -m lawlean_ml.encoder.teacher --llama <dir> --model <x.gguf> --prompt <lawlean prompts/task_classify.md>

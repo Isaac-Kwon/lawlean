@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Analyses that need only the public query tables, so they work on the web and in the desktop app alike.
 // What they list are review candidates.
 import type { SqlValue, StatsQuery } from "./contract";

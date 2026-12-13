@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // The locator against the pipeline parser's hashes on a real export tree and the pinned corpus. Skipped unless
 // both are named: LAWLEAN_EXPORT=<tree> LAWLEAN_CORPUS=<legalize-kr clone> npm test -- corpus
 import { readFileSync } from "node:fs";

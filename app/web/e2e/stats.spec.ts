@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { expect, test } from "./fixtures";
 
 test("counts articles, loading the engine first; phrase filters need the text", async ({ page }) => {

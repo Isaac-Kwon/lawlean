@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Model-independent evaluation of predictions.
 
 Predictions: JSONL {"article": uid, "answer": {...} | null}. Every article of the reference counts; a missing

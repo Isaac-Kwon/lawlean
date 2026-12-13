@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Statistics queries over the public tables of export.md §7. The same SQL runs in the daemon (DuckDB) and in the
 // browser (DuckDB-WASM), so only functions both builds have are used.
 import type { SqlValue, StatsQuery } from "./contract";

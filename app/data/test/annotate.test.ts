@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
 import { annotate, declaredAt, identOf, indexedSpots, usedAt, type Marks } from "../src/annotate";
 import type { ArticleNorms, SymbolInfo } from "../src/contract";

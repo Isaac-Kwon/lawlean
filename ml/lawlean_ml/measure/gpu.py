@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Device memory sampling with nvidia-smi (all processes of the device, so report it against a baseline)."""
 from __future__ import annotations
 

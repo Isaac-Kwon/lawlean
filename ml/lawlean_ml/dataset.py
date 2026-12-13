@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Training-set format lawlean-ml.example/v1: one JSON object per line, one article per example.
 
   {schema, article, law, split, ir_schema,

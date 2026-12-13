@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Eval harness v2: one command scores a predictions file.
 
     python -m lawlean_ml score <predictions.jsonl> --name NAME --lawlean-out <dir> --to <out/runs>

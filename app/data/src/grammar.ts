@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Natural-language structure of a unit: clauses (the `clauses` query table), particle roles as a grammatical
 // analysis, and where each word of the sentence went in the norm. All offsets are Unicode code points.
 import { DataSourceError, type ArticleNorms, type StatsQuery, type StatsResult } from "./contract";

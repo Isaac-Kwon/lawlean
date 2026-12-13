@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Unit ids ("L011357.A15.P1.I1") and their natural order (export.md §3).
 
 export const lawOf = (uid: string): string => uid.split(".")[0] ?? uid;

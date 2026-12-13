@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // A packed data tree (export.json "encoding": "gzip"): the fixtures, gzipped on the way to the browser.
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";

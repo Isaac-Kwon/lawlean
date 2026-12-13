@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Per-label precision / recall / F1 for the classify heads, and the same scores for LLM classify answers."""
 from __future__ import annotations
 

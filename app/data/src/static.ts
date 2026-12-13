@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // DataSource over an export tree served as static files (export.md).
 import { gunzip } from "./gzip";
 import {

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { DataSourceError } from "../src/contract";
 import { describe, expect, it } from "vitest";
 import { candidates, clauseQuery, movements, pieces, wordAt, words, type Clause, noClauseTable } from "../src/grammar";

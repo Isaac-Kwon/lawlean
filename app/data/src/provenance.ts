@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Where a shown item came from (export.md §8). The data's records are the only source: a fact they do not carry is
 // `null`, which the dialog writes as "not recorded". What the browser itself computes is labelled as such.
 import type {

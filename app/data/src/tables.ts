@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Run outputs (CSV, JSONL, JSON) as one table shape, for the analysis view.
 import type { StatsResult } from "./contract";
 

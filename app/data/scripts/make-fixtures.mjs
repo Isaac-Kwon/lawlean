@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Writes fixtures/export, a small tree in export format v2 (lawlean docs/contracts/export.md), and
 // fixtures/source, the corpus files it points at. Statute text is excerpted from the public corpus and lives only
 // in fixtures/source; sym and Lean content is illustrative.

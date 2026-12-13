@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """python -m lawlean_ml gate|groups|goldv2|triage|build|eval|score|baselines|leaderboard — see README.md."""
 from __future__ import annotations
 

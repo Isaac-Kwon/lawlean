@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // A stand-in for lawleand that follows docs/contracts/daemon-api.md, for tests and UI work. Not a daemon:
 // jobs only step through progress, and /v1/query returns canned rows.
 // Usage: node scripts/mock-daemon.mjs [port] [allowed origin ...]

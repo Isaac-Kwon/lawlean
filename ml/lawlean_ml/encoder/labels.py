@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Label space and weak labels of the T1 classify encoder.
 
 Heads: category (one of 14 article roles, masked when no rule applies), norm kinds (multi-label) and

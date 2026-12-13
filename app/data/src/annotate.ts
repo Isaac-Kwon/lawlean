@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // What the article text view writes on each word: the sentence role (from the published clauses, references,
 // defined terms and notes) and the Lean counterpart (from the article's norms and their symbols). All offsets
 // here are UTF-16. Positions the data carries (sym `align`, the Lean index `symbols`) are used first, each with

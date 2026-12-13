@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
 import { lawSummary, recordOrigin, symbolOrigin, trace } from "../src/provenance";
 import { StaticSource } from "../src/static";

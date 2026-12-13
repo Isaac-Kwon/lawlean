@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 export type Theme = "system" | "light" | "dark" | "console" | "modern" | "mono";
 export const THEMES: Theme[] = ["system", "light", "dark", "console", "modern", "mono"];
 const KEY = "lawlean-viewer:theme";

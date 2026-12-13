@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Hash routes, so the site needs no server rewrites under any base path.
 export type Route =
   | { view: "home" }

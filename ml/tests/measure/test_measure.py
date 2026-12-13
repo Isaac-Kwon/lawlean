@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Parsing and planning only; no model, binary or GPU."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Build the classify dataset: weak labels from a recovered sym run, plus the gold articles.
 
   python -m lawlean_ml.encoder.data --run <batch-recover run> --lawlean-out <dir> --gold <lawlean gold dir>

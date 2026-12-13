@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Splits a unit's text at reference and slot spans, so both can be marked at once.
 import type { Ref, Slot } from "./contract";
 

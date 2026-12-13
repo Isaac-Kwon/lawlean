@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { expect, test } from "./fixtures";
 
 test("roles and Lean counterparts on the words, by keyboard, with a jump to the Lean line", async ({ page }) => {

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Where the optional ``lawlean_ml`` package lives.
 
 lawlean-ml sits in this repository as ``ml/`` (its own package and install step; the core install does not pull its

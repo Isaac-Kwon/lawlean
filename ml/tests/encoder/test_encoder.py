@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Invented article text and answers; no statute text and no model output. No torch needed."""
 from __future__ import annotations
 

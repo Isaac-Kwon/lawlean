@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Encoder inference throughput and memory: batch 1/8/32, random against length-sorted batches.
 
   python -m lawlean_ml.measure.encoder --model <local model dir> --texts <dataset.jsonl> --profile <name>

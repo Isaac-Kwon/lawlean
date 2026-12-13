@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // A split data set: export.json of the data names the Lean site, which holds laws/*/lean/ and its own version.json.
 import type { Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";

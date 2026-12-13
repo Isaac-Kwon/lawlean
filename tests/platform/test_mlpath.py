@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """lawlean-ml lives in ml/ of this repository; the former sibling checkout is only a fallback."""
 import os
 import sys

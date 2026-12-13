@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { expect, test as base } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";

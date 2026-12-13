@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Matching symbol names against formulas and words.
 
 const IDENT = "\\p{L}\\p{N}_";

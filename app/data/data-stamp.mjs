@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Commits for the version line at the top of the page. Only hashes and times leave these functions, no paths.
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";

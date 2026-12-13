@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """gold v2 (PLAN_ML §4 G2, M5.5): selection, drafting requests and a review sheet.
 
     python -m lawlean_ml goldv2 --corpus <law corpus at the pin> --admrule <admrule-kr> --ordinance <ordinance-kr>

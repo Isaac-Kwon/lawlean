@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Compute profiles: hardware described only as a memory budget plus capability flags.
 
 The machine → profile mapping lives in a local TOML file outside every repo (``compute-profiles.local.toml`` at

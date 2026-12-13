@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // DataSource over the local daemon (daemon-api.md): the export tree under /v1/dataset plus run control and query.
 import {
   DataSourceError,

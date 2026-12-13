@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "lawlean-ml"
 version = "0.0.1"
 description = "Data triage, training-set format and evaluation harness for dedicated lawlean models"
+license = "Apache-2.0"
 requires-python = ">=3.11"
 dependencies = []
 

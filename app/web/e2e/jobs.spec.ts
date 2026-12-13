@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { expect, test } from "./fixtures";
 
 // The web viewer never has run controls: they appear only with a daemon (the desktop app, lawlean-desktop).

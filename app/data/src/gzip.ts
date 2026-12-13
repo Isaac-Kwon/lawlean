@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // A packed data tree stores every file but export.json and version.json as `<path>.gz` (export.json then says
 // "encoding": "gzip").
 

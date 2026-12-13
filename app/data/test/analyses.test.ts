@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
 import { closureQuery, openTexture } from "../src/analyses";
 import { filterRows, parseCsv, parseTable } from "../src/tables";
