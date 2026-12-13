@@ -1,12 +1,12 @@
 # Command reference
 
-Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`lawlean.cli-schema/v1`): 9 groups, 108 commands, 704 options. To see how a command line is put together, use the [interactive explainer](explorer.md).
+Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`lawlean.cli-schema/v1`): 9 groups, 110 commands, 722 options. To see how a command line is put together, use the [interactive explainer](explorer.md).
 
 | Group | Commands | Summary |
 |---|---|---|
 | [`collection`](collection.md) | 8 | Collect and enumerate inputs: corpora, law.go.kr Open API answers, court decisions. |
 | [`graph`](graph.md) | 11 | Reference graph of laws, articles and terms; graph comparison and views. |
-| [`analysis`](analysis.md) | 39 | Rule-based analyses over the corpus and the graph. |
+| [`analysis`](analysis.md) | 41 | Rule-based analyses over the corpus and the graph. |
 | [`llm`](llm.md) | 16 | Model work: per-article analysis, symbolic IR, batches, benchmarks. |
 | [`quality`](quality.md) | 8 | Checks of answers and references. |
 | [`lean`](lean.md) | 9 | Lean generation, compilation and validation. |

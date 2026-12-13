@@ -97,11 +97,23 @@ def make_app(client, cfg=None):
     return app
 
 
-async def settle(pilot, ready, limit: int = 3000, delay: float = 0) -> None:
-    """Let the app process its messages until `ready()` holds. Bounded by the number of passes, not by wall time, so a
-    loaded machine only makes it slower."""
-    for _ in range(limit):
-        if ready():
-            return
+async def settle(pilot, ready, timeout: float = 120.0, delay: float = 0) -> None:
+    """Let the app process its messages until `ready()` holds, or fail at the deadline. The deadline is only a ceiling for
+    a hung test; a loaded machine just takes longer. `delay` is the poll interval when `ready` asks the daemon."""
+    deadline = time.monotonic() + timeout
+    while not ready():
+        if time.monotonic() > deadline:
+            raise AssertionError("the screen did not reach the expected state")
         await pilot.pause(delay) if delay else await pilot.pause()
-    raise AssertionError("the screen did not reach the expected state")
+
+
+def until_state(ready, timeout: float = 120.0, poll: float = 0.02):
+    """Wait (outside an event loop) until `ready()` returns something true; fail at the deadline."""
+    deadline = time.monotonic() + timeout
+    while True:
+        got = ready()
+        if got:
+            return got
+        if time.monotonic() > deadline:
+            raise AssertionError("the state did not arrive before the deadline")
+        time.sleep(poll)

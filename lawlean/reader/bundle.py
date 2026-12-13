@@ -25,6 +25,7 @@ from collections import Counter, defaultdict
 from functools import lru_cache
 from pathlib import Path
 
+from lawlean.corpus import buchik
 from lawlean.graph import legal
 
 from . import graphio, impact
@@ -438,7 +439,6 @@ def _present(b: dict, part: str) -> bool:
 
 def scan_cc(laws: dict[str, dict], repo: Path, progress=None) -> dict[str, list[dict]]:
     """Constitutional Court annotations in the law text ([… 헌법재판소에서 위헌 결정된 …]), by article; same rule as 03d."""
-    head = re.compile(r"^#{2,6}\s*제(\d+)조(?:의(\d+))?")
     out: dict[str, list[dict]] = defaultdict(list)
     n = 0
     for uid, l in laws.items():
@@ -451,16 +451,9 @@ def scan_cc(laws: dict[str, dict], repo: Path, progress=None) -> dict[str, list[
         text = f.read_text(encoding="utf-8")
         if "헌법재판소" not in text:
             continue
-        cur = uid
-        for ln in text.splitlines():
-            m = head.match(ln)
-            if m:
-                cur = f"{uid}.A{m.group(1)}" + (f"_{m.group(2)}" if m.group(2) else "")
-            elif ln.startswith("## 부칙"):
-                cur = f"{uid}.부칙"
-            if "헌법" in ln and "[" in ln:
-                for c in legal.cc_annotations(ln):
-                    out[cur].append({"source": "law_text_annotation", **c})
+        for target, c in buchik.scan_annotations(text.splitlines(), uid, legal.cc_annotations):
+            # the reader keys a 부칙 decision by its law (`uid.부칙`), whichever 부칙 article it sits in
+            out[f"{uid}.부칙" if buchik.is_buchik_uid(target) else target].append({"source": "law_text_annotation", **c})
     return out
 
 

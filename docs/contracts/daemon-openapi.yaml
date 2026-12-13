@@ -476,13 +476,13 @@ components:
           type: object
           description: "a live excerpt of the current step (progress state view), sent by the job at most every ~10 s; absent until a step sends one; cleared when a new phase starts"
           properties:
-            title: { type: string }
+            title: { type: string, maxLength: 120 }
             step: { type: string, description: "the phase that sent it" }
-            note: { type: string }
+            note: { type: string, maxLength: 240 }
             t: { type: number, description: "when it was made, seconds since the epoch" }
-            columns: { type: array, items: { type: string } }
-            rows: { type: array, maxItems: 20, items: { type: array, items: {} }, description: "most recent last; cells are text or numbers" }
-            counts: { type: object, additionalProperties: { type: number } }
+            columns: { type: array, maxItems: 20, items: { type: string, maxLength: 40 } }
+            rows: { type: array, maxItems: 20, items: { type: array, maxItems: 20, items: {} }, description: "most recent last; cells are numbers or text of at most 120 characters" }
+            counts: { type: object, maxProperties: 20, propertyNames: { maxLength: 40 }, additionalProperties: { type: number } }
     Preset:
       type: object
       additionalProperties: false

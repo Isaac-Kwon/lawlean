@@ -92,6 +92,10 @@ TOOLS: list[Tool] = [
       sub="bundle", out_flag="dest"),
     T("analysis", "reader-obligations", "scripts/reader.py", "Per-actor obligation sheets: filings, deadlines, forms, sanctions (RE2)",
       sub="obligations", out_flag="dest"),
+    T("analysis", "reader-similar", "scripts/reader.py", "Similar-provision finder: nearest boilerplate cluster members and the majority form (RE4)",
+      sub="similar", out_flag="dest"),
+    T("analysis", "reader-lint", "scripts/reader.py", "Draft lint: complexity, style, abbreviations, delegation scope and citations of pasted draft text (RE5)",
+      sub="lint", out_flag="dest"),
     T("analysis", "prefilter", "scripts/t0_prefilter.py", "Rule routes over the pinned corpora (T0 prefilter)",
       corpora=("legalize-kr", "admrule-kr", "ordinance-kr")),
     # --- llm

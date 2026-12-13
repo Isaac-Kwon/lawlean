@@ -336,7 +336,7 @@ class Lawlean(App):
             return
         p = job.get("progress") or {}
         failed = f", failed {p['failed']}" if p.get("failed") else ""
-        lines = [f"{job['stage']} {job['status']}{failed}  {rate_eta(job)}".rstrip(),
+        lines = [f"{job['stage']} {job['status']}{failed}  {rate_eta(job, dt.datetime.fromtimestamp(self.clock()).astimezone())}".rstrip(),
                  f"run {job['run_id']}  {json.dumps(job.get('scope') or {}, ensure_ascii=False)}"]
         lines += progress_lines(job)
         if job.get("error"):

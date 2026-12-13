@@ -18,7 +18,11 @@ L{법령ID}                    law          L001706 = 민법
   .P{항}                     paragraph
   .I{호}[_{가지}]            item         L011357.A2.I1_2 = 개인정보 보호법 제2조제1호의2
   .S{목}[_{가지}]            sub-item(가=1) L011357.A2.I1.S3 = 제2조제1호다목
+L{법령ID}.B{공포번호}          addenda block of one amending act   L001327.B8793
+  .A{조}[_{가지}]            article of that block               L001327.B8793.A2
 ```
+- A 부칙 article is not a unit of the statute, so it has its own id, keyed by the promulgation number of the amending act (`부칙 <제8793호,…>`). A block without a number keeps `L{법령ID}.부칙`. `lawlean/corpus/buchik.py` builds and parses these ids; `scripts/pipa_build.py` uses the same shape.
+- Citations of a 부칙 article by act number ("법률 제N호 X법 일부개정법률 부칙 제M조") are edges of kind `buchik_ref` in `edges.jsonl`, with `dst` of this form. They are not `ref` edges and are not counted in `law_edges.csv`. 헌법재판소 annotations inside a 부칙 take the 부칙 article as `target`.
 - The key is `법령ID`, which survives amendments. `법령MST` changes with every amendment and is used only to mark versions (`L{법령ID}@{MST}`).
 - IDs are ASCII so they work as Lean names, file names and DB keys. The Korean label is kept separately in `label_ko`.
 - A full revision that renumbers articles can make the same ID point to different text → always record `법령MST` (version) next to formalized results.

@@ -73,7 +73,7 @@ def execute(stage: str, title: str, params: dict, inputs: list[dict], plain: boo
             else:
                 with stage_run(ws, stage, params, files, pins) as sr:
                     res = body(lambda n: sr.output(n, "reader"), progress)
-                    sr.counts = None
+                    sr.counts = res.get("run_counts")
                     if write_view(sr.dir, stage, title, res):
                         sr.artifacts.append(("view.json", "view"))
                     for i in inputs:
