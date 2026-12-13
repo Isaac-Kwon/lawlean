@@ -43,6 +43,13 @@ TEXT = {
         "kinds": {"stage": "stage (writes a run with a manifest)", "tool": "tool (a script behind one command)",
                   "native": "native (implemented in the CLI)"},
         "alias": "also", "switch": "switch",
+        "env_title": "Environment variables", "env_command": "Environment",
+        "env_lead": "Every environment variable lawlean reads. Keys are secrets: no value is shown or kept anywhere. "
+                    "`lawlean-cli env` prints this table with the current values. Scope: `user` is a setting for "
+                    "people, `dev` is read only by tests and developer tools, `internal` is set by lawlean for the "
+                    "processes it starts.",
+        "env_cols": ["Variable", "Scope", "Type", "Default", "Meaning", "When unset", "Commands"],
+        "env_secret": "secret", "env_all": "all", "env_none": "none (entry point)",
         "jsfail": "The explainer needs JavaScript. The reference pages list the same commands and options.",
     },
     "ko": {
@@ -65,6 +72,12 @@ TEXT = {
         "kinds": {"stage": "단계 (manifest가 있는 실행을 만듦)", "tool": "도구 (명령 하나 뒤의 스크립트)",
                   "native": "내장 (CLI 안에 구현)"},
         "alias": "별칭", "switch": "켜고 끄는 스위치",
+        "env_title": "환경 변수", "env_command": "환경 변수",
+        "env_lead": "lawlean이 읽는 모든 환경 변수입니다. 키는 비밀값이라 어디에도 값을 보여 주거나 남기지 않습니다. "
+                    "`lawlean-cli env`는 현재 값과 함께 이 표를 출력합니다. 범위: `user`는 사람이 쓰는 설정, "
+                    "`dev`는 테스트와 개발 도구만 읽는 값, `internal`은 lawlean이 하위 프로세스에 직접 설정하는 값입니다.",
+        "env_cols": ["변수", "범위", "타입", "기본값", "설명", "설정하지 않으면", "명령"],
+        "env_secret": "비밀값", "env_all": "전체", "env_none": "없음 (진입점)",
         "jsfail": "설명기에는 JavaScript가 필요합니다. 레퍼런스 쪽은 같은 명령과 옵션을 표로 보여 줍니다.",
     },
 }
@@ -124,7 +137,7 @@ def default_cell(option: dict) -> str:
     return f"`{esc(json.dumps(d, ensure_ascii=False) if not isinstance(d, str) else d)}`"
 
 
-def command_section(cmd: dict, lang: str) -> str:
+def command_section(cmd: dict, lang: str, everywhere=frozenset()) -> str:
     t = TEXT[lang]
     anchor = f"{cmd['group']}-{cmd['name']}"
     lines = [f"### `{cmd['group']} {cmd['name']}` {{ #{anchor} }}", "", esc(pick(cmd, "summary", lang)), ""]
@@ -136,6 +149,9 @@ def command_section(cmd: dict, lang: str) -> str:
     lines += ["; ".join(meta), ""]
     if cmd.get("description") and cmd["description"].strip() != cmd["summary"].strip():
         lines += [pick(cmd, "description", lang).strip(), ""]
+    own = [n for n in cmd.get("env", []) if n not in everywhere]
+    if own:
+        lines += [f"{t['env_command']}: " + ", ".join(f"`{n}`" for n in own), ""]
     if cmd.get("examples"):
         lines += [f"**{t['examples']}**", "", "```bash", *cmd["examples"], "```", ""]
     opts = cmd.get("options") or []
@@ -156,7 +172,7 @@ def command_section(cmd: dict, lang: str) -> str:
     return "\n".join(lines)
 
 
-def group_page(group: dict, commands: list[dict], lang: str) -> str:
+def group_page(group: dict, commands: list[dict], lang: str, everywhere=frozenset()) -> str:
     t = TEXT[lang]
     title = group["name"] if lang == "en" else f"{GROUP_TITLE_KO.get(group['name'], group['name'])} ({group['name']})"
     out = [f"# `lawlean-cli {group['name']}`" if lang == "en" else f"# {title}", "", pick(group, "summary", lang), "",
@@ -165,7 +181,7 @@ def group_page(group: dict, commands: list[dict], lang: str) -> str:
         out.append(f"| [`{c['name']}`](#{c['group']}-{c['name']}) | {esc(pick(c, 'summary', lang))} |")
     out.append("")
     for c in commands:
-        out.append(command_section(c, lang))
+        out.append(command_section(c, lang, everywhere))
     return "\n".join(out)
 
 
@@ -179,6 +195,17 @@ def index_page(doc: dict, lang: str) -> str:
     for g in doc["groups"]:
         n = sum(1 for c in doc["commands"] if c["group"] == g["name"])
         out.append(f"| [`{g['name']}`]({g['name']}.md) | {n} | {esc(pick(g, 'summary', lang))} |")
+    out += ["", f"## {t['env_title']}", "", t["env_lead"], "", "| " + " | ".join(t["env_cols"]) + " |",
+            "|" + "---|" * len(t["env_cols"])]
+    total = len(doc["commands"])
+    for e in doc.get("env", []):
+        used = (t["env_all"] if len(e["commands"]) == total else
+                ", ".join(f"`{c}`" for c in e["commands"]) if 0 < len(e["commands"]) <= 3 else
+                f"{len(e['commands'])}" if e["commands"] else t["env_none"])
+        default = t["env_secret"] if e["secret"] else (f"`{esc(e['default'])}`" if e.get("default") else "")
+        kind = "`" + (" | ".join(e["allowed"]) if e.get("allowed") else e["type"]) + "`"
+        out.append(f"| `{e['name']}` | {e['scope']} | {kind} | {default} | {esc(pick(e, 'summary', lang))} | "
+                   f"{esc(pick(e, 'when_unset', lang))} | {used} |")
     out += ["", f"## {t['providers']}", "", t["providers_lead"], "", f"| {t['provider']} | {t['where']} |", "|---|---|"]
     for p in doc["providers"]:
         out.append(f"| `{p['name']}` | {esc(p['where'])} |")
@@ -194,12 +221,13 @@ def explorer_page(doc: dict, lang: str) -> str:
 
 def generate(doc: dict) -> dict[Path, str]:
     files: dict[Path, str] = {SCHEMA_JSON: dump(doc)}
+    everywhere = frozenset(e["name"] for e in doc.get("env", []) if len(e["commands"]) == len(doc["commands"]))
     for lang in ("en", "ko"):
         files[PAGES / f"index.{lang}.md"] = index_page(doc, lang)
         files[PAGES / f"explorer.{lang}.md"] = explorer_page(doc, lang)
         for g in doc["groups"]:
             cmds = [c for c in doc["commands"] if c["group"] == g["name"]]
-            files[PAGES / f"{g['name']}.{lang}.md"] = group_page(g, cmds, lang)
+            files[PAGES / f"{g['name']}.{lang}.md"] = group_page(g, cmds, lang, everywhere)
     return files
 
 

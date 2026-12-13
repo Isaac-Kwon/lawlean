@@ -33,7 +33,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from lawlean.cli import helptext, providers
+from lawlean.cli import envvars, helptext, providers
 from lawlean.platform import partial, stages, tools
 
 SCHEMA = "lawlean.cli-schema/v1"
@@ -376,4 +376,5 @@ def document() -> dict:
     return {"schema": SCHEMA,
             "groups": [{"name": g, "summary": s, "summary_ko": helptext.GROUP_KO.get(g, "")} for g, s in GROUPS.items()],
             "providers": [{"name": p.name, "where": p.where} for p in sorted(providers.PROVIDERS.values(), key=lambda p: p.name)],
-            "commands": [c.doc() for c in commands()]}
+            "commands": [{**c.doc(), "env": envvars.for_command(c)} for c in commands()],
+            "env": envvars.document(commands())}
