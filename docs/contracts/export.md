@@ -319,10 +319,12 @@ analyses/manifest.json                      lawlean.analyses/v1 (schemas/analyse
 analyses/map/lawmap.light.json              first paint: domains, groups, nodes, edges [src,dst,kind,n] without samples
 analyses/map/lawmap.samples.json            lazy: {"samples": {"src|dst|kind": [[unit, …], …]}}
 analyses/pa/<family>/<table>.tsv            PA tables, law_metrics.* included; counts.json (with precision), stats.json
-analyses/re/bundles/<law>.jsonl             first line {"kind":"law","effective":…}, then one line per article with content
-analyses/re/impact/<law>.articles.jsonl     amendment impact entries per article
-analyses/re/impact/<law>.units.jsonl        … per unit
-analyses/re/obligations/<law>.json          obligation sheet records of one law
+analyses/re/bundles/<nnn>.jsonl             shards of consecutive laws; per law a header line {"kind":"law","law","effective"}, then one line per article
+analyses/re/impact/<nnn>.jsonl              amendment impact per article (compact keys, below)
+analyses/re/impact_units/<nnn>.jsonl        … per unit
+analyses/re/obligations/<nnn>.jsonl         one line per law
+analyses/re/<kind>/index.tsv                law_uid, file: which shard(s) hold a law (a law over the file limit has several rows)
+
 ```
 
 **Manifest.** `inputs` (run id, stage, sha256 of the run manifest and of every exported source file; a directory of
@@ -348,3 +350,14 @@ exceptions, and a cap per family. `check_export` recomputes sizes, compares them
 published is the structure the viewer needs (준용 targets by uid, terms, delegation chains, effective-date facts);
 law-level `effective` fields, equal on every article, are stored once in the first line. Articles without any part
 (no 준용, term, delegation or date content) are omitted; a reader treats an absent article as empty.
+
+**Compaction (raw-in-git budget).** `budgets.total_raw_bytes` (250,000,000) and `family_raw_bytes` limit what the git
+history carries; `check_export` enforces and reports them per family. In `re/` files a key whose value is null, false, an
+empty list or object or "" is absent: a reader treats absence as empty. Dropped because derivable: counts of listed items,
+`parts`, `law`, `article` and `law_kind` where the uid or a list item gives them, `cites` equal to the article itself.
+Impact files keep depth-1 entries only (deeper levels follow from them; `c` holds the counts per depth). Impact keys:
+`u` uid, `a` entries `[article, kind, via, src_units, target_units]`, `c` counts per depth, `d` deleted, `l` later text,
+`t` entries truncated, `lw` lower rules `[kind, level, unit, instrument, dst, via, what, link, target_kind, uncertain,
+issuer]`, `b` bodies; unit files: `u`, `e` entries `[src, kind, via]`, `t`. In `pa/` files a column equal to another
+(`article` = `uid`) and columns derivable by joining `law_uid` with `law_metrics.*` (law, law_kind, ministry of the
+delegation table) are not repeated.

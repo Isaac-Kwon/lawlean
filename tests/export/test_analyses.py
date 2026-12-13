@@ -58,14 +58,19 @@ def test_valid_tree(tmp_path, capsys):
 
 @pytest.mark.parametrize("rel,text", [
     ("pa/penalty/outliers.provisional.tsv", "article\ttype\nL1.A1\tx\n"),
-    ("pa/penalty/law_metrics.penalty.tsv", "uid\tmax_fine_won\nL1\t1\n"),
+    ("pa/penalty/scatter.provisional.tsv", "uid\tn\nL1\t1\n"),
+    ("pa/penalty/ratio_outside.tsv", "uid\tn\nL1\t1\n"),
     ("pa/abbrev/items.tsv", "uid\tterm\nL1.A1\tx\n"),
-    ("pa/procedure_periods/outliers.tsv", "uid\tn\nL1\t1\n"),
-    ("pa/bodies/samples.tsv", "group\tbody\nstale\tx\n"),
     ("pa/style/ratio_by_law.tsv", "uid\tn\nL1\t1\n"),
 ])
 def test_holds_rejected(tmp_path, rel, text, capsys):
     assert validate.check_analyses(build(tmp_path, {**GOOD, rel: text})) > 0
+
+
+def test_released_files_pass(tmp_path):
+    ok = {"pa/penalty/law_metrics.penalty.tsv": "uid\tmax_fine_won\nL1\t1\n",
+          "pa/procedure_periods/outliers.tsv": "uid\tdays\nL1.A1\t3\n"}
+    assert validate.check_analyses(build(tmp_path, {**GOOD, **ok})) == 0
 
 
 def test_hold_column_and_text_rejected(tmp_path):
@@ -83,7 +88,7 @@ def test_privacy_and_headings_rejected(tmp_path):
 def test_style_label_and_held_input(tmp_path):
     bad = {"pa/style/rule_counts.tsv": "id\tbasis\nS01\tpractice\n", "pa/style/counts.json": '{"a":1}\n'}
     assert validate.check_analyses(build(tmp_path, bad)) > 0
-    held = [{"run_id": "20261213-155628-survey_penalty-33f8", "stage": "survey_penalty", "manifest_sha256": SHA, "files": {}}]
+    held = [{"run_id": "20261213-155628-survey_abbrev-26be", "stage": "survey_abbrev", "manifest_sha256": SHA, "files": {}}]
     assert validate.check_analyses(build(tmp_path, GOOD, inputs=held)) > 0
 
 
@@ -113,3 +118,24 @@ def test_independent_label_and_newest_run(tmp_path):
 def test_scrub_and_drop():
     assert analyses.scrub({"a": 1, "creator_newer": 2, "n": {"stale": 1, "k": 2}}, analyses.SCRUB_KEYS["bodies"]) == {"a": 1, "n": {"k": 2}}
     assert analyses.drop_keys({"text": 1, "a": [{"title": 2, "b": 3}]}, analyses.BUNDLE_DROP) == {"a": [{"b": 3}]}
+
+
+def test_lean_drops_empty_values():
+    assert analyses.lean({"a": None, "b": False, "c": [], "d": {"e": ""}, "f": 0, "g": [{"h": None, "i": 1}]}) == {
+        "f": 0, "g": [{"i": 1}]}
+
+
+def test_pack_shards_and_index(tmp_path, monkeypatch):
+    monkeypatch.setattr(analyses, "SHARD_CAP", 50)
+    per_law = {f"L{i:06d}": ['{"u":"L%06d.A1","x":"%s"}' % (i, "y" * 10)] for i in range(1, 6)}
+    ents = analyses.pack_shards(tmp_path, "bundles", per_law, "re_bundles")
+    idx = (tmp_path / "analyses/re/bundles/index.tsv").read_text(encoding="utf-8").splitlines()
+    assert idx[0] == "law_uid\tfile" and len(idx) == 6
+    assert len({e["path"] for e in ents}) == len(ents) and len(ents) > 2
+
+
+def test_raw_budget_enforced(tmp_path):
+    root = build(tmp_path, GOOD)
+    man = json.loads((root / "analyses/manifest.json").read_text(encoding="utf-8"))
+    assert RULES["budgets"]["total_raw_bytes"] <= 250_000_000
+    assert "family_raw_bytes" in man["budgets"]

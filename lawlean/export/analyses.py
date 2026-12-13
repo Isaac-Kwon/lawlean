@@ -37,23 +37,24 @@ RULES = json.loads((ROOT / "schemas" / "analyses.rules.json").read_text(encoding
 SCHEMA = "lawlean.analyses/v1"
 MAX_RAW = RULES["budgets"]["per_file_raw_bytes"]
 WORKSPACE = ROOT.parent.parent if ROOT.parent.name == ".wt" else ROOT.parent
-JUDGE_DIR = WORKSPACE / "out" / "judge" / "20261213-pa-independent"
+JUDGE_DIRS = {"r1": WORKSPACE / "out" / "judge" / "20261213-pa-independent",
+              "r2": WORKSPACE / "out" / "judge" / "20261213-pa-independent-r2"}
 
 # PA families: run stage, exported files, columns removed (statute text and article headings), the independent
 # judge file and what the family is.  A family or file in RULES["holds"] is never exported.
 PA = {
     "style": {
-        "stage": "survey_style", "judge": "style", "kind": "review_candidates",
+        "stage": "survey_style", "judge": "r1/style", "kind": "review_candidates",
         "label": "Rules S01-S07 and S09-S13 are drafting practice (unverified): the exact guidance clause was not "
                  "checked. Hits are review candidates, not errors.",
         "files": {"law_metrics.style.tsv": [], "rule_counts.tsv": [], "by_ministry.tsv": [],
                   "by_promulgation_year.tsv": [], "samples.tsv": ["key", "snippet"]},
     },
     "delegation_scope": {
-        "stage": "survey_delegation_scope", "judge": "delegation_scope", "kind": "review_candidates",
+        "stage": "survey_delegation_scope", "judge": "r1/delegation_scope", "kind": "review_candidates",
         "label": "Classes follow the delegation wording; blanket clauses are review candidates for the "
                  "delegation-specificity requirement, not errors.",
-        "files": {"delegations.scope.tsv": ["sentence", "article_title"], "law_metrics.delegation_scope.tsv": [],
+        "files": {"delegations.scope.tsv": ["sentence", "article_title", "law", "law_kind", "ministry"], "law_metrics.delegation_scope.tsv": [],
                   "by_ministry.tsv": [], "samples.tsv": ["key", "sentence", "article_title"]},
     },
     "network": {
@@ -70,7 +71,7 @@ PA = {
                   "trend_by_year.tsv": [], "top_articles.tsv": ["title"]},
     },
     "boilerplate": {
-        "stage": "survey_boilerplate", "judge": "boilerplate", "kind": "review_candidates",
+        "stage": "survey_boilerplate", "judge": "r2/boilerplate", "kind": "review_candidates",
         "label": "Deviants from a cluster's majority form are review candidates; many are fill-in names. "
                  "Statute text is not exported, only the difference.",
         "files": {"law_metrics.boilerplate.tsv": [], "clusters.tsv": ["majority_form"],
@@ -79,21 +80,35 @@ PA = {
                   "samples.tsv": ["key", "text", "majority_form", "raw_text", "raw_majority"]},
     },
     "bodies": {
-        "stage": "survey_bodies", "judge": None, "kind": "registry",
+        "stage": "survey_bodies", "judge": "r2/bodies", "kind": "registry",
         "label": "Registry of bodies named by 설치/둔다 patterns; the lane's own sample judged 17 of 30 registry "
                  "rows correct (generic names are the main miss). The stale/creator_newer flag is not exported.",
         "files": {"bodies.tsv": ["sentence"], "body_edges.tsv": [], "duplicate_names.tsv": [],
-                  "near_duplicate_names.tsv": [], "law_metrics.bodies.tsv": []},
+                  "near_duplicate_names.tsv": [], "law_metrics.bodies.tsv": [], "samples.tsv": ["key", "sentence"]},
+    },
+    "penalty": {
+        "stage": "survey_penalty", "judge": "r2/penalty", "kind": "review_candidates",
+        "label": "Penalty maxima per law (prison months, fine, 과태료) as read from the sanction records. The "
+                 "outlier and ratio outputs (*.provisional.tsv) are not exported until the owner confirms the ratio.",
+        "files": {"law_metrics.penalty.tsv": [], "fine_caps.tsv": []},
+    },
+    "procedure_periods": {
+        "stage": "survey_procedure_periods", "judge": "r2/procedure_periods", "kind": "review_candidates",
+        "label": "Periods grouped by the procedure they are bound to; outliers are review candidates, not errors.",
+        "files": {"law_metrics.procedure_periods.tsv": [], "distribution.tsv": [], "outliers.tsv": ["sentence", "law", "law_kind", "ministry"],
+                  "periods.items.tsv": ["sentence", "law", "law_kind", "ministry"], "samples.tsv": ["key", "sentence"]},
     },
 }
 # Hold-only families: named so the manifest lists them with the reason, and never read.
-HELD_FAMILIES = {"penalty": "survey_penalty", "abbrev": "survey_abbrev", "procedure_periods": "survey_procedure_periods"}
-SCRUB_KEYS = {"bodies": re.compile(r"creator_newer|stale")}
+SCRUB_KEYS = {"bodies": re.compile(r"creator_newer|stale"),
+              "penalty": re.compile(r"ratio|scatter|provisional|outlier|judged")}
+# precision groups of the lane's block that belong to files that are not exported
+PRECISION_DROP = {"bodies": {"stale"}, "penalty": {"ratio_outside", "outlier"}}
 
-BUNDLE_DROP = {"text", "sentence", "scope", "raw", "definition", "defined_at", "title", "law_title", "dst_title",
+BUNDLE_DROP = {"article", "law_kind", "parts", "n_lower_articles", "n_used", "n_admrule", "n_ordinance", "n_mentions",
+               "match", "phrase", "text", "sentence", "scope", "raw", "definition", "defined_at", "title", "law_title", "dst_title",
                "label", "lineage", "bytes", "actor_phrase", "effective_clause", "surface"}
 OBLIGATION_DROP = {"text", "label", "lineage", "actor_phrase", "surface"}
-IMPACT_DROP = {"law_title", "title", "label", "lineage", "surface"}
 
 
 class Log:
@@ -215,25 +230,30 @@ def export_map(root: Path, out_root: Path, run_id: str | None, log: Log):
 def independent_block(name: str | None, family: str) -> dict | None:
     if name is None:
         return None
-    p = JUDGE_DIR / f"{name}.json"
+    rnd, _, nm = name.partition("/")
+    p = JUDGE_DIRS[rnd] / f"{nm}.json"
     if not p.is_file():
         raise ExportError(f"independent judge file missing: {p.name}")
     j = json.loads(p.read_text(encoding="utf-8"))
     c = j["counts"]
     return {"judged_by": "independent", "date": "2026-12-13", "seed": j["seed"], "sample_n": sum(c.values()),
             "correct": c.get("correct", 0), "partly": c.get("partly", 0), "wrong": c.get("wrong", 0),
-            "selection": j["selection"], "judged_run": j["run_id"],
+            "selection": j["selection"], "judged_run": j["run_id"], "judged_file": j["file"],
+            "round": 2 if name.startswith("r2/") else 1,
             "items": [{"uid": it["id"].split("|")[0], "verdict": it["verdict"], "reason": it["reason"]}
                       for it in j["items"]]}
 
 
 def precision_block(family: str, spec: dict, counts: dict) -> dict:
     lane = counts.get("precision")
-    if family == "bodies" and lane:   # the stale group is held with the flag; totals without it
-        groups = {k: v for k, v in lane["by_group"].items() if k != "stale"}
-        lane = dict(lane, by_group=groups)
-        for k in ("correct", "partly", "wrong", "sample_n"):
-            lane[k] = sum(g[k] for g in groups.values())
+    if lane and family in PRECISION_DROP:   # groups of files that are held; totals without them
+        groups = {k: v for k, v in lane["by_group"].items() if k not in PRECISION_DROP[family]}
+        if groups:
+            lane = dict(lane, by_group=groups)
+            for k in ("correct", "partly", "wrong", "sample_n"):
+                lane[k] = sum(g[k] for g in groups.values())
+        else:
+            lane = None
     ind = independent_block(spec["judge"], family)
     if lane is None and ind is None:
         note = "not a detection: descriptive metrics; no precision sample was drawn" if spec["kind"] == "descriptive_metrics" \
@@ -278,6 +298,10 @@ def pa_family(root: Path, out_root: Path, family: str, spec: dict, override: str
             continue
         drop = set(spec["files"][name]) | held_cols
         header, rows = read_tsv(run / name)
+        if "article" in header and "uid" in header:   # article == uid on every row: stored once
+            a, u = header.index("article"), header.index("uid")
+            if all(r[a] == r[u] for r in rows):
+                drop.add("article")
         keep = [i for i, c in enumerate(header) if c not in drop]
         stem, _, ext = name.rpartition(".")
         lines = ["\t".join(r[i] for i in keep) for r in rows]
@@ -296,8 +320,58 @@ def pa_family(root: Path, out_root: Path, family: str, spec: dict, override: str
 
 # ---- RE ----------------------------------------------------------------------------------------------------------
 
+SHARD_CAP = 1_000_000   # raw bytes of a shard that holds several laws (one fetch of the viewer)
+
+
+def lean(obj):
+    """Drops null, false, empty and "" values: a reader treats an absent key as empty/false (export.md §9)."""
+    if isinstance(obj, dict):
+        out = {}
+        for k, v in obj.items():
+            v = lean(v)
+            if v is None or v is False or v == [] or v == {} or v == "":
+                continue
+            out[k] = v
+        return out
+    if isinstance(obj, list):
+        return [lean(v) for v in obj]
+    return obj
+
+
+def pack_shards(root: Path, kind: str, per_law: dict[str, list[str]], family: str) -> list[dict]:
+    """Packs the lines of consecutive laws into shards of about SHARD_CAP bytes: re/<kind>/<nnn>.jsonl, and
+    re/<kind>/index.tsv (law_uid, file; a law over the file limit has several rows). Returns manifest entries."""
+    entries, index, cur, size, n = [], [], [], 0, 0
+
+    def flush():
+        nonlocal cur, size, n
+        if not cur:
+            return
+        n += 1
+        lines = [ln for _, ls in cur for ln in ls]
+        names = write_lines(root / "analyses", f"re/{kind}/{n:03d}.jsonl", lines, None, max_bytes=MAX_RAW)
+        for nm in names:
+            entries.append(entry(nm, (root / "analyses" / nm).read_bytes(), family=family))
+        index.extend((law, nm) for law, _ in cur for nm in names)
+        cur, size = [], 0
+
+    for law in sorted(per_law):
+        ls = per_law[law]
+        sz = sum(len(x.encode("utf-8")) + 1 for x in ls)
+        if cur and size + sz > SHARD_CAP:
+            flush()
+        cur.append((law, ls))
+        size += sz
+        if size > SHARD_CAP:
+            flush()
+    flush()
+    data = ("\n".join(["law_uid\tfile"] + [f"{a}\t{b}" for a, b in index]) + "\n").encode("utf-8")
+    entries.append(put(root, f"re/{kind}/index.tsv", data, family=family, rows=len(index)))
+    return entries
+
+
 def _bundle_law(args):
-    root, src, law = args
+    src, law = args
     raw = Path(src).read_bytes()
     sha = hashlib.sha256(raw).hexdigest()
     recs = [json.loads(ln) for ln in raw.decode("utf-8").split("\n") if ln]
@@ -309,97 +383,102 @@ def _bundle_law(args):
             vals = [json.dumps(e.get(k), sort_keys=True) for e in eff]
             if len(set(vals)) == 1 and k in eff[0]:
                 common[k] = eff[0][k]
-    common = drop_keys(common, BUNDLE_DROP)
+    common = lean(drop_keys(common, BUNDLE_DROP))
     lines, kept = [json_line({"kind": "law", "law": law, "effective": common})], 0
     for r in recs:
         if not r.get("parts"):
             continue
         r = drop_keys({k: v for k, v in r.items() if k != "law"}, BUNDLE_DROP)
         r["effective"] = {k: v for k, v in r.get("effective", {}).items() if k not in common}
-        lines.append(json_line(r))
+        for e in r.get("delegation", {}).get("lower_articles", []):
+            if e.get("cites") == r["uid"]:
+                del e["cites"]
+        lines.append(json_line(lean(r)))
         kept += 1
-    names = write_lines(root / "analyses", f"re/bundles/{law}.jsonl", lines, None, max_bytes=MAX_RAW)
-    out = [entry(n, (root / "analyses" / n).read_bytes(), family="re_bundles") for n in names]
-    return law, sha, out, len(recs), kept
+    return law, sha, lines, len(recs), kept
 
 
-def _group_lines(src: Path, drop: set[str], key: Callable[[dict], str]):
-    law, lines = None, []
+def _group_lines(src: Path, key: Callable[[dict], str], make: Callable[[dict], dict | None]):
     with src.open("rb") as f:
         for ln in f:
             r = json.loads(ln)
-            k = key(r)
-            if k != law and lines:
-                yield law, lines
-                lines = []
-            law = k
-            lines.append(json_line(drop_keys(r, drop)))
-    if lines:
-        yield law, lines
+            out = make(r)
+            if out is not None:
+                yield key(r), json_line(out)
+
+
+def _impact_article(r: dict) -> dict | None:
+    """Depth-1 entries only: deeper entries are what following those entries gives (counts keep the totals)."""
+    d1 = [e for e in r["entries"] if e.get("depth") == 1]
+    out = {"u": r["uid"], "a": [[e["article"], e["kind"], e["via"], e["src_units"], e["target_units"]] for e in d1],
+           "c": r.get("counts"), "d": r.get("deleted"), "l": r.get("later_text"), "t": r.get("entries_truncated"),
+           "lw": [[x.get("kind"), x.get("level"), x.get("unit"), x.get("instrument"), x.get("dst"), x.get("via"),
+                   x.get("what"), x.get("link"), x.get("target_kind"), x.get("uncertain"), x.get("issuer")]
+                  for x in r.get("lower", [])],
+           "b": r.get("bodies")}
+    out = lean(out)
+    return out if (out.get("a") or out.get("lw") or out.get("b")) else None
+
+
+def _impact_unit(r: dict) -> dict | None:
+    d1 = [e for e in r["entries"] if e.get("depth", 1) == 1]
+    out = lean({"u": r["uid"], "e": [[e["src"], e["kind"], e["via"]] for e in d1], "t": r.get("entries_truncated")})
+    return out if out.get("e") else None
 
 
 def export_re_impact(root: Path, run: Path, log: Log):
     files, srcs = [], {}
-    for name, suffix in (("impact_articles.jsonl", "articles"), ("impact_units.jsonl", "units")):
+    for name, suffix, make in (("impact_articles.jsonl", "impact", _impact_article),
+                               ("impact_units.jsonl", "impact_units", _impact_unit)):
         src = run / name
         srcs[name] = sha256_file(src)
-        seen, n = set(), 0
         bylaw: dict[str, list[str]] = defaultdict(list)
-        for law, lines in _group_lines(src, IMPACT_DROP, lambda r: r["uid"].split(".")[0]):
-            bylaw[law] += lines
-        for law in sorted(bylaw):
-            names = write_lines(root / "analyses", f"re/impact/{law}.{suffix}.jsonl", bylaw[law], None, max_bytes=MAX_RAW)
-            for nm in names:
-                files.append(entry(nm, (root / "analyses" / nm).read_bytes(), family="re_impact"))
-            n += len(bylaw[law])
-        log(f"re/impact {suffix}: {n} records in {len(bylaw)} laws")
+        n = 0
+        for law, line in _group_lines(src, lambda r: r["uid"].split(".")[0], make):
+            bylaw[law].append(line)
+            n += 1
+        files += pack_shards(root, suffix, bylaw, "re_impact")
+        log(f"re/{suffix}: {n} records in {len(bylaw)} laws")
     return files, srcs
 
 
-def _obligation_law(args):
-    root, src = args
+def _obligation_law(src):
     raw = Path(src).read_bytes()
-    d = drop_keys(json.loads(raw), OBLIGATION_DROP)
-    law = d["law"]
-    data = compact(d)
-    if len(data) > MAX_RAW:
-        raise ExportError(f"obligations/{law}.json is {len(data)} bytes")
-    write_bytes(root / "analyses", f"re/obligations/{law}.json", data)
-    return law, hashlib.sha256(raw).hexdigest(), entry(f"re/obligations/{law}.json", data, family="re_obligations")
+    d = lean(drop_keys(json.loads(raw), OBLIGATION_DROP))
+    return d["law"], hashlib.sha256(raw).hexdigest(), json_line(d)
 
 
 def export_re(root: Path, out_root: Path, overrides: dict, workers: int, log: Log, progress):
     runs = {s: (out_root / "runs" / overrides[s] if s in overrides else newest_run(out_root, s))
             for s in ("reader_bundle", "reader_impact", "reader_obligations")}
     files, inputs = [], []
-    # bundles
     bdir = runs["reader_bundle"] / "bundles"
-    todo = [(root, str(p), p.stem) for p in sorted(bdir.glob("L*.jsonl"))]
-    shas, nrec, nkept = {}, 0, 0
+    todo = [(str(p), p.stem) for p in sorted(bdir.glob("L*.jsonl"))]
+    shas, nrec, nkept, per_law = {}, 0, 0, {}
     with cf.ProcessPoolExecutor(workers) as ex:
-        for i, (law, sha, out, n, kept) in enumerate(ex.map(_bundle_law, todo, chunksize=8), 1):
-            shas[law] = sha
-            files += out
+        for i, (law, sha, lines, n, kept) in enumerate(ex.map(_bundle_law, todo, chunksize=8), 1):
+            shas[law], per_law[law] = sha, lines
             nrec += n
             nkept += kept
             progress("bundles", i, len(todo))
+    files += pack_shards(root, "bundles", per_law, "re_bundles")
+    per_law = {}
     digest = hashlib.sha256("".join(f"{k} {v}\n" for k, v in sorted(shas.items())).encode()).hexdigest()
     inputs.append(source_ref(runs["reader_bundle"], {"bundles/": digest}))
     log(f"re/bundles: {len(todo)} laws, {nrec} articles, {nkept} with content kept")
-    # impact
     f2, s2 = export_re_impact(root, runs["reader_impact"], log)
     files += f2
     inputs.append(source_ref(runs["reader_impact"], s2))
     progress("impact", 1, 1)
-    # obligations
     odir = runs["reader_obligations"] / "obligations"
-    todo = [(root, str(p)) for p in sorted(odir.glob("L*.json"))]
+    todo = [str(p) for p in sorted(odir.glob("L*.json"))]
     shas = {}
     with cf.ProcessPoolExecutor(workers) as ex:
-        for i, (law, sha, e) in enumerate(ex.map(_obligation_law, todo, chunksize=16), 1):
+        for i, (law, sha, line) in enumerate(ex.map(_obligation_law, todo, chunksize=16), 1):
             shas[law] = sha
-            files.append(e)
+            per_law[law] = [line]
             progress("obligations", i, len(todo))
+    files += pack_shards(root, "obligations", per_law, "re_obligations")
     digest = hashlib.sha256("".join(f"{k} {v}\n" for k, v in sorted(shas.items())).encode()).hexdigest()
     inputs.append(source_ref(runs["reader_obligations"], {"obligations/": digest}))
     return files, inputs, runs
@@ -447,8 +526,9 @@ def export_analyses(dest: Path, out_root: Path, only: set[str], overrides: dict[
             families[family] = {"stage": spec["stage"], "run_id": run.name, "kind": spec["kind"], "label": spec["label"],
                                 "precision": prec, "files": sorted(c for c in cols), "columns": cols}
             if spec["judge"]:
-                jp = JUDGE_DIR / f"{spec['judge']}.json"
-                judge_inputs[jp.name] = sha256_file(jp)
+                rnd, _, nm = spec["judge"].partition("/")
+                jp = JUDGE_DIRS[rnd] / f"{nm}.json"
+                judge_inputs[f"{rnd}/{jp.name}"] = sha256_file(jp)
     if "re" in only:
         f, ri, runs = export_re(root, out_root, overrides, workers or (os.cpu_count() or 2), log, progress)
         files += f

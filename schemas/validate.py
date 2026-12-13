@@ -245,6 +245,8 @@ def check_analyses(root: Path) -> int:
     key_res = [(c, re.compile(rb'"' + re.escape(c.encode()) + rb'"\s*:')) for c in sorted(cols_bad)]
     b = rules["budgets"]
     fam_gz: dict[str, int] = {}
+    fam_raw: dict[str, int] = {}
+    total_raw = 0
     total_gz = 0
     for rel, p in sorted(on_disk.items()):
         raw = p.read_bytes()
@@ -268,6 +270,8 @@ def check_analyses(root: Path) -> int:
         total_gz += gzn
         fam = listed.get(rel, {}).get("family", "?")
         fam_gz[fam] = fam_gz.get(fam, 0) + gzn
+        fam_raw[fam] = fam_raw.get(fam, 0) + len(raw)
+        total_raw += len(raw)
         m = listed.get(rel)
         if m and (m["bytes"] != len(raw) or m["sha256"] != hashlib.sha256(raw).hexdigest() or m["gz_bytes"] != gzn):
             bad += fail(f"{rel}: size or sha256 differs from the manifest")
@@ -310,10 +314,17 @@ def check_analyses(root: Path) -> int:
         cap = b["family_gz_bytes"].get(fam)
         if cap is not None and n > cap:
             bad += fail(f"family {fam}: {n} gzip bytes over its budget {cap}")
+    for fam, n in fam_raw.items():
+        cap = b["family_raw_bytes"].get(fam)
+        if cap is not None and n > cap:
+            bad += fail(f"family {fam}: {n} raw bytes in git over its budget {cap}")
+    if total_raw > b["total_raw_bytes"]:
+        bad += fail(f"total {total_raw} raw bytes in git over the budget {b['total_raw_bytes']}")
     if total_gz > b["total_gz_bytes"]:
         bad += fail(f"total {total_gz} gzip bytes over the budget {b['total_gz_bytes']}")
     if not bad:
-        print(f"ok   analyses/ ({len(on_disk)} files, {sum(p.stat().st_size for p in on_disk.values())} bytes, "
+        print("     raw by family: " + ", ".join(f"{k} {v}" for k, v in sorted(fam_raw.items())))
+        print(f"ok   analyses/ ({len(on_disk)} files, {total_raw} raw bytes of {b['total_raw_bytes']}, "
               f"{total_gz} gzip bytes of {b['total_gz_bytes']})")
     return bad
 
