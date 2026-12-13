@@ -55,6 +55,7 @@ ART: dict[str, tuple[str, ...]] = {
     "check_report": ("check/",),
     "coverage_report": ("coverage/",),
     "closure": ("closure/",),
+    "tool_output": ("tool/",),
 }
 
 
@@ -95,6 +96,8 @@ class Stage:
     copy_inputs: bool = False                    # the script rewrites an input file: never hard link
     continues: bool = False                      # a rule stage that skips finished work when run again
     secrets: tuple[str, ...] = ()                # must be set where the job runs; checked before a run is made
+    kind: str = "stage"                          # "tool": a script or module that has no outputs of its own (platform/tools.py)
+    module: str | None = None                    # tool run as ``python -m <module>`` instead of scripts/<script>
 
     @property
     def keeps_work(self) -> bool:
@@ -110,7 +113,9 @@ class Stage:
     def spec(self) -> dict:
         """The public lawlean.stage/v1 entry."""
         return {"schema": "lawlean.stage/v1", "id": self.id, "version": self.version, "title": self.title,
-                "status": self.status, "command": ["{python}", "{root}/scripts/" + self.script, *self.args],
+                "status": self.status,
+                "command": ["{python}", *(["-m", self.module] if self.module else ["{root}/scripts/" + self.script]),
+                            *self.args],
                 "inputs": [{"artifact": i.artifact, "required": i.required, "from_stage": i.from_stage}
                            for i in self.inputs],
                 "requires_corpora": list(self.corpora),
@@ -365,6 +370,17 @@ for _s in STAGES:
         _s.resumable = True
 
 BY_ID = {s.id: s for s in STAGES}
+
+
+def _register_tools() -> None:
+    from lawlean.platform import tools
+    for t in tools.build():
+        if t.id not in BY_ID:
+            STAGES.append(t)
+            BY_ID[t.id] = t
+
+
+_register_tools()
 
 
 def get(stage_id: str) -> Stage:

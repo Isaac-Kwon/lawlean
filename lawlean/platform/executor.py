@@ -10,7 +10,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
-from . import partial, pins, progress, runs, stages
+from . import argvrun, partial, pins, progress, runs, stages
 from .config import Config, get_secret, repo_root, secret_env
 
 SCOPE_STAGES = ("01_enumerate",)
@@ -146,10 +146,32 @@ def place(src: Path, dst: Path, copy: bool = False) -> None:
 
 # ---------- argv ----------
 
+RUN_ID = re.compile(r"^\d{8}-\d{6}-[\w.-]+$")
+
+
+def _run_dir(cfg: Config, v):
+    """A tool takes directories; the choices list run ids. An id of an existing run becomes its directory."""
+    if isinstance(v, list):
+        return [_run_dir(cfg, x) for x in v]
+    if isinstance(v, str) and RUN_ID.match(v):
+        for base in (cfg.out / "runs", cfg.out / "legacy"):
+            if (base / v).is_dir():
+                return str(base / v)
+    return v
+
+
 def expand_command(cfg: Config, stage: stages.Stage, params: dict, work: Path) -> list[str]:
     """The contract command template -> argv. An unset {param:x} also drops the flag before it."""
+    if stage.kind == "tool":
+        params = {k: _run_dir(cfg, v) for k, v in params.items()}
     out: list[str] = []
-    for el in ["{python}", "{root}/scripts/" + stage.script, *stage.args]:
+    head = ["-m", stage.module] if stage.module else ["{root}/scripts/" + stage.script]
+    for el in ["{python}", *head, *stage.args]:
+        b = re.fullmatch(r"\{bool:(\w+):(-[\w-]+)\}", el)
+        if b:                               # a switch: its flag is written only when the parameter is true
+            if params.get(b.group(1)):
+                out.append(b.group(2))
+            continue
         m = re.fullmatch(r"\{param:(\w+)\}", el)
         if m:
             name, value = m.group(1), params.get(m.group(1))
@@ -200,7 +222,7 @@ def _portable(cfg: Config, arg: str) -> str:
 
 
 def required_corpora(stage: stages.Stage, params: dict, sources) -> set[str]:
-    names = {"legalize-kr", *stage.corpora}
+    names = set(stage.corpora) if stage.kind == "tool" else {"legalize-kr", *stage.corpora}
     if stage.id == "01b_enumerate_ext":
         names = {f"{params['corpus']}-kr"}
     for run, _ in sources:
@@ -354,6 +376,11 @@ def _run_locked(cfg, store, stage, run, params, sources, echo) -> None:
         env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8",
                progress.ENV: str(run.dir / "progress")}
         env.pop(progress.PHASE_ENV, None)
+        if stage.kind == "tool":
+            (work / "tool").mkdir(exist_ok=True)
+            if stage.module == "lawlean_ml":         # optional sibling repo: reached by its own entry point
+                ml = cfg.workspace / "lawlean-ml"
+                env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(ml), env.get("PYTHONPATH")]))
         if stage.resource_class in ("llm", "io"):
             env.update(secret_env())
         code = _spawn(stage, argv, env, work, log_path, echo) if partial.needs_script(run) else 0
@@ -389,9 +416,11 @@ def _run_locked(cfg, store, stage, run, params, sources, echo) -> None:
 
 def _spawn(stage, argv, env, work: Path, log_path: Path, echo) -> int:
     """Child output goes to logs/stage.log (and to `echo` line by line)."""
+    closure_format = argv[argv.index("--format") + 1] if stage.id == "18_closure" else None
+    argv = argvrun.wrap(argv, log_path.parent.parent)       # a very long list goes through a file
     with log_path.open("ab") as log:
         if stage.id == "18_closure":          # the result is the script's stdout
-            fmt = argv[argv.index("--format") + 1]
+            fmt = closure_format
             (work / "closure").mkdir(exist_ok=True)
             with (work / "closure" / f"closure.{fmt}").open("wb") as res:
                 return subprocess.run(argv, cwd=repo_root(), env=env, stdout=res, stderr=log,

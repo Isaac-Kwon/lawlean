@@ -133,16 +133,39 @@ def track(it: Iterable[T], total: int | None = None, desc: str = "", unit: str =
             total = len(it)  # type: ignore[arg-type]
         except TypeError:
             total = None
+    prog = _structured(total, desc, unit)
     if LEVEL < 1:
-        yield from it
-        return
-    bar = Bar(total, desc, unit)
+        if prog is None:
+            yield from it
+            return
+        bar = None
+    else:
+        bar = Bar(total, desc, unit)
+    n = 0
     try:
         for x in it:
             yield x
-            bar.update(1)
+            n += 1
+            if bar:
+                bar.update(1)
+            if prog:
+                prog.update(done=n, ok=n)
     finally:
-        bar.close()
+        if bar:
+            bar.close()
+        if prog:
+            prog.update(done=n, ok=n, force=True)
+
+
+def _structured(total: int | None, desc: str, unit: str):
+    """Structured progress (lawlean.progress/v1) for every loop that is tracked, when the job has a progress
+    directory. A script that reports its own phases is left alone."""
+    from . import progress
+    if progress._dir() is None or (progress._main and not progress._main.get("track")):
+        return None
+    progress.phase(desc or "work", total=total, unit=unit)
+    progress.update(track=True, force=True)
+    return progress
 
 
 def lines(path, desc: str | None = None) -> Iterator[str]:
