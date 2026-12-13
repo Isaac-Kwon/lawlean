@@ -203,7 +203,9 @@ def test_controls_from_the_tui(ws, api):
         async def look():
             app = Lawlean(client_, refresh=0.2)
             async with app.run_test(size=(140, 45)) as pilot:
-                await pilot.pause(0.5)
+                await pilot.pause()
+                app.action_refresh()
+                await pilot.pause()
                 app.query_one("#jobs", DataTable).focus()
                 await pilot.press("enter")
                 for _ in range(100):
@@ -226,9 +228,10 @@ def test_controls_from_the_tui(ws, api):
                 await until("workers", 3)
                 await pilot.press("right_square_bracket")
                 await until("gap", 1.5)
-                text = str(app.screen.query_one("#jv-summary").render())
+                app.screen.show()
+                text = str(app.screen.query_one("#jv-screen").render())
                 assert "HELD" in text and "workers 3" in text and "gap 1.5" in text and KEY not in text
-                assert app.screen.query_one("#jv-groups", DataTable).row_count >= 4
+                assert "targets" in text      # the target table of the shared dashboard
 
         asyncio.run(look())
         assert client_.post(f"/v1/jobs/{job['job_id']}/cancel")["status"] == "cancelled"

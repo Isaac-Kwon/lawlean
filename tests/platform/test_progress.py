@@ -140,15 +140,18 @@ def test_job_view_in_the_tui(ws):
         async def look():
             app = Lawlean(client, refresh=0.2)
             async with app.run_test(size=(140, 45)) as pilot:
-                await pilot.pause(0.5)
+                await pilot.pause()                      # the screen is mounted
+                app.action_refresh()                     # read the jobs now instead of waiting for the timer
+                await pilot.pause()
+                assert app.query_one("#jobs", DataTable).row_count == 1
                 app.query_one("#jobs", DataTable).focus()
                 await pilot.press("enter")
-                await pilot.pause(0.5)
+                await pilot.pause()
                 assert isinstance(app.screen, JobView)
-                text = str(app.screen.query_one("#jv-summary").render())
+                app.screen.show()
+                text = str(app.screen.query_one("#jv-screen").render())
                 assert "recheck" in text and "3/3" in text and "accepted 2" in text and "rejected 1" in text
-                assert app.screen.query_one("#jv-workers", DataTable).row_count >= 1
-                assert "L000001.A3" in str(app.screen.query_one("#jv-errors").render())
+                assert "workers" in text and "L000001.A3" in text
                 await pilot.press("escape")
                 await pilot.pause()
                 assert not isinstance(app.screen, JobView)
