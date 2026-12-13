@@ -18,6 +18,7 @@ runs this plan binds (its ``parent_runs``), and has the parameters the plan fixe
 from __future__ import annotations
 
 import copy
+import json
 import re
 
 from lawlean.cli import flow as cflow
@@ -112,6 +113,9 @@ def _apply_sets(plan: dict, sets: dict[str, str]) -> None:
                 from lawlean.cli.main import parse_sets
                 params[key] = parse_sets(stage, [f"{key}={given}"]).get(key, given)
                 step["shell"] = step["shell"].replace(f"<{holder}>", _quote(given))
+                for item in step["argv"]:
+                    if item["name"] == key and item["value"] == value:
+                        item["value"] = given
                 used.add(name)
     unknown = sorted(set(sets) - used)
     if unknown:
@@ -179,6 +183,8 @@ def _reuse(cfg, plan: dict, store: runs.Store | None = None) -> None:
         for section in ("inputs", "params"):
             if step["request"].get(section):
                 step["request"][section] = {k: bind(v) for k, v in step["request"][section].items()}
+        for item in step["argv"]:
+            item["value"] = bind(item["value"])
         step["depends_on"] = [d for d in step["depends_on"] if d not in bound]
         for sid, run_id in bound.items():
             step["shell"] = step["shell"].replace(f"<run of {sid}>", run_id)
@@ -290,3 +296,285 @@ def show_lines(flow: dict, command: str) -> list[str]:
     out.append("after (direct): " + (", ".join(c for c, d in after.items() if d == 1) or "-"))
     out.append("after (all): " + (", ".join(sorted(after)) or "-"))
     return out
+
+
+# ---------- scripts ----------
+#
+# ``script(plan, shell, settings)`` writes a plan as a shell script that runs as it stands:
+#
+#   header      the goal, `set -euo pipefail` (bash) or `$ErrorActionPreference = 'Stop'` (PowerShell), and how settings are given
+#   environment one commented `export NAME=value` / `$env:NAME = 'value'` line per variable the steps read, with what it is for;
+#               REQUIRED ones are marked (a secret is named, never given a value: keep it in the environment or in the JSON file
+#               named by LAWLEAN_SECRETS_FILE)
+#   values      what the user must supply (the plan's "<placeholder>" values) as variables with a comment; the script stops
+#               when one is empty
+#   steps       one command per step, `S1=$(lawlean-cli ... --print-run-id)`: the run id of a step is kept in S<n> and the later
+#               steps read it. With settings "json" the step first writes `params-s<n>.json` (a heredoc / here-string) and the
+#               command reads it with `--params-file`; with "flags" every setting is a flag on the command line.
+#
+# A failing step stops the script (`set -e`; in PowerShell an explicit check of $LASTEXITCODE after each command).
+
+SCRIPT_SCHEMA = "lawlean.flow-script/v1"
+SHELLS = ("bash", "powershell")
+SETTINGS = ("flags", "json")
+SAFE = re.compile(r"^[A-Za-z0-9_./:=+@%,-]+$")
+PRINT_RUN_ID = "--print-run-id"
+T = cflow.SCRIPT_TEXT
+
+
+class _Ref:
+    """A value that is only known when the script runs: the run id of a step, or a value the user supplies."""
+
+    def __init__(self, var: str):
+        self.var = var
+
+
+def _command_of(command_id: str):
+    from lawlean.cli import schema
+    group, _, name = command_id.partition(".")
+    return schema.find(group, name)
+
+
+def _typed(option, value):
+    if not isinstance(value, str) or option is None:
+        return value
+    try:
+        if option.type == "integer":
+            return int(value)
+        if option.type == "number":
+            return float(value)
+    except ValueError:
+        return value
+    if option.type == "boolean":
+        return value.lower() in ("1", "true", "yes")
+    return value
+
+
+def user_variables(plan: dict) -> list[dict]:
+    """The values the user supplies: one variable per placeholder. A name used once is the option's name in capitals
+    (``GATE``); used in several steps it gets the step in front (``S4_GATE``)."""
+    found: list[tuple[str, str, str]] = []
+    for step in plan["steps"]:
+        for item in step["argv"]:
+            if isinstance(item["value"], str) and _holder(item["value"]) is not None:
+                found.append((step["id"], item["name"], item["value"]))
+    out = []
+    for sid, name, value in found:
+        same = sum(1 for _, n, _ in found if n == name)
+        var = re.sub(r"\W", "_", name).upper()
+        if same > 1:
+            var = f"{sid.upper()}_{var}"
+        step = next(s for s in plan["steps"] if s["id"] == sid)
+        try:
+            opt = _command_of(step["command"]).option(name)
+            help_ = opt.help
+        except KeyError:
+            help_ = ""
+        out.append({"var": var, "step": sid, "name": name, "help": help_, "placeholder": value})
+    return out
+
+
+def script_env(plan: dict) -> list[dict]:
+    """The environment of the whole script: the variables of every step once, REQUIRED when a step requires them."""
+    merged: dict[str, dict] = {}
+    for step in plan["steps"]:
+        for e in step.get("env", []):
+            m = merged.setdefault(e["name"], {**e, "required": False, "steps": [], "when": e["when"]})
+            m["steps"].append(step["id"])
+            if e["required"]:
+                m["required"], m["when"] = True, ""
+            elif not m["required"] and e["when"]:
+                m["when"] = e["when"]
+    return sorted(merged.values(), key=lambda e: (not e["required"], bool(e["when"]), e["secret"] is False, e["name"]))
+
+
+def _sh_quote(text: str) -> str:
+    return text if SAFE.match(text) else "'" + text.replace("'", "'\"'\"'") + "'"
+
+
+def _ps_quote(text: str) -> str:
+    return text if SAFE.match(text) else "'" + text.replace("'", "''") + "'"
+
+
+def _comment(text: str) -> str:
+    return " ".join(str(text).split())
+
+
+def _json_lines(obj: dict, shell: str) -> list[str]:
+    """Pretty JSON where a run id or a user value is `"$S1"` (expanded when the heredoc or here-string is read)."""
+    def lit(text: str) -> str:
+        t = json.dumps(text, ensure_ascii=False)
+        if shell == "bash":
+            return t.replace("\\", "\\\\").replace("$", "\\$").replace("`", "\\`")
+        return t.replace("`", "``").replace("$", "`$")
+
+    def one(v, quoted: bool = True) -> str:
+        if isinstance(v, _Ref):
+            return f'"${v.var}"' if quoted else f"${v.var}"
+        if isinstance(v, bool):
+            return "true" if v else "false"
+        if isinstance(v, (int, float)):
+            return json.dumps(v)
+        return lit(str(v))
+
+    rows = []
+    for key, v in obj.items():
+        if isinstance(v, list):
+            body = ",\n".join("  " + one(i) for i in v)
+            rows.append(f' "{key}": [\n{body}\n ]')
+        else:
+            rows.append(f' "{key}": {one(v[0], v[1]) if isinstance(v, tuple) else one(v)}')
+    return ["{", ",\n".join(rows), "}"] if rows else ["{}"]
+
+
+def script(plan: dict, shell: str = "bash", settings: str = "flags") -> str:
+    if shell not in SHELLS or settings not in SETTINGS:
+        raise executor.StageError(f"--shell is one of {', '.join(SHELLS)}; --settings is one of {', '.join(SETTINGS)}")
+    ps = shell == "powershell"
+    goal = goal_text(plan["goal"])
+    users = {(u["step"], u["name"]): u["var"] for u in user_variables(plan)}
+    reused = {r["step"]: r for r in plan.get("reused", [])}
+    q = _ps_quote if ps else _sh_quote
+    out: list[str] = []
+    add = out.append
+    cmt = "#"
+    if not ps:
+        add("#!/usr/bin/env bash")
+    add("# " + T["title"].format(goal=goal, shell=shell, settings=settings))
+    names = ", ".join(f"{'$' if ps else ''}{s['id'].upper()}" for s in plan["steps"][:3]) + (", ..." if len(plan["steps"]) > 3 else "")
+    add("# " + T["steps"].format(count=len(plan["steps"]), vars=names))
+    if settings == "json":
+        for line in T["settings_json"]:
+            add("# " + line)
+    else:
+        add("# " + T["settings_flags"])
+    add("$ErrorActionPreference = 'Stop'" if ps else "set -euo pipefail")
+    add("")
+    env = script_env(plan)
+    add("# " + T["env_title"])
+    if not env:
+        add("# " + T["env_none"])
+    for e in env:
+        if e["secret"]:
+            value = "..."
+            note = _comment(e["summary"]) + T["env_secret"]
+        else:
+            value = e["default"] if e["default"] not in (None, "") else "..."
+            note = _comment(e["summary"]) + (T["env_default"].format(default=e["default"]) if e["default"] not in (None, "") else "")
+        flag = T["env_required"].format(steps=", ".join(e["steps"])) if e["required"] else (
+            T["env_when"].format(when=e["when"], steps=", ".join(e["steps"])) if e["when"] else "")
+        shown = "'...'" if value == "..." else (_ps_quote(value) if ps else _sh_quote(value))
+        line = f"$env:{e['name']} = {shown}" if ps else f"export {e['name']}={shown}"
+        add(f"# {line}   # {flag}{note}")
+    if users:
+        add("")
+        add("# " + T["values_title"])
+        for u in user_variables(plan):
+            value = ""
+            what = _comment(u["help"]) or T["value_what"].format(name=u["name"], step=u["step"])
+            if ps:
+                add(f"${u['var']} = ''   # {what} " + T["value_note"].format(step=u["step"], name=u["name"]))
+                add(f"if (-not ${u['var']}) {{ throw '" + T["fill_in"].format(var="$" + u["var"]) + "' }")
+            else:
+                add(f"{u['var']}=''   # {what} " + T["value_note"].format(step=u["step"], name=u["name"]))
+                add(f': "${{{u["var"]}:?' + T["fill_in"].format(var=u["var"]) + '}"')
+    if reused:
+        add("")
+        add("# " + T["reused_title"])
+        for r in reused.values():
+            add(f"# {r['step']} {r['command']}: {r['run_id']}")
+    if plan.get("goal_existing"):
+        g = plan["goal_existing"]
+        add("# " + T["goal_existing"].format(run=g["run_id"]))
+    add("")
+    steps = {s["id"]: s for s in plan["steps"]}
+    for step in plan["steps"]:
+        sid = step["id"]
+        var = sid.upper()
+        cmd = _command_of(step["command"])
+        group, name = step["command"].split(".", 1)
+        after = T["step_after"].format(deps=", ".join(step["depends_on"])) if step["depends_on"] else ""
+        add("# " + T["step_title"].format(id=sid, command=step["command"], after=after))
+        if step["resource_class"] == "llm":
+            add("# " + T["model"])
+        items = [dict(i) for i in step["argv"]]
+
+        def val(item):
+            v = item["value"]
+            if isinstance(v, str) and v.startswith(STEP_VALUE):
+                return _Ref(v[len(STEP_VALUE):].upper())
+            if isinstance(v, str) and _holder(v) is not None:
+                return _Ref(users[(sid, item["name"])])
+            return _typed(next((o for o in cmd.options if o.name == item["name"]), None), v)
+
+        def arg(v):
+            if isinstance(v, _Ref):
+                return f"${v.var}" if ps else f'"${v.var}"'
+            return q(str(v))
+
+        if settings == "json":
+            data: dict = {}
+            for item in items:
+                opt = next((o for o in cmd.options if o.name == item["name"]), None)
+                v = val(item)
+                if isinstance(v, _Ref) and opt is not None and opt.type in ("integer", "number", "boolean") and v.var in users.values():
+                    v = (v, False)
+                if item["name"] == "input_run" or (opt is not None and opt.multiple):
+                    data.setdefault(item["name"], []).append(v)
+                else:
+                    data[item["name"]] = v
+            body = _json_lines(data, shell)
+            file = f"params-{sid}.json"
+            if ps:
+                add(f"$Json = @\"")
+                out.extend(body)
+                add("\"@")
+                add(f"$Params{var} = Join-Path (Get-Location).Path '{file}'")
+                add(f"[System.IO.File]::WriteAllText($Params{var}, $Json)")
+                args = ["--params-file", f"$Params{var}"]
+            else:
+                add(f"cat > {file} <<PARAMS_EOF")
+                out.extend(body)
+                add("PARAMS_EOF")
+                args = ["--params-file", file]
+        else:
+            args = []
+            for item in items:
+                v = val(item)
+                if item["flag"] is None:
+                    args.append(arg(v))
+                elif v is True:
+                    args.append(item["flag"])
+                else:
+                    args += [item["flag"], arg(v)]
+        line = " ".join(["lawlean-cli", group, name, *args, PRINT_RUN_ID])
+        if ps:
+            add(f"${var} = {line}")
+            add(f"if ($LASTEXITCODE -ne 0) {{ throw '{step['command']} failed' }}")
+        else:
+            add(f"{var}=$({line})")
+        add("")
+    last = plan["steps"][-1]["id"].upper() if plan["steps"] else ""
+    if last:
+        add(f'Write-Output "{goal}: run ${last}"' if ps else f'echo "{goal}: run ${last}"')
+    return "\n".join(out) + "\n"
+
+
+def script_doc(plan: dict, shell: str = "bash", settings: str = "flags") -> dict:
+    """The script and what a client shows beside it: the values to supply and the environment."""
+    return {"schema": SCRIPT_SCHEMA, "goal": plan["goal"], "shell": shell, "settings": settings,
+            "script": script(plan, shell, settings), "values": user_variables(plan), "env": script_env(plan),
+            "reused": plan.get("reused", []), "goal_existing": plan.get("goal_existing")}
+
+
+EXPECTED_SCRIPTS_SCHEMA = "lawlean.flow-expected-scripts/v1"
+
+
+def expected_scripts(flow: dict) -> dict:
+    """The fixture the docs page's script builder is tested against: the scripts of the default plan of each of
+    ``cflow.EXPECTED_GOALS``, in every shell and settings form. ``{goal text: {shell: {settings: script}}}``."""
+    goals = {}
+    for g in cflow.EXPECTED_GOALS:
+        plan = build(None, g, flow=flow)
+        goals[goal_text(g)] = {sh: {st: script(plan, sh, st) for st in SETTINGS} for sh in SHELLS}
+    return {"schema": EXPECTED_SCRIPTS_SCHEMA, "goals": goals}

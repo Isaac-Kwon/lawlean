@@ -222,6 +222,24 @@ def decorate(cmd_id: str, o: Option, script_help: str = "", stage_id: str | None
 _TYPES = {"int": "integer", "float": "number", "bool": "boolean", "path": "path", "str": "string"}
 
 
+PARAMS_FILE_HELP = ("Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. "
+                    "Flags given on the command line win over the file.")
+PRINT_PARAMS_HELP = "Print the effective options as JSON, in the format of --params-file, and exit without running."
+PRINT_RUN_ID_HELP = ("Write only the new run id to standard output and all progress and log text to standard error "
+                     "(`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero.")
+
+
+def meta_options(cid: str, own: set[str], runs: bool = True) -> list[Option]:
+    """Options of every command that read or write its options (--params-file, --print-params) and, for a command that makes
+    a run, --print-run-id. They are no parameters of the stage: a params file may not name them."""
+    flag = lambda n, f, h, t="boolean": Option(n, [f], t, help=h, provider="boolean", provider_where=providers.PROVIDERS["boolean"].where)  # noqa: E731
+    out = [decorate(cid, Option("params_file", ["--params-file"], "path", help=PARAMS_FILE_HELP)),
+           flag("print_params", "--print-params", PRINT_PARAMS_HELP)]
+    if runs:
+        out.append(flag("print_run_id", "--print-run-id", PRINT_RUN_ID_HELP))
+    return [o for o in out if o.name not in own]
+
+
 def tool_command(t: tools.Tool, specs: dict) -> Command:
     cid = f"{t.group}.{t.name}"
     cmd = Command(t.group, t.name, "tool", t.id, t.summary, t.description or t.summary, resource_class=t.resource_class,
@@ -237,6 +255,7 @@ def tool_command(t: tools.Tool, specs: dict) -> Command:
     if t.resource_class == "llm" and "yes" not in own:
         cmd.options.append(Option("yes", ["--yes"], "boolean", help="Confirm that the command calls a model and can cost money.",
                                   provider="boolean", provider_where=providers.PROVIDERS["boolean"].where))
+    cmd.options += meta_options(cid, own)
     cmd.examples = [example(cmd)]
     return cmd
 
@@ -295,6 +314,7 @@ def stage_command(s: stages.Stage, group: str, name: str) -> Command:
         common.append(Option("yes", ["--yes"], "boolean", help="Confirm that the command calls a model and can cost money.",
                              provider="boolean", provider_where=providers.PROVIDERS["boolean"].where))
     cmd.options += [o for o in common if o.name not in own]
+    cmd.options += meta_options(cid, own)
     for o in cmd.options:
         if o.name == "law" and s.law_param is None:
             o.provider = "laws"
@@ -349,6 +369,7 @@ def pipeline_command(name: str) -> Command:
         cmd.options.append(Option("yes", ["--yes"], "boolean", help="Confirm that the steps call a model and can cost money.",
                                   provider="boolean", provider_where=providers.PROVIDERS["boolean"].where))
         cmd.resource_class = "llm"
+    cmd.options += meta_options(cid, {o.name for o in cmd.options}, runs=False)
     cmd.examples = [example(cmd)]
     return cmd
 

@@ -562,6 +562,24 @@ export interface CliFlow {
   goals: FlowGoal[];
 }
 
+export interface CliScriptQuery extends CliPlanQuery {
+  shell?: "bash" | "powershell";
+  /** `flags`: options on each command line; `json`: a params file per step. */
+  settings?: "flags" | "json";
+}
+
+export interface CliScript {
+  schema: "lawlean.flow-script/v1";
+  goal: Record<string, unknown>;
+  shell: string;
+  settings: string;
+  script: string;
+  values: Record<string, unknown>[];
+  env: Record<string, unknown>[];
+  reused: Record<string, unknown>[];
+  goal_existing: Record<string, unknown> | null;
+}
+
 export interface CliPlanQuery {
   /** A command id (`graph.build`) or `artifact:<name>`. */
   goal: string;
@@ -618,6 +636,8 @@ export interface RunControl {
   cliFlow(): Promise<CliFlow>;
   /** GET /v1/cli/plan: the plan of a goal as `lawlean-cli flow plan` makes it. */
   cliPlan(query: CliPlanQuery): Promise<FlowPlan>;
+  /** GET /v1/cli/script: the plan of a goal as a shell script, as `lawlean-cli flow script` prints it. */
+  cliScript(query: CliScriptQuery): Promise<CliScript>;
   presets(): Promise<Preset[]>;
   savePreset(preset: Preset): Promise<void>;
   deletePreset(name: string): Promise<void>;

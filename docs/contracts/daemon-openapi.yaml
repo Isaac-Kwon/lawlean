@@ -70,6 +70,22 @@ paths:
       responses:
         "200": { description: OK, content: { application/json: { schema: { type: object, required: [schema, goal, steps, jobs, choices, reused, placeholders], properties: { schema: { const: lawlean.flow-plan/v1 }, goal: { type: object }, choices: { type: array, items: { type: object } }, steps: { type: array, items: { type: object } }, jobs: { type: array, items: { $ref: "#/components/schemas/PlanStep" } }, goal_existing: { type: [object, "null"], description: "with reuse=true: the succeeded run that already holds the goal's own output; the goal step stays in the plan" }, reused: { type: array, items: { type: object, properties: { step: { type: string }, command: { type: string }, stage: { type: string }, run_id: { type: string } } } }, placeholders: { type: array, items: { type: object, properties: { step: { type: string }, key: { type: string }, value: { type: string } } } } } } } } }
         4XX: { $ref: "#/components/responses/Error" }
+  /v1/cli/script:
+    get:
+      operationId: getCliScript
+      tags: [meta]
+      summary: The plan of a goal as a shell script, as `lawlean-cli flow script` prints it
+      description: "Same query as /v1/cli/plan, plus shell and settings. The script runs every command with --print-run-id and passes the captured run ids on. Secrets are never valued."
+      parameters:
+        - { name: goal, in: query, required: true, schema: { type: string } }
+        - { name: shell, in: query, schema: { enum: [bash, powershell], default: bash } }
+        - { name: settings, in: query, schema: { enum: [flags, json], default: flags }, description: "flags: options on each command line; json: a params file per step written before the command" }
+        - { name: choose, in: query, schema: { type: array, items: { type: string } }, style: form, explode: true }
+        - { name: set, in: query, schema: { type: array, items: { type: string } }, style: form, explode: true }
+        - { name: reuse, in: query, schema: { type: boolean } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, required: [schema, goal, shell, settings, script, values, env], properties: { schema: { const: lawlean.flow-script/v1 }, goal: { type: object }, shell: { type: string }, settings: { type: string }, script: { type: string }, values: { type: array, items: { type: object } }, env: { type: array, items: { type: object } }, reused: { type: array, items: { type: object } }, goal_existing: { type: [object, "null"] } } } } } }
+        4XX: { $ref: "#/components/responses/Error" }
   /v1/cli/choices:
     get:
       operationId: getCliChoices

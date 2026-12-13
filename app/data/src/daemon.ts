@@ -2,7 +2,7 @@
 // DataSource over the local daemon (daemon-api.md): the export tree under /v1/dataset plus run control and query.
 import {
   DataSourceError,
-  type DaemonDataSource, type Job, type JobRequest, type Preset, type RunControl, type RunEvent, type JobStatus, type RunStatus, type RunView, type Plan, type CliFlow, type FlowPlan, type CliChoices,
+  type DaemonDataSource, type Job, type JobRequest, type Preset, type RunControl, type RunEvent, type JobStatus, type RunStatus, type RunView, type Plan, type CliFlow, type CliScript, type FlowPlan, type CliChoices,
   type RunFile, type RunManifest, type RunSummary, type StageInfo, type StatsQuery, type StatsResult,
 } from "./contract";
 import { ExportReader, type Fetch, type Source } from "./static";
@@ -175,6 +175,11 @@ export class DaemonSource extends ExportReader implements DaemonDataSource {
     cliFlow: () => this.call<CliFlow>("GET", "/cli/flow"),
     cliPlan: (q) =>
       this.call<FlowPlan>("GET", "/cli/plan" + query({ goal: q.goal, choose: q.choose, set: q.set, reuse: q.reuse || undefined })),
+    cliScript: (q) =>
+      this.call<CliScript>(
+        "GET",
+        "/cli/script" + query({ goal: q.goal, choose: q.choose, set: q.set, reuse: q.reuse || undefined, shell: q.shell, settings: q.settings }),
+      ),
     adopt: async (stage, runId) => {
       await this.call("PUT", `/current/${encodeURIComponent(stage)}`, { run_id: runId });
       this.clearCache();

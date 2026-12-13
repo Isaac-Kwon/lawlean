@@ -12,13 +12,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from lawlean.cli.flow import build_flow, expected_plans  # noqa: E402
+from lawlean.cli.flowplan import expected_scripts  # noqa: E402
 
 
 def main() -> int:
     sys.stdin.reconfigure(encoding="utf-8")
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     flow = build_flow(json.load(sys.stdin))
-    sys.stdout.write(json.dumps({"flow": flow, "plans": expected_plans(flow)}, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
+    sys.stdout.write(json.dumps({"flow": flow, "plans": expected_plans(flow), "scripts": expected_scripts(flow)}, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
     return 0
 
 

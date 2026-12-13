@@ -36,6 +36,9 @@ lawlean-cli lean backtranslate --lean <LEAN>
 | `--conversion` | `string` |  |  | free path | conversion.json of a pure.lean input |
 | `--out` | `string` |  |  | free path | run directory (default: out/runs/<run_id>) |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `lean check` { #lean-check }
 
@@ -59,6 +62,9 @@ lawlean-cli lean check --out <OUT> --lean-root <LEAN_ROOT> --law <LAW>
 | `--lean-root` | `path` |  | yes | from `lean_dirs` | Root directory of the Lean project. |
 | `--law` (repeatable) (common) | `string` |  | yes | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `lean civil-minor-table` { #lean-civil-minor-table }
 
@@ -84,6 +90,9 @@ lawlean-cli lean civil-minor-table
 | `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `lean emit` { #lean-emit }
 
@@ -107,6 +116,9 @@ lawlean-cli lean emit --sym <SYM>
 | `--out` | `string` |  |  | free path | run directory (default: out/runs/<run_id>) |
 | `--autofix` | `boolean` | `false` |  | switch | Repair small Lean errors automatically and report each repair. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `lean gold-to-lean` { #lean-gold-to-lean }
 
@@ -134,6 +146,9 @@ lawlean-cli lean gold-to-lean
 | `--raw` | `string` |  |  | free path | bench/04 output jsonl ({key, result}) instead of the gold |
 | `--sym` | `string` |  |  | from `sym_runs` | symbolic IR file (sym/SPEC.md) instead of gold IR: shared, typed predicates |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `lean mutants` { #lean-mutants }
 
@@ -159,6 +174,9 @@ lawlean-cli lean mutants --sym <SYM>
 | `--out` | `string` |  |  | free path | run directory (default: out/runs/<run_id>) |
 | `--autofix` | `boolean` | `false` |  | switch | batch documents: emit with the mechanical repairs |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `lean pipa-build` { #lean-pipa-build }
 
@@ -184,6 +202,9 @@ lawlean-cli lean pipa-build
 | `--dry` | `boolean` | `false` |  | switch | validate only: write nothing, report errors and coverage |
 | `--range` | `string` |  |  | free text | report unaccounted units of these articles only, e.g. A7-A14_2 |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `lean sym-lean-batch` { #lean-sym-lean-batch }
 
@@ -214,6 +235,9 @@ lawlean-cli lean sym-lean-batch <CMD> --run <RUN>
 | `--sample` | `integer` | `0` |  | free number | Use a random sample of this size instead of everything. |
 | `--seed` (common) | `integer` | `1` |  | free number | Seed of the random sample, so a run can be repeated. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `lean validate` { #lean-validate }
 
@@ -235,3 +259,6 @@ lawlean-cli lean validate
 |---|---|---|---|---|---|
 | `--timeout` | `integer` | `600` |  | free number | seconds per Lean call |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |

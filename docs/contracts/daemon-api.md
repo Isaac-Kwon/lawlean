@@ -147,6 +147,16 @@ fill the placeholders by calling `/v1/cli/plan` again with `set=`, show one conf
 (`steps[].resource_class == "llm"`) once, then `POST /v1/plans` with the `jobs` of the plan and follow `GET /v1/plans/{id}` or
 the events. `run_id` of a job can be null while it is `waiting`, and `status` can be `waiting`.
 
+`GET /v1/cli/script?goal=…&shell=bash|powershell&settings=flags|json` (plus the `choose`, `set` and `reuse` of `/v1/cli/plan`)
+returns the same plan as a shell script, the text `lawlean-cli flow script` prints: `{schema: "lawlean.flow-script/v1", goal,
+shell, settings, script, values, env, reused, goal_existing}`. `values` are the names the user fills in at the top, `env` the
+environment variables of the steps (name, summary, default, required, secret; a secret has no value, only the name and the
+secrets file). Every command runs with `--print-run-id` and the next one reads the captured id. A step of a plan carries `argv`
+(the command line as `{name, flag, value}`) and `env`. The docs page builds the same text in the browser from the command-flow document (the plan steps with `argv` and `env`,
+the `env` descriptions and `script_text`); `tests/docs/fixtures/flow_expected_scripts.json` holds the expected text of three
+goals. A model step is not given `--yes`: the command asks on the terminal (standard error, answer read from the terminal
+even inside `$(...)`) and without a terminal it fails and says to add `--yes`.
+
 ## 5. Events
 
 `GET /v1/events` upgrades to WebSocket. The first message is `hello`. Each message has `epoch` and `seq`.

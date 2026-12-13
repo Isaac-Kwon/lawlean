@@ -30,6 +30,8 @@ lawlean-cli pipeline llm
 |---|---|---|---|---|---|
 | `--from-stage` | `string` |  |  | one of `04_llm_batch:classify`, `04_llm_batch:refcheck`, `04_llm_batch:ir`, `04_llm_batch:lean`, `04_llm_batch:holding` | Start at this step; earlier steps are skipped. |
 | `--yes` | `boolean` |  |  | switch | Confirm that the steps call a model and can cost money. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
 
 ### `pipeline official` { #pipeline-official }
 
@@ -50,6 +52,8 @@ lawlean-cli pipeline official
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--from-stage` | `string` |  |  | one of `lawgo_build`, `lawgo_reconcile` | Start at this step; earlier steps are skipped. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
 
 ### `pipeline rules` { #pipeline-rules }
 
@@ -70,3 +74,5 @@ lawlean-cli pipeline rules
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--from-stage` | `string` |  |  | one of `01_enumerate`, `01b_enumerate_ext:admrule`, `01b_enumerate_ext:ordinance`, `01b_enumerate_ext:precedent`, `02a_alias_table`, `02_build_graph`, `02b_ext_graph:admrule`, `02b_ext_graph:ordinance`, `03_analyses`, `03b_ext_analyses`, `03c_open_texture`, `03d_legal_checks`, `03f_unit_cycles`, `03g_implicit_terms`, `06_conflicts` | Start at this step; earlier steps are skipped. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |

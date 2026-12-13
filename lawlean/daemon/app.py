@@ -282,6 +282,24 @@ def create_app(manager: Manager, port: int, origins: list[str], health: dict, sh
         except (executor.StageError, KeyError) as e:
             raise ApiError("not_found" if isinstance(e, KeyError) else "invalid_params", str(e.args[0])) from None
 
+    @api.get("/v1/cli/script")
+    async def get_cli_script(request: Request, goal: str, reuse: bool = False, shell: str = "bash", settings: str = "flags"):
+        """The plan of a goal (the query of /v1/cli/plan) as a script, as `lawlean-cli flow script` writes it: `shell` is
+        bash or powershell, `settings` is flags or json. -> lawlean.flow-script/v1 with `script`, the `values` the user
+        supplies (variables at the top) and the `env` the script mentions (a secret is named, never given)."""
+        from lawlean.cli import flowplan
+        from lawlean.platform import executor
+
+        def make():
+            q = request.query_params
+            plan = flowplan.build(cfg, flowplan.parse_goal(goal), flowplan.parse_pairs(q.getlist("choose"), "choose"),
+                                  flowplan.parse_pairs(q.getlist("set"), "set"), reuse)
+            return flowplan.script_doc(plan, shell, settings)
+        try:
+            return await run_in_threadpool(make)
+        except (executor.StageError, KeyError) as e:
+            raise ApiError("not_found" if isinstance(e, KeyError) else "invalid_params", str(e.args[0])) from None
+
     # ---------- stages, runs ----------
 
     @api.get("/v1/stages")
