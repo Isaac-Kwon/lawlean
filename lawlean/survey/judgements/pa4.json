@@ -292,85 +292,85 @@
    "verdict": "false_positive",
    "reason": "the term is used later in its abbreviated form (처분시설 / 특화단지)"
   },
-  "used_before_defined|L000166.A55.P1|관리대책": {
-   "verdict": "false_positive",
-   "reason": "generic compound noun, not a defined abbreviation"
+  "used_before_defined|L000169.A45_10.P3|자연환경복원지원센터": {
+   "verdict": "candidate",
+   "reason": "defined term named before its definition"
   },
-  "used_before_defined|L000187.A72.P1|의지ㆍ보조기 기사": {
+  "used_before_defined|L000187.A72_2.P1|언어재활사": {
+   "verdict": "candidate",
+   "reason": "defined term in a list before its definition"
+  },
+  "used_before_defined|L000299.A12_14.P1|계약시장제도": {
    "verdict": "partly",
-   "reason": "article cited with a participle between; term is a defined title"
+   "reason": "compound name, term is part of a longer phrase"
   },
-  "used_before_defined|L000319.A30.P1|안전관리대책": {
+  "used_before_defined|L000836.A9_2.P3|시ㆍ도": {
    "verdict": "false_positive",
-   "reason": "generic compound in a list"
+   "reason": "시ㆍ도 is an ordinary term"
   },
-  "used_before_defined|L000900.A19.P4|교직원": {
-   "verdict": "false_positive",
-   "reason": "generic noun"
-  },
-  "used_before_defined|L001463.A14.P1|허가등": {
-   "verdict": "false_positive",
-   "reason": "different term (인ㆍ허가등)"
-  },
-  "used_before_defined|L001519.A137.P2|자기자본": {
+  "used_before_defined|L001112.A12.P1|인도심사": {
    "verdict": "partly",
-   "reason": "introduced by an article number"
+   "reason": "ordinary use of the word"
   },
-  "used_before_defined|L001565.A129.P1|원천징수세율": {
+  "used_before_defined|L001461.A17.P2|공공기관": {
    "verdict": "false_positive",
-   "reason": "generic noun"
+   "reason": "공공기관 is a general term"
   },
-  "used_before_defined|L001737.A46.P2|항만배후단지개발계획": {
+  "used_before_defined|L001537.A21_2.P7|이해관계인": {
    "verdict": "partly",
-   "reason": "plan name used before its definition article"
+   "reason": "general word"
   },
-  "used_before_defined|L001766.A88.P3|안전인증기관": {
+  "used_before_defined|L001649.A135|자동차세": {
    "verdict": "false_positive",
-   "reason": "generic noun"
+   "reason": "earlier hit is the definition of the same term"
   },
-  "used_before_defined|L001783.A34_2.P2|임상시험실시기관": {
+  "used_before_defined|L001737.A10.P2|항만개발사업실시계획": {
+   "verdict": "candidate",
+   "reason": "plan name used before definition"
+  },
+  "used_before_defined|L001747.A35_3.P1|운행구역": {
    "verdict": "partly",
-   "reason": "introduced by an article number with participle"
+   "reason": "general word in a list"
   },
-  "before_definition_article|L000156.A25.P1|주민감시요원": {
+  "before_definition_article|L000139.A6.P1|공익위원": {
    "verdict": "benign",
-   "reason": "article cited by number, informational"
+   "reason": "cited by number"
   },
-  "before_definition_article|L000166.A39|개선명령": {
+  "before_definition_article|L000190.A20.P2|아동보호전문기관": {
    "verdict": "benign",
-   "reason": "article cited by number, informational"
+   "reason": "cited by number"
   },
-  "before_definition_article|L000187.A59_13.P2|피해장애아동": {
+  "before_definition_article|L000354.A2.I8|후원방문판매업자": {
    "verdict": "benign",
-   "reason": "article cited by number, informational"
+   "reason": "cited by number"
   },
-  "before_definition_article|L000239.A39_2.P2|전산자료": {
+  "before_definition_article|L000705.A29.P2|이용업체": {
    "verdict": "benign",
-   "reason": "article cited by number, informational"
+   "reason": "cited by number"
   },
-  "before_definition_article|L000534.A23_7.P1|금융기능제고계획": {
+  "before_definition_article|L000865.A25.P1|산학협력단": {
    "verdict": "benign",
-   "reason": "article cited by number, informational"
+   "reason": "cited by number"
   },
-  "before_definition_article|L001241.A3|협정": {
+  "before_definition_article|L001565.A43.P1|출자공동사업자": {
    "verdict": "benign",
-   "reason": "article cited by number, informational"
+   "reason": "cited by number"
   },
-  "before_definition_article|L001460.A20.P1|현장조사": {
+  "before_definition_article|L001589.A52.P1|위해정보": {
    "verdict": "benign",
-   "reason": "article cited by number, informational"
+   "reason": "cited by number"
   },
-  "before_definition_article|L001538.A76.P1|감사위원회": {
+  "before_definition_article|L001638.A104.P1|전문학원": {
    "verdict": "benign",
-   "reason": "article cited by number, informational"
+   "reason": "cited by number"
   },
-  "before_definition_article|L001549.A33.P1.I3|은행주식 전환형 조건부자본증권": {
-   "verdict": "benign",
-   "reason": "article cited by number, informational"
+  "before_definition_article|L002118.A119_7.P1.I1|사건": {
+   "verdict": "false_positive",
+   "reason": "사건 is an ordinary noun"
   },
-  "before_definition_article|L001747.A30.P3|자동차제작자등": {
+  "before_definition_article|L002143.A15.P1|장외매장": {
    "verdict": "benign",
-   "reason": "article cited by number, informational"
+   "reason": "cited by number"
   }
  }
 }

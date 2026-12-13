@@ -53,6 +53,7 @@ RE_QUOTED_PARENT = re.compile(r"(?:에서|본문에서|단서에서|전단에서
 RE_DELEG_TERM = re.compile(r"(?:대통령령|[가-힣]+부령|총리령|조례|규칙)(?:으로|로)\s*정하는")
 STOPLIST_FILE = Path(__file__).resolve().parents[2] / "vocab" / "abbrev_stoplist.tsv"
 EXTRA_INPUTS = ("vocab/abbrev_stoplist.tsv",)
+SHORT = 2          # reason: two-character words (시가, 사건, 뒷문 is three: stoplist) are ordinary nouns the judge found used in other senses before a definition
 RE_SENT_BREAK = re.compile(r"[.\n]")
 RE_LAW_NAME_BEFORE = re.compile(r"「[^」]{2,60}」")
 RE_DEF_END = re.compile(r"라\s*한다\)")
@@ -150,11 +151,11 @@ def _cites(text: str, p: int, cite: str) -> bool:
     return False
 
 
-RE_NUM_CITE = re.compile(r"제\d+조(?:의\d+)?(?:제\d+항)?(?:제\d+호)?(?:[가-힣]목)?(?:\s*(?:및|또는|,)\s*제\d+[조항호](?:의\d+)?)*[^.\n]{0,12}$")
+RE_NUM_CITE = re.compile(r"제\d+[조항호](?:의\d+)?")
 
 
 def _numeric_cite(text: str, p: int) -> bool:
-    """The occurrence is introduced by an article number ("제8조제1항에 따른 X"): the term names what that article defines."""
+    """An article number stands before the occurrence in its sentence ("제8조제1항에 따른 승인을 받은 X"): the term names what the cited article provides, so the use is a citation, not a use before definition."""
     return bool(RE_NUM_CITE.search(_sentence_before(text, p)))
 
 
@@ -198,7 +199,9 @@ def analyse_law(law: dict, units: list[dict], stop: dict[str, str] | None = None
                        "scope": d["scope_hint"] or "law"}
                 # an occurrence that ends at the "(이하" is the phrase being abbreviated, not a use
                 before = [p for p in find_standalone(lt.text, x, lo, start, names=True) if start - p > DEFINIENS]
-                if x in stop:
+                if len(x.replace(" ", "")) <= SHORT and not full:
+                    before = []          # a two-character short form with no full form is an ordinary noun (시가, 사건): see SHORT
+                elif x in stop:
                     before = []                      # an ordinary noun (STOPLIST): the earlier use is not the defined term
                 else:
                     before = [p for p in before if not _other_law_term(lt.text, p)]    # a term of another law named just before it
@@ -208,7 +211,7 @@ def analyse_law(law: dict, units: list[dict], stop: dict[str, str] | None = None
                     # 정의 article declares later; reported apart so that the remaining kind is the less expected case
                     cite = _cite_of(art)
                     normal = "정의" in (u.get("_title") or "") or all(
-                        article_of(units[lt.unit_at(p)]["uid"]).endswith(".A1") or _cites(lt.text, p, cite) or _numeric_cite(lt.text, p) for p in before)
+                        article_of(units[lt.unit_at(p)]["uid"]).endswith(".A1") or _cites(lt.text, p, cite) or _numeric_cite(lt.text, p) for p in before[:1])   # the first earlier use decides: later plain uses follow a citation
                     items.append({**rec, "kind": "before_definition_article" if normal else "used_before_defined",
                                   "n_hits": len(before),
                                   "evidence_uid": units[j]["uid"], "evidence": snippet(lt, before[0])})

@@ -88,3 +88,14 @@ def test_any_article_number_before_the_term_sets_it_apart():
     assert "before_definition_article" in ks and "used_before_defined" not in ks
     far = u("L000001.A4.P1", "국가는 해외건설투자회사를 지원할 수 있다.")
     assert "used_before_defined" in kinds([far, MID, DECL])
+
+
+def test_citation_far_before_the_term_still_counts():
+    early = u("L000001.A4.P1", "국가는 제8조에 따라 허가를 받은 해외건설투자회사를 지원할 수 있다.")
+    assert "used_before_defined" not in kinds([early, MID, DECL])
+
+
+def test_two_character_short_form_without_full_form_is_ordinary_noun():
+    t = "이 법에서 사용하는 용어의 뜻은 다음과 같다. 1. 갑이 한 일(이하 \"사건\"이라 한다)"
+    early = u("L000001.A2.P1", "사건은 접수한다.")
+    assert not [k for k in kinds([early, u("L000001.A3.P1", t)]) if k in ("used_before_defined", "before_definition_article")]
