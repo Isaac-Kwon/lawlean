@@ -1,4 +1,5 @@
 import Lawlean.Precedent.Basic
+import Lawlean.Precedent.Reading
 
 /-!
 # Three decisions on who is a 개인정보처리자
@@ -14,7 +15,7 @@ the facts, and the statute formalisation gives the outcome of the decision.
 set_option linter.unusedVariables false
 
 namespace Lawlean.Precedent.PIPA
-open Lawlean Lawlean.Sym Lawlean.Sym.L011357
+open Lawlean Lawlean.Sym Lawlean.Sym.L011357 Lawlean.Precedent
 
 /-- 개인정보처리에 관한 사항을 종국적으로 결정하는 권한 (the court's criterion; open texture) -/
 opaque «종국적결정권한» : Pred
@@ -23,6 +24,8 @@ def «실제처리» : Pred := fun w x => ∃ i, «처리» w x i
 /-- 개개의 사건에 대하여 재판사무를 담당하는 법원 (수소법원). A distinct entity from the court's
 administrative organ, which 제2조제6호 lists as a public institution. -/
 opaque «수소법원» : Pred
+/-- 재판 과정에서 증거나 서면의 일부 등으로 개인정보를 처리함 (2021도12868 and 2025도266: not a factor) -/
+opaque «재판중처리» : Pred
 
 -- BEGIN J2024do14998
 /-- [1] 처리 행위만으로는 당연히 개인정보처리자가 아니다. -/
@@ -46,6 +49,16 @@ theorem J2024do14998.processing_not_enough (h : J2024do14998.H1.statement) :
 theorem J2024do14998.no_authority_no_violation (h : J2024do14998.H2.statement)
     (w : World) (x i : Entity) (noAuth : ¬ «종국적결정권한» w x) : ¬ A18.P1.violatedBy w (x, i) :=
   fun hv => noAuth (h w x hv.1.1)
+
+/-- H1 with the factor it sets aside: that the person actually processed personal information for work. -/
+def J2024do14998.R1 : Reading :=
+  { interp := J2024do14998.H1
+    excludedFactors := [{ label := "개인정보처리에 해당하는 행위를 실제로 하였다는 사정만으로", factor := «실제처리» }] }
+
+/-- H2: actual processing is not the test, the final decision authority is. -/
+def J2024do14998.R2 : Reading :=
+  { interp := J2024do14998.H2
+    excludedFactors := [{ label := "개인정보처리에 해당하는 행위를 실제로 하였다는 사정만으로", factor := «실제처리» }] }
 -- END J2024do14998
 
 -- BEGIN J2021do12868
@@ -58,6 +71,16 @@ def J2021do12868.H1 : Interpretation :=
 theorem J2021do12868.served_recipient_not_bound (h : J2021do12868.H1.statement)
     (w : World) (r court i : Entity) (hc : «수소법원» w court) : ¬ A19.violatedBy w (r, court, i) :=
   fun hv => h w court hc hv.1.1.1
+
+/-- H1 with the factor it sets aside: that the court processes personal information in the trial as evidence or documents. -/
+def J2021do12868.R1 : Reading :=
+  { interp := J2021do12868.H1
+    excludedFactors := [{ label := "증거나 서면의 일부 등으로 개인정보를 처리하더라도", factor := «재판중처리» }] }
+
+/-- Under H1 the court is outside "개인정보처리자" whether or not it processes personal information in the trial. -/
+theorem J2021do12868.regardless_of_trial_processing (h : J2021do12868.H1.statement) :
+    Regardless J2021do12868.H1 «재판중처리» :=
+  regardless_of_sufficient _ rfl h _
 -- END J2021do12868
 
 -- BEGIN J2025do266
@@ -67,6 +90,9 @@ theorem J2025do266.record_access_not_bound (h : J2021do12868.H1.statement)
     (w : World) (defendant court i : Entity) (hc : «수소법원» w court)
     (got : «제공받음» w defendant court i) : ¬ A19.violatedBy w (defendant, court, i) :=
   J2021do12868.served_recipient_not_bound h w defendant court i hc
+
+/-- The reading used here is 2021도12868's, with the same excluded factor. -/
+def J2025do266.R1 : Reading := J2021do12868.R1
 -- END J2025do266
 
 end Lawlean.Precedent.PIPA

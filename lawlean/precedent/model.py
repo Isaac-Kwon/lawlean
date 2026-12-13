@@ -6,7 +6,7 @@ in Lean it is an `Interpretation` that a theorem must assume. When two readings 
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from enum import IntEnum
 
 
@@ -36,6 +36,27 @@ class Reading:
     case_no: str                  # 사건번호 or 안건번호
     law_version_before: str | None = None   # the text read is the one before this amendment date
     superseded_by: str | None = None        # id of a reading that expressly changed this one
+    # Optional. Factors this reading says do not matter ("~여부와 관계없이", "~하더라도"), one phrase each.
+    # A reading with a non-empty list is a review candidate, like every reading; empty means "not recorded".
+    excluded_factors: tuple[str, ...] = ()
+
+    def to_dict(self) -> dict:
+        """JSON form. `excluded_factors` is written only when set, so data without it stays byte-identical."""
+        d = {f.name: getattr(self, f.name) for f in fields(self)}
+        d["authority"] = self.authority.name
+        if not self.excluded_factors:
+            del d["excluded_factors"]
+        else:
+            d["excluded_factors"] = list(self.excluded_factors)
+        return d
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "Reading":
+        """Inverse of `to_dict`. Data written before `excluded_factors` existed loads with an empty tuple."""
+        d = dict(d)
+        d["authority"] = Authority[d["authority"]]
+        d["excluded_factors"] = tuple(d.get("excluded_factors", ()))
+        return cls(**d)
 
 
 @dataclass(frozen=True)

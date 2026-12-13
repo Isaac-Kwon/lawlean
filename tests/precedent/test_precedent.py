@@ -1,6 +1,8 @@
 """Quotes are verbatim, sources are official, Lean names exist, and courts outrank 유권해석."""
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from lawlean.precedent import export, model
@@ -50,3 +52,25 @@ def test_superseded_reading_is_ignored():
     old = reading("a", model.Authority.SUPREME, "yes", superseded_by="b")
     new = reading("b", model.Authority.SUPREME_EN_BANC, "no")
     assert model.prevailing([old, new]).winner == new
+
+
+def test_excluded_factors_round_trip():
+    r = reading("a", model.Authority.SUPREME, "yes", excluded_factors=("~여부와 관계없이",))
+    d = r.to_dict()
+    assert d["excluded_factors"] == ["~여부와 관계없이"]
+    assert model.Reading.from_dict(json.loads(json.dumps(d, ensure_ascii=False))) == r
+
+
+def test_old_data_without_excluded_factors_loads():
+    old = reading("a", model.Authority.MOLEG, "yes").to_dict()
+    assert "excluded_factors" not in old          # not written when empty: old data stays identical
+    assert model.Reading.from_dict(old).excluded_factors == ()
+
+
+@pytest.mark.parametrize("case", CASES, ids=[c["id"] for c in CASES])
+def test_excluded_factors_in_case_files_are_quoted(case):
+    text = (export.CASES / f"{case['id']}.txt").read_text(encoding="utf-8")
+    for holding in case["holdings"]:
+        for factor in holding.get("excluded_factors", []):
+            assert factor["quote"] in text and factor["en"] and factor["ko"]
+    assert any(h.get("excluded_factors") for h in case["holdings"])

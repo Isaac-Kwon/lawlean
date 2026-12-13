@@ -45,6 +45,13 @@
       "lean": [
         "J2024do14998.H1",
         "J2024do14998.processing_not_enough"
+      ],
+      "excluded_factors": [
+        {
+          "en": "Whether the person actually collected, kept or used personal information for work.",
+          "ko": "업무를 목적으로 개인정보를 실제로 수집·보유·이용했는지 여부.",
+          "quote": "개인정보처리에 해당하는 행위를 실제로 하였다는 사정만으로"
+        }
       ]
     },
     {
@@ -57,6 +64,13 @@
       "lean": [
         "J2024do14998.H2",
         "J2024do14998.no_authority_no_violation"
+      ],
+      "excluded_factors": [
+        {
+          "en": "Whether the person actually performed processing acts is not what decides controller status; the final decision authority is.",
+          "ko": "처리 행위를 실제로 했는지는 판단 기준이 아니고, 종국적 결정 권한이 기준이다.",
+          "quote": "개인정보처리에 해당하는 행위를 실제로 하였다는 사정만으로"
+        }
       ]
     }
   ]
