@@ -61,3 +61,11 @@ Modelling choices that are not parameters (the text does not settle them, or a f
 11. Rescission grounds other than minority (mistake, fraud, duress; 제140조) are outside this model.
 12. The result "valid" means that these rules give no right of rescission on the ground of minority.
     Other grounds of invalidity or rescission are not examined.
+
+## Date derivations (facts.json)
+
+Each date-based question has a `derivation` in `facts.json`: kind (`ageAtDate`, `dateOrder`, `yearsSinceEvent`), the
+threshold in years, the events compared, when the answer is yes, which day counts, and the articles. The numbers are
+the constants `ageOfMajority` (제4조), `ratifiablePeriodYears` and `actPeriodYears` (제146조) of `Minor.lean`;
+`MinorTable.lean` checks that each exported number flips the answer exactly at the boundary. The counting rules
+(제158조 age, 제157조, 제159조, 제160조 periods) are cited, and are not part of the Lean decision.
