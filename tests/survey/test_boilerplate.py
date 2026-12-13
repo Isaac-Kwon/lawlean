@@ -113,3 +113,12 @@ def test_particle_only_difference_is_benign():
     assert bp.real_diff(major, "공무원 중에서 지명한다.".split(), set()) == []
     assert bp.real_diff(major, "군인 중에서 지명한다".split(), set()) == ["공무원 -> 군인"]
     assert bp.bare("자가") == "자가"          # too short to strip
+
+
+def test_titles_of_office_and_organ_lists_are_one_slot():
+    # judge items: 회장 vs 위원장, lists of ministers / office-holders
+    assert bp.normalize("회장은 회의를 소집한다") == bp.normalize("위원장은 회의를 소집한다")
+    one = bp.normalize("기획재정부장관은 보고하여야 한다")
+    many = bp.normalize("기획재정부장관, 법무부장관 및 행정안전부장관은 보고하여야 한다")
+    assert one == many
+    assert bp.normalize("위원장과 부위원장은 보고한다") == bp.normalize("위원장은 보고한다")

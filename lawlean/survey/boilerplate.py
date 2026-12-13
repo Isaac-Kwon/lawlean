@@ -43,8 +43,9 @@ BUCKET_CAP = 40
 MAXH = (1 << 31) - 1
 RE_DIGIT = re.compile(r"\d+")
 RE_SPACE = re.compile(r"\s+")
+RE_ORG_LIST = re.compile(r"<기관>(?:\s*(?:및|또는|,|ㆍ|·)?\s*<기관>)+")   # an enumeration of organs, ministers or office-holders is one slot
 PARTICLE = "은|는|이|가|을|를|의|에게|에서|에|와|과|으로|로|도|만|께|이나|나|이며|이고"
-RE_ORG = re.compile(r"[가-힣ㆍ]*(?:위원회|위원장|협의회|심의회|조정회|장관|청장|처장|교육감|도지사|구청장|군수|시장|공단|공사|센터|이사장|사장|원장|본부장|국장|실장|연구원|진흥원|평가원)(?:등)?"
+RE_ORG = re.compile(r"[가-힣ㆍ]*(?:위원회|위원장|협의회|심의회|조정회|장관|청장|처장|교육감|도지사|구청장|군수|시장|공단|공사|센터|부위원장|이사장|사장|회장|부회장|의장|부의장|총장|대표이사|차관|차장|원장|본부장|국장|실장|연구원|진흥원|평가원)(?:등)?"
                     rf"(?:{PARTICLE})?(?![가-힣])")   # a word of its own: not 공사기간, 군수품
 SLOT_MIN = 3
 RE_RANGE = re.compile(r"§\s*(?:부터|내지|ㆍ|·|,|및|또는|와|과|이나|나)?\s*§(?:\s*까지)?|§\s*까지")   # 제N조부터 제M조까지 / 제N조ㆍ제M조 / 제N조 내지 제M조
@@ -63,7 +64,8 @@ def normalize(text: str, numbers: bool = True) -> str:
     while prev != t:                      # a list of three citations needs two passes
         prev, t = t, RE_RANGE.sub("§", t)
     t = re.sub(r"§의\s*규정", "§", t)
-    return RE_SPACE.sub(" ", RE_PUNCT.sub(" ", t)).strip()
+    t = RE_SPACE.sub(" ", RE_PUNCT.sub(" ", t)).strip()
+    return RE_ORG_LIST.sub("<기관>", t)
 
 
 RE_TRAIL = re.compile(rf"(?:{PARTICLE})$")

@@ -8,45 +8,45 @@
    "verdict": "candidate",
    "reason": "양벌규정 without any 주의와 감독 exemption proviso; a pre-1948 ordinance carried as in force, so legal force of the text is doubtful; review candidate"
   },
-  "deviant|L000096.A13.P2": {
+  "deviant|L000092.A44.I2": {
    "verdict": "benign",
-   "reason": "verb-form variant 따라/따른, same meaning"
+   "reason": "그 dropped, same meaning"
   },
-  "deviant|L000201.A11.I3": {
+  "deviant|L000110.A18": {
    "verdict": "candidate",
-   "reason": "different citation wording and list"
+   "reason": "penalty amounts differ"
   },
-  "deviant|L000412.A96.P4": {
+  "deviant|L000202.A19.P1.I1_9.S2": {
    "verdict": "candidate",
-   "reason": "organ named in the majority is absent"
+   "reason": "clause for child-abuse crimes and 20 vs 10 years"
   },
-  "deviant|L000836.A7.P5": {
-   "verdict": "candidate",
-   "reason": "organ pair added to the majority wording"
-  },
-  "deviant|L001015.A32.P4": {
-   "verdict": "candidate",
-   "reason": "organ subject replaced and clause reworded"
-  },
-  "deviant|L001765.A38.I4.S2": {
+  "deviant|L000536.A16_3.P2.I3": {
    "verdict": "benign",
-   "reason": "사람 vs 자, same meaning"
+   "reason": "사람 vs 자"
   },
-  "deviant|L001821.A29.P1.I1": {
+  "deviant|L000996.A12.P1.I2": {
    "verdict": "candidate",
-   "reason": "extra clause on a cited approval"
+   "reason": "item list differs"
   },
-  "deviant|L001849.A65.P4": {
-   "verdict": "candidate",
-   "reason": "different mental-state wording"
+  "deviant|L001327.A25.P4": {
+   "verdict": "benign",
+   "reason": "밖에 vs 밖의"
   },
-  "deviant|L003979.A45.P1": {
+  "deviant|L001507.A22.P8": {
    "verdict": "candidate",
-   "reason": "duty of the organ differs"
+   "reason": "different approval wording"
   },
-  "deviant|L003980.A18_3": {
+  "deviant|L001837.A80.P1": {
    "verdict": "candidate",
-   "reason": "review period 5 vs 3 years"
+   "reason": "delegation to affiliated organ added"
+  },
+  "deviant|L001871.A217.P1.I2": {
+   "verdict": "benign",
+   "reason": "해당 vs 그"
+  },
+  "deviant|L001988.A63": {
+   "verdict": "benign",
+   "reason": "과 vs 과한다 spelling"
   }
  }
 }
