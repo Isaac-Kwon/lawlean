@@ -19,6 +19,7 @@ import sys
 from pathlib import Path
 
 from lawlean.corpus.slots import clauses, sentences
+from lawlean.lean.quantity import SLOT
 from lawlean.lean.symir import Emitter, full_id, tokenize
 
 from .header import header_lines, law_meta
@@ -59,7 +60,7 @@ def identifiers(terms) -> dict[str, str]:
         if term in CORE_IDENTS:
             out[term] = CORE_IDENTS[term]
             continue
-        base = ident = romanize(term)
+        base = ident = romanize(term.replace(SLOT, " Q "))      # 임기□ → ImgiQ: the slot of a value
         n = 2
         while ident in used:
             ident, n = f"{base}_{n}", n + 1
@@ -219,12 +220,18 @@ def _ranges(text: str, term: dict[str, str]) -> dict[str, tuple[int, int]]:
     return out
 
 
-def emit_group(doc: dict, units: dict | None = None, autofix: bool = False, emitter: type = Emitter) -> dict:
-    """{'group', 'pure', 'human', 'conversion', 'index'} for one sym document."""
-    em = emitter(doc, autofix=autofix)
+def emit_group(doc: dict, units: dict | None = None, autofix: bool = False, emitter: type = Emitter,
+               quantity_args: dict | None = None) -> dict:
+    """{'group', 'pure', 'human', 'conversion', 'index', 'quantities'} for one sym document. Article references in
+    symbol names become Uid values when the units of the laws are known (checked to exist)."""
+    items = [x for k in ("norms", "sanctions", "deemings") for x in doc.get(k) or []]
+    laws = [doc["law"]] + sorted({full_id(x, doc["law"]).split(".")[0] for x in items} - {doc["law"]})
+    units = load_units(laws) if units is None else units
+    texts = {u: r["text"] for u, r in (units or {}).items() if r.get("text")}
+    em = emitter(doc, autofix=autofix, uids=set(units) if units else None, texts=texts,
+                 **(quantity_args or {}))
     generated = em.emit()
     laws = em.laws()
-    units = load_units(laws) if units is None else units
     code = strip_comments(generated)
     ident = identifiers(m[1] for m in _GUILLEMET.finditer(code) if m[1] is not None)
     term = {i: t for t, i in ident.items()}
@@ -248,7 +255,9 @@ def emit_group(doc: dict, units: dict | None = None, autofix: bool = False, emit
         if by_owner.get(d.get("norm_id")):
             d["fixes"] = dict(sorted(by_owner[d["norm_id"]].items()))
     return {"group": doc["law"], "pure": pure, "human": human, "conversion": conversion,
-            "index": {"schema": "lawlean.lean_index/v1", "decls": decls}}
+            "index": {"schema": "lawlean.lean_index/v1", "decls": decls},
+            "quantities": {"schema": "lawlean.quantities/v1", "counts": dict(getattr(em, "qcount", {})),
+                           "uses": getattr(em, "quses", []), "sanctions": getattr(em, "qsanctions", [])}}
 
 
 def write_group(res: dict, out: Path) -> list[tuple[Path, str]]:

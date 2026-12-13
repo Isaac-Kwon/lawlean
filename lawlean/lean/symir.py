@@ -8,12 +8,19 @@ written. Grammar (Unicode, whitespace-insensitive):
     or   := and ('∨' and)*
     and  := un ('∧' un)*
     un   := '¬' un | '(' f ')' | '⊤' | '⊥' | ('∀'|'∃') … | atom
-    atom := NAME '(' NAME (',' NAME)* ')'
+    atom := NAME '(' arg (',' arg)* ')'
           | '@breach[' ID '](' args ')' | '@unlicensed[' ID '](' args ')' | '@trigger[' ID '](' x ')'
+          | '@span[' 기간 비교 '](' a ',' e ')' | '@age[' 나이 비교 '](' x ')' | '@value[' 값 '](' c ')'   (sym/v2)
+    arg  := NAME | '{' 값 '}'                                                                      (sym/v2)
+
+Quantities (N1.1, lawlean/lean/quantity.py): a symbol whose name carries a number with its unit (30일이내,
+임기3년, 제28조적용제외) is emitted with the number as a typed value (lean/Lawlean/Quantity.lean) instead of as
+part of an opaque name; sym/v2 writes values directly as {…} literals in Korean wording.
 """
 import json, re
 from collections import Counter, defaultdict
 
+from lawlean.lean import quantity as QT
 from lawlean.leangen.header import header_lines
 
 CORE_ROLES = {"행위자": 2, "상대방": 2, "대상": 2, "내용": 2}
@@ -21,8 +28,15 @@ CORE_ROLES = {"행위자": 2, "상대방": 2, "대상": 2, "내용": 2}
 # use look-alikes. All are name characters, and a use spelled with another dot finds the declared name.
 MIDDLE_DOTS = "\u00b7\u318d\u119e\u2027\u30fb\uff65\u2022\u2219\u22c5"
 _FOLD_DOTS = str.maketrans({c: MIDDLE_DOTS[0] for c in MIDDLE_DOTS})
-_TOK = re.compile(r"\s*(?:(@(?:breach|unlicensed|trigger)\[[^\]]+\])|(≠|=|[∀∃¬∧∨→↔⊤⊥().,])|([0-9A-Za-z_가-힣"
-                  + MIDDLE_DOTS + r"]+))")
+_TOK = re.compile(r"\s*(?:(@(?:breach|unlicensed|trigger|span|age|value)\[[^\]]+\])|(\{[^{}]+\})"
+                  r"|(≠|=|[∀∃¬∧∨→↔⊤⊥().,])|([0-9A-Za-z_가-힣" + MIDDLE_DOTS + r"]+))")
+# kinds of symbols whose numbers become values; a def keeps its formula, a delegated or measure symbol its record
+QKINDS = {"prim", "ot", "timely", "ext"}
+# stems (the name with its value as □) that mean a time span from event a to event e, args (a, e)
+_SPAN_AFTER = {"□경과", "경과□", "□지남", "□이지남", "□지난", "□가지남", "□이경과", "□가경과"}
+_SPAN_BEFORE_END = {"□미경과"}
+_SPAN_BOUNDED = {"□", "기한□", "기간□"}                                # 30일이내, 기한30일이내: the comparison word
+_SPAN_WITHIN = {"기한□", "□마다", "□주기", "주기□", "□단위", "매□"}      # deadline / periodic: within the period
 
 
 class SymError(ValueError):
@@ -112,6 +126,8 @@ class Parser:
 
     def _arg(self, name, nested=None):
         a = self.eat()
+        if a.startswith("{"):          # sym/v2 value literal
+            return a
         if a in ("(", ")", ",", "."):
             raise SymError(f"{name}( 의 인자 자리에 {a!r} — 인자는 변수만 (in {self.text!r})")
         if self.peek() == "(" and nested is not None:     # P(x) used as an argument
@@ -201,8 +217,16 @@ class Parser:
 
 
 def _const(a: str) -> bool:
-    """A constant written as an argument: a Korean name or a number."""
-    return bool(re.search(r"[가-힣]", a) or re.fullmatch(r"\d+(\.\d+)?", a))
+    """A constant written as an argument: a Korean name or a number (not a {value} literal)."""
+    return not a.startswith("{") and bool(re.search(r"[가-힣]", a) or re.fullmatch(r"\d+(\.\d+)?", a))
+
+
+def _literal(text: str, where: str) -> dict:
+    try:
+        return QT.literal(text.strip("{}"))
+    except ValueError:
+        raise SymError(f"{where}: 값 {text!r} 을 읽을 수 없다 — 법령 문구 그대로 하나의 값만 (예: 30일 이내, 3분의 2 이상, "
+                       f"5천만원 이하, 18세 미만, 연 1회)")
 
 
 def lean_type(arity, res="Prop"):
@@ -214,8 +238,27 @@ def q(s):
 
 
 class Emitter:
-    def __init__(self, doc, allow_dangling=False, autofix=False):
+    def __init__(self, doc, allow_dangling=False, autofix=False, quantities=True, uids=None, laws=None,
+                 ceilings=None, texts=None):
         self.doc = doc
+        # quantities (N1.1): numbers in symbol names become typed values. `uids` (a set of unit uids) lets article
+        # references in names become Uid values, checked to exist; without it they keep their names. `laws` resolves
+        # a statute name before a reference (default: laws.jsonl). `ceilings`: sanction src → [(sort, value)] read
+        # by rule from the statute text (lawlean.extract.sanction records), written to SanctionB.ceilings.
+        # `texts` (unit uid → statute text, optional): a name's reference that the text of its unit cites only as
+        # another statute's article keeps its name (ref_other_law) instead of becoming the citing statute's Uid.
+        self.quantities = quantities
+        self.uids = uids
+        self.texts = texts or {}
+        self.laws_fn = laws if laws is not None else (QT.law_resolver() if quantities else None)
+        self.ceilings = ceilings or {}
+        self.qparsed: dict = {}
+        self.qdecls: dict = {}                 # (stem, n values, arity) -> [Lean name, source names]
+        self.qkept: set = set()                # typed names that kept their name at some use
+        self.quses: list = []                  # one record per use of a name with digits
+        self.qcount: Counter = Counter()
+        self.qsanctions: list = []
+        self.owner_src = None
         # autofix: mechanical repairs instead of errors — an undeclared predicate becomes an opaque primitive with
         # the arity of its use; a constant argument C becomes (∃ c, C(c) ∧ …); shadowed binders are allowed (Lean
         # scoping). Counted in stats() so a run reports how much was repaired.
@@ -294,6 +337,7 @@ class Emitter:
     def own(self, item):
         self.owner = item["id"]
         self.owner_law = full_id(item, self.law).split(".")[0]
+        self.owner_src = item.get("src") or full_id(item, self.law)
         return self.names.get(id(item)) or decl_ident(lean_name(full_id(item, self.law), self.law))
 
     # ---- formulas ----
@@ -345,11 +389,17 @@ class Emitter:
             if name not in self.vocab:
                 name = self.dotted.setdefault(name.translate(_FOLD_DOTS), name)
             for a in args:
-                if a not in scope:
+                if a not in scope and not a.startswith("{"):
                     hint = (" — 상수를 인자로 쓸 수 없다: ∃ b. " + a + "(b) ∧ " + name + "(…, b) 처럼 변수와 술어로"
                             if re.search(r"[가-힣]", a) or len(a) > 2 else " — vars 나 ∀/∃ 로 묶을 것")
                     raise SymError(f"{self.owner}: free variable {a} in {name}{hint}")
             self.uses[name].add(self.owner)
+            if any(a.startswith("{") for a in args):
+                return self._valued_atom(name, args)
+            if self.quantities and name not in CORE_ROLES:
+                lean = self._quantity_atom(name, args)
+                if lean is not None:
+                    return lean
             argv = " ".join(map(var_ident, args))
             if name in CORE_ROLES:
                 self._arity(name, args, CORE_ROLES[name])
@@ -394,6 +444,8 @@ class Emitter:
             for a in args:
                 if a not in scope:
                     raise SymError(f"{self.owner}: free variable {a} in @{kind}")
+            if kind in ("span", "age", "value"):
+                return self._builtin_value(kind, ref, args)
             self.uses["@" + ref].add(self.owner)
             if kind in ("breach", "unlicensed"):
                 full = self.resolve(self.norms, ref)
@@ -424,6 +476,164 @@ class Emitter:
     def lv(self, name):
         """Lean name of a vocabulary symbol."""
         return f"{name}'" if name in self.clash else name
+
+    # ---- quantities (N1.1) ----
+    def qparse(self, name):
+        p = self.qparsed.get(name)
+        if p is None:
+            p = self.qparsed[name] = QT.parse_name(name, self.laws_fn)
+        return p
+
+    def q_deferred(self, v) -> bool:
+        """A vocabulary entry whose uses become values: declared only if some use keeps the name."""
+        return (self.quantities and v["kind"] in QKINDS and not v.get("values")
+                and self.qparse(v["name"]).status == "typed")
+
+    def _quantity_atom(self, name, args):
+        """Lean for a use of a symbol whose name carries a number, or None to keep the name (counted)."""
+        p = self.qparse(name)
+        if p.status == "none":
+            return None
+        v = self.vocab.get(name)
+        rec = {"owner": self.owner, "src": self.owner_src, "name": name, "kind": v["kind"] if v else "undeclared",
+               "arity": len(args), "status": p.status}
+        if p.status != "typed":                      # ordinal (제3자), index (사유2), unparsed
+            if p.reason:
+                rec["reason"] = p.reason
+            return self._qkeep(rec, p.status)
+        if v is not None and (v["kind"] not in QKINDS or v.get("values")):
+            return self._qkeep(rec, "kept_kind")
+        vals = []
+        for m in p.values:
+            if m.kind == "ref":
+                uid = QT.resolve_ref(m.ref, self.owner_src or "", self.uids) if self.uids is not None else None
+                if uid is not None and self._cited_elsewhere(m.ref):
+                    rec["ref"] = {k: x for k, x in m.ref.items() if x is not None}
+                    self.qkept.add(name)
+                    return self._qkeep(rec, "ref_other_law")
+                if uid is None:
+                    rec["ref"] = {k: x for k, x in m.ref.items() if x is not None}
+                    self.qkept.add(name)
+                    return self._qkeep(rec, "ref_unresolved" if self.uids is not None else "ref_unchecked")
+                vals.append({"t": "ref", "uid": uid})
+            else:
+                vals.append(m.value)
+        lean, how = self._q_lean(p.stem, vals, args, name)
+        rec.update(status="typed", stem=p.stem, values=vals, how=how)
+        self.qcount["typed"] += 1
+        self.qcount["typed_" + how] += 1
+        self.quses.append(rec)
+        return lean
+
+    def _cited_elsewhere(self, spec):
+        """The unit's statute text (or its nearest ancestor's) cites this reference only for another statute."""
+        if not self.texts or spec.get("law") or not self.owner_src:
+            return False
+        uid = self.owner_src
+        while uid and not self.texts.get(uid):
+            uid = uid.rpartition(".")[0]
+        own = self.owner_src.split(".")[0]
+        return bool(uid) and QT.other_law_only(spec, self.texts[uid], self.laws_fn, own)
+
+    def _qkeep(self, rec, status):
+        rec["status"] = status
+        self.qcount[status] += 1
+        self.quses.append(rec)
+        return None
+
+    def _q_lean(self, stem, vals, args, name):
+        """(Lean, how): a meaning from Quantity.lean when the stem has one, else a predicate over the values."""
+        argv = " ".join(map(var_ident, args))
+        if len(vals) == 1:
+            v = vals[0]
+            base, cmp = QT.strip_bound(v), (v["cmp"] if v["t"] == "bound" else None)
+            if base["t"] == "period" and len(args) == 2:
+                span = (cmp if stem in _SPAN_BOUNDED and cmp else
+                        "le" if stem in _SPAN_WITHIN and not cmp else
+                        "ge" if stem in _SPAN_AFTER and not cmp else
+                        "lt" if stem in _SPAN_BEFORE_END and not cmp else None)
+                if span and span != "eq":
+                    return f"(Quantity.span .{span} ({QT.lean_period(base)}) w {argv})", "span"
+            if stem == QT.SLOT and len(args) == 1:
+                if base["t"] == "age":
+                    return f"(Quantity.ageIs .{cmp or 'eq'} {base['years']} w {argv})", "age"
+                return f"(Quantity.denotes w {argv} {QT.lean_value(v)})", "denotes"
+            if stem == "□도달" and base["t"] == "age" and not cmp and len(args) == 1:
+                return f"(Quantity.ageIs .ge {base['years']} w {argv})", "age"
+        key = (stem, len(vals), len(args))
+        if key not in self.qdecls:
+            taken = {d[0] for d in self.qdecls.values()}
+            nm = stem if stem not in taken else f"{stem}/{len(vals)}.{len(args)}"
+            self.qdecls[key] = [nm, []]
+        if name not in self.qdecls[key][1]:
+            self.qdecls[key][1].append(name)
+        vs = " ".join(QT.lean_value(x) for x in vals)
+        return f"(«{self.qdecls[key][0]}» {vs} w {argv})", "generic"
+
+    def _valued_atom(self, name, args):
+        """sym/v2: NAME(x, {값}) — a symbol declared with `values: k` takes k values beside its entity arguments."""
+        vals = [_literal(a, f"{self.owner}: {name}") for a in args if a.startswith("{")]
+        ents = [a for a in args if not a.startswith("{")]
+        v = self.vocab.get(name)
+        if not v or v.get("values") != len(vals) or v["arity"] != len(ents):
+            if not self.autofix:
+                raise SymError(f"{self.owner}: {name} 에 값 {len(vals)}개·인자 {len(ents)}개 — vocab 에 "
+                               f'"arity": {len(ents)}, "values": {len(vals)} 로 선언')
+            self.fixes["value_slots"] += 1
+            key = (f"{name}□", len(vals), len(ents))
+            if key not in self.qdecls:
+                self.qdecls[key] = [f"{name}□" + ("" if len(vals) == 1 else f"/{len(vals)}.{len(ents)}"), [name]]
+            target = self.qdecls[key][0]
+        else:
+            target = self.lv(name)
+        self.qcount["v2_values"] += len(vals)
+        vs = " ".join(QT.lean_value(x) for x in vals)
+        return f"(«{target}» {vs} w {' '.join(map(var_ident, ents))})"
+
+    def _builtin_value(self, kind, text, args):
+        """sym/v2 built-ins: @span[30일 이내](a, e), @age[18세 미만](x), @value[3년](c)."""
+        v = _literal(text, f"{self.owner}: @{kind}")
+        base, cmp = QT.strip_bound(v), (v["cmp"] if v["t"] == "bound" else None)
+        need = {"span": 2, "age": 1, "value": 1}[kind]
+        if len(args) != need:
+            raise SymError(f"{self.owner}: @{kind}[…] 는 인자 {need}개")
+        argv = " ".join(map(var_ident, args))
+        self.qcount["v2_values"] += 1
+        if kind == "span":
+            if base["t"] != "period" or cmp in (None, "eq"):
+                raise SymError(f"{self.owner}: @span[{text}] 는 기간과 비교 (예: 30일 이내, 5년 경과)")
+            return f"(Quantity.span .{cmp} ({QT.lean_period(base)}) w {argv})"
+        if kind == "age":
+            if base["t"] != "age":
+                raise SymError(f"{self.owner}: @age[{text}] 는 나이 (예: 18세 미만)")
+            return f"(Quantity.ageIs .{cmp or 'eq'} {base['years']} w {argv})"
+        return f"(Quantity.denotes w {argv} {QT.lean_value(v)})"
+
+    def _check_caps(self, s, ceil):
+        """Do the model's won caps match the amounts the rule read from the statute? (a review signal)"""
+        model = sorted({c["won"] for c in s.get("cap") or [] if "won" in c})
+        rule = sorted({QT.strip_bound(v)["won"] for _, v in ceil if QT.strip_bound(v)["t"] == "money"})
+        status = ("no_model_cap" if not model else "no_rule_amount" if not rule
+                  else "agree" if set(model) <= set(rule) else "differ")
+        self.qcount["ceilings_" + status] += 1
+        self.qsanctions.append({"id": s["id"], "src": s.get("src"), "model_won": model, "rule_won": rule,
+                                "status": status, "ceilings": [[k, v] for k, v in ceil]})
+
+    def _ceilings(self, s):
+        """[(sort, value)] of a sanction: sym/v2 `ceilings` wording, else the rule records for its source unit."""
+        if s.get("ceilings"):
+            out = []
+            for text in s["ceilings"]:
+                ms = [m for m in QT.parse_text(text) if m.kind == "value"]
+                if len(ms) != 1:
+                    raise SymError(f"{s['id']}: ceiling {text!r} — 값 하나와 형벌·과태료 종류 (예: 3년 이하의 징역)")
+                sort = re.search(r"징역|금고|벌금|과태료|과징금|구류|과료|자격정지", text)
+                out.append((sort.group(0) if sort else s.get("sort", ""), ms[0].value))
+            return out
+        src = s.get("src") or ""
+        while src and src not in self.ceilings and "." in src:
+            src = src.rsplit(".", 1)[0]
+        return self.ceilings.get(src, [])
 
     def _arity(self, name, args, n):
         if len(args) != n:
@@ -484,24 +694,17 @@ class Emitter:
         out.append("/-! ## vocabulary -/")
         dangling_at = len(out)
         defs = [v for v in self.declared if v["kind"] == "def"]
+        deferred = []
         for v in self.declared:
             if v["kind"] == "def":
                 continue
-            res = "Nat" if v["kind"] == "measure" else "Prop"
-            tag = {"prim": "primitive", "delegated": f"위임({v.get('instrument')})", "ext": f"다른 법령: {v.get('see')}",
-                   "ot": "불확정 개념", "timely": "시간 불확정 개념", "measure": "수량"}[v["kind"]]
-            gloss = f" — {v['gloss']}" if v.get("gloss") else ""
-            if v["kind"] in ("ot", "timely"):
-                out.append(f"-- «{v['name']}» : {tag} {q(v.get('phrase'))} @ {v.get('src')}{gloss}")
+            if self.q_deferred(v):         # its uses carry the number as a value; declared below only if kept
+                deferred.append(v)
                 continue
-            out.append(f"/-- {v.get('src', '')} [{tag}]{gloss} -/")
-            out.append(f"opaque «{self.lv(v['name'])}» : {lean_type(v['arity'], res)}")
-            if v["kind"] == "delegated":
-                out.append(f"def «{self.lv(v['name'])}».delegated : Delegated Unit :=")
-                out.append(f"  {{ src := {q(v.get('src', ''))}, instrument := {q(v.get('instrument', ''))}, what := {q(v.get('what', ''))} }}")
+            out += self._vocab_decl(v)
         out.append("")
         for v in self._topo(defs):
-            self.owner, self.owner_law = "def:" + v["name"], self.law
+            self.owner, self.owner_law, self.owner_src = "def:" + v["name"], self.law, v.get("src")
             out.append(f"/-- 정의 {v.get('src')}{(' — ' + v['note']) if v.get('note') else ''} -/")
             out.append(f"def «{self.lv(v['name'])}» : {lean_type(v['arity'])} :=")
             out.append(f"  {self.lam(v['def'], v['params'], curried=True)}")
@@ -560,7 +763,12 @@ class Emitter:
             out.append(f"    subject := {self.lam(s['subject'], ['x'])}")
             out.append(f"    trigger := {self.lam(s['trigger'], ['x'])}")
             out.append(f"    capOk := fun w x m => {' ∧ '.join(caps) or 'True'}")   # no cap stated → no bound
-            out.append(f"    violates := [{', '.join(q(v) for v in s.get('violates', []))}] }}")
+            out.append(f"    violates := [{', '.join(q(v) for v in s.get('violates', []))}]")
+            ceil = self._ceilings(s) if self.quantities else []
+            if ceil:
+                out.append(f"    ceilings := [{', '.join(f'({q(k)}, {QT.lean_value(v)})' for k, v in ceil)}]")
+                self._check_caps(s, ceil)
+            out[-1] += " }"
             out.append("")
 
         out.append("/-! ## deemings -/")
@@ -581,13 +789,16 @@ class Emitter:
         if self.doc.get("checks"):
             out.append("/-! ## checks (사람이 쓴 회귀 정리: 벌칙 연결 등) -/")
             for c in self.doc["checks"]:
-                self.owner, self.owner_law = c["id"], self.law
+                self.owner, self.owner_law, self.owner_src = c["id"], self.law, None
                 st = Parser(c["statement"]).parse()
                 out.append(f"/-- {c.get('note', '')} -/")
                 out.append(f"theorem check.{c['id']} : ∀ w : World, {self.f(st, set())} :=")
                 out.append(f"  {c['proof']}")
                 out.append("")
         out.append(f"end Lawlean.Sym.L{self.law.lstrip('L')}")
+        qlines = self._qdecl_lines(deferred)
+        if qlines:
+            out[dangling_at:dangling_at] = qlines
         if self.auto:
             out[dangling_at:dangling_at] = ["/-- 자동 선언 (식에 쓰였으나 vocab 에 없던 술어; 인자 수는 쓰임에서) -/"] + \
                 [f"opaque «{self.lv(nm)}» : {lean_type(v['arity'], 'Nat' if v['kind'] == 'measure' else 'Prop')}"
@@ -597,6 +808,34 @@ class Emitter:
             decl += [f"opaque «{nm}» : {lean_type(ar)}  -- @{k}[{ref}]" for nm, (k, ref, ar) in sorted(self.dangling.items())]
             out[dangling_at:dangling_at] = decl
         return "\n".join(out) + "\n"
+
+    def _vocab_decl(self, v):
+        res = "Nat" if v["kind"] == "measure" else "Prop"
+        tag = {"prim": "primitive", "delegated": f"위임({v.get('instrument')})", "ext": f"다른 법령: {v.get('see')}",
+               "ot": "불확정 개념", "timely": "시간 불확정 개념", "measure": "수량"}[v["kind"]]
+        gloss = f" — {v['gloss']}" if v.get("gloss") else ""
+        if v["kind"] in ("ot", "timely"):
+            return [f"-- «{v['name']}» : {tag} {q(v.get('phrase'))} @ {v.get('src')}{gloss}"]
+        vt = "Quantity.Value → " * (v.get("values") or 0)
+        out = [f"/-- {v.get('src', '')} [{tag}]{gloss} -/",
+               f"opaque «{self.lv(v['name'])}» : {vt}{lean_type(v['arity'], res)}"]
+        if v["kind"] == "delegated":
+            out.append(f"def «{self.lv(v['name'])}».delegated : Delegated Unit :=")
+            out.append(f"  {{ src := {q(v.get('src', ''))}, instrument := {q(v.get('instrument', ''))}, what := {q(v.get('what', ''))} }}")
+        return out
+
+    def _qdecl_lines(self, deferred):
+        """Declarations of the value predicates (stems) and of typed names some use kept."""
+        out = []
+        if self.qdecls:
+            out.append("/-- 값을 받는 술어 (N1.1): 이름 속 수·기간·금액·조문은 Quantity.Value 인자로 -/")
+            for (stem, nv, ar), (nm, names) in sorted(self.qdecls.items(), key=lambda kv: kv[1][0]):
+                out.append(f"opaque «{nm}» : {'Quantity.Value → ' * nv}{lean_type(ar)}  -- ← {', '.join(names[:6])}"
+                           + (" …" if len(names) > 6 else ""))
+        for v in deferred:
+            if v["name"] in self.qkept:
+                out += self._vocab_decl(v)
+        return out
 
     def _topo(self, defs):
         names = {v["name"] for v in defs}
@@ -624,11 +863,13 @@ class Emitter:
         return {"symbols_used": len(used), "shared_by_2plus": len(shared), "by_kind": dict(kinds),
                 "norms": len(self.doc.get("norms", [])), "sanctions": len(self.doc.get("sanctions", [])),
                 "deemings": len(self.doc.get("deemings", [])),
-                "unused_vocab": sorted(set(self.vocab) - used)}
+                "unused_vocab": sorted(set(self.vocab) - used),
+                "quantities": dict(self.qcount)}
 
 
-def to_lean(doc, allow_dangling=False, autofix=False):
-    e = Emitter(doc, allow_dangling, autofix)
+def to_lean(doc, allow_dangling=False, autofix=False, **quantity_args):
+    """(Lean text, stats). quantity_args: quantities, uids, laws, ceilings (see Emitter)."""
+    e = Emitter(doc, allow_dangling, autofix, **quantity_args)
     text = e.emit()
     st = e.stats()
     st["autofix"] = dict(e.fixes)
