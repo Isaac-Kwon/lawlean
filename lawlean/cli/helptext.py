@@ -822,6 +822,32 @@ KO: dict[str, str] = {
         "경고와 오류만 출력합니다.",
     "Print more detail.":
         "더 자세히 출력합니다.",
+    "Path of a local vis-network script to embed instead of the default.":
+        "기본 스크립트 대신 내장할 로컬 vis-network 스크립트 경로.",
+    "extract_rules run (sanctions.jsonl)":
+        "extract_rules 실행 (sanctions.jsonl)",
+    "sheet files to write next to the JSON":
+        "JSON 옆에 쓸 시트 파일",
+    "actor table (default vocab/actors.tsv)":
+        "주체 표 (기본: vocab/actors.tsv)",
+    "filing-noun table (default vocab/filings.tsv)":
+        "신고 등 제출 명사 표 (기본: vocab/filings.tsv)",
+    "graph run (id under out/runs or directory)":
+        "그래프 실행 (out/runs 아래의 ID 또는 디렉터리)",
+    "seed of every sampling step":
+        "모든 표본 추출 단계의 시드",
+    "json file with the hand judgement of the 30-row samples":
+        "30행 표본에 대한 수작업 판정이 든 json 파일",
+    "status lines (the default; kept for the stage wrapper)":
+        "상태 줄로 출력합니다 (기본값. 단계 래퍼를 위해 남겨 둠)",
+    "extract_rules run with delegations.jsonl":
+        "delegations.jsonl이 든 extract_rules 실행",
+    "analyses run, for the hub_laws cross-check":
+        "hub_laws 교차 확인에 쓸 분석 실행",
+    "Name of a backend section of the configuration file ([backends.<name>]); sets backend and endpoint together.":
+        "설정 파일의 백엔드 구역 이름 ([backends.<name>]). 백엔드와 접속 주소를 함께 정합니다.",
+    "Write a gold file from the answers.":
+        "답에서 정답 파일을 만들어 씁니다.",
 }
 
 
@@ -839,6 +865,11 @@ GROUP_KO: dict[str, str] = {
 }
 
 SUMMARY_KO: dict[str, str] = {
+    "analysis.reader-obligations": "주체별 의무 시트: 신고, 기한, 서식, 벌칙 (RE2)",
+    "analysis.survey-abbrev": "정의된 용어와 약칭의 일관성 검토 후보 (PA4)",
+    "analysis.survey-complexity": "법령, 부처, 연도별 조문 복잡도 지표와 종합 점수 (PA2)",
+    "analysis.survey-delegation-scope": "위임의 범위 유형: 명시, 일부, 포괄, 절차 (PA7)",
+    "analysis.survey-network": "법령과 조문 네트워크: 연결 정도, PageRank, k-core, 매개 중심성, 공동체, 읽기 부담 (PA1)",
     "collection.ccourt": "헌법재판소 결정",
     "collection.enumerate": "법령과 단위(조, 항 등) 열거",
     "collection.enumerate-ext": "행정규칙, 조례, 판례 열거",
