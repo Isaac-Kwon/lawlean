@@ -23,7 +23,7 @@ citizen (`adminMode`); whether it is unfavourable is a judgment passed in as a p
 Scope of this module: periods counted in days or weeks. Days are serial day numbers (`Nat`, days since a
 fixed epoch); converting calendar dates happens outside Lean. Hours (민법 제156조, 형사소송법 제66조제1항
 "시로 계산하는 것은 즉시부터") and months/years (민법 제160조, calendar arithmetic) are not computed in Lean;
-`Lawlean.deadline` (Legal.lean) and `lawlean/graph/legal.py: deadline()` cover them. The holiday calendar is a
+`Lawlean.Calendar` (Legal.lean, a value that carries the deadline function) and `lawlean/graph/legal.py: deadline()` cover them. `tests/graph/test_legal_deadline.py` checks that `deadline()` and `expiry` agree for days and weeks. The holiday calendar is a
 parameter `off : Nat → Bool` (true on Saturdays and public holidays).
 -/
 
