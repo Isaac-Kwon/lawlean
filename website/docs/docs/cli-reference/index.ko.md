@@ -1,6 +1,6 @@
 # 명령 레퍼런스
 
-`lawlean-cli schema --json`(`lawlean.cli-schema/v1`)에서 생성한 `lawlean-cli`의 모든 명령입니다. 그룹 9개, 명령 109개, 옵션 721개를 담고 있습니다. 명령줄이 어떻게 만들어지는지는 [대화형 설명기](explorer.md)에서 볼 수 있습니다.
+`lawlean-cli schema --json`(`lawlean.cli-schema/v1`)에서 생성한 `lawlean-cli`의 모든 명령입니다. 그룹 9개, 명령 110개, 옵션 728개를 담고 있습니다. 명령줄이 어떻게 만들어지는지는 [대화형 설명기](explorer.md)에서 볼 수 있습니다.
 
 | 그룹 | 명령 | 요약 |
 |---|---|---|
@@ -10,7 +10,7 @@
 | [`llm`](llm.md) | 16 | 모델 작업: 조문별 분석, 심볼릭 IR, 배치, 벤치마크. |
 | [`quality`](quality.md) | 8 | 답과 참조의 점검. |
 | [`lean`](lean.md) | 9 | Lean 생성, 컴파일, 검증. |
-| [`export`](export.md) | 5 | 데이터 공개: 내보내기 트리, 릴리스 묶음, 질의 카탈로그. |
+| [`export`](export.md) | 6 | 데이터 공개: 내보내기 트리, 릴리스 묶음, 질의 카탈로그. |
 | [`ml`](ml.md) | 9 | lawlean-ml의 전용 모델 (선택 설치 패키지). |
 | [`pipeline`](pipeline.md) | 2 | 여러 단계를 순서대로 이어 실행하는 묶음. |
 
@@ -29,7 +29,7 @@ lawlean이 읽는 모든 환경 변수입니다. 키는 비밀값이라 어디�
 | `LAWLEAN_GUI_BIN` | user | `path` |  | lawlean-gui가 쓸 패키지된 데스크톱 빌드 실행 파일. | 설치된 빌드나 뷰어 체크아웃을 씁니다. | 없음 (진입점) |
 | `LAWLEAN_KEEP_ALIVE` | user | `string` | `30m` | ollama가 모델을 메모리에 두는 시간. | 30m을 씁니다. | 17 |
 | `LAWLEAN_LANG_RETRY` | user | `integer` | `1` | 엉뚱한 언어로 온 답을 다시 묻는 횟수. | 1을 씁니다. | 17 |
-| `LAWLEAN_LAWS` | user | `path` |  | Lean 머리말에 쓰는 법령 이름이 든 laws.jsonl. | 체크아웃이나 작업 공간에서 가장 가까운 out/을 찾아 씁니다. | 15 |
+| `LAWLEAN_LAWS` | user | `path` |  | Lean 머리말에 쓰는 법령 이름이 든 laws.jsonl. | 체크아웃이나 작업 공간에서 가장 가까운 out/을 찾아 씁니다. | 16 |
 | `LAWLEAN_LOGPROBS` | user | `boolean` |  | 1이면 ollama에 로그 확률(라벨 신뢰도)을 요청합니다. | 요청하지 않습니다. | 17 |
 | `LAWLEAN_MAX_TOKENS` | user | `integer` |  | 모델 답변 하나의 최대 토큰 수. | 컨텍스트에 남은 만큼(ollama) 또는 16000(anthropic)을 씁니다. | 17 |
 | `LAWLEAN_ML_PATH` | user | `path` |  | lawlean-ml 체크아웃(선택 설치 ml 패키지) 디렉터리. | 체크아웃 옆에 lawlean-ml 폴더가 있으면 그것을 씁니다. | 9 |
