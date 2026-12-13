@@ -75,6 +75,10 @@ TOOLS: list[Tool] = [
     T("analysis", "quantities", "scripts/quantities.py", "Numbers in sym answers as typed values (N1.1)"),
     T("analysis", "extract-rules", "scripts/extract_rules.py", "Extract by rule what needs no model: sanctions, delegations, comparisons", out_flag="to"),
     T("analysis", "foundation-measure", "scripts/foundation_measure.py", "Measure how sym answers name their predicates (ADR 0004)"),
+    T("analysis", "reader-impact", "scripts/reader.py", "Amendment impact index: what depends on each article, to what depth (RE3)",
+      sub="impact", out_flag="dest"),
+    T("analysis", "reader-bundle", "scripts/reader.py", "Article reading bundles: 준용 targets, terms, delegation chain, 부칙, decisions (RE1)",
+      sub="bundle", out_flag="dest"),
     T("analysis", "prefilter", "scripts/t0_prefilter.py", "Rule routes over the pinned corpora (T0 prefilter)",
       corpora=("legalize-kr", "admrule-kr", "ordinance-kr")),
     # --- llm
