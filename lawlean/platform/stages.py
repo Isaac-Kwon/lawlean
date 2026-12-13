@@ -56,6 +56,7 @@ ART: dict[str, tuple[str, ...]] = {
     "coverage_report": ("coverage/",),
     "rule_checks": ("rule_checks/",),
     "closure": ("closure/",),
+    "lawmap": ("lawmap.json",),
     "tool_output": ("tool/",),
 }
 
@@ -305,6 +306,18 @@ STAGES: list[Stage] = [
           params={"sanctions": {**STR, "description": "run id of an extract_rules run, or a sanctions.jsonl path"},
                   "judgements": {**STR, "description": "json file with the hand judgement of the 30-row samples"}},
           parallel_unit="none"),
+    Stage("lawmap", "Law map data (domains, folding, aggregated cross-law edges, finding counts)", "lawmap.py",
+          ["run", "--graph", "{work_dir}", "--dest", "{work_dir}/lawmap", *flag("--analyses-run", "analyses_run"),
+           *flag("--checks-run", "checks_run"), *flag("--rules-run", "rules_run"), *flag("--verify-run", "verify_run"),
+           *flag("--lawgo-cache", "lawgo_cache"), *flag("--today", "today"), *flag("--note", "note"), "--plain"],
+          inputs=[In("laws", L01), In("edges", L02), In("law_graph", L02)], outputs=[Out("lawmap", "lawmap/lawmap.json")],
+          params={**{k: {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$", "description": d} for k, d in (
+                      ("analyses_run", "analyses run (stage 03) for the broken-reference counts"),
+                      ("checks_run", "17_check run for the defect counts"),
+                      ("rules_run", "q7_rule_checks run for the rule-check counts"),
+                      ("verify_run", "verify_refs run for the law.go.kr disagreement counts"))},
+                  "lawgo_cache": {**STR, "description": "lsStmd cache directory (parent fallback)"},
+                  "today": {**STR, "description": "YYYY-MM-DD for the pending flag"}, "note": STR}),
     Stage("17_check", "Defect checks in Python and Lean", "17_check.py",
           ["{param:cmd}", "--dest", "{work_dir}/check", *flag("--laws", "laws"), *flag("--today", "today"),
            *flag("--examples", "examples"), *flag("--jobs", "jobs"), *flag("--timeout", "timeout")],

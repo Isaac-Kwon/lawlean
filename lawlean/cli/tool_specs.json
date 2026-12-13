@@ -4163,6 +4163,226 @@
   ],
   "subcommands": {}
  },
+ "scripts/lawmap.py": {
+  "description": "MP1 law map data: one lawmap.json (lawlean.lawmap/v1) from a graph run.",
+  "options": [],
+  "subcommands": {
+   "domain-table": {
+    "description": "",
+    "help": "make or check vocab/ministry_domain.tsv",
+    "options": [
+     {
+      "choices": null,
+      "default": false,
+      "dest": "write",
+      "flags": [
+       "--write"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "write",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "default": false,
+      "dest": "check",
+      "flags": [
+       "--check"
+      ],
+      "help": "",
+      "metavar": null,
+      "multiple": false,
+      "name": "check",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   },
+   "run": {
+    "description": "",
+    "help": "build lawmap.json",
+    "options": [
+     {
+      "choices": null,
+      "default": null,
+      "dest": "graph",
+      "flags": [
+       "--graph"
+      ],
+      "help": "graph run (id under out/runs, or a directory)",
+      "metavar": null,
+      "multiple": false,
+      "name": "graph",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "analyses",
+      "flags": [
+       "--analyses-run",
+       "--analyses"
+      ],
+      "help": "analyses run (analysis/broken_refs.csv)",
+      "metavar": null,
+      "multiple": false,
+      "name": "analyses_run",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "checks",
+      "flags": [
+       "--checks-run",
+       "--checks"
+      ],
+      "help": "17_check run (check/defects.jsonl)",
+      "metavar": null,
+      "multiple": false,
+      "name": "checks_run",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "rules",
+      "flags": [
+       "--rules-run",
+       "--rules"
+      ],
+      "help": "q7_rule_checks run (items.jsonl)",
+      "metavar": null,
+      "multiple": false,
+      "name": "rules_run",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "verify",
+      "flags": [
+       "--verify-run",
+       "--verify"
+      ],
+      "help": "verify_refs run (cross_pairs.jsonl)",
+      "metavar": null,
+      "multiple": false,
+      "name": "verify_run",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "lawgo_cache",
+      "flags": [
+       "--lawgo-cache"
+      ],
+      "help": "lsStmd cache directory (default: data/collection/lawgo-api/lsStmd)",
+      "metavar": null,
+      "multiple": false,
+      "name": "lawgo_cache",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "today",
+      "flags": [
+       "--today"
+      ],
+      "help": "date for the pending flag (default: the analyses run's date, else 2026-12-09)",
+      "metavar": null,
+      "multiple": false,
+      "name": "today",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "audited_cross_law_refs",
+      "flags": [
+       "--audited-cross-law-refs"
+      ],
+      "help": "audited figure to show beside the reconciliation",
+      "metavar": null,
+      "multiple": false,
+      "name": "audited_cross_law_refs",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "default": "",
+      "dest": "note",
+      "flags": [
+       "--note"
+      ],
+      "help": "free text recorded in the manifest",
+      "metavar": null,
+      "multiple": false,
+      "name": "note",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "default": null,
+      "dest": "dest",
+      "flags": [
+       "--dest"
+      ],
+      "help": "write here (platform adapter) instead of a new run",
+      "metavar": null,
+      "multiple": false,
+      "name": "dest",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines instead of the screen",
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   }
+  }
+ },
  "scripts/pipa_build.py": {
   "description": "Build the 개인정보 보호법 (L011357) formalization from its hand-written IR.",
   "options": [

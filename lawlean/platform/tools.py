@@ -55,6 +55,7 @@ TOOLS: list[Tool] = [
     # --- graph
     T("graph", "compare-graphs", "scripts/compare_graphs.py", "Compare two graph runs and list what changed",
       out_flag="to"),
+    T("graph", "lawmap-domain-table", "scripts/lawmap.py", "Make or check the ministry-to-domain table of the law map", sub="domain-table"),
     T("graph", "visualize-ego", "scripts/07_visualize.py", "HTML view of the neighbourhood of one unit",
       sub="ego", out_flag="out"),
     T("graph", "visualize-laws", "scripts/07_visualize.py", "HTML view of the law-to-law graph", sub="laws",
