@@ -26,3 +26,13 @@
 .md-header__title--active .md-header__topic:first-child { visibility: hidden; transition: transform .4s cubic-bezier(1, .7, .1, .1), opacity .15s, visibility 0s .15s; }
 .md-header__title--active .md-header__topic + .md-header__topic { z-index: 1; }
 @media (prefers-reduced-motion: reduce) { .md-header__topic { transition: none !important; } }
+
+/* Wide content scrolls inside its own box, never the page (W10). Material wraps Markdown tables and code blocks in boxes
+   that use overflow auto, so a scrollbar shows only when the content is wider than the column; assets/scroll-a11y.js makes
+   the table boxes focusable. Long identifiers in prose break instead of widening the page. */
+.md-typeset :is(p, li, dd, dt, h1, h2, h3, h4, figcaption, .admonition-title) { overflow-wrap: break-word; }
+.md-typeset :is(p, li, dd) code { overflow-wrap: anywhere; }
+.md-typeset .md-typeset__scrollwrap { max-width: 100%; -webkit-overflow-scrolling: touch; }
+.md-typeset .md-typeset__scrollwrap:focus-visible { outline: 2px solid var(--md-accent-fg-color); outline-offset: 2px; }
+.md-typeset .admonition, .md-typeset details { max-width: 100%; overflow-x: auto; }
+.md-typeset pre { max-width: 100%; }
