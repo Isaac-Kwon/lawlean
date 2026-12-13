@@ -7,6 +7,13 @@
 Networks load vis-network from a CDN; --vis-js <file> inlines a local copy for offline use.
 Colour and shape both encode the corpus; line style encodes the relation.
 
+DEPRECATED (PV4, MP3): the viewer replaces this script. `ego` is the viewer's network page (#/ego/<uid>, reachable
+from every law and article page; radial or force layout drawn in-house, reading-burden circle from the PA1 table);
+`laws` is the viewer's law map (#/map) with the ranking in pa/network/top_laws.tsv. The script stays until the
+parity list in app/web/docs/ego-parity.md is closed, then it will be removed. `dashboard` is not replaced yet.
+
+[한국어] 지원 중단 예정: 뷰어의 법령 지도(#/map)와 관계망(#/ego/<uid>)이 `laws`와 `ego`를 대체한다.
+
 [한국어]
 7단계: 시각화 — 단독 실행 HTML 파일을 만든다 (브라우저로 열기).
 

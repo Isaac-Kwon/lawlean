@@ -130,6 +130,8 @@
     <StatsView {source} />
   {:else if router.route.view === "map"}
     {#await import("./views/MapView.svelte") then m}<m.default {source} />{/await}
+  {:else if router.route.view === "ego"}
+    {#await import("./views/EgoView.svelte") then m}<m.default {source} uid={router.route.uid} />{/await}
   {:else if router.route.view === "analysis"}
     <AnalysisView {source} arg={router.route.arg} />
   {:else}

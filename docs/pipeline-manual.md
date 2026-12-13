@@ -5,6 +5,7 @@ Every script under `scripts/`, in the order it is normally run. `OUT` is the dir
 ## Status and stage ids
 
 - **current**: part of the path being developed.
+- **deprecated**: replaced by something else (named in the row); still works until the replacement is complete.
 - **legacy**: still works, kept for reference, not developed.
 - **needs history**: requires git history of the corpus. The pinned corpora are shallow clones ([`corpus.lock.json`](../corpus.lock.json)), so these are deferred.
 - **tool**: run by hand when needed; not a pipeline stage.
@@ -37,7 +38,7 @@ The numbers **17** and **18** are each used twice: `17_batch_fetch` / `17_check`
 | 13 | `03f_unit_cycles.py` | outputs of 02 | `OUT/analysis/unit_cycles.json`, `unit_cycles.md`, `article_cycles.csv` | current | `03f_unit_cycles` |
 | 14 | `03g_implicit_terms.py` | outputs of 01, 02 | `OUT/implicit_terms.jsonl`, `implicit_terms_report.md` | current | `03g_implicit_terms` |
 | 15 | `06_conflicts.py collect` | outputs of 01, 02; 03d, 03e and LLM results if present | `OUT/conflicts/candidates.jsonl` | current | `06_conflicts` |
-| 16 | `07_visualize.py ego\|laws\|dashboard` | graph and analysis outputs | HTML file given by `--html` (`laws` also writes tables and charts next to it) | current | `07_visualize` |
+| 16 | `07_visualize.py ego\|laws\|dashboard` | graph and analysis outputs | HTML file given by `--html` (`laws` also writes tables and charts next to it) | **deprecated**: `ego` and `laws` are replaced by the viewer's network (`#/ego/<uid>`) and law map (`#/map`); see `app/web/docs/ego-parity.md` | `07_visualize` |
 
 `06_conflicts.py report` runs after a review of the candidates (`04_llm_batch.py --task conflict`, legacy path) and writes `conflicts/report.md`, `report.csv`, `conflicts.json`.
 

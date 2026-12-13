@@ -6,7 +6,7 @@
   import { articleOf, lawOf, unitLabel } from "@lawlean/data/uid";
   import Async from "../lib/Async.svelte";
   import { t } from "../lib/i18n.svelte";
-  import { lawHref, unitHref } from "../lib/router.svelte";
+  import { egoHref, lawHref, unitHref } from "../lib/router.svelte";
   import Tree from "../lib/Tree.svelte";
   import UnitText from "../lib/UnitText.svelte";
   import AnnotatedText from "../lib/AnnotatedText.svelte";
@@ -123,6 +123,7 @@
           <p class="toolbar small">
             {#if article.prev}<a href={unitHref(article.prev)}>← {t("Previous article")} {unitLabel(article.prev)}</a>{/if}
             {#if article.next}<a href={unitHref(article.next)}>{t("Next article")} {unitLabel(article.next)} →</a>{/if}
+            <a href={egoHref(top.uid)} data-testid="ego-link">{t("Network")}</a>
             <span class="id muted"><code>{uid}</code> <button onclick={() => navigator.clipboard.writeText(uid)}>{t("Copy ID")}</button></span>
           </p>
           <TextNotice status={article.textStatus} url={article.lawUrl} />

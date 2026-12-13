@@ -3,7 +3,7 @@
   import Async from "../lib/Async.svelte";
   import { t } from "../lib/i18n.svelte";
   import { unitLabel } from "@lawlean/data/uid";
-  import { lawHref, unitHref, wordHref } from "../lib/router.svelte";
+  import { egoHref, lawHref, unitHref, wordHref } from "../lib/router.svelte";
   import TextNotice from "../lib/TextNotice.svelte";
   import Tree from "../lib/Tree.svelte";
   import LawOrigins from "./LawOrigins.svelte";
@@ -29,6 +29,7 @@
         <section>
           <h1>{meta.title} <code class="muted small">{meta.law_uid}</code></h1>
           <TextNotice status={tree.textStatus} url={tree.lawUrl} />
+          <p class="toolbar small"><a href={egoHref(meta.law_uid)} data-testid="ego-link">{t("Network")}</a> <a href="#/map">{t("Law map")}</a></p>
           <dl>
             <div><dt>{t("Kind")}</dt><dd>{meta.kind}{meta.status ? ` · ${meta.status}` : ""}</dd></div>
             {#if meta.promulgated}<div><dt>{t("Promulgated")}</dt><dd>{meta.promulgated}</dd></div>{/if}
