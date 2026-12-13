@@ -58,8 +58,12 @@
         "rows": { "type": "integer", "minimum": 0 },
         "bytes": { "type": "integer", "minimum": 0 },
         "step": { "$ref": "#/$defs/id" },
-        "intermediate": { "type": "boolean" }
-      }
+        "intermediate": { "type": "boolean" },
+        "held": { "type": "boolean", "description": "held back: an exporter must not publish it and a viewer must not show it as a result" },
+        "held_reason": { "type": "string" },
+        "held_reason_ko": { "type": "string" }
+      },
+      "dependentRequired": { "held_reason": ["held"], "held_reason_ko": ["held"] }
     },
     "column": {
       "type": "object",
@@ -81,8 +85,12 @@
         "id": { "$ref": "#/$defs/id" },
         "title": { "type": "string", "minLength": 1 },
         "title_ko": { "type": "string" },
-        "labels": { "type": "array", "items": { "$ref": "#/$defs/id" } }
+        "labels": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "held": { "type": "boolean", "description": "held back: an exporter must not publish the view and a viewer must not show it as a result" },
+        "held_reason": { "type": "string" },
+        "held_reason_ko": { "type": "string" }
       },
+      "dependentRequired": { "held_reason": ["held"], "held_reason_ko": ["held"] },
       "oneOf": [
         {
           "properties": {

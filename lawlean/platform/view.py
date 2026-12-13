@@ -89,12 +89,26 @@ class View:
         return s
 
     def output(self, id: str, path: str, kind: str = "file", rows: int | None = None, bytes: int | None = None,
-               step: str | None = None, title: str = "", intermediate: bool = False) -> dict:
+               step: str | None = None, title: str = "", intermediate: bool = False, held: bool = False,
+               held_reason: str = "", held_reason_ko: str = "") -> dict:
+        """`held`: the data is held back (not to be published or shown as a result); see `hold`."""
         o = {"id": id, "path": path, "kind": kind, **({"rows": rows} if rows is not None else {}),
              **({"bytes": bytes} if bytes is not None else {}), **({"step": step} if step else {}),
              **({"title": title} if title else {}), **({"intermediate": True} if intermediate else {})}
         self.doc["outputs"].append(o)
+        if held or held_reason:
+            self.hold(id, held_reason, held_reason_ko)
         return o
+
+    def hold(self, id: str, reason: str = "", reason_ko: str = "") -> None:
+        """Mark an output or a view (by id) as held: `held: true` with an optional reason in English and Korean. An
+        exporter must not publish held data and a viewer must not show it as a result (docs/contracts/view.md §3)."""
+        for item in (*self.doc["outputs"], *self.doc["views"]):
+            if item["id"] == id:
+                item.update({"held": True, **({"held_reason": reason} if reason else {}),
+                             **({"held_reason_ko": reason_ko} if reason_ko else {})})
+                return
+        raise KeyError(f"no output or view {id!r} to hold")
 
     def _view(self, kind: str, id: str, title: str, labels: list[str] | None, title_ko: str, **body) -> dict:
         v = {"id": id, "kind": kind, "title": title, **({"title_ko": title_ko} if title_ko else {}),
@@ -110,16 +124,19 @@ class View:
                           **({"sort": sort} if sort else {}))
 
     def counts(self, id: str, title: str, items: dict, descriptions: dict | None = None, labels: list[str] | None = None,
-               title_ko: str = "") -> dict:
-        """`items` {name: number}; a nested {"in_force": n, "later": m} dict becomes a group of the same name."""
+               title_ko: str = "", titles_ko: dict | None = None) -> dict:
+        """`items` {name: number}; a nested {"in_force": n, "later": m} dict becomes a group of the same name.
+        `titles_ko` {name or "group.name": Korean title} gives an item its `title_ko`."""
         out = []
         for k, val in items.items():
             if isinstance(val, dict):
-                out += [{"key": f"{k}.{k2}", "title": f"{k} / {k2}", "value": v2, "group": k}
+                out += [{"key": f"{k}.{k2}", "title": f"{k} / {k2}", "value": v2, "group": k,
+                         **({"title_ko": titles_ko[f"{k}.{k2}"]} if f"{k}.{k2}" in (titles_ko or {}) else {})}
                         for k2, v2 in val.items() if isinstance(v2, (int, float)) and not isinstance(v2, bool)]
             elif isinstance(val, (int, float)) and not isinstance(val, bool):
                 d = (descriptions or {}).get(k)
-                out.append({"key": k, "title": k, "value": val, **({"description": d} if isinstance(d, str) and d else {})})
+                out.append({"key": k, "title": k, "value": val, **({"description": d} if isinstance(d, str) and d else {}),
+                            **({"title_ko": titles_ko[k]} if k in (titles_ko or {}) else {})})
         return self._view("counts", id, title, labels, title_ko, items=out)
 
     def chart(self, id: str, title: str, chart: str, series: list[dict] | None = None, source: str | None = None,
@@ -176,6 +193,12 @@ def load(run_dir: Path) -> dict | None:
     except (OSError, ValueError):
         return None
     return doc if isinstance(doc, dict) and not validate(doc) else None
+
+
+def held_ids(doc: dict) -> dict[str, list[str]]:
+    """Ids of the held outputs and views of a document: {"outputs": [...], "views": [...]}. An exporter skips the held
+    outputs (and the files they name) and a viewer does not show the held views as results."""
+    return {k: [x["id"] for x in doc.get(k, []) if x.get("held") is True] for k in ("outputs", "views")}
 
 
 def read_rows(directory: Path, output: dict, limit: int = 200, offset: int = 0) -> list[dict]:
@@ -236,6 +259,18 @@ def validate(doc) -> list[str]:
             for k in ("rows", "bytes"):
                 if k in d and (not isinstance(d[k], int) or isinstance(d[k], bool) or d[k] < 0):
                     bad.append(f"outputs[{i}].{k} must be a non-negative integer")
+    def held_fields(d, where: str) -> None:
+        if "held" in d and not isinstance(d["held"], bool):
+            bad.append(f"{where}.held must be a boolean")
+        for k in ("held_reason", "held_reason_ko"):
+            if k in d and not isinstance(d[k], str):
+                bad.append(f"{where}.{k} must be a string")
+            if k in d and d.get("held") is not True:
+                bad.append(f"{where}.{k} needs held: true")
+
+    for i, d in enumerate(doc["outputs"]):
+        if isinstance(d, dict):
+            held_fields(d, f"outputs[{i}]")
     for i, d in enumerate(doc["steps"]):
         if ident("steps", d, f"steps[{i}]"):
             need(d, "title", str, f"steps[{i}]")
@@ -252,6 +287,10 @@ def validate(doc) -> list[str]:
         if not ident("views", d, w):
             continue
         need(d, "title", str, w)
+        held_fields(d, w)
+        held_out = {o["id"] for o in doc["outputs"] if isinstance(o, dict) and o.get("held") is True and "id" in o}
+        if d.get("source") in held_out and d.get("held") is not True:
+            bad.append(f"{w} reads held output {d['source']!r} and must be held too")
         for lab in d.get("labels", []):
             if lab not in ids.get("labels", ()):
                 bad.append(f"{w}.labels names unknown label {lab!r}")

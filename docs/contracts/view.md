@@ -23,8 +23,8 @@ The file is a declared output (artifact `view`), so the daemon serves it with th
 {schema: "lawlean.view/v1", stage, run_id?, title, title_ko?, summary?,
  labels[{id, kind, text, text_ko?}],
  steps[{id, title, title_ko?, status: done|skipped|failed|pending, counts{name: number}?, note?, outputs[output id]?}],
- outputs[{id, path, kind: table|json|markdown|text|file|directory, title?, rows?, bytes?, step?, intermediate?}],
- views[{id, kind, title, title_ko?, labels[label id]?, ...by kind}]}
+ outputs[{id, path, kind: table|json|markdown|text|file|directory, title?, rows?, bytes?, step?, intermediate?, held?, held_reason?, held_reason_ko?}],
+ views[{id, kind, title, title_ko?, labels[label id]?, held?, held_reason?, held_reason_ko?, ...by kind}]}
 ```
 
 Ids match `^[a-z][a-z0-9_]*$` and are unique inside their list. `title_ko` and `text_ko` carry Korean text where the
@@ -57,6 +57,19 @@ Column types: `text`, `int`, `number`, `percent` (a fraction, 0.25 shows 25%), `
 two that link: `unit_id` (a unit id such as `L000001.A2.P1`, opens that unit in the reader) and `law_id` (a law id such as
 `L000001`). Statistics split by in-force status say so in the `counts` group names.
 
+## 3a. Held data
+
+An output or a view may carry `held: true`, with an optional `held_reason` and `held_reason_ko` (they need `held: true`).
+It means the data is held back: an exporter must not publish the output (nor the files it names) and a viewer must not
+show the view as a result. A client may show that the data exists and why it is held, not its content. This is
+a field of its own, not a label, so it can be enforced. A view whose `source` output is held must be held too (the
+validator checks it), so a held table cannot leak through an unheld view. Both fields are optional: a document without
+them is valid and nothing in it is held. `view.held_ids(doc)` lists the held output and view ids; `View.hold(id, reason,
+reason_ko)` or `output(..., held=True)` sets them. Examples: figures that wait for an owner decision
+(`provisional` label as well).
+
+Counts items may carry `title_ko`, the Korean name shown beside the English `title`.
+
 ## 4. Writing it
 
 ```python
@@ -79,6 +92,6 @@ Within v1 changes are additive.
 
 ## 6. Who emits it
 
-Stages that emit it: survey (every subcommand), reader (impact, bundle, obligations) and the law map. Other lanes
+Stages that emit it: survey (every subcommand; steps from the progress phases, ko/en column labels from `lawlean/survey/viewspec.py`; PA5 marks its provisional tables, counts and text with the label `held`, "held, waits on review", kind `provisional`, and copies no preview rows of them), reader (impact, bundle, obligations) and the law map. Other lanes
 adopt it with the call above and add the file to their declared outputs (`Out("view", optional=True)`; tool stages need
 nothing, `tool/` is already an output).

@@ -225,7 +225,7 @@ def index_page(doc: dict, lang: str) -> str:
 
 def explorer_page(doc: dict, lang: str) -> str:
     t = TEXT[lang]
-    return (f"---\nhide:\n  - navigation\n  - toc\n---\n\n# {t['explorer_title']}\n\n{t['explorer_lead']}\n\n"
+    return (f"---\nhide:\n  - toc\n---\n\n# {t['explorer_title']}\n\n{t['explorer_lead']}\n\n"
             f"{{{{ cli-explorer }}}}\n\n<noscript>{t['jsfail']}</noscript>\n")
 
 

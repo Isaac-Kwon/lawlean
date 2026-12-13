@@ -209,6 +209,49 @@ def create_app(manager: Manager, port: int, origins: list[str], health: dict, sh
         shutdown()
         return Response(status_code=202)
 
+    # ---------- command schema and choices (the GUI run forms) ----------
+
+    @api.get("/v1/cli/schema")
+    def get_cli_schema():
+        """The lawlean.cli-schema/v1 document of `lawlean-cli schema --json`: groups, providers, commands, options and
+        environment variables. It holds no live values; a secret variable is described, never read."""
+        from lawlean.cli import schema as cli_schema
+        return cli_schema.document()
+
+    @api.get("/v1/cli/choices")
+    def get_cli_choices(request: Request, provider: str | None = None, group: str | None = None,
+                        command: str | None = None, option: str | None = None, filter: str | None = None,
+                        limit: int = 200):
+        """The values `lawlean-cli choices` prints. Name a choice `provider` (with its own arguments as further query
+        parameters, e.g. `artifact=laws`), or the option it is for: `group`, `command` and `option`. `filter` keeps
+        values and labels that contain the text; `limit` is 1..1000. Values are names and workspace-relative
+        paths, read from local state; the API of an outside service is never called."""
+        from lawlean.cli import groups as cli_groups, providers as cli_providers
+        if not 1 <= limit <= 1000:
+            raise ApiError("bad_request", "limit must be 1..1000")
+        extra = {k: v for k, v in request.query_params.items()
+                 if k not in ("provider", "group", "command", "option", "filter", "limit")}
+        if any(not re.fullmatch(r"[a-z_]{1,40}", k) or len(v) > 200 for k, v in extra.items()):
+            raise ApiError("bad_request", "provider arguments are lower-case names with values of at most 200 characters")
+        try:
+            if provider:
+                if provider not in cli_providers.PROVIDERS:
+                    raise ApiError("not_found", f"no choice provider {provider!r}", 404)
+                items = cli_providers.choices(cfg, provider, **extra)
+                res = {"provider": provider, "where": cli_providers.PROVIDERS[provider].where, "free_text": None,
+                       "free_text_kind": None}
+            elif group and command and option:
+                res = cli_groups.resolve_choices(cfg, group, command, option, extra)
+                items = res.pop("items")
+            else:
+                raise ApiError("bad_request", "give provider, or group, command and option")
+        except KeyError as e:
+            raise ApiError("not_found", str(e.args[0]), 404) from None
+        if filter:
+            f = filter.lower()
+            items = [i for i in items if f in i["value"].lower() or f in i["label"].lower()]
+        return {**res, "items": items[:limit], "total": len(items)}
+
     # ---------- stages, runs ----------
 
     @api.get("/v1/stages")

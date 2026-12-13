@@ -40,6 +40,45 @@ paths:
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Resources" } } } }
         4XX: { $ref: "#/components/responses/Error" }
+  /v1/cli/schema:
+    get:
+      operationId: getCliSchema
+      tags: [meta]
+      summary: The lawlean.cli-schema/v1 document (groups, providers, commands, options, environment variables); no live values
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, required: [schema, groups, providers, commands, env], properties: { schema: { const: lawlean.cli-schema/v1 } } } } } }
+        4XX: { $ref: "#/components/responses/Error" }
+  /v1/cli/choices:
+    get:
+      operationId: getCliChoices
+      tags: [meta]
+      summary: The values `lawlean-cli choices` prints for a choice provider, or for the option a command takes
+      parameters:
+        - { name: provider, in: query, schema: { type: string }, description: "a provider of the schema document; further query parameters are its arguments (for example artifact=laws)" }
+        - { name: group, in: query, schema: { type: string }, description: "with command and option, instead of provider" }
+        - { name: command, in: query, schema: { type: string } }
+        - { name: option, in: query, schema: { type: string } }
+        - { name: filter, in: query, schema: { type: string }, description: "keep values and labels that contain the text" }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 200 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total]
+                properties:
+                  provider: { type: [string, "null"] }
+                  option: { type: string }
+                  where: { type: string }
+                  free_text: { type: [boolean, string, "null"] }
+                  free_text_kind: { type: [string, "null"] }
+                  total: { type: integer, description: "matches before the limit" }
+                  items:
+                    type: array
+                    items: { type: object, required: [value, label], properties: { value: { type: string }, label: { type: string } } }
+        4XX: { $ref: "#/components/responses/Error" }
   /v1/shutdown:
     post:
       operationId: shutdown
