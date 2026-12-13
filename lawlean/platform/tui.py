@@ -1,7 +1,7 @@
 """Live terminal dashboard for the LLM scripts (13, 04, 14): overall progress bar, ETA, accept rate, one row per
 endpoint (state, in flight, done, ok/fail, req/min, tok/s, daily use, last error) and a log pane that takes
 everything the script prints (pool cooldowns, Ctrl-C notices, warnings) instead of letting it scroll.
-No dependencies (plain ANSI, alternate screen). Off when stderr is not a terminal, with -q, --no-tui or
+Drawn with lawlean/platform/dashkit.py (standard library). Off when stderr is not a terminal, with -q, --no-tui or
 LAWLEAN_TUI=0; then the scripts print their usual progress lines. Ctrl-C keeps its meaning (lawlean/platform/interrupt.py).
 LLM 스크립트 실시간 화면: 전체 진행 막대, 엔드포인트별 상태, 로그 창. 터미널이 아니면 기존 줄 출력.
 
@@ -14,76 +14,21 @@ from __future__ import annotations
 import atexit
 import collections
 import os
-import re
-import shutil
 import sys
 import threading
 import time
-import unicodedata
 from typing import Any
 
 from lawlean.llm import runlog
+from lawlean.platform import dashkit
 
-_ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 ENABLED = os.environ.get("LAWLEAN_TUI", "1") != "0"
-
-
-def _w(ch: str) -> int:
-    return 2 if unicodedata.east_asian_width(ch) in ("W", "F") else 1
-
-
-def fit(s: str, width: int) -> str:
-    """Cut or pad to `width` terminal columns (Korean counts double)."""
-    out, n = [], 0
-    for ch in s:
-        k = _w(ch)
-        if n + k > width:
-            break
-        out.append(ch)
-        n += k
-    return "".join(out) + " " * (width - n)
+PHASES = {"prep": "준비", "lex": "어휘 잠금", "req": "요청", "judge": "검사", "idle": "대기", "-": "-"}
 
 
 def _hms(sec: float) -> str:
     sec = int(max(0, sec))
     return f"{sec // 3600}:{sec % 3600 // 60:02d}:{sec % 60:02d}"
-
-
-class _Capture:
-    """Replaces sys.stdout/sys.stderr while the dashboard runs: lines go to the log pane and, when the stream
-    is log.tee_to's tee, to its log file (not to the screen)."""
-
-    def __init__(self, under, dash: "Dash") -> None:
-        self._u, self._d, self._line = under, dash, ""
-
-    def write(self, text: str) -> int:
-        for ch in _ANSI.sub("", text):
-            if ch == "\r":
-                self._line = ""
-            elif ch == "\n":
-                self._emit()
-            else:
-                self._line += ch
-        return len(text)
-
-    def _emit(self) -> None:
-        line, self._line = self._line.rstrip(), ""
-        if not line:
-            return
-        self._d.log(line)
-        fh = getattr(self._u, "_fh", None)
-        if fh is not None and not fh.closed:
-            fh.write(line + "\n")
-            fh.flush()
-
-    def flush(self) -> None:
-        pass
-
-    def isatty(self) -> bool:
-        return False            # keeps other progress bars from drawing over the screen
-
-    def __getattr__(self, name):
-        return getattr(self._u, name)
 
 
 class Null:
@@ -114,9 +59,9 @@ class Dash:
         self._stop = threading.Event()
         self.term = sys.__stderr__
         self.out, self.err = sys.stdout, sys.stderr
-        sys.stdout, sys.stderr = _Capture(self.out, self), _Capture(self.err, self)
-        self.term.write("\x1b[?1049h\x1b[?25l")      # alternate screen, hide cursor
-        self.term.flush()
+        sys.stdout, sys.stderr = dashkit.Capture(self.out, self.log), dashkit.Capture(self.err, self.log)
+        self.screen = dashkit.Dashboard(console=dashkit.Console(self.term))
+        self.screen.enter()
         self.th = threading.Thread(target=self._loop, daemon=True)
         self.th.start()
         atexit.register(self.stop)
@@ -149,8 +94,7 @@ class Dash:
 
     def _restore(self) -> None:
         try:
-            self.term.write("\x1b[?25h\x1b[?1049l")
-            self.term.flush()
+            self.screen.leave()
         except Exception:  # noqa: BLE001
             pass
 
@@ -175,6 +119,13 @@ class Dash:
                 self.log(f"[tui] {e!r}")
 
     def _head_lines(self, width: int) -> list[str]:
+        """Title, current step and bar as text: printed once more after the screen is gone."""
+        h1, now, frac, txt = self._status()
+        barw = max(10, min(50, width - 10))
+        fill = int(frac * barw)
+        return [h1, "\x1b[1;36m" + now + "\x1b[0m", "[" + "█" * fill + "░" * (barw - fill) + "]" + txt]
+
+    def _status(self) -> tuple[str, str, float, str]:
         el = time.time() - self.t0
         with self.lock:
             done, total, ok, fail, note = self.done, self.total, self.ok, self.fail, self.note
@@ -191,10 +142,7 @@ class Dash:
         ex = getattr(self, "extra", None)
         if ex:
             h1 += f"  ·  {ex()}"
-        barw = max(10, min(50, width - 10))
-        fill = int(frac * barw)
-        now = "\x1b[1;36m▶ 지금: " + (note or "작업 중") + f"  (이 단계 {_hms(pel)})\x1b[0m"
-        return [h1, now, "[" + "█" * fill + "░" * (barw - fill) + "]" + txt]
+        return h1, f"▶ 지금: {note or '작업 중'}  (이 단계 {_hms(pel)})", frac, txt
 
     def _rows(self) -> list[dict]:
         snap = self.client.snapshot() if hasattr(self.client, "snapshot") else [{
@@ -221,40 +169,45 @@ class Dash:
         return snap
 
     def _draw(self) -> None:
-        cols, lines = shutil.get_terminal_size((120, 40))
-        out = [fit(x, cols) for x in self._head_lines(cols)]
-        out.append(fit("", cols))
-        r = lambda t, n: " " * (n - sum(_w(c) for c in t)) + t   # noqa: E731  right-align by columns
-        hdr = (fit("엔드포인트", 12) + fit("상태", 16) + fit("모델", 26) + r("진행", 5) + r("성공", 7) + r("실패", 6)
-               + r("분당", 6) + r("tok/s", 7) + "  " + fit("일일", 12) + "마지막 오류")
-        out.append("\x1b[1m" + fit(hdr, cols) + "\x1b[0m")
+        self.screen.draw(self._screen_lines(self.screen.size(), self.screen.theme()))
+
+    def _screen_lines(self, size: tuple[int, int], th: dashkit.Theme) -> list[str]:
+        C, L, S = dashkit.Col, dashkit.Line, dashkit.Section
+        width = size[0] - 5
+        h1, now, _, txt = self._status()
+        with self.lock:
+            done, total = self.done, self.total
+        head = [L((now, "accb")), dashkit.progress_line(done, total, width, th, txt.strip())]
+        rows, roles = [], []
         for s in self._rows():
             infl = "-" if s.get("inflight") is None else str(s["inflight"])
-            row = (fit(s["name"], 12) + fit(s["state"], 16) + fit(str(s["model"]), 26) + f"{infl:>5}{s['ok']:>7}{s['fail']:>6}"
-                   f"{s['rpm']:>6}{s['tps']:>7.1f}  " + fit(str(s.get("daily", "-")), 12) + (s.get("last_error") or ""))
-            color = "\x1b[32m" if s["state"].startswith("작동") else "\x1b[33m" if s["state"].startswith(("쿨다운", "대기")) else "\x1b[31m"
-            out.append(color + fit(row, cols) + "\x1b[0m")
+            rows.append({"name": s["name"], "state": s["state"], "model": str(s["model"]), "infl": infl,
+                         "ok": str(s["ok"]), "fail": str(s["fail"]), "rpm": str(s["rpm"]), "tps": f"{s['tps']:.1f}",
+                         "daily": str(s.get("daily", "-")), "err": s.get("last_error") or ""})
+            roles.append("ok" if s["state"].startswith("작동") else
+                         "warn" if s["state"].startswith(("쿨다운", "대기")) else "bad")
+        cols = [C("name", "엔드포인트", "l"), C("state", "상태", "l"), C("model", "모델", "l", 3, (8, 26)),
+                C("infl", "진행", prio=2), C("ok", "성공"), C("fail", "실패"), C("rpm", "분당", prio=4),
+                C("tps", "tok/s", prio=5), C("daily", "일일", "l", 6), C("err", "마지막 오류", "l", 1, (6, 80))]
+        tables = [dashkit.table_section("엔드포인트", cols, rows, th, width, roles)] if rows else []
         wk = getattr(self, "workers", None)
         if wk:
-            names = {"prep": "준비", "lex": "어휘 잠금", "req": "요청", "judge": "검사", "idle": "대기", "-": "-"}
-            out.append(fit("", cols))
-            out.append("\x1b[1m" + fit(fit("작업자", 14) + fit("단계", 10) + fit("경과", 9) + fit("조문", 22) + fit("시도", 5) + "정보", cols) + "\x1b[0m")
             ws = list(wk())     # busy workers first, the most recently started on top; idle ones at the bottom
             ws.sort(key=lambda w: (w.get("phase") in ("idle", "-", None), w.get("sec", 0)))
+            rows, roles = [], []
             for w in ws:
-                sec = w.get("sec", 0)
-                row = (fit(w["name"].replace("ThreadPoolExecutor-", "w"), 14) + fit(names.get(w.get("phase"), w.get("phase", "")), 10)
-                       + fit(_hms(sec), 9) + fit(str(w.get("key", "")), 22) + fit(str((w.get("attempt") or 0) + 1), 5) + str(w.get("info", "")))
-                color = "\x1b[31m" if sec > 900 and w.get("phase") != "idle" else "\x1b[33m" if sec > 300 and w.get("phase") != "idle" else ""
-                out.append(color + fit(row, cols) + ("\x1b[0m" if color else ""))
-        out.append(fit("── 로그 " + "─" * cols, cols))
-        room = max(3, lines - len(out) - 1)
+                sec, busy = w.get("sec", 0), w.get("phase") != "idle"
+                rows.append({"name": w["name"].replace("ThreadPoolExecutor-", "w"),
+                             "phase": PHASES.get(w.get("phase"), w.get("phase") or ""), "sec": _hms(sec),
+                             "key": str(w.get("key", "")), "try": str((w.get("attempt") or 0) + 1),
+                             "info": str(w.get("info", ""))})
+                roles.append("bad" if sec > 900 and busy else "warn" if sec > 300 and busy else "")
+            cols = [C("name", "작업자", "l"), C("phase", "단계", "l"), C("sec", "경과"), C("key", "조문", "l", 0, (6, 22)),
+                    C("try", "시도", prio=2), C("info", "정보", "l", 1, (4, 80))]
+            tables.append(dashkit.table_section("작업자", cols, rows, th, width, roles))
         with self.lock:
-            tail = list(self.logs)[-room:]
-        out += [fit(x, cols) for x in tail]
-        out += [" " * cols] * max(0, lines - 1 - len(out))
-        self.term.write("\x1b[H" + "\n".join(out[:lines - 1]) + "\x1b[J")
-        self.term.flush()
+            log = list(self.logs)
+        return dashkit.batch_screen(size, th, L((h1, "title")), head, tables, log)
 
 
 def start(title: str, total: int, client: Any, intr: Any = None, sub: str = "", unit: str = "조문"):

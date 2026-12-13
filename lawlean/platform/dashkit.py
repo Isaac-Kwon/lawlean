@@ -1,8 +1,8 @@
 """Building blocks for full-screen terminal dashboards of long-running scripts. Standard library only.
 
 Nothing here knows a particular script: a script makes a snapshot of its state, draws it with these pieces and maps
-its own keys. Used by scripts/collect_lawgo_all.py (scripts/lawgo_dashboard.py); meant to be shared by the other
-script dashboards later.
+its own keys. Every full-screen script view uses it: scripts/collect_lawgo_all.py (scripts/lawgo_dashboard.py),
+lawlean/platform/tui.py (13, 14, 04), lawlean/verify/dash.py (verify_refs, extract_rules), scripts/split_export.py.
 
   text width    cw dw cut cut_left pad rpad clean       Korean and other wide characters count two columns
   numbers       num knum size dur age clock per_s pct_of
@@ -11,6 +11,7 @@ script dashboards later.
   layout        allocate (rows per section by a priority ladder) Section Frame (boxes, titled rules, side-by-side)
   terminal      Console (alternate screen, diff drawing, keys) Dashboard (selection, help, toast, confirm) use_tui
   plain mode    Ticker (a status line every n seconds when there is no terminal)
+  batch view    batch_screen (title, status lines, progress bar, tables, log) progress_line Capture
   disk          DiskScan (bytes and files of a directory, counted in the background) disk_free
 
 Glyph sets: `unicode` (Windows Terminal, VS Code and most terminals), `basic` (block and box characters of the
@@ -570,7 +571,11 @@ class Console:
             try:
                 import ctypes
                 k32 = ctypes.windll.kernel32
-                h = k32.GetStdHandle(-11)
+                try:
+                    err = self.out.fileno() == 2
+                except (OSError, ValueError, AttributeError):
+                    err = False
+                h = k32.GetStdHandle(-12 if err else -11)
                 mode = ctypes.c_uint32()
                 if k32.GetConsoleMode(h, ctypes.byref(mode)):
                     self._mode = (h, mode.value)
@@ -729,6 +734,97 @@ class Ticker:
             self.last = now
             return True
         return False
+
+
+# ── batch view ───────────────────────────────────────────────────────────────────────────────────────
+
+def progress_line(done: int, total: int, width: int, th: Theme, text: str = "", barw: int = 0) -> Line:
+    """A progress bar followed by `text` (counts, rate, ETA); the bar gets what the text leaves, 10 to 50."""
+    barw = barw or max(10, min(50, width - dw(text) - 1))
+    frac = done / total if total else 0.0
+    ln = Line().extend(bar(frac, barw, th))
+    if text:
+        ln.add(" " + text)
+    return ln
+
+
+def table_section(title: str, cols: list[Col], rows: list[dict], th: Theme, width: int,
+                  roles: list[str] | None = None) -> Section:
+    """A headed table as a section; `roles` colours whole rows."""
+    keep = layout_cols(cols, rows, width)
+    roles = roles or [""] * len(rows)
+    lines = [head_line(keep, th)] + [table_line(keep, r, th, role) for r, role in zip(rows, roles)]
+    return Section(Line((title, "title")), lines)
+
+
+def batch_screen(size: tuple[int, int], th: Theme, title: Line, head: list[Line], tables: list[Section] = (),
+                 log: list[str] = (), rtitle: Line | None = None, keys: list[tuple[str, str]] = ()) -> list[str]:
+    """The view of a batch run for a terminal of (columns, rows): status lines, tables (cut to "n more" when
+    the window is short), the newest log lines in the rest, and a key line."""
+    cols, rows = size
+    W, H = max(20, cols - 1), max(6, rows - (1 if keys else 0))
+    f = Frame(W, th)
+    f.top(title, rtitle)
+    for ln in head:
+        f.line(ln)
+    log_min = (4 if H >= 14 else 2) if log else 0      # a short window keeps room for the tables
+    for sec in tables:
+        room = H - len(f) - 2 - log_min          # the section's rule and the bottom border
+        if room < 1:
+            break
+        lines = sec.lines
+        if len(lines) > room:
+            lines = lines[:room - 1] + [Line((f"{len(lines) - room + 1} more", "dim"))]
+        f.section(Section(sec.title, lines, sec.rtitle))
+    room = H - len(f) - 2
+    if log and room > 0:
+        f.section(Section(Line(("log", "title")), [Line(x) for x in list(log)[-room:]]))
+    del f.out[H - 1:]
+    f.fill(H - 1)
+    f.bottom()
+    if keys:
+        f.raw(keys_line(list(keys), th, W, keep=("q",)))
+    return f.out
+
+
+_ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
+
+
+class Capture:
+    """Stands in for sys.stdout or sys.stderr while a screen is up: finished lines go to `sink` instead of the
+    screen and, when the stream under it keeps a log file (log.tee_to), into that file."""
+
+    def __init__(self, under, sink) -> None:
+        self._u, self._sink, self._line = under, sink, ""
+
+    def write(self, text: str) -> int:
+        for ch in _ANSI.sub("", text):
+            if ch == "\r":
+                self._line = ""
+            elif ch == "\n":
+                self._emit()
+            else:
+                self._line += ch
+        return len(text)
+
+    def _emit(self) -> None:
+        line, self._line = self._line.rstrip(), ""
+        if not line:
+            return
+        self._sink(line)
+        fh = getattr(self._u, "_fh", None)
+        if fh is not None and not fh.closed:
+            fh.write(line + "\n")
+            fh.flush()
+
+    def flush(self) -> None:
+        pass
+
+    def isatty(self) -> bool:
+        return False            # keeps other progress bars from drawing over the screen
+
+    def __getattr__(self, name):
+        return getattr(self._u, name)
 
 
 # ── disk ─────────────────────────────────────────────────────────────────────────────────────────────
