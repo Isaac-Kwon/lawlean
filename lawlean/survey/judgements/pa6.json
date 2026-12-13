@@ -2,127 +2,127 @@
  "made_by": "lane PA",
  "model": "sonnet",
  "date": "2026-12-13",
- "scheme": "candidate / benign",
+ "scheme": "candidate / benign; first 10 deviant rows re-judged after the punctuation and citation-range normalisation: 7 candidate, 3 benign",
  "rows": {
-  "deviant|L000122.A46.P6": {
+  "deviant|L000110.A10": {
    "verdict": "benign",
-   "reason": "difference only in punctuation, spacing, particle or citation range; same content"
+   "reason": "difference only in a particle, verb ending, near-synonym or the form of a cross-reference; same content"
   },
-  "deviant|L000161.A13.P9": {
+  "deviant|L000156.A17_2.P1.I2": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
+  },
+  "deviant|L000237.A66.P1": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
+  },
+  "deviant|L000479.A36_2.P4": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
+  },
+  "deviant|L000985.A11_3.P3": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
+  },
+  "deviant|L001327.A34.P1": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
+  },
+  "deviant|L001509.A24.P4": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
+  },
+  "deviant|L001818.A66.P2": {
    "verdict": "benign",
-   "reason": "difference only in punctuation, spacing, particle or citation range; same content"
+   "reason": "difference only in a particle, verb ending, near-synonym or the form of a cross-reference; same content"
   },
-  "deviant|L000202.A56": {
+  "deviant|L001870.A36.P1.I1": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
+  },
+  "deviant|L001980.A51.P2": {
    "verdict": "benign",
-   "reason": "difference only in punctuation, spacing, particle or citation range; same content"
+   "reason": "difference only in a particle, verb ending, near-synonym or the form of a cross-reference; same content"
   },
-  "deviant|L000412.A98.I2": {
-   "verdict": "candidate",
-   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
-  },
-  "deviant|L000820.A20.P4": {
+  "deviant|L002115.A34.P10": {
    "verdict": "benign",
-   "reason": "difference only in punctuation, spacing, particle or citation range; same content"
+   "reason": "difference only in a particle, verb ending, near-synonym or the form of a cross-reference; same content"
   },
-  "deviant|L000959.A79.P3": {
-   "verdict": "candidate",
-   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
-  },
-  "deviant|L001337.A12.P3": {
-   "verdict": "candidate",
-   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
-  },
-  "deviant|L001748.A48.P9": {
+  "deviant|L004766.A36_5.P2": {
    "verdict": "benign",
-   "reason": "difference only in punctuation, spacing, particle or citation range; same content"
+   "reason": "difference only in a particle, verb ending, near-synonym or the form of a cross-reference; same content"
   },
-  "deviant|L001809.A105.P2": {
+  "deviant|L004771.A7_2.P7": {
    "verdict": "candidate",
    "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
   },
-  "deviant|L001837.A21.P2": {
+  "deviant|L007669.A40.P3": {
    "verdict": "benign",
-   "reason": "difference only in punctuation, spacing, particle or citation range; same content"
+   "reason": "difference only in a particle, verb ending, near-synonym or the form of a cross-reference; same content"
   },
-  "deviant|L001963.A15.P4": {
+  "deviant|L008689.A4_3.P1.I1": {
    "verdict": "benign",
-   "reason": "difference only in punctuation, spacing, particle or citation range; same content"
+   "reason": "difference only in a particle, verb ending, near-synonym or the form of a cross-reference; same content"
   },
-  "deviant|L004482.A44_2.P2": {
+  "deviant|L009136.A29.P1": {
    "verdict": "candidate",
    "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
   },
-  "deviant|L004552.A33_3.P1.I1.S1": {
+  "deviant|L009580.A12_3.P2": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
+  },
+  "deviant|L009848.A40.P6": {
    "verdict": "benign",
-   "reason": "difference only in punctuation, spacing, particle or citation range; same content"
+   "reason": "difference only in a particle, verb ending, near-synonym or the form of a cross-reference; same content"
   },
-  "deviant|L007370.A4.P2": {
+  "deviant|L009916.A7_7.P13": {
    "verdict": "candidate",
    "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
   },
-  "deviant|L008408.A10_2.P1.I4": {
+  "deviant|L009943.A10.P4": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
+  },
+  "deviant|L011532.A87.P3": {
    "verdict": "benign",
-   "reason": "difference only in punctuation, spacing, particle or citation range; same content"
+   "reason": "difference only in a particle, verb ending, near-synonym or the form of a cross-reference; same content"
   },
-  "deviant|L008567.A84.P2": {
+  "deviant|L011621.A16.P1.I3": {
    "verdict": "candidate",
    "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
   },
-  "deviant|L009522.A23_2.P1.I1": {
+  "deviant|L012197.A8.P5": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
+  },
+  "deviant|L012307.A4.P2": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
+  },
+  "deviant|L012805.A8.P4": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
+  },
+  "deviant|L013643.A29.P3": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
+  },
+  "deviant|L013643.A32": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
+  },
+  "deviant|L013663.A19.P1.I19": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
+  },
+  "deviant|L014032.A23.P1": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
+  },
+  "deviant|L014937.A69.P2": {
    "verdict": "benign",
-   "reason": "difference only in punctuation, spacing, particle or citation range; same content"
-  },
-  "deviant|L009823.A10.P3": {
-   "verdict": "candidate",
-   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
-  },
-  "deviant|L009878.A51": {
-   "verdict": "candidate",
-   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
-  },
-  "deviant|L009916.A7_6.I1": {
-   "verdict": "benign",
-   "reason": "difference only in punctuation, spacing, particle or citation range; same content"
-  },
-  "deviant|L011475.A10_2.P10": {
-   "verdict": "candidate",
-   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
-  },
-  "deviant|L011522.A16.P1.I13": {
-   "verdict": "candidate",
-   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
-  },
-  "deviant|L012071.A10.P4": {
-   "verdict": "candidate",
-   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
-  },
-  "deviant|L012226.A34_2.P4": {
-   "verdict": "candidate",
-   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
-  },
-  "deviant|L012591.A12.P4": {
-   "verdict": "candidate",
-   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
-  },
-  "deviant|L013478.A53": {
-   "verdict": "benign",
-   "reason": "difference only in punctuation, spacing, particle or citation range; same content"
-  },
-  "deviant|L013478.A54.P5": {
-   "verdict": "benign",
-   "reason": "difference only in punctuation, spacing, particle or citation range; same content"
-  },
-  "deviant|L013480.A55.P5": {
-   "verdict": "benign",
-   "reason": "difference only in punctuation, spacing, particle or citation range; same content"
-  },
-  "deviant|L014003.A3_9.P6": {
-   "verdict": "candidate",
-   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
-  },
-  "deviant|L014976.A10.P2": {
-   "verdict": "candidate",
-   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
+   "reason": "difference only in a particle, verb ending, near-synonym or the form of a cross-reference; same content"
   },
   "yangbeol_deviant|L200293.A23": {
    "verdict": "candidate",

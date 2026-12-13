@@ -1,7 +1,7 @@
 """PA6: boilerplate clusters (word shingles + seeded MinHash) and their deviants; 양벌규정 without the due-care proviso.
 
 Units: leaf units (no child units) whose normalized text has at least MIN_CHARS characters. Normalization: citation wording and
-「law names」 become § (style.scrub), digits become 0, names of bodies and offices (…위원회, …장관, …청장 ...) become <기관>, runs of white space collapse. Identical normalized texts are one *form*.
+「law names」 become § (style.scrub), digits become 0, names of bodies and offices (…위원회, …장관, …청장 ...) become <기관>, citation ranges (제N조부터 제M조까지, 제N조ㆍ제M조, 제N조 내지 제M조) become one §, middle dots, commas, quotes and brackets become spaces, runs of white space collapse. The raw unit text is kept in the output (`raw_text`, `raw_majority`); a difference that is only spacing inside a span is not a deviation. Identical normalized texts are one *form*.
 Shingles are SHINGLE=3 consecutive tokens; MinHash has PERMS=64 seeded universal hashes over crc32 of the shingle (no Python hash(),
 so a run is deterministic). Forms whose signatures agree in BANDS=16 bands of ROWS=4 are candidate pairs; a pair is joined when
 the signature agreement (an estimate of the Jaccard similarity of the shingle sets) is at least JOIN. Joined forms are one cluster
@@ -44,14 +44,22 @@ RE_DIGIT = re.compile(r"\d+")
 RE_SPACE = re.compile(r"\s+")
 RE_ORG = re.compile(r"[가-힣ㆍ]*(?:위원회|위원장|협의회|심의회|조정회|장관|청장|처장|교육감|도지사|구청장|군수|시장|공단|공사|센터)")
 SLOT_MIN = 3
+RE_RANGE = re.compile(r"§\s*(?:부터|내지|ㆍ|·|,|및|또는|와|과|이나|나)?\s*§(?:\s*까지)?|§\s*까지")   # 제N조부터 제M조까지 / 제N조ㆍ제M조 / 제N조 내지 제M조
+RE_PUNCT = re.compile(r"[ㆍ·,;:\"'“”‘’「」『』()\[\]]")
 RE_YB = re.compile(r"행위자(?:를|도)?\s*(?:처)?벌하는\s*(?:것\s*)?외에")
 RE_FINE = re.compile(r"벌금|과료|과태료")
 RE_EXEMPT = re.compile(r"(?:(?P<adj>[가-힣]+)\s+)?주의와\s*감독을")
 
 
 def normalize(text: str) -> str:
-    """Law names and article numbers (§), numbers and amounts (0), and names of bodies and offices (<기관>) become placeholders."""
-    return RE_SPACE.sub(" ", RE_ORG.sub("<기관>", RE_DIGIT.sub("0", scrub(text)))).strip()
+    """Law names and article numbers (§), numbers and amounts (0), and names of bodies and offices (<기관>) become placeholders;
+    citation ranges (부터/까지, 내지, ㆍ, 및 between two §) become one §; middle dots, commas, quotes and brackets become spaces."""
+    t = RE_ORG.sub("<기관>", RE_DIGIT.sub("0", scrub(text)))
+    prev = None
+    while prev != t:                      # a list of three citations needs two passes
+        prev, t = t, RE_RANGE.sub("§", t)
+    t = re.sub(r"§의\s*규정", "§", t)
+    return RE_SPACE.sub(" ", RE_PUNCT.sub(" ", t)).strip()
 
 
 def slot_spans(major: list[str], others: list[list[str]]) -> set[tuple[int, int]]:
@@ -68,7 +76,7 @@ def real_diff(major: list[str], form: list[str], slots: set[tuple[int, int]]) ->
     """Differences of `form` from the majority outside the fill-in slots, as 'majority tokens -> form tokens'."""
     out = []
     for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, major, form, autojunk=False).get_opcodes():
-        if tag != "equal" and (i1, i2) not in slots:
+        if tag != "equal" and (i1, i2) not in slots and "".join(major[i1:i2]) != "".join(form[j1:j2]):   # spacing only: not a difference
             out.append(f"{' '.join(major[i1:i2])} -> {' '.join(form[j1:j2])}")
     return out
 
@@ -163,6 +171,7 @@ def run(ctx: Ctx, life) -> dict:
     form_of: dict[str, int] = {}
     forms: list[str] = []
     members: list[list[str]] = []
+    raw: list[str] = []
     art_text: dict[str, list[str]] = defaultdict(list)
     n = 0
     cur, buf, flag = None, [], False
@@ -189,6 +198,7 @@ def run(ctx: Ctx, life) -> dict:
         if i is None:
             i = form_of[norm] = len(forms)
             forms.append(norm)
+            raw.append(t[:300])
             members.append([])
         members[i].append(u["uid"])
     if buf and flag:
@@ -233,11 +243,12 @@ def run(ctx: Ctx, life) -> dict:
                 lw = laws[law_of(uid)]
                 devs.append({"key": uid, "cluster": cl, "uid": uid, "law": lw["uid"], "title": lw["title"], "ministry": lw["ministry"],
                              "force": lw["force"], "similarity": round(similarity(sigs[f], sigs[major]), 3),
-                             "form_laws": len(by_law[f]), "diff": " | ".join(diff)[:300], "text": forms[f][:300], "majority_form": forms[major][:300]})
+                             "form_laws": len(by_law[f]), "diff": " | ".join(diff)[:300], "text": forms[f][:300], "majority_form": forms[major][:300],
+                             "raw_text": raw[f], "raw_majority": raw[major]})
         clusters[-1]["slots"] = len(slots)
         clusters[-1]["fill_in_only_units"] = fill_only
     common.write_tsv(life.out("clusters.tsv"), ["cluster", "n_forms", "n_units", "n_laws", "majority_laws", "majority_share", "majority_form", "slots", "fill_in_only_units"], clusters)
-    dcols = ["cluster", "uid", "law", "title", "ministry", "force", "similarity", "form_laws", "diff", "text", "majority_form"]
+    dcols = ["cluster", "uid", "law", "title", "ministry", "force", "similarity", "form_laws", "diff", "text", "majority_form", "raw_text", "raw_majority"]
     common.write_tsv(life.out("deviants.tsv"), dcols, devs)
 
     yb = []
@@ -266,7 +277,7 @@ def run(ctx: Ctx, life) -> dict:
     samples = []
     for g, pool in (("deviant", devs), ("yangbeol_deviant", ybd)):
         samples += common.merge_judgements(common.sample_rows(pool, "key", ctx.seed), ctx.judged, g)
-    common.write_tsv(life.out("samples.tsv"), ["group", "key", "cluster", "law", "title", "force", "similarity", "diff", "text", "majority_form", "verdict", "reason"],
+    common.write_tsv(life.out("samples.tsv"), ["group", "key", "cluster", "law", "title", "force", "similarity", "diff", "text", "majority_form", "raw_text", "raw_majority", "verdict", "reason"],
                      samples)
     stats = {"seed": ctx.seed, "pinned_at": ctx.pinned_at, "params": {"min_chars": MIN_CHARS, "shingle": SHINGLE, "perms": PERMS, "bands": BANDS,
              "rows": ROWS, "join": JOIN, "min_laws": MIN_LAWS, "bucket_cap": BUCKET_CAP},

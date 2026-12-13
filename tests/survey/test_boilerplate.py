@@ -66,3 +66,17 @@ def test_slots_learned_from_the_cluster_hide_fill_ins_only():
     assert bp.real_diff(major, others[0], slots) == []
     changed = "도서관에 관하여 다른 법률에 특별한 규정이 있어도 그에 따른다".split()
     assert bp.real_diff(major, changed, slots) == ["있으면 -> 있어도"]
+
+
+def test_citation_ranges_and_punctuation_normalise_to_one_form():
+    a = bp.normalize("「민법」 제5조부터 제8조까지의 규정에 따라 대리인, 사용인 및 종업원이 신고한다")
+    b = bp.normalize("제5조ㆍ제8조의 규정에 따라 대리인ㆍ사용인 및 종업원이 신고한다")
+    c = bp.normalize("제5조 내지 제8조의 규정에 따라 대리인 사용인 및 종업원이 신고한다")
+    assert a == b == c
+
+
+def test_spacing_only_difference_is_not_a_deviation():
+    major = "평균잔액 은 별도로 정한다".split()
+    form = "평균 잔액 은 별도로 정한다".split()
+    assert bp.real_diff(major, form, set()) == []
+    assert bp.real_diff(major, "평균잔액 은 달리 정한다".split(), set()) == ["별도로 -> 달리"]
