@@ -297,6 +297,21 @@ def _hex(rgb):
     return "#%02x%02x%02x" % tuple(nums)
 
 
+@pytest.mark.parametrize("lang", ["en", "ko"])
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_command_line_tokens_keep_their_kind_colours(browser, server, doc, lang, scheme):
+    context, page, errors = open_explorer(browser, server, lang, color_scheme=scheme)
+    c, o = next((c, o) for c in doc["commands"] for o in c["options"] if o.get("choices") and not o.get("positional"))
+    page.evaluate("id => window.lawleanCliExplorer.select(id)", f"v:{c['id']}:{o['name']}:{o['choices'][0]}")
+    want = {"group": "#9db0ff", "command": "#5fcdc4", "option": "#e4b252", "value": "#ec9fba"}
+    for kind, hex_ in want.items():
+        colour = page.evaluate(f"getComputedStyle(document.querySelector('.cx-line .cx-tok.k-{kind}')).color")
+        underline = page.evaluate(f"getComputedStyle(document.querySelector('.cx-line .cx-tok.k-{kind}')).borderBottomColor")
+        assert _hex(colour) == hex_, (lang, scheme, kind, colour)
+        assert _hex(underline) != "#d8dde6", (lang, scheme, kind, underline)
+    context.close()
+
+
 @pytest.mark.parametrize("scheme", ["light", "dark"])
 def test_kind_colours_have_contrast(browser, server, scheme):
     context, page, errors = open_explorer(browser, server, color_scheme=scheme)

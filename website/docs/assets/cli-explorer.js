@@ -110,7 +110,8 @@
     var model = buildModel(doc, lang);
     var nodes = model.nodes;
     var state = { group: null, command: null, opts: {}, sel: "root", focus: "root" };
-    var wide = window.matchMedia ? window.matchMedia("(min-width: 54rem)") : { matches: true };
+    var MINWIDE = 560;   // px of explainer width from which the diagram is used instead of the list
+    function isWide() { return host.clientWidth >= MINWIDE; }
 
     host.textContent = "";
     host.classList.add("cx");
@@ -444,7 +445,8 @@
 
     /* ----- graph view (wide screens): node-link diagram ----- */
     function GraphView() {
-      var H = 26, ROW = 34, GAP = 64, PAD = 18, MAXDESC = 30;
+      var H = 26, ROW = 34, GAP = 46, PAD = 16, MAXDESC = 28, MINSCALE = 0.72;
+      var scale = 1;
       var scroller = el("div", "cx-scroll");
       var svg = sv("svg", { role: "tree", "aria-label": S.tree }, "cx-graph");
       var linkLayer = sv("g", null, "cx-links"), nodeLayer = sv("g", null, "cx-nodes");
@@ -465,14 +467,17 @@
         if (!n.desc) return "";
         return n.desc.length > MAXDESC ? n.desc.slice(0, MAXDESC - 1).trimEnd() + "…" : n.desc;
       }
-      function widthOf(n) {
+      function depthOf(n) { return levelOf(n) - 1; }
+      // columns left of the selection are compact (name only, the description stays in the hover title)
+      function isCompact(n) { return depthOf(n) < depthOf(nodes[state.sel]); }
+      function widthOf(n, compact) {
         var w = 24 + measure(n.label);
-        var d = shortDesc(n);
+        var d = compact ? "" : shortDesc(n);
         if (d) w += 12 + measure(d) * 0.92;
         if (n.children.length) w += 30; else w += 8;
         return Math.ceil(w);
       }
-      function makeNode(n) {
+      function makeNode(n, compact) {
         var g = sv("g", { role: "treeitem", tabindex: "-1", "data-id": n.id }, "cx-node k-" + n.kind);
         g.setAttribute("aria-level", String(levelOf(n)));
         g.setAttribute("aria-label", S.kind[n.kind] + " " + n.label + (n.desc ? ": " + n.desc : ""));
@@ -484,7 +489,7 @@
         var t = sv("text", { x: 23, y: 0, dy: "0.35em" }, "cx-lab");
         t.textContent = n.label;
         inner.appendChild(t);
-        var d = shortDesc(n);
+        var d = compact ? "" : shortDesc(n);
         if (d) {
           var dx = 23 + measure(n.label) + 10;
           var dt = sv("text", { x: dx, y: 0, dy: "0.35em" }, "cx-desc" + (n.fallback ? " is-fb" : ""));
@@ -516,7 +521,8 @@
           var kids = n.expanded ? n.children : [], y;
           if (!kids.length) y = slot++;
           else { var ys = kids.map(function (k) { return walk(k, d + 1); }); y = (ys[0] + ys[ys.length - 1]) / 2; }
-          if (n.w == null) n.w = widthOf(n);
+          n.compact = isCompact(n);
+          n.w = widthOf(n, n.compact);
           colMax[d] = Math.max(colMax[d] || 0, n.w);
           items.push({ n: n, d: d, y: y });
           return y;
@@ -573,22 +579,28 @@
       }
       function paint() {
         var L = computeLayout();
-        svg.setAttribute("width", L.width); svg.setAttribute("height", L.height);
         svg.setAttribute("viewBox", "0 0 " + L.width + " " + L.height);
+        sizeTo(L);
         var to = {}, from = {};
         // nodes that stay or appear
         Object.keys(L.pos).forEach(function (id) {
           var n = nodes[id];
+          if (info[id] && info[id].compact !== n.compact) {   // the column changed between compact and full: rebuild the pill
+            var og = info[id].g, ng = makeNode(n, n.compact);
+            og.parentNode.replaceChild(ng, og);
+            info[id].g = ng; info[id].w = n.w; info[id].compact = n.compact;
+          }
           if (!info[id]) {
-            var g = makeNode(n);
+            var g = makeNode(n, n.compact);
             var link = n.parent ? sv("path", null, "cx-link k-" + n.kind) : null;
-            info[id] = { g: g, link: link, w: n.w, parentId: n.parent ? n.parent.id : null };
+            info[id] = { g: g, link: link, w: n.w, compact: n.compact, parentId: n.parent ? n.parent.id : null };
             nodeLayer.appendChild(g);
             if (link) linkLayer.appendChild(link);
             var par = n.parent ? (cur[n.parent.id] || L.pos[n.parent.id]) : L.pos[id];
             cur[id] = { x: par.x, y: par.y, o: 0 };
             applyPos(id, cur[id]);
           }
+          info[id].w = n.w;
           to[id] = L.pos[id];
         });
         // nodes that leave: slide back into the nearest visible ancestor
@@ -627,17 +639,47 @@
         graphTargets = L;
       }
       var graphTargets = null;
+      // zoom out a little (never below MINSCALE) so the path from the root to the selection and the selection's children fit
+      function focusBox(L) {
+        var ids = pathIds(state.sel), sel = nodes[state.sel];
+        if (sel.expanded) sel.children.forEach(function (c) { ids.push(c.id); });
+        var minX = 1e9, maxX = 0, minY = 1e9, maxY = 0;
+        ids.forEach(function (id) {
+          var p = L.pos[id]; if (!p) return;
+          minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x + nodes[id].w);
+          minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+        });
+        return { minX: minX, maxX: maxX, minY: minY, maxY: maxY };
+      }
+      function sizeTo(L) {
+        var box = focusBox(L), sw = scroller.clientWidth || 600;
+        scale = Math.max(MINSCALE, Math.min(1, sw / (box.maxX + PAD)));
+        svg.style.width = Math.ceil(L.width * scale) + "px";
+        svg.style.height = Math.ceil(L.height * scale) + "px";
+        var want = Math.ceil(L.height * scale) + 8, cap = Math.max(280, Math.round(window.innerHeight * 0.7));
+        scroller.style.height = Math.max(224, Math.min(want, cap)) + "px";
+      }
       function reveal(id, centre) {
         if (!graphTargets || !graphTargets.pos[id]) return;
-        var p = graphTargets.pos[id], w = nodes[id].w || 80;
+        var L = graphTargets, p = L.pos[id], w = nodes[id].w || 80;
         var sw = scroller.clientWidth, sh = scroller.clientHeight;
-        var left = Math.max(0, p.x + w / 2 - sw / 2), top = Math.max(0, p.y - sh / 2);
-        if (!centre) {
-          var okX = p.x >= scroller.scrollLeft && p.x + w <= scroller.scrollLeft + sw;
-          var okY = p.y - ROW >= scroller.scrollTop && p.y + ROW <= scroller.scrollTop + sh;
+        if (!centre) {   // keyboard focus: scroll only when the node is not fully in view
+          var okX = p.x * scale >= scroller.scrollLeft && (p.x + w) * scale <= scroller.scrollLeft + sw;
+          var okY = (p.y - ROW / 2) * scale >= scroller.scrollTop && (p.y + ROW / 2) * scale <= scroller.scrollTop + sh;
           if (okX && okY) return;
+          scroller.scrollTo({ left: Math.max(0, (p.x + w / 2) * scale - sw / 2), top: Math.max(0, p.y * scale - sh / 2), behavior: motion() ? "smooth" : "auto" });
+          return;
         }
-        scroller.scrollTo({ left: left, top: top, behavior: motion() ? "smooth" : "auto" });
+        var box = focusBox(L), left = 0;
+        var need = (box.maxX + PAD) * scale - sw;
+        if (need > 0) {   // still too deep at the smallest zoom: drop whole left columns, never cut a node at the edge
+          var xs = pathIds(id).map(function (i) { return L.pos[i] ? L.pos[i].x : 0; }).sort(function (a, b) { return a - b; });
+          left = (xs.filter(function (x) { return (x - 8) * scale >= need; })[0] || xs[xs.length - 1]) * scale - 8 * scale;
+        }
+        var top;
+        if ((box.maxY - box.minY + ROW) * scale <= sh) top = ((box.minY + box.maxY) / 2) * scale - sh / 2;
+        else top = L.pos[id].y * scale - sh / 2;
+        scroller.scrollTo({ left: Math.max(0, left), top: Math.max(0, top), behavior: motion() ? "smooth" : "auto" });
       }
       return {
         root: svg,
@@ -648,7 +690,8 @@
       };
     }
 
-    function makeView() { return wide.matches ? GraphView() : ListView(); }
+    var wideNow = isWide();
+    function makeView() { return wideNow ? GraphView() : ListView(); }
     function mountView() {
       if (view) view.unmount();
       view = makeView();
@@ -726,9 +769,16 @@
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, done);
       else done();
     });
-    if (wide.addEventListener) wide.addEventListener("change", mountView);
+    if (window.ResizeObserver) {
+      new ResizeObserver(function () {
+        var w = isWide();
+        if (w !== wideNow) { wideNow = w; mountView(); renderDetail(); }
+        else if (view && view.reveal) view.reveal(state.sel, true);
+      }).observe(host);
+    }
 
     openPath("root");
+    wideNow = isWide();
     mountView();
     renderLine();
     renderDetail();
