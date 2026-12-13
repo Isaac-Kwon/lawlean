@@ -160,8 +160,8 @@ def run(ctx: Ctx, life) -> dict:
     n = 0
     for u in common.jsonl(ctx.graph / "units.jsonl"):
         n += 1
-        if n % 100000 == 0:
-            ctx.progress("units", n, 1187468)
+        if n % common.PROGRESS_EVERY == 0:
+            ctx.progress("units", n, 1187468, item=u["uid"])
         if u["kind"] == "article":
             title[u["uid"]] = u.get("title") or ""
         if u["uid"] in want:

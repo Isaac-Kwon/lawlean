@@ -89,8 +89,8 @@ def run(ctx: Ctx, life) -> dict:
 
     for u in common.jsonl(ctx.graph / "units.jsonl"):
         n += 1
-        if n % 100000 == 0:
-            ctx.progress("units", n, 1187468)
+        if n % common.PROGRESS_EVERY == 0:
+            ctx.progress("units", n, 1187468, item=u["uid"])
         if u.get("deleted") or (u["kind"] == "article" and u.get("n_children")):
             continue
         t = u.get("text") or ""

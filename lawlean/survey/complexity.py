@@ -89,8 +89,8 @@ def article_rows(ctx: Ctx, laws: dict) -> list[dict]:
     n = 0
     for u in common.jsonl(ctx.graph / "units.jsonl"):
         n += 1
-        if n % 100000 == 0:
-            ctx.progress("units", n, 1187468)
+        if n % common.PROGRESS_EVERY == 0:
+            ctx.progress("units", n, 1187468, item=u["uid"])
         a = article_of(u["uid"])
         acc = accs.get(a)
         if acc is None:

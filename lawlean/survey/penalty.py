@@ -123,8 +123,11 @@ def run(ctx: Ctx, life) -> dict:
     titles = {u["uid"]: u.get("title") or "" for u in common.jsonl(ctx.graph / "units.jsonl") if u["kind"] == "article" and not u.get("deleted")}
     recs = []
     drop = Counter()
+    ctx.progress("records")
     for d in common.jsonl(ctx.rules / "sanctions.jsonl"):
         drop["lines"] += 1
+        if drop["lines"] % common.PROGRESS_EVERY == 0:
+            ctx.progress("records", drop["lines"], 0, item=d.get("unit"), counts={"kept": len(recs)})
         if d.get("type") != "sanction":
             drop["not_a_sanction_record"] += 1
             continue
@@ -146,6 +149,7 @@ def run(ctx: Ctx, life) -> dict:
                      "ministry": lw["ministry"], "force": lw["force"], "category": d.get("category") or "", "prison_months": m, "fine_won": w,
                      "type": du[0] if du else "", "cited": " ".join(du[1]) if du else "", "condition": (d.get("condition") or "")[:200],
                      "head_sentence": (d.get("head_sentence") or "")[:200]})
+    ctx.progress("compare", 0, len(recs))
     for r in recs:
         r["ratio"] = round(r["fine_won"] / r["prison_months"]) if r["prison_months"] and r["fine_won"] and r["category"] == "형벌" else ""
         r["severity"] = round(severity(r["prison_months"], r["fine_won"], main), 2) if r["category"] == "형벌" else ""

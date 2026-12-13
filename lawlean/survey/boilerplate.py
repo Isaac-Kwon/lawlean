@@ -193,8 +193,8 @@ def run(ctx: Ctx, life) -> dict:
     cur, buf, flag = None, [], False
     for u in common.jsonl(ctx.graph / "units.jsonl"):
         n += 1
-        if n % 100000 == 0:
-            ctx.progress("units", n, 1187468)
+        if n % common.PROGRESS_EVERY == 0:
+            ctx.progress("units", n, 1187468, item=u["uid"])
         t = u.get("text") or ""
         if u.get("deleted") or not t or law_of(u["uid"]) not in laws:
             continue
@@ -223,8 +223,8 @@ def run(ctx: Ctx, life) -> dict:
     sigs = np.zeros((len(forms), PERMS), dtype=np.uint32)
     for i, f in enumerate(forms):
         sigs[i] = signature(shingles(RE_DIGIT.sub("0", f)), a, b)
-        if i % 100000 == 0:
-            ctx.progress("signatures", i, len(forms))
+        if i % common.PROGRESS_EVERY == 0:
+            ctx.progress("signatures", i, len(forms), item=f[:60])
     ctx.progress("clustering", 0, len(forms))
     uf, joined, capped = cluster_forms(sigs)
     groups: dict[int, list[int]] = defaultdict(list)
