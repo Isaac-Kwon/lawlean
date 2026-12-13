@@ -176,47 +176,149 @@ def test_every_command_builds_a_line(browser, server, doc):
     context.close()
 
 
+def node(page, node_id):
+    return page.locator(f"svg.cx-graph g.cx-node[data-id='{node_id}']")
+
+
 def test_click_and_keyboard_flow(browser, server, doc):
     context, page, errors = open_explorer(browser, server)
-    assert page.get_attribute("ul.cx-tree", "role") == "tree"
-    assert page.locator("[role=treeitem]").first.get_attribute("aria-level") == "1"
-    # click a group in the tree: branch expands, line shows it
-    page.locator("li[data-id='g:llm'] > .cx-row").click()
-    assert page.get_attribute("li[data-id='g:llm']", "aria-expanded") == "true"
+    assert page.evaluate("window.lawleanCliExplorer.mode()") == "graph"
+    assert page.get_attribute("svg.cx-graph", "role") == "tree"
+    assert page.locator("svg.cx-graph [role=treeitem]").first.get_attribute("aria-level") == "1"
+    # click a group in the diagram: branch expands, line shows it
+    node(page, "g:llm").click()
+    assert node(page, "g:llm").get_attribute("aria-expanded") == "true"
     assert "lawlean-cli llm" in page.inner_text(".cx-line")
+    page.wait_for_timeout(350)
     # only this branch stays open
-    assert page.get_attribute("li[data-id='g:lean']", "aria-expanded") == "false"
+    assert node(page, "g:lean").get_attribute("aria-expanded") == "false"
     # keyboard: down to the first command, enter builds, right opens its options
     page.keyboard.press("ArrowDown")
     page.keyboard.press("Enter")
     first = next(c for c in doc["commands"] if c["group"] == "llm")
     assert f"lawlean-cli llm {first['name']}" in page.inner_text(".cx-line")
     page.keyboard.press("ArrowRight")
-    assert page.get_attribute(f"li[data-id='c:{first['id']}']", "aria-expanded") == "true"
+    page.wait_for_timeout(350)
+    assert node(page, "c:" + first["id"]).get_attribute("aria-expanded") == "true"
     # escape climbs one level
     page.keyboard.press("ArrowDown")
     page.keyboard.press("Escape")
     assert page.evaluate("window.lawleanCliExplorer.state().sel") == "c:" + first["id"]
     # a token highlights its branch
     page.locator(".cx-line .cx-tok.k-group").click()
-    assert "is-sel" in page.get_attribute("li[data-id='g:llm']", "class")
-    assert "on-path" in page.get_attribute("li[data-id='root']", "class")
+    assert "is-sel" in node(page, "g:llm").get_attribute("class")
+    assert "on-path" in node(page, "root").get_attribute("class")
     # enum choice leaf sets the value
-    enum = next((c, o) for c in doc["commands"] for o in c["options"] if o.get("choices") and not o.get("positional"))
-    c, o = enum
-    page.evaluate("([a,b]) => window.lawleanCliExplorer.select(a)", ["c:" + c["id"], 0])
+    c, o = next((c, o) for c in doc["commands"] for o in c["options"] if o.get("choices") and not o.get("positional"))
+    page.evaluate("id => window.lawleanCliExplorer.select(id)", "c:" + c["id"])
     page.evaluate("id => window.lawleanCliExplorer.select(id)", f"v:{c['id']}:{o['name']}:{o['choices'][0]}")
     line = page.inner_text(".cx-line")
     assert o["flags"][0] in line and str(o["choices"][0]) in line
-    assert page.text_content(".cx-kind") == "value"
+    assert page.text_content(".cx-badge") == "value"
     assert errors == []
+    context.close()
+
+
+def expected_path(node_id):
+    kind, _, rest = node_id.partition(":")
+    if kind == "root":
+        return ["root"]
+    if kind == "g":
+        return ["root", node_id]
+    if kind == "c":
+        return ["root", "g:" + rest.split(".")[0], node_id]
+    cid = rest.split(":")[0]
+    out = ["root", "g:" + cid.split(".")[0], "c:" + cid, "o:" + ":".join(rest.split(":")[:2])]
+    return out + ([node_id] if kind == "v" else [])
+
+
+def test_highlighted_path_matches_the_selected_token(browser, server, doc):
+    context, page, errors = open_explorer(browser, server)
+    c, o = next((c, o) for c in doc["commands"] for o in c["options"] if o.get("choices") and not o.get("positional"))
+    page.evaluate("id => window.lawleanCliExplorer.select(id)", f"v:{c['id']}:{o['name']}:{o['choices'][0]}")
+    page.wait_for_timeout(350)
+    # click each token of the line in turn; the diagram path must be the path to that token's node
+    for tok in range(page.locator(".cx-line .cx-tok").count()):
+        page.locator(".cx-line .cx-tok").nth(tok).click()
+        sel = page.get_attribute(".cx-line .cx-tok.is-sel", "data-id")
+        state_sel = page.evaluate("window.lawleanCliExplorer.state().sel")
+        assert sel == state_sel
+        on = page.evaluate("[...document.querySelectorAll('svg.cx-graph g.cx-node.on-path, svg.cx-graph g.cx-node.is-sel')].map(e => e.dataset.id)")
+        assert sorted(on) == sorted(expected_path(sel)), (sel, on)
+        assert page.evaluate("document.querySelectorAll('svg.cx-graph g.cx-node.is-sel').length") == 1
+        links = page.evaluate("document.querySelectorAll('svg.cx-graph path.cx-link.on-path').length")
+        assert links == len(expected_path(sel)) - 1
+        toks = page.evaluate("[...document.querySelectorAll('.cx-line .cx-tok.on-path, .cx-line .cx-tok.is-sel')].map(e => e.dataset.id)")
+        assert set(toks) <= set(expected_path(sel))
+    assert errors == []
+    context.close()
+
+
+def test_narrow_screen_uses_the_list(browser, server):
+    context, page, errors = open_explorer(browser, server, viewport={"width": 375, "height": 800})
+    assert page.evaluate("window.lawleanCliExplorer.mode()") == "list"
+    assert page.get_attribute("ul.cx-tree", "role") == "tree"
+    page.locator("li[data-id='g:llm'] > .cx-row").click()
+    assert page.get_attribute("li[data-id='g:llm']", "aria-expanded") == "true"
+    assert "lawlean-cli llm" in page.inner_text(".cx-line")
+    assert errors == []
+    context.close()
+
+
+def test_korean_descriptions_fall_back_to_english_and_are_marked(browser, server, doc):
+    context, page, errors = open_explorer(browser, server, "ko")
+    g = doc["groups"][0]
+    page.evaluate("id => window.lawleanCliExplorer.select(id)", "g:" + g["name"])
+    has_ko = bool(g.get("summary_ko"))
+    desc = page.locator(f"svg.cx-graph g.cx-node[data-id='g:{g['name']}'] text.cx-desc")
+    assert desc.count() == 1
+    assert ("is-fb" in desc.get_attribute("class")) == (not has_ko)
+    # the hover title carries the full text
+    assert "\u2014" in page.locator(f"svg.cx-graph g.cx-node[data-id='g:{g['name']}'] title").text_content()
+    assert errors == []
+    context.close()
+
+
+def _lum(h):
+    h = h.lstrip("#")
+    c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+
+def _contrast(a, b):
+    hi, lo = sorted([_lum(a), _lum(b)], reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def _hex(rgb):
+    import re
+    nums = [int(float(x)) for x in re.findall(r"[\d.]+", rgb)[:3]]
+    return "#%02x%02x%02x" % tuple(nums)
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_kind_colours_have_contrast(browser, server, scheme):
+    context, page, errors = open_explorer(browser, server, color_scheme=scheme)
+    page.evaluate("s => document.body.setAttribute('data-md-color-scheme', s)", "slate" if scheme == "dark" else "default")
+    page.wait_for_timeout(100)
+    read = """() => { const out = {}; const probe = document.createElement('i'); document.querySelector('.cx').appendChild(probe);
+      for (const k of ['group', 'command', 'option', 'value']) { probe.style.color = `var(--k-${k})`; out[k] = getComputedStyle(probe).color;
+        const t = document.querySelector('.cx-term'); probe.style.color = ''; }
+      probe.style.color = 'var(--md-default-bg-color)'; out.bg = getComputedStyle(probe).color;
+      const term = document.createElement('i'); document.querySelector('.cx-term').appendChild(term);
+      for (const k of ['group', 'command', 'option', 'value']) { term.style.color = `var(--k-${k})`; out['t' + k] = getComputedStyle(term).color; }
+      out.termbg = getComputedStyle(document.querySelector('.cx-term')).backgroundColor; return out; }"""
+    c = page.evaluate(read)
+    for k in ("group", "command", "option", "value"):
+        assert _contrast(_hex(c[k]), _hex(c["bg"])) >= 4.5, (scheme, k, c[k], c["bg"])
+        assert _contrast(_hex(c["t" + k]), _hex(c["termbg"])) >= 4.5, ("terminal", k)
     context.close()
 
 
 def test_korean_page_uses_help_ko(browser, server, doc):
     context, page, errors = open_explorer(browser, server, "ko")
-    o = next((c, o) for c in doc["commands"] for o in c["options"] if o.get("help_ko"))
-    c, o = o
+    c, o = next((c, o) for c in doc["commands"] for o in c["options"] if o.get("help_ko"))
     page.evaluate("id => window.lawleanCliExplorer.select(id)", f"o:{c['id']}:{o['name']}")
     assert o["help_ko"].split()[0] in page.inner_text(".cx-detail")
     assert errors == []
@@ -225,12 +327,17 @@ def test_korean_page_uses_help_ko(browser, server, doc):
 
 def test_reduced_motion_removes_transitions(browser, server):
     context, page, errors = open_explorer(browser, server, reduced_motion="reduce")
-    d = page.evaluate("getComputedStyle(document.querySelector('.cx-kids')).transitionDuration")
-    assert d in ("0s", "0s, 0s")
+    d = page.evaluate("getComputedStyle(document.querySelector('.cx-pill')).transitionDuration")
+    assert set(d.split(", ")) == {"0s"}
+    assert page.evaluate("getComputedStyle(document.querySelector('.cx-caret')).animationName") == "none"
+    # state changes are instant: the diagram is at its final layout right after a click
+    page.evaluate("window.lawleanCliExplorer.select('g:llm')")
+    pos = page.evaluate("document.querySelector(\"g.cx-node[data-id='c:\" + window.lawleanCliExplorer.model.nodeIds.find(i => i.startsWith('c:llm.')).slice(2) + \"']\").getAttribute('opacity')")
+    assert pos == "1.00"
     context.close()
     context, page, errors = open_explorer(browser, server, reduced_motion="no-preference")
-    d = page.evaluate("getComputedStyle(document.querySelector('.cx-kids')).transitionDuration")
-    assert d != "0s"
+    d = page.evaluate("getComputedStyle(document.querySelector('.cx-pill')).transitionDuration")
+    assert "0s" not in d.split(", ")
     context.close()
 
 
@@ -268,16 +375,18 @@ def test_screenshots(browser, server, doc):
     out.mkdir(parents=True, exist_ok=True)
     cmd = next(c for c in doc["commands"] if any(o.get("choices") and not o.get("positional") for o in c["options"]) and len(c["options"]) > 3)
     opt = next(o for o in cmd["options"] if o.get("choices") and not o.get("positional"))
-    for device, size in {"desktop": {"width": 1360, "height": 900}, "mobile": {"width": 390, "height": 844}}.items():
-        for scheme in ("light", "dark"):
-            context, page, errors = open_explorer(browser, server, viewport=size, color_scheme=scheme)
-            page.evaluate("s => document.body.setAttribute('data-md-color-scheme', s)", "slate" if scheme == "dark" else "default")
-            ex = "window.lawleanCliExplorer"
-            page.evaluate(f"id => {ex}.select(id)", "c:" + cmd["id"])
-            page.evaluate(f"id => {ex}.select(id)", f"v:{cmd['id']}:{opt['name']}:{opt['choices'][0]}")
-            page.locator("#cli-explorer").scroll_into_view_if_needed()
-            page.wait_for_timeout(900)  # header title transition settles before the picture
-            page.locator("#cli-explorer").screenshot(path=str(out / f"explorer-{device}-{scheme}.png"))
-            page.screenshot(path=str(out / f"page-{device}-{scheme}.png"))
-            assert errors == []
-            context.close()
+    for lang in ("en", "ko"):
+        for device, size in {"desktop": {"width": 1360, "height": 900}, "mobile": {"width": 390, "height": 844}}.items():
+            for scheme in ("light", "dark"):
+                context, page, errors = open_explorer(browser, server, lang, viewport=size, color_scheme=scheme)
+                page.evaluate("s => document.body.setAttribute('data-md-color-scheme', s)", "slate" if scheme == "dark" else "default")
+                ex = "window.lawleanCliExplorer"
+                page.evaluate(f"id => {ex}.select(id)", "c:" + cmd["id"])
+                page.evaluate(f"id => {ex}.select(id)", f"v:{cmd['id']}:{opt['name']}:{opt['choices'][0]}")
+                page.locator("#cli-explorer").scroll_into_view_if_needed()
+                page.wait_for_timeout(1000)  # header title and diagram transitions settle before the picture
+                name = f"{lang}-{device}-{scheme}"
+                page.locator("#cli-explorer").screenshot(path=str(out / f"explorer-{name}.png"))
+                page.screenshot(path=str(out / f"page-{name}.png"))
+                assert errors == []
+                context.close()
