@@ -1,0 +1,114 @@
+{
+ "made_by": "lane RE",
+ "model": "sonnet",
+ "date": "2026-12-13",
+ "scheme": "correct: the nearest members and the cluster fit the query, or no cluster is claimed where none is expected; partly: useful but weak or missing a part; wrong: misleading",
+ "queries": [
+  {
+   "id": "L011384.A30.P4",
+   "verdict": "correct",
+   "why": "same 신고 수리 clause; majority form and the one real difference (the cited 변경신고 wording) are right"
+  },
+  {
+   "id": "L014414.A31.P1.I3",
+   "verdict": "correct",
+   "why": "same list of 공유수면 permits; the extra 매립면허의 고시 is the real difference"
+  },
+  {
+   "id": "L011163.A7_6.P2",
+   "verdict": "correct",
+   "why": "same 제척 회피 clause; the body-name difference is shown"
+  },
+  {
+   "id": "L012569.A6.P6",
+   "verdict": "correct",
+   "why": "same data-request clause; the two real differences listed"
+  },
+  {
+   "id": "L010912.A34.P1",
+   "verdict": "correct",
+   "why": "same 유사명칭 과태료 clause; the amount difference is the real one"
+  },
+  {
+   "id": "L015054.A13.P1",
+   "verdict": "correct",
+   "why": "same cooperation-request clause; wording differences are real but small"
+  },
+  {
+   "id": "L011449.A14",
+   "verdict": "correct",
+   "why": "same 운영 위임 clause; the 이 영에서 form is the real difference"
+  },
+  {
+   "id": "L001123.A76.P1",
+   "verdict": "partly",
+   "why": "right family (officers of a 공단) but the cluster is weak: the majority form is used by one law only"
+  },
+  {
+   "id": "line10",
+   "verdict": "correct",
+   "why": "pasted majority form of an insurance-information clause; the cluster and its 17-law majority are right"
+  },
+  {
+   "id": "line11",
+   "verdict": "correct",
+   "why": "pasted delegation-of-power clause; members are the same clause of other laws"
+  },
+  {
+   "id": "line12",
+   "verdict": "correct",
+   "why": "pasted 위촉위원 term clause; members are the same clause"
+  },
+  {
+   "id": "line13",
+   "verdict": "correct",
+   "why": "garbled punctuation, yet the right 전문직공무원 직제 cluster is found"
+  },
+  {
+   "id": "line14",
+   "verdict": "correct",
+   "why": "pasted committee-size clause; members are the same clause"
+  },
+  {
+   "id": "line15",
+   "verdict": "correct",
+   "why": "pasted secrecy-offence clause; the majority form is the same sentence"
+  },
+  {
+   "id": "L014620.A7",
+   "verdict": "correct",
+   "why": "no boilerplate cluster is expected for this article; none is claimed and the nearest form is the related decree"
+  },
+  {
+   "id": "L010994.A20",
+   "verdict": "correct",
+   "why": "no boilerplate cluster is expected; nothing is claimed"
+  },
+  {
+   "id": "L010414.A8",
+   "verdict": "partly",
+   "why": "nearest forms (staff clauses of other science institutes) are really similar, but no cluster is formed; shown without a majority form"
+  },
+  {
+   "id": "L000143.A94",
+   "verdict": "partly",
+   "why": "a 양벌규정; the nearest forms are weak and the finder does not point to the 양벌규정 table of PA6, which is the better source"
+  },
+  {
+   "id": "L005355.A27",
+   "verdict": "correct",
+   "why": "decree text specific to its law; no similar form and none claimed"
+  },
+  {
+   "id": "L010178.A6",
+   "verdict": "correct",
+   "why": "plan-making clauses specific to its law; no cluster claimed"
+  }
+ ],
+ "summary": {
+  "sample_n": 20,
+  "correct": 17,
+  "partly": 3,
+  "wrong": 0
+ }
+}

@@ -4,6 +4,8 @@
 
   python scripts/reader.py impact --graph <graph run> [--analyses <analyses run>] [--max-depth 3] [--cap 300]
   python scripts/reader.py obligations --graph <graph run> --extract-rules <extract_rules run> [--law L001999] [--export md|docx|both]
+  python scripts/reader.py similar --graph <graph run> [--article UID ...] [--text TEXT ...] [--queries FILE] [--boilerplate <PA6 run>]
+  python scripts/reader.py lint FILE... --graph <graph run> [--complexity-run <PA2 run>] [--kind statute] [--parent LAW]
   python scripts/reader.py bundle --graph <graph run> --extract-rules <extract_rules run> [--budget 20000]
                                   [--law L001692 ...] [--sample 20] [--judgements FILE]
 
@@ -30,6 +32,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from lawlean.reader import common, graphio                              # noqa: E402
+
+
+KINDS = {"statute": "법률", "presidential": "대통령령", "ministerial": "부령", "ordinance": "조례"}
 
 
 def run_id_of(p: Path) -> str | None:
@@ -126,6 +131,66 @@ def cmd_obligations(a) -> int:
     return 0
 
 
+def cmd_similar(a) -> int:
+    from lawlean.reader import similar
+    g = a.graph.resolve()
+    pa6 = a.boilerplate.resolve() if a.boilerplate else None
+    queries = []
+    for u in a.article or []:
+        queries.append({"id": u, "article": u})
+    for i, t in enumerate(a.text or [], 1):
+        queries.append({"id": f"text{i}", "text": t})
+    if a.queries:
+        for i, ln in enumerate(a.queries.read_text(encoding="utf-8").splitlines(), 1):
+            ln = ln.strip()
+            if ln and not ln.startswith("#"):
+                queries.append({"id": ln if similar.RE_UID.match(ln) else f"line{i}",
+                                **({"article": ln} if similar.RE_UID.match(ln) else {"text": ln})})
+    if not queries:
+        print("give --article, --text or --queries", file=sys.stderr)
+        return 2
+    inputs = [common.file_input(g / "units.jsonl", run_id_of(g)), common.file_input(g / "laws.jsonl", run_id_of(g)),
+              common.dir_input(g / "parsed", run_id_of(g))]
+    if pa6:
+        inputs.append(common.file_input(pa6 / "clusters.tsv", run_id_of(pa6)))
+    judged = json.loads(a.judgements.read_text(encoding="utf-8")) if a.judgements else None
+    if a.judgements:
+        inputs.append(common.file_input(a.judgements.resolve()))
+    params = {"graph_run": run_id_of(g), "boilerplate_run": run_id_of(pa6) if pa6 else None, "seed": a.seed,
+              "queries": [q.get("article") or q["text"][:60] for q in queries]}
+    cfg = {"graph": g, "seed": a.seed, "queries": queries, "pa6": pa6, "judgements": judged,
+           "cache": a.index_cache.resolve() if a.index_cache else None}
+
+    def body(path_of, progress):
+        return similar.run(cfg, path_of, params, progress)
+    where, res = common.execute("reader_similar", "Similar-provision finder (RE4)", params, inputs, a.plain, a.dest, body)
+    print(where)
+    print(json.dumps(res["counts"], ensure_ascii=False))
+    return 0
+
+
+def cmd_lint(a) -> int:
+    from lawlean.reader import lint
+    g = a.graph.resolve()
+    files = [f.resolve() for f in a.file]
+    cr = (a.complexity_run and a.complexity_run.resolve()) or lint.default_complexity_run()
+    inputs = [common.file_input(f) for f in files] + [common.file_input(g / "laws.jsonl", run_id_of(g)), common.dir_input(g / "parsed", run_id_of(g)),
+                                                     common.file_input(cr / lint.METRICS_FILE, run_id_of(cr))]
+    for n in lint.RULE_FILES:
+        inputs.append(common.file_input(lint.VOCAB / n))
+    params = {"graph_run": run_id_of(g), "complexity_run": run_id_of(cr), "drafts": [f.name for f in files], "kind": a.kind, "parent": a.parent}
+    cfg = {"graph": g, "files": files, "complexity_run": cr, "kind": KINDS[a.kind], "parent": a.parent}
+
+    def body(path_of, progress):
+        return lint.run(cfg, path_of, params, progress)
+    where, res = common.execute("reader_lint", "Draft lint (RE5)", params, inputs, a.plain, a.dest, body)
+    print(where)
+    print(json.dumps(res["counts"], ensure_ascii=False))
+    if a.show:
+        print((Path(where) / "lint.md").read_text(encoding="utf-8"))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -166,6 +231,28 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--actors", type=Path, help="actor table (default vocab/actors.tsv)")
     p.add_argument("--filings", type=Path, help="filing-noun table (default vocab/filings.tsv)")
     p.set_defaults(func=cmd_obligations)
+    p = sub.add_parser("similar", help="similar-provision finder over the PA6 boilerplate clusters (RE4)")
+    p.add_argument("--graph", type=Path, required=True, help="graph run (units, laws, edges, parsed/)")
+    p.add_argument("--dest", type=Path, help="write the outputs here (platform adapter) instead of a new run")
+    p.add_argument("--plain", "--no-tui", action="store_true", help="status lines instead of the screen")
+    p.add_argument("--article", action="append", help="article or unit uid to look up; repeat for several")
+    p.add_argument("--text", action="append", help="pasted provision text to look up; repeat for several")
+    p.add_argument("--queries", type=Path, help="file with one uid or one text per line")
+    p.add_argument("--boilerplate", type=Path, help="adopted survey_boilerplate run; checked that the clusters are reproduced")
+    p.add_argument("--seed", type=int, default=20261213, help="seed of the MinHash (the adopted PA6 run used 20261213)")
+    p.add_argument("--index-cache", type=Path, help="directory that keeps the built index between runs")
+    p.add_argument("--judgements", type=Path, help="json with the hand judgement of the queries (kept in the run, precision in counts)")
+    p.set_defaults(func=cmd_similar)
+    p = sub.add_parser("lint", help="draft lint: parsing-only checks on pasted draft text (RE5)")
+    p.add_argument("file", type=Path, nargs="+", help="draft text file (markdown like the corpus: ##### 제1조 (제목), ① paragraphs, 1. items)")
+    p.add_argument("--graph", type=Path, required=True, help="graph run (laws, parsed/) the citations are resolved against")
+    p.add_argument("--complexity-run", type=Path, help="survey_complexity run whose article metrics give the complexity limits (default: the newest one not superseded)")
+    p.add_argument("--kind", default="statute", choices=sorted(KINDS), help="kind of the drafted rule")
+    p.add_argument("--parent", help="title of the parent statute, when the draft is a decree or a rule")
+    p.add_argument("--show", action="store_true", help="print the findings after the run")
+    p.add_argument("--dest", type=Path, help="write the outputs here (platform adapter) instead of a new run")
+    p.add_argument("--plain", "--no-tui", action="store_true", help="status lines instead of the screen")
+    p.set_defaults(func=cmd_lint)
     a = ap.parse_args(argv)
     return a.func(a)
 
