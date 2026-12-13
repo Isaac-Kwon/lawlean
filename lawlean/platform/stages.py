@@ -53,6 +53,7 @@ ART: dict[str, tuple[str, ...]] = {
     "lawgo_network": ("network/",),
     "lawgo_reconcile": ("reconcile/",),
     "check_report": ("check/",),
+    "coverage_report": ("coverage/",),
     "closure": ("closure/",),
 }
 
@@ -283,6 +284,11 @@ STAGES: list[Stage] = [
           outputs=[Out("sym_report", "sym_run/")]),
     Stage("17_batch_fetch", "Download raw batch results", "17_batch_fetch.py", SYM_ARGS,
           inputs=[In("batch_state", "13_sym_run")], outputs=[Out("batch_results")], resource_class="io"),
+    Stage("q6_coverage", "Source-to-IR coverage gate (omission checks and anchors)", "q6_coverage.py",
+          [*OUT_ARGS, "--run", "{work_dir}/" + SYM, "--rows", "all", "--dest", "{work_dir}/coverage",
+           *flag("--laws", "laws"), *flag("--workers", "workers"), "--plain"],
+          inputs=[In("laws", L01), In("parsed_docs", L01), In("sym_answers", "13_sym_run")],
+          outputs=[Out("coverage_report")], params={"laws": STR, "workers": POS}, parallel_unit="article"),
     Stage("17_check", "Defect checks in Python and Lean", "17_check.py",
           ["{param:cmd}", "--dest", "{work_dir}/check", *flag("--laws", "laws"), *flag("--today", "today"),
            *flag("--examples", "examples"), *flag("--jobs", "jobs"), *flag("--timeout", "timeout")],
