@@ -757,3 +757,57 @@ def test_explainer_panes_fit_the_column_with_the_sidebar(browser, server, width)
     assert g["det"]["left"] >= g["tree"]["right"] - 1 and abs(g["det"]["top"] - g["tree"]["top"]) < 2  # side by side
     assert g["det"]["right"] <= g["cx"]["right"] + 1 and g["term"]["right"] <= g["cx"]["right"] + 1
     context.close()
+
+# ---------------------------------------------------------------- W13: repository link on the dark drawer header
+REPO_LINK_JS = """() => {
+  const n = document.querySelector('.md-sidebar--primary .md-nav__source');
+  const src = n && n.querySelector('a.md-source');
+  if (!src) return null;
+  if (!src.querySelector('.md-source__facts')) {  // the facts are fetched from the host at run time; stand in for them offline
+    const f = document.createElement('ul'); f.className = 'md-source__facts';
+    f.innerHTML = '<li class="md-source__fact md-source__fact--stars">1</li>'; src.appendChild(f);
+  }
+  const rgba = c => { const m = c.match(/[\\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 }; };
+  const over = (f, b, a) => ({ r: f.r * a + b.r * (1 - a), g: f.g * a + b.g * (1 - a), b: f.b * a + b.b * (1 - a) });
+  const lum = c => { const t = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * t(c.r) + .7152 * t(c.g) + .0722 * t(c.b); };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const bg = rgba(getComputedStyle(n).backgroundColor);
+  const out = { display: getComputedStyle(n).display, bg: getComputedStyle(n).backgroundColor };
+  const parts = { icon: ['.md-source__icon svg', 'fill'], repository: ['.md-source__repository', 'color'], facts: ['.md-source__facts', 'color'] };
+  for (const [k, [sel, prop]] of Object.entries(parts)) {
+    const el = n.querySelector(sel); const cs = getComputedStyle(el); const c = rgba(cs[prop]);
+    let op = 1; for (let e = el; e && n.contains(e); e = e.parentElement) op *= Number(getComputedStyle(e).opacity);
+    out[k] = ratio(over(c, bg, c.a * op), bg);
+  }
+  return out;
+}"""
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_drawer_repository_link_is_readable_on_the_header(engine, server, scheme):
+    # phone: the drawer header is dark blue; the git icon, repo name and facts must stand out from it (>= 4.5:1)
+    context, page, errors = open_explorer(engine, server, viewport={"width": 390, "height": 844}, color_scheme=scheme)
+    page.locator("label.md-header__button[for='__drawer']").click()
+    page.wait_for_timeout(500)
+    r = page.evaluate(REPO_LINK_JS)
+    assert r and r["display"] == "block", r
+    assert r["icon"] >= 4.5 and r["repository"] >= 4.5 and r["facts"] >= 4.5, r
+    # the palette toggle swaps the scheme: the drawer stays readable (toggled first, the open drawer would cover it)
+    context.close()
+    context, page, errors = open_explorer(engine, server, viewport={"width": 390, "height": 844}, color_scheme=scheme)
+    page.locator("form.md-header__option label.md-header__button:not([hidden])").first.click()
+    page.locator("label.md-header__button[for='__drawer']").click()
+    page.wait_for_timeout(500)
+    r = page.evaluate(REPO_LINK_JS)
+    assert r["icon"] >= 4.5 and r["repository"] >= 4.5 and r["facts"] >= 4.5, r
+    context.close()
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_desktop_sidebar_has_no_repository_block_on_a_coloured_header(engine, server, scheme):
+    # at 1440 the block is not shown in the primary sidebar (the top bar carries it); if that changes, it needs the same contrast
+    context, page, errors = open_explorer(engine, server, viewport={"width": 1440, "height": 900}, color_scheme=scheme)
+    r = page.evaluate(REPO_LINK_JS)
+    assert r is None or r["display"] == "none", r
+    context.close()
+
