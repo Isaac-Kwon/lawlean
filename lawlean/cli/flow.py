@@ -41,9 +41,9 @@ def _split(value) -> list[str]:
 SCRIPT_TEXT = {
     "title": "lawlean-cli flow script {goal} --shell {shell} --settings {settings}",
     "steps": "{count} step(s). The run id of each step is kept in {vars} and read by the steps after it.",
-    "settings_json": ["Settings: every step reads params-<step>.json (written below, keys are option names). Edit a file to change a setting;",
-                      "add keys from `lawlean-cli <group> <command> --help`. --params-file and the daemon's job params use the same keys."],
-    "settings_flags": "Settings: flags on each command line. Add flags from `lawlean-cli <group> <command> --help`, or use "
+    "settings_json": ["Settings: every step reads its own params file, params-s1.json, params-s2.json and so on (written below, keys are option names). Edit a file to change a setting;",
+                      "add keys from `lawlean-cli GROUP COMMAND --help`. --params-file and the daemon's job params use the same keys."],
+    "settings_flags": "Settings: flags on each command line. Add flags from `lawlean-cli GROUP COMMAND --help`, or use "
                       "--settings json for a params file per step.",
     "env_title": "---- environment: optional unless marked REQUIRED; remove the leading '# ' of a line to set it ----",
     "env_none": "(no variables)",

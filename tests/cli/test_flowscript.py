@@ -60,6 +60,8 @@ def test_every_script_names_only_commands_and_options_of_the_schema(plans):
         for shell in flowplan.SHELLS:
             for settings in flowplan.SETTINGS:
                 text = flowplan.script(plan, shell, settings)
+                body = "\n".join(line.replace("<<PARAMS_EOF", "") for line in text.splitlines())
+                assert not ANGLE.search(body), (goal, shell, settings, ANGLE.search(body).group(0))
                 lines = step_lines(text)
                 assert len(lines) == len(plan["steps"]), (goal, shell, settings)
                 for line in lines:

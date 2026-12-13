@@ -67,3 +67,25 @@ def test_wrong_type_and_bad_file_are_errors(ws, tmp_path, capsys):
 def test_print_run_id_is_refused_for_native_and_job(ws, capsys):
     code, out, err = run(capsys, "graph", "build", "--print-run-id", "--job")
     assert code == 1 and out == "" and err.strip()
+
+
+def test_yes_and_job_cannot_come_from_a_file(ws, tmp_path, capsys):
+    f = tmp_path / "p.json"
+    for key in ("yes", "job"):
+        f.write_text(json.dumps({key: True}), encoding="utf-8")
+        code, out, err = run(capsys, "llm", "sym-run", "--params-file", str(f), "--print-params")
+        assert code == 1 and out == "" and f"{key!r} cannot come from a params file; pass --{key} on the command line" in err
+    code, out, _ = run(capsys, "llm", "sym-run", "--yes", "--print-params")
+    assert code == 0 and "yes" not in json.loads(out) and "job" not in json.loads(out)
+
+
+def test_a_file_with_yes_still_asks_and_fails_without_a_terminal(ws, tmp_path, monkeypatch, capsys):
+    from lawlean.cli import groups
+    f = tmp_path / "p.json"
+    f.write_text(json.dumps({"yes": True}), encoding="utf-8")
+    monkeypatch.setattr(groups, "open_terminal", lambda: None)
+    code, out, err = run(capsys, "llm", "sym-run", "--params-file", str(f), "--print-run-id")
+    assert code == 1 and out == "" and "cannot come from a params file" in err
+    f.write_text("{}", encoding="utf-8")
+    code, out, err = run(capsys, "llm", "sym-run", "--params-file", str(f), "--print-run-id")
+    assert code == 1 and "add --yes for unattended runs" in err

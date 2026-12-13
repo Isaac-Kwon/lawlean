@@ -97,6 +97,7 @@ def values_of(cmd: schema.Command, a: argparse.Namespace) -> dict:
     return v
 
 
+NOT_FROM_FILE = ("yes", "job")      # the confirmation and where a command runs always come from the command line or the terminal
 META = ("params_file", "print_params", "print_run_id")       # about how the command runs, no parameters of it
 
 
@@ -115,6 +116,8 @@ def load_params_file(cmd: schema.Command, path: str) -> dict:
     known = {o.name: o for o in cmd.options if o.name not in META}
     out: dict = {}
     for key, value in doc.items():
+        if key in NOT_FROM_FILE and any(x.name == key for x in cmd.options):
+            raise executor.StageError(f"--params-file {path}: {key!r} cannot come from a params file; pass --{key} on the command line")
         o = known.get(key)
         if o is None:
             raise executor.StageError(f"--params-file {path}: unknown key {key!r} for {cmd.id} "
@@ -177,7 +180,7 @@ def run_command(cfg, a) -> int:
     v = values_of(cmd, a)
     eff = effective_values(cmd, a)
     if v.get("print_params"):
-        print(json.dumps(eff, ensure_ascii=False, indent=1))
+        print(json.dumps({k: x for k, x in eff.items() if k not in NOT_FROM_FILE}, ensure_ascii=False, indent=1))
         return 0
     missing = [(o.name if o.positional else o.flags[0]) for o in cmd.options if o.required and o.name not in eff]
     if missing:

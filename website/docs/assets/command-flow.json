@@ -10950,10 +10950,10 @@
   "goal_existing": "note: the goal's own output already exists in run {run}; the last step makes it again.",
   "model": "asks before calling the model; add --yes for unattended runs",
   "reused_title": "---- runs that already exist and are used as they are (--reuse-runs) ----",
-  "settings_flags": "Settings: flags on each command line. Add flags from `lawlean-cli <group> <command> --help`, or use --settings json for a params file per step.",
+  "settings_flags": "Settings: flags on each command line. Add flags from `lawlean-cli GROUP COMMAND --help`, or use --settings json for a params file per step.",
   "settings_json": [
-   "Settings: every step reads params-<step>.json (written below, keys are option names). Edit a file to change a setting;",
-   "add keys from `lawlean-cli <group> <command> --help`. --params-file and the daemon's job params use the same keys."
+   "Settings: every step reads its own params file, params-s1.json, params-s2.json and so on (written below, keys are option names). Edit a file to change a setting;",
+   "add keys from `lawlean-cli GROUP COMMAND --help`. --params-file and the daemon's job params use the same keys."
   ],
   "step_after": " (after {deps})",
   "step_title": "---- {id} {command}{after}",
