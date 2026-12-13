@@ -1,0 +1,169 @@
+# `lawlean-cli quality`
+
+Checks of answers and references.
+
+| Commands | Summary |
+|---|---|
+| [`check`](#quality-check) | Defect checks in Python and Lean |
+| [`check-pins`](#quality-check-pins) | Check that every corpus is at its pinned commit |
+| [`coverage`](#quality-coverage) | Source-to-IR coverage gate (omission checks and anchors) |
+| [`grounding`](#quality-grounding) | Check that every predicate of a sym answer is grounded in the source text |
+| [`linkcheck`](#quality-linkcheck) | Check relative links and heading anchors in Markdown files |
+| [`rule-checks`](#quality-rule-checks) | Rule checks without IR (citation wording, sanction to deleted article, R3 deeming) |
+| [`verify-refs`](#quality-verify-refs) | Check the graph's article references (review candidates) |
+
+### `quality check` { #quality-check }
+
+Defect checks in Python and Lean
+
+Kind: stage (writes a run with a manifest); Resource class: `lean`
+
+Defect checks in Python and Lean. Writes: check_report.
+
+**Examples**
+
+```bash
+lawlean-cli quality check
+lawlean-cli quality check --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--cmd` | `string` | `check` |  | one of `check`, `lean`, `all` | check: Python checks; lean: compile the Lean files; all: both. |
+| `--laws` | `string` |  |  | from `laws` | Comma-separated law uids to work on. |
+| `--today` | `string` |  |  | free date | Date taken as today, as YYYY-MM-DD (default: the corpus pin date). |
+| `--examples` | `integer` |  |  | free number | Number of example rows kept per finding. |
+| `--jobs` | `integer` |  |  | free number | Number of parallel processes. |
+| `--timeout` | `integer` |  |  | free number | Seconds before a single step is given up. |
+| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+
+### `quality check-pins` { #quality-check-pins }
+
+Check that every corpus is at its pinned commit
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+**Examples**
+
+```bash
+lawlean-cli quality check-pins
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--lock` | `path` |  |  | free path | Path of the corpus lock file (corpus.lock.json by default). |
+| `--data` | `path` |  |  | from `data_dirs` | Data directory that holds the corpora (the workspace data folder by default). |
+| `--tree` | `boolean` | `false` |  | switch | also require `git status` to be clean |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+
+### `quality coverage` { #quality-coverage }
+
+Source-to-IR coverage gate (omission checks and anchors)
+
+Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+Source-to-IR coverage gate (omission checks and anchors). Reads the outputs of earlier runs: laws, parsed_docs, sym_answers (the current run of the producing stage unless --input-run names another). Writes: coverage_report.
+
+**Examples**
+
+```bash
+lawlean-cli quality coverage
+lawlean-cli quality coverage --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--laws` | `string` |  |  | from `laws` | Comma-separated law uids to work on. |
+| `--workers` | `integer` |  |  | free number | Number of parallel workers. |
+| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+
+### `quality grounding` { #quality-grounding }
+
+Check that every predicate of a sym answer is grounded in the source text
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+**Examples**
+
+```bash
+lawlean-cli quality grounding --run <RUN>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--run` | `path` |  | yes | from `runs` | Run (or run directory) to read the input from. |
+| `--out` | `path` |  |  | free path | stage 01–02 outputs (default: two levels above --run if it has units.jsonl, else <workspace>/lawlean/out) |
+| `--glossary` | `path` |  |  | free path | File with the glossary of accepted terms. |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+
+### `quality linkcheck` { #quality-linkcheck }
+
+Check relative links and heading anchors in Markdown files
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+**Examples**
+
+```bash
+lawlean-cli quality linkcheck
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `paths` (positional) (repeatable) | `string` |  |  | free path | Markdown files or directories to check. |
+| `--all` | `boolean` | `false` |  | switch | include website/ |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+
+### `quality rule-checks` { #quality-rule-checks }
+
+Rule checks without IR (citation wording, sanction to deleted article, R3 deeming)
+
+Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+Rule checks without IR (citation wording, sanction to deleted article, R3 deeming). Reads the outputs of earlier runs: edges, laws, parsed_docs, units (the current run of the producing stage unless --input-run names another). Writes: rule_checks.
+
+**Examples**
+
+```bash
+lawlean-cli quality rule-checks
+lawlean-cli quality rule-checks --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--sanctions` | `string` |  |  | from `runs` | Run of extract_rules whose sanction records are checked (or a sanctions.jsonl path); empty skips the sanction check. |
+| `--judgements` | `string` |  |  | free text | JSON file with the hand judgement of the 30-row samples; its hash is kept in the run. |
+| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+
+### `quality verify-refs` { #quality-verify-refs }
+
+Check the graph's article references (review candidates)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+**Examples**
+
+```bash
+lawlean-cli quality verify-refs --graph <GRAPH>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--graph` | `path` |  | yes | from `runs` | stage 02 run directory |
+| `--cache` | `path` |  |  | free path | Directory with the cached law.go.kr answers. |
+| `--network` | `path` |  |  | from `runs` | use this lawgo-network run instead of rebuilding from the cache |
+| `--out` | `path` |  |  | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
+| `--workers` | `integer` | `4` |  | free number | Number of parallel workers. |
+| `--seed` | `integer` | `0` |  | free number | Seed of the random sample, so a run can be repeated. |
+| `--broken-csv` | `path` |  |  | free path | analysis/broken_refs.csv of the matching 03 run: adds precision per grade |
+| `--snapshot` | `path` |  |  | free path | read only the cache files this list names (default: the graph's lawgo_snapshot.jsonl if it has one) |
+| `--verbose -v` | `string` | `0` |  | free text | Print more detail. |
+| `--no-tui` | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
+| `--quiet -q` | `boolean` | `false` |  | switch | Print only warnings and errors. |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
