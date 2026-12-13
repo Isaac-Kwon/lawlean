@@ -162,7 +162,11 @@ def part_mutatis(ctx: Ctx, uid: str) -> list[dict]:
         if subs:
             item["substitutions"] = subs
             item["substitutions_rule_based"] = True
-        if _range_gap(item.get("sentence") or "", tg):
+        sent = item.get("sentence") or ""
+        if sent.count("관하여는") > 1 or "각각 준용" in sent:
+            item["uncertain"] = True
+            item["why"] = "several 준용 clauses in one sentence; the rule may have kept only some targets"
+        elif _range_gap(sent, tg):
             item["uncertain"] = True
             item["why"] = "a range 제N조부터 제M조까지 gave only its end points"
         if not tg and not item["negated"]:
@@ -283,6 +287,16 @@ def part_delegation(ctx: Ctx, uid: str, rule_titles: dict) -> dict:
 RE_MASK = re.compile(r"「[^」]+」(?:\s*제\d+조(?:의\d+)?(?:제\d+항)?(?:제\d+호)?(?:(?:,|ㆍ|및|또는)\s*제\d+조(?:의\d+)?)*)?")
 
 
+RE_OMITTED = re.compile(r"제\d+조(?:의\d+)?(?:\s*(?:및|,|ㆍ|부터|내지)\s*제\d+조(?:의\d+)?)*\s*(?:까지)?\s*생략")
+RE_OWN = re.compile(r"부칙\s*제\d+조(?:의\d+)?(?:제\d+항)?")
+
+
+def mask_buchik(text: str) -> str:
+    """Remove what looks like an article of the main text but is not: other laws' articles (「…」 제N조), the 부칙's own
+    articles (부칙 제N조) and omitted-article notes (제2조 및 제3조 생략)."""
+    return RE_OWN.sub(" ", RE_OMITTED.sub(" ", RE_MASK.sub(" ", text)))
+
+
 def law_buchik_index(ctx: Ctx, law: str) -> dict:
     """Per law, computed once: the 부칙 blocks as (promulgation, 시행일 clause, [(label, title, masked text, text)])."""
     d = ctx.buchik(law)
@@ -297,7 +311,7 @@ def law_buchik_index(ctx: Ctx, law: str) -> dict:
             if "다른 법령" in title or "다른 법률" in title:
                 continue            # these amend other laws: their article numbers are not ours
             text = a.get("text") or ""
-            items.append((a.get("label"), title, RE_MASK.sub(" ", text), text, bool(a.get("label"))))
+            items.append((a.get("label"), title, mask_buchik(text), text, bool(a.get("label"))))
         blocks.append({"promulgation": b.get("promulgation"), "clause": clause, "items": items})
     return {"blocks": blocks, "meta": d.get("meta") or {}}
 
@@ -523,7 +537,11 @@ def run(cfg: dict, path_of, ctx_info: dict, progress) -> dict:
     size_stats = {grp: size_dist(v) for grp, v in sizes.items()}
     outputs = ["bundle_index.jsonl", "bundles/", "bundle_stats.json", "bundle_report.md"]
     sample = []
-    if cfg["sample"]:
+    if cfg.get("articles"):
+        sample = [{"uid": u, "feature": "given"} for u in cfg["articles"]]
+        write_sample(ctx, path_of, sample)
+        outputs += ["sample.jsonl", "sample.md"]
+    elif cfg["sample"]:
         sample = stratified(pools, cfg["sample"], cfg["seed"])
         write_sample(ctx, path_of, sample)
         outputs += ["sample.jsonl", "sample.md"]

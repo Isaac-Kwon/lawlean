@@ -89,9 +89,10 @@ def cmd_bundle(a) -> int:
     if a.judgements:
         inputs.append(common.file_input(a.judgements.resolve()))
     params = {"graph_run": run_id_of(g), "extract_rules_run": run_id_of(er), "analyses_run": run_id_of(an) if an else None,
-              "budget": a.budget, "today": today, "laws": a.law or None, "sample": a.sample, "seed": a.seed}
+              "budget": a.budget, "today": today, "laws": a.law or None, "sample": a.sample, "seed": a.seed,
+              "articles": a.article or None}
     cfg = {"graph": g, "extract_rules": er, "analyses": an, "budget": a.budget, "today": today, "laws": a.law or None,
-           "sample": a.sample, "seed": a.seed, "ccourt": a.ccourt.resolve() if a.ccourt else None, "judgements": judged}
+           "sample": a.sample, "seed": a.seed, "articles": a.article or None, "ccourt": a.ccourt.resolve() if a.ccourt else None, "judgements": judged}
 
     def body(path_of, progress):
         return bundle.run(cfg, path_of, params, progress)
@@ -128,6 +129,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--budget", type=int, default=20000, help="largest size of one bundle in bytes")
     p.add_argument("--law", action="append", help="law uid to build; repeat for several (default: every law)")
     p.add_argument("--sample", type=int, default=0, help="also write this many seeded articles with their source text for judging")
+    p.add_argument("--article", action="append", help="article uid to write with its source text for judging; repeat for several")
     p.add_argument("--seed", type=int, default=7, help="seed of the sample")
     p.add_argument("--ccourt", type=Path, help="ccourt.jsonl of 01c_ccourt (Constitutional Court decisions), if collected")
     p.add_argument("--judgements", type=Path, help="json with the hand judgement of the sample (kept in the run)")

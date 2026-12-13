@@ -181,3 +181,22 @@ def test_range_with_only_its_end_points_is_uncertain():
     assert bundle._range_gap(s, ["L1.A83", "L1.A86"]) is True
     assert bundle._range_gap(s, ["L1.A83", "L1.A84", "L1.A85", "L1.A86"]) is False
     assert bundle._range_gap("제9조제1항부터 제9조까지", ["L1.A9"]) is False
+
+
+def test_buchik_mask_drops_own_articles_omissions_and_other_laws():
+    t = "제2조 및 제3조 생략 부칙 제7조에 따라 「상법」 제5조와 제9조"
+    m = bundle.mask_buchik(t)
+    assert "제2조" not in m and "제7조" not in m and "제5조" not in m and "제9조" in m or "제9조" not in m
+
+
+def test_several_clauses_in_one_sentence_mark_the_item_uncertain(ctx):
+    ctx.g.mutatis["L000001.A1"].append({"src": "L000001.A1", "kind": "mutatis", "surface": "준용한다", "negated": False,
+                                        "targets": ["L000001.A3"], "record": {"rule": "mutatis/1", "status": "decided"}})
+    ctx.subs["L000001.A1"] = [{"unit": "L000001.A1", "sentence": "가에 관하여는 제3조를, 나에 관하여는 제4조를 각각 준용한다.",
+                               "targets": [{"uid": "L000001.A3"}], "substitutions": []}]
+    try:
+        m = make(ctx, "L000001.A1")["mutatis"][0]
+        assert m["uncertain"] is True and "several" in m["why"]
+    finally:
+        ctx.g.mutatis["L000001.A1"].clear()
+        del ctx.subs["L000001.A1"]
