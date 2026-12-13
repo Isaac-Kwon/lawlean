@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+﻿# SPDX-License-Identifier: Apache-2.0
 """Generate the lawlean-cli reference pages and the explainer data from `lawlean-cli schema --json`.
 
     python scripts/dev/cli_docs.py --write   # (re)write website/docs/assets/cli-schema.json and website/docs/docs/cli-reference/*
@@ -225,7 +225,7 @@ def index_page(doc: dict, lang: str) -> str:
 
 def explorer_page(doc: dict, lang: str) -> str:
     t = TEXT[lang]
-    return (f"---\nhide:\n  - navigation\n  - toc\n---\n\n# {t['explorer_title']}\n\n{t['explorer_lead']}\n\n"
+    return (f"---\nhide:\n  - toc\n---\n\n# {t['explorer_title']}\n\n{t['explorer_lead']}\n\n"
             f"{{{{ cli-explorer }}}}\n\n<noscript>{t['jsfail']}</noscript>\n")
 
 
