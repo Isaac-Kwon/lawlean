@@ -22,6 +22,8 @@ describe("the daemon's command schema and choices", () => {
       expect(byOption.items.map((i) => i.value)).toEqual(["cited", "all"]);
       expect((await run.cliChoices({ provider: "runs", args: { stage: "nothing" } })).items).toEqual([]);
 
+      // providers no option of the schema uses yet are listed too
+      expect((await run.cliChoices({ provider: "batches" })).items[0]?.value).toBe("msgbatch_01");
       await expect(run.cliChoices({ provider: "models" })).rejects.toThrow(/cannot list models/);
       await expect(run.cliChoices({ provider: "nope" })).rejects.toMatchObject({ code: "not_found" });
     } finally {
