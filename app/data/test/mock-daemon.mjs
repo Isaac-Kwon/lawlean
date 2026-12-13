@@ -3,7 +3,7 @@
 // jobs only step through progress, and /v1/query returns canned rows.
 // Usage: node scripts/mock-daemon.mjs [port] [allowed origin ...]
 import { createHash, randomUUID } from "node:crypto";
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -35,7 +35,18 @@ const RUN_FILES = {
 
 const SEED_RUN = "20261212-101500-01_enumerate-3fa9";
 
-export function startMock({ port = 0, origins = [], step = 30, workspace = "mock" } = {}) {
+// Two runs of the lawmap stage whose `lawmap.json` was written by the stage (fixtures/runs, scripts/make-run-fixtures.py).
+const LAWMAP_RUNS = [
+  { run_id: "20261213-000002-lawmap-0002", dir: "lawmap-b", created_at: "2026-12-13T00:02:00Z", current: false },
+  { run_id: "20261213-000001-lawmap-0001", dir: "lawmap-a", created_at: "2026-12-13T00:01:00Z", current: true },
+];
+const LAWMAP_STAGE = {
+  id: "lawmap", version: 1, title: "Law map", status: "current", inputs: [], outputs: [{ artifact: "lawmap", path: "lawmap.json" }],
+  params: { type: "object", properties: {} }, parallel_unit: "law", resource_class: "cpu",
+};
+
+/** `lawmapRuns: true` adds the two lawmap runs and the lawmap stage; off by default so that other tests see the same runs. */
+export function startMock({ port = 0, origins = [], step = 30, workspace = "mock", lawmapRuns = false } = {}) {
   const epoch = randomUUID();
   let seq = 0;
   const sockets = new Set();
@@ -44,6 +55,14 @@ export function startMock({ port = 0, origins = [], step = 30, workspace = "mock
   const runs = [{
     run_id: SEED_RUN, stage: "01_enumerate", status: "succeeded", origin: "executed", created_at: "2026-12-12T01:15:00Z", ended_at: "2026-12-12T01:16:00Z", current: false,
   }];
+  const lawmapDirs = new Map();
+  if (lawmapRuns) {
+    for (const r of LAWMAP_RUNS) {
+      lawmapDirs.set(r.run_id, join(fixtures, "..", "runs", r.dir));
+      runs.unshift({ run_id: r.run_id, stage: "lawmap", status: "succeeded", origin: "executed", created_at: r.created_at, ended_at: r.created_at, current: r.current });
+    }
+    runs.sort((x, y) => (x.created_at < y.created_at ? 1 : -1));
+  }
   const presets = [];
   const requests = [];
   const keys = new Map();
@@ -134,12 +153,14 @@ export function startMock({ port = 0, origins = [], step = 30, workspace = "mock
     const [, , head, id, action] = path.split("/");
     if (path.startsWith("/v1/dataset/")) return dataset(res, decodeURIComponent(path.slice("/v1/dataset/".length)));
     if (path === "/v1/health") return json(res, 200, { name: "lawleand", version: "mock", api_version: 1, workspace });
-    if (path === "/v1/stages") return json(res, 200, { items: STAGES });
+    if (path === "/v1/stages") return json(res, 200, { items: lawmapRuns ? [...STAGES, LAWMAP_STAGE] : STAGES });
     if (path === "/v1/runs") return json(res, 200, { items: runs, next_cursor: null });
     if (head === "runs" && action === "files") {
       const rel = decodeURIComponent(path.split("/").slice(5).join("/"));
-      if (!(rel in RUN_FILES)) return fail(res, 404, "not_found", rel);
-      const bytes = Buffer.from(RUN_FILES[rel]);
+      const dir = lawmapDirs.get(decodeURIComponent(id));
+      const own = dir && rel === "lawmap.json" ? join(dir, rel) : null;
+      if (!own && !(rel in RUN_FILES)) return fail(res, 404, "not_found", rel);
+      const bytes = own ? readFileSync(own) : Buffer.from(RUN_FILES[rel]);
       const end = Number(/^bytes=0-(\d+)$/.exec(req.headers.range ?? "")?.[1] ?? NaN);
       if (!bytes.length && !Number.isNaN(end)) return fail(res, 416, "bad_request", "range");
       const part = Number.isNaN(end) ? bytes : bytes.subarray(0, end + 1);
@@ -152,6 +173,7 @@ export function startMock({ port = 0, origins = [], step = 30, workspace = "mock
     if (head === "runs" && id) {
       const run = runs.find((r) => r.run_id === id);
       if (!run) return fail(res, 404, "not_found", id);
+      if (lawmapDirs.has(id)) return json(res, 200, { run_id: id, stage: { id: "lawmap", version: 1 }, status: run.status, outputs: [{ artifact: "lawmap", path: "lawmap.json" }] });
       return json(res, 200, { run_id: id, stage: { id: run.stage, version: 1 }, status: run.status, outputs: ["analysis", "legal", "conflicts"].map((d) => ({ artifact: "analysis", path: d + "/" })) });
     }
     if (head === "current" && req.method === "PUT") {
