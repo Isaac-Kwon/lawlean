@@ -67,7 +67,7 @@ RE_DELEG = re.compile(                      # "…이 정하는" is the older wo
     r"\s*(?:따로\s*|별도로\s*)?(?:정하|정한|정할|정함|정해)")
 # "○○부장관이 정하여 고시하는 기준": a delegation to a notice of that authority, with no instrument word of its own
 # (issuer "행정기관의 장", "국토교통부 장관", "위원회": the word before only when it names whose head it is)
-RE_NOTICE_DELEG = re.compile(r"(?P<issuer>(?:[가-힣]+의\s*|[가-힣]+(?:부|처|청)\s)?[가-힣]*"
+RE_NOTICE_DELEG = re.compile(r"(?P<issuer>[가-힣]+의\s*장|(?:[가-힣]+(?:부|처|청)\s)?[가-힣]*"
                              r"(?:장관|청장|처장|위원회|위원장|원장|본부장|총장|장))\s*(?:이|가)\s*"
                              r"(?:따로\s*|별도로\s*|미리\s*)?(?:정하여|정해)\s*(?P<form>고시|공고)")
 # '별표 1 제4호', '별지 제2호서식', '법률 제20427호', '대통령령 제123호' 는 조문 참조가 아님
