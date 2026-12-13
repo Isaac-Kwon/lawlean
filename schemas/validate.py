@@ -98,8 +98,8 @@ def uid_key(uid: str):
 
 # Repository files of an export tree that are not export data (docs/contracts/export.md Â§1 lists only
 # export.json, laws/ and index/). Matched at the root of the tree only; data files are never skipped.
-REPO_DIRS = {".git", ".github", "scripts"}
-REPO_FILES = {"README.md", "CITATION.cff", ".gitattributes", ".gitignore", "AGENTS.md", "CLAUDE.md", "LICENSE"}
+REPO_DIRS = {".git", ".github", "scripts", "docs", "tests", ".pytest_cache", "__pycache__"}
+REPO_FILES = {"README.md", "CITATION.cff", ".gitattributes", ".gitignore", "AGENTS.md", "CLAUDE.md", "LICENSE", "requirements.txt"}
 
 
 def is_repo_file(rel: str) -> bool:
