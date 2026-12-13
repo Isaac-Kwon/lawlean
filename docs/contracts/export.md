@@ -40,6 +40,17 @@ index/
   edges_summary.tsv
 ```
 
+**Two trees.** The published data is two sites: lawlean-data (everything but Lean) and lawlean-lean (every file
+under `laws/<sym_group>/lean/`, at the same relative path). `python -m lawlean.export … --to <data> --lean-to <lean>`
+writes both; without `--lean-to` there is one tree, as above, and readers support both forms. In the split form the
+data tree's `export.json` has `"lean": {"url": "../lawlean-lean/"}`, resolved against the data tree's URL, and
+`meta.files.lean_*` are relative to that URL. The Lean tree has its own `export.json`: `schema` (`lawlean.lean/v1`),
+`source_runs` and `exporter` as in the data tree, `counts` (`groups`, `files`, `decls`) and, if packed,
+`encoding`. Each tree may be gzip-packed on its own (`"encoding": "gzip"` in its `export.json`; every other file
+but `version.json` is stored as `<path>.gz`) and each may have a `version.json` (`commit`, `time`) written when it
+is published. A partial export requires the same split as the existing tree.
+`python scripts/split_export.py <tree> --to <data> --lean-to <lean>` splits an existing single tree.
+
 `<law_uid>` is the unit-id prefix (`L011357`, `R…`, `O…`). A law without sym results has empty lists for
 `sym`, `vocab` and `lean_*` in `meta.files` and no such files.
 

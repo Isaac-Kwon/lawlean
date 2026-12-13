@@ -1,6 +1,6 @@
 """Command line of the exporter.
 
-    python -m lawlean.export --run <run dir | run_id> [--run …] --to <lawlean-data> [--law L011357 …]
+    python -m lawlean.export --run <run dir | run_id> [--run …] --to <lawlean-data> [--law L011357 …] [--lean-to <lawlean-lean>]
 
 `--run` takes lawlean.run/v1 runs or a plain pipeline output directory (01_enumerate + 02_build_graph files,
 optionally a sym directory: a 13_sym_run with answers.jsonl, or one holding *.sym.json documents). Without --law every law is exported. With --law on a
@@ -32,6 +32,7 @@ def parser(prog: str = "lawlean-cli export") -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog=prog, description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--run", action="append", required=True, help="input run (repeatable; later ones win)")
     ap.add_argument("--to", required=True, type=Path, help="export tree (lawlean-data checkout)")
+    ap.add_argument("--lean-to", type=Path, help="write the Lean files to their own tree (lawlean-lean checkout)")
     ap.add_argument("--law", action="append", default=[], help="law uid (repeatable, or comma separated)")
     ap.add_argument("--out-root", type=Path, default=ROOT.parent / "out", help="where run_ids are looked up")
     ap.add_argument("--sym-units", type=Path,
@@ -52,7 +53,7 @@ def main(argv: list[str] | None = None) -> int:
                   file=sys.stderr)
         selected = [u for item in a.law for u in item.split(",") if u]
         doc = export(a.to, roles, selected or None, commit, log=lambda m: print(m, file=sys.stderr, flush=True),
-                     publish=True, sym_units=a.sym_units)
+                     publish=True, sym_units=a.sym_units, lean_dest=a.lean_to)
     except ExportError as e:
         print(f"export failed: {e}", file=sys.stderr)
         return 1
