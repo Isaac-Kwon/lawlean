@@ -94,4 +94,4 @@ lawlean이 읽는 모든 환경 변수입니다. 키는 비밀값이라 어디�
 | `run_stages` | Stage and tool ids of the stage registry (lawlean-cli stages ls). |
 | `runs` | Runs in out/runs and out/legacy. Arguments: stage (several separated by commas), artifact (the run must output it; several separated by commas mean any of them), stage, status (default succeeded). The run that is current for its stage is marked. |
 | `sym_runs` | Runs that hold sym answers (artifact sym_answers), newest first. |
-| `workspace_repos` | Sibling repositories of the workspace that take exported files: lawlean-data, lawlean-lean, lawlean-viewer. |
+| `workspace_repos` | Sibling repositories of the workspace that take exported files: lawlean-data and lawlean-lean. |

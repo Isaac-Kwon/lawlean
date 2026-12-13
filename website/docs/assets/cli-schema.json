@@ -17398,7 +17398,7 @@
      "positional": false,
      "provider": "workspace_repos",
      "provider_args": {},
-     "provider_where": "Sibling repositories of the workspace that take exported files: lawlean-data, lawlean-lean, lawlean-viewer.",
+     "provider_where": "Sibling repositories of the workspace that take exported files: lawlean-data and lawlean-lean.",
      "required": false,
      "type": "path"
     },
@@ -17764,7 +17764,7 @@
      "positional": false,
      "provider": "workspace_repos",
      "provider_args": {},
-     "provider_where": "Sibling repositories of the workspace that take exported files: lawlean-data, lawlean-lean, lawlean-viewer.",
+     "provider_where": "Sibling repositories of the workspace that take exported files: lawlean-data and lawlean-lean.",
      "required": true,
      "type": "path"
     },
@@ -17906,7 +17906,7 @@
      "positional": false,
      "provider": "workspace_repos",
      "provider_args": {},
-     "provider_where": "Sibling repositories of the workspace that take exported files: lawlean-data, lawlean-lean, lawlean-viewer.",
+     "provider_where": "Sibling repositories of the workspace that take exported files: lawlean-data and lawlean-lean.",
      "required": true,
      "type": "path"
     },
@@ -22477,7 +22477,7 @@
   },
   {
    "name": "workspace_repos",
-   "where": "Sibling repositories of the workspace that take exported files: lawlean-data, lawlean-lean, lawlean-viewer."
+   "where": "Sibling repositories of the workspace that take exported files: lawlean-data and lawlean-lean."
   }
  ],
  "schema": "lawlean.cli-schema/v1"

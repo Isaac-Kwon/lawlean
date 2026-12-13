@@ -1,4 +1,4 @@
-# Migration checklist: lawlean/viewer/app renderer -> lawlean-viewer
+# Migration checklist: lawlean/viewer/app renderer -> app/web (formerly lawlean-viewer)
 
 Features of the old viewer (`src/renderer`) and where each goes. "Data" means export v1 does not carry it yet.
 
