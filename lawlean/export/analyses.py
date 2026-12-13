@@ -202,11 +202,11 @@ def rename_keys(obj, names: dict[str, str]):
     return obj
 
 
-HTML_TAG = re.compile(r"<(?:img|a|br|table|tr|td|span|div|p|font)\b[^>]*(?:>|$)", re.I)
+HTML_TAG = re.compile(r"</?(?:img|a|br|table|tr|td|span|div|p|font)\b[^>]*(?:>|$)", re.I)
 
 
 def strip_markup(obj):
-    """Cuts markup fragments out of strings (a truncated `<img src="http://www` of the source text is not a label)."""
+    """Cuts opening, closing and self-closing tags out of strings (a truncated `<img src="http://www` of the source text is not a label)."""
     if isinstance(obj, str):
         return HTML_TAG.sub("", obj).rstrip() if "<" in obj else obj
     if isinstance(obj, dict):
