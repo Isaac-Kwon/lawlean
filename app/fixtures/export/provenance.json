@@ -1,0 +1,117 @@
+{
+ "activities": {
+  "clauses": {
+   "code_commit": null,
+   "method": "rule",
+   "name": "clause split",
+   "run_id": "20261212-110000-13_sym_run-b204"
+  },
+  "corpus": {
+   "code_commit": "430ea6e88c58155121b8e0ea48b900a0a425aac3",
+   "method": "source",
+   "name": "legalize-kr",
+   "run_id": null
+  },
+  "export": {
+   "code_commit": null,
+   "method": "rule",
+   "name": "exporter",
+   "run_id": null
+  },
+  "graph": {
+   "code_commit": null,
+   "method": "rule",
+   "name": "reference parser",
+   "run_id": "20261212-110000-13_sym_run-b204"
+  },
+  "lean": {
+   "code_commit": null,
+   "method": "rule",
+   "name": "Lean generator",
+   "run_id": "20261212-110000-13_sym_run-b204"
+  },
+  "parse": {
+   "code_commit": null,
+   "method": "rule",
+   "name": "statute parser",
+   "run_id": "20261212-110000-13_sym_run-b204"
+  },
+  "rules": {
+   "code_commit": null,
+   "method": "rule",
+   "name": "rule-based extraction",
+   "run_id": "20261212-110000-13_sym_run-b204"
+  },
+  "slots": {
+   "code_commit": null,
+   "method": "rule",
+   "name": "clause slots",
+   "run_id": "20261212-110000-13_sym_run-b204"
+  },
+  "sym_model": {
+   "code_commit": null,
+   "method": "model",
+   "model": [
+    "example"
+   ],
+   "name": "symbolic IR request",
+   "prompt_hash": null,
+   "run_id": "20261212-110000-13_sym_run-b204"
+  }
+ },
+ "chains": {
+  "clause": [
+   "corpus",
+   "parse",
+   "clauses",
+   "export"
+  ],
+  "delegation": [
+   "corpus",
+   "parse",
+   "graph",
+   "rules",
+   "export"
+  ],
+  "lean": [
+   "corpus",
+   "parse",
+   "slots",
+   "sym_model",
+   "sym_check",
+   "lean",
+   "lean_compile",
+   "export"
+  ],
+  "ref": [
+   "corpus",
+   "parse",
+   "graph",
+   "api_refs",
+   "export"
+  ],
+  "rule": [
+   "corpus",
+   "parse",
+   "rules",
+   "export"
+  ],
+  "sym": [
+   "corpus",
+   "parse",
+   "slots",
+   "sym_model",
+   "sym_check",
+   "gate",
+   "rules",
+   "export"
+  ],
+  "term": [
+   "corpus",
+   "parse",
+   "graph",
+   "export"
+  ]
+ },
+ "schema": "lawlean.provenance/v1"
+}

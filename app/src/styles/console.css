@@ -1,0 +1,35 @@
+/*
+ * Chrome of the console, modern and mono themes: square hairline panels, tracked upper-case labels (Latin only;
+ * Hangul has no case) and monospace readouts. None of it touches statute text, which stays as in the other themes.
+ * Only the console theme glows.
+ */
+:root[data-theme="console"] {
+  --glow: 0 0 10px rgb(240 135 36 / 0.4);
+}
+:root:is([data-theme="console"], [data-theme="modern"], [data-theme="mono"]) :is(#app > header nav a, th, dt, .tabs > button, .seg > button, .brand) {
+  text-transform: uppercase; letter-spacing: 0.08em;
+}
+:root:is([data-theme="console"], [data-theme="modern"], [data-theme="mono"]) :is(#app > header nav a, th, dt) { font-size: 11px; }
+:root:is([data-theme="console"], [data-theme="modern"], [data-theme="mono"]) :is(td.num, dl > div > dd, .badge, .crumbs + h1 ~ p code) { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+:root:is([data-theme="console"], [data-theme="modern"], [data-theme="mono"]) #app > header { border-bottom: 1px solid var(--accent); }
+:root:is([data-theme="console"], [data-theme="modern"], [data-theme="mono"]) #app > header nav a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); }
+:root:is([data-theme="console"], [data-theme="modern"], [data-theme="mono"]) dl > div { border-left: 2px solid var(--accent); padding-left: var(--sp-2); }
+:root:is([data-theme="console"], [data-theme="modern"], [data-theme="mono"]) dl > div > dd { color: var(--syn-str); }
+:root:is([data-theme="console"], [data-theme="modern"], [data-theme="mono"]) thead th { border-bottom-color: var(--accent); }
+:root:is([data-theme="console"], [data-theme="modern"], [data-theme="mono"]) .tabs > button[aria-pressed="true"] { color: var(--accent); }
+:root:is([data-theme="console"], [data-theme="modern"], [data-theme="mono"]) :is(button, .tabs > button, nav a) { transition: color 0.15s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.15s cubic-bezier(0.23, 1, 0.32, 1); }
+@media (prefers-reduced-motion: reduce) {
+  :root:is([data-theme="console"], [data-theme="modern"], [data-theme="mono"]) :is(button, .tabs > button, nav a) { transition: none; }
+}
+
+/* Console: a faint glow on the chrome. */
+:root[data-theme="console"] :is(.brand, #app > header nav a[aria-current="page"], .tabs > button[aria-pressed="true"]) { text-shadow: var(--glow); }
+:root[data-theme="console"] .brand { color: var(--accent); }
+
+/* Modern and mono: cards and dialogs are solid panels. */
+:root:is([data-theme="modern"], [data-theme="mono"]) :is(.card, dialog, .state) { background: var(--surface); }
+
+/* Mono: no colour at all, so each marked word also carries the letter of its role. */
+:root[data-theme="mono"] .brand img { filter: grayscale(1); }
+:root[data-theme="mono"] .annotated.underline .marked::before { content: var(--r-tag); font-size: 9px; color: var(--muted); vertical-align: sub; }
+:root[data-theme="mono"] .annotated .legend-body .dot + span::before { content: var(--r-tag) " "; font-weight: 700; }

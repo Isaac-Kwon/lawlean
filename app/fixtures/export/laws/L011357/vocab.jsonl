@@ -1,0 +1,5 @@
+{"arity":1,"gloss":"personal information controller","kind":"prim","name":"개인정보처리자","origin":"model","phrase":"개인정보처리자","src":"L011357.A2.I5"}
+{"arity":2,"gloss":"consent of the data subject","kind":"prim","name":"동의","origin":"model","src":"L011357.A15.P1.I1"}
+{"arity":1,"kind":"prim","name":"수집","origin":"model","src":"L011357.A2.I2"}
+{"arity":1,"kind":"prim","name":"알림","origin":"model","src":"L011357.A15.P2"}
+{"arity":2,"kind":"prim","name":"정보주체","origin":"model","src":"L011357.A2.I3"}
