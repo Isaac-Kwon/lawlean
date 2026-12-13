@@ -224,7 +224,16 @@ def complete(cfg, words: list[str]) -> list[str]:
     before = words[:-1]
     groups = list(schema.GROUPS)
     if not before:
-        return [g for g in groups + ["schema", "choices", "inventory", "env", "run", "stages", "runs", "jobs", "daemon"] if g.startswith(cur)]
+        return [g for g in groups + ["schema", "choices", "inventory", "env", "run", "stages", "runs", "jobs", "daemon", "flow"] if g.startswith(cur)]
+    if before[0] == "flow":
+        if len(before) == 1:
+            return [x for x in ("plan", "show") if x.startswith(cur)]
+        if len(before) == 2 and not cur.startswith("-"):
+            from lawlean.cli import flow as cflow
+            from lawlean.cli import flowplan
+            found = [flowplan.goal_text(g) for g in cflow.goals(cflow.build_flow())]
+            return [g for g in found if g.startswith(cur) and (before[1] == "plan" or not g.startswith("artifact:"))]
+        return [f for f in ("--choose", "--set", "--reuse-runs", "--json", "--plain", "--submit", "--yes") if f.startswith(cur)]
     if before[0] in ("run", "stages") and len(before) == 1:
         return [s.id for s in stages.STAGES if s.id.startswith(cur)]
     if before[0] == "choices":

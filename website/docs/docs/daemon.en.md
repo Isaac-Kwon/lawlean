@@ -30,3 +30,16 @@ lawlean-cli jobs resume <job_id>
 The queue survives a restart: queued jobs stay queued, and interrupted jobs of resumable stages are queued again. Concurrency is limited per resource class (`cpu`, `io`, `llm`, `lean`) and per LLM endpoint.
 
 The HTTP interface is described in [Daemon API](protocols/daemon-api.md).
+
+## Plans
+
+`lawlean-cli flow plan <goal>` lists the jobs that bring about a command or an output artifact, in order. `--submit` sends them to the daemon as one plan: a job that reads the output of an earlier one waits (status `waiting`) until that job has succeeded, then starts on its run; if the earlier job fails or is cancelled, the waiting jobs are cancelled and the reason names it. The plan keeps going after the client is closed, also across a restart of the daemon.
+
+```
+lawlean-cli flow plan artifact:analysis [--choose ARTIFACT=COMMAND] [--set NAME=VALUE] [--reuse-runs] [--json]
+lawlean-cli flow plan analysis.survey-penalty --set gate=<run> --submit [--yes]
+lawlean-cli flow show graph.build          # reads, writes, what runs before and after
+lawlean --plan <plan_id>                   # the plan view of the terminal UI
+```
+
+`--reuse-runs` binds inputs to existing succeeded runs and leaves out the steps whose outputs already exist (the goal step stays). A model stage in the plan is confirmed once for the whole plan (`--yes` skips it). In the terminal UI, `l` on a command shows its plan and `s` submits it. The API is in the daemon contract (`POST /v1/plans`).

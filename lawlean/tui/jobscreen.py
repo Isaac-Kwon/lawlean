@@ -78,7 +78,9 @@ def job_lines(job: dict, log: list[str], size: tuple[int, int], glyphs: str = "u
     D = dashkit
     p = job.get("progress") or {}
     title = D.Line((f"{job['stage']}", "title"), (f"  {job['status']}", "dim"))
-    head = [tab_line(tab), D.Line(f"job {job['job_id']}  run {job['run_id']}")]
+    head = [tab_line(tab), D.Line(f"job {job['job_id']}  run {job['run_id'] or '-'}")]
+    if job.get("waiting_for"):
+        head.append(D.Line((f"waits for {', '.join(job['waiting_for'])}", "dim")))
     if p.get("total"):
         head.append(D.progress_line(p.get("done") or 0, p["total"], max(20, size[0] - 4), th))
     head += [D.Line(x) for x in progress_lines(job)]

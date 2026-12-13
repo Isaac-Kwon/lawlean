@@ -63,7 +63,8 @@ daemon; it reads the published lawlean-data only.
 ## 4. Jobs and runs
 
 - A job executes one stage and owns one run ([run.md](run.md)); `job_id` is the daemon's key, `run_id` the
-  directory. Job status uses the run status values.
+  directory. Job status uses the run status values, plus `waiting` for a job that waits for other jobs (§4a; its `run_id`
+  is null until then).
 - The queue is `out/jobs.sqlite`. After a restart, `queued` jobs stay queued; `running` jobs become
   `interrupted`, and those of resumable stages are re-queued automatically. `waiting_external` jobs are
   collected when the daemon next runs.
@@ -103,6 +104,48 @@ daemon; it reads the published lawlean-data only.
   `GET /v1/runs/{id}/files` lists a run's servable files.
 - The CLI can run a stage inline without the daemon; it writes the same manifests. A run directory is worked on
   by one process at a time (the OS lock of [run.md](run.md) §3.1).
+
+### 4a. Plans: jobs that wait for other jobs
+
+A goal plan (`lawlean-cli flow plan`, [command flow](../../website/docs/docs/cli-reference/command-flow.en.md)) is a list of jobs
+in which a job reads the output of earlier ones. The daemon takes it as one unit and keeps it going after the client has gone.
+
+- `POST /v1/plans` with `{"steps": [...]}` (1 to 200 steps). A step is a job request ([JobRequest](daemon-openapi.yaml)) plus
+  `id`, local to the plan (`s1`; letters, digits, `-`, `_`; not of the form `j` + 16 hex digits, which is a job id) and
+  `depends_on`: ids of other steps, or of jobs already in the queue. It answers `201` with `{"plan_id", "steps": [{"id", "job"}]}`
+  (`200` and the same plan when an `Idempotency-Key` repeats). `GET /v1/plans/{id}` gives the same document with the current
+  state of each job; `POST /v1/plans/{id}/cancel` cancels every job of the plan that has not finished.
+- A value `"step:<id>"` in `inputs` (artifact to run, or a list) or in `params` (an option that selects a run) names the run of
+  that step or job. It also makes the job depend on it. A single `POST /v1/jobs` takes `depends_on` and `step:<job id>` values
+  the same way (the dependencies are existing jobs).
+- **All or nothing.** Before anything is created the daemon checks every step: stage, params (a `step:` value stands for a run
+  id), scope, ids, unknown dependencies, cycles, that a `step:` value names an artifact the stage reads, and that a run named
+  directly has the artifact. A step that waits for nothing is also prepared (inputs, pins); when any step is refused the whole
+  request fails with the error of that step, no job is queued and no run directory is left.
+- **Waiting.** A step with dependencies is stored with status `waiting` and `run_id` null; `depends_on` lists the job ids and
+  `waiting_for` those that have not succeeded yet. When all of them have succeeded the daemon binds the `step:` values to the
+  run ids of those jobs, prepares the run like a normal submit (so inputs not named still come from `current/`, and a
+  `missing_input` or `pin_mismatch` found now makes the job `failed` with that message) and queues it. Events: `job.queued`
+  when the job is created and again when it leaves `waiting`; `job.finished` when it fails or is cancelled.
+- **Cascade.** When a job a waiting job depends on ends `failed` or `cancelled`, the waiting job is `cancelled` with
+  `error: "dependency <job id> (<stage>) <failed|cancelled>[: <message>]"`; the jobs that depend on that one follow, and each
+  reason names the job before it, so the chain leads to the first failure. An `interrupted` dependency (paused, or stopped by a
+  restart) leaves its dependents waiting; they continue when it has succeeded. Cancelling a waiting job is allowed and
+  cancels what depends on it the same way. Resuming a failed job does not undo the cancellation of its dependents.
+- **Restart.** `waiting` jobs live in `out/jobs.sqlite` with their request, so a restart loses none of them; the usual recovery
+  of `running` jobs applies to their dependencies, and the dependents are released when those finish.
+- Only a job with a `stage` of the registry can be a step; a tool is a stage (`tool_...`). The balancer treats a released job
+  like any other queued job, so a plan never runs more than the class limits allow.
+- A model-calling step is not confirmed by the daemon (clients show the confirmation once for the whole plan before sending,
+  as for a single job).
+
+`GET /v1/cli/flow` returns the command-flow document and the goals a plan can be made for; `GET /v1/cli/plan?goal=…` returns the
+plan of a goal exactly as `lawlean-cli flow plan` makes it (`choose=ARTIFACT=COMMAND`, `set=NAME=VALUE`, `reuse=true`, each
+repeatable where it makes sense). **Contract for a GUI that offers "plan and submit":** read the goals from `/v1/cli/flow`, show
+the plan from `/v1/cli/plan` (steps, `choices` to pick from, `placeholders` the user must fill, `reused` steps), let the user
+fill the placeholders by calling `/v1/cli/plan` again with `set=`, show one confirmation that lists the model-calling steps
+(`steps[].resource_class == "llm"`) once, then `POST /v1/plans` with the `jobs` of the plan and follow `GET /v1/plans/{id}` or
+the events. `run_id` of a job can be null while it is `waiting`, and `status` can be `waiting`.
 
 ## 5. Events
 

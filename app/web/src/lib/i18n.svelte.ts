@@ -380,6 +380,7 @@ const ko: Record<string, string> = {
   "Run": "실행",
   "failed": "실패",
   "Pause": "일시 중지",
+  "waits for": "기다리는 작업",
   "Resume": "이어서 실행",
   "Log": "로그",
   "Runs": "실행 기록",

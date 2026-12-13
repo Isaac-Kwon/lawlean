@@ -75,7 +75,7 @@ describe("the daemon carries the peek of any stage", () => {
       expect(ja.progress?.peek?.columns).toEqual(["law", "units"]);
       expect(jb.progress?.peek?.columns).toEqual(["law", "article", "answer"]);
       expect(ja.progress?.peek?.rows).toHaveLength(3);
-      const view = await src.run.runView(ja.run_id);
+      const view = await src.run.runView(ja.run_id!);
       expect(viewSteps(view, true).map((s) => s.title)).toEqual(["법령 읽기", "단위 쓰기"]);
       expect(await src.run.runView("no-such-run")).toBeNull();
     } finally {

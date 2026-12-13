@@ -28,7 +28,9 @@ JOB_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 DEVICES = re.compile(r"^(con|nul|aux|prn|com[0-9¹²³]|lpt[0-9¹²³])(\..*)?$", re.I)
 QUERY_TIMEOUT = 30.0
 JOB_REQUEST = {"stage": str, "preset": str, "params": dict, "inputs": dict, "scope": dict, "base_run": str,
-               "priority": int}
+               "priority": int, "depends_on": list}
+STEP_REQUEST = {**JOB_REQUEST, "id": str}
+PLAN_REQUEST = {"steps": list}
 
 
 def error_body(code: str, message: str, details=None) -> dict:
@@ -132,6 +134,10 @@ async def body_of(request: Request, allowed: dict, required: tuple = ()) -> dict
         raise ApiError("bad_request", "body is not JSON") from None
     if not isinstance(doc, dict):
         raise ApiError("bad_request", "body must be a JSON object")
+    return check_fields(doc, allowed, required)
+
+
+def check_fields(doc: dict, allowed: dict, required: tuple = ()) -> dict:
     for k, v in doc.items():
         if k not in allowed or not isinstance(v, allowed[k]) or (isinstance(v, bool) and allowed[k] is not bool):
             raise ApiError("bad_request", f"field {k!r} is unknown or has the wrong type")
@@ -252,6 +258,30 @@ def create_app(manager: Manager, port: int, origins: list[str], health: dict, sh
             items = [i for i in items if f in i["value"].lower() or f in i["label"].lower()]
         return {**res, "items": items[:limit], "total": len(items)}
 
+    @api.get("/v1/cli/flow")
+    def get_cli_flow():
+        """The lawlean.command-flow/v1 document (what each command reads and writes) and the goals a plan can be made for."""
+        from lawlean.cli import flow as cflow
+        flow = cflow.build_flow()
+        return {"flow": flow, "goals": cflow.goals(flow)}
+
+    @api.get("/v1/cli/plan")
+    async def get_cli_plan(request: Request, goal: str, reuse: bool = False):
+        """The lawlean.flow-plan/v1 plan of a goal (a command id or `artifact:<name>`), as `lawlean-cli flow plan` makes it:
+        `choose=ARTIFACT=COMMAND` and `set=NAME=VALUE` (repeatable), `reuse=true` for `--reuse-runs` (the daemon's run
+        registry). Its `jobs` are the steps of `POST /v1/plans`; `placeholders` lists what the caller still has to fill in."""
+        from lawlean.cli import flowplan
+        from lawlean.platform import executor
+
+        def make():
+            q = request.query_params
+            return flowplan.build(cfg, flowplan.parse_goal(goal), flowplan.parse_pairs(q.getlist("choose"), "choose"),
+                                  flowplan.parse_pairs(q.getlist("set"), "set"), reuse)
+        try:
+            return await run_in_threadpool(make)
+        except (executor.StageError, KeyError) as e:
+            raise ApiError("not_found" if isinstance(e, KeyError) else "invalid_params", str(e.args[0])) from None
+
     # ---------- stages, runs ----------
 
     @api.get("/v1/stages")
@@ -356,6 +386,30 @@ def create_app(manager: Manager, port: int, origins: list[str], health: dict, sh
         doc = await body_of(request, JOB_REQUEST, ("stage",))
         job, _ = await run_in_threadpool(manager.submit, doc, request.headers.get("idempotency-key"))
         return JSONResponse(job, 201)
+
+    @api.post("/v1/plans")
+    async def submit_plan(request: Request):
+        doc = await body_of(request, PLAN_REQUEST, ("steps",))
+        steps = []
+        for i, st in enumerate(doc["steps"]):
+            if not isinstance(st, dict):
+                raise ApiError("bad_request", f"steps[{i}] must be an object")
+            try:
+                steps.append(check_fields(st, STEP_REQUEST, ("id", "stage")))
+            except ApiError as e:
+                raise ApiError(e.code, f"steps[{i}]: {e.message}") from None
+        plan = await run_in_threadpool(manager.submit_plan, steps, request.headers.get("idempotency-key"))
+        created = plan.pop("created")
+        return JSONResponse(plan, 201 if created else 200)
+
+    @api.get("/v1/plans/{plan_id}")
+    def get_plan(plan_id: str):
+        return manager.plan_view(check_job_id(plan_id))
+
+    @api.post("/v1/plans/{plan_id}/cancel")
+    async def cancel_plan(plan_id: str, request: Request):
+        await body_of(request, {})
+        return await run_in_threadpool(manager.cancel_plan, check_job_id(plan_id))
 
     @api.get("/v1/jobs/{job_id}")
     def get_job(job_id: str):

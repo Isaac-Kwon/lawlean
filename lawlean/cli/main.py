@@ -301,7 +301,7 @@ def job_rows(jobs: list[dict]) -> list[tuple]:
     for j in jobs:
         p = j.get("progress") or {}
         done = f"{p['done']}/{p['total']}" if p.get("total") else ""
-        rows.append((j["job_id"], j["stage"], j["status"], done, j["run_id"], j.get("error") or ""))
+        rows.append((j["job_id"], j["stage"], j["status"], done, j["run_id"] or "", j.get("error") or ""))
     return rows
 
 
@@ -363,6 +363,55 @@ def cmd_jobs_submit(cfg, a) -> int:
     for body in bodies:
         job = daemon.post("/v1/jobs", body)
         print(f"{job['job_id']} {job['run_id']}")
+    return 0
+
+
+def cmd_flow_plan(cfg, a) -> int:
+    """The jobs that bring about a goal, as the daemon takes them; optionally submitted as one plan."""
+    from lawlean.cli import flowplan
+    plan = flowplan.build(cfg, flowplan.parse_goal(a.goal), flowplan.parse_pairs(a.choose, "--choose"),
+                          flowplan.parse_pairs(a.set, "--set"), a.reuse_runs)
+    if not a.submit:
+        if a.json:
+            print(json.dumps(plan["jobs"], ensure_ascii=False, indent=1))
+        else:
+            print("\n".join(flowplan.lines(plan)))
+        return 0
+    flowplan.check_ready(plan)
+    if not plan["jobs"]:
+        raise executor.StageError("nothing to submit: the plan has no steps")
+    model = flowplan.model_steps(plan)
+    if model and not a.yes:
+        if not sys.stdin.isatty():
+            raise executor.StageError(f"{len(model)} stage(s) of the plan call a model "
+                                      f"({', '.join(m['stage'] for m in model)}) and can cost money; pass --yes to submit")
+        print(flowplan.confirm_text(plan), file=sys.stderr)
+        if input("[y/N] ").strip().lower() not in ("y", "yes"):
+            print("not submitted", file=sys.stderr)
+            return 1
+    done = flowplan.submit(_daemon(cfg), plan)
+    if a.json:
+        print(json.dumps(done, ensure_ascii=False, indent=1))
+        return 0
+    print(f"plan {done['plan_id']}")
+    for s in done["steps"]:
+        print(f"{s['id']:<4}{s['job']['job_id']}  {s['job']['stage']}  {s['job']['status']}")
+    print(f"follow it with: lawlean --plan {done['plan_id']}", file=sys.stderr)
+    return 0
+
+
+def cmd_flow_show(cfg, a) -> int:
+    from lawlean.cli import flow as cflow
+    from lawlean.cli import flowplan
+    flow = cflow.build_flow()
+    if a.json:
+        node = next((n for n in flow["nodes"] if n["id"] == a.command), None)
+        if node is None:
+            raise executor.StageError(f"unknown command {a.command} (see `lawlean-cli schema`)")
+        print(json.dumps({**node, "before": cflow.predecessors(flow, a.command), "after": cflow.successors(flow, a.command)},
+                         ensure_ascii=False, indent=1))
+        return 0
+    print("\n".join(flowplan.show_lines(flow, a.command)))
     return 0
 
 
@@ -506,6 +555,26 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--priority", type=int, default=0)
     p.add_argument("--yes", action="store_true", help="confirm a stage that calls a model")
     p.set_defaults(func=cmd_jobs_submit)
+
+    s = sub.add_parser("flow", help="what a command reads and writes, and plans that reach a goal").add_subparsers(
+        dest="sub", required=True)
+    p = s.add_parser("plan", help="the jobs that bring about a command or an artifact, in order (optionally submitted as one plan)")
+    p.add_argument("goal", help="a command id (graph.build) or artifact:<name>")
+    p.add_argument("--choose", action="append", default=[], metavar="ARTIFACT=COMMAND",
+                   help="take this command where several can produce the artifact (the plan lists the choices)")
+    p.add_argument("--set", action="append", default=[], metavar="NAME=VALUE",
+                   help="a value the plan leaves open (a run id, a path); sN.NAME=VALUE for one step")
+    p.add_argument("--reuse-runs", action="store_true",
+                   help="bind inputs to existing succeeded runs and leave out steps whose outputs already exist (the goal is kept)")
+    p.add_argument("--json", action="store_true", help="the job list (bodies of POST /v1/plans steps), or the daemon answer with --submit")
+    p.add_argument("--plain", action="store_true", help="plain text output (the default; kept for scripts)")
+    p.add_argument("--submit", action="store_true", help="send the plan to the daemon (started if needed) as one request")
+    p.add_argument("--yes", action="store_true", help="confirm that the plan's model stages can cost money")
+    p.set_defaults(func=cmd_flow_plan)
+    p = s.add_parser("show", help="inputs, outputs and what runs before and after a command")
+    p.add_argument("command")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_flow_show)
 
     sub.add_parser("config", help="show the effective configuration").set_defaults(func=cmd_config)
     from lawlean.cli import groups

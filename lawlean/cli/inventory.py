@@ -21,6 +21,7 @@ BEFORE_TOOLS = {"export.data"}
 MODE_PARAMS = ("cmd", "task", "mode", "command")
 
 LIBRARY = {
+    "lawlean/cli/flowplan.py": "goal plans for `lawlean-cli flow plan|show`, the TUI plan view and the daemon's /v1/cli/plan; built on cli/flow.py",
     "scripts/lawgo_catalog.py": "target catalogue of the law.go.kr collector; read by collection.lawgo-collect-all (choice provider lawgo_targets)",
     "scripts/lawgo_dashboard.py": "dashboard of collect_lawgo_all.py, drawn with platform/dashkit; no command line",
 }

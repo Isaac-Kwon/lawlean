@@ -68,7 +68,8 @@ TEXT = {
                      "names the artifact that passes between them. The data is generated from the stage registry and the CLI "
                      "schema (`{flow}`): {nodes} commands, {edges} links. To get somewhere, pick \"Plan a goal\": a command or an output "
                      "artifact. The page lists the commands to run, in a valid order, as shell lines and as a job list for the "
-                     "daemon; where an artifact can be made by several commands, you choose. Commands whose inputs or outputs the "
+                     "daemon; where an artifact can be made by several commands, you choose. `lawlean-cli flow plan <goal>` makes the same plan "
+                     "on the command line (`--submit` sends it to the daemon as one plan). Commands whose inputs or outputs the "
                      "code does not declare are listed at the end of the page.",
         "flow_jsfail": "The command flow needs JavaScript. The reference pages list the same commands and options.",
         "flow_link": "Command flow",
@@ -120,7 +121,8 @@ TEXT = {
                      "오른쪽에 놓이고, 각 연결선에는 둘 사이를 오가는 산출물 이름이 적힙니다. 데이터는 단계 레지스트리와 CLI "
                      "스키마(`{flow}`)에서 생성합니다. 명령 {nodes}개, 연결 {edges}개입니다. 목표에 이르려면 \"목표 계획\"에서 명령이나 출력 산출물을 "
                      "고르세요. 실행할 명령을 올바른 순서로 셸 명령줄과 데몬용 작업 목록으로 보여 주며, 산출물을 만드는 명령이 "
-                     "여럿이면 직접 고릅니다. 코드가 입력이나 출력을 선언하지 않은 명령은 페이지 끝에 모아 둡니다.",
+                     "여럿이면 직접 고릅니다. 명령줄에서는 `lawlean-cli flow plan <목표>`가 같은 계획을 만들고, `--submit`을 주면 데몬에 계획 하나로 "
+                     "보냅니다. 코드가 입력이나 출력을 선언하지 않은 명령은 페이지 끝에 모아 둡니다.",
         "flow_jsfail": "명령 흐름에는 JavaScript가 필요합니다. 레퍼런스 쪽은 같은 명령과 옵션을 표로 보여 줍니다.",
         "flow_link": "명령 흐름",
         "gaps_title": "코드가 선언하지 않은 것",

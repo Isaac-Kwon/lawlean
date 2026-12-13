@@ -2,7 +2,10 @@
 """The job manager: submit, schedule under the resource balancer, watch workers, recover after a restart."""
 from __future__ import annotations
 
+import json
 import os
+import re
+import shutil
 import sys
 import threading
 import time
@@ -18,7 +21,47 @@ from .queue import Queue
 
 TICK = 0.3
 PAUSED = "paused by the user"
-ACTIVE = ("queued", "running", "waiting_external")
+ACTIVE = ("waiting", "queued", "running", "waiting_external")
+STEP = "step:"                                    # an input or parameter value "step:<id>": the run of that job
+LOCAL_ID = re.compile(r"^[A-Za-z][A-Za-z0-9_-]{0,31}$")
+JOB_ID_FORM = re.compile(r"^j[0-9a-f]{16}$")      # what the queue generates; a plan-local step id never has this form
+MAX_STEPS = 200
+
+
+def step_refs(req: dict) -> list[str]:
+    """The ids named by ``"step:<id>"`` values of ``inputs`` and ``params`` (a string, or a list of strings)."""
+    found: list[str] = []
+    for key in ("inputs", "params"):
+        for value in (req.get(key) or {}).values():
+            for item in value if isinstance(value, list) else [value]:
+                if isinstance(item, str) and item.startswith(STEP) and item[len(STEP):] not in found:
+                    found.append(item[len(STEP):])
+    return found
+
+
+class Ident(dict):
+    """A mapping for ``bind_steps``: the listed ids are replaced, any other id stays as it is (or becomes ``fill``)."""
+
+    def __init__(self, fill: str | None = None, known: dict | None = None, prefix: str = ""):
+        super().__init__({k: prefix + v for k, v in (known or {}).items()})
+        self.fill, self.prefix = fill, prefix
+
+    def __missing__(self, key: str) -> str:
+        return self.fill if self.fill is not None else self.prefix + key
+
+
+def bind_steps(req: dict, mapping: dict[str, str]) -> dict:
+    """``req`` with every ``"step:<id>"`` value of ``inputs`` and ``params`` replaced through ``mapping``."""
+    def one(item):
+        if isinstance(item, str) and item.startswith(STEP):
+            return mapping[item[len(STEP):]]
+        return item
+
+    out = dict(req)
+    for key in ("inputs", "params"):
+        if key in out and isinstance(out[key], dict):
+            out[key] = {k: [one(i) for i in v] if isinstance(v, list) else one(v) for k, v in out[key].items()}
+    return out
 
 
 class ApiError(Exception):
@@ -89,6 +132,8 @@ class Manager:
     # ---------- views ----------
 
     def run_of(self, job: dict) -> runs.Run | None:
+        if not job["run_id"]:
+            return None                          # a waiting job has no run yet
         return runs.read(self.cfg.out / "runs" / job["run_id"] / "manifest.json", self.cfg.workspace)
 
     def view(self, job: dict) -> dict:
@@ -97,8 +142,15 @@ class Manager:
         out["params"] = job["params"] or {}
         if job["scope"]:
             out["scope"] = job["scope"]
+        if job.get("depends_on"):
+            out["depends_on"] = list(job["depends_on"])
+            if job["status"] == "waiting":
+                out["waiting_for"] = [d for d in job["depends_on"] if (self.queue.get(d) or {}).get("status") != "succeeded"]
+        for key in ("plan_id", "step"):
+            if job.get(key):
+                out[key] = job[key]
         reported = self.state.get(job["job_id"], {}).get("progress") \
-            or progress.read(self.cfg.out / "runs" / job["run_id"] / "progress")
+            or (progress.read(self.cfg.out / "runs" / job["run_id"] / "progress") if job["run_id"] else None)
         if reported:
             out["progress"] = reported
         return out
@@ -128,6 +180,9 @@ class Manager:
 
     def submit(self, req: dict, idem_key: str | None = None) -> tuple[dict, bool]:
         """-> (job, created). Problems with params, inputs or pins are reported and no run is created."""
+        if req.get("depends_on") or step_refs(req):
+            doc = self.submit_plan([{**req, "id": "step"}], idem_key, single=True)
+            return doc["steps"][0]["job"], doc["created"]
         with self.lock:
             if self.stopping:
                 raise ApiError("conflict", "the daemon is shutting down", 409)
@@ -161,6 +216,230 @@ class Manager:
         self.wake.set()
         return job, True
 
+    # ---------- plans: jobs that wait for other jobs ----------
+
+    def _check_step(self, step: dict) -> tuple[stages.Stage, dict]:
+        """Everything about a step that can be checked before its inputs exist; -> (stage, parameters)."""
+        priority = step.get("priority") or 0
+        if not -2 ** 63 <= priority < 2 ** 63:
+            raise ApiError("invalid_params", "priority is out of range")
+        try:
+            stage = stages.get(step["stage"])
+            params = presets.load(self.cfg, step["preset"], stage.id) if step.get("preset") else {}
+            params.update(step.get("params") or {})
+            dummy = bind_steps({"params": params}, Ident("run"))["params"]
+            executor.effective_params(self.cfg, stage, dummy, [])
+        except ApiError:
+            raise
+        except Exception as e:  # noqa: BLE001
+            raise as_api_error(e) from None
+        scope = step.get("scope") or {}
+        if set(scope) - {"laws", "articles"}:
+            raise ApiError("invalid_params", "scope takes laws and articles")
+        if stage.id not in partial.SCOPED and (scope.get("articles") or step.get("base_run")):
+            raise ApiError("invalid_params", f"bad params for {stage.id}: it does not take an article scope or base_run")
+        if step.get("base_run"):
+            if not (scope.get("laws") or scope.get("articles")):
+                raise ApiError("invalid_params", f"bad params for {stage.id}: base_run needs a scope")
+            try:
+                partial.check_earlier(self.store, stage, step["base_run"], pins.pinned(), "base run")
+            except Exception as e:  # noqa: BLE001
+                raise as_api_error(e) from None
+        reads = {i.artifact for i in stage.inputs}
+        for artifact, value in (step.get("inputs") or {}).items():
+            for item in value if isinstance(value, list) else [value]:
+                if not isinstance(item, str):
+                    raise ApiError("invalid_params", f"inputs.{artifact} must be a run id or a list of run ids")
+                if item.startswith(STEP):
+                    if artifact not in reads:
+                        raise ApiError("invalid_params", f"{stage.id} does not read {artifact}")
+                else:                                # a run that exists already: refused now when it lacks the artifact
+                    try:
+                        has = bool(self.store.get(item).outputs(artifact))
+                    except runs.RunError as e:
+                        raise ApiError("not_found", str(e), 404) from None
+                    if not has:
+                        raise ApiError("missing_input", f"run {item} has no {artifact}", 409)
+        return stage, params
+
+    def submit_plan(self, steps: list[dict], idem_key: str | None = None, single: bool = False) -> dict:
+        """Queue a list of jobs at once, or none (every step is checked before anything is created).
+
+        A step is a job request plus ``id`` (local to the plan) and ``depends_on`` (local ids or ids of jobs already in
+        the queue). A value ``"step:<id>"`` in ``inputs`` or ``params`` names the run of that job, which is bound when the
+        job has succeeded; it also makes the job depend on it. A step without dependencies is queued at once, every
+        other step is ``waiting`` (``run_id`` null) until all of its jobs have succeeded. -> {"plan_id", "steps", "created"}
+        """
+        with self.lock:
+            if self.stopping:
+                raise ApiError("conflict", "the daemon is shutting down", 409)
+            if not steps or len(steps) > MAX_STEPS:
+                raise ApiError("invalid_params", f"a plan has 1 to {MAX_STEPS} steps")
+            local: dict[str, dict] = {}
+            for st in steps:
+                sid = st.get("id")
+                if not isinstance(sid, str) or not LOCAL_ID.match(sid) or JOB_ID_FORM.match(sid):
+                    raise ApiError("invalid_params", f"step id {sid!r}: letters, digits, - and _, starting with a letter")
+                if sid in local:
+                    raise ApiError("invalid_params", f"step id {sid} is used twice")
+                local[sid] = st
+            keys = {sid: (idem_key if single else f"{idem_key}#{sid}") if idem_key else None for sid in local}
+            body = {sid: runs.dumps(st) for sid, st in local.items()}
+            if idem_key:
+                old = {sid: self.queue.by_key(k) for sid, k in keys.items()}
+                if any(old.values()):                  # every key of the request is looked at, not only the first
+                    first = next(iter(old.values()))
+                    plan_id = first and first.get("plan_id")
+                    rows = (self.queue.by_plan(plan_id) if plan_id else [first]) if first else []
+                    if not first or len(rows) != len(local) or not all(old.values()) or \
+                            {r["job_id"] for r in rows} != {r["job_id"] for r in old.values()} or \
+                            any(r["idem_key"] != keys.get(r["step"] or "step") or r["stage"] != local[r["step"] or "step"].get("stage")
+                                for r in rows):
+                        raise ApiError("conflict", "Idempotency-Key was used for another request", 409)
+                    return {**self.plan_view(plan_id or first["job_id"], rows), "created": False}
+            ids = {sid: self.queue.new_id() for sid in local}
+            deps: dict[str, list[str]] = {}
+            for sid, st in local.items():
+                refs = list(st.get("depends_on") or [])
+                if not all(isinstance(r, str) for r in refs):
+                    raise ApiError("invalid_params", f"step {sid}: depends_on takes ids")
+                for r in step_refs(st):
+                    if r not in refs:
+                        refs.append(r)
+                resolved: list[str] = []
+                for r in refs:
+                    if r == sid:
+                        raise ApiError("invalid_params", f"step {sid} depends on itself")
+                    if r in local:
+                        job_id = ids[r]
+                    else:
+                        other = self.queue.get(r)
+                        if not other:
+                            raise ApiError("not_found", f"step {sid}: no step or job {r}", 404)
+                        if other["status"] in ("failed", "cancelled"):
+                            raise ApiError("conflict", f"step {sid}: job {r} is {other['status']}", 409)
+                        job_id = r
+                    if job_id not in resolved:
+                        resolved.append(job_id)
+                deps[sid] = resolved
+            order: list[str] = []
+            visiting: set[str] = set()
+
+            def visit(sid: str) -> None:
+                if sid in order:
+                    return
+                if sid in visiting:
+                    raise ApiError("invalid_params", f"the steps depend on each other (around {sid})")
+                visiting.add(sid)
+                for d in deps[sid]:
+                    back = next((k for k, v in ids.items() if v == d), None)
+                    if back:
+                        visit(back)
+                visiting.discard(sid)
+                order.append(sid)
+
+            for sid in local:
+                visit(sid)
+            checked = {sid: self._check_step(local[sid]) for sid in order}
+            made: list[runs.Run] = []
+            try:                                     # steps that wait for nothing get their run now: a refusal stops the plan
+                for sid in order:
+                    st = local[sid]
+                    if not deps[sid]:
+                        stage, params = checked[sid]
+                        made.append(self.prepare(stage, params, st))
+                plan_id = "p" + ids[order[0]][1:]
+                by_step = {sid: made[i] for i, sid in enumerate(s for s in order if not deps[s])}
+                rows = []
+                for sid in order:
+                    st = local[sid]
+                    stage, params = checked[sid]
+                    req = {k: v for k, v in bind_steps(st, Ident(known=ids, prefix=STEP)).items() if k != "id"}
+                    req["depends_on"] = deps[sid]
+                    fields = dict(job_id=ids[sid], stage=stage.id, resource_class=stage.resource_class,
+                                  priority=st.get("priority") or 0, idem_key=keys[sid], request=runs.dumps(req),
+                                  depends_on=deps[sid] or None, plan_id=plan_id, step=sid)
+                    if sid in by_step:
+                        run = by_step[sid]
+                        endpoint, batch = llm_endpoint(stage, run.m["params"])
+                        fields.update(run_id=run.id, status="queued", created_at=run.m["created_at"], params=run.m["params"],
+                                      scope=run.m.get("scope"), base_run=run.m.get("base_run"), endpoint=endpoint,
+                                      batch=int(batch))
+                    else:
+                        held = bind_steps({"params": params}, Ident(known=ids, prefix=STEP))["params"]
+                        endpoint, batch = llm_endpoint(stage, held)
+                        fields.update(run_id=None, status="waiting", created_at=runs.now(), params=held,
+                                      scope=st.get("scope"), base_run=st.get("base_run"), endpoint=endpoint, batch=int(batch))
+                    rows.append(fields)
+                self.queue.add_many(rows)            # one transaction: all rows or none
+            except ApiError:
+                self._discard(made)
+                raise
+            except Exception as e:  # noqa: BLE001
+                self._discard(made)
+                raise as_api_error(e) from None
+            for sid in order:
+                self.hub.publish("job.queued", self.view(self.queue.get(ids[sid])), ids[sid])
+            result = {**self.plan_view(plan_id), "created": True}      # taken before the scheduler can start a job
+        self.wake.set()
+        return result
+
+    def _discard(self, made: list[runs.Run]) -> None:
+        """Remove runs created for a plan that was refused (no worker has seen them)."""
+        for run in made:
+            shutil.rmtree(self.cfg.out / "runs" / run.id, ignore_errors=True)
+
+    def plan_view(self, plan_id: str, rows: list[dict] | None = None) -> dict:
+        rows = rows if rows is not None else self.queue.by_plan(plan_id)
+        if not rows:
+            raise ApiError("not_found", f"no plan {plan_id}", 404)
+        return {"plan_id": plan_id, "steps": [{"id": r["step"], "job": self.view(r)} for r in rows]}
+
+    def cancel_plan(self, plan_id: str) -> dict:
+        with self.lock:
+            rows = self.queue.by_plan(plan_id)
+            if not rows:
+                raise ApiError("not_found", f"no plan {plan_id}", 404)
+            for r in reversed(rows):                  # the last steps first: nothing starts in between
+                if self.queue.get(r["job_id"])["status"] in ("waiting", "queued", "running", "waiting_external", "interrupted"):
+                    self.cancel(r["job_id"])
+        return self.plan_view(plan_id)
+
+    def _release(self) -> None:
+        """Waiting jobs: cancelled when a job they wait for failed or was cancelled, queued when all of them succeeded."""
+        again = True
+        while again:
+            again = False
+            for job in self.queue.with_status("waiting"):
+                gone = [d for d in job["depends_on"] or [] if not self.queue.get(d)]
+                dead = next((d for d in map(self.queue.get, job["depends_on"] or []) if d and d["status"] in ("failed", "cancelled")), None)
+                if gone or dead:
+                    why = (f"dependency {dead['job_id']} ({dead['stage']}) {dead['status']}"
+                           + (f": {dead['error']}" if dead.get("error") else "")) if dead else f"dependency {gone[0]} is gone"
+                    self._finish(job, "cancelled", None, why)
+                    again = True
+                elif all(self.queue.get(d)["status"] == "succeeded" for d in job["depends_on"] or []):
+                    self._start_waiting(job)
+                    again = True
+
+    def _start_waiting(self, job: dict) -> None:
+        job_id = job["job_id"]
+        try:
+            req = json.loads(job["request"])
+            mapping = {d: self.queue.get(d)["run_id"] for d in job["depends_on"]}
+            req = bind_steps(req, mapping)
+            stage = stages.get(req["stage"])
+            params = presets.load(self.cfg, req["preset"], stage.id) if req.get("preset") else {}
+            params.update(req.get("params") or {})
+            run = self.prepare(stage, params, req)
+        except Exception as e:  # noqa: BLE001
+            self._finish(job, "failed", None, as_api_error(e).message)
+            return
+        endpoint, batch = llm_endpoint(stage, run.m["params"])
+        self.queue.update(job_id, run_id=run.id, status="queued", params=run.m["params"], scope=run.m.get("scope"),
+                          base_run=run.m.get("base_run"), endpoint=endpoint, batch=int(batch))
+        self.hub.publish("job.queued", self.view(self.queue.get(job_id)), job_id)
+
     def prepare(self, stage: stages.Stage, params: dict, req: dict) -> runs.Run:
         input_runs: list[str] = []
         for artifact, value in (req.get("inputs") or {}).items():
@@ -181,9 +460,12 @@ class Manager:
     def cancel(self, job_id: str) -> dict:
         with self.lock:
             job = self.job(job_id)
-            if job["status"] not in ("queued", "running", "waiting_external", "interrupted"):
+            if job["status"] not in ("waiting", "queued", "running", "waiting_external", "interrupted"):
                 raise ApiError("conflict", f"job is {job['status']}", 409)
-            tree = self.procs.get(job_id)
+            if job["status"] == "waiting":
+                self._finish(job, "cancelled", None, None)
+                self.wake.set()
+                return self.view(self.queue.get(job_id))
             return self._stop_job(job, "cancelled")
 
     def pause(self, job_id: str) -> dict:
@@ -228,7 +510,7 @@ class Manager:
         """Change a running job that reports `controls`: paused, workers, gap."""
         with self.lock:
             job = self.job(job_id)
-            directory = self.cfg.out / "runs" / job["run_id"] / "progress"
+            directory = self.cfg.out / "runs" / (job["run_id"] or "-") / "progress"
             if job["status"] != "running" or "controls" not in (progress.read(directory) or {}):
                 raise ApiError("conflict", "the job is not running or takes no controls", 409)
             if not changes or not (1 <= changes.get("workers", 1) <= 16 and 0.2 <= changes.get("gap", 1) <= 600):
@@ -333,6 +615,7 @@ class Manager:
             if self.stopping:
                 return
             self._watch()
+            self._release()
             self._schedule()
             pointers = self.pointers()
             for stage_id, run_id in pointers.items():

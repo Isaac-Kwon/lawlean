@@ -92,6 +92,10 @@
   async function showLog(job: Job): Promise<void> {
     logJob = logJob === job.job_id ? "" : job.job_id;
     if (!logJob || logs[job.job_id]?.length) return;
+    if (!job.run_id) {                      // a waiting job has no run, so no log yet
+      stored[job.job_id] = "";
+      return;
+    }
     try {
       stored[job.job_id] = (await control.runFile(job.run_id, "logs/stage.log")).text;
     } catch {
@@ -147,7 +151,7 @@
   const resumable = (job: Job) =>
     ["interrupted", "waiting_external", "failed"].includes(job.status) && !!stages.find((s) => s.id === job.stage)?.resumable;
   const pausable = (job: Job) => job.status === "running" && !!stages.find((s) => s.id === job.stage)?.resumable;
-  const cancellable = (job: Job) => ["queued", "running", "waiting_external"].includes(job.status);
+  const cancellable = (job: Job) => ["waiting", "queued", "running", "waiting_external"].includes(job.status);
 </script>
 
 <div class="page">
@@ -214,6 +218,7 @@
         <tr>
           <td>{job.stage}</td>
           <td><span class="badge" class:warn={job.status === "failed" || job.status === "interrupted"}>{job.status}</span>
+            {#if job.status === "waiting" && job.waiting_for?.length}<div class="small muted">{t("waits for")} {job.waiting_for.join(", ")}</div>{/if}
             {#if job.error}<div class="small error">{job.error}</div>{/if}</td>
           <td>
             {#if job.progress}
@@ -221,7 +226,7 @@
               <span class="small muted">{job.progress.done}/{job.progress.total ?? "?"} {job.progress.unit ?? ""}{job.progress.failed ? ` · ${t("failed")} ${job.progress.failed}` : ""}</span>
             {/if}
           </td>
-          <td><code>{job.run_id}</code></td>
+          <td>{#if job.run_id}<code>{job.run_id}</code>{:else}<span class="muted">–</span>{/if}</td>
           <td>
             {#if cancellable(job)}<button onclick={() => act(() => control.cancel(job.job_id))}>{t("Cancel")}</button>{/if}
             {#if pausable(job)}<button onclick={() => act(() => control.pause(job.job_id))}>{t("Pause")}</button>{/if}

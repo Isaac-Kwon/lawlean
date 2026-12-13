@@ -357,6 +357,9 @@ export interface LoadProgress {
 export type RunStatus =
   | "queued" | "running" | "waiting_external" | "interrupted" | "succeeded" | "failed" | "cancelled";
 
+/** A run status, or `waiting`: the job waits for the jobs in `waiting_for` and has no run yet (daemon-api.md §4a). */
+export type JobStatus = RunStatus | "waiting";
+
 export interface Progress {
   done: number;
   total: number | null;
@@ -480,18 +483,29 @@ export interface JobRequest {
   stage: string;
   preset?: string;
   params?: Record<string, unknown>;
-  inputs?: Record<string, RunId>;
+  /** artifact -> run id (or ids); a value `step:<id>` names the run of a job of the same plan, or an existing job. */
+  inputs?: Record<string, RunId | RunId[]>;
   scope?: { laws?: LawUid[]; articles?: Uid[] };
   /** Partial rerun completing this earlier run of the same stage (run.md §3.4); needs scope. */
   base_run?: RunId;
   priority?: number;
+  /** Ids of jobs already in the queue (or, in a plan step, of other steps); the job waits until all have succeeded. */
+  depends_on?: string[];
 }
 
 export interface Job {
   job_id: string;
-  run_id: RunId;
+  /** null while the job is `waiting`: its run is made when the jobs it waits for have succeeded. */
+  run_id: RunId | null;
   stage: string;
-  status: RunStatus;
+  status: JobStatus;
+  /** Present for a job that depends on others. */
+  depends_on?: string[];
+  /** Present while `waiting`: the jobs of `depends_on` that have not succeeded yet. */
+  waiting_for?: string[];
+  /** Present for a job submitted through POST /v1/plans, with its local id in that plan. */
+  plan_id?: string;
+  step?: string;
   resource_class: "cpu" | "io" | "llm" | "lean";
   created_at: string;
   started_at?: string | null;
@@ -500,6 +514,7 @@ export interface Job {
   params?: Record<string, unknown>;
   scope?: { laws?: LawUid[]; articles?: Uid[] };
   base_run?: RunId | null;
+  /** error.message of the run; for a job cancelled because a job it waited for failed or was cancelled, the reason naming that job. */
   error?: string | null;
 }
 
@@ -525,6 +540,56 @@ export type RunEvent =
   /** State may have been missed (daemon restart or buffer overrun): reload jobs and runs. */
   | { type: "reset" };
 
+// ---- plans (daemon-api.md §4a) ----------------------------------------------------------------------------
+
+/** A job request with a plan-local id. Values `step:<id>` in inputs/params name the run of that step. */
+export interface PlanStep extends JobRequest {
+  id: string;
+}
+
+export interface Plan {
+  plan_id: string;
+  steps: { id: string; job: Job }[];
+}
+
+export interface FlowGoal {
+  kind: "command" | "artifact";
+  id: string;
+}
+
+export interface CliFlow {
+  flow: { schema: "lawlean.command-flow/v1"; nodes: Record<string, unknown>[]; edges: Record<string, unknown>[]; artifacts: Record<string, unknown>; gaps: Record<string, unknown> };
+  goals: FlowGoal[];
+}
+
+export interface CliPlanQuery {
+  /** A command id (`graph.build`) or `artifact:<name>`. */
+  goal: string;
+  /** `ARTIFACT=COMMAND` each. */
+  choose?: string[];
+  /** `NAME=VALUE` (or `sN.NAME=VALUE`) each. */
+  set?: string[];
+  /** Bind inputs to existing succeeded runs and leave out steps whose outputs exist (the goal step is kept). */
+  reuse?: boolean;
+}
+
+export interface FlowPlan {
+  schema: "lawlean.flow-plan/v1";
+  goal: FlowGoal;
+  choices: { key: string; artifact: string | null; consumer: string; options: string[]; chosen: string }[];
+  steps: {
+    id: string; command: string; kind: "stage" | "tool"; resource_class: "cpu" | "io" | "llm" | "lean"; depends_on: string[];
+    shell: string; request: JobRequest; provides: { artifact: string; to: string[] }[];
+  }[];
+  /** The steps of POST /v1/plans. */
+  jobs: PlanStep[];
+  reused: { step: string; command: string; stage: string; run_id: RunId }[];
+  /** The goal's own output already exists in this run (the goal step is kept in the plan). */
+  goal_existing: { run_id: RunId; stage: string } | null;
+  /** Values the caller must fill in (`<name>` strings in a step's params) before it submits. */
+  placeholders: { step: string; key: string; value: string }[];
+}
+
 export interface RunControl {
   stages(): Promise<StageInfo[]>;
   runs(filter?: { stage?: string; status?: RunStatus; limit?: number }): Promise<RunSummary[]>; // newest first
@@ -537,13 +602,22 @@ export interface RunControl {
   runView(runId: RunId): Promise<RunView | null>;
   /** A declared output or log of a run (/v1/runs/{id}/files/{path}), at most `maxBytes` from the start. */
   runFile(runId: RunId, path: string, maxBytes?: number): Promise<RunFile>;
-  jobs(filter?: { status?: RunStatus; limit?: number }): Promise<Job[]>; // newest first
+  jobs(filter?: { status?: JobStatus; limit?: number }): Promise<Job[]>; // newest first
   submit(request: JobRequest): Promise<Job>;
   cancel(jobId: string): Promise<Job>;
   /** Stops a running job of a resumable stage; it becomes `interrupted` and `resume` continues it. */
   pause(jobId: string): Promise<Job>;
   resume(jobId: string): Promise<Job>;
   adopt(stageId: string, runId: RunId): Promise<void>;
+  /** POST /v1/plans: all steps or none. */
+  submitPlan(steps: PlanStep[]): Promise<Plan>;
+  /** GET /v1/plans/{id}: the jobs of a plan with their current state. */
+  plan(planId: string): Promise<Plan>;
+  cancelPlan(planId: string): Promise<Plan>;
+  /** GET /v1/cli/flow: the command-flow document and the goals a plan can be made for. */
+  cliFlow(): Promise<CliFlow>;
+  /** GET /v1/cli/plan: the plan of a goal as `lawlean-cli flow plan` makes it. */
+  cliPlan(query: CliPlanQuery): Promise<FlowPlan>;
   presets(): Promise<Preset[]>;
   savePreset(preset: Preset): Promise<void>;
   deletePreset(name: string): Promise<void>;
