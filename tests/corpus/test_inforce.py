@@ -224,3 +224,14 @@ def test_dry_run_sends_nothing(tmp_path, monkeypatch, capsys):
     mod.cmd_fetch(type("A", (), {"list_run": str(run), "dry_run": False, "gap": 0})())
     assert "Needs user: LAWGO_OC" in capsys.readouterr().out
     assert (tmp_path / "overlay" / "requests.jsonl").is_file()
+
+
+def test_stale_pin_is_listed_and_current_pin_is_not():
+    laws = [{"uid": "L1", "law_id": "000001", "mst": 9, "title": "stale", "kind": "법률", "effective": "2020-01-01",
+             "n_articles": 3, "file": "kr/s/법률.md"},
+            {"uid": "L2", "law_id": "000002", "mst": 20, "title": "ok", "kind": "법률", "effective": "2020-01-01",
+             "n_articles": 3, "file": "kr/o/법률.md"}]
+    vers = {"000001": [row(9, "20200101"), row(10, "20250101")], "000002": [row(20, "20200101"), row(21, "20270101")]}
+    got = {r["uid"]: r for r in inforce.plan(laws, vers, "20261209")}
+    assert set(got) == {"L1"}
+    assert got["L1"]["reason"] == ["stale_pin"] and got["L1"]["mst"] == "10" and got["L1"]["need_overlay"]

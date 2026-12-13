@@ -87,6 +87,8 @@ def cmd_list(a) -> None:
         c = Counter()
         for r in rows:
             c["laws_listed"] += 1
+            for k in ("late", "stale_pin"):
+                c[k] += k in r["reason"]
             c["reason_" + "+".join(r["reason"])] += 1
             c["found_in_eflawList"] += r["found"]
             c["status_" + r["status"]] += 1
@@ -105,10 +107,12 @@ def cmd_list(a) -> None:
 def summary(rows: list[dict], c: Counter, date: str) -> str:
     d = f"{date[:4]}-{date[4:6]}-{date[6:]}"
     out = [f"# In-force versions on {d}", "",
-           "A law is listed when its pinned text takes effect after the date or has zero articles. The version in force "
+           "Every law is judged. It is listed when its pinned text takes effect after the date, has zero articles, or is stale (the version in force has another MST). The version in force "
            "is the one with the latest 시행일자 on or before the date among the versions in the cached `eflawList`.", "",
            "| count | what |", "|---|---|"]
-    for k, label in (("laws_listed", "laws listed"), ("found_in_eflawList", "found in eflawList (any version)"),
+    for k, label in (("laws_listed", "laws listed"), ("late", "pinned text takes effect after the date (later pin)"),
+                     ("stale_pin", "pinned text is older than the version in force (stale pin)"),
+                     ("found_in_eflawList", "found in eflawList (any version)"),
                      ("status_in_force", "a version in force on the date exists"),
                      ("status_not_yet", "every version takes effect after the date (not yet in force)"),
                      ("status_no_versions", "not in eflawList"), ("need_overlay", "in-force text differs from the pinned text (to fetch)"),

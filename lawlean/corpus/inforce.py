@@ -88,8 +88,8 @@ def plan(laws: Iterable[dict], versions: dict[str, list[dict]], date: str = DATE
          read_text: Callable[[dict], str] | None = None) -> list[dict]:
     """One record per law that needs an in-force version at `date`.
 
-    A law is listed when its pinned text takes effect after the date (or has no effective date) or has zero
-    articles. `laws` are rows of the graph run's laws.jsonl (uid, law_id, mst, title, kind, effective, n_articles,
+    Every law is judged. It is listed when its pinned text takes effect after the date (late, or no effective date),
+    has zero articles, or is stale (the version in force on the date has another MST than the pinned file). `laws` are rows of the graph run's laws.jsonl (uid, law_id, mst, title, kind, effective, n_articles,
     file). `need_overlay` is False only when the in-force version is the pinned text itself.
     """
     iso_date = f"{date[:4]}-{date[4:6]}-{date[6:]}"
@@ -97,20 +97,24 @@ def plan(laws: Iterable[dict], versions: dict[str, list[dict]], date: str = DATE
     for law in laws:
         late = not law.get("effective") or law["effective"] > iso_date
         zero = law.get("n_articles", 1) == 0
-        if not (late or zero):
-            continue
         sel = select_versions(versions.get(str(law["law_id"]), []), date)
         pinned_ef = str(law.get("effective") or "").replace("-", "")
+        in_force = sel["status"] == "in_force"
+        # stale pin: the pinned text is older than the version in force (another MST); same MST with a later
+        # 시행일자 than the date (late) is a pin that is ahead
+        stale = in_force and not late and sel["mst"] != str(law["mst"])
+        if not (late or zero or stale):
+            continue
         rec = {"uid": law["uid"], "law_id": str(law["law_id"]), "title": law["title"], "kind": law.get("kind"),
                "file": str(law["file"]).replace("\\", "/"), "pinned_mst": str(law["mst"]), "pinned_effective": pinned_ef,
-               "n_articles": law.get("n_articles"), "reason": [r for r, f in (("late", late), ("zero_articles", zero)) if f],
+               "n_articles": law.get("n_articles"), "reason": [r for r, f in (("late", late), ("stale_pin", stale), ("zero_articles", zero)) if f],
                **sel}
         if zero and read_text:
             rec["zero_class"], rec["zero_detail"] = zero_class(read_text(law), law["title"])
         else:
             rec["zero_class"] = rec["zero_detail"] = None
         rec["found"] = sel["status"] != "no_versions"
-        same = sel["status"] == "in_force" and sel["mst"] == rec["pinned_mst"] and sel["ef"] == pinned_ef
+        same = in_force and sel["mst"] == rec["pinned_mst"] and (sel["ef"] == pinned_ef or not late)
         rec["need_overlay"] = sel["status"] == "in_force" and not same
         rec["pinned_is_in_force"] = same
         out.append(rec)
