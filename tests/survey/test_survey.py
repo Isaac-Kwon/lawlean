@@ -26,10 +26,12 @@ def test_scc_finds_the_cycle():
     assert comps == [["a", "b", "c"], ["d"]]
 
 
-def test_burden_counts_reachable_laws_and_depth():
+def test_burden_counts_by_distance_and_weights_near_laws():
     res = network.burden(RING, OUT, {v: 1 for v in RING})
-    got = res[0] if isinstance(res, tuple) else res
-    assert got is not None
+    laws, arts, depth, d1, d2, d3, weighted = res["a"]
+    assert (laws, arts, depth, (d1, d2, d3)) == (3, 3, 3, (1, 1, 1))     # a -> b -> c -> d, and c -> a
+    assert weighted == 1.75                                              # 1 + 0.5 + 0.25
+    assert res["d"][0] == 0 and res["d"][6] == 0
 
 
 def test_louvain_and_betweenness_are_seeded():

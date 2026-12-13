@@ -19,13 +19,17 @@ import random
 from collections import Counter, defaultdict, deque
 from pathlib import Path
 
+from lawlean.lawmap import domains as lawmap_domains
+
 from . import common
 from .common import IN_FORCE, LATER, Ctx, article_of, law_of
 
 TOP_N = 30
 GRAPH_FILES = ("edges.jsonl", "units.jsonl")
 RULE_FILES: tuple = ()
-METRICS = ("in_degree", "pagerank", "kcore", "betweenness", "burden_laws", "burden_articles", "burden_depth")
+METRICS = ("in_degree", "pagerank", "kcore", "betweenness", "burden_laws", "burden_articles", "burden_depth",
+           "burden_weighted", "burden_d2")
+EXTRA_INPUTS = ("vocab/ministry_domain.tsv",)   # repo-relative; listed in the manifest with its sha256
 
 
 # ---------- graph construction ----------
@@ -261,7 +265,7 @@ def scc(nodes: list[str], out: dict[str, list[str]]) -> list[list[str]]:
 
 
 def burden(nodes: list[str], out: dict[str, list[str]], n_articles: dict[str, int]):
-    """Per law: (laws reachable, articles in them, depth). Reachability by bitsets over the SCC condensation,
+    """Per law: (laws reachable, articles in them, depth, laws at distance 1, 2, 3, depth-weighted count). Reachability by bitsets over the SCC condensation,
     depth = longest shortest path from the law (BFS)."""
     pos = {v: i for i, v in enumerate(sorted(nodes))}
     comps = scc(nodes, out)
@@ -298,7 +302,9 @@ def burden(nodes: list[str], out: dict[str, list[str]], n_articles: dict[str, in
                     dist[y] = dist[x] + 1
                     d = max(d, dist[y])
                     q.append(y)
-        res[v] = (cnt, a, d)
+        at = Counter(dist.values())
+        weighted = sum(n * 0.5 ** (k - 1) for k, n in at.items() if k >= 1)   # a law k steps away counts 2^-(k-1)
+        res[v] = (cnt, a, d, at.get(1, 0), at.get(2, 0), at.get(3, 0), round(weighted, 4))
     return res
 
 
@@ -330,11 +336,15 @@ def run(ctx: Ctx, life) -> dict:
     ctx.progress("burden")
     bur = burden(nodes, out, {u: l["n_articles"] - l["n_deleted_articles"] for u, l in laws.items()})
 
-    # ministry comparison: the first ministry of the law (the MP1 domain table is not merged yet)
-    csize, cmin = Counter(comm.values()), defaultdict(Counter)   # cmin: community -> ministry -> laws
+    # domain comparison: the MP1 ministry -> domain table, applied to the law's first ministry
+    table = lawmap_domains.load_table()
+    for l in laws.values():
+        row = table.get(l["ministry"]) if l["ministry"] else None
+        l["domain"] = row.domain if row else ""
+    csize, cmin = Counter(comm.values()), defaultdict(Counter)   # cmin: community -> domain -> laws
     for v in nodes:
-        if laws[v]["ministry"]:
-            cmin[comm[v]][laws[v]["ministry"]] += 1
+        if laws[v]["domain"]:
+            cmin[comm[v]][laws[v]["domain"]] += 1
     cmajor = {c: (m.most_common(1)[0] if m else ("", 0)) for c, m in cmin.items()}
 
     rows = []
@@ -344,16 +354,18 @@ def run(ctx: Ctx, life) -> dict:
         maj, mc = cmajor.get(c, ("", 0))
         tot = sum(cmin[c].values()) if c in cmin else 0
         rows.append({
-            "uid": v, "title": l["title"], "kind": l["kind"], "ministry": l["ministry"], "force": l["force"],
+            "uid": v, "title": l["title"], "kind": l["kind"], "ministry": l["ministry"], "domain": l["domain"], "force": l["force"],
             "effective": l["effective"], "in_degree": len(inn.get(v, ())), "out_degree": len(out.get(v, ())),
             "pagerank": pr[v], "kcore": core[v], "betweenness": bc[v], "community": comm[v],
-            "community_size": csize[c], "community_ministry": maj, "community_share": round(mc / tot, 4) if tot else None,
+            "community_size": csize[c], "community_domain": maj, "community_share": round(mc / tot, 4) if tot else None,
             "burden_laws": bur[v][0], "burden_articles": bur[v][1], "burden_depth": bur[v][2],
-            "own_ministry_in_community": cmin[c][l["ministry"]] if l["ministry"] else 0,
-            "mismatch": int(bool(l["ministry"]) and bool(maj) and l["ministry"] != maj and csize[c] >= 10)})
-    metric_cols = ["uid", "title", "kind", "ministry", "force", "in_degree", "out_degree", "pagerank", "kcore",
-                   "betweenness", "community", "community_size", "community_ministry", "community_share",
-                   "burden_laws", "burden_articles", "burden_depth", "own_ministry_in_community", "mismatch"]
+            "burden_d1": bur[v][3], "burden_d2": bur[v][4], "burden_d3": bur[v][5], "burden_weighted": bur[v][6],
+            "own_domain_in_community": cmin[c][l["domain"]] if l["domain"] else 0,
+            "mismatch": int(bool(l["domain"]) and bool(maj) and l["domain"] != maj and csize[c] >= 10)})
+    metric_cols = ["uid", "title", "kind", "ministry", "domain", "force", "in_degree", "out_degree", "pagerank", "kcore",
+                   "betweenness", "community", "community_size", "community_domain", "community_share",
+                   "burden_laws", "burden_articles", "burden_depth", "burden_d1", "burden_d2", "burden_d3",
+                   "burden_weighted", "own_domain_in_community", "mismatch"]
     common.write_tsv(life.out("law_metrics.network.tsv"), metric_cols, rows)
 
     top = []
@@ -361,23 +373,23 @@ def run(ctx: Ctx, life) -> dict:
         rk = sorted(rows, key=lambda r: (-r[m], r["uid"]))[:TOP_N]
         for i, r in enumerate(rk, 1):
             top.append({"metric": m, "rank": i, "uid": r["uid"], "article": "", "title": r["title"], "value": r[m],
-                        "ministry": r["ministry"], "force": r["force"]})
-    common.write_tsv(life.out("top_laws.tsv"), ["metric", "rank", "uid", "article", "title", "value", "ministry", "force"], top)
+                        "ministry": r["ministry"], "domain": r["domain"], "force": r["force"]})
+    common.write_tsv(life.out("top_laws.tsv"), ["metric", "rank", "uid", "article", "title", "value", "ministry", "domain", "force"], top)
 
     mism = [r for r in rows if r["mismatch"]]
-    mism.sort(key=lambda r: (r["own_ministry_in_community"], -(r["community_share"] or 0), r["uid"]))   # rarest own ministry first
+    mism.sort(key=lambda r: (r["own_domain_in_community"], -(r["community_share"] or 0), r["uid"]))   # rarest own domain first
     common.write_tsv(life.out("community_mismatch.tsv"),
-                     ["uid", "article", "title", "ministry", "force", "community", "community_size", "community_ministry",
-                      "community_share", "own_ministry_in_community"], ({**r, "article": ""} for r in mism))
+                     ["uid", "article", "title", "ministry", "domain", "force", "community", "community_size", "community_domain",
+                      "community_share", "own_domain_in_community"], ({**r, "article": ""} for r in mism))
     crows = []
     for c, sz in sorted(csize.items(), key=lambda x: (-x[1], x[0])):
         members = sorted((r for r in rows if r["community"] == c), key=lambda r: (-r["pagerank"], r["uid"]))
         maj, mc = cmajor.get(c, ("", 0))
-        crows.append({"community": c, "size": sz, "ministry": maj, "ministry_laws": mc,
+        crows.append({"community": c, "size": sz, "domain": maj, "domain_laws": mc,
                       "in_force": sum(r["force"] == IN_FORCE for r in members),
                       "not_yet": sum(r["force"] == LATER for r in members),
                       "top_laws": " | ".join(r["title"] for r in members[:3])})
-    common.write_tsv(life.out("communities.tsv"), ["community", "size", "ministry", "ministry_laws", "in_force", "not_yet", "top_laws"], crows)
+    common.write_tsv(life.out("communities.tsv"), ["community", "size", "domain", "domain_laws", "in_force", "not_yet", "top_laws"], crows)
 
     # article graph
     ctx.progress("articles")
@@ -433,12 +445,13 @@ def run(ctx: Ctx, life) -> dict:
         "article_nodes": len(anodes), "article_edges": len(apairs), "communities": len(csize),
         "communities_ge10": sum(1 for x in csize.values() if x >= 10),
         "largest_community": max(csize.values()), "mismatch_laws": len(mism),
-        "laws_with_ministry_in_big_communities": sum(1 for r in rows if r["ministry"] and r["community_size"] >= 10),
-        "ministry_reference": "first ministry of the law (MP1 domain table not merged at the time of this run)",
+        "laws_with_domain_in_big_communities": sum(1 for r in rows if r["domain"] and r["community_size"] >= 10),
+        "domain_reference": "vocab/ministry_domain.tsv (MP1) applied to the first ministry of the law; mismatch = own domain differs from the community's majority domain, community size >= 10",
+        "burden_note": "burden_laws is the transitive total and saturates (most laws reach most of the graph through hub laws); burden_d1/d2/d3 count laws at exactly that distance and burden_weighted counts a law k steps away as 0.5^(k-1), so near dependencies dominate the ranking",
         "edge_kinds": dict(Counter(k for v in ledges.values() for k in v)),
         "split": {m: common.split_stats(rows, "force", lambda r, m=m: r[m]) for m in METRICS},
         "mismatch_by_force": dict(Counter(r["force"] for r in mism)),
-        "mismatch_only_law_of_its_ministry_in_community": sum(1 for r in mism if r["own_ministry_in_community"] == 1),
+        "mismatch_only_law_of_its_domain_in_community": sum(1 for r in mism if r["own_domain_in_community"] == 1),
         "top30_by_force": {m: dict(Counter(t["force"] for t in top if t["metric"] == m)) for m in METRICS},
         "hub_laws_check": check,
     }

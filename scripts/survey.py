@@ -83,6 +83,7 @@ def main(argv: list[str] | None = None) -> int:
         inputs.append(analyses / "analysis" / "hub_laws.csv")
     if rules:
         inputs += [rules / f for f in mod.RULE_FILES]
+    inputs += [Path(__file__).resolve().parents[1] / f for f in getattr(mod, "EXTRA_INPUTS", ())]
     if a.judgements:
         inputs.append(a.judgements)
     params = {"graph_run": common.run_id_of(graph), "analyses_run": common.run_id_of(analyses) if analyses else None,
