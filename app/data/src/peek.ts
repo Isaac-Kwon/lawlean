@@ -5,7 +5,7 @@ import type { Peek, RunView } from "./contract";
 
 /** The sender sends at most one peek in this many seconds. */
 export const PEEK_EVERY = 10;
-export const PEEK_MAX = { rows: 20, columns: 20, counts: 20, cell: 120, name: 40 } as const;
+export const PEEK_MAX = { rows: 20, columns: 20, counts: 20, cell: 120, name: 40, title: 120, note: 240 } as const;
 
 export interface PeekTable {
   title: string;
@@ -36,7 +36,7 @@ export function peekTable(peek: Peek | undefined | null, nowSec: number, live: b
     .map(([name, value]) => ({ name: clip(name, PEEK_MAX.name), value }));
   const age = typeof peek.t === "number" ? Math.max(0, Math.round(nowSec - peek.t)) : null;
   return {
-    title: clip(peek.title ?? "", 120), step: peek.step ?? "", note: clip(peek.note ?? "", 240),
+    title: clip(peek.title ?? "", PEEK_MAX.title), step: peek.step ?? "", note: clip(peek.note ?? "", PEEK_MAX.note),
     age, stale: live && age !== null && age > 2 * PEEK_EVERY,
     columns, rows, counts, empty: !columns.length && !rows.length && !counts.length,
   };

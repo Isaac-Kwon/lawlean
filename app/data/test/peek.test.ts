@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { DaemonSource } from "../src/daemon";
 import type { Job } from "../src/contract";
-import { PEEK_EVERY, peekTable, viewSteps } from "../src/peek";
+import { PEEK_EVERY, PEEK_MAX, peekTable, viewSteps } from "../src/peek";
 import { startMock } from "./mock-daemon.mjs";
 
 describe("peekTable", () => {
@@ -21,6 +21,17 @@ describe("peekTable", () => {
     expect(p.age).toBe(30);
     expect(p.stale).toBe(true);
     expect(PEEK_EVERY).toBe(10);
+  });
+  it("clips the title to 120 and the note to 240 characters, ending in an ellipsis", () => {
+    expect(PEEK_MAX.title).toBe(120);
+    expect(PEEK_MAX.note).toBe(240);
+    const p = peekTable({ title: "t".repeat(500), note: "n".repeat(500), columns: ["a"] }, 0, true)!;
+    expect(p.title).toHaveLength(120);
+    expect(p.title.endsWith("…")).toBe(true);
+    expect(p.note).toHaveLength(240);
+    const exact = peekTable({ title: "t".repeat(120), note: "n".repeat(240), columns: ["a"] }, 0, true)!;
+    expect(exact.title).toBe("t".repeat(120));
+    expect(exact.note).toBe("n".repeat(240));
   });
   it("is stale only while the job is live, and empty when it carries nothing", () => {
     expect(peekTable({ t: 0, columns: ["a"] }, 100, false)!.stale).toBe(false);

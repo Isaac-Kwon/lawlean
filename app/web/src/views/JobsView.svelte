@@ -191,7 +191,7 @@
       </select>
     </label>
   </div>
-  <div class="toolbar">
+  <div class="toolbar submitbar">
     <button type="button" onclick={() => submit(null)} disabled={!stageId}>{t("Submit")}</button>
     <input bind:value={newPreset} placeholder={t("Preset name")} aria-label={t("Preset name")} />
     <button type="button" onclick={savePreset} disabled={!newPreset}>{t("Save preset")}</button>
@@ -259,6 +259,8 @@
 </div>
 
 <style>
+  /* Stays in view while the form scrolls: the Submit row is never hidden under a panel or below the fold. */
+  .submitbar { position: sticky; bottom: 0; z-index: 1; background: var(--bg); padding: var(--sp-1) 0; border-top: 1px solid var(--border); }
   .form { display: grid; gap: var(--sp-2); }
   .form label { display: grid; gap: 2px; font-size: var(--fs-sm); color: var(--muted); }
   textarea { font: var(--fs-sm) var(--mono); color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); }

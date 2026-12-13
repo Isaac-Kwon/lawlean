@@ -17,6 +17,7 @@ import argparse
 import importlib.util
 import json
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -32,11 +33,24 @@ def load_generator():
     return mod
 
 
+def code_state(src: Path) -> tuple[str, bool]:
+    """The commit of the lawlean source the stage ran from, and whether tracked files differ from it. The fixtures'
+    own directory is left out, so regenerating them does not make the source look dirty."""
+    def git(*args: str) -> str:
+        return subprocess.run(["git", "-C", str(src), *args], capture_output=True, text=True, check=True).stdout.strip()
+    try:
+        return git("rev-parse", "HEAD"), bool(git("status", "--porcelain", "--untracked-files=no", "--", ".", ":(exclude)app/data/fixtures"))
+    except (OSError, subprocess.CalledProcessError):
+        raise SystemExit(f"error: {src} is not a git checkout, so the code commit of the fixtures cannot be recorded")
+
+
 def build(g, name: str, src: Path) -> None:
     tmp = Path(tempfile.mkdtemp(prefix="lawlean-run-fixtures-"))
     try:
         runs = g.make_inputs(tmp)
         doc = g.lawmap_run(tmp, runs, src)
+        # the real commit of the source that ran the stage (the analyses generator passes the placeholder "fixture")
+        doc["run"]["code_commit"], doc["run"]["code_dirty"] = code_state(src)
         target = OUT / name
         shutil.rmtree(target, ignore_errors=True)
         target.mkdir(parents=True)
