@@ -1,8 +1,9 @@
 // What the article text view writes on each word: the sentence role (from the published clauses, references,
 // defined terms and notes) and the Lean counterpart (from the article's norms and their symbols). All offsets
-// here are UTF-16. Only what the data says is called exact; a word that merely resembles a symbol is a guess.
+// here are UTF-16. Positions the data carries (sym `align`, the Lean index `symbols`) are used first, each with
+// the rule that found it; a word that the browser itself matches by spelling is a guess.
 import { utf16 } from "../lib/segments";
-import type { ArticleNorms, Norm, Ref, SymbolInfo } from "./contract";
+import type { AlignVia, ArticleNorms, LeanSymbol, LeanVariant, Norm, Ref, SymbolInfo } from "./contract";
 import type { ClauseRecord, LawRecord } from "./records";
 
 export type RoleKind =
@@ -24,16 +25,20 @@ export interface RoleMark {
 }
 
 /**
- * "phrase": the analysis itself quotes these words as the symbol's phrase (exact). The others are guesses from
- * the spelling: "name" the words equal the symbol's name, "part" / "gloss" a word of the symbol's own source unit
+ * "exported": the data places the symbol here (`via` says by which rule). The others are made in the browser:
+ * "phrase" the analysis itself quotes these words as the symbol's phrase (exact); the rest are guesses from the
+ * spelling: "name" the words equal the symbol's name, "part" / "gloss" a word of the symbol's own source unit
  * occurs in its name / explanation.
  */
-export type Match = "phrase" | "name" | "part" | "gloss";
-export const isExact = (m: Match): boolean => m === "phrase";
+export type Match = "exported" | "phrase" | "name" | "part" | "gloss";
+export const isExact = (m: Match): boolean => m === "exported" || m === "phrase";
 
 export interface SymbolMark {
   symbol: SymbolInfo;
   match: Match;
+  /** Exported positions only: the rule, and the "<item id>.<field>" that took the symbol from these words. */
+  via?: AlignVia;
+  uses?: string[];
   start: number;
   end: number;
 }
@@ -47,6 +52,8 @@ export interface Word {
   symbols: (SymbolMark & { first: boolean })[];
   /** Norms whose source clause holds this word (exact, but for the clause, not the word). */
   norms: Norm[];
+  /** "<item id>.<field>" of the text fields (tgt, obj) the data takes from this word. */
+  fields: string[];
   /** Norms whose source clause begins at this word. */
   starts: Norm[];
 }
@@ -95,7 +102,7 @@ const overlaps = (w: { start: number; end: number }, m: { start: number; end: nu
 
 function split(text: string): Word[] {
   return [...text.matchAll(/\S+/g)].map((m) => ({
-    start: m.index, end: m.index + m[0].length, text: m[0], roles: [], symbols: [], norms: [], starts: [],
+    start: m.index, end: m.index + m[0].length, text: m[0], roles: [], symbols: [], norms: [], fields: [], starts: [],
   }));
 }
 
@@ -153,8 +160,29 @@ function written<T>(text: string, words: Word[], names: [string, T][]): { start:
   return out;
 }
 
-function symbolMarks(uid: string, text: string, words: Word[], vocab: SymbolInfo[]): SymbolMark[] {
-  const out: SymbolMark[] = [];
+/** The data's own positions in this unit; `placed` also holds the symbols it places in other units. */
+function exportedMarks(uid: string, text: string, record: ArticleNorms | null) {
+  const marks: SymbolMark[] = [];
+  const fields: { start: number; end: number; uses: string[] }[] = [];
+  const placed = new Set<SymbolInfo>();
+  const byName = new Map((record?.vocab ?? []).map((v) => [v.name, v]));
+  for (const [unit, a, b, name, via, uses] of record?.align ?? []) {
+    const symbol = byName.get(name);
+    if (symbol) placed.add(symbol);
+    if (unit !== uid) continue;
+    const span = { start: utf16(text, a), end: utf16(text, b) };
+    if (symbol) marks.push({ symbol, match: "exported", via, uses, ...span });
+    else if (!name) fields.push({ ...span, uses });
+  }
+  return { marks, fields, placed };
+}
+
+function symbolMarks(
+  uid: string, text: string, words: Word[], vocab: SymbolInfo[], exported: SymbolMark[], placed: Set<SymbolInfo>,
+): SymbolMark[] {
+  const out: SymbolMark[] = [...exported];
+  // the browser only looks for symbols the data does not place, and only its quoted phrases may share a word
+  vocab = vocab.filter((v) => !placed.has(v));
   const taken = (m: { start: number; end: number }) => out.some((o) => overlaps(o, m));
   const { s, at } = squeeze(text);
   for (const symbol of vocab) {
@@ -189,7 +217,11 @@ export function annotate(uid: string, text: string, marks: Marks): Annotation {
     roles.push({ role: "term", detail: m.of, start: m.start, end: m.end });
   }
   const vocab = marks.record?.vocab ?? [];
-  const symbols = symbolMarks(uid, text, words, vocab);
+  const exported = exportedMarks(uid, text, marks.record);
+  const symbols = symbolMarks(uid, text, words, vocab, exported.marks, exported.placed);
+  for (const f of exported.fields) {
+    for (const w of words) if (overlaps(w, f)) w.fields.push(...f.uses.filter((u) => !w.fields.includes(u)));
+  }
   for (const role of ROLE_ORDER) {
     for (const m of roles.filter((r) => r.role === role)) {
       words.filter((w) => overlaps(w, m)).forEach((w, i) => {
@@ -198,7 +230,12 @@ export function annotate(uid: string, text: string, marks: Marks): Annotation {
     }
   }
   for (const m of symbols) {
-    words.filter((w) => overlaps(w, m)).forEach((w, i) => w.symbols.push({ ...m, first: i === 0 }));
+    words.filter((w) => overlaps(w, m)).forEach((w, i) => {
+      // one row per symbol and word, however many places in the word the data names
+      const same = w.symbols.find((s) => s.symbol === m.symbol);
+      if (!same) w.symbols.push({ ...m, first: i === 0 });
+      else if (m.uses) same.uses = [...new Set([...(same.uses ?? []), ...m.uses])];
+    });
   }
   for (const slot of marks.record?.slots ?? []) {
     if (slot.unit !== uid || !slot.span) continue;
@@ -209,7 +246,7 @@ export function annotate(uid: string, text: string, marks: Marks): Annotation {
       if (i === 0) w.starts.push(...norms);
     });
   }
-  const located = new Set(symbols.map((m) => m.symbol));
+  const located = new Set([...symbols.map((m) => m.symbol), ...exported.placed]);
   return { words, unlocated: vocab.filter((v) => v.src === uid && !located.has(v)) };
 }
 
@@ -246,6 +283,27 @@ export function declaredAt(name: string, conversion: Conversion, files: { file: 
     if (i >= 0) return { file, line: i + 1, text: lines[i]!.trim() };
   }
   return null;
+}
+
+/** The declaration and use lines the Lean index records for a symbol, read from the files of `variant`. */
+export function indexedSpots(
+  entry: LeanSymbol, variant: LeanVariant, decls: { norm_id?: string; name: string; file: string }[],
+  files: { file: string; lines: string[] }[],
+): { declared: LeanSpot | null; used: LeanSpot[] } {
+  const side = variant === "pure" ? 0 : 1;
+  const spot = (file: string | undefined, line: number): LeanSpot | null => {
+    const text = files.find((f) => f.file === file)?.lines[line - 1];
+    return file && text !== undefined ? { file, line, text: text.trim() } : null;
+  };
+  // one Lean file per variant: the exporter does not shard Lean
+  const declared = entry.decl ? spot(files[0]?.file, Number(entry.decl.split(" ")[side])) : null;
+  const used = entry.uses.flatMap((u) => {
+    const [item, field, pure, human] = u.split(" ");
+    const d = decls.find((x) => x.norm_id === item || x.name.endsWith(`.${item}`));
+    const at = d && spot(d.file, Number(side ? human : pure));
+    return at ? [{ ...at, decl: item!, ...(field !== "-" ? { field: field! } : {}) }] : [];
+  });
+  return { declared, used };
 }
 
 /**

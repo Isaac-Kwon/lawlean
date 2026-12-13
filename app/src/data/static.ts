@@ -74,6 +74,8 @@ interface Meta {
 }
 
 interface LeanIndex {
+  /** term -> lines of its declaration and uses; absent in older data. */
+  symbols?: ArticleLean["symbols"];
   decls: ({ name: string; article: string; norm_id?: string; fixes?: Record<string, number> } & Record<LeanVariant, { file: string; start: number; end: number }>)[];
 }
 
@@ -422,7 +424,10 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
     // Source order, which reads better than the index's name order.
     decls.sort((a, b) => (a.file === b.file ? a.startLine - b.startLine : a.file < b.file ? -1 : 1));
     const conversions = await Promise.all(meta.files.lean_conversion.map((p) => this.json<Conversion>(p)));
-    return { article: id, variant, decls, conversion: conversions.flatMap((c) => c.entries) };
+    return {
+      article: id, variant, decls, conversion: conversions.flatMap((c) => c.entries),
+      ...(index.symbols ? { symbols: index.symbols } : {}),
+    };
   }
 
   /** The Lean files of the article's symbol group, for the lines where symbols are declared. */
