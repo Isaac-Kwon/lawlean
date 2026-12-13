@@ -18,3 +18,6 @@ import Lawlean.Examples.BaseLinks_L001872
 import Lawlean.Examples.ContraReading
 import Lawlean.Precedent
 import Lawlean.PIPA
+import Lawlean.Civil.Minor
+import Lawlean.Civil.MinorFacts
+import Lawlean.Civil.MinorTable

@@ -3215,6 +3215,104 @@
   ],
   "subcommands": {}
  },
+ "scripts/civil_minor_table.py": {
+  "description": "Decision table of the Lean model of 민법 minors' acts and the right of rescission (L7.1).",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "out",
+    "flags": [
+     "--out"
+    ],
+    "help": "directory of run directories",
+    "metavar": null,
+    "multiple": false,
+    "name": "out",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "to",
+    "flags": [
+     "--to"
+    ],
+    "help": "write into this directory instead of a new run directory",
+    "metavar": null,
+    "multiple": false,
+    "name": "to",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "corpus",
+    "flags": [
+     "--corpus"
+    ],
+    "help": "pinned legalize-kr checkout (read only)",
+    "metavar": null,
+    "multiple": false,
+    "name": "corpus",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": 0,
+    "dest": "verbose",
+    "flags": [
+     "-v",
+     "--verbose"
+    ],
+    "help": "more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기)",
+    "metavar": null,
+    "multiple": false,
+    "name": "verbose",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "no_tui",
+    "flags": [
+     "--no-tui"
+    ],
+    "help": "no live dashboard, plain progress lines (실시간 화면 끄기)",
+    "metavar": null,
+    "multiple": false,
+    "name": "no_tui",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "quiet",
+    "flags": [
+     "-q",
+     "--quiet"
+    ],
+    "help": "no progress bars or intermediate output (조용히)",
+    "metavar": null,
+    "multiple": false,
+    "name": "quiet",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
  "scripts/compare_graphs.py": {
   "description": "Compare two stage-02 graph runs (review candidates, not errors).",
   "options": [

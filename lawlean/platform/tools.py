@@ -105,6 +105,8 @@ TOOLS: list[Tool] = [
     T("lean", "emit", "module:lawlean.leangen.emit", "Two Lean versions of one symbol group from a sym document", run_as="lawlean.leangen.emit"),
     T("lean", "mutants", "module:lawlean.leangen.mutants", "Mutate a sym document and check that Lean rejects the mutants",
       resource_class="lean", run_as="lawlean.leangen.mutants"),
+    T("lean", "civil-minor-table", "scripts/civil_minor_table.py", "Decision table of the Lean model of minors' acts and rescission (민법)",
+      resource_class="lean", out_flag="to", corpora=("legalize-kr",)),
     T("lean", "backtranslate", "module:lawlean.leangen.backtranslate", "Lean back to plain Korean by templates",
       run_as="lawlean.leangen.backtranslate"),
     # --- export
