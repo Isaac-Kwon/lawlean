@@ -7,6 +7,8 @@ on:
       - "website/**"
       - "docs/contracts/**"
       - "docs/pipeline-manual.md"
+      - "lawlean/cli/**"
+      - "scripts/dev/cli_docs.py"
       - ".github/workflows/docs.yml"
   pull_request:
     paths:
@@ -36,6 +38,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
+      # the mkdocs hook checks the CLI reference against `lawlean-cli schema --json`, so lawlean must be importable
+      - run: pip install -e ..
       - run: mkdocs build --strict
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
