@@ -48,6 +48,28 @@ paths:
       responses:
         "200": { description: OK, content: { application/json: { schema: { type: object, required: [schema, groups, providers, commands, env], properties: { schema: { const: lawlean.cli-schema/v1 } } } } } }
         4XX: { $ref: "#/components/responses/Error" }
+  /v1/cli/flow:
+    get:
+      operationId: getCliFlow
+      tags: [meta]
+      summary: The lawlean.command-flow/v1 document (what each command reads and writes) and the goals a plan can be made for
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, required: [flow, goals], properties: { flow: { type: object }, goals: { type: array, items: { type: object, required: [kind, id], properties: { kind: { enum: [command, artifact] }, id: { type: string } } } } } } } } }
+        4XX: { $ref: "#/components/responses/Error" }
+  /v1/cli/plan:
+    get:
+      operationId: getCliPlan
+      tags: [meta]
+      summary: The plan of a goal, as `lawlean-cli flow plan` makes it
+      description: "`jobs` are the steps of POST /v1/plans. `placeholders` are the values the caller still has to fill in before it submits (`<name>` strings in a step's params). `reused` lists the steps left out by reuse=true, with the run that replaces each."
+      parameters:
+        - { name: goal, in: query, required: true, schema: { type: string }, description: "a command id (graph.build) or artifact:<name>" }
+        - { name: choose, in: query, schema: { type: array, items: { type: string } }, style: form, explode: true, description: "ARTIFACT=COMMAND, repeatable" }
+        - { name: set, in: query, schema: { type: array, items: { type: string } }, style: form, explode: true, description: "NAME=VALUE (or sN.NAME=VALUE), repeatable" }
+        - { name: reuse, in: query, schema: { type: boolean }, description: "bind inputs to existing succeeded runs and leave out steps whose outputs exist (the goal step is kept)" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, required: [schema, goal, steps, jobs, choices, reused, placeholders], properties: { schema: { const: lawlean.flow-plan/v1 }, goal: { type: object }, choices: { type: array, items: { type: object } }, steps: { type: array, items: { type: object } }, jobs: { type: array, items: { $ref: "#/components/schemas/PlanStep" } }, reused: { type: array, items: { type: object, properties: { step: { type: string }, command: { type: string }, stage: { type: string }, run_id: { type: string } } } }, placeholders: { type: array, items: { type: object, properties: { step: { type: string }, key: { type: string }, value: { type: string } } } } } } } } }
+        4XX: { $ref: "#/components/responses/Error" }
   /v1/cli/choices:
     get:
       operationId: getCliChoices
@@ -211,7 +233,7 @@ paths:
       tags: [jobs]
       summary: Jobs, newest first
       parameters:
-        - { name: status, in: query, schema: { $ref: "#/components/schemas/RunStatus" } }
+        - { name: status, in: query, schema: { $ref: "#/components/schemas/JobStatus" } }
         - { $ref: "#/components/parameters/Limit" }
         - { $ref: "#/components/parameters/Cursor" }
       responses:
@@ -229,6 +251,41 @@ paths:
       requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/JobRequest" } } } }
       responses:
         "201": { description: Queued, content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } } }
+        4XX: { $ref: "#/components/responses/Error" }
+  /v1/plans:
+    post:
+      operationId: submitPlan
+      tags: [jobs]
+      summary: Queue a whole plan (jobs that wait for other jobs) in one request, or none of it
+      description: "Every step is checked before anything is created; a refused step (unknown stage, bad params, a dependency cycle, a missing input of a step that waits for nothing) stops the whole plan and no job exists afterwards. A step without dependencies is queued at once; every other step is `waiting` (run_id null) until the jobs it depends on have succeeded, then its `step:` values are bound to their runs and it is queued. When one of them fails or is cancelled the step is cancelled with the reason naming that job. The plan keeps going when the client disconnects, and across a restart of the daemon. Idempotency-Key: a retry returns the same plan (200)."
+      parameters:
+        - { $ref: "#/components/parameters/Client" }
+        - { name: Idempotency-Key, in: header, schema: { type: string } }
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PlanRequest" } } } }
+      responses:
+        "201": { description: Queued, content: { application/json: { schema: { $ref: "#/components/schemas/Plan" } } } }
+        "200": { description: The plan of an earlier request with the same Idempotency-Key, content: { application/json: { schema: { $ref: "#/components/schemas/Plan" } } } }
+        4XX: { $ref: "#/components/responses/Error" }
+  /v1/plans/{planId}:
+    get:
+      operationId: getPlan
+      tags: [jobs]
+      summary: The jobs of a plan with their current state
+      parameters: [{ name: planId, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Plan" } } } }
+        4XX: { $ref: "#/components/responses/Error" }
+  /v1/plans/{planId}/cancel:
+    post:
+      operationId: cancelPlan
+      tags: [jobs]
+      summary: Cancel every job of the plan that has not finished
+      parameters:
+        - { name: planId, in: path, required: true, schema: { type: string } }
+        - { $ref: "#/components/parameters/Client" }
+      requestBody: { required: true, content: { application/json: { schema: { type: object, additionalProperties: false } } } }
+      responses:
+        "200": { description: The plan, content: { application/json: { schema: { $ref: "#/components/schemas/Plan" } } } }
         4XX: { $ref: "#/components/responses/Error" }
   /v1/jobs/{jobId}:
     get:
@@ -413,6 +470,9 @@ components:
           additionalProperties: { type: object, required: [running, limit], properties: { running: { type: integer }, limit: { type: integer } } }
     RunStatus:
       enum: [queued, running, waiting_external, interrupted, succeeded, failed, cancelled]
+    JobStatus:
+      description: "The run status values, plus `waiting`: the job waits for the jobs in `waiting_for` and has no run yet"
+      enum: [waiting, queued, running, waiting_external, interrupted, succeeded, failed, cancelled]
     Counts:
       type: object
       properties:
@@ -446,16 +506,42 @@ components:
         scope: { type: object, additionalProperties: false, properties: { laws: { type: array, items: { type: string } }, articles: { type: array, items: { type: string } } } }
         base_run: { type: string, description: "A succeeded run of the same stage that this scoped rerun completes (run.md §3.4); needs scope" }
         priority: { type: integer, default: 0 }
+        depends_on: { type: array, items: { type: string }, description: "ids of jobs already in the queue; the job waits until all of them have succeeded. A value `step:<job id>` in `inputs` or `params` names the run of that job and adds it here." }
+    PlanStep:
+      allOf:
+        - { $ref: "#/components/schemas/JobRequest" }
+        - type: object
+          required: [id]
+          properties:
+            id: { type: string, pattern: "^[A-Za-z][A-Za-z0-9_-]{0,31}$", description: "local to the plan; must not look like a job id (j + 16 hex digits)" }
+            depends_on: { type: array, items: { type: string }, description: "ids of other steps of the plan, or of jobs already in the queue" }
+      description: "A job request with an id. `inputs` and `params` values `step:<id>` name the run of that step (or job); they make the step depend on it and are bound to its run id when it has succeeded."
+    PlanRequest:
+      type: object
+      additionalProperties: false
+      required: [steps]
+      properties:
+        steps: { type: array, minItems: 1, maxItems: 200, items: { $ref: "#/components/schemas/PlanStep" } }
+    Plan:
+      type: object
+      required: [plan_id, steps]
+      properties:
+        plan_id: { type: string }
+        steps: { type: array, items: { type: object, required: [id, job], properties: { id: { type: string }, job: { $ref: "#/components/schemas/Job" } } } }
     Job:
       type: object
       required: [job_id, stage, status, resource_class, created_at, run_id]
       properties:
         job_id: { type: string }
         stage: { type: string }
-        status: { $ref: "#/components/schemas/RunStatus" }
+        status: { $ref: "#/components/schemas/JobStatus" }
         resource_class: { enum: [cpu, io, llm, lean] }
         priority: { type: integer }
-        run_id: { type: string }
+        run_id: { type: [string, "null"], description: "null while the job is `waiting`: its run is made when the jobs it waits for have succeeded" }
+        depends_on: { type: array, items: { type: string }, description: "present for a job that depends on others" }
+        waiting_for: { type: array, items: { type: string }, description: "present while `waiting`: the jobs of depends_on that have not succeeded yet" }
+        plan_id: { type: string, description: "present for a job submitted through POST /v1/plans" }
+        step: { type: string, description: "the job's local id in that plan" }
         params: { type: object }
         scope: { type: object }
         base_run: { type: [string, "null"] }
@@ -463,7 +549,7 @@ components:
         created_at: { type: string, format: date-time }
         started_at: { type: [string, "null"], format: date-time }
         ended_at: { type: [string, "null"], format: date-time }
-        error: { type: [string, "null"], description: "error.message of the run manifest" }
+        error: { type: [string, "null"], description: "error.message of the run manifest; for a job cancelled because a job it waited for failed or was cancelled, the reason naming that job" }
     Progress:
       type: object
       required: [done, total]

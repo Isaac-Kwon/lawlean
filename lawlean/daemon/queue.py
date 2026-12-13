@@ -9,7 +9,10 @@ import threading
 from pathlib import Path
 
 COLUMNS = ("job_id", "run_id", "stage", "status", "resource_class", "priority", "created_at", "started_at",
-           "ended_at", "params", "scope", "base_run", "error", "idem_key", "request", "endpoint", "batch")
+           "ended_at", "params", "scope", "base_run", "error", "idem_key", "request", "endpoint", "batch", "depends_on", "plan_id",
+           "step")
+JSON_COLUMNS = ("params", "scope", "depends_on")
+ADDED = {"depends_on": "TEXT", "plan_id": "TEXT", "step": "TEXT"}       # columns after the first release: added to old files
 
 
 class Queue:
@@ -23,15 +26,24 @@ class Queue:
             "CREATE TABLE IF NOT EXISTS jobs (seq INTEGER PRIMARY KEY AUTOINCREMENT, job_id TEXT UNIQUE, "
             "run_id TEXT UNIQUE, stage TEXT, status TEXT, resource_class TEXT, priority INTEGER DEFAULT 0, "
             "created_at TEXT, started_at TEXT, ended_at TEXT, params TEXT, scope TEXT, base_run TEXT, error TEXT, "
-            "idem_key TEXT UNIQUE, request TEXT, endpoint TEXT, batch INTEGER DEFAULT 0)")
+            "idem_key TEXT UNIQUE, request TEXT, endpoint TEXT, batch INTEGER DEFAULT 0, depends_on TEXT, plan_id TEXT, "
+            "step TEXT)")
+        have = {r["name"] for r in self.db.execute("PRAGMA table_info(jobs)")}
+        for name, kind in ADDED.items():
+            if name not in have:
+                self.db.execute(f"ALTER TABLE jobs ADD COLUMN {name} {kind}")
 
     def close(self) -> None:
         with self.lock:
             self.db.close()
 
+    @staticmethod
+    def new_id() -> str:
+        return "j" + secrets.token_hex(8)
+
     def add(self, **job) -> str:
-        job["job_id"] = "j" + secrets.token_hex(8)
-        for key in ("params", "scope"):
+        job["job_id"] = job.get("job_id") or self.new_id()
+        for key in JSON_COLUMNS:
             job[key] = json.dumps(job[key], ensure_ascii=False) if job.get(key) is not None else None
         keys = [k for k in COLUMNS if k in job]
         with self.lock:
@@ -40,6 +52,9 @@ class Queue:
         return job["job_id"]
 
     def update(self, job_id: str, **changes) -> None:
+        for key in JSON_COLUMNS:
+            if key in changes and changes[key] is not None:
+                changes[key] = json.dumps(changes[key], ensure_ascii=False)
         sets = ", ".join(f"{k} = ?" for k in changes)
         with self.lock:
             self.db.execute(f"UPDATE jobs SET {sets} WHERE job_id = ?", [*changes.values(), job_id])
@@ -50,13 +65,20 @@ class Queue:
         out = []
         for r in rows:
             d = dict(r)
-            for key in ("params", "scope"):
+            for key in JSON_COLUMNS:
                 d[key] = json.loads(d[key]) if d[key] else None
             out.append(d)
         return out
 
     def get(self, job_id: str) -> dict | None:
         return next(iter(self._rows("WHERE job_id = ?", (job_id,))), None)
+
+    def delete(self, job_ids: list[str]) -> None:
+        with self.lock:
+            self.db.executemany("DELETE FROM jobs WHERE job_id = ?", [(j,) for j in job_ids])
+
+    def by_plan(self, plan_id: str) -> list[dict]:
+        return self._rows("WHERE plan_id = ?", (plan_id,), "ORDER BY seq")
 
     def by_key(self, idem_key: str) -> dict | None:
         return next(iter(self._rows("WHERE idem_key = ?", (idem_key,))), None)

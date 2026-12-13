@@ -30,3 +30,16 @@ lawlean-cli jobs resume <job_id>
 큐는 재시작해도 유지됩니다. 대기 중인 작업은 그대로 대기하고, 이어서 실행할 수 있는 단계의 중단된 작업은 다시 큐에 들어갑니다. 동시 실행 수는 자원 종류(`cpu`, `io`, `llm`, `lean`)와 LLM 엔드포인트별로 제한합니다.
 
 HTTP 인터페이스는 [데몬 API](protocols/daemon-api.md)에 있습니다.
+
+## 계획
+
+`lawlean-cli flow plan <목표>`는 명령이나 출력 산출물에 이르는 작업을 순서대로 보여 줍니다. `--submit`을 주면 데몬에 계획 하나로 보냅니다. 앞선 작업의 산출물을 읽는 작업은 그 작업이 성공할 때까지 `waiting` 상태로 기다리다가 성공한 실행을 입력으로 받아 시작합니다. 앞선 작업이 실패하거나 취소되면 기다리던 작업도 취소되고, 취소 사유에 그 작업이 적힙니다. 클라이언트를 닫아도, 데몬을 다시 시작해도 계획은 이어집니다.
+
+```
+lawlean-cli flow plan artifact:analysis [--choose ARTIFACT=COMMAND] [--set NAME=VALUE] [--reuse-runs] [--json]
+lawlean-cli flow plan analysis.survey-penalty --set gate=<run> --submit [--yes]
+lawlean-cli flow show graph.build          # 읽는 것, 쓰는 것, 앞뒤 명령
+lawlean --plan <plan_id>                   # 터미널 UI의 계획 화면
+```
+
+`--reuse-runs`는 입력을 이미 성공한 실행에 연결하고, 산출물이 이미 있는 단계는 뺍니다(목표 단계는 남깁니다). 계획에 모델 단계가 있으면 계획 전체에 대해 한 번 확인합니다(`--yes`로 건너뜁니다). 터미널 UI에서는 명령 위에서 `l`로 계획을 보고 `s`로 제출합니다. API는 데몬 계약(`POST /v1/plans`)에 있습니다.

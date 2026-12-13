@@ -27,7 +27,7 @@ from lawlean.daemon import client as daemon_client
 from lawlean.platform import config
 from lawlean.tui.forms import CommandForm
 from lawlean.platform import view as viewdoc
-from lawlean.tui import viewscreen
+from lawlean.tui import planscreen, viewscreen
 from lawlean.tui.jobscreen import TABS, job_lines, progress_lines
 
 REFRESH = 1.0
@@ -126,7 +126,7 @@ class JobView(Screen):
 
     def action_show_view(self) -> None:
         job = self.app.jobs.get(self.job_id)
-        if job:
+        if job and job["run_id"]:
             self.app.open_view(job["run_id"])
 
     def action_hold(self) -> None:
@@ -159,6 +159,89 @@ class JobView(Screen):
         lines = job_lines(job, self.app.log_tail(job["run_id"]), (max(40, size.width), max(10, size.height)),
                           glyphs=self.app.glyphs, tab=self.tab, now=self.app.clock())
         self.query_one("#jv-screen", Static).update(Text.from_ansi("\n".join(lines)))
+
+
+class PlanView(Screen):
+    """The steps of a plan: a preview of what `flow plan` makes for a goal (submit with `s`), or the plan the daemon runs, with
+    waiting / running / done per step. Enter opens the job of a step."""
+    BINDINGS = [Binding("escape", "app.pop_screen", "Back"), Binding("down", "move(1)", "Next"), Binding("up", "move(-1)", "Previous"),
+                Binding("enter", "open_job", "Job"), Binding("s", "submit", "Submit the plan"),
+                Binding("c", "cancel_plan", "Cancel the plan")]
+
+    def __init__(self, plan: dict | None = None, plan_id: str | None = None):
+        super().__init__()
+        self.plan, self.plan_id = plan, plan_id
+        self.rows: list[dict] = planscreen.preview_rows(plan) if plan else []
+        self.at = 0
+
+    def compose(self) -> ComposeResult:
+        yield Static("", id="pv-screen", markup=False)
+
+    def on_mount(self) -> None:
+        self.refresh_plan()
+
+    def refresh_plan(self) -> None:
+        if self.plan_id:
+            view = self.app.call(self.app.client.get, f"/v1/plans/{self.plan_id}")
+            if view:
+                self.rows = planscreen.live_rows(view)
+        if self.is_mounted:
+            self.show()
+
+    def show(self) -> None:
+        size = self.size
+        goal = self.plan["goal"] if self.plan else None
+        title = f"plan for {goal['id']}" if goal else "plan"
+        extra = []
+        if self.plan and not self.plan_id:
+            extra = [f"needs {p['step']}.{p['key']} {p['value']}: give it with `flow plan --set`" for p in self.plan["placeholders"]]
+            extra += [f"reuse {r['step']}: run {r['run_id']}" for r in self.plan["reused"]]
+        self.query_one("#pv-screen", Static).update(Text.from_ansi("\n".join(planscreen.plan_lines(
+            title, self.rows, (max(40, size.width), max(10, size.height)), self.at, self.app.glyphs, extra=extra,
+            plan_id=self.plan_id))))
+
+    def action_move(self, step: int) -> None:
+        if self.rows:
+            self.at = max(0, min(len(self.rows) - 1, self.at + step))
+            self.show()
+
+    def action_open_job(self) -> None:
+        if self.plan_id and self.rows and self.rows[self.at]["job"] and self.rows[self.at]["job"] in self.app.jobs:
+            self.app.push_screen(JobView(self.rows[self.at]["job"]))
+
+    def action_submit(self) -> None:
+        if not self.plan or self.plan_id:
+            return
+        from lawlean.cli import flowplan
+        from lawlean.platform import executor
+        try:
+            flowplan.check_ready(self.plan)
+        except executor.StageError as e:
+            return self.app.notify(str(e), severity="error", markup=False)
+        if not self.plan["jobs"]:
+            return self.app.notify("nothing to submit: the plan has no steps", severity="error", markup=False)
+        if flowplan.model_steps(self.plan):
+            self.app.push_screen(Confirm(flowplan.confirm_text(self.plan)), lambda yes: self.send() if yes else None)
+        else:
+            self.send()
+
+    def send(self) -> None:
+        from lawlean.cli import flowplan
+        done = self.app.call(flowplan.submit, self.app.client, self.plan)
+        if done:
+            self.plan_id = done["plan_id"]
+            self.rows = planscreen.live_rows(done)
+            self.app.notify(f"plan {self.plan_id} queued: {len(self.rows)} jobs", markup=False)
+            self.app.refresh_jobs()
+            self.show()
+
+    def action_cancel_plan(self) -> None:
+        if self.plan_id:
+            self.app.push_screen(Confirm(f"Cancel plan {self.plan_id}?"), lambda yes: self.cancel() if yes else None)
+
+    def cancel(self) -> None:
+        self.app.call(self.app.client.post, f"/v1/plans/{self.plan_id}/cancel")
+        self.refresh_plan()
 
 
 class RunView(Screen):
@@ -209,7 +292,7 @@ class Lawlean(App):
     DataTable { height: 1fr; }
     #detail { height: 14; border-top: solid $primary; }
     #log { height: 1fr; }
-    #jv-screen, #rv-screen { height: 1fr; }
+    #jv-screen, #rv-screen, #pv-screen { height: 1fr; }
     #form { padding: 1 2; }
     .form-title { text-style: bold; }
     .opt-label { margin-top: 1; }
@@ -224,6 +307,7 @@ class Lawlean(App):
         Binding("p", "pause_job", "Pause job"),
         Binding("r", "resume_job", "Resume job"),
         Binding("a", "adopt", "Adopt run"),
+        Binding("l", "plan", "Plan (command) / plan of job"),
         Binding("d", "delete_preset", "Delete preset"),
         Binding("f5", "refresh", "Refresh"),
         Binding("ctrl+k", "stop_daemon", "Stop daemon"),
@@ -243,9 +327,9 @@ class Lawlean(App):
             doc = None
         self.push_screen(RunView(run_id, doc if isinstance(doc, dict) and not viewdoc.validate(doc) else None))
 
-    def __init__(self, client, refresh: float = REFRESH, cfg=None):
+    def __init__(self, client, refresh: float = REFRESH, cfg=None, plan_id: str | None = None):
         super().__init__()
-        self.client, self.refresh_every = client, refresh
+        self.client, self.refresh_every, self.open_plan = client, refresh, plan_id
         self.cfg = cfg or config.load()
         self.jobs: dict[str, dict] = {}
         self.stage_list: dict[str, dict] = {}
@@ -280,6 +364,8 @@ class Lawlean(App):
             self.query_one(f"#{table_id}", DataTable).add_columns(*cols)
         self.action_refresh()
         self.set_interval(self.refresh_every, self.refresh_jobs)
+        if self.open_plan:
+            self.push_screen(PlanView(plan_id=self.open_plan))
 
     # ---------- data ----------
 
@@ -316,11 +402,13 @@ class Lawlean(App):
         for key, j in self.jobs.items():
             p = j.get("progress") or {}
             done = f"{p['done']}/{p['total']}" if p.get("total") else ""
-            rows[key] = (key, j["stage"], j["status"], done, j["run_id"])
+            rows[key] = (key, j["stage"], j["status"], done, j["run_id"] or "")
         self.fill(self.screen_stack[0].query_one("#jobs", DataTable), rows)
         self.show_detail()
         if isinstance(self.screen, JobView):
             self.screen.show()
+        elif isinstance(self.screen, PlanView):
+            self.screen.refresh_plan()
         self.advance_chain()
 
     def show_detail(self) -> None:
@@ -337,7 +425,9 @@ class Lawlean(App):
         p = job.get("progress") or {}
         failed = f", failed {p['failed']}" if p.get("failed") else ""
         lines = [f"{job['stage']} {job['status']}{failed}  {rate_eta(job, dt.datetime.fromtimestamp(self.clock(), dt.timezone.utc))}".rstrip(),
-                 f"run {job['run_id']}  {json.dumps(job.get('scope') or {}, ensure_ascii=False)}"]
+                 f"run {job['run_id'] or '-'}  {json.dumps(job.get('scope') or {}, ensure_ascii=False)}"]
+        if job.get("waiting_for"):
+            lines.append("waits for " + ", ".join(job["waiting_for"]))
         lines += progress_lines(job)
         if job.get("error"):
             lines.append(f"error: {job['error']}")
@@ -345,9 +435,9 @@ class Lawlean(App):
         bar.update(total=p.get("total"), progress=p.get("done") or 0)
         log.update("\n".join(self.log_tail(job["run_id"])[-7:]))
 
-    def log_tail(self, run_id: str) -> list[str]:
+    def log_tail(self, run_id: str | None) -> list[str]:
         http = getattr(self.client, "http", None)
-        if http is None:
+        if http is None or not run_id:
             return []
         try:
             r = http.get(f"/v1/runs/{run_id}/files/logs/stage.log", headers={"Range": f"bytes=-{LOG_TAIL}"})
@@ -522,6 +612,36 @@ class Lawlean(App):
     def action_resume_job(self) -> None:
         self._job_action("resume")
 
+    def action_plan(self) -> None:
+        """On the Commands tab: the plan that reaches the selected command. On the Jobs tab: the plan of the selected job."""
+        main = self.screen_stack[0]
+        tab = main.query_one("#tabs", TabbedContent).active
+        if tab == "commands-tab":
+            command = self.selected(main.query_one("#commands", DataTable))
+            if command and self.commands[command].kind != "native":
+                self.open_goal(command)
+        elif tab == "jobs-tab":
+            job = self.jobs.get(self.selected(main.query_one("#jobs", DataTable)) or "")
+            if job and job.get("plan_id"):
+                self.push_screen(PlanView(plan_id=job["plan_id"]))
+            elif job:
+                self.notify("this job was not submitted as part of a plan", markup=False)
+
+    def open_goal(self, goal: str) -> None:
+        from lawlean.cli import flowplan
+        from lawlean.platform import executor
+        try:
+            plan = flowplan.build(self.cfg, flowplan.parse_goal(goal), flow=self.flow())
+        except (executor.StageError, KeyError) as e:
+            return self.notify(str(e.args[0] if isinstance(e, KeyError) else e), severity="error", markup=False)
+        self.push_screen(PlanView(plan=plan))
+
+    def flow(self) -> dict:
+        from lawlean.cli import flow as cflow
+        if getattr(self, "_flow", None) is None:
+            self._flow = cflow.build_flow()
+        return self._flow
+
     def action_adopt(self) -> None:
         main = self.screen_stack[0]
         if main.query_one("#tabs", TabbedContent).active != "runs-tab":
@@ -554,7 +674,8 @@ class Lawlean(App):
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="lawlean", description="Terminal client of the lawlean daemon.")
-    ap.parse_args(argv)
+    ap.add_argument("--plan", metavar="PLAN_ID", help="open the view of a submitted plan (lawlean-cli flow plan --submit)")
+    a = ap.parse_args(argv)
     if not sys.stdout.isatty():
         print("lawlean needs a terminal; use lawlean-cli in scripts", file=sys.stderr)
         return 2
@@ -563,7 +684,7 @@ def main(argv: list[str] | None = None) -> int:
     except (daemon_client.DaemonError, FileNotFoundError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
-    Lawlean(client).run()
+    Lawlean(client, plan_id=a.plan).run()
     print("detached; jobs keep running (`lawlean` to attach again, `lawlean-cli daemon stop` to stop)")
     return 0
 
