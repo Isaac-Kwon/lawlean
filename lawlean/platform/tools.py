@@ -55,6 +55,7 @@ TOOLS: list[Tool] = [
     # --- graph
     T("graph", "compare-graphs", "scripts/compare_graphs.py", "Compare two graph runs and list what changed",
       out_flag="to"),
+    T("graph", "lawmap-domain-table", "scripts/lawmap.py", "Make or check the ministry-to-domain table of the law map", sub="domain-table"),
     T("graph", "visualize-ego", "scripts/07_visualize.py", "HTML view of the neighbourhood of one unit",
       sub="ego", out_flag="out"),
     T("graph", "visualize-laws", "scripts/07_visualize.py", "HTML view of the law-to-law graph", sub="laws",
@@ -78,6 +79,10 @@ TOOLS: list[Tool] = [
     T("analysis", "survey-abbrev", "scripts/survey.py", "Defined-term and abbreviation consistency review candidates (PA4)", sub="abbrev", out_flag="out"),
     T("analysis", "survey-delegation-scope", "scripts/survey.py", "Scope classes of the delegations: stated, partial, blanket, procedure (PA7)", sub="delegation-scope", out_flag="out"),
     T("analysis", "foundation-measure", "scripts/foundation_measure.py", "Measure how sym answers name their predicates (ADR 0004)"),
+    T("analysis", "reader-impact", "scripts/reader.py", "Amendment impact index: what depends on each article, to what depth (RE3)",
+      sub="impact", out_flag="dest"),
+    T("analysis", "reader-bundle", "scripts/reader.py", "Article reading bundles: 준용 targets, terms, delegation chain, 부칙, decisions (RE1)",
+      sub="bundle", out_flag="dest"),
     T("analysis", "prefilter", "scripts/t0_prefilter.py", "Rule routes over the pinned corpora (T0 prefilter)",
       corpora=("legalize-kr", "admrule-kr", "ordinance-kr")),
     # --- llm
@@ -109,6 +114,8 @@ TOOLS: list[Tool] = [
     T("lean", "emit", "module:lawlean.leangen.emit", "Two Lean versions of one symbol group from a sym document", run_as="lawlean.leangen.emit"),
     T("lean", "mutants", "module:lawlean.leangen.mutants", "Mutate a sym document and check that Lean rejects the mutants",
       resource_class="lean", run_as="lawlean.leangen.mutants"),
+    T("lean", "civil-minor-table", "scripts/civil_minor_table.py", "Decision table of the Lean model of minors' acts and rescission (민법)",
+      resource_class="lean", out_flag="to", corpora=("legalize-kr",)),
     T("lean", "backtranslate", "module:lawlean.leangen.backtranslate", "Lean back to plain Korean by templates",
       run_as="lawlean.leangen.backtranslate"),
     # --- export
