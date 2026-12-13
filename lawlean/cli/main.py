@@ -25,6 +25,23 @@ def version() -> str:
 
 # ---------- helpers ----------
 
+def expand_files(values: list[str]) -> list[str]:
+    """A list value ``@names.txt`` is replaced by the lines of that file (blank lines and #-comments dropped).
+    Long lists (thousands of law names) belong in a file: the executor passes them to the script through a file
+    in the run directory too, so no command line gets too long."""
+    out: list[str] = []
+    for v in values:
+        if isinstance(v, str) and v.startswith("@") and len(v) > 1:
+            f = Path(v[1:])
+            if not f.is_file():
+                raise executor.StageError(f"list file not found: {f}")
+            out += [ln.strip() for ln in f.read_text(encoding="utf-8-sig").splitlines()
+                    if ln.strip() and not ln.lstrip().startswith("#")]
+        else:
+            out.append(v)
+    return out
+
+
 def parse_sets(stage: stages.Stage, items: list[str]) -> dict:
     """--set k=v. Array params take commas or repeats; others are read as JSON when possible."""
     out: dict = {}
@@ -41,8 +58,8 @@ def parse_sets(stage: stages.Stage, items: list[str]) -> dict:
         except ValueError:
             value = raw
         if schema.get("type") == "array":
-            value = value if isinstance(value, list) else raw.split(",")
-            out[key] = out.get(key, []) + value
+            value = value if isinstance(value, list) else expand_files(raw.split(",") if not raw.startswith("@") else [raw])
+            out[key] = out.get(key, []) + expand_files(value)
         else:
             out[key] = value
     return out
@@ -66,8 +83,8 @@ def cmd_run(cfg, a) -> int:
     params = presets.load(cfg, a.preset, stage.id) if a.preset else {}
     params.update(parse_sets(stage, a.set))
     echo = None if a.quiet else lambda line: print(line, end="", file=sys.stderr)
-    run = executor.execute(cfg, stage.id, params, a.input_run, a.law, confirm_llm=a.yes, echo=echo,
-                           articles=a.article, base_run=a.base_run)
+    run = executor.execute(cfg, stage.id, params, a.input_run, expand_files(a.law), confirm_llm=a.yes, echo=echo,
+                           articles=expand_files(a.article), base_run=a.base_run)
     return report_run(run)
 
 
@@ -306,6 +323,7 @@ def cmd_jobs_act(cfg, a) -> int:
 
 def cmd_jobs_submit(cfg, a) -> int:
     stage = stages.get(a.stage)
+    a.law, a.article = expand_files(a.law), expand_files(a.article)
     params = parse_sets(stage, a.set)
     if stage.resource_class == "llm" and not a.yes:
         model = params.get("model") or "(backend default)"
@@ -329,6 +347,7 @@ def cmd_jobs_submit(cfg, a) -> int:
             for artifact in sorted(used):
                 inputs.setdefault(artifact, []).append(r.id)
         req["inputs"] = {k: v[0] if len(v) == 1 else v for k, v in inputs.items()}
+    a.law, a.article = expand_files(a.law), expand_files(a.article)
     scope = {k: v for k, v in (("laws", a.law), ("articles", a.article)) if v}
     daemon = _daemon(cfg)
     for one in ([{"laws": [law]} for law in a.law] if a.split_laws else [scope]):
@@ -479,7 +498,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_jobs_submit)
 
     sub.add_parser("config", help="show the effective configuration").set_defaults(func=cmd_config)
-    sub.add_parser("export", help="publish data (lawlean.export.cli)")
+    from lawlean.cli import groups
+    groups.add_groups(sub)
     return ap
 
 
@@ -488,8 +508,8 @@ def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):          # Korean text on a cp1252/cp949 console
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
-    if argv[:1] == ["export"]:
-        return export_hook(argv[1:])
+    if argv[:1] == ["export"] and not (argv[1:2] and not argv[1].startswith("-")):
+        return export_hook(argv[1:])         # the old form: lawlean-cli export --run … --to …
     ap = build_parser()
     a = ap.parse_args(argv)
     if not a.command:
