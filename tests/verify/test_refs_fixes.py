@@ -90,3 +90,33 @@ def test_older_delegation_wording():
 def test_quoted_this_law_and_crime_lists():
     assert refs('"이 법 제22조"로 본다') == [("SELF", [A(22)])]
     assert refs("「형법」 제2편제7장 공무원의 직무에 관한 죄 중 제122조") == [("F", [A(122)])]
+
+
+# --- G7.4: a bare law name is a known title or ends in a law-name suffix; a free phrase never is ---
+def _placeholder_resolve(name):
+    """As Laws.resolve of the rule extractors: an unknown name stays as "X「name」", which is truthy."""
+    return NAMES.get(normalize_title(name)) or f"X「{name}」"
+
+
+def _named(text, resolve=_placeholder_resolve):
+    ctx = Ctx("SELF", None, None, (5, 0), 1)
+    return [(r.law_name, r.law_id, r.via) for r in iter_refs(text, ctx, resolve) if r.kind == "ref" and r.parts]
+
+
+def test_free_phrases_before_an_article_are_no_law_name():
+    for lead in ["정당한 사유 없이", "정당한 이유없이", "공정거래위원회는", "도시지역에서", "도시지역 밖에서", "과실로",
+                 "보험회사가", "총포 및 화약류에 관하여", "거짓이나 그 밖의 부정한 방법으로", "관리권자는",
+                 "제133조제3항을 준용하는", "근로자가 퇴직할 때에", "공인회계사로서"]:
+        got = _named(f"{lead} 제5조를 위반한 자")
+        assert got and all(x == (None, "SELF", "internal") for x in got), (lead, got)
+
+
+def test_free_phrase_is_no_law_name_with_a_plain_resolver_either():
+    assert _named("정당한 사유 없이 제5조를 위반한 자", lambda n: None) == [(None, "SELF", "internal")]
+
+
+def test_known_title_and_suffix_names_still_read():
+    assert _named("민사소송법 제5조") == [("민사소송법", "M", "ext")]
+    assert _named("정당한 사유 없이 형법 제5조를 위반") == [("형법", "F", "ext")]
+    got = _named("그 밖의 치료감호법 제5조")
+    assert got[0][0] == "치료감호법" and got[0][2] == "ext"
