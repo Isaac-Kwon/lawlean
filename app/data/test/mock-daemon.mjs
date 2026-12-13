@@ -35,6 +35,10 @@ const STAGES = [
     params: { type: "object", properties: { run: { type: "string" }, out: { type: "string" }, tasks: { type: "string" } }, required: ["run", "out"] },
     parallel_unit: "none", resource_class: "cpu",
   },
+  {
+    id: "04_llm_batch", version: 1, title: "Per-article model tasks", status: "current", inputs: [], outputs: [{ artifact: "llm_answers", path: "answers.jsonl" }],
+    params: { type: "object", properties: { task: { type: "string" } } }, parallel_unit: "article", resource_class: "llm",
+  },
   ...["03g_implicit_terms", "06_conflicts"].map((id) => ({
     id, version: 1, title: id, status: "current", inputs: [], outputs: [{ artifact: id, path: `${id}.json` }],
     params: { type: "object", properties: {} }, parallel_unit: "none", resource_class: "cpu",
