@@ -44,9 +44,9 @@
    "gz_bytes": 1443
   },
   "map": {
-   "bytes": 16620,
+   "bytes": 16672,
    "files": 5,
-   "gz_bytes": 3470
+   "gz_bytes": 3505
   },
   "network": {
    "bytes": 2651,
@@ -94,7 +94,7 @@
   }
  ],
  "exporter": {
-  "commit": "2afd538c10c43eae458c84b605ea2b96db0a6694",
+  "commit": "97d17937aaf3b3952b989b972f3ba6622aad43a0",
   "dirty": false
  },
  "families": {
@@ -890,13 +890,13 @@
    "sha256": "7a6af64651660feb041a58bbfc6d096248a6fc6c99d821c38c0c76d48b1d20bd"
   },
   {
-   "bytes": 10362,
+   "bytes": 10414,
    "family": "map",
-   "gz_bytes": 2406,
+   "gz_bytes": 2441,
    "nodes": 17,
    "path": "map/lawmap.light.json",
    "rows": 37,
-   "sha256": "24fd812acb19e06f3aca150ea3357029740419c6cf8dfbef40833d9086a2cba5"
+   "sha256": "ccf8d25245a227740352f77bb7d0ac302d8499b90b0db780592c9dd643152ec5"
   },
   {
    "bytes": 4109,
@@ -1244,7 +1244,16 @@
  "inputs": [
   {
    "files": {
-    "lawmap.json": "7d1987763ecde4a98eb649316430a8ecbbbe297b4b5701193f93de61df41f949"
+    "edges_lawgo_admrule.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "edges_lawgo_ordinance.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "manifest_sha256": "74752a75c65be43e00b3cee409be45ad6e0c6d1d61adbae61203481a4cee22db",
+   "run_id": "20261213-000001-graph-0001",
+   "stage": "graph"
+  },
+  {
+   "files": {
+    "lawmap.json": "3d9139d93cc3e6ef4e2f2ec1df425beaad1c5e7b38115d98ee71949c7f604f3d"
    },
    "manifest_sha256": "74752a75c65be43e00b3cee409be45ad6e0c6d1d61adbae61203481a4cee22db",
    "run_id": "20261213-000003-lawmap-0003",
@@ -1367,8 +1376,8 @@
  },
  "schema": "lawlean.analyses/v1",
  "total": {
-  "bytes": 38610,
+  "bytes": 38662,
   "files": 48,
-  "gz_bytes": 12328
+  "gz_bytes": 12363
  }
 }

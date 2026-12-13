@@ -89,6 +89,8 @@ def make_inputs(out_root: Path) -> dict[str, Path]:
     edges += [{"src": f"{s}.A3.P1", "kind": "delegation", "via": "delegation", "dst_law": d} for s, d in DELEGATIONS.items()]
     edges.append({"src": "L011357.A15.P2", "kind": "ref", "via": "internal", "dst": "L011357.A15.P1.I1"})
     jl(graph / "edges.jsonl", edges)
+    for name in ("edges_lawgo_admrule.jsonl", "edges_lawgo_ordinance.jsonl"):   # the exporter reads titles from these; none here
+        jl(graph / name, [])
     (graph / "law_edges.csv").write_text("source,target,type,weight\n" + "".join(
         f"{s},{d},ref,1\n" for s, ds in REFS.items() for d in ds) + "".join(
         f"{u},{p},subordinate_of,1\n" for u, _, _, _, p, _ in LAWS if p), encoding="utf-8")
