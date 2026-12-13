@@ -45,7 +45,7 @@ sys.path[:0] = [str(HERE.parent), str(HERE)]
 import lawgo_dashboard as dash  # noqa: E402
 from lawgo_catalog import STAGES, Spec, specs  # noqa: E402
 from lawlean.llmops import lawgo  # noqa: E402
-from lawlean.platform import config, dashkit  # noqa: E402
+from lawlean.platform import config, dashkit, progress  # noqa: E402
 
 PAGE = 100
 TARGET_GUARD = 10
@@ -497,6 +497,7 @@ class Collector:
         self._free: tuple[float, tuple | None] = (0.0, None)
         self.preparing = ""
         self.redraw = None
+        self.asked_for: dict = {}                    # the daemon client's controls last applied
 
     def log(self, msg: str) -> None:
         line = f"{time.strftime('%H:%M:%S')} {lawgo.scrub(msg, self.key)}"
@@ -775,6 +776,7 @@ class Collector:
             self.disk = dashkit.DiskScan(self.store.root)
             self.redraw = show
             console.enter()
+        progress.phase("collecting", unit="request")
         try:
             for stage in stages:
                 if self.stop.is_set():
@@ -782,6 +784,8 @@ class Collector:
                 self.build_stage(stage)
                 while not self.stop.is_set():
                     try:
+                        self.apply_controls()
+                        self.report()
                         self.spawn()
                         with self.lock:
                             if not self.queue and not self.in_flight:
@@ -819,6 +823,35 @@ class Collector:
             if console:
                 console.leave()
             self.manifests(run_name, argv, final=True)
+            self.report()
+
+    # ── under the daemon (stage lawgo_collect_all); both do nothing when run by hand
+    def apply_controls(self) -> None:
+        """Hold, workers and gap as the lawlean TUI asks; only a changed value is applied."""
+        got = progress.control()
+        new = {k: v for k, v in got.items() if self.asked_for.get(k) != v}
+        self.asked_for = got
+        if "paused" in new and bool(new["paused"]) != self.paused:
+            self.key_press("p")
+        if "workers" in new:
+            self.n_workers = max(1, min(MAX_WORKERS, int(new["workers"])))
+        if "gap" in new:
+            self.gap = max(0.0, float(new["gap"]))
+
+    def report(self) -> None:
+        with self.lock:
+            groups = [{"name": n, "done": s["cached"] + s["saved"] + s["failed"], "total": s["total"],
+                       "ok": s["saved"], "failed": s["failed"]} for n, s in self.stats.items() if s["total"]]
+            lat = sorted(self.lat)
+            workers = [dict(w) for w in self.wstate]
+        progress.update(done=sum(g["done"] for g in groups), total=sum(g["total"] for g in groups), ok=self.ok,
+                        failed=self.failed, note=f"stage {self.stage}", groups=groups,
+                        latency=lat[len(lat) // 2] if lat else None,
+                        controls={"paused": self.paused, "workers": self.n_workers, "gap": self.gap})
+        for w in workers:
+            busy = w["state"] not in ("idle", "parked", "stopped")
+            progress.worker(f"w{w['i'] + 1}", w["item"] if busy else "", ok=w["ok"], failed=w["fail"],
+                            counted=True, state=w["state"])
 
     def interrupt(self) -> None:
         if self.stop.is_set():
@@ -1191,6 +1224,7 @@ def main(argv: list[str] | None = None, *, get=None, key: str | None = None) -> 
     ap.add_argument("--no-color", action="store_true", help="dashboard without colours (also NO_COLOR)")
     ap.add_argument("--cache", type=Path, help="default: <workspace>/data/collection/lawgo-api")
     ap.add_argument("--workspace", type=Path, help="default: found from the script's location")
+    ap.add_argument("--summary", type=Path, help="also write the counts of this run to this file")
     a = ap.parse_args(argv)
     ws = a.workspace or find_workspace()
     store = Store(a.cache or ws / "data" / "collection" / lawgo.COLLECTION, ws)
@@ -1219,6 +1253,9 @@ def main(argv: list[str] | None = None, *, get=None, key: str | None = None) -> 
     board = dash.LawgoDashboard(a.glyphs, False if a.no_color else None) if use_tui else None
     c.run(list(argv if argv is not None else sys.argv[1:]), board)
     print(f"{c.reason}: requests {c.asked:,}, saved {c.ok:,}, failed {c.failed:,}")
+    if a.summary:
+        lawgo.write_atomic(a.summary, json.dumps({"stopped": c.reason, "requests": c.asked, "saved": c.ok,
+                                                  "failed": c.failed}) + "\n")
     for name, s in c.stats.items():
         if s["failed"]:
             last = s["failures"][-1]

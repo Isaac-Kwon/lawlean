@@ -2,58 +2,41 @@
 + / - workers, q stop). Plain lines when stderr is not a terminal, with --no-tui or LAWLEAN_TUI=0."""
 from __future__ import annotations
 
-import os
-import shutil
 import sys
 import time
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 
-from lawlean.platform import progress
-from lawlean.platform.tui import fit
+from lawlean.platform import dashkit, progress
 
 
 class Stopped(Exception):
     """The user pressed q."""
 
 
-def _key() -> str:
-    if not sys.stdin.isatty():
-        return ""
-    try:
-        import msvcrt
-        return msvcrt.getwch() if msvcrt.kbhit() else ""
-    except ImportError:
-        import select
-        return sys.stdin.read(1) if select.select([sys.stdin], [], [], 0)[0] else ""
+KEYS = [("p", "pause"), ("r", "resume"), ("+", "more"), ("-", "fewer workers"), ("q", "stop")]
 
 
 class Dash:
     def __init__(self, title: str, tui: bool = True, workers: int = 4) -> None:
         self.title = title
-        self.tui = tui and sys.stderr.isatty() and os.environ.get("LAWLEAN_TUI", "1") != "0"
+        self.tui = tui and dashkit.use_tui(False, sys.stderr)
         self.workers = self.limit = max(1, workers)
         self.phase_name, self.done, self.total, self.paused = "", 0, 0, False
         self.rows: dict[int, tuple[str, float, int]] = {}      # slot -> (item, started, finished tasks)
         self.log_lines: list[str] = []
-        self.t0 = time.time()
-        self._tty_state = None
+        self.t0 = self.phase_t0 = time.time()
+        self.screen: dashkit.Dashboard | None = None
 
     def __enter__(self):
         if self.tui:
-            sys.stderr.write("\x1b[?1049h\x1b[?25l")
-            if os.name != "nt" and sys.stdin.isatty():
-                import termios
-                import tty
-                self._tty_state = termios.tcgetattr(sys.stdin)
-                tty.setcbreak(sys.stdin.fileno())
+            self.screen = dashkit.Dashboard(console=dashkit.Console(sys.__stderr__))
+            self.screen.enter()
         return self
 
     def __exit__(self, *exc) -> None:
-        if self.tui:
-            sys.stderr.write("\x1b[?25h\x1b[?1049l")
-            if self._tty_state:
-                import termios
-                termios.tcsetattr(sys.stdin, termios.TCSADRAIN, self._tty_state)
+        if self.screen:
+            self.screen.leave()
+            self.screen = None
             sys.stderr.write("".join(x + "\n" for x in self.log_lines[-10:]))
             sys.stderr.flush()
 
@@ -66,43 +49,49 @@ class Dash:
 
     def phase(self, name: str, total: int = 0) -> None:
         self.phase_name, self.done, self.total = name, 0, total
+        self.phase_t0 = time.time()
         self.rows = {}
         progress.phase(name, total or None, unit="law" if total else "step")
         self.log(name + (f" ({total:,})" if total else ""))
 
     def draw(self) -> None:
-        if not self.tui:
+        if not self.screen:
             return
-        cols, lines = shutil.get_terminal_size((100, 30))
-        frac = self.done / self.total if self.total else 0
-        width = max(10, min(40, cols - 40))
-        out = [f"lawlean {self.title}   {int(time.time() - self.t0)} s",
-               f"status: {'PAUSED' if self.paused else 'running'}   phase: {self.phase_name}",
-               f"[{'#' * int(frac * width)}{'.' * (width - int(frac * width))}] {self.done:,}/{self.total:,}",
-               f"keys: p pause, r resume, + / - workers ({self.limit}/{self.workers}), q stop", "",
-               fit("worker", 8) + fit("finished", 10) + fit("seconds", 9) + "item"]
+        self.screen.draw(self._screen_lines(self.screen.size(), self.screen.theme()))
+
+    def _screen_lines(self, size: tuple[int, int], th: dashkit.Theme) -> list[str]:
+        C, L = dashkit.Col, dashkit.Line
+        width, now = size[0] - 5, time.time()
+        rate = self.done / max(1.0, now - self.phase_t0)
+        eta = (self.total - self.done) / rate if rate and self.total else None
+        text = f"{self.done:,}/{self.total:,}  {dashkit.per_s(rate)}  ETA {dashkit.dur(eta)}"
+        status = L(("PAUSED", "PAUSED") if self.paused else ("running", "okb"),
+                   f"   phase: {self.phase_name}   workers {self.limit}/{self.workers}")
+        rows = []
         for slot in range(self.workers):
             item, started, n = self.rows.get(slot, ("", 0.0, 0))
-            out.append(fit(f"w{slot + 1}", 8) + fit(str(n), 10)
-                       + fit(f"{time.time() - started:.0f}" if item else "-", 9) + (item or "idle"))
-        out += ["", "log"] + self.log_lines[-max(1, lines - len(out) - 3):]
-        sys.stderr.write("\x1b[H" + "\n".join(fit(x, cols) for x in out[:lines - 1]) + "\x1b[J")
-        sys.stderr.flush()
+            rows.append({"w": f"w{slot + 1}", "n": str(n), "s": f"{now - started:.0f}" if item else "-",
+                         "item": item or "idle"})
+        cols = [C("w", "worker", "l"), C("n", "finished"), C("s", "seconds"), C("item", "item", "l", 0, (8, 200))]
+        return dashkit.batch_screen(size, th, L((f"lawlean {self.title}", "title")),
+                                    [status, dashkit.progress_line(self.done, self.total, width, th, text)],
+                                    [dashkit.table_section("workers", cols, rows, th, width)], self.log_lines,
+                                    L((f"{int(now - self.t0)} s", "dim")), KEYS)
 
     def keys(self) -> None:
-        if not self.tui:
+        if not self.screen:
             return
-        k = _key()
-        if k == "q":
-            raise Stopped
-        if k == "p":
-            self.paused = True
-        elif k == "r":
-            self.paused = False
-        elif k == "+":
-            self.limit = min(self.workers, self.limit + 1)
-        elif k == "-":
-            self.limit = max(1, self.limit - 1)
+        for k in self.screen.keys():
+            if k == "q":
+                raise Stopped
+            if k == "p":
+                self.paused = True
+            elif k == "r":
+                self.paused = False
+            elif k in ("+", "="):
+                self.limit = min(self.workers, self.limit + 1)
+            elif k == "-":
+                self.limit = max(1, self.limit - 1)
 
     def map(self, fn, tasks: list[tuple[str, tuple]], initializer=None, initargs=()) -> list:
         """fn(*args) for every (label, args), in worker processes; results in task order."""
