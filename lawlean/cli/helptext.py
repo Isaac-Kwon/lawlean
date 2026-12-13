@@ -194,6 +194,8 @@ BY_NAME: dict[str, str] = {
 }
 
 BY_COMMAND: dict[str, dict[str, str]] = {
+    "graph.lawmap-domain-table": {"write": "Rewrite vocab/ministry_domain.tsv from the ministries at the corpus pin.",
+                                  "check": "Compare the table with what the rules make; exit 1 if it differs."},
     "graph.compare-graphs": {"out": "Directory with the pinned graph, for lookups.", "to": "Directory the comparison is written to."},
     "llm.batch-list": {"json": "Print the batches as JSON."},
     "analysis.law-dates": {"cmd": "build: make the date table; at: laws in force on a date; verify: check the table.",
@@ -202,6 +204,7 @@ BY_COMMAND: dict[str, dict[str, str]] = {
 
 # Only for options of a registry stage: stage parameters whose name is too general to share one text.
 STAGE_PARAM: dict[tuple[str, str], str] = {
+    ("lawmap", "note"): "Free text recorded in the run manifest.",
     ("03e_temporal", "cmd"): "drift: laws whose amendments missed a dependent; snapshot: the state at one date; diff: the changes between two dates.",
     ("06_conflicts", "cmd"): "collect: gather conflict candidates; report: write the report after the model review.",
     ("17_check", "cmd"): "check: Python checks; lean: compile the Lean files; all: both.",
@@ -226,5 +229,7 @@ STAGE_PARAM: dict[tuple[str, str], str] = {
     ("18_batch_stats", "top"): "Number of most expensive articles to list.",
     ("08_term_clusters", "top"): "Number of most frequent terms to keep.",
     ("10_decompose", "samples"): "Number of example sentences kept per pattern.",
+    ("q7_rule_checks", "sanctions"): "Run of extract_rules whose sanction records are checked (or a sanctions.jsonl path); empty skips the sanction check.",
+    ("q7_rule_checks", "judgements"): "JSON file with the hand judgement of the 30-row samples; its hash is kept in the run.",
     ("12_base_vocab", "lean"): "Law uid for which a Lean scaffold of the base vocabulary is written.",
 }

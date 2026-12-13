@@ -124,3 +124,17 @@ def test_inventory_lists_every_script_and_entry_point_of_the_checkout():
              if "if __name__ == \"__main__\"" in p.read_text(encoding="utf-8")]
     for f in files + mains:
         assert f in listed or f.replace("/__main__.py", ".py") in listed, f"{f} is not in the inventory"
+
+
+def test_every_registry_stage_has_a_command():
+    """A stage added to the registry must get a command (STAGE_COMMANDS in cli/schema.py)."""
+    missing = [s.id for s in stages.STAGES if s.kind == "stage" and s.id not in schema.STAGE_COMMANDS]
+    assert not missing, missing
+
+
+def test_python_dash_m_lawlean_cli():
+    import subprocess
+    import sys
+    r = subprocess.run([sys.executable, "-m", "lawlean.cli", "--version"], capture_output=True, text=True,
+                       cwd=config.repo_root(), env={**__import__("os").environ, "PYTHONUTF8": "1"})
+    assert r.returncode == 0 and "lawlean-cli" in r.stdout

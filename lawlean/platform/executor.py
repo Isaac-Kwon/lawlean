@@ -164,6 +164,9 @@ def expand_command(cfg: Config, stage: stages.Stage, params: dict, work: Path) -
     """The contract command template -> argv. An unset {param:x} also drops the flag before it."""
     if stage.kind == "tool":
         params = {k: _run_dir(cfg, v) for k, v in params.items()}
+    if stage.id == "q7_rule_checks" and isinstance(params.get("sanctions"), str):
+        d = Path(_run_dir(cfg, params["sanctions"]))          # an extract_rules run id -> its sanctions.jsonl
+        params = {**params, "sanctions": str(d / "sanctions.jsonl") if d.is_dir() else params["sanctions"]}
     out: list[str] = []
     head = ["-m", stage.module] if stage.module else ["{root}/scripts/" + stage.script]
     for el in ["{python}", *head, *stage.args]:
@@ -208,6 +211,8 @@ def _adapt(stage: stages.Stage, argv: list[str], params: dict, work: Path, sourc
             argv += ["--out", str(work)]
         if "--run" not in argv and "--out" not in argv:
             raise StageError("17_check needs a sym run or the 01/02 graph inputs")
+    if stage.id == "q7_rule_checks" and "analysis" in have:
+        argv += ["--analyses", str(work)]            # the broken_refs cross-reference reads work/analysis/
     if stage.id == "18_closure" and ({"sym_answers", "sym_lean"} & have):
         argv += ["--run", str(work / stages.SYM)]
     if stage.id == "16_sym_compare":
