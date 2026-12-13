@@ -37,9 +37,9 @@ lawlean-cli graph alias-table --job
 |---|---|---|---|---|---|
 | `--min-count` | `integer` |  |  | free number | Smallest number of laws that must use a short name. |
 | `--min-share` | `number` |  |  | free number | Smallest share of the corpus that must use a short name. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
 
 ### `graph build` { #graph-build }
 
@@ -62,9 +62,9 @@ lawlean-cli graph build --job
 |---|---|---|---|---|---|
 | `--max-term-uses` | `integer` |  |  | free number | Largest number of uses kept per term. |
 | `--workers` | `integer` |  |  | free number | Processes for the per-law relation loop and the law.go.kr reads (0 = the smaller of 8 and the CPU count, 1 = one process). The result is identical for any value. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
 
 ### `graph closure` { #graph-closure }
 
@@ -93,9 +93,9 @@ lawlean-cli graph closure --query <QUERY> --job
 | `--format` | `string` | `md` |  | one of `md`, `json`, `dot`, `lean` | Output format: `md`, `json`, `dot` (graph) or `lean`. |
 | `--forward` | `boolean` |  |  | switch | Follow links forward (what the item refers to) instead of backward (what refers to it). |
 | `--through-laws` | `boolean` |  |  | switch | Follow links across law boundaries. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
 
 ### `graph compare-graphs` { #graph-compare-graphs }
 
@@ -116,11 +116,11 @@ lawlean-cli graph compare-graphs --old <OLD> --new <NEW>
 | `--old` | `path` |  | yes | from `runs` | The older graph run. |
 | `--new` | `path` |  | yes | from `runs` | The newer graph run. |
 | `--out` | `path` |  |  | free path | Directory with the pinned graph, for lookups. |
-| `--seed` | `integer` | `0` |  | free number | Seed of the random sample, so a run can be repeated. |
-| `--verbose -v` | `string` | `0` |  | free text | Print more detail. |
-| `--no-tui` | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
-| `--quiet -q` | `boolean` | `false` |  | switch | Print only warnings and errors. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--seed` (common) | `integer` | `0` |  | free number | Seed of the random sample, so a run can be repeated. |
+| `--verbose -v` (common) | `string` | `0` |  | free text | Print more detail. |
+| `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
+| `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `graph ext-graph` { #graph-ext-graph }
 
@@ -143,9 +143,9 @@ lawlean-cli graph ext-graph --corpus <CORPUS> --job
 |---|---|---|---|---|---|
 | `--corpus` | `string` |  | yes | one of `admrule`, `ordinance` | Which corpus to build the reference graph for. |
 | `--limit` | `integer` |  |  | free number | Stop after this many items (0 or empty: no limit). |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
 
 ### `graph lawmap` { #graph-lawmap }
 
@@ -173,9 +173,9 @@ lawlean-cli graph lawmap --job
 | `--lawgo-cache` | `string` |  |  | free text | lsStmd cache directory (parent fallback) |
 | `--today` | `string` |  |  | free date | YYYY-MM-DD for the pending flag |
 | `--note` | `string` |  |  | free text | Free text recorded in the run manifest. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
 
 ### `graph lawmap-domain-table` { #graph-lawmap-domain-table }
 
@@ -195,7 +195,7 @@ lawlean-cli graph lawmap-domain-table
 |---|---|---|---|---|---|
 | `--write` | `boolean` | `false` |  | switch | Rewrite vocab/ministry_domain.tsv from the ministries at the corpus pin. |
 | `--check` | `boolean` | `false` |  | switch | Compare the table with what the rules make; exit 1 if it differs. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `graph precedent-graph` { #graph-precedent-graph }
 
@@ -218,9 +218,9 @@ lawlean-cli graph precedent-graph --history-git <HISTORY_GIT> --job
 |---|---|---|---|---|---|
 | `--history-git` | `string` |  | yes | free text | Bare git history of the statute corpus (needs the full history, not the pinned shallow clone). |
 | `--limit` | `integer` |  |  | free number | Stop after this many items (0 or empty: no limit). |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
 
 ### `graph visualize-dashboard` { #graph-visualize-dashboard }
 
@@ -239,7 +239,7 @@ lawlean-cli graph visualize-dashboard
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--html` | `path` |  |  | free path | Path of the HTML file to write. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `graph visualize-ego` { #graph-visualize-ego }
 
@@ -262,7 +262,7 @@ lawlean-cli graph visualize-ego --unit <UNIT>
 | `--max-edges` | `integer` | `400` |  | free number | Largest number of edges drawn. |
 | `--html` | `path` |  |  | free path | Path of the HTML file to write. |
 | `--vis-js` | `path` |  |  | free path | Path of a local vis-network script to embed instead of the default. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `graph visualize-laws` { #graph-visualize-laws }
 
@@ -288,4 +288,4 @@ lawlean-cli graph visualize-laws
 | `--cycle-cap` | `integer` | `200000` |  | free number | Largest number of cycles to list. |
 | `--html` | `path` |  |  | free path | Path of the HTML file to write. |
 | `--vis-js` | `path` |  |  | free path | Path of a local vis-network script to embed instead of the default. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |

@@ -14,6 +14,8 @@ Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`law
 | [`ml`](ml.md) | 9 | Dedicated models in lawlean-ml (optional package). |
 | [`pipeline`](pipeline.md) | 3 | Whole sequences of stages run in order. |
 
+Options marked *common* behave the same on every command that has them: the name, flags, type and help text are identical on at least 8 commands of at least 3 groups (`common-options.json`: 11 options).
+
 ## Environment variables
 
 Every environment variable lawlean reads. Keys are secrets: no value is shown or kept anywhere. `lawlean-cli env` prints this table with the current values. Scope: `user` is set by a person on purpose, `system` is set by the OS or the terminal, `internal` is set by lawlean for the processes it starts, `dev` is read only by tests and developer tools.

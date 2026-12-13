@@ -45,17 +45,17 @@ lawlean-cli llm batch --task <TASK> --job
 | `--task` | `string` |  | 예 | 다음 중 하나 `classify`, `ir`, `refcheck`, `lean`, `holding`, `conflict` | 모델에게 시킬 작업: `classify`, `ir`, `refcheck`, `lean`, `holding`, `conflict`. |
 | `--backend` | `string` |  |  | 다음 중 하나 `ollama`, `openai`, `openrouter`, `anthropic` | 답하는 모델 백엔드: `ollama`, `openai`(OpenAI 호환 서버), `openrouter`, `anthropic`. |
 | `--model` | `string` |  |  | `models`에서 | 모델 이름. 선택지에 단가가 있는 모델, 이전 실행에서 쓴 모델, 로컬 모델 파일이 나옵니다. |
-| `--workers` | `integer` |  |  | 자유 입력 (number) | 병렬 작업자 수. |
+| `--workers` (공통) | `integer` |  |  | 자유 입력 (number) | 병렬 작업자 수. |
 | `--corpus` | `string` |  |  | 다음 중 하나 `law`, `admrule`, `ordinance`, `precedent` | 조문을 읽어 올 말뭉치. |
 | `--skip-deleted` | `boolean` |  |  | 켜고 끄는 스위치 | 삭제된 조문을 제외합니다. |
 | `--think` | `string` |  |  | 다음 중 하나 `on`, `off` | 모델의 사고(thinking) 모드를 켜거나 끕니다. |
 | `--limit` | `integer` |  |  | 자유 입력 (number) | 이 개수만큼 처리하면 멈춥니다 (0 또는 비움: 제한 없음). |
-| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
-| `--law` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 작업할 법령. uid나 제목으로 지정하며 여러 개면 반복. |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--law` (반복 가능) (공통) | `string` |  |  | `laws`에서; `@파일` 가능 | 작업할 법령. uid나 제목으로 지정하며 여러 개면 반복. |
 | `--article` (반복 가능) | `string` |  |  | 자유 입력 (text) | 실행을 이 조문으로 제한합니다. L<uid>.A<n> 형식이며, --law가 하나면 A<n>도 됩니다. |
 | `--base-run` | `string` |  |  | `runs`에서 | 범위 밖의 기록은 이 실행의 것을 유지합니다 (부분 실행을 여기에 합칩니다). |
-| `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
 | `--yes` | `boolean` |  |  | 켜고 끄는 스위치 | 이 단계가 모델을 호출하며 비용이 들 수 있음을 확인합니다. |
 
 ### `llm batch-fetch` { #llm-batch-fetch }
@@ -79,9 +79,9 @@ lawlean-cli llm batch-fetch --job
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
-| `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
 
 ### `llm batch-fetch-all` { #llm-batch-fetch-all }
 
@@ -106,7 +106,7 @@ lawlean-cli llm batch-fetch-all
 | `--new` | `boolean` | `false` |  | 켜고 끄는 스위치 | 새 실행 디렉터리에서 시작합니다 |
 | `--since` | `string` |  |  | 자유 입력 (date) | 이 날짜 이후의 항목만. YYYY-MM-DD 형식. |
 | `--workers` | `integer` | `4` |  | 자유 입력 (number) | 병렬 내려받기 수 (기본 4) |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `llm batch-list` { #llm-batch-list }
 
@@ -128,7 +128,7 @@ lawlean-cli llm batch-list
 |---|---|---|---|---|---|
 | `--since` | `string` |  |  | 자유 입력 (date) | 이 시점 이후에 만든 것 (ISO 날짜 또는 시각) |
 | `--json` | `boolean` | `false` |  | 켜고 끄는 스위치 | 배치를 JSON으로 출력합니다. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `llm batch-map` { #llm-batch-map }
 
@@ -153,9 +153,9 @@ lawlean-cli llm batch-map --job
 |---|---|---|---|---|---|
 | `--from-run` | `string` |  |  | `runs`에서 | batches/가 있는 out/runs 아래 디렉터리. 기본: 결과가 있는 가장 최근 batch-recover 실행 |
 | `--judge-workers` | `integer` |  |  | 자유 입력 (number) | 재검증 프로세스 수 (0 = CPU 수) |
-| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
-| `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
 
 ### `llm batch-plan` { #llm-batch-plan }
 
@@ -181,7 +181,7 @@ lawlean-cli llm batch-plan --out <OUT>
 | `--out` | `path` |  | 예 | 자유 입력 (path) | 01–02단계 산출물 (laws.jsonl, edges.jsonl …) |
 | `--data` | `path` |  |  | `data_dirs`에서 | 말뭉치가 있는 데이터 디렉터리 (기본: 작업 공간의 data 폴더). |
 | `--config` | `path` |  |  | 자유 입력 (path) | 배치 계획기의 설정 파일 경로. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `llm batch-stats` { #llm-batch-stats }
 
@@ -205,9 +205,9 @@ lawlean-cli llm batch-stats --job
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
 | `--top` | `integer` |  |  | 자유 입력 (number) | 비용이 큰 순서로 나열할 조문 수. |
-| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
-| `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
 
 ### `llm bench-diag` { #llm-bench-diag }
 
@@ -231,7 +231,7 @@ lawlean-cli llm bench-diag <RAW>
 | `--gold` | `path` |  |  | 자유 입력 (path) | 견줄 정답 파일. |
 | `--examples` | `integer` | `15` |  | 자유 입력 (number) | 보고서에서 발견 사항마다 남길 예시 행 수. |
 | `--axis` | `string` |  |  | 자유 입력 (text) | 이 축이 틀린 경우의 예시만 |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `llm bench-llm` { #llm-bench-llm }
 
@@ -251,8 +251,8 @@ lawlean-cli llm bench-llm --out <OUT>
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--out` | `path` |  | 예 | 자유 입력 (path) | 결과를 쓸 디렉터리. 파이프라인 스크립트에서는 입력을 읽는 곳이기도 합니다. |
-| `--law` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 파일럿 법령 (기본: 개인정보 보호법) |
+| `--out` (공통) | `path` |  | 예 | 자유 입력 (path) | 결과를 쓸 디렉터리. 파이프라인 스크립트에서는 입력을 읽는 곳이기도 합니다. |
+| `--law` (반복 가능) (공통) | `string` |  |  | `laws`에서; `@파일` 가능 | 파일럿 법령 (기본: 개인정보 보호법) |
 | `--task` | `string` | `ir` |  | 다음 중 하나 `classify`, `ir`, `refcheck`, `holding` | 모델에게 시킬 작업. 선택지에 이 명령의 작업이 나옵니다. |
 | `--workers` | `string` |  |  | 자유 입력 (text) | 쉼표로 여러 값 (기본: --backends JSON 의 workers, 없으면 1,2,4,8) |
 | `--think` | `string` | `off,on` |  | 자유 입력 (text) | off,on 중 하나 또는 둘 |
@@ -269,11 +269,11 @@ lawlean-cli llm bench-llm --out <OUT>
 | `--gold-only` | `boolean` | `false` |  | 켜고 끄는 스위치 | 정답이 붙은 조문만 보냅니다 (정답 파일의 모든 법령. --law와 --n은 무시). 실행 사이의 정답 점수를 견줄 수 있게 합니다. |
 | `--make-gold` | `boolean` | `false` |  | 켜고 끄는 스위치 | 답에서 정답 파일을 만들어 씁니다. |
 | `--corpus-jobs` | `integer` | `0` |  | 자유 입력 (number) | 전체 코퍼스 요청 수 (예상 소요 시간 계산용, 0 이면 units 에서 조 수를 셈) |
-| `--verbose -v` | `string` | `0` |  | 자유 입력 (text) | 더 자세히 출력합니다. |
-| `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | 전체 화면 대시보드 대신 일반 줄로 출력합니다. |
-| `--quiet -q` | `boolean` | `false` |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
+| `--verbose -v` (공통) | `string` | `0` |  | 자유 입력 (text) | 더 자세히 출력합니다. |
+| `--no-tui` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 전체 화면 대시보드 대신 일반 줄로 출력합니다. |
+| `--quiet -q` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
 | `--no-log` | `boolean` | `false` |  | 켜고 끄는 스위치 | 로그 파일 out/bench/bench_<stamp>.log를 쓰지 않습니다. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--yes` | `boolean` |  |  | 켜고 끄는 스위치 | 이 명령이 모델을 호출하며 비용이 들 수 있음을 확인합니다. |
 
 ### `llm decider` { #llm-decider }
@@ -305,7 +305,7 @@ lawlean-cli llm decider --units <UNITS>
 | `--dry-run` | `boolean` | `false` |  | 켜고 끄는 스위치 | 할 일만 보여 주고 멈춥니다. 요청도 쓰기도 하지 않습니다. |
 | `--runs` | `path` |  |  | `out_dirs`에서 | 실행들이 있는 디렉터리 (기본: out/runs). |
 | `--run-dir` | `path` |  |  | 자유 입력 (path) | 이 실행을 이어서 합니다 |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--yes` | `boolean` |  |  | 켜고 끄는 스위치 | 이 명령이 모델을 호출하며 비용이 들 수 있음을 확인합니다. |
 
 ### `llm ladder` { #llm-ladder }
@@ -348,7 +348,7 @@ lawlean-cli llm ladder --out <OUT>
 | `--redo` (반복 가능) | `string` |  |  | 다음 중 하나 `nemotron`, `haiku-sync`, `batch` | 결과가 이미 있어도 다시 실행할 단계. |
 | `--submit-batch` | `boolean` | `false` |  | 켜고 끄는 스위치 | 배치 단계를 실제로 제출합니다 |
 | `--dry-run` | `boolean` | `false` |  | 켜고 끄는 스위치 | 각 단계의 첫 요청만 씁니다. 네트워크를 쓰지 않습니다 |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--yes` | `boolean` |  |  | 켜고 끄는 스위치 | 이 명령이 모델을 호출하며 비용이 들 수 있음을 확인합니다. |
 
 ### `llm sym-axes` { #llm-sym-axes }
@@ -374,13 +374,13 @@ lawlean-cli llm sym-axes --job
 |---|---|---|---|---|---|
 | `--backend` | `string` |  |  | 다음 중 하나 `ollama`, `openai`, `openrouter`, `anthropic` | 답하는 모델 백엔드: `ollama`, `openai`(OpenAI 호환 서버), `openrouter`, `anthropic`. |
 | `--model` | `string` |  |  | `models`에서 | 모델 이름. 선택지에 단가가 있는 모델, 이전 실행에서 쓴 모델, 로컬 모델 파일이 나옵니다. |
-| `--workers` | `integer` |  |  | 자유 입력 (number) | 병렬 작업자 수. |
-| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
-| `--law` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 작업할 법령. uid나 제목으로 지정하며 여러 개면 반복. |
+| `--workers` (공통) | `integer` |  |  | 자유 입력 (number) | 병렬 작업자 수. |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--law` (반복 가능) (공통) | `string` |  |  | `laws`에서; `@파일` 가능 | 작업할 법령. uid나 제목으로 지정하며 여러 개면 반복. |
 | `--article` (반복 가능) | `string` |  |  | 자유 입력 (text) | 실행을 이 조문으로 제한합니다. L<uid>.A<n> 형식이며, --law가 하나면 A<n>도 됩니다. |
 | `--base-run` | `string` |  |  | `runs`에서 | 범위 밖의 기록은 이 실행의 것을 유지합니다 (부분 실행을 여기에 합칩니다). |
-| `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
 | `--yes` | `boolean` |  |  | 켜고 끄는 스위치 | 이 단계가 모델을 호출하며 비용이 들 수 있음을 확인합니다. |
 
 ### `llm sym-compare` { #llm-sym-compare }
@@ -404,9 +404,9 @@ lawlean-cli llm sym-compare --job
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
-| `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
 
 ### `llm sym-merge` { #llm-sym-merge }
 
@@ -430,9 +430,9 @@ lawlean-cli llm sym-merge --job
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
 | `--all-tries` | `boolean` |  |  | 켜고 끄는 스위치 | 채택된 시도만이 아니라 조문의 모든 시도를 남깁니다. |
-| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
-| `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
 
 ### `llm sym-run` { #llm-sym-run }
 
@@ -457,7 +457,7 @@ lawlean-cli llm sym-run --job
 |---|---|---|---|---|---|
 | `--backend` | `string` |  |  | 다음 중 하나 `ollama`, `openai`, `openrouter`, `anthropic` | 답하는 모델 백엔드: `ollama`, `openai`(OpenAI 호환 서버), `openrouter`, `anthropic`. |
 | `--model` | `string` |  |  | `models`에서 | 모델 이름. 선택지에 단가가 있는 모델, 이전 실행에서 쓴 모델, 로컬 모델 파일이 나옵니다. |
-| `--workers` | `integer` |  |  | 자유 입력 (number) | 병렬 작업자 수. |
+| `--workers` (공통) | `integer` |  |  | 자유 입력 (number) | 병렬 작업자 수. |
 | `--scope` | `string` |  |  | 다음 중 하나 `cited`, `all` | 포함할 조문: cited(다른 조항이 인용하는 조문만) 또는 all. |
 | `--kinds` | `string` |  |  | 자유 입력 (text) | 포함할 조항 종류. |
 | `--max-articles` | `integer` |  |  | 자유 입력 (number) | 이 개수만큼 조문을 처리하면 멈춥니다. |
@@ -465,12 +465,12 @@ lawlean-cli llm sym-run --job
 | `--budget-usd` | `number` |  |  | 자유 입력 (number) | 모델 호출의 예상 비용이 이 미국 달러 금액을 넘기 전에 멈춥니다. |
 | `--sync` | `boolean` |  |  | 켜고 끄는 스위치 | 배치 인터페이스 대신 동기 방식으로, 한 번에 요청 하나씩 묻습니다. |
 | `--per-law` | `boolean` |  |  | 켜고 끄는 스위치 | 법령을 하나씩 실행해 실패가 그 법령 안에 머물게 합니다. |
-| `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
-| `--law` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 작업할 법령. uid나 제목으로 지정하며 여러 개면 반복. |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--law` (반복 가능) (공통) | `string` |  |  | `laws`에서; `@파일` 가능 | 작업할 법령. uid나 제목으로 지정하며 여러 개면 반복. |
 | `--article` (반복 가능) | `string` |  |  | 자유 입력 (text) | 실행을 이 조문으로 제한합니다. L<uid>.A<n> 형식이며, --law가 하나면 A<n>도 됩니다. |
 | `--base-run` | `string` |  |  | `runs`에서 | 범위 밖의 기록은 이 실행의 것을 유지합니다 (부분 실행을 여기에 합칩니다). |
-| `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
 | `--yes` | `boolean` |  |  | 켜고 끄는 스위치 | 이 단계가 모델을 호출하며 비용이 들 수 있음을 확인합니다. |
 
 ### `llm sym-trial` { #llm-sym-trial }
@@ -491,8 +491,8 @@ lawlean-cli llm sym-trial --out <OUT>
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--out` | `path` |  | 예 | 자유 입력 (path) | 결과를 쓸 디렉터리. 파이프라인 스크립트에서는 입력을 읽는 곳이기도 합니다. |
-| `--law` | `string` | `개인정보 보호법` |  | `laws`에서 | 작업할 법령. uid나 제목으로 지정하며 여러 개면 반복. |
+| `--out` (공통) | `path` |  | 예 | 자유 입력 (path) | 결과를 쓸 디렉터리. 파이프라인 스크립트에서는 입력을 읽는 곳이기도 합니다. |
+| `--law` (공통) | `string` | `개인정보 보호법` |  | `laws`에서 | 작업할 법령. uid나 제목으로 지정하며 여러 개면 반복. |
 | `--articles` | `string` |  |  | 자유 입력 (text) | 조문 목록 (A15,A34,…). 없으면 정답지의 이 법 조문에서 --n 개 |
 | `--n` | `integer` | `12` |  | 자유 입력 (number) | 시도할 조문 수. |
 | `--retries` | `integer` | `2` |  | 자유 입력 (number) | 파서 오류 시 다시 묻는 횟수 |
@@ -502,8 +502,8 @@ lawlean-cli llm sym-trial --out <OUT>
 | `--model` | `string` |  |  | `models`에서 | 모델 이름. 선택지에 단가가 있는 모델, 이전 실행에서 쓴 모델, 로컬 모델 파일이 나옵니다. |
 | `--backend` | `string` |  |  | 다음 중 하나 `ollama`, `openai`, `openrouter`, `anthropic` | 답하는 모델 백엔드: `ollama`, `openai`(OpenAI 호환 서버), `openrouter`, `anthropic`. |
 | `--backends` | `string` |  |  | `backend_profiles`에서 | 설정 파일의 백엔드 구역 이름 ([backends.<name>]). 백엔드와 접속 주소를 함께 정합니다. |
-| `--verbose -v` | `string` | `0` |  | 자유 입력 (text) | 더 자세히 출력합니다. |
-| `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | 전체 화면 대시보드 대신 일반 줄로 출력합니다. |
-| `--quiet -q` | `boolean` | `false` |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--verbose -v` (공통) | `string` | `0` |  | 자유 입력 (text) | 더 자세히 출력합니다. |
+| `--no-tui` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 전체 화면 대시보드 대신 일반 줄로 출력합니다. |
+| `--quiet -q` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--yes` | `boolean` |  |  | 켜고 끄는 스위치 | 이 명령이 모델을 호출하며 비용이 들 수 있음을 확인합니다. |

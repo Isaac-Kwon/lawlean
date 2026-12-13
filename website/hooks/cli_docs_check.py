@@ -53,6 +53,7 @@ def on_page_markdown(markdown, page, **kwargs):
     here = posixpath.dirname(page.file.dest_uri)  # e.g. "cli/explorer" or "ko/cli/explorer"
     schema = posixpath.relpath("assets/cli-schema.json", here or ".")
     lang = "ko" if page.file.src_uri.endswith(".ko.md") or here.startswith("ko/") else "en"
-    mount = (f'<div id="cli-explorer" class="cli-explorer" data-schema="{schema}" data-lang="{lang}"></div>\n'
+    mount = (f'<div id="cli-explorer" class="cli-explorer" data-schema="{schema}" data-lang="{lang}" '
+             f'data-common="{posixpath.relpath("assets/common-options.json", here or ".")}"></div>\n'
              f'<script src="{posixpath.relpath("assets/cli-explorer.js", here or ".")}" defer></script>')
     return markdown.replace("{{ cli-explorer }}", mount)

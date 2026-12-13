@@ -35,7 +35,7 @@ lawlean-cli export analyses --to <TO>
 | `--workers` | `integer` | `0` |  | 자유 입력 (number) | 독자용 파일을 처리하는 프로세스 수 (기본값은 모든 코어) |
 | `--allow-dirty` | `boolean` | `false` |  | 켜고 끄는 스위치 | 커밋하지 않은 코드로도 내보냅니다 (매니페스트에 기록됩니다) |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄로 출력합니다 |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `export data` { #export-data }
 
@@ -61,7 +61,7 @@ lawlean-cli export data --run <RUN> --to <TO>
 | `--law` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 법령 uid (반복하거나 쉼표로 구분) |
 | `--out-root` | `path` |  |  | 자유 입력 (path) | 실행 ID를 찾아볼 위치 |
 | `--sym-units` | `path` |  |  | 자유 입력 (path) | sym 실행을 만든 units.jsonl. 본문 해시가 다른 조문은 제외됩니다 |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `export index` { #export-index }
 
@@ -85,8 +85,8 @@ lawlean-cli export index --job
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
 | `--no-closure` | `boolean` |  |  | 켜고 끄는 스위치 | 폐포 색인 만들기를 건너뜁니다 (빠르지만 폐포 질의를 쓸 수 없습니다). |
-| `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
 
 ### `export precedent` { #export-precedent }
 
@@ -107,7 +107,7 @@ lawlean-cli export precedent <TO>
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
 | `to` (위치 인자) | `path` |  | 예 | 자유 입력 (path) | 쓸 JSON 파일 (뷰어의 src/precedents/data.json) |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `export release` { #export-release }
 
@@ -131,7 +131,7 @@ lawlean-cli export release --db <DB> --to <TO> --data-repo <DATA_REPO>
 | `--to` | `path` |  | 예 | 자유 입력 (path) | 새 묶음 디렉터리 |
 | `--data-repo` | `path` |  | 예 | `workspace_repos`에서 | lawlean-data 체크아웃 (LICENSE, CITATION.cff) |
 | `--name` | `string` |  |  | 자유 입력 (text) | 릴리스 이름 (기본: 디렉터리 이름) |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `export split` { #export-split }
 
@@ -155,4 +155,4 @@ lawlean-cli export split <TREE> --to <TO> --lean-to <LEAN_TO>
 | `--to` | `path` |  | 예 | 자유 입력 (path) | 쓸 데이터 트리 |
 | `--lean-to` | `path` |  | 예 | `workspace_repos`에서 | 쓸 Lean 트리 |
 | `--plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 진행 화면 대신 상태 줄로 출력합니다 |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |

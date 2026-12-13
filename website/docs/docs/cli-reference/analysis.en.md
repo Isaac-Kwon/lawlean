@@ -63,7 +63,7 @@ lawlean-cli analysis adr-measure
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--statutes` | `path` |  |  | free path | Directory or run with the statute texts. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis analyses` { #analysis-analyses }
 
@@ -85,9 +85,9 @@ lawlean-cli analysis analyses --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--today` | `string` |  |  | free date | YYYY-MM-DD; default: the corpus pin date |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
 
 ### `analysis base-vocab` { #analysis-base-vocab }
 
@@ -109,9 +109,9 @@ lawlean-cli analysis base-vocab --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--lean` | `string` |  |  | free text | Law uid for which a Lean scaffold of the base vocabulary is written. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
 
 ### `analysis base-vocab-build` { #analysis-base-vocab-build }
 
@@ -130,10 +130,10 @@ lawlean-cli analysis base-vocab-build --out <OUT>
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--out` | `path` |  | yes | free path | 01/02 output dir that contains the six codes |
-| `--verbose -v` | `string` | `0` |  | free text | Print more detail. |
-| `--no-tui` | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
-| `--quiet -q` | `boolean` | `false` |  | switch | Print only warnings and errors. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--verbose -v` (common) | `string` | `0` |  | free text | Print more detail. |
+| `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
+| `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis clauses` { #analysis-clauses }
 
@@ -151,15 +151,15 @@ lawlean-cli analysis clauses
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--out` | `path` |  |  | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
+| `--out` (common) | `path` |  |  | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
 | `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | L-ID (repeat) |
 | `--all` | `boolean` | `false` |  | switch | every statute (no comparison) |
 | `--jobs` | `integer` | `6` |  | free number | Number of parallel processes. |
 | `--plain` | `boolean` | `false` |  | switch | status lines instead of the progress screen |
-| `--verbose -v` | `string` | `0` |  | free text | Print more detail. |
-| `--no-tui` | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
-| `--quiet -q` | `boolean` | `false` |  | switch | Print only warnings and errors. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--verbose -v` (common) | `string` | `0` |  | free text | Print more detail. |
+| `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
+| `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis conflicts` { #analysis-conflicts }
 
@@ -181,9 +181,9 @@ lawlean-cli analysis conflicts --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--cmd` | `string` | `collect` |  | one of `collect`, `report` | `collect`: gather conflict candidates; `report`: write the report after the model review. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
 
 ### `analysis decompose` { #analysis-decompose }
 
@@ -204,11 +204,11 @@ lawlean-cli analysis decompose --job
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
+| `--law` (repeatable) (common) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
 | `--samples` | `integer` |  |  | free number | Number of example sentences kept per pattern. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
 
 ### `analysis ext-analyses` { #analysis-ext-analyses }
 
@@ -229,9 +229,9 @@ lawlean-cli analysis ext-analyses --job
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
 
 ### `analysis extract-rules` { #analysis-extract-rules }
 
@@ -257,14 +257,14 @@ lawlean-cli analysis extract-rules --graph <GRAPH> --gate <GATE> --answers <ANSW
 | `--ml` | `path` |  |  | free path | Directory of lawlean-ml output to use. |
 | `--cache` | `path` |  |  | free path | Directory with the cached law.go.kr answers. |
 | `--admrule` | `path` |  |  | free path | Directory of the administrative-rule corpus (admrule-kr checkout at the pinned commit). |
-| `--out` | `path` |  |  | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
-| `--workers` | `integer` | `6` |  | free number | Number of parallel workers. |
-| `--seed` | `integer` | `20261212` |  | free number | Seed of the random sample, so a run can be repeated. |
+| `--out` (common) | `path` |  |  | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
+| `--workers` (common) | `integer` | `6` |  | free number | Number of parallel workers. |
+| `--seed` (common) | `integer` | `20261212` |  | free number | Seed of the random sample, so a run can be repeated. |
 | `--profile` | `string` | `local` |  | from `profiles` | compute profile name recorded in the manifest |
-| `--verbose -v` | `string` | `0` |  | free text | Print more detail. |
-| `--no-tui` | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
-| `--quiet -q` | `boolean` | `false` |  | switch | Print only warnings and errors. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--verbose -v` (common) | `string` | `0` |  | free text | Print more detail. |
+| `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
+| `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis foundation-measure` { #analysis-foundation-measure }
 
@@ -285,10 +285,10 @@ lawlean-cli analysis foundation-measure
 | `cmd` (positional) | `string` | `measure` |  | one of `measure`, `score` | Which action to run; the choices list every action of this command. |
 | `--run` | `path` |  |  | from `runs` | Run (or run directory) to read the input from. |
 | `--sample-per-tier` | `integer` | `40` |  | free number | Sample size per tier. |
-| `--seed` | `integer` | `20261212` |  | free number | Seed of the random sample, so a run can be repeated. |
+| `--seed` (common) | `integer` | `20261212` |  | free number | Seed of the random sample, so a run can be repeated. |
 | `--terms` | `path` |  |  | free path | stage 02 terms.jsonl of the full corpus (law-defined terms) |
 | `--sample` | `path` |  |  | free path | Use a random sample of this size instead of everything. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis gosi-link` { #analysis-gosi-link }
 
@@ -309,7 +309,7 @@ lawlean-cli analysis gosi-link
 | `--data` | `path` |  |  | from `data_dirs` | Data directory that holds the corpora (the workspace data folder by default). |
 | `--statutes` | `path` |  |  | free path | Directory or run with the statute texts. |
 | `--limit` | `integer` | `0` |  | free number | Stop after this many items (0 or empty: no limit). |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis implicit-terms` { #analysis-implicit-terms }
 
@@ -330,11 +330,11 @@ lawlean-cli analysis implicit-terms --job
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
+| `--law` (repeatable) (common) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
 | `--max-cand` | `integer` |  |  | free number | Largest number of candidate links kept per term. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
 
 ### `analysis law-dates` { #analysis-law-dates }
 
@@ -359,11 +359,11 @@ lawlean-cli analysis law-dates <CMD>
 | `--at` | `string` |  |  | free date | Date to look at, as YYYY-MM-DD. |
 | `--list` | `string` |  |  | one of `in_force`, `pending`, `unavailable`, `repealed`, `unknown` | Which kind of law to list: in `force`, `pending`, `unavailable`, `repealed` or unknown. |
 | `--limit` | `integer` | `10` |  | free number | Stop after this many items (0 or empty: no limit). |
-| `--seed` | `integer` | `0` |  | free number | Seed of the random sample, so a run can be repeated. |
-| `--verbose -v` | `string` | `0` |  | free text | Print more detail. |
-| `--no-tui` | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
-| `--quiet -q` | `boolean` | `false` |  | switch | Print only warnings and errors. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--seed` (common) | `integer` | `0` |  | free number | Seed of the random sample, so a run can be repeated. |
+| `--verbose -v` (common) | `string` | `0` |  | free text | Print more detail. |
+| `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
+| `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis legal-checks` { #analysis-legal-checks }
 
@@ -385,9 +385,9 @@ lawlean-cli analysis legal-checks --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--min-cite` | `integer` |  |  | free number | Smallest number of citations for a statute to be listed. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
 
 ### `analysis open-texture` { #analysis-open-texture }
 
@@ -409,9 +409,9 @@ lawlean-cli analysis open-texture --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--corpus` (repeatable) | `string` |  |  | one of `law`, `admrule`, `ordinance` | Corpora to scan; empty means all. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
 
 ### `analysis predicates` { #analysis-predicates }
 
@@ -432,12 +432,12 @@ lawlean-cli analysis predicates --job
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
+| `--law` (repeatable) (common) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
 | `--min-freq` | `integer` |  |  | free number | Smallest frequency for an item to be listed. |
 | `--examples` | `integer` |  |  | free number | Number of example sentences kept per predicate. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
 
 ### `analysis prefilter` { #analysis-prefilter }
 
@@ -456,13 +456,13 @@ lawlean-cli analysis prefilter
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--corpus` (repeatable) | `string` |  |  | one of `admrule-kr`, `legalize-kr`, `ordinance-kr` | default: all three |
-| `--workers` | `integer` | `8` |  | free number | Number of parallel workers. |
+| `--workers` (common) | `integer` | `8` |  | free number | Number of parallel workers. |
 | `--sample` | `integer` | `100` |  | free number | Use a random sample of this size instead of everything. |
-| `--seed` | `integer` | `20261212` |  | free number | Seed of the random sample, so a run can be repeated. |
-| `--verbose -v` | `string` | `0` |  | free text | Print more detail. |
-| `--no-tui` | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
-| `--quiet -q` | `boolean` | `false` |  | switch | Print only warnings and errors. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--seed` (common) | `integer` | `20261212` |  | free number | Seed of the random sample, so a run can be repeated. |
+| `--verbose -v` (common) | `string` | `0` |  | free text | Print more detail. |
+| `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
+| `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis q5-compare` { #analysis-q5-compare }
 
@@ -481,10 +481,10 @@ lawlean-cli analysis q5-compare --sym <SYM> --out <OUT>
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--sym` | `path` |  | yes | from `sym_runs` | Run or directory with the sym (symbolic IR) answers. |
-| `--out` | `path` |  | yes | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
-| `--workers` | `integer` | `8` |  | free number | Number of parallel workers. |
+| `--out` (common) | `path` |  | yes | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
+| `--workers` (common) | `integer` | `8` |  | free number | Number of parallel workers. |
 | `--sample` | `integer` | `25` |  | free number | Use a random sample of this size instead of everything. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis q5-corpus` { #analysis-q5-corpus }
 
@@ -502,10 +502,10 @@ lawlean-cli analysis q5-corpus --out <OUT>
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--out` | `path` |  | yes | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
-| `--workers` | `integer` | `8` |  | free number | Number of parallel workers. |
+| `--out` (common) | `path` |  | yes | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
+| `--workers` (common) | `integer` | `8` |  | free number | Number of parallel workers. |
 | `--sample` | `integer` | `100` |  | free number | Use a random sample of this size instead of everything. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis quantities` { #analysis-quantities }
 
@@ -533,14 +533,14 @@ lawlean-cli analysis quantities --sym <SYM>
 | `--sample-laws` | `integer` | `20` |  | free number | Use a random sample of this many laws. |
 | `--max-lean-kb` | `integer` | `400` |  | free number | skip larger groups in the compile sample |
 | `--sample` | `integer` | `50` |  | free number | Use a random sample of this size instead of everything. |
-| `--seed` | `integer` | `20261213` |  | free number | Seed of the random sample, so a run can be repeated. |
+| `--seed` (common) | `integer` | `20261213` |  | free number | Seed of the random sample, so a run can be repeated. |
 | `--labels` | `path` |  |  | free path | File with labels used for the check. |
 | `--runs` | `path` |  |  | from `out_dirs` | Directory that holds the runs (out/runs by default). |
 | `--to` | `path` |  |  | free path | write into this directory instead of a new run directory |
-| `--workers` | `integer` | `6` |  | free number | Number of parallel workers. |
+| `--workers` (common) | `integer` | `6` |  | free number | Number of parallel workers. |
 | `--timeout` | `integer` | `1800` |  | free number | Seconds before a single step is given up. |
-| `--no-tui` | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis reader-bundle` { #analysis-reader-bundle }
 
@@ -570,7 +570,7 @@ lawlean-cli analysis reader-bundle --graph <GRAPH> --extract-rules <EXTRACT_RULE
 | `--seed` | `integer` | `7` |  | free number | seed of the sample |
 | `--ccourt` | `path` |  |  | from `runs` | ccourt.jsonl of 01c_ccourt (Constitutional Court decisions), if collected |
 | `--judgements` | `path` |  |  | free path | json with the hand judgement of the sample (kept in the run) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis reader-impact` { #analysis-reader-impact }
 
@@ -595,7 +595,7 @@ lawlean-cli analysis reader-impact --graph <GRAPH>
 | `--max-depth` | `integer` | `3` |  | free number | how many steps of dependents to follow |
 | `--cap` | `integer` | `300` |  | free number | largest number of entries listed per article |
 | `--check` (repeatable) | `string` |  |  | free text; accepts `@file` | article uid to check against an independent scan; repeat for several |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis reader-lint` { #analysis-reader-lint }
 
@@ -620,7 +620,7 @@ lawlean-cli analysis reader-lint <FILE> --graph <GRAPH>
 | `--parent` | `string` |  |  | free text | Title of the parent statute when the draft is an enforcement decree or rule, so that its short citations resolve. |
 | `--show` | `boolean` | `false` |  | switch | Print the findings after the run. |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis reader-obligations` { #analysis-reader-obligations }
 
@@ -647,7 +647,7 @@ lawlean-cli analysis reader-obligations --graph <GRAPH> --extract-rules <EXTRACT
 | `--export` | `string` | `md` |  | one of `md`, `docx`, `both`, `none` | sheet files to write next to the JSON |
 | `--actors` | `path` |  |  | free path | actor table (default vocab/actors.tsv) |
 | `--filings` | `path` |  |  | free path | filing-noun table (default vocab/filings.tsv) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis reader-similar` { #analysis-reader-similar }
 
@@ -674,7 +674,7 @@ lawlean-cli analysis reader-similar --graph <GRAPH>
 | `--seed` | `integer` | `20261213` |  | free number | seed of the MinHash (the adopted PA6 run used 20261213) |
 | `--index-cache` | `path` |  |  | free path | directory that keeps the built index between runs |
 | `--judgements` | `path` |  |  | free path | json with the hand judgement of the queries (kept in the run, precision in counts) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis survey-abbrev` { #analysis-survey-abbrev }
 
@@ -696,7 +696,7 @@ lawlean-cli analysis survey-abbrev --graph <GRAPH>
 | `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis survey-bodies` { #analysis-survey-bodies }
 
@@ -718,7 +718,7 @@ lawlean-cli analysis survey-bodies --graph <GRAPH>
 | `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis survey-boilerplate` { #analysis-survey-boilerplate }
 
@@ -740,7 +740,7 @@ lawlean-cli analysis survey-boilerplate --graph <GRAPH>
 | `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis survey-complexity` { #analysis-survey-complexity }
 
@@ -762,7 +762,7 @@ lawlean-cli analysis survey-complexity --graph <GRAPH>
 | `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis survey-delegation-scope` { #analysis-survey-delegation-scope }
 
@@ -785,7 +785,7 @@ lawlean-cli analysis survey-delegation-scope --graph <GRAPH> --rules <RULES>
 | `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis survey-legal-checks` { #analysis-survey-legal-checks }
 
@@ -807,7 +807,7 @@ lawlean-cli analysis survey-legal-checks --graph <GRAPH>
 | `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis survey-network` { #analysis-survey-network }
 
@@ -830,7 +830,7 @@ lawlean-cli analysis survey-network --graph <GRAPH>
 | `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis survey-penalty` { #analysis-survey-penalty }
 
@@ -853,7 +853,7 @@ lawlean-cli analysis survey-penalty --graph <GRAPH> --rules <RULES>
 | `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis survey-procedure-periods` { #analysis-survey-procedure-periods }
 
@@ -876,7 +876,7 @@ lawlean-cli analysis survey-procedure-periods --graph <GRAPH> --legal <LEGAL>
 | `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis survey-style` { #analysis-survey-style }
 
@@ -898,7 +898,7 @@ lawlean-cli analysis survey-style --graph <GRAPH>
 | `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis sym-analyze` { #analysis-sym-analyze }
 
@@ -917,9 +917,9 @@ lawlean-cli analysis sym-analyze --run <RUN> --out <OUT>
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--run` | `path` |  | yes | from `runs` | Run (or run directory) to read the input from. |
-| `--out` | `path` |  | yes | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
+| `--out` (common) | `path` |  | yes | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
 | `--tasks` | `string` | `grounding,citations,closure,words,glossary` |  | free text | Comma-separated analyses to run (all when empty). |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis temporal` { #analysis-temporal }
 
@@ -944,10 +944,10 @@ lawlean-cli analysis temporal --history-git <HISTORY_GIT> --job
 | `--history-git` | `string` |  | yes | free text | Bare git history of the statute corpus (needs the full history, not the pinned shallow clone). |
 | `--at` | `string` |  |  | free date | Date to look at, as YYYY-MM-DD. |
 | `--at2` | `string` |  |  | free date | Second date of a comparison, as YYYY-MM-DD. |
-| `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--law` (repeatable) (common) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
 
 ### `analysis term-clusters` { #analysis-term-clusters }
 
@@ -968,13 +968,13 @@ lawlean-cli analysis term-clusters --job
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
+| `--law` (repeatable) (common) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
 | `--top` | `integer` |  |  | free number | Number of most frequent terms to keep. |
 | `--min-freq` | `integer` |  |  | free number | Smallest frequency for an item to be listed. |
 | `--min-variety` | `integer` |  |  | free number | Smallest number of different contexts for a term to be listed. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
 
 ### `analysis term-types` { #analysis-term-types }
 
@@ -996,9 +996,9 @@ lawlean-cli analysis term-types --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--min-margin` | `number` |  |  | free number | Smallest score margin between the best and the second type. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
 
 ### `analysis unit-cycles` { #analysis-unit-cycles }
 
@@ -1019,9 +1019,9 @@ lawlean-cli analysis unit-cycles --job
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
 
 ### `analysis verbs` { #analysis-verbs }
 
@@ -1039,11 +1039,11 @@ lawlean-cli analysis verbs
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--out` | `path` |  |  | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
+| `--out` (common) | `path` |  |  | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
 | `--top` | `integer` | `200` |  | free number | How many of the highest-ranked items to keep. |
-| `--workers` | `integer` | `6` |  | free number | Number of parallel workers. |
+| `--workers` (common) | `integer` | `6` |  | free number | Number of parallel workers. |
 | `--tsv` | `path` |  |  | free path | Path of the TSV file to write. |
-| `--verbose -v` | `string` | `0` |  | free text | Print more detail. |
-| `--no-tui` | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
-| `--quiet -q` | `boolean` | `false` |  | switch | Print only warnings and errors. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--verbose -v` (common) | `string` | `0` |  | free text | Print more detail. |
+| `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
+| `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |

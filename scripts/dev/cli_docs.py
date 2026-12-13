@@ -21,6 +21,11 @@ ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "website" / "docs"
 SCHEMA_JSON = DOCS / "assets" / "cli-schema.json"
 FLOW_JSON = DOCS / "assets" / "command-flow.json"
+COMMON_JSON = DOCS / "assets" / "common-options.json"
+# An option is common when the same name, flags, type and help text appear on at least this many commands of at least this
+# many groups. Both numbers are tested (tests/docs): the rule is the only definition, there is no list of names.
+COMMON_MIN_COMMANDS = 8
+COMMON_MIN_GROUPS = 3
 PAGES = DOCS / "docs" / "cli-reference"
 EXPECTED_SCHEMA = "lawlean.cli-schema/v1"
 
@@ -73,6 +78,10 @@ TEXT = {
         "gap_run_inputs": "Options that accept any run, without naming the artifact or the stage ({n} commands): {names}.",
         "gap_unproduced": "Inputs whose artifact no registered stage outputs: {names}.",
         "gap_none": "none",
+        "common": "common",
+        "common_lead": "Options marked *common* behave the same on every command that has them: the name, flags, type and help "
+                       "text are identical on at least {n} commands of at least {g} groups "
+                       "(`{file}`: {count} options).",
     },
     "ko": {
         "index_title": "명령 레퍼런스",
@@ -118,6 +127,9 @@ TEXT = {
         "gap_run_inputs": "산출물이나 단계를 밝히지 않고 아무 실행이나 받는 옵션 (명령 {n}개): {names}.",
         "gap_unproduced": "어떤 등록 단계도 출력하지 않는 산출물을 입력으로 쓰는 곳: {names}.",
         "gap_none": "없음",
+        "common": "공통",
+        "common_lead": "*공통*으로 표시한 옵션은 이를 가진 모든 명령에서 똑같이 동작합니다. 이름, 플래그, 타입, 도움말이 같은 옵션이 "
+                       "{g}개 이상의 그룹에 걸쳐 명령 {n}개 이상에 있는 경우입니다 (`{file}`: 옵션 {count}개).",
     },
 }
 GROUP_TITLE_KO = {"collection": "수집", "graph": "그래프", "analysis": "분석", "llm": "LLM", "quality": "품질",
@@ -147,6 +159,35 @@ def _flow_of(text: str) -> dict:
 def current_flow(doc: dict) -> dict:
     """The command-flow data (scripts/dev/cli_flow.py) for this schema: producers, consumers and artifacts, from the code."""
     return _flow_of(json.dumps(doc, ensure_ascii=False, sort_keys=True))
+
+
+def _option_key(o: dict) -> tuple:
+    return (o["name"], tuple(o["flags"]), o["type"], bool(o.get("positional")), o.get("help") or "")
+
+
+def common_options(doc: dict) -> dict:
+    """Options that behave the same on many commands (rule: COMMON_MIN_COMMANDS commands in COMMON_MIN_GROUPS groups)."""
+    seen: dict[tuple, dict] = {}
+    for c in doc["commands"]:
+        for o in c["options"]:
+            e = seen.setdefault(_option_key(o), {"name": o["name"], "flags": list(o["flags"]), "type": o["type"],
+                                                 "positional": bool(o.get("positional")), "help": o.get("help") or "",
+                                                 "help_ko": o.get("help_ko") or "", "commands": [], "groups": set()})
+            e["commands"].append(c["id"])
+            e["groups"].add(c["group"])
+    keep = [e for e in seen.values()
+            if len(e["commands"]) >= COMMON_MIN_COMMANDS and len(e["groups"]) >= COMMON_MIN_GROUPS]
+    for e in keep:
+        e["groups"] = sorted(e["groups"])
+    keep.sort(key=lambda e: (-len(e["commands"]), e["name"], e["help"]))
+    return {"schema": "lawlean.common-options/v1",
+            "rule": {"min_commands": COMMON_MIN_COMMANDS, "min_groups": COMMON_MIN_GROUPS,
+                     "same": ["name", "flags", "type", "positional", "help"]},
+            "total_commands": len(doc["commands"]), "options": keep}
+
+
+def common_set(common: dict) -> frozenset:
+    return frozenset((cid, e["name"]) for e in common["options"] for cid in e["commands"])
 
 
 def dump(doc: dict) -> str:
@@ -197,7 +238,7 @@ def default_cell(option: dict) -> str:
     return f"`{esc(json.dumps(d, ensure_ascii=False) if not isinstance(d, str) else d)}`"
 
 
-def command_section(cmd: dict, lang: str, everywhere=frozenset()) -> str:
+def command_section(cmd: dict, lang: str, everywhere=frozenset(), common=frozenset()) -> str:
     t = TEXT[lang]
     anchor = f"{cmd['group']}-{cmd['name']}"
     lines = [f"### `{cmd['group']} {cmd['name']}` {{ #{anchor} }}", "", esc(summary_of(cmd, lang)), ""]
@@ -228,13 +269,15 @@ def command_section(cmd: dict, lang: str, everywhere=frozenset()) -> str:
             flag += f" ({t['positional']})"
         if o.get("multiple"):
             flag += f" ({t['repeatable']})"
+        if (cmd["id"], o["name"]) in common:
+            flag += f" ({t['common']})"
         lines.append(f"| {flag} | `{o['type']}` | {default_cell(o)} | {t['yes'] if o.get('required') else ''} | "
                      f"{values_cell(o, t)} | {esc(help_of(o, lang))} |")
     lines.append("")
     return "\n".join(lines)
 
 
-def group_page(group: dict, commands: list[dict], lang: str, everywhere=frozenset()) -> str:
+def group_page(group: dict, commands: list[dict], lang: str, everywhere=frozenset(), common=frozenset()) -> str:
     t = TEXT[lang]
     title = group["name"] if lang == "en" else f"{GROUP_TITLE_KO.get(group['name'], group['name'])} ({group['name']})"
     out = [f"# `lawlean-cli {group['name']}`" if lang == "en" else f"# {title}", "", summary_of(group, lang), "",
@@ -243,7 +286,7 @@ def group_page(group: dict, commands: list[dict], lang: str, everywhere=frozense
         out.append(f"| [`{c['name']}`](#{c['group']}-{c['name']}) | {esc(summary_of(c, lang))} |")
     out.append("")
     for c in commands:
-        out.append(command_section(c, lang, everywhere))
+        out.append(command_section(c, lang, everywhere, common))
     return "\n".join(out)
 
 
@@ -257,7 +300,10 @@ def index_page(doc: dict, lang: str) -> str:
     for g in doc["groups"]:
         n = sum(1 for c in doc["commands"] if c["group"] == g["name"])
         out.append(f"| [`{g['name']}`]({g['name']}.md) | {n} | {esc(summary_of(g, lang))} |")
-    out += ["", f"## {t['env_title']}", "", t["env_lead"], "", "| " + " | ".join(t["env_cols"]) + " |",
+    shared = common_options(doc)
+    out += ["", t["common_lead"].format(n=COMMON_MIN_COMMANDS, g=COMMON_MIN_GROUPS, file="common-options.json",
+                                          count=len(shared["options"])), ""]
+    out += [f"## {t['env_title']}", "", t["env_lead"], "", "| " + " | ".join(t["env_cols"]) + " |",
             "|" + "---|" * len(t["env_cols"])]
     total = len(doc["commands"])
     for e in doc.get("env", []):
@@ -304,7 +350,9 @@ def flow_page(doc: dict, flow: dict, lang: str) -> str:
 
 def generate(doc: dict, flow: dict | None = None) -> dict[Path, str]:
     flow = flow or current_flow(doc)
-    files: dict[Path, str] = {SCHEMA_JSON: dump(doc), FLOW_JSON: dump(flow)}
+    common = common_options(doc)
+    shared = common_set(common)
+    files: dict[Path, str] = {SCHEMA_JSON: dump(doc), FLOW_JSON: dump(flow), COMMON_JSON: dump(common)}
     everywhere = frozenset(e["name"] for e in doc.get("env", []) if len(e["commands"]) == len(doc["commands"]))
     for lang in ("en", "ko"):
         files[PAGES / f"index.{lang}.md"] = index_page(doc, lang)
@@ -312,7 +360,7 @@ def generate(doc: dict, flow: dict | None = None) -> dict[Path, str]:
         files[PAGES / f"command-flow.{lang}.md"] = flow_page(doc, flow, lang)
         for g in doc["groups"]:
             cmds = [c for c in doc["commands"] if c["group"] == g["name"]]
-            files[PAGES / f"{g['name']}.{lang}.md"] = group_page(g, cmds, lang, everywhere)
+            files[PAGES / f"{g['name']}.{lang}.md"] = group_page(g, cmds, lang, everywhere, shared)
     return files
 
 

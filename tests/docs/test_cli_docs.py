@@ -1013,3 +1013,80 @@ def test_flow_screenshots(browser, server):
                     page.locator("#cli-flow").screenshot(path=str(out / f"flow-{lang}-{device}-{scheme}-{view}.png"))
                     assert errors == []
                     context.close()
+
+
+# ---------------------------------------------------------------- common options (W15)
+def test_common_options_follow_the_rule_and_are_committed(doc):
+    common = cli_docs.common_options(doc)
+    assert json.loads(cli_docs.COMMON_JSON.read_text(encoding="utf-8")) == common
+    assert common["rule"]["min_commands"] == cli_docs.COMMON_MIN_COMMANDS and common["total_commands"] == len(doc["commands"])
+    groups_of = {c["id"]: c["group"] for c in doc["commands"]}
+    names = {e["name"] for e in common["options"]}
+    assert {"job", "preset", "input_run", "workers", "law"} <= names
+    for e in common["options"]:
+        users = [(c["id"], o) for c in doc["commands"] for o in c["options"]
+                 if (o["name"], o["flags"], o["type"], bool(o["positional"]), o["help"]) == (e["name"], e["flags"], e["type"], e["positional"], e["help"])]
+        assert sorted(i for i, _ in users) == sorted(e["commands"])
+        assert len(users) >= cli_docs.COMMON_MIN_COMMANDS and len({groups_of[i] for i, _ in users}) >= cli_docs.COMMON_MIN_GROUPS
+    # an option used on many commands of one group only, or with a different help on each, is not common
+    assert "judgements" not in names and "graph" not in names
+
+
+def test_common_set_changes_with_the_schema(doc):
+    changed = json.loads(json.dumps(doc))
+    n = 0
+    for c in changed["commands"]:
+        for o in c["options"]:
+            if o["name"] == "workers" and o["help"] == "Number of parallel workers." and n < 6:
+                o["help"] += " (changed)"; n += 1
+    before = {e["name"] for e in cli_docs.common_options(doc)["options"]}
+    after = {e["name"] for e in cli_docs.common_options(changed)["options"]}
+    assert "workers" in before and "workers" not in after
+    assert cli_docs.stale(changed), "a changed common set makes the generated files stale"
+
+
+def test_reference_pages_mark_common_options(doc):
+    shared = cli_docs.common_set(cli_docs.common_options(doc))
+    en = (cli_docs.PAGES / "llm.en.md").read_text(encoding="utf-8")
+    ko = (cli_docs.PAGES / "llm.ko.md").read_text(encoding="utf-8")
+    assert "(common)" in en and "(공통)" in ko and "남습니다" not in ko and "붙습니다" not in ko
+    assert any(cid.startswith("llm.") for cid, _ in shared)
+
+
+@pytest.mark.parametrize("lang", ["en", "ko"])
+def test_explainer_shows_the_common_group_and_badge(engine, server, doc, lang):
+    common = cli_docs.common_options(doc)
+    cmd = next(c for c in doc["commands"] if c["group"] == "llm" and c["kind"] == "stage")
+    mine = [o for o in cmd["options"] if (cmd["id"], o["name"]) in cli_docs.common_set(common)]
+    own = [o for o in cmd["options"] if o not in mine]
+    assert mine and own
+    context, page, errors = open_explorer(engine, server, lang, viewport={"width": 1280, "height": 900})
+    page.evaluate("id => window.lawleanCliExplorer.select(id)", "c:" + cmd["id"])
+    det = page.locator(".cx-detail details.cx-commonopts")
+    assert det.count() == 1 and det.get_attribute("open") is None  # collapsed by default
+    word = "공통 옵션" if lang == "ko" else "Common options"
+    assert word in det.locator("summary").text_content() and f"({len(mine)})" in det.locator("summary").text_content()
+    assert det.locator("li").count() == len(mine) and det.locator(".cx-cbadge").count() == len(mine)
+    sections = page.locator(".cx-detail .cx-sec")
+    assert sections.count() >= 1  # own options stay in their own list, outside the common group
+    assert page.locator(".cx-detail .cx-sec ul.cx-jump button.cx-jb .cx-jn", has_text=own[0]["flags"][0]).count() >= 1
+    # picking a common option: badge on its token in the line, and the panel says how many commands share it
+    pick = mine[0]
+    page.evaluate("id => window.lawleanCliExplorer.select(id)", f"o:{cmd['id']}:{pick['name']}")
+    tok = page.locator(f".cx-line .cx-tok.k-option[data-id='o:{cmd['id']}:{pick['name']}']")
+    if pick.get("positional"):
+        assert tok.count() == 0
+    else:
+        assert tok.count() == 1 and tok.locator(".cx-cbadge").count() == 1
+    entry = next(e for e in common["options"] if e["name"] == pick["name"] and cmd["id"] in e["commands"])
+    text = page.inner_text(".cx-detail")
+    assert str(len(entry["commands"])) in text and str(len(doc["commands"])) in text
+    assert ("모든 명령에서 똑같이" if lang == "ko" else "Behaves the same on every command") in text
+    # copying the line does not include the badge
+    assert "common" not in page.evaluate("window.lawleanCliExplorer.state().line") and "공통" not in page.evaluate("window.lawleanCliExplorer.state().line")
+    # an option of the command itself carries no badge
+    page.evaluate("id => window.lawleanCliExplorer.select(id)", f"o:{cmd['id']}:{own[0]['name']}")
+    own_tok = page.locator(f".cx-line .cx-tok.k-option[data-id='o:{cmd['id']}:{own[0]['name']}']")
+    assert own_tok.count() == 0 or own_tok.locator(".cx-cbadge").count() == 0
+    assert errors == []
+    context.close()

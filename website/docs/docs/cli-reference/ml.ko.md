@@ -34,7 +34,7 @@ lawlean-cli ml baselines --lawlean-out <LAWLEAN_OUT> --to <TO>
 |---|---|---|---|---|---|
 | `--lawlean-out` | `path` |  | 예 | `runs`에서 | 조문을 읽어 올 파이프라인 결과 (법령과 파싱된 본문이 든 실행). |
 | `--to` | `path` |  | 예 | 자유 입력 (path) | 결과를 쓸 디렉터리. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `ml build` { #ml-build }
 
@@ -59,7 +59,7 @@ lawlean-cli ml build --run <RUN> --lawlean-out <LAWLEAN_OUT> --to <TO>
 | `--files` | `integer` | `0` |  | 자유 입력 (number) | 앞의 N개 배치 파일 (0 = 전체) |
 | `--limit` | `integer` | `0` |  | 자유 입력 (number) | 답을 최대 N개까지 (0 = 전체) |
 | `--to` | `path` |  | 예 | 자유 입력 (path) | 이 저장소 밖에 둘 출력 디렉터리 |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `ml eval` { #ml-eval }
 
@@ -82,7 +82,7 @@ lawlean-cli ml eval --reference <REFERENCE> --predictions <PREDICTIONS> --lawlea
 | `--reference` | `path` |  | 예 | 자유 입력 (path) | 기준 답이 든 파일. |
 | `--predictions` | `path` |  | 예 | `runs`에서 | 예측 답이 든 파일. 한 줄에 JSON 객체 하나. |
 | `--lawlean-out` | `path` |  | 예 | `runs`에서 | 조문을 읽어 올 파이프라인 결과 (법령과 파싱된 본문이 든 실행). |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `ml gate` { #ml-gate }
 
@@ -109,7 +109,7 @@ lawlean-cli ml gate --run <RUN> --lawlean-out <LAWLEAN_OUT> --pin-laws <PIN_LAWS
 | `--to` | `path` |  | 예 | 자유 입력 (path) | 새 실행을 만들 디렉터리 (out/runs) |
 | `--jobs` | `integer` | `0` |  | 자유 입력 (number) | 병렬 프로세스 수. |
 | `--laws` | `string` |  |  | `laws`에서 | 이 법령 uid만 (쉼표로 구분) |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `ml goldv2` { #ml-goldv2 }
 
@@ -134,7 +134,7 @@ lawlean-cli ml goldv2 --corpus <CORPUS> --admrule <ADMRULE> --ordinance <ORDINAN
 | `--ordinance` | `path` |  | 예 | 자유 입력 (path) | 조례 말뭉치(고정 커밋의 ordinance-kr 체크아웃) 디렉터리. |
 | `--to` | `path` |  | 예 | 자유 입력 (path) | 결과를 쓸 디렉터리. |
 | `--pool` | `integer` | `3000` |  | 자유 입력 (number) | 행정규칙/조례에서 뽑는 문서 수 |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `ml groups` { #ml-groups }
 
@@ -157,7 +157,7 @@ lawlean-cli ml groups --gate-run <GATE_RUN> --to <TO>
 | `--gate-run` | `path` |  | 예 | `runs`에서 | 결과를 묶어 볼 범위 점검(coverage gate) 실행. |
 | `--to` | `path` |  | 예 | 자유 입력 (path) | 새 실행을 만들 디렉터리 (out/runs) |
 | `--holdout` (반복 가능) | `path` |  |  | 자유 입력 (path); `@파일` 가능 | 행마다 "law" 필드가 있는 jsonl |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `ml leaderboard` { #ml-leaderboard }
 
@@ -179,7 +179,7 @@ lawlean-cli ml leaderboard --runs <RUNS> --to <TO>
 |---|---|---|---|---|---|
 | `--runs` | `path` |  | 예 | `out_dirs`에서 | 실행들이 있는 디렉터리 (기본: out/runs). |
 | `--to` | `path` |  | 예 | 자유 입력 (path) | 결과를 쓸 디렉터리. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `ml score` { #ml-score }
 
@@ -208,7 +208,7 @@ lawlean-cli ml score <PREDICTIONS> --name <NAME> --lawlean-out <LAWLEAN_OUT> --t
 | `--set` | `string` | `gold` |  | 자유 입력 (text) | 리더보드에 표시할 조문 집합 이름 |
 | `--lean-dir` | `path` |  |  | `lean_dirs`에서 | 빌드된 lawlean lean/ 디렉터리 (컴파일 성공률) |
 | `--jobs` | `integer` | `8` |  | 자유 입력 (number) | 병렬 프로세스 수. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `ml triage` { #ml-triage }
 
@@ -232,4 +232,4 @@ lawlean-cli ml triage --run <RUN> --lawlean-out <LAWLEAN_OUT>
 | `--lawlean-out` | `path` |  | 예 | `runs`에서 | laws.jsonl과 parsed/가 있는 디렉터리 |
 | `--files` | `integer` | `0` |  | 자유 입력 (number) | 앞의 N개 배치 파일 (0 = 전체) |
 | `--limit` | `integer` | `0` |  | 자유 입력 (number) | 답을 최대 N개까지 (0 = 전체) |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |

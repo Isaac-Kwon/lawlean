@@ -34,7 +34,7 @@ lawlean-cli ml baselines --lawlean-out <LAWLEAN_OUT> --to <TO>
 |---|---|---|---|---|---|
 | `--lawlean-out` | `path` |  | yes | from `runs` | Pipeline result (a run with laws and parsed text) that the articles are read from. |
 | `--to` | `path` |  | yes | free path | Directory the result is written to. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `ml build` { #ml-build }
 
@@ -59,7 +59,7 @@ lawlean-cli ml build --run <RUN> --lawlean-out <LAWLEAN_OUT> --to <TO>
 | `--files` | `integer` | `0` |  | free number | first N batch files (0 = all) |
 | `--limit` | `integer` | `0` |  | free number | at most N answers (0 = all) |
 | `--to` | `path` |  | yes | free path | output directory, outside this repo |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `ml eval` { #ml-eval }
 
@@ -82,7 +82,7 @@ lawlean-cli ml eval --reference <REFERENCE> --predictions <PREDICTIONS> --lawlea
 | `--reference` | `path` |  | yes | free path | File with the reference answers. |
 | `--predictions` | `path` |  | yes | from `runs` | File with the predicted answers, one JSON object per line. |
 | `--lawlean-out` | `path` |  | yes | from `runs` | Pipeline result (a run with laws and parsed text) that the articles are read from. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `ml gate` { #ml-gate }
 
@@ -109,7 +109,7 @@ lawlean-cli ml gate --run <RUN> --lawlean-out <LAWLEAN_OUT> --pin-laws <PIN_LAWS
 | `--to` | `path` |  | yes | free path | directory for the new run (out/runs) |
 | `--jobs` | `integer` | `0` |  | free number | Number of parallel processes. |
 | `--laws` | `string` |  |  | from `laws` | only these law uids (comma separated) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `ml goldv2` { #ml-goldv2 }
 
@@ -134,7 +134,7 @@ lawlean-cli ml goldv2 --corpus <CORPUS> --admrule <ADMRULE> --ordinance <ORDINAN
 | `--ordinance` | `path` |  | yes | free path | Directory of the ordinance corpus (ordinance-kr checkout at the pinned commit). |
 | `--to` | `path` |  | yes | free path | Directory the result is written to. |
 | `--pool` | `integer` | `3000` |  | free number | documents sampled from admrule / ordinance |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `ml groups` { #ml-groups }
 
@@ -157,7 +157,7 @@ lawlean-cli ml groups --gate-run <GATE_RUN> --to <TO>
 | `--gate-run` | `path` |  | yes | from `runs` | Run of the coverage gate whose result is grouped. |
 | `--to` | `path` |  | yes | free path | directory for the new run (out/runs) |
 | `--holdout` (repeatable) | `path` |  |  | free path; accepts `@file` | jsonl with a "law" field per row |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `ml leaderboard` { #ml-leaderboard }
 
@@ -179,7 +179,7 @@ lawlean-cli ml leaderboard --runs <RUNS> --to <TO>
 |---|---|---|---|---|---|
 | `--runs` | `path` |  | yes | from `out_dirs` | Directory that holds the runs (out/runs by default). |
 | `--to` | `path` |  | yes | free path | Directory the result is written to. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `ml score` { #ml-score }
 
@@ -208,7 +208,7 @@ lawlean-cli ml score <PREDICTIONS> --name <NAME> --lawlean-out <LAWLEAN_OUT> --t
 | `--set` | `string` | `gold` |  | free text | name of the article set on the leaderboard |
 | `--lean-dir` | `path` |  |  | from `lean_dirs` | built lawlean lean/ directory (compile rate) |
 | `--jobs` | `integer` | `8` |  | free number | Number of parallel processes. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `ml triage` { #ml-triage }
 
@@ -232,4 +232,4 @@ lawlean-cli ml triage --run <RUN> --lawlean-out <LAWLEAN_OUT>
 | `--lawlean-out` | `path` |  | yes | from `runs` | directory with laws.jsonl and parsed/ |
 | `--files` | `integer` | `0` |  | free number | first N batch files (0 = all) |
 | `--limit` | `integer` | `0` |  | free number | at most N answers (0 = all) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |

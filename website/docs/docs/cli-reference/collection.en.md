@@ -35,9 +35,9 @@ lawlean-cli collection ccourt --job
 | `--mode` | `string` | `import` |  | one of `import`, `fetch` | Whether to import a file or fetch from the server. |
 | `--file` | `string` |  |  | free path | Local file to read instead of fetching. |
 | `--max-pages` | `integer` |  |  | free number | Stop after this many result pages. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
 
 ### `collection enumerate` { #collection-enumerate }
 
@@ -60,8 +60,8 @@ lawlean-cli collection enumerate --job
 |---|---|---|---|---|---|
 | `--only` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | kr/ directory names |
 | `--workers` | `integer` |  |  | free number | Processes that parse the law directories (0 = the smaller of 8 and the CPU count, 1 = one process). The result is identical for any value. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
 
 ### `collection enumerate-ext` { #collection-enumerate-ext }
 
@@ -84,8 +84,8 @@ lawlean-cli collection enumerate-ext --corpus <CORPUS> --job
 |---|---|---|---|---|---|
 | `--corpus` | `string` |  | yes | one of `admrule`, `ordinance`, `precedent` | Which corpus to enumerate: `admrule`, `ordinance` or `precedent`. |
 | `--limit` | `integer` |  |  | free number | Stop after this many items (0 or empty: no limit). |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
 
 ### `collection lawgo-api` { #collection-lawgo-api }
 
@@ -126,7 +126,7 @@ lawlean-cli collection lawgo-api <COMMAND>
 | `--runs` | `path` |  |  | from `out_dirs` | Directory that holds the runs (out/runs by default). |
 | `--dry-run` | `boolean` | `false` |  | switch | Show what would be done and stop; nothing is requested or written. |
 | `--refresh` | `boolean` | `false` |  | switch | Fetch again even when the answer is cached. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `collection lawgo-build` { #collection-lawgo-build }
 
@@ -147,8 +147,8 @@ lawlean-cli collection lawgo-build --job
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
 
 ### `collection lawgo-collect` { #collection-lawgo-collect }
 
@@ -172,16 +172,16 @@ lawlean-cli collection lawgo-collect --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--targets` | `string` |  |  | from `lawgo_targets` | comma list; default: all but lnkLsOrdJo |
-| `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
-| `--workers` | `integer` |  |  | free number | Number of parallel workers. |
+| `--law` (repeatable) (common) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
+| `--workers` (common) | `integer` |  |  | free number | Number of parallel workers. |
 | `--gap` | `number` |  |  | free number | Seconds to wait between requests to the same server. |
 | `--retries` | `integer` |  |  | free number | How many times a failed request is tried again. |
 | `--daily-limit` | `integer` |  |  | free number | Stop after this many requests in one day (the Open API has a daily quota). |
 | `--limit` | `integer` |  |  | free number | Stop after this many requests. |
 | `--refresh` | `boolean` |  |  | switch | Fetch again even when the answer is cached. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
 
 ### `collection lawgo-collect-all` { #collection-lawgo-collect-all }
 
@@ -205,12 +205,12 @@ lawlean-cli collection lawgo-collect-all --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--targets` | `string` |  |  | from `lawgo_targets` | comma list; default: all (--list shows them) |
-| `--workers` | `integer` |  |  | free number | Number of parallel workers. |
+| `--workers` (common) | `integer` |  |  | free number | Number of parallel workers. |
 | `--gap` | `number` |  |  | free number | Seconds to wait between requests to the same server. |
 | `--retries` | `integer` |  |  | free number | How many times a failed request is tried again. |
 | `--limit` | `integer` |  |  | free number | Stop after this many requests per target. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
 
 ### `collection lawgo-reconcile` { #collection-lawgo-reconcile }
 
@@ -232,6 +232,6 @@ lawlean-cli collection lawgo-reconcile --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--sample` | `integer` |  |  | free number | Number of disagreeing links kept as examples in the report. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |

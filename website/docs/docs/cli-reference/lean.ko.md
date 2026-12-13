@@ -35,7 +35,7 @@ lawlean-cli lean backtranslate --lean <LEAN>
 | `--lean` (반복 가능) | `string` |  | 예 | 자유 입력 (text); `@파일` 가능 | 읽을 Lean 파일 또는 디렉터리. |
 | `--conversion` | `string` |  |  | 자유 입력 (path) | pure.lean 입력의 conversion.json |
 | `--out` | `string` |  |  | 자유 입력 (path) | 실행 디렉터리 (기본: out/runs/<run_id>) |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `lean check` { #lean-check }
 
@@ -55,10 +55,10 @@ lawlean-cli lean check --out <OUT> --lean-root <LEAN_ROOT> --law <LAW>
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--out` | `path` |  | 예 | 자유 입력 (path) | 결과를 쓸 디렉터리. 파이프라인 스크립트에서는 입력을 읽는 곳이기도 합니다. |
+| `--out` (공통) | `path` |  | 예 | 자유 입력 (path) | 결과를 쓸 디렉터리. 파이프라인 스크립트에서는 입력을 읽는 곳이기도 합니다. |
 | `--lean-root` | `path` |  | 예 | `lean_dirs`에서 | Lean 프로젝트의 루트 디렉터리. |
-| `--law` (반복 가능) | `string` |  | 예 | `laws`에서; `@파일` 가능 | 작업할 법령. uid나 제목으로 지정하며 여러 개면 반복. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--law` (반복 가능) (공통) | `string` |  | 예 | `laws`에서; `@파일` 가능 | 작업할 법령. uid나 제목으로 지정하며 여러 개면 반복. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `lean civil-minor-table` { #lean-civil-minor-table }
 
@@ -80,10 +80,10 @@ lawlean-cli lean civil-minor-table
 |---|---|---|---|---|---|
 | `--out` | `path` |  |  | 자유 입력 (path) | 실행 디렉터리들이 있는 디렉터리 |
 | `--corpus` | `path` |  |  | 자유 입력 (path) | 고정 커밋의 legalize-kr 체크아웃 (읽기 전용) |
-| `--verbose -v` | `string` | `0` |  | 자유 입력 (text) | 더 자세히 출력합니다. |
-| `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | 전체 화면 대시보드 대신 일반 줄로 출력합니다. |
-| `--quiet -q` | `boolean` | `false` |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--verbose -v` (공통) | `string` | `0` |  | 자유 입력 (text) | 더 자세히 출력합니다. |
+| `--no-tui` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 전체 화면 대시보드 대신 일반 줄로 출력합니다. |
+| `--quiet -q` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `lean emit` { #lean-emit }
 
@@ -106,7 +106,7 @@ lawlean-cli lean emit --sym <SYM>
 | `--sym` (반복 가능) | `string` |  | 예 | `sym_runs`에서; `@파일` 가능 | sym 문서. 기호 그룹마다 하나 |
 | `--out` | `string` |  |  | 자유 입력 (path) | 실행 디렉터리 (기본: out/runs/<run_id>) |
 | `--autofix` | `boolean` | `false` |  | 켜고 끄는 스위치 | 작은 Lean 오류를 자동으로 고치고 고친 내용을 각각 알립니다. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `lean gold-to-lean` { #lean-gold-to-lean }
 
@@ -133,7 +133,7 @@ lawlean-cli lean gold-to-lean
 | `--stats` | `boolean` | `false` |  | 켜고 끄는 스위치 | 통계를 출력하고 아무것도 쓰지 않습니다. |
 | `--raw` | `string` |  |  | 자유 입력 (path) | 정답 대신 쓰는 bench/04 출력 jsonl ({key, result}) |
 | `--sym` | `string` |  |  | `sym_runs`에서 | 정답 IR 대신 쓰는 심볼릭 IR 파일 (sym/SPEC.md): 공유되는 유형 있는 술어 |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `lean mutants` { #lean-mutants }
 
@@ -158,7 +158,7 @@ lawlean-cli lean mutants --sym <SYM>
 | `--jobs -j` | `integer` | `4` |  | 자유 입력 (number) | 병렬 프로세스 수. |
 | `--out` | `string` |  |  | 자유 입력 (path) | 실행 디렉터리 (기본: out/runs/<run_id>) |
 | `--autofix` | `boolean` | `false` |  | 켜고 끄는 스위치 | 배치 문서: 기계적 수정을 적용해 내보냅니다 |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `lean pipa-build` { #lean-pipa-build }
 
@@ -183,7 +183,7 @@ lawlean-cli lean pipa-build
 | `--src` | `path` |  |  | 자유 입력 (path) | .pipa 파일 디렉터리 (기본: pipa/src) |
 | `--dry` | `boolean` | `false` |  | 켜고 끄는 스위치 | 검증만: 쓰지 않고 오류와 범위를 보고합니다 |
 | `--range` | `string` |  |  | 자유 입력 (text) | 이 조문들의 설명되지 않은 단위만 보고합니다. 예: A7-A14_2 |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `lean sym-lean-batch` { #lean-sym-lean-batch }
 
@@ -204,16 +204,16 @@ lawlean-cli lean sym-lean-batch <CMD> --run <RUN>
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
 | `cmd` (위치 인자) | `string` |  | 예 | 다음 중 하나 `gen`, `compile`, `report`, `doc` | 실행할 동작. 선택지에 이 명령의 동작이 모두 나옵니다. |
-| `--law` | `string` |  |  | `laws`에서 | 작업할 법령. uid나 제목으로 지정하며 여러 개면 반복. |
+| `--law` (공통) | `string` |  |  | `laws`에서 | 작업할 법령. uid나 제목으로 지정하며 여러 개면 반복. |
 | `--run` | `path` |  | 예 | `runs`에서 | 입력을 읽을 실행 (또는 실행 디렉터리). |
 | `--sym` | `path` |  |  | `sym_runs`에서 | sym(심볼릭 IR) 답이 든 실행 또는 디렉터리. |
-| `--out` | `path` |  |  | 자유 입력 (path) | 결과를 쓸 디렉터리. 파이프라인 스크립트에서는 입력을 읽는 곳이기도 합니다. |
+| `--out` (공통) | `path` |  |  | 자유 입력 (path) | 결과를 쓸 디렉터리. 파이프라인 스크립트에서는 입력을 읽는 곳이기도 합니다. |
 | `--lean-dir` | `path` |  |  | `lean_dirs`에서 | 빌드된 Lean 파일이 있는 디렉터리. |
 | `--jobs -j` | `integer` | `10` |  | 자유 입력 (number) | 병렬 프로세스 수. |
 | `--timeout` | `integer` | `1800` |  | 자유 입력 (number) | 한 단계를 포기하기까지의 시간(초). |
 | `--sample` | `integer` | `0` |  | 자유 입력 (number) | 전체 대신 이 크기의 무작위 표본을 씁니다. |
-| `--seed` | `integer` | `1` |  | 자유 입력 (number) | 무작위 표본의 시드. 같은 실행을 되풀이할 수 있게 합니다. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--seed` (공통) | `integer` | `1` |  | 자유 입력 (number) | 무작위 표본의 시드. 같은 실행을 되풀이할 수 있게 합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `lean validate` { #lean-validate }
 
@@ -234,4 +234,4 @@ lawlean-cli lean validate
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
 | `--timeout` | `integer` | `600` |  | 자유 입력 (number) | Lean 호출 하나당 제한 시간(초) |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
