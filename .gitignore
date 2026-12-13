@@ -7,4 +7,5 @@ site/
 backends.json
 venv
 private
-*.egg-info/
+*.egg-info/build/
+dist/

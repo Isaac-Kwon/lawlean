@@ -52,7 +52,7 @@ SHELL = {
 
 def source_of(stage: stages.Stage) -> str:
     if stage.module == "lawlean_ml":
-        return "lawlean-ml/lawlean_ml/__main__.py"
+        return "ml/lawlean_ml/__main__.py"
     if stage.module:
         path = stage.module.replace(".", "/")
         return path + "/__main__.py" if stage.module == "lawlean.export" else path + ".py"

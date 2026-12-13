@@ -1,7 +1,8 @@
-"""Access to the sibling lawlean repo (slot segmentation, article store, formula parser, prompts).
+"""Access to the lawlean package (slot segmentation, article store, formula parser, prompts).
 
-The repo is found through $LAWLEAN_REPO, else ../lawlean next to this repo. It is only read: bytecode writing is
-switched off before its modules are imported.
+lawlean-ml lives in the lawlean repository as ``ml/``, so the repository is this directory's parent. Order: $LAWLEAN_REPO,
+the parent of ``ml/``, then ``lawlean`` beside this directory (the former sibling-repository layout). The repo is only
+read: bytecode writing is switched off before its modules are imported.
 """
 from __future__ import annotations
 
@@ -17,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def repo() -> Path:
     env = os.environ.get("LAWLEAN_REPO")
-    for p in ([Path(env)] if env else [ROOT.parent / "lawlean", ROOT.parent.parent / "lawlean"]):
+    for p in ([Path(env)] if env else [ROOT.parent, ROOT.parent / "lawlean", ROOT.parent.parent / "lawlean"]):
         if (p / "lawlean" / "corpus" / "slots.py").is_file():
             return p
     raise SystemExit("lawlean repo not found: set LAWLEAN_REPO")

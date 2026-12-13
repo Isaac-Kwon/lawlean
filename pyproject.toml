@@ -36,4 +36,6 @@ lawleand = "lawlean.daemon.main:main"
 # so install in editable mode (pip install -e .).
 [tool.setuptools.packages.find]
 include = ["lawlean*"]
+# lawlean-ml (ml/) has its own package and install step; app/ is the npm workspace. Neither is part of this wheel.
+exclude = ["lawlean_ml*", "app*", "ml*"]
 namespaces = true

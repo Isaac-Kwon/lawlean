@@ -191,8 +191,9 @@ def regenerate() -> dict:
     root = Path(__file__).resolve().parents[2]
     targets = sorted({t.target for t in TOOLS if not t.target.startswith("manual:")})
     import os
-    env_path = os.environ.get("LAWLEAN_ML_PATH") or next(
-        (str(p / "lawlean-ml") for p in root.parents if (p / "lawlean-ml" / "lawlean_ml").is_dir()), "")
+    from lawlean.platform import mlpath
+    found = mlpath.ml_dir()
+    env_path = str(found) if found else ""
     env = {**os.environ, "PYTHONUTF8": "1", "PYTHONPATH": os.pathsep.join(filter(None, [str(root), env_path]))}
     r = subprocess.run([sys.executable, "-m", "lawlean.cli.introspect", *[
         str(root / t) if t.startswith("scripts/") else t for t in targets]], capture_output=True, text=True,

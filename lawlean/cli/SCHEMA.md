@@ -35,7 +35,7 @@ about 12,000 characters (Windows limit 32,767), so a stage over thousands of law
   each script's own argparse definition; regenerate with `py -m lawlean.platform.tools --regen` (a test compares).
 - `native`: `pipeline rules|llm`, a sequence of stage runs (the TUI queues the steps one after another).
 
-lawlean-ml commands (`ml ...`) start `python -m lawlean_ml` with the sibling repository on the path; without it
+lawlean-ml commands (`ml ...`) start `python -m lawlean_ml` with `ml/` of this repository on the path (`lawlean/platform/mlpath.py`; a sibling `lawlean-ml` checkout is the fallback); without it
 the command fails with a plain message and the providers return empty lists.
 
 ## Adding a script

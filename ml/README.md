@@ -14,8 +14,17 @@ Dedicated models for lawlean. So far: data triage, a training-set format and an 
 
 ## Use
 
-Python 3.11+ and a `lawlean` checkout (next to this repo, or `LAWLEAN_REPO`). No other runtime packages;
-tests need pytest. Nothing here calls a model or downloads one.
+Python 3.11+. This directory is `ml/` of the lawlean repository and imports the `lawlean` package of that same
+repository directly (`lawlean_ml/bridge.py`; `LAWLEAN_REPO` overrides). It has its own package and install step, and the
+core `pip install -e .` of lawlean does not install it or its dependencies:
+
+```
+pip install -e ml            # the package itself; no runtime dependencies
+pip install -r ml/requirements-train.txt   # only for training and the encoder code
+```
+
+`lawlean-cli ml ...` finds it here (`LAWLEAN_ML_PATH` overrides; a sibling `lawlean-ml` checkout is a fallback).
+No other runtime packages; tests need pytest (`cd ml && python -m pytest`). Nothing here calls a model or downloads one.
 
 ```
 python -m lawlean_ml triage --run <recovery run dir> --lawlean-out <lawlean out dir> [--files N] [--limit N]
