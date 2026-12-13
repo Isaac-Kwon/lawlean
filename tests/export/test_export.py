@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from lawlean.export.build import export  # noqa: E402
+from lawlean.export.leantree import split  # noqa: E402
 from lawlean.export import textref  # noqa: E402
 from lawlean.export.serial import ExportError, write_lines  # noqa: E402
 from lawlean.export.sources import assign, open_run  # noqa: E402
@@ -250,3 +251,34 @@ def test_sym_articles_that_differ_from_the_corpus_are_left_out(data, tmp_path):
     assert meta(tmp_path / "stale")["files"]["sym"] == [] and meta(tmp_path / "stale")["counts"]["sym_stale"] == 1
     run(data, tmp_path / "same", sym_units=data / "units.jsonl")
     assert meta(tmp_path / "same")["counts"]["sym_ok"] == 1
+
+
+def test_lean_in_its_own_tree(data, tmp_path):
+    jsonl(data / "answers.jsonl", [json.loads(line) for line in read(data, "answers.jsonl")])
+    one, out, lean = tmp_path / "one", tmp_path / "data", tmp_path / "lean"
+    run(data, one)
+    run(data, out, lean_dest=lean)
+    single, a, b = tree(one), tree(out), tree(lean)
+    moved = {k for k in single if "/lean/" in k}
+    assert moved and {k for k in b if k != "export.json"} == moved
+    assert set(a) == set(single) - moved and all(b[k] == single[k] for k in moved)
+    doc = json.loads(a["export.json"])
+    assert doc["lean"] == {"url": "../lawlean-lean/"}
+    ldoc = json.loads(b["export.json"])
+    assert ldoc["schema"] == "lawlean.lean/v1" and ldoc["source_runs"] == doc["source_runs"]
+    assert ldoc["counts"]["files"] == len(moved) and ldoc["counts"]["decls"] > 0
+    sys.path.insert(0, str(ROOT / "schemas"))
+    from validate import check_export
+    assert check_export(out, lean) == 0
+    with pytest.raises(ExportError, match="split differently"):
+        run(data, out, [A])
+    run(data, out, [A], lean_dest=lean)
+    assert tree(out) == a and tree(lean) == b
+
+    # splitting the single tree gives the same two trees without exporting again
+    two, three = tmp_path / "split-data", tmp_path / "split-lean"
+    stats = split(one, two, three)
+    assert tree(two) == a and tree(three) == b and tree(one) == single
+    assert stats["lean"]["files"] == len(b)
+    with pytest.raises(ExportError, match="not empty"):
+        split(one, two, three)

@@ -10,7 +10,7 @@ from collections import Counter, defaultdict
 from functools import lru_cache
 from pathlib import Path
 
-from lawlean.export import lean, provenance, sym, textref
+from lawlean.export import lean, leantree, provenance, sym, textref
 from lawlean.export.extras import Extras
 from lawlean.export.serial import (MAX_BYTES, ExportError, json_doc, json_line, tsv_line, uid_key, write_bytes,
                                    write_lines)
@@ -113,11 +113,15 @@ def _existing_laws(dest: Path) -> set[str]:
 
 def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit: str,
            max_bytes: int = MAX_BYTES, log=lambda msg: None, publish: bool = False,
-           corpus: Path | None = None, sym_units: Path | None = None) -> dict:
+           corpus: Path | None = None, sym_units: Path | None = None, lean_dest: Path | None = None) -> dict:
     """Write the tree. `sym_units` is the units.jsonl the sym run was made from: an article whose units differ from
     the enumerate run's (by text hash) loses its sym record. `publish=True` (the command line) writes analysis only. Otherwise the tree is for this
     machine (the daemon's dataset): the source files of its laws are copied under source/ from the local pinned
-    corpus, so the desktop app shows text without the network. Such a tree is never published."""
+    corpus, so the desktop app shows text without the network. Such a tree is never published.
+    With `lean_dest` the Lean files go there, under the same relative paths, and each tree has its export.json."""
+    if lean_dest:
+        leantree.check_apart(dest, lean_dest)
+    lean_root = lean_dest or dest
     if not publish and (dest / ".git").exists():
         raise ExportError(f"{dest} is a repository; a tree with local statute text must not be written there")
     enum, graph, symrun = roles["enumerate"], roles["graph"], roles.get("sym")
@@ -141,6 +145,10 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
         if missing:
             raise ExportError("partial export needs the same enumerate and graph runs as the existing tree "
                               f"(new: {', '.join(missing)}); run a full export (no --law)")
+    if partial and bool(previous.get("lean")) != bool(lean_dest):
+        raise ExportError("the existing tree is split differently (--lean-to); run a full export (no --law)")
+    if partial and lean_dest and not (lean_dest / "export.json").is_file():
+        raise ExportError(f"{lean_dest} is not the Lean tree of this export; run a full export (no --law)")
     write = sorted(set(selected)) if selected else sorted(all_laws)
     present = sorted((existing if partial else set()) | set(write))
     other = sorted({u[0] for u in present} - {"L"})
@@ -299,9 +307,11 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
         group = group_of(law)
         # a partial export that leaves the group law alone can only point at Lean that is already there
         has_lean = group in lean_results and (group in write_set
-                                              or (dest / f"laws/{group}/lean/pure.lean").is_file())
+                                              or (lean_root / f"laws/{group}/lean/pure.lean").is_file())
         has_lean = has_lean and (law == group or bool(records))
         shutil.rmtree(dest / base, ignore_errors=True)
+        if lean_dest:
+            shutil.rmtree(lean_dest / base, ignore_errors=True)
         lines = lambda name, items: write_lines(dest, f"{base}/{name}.jsonl", items, max_bytes=max_bytes)  # noqa: E731
         files = {
             "units": lines("units", [json_line(_unit_record(u)) for u in units]),
@@ -329,7 +339,7 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
         files["lineage"] = lines("lineage", traced) if traced else []
         files.update({k: [] for k in lean.NAMES})
         if has_lean:
-            files.update(lean.write(dest, lean_results[group]) if law == group else lean.paths(group))
+            files.update(lean.write(lean_root, lean_results[group]) if law == group else lean.paths(group))
         n_art = sum(u["kind"] == "article" for u in units)
         units_count[law] = len(units)
         runs = set(law_runs if records or has_lean else {(r.stage, r.run_id) for r in base_runs})
@@ -382,6 +392,10 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
 
     for gone in sorted(existing - present_set):
         shutil.rmtree(dest / "laws" / gone)
+    if lean_dest and (lean_dest / "laws").is_dir():
+        for p in sorted((lean_dest / "laws").iterdir()):
+            if p.name not in present_set:
+                shutil.rmtree(p)
 
     # ---- indexes, from the source runs plus the law directories on disk ----
     log("writing indexes")
@@ -452,5 +466,8 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
            "corpus_pins": [corpus_pin],
            "source_runs": refs(source_runs), "exporter": {"commit": commit},
            "max_file_bytes": max_bytes, "indexes": indexes, "counts": counts}
+    if lean_dest:
+        doc["lean"] = {"url": leantree.URL}
+        leantree.write_lean_export(lean_dest, doc)
     write_bytes(dest, "export.json", json_doc(doc))
     return doc

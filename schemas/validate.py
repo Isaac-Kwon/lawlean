@@ -102,7 +102,7 @@ def is_repo_file(rel: str) -> bool:
     return parts[0] in REPO_DIRS or (len(parts) == 1 and parts[0] in REPO_FILES)
 
 
-def check_export(root: Path) -> int:
+def check_export(root: Path, lean_root: Path | None = None) -> int:
     """Schema of every record, canonical serialization, LF, size limit, sort order, listed files exist."""
     schema = load(HERE / "export.v2.json")
     bad = 0
@@ -177,7 +177,13 @@ def check_export(root: Path) -> int:
                 bad += fail(f"{rel}: TSV not listed in export.json indexes")
             elif lines[0].split("\t") != want.split():
                 bad += fail(f"{rel}: header differs from export.md §6")
-    bad += sum(fail(f"listed but missing: {x}") for x in sorted(listed) if not (root / x).is_file())
+    if exp.get("lean"):  # split trees: the Lean files are in `lean`, with their own export.json
+        if lean_root is None:
+            listed = {x for x in listed if "/lean/" not in x}
+        else:
+            bad += one("lean_export", load(lean_root / "export.json"), "lean export.json")
+    bad += sum(fail(f"listed but missing: {x}") for x in sorted(listed)
+               if not ((lean_root if lean_root and exp.get("lean") and "/lean/" in x else root) / x).is_file())
     if not bad:
         print(f"ok   export/ ({n} files)")
     return bad

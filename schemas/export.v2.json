@@ -22,6 +22,8 @@
         "exporter": { "type": "object", "required": ["commit"], "additionalProperties": false, "properties": { "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" }, "version": { "type": "string" } } },
         "max_file_bytes": { "type": "integer", "maximum": 5000000 },
         "provenance": { "$ref": "#/$defs/path", "description": "activities and chains behind the records; absent in older trees" },
+        "lean": { "type": "object", "required": ["url"], "additionalProperties": false, "properties": { "url": { "type": "string" } }, "description": "set when the Lean files are in their own tree; resolved against the data tree's URL" },
+        "encoding": { "const": "gzip" },
         "indexes": {
           "type": "object",
           "additionalProperties": false,
@@ -36,6 +38,18 @@
           }
         },
         "counts": { "type": "object", "additionalProperties": { "type": "integer" } }
+      }
+    },
+    "lean_export": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "source_runs", "exporter", "counts"],
+      "properties": {
+        "schema": { "const": "lawlean.lean/v1" },
+        "source_runs": { "$ref": "#/$defs/source_runs" },
+        "exporter": { "type": "object", "required": ["commit"] },
+        "counts": { "type": "object", "additionalProperties": { "type": "integer" } },
+        "encoding": { "const": "gzip" }
       }
     },
     "meta": {
