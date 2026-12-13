@@ -4,125 +4,125 @@
  "date": "2026-12-13",
  "scheme": "candidate / benign",
  "rows": {
-  "deviant|L000143.A91": {
+  "deviant|L000122.A46.P6": {
    "verdict": "benign",
-   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+   "reason": "difference only in punctuation, spacing, particle or citation range; same content"
   },
-  "deviant|L000165.A10.P5": {
+  "deviant|L000161.A13.P9": {
    "verdict": "benign",
-   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+   "reason": "difference only in punctuation, spacing, particle or citation range; same content"
   },
-  "deviant|L000237.A66.P2": {
+  "deviant|L000202.A56": {
    "verdict": "benign",
-   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+   "reason": "difference only in punctuation, spacing, particle or citation range; same content"
   },
-  "deviant|L000433.A16_4.P4": {
-   "verdict": "benign",
-   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
-  },
-  "deviant|L000830.A10": {
-   "verdict": "benign",
-   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
-  },
-  "deviant|L000966.A26.P4": {
-   "verdict": "benign",
-   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
-  },
-  "deviant|L001360.A3.P1": {
-   "verdict": "benign",
-   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
-  },
-  "deviant|L001743.A26.P2": {
-   "verdict": "benign",
-   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
-  },
-  "deviant|L001781.A5.P3": {
-   "verdict": "benign",
-   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
-  },
-  "deviant|L001807.A29.P3": {
-   "verdict": "benign",
-   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
-  },
-  "deviant|L001860.A5.P4": {
-   "verdict": "benign",
-   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
-  },
-  "deviant|L004552.A28.P2": {
+  "deviant|L000412.A98.I2": {
    "verdict": "candidate",
-   "reason": "wording differs from the majority form beyond a substituted name or citation (added or dropped element, or different phrasing); review candidate"
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
   },
-  "deviant|L004583.A8.P4": {
+  "deviant|L000820.A20.P4": {
    "verdict": "benign",
-   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+   "reason": "difference only in punctuation, spacing, particle or citation range; same content"
   },
-  "deviant|L007669.A15_5.P3": {
-   "verdict": "benign",
-   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
-  },
-  "deviant|L009141.A3.I6": {
+  "deviant|L000959.A79.P3": {
    "verdict": "candidate",
-   "reason": "wording differs from the majority form beyond a substituted name or citation (added or dropped element, or different phrasing); review candidate"
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
   },
-  "deviant|L009189.A32": {
-   "verdict": "benign",
-   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
-  },
-  "deviant|L009631.A70_3.P1": {
-   "verdict": "benign",
-   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
-  },
-  "deviant|L009943.A30": {
-   "verdict": "benign",
-   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
-  },
-  "deviant|L010035.A16_3.P3": {
-   "verdict": "benign",
-   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
-  },
-  "deviant|L010098.A92_3.P2": {
-   "verdict": "benign",
-   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
-  },
-  "deviant|L011788.A55.P2": {
-   "verdict": "benign",
-   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
-  },
-  "deviant|L011804.A6.P1": {
-   "verdict": "benign",
-   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
-  },
-  "deviant|L012414.A11_3.I4": {
+  "deviant|L001337.A12.P3": {
    "verdict": "candidate",
-   "reason": "wording differs from the majority form beyond a substituted name or citation (added or dropped element, or different phrasing); review candidate"
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
   },
-  "deviant|L012522.A68": {
+  "deviant|L001748.A48.P9": {
    "verdict": "benign",
-   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+   "reason": "difference only in punctuation, spacing, particle or citation range; same content"
   },
-  "deviant|L012954.A19.P1": {
-   "verdict": "benign",
-   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
-  },
-  "deviant|L013744.A8.P1.I1": {
+  "deviant|L001809.A105.P2": {
    "verdict": "candidate",
-   "reason": "wording differs from the majority form beyond a substituted name or citation (added or dropped element, or different phrasing); review candidate"
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
   },
-  "deviant|L013911.A4.P3.I1": {
+  "deviant|L001837.A21.P2": {
    "verdict": "benign",
-   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+   "reason": "difference only in punctuation, spacing, particle or citation range; same content"
   },
-  "deviant|L013927.A3": {
+  "deviant|L001963.A15.P4": {
    "verdict": "benign",
-   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+   "reason": "difference only in punctuation, spacing, particle or citation range; same content"
   },
-  "deviant|L013931.A8.P4": {
-   "verdict": "benign",
-   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+  "deviant|L004482.A44_2.P2": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
   },
-  "deviant|L014426.A28": {
+  "deviant|L004552.A33_3.P1.I1.S1": {
    "verdict": "benign",
-   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+   "reason": "difference only in punctuation, spacing, particle or citation range; same content"
+  },
+  "deviant|L007370.A4.P2": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
+  },
+  "deviant|L008408.A10_2.P1.I4": {
+   "verdict": "benign",
+   "reason": "difference only in punctuation, spacing, particle or citation range; same content"
+  },
+  "deviant|L008567.A84.P2": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
+  },
+  "deviant|L009522.A23_2.P1.I1": {
+   "verdict": "benign",
+   "reason": "difference only in punctuation, spacing, particle or citation range; same content"
+  },
+  "deviant|L009823.A10.P3": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
+  },
+  "deviant|L009878.A51": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
+  },
+  "deviant|L009916.A7_6.I1": {
+   "verdict": "benign",
+   "reason": "difference only in punctuation, spacing, particle or citation range; same content"
+  },
+  "deviant|L011475.A10_2.P10": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
+  },
+  "deviant|L011522.A16.P1.I13": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
+  },
+  "deviant|L012071.A10.P4": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
+  },
+  "deviant|L012226.A34_2.P4": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
+  },
+  "deviant|L012591.A12.P4": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
+  },
+  "deviant|L013478.A53": {
+   "verdict": "benign",
+   "reason": "difference only in punctuation, spacing, particle or citation range; same content"
+  },
+  "deviant|L013478.A54.P5": {
+   "verdict": "benign",
+   "reason": "difference only in punctuation, spacing, particle or citation range; same content"
+  },
+  "deviant|L013480.A55.P5": {
+   "verdict": "benign",
+   "reason": "difference only in punctuation, spacing, particle or citation range; same content"
+  },
+  "deviant|L014003.A3_9.P6": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
+  },
+  "deviant|L014976.A10.P2": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form in content (added, dropped or replaced element); review candidate"
   },
   "yangbeol_deviant|L200293.A23": {
    "verdict": "candidate",

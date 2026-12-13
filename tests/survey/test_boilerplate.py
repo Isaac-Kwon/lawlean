@@ -50,3 +50,19 @@ def test_union_find_keeps_smallest_root():
     uf.union(3, 1)
     uf.union(1, 2)
     assert uf.find(3) == 1 and uf.find(2) == 1 and uf.find(0) == 0
+
+
+def test_body_and_office_names_are_placeholders():
+    assert bp.normalize("국토교통부장관은 위원회의 회의를 연다") == bp.normalize("해양수산부장관은 위원회의 회의를 연다")
+    assert "<기관>" in bp.normalize("운영위원회의 회의")
+
+
+def test_slots_learned_from_the_cluster_hide_fill_ins_only():
+    major = "도서관에 관하여 다른 법률에 특별한 규정이 있으면 그에 따른다".split()
+    fills = ["규제", "단체", "협회", "학교"]
+    others = [(f + "에 관하여 다른 법률에 특별한 규정이 있으면 그에 따른다").split() for f in fills]
+    slots = bp.slot_spans(major, others)
+    assert slots == {(0, 1)}
+    assert bp.real_diff(major, others[0], slots) == []
+    changed = "도서관에 관하여 다른 법률에 특별한 규정이 있어도 그에 따른다".split()
+    assert bp.real_diff(major, changed, slots) == ["있으면 -> 있어도"]

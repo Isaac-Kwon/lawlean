@@ -1,12 +1,14 @@
 """PA6: boilerplate clusters (word shingles + seeded MinHash) and their deviants; 양벌규정 without the due-care proviso.
 
 Units: leaf units (no child units) whose normalized text has at least MIN_CHARS characters. Normalization: citation wording and
-「law names」 become § (style.scrub), digits become 0, runs of white space collapse. Identical normalized texts are one *form*.
+「law names」 become § (style.scrub), digits become 0, names of bodies and offices (…위원회, …장관, …청장 ...) become <기관>, runs of white space collapse. Identical normalized texts are one *form*.
 Shingles are SHINGLE=3 consecutive tokens; MinHash has PERMS=64 seeded universal hashes over crc32 of the shingle (no Python hash(),
 so a run is deterministic). Forms whose signatures agree in BANDS=16 bands of ROWS=4 are candidate pairs; a pair is joined when
 the signature agreement (an estimate of the Jaccard similarity of the shingle sets) is at least JOIN. Joined forms are one cluster
 (union-find). A cluster counts as boilerplate when its units come from at least MIN_LAWS laws. Its *majority form* is the form used by
-the most laws; every other form of the cluster is a deviant, listed with its estimated similarity to the majority form.
+the most laws. Fill-in slots are learned per cluster: a span of the majority form that at least SLOT_MIN distinct forms fill differently is a slot, and
+differences inside slots do not count. A form is a deviant only when it differs from the majority outside the slots (column `diff`); forms that differ only in
+slots are counted as `fill_in_only_units`.
 A band bucket larger than BUCKET_CAP is compared through its first BUCKET_CAP members only (stated in stats.json as `capped_buckets`).
 
 양벌규정: an article whose text holds "행위자를 벌하는 외에" and a fine word (벌금/과료/과태료). It is a deviant when the same article lacks
@@ -16,6 +18,7 @@ holds no annotation tying a decision to a 양벌규정 (cc_decisions has none), 
 """
 from __future__ import annotations
 
+import difflib
 import re
 import random
 import zlib
@@ -39,13 +42,35 @@ BUCKET_CAP = 40
 MAXH = (1 << 31) - 1
 RE_DIGIT = re.compile(r"\d+")
 RE_SPACE = re.compile(r"\s+")
+RE_ORG = re.compile(r"[가-힣ㆍ]*(?:위원회|위원장|협의회|심의회|조정회|장관|청장|처장|교육감|도지사|구청장|군수|시장|공단|공사|센터)")
+SLOT_MIN = 3
 RE_YB = re.compile(r"행위자(?:를|도)?\s*(?:처)?벌하는\s*(?:것\s*)?외에")
 RE_FINE = re.compile(r"벌금|과료|과태료")
 RE_EXEMPT = re.compile(r"(?:(?P<adj>[가-힣]+)\s+)?주의와\s*감독을")
 
 
 def normalize(text: str) -> str:
-    return RE_SPACE.sub(" ", RE_DIGIT.sub("0", scrub(text))).strip()
+    """Law names and article numbers (§), numbers and amounts (0), and names of bodies and offices (<기관>) become placeholders."""
+    return RE_SPACE.sub(" ", RE_ORG.sub("<기관>", RE_DIGIT.sub("0", scrub(text)))).strip()
+
+
+def slot_spans(major: list[str], others: list[list[str]]) -> set[tuple[int, int]]:
+    """Spans (i1, i2) of the majority tokens that at least SLOT_MIN distinct forms fill differently: fill-in slots learned from the cluster."""
+    fill: dict[tuple[int, int], set[str]] = defaultdict(set)
+    for o in others:
+        for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, major, o, autojunk=False).get_opcodes():
+            if tag != "equal":
+                fill[(i1, i2)].add(" ".join(o[j1:j2]))
+    return {sp for sp, v in fill.items() if len(v) >= SLOT_MIN}
+
+
+def real_diff(major: list[str], form: list[str], slots: set[tuple[int, int]]) -> list[str]:
+    """Differences of `form` from the majority outside the fill-in slots, as 'majority tokens -> form tokens'."""
+    out = []
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, major, form, autojunk=False).get_opcodes():
+        if tag != "equal" and (i1, i2) not in slots:
+            out.append(f"{' '.join(major[i1:i2])} -> {' '.join(form[j1:j2])}")
+    return out
 
 
 def exemption_form(text: str) -> str:
@@ -194,16 +219,25 @@ def run(ctx: Ctx, life) -> dict:
         clusters.append({"cluster": cl, "n_forms": len(fs), "n_units": sum(len(members[f]) for f in fs), "n_laws": len(laws_all),
                          "majority_laws": len(by_law[major]), "majority_share": round(len(by_law[major]) / len(laws_all), 3),
                          "majority_form": forms[major][:200]})
+        mt = forms[major].split(" ")
+        slots = slot_spans(mt, [forms[f].split(" ") for f in fs if f != major])
+        fill_only = 0
         for f in fs:
             if f == major:
+                continue
+            diff = real_diff(mt, forms[f].split(" "), slots)
+            if not diff:
+                fill_only += len(members[f])
                 continue
             for uid in members[f]:
                 lw = laws[law_of(uid)]
                 devs.append({"key": uid, "cluster": cl, "uid": uid, "law": lw["uid"], "title": lw["title"], "ministry": lw["ministry"],
                              "force": lw["force"], "similarity": round(similarity(sigs[f], sigs[major]), 3),
-                             "form_laws": len(by_law[f]), "text": forms[f][:300], "majority_form": forms[major][:300]})
-    common.write_tsv(life.out("clusters.tsv"), ["cluster", "n_forms", "n_units", "n_laws", "majority_laws", "majority_share", "majority_form"], clusters)
-    dcols = ["cluster", "uid", "law", "title", "ministry", "force", "similarity", "form_laws", "text", "majority_form"]
+                             "form_laws": len(by_law[f]), "diff": " | ".join(diff)[:300], "text": forms[f][:300], "majority_form": forms[major][:300]})
+        clusters[-1]["slots"] = len(slots)
+        clusters[-1]["fill_in_only_units"] = fill_only
+    common.write_tsv(life.out("clusters.tsv"), ["cluster", "n_forms", "n_units", "n_laws", "majority_laws", "majority_share", "majority_form", "slots", "fill_in_only_units"], clusters)
+    dcols = ["cluster", "uid", "law", "title", "ministry", "force", "similarity", "form_laws", "diff", "text", "majority_form"]
     common.write_tsv(life.out("deviants.tsv"), dcols, devs)
 
     yb = []
@@ -232,12 +266,12 @@ def run(ctx: Ctx, life) -> dict:
     samples = []
     for g, pool in (("deviant", devs), ("yangbeol_deviant", ybd)):
         samples += common.merge_judgements(common.sample_rows(pool, "key", ctx.seed), ctx.judged, g)
-    common.write_tsv(life.out("samples.tsv"), ["group", "key", "cluster", "law", "title", "force", "similarity", "text", "majority_form", "verdict", "reason"],
+    common.write_tsv(life.out("samples.tsv"), ["group", "key", "cluster", "law", "title", "force", "similarity", "diff", "text", "majority_form", "verdict", "reason"],
                      samples)
     stats = {"seed": ctx.seed, "pinned_at": ctx.pinned_at, "params": {"min_chars": MIN_CHARS, "shingle": SHINGLE, "perms": PERMS, "bands": BANDS,
              "rows": ROWS, "join": JOIN, "min_laws": MIN_LAWS, "bucket_cap": BUCKET_CAP},
              "leaf_units": sum(len(m) for m in members), "forms": len(forms), "pairs_joined": joined, "capped_buckets": capped,
-             "clusters": len(clusters), "deviant_units": len(devs),
+             "clusters": len(clusters), "deviant_units": len(devs), "fill_in_only_units": sum(c["fill_in_only_units"] for c in clusters),
              "deviants_by_force": {f: sum(1 for r in devs if r["force"] == f) for f in (IN_FORCE, LATER)},
              "cluster_laws": common.describe([c["n_laws"] for c in clusters]),
              "yangbeol_articles": len(yb), "yangbeol_without_exemption": len(ybd),
@@ -247,5 +281,5 @@ def run(ctx: Ctx, life) -> dict:
              "constitutional_court": "decision numbers not verified; the pinned corpus holds no annotation tying a decision to a 양벌규정",
              "judged": common.judged_counts(samples)}
     common.write_json(life.out("stats.json"), stats)
-    life.counts = {"clusters": len(clusters), "deviant_units": len(devs), "yangbeol_articles": len(yb), "yangbeol_without_exemption": len(ybd)}
+    life.counts = {"clusters": len(clusters), "deviant_units": len(devs), "fill_in_only_units": sum(c["fill_in_only_units"] for c in clusters), "yangbeol_articles": len(yb), "yangbeol_without_exemption": len(ybd)}
     return stats
