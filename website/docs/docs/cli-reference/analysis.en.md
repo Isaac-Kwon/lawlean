@@ -26,7 +26,9 @@ Rule-based analyses over the corpus and the graph.
 | [`quantities`](#analysis-quantities) | Numbers in sym answers as typed values (N1.1) |
 | [`reader-bundle`](#analysis-reader-bundle) | Article reading bundles: 준용 `targets`, `terms`, `delegation` chain, 부칙, decisions (RE1) |
 | [`reader-impact`](#analysis-reader-impact) | Amendment impact index: what depends on each article, to what depth (RE3) |
+| [`reader-lint`](#analysis-reader-lint) | Draft lint: `complexity`, `style`, `abbreviations`, `delegation` scope and citations of pasted draft text (RE5) |
 | [`reader-obligations`](#analysis-reader-obligations) | Per-actor obligation sheets: `filings`, `deadlines`, `forms`, `sanctions` (RE2) |
+| [`reader-similar`](#analysis-reader-similar) | Similar-provision finder: nearest boilerplate cluster members and the majority form (RE4) |
 | [`survey-abbrev`](#analysis-survey-abbrev) | Defined-term and abbreviation consistency review candidates (PA4) |
 | [`survey-bodies`](#analysis-survey-bodies) | Registry of bodies created by statute, who refers to them, near-duplicate names (PA9) |
 | [`survey-boilerplate`](#analysis-survey-boilerplate) | Boilerplate clusters (shingles + MinHash), deviants and 양벌규정 without the due-care proviso (PA6) |
@@ -551,6 +553,28 @@ lawlean-cli analysis reader-impact --graph <GRAPH>
 | `--check` (repeatable) | `string` |  |  | free text; accepts `@file` | article uid to check against an independent scan; repeat for several |
 | `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
+### `analysis reader-lint` { #analysis-reader-lint }
+
+Draft lint: `complexity`, `style`, `abbreviations`, `delegation` scope and citations of pasted draft text (RE5)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+**Examples**
+
+```bash
+lawlean-cli analysis reader-lint <FILE> --graph <GRAPH>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `file` (positional) | `path` |  | yes | free path | Draft text file to check: article headings, circled-number paragraphs, numbered items, lettered sub-items. |
+| `--graph` | `path` |  | yes | from `runs` | Graph run whose laws and parsed/ files the citations of the draft are resolved against. |
+| `--kind` | `string` | `statute` |  | one of `ministerial`, `ordinance`, `presidential`, `statute` | Kind of the drafted rule: `statute`, `presidential`, `ministerial` or `ordinance`; a blanket delegation in a statute next to penalties or duties is a candidate. |
+| `--parent` | `string` |  |  | free text | Title of the parent statute when the draft is an enforcement decree or rule, so that its short citations resolve. |
+| `--show` | `boolean` | `false` |  | switch | Print the findings after the run. |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+
 ### `analysis reader-obligations` { #analysis-reader-obligations }
 
 Per-actor obligation sheets: `filings`, `deadlines`, `forms`, `sanctions` (RE2)
@@ -574,6 +598,31 @@ lawlean-cli analysis reader-obligations --graph <GRAPH> --extract-rules <EXTRACT
 | `--export` | `string` | `md` |  | one of `md`, `docx`, `both`, `none` | sheet files to write next to the JSON |
 | `--actors` | `path` |  |  | free path | actor table (default vocab/actors.tsv) |
 | `--filings` | `path` |  |  | free path | filing-noun table (default vocab/filings.tsv) |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+
+### `analysis reader-similar` { #analysis-reader-similar }
+
+Similar-provision finder: nearest boilerplate cluster members and the majority form (RE4)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+**Examples**
+
+```bash
+lawlean-cli analysis reader-similar --graph <GRAPH>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--graph` | `path` |  | yes | from `runs` | graph run (`units`, `laws`, `edges`, `parsed/`) |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--article` (repeatable) | `string` |  |  | free text; accepts `@file` | article or unit uid to look up; repeat for several |
+| `--text` (repeatable) | `string` |  |  | free text; accepts `@file` | pasted provision text to look up; repeat for several |
+| `--queries` | `path` |  |  | free path | file with one uid or one text per line |
+| `--boilerplate` | `path` |  |  | free path | adopted survey_boilerplate run; checked that the clusters are reproduced |
+| `--seed` | `integer` | `20261213` |  | free number | seed of the MinHash (the adopted PA6 run used 20261213) |
+| `--index-cache` | `path` |  |  | free path | directory that keeps the built index between runs |
+| `--judgements` | `path` |  |  | free path | json with the hand judgement of the queries (kept in the run, precision in counts) |
 | `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis survey-abbrev` { #analysis-survey-abbrev }

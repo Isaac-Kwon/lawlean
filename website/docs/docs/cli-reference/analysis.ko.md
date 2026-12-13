@@ -26,7 +26,9 @@
 | [`quantities`](#analysis-quantities) | sym 답의 숫자를 유형 있는 값으로 (N1.1) |
 | [`reader-bundle`](#analysis-reader-bundle) | 조문 읽기 묶음: 준용 대상, 용어, 위임 사슬, 부칙, 결정 (RE1) |
 | [`reader-impact`](#analysis-reader-impact) | 개정 영향 색인: 조문마다 무엇이 어느 깊이까지 의존하는지 (RE3) |
+| [`reader-lint`](#analysis-reader-lint) | 초안 점검: 붙여 넣은 초안의 복잡도, 문체, 약칭, 위임 범위, 인용 (RE5) |
 | [`reader-obligations`](#analysis-reader-obligations) | 주체별 의무 시트: 신고, 기한, 서식, 벌칙 (RE2) |
+| [`reader-similar`](#analysis-reader-similar) | 비슷한 조항 찾기: 가장 가까운 상투 문구 군집 구성원과 군집의 다수 문언 (RE4) |
 | [`survey-abbrev`](#analysis-survey-abbrev) | 정의된 용어와 약칭의 일관성 검토 후보 (PA4) |
 | [`survey-bodies`](#analysis-survey-bodies) | 법령이 만든 기구의 목록, 이를 인용하는 곳, 비슷한 이름 (PA9) |
 | [`survey-boilerplate`](#analysis-survey-boilerplate) | 상투 문구 군집(shingle과 MinHash), 벗어난 문구, 주의 의무 단서가 없는 양벌규정 (PA6) |
@@ -551,6 +553,28 @@ lawlean-cli analysis reader-impact --graph <GRAPH>
 | `--check` (반복 가능) | `string` |  |  | 자유 입력 (text); `@파일` 가능 | 별도 스캔과 대조할 조문 uid. 여러 개면 반복 |
 | `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
+### `analysis reader-lint` { #analysis-reader-lint }
+
+초안 점검: 붙여 넣은 초안의 복잡도, 문체, 약칭, 위임 범위, 인용 (RE5)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+**예시**
+
+```bash
+lawlean-cli analysis reader-lint <FILE> --graph <GRAPH>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `file` (위치 인자) | `path` |  | 예 | 자유 입력 (path) | 점검할 초안 텍스트 파일: 조 제목, 원숫자 항, 숫자 호, 가나다 목. |
+| `--graph` | `path` |  | 예 | `runs`에서 | 초안의 인용을 해소하는 데 쓰는 그래프 실행 (laws와 parsed/ 파일). |
+| `--kind` | `string` | `statute` |  | 다음 중 하나 `ministerial`, `ordinance`, `presidential`, `statute` | 초안의 종류: `statute`, `presidential`, `ministerial`, `ordinance`. 법률에서 벌칙이나 의무 곁의 포괄 위임은 검토 후보로 봅니다. |
+| `--parent` | `string` |  |  | 자유 입력 (text) | 초안이 시행령이나 시행규칙일 때 모법의 제목. 약식 인용을 해소하는 데 씁니다. |
+| `--show` | `boolean` | `false` |  | 켜고 끄는 스위치 | 실행이 끝나면 점검 결과를 화면에 출력합니다. |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄로 출력합니다 |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+
 ### `analysis reader-obligations` { #analysis-reader-obligations }
 
 주체별 의무 시트: 신고, 기한, 서식, 벌칙 (RE2)
@@ -574,6 +598,31 @@ lawlean-cli analysis reader-obligations --graph <GRAPH> --extract-rules <EXTRACT
 | `--export` | `string` | `md` |  | 다음 중 하나 `md`, `docx`, `both`, `none` | JSON 옆에 쓸 시트 파일 |
 | `--actors` | `path` |  |  | 자유 입력 (path) | 주체 표 (기본: vocab/actors.tsv) |
 | `--filings` | `path` |  |  | 자유 입력 (path) | 신고 등 제출 명사 표 (기본: vocab/filings.tsv) |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+
+### `analysis reader-similar` { #analysis-reader-similar }
+
+비슷한 조항 찾기: 가장 가까운 상투 문구 군집 구성원과 군집의 다수 문언 (RE4)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+**예시**
+
+```bash
+lawlean-cli analysis reader-similar --graph <GRAPH>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--graph` | `path` |  | 예 | `runs`에서 | 그래프 실행 (`units`, `laws`, `edges`, `parsed/`) |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄로 출력합니다 |
+| `--article` (반복 가능) | `string` |  |  | 자유 입력 (text); `@파일` 가능 | 찾아볼 조문 또는 단위 uid. 여러 번 지정할 수 있습니다 |
+| `--text` (반복 가능) | `string` |  |  | 자유 입력 (text); `@파일` 가능 | 찾아볼 조항 텍스트. 여러 번 지정할 수 있습니다 |
+| `--queries` | `path` |  |  | 자유 입력 (path) | 한 줄에 uid 하나 또는 텍스트 하나가 든 파일 |
+| `--boilerplate` | `path` |  |  | 자유 입력 (path) | 채택된 survey_boilerplate 실행. 군집이 그대로 재현되는지 확인합니다 |
+| `--seed` | `integer` | `20261213` |  | 자유 입력 (number) | MinHash 시드 (채택된 PA6 실행은 20261213을 썼습니다) |
+| `--index-cache` | `path` |  |  | 자유 입력 (path) | 만든 색인을 실행 사이에 보관하는 디렉터리 |
+| `--judgements` | `path` |  |  | 자유 입력 (path) | 질의를 손으로 판정한 json (실행에 보관하며 정밀도는 counts에 기록합니다) |
 | `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `analysis survey-abbrev` { #analysis-survey-abbrev }
