@@ -632,6 +632,18 @@
       {
        "allowed": null,
        "default": null,
+       "name": "NVIDIA_API_KEY",
+       "required": false,
+       "secret": true,
+       "summary": "API key of the NVIDIA API (OpenAI-compatible), for pool entries that name it in api_key_env.",
+       "summary_ko": "NVIDIA API(OpenAI 호환)의 API 키. api_key_env로 이 이름을 지정한 pool 항목이 씁니다.",
+       "type": "string",
+       "when": "",
+       "where": "LAWLEAN_SECRETS_FILE"
+      },
+      {
+       "allowed": null,
+       "default": null,
        "name": "OLLAMA_HOST",
        "required": false,
        "secret": false,
@@ -993,6 +1005,18 @@
        "summary_ko": "비어 있지 않은 값이면 색을 끕니다.",
        "type": "boolean",
        "when": ""
+      },
+      {
+       "allowed": null,
+       "default": null,
+       "name": "NVIDIA_API_KEY",
+       "required": false,
+       "secret": true,
+       "summary": "API key of the NVIDIA API (OpenAI-compatible), for pool entries that name it in api_key_env.",
+       "summary_ko": "NVIDIA API(OpenAI 호환)의 API 키. api_key_env로 이 이름을 지정한 pool 항목이 씁니다.",
+       "type": "string",
+       "when": "",
+       "where": "LAWLEAN_SECRETS_FILE"
       },
       {
        "allowed": null,
@@ -1700,6 +1724,18 @@
        "summary_ko": "비어 있지 않은 값이면 색을 끕니다.",
        "type": "boolean",
        "when": ""
+      },
+      {
+       "allowed": null,
+       "default": null,
+       "name": "NVIDIA_API_KEY",
+       "required": false,
+       "secret": true,
+       "summary": "API key of the NVIDIA API (OpenAI-compatible), for pool entries that name it in api_key_env.",
+       "summary_ko": "NVIDIA API(OpenAI 호환)의 API 키. api_key_env로 이 이름을 지정한 pool 항목이 씁니다.",
+       "type": "string",
+       "when": "",
+       "where": "LAWLEAN_SECRETS_FILE"
       },
       {
        "allowed": null,

@@ -39,6 +39,7 @@ from pathlib import Path
 from typing import Any
 
 from lawlean.llm.ollama import AnswerError, Ollama, OllamaError
+from lawlean.platform import config
 
 USAGE = Path(os.environ.get("LAWLEAN_POOL_USAGE") or Path.home() / ".cache" / "lawlean" / "pool_usage.json")
 
@@ -47,9 +48,10 @@ class Endpoint:
     def __init__(self, cfg: dict[str, Any]):
         self.cfg = cfg
         self.name = cfg["name"]
-        key = os.environ.get(cfg["api_key_env"], "") if cfg.get("api_key_env") else cfg.get("api_key")
+        # environment first, then ~/.lawlean/secrets.json (lawlean.platform.config.get_secret)
+        key = (config.get_secret(cfg["api_key_env"]) or "") if cfg.get("api_key_env") else cfg.get("api_key")
         if cfg.get("api_key_env") and not key:
-            raise ValueError(f"{self.name}: 환경변수 {cfg['api_key_env']} 가 비어 있음")
+            raise ValueError(f"{self.name}: {cfg['api_key_env']} is not set (environment or ~/.lawlean/secrets.json)")
         if cfg.get("backend") == "anthropic":
             from lawlean.llm.claude import Claude
             self.client = Claude(cfg.get("model"), cfg.get("max_tokens"), cfg.get("timeout"), name=self.name)

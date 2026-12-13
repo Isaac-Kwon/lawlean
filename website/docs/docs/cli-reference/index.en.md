@@ -57,6 +57,7 @@ Every environment variable lawlean reads. Keys are secrets: no value is shown or
 | `LAWLEAN_VIEWER` | user | `path` |  | Former layout: lawlean-viewer checkout whose desktop/ folder holds the shell. | lawlean-desktop is looked for first. | none (entry point) |
 | `LAWLEAN_WORKSPACE` | user | `path` |  | Workspace directory (the folder that holds data/, out/ and the repositories). | The first directory from the current one upwards that holds data/legalize-kr. | all |
 | `NO_COLOR` | user | `boolean` |  | Any non-empty value turns colours off. | Colours are used. | all |
+| `NVIDIA_API_KEY` | user | `string` | secret | API key of the NVIDIA API (OpenAI-compatible), for pool entries that name it in api_key_env. | Pool entries that name it refuse to start. | 17 |
 | `OLLAMA_HOST` | user | `string` |  | Address of the ollama or OpenAI-compatible server. | The local server on port 11434 (ollama) or 8000 (openai). | 17 |
 | `OPENAI_API_KEY` | user | `string` | secret | API key of an OpenAI-compatible server, if it asks for one. | No key is sent. | 17 |
 | `OPENROUTER_API_KEY` | user | `string` | secret | API key of OpenRouter. | The openrouter backend refuses to start. | 17 |

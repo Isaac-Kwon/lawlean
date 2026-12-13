@@ -57,6 +57,7 @@ lawlean이 읽는 모든 환경 변수입니다. 키는 비밀값이라 어디�
 | `LAWLEAN_VIEWER` | user | `path` |  | 이전 구성: desktop/ 폴더에 셸이 있는 lawlean-viewer 체크아웃. | lawlean-desktop을 먼저 찾습니다. | 없음 (진입점) |
 | `LAWLEAN_WORKSPACE` | user | `path` |  | 작업 공간 디렉터리 (data/, out/과 저장소들이 있는 폴더). | 현재 위치에서 위로 올라가며 처음 만나는, data/legalize-kr이 있는 디렉터리를 씁니다. | 전체 |
 | `NO_COLOR` | user | `boolean` |  | 비어 있지 않은 값이면 색을 끕니다. | 색을 씁니다. | 전체 |
+| `NVIDIA_API_KEY` | user | `string` | 비밀값 | NVIDIA API(OpenAI 호환)의 API 키. api_key_env로 이 이름을 지정한 pool 항목이 씁니다. | 이 이름을 지정한 pool 항목이 시작되지 않습니다. | 17 |
 | `OLLAMA_HOST` | user | `string` |  | ollama 또는 OpenAI 호환 서버의 주소. | 이 컴퓨터의 서버를 씁니다 (ollama는 11434번, openai는 8000번 포트). | 17 |
 | `OPENAI_API_KEY` | user | `string` | 비밀값 | OpenAI 호환 서버가 키를 요구할 때 쓰는 API 키. | 키를 보내지 않습니다. | 17 |
 | `OPENROUTER_API_KEY` | user | `string` | 비밀값 | OpenRouter의 API 키. | openrouter 백엔드가 시작되지 않습니다. | 17 |
