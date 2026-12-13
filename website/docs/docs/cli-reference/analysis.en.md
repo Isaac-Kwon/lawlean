@@ -64,6 +64,9 @@ lawlean-cli analysis adr-measure
 |---|---|---|---|---|---|
 | `--statutes` | `path` |  |  | free path | Directory or run with the statute texts. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis analyses` { #analysis-analyses }
 
@@ -88,6 +91,9 @@ lawlean-cli analysis analyses --job
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis base-vocab` { #analysis-base-vocab }
 
@@ -112,6 +118,9 @@ lawlean-cli analysis base-vocab --job
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis base-vocab-build` { #analysis-base-vocab-build }
 
@@ -134,6 +143,9 @@ lawlean-cli analysis base-vocab-build --out <OUT>
 | `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis clauses` { #analysis-clauses }
 
@@ -160,6 +172,9 @@ lawlean-cli analysis clauses
 | `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis conflicts` { #analysis-conflicts }
 
@@ -184,6 +199,9 @@ lawlean-cli analysis conflicts --job
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis decompose` { #analysis-decompose }
 
@@ -209,6 +227,9 @@ lawlean-cli analysis decompose --job
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis ext-analyses` { #analysis-ext-analyses }
 
@@ -232,6 +253,9 @@ lawlean-cli analysis ext-analyses --job
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis extract-rules` { #analysis-extract-rules }
 
@@ -265,6 +289,9 @@ lawlean-cli analysis extract-rules --graph <GRAPH> --gate <GATE> --answers <ANSW
 | `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis foundation-measure` { #analysis-foundation-measure }
 
@@ -289,6 +316,9 @@ lawlean-cli analysis foundation-measure
 | `--terms` | `path` |  |  | free path | stage 02 terms.jsonl of the full corpus (law-defined terms) |
 | `--sample` | `path` |  |  | free path | Use a random sample of this size instead of everything. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis gosi-link` { #analysis-gosi-link }
 
@@ -310,6 +340,9 @@ lawlean-cli analysis gosi-link
 | `--statutes` | `path` |  |  | free path | Directory or run with the statute texts. |
 | `--limit` | `integer` | `0` |  | free number | Stop after this many items (0 or empty: no limit). |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis implicit-terms` { #analysis-implicit-terms }
 
@@ -335,6 +368,9 @@ lawlean-cli analysis implicit-terms --job
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis law-dates` { #analysis-law-dates }
 
@@ -364,6 +400,9 @@ lawlean-cli analysis law-dates <CMD>
 | `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis legal-checks` { #analysis-legal-checks }
 
@@ -388,6 +427,9 @@ lawlean-cli analysis legal-checks --job
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis open-texture` { #analysis-open-texture }
 
@@ -412,6 +454,9 @@ lawlean-cli analysis open-texture --job
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis predicates` { #analysis-predicates }
 
@@ -438,6 +483,9 @@ lawlean-cli analysis predicates --job
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis prefilter` { #analysis-prefilter }
 
@@ -463,6 +511,9 @@ lawlean-cli analysis prefilter
 | `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis q5-compare` { #analysis-q5-compare }
 
@@ -485,6 +536,9 @@ lawlean-cli analysis q5-compare --sym <SYM> --out <OUT>
 | `--workers` (common) | `integer` | `8` |  | free number | Number of parallel workers. |
 | `--sample` | `integer` | `25` |  | free number | Use a random sample of this size instead of everything. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis q5-corpus` { #analysis-q5-corpus }
 
@@ -506,6 +560,9 @@ lawlean-cli analysis q5-corpus --out <OUT>
 | `--workers` (common) | `integer` | `8` |  | free number | Number of parallel workers. |
 | `--sample` | `integer` | `100` |  | free number | Use a random sample of this size instead of everything. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis quantities` { #analysis-quantities }
 
@@ -541,6 +598,9 @@ lawlean-cli analysis quantities --sym <SYM>
 | `--timeout` | `integer` | `1800` |  | free number | Seconds before a single step is given up. |
 | `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis reader-bundle` { #analysis-reader-bundle }
 
@@ -571,6 +631,9 @@ lawlean-cli analysis reader-bundle --graph <GRAPH> --extract-rules <EXTRACT_RULE
 | `--ccourt` | `path` |  |  | from `runs` | ccourt.jsonl of 01c_ccourt (Constitutional Court decisions), if collected |
 | `--judgements` | `path` |  |  | free path | json with the hand judgement of the sample (kept in the run) |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis reader-impact` { #analysis-reader-impact }
 
@@ -596,6 +659,9 @@ lawlean-cli analysis reader-impact --graph <GRAPH>
 | `--cap` | `integer` | `300` |  | free number | largest number of entries listed per article |
 | `--check` (repeatable) | `string` |  |  | free text; accepts `@file` | article uid to check against an independent scan; repeat for several |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis reader-lint` { #analysis-reader-lint }
 
@@ -621,6 +687,9 @@ lawlean-cli analysis reader-lint <FILE> --graph <GRAPH>
 | `--show` | `boolean` | `false` |  | switch | Print the findings after the run. |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis reader-obligations` { #analysis-reader-obligations }
 
@@ -648,6 +717,9 @@ lawlean-cli analysis reader-obligations --graph <GRAPH> --extract-rules <EXTRACT
 | `--actors` | `path` |  |  | free path | actor table (default vocab/actors.tsv) |
 | `--filings` | `path` |  |  | free path | filing-noun table (default vocab/filings.tsv) |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis reader-similar` { #analysis-reader-similar }
 
@@ -675,6 +747,9 @@ lawlean-cli analysis reader-similar --graph <GRAPH>
 | `--index-cache` | `path` |  |  | free path | directory that keeps the built index between runs |
 | `--judgements` | `path` |  |  | free path | json with the hand judgement of the queries (kept in the run, precision in counts) |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis survey-abbrev` { #analysis-survey-abbrev }
 
@@ -697,6 +772,9 @@ lawlean-cli analysis survey-abbrev --graph <GRAPH>
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis survey-bodies` { #analysis-survey-bodies }
 
@@ -719,6 +797,9 @@ lawlean-cli analysis survey-bodies --graph <GRAPH>
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis survey-boilerplate` { #analysis-survey-boilerplate }
 
@@ -741,6 +822,9 @@ lawlean-cli analysis survey-boilerplate --graph <GRAPH>
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis survey-complexity` { #analysis-survey-complexity }
 
@@ -763,6 +847,9 @@ lawlean-cli analysis survey-complexity --graph <GRAPH>
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis survey-delegation-scope` { #analysis-survey-delegation-scope }
 
@@ -786,6 +873,9 @@ lawlean-cli analysis survey-delegation-scope --graph <GRAPH> --rules <RULES>
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis survey-legal-checks` { #analysis-survey-legal-checks }
 
@@ -808,6 +898,9 @@ lawlean-cli analysis survey-legal-checks --graph <GRAPH>
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis survey-network` { #analysis-survey-network }
 
@@ -831,6 +924,9 @@ lawlean-cli analysis survey-network --graph <GRAPH>
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis survey-penalty` { #analysis-survey-penalty }
 
@@ -854,6 +950,9 @@ lawlean-cli analysis survey-penalty --graph <GRAPH> --rules <RULES>
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis survey-procedure-periods` { #analysis-survey-procedure-periods }
 
@@ -877,6 +976,9 @@ lawlean-cli analysis survey-procedure-periods --graph <GRAPH> --legal <LEGAL>
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis survey-style` { #analysis-survey-style }
 
@@ -899,6 +1001,9 @@ lawlean-cli analysis survey-style --graph <GRAPH>
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis sym-analyze` { #analysis-sym-analyze }
 
@@ -920,6 +1025,9 @@ lawlean-cli analysis sym-analyze --run <RUN> --out <OUT>
 | `--out` (common) | `path` |  | yes | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
 | `--tasks` | `string` | `grounding,citations,closure,words,glossary` |  | free text | Comma-separated analyses to run (all when empty). |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis temporal` { #analysis-temporal }
 
@@ -948,6 +1056,9 @@ lawlean-cli analysis temporal --history-git <HISTORY_GIT> --job
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis term-clusters` { #analysis-term-clusters }
 
@@ -975,6 +1086,9 @@ lawlean-cli analysis term-clusters --job
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis term-types` { #analysis-term-types }
 
@@ -999,6 +1113,9 @@ lawlean-cli analysis term-types --job
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis unit-cycles` { #analysis-unit-cycles }
 
@@ -1022,6 +1139,9 @@ lawlean-cli analysis unit-cycles --job
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
 
 ### `analysis verbs` { #analysis-verbs }
 
@@ -1047,3 +1167,6 @@ lawlean-cli analysis verbs
 | `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |

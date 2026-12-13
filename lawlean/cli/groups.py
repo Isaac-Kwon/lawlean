@@ -9,9 +9,10 @@ import argparse
 import json
 import sys
 from argparse import SUPPRESS
+from pathlib import Path
 
 from lawlean.cli import providers, schema
-from lawlean.platform import executor, stages
+from lawlean.platform import executor, presets, stages
 
 COMMON_STAGE = {"input_run", "law", "article", "base_run", "preset", "job", "yes"}
 CONVERT = {"integer": int, "number": float}
@@ -20,8 +21,8 @@ CONVERT = {"integer": int, "number": float}
 def add_options(p: argparse.ArgumentParser, cmd: schema.Command) -> None:
     for o in cmd.options:
         kw: dict = {"help": o.help, "default": SUPPRESS}
-        if o.positional:
-            p.add_argument(o.name, nargs="+" if o.multiple else None, type=CONVERT.get(o.type), **kw)
+        if o.positional:           # optional for argparse: --params-file may supply it; run_command checks `required`
+            p.add_argument(o.name, nargs="*" if o.multiple else "?", type=CONVERT.get(o.type), **kw)
             continue
         kw["dest"] = o.name
         if o.type == "boolean":
@@ -33,7 +34,7 @@ def add_options(p: argparse.ArgumentParser, cmd: schema.Command) -> None:
             kw["choices"] = o.choices
         if o.type in CONVERT:
             kw["type"] = CONVERT[o.type]
-        p.add_argument(*o.flags, required=o.required, metavar=o.name.upper(), **kw)
+        p.add_argument(*o.flags, metavar=o.name.upper(), **kw)
 
 
 def add_groups(sub) -> None:
@@ -96,22 +97,139 @@ def values_of(cmd: schema.Command, a: argparse.Namespace) -> dict:
     return v
 
 
+NOT_FROM_FILE = ("yes", "job")      # the confirmation and where a command runs always come from the command line or the terminal
+META = ("params_file", "print_params", "print_run_id")       # about how the command runs, no parameters of it
+
+
+def load_params_file(cmd: schema.Command, path: str) -> dict:
+    """The options of a --params-file: a JSON object keyed by option name (the keys of a daemon job's params). An unknown key,
+    or a value of the wrong type, is an error that names the key."""
+    from lawlean.cli.main import expand_files
+    try:
+        doc = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+    except OSError as e:
+        raise executor.StageError(f"--params-file {path}: {e.strerror or e}") from None
+    except ValueError as e:
+        raise executor.StageError(f"--params-file {path} is not JSON: {e}") from None
+    if not isinstance(doc, dict):
+        raise executor.StageError(f"--params-file {path}: the file must hold a JSON object keyed by option name")
+    known = {o.name: o for o in cmd.options if o.name not in META}
+    out: dict = {}
+    for key, value in doc.items():
+        if key in NOT_FROM_FILE and any(x.name == key for x in cmd.options):
+            raise executor.StageError(f"--params-file {path}: {key!r} cannot come from a params file; pass --{key} on the command line")
+        o = known.get(key)
+        if o is None:
+            raise executor.StageError(f"--params-file {path}: unknown key {key!r} for {cmd.id} "
+                                      f"(options: {', '.join(sorted(known))})")
+        items = value if isinstance(value, list) else [value]
+        if o.multiple != isinstance(value, list) and not (o.multiple and value is None):
+            raise executor.StageError(f"--params-file {path}: {key!r} must be {'a list' if o.multiple else 'a single value'}")
+        for item in items:
+            ok = (isinstance(item, bool) if o.type == "boolean" else
+                  isinstance(item, int) and not isinstance(item, bool) if o.type == "integer" else
+                  isinstance(item, (int, float)) and not isinstance(item, bool) if o.type == "number" else
+                  isinstance(item, str))
+            if not ok:
+                raise executor.StageError(f"--params-file {path}: {key!r} must be of type {o.type}")
+        if o.choices and any(i not in o.choices for i in items):
+            raise executor.StageError(f"--params-file {path}: {key!r} must be one of {', '.join(map(str, o.choices))}")
+        out[key] = expand_files(value) if o.accepts_file and isinstance(value, list) else value
+    return out
+
+
+def open_terminal():
+    """The terminal to ask on when standard input is not one (a command inside ``$(...)``): CON on Windows, /dev/tty elsewhere.
+    None when there is no terminal."""
+    if sys.stdin is not None and sys.stdin.isatty():
+        return sys.stdin
+    try:
+        return open("CON" if sys.platform == "win32" else "/dev/tty", encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+
+
+def confirm_model(stage_id: str) -> bool:
+    """Ask before a model stage runs. The question goes to standard error, so a captured standard output stays the run id.
+    Without a terminal this is an error that says how to run unattended."""
+    tty = open_terminal()
+    if tty is None:
+        raise executor.StageError(f"{stage_id} calls a model and can cost money, and there is no terminal to ask on; "
+                                  "add --yes for unattended runs")
+    print(f"{stage_id} calls a model and can cost money. Continue? [y/N] ", end="", file=sys.stderr, flush=True)
+    try:
+        answer = tty.readline().strip().lower()
+    finally:
+        if tty is not sys.stdin:
+            tty.close()
+    return answer in ("y", "yes")
+
+
+def effective_values(cmd: schema.Command, a: argparse.Namespace) -> dict:
+    """The command-line values over the file's: a flag given wins, a switch that is false is left out."""
+    v = values_of(cmd, a)
+    given = {k: val for k, val in v.items() if k not in META and val is not None and val is not False and val != []}
+    if v.get("params_file"):
+        given = {**load_params_file(cmd, v["params_file"]), **given}
+    return {o.name: given[o.name] for o in cmd.options if o.name in given}
+
+
 def run_command(cfg, a) -> int:
     from lawlean.cli import main as cli
     cmd: schema.Command = a.schema_command
     v = values_of(cmd, a)
+    eff = effective_values(cmd, a)
+    if v.get("print_params"):
+        print(json.dumps({k: x for k, x in eff.items() if k not in NOT_FROM_FILE}, ensure_ascii=False, indent=1))
+        return 0
+    missing = [(o.name if o.positional else o.flags[0]) for o in cmd.options if o.required and o.name not in eff]
+    if missing:
+        raise executor.StageError(f"{cmd.id}: missing required option(s): {', '.join(missing)} "
+                                  "(give them as flags or in --params-file)")
+    v = {**{k: val for k, val in v.items() if k in META}, **eff}
+    if cmd.kind in ("stage", "tool") and not v.get("job") and not v.get("yes") and stages.get(cmd.target).resource_class == "llm":
+        v["yes"] = confirm_model(stages.get(cmd.target).id)
+    if v.get("print_run_id"):
+        if cmd.kind == "native" or v.get("job"):
+            raise executor.StageError("--print-run-id prints the run of a command that runs here: not for a pipeline, not with --job")
+        import contextlib
+        with contextlib.redirect_stdout(sys.stderr):        # whatever prints in this process goes to standard error
+            code, run_id = run_stage(cfg, cmd, v)
+        if code == 0 and run_id:
+            print(run_id)
+        return code
     if cmd.kind == "native":
         from lawlean.cli import pipeline
         return pipeline.run(cfg, cmd, v, quiet=getattr(a, "quiet", False))
-    stage = stages.get(cmd.target)
-    params = {k: val for k, val in v.items() if k in stage.params}
-    sets = [f"{k}={val if isinstance(val, str) else json.dumps(val)}" for k, val in params.items()]
-    ns = argparse.Namespace(stage=stage.id, set=sets, input_run=v.get("input_run", []), preset=v.get("preset"),
-                            law=[] if "law" in stage.params else v.get("law", []), article=v.get("article", []), base_run=v.get("base_run"),
-                            yes=bool(v.get("yes")), quiet=False, split_laws=False, priority=0)
+    ns = stage_namespace(cmd, v)
     if v.get("job"):
         return cli.cmd_jobs_submit(cfg, ns)
     return cli.cmd_run(cfg, ns)
+
+
+def stage_namespace(cmd: schema.Command, v: dict) -> argparse.Namespace:
+    stage = stages.get(cmd.target)
+    params = {k: val for k, val in v.items() if k in stage.params}
+    sets = [f"{k}={val if isinstance(val, str) else json.dumps(val)}" for k, val in params.items()]
+    return argparse.Namespace(stage=stage.id, set=sets, input_run=v.get("input_run", []), preset=v.get("preset"),
+                              law=[] if "law" in stage.params else v.get("law", []), article=v.get("article", []),
+                              base_run=v.get("base_run"), yes=bool(v.get("yes")), quiet=False, split_laws=False, priority=0)
+
+
+def run_stage(cfg, cmd: schema.Command, v: dict) -> tuple[int, str | None]:
+    """Run a stage or tool command here (as `cmd_run`); -> (exit code, the new run id)."""
+    ns = stage_namespace(cmd, v)
+    stage = stages.get(ns.stage)
+    params = presets.load(cfg, ns.preset, stage.id) if ns.preset else {}
+    from lawlean.cli.main import expand_files, parse_sets
+    params.update(parse_sets(stage, ns.set))
+    run = executor.execute(cfg, stage.id, params, ns.input_run, expand_files(ns.law), confirm_llm=ns.yes,
+                           echo=lambda line: print(line, end="", file=sys.stderr), articles=expand_files(ns.article),
+                           base_run=ns.base_run)
+    if run.status != "succeeded":
+        print(f"{run.status}: {run.m.get('error', {}).get('message', '')} (see {run.dir / 'logs'})", file=sys.stderr)
+        return 1, run.id
+    return 0, run.id
 
 
 def job_bodies(cfg, cmd: schema.Command, v: dict) -> list[dict]:
@@ -227,13 +345,14 @@ def complete(cfg, words: list[str]) -> list[str]:
         return [g for g in groups + ["schema", "choices", "inventory", "env", "run", "stages", "runs", "jobs", "daemon", "flow"] if g.startswith(cur)]
     if before[0] == "flow":
         if len(before) == 1:
-            return [x for x in ("plan", "show") if x.startswith(cur)]
+            return [x for x in ("plan", "script", "show") if x.startswith(cur)]
         if len(before) == 2 and not cur.startswith("-"):
             from lawlean.cli import flow as cflow
             from lawlean.cli import flowplan
             found = [flowplan.goal_text(g) for g in cflow.goals(cflow.build_flow())]
-            return [g for g in found if g.startswith(cur) and (before[1] == "plan" or not g.startswith("artifact:"))]
-        return [f for f in ("--choose", "--set", "--reuse-runs", "--json", "--plain", "--submit", "--yes") if f.startswith(cur)]
+            return [g for g in found if g.startswith(cur) and (before[1] in ("plan", "script") or not g.startswith("artifact:"))]
+        return [f for f in ("--choose", "--set", "--reuse-runs", "--json", "--plain", "--submit", "--yes", "--shell", "--settings")
+                    if f.startswith(cur)]
     if before[0] in ("run", "stages") and len(before) == 1:
         return [s.id for s in stages.STAGES if s.id.startswith(cur)]
     if before[0] == "choices":

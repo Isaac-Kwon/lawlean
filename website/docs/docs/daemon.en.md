@@ -42,4 +42,6 @@ lawlean-cli flow show graph.build          # reads, writes, what runs before and
 lawlean --plan <plan_id>                   # the plan view of the terminal UI
 ```
 
+`lawlean-cli flow script <goal> [--shell bash|powershell] [--settings flags|json]` prints the same plan as a shell script you can paste and run: environment variables first (secrets by name only), the values you supply as variables, then every command with `--print-run-id` so the next one reads the captured run id. With `--settings json` each step writes its options to a file and passes `--params-file`. Every schema command also takes `--params-file FILE` (a JSON object keyed by option name; flags win over the file) and `--print-params`. The API is `GET /v1/cli/script`.
+
 `--reuse-runs` binds inputs to existing succeeded runs and leaves out the steps whose outputs already exist (the goal step stays). A model stage in the plan is confirmed once for the whole plan (`--yes` skips it). In the terminal UI, `l` on a command shows its plan and `s` submits it. The API is in the daemon contract (`POST /v1/plans`).

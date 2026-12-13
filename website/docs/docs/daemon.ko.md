@@ -42,4 +42,6 @@ lawlean-cli flow show graph.build          # 읽는 것, 쓰는 것, 앞뒤 명�
 lawlean --plan <plan_id>                   # 터미널 UI의 계획 화면
 ```
 
+`lawlean-cli flow script <목표> [--shell bash|powershell] [--settings flags|json]`는 같은 계획을 그대로 붙여 넣어 실행할 수 있는 셸 스크립트로 출력합니다. 환경 변수(비밀 값은 이름만), 직접 채울 값, 그리고 `--print-run-id`로 실행 번호를 받아 다음 명령에 넘기는 명령들이 차례로 나옵니다. `--settings json`이면 단계마다 옵션을 파일에 쓰고 `--params-file`로 넘깁니다. 모든 스키마 명령은 `--params-file 파일`(옵션 이름을 키로 하는 JSON 객체, 명령줄 플래그가 우선)과 `--print-params`도 받습니다. API는 `GET /v1/cli/script`입니다.
+
 `--reuse-runs`는 입력을 이미 성공한 실행에 연결하고, 산출물이 이미 있는 단계는 뺍니다(목표 단계는 남깁니다). 계획에 모델 단계가 있으면 계획 전체에 대해 한 번 확인합니다(`--yes`로 건너뜁니다). 터미널 UI에서는 명령 위에서 `l`로 계획을 보고 `s`로 제출합니다. API는 데몬 계약(`POST /v1/plans`)에 있습니다.

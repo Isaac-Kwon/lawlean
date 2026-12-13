@@ -306,3 +306,21 @@ def test_waiting_step_with_a_missing_base_run_is_refused_at_submit(manager):
         manager.submit_plan(steps)
     assert e.value.code == "invalid_params"
     assert manager.queue.page(None, 50, None)[0] == [] and not list((manager.cfg.out / "runs").glob("*"))
+
+
+def test_script_endpoint_serves_the_script_the_cli_makes(daemon):
+    from lawlean.cli import flowplan
+    from lawlean.daemon.client import DaemonError
+    client = daemon.start()
+    doc = client.get("/v1/cli/script?goal=graph.build")
+    plan = client.get("/v1/cli/plan?goal=graph.build")
+    assert doc["schema"] == "lawlean.flow-script/v1" and doc["shell"] == "bash" and doc["settings"] == "flags"
+    assert doc["script"] == flowplan.script(plan, "bash", "flags")
+    ps = client.get("/v1/cli/script?goal=graph.build&shell=powershell&settings=json")
+    assert ps["script"] == flowplan.script(plan, "powershell", "json")
+    filled = client.get("/v1/cli/script?goal=analysis.survey-penalty&set=gate%3Dg1")
+    assert "GATE" not in filled["script"] or "g1" in filled["script"]
+    with pytest.raises(DaemonError):
+        client.get("/v1/cli/script?goal=graph.build&shell=zsh")
+    with pytest.raises(DaemonError):
+        client.get("/v1/cli/script?goal=no.such")

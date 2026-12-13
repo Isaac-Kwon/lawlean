@@ -400,6 +400,18 @@ def cmd_flow_plan(cfg, a) -> int:
     return 0
 
 
+def cmd_flow_script(cfg, a) -> int:
+    """The plan of a goal as a shell script that runs as it stands (see lawlean/cli/flowplan.py)."""
+    from lawlean.cli import flowplan
+    plan = flowplan.build(cfg, flowplan.parse_goal(a.goal), flowplan.parse_pairs(a.choose, "--choose"),
+                          flowplan.parse_pairs(a.set, "--set"), a.reuse_runs)
+    if a.json:
+        print(json.dumps(flowplan.script_doc(plan, a.shell, a.settings), ensure_ascii=False, indent=1))
+    else:
+        sys.stdout.write(flowplan.script(plan, a.shell, a.settings))
+    return 0
+
+
 def cmd_flow_show(cfg, a) -> int:
     from lawlean.cli import flow as cflow
     from lawlean.cli import flowplan
@@ -571,6 +583,17 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--submit", action="store_true", help="send the plan to the daemon (started if needed) as one request")
     p.add_argument("--yes", action="store_true", help="confirm that the plan's model stages can cost money")
     p.set_defaults(func=cmd_flow_plan)
+    p = s.add_parser("script", help="the plan of a goal as a bash or PowerShell script that runs as it is")
+    p.add_argument("goal", help="a command id (graph.build) or artifact:<name>")
+    p.add_argument("--shell", choices=["bash", "powershell"], default="bash")
+    p.add_argument("--settings", choices=["flags", "json"], default="flags",
+                   help="flags on each command line, or one JSON params file per step (read with --params-file)")
+    p.add_argument("--choose", action="append", default=[], metavar="ARTIFACT=COMMAND")
+    p.add_argument("--set", action="append", default=[], metavar="NAME=VALUE",
+                   help="a value the plan leaves open; without it the script asks for it at the top")
+    p.add_argument("--reuse-runs", action="store_true")
+    p.add_argument("--json", action="store_true", help="the script with its values to supply and environment, as the daemon serves it")
+    p.set_defaults(func=cmd_flow_script)
     p = s.add_parser("show", help="inputs, outputs and what runs before and after a command")
     p.add_argument("command")
     p.add_argument("--json", action="store_true")

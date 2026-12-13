@@ -22,6 +22,7 @@ DOCS = ROOT / "website" / "docs"
 SCHEMA_JSON = DOCS / "assets" / "cli-schema.json"
 FLOW_JSON = DOCS / "assets" / "command-flow.json"
 COMMON_JSON = DOCS / "assets" / "common-options.json"
+SCRIPTS_FIXTURE = ROOT / "tests" / "docs" / "fixtures" / "flow_expected_scripts.json"
 PLANS_FIXTURE = ROOT / "tests" / "docs" / "fixtures" / "flow_expected_plans.json"
 # An option is common when the same name, flags, type and help text appear on at least this many commands of at least this
 # many groups. Both numbers are tested (tests/docs): the rule is the only definition, there is no list of names.
@@ -170,6 +171,11 @@ def current_flow(doc: dict) -> dict:
 def current_plans(doc: dict) -> dict:
     """The expected plans of a few goals (lawlean.cli.flow.expected_plans): the fixture the page and the CLI are tested against."""
     return _flow_of(json.dumps(doc, ensure_ascii=False, sort_keys=True))["plans"]
+
+
+def current_scripts(doc: dict) -> dict:
+    """The scripts of the expected goals (lawlean.cli.flowplan.expected_scripts): the fixture the page's script builder is tested against."""
+    return _flow_of(json.dumps(doc, ensure_ascii=False, sort_keys=True))["scripts"]
 
 
 def _option_key(o: dict) -> tuple:
@@ -364,7 +370,7 @@ def generate(doc: dict, flow: dict | None = None) -> dict[Path, str]:
     common = common_options(doc)
     shared = common_set(common)
     files: dict[Path, str] = {SCHEMA_JSON: dump(doc), FLOW_JSON: dump(flow), COMMON_JSON: dump(common),
-                                PLANS_FIXTURE: dump(current_plans(doc))}
+                                PLANS_FIXTURE: dump(current_plans(doc)), SCRIPTS_FIXTURE: dump(current_scripts(doc))}
     everywhere = frozenset(e["name"] for e in doc.get("env", []) if len(e["commands"]) == len(doc["commands"]))
     for lang in ("en", "ko"):
         files[PAGES / f"index.{lang}.md"] = index_page(doc, lang)

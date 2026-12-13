@@ -36,6 +36,33 @@ def _split(value) -> list[str]:
     return [v for v in str(value or "").split(",") if v]
 
 
+# The fixed text of a script, as templates: ``lawlean.cli.flowplan.script`` fills them in, and the docs page builds the same
+# script from the plan steps with the same templates (they are part of the command-flow document).
+SCRIPT_TEXT = {
+    "title": "lawlean-cli flow script {goal} --shell {shell} --settings {settings}",
+    "steps": "{count} step(s). The run id of each step is kept in {vars} and read by the steps after it.",
+    "settings_json": ["Settings: every step reads its own params file, params-s1.json, params-s2.json and so on (written below, keys are option names). Edit a file to change a setting;",
+                      "add keys from `lawlean-cli GROUP COMMAND --help`. --params-file and the daemon's job params use the same keys."],
+    "settings_flags": "Settings: flags on each command line. Add flags from `lawlean-cli GROUP COMMAND --help`, or use "
+                      "--settings json for a params file per step.",
+    "env_title": "---- environment: optional unless marked REQUIRED; remove the leading '# ' of a line to set it ----",
+    "env_none": "(no variables)",
+    "env_required": "REQUIRED by {steps}. ",
+    "env_when": "Needed when {when} (used by {steps}). ",
+    "env_default": " (default: {default})",
+    "env_secret": " Secret: keep it in the environment or in the file named by LAWLEAN_SECRETS_FILE; never write it here.",
+    "values_title": "---- values you supply ----",
+    "value_what": "the {name} option of {step}",
+    "value_note": "({step}, option {name})",
+    "fill_in": "fill in {var} at the top of this script",
+    "reused_title": "---- runs that already exist and are used as they are (--reuse-runs) ----",
+    "goal_existing": "note: the goal's own output already exists in run {run}; the last step makes it again.",
+    "step_title": "---- {id} {command}{after}",
+    "step_after": " (after {deps})",
+    "model": "asks before calling the model; add --yes for unattended runs",
+}
+
+
 def build_flow(doc: dict | None = None) -> dict:
     """The command-flow document for the CLI schema ``doc`` (default: the schema of this installation)."""
     doc = doc if doc is not None else cli_schema.document()
@@ -64,7 +91,7 @@ def build_flow(doc: dict | None = None) -> dict:
     for c in cmds:
         node = {"id": c["id"], "group": c["group"], "name": c["name"], "kind": c["kind"], "target": c["target"], "summary": c["summary"],
                 "summary_ko": c.get("summary_ko") or "", "resource_class": c.get("resource_class") or "",
-                "inputs": [], "outputs": [],
+                "inputs": [], "outputs": [], "env": list(c.get("env") or []), "secrets": list(c.get("secrets") or []),
                 "required_options": [{"name": o["name"], "flag": o["flags"][0], "positional": bool(o.get("positional")),
                                       "type": o["type"]}
                                      for o in c["options"] if o["required"] and o["name"] != "input_run"]}
@@ -141,8 +168,10 @@ def build_flow(doc: dict | None = None) -> dict:
     edges = sorted(grouped.values(), key=lambda e: (e["from"], e["to"]))
     artifacts = {a: {"paths": list(stages.ART.get(a, ())), "producers": sorted(p)} for a, p in sorted(producers.items())}
     gaps["unproduced_artifacts"] = sorted(set(gaps["unproduced_artifacts"]))
+    env = {e["name"]: {k: e[k] for k in ("summary", "summary_ko", "type", "default", "allowed", "secret", "scope")}
+           for e in doc.get("env", []) if e["scope"] == "user"}
     return {"schema": SCHEMA, "from": ["lawlean.platform.stages", "lawlean.cli.schema"], "nodes": nodes, "edges": edges,
-            "artifacts": artifacts, "gaps": gaps}
+            "artifacts": artifacts, "env": env, "script_text": SCRIPT_TEXT, "gaps": gaps}
 
 
 def _adjacent(flow: dict, key_from: str, key_to: str, start: str, depth: int) -> dict[str, int]:
@@ -241,7 +270,7 @@ def plan(flow: dict, goal: dict, choices: dict | None = None) -> dict:
         visiting.discard(cid)
         sid = f"s{len(steps) + 1}"
         seen[cid] = sid
-        steps.append(_step(sid, node, deps, seen))
+        steps.append(_step(sid, node, deps, seen, flow.get("env") or {}))
         return sid
 
     visit(target)
@@ -270,8 +299,40 @@ def _pick(cands: list[str], key: str, artifact, consumer: str, choices: dict, pi
     return chosen
 
 
-def _step(sid: str, node: dict, deps: dict, seen: dict) -> dict:
+KEY_OF_BACKEND = {"ANTHROPIC_API_KEY": "anthropic", "OPENROUTER_API_KEY": "openrouter", "OPENAI_API_KEY": "openai"}
+SECRETS_FILE = "LAWLEAN_SECRETS_FILE"
+
+
+def step_env(node: dict, params: dict, env: dict) -> list[dict]:
+    """The environment variables a step reads that a person may set (``scope`` user; internal, system and dev variables are
+    never listed): ``required`` when the step cannot run without it, else optional with its ``default``. A secret has no value
+    and no default; ``where`` says where it can be kept instead of the environment. A key of a backend is required only when
+    the step calls a model with that backend (``params.backend``); otherwise it says ``when`` it is needed."""
+    out = []
+    for name in node.get("env") or []:
+        e = env.get(name)
+        if e is None:
+            continue
+        item = {"name": name, "summary": e["summary"], "summary_ko": e["summary_ko"], "type": e["type"],
+                "default": None if e["secret"] else e["default"], "allowed": e["allowed"], "secret": e["secret"],
+                "required": False, "when": ""}
+        if e["secret"]:
+            item["where"] = SECRETS_FILE
+            backend = KEY_OF_BACKEND.get(name)
+            if name in (node.get("secrets") or []):
+                item["required"] = True
+            elif backend and node["resource_class"] == "llm":
+                if params.get("backend") == backend:
+                    item["required"] = True
+                else:
+                    item["when"] = f"the backend is {backend}"
+        out.append(item)
+    return out
+
+
+def _step(sid: str, node: dict, deps: dict, seen: dict, env: dict | None = None) -> dict:
     inputs, params, holders, reads, input_runs = {}, {}, {}, {}, []
+    argv: list[dict] = []        # the command line as data: {"name": option, "flag": str | None, "value": ...}
     for dep, arts in deps.items():
         ref = f"step:{seen[dep]}"
         reads[seen[dep]] = [a["artifact"] or a["option"] for a in arts]
@@ -287,28 +348,37 @@ def _step(sid: str, node: dict, deps: dict, seen: dict) -> dict:
     for r in node["required_options"]:
         if r["name"] in params:
             shell.append(r["flag"] + " " + holders[r["flag"]])
+            argv.append({"name": r["name"], "flag": r["flag"], "value": params[r["name"]]})
             continue
         any_run = any(i.get("any_run") and i["option"] == r["flag"] for i in node["inputs"])
         value = f"<{r['name']} run>" if any_run else f"<{r['name']}>"
         if r["positional"]:
             shell.append(value)
+            argv.append({"name": r["name"], "flag": None, "value": value})
+            params[r["name"]] = value
         elif r["type"] == "boolean":
             shell.append(r["flag"])
+            argv.append({"name": r["name"], "flag": r["flag"], "value": True})
+            params[r["name"]] = True
         else:
             shell.append(f"{r['flag']} {value}")
+            argv.append({"name": r["name"], "flag": r["flag"], "value": value})
             params[r["name"]] = value
     for flag, value in holders.items():
         if not any(r["flag"] == flag for r in node["required_options"]):
             shell.append(f"{flag} {value}")
+            argv.append({"name": _flag_name(flag), "flag": flag, "value": params[_flag_name(flag)]})
     for run_step in input_runs:
         shell += ["--input-run", f"<run of {run_step}>"]
+        argv.append({"name": "input_run", "flag": "--input-run", "value": f"step:{run_step}"})
     request: dict = {"stage": node["target"]}
     if inputs:
         request["inputs"] = inputs
     if params:
         request["params"] = params
     return {"id": sid, "command": node["id"], "kind": node["kind"], "resource_class": node["resource_class"], "request": request,
-            "depends_on": [seen[d] for d in deps], "shell": " ".join(shell), "_reads": reads}
+            "depends_on": [seen[d] for d in deps], "shell": " ".join(shell), "argv": argv,
+            "env": step_env(node, params, env or {}), "_reads": reads}
 
 
 def expected_plans(flow: dict) -> dict:

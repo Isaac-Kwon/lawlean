@@ -423,6 +423,15 @@ KO: dict[str, str] = {
         "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
     "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.":
         "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+    "Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. "
+    "Flags given on the command line win over the file.":
+        "옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다.",
+    "Print the effective options as JSON, in the format of --params-file, and exit without running.":
+        "실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다.",
+    "Write only the new run id to standard output and all progress and log text to standard error "
+    "(`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero.":
+        "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 "
+        "(셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
     "Queue the command on the daemon instead of running it here.":
         "여기서 실행하지 않고 데몬의 대기열에 올립니다.",
     "Number of parallel processes.":
