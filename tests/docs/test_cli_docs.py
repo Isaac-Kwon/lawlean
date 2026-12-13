@@ -314,8 +314,17 @@ def test_every_rendered_node_is_inside_or_reachable_in_the_panel(browser, server
 FIXTURE = {
     "schema": "lawlean.cli-schema/v1", "providers": [],
     "groups": [{"name": "g1", "summary": "Group one", "summary_ko": "KO-GROUP"}],
+    "env": [
+        {"name": "LAWLEAN_TEST_DIR", "summary": "EN-ENV-DIR", "summary_ko": "KO-ENV-DIR", "type": "path", "allowed": [], "default": "out/runs",
+         "when_unset": "EN-UNSET", "when_unset_ko": "KO-UNSET", "secret": False, "scope": "user", "commands": ["g1.c1"]},
+        {"name": "LAWLEAN_TEST_KEY", "summary": "EN-ENV-KEY", "type": "string", "allowed": [], "default": "leaked-value-123",
+         "when_unset": "EN-NOKEY", "secret": True, "scope": "user", "commands": ["g1 c1"]},
+        {"name": "LAWLEAN_TEST_DEV", "summary": "EN-ENV-DEV", "summary_ko": "KO-ENV-DEV", "type": "enum", "allowed": ["a", "b"], "default": "a",
+         "when_unset": "x", "secret": False, "scope": "dev", "commands": []},
+        {"name": "LAWLEAN_TEST_INT", "summary": "EN-ENV-INT", "type": "string", "allowed": [], "default": None,
+         "when_unset": "x", "secret": False, "scope": "internal", "commands": []}],
     "commands": [{"id": "g1.c1", "group": "g1", "name": "c1", "kind": "tool", "target": "t", "resource_class": "cpu", "secrets": [], "examples": [],
-                  "summary": "EN-CMD", "summary_ko": "KO-CMD", "description": "EN-LONG", "description_ko": "KO-LONG",
+                  "summary": "EN-CMD", "summary_ko": "KO-CMD", "env": ["LAWLEAN_TEST_DIR", "LAWLEAN_TEST_KEY"], "description": "EN-LONG", "description_ko": "KO-LONG",
                   "options": [
                       {"name": "a", "flags": ["--a"], "aliases": [], "type": "string", "required": False, "default": None, "multiple": False,
                        "positional": False, "help": "EN-HELP-A", "help_ko": "KO-HELP-A", "provider": None, "provider_args": {}, "provider_where": "",
@@ -378,6 +387,61 @@ def test_pill_labels_never_touch_their_count_badges(browser, server, doc, lang, 
           return [g.dataset.id, b.left - l.right, dr ? b.left - dr.right : 99];
         }).filter(x => x[1] < 6 || x[2] < 4)""")
         assert bad == [], (target, bad[:4])
+    context.close()
+
+
+@pytest.mark.parametrize("viewport", [{"width": 1280, "height": 900}, {"width": 375, "height": 800}])
+def test_environment_panel_en(browser, server, viewport):
+    context = browser.new_context(viewport=viewport)
+    page = context.new_page()
+    page.route("**/assets/cli-schema.json", lambda route: route.fulfill(json=FIXTURE))
+    page.goto(f"{server}/docs/cli-reference/explorer/")
+    page.wait_for_selector("#cli-explorer[data-ready='1']")
+    page.get_by_role("tab", name="Environment").click()
+    assert page.evaluate("window.lawleanCliExplorer.tab()") == "env"
+    assert page.locator(".cx-env").is_visible() and not page.locator(".cx-treehost").is_visible()
+    # user first and open, dev and internal collapsed
+    scopes = page.evaluate("[...document.querySelectorAll('.cx-escope')].map(d => [d.dataset.scope, d.open])")
+    assert scopes == [["user", True], ["dev", False], ["internal", False]]
+    text = page.inner_text(".cx-env")
+    assert "EN-ENV-DIR" in text and "out/runs" in text
+    # the secret shows a badge and no value, not even a default
+    row = page.locator("[data-env='LAWLEAN_TEST_KEY']")
+    assert row.locator(".cx-sbadge").count() == 1
+    assert "leaked-value-123" not in page.content() and "leaked-value-123" not in page.inner_text("body")
+    # a command chip selects the command in the tree and returns to the commands tab
+    page.locator("[data-env='LAWLEAN_TEST_DIR'] .cx-ecmd").click()
+    st = page.evaluate("window.lawleanCliExplorer.state()")
+    assert st["command"] == "g1.c1" and page.evaluate("window.lawleanCliExplorer.tab()") == "commands"
+    assert page.locator(".cx-treehost").is_visible()
+    # the command card lists its variables; a click opens the entry in the environment tab
+    card = page.inner_text(".cx-detail")
+    assert "LAWLEAN_TEST_DIR" in card and "LAWLEAN_TEST_KEY" in card and "leaked-value-123" not in card
+    page.locator(".cx-detail [data-env='LAWLEAN_TEST_KEY']").click()
+    assert page.evaluate("window.lawleanCliExplorer.tab()") == "env"
+    assert "is-flash" in page.get_attribute("[data-env='LAWLEAN_TEST_KEY'].cx-erow", "class")
+    page.get_by_role("tab", name="Commands").click()
+    assert page.locator(".cx-treehost").is_visible()
+    mode = page.evaluate("window.lawleanCliExplorer.mode()")
+    assert mode == ("list" if viewport["width"] < 560 else "graph")
+    context.close()
+
+
+def test_environment_panel_ko(browser, server):
+    context, page = open_fixture(browser, server, "ko")
+    page.get_by_role("tab", name="환경 변수").click()
+    text = page.inner_text(".cx-env")
+    assert "KO-ENV-DIR" in text and "KO-UNSET" in text and "EN-ENV-DIR" not in text
+    # no Korean for the secret: English fallback, marked
+    assert "is-fb" in page.locator("[data-env='LAWLEAN_TEST_KEY'] .cx-esum").get_attribute("class")
+    assert "leaked-value-123" not in page.inner_text("body")
+    context.close()
+
+
+def test_no_environment_tab_without_env(browser, server):
+    context, page, errors = open_explorer(browser, server)
+    if page.evaluate("document.querySelectorAll('.cx-tab').length") == 0:
+        assert page.locator(".cx-env").is_hidden()
     context.close()
 
 

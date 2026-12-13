@@ -42,7 +42,8 @@ TEXT = {
         "provider": "Provider", "where": "Where the values come from",
         "kinds": {"stage": "stage (writes a run with a manifest)", "tool": "tool (a script behind one command)",
                   "native": "native (implemented in the CLI)"},
-        "alias": "also", "switch": "switch",
+        "alias": "also", "switch": "switch", "env_title": "Environment variables", "env_lead": "The environment variables lawlean reads. Secrets never appear with a value.",
+        "scope": {"user": "Set by you", "dev": "Development", "internal": "Internal"}, "name": "Name", "secret": "secret", "when_unset": "When unset", "read_by": "Read by", "env": "Environment", "none": "none",
         "jsfail": "The explainer needs JavaScript. The reference pages list the same commands and options.",
     },
     "ko": {
@@ -64,7 +65,8 @@ TEXT = {
         "provider": "제공자", "where": "값의 출처",
         "kinds": {"stage": "단계 (manifest가 있는 실행을 만듦)", "tool": "도구 (명령 하나 뒤의 스크립트)",
                   "native": "내장 (CLI 안에 구현)"},
-        "alias": "별칭", "switch": "켜고 끄는 스위치",
+        "alias": "별칭", "switch": "켜고 끄는 스위치", "env_title": "환경 변수", "env_lead": "lawlean이 읽는 환경 변수입니다. 비밀값은 값과 함께 나오지 않습니다.",
+        "scope": {"user": "직접 설정", "dev": "개발용", "internal": "내부용"}, "name": "이름", "secret": "비밀값", "when_unset": "설정하지 않으면", "read_by": "읽는 명령", "env": "환경 변수", "none": "없음",
         "jsfail": "설명기에는 JavaScript가 필요합니다. 레퍼런스 쪽은 같은 명령과 옵션을 표로 보여 줍니다.",
     },
 }
@@ -141,6 +143,8 @@ def command_section(cmd: dict, lang: str) -> str:
         lines += [description.strip(), ""]
     if cmd.get("examples"):
         lines += [f"**{t['examples']}**", "", "```bash", *cmd["examples"], "```", ""]
+    if cmd.get("env"):
+        lines += [f"**{t['env']}**: " + ", ".join(f"`{n}`" for n in cmd["env"]), ""]
     opts = cmd.get("options") or []
     if not opts:
         lines += [f"*{t['no_options']}*", ""]
@@ -189,6 +193,28 @@ def index_page(doc: dict, lang: str) -> str:
     return "\n".join(out)
 
 
+def env_page(doc: dict, lang: str) -> str:
+    t = TEXT[lang]
+    out = [f"# {t['env_title']}", "", t["env_lead"], ""]
+    for scope in ("user", "dev", "internal"):
+        items = [e for e in doc["env"] if (e.get("scope") or "user") == scope]
+        if not items:
+            continue
+        out += [f"## {t['scope'][scope]}", "", f"| {t['name']} | {t['summary']} | {t['type']} | {t['default']} | {t['read_by']} |", "|---|---|---|---|---|"]
+        for e in items:
+            summary = e.get("summary_ko") if lang == "ko" and e.get("summary_ko") else e.get("summary", "")
+            unset = e.get("when_unset_ko") if lang == "ko" and e.get("when_unset_ko") else e.get("when_unset", "")
+            if e.get("secret"):
+                default = f"*{t['secret']}*"  # a secret never shows a value
+            else:
+                default = f"`{esc(e['default'])}`" if e.get("default") not in (None, "") else esc(unset)
+            cmds = ", ".join(f"[`{c.replace('.', ' ')}`]({c.split('.')[0]}.md#{c.replace('.', '-')})" for c in
+                             [str(x).strip().replace(" ", ".") for x in e.get("commands", [])])
+            out.append(f"| `{e['name']}` | {esc(summary)} | {esc(e.get('type') or '')} | {default} | {cmds} |")
+        out.append("")
+    return "\n".join(out)
+
+
 def explorer_page(doc: dict, lang: str) -> str:
     t = TEXT[lang]
     return (f"---\nhide:\n  - navigation\n  - toc\n---\n\n# {t['explorer_title']}\n\n{t['explorer_lead']}\n\n"
@@ -198,6 +224,8 @@ def explorer_page(doc: dict, lang: str) -> str:
 def generate(doc: dict) -> dict[Path, str]:
     files: dict[Path, str] = {SCHEMA_JSON: dump(doc)}
     for lang in ("en", "ko"):
+        if doc.get("env"):
+            files[PAGES / f"environment.{lang}.md"] = env_page(doc, lang)
         files[PAGES / f"index.{lang}.md"] = index_page(doc, lang)
         files[PAGES / f"explorer.{lang}.md"] = explorer_page(doc, lang)
         for g in doc["groups"]:

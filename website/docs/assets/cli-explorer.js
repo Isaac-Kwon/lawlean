@@ -26,6 +26,8 @@
       stage: "stage: writes a run with a manifest", tool: "tool: a script behind one command", native: "native: implemented in the CLI",
       add: "Add to the line", remove: "Remove from the line", requiredNote: "Required, always in the line",
       valueText: "A choice of {o}.", useValue: "Use this value", inUse: "In the line",
+      tabCommands: "Commands", tabEnv: "Environment", envTitle: "Environment variables", envNote: "Variables lawlean reads. Values of secrets are never shown here.",
+      scope: { user: "You set these", dev: "Development", internal: "Internal" }, secret: "secret", allowed: "allowed", whenUnset: "when unset", readBy: "Read by", envSection: "Environment", noEnvDefault: "no default",
       hint: "Click a token or a node. Arrow keys move in the tree, Enter builds the line, Escape goes up one level."
     },
     ko: {
@@ -46,6 +48,8 @@
       stage: "단계: manifest가 있는 실행을 만듦", tool: "도구: 명령 하나 뒤의 스크립트", native: "내장: CLI 안에 구현",
       add: "명령줄에 넣기", remove: "명령줄에서 빼기", requiredNote: "필수 옵션이라 명령줄에 항상 있습니다",
       valueText: "{o}의 선택지입니다.", useValue: "이 값 쓰기", inUse: "명령줄에 있음",
+      tabCommands: "명령", tabEnv: "환경 변수", envTitle: "환경 변수", envNote: "lawlean이 읽는 환경 변수입니다. 비밀값은 여기에 표시하지 않습니다.",
+      scope: { user: "직접 설정", dev: "개발용", internal: "내부용" }, secret: "비밀값", allowed: "허용값", whenUnset: "설정하지 않으면", readBy: "읽는 명령", envSection: "환경 변수", noEnvDefault: "기본값 없음",
       hint: "토큰이나 노드를 누르세요. 트리에서는 방향키로 움직이고, Enter로 명령줄을 만들고, Escape로 한 단계 올라갑니다."
     }
   };
@@ -102,7 +106,12 @@
         });
       });
     });
-    return { root: root, nodes: nodes, counts: counts };
+    var envs = (doc.env || []).map(function (e) {
+      var sm = text(e, "summary_ko", "summary"), wu = text(e, "when_unset_ko", "when_unset");
+      return { e: e, summary: sm.t, summaryFb: sm.fb, whenUnset: wu.t, whenUnsetFb: wu.fb,
+               cmds: (e.commands || []).map(function (p) { return String(p).trim().replace(/\s+/g, "."); }).filter(function (id) { return nodes["c:" + id]; }) };
+    });
+    return { root: root, nodes: nodes, counts: counts, envs: envs };
   }
 
   /* ---------- explorer ---------- */
@@ -139,7 +148,14 @@
     treeBox.setAttribute("aria-label", S.tree);
     var treeHead = el("div", "cx-cap", S.tree);
     var treeHost = el("div", "cx-treehost");
-    treeBox.appendChild(treeHead); treeBox.appendChild(treeHost);
+    var envPanel = el("div", "cx-env"); envPanel.hidden = true;
+    var tabs = el("div", "cx-tabs"); tabs.setAttribute("role", "tablist");
+    var tabC = el("button", "cx-tab is-on", S.tabCommands), tabE = el("button", "cx-tab", S.tabEnv);
+    [tabC, tabE].forEach(function (b) { b.type = "button"; b.setAttribute("role", "tab"); tabs.appendChild(b); });
+    tabC.setAttribute("aria-selected", "true"); tabE.setAttribute("aria-selected", "false");
+    var head = el("div", "cx-treehead"); head.appendChild(treeHead);
+    if (model.envs.length) head.appendChild(tabs);
+    treeBox.appendChild(head); treeBox.appendChild(treeHost); treeBox.appendChild(envPanel);
     var detail = el("section", "cx-detail");
     detail.setAttribute("aria-label", S.detail);
     body.appendChild(treeBox); body.appendChild(detail);
@@ -353,6 +369,19 @@
       }
       if (n.kind !== "option") card.appendChild(chips);
       if (n.kind === "command" && n.children.length) card.appendChild(section(S.options, jumpList(n.children, true)));
+      if (n.kind === "command" && n.data.env && n.data.env.length) {
+        var ul = el("ul", "cx-jump");
+        n.data.env.forEach(function (name) {
+          var m = model.envs.filter(function (x) { return x.e.name === name; })[0];
+          var li = el("li"), b = el("button", "cx-jb k-env"); b.type = "button"; b.dataset.env = name;
+          b.appendChild(el("span", "cx-jn", name));
+          if (m && m.e.secret) b.appendChild(el("span", "cx-sbadge", S.secret));
+          if (m) b.appendChild(el("span", "cx-jd" + (m.summaryFb ? " is-fb" : ""), m.summary));
+          b.addEventListener("click", function () { showEnv(name); });
+          li.appendChild(b); ul.appendChild(li);
+        });
+        card.appendChild(section(S.envSection, ul));
+      }
       if (n.kind === "command" && n.data.examples && n.data.examples.length) {
         var pre = el("pre", "cx-pre"); pre.appendChild(el("code", null, n.data.examples.join("\n")));
         card.appendChild(section(S.examples, pre));
@@ -373,6 +402,68 @@
       }
       detail.appendChild(card);
     }
+
+    /* ----- environment ----- */
+    var envTab = "commands";
+    function setTab(t) {
+      envTab = t;
+      tabC.classList.toggle("is-on", t === "commands"); tabE.classList.toggle("is-on", t === "env");
+      tabC.setAttribute("aria-selected", String(t === "commands")); tabE.setAttribute("aria-selected", String(t === "env"));
+      treeHost.hidden = t !== "commands"; envPanel.hidden = t !== "env";
+      if (t === "commands" && view) { view.paint(); view.reveal(state.sel, true); }
+    }
+    function envRow(m) {
+      var e = m.e;
+      var row = el("div", "cx-erow" + (e.secret ? " is-secret" : "")); row.id = "env-" + e.name; row.dataset.env = e.name;
+      var top = el("div", "cx-etop");
+      top.appendChild(el("code", "cx-ename", e.name));
+      if (e.secret) top.appendChild(el("span", "cx-sbadge", S.secret));
+      row.appendChild(top);
+      row.appendChild(el("p", "cx-esum" + (m.summaryFb ? " is-fb" : ""), m.summary));
+      var chips = el("div", "cx-chips2");
+      if (e.type) chips.appendChild(chip(S.type, e.type));
+      if (e.allowed && e.allowed.length) chips.appendChild(chip(S.allowed, [].concat(e.allowed).join(" | ")));
+      // a secret never shows a default or any value
+      if (!e.secret) chips.appendChild(chip(S.def, e.default == null || e.default === "" ? S.noEnvDefault : String(e.default)));
+      row.appendChild(chips);
+      if (m.whenUnset) row.appendChild(el("p", "cx-ewhen" + (m.whenUnsetFb ? " is-fb" : ""), S.whenUnset + ": " + m.whenUnset));
+      if (m.cmds.length) {
+        var w = el("div", "cx-ecmds");
+        w.appendChild(el("span", "cx-chip2-k", S.readBy));
+        m.cmds.forEach(function (id) {
+          var b = el("button", "cx-ecmd k-command", id.replace(".", " ")); b.type = "button"; b.dataset.cmd = id;
+          b.addEventListener("click", function () { setTab("commands"); select("c:" + id, true); });
+          w.appendChild(b);
+        });
+        row.appendChild(w);
+      }
+      return row;
+    }
+    function renderEnv() {
+      envPanel.textContent = "";
+      envPanel.appendChild(el("p", "cx-envnote", S.envNote));
+      ["user", "dev", "internal"].forEach(function (scope) {
+        var list = model.envs.filter(function (m) { return (m.e.scope || "user") === scope; });
+        if (!list.length) return;
+        var box = el("details", "cx-escope"); box.dataset.scope = scope;
+        if (scope === "user") box.open = true;
+        var sum = el("summary", null, S.scope[scope]);
+        sum.appendChild(el("span", "cx-escount", String(list.length)));
+        box.appendChild(sum);
+        list.forEach(function (m) { box.appendChild(envRow(m)); });
+        envPanel.appendChild(box);
+      });
+    }
+    function showEnv(name) {
+      setTab("env");
+      var row = envPanel.querySelector('[data-env="' + name + '"]');
+      if (!row) return;
+      var box = row.closest("details"); if (box) box.open = true;
+      row.scrollIntoView({ block: "center", behavior: motion() ? "smooth" : "auto" });
+      row.classList.remove("is-flash"); void row.offsetWidth; row.classList.add("is-flash");
+    }
+    tabC.addEventListener("click", function () { setTab("commands"); });
+    tabE.addEventListener("click", function () { setTab("env"); });
 
     /* ================= views ================= */
     var view = null;
@@ -794,6 +885,7 @@
       }).observe(host);
     }
 
+    renderEnv();
     openPath("root");
     wideNow = isWide();
     mountView();
@@ -805,6 +897,7 @@
       model: { counts: model.counts, nodeIds: Object.keys(nodes) },
       select: function (id, build) { select(id, build !== false); },
       state: function () { return JSON.parse(JSON.stringify({ group: state.group, command: state.command, opts: state.opts, sel: state.sel, line: lineText() })); },
+      tab: function () { return envTab; },
       visibleIds: function () { return visible().map(function (n) { return n.id; }); },
       mode: function () { return view.root.tagName.toLowerCase() === "svg" ? "graph" : "list"; }
     };
