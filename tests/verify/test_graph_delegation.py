@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Stage 02 delegation edges: quoted wording is no delegation, and which subordinate law is the target."""
 import json
 import subprocess

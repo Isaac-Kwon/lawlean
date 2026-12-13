@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """MP1 law map data: one lawmap.json (lawlean.lawmap/v1) from a graph run.
 
   python scripts/lawmap.py run --graph <graph run id or dir> [--analyses-run R] [--checks-run R] [--rules-run R] [--verify-run R]

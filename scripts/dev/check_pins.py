@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Check that every input corpus is checked out at its pinned commit (corpus.lock.json).
 
   python scripts/dev/check_pins.py                     # corpora under data/<name> of the workspace

@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Examples.PIPA_A15_Reading
 
 /-! False claim: a use within the range of the collection purpose (개인정보 보호법 제15조제1항) is by the text

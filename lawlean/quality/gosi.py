@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Link administrative rules (고시, 훈령, 예규 …) to the statute provisions they name as their legal basis
 (PLAN Q3.1).
 

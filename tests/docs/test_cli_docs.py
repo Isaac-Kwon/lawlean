@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """lawlean-cli docs (W8): staleness against `lawlean-cli schema --json`, coverage of every command and option in the
 reference and the explainer data, `mkdocs build --strict`, and a browser test of the explainer.
 

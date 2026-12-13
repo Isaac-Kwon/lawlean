@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Q1.1: date table of the pinned snapshot (frontmatter only) and date-based views.
 
   python scripts/q1_law_dates.py build                       # → out/runs/<id>/law_dates.jsonl + .duckdb

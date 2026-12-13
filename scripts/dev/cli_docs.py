@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Generate the lawlean-cli reference pages and the explainer data from `lawlean-cli schema --json`.
 
     python scripts/dev/cli_docs.py --write   # (re)write website/docs/assets/cli-schema.json and website/docs/docs/cli-reference/*

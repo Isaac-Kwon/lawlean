@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """N1.1: numbers in statutes and sym names as typed values (lawlean/lean/quantity.py) and their emission."""
 from fractions import Fraction
 

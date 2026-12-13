@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The command schema of lawlean-cli: one description that the CLI, the TUI, the GUI and the docs all read.
 
 Every behaviour of every script is a command ``lawlean-cli <group> <command>``. A ``Command`` lists its ``Option``s;

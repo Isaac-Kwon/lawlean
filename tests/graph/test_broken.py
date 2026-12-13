@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """broken_refs.csv columns and grades (G7.2)."""
 import csv
 import json

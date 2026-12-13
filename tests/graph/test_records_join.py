@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Rule-made records joined to graph edges by their place in the unit text."""
 from collections import Counter
 

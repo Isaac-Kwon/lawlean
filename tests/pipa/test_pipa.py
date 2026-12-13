@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Tests of the 개인정보 보호법 (L011357) formalization: pipa/src → scripts/pipa_build.py → lean/Lawlean/PIPA.
 
 1. Every `Source` literal in lean/Lawlean/PIPA/Source.lean matches the pinned corpus (whitespace collapsed).

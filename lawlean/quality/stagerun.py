@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """A lawlean.run/v1 run (docs/contracts/run.md) for the in-process quality tools of lane Q."""
 from __future__ import annotations
 

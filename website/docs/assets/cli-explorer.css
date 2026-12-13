@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* lawlean-cli explainer. Uses the site's own colour and type variables; four muted hues mark the kinds. */
 .cx {
   --k-root: var(--md-default-fg-color);

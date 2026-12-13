@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """LLM server benchmark: throughput and accuracy for each concurrency × thinking setting.
 Sends the same real prompts (pilot law articles) with each setting and reports total tok/s, requests/min,
 latency p50/p90, schema errors, language mixing, invented IDs, agreement with the rule-based graph, agreement

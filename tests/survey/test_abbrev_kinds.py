@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """PA4: one positive and one negative fixture per candidate kind, in the phrasing of Korean statutes."""
 from __future__ import annotations
 

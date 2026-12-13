@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Configuration and secrets.
 
 Precedence, lowest first: built-in defaults, user config, workspace ``lawlean.toml``, environment.

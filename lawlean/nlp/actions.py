@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Clause-final predicates of Korean statutes → (action, modality), and action families for shared Lean symbols.
 
 lemma():  "신고하여야 한다" → ("신고하다", "obligation"); "승인을 받아야 한다" → ("받다", obligation) with

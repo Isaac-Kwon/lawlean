@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Q2.1: grounding over a whole sym run, ranked candidates, and where the ungrounded words come from."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Include repository files (contracts, pipeline manual) in a page, so the docs never hold a copy.
 
 A line `{{ include: docs/contracts/run.md }}` is replaced by that file. Markdown loses its first heading (the

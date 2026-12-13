@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The job queue, out/jobs.sqlite. All access goes through one locked connection."""
 from __future__ import annotations
 

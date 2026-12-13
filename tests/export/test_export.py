@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Exporter tests on a tiny hand-made input (no corpus needed)."""
 from __future__ import annotations
 

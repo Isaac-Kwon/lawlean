@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Automatic must-fail generation: mutate a sym document and check that Lean rejects the mutant.
 
 Operators: swap obligation/prohibition (a permission is turned into either), drop a proviso (`exempt`, `alt`,

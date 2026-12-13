@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Parser for the '참조조문' (cited provisions) and '참조판례' (cited precedents) sections of precedents, which use many inconsistent notations.
 
 [한국어]

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Build gold/ir.jsonl, gold/classify.jsonl and gold/refcheck.jsonl from the compact labels.
 
 The ir labels are kept in the same compact format the model answers in (gold/ir.compact.jsonl, one row per

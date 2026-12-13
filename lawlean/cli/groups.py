@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """``lawlean-cli <group> <command>``, built from the schema, plus ``schema``, ``choices`` and ``complete``.
 
 Nothing here is written per command: parsers, execution and value listing all read ``lawlean.cli.schema``.

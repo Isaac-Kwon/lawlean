@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Units of one parsed article, and the reference context of each unit."""
 from __future__ import annotations
 

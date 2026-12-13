@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Grounding check (PLAN Q1.4): every predicate and phrase of a sym answer must come from somewhere.
 
 A term used in subject / cond / act / tgt / obj (also exempt, alt) is grounded when it is found in

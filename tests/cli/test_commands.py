@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Execution of schema commands, long lists, providers on a fake workspace, completion and old script lines."""
 import json
 import subprocess

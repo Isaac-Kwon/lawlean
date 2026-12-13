@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Routable units of the three statute corpora: main-body articles and 부칙 articles (or whole 부칙 blocks
 that have no article headings). Parsing is lawlean.corpus.parse; document IDs follow scripts 01 / 01b."""
 from __future__ import annotations

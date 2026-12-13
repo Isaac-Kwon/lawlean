@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Write the export tree (export.md) from the input runs."""
 from __future__ import annotations
 

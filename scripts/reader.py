@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Reader uses of the statute graph (lane RE): what depends on an article, and what to read with it.
 
   python scripts/reader.py impact --graph <graph run> [--analyses <analyses run>] [--max-depth 3] [--cap 300]

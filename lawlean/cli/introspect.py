@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Read the argparse definition of a script or module without running it.
 
 ``python -m lawlean.cli.introspect <script.py|module:name> ...`` prints one JSON document with the parser of each

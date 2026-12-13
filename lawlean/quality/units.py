@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Read units.jsonl of a stage-01 run."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """``python -m lawlean.cli`` is the same as ``lawlean-cli``."""
 import sys
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Tool stages: every script or module that is not a pipeline stage, made runnable like one.
 
 Each entry of ``TOOLS`` becomes a ``Stage`` (kind ``tool``), so the command runs inline (``lawlean-cli run``), as a

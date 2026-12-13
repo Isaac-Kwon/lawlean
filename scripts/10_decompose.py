@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Split multi-predicate sentences into one clause per predicate and slot each clause (lawlean/nlp/decompose.py).
 
   python3 scripts/10_decompose.py --out out                       # all statutes

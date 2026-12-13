@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Lean export for scripts/17_check.py: per-law fact modules (Lawlean.Check.Facts) and per-group certificates.
 
 facts/<LAW>.lean   `def facts : Facts := …` + `#eval expect facts [(code, n) …]` — the build fails if Lean's

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Shared plumbing of the reader stages: progress screen, input records with sha256, run manifests."""
 from __future__ import annotations
 

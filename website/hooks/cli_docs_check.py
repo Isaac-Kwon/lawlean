@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """lawlean-cli docs: fail the build when the committed reference is stale, and place the explainer.
 
 on_pre_build runs scripts/dev/cli_docs.py --check (schema JSON and reference pages against `lawlean-cli schema --json`).

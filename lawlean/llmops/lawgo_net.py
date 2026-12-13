@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The inter-law network as law.go.kr alone gives it, and its comparison with the 02 graph (PLAN B3.3).
 
 build() reads nothing but the response cache of lawgo.py. reconcile() is the only step that reads our graph.

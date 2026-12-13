@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # All checks: pytest, lake build, Lean validation suite. Works from the main checkout and from a worktree.
 # Python: $LAWLEAN_PYTHON, else .venv of this checkout, else .venv of the main checkout.
 set -euo pipefail

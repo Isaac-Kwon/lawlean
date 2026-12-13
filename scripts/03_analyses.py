@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Stage 3: rule-based analyses on the graph (no LLM). Output: out/analysis/
   broken_refs, delegation_gaps, unanchored_subordinate, sanction_map, unsanctioned_duties, term_conflicts,
   hub_laws, open_texture, pilot_candidates, pending_changes (.csv) and summary.md. See INSTRUCTIONS §6.

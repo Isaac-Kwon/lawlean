@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Frequent terms in the statutes and their clusters (before the sym vocabulary is built).
 
 Korean particles: a trailing 조사 is stripped only when the corpus shows the remaining stem taking several

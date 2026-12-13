@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Reference extraction, citation spans, overrides and skeleton equality (code review findings)."""
 import csv
 import importlib.util

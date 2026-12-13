@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Legal
 
 /-! 위임 범위: a lower norm that applies outside the delegated scope exceeds it; an empty scope is exceeded at once. -/

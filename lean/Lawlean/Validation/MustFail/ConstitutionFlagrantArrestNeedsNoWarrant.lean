@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Constitution.Rights
 
 /-! False claim: an arrest in the act needs no warrant at all (neither before nor requested afterwards). -/

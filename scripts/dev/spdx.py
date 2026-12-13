@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Add or verify the one-line SPDX licence header in every tracked source file.
 
   python scripts/dev/spdx.py --check          # list files without the header; exit 1 if any

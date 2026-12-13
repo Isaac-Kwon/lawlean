@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Expand the compact ir output (short keys, slots, unit-only conditions) into the full IR format that the
 lean task, the viewer and the metrics read. Keeps downstream code unchanged.
 

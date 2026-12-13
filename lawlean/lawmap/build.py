@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Pure functions of the lawmap stage: domains, parents, folding, edge aggregation, in-degree bins, findings.
 
 Everything here takes plain data (law dicts, edge dicts) and returns plain data, so it is tested without a run.

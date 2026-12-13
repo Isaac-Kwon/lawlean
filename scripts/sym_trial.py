@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 # WIP (2026-12-10): rule-derived skeleton (delegation/sanction/deeming routing) not wired yet; see scripts/08_term_clusters.py first.
 """Can a local model write the symbolic IR (sym/SPEC.md)? Trial on a few articles, with parser feedback.
 

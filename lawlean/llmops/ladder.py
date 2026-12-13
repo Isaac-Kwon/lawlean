@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Ladder runner (PLAN B2.3): nemotron small sample → Claude Haiku sync sample → Haiku Message Batch.
 
   python -m lawlean.llmops.ladder --out PIPELINE_OUT --dry-run          # request dumps only, no network, no key

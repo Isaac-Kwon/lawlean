@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Comparing two graph runs: edges matched by place, classes of change."""
 import json
 

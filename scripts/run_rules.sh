@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # 규칙 기반 전 단계 (LLM 불필요) 를 한 번에. 사용: scripts/run_rules.sh DATA_DIR OUT_DIR
 # DATA_DIR 에 다음이 있어야 한다:
 #   legalize-kr/        (git clone --depth 1 https://github.com/legalize-kr/legalize-kr)

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The example in prompts/task_sym.md is well-formed and cannot pass as an answer about a real article."""
 import copy
 import importlib.util

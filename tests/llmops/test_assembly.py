@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Candidate-constrained assembly: choices, scope rule, pool merge, and a mocked 13_sym_run batch round."""
 import copy
 import importlib.util

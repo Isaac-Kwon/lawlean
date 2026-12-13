@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Analysis dataset release: Parquet tables (and CSV for the small ones) from the DuckDB catalog.
 
     python -m lawlean.export.release --db out/index/lawlean.duckdb --data-repo ../lawlean-data --to out/releases/r0

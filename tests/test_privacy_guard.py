@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Privacy guard: tracked files must not carry machine names or personal data.
 
 Checked in every git-tracked text file (and in file names): absolute user or mount paths, email addresses,

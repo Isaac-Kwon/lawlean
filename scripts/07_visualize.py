@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Stage 7: visualization as standalone HTML files.
   ego        network around one article or law (refs, delegation, lower rules, ordinances, precedents)
   laws       law-level citation network (top N most cited)

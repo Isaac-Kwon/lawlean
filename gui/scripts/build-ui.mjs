@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Builds the viewer for the desktop (LAWLEAN_TARGET=gui) and copies it to renderer/.
 import { execSync } from "node:child_process";
 import { cpSync, rmSync } from "node:fs";

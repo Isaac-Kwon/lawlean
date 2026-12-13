@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """law.go.kr Open API: collect the links the ministry publishes (PLAN B3.2, B3.3).
 
   python -m lawlean.llmops.lawgo collect   --units PIPELINE_OUT [--gap 1] [--daily-limit N] [--dry-run]

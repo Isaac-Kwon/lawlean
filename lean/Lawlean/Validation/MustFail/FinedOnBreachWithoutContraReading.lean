@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Examples.ContraReading
 
 /-! False without the contrary reading: "breach → fine" does not make a breach necessary for the fine. -/
