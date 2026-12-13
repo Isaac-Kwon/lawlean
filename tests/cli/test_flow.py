@@ -131,3 +131,13 @@ def test_expected_plans_fixture_is_current(fl):
     path = Path(__file__).resolve().parents[1] / "docs" / "fixtures" / "flow_expected_plans.json"
     assert json.loads(path.read_text(encoding="utf-8")) == json.loads(json.dumps(cflow.expected_plans(fl)))
     assert [p["goal"] for p in cflow.expected_plans(fl)["plans"]] == cflow.EXPECTED_GOALS
+
+
+def test_every_artifact_and_command_has_an_english_and_korean_description(monkeypatch):
+    fl = cflow.build_flow()
+    assert fl["gaps"]["undescribed"] == []
+    assert all(a["desc"] and a["desc_ko"] for a in fl["artifacts"].values())
+    assert set(fl["artifacts"]) <= set(stages.ARTIFACT_DOC)
+    # a missing description is reported as a gap, which `scripts/dev/cli_docs.py --check` turns into a failure
+    monkeypatch.setitem(stages.ARTIFACT_DOC, "edges", ("", "한글만 없음"))
+    assert "artifact edges" in cflow.build_flow()["gaps"]["undescribed"]

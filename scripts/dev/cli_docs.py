@@ -379,7 +379,7 @@ def generate(doc: dict, flow: dict | None = None) -> dict[Path, str]:
 def stale(doc: dict | None = None) -> list[str]:
     """Paths (relative to the repository) whose committed content differs from what the schema generates now."""
     doc = doc or current_schema()
-    bad = []
+    bad = [f"no description (en and ko): {x}" for x in current_flow(doc)["gaps"]["undescribed"]]
     for path, text in generate(doc).items():
         if not path.exists():
             bad.append(f"{path.relative_to(ROOT).as_posix()} (missing)")
@@ -414,6 +414,11 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     doc = current_schema()
     if args.write:
+        missing = current_flow(doc)["gaps"]["undescribed"]
+        if missing:
+            print("no description (en and ko), add it to ARTIFACT_DOC in lawlean/platform/stages.py or the schema summary: "
+                  + ", ".join(missing), file=sys.stderr)
+            return 1
         paths = write(doc)
         print(f"wrote {len(paths)} files: {len(doc['commands'])} commands, "
               f"{sum(len(c['options']) for c in doc['commands'])} options")

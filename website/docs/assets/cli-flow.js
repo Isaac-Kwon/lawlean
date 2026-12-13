@@ -11,7 +11,7 @@
     en: {
       loading: "Loading the command flow", failed: "The command flow could not be loaded.",
       pick: "Command", search: "Search a command", searchHint: "Type a name, then press Enter", groups: "By group",
-      view: "View", focus: "Around a command", full: "Full pipeline", goalView: "Plan a goal",
+      view: "View", focus: "Around a command", full: "Full pipeline", goalView: "Plan a goal", zoom: "Zoom", zoomIn: "Zoom in", zoomOut: "Zoom out", fit: "Fit", fitHint: "Fit: the smallest size at which the text stays readable",
       goal: "Goal", goalCommands: "Commands", goalArtifacts: "Artifacts (outputs)",
       planTitle: "Plan", planLead: "Run these in order. Each step names what it passes on.", planCount: "{n} steps to reach {g}",
       step: "Step", provides: "passes on", toStep: "to", dependsOn: "needs", choice: "Choose how {a} is made", choiceFor: "for {c}",
@@ -42,7 +42,7 @@
     ko: {
       loading: "명령 흐름을 불러오는 중", failed: "명령 흐름을 불러오지 못했습니다.",
       pick: "명령", search: "명령 검색", searchHint: "이름을 입력하고 Enter를 누르세요", groups: "그룹별",
-      view: "보기", focus: "명령 중심", full: "전체 파이프라인", goalView: "목표 계획",
+      view: "보기", focus: "명령 중심", full: "전체 파이프라인", goalView: "목표 계획", zoom: "확대와 축소", zoomIn: "확대", zoomOut: "축소", fit: "맞춤", fitHint: "맞춤: 글자를 읽을 수 있는 가장 작은 크기",
       goal: "목표", goalCommands: "명령", goalArtifacts: "산출물 (출력)",
       planTitle: "계획", planLead: "아래 순서대로 실행합니다. 각 단계는 다음으로 넘기는 산출물을 보여 줍니다.", planCount: "{g}까지 {n}단계",
       step: "단계", provides: "넘기는 산출물", toStep: "받는 단계", dependsOn: "먼저 필요", choice: "{a}를 만드는 방법 고르기", choiceFor: "대상 {c}",
@@ -110,11 +110,33 @@
     });
     var NW = 0;
     order.forEach(function (id) { NW = Math.max(NW, nodes[id].name.length); });
-    NW = Math.min(250, Math.round(NW * 7.4 + 34));
+    NW = Math.max(280, Math.round(NW * 7.4 + 34));
+    function sumOf(id) { var n = nodes[id]; return (lang === "ko" && n.summary_ko) || n.summary || ""; }
+    function descOf(a) { var d = data.artifacts[a]; return d ? ((lang === "ko" && d.desc_ko) || d.desc || "") : ""; }
+    function plain(t) { return String(t).replace(/`/g, ""); }
+    // wrap a description into at most `max` lines of the node width; the rest is cut with an ellipsis (full text: tooltip and panel)
+    function cw(ch) { return ch.charCodeAt(0) > 0x2E7F ? 11.6 : 6.3; }
+    function wrapText(text, width, max) {
+      var lines = [], cur = "", w = 0, word = "", ww = 0;
+      function flush() { if (word) { if (cur && w + ww > width) { lines.push(cur.replace(/\s+$/, "")); cur = ""; w = 0; } cur += word; w += ww; word = ""; ww = 0; } }
+      var t = plain(text);
+      for (var i = 0; i < t.length; i++) {
+        var ch = t.charAt(i), c = cw(ch);
+        if (ch === " ") { flush(); cur += " "; w += c; }
+        else if (c > 10) { flush(); if (w + c > width) { lines.push(cur.replace(/\s+$/, "")); cur = ""; w = 0; } cur += ch; w += c; }
+        else { word += ch; ww += c; }
+      }
+      flush(); if (cur) lines.push(cur.replace(/\s+$/, ""));
+      if (lines.length > max) { lines = lines.slice(0, max); lines[max - 1] = lines[max - 1].replace(/.{0,2}$/, "") + "\u2026"; }
+      return lines;
+    }
+    var wrapCache = {};
+    function descLines(id) { return wrapCache[id] || (wrapCache[id] = wrapText(sumOf(id), NW - 28, 3)); }
+    function nodeH(id) { return 52 + descLines(id).length * 14; }
     var tools = {}; // tools that take part in a link
     order.forEach(function (id) { if (nodes[id].kind === "tool" && (out[id].length || inn[id].length)) tools[id] = 1; });
 
-    var state = { sel: null, before: 1, after: 1, view: "focus", tools: false, goal: null, choices: {}, expanded: {} };
+    var state = { sel: null, before: 1, after: 1, view: "focus", tools: false, goal: null, choices: {}, expanded: {}, zoom: 1 };
     var goalPlan = null, goalEdges = {};
     var layout = null;
 
@@ -134,7 +156,7 @@
     var pickSel = el("select", "cf-select");
     groups.forEach(function (g) {
       var og = el("optgroup"); og.label = g;
-      order.forEach(function (id) { if (nodes[id].group === g) { var o = el("option", null, nodes[id].name); o.value = id; og.appendChild(o); } });
+      order.forEach(function (id) { if (nodes[id].group === g) { var o = el("option", null, nodes[id].name + (sumOf(id) ? " \u2014 " + plain(sumOf(id)) : "")); o.value = id; og.appendChild(o); } });
       pickSel.appendChild(og);
     });
     var selBefore = el("select", "cf-select cf-num"), selAfter = el("select", "cf-select cf-num");
@@ -149,9 +171,9 @@
     views.appendChild(bFocus); views.appendChild(bFull); views.appendChild(bGoal);
     var goalSel = el("select", "cf-select cf-goalsel");
     var ogc = el("optgroup"); ogc.label = S.goalCommands;
-    order.forEach(function (id) { if (nodes[id].kind === "stage" || nodes[id].kind === "tool") { var o = el("option", null, id); o.value = "command:" + id; ogc.appendChild(o); } });
+    order.forEach(function (id) { if (nodes[id].kind === "stage" || nodes[id].kind === "tool") { var o = el("option", null, id + (sumOf(id) ? " \u2014 " + plain(sumOf(id)) : "")); o.value = "command:" + id; ogc.appendChild(o); } });
     var oga = el("optgroup"); oga.label = S.goalArtifacts;
-    Object.keys(data.artifacts).forEach(function (a) { if (a !== "tool_output") { var o = el("option", null, a); o.value = "artifact:" + a; oga.appendChild(o); } });
+    Object.keys(data.artifacts).forEach(function (a) { if (a !== "tool_output") { var o = el("option", null, a + (descOf(a) ? " \u2014 " + descOf(a) : "")); o.value = "artifact:" + a; oga.appendChild(o); } });
     goalSel.appendChild(ogc); goalSel.appendChild(oga);
     var toolsBox = el("input"); toolsBox.type = "checkbox"; toolsBox.id = "cf-tools";
     var toolsLab = el("label", "cf-check"); toolsLab.htmlFor = "cf-tools"; toolsLab.appendChild(toolsBox); toolsLab.appendChild(document.createTextNode(" " + S.tools));
@@ -169,6 +191,11 @@
     [["stage", S.legend], ["tool", S.legendTool], ["native", S.legendNative]].forEach(function (k) {
       var s = el("span", "cf-lg k-" + k[0]); s.appendChild(el("i")); s.appendChild(document.createTextNode(k[1])); legend.appendChild(s);
     });
+    var zoomBox = el("span", "cf-zoom"); zoomBox.setAttribute("role", "group"); zoomBox.setAttribute("aria-label", S.zoom);
+    var zoomOut = el("button", "cf-zbtn", "\u2212"), zoomIn = el("button", "cf-zbtn", "+"), zoomFit = el("button", "cf-zbtn cf-zfit", S.fit);
+    zoomOut.type = zoomIn.type = zoomFit.type = "button";
+    zoomOut.setAttribute("aria-label", S.zoomOut); zoomIn.setAttribute("aria-label", S.zoomIn); zoomFit.setAttribute("aria-label", S.fitHint); zoomFit.title = S.fitHint;
+    zoomBox.appendChild(zoomOut); zoomBox.appendChild(zoomIn); zoomBox.appendChild(zoomFit); legend.appendChild(zoomBox);
     var note = el("span", "cf-note"); legend.appendChild(note);
     host.appendChild(legend);
 
@@ -203,6 +230,7 @@
       return t;
     }
     function allOptional(e) { return e.artifacts.every(function (a) { return !a.required; }); }
+    function artifactTip(e) { return e.artifacts.map(function (a) { var n = a.artifact || a.option, d = a.artifact ? descOf(a.artifact) : ""; return d ? n + ": " + d : n; }).join("\n"); }
     function artifactList(e) { return e.artifacts.map(function (a) { return (a.artifact || a.option) + (a.required ? "" : " (" + S.optional + ")"); }).join(", "); }
 
     function computeFocus() {
@@ -356,10 +384,49 @@
             groups[gid] = g; m.forEach(function (x) { byItem[x] = gid; }); out_.push(g);
           });
         } else list.forEach(function (id) { out_.push({ kind: "node", id: id }); });
-        out_.forEach(function (it) { if (it.kind === "node") { it.w = NW; it.h = NH; } });
+        out_.forEach(function (it) { if (it.kind === "node") { it.w = NW; it.h = nodeH(it.id); } });
         items[c] = out_;
       });
       return { items: items, byItem: byItem, groups: groups };
+    }
+
+    // Text is never drawn smaller than it is written (scale >= 1): a graph that does not fit is panned and zoomed, not shrunk.
+    var PILL_H = 22;
+    function pillText(e) { return chipText(e); }
+    function pillWidth(text) { return Math.round(text.length * 6.7 + 18); }
+    function pathOf(pts, r) {
+      var d = "M" + pts[0].x + " " + pts[0].y;
+      for (var i = 1; i < pts.length - 1; i++) {
+        var p = pts[i - 1], c = pts[i], n = pts[i + 1];
+        var l1 = Math.hypot(c.x - p.x, c.y - p.y), l2 = Math.hypot(n.x - c.x, n.y - c.y), k = Math.min(r, l1 / 2, l2 / 2);
+        if (!k) continue;
+        var a1 = { x: c.x + (p.x - c.x) * k / l1, y: c.y + (p.y - c.y) * k / l1 }, a2 = { x: c.x + (n.x - c.x) * k / l2, y: c.y + (n.y - c.y) * k / l2 };
+        d += " L" + a1.x.toFixed(1) + " " + a1.y.toFixed(1) + " Q" + c.x.toFixed(1) + " " + c.y.toFixed(1) + " " + a2.x.toFixed(1) + " " + a2.y.toFixed(1);
+      }
+      var q = pts[pts.length - 1];
+      return d + " L" + q.x.toFixed(1) + " " + q.y.toFixed(1);
+    }
+    // leave a box through the middle of its outgoing side and enter the next through the middle of its incoming side,
+    // so a line never cuts across a neighbour that sits next to its own box
+    function anchored(l, pts) {
+      var A = layout.ipos[l.ia], B = layout.ipos[l.ib], d = layout.dir, q = pts.slice();
+      if (!A || !B || q.length < 2) return q;
+      if (d === "LR") { q[0] = { x: A.x + A.w, y: A.y + A.h / 2 }; q[q.length - 1] = { x: B.x, y: B.y + B.h / 2 }; }
+      else { q[0] = { x: A.x + A.w / 2, y: A.y + A.h }; q[q.length - 1] = { x: B.x + B.w / 2, y: B.y }; }
+      return q;
+    }
+    function dagreLayout(all, links, dir) {
+      var g = new dagre.graphlib.Graph({ multigraph: false });
+      g.setGraph({ rankdir: dir, nodesep: dir === "LR" ? 22 : 40, ranksep: dir === "LR" ? 70 : 54, edgesep: 14, marginx: PAD, marginy: PAD, acyclicer: "greedy" });
+      g.setDefaultEdgeLabel(function () { return {}; });
+      all.forEach(function (it) { g.setNode(it.id, { width: it.w, height: it.h }); });
+      links.forEach(function (l) {
+        var o = { labelpos: "c", labeloffset: 0 };
+        if (l.label) { o.width = pillWidth(l.label); o.height = PILL_H; }
+        g.setEdge(l.ia, l.ib, o);
+      });
+      dagre.layout(g);
+      return g;
     }
 
     function render(refocus) {
@@ -369,36 +436,48 @@
       var cols = Object.keys(L.byCol).map(Number).sort(function (a, b) { return a - b; });
       var I = itemsOf(L, cols);
       var availW = Math.max(240, scroll.clientWidth - 2);
-      var vert = state.view === "goal" && availW < 640;
-      var pos = {}, ipos = {}, W, H;
-      if (!vert) {
-        var colW = cols.map(function (c) { return Math.max.apply(null, I.items[c].map(function (it) { return it.w; })); });
-        var colH = cols.map(function (c) { return I.items[c].reduce(function (s, it) { return s + it.h + ROWGAP; }, -ROWGAP); });
-        H = Math.max.apply(null, colH) + 2 * PAD;
-        W = colW.reduce(function (s, w) { return s + w; }, 0) + (cols.length - 1) * GAPX + 2 * PAD;
-        var x = PAD;
-        cols.forEach(function (c, ci) {
-          var y = PAD + (H - 2 * PAD - colH[ci]) / 2;
-          I.items[c].forEach(function (it, ri) { it.x = x; it.y = y; it.ci = ci; it.c = c; y += it.h + ROWGAP; });
-          x += colW[ci] + GAPX;
+      var all = [], ipos = {}, pos = {};
+      cols.forEach(function (c) { I.items[c].forEach(function (it) { all.push(it); ipos[it.id] = it; }); });
+      // links between items; an item is a command or a folded group of commands
+      var selItem = I.byItem[state.sel] || state.sel, byKey = {}, links = [];
+      Object.keys(L.col).forEach(function (a) {
+        out[a].forEach(function (b) {
+          if (L.col[b] == null || a === b) return;
+          if (state.view === "focus" && L.col[b] !== L.col[a] + 1) return;   // only the links along the path from the chosen command
+          var ia = I.byItem[a] || a, ib = I.byItem[b] || b;
+          if (ia === ib || !ipos[ia] || !ipos[ib]) return;
+          if (state.view === "goal" && !goalEdges[a + ">" + b]) return;
+          var e = state.view === "goal" ? goalEdges[a + ">" + b] : edgeOf[a + ">" + b], k = ia + "|" + ib;
+          if (!byKey[k]) { byKey[k] = { ia: ia, ib: ib, e: { artifacts: [] } }; links.push(byKey[k]); }
+          e.artifacts.forEach(function (x) { if (!byKey[k].e.artifacts.some(function (y) { return y.artifact === x.artifact && y.option === x.option; })) byKey[k].e.artifacts.push(x); });
         });
-      } else {
-        var rowsW = cols.map(function (c) { return I.items[c].reduce(function (s, it) { return s + it.w + 24; }, -24); });
-        W = Math.max.apply(null, rowsW) + 2 * PAD; H = cols.length * NH + (cols.length - 1) * VGAP + 2 * PAD;
-        cols.forEach(function (c, ci) {
-          var x = PAD + (W - 2 * PAD - rowsW[ci]) / 2;
-          I.items[c].forEach(function (it) { it.x = x; it.y = PAD + ci * (NH + VGAP); it.ci = ci; it.c = c; x += it.w + 24; });
+      });
+      if (state.view === "full") {
+        // transitive reduction: a link that another path already implies is drawn only when it touches the selected command
+        var adj = {};
+        links.forEach(function (l) { (adj[l.ia] = adj[l.ia] || []).push(l.ib); });
+        links = links.filter(function (l) {
+          if (l.ia === selItem || l.ib === selItem) return true;
+          var seenR = {}, q = (adj[l.ia] || []).filter(function (x) { return x !== l.ib; });
+          while (q.length) { var x = q.pop(); if (x === l.ib) return false; if (seenR[x]) continue; seenR[x] = 1; (adj[x] || []).forEach(function (y) { q.push(y); }); }
+          return true;
         });
       }
-      var all = [];
-      cols.forEach(function (c) { I.items[c].forEach(function (it) { all.push(it); ipos[it.kind === "group" ? it.id : it.id] = it; }); });
-      all.forEach(function (it) {
-        if (it.kind === "node") pos[it.id] = { x: it.x, y: it.y, c: it.c, ci: it.ci, w: it.w, h: it.h };
-        else if (it.open) it.members.forEach(function (m, i) { pos[m] = { x: it.x + 6, y: it.y + 30 + i * ROWH, c: it.c, ci: it.ci, w: it.w - 12, h: ROWH, row: true }; });
+      links.forEach(function (l) {
+        l.on = state.view === "goal" || l.ia === selItem || l.ib === selItem;
+        l.label = l.on ? pillText(l.e) : "";     // only the edges of the selected command (or of the plan) are labelled
       });
-      layout = { pos: pos, cols: cols, L: L, ipos: ipos, vert: vert };
-      var scale = Math.min(1, Math.max(MINSCALE, availW / W));
-      var svg = sv("svg", { width: Math.round(W * scale), height: Math.round(H * scale), viewBox: "0 0 " + W + " " + H, role: "group", "aria-label": S.diagram }, "cf-svg");
+      var dir = "LR", g = dagreLayout(all, links, dir);
+      if (state.view === "goal" && g.graph().width > availW) { var g2 = dagreLayout(all, links, "TB"); if (g2.graph().width < g.graph().width) { g = g2; dir = "TB"; } }
+      var W = Math.ceil(g.graph().width), H = Math.ceil(g.graph().height);
+      all.forEach(function (it) { var n = g.node(it.id); it.x = n.x - it.w / 2; it.y = n.y - it.h / 2; });
+      all.forEach(function (it) {
+        if (it.kind === "node") pos[it.id] = { x: it.x, y: it.y, w: it.w, h: it.h };
+        else if (it.open) it.members.forEach(function (m, i) { pos[m] = { x: it.x + 6, y: it.y + 30 + i * ROWH, w: it.w - 12, h: ROWH, row: true }; });
+      });
+      layout = { pos: pos, ipos: ipos, dir: dir, L: L };
+      var z = state.zoom;
+      var svg = sv("svg", { width: Math.round(W * z), height: Math.round(H * z), viewBox: "0 0 " + W + " " + H, role: "group", "aria-label": S.diagram }, "cf-svg");
       var defs = sv("defs", {});
       ["", " is-on"].forEach(function (c) {
         var m = sv("marker", { id: "cf-arrow" + (c ? "-on" : ""), viewBox: "0 0 8 8", refX: 7, refY: 4, markerWidth: 8, markerHeight: 8, orient: "auto" });
@@ -407,46 +486,22 @@
       });
       svg.appendChild(defs);
       var gE = sv("g", {}), gC = sv("g", {}), gN = sv("g", {});
-      svg.appendChild(gE); svg.appendChild(gC); svg.appendChild(gN);
-      // links between items; an item is a command or a folded group of commands
-      var links = {}, korder = [];
-      Object.keys(L.col).forEach(function (a) {
-        out[a].forEach(function (b) {
-          if (L.col[b] == null || (!pos[a] && !I.byItem[a]) || (!pos[b] && !I.byItem[b])) return;
-          var ia = I.byItem[a] || a, ib = I.byItem[b] || b;
-          if (!ipos[ia] || !ipos[ib] || ia === ib || ipos[ib].ci <= ipos[ia].ci) return;
-          if (state.view === "goal" && !goalEdges[a + ">" + b]) return;
-          var e = state.view === "goal" ? goalEdges[a + ">" + b] : edgeOf[a + ">" + b], k = ia + "|" + ib;
-          if (!links[k]) { links[k] = { ia: ia, ib: ib, a: a, b: b, e: { artifacts: [] } }; korder.push(k); }
-          e.artifacts.forEach(function (x) { if (!links[k].e.artifacts.some(function (y) { return y.artifact === x.artifact && y.option === x.option; })) links[k].e.artifacts.push(x); });
-        });
-      });
-      var hot = [];
-      korder.forEach(function (k) {
-        var l = links[k], A = ipos[l.ia], B = ipos[l.ib], e = l.e;
-        var on = state.view === "goal" || l.ia === state.sel || l.ib === state.sel;
-        var x1, y1, x2, y2, d, cx, cy;
-        if (!vert) {
-          x1 = A.x + A.w; y1 = A.y + A.h / 2; x2 = B.x; y2 = B.y + B.h / 2; var c = (x2 - x1) / 2;
-          d = "M" + x1 + " " + y1 + " C" + (x1 + c) + " " + y1 + " " + (x2 - c) + " " + y2 + " " + x2 + " " + y2;
-        } else {
-          x1 = A.x + A.w / 2; y1 = A.y + A.h; x2 = B.x + B.w / 2; y2 = B.y; var cv = (y2 - y1) / 2;
-          d = "M" + x1 + " " + y1 + " C" + x1 + " " + (y1 + cv) + " " + x2 + " " + (y2 - cv) + " " + x2 + " " + y2;
-        }
-        cx = (x1 + x2) / 2; cy = (y1 + y2) / 2;
-        var p = sv("path", { d: d, "marker-end": "url(#cf-arrow" + (on ? "-on" : "") + ")", "data-from": l.ia, "data-to": l.ib },
-          "cf-edge" + (on ? " is-on" : "") + (allOptional(e) ? " is-opt" : ""));
+      svg.appendChild(gE); svg.appendChild(gN); svg.appendChild(gC);
+      links.slice().sort(function (a, b) { return (a.on ? 1 : 0) - (b.on ? 1 : 0); }).forEach(function (l) {
+        var ed = g.edge(l.ia, l.ib), e = l.e;
+        var p = sv("path", { d: pathOf(anchored(l, ed.points), 9), "marker-end": "url(#cf-arrow" + (l.on ? "-on" : "") + ")", "data-from": l.ia, "data-to": l.ib },
+          "cf-edge" + (l.on ? " is-on" : "") + (allOptional(e) ? " is-opt" : ""));
         p.appendChild(sv("title", {})).textContent = fmt(S.linkAria, { a: artifactList(e), f: l.ia, t: l.ib });
         gE.appendChild(p);
-        if (on || state.view === "focus" || state.view === "goal") hot.push({ a: l.ia, b: l.ib, e: e, x: cx, y: cy, on: on });
-      });
-      hot.forEach(function (h) {
-        var t = chipText(h.e), w = Math.round(t.length * 6.5 + 14);
-        var g = sv("g", { transform: "translate(" + (h.x - w / 2) + " " + (h.y - 10) + ")", "data-from": h.a, "data-to": h.b, "data-artifacts": h.e.artifacts.map(function (a) { return a.artifact || a.option; }).join(",") }, "cf-chip" + (h.on ? " is-on" : "") + (allOptional(h.e) ? " is-opt" : ""));
-        g.appendChild(sv("rect", { width: w, height: 20, rx: 10 }));
-        var tx = sv("text", { x: w / 2, y: 14, "text-anchor": "middle" }); tx.textContent = t; g.appendChild(tx);
-        g.appendChild(sv("title", {})).textContent = fmt(S.linkAria, { a: artifactList(h.e), f: h.a, t: h.b });
-        gC.appendChild(g);
+        if (l.label) {
+          var w = pillWidth(l.label);
+          var c = sv("g", { transform: "translate(" + (ed.x - w / 2).toFixed(1) + " " + (ed.y - PILL_H / 2).toFixed(1) + ")", "data-from": l.ia, "data-to": l.ib,
+            "data-artifacts": e.artifacts.map(function (a) { return a.artifact || a.option; }).join(",") }, "cf-chip is-on" + (allOptional(e) ? " is-opt" : ""));
+          c.appendChild(sv("rect", { width: w, height: PILL_H, rx: PILL_H / 2 }));
+          var tx = sv("text", { x: w / 2, y: 15, "text-anchor": "middle" }); tx.textContent = l.label; c.appendChild(tx);
+          c.appendChild(sv("title", {})).textContent = fmt(S.linkAria, { a: artifactList(e), f: l.ia, t: l.ib }) + "\n" + artifactTip(e);
+          gC.appendChild(c);
+        }
       });
       all.forEach(function (it) {
         if (it.kind === "group") {
@@ -463,42 +518,46 @@
       });
       function drawNode(parent, id, p, row) {
         var n = nodes[id], isSel = id === state.sel;
-        var g = sv("g", { transform: "translate(" + p.x + " " + p.y + ")", "data-id": id, role: "button", tabindex: isSel ? "0" : "-1",
+        var gg = sv("g", { transform: "translate(" + p.x + " " + p.y + ")", "data-id": id, role: "button", tabindex: isSel ? "0" : "-1",
           "aria-label": fmt(S.nodeAria, { id: id, k: S.kind[n.kind] || n.kind, i: n.inputs.length, o: n.outputs.length }), "aria-pressed": isSel ? "true" : "false" },
           "cf-node k-" + n.kind + (row ? " is-row" : "") + (isSel ? " is-sel" : "") + ((state.view === "full" && (inn[state.sel].indexOf(id) >= 0 || out[state.sel].indexOf(id) >= 0)) || state.view === "goal" ? " is-near" : ""));
-        g.appendChild(sv("rect", { width: p.w, height: p.h, rx: row ? 4 : 8 }, "cf-pill"));
-        g.appendChild(sv("rect", { x: 0, y: 0, width: 5, height: p.h, rx: 2 }, "cf-bar5"));
-        if (row) { var tr = sv("text", { x: 14, y: 15 }, "cf-lab"); tr.textContent = id; g.appendChild(tr); }
+        gg.appendChild(sv("rect", { width: p.w, height: p.h, rx: row ? 4 : 8 }, "cf-pill"));
+        gg.appendChild(sv("rect", { x: 0, y: 0, width: 5, height: p.h, rx: 2 }, "cf-bar5"));
+        if (row) { var tr = sv("text", { x: 14, y: 16 }, "cf-lab"); tr.textContent = id; gg.appendChild(tr); }
         else {
-          var t1 = sv("text", { x: 16, y: 19 }, "cf-lab"); t1.textContent = n.name; g.appendChild(t1);
-          var t2 = sv("text", { x: 16, y: 35 }, "cf-sub"); t2.textContent = n.group + " · " + (S.kind[n.kind] || n.kind); g.appendChild(t2);
+          var t1 = sv("text", { x: 16, y: 20 }, "cf-lab"); t1.textContent = n.name; gg.appendChild(t1);
+          var t2 = sv("text", { x: 16, y: 37 }, "cf-sub"); t2.textContent = n.group + " · " + (S.kind[n.kind] || n.kind); gg.appendChild(t2);
+          descLines(id).forEach(function (ln, k) { var td = sv("text", { x: 16, y: 55 + k * 14 }, "cf-sub cf-desc"); td.textContent = ln; gg.appendChild(td); });
         }
-        parent.appendChild(g);
+        gg.appendChild(sv("title", {})).textContent = id + (sumOf(id) ? " \u2014 " + plain(sumOf(id)) : "");
+        parent.appendChild(gg);
       }
       scroll.textContent = "";
       scroll.appendChild(svg);
-      scroll.style.height = Math.max(160, Math.min(Math.round(H * scale) + 4, 560)) + "px";
+      scroll.style.height = Math.max(120, Math.min(Math.round(H * z) + 4, state.view === "goal" ? 2400 : 640)) + "px";
       var before = 0, after = 0;
       Object.keys(L.col).forEach(function (i) { if (L.col[i] < 0) before++; else if (L.col[i] > 0) after++; });
       note.textContent = state.view === "goal" ? fmt(S.planCount, { n: goalPlan.steps.length, g: state.goal.id }) : state.view === "focus"
         ? fmt(S.counts, { c: state.sel, n: before, m: after })
         : fmt(S.fullNote, { n: Object.keys(L.col).length });
-      // keep the selected node in view inside its own box; the page never scrolls
+      zoomOut.disabled = z <= 1; zoomIn.disabled = z >= 2;
       var sp = ipos[state.sel] || pos[state.sel];
       scroll.scrollLeft = 0; scroll.scrollTop = 0;
       if (sp && state.view !== "goal") {
-        scroll.scrollLeft = Math.max(0, (sp.x + sp.w / 2) * scale - scroll.clientWidth / 2);
-        scroll.scrollTop = Math.max(0, (sp.y + sp.h / 2) * scale - scroll.clientHeight / 2);
+        scroll.scrollLeft = Math.max(0, (sp.x + sp.w / 2) * z - scroll.clientWidth / 2);
+        scroll.scrollTop = Math.max(0, (sp.y + sp.h / 2) * z - scroll.clientHeight / 2);
       }
       if (refocus) { var f = svg.querySelector("g.cf-node.is-sel"); if (f) f.focus({ preventScroll: true }); }
     }
 
     /* ---------- side panel ---------- */
     function link(text, href) { var a = el("a", null, text); a.href = href; return a; }
-    function nodeButton(id, extra) {
+    function nodeButton(id, extra, withSum) {
       var b = el("button", "cf-jump k-" + nodes[id].kind); b.type = "button"; b.dataset.jump = id;
       b.appendChild(el("span", "cf-jn", id));
       if (extra) b.appendChild(el("span", "cf-jx", extra));
+      if (withSum !== false && sumOf(id)) b.appendChild(rich(el("span", "cf-jd"), sumOf(id)));
+      b.title = id + (sumOf(id) ? " \u2014 " + plain(sumOf(id)) : "");
       b.addEventListener("click", function () { select(id, true); });
       return b;
     }
@@ -515,7 +574,10 @@
       var ul = el("ul", "cf-list");
       ids.forEach(function (o) {
         var e = edgeKey === "in" ? edgeOf[o + ">" + id] : edgeOf[id + ">" + o];
-        var li = el("li"); li.appendChild(nodeButton(o, artifactList(e))); ul.appendChild(li);
+        var li = el("li"); li.appendChild(nodeButton(o, artifactList(e)));
+        var ds = e.artifacts.filter(function (a) { return a.artifact && descOf(a.artifact); }).map(function (a) { return a.artifact + ": " + descOf(a.artifact); });
+        if (ds.length) li.appendChild(el("span", "cf-ad", ds.join(" \u00b7 ")));
+        ul.appendChild(li);
       });
       s.appendChild(ul); return s;
     }
@@ -556,7 +618,7 @@
         li.appendChild(top);
         if (s.resource_class === "llm") li.appendChild(el("p", "cf-warn", S.llmNote));
         if (s.depends_on.length) li.appendChild(el("p", "cf-pdeps", S.dependsOn + ": " + s.depends_on.join(", ")));
-        s.provides.forEach(function (p) { li.appendChild(el("p", "cf-pprov", S.provides + ": " + p.artifact + " \u2192 " + p.to.join(", "))); });
+        s.provides.forEach(function (p) { li.appendChild(el("p", "cf-pprov", S.provides + ": " + p.artifact + (descOf(p.artifact) ? " (" + descOf(p.artifact) + ")" : "") + " \u2192 " + p.to.join(", "))); });
         var pre = el("code", "cf-shell", s.shell); li.appendChild(pre);
         ol.appendChild(li);
       });
@@ -596,12 +658,14 @@
         var tbody = el("tbody");
         n.inputs.forEach(function (i) {
           var tr = el("tr");
-          var c1 = el("td"); c1.appendChild(code(i.artifact || (i.run_of_stage ? i.run_of_stage : "—"))); tr.appendChild(c1);
+          var c1 = el("td"); c1.appendChild(code(i.artifact || (i.run_of_stage ? i.run_of_stage : "—")));
+          if (i.artifact && descOf(i.artifact)) c1.appendChild(el("span", "cf-ad", descOf(i.artifact)));
+          tr.appendChild(c1);
           tr.appendChild(el("td", null, typeOf(i)));
           var c3 = el("td"); c3.appendChild(code(i.option)); tr.appendChild(c3);
           tr.appendChild(el("td", null, i.required ? S.yes : S.no));
           var c5 = el("td");
-          i.from.forEach(function (f) { if (f !== n.id) c5.appendChild(nodeButton(f)); });
+          i.from.forEach(function (f) { if (f !== n.id) c5.appendChild(nodeButton(f, null, false)); });
           if (i.self) c5.appendChild(el("span", "cf-self", S.selfNote));
           tr.appendChild(c5); tbody.appendChild(tr);
         });
@@ -618,6 +682,7 @@
         n.outputs.forEach(function (o) {
           var li = el("li"); li.appendChild(code(o.artifact));
           if (o.optional) li.appendChild(el("span", "cf-opt", S.optional));
+          if (descOf(o.artifact)) li.appendChild(el("span", "cf-ad", descOf(o.artifact)));
           li.appendChild(el("span", "cf-paths", o.paths.join("  ")));
           ul.appendChild(li);
         });
@@ -680,6 +745,10 @@
     selBefore.addEventListener("change", function () { state.before = +selBefore.value; render(false); });
     selAfter.addEventListener("change", function () { state.after = +selAfter.value; render(false); });
     bFocus.addEventListener("click", function () { setView("focus"); });
+    function setZoom(z) { state.zoom = Math.max(1, Math.min(2, z)); render(false); }
+    zoomIn.addEventListener("click", function () { setZoom(state.zoom + 0.25); });
+    zoomOut.addEventListener("click", function () { setZoom(state.zoom - 0.25); });
+    zoomFit.addEventListener("click", function () { setZoom(1); });
     bFull.addEventListener("click", function () { setView("full"); });
     bGoal.addEventListener("click", function () { setView("goal"); });
     goalSel.addEventListener("change", function () { var p = goalSel.value.split(":"); setGoal(p[0], p.slice(1).join(":")); });
@@ -743,6 +812,7 @@
       jobsText: function () { return jobsText(goalPlan); },
       setView: function (v) { setView(v); },
       setDepth: function (b, a) { state.before = b; state.after = a; sync(); render(false); },
+      setZoom: function (z) { setZoom(z); },
       setTools: function (v) { state.tools = !!v; sync(); render(false); },
       state: function () { return JSON.parse(JSON.stringify(state)); },
       visible: function () { return Object.keys(layout.pos); },

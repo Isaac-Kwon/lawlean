@@ -41,6 +41,7 @@ def _flow_mount(markdown, page):
     mount = (f'<div id="cli-flow" class="cli-flow" data-flow="{rel("assets/command-flow.json")}" data-lang="{lang}" '
              f'data-reference="{rel(("ko/" if lang == "ko" else "") + "docs/cli-reference")}" '
              f'data-explorer="{rel(("ko/" if lang == "ko" else "") + "docs/cli-reference/explorer")}"></div>\n'
+             f'<script src="{rel("assets/dagre.min.js")}" defer></script>\n'
              f'<script src="{rel("assets/cli-flow.js")}" defer></script>')
     return markdown.replace("{{ cli-flow }}", mount)
 

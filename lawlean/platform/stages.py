@@ -62,6 +62,64 @@ ART: dict[str, tuple[str, ...]] = {
     "tool_output": ("tool/",),
 }
 
+# artifact id -> (English, Korean) one-line description. Derived from the stage titles and file names above;
+# `cli_docs.py --check` fails when an artifact in the command flow has no entry here.
+_KIND = {"admrule": ("administrative-rule", "행정규칙"), "ordinance": ("ordinance", "자치법규"),
+         "precedent": ("precedent", "판례")}
+ARTIFACT_DOC: dict[str, tuple[str, str]] = {
+    "laws": ("Table of enumerated statutes (one row per law).", "열거한 법령 목록(법령 하나가 한 줄)."),
+    "units": ("Statute text split into units (articles, paragraphs, items).", "법령 본문을 조, 항, 호 단위로 나눈 표."),
+    "parsed_docs": ("Parsed statute documents, one file per law.", "법령별로 파싱한 문서(법령마다 파일 하나)."),
+    "enumerate_report": ("Summary of the enumeration step (counts and skipped items).", "열거 단계 요약(건수와 건너뛴 항목)."),
+    "aliases": ("Corpus-wide table of short law names and the laws they point to.", "법령 약칭과 대상 법령을 모은 말뭉치 전체 표."),
+    "edges": ("Reference edges between statute units (who cites what).", "법령 단위 사이의 인용 간선(누가 무엇을 인용하는지)."),
+    "terms": ("Defined terms found in statutes.", "법령에서 찾은 정의어 목록."),
+    "term_uses": ("Places where a defined term is used.", "정의어가 쓰인 위치 목록."),
+    "law_graph": ("Law-level graph: node and edge tables (CSV) and the law order.", "법령 단위 그래프(노드와 간선 CSV)와 법령 순서."),
+    "article_order": ("Article order within each law.", "법령별 조문 순서."),
+    "graph_report": ("Report of the graph build, with unresolved names.", "그래프 구축 보고서와 풀리지 않은 이름 목록."),
+    "ccourt": ("Constitutional Court decisions.", "헌법재판소 결정 목록."),
+    "analysis": ("Results of the rule-based analyses on the graph.", "그래프에 대한 규칙 기반 분석 결과."),
+    "predicates": ("Clause-final predicates and action families.", "절 끝 서술어와 행위 계열 분류."),
+    "decomp": ("Sentences split into clauses.", "문장을 절로 나눈 결과."),
+    "term_clusters": ("Frequent terms and their clusters.", "빈출 용어와 그 묶음."),
+    "term_types": ("Rule-based type of each term (table and summary).", "규칙으로 매긴 용어 유형(표와 요약)."),
+    "implicit_terms": ("Implicit cross-law term links and their report.", "법령 사이의 암묵적 용어 연결과 보고서."),
+    "base_links": ("Links from the corpus to the base vocabulary.", "말뭉치에서 기본 어휘로 가는 연결."),
+    "law_dates": ("Effective dates of laws.", "법령별 시행일."),
+    "clauses": ("Clauses table (one row per clause).", "절 표(절 하나가 한 줄)."),
+    "llm_answers": ("Per-article LLM answers (classify, ir, refcheck, lean, holding, conflict).", "조문별 LLM 답변(분류, IR, 인용 확인, Lean, 판시, 충돌)."),
+    "llm_usage": ("Per-call log of the symbolic IR run (tokens and cost).", "기호 IR 실행의 호출별 기록(토큰과 비용)."),
+    "sym_plan": ("Plan of articles to send to the symbolic IR run.", "기호 IR 실행에 보낼 조문 계획."),
+    "sym_answers": ("Raw symbolic IR answers from the LLM.", "LLM이 낸 기호 IR 원답변."),
+    "sym_axes": ("IR answers with direct object and subject matter filled in.", "직접 대상과 사항을 채운 IR 답변."),
+    "sym_merged": ("IR answers merged to one row per article.", "조문당 한 줄로 합친 IR 답변."),
+    "sym_lean": ("Lean files generated from the IR answers.", "IR 답변에서 만든 Lean 파일."),
+    "sym_report": ("Report of a symbolic IR run (or a comparison of runs).", "기호 IR 실행 보고서(또는 실행 비교)."),
+    "batch_state": ("State of a batch run (submitted batches and their status).", "배치 실행 상태(제출한 배치와 진행 상황)."),
+    "batch_results": ("Raw batch results downloaded from the provider.", "제공자에서 내려받은 배치 원결과."),
+    "batch_stats": ("Token and cost statistics of a batch run.", "배치 실행의 토큰과 비용 통계."),
+    "batch_mapping": ("Downloaded batch results mapped back to articles and rechecked.", "내려받은 배치 결과를 조문에 대응시켜 다시 확인한 결과."),
+    "catalog_report": ("Query catalog (statistics and text search) built from adopted runs.", "채택한 실행으로 만든 조회 카탈로그(통계와 본문 검색)."),
+    "lawgo_collect": ("Answers collected from the law.go.kr Open API.", "국가법령정보 Open API에서 모은 답변."),
+    "lawgo_collect_all": ("Answers collected for every law.go.kr Open API target except case law.", "판례를 뺀 국가법령정보 Open API 전체 대상의 답변."),
+    "lawgo_network": ("Inter-law network built from the collected law.go.kr answers.", "모은 국가법령정보 답변으로 만든 법령 간 네트워크."),
+    "lawgo_reconcile": ("Comparison of the law.go.kr network with the reference graph.", "국가법령정보 네트워크와 인용 그래프의 비교."),
+    "check_report": ("Defect check results from Python and Lean.", "Python과 Lean 결함 검사 결과."),
+    "coverage_report": ("Source-to-IR coverage gate results (omissions and anchors).", "원문에서 IR로의 누락 검사 결과(누락과 앵커)."),
+    "rule_checks": ("Rule-check findings that need no IR (citation wording, sanction to deleted article, deeming).", "IR 없이 하는 규칙 검사 결과(인용 문구, 삭제 조문 제재, 간주 규정)."),
+    "closure": ("Concept closure of a term, article, actor or act.", "용어, 조문, 주체, 행위의 개념 폐포."),
+    "lawmap": ("Law map data (domains, folding, aggregated cross-law edges, finding counts).", "법령 지도 데이터(영역, 접기, 합친 법령 간 간선, 발견 건수)."),
+    "view": ("View data for the law map.", "법령 지도 보기용 데이터."),
+    "tool_output": ("Generic output of a tool command (files under tool/).", "도구 명령의 일반 출력(tool/ 아래 파일)."),
+}
+for _k, (_en, _ko) in _KIND.items():
+    ARTIFACT_DOC[f"docs_{_k}"] = (f"Enumerated {_en} documents.", f"열거한 {_ko} 문서.")
+    ARTIFACT_DOC[f"units_{_k}"] = (f"{_en.capitalize()} text split into units.", f"{_ko} 본문을 단위로 나눈 표.")
+    ARTIFACT_DOC[f"edges_{_k}"] = (f"Reference edges of {_en} documents.", f"{_ko} 문서의 인용 간선.")
+    ARTIFACT_DOC[f"terms_{_k}"] = (f"Defined terms found in {_en} documents.", f"{_ko} 문서에서 찾은 정의어.")
+    ARTIFACT_DOC[f"term_uses_{_k}"] = (f"Places where terms are used in {_en} documents.", f"{_ko} 문서에서 용어가 쓰인 위치.")
+
 
 @dataclass(frozen=True)
 class In:
