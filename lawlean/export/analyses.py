@@ -206,7 +206,7 @@ HTML_TAG = re.compile(r"</?(?:img|a|br|table|tr|td|span|div|p|font)\b[^>]*(?:>|$
 
 
 def strip_markup(obj):
-    """Cuts opening, closing and self-closing tags out of strings (a truncated `<img src="http://www` of the source text is not a label)."""
+    """Cuts opening, closing and self-closing tags out of strings (a truncated image tag in the source text is not a label)."""
     if isinstance(obj, str):
         return HTML_TAG.sub("", obj).rstrip() if "<" in obj else obj
     if isinstance(obj, dict):

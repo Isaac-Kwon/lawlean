@@ -1,6 +1,6 @@
 # lawlean app (web viewer and shared data layer) — agent guide
 
-Web viewer for lawlean results (`web/`) and the data layer it shares with the desktop app (`data/`). The viewer is built by the lawlean Actions workflow and deployed to the lawlean-viewer GitHub Pages. The desktop app is the separate repo lawlean-desktop (sibling checkout); it imports `data/` and the shared views by relative path, so changes to `data/src` or to `web/src/lib` and `web/src/views` must keep it building.
+Web viewer for lawlean results (`web/`) and the data layer it shares with the desktop app (`data/`). The public site is not deployed from here: the lawlean-viewer repository checks out a pinned lawlean commit (`.github/lawlean.ref` there), runs the checks and tests of `data/` and `web/`, builds `web/` with `BASE_PATH=/lawlean-viewer/` and deploys it with GitHub Pages. lawlean holds no token for that repository; to publish a change, bump the pin there. The build workflow here still builds and tests the viewer and keeps it as an artifact. The desktop app is the separate repo lawlean-desktop (sibling checkout); it imports `data/` and the shared views by relative path, so changes to `data/src` or to `web/src/lib` and `web/src/views` must keep it building.
 
 ## Purpose
 1. Let a person understand the structure of each statute (편/장/절/조/항/호/목, citations, delegations).

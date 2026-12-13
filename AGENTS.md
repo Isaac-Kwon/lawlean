@@ -12,7 +12,7 @@ Method reference: `INSTRUCTIONS.md` (being split into `docs/`). Sym IR spec: `sy
 | `prompts/` | Korean prompts (the model reads Korean statutes) + JSON schemas |
 | `gold/` | human-labelled answers for evaluation |
 | `vocab/` | base vocabulary lists |
-| `app/` | npm workspace: `data/` (`@lawlean/data`, the data layer shared with the desktop app: DataSource contract, StaticSource, DaemonSource, query logic, mock daemon, export fixtures) and `web/` (`@lawlean/web`, the web viewer; deployed to the lawlean-viewer Pages by the build workflow). History of the former lawlean-viewer repository. Read `app/AGENTS.md` |
+| `app/` | npm workspace: `data/` (`@lawlean/data`, the data layer shared with the desktop app: DataSource contract, StaticSource, DaemonSource, query logic, mock daemon, export fixtures) and `web/` (`@lawlean/web`, the web viewer; the public site is built from a pinned commit of this repository by the lawlean-viewer repository, which holds `.github/lawlean.ref` and its own Pages workflow). History of the former lawlean-viewer repository. Read `app/AGENTS.md` |
 | `ml/` | lawlean-ml (dedicated models, triage gate, evaluation): own package and install step (`pip install -e ml`), imports `lawlean` directly; found by `lawlean-cli ml` through `lawlean/platform/mlpath.py`. History of the former lawlean-ml repository. Read `ml/AGENTS.md` |
 | `viewer/review/` | standalone page for human review of the gold labels (the rest of the old viewer is replaced by `app/` and the sibling repo `lawlean-desktop`, the desktop app) |
 | `website/` | mkdocs site (to be reduced to framework docs; landing moves to lawlean-website) |

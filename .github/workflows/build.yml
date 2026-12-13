@@ -6,8 +6,6 @@ name: build
 # to one GitHub Release.
 #
 # Secrets (set by the owner, names only):
-#   VIEWER_DEPLOY_TOKEN       fine-grained token with contents:write on the lawlean-viewer repository; used only by the
-#                             deploy-viewer job on a push to main.
 #   DESKTOP_CHECKOUT_TOKEN    optional; token with contents:read on lawlean-desktop, needed only while that repository is
 #                             private.
 #
@@ -134,6 +132,7 @@ jobs:
         run: |
           mkdir -p ../../artifacts
           (cd web/dist && zip -qr ../../../../artifacts/lawlean-web-viewer.zip .)
+      # Kept as an artifact only. The public site is built by the lawlean-viewer repository from a pinned commit of this one.
       - name: Build for the lawlean-viewer Pages path
         run: BASE_PATH=/lawlean-viewer/ npm run build
       - name: Pack the Pages build
@@ -355,47 +354,3 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-
-  # Publishes the web viewer to the lawlean-viewer repository's Pages (branch gh-pages), so that its URL does not change.
-  # Needs the secret VIEWER_DEPLOY_TOKEN and the Pages source of lawlean-viewer set to "Deploy from a branch: gh-pages".
-  deploy-viewer:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [web, python]
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: web-viewer
-          path: pages
-      - name: Check that the token is configured
-        id: token
-        env:
-          TOKEN: ${{ secrets.VIEWER_DEPLOY_TOKEN }}
-        run: |
-          if [ -z "$TOKEN" ]; then
-            echo "have=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::secret VIEWER_DEPLOY_TOKEN is not set; the web viewer was not deployed"
-          else
-            echo "have=true" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Publish to lawlean-viewer (gh-pages)
-        if: steps.token.outputs.have == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.VIEWER_DEPLOY_TOKEN }}
-          SOURCE_SHA: ${{ github.sha }}
-          OWNER: ${{ github.repository_owner }}
-        run: |
-          gh auth setup-git
-          git clone --depth 1 --branch gh-pages https://github.com/${OWNER}/lawlean-viewer.git site \
-            || { git init -q site && git -C site checkout -q -b gh-pages && git -C site remote add origin https://github.com/${OWNER}/lawlean-viewer.git; }
-          find site -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          tar -C site -xzf pages/lawlean-viewer-pages.tar.gz
-          touch site/.nojekyll
-          cd site
-          git config user.name "lawlean build"
-          git config user.email "build@example.com"
-          git add -A
-          if git diff --cached --quiet; then echo "no change"; exit 0; fi
-          git commit -q -m "Web viewer built from lawlean ${SOURCE_SHA}"
-          git push origin gh-pages
