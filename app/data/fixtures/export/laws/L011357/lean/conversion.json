@@ -1,0 +1,25 @@
+{
+ "entries": [
+  {
+   "ident": "Controller",
+   "term": "<<개인정보처리자>>"
+  },
+  {
+   "ident": "Consented",
+   "term": "<<동의>>"
+  },
+  {
+   "ident": "Collects",
+   "term": "<<수집>>"
+  },
+  {
+   "ident": "Notifies",
+   "term": "<<알림>>"
+  },
+  {
+   "ident": "DataSubject",
+   "term": "<<정보주체>>"
+  }
+ ],
+ "schema": "lawlean.conversion/v1"
+}

@@ -214,9 +214,10 @@ def build() -> list:
 def introspection_env() -> tuple[Path, dict]:
     """(repo root, environment) of the introspection process: the checkout and, when there is one, lawlean-ml."""
     import os
+    from lawlean.platform import mlpath
     root = Path(__file__).resolve().parents[2]
-    env_path = os.environ.get("LAWLEAN_ML_PATH") or next(
-        (str(p / "lawlean-ml") for p in root.parents if (p / "lawlean-ml" / "lawlean_ml").is_dir()), "")
+    found = mlpath.ml_dir()
+    env_path = str(found) if found else ""
     return root, {**os.environ, "PYTHONUTF8": "1", "PYTHONPATH": os.pathsep.join(filter(None, [str(root), env_path]))}
 
 

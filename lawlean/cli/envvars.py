@@ -189,8 +189,10 @@ ENV: list[Env] = [
     # ---- the GUI
     E("LAWLEAN_GUI_BIN", "Executable of a packaged desktop build for lawlean-gui.", "lawlean-gui가 쓸 패키지된 데스크톱 빌드 실행 파일.",
       "An installed build or the viewer checkout is used.", "설치된 빌드나 뷰어 체크아웃을 씁니다.", type="path", select=()),
-    E("LAWLEAN_VIEWER", "Checkout of the viewer that lawlean-gui starts.", "lawlean-gui가 시작할 뷰어 체크아웃.",
-      "The viewer next to the checkout is used.", "체크아웃 옆의 뷰어를 씁니다.", type="path", select=()),
+    E("LAWLEAN_DESKTOP", "Checkout of lawlean-desktop that lawlean-gui starts.", "lawlean-gui가 시작할 lawlean-desktop 체크아웃.",
+      "The lawlean-desktop next to the checkout is used.", "체크아웃 옆의 lawlean-desktop을 씁니다.", type="path", select=()),
+    E("LAWLEAN_VIEWER", "Former layout: lawlean-viewer checkout whose desktop/ folder holds the shell.", "이전 구성: desktop/ 폴더에 셸이 있는 lawlean-viewer 체크아웃.",
+      "lawlean-desktop is looked for first.", "lawlean-desktop을 먼저 찾습니다.", type="path", select=()),
     E("LOCALAPPDATA", "Where Windows keeps per-user programs; lawlean-gui looks for an installed build there.",
       "Windows가 사용자별 프로그램을 두는 곳. lawlean-gui가 설치된 빌드를 여기서 찾습니다.",
       "No installed build is searched for.", "설치된 빌드를 찾지 않습니다.", type="path", select=()),

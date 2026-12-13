@@ -25,6 +25,7 @@ Every environment variable lawlean reads. Keys are secrets: no value is shown or
 | `LAWLEAN_BACKEND` | user | `ollama | openai | openrouter | anthropic` | `ollama` | Model backend. | ollama is used. | 17 |
 | `LAWLEAN_BACKENDS` | user | `path` |  | Backend pool configuration file (several endpoints with their own limits). | A single backend is used. | 17 |
 | `LAWLEAN_DATA` | user | `path` |  | Directory that holds the corpora (legalize-kr, admrule-kr, ordinance-kr). | <workspace>/data is used (or the path in lawlean.toml). | all |
+| `LAWLEAN_DESKTOP` | user | `path` |  | Checkout of lawlean-desktop that lawlean-gui starts. | The lawlean-desktop next to the checkout is used. | none (entry point) |
 | `LAWLEAN_EFFORT` | user | `string` |  | Reasoning effort of the Anthropic backend. | The model default is used. | 17 |
 | `LAWLEAN_GUI_BIN` | user | `path` |  | Executable of a packaged desktop build for lawlean-gui. | An installed build or the viewer checkout is used. | none (entry point) |
 | `LAWLEAN_KEEP_ALIVE` | user | `string` | `30m` | How long ollama keeps the model loaded. | 30m is used. | 17 |
@@ -51,7 +52,7 @@ Every environment variable lawlean reads. Keys are secrets: no value is shown or
 | `LAWLEAN_UNITS` | user | `path` |  | units.jsonl for the back-translation of Lean. | The command stops with a message. | `lean.backtranslate` |
 | `LAWLEAN_USER_CONFIG` | user | `path` |  | Path of the user configuration file. | The file lawlean/lawlean.toml in the user configuration directory. | all |
 | `LAWLEAN_VERBOSE` | user | `integer` | `1` | Level of detail of the log lines (0 quiet, 1 normal, 2 and more detailed). | 1 is used. | all |
-| `LAWLEAN_VIEWER` | user | `path` |  | Checkout of the viewer that lawlean-gui starts. | The viewer next to the checkout is used. | none (entry point) |
+| `LAWLEAN_VIEWER` | user | `path` |  | Former layout: lawlean-viewer checkout whose desktop/ folder holds the shell. | lawlean-desktop is looked for first. | none (entry point) |
 | `LAWLEAN_WORKSPACE` | user | `path` |  | Workspace directory (the folder that holds data/, out/ and the repositories). | The first directory from the current one upwards that holds data/legalize-kr. | all |
 | `NO_COLOR` | user | `boolean` |  | Any non-empty value turns colours off. | Colours are used. | all |
 | `OLLAMA_HOST` | user | `string` |  | Address of the ollama or OpenAI-compatible server. | The local server on port 11434 (ollama) or 8000 (openai). | 17 |
@@ -93,4 +94,4 @@ A provider lists the valid values of an option from the real state of the worksp
 | `run_stages` | Stage and tool ids of the stage registry (lawlean-cli stages ls). |
 | `runs` | Runs in out/runs and out/legacy. Arguments: stage (several separated by commas), artifact (the run must output it; several separated by commas mean any of them), stage, status (default succeeded). The run that is current for its stage is marked. |
 | `sym_runs` | Runs that hold sym answers (artifact sym_answers), newest first. |
-| `workspace_repos` | Sibling repositories of the workspace that take exported files: lawlean-data, lawlean-lean, lawlean-viewer. |
+| `workspace_repos` | Sibling repositories of the workspace that take exported files: lawlean-data and lawlean-lean. |

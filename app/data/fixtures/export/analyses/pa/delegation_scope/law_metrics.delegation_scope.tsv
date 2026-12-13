@@ -1,0 +1,10 @@
+law_uid	title	kind	ministry	force	n_delegations	n_stated	n_partial	n_blanket	n_procedure	n_unclassified	blanket_share	candidates
+L011357	개인정보 보호법	법률	개인정보보호위원회	in_force	4	2	1	0	0	0	0.0	0
+L900001	시험 법령 01	법률	개인정보보호위원회	in_force	6	2	1	2	0	0	0.3333	2
+L900003	시험 법령 02	법률	개인정보보호위원회	in_force	8	2	1	1	0	0	0.125	1
+L900011	시험 법령 03 시행령	대통령령	법무부	in_force	5	2	1	0	0	0	0.0	0
+L900013	시험 법령 05	법률	법무부	in_force	7	2	1	2	0	0	0.2857	2
+L900020	시험 법령 07	법률	교육부	in_force	4	2	1	1	0	0	0.25	1
+L900022	시험 법령 08	법률	교육부	in_force	6	2	1	0	0	0	0.0	0
+L900030	시험 법령 10	법률	국토교통부	in_force	8	2	1	2	0	0	0.25	2
+L900032	시험 법령 10 시행규칙	국토교통부령	국토교통부	in_force	5	2	1	1	0	0	0.2	1

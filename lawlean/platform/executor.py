@@ -385,8 +385,9 @@ def _run_locked(cfg, store, stage, run, params, sources, echo) -> None:
         env.pop(progress.PHASE_ENV, None)
         if stage.kind == "tool":
             (work / "tool").mkdir(exist_ok=True)
-            if stage.module == "lawlean_ml":         # optional sibling repo: reached by its own entry point
-                ml = cfg.workspace / "lawlean-ml"
+            if stage.module == "lawlean_ml":         # optional package (ml/): reached by its own entry point
+                from lawlean.platform import mlpath
+                ml = mlpath.ml_dir(cfg.workspace) or cfg.workspace / "lawlean-ml"
                 env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(ml), env.get("PYTHONPATH")]))
         if stage.resource_class in ("llm", "io"):
             env.update(secret_env())

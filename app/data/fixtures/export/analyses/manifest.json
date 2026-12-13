@@ -1,0 +1,1383 @@
+{
+ "budgets": {
+  "family_gz_bytes": {
+   "map": 8000000,
+   "pa": 60000000,
+   "re_bundles": 150000000,
+   "re_impact": 150000000,
+   "re_obligations": 30000000
+  },
+  "family_raw_bytes": {
+   "map": 15000000,
+   "pa": 65000000,
+   "re_bundles": 105000000,
+   "re_impact": 70000000,
+   "re_obligations": 20000000
+  },
+  "gz_exceptions": {
+   "map/lawmap.light.json": 3000000,
+   "map/lawmap.samples.json": 3000000
+  },
+  "per_file_gz_bytes": 1500000,
+  "per_file_raw_bytes": 5000000,
+  "raw_exceptions": {
+   "map/lawmap.light.json": 8000000,
+   "map/lawmap.samples.json": 8000000
+  },
+  "total_gz_bytes": 400000000,
+  "total_raw_bytes": 250000000
+ },
+ "by_family": {
+  "bodies": {
+   "bytes": 3887,
+   "files": 8,
+   "gz_bytes": 1402
+  },
+  "complexity": {
+   "bytes": 4432,
+   "files": 7,
+   "gz_bytes": 1727
+  },
+  "delegation_scope": {
+   "bytes": 3195,
+   "files": 6,
+   "gz_bytes": 1443
+  },
+  "map": {
+   "bytes": 16672,
+   "files": 5,
+   "gz_bytes": 3505
+  },
+  "network": {
+   "bytes": 2651,
+   "files": 7,
+   "gz_bytes": 1097
+  },
+  "re_bundles": {
+   "bytes": 1468,
+   "files": 3,
+   "gz_bytes": 718
+  },
+  "re_impact": {
+   "bytes": 538,
+   "files": 3,
+   "gz_bytes": 407
+  },
+  "re_obligations": {
+   "bytes": 64,
+   "files": 2,
+   "gz_bytes": 104
+  },
+  "style": {
+   "bytes": 5755,
+   "files": 7,
+   "gz_bytes": 1960
+  }
+ },
+ "codes": {
+  "ids": "'~' = the record's own uid, '^' = its law uid",
+  "why": {
+   "a1": "no actor of the table in the unit or its parents",
+   "a2": "relative clause, not a table actor",
+   "a3": "inherited from the parent unit",
+   "d1": "term filled in from a delegation (delegation_fill)",
+   "m1": "no target article found by the rule",
+   "m2": "a range 제N조부터 제M조까지 gave only its end points",
+   "m3": "several 준용 clauses in one sentence; the rule may have kept only some targets",
+   "s1": "scope guessed by rule"
+  }
+ },
+ "corpus_pins": [
+  {
+   "commit": "430ea6e88c58155121b8e0ea48b900a0a425aac3",
+   "name": "legalize-kr"
+  }
+ ],
+ "exporter": {
+  "commit": "97d17937aaf3b3952b989b972f3ba6622aad43a0",
+  "dirty": false
+ },
+ "families": {
+  "bodies": {
+   "columns": {
+    "bodies.tsv": [
+     "body_id",
+     "body",
+     "creator_law_uid",
+     "creator_law",
+     "kind",
+     "creator_uid",
+     "article",
+     "how",
+     "sub_body",
+     "generic",
+     "ministry",
+     "force",
+     "creator_promulgated"
+    ],
+    "body_edges.tsv": [
+     "body_id",
+     "body",
+     "creator_law",
+     "creator_uid",
+     "src_uid",
+     "src_article",
+     "src_law",
+     "edge",
+     "ambiguous",
+     "force",
+     "generic"
+    ],
+    "duplicate_names.tsv": [
+     "body",
+     "n"
+    ],
+    "law_metrics.bodies.tsv": [
+     "law_uid",
+     "title",
+     "kind",
+     "ministry",
+     "force",
+     "bodies_created",
+     "refs_out",
+     "refs_in_other_laws"
+    ],
+    "near_duplicate_names.tsv": [
+     "a",
+     "b"
+    ],
+    "samples.tsv": []
+   },
+   "files": [
+    "bodies.tsv",
+    "body_edges.tsv",
+    "duplicate_names.tsv",
+    "law_metrics.bodies.tsv",
+    "near_duplicate_names.tsv",
+    "samples.tsv"
+   ],
+   "group_labels": {},
+   "kind": "registry",
+   "label": "Registry of bodies named by 설치/둔다 patterns; the lane's own sample judged 17 of 30 registry rows correct (generic names are the main miss). The stale/creator_newer flag is not exported.",
+   "precision": {
+    "independent": {
+     "correct": 18,
+     "date": "2026-12-13",
+     "items": [
+      {
+       "reason": "registry: sub-body, generic",
+       "uid": "registry",
+       "verdict": "correct"
+      },
+      {
+       "reason": "registry correct",
+       "uid": "registry",
+       "verdict": "correct"
+      },
+      {
+       "reason": "registry: generic 자문기구",
+       "uid": "registry",
+       "verdict": "correct"
+      },
+      {
+       "reason": "registry: generic 사무기구",
+       "uid": "registry",
+       "verdict": "correct"
+      },
+      {
+       "reason": "registry correct",
+       "uid": "registry",
+       "verdict": "correct"
+      },
+      {
+       "reason": "registry correct",
+       "uid": "registry",
+       "verdict": "correct"
+      },
+      {
+       "reason": "registry correct",
+       "uid": "registry",
+       "verdict": "correct"
+      },
+      {
+       "reason": "registry: sub-body",
+       "uid": "registry",
+       "verdict": "correct"
+      },
+      {
+       "reason": "registry: sub-body",
+       "uid": "registry",
+       "verdict": "correct"
+      },
+      {
+       "reason": "registry correct",
+       "uid": "registry",
+       "verdict": "correct"
+      },
+      {
+       "reason": "edge: generic in own decree, correct",
+       "uid": "refers",
+       "verdict": "correct"
+      },
+      {
+       "reason": "edge correct",
+       "uid": "refers",
+       "verdict": "correct"
+      },
+      {
+       "reason": "edge: generic, ambiguous flag set, own decree",
+       "uid": "refers",
+       "verdict": "correct"
+      },
+      {
+       "reason": "edge: generic in own decree",
+       "uid": "refers",
+       "verdict": "correct"
+      },
+      {
+       "reason": "edge correct",
+       "uid": "refers",
+       "verdict": "correct"
+      },
+      {
+       "reason": "edge correct",
+       "uid": "refers",
+       "verdict": "correct"
+      },
+      {
+       "reason": "edge correct",
+       "uid": "refers",
+       "verdict": "correct"
+      },
+      {
+       "reason": "edge correct",
+       "uid": "refers",
+       "verdict": "correct"
+      },
+      {
+       "reason": "edge: name shared by several laws, ambiguous flag set",
+       "uid": "refers",
+       "verdict": "partly"
+      },
+      {
+       "reason": "matches the body name inside the law title 「선거관리위원회 공무원 규칙」",
+       "uid": "refers",
+       "verdict": "wrong"
+      }
+     ],
+     "judged_by": "independent",
+     "judged_file": "bodies.tsv (10 registry) + body_edges.tsv refers (10)",
+     "judged_run": "20261213-180616-survey_bodies-dd79",
+     "partly": 1,
+     "round": 1,
+     "sample_n": 20,
+     "seed": 20261215,
+     "selection": "sorted by body_id(|src_uid), Random(20261215).sample 10 each; pools 1537/4384",
+     "wrong": 1
+    },
+    "lane": null,
+    "note": "lane = self-judged by the stage's lane; independent = judge with a seeded sample that excludes the lane's items"
+   },
+   "precision_label": {
+    "independent": "independent seeded sample, round 1 (2026-12-13): 18 of 20 correct, 1 partly, 1 wrong; judged on bodies.tsv (10 registry) + body_edges.tsv refers (10)",
+    "lane": null,
+    "text": "independent seeded sample, round 1 (2026-12-13): 18 of 20 correct, 1 partly, 1 wrong; judged on bodies.tsv (10 registry) + body_edges.tsv refers (10)"
+   },
+   "run_id": "20261213-000008-survey_bodies-0008",
+   "stage": "survey_bodies"
+  },
+  "complexity": {
+   "columns": {
+    "article_metrics.complexity.tsv": [
+     "uid",
+     "law_uid",
+     "force",
+     "score"
+    ],
+    "by_ministry.tsv": [
+     "key",
+     "force",
+     "n_laws",
+     "n_articles",
+     "n_live",
+     "deleted_shell_share",
+     "branch_share",
+     "max_sentence_len_mean",
+     "max_sentence_len_p90",
+     "mean_sentence_len_mean",
+     "mean_sentence_len_p90",
+     "max_depth_mean",
+     "max_depth_p90",
+     "dampi_mean",
+     "dampi_p90",
+     "igyeongu_mean",
+     "igyeongu_p90",
+     "danseo_mean",
+     "danseo_p90",
+     "paren_depth_mean",
+     "paren_depth_p90",
+     "quote_per_sentence_mean",
+     "quote_per_sentence_p90"
+    ],
+    "law_metrics.complexity.tsv": [
+     "law_uid",
+     "title",
+     "kind",
+     "ministry",
+     "force",
+     "promulgated",
+     "n_articles",
+     "n_live",
+     "branch_density",
+     "deleted_shell_share",
+     "max_sentence_len_p90",
+     "max_sentence_len_mean",
+     "mean_sentence_len_mean",
+     "max_depth_mean",
+     "dampi_mean",
+     "igyeongu_mean",
+     "danseo_mean",
+     "paren_depth_mean",
+     "quote_per_sentence_mean"
+    ],
+    "top_articles.tsv": [
+     "rank",
+     "law",
+     "ministry",
+     "uid",
+     "score"
+    ],
+    "trend_by_year.tsv": [
+     "key",
+     "force",
+     "n_laws",
+     "n_articles",
+     "n_live",
+     "deleted_shell_share",
+     "branch_share",
+     "max_sentence_len_mean",
+     "max_sentence_len_p90",
+     "mean_sentence_len_mean",
+     "mean_sentence_len_p90",
+     "max_depth_mean",
+     "max_depth_p90",
+     "dampi_mean",
+     "dampi_p90",
+     "igyeongu_mean",
+     "igyeongu_p90",
+     "danseo_mean",
+     "danseo_p90",
+     "paren_depth_mean",
+     "paren_depth_p90",
+     "quote_per_sentence_mean",
+     "quote_per_sentence_p90"
+    ]
+   },
+   "files": [
+    "article_metrics.complexity.tsv",
+    "by_ministry.tsv",
+    "law_metrics.complexity.tsv",
+    "top_articles.tsv",
+    "trend_by_year.tsv"
+   ],
+   "group_labels": {},
+   "kind": "descriptive_metrics",
+   "label": "Complexity metrics computed by rule; descriptive, not findings.",
+   "precision": {
+    "independent": null,
+    "lane": null,
+    "note": "not a detection: descriptive metrics; no precision sample was drawn"
+   },
+   "precision_label": {
+    "independent": null,
+    "lane": null,
+    "text": "not a detection: descriptive metrics; no precision sample was drawn"
+   },
+   "run_id": "20261213-000009-survey_complexity-0009",
+   "stage": "survey_complexity"
+  },
+  "delegation_scope": {
+   "columns": {
+    "by_ministry.tsv": [
+     "ministry",
+     "force",
+     "stated",
+     "partial",
+     "blanket",
+     "procedure",
+     "unclassified",
+     "candidate"
+    ],
+    "delegations.scope.tsv": [
+     "uid"
+    ],
+    "law_metrics.delegation_scope.tsv": [
+     "law_uid",
+     "title",
+     "kind",
+     "ministry",
+     "force",
+     "n_delegations",
+     "n_stated",
+     "n_partial",
+     "n_blanket",
+     "n_procedure",
+     "n_unclassified",
+     "blanket_share",
+     "candidates"
+    ],
+    "samples.tsv": []
+   },
+   "files": [
+    "by_ministry.tsv",
+    "delegations.scope.tsv",
+    "law_metrics.delegation_scope.tsv",
+    "samples.tsv"
+   ],
+   "group_labels": {},
+   "kind": "review_candidates",
+   "label": "Classes follow the delegation wording; blanket clauses are review candidates for the delegation-specificity requirement, not errors.",
+   "precision": {
+    "independent": {
+     "correct": 17,
+     "date": "2026-12-13",
+     "items": [
+      {
+       "reason": "stated: 서식",
+       "uid": "L002847.A53.P2",
+       "verdict": "correct"
+      },
+      {
+       "reason": "stated: 요건",
+       "uid": "L004920.A22_10.P1",
+       "verdict": "correct"
+      },
+      {
+       "reason": "unclassified: decree restates the parent delegation",
+       "uid": "L002942.A106.P1",
+       "verdict": "correct"
+      },
+      {
+       "reason": "stated: 범위",
+       "uid": "L010444.A44.P3",
+       "verdict": "correct"
+      },
+      {
+       "reason": "partial: topic plus remainder",
+       "uid": "L009766.A48_5.P4",
+       "verdict": "correct"
+      },
+      {
+       "reason": "procedure: 증표 to be shown",
+       "uid": "L011186.A55.P7",
+       "verdict": "correct"
+      },
+      {
+       "reason": "procedure",
+       "uid": "L014568.A5",
+       "verdict": "correct"
+      },
+      {
+       "reason": "procedure, but 시설과 요건 delegated is arguably stated",
+       "uid": "L009683.A35.P1",
+       "verdict": "partly"
+      },
+      {
+       "reason": "procedure",
+       "uid": "L011209.A9.P1",
+       "verdict": "correct"
+      },
+      {
+       "reason": "partial: 그 밖에 사유 (named topic)",
+       "uid": "L001556.A116_5.P3.I4",
+       "verdict": "correct"
+      },
+      {
+       "reason": "real object is 검토기준 (stated), 자연경관 mislabelled; 조례 delegation mixed in",
+       "uid": "L000169.A28.P3",
+       "verdict": "partly"
+      },
+      {
+       "reason": "unclassified: restates parent",
+       "uid": "L004678.A3_2",
+       "verdict": "correct"
+      },
+      {
+       "reason": "stated: 기준",
+       "uid": "L001771.A25.P3",
+       "verdict": "correct"
+      },
+      {
+       "reason": "unclassified: restates parent",
+       "uid": "L003814.A33.P2",
+       "verdict": "correct"
+      },
+      {
+       "reason": "stated: 금액",
+       "uid": "L014591.A3.P3",
+       "verdict": "correct"
+      },
+      {
+       "reason": "unclassified, but 자격증 반납 is a named matter (stated)",
+       "uid": "L011187.A35_3.P5",
+       "verdict": "partly"
+      },
+      {
+       "reason": "partial: 경우 category",
+       "uid": "L001538.A78.P5",
+       "verdict": "correct"
+      },
+      {
+       "reason": "procedure",
+       "uid": "L000454.A12_3.P2",
+       "verdict": "correct"
+      },
+      {
+       "reason": "partial: 사람 category",
+       "uid": "L000106.A9.P1.I1",
+       "verdict": "correct"
+      },
+      {
+       "reason": "procedure",
+       "uid": "L000592.A7.P1",
+       "verdict": "correct"
+      }
+     ],
+     "judged_by": "independent",
+     "judged_file": "delegations.scope.tsv",
+     "judged_run": "20261213-155647-survey_delegation_scope-93fa",
+     "partly": 3,
+     "round": 1,
+     "sample_n": 20,
+     "seed": 20261213,
+     "selection": "sorted by uid|instrument|sentence, Random(20261213).sample 20 over all classes; n_pool=106625",
+     "wrong": 0
+    },
+    "lane": null,
+    "note": "lane = self-judged by the stage's lane; independent = judge with a seeded sample that excludes the lane's items"
+   },
+   "precision_label": {
+    "independent": "independent seeded sample, round 1 (2026-12-13): 17 of 20 correct, 3 partly; judged on delegations.scope.tsv",
+    "lane": null,
+    "text": "independent seeded sample, round 1 (2026-12-13): 17 of 20 correct, 3 partly; judged on delegations.scope.tsv"
+   },
+   "run_id": "20261213-000011-survey_delegation_scope-000b",
+   "stage": "survey_delegation_scope"
+  },
+  "network": {
+   "columns": {
+    "communities.tsv": [
+     "community",
+     "size",
+     "domain",
+     "domain_laws",
+     "in_force",
+     "not_yet",
+     "top_laws"
+    ],
+    "community_mismatch.tsv": [
+     "uid",
+     "title",
+     "ministry",
+     "domain",
+     "force",
+     "community",
+     "community_size",
+     "community_domain",
+     "community_share",
+     "own_domain_in_community"
+    ],
+    "law_metrics.network.tsv": [
+     "law_uid",
+     "title",
+     "kind",
+     "ministry",
+     "domain",
+     "force",
+     "in_degree",
+     "out_degree",
+     "pagerank",
+     "kcore",
+     "betweenness",
+     "community",
+     "community_size",
+     "community_domain",
+     "community_share",
+     "burden_laws",
+     "burden_articles",
+     "burden_depth",
+     "burden_d1",
+     "burden_d2",
+     "burden_d3",
+     "burden_weighted",
+     "own_domain_in_community",
+     "mismatch"
+    ],
+    "top_articles.tsv": [
+     "metric",
+     "rank",
+     "uid",
+     "law",
+     "law_uid",
+     "force",
+     "value",
+     "citing_laws"
+    ],
+    "top_laws.tsv": [
+     "metric",
+     "rank",
+     "uid",
+     "title",
+     "value",
+     "ministry",
+     "domain",
+     "force"
+    ]
+   },
+   "files": [
+    "communities.tsv",
+    "community_mismatch.tsv",
+    "law_metrics.network.tsv",
+    "top_articles.tsv",
+    "top_laws.tsv"
+   ],
+   "group_labels": {},
+   "kind": "descriptive_metrics",
+   "label": "Network metrics of the reference graph; descriptive, not findings. Community domain mismatches are review candidates.",
+   "precision": {
+    "independent": null,
+    "lane": null,
+    "note": "not a detection: descriptive metrics; no precision sample was drawn"
+   },
+   "precision_label": {
+    "independent": null,
+    "lane": null,
+    "text": "not a detection: descriptive metrics; no precision sample was drawn"
+   },
+   "run_id": "20261213-000004-survey_network-0004",
+   "stage": "survey_network"
+  },
+  "style": {
+   "columns": {
+    "by_ministry.tsv": [
+     "ministry",
+     "force",
+     "S01",
+     "S02",
+     "S03",
+     "S04",
+     "S05",
+     "S06",
+     "S07",
+     "S08",
+     "S09",
+     "S10",
+     "S11",
+     "S12",
+     "S13"
+    ],
+    "by_promulgation_year.tsv": [
+     "year",
+     "force",
+     "laws",
+     "S01",
+     "S02",
+     "S03",
+     "S04",
+     "S05",
+     "S06",
+     "S07",
+     "S08",
+     "S09",
+     "S10",
+     "S11",
+     "S12",
+     "S13"
+    ],
+    "law_metrics.style.tsv": [
+     "law_uid",
+     "title",
+     "kind",
+     "ministry",
+     "force",
+     "promulgated",
+     "n_S01",
+     "n_S02",
+     "n_S03",
+     "n_S04",
+     "n_S05",
+     "n_S06",
+     "n_S07",
+     "n_S08",
+     "n_S09",
+     "n_S10",
+     "n_S11",
+     "n_S12",
+     "n_S13",
+     "rules_hit",
+     "total"
+    ],
+    "rule_counts.tsv": [
+     "id",
+     "label",
+     "kind",
+     "basis",
+     "occurrences",
+     "occurrences_in_force",
+     "occurrences_not_yet",
+     "laws",
+     "laws_in_force",
+     "laws_not_yet",
+     "share_of_in_force_laws",
+     "suggestion",
+     "source"
+    ],
+    "samples.tsv": []
+   },
+   "files": [
+    "by_ministry.tsv",
+    "by_promulgation_year.tsv",
+    "law_metrics.style.tsv",
+    "rule_counts.tsv",
+    "samples.tsv"
+   ],
+   "group_labels": {},
+   "kind": "review_candidates",
+   "label": "Rules S01-S07 and S09-S13 are drafting practice (unverified): the exact guidance clause was not checked. Hits are review candidates, not errors.",
+   "precision": {
+    "independent": {
+     "correct": 17,
+     "date": "2026-12-13",
+     "items": [
+      {
+       "reason": "plain 에 있어서 hit",
+       "uid": "S02",
+       "verdict": "correct"
+      },
+      {
+       "reason": "당해 for 해당",
+       "uid": "S01",
+       "verdict": "correct"
+      },
+      {
+       "reason": "에 의하여 here means \"by/through\" (means), benign per rule note",
+       "uid": "S09",
+       "verdict": "partly"
+      },
+      {
+       "reason": "하여야 counted as trend, as defined",
+       "uid": "S10",
+       "verdict": "correct"
+      },
+      {
+       "reason": "동호 for 같은 호",
+       "uid": "S04",
+       "verdict": "correct"
+      },
+      {
+       "reason": "Hanja gloss (光波測距機) remains",
+       "uid": "S11",
+       "verdict": "correct"
+      },
+      {
+       "reason": "기타 for 그 밖의",
+       "uid": "S03",
+       "verdict": "correct"
+      },
+      {
+       "reason": "내지 range between article citations",
+       "uid": "S07",
+       "verdict": "correct"
+      },
+      {
+       "reason": "소정의 근로일 is a labour-law term of art next to excluded 소정근로시간",
+       "uid": "S05",
+       "verdict": "partly"
+      },
+      {
+       "reason": "에 있어서 hit",
+       "uid": "S02",
+       "verdict": "correct"
+      },
+      {
+       "reason": "당해 for 해당",
+       "uid": "S01",
+       "verdict": "correct"
+      },
+      {
+       "reason": "계약에 의해 = by contract (means), benign",
+       "uid": "S09",
+       "verdict": "partly"
+      },
+      {
+       "reason": "하여야 counted as trend",
+       "uid": "S10",
+       "verdict": "correct"
+      },
+      {
+       "reason": "동법 for 같은 법",
+       "uid": "S04",
+       "verdict": "correct"
+      },
+      {
+       "reason": "Hanja gloss 下落 remains",
+       "uid": "S11",
+       "verdict": "correct"
+      },
+      {
+       "reason": "기타 for 그 밖의",
+       "uid": "S03",
+       "verdict": "correct"
+      },
+      {
+       "reason": "내지 range",
+       "uid": "S07",
+       "verdict": "correct"
+      },
+      {
+       "reason": "소정의 과태금, archaic",
+       "uid": "S05",
+       "verdict": "correct"
+      },
+      {
+       "reason": "에 있어서 hit",
+       "uid": "S02",
+       "verdict": "correct"
+      },
+      {
+       "reason": "당해 for 해당",
+       "uid": "S01",
+       "verdict": "correct"
+      }
+     ],
+     "judged_by": "independent",
+     "judged_file": "samples-equivalent rescan of units.jsonl with vocab/style_rules.tsv (match rules S01-S11; occurrence pool, lane-judged keys excluded)",
+     "judged_run": "20261213-155424-survey_style-041c",
+     "partly": 3,
+     "round": 1,
+     "sample_n": 20,
+     "seed": 20261213,
+     "selection": "stratified: rule order shuffled seed 20261213, round-robin one random occurrence per rule (20 draws over 9 match rules)",
+     "wrong": 0
+    },
+    "lane": null,
+    "note": "lane = self-judged by the stage's lane; independent = judge with a seeded sample that excludes the lane's items"
+   },
+   "precision_label": {
+    "independent": "independent seeded sample, round 1 (2026-12-13): 17 of 20 correct, 3 partly; judged on samples-equivalent rescan of units.jsonl with vocab/style_rules.tsv (match rules S01-S11; occurrence pool, lane-judged keys excluded)",
+    "lane": null,
+    "text": "independent seeded sample, round 1 (2026-12-13): 17 of 20 correct, 3 partly; judged on samples-equivalent rescan of units.jsonl with vocab/style_rules.tsv (match rules S01-S11; occurrence pool, lane-judged keys excluded)"
+   },
+   "run_id": "20261213-000010-survey_style-000a",
+   "stage": "survey_style"
+  }
+ },
+ "files": [
+  {
+   "bytes": 114,
+   "family": "map",
+   "gz_bytes": 103,
+   "path": "map/delegation_levels.by_domain.tsv",
+   "rows": 1,
+   "sha256": "3b5ac88afd5dd8da3a414980b2d181ca1f41f267e5386d0d9a6fa5a5410854a6"
+  },
+  {
+   "bytes": 111,
+   "family": "map",
+   "gz_bytes": 105,
+   "path": "map/delegation_levels.by_law.tsv",
+   "rows": 1,
+   "sha256": "7a6af64651660feb041a58bbfc6d096248a6fc6c99d821c38c0c76d48b1d20bd"
+  },
+  {
+   "bytes": 10414,
+   "family": "map",
+   "gz_bytes": 2441,
+   "nodes": 17,
+   "path": "map/lawmap.light.json",
+   "rows": 37,
+   "sha256": "ccf8d25245a227740352f77bb7d0ac302d8499b90b0db780592c9dd643152ec5"
+  },
+  {
+   "bytes": 4109,
+   "family": "map",
+   "gz_bytes": 483,
+   "path": "map/lawmap.lineage.json",
+   "rows": 17,
+   "sha256": "df00fca5fe4a563bbb4538fe798aa51bef7bbd1fe84bbed1ad2468e400865f1e"
+  },
+  {
+   "bytes": 1924,
+   "family": "map",
+   "gz_bytes": 373,
+   "path": "map/lawmap.samples.json",
+   "rows": 37,
+   "sha256": "830aa518b8e781fcd60dfe056b98a3ddf3a4505705183e1d6fec50cb265f70ea"
+  },
+  {
+   "bytes": 455,
+   "family": "bodies",
+   "gz_bytes": 273,
+   "path": "pa/bodies/bodies.tsv",
+   "sha256": "a8e3ac1bf69b98b0c06f49609dadef2fff376420966e513919aa0593dadfdc2f"
+  },
+  {
+   "bytes": 1249,
+   "family": "bodies",
+   "gz_bytes": 272,
+   "path": "pa/bodies/body_edges.tsv",
+   "sha256": "59f7e79d8397c171e15708b20f6383183eaccdb4b30ce49acac5a2eab9ca6654"
+  },
+  {
+   "bytes": 2026,
+   "family": "bodies",
+   "gz_bytes": 613,
+   "path": "pa/bodies/counts.json",
+   "sha256": "a4b6846616a56baee8fa60d78d05385136105989874dc08163dcf20bfbdaa151"
+  },
+  {
+   "bytes": 7,
+   "family": "bodies",
+   "gz_bytes": 27,
+   "path": "pa/bodies/duplicate_names.tsv",
+   "sha256": "8eaaca0211398ba810cc12b2e257585707f1af02b2d4fb6daa7ca221c18f93c0"
+  },
+  {
+   "bytes": 134,
+   "family": "bodies",
+   "gz_bytes": 141,
+   "path": "pa/bodies/law_metrics.bodies.tsv",
+   "sha256": "bf20d77250ac9e16d77a7d53912e5d658cd825d1151ed3226754538928b41226"
+  },
+  {
+   "bytes": 4,
+   "family": "bodies",
+   "gz_bytes": 24,
+   "path": "pa/bodies/near_duplicate_names.tsv",
+   "sha256": "5dd1197866f479824d9b483e1b7ae9ad3e518f3b4fd447c6b92d127dda6178c5"
+  },
+  {
+   "bytes": 1,
+   "family": "bodies",
+   "gz_bytes": 21,
+   "path": "pa/bodies/samples.tsv",
+   "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+  },
+  {
+   "bytes": 11,
+   "family": "bodies",
+   "gz_bytes": 31,
+   "path": "pa/bodies/stats.json",
+   "sha256": "7b66a57380d4796c3584067fa433d31656a84879799f956a59abbe8ce3141666"
+  },
+  {
+   "bytes": 24,
+   "family": "complexity",
+   "gz_bytes": 42,
+   "path": "pa/complexity/article_metrics.complexity.tsv",
+   "sha256": "1c07710bb26057ee8dd01811dc61b627ae171e169473fbb9ba0882b33729b8ac"
+  },
+  {
+   "bytes": 724,
+   "family": "complexity",
+   "gz_bytes": 289,
+   "path": "pa/complexity/by_ministry.tsv",
+   "sha256": "e1bd0f9fb9d951b7a576a8c6bcca954ac39fb04fd9136160dc4baf2ae71baae2"
+  },
+  {
+   "bytes": 134,
+   "family": "complexity",
+   "gz_bytes": 122,
+   "path": "pa/complexity/counts.json",
+   "sha256": "fe5cdf2e47c9d054fa6afb4a6d0970834d94aadd68951a83f3a3209ea1355de3"
+  },
+  {
+   "bytes": 2358,
+   "family": "complexity",
+   "gz_bytes": 805,
+   "path": "pa/complexity/law_metrics.complexity.tsv",
+   "sha256": "e93afee64441d5313409fc9124769b8c3477a6e102e2737dbf8c87046cd60940"
+  },
+  {
+   "bytes": 11,
+   "family": "complexity",
+   "gz_bytes": 31,
+   "path": "pa/complexity/stats.json",
+   "sha256": "7b66a57380d4796c3584067fa433d31656a84879799f956a59abbe8ce3141666"
+  },
+  {
+   "bytes": 28,
+   "family": "complexity",
+   "gz_bytes": 48,
+   "path": "pa/complexity/top_articles.tsv",
+   "sha256": "2bcb95c736e934c0f32d88cfb3fdadafcb8acee5379882a24cf4abf9d6bc418d"
+  },
+  {
+   "bytes": 1153,
+   "family": "complexity",
+   "gz_bytes": 390,
+   "path": "pa/complexity/trend_by_year.tsv",
+   "sha256": "0fbd1fb4802004bf8f83e6c73d90c6ff8e3da08f7bcf36054eaa450e9af496b6"
+  },
+  {
+   "bytes": 71,
+   "family": "delegation_scope",
+   "gz_bytes": 79,
+   "path": "pa/delegation_scope/by_ministry.tsv",
+   "sha256": "f15de57531eb6159d3f08f77f7364728ed0a134665a2eed714c07e8da2c17b0a"
+  },
+  {
+   "bytes": 2235,
+   "family": "delegation_scope",
+   "gz_bytes": 915,
+   "path": "pa/delegation_scope/counts.json",
+   "sha256": "aeb564debf7c0cf798f9c95fddf60dd985eef46ff8041cbb14ee07833557f67e"
+  },
+  {
+   "bytes": 4,
+   "family": "delegation_scope",
+   "gz_bytes": 24,
+   "path": "pa/delegation_scope/delegations.scope.tsv",
+   "sha256": "0a9c6e80cb819f61769cb0f4b3f618ef8505b0ef87bda3146afbdc52a02424bb"
+  },
+  {
+   "bytes": 873,
+   "family": "delegation_scope",
+   "gz_bytes": 373,
+   "path": "pa/delegation_scope/law_metrics.delegation_scope.tsv",
+   "sha256": "a70270523af5d042be05cf0ea67449aead8c0ad436489f3ca8e51b11beb76410"
+  },
+  {
+   "bytes": 1,
+   "family": "delegation_scope",
+   "gz_bytes": 21,
+   "path": "pa/delegation_scope/samples.tsv",
+   "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+  },
+  {
+   "bytes": 11,
+   "family": "delegation_scope",
+   "gz_bytes": 31,
+   "path": "pa/delegation_scope/stats.json",
+   "sha256": "7b66a57380d4796c3584067fa433d31656a84879799f956a59abbe8ce3141666"
+  },
+  {
+   "bytes": 60,
+   "family": "network",
+   "gz_bytes": 70,
+   "path": "pa/network/communities.tsv",
+   "sha256": "99b3fb5dad758a47af23946e0cd794f87df9245a8907178e72879fd46d0d5b82"
+  },
+  {
+   "bytes": 114,
+   "family": "network",
+   "gz_bytes": 87,
+   "path": "pa/network/community_mismatch.tsv",
+   "sha256": "045ceba6aa7ef6f971768c6f6a48cb718e691ce167abaac8769a72132df67846"
+  },
+  {
+   "bytes": 134,
+   "family": "network",
+   "gz_bytes": 122,
+   "path": "pa/network/counts.json",
+   "sha256": "fe5cdf2e47c9d054fa6afb4a6d0970834d94aadd68951a83f3a3209ea1355de3"
+  },
+  {
+   "bytes": 2230,
+   "family": "network",
+   "gz_bytes": 656,
+   "path": "pa/network/law_metrics.network.tsv",
+   "sha256": "0cd4ac6150c7844d8fedb1b83d8332277278bc64d8bae42e04140604783d4bd0"
+  },
+  {
+   "bytes": 11,
+   "family": "network",
+   "gz_bytes": 31,
+   "path": "pa/network/stats.json",
+   "sha256": "7b66a57380d4796c3584067fa433d31656a84879799f956a59abbe8ce3141666"
+  },
+  {
+   "bytes": 52,
+   "family": "network",
+   "gz_bytes": 66,
+   "path": "pa/network/top_articles.tsv",
+   "sha256": "0afeccb62cbec66215e0db3c66c91c1d1e0e4f25ee697be5de104e488a93f503"
+  },
+  {
+   "bytes": 50,
+   "family": "network",
+   "gz_bytes": 65,
+   "path": "pa/network/top_laws.tsv",
+   "sha256": "1c8e38bafed958719c475d9872ba6c80aae8a2c20a713d72fccf1c2e087cc1e7"
+  },
+  {
+   "bytes": 283,
+   "family": "style",
+   "gz_bytes": 164,
+   "path": "pa/style/by_ministry.tsv",
+   "sha256": "eef02c13e2c70fc730bd88405380830457f452addf5d43b43927857c15790e9f"
+  },
+  {
+   "bytes": 338,
+   "family": "style",
+   "gz_bytes": 116,
+   "path": "pa/style/by_promulgation_year.tsv",
+   "sha256": "de5583b43226a66afa8164da681f40dee1365c7cf195408a3030e635c910343c"
+  },
+  {
+   "bytes": 2179,
+   "family": "style",
+   "gz_bytes": 861,
+   "path": "pa/style/counts.json",
+   "sha256": "60c23b3bbe5872d46ebbea0c3a265b22a54e933239edfce7899763e24b36a0db"
+  },
+  {
+   "bytes": 1926,
+   "family": "style",
+   "gz_bytes": 544,
+   "path": "pa/style/law_metrics.style.tsv",
+   "sha256": "d405d6409dd2ed364895ff47ce378a230dcb97620fab65e8e97a0ff9791414ed"
+  },
+  {
+   "bytes": 1017,
+   "family": "style",
+   "gz_bytes": 223,
+   "path": "pa/style/rule_counts.tsv",
+   "sha256": "6fe419166de40e6b401070eb6aa315c672e381657fc0e1cec3f35eb72476a1c5"
+  },
+  {
+   "bytes": 1,
+   "family": "style",
+   "gz_bytes": 21,
+   "path": "pa/style/samples.tsv",
+   "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+  },
+  {
+   "bytes": 11,
+   "family": "style",
+   "gz_bytes": 31,
+   "path": "pa/style/stats.json",
+   "sha256": "7b66a57380d4796c3584067fa433d31656a84879799f956a59abbe8ce3141666"
+  },
+  {
+   "bytes": 950,
+   "family": "re_bundles",
+   "gz_bytes": 474,
+   "path": "re/bundles/001.jsonl",
+   "sha256": "5cdd5548832c7ae52dc59c2cc7c38f94bcef674f0ba58f7f38f3ba118dfb40f5"
+  },
+  {
+   "bytes": 42,
+   "family": "re_bundles",
+   "gz_bytes": 62,
+   "path": "re/bundles/index.tsv",
+   "rows": 1,
+   "sha256": "23859046fa49c04e6bfbcef28a67c088998eda35338c4505791a41161b8fa87f"
+  },
+  {
+   "bytes": 484,
+   "family": "re_impact",
+   "gz_bytes": 313,
+   "path": "re/impact/001.jsonl",
+   "sha256": "adb2672f542b8f33496fec5f956412113430751d87d5df598c6eb9c605391f0f"
+  },
+  {
+   "bytes": 41,
+   "family": "re_impact",
+   "gz_bytes": 61,
+   "path": "re/impact/index.tsv",
+   "rows": 1,
+   "sha256": "4a03abb81a1ad7c0ebeb6bad88c03ce69208841c2a25631a13798404201e347c"
+  },
+  {
+   "bytes": 13,
+   "family": "re_impact",
+   "gz_bytes": 33,
+   "path": "re/impact_units/index.tsv",
+   "rows": 0,
+   "sha256": "8cb8172e4420bd73d2b1de19bff31106a8c5bc5e8a4cc917d9b0f058af1c63a5"
+  },
+  {
+   "bytes": 18,
+   "family": "re_obligations",
+   "gz_bytes": 38,
+   "path": "re/obligations/001.jsonl",
+   "sha256": "a8f28304ca1d81bd6b1fa764e21c5b743ad2b4885f1912b28d83fc50c578301a"
+  },
+  {
+   "bytes": 46,
+   "family": "re_obligations",
+   "gz_bytes": 66,
+   "path": "re/obligations/index.tsv",
+   "rows": 1,
+   "sha256": "c7ec972ba5cbec1ef51bbce59555d5ab38e1910a5e45402e1df33728ce169684"
+  },
+  {
+   "bytes": 476,
+   "family": "re_bundles",
+   "gz_bytes": 182,
+   "path": "re/titles.tsv",
+   "rows": 17,
+   "sha256": "9203b80621dd23d2eb18d629b67522e7fc46ce616440ec431d0cc4e0d6a1e18a"
+  }
+ ],
+ "holds": [
+  {
+   "family": "penalty",
+   "files": [
+    "*.provisional.tsv",
+    "ratio*",
+    "scatter*"
+   ],
+   "reason": "PA5 penalty-ratio outputs (outliers, ratio_outside, scatter, types and samples, all named *.provisional.tsv) are not published until the owner confirms the ratio; the maxima per law and the fine caps are exported"
+  },
+  {
+   "columns": [
+    "creator_newer",
+    "refs_out_creator_newer",
+    "stale"
+   ],
+   "family": "bodies",
+   "reason": "the stale/creator_newer flag was a weak signal (independent judge round 1: 1 of 20 correct) and is not part of the registry run any more; a column or key of that name is never published"
+  }
+ ],
+ "inputs": [
+  {
+   "files": {
+    "edges_lawgo_admrule.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "edges_lawgo_ordinance.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "manifest_sha256": "74752a75c65be43e00b3cee409be45ad6e0c6d1d61adbae61203481a4cee22db",
+   "run_id": "20261213-000001-graph-0001",
+   "stage": "graph"
+  },
+  {
+   "files": {
+    "lawmap.json": "3d9139d93cc3e6ef4e2f2ec1df425beaad1c5e7b38115d98ee71949c7f604f3d"
+   },
+   "manifest_sha256": "74752a75c65be43e00b3cee409be45ad6e0c6d1d61adbae61203481a4cee22db",
+   "run_id": "20261213-000003-lawmap-0003",
+   "stage": "lawmap"
+  },
+  {
+   "files": {
+    "bundles/": "82171f381135e529198870af527dd084ac3404b20ecf36610619e96953c9e536"
+   },
+   "manifest_sha256": "74752a75c65be43e00b3cee409be45ad6e0c6d1d61adbae61203481a4cee22db",
+   "run_id": "20261213-000005-reader_bundle-0005",
+   "stage": "reader_bundle"
+  },
+  {
+   "files": {
+    "impact_articles.jsonl": "e44baea24ac6d597a9655c04d94a66f28110ed77f33973dce73bfb0379e4fe59",
+    "impact_units.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "manifest_sha256": "74752a75c65be43e00b3cee409be45ad6e0c6d1d61adbae61203481a4cee22db",
+   "run_id": "20261213-000006-reader_impact-0006",
+   "stage": "reader_impact"
+  },
+  {
+   "files": {
+    "obligations/": "213ae2e0cc38524b2c21c8e5c19bdc12609c325a459425df47a74591e0ef6ab1"
+   },
+   "manifest_sha256": "74752a75c65be43e00b3cee409be45ad6e0c6d1d61adbae61203481a4cee22db",
+   "run_id": "20261213-000007-reader_obligations-0007",
+   "stage": "reader_obligations"
+  },
+  {
+   "files": {
+    "bodies.tsv": "0fa8de12cb108703f5fde5c4a12b9d6218f0a13e2a04c49a9438be2ce95fbd03",
+    "body_edges.tsv": "7284f38a2c9d58174829de89af3fc73353332a586ddc8930bf4b3ed1aaeab28f",
+    "counts.json": "c5d4a1764349e34a302dc72e780a60b1415706006e9d9cdd41f6130902f4b112",
+    "duplicate_names.tsv": "b30e88e45486ad9f1af70984e89c06c39f78108da8983182045d7aeb38371552",
+    "law_metrics.bodies.tsv": "17dea8df83f61343f427aa3d436856010cd482ab20b07168b5a3a6f64ed1db9e",
+    "near_duplicate_names.tsv": "5de247b2161b94cd384a0011bf87e8a98fd2825df1a5031db1bc9ed2388e7a82",
+    "samples.tsv": "6ccf4e0f5fce1c561c73336adfe5d3eada1970a01ff9bc29aa1889714727856c",
+    "stats.json": "a4bbadc1c78966d28872dbe60ff40cb9c996f884e228ed4a08eb7d6c3a24f4b8"
+   },
+   "manifest_sha256": "74752a75c65be43e00b3cee409be45ad6e0c6d1d61adbae61203481a4cee22db",
+   "run_id": "20261213-000008-survey_bodies-0008",
+   "stage": "survey_bodies"
+  },
+  {
+   "files": {
+    "article_metrics.complexity.tsv": "f0c019fd35285f02aad03529b86b08dfe3e9c6208f7d218c87f793da057141a0",
+    "by_ministry.tsv": "20adde22d72721e8a73c825206372a442e05ba837c811acb8ec1f0f164d1ad7e",
+    "counts.json": "918942f01034e620e580917526aaff2e579aa70bbdcb85ccc75931dc9c60cdeb",
+    "law_metrics.complexity.tsv": "6970fc81a01f04b0a3fcb6482985b11a9143dbd6b59ecfe0fb06158d19f7a51c",
+    "stats.json": "a4bbadc1c78966d28872dbe60ff40cb9c996f884e228ed4a08eb7d6c3a24f4b8",
+    "top_articles.tsv": "2fa47b2344f5bd73fc15663124ccbb61f743c104a20549ea850686f2535a4c5c",
+    "trend_by_year.tsv": "6b1723f11dd4519c9eda17ef570b18d990bbb30d3c584f1d5438ec81a2add991"
+   },
+   "manifest_sha256": "74752a75c65be43e00b3cee409be45ad6e0c6d1d61adbae61203481a4cee22db",
+   "run_id": "20261213-000009-survey_complexity-0009",
+   "stage": "survey_complexity"
+  },
+  {
+   "files": {
+    "by_ministry.tsv": "f6ecf5ac8f898574575c331bac23a9d74d0284f659dda86248e14a3bc617e392",
+    "counts.json": "13b447fae68c910abaf7300e64c837f87d72beb8dadca6c2e675a805b197c861",
+    "delegations.scope.tsv": "be55ebaaa9e5ac86521818646b89f25fbdd80875f28072ae2e3eda3295f56abc",
+    "law_metrics.delegation_scope.tsv": "6f74ac422bf687dff027ceb751c88b80c7088647353b2df88867543bcc5e4519",
+    "samples.tsv": "6756b65320e5da9f322ceb4815d925ab347b23503362d8d1142b2884bfe77353",
+    "stats.json": "a4bbadc1c78966d28872dbe60ff40cb9c996f884e228ed4a08eb7d6c3a24f4b8"
+   },
+   "manifest_sha256": "74752a75c65be43e00b3cee409be45ad6e0c6d1d61adbae61203481a4cee22db",
+   "run_id": "20261213-000011-survey_delegation_scope-000b",
+   "stage": "survey_delegation_scope"
+  },
+  {
+   "files": {
+    "communities.tsv": "a92a86d38b257034e3b8da3ddea98f7f9ac0a0e129f0bfd15883435971335315",
+    "community_mismatch.tsv": "d31029a3b5a5640b8e3830a6bb9a66555286e8e0b5aa1ea6724a521821b6a8c4",
+    "counts.json": "918942f01034e620e580917526aaff2e579aa70bbdcb85ccc75931dc9c60cdeb",
+    "law_metrics.network.tsv": "5e3c3b2a347a79c806b183fa85afd88765abf880069783b8533dc4da63f2be11",
+    "stats.json": "a4bbadc1c78966d28872dbe60ff40cb9c996f884e228ed4a08eb7d6c3a24f4b8",
+    "top_articles.tsv": "cf08121834480dbda4c039df6f2ed8385543211f41bf84b3d40099a9c8153d26",
+    "top_laws.tsv": "5da03713b9dea3e11e8aa6d9ce85dd4326178ceb1e6e218aacb66687f4b6ff4f"
+   },
+   "manifest_sha256": "74752a75c65be43e00b3cee409be45ad6e0c6d1d61adbae61203481a4cee22db",
+   "run_id": "20261213-000004-survey_network-0004",
+   "stage": "survey_network"
+  },
+  {
+   "files": {
+    "by_ministry.tsv": "a8df61a8cf75cb9a09d535bcf048ae9509a81ebe7b3437689e7e4004114300a1",
+    "by_promulgation_year.tsv": "7205ca6adc5bf3dd3da58f2608935e5c2ba6e71826132101fde46187f16f5776",
+    "counts.json": "8a787ad90667a2fd2c875b0fe6d7203fa0504e7e0978e5bd123fa941240b8667",
+    "law_metrics.style.tsv": "474557f821e4f427b8a35133656a6bbbc603bc903bdc46abc9546979768f57e6",
+    "rule_counts.tsv": "7e0521afe8b4a86cf386f59a8048d343a49a7d9a5f6f51043f2a84092d246547",
+    "samples.tsv": "198497218993fa26590db8a940255d3fef221901cd9b21aec31f7d0e2c7dcce4",
+    "stats.json": "a4bbadc1c78966d28872dbe60ff40cb9c996f884e228ed4a08eb7d6c3a24f4b8"
+   },
+   "manifest_sha256": "74752a75c65be43e00b3cee409be45ad6e0c6d1d61adbae61203481a4cee22db",
+   "run_id": "20261213-000010-survey_style-000a",
+   "stage": "survey_style"
+  }
+ ],
+ "judge_inputs": [
+  {
+   "file": "r1/delegation_scope.json",
+   "sha256": "60c8458d58a4ad57d7b6d62e8799613077f1eddc2338bfd16838bbaa4b1fdc64"
+  },
+  {
+   "file": "r1/style.json",
+   "sha256": "e9c94ff436be10456b69e2438af72e1fd507b5882f91b29c2becdd600c685a4c"
+  },
+  {
+   "file": "r3/bodies.json",
+   "sha256": "4547e9940be4aab1f313a2285207b74076030d8a3c7aaebc9521d9b2a5e46e84"
+  }
+ ],
+ "labels": {
+  "findings": "review candidates, not errors",
+  "precision": "lane = self-judged by the stage's lane; independent = judged by an independent seeded sample",
+  "statute_text": "not exported; read from the pinned corpus"
+ },
+ "schema": "lawlean.analyses/v1",
+ "total": {
+  "bytes": 38662,
+  "files": 48,
+  "gz_bytes": 12363
+ }
+}

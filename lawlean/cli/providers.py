@@ -134,8 +134,9 @@ def p_corpus_kinds(cfg, **_):
 @provider("profiles", "Compute profile names of lawlean-ml (names and memory budgets only, never machines). "
                       "Empty when lawlean-ml is not installed.")
 def p_profiles(cfg, **_):
-    ml = cfg.workspace / "lawlean-ml"
-    if str(ml) not in sys.path and ml.is_dir():
+    from lawlean.platform import mlpath
+    ml = mlpath.ml_dir(cfg.workspace)
+    if ml is not None and str(ml) not in sys.path:
         sys.path.append(str(ml))
     try:
         from lawlean_ml import profiles as ml_profiles
@@ -213,11 +214,10 @@ def p_lawgo_targets(cfg, **_):
     return _cache["lawgo_targets"]
 
 
-@provider("workspace_repos", "Sibling repositories of the workspace that take exported files: lawlean-data, "
-                             "lawlean-lean, lawlean-viewer.")
+@provider("workspace_repos", "Sibling repositories of the workspace that take exported files: lawlean-data "
+                             "and lawlean-lean.")
 def p_workspace_repos(cfg, **_):
-    return [item(n, "checkout present") for n in ("lawlean-data", "lawlean-lean", "lawlean-viewer", "lawlean-ml")
-            if (cfg.workspace / n).is_dir()]
+    return [item(n, "checkout present") for n in ("lawlean-data", "lawlean-lean") if (cfg.workspace / n).is_dir()]
 
 
 @provider("lean_dirs", "Directories that hold a Lean project (lakefile): the lawlean repository and sibling repos.")

@@ -1,0 +1,18 @@
+law_uid	title	kind	ministry	domain	force	in_degree	out_degree	pagerank	kcore	betweenness	community	community_size	community_domain	community_share	burden_laws	burden_articles	burden_depth	burden_d1	burden_d2	burden_d3	burden_weighted	own_domain_in_community	mismatch
+L011357	개인정보 보호법	법률		science_ict	in_force	5	3	0	1	0	0	17	science_ict	1	8	6460	3	3	4	1	5.25	1	0
+L011468	개인정보 보호법 시행령	대통령령		science_ict	in_force	0	3	0	1	0	0	17	science_ict	1	8	6760	3	3	3	2	5.0	1	0
+L900001	시험 법령 01	법률		science_ict	in_force	0	3	0	1	0	0	17	science_ict	1	10	7063	4	3	3	3	5.375	1	0
+L900002	시험 법령 01 시행령	대통령령		science_ict	in_force	0	2	0	1	0	0	17	science_ict	1	10	7210	4	2	3	4	4.625	1	0
+L900003	시험 법령 02	법률		science_ict	in_force	0	2	0	1	0	0	17	science_ict	1	9	7060	4	2	3	3	4.375	1	0
+L900010	시험 법령 03	법률		justice	in_force	12	2	0	1	0	0	17	justice	1	8	4660	4	2	3	2	4.125	1	0
+L900011	시험 법령 03 시행령	대통령령		justice	in_force	0	2	0	1	0	0	17	justice	1	8	6460	4	2	2	3	3.875	1	0
+L900012	시험 법령 04	법률		justice	in_force	2	2	0	1	0	0	17	justice	1	8	6760	4	2	3	2	4.125	1	0
+L900013	시험 법령 05	법률		justice	in_force	0	1	0	1	0	0	17	justice	1	9	7060	5	1	2	3	3.062	1	0
+L900014	시험 법령 06	법률		justice	in_force	0	2	0	1	0	0	17	justice	1	9	7060	4	2	3	3	4.375	1	0
+L900020	시험 법령 07	법률		education_culture	in_force	4	3	0	1	0	0	17	education_culture	1	8	6160	5	3	2	1	4.438	1	0
+L900021	시험 법령 07 시행령	대통령령		education_culture	in_force	0	2	0	1	0	0	17	education_culture	1	8	6940	5	2	2	2	3.688	1	0
+L900022	시험 법령 08	법률		education_culture	in_force	0	1	0	1	0	0	17	education_culture	1	9	7060	6	1	3	2	3.219	1	0
+L900023	시험 법령 09	법률		education_culture	in_force	0	1	0	1	0	0	17	education_culture	1	9	7060	4	1	3	4	3.625	1	0
+L900030	시험 법령 10	법률		land_transport	in_force	4	2	0	1	0	0	17	land_transport	1	8	5260	5	2	2	2	3.688	1	0
+L900031	시험 법령 11	법률		land_transport	in_force	0	2	0	1	0	0	17	land_transport	1	9	7060	5	2	3	2	4.188	1	0
+L900032	시험 법령 10 시행규칙	국토교통부령		land_transport	in_force	0	1	0	1	0	0	17	land_transport	1	8	7020	6	1	1	2	2.344	1	0

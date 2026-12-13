@@ -37,6 +37,11 @@ SYNTAX = {
 # gold answers or docs and are never touched: SYNTAX above is the full list of covered types.
 EXCLUDE = [
     ("third_party/*", "third-party material keeps its own licence"),
+    ("*/third_party/*", "third-party material keeps its own licence (app/web, lawlean-desktop)"),
+    ("*/dist/*", "build output of the web viewer and packages (normally untracked)"),
+    ("*/build/*", "build output and installer resources (normally untracked)"),
+    ("*/renderer/*", "built desktop UI bundle (normally untracked)"),
+    ("*.egg-info/*", "generated packaging metadata (normally untracked)"),
     ("*/vendor/*", "vendored code keeps its own licence"),
     ("*/node_modules/*", "installed packages (normally untracked)"),
     ("*.min.js", "minified third-party bundles"),

@@ -12,10 +12,16 @@ Method reference: `INSTRUCTIONS.md` (being split into `docs/`). Sym IR spec: `sy
 | `prompts/` | Korean prompts (the model reads Korean statutes) + JSON schemas |
 | `gold/` | human-labelled answers for evaluation |
 | `vocab/` | base vocabulary lists |
-| `viewer/` | legacy Electron viewer + sqlite indexer (to be replaced by the lawlean-viewer repo) |
+| `app/` | npm workspace: `data/` (`@lawlean/data`, the data layer shared with the desktop app: DataSource contract, StaticSource, DaemonSource, query logic, mock daemon, export fixtures) and `web/` (`@lawlean/web`, the web viewer; deployed to the lawlean-viewer Pages by the build workflow). History of the former lawlean-viewer repository. Read `app/AGENTS.md` |
+| `ml/` | lawlean-ml (dedicated models, triage gate, evaluation): own package and install step (`pip install -e ml`), imports `lawlean` directly; found by `lawlean-cli ml` through `lawlean/platform/mlpath.py`. History of the former lawlean-ml repository. Read `ml/AGENTS.md` |
+| `viewer/review/` | standalone page for human review of the gold labels (the rest of the old viewer is replaced by `app/` and the sibling repo `lawlean-desktop`, the desktop app) |
 | `website/` | mkdocs site (to be reduced to framework docs; landing moves to lawlean-website) |
-| `tests/` | `test_refs.py`, `test_checks.py` |
+| `tests/` | per area (`cli/`, `platform/`, `gui/`, ...), plus `test_refs.py`, `test_checks.py`, `test_privacy_guard.py` (no machine names or personal data in any tracked file, also in the sibling lawlean-desktop) and `test_spdx.py` |
+| `.github/` | `workflows/build.yml` (one build: Python package and tests, CLI schema JSON, web viewer, desktop installers, docs), `workflows/release.yml` (tag to one GitHub Release), `lawlean-desktop.ref` (pinned lawlean-desktop commit the build checks out) |
 | `docs/contracts/` | (new) shared contracts: run manifest, dataset layout, export format, daemon API, viewer DataSource |
+
+## Sibling repositories of the code
+`lawlean-desktop` (Electron app) is checked out beside this repository (`../lawlean-desktop` in the workspace; beside `lawlean/` in Actions). It takes `app/data` and `app/web/src` by relative path, so changes there must keep it building: after one, rebuild it (`cd ../lawlean-desktop && npm run build:ui`) and update `.github/lawlean-desktop.ref` once its new commit exists. No package is published.
 
 ## Commands (Windows dev PC)
 ```powershell
@@ -23,6 +29,8 @@ $env:PYTHONUTF8 = "1"                       # required: Korean/logic symbols cra
 .venv\Scripts\python -m pytest tests -q     # tests (create .venv first; ignore the Linux venv/)
 cd lean; lake build                          # Lean build (~18 jobs)
 .venv\Scripts\python scripts\01_enumerate.py --repo ..\data\legalize-kr --out ..\out\runs\<run_id>
+cd app; npm ci; npm test; npm run build      # web viewer and data layer (npm workspaces; npm run e2e for Playwright)
+cd ml; ..\.venv\Scripts\python -m pytest       # lawlean-ml tests
 ```
 Long commands (full-corpus stages, `lake build`, index builds) run in the background; wait for the exit notification, never poll.
 

@@ -1,6 +1,6 @@
 __pycache__/
 out/
-data/
+/data/
 lean/.lake/
 site/
 .venv/
@@ -8,3 +8,5 @@ backends.json
 venv
 private
 *.egg-info/
+build/
+dist/

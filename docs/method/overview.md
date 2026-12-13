@@ -39,7 +39,7 @@ The table lists the original stages. The current list of scripts, including the 
 | 4e precedent holdings | `04_llm_batch.py --task holding --corpus precedent` | ✓ | `llm/holding/` | §5.7 |
 | 4f conflict review | `04_llm_batch.py --task conflict` | ✓ | `llm/conflict/` | §12.1 |
 | 6 conflicts | `06_conflicts.py collect/report` | ✗ | `conflicts/` | §12.1 |
-| 7 visualization | `07_visualize.py` | ✗ | `viz/*.html` | [QUICKSTART](../../QUICKSTART.md#visualization) |
+| 7 visualization | `07_visualize.py` (deprecated: the viewer's law map and network replace `laws` and `ego`) | ✗ | `viz/*.html` | [QUICKSTART](../../QUICKSTART.md#visualization) |
 | review | (human) | | primitives, axioms, open-texture list | |
 
 Before running 4a on every law, **run 4a–5 end to end on 3–5 pilot laws** to freeze the IR schema (§8).

@@ -17861,7 +17861,7 @@
      "positional": false,
      "provider": "workspace_repos",
      "provider_args": {},
-     "provider_where": "Sibling repositories of the workspace that take exported files: lawlean-data, lawlean-lean, lawlean-viewer.",
+     "provider_where": "Sibling repositories of the workspace that take exported files: lawlean-data and lawlean-lean.",
      "required": false,
      "type": "path"
     },
@@ -18227,7 +18227,7 @@
      "positional": false,
      "provider": "workspace_repos",
      "provider_args": {},
-     "provider_where": "Sibling repositories of the workspace that take exported files: lawlean-data, lawlean-lean, lawlean-viewer.",
+     "provider_where": "Sibling repositories of the workspace that take exported files: lawlean-data and lawlean-lean.",
      "required": true,
      "type": "path"
     },
@@ -18369,7 +18369,7 @@
      "positional": false,
      "provider": "workspace_repos",
      "provider_args": {},
-     "provider_where": "Sibling repositories of the workspace that take exported files: lawlean-data, lawlean-lean, lawlean-viewer.",
+     "provider_where": "Sibling repositories of the workspace that take exported files: lawlean-data and lawlean-lean.",
      "required": true,
      "type": "path"
     },
@@ -20298,6 +20298,19 @@
   },
   {
    "allowed": null,
+   "commands": [],
+   "default": null,
+   "name": "LAWLEAN_DESKTOP",
+   "scope": "user",
+   "secret": false,
+   "summary": "Checkout of lawlean-desktop that lawlean-gui starts.",
+   "summary_ko": "lawlean-gui가 시작할 lawlean-desktop 체크아웃.",
+   "type": "path",
+   "when_unset": "The lawlean-desktop next to the checkout is used.",
+   "when_unset_ko": "체크아웃 옆의 lawlean-desktop을 씁니다."
+  },
+  {
+   "allowed": null,
    "commands": [
     "llm.batch",
     "llm.batch-fetch",
@@ -21488,11 +21501,11 @@
    "name": "LAWLEAN_VIEWER",
    "scope": "user",
    "secret": false,
-   "summary": "Checkout of the viewer that lawlean-gui starts.",
-   "summary_ko": "lawlean-gui가 시작할 뷰어 체크아웃.",
+   "summary": "Former layout: lawlean-viewer checkout whose desktop/ folder holds the shell.",
+   "summary_ko": "이전 구성: desktop/ 폴더에 셸이 있는 lawlean-viewer 체크아웃.",
    "type": "path",
-   "when_unset": "The viewer next to the checkout is used.",
-   "when_unset_ko": "체크아웃 옆의 뷰어를 씁니다."
+   "when_unset": "lawlean-desktop is looked for first.",
+   "when_unset_ko": "lawlean-desktop을 먼저 찾습니다."
   },
   {
    "allowed": null,
@@ -23035,7 +23048,7 @@
   },
   {
    "name": "workspace_repos",
-   "where": "Sibling repositories of the workspace that take exported files: lawlean-data, lawlean-lean, lawlean-viewer."
+   "where": "Sibling repositories of the workspace that take exported files: lawlean-data and lawlean-lean."
   }
  ],
  "schema": "lawlean.cli-schema/v1"

@@ -29,6 +29,12 @@ from lawlean.platform import log  # noqa: E402
 from lawlean.verify import dash  # noqa: E402
 
 
+def _ml_default(ws: Path) -> Path:
+    """lawlean-ml is ml/ of this repository; a sibling lawlean-ml checkout is the fallback."""
+    from lawlean.platform import mlpath
+    return mlpath.ml_dir(ws) or ws / "lawlean-ml"
+
+
 def main(argv: list[str] | None = None) -> int:
     ws = runs.workspace()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -37,7 +43,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--answers", required=True, type=Path, help="batch recovery run")
     ap.add_argument("--name", default="haiku_laws", help="sym run inside <answers>/sym_run")
     ap.add_argument("--corpus", type=Path, default=ws / "lawlean" / "out")
-    ap.add_argument("--ml", type=Path, default=ws / "lawlean-ml")
+    ap.add_argument("--ml", type=Path, default=_ml_default(ws))
     ap.add_argument("--cache", type=Path, default=ws / "data" / "collection" / "lawgo-api")
     ap.add_argument("--admrule", type=Path, default=ws / "data" / "admrule-kr")
     ap.add_argument("--out", type=Path, default=ws / "out" / "runs")

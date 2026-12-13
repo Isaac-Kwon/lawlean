@@ -1,0 +1,20 @@
+{
+  "name": "lawlean-app",
+  "version": "0.2.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "The lawlean web viewer and the data layer shared with the desktop app",
+  "workspaces": [
+    "data",
+    "web"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w web",
+    "build": "npm run build -w web",
+    "preview": "npm run preview -w web",
+    "check": "npm run check -w web && npm run check -w data",
+    "test": "npm test -w data && npm test -w web",
+    "e2e": "npm run e2e -w web",
+    "fixtures": "npm run fixtures -w data"
+  }
+}

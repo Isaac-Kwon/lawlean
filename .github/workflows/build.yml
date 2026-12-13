@@ -1,0 +1,401 @@
+name: build
+
+# One workflow builds everything: the Python package and its tests (with the Lean checks), the CLI schema JSON, the web
+# viewer, the desktop installers (Windows, macOS; lawlean-desktop is checked out beside this repository at the ref in
+# .github/lawlean-desktop.ref) and the docs site. release.yml calls this workflow on a tag and attaches every artifact
+# to one GitHub Release.
+#
+# Secrets (set by the owner, names only):
+#   VIEWER_DEPLOY_TOKEN       fine-grained token with contents:write on the lawlean-viewer repository; used only by the
+#                             deploy-viewer job on a push to main.
+#   DESKTOP_CHECKOUT_TOKEN    optional; token with contents:read on lawlean-desktop, needed only while that repository is
+#                             private.
+#
+# Layout on the runner: ${{ github.workspace }}/lawlean and ${{ github.workspace }}/lawlean-desktop side by side, so that
+# lawlean-desktop finds `../lawlean` without configuration.
+
+on:
+  push:
+    branches: [main, "lane/**"]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_call' }}
+
+env:
+  PYTHONUTF8: "1"
+
+jobs:
+  python:
+    name: python package, tests, Lean
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      LAWLEAN_PYTHON: python
+    defaults:
+      run:
+        working-directory: lawlean
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: lawlean
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Python packages
+        run: python -m pip install -r requirements.txt pytest build
+      - name: Lean toolchain (version from lean/lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Checks (pytest, lake build, Lean validation)
+        run: bash scripts/dev/check.sh
+      - name: lawlean-ml tests (own package; the core install does not pull it)
+        run: |
+          python -m pip install -e ml
+          cd ml && python -m pytest -q   # ml/pyproject.toml holds its own pytest config
+      - name: Build the package
+        run: python -m build --outdir dist
+      - name: The core wheel does not contain or require lawlean-ml
+        run: |
+          python - <<'EOF'
+          import glob, zipfile
+          wheel = glob.glob("dist/*.whl")[0]
+          names = zipfile.ZipFile(wheel).namelist()
+          assert not any(n.startswith("lawlean_ml") for n in names), "lawlean_ml is in the core wheel"
+          print(wheel, len(names), "files")
+          EOF
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: python-package
+          path: lawlean/dist/*
+          if-no-files-found: error
+
+  schema:
+    name: CLI schema JSON
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: lawlean
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: lawlean
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt
+      - name: Write the schema
+        run: |
+          mkdir -p ../artifacts
+          python -m lawlean.cli.main schema --json > ../artifacts/lawlean-cli-schema.json
+          python -c "import json,sys; d=json.load(open('../artifacts/lawlean-cli-schema.json',encoding='utf-8')); print('commands:', len(d.get('commands', d)))"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cli-schema
+          path: artifacts/lawlean-cli-schema.json
+          if-no-files-found: error
+
+  web:
+    name: web viewer
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: lawlean/app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: lawlean
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: lawlean/app/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      # No data is built in: the page reads ../lawlean-data/ at run time and says so while there is none.
+      - name: Build (relative base; works under any path)
+        run: npm run build
+      - name: Pack the build
+        run: |
+          mkdir -p ../../artifacts
+          (cd web/dist && zip -qr ../../../../artifacts/lawlean-web-viewer.zip .)
+      - name: Build for the lawlean-viewer Pages path
+        run: BASE_PATH=/lawlean-viewer/ npm run build
+      - name: Pack the Pages build
+        run: tar -C web/dist -czf ../../artifacts/lawlean-viewer-pages.tar.gz .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-viewer
+          path: |
+            artifacts/lawlean-web-viewer.zip
+            artifacts/lawlean-viewer-pages.tar.gz
+          if-no-files-found: error
+
+  desktop-ui:
+    name: desktop UI tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: lawlean
+          persist-credentials: false
+      - name: Pinned lawlean-desktop ref
+        id: pin
+        run: echo "ref=$(tr -d '[:space:]' < lawlean/.github/lawlean-desktop.ref)" >> "$GITHUB_OUTPUT"
+      - id: desk
+        continue-on-error: true
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.repository_owner }}/lawlean-desktop
+          ref: ${{ steps.pin.outputs.ref }}
+          path: lawlean-desktop
+          token: ${{ secrets.DESKTOP_CHECKOUT_TOKEN || github.token }}
+          persist-credentials: false
+      # Push and pull request: skip the desktop steps with a warning. A v* tag (release) must include the desktop build.
+      - name: Desktop checkout status
+        id: have
+        env:
+          OUTCOME: ${{ steps.desk.outcome }}
+          REF: ${{ steps.pin.outputs.ref }}
+          IS_RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') }}
+        run: |
+          if [ "$OUTCOME" = "success" ]; then
+            echo "have=true" >> "$GITHUB_OUTPUT"
+          elif [ "$IS_RELEASE" = "true" ]; then
+            echo "::error::release build: lawlean-desktop at the pinned ref $REF could not be checked out (see .github/lawlean-desktop.ref); push lawlean-desktop first, or set DESKTOP_CHECKOUT_TOKEN while it is private"
+            exit 1
+          else
+            echo "have=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::lawlean-desktop at the pinned ref $REF could not be checked out; the desktop jobs are skipped (a release build would fail here)"
+          fi
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.have.outputs.have == 'true'
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            lawlean/app/package-lock.json
+            lawlean-desktop/package-lock.json
+      - run: npm ci
+        if: steps.have.outputs.have == 'true'
+        working-directory: lawlean/app
+      - run: npm ci
+        if: steps.have.outputs.have == 'true'
+        working-directory: lawlean-desktop
+      - run: npm run check
+        if: steps.have.outputs.have == 'true'
+        working-directory: lawlean-desktop
+      - run: npm test
+        if: steps.have.outputs.have == 'true'
+        working-directory: lawlean-desktop
+      - run: npx playwright install --with-deps chromium
+        if: steps.have.outputs.have == 'true'
+        working-directory: lawlean-desktop
+      - run: npm run e2e
+        if: steps.have.outputs.have == 'true'
+        working-directory: lawlean-desktop
+
+  desktop:
+    name: desktop installer (${{ matrix.os }})
+    needs: desktop-ui
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            bin: lawlean-desktop/dist/win-unpacked/Lawlean.exe
+          - os: macos-latest
+            bin: lawlean-desktop/dist/mac-arm64/Lawlean.app/Contents/MacOS/Lawlean
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: lawlean
+          persist-credentials: false
+      - name: Pinned lawlean-desktop ref
+        id: pin
+        run: echo "ref=$(tr -d '[:space:]' < lawlean/.github/lawlean-desktop.ref)" >> "$GITHUB_OUTPUT"
+      - id: desk
+        continue-on-error: true
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.repository_owner }}/lawlean-desktop
+          ref: ${{ steps.pin.outputs.ref }}
+          path: lawlean-desktop
+          token: ${{ secrets.DESKTOP_CHECKOUT_TOKEN || github.token }}
+          persist-credentials: false
+      # Push and pull request: skip the desktop steps with a warning. A v* tag (release) must include the desktop build.
+      - name: Desktop checkout status
+        id: have
+        env:
+          OUTCOME: ${{ steps.desk.outcome }}
+          REF: ${{ steps.pin.outputs.ref }}
+          IS_RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') }}
+        run: |
+          if [ "$OUTCOME" = "success" ]; then
+            echo "have=true" >> "$GITHUB_OUTPUT"
+          elif [ "$IS_RELEASE" = "true" ]; then
+            echo "::error::release build: lawlean-desktop at the pinned ref $REF could not be checked out (see .github/lawlean-desktop.ref); push lawlean-desktop first, or set DESKTOP_CHECKOUT_TOKEN while it is private"
+            exit 1
+          else
+            echo "have=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::lawlean-desktop at the pinned ref $REF could not be checked out; the desktop jobs are skipped (a release build would fail here)"
+          fi
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.have.outputs.have == 'true'
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            lawlean/app/package-lock.json
+            lawlean-desktop/package-lock.json
+      - run: npm ci
+        if: steps.have.outputs.have == 'true'
+        working-directory: lawlean/app
+      - run: npm ci
+        if: steps.have.outputs.have == 'true'
+        working-directory: lawlean-desktop
+      - run: npm run build:ui
+        if: steps.have.outputs.have == 'true'
+        working-directory: lawlean-desktop
+      - name: Package (unsigned)
+        if: steps.have.outputs.have == 'true'
+        working-directory: lawlean-desktop
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            npm run package -- "-c.extraMetadata.version=${GITHUB_REF_NAME#v}"
+          else
+            npm run package
+          fi
+      - name: Smoke test the packaged app
+        if: steps.have.outputs.have == 'true'
+        working-directory: lawlean-desktop
+        env:
+          LAWLEAN_GUI_BIN: ${{ github.workspace }}/${{ matrix.bin }}
+        run: npm run smoke
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.have.outputs.have == 'true'
+        with:
+          name: desktop-${{ matrix.os }}
+          path: |
+            lawlean-desktop/dist/*.exe
+            lawlean-desktop/dist/*.dmg
+          if-no-files-found: error
+
+  docs:
+    name: docs site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: lawlean
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r website/requirements.txt
+        working-directory: lawlean
+      # The CLI docs are generated from the command schema, so lawlean itself must be importable.
+      - run: pip install -e .
+        working-directory: lawlean
+      - name: Generated CLI docs are current (script arrives with W8)
+        working-directory: lawlean
+        run: |
+          if [ -f scripts/dev/cli_docs.py ]; then python scripts/dev/cli_docs.py --check; else echo "scripts/dev/cli_docs.py not present yet; skipped"; fi
+      - run: mkdocs build --strict
+        working-directory: lawlean/website
+      - name: Pack the site
+        working-directory: lawlean/website
+        run: |
+          mkdir -p ../../artifacts
+          tar -C site -czf ../../artifacts/lawlean-docs-site.tar.gz .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-site
+          path: artifacts/lawlean-docs-site.tar.gz
+          if-no-files-found: error
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: lawlean/website/site
+
+  # Only on a push to main (never on a tag, a pull request or a call from release.yml).
+  deploy-docs:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # Publishes the web viewer to the lawlean-viewer repository's Pages (branch gh-pages), so that its URL does not change.
+  # Needs the secret VIEWER_DEPLOY_TOKEN and the Pages source of lawlean-viewer set to "Deploy from a branch: gh-pages".
+  deploy-viewer:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [web, python]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web-viewer
+          path: pages
+      - name: Check that the token is configured
+        id: token
+        env:
+          TOKEN: ${{ secrets.VIEWER_DEPLOY_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "have=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::secret VIEWER_DEPLOY_TOKEN is not set; the web viewer was not deployed"
+          else
+            echo "have=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Publish to lawlean-viewer (gh-pages)
+        if: steps.token.outputs.have == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.VIEWER_DEPLOY_TOKEN }}
+          SOURCE_SHA: ${{ github.sha }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          gh auth setup-git
+          git clone --depth 1 --branch gh-pages https://github.com/${OWNER}/lawlean-viewer.git site \
+            || { git init -q site && git -C site checkout -q -b gh-pages && git -C site remote add origin https://github.com/${OWNER}/lawlean-viewer.git; }
+          find site -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          tar -C site -xzf pages/lawlean-viewer-pages.tar.gz
+          touch site/.nojekyll
+          cd site
+          git config user.name "lawlean build"
+          git config user.email "build@example.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -q -m "Web viewer built from lawlean ${SOURCE_SHA}"
+          git push origin gh-pages

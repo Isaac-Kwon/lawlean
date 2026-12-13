@@ -25,6 +25,7 @@ lawlean이 읽는 모든 환경 변수입니다. 키는 비밀값이라 어디�
 | `LAWLEAN_BACKEND` | user | `ollama | openai | openrouter | anthropic` | `ollama` | 모델 백엔드. | ollama를 씁니다. | 17 |
 | `LAWLEAN_BACKENDS` | user | `path` |  | 백엔드 풀 설정 파일 (한도가 각각 다른 여러 접속 지점). | 백엔드 하나를 씁니다. | 17 |
 | `LAWLEAN_DATA` | user | `path` |  | 말뭉치(legalize-kr, admrule-kr, ordinance-kr)가 있는 디렉터리. | <작업 공간>/data를 씁니다 (또는 lawlean.toml의 경로). | 전체 |
+| `LAWLEAN_DESKTOP` | user | `path` |  | lawlean-gui가 시작할 lawlean-desktop 체크아웃. | 체크아웃 옆의 lawlean-desktop을 씁니다. | 없음 (진입점) |
 | `LAWLEAN_EFFORT` | user | `string` |  | Anthropic 백엔드의 추론 강도. | 모델의 기본값을 씁니다. | 17 |
 | `LAWLEAN_GUI_BIN` | user | `path` |  | lawlean-gui가 쓸 패키지된 데스크톱 빌드 실행 파일. | 설치된 빌드나 뷰어 체크아웃을 씁니다. | 없음 (진입점) |
 | `LAWLEAN_KEEP_ALIVE` | user | `string` | `30m` | ollama가 모델을 메모리에 두는 시간. | 30m을 씁니다. | 17 |
@@ -51,7 +52,7 @@ lawlean이 읽는 모든 환경 변수입니다. 키는 비밀값이라 어디�
 | `LAWLEAN_UNITS` | user | `path` |  | Lean 역번역에 쓰는 units.jsonl. | 명령이 안내 문구와 함께 멈춥니다. | `lean.backtranslate` |
 | `LAWLEAN_USER_CONFIG` | user | `path` |  | 사용자 설정 파일 경로. | 사용자 설정 디렉터리의 lawlean/lawlean.toml을 씁니다. | 전체 |
 | `LAWLEAN_VERBOSE` | user | `integer` | `1` | 로그 줄의 자세한 정도 (0 조용히, 1 보통, 2 이상 더 자세히). | 1을 씁니다. | 전체 |
-| `LAWLEAN_VIEWER` | user | `path` |  | lawlean-gui가 시작할 뷰어 체크아웃. | 체크아웃 옆의 뷰어를 씁니다. | 없음 (진입점) |
+| `LAWLEAN_VIEWER` | user | `path` |  | 이전 구성: desktop/ 폴더에 셸이 있는 lawlean-viewer 체크아웃. | lawlean-desktop을 먼저 찾습니다. | 없음 (진입점) |
 | `LAWLEAN_WORKSPACE` | user | `path` |  | 작업 공간 디렉터리 (data/, out/과 저장소들이 있는 폴더). | 현재 위치에서 위로 올라가며 처음 만나는, data/legalize-kr이 있는 디렉터리를 씁니다. | 전체 |
 | `NO_COLOR` | user | `boolean` |  | 비어 있지 않은 값이면 색을 끕니다. | 색을 씁니다. | 전체 |
 | `OLLAMA_HOST` | user | `string` |  | ollama 또는 OpenAI 호환 서버의 주소. | 이 컴퓨터의 서버를 씁니다 (ollama는 11434번, openai는 8000번 포트). | 17 |
@@ -93,4 +94,4 @@ lawlean이 읽는 모든 환경 변수입니다. 키는 비밀값이라 어디�
 | `run_stages` | Stage and tool ids of the stage registry (lawlean-cli stages ls). |
 | `runs` | Runs in out/runs and out/legacy. Arguments: stage (several separated by commas), artifact (the run must output it; several separated by commas mean any of them), stage, status (default succeeded). The run that is current for its stage is marked. |
 | `sym_runs` | Runs that hold sym answers (artifact sym_answers), newest first. |
-| `workspace_repos` | Sibling repositories of the workspace that take exported files: lawlean-data, lawlean-lean, lawlean-viewer. |
+| `workspace_repos` | Sibling repositories of the workspace that take exported files: lawlean-data and lawlean-lean. |

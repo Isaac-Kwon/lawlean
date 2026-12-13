@@ -1,0 +1,4 @@
+body_id	body	creator_law_uid	creator_law	kind	creator_uid	article	how	sub_body	generic	ministry	force	creator_promulgated
+B00001	시험위원회	L900010	시험 법령 03	법률	L900010.A5.P1	A5	설치		0	법무부	in_force	2020-01-01
+B00002	시험센터	L900020	시험 법령 07	법률	L900020.A9.P1	A9	설치		0	교육부	in_force	2020-01-01
+B00003	위원회	L900030	시험 법령 10	법률	L900030.A3.P1	A3	설치		1	국토교통부	in_force	2020-01-01

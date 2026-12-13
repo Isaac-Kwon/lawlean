@@ -111,6 +111,8 @@ Most scripts accept `-q` (quiet), default (progress bars), `-v` (per document), 
 
 ## Visualization
 
+`07_visualize.py` is deprecated. The web viewer replaces `ego` and `laws`: the network around a law or article is `#/ego/<uid>` (linked from every law and article page) and the law map is `#/map`. `dashboard` stays until its charts are in the viewer. The commands below still work.
+
 ```bash
 python scripts/07_visualize.py ego --out out --unit L011357.A15 --depth 1 --html out/viz/pipa15.html   # network around one article
 python scripts/07_visualize.py laws --out out --top 150 --html out/viz/laws.html                       # law citation network

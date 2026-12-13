@@ -1,0 +1,102 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #app { height: 100%; margin: 0; }
+#app { display: flex; flex-direction: column; }
+body { background: var(--bg); color: var(--text); font: var(--fs)/1.6 var(--font); }
+a { color: var(--accent); text-decoration: none; text-underline-offset: 2px; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+::selection { background: var(--mark); color: var(--text); }
+h1, h2, h3, h4 { line-height: 1.35; margin: var(--sp-6) 0 var(--sp-2); letter-spacing: -0.01em; word-break: keep-all; }
+h1 { font-size: var(--fs-xl); margin-top: var(--sp-2); }
+h2 { font-size: var(--fs-lg); }
+h3, h4 { font-size: var(--fs); }
+code, pre { font-family: var(--mono); font-size: var(--fs-sm); }
+ul.plain { list-style: none; margin: 0; padding: 0; }
+ul.plain > li { padding: 2px 0; }
+.muted { color: var(--muted); }
+.small { font-size: var(--fs-sm); }
+.error { color: var(--danger); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---- controls ---- */
+button, input, select {
+  font: inherit; color: var(--text); background: var(--bg); min-height: var(--control-h);
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 2px var(--sp-2);
+}
+input[type="checkbox"], input[type="radio"] { min-height: 0; accent-color: var(--accent); }
+input[type="search"], input[type="text"] { padding: 2px var(--sp-3); }
+button { cursor: pointer; }
+button:hover:not(:disabled) { background: var(--surface); }
+button:disabled { cursor: default; color: var(--muted); }
+button[aria-pressed="true"], button[aria-pressed="true"]:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-on); }
+
+/* A segmented choice: joined buttons. */
+.seg { display: inline-flex; flex-wrap: wrap; }
+.seg > button { border-radius: 0; margin-left: -1px; }
+.seg > button:first-child { border-radius: var(--radius) 0 0 var(--radius); margin-left: 0; }
+.seg > button:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+
+/* Tabs: a row of panels, the chosen one underlined. */
+.tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--border); margin-bottom: var(--sp-3); }
+.tabs > button {
+  border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--muted);
+  padding: var(--sp-1) var(--sp-2); margin-bottom: -1px;
+}
+.tabs > button:hover:not(:disabled) { color: var(--text); background: var(--surface); }
+.tabs > button[aria-pressed="true"], .tabs > button[aria-pressed="true"]:hover {
+  background: none; color: var(--text); border-bottom-color: var(--accent); font-weight: 600;
+}
+
+.badge {
+  display: inline-block; font-size: var(--fs-sm); line-height: 1.5; padding: 0 var(--sp-1);
+  border: 1px solid var(--border); border-radius: var(--radius); color: var(--muted); white-space: nowrap;
+}
+.badge.warn { color: var(--warn); border-color: var(--warn); }
+.badge.deleg { color: var(--deleg); border-color: var(--deleg); }
+
+/* ---- tables ---- */
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); padding: 6px var(--sp-2); }
+th { color: var(--muted); font-weight: 600; font-size: var(--fs-sm); white-space: nowrap; }
+thead th { border-bottom-width: 2px; background: var(--bg); }
+tbody tr:hover > td { background: var(--surface); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.nowrap { white-space: nowrap; }
+
+/* ---- states ---- */
+.state { border: 1px dashed var(--border); border-radius: var(--radius-lg); padding: var(--sp-4); color: var(--muted); }
+.state.error { border-style: solid; border-color: var(--danger); color: var(--danger); }
+
+/* ---- layout ---- */
+.page { max-width: 1040px; margin: 0 auto; padding: var(--sp-4) var(--sp-6) var(--sp-6); width: 100%; }
+.toolbar { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; margin: var(--sp-2) 0; }
+.columns { display: grid; grid-template-columns: 272px minmax(0, 1fr) minmax(300px, 34%); height: 100%; min-height: 0; }
+.columns.two { grid-template-columns: 272px minmax(0, 1fr); }
+.columns > * { overflow: auto; min-height: 0; min-width: 0; padding: var(--sp-3); }
+.columns > section { padding: var(--sp-4) var(--sp-6) var(--sp-6); }
+.columns > section > * { max-width: var(--measure); }
+.columns > nav { border-right: 1px solid var(--border); background: var(--surface); }
+.columns > aside { border-left: 1px solid var(--border); }
+/* Narrow: one column, the text first and the structure tree after it. */
+@media (max-width: 900px) {
+  .columns, .columns.two { display: flex; flex-direction: column; height: auto; }
+  .columns > * { overflow: visible; }
+  .columns > section { padding: var(--sp-3); }
+  .columns > nav { order: 2; max-height: 60vh; overflow: auto; border-right: 0; border-top: 1px solid var(--border); }
+  .columns > aside { order: 1; border-left: 0; border-top: 1px solid var(--border); }
+  .page { padding: var(--sp-3); }
+}
+
+/* Origin labels (lib/Prov.svelte). The text says the origin; the border style repeats it without colour. */
+.prov {
+  display: inline-block; padding: 0 var(--sp-1); border: 1px solid var(--muted); border-radius: var(--radius);
+  background: transparent; color: var(--muted); font-size: 11px; font-weight: 400; line-height: 15px;
+  text-align: left; white-space: normal; overflow-wrap: anywhere; vertical-align: middle;
+}
+button.prov { min-height: 0; cursor: pointer; }
+button.prov:hover { color: var(--text); border-color: var(--text); }
+.prov.model { border-style: double; border-width: 3px; line-height: 13px; }
+.prov.api { border-width: 1px 1px 1px 4px; }
+.prov.browser { border-style: dotted; }
+.prov.unknown, .prov.file { border-style: dashed; }
