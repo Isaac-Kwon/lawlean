@@ -2,11 +2,13 @@
 """Reader uses of the statute graph (lane RE): what depends on an article, and what to read with it.
 
   python scripts/reader.py impact --graph <graph run> [--analyses <analyses run>] [--max-depth 3] [--cap 300]
+  python scripts/reader.py obligations --graph <graph run> --extract-rules <extract_rules run> [--law L001999] [--export md|docx|both]
   python scripts/reader.py bundle --graph <graph run> --extract-rules <extract_rules run> [--budget 20000]
                                   [--law L001692 ...] [--sample 20] [--judgements FILE]
 
 impact (RE3): for every article, the articles that cite it, apply it with 준용, cite it as the basis of a lower
 statute, and the lower rules (시행령, 행정규칙, 조례) it delegates to, with depth and edge kind.
+obligations (RE2): per law and actor, the filing duties with deadline, 별지 서식 and the sanction for a breach.
 bundle (RE1): for every article, what to read with it: the 준용 targets with their text and the rule-based
 substitutions, the defined terms, the delegation chain, 부칙 and effective dates, related decisions.
 
@@ -102,6 +104,27 @@ def cmd_bundle(a) -> int:
     return 0
 
 
+def cmd_obligations(a) -> int:
+    from lawlean.reader import obligations, tables
+    g = a.graph.resolve()
+    er = a.extract_rules.resolve()
+    an = a.analyses.resolve() if a.analyses else None
+    today = today_of(an, a.today)
+    actors = (a.actors or tables.VOCAB / "actors.tsv").resolve()
+    filings = (a.filings or tables.VOCAB / "filings.tsv").resolve()
+    inputs = graph_inputs(g) + [common.file_input(er / "sanctions.jsonl", run_id_of(er)),
+                                common.file_input(actors), common.file_input(filings)]
+    params = {"graph_run": run_id_of(g), "extract_rules_run": run_id_of(er), "today": today, "laws": a.law or None, "export": a.export}
+    cfg = {"graph": g, "extract_rules": er, "today": today, "laws": a.law or None, "export": a.export, "actors": actors, "filings": filings}
+
+    def body(path_of, progress):
+        return obligations.run(cfg, path_of, params, progress)
+    where, res = common.execute("reader_obligations", "Per-actor obligation sheets (RE2)", params, inputs, a.plain, a.dest, body)
+    print(where)
+    print(json.dumps(res["counts"], ensure_ascii=False))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -134,6 +157,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--ccourt", type=Path, help="ccourt.jsonl of 01c_ccourt (Constitutional Court decisions), if collected")
     p.add_argument("--judgements", type=Path, help="json with the hand judgement of the sample (kept in the run)")
     p.set_defaults(func=cmd_bundle)
+    p = sub.add_parser("obligations", help="per-actor obligation sheets (RE2)")
+    common_opts(p)
+    p.add_argument("--extract-rules", type=Path, required=True, help="extract_rules run (sanctions.jsonl)")
+    p.add_argument("--law", action="append", help="law uid to build; repeat for several (default: every law)")
+    p.add_argument("--export", choices=["md", "docx", "both", "none"], default="md", help="sheet files to write next to the JSON")
+    p.add_argument("--actors", type=Path, help="actor table (default vocab/actors.tsv)")
+    p.add_argument("--filings", type=Path, help="filing-noun table (default vocab/filings.tsv)")
+    p.set_defaults(func=cmd_obligations)
     a = ap.parse_args(argv)
     return a.func(a)
 

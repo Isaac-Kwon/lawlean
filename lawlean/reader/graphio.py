@@ -77,6 +77,7 @@ class Graph:
     fwd_basis: dict[str, list[Edge]] = field(default_factory=lambda: defaultdict(list))   # source article -> basis edges
     mutatis: dict[str, list[dict]] = field(default_factory=lambda: defaultdict(list))     # source article -> edge rows
     deleg: dict[str, list[dict]] = field(default_factory=lambda: defaultdict(list))       # source article -> delegation edges
+    attach: dict[str, list[dict]] = field(default_factory=lambda: defaultdict(list))      # source article -> 별지 서식 edges
     lawgo: dict[str, list[dict]] = field(default_factory=lambda: defaultdict(list))       # source article -> 행정규칙/조례 edges
     counts: dict[str, int] = field(default_factory=dict)
     units_path: Path | None = None
@@ -191,6 +192,9 @@ def scan_edges(g: Graph, progress: Progress | None = None, want: tuple[str, ...]
                 g.rev[ta].append(Edge(src, t, "mutatis", "mutatis", (e.get("record") or {}).get("status") != "decided",
                                       e.get("surface", "")))
                 c["mutatis_targets"] += 1
+        elif k == "attachment" and "attachment" in want:
+            g.attach[sa].append(e)
+            c["attachment_rows"] += 1
         elif k == "delegation" and "delegation" in want:
             g.deleg[sa].append(e)
             c["delegation_rows"] += 1

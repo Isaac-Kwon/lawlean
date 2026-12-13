@@ -26,6 +26,7 @@ Rule-based analyses over the corpus and the graph.
 | [`quantities`](#analysis-quantities) | Numbers in sym answers as typed values (N1.1) |
 | [`reader-bundle`](#analysis-reader-bundle) | Article reading bundles: 준용 targets, terms, delegation chain, 부칙, decisions (RE1) |
 | [`reader-impact`](#analysis-reader-impact) | Amendment impact index: what depends on each article, to what depth (RE3) |
+| [`reader-obligations`](#analysis-reader-obligations) | Per-actor obligation sheets: filings, deadlines, forms, sanctions (RE2) |
 | [`survey-abbrev`](#analysis-survey-abbrev) | Defined-term and abbreviation consistency review candidates (PA4) |
 | [`survey-bodies`](#analysis-survey-bodies) | Registry of bodies created by statute, who refers to them, near-duplicate names (PA9) |
 | [`survey-boilerplate`](#analysis-survey-boilerplate) | Boilerplate clusters (shingles + MinHash), deviants and 양벌규정 without the due-care proviso (PA6) |
@@ -546,6 +547,31 @@ lawlean-cli analysis reader-impact --graph <GRAPH>
 | `--max-depth` | `integer` | `3` |  | 자유 입력 (number) | how many steps of dependents to follow |
 | `--cap` | `integer` | `300` |  | 자유 입력 (number) | largest number of entries listed per article |
 | `--check` (반복 가능) | `string` |  |  | 자유 입력 (text); `@파일` 가능 | article uid to check against an independent scan; repeat for several |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+
+### `analysis reader-obligations` { #analysis-reader-obligations }
+
+Per-actor obligation sheets: filings, deadlines, forms, sanctions (RE2)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+**예시**
+
+```bash
+lawlean-cli analysis reader-obligations --graph <GRAPH> --extract-rules <EXTRACT_RULES>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--graph` | `path` |  | 예 | `runs`에서 | graph run (units, laws, edges, parsed/) |
+| `--analyses` | `path` |  |  | 자유 입력 (path) | analyses run (stage 03): hub_laws.csv and the reference date |
+| `--today` | `string` |  |  | 자유 입력 (date) | reference date YYYY-MM-DD for in-force status (default: the analyses run's date) |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | status lines instead of the screen |
+| `--extract-rules` | `path` |  | 예 | 자유 입력 (path) | extract_rules run (sanctions.jsonl) |
+| `--law` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | law uid to build; repeat for several (default: every law) |
+| `--export` | `string` | `md` |  | 다음 중 하나 `md`, `docx`, `both`, `none` | sheet files to write next to the JSON |
+| `--actors` | `path` |  |  | 자유 입력 (path) | actor table (default vocab/actors.tsv) |
+| `--filings` | `path` |  |  | 자유 입력 (path) | filing-noun table (default vocab/filings.tsv) |
 | `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
 
 ### `analysis survey-abbrev` { #analysis-survey-abbrev }

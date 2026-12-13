@@ -6356,6 +6356,231 @@
    "target": "tool_analysis_reader_impact"
   },
   {
+   "description": "Per-actor obligation sheets: filings, deadlines, forms, sanctions (RE2)",
+   "examples": [
+    "lawlean-cli analysis reader-obligations --graph <GRAPH> --extract-rules <EXTRACT_RULES>"
+   ],
+   "group": "analysis",
+   "id": "analysis.reader-obligations",
+   "kind": "tool",
+   "name": "reader-obligations",
+   "options": [
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--graph"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "graph run (units, laws, edges, parsed/)",
+     "multiple": false,
+     "name": "graph",
+     "positional": false,
+     "provider": "runs",
+     "provider_args": {
+      "artifact": "edges"
+     },
+     "provider_where": "Runs in out/runs and out/legacy. Arguments: stage (several separated by commas), artifact (the run must output it; several separated by commas mean any of them), stage, status (default succeeded). The run that is current for its stage is marked.",
+     "required": true,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--analyses"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "analyses run (stage 03): hub_laws.csv and the reference date",
+     "multiple": false,
+     "name": "analyses",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": false,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--today"
+     ],
+     "free_text": true,
+     "free_text_kind": "date",
+     "help": "reference date YYYY-MM-DD for in-force status (default: the analyses run's date)",
+     "multiple": false,
+     "name": "today",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a date, YYYY-MM-DD.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [
+      "--plain"
+     ],
+     "choices": null,
+     "default": false,
+     "flags": [
+      "--no-tui"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "status lines instead of the screen",
+     "multiple": false,
+     "name": "plain",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--extract-rules"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "extract_rules run (sanctions.jsonl)",
+     "multiple": false,
+     "name": "extract_rules",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": true,
+     "type": "path"
+    },
+    {
+     "accepts_file": true,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--law"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "law uid to build; repeat for several (default: every law)",
+     "multiple": true,
+     "name": "law",
+     "positional": false,
+     "provider": "laws",
+     "provider_args": {},
+     "provider_where": "Laws of the current 01_enumerate run: uid and title (the corpus at the pinned commit).",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": [
+      "md",
+      "docx",
+      "both",
+      "none"
+     ],
+     "default": "md",
+     "flags": [
+      "--export"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "sheet files to write next to the JSON",
+     "multiple": false,
+     "name": "export",
+     "positional": false,
+     "provider": "enum",
+     "provider_args": {},
+     "provider_where": "A fixed list of values of this command.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--actors"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "actor table (default vocab/actors.tsv)",
+     "multiple": false,
+     "name": "actors",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": false,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--filings"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "filing-noun table (default vocab/filings.tsv)",
+     "multiple": false,
+     "name": "filings",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": false,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--job"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Queue the command on the daemon instead of running it here.",
+     "multiple": false,
+     "name": "job",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Per-actor obligation sheets: filings, deadlines, forms, sanctions (RE2)",
+   "target": "tool_analysis_reader_obligations"
+  },
+  {
    "description": "Defined-term and abbreviation consistency review candidates (PA4)",
    "examples": [
     "lawlean-cli analysis survey-abbrev --graph <GRAPH>"
