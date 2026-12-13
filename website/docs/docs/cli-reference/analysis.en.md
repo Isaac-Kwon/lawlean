@@ -52,6 +52,8 @@ Measurements quoted in the architecture decision records (Q3.2)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#analysis.adr-measure">Command flow</a>
+
 **Examples**
 
 ```bash
@@ -61,13 +63,15 @@ lawlean-cli analysis adr-measure
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--statutes` | `path` |  |  | free path | Directory or run with the statute texts. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis analyses` { #analysis-analyses }
 
 Rule-based analyses on the graph
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.analyses">Command flow</a>
 
 Rule-based analyses on the graph. Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `term_uses`, `terms`, `units` (the current run of the producing stage unless --input-run names another). Writes: `analysis`.
 
@@ -81,15 +85,17 @@ lawlean-cli analysis analyses --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--today` | `string` |  |  | free date | YYYY-MM-DD; default: the corpus pin date |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis base-vocab` { #analysis-base-vocab }
 
 Links from the corpus to the base vocabulary
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.base-vocab">Command flow</a>
 
 Links from the corpus to the base vocabulary. Reads the outputs of earlier runs: `laws`, `terms`, `units` (the current run of the producing stage unless --input-run names another). Writes: `base_links`.
 
@@ -103,15 +109,17 @@ lawlean-cli analysis base-vocab --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--lean` | `string` |  |  | free text | Law uid for which a Lean scaffold of the base vocabulary is written. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis base-vocab-build` { #analysis-base-vocab-build }
 
 Build the base vocabulary files
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.base-vocab-build">Command flow</a>
 
 **Examples**
 
@@ -122,16 +130,18 @@ lawlean-cli analysis base-vocab-build --out <OUT>
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--out` | `path` |  | yes | free path | 01/02 output dir that contains the six codes |
-| `--verbose -v` | `string` | `0` |  | free text | Print more detail. |
-| `--no-tui` | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
-| `--quiet -q` | `boolean` | `false` |  | switch | Print only warnings and errors. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--verbose -v` (common) | `string` | `0` |  | free text | Print more detail. |
+| `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
+| `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis clauses` { #analysis-clauses }
 
 Clause split and particle role candidates (Q1.2)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.clauses">Command flow</a>
 
 **Examples**
 
@@ -141,21 +151,23 @@ lawlean-cli analysis clauses
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--out` | `path` |  |  | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
+| `--out` (common) | `path` |  |  | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
 | `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | L-ID (repeat) |
 | `--all` | `boolean` | `false` |  | switch | every statute (no comparison) |
 | `--jobs` | `integer` | `6` |  | free number | Number of parallel processes. |
 | `--plain` | `boolean` | `false` |  | switch | status lines instead of the progress screen |
-| `--verbose -v` | `string` | `0` |  | free text | Print more detail. |
-| `--no-tui` | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
-| `--quiet -q` | `boolean` | `false` |  | switch | Print only warnings and errors. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--verbose -v` (common) | `string` | `0` |  | free text | Print more detail. |
+| `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
+| `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis conflicts` { #analysis-conflicts }
 
 Conflict candidates and report
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.conflicts">Command flow</a>
 
 Conflict candidates and report. Reads the outputs of earlier runs: `edges`, `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `analysis`.
 
@@ -169,15 +181,17 @@ lawlean-cli analysis conflicts --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--cmd` | `string` | `collect` |  | one of `collect`, `report` | `collect`: gather conflict candidates; `report`: write the report after the model review. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis decompose` { #analysis-decompose }
 
 Split sentences into clauses
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.decompose">Command flow</a>
 
 Split sentences into clauses. Reads the outputs of earlier runs: `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `decomp`.
 
@@ -190,17 +204,19 @@ lawlean-cli analysis decompose --job
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
+| `--law` (repeatable) (common) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
 | `--samples` | `integer` |  |  | free number | Number of example sentences kept per pattern. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis ext-analyses` { #analysis-ext-analyses }
 
 Analyses across rules, ordinances and precedents
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.ext-analyses">Command flow</a>
 
 Analyses across rules, ordinances and precedents. Reads the outputs of earlier runs: `edges`, `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `analysis`.
 
@@ -213,15 +229,17 @@ lawlean-cli analysis ext-analyses --job
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis extract-rules` { #analysis-extract-rules }
 
 Extract by rule what needs no model: `sanctions`, `delegations`, `comparisons`
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.extract-rules">Command flow</a>
 
 **Examples**
 
@@ -239,20 +257,22 @@ lawlean-cli analysis extract-rules --graph <GRAPH> --gate <GATE> --answers <ANSW
 | `--ml` | `path` |  |  | free path | Directory of lawlean-ml output to use. |
 | `--cache` | `path` |  |  | free path | Directory with the cached law.go.kr answers. |
 | `--admrule` | `path` |  |  | free path | Directory of the administrative-rule corpus (admrule-kr checkout at the pinned commit). |
-| `--out` | `path` |  |  | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
-| `--workers` | `integer` | `6` |  | free number | Number of parallel workers. |
-| `--seed` | `integer` | `20261212` |  | free number | Seed of the random sample, so a run can be repeated. |
+| `--out` (common) | `path` |  |  | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
+| `--workers` (common) | `integer` | `6` |  | free number | Number of parallel workers. |
+| `--seed` (common) | `integer` | `20261212` |  | free number | Seed of the random sample, so a run can be repeated. |
 | `--profile` | `string` | `local` |  | from `profiles` | compute profile name recorded in the manifest |
-| `--verbose -v` | `string` | `0` |  | free text | Print more detail. |
-| `--no-tui` | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
-| `--quiet -q` | `boolean` | `false` |  | switch | Print only warnings and errors. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--verbose -v` (common) | `string` | `0` |  | free text | Print more detail. |
+| `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
+| `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis foundation-measure` { #analysis-foundation-measure }
 
 Measure how sym answers name their predicates (ADR 0004)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.foundation-measure">Command flow</a>
 
 **Examples**
 
@@ -265,16 +285,18 @@ lawlean-cli analysis foundation-measure
 | `cmd` (positional) | `string` | `measure` |  | one of `measure`, `score` | Which action to run; the choices list every action of this command. |
 | `--run` | `path` |  |  | from `runs` | Run (or run directory) to read the input from. |
 | `--sample-per-tier` | `integer` | `40` |  | free number | Sample size per tier. |
-| `--seed` | `integer` | `20261212` |  | free number | Seed of the random sample, so a run can be repeated. |
+| `--seed` (common) | `integer` | `20261212` |  | free number | Seed of the random sample, so a run can be repeated. |
 | `--terms` | `path` |  |  | free path | stage 02 terms.jsonl of the full corpus (law-defined terms) |
 | `--sample` | `path` |  |  | free path | Use a random sample of this size instead of everything. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis gosi-link` { #analysis-gosi-link }
 
 Link administrative rules to the statute provisions that delegate to them (Q3.1)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.gosi-link">Command flow</a>
 
 **Examples**
 
@@ -287,13 +309,15 @@ lawlean-cli analysis gosi-link
 | `--data` | `path` |  |  | from `data_dirs` | Data directory that holds the corpora (the workspace data folder by default). |
 | `--statutes` | `path` |  |  | free path | Directory or run with the statute texts. |
 | `--limit` | `integer` | `0` |  | free number | Stop after this many items (0 or empty: no limit). |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis implicit-terms` { #analysis-implicit-terms }
 
 Implicit cross-law term links
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.implicit-terms">Command flow</a>
 
 Implicit cross-law term links. Reads the outputs of earlier runs: `law_graph`, `laws`, `terms`, `units` (the current run of the producing stage unless --input-run names another). Writes: `implicit_terms`.
 
@@ -306,17 +330,19 @@ lawlean-cli analysis implicit-terms --job
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
+| `--law` (repeatable) (common) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
 | `--max-cand` | `integer` |  |  | free number | Largest number of candidate links kept per term. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis law-dates` { #analysis-law-dates }
 
 Date table of the pinned snapshot and date-based queries (Q1.1)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.law-dates">Command flow</a>
 
 **Examples**
 
@@ -333,17 +359,19 @@ lawlean-cli analysis law-dates <CMD>
 | `--at` | `string` |  |  | free date | Date to look at, as YYYY-MM-DD. |
 | `--list` | `string` |  |  | one of `in_force`, `pending`, `unavailable`, `repealed`, `unknown` | Which kind of law to list: in `force`, `pending`, `unavailable`, `repealed` or unknown. |
 | `--limit` | `integer` | `10` |  | free number | Stop after this many items (0 or empty: no limit). |
-| `--seed` | `integer` | `0` |  | free number | Seed of the random sample, so a run can be repeated. |
-| `--verbose -v` | `string` | `0` |  | free text | Print more detail. |
-| `--no-tui` | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
-| `--quiet -q` | `boolean` | `false` |  | switch | Print only warnings and errors. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--seed` (common) | `integer` | `0` |  | free number | Seed of the random sample, so a run can be repeated. |
+| `--verbose -v` (common) | `string` | `0` |  | free text | Print more detail. |
+| `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
+| `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis legal-checks` { #analysis-legal-checks }
 
 Statute-specific structures and checks
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.legal-checks">Command flow</a>
 
 Statute-specific structures and checks. Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `parsed_docs`, `term_uses`, `terms`, `units` (the current run of the producing stage unless --input-run names another). Writes: `analysis`.
 
@@ -357,15 +385,17 @@ lawlean-cli analysis legal-checks --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--min-cite` | `integer` |  |  | free number | Smallest number of citations for a statute to be listed. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis open-texture` { #analysis-open-texture }
 
 Open-texture registry
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.open-texture">Command flow</a>
 
 Open-texture registry. Reads the outputs of earlier runs: `units` (the current run of the producing stage unless --input-run names another). Writes: `analysis`.
 
@@ -379,15 +409,17 @@ lawlean-cli analysis open-texture --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--corpus` (repeatable) | `string` |  |  | one of `law`, `admrule`, `ordinance` | Corpora to scan; empty means all. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis predicates` { #analysis-predicates }
 
 Clause-final predicates and action families
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.predicates">Command flow</a>
 
 Clause-final predicates and action families. Reads the outputs of earlier runs: `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `predicates`.
 
@@ -400,18 +432,20 @@ lawlean-cli analysis predicates --job
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
+| `--law` (repeatable) (common) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
 | `--min-freq` | `integer` |  |  | free number | Smallest frequency for an item to be listed. |
 | `--examples` | `integer` |  |  | free number | Number of example sentences kept per predicate. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis prefilter` { #analysis-prefilter }
 
 Rule routes over the pinned corpora (T0 prefilter)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.prefilter">Command flow</a>
 
 **Examples**
 
@@ -422,19 +456,21 @@ lawlean-cli analysis prefilter
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--corpus` (repeatable) | `string` |  |  | one of `admrule-kr`, `legalize-kr`, `ordinance-kr` | default: all three |
-| `--workers` | `integer` | `8` |  | free number | Number of parallel workers. |
+| `--workers` (common) | `integer` | `8` |  | free number | Number of parallel workers. |
 | `--sample` | `integer` | `100` |  | free number | Use a random sample of this size instead of everything. |
-| `--seed` | `integer` | `20261212` |  | free number | Seed of the random sample, so a run can be repeated. |
-| `--verbose -v` | `string` | `0` |  | free text | Print more detail. |
-| `--no-tui` | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
-| `--quiet -q` | `boolean` | `false` |  | switch | Print only warnings and errors. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--seed` (common) | `integer` | `20261212` |  | free number | Seed of the random sample, so a run can be repeated. |
+| `--verbose -v` (common) | `string` | `0` |  | free text | Print more detail. |
+| `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
+| `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis q5-compare` { #analysis-q5-compare }
 
 Compare sym answers across the corpus (Q5)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.q5-compare">Command flow</a>
 
 **Examples**
 
@@ -445,16 +481,18 @@ lawlean-cli analysis q5-compare --sym <SYM> --out <OUT>
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--sym` | `path` |  | yes | from `sym_runs` | Run or directory with the sym (symbolic IR) answers. |
-| `--out` | `path` |  | yes | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
-| `--workers` | `integer` | `8` |  | free number | Number of parallel workers. |
+| `--out` (common) | `path` |  | yes | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
+| `--workers` (common) | `integer` | `8` |  | free number | Number of parallel workers. |
 | `--sample` | `integer` | `25` |  | free number | Use a random sample of this size instead of everything. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis q5-corpus` { #analysis-q5-corpus }
 
 Corpus measurements for Q5
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.q5-corpus">Command flow</a>
 
 **Examples**
 
@@ -464,16 +502,18 @@ lawlean-cli analysis q5-corpus --out <OUT>
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--out` | `path` |  | yes | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
-| `--workers` | `integer` | `8` |  | free number | Number of parallel workers. |
+| `--out` (common) | `path` |  | yes | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
+| `--workers` (common) | `integer` | `8` |  | free number | Number of parallel workers. |
 | `--sample` | `integer` | `100` |  | free number | Use a random sample of this size instead of everything. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis quantities` { #analysis-quantities }
 
 Numbers in sym answers as typed values (N1.1)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.quantities">Command flow</a>
 
 Environment: `LAWLEAN_LAWS`
 
@@ -493,20 +533,22 @@ lawlean-cli analysis quantities --sym <SYM>
 | `--sample-laws` | `integer` | `20` |  | free number | Use a random sample of this many laws. |
 | `--max-lean-kb` | `integer` | `400` |  | free number | skip larger groups in the compile sample |
 | `--sample` | `integer` | `50` |  | free number | Use a random sample of this size instead of everything. |
-| `--seed` | `integer` | `20261213` |  | free number | Seed of the random sample, so a run can be repeated. |
+| `--seed` (common) | `integer` | `20261213` |  | free number | Seed of the random sample, so a run can be repeated. |
 | `--labels` | `path` |  |  | free path | File with labels used for the check. |
 | `--runs` | `path` |  |  | from `out_dirs` | Directory that holds the runs (out/runs by default). |
 | `--to` | `path` |  |  | free path | write into this directory instead of a new run directory |
-| `--workers` | `integer` | `6` |  | free number | Number of parallel workers. |
+| `--workers` (common) | `integer` | `6` |  | free number | Number of parallel workers. |
 | `--timeout` | `integer` | `1800` |  | free number | Seconds before a single step is given up. |
-| `--no-tui` | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis reader-bundle` { #analysis-reader-bundle }
 
 Article reading bundles: 준용 `targets`, `terms`, `delegation` chain, 부칙, decisions (RE1)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.reader-bundle">Command flow</a>
 
 **Examples**
 
@@ -528,13 +570,15 @@ lawlean-cli analysis reader-bundle --graph <GRAPH> --extract-rules <EXTRACT_RULE
 | `--seed` | `integer` | `7` |  | free number | seed of the sample |
 | `--ccourt` | `path` |  |  | from `runs` | ccourt.jsonl of 01c_ccourt (Constitutional Court decisions), if collected |
 | `--judgements` | `path` |  |  | free path | json with the hand judgement of the sample (kept in the run) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis reader-impact` { #analysis-reader-impact }
 
 Amendment impact index: what depends on each article, to what depth (RE3)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.reader-impact">Command flow</a>
 
 **Examples**
 
@@ -551,13 +595,15 @@ lawlean-cli analysis reader-impact --graph <GRAPH>
 | `--max-depth` | `integer` | `3` |  | free number | how many steps of dependents to follow |
 | `--cap` | `integer` | `300` |  | free number | largest number of entries listed per article |
 | `--check` (repeatable) | `string` |  |  | free text; accepts `@file` | article uid to check against an independent scan; repeat for several |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis reader-lint` { #analysis-reader-lint }
 
 Draft lint: `complexity`, `style`, `abbreviations`, `delegation` scope and citations of pasted draft text (RE5)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.reader-lint">Command flow</a>
 
 **Examples**
 
@@ -574,13 +620,15 @@ lawlean-cli analysis reader-lint <FILE> --graph <GRAPH>
 | `--parent` | `string` |  |  | free text | Title of the parent statute when the draft is an enforcement decree or rule, so that its short citations resolve. |
 | `--show` | `boolean` | `false` |  | switch | Print the findings after the run. |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis reader-obligations` { #analysis-reader-obligations }
 
 Per-actor obligation sheets: `filings`, `deadlines`, `forms`, `sanctions` (RE2)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.reader-obligations">Command flow</a>
 
 **Examples**
 
@@ -599,13 +647,15 @@ lawlean-cli analysis reader-obligations --graph <GRAPH> --extract-rules <EXTRACT
 | `--export` | `string` | `md` |  | one of `md`, `docx`, `both`, `none` | sheet files to write next to the JSON |
 | `--actors` | `path` |  |  | free path | actor table (default vocab/actors.tsv) |
 | `--filings` | `path` |  |  | free path | filing-noun table (default vocab/filings.tsv) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis reader-similar` { #analysis-reader-similar }
 
 Similar-provision finder: nearest boilerplate cluster members and the majority form (RE4)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.reader-similar">Command flow</a>
 
 **Examples**
 
@@ -624,13 +674,15 @@ lawlean-cli analysis reader-similar --graph <GRAPH>
 | `--seed` | `integer` | `20261213` |  | free number | seed of the MinHash (the adopted PA6 run used 20261213) |
 | `--index-cache` | `path` |  |  | free path | directory that keeps the built index between runs |
 | `--judgements` | `path` |  |  | free path | json with the hand judgement of the queries (kept in the run, precision in counts) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis survey-abbrev` { #analysis-survey-abbrev }
 
 Defined-term and abbreviation consistency review candidates (PA4)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.survey-abbrev">Command flow</a>
 
 **Examples**
 
@@ -644,13 +696,15 @@ lawlean-cli analysis survey-abbrev --graph <GRAPH>
 | `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis survey-bodies` { #analysis-survey-bodies }
 
 Registry of bodies created by statute, who refers to them, near-duplicate names (PA9)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.survey-bodies">Command flow</a>
 
 **Examples**
 
@@ -664,13 +718,15 @@ lawlean-cli analysis survey-bodies --graph <GRAPH>
 | `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis survey-boilerplate` { #analysis-survey-boilerplate }
 
 Boilerplate clusters (shingles + MinHash), deviants and 양벌규정 without the due-care proviso (PA6)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.survey-boilerplate">Command flow</a>
 
 **Examples**
 
@@ -684,13 +740,15 @@ lawlean-cli analysis survey-boilerplate --graph <GRAPH>
 | `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis survey-complexity` { #analysis-survey-complexity }
 
 Article complexity metrics and composite score by law, ministry and year (PA2)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.survey-complexity">Command flow</a>
 
 **Examples**
 
@@ -704,13 +762,15 @@ lawlean-cli analysis survey-complexity --graph <GRAPH>
 | `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis survey-delegation-scope` { #analysis-survey-delegation-scope }
 
 Scope classes of the delegations: `stated`, `partial`, `blanket`, `procedure` (PA7)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.survey-delegation-scope">Command flow</a>
 
 **Examples**
 
@@ -725,13 +785,15 @@ lawlean-cli analysis survey-delegation-scope --graph <GRAPH> --rules <RULES>
 | `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis survey-legal-checks` { #analysis-survey-legal-checks }
 
 Stage 03d on the graph run: periods, deeming, 준용, transitional rules, court annotations (input of PA8)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.survey-legal-checks">Command flow</a>
 
 **Examples**
 
@@ -745,13 +807,15 @@ lawlean-cli analysis survey-legal-checks --graph <GRAPH>
 | `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis survey-network` { #analysis-survey-network }
 
 Law and article network: degree, PageRank, k-core, `betweenness`, `communities`, `reading` burden (PA1)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.survey-network">Command flow</a>
 
 **Examples**
 
@@ -766,13 +830,15 @@ lawlean-cli analysis survey-network --graph <GRAPH>
 | `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis survey-penalty` { #analysis-survey-penalty }
 
 Penalty proportionality on sanction records; provisional, owner must confirm the ratio table (PA5)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.survey-penalty">Command flow</a>
 
 **Examples**
 
@@ -787,13 +853,15 @@ lawlean-cli analysis survey-penalty --graph <GRAPH> --rules <RULES>
 | `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis survey-procedure-periods` { #analysis-survey-procedure-periods }
 
 The same procedure with different periods, by procedure noun, with the outliers (PA8)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.survey-procedure-periods">Command flow</a>
 
 **Examples**
 
@@ -808,13 +876,15 @@ lawlean-cli analysis survey-procedure-periods --graph <GRAPH> --legal <LEGAL>
 | `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis survey-style` { #analysis-survey-style }
 
 Plain-statute wording rule hits per law and ministry, from a sourced rule table (PA3)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.survey-style">Command flow</a>
 
 **Examples**
 
@@ -828,13 +898,15 @@ lawlean-cli analysis survey-style --graph <GRAPH>
 | `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis sym-analyze` { #analysis-sym-analyze }
 
 `Word`, `citation`, `closure` and grounding analyses of a recovered sym run (Q2)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.sym-analyze">Command flow</a>
 
 **Examples**
 
@@ -845,15 +917,17 @@ lawlean-cli analysis sym-analyze --run <RUN> --out <OUT>
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--run` | `path` |  | yes | from `runs` | Run (or run directory) to read the input from. |
-| `--out` | `path` |  | yes | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
+| `--out` (common) | `path` |  | yes | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
 | `--tasks` | `string` | `grounding,citations,closure,words,glossary` |  | free text | Comma-separated analyses to run (all when empty). |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis temporal` { #analysis-temporal }
 
 Time axis over the version chain (needs full history)
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.temporal">Command flow</a>
 
 Time axis over the version chain (needs full history). Reads the outputs of earlier runs: `edges`, `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `analysis`.
 
@@ -870,16 +944,18 @@ lawlean-cli analysis temporal --history-git <HISTORY_GIT> --job
 | `--history-git` | `string` |  | yes | free text | Bare git history of the statute corpus (needs the full history, not the pinned shallow clone). |
 | `--at` | `string` |  |  | free date | Date to look at, as YYYY-MM-DD. |
 | `--at2` | `string` |  |  | free date | Second date of a comparison, as YYYY-MM-DD. |
-| `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--law` (repeatable) (common) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis term-clusters` { #analysis-term-clusters }
 
 Frequent terms and clusters
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.term-clusters">Command flow</a>
 
 Frequent terms and clusters. Reads the outputs of earlier runs: `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `term_clusters`.
 
@@ -892,19 +968,21 @@ lawlean-cli analysis term-clusters --job
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
+| `--law` (repeatable) (common) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
 | `--top` | `integer` |  |  | free number | Number of most frequent terms to keep. |
 | `--min-freq` | `integer` |  |  | free number | Smallest frequency for an item to be listed. |
 | `--min-variety` | `integer` |  |  | free number | Smallest number of different contexts for a term to be listed. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis term-types` { #analysis-term-types }
 
 Rule-based term types
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.term-types">Command flow</a>
 
 Rule-based term types. Reads the outputs of earlier runs: `laws`, `term_clusters` (the current run of the producing stage unless --input-run names another). Writes: `term_types`.
 
@@ -918,15 +996,17 @@ lawlean-cli analysis term-types --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--min-margin` | `number` |  |  | free number | Smallest score margin between the best and the second type. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis unit-cycles` { #analysis-unit-cycles }
 
 Cycles at article and unit level
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.unit-cycles">Command flow</a>
 
 Cycles at article and unit level. Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `term_uses`, `terms` (the current run of the producing stage unless --input-run names another). Writes: `analysis`.
 
@@ -939,15 +1019,17 @@ lawlean-cli analysis unit-cycles --job
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis verbs` { #analysis-verbs }
 
 Legal verb lexicon candidates (Q1.3)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.verbs">Command flow</a>
 
 **Examples**
 
@@ -957,11 +1039,11 @@ lawlean-cli analysis verbs
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--out` | `path` |  |  | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
+| `--out` (common) | `path` |  |  | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
 | `--top` | `integer` | `200` |  | free number | How many of the highest-ranked items to keep. |
-| `--workers` | `integer` | `6` |  | free number | Number of parallel workers. |
+| `--workers` (common) | `integer` | `6` |  | free number | Number of parallel workers. |
 | `--tsv` | `path` |  |  | free path | Path of the TSV file to write. |
-| `--verbose -v` | `string` | `0` |  | free text | Print more detail. |
-| `--no-tui` | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
-| `--quiet -q` | `boolean` | `false` |  | switch | Print only warnings and errors. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--verbose -v` (common) | `string` | `0` |  | free text | Print more detail. |
+| `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
+| `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |

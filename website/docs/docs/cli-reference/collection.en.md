@@ -19,6 +19,8 @@ Constitutional Court decisions
 
 Kind: stage (writes a run with a manifest); Resource class: `io`
 
+<a href="../command-flow/#collection.ccourt">Command flow</a>
+
 Constitutional Court decisions. Reads the outputs of earlier runs: `laws` (the current run of the producing stage unless --input-run names another). Writes: `ccourt`.
 
 **Examples**
@@ -33,15 +35,17 @@ lawlean-cli collection ccourt --job
 | `--mode` | `string` | `import` |  | one of `import`, `fetch` | Whether to import a file or fetch from the server. |
 | `--file` | `string` |  |  | free path | Local file to read instead of fetching. |
 | `--max-pages` | `integer` |  |  | free number | Stop after this many result pages. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `collection enumerate` { #collection-enumerate }
 
 Enumerate statutes and units
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#collection.enumerate">Command flow</a>
 
 Enumerate statutes and units. Writes: `enumerate_report`, `laws`, `parsed_docs`, `units`.
 
@@ -56,14 +60,16 @@ lawlean-cli collection enumerate --job
 |---|---|---|---|---|---|
 | `--only` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | kr/ directory names |
 | `--workers` | `integer` |  |  | free number | Processes that parse the law directories (0 = the smaller of 8 and the CPU count, 1 = one process). The result is identical for any value. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `collection enumerate-ext` { #collection-enumerate-ext }
 
 Enumerate administrative rules, ordinances or precedents
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#collection.enumerate-ext">Command flow</a>
 
 Enumerate administrative rules, ordinances or precedents. Writes: `parsed_docs`.
 
@@ -78,14 +84,16 @@ lawlean-cli collection enumerate-ext --corpus <CORPUS> --job
 |---|---|---|---|---|---|
 | `--corpus` | `string` |  | yes | one of `admrule`, `ordinance`, `precedent` | Which corpus to enumerate: `admrule`, `ordinance` or `precedent`. |
 | `--limit` | `integer` |  |  | free number | Stop after this many items (0 or empty: no limit). |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `collection lawgo-api` { #collection-lawgo-api }
 
 law.go.kr Open API: collect, build the `network`, `reconcile`, `fetch` one answer, compare (all modes)
 
 Kind: tool (a script behind one command); Resource class: `io`; Secrets read: `LAWGO_OC`
+
+<a href="../command-flow/#collection.lawgo-api">Command flow</a>
 
 The whole command line of the law.go.kr collector. The stages lawgo_collect, lawgo_build and lawgo_reconcile cover the usual runs with a run manifest each; use this when you need fetch or compare, or an option the stages do not offer.
 
@@ -118,13 +126,15 @@ lawlean-cli collection lawgo-api <COMMAND>
 | `--runs` | `path` |  |  | from `out_dirs` | Directory that holds the runs (out/runs by default). |
 | `--dry-run` | `boolean` | `false` |  | switch | Show what would be done and stop; nothing is requested or written. |
 | `--refresh` | `boolean` | `false` |  | switch | Fetch again even when the answer is cached. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `collection lawgo-build` { #collection-lawgo-build }
 
 Inter-law network from the collected law.go.kr answers
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#collection.lawgo-build">Command flow</a>
 
 Inter-law network from the collected law.go.kr answers. Writes: `lawgo_network`.
 
@@ -137,14 +147,16 @@ lawlean-cli collection lawgo-build --job
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `collection lawgo-collect` { #collection-lawgo-collect }
 
 Collect law.go.kr Open API answers into data/collection
 
 Kind: stage (writes a run with a manifest); Resource class: `io`; Secrets read: `LAWGO_OC`
+
+<a href="../command-flow/#collection.lawgo-collect">Command flow</a>
 
 Collect law.go.kr Open API answers into data/collection. Reads the outputs of earlier runs: `laws` (the current run of the producing stage unless --input-run names another). Writes: `lawgo_collect`.
 
@@ -160,22 +172,24 @@ lawlean-cli collection lawgo-collect --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--targets` | `string` |  |  | from `lawgo_targets` | comma list; default: all but lnkLsOrdJo |
-| `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
-| `--workers` | `integer` |  |  | free number | Number of parallel workers. |
+| `--law` (repeatable) (common) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
+| `--workers` (common) | `integer` |  |  | free number | Number of parallel workers. |
 | `--gap` | `number` |  |  | free number | Seconds to wait between requests to the same server. |
 | `--retries` | `integer` |  |  | free number | How many times a failed request is tried again. |
 | `--daily-limit` | `integer` |  |  | free number | Stop after this many requests in one day (the Open API has a daily quota). |
 | `--limit` | `integer` |  |  | free number | Stop after this many requests. |
 | `--refresh` | `boolean` |  |  | switch | Fetch again even when the answer is cached. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `collection lawgo-collect-all` { #collection-lawgo-collect-all }
 
 Collect every law.go.kr Open API target except case law
 
 Kind: stage (writes a run with a manifest); Resource class: `io`; Secrets read: `LAWGO_OC`
+
+<a href="../command-flow/#collection.lawgo-collect-all">Command flow</a>
 
 Collect every law.go.kr Open API target except case law. Writes: `lawgo_collect_all`.
 
@@ -191,18 +205,20 @@ lawlean-cli collection lawgo-collect-all --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--targets` | `string` |  |  | from `lawgo_targets` | comma list; default: all (--list shows them) |
-| `--workers` | `integer` |  |  | free number | Number of parallel workers. |
+| `--workers` (common) | `integer` |  |  | free number | Number of parallel workers. |
 | `--gap` | `number` |  |  | free number | Seconds to wait between requests to the same server. |
 | `--retries` | `integer` |  |  | free number | How many times a failed request is tried again. |
 | `--limit` | `integer` |  |  | free number | Stop after this many requests per target. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `collection lawgo-reconcile` { #collection-lawgo-reconcile }
 
 Compare the law.go.kr network with the reference graph
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#collection.lawgo-reconcile">Command flow</a>
 
 Compare the law.go.kr network with the reference graph. Reads the outputs of earlier runs: `edges`, `law_graph`, `lawgo_network`, `laws`, `term_uses`, `terms` (the current run of the producing stage unless --input-run names another). Writes: `lawgo_reconcile`.
 
@@ -216,6 +232,6 @@ lawlean-cli collection lawgo-reconcile --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--sample` | `integer` |  |  | free number | Number of disagreeing links kept as examples in the report. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |

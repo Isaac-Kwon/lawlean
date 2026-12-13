@@ -2,6 +2,8 @@
 
 Stages are scripts under `scripts/`. Run them through `lawlean-cli run <stage>` ([command line](cli.md)) to get run directories and manifests, or call a script directly from the repository root with an `--out` directory (`-h` lists its options). `lawlean-cli stages ls` prints the registry.
 
+What each command reads, what it writes and what has to run before it: [Command flow](cli-reference/command-flow.md).
+
 ## LLM stages
 
 `13_sym_run`, `14_sym_axes` and the legacy `04_llm_batch` call a model: Ollama, an OpenAI-compatible server or Anthropic. Anthropic costs money. Estimate first:

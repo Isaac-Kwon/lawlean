@@ -289,10 +289,10 @@ def stage_command(s: stages.Stage, group: str, name: str) -> Command:
                                            help="Keep this run's records outside the scope (a partial run is merged into it).")))
     common.append(decorate(cid, Option("preset", ["--preset"], "string", provider="presets",
                                        provider_args={"stage": s.id}, help="Start from this saved parameter set.")))
-    common.append(Option("job", ["--job"], "boolean", help="Queue the stage on the daemon instead of running it here.",
+    common.append(Option("job", ["--job"], "boolean", help="Queue the command on the daemon instead of running it here.",
                          provider="boolean", provider_where=providers.PROVIDERS["boolean"].where))
     if s.resource_class == "llm":
-        common.append(Option("yes", ["--yes"], "boolean", help="Confirm that the stage calls a model and can cost money.",
+        common.append(Option("yes", ["--yes"], "boolean", help="Confirm that the command calls a model and can cost money.",
                              provider="boolean", provider_where=providers.PROVIDERS["boolean"].where))
     cmd.options += [o for o in common if o.name not in own]
     for o in cmd.options:

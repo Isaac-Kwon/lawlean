@@ -3,7 +3,7 @@
 
 on_pre_build runs scripts/dev/cli_docs.py --check (schema JSON and reference pages against `lawlean-cli schema --json`).
 Set LAWLEAN_DOCS_SKIP_SCHEMA_CHECK=1 only for a build on a machine without the lawlean package.
-A line `{{ cli-explorer }}` becomes the explainer mount point with the path of the schema JSON relative to the page.
+A line `{{ cli-flow }}` becomes the command-flow mount point; a line `{{ cli-explorer }}` becomes the explainer mount point with the path of the schema JSON relative to the page.
 """
 import importlib.util
 import os
@@ -34,12 +34,26 @@ def on_pre_build(config, **kwargs):
                           + ". Run: python scripts/dev/cli_docs.py --write")
 
 
+def _flow_mount(markdown, page):
+    here = posixpath.dirname(page.file.dest_uri)
+    rel = lambda target: posixpath.relpath(target, here or ".")
+    lang = "ko" if page.file.src_uri.endswith(".ko.md") or here.startswith("ko/") else "en"
+    mount = (f'<div id="cli-flow" class="cli-flow" data-flow="{rel("assets/command-flow.json")}" data-lang="{lang}" '
+             f'data-reference="{rel(("ko/" if lang == "ko" else "") + "docs/cli-reference")}" '
+             f'data-explorer="{rel(("ko/" if lang == "ko" else "") + "docs/cli-reference/explorer")}"></div>\n'
+             f'<script src="{rel("assets/cli-flow.js")}" defer></script>')
+    return markdown.replace("{{ cli-flow }}", mount)
+
+
 def on_page_markdown(markdown, page, **kwargs):
+    if "{{ cli-flow }}" in markdown:
+        return _flow_mount(markdown, page)
     if "{{ cli-explorer }}" not in markdown:
         return markdown
     here = posixpath.dirname(page.file.dest_uri)  # e.g. "cli/explorer" or "ko/cli/explorer"
     schema = posixpath.relpath("assets/cli-schema.json", here or ".")
     lang = "ko" if page.file.src_uri.endswith(".ko.md") or here.startswith("ko/") else "en"
-    mount = (f'<div id="cli-explorer" class="cli-explorer" data-schema="{schema}" data-lang="{lang}"></div>\n'
+    mount = (f'<div id="cli-explorer" class="cli-explorer" data-schema="{schema}" data-lang="{lang}" '
+             f'data-common="{posixpath.relpath("assets/common-options.json", here or ".")}"></div>\n'
              f'<script src="{posixpath.relpath("assets/cli-explorer.js", here or ".")}" defer></script>')
     return markdown.replace("{{ cli-explorer }}", mount)

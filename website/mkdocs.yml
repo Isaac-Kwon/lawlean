@@ -45,6 +45,7 @@ hooks:
 extra_css:
   - assets/extra.css
   - assets/cli-explorer.css
+  - assets/cli-flow.css
 
 extra_javascript:
   - assets/scroll-a11y.js
@@ -70,6 +71,7 @@ plugins:
             Command line: 명령줄
             Command reference: 명령 레퍼런스
             Command explainer: 명령 설명기
+            Command flow: 명령 흐름
             Daemon and jobs: 데몬과 작업
             Terminal UI: 터미널 UI
             Desktop app: 데스크톱 앱
@@ -113,6 +115,7 @@ nav:
       - Command reference:
           - docs/cli-reference/index.md
           - Command explainer: docs/cli-reference/explorer.md
+          - Command flow: docs/cli-reference/command-flow.md
           - collection: docs/cli-reference/collection.md
           - graph: docs/cli-reference/graph.md
           - analysis: docs/cli-reference/analysis.md

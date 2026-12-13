@@ -17,6 +17,8 @@ Export the law map, the parsing-only analyses and the reader analyses to the dat
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#export.analyses">Command flow</a>
+
 Environment: `LAWLEAN_LAWS`
 
 **Examples**
@@ -33,13 +35,15 @@ lawlean-cli export analyses --to <TO>
 | `--workers` | `integer` | `0` |  | free number | processes for the reader files (default: all cores) |
 | `--allow-dirty` | `boolean` | `false` |  | switch | export from uncommitted code (the manifest says so) |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `export data` { #export-data }
 
 Export runs to a lawlean-data tree
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#export.data">Command flow</a>
 
 Environment: `LAWLEAN_LAWS`
 
@@ -57,13 +61,15 @@ lawlean-cli export data --run <RUN> --to <TO>
 | `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | law uid (repeatable, or comma separated) |
 | `--out-root` | `path` |  |  | free path | where run_ids are looked up |
 | `--sym-units` | `path` |  |  | free path | units.jsonl the sym run was made from; articles whose text hash differs are left out |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `export index` { #export-index }
 
 Build the query catalog (statistics, text search) from the adopted runs
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#export.index">Command flow</a>
 
 Build the query catalog (statistics, text search) from the adopted runs. Writes: `catalog_report`.
 
@@ -79,14 +85,16 @@ lawlean-cli export index --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--no-closure` | `boolean` |  |  | switch | Skip building the closure index (faster, but closure queries are unavailable). |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `export precedent` { #export-precedent }
 
 Write the viewer's precedent data
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#export.precedent">Command flow</a>
 
 Environment: `LAWLEAN_LAWS`
 
@@ -99,13 +107,15 @@ lawlean-cli export precedent <TO>
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `to` (positional) | `path` |  | yes | free path | JSON file to write (the viewer's src/precedents/data.json) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `export release` { #export-release }
 
 Build the analysis dataset release (Parquet and CSV tables)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#export.release">Command flow</a>
 
 Environment: `LAWLEAN_LAWS`
 
@@ -121,13 +131,15 @@ lawlean-cli export release --db <DB> --to <TO> --data-repo <DATA_REPO>
 | `--to` | `path` |  | yes | free path | new bundle directory |
 | `--data-repo` | `path` |  | yes | from `workspace_repos` | lawlean-data checkout (LICENSE, CITATION.cff) |
 | `--name` | `string` |  |  | free text | release name (default: the directory name) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `export split` { #export-split }
 
 Split one export tree into a data tree and a Lean tree
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#export.split">Command flow</a>
 
 Environment: `LAWLEAN_LAWS`
 
@@ -143,4 +155,4 @@ lawlean-cli export split <TREE> --to <TO> --lean-to <LEAN_TO>
 | `--to` | `path` |  | yes | free path | data tree to write |
 | `--lean-to` | `path` |  | yes | from `workspace_repos` | Lean tree to write |
 | `--plain` | `boolean` | `false` |  | switch | status lines instead of the progress screen |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |

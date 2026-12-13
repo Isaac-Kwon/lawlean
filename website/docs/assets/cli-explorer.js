@@ -29,6 +29,9 @@
       valueText: "A choice of {o}.", useValue: "Use this value", inUse: "In the line",
       tabCommands: "Commands", tabEnv: "Environment", envTitle: "Environment variables", envNote: "Variables lawlean reads. Values of secrets are never shown here.",
       scope: { user: "You set these", system: "Set by the system", internal: "Internal", dev: "Development" }, moreVars: "+{n} more", secret: "secret", allowed: "allowed", whenUnset: "when unset", readBy: "Read by", envSection: "Environment", noEnvDefault: "no default",
+      commonGroup: "Common options", commonBadge: "common", commonChip: "common option",
+      commonText: "Behaves the same on every command that has it. Shared by {n} of {t} commands.",
+      flowLink: "Command flow", flowText: "What this command reads, what it writes, what runs before and after it.",
       hint: "Click a token or a node. Arrow keys move in the tree, Enter builds the line, Escape goes up one level."
     },
     ko: {
@@ -51,6 +54,9 @@
       valueText: "{o}의 선택지입니다.", useValue: "이 값 쓰기", inUse: "명령줄에 있음",
       tabCommands: "명령", tabEnv: "환경 변수", envTitle: "환경 변수", envNote: "lawlean이 읽는 환경 변수입니다. 비밀값은 여기에 표시하지 않습니다.",
       scope: { user: "직접 설정", system: "시스템이 설정", internal: "내부용", dev: "개발용" }, moreVars: "+{n}개 더", secret: "비밀값", allowed: "허용값", whenUnset: "설정하지 않으면", readBy: "읽는 명령", envSection: "환경 변수", noEnvDefault: "기본값 없음",
+      commonGroup: "공통 옵션", commonBadge: "공통", commonChip: "공통 옵션",
+      commonText: "이 옵션을 가진 모든 명령에서 똑같이 동작합니다. 전체 명령 {t}개 중 {n}개가 공유합니다.",
+      flowLink: "명령 흐름", flowText: "이 명령이 읽는 것, 쓰는 것, 앞뒤로 실행할 명령을 봅니다.",
       hint: "토큰이나 노드를 누르세요. 트리에서는 방향키로 움직이고, Enter로 명령줄을 만들고, Escape로 한 단계 올라갑니다."
     }
   };
@@ -82,7 +88,11 @@
   function oneLine(t) { return String(t || "").replace(/\s+/g, " ").trim(); }
 
   /* ---------- model ---------- */
-  function buildModel(doc, lang) {
+  function optionKey(o) { return [o.name, o.flags.join(" "), o.type, o.positional ? 1 : 0, o.help || ""].join("\u0001"); }
+
+  function buildModel(doc, lang, common) {
+    var shared = {};
+    ((common && common.options) || []).forEach(function (e) { shared[optionKey(e)] = e; });
     var nodes = {};
     var root = { id: "root", kind: "root", label: "lawlean-cli", parent: null, children: [], expanded: true, desc: "", fallback: false };
     nodes.root = root;
@@ -109,6 +119,8 @@
       c.options.forEach(function (o) {
         var od = text(o, "help_ko", "help");
         var on = { id: "o:" + c.id + ":" + o.name, kind: "option", label: o.flags[0], data: o, parent: cn, children: [], desc: od.t, fallback: od.fb };
+        var sh = shared[optionKey(o)];
+        if (sh && sh.commands.indexOf(c.id) >= 0) on.common = { n: sh.commands.length, total: common.total_commands };
         nodes[on.id] = on; cn.children.push(on); counts.options++;
         (o.choices || []).forEach(function (v) {
           var vn = { id: "v:" + c.id + ":" + o.name + ":" + v, kind: "value", label: String(v), data: v, parent: on, children: [], desc: "", fallback: false };
@@ -125,9 +137,9 @@
   }
 
   /* ---------- explorer ---------- */
-  function Explorer(host, doc, lang) {
+  function Explorer(host, doc, lang, common) {
     var S = STR[lang] || STR.en;
-    var model = buildModel(doc, lang);
+    var model = buildModel(doc, lang, common);
     var nodes = model.nodes;
     var state = { group: null, command: null, opts: {}, sel: "root", focus: "root" };
     var MINWIDE = 560;   // px of explainer width from which the diagram is used instead of the list
@@ -247,6 +259,9 @@
         keys[key] = true;
         var b = el("button", "cx-tok k-" + t.kind + (t.ph ? " is-ph" : ""), t.text);
         b.type = "button"; b.dataset.id = t.id;
+        if (t.kind === "option" && nodes[t.id] && nodes[t.id].common) {
+          b.classList.add("is-common"); b.appendChild(el("span", "cx-cbadge", S.commonBadge));
+        }
         if (path.indexOf(t.id) >= 0) b.classList.add(t.id === state.sel ? "is-sel" : "on-path");
         if (!prevKeys[key]) b.classList.add("is-new");
         b.addEventListener("click", function () { select(t.id, false); });
@@ -287,12 +302,13 @@
       });
       return ul;
     }
-    function jumpList(list, withType) {
+    function jumpList(list, withType, badge) {
       var ul = el("ul", "cx-jump");
       list.forEach(function (c) {
         var li = el("li"), b = el("button", "cx-jb k-" + c.kind); b.type = "button";
         b.appendChild(el("span", "cx-jn", c.label));
         if (withType && c.data.required) b.appendChild(el("span", "cx-jr", "*"));
+        if (badge) b.appendChild(el("span", "cx-cbadge", S.commonBadge));
         if (c.desc) b.appendChild(rich(el("span", "cx-jd" + (c.fallback ? " is-fb" : "")), c.desc));
         b.addEventListener("click", function () { select(c.id, true); });
         li.appendChild(b); ul.appendChild(li);
@@ -370,6 +386,7 @@
           items.push(fmt(S.free, { kind: o.free_text_kind && o.free_text_kind !== "none" ? o.free_text_kind : "text" }));
         }
         if (o.accepts_file) items.push(S.file);
+        if (n.common) { chips.appendChild(chip("", S.commonChip, "is-common")); items.unshift(fmt(S.commonText, { n: n.common.n, t: n.common.total })); }
         card.appendChild(chips);
         card.appendChild(section(S.source, listOf(items)));
       } else if (n.kind === "value") {
@@ -378,7 +395,17 @@
         chips.appendChild(chip("", op.data.flags.join(" ") + " \u00b7 " + op.parent.data.group + " " + op.parent.data.name));
       }
       if (n.kind !== "option") card.appendChild(chips);
-      if (n.kind === "command" && n.children.length) card.appendChild(section(S.options, jumpList(n.children, true)));
+      if (n.kind === "command" && n.children.length) {
+        var own = n.children.filter(function (x) { return !x.common; }), shared = n.children.filter(function (x) { return x.common; });
+        if (own.length) card.appendChild(section(S.options, jumpList(own, true)));
+        if (shared.length) {
+          var det = el("details", "cx-commonopts");
+          var sm = el("summary"); sm.appendChild(document.createTextNode(S.commonGroup + " ")); sm.appendChild(el("span", "cx-count", "(" + shared.length + ")"));
+          det.appendChild(sm); det.appendChild(jumpList(shared, true, true));
+          if (shared.some(function (x) { return x.id === state.sel; })) det.open = true;
+          card.appendChild(det);
+        }
+      }
       if (n.kind === "command" && n.data.env && n.data.env.length) {
         function envItem(name) {
           var m = model.envs.filter(function (x) { return x.e.name === name; })[0];
@@ -408,6 +435,12 @@
       if (n.kind === "command" && n.data.examples && n.data.examples.length) {
         var pre = el("pre", "cx-pre"); pre.appendChild(el("code", null, n.data.examples.join("\n")));
         card.appendChild(section(S.examples, pre));
+      }
+      if (n.kind === "command") {
+        var fl = el("p", "cx-flowlink"), fa = el("a", null, S.flowLink);
+        fa.href = "../command-flow/#" + n.data.id;
+        fl.appendChild(fa); fl.appendChild(document.createTextNode(" " + S.flowText));
+        card.appendChild(fl);
       }
       var ex = el("pre", "cx-pre cx-example"); ex.appendChild(el("code", null, "$ " + exampleOf(n)));
       card.appendChild(section(S.example, ex));
@@ -927,6 +960,8 @@
     renderLine();
     renderDetail();
     prevKeys = {};
+    var fromHash = /^#(c:[\w.-]+)$/.exec(location.hash);
+    if (fromHash && nodes[fromHash[1]]) select(fromHash[1], true);
 
     return {
       model: { counts: model.counts, nodeIds: Object.keys(nodes) },
@@ -942,11 +977,12 @@
     var lang = host.dataset.lang === "ko" ? "ko" : "en";
     var S = STR[lang];
     host.textContent = S.loading;
+    var getCommon = host.dataset.common ? fetch(host.dataset.common).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }) : Promise.resolve(null);
     fetch(host.dataset.schema).then(function (r) {
       if (!r.ok) throw new Error(String(r.status));
       return r.json();
-    }).then(function (doc) {
-      window.lawleanCliExplorer = Explorer(host, doc, lang);
+    }).then(function (doc) { return getCommon.then(function (common) { return [doc, common]; }); }).then(function (both) {
+      window.lawleanCliExplorer = Explorer(host, both[0], lang, both[1]);
       host.dataset.ready = "1";
     }).catch(function () { host.textContent = S.failed; });
   }

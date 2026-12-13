@@ -27,6 +27,8 @@ Per-article LLM analysis (`classify`, `ir`, `refcheck`, `lean`, `holding`, `conf
 
 Kind: stage (writes a run with a manifest); Resource class: `llm`
 
+<a href="../command-flow/#llm.batch">Command flow</a>
+
 Per-article LLM analysis (`classify`, `ir`, `refcheck`, `lean`, `holding`, `conflict`). Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `parsed_docs`, `term_uses`, `terms`, `units` (the current run of the producing stage unless --input-run names another). Writes: `llm_answers`. Calls a model and can cost money: it asks for confirmation (--yes).
 
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MAX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_PIN_SLOTS`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
@@ -43,24 +45,26 @@ lawlean-cli llm batch --task <TASK> --job
 | `--task` | `string` |  | yes | one of `classify`, `ir`, `refcheck`, `lean`, `holding`, `conflict` | What the model is asked to do: `classify`, `ir`, `refcheck`, `lean`, `holding` or `conflict`. |
 | `--backend` | `string` |  |  | one of `ollama`, `openai`, `openrouter`, `anthropic` | Model backend that answers: `ollama`, `openai` (any OpenAI-compatible server), `openrouter` or `anthropic`. |
 | `--model` | `string` |  |  | from `models` | Model name. The choices list priced models, models seen in earlier runs and local model files. |
-| `--workers` | `integer` |  |  | free number | Number of parallel workers. |
+| `--workers` (common) | `integer` |  |  | free number | Number of parallel workers. |
 | `--corpus` | `string` |  |  | one of `law`, `admrule`, `ordinance`, `precedent` | Corpus the articles are read from. |
 | `--skip-deleted` | `boolean` |  |  | switch | Leave out deleted articles. |
 | `--think` | `string` |  |  | one of `on`, `off` | Switch the model's thinking mode on or off. |
 | `--limit` | `integer` |  |  | free number | Stop after this many items (0 or empty: no limit). |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--law` (repeatable) (common) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
 | `--article` (repeatable) | `string` |  |  | free text | Restrict the run to these articles, as L<uid>.A<n>, or A<n> with one --law. |
 | `--base-run` | `string` |  |  | from `runs` | Keep this run's records outside the scope (a partial run is merged into it). |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
-| `--yes` | `boolean` |  |  | switch | Confirm that the stage calls a model and can cost money. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--yes` | `boolean` |  |  | switch | Confirm that the command calls a model and can cost money. |
 
 ### `llm batch-fetch` { #llm-batch-fetch }
 
 Download raw batch results
 
 Kind: stage (writes a run with a manifest); Resource class: `io`
+
+<a href="../command-flow/#llm.batch-fetch">Command flow</a>
 
 Download raw batch results. Reads the outputs of earlier runs: `batch_state` (the current run of the producing stage unless --input-run names another). Writes: `batch_results`.
 
@@ -75,15 +79,17 @@ lawlean-cli llm batch-fetch --job
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `llm batch-fetch-all` { #llm-batch-fetch-all }
 
 Download the results of every recorded batch
 
 Kind: tool (a script behind one command); Resource class: `io`
+
+<a href="../command-flow/#llm.batch-fetch-all">Command flow</a>
 
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
@@ -100,13 +106,15 @@ lawlean-cli llm batch-fetch-all
 | `--new` | `boolean` | `false` |  | switch | start a new run directory |
 | `--since` | `string` |  |  | free date | Only items from this date on, as YYYY-MM-DD. |
 | `--workers` | `integer` | `4` |  | free number | parallel downloads (default 4) |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `llm batch-list` { #llm-batch-list }
 
 List Anthropic batches known from the local record
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#llm.batch-list">Command flow</a>
 
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
@@ -120,13 +128,15 @@ lawlean-cli llm batch-list
 |---|---|---|---|---|---|
 | `--since` | `string` |  |  | free date | created at or after (ISO date or time) |
 | `--json` | `boolean` | `false` |  | switch | Print the batches as JSON. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `llm batch-map` { #llm-batch-map }
 
 Map downloaded batch results to articles and recheck them
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#llm.batch-map">Command flow</a>
 
 Map downloaded batch results to articles and recheck them. Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `parsed_docs`, `term_uses`, `terms` (the current run of the producing stage unless --input-run names another). Writes: `batch_mapping`.
 
@@ -143,15 +153,17 @@ lawlean-cli llm batch-map --job
 |---|---|---|---|---|---|
 | `--from-run` | `string` |  |  | from `runs` | directory under out/runs with batches/; default: the newest batch-recover run that has results |
 | `--judge-workers` | `integer` |  |  | free number | recheck processes (0 = CPU count) |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `llm batch-plan` { #llm-batch-plan }
 
 Plan how batch results map back to articles
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#llm.batch-plan">Command flow</a>
 
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
@@ -169,13 +181,15 @@ lawlean-cli llm batch-plan --out <OUT>
 | `--out` | `path` |  | yes | free path | outputs of stages 01–02 (laws.jsonl, edges.jsonl …) |
 | `--data` | `path` |  |  | from `data_dirs` | Data directory that holds the corpora (the workspace data folder by default). |
 | `--config` | `path` |  |  | free path | Path of a configuration file for the batch planner. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `llm batch-stats` { #llm-batch-stats }
 
 Token and cost statistics of a batch run
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#llm.batch-stats">Command flow</a>
 
 Token and cost statistics of a batch run. Reads the outputs of earlier runs: `batch_results`, `batch_state`, `sym_answers`, `sym_plan` (the current run of the producing stage unless --input-run names another). Writes: `batch_stats`.
 
@@ -191,15 +205,17 @@ lawlean-cli llm batch-stats --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--top` | `integer` |  |  | free number | Number of most expensive articles to list. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `llm bench-diag` { #llm-bench-diag }
 
 Explain low per-slot axis scores of one bench raw file
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#llm.bench-diag">Command flow</a>
 
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
@@ -215,13 +231,15 @@ lawlean-cli llm bench-diag <RAW>
 | `--gold` | `path` |  |  | free path | Gold answers file to compare with. |
 | `--examples` | `integer` | `15` |  | free number | Number of example rows to keep per finding in the report. |
 | `--axis` | `string` |  |  | free text | examples only where this axis is wrong |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `llm bench-llm` { #llm-bench-llm }
 
 Throughput and accuracy of a model server by concurrency and thinking mode
 
 Kind: tool (a script behind one command); Resource class: `llm`
+
+<a href="../command-flow/#llm.bench-llm">Command flow</a>
 
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
@@ -233,8 +251,8 @@ lawlean-cli llm bench-llm --out <OUT>
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--out` | `path` |  | yes | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
-| `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
+| `--out` (common) | `path` |  | yes | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
+| `--law` (repeatable) (common) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
 | `--task` | `string` | `ir` |  | one of `classify`, `ir`, `refcheck`, `holding` | What the model is asked to do. The choices list the tasks of this command. |
 | `--workers` | `string` |  |  | free text | Number of parallel workers. |
 | `--think` | `string` | `off,on` |  | free text | Switch the model's thinking mode on or off. |
@@ -251,11 +269,11 @@ lawlean-cli llm bench-llm --out <OUT>
 | `--gold-only` | `boolean` | `false` |  | switch | Send exactly the gold-labelled articles (every law of the gold file; --law and --n are ignored) so gold scores compare across runs. |
 | `--make-gold` | `boolean` | `false` |  | switch | Write a gold file from the answers. |
 | `--corpus-jobs` | `integer` | `0` |  | free number | Parallel processes for reading the corpus. |
-| `--verbose -v` | `string` | `0` |  | free text | Print more detail. |
-| `--no-tui` | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
-| `--quiet -q` | `boolean` | `false` |  | switch | Print only warnings and errors. |
+| `--verbose -v` (common) | `string` | `0` |  | free text | Print more detail. |
+| `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
+| `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
 | `--no-log` | `boolean` | `false` |  | switch | Do not write the log file out/bench/bench_<stamp>.log. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--yes` | `boolean` |  |  | switch | Confirm that the command calls a model and can cost money. |
 
 ### `llm decider` { #llm-decider }
@@ -263,6 +281,8 @@ lawlean-cli llm bench-llm --out <OUT>
 Quick choice questions to a decision model
 
 Kind: tool (a script behind one command); Resource class: `llm`
+
+<a href="../command-flow/#llm.decider">Command flow</a>
 
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
@@ -285,7 +305,7 @@ lawlean-cli llm decider --units <UNITS>
 | `--dry-run` | `boolean` | `false` |  | switch | Show what would be done and stop; nothing is requested or written. |
 | `--runs` | `path` |  |  | from `out_dirs` | Directory that holds the runs (out/runs by default). |
 | `--run-dir` | `path` |  |  | free path | resume this run |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--yes` | `boolean` |  |  | switch | Confirm that the command calls a model and can cost money. |
 
 ### `llm ladder` { #llm-ladder }
@@ -293,6 +313,8 @@ lawlean-cli llm decider --units <UNITS>
 Ladder runner: small local sample, then Haiku sync, then batch
 
 Kind: tool (a script behind one command); Resource class: `llm`
+
+<a href="../command-flow/#llm.ladder">Command flow</a>
 
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
@@ -326,7 +348,7 @@ lawlean-cli llm ladder --out <OUT>
 | `--redo` (repeatable) | `string` |  |  | one of `nemotron`, `haiku-sync`, `batch` | Steps to run again even if their result exists. |
 | `--submit-batch` | `boolean` | `false` |  | switch | really submit the batch step |
 | `--dry-run` | `boolean` | `false` |  | switch | write every step's first requests; no network |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--yes` | `boolean` |  |  | switch | Confirm that the command calls a model and can cost money. |
 
 ### `llm sym-axes` { #llm-sym-axes }
@@ -334,6 +356,8 @@ lawlean-cli llm ladder --out <OUT>
 Backfill direct object and subject matter
 
 Kind: stage (writes a run with a manifest); Resource class: `llm`
+
+<a href="../command-flow/#llm.sym-axes">Command flow</a>
 
 Backfill direct object and subject matter. Reads the outputs of earlier runs: `edges`, `laws`, `parsed_docs`, `sym_answers` (the current run of the producing stage unless --input-run names another). Writes: `sym_axes`. Calls a model and can cost money: it asks for confirmation (--yes).
 
@@ -350,20 +374,22 @@ lawlean-cli llm sym-axes --job
 |---|---|---|---|---|---|
 | `--backend` | `string` |  |  | one of `ollama`, `openai`, `openrouter`, `anthropic` | Model backend that answers: `ollama`, `openai` (any OpenAI-compatible server), `openrouter` or `anthropic`. |
 | `--model` | `string` |  |  | from `models` | Model name. The choices list priced models, models seen in earlier runs and local model files. |
-| `--workers` | `integer` |  |  | free number | Number of parallel workers. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
+| `--workers` (common) | `integer` |  |  | free number | Number of parallel workers. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--law` (repeatable) (common) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
 | `--article` (repeatable) | `string` |  |  | free text | Restrict the run to these articles, as L<uid>.A<n>, or A<n> with one --law. |
 | `--base-run` | `string` |  |  | from `runs` | Keep this run's records outside the scope (a partial run is merged into it). |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
-| `--yes` | `boolean` |  |  | switch | Confirm that the stage calls a model and can cost money. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--yes` | `boolean` |  |  | switch | Confirm that the command calls a model and can cost money. |
 
 ### `llm sym-compare` { #llm-sym-compare }
 
 Compare sym runs
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#llm.sym-compare">Command flow</a>
 
 Compare sym runs. Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `parsed_docs`, `sym_answers`, `term_uses`, `terms` (the current run of the producing stage unless --input-run names another). Writes: `sym_report`.
 
@@ -378,15 +404,17 @@ lawlean-cli llm sym-compare --job
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `llm sym-merge` { #llm-sym-merge }
 
 Merge sym answers, one row per article
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#llm.sym-merge">Command flow</a>
 
 Merge sym answers, one row per article. Reads the outputs of earlier runs: `sym_answers` (the current run of the producing stage unless --input-run names another). Writes: `sym_merged`.
 
@@ -402,15 +430,17 @@ lawlean-cli llm sym-merge --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--all-tries` | `boolean` |  |  | switch | Keep every try of an article, not only the accepted one. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `llm sym-run` { #llm-sym-run }
 
 Symbolic IR with an LLM
 
 Kind: stage (writes a run with a manifest); Resource class: `llm`
+
+<a href="../command-flow/#llm.sym-run">Command flow</a>
 
 Symbolic IR with an LLM. Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `parsed_docs`, `term_uses`, `terms` (the current run of the producing stage unless --input-run names another). Writes: `sym_answers`, `sym_plan`, `sym_report`. Calls a model and can cost money: it asks for confirmation (--yes).
 
@@ -427,7 +457,7 @@ lawlean-cli llm sym-run --job
 |---|---|---|---|---|---|
 | `--backend` | `string` |  |  | one of `ollama`, `openai`, `openrouter`, `anthropic` | Model backend that answers: `ollama`, `openai` (any OpenAI-compatible server), `openrouter` or `anthropic`. |
 | `--model` | `string` |  |  | from `models` | Model name. The choices list priced models, models seen in earlier runs and local model files. |
-| `--workers` | `integer` |  |  | free number | Number of parallel workers. |
+| `--workers` (common) | `integer` |  |  | free number | Number of parallel workers. |
 | `--scope` | `string` |  |  | one of `cited`, `all` | Which articles are included: cited (only those that other provisions cite) or all. |
 | `--kinds` | `string` |  |  | free text | Kinds of provisions to include. |
 | `--max-articles` | `integer` |  |  | free number | Stop after this many articles. |
@@ -435,19 +465,21 @@ lawlean-cli llm sym-run --job
 | `--budget-usd` | `number` |  |  | free number | Stop before the estimated cost of the model calls exceeds this many US dollars. |
 | `--sync` | `boolean` |  |  | switch | Ask synchronously, one request at a time, instead of using the batch interface. |
 | `--per-law` | `boolean` |  |  | switch | Run one law at a time, so a failure stays inside its law. |
-| `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
-| `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--law` (repeatable) (common) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
 | `--article` (repeatable) | `string` |  |  | free text | Restrict the run to these articles, as L<uid>.A<n>, or A<n> with one --law. |
 | `--base-run` | `string` |  |  | from `runs` | Keep this run's records outside the scope (a partial run is merged into it). |
-| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
-| `--yes` | `boolean` |  |  | switch | Confirm that the stage calls a model and can cost money. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--yes` | `boolean` |  |  | switch | Confirm that the command calls a model and can cost money. |
 
 ### `llm sym-trial` { #llm-sym-trial }
 
 Trial: can a local model write the symbolic IR for a few articles
 
 Kind: tool (a script behind one command); Resource class: `llm`
+
+<a href="../command-flow/#llm.sym-trial">Command flow</a>
 
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
@@ -459,8 +491,8 @@ lawlean-cli llm sym-trial --out <OUT>
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--out` | `path` |  | yes | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
-| `--law` | `string` | `개인정보 보호법` |  | from `laws` | Law to work on, by uid or title; repeat for several. |
+| `--out` (common) | `path` |  | yes | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
+| `--law` (common) | `string` | `개인정보 보호법` |  | from `laws` | Law to work on, by uid or title; repeat for several. |
 | `--articles` | `string` |  |  | free text | Articles to process, as uids. |
 | `--n` | `integer` | `12` |  | free number | Number of articles to try. |
 | `--retries` | `integer` | `2` |  | free number | How many times a failed request is tried again. |
@@ -470,8 +502,8 @@ lawlean-cli llm sym-trial --out <OUT>
 | `--model` | `string` |  |  | from `models` | Model name. The choices list priced models, models seen in earlier runs and local model files. |
 | `--backend` | `string` |  |  | one of `ollama`, `openai`, `openrouter`, `anthropic` | Model backend that answers: `ollama`, `openai` (any OpenAI-compatible server), `openrouter` or `anthropic`. |
 | `--backends` | `string` |  |  | from `backend_profiles` | Name of a backend section of the configuration file ([backends.<name>]); sets backend and endpoint together. |
-| `--verbose -v` | `string` | `0` |  | free text | Print more detail. |
-| `--no-tui` | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
-| `--quiet -q` | `boolean` | `false` |  | switch | Print only warnings and errors. |
-| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--verbose -v` (common) | `string` | `0` |  | free text | Print more detail. |
+| `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
+| `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--yes` | `boolean` |  |  | switch | Confirm that the command calls a model and can cost money. |

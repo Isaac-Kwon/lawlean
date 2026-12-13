@@ -1,6 +1,6 @@
 # Command reference
 
-Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`lawlean.cli-schema/v1`): 9 groups, 111 commands, 729 options. To see how a command line is put together, use the [interactive explainer](explorer.md).
+Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`lawlean.cli-schema/v1`): 9 groups, 111 commands, 729 options. To see how a command line is put together, use the [interactive explainer](explorer.md); to see what each command reads and writes, use the [command flow](command-flow.md).
 
 | Group | Commands | Summary |
 |---|---|---|
@@ -13,6 +13,8 @@ Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`law
 | [`export`](export.md) | 6 | Publish data: export trees, release bundles, the query catalog. |
 | [`ml`](ml.md) | 9 | Dedicated models in lawlean-ml (optional package). |
 | [`pipeline`](pipeline.md) | 3 | Whole sequences of stages run in order. |
+
+Options marked *common* behave the same on every command that has them: the name, flags, type and help text are identical on at least 8 commands of at least 3 groups (`common-options.json`: 10 options).
 
 ## Environment variables
 

@@ -425,8 +425,6 @@ KO: dict[str, str] = {
         "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
     "Queue the command on the daemon instead of running it here.":
         "여기서 실행하지 않고 데몬의 대기열에 올립니다.",
-    "Queue the stage on the daemon instead of running it here.":
-        "여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다.",
     "Number of parallel processes.":
         "병렬 프로세스 수.",
     "Print the batches as JSON.":
@@ -821,8 +819,6 @@ KO: dict[str, str] = {
         "고정 말뭉치의 부처 정보로 vocab/ministry_domain.tsv를 다시 씁니다.",
     "Confirm that the command calls a model and can cost money.":
         "이 명령이 모델을 호출하며 비용이 들 수 있음을 확인합니다.",
-    "Confirm that the stage calls a model and can cost money.":
-        "이 단계가 모델을 호출하며 비용이 들 수 있음을 확인합니다.",
     "Confirm that the steps call a model and can cost money.":
         "이 단계들이 모델을 호출하며 비용이 들 수 있음을 확인합니다.",
     "Which articles are included: cited (only those that other provisions cite) or all.":

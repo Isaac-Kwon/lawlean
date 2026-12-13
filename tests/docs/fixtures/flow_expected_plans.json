@@ -1,0 +1,570 @@
+{
+ "plans": [
+  {
+   "choices": [],
+   "goal": {
+    "id": "llm.sym-merge",
+    "kind": "command"
+   },
+   "jobs": [
+    {
+     "depends_on": [],
+     "id": "s1",
+     "stage": "01_enumerate"
+    },
+    {
+     "depends_on": [
+      "s1"
+     ],
+     "id": "s2",
+     "inputs": {
+      "laws": "step:s1",
+      "parsed_docs": "step:s1",
+      "units": "step:s1"
+     },
+     "stage": "02_build_graph"
+    },
+    {
+     "depends_on": [
+      "s1",
+      "s2"
+     ],
+     "id": "s3",
+     "inputs": {
+      "edges": "step:s2",
+      "law_graph": "step:s2",
+      "laws": "step:s1",
+      "parsed_docs": "step:s1",
+      "term_uses": "step:s2",
+      "terms": "step:s2"
+     },
+     "stage": "13_sym_run"
+    },
+    {
+     "depends_on": [
+      "s3"
+     ],
+     "id": "s4",
+     "inputs": {
+      "sym_answers": "step:s3"
+     },
+     "stage": "15_sym_merge"
+    }
+   ],
+   "schema": "lawlean.flow-plan/v1",
+   "steps": [
+    {
+     "command": "collection.enumerate",
+     "depends_on": [],
+     "id": "s1",
+     "kind": "stage",
+     "provides": [
+      {
+       "artifact": "laws",
+       "to": [
+        "s2",
+        "s3"
+       ]
+      },
+      {
+       "artifact": "units",
+       "to": [
+        "s2"
+       ]
+      },
+      {
+       "artifact": "parsed_docs",
+       "to": [
+        "s2",
+        "s3"
+       ]
+      }
+     ],
+     "request": {
+      "stage": "01_enumerate"
+     },
+     "resource_class": "cpu",
+     "shell": "lawlean-cli collection enumerate"
+    },
+    {
+     "command": "graph.build",
+     "depends_on": [
+      "s1"
+     ],
+     "id": "s2",
+     "kind": "stage",
+     "provides": [
+      {
+       "artifact": "edges",
+       "to": [
+        "s3"
+       ]
+      },
+      {
+       "artifact": "terms",
+       "to": [
+        "s3"
+       ]
+      },
+      {
+       "artifact": "term_uses",
+       "to": [
+        "s3"
+       ]
+      },
+      {
+       "artifact": "law_graph",
+       "to": [
+        "s3"
+       ]
+      }
+     ],
+     "request": {
+      "inputs": {
+       "laws": "step:s1",
+       "parsed_docs": "step:s1",
+       "units": "step:s1"
+      },
+      "stage": "02_build_graph"
+     },
+     "resource_class": "cpu",
+     "shell": "lawlean-cli graph build --input-run <run of s1>"
+    },
+    {
+     "command": "llm.sym-run",
+     "depends_on": [
+      "s1",
+      "s2"
+     ],
+     "id": "s3",
+     "kind": "stage",
+     "provides": [
+      {
+       "artifact": "sym_answers",
+       "to": [
+        "s4"
+       ]
+      }
+     ],
+     "request": {
+      "inputs": {
+       "edges": "step:s2",
+       "law_graph": "step:s2",
+       "laws": "step:s1",
+       "parsed_docs": "step:s1",
+       "term_uses": "step:s2",
+       "terms": "step:s2"
+      },
+      "stage": "13_sym_run"
+     },
+     "resource_class": "llm",
+     "shell": "lawlean-cli llm sym-run --input-run <run of s1> --input-run <run of s2>"
+    },
+    {
+     "command": "llm.sym-merge",
+     "depends_on": [
+      "s3"
+     ],
+     "id": "s4",
+     "kind": "stage",
+     "provides": [],
+     "request": {
+      "inputs": {
+       "sym_answers": "step:s3"
+      },
+      "stage": "15_sym_merge"
+     },
+     "resource_class": "cpu",
+     "shell": "lawlean-cli llm sym-merge --input-run <run of s3>"
+    }
+   ]
+  },
+  {
+   "choices": [],
+   "goal": {
+    "id": "analysis.survey-penalty",
+    "kind": "command"
+   },
+   "jobs": [
+    {
+     "depends_on": [],
+     "id": "s1",
+     "stage": "01_enumerate"
+    },
+    {
+     "depends_on": [
+      "s1"
+     ],
+     "id": "s2",
+     "inputs": {
+      "laws": "step:s1",
+      "parsed_docs": "step:s1",
+      "units": "step:s1"
+     },
+     "stage": "02_build_graph"
+    },
+    {
+     "depends_on": [
+      "s1",
+      "s2"
+     ],
+     "id": "s3",
+     "inputs": {
+      "edges": "step:s2",
+      "law_graph": "step:s2",
+      "laws": "step:s1",
+      "parsed_docs": "step:s1",
+      "term_uses": "step:s2",
+      "terms": "step:s2"
+     },
+     "stage": "13_sym_run"
+    },
+    {
+     "depends_on": [
+      "s2",
+      "s3"
+     ],
+     "id": "s4",
+     "params": {
+      "answers": "step:s3",
+      "gate": "<gate run>",
+      "graph": "step:s2"
+     },
+     "stage": "tool_analysis_extract_rules"
+    },
+    {
+     "depends_on": [
+      "s2",
+      "s4"
+     ],
+     "id": "s5",
+     "params": {
+      "graph": "step:s2",
+      "rules": "step:s4"
+     },
+     "stage": "tool_analysis_survey_penalty"
+    }
+   ],
+   "schema": "lawlean.flow-plan/v1",
+   "steps": [
+    {
+     "command": "collection.enumerate",
+     "depends_on": [],
+     "id": "s1",
+     "kind": "stage",
+     "provides": [
+      {
+       "artifact": "laws",
+       "to": [
+        "s2",
+        "s3"
+       ]
+      },
+      {
+       "artifact": "units",
+       "to": [
+        "s2"
+       ]
+      },
+      {
+       "artifact": "parsed_docs",
+       "to": [
+        "s2",
+        "s3"
+       ]
+      }
+     ],
+     "request": {
+      "stage": "01_enumerate"
+     },
+     "resource_class": "cpu",
+     "shell": "lawlean-cli collection enumerate"
+    },
+    {
+     "command": "graph.build",
+     "depends_on": [
+      "s1"
+     ],
+     "id": "s2",
+     "kind": "stage",
+     "provides": [
+      {
+       "artifact": "edges",
+       "to": [
+        "s3",
+        "s4",
+        "s5"
+       ]
+      },
+      {
+       "artifact": "terms",
+       "to": [
+        "s3"
+       ]
+      },
+      {
+       "artifact": "term_uses",
+       "to": [
+        "s3"
+       ]
+      },
+      {
+       "artifact": "law_graph",
+       "to": [
+        "s3"
+       ]
+      }
+     ],
+     "request": {
+      "inputs": {
+       "laws": "step:s1",
+       "parsed_docs": "step:s1",
+       "units": "step:s1"
+      },
+      "stage": "02_build_graph"
+     },
+     "resource_class": "cpu",
+     "shell": "lawlean-cli graph build --input-run <run of s1>"
+    },
+    {
+     "command": "llm.sym-run",
+     "depends_on": [
+      "s1",
+      "s2"
+     ],
+     "id": "s3",
+     "kind": "stage",
+     "provides": [
+      {
+       "artifact": "sym_answers",
+       "to": [
+        "s4"
+       ]
+      }
+     ],
+     "request": {
+      "inputs": {
+       "edges": "step:s2",
+       "law_graph": "step:s2",
+       "laws": "step:s1",
+       "parsed_docs": "step:s1",
+       "term_uses": "step:s2",
+       "terms": "step:s2"
+      },
+      "stage": "13_sym_run"
+     },
+     "resource_class": "llm",
+     "shell": "lawlean-cli llm sym-run --input-run <run of s1> --input-run <run of s2>"
+    },
+    {
+     "command": "analysis.extract-rules",
+     "depends_on": [
+      "s2",
+      "s3"
+     ],
+     "id": "s4",
+     "kind": "tool",
+     "provides": [
+      {
+       "artifact": "tool_output",
+       "to": [
+        "s5"
+       ]
+      }
+     ],
+     "request": {
+      "params": {
+       "answers": "step:s3",
+       "gate": "<gate run>",
+       "graph": "step:s2"
+      },
+      "stage": "tool_analysis_extract_rules"
+     },
+     "resource_class": "cpu",
+     "shell": "lawlean-cli analysis extract-rules --graph <run of s2> --gate <gate run> --answers <run of s3>"
+    },
+    {
+     "command": "analysis.survey-penalty",
+     "depends_on": [
+      "s2",
+      "s4"
+     ],
+     "id": "s5",
+     "kind": "tool",
+     "provides": [],
+     "request": {
+      "params": {
+       "graph": "step:s2",
+       "rules": "step:s4"
+      },
+      "stage": "tool_analysis_survey_penalty"
+     },
+     "resource_class": "cpu",
+     "shell": "lawlean-cli analysis survey-penalty --graph <run of s2> --rules <run of s4>"
+    }
+   ]
+  },
+  {
+   "choices": [
+    {
+     "artifact": "analysis",
+     "chosen": "analysis.analyses",
+     "consumer": "",
+     "key": "goal:analysis",
+     "options": [
+      "analysis.analyses",
+      "analysis.conflicts",
+      "analysis.ext-analyses",
+      "analysis.legal-checks",
+      "analysis.open-texture",
+      "analysis.temporal",
+      "analysis.unit-cycles"
+     ]
+    }
+   ],
+   "goal": {
+    "id": "analysis",
+    "kind": "artifact"
+   },
+   "jobs": [
+    {
+     "depends_on": [],
+     "id": "s1",
+     "stage": "01_enumerate"
+    },
+    {
+     "depends_on": [
+      "s1"
+     ],
+     "id": "s2",
+     "inputs": {
+      "laws": "step:s1",
+      "parsed_docs": "step:s1",
+      "units": "step:s1"
+     },
+     "stage": "02_build_graph"
+    },
+    {
+     "depends_on": [
+      "s1",
+      "s2"
+     ],
+     "id": "s3",
+     "inputs": {
+      "edges": "step:s2",
+      "law_graph": "step:s2",
+      "laws": "step:s1",
+      "term_uses": "step:s2",
+      "terms": "step:s2",
+      "units": "step:s1"
+     },
+     "stage": "03_analyses"
+    }
+   ],
+   "schema": "lawlean.flow-plan/v1",
+   "steps": [
+    {
+     "command": "collection.enumerate",
+     "depends_on": [],
+     "id": "s1",
+     "kind": "stage",
+     "provides": [
+      {
+       "artifact": "laws",
+       "to": [
+        "s2",
+        "s3"
+       ]
+      },
+      {
+       "artifact": "units",
+       "to": [
+        "s2",
+        "s3"
+       ]
+      },
+      {
+       "artifact": "parsed_docs",
+       "to": [
+        "s2"
+       ]
+      }
+     ],
+     "request": {
+      "stage": "01_enumerate"
+     },
+     "resource_class": "cpu",
+     "shell": "lawlean-cli collection enumerate"
+    },
+    {
+     "command": "graph.build",
+     "depends_on": [
+      "s1"
+     ],
+     "id": "s2",
+     "kind": "stage",
+     "provides": [
+      {
+       "artifact": "edges",
+       "to": [
+        "s3"
+       ]
+      },
+      {
+       "artifact": "terms",
+       "to": [
+        "s3"
+       ]
+      },
+      {
+       "artifact": "term_uses",
+       "to": [
+        "s3"
+       ]
+      },
+      {
+       "artifact": "law_graph",
+       "to": [
+        "s3"
+       ]
+      }
+     ],
+     "request": {
+      "inputs": {
+       "laws": "step:s1",
+       "parsed_docs": "step:s1",
+       "units": "step:s1"
+      },
+      "stage": "02_build_graph"
+     },
+     "resource_class": "cpu",
+     "shell": "lawlean-cli graph build --input-run <run of s1>"
+    },
+    {
+     "command": "analysis.analyses",
+     "depends_on": [
+      "s1",
+      "s2"
+     ],
+     "id": "s3",
+     "kind": "stage",
+     "provides": [],
+     "request": {
+      "inputs": {
+       "edges": "step:s2",
+       "law_graph": "step:s2",
+       "laws": "step:s1",
+       "term_uses": "step:s2",
+       "terms": "step:s2",
+       "units": "step:s1"
+      },
+      "stage": "03_analyses"
+     },
+     "resource_class": "cpu",
+     "shell": "lawlean-cli analysis analyses --input-run <run of s1> --input-run <run of s2>"
+    }
+   ]
+  }
+ ],
+ "schema": "lawlean.flow-expected-plans/v1"
+}

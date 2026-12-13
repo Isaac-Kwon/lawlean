@@ -2,6 +2,8 @@
 
 단계는 `scripts/` 의 스크립트입니다. `lawlean-cli run <stage>` ([명령줄](cli.md))로 실행하면 run 디렉터리와 manifest 가 생깁니다. 저장소 루트에서 `--out` 디렉터리를 주고 스크립트를 직접 실행해도 됩니다 (옵션은 `-h`). 등록된 단계는 `lawlean-cli stages ls` 로 봅니다.
 
+각 명령이 무엇을 읽고 쓰는지, 먼저 무엇을 실행해야 하는지는 [명령 흐름](cli-reference/command-flow.md)에서 볼 수 있습니다.
+
 ## LLM 단계
 
 `13_sym_run`, `14_sym_axes`, 레거시 `04_llm_batch` 는 모델(Ollama, OpenAI 호환 서버, Anthropic)을 호출합니다. Anthropic 은 비용이 듭니다. 먼저 규모를 추정합니다.
