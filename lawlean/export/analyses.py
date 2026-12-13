@@ -169,7 +169,7 @@ def newest_run(out_root: Path, stage: str) -> Path:
             m = json.loads((p / "manifest.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        if m.get("status") == "succeeded" and not m.get("superseded_by"):
+        if m.get("status") in ("succeeded", "ok") and not m.get("superseded_by"):
             return p
     raise ExportError(f"no adopted (succeeded, not superseded) run of stage {stage}")
 
@@ -634,9 +634,14 @@ def _impact_unit(r: dict) -> dict | None:
     return out if out.get("e") else None
 
 
-def export_re_impact(root: Path, run: Path, log: Log):
+def export_re_impact(root: Path, run: Path, log: Log, dst_seen: set):
     files, srcs = [], {}
-    for name, suffix, make in (("impact_articles.jsonl", "impact", _impact_article),
+
+    def impact_article(r):
+        dst_seen.update(x["dst"] for x in r.get("lower", []) if x.get("dst"))
+        return _impact_article(r)
+
+    for name, suffix, make in (("impact_articles.jsonl", "impact", impact_article),
                                ("impact_units.jsonl", "impact_units", _impact_unit)):
         src = run / name
         srcs[name] = sha256_file(src)
@@ -676,13 +681,26 @@ def export_re(root: Path, out_root: Path, overrides: dict, workers: int, log: Lo
     # one shared id -> title lookup for every id a re/ file names (laws, administrative rules, ordinances)
     for n in nodes:
         titles.setdefault(n["uid"], n["title"])
+    graph = newest_run(out_root, "graph")
+    gsrc = {}
+    for name, key in (("edges_lawgo_admrule.jsonl", "dst_law"), ("edges_lawgo_ordinance.jsonl", "dst")):
+        gsrc[name] = sha256_file(graph / name)
+        with (graph / name).open("rb") as f:
+            for ln in f:
+                r = json.loads(ln)
+                if r.get(key) in dst_seen and r.get("title"):
+                    titles.setdefault(r[key], r["title"])
+    inputs.append(source_ref(graph, gsrc))
+    missing = sorted(d for d in dst_seen if d not in titles and d[:1] in "RO")
+    log(f"re/titles.tsv: graph run {graph.name}; {len(missing)} rule/ordinance ids without a title")
     rows = "".join(f"{k}\t{v}\n" for k, v in sorted(titles.items()))
     files.append(put(root, "re/titles.tsv", ("id\ttitle\n" + rows).encode("utf-8"), family="re_bundles", rows=len(titles)))
     log(f"re/titles.tsv: {len(titles)} ids")
     digest = hashlib.sha256("".join(f"{k} {v}\n" for k, v in sorted(shas.items())).encode()).hexdigest()
     inputs.append(source_ref(runs["reader_bundle"], {"bundles/": digest}))
     log(f"re/bundles: {len(todo)} laws, {nrec} articles, {nkept} with content kept")
-    f2, s2 = export_re_impact(root, runs["reader_impact"], log)
+    dst_seen: set[str] = set()
+    f2, s2 = export_re_impact(root, runs["reader_impact"], log, dst_seen)
     files += f2
     inputs.append(source_ref(runs["reader_impact"], s2))
     progress("impact", 1, 1)

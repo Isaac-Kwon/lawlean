@@ -380,7 +380,9 @@ drafting, not a defect; a view must say so), the others `review_candidate`.
 
 **Titles (`re/titles.tsv`).** The `re/` files carry no titles (title, law_title, dst_title, label are dropped from every
 row). `re/titles.tsv` (`id`, `title`, sorted by id, TSV rules of §6) maps every law, administrative rule and ordinance id
-that a bundle names to its title once; a viewer joins it on load. A title is a law title, never an article heading. An id
+that a bundle or an impact lower list names to its title once (law titles from the bundles and the law map; titles of
+administrative rules and ordinances from the lawgo edges of the newest adopted graph run, which is listed in the manifest
+inputs); a viewer joins it on load. A title is a law title, never an article heading. An id
 without a row has no title in the source run; the viewer shows the id. Article labels are derived: `제<n>조` with `의<m>`
 for a uid `….A<n>_<m>`.
 
