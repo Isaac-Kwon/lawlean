@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""PA9: registry of bodies created by statute, who refers to them, near-duplicate names and possibly stale references.
+"""PA9: registry of bodies created by statute, who refers to them, near-duplicate names.
 
 Creation patterns (one sentence of one unit, no model): the token directly before 을/를 ends with a body noun (SUFFIXES: 위원회,
 협의회, 심의회, 공단, 공사, 센터, 연구원 ...) and the verb is 둔다 / 설치한다 / 설립한다 (also "~ 수 있다" and "설치ㆍ운영한다").
@@ -8,12 +8,14 @@ the bare noun, four characters or fewer, a bare function-word committee such as 
 same name. References: any later token of the same law family or another law that is exactly a registry name.
 A reference resolves to the creator when the name has one creator; with several creators it resolves to the referrer's own law,
 its 시행령/시행규칙 parent or child, else it is ambiguous (edges to every creator, `ambiguous=1`).
-`creator_newer=1`: the creating law was promulgated after the referring law, so the referring text has not been revised since the
-creator last changed (law-level dates; the corpus has no per-article history). A review candidate: the name may have changed.
+No staleness flag. The earlier law-level `creator_newer` (creating law promulgated after the referring law) was dropped: a law-level date
+says nothing about whether the referring article was amended after the creating article, and the corpus pin holds only the current text of
+each law, with no per-article amendment history to compare. Article-level staleness would need per-article amendment dates; not computed.
+A qualified body ("읍ㆍ면ㆍ동 단위 지역사회보장협의체") is a name of its own (QUALIFIER) and never resolves to the unqualified parent body.
 Near-duplicate names: two registry names within one edit that share their first three characters (a deletion neighbourhood; names of six
 characters or more), or equal after dropping spaces and middle dots.
 Edge file `body_edges.tsv`: body_id, body, creator_law, creator_uid, src_uid, src_article, src_law, edge (creates|refers), ambiguous,
-creator_newer, force, generic (1 = keyed by name and creator law only). Lane RE reads it by `src_uid` / `src_article` to list the bodies of an article.
+force, generic (1 = keyed by name and creator law only). Lane RE reads it by `src_uid` / `src_article` to list the bodies of an article.
 """
 from __future__ import annotations
 
@@ -37,7 +39,14 @@ VERB = r"(?:둔다|둘 수 있다|설치한다|설치할 수 있다|설치ㆍ운
 _SUF = "|".join(SUFFIXES)
 RE_CREATE = re.compile(rf"(?P<name>[가-힣A-Za-z0-9ㆍ·]{{2,40}}?(?:{_SUF}))(?:를|을) (?P<verb>{VERB})")
 RE_TOKEN = re.compile(rf"[가-힣A-Za-z0-9ㆍ·]{{2,40}}?(?:{_SUF})(?![가-힣])")
+RE_QUALIFIER = re.compile(r"(?:[가-힣A-Za-z0-9ㆍ·]+ )?[가-힣ㆍ·]*(?: ?단위|급) $")      # 읍ㆍ면ㆍ동 단위, 사단급: level of the body
 VERB_KIND = {"둔": "둔다", "설": None}
+
+
+def qualified_start(text: str, i: int) -> int:
+    """Start of a body name that begins at i, widened over a level qualifier ("읍ㆍ면ㆍ동 단위 "): a sub-level body is not its parent."""
+    m = RE_QUALIFIER.search(text[max(0, i - 30):i])
+    return i - len(m.group(0)) if m else i
 
 
 def verb_kind(v: str) -> str:
@@ -53,7 +62,7 @@ def creations(text: str) -> list[tuple[str, str]]:
         i = m.start("name")
         while i > 0 and re.match(r"[가-힣A-Za-z0-9ㆍ·]", text[i - 1]):
             i -= 1
-        name = text[i:m.end("name")]
+        name = text[qualified_start(text, i):m.end("name")]
         out.append((name, verb_kind(m.group("verb"))))
     return out
 
@@ -90,16 +99,6 @@ def near_pairs(names: list[str]) -> list[tuple[str, str, str]]:
                     elif abs(len(a) - len(b)) <= 1 and len(a) >= 6 and a[:3] == b[:3]:
                         out.add((a, b, "one_edit"))      # a changed first word is a different body (감사위원회 / 심사위원회)
     return sorted(out)
-
-
-def creator_newer(creator_law: dict, referrer_law: dict) -> int:
-    """1 when the creating law was promulgated after the referring law (and is another law): the reference may be stale."""
-    return int(referrer_law["uid"] != creator_law["uid"] and (creator_law.get("promulgated") or "") > (referrer_law.get("promulgated") or ""))
-
-
-def is_stale(edge: dict) -> bool:
-    """A review candidate: a refers edge, creator newer, resolved to one creator."""
-    return edge["edge"] == "refers" and bool(edge["creator_newer"]) and not edge["ambiguous"]
 
 
 def run(ctx: Ctx, life) -> dict:
@@ -152,7 +151,7 @@ def run(ctx: Ctx, life) -> dict:
     ctx.progress("references")
     edges = [{"body_id": r["body_id"], "body": r["body"], "creator_law": r["creator_law_uid"], "creator_uid": r["creator_uid"],
               "src_uid": r["creator_uid"], "src_article": r["article"], "src_law": r["creator_law_uid"], "edge": "creates",
-              "ambiguous": 0, "creator_newer": 0, "force": r["force"], "generic": r["generic"]} for r in reg]
+              "ambiguous": 0, "force": r["force"], "generic": r["generic"]} for r in reg]
     seen = set()
     n = 0
     for u in common.jsonl(ctx.graph / "units.jsonl"):
@@ -171,7 +170,7 @@ def run(ctx: Ctx, life) -> dict:
             i = m.start()
             while i > 0 and re.match(r"[가-힣A-Za-z0-9ㆍ·]", t[i - 1]):
                 i -= 1
-            tok = t[i:m.end()]
+            tok = t[qualified_start(t, i):m.end()]
             cs = creators.get(tok)
             if not cs:
                 ls = local.get(tok)          # a generic name is keyed by (name, creator law): only its own law and its 시행령/시행규칙 refer to it
@@ -191,17 +190,15 @@ def run(ctx: Ctx, life) -> dict:
                 if key in seen or u["uid"] == c["creator_uid"]:
                     continue
                 seen.add(key)
-                cl = laws[c["creator_law_uid"]]
                 edges.append({"body_id": c["body_id"], "body": c["body"], "creator_law": c["creator_law_uid"],
                               "creator_uid": c["creator_uid"], "src_uid": u["uid"], "src_article": article_of(u["uid"]),
                               "src_law": lw["uid"], "edge": "refers", "ambiguous": amb,
-                              "creator_newer": creator_newer(cl, lw),
                               "force": lw["force"], "generic": c["generic"]})
     edges.sort(key=lambda e: (e["body_id"], e["edge"], e["src_uid"]))
     common.write_tsv(life.out("bodies.tsv"), ["body_id", "body", "creator_law_uid", "creator_law", "kind", "creator_uid", "article",
                                                "how", "sub_body", "generic", "ministry", "force", "creator_promulgated", "sentence"], reg)
     ecols = ["body_id", "body", "creator_law", "creator_uid", "src_uid", "src_article", "src_law", "edge", "ambiguous",
-             "creator_newer", "force", "generic"]
+             "force", "generic"]
     common.write_tsv(life.out("body_edges.tsv"), ecols, edges)
 
     ctx.progress("duplicates")
@@ -216,24 +213,21 @@ def run(ctx: Ctx, life) -> dict:
     common.write_tsv(life.out("near_duplicate_names.tsv"), ["a", "b", "why", "a_laws", "b_laws", "a_uid", "b_uid"], near)
 
     refs = [e for e in edges if e["edge"] == "refers"]
-    stale = [e for e in refs if is_stale(e)]
     bylaw = defaultdict(Counter)
     for r in reg:
         bylaw[r["creator_law_uid"]]["bodies_created"] += 1
     for e in refs:
         bylaw[e["src_law"]]["refs_out"] += 1
-        bylaw[e["src_law"]]["refs_out_creator_newer"] += e["creator_newer"]
         if e["src_law"] != e["creator_law"]:
             bylaw[e["creator_law"]]["refs_in_other_laws"] += 1
     lrows = [{"uid": u, "title": laws[u]["title"], "kind": laws[u]["kind"], "ministry": laws[u]["ministry"],
-              "force": laws[u]["force"], **{k: c.get(k, 0) for k in ("bodies_created", "refs_out", "refs_out_creator_newer", "refs_in_other_laws")}}
+              "force": laws[u]["force"], **{k: c.get(k, 0) for k in ("bodies_created", "refs_out", "refs_in_other_laws")}}
              for u, c in sorted(bylaw.items())]
     common.write_tsv(life.out("law_metrics.bodies.tsv"), ["uid", "title", "kind", "ministry", "force", "bodies_created", "refs_out",
-                                                          "refs_out_creator_newer", "refs_in_other_laws"], lrows)
+                                                          "refs_in_other_laws"], lrows)
     samples = []
     for g, pool, kf in (("registry", reg, lambda r: r["body_id"]),
-                        ("near_duplicate", near, lambda r: r["a"] + "|" + r["b"]),
-                        ("stale", stale, lambda r: f"{r['body_id']}|{r['src_uid']}")):
+                        ("near_duplicate", near, lambda r: r["a"] + "|" + r["b"])):
         rows = [{**r, "key": kf(r)} for r in pool]
         samples += common.merge_judgements(common.sample_rows(rows, "key", ctx.seed), ctx.judged, g)
     scols = ["group", "key", "body", "creator_law_uid", "creator_law", "creator_uid", "how", "generic", "sentence", "a", "b", "why", "a_laws", "b_laws", "src_uid",
@@ -245,18 +239,15 @@ def run(ctx: Ctx, life) -> dict:
              "by_how": dict(Counter(r["how"] for r in reg)),
              "names_with_several_creators": len(dup_same), "near_duplicate_pairs": len(near),
              "reference_edges": len(refs), "edges_refers": len(refs), "edges_creates": len(edges) - len(refs), "edges_total": len(edges), "references_from_other_laws": sum(1 for e in refs if e["src_law"] != e["creator_law"]),
-             "ambiguous_edges": sum(e["ambiguous"] for e in refs), "creator_newer_edges": sum(e["creator_newer"] for e in refs),
-             "creator_newer_unambiguous": len(stale),
+             "ambiguous_edges": sum(e["ambiguous"] for e in refs),
              "refs_by_force": {f: sum(1 for e in refs if e["force"] == f) for f in (IN_FORCE, LATER)},
-             "creator_newer_by_force": {f: sum(1 for e in stale if e["force"] == f) for f in (IN_FORCE, LATER)},
              "generic_names": sum(r["generic"] for r in reg),
              "judged": common.judged_counts(samples)}
     common.write_json(life.out("stats.json"), stats)
     creates = [e for e in edges if e["edge"] == "creates"]
     life.counts = {"bodies": len(reg), "edges_total": len(edges), "edges_refers": len(refs), "edges_creates": len(creates),
-                   "near_duplicate_pairs": len(near), "creator_newer": len(stale)}
+                   "near_duplicate_pairs": len(near)}
     life.descriptions = {"edges_total": "rows of body_edges.tsv (edges_refers + edges_creates)",
                          "edges_refers": "rows with edge == refers: a later unit that names a registry body",
-                         "edges_creates": "rows with edge == creates: the creating unit of each body (one per body)",
-                         "creator_newer": "refers edges with creator_newer == 1 and ambiguous == 0 (rows of the stale sample pool)"}
+                         "edges_creates": "rows with edge == creates: the creating unit of each body (one per body)"}
     return stats
