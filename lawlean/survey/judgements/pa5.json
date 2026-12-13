@@ -4,126 +4,6 @@
  "date": "2026-12-13",
  "scheme": "candidate / false_positive; provisional, owner must confirm the ratio table",
  "rows": {
-  "outlier|L000061.A24_2": {
-   "verdict": "false_positive",
-   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
-  },
-  "outlier|L000202.A55": {
-   "verdict": "false_positive",
-   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
-  },
-  "outlier|L000223.A32": {
-   "verdict": "candidate",
-   "reason": "specific violation verb; maximum penalty far from the type's median under the provisional scale; review candidate (legal discretion may justify it)"
-  },
-  "outlier|L000308.A18.P1.I4": {
-   "verdict": "false_positive",
-   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
-  },
-  "outlier|L000380.A17.I5": {
-   "verdict": "false_positive",
-   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
-  },
-  "outlier|L000639.A23.I4": {
-   "verdict": "false_positive",
-   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
-  },
-  "outlier|L000784.A21.I2": {
-   "verdict": "false_positive",
-   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
-  },
-  "outlier|L001525.A27.P1.I2": {
-   "verdict": "candidate",
-   "reason": "specific violation verb; maximum penalty far from the type's median under the provisional scale; review candidate (legal discretion may justify it)"
-  },
-  "outlier|L001549.A66.P1.I2": {
-   "verdict": "candidate",
-   "reason": "specific violation verb; maximum penalty far from the type's median under the provisional scale; review candidate (legal discretion may justify it)"
-  },
-  "outlier|L001551.A22.I2": {
-   "verdict": "candidate",
-   "reason": "specific violation verb; maximum penalty far from the type's median under the provisional scale; review candidate (legal discretion may justify it)"
-  },
-  "outlier|L001638.A154.I3_2": {
-   "verdict": "candidate",
-   "reason": "specific violation verb; maximum penalty far from the type's median under the provisional scale; review candidate (legal discretion may justify it)"
-  },
-  "outlier|L001721.A48.I6": {
-   "verdict": "false_positive",
-   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
-  },
-  "outlier|L001773.A92.I7": {
-   "verdict": "candidate",
-   "reason": "specific violation verb; maximum penalty far from the type's median under the provisional scale; review candidate (legal discretion may justify it)"
-  },
-  "outlier|L001818.A85.I1_2": {
-   "verdict": "candidate",
-   "reason": "specific violation verb; maximum penalty far from the type's median under the provisional scale; review candidate (legal discretion may justify it)"
-  },
-  "outlier|L001851.A53": {
-   "verdict": "false_positive",
-   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
-  },
-  "outlier|L001854.A105.I1_2": {
-   "verdict": "candidate",
-   "reason": "specific violation verb; maximum penalty far from the type's median under the provisional scale; review candidate (legal discretion may justify it)"
-  },
-  "outlier|L009348.A19.P1.I2": {
-   "verdict": "candidate",
-   "reason": "specific violation verb; maximum penalty far from the type's median under the provisional scale; review candidate (legal discretion may justify it)"
-  },
-  "outlier|L009374.A70.P1.I6": {
-   "verdict": "candidate",
-   "reason": "specific violation verb; maximum penalty far from the type's median under the provisional scale; review candidate (legal discretion may justify it)"
-  },
-  "outlier|L009513.A51_2": {
-   "verdict": "candidate",
-   "reason": "specific violation verb; maximum penalty far from the type's median under the provisional scale; review candidate (legal discretion may justify it)"
-  },
-  "outlier|L009514.A54_2.P1": {
-   "verdict": "false_positive",
-   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
-  },
-  "outlier|L009847.A45.P4": {
-   "verdict": "false_positive",
-   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
-  },
-  "outlier|L010306.A36.P2": {
-   "verdict": "false_positive",
-   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
-  },
-  "outlier|L010511.A33.P1.I2": {
-   "verdict": "false_positive",
-   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
-  },
-  "outlier|L010513.A444.I19_4": {
-   "verdict": "candidate",
-   "reason": "specific violation verb; maximum penalty far from the type's median under the provisional scale; review candidate (legal discretion may justify it)"
-  },
-  "outlier|L012414.A44.I2": {
-   "verdict": "false_positive",
-   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
-  },
-  "outlier|L013180.A21.P1.I3": {
-   "verdict": "false_positive",
-   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
-  },
-  "outlier|L013572.A60.I1": {
-   "verdict": "candidate",
-   "reason": "specific violation verb; maximum penalty far from the type's median under the provisional scale; review candidate (legal discretion may justify it)"
-  },
-  "outlier|L013718.A49.I1": {
-   "verdict": "false_positive",
-   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
-  },
-  "outlier|L013932.A32": {
-   "verdict": "candidate",
-   "reason": "specific violation verb; maximum penalty far from the type's median under the provisional scale; review candidate (legal discretion may justify it)"
-  },
-  "outlier|L014621.A19": {
-   "verdict": "false_positive",
-   "reason": "the violation type is a generic word (위반, 해당, 제외) or the text is a proviso fragment, so the comparison group is not one kind of violation"
-  },
   "ratio_outside|L000162.A61.I3_3": {
    "verdict": "candidate",
    "reason": "fine-to-month ratio outside the provisional band; review candidate"
@@ -243,6 +123,114 @@
   "ratio_outside|L012514.A73.P1.I2": {
    "verdict": "candidate",
    "reason": "fine-to-month ratio outside the provisional band; review candidate"
+  },
+  "outlier|L000422.A54.P3.I9_3": {
+   "verdict": "false_positive",
+   "reason": "the cited duty title (부정행위금지) groups unrelated prohibitions; the reference article is another kind of act"
+  },
+  "outlier|L000533.A49.P1.I2": {
+   "verdict": "candidate",
+   "reason": "both articles cite a duty of the same title and the same penalty form; the maximum penalty is far from the group median under the provisional scale; review candidate"
+  },
+  "outlier|L000798.A137.P1.I7": {
+   "verdict": "candidate",
+   "reason": "both articles cite a duty of the same title and the same penalty form; the maximum penalty is far from the group median under the provisional scale; review candidate"
+  },
+  "outlier|L001025.A36.P2.I5": {
+   "verdict": "candidate",
+   "reason": "both articles cite a duty of the same title and the same penalty form; the maximum penalty is far from the group median under the provisional scale; review candidate"
+  },
+  "outlier|L001270.A37": {
+   "verdict": "candidate",
+   "reason": "both articles cite a duty of the same title and the same penalty form; the maximum penalty is far from the group median under the provisional scale; review candidate"
+  },
+  "outlier|L001507.A45.P1.I3": {
+   "verdict": "false_positive",
+   "reason": "the cited duty title (부정행위금지) groups unrelated prohibitions; the reference article is another kind of act"
+  },
+  "outlier|L001592.A54.P2.I3": {
+   "verdict": "candidate",
+   "reason": "both articles cite a duty of the same title and the same penalty form; the maximum penalty is far from the group median under the provisional scale; review candidate"
+  },
+  "outlier|L001965.A17.P1.I3": {
+   "verdict": "candidate",
+   "reason": "both articles cite a duty of the same title and the same penalty form; the maximum penalty is far from the group median under the provisional scale; review candidate"
+  },
+  "outlier|L001978.A120.I11": {
+   "verdict": "false_positive",
+   "reason": "the cited duty title (부정행위금지) groups unrelated prohibitions; the reference article is another kind of act"
+  },
+  "outlier|L002016.A74.P2.I8": {
+   "verdict": "candidate",
+   "reason": "both articles cite a duty of the same title and the same penalty form; the maximum penalty is far from the group median under the provisional scale; review candidate"
+  },
+  "outlier|L002044.A31.P4": {
+   "verdict": "candidate",
+   "reason": "both articles cite a duty of the same title and the same penalty form; the maximum penalty is far from the group median under the provisional scale; review candidate"
+  },
+  "outlier|L010379.A129.P2.I16": {
+   "verdict": "candidate",
+   "reason": "both articles cite a duty of the same title and the same penalty form; the maximum penalty is far from the group median under the provisional scale; review candidate"
+  },
+  "outlier|L010502.A24": {
+   "verdict": "candidate",
+   "reason": "both articles cite a duty of the same title and the same penalty form; the maximum penalty is far from the group median under the provisional scale; review candidate"
+  },
+  "outlier|L010511.A33.P3.I2": {
+   "verdict": "candidate",
+   "reason": "both articles cite a duty of the same title and the same penalty form; the maximum penalty is far from the group median under the provisional scale; review candidate"
+  },
+  "outlier|L010513.A445.I3": {
+   "verdict": "candidate",
+   "reason": "both articles cite a duty of the same title and the same penalty form; the maximum penalty is far from the group median under the provisional scale; review candidate"
+  },
+  "outlier|L012027.A27.P2.I1": {
+   "verdict": "candidate",
+   "reason": "both articles cite a duty of the same title and the same penalty form; the maximum penalty is far from the group median under the provisional scale; review candidate"
+  },
+  "outlier|L012345.A99.I6": {
+   "verdict": "false_positive",
+   "reason": "the cited duty title (부정행위금지) groups unrelated prohibitions; the reference article is another kind of act"
+  },
+  "outlier|L012414.A42.I6": {
+   "verdict": "candidate",
+   "reason": "both articles cite a duty of the same title and the same penalty form; the maximum penalty is far from the group median under the provisional scale; review candidate"
+  },
+  "outlier|L012437.A21.P4": {
+   "verdict": "candidate",
+   "reason": "both articles cite a duty of the same title and the same penalty form; the maximum penalty is far from the group median under the provisional scale; review candidate"
+  },
+  "outlier|L012468.A54.P2.I7": {
+   "verdict": "candidate",
+   "reason": "both articles cite a duty of the same title and the same penalty form; the maximum penalty is far from the group median under the provisional scale; review candidate"
+  },
+  "outlier|L012494.A16.P2.I4": {
+   "verdict": "candidate",
+   "reason": "both articles cite a duty of the same title and the same penalty form; the maximum penalty is far from the group median under the provisional scale; review candidate"
+  },
+  "outlier|L012709.A44.I8": {
+   "verdict": "candidate",
+   "reason": "both articles cite a duty of the same title and the same penalty form; the maximum penalty is far from the group median under the provisional scale; review candidate"
+  },
+  "outlier|L013614.A52.P3": {
+   "verdict": "candidate",
+   "reason": "both articles cite a duty of the same title and the same penalty form; the maximum penalty is far from the group median under the provisional scale; review candidate"
+  },
+  "outlier|L014392.A16.P2.I2": {
+   "verdict": "candidate",
+   "reason": "both articles cite a duty of the same title and the same penalty form; the maximum penalty is far from the group median under the provisional scale; review candidate"
+  },
+  "outlier|L014562.A52.P3.I6": {
+   "verdict": "candidate",
+   "reason": "both articles cite a duty of the same title and the same penalty form; the maximum penalty is far from the group median under the provisional scale; review candidate"
+  },
+  "outlier|L014620.A29.P3": {
+   "verdict": "candidate",
+   "reason": "both articles cite a duty of the same title and the same penalty form; the maximum penalty is far from the group median under the provisional scale; review candidate"
+  },
+  "outlier|L015135.A30.P3.I1": {
+   "verdict": "candidate",
+   "reason": "both articles cite a duty of the same title and the same penalty form; the maximum penalty is far from the group median under the provisional scale; review candidate"
   }
  }
 }
