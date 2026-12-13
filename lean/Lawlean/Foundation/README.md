@@ -24,7 +24,7 @@ pipeline stage. Generated Lean for other laws may use their names.
 | `Basic`   | `Source`, `Assumption` | — |
 | `Effect`  | `EffectKind` (sanction / civil / procedural), `Effect`, `Consequence`, `Unbacked` | every family is inhabited; a norm backed by a civil or procedural effect is not unbacked |
 | `Period`  | `PeriodMode` (6 modes), `CountingRule`, `Expires` (spec), `expiry` (computable, day/week units) | `expiry` meets the spec; expiry is unique; 형소법 제66조 본문 = 민법 for day periods; the burden rule of 행정기본법 제6조제2항 always ends earlier than the civil rule |
-| `Scope`   | `LawScopeFilter` (exclusion list + subsidiarity), `restrict`; instances for 행정절차법 제3조, 행정기본법 제5조제1항 | a restricted norm never applies to an excluded matter; restriction only removes conflicts |
+| `Scope`   | `LawScopeFilter` (exclusion list + subsidiarity), `restrict`; instances for 행정절차법 제3조, 행정기본법 제5조제1항 and the self-exclusions of 제30조제3항, 제36조제8항, 제37조제8항 (an item can limit named provisions only: `within`) | a restricted norm never applies to an excluded matter; restriction only removes conflicts |
 | `Subject` | `SubjectClass` (22 classes, two trees), `Below` (decidable), `holds`, `Sound`, `HolderReading`, `HolderUnder` | inclusion of classes is inclusion of meanings under `Sound`; text-defined edges need no hypothesis; 외국인 is not below 국민 |
 
 ## Assumption register
@@ -85,7 +85,7 @@ the duties of 제38조·제39조, 제37조제1항 (unenumerated rights).
 |---|---|---|
 | `Period`     | 제155조–제161조 | each switch of `PeriodMode.civil` tied to its article (제157조 본문·단서, 제161조); weeks as days (제160조); age rule (제158조) |
 | `Validity`   | 제5조, 제10조, 제17조, 제103조, 제104조, 제107조–제110조, 제130조, 제133조, 제139조–제141조, 제143조–제146조, 제151조제1항 | `ActFacts` → `defects` → `initial` status; `step`/`run` over rescission, confirmation, deemed confirmation, lapse, ratification, refusal; retroactivity; who may rescind; good-faith third parties |
-| `Vocabulary` | 제3조, 제4조, 제18조, 제98조, 제99조 | definitions as propositions; 물건 = 부동산 ⊎ 동산 under 제99조제2항; `standardTerms` (word → defining unit → base symbol) |
+| `Vocabulary` | 제3조, 제4조, 제18조, 제98조, 제99조, 제777조 (source only) | definitions as propositions; 물건 = 부동산 ⊎ 동산 under 제99조제2항; `standardTerms` (word → defining unit → base symbol) |
 
 Modelling choices in `Validity` (stated in the module): a void ground wins over a voidable one; an
 unauthorised agency contract without a void ground is `pending` even with a voidable ground; judgments

@@ -53,7 +53,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from lawlean.lean import checklean, defects  # noqa: E402
+from lawlean.lean import checklean, defects, propfm  # noqa: E402
 from lawlean.lean.defects import CATALOGUE, LEAN_CODES  # noqa: E402
 from lawlean.leangen.header import lock  # noqa: E402
 
@@ -70,7 +70,7 @@ def lean_name(group: str) -> str:
 
 
 def collect(a) -> dict:
-    graph = defects.load_graph(a.out, say) if a.out else None
+    graph = defects.load_graph(a.out, say, a.aux) if a.out else None
     parent_of = (lambda law: graph.laws.get(law, {}).get("parent_uid")) if graph else None
     docs = defects.load_sym(a.run, parent_of, say) if a.run else {}
     want = set(a.laws.split(",")) if a.laws else None
@@ -98,6 +98,13 @@ def label(graph, uid: str) -> str:
     return law.get("title", "")
 
 
+def finding_label(graph, f: dict) -> str:
+    """Law title of a finding: from its `at` uid when that names a law of the graph, else from its group."""
+    if not graph:
+        return ""
+    return label(graph, f["at"] if defects.law_of(f["at"]) in graph.laws else f["law"])
+
+
 def write_report(a, st: dict, findings: list[dict], lean: dict | None = None) -> None:
     dest: Path = a.dest
     dest.mkdir(parents=True, exist_ok=True)
@@ -114,9 +121,21 @@ def write_report(a, st: dict, findings: list[dict], lean: dict | None = None) ->
     for code, fs in by.items():
         with (bd / f"{code}.csv").open("w", encoding="utf-8", newline="") as fh:
             w = csv.writer(fh)
-            w.writerow(["code", "group", "at", "info", "law_title"])
+            w.writerow(["id", "code", "kind", "severity", "group", "at", "info", "law_title"])
             for f in fs:
-                w.writerow([code, f["law"], f["at"], f["info"], label(st["graph"], f["at"] if f["at"].startswith("L") else f["law"])])
+                w.writerow([f["id"], code, f.get("kind", ""), defects.severity(f), f["law"], f["at"], f["info"], finding_label(st["graph"], f)])
+    skipped = [r for F in st["facts"].values() for r in defects.skipped_by_width(F)]
+    with (dest / "skipped_wide.csv").open("w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["law", "norm", "checks", "atoms", "law_title"])
+        for r in skipped:
+            w.writerow([r["law"], r["norm"], " ".join(r["checks"]), r["width"], label(st["graph"], r["law"])])
+    removed = [r for F in st["facts"].values() for r in defects.role_removed_pairs(F)]
+    cols = ["code", "law", "a", "b", "a_tgt", "a_obj", "b_tgt", "b_obj"]
+    with (dest / "n4n5_role_removed.csv").open("w", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, cols)
+        w.writeheader()
+        w.writerows(removed)
     n_norms = sum(len(s["norms"]) for s in st["syms"].values())
     n_sanc = sum(len(s["sanctions"]) for s in st["syms"].values())
     perr = sum(len(s["parse_errors"]) for s in st["syms"].values())
@@ -133,6 +152,11 @@ def write_report(a, st: dict, findings: list[dict], lean: dict | None = None) ->
     L += ["| code | layer | sev | defect | 결함 | count | Lean |", "|---|---|---|---|---|---:|---|"]
     for code, (layer, sev, in_lean, en, ko) in CATALOGUE.items():
         L.append(f"| {code} | {layer} | {sev} | {en} | {ko} | {len(by.get(code, [])):,} | {'✓' if in_lean else '–'} |")
+    for code in CATALOGUE:
+        kinds = Counter(f["kind"] for f in by.get(code, []) if f.get("kind"))
+        if kinds:
+            L += ["", f"{code} by cause / 원인별: " + ", ".join(
+                f"{k} {n:,} (severity {defects.X3_KINDS.get(k, '-')})" for k, n in sorted(kinds.items()))]
     L += ["", "Severity: 3 = the legal effect breaks, 2 = needs review, 1 = informational. "
           "Lean ✓ = same definition in lean/Lawlean/Check.lean, cross-checked per law group.",
           "심각도: 3 = 법적 효과가 깨짐, 2 = 검토 필요, 1 = 참고.", ""]
@@ -142,11 +166,29 @@ def write_report(a, st: dict, findings: list[dict], lean: dict | None = None) ->
             continue
         L += [f"## {code} — {CATALOGUE[code][3]} / {CATALOGUE[code][4]} ({len(fs):,})", ""]
         for f in fs[: a.examples]:
-            t = label(st["graph"], f["at"] if f["at"].startswith("L") else f["law"])
-            L.append(f"- `{f['at']}` {f['info']}" + (f" — {t}" if t else ""))
+            t = finding_label(st["graph"], f)
+            L.append(f"- `{f['id']}` `{f['at']}` {f['info']}" + (f" — {t}" if t else ""))
         if len(fs) > a.examples:
             L.append(f"- … {len(fs) - a.examples:,} more in by_code/{code}.csv")
         L.append("")
+    rc = Counter(r["code"] for r in removed)
+    L += ["## N4/N5 candidates removed by the role comparison / 인자 역할 비교로 빠진 후보", "",
+          f"A pair is a candidate only if the heads meet and the `tgt` / `obj` slots are equal or one is unknown. "
+          f"After: N4 {len(by.get('N4', [])):,}, N5 {len(by.get('N5', [])):,}. Removed by the slots: N4 {rc['N4']:,}, "
+          f"N5 {rc['N5']:,} (so the head-only counts would have been N4 {len(by.get('N4', [])) + rc['N4']:,}, "
+          f"N5 {len(by.get('N5', [])) + rc['N5']:,}). Rows: n4n5_role_removed.csv.", ""]
+    by_law = Counter(r["law"] for r in skipped)
+    L += [f"## Norms the {propfm.MAX_WIDTH}-atom limit skipped / 원자 {propfm.MAX_WIDTH}개 한도로 검사하지 못한 규범 "
+          f"({len(skipped):,} of {n_norms:,}, {len(by_law):,} law groups)", "",
+          f"`Fm.sat` does not decide a skeleton wider than {propfm.MAX_WIDTH} atoms and answers \"not shown unsatisfiable\", "
+          "so N6, N7, N8 and the N4/N5 joint test passed these norms unexamined: their absence from the findings "
+          "above says nothing. Rows in skipped_wide.csv. / 원자 수가 한도를 넘는 규범은 N6·N7·N8·N4/N5 검사를 "
+          "통과한 것으로 처리되므로, 위 결과에 없다고 문제가 없다는 뜻이 아닙니다.", ""]
+    for law, n in by_law.most_common(a.examples * 2):
+        L.append(f"- `{law}` {n:,} norms" + (f" — {label(st['graph'], law)}" if label(st['graph'], law) else ""))
+    if len(by_law) > a.examples * 2:
+        L.append(f"- … {len(by_law) - a.examples * 2:,} more law groups in skipped_wide.csv")
+    L.append("")
     (dest / "summary.md").write_text("\n".join(L), encoding="utf-8")
     say(f"→ {dest / 'summary.md'}")
 
@@ -158,6 +200,7 @@ def cmd_check(a) -> tuple[dict, list[dict]]:
     for F in st["facts"].values():
         findings += defects.check_facts(F)
     findings += defects.corpus_checks(st["graph"], st["syms"], a.today, st["want"])
+    defects.stamp_ids(findings)
     write_report(a, st, findings)
     c = Counter(f["code"] for f in findings)
     say("  " + ", ".join(f"{k} {c[k]:,}" for k in CATALOGUE if c[k]) + f"  ({time.time() - t0:.0f}s)")
@@ -389,6 +432,7 @@ def main() -> None:
     ap.add_argument("cmd", choices=["check", "lean", "verify", "all"])
     ap.add_argument("--run", type=Path, help="sym run dir (out/sym_run/<name>), answers.jsonl or a sym doc")
     ap.add_argument("--out", type=Path, help="pipeline output dir (laws.jsonl, units.jsonl, edges.jsonl …)")
+    ap.add_argument("--aux", type=Path, help="dir holding legal/cc_decisions.jsonl and temporal/drift.csv when --out has none")
     ap.add_argument("--dest", type=Path, help="report dir (default RUN/check or OUT/check)")
     ap.add_argument("--laws", help="only these law groups (comma-separated law uids)")
     ap.add_argument("--today", default=lock()["pinned_at"],
@@ -396,7 +440,16 @@ def main() -> None:
     ap.add_argument("--examples", type=int, default=8, help="examples per defect class in summary.md")
     ap.add_argument("-j", "--jobs", type=int, default=max(1, (os.cpu_count() or 2) // 2), help="parallel Lean processes")
     ap.add_argument("--timeout", type=int, default=600, help="seconds per Lean file")
+    ap.add_argument("--new-run", action="store_true",
+                    help="write into a new run under <workspace>/out/runs/ with a manifest (inputs are only read)")
+    ap.add_argument("--note", default="", help="free text recorded in the manifest of a --new-run")
     a = ap.parse_args()
+    if a.new_run:
+        if a.dest or a.cmd == "verify":
+            ap.error("--new-run takes neither --dest nor verify")
+        if not (a.run or a.out):
+            ap.error("--run and/or --out")
+        return run_in_new_run(a)
     if not a.dest:
         base = a.run if a.run and a.run.is_dir() else (a.run.parent if a.run else a.out)
         if not base:
@@ -404,6 +457,10 @@ def main() -> None:
         a.dest = base / "check"
     if a.cmd != "verify" and not (a.run or a.out):
         ap.error("--run and/or --out")
+    dispatch(a)
+
+
+def dispatch(a) -> None:
     if a.cmd == "check":
         cmd_check(a)
     elif a.cmd == "lean":
@@ -417,6 +474,39 @@ def main() -> None:
             cmd_verify(a)
         else:
             say("lake not on PATH: skipped verify (run `python3 scripts/17_check.py verify --dest …` where Lean is installed)")
+
+
+def run_in_new_run(a) -> None:
+    """A lawlean.run/v1 run: inputs by hash, pins, code commit, parameters; the report is the `check/` directory."""
+    from lawlean.platform import runs
+    from lawlean.quality import runio
+    from lawlean.quality.stagerun import stage_run
+    ws = runio.workspace()
+    pins = runio.pins(ws / "data", ("legalize-kr",))
+    files: list[Path] = []
+    for d in (a.out, a.aux):
+        if d:
+            files += [p for p in (d / "laws.jsonl", d / "units.jsonl", d / "edges.jsonl", d / "terms.jsonl",
+                                  d / "term_uses.jsonl", d / "legal" / "cc_decisions.jsonl", d / "temporal" / "drift.csv")
+                      if p.is_file()]
+    sym = a.run
+    sym_docs = sorted((sym / "lean").glob("*.json")) if sym and sym.is_dir() and (sym / "lean").is_dir() else []
+    if sym and not sym_docs:
+        files.append(sym / "answers.jsonl" if sym.is_dir() else sym)
+    params = {"cmd": a.cmd, "today": a.today, "laws": a.laws, "examples": a.examples, "note": a.note,
+              "graph_dir": a.out.resolve().relative_to(ws).as_posix() if a.out else None,
+              "aux_dir": a.aux.resolve().relative_to(ws).as_posix() if a.aux else None,
+              "sym_dir": sym.resolve().relative_to(ws).as_posix() if sym else None,
+              "sym_docs": len(sym_docs),
+              "sym_docs_sha256": runs.sha256_bytes("".join(f"{runs.sha256_file(p)}  {p.name}\n" for p in sym_docs).encode("utf-8"))
+              if sym_docs else None}
+    with stage_run(ws, "17_check", params, files, pins) as sr:
+        a.dest = sr.dir / "check"
+        sr.output("check/", "check_report")
+        dispatch(a)
+        sr.counts = {"unit": "row", "total": sum(1 for _ in (a.dest / "defects.jsonl").open(encoding="utf-8"))}   # findings
+    say(f"run {sr.run.id}")
+    print(sr.dir)
 
 
 if __name__ == "__main__":

@@ -264,6 +264,10 @@ structure NormF where
   canon     : String
   /-- units this norm sets aside ("…에도 불구하고") -/
   overrides : List String := []
+  /-- what the act is about and its object, as the sym IR names them (spaces and quotation marks dropped);
+  `""` = unknown. N4/N5 compare them (`rolesOk`). -/
+  tgt       : String := ""
+  obj       : String := ""
   deriving Repr
 
 /-- N4/N5 candidate pair: `a` obliges or permits, `b` prohibits; `joint` = skeleton of both applying at once
@@ -371,12 +375,17 @@ def noDuty (s : SanctionF) : Bool :=
 /-- N3 -/
 def breachesNonDuty (s : SanctionF) : List String :=
   s.breaches.filter fun i => (F.norms.find? (·.id == i)).any (fun n => !isDuty n)
-/-- N4 / N5: same addressee head and same act head, neither sets the other aside, and both can apply at once
-(skeleton satisfiable). A candidate, not a proof: the skeleton forgets arguments. -/
+/-- N4 / N5: same addressee head and same act head, compatible role slots, neither sets the other aside, and both
+can apply at once (skeleton satisfiable). A candidate, not a proof: the skeleton forgets arguments. -/
 def headsMeet (a b : NormF) : Bool :=
   a.subjHeads.any (b.subjHeads.contains ·) && a.actHeads.any (b.actHeads.contains ·)
+/-- Two role slots may name the same thing: equal, or at least one unknown. -/
+def slotsCompatible (x y : String) : Bool := x == "" || y == "" || x == y
+/-- N4/N5 argument roles: the norms agree on what the act is about (`tgt`) and on its object (`obj`), or leave
+the slot open. The heads alone also meet across acts that only share a verb. -/
+def rolesOk (a b : NormF) : Bool := slotsCompatible a.tgt b.tgt && slotsCompatible a.obj b.obj
 def pairOk (a b : NormF) : Bool :=
-  headsMeet a b && !a.overrides.contains b.src && !b.overrides.contains a.src
+  headsMeet a b && !a.overrides.contains b.src && !b.overrides.contains a.src && rolesOk a b
 def norm? (i : String) : Option NormF := F.norms.find? (·.id == i)
 def pairCode (p : PairF) : Option String :=
   match F.norm? p.a, F.norm? p.b with

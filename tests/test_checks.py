@@ -157,3 +157,103 @@ def test_middle_dots_in_names():
     text, stats = to_lean(doc, autofix=True)
     assert text.count("«시ㆍ도지사» w x") == 3 and "«시·도지사»" not in text
     assert "auto_declared" not in stats["autofix"]
+
+
+# ---- wave 9 (SP1, SP2, SP3, SP5, SP7) -------------------------------------------------------------------------
+
+def _finding(code, at, info="", law="L999999"):
+    return {"code": code, "law": law, "at": at, "info": info}
+
+
+def test_finding_ids_are_stable():
+    """SP5: the id depends on (code, uids, normalized key) only: not on order, whitespace or the run."""
+    a = [_finding("R1", "L000001.A3.P1", "L000002.A9"), _finding("N4", "L000001.A4.N1", "L000001.A5.N2"),
+         _finding("T5", "근로자", law="L000001")]
+    b = [dict(a[2]), dict(a[0], info="  L000002.A9 "), dict(a[1])]
+    ids_a = {f["code"]: f["id"] for f in defects.stamp_ids(a)}
+    ids_b = {f["code"]: f["id"] for f in defects.stamp_ids(b)}
+    assert ids_a == ids_b and all(i.startswith("F-") and len(i) == 14 for i in ids_a.values())
+    assert len(set(ids_a.values())) == 3
+    # the same symbol name in two law groups is two findings; the same key twice gets two ids
+    t = defects.stamp_ids([_finding("T5", "갑", law="L000001"), _finding("T5", "갑", law="L000002"),
+                           _finding("R1", "L000001.A1", "L000002.A9"), _finding("R1", "L000001.A1", "L000002.A9")])
+    assert len({f["id"] for f in t}) == 4
+    # a finding keeps its id when unrelated findings are added or dropped
+    again = defects.stamp_ids([_finding("R1", "L000001.A1", "L000002.A9")])
+    assert again[0]["id"] == t[2]["id"]
+
+
+def test_finding_ids_same_on_two_runs():
+    """SP5: two runs of the checks on the same synthetic law give the same ids."""
+    ids = []
+    for _ in range(2):
+        _, fs = findings()
+        ids.append(sorted(f["id"] for f in defects.stamp_ids(fs)))
+    assert ids[0] == ids[1] and len(ids[0]) == len(set(ids[0])) > 5
+
+
+def test_x3_kind_split():
+    """SP1: a struck provision that the legislature deleted or rewrote is obsolete; one still in the text is active."""
+    deleted = {"L000001.A5": True, "L000001.A6": False}
+    assert defects.x3_kind({"legislative_action": "삭제"}, deleted, "L000001.A6")[0] == "obsolete"
+    assert defects.x3_kind({"legislative_action": "개정"}, deleted, "L000001.A6")[0] == "obsolete"
+    assert defects.x3_kind({"legislative_action": None}, deleted, "L000001.A5.P1")[0] == "obsolete"
+    assert defects.x3_kind({"legislative_action": None}, deleted, "L000001.A6.P1")[0] == "active"
+    assert defects.severity({"code": "X3", "kind": "obsolete"}) == 1
+    assert defects.severity({"code": "X3", "kind": "active"}) == 3
+    assert defects.severity({"code": "N4"}) == 3
+
+
+def _norm(nid, kind, tgt, obj, subj="갑", act="신고"):
+    return {"id": nid, "src": nid, "kind": kind, "subjHeads": [subj], "actHeads": [act], "overrides": [],
+            "tgt": defects.role_slot(tgt), "obj": defects.role_slot(obj)}
+
+
+def test_n4_n5_roles():
+    """SP2: heads meet but the slots differ: no candidate; equal or one unknown: candidate."""
+    ob = _norm("L1.A1.N1", "obligation", "변경 신고", "등록사항")
+    same = _norm("L1.A2.N1", "prohibition", "변경신고", "「등록사항」")
+    other = _norm("L1.A3.N1", "prohibition", "허가 신고", "등록사항")
+    unknown = _norm("L1.A4.N1", "prohibition", "", "미상")
+    assert defects.heads_meet(ob, other) and not defects.pair_ok(ob, other)
+    assert defects.pair_ok(ob, other, roles=False)
+    assert defects.pair_ok(ob, same) and defects.pair_ok(ob, unknown)
+    assert defects.role_slot("-") == defects.role_slot(None) == ""
+
+
+def test_n4_n5_roles_in_checks():
+    doc = json.loads(json.dumps(DOC))
+    base = Counter(f["code"] for f in findings(doc)[1])["N4"]
+    assert base >= 1
+    for n in doc["norms"]:
+        n["tgt"], n["obj"] = "", ""
+    assert Counter(f["code"] for f in findings(doc)[1])["N4"] == base          # unknown slots change nothing
+    ob = next(n for n in doc["norms"] if n["id"] == "A4.N1")
+    ob["tgt"] = "갑 신고"
+    pro = next(n for n in doc["norms"] if n["id"] == "A3.N2")
+    pro["tgt"] = "을 허가"
+    F, fs = findings(doc)
+    assert Counter(f["code"] for f in fs)["N4"] == base - 1
+    assert any(r["code"] == "N4" for r in defects.role_removed_pairs(F))
+
+
+def test_skipped_by_width():
+    """SP3: a skeleton wider than the limit is passed unexamined and reported."""
+    wide = ("and",) + tuple(("atom", i) for i in range(propfm.MAX_WIDTH + 1))
+    wide = ("and", wide[1], ("and", wide[2], ("and", ("atom", propfm.MAX_WIDTH), ("atom", 0))))
+    assert propfm.width(wide) > propfm.MAX_WIDTH
+    norm = dict(_norm("L1.A1.N1", "obligation", "", ""), skelApplies=wide, skelExemptAll=propfm.TT, skelAct=propfm.TT)
+    rows = defects.skipped_by_width({"law": "L1", "norms": [norm], "pairs": []})
+    assert [(r["norm"], r["checks"]) for r in rows] == [("L1.A1.N1", ["N6"])]
+    ok = dict(norm, skelApplies=propfm.TT)
+    assert defects.skipped_by_width({"law": "L1", "norms": [ok], "pairs": []}) == []
+
+
+def test_label_uses_law_of():
+    check = importlib.import_module("17_check")
+
+    class G:
+        laws = {"L000001": {"title": "갑법"}}
+    assert check.finding_label(G, _finding("T5", "근로자", law="L000001")) == "갑법"
+    assert check.finding_label(G, _finding("R1", "L000001.A3", law="L000002")) == "갑법"
+    assert check.finding_label(None, _finding("R1", "L000001.A3")) == ""

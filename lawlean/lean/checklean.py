@@ -62,7 +62,7 @@ def facts_module(F: dict, expected: Counter, module_ns: str) -> str:
     fields["norms"] = _list("norms", "NormF", [
         f"⟨{s(n['id'])}, {s(n['src'])}, .{n['kind']}, {strs(n['subjHeads'])}, {strs(n['actHeads'])}, "
         f"{propfm.to_lean(n['skelApplies'])}, {propfm.to_lean(n['skelExemptAll'])}, {propfm.to_lean(n['skelAct'])}, "
-        f"{s(n['canon'])}, {strs(n['overrides'])}⟩" for n in F["norms"]], out)
+        f"{s(n['canon'])}, {strs(n['overrides'])}, {s(n['tgt'])}, {s(n['obj'])}⟩" for n in F["norms"]], out)
     fields["pairs"] = _list("pairs", "PairF", [f"⟨{s(p['a'])}, {s(p['b'])}, {propfm.to_lean(p['joint'])}⟩" for p in F["pairs"]], out)
     fields["sanctions"] = _list("sanctions", "SanctionF", [
         f"⟨{s(x['id'])}, {s(x['sort'])}, {strs(x['breaches'])}, {strs(x['unlicensed'])}, {strs(x['dangling'])}, "

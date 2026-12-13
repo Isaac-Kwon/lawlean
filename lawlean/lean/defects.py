@@ -10,6 +10,7 @@ temporal data) and run only here.
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import re
 from collections import defaultdict
@@ -68,6 +69,37 @@ def law_of(uid: str) -> str:
     return uid.split(".")[0]
 
 
+# ---------------------------------------------------------------- stable finding ids (SP5)
+
+_UID = re.compile(r"L\d{6}(?:\.[^\s,;]+)*")
+
+
+def finding_key(f: dict) -> tuple[str, tuple[str, ...], str]:
+    """(code, unit uids, normalized key) of a finding: the uids named by `at` and `info`, sorted and deduplicated,
+    and what is left of `info` once they are taken out (a term, a date, a decision kind), whitespace collapsed. A finding
+    without a uid (a symbol or term name) also keys on its law group.
+    Nothing here depends on file order, on run time or on the Python hash seed."""
+    text = f"{f['at']} {f.get('info') or ''}"
+    uids = tuple(sorted(set(_UID.findall(text))))
+    rest = " ".join(_UID.sub(" ", f.get("info") or "").split())
+    if not uids:         # a symbol or term name: the law group is part of what identifies it
+        rest = f"{f.get('law', '')} {f['at']} {rest}".strip()
+    return f["code"], uids, rest
+
+
+def stamp_ids(findings: list[dict]) -> list[dict]:
+    """Add `id` to every finding, in place: `F-` + 12 hex digits of sha256 over the finding key. The same input gives
+    the same ids on every run. Findings with an identical key (the same reference cited twice from one unit) get the
+    key's occurrence number appended to the hashed text from the second on, so ids stay unique."""
+    seen: dict[tuple, int] = {}
+    for f in findings:
+        k = finding_key(f)
+        n = seen[k] = seen.get(k, 0) + 1
+        raw = "\x1f".join([k[0], ",".join(k[1]), k[2]] + ([str(n)] if n > 1 else []))
+        f["id"] = "F-" + hashlib.sha256(raw.encode("utf-8")).hexdigest()[:12]
+    return findings
+
+
 # ---------------------------------------------------------------- graph (02_build_graph output)
 
 @dataclass
@@ -80,12 +112,13 @@ class Graph:
     used_terms: set       # term ids used somewhere
     inbound: dict         # law → [(cited article, citing unit)] from its subordinate rules
     out: Path
+    aux: Path | None = None   # where legal/cc_decisions.jsonl and temporal/drift.csv are read from (default: out)
 
     def exists(self, uid: str) -> bool:
         return uid in self.deleted or ("." not in uid and uid in self.laws)
 
 
-def load_graph(out: Path, say=print) -> Graph:
+def load_graph(out: Path, say=print, aux: Path | None = None) -> Graph:
     laws = {l["uid"]: l for l in map(json.loads, (out / "laws.jsonl").open(encoding="utf-8"))}
     deleted, by_law = {}, defaultdict(list)
     for ln in (out / "units.jsonl").open(encoding="utf-8"):
@@ -121,7 +154,7 @@ def load_graph(out: Path, say=print) -> Graph:
         for ln in up.open(encoding="utf-8"):
             used.add(json.loads(ln)["term_id"])
     say(f"  edges {sum(map(len, edges.values())):,}, terms {sum(map(len, terms.values())):,}")
-    return Graph(laws, deleted, by_law, edges, terms, used, inbound, out)
+    return Graph(laws, deleted, by_law, edges, terms, used, inbound, out, aux)
 
 
 def _def_body(text: str) -> str:
@@ -229,7 +262,7 @@ def sym_facts(doc: dict, graph: Graph | None = None) -> dict:
         N = {"id": nid, "src": n.get("src") or nid, "kind": n["kind"], "subjHeads": sorted(set(subj)),
              "actHeads": sorted(set(act)), "skelApplies": s_app, "skelExemptAll": s_exall, "skelAct": s_act,
              "canon": canon, "overrides": [_full_uid(o, law) for o in n.get("overrides") or []],
-             "_f": f, "_vars": vs}
+             "tgt": role_slot(n.get("tgt")), "obj": role_slot(n.get("obj")), "_f": f, "_vars": vs}
         norms.append(N)
         by_id.setdefault(nid, N)
     sanctions = []
@@ -284,6 +317,28 @@ def sym_facts(doc: dict, graph: Graph | None = None) -> dict:
             "deemings": doc.get("deemings") or [], "parse_errors": errs}
 
 
+UNKNOWN_SLOT = {"", "-", "—", "?", "없음", "미상", "불명", "해당없음", "n/a", "none", "unknown"}
+
+
+def role_slot(text) -> str:
+    """The `tgt` / `obj` slot of a norm as compared by N4/N5: spaces and quotation marks dropped, case folded.
+    "" means unknown (no entry, or a placeholder such as "-" or "미상")."""
+    t = re.sub(r"[\s「」『』\"'`]+", "", str(text or "")).lower()
+    return "" if t in UNKNOWN_SLOT else t
+
+
+def slots_compatible(x: str, y: str) -> bool:
+    """Two slot values may name the same thing: equal, or at least one unknown."""
+    return x == "" or y == "" or x == y
+
+
+def roles_ok(a, b) -> bool:
+    """N4/N5 argument roles (SP2): the two norms must agree on what the act is about (`tgt`) and on its object
+    (`obj`), or one of them must leave the slot open. The heads alone ("업무", "신고") also meet across acts that
+    only share a verb, which is why the role slots decide the rest."""
+    return slots_compatible(a.get("tgt", ""), b.get("tgt", "")) and slots_compatible(a.get("obj", ""), b.get("obj", ""))
+
+
 def norm_pairs(norms: list[dict]) -> list[dict]:
     """N4/N5 candidates: heads meet, neither overrides the other, joint applicability (names abstraction) satisfiable
     on the skeleton. Exported with their skeleton so Lean re-decides the same thing."""
@@ -298,7 +353,7 @@ def norm_pairs(norms: list[dict]) -> list[dict]:
             continue
         cand = {b["id"]: b for h in a["actHeads"] for b in by_head.get(h, [])}
         for b in cand.values():
-            if not pair_ok(a, b):
+            if not pair_ok(a, b, roles=False):      # roles are decided in check_facts / Check.lean from the same pairs
                 continue
             A = propfm.Atoms()
             fa, fb = a["_f"], b["_f"]
@@ -317,8 +372,9 @@ def heads_meet(a, b) -> bool:
     return any(h in b["subjHeads"] for h in a["subjHeads"]) and any(h in b["actHeads"] for h in a["actHeads"])
 
 
-def pair_ok(a, b) -> bool:
-    return heads_meet(a, b) and b["src"] not in a["overrides"] and a["src"] not in b["overrides"]
+def pair_ok(a, b, roles: bool = True) -> bool:
+    return (heads_meet(a, b) and b["src"] not in a["overrides"] and a["src"] not in b["overrides"]
+            and (not roles or roles_ok(a, b)))
 
 
 # ---------------------------------------------------------------- per-law facts (what Lean gets)
@@ -377,6 +433,55 @@ def _dedup(xs):
     for x in xs:
         if x not in out:
             out.append(x)
+    return out
+
+
+def skipped_by_width(F: dict) -> list[dict]:
+    """Norms that the finite checks could not decide in one law group (SP3). `Fm.sat` answers "not shown
+    unsatisfiable" for a skeleton wider than propfm.MAX_WIDTH atoms, so N6, N7, N8 and the N4/N5 joint test pass
+    such a norm without looking at it. One row per norm: the checks that were skipped and the widest skeleton."""
+    rows: dict[str, dict] = {}
+
+    def hit(nid, check, w):
+        r = rows.setdefault(nid, {"law": F["law"], "norm": nid, "checks": [], "width": 0})
+        if check not in r["checks"]:
+            r["checks"].append(check)
+        r["width"] = max(r["width"], w)
+    for n in F["norms"]:
+        w = propfm.width(n["skelApplies"])
+        if w > propfm.MAX_WIDTH:
+            hit(n["id"], "N6", w)
+        w = propfm.width(n["skelExemptAll"])
+        if w > propfm.MAX_WIDTH and propfm.sat(n["skelApplies"]):
+            hit(n["id"], "N7", w)
+        w = propfm.width(n["skelAct"])
+        if w > propfm.MAX_WIDTH and n["kind"] in DUTY:
+            hit(n["id"], "N8", w)
+    byid = {}
+    for n in F["norms"]:
+        byid.setdefault(n["id"], n)
+    for p in F["pairs"]:
+        w = propfm.width(p["joint"])
+        if w > propfm.MAX_WIDTH and pair_ok(byid[p["a"]], byid[p["b"]]) and byid[p["b"]]["kind"] == "prohibition":
+            for i in (p["a"], p["b"]):
+                hit(i, "N4/N5", w)
+    return sorted(rows.values(), key=lambda r: r["norm"])
+
+
+def role_removed_pairs(F: dict) -> list[dict]:
+    """N4/N5 candidates that the role comparison removed in one law group: the pair would have been reported
+    (heads meet, no override, joint skeleton satisfiable) but its `tgt` / `obj` slots are not compatible."""
+    byid = {}
+    for n in F["norms"]:
+        byid.setdefault(n["id"], n)
+    out = []
+    for p in F["pairs"]:
+        a, b = byid[p["a"]], byid[p["b"]]
+        if pair_ok(a, b, roles=False) and not roles_ok(a, b) and b["kind"] == "prohibition" and propfm.sat(p["joint"]):
+            code = "N4" if a["kind"] == "obligation" else "N5" if a["kind"] in LICENSE else None
+            if code:
+                out.append({"code": code, "law": F["law"], "a": a["id"], "b": b["id"], "a_tgt": a["tgt"], "a_obj": a["obj"],
+                            "b_tgt": b["tgt"], "b_obj": b["obj"]})
     return out
 
 
@@ -496,11 +601,36 @@ def check_facts(F: dict) -> list[dict]:
 
 # ---------------------------------------------------------------- corpus-wide checks (Python only)
 
+# X3 splits by cause (SP1). The kind sets the severity; it is not an evidence tier.
+X3_KINDS = {"obsolete": 1, "active": 3}
+
+
+def severity(f: dict) -> int:
+    """Severity of one finding: the catalogue's, except for a finding split by cause (X3), where the kind sets it."""
+    return X3_KINDS.get(f.get("kind"), CATALOGUE[f["code"]][1])
+
+
+def x3_kind(decision: dict, deleted: dict, dst: str) -> tuple[str, str]:
+    """(kind, reason) for a reference to a provision held unconstitutional or nonconforming.
+    obsolete: the struck provision has lost effect in the text: the legislature deleted or rewrote it after the
+      decision (cc_decisions `legislative_action`), or the cited unit is itself marked deleted. The citation is
+      stale; fixing it is cleanup.
+    active: the struck provision is still in the text, so the citing provision still depends on it."""
+    act = decision.get("legislative_action") or ""
+    if act == "삭제":
+        return "obsolete", "provision deleted by the legislature after the decision"
+    if act == "개정":
+        return "obsolete", "provision rewritten by the legislature after the decision"
+    if deleted.get(dst) or deleted.get(article(dst)):
+        return "obsolete", "cited unit is marked deleted"
+    return "active", "struck provision still in the text"
+
+
 def corpus_checks(graph: Graph | None, syms: dict, today: str, laws_filter: set | None = None) -> list[dict]:
     fd = []
 
-    def add(code, law, at, info=""):
-        fd.append({"code": code, "law": law, "at": at, "info": info})
+    def add(code, law, at, info="", **extra):
+        fd.append({"code": code, "law": law, "at": at, "info": info, **extra})
     if graph:
         laws = [l for l in graph.laws if not laws_filter or l in laws_filter]
         _article_cycles(graph, add, laws_filter)
@@ -510,7 +640,7 @@ def corpus_checks(graph: Graph | None, syms: dict, today: str, laws_filter: set 
             eff = graph.laws[law].get("effective") or ""
             if eff > today:
                 add("X1", law, law, eff)
-        dp = graph.out / "temporal" / "drift.csv"
+        dp = (graph.aux or graph.out) / "temporal" / "drift.csv"
         if dp.exists():
             with dp.open(encoding="utf-8") as fh:
                 for r in csv.DictReader(fh):
@@ -518,7 +648,7 @@ def corpus_checks(graph: Graph | None, syms: dict, today: str, laws_filter: set 
                     if (r.get("drift") or r.get("is_drift") or "").lower() in ("1", "true", "yes", "drift") and \
                             (not laws_filter or law_of(src) in laws_filter):
                         add("X2", law_of(src), src, r.get("target") or r.get("dst") or "")
-        cp = graph.out / "legal" / "cc_decisions.jsonl"
+        cp = (graph.aux or graph.out) / "legal" / "cc_decisions.jsonl"
         if cp.exists():
             void = {}
             for ln in cp.open(encoding="utf-8"):
@@ -532,7 +662,9 @@ def corpus_checks(graph: Graph | None, syms: dict, today: str, laws_filter: set 
                     d = e.get("dst") or ""
                     hit = void.get(d) or void.get(article(d)) if d else None
                     if hit:
-                        add("X3", law, e["src"], f"{d} {hit.get('kind')} {hit.get('decided') or ''}")
+                        kind, why = x3_kind(hit, graph.deleted, d)
+                        add("X3", law, e["src"], f"{kind}: {d} {hit.get('kind')} {hit.get('decided') or ''} ({why})",
+                            kind=kind)
     for g, S in syms.items():
         units = graph.deleted if graph else None
         for d in S["deemings"]:

@@ -28,10 +28,17 @@ namespace Lawlean.Foundation
 and the delegated decree where the item delegates (e.g. 행정절차법 제3조제2항제9호 → 대통령령). -/
 opaque ScopeMatter (item : Uid) : Pred
 
-/-- One exclusion item: its source text and the matters it covers. -/
+/-- One exclusion item: its source text and the matters it covers. Most items limit the whole law (행정절차법
+제3조제2항). Some limit one provision only: 행정기본법 제36조제8항 says "이 조를 적용하지 아니한다". `within` names
+the units (each with everything below it) whose norms the item limits; empty means every norm of the law. -/
 structure ScopeItem where
   src    : Source
   matter : Pred := ScopeMatter src.uid
+  within : List Uid := []
+
+/-- The item limits the norm `n`: it covers the whole law, or `n` stands in one of the units of `within`. -/
+def ScopeItem.governs (i : ScopeItem) (n : Norm) : Prop :=
+  i.within = [] ∨ ∃ u ∈ i.within, n.src = u ∨ (u ++ ".").isPrefixOf n.src = true
 
 /-- The self-limitation of a law. -/
 structure LawScopeFilter where
@@ -44,30 +51,30 @@ structure LawScopeFilter where
 
 namespace LawScopeFilter
 
-/-- The matter falls under some exclusion item. -/
-def Excluded (f : LawScopeFilter) (w : World) (x : Entity) : Prop :=
-  ∃ i ∈ f.excluded, i.matter w x
+/-- The matter falls under some exclusion item that limits the norm `n`. -/
+def Excluded (f : LawScopeFilter) (n : Norm) (w : World) (x : Entity) : Prop :=
+  ∃ i ∈ f.excluded, i.governs n ∧ i.matter w x
 
-/-- The law reaches the matter: not excluded, and (if subsidiary) no special provision governs it.
+/-- The law reaches the matter for the norm `n`: not excluded, and (if subsidiary) no special provision governs it.
 `special w x` = another law has a special provision for this matter (a judgment, passed in). -/
-def Reaches (f : LawScopeFilter) (special : Pred) (w : World) (x : Entity) : Prop :=
-  ¬ f.Excluded w x ∧ (f.subsidiary.isSome → ¬ special w x)
+def Reaches (f : LawScopeFilter) (special : Pred) (n : Norm) (w : World) (x : Entity) : Prop :=
+  ¬ f.Excluded n w x ∧ (f.subsidiary.isSome → ¬ special w x)
 
 /-- A norm of the law, restricted to the law's reach. -/
 def restrict (f : LawScopeFilter) (special : Pred) (n : Norm) : Norm :=
-  { n with jurisdiction := fun w x => n.jurisdiction w x ∧ f.Reaches special w x }
+  { n with jurisdiction := fun w x => n.jurisdiction w x ∧ f.Reaches special n w x }
 
 variable (f : LawScopeFilter) (special : Pred) (n : Norm)
 
 theorem restrict_applies_iff (w : World) (x : Entity) :
-    (f.restrict special n).applies w x ↔ n.applies w x ∧ f.Reaches special w x := by
+    (f.restrict special n).applies w x ↔ n.applies w x ∧ f.Reaches special n w x := by
   simp only [restrict, Norm.applies]
   constructor
   · rintro ⟨⟨hj, hr⟩, hs, hc, he⟩; exact ⟨⟨hj, hs, hc, he⟩, hr⟩
   · rintro ⟨⟨hj, hs, hc, he⟩, hr⟩; exact ⟨⟨hj, hr⟩, hs, hc, he⟩
 
 /-- A restricted norm never applies to an excluded matter. -/
-theorem not_applies_of_excluded {w : World} {x : Entity} (h : f.Excluded w x) :
+theorem not_applies_of_excluded {w : World} {x : Entity} (h : f.Excluded n w x) :
     ¬ (f.restrict special n).applies w x := fun ha =>
   ((f.restrict_applies_iff special n w x).1 ha).2.1 h
 
@@ -123,10 +130,31 @@ def adminProcedureAct : LawScopeFilter where
     { src := ⟨"L001362.A3.P2.I9", "「병역법」에 따른 징집ㆍ소집, 외국인의 출입국ㆍ난민인정ㆍ귀화, 공무원 인사 관계 법령에 따른 징계와 그 밖의 처분, 이해 조정을 목적으로 하는 법령에 따른 알선ㆍ조정ㆍ중재(仲裁)ㆍ재정(裁定) 또는 그 밖의 처분 등 해당 행정작용의 성질상 행정절차를 거치기 곤란하거나 거칠 필요가 없다고 인정되는 사항과 행정절차에 준하는 절차를 거친 사항으로서 대통령령으로 정하는 사항"⟩ }
   ]
 
-/-- 행정기본법 (L014041) 제5조제1항: subsidiary, no exclusion list. -/
+/-- 행정기본법 (L014041) 제5조제1항: subsidiary. Three provisions switch themselves off for matters of their own
+(each item limits only the provisions named in `within`, so a norm of 제5조 is never restricted by them):
+제30조제3항 (제5절 행정상 강제: 제30조–제33조), 제36조제8항 (이 조) and 제37조제8항 (이 조). -/
 def adminBasicAct : LawScopeFilter where
   law := "L014041"
   subsidiary := some ⟨"L014041.A5.P1", "행정에 관하여 다른 법률에 특별한 규정이 있는 경우를 제외하고는 이 법에서 정하는 바에 따른다."⟩
+  excluded := [
+    -- 제30조제3항: two matters in one clause, kept as one item
+    { src := ⟨"L014041.A30.P3", "형사(刑事), 행형(行刑) 및 보안처분 관계 법령에 따라 행하는 사항이나 외국인의 출입국ㆍ난민인정ㆍ귀화ㆍ국적회복에 관한 사항에 관하여는 이 절을 적용하지 아니한다."⟩,
+      within := ["L014041.A30", "L014041.A31", "L014041.A32", "L014041.A33"] },
+    -- 제36조제8항 (이의신청)
+    { src := ⟨"L014041.A36.P8.I1", "공무원 인사 관계 법령에 따른 징계 등 처분에 관한 사항"⟩, within := ["L014041.A36"] },
+    { src := ⟨"L014041.A36.P8.I2", "「국가인권위원회법」 제30조에 따른 진정에 대한 국가인권위원회의 결정"⟩, within := ["L014041.A36"] },
+    { src := ⟨"L014041.A36.P8.I3", "「노동위원회법」 제2조의2에 따라 노동위원회의 의결을 거쳐 행하는 사항"⟩, within := ["L014041.A36"] },
+    { src := ⟨"L014041.A36.P8.I4", "형사, 행형 및 보안처분 관계 법령에 따라 행하는 사항"⟩, within := ["L014041.A36"] },
+    { src := ⟨"L014041.A36.P8.I5", "외국인의 출입국ㆍ난민인정ㆍ귀화ㆍ국적회복에 관한 사항"⟩, within := ["L014041.A36"] },
+    { src := ⟨"L014041.A36.P8.I6", "과태료 부과 및 징수에 관한 사항"⟩, within := ["L014041.A36"] },
+    -- 제37조제8항 (처분의 재심사)
+    { src := ⟨"L014041.A37.P8.I1", "공무원 인사 관계 법령에 따른 징계 등 처분에 관한 사항"⟩, within := ["L014041.A37"] },
+    { src := ⟨"L014041.A37.P8.I2", "「노동위원회법」 제2조의2에 따라 노동위원회의 의결을 거쳐 행하는 사항"⟩, within := ["L014041.A37"] },
+    { src := ⟨"L014041.A37.P8.I3", "형사, 행형 및 보안처분 관계 법령에 따라 행하는 사항"⟩, within := ["L014041.A37"] },
+    { src := ⟨"L014041.A37.P8.I4", "외국인의 출입국ㆍ난민인정ㆍ귀화ㆍ국적회복에 관한 사항"⟩, within := ["L014041.A37"] },
+    { src := ⟨"L014041.A37.P8.I5", "과태료 부과 및 징수에 관한 사항"⟩, within := ["L014041.A37"] },
+    { src := ⟨"L014041.A37.P8.I6", "개별 법률에서 그 적용을 배제하고 있는 경우"⟩, within := ["L014041.A37"] }
+  ]
 
 /-- A matter under 행정절차법 제3조제2항제6호 (criminal, penal execution, security measures) is outside every
 norm of that Act. -/
@@ -134,7 +162,21 @@ theorem adminProcedure_not_criminal_matters (special : Pred) (n : Norm) (w : Wor
     (h : ScopeMatter "L001362.A3.P2.I6" w x) : ¬ (adminProcedureAct.restrict special n).applies w x :=
   adminProcedureAct.not_applies_of_excluded special n
     ⟨_, List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _
-      (List.mem_cons_of_mem _ (List.mem_cons_self ..))))), h⟩
+      (List.mem_cons_of_mem _ (List.mem_cons_self ..))))), Or.inl rfl, h⟩
+
+/-- 행정기본법 제36조제8항제6호: a fine matter (과태료 부과 및 징수) is outside every norm of 제36조 (이의신청). -/
+theorem adminBasic_fine_no_objection (special : Pred) (n : Norm) (w : World) (x : Entity)
+    (hn : n.src = "L014041.A36") (h : ScopeMatter "L014041.A36.P8.I6" w x) :
+    ¬ (adminBasicAct.restrict special n).applies w x :=
+  adminBasicAct.not_applies_of_excluded special n
+    ⟨_, List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _
+      (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_self ..)))))),
+      Or.inr ⟨"L014041.A36", List.mem_singleton_self _, Or.inl hn⟩, h⟩
+
+/-- An item limited to 제36조 does not limit a norm of 제5조: 제5조제1항 is not restricted by 제36조제8항. -/
+theorem adminBasic_objection_items_stay_in_A36 (i : ScopeItem) (hi : i.within = ["L014041.A36"]) (n : Norm)
+    (hn : n.src = "L014041.A5.P1") : ¬ i.governs n := by
+  simp [ScopeItem.governs, hi, hn, String.isPrefixOf]
 
 end Scope
 
