@@ -1,5 +1,4 @@
 """Entry points kept for installed console scripts."""
-import sys
 
 
 def tui() -> int:
@@ -9,5 +8,6 @@ def tui() -> int:
 
 
 def gui() -> int:
-    print("lawlean-gui is not implemented yet; use lawlean or lawlean-cli.", file=sys.stderr)
-    return 2
+    from lawlean.gui.launcher import main
+
+    return main()

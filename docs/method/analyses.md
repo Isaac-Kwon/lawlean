@@ -4,22 +4,22 @@ Section numbers (§) follow the index in [INSTRUCTIONS.md](../../INSTRUCTIONS.md
 
 ## 6. Stage 3: further analyses / 추가 분석 주제 (`03_analyses.py`)
 
-| Output | What it finds | Count | Use |
+| Output | What it finds | Listed → checked (95%) | Use |
 |---|---|---|---|
-| `broken_refs.csv` | references to deleted or nonexistent units | 7,526 (1.4k deleted) | missed amendments, drafting errors |
-| `delegation_gaps.csv` | delegation clause exists, but no lower instrument cites that article | 3,642 / 47,180 delegating articles | missing implementing rules |
-| `unanchored_subordinate.csv` | lower instrument cites a parent article without a delegation clause | 11,182 | check the legal basis (distinguish 집행명령) |
-| `sanction_map.csv` | penalty/fine article → violated article | 27,877 edges | ground truth for Lean `Sanction` |
-| `unsanctioned_duties.csv` | statute articles with duties/prohibitions but no attached sanction | 28,120 | directory vs mandatory provisions (훈시규정 vs 효력규정) |
-| `term_conflicts.csv` | the same term defined differently across laws | 1,175 terms | name clashes when merging vocabularies (narrowed in §12.3) |
+| `broken_refs.csv` | references to deleted or nonexistent units | 7,526 → about 1,040 broken in the text in force (790 to 1,290); about 780 more only in the later text of 349 laws. Revised extractor: 3,475 rows | missed amendments, drafting errors |
+| `delegation_gaps.csv` | delegation clause exists, but no lower instrument cites that article | 3,642 → about 2,700 (2,260 to 3,130), about 1,130 with no implementing article; 47,180 delegating articles, of which 43,474 target statute-level instruments | missing implementing rules |
+| `unanchored_subordinate.csv` | lower instrument cites a parent article without a delegation clause | 11,182 → about 9,740 (8,330 to 11,160) | check the legal basis (distinguish 집행명령) |
+| `sanction_map.csv` | penalty/fine article → violated article | 27,877 edges → about 21,500 ± 4,300 (in force about 13,400 ± 3,700) | ground truth for Lean `Sanction` |
+| `unsanctioned_duties.csv` | statute articles with duties/prohibitions but no attached sanction | 28,120 → about 23,700 ± 4,100 (duties on a private person about 8,100 ± 4,300) | directory vs mandatory provisions (훈시규정 vs 효력규정) |
+| `term_conflicts.csv` | the same term defined differently across laws | 1,175 terms → about 595 (436 to 736) | name clashes when merging vocabularies (narrowed in §12.3) |
 | `hub_laws.csv` | laws cited most by other laws | top: 자본시장법, 조세특례제한법, 형법, 국토계획법, 민법 | vocabulary priority |
 | `open_texture.csv` | frequency of open-texture phrases | "필요하다고 인정" 15k, "지체 없이" 9k, "정당한 사유" 5k | primitive design |
 | `pilot_candidates.csv` | statutes with 10–40 articles, a definition article, few external refs | 200 | pilot formalization |
-| `pending_changes.csv` | effective date after the reference date (2026-12-09) | 346 | amendments not yet in force → versioning |
+| `pending_changes.csv` | effective date after the reference date (2026-12-09) | 349 laws (346 with a date, 3 with the placeholder 9999-01-01) | amendments not yet in force → versioning |
 
 Counts from run `20261213-005300-analyses-s6a1`: this stage on the graph of `20261212-220727-graph-2e1a` (corpus pinned 2026-12-09). That graph no longer counts a decree's quotation of its parent's delegation as a delegation, so there are fewer delegating articles than in earlier runs.
 
-These numbers are **first-pass rule-based estimates**. delegation_gaps and unsanctioned_duties in particular probably have many false positives: the lower instrument may spell out the content instead of citing "법 제N조", or the sanction may sit in another law.
+The listed counts are what the rules produced; the checked figures come from stratified samples judged blind from the statute text, and from joins against law.go.kr data. Every row is a review candidate, not an error. Reference date 2026-12-09; "later text" means the 349 laws whose pinned text takes effect after that date, counted apart from in-force figures. Method, splits and intervals: <https://lawlean.isaack.dev/docs/audit/>.
 
 Topics after the LLM/Lean stages:
 
