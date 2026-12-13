@@ -18,6 +18,7 @@ start on 2027-07-01 (부칙 제21445호).
 | `scripts/pipa_build.py` | validates the IR and generates everything below |
 | `lean/Lawlean/PIPA/Framework.lean` | hand-written: registry records, `PenaltySpec`, numeric helpers, `NormB.restrictTo` |
 | `lean/Lawlean/PIPA/Checks.lean` | hand-written theorems: overrides, scope exclusions, sanction links, penalty ranges |
+| `lean/Lawlean/PIPA/Conflicts.lean`, `CreditInfo.lean` | hand-written: conflict candidates closed in Lean (outcome table in `lean/Lawlean/PIPA/README.md`) |
 | `lean/Lawlean/PIPA/{Source,Vocab,Terms,Ch01..Ch10,Registry}.lean` | generated |
 | `pipa/build/L011357.pipa.json` | the IR as data: elements, formulas, relations, vocabulary, addenda |
 | `pipa/build/coverage.json` | per unit: which element represents it, or why not |

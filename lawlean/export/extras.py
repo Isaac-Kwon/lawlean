@@ -13,6 +13,9 @@ from pathlib import Path
 
 from lawlean.export.serial import json_line, uid_key
 
+ROOT = Path(__file__).resolve().parents[2]
+# outcomes of conflict candidates proved in Lean, one file per law bundle (lean/Lawlean/<bundle>/conflicts.json)
+LEAN_OUTCOMES = ROOT / "lean" / "Lawlean"
 UID = re.compile(r"^[LROJ][0-9A-Za-z_]+(@[0-9]+)?(\.[APISHY][0-9]+(_[0-9]+)?)*$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 # files (relative to a run directory) that make it a clauses or an analysis input
@@ -55,6 +58,16 @@ def _find(text: str, part: str, after: int = 0) -> list[int] | None:
     return [at, at + len(part)] if at >= 0 else None
 
 
+def lean_outcomes(root: Path = LEAN_OUTCOMES) -> dict[frozenset, dict]:
+    """Detector candidates closed by a Lean proof, keyed by the pair of units."""
+    out: dict[frozenset, dict] = {}
+    for f in sorted(root.glob("*/conflicts.json")):
+        for it in json.loads(f.read_text(encoding="utf-8")).get("items", []):
+            if it.get("source") == "06_conflicts" and it.get("proved"):
+                out[frozenset((it["a"], it["b"]))] = it
+    return out
+
+
 def _put(rec: dict, **values) -> dict:
     rec.update({k: v for k, v in values.items() if v not in (None, "", [])})
     return rec
@@ -75,6 +88,7 @@ class Extras:
         self.clauses: dict[str, list] = defaultdict(list)
         self.rows: dict[str, list] = defaultdict(list)  # law -> (source file, row)
         self.dropped = 0
+        self.lean = lean_outcomes()
         if clauses:
             for r in _jsonl(clauses / "clauses.jsonl"):
                 if law_of(r["uid"]) in laws:
@@ -152,9 +166,13 @@ class Extras:
             a, b = str(r.get("a") or ""), str(r.get("b") or "")
             if (law_of(a) == law and unit(a) is None) or not UID.match(a):
                 return None
+            bucket, resolution, winner = r.get("bucket"), r.get("resolution"), r.get("winner")
+            proved = self.lean.get(frozenset((a, b)))
+            if proved:  # closed by a Lean proof: the proved outcome replaces the rule's choice
+                bucket, resolution, winner = "lean_proved", proved["resolution"], proved.get("winner")
             return _put({"kind": "conflict", "unit": a}, refs=_uids([b]), conflict=r.get("kind"),
-                        bucket=r.get("bucket"), rule_resolution=r.get("rule_resolution"),
-                        resolution=r.get("resolution"), winner=(_uids([r.get("winner")]) or [None])[0],
+                        bucket=bucket, rule_resolution=r.get("rule_resolution"),
+                        resolution=resolution, winner=(_uids([winner or ""]) or [None])[0],
                         llm_verdict=r.get("llm_verdict"))
         if name == "legal/term_scope_conflicts.csv":
             a, b = r["a"], r["b"]

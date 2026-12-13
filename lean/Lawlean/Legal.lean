@@ -238,4 +238,60 @@ theorem iff_of (rule : ∀ a, p a → q a) (h : ContraReading p q) (a : α) : p 
 
 end ContraReading
 
+/-! ## 11. Conflict candidates: definitions of the same word, and outcome records
+
+`06_conflicts` reports two kinds of candidates that need different checks in Lean.
+
+* Two **norms** that may clash: prove `Resolves a b r` for a resolution, or show `Conflict` on a named fact
+  pattern (a `Counterexample` whose `witness` is filled).
+* Two **definitions** of the same word in different laws ("이 법에서 사용하는 용어의 뜻은 …"). A definition is
+  not a norm, so `Conflict` does not apply. Each definition reaches only the law that states it; two definitions
+  of different laws never govern the same provision (`DefinitionsSeparate`). Nothing has to give way, so the
+  candidate is closed without a `Resolution`.
+
+`CandidateRecord` keeps the outcome of one candidate next to the names of the theorems that prove it. -/
+
+/-- A defined word with the reach of its definition. `law` is the law the definition speaks for: "이 법에서"
+gives the defining law itself. `meaning` is the formalized definition. -/
+structure ScopedDefinition where
+  src     : Uid
+  word    : String
+  law     : Uid
+  meaning : Pred
+
+/-- The definition gives the meaning of its word in the provisions of law `l`. -/
+def ScopedDefinition.governs (d : ScopedDefinition) (l : Uid) : Prop := d.law = l
+
+/-- No provision is governed by both definitions. -/
+def DefinitionsSeparate (a b : ScopedDefinition) : Prop :=
+  ∀ l : Uid, ¬ (a.governs l ∧ b.governs l)
+
+/-- Definitions of two different laws are separate. -/
+theorem DefinitionsSeparate.of_law_ne {a b : ScopedDefinition} (h : a.law ≠ b.law) : DefinitionsSeparate a b :=
+  fun _ ⟨ha, hb⟩ => h (ha.trans hb.symm)
+
+/-- How a candidate was closed in Lean. -/
+inductive CandidateOutcome where
+  /-- `Resolves a b r` is proved for this resolution -/
+  | resolved (r : Resolution)
+  /-- two definitions that never govern the same provision (`DefinitionsSeparate` is proved) -/
+  | separateDefinitions
+  /-- not proved; the reason says what is missing -/
+  | unproved (reason : String)
+  deriving Repr
+
+/-- The outcome of one conflict candidate. `run` is the run directory of the detector output; `counterexample`
+is true when `Conflict` is proved on a named fact pattern (for the provisions as written, or as read without
+the clause that resolves them, as `note` says). `theorems` are the Lean names of the proofs. -/
+structure CandidateRecord where
+  id             : String
+  run            : String
+  a              : Uid
+  b              : Uid
+  outcome        : CandidateOutcome
+  counterexample : Bool := false
+  theorems       : List String := []
+  note           : String := ""
+  deriving Repr
+
 end Lawlean
