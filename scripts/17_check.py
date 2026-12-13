@@ -504,7 +504,7 @@ def run_in_new_run(a) -> None:
         a.dest = sr.dir / "check"
         sr.output("check/", "check_report")
         dispatch(a)
-        sr.counts = {"unit": "finding", "findings": sum(1 for _ in (a.dest / "defects.jsonl").open(encoding="utf-8"))}
+        sr.counts = {"unit": "row", "total": sum(1 for _ in (a.dest / "defects.jsonl").open(encoding="utf-8"))}   # findings
     say(f"run {sr.run.id}")
     print(sr.dir)
 
