@@ -23,7 +23,8 @@ from .common import IN_FORCE, LATER, Ctx
 GRAPH_FILES = ("units.jsonl",)
 RULE_FILES = ("delegations.jsonl",)
 CLASSES = ("stated", "partial", "blanket", "procedure", "unclassified")
-RULES_FILE = Path(__file__).parent / "data" / "delegation_scope_rules.tsv"
+RULES_FILE = Path(__file__).resolve().parents[2] / "vocab" / "delegation_scope_rules.tsv"
+EXTRA_INPUTS = ("vocab/delegation_scope_rules.tsv",)
 # words that mark a penalty or a duty (reason: 벌칙 = 형벌/과태료/과징금 vocabulary; a duty is named by 준수사항,
 # 의무 or 금지 in the sentence or in the article title; plain 하여야 한다 is too common to tell)
 PENAL = re.compile(r"벌칙|벌금|징역|과태료|과징금|처벌|형벌|이행강제금|벌점")
