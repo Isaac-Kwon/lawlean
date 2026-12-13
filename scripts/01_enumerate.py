@@ -10,7 +10,8 @@ Output (--out):
 
 Usage:
   python scripts/01_enumerate.py --repo /path/to/legalize-kr --out out
-  python scripts/01_enumerate.py --repo ... --out out --only 민법 --only 개인정보보호법
+  python scripts/01_enumerate.py --repo ... --out out --workers 8   # directories parsed in 8 processes (0 = min(8, CPUs),
+                                                                    # 1 = serial); the output is identical for any count
 
 [한국어]
 1단계: 법령·조문 열거.
@@ -37,7 +38,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from lawlean.platform import log  # noqa: E402
+from lawlean.platform import log, parallel  # noqa: E402
 
 from lawlean.corpus.ids import label_ko, law_uid, make_uid, normalize_title  # noqa: E402
 from lawlean.corpus.parse import parse_file  # noqa: E402
@@ -93,11 +94,78 @@ def check_order(articles: list[dict]) -> list[str]:
     return issues
 
 
+REPO: Path | None = None
+
+
+def _init(repo: Path) -> None:
+    global REPO
+    REPO = repo
+
+
+def parse_dir(d: Path) -> dict:
+    """Parse every law file of one kr/ directory: the rows and texts the parent writes, in file order."""
+    res: dict = {"files": 0, "errors": [], "order_issues": {}, "empty_articles": 0, "kinds": Counter(),
+                 "say": [], "units": [], "parsed": [], "laws": []}
+    unit_lines: list[str] = []
+    for f in sorted(d.glob("*.md")):
+        res["files"] += 1
+        try:
+            doc = parse_file(f)
+        except Exception as e:  # noqa: BLE001
+            res["errors"].append({"file": str(f), "error": repr(e)})
+            continue
+        meta = doc["meta"]
+        res["say"].append(f"[열거] {meta.get('제목')} 조문 {len(doc['articles'])}")
+        law_id = str(meta.get("법령ID", "")).strip()
+        if not law_id:
+            res["errors"].append({"file": str(f), "error": "법령ID 없음"})
+            continue
+        title = str(meta.get("제목", ""))
+        uid = law_uid(law_id)
+        units: list[dict] = []
+        for a in doc["articles"]:
+            walk_units(law_id, title, a, units)
+        for u in units:
+            unit_lines.append(json.dumps(u, ensure_ascii=False) + "\n")
+            res["kinds"][u["kind"]] += 1
+        n_art = len(doc["articles"])
+        n_del = sum(a["deleted"] for a in doc["articles"])
+        issues = check_order(doc["articles"])
+        if issues:
+            res["order_issues"][uid] = issues[:10]
+        res["empty_articles"] += sum(1 for a in doc["articles"] if not a["text"] and not a["children"])
+        res["laws"].append({
+            "uid": uid,
+            "law_id": law_id,
+            "mst": meta.get("법령MST"),
+            "title": title,
+            "title_norm": normalize_title(title),
+            "original_title": meta.get("원본제목"),
+            "kind": meta.get("법령구분"),
+            "ministries": meta.get("소관부처") or [],
+            **dates.meta_dates(meta),
+            "status": meta.get("상태"),
+            "file": str(f.relative_to(REPO)),
+            "dir": d.name,
+            "parent_title": guess_parent_title(title),
+            "n_articles": n_art,
+            "n_deleted_articles": n_del,
+            "n_units": len(units),
+            "n_buchik_blocks": len(doc["buchik"]),
+            "n_attachments": len(meta.get("첨부파일") or []),
+        })
+        doc["uid"] = uid
+        res["parsed"].append((uid, json.dumps(doc, ensure_ascii=False, default=str)))
+    res["units"] = "".join(unit_lines)
+    return res
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--repo", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--only", action="append", default=[], help="kr/ 아래 디렉터리 이름 (반복 가능)")
+    parallel.add_args(ap)
     log.add_args(ap)
     args = ap.parse_args()
     log.setup(args)
@@ -110,58 +178,23 @@ def main() -> None:
     laws: list[dict] = []
     report: dict = {"files": 0, "errors": [], "order_issues": {}, "empty_articles": 0, "kinds": Counter()}
     units_f = (args.out / "units.jsonl").open("w", encoding="utf-8")
+    parsed_dir = args.out / "parsed"
 
-    for d in log.track(dirs, desc="법령 디렉터리", unit="개"):
-        for f in sorted(d.glob("*.md")):
-            report["files"] += 1
-            try:
-                doc = parse_file(f)
-            except Exception as e:  # noqa: BLE001
-                report["errors"].append({"file": str(f), "error": repr(e)})
-                continue
-            meta = doc["meta"]
-            log.say(2, f"[열거] {meta.get('제목')} 조문 {len(doc['articles'])}")
-            law_id = str(meta.get("법령ID", "")).strip()
-            if not law_id:
-                report["errors"].append({"file": str(f), "error": "법령ID 없음"})
-                continue
-            title = str(meta.get("제목", ""))
-            uid = law_uid(law_id)
-            units: list[dict] = []
-            for a in doc["articles"]:
-                walk_units(law_id, title, a, units)
-            for u in units:
-                units_f.write(json.dumps(u, ensure_ascii=False) + "\n")
-                report["kinds"][u["kind"]] += 1
-            n_art = len(doc["articles"])
-            n_del = sum(a["deleted"] for a in doc["articles"])
-            issues = check_order(doc["articles"])
-            if issues:
-                report["order_issues"][uid] = issues[:10]
-            report["empty_articles"] += sum(1 for a in doc["articles"] if not a["text"] and not a["children"])
-            laws.append({
-                "uid": uid,
-                "law_id": law_id,
-                "mst": meta.get("법령MST"),
-                "title": title,
-                "title_norm": normalize_title(title),
-                "original_title": meta.get("원본제목"),
-                "kind": meta.get("법령구분"),
-                "ministries": meta.get("소관부처") or [],
-                **dates.meta_dates(meta),
-                "status": meta.get("상태"),
-                "file": str(f.relative_to(args.repo)),
-                "dir": d.name,
-                "parent_title": guess_parent_title(title),
-                "n_articles": n_art,
-                "n_deleted_articles": n_del,
-                "n_units": len(units),
-                "n_buchik_blocks": len(doc["buchik"]),
-                "n_attachments": len(meta.get("첨부파일") or []),
-            })
-            doc["uid"] = uid
-            (args.out / "parsed" / f"{uid}.json").write_text(
-                json.dumps(doc, ensure_ascii=False, default=str), encoding="utf-8")
+    # one directory per task; the parent writes in sorted directory order whatever the worker count, so the
+    # files and the report are byte-identical for --workers 1 and N
+    for res in parallel.pmap(parse_dir, dirs, args.workers, initializer=_init, initargs=(args.repo,),
+                             desc="법령 디렉터리", unit="개"):
+        report["files"] += res["files"]
+        report["errors"].extend(res["errors"])
+        report["order_issues"].update(res["order_issues"])
+        report["empty_articles"] += res["empty_articles"]
+        report["kinds"].update(res["kinds"])
+        for msg in res["say"]:
+            log.say(2, msg)
+        units_f.write(res["units"])
+        for uid, text in res["parsed"]:
+            (parsed_dir / f"{uid}.json").write_text(text, encoding="utf-8")
+        laws.extend(res["laws"])
     units_f.close()
 
     # 상위법 연결 (제목 기준: 'X 시행령' -> 'X', 'X 시행규칙' -> 'X 시행령' 우선, 없으면 'X')
