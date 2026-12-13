@@ -80,10 +80,11 @@ def newline_of(data: bytes) -> bytes:
 def header_state(data: bytes) -> str:
     """'ok', 'missing' or 'other' (an SPDX line with a different identifier)."""
     head = b"\n".join(data.split(b"\n", 12)[:12])
-    m = re.search(re.escape(TAG) + rb"[ \t]*([^\r\n*>-]*)", head)
+    m = re.search(re.escape(TAG) + rb"[ \t]*([^\r\n]*)", head)
     if not m:
         return "missing"
-    return "ok" if m.group(1).strip() == LICENSE_ID.encode() else "other"
+    ident = re.sub(rb"\s*(\*/|-->)\s*$", b"", m.group(1)).strip()
+    return "ok" if ident == LICENSE_ID.encode() else "other"
 
 
 def insert_at(ext: str, lines: list[bytes]) -> int:

@@ -25,6 +25,7 @@ function Invoke-Step($name, $dir, [scriptblock]$cmd) {
     if ($code -ne 0) { Write-Host "check: $name failed ($code)"; exit $code }
 }
 
+Invoke-Step 'SPDX headers' $root { & $py scripts\dev\spdx.py --check }
 Invoke-Step 'pytest' $root { & $py -m pytest tests -q }
 Invoke-Step 'lake build' (Join-Path $root 'lean') { lake build }
 if (Test-Path (Join-Path $root 'scripts\dev\validate_lean.py')) {
