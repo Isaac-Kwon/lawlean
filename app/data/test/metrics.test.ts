@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { binMetric, binOf, binRange, METRICS, metricPath, parseMetric, topLaws } from "../src/metrics";
+import { binMetric, binOf, binRange, foldMetric, METRICS, metricPath, parseMetric, topLaws } from "../src/metrics";
 import { fixtureSource } from "./helpers";
 
 describe("law metrics", () => {
@@ -48,5 +48,18 @@ describe("law metrics", () => {
     expect(binOf(b, 0)).toBe(0);
     expect(binOf(b, 9)).toBeGreaterThan(binOf(b, 0));
     expect(topLaws(values, 2).map(([u]) => u)).toEqual(["f", "e"]);
+  });
+});
+
+describe("fold cells", () => {
+  it("takes the median bin of the laws inside and counts those without a value", () => {
+    const values = new Map(Array.from({ length: 100 }, (_, i) => [`L${i}`, i] as [string, number]));
+    const b = binMetric(values, "seq");
+    const low = foldMetric(["L1", "L2", "L3", "L99", "X1"], values, b);
+    expect(low.bin).toBe(0);
+    expect(low.withValue).toBe(4);
+    expect(low.without).toBe(1);
+    expect(foldMetric(["L95", "L96", "L97"], values, b).bin).toBe(4);
+    expect(foldMetric(["X1", "X2"], values, b)).toEqual({ bin: null, withValue: 0, without: 2 });
   });
 });

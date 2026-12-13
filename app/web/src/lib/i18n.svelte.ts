@@ -19,6 +19,8 @@ const ko: Record<string, string> = {
   "Sequential": "순차",
   "Diverging": "발산",
   "no value": "값 없음",
+  "without value": "값 없음",
+  "median bin": "중앙 구간",
   "This data set has no table for this metric.": "이 자료에는 이 지표의 표가 없습니다.",
   "Five bins with about as many laws each, listed from the lowest value to the highest.": "구간 다섯 개에 법령이 비슷하게 나뉩니다. 값이 작은 쪽부터 나열했습니다.",
   "Two bins below and two above the middle bin; the median is": "가운데 구간 아래위로 두 구간씩 나뉩니다. 중앙값은",

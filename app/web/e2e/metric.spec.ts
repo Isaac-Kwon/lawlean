@@ -47,6 +47,21 @@ test("the law map is coloured by a metric, three metrics in turn, and the legend
   await expect(legend).toHaveCount(0);
 });
 
+test("a +N fold cell takes the median bin of its laws and the hover card counts those without a value", async ({ page }) => {
+  await page.goto("./#/map");
+  const fold = page.locator('[data-type="fold"]').first();
+  await expect(fold).toBeVisible();
+  await pick(page, "max_sentence_len_mean");
+  await expect(fold).toHaveClass(/m(seq|div)-\d/);
+  await page.getByRole("button", { name: "Diverging" }).click();
+  await expect(fold).toHaveClass(/mdiv-\d/);
+  const box = (await fold.boundingBox())!;
+  await page.mouse.move(box.x + 2, box.y + 2);
+  const tip = page.getByTestId("map-tip");
+  await expect(tip).toContainText("without value");
+  await expect(tip).toContainText("median bin");
+});
+
 for (const theme of ["light", "dark", "mono"]) {
   test(`screenshots of the metric colouring in the ${theme} theme`, async ({ page }) => {
     await page.setViewportSize({ width: 1360, height: 820 });

@@ -90,3 +90,21 @@ export function topLaws(values: Map<string, number>, k: number, uids?: Set<strin
 }
 
 export const formatMetric = (v: number, digits: number): string => (digits ? v.toFixed(digits) : String(Math.round(v)));
+
+export interface FoldMetric {
+  /** Median of the bins of the laws that have a value, or null when none has. */
+  bin: number | null;
+  withValue: number;
+  without: number;
+}
+
+/** The colour of a "+N" fold cell: the median bin of the laws inside it (the lower middle for an even count). */
+export function foldMetric(members: string[], values: Map<string, number>, b: Binning): FoldMetric {
+  const bins: number[] = [];
+  for (const u of members) {
+    const v = values.get(u);
+    if (v !== undefined) bins.push(binOf(b, v));
+  }
+  bins.sort((x, y) => x - y);
+  return { bin: bins.length ? bins[Math.floor((bins.length - 1) / 2)]! : null, withValue: bins.length, without: members.length - bins.length };
+}

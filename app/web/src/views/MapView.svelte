@@ -5,7 +5,7 @@
     binLabel, buildEdges, controlPoint, findingCount, fitView, hitEdge, KIND_INDEX, layoutMap, lawKinds, pickEdges,
     searchLaws, visibleOf, type LawMap, type MapCell, type MapFilter,
   } from "@lawlean/data/lawmap";
-  import { binMetric, binOf, binRange, formatMetric, METRICS, topLaws, type MetricDef } from "@lawlean/data/metrics";
+  import { binMetric, binOf, binRange, foldMetric, formatMetric, METRICS, topLaws, type MetricDef } from "@lawlean/data/metrics";
   import type { Source } from "@lawlean/data/source";
   import { t } from "../lib/i18n.svelte";
   import { loadLawMap } from "../lib/lawmapCache";
@@ -42,6 +42,10 @@
   const binning = $derived(metricValues ? binMetric(metricValues, mapUi.scale) : null);
   /** Class of a law box: the step of its value on the scale, or none. */
   function metricClass(c: MapCell): string {
+    if (binning && metricValues && c.type === "fold") {
+      const f = foldMetric(c.members ?? [], metricValues, binning);
+      return f.bin === null ? "mnone" : `m${mapUi.scale}-${f.bin}`;
+    }
     if (!binning || !metricValues || c.type !== "law") return "";
     const v = metricValues.get(c.uid!);
     return v === undefined ? "mnone" : `m${mapUi.scale}-${binOf(binning, v)}`;
@@ -305,7 +309,11 @@
     return id && layout ? (layout.byId.get(id) ?? null) : null;
   };
   function describe(c: MapCell): string {
-    if (c.type === "fold") return `${c.label} ${t("laws, click to open")}`;
+    if (c.type === "fold") {
+      const f = binning && metricValues ? foldMetric(c.members ?? [], metricValues, binning) : null;
+      const m = f && metricDef ? ` · ${c.count} ${t("laws")}, ${f.without} ${t("without value")} · ${t("median bin")} ${f.bin === null ? "–" : f.bin + 1}/5` : "";
+      return `${c.label} ${t("laws, click to open")}${m}`;
+    }
     if (c.type === "law") {
       const n = map!.byUid.get(c.uid!)!;
       const f = findingCount(n, mapUi.finding || null);
@@ -615,16 +623,16 @@
   .sw0 { stroke: var(--map-0); } .sw1 { stroke: var(--map-1); } .sw2 { stroke: var(--map-2); } .sw3 { stroke: var(--map-3); } .sw4 { stroke: var(--map-4); }
   .swbasis { stroke: var(--map-basis); } .swdeleg { stroke: var(--deleg); }
   .rank { margin: 0; padding-left: var(--sp-4); } .rank li { margin: 2px 0; }
-  .cell.law.mseq-0, .swatch.mseq-0 { background: var(--mseq-0); } .cell.law.mseq-0 .lab { color: var(--mseq-ink-0); }
-  .cell.law.mdiv-0, .swatch.mdiv-0 { background: var(--mdiv-0); } .cell.law.mdiv-0 .lab { color: var(--mdiv-ink-0); }
-  .cell.law.mseq-1, .swatch.mseq-1 { background: var(--mseq-1); } .cell.law.mseq-1 .lab { color: var(--mseq-ink-1); }
-  .cell.law.mdiv-1, .swatch.mdiv-1 { background: var(--mdiv-1); } .cell.law.mdiv-1 .lab { color: var(--mdiv-ink-1); }
-  .cell.law.mseq-2, .swatch.mseq-2 { background: var(--mseq-2); } .cell.law.mseq-2 .lab { color: var(--mseq-ink-2); }
-  .cell.law.mdiv-2, .swatch.mdiv-2 { background: var(--mdiv-2); } .cell.law.mdiv-2 .lab { color: var(--mdiv-ink-2); }
-  .cell.law.mseq-3, .swatch.mseq-3 { background: var(--mseq-3); } .cell.law.mseq-3 .lab { color: var(--mseq-ink-3); }
-  .cell.law.mdiv-3, .swatch.mdiv-3 { background: var(--mdiv-3); } .cell.law.mdiv-3 .lab { color: var(--mdiv-ink-3); }
-  .cell.law.mseq-4, .swatch.mseq-4 { background: var(--mseq-4); } .cell.law.mseq-4 .lab { color: var(--mseq-ink-4); }
-  .cell.law.mdiv-4, .swatch.mdiv-4 { background: var(--mdiv-4); } .cell.law.mdiv-4 .lab { color: var(--mdiv-ink-4); }
+  .cell.law.mseq-0, .cell.fold.mseq-0, .swatch.mseq-0 { background: var(--mseq-0); } .cell.law.mseq-0 .lab { color: var(--mseq-ink-0); } .cell.fold.mseq-0 .lab { color: var(--mseq-ink-0); }
+  .cell.law.mdiv-0, .cell.fold.mdiv-0, .swatch.mdiv-0 { background: var(--mdiv-0); } .cell.law.mdiv-0 .lab { color: var(--mdiv-ink-0); } .cell.fold.mdiv-0 .lab { color: var(--mdiv-ink-0); }
+  .cell.law.mseq-1, .cell.fold.mseq-1, .swatch.mseq-1 { background: var(--mseq-1); } .cell.law.mseq-1 .lab { color: var(--mseq-ink-1); } .cell.fold.mseq-1 .lab { color: var(--mseq-ink-1); }
+  .cell.law.mdiv-1, .cell.fold.mdiv-1, .swatch.mdiv-1 { background: var(--mdiv-1); } .cell.law.mdiv-1 .lab { color: var(--mdiv-ink-1); } .cell.fold.mdiv-1 .lab { color: var(--mdiv-ink-1); }
+  .cell.law.mseq-2, .cell.fold.mseq-2, .swatch.mseq-2 { background: var(--mseq-2); } .cell.law.mseq-2 .lab { color: var(--mseq-ink-2); } .cell.fold.mseq-2 .lab { color: var(--mseq-ink-2); }
+  .cell.law.mdiv-2, .cell.fold.mdiv-2, .swatch.mdiv-2 { background: var(--mdiv-2); } .cell.law.mdiv-2 .lab { color: var(--mdiv-ink-2); } .cell.fold.mdiv-2 .lab { color: var(--mdiv-ink-2); }
+  .cell.law.mseq-3, .cell.fold.mseq-3, .swatch.mseq-3 { background: var(--mseq-3); } .cell.law.mseq-3 .lab { color: var(--mseq-ink-3); } .cell.fold.mseq-3 .lab { color: var(--mseq-ink-3); }
+  .cell.law.mdiv-3, .cell.fold.mdiv-3, .swatch.mdiv-3 { background: var(--mdiv-3); } .cell.law.mdiv-3 .lab { color: var(--mdiv-ink-3); } .cell.fold.mdiv-3 .lab { color: var(--mdiv-ink-3); }
+  .cell.law.mseq-4, .cell.fold.mseq-4, .swatch.mseq-4 { background: var(--mseq-4); } .cell.law.mseq-4 .lab { color: var(--mseq-ink-4); } .cell.fold.mseq-4 .lab { color: var(--mseq-ink-4); }
+  .cell.law.mdiv-4, .cell.fold.mdiv-4, .swatch.mdiv-4 { background: var(--mdiv-4); } .cell.law.mdiv-4 .lab { color: var(--mdiv-ink-4); } .cell.fold.mdiv-4 .lab { color: var(--mdiv-ink-4); }
   .swatch { display: inline-block; width: 34px; height: 14px; border: 1px solid var(--muted); flex: none; text-align: center; font-size: 10px; line-height: 12px; }
   .swatch.fold { border-style: dashed; }
   .swatch.find { background: var(--mark); border: 2px solid var(--warn); }
