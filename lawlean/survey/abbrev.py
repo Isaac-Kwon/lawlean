@@ -249,8 +249,8 @@ def iter_laws(ctx: Ctx, laws: dict):
     n = 0
     for u in common.jsonl(ctx.graph / "units.jsonl"):
         n += 1
-        if n % 100000 == 0:
-            ctx.progress("units", n, 1187468)
+        if n % common.PROGRESS_EVERY == 0:
+            ctx.progress("units", n, 1187468, item=u["uid"])
         lu = law_of(u["uid"])
         if lu != cur:
             if cur is not None and cur in laws:

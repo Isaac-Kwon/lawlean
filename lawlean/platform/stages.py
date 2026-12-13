@@ -58,6 +58,7 @@ ART: dict[str, tuple[str, ...]] = {
     "rule_checks": ("rule_checks/",),
     "closure": ("closure/",),
     "lawmap": ("lawmap.json",),
+    "view": ("view.json",),
     "tool_output": ("tool/",),
 }
 
@@ -311,7 +312,7 @@ STAGES: list[Stage] = [
           ["run", "--graph", "{work_dir}", "--dest", "{work_dir}/lawmap", *flag("--analyses-run", "analyses_run"),
            *flag("--checks-run", "checks_run"), *flag("--rules-run", "rules_run"), *flag("--verify-run", "verify_run"),
            *flag("--lawgo-cache", "lawgo_cache"), *flag("--today", "today"), *flag("--note", "note"), "--plain"],
-          inputs=[In("laws", L01), In("edges", L02), In("law_graph", L02)], outputs=[Out("lawmap", "lawmap/lawmap.json")],
+          inputs=[In("laws", L01), In("edges", L02), In("law_graph", L02)], outputs=[Out("lawmap", "lawmap/lawmap.json"), Out("view", "lawmap/view.json", optional=True)],
           params={**{k: {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$", "description": d} for k, d in (
                       ("analyses_run", "analyses run (stage 03) for the broken-reference counts"),
                       ("checks_run", "17_check run for the defect counts"),

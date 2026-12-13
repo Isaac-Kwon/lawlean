@@ -42,8 +42,8 @@ def build(ctx: Ctx, laws: dict[str, dict]):
     n = 0
     for e in common.jsonl(ctx.graph / "edges.jsonl"):
         n += 1
-        if n % 100000 == 0:
-            ctx.progress("edges", n, 983279)
+        if n % common.PROGRESS_EVERY == 0:
+            ctx.progress("edges", n, 983279, item=e["src"])
         k = e["kind"]
         if k == "ref":
             dsts = [e.get("dst")]

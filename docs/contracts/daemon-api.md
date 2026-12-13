@@ -72,6 +72,16 @@ daemon; it reads the published lawlean-data only.
 - A job may report structured progress (the `phase`, `workers`, `errors` … of `Progress`): the daemon gives
   every stage a directory in `LAWLEAN_PROGRESS`, written through `lawlean/platform/progress.py`. The last
   report stays readable on the finished job.
+- A job may add a **peek** to its progress: `progress.peek(columns, rows, counts)`, a live excerpt of the step in
+  progress (the most recent rows, at most 20, and some counts). Any process of any job may send it, not only
+  analyses. The sender limits itself to one peek every ~10 s (`PEEK_EVERY`) and the payload to 16 KiB of UTF-8 (20 rows, 20 columns, 20 counts; cells at most 120 characters, column and count names 40); a new phase
+  clears it. The daemon needs no extra call: `job.progress` events and `GET /v1/jobs` carry it as `progress.peek`
+  (`{title, step, note, t, columns, rows, counts}`; see `Progress` in the OpenAPI file). It is the data of the
+  "progress state view" tab of the job screen in the TUI and the GUI; a client without that tab ignores it. The
+  last peek stays readable on the finished job.
+- A run that wrote `view.json` ([view.md](view.md)) serves it at `GET /v1/runs/{id}/view` (404 `not_found`
+  otherwise); the file itself is also listed and served under `files/` like any declared output. The TUI and
+  the GUI build the step view and the result view from it.
 - A job whose progress has `controls` takes `POST /v1/jobs/{id}/control` (hold, workers, gap) while running.
   `lawgo_collect` and `lawgo_collect_all` are such jobs; both write into `data/collection/lawgo-api`, one of the
   two at a time (a collector started by hand is not counted), and need `LAWGO_OC`

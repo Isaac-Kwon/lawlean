@@ -115,6 +115,7 @@ def main(argv: list[str] | None = None) -> int:
             stats = mod.run(ctx, life)
             if judged and stats.get("judged"):
                 life.precision = common.precision(stats["judged"], judged)
+            life.write_view(stage, f"{task} {a.cmd}", summary=SUBS[a.cmd][2], phases=ctx.phases)
             where = life.dir
     except KeyboardInterrupt:
         print("stopped; the output is incomplete", file=sys.stderr)

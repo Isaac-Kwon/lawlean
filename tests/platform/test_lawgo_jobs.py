@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from daemon_util import Daemon, make_corpus
+from daemon_util import Daemon, make_app, make_corpus, settle, until_state
 from lawlean.llmops import lawgo
 from lawlean.platform import config, executor, pins, progress
 
@@ -89,7 +89,9 @@ def test_a_paused_collection_asks_nothing_until_resumed(tmp_path, monkeypatch):
     th = threading.Thread(target=quiet, args=(client(tmp_path, lambda u: asked.append(u) or ok(u)), jobs()),
                           kwargs={"workers": 2})
     th.start()
-    time.sleep(1.0)
+    # Both workers are held at the gate (they report state "held" before any request), so "asked nothing" is checked on a state.
+    until_state(lambda: (w := progress.read(tmp_path / "progress") or {}).get("workers") and len(w["workers"]) == 2
+                and all(x["state"] == "held" for x in w["workers"]))
     assert not asked and progress.read(tmp_path / "progress")["controls"]["paused"]
     progress.set_control(tmp_path / "progress", {"paused": False, "workers": 4})
     th.join(timeout=30)
@@ -148,11 +150,7 @@ def test_collect_build_reconcile_as_daemon_jobs(ws, api):
     seen = []
     try:
         job = client_.post("/v1/jobs", {"stage": "lawgo_collect", "params": {"gap": 0.2, "workers": 2}})
-        for _ in range(300):
-            got = client_.get(f"/v1/jobs/{job['job_id']}")
-            if (got.get("progress") or {}).get("controls"):
-                break
-            time.sleep(0.1)
+        until_state(lambda: (client_.get(f"/v1/jobs/{job['job_id']}").get("progress") or {}).get("controls"))
         changed = client_.post(f"/v1/jobs/{job['job_id']}/control", {"workers": 4, "gap": 0.3})
         seen.append(changed)
         [done] = daemon.wait_jobs([job["job_id"]])
@@ -202,30 +200,24 @@ def test_controls_from_the_tui(ws, api):
         job = client_.post("/v1/jobs", {"stage": "lawgo_collect", "params": {"gap": 1, "workers": 2}})
 
         async def look():
-            app = Lawlean(client_, refresh=0.2)
+            app = make_app(client_)
             async with app.run_test(size=(140, 45)) as pilot:
                 await pilot.pause()
-                app.action_refresh()
-                await pilot.pause()
+                await settle(pilot, lambda: (app.action_refresh(), app.query_one("#jobs", DataTable).row_count)[1] == 1)
                 app.query_one("#jobs", DataTable).focus()
                 await pilot.press("enter")
+                await settle(pilot, lambda: isinstance(app.screen, JobView))
+
+                def reported() -> dict:
+                    app.refresh_jobs()                  # read the daemon now; no timer, no wall-clock sleep
+                    return app.jobs[job["job_id"]].get("progress") or {}
+
                 # Wait for what the later asserts need, not only for the controls: the target table comes from
                 # separate progress events, and holding the job before the first one leaves the table empty for good.
-                for _ in range(300):
-                    await pilot.pause(0.2)
-                    shown = app.jobs[job["job_id"]].get("progress") or {}
-                    if shown.get("controls") and shown.get("groups"):
-                        break
-                assert shown.get("controls") and shown.get("groups"), shown
-                assert isinstance(app.screen, JobView)
+                await settle(pilot, lambda: reported().get("controls") and reported().get("groups"), 180, 0.05)
 
                 async def until(key, value):
-                    for _ in range(100):
-                        controls = app.jobs[job["job_id"]]["progress"]["controls"]
-                        if controls[key] == value:
-                            return controls
-                        await pilot.pause(0.2)
-                    raise AssertionError(f"{key} stayed {controls[key]!r}")
+                    await settle(pilot, lambda: reported().get("controls", {}).get(key) == value, 180, 0.05)
 
                 await pilot.press("space")
                 await until("paused", True)

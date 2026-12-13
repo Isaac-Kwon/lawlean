@@ -20,7 +20,7 @@ HERE = Path(__file__).resolve().parent
 EXAMPLES = HERE / "examples"
 CONTRACTS = HERE.parent / "docs" / "contracts"
 # file name prefix of an example -> schema file
-BY_PREFIX = {"run.": "run.v1.json", "stage.": "stage.v1.json", "collection.": "collection.v1.json"}
+BY_PREFIX = {"run.": "run.v1.json", "stage.": "stage.v1.json", "collection.": "collection.v1.json", "view.": "view.v1.json"}
 # TSV index headers (docs/contracts/export.md §6), keyed by the index name in export.json
 TSV_COLUMNS = {
     "laws": "law_uid law_id mst title kind ministries status promulgated effective issued parent_uid n_articles has_sym has_lean",
@@ -45,6 +45,16 @@ def check_run_links(doc: dict, label: str) -> int:
         print(f"FAIL {label}: parent_runs must equal the runs named by inputs and base_run")
         bad += 1
     return bad
+
+
+def check_view_links(doc: dict, label: str) -> int:
+    """Cross-references of view.md that JSON Schema cannot express (the same checks as lawlean.platform.view.validate)."""
+    sys.path.insert(0, str(HERE.parent))
+    from lawlean.platform import view
+    problems = view.validate(doc)
+    for x in problems:
+        print(f"FAIL {label}: {x}")
+    return len(problems)
 
 
 def check_openapi() -> int:
@@ -350,6 +360,8 @@ def main() -> int:
         bad += check(load(HERE / name), load(p), p.name)
         if name == "run.v1.json":
             bad += check_run_links(load(p), p.name)
+        if name == "view.v1.json":
+            bad += check_view_links(load(p), p.name)
     bad += check_export(EXAMPLES / "export")
     bad += check_openapi()
     print("all examples valid" if not bad else f"{bad} error(s)")

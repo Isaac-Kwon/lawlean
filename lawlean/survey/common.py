@@ -5,18 +5,20 @@ from __future__ import annotations
 import json
 import random
 import statistics
-from collections import defaultdict
+from collections import defaultdict, deque
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterable, Iterator
 
 from lawlean.platform import pins as pins_mod
+from lawlean.platform import progress as prog
 from lawlean.quality import runio
 from lawlean.quality.stagerun import stage_run
 
 LATER = "not_yet_in_force"
 IN_FORCE = "in_force"
 SAMPLE_N = 30
+PROGRESS_EVERY = 100_000      # rows between two progress calls of a reading loop (a test sets it to 1)
 
 
 def pinned_at() -> str:
@@ -160,7 +162,12 @@ def judged_counts(rows: list[dict]) -> dict:
 
 
 class Ctx:
-    """What a survey function receives: input directories, seed, a progress callback, the pin date."""
+    """What a survey function receives: input directories, seed, a progress callback, the pin date.
+
+    `progress(phase, done, total, item=..., counts=...)` is the one call of a step: it feeds the status line callback, the
+    structured progress of the job (`lawlean.platform.progress`, a no-op outside a job) and the live peek (the recent
+    `item`s and the counts, at most every PEEK_EVERY seconds; the shared helper caps rows, columns and bytes). It also
+    records the phases in order, which become the steps of view.json."""
 
     def __init__(self, graph: Path, analyses: Path | None, rules: Path | None, seed: int, judged: dict | None,
                  progress=None, legal: Path | None = None) -> None:
@@ -168,9 +175,25 @@ class Ctx:
         self.seed, self.judged = seed, judged
         self.pinned_at = pinned_at()
         self._progress = progress or (lambda phase, done=0, total=0: None)
+        self.phases: dict[str, dict] = {}
+        self._phase = None
+        self._recent: deque = deque(maxlen=prog.PEEK_ROWS)
 
-    def progress(self, phase: str, done: int = 0, total: int = 0) -> None:
+    def progress(self, phase: str, done: int = 0, total: int = 0, item=None, counts: dict | None = None) -> None:
         self._progress(phase, done, total)
+        if phase != self._phase:
+            self._phase = phase
+            self._recent.clear()
+            prog.phase(phase, total=total or None, unit="item")
+            self.phases.setdefault(phase, {"done": 0, "total": 0})
+        st = self.phases[phase]
+        st["done"], st["total"] = max(done, st["done"]), max(total, st["total"])
+        prog.update(done=done, total=total or None)
+        if item is not None:
+            self._recent.append((done, str(item)))
+        if prog.peek_due():
+            prog.peek(["#", "item"], [[n, i] for n, i in self._recent],
+                      {"done": done, **({"total": total} if total else {}), **(counts or {})}, title=phase)
 
 
 class Life:
@@ -181,6 +204,16 @@ class Life:
 
     def out(self, name: str, artifact: str = "survey") -> Path:
         return self.sr.output(name, artifact) if self.sr else self.dir / name
+
+    def write_view(self, stage: str, title: str, summary: str = "", labels: tuple[str, ...] = ("review_candidates", "rule_based"),
+                   phases: dict | None = None) -> None:
+        """view.json of the run (docs/contracts/view.md): a step per phase `phases` (Ctx.phases) names, the files as outputs,
+        the counts, the judged precision and a table view per result file with Korean and English column labels (viewspec)."""
+        from lawlean.platform import view
+        from . import viewspec
+        viewspec.build(self.dir, stage, title, self.counts, self.descriptions, self.precision, phases or {}, summary, labels)
+        if self.sr:
+            self.sr.artifacts.append((view.FILE, "view"))
 
 
 @contextmanager
