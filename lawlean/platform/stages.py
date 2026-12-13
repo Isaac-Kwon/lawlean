@@ -54,6 +54,7 @@ ART: dict[str, tuple[str, ...]] = {
     "lawgo_reconcile": ("reconcile/",),
     "check_report": ("check/",),
     "coverage_report": ("coverage/",),
+    "rule_checks": ("rule_checks/",),
     "closure": ("closure/",),
 }
 
@@ -289,6 +290,11 @@ STAGES: list[Stage] = [
            *flag("--laws", "laws"), *flag("--workers", "workers"), "--plain"],
           inputs=[In("laws", L01), In("parsed_docs", L01), In("sym_answers", "13_sym_run")],
           outputs=[Out("coverage_report")], params={"laws": STR, "workers": POS}, parallel_unit="article"),
+    Stage("q7_rule_checks", "Rule checks without IR (citation wording, sanction to deleted article, R3 deeming)",
+          "q7_rule_checks.py",
+          [*OUT_ARGS, "--dest", "{work_dir}/rule_checks", *flag("--sanctions", "sanctions"), "--plain"],
+          inputs=[In("laws", L01), In("units", L01), In("parsed_docs", L01), In("edges", L02)],
+          outputs=[Out("rule_checks")], params={"sanctions": STR}, parallel_unit="none"),
     Stage("17_check", "Defect checks in Python and Lean", "17_check.py",
           ["{param:cmd}", "--dest", "{work_dir}/check", *flag("--laws", "laws"), *flag("--today", "today"),
            *flag("--examples", "examples"), *flag("--jobs", "jobs"), *flag("--timeout", "timeout")],
