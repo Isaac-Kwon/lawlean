@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 
 from lawlean.corpus.ids import make_uid
 
@@ -21,8 +22,8 @@ def _between(art, first, last, live_articles) -> list[dict]:
     """The units strictly inside a "부터 … 까지" range, where they can be listed: paragraphs and items of one unit
     by number, articles of this law from its article list. Articles of another law are left to "range_from"."""
     a, b = first.parts, last.parts
-    if first.law_id != last.law_id:
-        return []
+    if first.law_id != last.law_id or str(last.law_id).startswith("X「"):
+        return []        # a law that is not in the corpus has no units to list
     law = "self" if last.law_id == art.law_id else "other"
     if len(a) == len(b) and a[:-1] == b[:-1] and a[-1][0] in ("paragraph", "item"):
         uids = [make_uid(last.law_id, b[:-1] + [(b[-1][0], n, 0)]) for n in range(a[-1][1] + 1, b[-1][1])]
@@ -35,9 +36,32 @@ def _between(art, first, last, live_articles) -> list[dict]:
             for u in uids]
 
 
-def targets(art, plain: str, found: list, live_articles: list | None = None) -> list[dict]:
-    """[{uid, law: self|other|unresolved}] of a chain; "A부터 B까지" of this law is expanded to its articles."""
+def anchored(art, refs: list, found: list) -> list:
+    """A bare "제N항" ("같은 조 제2항을 위반하여 … 제3항을 위반") is read at the sanctioned article by the reference
+    resolver. When that article has no such paragraph, it continues the article cited just before it in the
+    same text, as in the drafting of such lists; the ref is then re-hung on that article. Other refs stay as they are.
+    "동조", "같은 조" and "제N조" forms are resolved by lawlean.graph.refs and are not touched."""
+    out = []
+    for start, end, r in found:
+        p = r.parts
+        if (r.via == "internal" and r.law_id == art.law_id and len(p) == 2 and p[0] == ("article", *art.num)
+                and p[1][0] == "paragraph" and r.surface.startswith("제") and "조" not in r.surface
+                and r.target_uid() not in art.by_uid):
+            prev = next((x for _, _, x in reversed([y for y in refs if y[0] < start])
+                         if x.law_id == art.law_id and x.parts and x.parts[0][0] == "article"
+                         and x.parts[0][1:] != art.num), None)
+            if prev is not None:
+                r = replace(r, parts=[prev.parts[0], p[1]], via="anchored")
+        out.append((start, end, r))
+    return out
+
+
+def targets(art, plain: str, found: list, live_articles: list | None = None, refs: list | None = None) -> list[dict]:
+    """[{uid, law: self|other|unresolved}] of a chain; "A부터 B까지" of this law is expanded to its articles.
+    `refs` (all refs of the text) lets a bare paragraph number take the article cited before it."""
     out: list[dict] = []
+    if refs:
+        found = anchored(art, refs, found)
     for n, (start, _, r) in enumerate(found):
         if not r.law_id:
             out.append({"uid": None, "law": "unresolved", "law_name": r.law_name, "surface": r.surface})

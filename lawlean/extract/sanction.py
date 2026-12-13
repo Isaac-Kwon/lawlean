@@ -87,7 +87,7 @@ def breach_of(art, unit, condition: str, live_articles=None) -> dict:
             why = why or "article_not_next_to_violation"
             continue
         basis.add(how)
-        found += refchain.targets(art, plain, refchain.chain(plain, refs, last), live_articles)
+        found += refchain.targets(art, plain, refchain.chain(plain, refs, last), live_articles, refs)
     if not hits:
         if re.search(r"죄를\s*(?:범|저지)|미수범", plain):
             return _undecided("offence_reference")
@@ -99,7 +99,7 @@ def breach_of(art, unit, condition: str, live_articles=None) -> dict:
             if not m:
                 continue
             if DUTY.search(tail[m.end():m.end() + 45]) and OMITTED.search(plain[end:]):
-                found += refchain.targets(art, plain, refchain.chain(plain, refs, i), live_articles)
+                found += refchain.targets(art, plain, refchain.chain(plain, refs, i), live_articles, refs)
                 basis.add("omission")
     seen, uniq = set(), []
     for r in found:

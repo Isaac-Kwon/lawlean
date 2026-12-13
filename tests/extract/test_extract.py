@@ -88,3 +88,40 @@ def test_compare_and_fill_keep_the_original():
     filled, added = fill.fill(answer, {"sanctions": records}, {"sanctions"})
     assert added == {"sanctions": 1} and filled["sanctions"][0]["by"] == "rule"
     assert answer == {"vocab": [], "sanctions": []}
+
+
+def _breach_uids(text):
+    art = article(49, "", node("paragraph", 1, "다음 각 호의 어느 하나에 해당하는 자는 징역에 처한다.", node("item", 1, text)))
+    rows = sanction.extract(art)
+    assert len(rows) == 1
+    return [r["uid"] for r in rows[0]["breach"]["refs"]]
+
+
+def test_relative_citation_same_article_forms():
+    # "동조제N항", "동조 제N항" and "같은 조 제N항" point at the article cited before, never at the sanctioned one
+    assert _breach_uids("제36조제1항의 규정을 위반한 자, 동조제2항의 규정을 위반한 자") == ["L000001.A36.P1", "L000001.A36.P2"]
+    assert _breach_uids("제3조제1항 또는 동조 제3항을 위반한 자") == ["L000001.A3.P1", "L000001.A3.P3"]
+    assert _breach_uids("제27조제1항을 위반한 자 또는 같은 조 제2항을 위반하여 채취한 자") == ["L000001.A27.P1", "L000001.A27.P2"]
+
+
+def test_relative_citation_bare_paragraph_after_cited_article():
+    # the sanctioned article A49 has no paragraph 3 here, so the bare paragraph continues article 27
+    assert _breach_uids("제27조제1항을 위반하여 검진을 하지 아니한 자 또는 같은 조 제2항을 위반하여 채취하거나 제3항을 위반하여 "
+                        "난자를 채취한 자") == ["L000001.A27.P1", "L000001.A27.P2", "L000001.A27.P3"]
+    # when the sanctioned article has that paragraph, the reading stays with the resolver
+    art = article(49, "", node("paragraph", 1, "다음 각 호의 어느 하나에 해당하는 자는 징역에 처한다.",
+                               node("item", 1, "제27조제1항을 위반한 자 또는 제2항을 위반한 자")),
+                  node("paragraph", 2, "가"))
+    assert [r["uid"] for r in sanction.extract(art)[0]["breach"]["refs"]] == ["L000001.A27.P1", "L000001.A49.P2"]
+
+
+def test_range_in_unresolved_law_lists_no_units():
+    from lawlean.extract import refchain
+
+    class R:
+        law_id, law_name, parts = "X「갑법」", "갑법", [("article", 3, 0)]
+
+    class S(R):
+        parts = [("article", 5, 0)]
+
+    assert refchain._between(article(9), R(), S(), [(3, 0), (4, 0), (5, 0)]) == []
