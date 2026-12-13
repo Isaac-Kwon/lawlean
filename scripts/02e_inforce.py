@@ -226,6 +226,7 @@ def cmd_convert(a) -> None:
         "source": SOURCE, "api_target": "eflaw", "api_service": "lawService.do",
         "api_parameters": {"target": "eflaw", "type": "JSON", "MST": "<법령일련번호>", "efYd": "<시행일자 YYYYMMDD>"},
         "api_key": "removed (environment variable LAWGO_OC, never written)",
+        "status": "complete" if not missing else ("empty: nothing fetched yet (needs LAWGO_OC)" if not items else "partial"),
         "reference_date": "2026-12-09", "converted": now(), "license": LICENSE, "visibility": "private",
         "code_commit": code_commit(), "version_list_run": run_dir.name,
         "corpus_pin": {"legalize-kr": "430ea6e88c58155121b8e0ea48b900a0a425aac3"},

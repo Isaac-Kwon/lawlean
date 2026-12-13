@@ -1,9 +1,13 @@
 """F7.1/F7.2: version choice at a date, zero-article classes, eflaw JSON -> legalize-kr markdown."""
 import json
+import sys
+from pathlib import Path
 
 import pytest
 
 from lawlean.corpus import inforce
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
 
 def row(mst, ef, pub="20200101", code="연혁"):
@@ -170,3 +174,53 @@ def test_against_pinned_files_when_the_corpus_is_present():
         total += 1
         same += norm(inforce.convert(json.loads(f.read_text(encoding="utf-8")), mst)) == norm(pinned)
     assert total > 100 and same / total > 0.75
+
+
+def _script(tmp_path, monkeypatch):
+    import importlib.util
+    import sys
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    spec = importlib.util.spec_from_file_location("inforce_script", root / "scripts" / "02e_inforce.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    monkeypatch.setattr(mod, "OVERLAY", tmp_path / "overlay")
+    monkeypatch.setattr(mod, "CACHE", tmp_path / "cache")
+    run = tmp_path / "listrun"
+    run.mkdir()
+    rec = {"uid": "L000123", "law_id": "000123", "title": "시험법", "file": "kr/시험법/법률.md", "pinned_mst": "99",
+           "pinned_effective": "20270101", "mst": "77", "ef": "20260601", "need_overlay": True, "multi_ef": []}
+    (run / "inforce.jsonl").write_text(json.dumps(rec, ensure_ascii=False) + "\n", encoding="utf-8")
+    return mod, run, root
+
+
+def test_fetch_converts_and_never_stores_the_key(tmp_path, monkeypatch):
+    mod, run, root = _script(tmp_path, monkeypatch)
+    import collect_lawgo_all as collector
+    urls = []
+
+    def fake_get(url, timeout=0):
+        urls.append(url)
+        return json.dumps(RESPONSE, ensure_ascii=False).encode("utf-8")
+
+    monkeypatch.setattr(collector, "http_get", fake_get)
+    monkeypatch.setenv("LAWGO_OC", "secretkey123")
+    args = type("A", (), {"list_run": str(run), "dry_run": False, "gap": 0})()
+    mod.cmd_fetch(args)
+    assert urls and "target=eflaw" in urls[0] and "MST=77" in urls[0] and "efYd=20260601" in urls[0]
+    mod.cmd_convert(args)
+    out = tmp_path / "overlay"
+    assert (out / "kr/시험법/법률.md").read_text(encoding="utf-8").startswith("---\n제목: 시험법")
+    m = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    assert m["items"][0]["mst"] == "77" and m["api_target"] == "eflaw" and m["license"]
+    assert all("secretkey123" not in p.read_text(encoding="utf-8") for p in out.rglob("*") if p.is_file())
+
+
+def test_dry_run_sends_nothing(tmp_path, monkeypatch, capsys):
+    mod, run, root = _script(tmp_path, monkeypatch)
+    import collect_lawgo_all as collector
+    monkeypatch.setattr(collector, "http_get", lambda *a, **k: pytest.fail("network used"))
+    monkeypatch.delenv("LAWGO_OC", raising=False)
+    mod.cmd_fetch(type("A", (), {"list_run": str(run), "dry_run": False, "gap": 0})())
+    assert "Needs user: LAWGO_OC" in capsys.readouterr().out
+    assert (tmp_path / "overlay" / "requests.jsonl").is_file()
