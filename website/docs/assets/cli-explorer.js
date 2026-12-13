@@ -89,7 +89,8 @@
     doc.commands.forEach(function (c) {
       var gn = nodes["g:" + c.group];
       var d = text(c, "summary_ko", "summary");
-      var cn = { id: "c:" + c.id, kind: "command", label: c.name, data: c, parent: gn, children: [], desc: d.t, fallback: d.fb };
+      var ld = text(c, "description_ko", "description");
+      var cn = { id: "c:" + c.id, kind: "command", label: c.name, data: c, parent: gn, children: [], desc: d.t, fallback: d.fb, long: ld.t, longFb: ld.fb };
       nodes[cn.id] = cn; gn.children.push(cn); counts.commands++;
       c.options.forEach(function (o) {
         var od = text(o, "help_ko", "help");
@@ -260,6 +261,18 @@
       });
       return ul;
     }
+    function jumpList(list, withType) {
+      var ul = el("ul", "cx-jump");
+      list.forEach(function (c) {
+        var li = el("li"), b = el("button", "cx-jb k-" + c.kind); b.type = "button";
+        b.appendChild(el("span", "cx-jn", c.label));
+        if (withType && c.data.required) b.appendChild(el("span", "cx-jr", "*"));
+        if (c.desc) b.appendChild(el("span", "cx-jd" + (c.fallback ? " is-fb" : ""), c.desc));
+        b.addEventListener("click", function () { select(c.id, true); });
+        li.appendChild(b); ul.appendChild(li);
+      });
+      return ul;
+    }
     function exampleOf(n) {
       var sim = clone(state);
       if (n.kind === "root") return "lawlean-cli <" + S.pickGroup + "> <" + S.pickCommand + ">";
@@ -296,10 +309,12 @@
       } else if (n.kind === "group") {
         card.appendChild(paras(n.desc, n.fallback ? "is-fb" : ""));
         chips.appendChild(chip(S.commands, String(n.children.length)));
+        card.appendChild(chips); chips = el("div");
+        card.appendChild(section(S.commands, jumpList(n.children, false)));
       } else if (n.kind === "command") {
         var c = n.data;
         card.appendChild(paras(n.desc, n.fallback ? "is-fb" : ""));
-        if (c.description && oneLine(c.description) !== oneLine(c.summary)) card.appendChild(paras(c.description, "cx-more"));
+        if (n.long && n.long !== n.desc) card.appendChild(paras(n.long, "cx-more" + (n.longFb ? " is-fb" : "")));
         chips.appendChild(chip(S.cmdKind, c.kind));
         if (c.resource_class) chips.appendChild(chip(S.resource, c.resource_class));
         chips.appendChild(chip(S.options, String(c.options.length)));
@@ -337,6 +352,7 @@
         chips.appendChild(chip("", op.data.flags.join(" ") + " \u00b7 " + op.parent.data.group + " " + op.parent.data.name));
       }
       if (n.kind !== "option") card.appendChild(chips);
+      if (n.kind === "command" && n.children.length) card.appendChild(section(S.options, jumpList(n.children, true)));
       if (n.kind === "command" && n.data.examples && n.data.examples.length) {
         var pre = el("pre", "cx-pre"); pre.appendChild(el("code", null, n.data.examples.join("\n")));
         card.appendChild(section(S.examples, pre));
@@ -460,7 +476,7 @@
       var fontReady = false;
 
       function measure(t) {
-        if (!fontReady) { ctx2d.font = "12px " + getComputedStyle(svg).fontFamily; fontReady = true; }
+        if (!fontReady) { ctx2d.font = "700 12px " + getComputedStyle(svg).fontFamily; fontReady = true; }
         return ctx2d.measureText(t).width;
       }
       function shortDesc(n) {
@@ -653,11 +669,12 @@
       }
       function sizeTo(L) {
         var box = focusBox(L), sw = scroller.clientWidth || 600;
-        scale = Math.max(MINSCALE, Math.min(1, sw / (box.maxX + PAD)));
+        var cap = Math.max(320, Math.round(window.innerHeight * 0.82));
+        // zoom out until the whole visible tree fits the width of the path and, if possible, the height of the panel
+        scale = Math.max(MINSCALE, Math.min(1, sw / (box.maxX + PAD), (cap - 8) / L.height));
         svg.style.width = Math.ceil(L.width * scale) + "px";
         svg.style.height = Math.ceil(L.height * scale) + "px";
-        var want = Math.ceil(L.height * scale) + 8, cap = Math.max(280, Math.round(window.innerHeight * 0.7));
-        scroller.style.height = Math.max(224, Math.min(want, cap)) + "px";
+        scroller.style.height = Math.max(224, Math.min(Math.ceil(L.height * scale) + 8, cap)) + "px";
       }
       function reveal(id, centre) {
         if (!graphTargets || !graphTargets.pos[id]) return;

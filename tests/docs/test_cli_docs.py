@@ -279,6 +279,91 @@ def test_korean_descriptions_fall_back_to_english_and_are_marked(browser, server
     context.close()
 
 
+@pytest.mark.parametrize("viewport", [{"width": 1280, "height": 720}, {"width": 1440, "height": 900}])
+def test_every_rendered_node_is_inside_or_reachable_in_the_panel(browser, server, doc, viewport):
+    context, page, errors = open_explorer(browser, server, viewport=viewport)
+    c, o = next((c, o) for c in doc["commands"] for o in c["options"] if o.get("choices") and not o.get("positional"))
+    for target in ("g:" + c["group"], "c:" + c["id"], f"v:{c['id']}:{o['name']}:{o['choices'][0]}"):
+        page.evaluate("id => window.lawleanCliExplorer.select(id)", target)
+        page.wait_for_timeout(500)
+        bad = page.evaluate("""() => {
+          const sc = document.querySelector('.cx-scroll'), bad = [];
+          const cs = sc.getBoundingClientRect();
+          if (sc.scrollHeight > sc.clientHeight + 1 && getComputedStyle(sc).overflowY === 'visible') bad.push('not scrollable');
+          for (const g of document.querySelectorAll('svg.cx-graph g.cx-node')) {
+            if (parseFloat(g.getAttribute('opacity')) < 0.5) continue;
+            let r = g.getBoundingClientRect();
+            // scroll the panel so the node is centred, then it must lie fully inside the panel
+            sc.scrollTop += (r.top + r.height / 2) - (cs.top + cs.height / 2);
+            sc.scrollLeft += (r.left + r.width / 2) - (cs.left + cs.width / 2);
+            r = g.getBoundingClientRect();
+            const w = sc.clientWidth;
+            if (r.top < cs.top - 1 || r.bottom > cs.bottom + 1) bad.push(g.dataset.id + ' vertical');
+            if (r.width > w) bad.push(g.dataset.id + ' wider than the panel');
+            else if (r.left < cs.left - 1 || r.right > cs.right + 1) bad.push(g.dataset.id + ' horizontal');
+          }
+          return bad;
+        }""")
+        assert bad == [], (target, bad[:5])
+    # the card column is narrow: about 300-340 px
+    width = page.evaluate("document.querySelector('.cx-detail').getBoundingClientRect().width")
+    assert 270 <= width <= 350, width
+    context.close()
+
+
+FIXTURE = {
+    "schema": "lawlean.cli-schema/v1", "providers": [],
+    "groups": [{"name": "g1", "summary": "Group one", "summary_ko": "KO-GROUP"}],
+    "commands": [{"id": "g1.c1", "group": "g1", "name": "c1", "kind": "tool", "target": "t", "resource_class": "cpu", "secrets": [], "examples": [],
+                  "summary": "EN-CMD", "summary_ko": "KO-CMD", "description": "EN-LONG", "description_ko": "KO-LONG",
+                  "options": [
+                      {"name": "a", "flags": ["--a"], "aliases": [], "type": "string", "required": False, "default": None, "multiple": False,
+                       "positional": False, "help": "EN-HELP-A", "help_ko": "KO-HELP-A", "provider": None, "provider_args": {}, "provider_where": "",
+                       "free_text": True, "free_text_kind": "text", "choices": None, "accepts_file": False},
+                      {"name": "b", "flags": ["--b"], "aliases": [], "type": "string", "required": False, "default": None, "multiple": False,
+                       "positional": False, "help": "EN-HELP-B", "provider": None, "provider_args": {}, "provider_where": "",
+                       "free_text": True, "free_text_kind": "text", "choices": None, "accepts_file": False}]}],
+}
+
+
+def open_fixture(browser, server, lang):
+    context = browser.new_context(viewport={"width": 1280, "height": 900})
+    page = context.new_page()
+    page.route("**/assets/cli-schema.json", lambda route: route.fulfill(json=FIXTURE))
+    page.goto(f"{server}{'' if lang == 'en' else '/ko'}/docs/cli-reference/explorer/")
+    page.wait_for_selector("#cli-explorer[data-ready='1']")
+    return context, page
+
+
+def node_desc(page, node_id):
+    loc = page.locator(f"svg.cx-graph g.cx-node[data-id='{node_id}'] text.cx-desc")
+    return (loc.text_content(), loc.get_attribute("class")) if loc.count() else (None, None)
+
+
+def test_korean_page_reads_the_ko_fields_and_english_page_does_not(browser, server):
+    context, page = open_fixture(browser, server, "ko")
+    assert node_desc(page, "g:g1")[0] == "KO-GROUP" and "is-fb" not in node_desc(page, "g:g1")[1]
+    page.evaluate("window.lawleanCliExplorer.select('c:g1.c1')")
+    page.wait_for_timeout(400)
+    assert node_desc(page, "c:g1.c1")[0] == "KO-CMD"
+    card = page.inner_text(".cx-detail")
+    assert "KO-CMD" in card and "KO-LONG" in card and "EN-LONG" not in card
+    assert node_desc(page, "o:g1.c1:a")[0] == "KO-HELP-A"
+    # a missing Korean field falls back to English and is marked
+    text, cls = node_desc(page, "o:g1.c1:b")
+    assert text == "EN-HELP-B" and "is-fb" in cls
+    page.evaluate("window.lawleanCliExplorer.select('o:g1.c1:a')")
+    assert "KO-HELP-A" in page.inner_text(".cx-detail")
+    page.evaluate("window.lawleanCliExplorer.select('o:g1.c1:b')")
+    assert page.locator(".cx-detail .cx-paras.is-fb").count() == 1
+    context.close()
+    context, page = open_fixture(browser, server, "en")
+    assert node_desc(page, "g:g1")[0] == "Group one"
+    page.evaluate("window.lawleanCliExplorer.select('c:g1.c1')")
+    assert "EN-LONG" in page.inner_text(".cx-detail") and "KO-LONG" not in page.inner_text(".cx-detail")
+    context.close()
+
+
 def _lum(h):
     h = h.lstrip("#")
     c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
@@ -391,7 +476,7 @@ def test_screenshots(browser, server, doc):
     cmd = next(c for c in doc["commands"] if any(o.get("choices") and not o.get("positional") for o in c["options"]) and len(c["options"]) > 3)
     opt = next(o for o in cmd["options"] if o.get("choices") and not o.get("positional"))
     for lang in ("en", "ko"):
-        for device, size in {"desktop": {"width": 1360, "height": 900}, "mobile": {"width": 390, "height": 844}}.items():
+        for device, size in {"desktop": {"width": 1360, "height": 900}, "wide": {"width": 1440, "height": 900}, "mobile": {"width": 390, "height": 844}}.items():
             for scheme in ("light", "dark"):
                 context, page, errors = open_explorer(browser, server, lang, viewport=size, color_scheme=scheme)
                 page.evaluate("s => document.body.setAttribute('data-md-color-scheme', s)", "slate" if scheme == "dark" else "default")

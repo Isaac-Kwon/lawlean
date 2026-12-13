@@ -136,8 +136,9 @@ def command_section(cmd: dict, lang: str) -> str:
     if cmd.get("secrets"):
         meta.append(f"{t['secrets']}: " + ", ".join(f"`{s}`" for s in cmd["secrets"]))
     lines += ["; ".join(meta), ""]
-    if cmd.get("description") and cmd["description"].strip() != cmd["summary"].strip():
-        lines += [cmd["description"].strip(), ""]
+    description = cmd.get("description_ko") if lang == "ko" and cmd.get("description_ko") else cmd.get("description")
+    if description and description.strip() != summary_of(cmd, lang).strip() and description.strip() != cmd["summary"].strip():
+        lines += [description.strip(), ""]
     if cmd.get("examples"):
         lines += [f"**{t['examples']}**", "", "```bash", *cmd["examples"], "```", ""]
     opts = cmd.get("options") or []

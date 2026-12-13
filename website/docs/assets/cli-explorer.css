@@ -54,14 +54,14 @@
 .cx-hint { margin: .5rem .2rem 0; font-size: .68rem; color: var(--cx-mute); }
 
 /* ---------- layout ---------- */
-.cx-body { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 1rem; margin-top: .8rem; align-items: start; }
-@media (max-width: 66rem) { .cx-body { grid-template-columns: minmax(0, 1fr); } }
+.cx-body { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 1rem; margin-top: .8rem; align-items: start; }
+@media (max-width: 60rem) { .cx-body { grid-template-columns: minmax(0, 1fr); } }
 .cx-treebox, .cx-detail { min-width: 0; }
 .cx-treebox { border: 1px solid var(--cx-line); border-radius: .6rem; padding: .6rem .7rem .7rem; box-shadow: var(--cx-shadow);
   background-color: var(--cx-bg);
   background-image: radial-gradient(color-mix(in srgb, var(--cx-fg) 13%, transparent) 1px, transparent 1.2px); background-size: 16px 16px; }
 .cx-detail { position: sticky; top: 3.6rem; max-height: calc(100vh - 4.6rem); overflow: auto; }
-@media (max-width: 66rem) { .cx-detail { position: static; max-height: none; } }
+@media (max-width: 60rem) { .cx-detail { position: static; max-height: none; } }
 
 /* ---------- diagram (wide) ---------- */
 .cx-scroll { height: 24rem; transition: height var(--cx-t) var(--cx-ease); overflow: auto; margin-top: .3rem; border-radius: .4rem; scrollbar-width: thin; }
@@ -163,3 +163,15 @@
   .cx *, .cx *::before, .cx *::after { transition: none !important; animation: none !important; }
   .cx-caret { opacity: .85; }
 }
+
+/* jump lists in the card: commands of a group, options of a command */
+.md-typeset .cx-jump { list-style: none; margin: 0; padding: 0; max-height: 15rem; overflow: auto; border: 1px solid var(--cx-line); border-radius: .4rem; }
+.md-typeset .cx-jump li { margin: 0; border-bottom: 1px solid var(--cx-line); }
+.md-typeset .cx-jump li:last-child { border-bottom: 0; }
+.cx-jb { display: flex; gap: .5rem; align-items: baseline; width: 100%; text-align: left; background: none; border: 0; padding: .22rem .5rem; transition: background var(--cx-t) var(--cx-ease); }
+.cx-jb:hover { background: var(--cx-soft); }
+.cx-jb.k-command .cx-jn { color: var(--k-command); } .cx-jb.k-option .cx-jn { color: var(--k-option); }
+.cx-jn { font-family: var(--md-code-font); font-size: .72rem; flex: none; font-weight: 500; }
+.cx-jr { color: var(--cx-mute); font-size: .7rem; }
+.cx-jd { color: var(--cx-mute); font-size: .68rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cx-jd.is-fb { opacity: .62; }
