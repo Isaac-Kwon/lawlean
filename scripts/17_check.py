@@ -98,6 +98,13 @@ def label(graph, uid: str) -> str:
     return law.get("title", "")
 
 
+def finding_label(graph, f: dict) -> str:
+    """Law title of a finding: from its `at` uid when that names a law of the graph, else from its group."""
+    if not graph:
+        return ""
+    return label(graph, f["at"] if defects.law_of(f["at"]) in graph.laws else f["law"])
+
+
 def write_report(a, st: dict, findings: list[dict], lean: dict | None = None) -> None:
     dest: Path = a.dest
     dest.mkdir(parents=True, exist_ok=True)
@@ -116,7 +123,7 @@ def write_report(a, st: dict, findings: list[dict], lean: dict | None = None) ->
             w = csv.writer(fh)
             w.writerow(["code", "group", "at", "info", "law_title"])
             for f in fs:
-                w.writerow([code, f["law"], f["at"], f["info"], label(st["graph"], f["at"] if f["at"].startswith("L") else f["law"])])
+                w.writerow([code, f["law"], f["at"], f["info"], finding_label(st["graph"], f)])
     n_norms = sum(len(s["norms"]) for s in st["syms"].values())
     n_sanc = sum(len(s["sanctions"]) for s in st["syms"].values())
     perr = sum(len(s["parse_errors"]) for s in st["syms"].values())
@@ -142,7 +149,7 @@ def write_report(a, st: dict, findings: list[dict], lean: dict | None = None) ->
             continue
         L += [f"## {code} — {CATALOGUE[code][3]} / {CATALOGUE[code][4]} ({len(fs):,})", ""]
         for f in fs[: a.examples]:
-            t = label(st["graph"], f["at"] if f["at"].startswith("L") else f["law"])
+            t = finding_label(st["graph"], f)
             L.append(f"- `{f['at']}` {f['info']}" + (f" — {t}" if t else ""))
         if len(fs) > a.examples:
             L.append(f"- … {len(fs) - a.examples:,} more in by_code/{code}.csv")
