@@ -6,7 +6,11 @@
 """
 from __future__ import annotations
 
+import fnmatch
+import gzip
+import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -104,8 +108,8 @@ def uid_key(uid: str):
 
 # Repository files of an export tree that are not export data (docs/contracts/export.md Â§1 lists only
 # export.json, laws/ and index/). Matched at the root of the tree only; data files are never skipped.
-REPO_DIRS = {".git", ".github", "scripts"}
-REPO_FILES = {"README.md", "CITATION.cff", ".gitattributes", ".gitignore", "AGENTS.md", "CLAUDE.md", "LICENSE"}
+REPO_DIRS = {".git", ".github", "scripts", "docs", "tests", ".pytest_cache", "__pycache__"}
+REPO_FILES = {"README.md", "CITATION.cff", ".gitattributes", ".gitignore", "AGENTS.md", "CLAUDE.md", "LICENSE", "requirements.txt"}
 
 
 def is_repo_file(rel: str) -> bool:
@@ -150,8 +154,8 @@ def check_export(root: Path, lean_root: Path | None = None) -> int:
     n = 0
     for p in sorted(x for x in root.rglob("*") if x.is_file()):
         rel = p.relative_to(root).as_posix()
-        if is_repo_file(rel):
-            continue
+        if is_repo_file(rel) or rel.startswith("analyses/"):
+            continue  # analyses/ is checked by check_analyses (docs/contracts/export.md §9)
         raw = p.read_bytes()
         n += 1
         if len(raw) > 5_000_000 or b"\r" in raw or raw.startswith(b"\xef\xbb\xbf") or not raw.endswith(b"\n"):
@@ -198,6 +202,171 @@ def check_export(root: Path, lean_root: Path | None = None) -> int:
                if not ((lean_root if lean_root and exp.get("lean") and "/lean/" in x else root) / x).is_file())
     if not bad:
         print(f"ok   export/ ({n} files)")
+    if (root / "analyses" / "manifest.json").is_file():
+        bad += check_analyses(root)
+    return bad
+
+
+ANALYSES_RULES = HERE / "analyses.rules.json"
+PRIVACY = [re.compile(rb"[A-Za-z]:[\\/]+(?:Users|Documents)"), re.compile(rb"/(?:Users|home|mnt)/[A-Za-z0-9._-]+/"),
+           re.compile(rb"\"(?:host|hostname|machine)\"\s*:"), re.compile(rb"[\"'(\s](?:out/runs|\.wt)/")]
+
+
+def check_analyses(root: Path) -> int:
+    """analyses/ (export.md §9): manifest schema, files = manifest, sizes and sha256, budgets, holds, privacy, text-free."""
+    rules = load(ANALYSES_RULES)
+    base = root / "analyses"
+    bad = 0
+
+    def fail(msg):
+        print(f"FAIL analyses/{msg}")
+        return 1
+
+    man = load(base / "manifest.json")
+    bad += check(load(HERE / "analyses.v1.json"), man, "analyses/manifest.json")
+    if man.get("exporter", {}).get("dirty") is not False:
+        bad += fail("manifest.json: exporter.dirty must be false")
+    holds = rules["holds"]
+    if man.get("holds") != [{"family": h["family"], "files": h["files"], "reason": h["reason"]} for h in holds] + \
+            [{"family": h["family"], "columns": h["columns"], "reason": h["reason"]} for h in rules["held_columns"]]:
+        bad += fail("manifest.json: holds differ from schemas/analyses.rules.json")
+    held_stage = {h["stage"]: h["family"] for h in holds if h.get("stage")}
+    for r in man.get("inputs", []):
+        if r["stage"] in held_stage:
+            bad += fail(f"manifest.json: input {r['run_id']} belongs to held family {held_stage[r['stage']]}")
+    listed_sup = {r["run_id"] for r in man.get("superseded_inputs", {}).get("runs", [])}
+    for r in man.get("inputs", []):
+        if r.get("graph_superseded_by") and r["run_id"] not in listed_sup:
+            bad += fail(f"manifest.json: input {r['run_id']} reads a superseded graph run but is not in superseded_inputs")
+    for fam in man.get("families", {}):
+        if any(h["family"] == fam and h["files"] == ["*"] for h in holds):
+            bad += fail(f"manifest.json: held family {fam} is exported")
+    for fam, f in man.get("families", {}).items():
+        pr = f.get("precision", {})
+        if pr.get("lane") is None and pr.get("independent") is None and not pr.get("note"):
+            bad += fail(f"manifest.json: family {fam} has no precision block or reason")
+        if f.get("kind") == "review_candidates" and "review candidate" not in f.get("label", ""):
+            bad += fail(f"manifest.json: family {fam} label must say review candidates")
+        for g, lab in f.get("group_labels", {}).items():
+            if not lab.startswith("informational"):
+                bad += fail(f"manifest.json: family {fam} group {g} label must be informational")
+        if pr.get("independent") and pr["independent"].get("judged_by") != "independent":
+            bad += fail(f"manifest.json: family {fam} independent block must say judged_by independent")
+        # judge details of a held output are never published: no file name, items, selection or seed of it
+        ind = pr.get("independent") or {}
+        hold_globs = [g for h in holds if h["family"] == fam for g in h["files"]]
+        if hold_globs:
+            def names_held(text):
+                return [t for t in re.findall(r"[\w.\-]+\.tsv", text) if any(fnmatch.fnmatch(t, g) for g in hold_globs)]
+            judged_text = " ".join(str(ind.get(k, "")) for k in ("judged_file", "selection"))
+            if ind and names_held(judged_text) and not ind.get("held_outputs"):
+                bad += fail(f"manifest.json: family {fam} independent block describes a held output")
+            if ind.get("held_outputs") and any(k in ind for k in ("items", "judged_file", "selection", "seed")):
+                bad += fail(f"manifest.json: family {fam} judge block of held outputs must be totals only")
+            shown = json.dumps(f, ensure_ascii=False)
+            cj = base / "pa" / fam / "counts.json"
+            if cj.is_file():
+                shown += cj.read_text(encoding="utf-8")
+            if names_held(shown):
+                bad += fail(f"{fam}: a held file name appears in the manifest or counts.json")
+            if '"items"' in json.dumps(pr.get("independent") or {}) and ind.get("held_outputs"):
+                bad += fail(f"manifest.json: family {fam} has item-level judge rows of held outputs")
+    listed = {f["path"]: f for f in man.get("files", [])}
+    on_disk = {p.relative_to(base).as_posix(): p for p in base.rglob("*") if p.is_file() and p.name != "manifest.json"}
+    for rel in sorted(set(on_disk) - set(listed)):
+        bad += fail(f"{rel}: on disk but not in the manifest")
+    for rel in sorted(set(listed) - set(on_disk)):
+        bad += fail(f"{rel}: in the manifest but missing")
+    cols_bad = set(rules["forbidden_columns"]) | {c for h in rules["held_columns"] for c in h["columns"]}
+    key_res = [(c, re.compile(rb'"' + re.escape(c.encode()) + rb'"\s*:')) for c in sorted(cols_bad)]
+    b = rules["budgets"]
+    fam_gz: dict[str, int] = {}
+    fam_raw: dict[str, int] = {}
+    total_raw = 0
+    total_gz = 0
+    for rel, p in sorted(on_disk.items()):
+        raw = p.read_bytes()
+        parts = rel.split("/")
+        name = parts[-1]
+        for g in rules["forbidden_name_globs"]:
+            if fnmatch.fnmatch(name, g):
+                bad += fail(f"{rel}: forbidden name ({rules['forbidden_name_reason']})")
+        if parts[0] == "pa" and len(parts) == 3:
+            for h in holds:
+                if h["family"] == parts[1] and any(fnmatch.fnmatch(name, g) for g in h["files"]):
+                    bad += fail(f"{rel}: held ({h['reason'][:80]})")
+        if b"\r" in raw or raw.startswith(b"\xef\xbb\xbf") or not raw.endswith(b"\n"):
+            bad += fail(f"{rel}: line ending, BOM or final newline rule")
+        limit = b["raw_exceptions"].get(rel, b["per_file_raw_bytes"])
+        if len(raw) > limit:
+            bad += fail(f"{rel}: {len(raw)} bytes over the {limit} byte file budget")
+        gzn = len(gzip.compress(raw, 9, mtime=0))
+        if gzn > b["gz_exceptions"].get(rel, b["per_file_gz_bytes"]):
+            bad += fail(f"{rel}: {gzn} gzip bytes over the file budget")
+        total_gz += gzn
+        fam = listed.get(rel, {}).get("family", "?")
+        fam_gz[fam] = fam_gz.get(fam, 0) + gzn
+        fam_raw[fam] = fam_raw.get(fam, 0) + len(raw)
+        total_raw += len(raw)
+        m = listed.get(rel)
+        if m and (m["bytes"] != len(raw) or m["sha256"] != hashlib.sha256(raw).hexdigest() or m["gz_bytes"] != gzn):
+            bad += fail(f"{rel}: size or sha256 differs from the manifest")
+        for pat in PRIVACY:
+            if pat.search(raw):
+                bad += fail(f"{rel}: host name, absolute path or run path")
+                break
+        if name.endswith(".tsv"):
+            header = raw.split(b"\n", 1)[0].decode("utf-8").split("\t")
+            for c in header:
+                if c in cols_bad:
+                    bad += fail(f"{rel}: column {c} is not published")
+            lines = raw.decode("utf-8").split("\n")[:-1]
+            if len({ln.count("\t") for ln in lines}) != 1:
+                bad += fail(f"{rel}: ragged TSV")
+            if "title" in header and "article" in header and len(lines) > 1:
+                row = lines[1].split("\t")
+                if ".A" in row[header.index("article")] and row[header.index("title")]:
+                    bad += fail(f"{rel}: article headings are not published")
+        else:
+            for c, rx in key_res:
+                if rx.search(raw):
+                    bad += fail(f"{rel}: key {c} is not published")
+        if rel.endswith(".json"):
+            doc = json.loads(raw)
+            if raw.decode("utf-8") != json.dumps(doc, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n":
+                bad += fail(f"{rel}: not canonical JSON")
+        elif rel.endswith(".jsonl"):
+            for i, ln in enumerate(raw.decode("utf-8").split("\n")[:-1], 1):
+                if ln != json.dumps(json.loads(ln), ensure_ascii=False, sort_keys=True, separators=(",", ":")):
+                    bad += fail(f"{rel}:{i}: not canonical")
+                    break
+        if parts[:2] == ["pa", "abbrev"] and name.startswith("items"):
+            hdr, *rows = [ln.split("\t") for ln in raw.decode("utf-8").split("\n")[:-1]]
+            if "label" not in hdr or any(r[hdr.index("kind")] == "before_definition_article"
+                                         and r[hdr.index("label")] != "informational" for r in rows):
+                bad += fail(f"{rel}: before_definition_article rows must carry the label informational")
+        if name == "rule_counts.tsv" and parts[:2] == ["pa", "style"]:
+            hdr, *rows = [ln.split("\t") for ln in raw.decode("utf-8").split("\n")[:-1]]
+            for r in rows:
+                basis = r[hdr.index("basis")]
+                if "practice" in basis and basis != "practice (unverified)":
+                    bad += fail(f"{rel}: {r[0]} must be labelled practice (unverified)")
+    for fam, n in fam_gz.items():
+        cap = b["family_gz_bytes"].get(fam)
+        if cap is not None and n > cap:
+            bad += fail(f"family {fam}: {n} gzip bytes over its budget {cap}")
+    for fam, n in fam_raw.items():
+        cap = b["family_raw_bytes"].get(fam)
+        if cap is not None and n > cap:
+            bad += fail(f"family {fam}: {n} raw bytes in git over its budget {cap}")
+    if total_raw > b["total_raw_bytes"]:
+        bad += fail(f"total {total_raw} raw bytes in git over the budget {b['total_raw_bytes']}")
+    if total_gz > b["total_gz_bytes"]:
+        bad += fail(f"total {total_gz} gzip bytes over the budget {b['total_gz_bytes']}")
+    if not bad:
+        print("     raw by family: " + ", ".join(f"{k} {v}" for k, v in sorted(fam_raw.items())))
+        print(f"ok   analyses/ ({len(on_disk)} files, {total_raw} raw bytes of {b['total_raw_bytes']}, "
+              f"{total_gz} gzip bytes of {b['total_gz_bytes']})")
     return bad
 
 

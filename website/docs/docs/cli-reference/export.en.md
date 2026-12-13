@@ -4,11 +4,36 @@ Publish data: export trees, release bundles, the query catalog.
 
 | Commands | Summary |
 |---|---|
+| [`analyses`](#export-analyses) | Export the law map, the parsing-only analyses and the reader analyses to the data tree (analyses/) |
 | [`data`](#export-data) | Export runs to a lawlean-data tree |
 | [`index`](#export-index) | Build the query catalog (statistics, text search) from the adopted runs |
 | [`precedent`](#export-precedent) | Write the viewer's precedent data |
 | [`release`](#export-release) | Build the analysis dataset release (Parquet and CSV tables) |
 | [`split`](#export-split) | Split one export tree into a data tree and a Lean tree |
+
+### `export analyses` { #export-analyses }
+
+Export the law map, the parsing-only analyses and the reader analyses to the data tree (analyses/)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+Environment: `LAWLEAN_LAWS`
+
+**Examples**
+
+```bash
+lawlean-cli export analyses --to <TO>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--to` | `path` |  | yes | free path | lawlean-data checkout |
+| `--run` (repeatable) | `string` |  |  | from `runs`; accepts `@file` | use this run of a stage |
+| `--out-root` | `path` |  |  | free path | where runs are looked up |
+| `--workers` | `integer` | `0` |  | free number | processes for the reader files (default: all cores) |
+| `--allow-dirty` | `boolean` | `false` |  | switch | export from uncommitted code (the manifest says so) |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `export data` { #export-data }
 

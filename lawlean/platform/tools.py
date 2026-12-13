@@ -136,6 +136,8 @@ TOOLS: list[Tool] = [
     T("export", "data", "call:lawlean.export.cli:parser", "Export runs to a lawlean-data tree", run_as="lawlean.export"),
     T("export", "release", "module:lawlean.export.release", "Build the analysis dataset release (Parquet and CSV tables)",
       run_as="lawlean.export.release"),
+    T("export", "analyses", "scripts/export_analyses.py",
+      "Export the law map, the parsing-only analyses and the reader analyses to the data tree (analyses/)"),
     T("export", "split", "scripts/split_export.py", "Split one export tree into a data tree and a Lean tree"),
     T("export", "precedent", "manual:precedent_export", "Write the viewer's precedent data", run_as="lawlean.precedent.export"),
     # --- ml (lawlean-ml, optional)

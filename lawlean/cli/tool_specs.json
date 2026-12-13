@@ -3758,6 +3758,103 @@
   ],
   "subcommands": {}
  },
+ "scripts/export_analyses.py": {
+  "description": "Export the law map (MP2), the parsing-only analyses (PD1) and the reader analyses (RD1) to `analyses/`.",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "to",
+    "flags": [
+     "--to"
+    ],
+    "help": "lawlean-data checkout",
+    "metavar": null,
+    "multiple": false,
+    "name": "to",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "run",
+    "flags": [
+     "--run"
+    ],
+    "help": "use this run of a stage",
+    "metavar": "STAGE=RUN_ID",
+    "multiple": true,
+    "name": "run",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "out_root",
+    "flags": [
+     "--out-root"
+    ],
+    "help": "where runs are looked up",
+    "metavar": null,
+    "multiple": false,
+    "name": "out_root",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": 0,
+    "dest": "workers",
+    "flags": [
+     "--workers"
+    ],
+    "help": "processes for the reader files (default: all cores)",
+    "metavar": null,
+    "multiple": false,
+    "name": "workers",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "allow_dirty",
+    "flags": [
+     "--allow-dirty"
+    ],
+    "help": "export from uncommitted code (the manifest says so)",
+    "metavar": null,
+    "multiple": false,
+    "name": "allow_dirty",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "plain",
+    "flags": [
+     "--plain",
+     "--no-tui"
+    ],
+    "help": "status lines instead of the screen",
+    "metavar": null,
+    "multiple": false,
+    "name": "no_tui",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
  "scripts/extract_rules.py": {
   "description": "Extract by rule what needs no model: sanction records, admin-rule delegation edges, 준용 records, fixed",
   "options": [

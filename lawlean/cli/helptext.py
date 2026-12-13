@@ -613,6 +613,16 @@ KO: dict[str, str] = {
         "고정 말뭉치의 laws.jsonl",
     "status lines instead of the progress screen":
         "진행 화면 대신 상태 줄로 출력합니다",
+    "lawlean-data checkout":
+        "lawlean-data 체크아웃",
+    "use this run of a stage":
+        "단계의 실행을 직접 지정합니다. 형식은 `STAGE=RUN_ID`입니다",
+    "where runs are looked up":
+        "실행 id를 찾는 디렉터리",
+    "processes for the reader files (default: all cores)":
+        "독자용 파일을 처리하는 프로세스 수 (기본값은 모든 코어)",
+    "export from uncommitted code (the manifest says so)":
+        "커밋하지 않은 코드로도 내보냅니다 (매니페스트에 기록됩니다)",
     "status lines instead of the screen":
         "화면 대신 상태 줄로 출력합니다",
     "sample from this plan.tsv instead of building one":
@@ -1017,6 +1027,7 @@ SUMMARY_KO: dict[str, str] = {
     "export.index": "채택된 실행으로 질의 카탈로그(통계, 본문 검색) 만들기",
     "export.precedent": "뷰어용 판례 데이터 쓰기",
     "export.release": "분석 데이터셋 릴리스(Parquet, CSV 표) 만들기",
+    "export.analyses": "지도, 구문 분석 분석 결과, 독자용 분석 결과를 데이터 트리(analyses/)로 내보내기",
     "export.split": "내보내기 트리 하나를 데이터 트리와 Lean 트리로 나누기",
     "ml.baselines": "lawlean에 저장된 정답 기준선 채점",
     "ml.build": "복구한 실행으로 학습 데이터셋 쓰기",

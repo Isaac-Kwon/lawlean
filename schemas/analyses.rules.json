@@ -1,0 +1,74 @@
+{
+ "schema": "lawlean.analyses-rules/v1",
+ "note": "Single source for the exporter (lawlean/export/analyses.py) and check_export (schemas/validate.py). A hold is lifted only by editing this file with a reason in the commit.",
+ "budgets": {
+  "total_gz_bytes": 400000000,
+  "total_raw_bytes": 250000000,
+  "per_file_raw_bytes": 5000000,
+  "per_file_gz_bytes": 1500000,
+  "raw_exceptions": {
+   "map/lawmap.light.json": 8000000,
+   "map/lawmap.samples.json": 8000000
+  },
+  "gz_exceptions": {
+   "map/lawmap.light.json": 3000000,
+   "map/lawmap.samples.json": 3000000
+  },
+  "family_raw_bytes": {
+   "map": 15000000,
+   "pa": 65000000,
+   "re_bundles": 105000000,
+   "re_impact": 70000000,
+   "re_obligations": 20000000
+  },
+  "family_gz_bytes": {
+   "map": 8000000,
+   "pa": 60000000,
+   "re_bundles": 150000000,
+   "re_impact": 150000000,
+   "re_obligations": 30000000
+  }
+ },
+ "holds": [
+  {
+   "family": "penalty",
+   "files": [
+    "*.provisional.tsv",
+    "ratio*",
+    "scatter*"
+   ],
+   "reason": "PA5 penalty-ratio outputs (outliers, ratio_outside, scatter, types and samples, all named *.provisional.tsv) are not published until the owner confirms the ratio; the maxima per law and the fine caps are exported"
+  }
+ ],
+ "held_columns": [
+  {
+   "family": "bodies",
+   "columns": [
+    "creator_newer",
+    "refs_out_creator_newer",
+    "stale"
+   ],
+   "reason": "the stale/creator_newer flag was a weak signal (independent judge round 1: 1 of 20 correct) and is not part of the registry run any more; a column or key of that name is never published"
+  }
+ ],
+ "forbidden_name_globs": [
+  "*.provisional.*",
+  "*ratio*",
+  "*scatter*"
+ ],
+ "forbidden_name_reason": "PA5 penalty-ratio outputs are not published until the owner confirms the ratio",
+ "forbidden_columns": [
+  "sentence",
+  "snippet",
+  "text",
+  "raw_text",
+  "majority_form",
+  "raw_majority",
+  "definition",
+  "article_title",
+  "heading",
+  "ratio",
+  "penalty_ratio"
+ ],
+ "forbidden_columns_reason": "statute text is not exported; readers take it from the pinned corpus (export.md)"
+}
