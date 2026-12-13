@@ -28,22 +28,23 @@ test("the delegation flow draws statute, decree and ministerial rule with counts
   const svg = page.getByTestId("sankey");
   await expect(svg).toBeVisible();
   await expect(svg.locator('.band[data-from="statute"][data-to="decree"]')).toHaveCount(1);
-  await expect(svg.locator('.band[data-from="statute"][data-to="rule"]')).toHaveCount(1);
-  await expect(svg).toContainText("Administrative rules and ordinances are not in the exported delegation counts yet.");
-  const all = Number(await svg.locator('rect[data-level="statute"]').getAttribute("data-value"));
+  await expect(svg).toHaveAttribute("data-source", "levels");
+  await expect(svg.locator('.band[data-to="admrule"]')).toHaveCount(1);
+  await expect(svg.locator('.band[data-to="ordinance"]')).toHaveCount(1);
+  await expect(svg.locator('rect[data-level="statute"]')).toHaveAttribute("data-value", "3");
   await page.getByTestId("flow-domain").selectOption("land_transport");
-  await expect(svg.locator('.band[data-to="rule"]')).toHaveCount(1);
-  const land = Number(await svg.locator('rect[data-level="statute"]').getAttribute("data-value"));
-  expect(land).toBeLessThan(all);
+  await expect(page.getByTestId("flow-empty")).toBeVisible();
+  await page.getByTestId("flow-domain").selectOption("science_ict");
+  await expect(svg.locator('.band')).toHaveCount(3);
   await page.getByTestId("flow-domain").selectOption("");
-  await page.getByText("Counts per domain").click();
+  await page.getByText("Delegations by target level, per domain").click();
   await expect(page.getByTestId("domain-table").locator("tbody tr")).toHaveCount(4);
   await expect(page.getByTestId("flow-table")).toContainText("Statute");
 });
 
 test("the body registry lists bodies with the precision note and draws the laws that name one", async ({ page }) => {
   await page.goto("./#/structure/bodies");
-  await expect(page.getByTestId("bodies-note")).toContainText("17 of 30");
+  await expect(page.getByTestId("bodies-note")).toContainText("18 of 20 correct");
   const rows = page.getByTestId("bodies-table").locator("tbody tr");
   await expect(rows).toHaveCount(2);                        // the generic name is hidden by default
   await page.getByLabel("Include generic names").check();

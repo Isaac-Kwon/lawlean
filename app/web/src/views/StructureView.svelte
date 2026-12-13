@@ -3,7 +3,7 @@
   import type { LawMap, MapKind } from "@lawlean/data/lawmap";
   import type { Source } from "@lawlean/data/source";
   import {
-    bodyRefs, bodyStar, delegationFlows, LEVELS, matrixBin, matrixPairs, ministryMatrix, parseBodies, sankey, shortMinistry, topCells,
+    bodyRefs, bodyStar, delegationFlows, flowsFromLawTable, LEVELS, matrixBin, matrixPairs, ministryMatrix, parseBodies, sankey, shortMinistry, topCells,
     type BodyRow, type Level,
   } from "@lawlean/data/structure";
   import Async from "../lib/Async.svelte";
@@ -16,12 +16,20 @@
   interface Inputs {
     map: LawMap | null;
     bodies: BodyRow[] | null;
+    levels: string | null;
+    precision: string;
     titles: Map<string, string>;
   }
   async function load(src: Source): Promise<Inputs> {
-    const [map, bt, et] = await Promise.all([loadLawMap(src), src.analysisText("pa/bodies/bodies.tsv"), src.analysisText("pa/bodies/body_edges.tsv")]);
+    const [map, bt, et, levels, manifest] = await Promise.all([loadLawMap(src), src.analysisText("pa/bodies/bodies.tsv"), src.analysisText("pa/bodies/body_edges.tsv"), src.analysisText("map/delegation_levels.by_law.tsv"), src.analysisText("manifest.json")]);
+    let precision = "";
+    try {
+      precision = JSON.parse(manifest ?? "{}").families?.bodies?.precision_label?.text ?? "";
+    } catch {
+      // no label
+    }
     const all = await src.listLaws();
-    return { map, bodies: bt && et ? parseBodies(bt, et) : null, titles: new Map(all.items.map((l) => [l.law_uid, l.title])) };
+    return { map, levels, precision, bodies: bt && et ? parseBodies(bt, et) : null, titles: new Map(all.items.map((l) => [l.law_uid, l.title])) };
   }
   const data = $derived(load(source));
 
@@ -34,7 +42,7 @@
 
   // ---- flow
   let domain = $state<string>("");
-  const LEVEL_NAME: Record<Level, string> = { statute: "Statute (법률)", decree: "Decree (대통령령)", rule: "Ministerial rule (부령)" };
+  const LEVEL_NAME: Record<Level, string> = { statute: "Statute (법률)", decree: "Decree (대통령령)", rule: "Ministerial rule (부령)", admrule: "Administrative rule (행정규칙)", ordinance: "Ordinance (조례)" };
 
   // ---- bodies
   let query = $state("");
@@ -148,14 +156,15 @@
           <p class="state">{t("This data set has no law map, so there is no delegation flow to draw.")}</p>
         {:else}
           {@const map = inputs.map}
-          {@const flows = delegationFlows(map, domain || null)}
+          {@const lv0 = inputs.levels ? flowsFromLawTable(map, inputs.levels, domain || null) : null}
+          {@const flows = lv0 ? lv0.flows : delegationFlows(map, domain || null)}
           {@const drawn = flows.filter((f) => f.from !== f.to)}
           {@const lv = LEVELS.filter((l) => drawn.some((f) => f.from === l || f.to === l))}
           {@const H = 260}
           {@const sk = sankey(lv.map((l) => ({ id: l, column: LEVELS.indexOf(l) })), drawn.map((f) => ({ from: f.from, to: f.to, value: f.value })), H)}
-          {@const W = 720}
-          {@const colX = (c: number) => 20 + c * ((W - 30 - 290) / 2)}
-          <p class="muted small">{t("Delegations from a statute to its decree and ministerial rule, counted in delegation clauses between laws.")}</p>
+          {@const W = 900}
+          {@const colX = (c: number) => 20 + c * 170}
+          <p class="muted small">{t("Delegations from statute to decree, ministerial rule, administrative rule and ordinance. Each unit is a delegation clause.")}</p>
           <p class="toolbar">
             <label>{t("Domain")}
               <select bind:value={domain} data-testid="flow-domain">
@@ -167,7 +176,7 @@
           {#if !drawn.length}
             <p class="state" data-testid="flow-empty">{t("No delegation between levels in this selection.")}</p>
           {:else}
-            <svg data-testid="sankey" data-links={sk.links.length} viewBox={`0 0 ${W} ${H + 50}`} class="sankey" role="img" aria-label={t("Delegation flow")}>
+            <svg data-testid="sankey" data-links={sk.links.length} viewBox={`0 0 ${W} ${H + 50}`} class="sankey" data-source={lv0 ? "levels" : "edges"} role="img" aria-label={t("Delegation flow")}>
               {#each sk.links as l (l.from + l.to)}
                 {@const x0 = colX(LEVELS.indexOf(l.from as Level)) + 14}
                 {@const x1 = colX(LEVELS.indexOf(l.to as Level))}
@@ -178,9 +187,9 @@
               {/each}
               {#each sk.nodes as nd (nd.id)}
                 <rect class="nd" data-level={nd.id} data-value={nd.value} x={colX(nd.column)} y={nd.y} width="14" height={Math.max(nd.h, 2)} />
-                <text class="lbl" x={colX(nd.column) + 20} y={nd.y + Math.max(nd.h, 2) / 2 + 4}>{t(LEVEL_NAME[nd.id as Level])} · {nd.value}</text>
+                <text class="lbl" x={colX(nd.column)} y={Math.max(nd.y - 6, 12)}>{t(LEVEL_NAME[nd.id as Level])} · {nd.value}</text>
               {/each}
-              <text class="lbl muted" x="20" y={H + 36}>{t("Administrative rules and ordinances are not in the exported delegation counts yet.")}</text>
+              {#if !lv0}<text class="lbl muted" x="20" y={H + 36}>{t("Administrative rules and ordinances are not in the exported delegation counts yet.")}</text>{/if}
             </svg>
           {/if}
           <table data-testid="flow-table">
@@ -192,14 +201,13 @@
             </tbody>
           </table>
           <details>
-            <summary>{t("Counts per domain")}</summary>
+            <summary>{t("Delegations by target level, per domain")}</summary>
             <table data-testid="domain-table">
-              <thead><tr><th>{t("Domain")}</th><th>{t("Statute")} → {t("Decree")}</th><th>{t("Statute")} → {t("Rule")}</th><th>{t("Decree")} → {t("Rule")}</th></tr></thead>
+              <thead><tr><th>{t("Domain")}</th>{#each LEVELS as l (l)}<th class="num">{t(LEVEL_NAME[l])}</th>{/each}</tr></thead>
               <tbody>
                 {#each map.domains as d (d.id)}
-                  {@const fl = delegationFlows(map, d.id)}
-                  {@const of = (a: Level, b: Level) => fl.find((f) => f.from === a && f.to === b)?.value ?? 0}
-                  <tr data-domain={d.id}><td>{d.ko}</td><td>{of("statute", "decree")}</td><td>{of("statute", "rule")}</td><td>{of("decree", "rule")}</td></tr>
+                  {@const fl = inputs.levels ? flowsFromLawTable(map, inputs.levels, d.id).flows : delegationFlows(map, d.id)}
+                  <tr data-domain={d.id}><td>{d.ko}</td>{#each LEVELS as l (l)}<td class="num">{fl.filter((f) => f.to === l).reduce((a, f) => a + f.value, 0)}</td>{/each}</tr>
                 {/each}
               </tbody>
             </table>
@@ -213,7 +221,9 @@
           {@const rows = bodyRows(inputs.bodies)}
           {@const pick = inputs.bodies.find((b) => b.id === chosen) ?? rows[0] ?? null}
           <p class="note" data-testid="bodies-note">
-            {t("Registry of bodies named by 설치 and 둔다 patterns. The lane's own sample judged 17 of 30 rows correct; generic names such as 위원회 are the main miss. Rows are review candidates, not facts.")}
+            {t("Registry of bodies named by 설치 and 둔다 patterns.")}
+            {inputs.precision || t("No precision result is given for this registry.")}
+            {t("Generic names such as 위원회 are the main miss. Rows are review candidates, not facts.")}
           </p>
           <p class="toolbar">
             <label>{t("Search")} <input type="search" bind:value={query} data-testid="bodies-query" /></label>

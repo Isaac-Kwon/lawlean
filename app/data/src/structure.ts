@@ -92,8 +92,8 @@ export function matrixPairs(map: LawMap, m: Matrix, i: number, j: number, kinds:
 
 // ---- delegation flow --------------------------------------------------------------------------------------------
 
-export type Level = "statute" | "decree" | "rule";
-export const LEVELS: Level[] = ["statute", "decree", "rule"];
+export type Level = "statute" | "decree" | "rule" | "admrule" | "ordinance";
+export const LEVELS: Level[] = ["statute", "decree", "rule", "admrule", "ordinance"];
 
 /** A subordinate law is a decree (대통령령, 총리령, 각령) or a ministerial rule (…부령, …원령); the rest stand on their own. */
 export function levelOf(kind: string): Level {
@@ -126,6 +126,33 @@ export function delegationFlows(map: LawMap, domain: string | null): Flow[] {
     acc.set(from + to, f);
   }
   return [...acc.values()].sort((a, b) => LEVELS.indexOf(a.from) - LEVELS.indexOf(b.from) || LEVELS.indexOf(a.to) - LEVELS.indexOf(b.to));
+}
+
+/** Target level of a column of `map/delegation_levels.by_law.tsv`; court, assembly and commission rules and unresolved targets stay out of the chain. */
+const TARGET_COLUMN: Record<string, Level> = { law: "statute", decree: "decree", ministry_decree: "rule", admrule: "admrule", ordinance: "ordinance" };
+
+/** Delegations by level of the delegating law and of the target, from the per-law table (delegation rows of the impact files);
+ *  the level of the delegating law comes from its node. Null domain = all. `rest` counts the rows left out of the chain. */
+export function flowsFromLawTable(map: LawMap, text: string, domain: string | null): { flows: Flow[]; rest: number } {
+  const acc = new Map<string, Flow>();
+  let rest = 0;
+  for (const r of parseTsv(text, "delegation_levels.by_law.tsv")) {
+    const n = map.byUid.get(r.law_uid!);
+    if (!n || (domain && n.domain !== domain)) continue;
+    const from = levelOf(n.kind);
+    for (const [col, v] of Object.entries(r)) {
+      if (col === "law_uid" || col === "total") continue;
+      const value = Number(v) || 0;
+      const to = TARGET_COLUMN[col];
+      if (!value) continue;
+      if (!to) { rest += value; continue; }
+      const f = acc.get(from + to) ?? { from, to, value: 0, pairs: 0 };
+      f.value += value;
+      f.pairs++;
+      acc.set(from + to, f);
+    }
+  }
+  return { flows: [...acc.values()].sort((a, b) => LEVELS.indexOf(a.from) - LEVELS.indexOf(b.from) || LEVELS.indexOf(a.to) - LEVELS.indexOf(b.to)), rest };
 }
 
 export interface SankeyNode {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
 import { parseLawMap, type LawMap } from "../src/lawmap";
-import { bodyRefs, bodyStar, delegationFlows, levelOf, matrixBin, matrixPairs, ministryMatrix, parseBodies, sankey } from "../src/structure";
+import { bodyRefs, bodyStar, delegationFlows, flowsFromLawTable, levelOf, matrixBin, matrixPairs, ministryMatrix, parseBodies, sankey } from "../src/structure";
 import { fixtureSource } from "./helpers";
 
 async function load(): Promise<LawMap> {
@@ -82,5 +82,20 @@ describe("body registry", () => {
     expect(nodes.find((n) => n.role === "creator")!.y).toBeLessThan(0);
     expect(nodes.filter((n) => n.role === "referrer").map((n) => n.id)).toEqual(["L900012", "L900014"]);
     expect(nodes.some((n) => n.role === "more")).toBe(true);
+  });
+});
+
+describe("delegation levels from the per-law table", () => {
+  it("counts delegations by the level of the delegating law and of the target, with administrative rules and ordinances", async () => {
+    const src = fixtureSource();
+    const map = await load();
+    const text = await src.analysisText("map/delegation_levels.by_law.tsv");
+    expect(text).not.toBeNull();
+    const { flows, rest } = flowsFromLawTable(map, text!, null);
+    expect(flows.find((f) => f.from === "statute" && f.to === "decree")!.value).toBe(1);
+    expect(flows.find((f) => f.to === "admrule")!.value).toBe(1);
+    expect(flows.find((f) => f.to === "ordinance")!.value).toBe(1);
+    expect(rest).toBe(0);
+    expect(flowsFromLawTable(map, text!, "justice").flows).toEqual([]);
   });
 });
