@@ -47,6 +47,19 @@ daemon; it reads the published lawlean-data only.
 - A client may send `Lawlean-Api-Version`; a different major version gives `409 api_version_mismatch`.
 - Within v1, changes are additive. Clients ignore unknown fields and unknown event types.
 
+### 3a. Command schema and choices (the run forms of the GUI)
+
+- `GET /v1/cli/schema` serves the `lawlean.cli-schema/v1` document of `lawlean-cli schema --json` (commands, options,
+  providers, environment variables). The GUI builds its run forms from it, as the TUI does.
+- `GET /v1/cli/choices` serves what `lawlean-cli choices` prints: `?provider=runs&artifact=laws` for a provider with its
+  arguments as further query parameters, or `?group=…&command=…&option=…` for the option a command takes. Also
+  `filter` (substring of value or label) and `limit` (1..1000, default 200); `total` counts the matches before the limit.
+  Providers cover models, compute profiles, directories, batches, law.go.kr targets, presets, runs and laws.
+- Both are read-only `GET`s on the same loopback listener and under the same Host and Origin rules as every other path.
+  They return names and workspace-relative paths read from local state, never call a paid or outside API, and never
+  carry a secret: a secret environment variable is described in the schema (`secret: true`, no default), its value is
+  never read.
+
 ## 4. Jobs and runs
 
 - A job executes one stage and owns one run ([run.md](run.md)); `job_id` is the daemon's key, `run_id` the
