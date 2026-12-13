@@ -108,7 +108,7 @@ PRECISION_DROP = {"bodies": {"stale"}, "penalty": {"ratio_outside", "outlier"}}
 BUNDLE_DROP = {"article", "law_kind", "parts", "n_lower_articles", "n_used", "n_admrule", "n_ordinance", "n_mentions",
                "match", "phrase", "text", "sentence", "scope", "raw", "definition", "defined_at", "title", "law_title", "dst_title",
                "label", "lineage", "bytes", "actor_phrase", "effective_clause", "surface"}
-OBLIGATION_DROP = {"text", "label", "lineage", "actor_phrase", "surface"}
+OBLIGATION_DROP = {"text", "label", "lineage", "actor_phrase", "surface", "article", "where"}
 
 
 class Log:
@@ -338,6 +338,30 @@ def lean(obj):
     return obj
 
 
+WHY_CODES = {"scope guessed by rule": "s1", "term filled in from a delegation (delegation_fill)": "d1",
+             "no actor of the table in the unit or its parents": "a1", "relative clause, not a table actor": "a2",
+             "inherited from the parent unit": "a3", "no target article found by the rule": "m1",
+             "a range 제N조부터 제M조까지 gave only its end points": "m2",
+             "several 준용 clauses in one sentence; the rule may have kept only some targets": "m3"}
+
+
+def shrink(obj, uid: str, law: str):
+    """Ids inside a record are written relative to it: the record's own uid becomes "~", the law's uid "^"
+    (`~.P1` = <uid>.P1, `^.A3` = <law>.A3); known `why` texts become codes (manifest codes.why); `defined_law`
+    (the law part of `defined_in`) is dropped."""
+    if isinstance(obj, dict):
+        return {k: (WHY_CODES.get(v, v) if k == "why" and isinstance(v, str)
+                    else v if k in ("u", "uid", "law") else shrink(v, uid, law))
+                for k, v in obj.items() if k != "defined_law"}
+    if isinstance(obj, list):
+        return [shrink(v, uid, law) for v in obj]
+    if isinstance(obj, str) and obj[:1] == "L":
+        for pre, mark in ((uid, "~"), (law, "^")):
+            if obj == pre or obj.startswith(pre + "."):
+                return mark + obj[len(pre):]
+    return obj
+
+
 def pack_shards(root: Path, kind: str, per_law: dict[str, list[str]], family: str) -> list[dict]:
     """Packs the lines of consecutive laws into shards of about SHARD_CAP bytes: re/<kind>/<nnn>.jsonl, and
     re/<kind>/index.tsv (law_uid, file; a law over the file limit has several rows). Returns manifest entries."""
@@ -393,7 +417,7 @@ def _bundle_law(args):
         for e in r.get("delegation", {}).get("lower_articles", []):
             if e.get("cites") == r["uid"]:
                 del e["cites"]
-        lines.append(json_line(lean(r)))
+        lines.append(json_line(lean(shrink(r, r["uid"], law))))
         kept += 1
     return law, sha, lines, len(recs), kept
 
@@ -416,13 +440,14 @@ def _impact_article(r: dict) -> dict | None:
                    x.get("what"), x.get("link"), x.get("target_kind"), x.get("uncertain"), x.get("issuer")]
                   for x in r.get("lower", [])],
            "b": r.get("bodies")}
-    out = lean(out)
+    out = lean(shrink(out, r["uid"], r["uid"].split(".")[0]))
     return out if (out.get("a") or out.get("lw") or out.get("b")) else None
 
 
 def _impact_unit(r: dict) -> dict | None:
     d1 = [e for e in r["entries"] if e.get("depth", 1) == 1]
-    out = lean({"u": r["uid"], "e": [[e["src"], e["kind"], e["via"]] for e in d1], "t": r.get("entries_truncated")})
+    out = lean(shrink({"u": r["uid"], "e": [[e["src"], e["kind"], e["via"]] for e in d1],
+                       "t": r.get("entries_truncated")}, r["uid"], r["uid"].split(".")[0]))
     return out if out.get("e") else None
 
 
@@ -444,7 +469,8 @@ def export_re_impact(root: Path, run: Path, log: Log):
 
 def _obligation_law(src):
     raw = Path(src).read_bytes()
-    d = lean(drop_keys(json.loads(raw), OBLIGATION_DROP))
+    d = json.loads(raw)
+    d = lean(shrink(drop_keys(d, OBLIGATION_DROP), d["law"], d["law"]))
     return d["law"], hashlib.sha256(raw).hexdigest(), json_line(d)
 
 
@@ -554,6 +580,7 @@ def export_analyses(dest: Path, out_root: Path, only: set[str], overrides: dict[
         "judge_inputs": [{"file": k, "sha256": v} for k, v in sorted(judge_inputs.items())],
         "budgets": RULES["budgets"],
         "holds": held,
+        "codes": {"why": {v: k for k, v in WHY_CODES.items()}, "ids": "'~' = the record's own uid, '^' = its law uid"},
         "labels": {"findings": "review candidates, not errors", "statute_text": "not exported; read from the pinned corpus",
                    "precision": "lane = self-judged by the stage's lane; independent = judged by an independent seeded sample"},
         "families": dict(sorted(families.items())),

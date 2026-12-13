@@ -139,3 +139,11 @@ def test_raw_budget_enforced(tmp_path):
     man = json.loads((root / "analyses/manifest.json").read_text(encoding="utf-8"))
     assert RULES["budgets"]["total_raw_bytes"] <= 250_000_000
     assert "family_raw_bytes" in man["budgets"]
+
+
+def test_shrink_relative_ids_and_codes():
+    r = {"uid": "L1.A3", "terms": [{"defined_in": "L1.A2.I3", "defined_law": "L1", "units": ["L1.A3.P1", "L1.A3"],
+                                    "why": "scope guessed by rule"}], "x": ["L2.A1", "L11.A3"]}
+    out = analyses.shrink(r, "L1.A3", "L1")
+    assert out == {"uid": "L1.A3", "terms": [{"defined_in": "^.A2.I3", "units": ["~.P1", "~"], "why": "s1"}],
+                   "x": ["L2.A1", "L11.A3"]}

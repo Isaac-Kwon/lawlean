@@ -361,3 +361,8 @@ Impact files keep depth-1 entries only (deeper levels follow from them; `c` hold
 issuer]`, `b` bodies; unit files: `u`, `e` entries `[src, kind, via]`, `t`. In `pa/` files a column equal to another
 (`article` = `uid`) and columns derivable by joining `law_uid` with `law_metrics.*` (law, law_kind, ministry of the
 delegation table) are not repeated.
+
+**Relative ids and codes in `re/` files.** Inside a record, an id that is the record's own uid or begins with it and a dot is
+written `~` plus the rest (`~.P1`); the same for the law's uid with `^` (`^.A2.I3`). The keys `u`, `uid` and `law` are
+never shortened. A `why` text of the rule table is written as its code (`manifest.json` `codes.why`). `defined_law` is
+dropped (it is the law part of `defined_in`).
