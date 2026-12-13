@@ -56,3 +56,16 @@ def test_lean_lines_of_a_symbol():
               "index": {"decls": [{"name": "Lawlean.Sym.L1.A1.N1", "norm_id": "A1.N1",
                                    "pure": {"start": 2, "end": 4}, "human": {"start": 2, "end": 6}}]}}
     assert leansymbols.symbols(result, {}) == {"동의": {"decl": "1 1", "uses": ["A1.N1 cond 4 6"]}}
+
+
+def test_lean_lines_of_a_name_whose_number_became_a_value():
+    pure = "\n".join(["opaque ImgiQ : Value → World → Prop", "def N1 : NormB where", "  cond := fun w x => (ImgiQ v w x)",
+                      "  act := fun w a => (Quantity.span .le d w a)"])
+    human = pure.replace("ImgiQ", "«임기□»")
+    result = {"pure": pure, "human": human, "conversion": {"entries": [{"ident": "ImgiQ", "term": "<<임기□>>"}]},
+              "index": {"decls": [{"name": "A.N1", "norm_id": "A1.N1", "pure": {"start": 2, "end": 4},
+                                   "human": {"start": 2, "end": 4}}]}}
+    got = leansymbols.symbols(result, {}, {"임기3년": {("A1.N1", "(«임기□» v w x)")},
+                                           "30일이내": {("A1.N1", "(Quantity.span .le d w a)")}})
+    assert got["임기3년"] == {"decl": "1 1", "uses": ["A1.N1 cond 3 3"]}
+    assert got["30일이내"] == {"uses": ["A1.N1 act 4 4"]}
