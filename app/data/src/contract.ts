@@ -363,6 +363,40 @@ export interface Progress {
   failed?: number;
   unit?: "law" | "article" | "file" | "row";
   note?: string;
+  /** Present when the job reports structured progress (lawlean/platform/progress.py). */
+  phase?: string;
+  ok?: number;
+  rate?: number;
+  eta_sec?: number | null;
+  errors?: string[];
+  latency?: number | null;
+  controls?: { paused?: boolean; workers?: number; gap?: number };
+  groups?: { name: string; done: number; total: number; ok: number; failed: number }[];
+  workers?: { name: string; item: string; state?: string; latency?: number | null; done: number; total: number | null; ok: number; failed: number }[];
+  /** A live excerpt of the current step, at most every ~10 s (daemon-api.md §4). Cleared when a phase starts. */
+  peek?: Peek;
+}
+
+/** The "progress state view": the most recent rows of the step in progress and some counts. */
+export interface Peek {
+  title?: string;
+  step?: string;
+  note?: string;
+  /** Seconds since the epoch. */
+  t?: number;
+  columns?: string[];
+  rows?: (string | number | boolean | null)[][];
+  counts?: Record<string, number>;
+}
+
+/** The parts of `lawlean.view/v1` (view.md) the job screen reads: the steps a run went through. */
+export interface RunView {
+  schema: "lawlean.view/v1";
+  stage: string;
+  title: string;
+  title_ko?: string;
+  summary?: string;
+  steps: { id: string; title: string; title_ko?: string; status: "done" | "skipped" | "failed" | "pending"; counts?: Record<string, number>; note?: string }[];
 }
 
 export interface StageInfo {
@@ -468,6 +502,8 @@ export interface RunControl {
   stages(): Promise<StageInfo[]>;
   runs(filter?: { stage?: string; status?: RunStatus; limit?: number }): Promise<RunSummary[]>; // newest first
   manifest(runId: RunId): Promise<RunManifest>;
+  /** `view.json` of a run (GET /v1/runs/{id}/view); null when the run wrote none. */
+  runView(runId: RunId): Promise<RunView | null>;
   /** A declared output or log of a run (/v1/runs/{id}/files/{path}), at most `maxBytes` from the start. */
   runFile(runId: RunId, path: string, maxBytes?: number): Promise<RunFile>;
   jobs(filter?: { status?: RunStatus; limit?: number }): Promise<Job[]>; // newest first

@@ -82,6 +82,19 @@ export function startMock({ port = 0, origins = [], step = 30, workspace = "mock
     for (const s of sockets) s.write(frame(JSON.stringify(m)));
   };
 
+  // The excerpt of the step in progress (daemon-api.md section 4). Any stage sends one, not only analyses;
+  // the rows grow with `done`, most recent last. The last one stays on the finished job.
+  function peekOf(job, done) {
+    const laws = ["L011357", "L011468", "L900010"].slice(0, done);
+    const llm = job.stage === "13_sym_run";
+    return {
+      title: llm ? "Answers" : "Units found", step: "run", note: `step ${done} of 3`, t: Date.now() / 1000,
+      columns: llm ? ["law", "article", "answer"] : ["law", "units"],
+      rows: laws.map((l, i) => (llm ? [l, `A${i + 1}`, "ok"] : [l, 10 * (i + 1)])),
+      counts: { done, failed: 0 },
+    };
+  }
+
   function advance(job, done) {
     if (job.status === "cancelled") return;
     if (done === 0) {
@@ -89,7 +102,7 @@ export function startMock({ port = 0, origins = [], step = 30, workspace = "mock
       job.started_at = now();
       emit("job.started", job, job.job_id);
     } else {
-      job.progress = { done, total: 3, unit: "law" };
+      job.progress = { done, total: 3, unit: "law", phase: "run", peek: peekOf(job, done) };
       emit("job.progress", job.progress, job.job_id);
       emit("job.log", { line: `processed ${done}/3`, stream: "stdout" }, job.job_id);
     }
@@ -155,6 +168,18 @@ export function startMock({ port = 0, origins = [], step = 30, workspace = "mock
     if (path === "/v1/health") return json(res, 200, { name: "lawleand", version: "mock", api_version: 1, workspace });
     if (path === "/v1/stages") return json(res, 200, { items: lawmapRuns ? [...STAGES, LAWMAP_STAGE] : STAGES });
     if (path === "/v1/runs") return json(res, 200, { items: runs, next_cursor: null });
+    if (head === "runs" && action === "view") {
+      const job = jobs.find((j) => j.run_id === decodeURIComponent(id) && j.status === "succeeded");
+      if (!job) return fail(res, 404, "not_found", "no view.json");
+      return json(res, 200, {
+        schema: "lawlean.view/v1", stage: job.stage, run_id: job.run_id, title: `Run of ${job.stage}`, title_ko: `${job.stage} 실행`,
+        steps: [
+          { id: "read", title: "Read the laws", title_ko: "법령 읽기", status: "done", counts: { laws: 3 } },
+          { id: "write", title: "Write the units", title_ko: "단위 쓰기", status: "done", counts: { units: 60 }, note: "all written" },
+        ],
+        outputs: [], views: [],
+      });
+    }
     if (head === "runs" && action === "files") {
       const rel = decodeURIComponent(path.split("/").slice(5).join("/"));
       const dir = lawmapDirs.get(decodeURIComponent(id));
