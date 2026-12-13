@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # Files that state authorship on purpose: an email there is not a finding.
 AUTHORSHIP_FILES = {"LICENSE", "NOTICE", "AUTHORS", "CITATION.cff", "package.json", "pyproject.toml", ".mailmap",
                     "package-lock.json"}  # lock files quote third-party package notices
-AUTHORSHIP_DIRS = ("third_party/licenses/",)  # verbatim upstream license texts (THIRD_PARTY_NOTICES.md)
+AUTHORSHIP_DIRS = ("third_party/licenses/",)  # verbatim upstream license texts (THIRD_PARTY_NOTICES.md); also app/web/, ml/
 ALLOWED_EMAIL_DOMAINS = ("example.com", "example.org", "example.net", ".example", ".invalid", ".test")
 ALLOWED_EMAILS = {"noreply@anthropic.com", "git@github.com"}
 # Single-label URL hosts that are placeholders, not machines.
@@ -86,7 +86,7 @@ def scan_line(line: str, filename: str, deny: re.Pattern | None) -> list[str]:
             kinds.append("denylisted name")
     if any(not m.group().startswith(ALLOWED_IP_PREFIXES) for m in IP.finditer(line)):
         kinds.append("IP address")
-    if Path(filename).name not in AUTHORSHIP_FILES and not filename.startswith(AUTHORSHIP_DIRS):
+    if Path(filename).name not in AUTHORSHIP_FILES and not any(d in filename for d in AUTHORSHIP_DIRS):
         for m in EMAIL.finditer(line):
             address = m.group().lower()
             if address not in ALLOWED_EMAILS and not address.endswith(ALLOWED_EMAIL_DOMAINS):
@@ -106,9 +106,25 @@ def scan_line(line: str, filename: str, deny: re.Pattern | None) -> list[str]:
     return kinds
 
 
-def tracked_files() -> list[str]:
-    out = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z"], capture_output=True, check=True).stdout
+def tracked_files(root: Path = ROOT) -> list[str]:
+    out = subprocess.run(["git", "-C", str(root), "ls-files", "-z"], capture_output=True, check=True).stdout
     return [f for f in out.decode("utf-8").split("\0") if f]
+
+
+def scan_repo(root: Path, deny: re.Pattern | None) -> list[str]:
+    findings = []
+    for name in tracked_files(root):
+        if deny and deny.search(name):
+            findings.append(f"{name}: denylisted name in file name")
+        path = root / name
+        if not path.is_file():
+            continue
+        data = path.read_bytes()
+        if b"\0" in data[:8192]:
+            continue
+        for number, line in enumerate(data.decode("utf-8", "replace").split("\n"), 1):
+            findings += [f"{name}:{number}: {kind}" for kind in scan_line(line, name, deny)]
+    return findings
 
 
 class PrivacyGuard(unittest.TestCase):
@@ -127,6 +143,21 @@ class PrivacyGuard(unittest.TestCase):
             for number, line in enumerate(data.decode("utf-8", "replace").split("\n"), 1):
                 findings += [f"{name}:{number}: {kind}" for kind in scan_line(line, name, deny)]
         self.assertFalse(findings, f"{len(findings)} privacy finding(s):\n" + "\n".join(findings[:50]))
+
+    def test_new_directories_are_scanned(self):
+        """app/ (web viewer, data layer) and ml/ (lawlean-ml) are tracked here, so test_tracked_files covers them."""
+        files = tracked_files()
+        for prefix in ("app/data/", "app/web/", "ml/lawlean_ml/"):
+            self.assertTrue(any(f.startswith(prefix) for f in files), f"nothing tracked under {prefix}")
+
+    def test_sibling_desktop_checkout(self):
+        """lawlean-desktop is its own repository; when it sits beside this one (CI and the workspace), scan it too."""
+        for base in (ROOT.parent, ROOT.parent.parent):
+            sibling = base / "lawlean-desktop"
+            if (sibling / ".git").exists():
+                findings = scan_repo(sibling, deny_pattern(denylist()))
+                self.assertFalse(findings, f"{len(findings)} finding(s) in lawlean-desktop:\n" + "\n".join(findings[:50]))
+                return
 
     def test_rules(self):
         # Samples are assembled from parts so that this file passes its own scan.

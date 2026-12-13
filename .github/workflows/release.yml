@@ -1,0 +1,39 @@
+name: release
+
+# A tag v<semver> builds everything with build.yml and attaches every artifact to one GitHub Release of this
+# repository: the Python package, the CLI schema JSON, the web viewer, the desktop installers (Windows, macOS) and the
+# docs site. Nothing is published by hand and no other workflow creates a release. The deploy jobs of build.yml do not
+# run on a tag.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    secrets: inherit
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: assets
+          merge-multiple: true
+      - name: List the assets
+        run: ls -l assets
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" assets/* --verify-tag --title "$GITHUB_REF_NAME" \
+            --notes "Python package (wheel, sdist), CLI schema JSON, web viewer, unsigned desktop installers (Windows, macOS) and the docs site, all built from this tag by the build workflow. Desktop installers are unsigned: see lawlean-desktop's README for what your system will ask. lawlean-ml is not part of the core package; install it from ml/."
