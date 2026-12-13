@@ -24,7 +24,7 @@ L{법령ID}                    law          L001706 = 민법
 - A full revision that renumbers articles can make the same ID point to different text → always record `법령MST` (version) next to formalized results.
 
 ### 2.3 Current counts (corpus pinned 2026-12-09)
-Laws 5,793 / articles 208,312 / paragraphs 422,494 / items 503,157 / sub-items 53,505. Parse errors 0, numbering reversals or duplicates 0, empty articles 258 (mostly deleted). Counted 2026-12-12 by the enumeration of the graph run `20261212-220727-graph-2e1a`. An earlier count of 5,786 laws came from an older working copy that differs from the pinned corpus.
+Laws and rules 5,793 (1,766 Acts, 2,041 decrees, 1,986 other rules) / article headings 208,312 (about 195,800 not deleted) / paragraphs 422,494 / items 503,157 / sub-items 53,505. Parse errors 0, numbering reversals or duplicates 0, empty articles 258 (mostly deleted). Counted 2026-12-12 by the enumeration of the graph run `20261212-220727-graph-2e1a`. An earlier count of 5,786 laws came from an older working copy that differs from the pinned corpus.
 
 ---
 
@@ -56,12 +56,12 @@ Laws 5,793 / articles 208,312 / paragraphs 422,494 / items 503,157 / sub-items 5
 
 ### 3.4 Formalization order
 - `law_order.json`: SCCs over inter-law references plus parent relations, ordered "dependencies first".
-  The law graph has a **giant cycle of 2,295 laws**, so a Lean import DAG per law is impossible. Hence the **two-layer structure** of §5.2. §12.4 shows that at the level that matters for Lean (definitions) cycles are small.
+  The law graph has a **giant cycle of about 2,280 laws** (2,295 listed; estimate 2,282, 95% interval 2,226 to 2,295; 1,596 without the 349 later-text laws), so a Lean import DAG per law is impossible. Hence the **two-layer structure** of §5.2. §12.4 shows that at the level that matters for Lean (definitions) cycles are small.
 - `article_order/{uid}.json`: the same computation over references between articles of one law. Term dependencies are handled in the vocabulary layer first and excluded here.
 
 ### 3.5 Current quality (full corpus)
 Figures from graph run `20261212-220727-graph-2e1a` (pinned corpus, 2026-12-12) and its check against law.go.kr, run `20261212-221818-verify-refs-471e`. All flagged rows are review candidates.
-- Of 787k references, 782k (99.4%) resolve to a law. The 5.1k unresolved include renamed or repealed laws (e.g. `재생에너지 개발ㆍ이용ㆍ보급 촉진법`), treaties, and laws missing from the repository → see `unresolved_names.json` and add a `--aliases` JSON.
+- Of 787,205 reference edges (377,608 across laws, 409,597 within one law), 782,108 (99.4%) resolve to a law. The 5.1k unresolved include renamed or repealed laws (e.g. `재생에너지 개발ㆍ이용ㆍ보급 촉진법`), treaties, and laws missing from the repository → see `unresolved_names.json` and add a `--aliases` JSON.
 - 6.7k references (0.9%) resolve to a law but not to a unit: some are real drafting errors or missed amendments, some are extractor limits → `analysis/broken_refs.csv` → refcheck, and `03e_temporal.py drift` tells which amendment broke them.
 - Delegation edges: 87,606. Quoted wording of a parent's delegation (a decree repeating "대통령령으로 정하는") is no longer an edge (25,191 phrases). 78,855 edges match a delegation that law.go.kr lists from the same unit or article.
 - Seeded samples of edges were judged by a model, not by a person: 97 of 100 reference edges and 40 of 40 API-confirmed delegation edges were right. The estimates are optimistic until a person checks them.

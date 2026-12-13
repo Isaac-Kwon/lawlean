@@ -50,16 +50,16 @@ Formal conclusions are "formal" only: general principles (신의성실 등) can 
 
 ### 12.4 Cycles by granularity / 단위별 순환 (`03f_unit_cycles.py`)
 
-The ~2,295-law cycle at law level mostly comes from collapsing provisions together. Full corpus, current versions (corpus pinned 2026-12-09; run `20261213-005300-analyses-s6a1` on graph `20261212-220727-graph-2e1a`):
+The law-level cycle (about 2,282 laws, 95% 2,226 to 2,295; 2,295 listed; 1,596 without the 349 later-text laws) mostly comes from collapsing provisions together. Full corpus, current versions (corpus pinned 2026-12-09; run `20261213-005300-analyses-s6a1` on graph `20261212-220727-graph-2e1a`):
 
 | graph | cyclic SCCs | largest | note |
 |---|---|---|---|
-| law | 20 | 2,295 laws | any article of A cites any article of B and back |
-| article (조) | 1,626 | 6,514 articles / 621 laws | 7.3% of articles sit in some cycle |
-| unit (항·호·목) | 952 | 15 units | real provision-to-provision cycles are small |
+| law | 20 | about 2,282 laws (2,295 listed) | any article of A cites any article of B and back |
+| article (조) | 1,626 | about 6,291 articles (6,514 listed; 95% 5,747 to 6,508) / 621 laws | 7.3% of articles sit in some cycle |
+| unit (항·호·목) | about 915 (952 listed; 95% 839 to 950; 447 are two paragraphs of one article) | 15 units | real provision-to-provision cycles are small |
 | term definitions | 61 | 8 articles, never across laws | what Lean actually has to order |
 
-Consequence for Lean: norms point to other provisions only by `Uid` (`excRefs`, `overrides`), so reference cycles don't block compilation. Definitional dependencies (term graph) do, and they form only 61 small groups inside single laws. Order the vocabulary layer per article (topological order of the term graph) and put each of the 61 groups in one `mutual` block. The vocab/norm split stays, but it no longer has to follow the 2,295-law SCC.
+Consequence for Lean: norms point to other provisions only by `Uid` (`excRefs`, `overrides`), so reference cycles don't block compilation. Definitional dependencies (term graph) do, and they form only 61 small groups inside single laws. Order the vocabulary layer per article (topological order of the term graph) and put each of the 61 groups in one `mutual` block. The vocab/norm split stays, but it no longer has to follow the law-level SCC.
 법령 단위 큰 순환은 조문을 법령으로 묶어서 생긴 것이고, Lean 이 순서를 지켜야 하는 정의어 의존은 작은 순환 61개뿐이다.
 
 ### 12.5 Terms defined in other laws / 다른 법령의 정의 (`03g_implicit_terms.py`)
