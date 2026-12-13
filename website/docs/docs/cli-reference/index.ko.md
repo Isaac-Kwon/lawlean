@@ -1,6 +1,6 @@
 # 명령 레퍼런스
 
-`lawlean-cli schema --json`(`lawlean.cli-schema/v1`)에서 생성한 `lawlean-cli`의 모든 명령입니다. 그룹 9개, 명령 109개, 옵션 720개를 담고 있습니다. 명령줄이 어떻게 만들어지는지는 [대화형 설명기](explorer.md)에서 볼 수 있습니다.
+`lawlean-cli schema --json`(`lawlean.cli-schema/v1`)에서 생성한 `lawlean-cli`의 모든 명령입니다. 그룹 9개, 명령 109개, 옵션 721개를 담고 있습니다. 명령줄이 어떻게 만들어지는지는 [대화형 설명기](explorer.md)에서 볼 수 있습니다.
 
 | 그룹 | 명령 | 요약 |
 |---|---|---|

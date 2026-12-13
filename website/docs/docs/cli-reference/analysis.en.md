@@ -567,8 +567,9 @@ lawlean-cli analysis reader-lint <FILE> --graph <GRAPH>
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `file` (positional) | `path` |  | yes | free path | Draft text file to check: article headings, circled-number paragraphs, numbered items, lettered sub-items. |
+| `file` (positional) (repeatable) | `path` |  | yes | free path | Draft text files to check: article headings, circled-number paragraphs, numbered items, lettered sub-items. |
 | `--graph` | `path` |  | yes | from `runs` | Graph run whose laws and parsed/ files the citations of the draft are resolved against. |
+| `--complexity-run` | `path` |  |  | free path | Complexity run whose article metrics give the 95th-percentile limits; default: the newest one that is not superseded. |
 | `--kind` | `string` | `statute` |  | one of `ministerial`, `ordinance`, `presidential`, `statute` | Kind of the drafted rule: `statute`, `presidential`, `ministerial` or `ordinance`; a blanket delegation in a statute next to penalties or duties is a candidate. |
 | `--parent` | `string` |  |  | free text | Title of the parent statute when the draft is an enforcement decree or rule, so that its short citations resolve. |
 | `--show` | `boolean` | `false` |  | switch | Print the findings after the run. |

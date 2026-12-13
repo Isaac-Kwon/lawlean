@@ -1,6 +1,6 @@
 # Command reference
 
-Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`lawlean.cli-schema/v1`): 9 groups, 109 commands, 720 options. To see how a command line is put together, use the [interactive explainer](explorer.md).
+Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`lawlean.cli-schema/v1`): 9 groups, 109 commands, 721 options. To see how a command line is put together, use the [interactive explainer](explorer.md).
 
 | Group | Commands | Summary |
 |---|---|---|

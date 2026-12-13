@@ -567,8 +567,9 @@ lawlean-cli analysis reader-lint <FILE> --graph <GRAPH>
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `file` (위치 인자) | `path` |  | 예 | 자유 입력 (path) | 점검할 초안 텍스트 파일: 조 제목, 원숫자 항, 숫자 호, 가나다 목. |
+| `file` (위치 인자) (반복 가능) | `path` |  | 예 | 자유 입력 (path) | 점검할 초안 텍스트 파일(여러 개 가능): 조 제목, 원숫자 항, 숫자 호, 가나다 목. |
 | `--graph` | `path` |  | 예 | `runs`에서 | 초안의 인용을 해소하는 데 쓰는 그래프 실행 (laws와 parsed/ 파일). |
+| `--complexity-run` | `path` |  |  | 자유 입력 (path) | 복잡도 한계(95번째 백분위수)를 주는 조문 지표가 든 복잡도 실행. 기본값은 대체되지 않은 가장 최근 실행입니다. |
 | `--kind` | `string` | `statute` |  | 다음 중 하나 `ministerial`, `ordinance`, `presidential`, `statute` | 초안의 종류: `statute`, `presidential`, `ministerial`, `ordinance`. 법률에서 벌칙이나 의무 곁의 포괄 위임은 검토 후보로 봅니다. |
 | `--parent` | `string` |  |  | 자유 입력 (text) | 초안이 시행령이나 시행규칙일 때 모법의 제목. 약식 인용을 해소하는 데 씁니다. |
 | `--show` | `boolean` | `false` |  | 켜고 끄는 스위치 | 실행이 끝나면 점검 결과를 화면에 출력합니다. |

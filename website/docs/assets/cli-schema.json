@@ -7513,9 +7513,9 @@
      ],
      "free_text": true,
      "free_text_kind": "path",
-     "help": "Draft text file to check: article headings, circled-number paragraphs, numbered items, lettered sub-items.",
-     "help_ko": "점검할 초안 텍스트 파일: 조 제목, 원숫자 항, 숫자 호, 가나다 목.",
-     "multiple": false,
+     "help": "Draft text files to check: article headings, circled-number paragraphs, numbered items, lettered sub-items.",
+     "help_ko": "점검할 초안 텍스트 파일(여러 개 가능): 조 제목, 원숫자 항, 숫자 호, 가나다 목.",
+     "multiple": true,
      "name": "file",
      "positional": true,
      "provider": null,
@@ -7545,6 +7545,27 @@
      },
      "provider_where": "Runs in out/runs and out/legacy. Arguments: stage (several separated by commas), artifact (the run must output it; several separated by commas mean any of them), stage, status (default succeeded). The run that is current for its stage is marked.",
      "required": true,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--complexity-run"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "Complexity run whose article metrics give the 95th-percentile limits; default: the newest one that is not superseded.",
+     "help_ko": "복잡도 한계(95번째 백분위수)를 주는 조문 지표가 든 복잡도 실행. 기본값은 대체되지 않은 가장 최근 실행입니다.",
+     "multiple": false,
+     "name": "complexity_run",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": false,
      "type": "path"
     },
     {
