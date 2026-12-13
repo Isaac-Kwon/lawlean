@@ -145,7 +145,8 @@ def _bare_law_name(before: str, lookup) -> tuple[str, str | None] | None:
         name = run[c:].strip()
         if len(name) >= 2 and name not in NOT_LAW_WORDS:
             lid = lookup(re.sub(r"^구\s*", "", name))
-            if lid:
+            # a resolver that keeps unknown names as a placeholder ("X「name」", Laws.resolve) is a miss, not a law (G7.4)
+            if lid and not str(lid).startswith("X「"):
                 return re.sub(r"^구\s*", "", name), lid
     m = RE_BARE_TAIL.search(run.strip())
     if m and run.strip()[:m.start()][-1:] in ("", " ") and m.group(0).replace(" ", "") not in NOT_LAW_WORDS \
