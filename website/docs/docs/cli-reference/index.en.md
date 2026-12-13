@@ -16,13 +16,11 @@ Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`law
 
 ## Environment variables
 
-Every environment variable lawlean reads. Keys are secrets: no value is shown or kept anywhere. `lawlean-cli env` prints this table with the current values. Scope: `user` is a setting for people, `dev` is read only by tests and developer tools, `internal` is set by lawlean for the processes it starts.
+Every environment variable lawlean reads. Keys are secrets: no value is shown or kept anywhere. `lawlean-cli env` prints this table with the current values. Scope: `user` is set by a person on purpose, `system` is set by the OS or the terminal, `internal` is set by lawlean for the processes it starts, `dev` is read only by tests and developer tools.
 
 | Variable | Scope | Type | Default | Meaning | When unset | Commands |
 |---|---|---|---|---|---|---|
 | `ANTHROPIC_API_KEY` | user | `string` | secret | API key of the Anthropic backend (or sign in with `ant auth login`). | The sign-in of `ant auth login` is used. | 17 |
-| `APPDATA` | user | `path` |  | Base of the user configuration directory on Windows. | The configuration is looked up in the home directory instead. | all |
-| `ConEmuANSI` | user | `string` |  | ON when ConEmu understands ANSI; picks Unicode glyphs. | The console code page decides. | all |
 | `LAWGO_OC` | user | `string` | secret | OC key of the law.go.kr Open API. | Commands that call the Open API stop with a message. | `collection.lawgo-api`, `collection.lawgo-collect`, `collection.lawgo-collect-all` |
 | `LAWLEAN_BACKEND` | user | `ollama | openai | openrouter | anthropic` | `ollama` | Model backend. | ollama is used. | 17 |
 | `LAWLEAN_BACKENDS` | user | `path` |  | Backend pool configuration file (several endpoints with their own limits). | A single backend is used. | 17 |
@@ -55,21 +53,23 @@ Every environment variable lawlean reads. Keys are secrets: no value is shown or
 | `LAWLEAN_VERBOSE` | user | `integer` | `1` | Level of detail of the log lines (0 quiet, 1 normal, 2 and more detailed). | 1 is used. | all |
 | `LAWLEAN_VIEWER` | user | `path` |  | Checkout of the viewer that lawlean-gui starts. | The viewer next to the checkout is used. | none (entry point) |
 | `LAWLEAN_WORKSPACE` | user | `path` |  | Workspace directory (the folder that holds data/, out/ and the repositories). | The first directory from the current one upwards that holds data/legalize-kr. | all |
-| `LOCALAPPDATA` | user | `path` |  | Where Windows keeps per-user programs; lawlean-gui looks for an installed build there. | No installed build is searched for. | none (entry point) |
 | `NO_COLOR` | user | `boolean` |  | Any non-empty value turns colours off. | Colours are used. | all |
 | `OLLAMA_HOST` | user | `string` |  | Address of the ollama or OpenAI-compatible server. | The local server on port 11434 (ollama) or 8000 (openai). | 17 |
 | `OPENAI_API_KEY` | user | `string` | secret | API key of an OpenAI-compatible server, if it asks for one. | No key is sent. | 17 |
 | `OPENROUTER_API_KEY` | user | `string` | secret | API key of OpenRouter. | The openrouter backend refuses to start. | 17 |
 | `OPENROUTER_HOST` | user | `string` | `https://openrouter.ai/api` | Address of the OpenRouter API. | https://openrouter.ai/api is used. | 17 |
-| `PYTHONPATH` | user | `path` |  | Python module search path; lawlean puts the checkout (and lawlean-ml for ml commands) in front. | Only the paths lawlean adds are used. | 9 |
-| `TERM` | user | `string` |  | Terminal type; dumb turns the dashboard off. | The dashboard is allowed. | all |
-| `TERM_PROGRAM` | user | `string` |  | Set by many terminals; picks Unicode glyphs. | The console code page decides. | all |
-| `WT_SESSION` | user | `string` |  | Set by Windows Terminal; picks Unicode glyphs. | The console code page decides. | all |
-| `XDG_CONFIG_HOME` | user | `path` |  | Base of the user configuration directory (not on Windows). | ~/.config is used. | all |
+| `APPDATA` | system | `path` |  | Base of the user configuration directory on Windows. | The configuration is looked up in the home directory instead. | all |
+| `ConEmuANSI` | system | `string` |  | ON when ConEmu understands ANSI; picks Unicode glyphs. | The console code page decides. | all |
 | `LAWLEAN_LAWGO_BASE` | dev | `string` |  | Address of a mock law.go.kr server; only a local address is accepted. | The real law.go.kr address is used. | none (entry point) |
 | `LAWLEAN_PROGRESS` | internal | `path` |  | Directory in which a job writes its progress files; set by the executor for every job. | No progress files are written. | all |
 | `LAWLEAN_PROGRESS_PHASE` | internal | `string` |  | Phase name passed to the processes of a job; set by lawlean. | The phase is not named. | all |
 | `LAWLEAN_PYTHON` | dev | `path` |  | Python interpreter for the check script and the docs build. | The .venv of the checkout is used. | none (entry point) |
+| `LOCALAPPDATA` | system | `path` |  | Where Windows keeps per-user programs; lawlean-gui looks for an installed build there. | No installed build is searched for. | none (entry point) |
+| `PYTHONPATH` | internal | `path` |  | Python module search path; lawlean puts the checkout (and lawlean-ml for ml commands) in front. | Only the paths lawlean adds are used. | 9 |
+| `TERM` | system | `string` |  | Terminal type; dumb turns the dashboard off. | The dashboard is allowed. | all |
+| `TERM_PROGRAM` | system | `string` |  | Set by many terminals; picks Unicode glyphs. | The console code page decides. | all |
+| `WT_SESSION` | system | `string` |  | Set by Windows Terminal; picks Unicode glyphs. | The console code page decides. | all |
+| `XDG_CONFIG_HOME` | system | `path` |  | Base of the user configuration directory (not on Windows). | ~/.config is used. | all |
 
 ## Choice providers
 

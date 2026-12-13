@@ -39,10 +39,10 @@ Korean text is missing.
 ## Environment variables
 
 `env` lists every environment variable lawlean reads (source: `lawlean/cli/envvars.py`, which also says how to add one).
-`scope` is `user` (a setting for people), `dev` (only tests and developer tools read it) or `internal` (lawlean sets it
-for the processes it starts). `commands` holds the ids of the commands that read the variable, and each command carries
+`scope` is `user` (a person sets it on purpose), `system` (the OS or terminal sets it; lawlean only reads it),
+`internal` (lawlean sets it for the processes it starts) or `dev` (only tests and developer tools read it). `commands` holds the ids of the commands that read the variable, and each command carries
 the names it reads in `env`. A key (`secret: true`) never has a default and no value is ever shown or written.
-`lawlean-cli env [NAME ...] [--scope user|dev|internal|all] [--ko] [--json]` prints the table with the current values
+`lawlean-cli env [NAME ...] [--scope user|system|internal|dev|all] [--ko] [--json]` prints the table with the current values
 (keys only say `set (hidden)` or `unset`). `tests/cli/test_env.py` scans the code and fails for a variable that is
 missing from the list.
 
