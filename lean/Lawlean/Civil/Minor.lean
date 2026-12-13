@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Legal
 
 /-!
@@ -47,6 +48,36 @@ structure Params where
   Choice: does either period alone end the right? Default `true` (whichever ends first). `false` needs both. -/
   eitherPeriodExtinguishes : Bool := true
 deriving DecidableEq, Repr
+
+/-! ## 1b. Numbers of the model
+
+The only legal numbers of the model. A caller that derives the date-based answers of `Facts` takes them from here
+(`MinorFacts.lean` exports them with the rules for counting). -/
+
+/-- 제4조: "사람은 19세로 성년에 이르게 된다". -/
+def ageOfMajority : Nat := 19
+
+/-- 제146조: the right must be exercised within three years from the day ratification is possible. -/
+def ratifiablePeriodYears : Nat := 3
+
+/-- 제146조: and within ten years from the day of the act. -/
+def actPeriodYears : Nat := 10
+
+/-- A threshold in whole years is reached when the elapsed whole years are at least the threshold. -/
+def reachedYears (threshold elapsed : Nat) : Bool := threshold ≤ elapsed
+
+/-- 제4조: the `adultAtAct` answer from the age in whole years at the act. -/
+def adultAtActOf (ageAtAct : Nat) : Bool := reachedYears ageOfMajority ageAtAct
+
+/-- 제146조: the `threeYearsPassed` answer from the whole years since ratification became possible. -/
+def threeYearsPassedOf (years : Nat) : Bool := reachedYears ratifiablePeriodYears years
+
+/-- 제146조: the `tenYearsPassed` answer from the whole years since the act. -/
+def tenYearsPassedOf (years : Nat) : Bool := reachedYears actPeriodYears years
+
+theorem adult_boundary : adultAtActOf 18 = false ∧ adultAtActOf 19 = true := by decide
+theorem three_years_boundary : threeYearsPassedOf 2 = false ∧ threeYearsPassedOf 3 = true := by decide
+theorem ten_years_boundary : tenYearsPassedOf 9 = false ∧ tenYearsPassedOf 10 = true := by decide
 
 /-! ## 2. Facts: finite answers about one act -/
 

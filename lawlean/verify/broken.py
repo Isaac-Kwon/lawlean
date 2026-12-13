@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Hand labels of broken references (lawlean/verify/labels/broken.jsonl) against a run (G7.1, G7.3).
 
 The 208 labels are the rows judged blind in the audit of 2026-12-13 (a stratified random sample of the 7,526 rows

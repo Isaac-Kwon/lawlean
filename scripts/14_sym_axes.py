@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Backfill tgt/obj (direct object, subject matter) for sym answers that were written without them.
 
 13_sym_run answers made before the prompt asked for tgt/obj keep their formulas; only the missing axes are

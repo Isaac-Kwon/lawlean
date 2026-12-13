@@ -1,0 +1,613 @@
+{
+ "made_by": "lane RE (agent), against the statute text shown in sample.md of the bundle run",
+ "model": "claude-sonnet-5-5",
+ "graph_run": "20261213-124225-graph-g74a",
+ "extract_rules_run": "20261213-125555-extract_rules-db03",
+ "bundle_run": "20261213-135317-reader_bundle-df1a",
+ "summary": {
+  "correct": 17,
+  "partly": 3,
+  "wrong": 0
+ },
+ "articles": [
+  {
+   "uid": "L004138.A34_10",
+   "title": "약사법 시행령 제34조의10",
+   "verdict": "correct",
+   "why": "제4항 준용 of 제14조의3 with three substitutions; terms 협의회 and the quoted agency term defined here; upper link to 법 제83조의5. Source text of 제4항 not displayed in the sample (cut), so the 제14조의3 target is accepted from the rule record.",
+   "expect": {
+    "mutatis_targets": [
+     "L004138.A14_3"
+    ],
+    "substitutions": [
+     [
+      "심의위원회",
+      "협의회"
+     ],
+     [
+      "심의ㆍ의결",
+      "협의ㆍ의결"
+     ],
+     [
+      "위원장",
+      "의장"
+     ]
+    ],
+    "mutatis_uncertain": false,
+    "terms_used": [
+     "위원장"
+    ],
+    "terms_defined": [
+     "대통령령으로 정하는 중앙행정기관",
+     "협의회"
+    ],
+    "delegates_to": [],
+    "lower_articles": [],
+    "upper": [
+     "L001783.A83_5"
+    ],
+    "n_admrule": 0,
+    "n_ordinance": 0,
+    "later_text": false,
+    "effective": "2026-11-12",
+    "n_mentions": 0
+   }
+  },
+  {
+   "uid": "L001514.A8_2",
+   "title": "농약관리법 제8조의2",
+   "verdict": "correct",
+   "why": "준용 of 제8조제2항, 제9조부터 제14조까지, 제14조의2: all eight targets present, range expanded; delegation to 농림축산식품부령 (시행규칙) with 시행령 제5조 and 시행규칙 제14조 as lower articles.",
+   "expect": {
+    "mutatis_targets": [
+     "L001514.A10",
+     "L001514.A11",
+     "L001514.A12",
+     "L001514.A13",
+     "L001514.A14",
+     "L001514.A14_2",
+     "L001514.A8.P2",
+     "L001514.A9"
+    ],
+    "substitutions": [],
+    "mutatis_uncertain": false,
+    "terms_used": [
+     "농약",
+     "시험성적서",
+     "품목"
+    ],
+    "terms_defined": [],
+    "delegates_to": [
+     "L006982"
+    ],
+    "lower_articles": [
+     "L003210.A5",
+     "L006982.A14",
+     "L006982.A24_5"
+    ],
+    "upper": [],
+    "n_admrule": 0,
+    "n_ordinance": 0,
+    "later_text": false,
+    "effective": "2026-05-12",
+    "n_mentions": 0
+   }
+  },
+  {
+   "uid": "L013231.A26",
+   "title": "생활화학제품 및 살생물제의 안전관리에 관한 법률 시행규칙 제26조",
+   "verdict": "correct",
+   "why": "시행규칙 article: upper basis 법 제27조 found; two 고시 links (same title twice, two target versions); abbreviations marked uncertain (scope guessed).",
+   "expect": {
+    "mutatis_targets": [],
+    "substitutions": [],
+    "mutatis_uncertain": false,
+    "terms_used": [
+     "기후에너지환경부령으로 정하는 사항",
+     "살생물제품유형",
+     "인체급성유해성물질등",
+     "중점관리물질"
+    ],
+    "terms_defined": [],
+    "delegates_to": [],
+    "lower_articles": [],
+    "upper": [
+     "L013098.A27"
+    ],
+    "n_admrule": 2,
+    "n_ordinance": 0,
+    "later_text": false,
+    "effective": "2026-07-01",
+    "n_mentions": 0
+   }
+  },
+  {
+   "uid": "L013703.A4",
+   "title": "치유농업 연구개발 및 육성에 관한 법률 제4조",
+   "verdict": "correct",
+   "why": "Later-text law (시행 2027-02-28) flagged; clause \"공포 후 1년이 경과한 날부터 시행\" shown; nothing to delegate.",
+   "expect": {
+    "mutatis_targets": [],
+    "substitutions": [],
+    "mutatis_uncertain": false,
+    "terms_used": [
+     "치유농업"
+    ],
+    "terms_defined": [],
+    "delegates_to": [],
+    "lower_articles": [],
+    "upper": [],
+    "n_admrule": 0,
+    "n_ordinance": 0,
+    "later_text": true,
+    "effective": "2027-02-28",
+    "n_mentions": 0
+   }
+  },
+  {
+   "uid": "L009451.A51",
+   "title": "공익사업을 위한 토지 등의 취득 및 보상에 관한 법률 시행령 제51조",
+   "verdict": "correct",
+   "why": "시행령 과태료 기준: upper 법 제99조 correct, no spurious parts.",
+   "expect": {
+    "mutatis_targets": [],
+    "substitutions": [],
+    "mutatis_uncertain": false,
+    "terms_used": [],
+    "terms_defined": [],
+    "delegates_to": [],
+    "lower_articles": [],
+    "upper": [
+     "L009295.A99"
+    ],
+    "n_admrule": 0,
+    "n_ordinance": 0,
+    "later_text": false,
+    "effective": "2026-11-10",
+    "n_mentions": 0
+   }
+  },
+  {
+   "uid": "L006202.A3",
+   "title": "공소청보고사무규칙 제3조",
+   "verdict": "correct",
+   "why": "Defines the abbreviation 한미행정협정사건 in 제1항제6호; no other parts.",
+   "expect": {
+    "mutatis_targets": [],
+    "substitutions": [],
+    "mutatis_uncertain": false,
+    "terms_used": [],
+    "terms_defined": [
+     "한미행정협정사건"
+    ],
+    "delegates_to": [],
+    "lower_articles": [],
+    "upper": [],
+    "n_admrule": 0,
+    "n_ordinance": 0,
+    "later_text": false,
+    "effective": "2026-10-02",
+    "n_mentions": 0
+   }
+  },
+  {
+   "uid": "L007939.A47",
+   "title": "자동차 및 자동차부품의 성능과 기준에 관한 규칙 제47조",
+   "verdict": "partly",
+   "why": "Terms fine. 부칙 mentions are keyword matches (marked uncertain); the 1997 block is unlabelled text and its match could not be confirmed from the 300-character excerpt.",
+   "expect": {
+    "mutatis_targets": [],
+    "substitutions": [],
+    "mutatis_uncertain": false,
+    "terms_used": [
+     "어린이운송용 승합자동차",
+     "제작자등"
+    ],
+    "terms_defined": [
+     "제작자상표"
+    ],
+    "delegates_to": [],
+    "lower_articles": [],
+    "upper": [],
+    "n_admrule": 0,
+    "n_ordinance": 0,
+    "later_text": false,
+    "effective": "2026-07-10",
+    "n_mentions": 6
+   }
+  },
+  {
+   "uid": "L001556.A93",
+   "title": "관세법 제93조",
+   "verdict": "correct",
+   "why": "Twelve delegation entries to 재정경제부령 (one per unit, same instrument) and 시행령 제129조 etc. as lower articles; 2019 부칙 mention of \"제93조제18호 ... 개정규정\" is real.",
+   "expect": {
+    "mutatis_targets": [],
+    "substitutions": [],
+    "mutatis_uncertain": false,
+    "terms_used": [
+     "수입",
+     "수출"
+    ],
+    "terms_defined": [],
+    "delegates_to": [
+     "L006392"
+    ],
+    "lower_articles": [
+     "L002421.A129",
+     "L002421.A130",
+     "L002421.A133",
+     "L006392.A43",
+     "L006392.A44",
+     "L006392.A58"
+    ],
+    "upper": [],
+    "n_admrule": 0,
+    "n_ordinance": 0,
+    "later_text": false,
+    "effective": "2026-08-11",
+    "n_mentions": 4
+   }
+  },
+  {
+   "uid": "L001471.A16_6",
+   "title": "벤처기업육성에 관한 특별법 제16조의6",
+   "verdict": "correct",
+   "why": "준용 of 「상법」 제350조제2항, 제351조, 제516조의9제1항ㆍ제3항ㆍ제4항, 제516조의10: six targets in the other law, text shown; 시행령 제11조의5 depth 1 and 시행규칙 제4조의4 depth 2.",
+   "expect": {
+    "mutatis_targets": [
+     "L001702.A350.P2",
+     "L001702.A351",
+     "L001702.A516_10",
+     "L001702.A516_9.P1",
+     "L001702.A516_9.P3",
+     "L001702.A516_9.P4"
+    ],
+    "substitutions": [],
+    "mutatis_uncertain": false,
+    "terms_used": [
+     "벤처기업",
+     "주식매수선택권"
+    ],
+    "terms_defined": [],
+    "delegates_to": [
+     "L003617"
+    ],
+    "lower_articles": [
+     "L003617.A11_5",
+     "L003617.A19",
+     "L007234.A4_4"
+    ],
+    "upper": [],
+    "n_admrule": 0,
+    "n_ordinance": 0,
+    "later_text": false,
+    "effective": "2026-11-27",
+    "n_mentions": 1
+   }
+  },
+  {
+   "uid": "L006204.A310",
+   "title": "공소청사건사무규칙 제310조",
+   "verdict": "partly",
+   "why": "Three substitutions correct, but the sentence has three 준용 clauses (제50조, 제58조ㆍ제59조, 제91조~제93조) and the rule kept only the last group; the item is marked uncertain after this judgement.",
+   "expect": {
+    "mutatis_targets": [
+     "L006204.A91",
+     "L006204.A92",
+     "L006204.A92_2",
+     "L006204.A93"
+    ],
+    "substitutions": [
+     [
+      "임의로 제출한 물건",
+      "자료 또는 물건"
+     ],
+     [
+      "체포영장",
+      "압수ㆍ수색영장등"
+     ],
+     [
+      "사법경찰관등",
+      "공소청 직원"
+     ]
+    ],
+    "mutatis_uncertain": true,
+    "terms_used": [
+     "공소청 직원",
+     "사법경찰관등"
+    ],
+    "terms_defined": [],
+    "delegates_to": [],
+    "lower_articles": [],
+    "upper": [],
+    "n_admrule": 0,
+    "n_ordinance": 0,
+    "later_text": false,
+    "effective": "2026-10-02",
+    "n_mentions": 0
+   }
+  },
+  {
+   "uid": "L009766.A26_5",
+   "title": "철도안전법 제26조의5",
+   "verdict": "correct",
+   "why": "준용 of 제26조의4 (제3항), delegation to 국토교통부령, later-text law flagged (시행 2026-12-17).",
+   "expect": {
+    "mutatis_targets": [
+     "L009766.A26_4"
+    ],
+    "substitutions": [],
+    "mutatis_uncertain": false,
+    "terms_used": [
+     "철도차량"
+    ],
+    "terms_defined": [],
+    "delegates_to": [
+     "L010019"
+    ],
+    "lower_articles": [
+     "L010019.A55",
+     "L010019.A69"
+    ],
+    "upper": [],
+    "n_admrule": 0,
+    "n_ordinance": 0,
+    "later_text": true,
+    "effective": "2026-12-17",
+    "n_mentions": 1
+   }
+  },
+  {
+   "uid": "L006972.A6",
+   "title": "농수산물 품질관리법 시행규칙 제6조",
+   "verdict": "correct",
+   "why": "Three 행정규칙 links to the 표준규격 고시 (농산물, 수산물 ...) for a 시행규칙 article that says 고시하여야 한다.",
+   "expect": {
+    "mutatis_targets": [],
+    "substitutions": [],
+    "mutatis_uncertain": false,
+    "terms_used": [],
+    "terms_defined": [],
+    "delegates_to": [],
+    "lower_articles": [],
+    "upper": [],
+    "n_admrule": 3,
+    "n_ordinance": 0,
+    "later_text": false,
+    "effective": "2026-06-26",
+    "n_mentions": 0
+   }
+  },
+  {
+   "uid": "L001823.A77_11",
+   "title": "건축법 제77조의11",
+   "verdict": "correct",
+   "why": "Later-text 건축법: delegation to 시행령 제110조의4 and 제110조의6 (법 제77조의11제2항) matches 제2항 대통령령 wording; terms 건축협정 as abbreviation.",
+   "expect": {
+    "mutatis_targets": [],
+    "substitutions": [],
+    "mutatis_uncertain": false,
+    "terms_used": [
+     "건축",
+     "건축물",
+     "건축협정",
+     "건축협정구역",
+     "건축협정인가권자",
+     "대수선",
+     "도로",
+     "리모델링",
+     "소유자등"
+    ],
+    "terms_defined": [],
+    "delegates_to": [
+     "L002118"
+    ],
+    "lower_articles": [
+     "L002118.A110_4",
+     "L002118.A110_6"
+    ],
+    "upper": [],
+    "n_admrule": 0,
+    "n_ordinance": 0,
+    "later_text": true,
+    "effective": "2027-09-09",
+    "n_mentions": 0
+   }
+  },
+  {
+   "uid": "L011524.A20",
+   "title": "국립대학법인 인천대학교 설립ㆍ운영에 관한 법률 제20조",
+   "verdict": "correct",
+   "why": "No terms, no 준용, no delegation: the bundle holds only the effective-date part, as the article has no cross references.",
+   "expect": {
+    "mutatis_targets": [],
+    "substitutions": [],
+    "mutatis_uncertain": false,
+    "terms_used": [],
+    "terms_defined": [],
+    "delegates_to": [],
+    "lower_articles": [],
+    "upper": [],
+    "n_admrule": 0,
+    "n_ordinance": 0,
+    "later_text": false,
+    "effective": "2026-01-02",
+    "n_mentions": 0
+   }
+  },
+  {
+   "uid": "L000848.A2",
+   "title": "스카우트활동 육성에 관한 법률 제2조",
+   "verdict": "correct",
+   "why": "Defines 스카우트활동; after the 부칙 mask the old blocks that only say \"제2조 ... 생략\" are no longer shown as mentions.",
+   "expect": {
+    "mutatis_targets": [],
+    "substitutions": [],
+    "mutatis_uncertain": false,
+    "terms_used": [],
+    "terms_defined": [
+     "스카우트활동"
+    ],
+    "delegates_to": [],
+    "lower_articles": [],
+    "upper": [],
+    "n_admrule": 0,
+    "n_ordinance": 0,
+    "later_text": false,
+    "effective": "2025-10-01",
+    "n_mentions": 0
+   }
+  },
+  {
+   "uid": "L001589.A19",
+   "title": "소비자기본법 제19조",
+   "verdict": "partly",
+   "why": "Abbreviation 물품등 marked uncertain. One 부칙 keyword mention (2025 부칙 제1조 시행일 text) matches 제19조 somewhere past the excerpt; could not be confirmed.",
+   "expect": {
+    "mutatis_targets": [],
+    "substitutions": [],
+    "mutatis_uncertain": false,
+    "terms_used": [
+     "물품등"
+    ],
+    "terms_defined": [],
+    "delegates_to": [],
+    "lower_articles": [],
+    "upper": [],
+    "n_admrule": 0,
+    "n_ordinance": 0,
+    "later_text": false,
+    "effective": "2026-09-11",
+    "n_mentions": 1
+   }
+  },
+  {
+   "uid": "L013099.A8",
+   "title": "공무원 재해보상법 제8조",
+   "verdict": "correct",
+   "why": "시행령 제14조, 제16조, 제17조, 제19조 cite 법 제8조 (and its 호) as basis; 부칙 제21조 and 제3조 mention 제8조 and are keyword matches marked uncertain.",
+   "expect": {
+    "mutatis_targets": [],
+    "substitutions": [],
+    "mutatis_uncertain": false,
+    "terms_used": [
+     "유족",
+     "장해"
+    ],
+    "terms_defined": [],
+    "delegates_to": [],
+    "lower_articles": [
+     "L013171.A14",
+     "L013171.A16",
+     "L013171.A17",
+     "L013171.A19",
+     "L013171.A49",
+     "L013171.A55",
+     "L013171.A56",
+     "L013174.A2"
+    ],
+    "upper": [],
+    "n_admrule": 0,
+    "n_ordinance": 0,
+    "later_text": false,
+    "effective": "2026-10-02",
+    "n_mentions": 2
+   }
+  },
+  {
+   "uid": "L012329.A6",
+   "title": "노후거점산업단지의 활력증진 및 경쟁력강화를 위한 특별법 시행령 제6조",
+   "verdict": "correct",
+   "why": "시행령 article with abbreviations 공동위원장 and 위원회 (uncertain); 부칙 \"부칙 제6조\" references are no longer counted as mentions.",
+   "expect": {
+    "mutatis_targets": [],
+    "substitutions": [],
+    "mutatis_uncertain": false,
+    "terms_used": [
+     "공동위원장",
+     "위원회"
+    ],
+    "terms_defined": [],
+    "delegates_to": [],
+    "lower_articles": [],
+    "upper": [],
+    "n_admrule": 0,
+    "n_ordinance": 0,
+    "later_text": false,
+    "effective": "2026-09-15",
+    "n_mentions": 0
+   }
+  },
+  {
+   "uid": "L010167.A6",
+   "title": "국립묘지의 설치 및 운영에 관한 법률 시행령 제6조",
+   "verdict": "correct",
+   "why": "준용 of 제5조제2항~제5항 with three substitutions (의사상자 to 순직공무원등, 보건복지부장관 to 중앙행정기관의 장, 제3조제1항 to 제3조제3항); defines 순직공무원등; upper 법 제5조.",
+   "expect": {
+    "mutatis_targets": [
+     "L010167.A5.P2",
+     "L010167.A5.P3",
+     "L010167.A5.P4",
+     "L010167.A5.P5"
+    ],
+    "substitutions": [
+     [
+      "의사상자",
+      "순직공무원등"
+     ],
+     [
+      "보건복지부장관",
+      "중앙행정기관의 장"
+     ],
+     [
+      "제3조제1항",
+      "제3조제3항"
+     ]
+    ],
+    "mutatis_uncertain": false,
+    "terms_used": [],
+    "terms_defined": [
+     "순직공무원등"
+    ],
+    "delegates_to": [],
+    "lower_articles": [],
+    "upper": [
+     "L010013.A5"
+    ],
+    "n_admrule": 0,
+    "n_ordinance": 0,
+    "later_text": false,
+    "effective": "2026-07-01",
+    "n_mentions": 0
+   }
+  },
+  {
+   "uid": "L005529.A44",
+   "title": "항만시설관리권 등록령 제44조",
+   "verdict": "correct",
+   "why": "준용 of 제40조 (제2항); 시행규칙 제15조 cites 영 제44조 as lower article.",
+   "expect": {
+    "mutatis_targets": [
+     "L005529.A40"
+    ],
+    "substitutions": [],
+    "mutatis_uncertain": false,
+    "terms_used": [
+     "등록공무원"
+    ],
+    "terms_defined": [],
+    "delegates_to": [],
+    "lower_articles": [
+     "L008652.A15"
+    ],
+    "upper": [],
+    "n_admrule": 0,
+    "n_ordinance": 0,
+    "later_text": false,
+    "effective": "2022-12-06",
+    "n_mentions": 0
+   }
+  }
+ ]
+}

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """PLAN Q3.2: the measurements quoted in docs/adr/0001-0003. No LLM calls.
 
 Input: a full stage-01/02 output (laws.jsonl, units.jsonl, terms.jsonl) and sym/examples/*.sym.json.

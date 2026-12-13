@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Verbosity levels (-q/-v/-vv/-vvv, LAWLEAN_VERBOSE) and progress bars with elapsed time and ETA (tqdm if installed, else a built-in bar).
 
 [한국어]

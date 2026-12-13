@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Run directories and manifests for lane Q outputs (PLAN §0.2, §1.3), plus corpus pin lookup.
 
 Outputs go to <workspace>/out/runs/<YYYYMMDD-HHMMSS>-<stage>-<4hex>/ with a manifest.json. The workspace is
@@ -87,7 +88,7 @@ class Run:
             commit, dirty = "", False
         lock = ROOT / "corpus.lock.json"
         m = {
-            "schema": "lawlean.run/v1", "run_id": self.run_id, "stage": self.stage, "status": status,
+            "schema": "lawlean.run/v1", "run_id": self.run_id, "stage": self.stage, "stage_id": self.stage, "status": status,
             "started": self.started, "finished": dt.datetime.now().isoformat(timespec="seconds"),
             "inputs": [{"file": str(p), "sha256": sha256(p)} for p in self.inputs if p.is_file()],
             "corpus_pins": self.corpora, "corpus_lock_sha256": sha256(lock) if lock.is_file() else None,

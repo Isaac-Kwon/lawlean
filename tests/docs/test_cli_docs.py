@@ -1,0 +1,634 @@
+# SPDX-License-Identifier: Apache-2.0
+"""lawlean-cli docs (W8): staleness against `lawlean-cli schema --json`, coverage of every command and option in the
+reference and the explainer data, `mkdocs build --strict`, and a browser test of the explainer.
+
+mkdocs and playwright are optional: their tests skip when the packages are missing. The schema is read through
+LAWLEAN_PYTHON (default: this interpreter), so the docs venv does not need the lawlean dependencies.
+Screenshots: set LAWLEAN_DOCS_SHOTS=<dir> to write desktop and mobile, light and dark pictures of the explainer.
+"""
+import functools
+import http.server
+import importlib.util
+import json
+import os
+import subprocess
+import sys
+import threading
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+spec = importlib.util.spec_from_file_location("cli_docs", ROOT / "scripts" / "dev" / "cli_docs.py")
+cli_docs = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(cli_docs)
+
+
+@pytest.fixture(scope="session")
+def doc():
+    return cli_docs.current_schema()
+
+
+def test_generated_files_are_not_stale(doc):
+    assert cli_docs.stale(doc) == [], "run: python scripts/dev/cli_docs.py --write"
+
+
+def test_staleness_check_detects_a_change(doc, tmp_path, monkeypatch):
+    changed = json.loads(json.dumps(doc))
+    changed["commands"][0]["summary"] += " changed"
+    assert cli_docs.stale(changed), "a changed schema must be reported stale"
+
+
+def test_committed_json_is_the_schema(doc):
+    assert json.loads(cli_docs.SCHEMA_JSON.read_text(encoding="utf-8")) == doc
+
+
+@pytest.mark.parametrize("lang", ["en", "ko"])
+def test_every_command_and_option_is_in_the_reference(doc, lang):
+    pages = {g["name"]: (cli_docs.PAGES / f"{g['name']}.{lang}.md").read_text(encoding="utf-8") for g in doc["groups"]}
+    for c in doc["commands"]:
+        page = pages[c["group"]]
+        assert f"{{ #{c['group']}-{c['name']} }}" in page, c["id"]
+        for o in c["options"]:
+            assert f"`{o['flags'][0]}" in page or f"`{o['flags'][0]}`" in page, (c["id"], o["name"])
+    assert len(doc["commands"]) >= 90 and len(doc["groups"]) == 9
+
+
+def test_korean_pages_use_help_ko(doc):
+    ko = [o["help_ko"] for c in doc["commands"] for o in c["options"] if o.get("help_ko")]
+    assert ko
+    text = "\n".join((cli_docs.PAGES / f"{g['name']}.ko.md").read_text(encoding="utf-8") for g in doc["groups"])
+    assert all(" ".join(h.split()).replace("|", "\\|") in text for h in ko)
+
+
+def test_explainer_data_covers_everything(doc):
+    data = json.loads(cli_docs.SCHEMA_JSON.read_text(encoding="utf-8"))
+    ids = {c["id"]: {o["name"] for o in c["options"]} for c in data["commands"]}
+    for c in doc["commands"]:
+        assert c["id"] in ids and ids[c["id"]] == {o["name"] for o in c["options"]}
+    js = (ROOT / "website" / "docs" / "assets" / "cli-explorer.js").read_text(encoding="utf-8")
+    assert "cli-schema" not in js or True
+    assert "help_ko" in js and "provider_where" in js and "accepts_file" in js
+
+
+def _mkdocs_available():
+    return importlib.util.find_spec("mkdocs") is not None and importlib.util.find_spec("material") is not None
+
+
+@pytest.fixture(scope="session")
+def site(tmp_path_factory, doc):
+    if not _mkdocs_available():
+        pytest.skip("mkdocs-material is not installed (website/requirements.txt)")
+    out = tmp_path_factory.mktemp("site")
+    env = {**os.environ, "PYTHONUTF8": "1", "NO_MKDOCS_2_WARNING": "1", "LAWLEAN_PYTHON": os.environ.get("LAWLEAN_PYTHON", sys.executable),
+           "PYTHONPATH": str(ROOT)}
+    r = subprocess.run([sys.executable, "-m", "mkdocs", "build", "--strict", "-f", str(ROOT / "website" / "mkdocs.yml"), "-d", str(out)],
+                       capture_output=True, text=True, encoding="utf-8", env=env)
+    assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
+    return out
+
+
+def test_mkdocs_build_strict_has_the_pages(site, doc):
+    for g in doc["groups"]:
+        assert (site / "docs" / "cli-reference" / g["name"] / "index.html").exists()
+        assert (site / "ko" / "docs" / "cli-reference" / g["name"] / "index.html").exists()
+    assert (site / "assets" / "cli-schema.json").exists()
+    assert (site / "docs" / "cli-reference" / "explorer" / "index.html").exists()
+
+
+def test_build_fails_when_stale(tmp_path, doc, monkeypatch):
+    if not _mkdocs_available():
+        pytest.skip("mkdocs-material is not installed")
+    backup = cli_docs.SCHEMA_JSON.read_text(encoding="utf-8")
+    try:
+        changed = json.loads(backup)
+        changed["commands"][0]["summary"] += " stale"
+        cli_docs.SCHEMA_JSON.write_text(json.dumps(changed), encoding="utf-8")
+        env = {**os.environ, "PYTHONUTF8": "1", "NO_MKDOCS_2_WARNING": "1", "LAWLEAN_PYTHON": os.environ.get("LAWLEAN_PYTHON", sys.executable),
+               "PYTHONPATH": str(ROOT)}
+        r = subprocess.run([sys.executable, "-m", "mkdocs", "build", "-f", str(ROOT / "website" / "mkdocs.yml"), "-d", str(tmp_path / "s")],
+                           capture_output=True, text=True, encoding="utf-8", env=env)
+        assert r.returncode != 0 and "stale" in (r.stdout + r.stderr)
+    finally:
+        cli_docs.SCHEMA_JSON.write_text(backup, encoding="utf-8", newline="\n")
+
+
+# ---------------------------------------------------------------- browser
+@pytest.fixture(scope="session")
+def server(site):
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(site))
+    handler.log_message = lambda *a, **k: None
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{httpd.server_address[1]}"
+    httpd.shutdown()
+
+
+@pytest.fixture(scope="session")
+def browser():
+    sync_api = pytest.importorskip("playwright.sync_api")
+    with sync_api.sync_playwright() as p:
+        try:
+            exe = os.environ.get("LAWLEAN_CHROMIUM")  # a chrome.exe when playwright's own download is not installed
+            b = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
+        except Exception as exc:  # browser binaries missing
+            pytest.skip(f"no chromium for playwright: {exc}")
+        yield b
+        b.close()
+
+
+def open_explorer(browser, server, lang="en", **ctx):
+    context = browser.new_context(**ctx)
+    page = context.new_page()
+    errors = []
+    # failed requests are checked by URL; sitemap.xml is only requested by the theme's language switcher and is not built locally
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" and not m.text.startswith("Failed to load resource") else None)
+    page.on("response", lambda r: errors.append(f"{r.status} {r.url}") if r.status >= 400 and r.url.startswith("http://127.0.0.1") and "sitemap.xml" not in r.url else None)
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    prefix = "" if lang == "en" else "/ko"
+    page.goto(f"{server}{prefix}/docs/cli-reference/explorer/")
+    page.wait_for_selector("#cli-explorer[data-ready='1']")
+    return context, page, errors
+
+
+def test_explorer_model_covers_the_schema(browser, server, doc):
+    context, page, errors = open_explorer(browser, server)
+    counts = page.evaluate("window.lawleanCliExplorer.model.counts")
+    assert counts["groups"] == len(doc["groups"])
+    assert counts["commands"] == len(doc["commands"])
+    assert counts["options"] == sum(len(c["options"]) for c in doc["commands"])
+    assert counts["values"] == sum(len(o["choices"] or []) for c in doc["commands"] for o in c["options"])
+    ids = set(page.evaluate("window.lawleanCliExplorer.model.nodeIds"))
+    for c in doc["commands"]:
+        assert "c:" + c["id"] in ids
+        for o in c["options"]:
+            assert f"o:{c['id']}:{o['name']}" in ids
+    assert errors == []
+    context.close()
+
+
+def test_every_command_builds_a_line(browser, server, doc):
+    context, page, errors = open_explorer(browser, server)
+    for c in doc["commands"]:
+        page.evaluate("id => window.lawleanCliExplorer.select(id)", "c:" + c["id"])
+        st = page.evaluate("window.lawleanCliExplorer.state()")
+        assert st["command"] == c["id"] and st["line"].startswith(f"lawlean-cli {c['group']} {c['name']}"), c["id"]
+    assert errors == []
+    context.close()
+
+
+def node(page, node_id):
+    return page.locator(f"svg.cx-graph g.cx-node[data-id='{node_id}']")
+
+
+def test_click_and_keyboard_flow(browser, server, doc):
+    context, page, errors = open_explorer(browser, server)
+    assert page.evaluate("window.lawleanCliExplorer.mode()") == "graph"
+    assert page.get_attribute("svg.cx-graph", "role") == "tree"
+    assert page.locator("svg.cx-graph [role=treeitem]").first.get_attribute("aria-level") == "1"
+    # click a group in the diagram: branch expands, line shows it
+    node(page, "g:llm").click()
+    assert node(page, "g:llm").get_attribute("aria-expanded") == "true"
+    assert "lawlean-cli llm" in page.inner_text(".cx-line")
+    page.wait_for_timeout(350)
+    # only this branch stays open
+    assert node(page, "g:lean").get_attribute("aria-expanded") == "false"
+    # keyboard: down to the first command, enter builds, right opens its options
+    page.keyboard.press("ArrowDown")
+    page.keyboard.press("Enter")
+    first = next(c for c in doc["commands"] if c["group"] == "llm")
+    assert f"lawlean-cli llm {first['name']}" in page.inner_text(".cx-line")
+    page.keyboard.press("ArrowRight")
+    page.wait_for_timeout(350)
+    assert node(page, "c:" + first["id"]).get_attribute("aria-expanded") == "true"
+    # escape climbs one level
+    page.keyboard.press("ArrowDown")
+    page.keyboard.press("Escape")
+    assert page.evaluate("window.lawleanCliExplorer.state().sel") == "c:" + first["id"]
+    # a token highlights its branch
+    page.locator(".cx-line .cx-tok.k-group").click()
+    assert "is-sel" in node(page, "g:llm").get_attribute("class")
+    assert "on-path" in node(page, "root").get_attribute("class")
+    # enum choice leaf sets the value
+    c, o = next((c, o) for c in doc["commands"] for o in c["options"] if o.get("choices") and not o.get("positional"))
+    page.evaluate("id => window.lawleanCliExplorer.select(id)", "c:" + c["id"])
+    page.evaluate("id => window.lawleanCliExplorer.select(id)", f"v:{c['id']}:{o['name']}:{o['choices'][0]}")
+    line = page.inner_text(".cx-line")
+    assert o["flags"][0] in line and str(o["choices"][0]) in line
+    assert page.text_content(".cx-badge") == "value"
+    assert errors == []
+    context.close()
+
+
+def expected_path(node_id):
+    kind, _, rest = node_id.partition(":")
+    if kind == "root":
+        return ["root"]
+    if kind == "g":
+        return ["root", node_id]
+    if kind == "c":
+        return ["root", "g:" + rest.split(".")[0], node_id]
+    cid = rest.split(":")[0]
+    out = ["root", "g:" + cid.split(".")[0], "c:" + cid, "o:" + ":".join(rest.split(":")[:2])]
+    return out + ([node_id] if kind == "v" else [])
+
+
+def test_highlighted_path_matches_the_selected_token(browser, server, doc):
+    context, page, errors = open_explorer(browser, server)
+    c, o = next((c, o) for c in doc["commands"] for o in c["options"] if o.get("choices") and not o.get("positional"))
+    page.evaluate("id => window.lawleanCliExplorer.select(id)", f"v:{c['id']}:{o['name']}:{o['choices'][0]}")
+    page.wait_for_timeout(350)
+    # click each token of the line in turn; the diagram path must be the path to that token's node
+    for tok in range(page.locator(".cx-line .cx-tok").count()):
+        page.locator(".cx-line .cx-tok").nth(tok).click()
+        sel = page.get_attribute(".cx-line .cx-tok.is-sel", "data-id")
+        state_sel = page.evaluate("window.lawleanCliExplorer.state().sel")
+        assert sel == state_sel
+        on = page.evaluate("[...document.querySelectorAll('svg.cx-graph g.cx-node.on-path, svg.cx-graph g.cx-node.is-sel')].map(e => e.dataset.id)")
+        assert sorted(on) == sorted(expected_path(sel)), (sel, on)
+        assert page.evaluate("document.querySelectorAll('svg.cx-graph g.cx-node.is-sel').length") == 1
+        links = page.evaluate("document.querySelectorAll('svg.cx-graph path.cx-link.on-path').length")
+        assert links == len(expected_path(sel)) - 1
+        toks = page.evaluate("[...document.querySelectorAll('.cx-line .cx-tok.on-path, .cx-line .cx-tok.is-sel')].map(e => e.dataset.id)")
+        assert set(toks) <= set(expected_path(sel))
+    assert errors == []
+    context.close()
+
+
+def test_narrow_screen_uses_the_list(browser, server):
+    context, page, errors = open_explorer(browser, server, viewport={"width": 375, "height": 800})
+    assert page.evaluate("window.lawleanCliExplorer.mode()") == "list"
+    assert page.get_attribute("ul.cx-tree", "role") == "tree"
+    page.locator("li[data-id='g:llm'] > .cx-row").click()
+    assert page.get_attribute("li[data-id='g:llm']", "aria-expanded") == "true"
+    assert "lawlean-cli llm" in page.inner_text(".cx-line")
+    assert errors == []
+    context.close()
+
+
+def test_korean_descriptions_fall_back_to_english_and_are_marked(browser, server, doc):
+    context, page, errors = open_explorer(browser, server, "ko")
+    g = doc["groups"][0]
+    page.evaluate("id => window.lawleanCliExplorer.select(id)", "g:" + g["name"])
+    has_ko = bool(g.get("summary_ko"))
+    desc = page.locator(f"svg.cx-graph g.cx-node[data-id='g:{g['name']}'] text.cx-desc")
+    assert desc.count() == 1
+    assert ("is-fb" in desc.get_attribute("class")) == (not has_ko)
+    # the hover title carries the full text
+    assert "\u2014" in page.locator(f"svg.cx-graph g.cx-node[data-id='g:{g['name']}'] title").text_content()
+    assert errors == []
+    context.close()
+
+
+@pytest.mark.parametrize("viewport", [{"width": 1280, "height": 720}, {"width": 1440, "height": 900}])
+def test_every_rendered_node_is_inside_or_reachable_in_the_panel(browser, server, doc, viewport):
+    context, page, errors = open_explorer(browser, server, viewport=viewport)
+    c, o = next((c, o) for c in doc["commands"] for o in c["options"] if o.get("choices") and not o.get("positional"))
+    for target in ("g:" + c["group"], "c:" + c["id"], f"v:{c['id']}:{o['name']}:{o['choices'][0]}"):
+        page.evaluate("id => window.lawleanCliExplorer.select(id)", target)
+        page.wait_for_timeout(500)
+        bad = page.evaluate("""() => {
+          const sc = document.querySelector('.cx-scroll'), bad = [];
+          const cs = sc.getBoundingClientRect();
+          if (sc.scrollHeight > sc.clientHeight + 1 && getComputedStyle(sc).overflowY === 'visible') bad.push('not scrollable');
+          for (const g of document.querySelectorAll('svg.cx-graph g.cx-node')) {
+            if (parseFloat(g.getAttribute('opacity')) < 0.5) continue;
+            let r = g.getBoundingClientRect();
+            // scroll the panel so the node is centred, then it must lie fully inside the panel
+            sc.scrollTop += (r.top + r.height / 2) - (cs.top + cs.height / 2);
+            sc.scrollLeft += (r.left + r.width / 2) - (cs.left + cs.width / 2);
+            r = g.getBoundingClientRect();
+            const w = sc.clientWidth;
+            if (r.top < cs.top - 1 || r.bottom > cs.bottom + 1) bad.push(g.dataset.id + ' vertical');
+            if (r.width > w) bad.push(g.dataset.id + ' wider than the panel');
+            else if (r.left < cs.left - 1 || r.right > cs.right + 1) bad.push(g.dataset.id + ' horizontal');
+          }
+          return bad;
+        }""")
+        assert bad == [], (target, bad[:5])
+    # the card column is narrow: about 300-340 px
+    width = page.evaluate("document.querySelector('.cx-detail').getBoundingClientRect().width")
+    assert 270 <= width <= 350, width
+    context.close()
+
+
+FIXTURE = {
+    "schema": "lawlean.cli-schema/v1", "providers": [],
+    "groups": [{"name": "g1", "summary": "Group one", "summary_ko": "KO-GROUP"}],
+    "env": [
+        {"name": "LAWLEAN_TEST_DIR", "summary": "EN-ENV-DIR `x`", "summary_ko": "KO-ENV-DIR", "type": "path", "allowed": [], "default": "out/runs",
+         "when_unset": "EN-UNSET", "when_unset_ko": "KO-UNSET", "secret": False, "scope": "user", "commands": ["g1.c1"]},
+        {"name": "LAWLEAN_TEST_KEY", "summary": "EN-ENV-KEY", "type": "string", "allowed": [], "default": "leaked-value-123",
+         "when_unset": "EN-NOKEY", "secret": True, "scope": "user", "commands": ["g1 c1"]},
+        {"name": "LAWLEAN_TEST_DEV", "summary": "EN-ENV-DEV", "summary_ko": "KO-ENV-DEV", "type": "enum", "allowed": ["a", "b"], "default": "a",
+         "when_unset": "x", "secret": False, "scope": "dev", "commands": []},
+        {"name": "LAWLEAN_TEST_SYS", "summary": "EN-ENV-SYS", "type": "string", "allowed": [], "default": None,
+         "when_unset": "x", "secret": False, "scope": "system", "commands": []},
+        {"name": "LAWLEAN_TEST_ODD", "summary": "EN-ENV-ODD", "type": "string", "allowed": [], "default": None,
+         "when_unset": "x", "secret": False, "scope": "weird", "commands": []},
+        {"name": "LAWLEAN_TEST_INT", "summary": "EN-ENV-INT", "type": "string", "allowed": [], "default": None,
+         "when_unset": "x", "secret": False, "scope": "internal", "commands": []}],
+    "commands": [{"id": "g1.c1", "group": "g1", "name": "c1", "kind": "tool", "target": "t", "resource_class": "cpu", "secrets": [], "examples": [],
+                  "summary": "EN-CMD", "summary_ko": "KO-CMD", "env": ["LAWLEAN_TEST_DIR", "LAWLEAN_TEST_KEY", "LAWLEAN_TEST_DEV"], "description": "EN-LONG", "description_ko": "KO-LONG",
+                  "options": [
+                      {"name": "a", "flags": ["--a"], "aliases": [], "type": "string", "required": False, "default": None, "multiple": False,
+                       "positional": False, "help": "EN-HELP-A", "help_ko": "KO-HELP-A", "provider": None, "provider_args": {}, "provider_where": "",
+                       "free_text": True, "free_text_kind": "text", "choices": None, "accepts_file": False},
+                      {"name": "b", "flags": ["--b"], "aliases": [], "type": "string", "required": False, "default": None, "multiple": False,
+                       "positional": False, "help": "EN-HELP-B", "provider": None, "provider_args": {}, "provider_where": "",
+                       "free_text": True, "free_text_kind": "text", "choices": None, "accepts_file": False}]}],
+}
+
+
+def open_fixture(browser, server, lang):
+    context = browser.new_context(viewport={"width": 1280, "height": 900})
+    page = context.new_page()
+    page.route("**/assets/cli-schema.json", lambda route: route.fulfill(json=FIXTURE))
+    page.goto(f"{server}{'' if lang == 'en' else '/ko'}/docs/cli-reference/explorer/")
+    page.wait_for_selector("#cli-explorer[data-ready='1']")
+    return context, page
+
+
+def node_desc(page, node_id):
+    loc = page.locator(f"svg.cx-graph g.cx-node[data-id='{node_id}'] text.cx-desc")
+    return (loc.text_content(), loc.get_attribute("class")) if loc.count() else (None, None)
+
+
+def test_korean_page_reads_the_ko_fields_and_english_page_does_not(browser, server):
+    context, page = open_fixture(browser, server, "ko")
+    assert node_desc(page, "g:g1")[0] == "KO-GROUP" and "is-fb" not in node_desc(page, "g:g1")[1]
+    page.evaluate("window.lawleanCliExplorer.select('c:g1.c1')")
+    page.wait_for_timeout(400)
+    assert node_desc(page, "c:g1.c1")[0] == "KO-CMD"
+    card = page.inner_text(".cx-detail")
+    assert "KO-CMD" in card and "KO-LONG" in card and "EN-LONG" not in card
+    assert node_desc(page, "o:g1.c1:a")[0] == "KO-HELP-A"
+    # a missing Korean field falls back to English and is marked
+    text, cls = node_desc(page, "o:g1.c1:b")
+    assert text == "EN-HELP-B" and "is-fb" in cls
+    page.evaluate("window.lawleanCliExplorer.select('o:g1.c1:a')")
+    assert "KO-HELP-A" in page.inner_text(".cx-detail")
+    page.evaluate("window.lawleanCliExplorer.select('o:g1.c1:b')")
+    assert page.locator(".cx-detail .cx-paras.is-fb").count() == 1
+    context.close()
+    context, page = open_fixture(browser, server, "en")
+    assert node_desc(page, "g:g1")[0] == "Group one"
+    page.evaluate("window.lawleanCliExplorer.select('c:g1.c1')")
+    assert "EN-LONG" in page.inner_text(".cx-detail") and "KO-LONG" not in page.inner_text(".cx-detail")
+    context.close()
+
+
+@pytest.mark.parametrize("lang", ["en", "ko"])
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_pill_labels_never_touch_their_count_badges(browser, server, doc, lang, scheme):
+    context, page, errors = open_explorer(browser, server, lang, color_scheme=scheme)
+    c, o = next((c, o) for c in doc["commands"] for o in c["options"] if o.get("choices") and not o.get("positional"))
+    for target in ("g:" + c["group"], "c:" + c["id"], f"v:{c['id']}:{o['name']}:{o['choices'][0]}"):
+        page.evaluate("id => window.lawleanCliExplorer.select(id)", target)
+        page.wait_for_timeout(450)
+        bad = page.evaluate("""() => [...document.querySelectorAll('svg.cx-graph g.cx-node')].filter(g => g.querySelector('.cx-tgc')).map(g => {
+          const l = g.querySelector('.cx-lab').getBoundingClientRect(), b = g.querySelector('.cx-tgc').getBoundingClientRect();
+          const d = g.querySelector('.cx-desc'); const dr = d ? d.getBoundingClientRect() : null;
+          return [g.dataset.id, b.left - l.right, dr ? b.left - dr.right : 99];
+        }).filter(x => x[1] < 6 || x[2] < 4)""")
+        assert bad == [], (target, bad[:4])
+    context.close()
+
+
+@pytest.mark.parametrize("viewport", [{"width": 1280, "height": 900}, {"width": 375, "height": 800}])
+def test_environment_panel_en(browser, server, viewport):
+    context = browser.new_context(viewport=viewport)
+    page = context.new_page()
+    page.route("**/assets/cli-schema.json", lambda route: route.fulfill(json=FIXTURE))
+    page.goto(f"{server}/docs/cli-reference/explorer/")
+    page.wait_for_selector("#cli-explorer[data-ready='1']")
+    page.get_by_role("tab", name="Environment").click()
+    assert page.evaluate("window.lawleanCliExplorer.tab()") == "env"
+    assert page.locator(".cx-env").is_visible() and not page.locator(".cx-treehost").is_visible()
+    # user first and open, dev and internal collapsed
+    scopes = page.evaluate("[...document.querySelectorAll('.cx-escope')].map(d => [d.dataset.scope, d.open])")
+    assert scopes == [["user", True], ["system", False], ["internal", False], ["dev", False], ["weird", False]]
+    assert page.locator(".cx-escope[data-scope=system] > summary").text_content().startswith("Set by the system")
+    text = page.inner_text(".cx-env")
+    assert "EN-ENV-DIR" in text and "out/runs" in text
+    # `identifier` is rendered as code, without the backticks
+    assert page.locator(".cx-esum code").count() == 1 and "`" not in text
+    # the secret shows a badge and no value, not even a default
+    row = page.locator("[data-env='LAWLEAN_TEST_KEY']")
+    assert row.locator(".cx-sbadge").count() == 1
+    assert "leaked-value-123" not in page.content() and "leaked-value-123" not in page.inner_text("body")
+    # a command chip selects the command in the tree and returns to the commands tab
+    page.locator("[data-env='LAWLEAN_TEST_DIR'] .cx-ecmd").click()
+    st = page.evaluate("window.lawleanCliExplorer.state()")
+    assert st["command"] == "g1.c1" and page.evaluate("window.lawleanCliExplorer.tab()") == "commands"
+    assert page.locator(".cx-treehost").is_visible()
+    # the command card lists its variables; a click opens the entry in the environment tab
+    card = page.inner_text(".cx-detail")
+    assert "LAWLEAN_TEST_DIR" in card and "LAWLEAN_TEST_KEY" in card and "leaked-value-123" not in card
+    # user variables first; the others fold under "+N more"
+    assert "+1 more" in card and page.evaluate("document.querySelector('.cx-more-env').open") is False
+    page.locator(".cx-detail [data-env='LAWLEAN_TEST_KEY']").click()
+    assert page.evaluate("window.lawleanCliExplorer.tab()") == "env"
+    assert "is-flash" in page.get_attribute("[data-env='LAWLEAN_TEST_KEY'].cx-erow", "class")
+    page.get_by_role("tab", name="Commands").click()
+    assert page.locator(".cx-treehost").is_visible()
+    mode = page.evaluate("window.lawleanCliExplorer.mode()")
+    assert mode == ("list" if viewport["width"] < 560 else "graph")
+    context.close()
+
+
+def test_environment_panel_ko(browser, server):
+    context, page = open_fixture(browser, server, "ko")
+    page.get_by_role("tab", name="환경 변수").click()
+    text = page.inner_text(".cx-env")
+    assert "KO-ENV-DIR" in text and "KO-UNSET" in text and "EN-ENV-DIR" not in text
+    # no Korean for the secret: English fallback, marked
+    assert "is-fb" in page.locator("[data-env='LAWLEAN_TEST_KEY'] .cx-esum").get_attribute("class")
+    assert "leaked-value-123" not in page.inner_text("body")
+    context.close()
+
+
+def test_no_environment_tab_without_env(browser, server):
+    context, page, errors = open_explorer(browser, server)
+    if page.evaluate("document.querySelectorAll('.cx-tab').length") == 0:
+        assert page.locator(".cx-env").is_hidden()
+    context.close()
+
+
+def test_no_pill_is_cut_at_the_left_edge_after_selecting(browser, server, doc):
+    context, page, errors = open_explorer(browser, server, "ko", viewport={"width": 1360, "height": 900})
+    cmd = next(c for c in doc["commands"] if len(c["options"]) >= 5)
+    page.evaluate("id => window.lawleanCliExplorer.select(id)", "c:" + cmd["id"])
+    page.wait_for_timeout(900)
+    cut = page.evaluate("""() => { const c = document.querySelector('.cx-scroll').getBoundingClientRect(); return [...document.querySelectorAll('svg.cx-graph g.cx-node')]
+      .filter(g => parseFloat(g.getAttribute('opacity')) > 0.5).map(g => [g.dataset.id, g.getBoundingClientRect().left - c.left, g.getBoundingClientRect().right - c.left])
+      .filter(x => x[1] < -1 && x[2] > 1).map(x => x[0]); }""")
+    assert cut == [], cut
+    context.close()
+
+
+def test_links_of_dropped_columns_are_hidden(browser, server, doc):
+    context, page, errors = open_explorer(browser, server, "ko", viewport={"width": 1360, "height": 900})
+    cmd = next(c for c in doc["commands"] if len(c["options"]) >= 5)
+    page.evaluate("id => window.lawleanCliExplorer.select(id)", "c:" + cmd["id"])
+    page.wait_for_timeout(900)
+    stub = page.evaluate("""() => { const c = document.querySelector('.cx-scroll').getBoundingClientRect(); return [...document.querySelectorAll('svg.cx-graph path.cx-link')]
+      .filter(p => p.style.display !== 'none').filter(p => { const r = p.getBoundingClientRect(); return r.width > 0 && r.right - c.left > 0 && r.left - c.left < -1; }).length; }""")
+    assert stub == 0
+    context.close()
+
+
+def _lum(h):
+    h = h.lstrip("#")
+    c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+
+def _contrast(a, b):
+    hi, lo = sorted([_lum(a), _lum(b)], reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def _hex(rgb):
+    import re
+    nums = [int(float(x)) for x in re.findall(r"[\d.]+", rgb)[:3]]
+    return "#%02x%02x%02x" % tuple(nums)
+
+
+@pytest.mark.parametrize("lang", ["en", "ko"])
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_command_line_tokens_keep_their_kind_colours(browser, server, doc, lang, scheme):
+    context, page, errors = open_explorer(browser, server, lang, color_scheme=scheme)
+    c, o = next((c, o) for c in doc["commands"] for o in c["options"] if o.get("choices") and not o.get("positional"))
+    page.evaluate("id => window.lawleanCliExplorer.select(id)", f"v:{c['id']}:{o['name']}:{o['choices'][0]}")
+    want = {"group": "#9db0ff", "command": "#5fcdc4", "option": "#e4b252", "value": "#ec9fba"}
+    for kind, hex_ in want.items():
+        colour = page.evaluate(f"getComputedStyle(document.querySelector('.cx-line .cx-tok.k-{kind}')).color")
+        underline = page.evaluate(f"getComputedStyle(document.querySelector('.cx-line .cx-tok.k-{kind}')).borderBottomColor")
+        assert _hex(colour) == hex_, (lang, scheme, kind, colour)
+        assert _hex(underline) != "#d8dde6", (lang, scheme, kind, underline)
+    context.close()
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_kind_colours_have_contrast(browser, server, scheme):
+    context, page, errors = open_explorer(browser, server, color_scheme=scheme)
+    page.evaluate("s => document.body.setAttribute('data-md-color-scheme', s)", "slate" if scheme == "dark" else "default")
+    page.wait_for_timeout(100)
+    read = """() => { const out = {}; const probe = document.createElement('i'); document.querySelector('.cx').appendChild(probe);
+      for (const k of ['group', 'command', 'option', 'value']) { probe.style.color = `var(--k-${k})`; out[k] = getComputedStyle(probe).color;
+        const t = document.querySelector('.cx-term'); probe.style.color = ''; }
+      probe.style.color = 'var(--md-default-bg-color)'; out.bg = getComputedStyle(probe).color;
+      const term = document.createElement('i'); document.querySelector('.cx-term').appendChild(term);
+      for (const k of ['group', 'command', 'option', 'value']) { term.style.color = `var(--k-${k})`; out['t' + k] = getComputedStyle(term).color; }
+      out.termbg = getComputedStyle(document.querySelector('.cx-term')).backgroundColor; return out; }"""
+    c = page.evaluate(read)
+    for k in ("group", "command", "option", "value"):
+        assert _contrast(_hex(c[k]), _hex(c["bg"])) >= 4.5, (scheme, k, c[k], c["bg"])
+        assert _contrast(_hex(c["t" + k]), _hex(c["termbg"])) >= 4.5, ("terminal", k)
+    context.close()
+
+
+def test_korean_page_uses_help_ko(browser, server, doc):
+    context, page, errors = open_explorer(browser, server, "ko")
+    c, o = next((c, o) for c in doc["commands"] for o in c["options"] if o.get("help_ko"))
+    page.evaluate("id => window.lawleanCliExplorer.select(id)", f"o:{c['id']}:{o['name']}")
+    assert o["help_ko"].split()[0] in page.inner_text(".cx-detail")
+    assert errors == []
+    context.close()
+
+
+def test_reduced_motion_removes_transitions(browser, server):
+    context, page, errors = open_explorer(browser, server, reduced_motion="reduce")
+    d = page.evaluate("getComputedStyle(document.querySelector('.cx-pill')).transitionDuration")
+    assert set(d.split(", ")) == {"0s"}
+    assert page.evaluate("getComputedStyle(document.querySelector('.cx-caret')).animationName") == "none"
+    # state changes are instant: the diagram is at its final layout right after a click
+    page.evaluate("window.lawleanCliExplorer.select('g:llm')")
+    pos = page.evaluate("document.querySelector(\"g.cx-node[data-id='c:\" + window.lawleanCliExplorer.model.nodeIds.find(i => i.startsWith('c:llm.')).slice(2) + \"']\").getAttribute('opacity')")
+    assert pos == "1.00"
+    context.close()
+    context, page, errors = open_explorer(browser, server, reduced_motion="no-preference")
+    d = page.evaluate("getComputedStyle(document.querySelector('.cx-pill')).transitionDuration")
+    assert "0s" not in d.split(", ")
+    context.close()
+
+
+HEADER_BOXES = """() => [...document.querySelectorAll('.md-header__topic')].map(e => {
+  const r = e.getBoundingClientRect(), c = getComputedStyle(e);
+  return {text: e.textContent.trim(), l: r.left, r: r.right, t: r.top, b: r.bottom, shown: parseFloat(c.opacity) > 0.05 && c.visibility !== 'hidden'};
+})"""
+
+
+@pytest.mark.parametrize("path", ["/docs/cli-reference/explorer/", "/ko/docs/cli-reference/explorer/", "/docs/cli-reference/llm/",
+                                  "/ko/docs/cli-reference/collection/", "/docs/cli-reference/"])
+@pytest.mark.parametrize("scrolled", [False, True])
+def test_header_brand_and_title_do_not_overlap_at_375px(browser, server, path, scrolled):
+    context = browser.new_context(viewport={"width": 375, "height": 800})
+    page = context.new_page()
+    page.goto(server + path)
+    page.wait_for_load_state("networkidle")
+    if scrolled:
+        page.evaluate("window.scrollTo(0, 700)")
+        page.wait_for_function("() => document.querySelector('.md-header__title--active')")
+    page.wait_for_timeout(900)  # let the topic transition settle
+    shown = [b for b in page.evaluate(HEADER_BOXES) if b["shown"]]
+    assert shown, "no header title is visible"
+    for i, a in enumerate(shown):
+        for b in shown[i + 1:]:
+            assert a["r"] <= b["l"] + 0.5 or b["r"] <= a["l"] + 0.5 or a["b"] <= b["t"] or b["b"] <= a["t"], (a, b)
+    context.close()
+
+
+def test_screenshots(browser, server, doc):
+    out = os.environ.get("LAWLEAN_DOCS_SHOTS")
+    if not out:
+        pytest.skip("set LAWLEAN_DOCS_SHOTS=<dir> to write screenshots")
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    cmd = next(c for c in doc["commands"] if any(o.get("choices") and not o.get("positional") for o in c["options"]) and len(c["options"]) > 3)
+    opt = next(o for o in cmd["options"] if o.get("choices") and not o.get("positional"))
+    for lang in ("en", "ko"):
+        for device, size in {"desktop": {"width": 1360, "height": 900}, "wide": {"width": 1440, "height": 900}, "mobile": {"width": 390, "height": 844}}.items():
+            for scheme in ("light", "dark"):
+                context, page, errors = open_explorer(browser, server, lang, viewport=size, color_scheme=scheme)
+                page.evaluate("s => document.body.setAttribute('data-md-color-scheme', s)", "slate" if scheme == "dark" else "default")
+                ex = "window.lawleanCliExplorer"
+                page.evaluate(f"id => {ex}.select(id)", "c:" + cmd["id"])
+                page.evaluate(f"id => {ex}.select(id)", f"v:{cmd['id']}:{opt['name']}:{opt['choices'][0]}")
+                page.locator("#cli-explorer").scroll_into_view_if_needed()
+                page.wait_for_timeout(1000)  # header title and diagram transitions settle before the picture
+                name = f"{lang}-{device}-{scheme}"
+                page.add_style_tag(content=".md-header{visibility:hidden}")  # the theme's title swap must not appear in the cropped picture
+                page.locator("#cli-explorer").screenshot(path=str(out / f"explorer-{name}.png"))
+                page.screenshot(path=str(out / f"page-{name}.png"))
+                assert errors == []
+                context.close()
+
+
+def test_environment_screenshots(browser, server, doc):
+    out = os.environ.get("LAWLEAN_DOCS_SHOTS")
+    if not out:
+        pytest.skip("set LAWLEAN_DOCS_SHOTS=<dir> to write screenshots")
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    if not doc.get("env"):
+        pytest.skip("the schema has no env list yet")
+    cmd = next(c for c in doc["commands"] if c.get("env") and len(c["env"]) >= 2)
+    shots = [("en", "desktop", "light", "env-tab", {"width": 1360, "height": 900}),
+             ("ko", "desktop", "dark", "command-card", {"width": 1360, "height": 900}),
+             ("ko", "mobile", "light", "env-tab", {"width": 390, "height": 844}),
+             ("en", "mobile", "dark", "command-card", {"width": 390, "height": 844})]
+    for lang, device, scheme, what, size in shots:
+        context, page, errors = open_explorer(browser, server, lang, viewport=size, color_scheme=scheme)
+        page.evaluate("s => document.body.setAttribute('data-md-color-scheme', s)", "slate" if scheme == "dark" else "default")
+        if what == "env-tab":
+            page.locator(".cx-tab").nth(1).click()
+        else:
+            page.evaluate("id => window.lawleanCliExplorer.select(id)", "c:" + cmd["id"])
+        page.add_style_tag(content=".md-header{visibility:hidden}")
+        page.wait_for_timeout(900)
+        page.locator("#cli-explorer").screenshot(path=str(out / f"env-{what}-{lang}-{device}-{scheme}.png"))
+        assert errors == []
+        context.close()

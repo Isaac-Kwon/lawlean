@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Core
 import Lawlean.Quantity
 import Lawlean.Legal

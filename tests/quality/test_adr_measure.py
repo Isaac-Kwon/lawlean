@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 from lawlean.lean.symir import Parser
 from lawlean.quality import adr_measure as am
 

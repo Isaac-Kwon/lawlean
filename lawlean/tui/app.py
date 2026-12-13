@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """`lawlean`: terminal client of the daemon. Job monitor, runs, stage launch and presets.
 
 Quitting only detaches: jobs keep running in the daemon, and the next start attaches to them again. The job
@@ -253,6 +254,8 @@ class Lawlean(App):
         self.advance_chain()
 
     def show_detail(self) -> None:
+        if not self.screen_stack:              # a late event while the app is closing
+            return
         main = self.screen_stack[0]
         job = self.jobs.get(self.selected(main.query_one("#jobs", DataTable)) or "")
         summary, bar, log = (main.query_one("#summary", Static), main.query_one("#bar", ProgressBar),
@@ -285,6 +288,8 @@ class Lawlean(App):
         return [x for x in r.content.decode("utf-8", "replace").replace("\r", "\n").split("\n") if x.strip()]
 
     def action_refresh(self) -> None:
+        if not self.screen_stack:
+            return
         main = self.screen_stack[0]
         stages = self.call(self.client.get, "/v1/stages")
         if stages:
@@ -297,14 +302,14 @@ class Lawlean(App):
 
     def refresh_runs(self) -> None:
         got = self.call(self.client.get, "/v1/runs?limit=200")
-        if got:
+        if got and self.screen_stack:
             self.fill(self.screen_stack[0].query_one("#runs", DataTable),
                       {r["run_id"]: (r["run_id"], r["status"], "*" if r.get("current") else "", r.get("model") or "",
                                      r["created_at"]) for r in got["items"]})
 
     def refresh_presets(self) -> None:
         got = self.call(self.client.get, "/v1/presets")
-        if got:
+        if got and self.screen_stack:
             self.presets = {p["name"]: p for p in got["items"]}
             self.fill(self.screen_stack[0].query_one("#presets", DataTable),
                       {k: (k, p["stage"], json.dumps(p["params"], ensure_ascii=False)) for k, p in self.presets.items()})

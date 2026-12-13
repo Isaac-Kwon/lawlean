@@ -1,0 +1,9 @@
+# PROVISIONAL: owner must confirm before publication. Conversion between imprisonment and fine used by PA5 (survey.py penalty) to put the two on one scale.
+# won_per_month: won of maximum fine treated as equal to one month of maximum imprisonment. The statutes fix no such ratio; the rows are scale placeholders to test how sensitive the outlier list is, not a legal claim.
+# source: where the figure comes from; reason: why it is in the table. role: main = used for the severity scale; band_low/band_high = the range inside which the implied fine-to-month ratio of a record counts as unremarkable.
+# Closest statutory anchor (cited from memory, not checked against the text): 형법 제69조 and 제70조 (fine converted to detention in a workhouse when unpaid). It gives no per-month fine value.
+# No figure from this table may go into an exported or public file until the owner confirms it.
+id	label	role	won_per_month	source	reason	status
+V1	low scale	band_low	500000	none verified (placeholder)	lower edge of the band of plausible fine-to-month ratios; 1 month about 0.5 million won	owner must confirm before publication
+V2	mid scale	main	1000000	none verified (placeholder)	round central value; the sanction records commonly pair 1 year with 10 million won, 3 years with 30 million won and 5 years with 50 million won (about 0.8 to 1 million won per month)	owner must confirm before publication
+V3	high scale	band_high	2000000	none verified (placeholder)	upper edge of the band; 1 month about 2 million won	owner must confirm before publication

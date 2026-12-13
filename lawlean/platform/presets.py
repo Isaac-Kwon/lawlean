@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Named parameter sets: out/presets/<name>.json, plus [presets.*] of the config files (read only)."""
 from __future__ import annotations
 

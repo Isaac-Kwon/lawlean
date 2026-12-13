@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Corpus pin check before a stage runs (the logic of scripts/dev/check_pins.py, per corpus)."""
 from __future__ import annotations
 

@@ -1,9 +1,13 @@
+# SPDX-License-Identifier: Apache-2.0
 """Read the argparse definition of a script or module without running it.
 
 ``python -m lawlean.cli.introspect <script.py|module:name> ...`` prints one JSON document with the parser of each
 target. The target is run as ``__main__`` with ``argparse`` patched so that the first ``parse_args`` call stops
 the program and hands over the finished parser (sub-commands included). Nothing else of the script runs.
 The result feeds ``lawlean/cli/tool_specs.json`` (see ``lawlean.cli.schema``); a test regenerates it.
+
+The result must not depend on the machine: many scripts default ``--jobs`` or ``--workers`` to a value derived from the
+CPU count, so the target runs with a fixed CPU count (``FIXED_CPUS``) and the recorded defaults are those of such a machine.
 """
 from __future__ import annotations
 
@@ -13,6 +17,20 @@ import os
 import runpy
 import sys
 from pathlib import Path
+
+
+FIXED_CPUS = 8
+
+
+def fix_cpu_count() -> None:
+    """Report FIXED_CPUS everywhere a script may ask, so that CPU-derived defaults are the same on every machine."""
+    import multiprocessing
+    os.cpu_count = lambda: FIXED_CPUS
+    multiprocessing.cpu_count = lambda: FIXED_CPUS
+    if hasattr(os, "sched_getaffinity"):
+        os.sched_getaffinity = lambda pid: set(range(FIXED_CPUS))
+    if hasattr(os, "process_cpu_count"):
+        os.process_cpu_count = lambda: FIXED_CPUS
 
 
 class _Captured(Exception):
@@ -87,6 +105,7 @@ def capture(target: str) -> dict:
 
 
 def main(argv: list[str]) -> int:
+    fix_cpu_count()
     out = {}
     devnull = open(os.devnull, "w", encoding="utf-8")
     real = sys.stdout

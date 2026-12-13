@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Q6.1 source-to-IR coverage gate: omission checks and anchors over the answers of a sym run.
 
   python scripts/q6_coverage.py --run <out>/runs/<batch-recover id>/sym_run/haiku_laws --out <stage 01-02 out>

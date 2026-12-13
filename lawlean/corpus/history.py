@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Find and materialize old statute versions from the legalize-kr git history (one amendment = one commit, commit date = promulgation date; dates before 1970 are fixed at 1970-01-01).
 
 [한국어]

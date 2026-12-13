@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The daemon's dataset cache, and collecting outputs while another handle holds a work file."""
 import hashlib
 import threading

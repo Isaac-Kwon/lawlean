@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Q2 analyses on a three-article synthetic run."""
 import json
 from contextlib import contextmanager

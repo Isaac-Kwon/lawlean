@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Two graph runs side by side: what the newer one adds, drops or resolves differently, with seeded samples of each
 kind of change for hand checking. Every changed edge is a review candidate, not an error of either run.
 

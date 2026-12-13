@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Base vocabulary layer: the six foundational codes as shared Lean symbols.
 
   build  vocab/base_terms.txt + parsed six codes → lean/Lawlean/Base/*.lean, vocab/base_terms.resolved.jsonl

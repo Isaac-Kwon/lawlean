@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Prepare and execute one stage run and write its manifest (docs/contracts/run.md)."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Pausing a job that has only just started, building the query catalog as a job, listing a run's files."""
 import pytest
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The HTTP and WebSocket interface of lawleand (docs/contracts/daemon-openapi.yaml, daemon-api.md)."""
 from __future__ import annotations
 

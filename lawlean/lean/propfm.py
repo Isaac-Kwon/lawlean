@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Propositional skeletons of sym formulas (mirror of `Lawlean.Check.Fm` in lean/Lawlean/Check.lean).
 
 Every atom `P(x, y)`, every reference `@breach[N](x)`, every equality and every quantified subformula becomes a

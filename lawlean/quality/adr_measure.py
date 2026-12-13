@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Measurements behind the Q3.2 decision records in docs/adr/."""
 from __future__ import annotations
 

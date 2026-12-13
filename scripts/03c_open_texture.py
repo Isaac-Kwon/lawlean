@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Stage 3c: open-texture registry (불확정 개념).
 
 Finds phrases such as "정당한 사유" and "지체 없이" in every unit, maps each occurrence 1:1 to a Lean `OT.*`

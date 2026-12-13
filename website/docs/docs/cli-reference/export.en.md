@@ -1,0 +1,121 @@
+# `lawlean-cli export`
+
+Publish data: export trees, release bundles, the query catalog.
+
+| Commands | Summary |
+|---|---|
+| [`data`](#export-data) | Export runs to a lawlean-data tree |
+| [`index`](#export-index) | Build the query catalog (statistics, text search) from the adopted runs |
+| [`precedent`](#export-precedent) | Write the viewer's precedent data |
+| [`release`](#export-release) | Build the analysis dataset release (Parquet and CSV tables) |
+| [`split`](#export-split) | Split one export tree into a data tree and a Lean tree |
+
+### `export data` { #export-data }
+
+Export runs to a lawlean-data tree
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+Environment: `LAWLEAN_LAWS`
+
+**Examples**
+
+```bash
+lawlean-cli export data --run <RUN> --to <TO>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--run` (repeatable) | `string` |  | yes | from `runs`; accepts `@file` | input run (repeatable; later ones win) |
+| `--to` | `path` |  | yes | free path | export tree (lawlean-data checkout) |
+| `--lean-to` | `path` |  |  | from `workspace_repos` | write the Lean files to their own tree (lawlean-lean checkout) |
+| `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | law uid (repeatable, or comma separated) |
+| `--out-root` | `path` |  |  | free path | where run_ids are looked up |
+| `--sym-units` | `path` |  |  | free path | units.jsonl the sym run was made from; articles whose text hash differs are left out |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+
+### `export index` { #export-index }
+
+Build the query catalog (statistics, text search) from the adopted runs
+
+Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+Build the query catalog (statistics, text search) from the adopted runs. Writes: `catalog_report`.
+
+Environment: `LAWLEAN_LAWS`
+
+**Examples**
+
+```bash
+lawlean-cli export index
+lawlean-cli export index --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--no-closure` | `boolean` |  |  | switch | Skip building the closure index (faster, but closure queries are unavailable). |
+| `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+
+### `export precedent` { #export-precedent }
+
+Write the viewer's precedent data
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+Environment: `LAWLEAN_LAWS`
+
+**Examples**
+
+```bash
+lawlean-cli export precedent <TO>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `to` (positional) | `path` |  | yes | free path | JSON file to write (the viewer's src/precedents/data.json) |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+
+### `export release` { #export-release }
+
+Build the analysis dataset release (Parquet and CSV tables)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+Environment: `LAWLEAN_LAWS`
+
+**Examples**
+
+```bash
+lawlean-cli export release --db <DB> --to <TO> --data-repo <DATA_REPO>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--db` | `path` |  | yes | free path | catalog (out/index/lawlean.duckdb) |
+| `--to` | `path` |  | yes | free path | new bundle directory |
+| `--data-repo` | `path` |  | yes | from `workspace_repos` | lawlean-data checkout (LICENSE, CITATION.cff) |
+| `--name` | `string` |  |  | free text | release name (default: the directory name) |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+
+### `export split` { #export-split }
+
+Split one export tree into a data tree and a Lean tree
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+Environment: `LAWLEAN_LAWS`
+
+**Examples**
+
+```bash
+lawlean-cli export split <TREE> --to <TO> --lean-to <LEAN_TO>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `tree` (positional) | `path` |  | yes | free path | single export tree |
+| `--to` | `path` |  | yes | free path | data tree to write |
+| `--lean-to` | `path` |  | yes | from `workspace_repos` | Lean tree to write |
+| `--plain` | `boolean` | `false` |  | switch | status lines instead of the progress screen |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |

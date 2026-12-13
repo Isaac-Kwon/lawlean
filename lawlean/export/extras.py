@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """clauses.jsonl, notes.jsonl and findings.jsonl (export.md §5) from the rule-based outputs of a run.
 
 Only analysis values leave this module: unit ids, law ids, dates, codes, numbers, defined terms and

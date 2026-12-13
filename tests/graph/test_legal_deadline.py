@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """SP6: `lawlean.graph.legal.deadline` agrees with `Lawlean.Foundation.expiry` (Lean) over modes and dates.
 
 Python's `deadline` always moves a last day on a Sunday (and Saturday, with `saturday_off`) or holiday to the next
@@ -82,7 +83,11 @@ def lean_source(cs: list) -> str:
     return "\n".join(lines) + "\n"
 
 
+BUILT = ROOT / "lean" / ".lake" / "build" / "lib" / "lean" / "Lawlean" / "Foundation" / "Period.olean"
+
+
 @pytest.mark.skipif(not shutil.which("lake"), reason="lake not on PATH")
+@pytest.mark.skipif(not BUILT.is_file(), reason="the Lean library is not built here (run `lake build` in lean/ first)")
 def test_deadline_matches_foundation_expiry(tmp_path):
     cs = cases()
     f = tmp_path / "Differential.lean"

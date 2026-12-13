@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Run directories and manifests under <workspace>/out/runs (PLAN §1.3, schema lawlean.run/v1)."""
 from __future__ import annotations
 
@@ -56,7 +57,7 @@ def write_manifest(rd: Path, stage: str, *, params: dict, inputs: list, outputs:
     history = old.pop("history", [])
     if old:
         history.append(old)
-    m = {"schema": "lawlean.run/v1", "run_id": rd.name, "stage": stage, "status": status,
+    m = {"schema": "lawlean.run/v1", "run_id": rd.name, "stage": stage, "stage_id": stage, "status": status,
          "updated": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
          "code_commit": code_commit(), "model": model, "params": params, "inputs": inputs,
          "corpus_lock_sha256": sha256(lock) if lock.exists() else None,

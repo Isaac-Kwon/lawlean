@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Run library: manifests, hashes, status, locks and current pointers (docs/contracts/run.md)."""
 from __future__ import annotations
 
@@ -5,6 +6,7 @@ import datetime as dt
 import hashlib
 import json
 import os
+import re
 import secrets
 import socket
 import subprocess
@@ -195,7 +197,13 @@ class Run:
     def path(self, output: dict) -> Path:
         return self.root / output["path"].rstrip("/")
 
+    @property
+    def inferred(self) -> bool:
+        return "inferred" in self.m
+
     def save(self) -> None:
+        if self.inferred:
+            raise RunError(f"{self.id}: the manifest was written outside the executor and is read-only")
         errs = validate(self.m)
         if errs:
             raise RunError(f"invalid manifest {self.id}: " + "; ".join(errs[:5]))
@@ -241,14 +249,105 @@ def create(out: Path, stage_id: str, version: int = 1, **fields) -> Run:
     return run
 
 
+ALIASES = {"graph": "02_build_graph", "analyses": "03_analyses", "enumerate": "01_enumerate"}
+SCRIPT_RE = re.compile(r"(?:^|[\s/\\])scripts[/\\]([\w.]+\.py)")
+
+
+def infer_stage(m: dict) -> tuple[str, str]:
+    """(stage id, how) of a manifest that does not carry ``stage.id``. Order: ``stage_id`` written by the script,
+    the script named in params.command, the stage name (as a stage or tool id, or an alias), the run id suffix.
+    A name that matches nothing is kept as written (how = "as-written")."""
+    from . import stages
+    if isinstance(m.get("stage_id"), str) and m["stage_id"]:
+        return m["stage_id"], "stage_id"
+    cmd = (m.get("params") or {}).get("command") if isinstance(m.get("params"), dict) else None
+    cmd = " ".join(cmd) if isinstance(cmd, list) else cmd
+    found = SCRIPT_RE.search(cmd) if isinstance(cmd, str) else None
+    if found:
+        hits = [s.id for s in stages.STAGES if s.script == found.group(1) and s.kind == "stage"] or \
+               [s.id for s in stages.STAGES if s.script == found.group(1)]
+        if len(hits) == 1:
+            return hits[0], "script"
+    run_id = str(m.get("run_id") or "")
+    for how, name in (("stage-name", m.get("stage") if isinstance(m.get("stage"), str) else None),
+                      ("run-id", run_id[16:-5] or None)):
+        if not name:
+            continue
+        norm = name.replace("-", "_")
+        for cand in (name, ALIASES.get(name), norm, f"tool_{norm}"):
+            if cand and cand in stages.BY_ID:
+                return cand, how
+        tails = [s.id for s in stages.STAGES if s.id.endswith("_" + norm) and s.kind == "tool"]
+        if len(tails) == 1:
+            return tails[0], how
+    name = m.get("stage") if isinstance(m.get("stage"), str) else run_id[16:-5]
+    return name or "unknown", "as-written"
+
+
+def _artifact_of(path: str) -> str:
+    from . import stages
+    path = path.replace("\\", "/")
+    for artifact, paths in stages.ART.items():
+        for p in paths:
+            if path == p or (p.endswith("/") and path.startswith(p)):
+                return artifact
+    return ""
+
+
+def normalize(m: dict) -> dict:
+    """An older or standalone manifest (``stage`` a plain string, ``file`` instead of ``path``, status ``ok``) as
+    lawlean.run/v1 fields, in memory only; the file is never rewritten. ``stage.inferred`` says how the stage id was
+    found, ``inferred`` lists every field that was filled in. Such a run cannot be adopted or saved."""
+    if isinstance(m.get("stage"), dict) and m["stage"].get("id"):
+        return m
+    sid, how = infer_stage(m)
+    n = dict(m)
+    filled = ["stage"]
+    n["stage"] = {"id": sid, "version": 1, "inferred": how}
+    def put(key, value):
+        if key not in n or n[key] is None:
+            n[key] = value
+            filled.append(key)
+    status = {"ok": "succeeded"}.get(n.get("status"), n.get("status")) or "succeeded"
+    if status != n.get("status"):
+        filled.append("status")
+    n["status"] = status if status in TRANSITIONS else "succeeded"
+    put("created_at", n.get("created") or n.get("started") or n.get("started_at") or n.get("updated") or "")
+    put("ended_at", n.get("finished") or n.get("updated") or n.get("created_at"))
+    put("origin", "standalone")
+    put("inputs", [])
+    put("parent_runs", [])
+    put("params", {})
+    outs = []
+    for o in n.get("outputs") or []:
+        o = {"file": o} if isinstance(o, str) else o if isinstance(o, dict) else {}
+        path = o.get("path") or o.get("file") or ""
+        outs.append({**o, "path": path, "artifact": o.get("artifact") or _artifact_of(path)})
+    n["outputs"] = outs
+    pins = n.get("corpus_pins") if isinstance(n.get("corpus_pins"), dict) else {}
+    put("corpus", {"lock_sha256": n.get("corpus_lock_sha256"),
+                   "pins": [{"name": k, "commit": (v or {}).get("commit") if isinstance(v, dict) else v}
+                            for k, v in pins.items()]})
+    put("code", n.get("code") if isinstance(n.get("code"), dict) else
+        {"repo": "lawlean", "commit": n.get("code_commit") or "", "dirty": bool(n.get("code_dirty"))})
+    n["note"] = n.get("note") or NO_ADOPT + " manifest written outside the executor; fields inferred"
+    n["inferred"] = sorted(set(filled))
+    return n
+
+
 def read(manifest_path: Path, workspace: Path | None = None) -> Run | None:
-    """None for a missing file or a manifest that is not lawlean.run/v1."""
+    """None for a missing file or a manifest that is not lawlean.run/v1 (or lawlean-ml.run/v1). An older manifest
+    without ``stage.id`` is read through ``normalize``."""
     try:
         m = json.loads(manifest_path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
-    if not isinstance(m, dict) or m.get("schema") != SCHEMA or not isinstance(m.get("stage"), dict):
+    if not isinstance(m, dict) or m.get("schema") not in (SCHEMA, "lawlean-ml.run/v1") or not m.get("run_id"):
         return None
+    if not isinstance(m.get("stage"), dict) or not m["stage"].get("id"):
+        if not isinstance(m.get("stage"), (str, dict)):
+            return None
+        m = normalize(m)
     d = manifest_path.parent
     root = d
     ref = d / "ref.json"        # by-reference import: outputs live elsewhere in the workspace

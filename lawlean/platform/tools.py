@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Tool stages: every script or module that is not a pipeline stage, made runnable like one.
 
 Each entry of ``TOOLS`` becomes a ``Stage`` (kind ``tool``), so the command runs inline (``lawlean-cli run``), as a
@@ -74,7 +75,23 @@ TOOLS: list[Tool] = [
     T("analysis", "q5-corpus", "scripts/q5_corpus.py", "Corpus measurements for Q5"),
     T("analysis", "quantities", "scripts/quantities.py", "Numbers in sym answers as typed values (N1.1)"),
     T("analysis", "extract-rules", "scripts/extract_rules.py", "Extract by rule what needs no model: sanctions, delegations, comparisons", out_flag="to"),
+    T("analysis", "survey-network", "scripts/survey.py", "Law and article network: degree, PageRank, k-core, betweenness, communities, reading burden (PA1)", sub="network", out_flag="out"),
+    T("analysis", "survey-complexity", "scripts/survey.py", "Article complexity metrics and composite score by law, ministry and year (PA2)", sub="complexity", out_flag="out"),
+    T("analysis", "survey-abbrev", "scripts/survey.py", "Defined-term and abbreviation consistency review candidates (PA4)", sub="abbrev", out_flag="out"),
+    T("analysis", "survey-delegation-scope", "scripts/survey.py", "Scope classes of the delegations: stated, partial, blanket, procedure (PA7)", sub="delegation-scope", out_flag="out"),
+    T("analysis", "survey-legal-checks", "scripts/survey.py", "Stage 03d on the graph run: periods, deeming, 준용, transitional rules, court annotations (input of PA8)", sub="legal-checks", out_flag="out"),
+    T("analysis", "survey-procedure-periods", "scripts/survey.py", "The same procedure with different periods, by procedure noun, with the outliers (PA8)", sub="procedure-periods", out_flag="out"),
+    T("analysis", "survey-bodies", "scripts/survey.py", "Registry of bodies created by statute, who refers to them, near-duplicate names (PA9)", sub="bodies", out_flag="out"),
+    T("analysis", "survey-style", "scripts/survey.py", "Plain-statute wording rule hits per law and ministry, from a sourced rule table (PA3)", sub="style", out_flag="out"),
+    T("analysis", "survey-boilerplate", "scripts/survey.py", "Boilerplate clusters (shingles + MinHash), deviants and 양벌규정 without the due-care proviso (PA6)", sub="boilerplate", out_flag="out"),
+    T("analysis", "survey-penalty", "scripts/survey.py", "Penalty proportionality on sanction records; provisional, owner must confirm the ratio table (PA5)", sub="penalty", out_flag="out"),
     T("analysis", "foundation-measure", "scripts/foundation_measure.py", "Measure how sym answers name their predicates (ADR 0004)"),
+    T("analysis", "reader-impact", "scripts/reader.py", "Amendment impact index: what depends on each article, to what depth (RE3)",
+      sub="impact", out_flag="dest"),
+    T("analysis", "reader-bundle", "scripts/reader.py", "Article reading bundles: 준용 targets, terms, delegation chain, 부칙, decisions (RE1)",
+      sub="bundle", out_flag="dest"),
+    T("analysis", "reader-obligations", "scripts/reader.py", "Per-actor obligation sheets: filings, deadlines, forms, sanctions (RE2)",
+      sub="obligations", out_flag="dest"),
     T("analysis", "prefilter", "scripts/t0_prefilter.py", "Rule routes over the pinned corpora (T0 prefilter)",
       corpora=("legalize-kr", "admrule-kr", "ordinance-kr")),
     # --- llm
@@ -97,6 +114,7 @@ TOOLS: list[Tool] = [
       run_as="lawlean.quality.grounding"),
     T("quality", "check-pins", "scripts/dev/check_pins.py", "Check that every corpus is at its pinned commit"),
     T("quality", "linkcheck", "scripts/dev/linkcheck.py", "Check relative links and heading anchors in Markdown files"),
+    T("quality", "spdx", "scripts/dev/spdx.py", "Check or add the SPDX licence header of every tracked source file"),
     # --- lean
     T("lean", "check", "scripts/05_lean_check.py", "Collect Lean drafts and compile them", resource_class="lean"),
     T("lean", "validate", "scripts/dev/validate_lean.py", "Run the Lean validation suite", resource_class="lean"),
@@ -189,15 +207,28 @@ def build() -> list:
     return out
 
 
-def regenerate() -> dict:
-    """Run the introspection in a fresh interpreter and return the specs (what the snapshot must equal)."""
-    root = Path(__file__).resolve().parents[2]
-    targets = sorted({t.target for t in TOOLS if not t.target.startswith("manual:")})
+def introspection_env() -> tuple[Path, dict]:
+    """(repo root, environment) of the introspection process: the checkout and, when there is one, lawlean-ml."""
     import os
     from lawlean.platform import mlpath
+    root = Path(__file__).resolve().parents[2]
     found = mlpath.ml_dir()
     env_path = str(found) if found else ""
-    env = {**os.environ, "PYTHONUTF8": "1", "PYTHONPATH": os.pathsep.join(filter(None, [str(root), env_path]))}
+    return root, {**os.environ, "PYTHONUTF8": "1", "PYTHONPATH": os.pathsep.join(filter(None, [str(root), env_path]))}
+
+
+def ml_importable() -> bool:
+    """Whether lawlean_ml is a real package for the introspection process (a bare directory does not count)."""
+    root, env = introspection_env()
+    r = subprocess.run([sys.executable, "-c", "import importlib.util as u; s = u.find_spec('lawlean_ml'); "
+                        "print(bool(s and s.origin))"], capture_output=True, text=True, env=env, cwd=root)
+    return r.stdout.strip() == "True"
+
+
+def regenerate() -> dict:
+    """Run the introspection in a fresh interpreter and return the specs (what the snapshot must equal)."""
+    root, env = introspection_env()
+    targets = sorted({t.target for t in TOOLS if not t.target.startswith("manual:")})
     r = subprocess.run([sys.executable, "-m", "lawlean.cli.introspect", *[
         str(root / t) if t.startswith("scripts/") else t for t in targets]], capture_output=True, text=True,
         encoding="utf-8", env=env, cwd=root)

@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 -- law: 신용정보의 이용 및 보호에 관한 법률 (L001540, MST 285955) — corpus: legalize-kr @ 430ea6e8 (pinned 2026-12-09)
 import Lawlean.PIPA.Terms
 

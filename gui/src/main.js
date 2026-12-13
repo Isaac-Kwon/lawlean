@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Electron main process of lawlean-gui: attach to the daemon, then show the viewer build from app://lawlean.
 // Closing the window never stops the daemon or its jobs.
 import { app, BrowserWindow, dialog, net, protocol, session, shell } from "electron";

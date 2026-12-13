@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The extraction run: rule records over the pinned graph run, admin-rule delegation edges, the sanction
 comparison with model answers, rule-filled answer copies and the coverage gate before and after. See
 scripts/extract_rules.py."""
@@ -335,7 +336,8 @@ def manifest(to: Path, a, started: str) -> None:
     outputs = [{"file": p.relative_to(to).as_posix(), "sha256": runs.sha256_file(p)}
                for p in sorted(to.rglob("*")) if p.is_file() and p.name != "manifest.json"]
     (to / "manifest.json").write_text(json.dumps({
-        "schema": "lawlean.run/v1", "run_id": to.name, "stage": "extract_rules", "status": "ok", "created": started,
+        "schema": "lawlean.run/v1", "run_id": to.name, "stage": "extract_rules", "stage_id": "tool_analysis_extract_rules",
+        "status": "ok", "created": started,
         "updated": runs.now(), "code_commit": commit(a.repo), "model": "",
         "params": {"command": "python scripts/extract_rules.py " + " ".join(a.argv), "seed": a.seed,
                    "profile": a.profile, "workers": a.workers, "sample": SAMPLE, "ml_commit": commit(a.ml),

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Terminal view of a verify run: phase, progress, one row per worker, status and keys (p pause, r resume,
 + / - workers, q stop). Plain lines when stderr is not a terminal, with --no-tui or LAWLEAN_TUI=0."""
 from __future__ import annotations

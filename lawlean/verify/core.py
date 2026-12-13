@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Shared helpers of the reference checks. Nothing here calls the extractor (lawlean/graph/refs.py): the checks
 read the graph's edges and the statute text and judge them by their own patterns."""
 from __future__ import annotations

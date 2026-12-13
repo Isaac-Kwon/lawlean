@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Stall watchdog for the threaded LLM scripts: when no request has been in flight for `idle` seconds while work
 is still pending, write every thread's stack (faulthandler), the pool state and what the workers are doing to
 <dir>/stall_<time>.txt, and say so in the log. Repeats at most every 5 minutes while the stall lasts.

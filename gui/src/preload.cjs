@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // The only thing the page gets from the shell: the port of the daemon it was started against.
 const { contextBridge } = require("electron");
 

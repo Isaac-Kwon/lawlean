@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """SP4 rule checks that need no IR: citation wording, sanctions whose target is deleted, R3 split by 부칙 deeming.
 
   python scripts/q7_rule_checks.py --out <graph run or stage 01/02 output> [--sanctions <sanctions.jsonl>]

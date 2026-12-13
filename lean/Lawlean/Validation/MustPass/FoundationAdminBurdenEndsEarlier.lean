@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Foundation.Period
 
 /-! 행정기본법 제6조제2항: a 10-day burden period ends before the civil period, whatever the holidays. -/

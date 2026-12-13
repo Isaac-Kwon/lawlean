@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """``lawlean-gui``: find or start the local daemon, locate the Electron shell, open it detached.
 
 The daemon and the shell both outlive this command: closing the window never stops a job.

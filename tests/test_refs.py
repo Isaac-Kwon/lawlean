@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """참조 추출기 회귀 테스트. 실행: python -m pytest tests  (또는 python tests/test_refs.py)"""
 import sys
 from pathlib import Path

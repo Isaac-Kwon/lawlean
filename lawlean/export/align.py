@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Where in the statute text each symbol and text field of a sym record comes from (export.md §5, `sym.align`).
 
 Rules only, no model call. A symbol is looked for where the item that uses it can have taken it from: the clause

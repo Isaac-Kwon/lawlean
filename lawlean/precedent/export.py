@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Write the viewer's precedent data: the case files plus the Lean text of each case and of the provisions.
 
     python -m lawlean.precedent.export ../../lawlean-viewer/src/precedents/data.json

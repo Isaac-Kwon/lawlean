@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Concept closure: everything linked to one item, transitively (scripts/18_closure.py).
 
 A typed graph over the reference graph (02), the base vocabulary (vocab/) and a sym run (13):

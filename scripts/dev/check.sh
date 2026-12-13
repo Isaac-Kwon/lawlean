@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # All checks: pytest, lake build, Lean validation suite. Works from the main checkout and from a worktree.
 # Python: $LAWLEAN_PYTHON, else .venv of this checkout, else .venv of the main checkout.
 set -euo pipefail
@@ -22,8 +23,9 @@ if [ -z "$py" ]; then
 fi
 
 cd "$root"
+echo "== lake build"; (cd lean && lake build)     # first: the Lean differential tests need the built library
+echo "== SPDX headers"; "$py" scripts/dev/spdx.py --check
 echo "== pytest";     "$py" -m pytest tests -q
-echo "== lake build"; (cd lean && lake build)
 if [ -f scripts/dev/validate_lean.py ]; then
   echo "== Lean validation"; "$py" scripts/dev/validate_lean.py
 fi

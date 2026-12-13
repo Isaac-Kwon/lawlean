@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Rule extractors on small made-up provisions."""
 from lawlean.extract import compare, delegation, fill, gosi, money, mutatis, sanction, templates
 from lawlean.extract.units import Article, Laws

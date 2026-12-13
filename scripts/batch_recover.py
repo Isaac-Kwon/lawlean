@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Recover Message Batch results from the Anthropic account. Owner-only tool: `list` and `fetch-all` need
 ANTHROPIC_API_KEY. Results can be downloaded for 29 days after a batch was created.
 

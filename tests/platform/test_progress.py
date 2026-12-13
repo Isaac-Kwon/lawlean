@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The progress protocol, the batch_map stage built on it, pausing a job, and the job view."""
 import asyncio
 import json

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Delegations to admin rules that law.go.kr lists (cached lsDelegated answers, 위임행정규칙), resolved to the
 admrule-kr files. They are their own delegation source and never merged with the edges read from the text."""
 from __future__ import annotations

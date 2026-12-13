@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Accepted sym answers of a run → Lean per law group → compile, with a pass-rate report. No LLM.
 
   python scripts/dev/sym_lean_batch.py gen     --sym <sym_run/name> --out <pipeline out> --run <new run dir>

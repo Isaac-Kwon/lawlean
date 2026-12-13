@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Inventory of every script and entry point, its behaviours, and the command that covers each (P5.1).
 
 ``rows()`` builds the table from the stage registry, the tool list and the declarations below, so it cannot fall
@@ -37,6 +38,7 @@ ENTRY_POINTS = {
 DEV = {
     "scripts/dev/check.ps1": "runs the whole test and build suite for the repository",
     "scripts/dev/check.sh": "same, for POSIX shells",
+    "scripts/dev/cli_docs.py": "regenerates and checks the CLI reference pages of the docs site from the command schema",
 }
 RETIRED = {
     "out/lawgo_fetch_all.py": ("collection.lawgo-collect-all", "first version of scripts/collect_lawgo_all.py; replaced by it"),

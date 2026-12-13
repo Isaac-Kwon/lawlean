@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Choice providers: the valid values of an option, read from the real state of the workspace.
 
 A provider is a function ``(cfg, **args) -> list[{"value", "label"}]``. Values are what the command takes; labels

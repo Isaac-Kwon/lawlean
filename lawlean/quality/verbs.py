@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Legal verb lexicon candidates (PLAN Q1.3): clause-final predicate frequencies with hand-listed
 near-synonym groups. The groups and notes are review candidates for the maintainer, not settled definitions."""
 from __future__ import annotations

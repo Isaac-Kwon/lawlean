@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """`lawlean-cli index build` as the stage index_build: the query catalog of the adopted runs."""
 import argparse
 import dataclasses

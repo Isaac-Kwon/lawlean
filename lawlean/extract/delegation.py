@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Delegation wording of a unit ("대통령령으로 정하는 사유"): instrument and what is delegated."""
 from __future__ import annotations
 

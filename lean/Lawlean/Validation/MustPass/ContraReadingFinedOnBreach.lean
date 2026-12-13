@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Examples.ContraReading
 
 /-! With the contrary reading of 제75조제2항제17호, no breach of 제34조제1항 means no such fine. -/

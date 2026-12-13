@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Q2.4 word flow (source → clauses → sym → Lean) and Q2.5 glossary candidates."""
 from __future__ import annotations
 

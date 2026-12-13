@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Quick check of the index and API (responses + timing): node src/selftest.js --db OUT/viewer.sqlite
 'use strict';
 const { openDb } = require('./core/db');

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Q5 item 4: sentence patterns over every statute unit of a stage-01 run, and how much of it a small set of
 templates covers.
 

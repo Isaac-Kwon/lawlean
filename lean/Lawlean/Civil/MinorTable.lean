@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Civil.MinorFacts
 import Std.Data.HashMap
 
@@ -139,15 +140,40 @@ def check (rows : List Facts) : IO Bool := do
       IO.eprintln s!"check 4 failed: {repr f}"
       ok := false
   IO.println "check 4: every trace ends with the rule of its outcome"
+  -- 5. each derivation number is the model constant: at the number the answer is yes, one below it is no
+  for x in Fid.all do
+    match x.derivation, x.boundaryAnswers with
+    | some d, some (below, at_) =>
+      let yrs := d.years.getD 0
+      let expected : Nat := match x with
+        | .adultAtAct => ageOfMajority | .threeYearsPassed => ratifiablePeriodYears | _ => actPeriodYears
+      if yrs != expected || below != false || at_ != true then
+        IO.eprintln s!"check 5 failed: {x.id}"
+        ok := false
+    | some d, none =>
+      if d.years.isSome && d.years != some ageOfMajority then
+        IO.eprintln s!"check 5 failed: {x.id} number is not a model constant"
+        ok := false
+    | none, some _ =>
+      IO.eprintln s!"check 5 failed: {x.id} has no derivation"
+      ok := false
+    | none, none => pure ()
+  IO.println "check 5: every derivation number is a model constant and flips the answer at the boundary"
   return ok
+
+def Derivation.json (d : Derivation) : String :=
+  jobj [("kind", jstr d.kind), ("years", match d.years with | some n => toString n | none => "null"),
+    ("from", jstr d.fromEvent), ("to", jstr d.toEvent), ("yesWhen", jstr d.yesWhen), ("boundary", jstr d.boundary),
+    ("articles", jlist (d.articles.map jstr))]
 
 def factsJson : String :=
   let facts := Fid.all.zipIdx.map fun (x, i) =>
-    jobj [("id", jstr x.id), ("index", toString i), ("article", jstr x.article), ("ko", jstr x.ko), ("en", jstr x.en),
+    jobj ([("id", jstr x.id), ("index", toString i), ("article", jstr x.article), ("ko", jstr x.ko), ("en", jstr x.en),
       ("answers", jlist ((List.range x.card).map fun v =>
         let l := x.label v
         jobj [("value", toString v), ("ko", jstr l.1), ("en", jstr l.2)])),
-      ("relevant", x.relevant.json)]
+      ("relevant", x.relevant.json)] ++ (match x.derivation with
+        | some d => [("derivation", d.json)] | none => []))
   let rules := [Rule.capacityByAge, .marriageDeemedAdult, .benefitOnlyAct, .consentStands, .consentRevoked,
     .lateRevocationIgnored, .lateRevocationApplied, .disposalPermitted, .disposalPermitRevoked, .outsideDisposalScope,
     .businessPermitted, .businessPermitRevokedGoodFaith, .businessPermitRevoked, .outsideBusiness, .deception,

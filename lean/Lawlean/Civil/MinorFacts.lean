@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Civil.Minor
 
 /-!
@@ -276,5 +277,87 @@ def Fid.label (x : Fid) (v : Nat) : String × String :=
   | .statutoryAct, _ => ("강제집행", "Compulsory execution")
   | _, 0 => ("아니요", "No")
   | _, _ => ("예", "Yes")
+
+/-! ## How a caller derives the date-based answers -/
+
+/-- How a date-based answer is derived from dates. The numbers are the model's constants. -/
+structure Derivation where
+  /-- `ageAtDate`, `dateOrder` or `yearsSinceEvent`. -/
+  kind : String
+  /-- The threshold in whole years, if there is one (`none` for a plain order of dates). -/
+  years : Option Nat
+  /-- The event the elapsed time or order starts from. -/
+  fromEvent : String
+  /-- The event it is compared with. -/
+  toEvent : String
+  /-- The answer is yes when ... (plain English). -/
+  yesWhen : String
+  /-- Which day counts. -/
+  boundary : String
+  /-- Articles of the model that give the number, and of the counting rule. -/
+  articles : List String
+
+/-- The capacity regained: the day the person turns `ageOfMajority`, or marries (제826조의2), if earlier. -/
+def capacityEvent : String := "capacityRegained"
+
+def Fid.derivation : Fid → Option Derivation
+  | .adultAtAct => some
+    { kind := "ageAtDate", years := (some ageOfMajority), fromEvent := "birthDate", toEvent := "actDate",
+      yesWhen := "the age in whole years on the act date is at least the threshold",
+      boundary := "age counts the birth day and whole years only (제158조): the threshold age is reached on the anniversary of the birth date",
+      articles := ["제4조", "제158조"] }
+  | .marriedAtAct => some
+    { kind := "dateOrder", years := none, fromEvent := "marriageDate", toEvent := "actDate",
+      yesWhen := "the person married on or before the act date",
+      boundary := "the day of the act counts as after the marriage if the marriage was that day or earlier",
+      articles := ["제826조의2"] }
+  | .consentRevoked => some
+    { kind := "dateOrder", years := none, fromEvent := "revocationDate", toEvent := "actDate",
+      yesWhen := "answer 1 (before the act) when the revocation is earlier than the act date, answer 2 (after the act) when it is later",
+      boundary := "a revocation on the day of the act is treated as before the act (the minor has not acted before it is revoked); the caller may ask for the time of day",
+      articles := ["제7조"] }
+  | .disposalRevoked => some
+    { kind := "dateOrder", years := none, fromEvent := "revocationDate", toEvent := "actDate",
+      yesWhen := "answer 1 (before the act) when the revocation is earlier than the act date, answer 2 (after the act) when it is later",
+      boundary := "a revocation on the day of the act is treated as before the act; the caller may ask for the time of day",
+      articles := ["제7조"] }
+  | .businessRevokedBeforeAct => some
+    { kind := "dateOrder", years := none, fromEvent := "revocationDate", toEvent := "actDate",
+      yesWhen := "the permission was revoked or limited before the act date",
+      boundary := "a revocation on the day of the act is treated as before the act",
+      articles := ["제8조제2항"] }
+  | .ratifiedAfterCapacity => some
+    { kind := "dateOrder", years := (some ageOfMajority), fromEvent := capacityEvent,
+      toEvent := "ratificationDate",
+      yesWhen := "the ratification date is after the day capacity was regained: the day the person turned the threshold age (제4조) or married (제826조의2), whichever is earlier",
+      boundary := "the day capacity is regained counts as the first day of capacity",
+      articles := ["제144조제1항", "제4조", "제826조의2"] }
+  | .statutoryActAfterRatifiable => some
+    { kind := "dateOrder", years := (some ageOfMajority), fromEvent := capacityEvent,
+      toEvent := "listedActDate",
+      yesWhen := "the date of the listed act is after the day ratification became possible (capacity regained as above)",
+      boundary := "the day ratification becomes possible counts as the first day it is possible",
+      articles := ["제145조", "제4조", "제826조의2"] }
+  | .threeYearsPassed => some
+    { kind := "yearsSinceEvent", years := (some ratifiablePeriodYears), fromEvent := capacityEvent,
+      toEvent := "rescissionDateOrToday",
+      yesWhen := "the whole years from the day ratification became possible to the rescission date (or today if none) are at least the threshold",
+      boundary := "the first day is not counted and the period ends at the end of the day before the corresponding day (제157조, 제159조, 제160조)",
+      articles := ["제146조", "제157조", "제159조", "제160조"] }
+  | .tenYearsPassed => some
+    { kind := "yearsSinceEvent", years := (some actPeriodYears), fromEvent := "actDate",
+      toEvent := "rescissionDateOrToday",
+      yesWhen := "the whole years from the act date to the rescission date (or today if none) are at least the threshold",
+      boundary := "the first day is not counted and the period ends at the end of the day before the corresponding day (제157조, 제159조, 제160조)",
+      articles := ["제146조", "제157조", "제159조", "제160조"] }
+  | _ => none
+
+/-- The Boolean the model derives from the threshold number itself, where the model has one:
+(answer one whole year below the threshold, answer at the threshold). -/
+def Fid.boundaryAnswers : Fid → Option (Bool × Bool)
+  | .adultAtAct => some (adultAtActOf (ageOfMajority - 1), adultAtActOf ageOfMajority)
+  | .threeYearsPassed => some (threeYearsPassedOf (ratifiablePeriodYears - 1), threeYearsPassedOf ratifiablePeriodYears)
+  | .tenYearsPassed => some (tenYearsPassedOf (actPeriodYears - 1), tenYearsPassedOf actPeriodYears)
+  | _ => none
 
 end Lawlean.Civil.Minor

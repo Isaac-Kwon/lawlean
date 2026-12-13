@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """`python -m lawlean.llmops.lawgo` as a script, for the stages lawgo_collect, lawgo_build and lawgo_reconcile."""
 import sys
 from pathlib import Path

@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Legal
 
 /-! 헌법재판소법 제47조제2항: a penal provision loses effect retroactively; with an earlier upholding decision from the day after it, without one from the start; a plain provision from the decision day. -/

@@ -13,13 +13,14 @@ def test_ml_dir_is_the_one_in_this_repository(monkeypatch, tmp_path):
     assert (found / "lawlean_ml" / "__main__.py").is_file()
 
 
-def test_environment_wins_and_sibling_is_a_fallback(monkeypatch, tmp_path):
+def test_ml_in_the_repo_wins_then_environment_then_sibling(monkeypatch, tmp_path):
     other = tmp_path / "elsewhere"
     (other / "lawlean_ml").mkdir(parents=True)
     monkeypatch.setenv("LAWLEAN_ML_PATH", str(other))
+    assert mlpath.ml_dir() == (config.repo_root() / "ml").resolve()   # ml/ of the repository comes first
+    monkeypatch.setenv("LAWLEAN_REPO", str(tmp_path / "repo"))        # a checkout without ml/
     assert mlpath.ml_dir() == other.resolve()
     monkeypatch.delenv("LAWLEAN_ML_PATH")
-    monkeypatch.setenv("LAWLEAN_REPO", str(tmp_path / "repo"))        # a checkout without ml/
     ws = tmp_path / "ws"
     (ws / "lawlean-ml" / "lawlean_ml").mkdir(parents=True)
     assert mlpath.ml_dir(ws) == (ws / "lawlean-ml").resolve()

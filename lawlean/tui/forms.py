@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Run forms of the TUI, built from the command schema (lawlean.cli.schema): no per-script code.
 
 Every option of a command is a row: its name and help, a field, and for options that have a choice provider a

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Stage 2b: references and defined terms for administrative rules and ordinances.
 
 Input: 01 (laws.jsonl, units.jsonl) + 01b (docs_{corpus}.jsonl, units_{corpus}.jsonl, parsed/).

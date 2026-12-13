@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Examples.SymPIPA
 
 /-! 제64조의2제1항제1호: collecting without any ground of 제15조제1항 can be surcharged. -/

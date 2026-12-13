@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Law citation ranking (in-citations) and the giant strongly connected component of the law graph.
 
 Input: out/law_edges.csv, out/law_nodes.csv (from 02_build_graph.py). Only `ref` edges count as citations;

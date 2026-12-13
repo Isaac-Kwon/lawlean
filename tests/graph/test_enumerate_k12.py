@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Stage 01: amending acts' quoted wording and subordinate statutes whose titles 01 used not to link."""
 import importlib.util
 from pathlib import Path

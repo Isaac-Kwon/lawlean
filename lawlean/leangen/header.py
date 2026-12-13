@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Header block of every generated Lean file: law name, 법령ID, MST and corpus pin.
 
 Line comments, so the block can stand before `import`. Law metadata comes from a `laws.jsonl` of 01_enumerate

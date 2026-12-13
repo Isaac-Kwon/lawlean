@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """LLM HTTP 클라이언트 (표준 라이브러리만 사용). Ollama 또는 OpenAI 호환 서버(vLLM/SGLang/llama.cpp).
 
 설정 (우선순위: 인자 > 환경변수 > 기본값)

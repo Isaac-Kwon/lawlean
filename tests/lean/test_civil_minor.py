@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """L7.1: the Lean model of 민법 minors' acts and rescission, through its exported decision table.
 
 30 situations, each written from the text of an article (case, expected outcome, articles used), are looked up in
@@ -78,6 +79,9 @@ def articles_of(model, decision) -> list:
 
 V, VO, EX, RES = "valid", "voidable", "extinguished", "rescinded"
 A5_2, A140, A141 = "제5조제2항", "제140조", "제141조"
+# sha256 of table.json and articles.json as of L7.1; L7.3 only adds derivations to facts.json (update on a model change)
+TABLE_SHA = "f81593bad5c46dd02c2e0e6b7c8adc38f7ce614c8fd4ab83aa0ea6b987ed0290"
+ARTICLES_SHA = "cedc90444e9cf4f5d2b2cff6587e0a5780bcc1a585bc839cfde738be61e04723"
 
 # (case, answers that differ from "no", kind, detail, articles in the order they are used)
 SITUATIONS = [
@@ -195,3 +199,33 @@ def test_no_sorry_or_axiom_in_the_model():
     for p in (ROOT / "lean" / "Lawlean" / "Civil").glob("*.lean"):
         text = re.sub(r"/-.*?-/", "", p.read_text(encoding="utf-8"), flags=re.S)
         assert not re.search(r"\bsorry\b|^\s*axiom\b", text, re.M), p.name
+
+
+def lean_const(name: str) -> int:
+    src = (ROOT / "lean" / "Lawlean" / "Civil" / "Minor.lean").read_text(encoding="utf-8")
+    return int(re.search(rf"^def {name} : Nat := (\d+)$", src, re.M).group(1))
+
+
+@needs
+def test_derivation_specs_come_from_the_model_constants(model):
+    by_id = {f["id"]: f for f in model["facts"]["facts"]}
+    assert by_id["adultAtAct"]["derivation"]["years"] == lean_const("ageOfMajority") == 19
+    assert by_id["threeYearsPassed"]["derivation"]["years"] == lean_const("ratifiablePeriodYears") == 3
+    assert by_id["tenYearsPassed"]["derivation"]["years"] == lean_const("actPeriodYears") == 10
+    for i in ("ratifiedAfterCapacity", "statutoryActAfterRatifiable"):
+        assert by_id[i]["derivation"]["years"] == lean_const("ageOfMajority")
+    for f in model["facts"]["facts"]:
+        d = f.get("derivation")
+        if d:
+            assert d["kind"] in ("ageAtDate", "dateOrder", "yearsSinceEvent")
+            assert d["from"] and d["to"] and d["boundary"] and d["articles"] and d["yesWhen"]
+    # the only numbers in the specs are the model constants
+    nums = {d["derivation"]["years"] for d in by_id.values() if "derivation" in d} - {None}
+    assert nums == {19, 3, 10}
+
+
+@needs
+def test_table_and_articles_unchanged_by_the_derivation_export(model):
+    import hashlib
+    h = lambda n: hashlib.sha256((model["dir"] / n).read_bytes()).hexdigest()
+    assert h("table.json") == TABLE_SHA and h("articles.json") == ARTICLES_SHA

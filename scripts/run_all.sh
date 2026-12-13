@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Run every stage over every corpus, unattended and resumable. / 전 코퍼스·전 단계 무인 실행 (재개 가능)
 #
 #   OLLAMA_HOST=http://<tailscale-ip>:11434 LAWLEAN_MODEL=qwen4:latest \

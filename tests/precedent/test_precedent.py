@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Quotes are verbatim, sources are official, Lean names exist, and courts outrank 유권해석."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Stage 1c: Constitutional Court decisions (위헌·헌법불합치) → OUT/ccourt.jsonl
 
 legalize-kr / precedent-kr do not include Constitutional Court decisions, and statute text carries only a
