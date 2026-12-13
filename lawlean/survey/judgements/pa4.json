@@ -1,0 +1,488 @@
+{
+ "made_by": "lane PA, hand judgement against the statute text",
+ "model": "Claude Sonnet 5.5",
+ "date": "2026-12-13",
+ "scheme": "candidate = worth a reviewer's look; benign = matches the pattern but reads normally; false_positive = the extractor or matcher is wrong",
+ "rows": {
+  "used_before_defined|L000155.A34_8.P1|자발적 협약": {
+   "verdict": "candidate",
+   "reason": "used in 제12조제2항제3호 before it is declared in 제34조의8"
+  },
+  "used_before_defined|L000166.A48_2.P1|시행자": {
+   "verdict": "false_positive",
+   "reason": "the earlier 시행자 belongs to the phrase 산업단지개발사업의 시행자, another term"
+  },
+  "used_before_defined|L000241.A19.P1|해외건설투자회사": {
+   "verdict": "candidate",
+   "reason": "used in 제3조 before the declaration in 제19조"
+  },
+  "used_before_defined|L000660.A14_2.P1.I5|사업": {
+   "verdict": "false_positive",
+   "reason": "generic noun 사업 in an ordinary phrase, not the defined term"
+  },
+  "used_before_defined|L001206.A10_2.P1|법원사무관등": {
+   "verdict": "candidate",
+   "reason": "used in 제4조 before the declaration in 제10조의2"
+  },
+  "used_before_defined|L001458.A32.P1.I3.S1|정기검사": {
+   "verdict": "benign",
+   "reason": "the earlier item already defines 정기검사 as a list head; the later declaration only repeats it"
+  },
+  "used_before_defined|L001525.A3.P1.I19.S5|사무소": {
+   "verdict": "false_positive",
+   "reason": "the earlier 사무소 is 주된 사무소 of a corporation, another meaning"
+  },
+  "used_before_defined|L001654.A40.P3.I1|폐업기간": {
+   "verdict": "benign",
+   "reason": "the earlier use cites 제40조제3항 by number, the place of the declaration"
+  },
+  "used_before_defined|L001746.A31.P1|재활사업": {
+   "verdict": "benign",
+   "reason": "the earlier use cites 제31조제1항 by number, the place of the declaration"
+  },
+  "used_before_defined|L001748.A45.P6|시ㆍ도": {
+   "verdict": "candidate",
+   "reason": "다른 시ㆍ도 used in 제13조 before 제45조제6항 declares the abbreviation"
+  },
+  "used_before_defined|L001773.A62_3.P2|지정정비사업자": {
+   "verdict": "benign",
+   "reason": "the earlier use cites 제62조의3 by number"
+  },
+  "used_before_defined|L003608.A92_2.P4.I6|공공매입임대주택": {
+   "verdict": "candidate",
+   "reason": "used in 제92조의2제2항 before the declaration in the 4th paragraph"
+  },
+  "used_before_defined|L003618.A18_2.P1|위원": {
+   "verdict": "false_positive",
+   "reason": "위원 in the earlier article is a member of another body (위촉위원), generic word"
+  },
+  "used_before_defined|L005396.A15.I2|연구부정행위": {
+   "verdict": "candidate",
+   "reason": "used in 제7조 before the declaration in 제15조"
+  },
+  "used_before_defined|L006077.A14.P1.I7|연구직공무원": {
+   "verdict": "candidate",
+   "reason": "used in 제4조제2항 before the declaration in 제14조"
+  },
+  "used_before_defined|L006175.A50.P1|품질검사": {
+   "verdict": "false_positive",
+   "reason": "품질검사 분야 in 제26조 is the name of a registration field, another sense"
+  },
+  "used_before_defined|L007867.A23|기금": {
+   "verdict": "candidate",
+   "reason": "기금 used in 제19조의4 before the declaration in 제23조"
+  },
+  "used_before_defined|L009244.A10.P1|특정금융거래정보": {
+   "verdict": "benign",
+   "reason": "used in the purpose article (제1조), where a defined term is customarily named before its definition"
+  },
+  "used_before_defined|L009334.A22.P1.I5|댐주변지역": {
+   "verdict": "benign",
+   "reason": "the earlier article is the source of the term (제21조) that the later article cites"
+  },
+  "used_before_defined|L009367.A15_2.P1|가맹점사업자피해보상보험계약 등": {
+   "verdict": "benign",
+   "reason": "the earlier use cites 제15조의2 by number, the place of the declaration"
+  },
+  "used_before_defined|L010817.A6.P4.I5|금전등": {
+   "verdict": "candidate",
+   "reason": "used in 제3조제2항제3호 before the declaration in 제6조"
+  },
+  "used_before_defined|L010923.A13_6.P1.I2|환경보건 지원사업": {
+   "verdict": "false_positive",
+   "reason": "the earlier text is the compound 환경보건 지원사업 전담기관"
+  },
+  "used_before_defined|L011712.A37.P3|내부통제기준": {
+   "verdict": "benign",
+   "reason": "the earlier use glosses the term in a parenthesis (제22조의3제2항제2호에 따른 ... 을 말한다)"
+  },
+  "used_before_defined|L011896.A21.P1|지방세외수입수납대행기관": {
+   "verdict": "false_positive",
+   "reason": "the earlier text is the compound 지방세외수입수납대행기관 정보통신망"
+  },
+  "used_before_defined|L012514.A23.P1|계좌관리기관등": {
+   "verdict": "false_positive",
+   "reason": "the earlier text is the compound 계좌관리기관등 자기계좌부, itself abbreviated"
+  },
+  "used_before_defined|L013533.A2.I2|공무원": {
+   "verdict": "false_positive",
+   "reason": "generic word in the purpose article (지방자치단체 공무원)"
+  },
+  "used_before_defined|L013703.A13.P1|양성기관": {
+   "verdict": "benign",
+   "reason": "the earlier use cites 제13조제1항 by number"
+  },
+  "used_before_defined|L013722.A21|총량관리사업자": {
+   "verdict": "candidate",
+   "reason": "used in 제12조 before the declaration in 제21조"
+  },
+  "used_before_defined|L013742.A13.P4|건축물관리점검": {
+   "verdict": "candidate",
+   "reason": "used in 제2조제1항제2호 before the declaration in 제13조"
+  },
+  "used_before_defined|L014217.A9.P3|지방추진계획": {
+   "verdict": "benign",
+   "reason": "the earlier use cites 제11조제3항 by number"
+  },
+  "full_after_defined|L000179.A26_2.P1|협회": {
+   "verdict": "candidate",
+   "reason": "the full name is used in 제29조 after the abbreviation was introduced in 제26조의2"
+  },
+  "full_after_defined|L000201.A4.P1|모금회": {
+   "verdict": "candidate",
+   "reason": "the full name is used in 제16조의3 after the abbreviation was introduced in 제4조"
+  },
+  "full_after_defined|L000412.A37.P1|보호시설": {
+   "verdict": "benign",
+   "reason": "the later list names 동물보호센터, 민간동물보호시설 and 보호시설 as different kinds"
+  },
+  "full_after_defined|L000900.A30_4.P1|정보시스템": {
+   "verdict": "benign",
+   "reason": "the later use cites 제30조의4제1항 by number inside another system's article"
+  },
+  "full_after_defined|L001445.A2.I3|공사": {
+   "verdict": "candidate",
+   "reason": "정보통신공사 is written out in 제36조 after 공사 was declared in 제2조"
+  },
+  "full_after_defined|L001525.A11_2.P1|부담금": {
+   "verdict": "benign",
+   "reason": "the declaration is limited to 제11조의2 and 제11조의3; 제11조의4 is outside it"
+  },
+  "full_after_defined|L001605.A37_2.P1|대학스포츠협의회": {
+   "verdict": "false_positive",
+   "reason": "the later text is a name-protection list with the wording 또는 이와 비슷한 명칭"
+  },
+  "full_after_defined|L002146.A11.P1|시험": {
+   "verdict": "candidate",
+   "reason": "경비지도사시험 is written out in 제31조 after 시험 was declared in 제11조"
+  },
+  "full_after_defined|L002421.A98.P1|협약": {
+   "verdict": "benign",
+   "reason": "the later text quotes the parent law's own phrase"
+  },
+  "full_after_defined|L002655.A10.P1|신청": {
+   "verdict": "benign",
+   "reason": "배상신청을 받은 심의회: the full form names the act of a different stage"
+  },
+  "full_after_defined|L003215.A5.P1|위원회": {
+   "verdict": "benign",
+   "reason": "the later use separates 농업재해대책 and 어업재해대책 심의위원회 on purpose"
+  },
+  "full_after_defined|L005815.A9_4.P1|위원회": {
+   "verdict": "candidate",
+   "reason": "근무성적평정위원회 is written out in 제14조제5항 after 위원회 was declared in 제9조의4"
+  },
+  "full_after_defined|L005817.A1|차량": {
+   "verdict": "candidate",
+   "reason": "공용차량 is written out in 제7조 after 차량 was declared in 제1조"
+  },
+  "full_after_defined|L007705.A4.P1|지원센터": {
+   "verdict": "benign",
+   "reason": "the later text is the title of a form (지정신청서)"
+  },
+  "full_after_defined|L007928.A124.P1|경매장": {
+   "verdict": "benign",
+   "reason": "the later text lists the statutory task 자동차경매장의 개설ㆍ운영"
+  },
+  "full_after_defined|L007934.A10.P1|등록원부": {
+   "verdict": "benign",
+   "reason": "the later text is the title of a form"
+  },
+  "full_after_defined|L009190.A68|회계": {
+   "verdict": "false_positive",
+   "reason": "the later 특별회계 in 일반회계나 다른 특별회계 is generic, not this account"
+  },
+  "full_after_defined|L009500.A2.P1.I1.S4|방염": {
+   "verdict": "false_positive",
+   "reason": "the later text is the compound 방염처리업자 / 방염처리능력"
+  },
+  "full_after_defined|L009591.A2.I1.S1|공사": {
+   "verdict": "benign",
+   "reason": "name-protection clause with the wording 또는 이와 비슷한 명칭"
+  },
+  "full_after_defined|L009633.A5.P2|위원회": {
+   "verdict": "false_positive",
+   "reason": "the later text names a different body (시ㆍ도 and 시ㆍ군ㆍ구 committees)"
+  },
+  "full_after_defined|L010175.A4.P3.I1|협정": {
+   "verdict": "false_positive",
+   "reason": "the later text is part of a treaty title"
+  },
+  "full_after_defined|L010697.A41.P1|극장": {
+   "verdict": "candidate",
+   "reason": "국립중앙극장 is written out in 제47조 after 극장 was declared in 제41조"
+  },
+  "full_after_defined|L010797.A3.P1|해안권": {
+   "verdict": "benign",
+   "reason": "the later text is a body name containing the full form"
+  },
+  "full_after_defined|L011779.A16|편찬위원회": {
+   "verdict": "candidate",
+   "reason": "국사편찬위원회 and 편찬위원회 both appear in one list of 제21조제2항"
+  },
+  "full_after_defined|L011805.A2_2.P3.I1|위원회": {
+   "verdict": "false_positive",
+   "reason": "the later text is the title of another regulation"
+  },
+  "full_after_defined|L012502.A4.P1.I2|판정위원회": {
+   "verdict": "benign",
+   "reason": "the later article establishes the body, so the full name is natural"
+  },
+  "full_after_defined|L013231.A45_11|분담금": {
+   "verdict": "benign",
+   "reason": "the later text is the title of a form"
+  },
+  "full_after_defined|L013718.A7.P1.I1|안전공사": {
+   "verdict": "benign",
+   "reason": "the later article establishes the body, so the full name is natural"
+  },
+  "full_after_defined|L013827.A4.P3.I13|위원회": {
+   "verdict": "false_positive",
+   "reason": "the later text is the title of another regulation"
+  },
+  "full_after_defined|L014516.A24.P1|협회": {
+   "verdict": "benign",
+   "reason": "the later text lists organisations by name"
+  },
+  "abbr_never_used|L000186.A2.I4|시ㆍ도지사": {
+   "verdict": "candidate",
+   "reason": "declared in the definition item, no later use"
+  },
+  "abbr_never_used|L000690.A11.P1|委員會": {
+   "verdict": "candidate",
+   "reason": "declared in Hanja; the later text writes 위원회 in Hangul"
+  },
+  "abbr_never_used|L001124.A8.P1|處分請求書": {
+   "verdict": "candidate",
+   "reason": "declared in Hanja; the later text writes 처분청구서 in Hangul"
+  },
+  "abbr_never_used|L001183.A6.P1|市ㆍ郡委員會": {
+   "verdict": "candidate",
+   "reason": "declared in Hanja; the later text writes 시ㆍ군위원회 in Hangul"
+  },
+  "abbr_never_used|L001584.A5_2.I1|전사적(全社的) 기업자원 관리설비": {
+   "verdict": "false_positive",
+   "reason": "the term carries a Hanja gloss and the later text may omit it"
+  },
+  "abbr_never_used|L001622.A77_4.P1.I2.S1|대한체육회등": {
+   "verdict": "candidate",
+   "reason": "declared and not used again"
+  },
+  "abbr_never_used|L001669.A14.P2|檢事": {
+   "verdict": "candidate",
+   "reason": "declared in Hanja; the later text writes 검사 in Hangul"
+  },
+  "abbr_never_used|L003608.A110.P1|직전 사업연도의 법인세액": {
+   "verdict": "candidate",
+   "reason": "declared inside a sentence that only specifies the parent law phrase, no later use"
+  },
+  "abbr_never_used|L003608.A74.P1.I1.S6|매출가격환원법": {
+   "verdict": "candidate",
+   "reason": "declared in a list item and not used again"
+  },
+  "abbr_never_used|L004291.A5_2.P3.I2|우체금예금": {
+   "verdict": "candidate",
+   "reason": "declared and not used again"
+  },
+  "abbr_never_used|L004470.A18_3.P2|내부통제기준": {
+   "verdict": "candidate",
+   "reason": "the abbreviation equals the phrase it follows and is not used again"
+  },
+  "abbr_never_used|L005370.A24_2.P1.I2|하천유역수자원관리계획": {
+   "verdict": "candidate",
+   "reason": "declared and not used again"
+  },
+  "abbr_never_used|L006191.A5.P2|법령등": {
+   "verdict": "candidate",
+   "reason": "declared and not used again"
+  },
+  "abbr_never_used|L006602.A2|특별공로순직자": {
+   "verdict": "candidate",
+   "reason": "declared and not used again"
+  },
+  "abbr_never_used|L008360.A8.P2|서비스 제공": {
+   "verdict": "candidate",
+   "reason": "declared and not used again"
+  },
+  "abbr_never_used|L008567.A14_8.I2|비매체접촉형 재활용": {
+   "verdict": "candidate",
+   "reason": "declared and not used again"
+  },
+  "abbr_never_used|L009766.A34.P1|차량제작자등": {
+   "verdict": "candidate",
+   "reason": "declared and not used again"
+  },
+  "abbr_never_used|L010575.A12_2.P3|안전교육": {
+   "verdict": "candidate",
+   "reason": "declared and not used again"
+  },
+  "abbr_never_used|L010599.A5.P1|계열화사업자": {
+   "verdict": "candidate",
+   "reason": "declared and not used again"
+  },
+  "abbr_never_used|L011589.A13.P1|지원신청서": {
+   "verdict": "candidate",
+   "reason": "declared and not used again"
+  },
+  "abbr_never_used|L012388.A5.P2.I16|혐오표현": {
+   "verdict": "candidate",
+   "reason": "declared and not used again"
+  },
+  "abbr_never_used|L012848.A262.P1|안전적합성입증자료": {
+   "verdict": "candidate",
+   "reason": "declared and not used again"
+  },
+  "abbr_never_used|L013034.A4.P1.I4|선원대피처": {
+   "verdict": "candidate",
+   "reason": "declared and not used again"
+  },
+  "abbr_never_used|L013079.A39.P1.I3|도로": {
+   "verdict": "candidate",
+   "reason": "the abbreviation equals the phrase it follows and is not used again"
+  },
+  "abbr_never_used|L014613.A25.P1|국가 위기대응 매뉴얼": {
+   "verdict": "candidate",
+   "reason": "the abbreviation equals the phrase it follows and is not used again"
+  },
+  "abbr_never_used|L014834.A9|포집사업자": {
+   "verdict": "candidate",
+   "reason": "declared and not used again"
+  },
+  "abbr_never_used|L014845.A3|사전조치등": {
+   "verdict": "candidate",
+   "reason": "declared and not used again"
+  },
+  "abbr_never_used|L014898.A22.P1|간호인력 지원센터": {
+   "verdict": "candidate",
+   "reason": "the abbreviation equals the phrase it follows and is not used again"
+  },
+  "abbr_never_used|L014944.A19.P8.I6.S1|신ㆍ재생에너지": {
+   "verdict": "candidate",
+   "reason": "the abbreviation equals the phrase it follows and is not used again"
+  },
+  "abbr_never_used|L015020.A8.P2|사무분담위원회": {
+   "verdict": "candidate",
+   "reason": "the abbreviation equals the phrase it follows and is not used again"
+  },
+  "term_never_used|L000155.A2.I17|재질ㆍ구조개선 대상제품": {
+   "verdict": "candidate",
+   "reason": "defined in the definition article and absent from every other unit of the law; a lower rule may use it"
+  },
+  "term_never_used|L000239.A2.P1.I8|중고 건설기계": {
+   "verdict": "candidate",
+   "reason": "defined in the definition article and absent from every other unit of the law; a lower rule may use it"
+  },
+  "term_never_used|L000660.A2.P1.I6|외국인투자기업이나 출연을 한 비영리법인": {
+   "verdict": "candidate",
+   "reason": "defined in the definition article and absent from every other unit of the law; a lower rule may use it"
+  },
+  "term_never_used|L000996.A3.I2|도로 부속물": {
+   "verdict": "candidate",
+   "reason": "defined in the definition article and absent from every other unit of the law; a lower rule may use it"
+  },
+  "term_never_used|L001463.A2.I22|공장의 증설": {
+   "verdict": "candidate",
+   "reason": "defined in the definition article and absent from every other unit of the law; a lower rule may use it"
+  },
+  "term_never_used|L001472.A2.I10|초기창업기업": {
+   "verdict": "candidate",
+   "reason": "defined in the definition article and absent from every other unit of the law; a lower rule may use it"
+  },
+  "term_never_used|L001653.A5.I9|직류(職類)": {
+   "verdict": "candidate",
+   "reason": "defined in the definition article and absent from every other unit of the law; a lower rule may use it"
+  },
+  "term_never_used|L001754.A2.I9|교통유발부담금(交通誘發負擔金)": {
+   "verdict": "candidate",
+   "reason": "defined in the definition article and absent from every other unit of the law; a lower rule may use it"
+  },
+  "term_never_used|L001760.A5.I2|통상임금": {
+   "verdict": "candidate",
+   "reason": "defined in the definition article and absent from every other unit of the law; a lower rule may use it"
+  },
+  "term_never_used|L001773.A2.I5|입자상물질(粒子狀物質)": {
+   "verdict": "candidate",
+   "reason": "defined in the definition article and absent from every other unit of the law; a lower rule may use it"
+  },
+  "term_never_used|L002298.A4.I9|연봉의 일할계산": {
+   "verdict": "candidate",
+   "reason": "defined in the definition article and absent from every other unit of the law; a lower rule may use it"
+  },
+  "term_never_used|L006285.A2.P1.I15|잔가스용기": {
+   "verdict": "candidate",
+   "reason": "defined in the definition article and absent from every other unit of the law; a lower rule may use it"
+  },
+  "term_never_used|L006285.A2.P1.I24|용접용기": {
+   "verdict": "candidate",
+   "reason": "defined in the definition article and absent from every other unit of the law; a lower rule may use it"
+  },
+  "term_never_used|L006285.A2.P1.I25|이음매 없는 용기": {
+   "verdict": "candidate",
+   "reason": "defined in the definition article and absent from every other unit of the law; a lower rule may use it"
+  },
+  "term_never_used|L007389.A2.I1|유하거리(流下距離)": {
+   "verdict": "candidate",
+   "reason": "defined in the definition article and absent from every other unit of the law; a lower rule may use it"
+  },
+  "term_never_used|L007824.A2.I25|W표시 용기": {
+   "verdict": "candidate",
+   "reason": "defined in the definition article and absent from every other unit of the law; a lower rule may use it"
+  },
+  "term_never_used|L007860.A2.I3|기타세탁물": {
+   "verdict": "candidate",
+   "reason": "defined in the definition article and absent from every other unit of the law; a lower rule may use it"
+  },
+  "term_never_used|L007860.A2.I4|일반세탁물": {
+   "verdict": "candidate",
+   "reason": "defined in the definition article and absent from every other unit of the law; a lower rule may use it"
+  },
+  "term_never_used|L009924.A2.I2|중ㆍ저준위 방사성폐기물 처분시설": {
+   "verdict": "false_positive",
+   "reason": "the term is used later in its abbreviated form (처분시설 / 특화단지)"
+  },
+  "term_never_used|L010005.A2.I7|임산물(林産物)": {
+   "verdict": "candidate",
+   "reason": "defined in the definition article and absent from every other unit of the law; a lower rule may use it"
+  },
+  "term_never_used|L010626.A2.I2_2|전자재판서": {
+   "verdict": "candidate",
+   "reason": "defined in the definition article and absent from every other unit of the law; a lower rule may use it"
+  },
+  "term_never_used|L010644.A2.I20|혼합물탱크(slop tank)": {
+   "verdict": "candidate",
+   "reason": "defined in the definition article and absent from every other unit of the law; a lower rule may use it"
+  },
+  "term_never_used|L010655.A2.I45|트랙높이": {
+   "verdict": "candidate",
+   "reason": "defined in the definition article and absent from every other unit of the law; a lower rule may use it"
+  },
+  "term_never_used|L010783.A2.I7|전자등록부의 폐쇄": {
+   "verdict": "candidate",
+   "reason": "defined in the definition article and absent from every other unit of the law; a lower rule may use it"
+  },
+  "term_never_used|L011584.A2.I6|일반압수물": {
+   "verdict": "candidate",
+   "reason": "defined in the definition article and absent from every other unit of the law; a lower rule may use it"
+  },
+  "term_never_used|L012825.A2.I7|해양환경정보 정도관리": {
+   "verdict": "candidate",
+   "reason": "defined in the definition article and absent from every other unit of the law; a lower rule may use it"
+  },
+  "term_never_used|L013735.A2.P1.I7|적합성평가기관 인정": {
+   "verdict": "candidate",
+   "reason": "defined in the definition article and absent from every other unit of the law; a lower rule may use it"
+  },
+  "term_never_used|L014068.A2.I3|온실가스 배출": {
+   "verdict": "candidate",
+   "reason": "defined in the definition article and absent from every other unit of the law; a lower rule may use it"
+  },
+  "term_never_used|L014121.A2.I4|수산부산물 수집ㆍ운반업": {
+   "verdict": "candidate",
+   "reason": "defined in the definition article and absent from every other unit of the law; a lower rule may use it"
+  },
+  "term_never_used|L014238.A2.I3|국가첨단전략산업 특화단지": {
+   "verdict": "false_positive",
+   "reason": "the term is used later in its abbreviated form (처분시설 / 특화단지)"
+  }
+ }
+}
