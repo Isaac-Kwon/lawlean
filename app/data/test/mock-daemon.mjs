@@ -14,12 +14,31 @@ const now = () => new Date().toISOString().replace(/\.\d+Z$/, "Z");
 const STAGES = [
   {
     id: "01_enumerate", version: 1, title: "Enumerate units", status: "current", inputs: [], outputs: [{ artifact: "units", path: "units.jsonl" }],
-    params: { type: "object", properties: { only: { type: "array", default: [] } } }, parallel_unit: "law", resource_class: "cpu", resumable: true,
+    params: { type: "object", properties: { only: { type: "array", default: [] }, workers: { type: "integer" } } }, parallel_unit: "law", resource_class: "cpu", resumable: true,
   },
   {
     id: "13_sym_run", version: 1, title: "Symbolic IR (model)", status: "current", inputs: [], outputs: [{ artifact: "sym_answers", path: "answers.jsonl" }],
-    params: { type: "object", properties: { model: { type: "string", default: "example-model" } } }, parallel_unit: "article", resource_class: "llm",
+    params: {
+      type: "object",
+      properties: {
+        model: { type: "string", default: "example-model" }, backend: { type: "string" }, workers: { type: "integer" }, scope: { type: "string" },
+        kinds: { type: "string" }, max_articles: { type: "integer" }, retries: { type: "integer" }, budget_usd: { type: "number" },
+        sync: { type: "boolean" }, per_law: { type: "boolean" },
+      },
+    },
+    parallel_unit: "article", resource_class: "llm",
   },
+  // Stages the run forms of the GUI start (tests of the forms built from the command schema): a tool stage and
+  // the last two steps of `pipeline rules`.
+  {
+    id: "tool_analysis_sym_analyze", version: 1, title: "Analyse symbolic answers (tool)", status: "current", inputs: [], outputs: [{ artifact: "tool", path: "tool/" }],
+    params: { type: "object", properties: { run: { type: "string" }, out: { type: "string" }, tasks: { type: "string" } }, required: ["run", "out"] },
+    parallel_unit: "none", resource_class: "cpu",
+  },
+  ...["03g_implicit_terms", "06_conflicts"].map((id) => ({
+    id, version: 1, title: id, status: "current", inputs: [], outputs: [{ artifact: id, path: `${id}.json` }],
+    params: { type: "object", properties: {} }, parallel_unit: "none", resource_class: "cpu",
+  })),
 ];
 
 const RUN_FILES = {
@@ -65,6 +84,8 @@ export function startMock({ port = 0, origins = [], step = 30, workspace = "mock
   }
   const presets = [];
   const requests = [];
+  /** The bodies of POST /v1/jobs as sent. */
+  const submitted = [];
   const keys = new Map();
   let actualPort = port;
 
@@ -213,6 +234,7 @@ export function startMock({ port = 0, origins = [], step = 30, workspace = "mock
     if (path === "/v1/jobs") {
       const stage = STAGES.find((s) => s.id === body.stage);
       if (!stage) return fail(res, 400, "invalid_params", "unknown stage");
+      submitted.push(body);
       const key = req.headers["idempotency-key"];
       if (key && keys.has(key)) return json(res, 201, keys.get(key));
       const n = jobs.length + 1;
@@ -270,7 +292,7 @@ export function startMock({ port = 0, origins = [], step = 30, workspace = "mock
     server.listen(port, "127.0.0.1", () => {
       actualPort = server.address().port;
       done({
-        port: actualPort, requests, jobs, runs, emit,
+        port: actualPort, requests, submitted, jobs, runs, emit,
         dropSockets: () => { for (const s of sockets) s.destroy(); },
         close: () => new Promise((r) => { for (const s of sockets) s.destroy(); server.closeAllConnections(); server.close(r); }),
       });
