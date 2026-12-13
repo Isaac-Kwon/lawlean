@@ -238,6 +238,13 @@ class Manager:
             raise ApiError("invalid_params", "scope takes laws and articles")
         if stage.id not in partial.SCOPED and (scope.get("articles") or step.get("base_run")):
             raise ApiError("invalid_params", f"bad params for {stage.id}: it does not take an article scope or base_run")
+        if step.get("base_run"):
+            if not (scope.get("laws") or scope.get("articles")):
+                raise ApiError("invalid_params", f"bad params for {stage.id}: base_run needs a scope")
+            try:
+                partial.check_earlier(self.store, stage, step["base_run"], pins.pinned(), "base run")
+            except Exception as e:  # noqa: BLE001
+                raise as_api_error(e) from None
         reads = {i.artifact for i in stage.inputs}
         for artifact, value in (step.get("inputs") or {}).items():
             for item in value if isinstance(value, list) else [value]:
@@ -279,13 +286,17 @@ class Manager:
             keys = {sid: (idem_key if single else f"{idem_key}#{sid}") if idem_key else None for sid in local}
             body = {sid: runs.dumps(st) for sid, st in local.items()}
             if idem_key:
-                old = self.queue.by_key(keys[next(iter(local))])
-                if old:
-                    rows = self.queue.by_plan(old["plan_id"]) if old.get("plan_id") else [old]
-                    if len(rows) != len(local) or any(r["request"] is None for r in rows) or \
-                            any(r["idem_key"] != keys.get(r["step"] or "step") for r in rows):
+                old = {sid: self.queue.by_key(k) for sid, k in keys.items()}
+                if any(old.values()):                  # every key of the request is looked at, not only the first
+                    first = next(iter(old.values()))
+                    plan_id = first and first.get("plan_id")
+                    rows = (self.queue.by_plan(plan_id) if plan_id else [first]) if first else []
+                    if not first or len(rows) != len(local) or not all(old.values()) or \
+                            {r["job_id"] for r in rows} != {r["job_id"] for r in old.values()} or \
+                            any(r["idem_key"] != keys.get(r["step"] or "step") or r["stage"] != local[r["step"] or "step"].get("stage")
+                                for r in rows):
                         raise ApiError("conflict", "Idempotency-Key was used for another request", 409)
-                    return {**self.plan_view(old["plan_id"], rows), "created": False}
+                    return {**self.plan_view(plan_id or first["job_id"], rows), "created": False}
             ids = {sid: self.queue.new_id() for sid in local}
             deps: dict[str, list[str]] = {}
             for sid, st in local.items():
@@ -337,37 +348,41 @@ class Manager:
                     if not deps[sid]:
                         stage, params = checked[sid]
                         made.append(self.prepare(stage, params, st))
+                plan_id = "p" + ids[order[0]][1:]
+                by_step = {sid: made[i] for i, sid in enumerate(s for s in order if not deps[s])}
+                rows = []
+                for sid in order:
+                    st = local[sid]
+                    stage, params = checked[sid]
+                    req = {k: v for k, v in bind_steps(st, Ident(known=ids, prefix=STEP)).items() if k != "id"}
+                    req["depends_on"] = deps[sid]
+                    fields = dict(job_id=ids[sid], stage=stage.id, resource_class=stage.resource_class,
+                                  priority=st.get("priority") or 0, idem_key=keys[sid], request=runs.dumps(req),
+                                  depends_on=deps[sid] or None, plan_id=plan_id, step=sid)
+                    if sid in by_step:
+                        run = by_step[sid]
+                        endpoint, batch = llm_endpoint(stage, run.m["params"])
+                        fields.update(run_id=run.id, status="queued", created_at=run.m["created_at"], params=run.m["params"],
+                                      scope=run.m.get("scope"), base_run=run.m.get("base_run"), endpoint=endpoint,
+                                      batch=int(batch))
+                    else:
+                        held = bind_steps({"params": params}, Ident(known=ids, prefix=STEP))["params"]
+                        endpoint, batch = llm_endpoint(stage, held)
+                        fields.update(run_id=None, status="waiting", created_at=runs.now(), params=held,
+                                      scope=st.get("scope"), base_run=st.get("base_run"), endpoint=endpoint, batch=int(batch))
+                    rows.append(fields)
+                self.queue.add_many(rows)            # one transaction: all rows or none
             except ApiError:
                 self._discard(made)
                 raise
             except Exception as e:  # noqa: BLE001
                 self._discard(made)
                 raise as_api_error(e) from None
-            plan_id = "p" + ids[order[0]][1:]
-            by_step = {sid: made[i] for i, sid in enumerate(s for s in order if not deps[s])}
             for sid in order:
-                st = local[sid]
-                stage, params = checked[sid]
-                req = {k: v for k, v in bind_steps(st, Ident(known=ids, prefix=STEP)).items() if k != "id"}
-                req["depends_on"] = deps[sid]
-                fields = dict(job_id=ids[sid], stage=stage.id, resource_class=stage.resource_class,
-                              priority=st.get("priority") or 0, idem_key=keys[sid], request=runs.dumps(req),
-                              depends_on=deps[sid] or None, plan_id=plan_id, step=sid)
-                if sid in by_step:
-                    run = by_step[sid]
-                    endpoint, batch = llm_endpoint(stage, run.m["params"])
-                    fields.update(run_id=run.id, status="queued", created_at=run.m["created_at"], params=run.m["params"],
-                                  scope=run.m.get("scope"), base_run=run.m.get("base_run"), endpoint=endpoint,
-                                  batch=int(batch))
-                else:
-                    held = bind_steps({"params": params}, Ident(known=ids, prefix=STEP))["params"]
-                    endpoint, batch = llm_endpoint(stage, held)
-                    fields.update(run_id=None, status="waiting", created_at=runs.now(), params=held,
-                                  scope=st.get("scope"), base_run=st.get("base_run"), endpoint=endpoint, batch=int(batch))
-                self.queue.add(**fields)
                 self.hub.publish("job.queued", self.view(self.queue.get(ids[sid])), ids[sid])
+            result = {**self.plan_view(plan_id), "created": True}      # taken before the scheduler can start a job
         self.wake.set()
-        return {**self.plan_view(plan_id), "created": True}
+        return result
 
     def _discard(self, made: list[runs.Run]) -> None:
         """Remove runs created for a plan that was refused (no worker has seen them)."""

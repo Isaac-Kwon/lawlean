@@ -40,10 +40,9 @@ def test_dependent_job_waits_then_binds_the_producing_run(daemon):
     plan = client.post("/v1/plans", {"steps": GRAPH_PLAN})
     first, second = (s["job"] for s in plan["steps"])
     assert [s["id"] for s in plan["steps"]] == ["s1", "s2"]
-    assert first["status"] in ("queued", "running", "succeeded") and first["run_id"]
+    assert first["status"] == "queued" and first["run_id"] and second["status"] == "waiting"
     assert second["depends_on"] == [first["job_id"]] and second["plan_id"] == plan["plan_id"] and second["step"] == "s2"
-    if second["status"] == "waiting":
-        assert second["run_id"] is None and second["waiting_for"] == [first["job_id"]]
+    assert second["run_id"] is None and second["waiting_for"] == [first["job_id"]]
     done = daemon.wait_jobs([first["job_id"], second["job_id"]])
     assert [j["status"] for j in done] == ["succeeded", "succeeded"], [j["error"] for j in done]
     run = client.get(f"/v1/runs/{done[1]['run_id']}")
@@ -61,8 +60,7 @@ def test_plan_survives_a_restart_of_the_daemon(daemon):
     daemon.kill()                               # no clean shutdown; the client is gone as well
     client = daemon.start()
     done = daemon.wait_jobs(ids)
-    assert [j["status"] for j in done][:2] == ["succeeded", "succeeded"], [j["error"] for j in done]
-    assert done[2]["status"] in ("succeeded", "failed", "cancelled")      # it was picked up again, not lost
+    assert [j["status"] for j in done] == ["succeeded"] * 3, [j["error"] for j in done]
     assert client.get(f"/v1/plans/{plan['plan_id']}")["steps"][1]["job"]["status"] == "succeeded"
 
 
@@ -256,3 +254,55 @@ def test_tui_plan_view_previews_submits_and_follows_the_plan(isolated):
         assert client.get(f"/v1/plans/{plan_id}")["plan_id"] == plan_id
     finally:
         d.stop()
+
+
+def test_plan_with_a_reused_idempotency_key_is_refused_whole(manager):
+    manager.submit_plan([{"id": "a", "stage": "01_enumerate"}], "K")
+    before = {j["job_id"] for j in manager.queue.page(None, 50, None)[0]}
+    runs_before = set(p.name for p in (manager.cfg.out / "runs").glob("*"))
+    with pytest.raises(ApiError) as e:
+        manager.submit_plan([{"id": "b", "stage": "01_enumerate"}, {"id": "a", "stage": "01_enumerate"}], "K")
+    assert e.value.code == "conflict"
+    assert {j["job_id"] for j in manager.queue.page(None, 50, None)[0]} == before
+    assert set(p.name for p in (manager.cfg.out / "runs").glob("*")) == runs_before
+
+
+def test_a_failing_insert_leaves_no_job_and_no_run_directory(manager, monkeypatch):
+    manager.submit_plan([{"id": "a", "stage": "01_enumerate"}])
+    jobs = len(manager.queue.page(None, 50, None)[0])
+    runs_before = set(p.name for p in (manager.cfg.out / "runs").glob("*"))
+    real = manager.queue.db
+
+    class Boom:                      # the second INSERT of the plan fails
+        n = 0
+
+        def execute(self, sql, *a):
+            if sql.startswith("INSERT"):
+                Boom.n += 1
+                if Boom.n == 2:
+                    raise RuntimeError("disk full")
+            return real.execute(sql, *a)
+
+        def __getattr__(self, name):
+            return getattr(real, name)
+
+    monkeypatch.setattr(manager.queue, "db", Boom())
+    with pytest.raises(ApiError):
+        manager.submit_plan([{"id": "b", "stage": "01_enumerate"}, {"id": "c", "stage": "01_enumerate"}])
+    monkeypatch.undo()
+    assert len(manager.queue.page(None, 50, None)[0]) == jobs
+    assert set(p.name for p in (manager.cfg.out / "runs").glob("*")) == runs_before
+
+
+def test_waiting_step_with_a_missing_base_run_is_refused_at_submit(manager):
+    steps = [{"id": "a", "stage": "01_enumerate"},
+             {"id": "b", "stage": "13_sym_run", "depends_on": ["a"], "base_run": "20260101-000000-13_sym_run-0000",
+              "scope": {"laws": ["L000001"]}}]
+    with pytest.raises(ApiError) as e:
+        manager.submit_plan(steps)
+    assert e.value.code in ("not_found", "invalid_params")
+    steps[1].pop("scope")
+    with pytest.raises(ApiError) as e:
+        manager.submit_plan(steps)
+    assert e.value.code == "invalid_params"
+    assert manager.queue.page(None, 50, None)[0] == [] and not list((manager.cfg.out / "runs").glob("*"))

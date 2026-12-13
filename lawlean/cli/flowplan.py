@@ -149,7 +149,9 @@ def _reuse(cfg, plan: dict, store: runs.Store | None = None) -> None:
                      if not (isinstance(v, str) and v.startswith(STEP_VALUE)) and not
                      (isinstance(v, list) and any(str(i).startswith(STEP_VALUE) for i in v))}
             wanted = {bound[d] for d in deps}
-            cands = [r for r in existing if r.stage == req["stage"] and wanted <= set(r.m.get("parent_runs") or [])
+            # a plan request carries no scope and no base_run, so a partial run (scoped, or a delta onto a base run) is no match
+            cands = [r for r in existing if r.stage == req["stage"] and not r.m.get("scope") and not r.m.get("base_run")
+                     and wanted <= set(r.m.get("parent_runs") or [])
                      and all((r.m.get("params") or {}).get(k) == v for k, v in fixed.items())]
             if cands:
                 cur = store.current(req["stage"])

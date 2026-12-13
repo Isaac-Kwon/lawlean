@@ -189,3 +189,19 @@ def test_reuse_runs_says_when_the_goal_output_already_exists(ws, capsys):
     plan = flowplan.build(config.load(), {"kind": "command", "id": "graph.build"}, reuse=True)
     assert plan["goal_existing"] == {"run_id": graph.id, "stage": "02_build_graph"} and [s["id"] for s in plan["steps"]] == ["s2"]
     assert flowplan.build(config.load(), {"kind": "command", "id": "graph.build"})["goal_existing"] is None
+
+
+def test_reuse_runs_never_binds_a_partial_run(ws, capsys):
+    out = config.load().out
+    full = make_run(out, "01_enumerate")
+    scoped = make_run(out, "01_enumerate")
+    scoped.m["scope"] = {"laws": ["L000001"]}
+    scoped.save()
+    delta = make_run(out, "01_enumerate")
+    delta.m["base_run"] = full.id
+    delta.m["parent_runs"] = [full.id]
+    delta.save()
+    (out / "current").mkdir(parents=True, exist_ok=True)
+    (out / "current" / "01_enumerate.txt").write_text(scoped.id + "\n", encoding="utf-8")      # even when it is the current one
+    _, out_json, _ = run_cli(capsys, "plan", "graph.build", "--reuse-runs", "--json")
+    assert set(json.loads(out_json)[0]["inputs"].values()) == {full.id}

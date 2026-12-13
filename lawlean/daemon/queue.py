@@ -51,6 +51,28 @@ class Queue:
                             [job[k] for k in keys])
         return job["job_id"]
 
+    def add_many(self, jobs: list[dict]) -> list[str]:
+        """Insert all jobs in one transaction: either every row exists afterwards or none does."""
+        rows = []
+        for job in jobs:
+            job = dict(job)
+            job["job_id"] = job.get("job_id") or self.new_id()
+            for key in JSON_COLUMNS:
+                job[key] = json.dumps(job[key], ensure_ascii=False) if job.get(key) is not None else None
+            keys = [k for k in COLUMNS if k in job]
+            rows.append((f"INSERT INTO jobs ({', '.join(keys)}) VALUES ({', '.join('?' * len(keys))})", [job[k] for k in keys],
+                         job["job_id"]))
+        with self.lock:
+            self.db.execute("BEGIN IMMEDIATE")
+            try:
+                for sql, args, _ in rows:
+                    self.db.execute(sql, args)
+            except BaseException:
+                self.db.execute("ROLLBACK")
+                raise
+            self.db.execute("COMMIT")
+        return [r[2] for r in rows]
+
     def update(self, job_id: str, **changes) -> None:
         for key in JSON_COLUMNS:
             if key in changes and changes[key] is not None:
@@ -72,10 +94,6 @@ class Queue:
 
     def get(self, job_id: str) -> dict | None:
         return next(iter(self._rows("WHERE job_id = ?", (job_id,))), None)
-
-    def delete(self, job_ids: list[str]) -> None:
-        with self.lock:
-            self.db.executemany("DELETE FROM jobs WHERE job_id = ?", [(j,) for j in job_ids])
 
     def by_plan(self, plan_id: str) -> list[dict]:
         return self._rows("WHERE plan_id = ?", (plan_id,), "ORDER BY seq")
