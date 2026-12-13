@@ -20,6 +20,8 @@ Score the stored gold baselines of lawlean
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+Environment: `LAWLEAN_ML_PATH`, `PYTHONPATH`
+
 **Examples**
 
 ```bash
@@ -37,6 +39,8 @@ lawlean-cli ml baselines --lawlean-out <LAWLEAN_OUT> --to <TO>
 Write the training dataset from a recovered run
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+Environment: `LAWLEAN_ML_PATH`, `PYTHONPATH`
 
 **Examples**
 
@@ -59,6 +63,8 @@ Compare predictions with a reference file
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+Environment: `LAWLEAN_ML_PATH`, `PYTHONPATH`
+
 **Examples**
 
 ```bash
@@ -77,6 +83,8 @@ lawlean-cli ml eval --reference <REFERENCE> --predictions <PREDICTIONS> --lawlea
 Coverage gate v2 and defect checks over a recovery run
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+Environment: `LAWLEAN_ML_PATH`, `PYTHONPATH`
 
 **Examples**
 
@@ -101,6 +109,8 @@ Gold v2 selection, drafting requests and review sheet
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+Environment: `LAWLEAN_ML_PATH`, `PYTHONPATH`
+
 **Examples**
 
 ```bash
@@ -122,6 +132,8 @@ Triage groups A, B and C from a gate run
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+Environment: `LAWLEAN_ML_PATH`, `PYTHONPATH`
+
 **Examples**
 
 ```bash
@@ -141,6 +153,8 @@ Rebuild the leaderboard from scored runs
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+Environment: `LAWLEAN_ML_PATH`, `PYTHONPATH`
+
 **Examples**
 
 ```bash
@@ -158,6 +172,8 @@ lawlean-cli ml leaderboard --runs <RUNS> --to <TO>
 Evaluation harness: score one predictions file
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+Environment: `LAWLEAN_ML_PATH`, `PYTHONPATH`
 
 **Examples**
 
@@ -183,6 +199,8 @@ lawlean-cli ml score <PREDICTIONS> --name <NAME> --lawlean-out <LAWLEAN_OUT> --t
 Gate and split a recovered run into training examples (summary only)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+Environment: `LAWLEAN_ML_PATH`, `PYTHONPATH`
 
 **Examples**
 

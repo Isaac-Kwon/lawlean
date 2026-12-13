@@ -42,3 +42,7 @@ def test_header_insertion_is_placed_and_idempotent():
         assert t.header_state(out) == "ok", name
         assert len(out.replace(b"\r\n", b"\n").split(b"\n")) == len(data.replace(b"\r\n", b"\n").split(b"\n")) + 1
         assert (b"\r\n" in out) == (b"\r\n" in data)
+
+
+def test_unique_paths_dedupes_conflict_stages():
+    assert _load().unique_paths(["b.py", "a.css", "a.css", "a.css"]) == ["a.css", "b.py"]

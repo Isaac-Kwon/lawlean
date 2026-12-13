@@ -70,6 +70,15 @@
   function fmt(s, v) { return s.replace(/\{(\w+)\}/g, function (_, k) { return v[k]; }); }
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
   function motion() { return !(reduce && reduce.matches); }
+  // `identifier` in a text becomes <code> in HTML; SVG text and tooltips drop the backticks
+  function rich(node, text) {
+    String(text || "").split("`").forEach(function (part, i) {
+      if (!part) return;
+      if (i % 2) node.appendChild(el("code", null, part)); else node.appendChild(document.createTextNode(part));
+    });
+    return node;
+  }
+  function plain(t) { return String(t || "").replace(/`/g, ""); }
   function oneLine(t) { return String(t || "").replace(/\s+/g, " ").trim(); }
 
   /* ---------- model ---------- */
@@ -266,7 +275,7 @@
     }
     function paras(text, cls) {
       var w = el("div", "cx-paras" + (cls ? " " + cls : ""));
-      String(text || "").split(/\n{2,}/).forEach(function (t) { if (t.trim()) w.appendChild(el("p", null, t.trim())); });
+      String(text || "").split(/\n{2,}/).forEach(function (t) { if (t.trim()) w.appendChild(rich(el("p"), t.trim())); });
       return w;
     }
     function listOf(items) {
@@ -284,7 +293,7 @@
         var li = el("li"), b = el("button", "cx-jb k-" + c.kind); b.type = "button";
         b.appendChild(el("span", "cx-jn", c.label));
         if (withType && c.data.required) b.appendChild(el("span", "cx-jr", "*"));
-        if (c.desc) b.appendChild(el("span", "cx-jd" + (c.fallback ? " is-fb" : ""), c.desc));
+        if (c.desc) b.appendChild(rich(el("span", "cx-jd" + (c.fallback ? " is-fb" : "")), c.desc));
         b.addEventListener("click", function () { select(c.id, true); });
         li.appendChild(b); ul.appendChild(li);
       });
@@ -377,7 +386,7 @@
           var li = el("li"), b = el("button", "cx-jb k-env"); b.type = "button"; b.dataset.env = name;
           b.appendChild(el("span", "cx-jn", name));
           if (m && m.e.secret) b.appendChild(el("span", "cx-sbadge", S.secret));
-          if (m) b.appendChild(el("span", "cx-jd" + (m.summaryFb ? " is-fb" : ""), m.summary));
+          if (m) b.appendChild(rich(el("span", "cx-jd" + (m.summaryFb ? " is-fb" : "")), m.summary));
           b.addEventListener("click", function () { showEnv(name); });
           li.appendChild(b); ul.appendChild(li);
         });
@@ -420,14 +429,14 @@
       top.appendChild(el("code", "cx-ename", e.name));
       if (e.secret) top.appendChild(el("span", "cx-sbadge", S.secret));
       row.appendChild(top);
-      row.appendChild(el("p", "cx-esum" + (m.summaryFb ? " is-fb" : ""), m.summary));
+      row.appendChild(rich(el("p", "cx-esum" + (m.summaryFb ? " is-fb" : "")), m.summary));
       var chips = el("div", "cx-chips2");
       if (e.type) chips.appendChild(chip(S.type, e.type));
       if (e.allowed && e.allowed.length) chips.appendChild(chip(S.allowed, [].concat(e.allowed).join(" | ")));
       // a secret never shows a default or any value
       if (!e.secret) chips.appendChild(chip(S.def, e.default == null || e.default === "" ? S.noEnvDefault : String(e.default)));
       row.appendChild(chips);
-      if (m.whenUnset) row.appendChild(el("p", "cx-ewhen" + (m.whenUnsetFb ? " is-fb" : ""), S.whenUnset + ": " + m.whenUnset));
+      if (m.whenUnset) row.appendChild(rich(el("p", "cx-ewhen" + (m.whenUnsetFb ? " is-fb" : "")), S.whenUnset + ": " + m.whenUnset));
       if (m.cmds.length) {
         var w = el("div", "cx-ecmds");
         w.appendChild(el("span", "cx-chip2-k", S.readBy));
@@ -493,8 +502,8 @@
         var label = el("span", "cx-label", n.label);
         row.appendChild(chev); row.appendChild(dot); row.appendChild(label);
         if (n.desc) {
-          var d = el("span", "cx-desc" + (n.fallback ? " is-fb" : ""), n.desc);
-          d.title = n.desc; row.appendChild(d);
+          var d = rich(el("span", "cx-desc" + (n.fallback ? " is-fb" : "")), n.desc);
+          d.title = plain(n.desc); row.appendChild(d);
         }
         row.appendChild(el("span", "cx-meta", meta(n)));
         li.appendChild(row);
@@ -556,7 +565,7 @@
       var H = 26, ROW = 34, GAP = 46, PAD = 16, MAXDESC = 28, MINSCALE = 0.72;
       var scale = 1;
       var scroller = el("div", "cx-scroll");
-      var svg = sv("svg", { role: "tree", "aria-label": S.tree }, "cx-graph");
+      var svg = sv("svg", { role: "tree", "aria-label": S.tree, preserveAspectRatio: "xMinYMin meet" }, "cx-graph");
       var linkLayer = sv("g", null, "cx-links"), nodeLayer = sv("g", null, "cx-nodes");
       svg.appendChild(linkLayer); svg.appendChild(nodeLayer);
       scroller.appendChild(svg);
@@ -573,7 +582,8 @@
       }
       function shortDesc(n) {
         if (!n.desc) return "";
-        return n.desc.length > MAXDESC ? n.desc.slice(0, MAXDESC - 1).trimEnd() + "…" : n.desc;
+        var pd = plain(n.desc);
+        return pd.length > MAXDESC ? pd.slice(0, MAXDESC - 1).trimEnd() + "…" : pd;
       }
       function depthOf(n) { return levelOf(n) - 1; }
       // columns left of the selection are compact (name only, the description stays in the hover title)
@@ -588,7 +598,7 @@
       function makeNode(n, compact) {
         var g = sv("g", { role: "treeitem", tabindex: "-1", "data-id": n.id }, "cx-node k-" + n.kind);
         g.setAttribute("aria-level", String(levelOf(n)));
-        g.setAttribute("aria-label", S.kind[n.kind] + " " + n.label + (n.desc ? ": " + n.desc : ""));
+        g.setAttribute("aria-label", S.kind[n.kind] + " " + n.label + (n.desc ? ": " + plain(n.desc) : ""));
         var inner = sv("g", null, "cx-inner");
         var w = n.w;
         inner.appendChild(sv("rect", { x: 0, y: -H / 2, width: w, height: H, rx: H / 2 }, "cx-pill"));
@@ -612,7 +622,7 @@
           tg.appendChild(ct);
           inner.appendChild(tg);
         }
-        var title = sv("title"); title.textContent = n.label + (n.desc ? " — " + n.desc : "");
+        var title = sv("title"); title.textContent = n.label + (n.desc ? " — " + plain(n.desc) : "");
         g.appendChild(title);
         g.appendChild(inner);
         g.addEventListener("click", function (ev) {
@@ -785,6 +795,7 @@
           var xs = pathIds(id).map(function (i) { return L.pos[i] ? L.pos[i].x : 0; }).sort(function (a, b) { return a - b; });
           left = (xs.filter(function (x) { return (x - 8) * scale >= need; })[0] || xs[xs.length - 1]) * scale - 8 * scale;
         }
+        if (left > 0) svg.style.width = Math.ceil(Math.max(L.width * scale, left + sw)) + "px";   // room to scroll to the column edge, so no pill is cut
         var top;
         if ((box.maxY - box.minY + ROW) * scale <= sh) top = ((box.minY + box.maxY) / 2) * scale - sh / 2;
         else top = L.pos[id].y * scale - sh / 2;

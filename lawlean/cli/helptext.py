@@ -2,6 +2,15 @@
 """User-facing help for options, by option name. ``BY_COMMAND`` overrides a name for one command ("group.command")."""
 from __future__ import annotations
 
+# Korean terms, one choice each, so that every Korean help text reads the same way:
+#   law / statute 법령 | article 조문 | paragraph 항 | unit 단위 | corpus 말뭉치 | pinned commit 고정 커밋 (고정일)
+#   run 실행 | stage 단계 | step 단계 | input / output 입력 / 산출물 | run directory 실행 디렉터리 | manifest 매니페스트
+#   reference graph 참조 그래프 | edge 간선 | term 용어 | closure 폐포 | administrative rule 행정규칙 | ordinance 조례
+#   precedent 판례 | Constitutional Court 헌법재판소 | model 모델 | batch 배치 | gold 정답 | sample 표본 | seed 시드
+#   sym (symbolic IR) sym(심볼릭 IR) | predicate 술어 | coverage gate 범위 점검(gate) | in force 시행 중 | pending 시행 예정
+#   repealed 폐지 | review candidate 검토 후보 | catalog 카탈로그 | checkout 체크아웃 | daemon 데몬
+# Style: short plain sentences; the endings of Korean help texts avoid "~남습니다" and "~붙습니다".
+
 BY_NAME: dict[str, str] = {
     "admrule": "Directory of the administrative-rule corpus (admrule-kr checkout at the pinned commit).",
     "ordinance": "Directory of the ordinance corpus (ordinance-kr checkout at the pinned commit).",
@@ -9,13 +18,13 @@ BY_NAME: dict[str, str] = {
     "at": "Date to look at, as YYYY-MM-DD.",
     "at2": "Second date of a comparison, as YYYY-MM-DD.",
     "autofix": "Repair small Lean errors automatically and report each repair.",
-    "backend": "Model backend that answers: ollama, openai (any OpenAI-compatible server), openrouter or anthropic.",
+    "backend": "Model backend that answers: `ollama`, `openai` (any OpenAI-compatible server), `openrouter` or `anthropic`.",
     "backends": "Name of a backend section of the configuration file ([backends.<name>]); sets backend and endpoint together.",
     "budget_usd": "Stop before the estimated cost of the model calls exceeds this many US dollars.",
     "cache": "Directory with the cached law.go.kr answers.",
     "candidates": "Include candidate articles in the sample.",
     "cmd": "Which action to run; the choices list every action of this command.",
-    "command": "Which action to run: collect, build, reconcile, fetch or compare.",
+    "command": "Which action to run: `collect`, `build`, `reconcile`, `fetch` or `compare`.",
     "config": "Path of a configuration file for the batch planner.",
     "corpus": "Corpus to work on. The choices list the corpora of this command.",
     "daily_limit": "Stop after this many requests in one day (the Open API has a daily quota).",
@@ -24,7 +33,7 @@ BY_NAME: dict[str, str] = {
     "dry_run": "Show what would be done and stop; nothing is requested or written.",
     "examples": "Number of example rows to keep per finding in the report.",
     "file": "Local file to read instead of fetching.",
-    "format": "Output format: md, json, dot (graph) or lean.",
+    "format": "Output format: `md`, `json`, `dot` (graph) or `lean`.",
     "forward": "Follow links forward (what the item refers to) instead of backward (what refers to it).",
     "gap": "Seconds to wait between requests to the same server.",
     "gate_run": "Run of the coverage gate whose result is grouped.",
@@ -184,7 +193,7 @@ BY_NAME: dict[str, str] = {
     "vis_js": "Path of a local vis-network script to embed instead of the default.",
     "rank_top": "Number of top-ranked laws to label.",
     "with_subordinate": "Include subordinate regulations (decrees and rules).",
-    "peel": "Remove laws with at most this many links, repeatedly, before drawing.",
+    "peel": "How many times to remove the strongest hub from the giant strongly connected component, to see what holds the cycle together.",
     "max_cycle_len": "Longest cycle to search for.",
     "cycle_cap": "Largest number of cycles to list.",
     "top_": "",
@@ -199,23 +208,31 @@ BY_COMMAND: dict[str, dict[str, str]] = {
                                   "check": "Compare the table with what the rules make; exit 1 if it differs."},
     "graph.compare-graphs": {"out": "Directory with the pinned graph, for lookups.", "to": "Directory the comparison is written to."},
     "llm.batch-list": {"json": "Print the batches as JSON."},
-    "analysis.law-dates": {"cmd": "build: make the date table; at: laws in force on a date; verify: check the table.",
+    "collection.lawgo-api": {"graph": "02_build_graph output (`compare`, `reconcile`)"},
+    "llm.bench-llm": {"no_log": "Do not write the log file out/bench/bench_<stamp>.log.",
+                      "n": "Requests per setting; raised to 4 times the largest worker count so the tail does not dominate.",
+                      "no_repeat": "Skip re-running the first setting; that repeat measures the noise between runs.",
+                      "gold_only": "Send exactly the gold-labelled articles (every law of the gold file; --law and --n are ignored) so gold scores compare across runs.",
+                      "gold": "Gold answers corrected by hand (jsonl; only lines with labeled=true are scored). Default gold/<task>.jsonl."},
+    "analysis.law-dates": {"cmd": "`build`: make the date table; `at`: laws in force on a date; `verify`: check the table.",
                            "run": "Run of the date table to read.", "list": "Which kind of law to list: in force, pending, unavailable, repealed or unknown."},
 }
 
 # Only for options of a registry stage: stage parameters whose name is too general to share one text.
 STAGE_PARAM: dict[tuple[str, str], str] = {
+    ("01_enumerate", "workers"): "Processes that parse the law directories (0 = the smaller of 8 and the CPU count, 1 = one process). The result is identical for any value.",
+    ("02_build_graph", "workers"): "Processes for the per-law relation loop and the law.go.kr reads (0 = the smaller of 8 and the CPU count, 1 = one process). The result is identical for any value.",
     ("lawmap", "note"): "Free text recorded in the run manifest.",
-    ("03e_temporal", "cmd"): "drift: laws whose amendments missed a dependent; snapshot: the state at one date; diff: the changes between two dates.",
-    ("06_conflicts", "cmd"): "collect: gather conflict candidates; report: write the report after the model review.",
-    ("17_check", "cmd"): "check: Python checks; lean: compile the Lean files; all: both.",
+    ("03e_temporal", "cmd"): "`drift`: laws whose amendments missed a dependent; `snapshot`: the state at one date; `diff`: the changes between two dates.",
+    ("06_conflicts", "cmd"): "`collect`: gather conflict candidates; `report`: write the report after the model review.",
+    ("17_check", "cmd"): "`check`: Python checks; `lean`: compile the Lean files; `all`: both.",
     ("17_check", "examples"): "Number of example rows kept per finding.",
     ("09_predicates", "examples"): "Number of example sentences kept per predicate.",
-    ("01b_enumerate_ext", "corpus"): "Which corpus to enumerate: admrule, ordinance or precedent.",
+    ("01b_enumerate_ext", "corpus"): "Which corpus to enumerate: `admrule`, `ordinance` or `precedent`.",
     ("02b_ext_graph", "corpus"): "Which corpus to build the reference graph for.",
     ("03c_open_texture", "corpus"): "Corpora to scan; empty means all.",
     ("04_llm_batch", "corpus"): "Corpus the articles are read from.",
-    ("04_llm_batch", "task"): "What the model is asked to do: classify, ir, refcheck, lean, holding or conflict.",
+    ("04_llm_batch", "task"): "What the model is asked to do: `classify`, `ir`, `refcheck`, `lean`, `holding` or `conflict`.",
     ("13_sym_run", "kinds"): "Kinds of provisions to include.",
     ("13_sym_run", "retries"): "How many times an answer that fails validation is asked again with its errors.",
     ("01c_ccourt", "limit"): "",
@@ -234,3 +251,747 @@ STAGE_PARAM: dict[tuple[str, str], str] = {
     ("q7_rule_checks", "judgements"): "JSON file with the hand judgement of the 30-row samples; its hash is kept in the run.",
     ("12_base_vocab", "lean"): "Law uid for which a Lean scaffold of the base vocabulary is written.",
 }
+
+
+# Korean help text for every English help text above (and the texts written in schema.py), keyed by the English text.
+KO: dict[str, str] = {
+    "Directory of the administrative-rule corpus (admrule-kr checkout at the pinned commit).":
+        "행정규칙 말뭉치(고정 커밋의 admrule-kr 체크아웃) 디렉터리.",
+    "every statute (no comparison)":
+        "모든 법령 (비교하지 않음)",
+    "include website/":
+        "website/ 포함",
+    "Keep every try of an article, not only the accepted one.":
+        "채택된 시도만이 아니라 조문의 모든 시도를 남깁니다.",
+    "analyses run (stage 03): hub_laws.csv and the reference date":
+        "분석 실행(03단계): hub_laws.csv와 기준일",
+    "analyses run (stage 03) for the broken-reference counts":
+        "깨진 참조 수를 낼 분석 실행(03단계)",
+    "batch recovery run":
+        "배치 복구 실행",
+    "Restrict the run to these articles, as L<uid>.A<n>, or A<n> with one --law.":
+        "실행을 이 조문으로 제한합니다. L<uid>.A<n> 형식이며, --law가 하나면 A<n>도 됩니다.",
+    "article uid to write with its source text for judging; repeat for several":
+        "판정용으로 원문과 함께 쓸 조문 uid. 여러 개면 반복",
+    "file with one article uid per line (default: gold articles)":
+        "한 줄에 조문 uid 하나씩 적은 파일 (기본: 정답 조문)",
+    "Date to look at, as YYYY-MM-DD.":
+        "살펴볼 날짜. YYYY-MM-DD 형식.",
+    "Second date of a comparison, as YYYY-MM-DD.":
+        "비교할 두 번째 날짜. YYYY-MM-DD 형식.",
+    "Repair small Lean errors automatically and report each repair.":
+        "작은 Lean 오류를 자동으로 고치고 고친 내용을 각각 알립니다.",
+    "batch documents: emit with the mechanical repairs":
+        "배치 문서: 기계적 수정을 적용해 내보냅니다",
+    "examples only where this axis is wrong":
+        "이 축이 틀린 경우의 예시만",
+    "Model backend that answers: `ollama`, `openai` (any OpenAI-compatible server), `openrouter` or `anthropic`.":
+        "답하는 모델 백엔드: `ollama`, `openai`(OpenAI 호환 서버), `openrouter`, `anthropic`.",
+    "Keep this run's records outside the scope (a partial run is merged into it).":
+        "범위 밖의 기록은 이 실행의 것을 유지합니다 (부분 실행을 여기에 합칩니다).",
+    "articles of the batch step (0 = whole plan)":
+        "배치 단계의 조문 수 (0 = 계획 전체)",
+    "analysis/broken_refs.csv of the matching 03 run: adds precision per grade":
+        "짝이 되는 03 실행의 analysis/broken_refs.csv: 등급별 정밀도를 더합니다",
+    "largest size of one bundle in bytes":
+        "묶음 하나의 최대 크기 (바이트)",
+    "Stop before the estimated cost of the model calls exceeds this many US dollars.":
+        "모델 호출의 예상 비용이 이 미국 달러 금액을 넘기 전에 멈춥니다.",
+    "Directory with the cached law.go.kr answers.":
+        "law.go.kr 응답을 캐시해 둔 디렉터리.",
+    "Include candidate articles in the sample.":
+        "후보 조문을 표본에 포함합니다.",
+    "largest number of entries listed per article":
+        "조문마다 나열하는 항목의 최대 수",
+    "ccourt.jsonl of 01c_ccourt (Constitutional Court decisions), if collected":
+        "01c_ccourt의 ccourt.jsonl (헌법재판소 결정). 수집했다면",
+    "Compare the table with what the rules make; exit 1 if it differs.":
+        "표를 규칙이 만든 결과와 견주고, 다르면 종료 코드 1로 끝냅니다.",
+    "article uid to check against an independent scan; repeat for several":
+        "별도 스캔과 대조할 조문 uid. 여러 개면 반복",
+    "do not write; fail if outputs are stale or coverage is incomplete":
+        "쓰지 않습니다. 산출물이 오래되었거나 범위가 덜 채워졌으면 실패로 처리합니다",
+    "17_check run for the defect counts":
+        "결함 수를 낼 17_check 실행",
+    "Which action to run; the choices list every action of this command.":
+        "실행할 동작. 선택지에 이 명령의 동작이 모두 나옵니다.",
+    "`build`: make the date table; `at`: laws in force on a date; `verify`: check the table.":
+        "`build`: 날짜 표 만들기, `at`: 특정 날짜에 시행 중인 법령, `verify`: 표 검증.",
+    "`check`: Python checks; `lean`: compile the Lean files; `all`: both.":
+        "`check`: 파이썬 검사, `lean`: Lean 파일 컴파일, `all`: 둘 다.",
+    "`collect`: gather conflict candidates; `report`: write the report after the model review.":
+        "`collect`: 충돌 후보 모으기, `report`: 모델 검토 뒤 보고서 쓰기.",
+    "`drift`: laws whose amendments missed a dependent; `snapshot`: the state at one date; `diff`: the changes between two dates.":
+        "`drift`: 개정이 종속 법령에 반영되지 않은 법령, `snapshot`: 한 날짜의 상태, `diff`: 두 날짜 사이의 변경.",
+    "Which action to run: `collect`, `build`, `reconcile`, `fetch` or `compare`.":
+        "실행할 동작: `collect`, `build`, `reconcile`, `fetch`, `compare`.",
+    "Path of a configuration file for the batch planner.":
+        "배치 계획기의 설정 파일 경로.",
+    "conversion.json of a pure.lean input":
+        "pure.lean 입력의 conversion.json",
+    "Corpora to scan; empty means all.":
+        "훑을 말뭉치. 비우면 전체.",
+    "Corpus the articles are read from.":
+        "조문을 읽어 올 말뭉치.",
+    "Corpus to work on. The choices list the corpora of this command.":
+        "작업할 말뭉치. 선택지에 이 명령의 말뭉치가 나옵니다.",
+    "Which corpus to build the reference graph for.":
+        "참조 그래프를 만들 말뭉치.",
+    "Which corpus to enumerate: `admrule`, `ordinance` or `precedent`.":
+        "열거할 말뭉치: admrule(행정규칙), ordinance(조례), precedent(판례).",
+    "default: all three":
+        "기본: 셋 모두",
+    "law corpus directory at the pin":
+        "고정 커밋의 법령 말뭉치 디렉터리",
+    "pinned legalize-kr checkout (read only)":
+        "고정 커밋의 legalize-kr 체크아웃 (읽기 전용)",
+    "Stop after this many requests in one day (the Open API has a daily quota).":
+        "하루에 이 횟수만큼 요청하면 멈춥니다 (공개 API에는 일일 할당량이 있습니다).",
+    "requests per day, 0 = none (collect)":
+        "하루 요청 수, 0 = 제한 없음 (collect)",
+    "Data directory that holds the corpora (the workspace data folder by default).":
+        "말뭉치가 있는 데이터 디렉터리 (기본: 작업 공간의 data 폴더).",
+    "lawlean-data checkout (LICENSE, CITATION.cff)":
+        "lawlean-data 체크아웃 (LICENSE, CITATION.cff)",
+    "catalog (out/index/lawlean.duckdb)":
+        "카탈로그 (out/index/lawlean.duckdb)",
+    "How many steps of relations to follow from the query.":
+        "질의에서 관계를 몇 단계까지 따라갈지.",
+    "How many steps to follow from the start item.":
+        "시작 항목에서 몇 단계까지 따라갈지.",
+    "validate only: write nothing, report errors and coverage":
+        "검증만: 쓰지 않고 오류와 범위를 보고합니다",
+    "Show what would be done and stop; nothing is requested or written.":
+        "할 일만 보여 주고 멈춥니다. 요청도 쓰기도 하지 않습니다.",
+    "write every step's first requests; no network":
+        "각 단계의 첫 요청만 씁니다. 네트워크를 쓰지 않습니다",
+    "Number of example rows kept per finding.":
+        "발견 사항마다 남기는 예시 행 수.",
+    "Number of example rows to keep per finding in the report.":
+        "보고서에서 발견 사항마다 남길 예시 행 수.",
+    "Number of example sentences kept per predicate.":
+        "술어마다 남기는 예문 수.",
+    "extract_rules run (mutatis.jsonl with substitutions)":
+        "extract_rules 실행 (준용 치환이 든 mutatis.jsonl)",
+    "Local file to read instead of fetching.":
+        "내려받는 대신 읽을 로컬 파일.",
+    "first N batch files (0 = all)":
+        "앞의 N개 배치 파일 (0 = 전체)",
+    "Output format: `md`, `json`, `dot` (graph) or `lean`.":
+        "출력 형식: md, json, dot(그래프), lean.",
+    "Follow links forward (what the item refers to) instead of backward (what refers to it).":
+        "링크를 거꾸로(이 항목을 인용하는 쪽) 따르지 않고 앞으로(이 항목이 인용하는 쪽) 따릅니다.",
+    "directory under out/runs with batches/; default: the newest batch-recover run that has results":
+        "batches/가 있는 out/runs 아래 디렉터리. 기본: 결과가 있는 가장 최근 batch-recover 실행",
+    "Start at this step; earlier steps are skipped.":
+        "이 단계부터 시작합니다. 앞 단계는 건너뜁니다.",
+    "Seconds to wait between requests to the same server.":
+        "같은 서버에 보내는 요청 사이의 대기 시간(초).",
+    "seconds between a worker's requests (collect)":
+        "작업자 하나의 요청 사이 간격(초) (collect)",
+    "02_build_graph output (`compare`, `reconcile`)":
+        "02_build_graph 산출물 (`compare`, `reconcile`)",
+    "graph run (units, laws, edges, parsed/)":
+        "그래프 실행 (units, laws, edges, parsed/)",
+    "stage 02 run directory":
+        "02단계 실행 디렉터리",
+    "ml_gate run (best.jsonl, articles.jsonl)":
+        "ml_gate 실행 (best.jsonl, articles.jsonl)",
+    "Run of the coverage gate whose result is grouped.":
+        "결과를 묶어 볼 범위 점검(coverage gate) 실행.",
+    "File with the glossary of accepted terms.":
+        "인정된 용어집 파일.",
+    "Gold answers file to compare with.":
+        "견줄 정답 파일.",
+    "Restrict the closure to one group of units.":
+        "폐포를 단위 한 그룹으로 제한합니다.",
+    "Model that answers the synchronous Haiku step.":
+        "동기 Haiku 단계에서 답하는 모델.",
+    "articles of the haiku-sync step (0 = whole plan)":
+        "haiku-sync 단계의 조문 수 (0 = 계획 전체)",
+    "Bare git history of the statute corpus (needs the full history, not the pinned shallow clone).":
+        "법령 말뭉치의 bare git 이력 (고정 커밋의 얕은 복제가 아니라 전체 이력이 필요합니다).",
+    "jsonl with a \"law\" field per row":
+        "행마다 \"law\" 필드가 있는 jsonl",
+    "Address of the model server. Leave empty to use the configured one.":
+        "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+    "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.":
+        "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+    "Queue the command on the daemon instead of running it here.":
+        "여기서 실행하지 않고 데몬의 대기열에 올립니다.",
+    "Queue the stage on the daemon instead of running it here.":
+        "여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다.",
+    "Number of parallel processes.":
+        "병렬 프로세스 수.",
+    "Print the batches as JSON.":
+        "배치를 JSON으로 출력합니다.",
+    "recheck processes (0 = CPU count)":
+        "재검증 프로세스 수 (0 = CPU 수)",
+    "JSON file with the hand judgement of the 30-row samples; its hash is kept in the run.":
+        "30행 표본에 대한 수작업 판정이 든 JSON 파일. 해시는 실행에 기록됩니다.",
+    "json with the hand judgement of the sample (kept in the run)":
+        "표본에 대한 수작업 판정이 든 json (실행에 기록)",
+    "Comma-separated kinds of provisions to include.":
+        "포함할 조항 종류. 쉼표로 구분.",
+    "Kinds of provisions to include.":
+        "포함할 조항 종류.",
+    "File with labels used for the check.":
+        "점검에 쓸 라벨 파일.",
+    "assumed seconds per answer (collect --dry-run)":
+        "답 하나당 가정하는 시간(초) (collect --dry-run)",
+    "L-ID (repeat)":
+        "법령 uid (L-ID). 여러 개면 반복",
+    "Law to work on, by uid or title; repeat for several.":
+        "작업할 법령. uid나 제목으로 지정하며 여러 개면 반복.",
+    "law uid (repeatable, or comma separated)":
+        "법령 uid (반복하거나 쉼표로 구분)",
+    "law uid to build; repeat for several (default: every law)":
+        "만들 법령 uid. 여러 개면 반복 (기본: 모든 법령)",
+    "law uid, e.g. L011357 (repeatable; fetch, compare, collect)":
+        "법령 uid, 예: L011357 (반복 가능. fetch, compare, collect)",
+    "lsStmd cache directory (parent fallback)":
+        "lsStmd 캐시 디렉터리 (없으면 상위 디렉터리)",
+    "Pipeline result (a run with laws and parsed text) that the articles are read from.":
+        "조문을 읽어 올 파이프라인 결과 (법령과 파싱된 본문이 든 실행).",
+    "corpus the batches were built from":
+        "배치를 만든 말뭉치",
+    "directory with laws.jsonl and parsed/":
+        "laws.jsonl과 parsed/가 있는 디렉터리",
+    "Comma-separated law uids to work on.":
+        "작업할 법령 uid. 쉼표로 구분.",
+    "only these law uids (comma separated)":
+        "이 법령 uid만 (쉼표로 구분)",
+    "Law uid for which a Lean scaffold of the base vocabulary is written.":
+        "기본 어휘의 Lean 뼈대를 쓸 법령 uid.",
+    "Lean file or directory to read.":
+        "읽을 Lean 파일 또는 디렉터리.",
+    "Directory with the built Lean files.":
+        "빌드된 Lean 파일이 있는 디렉터리.",
+    "built Lake project (lake build Lawlean.Sym)":
+        "빌드된 Lake 프로젝트 (lake build Lawlean.Sym)",
+    "built lawlean lean/ directory (compile rate)":
+        "빌드된 lawlean lean/ 디렉터리 (컴파일 성공률)",
+    "Root directory of the Lean project.":
+        "Lean 프로젝트의 루트 디렉터리.",
+    "lean_emit run (laws/*/lean/pure.lean, index.json)":
+        "lean_emit 실행 (laws/*/lean/pure.lean, index.json)",
+    "Lean tree to write":
+        "쓸 Lean 트리",
+    "write the Lean files to their own tree (lawlean-lean checkout)":
+        "Lean 파일을 별도 트리(lawlean-lean 체크아웃)에 씁니다",
+    "Largest number of nodes returned.":
+        "돌려주는 노드의 최대 수.",
+    "Stop after this many items (0 or empty: no limit).":
+        "이 개수만큼 처리하면 멈춥니다 (0 또는 비움: 제한 없음).",
+    "Stop after this many requests per target.":
+        "대상마다 이 횟수만큼 요청하면 멈춥니다.",
+    "Stop after this many requests.":
+        "이 횟수만큼 요청하면 멈춥니다.",
+    "ask at most N new requests":
+        "새 요청을 최대 N개까지만 보냅니다",
+    "at most N answers (0 = all)":
+        "답을 최대 N개까지 (0 = 전체)",
+    "mutants per law":
+        "법령당 변이 수",
+    "stop after N requests in this run (collect)":
+        "이 실행에서 N번 요청하면 멈춥니다 (collect)",
+    "Which kind of law to list: in force, pending, unavailable, repealed or unknown.":
+        "나열할 법령의 종류: 시행 중, 시행 예정, 이용 불가, 폐지, 알 수 없음.",
+    "Path of the corpus lock file (corpus.lock.json by default).":
+        "말뭉치 잠금 파일 경로 (기본: corpus.lock.json).",
+    "Stop after this many articles.":
+        "이 개수만큼 조문을 처리하면 멈춥니다.",
+    "Largest number of candidate links kept per term.":
+        "용어마다 남기는 후보 링크의 최대 수.",
+    "Largest number of edges drawn.":
+        "그리는 간선의 최대 수.",
+    "how many steps of dependents to follow":
+        "종속 대상을 몇 단계까지 따라갈지",
+    "skip larger groups in the compile sample":
+        "컴파일 표본에서 더 큰 그룹은 건너뜁니다",
+    "Stop after this many result pages.":
+        "결과 페이지를 이 개수만큼 받으면 멈춥니다.",
+    "Largest number of uses kept per term.":
+        "용어마다 남기는 용례의 최대 수.",
+    "Largest number of tokens in one model answer.":
+        "모델 답변 하나의 최대 토큰 수.",
+    "Smallest number of citations for a statute to be listed.":
+        "법령이 목록에 오르기 위한 최소 인용 수.",
+    "Smallest number of laws that must use a short name.":
+        "약칭을 쓰는 법령의 최소 수.",
+    "Smallest frequency for an item to be listed.":
+        "항목이 목록에 오르기 위한 최소 빈도.",
+    "Smallest share of grounded predicates for an answer to pass.":
+        "답이 통과하려면 근거가 확인된 술어가 차지해야 하는 최소 비율.",
+    "Smallest score margin between the best and the second type.":
+        "1위 유형과 2위 유형 사이 점수 차이의 최솟값.",
+    "Smallest share of the corpus that must use a short name.":
+        "약칭을 쓰는 말뭉치 비율의 최솟값.",
+    "override every step's gate":
+        "모든 단계의 기준(gate)을 이 값으로 바꿉니다",
+    "Smallest number of different contexts for a term to be listed.":
+        "용어가 목록에 오르기 위한 서로 다른 문맥의 최소 수.",
+    "Directory of lawlean-ml output to use.":
+        "쓸 lawlean-ml 출력 디렉터리.",
+    "Whether to import a file or fetch from the server.":
+        "파일을 가져올지 서버에서 내려받을지.",
+    "Model name. The choices list priced models, models seen in earlier runs and local model files.":
+        "모델 이름. 선택지에 단가가 있는 모델, 이전 실행에서 쓴 모델, 로컬 모델 파일이 나옵니다.",
+    "Number of articles to try.":
+        "시도할 조문 수.",
+    "Name of the result (used in file names and on the leaderboard).":
+        "결과의 이름 (파일 이름과 리더보드에 쓰입니다).",
+    "release name (default: the directory name)":
+        "릴리스 이름 (기본: 디렉터리 이름)",
+    "sym run inside <answers>/sym_run":
+        "<answers>/sym_run 안의 sym 실행",
+    "sym run inside <run>/sym_run":
+        "<run>/sym_run 안의 sym 실행",
+    "Backend of the small-model step.":
+        "소형 모델 단계의 백엔드.",
+    "Address of the server of the small-model step.":
+        "소형 모델 단계의 서버 주소.",
+    "Model of the small-model step.":
+        "소형 모델 단계의 모델.",
+    "articles of the nemotron step (0 = whole plan)":
+        "nemotron 단계의 조문 수 (0 = 계획 전체)",
+    "build output (reconcile; default: the newest one)":
+        "빌드 산출물 (reconcile. 기본: 가장 최근 것)",
+    "use this lawgo-network run instead of rebuilding from the cache":
+        "캐시에서 다시 만드는 대신 이 lawgo-network 실행을 씁니다",
+    "The newer graph run.":
+        "더 새로운 그래프 실행.",
+    "start a new run directory":
+        "새 실행 디렉터리에서 시작합니다",
+    "Skip building the closure index (faster, but closure queries are unavailable).":
+        "폐포 색인 만들기를 건너뜁니다 (빠르지만 폐포 질의를 쓸 수 없습니다).",
+    "Print plain lines instead of the full-screen dashboard.":
+        "전체 화면 대시보드 대신 일반 줄로 출력합니다.",
+    "Free text recorded in the run manifest.":
+        "실행 매니페스트에 기록할 자유 형식 메모.",
+    "Lean namespace for the generated declarations.":
+        "생성되는 선언에 쓸 Lean 네임스페이스.",
+    "fixed num_ctx (default: longest sampled prompt + reserve, bucketed)":
+        "고정 num_ctx (기본: 표본에서 가장 긴 프롬프트에 여유를 더해 구간으로 맞춤)",
+    "The older graph run.":
+        "더 오래된 그래프 실행.",
+    "kr/ directory names":
+        "kr/ 아래 디렉터리 이름",
+    "Directory of the ordinance corpus (ordinance-kr checkout at the pinned commit).":
+        "조례 말뭉치(고정 커밋의 ordinance-kr 체크아웃) 디렉터리.",
+    "01/02 output dir that contains the six codes":
+        "여섯 법전이 든 01/02 산출 디렉터리",
+    "Directory the results are written to. For a pipeline script it is also where the inputs are read from.":
+        "결과를 쓸 디렉터리. 파이프라인 스크립트에서는 입력을 읽는 곳이기도 합니다.",
+    "Directory with the pinned graph, for lookups.":
+        "조회에 쓸 고정 그래프가 있는 디렉터리.",
+    "directory of run directories":
+        "실행 디렉터리들이 있는 디렉터리",
+    "outputs of stages 01–02":
+        "01–02단계 산출물",
+    "outputs of stages 01–02 (laws.jsonl, edges.jsonl …)":
+        "01–02단계 산출물 (laws.jsonl, edges.jsonl …)",
+    "pipeline out the answers were made from":
+        "답을 만든 파이프라인 산출 디렉터리",
+    "run directory (default: out/runs/<run_id>)":
+        "실행 디렉터리 (기본: out/runs/<run_id>)",
+    "stage 01–02 outputs (default: two levels above --run if it has units.jsonl, else <workspace>/lawlean/out)":
+        "01–02단계 산출물 (기본: --run의 두 단계 위에 units.jsonl이 있으면 그곳, 없으면 <workspace>/lawlean/out)",
+    "where run_ids are looked up":
+        "실행 ID를 찾아볼 위치",
+    "Markdown files or directories to check.":
+        "점검할 마크다운 파일 또는 디렉터리.",
+    "Run one law at a time, so a failure stays inside its law.":
+        "법령을 하나씩 실행해 실패가 그 법령 안에 머물게 합니다.",
+    "laws.jsonl of the pinned corpus":
+        "고정 말뭉치의 laws.jsonl",
+    "status lines instead of the progress screen":
+        "진행 화면 대신 상태 줄로 출력합니다",
+    "status lines instead of the screen":
+        "화면 대신 상태 줄로 출력합니다",
+    "sample from this plan.tsv instead of building one":
+        "계획을 새로 만들지 않고 이 plan.tsv에서 표본을 뽑습니다",
+    "documents sampled from admrule / ordinance":
+        "행정규칙/조례에서 뽑는 문서 수",
+    "File with the predicted answers, one JSON object per line.":
+        "예측 답이 든 파일. 한 줄에 JSON 객체 하나.",
+    "Start from this saved parameter set.":
+        "저장해 둔 이 매개변수 묶음에서 시작합니다.",
+    "compute profile name recorded in the manifest":
+        "매니페스트에 기록할 컴퓨팅 프로필 이름",
+    "Term, article, actor or act to start from; repeat for several.":
+        "시작할 용어, 조문, 주체, 행위. 여러 개면 반복.",
+    "File with the questions to ask.":
+        "물어볼 질문이 든 파일.",
+    "report unaccounted units of these articles only, e.g. A7-A14_2":
+        "이 조문들의 설명되지 않은 단위만 보고합니다. 예: A7-A14_2",
+    "Raw benchmark file to look at.":
+        "살펴볼 벤치마크 원본 파일.",
+    "bench/04 output jsonl ({key, result}) instead of the gold":
+        "정답 대신 쓰는 bench/04 출력 jsonl ({key, result})",
+    "Steps to run again even if their result exists.":
+        "결과가 이미 있어도 다시 실행할 단계.",
+    "File with the reference answers.":
+        "기준 답이 든 파일.",
+    "Fetch again even when the answer is cached.":
+        "응답이 캐시에 있어도 다시 내려받습니다.",
+    "Comma-separated relation names to follow.":
+        "따라갈 관계 이름. 쉼표로 구분.",
+    "How many times a failed request is tried again.":
+        "실패한 요청을 몇 번 다시 시도할지.",
+    "How many times an answer that fails validation is asked again with its errors.":
+        "검증에 실패한 답을 오류와 함께 몇 번 다시 물을지.",
+    "retries of a transient failure (collect)":
+        "일시적 실패의 재시도 횟수 (collect)",
+    "Largest number of requests per minute.":
+        "분당 최대 요청 수.",
+    "q7_rule_checks run for the rule-check counts":
+        "규칙 점검 수를 낼 q7_rule_checks 실행",
+    "Run (or run directory) to read the input from.":
+        "입력을 읽을 실행 (또는 실행 디렉터리).",
+    "Run of the date table to read.":
+        "읽을 날짜 표 실행.",
+    "input run (repeatable; later ones win)":
+        "입력 실행 (반복 가능. 나중 것이 우선)",
+    "recovery run directory":
+        "복구 실행 디렉터리",
+    "recovery run directory (only batches/ is read)":
+        "복구 실행 디렉터리 (batches/만 읽음)",
+    "continue this ladder run":
+        "이 사다리(ladder) 실행을 이어서 합니다",
+    "resume this run":
+        "이 실행을 이어서 합니다",
+    "use this run directory":
+        "이 실행 디렉터리를 씁니다",
+    "Directory that holds the runs (out/runs by default).":
+        "실행들이 있는 디렉터리 (기본: out/runs).",
+    "Number of disagreeing links kept as examples in the report.":
+        "보고서에 예시로 남기는 불일치 링크 수.",
+    "Use a random sample of this size instead of everything.":
+        "전체 대신 이 크기의 무작위 표본을 씁니다.",
+    "also write this many seeded articles with their source text for judging":
+        "판정용으로 시드를 정해 뽑은 조문을 원문과 함께 이만큼 더 씁니다",
+    "rows per type, level and side (reconcile)":
+        "유형, 수준, 쪽마다의 행 수 (reconcile)",
+    "Use a random sample of this many laws.":
+        "무작위로 뽑은 이 개수의 법령을 씁니다.",
+    "Sample size per tier.":
+        "등급마다의 표본 크기.",
+    "Number of example sentences kept per pattern.":
+        "패턴마다 남기는 예문 수.",
+    "Run of extract_rules whose sanction records are checked (or a sanctions.jsonl path); empty skips the sanction check.":
+        "벌칙 기록을 점검할 extract_rules 실행 (또는 sanctions.jsonl 경로). 비우면 벌칙 점검을 건너뜁니다.",
+    "sanctions.jsonl of an extract_rules run (rule ceilings)":
+        "extract_rules 실행의 sanctions.jsonl (규칙상 상한)",
+    "Seed of the random sample, so a run can be repeated.":
+        "무작위 표본의 시드. 같은 실행을 되풀이할 수 있게 합니다.",
+    "seed of the sample":
+        "표본의 시드",
+    "name of the article set on the leaderboard":
+        "리더보드에 표시할 조문 집합 이름",
+    "Only items from this date on, as YYYY-MM-DD.":
+        "이 날짜 이후의 항목만. YYYY-MM-DD 형식.",
+    "created at or after (ISO date or time)":
+        "이 시점 이후에 만든 것 (ISO 날짜 또는 시각)",
+    "Steps to leave out.":
+        "제외할 단계.",
+    "Leave out deleted articles.":
+        "삭제된 조문을 제외합니다.",
+    "read only the cache files this list names (default: the graph's lawgo_snapshot.jsonl if it has one)":
+        "이 목록에 적힌 캐시 파일만 읽습니다 (기본: 그래프에 lawgo_snapshot.jsonl이 있으면 그것)",
+    "directory of .pipa files (default pipa/src)":
+        ".pipa 파일 디렉터리 (기본: pipa/src)",
+    "Print statistics and write nothing.":
+        "통계를 출력하고 아무것도 쓰지 않습니다.",
+    "Directory or run with the statute texts.":
+        "법령 본문이 든 디렉터리 또는 실행.",
+    "really submit the batch step":
+        "배치 단계를 실제로 제출합니다",
+    "also write the result of collect to this file":
+        "collect의 결과도 이 파일에 씁니다",
+    "Run or directory with the sym (symbolic IR) answers.":
+        "sym(심볼릭 IR) 답이 든 실행 또는 디렉터리.",
+    "sym document(s), one per symbol group":
+        "sym 문서. 기호 그룹마다 하나",
+    "sym run directory with answers.jsonl":
+        "answers.jsonl이 든 sym 실행 디렉터리",
+    "symbolic IR file (sym/SPEC.md) instead of gold IR: shared, typed predicates":
+        "정답 IR 대신 쓰는 심볼릭 IR 파일 (sym/SPEC.md): 공유되는 유형 있는 술어",
+    "13_sym_run directory (answers.jsonl)":
+        "13_sym_run 디렉터리 (answers.jsonl)",
+    "units.jsonl the sym run was made from; articles whose text hash differs are left out":
+        "sym 실행을 만든 units.jsonl. 본문 해시가 다른 조문은 제외됩니다",
+    "Ask synchronously, one request at a time, instead of using the batch interface.":
+        "배치 인터페이스 대신 동기 방식으로, 한 번에 요청 하나씩 묻습니다.",
+    "comma list from lawList, lsDelegated, licbyl, lsRlt, lsStmd, thdCmpCite, thdCmpDeleg, lnkLsOrdJo":
+        "쉼표로 구분한 목록: lawList, lsDelegated, licbyl, lsRlt, lsStmd, thdCmpCite, thdCmpDeleg, lnkLsOrdJo",
+    "comma list; default: all (--list shows them)":
+        "쉼표로 구분한 목록. 기본: 전체 (--list로 확인)",
+    "comma list; default: all but lnkLsOrdJo":
+        "쉼표로 구분한 목록. 기본: lnkLsOrdJo를 뺀 전체",
+    "What the model is asked to do. The choices list the tasks of this command.":
+        "모델에게 시킬 작업. 선택지에 이 명령의 작업이 나옵니다.",
+    "What the model is asked to do: `classify`, `ir`, `refcheck`, `lean`, `holding` or `conflict`.":
+        "모델에게 시킬 작업: `classify`, `ir`, `refcheck`, `lean`, `holding`, `conflict`.",
+    "Comma-separated analyses to run (all when empty).":
+        "실행할 분석. 쉼표로 구분하며 비우면 전체.",
+    "stage 02 terms.jsonl of the full corpus (law-defined terms)":
+        "전체 말뭉치의 02단계 terms.jsonl (법령이 정의한 용어)",
+    "Switch the model's thinking mode on or off.":
+        "모델의 사고(thinking) 모드를 켜거나 끕니다.",
+    "Follow links across law boundaries.":
+        "법령 경계를 넘어서도 링크를 따릅니다.",
+    "Seconds before a single step is given up.":
+        "한 단계를 포기하기까지의 시간(초).",
+    "seconds per Lean call":
+        "Lean 호출 하나당 제한 시간(초)",
+    "Directory the result is written to.":
+        "결과를 쓸 디렉터리.",
+    "JSON file to write (the viewer's src/precedents/data.json)":
+        "쓸 JSON 파일 (뷰어의 src/precedents/data.json)",
+    "data tree to write":
+        "쓸 데이터 트리",
+    "directory for the new run (out/runs)":
+        "새 실행을 만들 디렉터리 (out/runs)",
+    "export tree (lawlean-data checkout)":
+        "내보내기 트리 (lawlean-data 체크아웃)",
+    "new bundle directory":
+        "새 묶음 디렉터리",
+    "output directory, outside this repo":
+        "이 저장소 밖에 둘 출력 디렉터리",
+    "write build or reconcile here instead of a new run directory":
+        "새 실행 디렉터리 대신 build나 reconcile 결과를 여기에 씁니다",
+    "write into this directory instead of a new run directory":
+        "새 실행 디렉터리 대신 이 디렉터리에 씁니다",
+    "Date taken as today, as YYYY-MM-DD (default: the corpus pin date).":
+        "오늘로 삼을 날짜. YYYY-MM-DD 형식 (기본: 말뭉치 고정일).",
+    "YYYY-MM-DD for the pending flag":
+        "시행 예정 표시에 쓸 날짜. YYYY-MM-DD",
+    "YYYY-MM-DD; default: the corpus pin date":
+        "YYYY-MM-DD. 기본: 말뭉치 고정일",
+    "reference date YYYY-MM-DD for in-force status (default: the analyses run's date)":
+        "시행 여부의 기준일. YYYY-MM-DD (기본: 분석 실행의 날짜)",
+    "How many of the highest-ranked items to keep.":
+        "순위가 높은 항목을 몇 개 남길지.",
+    "Number of most expensive articles to list.":
+        "비용이 큰 순서로 나열할 조문 수.",
+    "Number of most frequent terms to keep.":
+        "빈도가 높은 순서로 남길 용어 수.",
+    "also require `git status` to be clean":
+        "`git status`가 깨끗해야 한다는 조건도 확인합니다",
+    "single export tree":
+        "내보내기 트리 하나",
+    "Path of the TSV file to write.":
+        "쓸 TSV 파일 경로.",
+    "Unit (article or paragraph) to start from, for example L011357.A15.":
+        "시작할 단위(조 또는 항). 예: L011357.A15.",
+    "01_enumerate output (laws.jsonl); reconcile defaults to --graph":
+        "01_enumerate 산출물 (laws.jsonl). reconcile의 기본값은 --graph",
+    "01_enumerate output (units.jsonl)":
+        "01_enumerate 산출물 (units.jsonl)",
+    "Address of the model service. Leave empty to use the default.":
+        "모델 서비스 주소. 비우면 기본 주소를 씁니다.",
+    "verify_refs run for the law.go.kr disagreement counts":
+        "law.go.kr 불일치 수를 낼 verify_refs 실행",
+    "Requests to send before measuring.":
+        "측정 전에 미리 보낼 요청 수.",
+    "Number of parallel workers.":
+        "병렬 작업자 수.",
+    "parallel downloads (default 4)":
+        "병렬 내려받기 수 (기본 4)",
+    "requests in flight, at most 16 (collect)":
+        "동시에 진행하는 요청 수, 최대 16 (collect)",
+    "Rewrite vocab/ministry_domain.tsv from the ministries at the corpus pin.":
+        "고정 말뭉치의 부처 정보로 vocab/ministry_domain.tsv를 다시 씁니다.",
+    "Confirm that the command calls a model and can cost money.":
+        "이 명령이 모델을 호출하며 비용이 들 수 있음을 확인합니다.",
+    "Confirm that the stage calls a model and can cost money.":
+        "이 단계가 모델을 호출하며 비용이 들 수 있음을 확인합니다.",
+    "Confirm that the steps call a model and can cost money.":
+        "이 단계들이 모델을 호출하며 비용이 들 수 있음을 확인합니다.",
+    "Which articles are included: cited (only those that other provisions cite) or all.":
+        "포함할 조문: cited(다른 조항이 인용하는 조문만) 또는 all.",
+    "elaborate PIPA and --sample-laws other groups":
+        "개인정보 보호법(PIPA)과 --sample-laws로 뽑은 다른 그룹을 컴파일합니다",
+    "Requests per setting; raised to 4 times the largest worker count so the tail does not dominate.":
+        "설정마다 보내는 요청 수. 마지막 구간이 결과를 좌우하지 않도록 가장 큰 작업자 수의 4배까지 늘어납니다.",
+    "Skip re-running the first setting; that repeat measures the noise between runs.":
+        "첫 설정을 다시 실행하지 않습니다. 이 반복은 실행마다 생기는 잡음을 재는 용도입니다.",
+    "Send exactly the gold-labelled articles (every law of the gold file; --law and --n are ignored) so gold scores compare across runs.":
+        "정답이 붙은 조문만 보냅니다 (정답 파일의 모든 법령. --law와 --n은 무시). 실행 사이의 정답 점수를 견줄 수 있게 합니다.",
+    "Gold answers corrected by hand (jsonl; only lines with labeled=true are scored). Default gold/<task>.jsonl.":
+        "사람이 고친 정답 jsonl (labeled=true인 줄만 채점). 기본은 gold/<task>.jsonl.",
+    "How many times to remove the strongest hub from the giant strongly connected component, to see what holds the cycle together.":
+        "가장 큰 강연결 성분에서 허브를 하나씩 빼 보는 횟수. 무엇이 순환을 묶고 있는지 알아보는 용도입니다.",
+    "Print only warnings and errors.":
+        "경고와 오류만 출력합니다.",
+    "Print more detail.":
+        "더 자세히 출력합니다.",
+    "Path of a local vis-network script to embed instead of the default.":
+        "기본 스크립트 대신 내장할 로컬 vis-network 스크립트 경로.",
+    "extract_rules run (sanctions.jsonl)":
+        "extract_rules 실행 (sanctions.jsonl)",
+    "sheet files to write next to the JSON":
+        "JSON 옆에 쓸 시트 파일",
+    "actor table (default vocab/actors.tsv)":
+        "주체 표 (기본: vocab/actors.tsv)",
+    "filing-noun table (default vocab/filings.tsv)":
+        "신고 등 제출 명사 표 (기본: vocab/filings.tsv)",
+    "graph run (id under out/runs or directory)":
+        "그래프 실행 (out/runs 아래의 ID 또는 디렉터리)",
+    "seed of every sampling step":
+        "모든 표본 추출 단계의 시드",
+    "json file with the hand judgement of the 30-row samples":
+        "30행 표본에 대한 수작업 판정이 든 json 파일",
+    "status lines (the default; kept for the stage wrapper)":
+        "상태 줄로 출력합니다 (기본값. 단계 래퍼를 위해 남겨 둠)",
+    "extract_rules run with delegations.jsonl":
+        "delegations.jsonl이 든 extract_rules 실행",
+    "analyses run, for the hub_laws cross-check":
+        "hub_laws 교차 확인에 쓸 분석 실행",
+    "Name of a backend section of the configuration file ([backends.<name>]); sets backend and endpoint together.":
+        "설정 파일의 백엔드 구역 이름 ([backends.<name>]). 백엔드와 접속 주소를 함께 정합니다.",
+    "Write a gold file from the answers.":
+        "답에서 정답 파일을 만들어 씁니다.",
+    "Processes that parse the law directories (0 = the smaller of 8 and the CPU count, 1 = one process). The result is identical for any value.":
+        "법령 디렉터리를 파싱하는 프로세스 수 (0 = 8과 CPU 수 중 작은 값, 1 = 프로세스 하나). 값에 관계없이 결과는 같습니다.",
+    "Processes for the per-law relation loop and the law.go.kr reads (0 = the smaller of 8 and the CPU count, 1 = one process). The result is identical for any value.":
+        "법령별 관계 계산과 law.go.kr 읽기에 쓰는 프로세스 수 (0 = 8과 CPU 수 중 작은 값, 1 = 프로세스 하나). 값에 관계없이 결과는 같습니다.",
+    "Do not write the log file out/bench/bench_<stamp>.log.":
+        "로그 파일 out/bench/bench_<stamp>.log를 쓰지 않습니다.",
+    "report files without the header; exit 1 if any":
+        "머리말이 없는 파일을 보고합니다. 하나라도 있으면 종료 코드 1로 끝냅니다.",
+    "add the header to files that lack it":
+        "머리말이 없는 파일에 머리말을 추가합니다.",
+    "also print skipped files with the reason":
+        "건너뛴 파일도 이유와 함께 출력합니다.",
+}
+
+
+# Korean summaries of the groups and of every command ("group.command"). The English text is checked against the schema.
+GROUP_KO: dict[str, str] = {
+    "collection": "입력을 모으고 열거합니다: 말뭉치, law.go.kr 공개 API 응답, 법원 결정.",
+    "graph": "법령, 조문, 용어의 참조 그래프. 그래프 비교와 보기.",
+    "analysis": "말뭉치와 그래프에 대한 규칙 기반 분석.",
+    "llm": "모델 작업: 조문별 분석, 심볼릭 IR, 배치, 벤치마크.",
+    "quality": "답과 참조의 점검.",
+    "lean": "Lean 생성, 컴파일, 검증.",
+    "export": "데이터 공개: 내보내기 트리, 릴리스 묶음, 질의 카탈로그.",
+    "ml": "lawlean-ml의 전용 모델 (선택 설치 패키지).",
+    "pipeline": "여러 단계를 순서대로 이어 실행하는 묶음.",
+}
+
+SUMMARY_KO: dict[str, str] = {
+    "quality.spdx": "추적 중인 모든 소스 파일의 SPDX 라이선스 머리말 점검 또는 추가",
+    "analysis.reader-obligations": "주체별 의무 시트: 신고, 기한, 서식, 벌칙 (RE2)",
+    "analysis.survey-abbrev": "정의된 용어와 약칭의 일관성 검토 후보 (PA4)",
+    "analysis.survey-complexity": "법령, 부처, 연도별 조문 복잡도 지표와 종합 점수 (PA2)",
+    "analysis.survey-delegation-scope": "위임의 범위 유형: 명시, 일부, 포괄, 절차 (PA7)",
+    "analysis.survey-network": "법령과 조문 네트워크: 연결 정도, PageRank, k-core, 매개 중심성, 공동체, 읽기 부담 (PA1)",
+    "collection.ccourt": "헌법재판소 결정",
+    "collection.enumerate": "법령과 단위(조, 항 등) 열거",
+    "collection.enumerate-ext": "행정규칙, 조례, 판례 열거",
+    "collection.lawgo-api": "law.go.kr 공개 API: 수집, 네트워크 구축, 대조, 응답 하나 가져오기, 비교 (모든 모드)",
+    "collection.lawgo-build": "수집한 law.go.kr 응답으로 만드는 법령 간 네트워크",
+    "collection.lawgo-collect": "law.go.kr 공개 API 응답을 data/collection에 수집",
+    "collection.lawgo-collect-all": "판례를 뺀 law.go.kr 공개 API의 모든 대상 수집",
+    "collection.lawgo-reconcile": "law.go.kr 네트워크와 참조 그래프를 대조",
+    "graph.alias-table": "말뭉치 전체의 법령 약칭 표",
+    "graph.build": "명칭과 참조 그래프",
+    "graph.closure": "용어, 조문, 주체, 행위의 개념 폐포",
+    "graph.compare-graphs": "두 그래프 실행을 비교해 바뀐 점을 나열",
+    "graph.ext-graph": "행정규칙과 조례의 참조",
+    "graph.lawmap": "법령 지도 데이터 (분야, 접기, 법령 간 간선 집계, 발견 수)",
+    "graph.lawmap-domain-table": "법령 지도의 부처-분야 대응표 만들기 또는 점검",
+    "graph.precedent-graph": "판례에서 법령으로 가는 그래프 (전체 이력 필요)",
+    "graph.visualize-dashboard": "그래프 통계의 HTML 대시보드",
+    "graph.visualize-ego": "단위 하나의 주변 관계를 보여 주는 HTML 보기",
+    "graph.visualize-laws": "법령 간 그래프의 HTML 보기",
+    "analysis.adr-measure": "설계 결정 기록(ADR)에 인용한 측정값 (Q3.2)",
+    "analysis.analyses": "그래프에 대한 규칙 기반 분석",
+    "analysis.base-vocab": "말뭉치에서 기본 어휘로 가는 링크",
+    "analysis.base-vocab-build": "기본 어휘 파일 만들기",
+    "analysis.clauses": "절 나누기와 조사 역할 후보 (Q1.2)",
+    "analysis.conflicts": "충돌 후보와 보고서",
+    "analysis.decompose": "문장을 절로 나누기",
+    "analysis.ext-analyses": "행정규칙, 조례, 판례에 걸친 분석",
+    "analysis.extract-rules": "모델 없이 규칙으로 뽑을 수 있는 것을 추출: 벌칙, 위임, 대조",
+    "analysis.foundation-measure": "sym 답이 술어를 어떻게 이름 붙이는지 측정 (ADR 0004)",
+    "analysis.gosi-link": "행정규칙을 이를 위임한 법령 조항에 연결 (Q3.1)",
+    "analysis.implicit-terms": "법령 간 암묵적 용어 링크",
+    "analysis.law-dates": "고정 스냅샷의 날짜 표와 날짜 기반 질의 (Q1.1)",
+    "analysis.legal-checks": "법령 특유의 구조와 점검",
+    "analysis.open-texture": "개방적 구조(open texture) 목록",
+    "analysis.predicates": "절 끝 술어와 행위 계열",
+    "analysis.prefilter": "고정 말뭉치에 대한 규칙 경로 (T0 사전 필터)",
+    "analysis.q5-compare": "말뭉치 전체에서 sym 답 비교 (Q5)",
+    "analysis.q5-corpus": "Q5를 위한 말뭉치 측정",
+    "analysis.quantities": "sym 답의 숫자를 유형 있는 값으로 (N1.1)",
+    "analysis.reader-bundle": "조문 읽기 묶음: 준용 대상, 용어, 위임 사슬, 부칙, 결정 (RE1)",
+    "analysis.reader-impact": "개정 영향 색인: 조문마다 무엇이 어느 깊이까지 의존하는지 (RE3)",
+    "analysis.sym-analyze": "복구한 sym 실행의 낱말, 인용, 폐포, 근거 분석 (Q2)",
+    "analysis.temporal": "개정 이력을 따르는 시간축 (전체 이력 필요)",
+    "analysis.term-clusters": "빈출 용어와 군집",
+    "analysis.term-types": "규칙 기반 용어 유형",
+    "analysis.unit-cycles": "조문 및 단위 수준의 순환",
+    "analysis.verbs": "법률 동사 어휘 후보 (Q1.3)",
+    "llm.batch": "조문별 LLM 분석 (`classify`, `ir`, `refcheck`, `lean`, `holding`, `conflict`)",
+    "llm.batch-fetch": "배치 결과 원본 내려받기",
+    "llm.batch-fetch-all": "기록된 모든 배치의 결과 내려받기",
+    "llm.batch-list": "로컬 기록에 있는 Anthropic 배치 목록",
+    "llm.batch-map": "내려받은 배치 결과를 조문에 대응시키고 재검증",
+    "llm.batch-plan": "배치 결과를 조문에 되돌려 대응시키는 계획 세우기",
+    "llm.batch-stats": "배치 실행의 토큰과 비용 통계",
+    "llm.bench-diag": "벤치마크 원본 파일 하나의 슬롯별 축 점수가 낮은 이유 설명",
+    "llm.bench-llm": "동시 요청 수와 사고 모드별 모델 서버의 처리량과 정확도",
+    "llm.decider": "판단용 모델에게 묻는 간단한 선택 질문",
+    "llm.ladder": "사다리 실행기: 작은 로컬 표본, 이어서 Haiku 동기, 이어서 배치",
+    "llm.sym-axes": "직접 목적어와 규율 대상 채워 넣기",
+    "llm.sym-compare": "sym 실행 비교",
+    "llm.sym-merge": "조문마다 한 행으로 sym 답 합치기",
+    "llm.sym-run": "LLM으로 만드는 심볼릭 IR",
+    "llm.sym-trial": "시험: 로컬 모델이 몇몇 조문의 심볼릭 IR을 쓸 수 있는지",
+    "quality.check": "파이썬과 Lean의 결함 점검",
+    "quality.check-pins": "모든 말뭉치가 고정 커밋에 있는지 점검",
+    "quality.coverage": "원문에서 IR로의 범위 점검 (누락 확인과 앵커)",
+    "quality.grounding": "sym 답의 모든 술어가 원문에 근거하는지 점검",
+    "quality.linkcheck": "마크다운 파일의 상대 링크와 제목 앵커 점검",
+    "quality.rule-checks": "IR 없이 하는 규칙 점검 (인용 문구, 삭제된 조문을 가리키는 벌칙, R3 간주)",
+    "quality.verify-refs": "그래프의 조문 참조 점검 (검토 후보)",
+    "lean.backtranslate": "Lean을 템플릿으로 다시 평이한 한국어로",
+    "lean.check": "Lean 초안을 모아 컴파일",
+    "lean.civil-minor-table": "미성년자의 법률행위와 취소를 다룬 Lean 모형의 결정표 (민법)",
+    "lean.emit": "sym 문서에서 기호 그룹 하나의 Lean 버전 둘 만들기",
+    "lean.gold-to-lean": "IR에서 Lean으로의 결정적 변환 (모델 없음)",
+    "lean.mutants": "sym 문서를 변이시켜 Lean이 변이본을 거부하는지 확인",
+    "lean.pipa-build": "손으로 쓴 IR로 개인정보 보호법(PIPA) 형식화 만들기",
+    "lean.sym-lean-batch": "채택된 sym 답을 법령 그룹별 Lean으로 바꿔 컴파일",
+    "lean.validate": "Lean 검증 모음 실행",
+    "export.data": "실행 결과를 lawlean-data 트리로 내보내기",
+    "export.index": "채택된 실행으로 질의 카탈로그(통계, 본문 검색) 만들기",
+    "export.precedent": "뷰어용 판례 데이터 쓰기",
+    "export.release": "분석 데이터셋 릴리스(Parquet, CSV 표) 만들기",
+    "export.split": "내보내기 트리 하나를 데이터 트리와 Lean 트리로 나누기",
+    "ml.baselines": "lawlean에 저장된 정답 기준선 채점",
+    "ml.build": "복구한 실행으로 학습 데이터셋 쓰기",
+    "ml.eval": "예측을 기준 파일과 비교",
+    "ml.gate": "복구 실행에 대한 범위 점검 v2와 결함 점검",
+    "ml.goldv2": "정답 v2 선정, 초안 요청, 검토 시트",
+    "ml.groups": "gate 실행에서 분류 그룹 A, B, C 나누기",
+    "ml.leaderboard": "채점된 실행으로 리더보드 다시 만들기",
+    "ml.score": "평가 도구: 예측 파일 하나 채점",
+    "ml.triage": "복구한 실행을 gate로 거르고 학습 예시로 나누기 (요약만)",
+    "pipeline.llm": "조문별 모델 단계를 순서대로 실행 (비용 발생)",
+    "pipeline.rules": "규칙 기반 단계를 모두 순서대로 실행 (모델 호출 없음)",
+}
+
+# Korean descriptions of commands whose description is not made from the stage registry.
+DESC_KO: dict[str, str] = {
+    "collection.lawgo-api": "law.go.kr 수집기의 전체 명령줄입니다. lawgo_collect, lawgo_build, lawgo_reconcile 단계가 실행마다 매니페스트를 남기며 흔한 실행을 맡습니다. fetch나 compare가 필요하거나 단계에 없는 옵션이 필요할 때 이 명령을 씁니다.",
+}
+
+# Pieces of the Korean description of a stage command (the English one is built in schema.stage_command).
+READS_KO = "앞선 실행의 산출물을 읽습니다: {names} (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행)."
+WRITES_KO = "쓰는 산출물: {names}."
+LLM_KO = "모델을 호출하며 비용이 들 수 있어 확인(--yes)을 요구합니다."
+STEPS_KO = "단계: {names}. 각 단계는 단계 실행이며, 입력은 앞선 단계의 현재 실행입니다."

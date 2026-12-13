@@ -1,20 +1,22 @@
 # 내보내기 (export)
 
-Publish data: export trees, release bundles, the query catalog.
+데이터 공개: 내보내기 트리, 릴리스 묶음, 질의 카탈로그.
 
 | 명령 | 요약 |
 |---|---|
-| [`data`](#export-data) | Export runs to a lawlean-data tree |
-| [`index`](#export-index) | Build the query catalog (statistics, text search) from the adopted runs |
-| [`precedent`](#export-precedent) | Write the viewer's precedent data |
-| [`release`](#export-release) | Build the analysis dataset release (Parquet and CSV tables) |
-| [`split`](#export-split) | Split one export tree into a data tree and a Lean tree |
+| [`data`](#export-data) | 실행 결과를 lawlean-data 트리로 내보내기 |
+| [`index`](#export-index) | 채택된 실행으로 질의 카탈로그(통계, 본문 검색) 만들기 |
+| [`precedent`](#export-precedent) | 뷰어용 판례 데이터 쓰기 |
+| [`release`](#export-release) | 분석 데이터셋 릴리스(Parquet, CSV 표) 만들기 |
+| [`split`](#export-split) | 내보내기 트리 하나를 데이터 트리와 Lean 트리로 나누기 |
 
 ### `export data` { #export-data }
 
-Export runs to a lawlean-data tree
+실행 결과를 lawlean-data 트리로 내보내기
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+환경 변수: `LAWLEAN_LAWS`
 
 **예시**
 
@@ -24,21 +26,23 @@ lawlean-cli export data --run <RUN> --to <TO>
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--run` (반복 가능) | `string` |  | 예 | `runs`에서; `@파일` 가능 | input run (repeatable; later ones win) |
-| `--to` | `path` |  | 예 | 자유 입력 (path) | export tree (lawlean-data checkout) |
-| `--lean-to` | `path` |  |  | `workspace_repos`에서 | write the Lean files to their own tree (lawlean-lean checkout) |
-| `--law` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | law uid (repeatable, or comma separated) |
-| `--out-root` | `path` |  |  | 자유 입력 (path) | where run_ids are looked up |
-| `--sym-units` | `path` |  |  | 자유 입력 (path) | units.jsonl the sym run was made from; articles whose text hash differs are left out |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+| `--run` (반복 가능) | `string` |  | 예 | `runs`에서; `@파일` 가능 | 입력 실행 (반복 가능. 나중 것이 우선) |
+| `--to` | `path` |  | 예 | 자유 입력 (path) | 내보내기 트리 (lawlean-data 체크아웃) |
+| `--lean-to` | `path` |  |  | `workspace_repos`에서 | Lean 파일을 별도 트리(lawlean-lean 체크아웃)에 씁니다 |
+| `--law` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 법령 uid (반복하거나 쉼표로 구분) |
+| `--out-root` | `path` |  |  | 자유 입력 (path) | 실행 ID를 찾아볼 위치 |
+| `--sym-units` | `path` |  |  | 자유 입력 (path) | sym 실행을 만든 units.jsonl. 본문 해시가 다른 조문은 제외됩니다 |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `export index` { #export-index }
 
-Build the query catalog (statistics, text search) from the adopted runs
+채택된 실행으로 질의 카탈로그(통계, 본문 검색) 만들기
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-Build the query catalog (statistics, text search) from the adopted runs. Writes: catalog_report.
+채택된 실행으로 질의 카탈로그(통계, 본문 검색) 만들기. 쓰는 산출물: `catalog_report`.
+
+환경 변수: `LAWLEAN_LAWS`
 
 **예시**
 
@@ -49,15 +53,17 @@ lawlean-cli export index --job
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--no-closure` | `boolean` |  |  | 켜고 끄는 스위치 | Skip building the closure index (faster, but closure queries are unavailable). |
-| `--preset` | `string` |  |  | `presets`에서 | Start from this saved parameter set. |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the stage on the daemon instead of running it here. |
+| `--no-closure` | `boolean` |  |  | 켜고 끄는 스위치 | 폐포 색인 만들기를 건너뜁니다 (빠르지만 폐포 질의를 쓸 수 없습니다). |
+| `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
 
 ### `export precedent` { #export-precedent }
 
-Write the viewer's precedent data
+뷰어용 판례 데이터 쓰기
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+환경 변수: `LAWLEAN_LAWS`
 
 **예시**
 
@@ -67,14 +73,16 @@ lawlean-cli export precedent <TO>
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `to` (위치 인자) | `path` |  | 예 | 자유 입력 (path) | JSON file to write (the viewer's src/precedents/data.json) |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+| `to` (위치 인자) | `path` |  | 예 | 자유 입력 (path) | 쓸 JSON 파일 (뷰어의 src/precedents/data.json) |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `export release` { #export-release }
 
-Build the analysis dataset release (Parquet and CSV tables)
+분석 데이터셋 릴리스(Parquet, CSV 표) 만들기
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+환경 변수: `LAWLEAN_LAWS`
 
 **예시**
 
@@ -84,17 +92,19 @@ lawlean-cli export release --db <DB> --to <TO> --data-repo <DATA_REPO>
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--db` | `path` |  | 예 | 자유 입력 (path) | catalog (out/index/lawlean.duckdb) |
-| `--to` | `path` |  | 예 | 자유 입력 (path) | new bundle directory |
-| `--data-repo` | `path` |  | 예 | `workspace_repos`에서 | lawlean-data checkout (LICENSE, CITATION.cff) |
-| `--name` | `string` |  |  | 자유 입력 (text) | release name (default: the directory name) |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+| `--db` | `path` |  | 예 | 자유 입력 (path) | 카탈로그 (out/index/lawlean.duckdb) |
+| `--to` | `path` |  | 예 | 자유 입력 (path) | 새 묶음 디렉터리 |
+| `--data-repo` | `path` |  | 예 | `workspace_repos`에서 | lawlean-data 체크아웃 (LICENSE, CITATION.cff) |
+| `--name` | `string` |  |  | 자유 입력 (text) | 릴리스 이름 (기본: 디렉터리 이름) |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `export split` { #export-split }
 
-Split one export tree into a data tree and a Lean tree
+내보내기 트리 하나를 데이터 트리와 Lean 트리로 나누기
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+환경 변수: `LAWLEAN_LAWS`
 
 **예시**
 
@@ -104,8 +114,8 @@ lawlean-cli export split <TREE> --to <TO> --lean-to <LEAN_TO>
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `tree` (위치 인자) | `path` |  | 예 | 자유 입력 (path) | single export tree |
-| `--to` | `path` |  | 예 | 자유 입력 (path) | data tree to write |
-| `--lean-to` | `path` |  | 예 | `workspace_repos`에서 | Lean tree to write |
-| `--plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | status lines instead of the progress screen |
-| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+| `tree` (위치 인자) | `path` |  | 예 | 자유 입력 (path) | 내보내기 트리 하나 |
+| `--to` | `path` |  | 예 | 자유 입력 (path) | 쓸 데이터 트리 |
+| `--lean-to` | `path` |  | 예 | `workspace_repos`에서 | 쓸 Lean 트리 |
+| `--plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 진행 화면 대신 상태 줄로 출력합니다 |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |

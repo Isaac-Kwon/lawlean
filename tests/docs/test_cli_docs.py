@@ -316,7 +316,7 @@ FIXTURE = {
     "schema": "lawlean.cli-schema/v1", "providers": [],
     "groups": [{"name": "g1", "summary": "Group one", "summary_ko": "KO-GROUP"}],
     "env": [
-        {"name": "LAWLEAN_TEST_DIR", "summary": "EN-ENV-DIR", "summary_ko": "KO-ENV-DIR", "type": "path", "allowed": [], "default": "out/runs",
+        {"name": "LAWLEAN_TEST_DIR", "summary": "EN-ENV-DIR `x`", "summary_ko": "KO-ENV-DIR", "type": "path", "allowed": [], "default": "out/runs",
          "when_unset": "EN-UNSET", "when_unset_ko": "KO-UNSET", "secret": False, "scope": "user", "commands": ["g1.c1"]},
         {"name": "LAWLEAN_TEST_KEY", "summary": "EN-ENV-KEY", "type": "string", "allowed": [], "default": "leaked-value-123",
          "when_unset": "EN-NOKEY", "secret": True, "scope": "user", "commands": ["g1 c1"]},
@@ -406,6 +406,8 @@ def test_environment_panel_en(browser, server, viewport):
     assert scopes == [["user", True], ["dev", False], ["internal", False]]
     text = page.inner_text(".cx-env")
     assert "EN-ENV-DIR" in text and "out/runs" in text
+    # `identifier` is rendered as code, without the backticks
+    assert page.locator(".cx-esum code").count() == 1 and "`" not in text
     # the secret shows a badge and no value, not even a default
     row = page.locator("[data-env='LAWLEAN_TEST_KEY']")
     assert row.locator(".cx-sbadge").count() == 1
@@ -443,6 +445,18 @@ def test_no_environment_tab_without_env(browser, server):
     context, page, errors = open_explorer(browser, server)
     if page.evaluate("document.querySelectorAll('.cx-tab').length") == 0:
         assert page.locator(".cx-env").is_hidden()
+    context.close()
+
+
+def test_no_pill_is_cut_at_the_left_edge_after_selecting(browser, server, doc):
+    context, page, errors = open_explorer(browser, server, "ko", viewport={"width": 1360, "height": 900})
+    cmd = next(c for c in doc["commands"] if len(c["options"]) >= 5)
+    page.evaluate("id => window.lawleanCliExplorer.select(id)", "c:" + cmd["id"])
+    page.wait_for_timeout(900)
+    cut = page.evaluate("""() => { const c = document.querySelector('.cx-scroll').getBoundingClientRect(); return [...document.querySelectorAll('svg.cx-graph g.cx-node')]
+      .filter(g => parseFloat(g.getAttribute('opacity')) > 0.5).map(g => [g.dataset.id, g.getBoundingClientRect().left - c.left, g.getBoundingClientRect().right - c.left])
+      .filter(x => x[1] < -1 && x[2] > 1).map(x => x[0]); }""")
+    assert cut == [], cut
     context.close()
 
 
@@ -573,3 +587,30 @@ def test_screenshots(browser, server, doc):
                 page.screenshot(path=str(out / f"page-{name}.png"))
                 assert errors == []
                 context.close()
+
+
+def test_environment_screenshots(browser, server, doc):
+    out = os.environ.get("LAWLEAN_DOCS_SHOTS")
+    if not out:
+        pytest.skip("set LAWLEAN_DOCS_SHOTS=<dir> to write screenshots")
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    if not doc.get("env"):
+        pytest.skip("the schema has no env list yet")
+    cmd = next(c for c in doc["commands"] if c.get("env") and len(c["env"]) >= 2)
+    shots = [("en", "desktop", "light", "env-tab", {"width": 1360, "height": 900}),
+             ("ko", "desktop", "dark", "command-card", {"width": 1360, "height": 900}),
+             ("ko", "mobile", "light", "env-tab", {"width": 390, "height": 844}),
+             ("en", "mobile", "dark", "command-card", {"width": 390, "height": 844})]
+    for lang, device, scheme, what, size in shots:
+        context, page, errors = open_explorer(browser, server, lang, viewport=size, color_scheme=scheme)
+        page.evaluate("s => document.body.setAttribute('data-md-color-scheme', s)", "slate" if scheme == "dark" else "default")
+        if what == "env-tab":
+            page.locator(".cx-tab").nth(1).click()
+        else:
+            page.evaluate("id => window.lawleanCliExplorer.select(id)", "c:" + cmd["id"])
+        page.add_style_tag(content=".md-header{visibility:hidden}")
+        page.wait_for_timeout(900)
+        page.locator("#cli-explorer").screenshot(path=str(out / f"env-{what}-{lang}-{device}-{scheme}.png"))
+        assert errors == []
+        context.close()

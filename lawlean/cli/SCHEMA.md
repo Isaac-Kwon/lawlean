@@ -10,10 +10,11 @@ documentation. Source: `lawlean/cli/schema.py` (module docstring has the field l
 
 ## Shape
 
-    {schema, groups[{name, summary}], providers[{name, where}],
-     commands[{id "group.name", group, name, kind stage|tool|native, target, summary, description, examples[],
-               resource_class, secrets[],
-               options[{name, flags[1], aliases[], type, required, default, multiple, positional, help, help_ko?,
+    {schema, groups[{name, summary, summary_ko}], providers[{name, where}],
+     env[{name, summary, summary_ko, type, allowed, default, when_unset, when_unset_ko, secret, scope, commands[]}],
+     commands[{id "group.name", group, name, kind stage|tool|native, target, summary, summary_ko, description, description_ko, examples[],
+               resource_class, secrets[], env[names],
+               options[{name, flags[1], aliases[], type, required, default, multiple, positional, help, help_ko,
                         provider, provider_args, provider_where, free_text, free_text_kind, choices, accepts_file}]}]}
 
 Every option is chosen in exactly one way: a **choice provider** (`provider`, listed under `providers`), the
@@ -26,6 +27,24 @@ or a paid API and are cached by the state of `out/runs`. `provider_args` narrow 
 `accepts_file`: a repeatable option also takes `@file` (one value per line). Use it for long lists. Whatever the
 size, the executor passes the arguments to the script through `args.json` in the run directory when they exceed
 about 12,000 characters (Windows limit 32,767), so a stage over thousands of law names runs.
+
+## Korean
+
+Every group, command and option has Korean text: `summary_ko` (groups, commands), `description_ko` (commands) and
+`help_ko` (options). The tables are in `lawlean/cli/helptext.py` (`GROUP_KO`, `SUMMARY_KO`, `DESC_KO`, `KO`, and the
+term choices in the comment at its top); `KO` is keyed by the English help text, so a new option needs an English
+text there and a Korean one beside it. A script's own Korean help text is kept as `help_ko`. A test fails when a
+Korean text is missing.
+
+## Environment variables
+
+`env` lists every environment variable lawlean reads (source: `lawlean/cli/envvars.py`, which also says how to add one).
+`scope` is `user` (a setting for people), `dev` (only tests and developer tools read it) or `internal` (lawlean sets it
+for the processes it starts). `commands` holds the ids of the commands that read the variable, and each command carries
+the names it reads in `env`. A key (`secret: true`) never has a default and no value is ever shown or written.
+`lawlean-cli env [NAME ...] [--scope user|dev|internal|all] [--ko] [--json]` prints the table with the current values
+(keys only say `set (hidden)` or `unset`). `tests/cli/test_env.py` scans the code and fails for a variable that is
+missing from the list.
 
 ## Kinds
 

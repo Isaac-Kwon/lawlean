@@ -69,6 +69,13 @@ def add_groups(sub) -> None:
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_inventory)
 
+    p = sub.add_parser("env", help="every environment variable lawlean reads, with its default and current value (keys are hidden)")
+    p.add_argument("names", nargs="*", help="only these variables (default: all of the chosen scope)")
+    p.add_argument("--scope", choices=["user", "dev", "internal", "all"], default="user")
+    p.add_argument("--ko", action="store_true", help="Korean text")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_env)
+
     p = sub.add_parser("complete", help="completion candidates for the words typed so far (used by the shell scripts)")
     p.add_argument("words", nargs="*")
     p.set_defaults(func=cmd_complete)
@@ -188,6 +195,27 @@ def cmd_inventory(cfg, a) -> int:
     return 0
 
 
+def cmd_env(cfg, a) -> int:
+    from lawlean.cli import envvars
+    rows = [e for e in envvars.ENV if (a.scope == "all" or e.scope == a.scope) and (not a.names or e.name in a.names)]
+    unknown = [n for n in a.names if n not in envvars.BY_NAME]
+    if unknown:
+        print("unknown variable: " + ", ".join(unknown), file=sys.stderr)
+        return 2
+    cmds = schema.commands()
+    if a.json:
+        print(json.dumps([{**e.doc(envvars.readers(e, cmds)), "current": envvars.masked(e)} for e in rows],
+                         ensure_ascii=False, indent=1))
+        return 0
+    for e in rows:
+        shown = "(secret)" if e.secret else (e.default or "-")
+        used = len(envvars.readers(e, cmds))
+        print(f"{e.name:<28} {e.type:<8} default {shown:<22} now {envvars.masked(e):<14} {used:>3} commands")
+        print(f"    {e.summary_ko if a.ko else e.summary}")
+        print(f"    {'미설정 시' if a.ko else 'unset'}: {e.when_unset_ko if a.ko else e.when_unset}")
+    return 0
+
+
 # ---------- completion ----------
 
 def complete(cfg, words: list[str]) -> list[str]:
@@ -196,7 +224,7 @@ def complete(cfg, words: list[str]) -> list[str]:
     before = words[:-1]
     groups = list(schema.GROUPS)
     if not before:
-        return [g for g in groups + ["schema", "choices", "inventory", "run", "stages", "runs", "jobs", "daemon"] if g.startswith(cur)]
+        return [g for g in groups + ["schema", "choices", "inventory", "env", "run", "stages", "runs", "jobs", "daemon"] if g.startswith(cur)]
     if before[0] in ("run", "stages") and len(before) == 1:
         return [s.id for s in stages.STAGES if s.id.startswith(cur)]
     if before[0] == "choices":
