@@ -33,6 +33,7 @@ Rule-based analyses over the corpus and the graph.
 | [`survey-delegation-scope`](#analysis-survey-delegation-scope) | Scope classes of the delegations: stated, partial, blanket, procedure (PA7) |
 | [`survey-legal-checks`](#analysis-survey-legal-checks) | Stage 03d on the graph run: periods, deeming, 준용, transitional rules, court annotations (input of PA8) |
 | [`survey-network`](#analysis-survey-network) | Law and article network: degree, PageRank, k-core, betweenness, communities, reading burden (PA1) |
+| [`survey-penalty`](#analysis-survey-penalty) | Penalty proportionality on sanction records; provisional, owner must confirm the ratio table (PA5) |
 | [`survey-procedure-periods`](#analysis-survey-procedure-periods) | The same procedure with different periods, by procedure noun, with the outliers (PA8) |
 | [`survey-style`](#analysis-survey-style) | Plain-statute wording rule hits per law and ministry, from a sourced rule table (PA3) |
 | [`sym-analyze`](#analysis-sym-analyze) | Word, citation, closure and grounding analyses of a recovered sym run (Q2) |
@@ -684,6 +685,27 @@ lawlean-cli analysis survey-network --graph <GRAPH>
 |---|---|---|---|---|---|
 | `--graph` | `string` |  | 예 | `runs`에서 | graph run (id under out/runs or directory) |
 | `--analyses` | `string` |  |  | 자유 입력 (text) | analyses run, for the hub_laws cross-check (id under out/runs or directory) |
+| `--seed` | `integer` | `20261213` |  | 자유 입력 (number) | seed of every sampling step |
+| `--judgements` | `path` |  |  | 자유 입력 (path) | json file with the hand judgement of the 30-row samples |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | status lines (the default; kept for the stage wrapper) |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+
+### `analysis survey-penalty` { #analysis-survey-penalty }
+
+Penalty proportionality on sanction records; provisional, owner must confirm the ratio table (PA5)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+**예시**
+
+```bash
+lawlean-cli analysis survey-penalty --graph <GRAPH> --rules <RULES>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--graph` | `string` |  | 예 | `runs`에서 | graph run (id under out/runs or directory) |
+| `--rules` | `string` |  | 예 | 자유 입력 (text) | extract_rules run with the rule records (id under out/runs or directory) |
 | `--seed` | `integer` | `20261213` |  | 자유 입력 (number) | seed of every sampling step |
 | `--judgements` | `path` |  |  | 자유 입력 (path) | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | status lines (the default; kept for the stage wrapper) |

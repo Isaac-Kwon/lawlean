@@ -9,6 +9,7 @@
   python scripts/survey.py procedure-periods --graph <graph run> --legal <legal-checks run>             (PA8)
   python scripts/survey.py bodies           --graph <graph run>                                        (PA9)
   python scripts/survey.py style            --graph <graph run>                                        (PA3)
+  python scripts/survey.py penalty         --graph <graph run> --rules <extract_rules run>            (PA5)
   python scripts/survey.py boilerplate      --graph <graph run>                                        (PA6)
 
 A run is an id under out/runs or a directory. Standalone, each subcommand makes a run (manifest with the sha256 of
@@ -33,8 +34,8 @@ from lawlean.survey import common                                      # noqa: E
 
 SEED = 20261213
 MODULES = {"network": "network", "complexity": "complexity", "abbrev": "abbrev", "delegation-scope": "delegscope",
-           "legal-checks": "legalrun", "procedure-periods": "periods", "bodies": "bodies", "style": "style", "boilerplate": "boilerplate"}
-OPTIONS = {"network": ("analyses",), "delegation-scope": ("rules",), "procedure-periods": ("legal",)}
+           "legal-checks": "legalrun", "procedure-periods": "periods", "bodies": "bodies", "style": "style", "boilerplate": "boilerplate", "penalty": "penalty"}
+OPTIONS = {"network": ("analyses",), "delegation-scope": ("rules",), "procedure-periods": ("legal",), "penalty": ("rules",)}
 HELP = {"analyses": "analyses run, for the hub_laws cross-check", "rules": "extract_rules run with the rule records",
         "legal": "legal-checks run with legal/periods.jsonl"}
 SUBS = {
@@ -45,6 +46,7 @@ SUBS = {
     "delegation-scope": ("PA7", "survey_delegation_scope", "Scope classes of delegation clauses: stated, partly stated, blanket"),
     "style": ("PA3", "survey_style", "Plain-language and style review candidates by a pinned rule table"),
     "boilerplate": ("PA6", "survey_boilerplate", "Boilerplate clusters (shingles + MinHash), deviants, 양벌규정 without the due-care proviso"),
+    "penalty": ("PA5", "survey_penalty", "Penalty proportionality on sanction records (provisional, owner must confirm the ratio table)"),
     "bodies": ("PA9", "survey_bodies", "Registry of bodies created by statute, their references, near-duplicate names"),
     "procedure-periods": ("PA8", "survey_procedure_periods", "The same procedure with different periods, by procedure noun"),
 }
