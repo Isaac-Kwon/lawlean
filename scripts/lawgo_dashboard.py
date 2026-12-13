@@ -28,7 +28,7 @@ HINTS = {
     "refused": "service refused: not approved for this key, or a wrong parameter",
     "refused-key": "key or registered IP rejected: check LAWGO_OC and the IP registered for it",
     "quota": "the API reports a request limit: the run stops; continue later",
-    "no-match": "an id from a list has no body (deleted or not public); not cached",
+    "no-match": "the API says there is nothing for this id: kept as an answer (ledger: no_match)",
     "empty": "empty answer; not cached",
     "not-a-file": "the download answered with a page: link gone or blocked",
     "error": "unexpected error",

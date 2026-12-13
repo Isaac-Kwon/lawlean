@@ -60,7 +60,7 @@ KEY_REFUSED = re.compile("검증에 실패|인증")
 QUOTA = re.compile(r"한도|초과|일일.*(횟수|건수)|quota|too many", re.I)
 FILE_LINK = re.compile(r"(/(?:LSW/)?)flDownload\.do\?([^\"' <>]*)")
 LINK_NUMBER = re.compile(r"[?&](?:MST|ID)=(\d+)")
-TERM_NO_MATCH_GUARD = 100            # a term target whose first answers are all "no match" asks the wrong thing
+NO_MATCH_WARN = 100                  # a target whose first answers are all "no match" probably asks the wrong thing
 BUCKET = 10.0                        # seconds per cell of the speed sparkline
 HTTP_CODE = re.compile(r"HTTP Error (\d{3})")
 
@@ -371,8 +371,7 @@ def cause_key(e: Fail) -> str:
 
 
 def dropped(stats: dict) -> bool:
-    if stats["saved"] >= TERM_NO_MATCH_GUARD and stats["nomatch"] == stats["saved"]:
-        return True
+    """Only failures drop a target. A no-match answer is an answer and never counts here."""
     return stats["row"] >= (TARGET_GUARD_ANSWERED if stats["saved"] or stats["cached"] else TARGET_GUARD)
 
 
@@ -410,13 +409,9 @@ def request(job: Job, key: str, get) -> tuple[bytes, str]:
         raise Fail("empty", "empty answer")
     if not isinstance(doc, dict):
         return body, ".json"
-    if lawgo.no_match(doc):
-        # an id taken from a list must have a body: do not cache "no match" for it, or a wrong parameter would
-        # fill the directory with nothing
-        if job.spec.kind == "body" or (job.spec.kind == "term" and job.spec.id_param == "trmSeqs"):
-            raise Fail("no-match", json.dumps(doc, ensure_ascii=False)[:200])
-    # a refusal holds only texts; the English law body is {"Law": {...}}
-    elif set(doc) <= {"result", "msg", "Law"} and not isinstance(doc.get("Law"), (dict, list)):
+    # "일치하는 ... 없습니다" is the API's valid answer for "nothing here": cached like any answer, the ledger marks it
+    # no_match. A refusal holds only texts; the English law body is {"Law": {...}}
+    if not lawgo.no_match(doc) and set(doc) <= {"result", "msg", "Law"} and not isinstance(doc.get("Law"), (dict, list)):
         msg = json.dumps(doc, ensure_ascii=False)[:200]
         raise Fail("quota" if QUOTA.search(msg) else "refused", msg)
     return body, ".json"
@@ -628,15 +623,22 @@ class Collector:
                 self.failure(job, e)
                 return last
         write_bytes(self.store.path(job.spec, job.stem, ext), data)
+        nomatch = False
+        if ext == ".json" and len(data) < 600:                      # a "no match" answer is a few dozen bytes
+            try:
+                doc = json.loads(data)
+                nomatch = isinstance(doc, dict) and lawgo.no_match(doc)
+            except ValueError:
+                pass
         with self.cond:
             self.store.stems(job.spec.folder).add(job.stem)
             stats["saved"] += 1
             stats["row"] = 0
-            if job.spec.kind == "term" and ext == ".json" and lawgo.no_match(json.loads(data)):
+            if nomatch:
                 stats["nomatch"] += 1
-                if stats["nomatch"] == stats["saved"] == TERM_NO_MATCH_GUARD:
-                    self.log(f"WARNING {job.spec.name}: the first {TERM_NO_MATCH_GUARD} answers are all 'no match'; "
-                             "dropped for this run. Check the parameter, then delete its directory")
+            if stats["nomatch"] == stats["saved"] == NO_MATCH_WARN:
+                self.log(f"WARNING {job.spec.name}: the first {NO_MATCH_WARN} answers are all 'no match'; check "
+                         "the parameter (the answers are kept; the run goes on)")
             self.row = 0
             self.ok += 1
             stats["last"] = now_iso()

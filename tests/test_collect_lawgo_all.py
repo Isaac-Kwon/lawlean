@@ -165,13 +165,12 @@ def test_bodies_are_asked_with_the_fields_of_the_list_rows(tmp_path):
     assert jobs(store, "lstrmRltJo")[0].params["query"] == "나"
 
 
-def test_english_body_is_not_a_refusal_and_a_missing_body_is_not_cached():
+def test_english_body_is_not_a_refusal_and_no_match_is_an_answer():
     job = col.body_job(spec("elaw"), ("7",))
     assert answer(job, {"Law": {"JoSection": {"Jo": []}}})[1] == ".json"
     none = {"Law": "일치하는 법령이 없습니다."}
-    with pytest.raises(col.Fail) as e:
-        answer(job, none)
-    assert e.value.cause == "no-match"
+    assert answer(job, none)[1] == ".json"                       # an answer, cached; the ledger says no_match
+    assert answer(col.term_job(spec("lstrm"), "11,12"), none)[1] == ".json"
     assert answer(col.law_job(spec("lsRlt"), {"uid": "L1", "law_id": "1", "mst": "2"}), none)[1] == ".json"
 
 
@@ -273,3 +272,25 @@ def test_skip_key_needs_two_presses(tmp_path):
     board.handle_key("+", c)
     board.handle_key("]", c)
     assert c.n_workers == 3 and c.gap == 0.05
+
+
+def test_no_match_is_cached_and_never_trips_a_guard(tmp_path):
+    """admrulOldAndNew and lstrm answered "no match" for thousands of ids and were dropped for it."""
+    none = json.dumps({"Law": "일치하는 법령이 없습니다."}, ensure_ascii=False).encode()
+    store = col.Store(tmp_path / "cache", tmp_path)
+    rows = [{"법령일련번호": str(i), "법령명영문": f"A{i}"} for i in range(300)]
+    put(store, "elawList", {"LawSearch": {"law": rows}})
+
+    def get(url):
+        return none if "target=elaw&" in url or "target=elaw" in url.split("?")[1].split("&") else fake([])(url)
+
+    everything = specs()
+    store = col.Store(tmp_path / "cache", tmp_path)
+    c = col.Collector(store, col.select("elaw", everything), {s.name: s for s in everything}, KEY, get, workers=4,
+                      gap=0, retries=0)
+    c.run(["x"])
+    s = c.stats["elaw"]
+    assert c.reason == "finished" and s["saved"] == 300 and s["nomatch"] == 300
+    assert s["failed"] == 0 and s["dropped"] == 0 and c.failed == 0 and c.row == 0
+    assert any("first 100 answers are all 'no match'" in line for line in c.logs)        # a warning only
+    assert len(store.stems("elaw")) == 300 and not col.dropped(s)
