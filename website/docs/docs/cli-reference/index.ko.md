@@ -16,13 +16,11 @@
 
 ## 환경 변수
 
-lawlean이 읽는 모든 환경 변수입니다. 키는 비밀값이라 어디에도 값을 보여 주거나 남기지 않습니다. `lawlean-cli env`는 현재 값과 함께 이 표를 출력합니다. 범위: `user`는 사람이 쓰는 설정, `dev`는 테스트와 개발 도구만 읽는 값, `internal`은 lawlean이 하위 프로세스에 직접 설정하는 값입니다.
+lawlean이 읽는 모든 환경 변수입니다. 키는 비밀값이라 어디에도 값을 보여 주거나 남기지 않습니다. `lawlean-cli env`는 현재 값과 함께 이 표를 출력합니다. 범위: `user`는 사람이 직접 정하는 값, `system`은 운영체제나 터미널이 설정하는 값, `internal`은 lawlean이 하위 프로세스에 설정하는 값, `dev`는 테스트와 개발 도구만 읽는 값입니다.
 
 | 변수 | 범위 | 타입 | 기본값 | 설명 | 설정하지 않으면 | 명령 |
 |---|---|---|---|---|---|---|
 | `ANTHROPIC_API_KEY` | user | `string` | 비밀값 | Anthropic 백엔드의 API 키 (또는 `ant auth login`으로 로그인). | `ant auth login`의 로그인을 씁니다. | 17 |
-| `APPDATA` | user | `path` |  | Windows에서 사용자 설정 디렉터리의 기준 위치. | 대신 홈 디렉터리에서 설정을 찾습니다. | 전체 |
-| `ConEmuANSI` | user | `string` |  | ConEmu가 ANSI를 이해하면 ON입니다. 유니코드 글리프를 고릅니다. | 콘솔 코드 페이지로 정합니다. | 전체 |
 | `LAWGO_OC` | user | `string` | 비밀값 | law.go.kr 공개 API의 OC 키. | 공개 API를 호출하는 명령은 안내 문구와 함께 멈춥니다. | `collection.lawgo-api`, `collection.lawgo-collect`, `collection.lawgo-collect-all` |
 | `LAWLEAN_BACKEND` | user | `ollama | openai | openrouter | anthropic` | `ollama` | 모델 백엔드. | ollama를 씁니다. | 17 |
 | `LAWLEAN_BACKENDS` | user | `path` |  | 백엔드 풀 설정 파일 (한도가 각각 다른 여러 접속 지점). | 백엔드 하나를 씁니다. | 17 |
@@ -55,21 +53,23 @@ lawlean이 읽는 모든 환경 변수입니다. 키는 비밀값이라 어디�
 | `LAWLEAN_VERBOSE` | user | `integer` | `1` | 로그 줄의 자세한 정도 (0 조용히, 1 보통, 2 이상 더 자세히). | 1을 씁니다. | 전체 |
 | `LAWLEAN_VIEWER` | user | `path` |  | lawlean-gui가 시작할 뷰어 체크아웃. | 체크아웃 옆의 뷰어를 씁니다. | 없음 (진입점) |
 | `LAWLEAN_WORKSPACE` | user | `path` |  | 작업 공간 디렉터리 (data/, out/과 저장소들이 있는 폴더). | 현재 위치에서 위로 올라가며 처음 만나는, data/legalize-kr이 있는 디렉터리를 씁니다. | 전체 |
-| `LOCALAPPDATA` | user | `path` |  | Windows가 사용자별 프로그램을 두는 곳. lawlean-gui가 설치된 빌드를 여기서 찾습니다. | 설치된 빌드를 찾지 않습니다. | 없음 (진입점) |
 | `NO_COLOR` | user | `boolean` |  | 비어 있지 않은 값이면 색을 끕니다. | 색을 씁니다. | 전체 |
 | `OLLAMA_HOST` | user | `string` |  | ollama 또는 OpenAI 호환 서버의 주소. | 이 컴퓨터의 서버를 씁니다 (ollama는 11434번, openai는 8000번 포트). | 17 |
 | `OPENAI_API_KEY` | user | `string` | 비밀값 | OpenAI 호환 서버가 키를 요구할 때 쓰는 API 키. | 키를 보내지 않습니다. | 17 |
 | `OPENROUTER_API_KEY` | user | `string` | 비밀값 | OpenRouter의 API 키. | openrouter 백엔드가 시작되지 않습니다. | 17 |
 | `OPENROUTER_HOST` | user | `string` | `https://openrouter.ai/api` | OpenRouter API의 주소. | https://openrouter.ai/api를 씁니다. | 17 |
-| `PYTHONPATH` | user | `path` |  | 파이썬 모듈 검색 경로. lawlean은 체크아웃(ml 명령에서는 lawlean-ml도)을 앞에 둡니다. | lawlean이 더하는 경로만 씁니다. | 9 |
-| `TERM` | user | `string` |  | 터미널 종류. dumb이면 대시보드를 끕니다. | 대시보드를 허용합니다. | 전체 |
-| `TERM_PROGRAM` | user | `string` |  | 여러 터미널이 설정합니다. 유니코드 글리프를 고릅니다. | 콘솔 코드 페이지로 정합니다. | 전체 |
-| `WT_SESSION` | user | `string` |  | Windows Terminal이 설정합니다. 유니코드 글리프를 고릅니다. | 콘솔 코드 페이지로 정합니다. | 전체 |
-| `XDG_CONFIG_HOME` | user | `path` |  | 사용자 설정 디렉터리의 기준 위치 (Windows 제외). | ~/.config를 씁니다. | 전체 |
+| `APPDATA` | system | `path` |  | Windows에서 사용자 설정 디렉터리의 기준 위치. | 대신 홈 디렉터리에서 설정을 찾습니다. | 전체 |
+| `ConEmuANSI` | system | `string` |  | ConEmu가 ANSI를 이해하면 ON입니다. 유니코드 글리프를 고릅니다. | 콘솔 코드 페이지로 정합니다. | 전체 |
 | `LAWLEAN_LAWGO_BASE` | dev | `string` |  | 모의 law.go.kr 서버 주소. 이 컴퓨터의 주소만 받습니다. | 실제 law.go.kr 주소를 씁니다. | 없음 (진입점) |
 | `LAWLEAN_PROGRESS` | internal | `path` |  | 작업이 진행 상황 파일을 쓰는 디렉터리. 실행기가 작업마다 설정합니다. | 진행 상황 파일을 쓰지 않습니다. | 전체 |
 | `LAWLEAN_PROGRESS_PHASE` | internal | `string` |  | 작업의 하위 프로세스에 넘기는 단계 이름. lawlean이 설정합니다. | 단계 이름을 쓰지 않습니다. | 전체 |
 | `LAWLEAN_PYTHON` | dev | `path` |  | 점검 스크립트와 문서 빌드가 쓸 파이썬 해석기. | 체크아웃의 .venv를 씁니다. | 없음 (진입점) |
+| `LOCALAPPDATA` | system | `path` |  | Windows가 사용자별 프로그램을 두는 곳. lawlean-gui가 설치된 빌드를 여기서 찾습니다. | 설치된 빌드를 찾지 않습니다. | 없음 (진입점) |
+| `PYTHONPATH` | internal | `path` |  | 파이썬 모듈 검색 경로. lawlean은 체크아웃(ml 명령에서는 lawlean-ml도)을 앞에 둡니다. | lawlean이 더하는 경로만 씁니다. | 9 |
+| `TERM` | system | `string` |  | 터미널 종류. dumb이면 대시보드를 끕니다. | 대시보드를 허용합니다. | 전체 |
+| `TERM_PROGRAM` | system | `string` |  | 여러 터미널이 설정합니다. 유니코드 글리프를 고릅니다. | 콘솔 코드 페이지로 정합니다. | 전체 |
+| `WT_SESSION` | system | `string` |  | Windows Terminal이 설정합니다. 유니코드 글리프를 고릅니다. | 콘솔 코드 페이지로 정합니다. | 전체 |
+| `XDG_CONFIG_HOME` | system | `path` |  | 사용자 설정 디렉터리의 기준 위치 (Windows 제외). | ~/.config를 씁니다. | 전체 |
 
 ## 선택지 제공자
 

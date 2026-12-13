@@ -11,8 +11,8 @@ One entry per variable::
     default       the value used when the variable is unset, or null
     when_unset    what happens then (English)        when_unset_ko     the same in Korean
     secret        true for keys: no value, no default is ever shown or written to the docs
-    scope         user (a setting for people) | dev (read only by tests and dev tools) | internal (set by lawlean
-                  itself for the processes it starts; people should not set it)
+    scope         user (a person sets it on purpose) | system (the OS or terminal sets it, lawlean only reads it) |
+                  internal (set by lawlean for the processes it starts) | dev (read only by tests and dev tools)
     commands      ids of the commands that read it ("group.command"); empty for entry points that are no command
 
 ``readers`` resolves a selector list against the schema: ``*`` every command, ``class:llm`` commands that call a model,
@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import fnmatch
 import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 LLM = ("class:llm", "group:llm")
 
@@ -200,9 +200,29 @@ ENV: list[Env] = [
       "실제 law.go.kr 주소를 씁니다.", scope="dev", select=()),
 ]
 
+# Who sets a variable decides its scope (everything not listed here is `user`: a person sets it on purpose).
+#   system    the OS or the terminal sets it; lawlean only reads it
+#   internal  lawlean sets it for the processes it starts
+#   dev       only tests and developer tools read it
+SCOPE_OF = {
+    "APPDATA": "system",            # Windows sets the per-user data folder
+    "LOCALAPPDATA": "system",       # Windows sets the per-user program folder
+    "XDG_CONFIG_HOME": "system",    # the desktop session sets it; a person rarely does
+    "TERM": "system",               # the terminal sets its own type
+    "WT_SESSION": "system",         # Windows Terminal sets it
+    "TERM_PROGRAM": "system",       # the terminal program sets it
+    "ConEmuANSI": "system",         # ConEmu sets it
+    "PYTHONPATH": "internal",       # the executor and the daemon put the checkout (and lawlean-ml) in front for children
+    "LAWLEAN_PROGRESS": "internal",         # the executor gives every job its progress directory
+    "LAWLEAN_PROGRESS_PHASE": "internal",   # a job tells its child processes the phase name
+    # kept `user` on purpose: NO_COLOR and LAWLEAN_TUI are opt-in switches a person sets (the executor also sets
+    # LAWLEAN_TUI=0 for jobs); LAWLEAN_WORKSPACE, _OUT, _DATA and _REPO are set by hand and handed on to jobs.
+}
+ENV = [replace(e, scope=SCOPE_OF.get(e.name, e.scope)) for e in ENV]
+
 BY_NAME = {e.name: e for e in ENV}
 assert len(BY_NAME) == len(ENV), "duplicate environment variable"
-SCOPES = ("user", "dev", "internal")
+SCOPES = ("user", "system", "internal", "dev")
 
 
 def readers(env: Env, commands) -> list[str]:

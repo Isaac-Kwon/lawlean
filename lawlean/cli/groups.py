@@ -71,7 +71,7 @@ def add_groups(sub) -> None:
 
     p = sub.add_parser("env", help="every environment variable lawlean reads, with its default and current value (keys are hidden)")
     p.add_argument("names", nargs="*", help="only these variables (default: all of the chosen scope)")
-    p.add_argument("--scope", choices=["user", "dev", "internal", "all"], default="user")
+    p.add_argument("--scope", choices=["user", "system", "internal", "dev", "all"], default="user")
     p.add_argument("--ko", action="store_true", help="Korean text")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_env)
