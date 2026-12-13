@@ -46,6 +46,9 @@ extra_css:
   - assets/extra.css
   - assets/cli-explorer.css
 
+extra_javascript:
+  - assets/scroll-a11y.js
+
 plugins:
   - search:
       separator: '[\s\-\.\(\)「」]+'
