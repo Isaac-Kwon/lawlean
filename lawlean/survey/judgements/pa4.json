@@ -4,126 +4,6 @@
  "date": "2026-12-13",
  "scheme": "candidate = worth a reviewer's look; benign = matches the pattern but reads normally; false_positive = the extractor or matcher is wrong",
  "rows": {
-  "used_before_defined|L000155.A34_8.P1|자발적 협약": {
-   "verdict": "candidate",
-   "reason": "used in 제12조제2항제3호 before it is declared in 제34조의8"
-  },
-  "used_before_defined|L000166.A48_2.P1|시행자": {
-   "verdict": "false_positive",
-   "reason": "the earlier 시행자 belongs to the phrase 산업단지개발사업의 시행자, another term"
-  },
-  "used_before_defined|L000241.A19.P1|해외건설투자회사": {
-   "verdict": "candidate",
-   "reason": "used in 제3조 before the declaration in 제19조"
-  },
-  "used_before_defined|L000660.A14_2.P1.I5|사업": {
-   "verdict": "false_positive",
-   "reason": "generic noun 사업 in an ordinary phrase, not the defined term"
-  },
-  "used_before_defined|L001206.A10_2.P1|법원사무관등": {
-   "verdict": "candidate",
-   "reason": "used in 제4조 before the declaration in 제10조의2"
-  },
-  "used_before_defined|L001458.A32.P1.I3.S1|정기검사": {
-   "verdict": "benign",
-   "reason": "the earlier item already defines 정기검사 as a list head; the later declaration only repeats it"
-  },
-  "used_before_defined|L001525.A3.P1.I19.S5|사무소": {
-   "verdict": "false_positive",
-   "reason": "the earlier 사무소 is 주된 사무소 of a corporation, another meaning"
-  },
-  "used_before_defined|L001654.A40.P3.I1|폐업기간": {
-   "verdict": "benign",
-   "reason": "the earlier use cites 제40조제3항 by number, the place of the declaration"
-  },
-  "used_before_defined|L001746.A31.P1|재활사업": {
-   "verdict": "benign",
-   "reason": "the earlier use cites 제31조제1항 by number, the place of the declaration"
-  },
-  "used_before_defined|L001748.A45.P6|시ㆍ도": {
-   "verdict": "candidate",
-   "reason": "다른 시ㆍ도 used in 제13조 before 제45조제6항 declares the abbreviation"
-  },
-  "used_before_defined|L001773.A62_3.P2|지정정비사업자": {
-   "verdict": "benign",
-   "reason": "the earlier use cites 제62조의3 by number"
-  },
-  "used_before_defined|L003608.A92_2.P4.I6|공공매입임대주택": {
-   "verdict": "candidate",
-   "reason": "used in 제92조의2제2항 before the declaration in the 4th paragraph"
-  },
-  "used_before_defined|L003618.A18_2.P1|위원": {
-   "verdict": "false_positive",
-   "reason": "위원 in the earlier article is a member of another body (위촉위원), generic word"
-  },
-  "used_before_defined|L005396.A15.I2|연구부정행위": {
-   "verdict": "candidate",
-   "reason": "used in 제7조 before the declaration in 제15조"
-  },
-  "used_before_defined|L006077.A14.P1.I7|연구직공무원": {
-   "verdict": "candidate",
-   "reason": "used in 제4조제2항 before the declaration in 제14조"
-  },
-  "used_before_defined|L006175.A50.P1|품질검사": {
-   "verdict": "false_positive",
-   "reason": "품질검사 분야 in 제26조 is the name of a registration field, another sense"
-  },
-  "used_before_defined|L007867.A23|기금": {
-   "verdict": "candidate",
-   "reason": "기금 used in 제19조의4 before the declaration in 제23조"
-  },
-  "used_before_defined|L009244.A10.P1|특정금융거래정보": {
-   "verdict": "benign",
-   "reason": "used in the purpose article (제1조), where a defined term is customarily named before its definition"
-  },
-  "used_before_defined|L009334.A22.P1.I5|댐주변지역": {
-   "verdict": "benign",
-   "reason": "the earlier article is the source of the term (제21조) that the later article cites"
-  },
-  "used_before_defined|L009367.A15_2.P1|가맹점사업자피해보상보험계약 등": {
-   "verdict": "benign",
-   "reason": "the earlier use cites 제15조의2 by number, the place of the declaration"
-  },
-  "used_before_defined|L010817.A6.P4.I5|금전등": {
-   "verdict": "candidate",
-   "reason": "used in 제3조제2항제3호 before the declaration in 제6조"
-  },
-  "used_before_defined|L010923.A13_6.P1.I2|환경보건 지원사업": {
-   "verdict": "false_positive",
-   "reason": "the earlier text is the compound 환경보건 지원사업 전담기관"
-  },
-  "used_before_defined|L011712.A37.P3|내부통제기준": {
-   "verdict": "benign",
-   "reason": "the earlier use glosses the term in a parenthesis (제22조의3제2항제2호에 따른 ... 을 말한다)"
-  },
-  "used_before_defined|L011896.A21.P1|지방세외수입수납대행기관": {
-   "verdict": "false_positive",
-   "reason": "the earlier text is the compound 지방세외수입수납대행기관 정보통신망"
-  },
-  "used_before_defined|L012514.A23.P1|계좌관리기관등": {
-   "verdict": "false_positive",
-   "reason": "the earlier text is the compound 계좌관리기관등 자기계좌부, itself abbreviated"
-  },
-  "used_before_defined|L013533.A2.I2|공무원": {
-   "verdict": "false_positive",
-   "reason": "generic word in the purpose article (지방자치단체 공무원)"
-  },
-  "used_before_defined|L013703.A13.P1|양성기관": {
-   "verdict": "benign",
-   "reason": "the earlier use cites 제13조제1항 by number"
-  },
-  "used_before_defined|L013722.A21|총량관리사업자": {
-   "verdict": "candidate",
-   "reason": "used in 제12조 before the declaration in 제21조"
-  },
-  "used_before_defined|L013742.A13.P4|건축물관리점검": {
-   "verdict": "candidate",
-   "reason": "used in 제2조제1항제2호 before the declaration in 제13조"
-  },
-  "used_before_defined|L014217.A9.P3|지방추진계획": {
-   "verdict": "benign",
-   "reason": "the earlier use cites 제11조제3항 by number"
-  },
   "full_after_defined|L000179.A26_2.P1|협회": {
    "verdict": "candidate",
    "reason": "the full name is used in 제29조 after the abbreviation was introduced in 제26조의2"
@@ -483,6 +363,246 @@
   "term_never_used|L014238.A2.I3|국가첨단전략산업 특화단지": {
    "verdict": "false_positive",
    "reason": "the term is used later in its abbreviated form (처분시설 / 특화단지)"
+  },
+  "used_before_defined|L000160.A11.P3|오염토양": {
+   "verdict": "candidate",
+   "reason": "used earlier in the law, outside the purpose article and without a citation of the declaring article, before the abbreviation is declared"
+  },
+  "used_before_defined|L000236.A13|보건지소": {
+   "verdict": "candidate",
+   "reason": "used earlier in the law, outside the purpose article and without a citation of the declaring article, before the abbreviation is declared"
+  },
+  "used_before_defined|L000994.A5.P1|시장ㆍ군수": {
+   "verdict": "candidate",
+   "reason": "used earlier in the law, outside the purpose article and without a citation of the declaring article, before the abbreviation is declared"
+  },
+  "used_before_defined|L001359.A8_2.P1|전자문서": {
+   "verdict": "benign",
+   "reason": "the earlier use cites the parent law or the declaring article, quotes the parent wording, or is the definition list itself; reads normally"
+  },
+  "used_before_defined|L001586.A21.P2.I11|법정납부기한": {
+   "verdict": "candidate",
+   "reason": "used earlier in the law, outside the purpose article and without a citation of the declaring article, before the abbreviation is declared"
+  },
+  "used_before_defined|L001638.A57|고속도로등": {
+   "verdict": "candidate",
+   "reason": "used earlier in the law, outside the purpose article and without a citation of the declaring article, before the abbreviation is declared"
+  },
+  "used_before_defined|L001649.A27.P1|등록면허세": {
+   "verdict": "false_positive",
+   "reason": "the earlier text is a different term (another law's term, a compound, or a generic word), not the abbreviated phrase"
+  },
+  "used_before_defined|L002421.A144_3.P1|위원회": {
+   "verdict": "benign",
+   "reason": "the earlier use cites the parent law or the declaring article, quotes the parent wording, or is the definition list itself; reads normally"
+  },
+  "used_before_defined|L003825.A15.P1.I1|개별차주한도초과신용공여": {
+   "verdict": "benign",
+   "reason": "the earlier use cites the parent law or the declaring article, quotes the parent wording, or is the definition list itself; reads normally"
+  },
+  "used_before_defined|L003956.A155.P2|재개발사업": {
+   "verdict": "false_positive",
+   "reason": "the earlier text is a different term (another law's term, a compound, or a generic word), not the abbreviated phrase"
+  },
+  "used_before_defined|L004551.A20_4|부정수급": {
+   "verdict": "candidate",
+   "reason": "used earlier in the law, outside the purpose article and without a citation of the declaring article, before the abbreviation is declared"
+  },
+  "used_before_defined|L004920.A35_2.P1.I1|교환ㆍ이전대가": {
+   "verdict": "benign",
+   "reason": "the earlier use cites the parent law or the declaring article, quotes the parent wording, or is the definition list itself; reads normally"
+  },
+  "used_before_defined|L004974.A19.P1.I1|공공기관": {
+   "verdict": "false_positive",
+   "reason": "the earlier text is a different term (another law's term, a compound, or a generic word), not the abbreviated phrase"
+  },
+  "used_before_defined|L008243.A32.P2|공공주택사업자": {
+   "verdict": "false_positive",
+   "reason": "the earlier text is a different term (another law's term, a compound, or a generic word), not the abbreviated phrase"
+  },
+  "used_before_defined|L008561.A54_2|연장등록출원인": {
+   "verdict": "candidate",
+   "reason": "used earlier in the law, outside the purpose article and without a citation of the declaring article, before the abbreviation is declared"
+  },
+  "used_before_defined|L009589.A31.P2|부담금": {
+   "verdict": "false_positive",
+   "reason": "the earlier text is a different term (another law's term, a compound, or a generic word), not the abbreviated phrase"
+  },
+  "used_before_defined|L010187.A23|성과평가정보시스템": {
+   "verdict": "benign",
+   "reason": "the earlier use cites the parent law or the declaring article, quotes the parent wording, or is the definition list itself; reads normally"
+  },
+  "used_before_defined|L010191.A14.P4|대행기관": {
+   "verdict": "benign",
+   "reason": "the earlier use cites the parent law or the declaring article, quotes the parent wording, or is the definition list itself; reads normally"
+  },
+  "used_before_defined|L010197.A3.P2.I10|유통": {
+   "verdict": "false_positive",
+   "reason": "the earlier text is a different term (another law's term, a compound, or a generic word), not the abbreviated phrase"
+  },
+  "used_before_defined|L011349.A10.P1|구급대": {
+   "verdict": "benign",
+   "reason": "the earlier use cites the parent law or the declaring article, quotes the parent wording, or is the definition list itself; reads normally"
+  },
+  "used_before_defined|L011933.A11.P2|종전 기능직공무원": {
+   "verdict": "candidate",
+   "reason": "used earlier in the law, outside the purpose article and without a citation of the declaring article, before the abbreviation is declared"
+  },
+  "used_before_defined|L012517.A24.P2|전수장학생": {
+   "verdict": "benign",
+   "reason": "the earlier use cites the parent law or the declaring article, quotes the parent wording, or is the definition list itself; reads normally"
+  },
+  "used_before_defined|L012524.A112_2.P1|경량항공기 조종사 자격증명서": {
+   "verdict": "candidate",
+   "reason": "used earlier in the law, outside the purpose article and without a citation of the declaring article, before the abbreviation is declared"
+  },
+  "used_before_defined|L014132.A7_3.P2|운전자격확인시스템": {
+   "verdict": "benign",
+   "reason": "the earlier use cites the parent law or the declaring article, quotes the parent wording, or is the definition list itself; reads normally"
+  },
+  "used_before_defined|L014320.A24.P3.I4|전문인력등": {
+   "verdict": "benign",
+   "reason": "the earlier use cites the parent law or the declaring article, quotes the parent wording, or is the definition list itself; reads normally"
+  },
+  "used_before_defined|L014414.A23.P1|주민협의회": {
+   "verdict": "benign",
+   "reason": "the earlier use cites the parent law or the declaring article, quotes the parent wording, or is the definition list itself; reads normally"
+  },
+  "used_before_defined|L014414.A6.P1|기본방침": {
+   "verdict": "false_positive",
+   "reason": "the earlier text is a different term (another law's term, a compound, or a generic word), not the abbreviated phrase"
+  },
+  "used_before_defined|L014450.A25_9.P1|최소지원금": {
+   "verdict": "candidate",
+   "reason": "used earlier in the law, outside the purpose article and without a citation of the declaring article, before the abbreviation is declared"
+  },
+  "used_before_defined|L014483.A75.P1|통항분리수역": {
+   "verdict": "candidate",
+   "reason": "used earlier in the law, outside the purpose article and without a citation of the declaring article, before the abbreviation is declared"
+  },
+  "used_before_defined|L014846.A34.P1|적합판정": {
+   "verdict": "candidate",
+   "reason": "used earlier in the law, outside the purpose article and without a citation of the declaring article, before the abbreviation is declared"
+  },
+  "before_definition_article|L000106.A12.P1|광역교통 서비스 조사ㆍ평가": {
+   "verdict": "benign",
+   "reason": "normal drafting: the earlier use is in the purpose article, cites the declaring article by number, or the declaration is in a 정의 article"
+  },
+  "before_definition_article|L000162.A33.P1|유해화학물질 안전교육": {
+   "verdict": "benign",
+   "reason": "normal drafting: the earlier use is in the purpose article, cites the declaring article by number, or the declaration is in a 정의 article"
+  },
+  "before_definition_article|L000222.A54.P2|정신건강심사위원회": {
+   "verdict": "benign",
+   "reason": "normal drafting: the earlier use is in the purpose article, cites the declaring article by number, or the declaration is in a 정의 article"
+  },
+  "before_definition_article|L000318.A4.P1|사업시행자": {
+   "verdict": "benign",
+   "reason": "normal drafting: the earlier use is in the purpose article, cites the declaring article by number, or the declaration is in a 정의 article"
+  },
+  "before_definition_article|L000412.A71.P1|공설동물장묘시설": {
+   "verdict": "benign",
+   "reason": "normal drafting: the earlier use is in the purpose article, cites the declaring article by number, or the declaration is in a 정의 article"
+  },
+  "before_definition_article|L001458.A32.P1|안전검사": {
+   "verdict": "benign",
+   "reason": "normal drafting: the earlier use is in the purpose article, cites the declaring article by number, or the declaration is in a 정의 article"
+  },
+  "before_definition_article|L001472.A16.P1|기업가정신": {
+   "verdict": "benign",
+   "reason": "normal drafting: the earlier use is in the purpose article, cites the declaring article by number, or the declaration is in a 정의 article"
+  },
+  "before_definition_article|L001507.A9.P1|안전관리인증기준": {
+   "verdict": "benign",
+   "reason": "normal drafting: the earlier use is in the purpose article, cites the declaring article by number, or the declaration is in a 정의 article"
+  },
+  "before_definition_article|L001766.A110.P1|물질안전보건자료": {
+   "verdict": "benign",
+   "reason": "normal drafting: the earlier use is in the purpose article, cites the declaring article by number, or the declaration is in a 정의 article"
+  },
+  "before_definition_article|L001766.A135.P1|특수건강진단기관": {
+   "verdict": "benign",
+   "reason": "normal drafting: the earlier use is in the purpose article, cites the declaring article by number, or the declaration is in a 정의 article"
+  },
+  "before_definition_article|L002019.A14.P1|공공전문진료센터": {
+   "verdict": "benign",
+   "reason": "normal drafting: the earlier use is in the purpose article, cites the declaring article by number, or the declaration is in a 정의 article"
+  },
+  "before_definition_article|L002235.A13.P1|학교법인": {
+   "verdict": "benign",
+   "reason": "normal drafting: the earlier use is in the purpose article, cites the declaring article by number, or the declaration is in a 정의 article"
+  },
+  "before_definition_article|L002308.A63.P1|수납기관": {
+   "verdict": "benign",
+   "reason": "normal drafting: the earlier use is in the purpose article, cites the declaring article by number, or the declaration is in a 정의 article"
+  },
+  "before_definition_article|L003922.A18_2.P1|도산등사실인정": {
+   "verdict": "benign",
+   "reason": "normal drafting: the earlier use is in the purpose article, cites the declaring article by number, or the declaration is in a 정의 article"
+  },
+  "before_definition_article|L005529.A2|저당권": {
+   "verdict": "benign",
+   "reason": "normal drafting: the earlier use is in the purpose article, cites the declaring article by number, or the declaration is in a 정의 article"
+  },
+  "before_definition_article|L006208.A2.P1|지청": {
+   "verdict": "benign",
+   "reason": "normal drafting: the earlier use is in the purpose article, cites the declaring article by number, or the declaration is in a 정의 article"
+  },
+  "before_definition_article|L006774.A2|공항": {
+   "verdict": "benign",
+   "reason": "normal drafting: the earlier use is in the purpose article, cites the declaring article by number, or the declaration is in a 정의 article"
+  },
+  "before_definition_article|L009915.A16.P1|이전계획": {
+   "verdict": "benign",
+   "reason": "normal drafting: the earlier use is in the purpose article, cites the declaring article by number, or the declaration is in a 정의 article"
+  },
+  "before_definition_article|L009930.A462.P1|채권조사확정재판": {
+   "verdict": "benign",
+   "reason": "normal drafting: the earlier use is in the purpose article, cites the declaring article by number, or the declaration is in a 정의 article"
+  },
+  "before_definition_article|L010479.A14.P1|용산공원조성계획": {
+   "verdict": "benign",
+   "reason": "normal drafting: the earlier use is in the purpose article, cites the declaring article by number, or the declaration is in a 정의 article"
+  },
+  "before_definition_article|L010513.A9.P18.I1|투자신탁": {
+   "verdict": "benign",
+   "reason": "normal drafting: the earlier use is in the purpose article, cites the declaring article by number, or the declaration is in a 정의 article"
+  },
+  "before_definition_article|L011484.A173_2|원자력안전규제계정": {
+   "verdict": "benign",
+   "reason": "normal drafting: the earlier use is in the purpose article, cites the declaring article by number, or the declaration is in a 정의 article"
+  },
+  "before_definition_article|L011529.A7.P1|교육국제화특구위원회": {
+   "verdict": "benign",
+   "reason": "normal drafting: the earlier use is in the purpose article, cites the declaring article by number, or the declaration is in a 정의 article"
+  },
+  "before_definition_article|L011942.A17.I2.S1|총 사업체 수": {
+   "verdict": "false_positive",
+   "reason": "a generic phrase (총 사업체 수의 감소) in the same article, not the declared term"
+  },
+  "before_definition_article|L013573.A3.I1.S1|도제식 현장 교육훈련": {
+   "verdict": "benign",
+   "reason": "normal drafting: the earlier use is in the purpose article, cites the declaring article by number, or the declaration is in a 정의 article"
+  },
+  "before_definition_article|L014230.A20.P1|종합지원센터": {
+   "verdict": "benign",
+   "reason": "normal drafting: the earlier use is in the purpose article, cites the declaring article by number, or the declaration is in a 정의 article"
+  },
+  "before_definition_article|L014601.A24.P1|품질관리기준": {
+   "verdict": "benign",
+   "reason": "normal drafting: the earlier use is in the purpose article, cites the declaring article by number, or the declaration is in a 정의 article"
+  },
+  "before_definition_article|L014601.A29.P2|품목허가": {
+   "verdict": "benign",
+   "reason": "normal drafting: the earlier use is in the purpose article, cites the declaring article by number, or the declaration is in a 정의 article"
+  },
+  "before_definition_article|L014828.A21.P1|현장조사": {
+   "verdict": "benign",
+   "reason": "normal drafting: the earlier use is in the purpose article, cites the declaring article by number, or the declaration is in a 정의 article"
+  },
+  "before_definition_article|L014859.A28.P1|특별지원금": {
+   "verdict": "benign",
+   "reason": "normal drafting: the earlier use is in the purpose article, cites the declaring article by number, or the declaration is in a 정의 article"
   }
  }
 }

@@ -1,10 +1,13 @@
 """PA4: in-law abbreviation and definition consistency.
 
 Definitions are found with the graph's own patterns (`lawlean.graph.refs.iter_definitions`): `(이하 "X"라 한다)`
-(abbreviation, form abbr) and `"X"란 ...` (defined term, form main). Four kinds of candidates, all within one law:
+(abbreviation, form abbr) and `"X"란 ...` (defined term, form main). Five kinds of candidates, all within one law:
 
   used_before_defined   X stands alone in the text before its abbreviation is declared (same unit before the
                         declaration, or an earlier unit; for a declaration limited by "이 조에서" etc. only the same article)
+  before_definition_article  the same, but every earlier use is in 제1조 (purpose) or cites the declaring article by number, or the
+                        declaration is in a 정의 article:
+                        normal drafting, listed apart from used_before_defined
   full_after_defined    the full form F written directly before the declaration is used again after it, where the
                         abbreviation X would do
   abbr_never_used       X does not occur again after its declaration, not even inside a longer word and ignoring spaces (within its scope)
@@ -34,7 +37,7 @@ from .common import IN_FORCE, LATER, Ctx, article_of, law_of
 
 GRAPH_FILES = ("units.jsonl",)
 RULE_FILES: tuple = ()
-KINDS = ("used_before_defined", "full_after_defined", "abbr_never_used", "term_never_used")
+KINDS = ("used_before_defined", "before_definition_article", "full_after_defined", "abbr_never_used", "term_never_used")
 # case particles and copulas that may follow a noun (reason: Korean attaches them to the word without a space)
 PARTICLES = ("이", "가", "은", "는", "을", "를", "의", "에", "와", "과", "도", "로", "으로", "에서", "에게", "에는", "에도", "이나",
              "나", "만", "이라", "라", "인", "이며", "이고", "이거나", "란", "이란", "에서는", "에서의", "부터", "까지", "보다", "과의", "와의",
@@ -107,6 +110,20 @@ class LawText:
         return self.starts[lo], end
 
 
+def _cite_of(art: str) -> str:
+    """"L000160.A15_5" -> "제15조의5": how another article names the declaring article."""
+    n = art.rsplit(".A", 1)[-1]
+    a, _, b = n.partition("_")
+    return f"제{a}조" + (f"의{b}" if b else "")
+
+
+def _cites(text: str, p: int, cite: str) -> bool:
+    """The occurrence at p is introduced by a reference to the declaring article ("제15조의5제1항에 따른 X")."""
+    w = text[max(0, p - 40):p]
+    i = w.rfind(cite)
+    return i != -1 and not w[i + len(cite):i + len(cite) + 1].isdigit() and "\n" not in w[i:]
+
+
 def snippet(lt: LawText, off: int, n: int = 40) -> str:
     return lt.text[max(0, off - n):off + n].replace("\n", " / ")
 
@@ -143,7 +160,13 @@ def analyse_law(law: dict, units: list[dict]) -> list[dict]:
                 before = [p for p in find_standalone(lt.text, x, lo, start, names=True) if start - p > DEFINIENS]
                 if before:
                     j = lt.unit_at(before[0])
-                    items.append({**rec, "kind": "used_before_defined", "n_hits": len(before),
+                    # normal drafting: the purpose article (제1조) or any earlier article naming a term that a
+                    # 정의 article declares later; reported apart so that the remaining kind is the less expected case
+                    cite = _cite_of(art)
+                    normal = "정의" in (u.get("_title") or "") or all(
+                        article_of(units[lt.unit_at(p)]["uid"]).endswith(".A1") or _cites(lt.text, p, cite) for p in before)
+                    items.append({**rec, "kind": "before_definition_article" if normal else "used_before_defined",
+                                  "n_hits": len(before),
                                   "evidence_uid": units[j]["uid"], "evidence": snippet(lt, before[0])})
                 # "never used" is the strict negative: X does not occur at all (even inside a longer word) after the declaration
                 if x.replace(" ", "") not in lt.text[end:hi].replace(" ", ""):
