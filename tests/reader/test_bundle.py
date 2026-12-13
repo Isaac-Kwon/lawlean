@@ -186,7 +186,7 @@ def test_range_with_only_its_end_points_is_uncertain():
 def test_buchik_mask_drops_own_articles_omissions_and_other_laws():
     t = "제2조 및 제3조 생략 부칙 제7조에 따라 「상법」 제5조와 제9조"
     m = bundle.mask_buchik(t)
-    assert "제2조" not in m and "제7조" not in m and "제5조" not in m and "제9조" in m or "제9조" not in m
+    assert "제2조" not in m and "제7조" not in m and "제5조" not in m and "제9조" in m
 
 
 def test_several_clauses_in_one_sentence_mark_the_item_uncertain(ctx):
