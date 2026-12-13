@@ -219,6 +219,7 @@ const ko: Record<string, string> = {
   "Progress": "진행",
   "Run": "실행",
   "failed": "실패",
+  "Pause": "일시 중지",
   "Resume": "이어서 실행",
   "Log": "로그",
   "Runs": "실행 기록",
@@ -507,3 +508,5 @@ export function setLang(lang: Lang): void {
 
 export const t = (key: string): string => (i18n.lang === "ko" ? (ko[key] ?? key) : key);
 export const koreanStrings: Readonly<Record<string, string>> = ko;
+/** Adds Korean strings of a part that only some builds contain (the desktop workbench). */
+export const addKorean = (extra: Record<string, string>): void => void Object.assign(ko, extra);

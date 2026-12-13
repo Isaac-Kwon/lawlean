@@ -178,11 +178,11 @@ export function startMock({ port = 0, origins = [], step = 30, workspace = "mock
       emit("job.queued", job, job.job_id);
       return void setTimeout(() => advance(job, 0), step);
     }
-    if (head === "jobs" && (action === "cancel" || action === "resume")) {
+    if (head === "jobs" && (action === "cancel" || action === "pause" || action === "resume")) {
       const job = jobs.find((j) => j.job_id === id);
       if (!job) return fail(res, 404, "not_found", id);
-      job.status = action === "cancel" ? "cancelled" : "queued";
-      emit(action === "cancel" ? "job.finished" : "job.queued", job, job.job_id);
+      job.status = action === "cancel" ? "cancelled" : action === "pause" ? "interrupted" : "queued";
+      emit(action === "resume" ? "job.queued" : "job.finished", job, job.job_id);
       return json(res, 200, job);
     }
     if (path === "/v1/presets") return json(res, 200, { items: presets });

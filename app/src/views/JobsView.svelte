@@ -146,6 +146,7 @@
 
   const resumable = (job: Job) =>
     ["interrupted", "waiting_external", "failed"].includes(job.status) && !!stages.find((s) => s.id === job.stage)?.resumable;
+  const pausable = (job: Job) => job.status === "running" && !!stages.find((s) => s.id === job.stage)?.resumable;
   const cancellable = (job: Job) => ["queued", "running", "waiting_external"].includes(job.status);
 </script>
 
@@ -223,6 +224,7 @@
           <td><code>{job.run_id}</code></td>
           <td>
             {#if cancellable(job)}<button onclick={() => act(() => control.cancel(job.job_id))}>{t("Cancel")}</button>{/if}
+            {#if pausable(job)}<button onclick={() => act(() => control.pause(job.job_id))}>{t("Pause")}</button>{/if}
             {#if resumable(job)}<button onclick={() => act(() => control.resume(job.job_id))}>{t("Resume")}</button>{/if}
             <button aria-pressed={logJob === job.job_id} onclick={() => showLog(job)}>{t("Log")}</button>
           </td>

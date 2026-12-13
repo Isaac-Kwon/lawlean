@@ -150,6 +150,7 @@ export class DaemonSource extends ExportReader implements DaemonDataSource {
       }
     },
     cancel: (id) => this.call<Job>("POST", `/jobs/${encodeURIComponent(id)}/cancel`, {}),
+    pause: (id) => this.call<Job>("POST", `/jobs/${encodeURIComponent(id)}/pause`, {}),
     resume: (id) => this.call<Job>("POST", `/jobs/${encodeURIComponent(id)}/resume`, {}),
     adopt: async (stage, runId) => {
       await this.call("PUT", `/current/${encodeURIComponent(stage)}`, { run_id: runId });
