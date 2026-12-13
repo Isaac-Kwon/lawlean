@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
+
 import time
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -70,16 +70,52 @@ def read_snapshot(path: Path) -> set[str]:
 
 # ── instruments: admin rules and ordinances ─────────────────────────────────────────────────────────────
 
-def _head_of_ordinance(path: Path) -> dict:
+RULE_FIELDS = ("행정규칙ID", "행정규칙일련번호", "행정규칙명", "행정규칙종류")
+ORDINANCE_FIELDS = ("자치법규ID", "자치법규일련번호", "자치법규명", "자치법규종류", "지자체기관명")
+
+
+def head_fields(text: str, fields: tuple[str, ...]) -> dict:
+    """Top-level `key: value` lines of a Markdown file's front matter."""
     out = {}
-    with path.open(encoding="utf-8") as fh:
-        for i, line in enumerate(fh):
-            if i and line.startswith("---"):
-                break
-            m = re.match(r"^(자치법규ID|자치법규일련번호|자치법규명|자치법규종류|지자체기관명):\s*(.*?)\s*$", line)
-            if m:
-                out[m.group(1)] = m.group(2).strip().strip("'\"")
+    for i, line in enumerate(text.splitlines()):
+        if i and line.startswith("---"):
+            break
+        key, sep, value = line.partition(":")
+        if sep and key in fields:
+            out[key] = value.strip().strip("'\"")
     return out
+
+
+def git_heads(repo: Path, fields: tuple[str, ...], name: str = "본문.md",
+              track=lambda xs, desc: xs) -> tuple[str, list[dict]]:
+    """(commit, [front matter fields of every `name` file]) read from the checkout's HEAD commit with git, which is
+    far faster than opening a hundred thousand files and reads exactly the pinned commit."""
+    import subprocess
+    import threading
+    repo = Path(repo)
+    commit = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True,
+                            check=True).stdout.strip()
+    listing = subprocess.run(["git", "-C", str(repo), "-c", "core.quotepath=off", "ls-tree", "-r", "-z", commit],
+                             capture_output=True, check=True).stdout.decode("utf-8")
+    blobs = [e.split("\t", 1)[0].split()[2] for e in listing.split("\0")
+             if e and e.split("\t", 1)[-1].endswith("/" + name)]
+    proc = subprocess.Popen(["git", "-C", str(repo), "cat-file", "--batch"], stdin=subprocess.PIPE,
+                            stdout=subprocess.PIPE)
+
+    def feed():
+        for sha in blobs:
+            proc.stdin.write(sha.encode() + b"\n")
+        proc.stdin.close()
+
+    threading.Thread(target=feed, daemon=True).start()
+    out = []
+    for _ in track(blobs, f"{repo.name} heads"):
+        size = int(proc.stdout.readline().split()[2])
+        body = proc.stdout.read(size)
+        proc.stdout.read(1)
+        out.append(head_fields(body[:20000].decode("utf-8", "replace"), fields))
+    proc.wait()
+    return commit, out
 
 
 class Instruments:
@@ -91,6 +127,7 @@ class Instruments:
         self.ordinance_names: dict[str, dict] = defaultdict(dict)
         self.source: dict[str, str] = {}             # uid -> "admrule-kr" | "ordinance-kr" | "lawgo"
         self.rules: dict = {}
+        self.commits: dict[str, str] = {}             # checkout -> commit read
 
     def add_rule(self, head: dict, source: str) -> None:
         if head.get("행정규칙일련번호") or head.get("행정규칙명"):
@@ -126,11 +163,13 @@ def load_instruments(cache: Path, files: set[str], admrule: Path | None, ordinan
                      track=lambda xs, desc: xs) -> Instruments:
     ins = Instruments()
     if admrule:
-        for p in track(sorted(Path(admrule).rglob("본문.md")), "admrule-kr heads"):
-            ins.add_rule(gosi.head_of(p), "admrule-kr")
+        ins.commits["admrule-kr"], heads = git_heads(admrule, RULE_FIELDS, track=track)
+        for h in heads:
+            ins.add_rule(h, "admrule-kr")
     if ordinance:
-        for p in track(sorted(Path(ordinance).rglob("본문.md")), "ordinance-kr heads"):
-            ins.add_ordinance(_head_of_ordinance(p), "ordinance-kr")
+        ins.commits["ordinance-kr"], heads = git_heads(ordinance, ORDINANCE_FIELDS, track=track)
+        for h in heads:
+            ins.add_ordinance(h, "ordinance-kr")
     have = {h.get("행정규칙일련번호") for h in ins.rule_heads}    # a rule the checkout holds is taken from there
     for rel in track(sorted(f for f in files if f.startswith("admrul/")), "law.go.kr rule bodies"):
         if Path(rel).stem in have:
@@ -138,16 +177,14 @@ def load_instruments(cache: Path, files: set[str], admrule: Path | None, ordinan
         info = next((d["행정규칙기본정보"] for d in lawgo.dicts(lawgo_net.read(Path(cache) / rel))
                      if isinstance(d.get("행정규칙기본정보"), dict)), None)
         if info:
-            ins.add_rule({k: str(info.get(k) or "") for k in ("행정규칙ID", "행정규칙일련번호", "행정규칙명", "행정규칙종류")},
-                         "lawgo")
+            ins.add_rule({k: str(info.get(k) or "") for k in RULE_FIELDS}, "lawgo")
     for rel in track(sorted(f for f in files if f.startswith("ordin/")), "law.go.kr ordinance bodies"):
         if Path(rel).stem in ins.ordinances:
             continue
         info = next((d["자치법규기본정보"] for d in lawgo.dicts(lawgo_net.read(Path(cache) / rel))
                      if isinstance(d.get("자치법규기본정보"), dict)), None)
         if info:
-            ins.add_ordinance({k: str(info.get(k) or "") for k in ("자치법규ID", "자치법규일련번호", "자치법규명",
-                                                                  "자치법규종류", "지자체기관명")}, "lawgo")
+            ins.add_ordinance({k: str(info.get(k) or "") for k in ORDINANCE_FIELDS}, "lawgo")
     ins.done()
     return ins
 

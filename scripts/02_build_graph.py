@@ -169,6 +169,7 @@ def main() -> None:
         links = lawgo_links.Links(args.lawgo_cache, snapshot_files, laws, name_index)
         instruments = lawgo_links.load_instruments(args.lawgo_cache, snapshot_files, args.admrule, args.ordinance,
                                                    track=track)
+        stats.update({f"commit_{k}": v for k, v in instruments.commits.items()})
         stats.update({f"lawgo_{k}": v for k, v in links.stats.items()})
         # a decree renamed with its act (or before it) keeps no title 01 can match: law.go.kr points at it
         for sub, up in links.parents(laws).items():

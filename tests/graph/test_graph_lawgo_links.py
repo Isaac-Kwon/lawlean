@@ -147,3 +147,19 @@ def test_snapshot_skips_files_being_written(tmp_path):
     rows, counts = lawgo_links.take_snapshot(tmp_path, targets=("lsDelegated",), settle=60)
     assert [r["path"] for r in rows] == ["lsDelegated/L000001-1.json"]
     assert counts == {"lsDelegated": 1, "lsDelegated:too_recent": 1, "lsDelegated:not_json": 1}
+
+
+def test_git_heads_read_the_committed_front_matter(tmp_path):
+    from lawlean.graph import lawgo_links
+    d = tmp_path / "서울특별시" / "조례" / "갑 조례"
+    d.mkdir(parents=True)
+    (d / "본문.md").write_text("---\n자치법규ID: '55'\n자치법규일련번호: '901'\n자치법규명: '갑 조례'\n---\n# 갑\n", encoding="utf-8")
+    (tmp_path / "README.md").write_text("x", encoding="utf-8")
+    git = ["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+    subprocess.run(git[:3] + ["init", "-q"], check=True)
+    subprocess.run(git + ["add", "."], check=True)
+    subprocess.run(git + ["commit", "-qm", "x"], check=True)
+    (d / "본문.md").write_text("---\n자치법규ID: '99'\n---\n", encoding="utf-8")   # not committed: not read
+    commit, heads = lawgo_links.git_heads(tmp_path, lawgo_links.ORDINANCE_FIELDS)
+    assert len(commit) == 40
+    assert heads == [{"자치법규ID": "55", "자치법규일련번호": "901", "자치법규명": "갑 조례"}]
