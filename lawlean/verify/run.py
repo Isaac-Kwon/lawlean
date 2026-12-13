@@ -198,6 +198,7 @@ def run(graph_dir: Path, cache: Path, out_root: Path, view, network: Path | None
     if snapshot is None and (Path(graph_dir) / lawgo_links.SNAPSHOT_FILE).exists():
         snapshot = Path(graph_dir) / lawgo_links.SNAPSHOT_FILE      # the cached answers the graph itself read
     lawgo_net.ONLY = lawgo_links.read_snapshot(snapshot) if snapshot else None
+    lawgo_net.PREFER = {u: int(r["mst"]) for u, r in lawgo.laws_of(graph_dir).items() if str(r.get("mst", "")).isdigit()}
     view.phase("building the API network from the response cache")
     edges, covered, mst = crosslaw.api_network(cache, network)
     view.phase("comparing article pairs")
