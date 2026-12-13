@@ -160,3 +160,42 @@ def test_job_view_in_the_tui(ws):
         asyncio.run(look())
     finally:
         daemon.stop()
+
+
+def test_peek_reaches_the_client_and_the_progress_tab_shows_it(ws):
+    """A step sends a peek, the daemon passes it through as progress.peek, and the second tab of the job screen draws it."""
+    from lawlean.tui.app import JobView, Lawlean
+    from textual.widgets import DataTable
+    daemon = Daemon()
+    client = daemon.start()
+    try:
+        job = client.post("/v1/jobs", {"stage": "batch_map", "params": {"judge_workers": 1}})
+        [done] = daemon.wait_jobs([job["job_id"]])
+        assert done["status"] == "succeeded", done["error"]
+        peek = client.get(f"/v1/jobs/{job['job_id']}")["progress"]["peek"]
+        assert peek["title"] == "recheck" and peek["columns"] == ["law group", "articles", "passed"] and peek["rows"]
+        assert peek["counts"]["articles"] >= 1
+
+        async def look():
+            app = Lawlean(client, refresh=0.2)
+            app.clock = lambda: peek["t"] + 4               # time is driven by the test, not by the wall clock
+            async with app.run_test(size=(140, 45)) as pilot:
+                await pilot.pause()
+                app.action_refresh()
+                await pilot.pause()
+                app.query_one("#jobs", DataTable).focus()
+                await pilot.press("enter")
+                await pilot.pause()
+                assert isinstance(app.screen, JobView) and app.screen.tab == "state"
+                await pilot.press("tab")
+                await pilot.pause()
+                assert app.screen.tab == "progress"
+                text = str(app.screen.query_one("#jv-screen").render())
+                assert "Progress state view" in text and "law group" in text and "updated 4 s ago" in text
+                await pilot.press("1")
+                await pilot.pause()
+                assert app.screen.tab == "state"
+
+        asyncio.run(look())
+    finally:
+        daemon.stop()

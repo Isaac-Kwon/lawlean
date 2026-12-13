@@ -11,6 +11,7 @@ import argparse
 import datetime as dt
 import json
 import sys
+import time
 
 from textual import on
 from textual.app import App, ComposeResult
@@ -25,7 +26,9 @@ from lawlean.cli import groups, schema
 from lawlean.daemon import client as daemon_client
 from lawlean.platform import config
 from lawlean.tui.forms import CommandForm
-from lawlean.tui.jobscreen import job_lines, progress_lines
+from lawlean.platform import view as viewdoc
+from lawlean.tui import viewscreen
+from lawlean.tui.jobscreen import TABS, job_lines, progress_lines
 
 REFRESH = 1.0
 LOG_TAIL = 8192
@@ -87,7 +90,9 @@ class Confirm(ModalScreen[bool]):
 
 class JobView(Screen):
     """One job: progress, workers, recent errors and the log, with its controls."""
-    BINDINGS = [Binding("escape", "app.pop_screen", "Back"), Binding("c", "app.cancel_job", "Cancel job"),
+    BINDINGS = [Binding("escape", "app.pop_screen", "Back"), Binding("tab", "switch_tab", "Other tab"),
+                Binding("1", "show_tab('state')", "Job state"), Binding("2", "show_tab('progress')", "Progress state view"),
+                Binding("v", "show_view", "Steps and results"), Binding("c", "app.cancel_job", "Cancel job"),
                 Binding("p", "app.pause_job", "Stop (resumable)"), Binding("r", "app.resume_job", "Resume"),
                 Binding("space", "hold", "Hold"), Binding("plus", "workers(1)", "Workers +"),
                 Binding("minus", "workers(-1)", "Workers -"),
@@ -98,6 +103,7 @@ class JobView(Screen):
         super().__init__()
         self.job_id = job_id
         self.asked: dict = {}          # controls sent and not yet reported back, so that keys add up
+        self.tab = "state"             # "state" (job state) or "progress" (the live excerpt of the current step)
 
     def controls(self) -> dict | None:
         reported = ((self.app.jobs.get(self.job_id) or {}).get("progress") or {}).get("controls")
@@ -109,6 +115,19 @@ class JobView(Screen):
     def send(self, **change) -> None:
         if self.app.call(self.app.client.post, f"/v1/jobs/{self.job_id}/control", change):
             self.asked.update(change)
+
+    def action_switch_tab(self) -> None:
+        keys = [k for k, _ in TABS]
+        self.action_show_tab(keys[(keys.index(self.tab) + 1) % len(keys)])
+
+    def action_show_tab(self, tab: str) -> None:
+        self.tab = tab
+        self.show()
+
+    def action_show_view(self) -> None:
+        job = self.app.jobs.get(self.job_id)
+        if job:
+            self.app.open_view(job["run_id"])
 
     def action_hold(self) -> None:
         c = self.controls()
@@ -138,8 +157,47 @@ class JobView(Screen):
             return
         size = self.size
         lines = job_lines(job, self.app.log_tail(job["run_id"]), (max(40, size.width), max(10, size.height)),
-                          glyphs=self.app.glyphs)
+                          glyphs=self.app.glyphs, tab=self.tab, now=self.app.clock())
         self.query_one("#jv-screen", Static).update(Text.from_ansi("\n".join(lines)))
+
+
+class RunView(Screen):
+    """The step view and the result view of one run, from its view.json. `tab` switches between them, up and down
+    scroll the result view. A run without view.json says so."""
+    BINDINGS = [Binding("escape", "app.pop_screen", "Back"), Binding("tab", "switch", "Steps / results"),
+                Binding("down", "scroll(1)", "Scroll"), Binding("up", "scroll(-1)", "Scroll")]
+
+    def __init__(self, run_id: str, doc: dict | None):
+        super().__init__()
+        self.run_id, self.doc = run_id, doc
+        self.mode, self.top = "steps", 0
+
+    def compose(self) -> ComposeResult:
+        yield Static("", id="rv-screen", markup=False)
+
+    def on_mount(self) -> None:
+        self.show()
+
+    def action_switch(self) -> None:
+        self.mode = "results" if self.mode == "steps" else "steps"
+        self.show()
+
+    def action_scroll(self, step: int) -> None:
+        if self.mode == "results" and self.doc:
+            self.top = max(0, min(len(self.doc["views"]) - 1, self.top + step))
+            self.show()
+
+    def lines(self, size: tuple[int, int]) -> list[str]:
+        from lawlean.platform import dashkit
+        if not self.doc:
+            return viewscreen.missing_lines(size, dashkit.Theme(self.app.glyphs), self.run_id)
+        if self.mode == "steps":
+            return viewscreen.step_lines(self.doc, size, glyphs=self.app.glyphs)
+        return viewscreen.result_lines(self.doc, size, self.top, glyphs=self.app.glyphs)
+
+    def show(self) -> None:
+        size = self.size
+        self.query_one("#rv-screen", Static).update(Text.from_ansi("\n".join(self.lines((max(40, size.width), max(10, size.height))))))
 
 
 class Lawlean(App):
@@ -151,7 +209,7 @@ class Lawlean(App):
     DataTable { height: 1fr; }
     #detail { height: 14; border-top: solid $primary; }
     #log { height: 1fr; }
-    #jv-screen { height: 1fr; }
+    #jv-screen, #rv-screen { height: 1fr; }
     #form { padding: 1 2; }
     .form-title { text-style: bold; }
     .opt-label { margin-top: 1; }
@@ -172,6 +230,18 @@ class Lawlean(App):
     ]
 
     glyphs = "unicode"
+
+    def clock(self) -> float:
+        """Now, for ages on screen; tests replace it so that no screen depends on the wall clock."""
+        return time.time()
+
+    def open_view(self, run_id: str) -> None:
+        """Open the step and result view of a run (its view.json through the daemon), or say it has none."""
+        try:
+            doc = self.client.get(f"/v1/runs/{run_id}/view")
+        except daemon_client.DaemonError:
+            doc = None
+        self.push_screen(RunView(run_id, doc if isinstance(doc, dict) and not viewdoc.validate(doc) else None))
 
     def __init__(self, client, refresh: float = REFRESH, cfg=None):
         super().__init__()
@@ -331,6 +401,10 @@ class Lawlean(App):
         elif event.pane.id == "presets-tab":
             self.refresh_presets()
 
+    @on(DataTable.RowSelected, "#runs")
+    def run_selected(self, event: DataTable.RowSelected) -> None:
+        self.open_view(event.row_key.value)
+
     @on(DataTable.RowSelected, "#commands")
     def command_selected(self, event: DataTable.RowSelected) -> None:
         self.launch(self.commands[event.row_key.value], {})
@@ -370,7 +444,8 @@ class Lawlean(App):
                 steps = pipeline.steps_of(cmd.name)
                 if values.get("from_stage"):
                     steps = steps[schema.PIPELINES[cmd.name][1].index(values["from_stage"]):]
-                self.chain = {"name": cmd.id, "steps": steps, "i": 0, "job": None, "yes": bool(values.get("yes"))}
+                self.chain = {"name": cmd.id, "steps": steps, "i": 0, "job": None, "yes": bool(values.get("yes")),
+                              "skip": cmd.name in schema.SKIP_MISSING}
                 return self.chain_next()
             bodies = groups.job_bodies(self.cfg, cmd, values)
         except (executor.StageError, ValueError, KeyError) as e:
@@ -391,8 +466,20 @@ class Lawlean(App):
             self.chain = None
             return
         stage, params = c["steps"][c["i"]]
-        job = self.call(self.client.post, "/v1/jobs", {"stage": stage, "params": params})
-        if not job:
+        from lawlean.cli import pipeline
+        why = pipeline.skip_reason(self.cfg, stage) if c["skip"] else None
+        if why:
+            self.notify(f"{c['name']}: {stage} skipped: {why}", markup=False)
+            c["i"] += 1
+            return self.chain_next()
+        try:
+            job = self.client.post("/v1/jobs", {"stage": stage, "params": params})
+        except daemon_client.DaemonError as e:
+            if c["skip"] and e.code == "missing_input":      # `pipeline official`: a step without its data is skipped
+                self.notify(f"{c['name']}: {stage} skipped: {e}", markup=False)
+                c["i"] += 1
+                return self.chain_next()
+            self.notify(str(e), severity="error", markup=False)
             self.chain = None
             return
         c["job"], c["i"] = job["job_id"], c["i"] + 1
