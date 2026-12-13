@@ -43,4 +43,4 @@ namespaces = true
 # A bare `pytest` at the root runs the core tests only. lawlean-ml keeps its own config: `cd ml && python -m pytest`.
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-norecursedirs = ["app", "ml", "node_modules", "build", "dist", ".git", ".venv", "lean", "out", "data"]
+norecursedirs = ["app", "ml", "node_modules", "build", "dist", ".git", ".venv"]
