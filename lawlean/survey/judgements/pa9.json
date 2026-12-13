@@ -1,0 +1,260 @@
+{
+ "made_by": "lane PA, hand judgement against the statute text",
+ "model": "Claude Sonnet 5.5",
+ "date": "2026-12-13",
+ "scheme": "registry: correct / generic_name; near_duplicate: candidate / different_bodies; stale: benign / false_positive (the law-level date gap alone cannot show that a name changed)",
+ "rows": {
+  "registry|B00019": {
+   "verdict": "generic_name",
+   "reason": "the sentence creates a body, but the name does not identify one (sub-body, advisory body, or a name created by three or more laws)"
+  },
+  "registry|B00043": {
+   "verdict": "correct",
+   "reason": "the sentence creates this named body"
+  },
+  "registry|B00074": {
+   "verdict": "correct",
+   "reason": "the sentence creates this named body"
+  },
+  "registry|B00103": {
+   "verdict": "correct",
+   "reason": "the sentence creates this named body"
+  },
+  "registry|B00117": {
+   "verdict": "correct",
+   "reason": "the sentence creates this named body"
+  },
+  "registry|B00140": {
+   "verdict": "correct",
+   "reason": "the sentence creates this named body"
+  },
+  "registry|B00211": {
+   "verdict": "correct",
+   "reason": "the sentence creates this named body"
+  },
+  "registry|B00236": {
+   "verdict": "correct",
+   "reason": "the sentence creates this named body"
+  },
+  "registry|B00246": {
+   "verdict": "correct",
+   "reason": "the sentence creates this named body"
+  },
+  "registry|B00429": {
+   "verdict": "generic_name",
+   "reason": "the sentence creates a body, but the name does not identify one (sub-body, advisory body, or a name created by three or more laws)"
+  },
+  "registry|B00431": {
+   "verdict": "generic_name",
+   "reason": "the sentence creates a body, but the name does not identify one (sub-body, advisory body, or a name created by three or more laws)"
+  },
+  "registry|B00557": {
+   "verdict": "generic_name",
+   "reason": "the sentence creates a body, but the name does not identify one (sub-body, advisory body, or a name created by three or more laws)"
+  },
+  "registry|B00582": {
+   "verdict": "generic_name",
+   "reason": "the sentence creates a body, but the name does not identify one (sub-body, advisory body, or a name created by three or more laws)"
+  },
+  "registry|B00586": {
+   "verdict": "generic_name",
+   "reason": "the sentence creates a body, but the name does not identify one (sub-body, advisory body, or a name created by three or more laws)"
+  },
+  "registry|B00650": {
+   "verdict": "correct",
+   "reason": "the sentence creates this named body"
+  },
+  "registry|B00706": {
+   "verdict": "correct",
+   "reason": "the sentence creates this named body"
+  },
+  "registry|B00720": {
+   "verdict": "generic_name",
+   "reason": "the sentence creates a body, but the name does not identify one (sub-body, advisory body, or a name created by three or more laws)"
+  },
+  "registry|B00727": {
+   "verdict": "generic_name",
+   "reason": "the sentence creates a body, but the name does not identify one (sub-body, advisory body, or a name created by three or more laws)"
+  },
+  "registry|B00949": {
+   "verdict": "generic_name",
+   "reason": "the sentence creates a body, but the name does not identify one (sub-body, advisory body, or a name created by three or more laws)"
+  },
+  "registry|B00963": {
+   "verdict": "correct",
+   "reason": "the sentence creates this named body"
+  },
+  "registry|B01056": {
+   "verdict": "generic_name",
+   "reason": "the sentence creates a body, but the name does not identify one (sub-body, advisory body, or a name created by three or more laws)"
+  },
+  "registry|B01076": {
+   "verdict": "generic_name",
+   "reason": "the sentence creates a body, but the name does not identify one (sub-body, advisory body, or a name created by three or more laws)"
+  },
+  "registry|B01214": {
+   "verdict": "generic_name",
+   "reason": "the sentence creates a body, but the name does not identify one (sub-body, advisory body, or a name created by three or more laws)"
+  },
+  "registry|B01216": {
+   "verdict": "generic_name",
+   "reason": "the sentence creates a body, but the name does not identify one (sub-body, advisory body, or a name created by three or more laws)"
+  },
+  "registry|B01267": {
+   "verdict": "correct",
+   "reason": "the sentence creates this named body"
+  },
+  "registry|B01423": {
+   "verdict": "correct",
+   "reason": "the sentence creates this named body"
+  },
+  "registry|B01525": {
+   "verdict": "correct",
+   "reason": "the sentence creates this named body"
+  },
+  "registry|B01583": {
+   "verdict": "correct",
+   "reason": "the sentence creates this named body"
+  },
+  "registry|B01585": {
+   "verdict": "correct",
+   "reason": "the sentence creates this named body"
+  },
+  "registry|B01600": {
+   "verdict": "correct",
+   "reason": "the sentence creates this named body"
+  },
+  "near_duplicate|군무원고충심사위원회|군무원항고심사위원회": {
+   "verdict": "different_bodies",
+   "reason": "one word differs and the bodies do different work; not a variant of one name"
+  },
+  "near_duplicate|기초정신건강심사위원회|기초정신건강심의위원회": {
+   "verdict": "candidate",
+   "reason": "the same law names a 심사 and a 심의 committee of the same stem; a naming inconsistency worth a look"
+  },
+  "near_duplicate|자격심사위원회|자격심의위원회": {
+   "verdict": "different_bodies",
+   "reason": "one word differs and the bodies do different work; not a variant of one name"
+  },
+  "stale|B00053|L002652.A65.P2": {
+   "verdict": "benign",
+   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
+  },
+  "stale|B00080|L000355.A35.P1": {
+   "verdict": "benign",
+   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
+  },
+  "stale|B00080|L001589.A38.P5": {
+   "verdict": "benign",
+   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
+  },
+  "stale|B00080|L005667.A9_6": {
+   "verdict": "benign",
+   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
+  },
+  "stale|B00080|L009318.A31.P1": {
+   "verdict": "benign",
+   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
+  },
+  "stale|B00080|L009367.A17.P4": {
+   "verdict": "benign",
+   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
+  },
+  "stale|B00080|L010770.A10.P6.I1": {
+   "verdict": "benign",
+   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
+  },
+  "stale|B00126|L010245.A10.I1": {
+   "verdict": "benign",
+   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
+  },
+  "stale|B00138|L002194.A4.P2": {
+   "verdict": "benign",
+   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
+  },
+  "stale|B00151|L003966.A11.P2.I1": {
+   "verdict": "benign",
+   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
+  },
+  "stale|B00169|L002884.A53.P1.I2": {
+   "verdict": "benign",
+   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
+  },
+  "stale|B00208|L005444.A28_5.P1.I4": {
+   "verdict": "benign",
+   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
+  },
+  "stale|B00208|L005600.A16_3.P1": {
+   "verdict": "benign",
+   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
+  },
+  "stale|B00208|L013235.A10_2.P2": {
+   "verdict": "benign",
+   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
+  },
+  "stale|B00208|L013836.A36.P1": {
+   "verdict": "benign",
+   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
+  },
+  "stale|B00208|L014004.A10.P1.I1": {
+   "verdict": "benign",
+   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
+  },
+  "stale|B00283|L002202.A13.P3.I2": {
+   "verdict": "false_positive",
+   "reason": "the name is generic or used by several bodies; the match to this creator is not safe"
+  },
+  "stale|B00376|L002833.A72_4.P2": {
+   "verdict": "benign",
+   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
+  },
+  "stale|B00387|L006594.A8.P1": {
+   "verdict": "false_positive",
+   "reason": "the name is generic or used by several bodies; the match to this creator is not safe"
+  },
+  "stale|B00604|L005829.A2": {
+   "verdict": "benign",
+   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
+  },
+  "stale|B00960|L008234.A11.P1": {
+   "verdict": "false_positive",
+   "reason": "the name is generic or used by several bodies; the match to this creator is not safe"
+  },
+  "stale|B01303|L012026.A2.P1.I13": {
+   "verdict": "benign",
+   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
+  },
+  "stale|B01305|L002026.A4.P2.I4": {
+   "verdict": "benign",
+   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
+  },
+  "stale|B01318|L014523.A2.P1": {
+   "verdict": "false_positive",
+   "reason": "the name is generic or used by several bodies; the match to this creator is not safe"
+  },
+  "stale|B01324|L009881.A19.P1": {
+   "verdict": "false_positive",
+   "reason": "the name is generic or used by several bodies; the match to this creator is not safe"
+  },
+  "stale|B01365|L009907.A2.P1": {
+   "verdict": "false_positive",
+   "reason": "the name is generic or used by several bodies; the match to this creator is not safe"
+  },
+  "stale|B01458|L003727.A9_7.P4.I3": {
+   "verdict": "false_positive",
+   "reason": "the name is generic or used by several bodies; the match to this creator is not safe"
+  },
+  "stale|B01458|L010064.A2.P1": {
+   "verdict": "false_positive",
+   "reason": "the name is generic or used by several bodies; the match to this creator is not safe"
+  },
+  "stale|B01458|L010413.A23.P1": {
+   "verdict": "false_positive",
+   "reason": "the name is generic or used by several bodies; the match to this creator is not safe"
+  },
+  "stale|B01541|L009244.A4_2.P3.I2": {
+   "verdict": "benign",
+   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
+  }
+ }
+}

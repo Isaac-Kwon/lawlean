@@ -7,6 +7,7 @@
   python scripts/survey.py delegation-scope --graph <graph run> --rules <extract_rules run>            (PA7)
   python scripts/survey.py legal-checks     --graph <graph run>                                        (03d, input of PA8)
   python scripts/survey.py procedure-periods --graph <graph run> --legal <legal-checks run>             (PA8)
+  python scripts/survey.py bodies           --graph <graph run>                                        (PA9)
 
 A run is an id under out/runs or a directory. Standalone, each subcommand makes a run (manifest with the sha256 of
 every input file); with --out the files are written there (the platform tool wrapper does this).
@@ -30,7 +31,7 @@ from lawlean.survey import common                                      # noqa: E
 
 SEED = 20261213
 MODULES = {"network": "network", "complexity": "complexity", "abbrev": "abbrev", "delegation-scope": "delegscope",
-           "legal-checks": "legalrun", "procedure-periods": "periods"}
+           "legal-checks": "legalrun", "procedure-periods": "periods", "bodies": "bodies"}
 OPTIONS = {"network": ("analyses",), "delegation-scope": ("rules",), "procedure-periods": ("legal",)}
 HELP = {"analyses": "analyses run, for the hub_laws cross-check", "rules": "extract_rules run with the rule records",
         "legal": "legal-checks run with legal/periods.jsonl"}
@@ -40,6 +41,7 @@ SUBS = {
     "complexity": ("PA2", "survey_complexity", "Drafting complexity per article, law, ministry and promulgation year"),
     "abbrev": ("PA4", "survey_abbrev", "In-law abbreviation and definition consistency"),
     "delegation-scope": ("PA7", "survey_delegation_scope", "Scope classes of delegation clauses: stated, partly stated, blanket"),
+    "bodies": ("PA9", "survey_bodies", "Registry of bodies created by statute, their references, near-duplicate names"),
     "procedure-periods": ("PA8", "survey_procedure_periods", "The same procedure with different periods, by procedure noun"),
 }
 
