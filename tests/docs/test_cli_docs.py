@@ -1462,3 +1462,39 @@ def test_flow_shows_a_description_next_to_every_name(engine, server, lang):
     assert tips and any(any(adesc[a] in t for a in adesc) for t in tips)
     assert errors == []
     context.close()
+
+
+# ---------------------------------------------------------------- fit without scrolling (W18 review)
+INSIDE_JS = """() => {
+  const canvas = document.querySelector('.cf-scroll'), c = canvas.getBoundingClientRect(), bad = [];
+  document.querySelectorAll('.cf-svg g.cf-node, .cf-svg g.cf-group').forEach(g => {
+    const r = g.getBoundingClientRect();
+    if (r.left < c.left - 1 || r.right > c.right + 1 || r.top < c.top - 1 || r.bottom > c.bottom + 1) bad.push(g.dataset.id || g.dataset.group);
+  });
+  return {bad, sl: canvas.scrollLeft, sw: canvas.scrollWidth, cw: canvas.clientWidth};
+}"""
+
+
+@pytest.mark.parametrize("width", [1280, 1440])
+@pytest.mark.parametrize("cmd", ["graph.build", "collection.enumerate", "analysis.analyses"])
+def test_flow_depth_one_fits_the_canvas_without_scrolling(engine, server, width, cmd):
+    context, page, errors = open_flow(engine, server, viewport={"width": width, "height": 900})
+    page.evaluate("c => window.lawleanCmdFlow.select(c)", cmd)
+    r = page.evaluate(INSIDE_JS)
+    assert r["bad"] == [] and r["sw"] <= r["cw"] + 1, (cmd, width, r)
+    context.close()
+
+
+@pytest.mark.parametrize("view", ["focus3", "full"])
+def test_flow_scrolled_open_shows_the_selection_and_scroll_reaches_every_node(engine, server, view):
+    context, page, errors = open_flow(engine, server, viewport={"width": 1440, "height": 900})
+    page.evaluate("window.lawleanCmdFlow.select('graph.build')")
+    page.evaluate("window.lawleanCmdFlow.setDepth(3, 3)" if view == "focus3" else "window.lawleanCmdFlow.setView('full')")
+    r = page.evaluate("""() => { const c = document.querySelector('.cf-scroll'), cr = c.getBoundingClientRect(), s = document.querySelector('.cf-svg').getBoundingClientRect();
+      const n = document.querySelector('g.cf-node.is-sel').getBoundingClientRect();
+      return {selIn: n.left >= cr.left - 1 && n.right <= cr.right + 1 && n.top >= cr.top - 1 && n.bottom <= cr.bottom + 1,
+              reach: c.scrollWidth >= s.width - 1 && c.scrollHeight >= s.height - 1,
+              maxRight: Math.max(...[...document.querySelectorAll('.cf-svg g.cf-node, .cf-svg g.cf-group')].map(g => g.getBoundingClientRect().right)) - s.left,
+              svgW: s.width}; }""")
+    assert r["selIn"] and r["reach"] and r["maxRight"] <= r["svgW"] + 1, r
+    context.close()

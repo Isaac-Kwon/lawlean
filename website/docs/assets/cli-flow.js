@@ -110,7 +110,7 @@
     });
     var NW = 0;
     order.forEach(function (id) { NW = Math.max(NW, nodes[id].name.length); });
-    NW = Math.max(280, Math.round(NW * 7.4 + 34));
+    NW = Math.max(216, Math.round(NW * 7.4 + 34));
     function sumOf(id) { var n = nodes[id]; return (lang === "ko" && n.summary_ko) || n.summary || ""; }
     function descOf(a) { var d = data.artifacts[a]; return d ? ((lang === "ko" && d.desc_ko) || d.desc || "") : ""; }
     function plain(t) { return String(t).replace(/`/g, ""); }
@@ -380,7 +380,8 @@
             var gid = "grp:" + c + ":" + key, open = !!state.expanded[gid];
             var label = c > 0 ? key + " → " + fmt(S.groupN, { n: m.length }) : fmt(S.groupN, { n: m.length }) + " → " + key;
             var g = { kind: "group", id: gid, c: c, key: key, members: m, open: open, label: label,
-                      w: Math.max(NW, Math.round(label.length * 7.4 + 44), open ? Math.round(Math.max.apply(null, m.map(function (x) { return x.length; })) * 7.6 + 40) : 0), h: open ? 30 + m.length * ROWH + 6 : NH };
+                      short: label.length > 25 ? label.slice(0, 24) + "\u2026" : label,
+                      w: Math.max(NW, open ? Math.round(Math.max.apply(null, m.map(function (x) { return x.length; })) * 7.6 + 40) : 0), h: open ? 30 + m.length * ROWH + 6 : NH };
             groups[gid] = g; m.forEach(function (x) { byItem[x] = gid; }); out_.push(g);
           });
         } else list.forEach(function (id) { out_.push({ kind: "node", id: id }); });
@@ -393,7 +394,9 @@
     // Text is never drawn smaller than it is written (scale >= 1): a graph that does not fit is panned and zoomed, not shrunk.
     var PILL_H = 22;
     function pillText(e) { return chipText(e); }
-    function pillWidth(text) { return Math.round(text.length * 6.7 + 18); }
+    var PILL_CH = 14; // a pill shows at most this many characters; the full list is its tooltip
+    function shortLabel(t) { return t.length > PILL_CH ? t.slice(0, PILL_CH - 1) + "\u2026" : t; }
+    function pillWidth(text) { return Math.round(shortLabel(text).length * 6.7 + 18); }
     function pathOf(pts, r) {
       var d = "M" + pts[0].x + " " + pts[0].y;
       for (var i = 1; i < pts.length - 1; i++) {
@@ -417,7 +420,7 @@
     }
     function dagreLayout(all, links, dir) {
       var g = new dagre.graphlib.Graph({ multigraph: false });
-      g.setGraph({ rankdir: dir, nodesep: dir === "LR" ? 22 : 40, ranksep: dir === "LR" ? 70 : 54, edgesep: 14, marginx: PAD, marginy: PAD, acyclicer: "greedy" });
+      g.setGraph({ rankdir: dir, nodesep: dir === "LR" ? 22 : 40, ranksep: dir === "LR" ? 14 : 54, edgesep: 14, marginx: 8, marginy: 12, acyclicer: "greedy" });
       g.setDefaultEdgeLabel(function () { return {}; });
       all.forEach(function (it) { g.setNode(it.id, { width: it.w, height: it.h }); });
       links.forEach(function (l) {
@@ -498,7 +501,7 @@
           var c = sv("g", { transform: "translate(" + (ed.x - w / 2).toFixed(1) + " " + (ed.y - PILL_H / 2).toFixed(1) + ")", "data-from": l.ia, "data-to": l.ib,
             "data-artifacts": e.artifacts.map(function (a) { return a.artifact || a.option; }).join(",") }, "cf-chip is-on" + (allOptional(e) ? " is-opt" : ""));
           c.appendChild(sv("rect", { width: w, height: PILL_H, rx: PILL_H / 2 }));
-          var tx = sv("text", { x: w / 2, y: 15, "text-anchor": "middle" }); tx.textContent = l.label; c.appendChild(tx);
+          var tx = sv("text", { x: w / 2, y: 15, "text-anchor": "middle" }); tx.textContent = shortLabel(l.label); c.appendChild(tx);
           c.appendChild(sv("title", {})).textContent = fmt(S.linkAria, { a: artifactList(e), f: l.ia, t: l.ib }) + "\n" + artifactTip(e);
           gC.appendChild(c);
         }
@@ -508,7 +511,7 @@
           var G = sv("g", { transform: "translate(" + it.x + " " + it.y + ")", "data-group": it.id, role: "button", tabindex: "-1", "aria-expanded": String(it.open),
             "aria-label": it.label }, "cf-group" + (it.open ? " is-open" : ""));
           G.appendChild(sv("rect", { width: it.w, height: it.h, rx: 8 }, "cf-gbox"));
-          var tt = sv("text", { x: 14, y: 20 }, "cf-lab"); tt.textContent = (it.open ? "▾ " : "▸ ") + it.label; G.appendChild(tt);
+          var tt = sv("text", { x: 14, y: 20 }, "cf-lab"); tt.textContent = (it.open ? "▾ " : "▸ ") + it.short; G.appendChild(tt); G.appendChild(sv("title", {})).textContent = it.label;
           if (!it.open) { var t2g = sv("text", { x: 14, y: 36 }, "cf-sub"); t2g.textContent = S.groupHint; G.appendChild(t2g); }
           gN.appendChild(G);
           if (it.open) it.members.forEach(function (m) { drawNode(gN, m, pos[m], true); });
@@ -534,7 +537,7 @@
       }
       scroll.textContent = "";
       scroll.appendChild(svg);
-      scroll.style.height = Math.max(120, Math.min(Math.round(H * z) + 4, state.view === "goal" ? 2400 : 640)) + "px";
+      scroll.style.height = Math.max(120, Math.min(Math.round(H * z) + 4, (state.view === "goal" || (state.view === "focus" && state.before + state.after <= 2)) ? 2400 : 640)) + "px";
       var before = 0, after = 0;
       Object.keys(L.col).forEach(function (i) { if (L.col[i] < 0) before++; else if (L.col[i] > 0) after++; });
       note.textContent = state.view === "goal" ? fmt(S.planCount, { n: goalPlan.steps.length, g: state.goal.id }) : state.view === "focus"
@@ -544,7 +547,12 @@
       var sp = ipos[state.sel] || pos[state.sel];
       scroll.scrollLeft = 0; scroll.scrollTop = 0;
       if (sp && state.view !== "goal") {
-        scroll.scrollLeft = Math.max(0, (sp.x + sp.w / 2) * z - scroll.clientWidth / 2);
+        // open at the selection with its whole column of predecessors on the left; the selection itself always stays visible
+        var left = sp.x;
+        links.forEach(function (l) { if (l.ib === selItem && ipos[l.ia]) left = Math.min(left, ipos[l.ia].x); });
+        var sl = Math.max(0, (left - 12) * z);
+        if ((sp.x + sp.w) * z - sl > scroll.clientWidth) sl = Math.max(0, (sp.x + sp.w) * z - scroll.clientWidth + 12);
+        scroll.scrollLeft = sl;
         scroll.scrollTop = Math.max(0, (sp.y + sp.h / 2) * z - scroll.clientHeight / 2);
       }
       if (refocus) { var f = svg.querySelector("g.cf-node.is-sel"); if (f) f.focus({ preventScroll: true }); }
@@ -574,10 +582,9 @@
       var ul = el("ul", "cf-list");
       ids.forEach(function (o) {
         var e = edgeKey === "in" ? edgeOf[o + ">" + id] : edgeOf[id + ">" + o];
-        var li = el("li"); li.appendChild(nodeButton(o, artifactList(e)));
-        var ds = e.artifacts.filter(function (a) { return a.artifact && descOf(a.artifact); }).map(function (a) { return a.artifact + ": " + descOf(a.artifact); });
-        if (ds.length) li.appendChild(el("span", "cf-ad", ds.join(" \u00b7 ")));
-        ul.appendChild(li);
+        var li = el("li"), nb = nodeButton(o, artifactList(e));
+        var jx = nb.querySelector(".cf-jx"); if (jx) jx.title = artifactTip(e); // artifact descriptions: tooltip here, tables above
+        li.appendChild(nb); ul.appendChild(li);
       });
       s.appendChild(ul); return s;
     }
