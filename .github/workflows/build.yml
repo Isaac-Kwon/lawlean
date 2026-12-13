@@ -60,7 +60,7 @@ jobs:
       - name: lawlean-ml tests (own package; the core install does not pull it)
         run: |
           python -m pip install -e ml
-          cd ml && python -m pytest -q
+          cd ml && python -m pytest -q   # ml/pyproject.toml holds its own pytest config
       - name: Build the package
         run: python -m build --outdir dist
       - name: The core wheel does not contain or require lawlean-ml
