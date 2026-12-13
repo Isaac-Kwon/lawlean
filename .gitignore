@@ -1,6 +1,6 @@
 __pycache__/
 out/
-data/
+/data/
 lean/.lake/
 site/
 .venv/

@@ -1,0 +1,30 @@
+{
+  "name": "@lawlean/data",
+  "version": "0.2.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Data access shared by the web viewer and the desktop app: DataSource contract, StaticSource, DaemonSource and the pure data-to-view logic",
+  "exports": {
+    "./data-stamp": {
+      "types": "./data-stamp.d.mts",
+      "default": "./data-stamp.mjs"
+    },
+    "./test/*": "./test/*",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "fixtures": "node scripts/make-fixtures.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.2",
+    "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "@duckdb/duckdb-wasm": "1.32.0"
+  }
+}
