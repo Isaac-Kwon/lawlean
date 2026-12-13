@@ -13,8 +13,9 @@
   "judge_inputs": {"type": "array", "items": {"type": "object", "required": ["file", "sha256"]}},
   "holds": {"type": "array", "minItems": 1},
   "labels": {"type": "object", "required": ["findings", "statute_text", "precision"]},
-  "families": {"type": "object", "additionalProperties": {"type": "object", "required": ["stage", "run_id", "kind", "label", "precision"],
-               "properties": {"precision": {"type": "object", "required": ["lane", "independent", "note"]}}}},
+  "families": {"type": "object", "additionalProperties": {"type": "object", "required": ["stage", "run_id", "kind", "label", "precision", "precision_label"],
+               "properties": {"precision": {"type": "object", "required": ["lane", "independent", "note"]},
+                              "precision_label": {"type": "object", "required": ["lane", "independent", "text"]}}}},
   "files": {"type": "array", "items": {"type": "object", "required": ["path", "bytes", "gz_bytes", "sha256", "family"],
             "properties": {"sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}}}
  }

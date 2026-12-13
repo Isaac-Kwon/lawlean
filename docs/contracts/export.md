@@ -318,12 +318,16 @@ removed, readers take text from the pinned corpus by uid.
 analyses/manifest.json                      lawlean.analyses/v1 (schemas/analyses.v1.json), indent-1 canonical JSON
 analyses/map/lawmap.light.json              first paint: domains, groups, nodes, edges [src,dst,kind,n] without samples
 analyses/map/lawmap.samples.json            lazy: {"samples": {"src|dst|kind": [[unit, …], …]}}
+analyses/map/delegation_levels.by_domain.tsv  delegations of a domain by target level (below)
+analyses/map/delegation_levels.by_law.tsv     the same per law (law_uid)
+analyses/map/lawmap.lineage.json            lazy: {"lineage": {node uid: {domain, parent, source}}}, read when a node is opened
 analyses/pa/<family>/<table>.tsv            PA tables, law_metrics.* included; counts.json (with precision), stats.json
 analyses/re/bundles/<nnn>.jsonl             shards of consecutive laws; per law a header line {"kind":"law","law","effective"}, then one line per article
 analyses/re/impact/<nnn>.jsonl              amendment impact per article (compact keys, below)
 analyses/re/impact_units/<nnn>.jsonl        … per unit
 analyses/re/obligations/<nnn>.jsonl         one line per law
 analyses/re/<kind>/index.tsv                law_uid, file: which shard(s) hold a law (a law over the file limit has several rows)
+analyses/re/titles.tsv                      id, title: one lookup for every id the re/ files name (laws L…, administrative rules R…, ordinances O…)
 
 ```
 
@@ -358,7 +362,7 @@ empty list or object or "" is absent: a reader treats absence as empty. Dropped 
 Impact files keep depth-1 entries only (deeper levels follow from them; `c` holds the counts per depth). Impact keys:
 `u` uid, `a` entries `[article, kind, via, src_units, target_units]`, `c` counts per depth, `d` deleted, `l` later text,
 `t` entries truncated, `lw` lower rules `[kind, level, unit, instrument, dst, via, what, link, target_kind, uncertain,
-issuer]`, `b` bodies; unit files: `u`, `e` entries `[src, kind, via]`, `t`. In `pa/` files a column equal to another
+issuer]`; unit files: `u`, `e` entries `[src, kind, via]`, `t`. In `pa/` files a column equal to another
 (`article` = `uid`) and columns derivable by joining `law_uid` with `law_metrics.*` (law, law_kind, ministry of the
 delegation table) are not repeated.
 
@@ -373,3 +377,51 @@ the law (absent = false); otherwise each article carries them. Impact lower rule
 label of a delegation is in the bundle of the same article. `pa/abbrev/items.tsv` has a `label` column: the
 `before_definition_article` rows are `informational` (citing an article by its number before the definition is normal
 drafting, not a defect; a view must say so), the others `review_candidate`.
+
+**Titles (`re/titles.tsv`).** The `re/` files carry no titles (title, law_title, dst_title, label are dropped from every
+row). `re/titles.tsv` (`id`, `title`, sorted by id, TSV rules of §6) maps every law, administrative rule and ordinance id
+that a bundle names to its title once; a viewer joins it on load. A title is a law title, never an article heading. An id
+without a row has no title in the source run; the viewer shows the id. Article labels are derived: `제<n>조` with `의<m>`
+for a uid `….A<n>_<m>`.
+
+**Lower-article ids in bundles.** A `delegation.lower_articles` entry names the lower law (`law`) and the units (`units`)
+of it that carry the rule. The article of a unit is the unit uid cut after its `A<n>` or `A<n>_<m>` segment
+(`L004656.A7.P1.I2` is in article `L004656.A7`); a reader takes the set of those prefixes. Ids are not repeated in
+the file because they follow from `units`.
+
+**Bodies (`b`) of impact rows.** Impact rows have no `b` key (it was always empty). Bodies named by 설치/둔다 patterns are the
+`pa/bodies/` registry (`bodies.tsv`, `law_metrics.bodies.tsv`), joined on `law_uid`.
+
+**Law key of the law_metrics tables.** Every `pa/<family>/law_metrics.<family>.tsv` has the law uid in its first
+column named `law_uid` (the other columns follow the run). Other PA tables keep their own key names (`uid` may be an
+article or a unit uid there).
+
+**Law map files.** `lawmap.light.json` (first paint) holds the nodes without their `lineage`; its `node_lineage_file` names
+`lawmap.lineage.json`, which maps a node uid to the lineage object that was in the node.
+
+**Compression.** In the git tree of the data repository every file under `analyses/` is plain text (names as listed
+above, `manifest.json` included). The published Pages site stores every one of them gzip-compressed as `<path>.gz` only
+(level 9, `manifest.json.gz` included; `gz_bytes` of the manifest is that size); there is no plain copy beside it. A
+client therefore requests `<path>.gz` first and `<path>` when that is absent (a checkout, a local server on the tree).
+**Node level.** Every node of `lawmap.light.json` has `level`, one of the ids in the file's `levels` list (`law` 법률 and
+older instruments such as 헌법, 군정법령; `presidential_decree` 대통령령; `pm_decree` 총리령 and 각령; `ministry_decree`
+…부령; `rule` …규칙 of the courts, assemblies and commissions). `kind` stays the corpus string. `admrule` and `ordinance`
+are in the list for the delegation tables; they are not map nodes.
+
+**Delegations by target level.** `map/delegation_levels.by_domain.tsv` (`domain`) and `.by_law.tsv` (`law_uid`, laws with
+at least one delegation) count the delegation rows of the impact `lower` lists (§9 impact files) of the law(s) by the level
+of the target: `law`, `decree` (대통령령, 총리령, 각령), `ministry_decree` (부령, 공동부령), `institution_rule` (court,
+assembly and commission 규칙), `admrule` (행정규칙: 고시, 훈령, 예규 …), `ordinance` (조례, 교육규칙), `unresolved`, and
+`total`. A target with an id is classified by it (a law id by the `level` of its node, `R` ids as `admrule`, `O` ids as
+`ordinance`); a row without a resolved target is classified by its instrument word, or counted as `unresolved`. The domain
+is the domain of the delegating law's node.
+
+**Bodies and titles.** `pa/bodies/bodies.tsv` has no sentence excerpt (statute text is not exported); `creator_uid` is the
+unit that creates the body and `src_uid` of `body_edges.tsv` the unit that names it, so a reader takes the sentence from the
+pinned corpus. Law ids of both tables (`creator_law_uid`, `src_law`) are resolved by `re/titles.tsv`, which holds every law
+node of the map as well as the ids named by the bundles.
+
+**Precision text.** Each family in `manifest.json` has `precision_label` = `{lane, independent, text}`, ready to show: the
+self-judged and the independent result in one line each (counts, date, round, the judged file) and both joined in `text`
+(the family `note` when there is neither). When the independent sample was judged on a held output (the penalty outliers),
+the text says that it does not describe the published tables. The structured numbers stay in `precision`.

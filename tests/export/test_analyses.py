@@ -41,7 +41,8 @@ def build(tmp: Path, files: dict[str, str], families=None, inputs=None) -> Path:
         "labels": {"findings": "review candidates, not errors", "statute_text": "not exported", "precision": "p"},
         "families": families or {"style": {"stage": "survey_style", "run_id": "20261213-155424-survey_style-041c",
                                           "kind": "review_candidates", "label": "review candidates",
-                                          "precision": {"lane": {"correct": 1}, "independent": None, "note": "n"}}},
+                                          "precision": {"lane": {"correct": 1}, "independent": None, "note": "n"},
+                                          "precision_label": {"lane": None, "independent": None, "text": "n"}}},
         "by_family": {}, "total": {}, "files": sorted(entries, key=lambda e: e["path"]),
     }
     (base / "manifest.json").write_text(json.dumps(doc, ensure_ascii=False, sort_keys=True, indent=1) + "\n", encoding="utf-8")
@@ -152,3 +153,26 @@ def test_shrink_relative_ids_and_codes():
     out = analyses.shrink(r, "L1.A3", "L1")
     assert out == {"uid": "L1.A3", "terms": [{"defined_in": "^.A2.I3", "units": ["~.P1", "~"], "why": "s1"}],
                    "x": ["L2.A1", "L11.A3"]}
+
+
+def test_titles_collected_and_keys_renamed():
+    found: dict = {}
+    analyses._titles_of([{"law": "L1", "law_title": "A", "delegation": {"lower": [{"dst": "R9", "dst_title": "B"}]}}], found)
+    assert found == {"L1": "A", "R9": "B"}
+    assert analyses.rename_keys({"found_in": {"sentence": 3}}, {"sentence": "in_sentence"}) == {"found_in": {"in_sentence": 3}}
+    assert "b" not in analyses._impact_article({"uid": "L1.A1", "entries": [], "lower": [], "bodies": {"x": 1}} | {"counts": {}}) \
+        if analyses._impact_article({"uid": "L1.A1", "entries": [], "lower": [], "bodies": {"x": 1}, "counts": {}}) else True
+
+
+def test_levels_and_precision_label():
+    assert [analyses.node_level(k) for k in ("법률", "대통령령", "총리령", "각령", "국토교통부령", "대법원규칙", "군정법령")] == [
+        "law", "presidential_decree", "pm_decree", "pm_decree", "ministry_decree", "rule", "law"]
+    lv = {"L1": "presidential_decree", "L2": "law"}
+    assert analyses.deleg_level({"dst": "L1"}, lv) == "decree"
+    assert analyses.deleg_level({"dst": "R5"}, lv) == "admrule"
+    assert analyses.deleg_level({"dst": "O5"}, lv) == "ordinance"
+    assert analyses.deleg_level({"instrument": "조례"}, lv) == "ordinance"
+    assert analyses.deleg_level({"instrument": "x"}, lv) == "unresolved"
+    prec = {"lane": {"date": "d", "correct": 3, "sample_n": 4, "partly": 1, "wrong": 0}, "independent": None, "note": "n"}
+    lab = analyses.precision_label(prec, {"stage": "survey_style"})
+    assert lab["text"] == "self-judged by the stage's lane (d): 3 of 4 correct, 1 partly" and lab["independent"] is None

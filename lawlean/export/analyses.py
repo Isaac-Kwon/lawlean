@@ -227,7 +227,41 @@ def source_ref(run: Path, files: dict[str, str]) -> dict:
             "manifest_sha256": sha256_file(run / "manifest.json"), "files": dict(sorted(files.items()))}
 
 
-# ---- law map ------------------------------------------------------------------------------------------------------
+# ---- law map ----------------------------------------------------------------------------------------------------
+
+LEVELS = [{"id": "law", "ko": "법률"}, {"id": "presidential_decree", "ko": "대통령령"},
+          {"id": "pm_decree", "ko": "총리령·각령"}, {"id": "ministry_decree", "ko": "부령"},
+          {"id": "rule", "ko": "규칙"}, {"id": "admrule", "ko": "행정규칙"}, {"id": "ordinance", "ko": "조례"}]
+
+
+def node_level(kind: str) -> str:
+    """The level of a map node from the kind string of the corpus (the viewer reads `level`, not `kind`)."""
+    if kind == "대통령령":
+        return "presidential_decree"
+    if kind in ("총리령", "각령"):
+        return "pm_decree"
+    if kind.endswith("부령") or kind == "경제기획원령":
+        return "ministry_decree"
+    if kind.endswith("규칙"):
+        return "rule"
+    return "law"
+
+
+def instrument_level(text: str) -> str | None:
+    """Level of a delegation target named only by its instrument word (no resolved id)."""
+    if text in ("조례", "교육규칙"):
+        return "ordinance"
+    if text in ("고시", "훈령", "예규", "지침", "정관", "공고", "규정"):
+        return "admrule"
+    if text in ("대통령령", "총리령", "각령"):
+        return "decree"
+    if text.endswith("부령"):
+        return "ministry_decree"
+    if text.endswith("규칙"):
+        return "institution_rule"
+    return None
+
+
 
 def export_map(root: Path, out_root: Path, run_id: str | None, log: Log):
     run = out_root / "runs" / run_id if run_id else newest_run(out_root, "lawmap")
@@ -240,12 +274,74 @@ def export_map(root: Path, out_root: Path, run_id: str | None, log: Log):
     light["edge_columns"] = cols[:-1]
     light["edges"] = [e[:-1] for e in d["edges"]]
     light["samples_file"] = "lawmap.samples.json"
+    # the node lineage (how a node got its domain, parent and source file) is only read when a node is opened
+    lineage = {n["uid"]: n["lineage"] for n in light["nodes"] if n.get("lineage")}
+    light["nodes"] = [{k: v for k, v in n.items() if k != "lineage"} for n in light["nodes"]]
+    light["node_lineage_file"] = "lawmap.lineage.json"
+    for n in light["nodes"]:
+        n["level"] = node_level(n.get("kind") or "")
+    light["levels"] = LEVELS
     samples = {f"{e[0]}|{e[1]}|{e[2]}": e[-1] for e in d["edges"] if e[-1]}
     files = [put(root, "map/lawmap.light.json", compact(light), rows=len(light["edges"]), nodes=len(light["nodes"])),
              put(root, "map/lawmap.samples.json", compact({"key": "src|dst|kind", "samples": samples}),
-                 rows=len(samples))]
+                 rows=len(samples)),
+             put(root, "map/lawmap.lineage.json", compact({"key": "node uid", "lineage": lineage}), rows=len(lineage))]
     log(f"map: {len(light['nodes'])} nodes, {len(light['edges'])} edges, {len(samples)} edges with samples")
     return files, source_ref(run, {"lawmap.json": sha256_file(src)}), run
+
+
+DELEG_COLS = ["law", "decree", "ministry_decree", "institution_rule", "admrule", "ordinance", "unresolved"]
+_NODE_TO_DELEG = {"law": "law", "presidential_decree": "decree", "pm_decree": "decree",
+                  "ministry_decree": "ministry_decree", "rule": "institution_rule"}
+
+
+def deleg_level(low: dict, node_level_of: dict[str, str]) -> str:
+    dst = low.get("dst") or ""
+    if dst[:1] == "L" and dst in node_level_of:
+        return _NODE_TO_DELEG[node_level_of[dst]]
+    if dst[:1] == "R":
+        return "admrule"
+    if dst[:1] == "O":
+        return "ordinance"
+    return instrument_level(low.get("instrument") or low.get("target_kind") or "") or "unresolved"
+
+
+def export_delegation_levels(root: Path, impact_run: Path, nodes: list[dict], log: Log) -> list[dict]:
+    """Delegations of each law by the level of the target (the `lower` rows of the impact articles): one row per
+    domain and one per law. Counts rows of kind delegation, the same rows the impact files list."""
+    lvl = {n["uid"]: n["level"] for n in nodes}
+    dom = {n["uid"]: n.get("domain") or "" for n in nodes}
+    by_law: dict[str, dict[str, int]] = {}
+    with (impact_run / "impact_articles.jsonl").open("rb") as f:
+        for ln in f:
+            r = json.loads(ln)
+            law = r["uid"].split(".")[0]
+            for x in r.get("lower", []):
+                if x.get("kind") == "delegation":
+                    c = by_law.setdefault(law, {k: 0 for k in DELEG_COLS})
+                    c[deleg_level(x, lvl)] += 1
+    by_dom: dict[str, dict[str, int]] = {}
+    for law, c in by_law.items():
+        d = by_dom.setdefault(dom.get(law, ""), {k: 0 for k in DELEG_COLS})
+        for k, v in c.items():
+            d[k] += v
+
+    def table(key: str, rows: dict[str, dict[str, int]]) -> bytes:
+        out = ["\t".join([key] + DELEG_COLS + ["total"])]
+        for k in sorted(rows):
+            out.append("\t".join([k] + [str(rows[k][c]) for c in DELEG_COLS] + [str(sum(rows[k].values()))]))
+        return ("\n".join(out) + "\n").encode("utf-8")
+
+    files = [put(root, "map/delegation_levels.by_domain.tsv", table("domain", by_dom), family="map", rows=len(by_dom)),
+             put(root, "map/delegation_levels.by_law.tsv", table("law_uid", by_law), family="map", rows=len(by_law))]
+    log(f"map/delegation_levels: {len(by_law)} laws, {len(by_dom)} domains, "
+        f"{sum(sum(c.values()) for c in by_law.values())} delegations")
+    return files
+
+
+def map_nodes(root: Path) -> list[dict]:
+    p = root / "analyses" / "map" / "lawmap.light.json"
+    return json.loads(p.read_bytes())["nodes"] if p.is_file() else []
 
 
 # ---- PA ----------------------------------------------------------------------------------------------------------
@@ -265,6 +361,30 @@ def independent_block(name: str | None, family: str) -> dict | None:
             "round": 2 if name.startswith("r2/") else 1,
             "items": [{"uid": it["id"].split("|")[0], "verdict": it["verdict"], "reason": it["reason"]}
                       for it in j["items"]]}
+
+
+def _verdicts(b: dict) -> str:
+    parts = [f"{b['correct']} of {b['sample_n']} correct"]
+    if b.get("partly"):
+        parts.append(f"{b['partly']} partly")
+    if b.get("wrong"):
+        parts.append(f"{b['wrong']} wrong")
+    return ", ".join(parts)
+
+
+def precision_label(prec: dict, spec: dict) -> dict:
+    """Display text of a family's precision, so a viewer does not carry its own wording."""
+    lane, ind = prec.get("lane"), prec.get("independent")
+    out = {"lane": None, "independent": None}
+    if lane:
+        out["lane"] = f"self-judged by the stage's lane ({lane['date']}): {_verdicts(lane)}"
+    if ind:
+        out["independent"] = (f"independent seeded sample, round {ind['round']} ({ind['date']}): {_verdicts(ind)}; "
+                              f"judged on {ind['judged_file']}")
+        if is_held(spec["stage"].replace("survey_", ""), ind["judged_file"].split(" ")[0]):
+            out["independent"] += " (a held output: it does not describe the published tables)"
+    out["text"] = "; ".join(v for v in (out["lane"], out["independent"]) if v) or prec["note"]
+    return out
 
 
 def precision_block(family: str, spec: dict, counts: dict) -> dict:
@@ -333,6 +453,8 @@ def pa_family(root: Path, out_root: Path, family: str, spec: dict, override: str
         keep = [i for i, c in enumerate(header) if c not in drop]
         stem, _, ext = name.rpartition(".")
         out_header = [header[i] for i in keep]
+        if name.startswith("law_metrics.") and out_header[0] == "uid":   # one key name in every law_metrics table
+            out_header[0] = "law_uid"
         lines = ["\t".join(r[i] for i in keep) for r in rows]
         if name == "items.tsv" and spec.get("group_labels") and "kind" in header:   # label column of the groups
             k = header.index("kind")
@@ -427,11 +549,26 @@ def pack_shards(root: Path, kind: str, per_law: dict[str, list[str]], family: st
     return entries
 
 
+def _titles_of(obj, found: dict) -> None:
+    """Collects id -> title pairs of a bundle record before the titles are dropped from it."""
+    if isinstance(obj, dict):
+        for idk, tk in (("dst", "dst_title"), ("law", "law_title")):
+            if obj.get(tk) and isinstance(obj.get(idk), str):
+                found[obj[idk]] = obj[tk]
+        for v in obj.values():
+            _titles_of(v, found)
+    elif isinstance(obj, list):
+        for v in obj:
+            _titles_of(v, found)
+
+
 def _bundle_law(args):
     src, law = args
     raw = Path(src).read_bytes()
     sha = hashlib.sha256(raw).hexdigest()
     recs = [json.loads(ln) for ln in raw.decode("utf-8").split("\n") if ln]
+    titles: dict[str, str] = {}
+    _titles_of(recs, titles)
     # law-level parts of `effective` are the same on every article: stored once in the header line
     eff = [r.get("effective") or {} for r in recs]
     common = {}
@@ -459,7 +596,7 @@ def _bundle_law(args):
                 del e["cites"]
         lines.append(json_line(lean(shrink(r, r["uid"], law))))
         kept += 1
-    return law, sha, lines, len(recs), kept
+    return law, sha, lines, len(recs), kept, titles
 
 
 def _group_lines(src: Path, key: Callable[[dict], str], make: Callable[[dict], dict | None]):
@@ -485,10 +622,9 @@ def _impact_article(r: dict) -> dict | None:
            "c": r.get("counts"), "d": r.get("deleted"), "l": r.get("later_text"), "t": r.get("entries_truncated"),
            "lw": [_trim([x.get("kind"), x.get("level"), x.get("unit"), x.get("instrument"), x.get("dst"), x.get("via"),
                          x.get("link"), x.get("target_kind"), x.get("uncertain"), x.get("issuer")])
-                  for x in r.get("lower", [])],
-           "b": r.get("bodies")}
+                  for x in r.get("lower", [])]}
     out = lean(shrink(out, r["uid"], r["uid"].split(".")[0]))
-    return out if (out.get("a") or out.get("lw") or out.get("b")) else None
+    return out if (out.get("a") or out.get("lw")) else None
 
 
 def _impact_unit(r: dict) -> dict | None:
@@ -521,21 +657,28 @@ def _obligation_law(src):
     return d["law"], hashlib.sha256(raw).hexdigest(), json_line(d)
 
 
-def export_re(root: Path, out_root: Path, overrides: dict, workers: int, log: Log, progress):
+def export_re(root: Path, out_root: Path, overrides: dict, workers: int, log: Log, progress, nodes: list[dict] = ()):
     runs = {s: (out_root / "runs" / overrides[s] if s in overrides else newest_run(out_root, s))
             for s in ("reader_bundle", "reader_impact", "reader_obligations")}
     files, inputs = [], []
     bdir = runs["reader_bundle"] / "bundles"
     todo = [(str(p), p.stem) for p in sorted(bdir.glob("L*.jsonl"))]
-    shas, nrec, nkept, per_law = {}, 0, 0, {}
+    shas, nrec, nkept, per_law, titles = {}, 0, 0, {}, {}
     with cf.ProcessPoolExecutor(workers) as ex:
-        for i, (law, sha, lines, n, kept) in enumerate(ex.map(_bundle_law, todo, chunksize=8), 1):
+        for i, (law, sha, lines, n, kept, tt) in enumerate(ex.map(_bundle_law, todo, chunksize=8), 1):
             shas[law], per_law[law] = sha, lines
+            titles.update(tt)
             nrec += n
             nkept += kept
             progress("bundles", i, len(todo))
     files += pack_shards(root, "bundles", per_law, "re_bundles")
     per_law = {}
+    # one shared id -> title lookup for every id a re/ file names (laws, administrative rules, ordinances)
+    for n in nodes:
+        titles.setdefault(n["uid"], n["title"])
+    rows = "".join(f"{k}\t{v}\n" for k, v in sorted(titles.items()))
+    files.append(put(root, "re/titles.tsv", ("id\ttitle\n" + rows).encode("utf-8"), family="re_bundles", rows=len(titles)))
+    log(f"re/titles.tsv: {len(titles)} ids")
     digest = hashlib.sha256("".join(f"{k} {v}\n" for k, v in sorted(shas.items())).encode()).hexdigest()
     inputs.append(source_ref(runs["reader_bundle"], {"bundles/": digest}))
     log(f"re/bundles: {len(todo)} laws, {nrec} articles, {nkept} with content kept")
@@ -598,14 +741,17 @@ def export_analyses(dest: Path, out_root: Path, only: set[str], overrides: dict[
             pins.add(corpus_pin(run))
             families[family] = {"stage": spec["stage"], "run_id": run.name, "kind": spec["kind"], "label": spec["label"],
                                 "group_labels": spec.get("group_labels", {}),
-                                "precision": prec, "files": sorted(c for c in cols), "columns": cols}
+                                "precision": prec, "precision_label": precision_label(prec, spec), "files": sorted(c for c in cols), "columns": cols}
             if spec["judge"]:
                 rnd, _, nm = spec["judge"].partition("/")
                 jp = JUDGE_DIRS[rnd] / f"{nm}.json"
                 judge_inputs[f"{rnd}/{jp.name}"] = sha256_file(jp)
     if "re" in only:
-        f, ri, runs = export_re(root, out_root, overrides, workers or (os.cpu_count() or 2), log, progress)
+        nodes = map_nodes(root) if "map" in only else []
+        f, ri, runs = export_re(root, out_root, overrides, workers or (os.cpu_count() or 2), log, progress, nodes)
         files += f
+        if nodes:
+            files += export_delegation_levels(root, runs["reader_impact"], nodes, log)
         inputs += ri
         pins |= {corpus_pin(r) for r in runs.values()}
     if len(pins) > 1:
