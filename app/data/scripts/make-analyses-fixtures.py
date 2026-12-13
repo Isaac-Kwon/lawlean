@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
+import subprocess
 import sys
 import tempfile
 from collections import deque
@@ -96,11 +97,24 @@ def make_inputs(out_root: Path) -> dict[str, Path]:
     return {"graph": graph, "checks": checks}
 
 
+def code_state(src: Path) -> tuple[str, bool]:
+    """The commit of the lawlean source the stage and the exporter ran from, and whether tracked files differ from it.
+    The fixtures' own directory is left out, so regenerating them does not make the source look dirty."""
+    def git(*args: str) -> str:
+        return subprocess.run(["git", "-C", str(src), *args], capture_output=True, text=True, check=True).stdout.strip()
+    try:
+        return git("rev-parse", "HEAD"), bool(git("status", "--porcelain", "--untracked-files=no", "--", ".", ":(exclude)app/data/fixtures"))
+    except (OSError, subprocess.CalledProcessError):
+        raise SystemExit(f"error: {src} is not a git checkout, so the code commit of the fixtures cannot be recorded")
+
+
 def lawmap_run(out_root: Path, runs: dict[str, Path], src: Path) -> None:
     from lawlean.lawmap import domains as dm, stage
     cfg = {"graph": runs["graph"], "checks": runs["checks"], "lawgo_cache": None, "today": TODAY, "table": dm.load_table()}
-    ctx = {"corpus_commit": PIN, "code_commit": "fixture", "input_runs": {"graph": runs["graph"].name}}
+    commit, dirty = code_state(src)
+    ctx = {"corpus_commit": PIN, "code_commit": commit, "input_runs": {"graph": runs["graph"].name}}
     res = stage.run(cfg, ctx, lambda s: None)
+    res["doc"]["run"]["code_dirty"] = dirty
     d = run_dir(out_root, "lawmap", 3)
     (d / "lawmap.json").write_text(json.dumps(res["doc"], ensure_ascii=False), encoding="utf-8")
     return res["doc"]
@@ -300,7 +314,7 @@ def main() -> int:
     tmp = Path(tempfile.mkdtemp(prefix="lawlean-fixtures-"))
     try:
         runs = make_inputs(tmp)
-        doc = lawmap_run(tmp, runs, a.src)
+        doc = lawmap_run(tmp, runs, src)
         network_run(tmp, doc)
         bodies_run(tmp)
         survey_runs(tmp, doc)
