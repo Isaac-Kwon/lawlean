@@ -57,7 +57,12 @@ GENERATED_NOTE = "generated file (marker in the first lines)"
 
 def tracked() -> list[str]:
     r = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z"], capture_output=True, check=True)
-    return sorted(n.decode("utf-8") for n in r.stdout.split(b"\0") if n)
+    return unique_paths(n.decode("utf-8") for n in r.stdout.split(b"\0") if n)
+
+
+def unique_paths(names) -> list[str]:
+    """Sorted, without repeats: during a merge conflict git lists a file once per index stage."""
+    return sorted(set(names))
 
 
 def excluded_reason(rel: str, data: bytes) -> str | None:
