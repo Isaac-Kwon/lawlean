@@ -158,14 +158,34 @@ jobs:
       - name: Pinned lawlean-desktop ref
         id: pin
         run: echo "ref=$(tr -d '[:space:]' < lawlean/.github/lawlean-desktop.ref)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: desk
+        continue-on-error: true
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: Isaac-Kwon/lawlean-desktop
+          repository: ${{ github.repository_owner }}/lawlean-desktop
           ref: ${{ steps.pin.outputs.ref }}
           path: lawlean-desktop
           token: ${{ secrets.DESKTOP_CHECKOUT_TOKEN || github.token }}
           persist-credentials: false
+      # Push and pull request: skip the desktop steps with a warning. A v* tag (release) must include the desktop build.
+      - name: Desktop checkout status
+        id: have
+        env:
+          OUTCOME: ${{ steps.desk.outcome }}
+          REF: ${{ steps.pin.outputs.ref }}
+          IS_RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') }}
+        run: |
+          if [ "$OUTCOME" = "success" ]; then
+            echo "have=true" >> "$GITHUB_OUTPUT"
+          elif [ "$IS_RELEASE" = "true" ]; then
+            echo "::error::release build: lawlean-desktop at the pinned ref $REF could not be checked out (see .github/lawlean-desktop.ref); push lawlean-desktop first, or set DESKTOP_CHECKOUT_TOKEN while it is private"
+            exit 1
+          else
+            echo "have=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::lawlean-desktop at the pinned ref $REF could not be checked out; the desktop jobs are skipped (a release build would fail here)"
+          fi
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.have.outputs.have == 'true'
         with:
           node-version: 24
           cache: npm
@@ -173,16 +193,22 @@ jobs:
             lawlean/app/package-lock.json
             lawlean-desktop/package-lock.json
       - run: npm ci
+        if: steps.have.outputs.have == 'true'
         working-directory: lawlean/app
       - run: npm ci
+        if: steps.have.outputs.have == 'true'
         working-directory: lawlean-desktop
       - run: npm run check
+        if: steps.have.outputs.have == 'true'
         working-directory: lawlean-desktop
       - run: npm test
+        if: steps.have.outputs.have == 'true'
         working-directory: lawlean-desktop
       - run: npx playwright install --with-deps chromium
+        if: steps.have.outputs.have == 'true'
         working-directory: lawlean-desktop
       - run: npm run e2e
+        if: steps.have.outputs.have == 'true'
         working-directory: lawlean-desktop
 
   desktop:
@@ -209,14 +235,34 @@ jobs:
       - name: Pinned lawlean-desktop ref
         id: pin
         run: echo "ref=$(tr -d '[:space:]' < lawlean/.github/lawlean-desktop.ref)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: desk
+        continue-on-error: true
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: Isaac-Kwon/lawlean-desktop
+          repository: ${{ github.repository_owner }}/lawlean-desktop
           ref: ${{ steps.pin.outputs.ref }}
           path: lawlean-desktop
           token: ${{ secrets.DESKTOP_CHECKOUT_TOKEN || github.token }}
           persist-credentials: false
+      # Push and pull request: skip the desktop steps with a warning. A v* tag (release) must include the desktop build.
+      - name: Desktop checkout status
+        id: have
+        env:
+          OUTCOME: ${{ steps.desk.outcome }}
+          REF: ${{ steps.pin.outputs.ref }}
+          IS_RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') }}
+        run: |
+          if [ "$OUTCOME" = "success" ]; then
+            echo "have=true" >> "$GITHUB_OUTPUT"
+          elif [ "$IS_RELEASE" = "true" ]; then
+            echo "::error::release build: lawlean-desktop at the pinned ref $REF could not be checked out (see .github/lawlean-desktop.ref); push lawlean-desktop first, or set DESKTOP_CHECKOUT_TOKEN while it is private"
+            exit 1
+          else
+            echo "have=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::lawlean-desktop at the pinned ref $REF could not be checked out; the desktop jobs are skipped (a release build would fail here)"
+          fi
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.have.outputs.have == 'true'
         with:
           node-version: 24
           cache: npm
@@ -224,12 +270,16 @@ jobs:
             lawlean/app/package-lock.json
             lawlean-desktop/package-lock.json
       - run: npm ci
+        if: steps.have.outputs.have == 'true'
         working-directory: lawlean/app
       - run: npm ci
+        if: steps.have.outputs.have == 'true'
         working-directory: lawlean-desktop
       - run: npm run build:ui
+        if: steps.have.outputs.have == 'true'
         working-directory: lawlean-desktop
       - name: Package (unsigned)
+        if: steps.have.outputs.have == 'true'
         working-directory: lawlean-desktop
         run: |
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
@@ -238,11 +288,13 @@ jobs:
             npm run package
           fi
       - name: Smoke test the packaged app
+        if: steps.have.outputs.have == 'true'
         working-directory: lawlean-desktop
         env:
           LAWLEAN_GUI_BIN: ${{ github.workspace }}/${{ matrix.bin }}
         run: npm run smoke
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.have.outputs.have == 'true'
         with:
           name: desktop-${{ matrix.os }}
           path: |
@@ -317,21 +369,26 @@ jobs:
           name: web-viewer
           path: pages
       - name: Check that the token is configured
+        id: token
         env:
           TOKEN: ${{ secrets.VIEWER_DEPLOY_TOKEN }}
         run: |
           if [ -z "$TOKEN" ]; then
-            echo "::error::secret VIEWER_DEPLOY_TOKEN is not set; the web viewer was not deployed"
-            exit 1
+            echo "have=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::secret VIEWER_DEPLOY_TOKEN is not set; the web viewer was not deployed"
+          else
+            echo "have=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Publish to lawlean-viewer (gh-pages)
+        if: steps.token.outputs.have == 'true'
         env:
           GH_TOKEN: ${{ secrets.VIEWER_DEPLOY_TOKEN }}
           SOURCE_SHA: ${{ github.sha }}
+          OWNER: ${{ github.repository_owner }}
         run: |
           gh auth setup-git
-          git clone --depth 1 --branch gh-pages https://github.com/Isaac-Kwon/lawlean-viewer.git site \
-            || { git init -q site && git -C site checkout -q -b gh-pages && git -C site remote add origin https://github.com/Isaac-Kwon/lawlean-viewer.git; }
+          git clone --depth 1 --branch gh-pages https://github.com/${OWNER}/lawlean-viewer.git site \
+            || { git init -q site && git -C site checkout -q -b gh-pages && git -C site remote add origin https://github.com/${OWNER}/lawlean-viewer.git; }
           find site -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
           tar -C site -xzf pages/lawlean-viewer-pages.tar.gz
           touch site/.nojekyll

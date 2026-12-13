@@ -14,10 +14,9 @@ Method reference: `INSTRUCTIONS.md` (being split into `docs/`). Sym IR spec: `sy
 | `vocab/` | base vocabulary lists |
 | `app/` | npm workspace: `data/` (`@lawlean/data`, the data layer shared with the desktop app: DataSource contract, StaticSource, DaemonSource, query logic, mock daemon, export fixtures) and `web/` (`@lawlean/web`, the web viewer; deployed to the lawlean-viewer Pages by the build workflow). History of the former lawlean-viewer repository. Read `app/AGENTS.md` |
 | `ml/` | lawlean-ml (dedicated models, triage gate, evaluation): own package and install step (`pip install -e ml`), imports `lawlean` directly; found by `lawlean-cli ml` through `lawlean/platform/mlpath.py`. History of the former lawlean-ml repository. Read `ml/AGENTS.md` |
-| `gui/` | older copy of the Electron shell, superseded by the sibling repo `lawlean-desktop` (the desktop app; builds against `app/data` and `app/web` by relative path, `lawlean-gui` finds its build). To be removed |
-| `viewer/` | legacy Electron viewer + sqlite indexer (replaced by `app/` and `lawlean-desktop`) |
+| `viewer/review/` | standalone page for human review of the gold labels (the rest of the old viewer is replaced by `app/` and the sibling repo `lawlean-desktop`, the desktop app) |
 | `website/` | mkdocs site (to be reduced to framework docs; landing moves to lawlean-website) |
-| `tests/` | `test_refs.py`, `test_checks.py` |
+| `tests/` | per area (`cli/`, `platform/`, `gui/`, ...), plus `test_refs.py`, `test_checks.py`, `test_privacy_guard.py` (no machine names or personal data in any tracked file, also in the sibling lawlean-desktop) and `test_spdx.py` |
 | `.github/` | `workflows/build.yml` (one build: Python package and tests, CLI schema JSON, web viewer, desktop installers, docs), `workflows/release.yml` (tag to one GitHub Release), `lawlean-desktop.ref` (pinned lawlean-desktop commit the build checks out) |
 | `docs/contracts/` | (new) shared contracts: run manifest, dataset layout, export format, daemon API, viewer DataSource |
 

@@ -214,11 +214,10 @@ def p_lawgo_targets(cfg, **_):
     return _cache["lawgo_targets"]
 
 
-@provider("workspace_repos", "Sibling repositories of the workspace that take exported files: lawlean-data, "
-                             "lawlean-lean, lawlean-viewer.")
+@provider("workspace_repos", "Sibling repositories of the workspace that take exported files: lawlean-data "
+                             "and lawlean-lean.")
 def p_workspace_repos(cfg, **_):
-    return [item(n, "checkout present") for n in ("lawlean-data", "lawlean-lean", "lawlean-viewer", "lawlean-desktop",
-                                                  "lawlean-ml") if (cfg.workspace / n).is_dir()]
+    return [item(n, "checkout present") for n in ("lawlean-data", "lawlean-lean") if (cfg.workspace / n).is_dir()]
 
 
 @provider("lean_dirs", "Directories that hold a Lean project (lakefile): the lawlean repository and sibling repos.")
