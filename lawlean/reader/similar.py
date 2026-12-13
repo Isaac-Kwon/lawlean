@@ -289,13 +289,15 @@ def run(cfg: dict, path_of, params: dict, progress) -> dict:
     outputs = ["similar.json", "similar.md"]
     counts = {"queries": len(results), "units_answered": sum(len(r["units"]) for r in results), "forms": len(ix.forms),
               "clusters": len(ix.clusters), "index_from_cache": cached, "reproduces_pa6": reproduces, **dict(status)}
-    run_counts = dict(counts)
+    full = dict(counts)
     if judged:
         path_of("judgements.json").write_text(json.dumps(judged, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
         outputs.append("judgements.json")
         by: dict = defaultdict(lambda: defaultdict(int))
         for q in judged.get("queries", []):
             by[q.get("group", "query")][q["verdict"]] += 1
-        run_counts["precision"] = scommon.precision({g: dict(v) for g, v in by.items()}, judged)
+        full["precision"] = scommon.precision({g: dict(v) for g, v in by.items()}, judged)
+    path_of("counts.json").write_text(json.dumps(full, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    outputs.append("counts.json")
     progress({"phase": "done", "done": 1, "total": 1})
-    return {"counts": counts, "run_counts": run_counts, "outputs": outputs}
+    return {"counts": full, "run_counts": {"unit": "query", "total": len(results)}, "outputs": outputs}
