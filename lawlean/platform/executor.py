@@ -374,7 +374,8 @@ def _run_locked(cfg, store, stage, run, params, sources, echo) -> None:
         run.save()
         shutil.rmtree(run.dir / "progress", ignore_errors=True)
         env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8",
-               progress.ENV: str(run.dir / "progress")}
+               progress.ENV: str(run.dir / "progress"),
+               "LAWLEAN_TUI": "0"}       # a job never draws a full-screen dashboard: the client shows its progress
         env.pop(progress.PHASE_ENV, None)
         if stage.kind == "tool":
             (work / "tool").mkdir(exist_ok=True)

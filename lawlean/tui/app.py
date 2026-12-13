@@ -16,11 +16,15 @@ from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen, Screen
-from textual.widgets import (Button, DataTable, Footer, Header, Input, Label, ProgressBar, Static, TabbedContent,
+from rich.text import Text
+from textual.widgets import (Button, DataTable, Footer, Header, Label, ProgressBar, Static, TabbedContent,
                              TabPane)
 
+from lawlean.cli import groups, schema
 from lawlean.daemon import client as daemon_client
 from lawlean.platform import config
+from lawlean.tui.forms import CommandForm
+from lawlean.tui.jobscreen import job_lines, progress_lines
 
 REFRESH = 1.0
 LOG_TAIL = 8192
@@ -80,67 +84,6 @@ class Confirm(ModalScreen[bool]):
         self.dismiss(False)
 
 
-class Launch(ModalScreen[dict | None]):
-    """Ask for scope, parameters and an optional preset name."""
-    BINDINGS = [Binding("escape", "cancel", "Cancel")]
-
-    def __init__(self, stage: dict, params: dict):
-        super().__init__()
-        self.stage, self.initial = stage, params
-
-    def compose(self) -> ComposeResult:
-        known = ", ".join(self.stage["params"]["properties"]) or "none"
-        preset = " ".join(f"{k}={v if isinstance(v, str) else json.dumps(v, ensure_ascii=False, separators=(',', ':'))}"
-                          for k, v in self.initial.items())
-        with VerticalScroll(classes="dialog"):
-            yield Label(f"{self.stage['id']}: {self.stage['title']} ({self.stage['resource_class']})", markup=False)
-            yield Label("Laws (ids, space separated; empty = no restriction)")
-            yield Input(id="laws", placeholder="L011357")
-            yield Label(f"Parameters k=v (known: {known})", markup=False)
-            yield Input(value=preset, id="params")
-            yield Label("Save as preset (name, optional)")
-            yield Input(id="preset-name")
-            yield Static("", id="problem", markup=False)
-            with Horizontal():
-                yield Button("Cancel", id="cancel")
-                yield Button("Submit", id="submit", variant="primary")
-
-    @on(Button.Pressed)
-    def pressed(self, event: Button.Pressed) -> None:
-        if event.button.id == "cancel":
-            return self.dismiss(None)
-        try:
-            params = parse_params(self.query_one("#params", Input).value, self.stage["params"]["properties"])
-        except ValueError as e:
-            return self.query_one("#problem", Static).update(str(e))
-        self.dismiss({"stage": self.stage["id"], "params": params,
-                      "laws": self.query_one("#laws", Input).value.split(),
-                      "preset_name": self.query_one("#preset-name", Input).value.strip()})
-
-    def action_cancel(self) -> None:
-        self.dismiss(None)
-
-
-def progress_lines(job: dict) -> list[str]:
-    """Phase, counts, rate and ETA of a job that reports them (progress.py)."""
-    p = job.get("progress") or {}
-    if "phase" not in p:
-        return []
-    count = f"{p['done']:,}/{p['total']:,} ({p['done'] / p['total']:.1%})" if p.get("total") else f"{p['done']:,}"
-    checked = f"  accepted {p['ok']:,}  rejected {p['failed']:,}" if p.get("ok") or p.get("failed") else ""
-    eta = f"  ETA {dt.timedelta(seconds=p['eta_sec'])}" if p.get("eta_sec") is not None else ""
-    rate = f"  {p['rate']:,}/min{eta}" if job.get("status") == "running" else ""
-    lines = [f"{p['phase']}: {count} {p.get('unit') or ''}{checked}{rate}"]
-    c = p.get("controls")
-    if c:
-        held = "HELD (space continues)  " if c["paused"] else ""
-        latency = f"  latency {p['latency']:.2f} s" if p.get("latency") else ""
-        lines.append(f"{held}workers {c['workers']}  gap {c['gap']:g} s{latency}")
-    if p.get("note"):
-        lines.append(p["note"])
-    return lines
-
-
 class JobView(Screen):
     """One job: progress, workers, recent errors and the log, with its controls."""
     BINDINGS = [Binding("escape", "app.pop_screen", "Back"), Binding("c", "app.cancel_job", "Cancel job"),
@@ -183,46 +126,19 @@ class JobView(Screen):
             self.send(gap=GAPS[max(0, min(len(GAPS) - 1, near + step))])
 
     def compose(self) -> ComposeResult:
-        yield Header()
-        yield Static("", id="jv-summary", markup=False)
-        yield ProgressBar(id="jv-bar", show_eta=False)
-        yield DataTable(id="jv-groups", cursor_type="row")
-        yield DataTable(id="jv-workers", cursor_type="row")
-        yield Static("", id="jv-errors", markup=False)
-        yield Static("", id="jv-log", markup=False)
-        yield Footer()
+        yield Static("", id="jv-screen", markup=False)
 
     def on_mount(self) -> None:
-        self.query_one("#jv-groups", DataTable).add_columns("target", "done", "ok", "failed")
-        self.query_one("#jv-workers", DataTable).add_columns("worker", "working on", "state", "done", "ok",
-                                                             "failed", "latency")
         self.show()
 
     def show(self) -> None:
         job = self.app.jobs.get(self.job_id)
-        tables = self.query("#jv-workers")
-        if not job or not tables or not tables.first(DataTable).columns:          # not mounted yet
+        if not job or not self.is_mounted:
             return
-        p = job.get("progress") or {}
-        head = f"{job['job_id']}  {job['stage']}  {job['status']}  run {job['run_id']}"
-        error = [f"error: {job['error']}"] if job.get("error") else []
-        self.query_one("#jv-summary", Static).update("\n".join([head, *progress_lines(job), *error]))
-        self.query_one("#jv-bar", ProgressBar).update(total=p.get("total"), progress=p.get("done") or 0)
-        groups = self.query_one("#jv-groups", DataTable)
-        groups.display = bool(p.get("groups"))
-        self.app.fill(groups, {g["name"]: (g["name"], f"{g['done']:,}/{g['total']:,}", g["ok"], g["failed"])
-                               for g in p.get("groups") or []})
-        rows = {}
-        for w in p.get("workers") or []:
-            busy = bool(w["item"]) or "latency" in w and w["latency"] is not None
-            done = "" if not busy else f"{w['done']}/{w['total']}" if w.get("total") else w["done"]
-            latency = f"{w['latency']:.2f} s" if w.get("latency") is not None else ""
-            rows[w["name"]] = (w["name"], w["item"] or "idle", w.get("state", ""), done, w["ok"] if busy else "",
-                               w["failed"] if busy else "", latency)
-        self.app.fill(self.query_one("#jv-workers", DataTable), rows)
-        errors = p.get("errors") or []
-        self.query_one("#jv-errors", Static).update("\n".join(["recent errors:", *errors[-6:]]) if errors else "")
-        self.query_one("#jv-log", Static).update("\n".join(self.app.log_tail(job["run_id"])[-6:]))
+        size = self.size
+        lines = job_lines(job, self.app.log_tail(job["run_id"]), (max(40, size.width), max(10, size.height)),
+                          glyphs=self.app.glyphs)
+        self.query_one("#jv-screen", Static).update(Text.from_ansi("\n".join(lines)))
 
 
 class Lawlean(App):
@@ -234,9 +150,14 @@ class Lawlean(App):
     DataTable { height: 1fr; }
     #detail { height: 14; border-top: solid $primary; }
     #log { height: 1fr; }
-    #jv-summary, #jv-errors, #jv-log { height: auto; }
-    #jv-groups { height: auto; max-height: 10; }
-    #jv-errors, #jv-log { max-height: 8; border-top: solid $primary; }
+    #jv-screen { height: 1fr; }
+    #form { padding: 1 2; }
+    .form-title { text-style: bold; }
+    .opt-label { margin-top: 1; }
+    .opt-row { height: auto; }
+    .opt-row Input { width: 1fr; }
+    .pick { width: 10; }
+    #pick-list { height: 1fr; }
     """
     BINDINGS = [
         Binding("q", "quit", "Detach"),
@@ -249,12 +170,18 @@ class Lawlean(App):
         Binding("ctrl+k", "stop_daemon", "Stop daemon"),
     ]
 
-    def __init__(self, client, refresh: float = REFRESH):
+    glyphs = "unicode"
+
+    def __init__(self, client, refresh: float = REFRESH, cfg=None):
         super().__init__()
         self.client, self.refresh_every = client, refresh
+        self.cfg = cfg or config.load()
         self.jobs: dict[str, dict] = {}
         self.stage_list: dict[str, dict] = {}
         self.presets: dict[str, dict] = {}
+        self.commands = {c.id: c for c in schema.commands()}
+        self.by_target = {c.target: c for c in schema.commands() if c.kind != "native"}
+        self.chain: dict | None = None            # a pipeline running step by step: {name, steps, i, job, yes}
 
     def compose(self) -> ComposeResult:
         yield Header()
@@ -267,8 +194,8 @@ class Lawlean(App):
                     yield Static("", id="log", markup=False)
             with TabPane("Runs", id="runs-tab"):
                 yield DataTable(id="runs", cursor_type="row")
-            with TabPane("Stages", id="stages-tab"):
-                yield DataTable(id="stages", cursor_type="row")
+            with TabPane("Commands", id="commands-tab"):
+                yield DataTable(id="commands", cursor_type="row")
             with TabPane("Presets", id="presets-tab"):
                 yield DataTable(id="presets", cursor_type="row")
         yield Footer()
@@ -277,7 +204,7 @@ class Lawlean(App):
         self.sub_title = f"daemon on 127.0.0.1:{getattr(self.client, 'port', '?')}"
         for table_id, cols in (("jobs", ("job", "stage", "status", "progress", "run")),
                                ("runs", ("run", "status", "current", "model", "created")),
-                               ("stages", ("stage", "class", "title")),
+                               ("commands", ("command", "kind", "class", "summary")),
                                ("presets", ("preset", "stage", "params"))):
             self.query_one(f"#{table_id}", DataTable).add_columns(*cols)
         self.action_refresh()
@@ -323,6 +250,7 @@ class Lawlean(App):
         self.show_detail()
         if isinstance(self.screen, JobView):
             self.screen.show()
+        self.advance_chain()
 
     def show_detail(self) -> None:
         main = self.screen_stack[0]
@@ -330,7 +258,7 @@ class Lawlean(App):
         summary, bar, log = (main.query_one("#summary", Static), main.query_one("#bar", ProgressBar),
                              main.query_one("#log", Static))
         if not job:
-            summary.update("No jobs yet. Launch one from the Stages tab.")
+            summary.update("No jobs yet. Launch one from the Commands tab.")
             log.update("")
             return
         p = job.get("progress") or {}
@@ -361,8 +289,8 @@ class Lawlean(App):
         stages = self.call(self.client.get, "/v1/stages")
         if stages:
             self.stage_list = {s["id"]: s for s in stages["items"]}
-            self.fill(main.query_one("#stages", DataTable),
-                      {k: (k, s["resource_class"], s["title"]) for k, s in self.stage_list.items()})
+        self.fill(main.query_one("#commands", DataTable),
+                  {k: (k, c.kind, c.resource_class, c.summary) for k, c in self.commands.items()})
         self.refresh_runs()
         self.refresh_presets()
         self.refresh_jobs()
@@ -398,49 +326,84 @@ class Lawlean(App):
         elif event.pane.id == "presets-tab":
             self.refresh_presets()
 
-    @on(DataTable.RowSelected, "#stages")
-    def stage_selected(self, event: DataTable.RowSelected) -> None:
-        self.launch(self.stage_list[event.row_key.value], {})
+    @on(DataTable.RowSelected, "#commands")
+    def command_selected(self, event: DataTable.RowSelected) -> None:
+        self.launch(self.commands[event.row_key.value], {})
 
     @on(DataTable.RowSelected, "#presets")
     def preset_selected(self, event: DataTable.RowSelected) -> None:
         preset = self.presets[event.row_key.value]
-        stage = self.stage_list.get(preset["stage"])
-        if stage:
-            self.launch(stage, preset["params"])
+        cmd = self.by_target.get(preset["stage"])
+        if cmd:
+            self.launch(cmd, preset["params"])
 
-    def launch(self, stage: dict, params: dict) -> None:
-        self.push_screen(Launch(stage, params), self.launched)
+    def launch(self, cmd: schema.Command, initial: dict) -> None:
+        self.push_screen(CommandForm(self.cfg, cmd, initial), self.launched)
 
     def launched(self, req: dict | None) -> None:
+        """The form was submitted: save the preset, ask once when a model is called, queue the jobs."""
         if not req:
             return
-        if req["preset_name"]:
+        cmd, values = req["command"], req["values"]
+        if req["preset_name"] and cmd.kind != "native":
+            params = {k: v for k, v in values.items() if k in schema.stages.get(cmd.target).params}
             self.call(self.client.put, f"/v1/presets/{req['preset_name']}",
-                      {"name": req["preset_name"], "stage": req["stage"], "params": req["params"]})
+                      {"name": req["preset_name"], "stage": cmd.target, "params": params})
             self.refresh_presets()
-        stage = self.stage_list[req["stage"]]
-        if stage["resource_class"] != "llm":
-            return self.submit(req)
-        scope = ", ".join(req["laws"]) or "as configured (may be the whole plan)"
-        model = req["params"].get("model") or "the backend default"
-        self.push_screen(Confirm(f"{req['stage']} calls a model and can cost money.\nScope: {scope}\nModel: {model}\n"
-                                 "Submit?"), lambda yes: self.submit(req) if yes else None)
+        if cmd.resource_class != "llm" or values.get("yes"):
+            return self.submit(cmd, values)
+        scope = ", ".join(values.get("law") or []) or "as configured (may be the whole plan)"
+        model = values.get("model") or "the backend default"
+        self.push_screen(Confirm(f"{cmd.id} calls a model and can cost money.\nScope: {scope}\nModel: {model}\n"
+                                 "Submit?"), lambda yes: self.submit(cmd, {**values, "yes": True}) if yes else None)
 
-    def submit(self, req: dict) -> None:
-        body = {"stage": req["stage"], "params": req["params"]}
-        scopes = [req["laws"]]
-        if self.stage_list[req["stage"]]["resource_class"] == "llm":
-            scopes = [[law] for law in req["laws"]] or [[]]          # LLM stages: one job per law
-        queued = []
-        for laws in scopes:
-            job = self.call(self.client.post, "/v1/jobs", {**body, **({"scope": {"laws": laws}} if laws else {})})
-            if job:
-                queued.append(job["job_id"])
+    def submit(self, cmd: schema.Command, values: dict) -> None:
+        from lawlean.platform import executor
+        try:
+            if cmd.kind == "native":
+                from lawlean.cli import pipeline
+                steps = pipeline.steps_of(cmd.name)
+                if values.get("from_stage"):
+                    steps = steps[schema.PIPELINES[cmd.name][1].index(values["from_stage"]):]
+                self.chain = {"name": cmd.id, "steps": steps, "i": 0, "job": None, "yes": bool(values.get("yes"))}
+                return self.chain_next()
+            bodies = groups.job_bodies(self.cfg, cmd, values)
+        except (executor.StageError, ValueError, KeyError) as e:
+            return self.notify(str(e), severity="error", markup=False)
+        queued = [j["job_id"] for body in bodies if (j := self.call(self.client.post, "/v1/jobs", body))]
         if queued:
             self.notify(f"queued {', '.join(queued)}", markup=False)
             self.screen_stack[0].query_one("#tabs", TabbedContent).active = "jobs-tab"
             self.refresh_jobs()
+
+    def chain_next(self) -> None:
+        """Queue the next step of a running pipeline once the one before it has succeeded."""
+        c = self.chain
+        if not c:
+            return
+        if c["i"] >= len(c["steps"]):
+            self.notify(f"{c['name']} finished", markup=False)
+            self.chain = None
+            return
+        stage, params = c["steps"][c["i"]]
+        job = self.call(self.client.post, "/v1/jobs", {"stage": stage, "params": params})
+        if not job:
+            self.chain = None
+            return
+        c["job"], c["i"] = job["job_id"], c["i"] + 1
+        self.notify(f"{c['name']}: step {c['i']}/{len(c['steps'])} {stage} queued", markup=False)
+        self.screen_stack[0].query_one("#tabs", TabbedContent).active = "jobs-tab"
+
+    def advance_chain(self) -> None:
+        c = self.chain
+        job = c and self.jobs.get(c["job"] or "")
+        if not job:
+            return
+        if job["status"] == "succeeded":
+            self.chain_next()
+        elif job["status"] in ("failed", "cancelled", "interrupted"):
+            self.notify(f"{c['name']} stopped: {job['stage']} {job['status']}", severity="error", markup=False)
+            self.chain = None
 
     def current_job(self) -> str | None:
         """The job of the open job view, else the selected one."""

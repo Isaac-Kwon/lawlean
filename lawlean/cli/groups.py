@@ -106,6 +106,15 @@ def run_command(cfg, a) -> int:
     return cli.cmd_run(cfg, ns)
 
 
+def job_bodies(cfg, cmd: schema.Command, v: dict) -> list[dict]:
+    """Daemon job requests for a stage or tool command from typed option values (the TUI and the GUI use this)."""
+    from lawlean.cli.main import job_requests
+    stage = stages.get(cmd.target)
+    params = {k: val for k, val in v.items() if k in stage.params}
+    return job_requests(cfg, stage.id, params, v.get("input_run", []), [] if "law" in stage.params else v.get("law", []),
+                        v.get("article", []), v.get("base_run"), v.get("preset"), 0, False, bool(v.get("yes")))
+
+
 # ---------- schema, choices, inventory ----------
 
 def cmd_schema(cfg, a) -> int:

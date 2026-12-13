@@ -321,37 +321,46 @@ def cmd_jobs_act(cfg, a) -> int:
     return 0
 
 
-def cmd_jobs_submit(cfg, a) -> int:
-    stage = stages.get(a.stage)
-    a.law, a.article = expand_files(a.law), expand_files(a.article)
-    params = parse_sets(stage, a.set)
-    if stage.resource_class == "llm" and not a.yes:
+def job_requests(cfg, stage_id: str, params: dict, input_runs=(), laws=(), articles=(), base_run=None, preset=None,
+                 priority: int = 0, split_laws: bool = False, yes: bool = False) -> list[dict]:
+    """The bodies to POST to /v1/jobs for one command (the CLI, the TUI and the GUI all queue jobs this way).
+    Lists may be given as ``@file``. A model stage needs ``yes``."""
+    stage = stages.get(stage_id)
+    laws, articles = expand_files(list(laws)), expand_files(list(articles))
+    if stage.resource_class == "llm" and not yes:
         model = params.get("model") or "(backend default)"
-        raise executor.StageError(f"{stage.id} calls a model ({model}; scope {', '.join(a.law) or 'as configured'}) "
+        raise executor.StageError(f"{stage.id} calls a model ({model}; scope {', '.join(laws) or 'as configured'}) "
                                   "and can cost money; pass --yes to submit it")
-    if a.split_laws and (not a.law or a.article):
+    if split_laws and (not laws or articles):
         raise executor.StageError("--split-laws needs --law and no --article")
-    req = {"stage": stage.id, "params": params, "priority": a.priority}
-    if a.base_run:
-        req["base_run"] = a.base_run
-    if a.preset:
-        req["preset"] = a.preset
-    if a.input_run:
+    req = {"stage": stage.id, "params": params, "priority": priority}
+    if base_run:
+        req["base_run"] = base_run
+    if preset:
+        req["preset"] = preset
+    if input_runs:
         st = store(cfg)
         wanted = {i.artifact for i in stage.inputs}
         inputs: dict[str, list[str]] = {}
-        for r in map(st.get, a.input_run):
+        for r in map(st.get, input_runs):
             used = {o["artifact"] for o in r.m["outputs"]} & wanted
             if not used:
                 raise executor.StageError(f"{stage.id} takes nothing from {r.id}")
             for artifact in sorted(used):
                 inputs.setdefault(artifact, []).append(r.id)
         req["inputs"] = {k: v[0] if len(v) == 1 else v for k, v in inputs.items()}
-    a.law, a.article = expand_files(a.law), expand_files(a.article)
-    scope = {k: v for k, v in (("laws", a.law), ("articles", a.article)) if v}
+    scope = {k: v for k, v in (("laws", laws), ("articles", articles)) if v}
+    return [{**req, **({"scope": one} if one else {})}
+            for one in ([{"laws": [law]} for law in laws] if split_laws else [scope])]
+
+
+def cmd_jobs_submit(cfg, a) -> int:
+    stage = stages.get(a.stage)
+    bodies = job_requests(cfg, stage.id, parse_sets(stage, a.set), a.input_run, a.law, a.article, a.base_run, a.preset,
+                          a.priority, a.split_laws, a.yes)
     daemon = _daemon(cfg)
-    for one in ([{"laws": [law]} for law in a.law] if a.split_laws else [scope]):
-        job = daemon.post("/v1/jobs", {**req, **({"scope": one} if one else {})})
+    for body in bodies:
+        job = daemon.post("/v1/jobs", body)
         print(f"{job['job_id']} {job['run_id']}")
     return 0
 
