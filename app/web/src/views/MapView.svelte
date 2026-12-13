@@ -308,6 +308,11 @@
     const id = (target as HTMLElement | null)?.closest?.("[data-cell]")?.getAttribute("data-cell");
     return id && layout ? (layout.byId.get(id) ?? null) : null;
   };
+  /** How much of a box's label is shown at the current zoom (see labelMode); the review-candidate count counts to its length. */
+  function labelOf(c: MapCell): { mode: "full" | "short" | "none" } {
+    const text = c.label + (mapUi.emphasise && c.findings > 0 ? ` · ${c.findings}` : "");
+    return { mode: labelMode({ type: c.type, w: c.w, h: c.h, label: text }, kShown) };
+  }
   function describe(c: MapCell): string {
     if (c.type === "fold") {
       const f = binning && metricValues ? foldMetric(c.members ?? [], metricValues, binning) : null;
@@ -471,10 +476,8 @@
               class:pending={c.type === "law" && map?.byUid.get(c.uid!)?.pending}
               style:left="{c.x}px" style:top="{c.y}px" style:width="{c.w}px" style:height="{c.h}px"
             >
-              {@const text = c.label + (mapUi.emphasise && c.findings > 0 ? ` · ${c.findings}` : "")}
-              {@const mode = labelMode({ type: c.type, w: c.w, h: c.h, label: text }, kShown)}
-              {#if mode !== "none"}
-                <span class="lab">{mode === "short" ? c.label.replace(/^\+/, "") : c.label}{#if mode === "full" && mapUi.emphasise && c.findings > 0}<b> · {c.findings}</b>{/if}</span>
+              {#if labelOf(c).mode !== "none"}
+                <span class="lab">{labelOf(c).mode === "short" ? c.label.replace(/^\+/, "") : c.label}{#if labelOf(c).mode === "full" && mapUi.emphasise && c.findings > 0}<b> · {c.findings}</b>{/if}</span>
               {/if}
             </div>
           {/each}
