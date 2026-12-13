@@ -86,7 +86,6 @@ def test_noun_nearest_the_predicate_wins_after_the_period():
     assert proc("9개월 이내에 시ㆍ도지사에게 수출의 이행 여부를 신고하여야 한다.", "9개월 이내")[0] == "신고"
 
 
-def test_statutes_rows_name_an_example_article():
+def test_every_noun_row_names_a_corpus_example_article():
     for r in NOUNS:
-        if "statutes" in r["source"]:
-            assert "example:" in r["source"], r["noun"]
+        assert "example: L" in r["source"], r["noun"]
