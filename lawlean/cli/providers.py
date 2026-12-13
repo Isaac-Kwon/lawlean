@@ -73,17 +73,17 @@ def current_ids(cfg) -> dict[str, str]:
 
 # ---------- providers ----------
 
-@provider("runs", "Runs in out/runs and out/legacy. Arguments: artifact (the run must output it; several separated by commas mean any of them), stage, "
+@provider("runs", "Runs in out/runs and out/legacy. Arguments: stage (several separated by commas), artifact (the run must output it; several separated by commas mean any of them), stage, "
                   "status (default succeeded). The run that is current for its stage is marked.")
 def p_runs(cfg, artifact: str | None = None, stage: str | None = None, status: str | None = "succeeded", **_):
     cur = set(current_ids(cfg).values())
     out = []
     for r in reversed(catalog(cfg)):
-        if status and r.status != status:
+        if status and r.status not in (status, "ok" if status == "succeeded" else status):   # "ok": runs made by a script run alone
             continue
-        if stage and r.stage != stage:
+        if stage and r.stage not in stage.split(","):
             continue
-        if artifact and not any(o["artifact"] in artifact.split(",") for o in r.m["outputs"]):
+        if artifact and not any(o.get("artifact") in artifact.split(",") for o in r.m["outputs"]):
             continue
         out.append(item(r.id, f"{r.stage}  {r.m['created_at'][:16]}{'  (current)' if r.id in cur else ''}"))
     return out

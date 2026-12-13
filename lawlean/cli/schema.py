@@ -71,6 +71,7 @@ STAGE_COMMANDS = {
     "17_batch_fetch": ("llm", "batch-fetch"), "18_batch_stats": ("llm", "batch-stats"),
     "batch_map": ("llm", "batch-map"),
     "q6_coverage": ("quality", "coverage"), "17_check": ("quality", "check"),
+    "q7_rule_checks": ("quality", "rule-checks"),
     "index_build": ("export", "index"),
 }
 
@@ -89,6 +90,10 @@ BY_NAME = {
     "targets": ("lawgo_targets", {}), "preset": ("presets", {}), "data_repo": ("workspace_repos", {}),
     "to_repo": ("workspace_repos", {}), "lean_to": ("workspace_repos", {}),
     "predictions": ("runs", {"artifact": "sym_answers"}),
+}
+# options of a given command that the name alone does not decide: (command id, option) -> (provider, args)
+BY_COMMAND = {
+    ("quality.rule-checks", "sanctions"): ("runs", {"stage": "extract_rules,tool_analysis_extract_rules"}),
 }
 DIR_NAMES = {"out", "to", "dest", "out_root", "run_dir", "report", "summary", "tsv", "html", "broken_csv", "cache",
              "src", "plan_file", "reference", "questions", "lexicon", "glossary", "labels", "terms", "sanctions",
@@ -181,7 +186,7 @@ def decorate(cmd_id: str, o: Option, script_help: str = "", stage_id: str | None
     if o.choices:
         o.provider, o.provider_where = "enum", "A fixed list of values of this command."
         return o
-    spec = o.provider and (o.provider, o.provider_args) or BY_NAME.get(o.name)
+    spec = o.provider and (o.provider, o.provider_args) or BY_COMMAND.get((cmd_id, o.name)) or BY_NAME.get(o.name)
     if spec:
         o.provider, o.provider_args = spec[0], dict(spec[1])
         o.provider_where = providers.PROVIDERS[spec[0]].where
