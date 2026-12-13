@@ -26,6 +26,7 @@ Rule-based analyses over the corpus and the graph.
 | [`quantities`](#analysis-quantities) | Numbers in sym answers as typed values (N1.1) |
 | [`reader-bundle`](#analysis-reader-bundle) | Article reading bundles: 준용 targets, terms, delegation chain, 부칙, decisions (RE1) |
 | [`reader-impact`](#analysis-reader-impact) | Amendment impact index: what depends on each article, to what depth (RE3) |
+| [`reader-obligations`](#analysis-reader-obligations) | Per-actor obligation sheets: filings, deadlines, forms, sanctions (RE2) |
 | [`survey-abbrev`](#analysis-survey-abbrev) | Defined-term and abbreviation consistency review candidates (PA4) |
 | [`survey-complexity`](#analysis-survey-complexity) | Article complexity metrics and composite score by law, ministry and year (PA2) |
 | [`survey-delegation-scope`](#analysis-survey-delegation-scope) | Scope classes of the delegations: stated, partial, blanket, procedure (PA7) |
@@ -540,6 +541,31 @@ lawlean-cli analysis reader-impact --graph <GRAPH>
 | `--max-depth` | `integer` | `3` |  | free number | how many steps of dependents to follow |
 | `--cap` | `integer` | `300` |  | free number | largest number of entries listed per article |
 | `--check` (repeatable) | `string` |  |  | free text; accepts `@file` | article uid to check against an independent scan; repeat for several |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+
+### `analysis reader-obligations` { #analysis-reader-obligations }
+
+Per-actor obligation sheets: filings, deadlines, forms, sanctions (RE2)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+**Examples**
+
+```bash
+lawlean-cli analysis reader-obligations --graph <GRAPH> --extract-rules <EXTRACT_RULES>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--graph` | `path` |  | yes | from `runs` | graph run (units, laws, edges, parsed/) |
+| `--analyses` | `path` |  |  | free path | analyses run (stage 03): hub_laws.csv and the reference date |
+| `--today` | `string` |  |  | free date | reference date YYYY-MM-DD for in-force status (default: the analyses run's date) |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--extract-rules` | `path` |  | yes | free path | extract_rules run (sanctions.jsonl) |
+| `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | law uid to build; repeat for several (default: every law) |
+| `--export` | `string` | `md` |  | one of `md`, `docx`, `both`, `none` | sheet files to write next to the JSON |
+| `--actors` | `path` |  |  | free path | actor table (default vocab/actors.tsv) |
+| `--filings` | `path` |  |  | free path | filing-noun table (default vocab/filings.tsv) |
 | `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `analysis survey-abbrev` { #analysis-survey-abbrev }
