@@ -1,0 +1,372 @@
+{
+ "budgets": {
+  "family_gz_bytes": {
+   "map": 8000000,
+   "pa": 60000000,
+   "re_bundles": 150000000,
+   "re_impact": 150000000,
+   "re_obligations": 30000000
+  },
+  "family_raw_bytes": {
+   "map": 15000000,
+   "pa": 65000000,
+   "re_bundles": 90000000,
+   "re_impact": 70000000,
+   "re_obligations": 20000000
+  },
+  "gz_exceptions": {
+   "map/lawmap.light.json": 3000000,
+   "map/lawmap.samples.json": 3000000
+  },
+  "per_file_gz_bytes": 1500000,
+  "per_file_raw_bytes": 5000000,
+  "raw_exceptions": {
+   "map/lawmap.light.json": 8000000,
+   "map/lawmap.samples.json": 8000000
+  },
+  "total_gz_bytes": 400000000,
+  "total_raw_bytes": 250000000
+ },
+ "by_family": {
+  "map": {
+   "bytes": 15740,
+   "files": 2,
+   "gz_bytes": 2918
+  },
+  "network": {
+   "bytes": 2647,
+   "files": 7,
+   "gz_bytes": 1094
+  },
+  "re_bundles": {
+   "bytes": 992,
+   "files": 2,
+   "gz_bytes": 536
+  },
+  "re_impact": {
+   "bytes": 538,
+   "files": 3,
+   "gz_bytes": 407
+  },
+  "re_obligations": {
+   "bytes": 64,
+   "files": 2,
+   "gz_bytes": 104
+  }
+ },
+ "codes": {
+  "ids": "'~' = the record's own uid, '^' = its law uid",
+  "why": {
+   "a1": "no actor of the table in the unit or its parents",
+   "a2": "relative clause, not a table actor",
+   "a3": "inherited from the parent unit",
+   "d1": "term filled in from a delegation (delegation_fill)",
+   "m1": "no target article found by the rule",
+   "m2": "a range 제N조부터 제M조까지 gave only its end points",
+   "m3": "several 준용 clauses in one sentence; the rule may have kept only some targets",
+   "s1": "scope guessed by rule"
+  }
+ },
+ "corpus_pins": [
+  {
+   "commit": "430ea6e88c58155121b8e0ea48b900a0a425aac3",
+   "name": "legalize-kr"
+  }
+ ],
+ "exporter": {
+  "commit": "9921ddcfc5b5b567a40918d5dc449f439f2439b9",
+  "dirty": false
+ },
+ "families": {
+  "network": {
+   "columns": {
+    "communities.tsv": [
+     "community",
+     "size",
+     "domain",
+     "domain_laws",
+     "in_force",
+     "not_yet",
+     "top_laws"
+    ],
+    "community_mismatch.tsv": [
+     "uid",
+     "title",
+     "ministry",
+     "domain",
+     "force",
+     "community",
+     "community_size",
+     "community_domain",
+     "community_share",
+     "own_domain_in_community"
+    ],
+    "law_metrics.network.tsv": [
+     "uid",
+     "title",
+     "kind",
+     "ministry",
+     "domain",
+     "force",
+     "in_degree",
+     "out_degree",
+     "pagerank",
+     "kcore",
+     "betweenness",
+     "community",
+     "community_size",
+     "community_domain",
+     "community_share",
+     "burden_laws",
+     "burden_articles",
+     "burden_depth",
+     "burden_d1",
+     "burden_d2",
+     "burden_d3",
+     "burden_weighted",
+     "own_domain_in_community",
+     "mismatch"
+    ],
+    "top_articles.tsv": [
+     "metric",
+     "rank",
+     "uid",
+     "law",
+     "law_uid",
+     "force",
+     "value",
+     "citing_laws"
+    ],
+    "top_laws.tsv": [
+     "metric",
+     "rank",
+     "uid",
+     "title",
+     "value",
+     "ministry",
+     "domain",
+     "force"
+    ]
+   },
+   "files": [
+    "communities.tsv",
+    "community_mismatch.tsv",
+    "law_metrics.network.tsv",
+    "top_articles.tsv",
+    "top_laws.tsv"
+   ],
+   "group_labels": {},
+   "kind": "descriptive_metrics",
+   "label": "Network metrics of the reference graph; descriptive, not findings. Community domain mismatches are review candidates.",
+   "precision": {
+    "independent": null,
+    "lane": null,
+    "note": "not a detection: descriptive metrics; no precision sample was drawn"
+   },
+   "run_id": "20261213-000004-survey_network-0004",
+   "stage": "survey_network"
+  }
+ },
+ "files": [
+  {
+   "bytes": 13816,
+   "family": "map",
+   "gz_bytes": 2545,
+   "nodes": 17,
+   "path": "map/lawmap.light.json",
+   "rows": 37,
+   "sha256": "8ec8432022a9b0fee80c3a9447eb2594812431579d3f0270ec72d49cabfaacf8"
+  },
+  {
+   "bytes": 1924,
+   "family": "map",
+   "gz_bytes": 373,
+   "path": "map/lawmap.samples.json",
+   "rows": 37,
+   "sha256": "830aa518b8e781fcd60dfe056b98a3ddf3a4505705183e1d6fec50cb265f70ea"
+  },
+  {
+   "bytes": 60,
+   "family": "network",
+   "gz_bytes": 70,
+   "path": "pa/network/communities.tsv",
+   "sha256": "99b3fb5dad758a47af23946e0cd794f87df9245a8907178e72879fd46d0d5b82"
+  },
+  {
+   "bytes": 114,
+   "family": "network",
+   "gz_bytes": 87,
+   "path": "pa/network/community_mismatch.tsv",
+   "sha256": "045ceba6aa7ef6f971768c6f6a48cb718e691ce167abaac8769a72132df67846"
+  },
+  {
+   "bytes": 134,
+   "family": "network",
+   "gz_bytes": 122,
+   "path": "pa/network/counts.json",
+   "sha256": "fe5cdf2e47c9d054fa6afb4a6d0970834d94aadd68951a83f3a3209ea1355de3"
+  },
+  {
+   "bytes": 2226,
+   "family": "network",
+   "gz_bytes": 653,
+   "path": "pa/network/law_metrics.network.tsv",
+   "sha256": "4059697dd7ce85bbb501185dd8eb87b588823ceeb27760052ad0332947ccccb9"
+  },
+  {
+   "bytes": 11,
+   "family": "network",
+   "gz_bytes": 31,
+   "path": "pa/network/stats.json",
+   "sha256": "7b66a57380d4796c3584067fa433d31656a84879799f956a59abbe8ce3141666"
+  },
+  {
+   "bytes": 52,
+   "family": "network",
+   "gz_bytes": 66,
+   "path": "pa/network/top_articles.tsv",
+   "sha256": "0afeccb62cbec66215e0db3c66c91c1d1e0e4f25ee697be5de104e488a93f503"
+  },
+  {
+   "bytes": 50,
+   "family": "network",
+   "gz_bytes": 65,
+   "path": "pa/network/top_laws.tsv",
+   "sha256": "1c8e38bafed958719c475d9872ba6c80aae8a2c20a713d72fccf1c2e087cc1e7"
+  },
+  {
+   "bytes": 950,
+   "family": "re_bundles",
+   "gz_bytes": 474,
+   "path": "re/bundles/001.jsonl",
+   "sha256": "5cdd5548832c7ae52dc59c2cc7c38f94bcef674f0ba58f7f38f3ba118dfb40f5"
+  },
+  {
+   "bytes": 42,
+   "family": "re_bundles",
+   "gz_bytes": 62,
+   "path": "re/bundles/index.tsv",
+   "rows": 1,
+   "sha256": "23859046fa49c04e6bfbcef28a67c088998eda35338c4505791a41161b8fa87f"
+  },
+  {
+   "bytes": 484,
+   "family": "re_impact",
+   "gz_bytes": 313,
+   "path": "re/impact/001.jsonl",
+   "sha256": "adb2672f542b8f33496fec5f956412113430751d87d5df598c6eb9c605391f0f"
+  },
+  {
+   "bytes": 41,
+   "family": "re_impact",
+   "gz_bytes": 61,
+   "path": "re/impact/index.tsv",
+   "rows": 1,
+   "sha256": "4a03abb81a1ad7c0ebeb6bad88c03ce69208841c2a25631a13798404201e347c"
+  },
+  {
+   "bytes": 13,
+   "family": "re_impact",
+   "gz_bytes": 33,
+   "path": "re/impact_units/index.tsv",
+   "rows": 0,
+   "sha256": "8cb8172e4420bd73d2b1de19bff31106a8c5bc5e8a4cc917d9b0f058af1c63a5"
+  },
+  {
+   "bytes": 18,
+   "family": "re_obligations",
+   "gz_bytes": 38,
+   "path": "re/obligations/001.jsonl",
+   "sha256": "a8f28304ca1d81bd6b1fa764e21c5b743ad2b4885f1912b28d83fc50c578301a"
+  },
+  {
+   "bytes": 46,
+   "family": "re_obligations",
+   "gz_bytes": 66,
+   "path": "re/obligations/index.tsv",
+   "rows": 1,
+   "sha256": "c7ec972ba5cbec1ef51bbce59555d5ab38e1910a5e45402e1df33728ce169684"
+  }
+ ],
+ "holds": [
+  {
+   "family": "penalty",
+   "files": [
+    "*.provisional.tsv",
+    "ratio*",
+    "scatter*"
+   ],
+   "reason": "PA5 penalty-ratio outputs (outliers, ratio_outside, scatter, types and samples, all named *.provisional.tsv) are not published until the owner confirms the ratio; the maxima per law and the fine caps are exported"
+  },
+  {
+   "columns": [
+    "creator_newer",
+    "refs_out_creator_newer",
+    "stale"
+   ],
+   "family": "bodies",
+   "reason": "the stale/creator_newer flag was a weak signal (independent judge round 1: 1 of 20 correct) and is not part of the registry run any more; a column or key of that name is never published"
+  }
+ ],
+ "inputs": [
+  {
+   "files": {
+    "lawmap.json": "7d1987763ecde4a98eb649316430a8ecbbbe297b4b5701193f93de61df41f949"
+   },
+   "manifest_sha256": "74752a75c65be43e00b3cee409be45ad6e0c6d1d61adbae61203481a4cee22db",
+   "run_id": "20261213-000003-lawmap-0003",
+   "stage": "lawmap"
+  },
+  {
+   "files": {
+    "bundles/": "82171f381135e529198870af527dd084ac3404b20ecf36610619e96953c9e536"
+   },
+   "manifest_sha256": "74752a75c65be43e00b3cee409be45ad6e0c6d1d61adbae61203481a4cee22db",
+   "run_id": "20261213-000005-reader_bundle-0005",
+   "stage": "reader_bundle"
+  },
+  {
+   "files": {
+    "impact_articles.jsonl": "e44baea24ac6d597a9655c04d94a66f28110ed77f33973dce73bfb0379e4fe59",
+    "impact_units.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "manifest_sha256": "74752a75c65be43e00b3cee409be45ad6e0c6d1d61adbae61203481a4cee22db",
+   "run_id": "20261213-000006-reader_impact-0006",
+   "stage": "reader_impact"
+  },
+  {
+   "files": {
+    "obligations/": "213ae2e0cc38524b2c21c8e5c19bdc12609c325a459425df47a74591e0ef6ab1"
+   },
+   "manifest_sha256": "74752a75c65be43e00b3cee409be45ad6e0c6d1d61adbae61203481a4cee22db",
+   "run_id": "20261213-000007-reader_obligations-0007",
+   "stage": "reader_obligations"
+  },
+  {
+   "files": {
+    "communities.tsv": "a92a86d38b257034e3b8da3ddea98f7f9ac0a0e129f0bfd15883435971335315",
+    "community_mismatch.tsv": "d31029a3b5a5640b8e3830a6bb9a66555286e8e0b5aa1ea6724a521821b6a8c4",
+    "counts.json": "918942f01034e620e580917526aaff2e579aa70bbdcb85ccc75931dc9c60cdeb",
+    "law_metrics.network.tsv": "5e3c3b2a347a79c806b183fa85afd88765abf880069783b8533dc4da63f2be11",
+    "stats.json": "a4bbadc1c78966d28872dbe60ff40cb9c996f884e228ed4a08eb7d6c3a24f4b8",
+    "top_articles.tsv": "cf08121834480dbda4c039df6f2ed8385543211f41bf84b3d40099a9c8153d26",
+    "top_laws.tsv": "5da03713b9dea3e11e8aa6d9ce85dd4326178ceb1e6e218aacb66687f4b6ff4f"
+   },
+   "manifest_sha256": "74752a75c65be43e00b3cee409be45ad6e0c6d1d61adbae61203481a4cee22db",
+   "run_id": "20261213-000004-survey_network-0004",
+   "stage": "survey_network"
+  }
+ ],
+ "judge_inputs": [],
+ "labels": {
+  "findings": "review candidates, not errors",
+  "precision": "lane = self-judged by the stage's lane; independent = judged by an independent seeded sample",
+  "statute_text": "not exported; read from the pinned corpus"
+ },
+ "schema": "lawlean.analyses/v1",
+ "total": {
+  "bytes": 19981,
+  "files": 16,
+  "gz_bytes": 5059
+ }
+}

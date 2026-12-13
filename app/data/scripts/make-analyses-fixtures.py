@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""Writes fixtures/export/analyses: the law map (MP2), the network family (PA1) and the reader files (RD1).
+
+Nothing in the output is written by hand: a tiny input (a graph of 17 invented laws, a defect list, a few reader
+records, network metrics derived from the graph) is run through the lawmap stage and the analyses exporter of
+lawlean, and what the exporter writes is the fixture. Re-run it when the export format changes:
+
+    PYTHONUTF8=1 PYTHONDONTWRITEBYTECODE=1 py app/data/scripts/make-analyses-fixtures.py [--src <lawlean checkout>]
+
+--src is the checkout whose `lawlean/lawmap` and `lawlean/export/analyses.py` are used (default: this one). The
+checkout must be committed: the manifest records its commit. Laws L011357 and L011468 are the two of the main
+fixtures; the others are invented ("시험 법령").
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import sys
+import tempfile
+from collections import deque
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+OUT = HERE.parent / "fixtures" / "export"
+PIN = "430ea6e88c58155121b8e0ea48b900a0a425aac3"
+TODAY = "2026-12-09"
+
+# uid, title, kind, ministry, parent, n_articles
+LAWS = [
+    ("L011357", "개인정보 보호법", "법률", "개인정보보호위원회", None, 600),
+    ("L011468", "개인정보 보호법 시행령", "대통령령", "개인정보보호위원회", "L011357", 300),
+    ("L900001", "시험 법령 01", "법률", "개인정보보호위원회", None, 150),
+    ("L900002", "시험 법령 01 시행령", "대통령령", "개인정보보호위원회", "L900001", 3),
+    ("L900003", "시험 법령 02", "법률", "개인정보보호위원회", None, 2),
+    ("L900010", "시험 법령 03", "법률", "법무부", None, 2400),
+    ("L900011", "시험 법령 03 시행령", "대통령령", "법무부", "L900010", 600),
+    ("L900012", "시험 법령 04", "법률", "법무부", None, 300),
+    ("L900013", "시험 법령 05", "법률", "법무부", None, 3),
+    ("L900014", "시험 법령 06", "법률", "법무부", None, 3),
+    ("L900020", "시험 법령 07", "법률", "교육부", None, 900),
+    ("L900021", "시험 법령 07 시행령", "대통령령", "교육부", "L900020", 120),
+    ("L900022", "시험 법령 08", "법률", "교육부", None, 3),
+    ("L900023", "시험 법령 09", "법률", "교육부", None, 2),
+    ("L900030", "시험 법령 10", "법률", "국토교통부", None, 1800),
+    ("L900031", "시험 법령 11", "법률", "국토교통부", None, 3),
+    ("L900032", "시험 법령 10 시행규칙", "국토교통부령", "국토교통부", "L900030", 40),
+]
+# citing law -> cited laws (a cross-law reference each, to an article that exists in the cited law)
+REFS = {
+    "L011357": ["L900010", "L900020"], "L011468": ["L900010", "L900012"], "L900001": ["L011357", "L900010"],
+    "L900002": ["L011357"], "L900003": ["L011357", "L900010"], "L900010": ["L900020"], "L900011": ["L900010", "L011357"],
+    "L900012": ["L900010", "L900030"], "L900013": ["L900010"], "L900014": ["L900010", "L900012"],
+    "L900020": ["L900010", "L900030"], "L900021": ["L900020", "L900010"], "L900022": ["L900020"], "L900023": ["L011357"],
+    "L900030": ["L900010"], "L900031": ["L900030", "L900010"], "L900032": ["L900030"],
+}
+DELEGATIONS = {"L011357": "L011468", "L900010": "L900011", "L900020": "L900021", "L900030": "L900032", "L900001": "L900002"}
+DEFECTS = [("L011357", "N1"), ("L011357", "N1"), ("L011357", "T5"), ("L900010", "N8"), ("L900012", "T6"),
+           ("L900020", "N1"), ("L900031", "N1"), ("L900013", "T5")]
+NETWORK_COLS = ["uid", "title", "kind", "ministry", "domain", "force", "in_degree", "out_degree", "pagerank", "kcore",
+                "betweenness", "community", "community_size", "community_domain", "community_share", "burden_laws",
+                "burden_articles", "burden_depth", "burden_d1", "burden_d2", "burden_d3", "burden_weighted",
+                "own_domain_in_community", "mismatch"]
+
+
+def jl(path: Path, rows) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+
+
+def run_dir(out_root: Path, stage: str, n: int) -> Path:
+    d = out_root / "runs" / f"20261213-00000{n}-{stage}-000{n}"
+    d.mkdir(parents=True)
+    (d / "manifest.json").write_text(json.dumps({"status": "succeeded", "corpus": {"pins": [{"commit": PIN}]}}), encoding="utf-8")
+    return d
+
+
+def make_inputs(out_root: Path) -> dict[str, Path]:
+    graph = run_dir(out_root, "graph", 1)
+    jl(graph / "laws.jsonl", [
+        {"uid": u, "law_id": u[1:], "mst": 1, "title": t, "kind": k, "ministries": [m], "effective": "2020-01-01",
+         "parent_uid": p, "n_articles": n, "n_deleted_articles": 0, "file": f"kr/{u}/{k}.md"}
+        for u, t, k, m, p, n in LAWS])
+    edges = []
+    for src, dsts in REFS.items():
+        edges += [{"src": f"{src}.A1", "kind": "ref", "via": "ext", "dst": f"{d}.A2"} for d in dsts]
+    edges += [{"src": f"{s}.A3.P1", "kind": "delegation", "via": "delegation", "dst_law": d} for s, d in DELEGATIONS.items()]
+    edges.append({"src": "L011357.A15.P2", "kind": "ref", "via": "internal", "dst": "L011357.A15.P1.I1"})
+    jl(graph / "edges.jsonl", edges)
+    (graph / "law_edges.csv").write_text("source,target,type,weight\n" + "".join(
+        f"{s},{d},ref,1\n" for s, ds in REFS.items() for d in ds) + "".join(
+        f"{u},{p},subordinate_of,1\n" for u, _, _, _, p, _ in LAWS if p), encoding="utf-8")
+    checks = run_dir(out_root, "17_check", 2)
+    jl(checks / "check" / "defects.jsonl", [{"law": law, "code": code} for law, code in DEFECTS])
+    return {"graph": graph, "checks": checks}
+
+
+def lawmap_run(out_root: Path, runs: dict[str, Path], src: Path) -> None:
+    from lawlean.lawmap import domains as dm, stage
+    cfg = {"graph": runs["graph"], "checks": runs["checks"], "lawgo_cache": None, "today": TODAY, "table": dm.load_table()}
+    ctx = {"corpus_commit": PIN, "code_commit": "fixture", "input_runs": {"graph": runs["graph"].name}}
+    res = stage.run(cfg, ctx, lambda s: None)
+    d = run_dir(out_root, "lawmap", 3)
+    (d / "lawmap.json").write_text(json.dumps(res["doc"], ensure_ascii=False), encoding="utf-8")
+    return res["doc"]
+
+
+def network_run(out_root: Path, doc: dict) -> None:
+    """Burden of each law: laws reachable by following ref, deleg and basis edges, by distance (PA1 definition)."""
+    out: dict[str, set[str]] = {n["uid"]: set() for n in doc["nodes"]}
+    for s, d, *_ in doc["edges"]:
+        out[s].add(d)
+    arts = {n["uid"]: n["n_articles"] for n in doc["nodes"]}
+    rows = []
+    for n in doc["nodes"]:
+        seen, dist, q = {n["uid"]}, {}, deque([(n["uid"], 0)])
+        while q:
+            u, k = q.popleft()
+            for v in sorted(out[u]):
+                if v not in seen:
+                    seen.add(v)
+                    dist[v] = k + 1
+                    q.append((v, k + 1))
+        ds = [sum(1 for x in dist.values() if x == k) for k in (1, 2, 3)]
+        w = sum(0.5 ** (x - 1) for x in dist.values())
+        rows.append([n["uid"], n["title"], n["kind"], "", n["domain"], "in_force" if n["in_force"] else "not_yet",
+                     n["in_degree"], len(out[n["uid"]]), "0", 1, "0", 0, len(doc["nodes"]), n["domain"], "1",
+                     len(dist), sum(arts[v] for v in dist), max(dist.values(), default=0), *ds, round(w, 3), 1, 0])
+    d = run_dir(out_root, "survey_network", 4)
+    tsv = lambda cols, rs: "\t".join(cols) + "\n" + "".join("\t".join(str(c) for c in r) + "\n" for r in rs)
+    (d / "law_metrics.network.tsv").write_text(tsv(NETWORK_COLS, rows), encoding="utf-8")
+    for name, cols in (("communities.tsv", ["community", "size", "domain", "domain_laws", "in_force", "not_yet", "top_laws"]),
+                       ("community_mismatch.tsv", ["uid", "article", "title", "ministry", "domain", "force", "community",
+                                                    "community_size", "community_domain", "community_share",
+                                                    "own_domain_in_community"]),
+                       ("top_laws.tsv", ["metric", "rank", "uid", "article", "title", "value", "ministry", "domain", "force"]),
+                       ("top_articles.tsv", ["metric", "rank", "uid", "article", "title", "law", "law_uid", "force",
+                                             "value", "citing_laws"])):
+        (d / name).write_text(tsv(cols, []), encoding="utf-8")
+    (d / "counts.json").write_text(json.dumps({"laws": len(rows)}), encoding="utf-8")
+    (d / "stats.json").write_text(json.dumps({"seed": 1}), encoding="utf-8")
+
+
+def reader_runs(out_root: Path) -> None:
+    law = "L011357"
+    a15 = {"uid": f"{law}.A15", "law": law, "law_title": "개인정보 보호법", "label": "제15조", "title": "수집", "in_force": True,
+           "later_text": False,
+           "mutatis": [{"unit": f"{law}.A15.P4", "surface": "준용한다", "negated": False, "status": "decided", "rule": "mutatis/1",
+                        "targets": [{"uid": "L900010.A3", "article": "L900010.A3", "law": "L900010", "label": "제3조", "text": ""},
+                                    {"uid": "L011357.A17", "article": "L011357.A17", "law": law, "label": "제17조", "text": ""}]}],
+           "terms": {"used": [], "n_used": 0, "defines": []},
+           "delegation": {
+               "delegates": [{"kind": "delegation", "level": "law", "unit": f"{law}.A15.P3", "instrument": "대통령령", "dst": "L011468",
+                              "via": "delegation", "what": "방법", "surface": "대통령령으로 정하", "dst_title": "시행령"}],
+               "lower_articles": [{"depth": 1, "article": "L011468.A14", "law": "L011468", "law_title": "시행령", "label": "제14조",
+                                   "units": ["L011468.A14.P1"], "cites": f"{law}.A15", "surface": "법 제15조"}],
+               "admrule": [{"kind": "delegation", "level": "admrule", "unit": f"{law}.A15.P5", "dst": "R33600", "title": "고시",
+                            "target_kind": "고시", "link": "고시하여야 한다", "via": "lawgo"}],
+               "ordinance": [{"kind": "delegation", "level": "ordinance", "unit": f"{law}.A15.P6", "dst": "O2212719", "title": "조례",
+                              "link": "조례로", "via": "lawgo"}],
+               "upper": []},
+           "effective": {"law": law, "promulgated": "2023-03-14", "effective": "2023-09-15", "status": "시행", "later_text": False,
+                         "amended": [], "law_decisions": [], "n_buchik_blocks": 1, "n_mentions": 0, "mentions": []},
+           "decisions": [], "parts": ["mutatis", "delegation"], "lineage": {}, "bytes": 1}
+    a22 = dict(a15, uid=f"{law}.A22", label="제22조", title="동의", mutatis=[], parts=["delegation"],
+               delegation={"delegates": [], "lower_articles": [], "admrule": [], "ordinance": [], "upper": [
+                   {"kind": "basis", "article": "L900010.A3", "law": "L900010", "units": ["L900010.A3.P1"]}]})
+    b = run_dir(out_root, "reader_bundle", 5)
+    jl(b / "bundles" / f"{law}.jsonl", [a15, a22])
+    i = run_dir(out_root, "reader_impact", 6)
+    jl(i / "impact_articles.jsonl", [{
+        "uid": f"{law}.A15", "law": law, "label": "제15조", "title": "수집", "deleted": False, "later_text": False,
+        "counts": {"1": {"all": 3, "later": 0}, "2": {"all": 2, "later": 0}}, "laws_d1": 3,
+        "entries": [
+            {"depth": 1, "article": "L011468.A14", "kind": "basis", "via": ["parent"], "src_units": ["L011468.A14.P1"],
+             "target_units": [f"{law}.A15.P3"], "n_edges": 1},
+            {"depth": 1, "article": f"{law}.A22", "kind": "ref", "via": ["internal"], "src_units": [f"{law}.A22.P1.I1"],
+             "target_units": [f"{law}.A15.P1.I1"], "n_edges": 1},
+            {"depth": 1, "article": "L900010.A5", "kind": "ref", "via": ["ext"], "src_units": ["L900010.A5.P1"],
+             "target_units": [f"{law}.A15"], "n_edges": 1},
+            {"depth": 2, "article": "L011468.A15", "kind": "basis", "via": ["parent"], "from": "L011468.A14"}],
+        "entries_truncated": False,
+        "lower": [{"kind": "delegation", "level": "law", "unit": f"{law}.A15.P3", "instrument": "대통령령", "dst": "L011468",
+                   "via": "delegation", "what": "방법"},
+                  {"kind": "delegation", "level": "admrule", "unit": f"{law}.A15.P5", "dst": "R33600", "title": "고시",
+                   "target_kind": "고시", "link": "고시하여야 한다", "via": "lawgo"},
+                  {"kind": "delegation", "level": "ordinance", "unit": f"{law}.A15.P6", "dst": "O2212719", "title": "조례",
+                   "link": "조례로", "via": "lawgo"}],
+        "lower_counts": {"delegation_law": 1}, "bodies": None, "lineage": {}}])
+    jl(i / "impact_units.jsonl", [])
+    o = run_dir(out_root, "reader_obligations", 7)
+    (o / "obligations").mkdir()
+    (o / "obligations" / f"{law}.json").write_text(json.dumps({"law": law, "obligations": []}), encoding="utf-8")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--src", type=Path, default=HERE.parents[2], help="lawlean checkout holding the stage and the exporter")
+    a = ap.parse_args()
+    sys.path.insert(0, str(a.src.resolve()))
+    from lawlean.export import analyses as A
+
+    tmp = Path(tempfile.mkdtemp(prefix="lawlean-fixtures-"))
+    try:
+        runs = make_inputs(tmp)
+        doc = lawmap_run(tmp, runs, a.src)
+        network_run(tmp, doc)
+        reader_runs(tmp)
+        dest = tmp / "dest"
+        dest.mkdir()
+        A.PA = {"network": A.PA["network"]}          # the other PA families are not part of the fixture
+        A.export_analyses(dest, tmp, {"map", "pa", "re"}, {}, workers=1, allow_dirty=True)
+        target = OUT / "analyses"
+        shutil.rmtree(target, ignore_errors=True)
+        shutil.copytree(dest / "analyses", target)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    print(f"wrote {OUT / 'analyses'}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

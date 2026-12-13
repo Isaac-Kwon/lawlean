@@ -50,6 +50,26 @@ describe("tokens", () => {
   });
 });
 
+describe("law map colours", () => {
+  const ramp = ["map-0", "map-1", "map-2", "map-3", "map-4"];
+  it("keeps every arc colour and the basis line visible against the page in every theme", () => {
+    for (const [name, theme] of Object.entries({ light, dark, ...styles })) {
+      for (const c of [...ramp, "map-basis"]) {
+        for (const b of ["bg", "surface"]) expect(contrast(theme[c]!, theme[b]!), `${name} ${c} on ${b}`).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+  it("makes the bins strictly stronger from weak to strong, so the order reads without hue", () => {
+    for (const [name, theme] of Object.entries({ light, dark, ...styles })) {
+      const strength = ramp.map((c) => contrast(theme[c]!, theme.bg!));
+      for (let i = 1; i < strength.length; i++) expect(strength[i]!, `${name} ${ramp[i]}`).toBeGreaterThan(strength[i - 1]! + 0.3);
+    }
+  });
+  it("keeps the mono ramp free of hue (checked above) and the dashed delegation line readable on the page", () => {
+    for (const theme of [light, dark, ...Object.values(styles)]) expect(contrast(theme.deleg!, theme.bg!)).toBeGreaterThanOrEqual(3);
+  });
+});
+
 describe("Korean strings", () => {
   it("avoids the excluded sentence endings", () => {
     for (const text of Object.values(koreanStrings)) expect(text).not.toMatch(/(남|붙)습니다/);

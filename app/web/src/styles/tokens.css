@@ -42,6 +42,12 @@
   --syn-comment: #4a654a;
   --syn-str: #7d4300;
   --syn-num: #1a55ab;
+  --map-0: #5e89c9;
+  --map-1: #4073bf;
+  --map-2: #335c99;
+  --map-3: #264573;
+  --map-4: #192e4d;
+  --map-basis: #4a5360;
 }
 :root[data-theme="dark"] {
   --bg: #1b1e23;
@@ -62,6 +68,12 @@
   --syn-comment: #98b998;
   --syn-str: #e0ae70;
   --syn-num: #8fbcf7;
+  --map-0: #3971c6;
+  --map-1: #5988cf;
+  --map-2: #7da2d9;
+  --map-3: #a4bee5;
+  --map-4: #d0ddf1;
+  --map-basis: #aab3bf;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -83,9 +95,17 @@
     --syn-comment: #98b998;
     --syn-str: #e0ae70;
     --syn-num: #8fbcf7;
+    --map-0: #3971c6;
+    --map-1: #5988cf;
+    --map-2: #7da2d9;
+    --map-3: #a4bee5;
+    --map-4: #d0ddf1;
+    --map-basis: #aab3bf;
   }
 }
 
+/* --map-0 .. --map-4: law map arcs by the in-degree bin of the cited law (weak to strong); --map-basis: the line of a
+   subordinate law to its parent. Each is at least 3:1 against --bg and --surface (test/tokens.test.ts). */
 /* The console theme: a dark control-room look. Only colours, corners and labels differ; see console.css. */
 :root[data-theme="console"] {
   color-scheme: dark;
@@ -109,6 +129,12 @@
   --syn-comment: #5ee39b;
   --syn-str: #d5b465;
   --syn-num: #7fb2ff;
+  --map-0: #ec7b13;
+  --map-1: #ef9039;
+  --map-2: #f2a863;
+  --map-3: #f6c292;
+  --map-4: #fadfc6;
+  --map-basis: #c9b8a8;
 }
 
 /* Modern: square solid cards on near-black, gold for links and live values. Alarm and second-series colours are
@@ -135,6 +161,12 @@
   --syn-comment: #7fc7a2;
   --syn-str: #d5b465;
   --syn-num: #8f9cf0;
+  --map-0: #c69e39;
+  --map-1: #cfae59;
+  --map-2: #d9bf7d;
+  --map-3: #e5d3a4;
+  --map-4: #f1e8d0;
+  --map-basis: #b9b9c3;
 }
 
 /* Mono: modern without chroma. Nothing may be told by colour: state is carried by shape and words. */
@@ -160,4 +192,10 @@
   --syn-comment: #8f8f8f;
   --syn-str: #c8c8c8;
   --syn-num: #dcdcdc;
+  --map-0: #808080;
+  --map-1: #949494;
+  --map-2: #ababab;
+  --map-3: #c4c4c4;
+  --map-4: #e0e0e0;
+  --map-basis: #f0f0f0;
 }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { expect, test as base } from "@playwright/test";
+import { expect, test as base, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -29,3 +29,8 @@ export const test = base.extend<{ problems: string[] }>({
   ],
 });
 export { expect };
+
+/** Screenshots go where LAWLEAN_SHOTS says (the workspace's out/ directory); nowhere when it is not set. */
+export async function shot(page: Page, name: string): Promise<void> {
+  if (process.env.LAWLEAN_SHOTS) await page.screenshot({ path: join(process.env.LAWLEAN_SHOTS, name + ".png") });
+}

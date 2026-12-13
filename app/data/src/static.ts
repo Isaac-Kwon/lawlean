@@ -161,6 +161,25 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
     });
   }
 
+  /**
+   * A file of the analyses tree (export.md §9), `rel` relative to `analyses/`; null when the data set has no such
+   * file. Plain, or packed (`.gz`) in a packed tree; the other form is tried when the first is not there.
+   */
+  analysisText(rel: string): Promise<string | null> {
+    return this.cached("analysis:" + rel, async () => {
+      const plain = "analyses/" + rel;
+      const order: [string, boolean][] = (await this.packed()) ? [[plain + ".gz", true], [plain, false]] : [[plain, false], [plain + ".gz", true]];
+      for (const [path, gz] of order) {
+        try {
+          return await this.text(path, this.baseUrl, gz);
+        } catch (e) {
+          if (!(e instanceof DataSourceError && e.code === "not_found")) throw e;
+        }
+      }
+      return null;
+    });
+  }
+
   private json<T>(path: string): Promise<T> {
     return this.cached("json:" + path, async () => {
       // export.json says how the other files are stored, so it is itself always plain.

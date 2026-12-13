@@ -75,6 +75,7 @@
   <nav>
     <a href="#/" aria-current={router.route.view === "home" ? "page" : undefined}>{t("Laws")}</a>
     <a href="#/words" aria-current={router.route.view === "words" ? "page" : undefined}>{t("Words")}</a>
+    <a href="#/map" aria-current={router.route.view === "map" ? "page" : undefined}>{t("Map")}</a>
     <a href="#/precedents" aria-current={router.route.view === "precedents" ? "page" : undefined}>{t("Decisions")}</a>
     {#if source.canRun}<a href="#/jobs" aria-current={router.route.view === "jobs" ? "page" : undefined}>{t("Jobs")}</a>{/if}
   </nav>
@@ -127,6 +128,8 @@
     <WordsView {source} word={router.route.word} />
   {:else if router.route.view === "stats"}
     <StatsView {source} />
+  {:else if router.route.view === "map"}
+    {#await import("./views/MapView.svelte") then m}<m.default {source} />{/await}
   {:else if router.route.view === "analysis"}
     <AnalysisView {source} arg={router.route.arg} />
   {:else}
