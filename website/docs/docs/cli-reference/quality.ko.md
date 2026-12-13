@@ -10,7 +10,7 @@
 | [`grounding`](#quality-grounding) | sym 답의 모든 술어가 원문에 근거하는지 점검 |
 | [`linkcheck`](#quality-linkcheck) | 마크다운 파일의 상대 링크와 제목 앵커 점검 |
 | [`rule-checks`](#quality-rule-checks) | IR 없이 하는 규칙 점검 (인용 문구, 삭제된 조문을 가리키는 벌칙, R3 간주) |
-| [`spdx`](#quality-spdx) | Check or add the SPDX licence header of every tracked source file |
+| [`spdx`](#quality-spdx) | 추적 중인 모든 소스 파일의 SPDX 라이선스 머리말 점검 또는 추가 |
 | [`verify-refs`](#quality-verify-refs) | 그래프의 조문 참조 점검 (검토 후보) |
 
 ### `quality check` { #quality-check }
@@ -144,7 +144,7 @@ lawlean-cli quality rule-checks --job
 
 ### `quality spdx` { #quality-spdx }
 
-Check or add the SPDX licence header of every tracked source file
+추적 중인 모든 소스 파일의 SPDX 라이선스 머리말 점검 또는 추가
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
@@ -156,9 +156,9 @@ lawlean-cli quality spdx
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--check` | `boolean` | `false` |  | 켜고 끄는 스위치 | report files without the header; exit 1 if any |
-| `--write` | `boolean` | `false` |  | 켜고 끄는 스위치 | add the header to files that lack it |
-| `--list-excluded` | `boolean` | `false` |  | 켜고 끄는 스위치 | also print skipped files with the reason |
+| `--check` | `boolean` | `false` |  | 켜고 끄는 스위치 | 머리말이 없는 파일을 보고합니다. 하나라도 있으면 종료 코드 1로 끝냅니다. |
+| `--write` | `boolean` | `false` |  | 켜고 끄는 스위치 | 머리말이 없는 파일에 머리말을 추가합니다. |
+| `--list-excluded` | `boolean` | `false` |  | 켜고 끄는 스위치 | 건너뛴 파일도 이유와 함께 출력합니다. |
 | `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `quality verify-refs` { #quality-verify-refs }

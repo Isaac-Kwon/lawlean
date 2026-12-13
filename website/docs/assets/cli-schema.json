@@ -14563,7 +14563,7 @@
   },
   {
    "description": "Check or add the SPDX licence header of every tracked source file",
-   "description_ko": "",
+   "description_ko": "추적 중인 모든 소스 파일의 SPDX 라이선스 머리말 점검 또는 추가",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -14601,6 +14601,7 @@
      "free_text": false,
      "free_text_kind": "none",
      "help": "report files without the header; exit 1 if any",
+     "help_ko": "머리말이 없는 파일을 보고합니다. 하나라도 있으면 종료 코드 1로 끝냅니다.",
      "multiple": false,
      "name": "check",
      "positional": false,
@@ -14621,6 +14622,7 @@
      "free_text": false,
      "free_text_kind": "none",
      "help": "add the header to files that lack it",
+     "help_ko": "머리말이 없는 파일에 머리말을 추가합니다.",
      "multiple": false,
      "name": "write",
      "positional": false,
@@ -14641,6 +14643,7 @@
      "free_text": false,
      "free_text_kind": "none",
      "help": "also print skipped files with the reason",
+     "help_ko": "건너뛴 파일도 이유와 함께 출력합니다.",
      "multiple": false,
      "name": "list_excluded",
      "positional": false,
@@ -14675,7 +14678,7 @@
    "resource_class": "cpu",
    "secrets": [],
    "summary": "Check or add the SPDX licence header of every tracked source file",
-   "summary_ko": "",
+   "summary_ko": "추적 중인 모든 소스 파일의 SPDX 라이선스 머리말 점검 또는 추가",
    "target": "tool_quality_spdx"
   },
   {

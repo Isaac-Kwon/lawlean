@@ -859,6 +859,12 @@ KO: dict[str, str] = {
         "법령별 관계 계산과 law.go.kr 읽기에 쓰는 프로세스 수 (0 = 8과 CPU 수 중 작은 값, 1 = 프로세스 하나). 값에 관계없이 결과는 같습니다.",
     "Do not write the log file out/bench/bench_<stamp>.log.":
         "로그 파일 out/bench/bench_<stamp>.log를 쓰지 않습니다.",
+    "report files without the header; exit 1 if any":
+        "머리말이 없는 파일을 보고합니다. 하나라도 있으면 종료 코드 1로 끝냅니다.",
+    "add the header to files that lack it":
+        "머리말이 없는 파일에 머리말을 추가합니다.",
+    "also print skipped files with the reason":
+        "건너뛴 파일도 이유와 함께 출력합니다.",
 }
 
 
@@ -876,6 +882,7 @@ GROUP_KO: dict[str, str] = {
 }
 
 SUMMARY_KO: dict[str, str] = {
+    "quality.spdx": "추적 중인 모든 소스 파일의 SPDX 라이선스 머리말 점검 또는 추가",
     "analysis.reader-obligations": "주체별 의무 시트: 신고, 기한, 서식, 벌칙 (RE2)",
     "analysis.survey-abbrev": "정의된 용어와 약칭의 일관성 검토 후보 (PA4)",
     "analysis.survey-complexity": "법령, 부처, 연도별 조문 복잡도 지표와 종합 점수 (PA2)",
