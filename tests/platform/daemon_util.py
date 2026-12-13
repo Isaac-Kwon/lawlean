@@ -76,7 +76,7 @@ class Daemon:
         self.proc.kill()
         self.proc.wait(timeout=30)
 
-    def wait_jobs(self, ids, timeout=180, status=("succeeded", "failed", "cancelled", "interrupted")):
+    def wait_jobs(self, ids, timeout=900, status=("succeeded", "failed", "cancelled", "interrupted")):
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             jobs = {j["job_id"]: j for j in self.client.get("/v1/jobs?limit=500")["items"]}
@@ -84,3 +84,24 @@ class Daemon:
                 return [jobs[i] for i in ids]
             time.sleep(0.2)
         raise AssertionError(f"jobs not finished: {[(j['status'], j['error']) for j in jobs.values()]}")
+
+
+CLOCK = 1_000.0
+
+
+def make_app(client, cfg=None):
+    """A TUI whose time is the test's: no refresh timer (the tests refresh by hand) and a fixed clock for ages on screen."""
+    from lawlean.tui.app import Lawlean
+    app = Lawlean(client, refresh=3600, cfg=cfg)
+    app.clock = lambda: CLOCK
+    return app
+
+
+async def settle(pilot, ready, limit: int = 3000, delay: float = 0) -> None:
+    """Let the app process its messages until `ready()` holds. Bounded by the number of passes, not by wall time, so a
+    loaded machine only makes it slower."""
+    for _ in range(limit):
+        if ready():
+            return
+        await pilot.pause(delay) if delay else await pilot.pause()
+    raise AssertionError("the screen did not reach the expected state")

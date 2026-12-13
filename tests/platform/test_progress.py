@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from daemon_util import Daemon, make_corpus
+from daemon_util import Daemon, make_app, make_corpus, settle
 from lawlean.daemon.manager import Manager
 from lawlean.platform import config, executor, pins, progress, runs
 
@@ -139,7 +139,7 @@ def test_job_view_in_the_tui(ws):
         assert got["progress"]["phase"].endswith("recheck")     # a finished job still shows its last progress
 
         async def look():
-            app = Lawlean(client, refresh=0.2)
+            app = make_app(client)
             async with app.run_test(size=(140, 45)) as pilot:
                 await pilot.pause()                      # the screen is mounted
                 app.action_refresh()                     # read the jobs now instead of waiting for the timer
@@ -147,15 +147,13 @@ def test_job_view_in_the_tui(ws):
                 assert app.query_one("#jobs", DataTable).row_count == 1
                 app.query_one("#jobs", DataTable).focus()
                 await pilot.press("enter")
-                await pilot.pause()
-                assert isinstance(app.screen, JobView)
+                await settle(pilot, lambda: isinstance(app.screen, JobView))
                 app.screen.show()
                 text = str(app.screen.query_one("#jv-screen").render())
                 assert "recheck" in text and "3/3" in text and "accepted 2" in text and "rejected 1" in text
                 assert "workers" in text and "L000001.A3" in text
                 await pilot.press("escape")
-                await pilot.pause()
-                assert not isinstance(app.screen, JobView)
+                await settle(pilot, lambda: not isinstance(app.screen, JobView))
 
         asyncio.run(look())
     finally:
@@ -177,7 +175,7 @@ def test_peek_reaches_the_client_and_the_progress_tab_shows_it(ws):
         assert peek["counts"]["articles"] >= 1
 
         async def look():
-            app = Lawlean(client, refresh=0.2)
+            app = make_app(client)
             app.clock = lambda: peek["t"] + 4               # time is driven by the test, not by the wall clock
             async with app.run_test(size=(140, 45)) as pilot:
                 await pilot.pause()
@@ -185,16 +183,14 @@ def test_peek_reaches_the_client_and_the_progress_tab_shows_it(ws):
                 await pilot.pause()
                 app.query_one("#jobs", DataTable).focus()
                 await pilot.press("enter")
-                await pilot.pause()
-                assert isinstance(app.screen, JobView) and app.screen.tab == "state"
+                await settle(pilot, lambda: isinstance(app.screen, JobView))
+                assert app.screen.tab == "state"
                 await pilot.press("tab")
-                await pilot.pause()
-                assert app.screen.tab == "progress"
+                await settle(pilot, lambda: app.screen.tab == "progress")
                 text = str(app.screen.query_one("#jv-screen").render())
                 assert "Progress state view" in text and "law group" in text and "updated 4 s ago" in text
                 await pilot.press("1")
-                await pilot.pause()
-                assert app.screen.tab == "state"
+                await settle(pilot, lambda: app.screen.tab == "state")
 
         asyncio.run(look())
     finally:

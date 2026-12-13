@@ -5,7 +5,7 @@ import json
 import re
 from pathlib import Path
 
-from daemon_util import Daemon, make_corpus
+from daemon_util import Daemon, make_app, make_corpus, settle
 from lawlean.daemon import client as daemon_client
 from lawlean.platform import config, executor, pins, progress, view
 from lawlean.tui import jobscreen, viewscreen
@@ -97,7 +97,7 @@ def test_view_endpoint_and_run_view_screen(isolated, monkeypatch):
         assert client.get(f"/v1/runs/{run.id}/view")["stage"] == "survey_network"
 
         async def look():
-            app = Lawlean(client, refresh=0.2)
+            app = make_app(client)
             async with app.run_test(size=(140, 45)) as pilot:
                 await pilot.pause()
                 app.action_refresh()
@@ -107,13 +107,12 @@ def test_view_endpoint_and_run_view_screen(isolated, monkeypatch):
                 assert isinstance(app.screen, RunView) and app.screen.mode == "steps"
                 assert "Read the graph" in str(app.screen.query_one("#rv-screen").render())
                 await pilot.press("tab")
-                await pilot.pause()
+                await settle(pilot, lambda: app.screen.mode == "results")
                 assert "Laws by PageRank" in str(app.screen.query_one("#rv-screen").render())
                 await pilot.press("down")
-                await pilot.pause()
-                assert app.screen.top == 1
+                await settle(pilot, lambda: app.screen.top == 1)
                 await pilot.press("escape")
-                await pilot.pause()
+                await settle(pilot, lambda: not isinstance(app.screen, RunView))
                 (run.dir / "view.json").unlink()                  # without a view the screen still opens and says so
                 app.open_view(run.id)
                 await pilot.pause()

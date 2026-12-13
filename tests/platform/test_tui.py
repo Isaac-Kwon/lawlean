@@ -5,7 +5,7 @@ import datetime as dt
 
 from textual.widgets import Button, DataTable, Input, TabbedContent
 
-from daemon_util import Daemon, make_corpus
+from daemon_util import Daemon, make_app, make_corpus, settle
 from lawlean.cli import schema
 from lawlean.tui.app import Lawlean, parse_params, rate_eta
 from lawlean.tui.forms import CommandForm
@@ -30,9 +30,11 @@ def select_command(app, command_id: str):
 
 async def run_form(app, pilot, command_id: str, **fields):
     select_command(app, command_id)
+    table = app.query_one("#commands", DataTable)
+    await settle(pilot, lambda: table.has_focus and table.cursor_row == list(app.commands).index(command_id))
     await pilot.press("enter")
-    await pilot.pause()
-    assert isinstance(app.screen, CommandForm) and app.screen.cmd.id == command_id
+    await settle(pilot, lambda: isinstance(app.screen, CommandForm))
+    assert app.screen.cmd.id == command_id
     for name, value in fields.items():
         app.screen.query_one("#opt-" + name.replace("_", "-"), Input).value = value
     app.screen.query_one("#submit", Button).press()
@@ -56,14 +58,13 @@ def test_launch_detach_and_attach_again(isolated):
     client = daemon.start()
 
     async def first():
-        app = Lawlean(client, refresh=0.2)
+        app = make_app(client)
         async with app.run_test(size=(140, 45)) as pilot:
             await pilot.pause()
             assert app.query_one("#commands", DataTable).row_count == len(schema.commands())
             select_command(app, "collection.enumerate")
             await pilot.press("enter")
-            await pilot.pause()
-            assert isinstance(app.screen, CommandForm)
+            await settle(pilot, lambda: isinstance(app.screen, CommandForm))
             app.screen.query_one("#preset-name", Input).value = "mine"
             app.screen.query_one("#submit", Button).press()
             assert len(await queued_after(pilot, client, set())) == 1      # the daemon has the job
@@ -77,7 +78,7 @@ def test_launch_detach_and_attach_again(isolated):
     daemon.wait_jobs([job_id])                                  # it ran on after the TUI was gone
 
     async def second():
-        app = Lawlean(client, refresh=0.2)
+        app = make_app(client)
         async with app.run_test(size=(140, 45)) as pilot:
             await pilot.pause()
             app.action_refresh()                                # the first poll, without waiting for the timer
@@ -101,7 +102,7 @@ def test_chain_collection_graph_analyses_catalog_inside_the_tui(isolated):
     client = daemon.start()
 
     async def chain():
-        app = Lawlean(client, refresh=0.2)
+        app = make_app(client)
         async with app.run_test(size=(140, 45)) as pilot:
             await pilot.pause()
             for command in ("collection.enumerate", "graph.build", "analysis.analyses", "export.index"):
@@ -132,7 +133,7 @@ def test_every_command_has_a_form_with_all_its_choices(isolated):
     cfg = __import__("lawlean.platform.config", fromlist=["load"]).load()
 
     async def look():
-        app = Lawlean(daemon_client, refresh=60, cfg=cfg)
+        app = make_app(daemon_client, cfg)
         async with app.run_test(size=(140, 45)) as pilot:
             await pilot.pause()
             for cmd in schema.commands():
