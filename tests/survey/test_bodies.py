@@ -31,25 +31,20 @@ def test_spacing_variants_are_found():
     assert bodies.near_pairs(["국가 인권위원회", "국가인권위원회"])[0][2] == "same_after_spacing"
 
 
-def test_creator_newer_needs_another_law_promulgated_later():
-    old = {"uid": "L1", "promulgated": "2000-01-01"}
-    new = {"uid": "L2", "promulgated": "2020-01-01"}
-    assert bodies.creator_newer(new, old) == 1
-    assert bodies.creator_newer(old, new) == 0
-    assert bodies.creator_newer(old, {"uid": "L1", "promulgated": "1990-01-01"}) == 0
-    assert bodies.creator_newer({"uid": "L3"}, old) == 0
-
-
-def test_stale_edge_must_be_unambiguous_refers_with_newer_creator():
-    e = {"edge": "refers", "creator_newer": 1, "ambiguous": 0}
-    assert bodies.is_stale(e)
-    assert not bodies.is_stale({**e, "ambiguous": 1})
-    assert not bodies.is_stale({**e, "creator_newer": 0})
-    assert not bodies.is_stale({**e, "edge": "creates"})
-
-
 def test_bare_function_committees_are_generic_and_organ_named_ones_are_not():
     for name in ("조정위원회", "운영위원회", "자문위원회", "심사위원회"):
         assert bodies.is_generic(name), name
     for name in ("국가보훈위원회", "개인정보보호위원회", "공정거래위원회"):
         assert not bodies.is_generic(name), name
+
+
+def test_no_law_level_staleness_flag():
+    assert not hasattr(bodies, "creator_newer") and not hasattr(bodies, "is_stale")
+
+
+def test_level_qualified_body_is_its_own_name():
+    # judge item: a sub-level body must not resolve to the parent body
+    txt = "읍ㆍ면ㆍ동 단위 지역사회보장협의체를 둘 수 있다."
+    (name, _), = bodies.creations(txt)
+    assert name == "읍ㆍ면ㆍ동 단위 지역사회보장협의체"
+    assert bodies.qualified_start("시ㆍ군ㆍ구에 지역사회보장협의체를 둔다", 7) == 7
