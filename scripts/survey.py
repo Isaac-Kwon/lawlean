@@ -112,6 +112,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         with common.lifecycle(stage, params, inputs, a.out) as life:
             stats = mod.run(ctx, life)
+            if judged and stats.get("judged"):
+                life.precision = common.precision(stats["judged"], judged)
             where = life.dir
     except KeyboardInterrupt:
         print("stopped; the output is incomplete", file=sys.stderr)

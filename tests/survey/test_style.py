@@ -99,3 +99,10 @@ def test_s13_does_not_take_han_gae_inside_a_longer_word():
     b = BY["S13"]["re_b"]
     assert not b.search("한 개업공인중개사")
     assert b.search("한 개월 이내") and b.search("두 명의 위원")
+
+
+def test_precision_record_classes():
+    from lawlean.survey import common
+    p = common.precision({"S01": {"candidate": 8, "benign": 1, "false_positive": 1, "unjudged": 20}}, {"made_by": "x", "model": "m", "date": "d"})
+    assert (p["sample_n"], p["correct"], p["partly"], p["wrong"]) == (10, 8, 1, 1)
+    assert p["judged_by"] == "x (m)" and p["date"] == "d" and p["by_group"]["S01"]["sample_n"] == 10
