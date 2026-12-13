@@ -467,6 +467,8 @@ Numbers in sym answers as typed values (N1.1)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+Environment: `LAWLEAN_LAWS`
+
 **Examples**
 
 ```bash
@@ -507,16 +509,16 @@ lawlean-cli analysis reader-bundle --graph <GRAPH> --extract-rules <EXTRACT_RULE
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--graph` | `path` |  | yes | from `runs` | graph run (units, laws, edges, parsed/) |
-| `--analyses` | `path` |  |  | free path | analyses run (stage 03): hub_laws.csv and the reference date |
+| `--analyses` | `path` |  |  | from `runs` | analyses run (stage 03): hub_laws.csv and the reference date |
 | `--today` | `string` |  |  | free date | reference date YYYY-MM-DD for in-force status (default: the analyses run's date) |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
-| `--extract-rules` | `path` |  | yes | free path | extract_rules run (mutatis.jsonl with substitutions) |
+| `--extract-rules` | `path` |  | yes | from `runs` | extract_rules run (mutatis.jsonl with substitutions) |
 | `--budget` | `integer` | `20000` |  | free number | largest size of one bundle in bytes |
 | `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | law uid to build; repeat for several (default: every law) |
 | `--sample` | `integer` | `0` |  | free number | also write this many seeded articles with their source text for judging |
 | `--article` (repeatable) | `string` |  |  | free text; accepts `@file` | article uid to write with its source text for judging; repeat for several |
 | `--seed` | `integer` | `7` |  | free number | seed of the sample |
-| `--ccourt` | `path` |  |  | free path | ccourt.jsonl of 01c_ccourt (Constitutional Court decisions), if collected |
+| `--ccourt` | `path` |  |  | from `runs` | ccourt.jsonl of 01c_ccourt (Constitutional Court decisions), if collected |
 | `--judgements` | `path` |  |  | free path | json with the hand judgement of the sample (kept in the run) |
 | `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
@@ -535,7 +537,7 @@ lawlean-cli analysis reader-impact --graph <GRAPH>
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--graph` | `path` |  | yes | from `runs` | graph run (units, laws, edges, parsed/) |
-| `--analyses` | `path` |  |  | free path | analyses run (stage 03): hub_laws.csv and the reference date |
+| `--analyses` | `path` |  |  | from `runs` | analyses run (stage 03): hub_laws.csv and the reference date |
 | `--today` | `string` |  |  | free date | reference date YYYY-MM-DD for in-force status (default: the analyses run's date) |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
 | `--max-depth` | `integer` | `3` |  | free number | how many steps of dependents to follow |
@@ -558,10 +560,10 @@ lawlean-cli analysis reader-obligations --graph <GRAPH> --extract-rules <EXTRACT
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--graph` | `path` |  | yes | from `runs` | graph run (units, laws, edges, parsed/) |
-| `--analyses` | `path` |  |  | free path | analyses run (stage 03): hub_laws.csv and the reference date |
+| `--analyses` | `path` |  |  | from `runs` | analyses run (stage 03): hub_laws.csv and the reference date |
 | `--today` | `string` |  |  | free date | reference date YYYY-MM-DD for in-force status (default: the analyses run's date) |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
-| `--extract-rules` | `path` |  | yes | free path | extract_rules run (sanctions.jsonl) |
+| `--extract-rules` | `path` |  | yes | from `runs` | extract_rules run (sanctions.jsonl) |
 | `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | law uid to build; repeat for several (default: every law) |
 | `--export` | `string` | `md` |  | one of `md`, `docx`, `both`, `none` | sheet files to write next to the JSON |
 | `--actors` | `path` |  |  | free path | actor table (default vocab/actors.tsv) |
@@ -623,7 +625,7 @@ lawlean-cli analysis survey-delegation-scope --graph <GRAPH> --rules <RULES>
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--graph` | `string` |  | yes | from `runs` | graph run (id under out/runs or directory) |
-| `--rules` | `string` |  | yes | free text | extract_rules run with delegations.jsonl |
+| `--rules` | `string` |  | yes | from `runs` | extract_rules run with delegations.jsonl |
 | `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
@@ -644,7 +646,7 @@ lawlean-cli analysis survey-network --graph <GRAPH>
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--graph` | `string` |  | yes | from `runs` | graph run (id under out/runs or directory) |
-| `--analyses` | `string` |  |  | free text | analyses run, for the hub_laws cross-check |
+| `--analyses` | `string` |  |  | from `runs` | analyses run, for the hub_laws cross-check |
 | `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
 | `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |

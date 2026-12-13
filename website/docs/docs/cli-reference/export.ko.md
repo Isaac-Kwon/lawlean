@@ -16,6 +16,8 @@
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+환경 변수: `LAWLEAN_LAWS`
+
 **예시**
 
 ```bash
@@ -40,6 +42,8 @@ lawlean-cli export data --run <RUN> --to <TO>
 
 채택된 실행으로 질의 카탈로그(통계, 본문 검색) 만들기. 쓰는 산출물: catalog_report.
 
+환경 변수: `LAWLEAN_LAWS`
+
 **예시**
 
 ```bash
@@ -59,6 +63,8 @@ lawlean-cli export index --job
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+환경 변수: `LAWLEAN_LAWS`
+
 **예시**
 
 ```bash
@@ -75,6 +81,8 @@ lawlean-cli export precedent <TO>
 분석 데이터셋 릴리스(Parquet, CSV 표) 만들기
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+환경 변수: `LAWLEAN_LAWS`
 
 **예시**
 
@@ -95,6 +103,8 @@ lawlean-cli export release --db <DB> --to <TO> --data-repo <DATA_REPO>
 내보내기 트리 하나를 데이터 트리와 Lean 트리로 나누기
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+환경 변수: `LAWLEAN_LAWS`
 
 **예시**
 

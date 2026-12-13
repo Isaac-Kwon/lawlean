@@ -26,6 +26,11 @@
 | [`quantities`](#analysis-quantities) | sym 답의 숫자를 유형 있는 값으로 (N1.1) |
 | [`reader-bundle`](#analysis-reader-bundle) | 조문 읽기 묶음: 준용 대상, 용어, 위임 사슬, 부칙, 결정 (RE1) |
 | [`reader-impact`](#analysis-reader-impact) | 개정 영향 색인: 조문마다 무엇이 어느 깊이까지 의존하는지 (RE3) |
+| [`reader-obligations`](#analysis-reader-obligations) | 주체별 의무 시트: 신고, 기한, 서식, 벌칙 (RE2) |
+| [`survey-abbrev`](#analysis-survey-abbrev) | 정의된 용어와 약칭의 일관성 검토 후보 (PA4) |
+| [`survey-complexity`](#analysis-survey-complexity) | 법령, 부처, 연도별 조문 복잡도 지표와 종합 점수 (PA2) |
+| [`survey-delegation-scope`](#analysis-survey-delegation-scope) | 위임의 범위 유형: 명시, 일부, 포괄, 절차 (PA7) |
+| [`survey-network`](#analysis-survey-network) | 법령과 조문 네트워크: 연결 정도, PageRank, k-core, 매개 중심성, 공동체, 읽기 부담 (PA1) |
 | [`sym-analyze`](#analysis-sym-analyze) | 복구한 sym 실행의 낱말, 인용, 폐포, 근거 분석 (Q2) |
 | [`temporal`](#analysis-temporal) | 개정 이력을 따르는 시간축 (전체 이력 필요) |
 | [`term-clusters`](#analysis-term-clusters) | 빈출 용어와 군집 |
@@ -109,9 +114,9 @@ lawlean-cli analysis base-vocab-build --out <OUT>
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
 | `--out` | `path` |  | 예 | 자유 입력 (path) | 여섯 법전이 든 01/02 산출 디렉터리 |
-| `--verbose -v` | `string` | `0` |  | 자유 입력 (text) | more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기) |
-| `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | no live dashboard, plain progress lines (실시간 화면 끄기) |
-| `--quiet -q` | `boolean` | `false` |  | 켜고 끄는 스위치 | no progress bars or intermediate output (조용히) |
+| `--verbose -v` | `string` | `0` |  | 자유 입력 (text) | 더 자세히 출력합니다. |
+| `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | 전체 화면 대시보드 대신 일반 줄로 출력합니다. |
+| `--quiet -q` | `boolean` | `false` |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
 | `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `analysis clauses` { #analysis-clauses }
@@ -133,9 +138,9 @@ lawlean-cli analysis clauses
 | `--all` | `boolean` | `false` |  | 켜고 끄는 스위치 | 모든 법령 (비교하지 않음) |
 | `--jobs` | `integer` | `22` |  | 자유 입력 (number) | 병렬 프로세스 수. |
 | `--plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 진행 화면 대신 상태 줄로 출력합니다 |
-| `--verbose -v` | `string` | `0` |  | 자유 입력 (text) | more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기) |
-| `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | no live dashboard, plain progress lines (실시간 화면 끄기) |
-| `--quiet -q` | `boolean` | `false` |  | 켜고 끄는 스위치 | no progress bars or intermediate output (조용히) |
+| `--verbose -v` | `string` | `0` |  | 자유 입력 (text) | 더 자세히 출력합니다. |
+| `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | 전체 화면 대시보드 대신 일반 줄로 출력합니다. |
+| `--quiet -q` | `boolean` | `false` |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
 | `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `analysis conflicts` { #analysis-conflicts }
@@ -230,9 +235,9 @@ lawlean-cli analysis extract-rules --graph <GRAPH> --gate <GATE> --answers <ANSW
 | `--workers` | `integer` | `6` |  | 자유 입력 (number) | 병렬 작업자 수. |
 | `--seed` | `integer` | `20261212` |  | 자유 입력 (number) | 무작위 표본의 시드. 같은 실행을 되풀이할 수 있게 합니다. |
 | `--profile` | `string` | `local` |  | `profiles`에서 | 매니페스트에 기록할 컴퓨팅 프로필 이름 |
-| `--verbose -v` | `string` | `0` |  | 자유 입력 (text) | more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기) |
-| `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | no live dashboard, plain progress lines (실시간 화면 끄기) |
-| `--quiet -q` | `boolean` | `false` |  | 켜고 끄는 스위치 | no progress bars or intermediate output (조용히) |
+| `--verbose -v` | `string` | `0` |  | 자유 입력 (text) | 더 자세히 출력합니다. |
+| `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | 전체 화면 대시보드 대신 일반 줄로 출력합니다. |
+| `--quiet -q` | `boolean` | `false` |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
 | `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `analysis foundation-measure` { #analysis-foundation-measure }
@@ -321,9 +326,9 @@ lawlean-cli analysis law-dates <CMD>
 | `--list` | `string` |  |  | 다음 중 하나 `in_force`, `pending`, `unavailable`, `repealed`, `unknown` | 나열할 법령의 종류: 시행 중, 시행 예정, 이용 불가, 폐지, 알 수 없음. |
 | `--limit` | `integer` | `10` |  | 자유 입력 (number) | 이 개수만큼 처리하면 멈춥니다 (0 또는 비움: 제한 없음). |
 | `--seed` | `integer` | `0` |  | 자유 입력 (number) | 무작위 표본의 시드. 같은 실행을 되풀이할 수 있게 합니다. |
-| `--verbose -v` | `string` | `0` |  | 자유 입력 (text) | more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기) |
-| `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | no live dashboard, plain progress lines (실시간 화면 끄기) |
-| `--quiet -q` | `boolean` | `false` |  | 켜고 끄는 스위치 | no progress bars or intermediate output (조용히) |
+| `--verbose -v` | `string` | `0` |  | 자유 입력 (text) | 더 자세히 출력합니다. |
+| `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | 전체 화면 대시보드 대신 일반 줄로 출력합니다. |
+| `--quiet -q` | `boolean` | `false` |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
 | `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `analysis legal-checks` { #analysis-legal-checks }
@@ -412,9 +417,9 @@ lawlean-cli analysis prefilter
 | `--workers` | `integer` | `8` |  | 자유 입력 (number) | 병렬 작업자 수. |
 | `--sample` | `integer` | `100` |  | 자유 입력 (number) | 전체 대신 이 크기의 무작위 표본을 씁니다. |
 | `--seed` | `integer` | `20261212` |  | 자유 입력 (number) | 무작위 표본의 시드. 같은 실행을 되풀이할 수 있게 합니다. |
-| `--verbose -v` | `string` | `0` |  | 자유 입력 (text) | more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기) |
-| `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | no live dashboard, plain progress lines (실시간 화면 끄기) |
-| `--quiet -q` | `boolean` | `false` |  | 켜고 끄는 스위치 | no progress bars or intermediate output (조용히) |
+| `--verbose -v` | `string` | `0` |  | 자유 입력 (text) | 더 자세히 출력합니다. |
+| `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | 전체 화면 대시보드 대신 일반 줄로 출력합니다. |
+| `--quiet -q` | `boolean` | `false` |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
 | `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `analysis q5-compare` { #analysis-q5-compare }
@@ -462,6 +467,8 @@ sym 답의 숫자를 유형 있는 값으로 (N1.1)
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+환경 변수: `LAWLEAN_LAWS`
+
 **예시**
 
 ```bash
@@ -502,16 +509,16 @@ lawlean-cli analysis reader-bundle --graph <GRAPH> --extract-rules <EXTRACT_RULE
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
 | `--graph` | `path` |  | 예 | `runs`에서 | 그래프 실행 (units, laws, edges, parsed/) |
-| `--analyses` | `path` |  |  | 자유 입력 (path) | 분석 실행(03단계): hub_laws.csv와 기준일 |
+| `--analyses` | `path` |  |  | `runs`에서 | 분석 실행(03단계): hub_laws.csv와 기준일 |
 | `--today` | `string` |  |  | 자유 입력 (date) | 시행 여부의 기준일. YYYY-MM-DD (기본: 분석 실행의 날짜) |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄로 출력합니다 |
-| `--extract-rules` | `path` |  | 예 | 자유 입력 (path) | extract_rules 실행 (준용 치환이 든 mutatis.jsonl) |
+| `--extract-rules` | `path` |  | 예 | `runs`에서 | extract_rules 실행 (준용 치환이 든 mutatis.jsonl) |
 | `--budget` | `integer` | `20000` |  | 자유 입력 (number) | 묶음 하나의 최대 크기 (바이트) |
 | `--law` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 만들 법령 uid. 여러 개면 반복 (기본: 모든 법령) |
 | `--sample` | `integer` | `0` |  | 자유 입력 (number) | 판정용으로 시드를 정해 뽑은 조문을 원문과 함께 이만큼 더 씁니다 |
 | `--article` (반복 가능) | `string` |  |  | 자유 입력 (text); `@파일` 가능 | 판정용으로 원문과 함께 쓸 조문 uid. 여러 개면 반복 |
 | `--seed` | `integer` | `7` |  | 자유 입력 (number) | 표본의 시드 |
-| `--ccourt` | `path` |  |  | 자유 입력 (path) | 01c_ccourt의 ccourt.jsonl (헌법재판소 결정). 수집했다면 |
+| `--ccourt` | `path` |  |  | `runs`에서 | 01c_ccourt의 ccourt.jsonl (헌법재판소 결정). 수집했다면 |
 | `--judgements` | `path` |  |  | 자유 입력 (path) | 표본에 대한 수작업 판정이 든 json (실행에 기록) |
 | `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
@@ -530,12 +537,119 @@ lawlean-cli analysis reader-impact --graph <GRAPH>
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
 | `--graph` | `path` |  | 예 | `runs`에서 | 그래프 실행 (units, laws, edges, parsed/) |
-| `--analyses` | `path` |  |  | 자유 입력 (path) | 분석 실행(03단계): hub_laws.csv와 기준일 |
+| `--analyses` | `path` |  |  | `runs`에서 | 분석 실행(03단계): hub_laws.csv와 기준일 |
 | `--today` | `string` |  |  | 자유 입력 (date) | 시행 여부의 기준일. YYYY-MM-DD (기본: 분석 실행의 날짜) |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄로 출력합니다 |
 | `--max-depth` | `integer` | `3` |  | 자유 입력 (number) | 종속 대상을 몇 단계까지 따라갈지 |
 | `--cap` | `integer` | `300` |  | 자유 입력 (number) | 조문마다 나열하는 항목의 최대 수 |
 | `--check` (반복 가능) | `string` |  |  | 자유 입력 (text); `@파일` 가능 | 별도 스캔과 대조할 조문 uid. 여러 개면 반복 |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+
+### `analysis reader-obligations` { #analysis-reader-obligations }
+
+주체별 의무 시트: 신고, 기한, 서식, 벌칙 (RE2)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+**예시**
+
+```bash
+lawlean-cli analysis reader-obligations --graph <GRAPH> --extract-rules <EXTRACT_RULES>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--graph` | `path` |  | 예 | `runs`에서 | 그래프 실행 (units, laws, edges, parsed/) |
+| `--analyses` | `path` |  |  | `runs`에서 | 분석 실행(03단계): hub_laws.csv와 기준일 |
+| `--today` | `string` |  |  | 자유 입력 (date) | 시행 여부의 기준일. YYYY-MM-DD (기본: 분석 실행의 날짜) |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄로 출력합니다 |
+| `--extract-rules` | `path` |  | 예 | `runs`에서 | extract_rules 실행 (sanctions.jsonl) |
+| `--law` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 만들 법령 uid. 여러 개면 반복 (기본: 모든 법령) |
+| `--export` | `string` | `md` |  | 다음 중 하나 `md`, `docx`, `both`, `none` | JSON 옆에 쓸 시트 파일 |
+| `--actors` | `path` |  |  | 자유 입력 (path) | 주체 표 (기본: vocab/actors.tsv) |
+| `--filings` | `path` |  |  | 자유 입력 (path) | 신고 등 제출 명사 표 (기본: vocab/filings.tsv) |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+
+### `analysis survey-abbrev` { #analysis-survey-abbrev }
+
+정의된 용어와 약칭의 일관성 검토 후보 (PA4)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+**예시**
+
+```bash
+lawlean-cli analysis survey-abbrev --graph <GRAPH>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--graph` | `string` |  | 예 | `runs`에서 | 그래프 실행 (out/runs 아래의 ID 또는 디렉터리) |
+| `--seed` | `integer` | `20261213` |  | 자유 입력 (number) | 모든 표본 추출 단계의 시드 |
+| `--judgements` | `path` |  |  | 자유 입력 (path) | 30행 표본에 대한 수작업 판정이 든 json 파일 |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 상태 줄로 출력합니다 (기본값. 단계 래퍼를 위해 남겨 둠) |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+
+### `analysis survey-complexity` { #analysis-survey-complexity }
+
+법령, 부처, 연도별 조문 복잡도 지표와 종합 점수 (PA2)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+**예시**
+
+```bash
+lawlean-cli analysis survey-complexity --graph <GRAPH>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--graph` | `string` |  | 예 | `runs`에서 | 그래프 실행 (out/runs 아래의 ID 또는 디렉터리) |
+| `--seed` | `integer` | `20261213` |  | 자유 입력 (number) | 모든 표본 추출 단계의 시드 |
+| `--judgements` | `path` |  |  | 자유 입력 (path) | 30행 표본에 대한 수작업 판정이 든 json 파일 |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 상태 줄로 출력합니다 (기본값. 단계 래퍼를 위해 남겨 둠) |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+
+### `analysis survey-delegation-scope` { #analysis-survey-delegation-scope }
+
+위임의 범위 유형: 명시, 일부, 포괄, 절차 (PA7)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+**예시**
+
+```bash
+lawlean-cli analysis survey-delegation-scope --graph <GRAPH> --rules <RULES>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--graph` | `string` |  | 예 | `runs`에서 | 그래프 실행 (out/runs 아래의 ID 또는 디렉터리) |
+| `--rules` | `string` |  | 예 | `runs`에서 | delegations.jsonl이 든 extract_rules 실행 |
+| `--seed` | `integer` | `20261213` |  | 자유 입력 (number) | 모든 표본 추출 단계의 시드 |
+| `--judgements` | `path` |  |  | 자유 입력 (path) | 30행 표본에 대한 수작업 판정이 든 json 파일 |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 상태 줄로 출력합니다 (기본값. 단계 래퍼를 위해 남겨 둠) |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+
+### `analysis survey-network` { #analysis-survey-network }
+
+법령과 조문 네트워크: 연결 정도, PageRank, k-core, 매개 중심성, 공동체, 읽기 부담 (PA1)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+**예시**
+
+```bash
+lawlean-cli analysis survey-network --graph <GRAPH>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--graph` | `string` |  | 예 | `runs`에서 | 그래프 실행 (out/runs 아래의 ID 또는 디렉터리) |
+| `--analyses` | `string` |  |  | `runs`에서 | hub_laws 교차 확인에 쓸 분석 실행 |
+| `--seed` | `integer` | `20261213` |  | 자유 입력 (number) | 모든 표본 추출 단계의 시드 |
+| `--judgements` | `path` |  |  | 자유 입력 (path) | 30행 표본에 대한 수작업 판정이 든 json 파일 |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 상태 줄로 출력합니다 (기본값. 단계 래퍼를 위해 남겨 둠) |
 | `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `analysis sym-analyze` { #analysis-sym-analyze }
@@ -669,7 +783,7 @@ lawlean-cli analysis verbs
 | `--top` | `integer` | `200` |  | 자유 입력 (number) | 순위가 높은 항목을 몇 개 남길지. |
 | `--workers` | `integer` | `22` |  | 자유 입력 (number) | 병렬 작업자 수. |
 | `--tsv` | `path` |  |  | 자유 입력 (path) | 쓸 TSV 파일 경로. |
-| `--verbose -v` | `string` | `0` |  | 자유 입력 (text) | more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기) |
-| `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | no live dashboard, plain progress lines (실시간 화면 끄기) |
-| `--quiet -q` | `boolean` | `false` |  | 켜고 끄는 스위치 | no progress bars or intermediate output (조용히) |
+| `--verbose -v` | `string` | `0` |  | 자유 입력 (text) | 더 자세히 출력합니다. |
+| `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | 전체 화면 대시보드 대신 일반 줄로 출력합니다. |
+| `--quiet -q` | `boolean` | `false` |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
 | `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |

@@ -13,7 +13,7 @@
 | [`batch-stats`](#llm-batch-stats) | 배치 실행의 토큰과 비용 통계 |
 | [`bench-diag`](#llm-bench-diag) | 벤치마크 원본 파일 하나의 슬롯별 축 점수가 낮은 이유 설명 |
 | [`bench-llm`](#llm-bench-llm) | 동시 요청 수와 사고 모드별 모델 서버의 처리량과 정확도 |
-| [`decider`](#llm-decider) | 판단용 모델에 던지는 간단한 선택 질문 |
+| [`decider`](#llm-decider) | 판단용 모델에게 묻는 간단한 선택 질문 |
 | [`ladder`](#llm-ladder) | 사다리 실행기: 작은 로컬 표본, 이어서 Haiku 동기, 이어서 배치 |
 | [`sym-axes`](#llm-sym-axes) | 직접 목적어와 규율 대상 채워 넣기 |
 | [`sym-compare`](#llm-sym-compare) | sym 실행 비교 |
@@ -28,6 +28,8 @@
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `llm`
 
 조문별 LLM 분석 (classify, ir, refcheck, lean, holding, conflict). 앞선 실행의 산출물을 읽습니다: edges, law_graph, laws, parsed_docs, term_uses, terms, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: llm_answers. 모델을 호출하며 비용이 들 수 있어 확인(--yes)을 요구합니다.
+
+환경 변수: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MAX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_PIN_SLOTS`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
 **예시**
 
@@ -62,6 +64,8 @@ lawlean-cli llm batch --task <TASK> --job
 
 배치 결과 원본 내려받기. 앞선 실행의 산출물을 읽습니다: batch_state (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: batch_results.
 
+환경 변수: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
+
 **예시**
 
 ```bash
@@ -80,6 +84,8 @@ lawlean-cli llm batch-fetch --job
 기록된 모든 배치의 결과 내려받기
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `io`
+
+환경 변수: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
 **예시**
 
@@ -102,6 +108,8 @@ lawlean-cli llm batch-fetch-all
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+환경 변수: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
+
 **예시**
 
 ```bash
@@ -121,6 +129,8 @@ lawlean-cli llm batch-list
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
 내려받은 배치 결과를 조문에 대응시키고 재검증. 앞선 실행의 산출물을 읽습니다: edges, law_graph, laws, parsed_docs, term_uses, terms (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: batch_mapping.
+
+환경 변수: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
 **예시**
 
@@ -142,6 +152,8 @@ lawlean-cli llm batch-map --job
 배치 결과를 조문에 되돌려 대응시키는 계획 세우기
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+환경 변수: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
 **예시**
 
@@ -167,6 +179,8 @@ lawlean-cli llm batch-plan --out <OUT>
 
 배치 실행의 토큰과 비용 통계. 앞선 실행의 산출물을 읽습니다: batch_results, batch_state, sym_answers, sym_plan (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: batch_stats.
 
+환경 변수: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
+
 **예시**
 
 ```bash
@@ -186,6 +200,8 @@ lawlean-cli llm batch-stats --job
 벤치마크 원본 파일 하나의 슬롯별 축 점수가 낮은 이유 설명
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+환경 변수: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
 **예시**
 
@@ -207,6 +223,8 @@ lawlean-cli llm bench-diag <RAW>
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `llm`
 
+환경 변수: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
+
 **예시**
 
 ```bash
@@ -220,31 +238,33 @@ lawlean-cli llm bench-llm --out <OUT>
 | `--task` | `string` | `ir` |  | 다음 중 하나 `classify`, `ir`, `refcheck`, `holding` | 모델에게 시킬 작업. 선택지에 이 명령의 작업이 나옵니다. |
 | `--workers` | `string` |  |  | 자유 입력 (text) | 쉼표로 여러 값 (기본: --backends JSON 의 workers, 없으면 1,2,4,8) |
 | `--think` | `string` | `off,on` |  | 자유 입력 (text) | off,on 중 하나 또는 둘 |
-| `--n` | `integer` | `48` |  | 자유 입력 (number) | requests per setting; raised to 4× the largest worker count so the tail doesn't dominate (설정마다 요청 수) |
-| `--no-repeat` | `boolean` | `false` |  | 켜고 끄는 스위치 | skip re-running the first setting (the repeat measures run-to-run noise / 같은 설정 반복 일치도) |
+| `--n` | `integer` | `48` |  | 자유 입력 (number) | 설정마다 보내는 요청 수. 마지막 구간이 결과를 좌우하지 않도록 가장 큰 작업자 수의 4배까지 늘어납니다. |
+| `--no-repeat` | `boolean` | `false` |  | 켜고 끄는 스위치 | 첫 설정을 다시 실행하지 않습니다. 이 반복은 실행마다 생기는 잡음을 재는 용도입니다. |
 | `--warmup` | `integer` | `1` |  | 자유 입력 (number) | 측정 전에 미리 보낼 요청 수. |
 | `--host` | `string` |  |  | 자유 입력 (text) | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
 | `--model` | `string` |  |  | `models`에서 | 모델 이름. 선택지에 단가가 있는 모델, 이전 실행에서 쓴 모델, 로컬 모델 파일이 나옵니다. |
 | `--backend` | `string` |  |  | 다음 중 하나 `ollama`, `openai`, `openrouter`, `anthropic` | 답하는 모델 백엔드: ollama, openai(OpenAI 호환 서버), openrouter, anthropic. |
-| `--backends` | `string` |  |  | `backend_profiles`에서 | 여러 엔드포인트 부하분산 JSON (server/backends.example.json). 기본 LAWLEAN_BACKENDS |
+| `--backends` | `string` |  |  | `backend_profiles`에서 | 설정 파일의 백엔드 구역 이름 ([backends.<name>]). 백엔드와 접속 주소를 함께 정합니다. |
 | `--max-tokens` | `integer` |  |  | 자유 입력 (number) | 모델 답변 하나의 최대 토큰 수. |
 | `--num-ctx` | `integer` |  |  | 자유 입력 (number) | 고정 num_ctx (기본: 표본에서 가장 긴 프롬프트에 여유를 더해 구간으로 맞춤) |
-| `--gold` | `path` |  |  | 자유 입력 (path) | 사람이 고친 정답 jsonl (labeled=true 인 줄만 채점). 기본 gold/<task>.jsonl |
-| `--gold-only` | `boolean` | `false` |  | 켜고 끄는 스위치 | send exactly the gold-labeled articles (all laws in the gold file, ignores --law/--n) so gold scores are comparable across runs / 정답지에 있는 조문만, 전부 |
-| `--make-gold` | `boolean` | `false` |  | 켜고 끄는 스위치 | 첫 설정의 결과로 정답 틀 gold/<task>.draft.jsonl 생성 (사람이 고치고 labeled=true) |
+| `--gold` | `path` |  |  | 자유 입력 (path) | 사람이 고친 정답 jsonl (labeled=true인 줄만 채점). 기본은 gold/<task>.jsonl. |
+| `--gold-only` | `boolean` | `false` |  | 켜고 끄는 스위치 | 정답이 붙은 조문만 보냅니다 (정답 파일의 모든 법령. --law와 --n은 무시). 실행 사이의 정답 점수를 견줄 수 있게 합니다. |
+| `--make-gold` | `boolean` | `false` |  | 켜고 끄는 스위치 | 답에서 정답 파일을 만들어 씁니다. |
 | `--corpus-jobs` | `integer` | `0` |  | 자유 입력 (number) | 전체 코퍼스 요청 수 (예상 소요 시간 계산용, 0 이면 units 에서 조 수를 셈) |
-| `--verbose -v` | `string` | `0` |  | 자유 입력 (text) | more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기) |
-| `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | no live dashboard, plain progress lines (실시간 화면 끄기) |
-| `--quiet -q` | `boolean` | `false` |  | 켜고 끄는 스위치 | no progress bars or intermediate output (조용히) |
+| `--verbose -v` | `string` | `0` |  | 자유 입력 (text) | 더 자세히 출력합니다. |
+| `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | 전체 화면 대시보드 대신 일반 줄로 출력합니다. |
+| `--quiet -q` | `boolean` | `false` |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
 | `--no-log` | `boolean` | `false` |  | 켜고 끄는 스위치 | don't write out/bench/bench_<stamp>.log (로그 파일 끄기) |
 | `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--yes` | `boolean` |  |  | 켜고 끄는 스위치 | 이 명령이 모델을 호출하며 비용이 들 수 있음을 확인합니다. |
 
 ### `llm decider` { #llm-decider }
 
-판단용 모델에 던지는 간단한 선택 질문
+판단용 모델에게 묻는 간단한 선택 질문
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `llm`
+
+환경 변수: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
 **예시**
 
@@ -273,6 +293,8 @@ lawlean-cli llm decider --units <UNITS>
 사다리 실행기: 작은 로컬 표본, 이어서 Haiku 동기, 이어서 배치
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `llm`
+
+환경 변수: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
 **예시**
 
@@ -315,6 +337,8 @@ lawlean-cli llm ladder --out <OUT>
 
 직접 목적어와 규율 대상 채워 넣기. 앞선 실행의 산출물을 읽습니다: edges, laws, parsed_docs, sym_answers (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: sym_axes. 모델을 호출하며 비용이 들 수 있어 확인(--yes)을 요구합니다.
 
+환경 변수: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
+
 **예시**
 
 ```bash
@@ -343,6 +367,8 @@ sym 실행 비교
 
 sym 실행 비교. 앞선 실행의 산출물을 읽습니다: edges, law_graph, laws, parsed_docs, sym_answers, term_uses, terms (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: sym_report.
 
+환경 변수: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
+
 **예시**
 
 ```bash
@@ -363,6 +389,8 @@ lawlean-cli llm sym-compare --job
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
 조문마다 한 행으로 sym 답 합치기. 앞선 실행의 산출물을 읽습니다: sym_answers (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: sym_merged.
+
+환경 변수: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
 **예시**
 
@@ -385,6 +413,8 @@ LLM으로 만드는 심볼릭 IR
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `llm`
 
 LLM으로 만드는 심볼릭 IR. 앞선 실행의 산출물을 읽습니다: edges, law_graph, laws, parsed_docs, term_uses, terms (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: sym_answers, sym_plan, sym_report. 모델을 호출하며 비용이 들 수 있어 확인(--yes)을 요구합니다.
+
+환경 변수: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_FIXED`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
 **예시**
 
@@ -419,6 +449,8 @@ lawlean-cli llm sym-run --job
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `llm`
 
+환경 변수: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
+
 **예시**
 
 ```bash
@@ -437,9 +469,9 @@ lawlean-cli llm sym-trial --out <OUT>
 | `--host` | `string` |  |  | 자유 입력 (text) | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
 | `--model` | `string` |  |  | `models`에서 | 모델 이름. 선택지에 단가가 있는 모델, 이전 실행에서 쓴 모델, 로컬 모델 파일이 나옵니다. |
 | `--backend` | `string` |  |  | 다음 중 하나 `ollama`, `openai`, `openrouter`, `anthropic` | 답하는 모델 백엔드: ollama, openai(OpenAI 호환 서버), openrouter, anthropic. |
-| `--backends` | `string` |  |  | `backend_profiles`에서 | 여러 엔드포인트 부하분산 JSON (server/backends.example.json). 기본 LAWLEAN_BACKENDS |
-| `--verbose -v` | `string` | `0` |  | 자유 입력 (text) | more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기) |
-| `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | no live dashboard, plain progress lines (실시간 화면 끄기) |
-| `--quiet -q` | `boolean` | `false` |  | 켜고 끄는 스위치 | no progress bars or intermediate output (조용히) |
+| `--backends` | `string` |  |  | `backend_profiles`에서 | 설정 파일의 백엔드 구역 이름 ([backends.<name>]). 백엔드와 접속 주소를 함께 정합니다. |
+| `--verbose -v` | `string` | `0` |  | 자유 입력 (text) | 더 자세히 출력합니다. |
+| `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | 전체 화면 대시보드 대신 일반 줄로 출력합니다. |
+| `--quiet -q` | `boolean` | `false` |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
 | `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--yes` | `boolean` |  |  | 켜고 끄는 스위치 | 이 명령이 모델을 호출하며 비용이 들 수 있음을 확인합니다. |

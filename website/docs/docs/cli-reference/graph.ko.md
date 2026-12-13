@@ -13,7 +13,7 @@
 | [`lawmap-domain-table`](#graph-lawmap-domain-table) | 법령 지도의 부처-분야 대응표 만들기 또는 점검 |
 | [`precedent-graph`](#graph-precedent-graph) | 판례에서 법령으로 가는 그래프 (전체 이력 필요) |
 | [`visualize-dashboard`](#graph-visualize-dashboard) | 그래프 통계의 HTML 대시보드 |
-| [`visualize-ego`](#graph-visualize-ego) | 단위 하나의 이웃을 보여 주는 HTML 보기 |
+| [`visualize-ego`](#graph-visualize-ego) | 단위 하나의 주변 관계를 보여 주는 HTML 보기 |
 | [`visualize-laws`](#graph-visualize-laws) | 법령 간 그래프의 HTML 보기 |
 
 ### `graph alias-table` { #graph-alias-table }
@@ -57,6 +57,7 @@ lawlean-cli graph build --job
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
 | `--max-term-uses` | `integer` |  |  | 자유 입력 (number) | 용어마다 남기는 용례의 최대 수. |
+| `--workers` | `integer` |  |  | 자유 입력 (number) | 법령별 관계 계산과 law.go.kr 읽기에 쓰는 프로세스 수 (0 = 8과 CPU 수 중 작은 값, 1 = 프로세스 하나). 값에 관계없이 결과는 같습니다. |
 | `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
 | `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
@@ -108,9 +109,9 @@ lawlean-cli graph compare-graphs --old <OLD> --new <NEW>
 | `--new` | `path` |  | 예 | `runs`에서 | 더 새로운 그래프 실행. |
 | `--out` | `path` |  |  | 자유 입력 (path) | 조회에 쓸 고정 그래프가 있는 디렉터리. |
 | `--seed` | `integer` | `0` |  | 자유 입력 (number) | 무작위 표본의 시드. 같은 실행을 되풀이할 수 있게 합니다. |
-| `--verbose -v` | `string` | `0` |  | 자유 입력 (text) | more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기) |
-| `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | no live dashboard, plain progress lines (실시간 화면 끄기) |
-| `--quiet -q` | `boolean` | `false` |  | 켜고 끄는 스위치 | no progress bars or intermediate output (조용히) |
+| `--verbose -v` | `string` | `0` |  | 자유 입력 (text) | 더 자세히 출력합니다. |
+| `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | 전체 화면 대시보드 대신 일반 줄로 출력합니다. |
+| `--quiet -q` | `boolean` | `false` |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
 | `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `graph ext-graph` { #graph-ext-graph }
@@ -224,7 +225,7 @@ lawlean-cli graph visualize-dashboard
 
 ### `graph visualize-ego` { #graph-visualize-ego }
 
-단위 하나의 이웃을 보여 주는 HTML 보기
+단위 하나의 주변 관계를 보여 주는 HTML 보기
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
@@ -240,7 +241,7 @@ lawlean-cli graph visualize-ego --unit <UNIT>
 | `--depth` | `integer` | `1` |  | 자유 입력 (number) | 시작 항목에서 몇 단계까지 따라갈지. |
 | `--max-edges` | `integer` | `400` |  | 자유 입력 (number) | 그리는 간선의 최대 수. |
 | `--html` | `path` |  |  | 자유 입력 (path) | 저장 경로 (없으면 표준출력) |
-| `--vis-js` | `path` |  |  | 자유 입력 (path) | 오프라인용: 로컬 vis-network.min.js 를 HTML 에 넣음 (CDN 대신) |
+| `--vis-js` | `path` |  |  | 자유 입력 (path) | 기본 스크립트 대신 내장할 로컬 vis-network 스크립트 경로. |
 | `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `graph visualize-laws` { #graph-visualize-laws }
@@ -264,5 +265,5 @@ lawlean-cli graph visualize-laws
 | `--max-cycle-len` | `integer` | `4` |  | 자유 입력 (number) | 열거할 짧은 순환의 최대 길이 |
 | `--cycle-cap` | `integer` | `200000` |  | 자유 입력 (number) | 열거할 순환 개수 상한 |
 | `--html` | `path` |  |  | 자유 입력 (path) | 저장 경로 (없으면 표준출력) |
-| `--vis-js` | `path` |  |  | 자유 입력 (path) | 오프라인용: 로컬 vis-network.min.js 를 HTML 에 넣음 (CDN 대신) |
+| `--vis-js` | `path` |  |  | 자유 입력 (path) | 기본 스크립트 대신 내장할 로컬 vis-network 스크립트 경로. |
 | `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |

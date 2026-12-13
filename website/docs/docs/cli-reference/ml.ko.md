@@ -20,6 +20,8 @@ lawlean에 저장된 정답 기준선 채점
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+환경 변수: `LAWLEAN_ML_PATH`, `PYTHONPATH`
+
 **예시**
 
 ```bash
@@ -37,6 +39,8 @@ lawlean-cli ml baselines --lawlean-out <LAWLEAN_OUT> --to <TO>
 복구한 실행으로 학습 데이터셋 쓰기
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+환경 변수: `LAWLEAN_ML_PATH`, `PYTHONPATH`
 
 **예시**
 
@@ -59,6 +63,8 @@ lawlean-cli ml build --run <RUN> --lawlean-out <LAWLEAN_OUT> --to <TO>
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+환경 변수: `LAWLEAN_ML_PATH`, `PYTHONPATH`
+
 **예시**
 
 ```bash
@@ -77,6 +83,8 @@ lawlean-cli ml eval --reference <REFERENCE> --predictions <PREDICTIONS> --lawlea
 복구 실행에 대한 범위 점검 v2와 결함 점검
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+환경 변수: `LAWLEAN_ML_PATH`, `PYTHONPATH`
 
 **예시**
 
@@ -101,6 +109,8 @@ lawlean-cli ml gate --run <RUN> --lawlean-out <LAWLEAN_OUT> --pin-laws <PIN_LAWS
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+환경 변수: `LAWLEAN_ML_PATH`, `PYTHONPATH`
+
 **예시**
 
 ```bash
@@ -122,6 +132,8 @@ gate 실행에서 분류 그룹 A, B, C 나누기
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+환경 변수: `LAWLEAN_ML_PATH`, `PYTHONPATH`
+
 **예시**
 
 ```bash
@@ -141,6 +153,8 @@ lawlean-cli ml groups --gate-run <GATE_RUN> --to <TO>
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+환경 변수: `LAWLEAN_ML_PATH`, `PYTHONPATH`
+
 **예시**
 
 ```bash
@@ -158,6 +172,8 @@ lawlean-cli ml leaderboard --runs <RUNS> --to <TO>
 평가 도구: 예측 파일 하나 채점
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+환경 변수: `LAWLEAN_ML_PATH`, `PYTHONPATH`
 
 **예시**
 
@@ -183,6 +199,8 @@ lawlean-cli ml score <PREDICTIONS> --name <NAME> --lawlean-out <LAWLEAN_OUT> --t
 복구한 실행을 gate로 거르고 학습 예시로 나누기 (요약만)
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+환경 변수: `LAWLEAN_ML_PATH`, `PYTHONPATH`
 
 **예시**
 

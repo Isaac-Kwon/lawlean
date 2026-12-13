@@ -57,6 +57,7 @@ lawlean-cli graph build --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--max-term-uses` | `integer` |  |  | free number | Largest number of uses kept per term. |
+| `--workers` | `integer` |  |  | free number | Processes for the per-law relation loop and the law.go.kr reads (0 = the smaller of 8 and the CPU count, 1 = one process). The result is identical for any value. |
 | `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
@@ -260,7 +261,7 @@ lawlean-cli graph visualize-laws
 | `--top` | `integer` | `150` |  | free number | How many of the highest-ranked items to keep. |
 | `--rank-top` | `integer` | `2000` |  | free number | Number of top-ranked laws to label. |
 | `--with-subordinate` | `boolean` | `false` |  | switch | Include subordinate regulations (decrees and rules). |
-| `--peel` | `integer` | `30` |  | free number | Remove laws with at most this many links, repeatedly, before drawing. |
+| `--peel` | `integer` | `30` |  | free number | How many times to remove the strongest hub from the giant strongly connected component, to see what holds the cycle together. |
 | `--max-cycle-len` | `integer` | `4` |  | free number | Longest cycle to search for. |
 | `--cycle-cap` | `integer` | `200000` |  | free number | Largest number of cycles to list. |
 | `--html` | `path` |  |  | free path | Path of the HTML file to write. |

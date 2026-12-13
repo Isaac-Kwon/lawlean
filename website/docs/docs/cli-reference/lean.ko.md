@@ -20,6 +20,8 @@ Lean을 템플릿으로 다시 평이한 한국어로
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+환경 변수: `LAWLEAN_LAWS`, `LAWLEAN_UNITS`
+
 **예시**
 
 ```bash
@@ -38,6 +40,8 @@ lawlean-cli lean backtranslate --lean <LEAN>
 Lean 초안을 모아 컴파일
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `lean`
+
+환경 변수: `LAWLEAN_LAWS`
 
 **예시**
 
@@ -58,6 +62,8 @@ lawlean-cli lean check --out <OUT> --lean-root <LEAN_ROOT> --law <LAW>
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `lean`
 
+환경 변수: `LAWLEAN_LAWS`
+
 **예시**
 
 ```bash
@@ -68,9 +74,9 @@ lawlean-cli lean civil-minor-table
 |---|---|---|---|---|---|
 | `--out` | `path` |  |  | 자유 입력 (path) | 실행 디렉터리들이 있는 디렉터리 |
 | `--corpus` | `path` |  |  | 자유 입력 (path) | 고정 커밋의 legalize-kr 체크아웃 (읽기 전용) |
-| `--verbose -v` | `string` | `0` |  | 자유 입력 (text) | more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기) |
-| `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | no live dashboard, plain progress lines (실시간 화면 끄기) |
-| `--quiet -q` | `boolean` | `false` |  | 켜고 끄는 스위치 | no progress bars or intermediate output (조용히) |
+| `--verbose -v` | `string` | `0` |  | 자유 입력 (text) | 더 자세히 출력합니다. |
+| `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | 전체 화면 대시보드 대신 일반 줄로 출력합니다. |
+| `--quiet -q` | `boolean` | `false` |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
 | `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `lean emit` { #lean-emit }
@@ -78,6 +84,8 @@ lawlean-cli lean civil-minor-table
 sym 문서에서 기호 그룹 하나의 Lean 버전 둘 만들기
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+환경 변수: `LAWLEAN_LAWS`
 
 **예시**
 
@@ -97,6 +105,8 @@ lawlean-cli lean emit --sym <SYM>
 IR에서 Lean으로의 결정적 변환 (모델 없음)
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+환경 변수: `LAWLEAN_LAWS`
 
 **예시**
 
@@ -121,6 +131,8 @@ sym 문서를 변이시켜 Lean이 변이본을 거부하는지 확인
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `lean`
 
+환경 변수: `LAWLEAN_LAWS`
+
 **예시**
 
 ```bash
@@ -142,6 +154,8 @@ lawlean-cli lean mutants --sym <SYM>
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+환경 변수: `LAWLEAN_LAWS`
+
 **예시**
 
 ```bash
@@ -162,6 +176,8 @@ lawlean-cli lean pipa-build
 채택된 sym 답을 법령 그룹별 Lean으로 바꿔 컴파일
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `lean`
+
+환경 변수: `LAWLEAN_LAWS`
 
 **예시**
 
@@ -189,6 +205,8 @@ Lean 검증 모음 실행
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `lean`
 
+환경 변수: `LAWLEAN_LAWS`
+
 **예시**
 
 ```bash
@@ -197,5 +215,5 @@ lawlean-cli lean validate
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--timeout` | `integer` | `600` |  | 자유 입력 (number) | Lean 호출당 시간(초) |
+| `--timeout` | `integer` | `600` |  | 자유 입력 (number) | Lean 호출 하나당 제한 시간(초) |
 | `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |

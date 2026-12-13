@@ -55,6 +55,7 @@ lawlean-cli collection enumerate --job
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
 | `--only` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | kr/ 아래 디렉터리 이름 |
+| `--workers` | `integer` |  |  | 자유 입력 (number) | 법령 디렉터리를 파싱하는 프로세스 수 (0 = 8과 CPU 수 중 작은 값, 1 = 프로세스 하나). 값에 관계없이 결과는 같습니다. |
 | `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
 | `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
 
@@ -87,6 +88,8 @@ law.go.kr 공개 API: 수집, 네트워크 구축, 대조, 응답 하나 가져�
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `io`; 읽는 비밀값: `LAWGO_OC`
 
 law.go.kr 수집기의 전체 명령줄입니다. lawgo_collect, lawgo_build, lawgo_reconcile 단계가 실행마다 매니페스트를 남기며 흔한 실행을 맡습니다. fetch나 compare가 필요하거나 단계에 없는 옵션이 필요할 때 이 명령을 씁니다.
+
+환경 변수: `LAWGO_OC`
 
 **예시**
 
@@ -145,6 +148,8 @@ law.go.kr 공개 API 응답을 data/collection에 수집
 
 law.go.kr 공개 API 응답을 data/collection에 수집. 앞선 실행의 산출물을 읽습니다: laws (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: lawgo_collect.
 
+환경 변수: `LAWGO_OC`
+
 **예시**
 
 ```bash
@@ -173,6 +178,8 @@ lawlean-cli collection lawgo-collect --job
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `io`; 읽는 비밀값: `LAWGO_OC`
 
 판례를 뺀 law.go.kr 공개 API의 모든 대상 수집. 쓰는 산출물: lawgo_collect_all.
+
+환경 변수: `LAWGO_OC`
 
 **예시**
 

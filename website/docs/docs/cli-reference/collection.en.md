@@ -55,6 +55,7 @@ lawlean-cli collection enumerate --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--only` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | kr/ directory names |
+| `--workers` | `integer` |  |  | free number | Processes that parse the law directories (0 = the smaller of 8 and the CPU count, 1 = one process). The result is identical for any value. |
 | `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
 
@@ -87,6 +88,8 @@ law.go.kr Open API: collect, build the network, reconcile, fetch one answer, com
 Kind: tool (a script behind one command); Resource class: `io`; Secrets read: `LAWGO_OC`
 
 The whole command line of the law.go.kr collector. The stages lawgo_collect, lawgo_build and lawgo_reconcile cover the usual runs with a run manifest each; use this when you need fetch or compare, or an option the stages do not offer.
+
+Environment: `LAWGO_OC`
 
 **Examples**
 
@@ -145,6 +148,8 @@ Kind: stage (writes a run with a manifest); Resource class: `io`; Secrets read: 
 
 Collect law.go.kr Open API answers into data/collection. Reads the outputs of earlier runs: laws (the current run of the producing stage unless --input-run names another). Writes: lawgo_collect.
 
+Environment: `LAWGO_OC`
+
 **Examples**
 
 ```bash
@@ -173,6 +178,8 @@ Collect every law.go.kr Open API target except case law
 Kind: stage (writes a run with a manifest); Resource class: `io`; Secrets read: `LAWGO_OC`
 
 Collect every law.go.kr Open API target except case law. Writes: lawgo_collect_all.
+
+Environment: `LAWGO_OC`
 
 **Examples**
 
