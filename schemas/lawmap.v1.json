@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lawlean.lawmap/v1",
+  "title": "lawlean.lawmap/v1",
+  "description": "Law map data: laws as nodes with domain, group, parent and folded children; aggregated cross-law edges; in-degree bins; finding counts per law (review candidates, not errors); lineage.",
+  "type": "object",
+  "required": ["schema", "run", "domains", "groups", "nodes", "edge_columns", "edge_kinds", "edges", "indegree_bins",
+               "parentless_subordinate", "finding_sources", "reconcile", "lineage"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "lawlean.lawmap/v1"},
+    "run": {
+      "type": "object",
+      "required": ["graph_run", "input_runs", "today", "corpus", "corpus_pin", "code_commit"],
+      "additionalProperties": false,
+      "properties": {
+        "graph_run": {"type": "string"},
+        "input_runs": {"type": "object", "additionalProperties": {"type": "string"}},
+        "today": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+        "corpus": {"type": "string"},
+        "corpus_pin": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "code_commit": {"type": "string"}
+      }
+    },
+    "domains": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "ko", "en", "n_laws", "n_articles"],
+        "additionalProperties": false,
+        "properties": {"id": {"type": "string"}, "ko": {"type": "string"}, "en": {"type": "string"},
+                       "n_laws": {"type": "integer", "minimum": 1}, "n_articles": {"type": "integer", "minimum": 0}}
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["domain", "name", "n_laws"],
+        "additionalProperties": false,
+        "properties": {"domain": {"type": "string"}, "name": {"type": "string"}, "n_laws": {"type": "integer", "minimum": 1}}
+      }
+    },
+    "nodes": {"type": "array", "items": {"$ref": "#/$defs/node"}},
+    "edge_columns": {"const": ["src", "dst", "kind", "weight", "samples"]},
+    "edge_kinds": {"type": "object", "additionalProperties": {"type": "string"}},
+    "edges": {"type": "array", "items": {"$ref": "#/$defs/edge"}},
+    "indegree_bins": {
+      "type": "object",
+      "required": ["basis", "lower_bounds", "counts"],
+      "additionalProperties": false,
+      "properties": {
+        "basis": {"type": "string"},
+        "lower_bounds": {"type": "array", "minItems": 1, "items": {"type": "integer", "minimum": 0}},
+        "counts": {"type": "array", "items": {"type": "integer", "minimum": 0}}
+      }
+    },
+    "parentless_subordinate": {
+      "type": "object",
+      "required": ["count", "by_kind", "uids", "lsstmd_fallback_used"],
+      "additionalProperties": false,
+      "properties": {
+        "count": {"type": "integer", "minimum": 0},
+        "by_kind": {"type": "object", "additionalProperties": {"type": "integer"}},
+        "uids": {"type": "array", "items": {"$ref": "#/$defs/uid"}},
+        "lsstmd_fallback_used": {"type": "integer", "minimum": 0}
+      }
+    },
+    "finding_sources": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["run", "what"],
+        "properties": {"run": {"type": ["string", "null"]}, "what": {"type": "string"}, "files": {"type": "array"},
+                       "laws_with_findings": {"type": "integer"}, "total": {"type": "integer"}, "note": {"type": "string"}}
+      }
+    },
+    "reconcile": {"type": "object"},
+    "lineage": {
+      "type": "object",
+      "required": ["note", "rules"],
+      "properties": {"note": {"type": "string"}, "rules": {"type": "object"},
+                     "model": {"type": ["string", "null"]}, "prompt": {"type": ["string", "null"]}}
+    }
+  },
+  "$defs": {
+    "uid": {"type": "string", "pattern": "^L\\d+$"},
+    "counts": {
+      "type": "object",
+      "required": ["total", "by"],
+      "additionalProperties": false,
+      "properties": {"total": {"type": "integer", "minimum": 1}, "by": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 1}}}
+    },
+    "node": {
+      "type": "object",
+      "required": ["uid", "title", "kind", "domain", "group", "parent", "children", "top", "n_articles", "n_deleted_articles",
+                   "effective", "in_force", "pending", "in_degree", "in_weight", "in_bin", "findings", "lineage"],
+      "additionalProperties": false,
+      "properties": {
+        "uid": {"$ref": "#/$defs/uid"},
+        "title": {"type": "string"},
+        "kind": {"type": "string"},
+        "domain": {"type": "string"},
+        "group": {"type": "string"},
+        "parent": {"oneOf": [{"$ref": "#/$defs/uid"}, {"type": "null"}]},
+        "children": {"type": "array", "items": {"$ref": "#/$defs/uid"}},
+        "top": {"$ref": "#/$defs/uid"},
+        "n_articles": {"type": "integer", "minimum": 0},
+        "n_deleted_articles": {"type": "integer", "minimum": 0},
+        "effective": {"type": ["string", "null"]},
+        "in_force": {"type": "boolean"},
+        "pending": {"type": "boolean"},
+        "in_degree": {"type": "integer", "minimum": 0},
+        "in_weight": {"type": "integer", "minimum": 0},
+        "in_bin": {"type": "integer", "minimum": 0},
+        "findings": {
+          "type": "object",
+          "propertyNames": {"enum": ["broken_refs", "check_17", "q7_rule_checks", "verify_refs"]},
+          "additionalProperties": {"$ref": "#/$defs/counts"}
+        },
+        "lineage": {
+          "type": "object",
+          "required": ["source", "domain", "parent"],
+          "additionalProperties": false,
+          "properties": {
+            "source": {"type": "object", "required": ["law_id", "mst", "file", "corpus", "corpus_pin"]},
+            "domain": {"type": "object", "required": ["by", "rule"],
+                       "properties": {"by": {"enum": ["ministry", "parent", "family", "kind", "unassigned"]}, "rule": {"type": "string"}}},
+            "parent": {"type": "object", "required": ["by"], "properties": {"by": {"enum": ["graph", "lsStmd", "none"]}}}
+          }
+        }
+      }
+    },
+    "edge": {
+      "type": "array",
+      "prefixItems": [
+        {"$ref": "#/$defs/uid"},
+        {"$ref": "#/$defs/uid"},
+        {"enum": ["ref", "basis", "deleg"]},
+        {"type": "integer", "minimum": 1},
+        {"type": "array", "maxItems": 3,
+         "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": ["string", "null"]}}}
+      ],
+      "items": false,
+      "minItems": 5
+    }
+  }
+}

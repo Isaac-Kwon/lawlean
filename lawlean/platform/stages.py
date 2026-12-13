@@ -56,6 +56,7 @@ ART: dict[str, tuple[str, ...]] = {
     "coverage_report": ("coverage/",),
     "rule_checks": ("rule_checks/",),
     "closure": ("closure/",),
+    "lawmap": ("lawmap.json",),
 }
 
 
@@ -295,6 +296,9 @@ STAGES: list[Stage] = [
           [*OUT_ARGS, "--dest", "{work_dir}/rule_checks", *flag("--sanctions", "sanctions"), "--plain"],
           inputs=[In("laws", L01), In("units", L01), In("parsed_docs", L01), In("edges", L02)],
           outputs=[Out("rule_checks")], params={"sanctions": STR}, parallel_unit="none"),
+    Stage("lawmap", "Law map data (domains, folding, aggregated cross-law edges, finding counts)", "lawmap.py",
+          ["run", "--graph", "{work_dir}", "--dest", "{work_dir}/lawmap", "--plain"],
+          inputs=[In("laws", L01), In("edges", L02), In("law_graph", L02)], outputs=[Out("lawmap", "lawmap/lawmap.json")]),
     Stage("17_check", "Defect checks in Python and Lean", "17_check.py",
           ["{param:cmd}", "--dest", "{work_dir}/check", *flag("--laws", "laws"), *flag("--today", "today"),
            *flag("--examples", "examples"), *flag("--jobs", "jobs"), *flag("--timeout", "timeout")],
