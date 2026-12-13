@@ -37,6 +37,7 @@ ENTRY_POINTS = {
 DEV = {
     "scripts/dev/check.ps1": "runs the whole test and build suite for the repository",
     "scripts/dev/check.sh": "same, for POSIX shells",
+    "scripts/dev/cli_docs.py": "regenerates and checks the CLI reference pages of the docs site from the command schema",
 }
 RETIRED = {
     "out/lawgo_fetch_all.py": ("collection.lawgo-collect-all", "first version of scripts/collect_lawgo_all.py; replaced by it"),
