@@ -24,7 +24,7 @@ pipeline stage. Generated Lean for other laws may use their names.
 | `Basic`   | `Source`, `Assumption` | — |
 | `Effect`  | `EffectKind` (sanction / civil / procedural), `Effect`, `Consequence`, `Unbacked` | every family is inhabited; a norm backed by a civil or procedural effect is not unbacked |
 | `Period`  | `PeriodMode` (6 modes), `CountingRule`, `Expires` (spec), `expiry` (computable, day/week units) | `expiry` meets the spec; expiry is unique; 형소법 제66조 본문 = 민법 for day periods; the burden rule of 행정기본법 제6조제2항 always ends earlier than the civil rule |
-| `Scope`   | `LawScopeFilter` (exclusion list + subsidiarity), `restrict`; instances for 행정절차법 제3조, 행정기본법 제5조제1항 | a restricted norm never applies to an excluded matter; restriction only removes conflicts |
+| `Scope`   | `LawScopeFilter` (exclusion list + subsidiarity), `restrict`; instances for 행정절차법 제3조, 행정기본법 제5조제1항 and the self-exclusions of 제30조제3항, 제36조제8항, 제37조제8항 (an item can limit named provisions only: `within`) | a restricted norm never applies to an excluded matter; restriction only removes conflicts |
 | `Subject` | `SubjectClass` (22 classes, two trees), `Below` (decidable), `holds`, `Sound`, `HolderReading`, `HolderUnder` | inclusion of classes is inclusion of meanings under `Sound`; text-defined edges need no hypothesis; 외국인 is not below 국민 |
 
 ## Assumption register
