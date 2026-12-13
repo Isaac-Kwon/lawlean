@@ -105,6 +105,18 @@ describe("metric colours", () => {
   });
 });
 
+describe("chart series colours", () => {
+  it("keeps both series visible against the page and the surface in every theme, and apart from each other", () => {
+    for (const [name, theme] of Object.entries({ light, dark, ...styles })) {
+      for (const c of ["viz-1", "viz-2"]) {
+        for (const b of ["bg", "surface"]) expect(contrast(theme[c]!, theme[b]!), `${name} ${c} on ${b}`).toBeGreaterThanOrEqual(3);
+      }
+      if (name === "mono") expect(contrast(theme["viz-1"]!, theme["viz-2"]!)).toBeGreaterThanOrEqual(1.8);
+      else expect(theme["viz-1"]).not.toBe(theme["viz-2"]);
+    }
+  });
+});
+
 describe("Korean strings", () => {
   it("avoids the excluded sentence endings", () => {
     for (const text of Object.values(koreanStrings)) expect(text).not.toMatch(/(남|붙)습니다/);

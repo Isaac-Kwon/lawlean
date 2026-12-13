@@ -68,6 +68,8 @@
   --mdiv-ink-2: #191919;
   --mdiv-ink-3: #191919;
   --mdiv-ink-4: #ffffff;
+  --viz-1: #257de0;
+  --viz-2: #d95f1e;
 }
 :root[data-theme="dark"] {
   --bg: #1b1e23;
@@ -114,6 +116,8 @@
   --mdiv-ink-2: #ffffff;
   --mdiv-ink-3: #ffffff;
   --mdiv-ink-4: #191919;
+  --viz-1: #338ced;
+  --viz-2: #e76624;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -161,9 +165,12 @@
     --mdiv-ink-2: #ffffff;
     --mdiv-ink-3: #ffffff;
     --mdiv-ink-4: #191919;
+    --viz-1: #338ced;
+    --viz-2: #e76624;
   }
 }
 
+/* --viz-1, --viz-2: the two series of a chart (dataviz categorical slots 1 and 2; the mono theme tells them apart by lightness and the second series is also dashed). */
 /* --mseq-0..4 / --mdiv-0..4: fills of the law map and the heatmaps coloured by a metric (sequential one hue; diverging two hues around a neutral midpoint), with the ink that is read on each (dataviz palette steps). */
 /* --map-0 .. --map-4: law map arcs by the in-degree bin of the cited law (weak to strong); --map-basis: the line of a
    subordinate law to its parent. Each is at least 3:1 against --bg and --surface (test/tokens.test.ts). */
@@ -216,6 +223,8 @@
   --mdiv-ink-2: #ffffff;
   --mdiv-ink-3: #ffffff;
   --mdiv-ink-4: #191919;
+  --viz-1: #338ced;
+  --viz-2: #e76624;
 }
 
 /* Modern: square solid cards on near-black, gold for links and live values. Alarm and second-series colours are
@@ -268,6 +277,8 @@
   --mdiv-ink-2: #ffffff;
   --mdiv-ink-3: #ffffff;
   --mdiv-ink-4: #191919;
+  --viz-1: #338ced;
+  --viz-2: #e76624;
 }
 
 /* Mono: modern without chroma. Nothing may be told by colour: state is carried by shape and words. */
@@ -319,4 +330,6 @@
   --mdiv-ink-2: #ffffff;
   --mdiv-ink-3: #191919;
   --mdiv-ink-4: #191919;
+  --viz-1: #fafafa;
+  --viz-2: #9a9a9a;
 }

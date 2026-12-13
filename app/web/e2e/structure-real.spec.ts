@@ -38,3 +38,22 @@ for (const theme of ["light", "dark", "mono"]) {
     await shot(page, `structure-full-${theme}-bodies`);
   });
 }
+
+test("charts and the metric colouring on the full data", async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.route("**/lawlean-lean/version.json", (route) => route.fulfill({ status: 204 }));
+  await page.setViewportSize({ width: 1280, height: 1500 });
+  await page.goto("./#/charts");
+  await expect(page.getByTestId("trend-svg")).toBeVisible({ timeout: 90_000 });
+  const t0 = Date.now();
+  await expect(page.getByTestId("style-heatmap")).toHaveAttribute("data-rows", "30");
+  await page.getByLabel("All ministries").check();
+  await expect(page.getByTestId("style-heatmap")).not.toHaveAttribute("data-rows", "30");
+  console.log(`PERF style heatmap, all ministries: ${Date.now() - t0} ms, rows ${await page.getByTestId("style-heatmap").getAttribute("data-rows")}`);
+  await shot(page, "charts-full-data");
+  await page.goto("./#/map");
+  await expect(page.getByTestId("map-count")).toContainText(/\d{4} laws/, { timeout: 90_000 });
+  await page.getByTestId("metric-select").selectOption("max_sentence_len_mean");
+  await expect(page.getByTestId("metric-legend").locator("li[data-bin]").first()).toBeVisible({ timeout: 30_000 });
+  await shot(page, "metric-full-data");
+});

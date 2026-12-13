@@ -13,6 +13,7 @@ export type Route =
   | { view: "precedents"; id: string }
   | { view: "analysis"; arg: string }
   | { view: "map" }
+  | { view: "charts" }
   | { view: "structure"; tab: "matrix" | "flow" | "bodies" }
   | { view: "ego"; uid: string };
 
@@ -35,6 +36,7 @@ export function parseRoute(hash: string): Route {
   if (head === "precedents") return { view: "precedents", id: arg };
   if (head === "analysis") return { view: "analysis", arg };
   if (head === "map") return { view: "map" };
+  if (head === "charts") return { view: "charts" };
   if (head === "structure") return { view: "structure", tab: arg === "flow" || arg === "bodies" ? arg : "matrix" };
   if (head === "ego" && arg) return { view: "ego", uid: arg };
   return { view: "home" };
