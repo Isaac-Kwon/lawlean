@@ -3,7 +3,7 @@
   import type { LawMap, MapKind } from "@lawlean/data/lawmap";
   import type { Source } from "@lawlean/data/source";
   import {
-    bodyRefs, bodyStar, delegationFlows, LEVELS, matrixBin, matrixPairs, ministryMatrix, parseBodies, sankey,
+    bodyRefs, bodyStar, delegationFlows, LEVELS, matrixBin, matrixPairs, ministryMatrix, parseBodies, sankey, shortMinistry, topCells,
     type BodyRow, type Level,
   } from "@lawlean/data/structure";
   import Async from "../lib/Async.svelte";
@@ -29,8 +29,8 @@
   let withDeleg = $state(false);
   let picked = $state<[number, number] | null>(null);
   const kinds = $derived<MapKind[]>(withDeleg ? ["ref", "deleg"] : ["ref"]);
-  const cellSize = (n: number) => (n <= 24 ? 30 : n <= 70 ? 14 : 9);
-  const short = (s: string, n = 9) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
+  const short = (s: string, n: number) => (s.length > n ? s.slice(0, Math.max(n - 1, 1)) + "…" : s);
+  const cellSize = (n: number) => (n <= 24 ? 30 : n <= 50 ? 18 : 12);
 
   // ---- flow
   let domain = $state<string>("");
@@ -64,8 +64,9 @@
           {@const m = ministryMatrix(map, kinds)}
           {@const n = m.groups.length}
           {@const cs = cellSize(n)}
-          {@const left = 150}
-          {@const top = 120}
+          {@const left = 96}
+          {@const top = 84}
+          {@const strip = 14}
           <p class="muted small">{t("Rows cite, columns are cited. Each cell counts the pairs of laws between two ministries; ministries are ordered by domain.")}</p>
           <p class="toolbar">
             <label><input type="checkbox" bind:checked={withDeleg} /> {t("Count delegations too")}</label>
@@ -74,14 +75,21 @@
           <div class="scroll">
             <svg data-testid="matrix" data-groups={n} data-cells={m.cells.size} width={left + n * cs + 10} height={top + n * cs + 10} role="group" aria-label={t("Ministry matrix")}>
               {#each m.groups as g, i (g.domain + g.name)}
-                <text class="lbl" x={left - 6} y={top + i * cs + cs * 0.72} text-anchor="end" font-size={Math.min(12, cs - 1)}>{short(g.name, 12)}</text>
-                <text class="lbl" transform={`translate(${left + i * cs + cs * 0.7},${top - 6}) rotate(-60)`} font-size={Math.min(12, cs - 1)}>{short(g.name, 12)}</text>
+                <text class="lbl" x={left - strip - 4} y={top + i * cs + cs * 0.5 + Math.min(11, cs - 1) * 0.35} text-anchor="end" font-size={Math.min(11, cs - 1)} data-axis="row"><title>{g.name}</title>{shortMinistry(g.name)}</text>
+                <text class="lbl" transform={`translate(${left + i * cs + cs * 0.5 + Math.min(11, cs - 1) * 0.35},${top - strip - 4}) rotate(${cs < 20 ? -90 : -60})`} font-size={Math.min(11, cs - 1)} data-axis="col"><title>{g.name}</title>{shortMinistry(g.name)}</text>
               {/each}
-              {#each map.domains as d (d.id)}
+              {#each map.domains as d, di (d.id)}
                 {@const idx = m.groups.map((g, i) => (g.domain === d.id ? i : -1)).filter((i) => i >= 0)}
                 {#if idx.length}
-                  <line class="sep" x1={left} x2={left + n * cs} y1={top + idx[0]! * cs} y2={top + idx[0]! * cs} />
-                  <line class="sep" y1={top} y2={top + n * cs} x1={left + idx[0]! * cs} x2={left + idx[0]! * cs} />
+                  {@const a = idx[0]! * cs}
+                  {@const len = idx.length * cs}
+                  <line class="sep" x1={left - strip} x2={left + n * cs} y1={top + a} y2={top + a} />
+                  <line class="sep" y1={top - strip} y2={top + n * cs} x1={left + a} x2={left + a} />
+                  <rect class="strip s{di % 2}" data-domain={d.id} x={left - strip} y={top + a} width={strip} height={len}><title>{d.ko}</title></rect>
+                  <rect class="strip s{di % 2}" x={left + a} y={top - strip} width={len} height={strip}><title>{d.ko}</title></rect>
+                  {#if len >= 48}
+                    <text class="dlbl" transform={`translate(${left - strip / 2 + 3.5},${top + a + len / 2}) rotate(-90)`} text-anchor="middle">{short(d.ko, Math.floor(len / 11))}</text>
+                  {/if}
                 {/if}
               {/each}
               <rect class="frame" x={left} y={top} width={n * cs} height={n * cs} />
@@ -103,10 +111,18 @@
             {/each}
             <li class="muted small">{map.domains.map((d) => d.ko).join(" · ")}</li>
           </ul>
+          <details open={n > 24}>
+            <summary>{t("Heaviest ministry pairs")}</summary>
+            <ol class="top" data-testid="matrix-top">
+              {#each topCells(m) as c (c.i * n + c.j)}
+                <li><button type="button" class="link" data-i={c.i} data-j={c.j} onclick={() => (picked = [c.i, c.j])}>{m.groups[c.i]!.name} → {m.groups[c.j]!.name}</button> <span class="muted small">{c.pairs}</span></li>
+              {/each}
+            </ol>
+          </details>
           {#if picked}
             {@const pairs = matrixPairs(map, m, picked[0], picked[1], kinds)}
             <section class="card" data-testid="matrix-pairs">
-              <h2>{m.groups[picked[0]]!.name} → {m.groups[picked[1]]!.name} <span class="muted small">({pairs.length})</span></h2>
+              <h2 data-testid="pairs-title">{m.groups[picked[0]]!.name} → {m.groups[picked[1]]!.name} <span class="muted small">({pairs.length})</span></h2>
               <table>
                 <thead><tr><th>{t("Citing law")}</th><th>{t("Cited law")}</th><th>{t("Kind")}</th><th>{t("Weight")}</th></tr></thead>
                 <tbody>
@@ -137,8 +153,8 @@
           {@const lv = LEVELS.filter((l) => drawn.some((f) => f.from === l || f.to === l))}
           {@const H = 260}
           {@const sk = sankey(lv.map((l) => ({ id: l, column: LEVELS.indexOf(l) })), drawn.map((f) => ({ from: f.from, to: f.to, value: f.value })), H)}
-          {@const W = 640}
-          {@const colX = (c: number) => 20 + c * ((W - 60 - 150) / 2)}
+          {@const W = 720}
+          {@const colX = (c: number) => 20 + c * ((W - 30 - 290) / 2)}
           <p class="muted small">{t("Delegations from a statute to its decree and ministerial rule, counted in delegation clauses between laws.")}</p>
           <p class="toolbar">
             <label>{t("Domain")}
@@ -256,6 +272,8 @@
   .scroll { overflow: auto; max-height: 76vh; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg); }
   .lbl { fill: var(--text); }
   .sep { stroke: var(--border); stroke-width: 1; }
+  .strip { stroke: var(--border); } .strip.s0 { fill: var(--surface); } .strip.s1 { fill: var(--slot); }
+  .dlbl { fill: var(--muted); font-size: 10px; }
   .frame { fill: none; stroke: var(--border); }
   .cell { stroke: var(--bg); stroke-width: 0.5; cursor: pointer; }
   .cell.on { stroke: var(--text); stroke-width: 2; }

@@ -59,6 +59,19 @@ export function ministryMatrix(map: LawMap, kinds: MapKind[] = ["ref"]): Matrix 
   return { groups, index, cells, bins };
 }
 
+/** A short axis name: ministries with long names (commissions of one law) are cut; the full name stays in the hover and the pair list. */
+export function shortMinistry(name: string, max = 6): string {
+  const s = name.replace(/\s+/g, "");
+  return s.length > max ? s.slice(0, max - 1) + "…" : s;
+}
+
+/** The heaviest cells (citing, cited), for the ranked list that backs the grid when its cells are small. */
+export function topCells(m: Matrix, k = 10): { i: number; j: number; pairs: number }[] {
+  const n = m.groups.length;
+  return [...m.cells.entries()].map(([key, c]) => ({ i: Math.floor(key / n), j: key % n, pairs: c.pairs }))
+    .sort((a, b) => b.pairs - a.pairs || a.i - b.i || a.j - b.j).slice(0, k);
+}
+
 export const matrixBin = (m: Matrix, pairs: number): number => {
   let b = 0;
   m.bins.forEach((lo, i) => {

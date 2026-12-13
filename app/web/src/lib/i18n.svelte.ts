@@ -12,6 +12,7 @@ const ko: Record<string, string> = {
   "This data set has no law map, so there is no matrix to draw.": "이 자료에는 법령 지도가 없어 행렬을 그릴 수 없습니다.",
   "This data set has no law map, so there is no delegation flow to draw.": "이 자료에는 법령 지도가 없어 위임 흐름을 그릴 수 없습니다.",
   "Rows cite, columns are cited. Each cell counts the pairs of laws between two ministries; ministries are ordered by domain.": "행은 인용하는 부처, 열은 인용되는 부처입니다. 칸마다 두 부처 사이의 법령 쌍 수를 세며, 부처는 분야 순서로 늘어놓았습니다.",
+  "Heaviest ministry pairs": "참조가 가장 많은 부처 쌍",
   "Count delegations too": "위임도 함께 세기",
   "ministries": "개 부처",
   "Citing law": "인용하는 법령",
