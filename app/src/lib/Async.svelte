@@ -14,7 +14,7 @@
   {@render children(value)}
 {:catch error}
   <div class="page">
-    <p class="state error" role="alert">{error.message} <button type="button" onclick={() => location.reload()}>{t("Reload")}</button></p>
+    <p class="state error" role="alert">{t(error.message)} <button type="button" onclick={() => location.reload()}>{t("Reload")}</button></p>
   </div>
 {/await}
 

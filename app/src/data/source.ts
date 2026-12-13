@@ -25,4 +25,4 @@ export const createSource = (): Source => {
 
 /** The contract plus what this viewer also reads from the export. */
 export type Source = DataSource & Pick<ExportReader, 
-  "relations" | "lawCounts" | "lawParts" | "clauses" | "records" | "leanFiles" | "unitTerms" | "exporterCommit" | "dataVersion">;
+  "relations" | "lawCounts" | "lawParts" | "clauses" | "records" | "leanFiles" | "unitTerms" | "exporterCommit" | "dataVersion" | "leanVersion" | "leanApart">;

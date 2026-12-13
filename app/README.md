@@ -13,7 +13,8 @@ desktop app (`desktop/`).
 
 ```
 npm ci
-npm run dev        # dev server; serves fixtures/export at /lawlean-data/ (LAWLEAN_DATA_DIR overrides)
+npm run dev        # dev server; serves fixtures/export at /lawlean-data/ (LAWLEAN_DATA_DIR overrides;
+                  # LAWLEAN_LEAN_DIR serves a split Lean tree at /lawlean-lean/)
 npm run build      # dist/ (LAWLEAN_TARGET=gui builds dist-gui/ for the desktop app)
 npm test           # unit tests (vitest)
 npm run e2e        # Playwright against the production builds

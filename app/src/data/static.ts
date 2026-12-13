@@ -16,6 +16,10 @@ import { fold, usesName } from "./symbols";
 import { articleTree, lawTree } from "./tree";
 import { articleOf, compareUid, lawGoKr, lawOf, slicePoints, unitLabel, within } from "./uid";
 
+/** Shown wherever Lean is wanted and the Lean site of a split data set cannot be read (export.md §1). */
+export const LEAN_MISSING = "The Lean files are not available: the Lean site did not answer.";
+const LEAN_PATH = /^laws\/[^/]+\/lean\//;
+
 /** Citing laws loaded without asking; a much-cited law has thousands. */
 export const CITING_LAWS = 40;
 
@@ -46,6 +50,8 @@ interface ExportJson extends DatasetInfo {
   indexes: Record<"laws" | "terms" | "term_uses" | "symbols" | "symbol_uses" | "edges_summary", string[]>;
   /** "gzip" in a packed tree (gzip.ts); absent when the files are stored as they are. */
   encoding?: string;
+  /** Set when the Lean files are in their own tree; the URL is resolved against the data URL. */
+  lean?: { url: string };
   /** Path of provenance.json; absent in data sets without provenance. */
   provenance?: string;
 }
@@ -108,9 +114,27 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
   /** A file of the export tree, decompressed where the tree is packed. */
   private treeFile(path: string): Promise<string> {
     return this.cached("file:" + path, async () => {
-      const { encoding } = await this.exportJson();
+      const { encoding, lean } = await this.exportJson();
+      if (lean && LEAN_PATH.test(path)) return this.leanFile(path, lean.url);
       return encoding === "gzip" ? this.text(path + ".gz", this.baseUrl, true) : this.text(path);
     });
+  }
+
+  private leanBase(url: string): string {
+    return new URL(url.endsWith("/") ? url : url + "/", this.baseUrl).href;
+  }
+
+  /** A file of the Lean tree, stored as that tree's own export.json says. */
+  private async leanFile(path: string, url: string): Promise<string> {
+    try {
+      const base = this.leanBase(url);
+      const exp = await this.cached("lean-export", async () =>
+        JSON.parse(await this.text("export.json", base)) as { encoding?: string });
+      if (exp.encoding && exp.encoding !== "gzip") throw new Error(`unsupported encoding ${exp.encoding}`);
+      return await (exp.encoding === "gzip" ? this.text(path + ".gz", base, true) : this.text(path, base));
+    } catch {
+      throw new DataSourceError("network", LEAN_MISSING);
+    }
   }
 
   /** A file as it is stored: export.json, version.json, statute sources, and what `treeFile` asks for. */
@@ -188,6 +212,23 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
       if (e instanceof DataSourceError) return null;
       throw e;
     }
+  }
+
+  /** version.json of the tree that holds the Lean files: the data's own unless the data set is split. */
+  async leanVersion(): Promise<DataCommit | null> {
+    if (this.kind === "daemon") return null;
+    try {
+      const { lean } = await this.exportJson();
+      return parseVersion(await this.text("version.json", lean ? this.leanBase(lean.url) : this.baseUrl));
+    } catch (e) {
+      if (e instanceof DataSourceError) return null;
+      throw e;
+    }
+  }
+
+  /** Whether the Lean files are in a tree of their own. */
+  async leanApart(): Promise<boolean> {
+    return !!(await this.exportJson()).lean;
   }
 
   private async meta(law: string): Promise<Meta | null> {
@@ -482,7 +523,7 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
       read<RefRecord>(meta?.files.refs_out), read<Omit<ArticleNorms, "vocab">>(meta?.files.sym),
       read<Omit<SymbolInfo, "group">>(meta?.files.vocab), read<ClauseRecord>(meta?.files.clauses),
       read<LawRecord>(meta?.files.notes), read<LawRecord>(meta?.files.findings), read<RuleRecord>(meta?.files.rules),
-      meta?.files.lean_index[0] ? this.json<LeanIndex>(meta.files.lean_index[0]) : Promise.resolve({ decls: [] }),
+      meta?.files.lean_index[0] ? this.json<LeanIndex>(meta.files.lean_index[0]).catch(noDecls) : Promise.resolve({ decls: [] }),
     ]);
     // Lean files belong to the symbol group; only the declarations of this law's articles are its own.
     return { refs, sym, vocab, clauses, notes, findings, rules, decls: lean.decls.filter((d) => lawOf(d.article) === law) };
@@ -572,6 +613,11 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
 }
 
 /** A document that a law cites or is cited by, with edge counts per kind (index/edges_summary.tsv). */
+function noDecls(e: unknown): LeanIndex {
+  if (e instanceof DataSourceError && e.message === LEAN_MISSING) return { decls: [] } as unknown as LeanIndex;
+  throw e;
+}
+
 export interface Relation {
   law: string;
   title: string | null;

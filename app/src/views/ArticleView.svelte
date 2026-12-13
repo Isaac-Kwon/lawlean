@@ -79,7 +79,8 @@
     const parent = (await source.lawTree(own))?.law.parent_uid;
     const [clauses, terms, records, lean, leanFiles] = await Promise.all([
       source.clauses(article), source.unitTerms(article, parent ? [own, parent] : [own]), source.records(own),
-      source.lean(article, leanVariant), source.leanFiles(article, leanVariant),
+      source.lean(article, leanVariant).catch(() => null),
+      source.leanFiles(article, leanVariant).catch(() => []),
     ]);
     return {
       marks: { clauses: clauses ?? [], terms, notes: records.notes }, hasClauses: clauses !== null,
