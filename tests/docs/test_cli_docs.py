@@ -234,6 +234,32 @@ def test_reduced_motion_removes_transitions(browser, server):
     context.close()
 
 
+HEADER_BOXES = """() => [...document.querySelectorAll('.md-header__topic')].map(e => {
+  const r = e.getBoundingClientRect(), c = getComputedStyle(e);
+  return {text: e.textContent.trim(), l: r.left, r: r.right, t: r.top, b: r.bottom, shown: parseFloat(c.opacity) > 0.05 && c.visibility !== 'hidden'};
+})"""
+
+
+@pytest.mark.parametrize("path", ["/docs/cli-reference/explorer/", "/ko/docs/cli-reference/explorer/", "/docs/cli-reference/llm/",
+                                  "/ko/docs/cli-reference/collection/", "/docs/cli-reference/"])
+@pytest.mark.parametrize("scrolled", [False, True])
+def test_header_brand_and_title_do_not_overlap_at_375px(browser, server, path, scrolled):
+    context = browser.new_context(viewport={"width": 375, "height": 800})
+    page = context.new_page()
+    page.goto(server + path)
+    page.wait_for_load_state("networkidle")
+    if scrolled:
+        page.evaluate("window.scrollTo(0, 700)")
+        page.wait_for_function("() => document.querySelector('.md-header__title--active')")
+    page.wait_for_timeout(900)  # let the topic transition settle
+    shown = [b for b in page.evaluate(HEADER_BOXES) if b["shown"]]
+    assert shown, "no header title is visible"
+    for i, a in enumerate(shown):
+        for b in shown[i + 1:]:
+            assert a["r"] <= b["l"] + 0.5 or b["r"] <= a["l"] + 0.5 or a["b"] <= b["t"] or b["b"] <= a["t"], (a, b)
+    context.close()
+
+
 def test_screenshots(browser, server, doc):
     out = os.environ.get("LAWLEAN_DOCS_SHOTS")
     if not out:
@@ -249,7 +275,8 @@ def test_screenshots(browser, server, doc):
             ex = "window.lawleanCliExplorer"
             page.evaluate(f"id => {ex}.select(id)", "c:" + cmd["id"])
             page.evaluate(f"id => {ex}.select(id)", f"v:{cmd['id']}:{opt['name']}:{opt['choices'][0]}")
-            page.wait_for_timeout(400)
+            page.locator("#cli-explorer").scroll_into_view_if_needed()
+            page.wait_for_timeout(900)  # header title transition settles before the picture
             page.locator("#cli-explorer").screenshot(path=str(out / f"explorer-{device}-{scheme}.png"))
             page.screenshot(path=str(out / f"page-{device}-{scheme}.png"))
             assert errors == []
