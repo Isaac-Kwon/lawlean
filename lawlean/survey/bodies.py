@@ -39,7 +39,7 @@ VERB = r"(?:둔다|둘 수 있다|설치한다|설치할 수 있다|설치ㆍ운
 _SUF = "|".join(SUFFIXES)
 RE_CREATE = re.compile(rf"(?P<name>[가-힣A-Za-z0-9ㆍ·]{{2,40}}?(?:{_SUF}))(?:를|을) (?P<verb>{VERB})")
 RE_TOKEN = re.compile(rf"[가-힣A-Za-z0-9ㆍ·]{{2,40}}?(?:{_SUF})(?![가-힣])")
-RE_QUALIFIER = re.compile(r"(?:[가-힣A-Za-z0-9ㆍ·]+ )?[가-힣ㆍ·]+ ?단위 $")
+RE_QUALIFIER = re.compile(r"(?:[가-힣A-Za-z0-9ㆍ·]+ )?[가-힣ㆍ·]*(?: ?단위|급) $")      # 읍ㆍ면ㆍ동 단위, 사단급: level of the body
 VERB_KIND = {"둔": "둔다", "설": None}
 
 

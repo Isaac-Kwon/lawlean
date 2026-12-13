@@ -48,3 +48,9 @@ def test_level_qualified_body_is_its_own_name():
     (name, _), = bodies.creations(txt)
     assert name == "읍ㆍ면ㆍ동 단위 지역사회보장협의체"
     assert bodies.qualified_start("시ㆍ군ㆍ구에 지역사회보장협의체를 둔다", 7) == 7
+
+
+def test_class_qualified_body_is_its_own_name():
+    txt = "사단급 군급식위원회를 둔다."
+    (name, _), = bodies.creations(txt)
+    assert name == "사단급 군급식위원회"
