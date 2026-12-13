@@ -4,6 +4,20 @@
   hub_laws, open_texture, pilot_candidates, pending_changes (.csv) and summary.md. See INSTRUCTIONS §6.
 Usage: python scripts/03_analyses.py --out out [--today 2026-12-09]
 
+broken_refs.csv columns (G7.2; every row is a review candidate, not an error):
+  src, law, surface, target, reason, via, start   the reference (reason: 삭제된 조문 = target exists and is deleted,
+                                                  없는 단위 = no such unit; start = offset in the source text)
+  kind          deleted | missing
+  src_in_force  status of the citing law's pinned text on --today: in_force | pending | unavailable | repealed | unknown
+  tgt_in_force  the same for the cited law (lawlean.quality.dates, Q1.1 date table)
+  legacy        the citing law was promulgated before 1948-07-17
+  grade, cause  confirmed | likely | candidate | withdrawn, by rule (lawlean/graph/broken.py), from the audit of
+                2026-12-13: withdrawn = legacy instrument, text not in force on --today, cited law without articles,
+                items held in an image or table, deliberate pre-amendment citation; confirmed = deleted target (95% of
+                40 read by hand genuine) or a missing unit in a law written by name (11 of 12); likely = missing unit
+                in the parent law (via 법/영/같은 법); candidate = missing unit inside one law (1 of 24 genuine before
+                the G7.1 fixes). summary.md gives the counts of every split.
+
 [한국어]
 3단계: 관계도 위에서 바로 할 수 있는 규칙 기반 분석 (LLM 불필요).
 
@@ -34,6 +48,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from lawlean.graph import broken as brk  # noqa: E402
 from lawlean.platform import log  # noqa: E402
 from lawlean.quality import dates  # noqa: E402
 
@@ -53,6 +68,61 @@ def write_csv(path: Path, header: list[str], rows) -> int:
             w.writerow(r)
             n += 1
     return n
+
+
+BROKEN_HEADER = ["src", "law", "surface", "target", "reason", "via", "start", "kind", "src_in_force", "tgt_in_force",
+                 "legacy", "grade", "cause"]
+
+
+def grade_broken(broken: list, out: Path, laws: dict, ld, today: str) -> list:
+    """Rows of broken_refs.csv: the edge columns of the first pass plus kind, in-force state of both laws on `today`,
+    legacy and grade (lawlean.graph.broken holds the rules)."""
+    need_src = {r[0] for r in broken}
+    anc: dict[str, set] = {}
+    for r in broken:
+        p = r[3].split(".")
+        anc[r[3]] = {".".join(p[:k]) for k in range(2, len(p))}
+    need = need_src | set().union(*anc.values()) if anc else need_src
+    text: dict[str, str] = {}
+    for line in log.lines(out / "units.jsonl", "원문 읽기"):
+        if line[9:line.index('"', 9)] in need:
+            u = json.loads(line)
+            text[u["uid"]] = u.get("text") or ""
+    rows = []
+    for src, law, surface, target, reason, via, start in broken:
+        s_law, t_law = src.split(".")[0], target.split(".")[0]
+        sl, tl = laws.get(s_law, {}), laws.get(t_law, {})
+        kind = brk.kind_of(reason)
+        s_st, t_st = ld.status_at(s_law, today), ld.status_at(t_law, today)
+        legacy = brk.is_legacy(ld.promulgated(s_law), sl.get("kind"))
+        cue = kind == "deleted" and start != "" and brk.has_old_cue(text.get(src, ""), int(start), surface)
+        img = kind == "missing" and brk.in_image_or_table([text.get(u, "") for u in sorted(anc[target])])
+        g, cause = brk.grade(kind=kind, via=via, src_status=s_st, tgt_status=t_st, legacy=legacy,
+                             tgt_empty=bool(tl) and tl["n_articles"] - tl["n_deleted_articles"] <= 0,
+                             tgt_in_image=img, old_cue=cue)
+        rows.append([src, law, surface, target, reason, via, start, kind, s_st, t_st, str(legacy).lower(), g, cause])
+    return rows
+
+
+def broken_summary(rows: list, today: str) -> list[str]:
+    """summary.md section: counts of broken_refs.csv per kind, in-force state of both laws, legacy and grade."""
+    h = {k: i for i, k in enumerate(BROKEN_HEADER)}
+    key = lambda r: (r[h["kind"]], r[h["src_in_force"]], r[h["tgt_in_force"]], r[h["legacy"]], r[h["grade"]])  # noqa: E731
+    split = Counter(key(r) for r in rows)
+    both = [r for r in rows if r[h["src_in_force"]] == r[h["tgt_in_force"]] == "in_force" and r[h["legacy"]] == "false"]
+    out = ["", "## References to deleted or non-existent units (broken_refs.csv)", "",
+           f"Every row is a review candidate, not an error. Reference date {today}. {len(rows)} rows.",
+           "The rules for the columns and the grades are in lawlean/graph/broken.py and the docstring of this script.",
+           "", "Rows by kind and grade:", "", "| kind | confirmed | likely | candidate | withdrawn | all |", "|---|---|---|---|---|---|"]
+    for kind in ("deleted", "missing"):
+        n = Counter(r[h["grade"]] for r in rows if r[h["kind"]] == kind)
+        out.append(f"| {kind} | " + " | ".join(str(n[g]) for g in brk.GRADES) + f" | {sum(n.values())} |")
+    out += ["", f"Both laws in force on the reference date and not legacy: {len(both)} rows "
+            + ", ".join(f"{g} {n}" for g, n in sorted(Counter(r[h['grade']] for r in both).items())) + ".",
+            "", "Every split (kind, src_in_force, tgt_in_force, legacy, grade):", "",
+            "| kind | src_in_force | tgt_in_force | legacy | grade | rows |", "|---|---|---|---|---|---|"]
+    out += [f"| {' | '.join(k)} | {n} |" for k, n in sorted(split.items())]
+    return out
 
 
 def main() -> None:
@@ -112,9 +182,10 @@ def main() -> None:
         dst = e["dst"]
         dst_law = dst.split(".")[0]
         dst_art = ".".join(dst.split(".")[:2])
-        if e.get("dst_missing") or dst in deleted or dst_art in deleted:
-            broken.append([e["src"], title(e["src"]), e["surface"], e.get("dst_missing") or dst,
-                           "삭제된 조문" if (dst in deleted or dst_art in deleted) else "없는 단위", e["via"]])
+        reason = brk.is_broken(e, deleted)
+        if reason:
+            broken.append([e["src"], title(e["src"]), e["surface"], e.get("dst_missing") or dst, reason, e["via"],
+                           e.get("start", "")])
         if dst_law != src_law:
             law_in[dst_law] += 1
             if laws.get(src_law, {}).get("parent_uid") == dst_law or laws.get(src_law, {}).get("law_uid_root") == dst_law:
@@ -124,8 +195,9 @@ def main() -> None:
             sanctioned.add(dst_art)
 
     stats = {}
-    stats["broken_refs"] = write_csv(ad / "broken_refs.csv",
-                                     ["src", "law", "surface", "target", "reason", "via"], broken)
+    broken_rows = grade_broken(broken, out, laws, ld, args.today)
+    stats["broken_refs"] = write_csv(ad / "broken_refs.csv", BROKEN_HEADER, broken_rows)
+    stats.update({"broken_refs_" + g: n for g, n in Counter(r[BROKEN_HEADER.index("grade")] for r in broken_rows).items()})
     # 위임 공백: 위임 문구가 있는 조문인데 하위법령에서 인용 없음
     gaps = []
     for art, subs in deleg_by_art.items():
@@ -184,6 +256,7 @@ def main() -> None:
 
     md = ["# 규칙 기반 분석 요약", "", f"기준일 {args.today}, 법령 {len(laws)}건", ""]
     md += [f"- {k}: {v}" for k, v in stats.items()]
+    md += broken_summary(broken_rows, args.today)
     md += ["", "## 많이 인용되는 법령 (상위 15)"] + [f"- {laws[u]['title']}: {c}" for u, c in law_in.most_common(15) if u in laws]
     md += ["", "## 불확정 개념 (상위 10)"] + [f"- {p}: {c}" for p, c in ot_total.most_common(10)]
     md += ["", "## 시범 형식화 후보 (외부 의존 적은 순 상위 15)"] + [f"- {r[1]} ({r[2]}개 조, 외부참조 {r[3]})" for r in pilots[:15]]

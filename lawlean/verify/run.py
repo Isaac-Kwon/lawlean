@@ -8,7 +8,7 @@ from pathlib import Path
 
 from lawlean.llmops import lawgo, runs
 from lawlean.llmops.lawgo_net import write_json, write_jsonl
-from lawlean.verify import core, crosslaw, delegation, samelaw
+from lawlean.verify import broken, core, crosslaw, delegation, samelaw
 
 STAGE = "verify-refs"
 LABELS = Path(__file__).resolve().parent / "labels"
@@ -181,7 +181,7 @@ def delegation_section(drows: list, dapi: list, dmissed: list, phrases: Counter,
 
 
 def run(graph_dir: Path, cache: Path, out_root: Path, view, network: Path | None = None, to: Path | None = None,
-        seed: int = 0) -> Path:
+        seed: int = 0, broken_csv: Path | None = None) -> Path:
     view.phase("building the API network from the response cache")
     edges, covered, mst = crosslaw.api_network(cache, network)
     view.phase("comparing article pairs")
@@ -222,7 +222,7 @@ def run(graph_dir: Path, cache: Path, out_root: Path, view, network: Path | None
     same = [s for _, ss, _ in results for s in ss]
     total = Counter()
     for s in same:
-        for k in ("edges", "cross_edges", "ok", "range_interior", "range_edges", "mentions", "covered"):
+        for k in ("edges", "cross_edges", "ok", "range_interior", "range_edges", "mentions", "covered", "not_unit"):
             total[k] += s[k]
     flags = sum((s["flags"] for s in same), Counter())
     cands = sum((s["candidates"] for s in same), Counter())
@@ -289,12 +289,19 @@ def run(graph_dir: Path, cache: Path, out_root: Path, view, network: Path | None
         out.append(f"| {f} | {n} | {frac([v[0], v[0] - v[1]]) if v else '-'} |")
     out += ["", f"Edge precision, seeded random sample: {frac(edge_prec.get('all'))}.", "",
             "### Reference-like text with no edge", "",
-            f"Mentions in live articles: {total['mentions']}, overlapping an edge: {total['covered']}.", "",
+            f"Mentions in live articles: {total['mentions']}, overlapping an edge: {total['covered']}, read by 02 as no unit "
+            f"citation (annex row, treaty article, replacement wording …): {total['not_unit']}.", "",
             "| kind | mentions |", "|---|---|"]
     out += [f"| {k} | {n} |" for k, n in cands.most_common()]
     out += ["", f"Recall, seeded sample of {n_units} units read by hand: {frac(recall)} written references have "
             "the right edge (a range counts its two written ends)."]
     out += deleg_out
+    flagged_rows = broken.flagged_from_csv(broken_csv) if broken_csv else broken.flagged_from_graph(graph)
+    broken_res = broken.check(broken.read_labels(), flagged_rows, bool(broken_csv))
+    out += broken.section(broken_res, bool(broken_csv))
+    counts["broken_labels"] = {"outcome": {"/".join(k): v for k, v in broken_res["outcome"].items()},
+                               "by_grade": broken_res["by_grade"], "lost": broken_res["lost"],
+                               "residue": broken_res["residue"]}
 
     rd = Path(to) if to else runs.new_run_dir(out_root, STAGE)
     (rd / "samples").mkdir(parents=True, exist_ok=True)
@@ -306,10 +313,11 @@ def run(graph_dir: Path, cache: Path, out_root: Path, view, network: Path | None
                write_jsonl(rd / "delegation_missed.jsonl", dmissed)]
     outputs += [write_jsonl(rd / "samples" / f"{k}.jsonl", v) for k, v in picked.items()]
     inputs = [Path(graph_dir) / n for n in ("edges.jsonl", "units.jsonl", "laws.jsonl", "law_edges.csv")]
+    inputs += [Path(broken_csv)] if broken_csv else []
     manifest = Path(cache) / "manifest.json"
     inputs += [manifest] if manifest.exists() else []
     runs.write_manifest(rd, STAGE, params={"graph": str(graph_dir), "cache": str(cache), "network": str(network or ""),
-                                           "seed": seed},
+                                           "seed": seed, "broken_csv": str(broken_csv or "")},
                         outputs=outputs, inputs=[{"file": p.as_posix(), "sha256": runs.sha256(p)} for p in inputs])
     view.log(f"wrote {rd.name}: " + json.dumps(dict(status)))
     return rd
