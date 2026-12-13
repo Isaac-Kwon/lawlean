@@ -26,6 +26,10 @@ Rule-based analyses over the corpus and the graph.
 | [`quantities`](#analysis-quantities) | Numbers in sym answers as typed values (N1.1) |
 | [`reader-bundle`](#analysis-reader-bundle) | Article reading bundles: 준용 targets, terms, delegation chain, 부칙, decisions (RE1) |
 | [`reader-impact`](#analysis-reader-impact) | Amendment impact index: what depends on each article, to what depth (RE3) |
+| [`survey-abbrev`](#analysis-survey-abbrev) | Defined-term and abbreviation consistency review candidates (PA4) |
+| [`survey-complexity`](#analysis-survey-complexity) | Article complexity metrics and composite score by law, ministry and year (PA2) |
+| [`survey-delegation-scope`](#analysis-survey-delegation-scope) | Scope classes of the delegations: stated, partial, blanket, procedure (PA7) |
+| [`survey-network`](#analysis-survey-network) | Law and article network: degree, PageRank, k-core, betweenness, communities, reading burden (PA1) |
 | [`sym-analyze`](#analysis-sym-analyze) | Word, citation, closure and grounding analyses of a recovered sym run (Q2) |
 | [`temporal`](#analysis-temporal) | Time axis over the version chain (needs full history) |
 | [`term-clusters`](#analysis-term-clusters) | Frequent terms and clusters |
@@ -536,6 +540,88 @@ lawlean-cli analysis reader-impact --graph <GRAPH>
 | `--max-depth` | `integer` | `3` |  | 자유 입력 (number) | how many steps of dependents to follow |
 | `--cap` | `integer` | `300` |  | 자유 입력 (number) | largest number of entries listed per article |
 | `--check` (반복 가능) | `string` |  |  | 자유 입력 (text); `@파일` 가능 | article uid to check against an independent scan; repeat for several |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+
+### `analysis survey-abbrev` { #analysis-survey-abbrev }
+
+Defined-term and abbreviation consistency review candidates (PA4)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+**예시**
+
+```bash
+lawlean-cli analysis survey-abbrev --graph <GRAPH>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--graph` | `string` |  | 예 | `runs`에서 | graph run (id under out/runs or directory) |
+| `--seed` | `integer` | `20261213` |  | 자유 입력 (number) | seed of every sampling step |
+| `--judgements` | `path` |  |  | 자유 입력 (path) | json file with the hand judgement of the 30-row samples |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | status lines (the default; kept for the stage wrapper) |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+
+### `analysis survey-complexity` { #analysis-survey-complexity }
+
+Article complexity metrics and composite score by law, ministry and year (PA2)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+**예시**
+
+```bash
+lawlean-cli analysis survey-complexity --graph <GRAPH>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--graph` | `string` |  | 예 | `runs`에서 | graph run (id under out/runs or directory) |
+| `--seed` | `integer` | `20261213` |  | 자유 입력 (number) | seed of every sampling step |
+| `--judgements` | `path` |  |  | 자유 입력 (path) | json file with the hand judgement of the 30-row samples |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | status lines (the default; kept for the stage wrapper) |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+
+### `analysis survey-delegation-scope` { #analysis-survey-delegation-scope }
+
+Scope classes of the delegations: stated, partial, blanket, procedure (PA7)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+**예시**
+
+```bash
+lawlean-cli analysis survey-delegation-scope --graph <GRAPH> --rules <RULES>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--graph` | `string` |  | 예 | `runs`에서 | graph run (id under out/runs or directory) |
+| `--rules` | `string` |  | 예 | 자유 입력 (text) | extract_rules run with delegations.jsonl |
+| `--seed` | `integer` | `20261213` |  | 자유 입력 (number) | seed of every sampling step |
+| `--judgements` | `path` |  |  | 자유 입력 (path) | json file with the hand judgement of the 30-row samples |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | status lines (the default; kept for the stage wrapper) |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+
+### `analysis survey-network` { #analysis-survey-network }
+
+Law and article network: degree, PageRank, k-core, betweenness, communities, reading burden (PA1)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+**예시**
+
+```bash
+lawlean-cli analysis survey-network --graph <GRAPH>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--graph` | `string` |  | 예 | `runs`에서 | graph run (id under out/runs or directory) |
+| `--analyses` | `string` |  |  | 자유 입력 (text) | analyses run, for the hub_laws cross-check |
+| `--seed` | `integer` | `20261213` |  | 자유 입력 (number) | seed of every sampling step |
+| `--judgements` | `path` |  |  | 자유 입력 (path) | json file with the hand judgement of the 30-row samples |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | status lines (the default; kept for the stage wrapper) |
 | `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
 
 ### `analysis sym-analyze` { #analysis-sym-analyze }

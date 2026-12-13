@@ -6356,6 +6356,526 @@
    "target": "tool_analysis_reader_impact"
   },
   {
+   "description": "Defined-term and abbreviation consistency review candidates (PA4)",
+   "examples": [
+    "lawlean-cli analysis survey-abbrev --graph <GRAPH>"
+   ],
+   "group": "analysis",
+   "id": "analysis.survey-abbrev",
+   "kind": "tool",
+   "name": "survey-abbrev",
+   "options": [
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--graph"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "graph run (id under out/runs or directory)",
+     "multiple": false,
+     "name": "graph",
+     "positional": false,
+     "provider": "runs",
+     "provider_args": {
+      "artifact": "edges"
+     },
+     "provider_where": "Runs in out/runs and out/legacy. Arguments: stage (several separated by commas), artifact (the run must output it; several separated by commas mean any of them), stage, status (default succeeded). The run that is current for its stage is marked.",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": 20261213,
+     "flags": [
+      "--seed"
+     ],
+     "free_text": true,
+     "free_text_kind": "number",
+     "help": "seed of every sampling step",
+     "multiple": false,
+     "name": "seed",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a number.",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--judgements"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "json file with the hand judgement of the 30-row samples",
+     "multiple": false,
+     "name": "judgements",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": false,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [
+      "--plain"
+     ],
+     "choices": null,
+     "default": false,
+     "flags": [
+      "--no-tui"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "status lines (the default; kept for the stage wrapper)",
+     "multiple": false,
+     "name": "plain",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--job"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Queue the command on the daemon instead of running it here.",
+     "multiple": false,
+     "name": "job",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Defined-term and abbreviation consistency review candidates (PA4)",
+   "target": "tool_analysis_survey_abbrev"
+  },
+  {
+   "description": "Article complexity metrics and composite score by law, ministry and year (PA2)",
+   "examples": [
+    "lawlean-cli analysis survey-complexity --graph <GRAPH>"
+   ],
+   "group": "analysis",
+   "id": "analysis.survey-complexity",
+   "kind": "tool",
+   "name": "survey-complexity",
+   "options": [
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--graph"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "graph run (id under out/runs or directory)",
+     "multiple": false,
+     "name": "graph",
+     "positional": false,
+     "provider": "runs",
+     "provider_args": {
+      "artifact": "edges"
+     },
+     "provider_where": "Runs in out/runs and out/legacy. Arguments: stage (several separated by commas), artifact (the run must output it; several separated by commas mean any of them), stage, status (default succeeded). The run that is current for its stage is marked.",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": 20261213,
+     "flags": [
+      "--seed"
+     ],
+     "free_text": true,
+     "free_text_kind": "number",
+     "help": "seed of every sampling step",
+     "multiple": false,
+     "name": "seed",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a number.",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--judgements"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "json file with the hand judgement of the 30-row samples",
+     "multiple": false,
+     "name": "judgements",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": false,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [
+      "--plain"
+     ],
+     "choices": null,
+     "default": false,
+     "flags": [
+      "--no-tui"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "status lines (the default; kept for the stage wrapper)",
+     "multiple": false,
+     "name": "plain",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--job"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Queue the command on the daemon instead of running it here.",
+     "multiple": false,
+     "name": "job",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Article complexity metrics and composite score by law, ministry and year (PA2)",
+   "target": "tool_analysis_survey_complexity"
+  },
+  {
+   "description": "Scope classes of the delegations: stated, partial, blanket, procedure (PA7)",
+   "examples": [
+    "lawlean-cli analysis survey-delegation-scope --graph <GRAPH> --rules <RULES>"
+   ],
+   "group": "analysis",
+   "id": "analysis.survey-delegation-scope",
+   "kind": "tool",
+   "name": "survey-delegation-scope",
+   "options": [
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--graph"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "graph run (id under out/runs or directory)",
+     "multiple": false,
+     "name": "graph",
+     "positional": false,
+     "provider": "runs",
+     "provider_args": {
+      "artifact": "edges"
+     },
+     "provider_where": "Runs in out/runs and out/legacy. Arguments: stage (several separated by commas), artifact (the run must output it; several separated by commas mean any of them), stage, status (default succeeded). The run that is current for its stage is marked.",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--rules"
+     ],
+     "free_text": true,
+     "free_text_kind": "text",
+     "help": "extract_rules run with delegations.jsonl",
+     "multiple": false,
+     "name": "rules",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: free text.",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": 20261213,
+     "flags": [
+      "--seed"
+     ],
+     "free_text": true,
+     "free_text_kind": "number",
+     "help": "seed of every sampling step",
+     "multiple": false,
+     "name": "seed",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a number.",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--judgements"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "json file with the hand judgement of the 30-row samples",
+     "multiple": false,
+     "name": "judgements",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": false,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [
+      "--plain"
+     ],
+     "choices": null,
+     "default": false,
+     "flags": [
+      "--no-tui"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "status lines (the default; kept for the stage wrapper)",
+     "multiple": false,
+     "name": "plain",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--job"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Queue the command on the daemon instead of running it here.",
+     "multiple": false,
+     "name": "job",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Scope classes of the delegations: stated, partial, blanket, procedure (PA7)",
+   "target": "tool_analysis_survey_delegation_scope"
+  },
+  {
+   "description": "Law and article network: degree, PageRank, k-core, betweenness, communities, reading burden (PA1)",
+   "examples": [
+    "lawlean-cli analysis survey-network --graph <GRAPH>"
+   ],
+   "group": "analysis",
+   "id": "analysis.survey-network",
+   "kind": "tool",
+   "name": "survey-network",
+   "options": [
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--graph"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "graph run (id under out/runs or directory)",
+     "multiple": false,
+     "name": "graph",
+     "positional": false,
+     "provider": "runs",
+     "provider_args": {
+      "artifact": "edges"
+     },
+     "provider_where": "Runs in out/runs and out/legacy. Arguments: stage (several separated by commas), artifact (the run must output it; several separated by commas mean any of them), stage, status (default succeeded). The run that is current for its stage is marked.",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--analyses"
+     ],
+     "free_text": true,
+     "free_text_kind": "text",
+     "help": "analyses run, for the hub_laws cross-check",
+     "multiple": false,
+     "name": "analyses",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: free text.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": 20261213,
+     "flags": [
+      "--seed"
+     ],
+     "free_text": true,
+     "free_text_kind": "number",
+     "help": "seed of every sampling step",
+     "multiple": false,
+     "name": "seed",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a number.",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--judgements"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "json file with the hand judgement of the 30-row samples",
+     "multiple": false,
+     "name": "judgements",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": false,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [
+      "--plain"
+     ],
+     "choices": null,
+     "default": false,
+     "flags": [
+      "--no-tui"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "status lines (the default; kept for the stage wrapper)",
+     "multiple": false,
+     "name": "plain",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--job"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Queue the command on the daemon instead of running it here.",
+     "multiple": false,
+     "name": "job",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Law and article network: degree, PageRank, k-core, betweenness, communities, reading burden (PA1)",
+   "target": "tool_analysis_survey_network"
+  },
+  {
    "description": "Word, citation, closure and grounding analyses of a recovered sym run (Q2)",
    "examples": [
     "lawlean-cli analysis sym-analyze --run <RUN> --out <OUT>"
