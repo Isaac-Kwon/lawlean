@@ -76,7 +76,13 @@ def test_unique_ids_and_known_targets():
 def test_tool_specs_snapshot_is_current():
     """The snapshot of the scripts' own argparse definitions must equal a fresh read (regenerate with
     ``python -m lawlean.platform.tools --regen``)."""
-    assert tools.regenerate() == tools.load_specs()
+    fresh, saved = tools.regenerate(), tools.load_specs()
+    # An optional package that is not importable here (the ml tree, absent on CI) reads as an error entry:
+    # compare only the targets this checkout can introspect, and never depend on a sibling checkout.
+    ok = {k for k, v in fresh.items() if not (isinstance(v, dict) and "error" in v)}
+    assert ok, "no target could be introspected"
+    assert {k: fresh[k] for k in ok} == {k: saved[k] for k in ok}
+    assert set(fresh) == set(saved)
 
 
 @pytest.mark.parametrize("cmd", schema.commands(), ids=lambda c: c.id)
