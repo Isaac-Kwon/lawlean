@@ -5,6 +5,8 @@
     predecessors(flow, "graph.build", 2)   # {command id: distance}, what must run before
     successors(flow, "graph.build", 1)     # what it enables
 
+    plan(flow, {"kind": "command", "id": "graph.build"})   # jobs to run, in a valid order (see "Plans" below)
+
 scripts/dev/cli_docs.py calls build_flow() and writes website/docs/assets/command-flow.json (`cli_docs.py --check` keeps
 it in sync); the docs page draws it. Everything is derived from the code; nothing is written by hand.
 
@@ -62,7 +64,10 @@ def build_flow(doc: dict | None = None) -> dict:
     for c in cmds:
         node = {"id": c["id"], "group": c["group"], "name": c["name"], "kind": c["kind"], "target": c["target"], "summary": c["summary"],
                 "summary_ko": c.get("summary_ko") or "", "resource_class": c.get("resource_class") or "",
-                "inputs": [], "outputs": []}
+                "inputs": [], "outputs": [],
+                "required_options": [{"name": o["name"], "flag": o["flags"][0], "positional": bool(o.get("positional")),
+                                      "type": o["type"]}
+                                     for o in c["options"] if o["required"] and o["name"] != "input_run"]}
         s = registry.get(c["target"]) if c["kind"] in ("stage", "tool") else None
         if s is not None:
             if c["kind"] == "stage":
@@ -166,3 +171,142 @@ def predecessors(flow: dict, command: str, depth: int = 99) -> dict[str, int]:
 def successors(flow: dict, command: str, depth: int = 99) -> dict[str, int]:
     """Commands that read something ``command`` produces, up to ``depth`` links away, as {command id: distance}."""
     return _adjacent(flow, "from", "to", command, depth)
+
+
+# ---------------------------------------------------------------- plans
+PLAN_SCHEMA = "lawlean.flow-plan/v1"
+EXPECTED_GOALS = [{"kind": "command", "id": "llm.sym-merge"}, {"kind": "command", "id": "analysis.survey-penalty"},
+                  {"kind": "artifact", "id": "analysis"}]
+
+
+def _flag_name(flag: str) -> str:
+    return flag.lstrip("-").replace("-", "_")
+
+
+def goals(flow: dict) -> list[dict]:
+    """What a plan can be made for: every stage or tool command, and every artifact a registered stage outputs."""
+    out = [{"kind": "command", "id": n["id"]} for n in flow["nodes"] if n["kind"] in ("stage", "tool")]
+    return out + [{"kind": "artifact", "id": a} for a in flow["artifacts"] if a != TOOL_OUTPUT]
+
+
+def plan(flow: dict, goal: dict, choices: dict | None = None) -> dict:
+    """The jobs that bring about ``goal`` ({"kind": "command" | "artifact", "id": ...}), as a daemon-ready job list.
+
+    The closure runs back through every *required* declared input (optional inputs and options that accept any run are
+    not followed: the latter appear as placeholders). Steps come in a valid order (producers before consumers; depth
+    first, inputs in declaration order). Where several commands produce the artifact an input needs, the plan lists the
+    choice under ``choices`` (key ``"<consumer>:<artifact or option>"``) and takes the first producer unless ``choices``
+    names another. Each step is the body of ``POST /v1/jobs`` (daemon-api.md, JobRequest) plus ``depends_on``: the
+    earlier steps whose outputs it reads. A run it reads from step ``sN`` is written ``"step:sN"`` in ``request.inputs``
+    (artifact -> run) or ``request.params`` (an option that selects a run); a value the reader must supply is a
+    ``"<placeholder>"`` string. ``shell`` is the same step as a command line; ``jobs`` is the list of request bodies
+    (``{"id", "depends_on", **request}``) that the daemon can take once it supports ``depends_on``.
+    """
+    choices = choices or {}
+    nodes = {n["id"]: n for n in flow["nodes"]}
+    picked: list[dict] = []
+    if goal["kind"] == "command":
+        if goal["id"] not in nodes or nodes[goal["id"]]["kind"] not in ("stage", "tool"):
+            raise KeyError(f"not a command that runs as a job: {goal['id']}")
+        target = goal["id"]
+    else:
+        producers = [p for p in flow["artifacts"].get(goal["id"], {}).get("producers", []) if p in nodes]
+        if not producers:
+            raise KeyError(f"no command outputs the artifact {goal['id']}")
+        key = f"goal:{goal['id']}"
+        target = _pick(producers, key, goal["id"], "", choices, picked)
+    seen: dict[str, str] = {}      # command -> step id
+    steps: list[dict] = []
+    visiting: set[str] = set()
+
+    def visit(cid: str) -> str | None:
+        if cid in seen:
+            return seen[cid]
+        if cid in visiting:
+            return None
+        visiting.add(cid)
+        node = nodes[cid]
+        deps: dict[str, list[dict]] = {}       # dependency command -> [{"artifact", "option"}]
+        for i in node["inputs"]:
+            if not i["required"] or not i["from"]:
+                continue
+            cands = [c for c in i["from"] if c != cid and c in nodes and nodes[c]["kind"] in ("stage", "tool")]
+            if not cands:
+                continue
+            chosen = _pick(cands, f"{cid}:{i['artifact'] or i['option']}", i["artifact"], cid, choices, picked)
+            dep = visit(chosen)
+            if dep is None:
+                continue
+            deps.setdefault(chosen, []).append({"artifact": i["artifact"], "option": i["option"]})
+        visiting.discard(cid)
+        sid = f"s{len(steps) + 1}"
+        seen[cid] = sid
+        steps.append(_step(sid, node, deps, seen))
+        return sid
+
+    visit(target)
+    for s in steps:   # provides: who reads what this step writes
+        s["provides"] = []
+    by_id = {s["id"]: s for s in steps}
+    for s in steps:
+        for dep, arts in s.pop("_reads").items():
+            for a in arts:
+                prov = by_id[dep]["provides"]
+                entry = next((p for p in prov if p["artifact"] == a), None)
+                if entry is None:
+                    entry = {"artifact": a, "to": []}
+                    prov.append(entry)
+                if s["id"] not in entry["to"]:
+                    entry["to"].append(s["id"])
+    jobs = [{"id": s["id"], "depends_on": s["depends_on"], **s["request"]} for s in steps]
+    return {"schema": PLAN_SCHEMA, "goal": {"kind": goal["kind"], "id": goal["id"]}, "choices": picked, "steps": steps,
+            "jobs": jobs}
+
+
+def _pick(cands: list[str], key: str, artifact, consumer: str, choices: dict, picked: list[dict]) -> str:
+    chosen = choices.get(key) if choices.get(key) in cands else cands[0]
+    if len(cands) > 1:
+        picked.append({"key": key, "artifact": artifact, "consumer": consumer, "options": list(cands), "chosen": chosen})
+    return chosen
+
+
+def _step(sid: str, node: dict, deps: dict, seen: dict) -> dict:
+    inputs, params, holders, reads = {}, {}, {}, {}
+    for dep, arts in deps.items():
+        ref = f"step:{seen[dep]}"
+        reads[seen[dep]] = [a["artifact"] or a["option"] for a in arts]
+        for a in arts:
+            if a["option"] == "--input-run":
+                inputs[a["artifact"]] = ref
+            else:
+                params[_flag_name(a["option"])] = ref
+                holders[a["option"]] = f"<{dep} run>"
+    shell = ["lawlean-cli", node["group"], node["name"]]
+    for r in node["required_options"]:
+        if r["name"] in params:
+            shell.append(r["flag"] + " " + holders[r["flag"]])
+            continue
+        any_run = any(i.get("any_run") and i["option"] == r["flag"] for i in node["inputs"])
+        value = f"<{r['name']} run>" if any_run else f"<{r['name']}>"
+        if r["positional"]:
+            shell.append(value)
+        elif r["type"] == "boolean":
+            shell.append(r["flag"])
+        else:
+            shell.append(f"{r['flag']} {value}")
+            params[r["name"]] = value
+    for flag, value in holders.items():
+        if not any(r["flag"] == flag for r in node["required_options"]):
+            shell.append(f"{flag} {value}")
+    request: dict = {"stage": node["target"]}
+    if inputs:
+        request["inputs"] = inputs
+    if params:
+        request["params"] = params
+    return {"id": sid, "command": node["id"], "kind": node["kind"], "resource_class": node["resource_class"], "request": request,
+            "depends_on": [seen[d] for d in deps], "shell": " ".join(shell), "_reads": reads}
+
+
+def expected_plans(flow: dict) -> dict:
+    """The fixture the docs page and the CLI are tested against: the default plan of each of ``EXPECTED_GOALS``."""
+    return {"schema": "lawlean.flow-expected-plans/v1", "plans": [plan(flow, g) for g in EXPECTED_GOALS]}

@@ -66,3 +66,66 @@ def test_gaps_are_reported_not_invented(fl):
         for i in n["inputs"]:
             if i.get("any_run"):
                 assert i["from"] == [] and i["artifact"] is None
+
+
+# ---------------------------------------------------------------- plans
+def _check_plan(fl, p):
+    ids = [s["id"] for s in p["steps"]]
+    assert ids == [f"s{i + 1}" for i in range(len(ids))] and len(set(s["command"] for s in p["steps"])) == len(ids)
+    nodes = {n["id"]: n for n in fl["nodes"]}
+    for i, s in enumerate(p["steps"]):
+        assert all(d in ids[:i] for d in s["depends_on"]), s  # topological: every dependency comes earlier
+        assert s["request"]["stage"] == nodes[s["command"]]["target"]
+        refs = [v for k in ("inputs", "params") for v in s["request"].get(k, {}).values() if str(v).startswith("step:")]
+        assert sorted({r[5:] for r in refs}) == sorted(s["depends_on"])
+        assert set(s["request"]) <= {"stage", "inputs", "params", "preset", "scope", "base_run", "priority"}
+    assert [j["id"] for j in p["jobs"]] == ids
+    assert all({"id", "depends_on", "stage"} <= set(j) for j in p["jobs"])
+    for s in p["steps"]:
+        for prov in s["provides"]:
+            assert all(t in ids and ids.index(t) > ids.index(s["id"]) for t in prov["to"])
+
+
+def test_plans_are_valid_job_lists(fl):
+    for goal in cflow.goals(fl):
+        _check_plan(fl, cflow.plan(fl, goal))
+
+
+def test_command_goal_plan(fl):
+    p = cflow.plan(fl, {"kind": "command", "id": "llm.sym-merge"})
+    assert [s["command"] for s in p["steps"]] == ["collection.enumerate", "graph.build", "llm.sym-run", "llm.sym-merge"]
+    assert p["steps"][-1]["request"] == {"stage": "15_sym_merge", "inputs": {"sym_answers": "step:s3"}}
+    assert p["steps"][1]["request"]["inputs"]["laws"] == "step:s1" and p["steps"][-1]["depends_on"] == ["s3"]
+    assert p["choices"] == []
+
+
+def test_tool_options_become_params_and_placeholders(fl):
+    p = cflow.plan(fl, {"kind": "command", "id": "analysis.survey-penalty"})
+    last = p["steps"][-1]
+    assert last["request"]["params"] == {"graph": "step:s2", "rules": "step:s4"}
+    assert last["shell"] == "lawlean-cli analysis survey-penalty --graph <graph.build run> --rules <analysis.extract-rules run>"
+    extract = next(s for s in p["steps"] if s["command"] == "analysis.extract-rules")
+    assert extract["request"]["params"]["gate"] == "<gate run>"   # an option that takes any run stays a placeholder
+
+
+def test_alternative_producers_are_a_choice(fl):
+    p = cflow.plan(fl, {"kind": "artifact", "id": "analysis"})
+    (c,) = p["choices"]
+    assert c["key"] == "goal:analysis" and len(c["options"]) > 1 and c["chosen"] == c["options"][0] == p["steps"][-1]["command"]
+    other = c["options"][1]
+    q = cflow.plan(fl, {"kind": "artifact", "id": "analysis"}, {c["key"]: other})
+    assert q["steps"][-1]["command"] == other and q["choices"][0]["chosen"] == other
+    assert cflow.plan(fl, {"kind": "artifact", "id": "analysis"}, {c["key"]: "not.a.producer"}) == p
+
+
+def test_unknown_or_unrunnable_goals_are_refused(fl):
+    for g in ({"kind": "command", "id": "pipeline.rules"}, {"kind": "command", "id": "nope"}, {"kind": "artifact", "id": "nope"}):
+        with pytest.raises(KeyError):
+            cflow.plan(fl, g)
+
+
+def test_expected_plans_fixture_is_current(fl):
+    from pathlib import Path
+    path = Path(__file__).resolve().parents[1] / "docs" / "fixtures" / "flow_expected_plans.json"
+    assert json.loads(path.read_text(encoding="utf-8")) == json.loads(json.dumps(cflow.expected_plans(fl)))
+    assert [p["goal"] for p in cflow.expected_plans(fl)["plans"]] == cflow.EXPECTED_GOALS

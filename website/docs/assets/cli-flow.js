@@ -11,7 +11,12 @@
     en: {
       loading: "Loading the command flow", failed: "The command flow could not be loaded.",
       pick: "Command", search: "Search a command", searchHint: "Type a name, then press Enter", groups: "By group",
-      view: "View", focus: "Around a command", full: "Full pipeline",
+      view: "View", focus: "Around a command", full: "Full pipeline", goalView: "Plan a goal",
+      goal: "Goal", goalCommands: "Commands", goalArtifacts: "Artifacts (outputs)",
+      planTitle: "Plan", planLead: "Run these in order. Each step names what it passes on.", planCount: "{n} steps to reach {g}",
+      step: "Step", provides: "passes on", toStep: "to", dependsOn: "needs", choice: "Choose how {a} is made", choiceFor: "for {c}",
+      copyShell: "Copy shell lines", copyJobs: "Copy job list (JSON)", copied: "Copied", shellLines: "Shell lines", jobList: "Job list for the daemon (JSON)",
+      llmNote: "calls a model and can cost money", placeholderNote: "Replace each <placeholder> with a run id or value.",
       before: "Steps before", after: "Steps after", tools: "Include tools",
       diagram: "Command flow diagram", panel: "Command details",
       first: "Run first", next: "Can run next", none: "none",
@@ -37,7 +42,12 @@
     ko: {
       loading: "명령 흐름을 불러오는 중", failed: "명령 흐름을 불러오지 못했습니다.",
       pick: "명령", search: "명령 검색", searchHint: "이름을 입력하고 Enter를 누르세요", groups: "그룹별",
-      view: "보기", focus: "명령 중심", full: "전체 파이프라인",
+      view: "보기", focus: "명령 중심", full: "전체 파이프라인", goalView: "목표 계획",
+      goal: "목표", goalCommands: "명령", goalArtifacts: "산출물 (출력)",
+      planTitle: "계획", planLead: "아래 순서대로 실행합니다. 각 단계는 다음으로 넘기는 산출물을 보여 줍니다.", planCount: "{g}까지 {n}단계",
+      step: "단계", provides: "넘기는 산출물", toStep: "받는 단계", dependsOn: "먼저 필요", choice: "{a}를 만드는 방법 고르기", choiceFor: "대상 {c}",
+      copyShell: "셸 명령줄 복사", copyJobs: "작업 목록(JSON) 복사", copied: "복사됨", shellLines: "셸 명령줄", jobList: "데몬용 작업 목록 (JSON)",
+      llmNote: "모델을 호출하며 비용이 들 수 있음", placeholderNote: "<자리표시자>는 실행 id나 값으로 바꾸세요.",
       before: "앞 단계 수", after: "뒤 단계 수", tools: "도구 포함",
       diagram: "명령 흐름 다이어그램", panel: "명령 상세",
       first: "먼저 실행", next: "다음에 실행 가능", none: "없음",
@@ -104,7 +114,8 @@
     var tools = {}; // tools that take part in a link
     order.forEach(function (id) { if (nodes[id].kind === "tool" && (out[id].length || inn[id].length)) tools[id] = 1; });
 
-    var state = { sel: null, before: 1, after: 1, view: "focus", tools: false };
+    var state = { sel: null, before: 1, after: 1, view: "focus", tools: false, goal: null, choices: {} };
+    var goalPlan = null, goalEdges = {};
     var layout = null;
 
     host.textContent = "";
@@ -133,15 +144,22 @@
     });
     selBefore.value = String(state.before); selAfter.value = String(state.after);
     var views = el("div", "cf-views"); views.setAttribute("role", "group"); views.setAttribute("aria-label", S.view);
-    var bFocus = el("button", "cf-view", S.focus), bFull = el("button", "cf-view", S.full);
-    bFocus.type = bFull.type = "button";
-    views.appendChild(bFocus); views.appendChild(bFull);
+    var bFocus = el("button", "cf-view", S.focus), bFull = el("button", "cf-view", S.full), bGoal = el("button", "cf-view", S.goalView);
+    bFocus.type = bFull.type = bGoal.type = "button";
+    views.appendChild(bFocus); views.appendChild(bFull); views.appendChild(bGoal);
+    var goalSel = el("select", "cf-select cf-goalsel");
+    var ogc = el("optgroup"); ogc.label = S.goalCommands;
+    order.forEach(function (id) { if (nodes[id].kind === "stage" || nodes[id].kind === "tool") { var o = el("option", null, id); o.value = "command:" + id; ogc.appendChild(o); } });
+    var oga = el("optgroup"); oga.label = S.goalArtifacts;
+    Object.keys(data.artifacts).forEach(function (a) { if (a !== "tool_output") { var o = el("option", null, a); o.value = "artifact:" + a; oga.appendChild(o); } });
+    goalSel.appendChild(ogc); goalSel.appendChild(oga);
     var toolsBox = el("input"); toolsBox.type = "checkbox"; toolsBox.id = "cf-tools";
     var toolsLab = el("label", "cf-check"); toolsLab.htmlFor = "cf-tools"; toolsLab.appendChild(toolsBox); toolsLab.appendChild(document.createTextNode(" " + S.tools));
     bar.appendChild(field(S.search, search, "cf-search"));
     bar.appendChild(field(S.groups, pickSel, "cf-pick"));
     bar.appendChild(field(S.before, selBefore, "cf-before"));
     bar.appendChild(field(S.after, selAfter, "cf-after"));
+    var goalField = field(S.goal, goalSel, "cf-goal"); bar.appendChild(goalField);
     var vw = el("div", "cf-field"); vw.appendChild(el("span", "cf-cap", S.view)); vw.appendChild(views); bar.appendChild(vw);
     bar.appendChild(toolsLab);
     host.appendChild(dl);
@@ -195,8 +213,8 @@
       Object.keys(col).forEach(function (id) { (byCol[col[id]] = byCol[col[id]] || []).push(id); });
       return { col: col, byCol: byCol };
     }
-    function computeFull() {
-      var vis = order.filter(function (id) { var k = nodes[id].kind; return k === "stage" || (k === "tool" && state.tools && tools[id]); });
+    function computeFull(only) {
+      var vis = only || order.filter(function (id) { var k = nodes[id].kind; return k === "stage" || (k === "tool" && state.tools && tools[id]); });
       var inVis = {}; vis.forEach(function (id) { inVis[id] = 1; });
       var level = {}; vis.forEach(function (id) { level[id] = 0; });
       for (var it = 0; it < vis.length; it++) {
@@ -212,9 +230,109 @@
       return { col: level, byCol: byCol };
     }
 
+    /* ---------- plans (same algorithm as lawlean/cli/flow.py plan(); tests compare both with a generated fixture) ---------- */
+    function flagName(f) { return f.replace(/^-+/, "").replace(/-/g, "_"); }
+    function pickC(cands, key, artifact, consumer, choices, picked) {
+      var chosen = cands.indexOf(choices[key]) >= 0 ? choices[key] : cands[0];
+      if (cands.length > 1) picked.push({ key: key, artifact: artifact, consumer: consumer, options: cands.slice(), chosen: chosen });
+      return chosen;
+    }
+    function stepOf(sid, node, deps, seen) {
+      var inputs = {}, params = {}, holders = {}, holderOrder = [], reads = {}, readOrder = [], hasIn = false, hasPar = false;
+      deps.forEach(function (d) {
+        var ref = "step:" + seen[d.cmd], rk = seen[d.cmd];
+        reads[rk] = d.arts.map(function (a) { return a.artifact || a.option; }); readOrder.push(rk);
+        d.arts.forEach(function (a) {
+          if (a.option === "--input-run") { inputs[a.artifact] = ref; hasIn = true; }
+          else { params[flagName(a.option)] = ref; hasPar = true; if (!(a.option in holders)) holderOrder.push(a.option); holders[a.option] = "<" + d.cmd + " run>"; }
+        });
+      });
+      var shell = ["lawlean-cli", node.group, node.name];
+      node.required_options.forEach(function (r) {
+        if (r.name in params) { shell.push(r.flag + " " + holders[r.flag]); return; }
+        var anyRun = node.inputs.some(function (i) { return i.any_run && i.option === r.flag; });
+        var value = anyRun ? "<" + r.name + " run>" : "<" + r.name + ">";
+        if (r.positional) shell.push(value);
+        else if (r.type === "boolean") shell.push(r.flag);
+        else { shell.push(r.flag + " " + value); params[r.name] = value; hasPar = true; }
+      });
+      holderOrder.forEach(function (flag) {
+        if (!node.required_options.some(function (r) { return r.flag === flag; })) shell.push(flag + " " + holders[flag]);
+      });
+      var request = { stage: node.target };
+      if (hasIn) request.inputs = inputs;
+      if (hasPar) request.params = params;
+      return { id: sid, command: node.id, kind: node.kind, resource_class: node.resource_class, request: request,
+               depends_on: deps.map(function (d) { return seen[d.cmd]; }), shell: shell.join(" "), _reads: reads, _readOrder: readOrder };
+    }
+    function plan(goal, choices) {
+      choices = choices || {};
+      var picked = [], target;
+      if (goal.kind === "command") {
+        if (!nodes[goal.id] || ["stage", "tool"].indexOf(nodes[goal.id].kind) < 0) throw new Error("not a command that runs as a job: " + goal.id);
+        target = goal.id;
+      } else {
+        var prods = ((data.artifacts[goal.id] || {}).producers || []).filter(function (p) { return nodes[p]; });
+        if (!prods.length) throw new Error("no command outputs the artifact " + goal.id);
+        target = pickC(prods, "goal:" + goal.id, goal.id, "", choices, picked);
+      }
+      var seen = {}, steps = [], visiting = {};
+      function visit(cid) {
+        if (seen[cid]) return seen[cid];
+        if (visiting[cid]) return null;
+        visiting[cid] = true;
+        var node = nodes[cid], deps = [];
+        node.inputs.forEach(function (i) {
+          if (!i.required || !i.from.length) return;
+          var cands = i.from.filter(function (c) { return c !== cid && nodes[c] && ["stage", "tool"].indexOf(nodes[c].kind) >= 0; });
+          if (!cands.length) return;
+          var chosen = pickC(cands, cid + ":" + (i.artifact || i.option), i.artifact, cid, choices, picked);
+          if (visit(chosen) === null) return;
+          var d = deps.filter(function (x) { return x.cmd === chosen; })[0];
+          if (!d) { d = { cmd: chosen, arts: [] }; deps.push(d); }
+          d.arts.push({ artifact: i.artifact, option: i.option });
+        });
+        delete visiting[cid];
+        var sid = "s" + (steps.length + 1);
+        seen[cid] = sid;
+        steps.push(stepOf(sid, node, deps, seen));
+        return sid;
+      }
+      visit(target);
+      var byId = {};
+      steps.forEach(function (s) { s.provides = []; byId[s.id] = s; });
+      steps.forEach(function (s) {
+        s._readOrder.forEach(function (dep) {
+          s._reads[dep].forEach(function (a) {
+            var prov = byId[dep].provides, entry = prov.filter(function (p) { return p.artifact === a; })[0];
+            if (!entry) { entry = { artifact: a, to: [] }; prov.push(entry); }
+            if (entry.to.indexOf(s.id) < 0) entry.to.push(s.id);
+          });
+        });
+        delete s._reads; delete s._readOrder;
+      });
+      var jobs = steps.map(function (s) { return Object.assign({ id: s.id, depends_on: s.depends_on }, s.request); });
+      return { schema: "lawlean.flow-plan/v1", goal: { kind: goal.kind, id: goal.id }, choices: picked, steps: steps, jobs: jobs };
+    }
+
+    function planEdges(pl) {
+      var cmd = {};
+      pl.steps.forEach(function (s) { cmd[s.id] = s.command; });
+      pl.steps.forEach(function (s) {
+        s.provides.forEach(function (p) {
+          p.to.forEach(function (t) {
+            var k = s.command + ">" + cmd[t];
+            (goalEdges[k] = goalEdges[k] || { artifacts: [] }).artifacts.push({ artifact: p.artifact, option: "", required: true });
+          });
+        });
+      });
+    }
+
     /* ---------- drawing ---------- */
     function render(refocus) {
-      var L = state.view === "focus" ? computeFocus() : computeFull();
+      var L;
+      if (state.view === "goal") { goalPlan = plan(state.goal, state.choices); goalEdges = {}; planEdges(goalPlan); state.sel = goalPlan.steps[goalPlan.steps.length - 1].command; L = computeFull(goalPlan.steps.map(function (s) { return s.command; })); }
+      else L = state.view === "focus" ? computeFocus() : computeFull();
       var cols = Object.keys(L.byCol).map(Number).sort(function (a, b) { return a - b; });
       var rows = 0;
       cols.forEach(function (c) { L.byCol[c].sort(sortIds); rows = Math.max(rows, L.byCol[c].length); });
@@ -239,13 +357,14 @@
       Object.keys(pos).forEach(function (a) {
         out[a].forEach(function (b) {
           if (!pos[b] || pos[b].ci <= pos[a].ci) return;
-          var e = edgeOf[a + ">" + b], on = a === state.sel || b === state.sel;
+          if (state.view === "goal" && !goalEdges[a + ">" + b]) return;
+          var e = state.view === "goal" ? goalEdges[a + ">" + b] : edgeOf[a + ">" + b], on = state.view === "goal" || a === state.sel || b === state.sel;
           var x1 = pos[a].x + NW, y1 = pos[a].y + NH / 2, x2 = pos[b].x, y2 = pos[b].y + NH / 2, c = (x2 - x1) / 2;
           var p = sv("path", { d: "M" + x1 + " " + y1 + " C" + (x1 + c) + " " + y1 + " " + (x2 - c) + " " + y2 + " " + x2 + " " + y2,
             "marker-end": "url(#cf-arrow" + (on ? "-on" : "") + ")", "data-from": a, "data-to": b }, "cf-edge" + (on ? " is-on" : "") + (allOptional(e) ? " is-opt" : ""));
           p.appendChild(sv("title", {})).textContent = fmt(S.linkAria, { a: artifactList(e), f: a, t: b });
           gE.appendChild(p); shown++;
-          if (on || state.view === "focus") hot.push({ a: a, b: b, e: e, x: (x1 + x2) / 2, y: (y1 + y2) / 2, on: on });
+          if (on || state.view === "focus" || state.view === "goal") hot.push({ a: a, b: b, e: e, x: (x1 + x2) / 2, y: (y1 + y2) / 2, on: on });
         });
       });
       hot.forEach(function (h) {
@@ -260,7 +379,7 @@
         var n = nodes[id], p = pos[id], isSel = id === state.sel;
         var g = sv("g", { transform: "translate(" + p.x + " " + p.y + ")", "data-id": id, role: "button", tabindex: isSel ? "0" : "-1",
           "aria-label": fmt(S.nodeAria, { id: id, k: S.kind[n.kind] || n.kind, i: n.inputs.length, o: n.outputs.length }), "aria-pressed": isSel ? "true" : "false" },
-          "cf-node k-" + n.kind + (isSel ? " is-sel" : "") + (state.view === "full" && (inn[state.sel].indexOf(id) >= 0 || out[state.sel].indexOf(id) >= 0) ? " is-near" : ""));
+          "cf-node k-" + n.kind + (isSel ? " is-sel" : "") + ((state.view === "full" && (inn[state.sel].indexOf(id) >= 0 || out[state.sel].indexOf(id) >= 0)) || state.view === "goal" ? " is-near" : ""));
         g.appendChild(sv("rect", { width: NW, height: NH, rx: 8 }, "cf-pill"));
         g.appendChild(sv("rect", { x: 0, y: 0, width: 5, height: NH, rx: 2 }, "cf-bar5"));
         var t1 = sv("text", { x: 16, y: 19 }, "cf-lab"); t1.textContent = n.name; g.appendChild(t1);
@@ -269,12 +388,13 @@
       });
       scroll.textContent = "";
       scroll.appendChild(svg);
-      note.textContent = state.view === "focus"
+      note.textContent = state.view === "goal" ? fmt(S.planCount, { n: goalPlan.steps.length, g: state.goal.id }) : state.view === "focus"
         ? fmt(S.counts, { n: Object.keys(pos).filter(function (i) { return pos[i].c < 0; }).length, m: Object.keys(pos).filter(function (i) { return pos[i].c > 0; }).length })
         : fmt(S.fullNote, { n: Object.keys(pos).length });
       // keep the selected node in view inside its own box; the page never scrolls
       var sp = pos[state.sel];
-      if (sp) {
+      if (sp && state.view === "goal") { scroll.scrollLeft = 0; scroll.scrollTop = 0; }
+      else if (sp) {
         scroll.scrollLeft = Math.max(0, sp.x + NW / 2 - scroll.clientWidth / 2);
         scroll.scrollTop = Math.max(0, sp.y + NH / 2 - scroll.clientHeight / 2);
       }
@@ -307,7 +427,57 @@
       });
       s.appendChild(ul); return s;
     }
+    /* ---------- plan panel ---------- */
+    function copyButton(label, text) {
+      var b = el("button", "cf-act", label); b.type = "button";
+      b.addEventListener("click", function () {
+        function done() { b.textContent = S.copied; live.textContent = S.copied; setTimeout(function () { b.textContent = label; }, 1400); }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, done); else done();
+      });
+      return b;
+    }
+    function shellText(pl) { return pl.steps.map(function (s) { return s.shell; }).join("\n"); }
+    function jobsText(pl) { return JSON.stringify(pl.jobs, null, 2); }
+    function renderPlanPanel() {
+      var pl = goalPlan;
+      panel.textContent = "";
+      var card = el("div", "cf-card cf-plan");
+      var head = el("div", "cf-head");
+      head.appendChild(el("h3", "cf-title", S.planTitle));
+      head.appendChild(el("span", "cf-badge", pl.goal.kind === "artifact" ? S.goalArtifacts.split(" ")[0] : S.goalCommands));
+      card.appendChild(head);
+      card.appendChild(el("p", "cf-sum", fmt(S.planCount, { n: pl.steps.length, g: pl.goal.id })));
+      card.appendChild(el("p", "cf-note2", S.planLead + " " + S.placeholderNote));
+      pl.choices.forEach(function (c, idx) {
+        var w = el("div", "cf-choice");
+        var lab = el("label", "cf-cap", fmt(S.choice, { a: c.artifact || "" }) + (c.consumer ? " (" + fmt(S.choiceFor, { c: c.consumer }) + ")" : ""));
+        var sel = el("select", "cf-select"); sel.id = "cf-choice-" + idx; lab.htmlFor = sel.id; sel.dataset.key = c.key;
+        c.options.forEach(function (o) { var op = el("option", null, o); op.value = o; sel.appendChild(op); });
+        sel.value = c.chosen;
+        sel.addEventListener("change", function () { state.choices[c.key] = sel.value; refresh(); });
+        w.appendChild(lab); w.appendChild(sel); card.appendChild(w);
+      });
+      var ol = el("ol", "cf-steps cf-plansteps");
+      pl.steps.forEach(function (s) {
+        var li = el("li", "cf-pstep"); li.dataset.step = s.id;
+        var top = el("div", "cf-ptop"); top.appendChild(el("span", "cf-pid", s.id)); top.appendChild(nodeButton(s.command));
+        li.appendChild(top);
+        if (s.resource_class === "llm") li.appendChild(el("p", "cf-warn", S.llmNote));
+        if (s.depends_on.length) li.appendChild(el("p", "cf-pdeps", S.dependsOn + ": " + s.depends_on.join(", ")));
+        s.provides.forEach(function (p) { li.appendChild(el("p", "cf-pprov", S.provides + ": " + p.artifact + " \u2192 " + p.to.join(", "))); });
+        var pre = el("code", "cf-shell", s.shell); li.appendChild(pre);
+        ol.appendChild(li);
+      });
+      card.appendChild(ol);
+      var s1 = section(S.shellLines), p1 = el("pre", "cf-pre"); p1.appendChild(el("code", "cf-shells", shellText(pl))); p1.tabIndex = 0;
+      p1.setAttribute("aria-label", S.shellLines); s1.appendChild(p1); s1.appendChild(copyButton(S.copyShell, shellText(pl))); card.appendChild(s1);
+      var s2 = section(S.jobList), p2 = el("pre", "cf-pre"); p2.appendChild(el("code", "cf-jobs", jobsText(pl))); p2.tabIndex = 0;
+      p2.setAttribute("aria-label", S.jobList); s2.appendChild(p2); s2.appendChild(copyButton(S.copyJobs, jobsText(pl))); card.appendChild(s2);
+      panel.appendChild(card);
+    }
+
     function renderPanel() {
+      if (state.view === "goal") return renderPlanPanel();
       var n = nodes[state.sel];
       panel.textContent = "";
       var card = el("div", "cf-card k-" + n.kind);
@@ -383,17 +553,33 @@
       toolsBox.checked = state.tools; toolsLab.hidden = state.view !== "full";
       bFocus.setAttribute("aria-pressed", String(state.view === "focus")); bFull.setAttribute("aria-pressed", String(state.view === "full"));
       bFocus.classList.toggle("is-on", state.view === "focus"); bFull.classList.toggle("is-on", state.view === "full");
+      bGoal.setAttribute("aria-pressed", String(state.view === "goal")); bGoal.classList.toggle("is-on", state.view === "goal");
+      goalField.hidden = state.view !== "goal"; if (state.goal) goalSel.value = state.goal.kind + ":" + state.goal.id;
       selBefore.disabled = selAfter.disabled = state.view !== "focus";
       host.classList.toggle("is-full", state.view === "full");
     }
+    function refresh() { render(false); renderPanel(); if (state.view === "goal") { state.sel = goalPlan.steps[goalPlan.steps.length - 1].command; sync(); } }
+    function setGoal(kind, id) {
+      state.goal = { kind: kind, id: id }; state.choices = {}; state.view = "goal";
+      try { history.replaceState(null, "", "#goal=" + kind + ":" + id); } catch (e) { /* file: pages */ }
+      sync(); refresh(); live.textContent = id;
+    }
     function select(id, refocus) {
       if (!nodes[id]) return;
+      if (state.view === "goal") { if (["stage", "tool"].indexOf(nodes[id].kind) >= 0) setGoal("command", id); return; }
       state.sel = id;
       try { history.replaceState(null, "", "#" + id); } catch (e) { /* file: pages */ }
       sync(); render(refocus); renderPanel();
       live.textContent = id;
     }
-    function setView(v) { state.view = v; sync(); render(false); renderPanel(); }
+    function setView(v) {
+      state.view = v;
+      if (v === "goal") {
+        if (!state.goal) state.goal = { kind: "command", id: ["stage", "tool"].indexOf(nodes[state.sel].kind) >= 0 ? state.sel : "graph.build" };
+        sync(); refresh(); return;
+      }
+      sync(); render(false); renderPanel();
+    }
 
     /* ---------- events ---------- */
     pickSel.addEventListener("change", function () { select(pickSel.value, false); });
@@ -401,6 +587,8 @@
     selAfter.addEventListener("change", function () { state.after = +selAfter.value; render(false); });
     bFocus.addEventListener("click", function () { setView("focus"); });
     bFull.addEventListener("click", function () { setView("full"); });
+    bGoal.addEventListener("click", function () { setView("goal"); });
+    goalSel.addEventListener("change", function () { var p = goalSel.value.split(":"); setGoal(p[0], p.slice(1).join(":")); });
     toolsBox.addEventListener("change", function () { state.tools = toolsBox.checked; render(false); });
     function fromSearch() {
       var v = search.value.trim().toLowerCase();
@@ -442,11 +630,19 @@
 
     var start = location.hash.replace(/^#(cmd=)?/, "");
     var first = nodes[start] ? start : (nodes["graph.build"] ? "graph.build" : order[0]);
+    var goalHash = /^goal=(command|artifact):(.+)$/.exec(start);
     state.sel = first; sync(); render(false); renderPanel();
+    if (goalHash) { try { plan({ kind: goalHash[1], id: goalHash[2] }); setGoal(goalHash[1], goalHash[2]); } catch (e) { /* unknown goal: stay on the command view */ } }
 
     return {
       model: { nodeIds: order.slice(), edges: data.edges.map(function (e) { return [e.from, e.to]; }) },
       select: function (id) { select(id, false); },
+      plan: function (goal, choices) { return plan(goal, choices); },
+      setGoal: function (kind, id) { setGoal(kind, id); },
+      choose: function (key, cmd) { state.choices[key] = cmd; refresh(); },
+      goalPlan: function () { return JSON.parse(JSON.stringify(goalPlan)); },
+      shellText: function () { return shellText(goalPlan); },
+      jobsText: function () { return jobsText(goalPlan); },
       setView: function (v) { setView(v); },
       setDepth: function (b, a) { state.before = b; state.after = a; sync(); render(false); },
       setTools: function (v) { state.tools = !!v; sync(); render(false); },

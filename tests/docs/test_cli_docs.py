@@ -1001,12 +1001,14 @@ def test_flow_screenshots(browser, server):
     for lang in ("en", "ko"):
         for device, size in {"1440": {"width": 1440, "height": 900}, "390": {"width": 390, "height": 844}}.items():
             for scheme in ("light", "dark"):
-                for view in ("focus", "full"):
+                for view in ("focus", "full", "goal"):
                     context, page, errors = open_flow(browser, server, lang, viewport=size, color_scheme=scheme)
                     page.evaluate("s => document.body.setAttribute('data-md-color-scheme', s)", "slate" if scheme == "dark" else "default")
                     page.evaluate("window.lawleanCmdFlow.select('graph.build')")
                     if view == "full":
                         page.evaluate("window.lawleanCmdFlow.setView('full')")
+                    if view == "goal":
+                        page.evaluate("window.lawleanCmdFlow.setGoal('command', 'analysis.survey-penalty')")
                     page.locator("#cli-flow").scroll_into_view_if_needed()
                     page.wait_for_timeout(500)
                     page.add_style_tag(content=".md-header{visibility:hidden}")
@@ -1088,5 +1090,78 @@ def test_explainer_shows_the_common_group_and_badge(engine, server, doc, lang):
     page.evaluate("id => window.lawleanCliExplorer.select(id)", f"o:{cmd['id']}:{own[0]['name']}")
     own_tok = page.locator(f".cx-line .cx-tok.k-option[data-id='o:{cmd['id']}:{own[0]['name']}']")
     assert own_tok.count() == 0 or own_tok.locator(".cx-cbadge").count() == 0
+    assert errors == []
+    context.close()
+
+
+# ---------------------------------------------------------------- goal plans (W16)
+def _fixture_plans():
+    return json.loads((ROOT / "tests" / "docs" / "fixtures" / "flow_expected_plans.json").read_text(encoding="utf-8"))["plans"]
+
+
+@pytest.mark.parametrize("plan_", _fixture_plans() if (ROOT / "tests" / "docs" / "fixtures" / "flow_expected_plans.json").exists() else [],
+                         ids=lambda p: p["goal"]["kind"] + ":" + p["goal"]["id"])
+def test_page_plan_equals_the_python_plan(engine, server, plan_):
+    context, page, errors = open_flow(engine, server, viewport={"width": 1280, "height": 900})
+    got = page.evaluate("g => window.lawleanCmdFlow.plan(g)", plan_["goal"])
+    assert got == plan_, "the page computes a different plan than lawlean.cli.flow.plan()"
+    assert errors == []
+    context.close()
+
+
+@pytest.mark.parametrize("lang", ["en", "ko"])
+def test_goal_mode_lists_steps_choices_copy_and_highlights(engine, server, lang):
+    plans = {p["goal"]["id"]: p for p in _fixture_plans()}
+    perms = {"permissions": ["clipboard-read", "clipboard-write"]} if engine.browser_type.name == "chromium" else {}
+    context, page, errors = open_flow(engine, server, lang, viewport={"width": 1440, "height": 900}, **perms)
+    page.locator("button.cf-view").nth(2).click()
+    page.locator("#cf-goal").select_option("command:llm.sym-merge")
+    p = plans["llm.sym-merge"]
+    assert page.locator(".cf-pstep").count() == len(p["steps"])
+    order = page.evaluate("[...document.querySelectorAll('.cf-pstep')].map(e => e.dataset.step)")
+    assert order == [s["id"] for s in p["steps"]]
+    assert page.inner_text(".cf-shells") == "\n".join(s["shell"] for s in p["steps"])
+    assert json.loads(page.inner_text(".cf-jobs")) == p["jobs"]
+    assert set(page.evaluate("window.lawleanCmdFlow.visible()")) == {s["command"] for s in p["steps"]}
+    pairs = {(a, b) for s in p["steps"] for pr in s["provides"] for t in pr["to"] for a, b in [(s["command"], next(x["command"] for x in p["steps"] if x["id"] == t))]}
+    assert {tuple(x) for x in page.evaluate("[...document.querySelectorAll('path.cf-edge.is-on')].map(e => [e.dataset.from, e.dataset.to])")} == pairs
+    assert page.locator("g.cf-node.is-near, g.cf-node.is-sel").count() == len(p["steps"])
+    # chips carry the artifacts handed on
+    for s in p["steps"]:
+        for pr in s["provides"]:
+            assert page.locator(f"g.cf-chip[data-from='{s['command']}']").evaluate_all("els => els.map(e => e.dataset.artifacts).join(',')").count(pr["artifact"]) >= 1
+    # copy buttons
+    buttons = page.locator(".cf-plan button.cf-act")
+    assert buttons.count() == 2
+    buttons.nth(0).click()
+    page.wait_for_function("() => ['Copied', '복사됨'].includes(document.querySelector('.cf-plan button.cf-act').textContent)")
+    assert page.locator(".cf-plan button.cf-act").nth(0).inner_text() in ("Copied", "복사됨")
+    if perms:
+        assert page.evaluate("navigator.clipboard.readText()").replace("\r\n", "\n") == "\n".join(s["shell"] for s in p["steps"])
+    # alternatives are shown as a choice, not picked silently
+    page.locator("#cf-goal").select_option("artifact:analysis")
+    sel = page.locator(".cf-choice select")
+    assert sel.count() == 1 and sel.locator("option").count() == len(plans["analysis"]["choices"][0]["options"])
+    first = plans["analysis"]["choices"][0]["options"][0]
+    assert sel.input_value() == first and page.evaluate("window.lawleanCmdFlow.goalPlan().steps.at(-1).command") == first
+    other = plans["analysis"]["choices"][0]["options"][1]
+    sel.select_option(other)
+    assert page.evaluate("window.lawleanCmdFlow.goalPlan().steps.at(-1).command") == other
+    assert json.loads(page.inner_text(".cf-jobs"))[-1]["stage"].startswith("0")
+    assert page.evaluate("location.hash") == "#goal=artifact:analysis"
+    r = page.evaluate("({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth})")
+    assert r["sw"] <= r["cw"]
+    if lang == "ko":
+        assert "복사" in page.inner_text(".cf-plan") and "남습니다" not in page.inner_text(".cf-plan") and "붙습니다" not in page.inner_text(".cf-plan")
+    assert errors == []
+    context.close()
+
+
+def test_goal_hash_opens_the_plan_and_the_page_fits_a_phone(engine, server):
+    context, page, errors = open_flow(engine, server, path="#goal=command:analysis.survey-penalty", viewport={"width": 390, "height": 844})
+    assert page.evaluate("window.lawleanCmdFlow.state().view") == "goal"
+    assert page.locator(".cf-pstep").count() == 5
+    r = page.evaluate("({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth})")
+    assert r["sw"] <= r["cw"], r
     assert errors == []
     context.close()

@@ -22,6 +22,7 @@ DOCS = ROOT / "website" / "docs"
 SCHEMA_JSON = DOCS / "assets" / "cli-schema.json"
 FLOW_JSON = DOCS / "assets" / "command-flow.json"
 COMMON_JSON = DOCS / "assets" / "common-options.json"
+PLANS_FIXTURE = ROOT / "tests" / "docs" / "fixtures" / "flow_expected_plans.json"
 # An option is common when the same name, flags, type and help text appear on at least this many commands of at least this
 # many groups. Both numbers are tested (tests/docs): the rule is the only definition, there is no list of names.
 COMMON_MIN_COMMANDS = 8
@@ -65,8 +66,10 @@ TEXT = {
         "flow_lead": "What goes into a command, what comes out, what has to run first and what you can run next. Pick a command: "
                      "the commands that must run before it stand on the left, the ones it enables on the right, and each link "
                      "names the artifact that passes between them. The data is generated from the stage registry and the CLI "
-                     "schema (`{flow}`): {nodes} commands, {edges} links. Commands whose inputs or outputs the code does not "
-                     "declare are listed at the end of the page.",
+                     "schema (`{flow}`): {nodes} commands, {edges} links. To get somewhere, pick \"Plan a goal\": a command or an output "
+                     "artifact. The page lists the commands to run, in a valid order, as shell lines and as a job list for the "
+                     "daemon; where an artifact can be made by several commands, you choose. Commands whose inputs or outputs the "
+                     "code does not declare are listed at the end of the page.",
         "flow_jsfail": "The command flow needs JavaScript. The reference pages list the same commands and options.",
         "flow_link": "Command flow",
         "gaps_title": "What the code does not declare",
@@ -115,8 +118,9 @@ TEXT = {
         "flow_lead": "명령에 무엇이 들어가고 무엇이 나오는지, 먼저 실행해야 하는 명령은 무엇이고 그다음에 실행할 수 있는 명령은 "
                      "무엇인지 보여 줍니다. 명령을 고르면 먼저 실행해야 하는 명령이 왼쪽에, 그 명령이 가능하게 하는 명령이 "
                      "오른쪽에 놓이고, 각 연결선에는 둘 사이를 오가는 산출물 이름이 적힙니다. 데이터는 단계 레지스트리와 CLI "
-                     "스키마(`{flow}`)에서 생성합니다. 명령 {nodes}개, 연결 {edges}개입니다. 코드가 입력이나 출력을 선언하지 "
-                     "않은 명령은 페이지 끝에 모아 둡니다.",
+                     "스키마(`{flow}`)에서 생성합니다. 명령 {nodes}개, 연결 {edges}개입니다. 목표에 이르려면 \"목표 계획\"에서 명령이나 출력 산출물을 "
+                     "고르세요. 실행할 명령을 올바른 순서로 셸 명령줄과 데몬용 작업 목록으로 보여 주며, 산출물을 만드는 명령이 "
+                     "여럿이면 직접 고릅니다. 코드가 입력이나 출력을 선언하지 않은 명령은 페이지 끝에 모아 둡니다.",
         "flow_jsfail": "명령 흐름에는 JavaScript가 필요합니다. 레퍼런스 쪽은 같은 명령과 옵션을 표로 보여 줍니다.",
         "flow_link": "명령 흐름",
         "gaps_title": "코드가 선언하지 않은 것",
@@ -158,7 +162,12 @@ def _flow_of(text: str) -> dict:
 
 def current_flow(doc: dict) -> dict:
     """The command-flow data (scripts/dev/cli_flow.py) for this schema: producers, consumers and artifacts, from the code."""
-    return _flow_of(json.dumps(doc, ensure_ascii=False, sort_keys=True))
+    return _flow_of(json.dumps(doc, ensure_ascii=False, sort_keys=True))["flow"]
+
+
+def current_plans(doc: dict) -> dict:
+    """The expected plans of a few goals (lawlean.cli.flow.expected_plans): the fixture the page and the CLI are tested against."""
+    return _flow_of(json.dumps(doc, ensure_ascii=False, sort_keys=True))["plans"]
 
 
 def _option_key(o: dict) -> tuple:
@@ -352,7 +361,8 @@ def generate(doc: dict, flow: dict | None = None) -> dict[Path, str]:
     flow = flow or current_flow(doc)
     common = common_options(doc)
     shared = common_set(common)
-    files: dict[Path, str] = {SCHEMA_JSON: dump(doc), FLOW_JSON: dump(flow), COMMON_JSON: dump(common)}
+    files: dict[Path, str] = {SCHEMA_JSON: dump(doc), FLOW_JSON: dump(flow), COMMON_JSON: dump(common),
+                                PLANS_FIXTURE: dump(current_plans(doc))}
     everywhere = frozenset(e["name"] for e in doc.get("env", []) if len(e["commands"]) == len(doc["commands"]))
     for lang in ("en", "ko"):
         files[PAGES / f"index.{lang}.md"] = index_page(doc, lang)

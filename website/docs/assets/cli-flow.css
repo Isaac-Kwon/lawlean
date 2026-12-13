@@ -95,3 +95,18 @@
 .cf-jx { color: var(--cf-fg); opacity: .8; font-size: .66rem; overflow-wrap: anywhere; }
 .cf-hint { margin: .5rem .2rem 0; font-size: .7rem; color: var(--cf-mute); }
 @media (prefers-reduced-motion: reduce) { .cf *, .cf *::before, .cf *::after { transition: none !important; animation: none !important; } }
+
+/* goal plan (W16) */
+.cf-goalsel { max-width: 18rem; }
+.cf-field[hidden] { display: none; }
+.cf-note2 { margin: .2rem 0 .5rem; font-size: .74rem; color: var(--cf-mute); }
+.cf-choice { margin: .4rem 0; }
+.md-typeset .cf-plansteps { margin: .6rem 0 0; }
+.md-typeset .cf-pstep { margin: 0 0 .5rem; padding: .35rem .5rem; border: 1px solid var(--cf-line); border-left: 3px solid var(--k-command); border-radius: .4rem; list-style: none; }
+.cf-ptop { display: flex; gap: .4rem; align-items: baseline; }
+.cf-pid { font-family: var(--md-code-font); font-weight: 700; font-size: .74rem; }
+.cf-pdeps, .cf-pprov, .cf-warn { margin: .15rem 0 0; font-size: .7rem; overflow-wrap: anywhere; }
+.cf-warn { color: var(--k-option); font-weight: 600; }
+.md-typeset .cf-shell { display: block; margin-top: .25rem; font-size: .68rem; overflow-wrap: anywhere; white-space: normal; }
+.cf .cf-pre { white-space: pre; margin: 0 0 .4rem; padding: .5rem .65rem; background: #14171d; color: #d8dde6; border-radius: .4rem; overflow: auto; max-height: 14rem; font-size: .68rem; }
+.cf .cf-pre code { background: none; color: inherit; padding: 0; }
