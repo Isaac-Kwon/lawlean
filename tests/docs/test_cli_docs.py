@@ -1142,11 +1142,11 @@ def test_goal_mode_lists_steps_choices_copy_and_highlights(engine, server, lang)
         for pr in s["provides"]:
             assert page.locator(f"g.cf-chip[data-from='{s['command']}']").evaluate_all("els => els.map(e => e.dataset.artifacts).join(',')").count(pr["artifact"]) >= 1
     # copy buttons
-    buttons = page.locator(".cf-plan button.cf-act")
+    buttons = page.locator(".cf-plan button.cf-act:not(.cf-copy-script)")
     assert buttons.count() == 2
     buttons.nth(0).click()
-    page.wait_for_function("() => ['Copied', '복사됨'].includes(document.querySelector('.cf-plan button.cf-act').textContent)")
-    assert page.locator(".cf-plan button.cf-act").nth(0).inner_text() in ("Copied", "복사됨")
+    page.wait_for_function("() => ['Copied', '복사됨'].includes(document.querySelector('.cf-plan button.cf-act:not(.cf-copy-script)').textContent)")
+    assert page.locator(".cf-plan button.cf-act:not(.cf-copy-script)").nth(0).inner_text() in ("Copied", "복사됨")
     if perms:
         assert page.evaluate("navigator.clipboard.readText()").replace("\r\n", "\n") == "\n".join(s["shell"] for s in p["steps"])
     # alternatives are shown as a choice, not picked silently
@@ -1497,4 +1497,129 @@ def test_flow_scrolled_open_shows_the_selection_and_scroll_reaches_every_node(en
               maxRight: Math.max(...[...document.querySelectorAll('.cf-svg g.cf-node, .cf-svg g.cf-group')].map(g => g.getBoundingClientRect().right)) - s.left,
               svgW: s.width}; }""")
     assert r["selIn"] and r["reach"] and r["maxRight"] <= r["svgW"] + 1, r
+    context.close()
+
+
+# ---------------------------------------------------------------- run from the start (W19)
+def _fixture_scripts():
+    return json.loads((ROOT / "tests" / "docs" / "fixtures" / "flow_expected_scripts.json").read_text(encoding="utf-8"))["goals"]
+
+
+def _goal_of(text):
+    return {"kind": "artifact", "id": text.split(":", 1)[1]} if text.startswith("artifact:") else {"kind": "command", "id": text}
+
+
+@pytest.mark.parametrize("goal_text", list(_fixture_scripts()))
+def test_page_script_equals_the_python_script_byte_for_byte(engine, server, goal_text):
+    context, page, errors = open_flow(engine, server, viewport={"width": 1280, "height": 900})
+    for shell, forms in _fixture_scripts()[goal_text].items():
+        for settings, expected in forms.items():
+            got = page.evaluate("([g, sh, st]) => window.lawleanCmdFlow.script(g, sh, st)", [_goal_of(goal_text), shell, settings])
+            assert got == expected, (goal_text, shell, settings)
+    assert errors == []
+    context.close()
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+@pytest.mark.parametrize("lang", ["en", "ko"])
+def test_run_block_screenshots(browser, server, lang, scheme):
+    out = os.environ.get("LAWLEAN_DOCS_SHOTS")
+    if not out:
+        pytest.skip("set LAWLEAN_DOCS_SHOTS=<dir> to write screenshots")
+    out = Path(out) / "cmd-flow"
+    out.mkdir(parents=True, exist_ok=True)
+    for device, size in {"1440": {"width": 1440, "height": 900}, "390": {"width": 390, "height": 844}}.items():
+        context, page, errors = open_flow(browser, server, lang, viewport=size, color_scheme=scheme)
+        page.evaluate("s => document.body.setAttribute('data-md-color-scheme', s)", "slate" if scheme == "dark" else "default")
+        page.evaluate("window.lawleanCmdFlow.select('analysis.survey-penalty')")
+        page.locator(".cf-run").scroll_into_view_if_needed()
+        page.add_style_tag(content=".md-header{visibility:hidden}")
+        page.locator(".cf-run").screenshot(path=str(out / f"run-{lang}-{device}-{scheme}.png"))
+        assert errors == []
+        context.close()
+
+
+def _plan_env_names(plan_):
+    return {e["name"] for s in plan_["steps"] for e in s["env"]}
+
+
+@pytest.mark.parametrize("lang", ["en", "ko"])
+@pytest.mark.parametrize("width", [390, 1280, 1440])
+@pytest.mark.parametrize("goal_text", list(_fixture_scripts()))
+def test_run_block_shows_the_fixture_script_in_every_tab_without_widening_the_page(engine, server, goal_text, width, lang):
+    context, page, errors = open_flow(engine, server, lang, viewport={"width": width, "height": 900})
+    goal = _goal_of(goal_text)
+    page.evaluate("([k, i]) => window.lawleanCmdFlow.setGoal(k, i)", [goal["kind"], goal["id"]])
+    for shell, forms in _fixture_scripts()[goal_text].items():
+        page.locator(f".cf-shell-tab[data-v='{shell}']").click()
+        for settings, expected in forms.items():
+            page.locator(f".cf-set-tab[data-v='{settings}']").click()
+            assert page.locator(".cf-shell-tab[aria-pressed='true']").get_attribute("data-v") == shell
+            assert page.locator(".cf-script").text_content() == expected, (goal_text, shell, settings)
+            assert "lawlean-cli flow script " + goal_text + f" --shell {shell} --settings {settings}" in page.locator(".cf-run").text_content()
+            d = page.evaluate("({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth})")
+            assert d["sw"] <= d["cw"], d
+    # the code block scrolls inside itself
+    box = page.evaluate("(() => { const b = document.querySelector('.cf-scriptbox'); return {sw: b.scrollWidth, cw: b.clientWidth, ox: getComputedStyle(b).overflowX}; })()")
+    assert box["ox"] in ("auto", "scroll") and box["cw"] <= width
+    # text sizes of the block
+    small = page.evaluate("[...document.querySelectorAll('.cf-run p, .cf-run li, .cf-run label, .cf-run button, .cf-run code, .cf-run summary')].filter(e => e.getClientRects().length && parseFloat(getComputedStyle(e).fontSize) < 14 - 0.01).map(e => e.tagName + '.' + e.className)")
+    assert small == [], small
+    assert errors == []
+    context.close()
+
+
+@pytest.mark.parametrize("cmd", ["graph.build", "analysis.survey-penalty", "llm.sym-merge"])
+def test_run_block_of_a_selected_command_matches_the_goal_script_and_env(engine, server, cmd):
+    plans = {p["goal"]["id"]: p for p in _fixture_plans()}
+    context, page, errors = open_flow(engine, server, viewport={"width": 1280, "height": 900})
+    page.evaluate("c => window.lawleanCmdFlow.select(c)", cmd)
+    script = page.evaluate("c => window.lawleanCmdFlow.script({kind: 'command', id: c}, 'bash', 'flags')", cmd)
+    assert page.locator(".cf-script").text_content() == script
+    listed = set(page.evaluate("[...document.querySelectorAll('.cf-run .cf-env')].map(e => e.dataset.name)"))
+    expected = page.evaluate("c => window.lawleanCmdFlow.scriptEnv({kind: 'command', id: c}).map(e => e.name)", cmd)
+    assert listed == set(expected) and listed
+    if cmd in plans:
+        assert listed == _plan_env_names(plans[cmd])  # the same variables as the fixture plan's steps
+    # a secret is named, never given a value
+    for e in page.evaluate("[...document.querySelectorAll('.cf-run .cf-env')].map(e => [e.dataset.name, e.textContent])"):
+        if e[0].endswith("_API_KEY"):
+            assert "Secret" in e[1] or "비밀" in e[1]
+    assert errors == []
+    context.close()
+
+
+def test_run_block_value_and_choice_controls_update_the_script(engine, server):
+    context, page, errors = open_flow(engine, server, viewport={"width": 1280, "height": 900})
+    page.evaluate("window.lawleanCmdFlow.select('analysis.survey-penalty')")
+    before = page.locator(".cf-script").text_content()
+    assert "GATE=''" in before
+    page.locator(".cf-val input").first.fill("20261201-ml-gate")
+    after = page.locator(".cf-script").text_content()
+    assert "20261201-ml-gate" in after and "GATE=''" not in after
+    page.locator(".cf-val input").first.fill("")
+    assert page.locator(".cf-script").text_content() == before
+    if page.locator(".cf-run select").count():
+        sel = page.locator(".cf-run select").first
+        other = [o for o in sel.locator("option").evaluate_all("els => els.map(e => e.value)") if o != sel.input_value()][0]
+        sel.select_option(other)
+        assert page.locator(".cf-script").text_content() != before
+    assert errors == []
+    context.close()
+
+
+@pytest.mark.parametrize("lang", ["en", "ko"])
+def test_run_block_copy_button_copies_the_script_and_notes_mention_yes(engine, server, lang):
+    perms = {"permissions": ["clipboard-read", "clipboard-write"]} if engine.browser_type.name == "chromium" else {}
+    context, page, errors = open_flow(engine, server, lang, viewport={"width": 1280, "height": 900}, **perms)
+    page.evaluate("window.lawleanCmdFlow.select('analysis.survey-penalty')")
+    page.locator(".cf-shell-tab[data-v='powershell']").click()
+    page.locator(".cf-set-tab[data-v='json']").click()
+    page.locator(".cf-copy-script").click()
+    shown = page.locator(".cf-script").text_content()
+    assert "--yes" in page.locator(".cf-modelnote").text_content()
+    if engine.browser_type.name == "chromium":
+        page.wait_for_function("navigator.clipboard.readText().then(t => t.length > 0)")
+        assert page.evaluate("navigator.clipboard.readText()").replace("\r\n", "\n") == shown
+    assert errors == []
     context.close()

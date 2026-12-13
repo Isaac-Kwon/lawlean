@@ -141,3 +141,21 @@
 .cf-jx { opacity: 1; }
 .cf-sub.cf-desc { fill: var(--cf-sub); }
 .md-typeset .cf-panel code, .md-typeset .cf-panel pre code { font-size: 14px; }
+
+/* run from the start (W19) */
+.cf-sub2 { margin: .8rem 0 .2rem; font-size: 14px; font-weight: 700; }
+.cf-tabs { display: flex; flex-wrap: wrap; gap: .4rem .8rem; margin: .6rem 0 .4rem; }
+.cf-tabg { display: inline-flex; border: 1px solid var(--cf-line); border-radius: .4rem; overflow: hidden; }
+.cf-tab { padding: .25rem .65rem; font-size: 14px; background: var(--cf-bg); border: 0; border-right: 1px solid var(--cf-line); color: var(--cf-fg); cursor: pointer; }
+.cf-tab:last-child { border-right: 0; }
+.cf-tab[aria-pressed="true"] { background: var(--cf-fg); color: var(--cf-bg); font-weight: 600; }
+.cf .cf-pre.cf-scriptbox { max-height: 26rem; overflow: auto; font-size: 14px; max-width: 100%; }
+.md-typeset .cf-envl, .md-typeset .cf-vals { margin: .3rem 0; padding: 0; list-style: none; }
+.cf-env, .cf-val { margin: 0 0 .5rem; padding: .3rem .5rem; border: 1px solid var(--cf-line); border-radius: .35rem; overflow-wrap: anywhere; }
+.cf-env.is-required { border-color: var(--cf-fg); }
+.cf-envh { display: flex; flex-wrap: wrap; gap: .1rem .6rem; align-items: baseline; }
+.cf-secret { font-style: italic; }
+.cf-by { color: var(--cf-mute); }
+.cf-envmore > summary { cursor: pointer; font-size: 14px; margin: .3rem 0; }
+.cf-val label { display: block; font-size: 14px; font-weight: 600; }
+.cf-val .cf-input { width: 100%; max-width: 100%; box-sizing: border-box; margin: .15rem 0; }
