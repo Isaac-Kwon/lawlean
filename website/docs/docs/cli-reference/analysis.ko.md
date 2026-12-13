@@ -28,6 +28,7 @@ Rule-based analyses over the corpus and the graph.
 | [`reader-impact`](#analysis-reader-impact) | Amendment impact index: what depends on each article, to what depth (RE3) |
 | [`survey-abbrev`](#analysis-survey-abbrev) | Defined-term and abbreviation consistency review candidates (PA4) |
 | [`survey-bodies`](#analysis-survey-bodies) | Registry of bodies created by statute, who refers to them, near-duplicate names (PA9) |
+| [`survey-boilerplate`](#analysis-survey-boilerplate) | Boilerplate clusters (shingles + MinHash), deviants and 양벌규정 without the due-care proviso (PA6) |
 | [`survey-complexity`](#analysis-survey-complexity) | Article complexity metrics and composite score by law, ministry and year (PA2) |
 | [`survey-delegation-scope`](#analysis-survey-delegation-scope) | Scope classes of the delegations: stated, partial, blanket, procedure (PA7) |
 | [`survey-legal-checks`](#analysis-survey-legal-checks) | Stage 03d on the graph run: periods, deeming, 준용, transitional rules, court annotations (input of PA8) |
@@ -576,6 +577,26 @@ Registry of bodies created by statute, who refers to them, near-duplicate names 
 
 ```bash
 lawlean-cli analysis survey-bodies --graph <GRAPH>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--graph` | `string` |  | 예 | `runs`에서 | graph run (id under out/runs or directory) |
+| `--seed` | `integer` | `20261213` |  | 자유 입력 (number) | seed of every sampling step |
+| `--judgements` | `path` |  |  | 자유 입력 (path) | json file with the hand judgement of the 30-row samples |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | status lines (the default; kept for the stage wrapper) |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | Queue the command on the daemon instead of running it here. |
+
+### `analysis survey-boilerplate` { #analysis-survey-boilerplate }
+
+Boilerplate clusters (shingles + MinHash), deviants and 양벌규정 without the due-care proviso (PA6)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+**예시**
+
+```bash
+lawlean-cli analysis survey-boilerplate --graph <GRAPH>
 ```
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |

@@ -1,0 +1,52 @@
+"""PA6: normalization, shingles, seeded MinHash, clustering and the 양벌규정 patterns."""
+from __future__ import annotations
+
+import numpy as np
+
+from lawlean.survey import boilerplate as bp
+
+A = "위원회의 회의는 재적위원 과반수의 출석으로 개의하고, 출석위원 과반수의 찬성으로 의결한다."
+B = "운영위원회의 회의는 재적위원 과반수의 출석으로 개의하고, 출석위원 과반수의 찬성으로 의결한다."
+Z = "이 법은 국민의 건강한 생활환경을 보전하고 쾌적한 환경을 조성함을 목적으로 한다 그리고 기타 사항을 정한다."
+
+
+def sig(t, seed=1):
+    a, b = bp.hashes(seed)
+    return bp.signature(bp.shingles(bp.normalize(t)), a, b)
+
+
+def test_normalize_scrubs_citations_and_digits():
+    assert bp.normalize("제5조제1항에 따라 10일 이내에") == "§에 따라 0일 이내에"
+
+
+def test_signature_is_deterministic_and_seeded():
+    assert (sig(A, 1) == sig(A, 1)).all()
+    assert not (sig(A, 1) == sig(A, 2)).all()
+
+
+def test_similar_texts_score_higher_than_unrelated():
+    assert bp.similarity(sig(A), sig(B)) > bp.similarity(sig(A), sig(Z))
+    assert bp.similarity(sig(A), sig(A)) == 1.0
+
+
+def test_cluster_forms_joins_near_duplicates_only():
+    sigs = np.stack([sig(A), sig(B), sig(Z)])
+    uf, joined, _ = bp.cluster_forms(sigs)
+    assert uf.find(0) == uf.find(1) != uf.find(2)
+
+
+def test_yangbeol_with_and_without_exemption():
+    with_ex = "그 행위자를 벌하는 외에 그 법인에도 벌금형을 과한다. 다만, 상당한 주의와 감독을 게을리하지 아니한 경우에는 그러하지 아니하다."
+    without = "행위자를 벌하는 외에 그 법인에 대하여도 같은 조의 벌금형을 과한다."
+    assert bp.RE_YB.search(with_ex) and bp.RE_EXEMPT.search(with_ex)
+    assert bp.RE_YB.search(without) and not bp.RE_EXEMPT.search(without)
+    assert bp.exemption_form(with_ex) == "상당한"
+    assert bp.exemption_form("적절한 주의와 감독을 다한") == "적절한"
+    assert bp.exemption_form(without) == ""
+
+
+def test_union_find_keeps_smallest_root():
+    uf = bp.UnionFind(4)
+    uf.union(3, 1)
+    uf.union(1, 2)
+    assert uf.find(3) == 1 and uf.find(2) == 1 and uf.find(0) == 0

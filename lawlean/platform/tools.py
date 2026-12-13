@@ -82,6 +82,7 @@ TOOLS: list[Tool] = [
     T("analysis", "survey-procedure-periods", "scripts/survey.py", "The same procedure with different periods, by procedure noun, with the outliers (PA8)", sub="procedure-periods", out_flag="out"),
     T("analysis", "survey-bodies", "scripts/survey.py", "Registry of bodies created by statute, who refers to them, near-duplicate names (PA9)", sub="bodies", out_flag="out"),
     T("analysis", "survey-style", "scripts/survey.py", "Plain-statute wording rule hits per law and ministry, from a sourced rule table (PA3)", sub="style", out_flag="out"),
+    T("analysis", "survey-boilerplate", "scripts/survey.py", "Boilerplate clusters (shingles + MinHash), deviants and 양벌규정 without the due-care proviso (PA6)", sub="boilerplate", out_flag="out"),
     T("analysis", "foundation-measure", "scripts/foundation_measure.py", "Measure how sym answers name their predicates (ADR 0004)"),
     T("analysis", "reader-impact", "scripts/reader.py", "Amendment impact index: what depends on each article, to what depth (RE3)",
       sub="impact", out_flag="dest"),

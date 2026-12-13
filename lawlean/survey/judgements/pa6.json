@@ -1,0 +1,132 @@
+{
+ "made_by": "lane PA",
+ "model": "sonnet",
+ "date": "2026-12-13",
+ "scheme": "candidate / benign",
+ "rows": {
+  "deviant|L000143.A91": {
+   "verdict": "benign",
+   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+  },
+  "deviant|L000165.A10.P5": {
+   "verdict": "benign",
+   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+  },
+  "deviant|L000237.A66.P2": {
+   "verdict": "benign",
+   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+  },
+  "deviant|L000433.A16_4.P4": {
+   "verdict": "benign",
+   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+  },
+  "deviant|L000830.A10": {
+   "verdict": "benign",
+   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+  },
+  "deviant|L000966.A26.P4": {
+   "verdict": "benign",
+   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+  },
+  "deviant|L001360.A3.P1": {
+   "verdict": "benign",
+   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+  },
+  "deviant|L001743.A26.P2": {
+   "verdict": "benign",
+   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+  },
+  "deviant|L001781.A5.P3": {
+   "verdict": "benign",
+   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+  },
+  "deviant|L001807.A29.P3": {
+   "verdict": "benign",
+   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+  },
+  "deviant|L001860.A5.P4": {
+   "verdict": "benign",
+   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+  },
+  "deviant|L004552.A28.P2": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form beyond a substituted name or citation (added or dropped element, or different phrasing); review candidate"
+  },
+  "deviant|L004583.A8.P4": {
+   "verdict": "benign",
+   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+  },
+  "deviant|L007669.A15_5.P3": {
+   "verdict": "benign",
+   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+  },
+  "deviant|L009141.A3.I6": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form beyond a substituted name or citation (added or dropped element, or different phrasing); review candidate"
+  },
+  "deviant|L009189.A32": {
+   "verdict": "benign",
+   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+  },
+  "deviant|L009631.A70_3.P1": {
+   "verdict": "benign",
+   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+  },
+  "deviant|L009943.A30": {
+   "verdict": "benign",
+   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+  },
+  "deviant|L010035.A16_3.P3": {
+   "verdict": "benign",
+   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+  },
+  "deviant|L010098.A92_3.P2": {
+   "verdict": "benign",
+   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+  },
+  "deviant|L011788.A55.P2": {
+   "verdict": "benign",
+   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+  },
+  "deviant|L011804.A6.P1": {
+   "verdict": "benign",
+   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+  },
+  "deviant|L012414.A11_3.I4": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form beyond a substituted name or citation (added or dropped element, or different phrasing); review candidate"
+  },
+  "deviant|L012522.A68": {
+   "verdict": "benign",
+   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+  },
+  "deviant|L012954.A19.P1": {
+   "verdict": "benign",
+   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+  },
+  "deviant|L013744.A8.P1.I1": {
+   "verdict": "candidate",
+   "reason": "wording differs from the majority form beyond a substituted name or citation (added or dropped element, or different phrasing); review candidate"
+  },
+  "deviant|L013911.A4.P3.I1": {
+   "verdict": "benign",
+   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+  },
+  "deviant|L013927.A3": {
+   "verdict": "benign",
+   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+  },
+  "deviant|L013931.A8.P4": {
+   "verdict": "benign",
+   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+  },
+  "deviant|L014426.A28": {
+   "verdict": "benign",
+   "reason": "parameter substitution only (a body, office, subject noun, number or cited provision differs); the common frame is intact"
+  },
+  "yangbeol_deviant|L200293.A23": {
+   "verdict": "candidate",
+   "reason": "양벌규정 without any 주의와 감독 exemption proviso; a pre-1948 ordinance carried as in force, so legal force of the text is doubtful; review candidate"
+  }
+ }
+}
