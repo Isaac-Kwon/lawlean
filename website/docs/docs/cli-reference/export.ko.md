@@ -40,7 +40,7 @@ lawlean-cli export data --run <RUN> --to <TO>
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-채택된 실행으로 질의 카탈로그(통계, 본문 검색) 만들기. 쓰는 산출물: catalog_report.
+채택된 실행으로 질의 카탈로그(통계, 본문 검색) 만들기. 쓰는 산출물: `catalog_report`.
 
 환경 변수: `LAWLEAN_LAWS`
 

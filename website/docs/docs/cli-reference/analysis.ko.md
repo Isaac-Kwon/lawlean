@@ -61,7 +61,7 @@ lawlean-cli analysis adr-measure
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-그래프에 대한 규칙 기반 분석. 앞선 실행의 산출물을 읽습니다: edges, law_graph, laws, term_uses, terms, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: analysis.
+그래프에 대한 규칙 기반 분석. 앞선 실행의 산출물을 읽습니다: `edges`, `law_graph`, `laws`, `term_uses`, `terms`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `analysis`.
 
 **예시**
 
@@ -83,7 +83,7 @@ lawlean-cli analysis analyses --job
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-말뭉치에서 기본 어휘로 가는 링크. 앞선 실행의 산출물을 읽습니다: laws, terms, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: base_links.
+말뭉치에서 기본 어휘로 가는 링크. 앞선 실행의 산출물을 읽습니다: `laws`, `terms`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `base_links`.
 
 **예시**
 
@@ -149,7 +149,7 @@ lawlean-cli analysis clauses
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-충돌 후보와 보고서. 앞선 실행의 산출물을 읽습니다: edges, laws, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: analysis.
+충돌 후보와 보고서. 앞선 실행의 산출물을 읽습니다: `edges`, `laws`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `analysis`.
 
 **예시**
 
@@ -160,7 +160,7 @@ lawlean-cli analysis conflicts --job
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--cmd` | `string` | `collect` |  | 다음 중 하나 `collect`, `report` | collect: 충돌 후보 모으기, report: 모델 검토 뒤 보고서 쓰기. |
+| `--cmd` | `string` | `collect` |  | 다음 중 하나 `collect`, `report` | `collect`: 충돌 후보 모으기, `report`: 모델 검토 뒤 보고서 쓰기. |
 | `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
 | `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
@@ -171,7 +171,7 @@ lawlean-cli analysis conflicts --job
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-문장을 절로 나누기. 앞선 실행의 산출물을 읽습니다: laws, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: decomp.
+문장을 절로 나누기. 앞선 실행의 산출물을 읽습니다: `laws`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `decomp`.
 
 **예시**
 
@@ -194,7 +194,7 @@ lawlean-cli analysis decompose --job
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-행정규칙, 조례, 판례에 걸친 분석. 앞선 실행의 산출물을 읽습니다: edges, laws, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: analysis.
+행정규칙, 조례, 판례에 걸친 분석. 앞선 실행의 산출물을 읽습니다: `edges`, `laws`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `analysis`.
 
 **예시**
 
@@ -287,7 +287,7 @@ lawlean-cli analysis gosi-link
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-법령 간 암묵적 용어 링크. 앞선 실행의 산출물을 읽습니다: law_graph, laws, terms, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: implicit_terms.
+법령 간 암묵적 용어 링크. 앞선 실행의 산출물을 읽습니다: `law_graph`, `laws`, `terms`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `implicit_terms`.
 
 **예시**
 
@@ -318,7 +318,7 @@ lawlean-cli analysis law-dates <CMD>
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `cmd` (위치 인자) | `string` |  | 예 | 다음 중 하나 `build`, `at`, `verify` | build: 날짜 표 만들기, at: 특정 날짜에 시행 중인 법령, verify: 표 검증. |
+| `cmd` (위치 인자) | `string` |  | 예 | 다음 중 하나 `build`, `at`, `verify` | `build`: 날짜 표 만들기, `at`: 특정 날짜에 시행 중인 법령, `verify`: 표 검증. |
 | `--data` | `path` |  |  | `data_dirs`에서 | 말뭉치가 있는 데이터 디렉터리 (기본: 작업 공간의 data 폴더). |
 | `--corpus` (반복 가능) | `string` |  |  | 다음 중 하나 `law`, `admrule`, `ordinance` | 작업할 말뭉치. 선택지에 이 명령의 말뭉치가 나옵니다. |
 | `--run` | `path` |  |  | `runs`에서 | 읽을 날짜 표 실행. |
@@ -337,7 +337,7 @@ lawlean-cli analysis law-dates <CMD>
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-법령 특유의 구조와 점검. 앞선 실행의 산출물을 읽습니다: edges, law_graph, laws, parsed_docs, term_uses, terms, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: analysis.
+법령 특유의 구조와 점검. 앞선 실행의 산출물을 읽습니다: `edges`, `law_graph`, `laws`, `parsed_docs`, `term_uses`, `terms`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `analysis`.
 
 **예시**
 
@@ -359,7 +359,7 @@ lawlean-cli analysis legal-checks --job
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-개방적 구조(open texture) 목록. 앞선 실행의 산출물을 읽습니다: units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: analysis.
+개방적 구조(open texture) 목록. 앞선 실행의 산출물을 읽습니다: `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `analysis`.
 
 **예시**
 
@@ -381,7 +381,7 @@ lawlean-cli analysis open-texture --job
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-절 끝 술어와 행위 계열. 앞선 실행의 산출물을 읽습니다: laws, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: predicates.
+절 끝 술어와 행위 계열. 앞선 실행의 산출물을 읽습니다: `laws`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `predicates`.
 
 **예시**
 
@@ -508,7 +508,7 @@ lawlean-cli analysis reader-bundle --graph <GRAPH> --extract-rules <EXTRACT_RULE
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--graph` | `path` |  | 예 | `runs`에서 | 그래프 실행 (units, laws, edges, parsed/) |
+| `--graph` | `path` |  | 예 | `runs`에서 | 그래프 실행 (`units`, `laws`, `edges`, `parsed/`) |
 | `--analyses` | `path` |  |  | `runs`에서 | 분석 실행(03단계): hub_laws.csv와 기준일 |
 | `--today` | `string` |  |  | 자유 입력 (date) | 시행 여부의 기준일. YYYY-MM-DD (기본: 분석 실행의 날짜) |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄로 출력합니다 |
@@ -536,7 +536,7 @@ lawlean-cli analysis reader-impact --graph <GRAPH>
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--graph` | `path` |  | 예 | `runs`에서 | 그래프 실행 (units, laws, edges, parsed/) |
+| `--graph` | `path` |  | 예 | `runs`에서 | 그래프 실행 (`units`, `laws`, `edges`, `parsed/`) |
 | `--analyses` | `path` |  |  | `runs`에서 | 분석 실행(03단계): hub_laws.csv와 기준일 |
 | `--today` | `string` |  |  | 자유 입력 (date) | 시행 여부의 기준일. YYYY-MM-DD (기본: 분석 실행의 날짜) |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄로 출력합니다 |
@@ -559,7 +559,7 @@ lawlean-cli analysis reader-obligations --graph <GRAPH> --extract-rules <EXTRACT
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--graph` | `path` |  | 예 | `runs`에서 | 그래프 실행 (units, laws, edges, parsed/) |
+| `--graph` | `path` |  | 예 | `runs`에서 | 그래프 실행 (`units`, `laws`, `edges`, `parsed/`) |
 | `--analyses` | `path` |  |  | `runs`에서 | 분석 실행(03단계): hub_laws.csv와 기준일 |
 | `--today` | `string` |  |  | 자유 입력 (date) | 시행 여부의 기준일. YYYY-MM-DD (기본: 분석 실행의 날짜) |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄로 출력합니다 |
@@ -677,7 +677,7 @@ lawlean-cli analysis sym-analyze --run <RUN> --out <OUT>
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-개정 이력을 따르는 시간축 (전체 이력 필요). 앞선 실행의 산출물을 읽습니다: edges, laws, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: analysis.
+개정 이력을 따르는 시간축 (전체 이력 필요). 앞선 실행의 산출물을 읽습니다: `edges`, `laws`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `analysis`.
 
 **예시**
 
@@ -688,7 +688,7 @@ lawlean-cli analysis temporal --history-git <HISTORY_GIT> --job
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--cmd` | `string` | `drift` |  | 다음 중 하나 `drift`, `snapshot`, `diff` | drift: 개정이 종속 법령에 반영되지 않은 법령, snapshot: 한 날짜의 상태, diff: 두 날짜 사이의 변경. |
+| `--cmd` | `string` | `drift` |  | 다음 중 하나 `drift`, `snapshot`, `diff` | `drift`: 개정이 종속 법령에 반영되지 않은 법령, `snapshot`: 한 날짜의 상태, `diff`: 두 날짜 사이의 변경. |
 | `--history-git` | `string` |  | 예 | 자유 입력 (text) | 법령 말뭉치의 bare git 이력 (고정 커밋의 얕은 복제가 아니라 전체 이력이 필요합니다). |
 | `--at` | `string` |  |  | 자유 입력 (date) | 살펴볼 날짜. YYYY-MM-DD 형식. |
 | `--at2` | `string` |  |  | 자유 입력 (date) | 비교할 두 번째 날짜. YYYY-MM-DD 형식. |
@@ -703,7 +703,7 @@ lawlean-cli analysis temporal --history-git <HISTORY_GIT> --job
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-빈출 용어와 군집. 앞선 실행의 산출물을 읽습니다: laws, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: term_clusters.
+빈출 용어와 군집. 앞선 실행의 산출물을 읽습니다: `laws`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `term_clusters`.
 
 **예시**
 
@@ -728,7 +728,7 @@ lawlean-cli analysis term-clusters --job
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-규칙 기반 용어 유형. 앞선 실행의 산출물을 읽습니다: laws, term_clusters (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: term_types.
+규칙 기반 용어 유형. 앞선 실행의 산출물을 읽습니다: `laws`, `term_clusters` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `term_types`.
 
 **예시**
 
@@ -750,7 +750,7 @@ lawlean-cli analysis term-types --job
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-조문 및 단위 수준의 순환. 앞선 실행의 산출물을 읽습니다: edges, law_graph, laws, term_uses, terms (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: analysis.
+조문 및 단위 수준의 순환. 앞선 실행의 산출물을 읽습니다: `edges`, `law_graph`, `laws`, `term_uses`, `terms` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `analysis`.
 
 **예시**
 

@@ -6,10 +6,10 @@ Reference graph of laws, articles and terms; graph comparison and views.
 |---|---|
 | [`alias-table`](#graph-alias-table) | Corpus-wide table of short law names |
 | [`build`](#graph-build) | Name and reference graph |
-| [`closure`](#graph-closure) | Concept closure of a term, article, actor or act |
+| [`closure`](#graph-closure) | Concept closure of a `term`, `article`, `actor` or act |
 | [`compare-graphs`](#graph-compare-graphs) | Compare two graph runs and list what changed |
 | [`ext-graph`](#graph-ext-graph) | References of administrative rules and ordinances |
-| [`lawmap`](#graph-lawmap) | Law map data (domains, folding, aggregated cross-law edges, finding counts) |
+| [`lawmap`](#graph-lawmap) | Law map data (`domains`, `folding`, `aggregated` cross-law edges, finding counts) |
 | [`lawmap-domain-table`](#graph-lawmap-domain-table) | Make or check the ministry-to-domain table of the law map |
 | [`precedent-graph`](#graph-precedent-graph) | Precedent to statute graph (needs full history) |
 | [`visualize-dashboard`](#graph-visualize-dashboard) | HTML dashboard of the graph statistics |
@@ -22,7 +22,7 @@ Corpus-wide table of short law names
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Corpus-wide table of short law names. Reads the outputs of earlier runs: laws, units (the current run of the producing stage unless --input-run names another). Writes: aliases.
+Corpus-wide table of short law names. Reads the outputs of earlier runs: `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `aliases`.
 
 **Examples**
 
@@ -45,7 +45,7 @@ Name and reference graph
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Name and reference graph. Reads the outputs of earlier runs: laws, parsed_docs, units (the current run of the producing stage unless --input-run names another). Writes: article_order, edges, graph_report, law_graph, term_uses, terms.
+Name and reference graph. Reads the outputs of earlier runs: `laws`, `parsed_docs`, `units` (the current run of the producing stage unless --input-run names another). Writes: `article_order`, `edges`, `graph_report`, `law_graph`, `term_uses`, `terms`.
 
 **Examples**
 
@@ -64,11 +64,11 @@ lawlean-cli graph build --job
 
 ### `graph closure` { #graph-closure }
 
-Concept closure of a term, article, actor or act
+Concept closure of a `term`, `article`, `actor` or act
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Concept closure of a term, article, actor or act. Reads the outputs of earlier runs: edges, law_graph, laws, term_uses, terms, units (the current run of the producing stage unless --input-run names another). Writes: closure.
+Concept closure of a `term`, `article`, `actor` or act. Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `term_uses`, `terms`, `units` (the current run of the producing stage unless --input-run names another). Writes: `closure`.
 
 **Examples**
 
@@ -79,12 +79,12 @@ lawlean-cli graph closure --query <QUERY> --job
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--query` (repeatable) | `string` |  | yes | free text; accepts `@file` | Term, article, actor or act to start from; repeat for several. |
+| `--query` (repeatable) | `string` |  | yes | free text; accepts `@file` | `Term`, `article`, `actor` or act to start from; repeat for several. |
 | `--group` | `string` |  |  | free text | Restrict the closure to one group of units. |
 | `--depth` | `integer` |  |  | free number | How many steps of relations to follow from the query. |
 | `--rels` | `string` |  |  | free text | Comma-separated relation names to follow. |
 | `--limit` | `integer` |  |  | free number | Largest number of nodes returned. |
-| `--format` | `string` | `md` |  | one of `md`, `json`, `dot`, `lean` | Output format: md, json, dot (graph) or lean. |
+| `--format` | `string` | `md` |  | one of `md`, `json`, `dot`, `lean` | Output format: `md`, `json`, `dot` (graph) or `lean`. |
 | `--forward` | `boolean` |  |  | switch | Follow links forward (what the item refers to) instead of backward (what refers to it). |
 | `--through-laws` | `boolean` |  |  | switch | Follow links across law boundaries. |
 | `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
@@ -120,7 +120,7 @@ References of administrative rules and ordinances
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-References of administrative rules and ordinances. Reads the outputs of earlier runs: laws, parsed_docs, units (the current run of the producing stage unless --input-run names another).
+References of administrative rules and ordinances. Reads the outputs of earlier runs: `laws`, `parsed_docs`, `units` (the current run of the producing stage unless --input-run names another).
 
 **Examples**
 
@@ -139,11 +139,11 @@ lawlean-cli graph ext-graph --corpus <CORPUS> --job
 
 ### `graph lawmap` { #graph-lawmap }
 
-Law map data (domains, folding, aggregated cross-law edges, finding counts)
+Law map data (`domains`, `folding`, `aggregated` cross-law edges, finding counts)
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Law map data (domains, folding, aggregated cross-law edges, finding counts). Reads the outputs of earlier runs: edges, law_graph, laws (the current run of the producing stage unless --input-run names another). Writes: lawmap.
+Law map data (`domains`, `folding`, `aggregated` cross-law edges, finding counts). Reads the outputs of earlier runs: `edges`, `law_graph`, `laws` (the current run of the producing stage unless --input-run names another). Writes: `lawmap`.
 
 **Examples**
 
@@ -189,7 +189,7 @@ Precedent to statute graph (needs full history)
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Precedent to statute graph (needs full history). Reads the outputs of earlier runs: docs_precedent, laws, parsed_docs, units (the current run of the producing stage unless --input-run names another). Writes: edges_precedent.
+Precedent to statute graph (needs full history). Reads the outputs of earlier runs: `docs_precedent`, `laws`, `parsed_docs`, `units` (the current run of the producing stage unless --input-run names another). Writes: `edges_precedent`.
 
 **Examples**
 

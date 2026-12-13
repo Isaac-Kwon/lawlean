@@ -19,7 +19,7 @@
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `io`
 
-헌법재판소 결정. 앞선 실행의 산출물을 읽습니다: laws (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: ccourt.
+헌법재판소 결정. 앞선 실행의 산출물을 읽습니다: `laws` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `ccourt`.
 
 **예시**
 
@@ -43,7 +43,7 @@ lawlean-cli collection ccourt --job
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-법령과 단위(조, 항 등) 열거. 쓰는 산출물: enumerate_report, laws, parsed_docs, units.
+법령과 단위(조, 항 등) 열거. 쓰는 산출물: `enumerate_report`, `laws`, `parsed_docs`, `units`.
 
 **예시**
 
@@ -65,7 +65,7 @@ lawlean-cli collection enumerate --job
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-행정규칙, 조례, 판례 열거. 쓰는 산출물: parsed_docs.
+행정규칙, 조례, 판례 열거. 쓰는 산출물: `parsed_docs`.
 
 **예시**
 
@@ -87,7 +87,7 @@ law.go.kr 공개 API: 수집, 네트워크 구축, 대조, 응답 하나 가져�
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `io`; 읽는 비밀값: `LAWGO_OC`
 
-law.go.kr 수집기의 전체 명령줄입니다. lawgo_collect, lawgo_build, lawgo_reconcile 단계가 실행마다 매니페스트를 남기며 흔한 실행을 맡습니다. fetch나 compare가 필요하거나 단계에 없는 옵션이 필요할 때 이 명령을 씁니다.
+law.go.kr 수집기의 전체 명령줄입니다. `lawgo_collect`, `lawgo_build`, `lawgo_reconcile` 단계가 실행마다 매니페스트를 남기며 흔한 실행을 맡습니다. fetch나 compare가 필요하거나 단계에 없는 옵션이 필요할 때 이 명령을 씁니다.
 
 환경 변수: `LAWGO_OC`
 
@@ -99,12 +99,12 @@ lawlean-cli collection lawgo-api <COMMAND>
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `command` (위치 인자) | `string` |  | 예 | 다음 중 하나 `collect`, `build`, `reconcile`, `fetch`, `compare` | 실행할 동작: collect, build, reconcile, fetch, compare. |
+| `command` (위치 인자) | `string` |  | 예 | 다음 중 하나 `collect`, `build`, `reconcile`, `fetch`, `compare` | 실행할 동작: `collect`, `build`, `reconcile`, `fetch`, `compare`. |
 | `--units` | `path` |  |  | `runs`에서 | 01_enumerate 산출물 (laws.jsonl). reconcile의 기본값은 --graph |
-| `--graph` | `path` |  |  | `runs`에서 | 02_build_graph 산출물 (compare, reconcile) |
+| `--graph` | `path` |  |  | `runs`에서 | 02_build_graph 산출물 (`compare`, `reconcile`) |
 | `--network` | `path` |  |  | `runs`에서 | 빌드 산출물 (reconcile. 기본: 가장 최근 것) |
-| `--law` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 법령 uid, 예: L011357 (반복 가능. fetch, compare, collect) |
-| `--targets` | `string` |  |  | `lawgo_targets`에서 | 쉼표로 구분한 목록: lawList, lsDelegated, licbyl, lsRlt, lsStmd, thdCmpCite, thdCmpDeleg, lnkLsOrdJo |
+| `--law` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 법령 uid, 예: L011357 (반복 가능. `fetch`, `compare`, `collect`) |
+| `--targets` | `string` |  |  | `lawgo_targets`에서 | 쉼표로 구분한 목록: `lawList`, `lsDelegated`, `licbyl`, `lsRlt`, `lsStmd`, `thdCmpCite`, `thdCmpDeleg`, `lnkLsOrdJo` |
 | `--gap` | `number` | `1.0` |  | 자유 입력 (number) | 작업자 하나의 요청 사이 간격(초) (collect) |
 | `--workers` | `integer` | `4` |  | 자유 입력 (number) | 동시에 진행하는 요청 수, 최대 16 (collect) |
 | `--retries` | `integer` | `2` |  | 자유 입력 (number) | 일시적 실패의 재시도 횟수 (collect) |
@@ -126,7 +126,7 @@ lawlean-cli collection lawgo-api <COMMAND>
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-수집한 law.go.kr 응답으로 만드는 법령 간 네트워크. 쓰는 산출물: lawgo_network.
+수집한 law.go.kr 응답으로 만드는 법령 간 네트워크. 쓰는 산출물: `lawgo_network`.
 
 **예시**
 
@@ -146,7 +146,7 @@ law.go.kr 공개 API 응답을 data/collection에 수집
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `io`; 읽는 비밀값: `LAWGO_OC`
 
-law.go.kr 공개 API 응답을 data/collection에 수집. 앞선 실행의 산출물을 읽습니다: laws (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: lawgo_collect.
+law.go.kr 공개 API 응답을 data/collection에 수집. 앞선 실행의 산출물을 읽습니다: `laws` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `lawgo_collect`.
 
 환경 변수: `LAWGO_OC`
 
@@ -177,7 +177,7 @@ lawlean-cli collection lawgo-collect --job
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `io`; 읽는 비밀값: `LAWGO_OC`
 
-판례를 뺀 law.go.kr 공개 API의 모든 대상 수집. 쓰는 산출물: lawgo_collect_all.
+판례를 뺀 law.go.kr 공개 API의 모든 대상 수집. 쓰는 산출물: `lawgo_collect_all`.
 
 환경 변수: `LAWGO_OC`
 
@@ -204,7 +204,7 @@ law.go.kr 네트워크와 참조 그래프를 대조
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-law.go.kr 네트워크와 참조 그래프를 대조. 앞선 실행의 산출물을 읽습니다: edges, law_graph, lawgo_network, laws, term_uses, terms (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: lawgo_reconcile.
+law.go.kr 네트워크와 참조 그래프를 대조. 앞선 실행의 산출물을 읽습니다: `edges`, `law_graph`, `lawgo_network`, `laws`, `term_uses`, `terms` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `lawgo_reconcile`.
 
 **예시**
 

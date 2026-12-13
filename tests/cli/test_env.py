@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The environment variables of lawlean are listed in lawlean/cli/envvars.py: a scan of the code must find no name that is
 missing there, and every entry must be complete."""
 import ast

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Every environment variable that lawlean reads, as data: the ``env`` list of ``lawlean-cli schema --json`` and the
 ``lawlean-cli env`` table.
 

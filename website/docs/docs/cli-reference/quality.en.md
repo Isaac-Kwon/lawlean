@@ -19,7 +19,7 @@ Defect checks in Python and Lean
 
 Kind: stage (writes a run with a manifest); Resource class: `lean`
 
-Defect checks in Python and Lean. Writes: check_report.
+Defect checks in Python and Lean. Writes: `check_report`.
 
 **Examples**
 
@@ -30,7 +30,7 @@ lawlean-cli quality check --job
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--cmd` | `string` | `check` |  | one of `check`, `lean`, `all` | check: Python checks; lean: compile the Lean files; all: both. |
+| `--cmd` | `string` | `check` |  | one of `check`, `lean`, `all` | `check`: Python checks; `lean`: compile the Lean files; `all`: both. |
 | `--laws` | `string` |  |  | from `laws` | Comma-separated law uids to work on. |
 | `--today` | `string` |  |  | free date | Date taken as today, as YYYY-MM-DD (default: the corpus pin date). |
 | `--examples` | `integer` |  |  | free number | Number of example rows kept per finding. |
@@ -65,7 +65,7 @@ Source-to-IR coverage gate (omission checks and anchors)
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Source-to-IR coverage gate (omission checks and anchors). Reads the outputs of earlier runs: laws, parsed_docs, sym_answers (the current run of the producing stage unless --input-run names another). Writes: coverage_report.
+Source-to-IR coverage gate (omission checks and anchors). Reads the outputs of earlier runs: `laws`, `parsed_docs`, `sym_answers` (the current run of the producing stage unless --input-run names another). Writes: `coverage_report`.
 
 **Examples**
 
@@ -125,7 +125,7 @@ Rule checks without IR (citation wording, sanction to deleted article, R3 deemin
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Rule checks without IR (citation wording, sanction to deleted article, R3 deeming). Reads the outputs of earlier runs: edges, laws, parsed_docs, units (the current run of the producing stage unless --input-run names another). Writes: rule_checks.
+Rule checks without IR (citation wording, sanction to deleted article, R3 deeming). Reads the outputs of earlier runs: `edges`, `laws`, `parsed_docs`, `units` (the current run of the producing stage unless --input-run names another). Writes: `rule_checks`.
 
 **Examples**
 

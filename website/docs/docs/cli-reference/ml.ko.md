@@ -9,7 +9,7 @@ lawlean-ml의 전용 모델 (선택 설치 패키지).
 | [`eval`](#ml-eval) | 예측을 기준 파일과 비교 |
 | [`gate`](#ml-gate) | 복구 실행에 대한 범위 점검 v2와 결함 점검 |
 | [`goldv2`](#ml-goldv2) | 정답 v2 선정, 초안 요청, 검토 시트 |
-| [`groups`](#ml-groups) | gate 실행에서 분류 그룹 A, B, C 나누기 |
+| [`groups`](#ml-groups) | gate 실행에서 분류 그룹 `A`, `B`, `C` 나누기 |
 | [`leaderboard`](#ml-leaderboard) | 채점된 실행으로 리더보드 다시 만들기 |
 | [`score`](#ml-score) | 평가 도구: 예측 파일 하나 채점 |
 | [`triage`](#ml-triage) | 복구한 실행을 gate로 거르고 학습 예시로 나누기 (요약만) |
@@ -128,7 +128,7 @@ lawlean-cli ml goldv2 --corpus <CORPUS> --admrule <ADMRULE> --ordinance <ORDINAN
 
 ### `ml groups` { #ml-groups }
 
-gate 실행에서 분류 그룹 A, B, C 나누기
+gate 실행에서 분류 그룹 `A`, `B`, `C` 나누기
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 

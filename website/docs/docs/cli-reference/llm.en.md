@@ -4,7 +4,7 @@ Model work: per-article analysis, symbolic IR, batches, benchmarks.
 
 | Commands | Summary |
 |---|---|
-| [`batch`](#llm-batch) | Per-article LLM analysis (classify, ir, refcheck, lean, holding, conflict) |
+| [`batch`](#llm-batch) | Per-article LLM analysis (`classify`, `ir`, `refcheck`, `lean`, `holding`, `conflict`) |
 | [`batch-fetch`](#llm-batch-fetch) | Download raw batch results |
 | [`batch-fetch-all`](#llm-batch-fetch-all) | Download the results of every recorded batch |
 | [`batch-list`](#llm-batch-list) | List Anthropic batches known from the local record |
@@ -23,11 +23,11 @@ Model work: per-article analysis, symbolic IR, batches, benchmarks.
 
 ### `llm batch` { #llm-batch }
 
-Per-article LLM analysis (classify, ir, refcheck, lean, holding, conflict)
+Per-article LLM analysis (`classify`, `ir`, `refcheck`, `lean`, `holding`, `conflict`)
 
 Kind: stage (writes a run with a manifest); Resource class: `llm`
 
-Per-article LLM analysis (classify, ir, refcheck, lean, holding, conflict). Reads the outputs of earlier runs: edges, law_graph, laws, parsed_docs, term_uses, terms, units (the current run of the producing stage unless --input-run names another). Writes: llm_answers. Calls a model and can cost money: it asks for confirmation (--yes).
+Per-article LLM analysis (`classify`, `ir`, `refcheck`, `lean`, `holding`, `conflict`). Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `parsed_docs`, `term_uses`, `terms`, `units` (the current run of the producing stage unless --input-run names another). Writes: `llm_answers`. Calls a model and can cost money: it asks for confirmation (--yes).
 
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MAX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_PIN_SLOTS`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
@@ -40,8 +40,8 @@ lawlean-cli llm batch --task <TASK> --job
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--task` | `string` |  | yes | one of `classify`, `ir`, `refcheck`, `lean`, `holding`, `conflict` | What the model is asked to do: classify, ir, refcheck, lean, holding or conflict. |
-| `--backend` | `string` |  |  | one of `ollama`, `openai`, `openrouter`, `anthropic` | Model backend that answers: ollama, openai (any OpenAI-compatible server), openrouter or anthropic. |
+| `--task` | `string` |  | yes | one of `classify`, `ir`, `refcheck`, `lean`, `holding`, `conflict` | What the model is asked to do: `classify`, `ir`, `refcheck`, `lean`, `holding` or `conflict`. |
+| `--backend` | `string` |  |  | one of `ollama`, `openai`, `openrouter`, `anthropic` | Model backend that answers: `ollama`, `openai` (any OpenAI-compatible server), `openrouter` or `anthropic`. |
 | `--model` | `string` |  |  | from `models` | Model name. The choices list priced models, models seen in earlier runs and local model files. |
 | `--workers` | `integer` |  |  | free number | Number of parallel workers. |
 | `--corpus` | `string` |  |  | one of `law`, `admrule`, `ordinance`, `precedent` | Corpus the articles are read from. |
@@ -62,7 +62,7 @@ Download raw batch results
 
 Kind: stage (writes a run with a manifest); Resource class: `io`
 
-Download raw batch results. Reads the outputs of earlier runs: batch_state (the current run of the producing stage unless --input-run names another). Writes: batch_results.
+Download raw batch results. Reads the outputs of earlier runs: `batch_state` (the current run of the producing stage unless --input-run names another). Writes: `batch_results`.
 
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
@@ -128,7 +128,7 @@ Map downloaded batch results to articles and recheck them
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Map downloaded batch results to articles and recheck them. Reads the outputs of earlier runs: edges, law_graph, laws, parsed_docs, term_uses, terms (the current run of the producing stage unless --input-run names another). Writes: batch_mapping.
+Map downloaded batch results to articles and recheck them. Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `parsed_docs`, `term_uses`, `terms` (the current run of the producing stage unless --input-run names another). Writes: `batch_mapping`.
 
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
@@ -177,7 +177,7 @@ Token and cost statistics of a batch run
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Token and cost statistics of a batch run. Reads the outputs of earlier runs: batch_results, batch_state, sym_answers, sym_plan (the current run of the producing stage unless --input-run names another). Writes: batch_stats.
+Token and cost statistics of a batch run. Reads the outputs of earlier runs: `batch_results`, `batch_state`, `sym_answers`, `sym_plan` (the current run of the producing stage unless --input-run names another). Writes: `batch_stats`.
 
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
@@ -243,7 +243,7 @@ lawlean-cli llm bench-llm --out <OUT>
 | `--warmup` | `integer` | `1` |  | free number | Requests to send before measuring. |
 | `--host` | `string` |  |  | free text | Address of the model server. Leave empty to use the configured one. |
 | `--model` | `string` |  |  | from `models` | Model name. The choices list priced models, models seen in earlier runs and local model files. |
-| `--backend` | `string` |  |  | one of `ollama`, `openai`, `openrouter`, `anthropic` | Model backend that answers: ollama, openai (any OpenAI-compatible server), openrouter or anthropic. |
+| `--backend` | `string` |  |  | one of `ollama`, `openai`, `openrouter`, `anthropic` | Model backend that answers: `ollama`, `openai` (any OpenAI-compatible server), `openrouter` or `anthropic`. |
 | `--backends` | `string` |  |  | from `backend_profiles` | Name of a backend section of the configuration file ([backends.<name>]); sets backend and endpoint together. |
 | `--max-tokens` | `integer` |  |  | free number | Largest number of tokens in one model answer. |
 | `--num-ctx` | `integer` |  |  | free number | fixed num_ctx (default: longest sampled prompt + reserve, bucketed) |
@@ -254,7 +254,7 @@ lawlean-cli llm bench-llm --out <OUT>
 | `--verbose -v` | `string` | `0` |  | free text | Print more detail. |
 | `--no-tui` | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--quiet -q` | `boolean` | `false` |  | switch | Print only warnings and errors. |
-| `--no-log` | `boolean` | `false` |  | switch | Do not write a log file. |
+| `--no-log` | `boolean` | `false` |  | switch | Do not write the log file out/bench/bench_<stamp>.log. |
 | `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--yes` | `boolean` |  |  | switch | Confirm that the command calls a model and can cost money. |
 
@@ -335,7 +335,7 @@ Backfill direct object and subject matter
 
 Kind: stage (writes a run with a manifest); Resource class: `llm`
 
-Backfill direct object and subject matter. Reads the outputs of earlier runs: edges, laws, parsed_docs, sym_answers (the current run of the producing stage unless --input-run names another). Writes: sym_axes. Calls a model and can cost money: it asks for confirmation (--yes).
+Backfill direct object and subject matter. Reads the outputs of earlier runs: `edges`, `laws`, `parsed_docs`, `sym_answers` (the current run of the producing stage unless --input-run names another). Writes: `sym_axes`. Calls a model and can cost money: it asks for confirmation (--yes).
 
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
@@ -348,7 +348,7 @@ lawlean-cli llm sym-axes --job
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--backend` | `string` |  |  | one of `ollama`, `openai`, `openrouter`, `anthropic` | Model backend that answers: ollama, openai (any OpenAI-compatible server), openrouter or anthropic. |
+| `--backend` | `string` |  |  | one of `ollama`, `openai`, `openrouter`, `anthropic` | Model backend that answers: `ollama`, `openai` (any OpenAI-compatible server), `openrouter` or `anthropic`. |
 | `--model` | `string` |  |  | from `models` | Model name. The choices list priced models, models seen in earlier runs and local model files. |
 | `--workers` | `integer` |  |  | free number | Number of parallel workers. |
 | `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
@@ -365,7 +365,7 @@ Compare sym runs
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Compare sym runs. Reads the outputs of earlier runs: edges, law_graph, laws, parsed_docs, sym_answers, term_uses, terms (the current run of the producing stage unless --input-run names another). Writes: sym_report.
+Compare sym runs. Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `parsed_docs`, `sym_answers`, `term_uses`, `terms` (the current run of the producing stage unless --input-run names another). Writes: `sym_report`.
 
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
@@ -388,7 +388,7 @@ Merge sym answers, one row per article
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Merge sym answers, one row per article. Reads the outputs of earlier runs: sym_answers (the current run of the producing stage unless --input-run names another). Writes: sym_merged.
+Merge sym answers, one row per article. Reads the outputs of earlier runs: `sym_answers` (the current run of the producing stage unless --input-run names another). Writes: `sym_merged`.
 
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
@@ -412,7 +412,7 @@ Symbolic IR with an LLM
 
 Kind: stage (writes a run with a manifest); Resource class: `llm`
 
-Symbolic IR with an LLM. Reads the outputs of earlier runs: edges, law_graph, laws, parsed_docs, term_uses, terms (the current run of the producing stage unless --input-run names another). Writes: sym_answers, sym_plan, sym_report. Calls a model and can cost money: it asks for confirmation (--yes).
+Symbolic IR with an LLM. Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `parsed_docs`, `term_uses`, `terms` (the current run of the producing stage unless --input-run names another). Writes: `sym_answers`, `sym_plan`, `sym_report`. Calls a model and can cost money: it asks for confirmation (--yes).
 
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_FIXED`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
@@ -425,7 +425,7 @@ lawlean-cli llm sym-run --job
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--backend` | `string` |  |  | one of `ollama`, `openai`, `openrouter`, `anthropic` | Model backend that answers: ollama, openai (any OpenAI-compatible server), openrouter or anthropic. |
+| `--backend` | `string` |  |  | one of `ollama`, `openai`, `openrouter`, `anthropic` | Model backend that answers: `ollama`, `openai` (any OpenAI-compatible server), `openrouter` or `anthropic`. |
 | `--model` | `string` |  |  | from `models` | Model name. The choices list priced models, models seen in earlier runs and local model files. |
 | `--workers` | `integer` |  |  | free number | Number of parallel workers. |
 | `--scope` | `string` |  |  | one of `cited`, `all` | Which articles are included: cited (only those that other provisions cite) or all. |
@@ -468,7 +468,7 @@ lawlean-cli llm sym-trial --out <OUT>
 | `--think` | `string` | `off` |  | one of `on`, `off` | Switch the model's thinking mode on or off. |
 | `--host` | `string` |  |  | free text | Address of the model server. Leave empty to use the configured one. |
 | `--model` | `string` |  |  | from `models` | Model name. The choices list priced models, models seen in earlier runs and local model files. |
-| `--backend` | `string` |  |  | one of `ollama`, `openai`, `openrouter`, `anthropic` | Model backend that answers: ollama, openai (any OpenAI-compatible server), openrouter or anthropic. |
+| `--backend` | `string` |  |  | one of `ollama`, `openai`, `openrouter`, `anthropic` | Model backend that answers: `ollama`, `openai` (any OpenAI-compatible server), `openrouter` or `anthropic`. |
 | `--backends` | `string` |  |  | from `backend_profiles` | Name of a backend section of the configuration file ([backends.<name>]); sets backend and endpoint together. |
 | `--verbose -v` | `string` | `0` |  | free text | Print more detail. |
 | `--no-tui` | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |

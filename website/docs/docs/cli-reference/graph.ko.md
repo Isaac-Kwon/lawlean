@@ -22,7 +22,7 @@
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-말뭉치 전체의 법령 약칭 표. 앞선 실행의 산출물을 읽습니다: laws, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: aliases.
+말뭉치 전체의 법령 약칭 표. 앞선 실행의 산출물을 읽습니다: `laws`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `aliases`.
 
 **예시**
 
@@ -45,7 +45,7 @@ lawlean-cli graph alias-table --job
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-명칭과 참조 그래프. 앞선 실행의 산출물을 읽습니다: laws, parsed_docs, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: article_order, edges, graph_report, law_graph, term_uses, terms.
+명칭과 참조 그래프. 앞선 실행의 산출물을 읽습니다: `laws`, `parsed_docs`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `article_order`, `edges`, `graph_report`, `law_graph`, `term_uses`, `terms`.
 
 **예시**
 
@@ -68,7 +68,7 @@ lawlean-cli graph build --job
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-용어, 조문, 주체, 행위의 개념 폐포. 앞선 실행의 산출물을 읽습니다: edges, law_graph, laws, term_uses, terms, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: closure.
+용어, 조문, 주체, 행위의 개념 폐포. 앞선 실행의 산출물을 읽습니다: `edges`, `law_graph`, `laws`, `term_uses`, `terms`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `closure`.
 
 **예시**
 
@@ -84,7 +84,7 @@ lawlean-cli graph closure --query <QUERY> --job
 | `--depth` | `integer` |  |  | 자유 입력 (number) | 질의에서 관계를 몇 단계까지 따라갈지. |
 | `--rels` | `string` |  |  | 자유 입력 (text) | 따라갈 관계 이름. 쉼표로 구분. |
 | `--limit` | `integer` |  |  | 자유 입력 (number) | 돌려주는 노드의 최대 수. |
-| `--format` | `string` | `md` |  | 다음 중 하나 `md`, `json`, `dot`, `lean` | 출력 형식: md, json, dot(그래프), lean. |
+| `--format` | `string` | `md` |  | 다음 중 하나 `md`, `json`, `dot`, `lean` | 출력 형식: `md`, `json`, `dot`(그래프), lean. |
 | `--forward` | `boolean` |  |  | 켜고 끄는 스위치 | 링크를 거꾸로(이 항목을 인용하는 쪽) 따르지 않고 앞으로(이 항목이 인용하는 쪽) 따릅니다. |
 | `--through-laws` | `boolean` |  |  | 켜고 끄는 스위치 | 법령 경계를 넘어서도 링크를 따릅니다. |
 | `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
@@ -120,7 +120,7 @@ lawlean-cli graph compare-graphs --old <OLD> --new <NEW>
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-행정규칙과 조례의 참조. 앞선 실행의 산출물을 읽습니다: laws, parsed_docs, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행).
+행정규칙과 조례의 참조. 앞선 실행의 산출물을 읽습니다: `laws`, `parsed_docs`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행).
 
 **예시**
 
@@ -143,7 +143,7 @@ lawlean-cli graph ext-graph --corpus <CORPUS> --job
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-법령 지도 데이터 (분야, 접기, 법령 간 간선 집계, 발견 수). 앞선 실행의 산출물을 읽습니다: edges, law_graph, laws (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: lawmap.
+법령 지도 데이터 (분야, 접기, 법령 간 간선 집계, 발견 수). 앞선 실행의 산출물을 읽습니다: `edges`, `law_graph`, `laws` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `lawmap`.
 
 **예시**
 
@@ -189,7 +189,7 @@ lawlean-cli graph lawmap-domain-table
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-판례에서 법령으로 가는 그래프 (전체 이력 필요). 앞선 실행의 산출물을 읽습니다: docs_precedent, laws, parsed_docs, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: edges_precedent.
+판례에서 법령으로 가는 그래프 (전체 이력 필요). 앞선 실행의 산출물을 읽습니다: `docs_precedent`, `laws`, `parsed_docs`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `edges_precedent`.
 
 **예시**
 

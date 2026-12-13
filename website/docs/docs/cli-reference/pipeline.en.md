@@ -13,7 +13,7 @@ Run the per-article model stages in order (costs money)
 
 Kind: native (implemented in the CLI); Resource class: `llm`
 
-Run the per-article model stages in order (costs money). Steps: 04_llm_batch:classify, 04_llm_batch:refcheck, 04_llm_batch:ir, 04_llm_batch:lean, 04_llm_batch:holding. Each step is a stage run; its inputs are the current runs of the earlier stages.
+Run the per-article model stages in order (costs money). Steps: `04_llm_batch:classify`, `04_llm_batch:refcheck`, `04_llm_batch:ir`, `04_llm_batch:lean`, `04_llm_batch:holding`. Each step is a stage run; its inputs are the current runs of the earlier stages.
 
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MAX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_PIN_SLOTS`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
@@ -34,7 +34,7 @@ Run every rule-based stage in order (no model calls)
 
 Kind: native (implemented in the CLI); Resource class: `cpu`
 
-Run every rule-based stage in order (no model calls). Steps: 01_enumerate, 01b_enumerate_ext:admrule, 01b_enumerate_ext:ordinance, 01b_enumerate_ext:precedent, 02a_alias_table, 02_build_graph, 02b_ext_graph:admrule, 02b_ext_graph:ordinance, 03_analyses, 03b_ext_analyses, 03c_open_texture, 03d_legal_checks, 03f_unit_cycles, 03g_implicit_terms, 06_conflicts. Each step is a stage run; its inputs are the current runs of the earlier stages.
+Run every rule-based stage in order (no model calls). Steps: `01_enumerate`, `01b_enumerate_ext:admrule`, `01b_enumerate_ext:ordinance`, `01b_enumerate_ext:precedent`, `02a_alias_table`, `02_build_graph`, `02b_ext_graph:admrule`, `02b_ext_graph:ordinance`, `03_analyses`, `03b_ext_analyses`, `03c_open_texture`, `03d_legal_checks`, `03f_unit_cycles`, `03g_implicit_terms`, `06_conflicts`. Each step is a stage run; its inputs are the current runs of the earlier stages.
 
 **Examples**
 

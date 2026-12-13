@@ -7,7 +7,7 @@ Collect and enumerate inputs: corpora, law.go.kr Open API answers, court decisio
 | [`ccourt`](#collection-ccourt) | Constitutional Court decisions |
 | [`enumerate`](#collection-enumerate) | Enumerate statutes and units |
 | [`enumerate-ext`](#collection-enumerate-ext) | Enumerate administrative rules, ordinances or precedents |
-| [`lawgo-api`](#collection-lawgo-api) | law.go.kr Open API: collect, build the network, reconcile, fetch one answer, compare (all modes) |
+| [`lawgo-api`](#collection-lawgo-api) | law.go.kr Open API: collect, build the `network`, `reconcile`, `fetch` one answer, compare (all modes) |
 | [`lawgo-build`](#collection-lawgo-build) | Inter-law network from the collected law.go.kr answers |
 | [`lawgo-collect`](#collection-lawgo-collect) | Collect law.go.kr Open API answers into data/collection |
 | [`lawgo-collect-all`](#collection-lawgo-collect-all) | Collect every law.go.kr Open API target except case law |
@@ -19,7 +19,7 @@ Constitutional Court decisions
 
 Kind: stage (writes a run with a manifest); Resource class: `io`
 
-Constitutional Court decisions. Reads the outputs of earlier runs: laws (the current run of the producing stage unless --input-run names another). Writes: ccourt.
+Constitutional Court decisions. Reads the outputs of earlier runs: `laws` (the current run of the producing stage unless --input-run names another). Writes: `ccourt`.
 
 **Examples**
 
@@ -43,7 +43,7 @@ Enumerate statutes and units
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Enumerate statutes and units. Writes: enumerate_report, laws, parsed_docs, units.
+Enumerate statutes and units. Writes: `enumerate_report`, `laws`, `parsed_docs`, `units`.
 
 **Examples**
 
@@ -65,7 +65,7 @@ Enumerate administrative rules, ordinances or precedents
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Enumerate administrative rules, ordinances or precedents. Writes: parsed_docs.
+Enumerate administrative rules, ordinances or precedents. Writes: `parsed_docs`.
 
 **Examples**
 
@@ -76,14 +76,14 @@ lawlean-cli collection enumerate-ext --corpus <CORPUS> --job
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--corpus` | `string` |  | yes | one of `admrule`, `ordinance`, `precedent` | Which corpus to enumerate: admrule, ordinance or precedent. |
+| `--corpus` | `string` |  | yes | one of `admrule`, `ordinance`, `precedent` | Which corpus to enumerate: `admrule`, `ordinance` or `precedent`. |
 | `--limit` | `integer` |  |  | free number | Stop after this many items (0 or empty: no limit). |
 | `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
 
 ### `collection lawgo-api` { #collection-lawgo-api }
 
-law.go.kr Open API: collect, build the network, reconcile, fetch one answer, compare (all modes)
+law.go.kr Open API: collect, build the `network`, `reconcile`, `fetch` one answer, compare (all modes)
 
 Kind: tool (a script behind one command); Resource class: `io`; Secrets read: `LAWGO_OC`
 
@@ -99,12 +99,12 @@ lawlean-cli collection lawgo-api <COMMAND>
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `command` (positional) | `string` |  | yes | one of `collect`, `build`, `reconcile`, `fetch`, `compare` | Which action to run: collect, build, reconcile, fetch or compare. |
+| `command` (positional) | `string` |  | yes | one of `collect`, `build`, `reconcile`, `fetch`, `compare` | Which action to run: `collect`, `build`, `reconcile`, `fetch` or `compare`. |
 | `--units` | `path` |  |  | from `runs` | 01_enumerate output (laws.jsonl); reconcile defaults to --graph |
-| `--graph` | `path` |  |  | from `runs` | 02_build_graph output (compare, reconcile) |
+| `--graph` | `path` |  |  | from `runs` | 02_build_graph output (`compare`, `reconcile`) |
 | `--network` | `path` |  |  | from `runs` | build output (reconcile; default: the newest one) |
-| `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | law uid, e.g. L011357 (repeatable; fetch, compare, collect) |
-| `--targets` | `string` |  |  | from `lawgo_targets` | comma list from lawList, lsDelegated, licbyl, lsRlt, lsStmd, thdCmpCite, thdCmpDeleg, lnkLsOrdJo |
+| `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | law uid, e.g. L011357 (repeatable; `fetch`, `compare`, `collect`) |
+| `--targets` | `string` |  |  | from `lawgo_targets` | comma list from `lawList`, `lsDelegated`, `licbyl`, `lsRlt`, `lsStmd`, `thdCmpCite`, `thdCmpDeleg`, `lnkLsOrdJo` |
 | `--gap` | `number` | `1.0` |  | free number | seconds between a worker's requests (collect) |
 | `--workers` | `integer` | `4` |  | free number | requests in flight, at most 16 (collect) |
 | `--retries` | `integer` | `2` |  | free number | retries of a transient failure (collect) |
@@ -126,7 +126,7 @@ Inter-law network from the collected law.go.kr answers
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Inter-law network from the collected law.go.kr answers. Writes: lawgo_network.
+Inter-law network from the collected law.go.kr answers. Writes: `lawgo_network`.
 
 **Examples**
 
@@ -146,7 +146,7 @@ Collect law.go.kr Open API answers into data/collection
 
 Kind: stage (writes a run with a manifest); Resource class: `io`; Secrets read: `LAWGO_OC`
 
-Collect law.go.kr Open API answers into data/collection. Reads the outputs of earlier runs: laws (the current run of the producing stage unless --input-run names another). Writes: lawgo_collect.
+Collect law.go.kr Open API answers into data/collection. Reads the outputs of earlier runs: `laws` (the current run of the producing stage unless --input-run names another). Writes: `lawgo_collect`.
 
 Environment: `LAWGO_OC`
 
@@ -177,7 +177,7 @@ Collect every law.go.kr Open API target except case law
 
 Kind: stage (writes a run with a manifest); Resource class: `io`; Secrets read: `LAWGO_OC`
 
-Collect every law.go.kr Open API target except case law. Writes: lawgo_collect_all.
+Collect every law.go.kr Open API target except case law. Writes: `lawgo_collect_all`.
 
 Environment: `LAWGO_OC`
 
@@ -204,7 +204,7 @@ Compare the law.go.kr network with the reference graph
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Compare the law.go.kr network with the reference graph. Reads the outputs of earlier runs: edges, law_graph, lawgo_network, laws, term_uses, terms (the current run of the producing stage unless --input-run names another). Writes: lawgo_reconcile.
+Compare the law.go.kr network with the reference graph. Reads the outputs of earlier runs: `edges`, `law_graph`, `lawgo_network`, `laws`, `term_uses`, `terms` (the current run of the producing stage unless --input-run names another). Writes: `lawgo_reconcile`.
 
 **Examples**
 

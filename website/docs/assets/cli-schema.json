@@ -1,8 +1,8 @@
 {
  "commands": [
   {
-   "description": "Constitutional Court decisions. Reads the outputs of earlier runs: laws (the current run of the producing stage unless --input-run names another). Writes: ccourt.",
-   "description_ko": "헌법재판소 결정. 앞선 실행의 산출물을 읽습니다: laws (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: ccourt.",
+   "description": "Constitutional Court decisions. Reads the outputs of earlier runs: `laws` (the current run of the producing stage unless --input-run names another). Writes: `ccourt`.",
+   "description_ko": "헌법재판소 결정. 앞선 실행의 산출물을 읽습니다: `laws` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `ccourt`.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -171,8 +171,8 @@
    "target": "01c_ccourt"
   },
   {
-   "description": "Enumerate statutes and units. Writes: enumerate_report, laws, parsed_docs, units.",
-   "description_ko": "법령과 단위(조, 항 등) 열거. 쓰는 산출물: enumerate_report, laws, parsed_docs, units.",
+   "description": "Enumerate statutes and units. Writes: `enumerate_report`, `laws`, `parsed_docs`, `units`.",
+   "description_ko": "법령과 단위(조, 항 등) 열거. 쓰는 산출물: `enumerate_report`, `laws`, `parsed_docs`, `units`.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -294,8 +294,8 @@
    "target": "01_enumerate"
   },
   {
-   "description": "Enumerate administrative rules, ordinances or precedents. Writes: parsed_docs.",
-   "description_ko": "행정규칙, 조례, 판례 열거. 쓰는 산출물: parsed_docs.",
+   "description": "Enumerate administrative rules, ordinances or precedents. Writes: `parsed_docs`.",
+   "description_ko": "행정규칙, 조례, 판례 열거. 쓰는 산출물: `parsed_docs`.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -337,7 +337,7 @@
      ],
      "free_text": false,
      "free_text_kind": "none",
-     "help": "Which corpus to enumerate: admrule, ordinance or precedent.",
+     "help": "Which corpus to enumerate: `admrule`, `ordinance` or `precedent`.",
      "help_ko": "열거할 말뭉치: admrule(행정규칙), ordinance(조례), precedent(판례).",
      "multiple": false,
      "name": "corpus",
@@ -422,7 +422,7 @@
   },
   {
    "description": "The whole command line of the law.go.kr collector. The stages lawgo_collect, lawgo_build and lawgo_reconcile cover the usual runs with a run manifest each; use this when you need fetch or compare, or an option the stages do not offer.",
-   "description_ko": "law.go.kr 수집기의 전체 명령줄입니다. lawgo_collect, lawgo_build, lawgo_reconcile 단계가 실행마다 매니페스트를 남기며 흔한 실행을 맡습니다. fetch나 compare가 필요하거나 단계에 없는 옵션이 필요할 때 이 명령을 씁니다.",
+   "description_ko": "law.go.kr 수집기의 전체 명령줄입니다. `lawgo_collect`, `lawgo_build`, `lawgo_reconcile` 단계가 실행마다 매니페스트를 남기며 흔한 실행을 맡습니다. fetch나 compare가 필요하거나 단계에 없는 옵션이 필요할 때 이 명령을 씁니다.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -466,8 +466,8 @@
      ],
      "free_text": false,
      "free_text_kind": "none",
-     "help": "Which action to run: collect, build, reconcile, fetch or compare.",
-     "help_ko": "실행할 동작: collect, build, reconcile, fetch, compare.",
+     "help": "Which action to run: `collect`, `build`, `reconcile`, `fetch` or `compare`.",
+     "help_ko": "실행할 동작: `collect`, `build`, `reconcile`, `fetch`, `compare`.",
      "multiple": false,
      "name": "command",
      "positional": true,
@@ -510,8 +510,8 @@
      ],
      "free_text": false,
      "free_text_kind": "none",
-     "help": "02_build_graph output (compare, reconcile)",
-     "help_ko": "02_build_graph 산출물 (compare, reconcile)",
+     "help": "02_build_graph output (`compare`, `reconcile`)",
+     "help_ko": "02_build_graph 산출물 (`compare`, `reconcile`)",
      "multiple": false,
      "name": "graph",
      "positional": false,
@@ -556,8 +556,8 @@
      ],
      "free_text": false,
      "free_text_kind": "none",
-     "help": "law uid, e.g. L011357 (repeatable; fetch, compare, collect)",
-     "help_ko": "법령 uid, 예: L011357 (반복 가능. fetch, compare, collect)",
+     "help": "law uid, e.g. L011357 (repeatable; `fetch`, `compare`, `collect`)",
+     "help_ko": "법령 uid, 예: L011357 (반복 가능. `fetch`, `compare`, `collect`)",
      "multiple": true,
      "name": "law",
      "positional": false,
@@ -577,8 +577,8 @@
      ],
      "free_text": false,
      "free_text_kind": "none",
-     "help": "comma list from lawList, lsDelegated, licbyl, lsRlt, lsStmd, thdCmpCite, thdCmpDeleg, lnkLsOrdJo",
-     "help_ko": "쉼표로 구분한 목록: lawList, lsDelegated, licbyl, lsRlt, lsStmd, thdCmpCite, thdCmpDeleg, lnkLsOrdJo",
+     "help": "comma list from `lawList`, `lsDelegated`, `licbyl`, `lsRlt`, `lsStmd`, `thdCmpCite`, `thdCmpDeleg`, `lnkLsOrdJo`",
+     "help_ko": "쉼표로 구분한 목록: `lawList`, `lsDelegated`, `licbyl`, `lsRlt`, `lsStmd`, `thdCmpCite`, `thdCmpDeleg`, `lnkLsOrdJo`",
      "multiple": false,
      "name": "targets",
      "positional": false,
@@ -887,13 +887,13 @@
    "secrets": [
     "LAWGO_OC"
    ],
-   "summary": "law.go.kr Open API: collect, build the network, reconcile, fetch one answer, compare (all modes)",
+   "summary": "law.go.kr Open API: collect, build the `network`, `reconcile`, `fetch` one answer, compare (all modes)",
    "summary_ko": "law.go.kr 공개 API: 수집, 네트워크 구축, 대조, 응답 하나 가져오기, 비교 (모든 모드)",
    "target": "tool_collection_lawgo_api"
   },
   {
-   "description": "Inter-law network from the collected law.go.kr answers. Writes: lawgo_network.",
-   "description_ko": "수집한 law.go.kr 응답으로 만드는 법령 간 네트워크. 쓰는 산출물: lawgo_network.",
+   "description": "Inter-law network from the collected law.go.kr answers. Writes: `lawgo_network`.",
+   "description_ko": "수집한 law.go.kr 응답으로 만드는 법령 간 네트워크. 쓰는 산출물: `lawgo_network`.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -973,8 +973,8 @@
    "target": "lawgo_build"
   },
   {
-   "description": "Collect law.go.kr Open API answers into data/collection. Reads the outputs of earlier runs: laws (the current run of the producing stage unless --input-run names another). Writes: lawgo_collect.",
-   "description_ko": "law.go.kr 공개 API 응답을 data/collection에 수집. 앞선 실행의 산출물을 읽습니다: laws (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: lawgo_collect.",
+   "description": "Collect law.go.kr Open API answers into data/collection. Reads the outputs of earlier runs: `laws` (the current run of the producing stage unless --input-run names another). Writes: `lawgo_collect`.",
+   "description_ko": "law.go.kr 공개 API 응답을 data/collection에 수집. 앞선 실행의 산출물을 읽습니다: `laws` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `lawgo_collect`.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -1248,8 +1248,8 @@
    "target": "lawgo_collect"
   },
   {
-   "description": "Collect every law.go.kr Open API target except case law. Writes: lawgo_collect_all.",
-   "description_ko": "판례를 뺀 law.go.kr 공개 API의 모든 대상 수집. 쓰는 산출물: lawgo_collect_all.",
+   "description": "Collect every law.go.kr Open API target except case law. Writes: `lawgo_collect_all`.",
+   "description_ko": "판례를 뺀 law.go.kr 공개 API의 모든 대상 수집. 쓰는 산출물: `lawgo_collect_all`.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -1437,8 +1437,8 @@
    "target": "lawgo_collect_all"
   },
   {
-   "description": "Compare the law.go.kr network with the reference graph. Reads the outputs of earlier runs: edges, law_graph, lawgo_network, laws, term_uses, terms (the current run of the producing stage unless --input-run names another). Writes: lawgo_reconcile.",
-   "description_ko": "law.go.kr 네트워크와 참조 그래프를 대조. 앞선 실행의 산출물을 읽습니다: edges, law_graph, lawgo_network, laws, term_uses, terms (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: lawgo_reconcile.",
+   "description": "Compare the law.go.kr network with the reference graph. Reads the outputs of earlier runs: `edges`, `law_graph`, `lawgo_network`, `laws`, `term_uses`, `terms` (the current run of the producing stage unless --input-run names another). Writes: `lawgo_reconcile`.",
+   "description_ko": "law.go.kr 네트워크와 참조 그래프를 대조. 앞선 실행의 산출물을 읽습니다: `edges`, `law_graph`, `lawgo_network`, `laws`, `term_uses`, `terms` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `lawgo_reconcile`.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -1562,8 +1562,8 @@
    "target": "lawgo_reconcile"
   },
   {
-   "description": "Corpus-wide table of short law names. Reads the outputs of earlier runs: laws, units (the current run of the producing stage unless --input-run names another). Writes: aliases.",
-   "description_ko": "말뭉치 전체의 법령 약칭 표. 앞선 실행의 산출물을 읽습니다: laws, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: aliases.",
+   "description": "Corpus-wide table of short law names. Reads the outputs of earlier runs: `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `aliases`.",
+   "description_ko": "말뭉치 전체의 법령 약칭 표. 앞선 실행의 산출물을 읽습니다: `laws`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `aliases`.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -1708,8 +1708,8 @@
    "target": "02a_alias_table"
   },
   {
-   "description": "Name and reference graph. Reads the outputs of earlier runs: laws, parsed_docs, units (the current run of the producing stage unless --input-run names another). Writes: article_order, edges, graph_report, law_graph, term_uses, terms.",
-   "description_ko": "명칭과 참조 그래프. 앞선 실행의 산출물을 읽습니다: laws, parsed_docs, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: article_order, edges, graph_report, law_graph, term_uses, terms.",
+   "description": "Name and reference graph. Reads the outputs of earlier runs: `laws`, `parsed_docs`, `units` (the current run of the producing stage unless --input-run names another). Writes: `article_order`, `edges`, `graph_report`, `law_graph`, `term_uses`, `terms`.",
+   "description_ko": "명칭과 참조 그래프. 앞선 실행의 산출물을 읽습니다: `laws`, `parsed_docs`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `article_order`, `edges`, `graph_report`, `law_graph`, `term_uses`, `terms`.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -1854,8 +1854,8 @@
    "target": "02_build_graph"
   },
   {
-   "description": "Concept closure of a term, article, actor or act. Reads the outputs of earlier runs: edges, law_graph, laws, term_uses, terms, units (the current run of the producing stage unless --input-run names another). Writes: closure.",
-   "description_ko": "용어, 조문, 주체, 행위의 개념 폐포. 앞선 실행의 산출물을 읽습니다: edges, law_graph, laws, term_uses, terms, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: closure.",
+   "description": "Concept closure of a `term`, `article`, `actor` or act. Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `term_uses`, `terms`, `units` (the current run of the producing stage unless --input-run names another). Writes: `closure`.",
+   "description_ko": "용어, 조문, 주체, 행위의 개념 폐포. 앞선 실행의 산출물을 읽습니다: `edges`, `law_graph`, `laws`, `term_uses`, `terms`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `closure`.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -1893,7 +1893,7 @@
      ],
      "free_text": true,
      "free_text_kind": "text",
-     "help": "Term, article, actor or act to start from; repeat for several.",
+     "help": "`Term`, `article`, `actor` or act to start from; repeat for several.",
      "help_ko": "시작할 용어, 조문, 주체, 행위. 여러 개면 반복.",
      "multiple": true,
      "name": "query",
@@ -2003,8 +2003,8 @@
      ],
      "free_text": false,
      "free_text_kind": "none",
-     "help": "Output format: md, json, dot (graph) or lean.",
-     "help_ko": "출력 형식: md, json, dot(그래프), lean.",
+     "help": "Output format: `md`, `json`, `dot` (graph) or `lean`.",
+     "help_ko": "출력 형식: `md`, `json`, `dot`(그래프), lean.",
      "multiple": false,
      "name": "format",
      "positional": false,
@@ -2126,7 +2126,7 @@
    ],
    "resource_class": "cpu",
    "secrets": [],
-   "summary": "Concept closure of a term, article, actor or act",
+   "summary": "Concept closure of a `term`, `article`, `actor` or act",
    "summary_ko": "용어, 조문, 주체, 행위의 개념 폐포",
    "target": "18_closure"
   },
@@ -2343,8 +2343,8 @@
    "target": "tool_graph_compare_graphs"
   },
   {
-   "description": "References of administrative rules and ordinances. Reads the outputs of earlier runs: laws, parsed_docs, units (the current run of the producing stage unless --input-run names another).",
-   "description_ko": "행정규칙과 조례의 참조. 앞선 실행의 산출물을 읽습니다: laws, parsed_docs, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행).",
+   "description": "References of administrative rules and ordinances. Reads the outputs of earlier runs: `laws`, `parsed_docs`, `units` (the current run of the producing stage unless --input-run names another).",
+   "description_ko": "행정규칙과 조례의 참조. 앞선 실행의 산출물을 읽습니다: `laws`, `parsed_docs`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행).",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -2492,8 +2492,8 @@
    "target": "02b_ext_graph"
   },
   {
-   "description": "Law map data (domains, folding, aggregated cross-law edges, finding counts). Reads the outputs of earlier runs: edges, law_graph, laws (the current run of the producing stage unless --input-run names another). Writes: lawmap.",
-   "description_ko": "법령 지도 데이터 (분야, 접기, 법령 간 간선 집계, 발견 수). 앞선 실행의 산출물을 읽습니다: edges, law_graph, laws (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: lawmap.",
+   "description": "Law map data (`domains`, `folding`, `aggregated` cross-law edges, finding counts). Reads the outputs of earlier runs: `edges`, `law_graph`, `laws` (the current run of the producing stage unless --input-run names another). Writes: `lawmap`.",
+   "description_ko": "법령 지도 데이터 (분야, 접기, 법령 간 간선 집계, 발견 수). 앞선 실행의 산출물을 읽습니다: `edges`, `law_graph`, `laws` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `lawmap`.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -2746,7 +2746,7 @@
    ],
    "resource_class": "cpu",
    "secrets": [],
-   "summary": "Law map data (domains, folding, aggregated cross-law edges, finding counts)",
+   "summary": "Law map data (`domains`, `folding`, `aggregated` cross-law edges, finding counts)",
    "summary_ko": "법령 지도 데이터 (분야, 접기, 법령 간 간선 집계, 발견 수)",
    "target": "lawmap"
   },
@@ -2850,8 +2850,8 @@
    "target": "tool_graph_lawmap_domain_table"
   },
   {
-   "description": "Precedent to statute graph (needs full history). Reads the outputs of earlier runs: docs_precedent, laws, parsed_docs, units (the current run of the producing stage unless --input-run names another). Writes: edges_precedent.",
-   "description_ko": "판례에서 법령으로 가는 그래프 (전체 이력 필요). 앞선 실행의 산출물을 읽습니다: docs_precedent, laws, parsed_docs, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: edges_precedent.",
+   "description": "Precedent to statute graph (needs full history). Reads the outputs of earlier runs: `docs_precedent`, `laws`, `parsed_docs`, `units` (the current run of the producing stage unless --input-run names another). Writes: `edges_precedent`.",
+   "description_ko": "판례에서 법령으로 가는 그래프 (전체 이력 필요). 앞선 실행의 산출물을 읽습니다: `docs_precedent`, `laws`, `parsed_docs`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `edges_precedent`.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -3539,8 +3539,8 @@
    "target": "tool_analysis_adr_measure"
   },
   {
-   "description": "Rule-based analyses on the graph. Reads the outputs of earlier runs: edges, law_graph, laws, term_uses, terms, units (the current run of the producing stage unless --input-run names another). Writes: analysis.",
-   "description_ko": "그래프에 대한 규칙 기반 분석. 앞선 실행의 산출물을 읽습니다: edges, law_graph, laws, term_uses, terms, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: analysis.",
+   "description": "Rule-based analyses on the graph. Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `term_uses`, `terms`, `units` (the current run of the producing stage unless --input-run names another). Writes: `analysis`.",
+   "description_ko": "그래프에 대한 규칙 기반 분석. 앞선 실행의 산출물을 읽습니다: `edges`, `law_graph`, `laws`, `term_uses`, `terms`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `analysis`.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -3664,8 +3664,8 @@
    "target": "03_analyses"
   },
   {
-   "description": "Links from the corpus to the base vocabulary. Reads the outputs of earlier runs: laws, terms, units (the current run of the producing stage unless --input-run names another). Writes: base_links.",
-   "description_ko": "말뭉치에서 기본 어휘로 가는 링크. 앞선 실행의 산출물을 읽습니다: laws, terms, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: base_links.",
+   "description": "Links from the corpus to the base vocabulary. Reads the outputs of earlier runs: `laws`, `terms`, `units` (the current run of the producing stage unless --input-run names another). Writes: `base_links`.",
+   "description_ko": "말뭉치에서 기본 어휘로 가는 링크. 앞선 실행의 산출물을 읽습니다: `laws`, `terms`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `base_links`.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -4163,8 +4163,8 @@
    "target": "tool_analysis_clauses"
   },
   {
-   "description": "Conflict candidates and report. Reads the outputs of earlier runs: edges, laws, units (the current run of the producing stage unless --input-run names another). Writes: analysis.",
-   "description_ko": "충돌 후보와 보고서. 앞선 실행의 산출물을 읽습니다: edges, laws, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: analysis.",
+   "description": "Conflict candidates and report. Reads the outputs of earlier runs: `edges`, `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `analysis`.",
+   "description_ko": "충돌 후보와 보고서. 앞선 실행의 산출물을 읽습니다: `edges`, `laws`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `analysis`.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -4205,8 +4205,8 @@
      ],
      "free_text": false,
      "free_text_kind": "none",
-     "help": "collect: gather conflict candidates; report: write the report after the model review.",
-     "help_ko": "collect: 충돌 후보 모으기, report: 모델 검토 뒤 보고서 쓰기.",
+     "help": "`collect`: gather conflict candidates; `report`: write the report after the model review.",
+     "help_ko": "`collect`: 충돌 후보 모으기, `report`: 모델 검토 뒤 보고서 쓰기.",
      "multiple": false,
      "name": "cmd",
      "positional": false,
@@ -4291,8 +4291,8 @@
    "target": "06_conflicts"
   },
   {
-   "description": "Split sentences into clauses. Reads the outputs of earlier runs: laws, units (the current run of the producing stage unless --input-run names another). Writes: decomp.",
-   "description_ko": "문장을 절로 나누기. 앞선 실행의 산출물을 읽습니다: laws, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: decomp.",
+   "description": "Split sentences into clauses. Reads the outputs of earlier runs: `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `decomp`.",
+   "description_ko": "문장을 절로 나누기. 앞선 실행의 산출물을 읽습니다: `laws`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `decomp`.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -4437,8 +4437,8 @@
    "target": "10_decompose"
   },
   {
-   "description": "Analyses across rules, ordinances and precedents. Reads the outputs of earlier runs: edges, laws, units (the current run of the producing stage unless --input-run names another). Writes: analysis.",
-   "description_ko": "행정규칙, 조례, 판례에 걸친 분석. 앞선 실행의 산출물을 읽습니다: edges, laws, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: analysis.",
+   "description": "Analyses across rules, ordinances and precedents. Reads the outputs of earlier runs: `edges`, `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `analysis`.",
+   "description_ko": "행정규칙, 조례, 판례에 걸친 분석. 앞선 실행의 산출물을 읽습니다: `edges`, `laws`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `analysis`.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -4541,7 +4541,7 @@
    "target": "03b_ext_analyses"
   },
   {
-   "description": "Extract by rule what needs no model: sanctions, delegations, comparisons",
+   "description": "Extract by rule what needs no model: `sanctions`, `delegations`, `comparisons`",
    "description_ko": "모델 없이 규칙으로 뽑을 수 있는 것을 추출: 벌칙, 위임, 대조",
    "env": [
     "APPDATA",
@@ -4916,7 +4916,7 @@
    ],
    "resource_class": "cpu",
    "secrets": [],
-   "summary": "Extract by rule what needs no model: sanctions, delegations, comparisons",
+   "summary": "Extract by rule what needs no model: `sanctions`, `delegations`, `comparisons`",
    "summary_ko": "모델 없이 규칙으로 뽑을 수 있는 것을 추출: 벌칙, 위임, 대조",
    "target": "tool_analysis_extract_rules"
   },
@@ -5227,8 +5227,8 @@
    "target": "tool_analysis_gosi_link"
   },
   {
-   "description": "Implicit cross-law term links. Reads the outputs of earlier runs: law_graph, laws, terms, units (the current run of the producing stage unless --input-run names another). Writes: implicit_terms.",
-   "description_ko": "법령 간 암묵적 용어 링크. 앞선 실행의 산출물을 읽습니다: law_graph, laws, terms, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: implicit_terms.",
+   "description": "Implicit cross-law term links. Reads the outputs of earlier runs: `law_graph`, `laws`, `terms`, `units` (the current run of the producing stage unless --input-run names another). Writes: `implicit_terms`.",
+   "description_ko": "법령 간 암묵적 용어 링크. 앞선 실행의 산출물을 읽습니다: `law_graph`, `laws`, `terms`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `implicit_terms`.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -5415,8 +5415,8 @@
      ],
      "free_text": false,
      "free_text_kind": "none",
-     "help": "build: make the date table; at: laws in force on a date; verify: check the table.",
-     "help_ko": "build: 날짜 표 만들기, at: 특정 날짜에 시행 중인 법령, verify: 표 검증.",
+     "help": "`build`: make the date table; `at`: laws in force on a date; `verify`: check the table.",
+     "help_ko": "`build`: 날짜 표 만들기, `at`: 특정 날짜에 시행 중인 법령, `verify`: 표 검증.",
      "multiple": false,
      "name": "cmd",
      "positional": true,
@@ -5530,7 +5530,7 @@
      ],
      "free_text": false,
      "free_text_kind": "none",
-     "help": "Which kind of law to list: in force, pending, unavailable, repealed or unknown.",
+     "help": "Which kind of law to list: in `force`, `pending`, `unavailable`, `repealed` or unknown.",
      "help_ko": "나열할 법령의 종류: 시행 중, 시행 예정, 이용 불가, 폐지, 알 수 없음.",
      "multiple": false,
      "name": "list",
@@ -5679,8 +5679,8 @@
    "target": "tool_analysis_law_dates"
   },
   {
-   "description": "Statute-specific structures and checks. Reads the outputs of earlier runs: edges, law_graph, laws, parsed_docs, term_uses, terms, units (the current run of the producing stage unless --input-run names another). Writes: analysis.",
-   "description_ko": "법령 특유의 구조와 점검. 앞선 실행의 산출물을 읽습니다: edges, law_graph, laws, parsed_docs, term_uses, terms, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: analysis.",
+   "description": "Statute-specific structures and checks. Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `parsed_docs`, `term_uses`, `terms`, `units` (the current run of the producing stage unless --input-run names another). Writes: `analysis`.",
+   "description_ko": "법령 특유의 구조와 점검. 앞선 실행의 산출물을 읽습니다: `edges`, `law_graph`, `laws`, `parsed_docs`, `term_uses`, `terms`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `analysis`.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -5804,8 +5804,8 @@
    "target": "03d_legal_checks"
   },
   {
-   "description": "Open-texture registry. Reads the outputs of earlier runs: units (the current run of the producing stage unless --input-run names another). Writes: analysis.",
-   "description_ko": "개방적 구조(open texture) 목록. 앞선 실행의 산출물을 읽습니다: units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: analysis.",
+   "description": "Open-texture registry. Reads the outputs of earlier runs: `units` (the current run of the producing stage unless --input-run names another). Writes: `analysis`.",
+   "description_ko": "개방적 구조(open texture) 목록. 앞선 실행의 산출물을 읽습니다: `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `analysis`.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -5933,8 +5933,8 @@
    "target": "03c_open_texture"
   },
   {
-   "description": "Clause-final predicates and action families. Reads the outputs of earlier runs: laws, units (the current run of the producing stage unless --input-run names another). Writes: predicates.",
-   "description_ko": "절 끝 술어와 행위 계열. 앞선 실행의 산출물을 읽습니다: laws, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: predicates.",
+   "description": "Clause-final predicates and action families. Reads the outputs of earlier runs: `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `predicates`.",
+   "description_ko": "절 끝 술어와 행위 계열. 앞선 실행의 산출물을 읽습니다: `laws`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `predicates`.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -6946,7 +6946,7 @@
    "target": "tool_analysis_quantities"
   },
   {
-   "description": "Article reading bundles: 준용 targets, terms, delegation chain, 부칙, decisions (RE1)",
+   "description": "Article reading bundles: 준용 `targets`, `terms`, `delegation` chain, 부칙, decisions (RE1)",
    "description_ko": "조문 읽기 묶음: 준용 대상, 용어, 위임 사슬, 부칙, 결정 (RE1)",
    "env": [
     "APPDATA",
@@ -6984,8 +6984,8 @@
      ],
      "free_text": false,
      "free_text_kind": "none",
-     "help": "graph run (units, laws, edges, parsed/)",
-     "help_ko": "그래프 실행 (units, laws, edges, parsed/)",
+     "help": "graph run (`units`, `laws`, `edges`, `parsed/`)",
+     "help_ko": "그래프 실행 (`units`, `laws`, `edges`, `parsed/`)",
      "multiple": false,
      "name": "graph",
      "positional": false,
@@ -7260,7 +7260,7 @@
    ],
    "resource_class": "cpu",
    "secrets": [],
-   "summary": "Article reading bundles: 준용 targets, terms, delegation chain, 부칙, decisions (RE1)",
+   "summary": "Article reading bundles: 준용 `targets`, `terms`, `delegation` chain, 부칙, decisions (RE1)",
    "summary_ko": "조문 읽기 묶음: 준용 대상, 용어, 위임 사슬, 부칙, 결정 (RE1)",
    "target": "tool_analysis_reader_bundle"
   },
@@ -7303,8 +7303,8 @@
      ],
      "free_text": false,
      "free_text_kind": "none",
-     "help": "graph run (units, laws, edges, parsed/)",
-     "help_ko": "그래프 실행 (units, laws, edges, parsed/)",
+     "help": "graph run (`units`, `laws`, `edges`, `parsed/`)",
+     "help_ko": "그래프 실행 (`units`, `laws`, `edges`, `parsed/`)",
      "multiple": false,
      "name": "graph",
      "positional": false,
@@ -7475,7 +7475,7 @@
    "target": "tool_analysis_reader_impact"
   },
   {
-   "description": "Per-actor obligation sheets: filings, deadlines, forms, sanctions (RE2)",
+   "description": "Per-actor obligation sheets: `filings`, `deadlines`, `forms`, `sanctions` (RE2)",
    "description_ko": "주체별 의무 시트: 신고, 기한, 서식, 벌칙 (RE2)",
    "env": [
     "APPDATA",
@@ -7513,8 +7513,8 @@
      ],
      "free_text": false,
      "free_text_kind": "none",
-     "help": "graph run (units, laws, edges, parsed/)",
-     "help_ko": "그래프 실행 (units, laws, edges, parsed/)",
+     "help": "graph run (`units`, `laws`, `edges`, `parsed/`)",
+     "help_ko": "그래프 실행 (`units`, `laws`, `edges`, `parsed/`)",
      "multiple": false,
      "name": "graph",
      "positional": false,
@@ -7729,7 +7729,7 @@
    ],
    "resource_class": "cpu",
    "secrets": [],
-   "summary": "Per-actor obligation sheets: filings, deadlines, forms, sanctions (RE2)",
+   "summary": "Per-actor obligation sheets: `filings`, `deadlines`, `forms`, `sanctions` (RE2)",
    "summary_ko": "주체별 의무 시트: 신고, 기한, 서식, 벌칙 (RE2)",
    "target": "tool_analysis_reader_obligations"
   },
@@ -8024,7 +8024,7 @@
    "target": "tool_analysis_survey_complexity"
   },
   {
-   "description": "Scope classes of the delegations: stated, partial, blanket, procedure (PA7)",
+   "description": "Scope classes of the delegations: `stated`, `partial`, `blanket`, `procedure` (PA7)",
    "description_ko": "위임의 범위 유형: 명시, 일부, 포괄, 절차 (PA7)",
    "env": [
     "APPDATA",
@@ -8187,12 +8187,12 @@
    ],
    "resource_class": "cpu",
    "secrets": [],
-   "summary": "Scope classes of the delegations: stated, partial, blanket, procedure (PA7)",
+   "summary": "Scope classes of the delegations: `stated`, `partial`, `blanket`, `procedure` (PA7)",
    "summary_ko": "위임의 범위 유형: 명시, 일부, 포괄, 절차 (PA7)",
    "target": "tool_analysis_survey_delegation_scope"
   },
   {
-   "description": "Law and article network: degree, PageRank, k-core, betweenness, communities, reading burden (PA1)",
+   "description": "Law and article network: degree, PageRank, k-core, `betweenness`, `communities`, `reading` burden (PA1)",
    "description_ko": "법령과 조문 네트워크: 연결 정도, PageRank, k-core, 매개 중심성, 공동체, 읽기 부담 (PA1)",
    "env": [
     "APPDATA",
@@ -8355,12 +8355,12 @@
    ],
    "resource_class": "cpu",
    "secrets": [],
-   "summary": "Law and article network: degree, PageRank, k-core, betweenness, communities, reading burden (PA1)",
+   "summary": "Law and article network: degree, PageRank, k-core, `betweenness`, `communities`, `reading` burden (PA1)",
    "summary_ko": "법령과 조문 네트워크: 연결 정도, PageRank, k-core, 매개 중심성, 공동체, 읽기 부담 (PA1)",
    "target": "tool_analysis_survey_network"
   },
   {
-   "description": "Word, citation, closure and grounding analyses of a recovered sym run (Q2)",
+   "description": "`Word`, `citation`, `closure` and grounding analyses of a recovered sym run (Q2)",
    "description_ko": "복구한 sym 실행의 낱말, 인용, 폐포, 근거 분석 (Q2)",
    "env": [
     "APPDATA",
@@ -8475,13 +8475,13 @@
    ],
    "resource_class": "cpu",
    "secrets": [],
-   "summary": "Word, citation, closure and grounding analyses of a recovered sym run (Q2)",
+   "summary": "`Word`, `citation`, `closure` and grounding analyses of a recovered sym run (Q2)",
    "summary_ko": "복구한 sym 실행의 낱말, 인용, 폐포, 근거 분석 (Q2)",
    "target": "tool_analysis_sym_analyze"
   },
   {
-   "description": "Time axis over the version chain (needs full history). Reads the outputs of earlier runs: edges, laws, units (the current run of the producing stage unless --input-run names another). Writes: analysis.",
-   "description_ko": "개정 이력을 따르는 시간축 (전체 이력 필요). 앞선 실행의 산출물을 읽습니다: edges, laws, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: analysis.",
+   "description": "Time axis over the version chain (needs full history). Reads the outputs of earlier runs: `edges`, `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `analysis`.",
+   "description_ko": "개정 이력을 따르는 시간축 (전체 이력 필요). 앞선 실행의 산출물을 읽습니다: `edges`, `laws`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `analysis`.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -8523,8 +8523,8 @@
      ],
      "free_text": false,
      "free_text_kind": "none",
-     "help": "drift: laws whose amendments missed a dependent; snapshot: the state at one date; diff: the changes between two dates.",
-     "help_ko": "drift: 개정이 종속 법령에 반영되지 않은 법령, snapshot: 한 날짜의 상태, diff: 두 날짜 사이의 변경.",
+     "help": "`drift`: laws whose amendments missed a dependent; `snapshot`: the state at one date; `diff`: the changes between two dates.",
+     "help_ko": "`drift`: 개정이 종속 법령에 반영되지 않은 법령, `snapshot`: 한 날짜의 상태, `diff`: 두 날짜 사이의 변경.",
      "multiple": false,
      "name": "cmd",
      "positional": false,
@@ -8693,8 +8693,8 @@
    "target": "03e_temporal"
   },
   {
-   "description": "Frequent terms and clusters. Reads the outputs of earlier runs: laws, units (the current run of the producing stage unless --input-run names another). Writes: term_clusters.",
-   "description_ko": "빈출 용어와 군집. 앞선 실행의 산출물을 읽습니다: laws, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: term_clusters.",
+   "description": "Frequent terms and clusters. Reads the outputs of earlier runs: `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `term_clusters`.",
+   "description_ko": "빈출 용어와 군집. 앞선 실행의 산출물을 읽습니다: `laws`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `term_clusters`.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -8881,8 +8881,8 @@
    "target": "08_term_clusters"
   },
   {
-   "description": "Rule-based term types. Reads the outputs of earlier runs: laws, term_clusters (the current run of the producing stage unless --input-run names another). Writes: term_types.",
-   "description_ko": "규칙 기반 용어 유형. 앞선 실행의 산출물을 읽습니다: laws, term_clusters (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: term_types.",
+   "description": "Rule-based term types. Reads the outputs of earlier runs: `laws`, `term_clusters` (the current run of the producing stage unless --input-run names another). Writes: `term_types`.",
+   "description_ko": "규칙 기반 용어 유형. 앞선 실행의 산출물을 읽습니다: `laws`, `term_clusters` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `term_types`.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -9006,8 +9006,8 @@
    "target": "11_term_types"
   },
   {
-   "description": "Cycles at article and unit level. Reads the outputs of earlier runs: edges, law_graph, laws, term_uses, terms (the current run of the producing stage unless --input-run names another). Writes: analysis.",
-   "description_ko": "조문 및 단위 수준의 순환. 앞선 실행의 산출물을 읽습니다: edges, law_graph, laws, term_uses, terms (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: analysis.",
+   "description": "Cycles at article and unit level. Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `term_uses`, `terms` (the current run of the producing stage unless --input-run names another). Writes: `analysis`.",
+   "description_ko": "조문 및 단위 수준의 순환. 앞선 실행의 산출물을 읽습니다: `edges`, `law_graph`, `laws`, `term_uses`, `terms` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `analysis`.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -9318,8 +9318,8 @@
    "target": "tool_analysis_verbs"
   },
   {
-   "description": "Per-article LLM analysis (classify, ir, refcheck, lean, holding, conflict). Reads the outputs of earlier runs: edges, law_graph, laws, parsed_docs, term_uses, terms, units (the current run of the producing stage unless --input-run names another). Writes: llm_answers. Calls a model and can cost money: it asks for confirmation (--yes).",
-   "description_ko": "조문별 LLM 분석 (classify, ir, refcheck, lean, holding, conflict). 앞선 실행의 산출물을 읽습니다: edges, law_graph, laws, parsed_docs, term_uses, terms, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: llm_answers. 모델을 호출하며 비용이 들 수 있어 확인(--yes)을 요구합니다.",
+   "description": "Per-article LLM analysis (`classify`, `ir`, `refcheck`, `lean`, `holding`, `conflict`). Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `parsed_docs`, `term_uses`, `terms`, `units` (the current run of the producing stage unless --input-run names another). Writes: `llm_answers`. Calls a model and can cost money: it asks for confirmation (--yes).",
+   "description_ko": "조문별 LLM 분석 (`classify`, `ir`, `refcheck`, `lean`, `holding`, `conflict`). 앞선 실행의 산출물을 읽습니다: `edges`, `law_graph`, `laws`, `parsed_docs`, `term_uses`, `terms`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `llm_answers`. 모델을 호출하며 비용이 들 수 있어 확인(--yes)을 요구합니다.",
    "env": [
     "ANTHROPIC_API_KEY",
     "APPDATA",
@@ -9387,8 +9387,8 @@
      ],
      "free_text": false,
      "free_text_kind": "none",
-     "help": "What the model is asked to do: classify, ir, refcheck, lean, holding or conflict.",
-     "help_ko": "모델에게 시킬 작업: classify, ir, refcheck, lean, holding, conflict.",
+     "help": "What the model is asked to do: `classify`, `ir`, `refcheck`, `lean`, `holding` or `conflict`.",
+     "help_ko": "모델에게 시킬 작업: `classify`, `ir`, `refcheck`, `lean`, `holding`, `conflict`.",
      "multiple": false,
      "name": "task",
      "positional": false,
@@ -9413,8 +9413,8 @@
      ],
      "free_text": false,
      "free_text_kind": "none",
-     "help": "Model backend that answers: ollama, openai (any OpenAI-compatible server), openrouter or anthropic.",
-     "help_ko": "답하는 모델 백엔드: ollama, openai(OpenAI 호환 서버), openrouter, anthropic.",
+     "help": "Model backend that answers: `ollama`, `openai` (any OpenAI-compatible server), `openrouter` or `anthropic`.",
+     "help_ko": "답하는 모델 백엔드: `ollama`, `openai`(OpenAI 호환 서버), `openrouter`, `anthropic`.",
      "multiple": false,
      "name": "backend",
      "positional": false,
@@ -9714,13 +9714,13 @@
    ],
    "resource_class": "llm",
    "secrets": [],
-   "summary": "Per-article LLM analysis (classify, ir, refcheck, lean, holding, conflict)",
-   "summary_ko": "조문별 LLM 분석 (classify, ir, refcheck, lean, holding, conflict)",
+   "summary": "Per-article LLM analysis (`classify`, `ir`, `refcheck`, `lean`, `holding`, `conflict`)",
+   "summary_ko": "조문별 LLM 분석 (`classify`, `ir`, `refcheck`, `lean`, `holding`, `conflict`)",
    "target": "04_llm_batch"
   },
   {
-   "description": "Download raw batch results. Reads the outputs of earlier runs: batch_state (the current run of the producing stage unless --input-run names another). Writes: batch_results.",
-   "description_ko": "배치 결과 원본 내려받기. 앞선 실행의 산출물을 읽습니다: batch_state (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: batch_results.",
+   "description": "Download raw batch results. Reads the outputs of earlier runs: `batch_state` (the current run of the producing stage unless --input-run names another). Writes: `batch_results`.",
+   "description_ko": "배치 결과 원본 내려받기. 앞선 실행의 산출물을 읽습니다: `batch_state` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `batch_results`.",
    "env": [
     "ANTHROPIC_API_KEY",
     "APPDATA",
@@ -10147,8 +10147,8 @@
    "target": "tool_llm_batch_list"
   },
   {
-   "description": "Map downloaded batch results to articles and recheck them. Reads the outputs of earlier runs: edges, law_graph, laws, parsed_docs, term_uses, terms (the current run of the producing stage unless --input-run names another). Writes: batch_mapping.",
-   "description_ko": "내려받은 배치 결과를 조문에 대응시키고 재검증. 앞선 실행의 산출물을 읽습니다: edges, law_graph, laws, parsed_docs, term_uses, terms (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: batch_mapping.",
+   "description": "Map downloaded batch results to articles and recheck them. Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `parsed_docs`, `term_uses`, `terms` (the current run of the producing stage unless --input-run names another). Writes: `batch_mapping`.",
+   "description_ko": "내려받은 배치 결과를 조문에 대응시키고 재검증. 앞선 실행의 산출물을 읽습니다: `edges`, `law_graph`, `laws`, `parsed_docs`, `term_uses`, `terms` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `batch_mapping`.",
    "env": [
     "ANTHROPIC_API_KEY",
     "APPDATA",
@@ -10518,8 +10518,8 @@
    "target": "tool_llm_batch_plan"
   },
   {
-   "description": "Token and cost statistics of a batch run. Reads the outputs of earlier runs: batch_results, batch_state, sym_answers, sym_plan (the current run of the producing stage unless --input-run names another). Writes: batch_stats.",
-   "description_ko": "배치 실행의 토큰과 비용 통계. 앞선 실행의 산출물을 읽습니다: batch_results, batch_state, sym_answers, sym_plan (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: batch_stats.",
+   "description": "Token and cost statistics of a batch run. Reads the outputs of earlier runs: `batch_results`, `batch_state`, `sym_answers`, `sym_plan` (the current run of the producing stage unless --input-run names another). Writes: `batch_stats`.",
+   "description_ko": "배치 실행의 토큰과 비용 통계. 앞선 실행의 산출물을 읽습니다: `batch_results`, `batch_state`, `sym_answers`, `sym_plan` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `batch_stats`.",
    "env": [
     "ANTHROPIC_API_KEY",
     "APPDATA",
@@ -11105,8 +11105,8 @@
      ],
      "free_text": false,
      "free_text_kind": "none",
-     "help": "Model backend that answers: ollama, openai (any OpenAI-compatible server), openrouter or anthropic.",
-     "help_ko": "답하는 모델 백엔드: ollama, openai(OpenAI 호환 서버), openrouter, anthropic.",
+     "help": "Model backend that answers: `ollama`, `openai` (any OpenAI-compatible server), `openrouter` or `anthropic`.",
+     "help_ko": "답하는 모델 백엔드: `ollama`, `openai`(OpenAI 호환 서버), `openrouter`, `anthropic`.",
      "multiple": false,
      "name": "backend",
      "positional": false,
@@ -11340,8 +11340,8 @@
      ],
      "free_text": false,
      "free_text_kind": "none",
-     "help": "Do not write a log file.",
-     "help_ko": "don't write out/bench/bench_<stamp>.log (로그 파일 끄기)",
+     "help": "Do not write the log file out/bench/bench_<stamp>.log.",
+     "help_ko": "로그 파일 out/bench/bench_<stamp>.log를 쓰지 않습니다.",
      "multiple": false,
      "name": "no_log",
      "positional": false,
@@ -12310,8 +12310,8 @@
    "target": "tool_llm_ladder"
   },
   {
-   "description": "Backfill direct object and subject matter. Reads the outputs of earlier runs: edges, laws, parsed_docs, sym_answers (the current run of the producing stage unless --input-run names another). Writes: sym_axes. Calls a model and can cost money: it asks for confirmation (--yes).",
-   "description_ko": "직접 목적어와 규율 대상 채워 넣기. 앞선 실행의 산출물을 읽습니다: edges, laws, parsed_docs, sym_answers (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: sym_axes. 모델을 호출하며 비용이 들 수 있어 확인(--yes)을 요구합니다.",
+   "description": "Backfill direct object and subject matter. Reads the outputs of earlier runs: `edges`, `laws`, `parsed_docs`, `sym_answers` (the current run of the producing stage unless --input-run names another). Writes: `sym_axes`. Calls a model and can cost money: it asks for confirmation (--yes).",
+   "description_ko": "직접 목적어와 규율 대상 채워 넣기. 앞선 실행의 산출물을 읽습니다: `edges`, `laws`, `parsed_docs`, `sym_answers` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `sym_axes`. 모델을 호출하며 비용이 들 수 있어 확인(--yes)을 요구합니다.",
    "env": [
     "ANTHROPIC_API_KEY",
     "APPDATA",
@@ -12375,8 +12375,8 @@
      ],
      "free_text": false,
      "free_text_kind": "none",
-     "help": "Model backend that answers: ollama, openai (any OpenAI-compatible server), openrouter or anthropic.",
-     "help_ko": "답하는 모델 백엔드: ollama, openai(OpenAI 호환 서버), openrouter, anthropic.",
+     "help": "Model backend that answers: `ollama`, `openai` (any OpenAI-compatible server), `openrouter` or `anthropic`.",
+     "help_ko": "답하는 모델 백엔드: `ollama`, `openai`(OpenAI 호환 서버), `openrouter`, `anthropic`.",
      "multiple": false,
      "name": "backend",
      "positional": false,
@@ -12589,8 +12589,8 @@
    "target": "14_sym_axes"
   },
   {
-   "description": "Compare sym runs. Reads the outputs of earlier runs: edges, law_graph, laws, parsed_docs, sym_answers, term_uses, terms (the current run of the producing stage unless --input-run names another). Writes: sym_report.",
-   "description_ko": "sym 실행 비교. 앞선 실행의 산출물을 읽습니다: edges, law_graph, laws, parsed_docs, sym_answers, term_uses, terms (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: sym_report.",
+   "description": "Compare sym runs. Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `parsed_docs`, `sym_answers`, `term_uses`, `terms` (the current run of the producing stage unless --input-run names another). Writes: `sym_report`.",
+   "description_ko": "sym 실행 비교. 앞선 실행의 산출물을 읽습니다: `edges`, `law_graph`, `laws`, `parsed_docs`, `sym_answers`, `term_uses`, `terms` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `sym_report`.",
    "env": [
     "ANTHROPIC_API_KEY",
     "APPDATA",
@@ -12714,8 +12714,8 @@
    "target": "16_sym_compare"
   },
   {
-   "description": "Merge sym answers, one row per article. Reads the outputs of earlier runs: sym_answers (the current run of the producing stage unless --input-run names another). Writes: sym_merged.",
-   "description_ko": "조문마다 한 행으로 sym 답 합치기. 앞선 실행의 산출물을 읽습니다: sym_answers (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: sym_merged.",
+   "description": "Merge sym answers, one row per article. Reads the outputs of earlier runs: `sym_answers` (the current run of the producing stage unless --input-run names another). Writes: `sym_merged`.",
+   "description_ko": "조문마다 한 행으로 sym 답 합치기. 앞선 실행의 산출물을 읽습니다: `sym_answers` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `sym_merged`.",
    "env": [
     "ANTHROPIC_API_KEY",
     "APPDATA",
@@ -12860,8 +12860,8 @@
    "target": "15_sym_merge"
   },
   {
-   "description": "Symbolic IR with an LLM. Reads the outputs of earlier runs: edges, law_graph, laws, parsed_docs, term_uses, terms (the current run of the producing stage unless --input-run names another). Writes: sym_answers, sym_plan, sym_report. Calls a model and can cost money: it asks for confirmation (--yes).",
-   "description_ko": "LLM으로 만드는 심볼릭 IR. 앞선 실행의 산출물을 읽습니다: edges, law_graph, laws, parsed_docs, term_uses, terms (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: sym_answers, sym_plan, sym_report. 모델을 호출하며 비용이 들 수 있어 확인(--yes)을 요구합니다.",
+   "description": "Symbolic IR with an LLM. Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `parsed_docs`, `term_uses`, `terms` (the current run of the producing stage unless --input-run names another). Writes: `sym_answers`, `sym_plan`, `sym_report`. Calls a model and can cost money: it asks for confirmation (--yes).",
+   "description_ko": "LLM으로 만드는 심볼릭 IR. 앞선 실행의 산출물을 읽습니다: `edges`, `law_graph`, `laws`, `parsed_docs`, `term_uses`, `terms` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `sym_answers`, `sym_plan`, `sym_report`. 모델을 호출하며 비용이 들 수 있어 확인(--yes)을 요구합니다.",
    "env": [
     "ANTHROPIC_API_KEY",
     "APPDATA",
@@ -12926,8 +12926,8 @@
      ],
      "free_text": false,
      "free_text_kind": "none",
-     "help": "Model backend that answers: ollama, openai (any OpenAI-compatible server), openrouter or anthropic.",
-     "help_ko": "답하는 모델 백엔드: ollama, openai(OpenAI 호환 서버), openrouter, anthropic.",
+     "help": "Model backend that answers: `ollama`, `openai` (any OpenAI-compatible server), `openrouter` or `anthropic`.",
+     "help_ko": "답하는 모델 백엔드: `ollama`, `openai`(OpenAI 호환 서버), `openrouter`, `anthropic`.",
      "multiple": false,
      "name": "backend",
      "positional": false,
@@ -13546,8 +13546,8 @@
      ],
      "free_text": false,
      "free_text_kind": "none",
-     "help": "Model backend that answers: ollama, openai (any OpenAI-compatible server), openrouter or anthropic.",
-     "help_ko": "답하는 모델 백엔드: ollama, openai(OpenAI 호환 서버), openrouter, anthropic.",
+     "help": "Model backend that answers: `ollama`, `openai` (any OpenAI-compatible server), `openrouter` or `anthropic`.",
+     "help_ko": "답하는 모델 백엔드: `ollama`, `openai`(OpenAI 호환 서버), `openrouter`, `anthropic`.",
      "multiple": false,
      "name": "backend",
      "positional": false,
@@ -13695,8 +13695,8 @@
    "target": "tool_llm_sym_trial"
   },
   {
-   "description": "Defect checks in Python and Lean. Writes: check_report.",
-   "description_ko": "파이썬과 Lean의 결함 점검. 쓰는 산출물: check_report.",
+   "description": "Defect checks in Python and Lean. Writes: `check_report`.",
+   "description_ko": "파이썬과 Lean의 결함 점검. 쓰는 산출물: `check_report`.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -13738,8 +13738,8 @@
      ],
      "free_text": false,
      "free_text_kind": "none",
-     "help": "check: Python checks; lean: compile the Lean files; all: both.",
-     "help_ko": "check: 파이썬 검사, lean: Lean 파일 컴파일, all: 둘 다.",
+     "help": "`check`: Python checks; `lean`: compile the Lean files; `all`: both.",
+     "help_ko": "`check`: 파이썬 검사, `lean`: Lean 파일 컴파일, `all`: 둘 다.",
      "multiple": false,
      "name": "cmd",
      "positional": false,
@@ -14049,8 +14049,8 @@
    "target": "tool_quality_check_pins"
   },
   {
-   "description": "Source-to-IR coverage gate (omission checks and anchors). Reads the outputs of earlier runs: laws, parsed_docs, sym_answers (the current run of the producing stage unless --input-run names another). Writes: coverage_report.",
-   "description_ko": "원문에서 IR로의 범위 점검 (누락 확인과 앵커). 앞선 실행의 산출물을 읽습니다: laws, parsed_docs, sym_answers (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: coverage_report.",
+   "description": "Source-to-IR coverage gate (omission checks and anchors). Reads the outputs of earlier runs: `laws`, `parsed_docs`, `sym_answers` (the current run of the producing stage unless --input-run names another). Writes: `coverage_report`.",
+   "description_ko": "원문에서 IR로의 범위 점검 (누락 확인과 앵커). 앞선 실행의 산출물을 읽습니다: `laws`, `parsed_docs`, `sym_answers` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `coverage_report`.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -14414,8 +14414,8 @@
    "target": "tool_quality_linkcheck"
   },
   {
-   "description": "Rule checks without IR (citation wording, sanction to deleted article, R3 deeming). Reads the outputs of earlier runs: edges, laws, parsed_docs, units (the current run of the producing stage unless --input-run names another). Writes: rule_checks.",
-   "description_ko": "IR 없이 하는 규칙 점검 (인용 문구, 삭제된 조문을 가리키는 벌칙, R3 간주). 앞선 실행의 산출물을 읽습니다: edges, laws, parsed_docs, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: rule_checks.",
+   "description": "Rule checks without IR (citation wording, sanction to deleted article, R3 deeming). Reads the outputs of earlier runs: `edges`, `laws`, `parsed_docs`, `units` (the current run of the producing stage unless --input-run names another). Writes: `rule_checks`.",
+   "description_ko": "IR 없이 하는 규칙 점검 (인용 문구, 삭제된 조문을 가리키는 벌칙, R3 간주). 앞선 실행의 산출물을 읽습니다: `edges`, `laws`, `parsed_docs`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `rule_checks`.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -14563,6 +14563,25 @@
   },
   {
    "description": "Check or add the SPDX licence header of every tracked source file",
+   "description_ko": "",
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
    "examples": [
     "lawlean-cli quality spdx"
    ],
@@ -14642,6 +14661,7 @@
      "free_text": false,
      "free_text_kind": "none",
      "help": "Queue the command on the daemon instead of running it here.",
+     "help_ko": "여기서 실행하지 않고 데몬의 대기열에 올립니다.",
      "multiple": false,
      "name": "job",
      "positional": false,
@@ -14655,6 +14675,7 @@
    "resource_class": "cpu",
    "secrets": [],
    "summary": "Check or add the SPDX licence header of every tracked source file",
+   "summary_ko": "",
    "target": "tool_quality_spdx"
   },
   {
@@ -16556,8 +16577,8 @@
    "target": "tool_export_data"
   },
   {
-   "description": "Build the query catalog (statistics, text search) from the adopted runs. Writes: catalog_report.",
-   "description_ko": "채택된 실행으로 질의 카탈로그(통계, 본문 검색) 만들기. 쓰는 산출물: catalog_report.",
+   "description": "Build the query catalog (statistics, text search) from the adopted runs. Writes: `catalog_report`.",
+   "description_ko": "채택된 실행으로 질의 카탈로그(통계, 본문 검색) 만들기. 쓰는 산출물: `catalog_report`.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -17790,7 +17811,7 @@
   },
   {
    "description": "Triage groups A, B and C from a gate run",
-   "description_ko": "gate 실행에서 분류 그룹 A, B, C 나누기",
+   "description_ko": "gate 실행에서 분류 그룹 `A`, `B`, `C` 나누기",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -17909,7 +17930,7 @@
    "resource_class": "cpu",
    "secrets": [],
    "summary": "Triage groups A, B and C from a gate run",
-   "summary_ko": "gate 실행에서 분류 그룹 A, B, C 나누기",
+   "summary_ko": "gate 실행에서 분류 그룹 `A`, `B`, `C` 나누기",
    "target": "tool_ml_groups"
   },
   {
@@ -18415,8 +18436,8 @@
    "target": "tool_ml_triage"
   },
   {
-   "description": "Run the per-article model stages in order (costs money). Steps: 04_llm_batch:classify, 04_llm_batch:refcheck, 04_llm_batch:ir, 04_llm_batch:lean, 04_llm_batch:holding. Each step is a stage run; its inputs are the current runs of the earlier stages.",
-   "description_ko": "조문별 모델 단계를 순서대로 실행 (비용 발생). 단계: 04_llm_batch:classify, 04_llm_batch:refcheck, 04_llm_batch:ir, 04_llm_batch:lean, 04_llm_batch:holding. 각 단계는 단계 실행이며, 입력은 앞선 단계의 현재 실행입니다.",
+   "description": "Run the per-article model stages in order (costs money). Steps: `04_llm_batch:classify`, `04_llm_batch:refcheck`, `04_llm_batch:ir`, `04_llm_batch:lean`, `04_llm_batch:holding`. Each step is a stage run; its inputs are the current runs of the earlier stages.",
+   "description_ko": "조문별 모델 단계를 순서대로 실행 (비용 발생). 단계: `04_llm_batch:classify`, `04_llm_batch:refcheck`, `04_llm_batch:ir`, `04_llm_batch:lean`, `04_llm_batch:holding`. 각 단계는 단계 실행이며, 입력은 앞선 단계의 현재 실행입니다.",
    "env": [
     "ANTHROPIC_API_KEY",
     "APPDATA",
@@ -18522,8 +18543,8 @@
    "target": "pipeline.llm"
   },
   {
-   "description": "Run every rule-based stage in order (no model calls). Steps: 01_enumerate, 01b_enumerate_ext:admrule, 01b_enumerate_ext:ordinance, 01b_enumerate_ext:precedent, 02a_alias_table, 02_build_graph, 02b_ext_graph:admrule, 02b_ext_graph:ordinance, 03_analyses, 03b_ext_analyses, 03c_open_texture, 03d_legal_checks, 03f_unit_cycles, 03g_implicit_terms, 06_conflicts. Each step is a stage run; its inputs are the current runs of the earlier stages.",
-   "description_ko": "규칙 기반 단계를 모두 순서대로 실행 (모델 호출 없음). 단계: 01_enumerate, 01b_enumerate_ext:admrule, 01b_enumerate_ext:ordinance, 01b_enumerate_ext:precedent, 02a_alias_table, 02_build_graph, 02b_ext_graph:admrule, 02b_ext_graph:ordinance, 03_analyses, 03b_ext_analyses, 03c_open_texture, 03d_legal_checks, 03f_unit_cycles, 03g_implicit_terms, 06_conflicts. 각 단계는 단계 실행이며, 입력은 앞선 단계의 현재 실행입니다.",
+   "description": "Run every rule-based stage in order (no model calls). Steps: `01_enumerate`, `01b_enumerate_ext:admrule`, `01b_enumerate_ext:ordinance`, `01b_enumerate_ext:precedent`, `02a_alias_table`, `02_build_graph`, `02b_ext_graph:admrule`, `02b_ext_graph:ordinance`, `03_analyses`, `03b_ext_analyses`, `03c_open_texture`, `03d_legal_checks`, `03f_unit_cycles`, `03g_implicit_terms`, `06_conflicts`. Each step is a stage run; its inputs are the current runs of the earlier stages.",
+   "description_ko": "규칙 기반 단계를 모두 순서대로 실행 (모델 호출 없음). 단계: `01_enumerate`, `01b_enumerate_ext:admrule`, `01b_enumerate_ext:ordinance`, `01b_enumerate_ext:precedent`, `02a_alias_table`, `02_build_graph`, `02b_ext_graph:admrule`, `02b_ext_graph:ordinance`, `03_analyses`, `03b_ext_analyses`, `03c_open_texture`, `03d_legal_checks`, `03f_unit_cycles`, `03g_implicit_terms`, `06_conflicts`. 각 단계는 단계 실행이며, 입력은 앞선 단계의 현재 실행입니다.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -18704,6 +18725,7 @@
     "quality.grounding",
     "quality.linkcheck",
     "quality.rule-checks",
+    "quality.spdx",
     "quality.verify-refs",
     "lean.backtranslate",
     "lean.check",
@@ -18818,6 +18840,7 @@
     "quality.grounding",
     "quality.linkcheck",
     "quality.rule-checks",
+    "quality.spdx",
     "quality.verify-refs",
     "lean.backtranslate",
     "lean.check",
@@ -19016,6 +19039,7 @@
     "quality.grounding",
     "quality.linkcheck",
     "quality.rule-checks",
+    "quality.spdx",
     "quality.verify-refs",
     "lean.backtranslate",
     "lean.check",
@@ -19505,6 +19529,7 @@
     "quality.grounding",
     "quality.linkcheck",
     "quality.rule-checks",
+    "quality.spdx",
     "quality.verify-refs",
     "lean.backtranslate",
     "lean.check",
@@ -19701,6 +19726,7 @@
     "quality.grounding",
     "quality.linkcheck",
     "quality.rule-checks",
+    "quality.spdx",
     "quality.verify-refs",
     "lean.backtranslate",
     "lean.check",
@@ -19908,6 +19934,7 @@
     "quality.grounding",
     "quality.linkcheck",
     "quality.rule-checks",
+    "quality.spdx",
     "quality.verify-refs",
     "lean.backtranslate",
     "lean.check",
@@ -20037,6 +20064,7 @@
     "quality.grounding",
     "quality.linkcheck",
     "quality.rule-checks",
+    "quality.spdx",
     "quality.verify-refs",
     "lean.backtranslate",
     "lean.check",
@@ -20151,6 +20179,7 @@
     "quality.grounding",
     "quality.linkcheck",
     "quality.rule-checks",
+    "quality.spdx",
     "quality.verify-refs",
     "lean.backtranslate",
     "lean.check",
@@ -20278,6 +20307,7 @@
     "quality.grounding",
     "quality.linkcheck",
     "quality.rule-checks",
+    "quality.spdx",
     "quality.verify-refs",
     "lean.backtranslate",
     "lean.check",
@@ -20405,6 +20435,7 @@
     "quality.grounding",
     "quality.linkcheck",
     "quality.rule-checks",
+    "quality.spdx",
     "quality.verify-refs",
     "lean.backtranslate",
     "lean.check",
@@ -20666,6 +20697,7 @@
     "quality.grounding",
     "quality.linkcheck",
     "quality.rule-checks",
+    "quality.spdx",
     "quality.verify-refs",
     "lean.backtranslate",
     "lean.check",
@@ -20780,6 +20812,7 @@
     "quality.grounding",
     "quality.linkcheck",
     "quality.rule-checks",
+    "quality.spdx",
     "quality.verify-refs",
     "lean.backtranslate",
     "lean.check",
@@ -20894,6 +20927,7 @@
     "quality.grounding",
     "quality.linkcheck",
     "quality.rule-checks",
+    "quality.spdx",
     "quality.verify-refs",
     "lean.backtranslate",
     "lean.check",
@@ -21008,6 +21042,7 @@
     "quality.grounding",
     "quality.linkcheck",
     "quality.rule-checks",
+    "quality.spdx",
     "quality.verify-refs",
     "lean.backtranslate",
     "lean.check",
@@ -21135,6 +21170,7 @@
     "quality.grounding",
     "quality.linkcheck",
     "quality.rule-checks",
+    "quality.spdx",
     "quality.verify-refs",
     "lean.backtranslate",
     "lean.check",
@@ -21249,6 +21285,7 @@
     "quality.grounding",
     "quality.linkcheck",
     "quality.rule-checks",
+    "quality.spdx",
     "quality.verify-refs",
     "lean.backtranslate",
     "lean.check",

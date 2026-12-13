@@ -40,7 +40,7 @@ Build the query catalog (statistics, text search) from the adopted runs
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Build the query catalog (statistics, text search) from the adopted runs. Writes: catalog_report.
+Build the query catalog (statistics, text search) from the adopted runs. Writes: `catalog_report`.
 
 Environment: `LAWLEAN_LAWS`
 

@@ -10,6 +10,7 @@
 | [`grounding`](#quality-grounding) | sym 답의 모든 술어가 원문에 근거하는지 점검 |
 | [`linkcheck`](#quality-linkcheck) | 마크다운 파일의 상대 링크와 제목 앵커 점검 |
 | [`rule-checks`](#quality-rule-checks) | IR 없이 하는 규칙 점검 (인용 문구, 삭제된 조문을 가리키는 벌칙, R3 간주) |
+| [`spdx`](#quality-spdx) | Check or add the SPDX licence header of every tracked source file |
 | [`verify-refs`](#quality-verify-refs) | 그래프의 조문 참조 점검 (검토 후보) |
 
 ### `quality check` { #quality-check }
@@ -18,7 +19,7 @@
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `lean`
 
-파이썬과 Lean의 결함 점검. 쓰는 산출물: check_report.
+파이썬과 Lean의 결함 점검. 쓰는 산출물: `check_report`.
 
 **예시**
 
@@ -29,7 +30,7 @@ lawlean-cli quality check --job
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--cmd` | `string` | `check` |  | 다음 중 하나 `check`, `lean`, `all` | check: 파이썬 검사, lean: Lean 파일 컴파일, all: 둘 다. |
+| `--cmd` | `string` | `check` |  | 다음 중 하나 `check`, `lean`, `all` | `check`: 파이썬 검사, `lean`: Lean 파일 컴파일, `all`: 둘 다. |
 | `--laws` | `string` |  |  | `laws`에서 | 작업할 법령 uid. 쉼표로 구분. |
 | `--today` | `string` |  |  | 자유 입력 (date) | 오늘로 삼을 날짜. YYYY-MM-DD 형식 (기본: 말뭉치 고정일). |
 | `--examples` | `integer` |  |  | 자유 입력 (number) | 발견 사항마다 남기는 예시 행 수. |
@@ -64,7 +65,7 @@ lawlean-cli quality check-pins
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-원문에서 IR로의 범위 점검 (누락 확인과 앵커). 앞선 실행의 산출물을 읽습니다: laws, parsed_docs, sym_answers (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: coverage_report.
+원문에서 IR로의 범위 점검 (누락 확인과 앵커). 앞선 실행의 산출물을 읽습니다: `laws`, `parsed_docs`, `sym_answers` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `coverage_report`.
 
 **예시**
 
@@ -124,7 +125,7 @@ IR 없이 하는 규칙 점검 (인용 문구, 삭제된 조문을 가리키는 
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
-IR 없이 하는 규칙 점검 (인용 문구, 삭제된 조문을 가리키는 벌칙, R3 간주). 앞선 실행의 산출물을 읽습니다: edges, laws, parsed_docs, units (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: rule_checks.
+IR 없이 하는 규칙 점검 (인용 문구, 삭제된 조문을 가리키는 벌칙, R3 간주). 앞선 실행의 산출물을 읽습니다: `edges`, `laws`, `parsed_docs`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `rule_checks`.
 
 **예시**
 
@@ -140,6 +141,25 @@ lawlean-cli quality rule-checks --job
 | `--input-run` (반복 가능) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
 | `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 단계를 데몬의 대기열에 올립니다. |
+
+### `quality spdx` { #quality-spdx }
+
+Check or add the SPDX licence header of every tracked source file
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+**예시**
+
+```bash
+lawlean-cli quality spdx
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--check` | `boolean` | `false` |  | 켜고 끄는 스위치 | report files without the header; exit 1 if any |
+| `--write` | `boolean` | `false` |  | 켜고 끄는 스위치 | add the header to files that lack it |
+| `--list-excluded` | `boolean` | `false` |  | 켜고 끄는 스위치 | also print skipped files with the reason |
+| `--job` | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 
 ### `quality verify-refs` { #quality-verify-refs }
 
