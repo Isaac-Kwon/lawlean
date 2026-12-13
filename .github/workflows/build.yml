@@ -254,9 +254,6 @@ jobs:
     name: docs site
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: lawlean/website
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -265,9 +262,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -r requirements.txt
+      - run: pip install -r website/requirements.txt
+        working-directory: lawlean
+      # The CLI docs are generated from the command schema, so lawlean itself must be importable.
+      - run: pip install -e .
+        working-directory: lawlean
+      - name: Generated CLI docs are current (script arrives with W8)
+        working-directory: lawlean
+        run: |
+          if [ -f scripts/dev/cli_docs.py ]; then python scripts/dev/cli_docs.py --check; else echo "scripts/dev/cli_docs.py not present yet; skipped"; fi
       - run: mkdocs build --strict
+        working-directory: lawlean/website
       - name: Pack the site
+        working-directory: lawlean/website
         run: |
           mkdir -p ../../artifacts
           tar -C site -czf ../../artifacts/lawlean-docs-site.tar.gz .
