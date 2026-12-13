@@ -85,7 +85,7 @@ the duties of 제38조·제39조, 제37조제1항 (unenumerated rights).
 |---|---|---|
 | `Period`     | 제155조–제161조 | each switch of `PeriodMode.civil` tied to its article (제157조 본문·단서, 제161조); weeks as days (제160조); age rule (제158조) |
 | `Validity`   | 제5조, 제10조, 제17조, 제103조, 제104조, 제107조–제110조, 제130조, 제133조, 제139조–제141조, 제143조–제146조, 제151조제1항 | `ActFacts` → `defects` → `initial` status; `step`/`run` over rescission, confirmation, deemed confirmation, lapse, ratification, refusal; retroactivity; who may rescind; good-faith third parties |
-| `Vocabulary` | 제3조, 제4조, 제18조, 제98조, 제99조 | definitions as propositions; 물건 = 부동산 ⊎ 동산 under 제99조제2항; `standardTerms` (word → defining unit → base symbol) |
+| `Vocabulary` | 제3조, 제4조, 제18조, 제98조, 제99조, 제777조 (source only) | definitions as propositions; 물건 = 부동산 ⊎ 동산 under 제99조제2항; `standardTerms` (word → defining unit → base symbol) |
 
 Modelling choices in `Validity` (stated in the module): a void ground wins over a voidable one; an
 unauthorised agency contract without a void ground is `pending` even with a voidable ground; judgments
