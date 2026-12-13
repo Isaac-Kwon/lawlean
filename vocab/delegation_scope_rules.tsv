@@ -1,0 +1,13 @@
+id	class	subtype	pattern	context	reason
+PROC	procedure	method_and_procedure_wording	^방법ㆍ절차 \(		"~으로 정하는 바에 따라": the delegated matter is how the sentence's own act is carried out; no matter is listed and none is named beyond the act (separate class, not counted as stated)
+LIST	stated	listed	다음 각 호		the delegated matters are listed in the following items ("X"란 다음 각 호의 ...)
+BLANKET_A	blanket	generic_remainder	^(?:제\d+[조항호](?:의\d+)?(?:(?:,|ㆍ|부터|및|과|와|까지|에서|의| |제\d+[조항호](?:의\d+)?)*)(?:에서|에|를|을)? ?(?:규정한|규정된) 사항 외에 )?(?:그 밖에 )?(?:이 (?:법|영|규칙|조례)(?:의)? ?)?(?:시행(?:에|과)(?: 관하여)? )?(?:그 밖에 )?(?:필요한|필요) (?:세부 |구체적인 )?사항$		only the generic remainder "필요한 사항" is named: no topic, so the scope is not stated (헌법 제75조 / 제95조 review candidate when it delegates 벌칙 or duties)
+PARTIAL_A	partial	topic_plus_remainder	(?:필요한|관한) (?:세부 |구체적인 )?사항$		a topic is named but closed by an open remainder ("~에 필요한 사항", "~ 등에 관한 사항"): scope partly stated
+LISTREM	partial	list_remainder	^(?:사항|것|바)$	\.[IS]\d|(?:그\s*밖에|이\s*외에)\s*[가-힣]{2,12}(?:으로|로)\s*정하는\s*(?:사항|것)|(?:,|ㆍ|및|과|와|이나|나|또는)\s*[가-힣]{2,12}(?:으로|로)\s*정하는\s*(?:사항|것)	the placeholder closes a list: an item of a listing ("5. 그 밖에 대통령령으로 정하는 사항") or "A, B 및 그 밖에 ... 정하는 사항": the matters before it are stated, the remainder is open
+CTX_LIMITED	partial	object_cut_from_named_set	^(?:사항|것|바)$	(?:중|으?로서)\s*[^,.]{0,40}?(?:으로|로)\s*정하는\s*(?:사항|것)	the placeholder is cut from a set named in the sentence ("승인받은 사항 중 ...으로 정하는 사항", "기기로서 ...으로 정하는 것"): the set bounds it
+EXAMPLES_OPEN	partial	examples_then_open	^(?:사항|것|바)$	등(?:에\s*관하여|에|의)?\s*[가-힣]{2,12}(?:으로|로)\s*정하는\s*(?:사항|것)	examples are named before "등": scope partly stated
+TOPIC_B	partial	topic_named	^(?:사항|것|바)$	에\s*(?:관한|관하여|대하여)\s*(?:[가-힣ㆍ ]{0,20})?(?:으로|로)\s*정하는\s*(?:사항|것)	a topic is named before the placeholder ("~에 관한 대통령령으로 정하는 사항"): scope partly stated
+GENERIC_B	blanket	generic_object	^(?:사항|것|바)$		"~으로 정하는 사항/것": the object is only a placeholder
+CATEGORY_B	partial	named_category	^(?:경우|경우에|자|사람|기관|단체|때)$		"~으로 정하는 경우/자": a category is named but its criteria are left open
+STATED_MATTER	stated	named_matter	(?:기준|요건|금액|기간|비율|범위|방법|절차|서식|양식|서류|자료|내용|기한|한도|횟수|수수료|요율|시기|조건|규격|종류|방식|항목|자본금|액|율|량)$		an attribute to be fixed is named (기준, 요건, 금액, 기간, 방법 ...): scope stated by the noun
+NAMED_SET	partial	named_set	.		a set is named (사유, 시설, 업무, 사업, 행위 ...) and its members are left to the lower rule: the subject is stated, the criteria are not
