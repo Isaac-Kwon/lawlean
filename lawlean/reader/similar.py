@@ -300,4 +300,4 @@ def run(cfg: dict, path_of, params: dict, progress) -> dict:
     path_of("counts.json").write_text(json.dumps(full, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     outputs.append("counts.json")
     progress({"phase": "done", "done": 1, "total": 1})
-    return {"counts": full, "run_counts": {"unit": "query", "total": len(results)}, "outputs": outputs}
+    return {"counts": full, "run_counts": {"unit": "row", "total": len(results)}, "outputs": outputs}
