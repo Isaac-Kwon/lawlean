@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Examples.SymPIPA
 
 /-! False claim: collection of personal information is permitted without consent or any other ground. -/

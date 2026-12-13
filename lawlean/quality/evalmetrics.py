@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Accuracy metrics for LLM output without human labels (schema errors, language mixing, invented IDs, agreement with the rule-based graph and across settings) plus scoring against gold labels.
 
 [한국어]

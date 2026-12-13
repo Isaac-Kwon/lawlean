@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Usage log for LLM runs: every request the client makes is recorded, and each run writes machine-readable
 stats (JSON) plus a short markdown summary, with cumulative totals over all runs of the same name (resumes).
 

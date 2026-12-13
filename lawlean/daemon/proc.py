@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Start a worker whose whole process tree can be stopped (daemon-api.md §4).
 
 Windows: each worker is put in its own job object with kill-on-close, so cancelling terminates every process of

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Lean → plain Korean, by templates (no model), and a comparison with the statute text.
 
 Reads Lean declarations of type NormB or Norm: generated files (pure with its conversion.json, or human) and

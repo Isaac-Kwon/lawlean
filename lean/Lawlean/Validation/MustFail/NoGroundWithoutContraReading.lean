@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Examples.ContraReading
 
 /-! False without the contrary reading: the rule "ground → allowed" says nothing when there is no ground. -/

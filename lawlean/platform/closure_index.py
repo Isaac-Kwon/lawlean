@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Concept closure over the catalog, kept in memory once loaded (the daemon reuses one instance).
 
 Traversal is lawlean.graph.closure.bfs. Phrase filters are applied to the result by a join on the unit text:

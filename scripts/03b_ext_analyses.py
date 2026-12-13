@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Stage 3b: analyses across administrative rules, ordinances and precedents (no LLM). Output: out/analysis_ext/
   delegation_chain, ordinance_coverage(+_by_gov), admrule_notice_links, stale_refs_lower, ordinance_families,
   precedent_article_citations, precedent_law_citations, precedent_hubs, precedent_open_texture (.csv), summary.md

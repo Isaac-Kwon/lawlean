@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # 전체 코퍼스 LLM 배치 (재개 가능). 사용: scripts/run_llm_all.sh OUT_DIR [SHARD i/n]
 # 순서: 법령 classify → refcheck → ir → lean → (Lean 머신에서 05) / 판례 holding / 행정규칙·자치법규 classify·ir
 # OLLAMA_HOST, LAWLEAN_MODEL 환경변수 필요. 서버 여러 대면 SHARD 를 0/2, 1/2 처럼 나눠 각 서버에서 실행.

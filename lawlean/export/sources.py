@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Resolve the input runs: lawlean.run/v1 run directories, or a plain directory of pipeline outputs.
 
 A plain directory (the pre-contract `out/`) gets the stage id `legacy` and a run_id derived from the content of

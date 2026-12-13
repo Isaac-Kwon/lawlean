@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The 20 articles judged against the statute text (data/judged_bundles.json): their bundle parts must not change."""
 import json
 from pathlib import Path

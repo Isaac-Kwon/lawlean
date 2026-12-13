@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Canonical serialization, sort order and sharding (export.md §2-§4). Everything is written as bytes."""
 from __future__ import annotations
 

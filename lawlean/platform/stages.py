@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Stage registry (lawlean.stage/v1): the existing scripts wrapped as subprocess adapters.
 
 Every stage runs in ``runs/<run_id>/work``, which is laid out like the single ``--out`` directory the scripts

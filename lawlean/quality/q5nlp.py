@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Rule-based and morphological readings of statute sentences, for comparison with sym (PLAN Q5).
 
 No model calls. Everything here is a heuristic over the surface text; disagreements with sym are review

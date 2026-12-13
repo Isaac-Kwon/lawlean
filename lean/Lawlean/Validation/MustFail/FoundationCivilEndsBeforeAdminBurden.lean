@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Foundation.Period
 
 /-! False claim: the civil rule ends a period before the burden rule of 행정기본법 제6조제2항. -/

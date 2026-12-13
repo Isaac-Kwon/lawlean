@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Quick choice questions to a decision model (PLAN B3.1; default perplexity/pplx-decider-v1.3 on OpenRouter).
 
   python -m lawlean.llmops.decider --units PIPELINE_OUT --lean-run RUN [--sym-run RUN] --dry-run

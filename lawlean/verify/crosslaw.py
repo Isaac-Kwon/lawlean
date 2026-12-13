@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Cross-law article citations: every article pair that only law.go.kr or only the graph has, classified by rules.
 
 The pairs are those of lawgo_net.compare_edges (citation / article_pair), so the counts agree with `lawgo

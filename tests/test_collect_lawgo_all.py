@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """scripts/collect_lawgo_all.py against a fake fetcher: no network, no real key."""
 import io
 import json

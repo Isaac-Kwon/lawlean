@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """RE2: the per-actor obligation sheet.
 
 For each law, the duties that are filings (신고, 허가, 등록, 보고, 제출 ...), grouped by the actor they are addressed

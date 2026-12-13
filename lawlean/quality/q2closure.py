@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Q2.3: does the concept closure connect what the text connects, and keep apart what it does not?"""
 from __future__ import annotations
 

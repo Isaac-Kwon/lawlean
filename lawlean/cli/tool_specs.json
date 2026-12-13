@@ -3526,6 +3526,57 @@
   ],
   "subcommands": {}
  },
+ "scripts/dev/spdx.py": {
+  "description": "Add or verify the one-line SPDX licence header in every tracked source file.",
+  "options": [
+   {
+    "choices": null,
+    "default": false,
+    "dest": "check",
+    "flags": [
+     "--check"
+    ],
+    "help": "report files without the header; exit 1 if any",
+    "metavar": null,
+    "multiple": false,
+    "name": "check",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "write",
+    "flags": [
+     "--write"
+    ],
+    "help": "add the header to files that lack it",
+    "metavar": null,
+    "multiple": false,
+    "name": "write",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "list_excluded",
+    "flags": [
+     "--list-excluded"
+    ],
+    "help": "also print skipped files with the reason",
+    "metavar": null,
+    "multiple": false,
+    "name": "list_excluded",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
  "scripts/dev/sym_lean_batch.py": {
   "description": "Accepted sym answers of a run → Lean per law group → compile, with a pass-rate report. No LLM.",
   "options": [

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """sym.jsonl and vocab.jsonl records from a 13_sym_run answers.jsonl, and the symbol indexes."""
 from __future__ import annotations
 

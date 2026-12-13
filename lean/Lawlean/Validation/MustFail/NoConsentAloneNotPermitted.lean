@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Examples.SymPIPA
 
 /-! False claim: lack of consent alone forbids collection (the other grounds of 제15조제1항 remain). -/

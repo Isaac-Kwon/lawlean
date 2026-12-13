@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """lawleand: one daemon per workspace on 127.0.0.1 (daemon-api.md §1)."""
 from __future__ import annotations
 

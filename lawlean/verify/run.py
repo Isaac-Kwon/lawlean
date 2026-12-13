@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """One verify run: load the graph and the API network, check in worker processes, write the run directory."""
 from __future__ import annotations
 

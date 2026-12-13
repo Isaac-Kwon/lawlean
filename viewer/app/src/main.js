@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Electron main process: opens the index (SQLite) and exposes the API to the renderer over IPC.
 'use strict';
 const { app, BrowserWindow, ipcMain, dialog, Menu, shell } = require('electron');

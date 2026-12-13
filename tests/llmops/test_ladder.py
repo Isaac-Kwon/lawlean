@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Ladder runner: sampling, gates and step order with a fake executor; dry run end to end. No network, no key."""
 import json
 import sys

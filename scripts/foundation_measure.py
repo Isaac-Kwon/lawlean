@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """ADR 0004 measurements: how sym answers name their predicates, and how many occurrences could bind to the
 hand-written foundation (lean/Lawlean/{Base,Foundation,CivilAct,Constitution}). No LLM calls; read-only on the
 input run.

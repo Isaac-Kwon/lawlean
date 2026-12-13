@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Word positions of symbols (export.md §5) and the symbol lines of the Lean index."""
 from __future__ import annotations
 

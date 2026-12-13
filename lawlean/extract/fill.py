@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """A rule-filled copy of a model answer: what the rules decided and the coverage gate found missing is added;
 nothing of the model's answer is changed or removed. Every added entry carries "by": "rule"."""
 from __future__ import annotations

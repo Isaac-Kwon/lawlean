@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Article category v2 (role of the article; lawlean/llm/categories.py, gold/category_v2.md).
 // A copy of CAT_V2 / convertV1 / catInfo also lives in viewer/review/index.html (standalone page): keep them in sync.
 // [한국어] category = 조문의 역할. 규범의 성격은 norm 의 kind.

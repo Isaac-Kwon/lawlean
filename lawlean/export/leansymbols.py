@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The lines of the generated Lean where each symbol is declared and used (export.md §5, lean/index.json
 `symbols`). Read off the emitter's result with its own conversion table, so it follows whatever identifiers the
 emitter writes: `pure.lean` spells a symbol with the table's identifier, `human.lean` with «term»."""

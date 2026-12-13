@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """L7.1: the Lean model of 민법 minors' acts and rescission, through its exported decision table.
 
 30 situations, each written from the text of an article (case, expected outcome, articles used), are looked up in

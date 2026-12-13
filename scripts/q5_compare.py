@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Q5 items 1-3: compare rule-based / morphological readings of each norm slot with the accepted sym run.
 
   python scripts/q5_compare.py --sym <run>/sym_run/haiku_laws --out <pipeline out the run was built from>

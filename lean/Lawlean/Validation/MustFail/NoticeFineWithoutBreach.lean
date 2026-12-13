@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Examples.SymPIPA
 
 /-! False claim: the 제75조 administrative fine applies to any processor, without a breach of 제34조제1항. -/

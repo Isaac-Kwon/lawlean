@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """17_check / lawlean.lean.defects regression tests. Run: python -m pytest tests
 결함 검사 회귀 테스트 (tests/check_doc.json = 결함마다 한 예씩 넣은 가상 법령)."""
 import importlib

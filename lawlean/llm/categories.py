@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Article categories v2 (2026-12-09): `category` is the article's ROLE only; the character of each norm
 (obligation / power / right …) lives in the per-norm `kind`. Spec: gold thread, category_v2.md.
 

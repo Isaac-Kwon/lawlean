@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Q1.2: clause split + particle role candidates.
 
   python scripts/q1_clauses.py --out <rule-run out dir> --law L011357 --law L000167

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Rule-made records of an extract_rules run that belong to graph edges, joined by their place in the unit text.
 
   delegations.jsonl  the subject a delegation hands over ("what") -> the delegation edge whose wording it read

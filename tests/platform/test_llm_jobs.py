@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """LLM stages as per-law jobs, cherry-picked reruns and merges, against a mock endpoint (no model calls)."""
 import json
 import threading

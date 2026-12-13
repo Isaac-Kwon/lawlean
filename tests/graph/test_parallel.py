@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Wave 13: the per-item loops of 01_enumerate and 02_build_graph give byte-identical outputs for --workers 1 and N,
 and parallel.pmap keeps input order, runs the initializer once per worker and stops cleanly."""
 import hashlib

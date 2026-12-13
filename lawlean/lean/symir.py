@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Symbolic IR (sym/SPEC.md) → Lean 4, deterministic.
 
 Formulas use only declared symbols, so every name, arity and variable is checked before any Lean is

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Split a single export tree into a data tree and a Lean tree without exporting again (export.md §1).
 
     python scripts/split_export.py <tree> --to <data dir> --lean-to <lean dir> [--plain]

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Analytic catalog out/index/lawlean.duckdb, rebuilt from runs (export.md §7 table names).
 
 For each artifact the source is: an explicitly given run, else current/<producing stage>, else the newest usable

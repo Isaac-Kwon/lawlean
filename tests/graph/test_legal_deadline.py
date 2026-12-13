@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """SP6: `lawlean.graph.legal.deadline` agrees with `Lawlean.Foundation.expiry` (Lean) over modes and dates.
 
 Python's `deadline` always moves a last day on a Sunday (and Saturday, with `saturday_off`) or holiday to the next

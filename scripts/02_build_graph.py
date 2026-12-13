@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Stage 2: name and reference graph (rule-based, no LLM).
 
 Input: output of 01_enumerate.py (laws.jsonl, parsed/).

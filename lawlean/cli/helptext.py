@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """User-facing help for options, by option name. ``BY_COMMAND`` overrides a name for one command ("group.command")."""
 from __future__ import annotations
 

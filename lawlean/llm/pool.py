@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Load balancing over several LLM endpoints from one JSON file (local Ollama, vLLM/NVIDIA-style OpenAI APIs,
 OpenRouter). The pool has the same interface as lawlean.llm.ollama.Ollama (chat_json, ping, model, backend, host),
 so every script takes it via make_client(); select it with --backends FILE or LAWLEAN_BACKENDS=FILE.

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Input runs of the lawmap stage: resolve a run id or path, read the graph and the finding counts per law."""
 from __future__ import annotations
 

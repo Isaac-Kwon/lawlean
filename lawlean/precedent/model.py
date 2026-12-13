@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Draft data model: court decisions and authoritative interpretations (유권해석), and which reading prevails.
 
 A *reading* is one statement about the meaning of one concept or provision. It does not change the statute:

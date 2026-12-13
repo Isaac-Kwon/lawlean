@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Resolver conventions that choose among readings of a reference once the units of the law are known (G7.1).
 
 The extractor writes the reading the wording gives first. When that names no unit, the drafting conventions below

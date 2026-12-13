@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Tool stages: every script or module that is not a pipeline stage, made runnable like one.
 
 Each entry of ``TOOLS`` becomes a ``Stage`` (kind ``tool``), so the command runs inline (``lawlean-cli run``), as a
@@ -107,6 +108,7 @@ TOOLS: list[Tool] = [
       run_as="lawlean.quality.grounding"),
     T("quality", "check-pins", "scripts/dev/check_pins.py", "Check that every corpus is at its pinned commit"),
     T("quality", "linkcheck", "scripts/dev/linkcheck.py", "Check relative links and heading anchors in Markdown files"),
+    T("quality", "spdx", "scripts/dev/spdx.py", "Check or add the SPDX licence header of every tracked source file"),
     # --- lean
     T("lean", "check", "scripts/05_lean_check.py", "Collect Lean drafts and compile them", resource_class="lean"),
     T("lean", "validate", "scripts/dev/validate_lean.py", "Run the Lean validation suite", resource_class="lean"),

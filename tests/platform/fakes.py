@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Test entry points for the daemon and its worker: the real code with the corpus pin check stubbed, because a
 synthetic test corpus has no git HEAD. Run as `python fakes.py daemon|worker [args]`."""
 import sys

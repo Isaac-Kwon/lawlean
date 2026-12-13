@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Recover Anthropic Message Batches that 13_sym_run submitted, without their batch_state.json.
 
   list_batches / fetch_all   what the API still holds → raw result files (one per batch)

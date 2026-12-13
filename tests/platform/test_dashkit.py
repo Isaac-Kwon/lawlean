@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """lawlean/platform/dashkit.py: widths (Korean counts two), bars, tables, layout, drawing, keys."""
 import io
 import re

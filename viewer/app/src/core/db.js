@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Open SQLite with Node's built-in node:sqlite (Electron 45+ / Node 22.13+): no native module build.
 // api.js only uses this interface: { all(sql, params), get(sql, params), close() }.
 // For a browser-only web build, implement the same interface with sql.js or similar.

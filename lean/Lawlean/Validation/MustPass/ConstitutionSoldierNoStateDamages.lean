@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Constitution.Rights
 
 /-! 제29조제2항 overrides 제29조제1항: a soldier harmed in training has no claim for state damages. -/

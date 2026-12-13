@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Validation suite of the Lean formalisation: lean/Lawlean/Validation/{MustPass,MustFail}/*.lean.
 
 A MustPass file must compile. A MustFail file states a false claim with a proof between `-- PROOF` and `-- QED`:

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The law.go.kr collection with parallel workers, retries and live controls, under the daemon and in the TUI.
 The API is a local mock; no request leaves the machine and nothing is written outside the temporary workspace."""
 import asyncio

@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Legal
 
 /-! 간주 (not rebuttable) implies a presumption with any rebuttal, and concludes whatever is rebutted. -/

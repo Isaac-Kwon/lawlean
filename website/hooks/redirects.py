@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Write redirect stubs for URLs whose page is no longer here.
 
 Explanatory pages (methodology, pipeline, Lean design, viewer, roadmap) and the analysis page live on

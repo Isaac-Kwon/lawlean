@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Candidate-constrained assembly (13_sym_run --candidates, PLAN B2.2).
 
 The packet lists span candidates (C1 …, from lawlean.nlp.clauses) and defined terms in scope (D1 …). Each norm

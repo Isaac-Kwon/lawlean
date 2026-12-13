@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Rule-based extractors for structures specific to statutes: 준용 (mutatis mutandis), 간주/추정 (deeming vs presumption), 경과규정, periods and deadline(), definition scope, constitutional-court annotations, delegation clauses. Lean counterpart: lean/Lawlean/Legal.lean.
 
 [한국어]

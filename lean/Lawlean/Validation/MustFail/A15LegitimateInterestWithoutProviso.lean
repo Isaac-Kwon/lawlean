@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Examples.PIPA_A15_Reading
 
 /-! False claim: the first sentence of 개인정보 보호법 제15조제1항제6호 is enough for the legitimate-interest

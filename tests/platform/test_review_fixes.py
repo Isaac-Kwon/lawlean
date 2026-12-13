@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Regressions from the code review of the platform: locking, input runs, catalog replace, request checks."""
 import json
 import threading

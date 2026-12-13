@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The command schema: complete, documented, deterministic, and every option can be chosen."""
 import json
 import re

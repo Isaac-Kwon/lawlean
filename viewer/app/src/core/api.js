@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Viewer data API. Depends only on the db interface { all, get } so the same functions run in
 // Electron (IPC), the Node web server (HTTP) and later a browser-only build (sql.js). All results are JSON-serializable.
 'use strict';

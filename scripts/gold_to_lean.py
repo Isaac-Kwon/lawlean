@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Deterministic IR → Lean mapping (no LLM), to test what the IR/gold fields actually supply.
 
 Every free-text slot (subject, condition, action, exception) becomes an `opaque` Pred named after its

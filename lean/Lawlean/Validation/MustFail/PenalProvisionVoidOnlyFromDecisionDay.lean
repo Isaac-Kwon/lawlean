@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Legal
 
 /-! False claim: a penal provision with no earlier upholding decision is valid before the decision day. -/

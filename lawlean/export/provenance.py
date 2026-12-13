@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Where every exported record came from (export.md "Provenance and lineage").
 
 Shared facts are written once, in provenance.json: the activities (corpus, parser, model request, checks, Lean

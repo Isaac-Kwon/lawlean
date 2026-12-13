@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Stage 6: conflict handling after detection / 6단계: 충돌 발견 이후 처리.
 
   collect  Gather conflict candidates from every detector, apply rule-based resolution

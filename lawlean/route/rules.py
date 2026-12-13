@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """T0 routing rules (PLAN_ML M5.0). No model calls; deliberately conservative: anything a rule does not
 recognise completely stays on the model route.
 

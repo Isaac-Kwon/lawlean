@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Numbers in existing sym answers as typed values (N1.1): re-emit every law group with lawlean.lean.quantity, count
 what became a value and what kept its name, check the values against the statute text, draw a seeded sample for
 hand judgement, and elaborate the Lean of PIPA and a seeded sample of other groups. No LLM, no network; the sym

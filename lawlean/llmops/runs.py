@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Run directories and manifests under <workspace>/out/runs (PLAN §1.3, schema lawlean.run/v1)."""
 from __future__ import annotations
 

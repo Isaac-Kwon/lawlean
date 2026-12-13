@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The job view of the TUI, drawn with the shared dashboard component (lawlean/platform/dashkit.py).
 
 ``job_lines`` is a pure function: a job record of the daemon plus the log tail in, the lines of the screen out

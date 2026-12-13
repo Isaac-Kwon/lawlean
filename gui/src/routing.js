@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // app://lawlean/<path> -> a file of the UI build. Pure, so node --test covers it.
 import { extname, join, resolve, sep } from "node:path";
 

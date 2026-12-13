@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Stage 3f: cycles at article / unit level / 조문·항 단위 순환 참조
 
 The law-level graph has one giant strongly connected component (~2,290 laws), because *some* article of A
