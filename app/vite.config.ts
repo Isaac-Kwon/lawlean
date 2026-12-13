@@ -7,17 +7,19 @@ import { codeStamp, headVersion } from "./scripts/data-stamp.mjs";
 
 const dataDir = resolve(process.env.LAWLEAN_DATA_DIR ?? "fixtures/export");
 
+const leanDir = process.env.LAWLEAN_LEAN_DIR ? resolve(process.env.LAWLEAN_LEAN_DIR) : null;
+
 /**
  * Dev and preview only: serves an export tree at /lawlean-data/ (the default data URL, a sibling of the site).
  * LAWLEAN_DATA_DIR points it at real data; the default is the fixtures. Nothing is copied into the build.
  */
 function localData(): Plugin {
-  const dir = dataDir;
-  const serve: Connect.NextHandleFunction = (req, res) => {
+  // Without a directory every request is answered 404, like a site that is not there.
+  const serve = (dir: string | null): Connect.NextHandleFunction => (req, res) => {
     const path = decodeURIComponent((req.url ?? "/").split("?")[0]!);
-    const file = resolve(dir, "." + path);
-    if (!file.startsWith(dir + sep) || !existsSync(file) || !statSync(file).isFile()) {
-      if (path === "/version.json") {
+    const file = resolve(dir ?? "", "." + path);
+    if (!dir || !file.startsWith(dir + sep) || !existsSync(file) || !statSync(file).isFile()) {
+      if (dir && path === "/version.json") {
         // No file: the repository's HEAD stands in; "no content" otherwise, so the page logs no failed request.
         const head = headVersion(dir);
         res.statusCode = head ? 200 : 204;
@@ -33,10 +35,14 @@ function localData(): Plugin {
     res.setHeader("content-type", type);
     createReadStream(file).pipe(res);
   };
+  const mount = (app: Connect.Server) => {
+    app.use("/lawlean-data", serve(dataDir));
+    app.use("/lawlean-lean", serve(leanDir));
+  };
   return {
     name: "lawlean-local-data",
-    configureServer: (s) => void s.middlewares.use("/lawlean-data", serve),
-    configurePreviewServer: (s) => void s.middlewares.use("/lawlean-data", serve),
+    configureServer: (s) => mount(s.middlewares),
+    configurePreviewServer: (s) => mount(s.middlewares),
   };
 }
 

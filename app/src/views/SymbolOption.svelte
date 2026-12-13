@@ -31,7 +31,7 @@
   const detail = $derived.by(async () => {
     const first = symbol.uses[0]?.article;
     if (!first) return { info: undefined, ident: undefined };
-    const [norms, lean] = await Promise.all([source.norms(first), source.lean(first, "pure")]);
+    const [norms, lean] = await Promise.all([source.norms(first), source.lean(first, "pure").catch(() => null)]);
     return {
       info: norms?.vocab.find((v) => v.name === symbol.name),
       ident: lean?.conversion.find((c) => c.term === `<<${symbol.name}>>`)?.ident,

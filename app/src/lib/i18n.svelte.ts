@@ -1,7 +1,7 @@
 // UI strings: English is the source, Korean is optional. Statute text is never translated.
 const ko: Record<string, string> = {
   "Project site": "프로젝트 사이트", "Source code on GitHub": "GitHub 소스 코드",
-  "Data version": "데이터 버전",
+  "The Lean files are not available: the Lean site did not answer.": "Lean 파일을 불러올 수 없습니다. Lean 사이트가 응답하지 않습니다.",
 
   "time not recorded": "시각 기록 없음",
   "This analysis is not complete. It contains many inaccuracies. This material does not replace legal interpretation.": "분석이 완료된 자료가 아닙니다. 부정확한 부분이 다수 있습니다. 본 자료는 법적 해석을 대신하지 않습니다.",

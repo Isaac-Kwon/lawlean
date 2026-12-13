@@ -21,7 +21,7 @@ test("the notice tops every page, in both languages and on a narrow screen", asy
     await page.goto(hash);
     await expect(page.getByTestId("disclaimer")).toBeInViewport();
     // The fixtures are no repository: the code commit is shown, without a label or a time.
-    await expect(page.getByTestId("data-version")).toHaveText(/^\s*0000000 · time not recorded\s*$/);
+    await expect(page.getByTestId("data-version")).toHaveText(/^\s*Data:\s*0000000 · time not recorded\s*$/);
     const [notice, header] = [await page.getByTestId("disclaimer").boundingBox(), await page.locator("#app > header").boundingBox()];
     expect(notice!.y).toBe(0);
     expect(header!.y).toBeGreaterThanOrEqual(notice!.height - 1);
@@ -38,7 +38,7 @@ test("the data version comes from version.json at run time", async ({ page }) =>
   const commit = "0123456789abcdef0123456789abcdef01234567";
   await page.route("**/lawlean-data/version.json", (route) => route.fulfill({ json: { commit, time: "2026-12-13T00:16:57+01:00" } }));
   await page.goto("./");
-  await expect(page.getByTestId("data-version")).toHaveText(/Data version:\s*0123456 · 2026-12-12 23:16 UTC/);
+  await expect(page.getByTestId("data-version")).toHaveText(/Data:\s*0123456 · 2026-12-12 23:16 UTC/);
   await expect(page.getByTestId("data-version").locator("code")).toHaveAttribute("title", commit);
 });
 

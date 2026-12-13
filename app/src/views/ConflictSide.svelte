@@ -15,7 +15,7 @@
   const data = $derived.by(() => {
     const id = articleOf(uid);
     if (!id) return Promise.resolve(null);
-    return Promise.all([source.article(id), source.norms(id), source.lean(id, "human")]);
+    return Promise.all([source.article(id), source.norms(id), source.lean(id, "human").catch((e: Error) => e)]);
   });
 </script>
 
@@ -27,7 +27,8 @@
       <p class="muted">{t("This unit is not in the data set.")} <code>{uid}</code></p>
     {:else}
       {@const record = found![1]}
-      {@const lean = found![2]}
+      {@const lean = found![2] instanceof Error ? null : found![2]}
+      {@const missing = found![2] instanceof Error ? found![2].message : ""}
       <TextNotice status={article.textStatus} url={article.lawUrl} />
       <UnitText unit={article.article} cites={article.cites} selected={uid} />
       <h3>{t("Norms")}</h3>
@@ -41,7 +42,7 @@
         <LeanCode code={d.code} />
         <Prov origin={recordOrigin(record)} role="Content" title={d.name}
           trace={() => trace(source, { type: "lean", decl: d, variant: "human", record: record ?? null })} />
-      {:else}<p class="muted">{t("No Lean for this article.")}</p>{/each}
+      {:else}<p class="muted">{missing ? t(missing) : t("No Lean for this article.")}</p>{/each}
     {/if}
   {/snippet}
 </Async>
