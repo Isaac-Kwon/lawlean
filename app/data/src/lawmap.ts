@@ -484,3 +484,23 @@ export function fitView(r: Rect, vw: number, vh: number, margin = 24): { k: numb
   const k = Math.min((vw - 2 * margin) / Math.max(r.w, 1), (vh - 2 * margin) / Math.max(r.h, 1));
   return { k, tx: (vw - r.w * k) / 2 - r.x * k, ty: (vh - r.h * k) / 2 - r.y * k };
 }
+
+/** Estimated width in px of a label at 12 px: Hangul and other wide glyphs count double. */
+export function labelWidth(text: string): number {
+  let w = 6;
+  for (const ch of text) w += ch.charCodeAt(0) >= 0x2e80 ? 12 : 6.6;
+  return w;
+}
+
+/** What a box shows of its label at zoom `k`: the whole text, a shortened "+N" (the number alone) for a fold that is too
+ *  narrow for it, or nothing when even that would run into the box next to it. Law and group boxes keep their text (it is
+ *  cut with an ellipsis) down to a minimum width. */
+export function labelMode(cell: { type: CellType; w: number; h: number; label: string }, k: number): "full" | "short" | "none" {
+  const w = cell.w * k, h = cell.h * k;
+  if (h < 15) return "none";
+  if (cell.type === "fold") {
+    if (w >= Math.max(labelWidth(cell.label), 40)) return "full";
+    return w >= Math.max(labelWidth(cell.label.replace(/^\+/, "").split(" ")[0]!), 24) ? "short" : "none";
+  }
+  return w >= (cell.type === "law" ? 44 : 56) ? "full" : "none";
+}

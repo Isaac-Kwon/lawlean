@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import {
   binLabel, buildEdges, controlPoint, distanceToArc, fitView, foldId, groupId, hitEdge, layoutMap, parseLawMap, pickEdges,
-  searchLaws, squarify, visibleOf, type LawMap, type MapLayout,
+  labelMode, labelWidth, searchLaws, squarify, visibleOf, type LawMap, type MapLayout,
 } from "../src/lawmap";
 import { fixtureSource } from "./helpers";
 
@@ -174,5 +174,22 @@ describe("the law map of the fixture", () => {
     expect(v.k).toBe(4);
     expect(100 * v.k + v.tx).toBeCloseTo(0);
     expect(50 * v.k + v.ty).toBeCloseTo(100);
+  });
+});
+
+describe("label collision rule", () => {
+  const fold = (w: number, label = "+419", h = 30) => ({ type: "fold" as const, w, h, label });
+  it("shows a fold label whole when it fits, as the number alone when only that fits, and not at all otherwise", () => {
+    expect(labelMode(fold(80), 1)).toBe("full");
+    expect(labelMode(fold(30), 1)).toBe("short");
+    expect(labelMode(fold(14), 1)).toBe("none");
+    expect(labelMode(fold(14), 3)).toBe("full");
+  });
+  it("hides every label in a box that is too low, and counts a longer label with the review-candidate count", () => {
+    expect(labelMode(fold(200, "+4", 10), 1)).toBe("none");
+    expect(labelMode(fold(45, "+419 · 12"), 1)).toBe("short");
+    expect(labelMode({ type: "law", w: 60, h: 20, label: "개인정보 보호법" }, 1)).toBe("full");
+    expect(labelMode({ type: "law", w: 30, h: 20, label: "개인정보 보호법" }, 1)).toBe("none");
+    expect(labelWidth("가나")).toBeGreaterThan(labelWidth("ab"));
   });
 });

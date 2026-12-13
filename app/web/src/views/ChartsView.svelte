@@ -249,5 +249,5 @@
   .hc text { font-size: 10px; } .hc text.v0 { fill: var(--text); }
   .hc text.v1 { fill: var(--mseq-ink-1); } .hc text.v2 { fill: var(--mseq-ink-2); } .hc text.v3 { fill: var(--mseq-ink-3); } .hc text.v4 { fill: var(--mseq-ink-4); }
   .hc:focus-visible rect, .hc:hover rect { stroke: var(--text); stroke-width: 1.5; }
-  .held { border-style: dashed; }
+  .held { border-style: dashed; padding: var(--sp-4); }
 </style>

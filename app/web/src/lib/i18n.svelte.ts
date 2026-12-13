@@ -86,7 +86,7 @@ const ko: Record<string, string> = {
   "This data set has no registry of bodies.": "이 자료에는 기구 목록이 없습니다.",
   "Registry of bodies named by 설치 and 둔다 patterns.": "설치·둔다 표현으로 찾은 기구 목록입니다.",
   "No precision result is given for this registry.": "이 목록에는 정확도 결과가 없습니다.",
-  "Generic names such as 위원회 are the main miss. Rows are review candidates, not facts.": "위원회처럼 일반적인 이름이 주된 오류입니다. 각 행은 검토 후보이며 확정된 사실이 아닙니다.",
+  "Mostly generic names such as 위원회 are picked up wrongly. Rows are review candidates, not facts.": "주로 위원회처럼 일반적인 이름을 잘못 짚습니다. 각 행은 검토 후보이며 확정된 사실이 아닙니다.",
   "Include generic names": "일반 이름 포함",
   "generic": "일반 이름",
   "Created by": "설치 근거",

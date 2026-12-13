@@ -223,7 +223,7 @@
           <p class="note" data-testid="bodies-note">
             {t("Registry of bodies named by 설치 and 둔다 patterns.")}
             {inputs.precision || t("No precision result is given for this registry.")}
-            {t("Generic names such as 위원회 are the main miss. Rows are review candidates, not facts.")}
+            {t("Mostly generic names such as 위원회 are picked up wrongly. Rows are review candidates, not facts.")}
           </p>
           <p class="toolbar">
             <label>{t("Search")} <input type="search" bind:value={query} data-testid="bodies-query" /></label>

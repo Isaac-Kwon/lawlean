@@ -289,7 +289,12 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--src", type=Path, default=HERE.parents[2], help="lawlean checkout holding the stage and the exporter")
     a = ap.parse_args()
-    sys.path.insert(0, str(a.src.resolve()))
+    src = a.src.resolve()
+    if not (src / "lawlean" / "export" / "analyses.py").is_file() or not (src / "lawlean" / "lawmap" / "stage.py").is_file():
+        print(f"error: {src} has no lawlean/export/analyses.py or lawlean/lawmap/stage.py. Regenerating these fixtures needs lane D's "
+              "exporter, which is not in this checkout until lane D is merged into main. Pass --src <lane D checkout>.", file=sys.stderr)
+        return 2
+    sys.path.insert(0, str(src))
     from lawlean.export import analyses as A
 
     tmp = Path(tempfile.mkdtemp(prefix="lawlean-fixtures-"))

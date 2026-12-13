@@ -2,7 +2,7 @@
 <script lang="ts">
   import { onMount, untrack } from "svelte";
   import {
-    binLabel, buildEdges, controlPoint, findingCount, fitView, hitEdge, KIND_INDEX, layoutMap, lawKinds, pickEdges,
+    binLabel, buildEdges, controlPoint, findingCount, fitView, hitEdge, KIND_INDEX, labelMode, layoutMap, lawKinds, pickEdges,
     searchLaws, visibleOf, type LawMap, type MapCell, type MapFilter,
   } from "@lawlean/data/lawmap";
   import { binMetric, binOf, binRange, foldMetric, formatMetric, METRICS, topLaws, type MetricDef } from "@lawlean/data/metrics";
@@ -471,8 +471,10 @@
               class:pending={c.type === "law" && map?.byUid.get(c.uid!)?.pending}
               style:left="{c.x}px" style:top="{c.y}px" style:width="{c.w}px" style:height="{c.h}px"
             >
-              {#if c.w * kShown >= (c.type === "law" ? 44 : 56) && c.h * kShown >= 15}
-                <span class="lab">{c.label}{#if mapUi.emphasise && c.findings > 0}<b> · {c.findings}</b>{/if}</span>
+              {@const text = c.label + (mapUi.emphasise && c.findings > 0 ? ` · ${c.findings}` : "")}
+              {@const mode = labelMode({ type: c.type, w: c.w, h: c.h, label: text }, kShown)}
+              {#if mode !== "none"}
+                <span class="lab">{mode === "short" ? c.label.replace(/^\+/, "") : c.label}{#if mode === "full" && mapUi.emphasise && c.findings > 0}<b> · {c.findings}</b>{/if}</span>
               {/if}
             </div>
           {/each}
