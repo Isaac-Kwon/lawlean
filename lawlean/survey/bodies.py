@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """PA9: registry of bodies created by statute, who refers to them, near-duplicate names and possibly stale references.
 
 Creation patterns (one sentence of one unit, no model): the token directly before 을/를 ends with a body noun (SUFFIXES: 위원회,

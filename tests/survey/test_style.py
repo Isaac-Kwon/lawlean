@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """PA3: style rules, one positive and one negative fixture per rule."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """PA6: normalization, shingles, seeded MinHash, clustering and the 양벌규정 patterns."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """PA3: plain-language and style review candidates by a pinned rule table (`vocab/style_rules.tsv`).
 
 Rules are regexes with a stated source or reason (column `basis`: practice (unverified) = drafting practice following the 법제처 plain-statute guidance, title and edition not verified,

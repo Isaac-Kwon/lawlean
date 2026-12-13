@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """PA8: the same procedure with different periods.
 
 Input: `legal/periods.jsonl` of a legal-checks run (stage 03d, reused as is) and the graph run's units. Each period of the

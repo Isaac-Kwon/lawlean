@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """PA5: penalty proportionality on the X1.1 sanction records (PROVISIONAL, not for export).
 
 Every figure that depends on the conversion table (vocab/penalty_conversion.tsv, marked "owner must confirm before publication") is

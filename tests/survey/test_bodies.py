@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """PA9: body creation patterns and name rules."""
 from __future__ import annotations
 

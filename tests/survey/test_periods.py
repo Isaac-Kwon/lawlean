@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """PA8: procedure assignment of periods, in statute phrasing."""
 from __future__ import annotations
 

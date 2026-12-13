@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Stage 03d (statute-specific structures: periods, deeming, 준용, 경과규정, 헌법재판소 annotations) on an adopted graph run.
 
 The executor cannot take the graph run `g74a` as an input (its manifest was written outside the executor), so this

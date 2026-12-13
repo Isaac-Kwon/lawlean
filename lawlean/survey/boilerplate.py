@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """PA6: boilerplate clusters (word shingles + seeded MinHash) and their deviants; 양벌규정 without the due-care proviso.
 
 Units: leaf units (no child units) whose normalized text has at least MIN_CHARS characters. Normalization: citation wording and

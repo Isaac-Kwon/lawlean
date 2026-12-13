@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """PA5: conversion table, amounts, severity, violation type."""
 from __future__ import annotations
 
