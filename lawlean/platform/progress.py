@@ -41,7 +41,9 @@ PEEK = "peek.json"
 PEEK_EVERY = 10.0    # seconds between peeks of one process
 PEEK_ROWS = 20       # rows kept
 PEEK_CELL = 120      # characters kept per cell
-PEEK_BYTES = 16384   # size cap of the whole payload
+PEEK_COLS = 20       # columns and count entries kept
+PEEK_NAME = 40       # characters kept per column name and count name
+PEEK_BYTES = 16384   # size cap of the whole payload, in UTF-8 bytes (Korean text takes 3 per character)
 _peeked = 0.0
 _home: str | None = None
 
@@ -122,7 +124,8 @@ def peek(columns: list | tuple = (), rows: list | tuple = (), counts: dict | Non
          note: str = "", force: bool = False) -> bool:
     """Send a live excerpt of the current step: `columns` (names), `rows` (lists of cells, the most recent last) and
     `counts` ({name: number}). Returns True when it was written; a call within PEEK_EVERY of the last one does nothing
-    unless `force`. Cells are cut to PEEK_CELL characters, rows to the last PEEK_ROWS."""
+    unless `force`. Cells are cut to PEEK_CELL characters, rows to the last PEEK_ROWS, columns and counts to PEEK_COLS entries; the
+    payload is at most PEEK_BYTES bytes of UTF-8 (the oldest rows go first)."""
     global _peeked
     if _dir() is None:
         return False
@@ -133,10 +136,11 @@ def peek(columns: list | tuple = (), rows: list | tuple = (), counts: dict | Non
         _peeked = now
     cut = lambda c: c if isinstance(c, (int, float, bool)) or c is None else str(c)[:PEEK_CELL]   # noqa: E731
     doc = {"title": title[:PEEK_CELL], "note": note[:PEEK_CELL * 2], "t": now, "step": _main.get("phase", ""),
-           "columns": [str(c)[:PEEK_CELL] for c in columns],
-           "rows": [[cut(c) for c in r] for r in list(rows)[-PEEK_ROWS:]],
-           "counts": {str(k)[:PEEK_CELL]: v for k, v in (counts or {}).items() if isinstance(v, (int, float))}}
-    while len(json.dumps(doc, ensure_ascii=False)) > PEEK_BYTES and doc["rows"]:
+           "columns": [str(c)[:PEEK_NAME] for c in list(columns)[:PEEK_COLS]],
+           "rows": [[cut(c) for c in list(r)[:PEEK_COLS]] for r in list(rows)[-PEEK_ROWS:]],
+           "counts": dict(list({str(k)[:PEEK_NAME]: v for k, v in (counts or {}).items()
+                                if isinstance(v, (int, float)) and not isinstance(v, bool)}.items())[:PEEK_COLS])}
+    while len(json.dumps(doc, ensure_ascii=False).encode("utf-8")) > PEEK_BYTES and doc["rows"]:
         doc["rows"] = doc["rows"][1:]
     _write(PEEK, doc)
     return True

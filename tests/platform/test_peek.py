@@ -37,7 +37,7 @@ def test_peek_is_capped_and_numbers_stay_numbers(clock):
     assert len(p["rows"]) == progress.PEEK_ROWS and p["rows"][-1][0] == 99          # the most recent rows
     assert len(p["rows"][0][1]) == progress.PEEK_CELL and isinstance(p["rows"][0][0], int)
     assert p["counts"] == {"done": 5} and len(p["title"]) == progress.PEEK_CELL and p["step"] == "step" and p["t"] == 1000.0
-    assert len(json_size(p)) <= progress.PEEK_BYTES
+    assert len(json_size(p).encode("utf-8")) <= progress.PEEK_BYTES
 
 
 def json_size(doc):
@@ -76,3 +76,19 @@ def test_track_sends_the_recent_items(clock, monkeypatch):
     assert p["title"] == "articles" and p["columns"] == ["#", "item"] and p["counts"]["total"] == 30
     assert p["rows"][-1][0] == p["counts"]["done"] and len(p["rows"]) <= progress.PEEK_ROWS
     assert sum(1 for a, b in zip(seen, seen[1:]) if a != b) >= 5       # many peeks over the run, not one per item
+
+
+def test_the_byte_cap_counts_utf8_and_trims_the_oldest_rows(clock):
+    now, channel = clock
+    progress.phase("단계")
+    korean = "가" * progress.PEEK_CELL                      # 120 characters, 360 bytes
+    rows = [[f"{i:02d}" + korean] * progress.PEEK_COLS for i in range(progress.PEEK_ROWS)]     # far over 16 KiB
+    assert len(json_size(rows).encode("utf-8")) > 3 * progress.PEEK_BYTES
+    progress.peek([korean] * 50, rows, {f"{i:02d}" + korean: i for i in range(50)}, title=korean * 3, note=korean * 5)
+    p = progress.read(channel)["peek"]
+    assert len(json_size(p).encode("utf-8")) <= progress.PEEK_BYTES
+    assert 0 < len(p["rows"]) < progress.PEEK_ROWS                       # the trim ran, and the newest rows were kept
+    assert p["rows"][-1][0].startswith(f"{progress.PEEK_ROWS - 1:02d}")
+    assert len(p["columns"]) == progress.PEEK_COLS and all(len(c) <= progress.PEEK_NAME for c in p["columns"])
+    assert len(p["counts"]) == progress.PEEK_COLS and all(len(r) == progress.PEEK_COLS for r in p["rows"])
+    assert (channel / "peek.json").stat().st_size <= progress.PEEK_BYTES   # the file on disk obeys it too
