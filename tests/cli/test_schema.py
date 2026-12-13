@@ -73,13 +73,21 @@ def test_unique_ids_and_known_targets():
         assert c.group in schema.GROUPS
 
 
+def absent_ml(spec) -> bool:
+    """True for the one error that is allowed: the optional lawlean_ml package is not importable here."""
+    err = spec.get("error", "") if isinstance(spec, dict) else ""
+    return "lawlean_ml" in err and ("ModuleNotFoundError" in err or "ImportError" in err or "No module" in err)
+
+
 def test_tool_specs_snapshot_is_current():
     """The snapshot of the scripts' own argparse definitions must equal a fresh read (regenerate with
     ``python -m lawlean.platform.tools --regen``)."""
     fresh, saved = tools.regenerate(), tools.load_specs()
-    # An optional package that is not importable here (the ml tree, absent on CI) reads as an error entry:
-    # compare only the targets this checkout can introspect, and never depend on a sibling checkout.
-    ok = {k for k, v in fresh.items() if not (isinstance(v, dict) and "error" in v)}
+    # The ml package (absent on CI) reads as an error entry and is skipped; every other error fails.
+    # Never depend on a sibling checkout.
+    ok = {k for k, v in fresh.items() if not absent_ml(v)}
+    # any other error is a failure, so it must differ from the snapshot, which holds no errors
+    assert not [k for k, v in fresh.items() if isinstance(v, dict) and "error" in v and k not in ok]
     assert ok, "no target could be introspected"
     assert {k: fresh[k] for k in ok} == {k: saved[k] for k in ok}
     assert set(fresh) == set(saved)
@@ -167,3 +175,21 @@ def test_korean_schema_json_is_deterministic():
     first = json.dumps(schema.document(), ensure_ascii=False, sort_keys=True)
     schema._built = None
     assert json.dumps(schema.document(), ensure_ascii=False, sort_keys=True) == first
+
+
+def test_korean_fields_hold_no_run_of_english_words():
+    import re
+    run = re.compile(r"\b[A-Za-z]{2,}(?: [A-Za-z]{2,}){3,}\b")
+    strip = re.compile(r"`[^`]*`|--[\w-]+|\S+\.\w+|\S*/\S*|<[^>]*>")
+    doc = schema.document()
+    texts = [g["summary_ko"] for g in doc["groups"]]
+    for c in doc["commands"]:
+        texts += [c["summary_ko"], c["description_ko"]] + [o["help_ko"] for o in c["options"]]
+    bad = [t for t in texts if run.search(strip.sub("", t))]
+    assert not bad, bad[:5]
+
+
+def test_mixed_english_and_korean_script_help_is_not_taken_as_korean():
+    assert schema.english("no live dashboard, plain progress lines (실시간 화면 끄기)") == ("", "")
+    assert schema.english("거대 SCC 에서 허브를 하나씩 빼 볼 횟수") == ("", "거대 SCC 에서 허브를 하나씩 빼 볼 횟수")
+    assert schema.english("Plain English") == ("Plain English", "")

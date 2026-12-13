@@ -22,8 +22,8 @@ if [ -z "$py" ]; then
 fi
 
 cd "$root"
+echo "== lake build"; (cd lean && lake build)     # first: the Lean differential tests need the built library
 echo "== pytest";     "$py" -m pytest tests -q
-echo "== lake build"; (cd lean && lake build)
 if [ -f scripts/dev/validate_lean.py ]; then
   echo "== Lean validation"; "$py" scripts/dev/validate_lean.py
 fi

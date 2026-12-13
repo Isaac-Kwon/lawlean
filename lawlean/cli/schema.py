@@ -38,6 +38,7 @@ from lawlean.platform import partial, stages, tools
 
 SCHEMA = "lawlean.cli-schema/v1"
 HANGUL = re.compile("[ㄱ-ㆎ가-힣]")
+ENGLISH_RUN = re.compile(r"(?:\b[A-Za-z]{2,}\b[^A-Za-z]*){4}")     # four or more English words in one text
 
 GROUPS = {
     "collection": "Collect and enumerate inputs: corpora, law.go.kr Open API answers, court decisions.",
@@ -174,6 +175,8 @@ def flag_of(name: str) -> str:
 def english(text: str) -> tuple[str, str]:
     """(English, Korean) of a help text found in a script: Korean text is kept apart."""
     if text and HANGUL.search(text):
+        if ENGLISH_RUN.search(text):
+            return "", ""           # English with a Korean gloss: neither; helptext supplies both
         return "", text
     return text, ""
 

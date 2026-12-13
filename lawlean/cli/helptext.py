@@ -192,7 +192,7 @@ BY_NAME: dict[str, str] = {
     "vis_js": "Path of a local vis-network script to embed instead of the default.",
     "rank_top": "Number of top-ranked laws to label.",
     "with_subordinate": "Include subordinate regulations (decrees and rules).",
-    "peel": "Remove laws with at most this many links, repeatedly, before drawing.",
+    "peel": "How many times to remove the strongest hub from the giant strongly connected component, to see what holds the cycle together.",
     "max_cycle_len": "Longest cycle to search for.",
     "cycle_cap": "Largest number of cycles to list.",
     "top_": "",
@@ -207,6 +207,10 @@ BY_COMMAND: dict[str, dict[str, str]] = {
                                   "check": "Compare the table with what the rules make; exit 1 if it differs."},
     "graph.compare-graphs": {"out": "Directory with the pinned graph, for lookups.", "to": "Directory the comparison is written to."},
     "llm.batch-list": {"json": "Print the batches as JSON."},
+    "llm.bench-llm": {"n": "Requests per setting; raised to 4 times the largest worker count so the tail does not dominate.",
+                      "no_repeat": "Skip re-running the first setting; that repeat measures the noise between runs.",
+                      "gold_only": "Send exactly the gold-labelled articles (every law of the gold file; --law and --n are ignored) so gold scores compare across runs.",
+                      "gold": "Gold answers corrected by hand (jsonl; only lines with labeled=true are scored). Default gold/<task>.jsonl."},
     "analysis.law-dates": {"cmd": "build: make the date table; at: laws in force on a date; verify: check the table.",
                            "run": "Run of the date table to read.", "list": "Which kind of law to list: in force, pending, unavailable, repealed or unknown."},
 }
@@ -735,7 +739,7 @@ KO: dict[str, str] = {
     "Seconds before a single step is given up.":
         "한 단계를 포기하기까지의 시간(초).",
     "seconds per Lean call":
-        "Lean 호출당 시간(초)",
+        "Lean 호출 하나당 제한 시간(초)",
     "Directory the result is written to.":
         "결과를 쓸 디렉터리.",
     "JSON file to write (the viewer's src/precedents/data.json)":
@@ -804,6 +808,20 @@ KO: dict[str, str] = {
         "포함할 조문: cited(다른 조항이 인용하는 조문만) 또는 all.",
     "elaborate PIPA and --sample-laws other groups":
         "개인정보 보호법(PIPA)과 --sample-laws로 뽑은 다른 그룹을 컴파일합니다",
+    "Requests per setting; raised to 4 times the largest worker count so the tail does not dominate.":
+        "설정마다 보내는 요청 수. 마지막 구간이 결과를 좌우하지 않도록 가장 큰 작업자 수의 4배까지 늘어납니다.",
+    "Skip re-running the first setting; that repeat measures the noise between runs.":
+        "첫 설정을 다시 실행하지 않습니다. 이 반복은 실행마다 생기는 잡음을 재는 용도입니다.",
+    "Send exactly the gold-labelled articles (every law of the gold file; --law and --n are ignored) so gold scores compare across runs.":
+        "정답이 붙은 조문만 보냅니다 (정답 파일의 모든 법령. --law와 --n은 무시). 실행 사이의 정답 점수를 견줄 수 있게 합니다.",
+    "Gold answers corrected by hand (jsonl; only lines with labeled=true are scored). Default gold/<task>.jsonl.":
+        "사람이 고친 정답 jsonl (labeled=true인 줄만 채점). 기본은 gold/<task>.jsonl.",
+    "How many times to remove the strongest hub from the giant strongly connected component, to see what holds the cycle together.":
+        "가장 큰 강연결 성분에서 허브를 하나씩 빼 보는 횟수. 무엇이 순환을 묶고 있는지 알아보는 용도입니다.",
+    "Print only warnings and errors.":
+        "경고와 오류만 출력합니다.",
+    "Print more detail.":
+        "더 자세히 출력합니다.",
 }
 
 
@@ -838,7 +856,7 @@ SUMMARY_KO: dict[str, str] = {
     "graph.lawmap-domain-table": "법령 지도의 부처-분야 대응표 만들기 또는 점검",
     "graph.precedent-graph": "판례에서 법령으로 가는 그래프 (전체 이력 필요)",
     "graph.visualize-dashboard": "그래프 통계의 HTML 대시보드",
-    "graph.visualize-ego": "단위 하나의 이웃을 보여 주는 HTML 보기",
+    "graph.visualize-ego": "단위 하나의 주변 관계를 보여 주는 HTML 보기",
     "graph.visualize-laws": "법령 간 그래프의 HTML 보기",
     "analysis.adr-measure": "설계 결정 기록(ADR)에 인용한 측정값 (Q3.2)",
     "analysis.analyses": "그래프에 대한 규칙 기반 분석",
@@ -877,7 +895,7 @@ SUMMARY_KO: dict[str, str] = {
     "llm.batch-stats": "배치 실행의 토큰과 비용 통계",
     "llm.bench-diag": "벤치마크 원본 파일 하나의 슬롯별 축 점수가 낮은 이유 설명",
     "llm.bench-llm": "동시 요청 수와 사고 모드별 모델 서버의 처리량과 정확도",
-    "llm.decider": "판단용 모델에 던지는 간단한 선택 질문",
+    "llm.decider": "판단용 모델에게 묻는 간단한 선택 질문",
     "llm.ladder": "사다리 실행기: 작은 로컬 표본, 이어서 Haiku 동기, 이어서 배치",
     "llm.sym-axes": "직접 목적어와 규율 대상 채워 넣기",
     "llm.sym-compare": "sym 실행 비교",
