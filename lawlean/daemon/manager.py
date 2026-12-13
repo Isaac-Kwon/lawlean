@@ -374,7 +374,7 @@ class Manager:
     def _env(self) -> dict:
         root = str(config.repo_root())
         path = os.environ.get("PYTHONPATH")
-        return {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8",
+        return {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1",   # live stage logs
                 "LAWLEAN_WORKSPACE": str(self.cfg.workspace), "LAWLEAN_OUT": str(self.cfg.out),
                 "LAWLEAN_DATA": str(self.cfg.data), "LAWLEAN_REPO": root,
                 "PYTHONPATH": root + (os.pathsep + path if path else "")}
