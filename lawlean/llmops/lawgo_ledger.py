@@ -130,34 +130,44 @@ class Ledger:
         """A cache older than the ledger: every cached file is an answer (a tiny one that says "no match" is
         no_match), every failure the manifest listed is failed. Attempts and dates are unknown (0 and "")."""
         n = 0
-        base = self.root / folder
-        for here, _, names in os.walk(base):
-            for name in names:
-                if not name.endswith(EXTS):
-                    continue
-                stem = name.rsplit(".", 1)[0]
-                if stem in self.rows:
-                    continue
-                status = ANSWERED
-                if name.endswith(".json"):
-                    p = Path(here) / name
-                    try:
-                        if p.stat().st_size < SMALL:
-                            doc = json.loads(p.read_text(encoding="utf-8"))
-                            if isinstance(doc, dict) and lawgo.no_match(doc):
-                                status = NO_MATCH
-                    except (OSError, ValueError):
-                        pass
-                self.rows[stem] = _row(stem, status)
-                n += 1
+        stack = [self.root / folder]
+        while stack:
+            try:
+                it = os.scandir(stack.pop())
+            except OSError:
+                continue
+            with it:
+                for e in it:
+                    if e.is_dir(follow_symlinks=False):
+                        stack.append(Path(e.path))
+                        continue
+                    if not e.name.endswith(EXTS):
+                        continue
+                    stem = e.name.rsplit(".", 1)[0]
+                    if stem in self.rows:
+                        continue
+                    status = ANSWERED
+                    if e.name.endswith(".json"):
+                        try:
+                            if e.stat().st_size < SMALL:           # the size comes with the directory listing
+                                doc = json.loads(Path(e.path).read_text(encoding="utf-8"))
+                                if isinstance(doc, dict) and lawgo.no_match(doc):
+                                    status = NO_MATCH
+                        except (OSError, ValueError):
+                            pass
+                    self.rows[stem] = _row(stem, status)
+                    n += 1
         try:
             man = json.loads((self.root / "_manifests" / f"{self.target}.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
             man = {}
         for f in man.get("failures", []) if isinstance(man, dict) else []:
             item = str(f.get("item", "")) if isinstance(f, dict) else ""
+            cause = str(f.get("cause", "")) if isinstance(f, dict) else ""
             if item and item not in self.rows:
-                self.rows[item] = _row(item, FAILED, str(f.get("cause", "")), 0, 1)
+                # an older collector reported "no match" as a failure and did not keep the answer: it is no_match
+                self.rows[item] = (_row(item, NO_MATCH, "", 0, 0) if cause == "no-match"
+                                   else _row(item, FAILED, cause, 0, 1))
                 n += 1
         if n:
             self.dirty = True

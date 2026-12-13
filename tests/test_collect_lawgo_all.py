@@ -294,3 +294,207 @@ def test_no_match_is_cached_and_never_trips_a_guard(tmp_path):
     assert s["failed"] == 0 and s["dropped"] == 0 and c.failed == 0 and c.row == 0
     assert any("first 100 answers are all 'no match'" in line for line in c.logs)        # a warning only
     assert len(store.stems("elaw")) == 300 and not col.dropped(s)
+
+
+# ── LG1: the failure ledger, retry options, a drop clears the queue once, frames keep their rate ─────
+
+from lawlean.llmops import lawgo_ledger as ledger_mod  # noqa: E402
+
+NONE = json.dumps({"Law": "일치하는 법령이 없습니다."}, ensure_ascii=False).encode()
+OK = json.dumps({"Law": {"JoSection": {"Jo": []}}}).encode()
+
+
+def elaw_cache(tmp_path, n):
+    store = col.Store(tmp_path / "cache", tmp_path)
+    rows = [{"법령일련번호": str(i), "법령명영문": f"A{i}"} for i in range(n)]
+    put(store, "elawList", {"LawSearch": {"law": rows}})
+    return col.Store(tmp_path / "cache", tmp_path)
+
+
+def elaw_run(tmp_path, n, get, console=None, **kw):
+    everything = specs()
+    store = elaw_cache(tmp_path, n)
+    kw = {"workers": 4, "gap": 0, "retries": 0, **kw}
+    c = col.Collector(store, col.select("elaw", everything), {s.name: s for s in everything}, KEY, get, **kw)
+    c.run(["x"], console)
+    return c, store
+
+
+def rows_of(store):
+    return ledger_mod.ledger(store.root, "elaw")
+
+
+def test_ledger_has_every_status_and_sorted_plain_text(tmp_path):
+    def get(url):
+        i = int(re.search(r"MST=(\d+)", url)[1])
+        return {0: OK, 1: NONE, 2: b"{}"}[i % 3]
+    c, store = elaw_run(tmp_path, 9, get)
+    rows = rows_of(store)
+    assert {r["status"] for r in rows.values()} == {"answered", "no_match", "failed"}
+    assert rows["0"]["status"] == "answered" and rows["1"]["status"] == "no_match"
+    assert rows["2"] == {"item": "2", "status": "failed", "cause": "empty", "attempts": 1, "failures": 1,
+                         "first": rows["2"]["first"], "last": rows["2"]["first"]}
+    text = (store.root / "_ledger" / "elaw.jsonl").read_text(encoding="utf-8")
+    items = [json.loads(x)["item"] for x in text.splitlines()]
+    assert items == sorted(items) and KEY not in text and "http" not in text and "\\" not in text
+    state = lambda item: ledger_mod.item_state(store.root, "elaw", item)        # noqa: E731
+    assert [state("0"), state("1"), state("2"), state("999")] == ["answered", "no_match", "failed", "not_requested"]
+
+
+def test_permanent_failures_are_known_and_retry_options_bring_them_back(tmp_path):
+    seen = []
+    c, store = elaw_run(tmp_path, 300, lambda url: seen.append(url) or b"{}")           # empty: permanent
+    assert c.asked == 300 and c.stats["elaw"]["failed"] == 300
+    again = []
+    c2, _ = elaw_run(tmp_path, 300, lambda url: again.append(url) or OK)
+    assert again == [] and c2.stats["elaw"]["known"] == 300 and c2.stats["elaw"]["total"] == 0
+    assert any("300 known failures, not retried" in x for x in c2.logs)
+    other = []
+    c3, store = elaw_run(tmp_path, 300, lambda url: other.append(url) or OK, retry_failed=frozenset({"refused"}))
+    assert other == [] and c3.stats["elaw"]["known"] == 300                              # another cause: still known
+    c4, store = elaw_run(tmp_path, 300, lambda url: other.append(url) or OK, retry_failed=frozenset({"empty"}))
+    assert len(other) == 300 and c4.stats["elaw"]["known"] == 0
+    r = rows_of(store)["5"]
+    assert r["status"] == "answered" and r["attempts"] == 2 and r["failures"] == 1 and r["first"]   # history kept
+    assert ledger_mod.item_state(store.root, "elaw", "5") == "answered"
+
+
+def test_retry_all_and_older_than(tmp_path):
+    c, store = elaw_run(tmp_path, 20, lambda url: b"{}")
+    path = store.root / "_ledger" / "elaw.jsonl"
+    old = [dict(json.loads(x), last="2020-01-01") if i < 5 else json.loads(x)
+           for i, x in enumerate(path.read_text(encoding="utf-8").splitlines())]
+    path.write_text("\n".join(json.dumps(x) for x in old) + "\n", encoding="utf-8")
+    got = []
+    elaw_run(tmp_path, 20, lambda url: got.append(url) or OK, retry_older=30)
+    assert len(got) == 5                                                                 # only the old ones
+    got.clear()
+    elaw_run(tmp_path, 20, lambda url: got.append(url) or OK, retry_failed=col.retry_set([]))
+    assert len(got) == 15
+    assert col.retry_set(None) == frozenset() and col.retry_set(["all"]) == {"*"}
+    assert col.retry_set(["no-match", "empty"]) == {"no_match", "empty"}
+
+
+def test_network_failures_are_retried_and_no_match_only_when_asked(tmp_path):
+    def down(url):
+        raise urllib.error.HTTPError(url.replace(KEY, "K"), 404, "Not Found", {}, None)
+    c, store = elaw_run(tmp_path, 50, down)
+    failed = {k for k, r in rows_of(store).items()}
+    assert failed and {r["cause"] for r in rows_of(store).values()} == {"http-4xx"}
+    got = []
+    c2, _ = elaw_run(tmp_path, 50, lambda url: got.append(url) or NONE)                 # a later run asks again
+    assert len(got) == 50 and c2.stats["elaw"]["known"] == 0
+    assert {r["status"] for r in rows_of(store).values()} == {"no_match"}
+    assert all(r["attempts"] == 2 and r["failures"] == 1 for k, r in rows_of(store).items() if k in failed)
+    got.clear()
+    elaw_run(tmp_path, 50, lambda url: got.append(url) or OK)
+    assert got == []                                                                     # no_match is not asked again
+    elaw_run(tmp_path, 50, lambda url: got.append(url) or OK, retry_failed=frozenset({"no_match"}))
+    assert len(got) == 50 and {r["status"] for r in rows_of(store).values()} == {"answered"}
+
+
+def test_cache_without_a_ledger_is_backfilled_with_unknown_gaps(tmp_path):
+    store = elaw_cache(tmp_path, 4)
+    spec_ = spec("elaw")
+    col.write_bytes(store.path(spec_, "0", ".json"), OK)
+    col.write_bytes(store.path(spec_, "1", ".json"), NONE)
+    man = store.root / "_manifests"
+    man.mkdir(parents=True, exist_ok=True)
+    (man / "elaw.json").write_text(json.dumps({"failures": [{"item": "2", "cause": "refused", "message": "m"}]}),
+                                   encoding="utf-8")
+    got = []
+    c, store = elaw_run(tmp_path, 4, lambda url: got.append(url) or OK)
+    rows = rows_of(store)
+    assert rows["0"]["status"] == "answered" and rows["0"]["attempts"] == 0 and rows["0"]["first"] == ""
+    assert rows["1"]["status"] == "no_match"
+    assert len(got) == 0 + 1 and rows["3"]["attempts"] == 1                             # "2" is a known failure
+    assert rows["2"]["status"] == "failed" and rows["2"]["cause"] == "refused" and rows["2"]["attempts"] == 0
+
+
+def test_a_drop_clears_the_queue_in_one_pass_and_workers_never_see_it(tmp_path):
+    popped = []
+
+    class Watch(col.collections.deque):
+        def popleft(self):
+            job = super().popleft()
+            popped.append(job.stem)
+            return job
+    everything = specs()
+    store = elaw_cache(tmp_path, 5000)
+    c = col.Collector(store, col.select("elaw", everything), {s.name: s for s in everything}, KEY, lambda u: b"x",
+                      workers=1, gap=0, retries=0)
+    c.queue = Watch()
+    c.build_stage(c.chosen[-1].stage)
+    s = c.stats["elaw"]
+    assert len(c.queue) == 5000 and s["dropped"] == 0
+    n = c.purge("elaw", "dropped")
+    assert n == 5000 and not c.queue and s["dropped"] == 5000 and popped == []
+    c.add([col.body_job(spec("elaw"), ("90000",))])                                     # a late job: counted at once
+    assert not c.queue and c.purge("elaw", "dropped") == 0
+
+
+def test_failures_are_logged_as_summaries_and_in_full_to_the_file(tmp_path):
+    c, store = elaw_run(tmp_path, 500, lambda url: b"{}")
+    lines = [x for x in c.logs if " fail elaw" in x]
+    assert 1 <= len(lines) <= 5 and any("×" in x for x in lines)
+    logs = list((store.root / "_manifests").glob("run-*.log"))
+    assert len(logs) == 1
+    detail = logs[0].read_text(encoding="utf-8").splitlines()
+    assert len(detail) == 500 and detail[0].split("\t")[1:2] == ["elaw"] and KEY not in "\n".join(detail)
+
+
+class FrameConsole:
+    ui = dash.default_ui()
+
+    def __init__(self):
+        self.t = []
+
+    def enter(self):
+        pass
+
+    leave = enter
+
+    def keys(self):
+        return []
+
+    def handle_key(self, k, c):
+        pass
+
+    def size(self):
+        return 120, 40
+
+    def draw(self, lines):
+        self.t.append(__import__("time").monotonic())
+
+
+@pytest.mark.parametrize("answer,dropped_expected", [(b"{}", False), (json.dumps({"result": "x", "msg": "y"}).encode(),
+                                                                       True)])
+def test_twenty_thousand_failures_do_not_freeze_the_screen(tmp_path, answer, dropped_expected):
+    """20,000 items that fail at once (the restart after a bad run): frames keep coming, the target ends in seconds.
+    Before the fix the max gap was about 0.35 s here and the queue was popped item by item by every worker."""
+    import time
+    con = FrameConsole()
+    t0 = time.monotonic()
+    c, store = elaw_run(tmp_path, 20000, lambda url: answer, console=con, workers=32)
+    took = time.monotonic() - t0
+    gaps = [b - a for a, b in zip(con.t, con.t[1:])]
+    assert took < 20 and len(con.t) >= 3
+    assert max(gaps) < 0.3, max(gaps)
+    s = c.stats["elaw"]
+    assert (s["dropped"] > 19000) == dropped_expected and s["failed"] + s["dropped"] == 20000
+    assert len([x for x in c.logs if " fail elaw" in x]) < 50
+
+
+def test_skipped_items_are_not_failures_in_the_ledger(tmp_path):
+    everything = specs()
+    store = col.Store(tmp_path / "cache", tmp_path)
+    c = col.Collector(store, col.select("lsStmd,lsRlt", everything), {s.name: s for s in everything}, KEY,
+                      fake([]), workers=2, gap=0, retries=0)
+    c.skipped.add("lsRlt")                                   # the dashboard's s key
+    c.run(["x"])
+    assert c.stats["lsRlt"]["skipped"] == 150
+    assert ledger_mod.ledger(store.root, "lsRlt") == {}
+    assert ledger_mod.item_state(store.root, "lsRlt", "L000001-1001") == "not_requested"
+    assert len(ledger_mod.ledger(store.root, "lsStmd")) == 150
+    c2, _ = run(tmp_path, "lsRlt", [])                       # next run: they come back, none known as failed
+    assert c2.stats["lsRlt"]["saved"] == 150 and c2.stats["lsRlt"]["known"] == 0

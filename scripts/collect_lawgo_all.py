@@ -18,6 +18,14 @@ s s skip it for this run, t table order, l more log, ? help, q quit safely (agai
 Without a terminal, with --plain or LAWLEAN_TUI=0, progress is printed as lines. --glyphs ascii for a classic console
 whose font draws box characters two columns wide (chosen automatically for CJK code pages).
 
+Item ledger (lawlean/llmops/lawgo_ledger.py): <cache>/_ledger/<target>.jsonl, one row per item (answered, no_match,
+failed with its cause, attempts, first and last date), kept for good. "No match" is an answer: cached, never counted as
+a failure, never asked again unless --retry-failed no_match. Items that failed for a permanent cause (refused,
+not-a-file, empty, not-json) are not asked again by default ("known failures, not retried"): --retry-failed [all|cause
+...] or --retry-older-than DAYS ask again. Network-type failures are always retried on a later run. The screen is drawn
+at a fixed rate from a snapshot, jobs are built on another thread, failures are logged as one line per target and
+cause per second (all detail in _manifests/run-<time>.log).
+
 A timeout, lost connection, HTTP 429/5xx or cut-off JSON is retried. A target that never answered is dropped for this
 run after 10 failures in a row, one that did answer after 200; the others go on. 40 network or key failures in a row,
 or a quota message, stop the run.
@@ -30,6 +38,7 @@ import datetime as dt
 import hashlib
 import json
 import os
+import queue
 import re
 import subprocess
 import sys
@@ -44,7 +53,7 @@ sys.path[:0] = [str(HERE.parent), str(HERE)]
 
 import lawgo_dashboard as dash  # noqa: E402
 from lawgo_catalog import STAGES, Spec, specs  # noqa: E402
-from lawlean.llmops import lawgo  # noqa: E402
+from lawlean.llmops import lawgo, lawgo_ledger as ledgers  # noqa: E402
 from lawlean.platform import config, dashkit, progress  # noqa: E402
 
 PAGE = 100
@@ -61,6 +70,12 @@ QUOTA = re.compile(r"한도|초과|일일.*(횟수|건수)|quota|too many", re.I
 FILE_LINK = re.compile(r"(/(?:LSW/)?)flDownload\.do\?([^\"' <>]*)")
 LINK_NUMBER = re.compile(r"[?&](?:MST|ID)=(\d+)")
 NO_MATCH_WARN = 100                  # a target whose first answers are all "no match" probably asks the wrong thing
+FRAME = 0.1                          # seconds between two frames of the dashboard
+TICK = 0.02                          # the main loop looks at keys and the clock this often
+SNAP_WAIT = 0.03                     # a frame waits this long for the lock, then draws the last snapshot
+CHUNK = 1000                         # jobs queued per lock hold
+FAIL_YIELD = 0.002                   # a worker rests this long after a failed item
+LOG_EVERY = 1.0                      # one summary line per target and cause per second
 BUCKET = 10.0                        # seconds per cell of the speed sparkline
 HTTP_CODE = re.compile(r"HTTP Error (\d{3})")
 
@@ -111,6 +126,11 @@ class Store:
         self._delegation = None
 
     def stems(self, folder: str) -> set[str]:
+        """Cached stems of a folder. Scanned once; a scanned folder is returned without any lock, so a worker
+        never waits for a scan that another thread is doing."""
+        got = self.have.get(folder)
+        if got is not None:
+            return got
         with self.lock:
             if folder not in self.have:
                 found = set()
@@ -450,9 +470,14 @@ def git_commit() -> str:
 
 class Collector:
     def __init__(self, store: Store, chosen: list[Spec], catalog: dict[str, Spec], key: str, get=http_get,
-                 workers: int = 8, gap: float = 0.2, retries: int = 2, limit: int = 0, plain: bool = True):
+                 workers: int = 8, gap: float = 0.2, retries: int = 2, limit: int = 0, plain: bool = True,
+                 retry_failed: frozenset | set = frozenset(), retry_older: int | None = None):
         self.store, self.chosen, self.catalog, self.key, self.get = store, chosen, catalog, key, get
         self.n_workers, self.gap, self.retries, self.limit, self.plain = workers, gap, retries, limit, plain
+        self.retry_failed, self.retry_older = frozenset(retry_failed), retry_older   # "*", causes, "no_match"
+        self.ledgers: dict[str, ledgers.Ledger] = {}
+        self._ledger_lock = threading.Lock()
+        self._manifest_busy = threading.Lock()
         self.lock = threading.RLock()
         self.cond = threading.Condition(self.lock)
         self.queue: collections.deque[Job] = collections.deque()
@@ -465,7 +490,7 @@ class Collector:
         self.row = 0                        # failures in a row
         self.cooldown = 0.0
         self.stats = {s.name: {"total": 0, "cached": 0, "saved": 0, "failed": 0, "row": 0, "dropped": 0, "nomatch": 0,
-                               "skipped": 0, "first": "", "last": "", "failures": collections.deque(maxlen=200),
+                               "skipped": 0, "known": 0, "purged": False, "first": "", "last": "", "failures": collections.deque(maxlen=200),
                                "built": False, "bytes": 0, "last_at": None,
                                "times": collections.deque(maxlen=600), "lat": collections.deque(maxlen=200)}
                       for s in chosen}
@@ -493,13 +518,27 @@ class Collector:
         self.preparing = ""
         self.redraw = None
         self.asked_for: dict = {}                    # the daemon client's controls last applied
+        self.on_frame = None                         # called with time.monotonic() after each drawn frame
+        self.prep: threading.Thread | None = None    # builds the jobs of a stage; the main thread only draws
+        self.fbatch: dict[tuple, list] = {}          # (target, cause) -> [count, first time, item, message]
+        self.detail: queue.SimpleQueue = queue.SimpleQueue()   # every failure in full, for the log file
+        self.detail_thread: threading.Thread | None = None
+        self._grabbed = None                         # last snapshot of the shared state (see snapshot())
 
     def log(self, msg: str) -> None:
         line = f"{time.strftime('%H:%M:%S')} {lawgo.scrub(msg, self.key)}"
-        with self.lock:
-            self.logs.append(line)
+        self.logs.append(line)                       # a deque: append needs no lock
         if self.plain:
             print(line, flush=True)
+
+    def ledger_of(self, name: str) -> ledgers.Ledger:
+        led = self.ledgers.get(name)
+        if led is None:
+            with self._ledger_lock:
+                led = self.ledgers.get(name)
+                if led is None:
+                    led = self.ledgers[name] = ledgers.Ledger(self.store.root, name)
+        return led
 
     def halt(self, why: str) -> None:
         with self.cond:
@@ -511,39 +550,82 @@ class Collector:
 
     # ── queue
     def add(self, jobs: list[Job], front: bool = False) -> None:
-        with self.cond:
+        """Queue the jobs that are not cached. Known permanent failures are counted and left out (see
+        --retry-failed). The folders are scanned before any lock is taken, and the jobs go in CHUNK at a time, so
+        no worker or frame waits for a long hold."""
+        for folder in {j.spec.folder for j in jobs}:
+            self.store.stems(folder)
+        retry_nm = "no_match" in self.retry_failed
+        retry = {x for x in self.retry_failed if x != "no_match"}
+        for at in range(0, len(jobs), CHUNK):
             new = []
-            for j in jobs:
-                s = self.stats[j.spec.name]
-                key = (j.spec.folder, j.stem)
-                if key in self.queued:
-                    continue
-                self.queued.add(key)
-                s["total"] += 1
-                if j.stem in self.store.stems(j.spec.folder):
-                    s["cached"] += 1
+            with self.cond:
+                for j in jobs[at:at + CHUNK]:
+                    name = j.spec.name
+                    s = self.stats[name]
+                    key = (j.spec.folder, j.stem)
+                    if key in self.queued:
+                        continue
+                    self.queued.add(key)
+                    led = self.ledger_of(name)
+                    cached = j.stem in self.store.stems(j.spec.folder)
+                    if cached and retry_nm and led.status(j.stem) == ledgers.NO_MATCH:
+                        cached = False
+                    if not cached and led.skips(j.stem, retry, self.retry_older):
+                        s["known"] += 1
+                        continue
+                    s["total"] += 1
+                    if cached:
+                        s["cached"] += 1
+                    elif name in self.skipped:
+                        s["skipped"] += 1
+                    elif s["purged"]:
+                        s["dropped"] += 1
+                    else:
+                        new.append(j)
+                if front:
+                    self.queue.extendleft(reversed(new))
                 else:
-                    new.append(j)
-            if front:
-                self.queue.extendleft(reversed(new))
-            else:
-                self.queue.extend(new)
-            self.cond.notify_all()
+                    self.queue.extend(new)
+                self.cond.notify_all()
+
+    def purge(self, name: str, what: str) -> int:
+        """Take every queued job of a target out in one pass under one lock hold, and count them as `what`
+        ("dropped" or "skipped"). The workers never see them."""
+        with self.cond:
+            keep = collections.deque(j for j in self.queue if j.spec.name != name)
+            n = len(self.queue) - len(keep)
+            self.queue = keep
+            self.stats[name][what] += n
+            if what == "dropped":
+                self.stats[name]["purged"] = True       # later jobs of this target are counted, not queued
+        return n
 
     def build_stage(self, stage: int) -> None:
+        """Runs on its own thread: reading answers and scanning folders never delays a frame."""
         self.stage = stage
-        for spec in self.chosen:
-            if spec.stage == stage:
-                self.log(f"stage {stage}: preparing {spec.name}")
-                self.preparing = spec.name
-                if self.redraw:
-                    self.redraw(True)
-                jobs = jobs_of(spec, self.store, self.catalog)
-                if (not jobs and spec.kind in ("body", "term")
-                        and self.store.stems(self.catalog[spec.source].folder)):
-                    self.log(f"WARNING {spec.name}: no ids found in the answers of {spec.source}; check them")
-                self.add(jobs)
-                self.stats[spec.name]["built"] = True
+        todo = [s for s in self.chosen if s.stage == stage]
+        for k, spec in enumerate(todo, 1):
+            if self.stop.is_set():
+                break
+            self.preparing = f"{spec.name} {k}/{len(todo)}"
+            self.log(f"stage {stage}: preparing {spec.name} ({k}/{len(todo)})")
+            led = self.ledger_of(spec.name)
+            if not led.exists and not led.rows and self.store.stems(spec.folder):
+                n = led.backfill(spec.folder)
+                if n:
+                    self.log(f"{spec.name}: ledger built from {n:,} cached answers and failure records "
+                             "(attempts and dates unknown)")
+            jobs = jobs_of(spec, self.store, self.catalog)
+            if (not jobs and spec.kind in ("body", "term")
+                    and self.store.stems(self.catalog[spec.source].folder)):
+                self.log(f"WARNING {spec.name}: no ids found in the answers of {spec.source}; check them")
+            self.add(jobs)
+            s = self.stats[spec.name]
+            if s["known"]:
+                self.log(f"{spec.name}: {s['known']:,} known failures, not retried "
+                         "(--retry-failed [cause...] or --retry-older-than DAYS to ask again)")
+            s["built"] = True
         self.preparing = ""
 
     # ── workers
@@ -613,14 +695,12 @@ class Collector:
                 break
             except Fail as e:
                 last = time.monotonic()
-                retry = e.transient and attempt < self.retries
-                self.note(job, e, last - sent, retry, i)
-                if retry:
-                    wait = BACKOFF[min(attempt, len(BACKOFF) - 1)]
+                if e.transient and attempt < self.retries:
+                    self.note(job, e, last - sent, True, i)
                     self.wset(i, "backoff")
-                    self.stop.wait(wait)
+                    self.stop.wait(BACKOFF[min(attempt, len(BACKOFF) - 1)])
                     continue
-                self.failure(job, e)
+                self.failure(job, e, last - sent, attempt + 1, i)
                 return last
         write_bytes(self.store.path(job.spec, job.stem, ext), data)
         nomatch = False
@@ -655,6 +735,8 @@ class Collector:
             cell[2] += len(data)
             hour = int((now - self.t0) // 3600)
             self.hours[hour] = self.hours.get(hour, 0) + 1
+        self.ledger_of(job.spec.name).record(job.stem, ledgers.NO_MATCH if nomatch else ledgers.ANSWERED, "",
+                                             attempt + 1)
         if i is not None and i < len(self.wstate):
             w = self.wstate[i]
             w["ok"] += 1
@@ -664,46 +746,105 @@ class Collector:
         return last
 
     def note(self, job: Job, e: Fail, latency: float, retried: bool, i: int | None = None) -> None:
-        """Counts of a failed attempt per cause, for the dashboard."""
+        """A failed attempt that will be retried: counts per cause, for the dashboard."""
         key = cause_key(e)
+        msg = lawgo.scrub(str(e), self.key)[:300]
         now = time.monotonic()
         with self.lock:
             self.lat.append(latency)
             c = self.causes.setdefault(key, {"n": 0, "r": 0})
-            c["r" if retried else "n"] += 1
-            c.update(at=now, target=job.spec.name, item=job.stem, msg=lawgo.scrub(str(e), self.key)[:300])
-            if retried:
-                self.retried += 1
-            else:
-                self.buckets.setdefault(int((now - self.t0) // BUCKET), [0, 0, 0])[1] += 1
+            c["r"] += 1
+            c.update(at=now, target=job.spec.name, item=job.stem, msg=msg)
+            self.retried += 1
         if i is not None and i < len(self.wstate):
             w = self.wstate[i]
-            if not retried:
-                w["fail"] += 1
-            w["last"], w["last_ok"], w["last_at"] = f"{key}{' (retry)' if retried else ''}", False, now
+            w["last"], w["last_ok"], w["last_at"] = f"{key} (retry)", False, now
 
-    def failure(self, job: Job, e: Fail) -> None:
-        stats = self.stats[job.spec.name]
-        with self.cond:
+    def failure(self, job: Job, e: Fail, latency: float = 0.0, tries: int = 1, i: int | None = None) -> None:
+        """The final failure of an item. One short lock hold: counters, the cause table, and a tally that is
+        written out as one summary line per target and cause per second (flush_failures). The full detail goes to
+        the log file."""
+        name, key = job.spec.name, cause_key(e)
+        msg = lawgo.scrub(str(e), self.key)[:300]                  # outside the lock
+        stats, now = self.stats[name], time.monotonic()
+        with self.lock:
+            self.lat.append(latency)
+            c = self.causes.setdefault(key, {"n": 0, "r": 0})
+            c["n"] += 1
+            c.update(at=now, target=name, item=job.stem, msg=msg)
+            self.buckets.setdefault(int((now - self.t0) // BUCKET), [0, 0, 0])[1] += 1
             stats["failed"] += 1
             stats["last"] = now_iso()
             stats["first"] = stats["first"] or stats["last"]
-            stats["failures"].append({"item": job.stem, "cause": e.cause, "message": str(e)[:200]})
+            stats["failures"].append({"item": job.stem, "cause": e.cause, "message": msg[:200]})
             self.failed += 1
             if e.cause != "empty":
                 stats["row"] += 1
             # only what says something about the network or the key counts toward stopping everything
             if e.cause in ("network", "bad-json", "bad-body", "not-json") or KEY_REFUSED.search(str(e)):
                 self.row += 1
-        self.log(f"fail {job.spec.name} {job.stem} {e.cause}: {e}")
-        if e.cause == "quota":
+            row, new_drop = self.row, False
+            if dropped(stats) and e.cause != "empty" and not stats["purged"]:
+                stats["purged"] = new_drop = True
+            b = self.fbatch.get((name, key))
+            if b is None:
+                self.fbatch[(name, key)] = [1, now, job.stem, msg]
+            else:
+                b[0] += 1
+        self.detail.put(f"{now_iso()}\t{name}\t{job.stem}\t{key}\t{msg}")
+        self.ledger_of(name).record(job.stem, ledgers.FAILED, key, tries)
+        if i is not None and i < len(self.wstate):
+            w = self.wstate[i]
+            w["fail"] += 1
+            w["last"], w["last_ok"], w["last_at"] = key, False, now
+        time.sleep(FAIL_YIELD)                                     # a failure that costs no network time must not
+        if e.cause == "quota":                                     # starve the drawing thread of the GIL
             self.halt("the API reports a request limit; run again later")
-        elif self.row >= GLOBAL_GUARD:
+        elif row >= GLOBAL_GUARD:
             self.halt(f"{GLOBAL_GUARD} failures in a row: check the key, the registered IP and the quota")
-        elif dropped(stats) and e.cause != "empty":
-            self.log(f"{job.spec.name}: {stats['row']} failures in a row, dropped for this run")
-        elif e.transient and self.row >= 3:
-            self.cooldown = time.monotonic() + min(60.0, 5.0 * self.row)
+        elif new_drop:
+            n = self.purge(name, "dropped")
+            self.log(f"{name}: {stats['row']} failures in a row, dropped for this run ({n:,} queued items removed)")
+        elif e.transient and row >= 3:
+            self.cooldown = time.monotonic() + min(60.0, 5.0 * row)
+
+    def flush_failures(self, force: bool = False) -> None:
+        """One summary line per target and cause, at most one per LOG_EVERY seconds each."""
+        now = time.monotonic()
+        with self.lock:
+            due = [k for k, b in self.fbatch.items() if force or now - b[1] >= LOG_EVERY]
+            out = [(k, self.fbatch.pop(k)) for k in due]
+        for (name, key), (n, t0, item, msg) in out:
+            span = max(1, round(now - t0))
+            self.log(f"fail {name} {key} ×{n:,} in {span} s (e.g. {item}: {msg[:90]})" if n > 1
+                     else f"fail {name} {item} {key}: {msg[:140]}")
+
+    def start_detail_log(self, run_name: str) -> None:
+        path = self.store.root / "_manifests" / f"run-{run_name}.log"
+
+        def writer() -> None:
+            try:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                with open(path, "a", encoding="utf-8", newline="\n") as fh:
+                    while True:
+                        try:
+                            line = self.detail.get(timeout=0.5)
+                        except queue.Empty:
+                            fh.flush()
+                            continue
+                        if line is None:
+                            break
+                        fh.write(line + "\n")
+            except OSError:
+                pass
+
+        self.detail_thread = threading.Thread(target=writer, daemon=True, name="detail-log")
+        self.detail_thread.start()
+
+    def stop_detail_log(self) -> None:
+        if self.detail_thread:
+            self.detail.put(None)
+            self.detail_thread.join(5)
 
     def toggle_skip(self, name: str) -> str:
         """Skip a target for this run (its queued items are passed over and come back next run), or undo that."""
@@ -714,6 +855,8 @@ class Collector:
             else:
                 self.skipped.add(name)
                 msg = f"{name}: skipped for this run"
+        if name in self.skipped:
+            self.purge(name, "skipped")
         self.log(msg)
         return msg
 
@@ -726,6 +869,8 @@ class Collector:
         base = {"source": "https://open.law.go.kr (www.law.go.kr/DRF)",
                 "license": "law.go.kr Open API terms of use", "visibility": "private", "api_key": "removed",
                 "code_commit": commit}
+        for led in list(self.ledgers.values()):
+            led.save()
         with self.lock:
             snap = {n: {**s, "failures": list(s["failures"])} for n, s in self.stats.items()}
         for name, s in snap.items():
@@ -741,13 +886,28 @@ class Collector:
                    "directory": spec.folder, "parameters": spec.params, **base,
                    "first_request": old.get("first_request") or s["first"], "last_request": s["last"],
                    "files_in_directory": len(self.store.stems(spec.folder)),
-                   "last_run": {k: s[k] for k in ("total", "cached", "saved", "failed", "dropped", "skipped")},
+                   "last_run": {k: s[k] for k in ("total", "cached", "saved", "failed", "dropped", "skipped", "known",
+                                                  "nomatch")},
                    "failures": s["failures"]}
             lawgo.write_atomic(p, json.dumps(doc, ensure_ascii=False, indent=1) + "\n")
         run = {"schema": "lawlean.collection-run/v1", **base, "command": argv, "started": run_name,
                "updated": now_iso(), "finished": final, "stopped": self.reason, "requests": self.asked,
                "saved": self.ok, "failed": self.failed, "targets": [s.name for s in self.chosen]}
         lawgo.write_atomic(d / f"run-{run_name}.json", json.dumps(run, ensure_ascii=False, indent=1) + "\n")
+
+    def manifests_soon(self, run_name: str, argv: list[str]) -> None:
+        """Write the manifests and ledgers on a thread of their own (disk and fsync must not delay a frame). One at
+        a time; a request made while one runs is covered by the final write."""
+        if not self._manifest_busy.acquire(blocking=False):
+            return
+
+        def go() -> None:
+            try:
+                self.manifests(run_name, argv)
+            finally:
+                self._manifest_busy.release()
+
+        threading.Thread(target=go, daemon=True, name="manifests").start()
 
     # ── main loop
     def spawn(self) -> None:
@@ -760,51 +920,72 @@ class Collector:
             t.start()
 
     def run(self, argv: list[str], console=None) -> None:
+        """The main thread only draws and does housekeeping, at a fixed rate; it never waits for the workers, and
+        the jobs of a stage are built on another thread (the dashboard shows "preparing <target> n/m")."""
         run_name = self.run_name = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
         stages = sorted({s.stage for s in self.chosen})
         ticker = dashkit.Ticker(15)
-        last_draw = [0.0]
+        last_draw, slow_at = [0.0], [0.0]
 
         def show(force: bool = False) -> None:
             pressed = console.keys()
             for k in pressed:
                 console.handle_key(k, self)
-            if force or pressed or time.monotonic() - last_draw[0] >= 0.25:
+            if force or pressed or time.monotonic() - last_draw[0] >= FRAME:
                 last_draw[0] = time.monotonic()
                 self.disk.poke((self.bytes_run, self.ok))
                 console.draw(screen(self, *console.size(), console.ui))
+                if self.on_frame:
+                    self.on_frame(time.monotonic())
+
+        def prepare(stage: int) -> None:
+            try:
+                self.build_stage(stage)
+            except Exception as e:  # noqa: BLE001
+                self.halt(f"preparing stage {stage} failed: {type(e).__name__}: {e}")
 
         if console:
             self.disk = dashkit.DiskScan(self.store.root)
             self.redraw = show
             console.enter()
+        self.start_detail_log(run_name)
+        # many busy worker threads would hand the GIL to the drawing thread only every few ms each: a short
+        # switch interval keeps the frame gap small (restored when the run ends)
+        switch = sys.getswitchinterval()
+        sys.setswitchinterval(0.001)
         progress.phase("collecting", unit="request")
         try:
             for stage in stages:
                 if self.stop.is_set():
                     break
-                self.build_stage(stage)
+                self.stage = stage
+                self.prep = threading.Thread(target=prepare, args=(stage,), daemon=True, name="prepare")
+                self.prep.start()
                 while not self.stop.is_set():
                     try:
-                        self.apply_controls()
-                        self.report()
                         self.spawn()
+                        preparing = self.prep.is_alive()
                         with self.lock:
-                            if not self.queue and not self.in_flight:
+                            if not preparing and not self.queue and not self.in_flight:
                                 break
                         if console:
                             show()
                         elif ticker.due():
                             print(status_line(self), flush=True)
-                        if time.monotonic() - self.manifest_at > 60:
-                            self.manifest_at = time.monotonic()
-                            self.manifests(run_name, argv)
-                        with self.cond:
-                            self.cond.wait(0.25)
+                        now = time.monotonic()
+                        if now - slow_at[0] >= 0.25:
+                            slow_at[0] = now
+                            self.apply_controls()
+                            self.report()
+                            self.flush_failures()
+                        if now - self.manifest_at > 60:
+                            self.manifest_at = now
+                            self.manifests_soon(run_name, argv)
+                        self.stop.wait(TICK)
                     except KeyboardInterrupt:
                         self.interrupt()
                 if not self.stop.is_set():
-                    self.manifests(run_name, argv)
+                    self.manifests_soon(run_name, argv)
                     self.manifest_at = time.monotonic()
             if not self.stop.is_set():
                 self.reason = "finished"
@@ -812,10 +993,12 @@ class Collector:
             self.halt("interrupted")
         finally:
             self.stop.set()
+            with self.cond:
+                self.cond.notify_all()                       # idle workers wake now, not after their 0.2 s wait
             try:
-                for t in self.workers:
+                for t in self.workers + ([self.prep] if self.prep else []):
                     while t.is_alive() and not self.force:
-                        t.join(0.3)
+                        t.join(TICK)
                         if console:
                             show()
                 if console:
@@ -824,7 +1007,11 @@ class Collector:
                 pass
             if console:
                 console.leave()
-            self.manifests(run_name, argv, final=True)
+            sys.setswitchinterval(switch)
+            self.flush_failures(True)
+            self.stop_detail_log()
+            with self._manifest_busy:
+                self.manifests(run_name, argv, final=True)
             self.report()
 
     # ── under the daemon (stage lawgo_collect_all); both do nothing when run by hand
@@ -910,20 +1097,25 @@ def status_line(c: Collector) -> str:
 def snapshot(c: Collector) -> dict:
     """Everything the dashboard shows, as plain data (lawgo_dashboard.render)."""
     mono, now = time.monotonic(), time.time()
-    with c.lock:
-        stats = {n: {**{k: v for k, v in s.items() if k not in ("times", "lat", "failures")},
-                     "times": list(s["times"]), "lat": list(s["lat"])} for n, s in c.stats.items()}
-        workers = [dict(w) for w in c.wstate]
-        lat = sorted(c.lat)
-        causes = {k: dict(v) for k, v in c.causes.items()}
-        cur = int((mono - c.t0) // BUCKET)
-        for k in [k for k in c.buckets if k < cur - 720]:
-            del c.buckets[k]
-        cells = [tuple(c.buckets.get(i, (0, 0, 0))) for i in range(max(0, cur - 239), cur + 1)]
-        hours = [c.hours.get(i, 0) for i in range(int((mono - c.t0) // 3600) + 1)]
-        times = list(c.times)
-        logs = list(c.logs)
-        queue, in_flight = len(c.queue), c.in_flight
+    # Copy the shared state in one short lock hold. If the workers hold the lock longer than SNAP_WAIT, draw the
+    # last copy: a frame never waits for them.
+    got = c.lock.acquire(timeout=SNAP_WAIT) if c._grabbed else c.lock.acquire()
+    if got:
+        try:
+            cur = int((mono - c.t0) // BUCKET)
+            for k in [k for k in c.buckets if k < cur - 720]:
+                del c.buckets[k]
+            c._grabbed = ({n: {**{k: v for k, v in s.items() if k not in ("times", "lat", "failures")},
+                                "times": list(s["times"]), "lat": list(s["lat"])} for n, s in c.stats.items()},
+                          [dict(w) for w in c.wstate], list(c.lat), {k: dict(v) for k, v in c.causes.items()},
+                          dict(c.buckets), dict(c.hours), list(c.times), list(c.logs), len(c.queue), c.in_flight)
+        finally:
+            c.lock.release()
+    stats, workers, lat, causes, buckets, hours_d, times, logs, queue, in_flight = c._grabbed
+    lat = sorted(lat)
+    cur = int((mono - c.t0) // BUCKET)
+    cells = [tuple(buckets.get(i, (0, 0, 0))) for i in range(max(0, cur - 239), cur + 1)]
+    hours = [hours_d.get(i, 0) for i in range(int((mono - c.t0) // 3600) + 1)]
     up = mono - c.t0
     paused = c.paused_total + (mono - c.paused_at if c.paused and c.paused_at is not None else 0.0)
     active = max(1.0, up - paused)
@@ -1068,7 +1260,8 @@ def dry_run(store: Store, chosen: list[Spec], catalog: dict[str, Spec], workers:
         if s.kind == "law":
             source_ready = bool(store.stems("lawList"))
         jobs = jobs_of(s, store, catalog) if source_ready or s.kind == "delegated" else []
-        left = sum(j.stem not in store.stems(s.folder) for j in jobs)
+        led = ledgers.Ledger(store.root, s.name)
+        left = sum(j.stem not in store.stems(s.folder) and not led.skips(j.stem, set(), None) for j in jobs)
         guess = not source_ready and not left
         if s.kind == "list" and any(j.stem not in store.stems(s.folder) for j in jobs if j.page == 1):
             left, guess = max(left, s.est), True
@@ -1210,6 +1403,15 @@ def select(names: str, everything: list[Spec]) -> list[Spec]:
     return [s for s in everything if s.name in chosen]
 
 
+def retry_set(values: list[str] | None) -> frozenset:
+    """--retry-failed values: none given on the command line -> nothing; no value or 'all' -> every cause."""
+    if values is None:
+        return frozenset()
+    if not values or "all" in values:
+        return frozenset({"*"})
+    return frozenset(v.replace("-", "_") if v.replace("-", "_") == "no_match" else v for v in values)
+
+
 def main(argv: list[str] | None = None, *, get=None, key: str | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--targets", default="", help="comma list of target names (--list shows them)")
@@ -1220,6 +1422,12 @@ def main(argv: list[str] | None = None, *, get=None, key: str | None = None) -> 
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--gap", type=float, default=0.2, help="pause of each worker between requests (seconds)")
     ap.add_argument("--retries", type=int, default=2)
+    ap.add_argument("--retry-failed", nargs="*", metavar="CAUSE", default=None,
+                    help="ask again for items that failed for a permanent cause (refused, not-a-file, empty, "
+                         "not-json): no value or 'all' for every cause, or name them. 'no_match' asks again for "
+                         "items the API said do not exist. Network-type failures are always retried.")
+    ap.add_argument("--retry-older-than", type=int, metavar="DAYS",
+                    help="also ask again for permanent failures last tried more than DAYS days ago")
     ap.add_argument("--plain", action="store_true", help="status lines instead of the dashboard")
     ap.add_argument("--glyphs", choices=("auto", "unicode", "basic", "ascii"), default="auto",
                     help="dashboard characters (auto: ascii in a classic console with a CJK code page)")
@@ -1248,10 +1456,11 @@ def main(argv: list[str] | None = None, *, get=None, key: str | None = None) -> 
     if a.probe:
         out = probe(store, chosen, catalog, key, get, a.gap)
         return 0 if all(r["result"] in ("ok", "no-match") for r in out) else 1
+    retry = retry_set(a.retry_failed)
     use_tui = dashkit.use_tui(a.plain)
     workers = max(1, min(MAX_WORKERS, a.workers))
     c = Collector(store, chosen, catalog, key, get, workers, max(0.0, a.gap), max(0, a.retries), a.limit,
-                  plain=not use_tui)
+                  plain=not use_tui, retry_failed=retry, retry_older=a.retry_older_than)
     board = dash.LawgoDashboard(a.glyphs, False if a.no_color else None) if use_tui else None
     c.run(list(argv if argv is not None else sys.argv[1:]), board)
     print(f"{c.reason}: requests {c.asked:,}, saved {c.ok:,}, failed {c.failed:,}")
