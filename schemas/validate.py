@@ -234,6 +234,10 @@ def check_analyses(root: Path) -> int:
     for r in man.get("inputs", []):
         if r["stage"] in held_stage:
             bad += fail(f"manifest.json: input {r['run_id']} belongs to held family {held_stage[r['stage']]}")
+    listed_sup = {r["run_id"] for r in man.get("superseded_inputs", {}).get("runs", [])}
+    for r in man.get("inputs", []):
+        if r.get("graph_superseded_by") and r["run_id"] not in listed_sup:
+            bad += fail(f"manifest.json: input {r['run_id']} reads a superseded graph run but is not in superseded_inputs")
     for fam in man.get("families", {}):
         if any(h["family"] == fam and h["files"] == ["*"] for h in holds):
             bad += fail(f"manifest.json: held family {fam} is exported")
@@ -248,6 +252,25 @@ def check_analyses(root: Path) -> int:
                 bad += fail(f"manifest.json: family {fam} group {g} label must be informational")
         if pr.get("independent") and pr["independent"].get("judged_by") != "independent":
             bad += fail(f"manifest.json: family {fam} independent block must say judged_by independent")
+        # judge details of a held output are never published: no file name, items, selection or seed of it
+        ind = pr.get("independent") or {}
+        hold_globs = [g for h in holds if h["family"] == fam for g in h["files"]]
+        if hold_globs:
+            def names_held(text):
+                return [t for t in re.findall(r"[\w.\-]+\.tsv", text) if any(fnmatch.fnmatch(t, g) for g in hold_globs)]
+            judged_text = " ".join(str(ind.get(k, "")) for k in ("judged_file", "selection"))
+            if ind and names_held(judged_text) and not ind.get("held_outputs"):
+                bad += fail(f"manifest.json: family {fam} independent block describes a held output")
+            if ind.get("held_outputs") and any(k in ind for k in ("items", "judged_file", "selection", "seed")):
+                bad += fail(f"manifest.json: family {fam} judge block of held outputs must be totals only")
+            shown = json.dumps(f, ensure_ascii=False)
+            cj = base / "pa" / fam / "counts.json"
+            if cj.is_file():
+                shown += cj.read_text(encoding="utf-8")
+            if names_held(shown):
+                bad += fail(f"{fam}: a held file name appears in the manifest or counts.json")
+            if '"items"' in json.dumps(pr.get("independent") or {}) and ind.get("held_outputs"):
+                bad += fail(f"manifest.json: family {fam} has item-level judge rows of held outputs")
     listed = {f["path"]: f for f in man.get("files", [])}
     on_disk = {p.relative_to(base).as_posix(): p for p in base.rglob("*") if p.is_file() and p.name != "manifest.json"}
     for rel in sorted(set(on_disk) - set(listed)):

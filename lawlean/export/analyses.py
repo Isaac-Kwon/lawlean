@@ -100,7 +100,7 @@ PA = {
         "stage": "survey_penalty", "judge": "r2/penalty", "kind": "review_candidates",
         "label": "Penalty maxima per law (prison months, fine, 과태료) as read from the sanction records; "
                  "unusual values are review candidates, not errors. The outlier and ratio outputs "
-                 "(*.provisional.tsv) are not exported until the owner confirms the ratio.",
+                 "are not exported until the owner confirms the ratio.",
         "files": {"law_metrics.penalty.tsv": [], "fine_caps.tsv": []},
     },
     "procedure_periods": {
@@ -115,6 +115,7 @@ SCRUB_KEYS = {"bodies": re.compile(r"creator_newer|stale"),
               "penalty": re.compile(r"ratio|scatter|provisional|outlier|judged")}
 # precision groups of the lane's block that belong to files that are not exported
 PRECISION_DROP = {"bodies": {"stale"}, "penalty": {"ratio_outside", "outlier"}}
+HELD_NOTE = "outputs held pending review"
 
 BUNDLE_DROP = {"article", "law_kind", "parts", "n_lower_articles", "n_used", "n_admrule", "n_ordinance", "n_mentions",
                "match", "phrase", "text", "sentence", "scope", "raw", "definition", "defined_at", "title", "law_title", "dst_title",
@@ -222,9 +223,29 @@ def clean_name(rel: str) -> None:
             raise ExportError(f"{rel}: matches the forbidden name pattern {g}: {RULES['forbidden_name_reason']}")
 
 
+def _run_manifest(run: Path) -> dict:
+    try:
+        return json.loads((run / "manifest.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
 def source_ref(run: Path, files: dict[str, str]) -> dict:
-    return {"run_id": run.name, "stage": run.name[16:-5],
-            "manifest_sha256": sha256_file(run / "manifest.json"), "files": dict(sorted(files.items()))}
+    """An input of the export: the run, the code that made it, and the graph run it read (with the note when
+    that graph run has been superseded since)."""
+    m = _run_manifest(run)
+    code = m.get("code") or {}
+    params = m.get("params") or {}
+    graph = params.get("graph_run") or (params.get("input_runs") or {}).get("graph")
+    ref = {"run_id": run.name, "stage": run.name[16:-5],
+           "manifest_sha256": sha256_file(run / "manifest.json"), "files": dict(sorted(files.items())),
+           "code_commit": code.get("commit") or m.get("code_commit"), "code_dirty": code.get("dirty")}
+    if graph:
+        ref["graph_run"] = graph
+        newer = _run_manifest(run.parent / graph).get("superseded_by")
+        if newer:
+            ref["graph_superseded_by"] = newer
+    return ref
 
 
 # ---- law map ----------------------------------------------------------------------------------------------------
@@ -355,6 +376,12 @@ def independent_block(name: str | None, family: str) -> dict | None:
         raise ExportError(f"independent judge file missing: {p.name}")
     j = json.loads(p.read_text(encoding="utf-8"))
     c = j["counts"]
+    held_names = " ".join(str(j.get(k, "")) for k in ("file", "selection"))
+    if any(is_held(family, tok.strip("()+,")) for tok in held_names.split()):
+        # a sample of held outputs: totals only, no file names, items or selection that would describe them
+        return {"judged_by": "independent", "held_outputs": True, "date": "2026-12-13", "sample_n": sum(c.values()),
+                "correct": c.get("correct", 0), "partly": c.get("partly", 0), "wrong": c.get("wrong", 0),
+                "round": 2 if name.startswith("r2/") else 1, "judged_run": j["run_id"], "note": HELD_NOTE}
     return {"judged_by": "independent", "date": "2026-12-13", "seed": j["seed"], "sample_n": sum(c.values()),
             "correct": c.get("correct", 0), "partly": c.get("partly", 0), "wrong": c.get("wrong", 0),
             "selection": j["selection"], "judged_run": j["run_id"], "judged_file": j["file"],
@@ -378,17 +405,21 @@ def precision_label(prec: dict, spec: dict) -> dict:
     out = {"lane": None, "independent": None}
     if lane:
         out["lane"] = f"self-judged by the stage's lane ({lane['date']}): {_verdicts(lane)}"
-    if ind:
+    if ind and ind.get("held_outputs"):
+        out["independent"] = (f"independent sample of held outputs, round {ind['round']} ({ind['date']}): "
+                              f"{_verdicts(ind)}; {HELD_NOTE}, so it does not describe the published tables")
+    elif ind:
         out["independent"] = (f"independent seeded sample, round {ind['round']} ({ind['date']}): {_verdicts(ind)}; "
                               f"judged on {ind['judged_file']}")
-        if is_held(spec["stage"].replace("survey_", ""), ind["judged_file"].split(" ")[0]):
-            out["independent"] += " (a held output: it does not describe the published tables)"
+    if prec.get("lane_note"):
+        out["lane"] = prec["lane_note"]
     out["text"] = "; ".join(v for v in (out["lane"], out["independent"]) if v) or prec["note"]
     return out
 
 
 def precision_block(family: str, spec: dict, counts: dict) -> dict:
     lane = counts.get("precision")
+    lane_note = None
     if lane and family in PRECISION_DROP:   # groups of files that are held; totals without them
         groups = {k: v for k, v in lane["by_group"].items() if k not in PRECISION_DROP[family]}
         if groups:
@@ -397,6 +428,8 @@ def precision_block(family: str, spec: dict, counts: dict) -> dict:
                 lane[k] = sum(g[k] for g in groups.values())
         else:
             lane = None
+            lane_note = ("none for the published tables: the stage's own sample covered only held outputs "
+                         "(" + HELD_NOTE + ")")
     ind = independent_block(spec["judge"], family)
     if lane is None and ind is None:
         note = "not a detection: descriptive metrics; no precision sample was drawn" if spec["kind"] == "descriptive_metrics" \
@@ -404,8 +437,11 @@ def precision_block(family: str, spec: dict, counts: dict) -> dict:
         return {"lane": None, "independent": None, "note": note}
     if ind is None:
         return {"lane": lane, "independent": None, "note": "no independent sample for the exported groups"}
-    return {"lane": lane, "independent": ind, "note": "lane = self-judged by the stage's lane; independent = judge "
-            "with a seeded sample that excludes the lane's items"}
+    out = {"lane": lane, "independent": ind, "note": "lane = self-judged by the stage's lane; independent = judge "
+           "with a seeded sample that excludes the lane's items"}
+    if lane_note:
+        out["lane_note"] = lane_note
+    return out
 
 
 def pa_family(root: Path, out_root: Path, family: str, spec: dict, override: str | None, log: Log):
@@ -790,6 +826,10 @@ def export_analyses(dest: Path, out_root: Path, only: set[str], overrides: dict[
         "exporter": {"commit": commit, "dirty": dirty},
         "inputs": sorted(inputs, key=lambda r: (r["stage"], r["run_id"])),
         "judge_inputs": [{"file": k, "sha256": v} for k, v in sorted(judge_inputs.items())],
+        "superseded_inputs": {
+            "note": "these inputs read a graph run that has since been superseded; they are not rerun yet",
+            "runs": [{"run_id": r["run_id"], "graph_run": r["graph_run"], "superseded_by": r["graph_superseded_by"]}
+                     for r in sorted(inputs, key=lambda r: (r["stage"], r["run_id"])) if r.get("graph_superseded_by")]},
         "budgets": RULES["budgets"],
         "holds": held,
         "codes": {"why": {v: k for k, v in WHY_CODES.items()}, "ids": "'~' = the record's own uid, '^' = its law uid"},

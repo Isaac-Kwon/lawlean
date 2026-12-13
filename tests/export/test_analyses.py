@@ -38,6 +38,7 @@ def build(tmp: Path, files: dict[str, str], families=None, inputs=None) -> Path:
         "budgets": RULES["budgets"],
         "holds": [{"family": h["family"], "files": h["files"], "reason": h["reason"]} for h in RULES["holds"]]
         + [{"family": h["family"], "columns": h["columns"], "reason": h["reason"]} for h in RULES["held_columns"]],
+        "superseded_inputs": {"note": "n", "runs": []},
         "labels": {"findings": "review candidates, not errors", "statute_text": "not exported", "precision": "p"},
         "families": families or {"style": {"stage": "survey_style", "run_id": "20261213-155424-survey_style-041c",
                                           "kind": "review_candidates", "label": "review candidates",
@@ -176,3 +177,35 @@ def test_levels_and_precision_label():
     prec = {"lane": {"date": "d", "correct": 3, "sample_n": 4, "partly": 1, "wrong": 0}, "independent": None, "note": "n"}
     lab = analyses.precision_label(prec, {"stage": "survey_style"})
     assert lab["text"] == "self-judged by the stage's lane (d): 3 of 4 correct, 1 partly" and lab["independent"] is None
+
+
+def _penalty_families(ind):
+    return {"penalty": {"stage": "survey_penalty", "run_id": "20261213-175636-survey_penalty-5b96", "kind": "review_candidates",
+                        "label": "review candidates", "precision": {"lane": None, "independent": ind, "note": "n"},
+                        "precision_label": {"lane": None, "independent": None, "text": "n"}}}
+
+
+def test_held_judge_details_fail(tmp_path):
+    files = {"pa/penalty/counts.json": '{"n":1}\n'}
+    held = {"judged_by": "independent", "held_outputs": True, "correct": 1, "sample_n": 1, "note": "held"}
+    assert validate.check_analyses(build(tmp_path / "a", files, families=_penalty_families(held))) == 0
+    leak = dict(held, judged_file="outliers.provisional.tsv")
+    assert validate.check_analyses(build(tmp_path / "b", files, families=_penalty_families(leak))) > 0
+    items = dict(held, items=[{"uid": "L1", "verdict": "correct"}])
+    assert validate.check_analyses(build(tmp_path / "c", files, families=_penalty_families(items))) > 0
+    named = {"judged_by": "independent", "correct": 1, "sample_n": 1, "judged_file": "x.provisional.tsv", "items": []}
+    assert validate.check_analyses(build(tmp_path / "d", files, families=_penalty_families(named))) > 0
+    counts_leak = {"pa/penalty/counts.json": '{"file":"outliers.provisional.tsv"}\n'}
+    assert validate.check_analyses(build(tmp_path / "e", counts_leak, families=_penalty_families(held))) > 0
+
+
+def test_source_ref_records_code_and_superseded_graph(tmp_path):
+    runs = tmp_path / "runs"
+    for name, m in (("20261213-000000-graph-aaaa", {"superseded_by": "20261213-000001-graph-bbbb"}),
+                    ("20261213-000002-survey_x-cccc", {"status": "succeeded", "code": {"commit": "c" * 40, "dirty": False},
+                                                       "params": {"graph_run": "20261213-000000-graph-aaaa"}})):
+        (runs / name).mkdir(parents=True)
+        (runs / name / "manifest.json").write_text(json.dumps(m), encoding="utf-8")
+    ref = analyses.source_ref(runs / "20261213-000002-survey_x-cccc", {})
+    assert ref["code_commit"] == "c" * 40 and ref["code_dirty"] is False
+    assert ref["graph_run"].endswith("aaaa") and ref["graph_superseded_by"].endswith("bbbb")

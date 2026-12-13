@@ -334,7 +334,16 @@ analyses/re/titles.tsv                      id, title: one lookup for every id t
 **Manifest.** `inputs` (run id, stage, sha256 of the run manifest and of every exported source file; a directory of
 files by one digest), `judge_inputs` (independent judge files with sha256), `exporter` (`commit`, `dirty` always
 false), `budgets`, `holds`, `labels`, `families` (per PA family: `stage`, `run_id`, `kind`, `label`, `precision`) and
-`files` (`path`, `bytes`, `gz_bytes`, `sha256`, `family`). No host names or absolute paths.
+`files` (`path`, `bytes`, `gz_bytes`, `sha256`, `family`), and `superseded_inputs`. Each entry of `inputs` also records the
+run's code (`code_commit`, `code_dirty`) and the graph run it read (`graph_run`); when that graph run has since been
+superseded the input has `graph_superseded_by`, and `superseded_inputs` = `{note, runs: [{run_id, graph_run, superseded_by}]}`
+lists those inputs so a reader knows which tables wait for a rerun. `check_export` fails an input that reads a superseded
+graph run and is not listed. No host names or absolute paths.
+
+**Precision of held outputs.** The judge details of a held output are never published: no file name, item rows, selection or
+seed. A family whose independent sample judged only held outputs carries totals only (`held_outputs: true`, counts, round,
+`note`); a family whose own sample covered only held outputs has `lane` null and the reason in `precision.lane_note` and the
+label. `check_export` fails a judge block, a `counts.json` or a manifest family that names a held file or shows item rows of it.
 
 **Precision.** `counts.json` of a PA family carries `precision` = `{lane, independent, note}`. `lane` is the stage's
 own self-judged block; `independent` is the seeded sample of the independent judge (`judged_by: independent`, with the
@@ -399,7 +408,8 @@ column named `law_uid` (the other columns follow the run). Other PA tables keep 
 article or a unit uid there).
 
 **Law map files.** `lawmap.light.json` (first paint) holds the nodes without their `lineage`; its `node_lineage_file` names
-`lawmap.lineage.json`, which maps a node uid to the lineage object that was in the node.
+`lawmap.lineage.json`, which maps a node uid to the lineage object that was in the node. The file has two top-level keys:
+`key` (the text `node uid`, naming what the keys of `lineage` are) and `lineage` (`{node uid: {domain, parent, source}}`).
 
 **Compression.** In the git tree of the data repository every file under `analyses/` is plain text (names as listed
 above, `manifest.json` included). The published Pages site stores every one of them gzip-compressed as `<path>.gz` only
