@@ -1,6 +1,8 @@
 {
  "artifacts": {
   "aliases": {
+   "desc": "Corpus-wide table of short law names and the laws they point to.",
+   "desc_ko": "법령 약칭과 대상 법령을 모은 말뭉치 전체 표.",
    "paths": [
     "aliases_global.json"
    ],
@@ -9,6 +11,8 @@
    ]
   },
   "analysis": {
+   "desc": "Results of the rule-based analyses on the graph.",
+   "desc_ko": "그래프에 대한 규칙 기반 분석 결과.",
    "paths": [
     "analysis/"
    ],
@@ -23,6 +27,8 @@
    ]
   },
   "article_order": {
+   "desc": "Article order within each law.",
+   "desc_ko": "법령별 조문 순서.",
    "paths": [
     "article_order/"
    ],
@@ -31,6 +37,8 @@
    ]
   },
   "base_links": {
+   "desc": "Links from the corpus to the base vocabulary.",
+   "desc_ko": "말뭉치에서 기본 어휘로 가는 연결.",
    "paths": [
     "base_links/"
    ],
@@ -39,6 +47,8 @@
    ]
   },
   "batch_mapping": {
+   "desc": "Downloaded batch results mapped back to articles and rechecked.",
+   "desc_ko": "내려받은 배치 결과를 조문에 대응시켜 다시 확인한 결과.",
    "paths": [
     "recover/"
    ],
@@ -47,6 +57,8 @@
    ]
   },
   "batch_results": {
+   "desc": "Raw batch results downloaded from the provider.",
+   "desc_ko": "제공자에서 내려받은 배치 원결과.",
    "paths": [
     "sym_run/run/batches/"
    ],
@@ -56,6 +68,8 @@
    ]
   },
   "batch_state": {
+   "desc": "State of a batch run (submitted batches and their status).",
+   "desc_ko": "배치 실행 상태(제출한 배치와 진행 상황).",
    "paths": [
     "sym_run/run/batch_state.json"
    ],
@@ -64,6 +78,8 @@
    ]
   },
   "batch_stats": {
+   "desc": "Token and cost statistics of a batch run.",
+   "desc_ko": "배치 실행의 토큰과 비용 통계.",
    "paths": [
     "sym_run/run/batch_stats.md",
     "sym_run/run/batch_stats.json"
@@ -73,6 +89,8 @@
    ]
   },
   "catalog_report": {
+   "desc": "Query catalog (statistics and text search) built from adopted runs.",
+   "desc_ko": "채택한 실행으로 만든 조회 카탈로그(통계와 본문 검색).",
    "paths": [
     "index.json"
    ],
@@ -81,6 +99,8 @@
    ]
   },
   "ccourt": {
+   "desc": "Constitutional Court decisions.",
+   "desc_ko": "헌법재판소 결정 목록.",
    "paths": [
     "ccourt.jsonl"
    ],
@@ -89,6 +109,8 @@
    ]
   },
   "check_report": {
+   "desc": "Defect check results from Python and Lean.",
+   "desc_ko": "Python과 Lean 결함 검사 결과.",
    "paths": [
     "check/"
    ],
@@ -97,6 +119,8 @@
    ]
   },
   "closure": {
+   "desc": "Concept closure of a term, article, actor or act.",
+   "desc_ko": "용어, 조문, 주체, 행위의 개념 폐포.",
    "paths": [
     "closure/"
    ],
@@ -105,6 +129,8 @@
    ]
   },
   "coverage_report": {
+   "desc": "Source-to-IR coverage gate results (omissions and anchors).",
+   "desc_ko": "원문에서 IR로의 누락 검사 결과(누락과 앵커).",
    "paths": [
     "coverage/"
    ],
@@ -113,6 +139,8 @@
    ]
   },
   "decomp": {
+   "desc": "Sentences split into clauses.",
+   "desc_ko": "문장을 절로 나눈 결과.",
    "paths": [
     "decomp/"
    ],
@@ -121,6 +149,8 @@
    ]
   },
   "docs_admrule": {
+   "desc": "Enumerated administrative-rule documents.",
+   "desc_ko": "열거한 행정규칙 문서.",
    "paths": [
     "docs_admrule.jsonl"
    ],
@@ -129,6 +159,8 @@
    ]
   },
   "docs_ordinance": {
+   "desc": "Enumerated ordinance documents.",
+   "desc_ko": "열거한 자치법규 문서.",
    "paths": [
     "docs_ordinance.jsonl"
    ],
@@ -137,6 +169,8 @@
    ]
   },
   "docs_precedent": {
+   "desc": "Enumerated precedent documents.",
+   "desc_ko": "열거한 판례 문서.",
    "paths": [
     "docs_precedent.jsonl"
    ],
@@ -145,6 +179,8 @@
    ]
   },
   "edges": {
+   "desc": "Reference edges between statute units (who cites what).",
+   "desc_ko": "법령 단위 사이의 인용 간선(누가 무엇을 인용하는지).",
    "paths": [
     "edges.jsonl"
    ],
@@ -153,6 +189,8 @@
    ]
   },
   "edges_admrule": {
+   "desc": "Reference edges of administrative-rule documents.",
+   "desc_ko": "행정규칙 문서의 인용 간선.",
    "paths": [
     "edges_admrule.jsonl"
    ],
@@ -161,6 +199,8 @@
    ]
   },
   "edges_ordinance": {
+   "desc": "Reference edges of ordinance documents.",
+   "desc_ko": "자치법규 문서의 인용 간선.",
    "paths": [
     "edges_ordinance.jsonl"
    ],
@@ -169,6 +209,8 @@
    ]
   },
   "edges_precedent": {
+   "desc": "Reference edges of precedent documents.",
+   "desc_ko": "판례 문서의 인용 간선.",
    "paths": [
     "edges_precedent.jsonl"
    ],
@@ -178,6 +220,8 @@
    ]
   },
   "enumerate_report": {
+   "desc": "Summary of the enumeration step (counts and skipped items).",
+   "desc_ko": "열거 단계 요약(건수와 건너뛴 항목).",
    "paths": [
     "enumerate_report.json"
    ],
@@ -186,6 +230,8 @@
    ]
   },
   "graph_report": {
+   "desc": "Report of the graph build, with unresolved names.",
+   "desc_ko": "그래프 구축 보고서와 풀리지 않은 이름 목록.",
    "paths": [
     "graph_report.json",
     "unresolved_names.json"
@@ -195,6 +241,8 @@
    ]
   },
   "implicit_terms": {
+   "desc": "Implicit cross-law term links and their report.",
+   "desc_ko": "법령 사이의 암묵적 용어 연결과 보고서.",
    "paths": [
     "implicit_terms.jsonl",
     "implicit_terms_report.md"
@@ -204,6 +252,8 @@
    ]
   },
   "law_graph": {
+   "desc": "Law-level graph: node and edge tables (CSV) and the law order.",
+   "desc_ko": "법령 단위 그래프(노드와 간선 CSV)와 법령 순서.",
    "paths": [
     "law_nodes.csv",
     "law_edges.csv",
@@ -214,6 +264,8 @@
    ]
   },
   "lawgo_collect": {
+   "desc": "Answers collected from the law.go.kr Open API.",
+   "desc_ko": "국가법령정보 Open API에서 모은 답변.",
    "paths": [
     "collect.json"
    ],
@@ -222,6 +274,8 @@
    ]
   },
   "lawgo_collect_all": {
+   "desc": "Answers collected for every law.go.kr Open API target except case law.",
+   "desc_ko": "판례를 뺀 국가법령정보 Open API 전체 대상의 답변.",
    "paths": [
     "collect_all.json"
    ],
@@ -230,6 +284,8 @@
    ]
   },
   "lawgo_network": {
+   "desc": "Inter-law network built from the collected law.go.kr answers.",
+   "desc_ko": "모은 국가법령정보 답변으로 만든 법령 간 네트워크.",
    "paths": [
     "network/"
    ],
@@ -238,6 +294,8 @@
    ]
   },
   "lawgo_reconcile": {
+   "desc": "Comparison of the law.go.kr network with the reference graph.",
+   "desc_ko": "국가법령정보 네트워크와 인용 그래프의 비교.",
    "paths": [
     "reconcile/"
    ],
@@ -246,6 +304,8 @@
    ]
   },
   "lawmap": {
+   "desc": "Law map data (domains, folding, aggregated cross-law edges, finding counts).",
+   "desc_ko": "법령 지도 데이터(영역, 접기, 합친 법령 간 간선, 발견 건수).",
    "paths": [
     "lawmap.json"
    ],
@@ -254,6 +314,8 @@
    ]
   },
   "laws": {
+   "desc": "Table of enumerated statutes (one row per law).",
+   "desc_ko": "열거한 법령 목록(법령 하나가 한 줄).",
    "paths": [
     "laws.jsonl"
    ],
@@ -262,6 +324,8 @@
    ]
   },
   "llm_answers": {
+   "desc": "Per-article LLM answers (classify, ir, refcheck, lean, holding, conflict).",
+   "desc_ko": "조문별 LLM 답변(분류, IR, 인용 확인, Lean, 판시, 충돌).",
    "paths": [
     "llm/"
    ],
@@ -270,6 +334,8 @@
    ]
   },
   "llm_usage": {
+   "desc": "Per-call log of the symbolic IR run (tokens and cost).",
+   "desc_ko": "기호 IR 실행의 호출별 기록(토큰과 비용).",
    "paths": [
     "sym_run/run/runlog/"
    ],
@@ -278,6 +344,8 @@
    ]
   },
   "parsed_docs": {
+   "desc": "Parsed statute documents, one file per law.",
+   "desc_ko": "법령별로 파싱한 문서(법령마다 파일 하나).",
    "paths": [
     "parsed/"
    ],
@@ -287,6 +355,8 @@
    ]
   },
   "predicates": {
+   "desc": "Clause-final predicates and action families.",
+   "desc_ko": "절 끝 서술어와 행위 계열 분류.",
    "paths": [
     "predicates/"
    ],
@@ -295,6 +365,8 @@
    ]
   },
   "rule_checks": {
+   "desc": "Rule-check findings that need no IR (citation wording, sanction to deleted article, deeming).",
+   "desc_ko": "IR 없이 하는 규칙 검사 결과(인용 문구, 삭제 조문 제재, 간주 규정).",
    "paths": [
     "rule_checks/"
    ],
@@ -303,6 +375,8 @@
    ]
   },
   "sym_answers": {
+   "desc": "Raw symbolic IR answers from the LLM.",
+   "desc_ko": "LLM이 낸 기호 IR 원답변.",
    "paths": [
     "sym_run/run/answers.jsonl"
    ],
@@ -311,6 +385,8 @@
    ]
   },
   "sym_axes": {
+   "desc": "IR answers with direct object and subject matter filled in.",
+   "desc_ko": "직접 대상과 사항을 채운 IR 답변.",
    "paths": [
     "sym_run/run/answers_axes.jsonl",
     "sym_run/run/answers_with_axes.jsonl"
@@ -320,6 +396,8 @@
    ]
   },
   "sym_lean": {
+   "desc": "Lean files generated from the IR answers.",
+   "desc_ko": "IR 답변에서 만든 Lean 파일.",
    "paths": [
     "sym_run/run/lean/"
    ],
@@ -328,6 +406,8 @@
    ]
   },
   "sym_merged": {
+   "desc": "IR answers merged to one row per article.",
+   "desc_ko": "조문당 한 줄로 합친 IR 답변.",
    "paths": [
     "sym_run/run/answers_merged.jsonl"
    ],
@@ -336,6 +416,8 @@
    ]
   },
   "sym_plan": {
+   "desc": "Plan of articles to send to the symbolic IR run.",
+   "desc_ko": "기호 IR 실행에 보낼 조문 계획.",
    "paths": [
     "sym_run/run/plan.tsv"
    ],
@@ -344,6 +426,8 @@
    ]
   },
   "sym_report": {
+   "desc": "Report of a symbolic IR run (or a comparison of runs).",
+   "desc_ko": "기호 IR 실행 보고서(또는 실행 비교).",
    "paths": [
     "sym_run/run/report.json",
     "sym_run/run/report.md"
@@ -354,6 +438,8 @@
    ]
   },
   "term_clusters": {
+   "desc": "Frequent terms and their clusters.",
+   "desc_ko": "빈출 용어와 그 묶음.",
    "paths": [
     "terms/"
    ],
@@ -362,6 +448,8 @@
    ]
   },
   "term_types": {
+   "desc": "Rule-based type of each term (table and summary).",
+   "desc_ko": "규칙으로 매긴 용어 유형(표와 요약).",
    "paths": [
     "terms/term_types.tsv",
     "terms/types.md",
@@ -372,6 +460,8 @@
    ]
   },
   "term_uses": {
+   "desc": "Places where a defined term is used.",
+   "desc_ko": "정의어가 쓰인 위치 목록.",
    "paths": [
     "term_uses.jsonl"
    ],
@@ -380,6 +470,8 @@
    ]
   },
   "term_uses_admrule": {
+   "desc": "Places where terms are used in administrative-rule documents.",
+   "desc_ko": "행정규칙 문서에서 용어가 쓰인 위치.",
    "paths": [
     "term_uses_admrule.jsonl"
    ],
@@ -388,6 +480,8 @@
    ]
   },
   "term_uses_ordinance": {
+   "desc": "Places where terms are used in ordinance documents.",
+   "desc_ko": "자치법규 문서에서 용어가 쓰인 위치.",
    "paths": [
     "term_uses_ordinance.jsonl"
    ],
@@ -396,6 +490,8 @@
    ]
   },
   "term_uses_precedent": {
+   "desc": "Places where terms are used in precedent documents.",
+   "desc_ko": "판례 문서에서 용어가 쓰인 위치.",
    "paths": [
     "term_uses_precedent.jsonl"
    ],
@@ -404,6 +500,8 @@
    ]
   },
   "terms": {
+   "desc": "Defined terms found in statutes.",
+   "desc_ko": "법령에서 찾은 정의어 목록.",
    "paths": [
     "terms.jsonl"
    ],
@@ -412,6 +510,8 @@
    ]
   },
   "terms_admrule": {
+   "desc": "Defined terms found in administrative-rule documents.",
+   "desc_ko": "행정규칙 문서에서 찾은 정의어.",
    "paths": [
     "terms_admrule.jsonl"
    ],
@@ -420,6 +520,8 @@
    ]
   },
   "terms_ordinance": {
+   "desc": "Defined terms found in ordinance documents.",
+   "desc_ko": "자치법규 문서에서 찾은 정의어.",
    "paths": [
     "terms_ordinance.jsonl"
    ],
@@ -428,6 +530,8 @@
    ]
   },
   "terms_precedent": {
+   "desc": "Defined terms found in precedent documents.",
+   "desc_ko": "판례 문서에서 찾은 정의어.",
    "paths": [
     "terms_precedent.jsonl"
    ],
@@ -436,6 +540,8 @@
    ]
   },
   "tool_output": {
+   "desc": "Generic output of a tool command (files under tool/).",
+   "desc_ko": "도구 명령의 일반 출력(tool/ 아래 파일).",
    "paths": [
     "tool/"
    ],
@@ -513,6 +619,8 @@
    ]
   },
   "units": {
+   "desc": "Statute text split into units (articles, paragraphs, items).",
+   "desc_ko": "법령 본문을 조, 항, 호 단위로 나눈 표.",
    "paths": [
     "units.jsonl"
    ],
@@ -521,6 +629,8 @@
    ]
   },
   "units_admrule": {
+   "desc": "Administrative-rule text split into units.",
+   "desc_ko": "행정규칙 본문을 단위로 나눈 표.",
    "paths": [
     "units_admrule.jsonl"
    ],
@@ -529,6 +639,8 @@
    ]
   },
   "units_ordinance": {
+   "desc": "Ordinance text split into units.",
+   "desc_ko": "자치법규 본문을 단위로 나눈 표.",
    "paths": [
     "units_ordinance.jsonl"
    ],
@@ -537,6 +649,8 @@
    ]
   },
   "units_precedent": {
+   "desc": "Precedent text split into units.",
+   "desc_ko": "판례 본문을 단위로 나눈 표.",
    "paths": [
     "units_precedent.jsonl"
    ],
@@ -545,6 +659,8 @@
    ]
   },
   "view": {
+   "desc": "View data for the law map.",
+   "desc_ko": "법령 지도 보기용 데이터.",
    "paths": [
     "view.json"
    ],
@@ -3008,6 +3124,7 @@
    "ml.score",
    "ml.triage"
   ],
+  "undescribed": [],
   "unproduced_artifacts": []
  },
  "nodes": [

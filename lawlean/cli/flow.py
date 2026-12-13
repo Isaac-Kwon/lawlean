@@ -21,6 +21,7 @@ Nothing is invented. What the code does not declare is listed under `gaps`:
   * `tool_outputs`: tools write into `<run>/tool/` and declare no artifact of their own,
   * `tool_inputs`: tools with no option that selects a run, so no declared input,
   * `run_inputs_unspecified`: options that take any run (no `artifact` or `stage` argument),
+  * `undescribed`: an artifact or command without an English and Korean description.
   * `unproduced_artifacts`: an input names an artifact that no registered stage outputs.
 """
 from __future__ import annotations
@@ -86,7 +87,7 @@ def build_flow(doc: dict | None = None) -> dict:
         return sorted({o.artifact for o in s.outputs if not o.optional}) if s else []
 
     nodes, edges_raw = [], []
-    gaps = {"tool_outputs": [], "tool_inputs": [], "run_inputs_unspecified": [], "unproduced_artifacts": []}
+    gaps = {"tool_outputs": [], "tool_inputs": [], "run_inputs_unspecified": [], "unproduced_artifacts": [], "undescribed": []}
 
     for c in cmds:
         node = {"id": c["id"], "group": c["group"], "name": c["name"], "kind": c["kind"], "target": c["target"], "summary": c["summary"],
@@ -166,7 +167,12 @@ def build_flow(doc: dict | None = None) -> dict:
     for e in grouped.values():
         e["artifacts"].sort(key=lambda a: (a["artifact"] or "~", a["option"]))
     edges = sorted(grouped.values(), key=lambda e: (e["from"], e["to"]))
-    artifacts = {a: {"paths": list(stages.ART.get(a, ())), "producers": sorted(p)} for a, p in sorted(producers.items())}
+    doc = stages.ARTIFACT_DOC
+    artifacts = {a: {"paths": list(stages.ART.get(a, ())), "producers": sorted(p),
+                     "desc": doc.get(a, ("", ""))[0], "desc_ko": doc.get(a, ("", ""))[1]}
+                 for a, p in sorted(producers.items())}
+    gaps["undescribed"] = sorted([f"artifact {a}" for a, v in artifacts.items() if not (v["desc"] and v["desc_ko"])]
+                                 + [f"command {n['id']}" for n in nodes if not (n.get("summary") and n.get("summary_ko"))])
     gaps["unproduced_artifacts"] = sorted(set(gaps["unproduced_artifacts"]))
     env = {e["name"]: {k: e[k] for k in ("summary", "summary_ko", "type", "default", "allowed", "secret", "scope")}
            for e in doc.get("env", []) if e["scope"] == "user"}
