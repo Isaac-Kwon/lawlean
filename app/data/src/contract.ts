@@ -389,6 +389,33 @@ export interface Peek {
   counts?: Record<string, number>;
 }
 
+/** One valid value of an option and what it is (GET /v1/cli/choices). */
+export interface CliChoice {
+  value: string;
+  label: string;
+}
+
+/** Which values to list: a provider with its arguments, or the option a command takes; `filter` and `limit` narrow. */
+export interface CliChoicesQuery {
+  provider?: string;
+  args?: Record<string, string>;
+  group?: string;
+  command?: string;
+  option?: string;
+  filter?: string;
+  limit?: number;
+}
+
+export interface CliChoices {
+  items: CliChoice[];
+  /** Matches before the limit. */
+  total: number;
+  provider?: string | null;
+  where?: string;
+  free_text?: boolean | string | null;
+  free_text_kind?: string | null;
+}
+
 /** The parts of `lawlean.view/v1` (view.md) the job screen reads: the steps a run went through. */
 export interface RunView {
   schema: "lawlean.view/v1";
@@ -502,6 +529,10 @@ export interface RunControl {
   stages(): Promise<StageInfo[]>;
   runs(filter?: { stage?: string; status?: RunStatus; limit?: number }): Promise<RunSummary[]>; // newest first
   manifest(runId: RunId): Promise<RunManifest>;
+  /** The `lawlean.cli-schema/v1` document of the daemon (GET /v1/cli/schema); validate it with parseCliSchema. */
+  cliSchema(): Promise<unknown>;
+  /** The valid values of a choice provider (GET /v1/cli/choices), read from the daemon's local state. */
+  cliChoices(query: CliChoicesQuery): Promise<CliChoices>;
   /** `view.json` of a run (GET /v1/runs/{id}/view); null when the run wrote none. */
   runView(runId: RunId): Promise<RunView | null>;
   /** A declared output or log of a run (/v1/runs/{id}/files/{path}), at most `maxBytes` from the start. */

@@ -68,8 +68,29 @@ const LAWMAP_STAGE = {
   params: { type: "object", properties: {} }, parallel_unit: "law", resource_class: "cpu",
 };
 
+const CLI_SCHEMA_FILE = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "website", "docs", "assets", "cli-schema.json");
+const LAW_CHOICES = [
+  { value: "L011357", label: "개인정보 보호법" }, { value: "L011468", label: "개인정보 보호법 시행령" },
+  ...Array.from({ length: 298 }, (_, i) => ({ value: `L9${String(i).padStart(5, "0")}`, label: `시험 법령 ${i}` })),
+];
+// What the daemon lists for the providers that read local state (docs/contracts/daemon-api.md section 3a).
+const CHOICES = {
+  models: [{ value: "example-model", label: "mock backend" }, { value: "llama3", label: "ollama" }],
+  profiles: [{ value: "laptop", label: "4 workers" }, { value: "workstation", label: "16 workers" }],
+  backend_profiles: [{ value: "local", label: "[backends.local]" }, { value: "hosted", label: "[backends.hosted]" }],
+  out_dirs: [{ value: "out/runs/a", label: "out/runs/a" }, { value: "out/runs/b", label: "out/runs/b" }],
+  data_dirs: [{ value: "data/collection", label: "data/collection" }],
+  lean_dirs: [{ value: "lean/lawlean-lean", label: "lean/lawlean-lean" }],
+  batches: [{ value: "msgbatch_01", label: "ended, 3 requests" }],
+  lawgo_targets: [{ value: "law", label: "statute" }, { value: "eflaw", label: "statute by effective date" }, { value: "admrul", label: "administrative rule" }],
+  workspace_repos: [{ value: "lawlean-ml", label: "../lawlean-ml" }],
+  corpora: [{ value: "legalize-kr", label: "430ea6e8" }],
+  corpus_kinds: [{ value: "admrule", label: "" }, { value: "ordinance", label: "" }],
+};
+
 /** `lawmapRuns: true` adds the two lawmap runs and the lawmap stage; off by default so that other tests see the same runs. */
-export function startMock({ port = 0, origins = [], step = 30, workspace = "mock", lawmapRuns = false } = {}) {
+export function startMock({ port = 0, origins = [], step = 30, workspace = "mock", lawmapRuns = false, cli = true, failChoices = [] } = {}) {
+  // cli: serve /v1/cli/schema and /v1/cli/choices; failChoices: providers whose choices answer with a server error
   const epoch = randomUUID();
   let seq = 0;
   const sockets = new Set();
@@ -192,6 +213,35 @@ export function startMock({ port = 0, origins = [], step = 30, workspace = "mock
     if (path.startsWith("/v1/dataset/")) return dataset(res, decodeURIComponent(path.slice("/v1/dataset/".length)));
     if (path === "/v1/health") return json(res, 200, { name: "lawleand", version: "mock", api_version: 1, workspace });
     if (path === "/v1/stages") return json(res, 200, { items: lawmapRuns ? [...STAGES, LAWMAP_STAGE] : STAGES });
+    if (path === "/v1/cli/schema" || path === "/v1/cli/choices") {
+      if (!cli) return fail(res, 404, "not_found", path);
+      const schema = JSON.parse(readFileSync(CLI_SCHEMA_FILE, "utf8"));
+      if (path === "/v1/cli/schema") return json(res, 200, schema);
+      const q = new URL(req.url, "http://x").searchParams;
+      let provider = q.get("provider");
+      let option = null;
+      if (!provider) {
+        const c = schema.commands.find((x) => x.group === q.get("group") && x.name === q.get("command"));
+        option = c?.options.find((o) => o.name === q.get("option"));
+        if (!option) return fail(res, 404, "not_found", "no such option");
+        provider = option.provider;
+        if (provider === "enum") return json(res, 200, { provider, option: option.name, total: option.choices.length, items: option.choices.map((v) => ({ value: v, label: v })) });
+      }
+      if (failChoices.includes(provider)) return fail(res, 500, "internal", `cannot list ${provider}`);
+      let items;
+      if (provider === "laws") items = LAW_CHOICES;
+      else if (provider === "presets") items = presets.map((p) => ({ value: p.name, label: p.stage }));
+      else if (provider === "runs" || provider === "sym_runs") {
+        const stages = q.get("stage")?.split(",");
+        items = runs.filter((r) => r.status === "succeeded" && (stages ? stages.includes(r.stage) : provider === "runs" || r.stage === "13_sym_run"))
+          .map((r) => ({ value: r.run_id, label: r.stage }));
+      } else if (provider in CHOICES) items = CHOICES[provider];
+      else return fail(res, 404, "not_found", `no provider ${provider}`);
+      const f = (q.get("filter") ?? "").toLowerCase();
+      if (f) items = items.filter((i) => i.value.toLowerCase().includes(f) || i.label.toLowerCase().includes(f));
+      const limit = Math.min(Math.max(Number(q.get("limit") ?? 200) || 200, 1), 1000);
+      return json(res, 200, { provider, ...(option ? { option: option.name } : {}), where: `mock ${provider}`, free_text: null, total: items.length, items: items.slice(0, limit) });
+    }
     if (path === "/v1/runs") return json(res, 200, { items: runs, next_cursor: null });
     if (head === "runs" && action === "view") {
       const job = jobs.find((j) => j.run_id === decodeURIComponent(id) && j.status === "succeeded");

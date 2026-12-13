@@ -2,7 +2,7 @@
 // DataSource over the local daemon (daemon-api.md): the export tree under /v1/dataset plus run control and query.
 import {
   DataSourceError,
-  type DaemonDataSource, type Job, type JobRequest, type Preset, type RunControl, type RunEvent, type RunStatus, type RunView,
+  type DaemonDataSource, type Job, type JobRequest, type Preset, type RunControl, type RunEvent, type RunStatus, type RunView, type CliChoices,
   type RunFile, type RunManifest, type RunSummary, type StageInfo, type StatsQuery, type StatsResult,
 } from "./contract";
 import { ExportReader, type Fetch, type Source } from "./static";
@@ -136,6 +136,11 @@ export class DaemonSource extends ExportReader implements DaemonDataSource {
     runs: (f: { stage?: string; status?: RunStatus; limit?: number } = {}) => this.items<RunSummary>("/runs" + query(f)),
     jobs: (f: { status?: RunStatus; limit?: number } = {}) => this.items<Job>("/jobs" + query(f)),
     manifest: (runId) => this.call<RunManifest>("GET", `/runs/${encodeURIComponent(runId)}`),
+    cliSchema: () => this.call<unknown>("GET", "/cli/schema"),
+    cliChoices: (q) =>
+      this.call<CliChoices>("GET", "/cli/choices" + query({
+        ...q.args, provider: q.provider, group: q.group, command: q.command, option: q.option, filter: q.filter || undefined, limit: q.limit,
+      })),
     runView: async (runId) => {
       try {
         return await this.call<RunView>("GET", `/runs/${encodeURIComponent(runId)}/view`);
