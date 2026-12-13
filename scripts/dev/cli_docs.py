@@ -97,6 +97,13 @@ def help_of(option: dict, lang: str) -> str:
     return option.get("help") or ""
 
 
+def summary_of(item: dict, lang: str) -> str:
+    """Group or command summary; the Korean page uses summary_ko when the schema has it, else the English text."""
+    if lang == "ko" and item.get("summary_ko"):
+        return item["summary_ko"]
+    return item["summary"]
+
+
 def values_cell(option: dict, t: dict) -> str:
     parts = []
     if option.get("choices"):
@@ -122,15 +129,16 @@ def default_cell(option: dict) -> str:
 def command_section(cmd: dict, lang: str) -> str:
     t = TEXT[lang]
     anchor = f"{cmd['group']}-{cmd['name']}"
-    lines = [f"### `{cmd['group']} {cmd['name']}` {{ #{anchor} }}", "", esc(cmd["summary"]), ""]
+    lines = [f"### `{cmd['group']} {cmd['name']}` {{ #{anchor} }}", "", esc(summary_of(cmd, lang)), ""]
     meta = [f"{t['kind']}: {t['kinds'].get(cmd['kind'], cmd['kind'])}"]
     if cmd.get("resource_class"):
         meta.append(f"{t['resource']}: `{cmd['resource_class']}`")
     if cmd.get("secrets"):
         meta.append(f"{t['secrets']}: " + ", ".join(f"`{s}`" for s in cmd["secrets"]))
     lines += ["; ".join(meta), ""]
-    if cmd.get("description") and cmd["description"].strip() != cmd["summary"].strip():
-        lines += [cmd["description"].strip(), ""]
+    description = cmd.get("description_ko") if lang == "ko" and cmd.get("description_ko") else cmd.get("description")
+    if description and description.strip() != summary_of(cmd, lang).strip() and description.strip() != cmd["summary"].strip():
+        lines += [description.strip(), ""]
     if cmd.get("examples"):
         lines += [f"**{t['examples']}**", "", "```bash", *cmd["examples"], "```", ""]
     opts = cmd.get("options") or []
@@ -154,10 +162,10 @@ def command_section(cmd: dict, lang: str) -> str:
 def group_page(group: dict, commands: list[dict], lang: str) -> str:
     t = TEXT[lang]
     title = group["name"] if lang == "en" else f"{GROUP_TITLE_KO.get(group['name'], group['name'])} ({group['name']})"
-    out = [f"# `lawlean-cli {group['name']}`" if lang == "en" else f"# {title}", "", group["summary"], "",
+    out = [f"# `lawlean-cli {group['name']}`" if lang == "en" else f"# {title}", "", summary_of(group, lang), "",
            f"| {t['commands']} | {t['summary']} |", "|---|---|"]
     for c in commands:
-        out.append(f"| [`{c['name']}`](#{c['group']}-{c['name']}) | {esc(c['summary'])} |")
+        out.append(f"| [`{c['name']}`](#{c['group']}-{c['name']}) | {esc(summary_of(c, lang))} |")
     out.append("")
     for c in commands:
         out.append(command_section(c, lang))
@@ -173,7 +181,7 @@ def index_page(doc: dict, lang: str) -> str:
            f"| {t['group']} | {t['commands']} | {t['summary']} |", "|---|---|---|"]
     for g in doc["groups"]:
         n = sum(1 for c in doc["commands"] if c["group"] == g["name"])
-        out.append(f"| [`{g['name']}`]({g['name']}.md) | {n} | {esc(g['summary'])} |")
+        out.append(f"| [`{g['name']}`]({g['name']}.md) | {n} | {esc(summary_of(g, lang))} |")
     out += ["", f"## {t['providers']}", "", t["providers_lead"], "", f"| {t['provider']} | {t['where']} |", "|---|---|"]
     for p in doc["providers"]:
         out.append(f"| `{p['name']}` | {esc(p['where'])} |")
@@ -183,7 +191,7 @@ def index_page(doc: dict, lang: str) -> str:
 
 def explorer_page(doc: dict, lang: str) -> str:
     t = TEXT[lang]
-    return (f"---\nhide:\n  - toc\n---\n\n# {t['explorer_title']}\n\n{t['explorer_lead']}\n\n"
+    return (f"---\nhide:\n  - navigation\n  - toc\n---\n\n# {t['explorer_title']}\n\n{t['explorer_lead']}\n\n"
             f"{{{{ cli-explorer }}}}\n\n<noscript>{t['jsfail']}</noscript>\n")
 
 
