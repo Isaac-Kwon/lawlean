@@ -80,12 +80,13 @@ class Graph:
     used_terms: set       # term ids used somewhere
     inbound: dict         # law → [(cited article, citing unit)] from its subordinate rules
     out: Path
+    aux: Path | None = None   # where legal/cc_decisions.jsonl and temporal/drift.csv are read from (default: out)
 
     def exists(self, uid: str) -> bool:
         return uid in self.deleted or ("." not in uid and uid in self.laws)
 
 
-def load_graph(out: Path, say=print) -> Graph:
+def load_graph(out: Path, say=print, aux: Path | None = None) -> Graph:
     laws = {l["uid"]: l for l in map(json.loads, (out / "laws.jsonl").open(encoding="utf-8"))}
     deleted, by_law = {}, defaultdict(list)
     for ln in (out / "units.jsonl").open(encoding="utf-8"):
@@ -121,7 +122,7 @@ def load_graph(out: Path, say=print) -> Graph:
         for ln in up.open(encoding="utf-8"):
             used.add(json.loads(ln)["term_id"])
     say(f"  edges {sum(map(len, edges.values())):,}, terms {sum(map(len, terms.values())):,}")
-    return Graph(laws, deleted, by_law, edges, terms, used, inbound, out)
+    return Graph(laws, deleted, by_law, edges, terms, used, inbound, out, aux)
 
 
 def _def_body(text: str) -> str:
@@ -510,7 +511,7 @@ def corpus_checks(graph: Graph | None, syms: dict, today: str, laws_filter: set 
             eff = graph.laws[law].get("effective") or ""
             if eff > today:
                 add("X1", law, law, eff)
-        dp = graph.out / "temporal" / "drift.csv"
+        dp = (graph.aux or graph.out) / "temporal" / "drift.csv"
         if dp.exists():
             with dp.open(encoding="utf-8") as fh:
                 for r in csv.DictReader(fh):
@@ -518,7 +519,7 @@ def corpus_checks(graph: Graph | None, syms: dict, today: str, laws_filter: set 
                     if (r.get("drift") or r.get("is_drift") or "").lower() in ("1", "true", "yes", "drift") and \
                             (not laws_filter or law_of(src) in laws_filter):
                         add("X2", law_of(src), src, r.get("target") or r.get("dst") or "")
-        cp = graph.out / "legal" / "cc_decisions.jsonl"
+        cp = (graph.aux or graph.out) / "legal" / "cc_decisions.jsonl"
         if cp.exists():
             void = {}
             for ln in cp.open(encoding="utf-8"):

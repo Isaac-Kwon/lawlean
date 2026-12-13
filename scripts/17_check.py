@@ -70,7 +70,7 @@ def lean_name(group: str) -> str:
 
 
 def collect(a) -> dict:
-    graph = defects.load_graph(a.out, say) if a.out else None
+    graph = defects.load_graph(a.out, say, a.aux) if a.out else None
     parent_of = (lambda law: graph.laws.get(law, {}).get("parent_uid")) if graph else None
     docs = defects.load_sym(a.run, parent_of, say) if a.run else {}
     want = set(a.laws.split(",")) if a.laws else None
@@ -396,6 +396,7 @@ def main() -> None:
     ap.add_argument("cmd", choices=["check", "lean", "verify", "all"])
     ap.add_argument("--run", type=Path, help="sym run dir (out/sym_run/<name>), answers.jsonl or a sym doc")
     ap.add_argument("--out", type=Path, help="pipeline output dir (laws.jsonl, units.jsonl, edges.jsonl …)")
+    ap.add_argument("--aux", type=Path, help="dir holding legal/cc_decisions.jsonl and temporal/drift.csv when --out has none")
     ap.add_argument("--dest", type=Path, help="report dir (default RUN/check or OUT/check)")
     ap.add_argument("--laws", help="only these law groups (comma-separated law uids)")
     ap.add_argument("--today", default=lock()["pinned_at"],
@@ -403,7 +404,16 @@ def main() -> None:
     ap.add_argument("--examples", type=int, default=8, help="examples per defect class in summary.md")
     ap.add_argument("-j", "--jobs", type=int, default=max(1, (os.cpu_count() or 2) // 2), help="parallel Lean processes")
     ap.add_argument("--timeout", type=int, default=600, help="seconds per Lean file")
+    ap.add_argument("--new-run", action="store_true",
+                    help="write into a new run under <workspace>/out/runs/ with a manifest (inputs are only read)")
+    ap.add_argument("--note", default="", help="free text recorded in the manifest of a --new-run")
     a = ap.parse_args()
+    if a.new_run:
+        if a.dest or a.cmd == "verify":
+            ap.error("--new-run takes neither --dest nor verify")
+        if not (a.run or a.out):
+            ap.error("--run and/or --out")
+        return run_in_new_run(a)
     if not a.dest:
         base = a.run if a.run and a.run.is_dir() else (a.run.parent if a.run else a.out)
         if not base:
@@ -411,6 +421,10 @@ def main() -> None:
         a.dest = base / "check"
     if a.cmd != "verify" and not (a.run or a.out):
         ap.error("--run and/or --out")
+    dispatch(a)
+
+
+def dispatch(a) -> None:
     if a.cmd == "check":
         cmd_check(a)
     elif a.cmd == "lean":
@@ -424,6 +438,39 @@ def main() -> None:
             cmd_verify(a)
         else:
             say("lake not on PATH: skipped verify (run `python3 scripts/17_check.py verify --dest …` where Lean is installed)")
+
+
+def run_in_new_run(a) -> None:
+    """A lawlean.run/v1 run: inputs by hash, pins, code commit, parameters; the report is the `check/` directory."""
+    from lawlean.platform import runs
+    from lawlean.quality import runio
+    from lawlean.quality.stagerun import stage_run
+    ws = runio.workspace()
+    pins = runio.pins(ws / "data", ("legalize-kr",))
+    files: list[Path] = []
+    for d in (a.out, a.aux):
+        if d:
+            files += [p for p in (d / "laws.jsonl", d / "units.jsonl", d / "edges.jsonl", d / "terms.jsonl",
+                                  d / "term_uses.jsonl", d / "legal" / "cc_decisions.jsonl", d / "temporal" / "drift.csv")
+                      if p.is_file()]
+    sym = a.run
+    sym_docs = sorted((sym / "lean").glob("*.json")) if sym and sym.is_dir() and (sym / "lean").is_dir() else []
+    if sym and not sym_docs:
+        files.append(sym / "answers.jsonl" if sym.is_dir() else sym)
+    params = {"cmd": a.cmd, "today": a.today, "laws": a.laws, "examples": a.examples, "note": a.note,
+              "graph_dir": a.out.resolve().relative_to(ws).as_posix() if a.out else None,
+              "aux_dir": a.aux.resolve().relative_to(ws).as_posix() if a.aux else None,
+              "sym_dir": sym.resolve().relative_to(ws).as_posix() if sym else None,
+              "sym_docs": len(sym_docs),
+              "sym_docs_sha256": runs.sha256_bytes("".join(f"{runs.sha256_file(p)}  {p.name}\n" for p in sym_docs).encode("utf-8"))
+              if sym_docs else None}
+    with stage_run(ws, "17_check", params, files, pins) as sr:
+        a.dest = sr.dir / "check"
+        sr.output("check/", "check_report")
+        dispatch(a)
+        sr.counts = {"unit": "finding", "findings": sum(1 for _ in (a.dest / "defects.jsonl").open(encoding="utf-8"))}
+    say(f"run {sr.run.id}")
+    print(sr.dir)
 
 
 if __name__ == "__main__":
