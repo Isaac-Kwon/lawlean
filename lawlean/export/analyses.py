@@ -202,6 +202,20 @@ def rename_keys(obj, names: dict[str, str]):
     return obj
 
 
+HTML_TAG = re.compile(r"<(?:img|a|br|table|tr|td|span|div|p|font)\b[^>]*(?:>|$)", re.I)
+
+
+def strip_markup(obj):
+    """Cuts markup fragments out of strings (a truncated `<img src="http://www` of the source text is not a label)."""
+    if isinstance(obj, str):
+        return HTML_TAG.sub("", obj).rstrip() if "<" in obj else obj
+    if isinstance(obj, dict):
+        return {k: strip_markup(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [strip_markup(v) for v in obj]
+    return obj
+
+
 def drop_keys(obj, keys: set[str]):
     if isinstance(obj, dict):
         return {k: drop_keys(v, keys) for k, v in obj.items() if k not in keys}
@@ -491,7 +505,7 @@ def pa_family(root: Path, out_root: Path, family: str, spec: dict, override: str
         out_header = [header[i] for i in keep]
         if name.startswith("law_metrics.") and out_header[0] == "uid":   # one key name in every law_metrics table
             out_header[0] = "law_uid"
-        lines = ["\t".join(r[i] for i in keep) for r in rows]
+        lines = ["\t".join(strip_markup(r[i]) for i in keep) for r in rows]
         if name == "items.tsv" and spec.get("group_labels") and "kind" in header:   # label column of the groups
             k = header.index("kind")
             out_header.append("label")
@@ -630,7 +644,7 @@ def _bundle_law(args):
         for e in r.get("delegation", {}).get("lower_articles", []):
             if e.get("cites") == r["uid"]:
                 del e["cites"]
-        lines.append(json_line(lean(shrink(r, r["uid"], law))))
+        lines.append(json_line(lean(shrink(strip_markup(r), r["uid"], law))))
         kept += 1
     return law, sha, lines, len(recs), kept, titles
 

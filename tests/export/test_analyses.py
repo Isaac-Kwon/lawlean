@@ -209,3 +209,7 @@ def test_source_ref_records_code_and_superseded_graph(tmp_path):
     ref = analyses.source_ref(runs / "20261213-000002-survey_x-cccc", {})
     assert ref["code_commit"] == "c" * 40 and ref["code_dirty"] is False
     assert ref["graph_run"].endswith("aaaa") and ref["graph_superseded_by"].endswith("bbbb")
+
+
+def test_strip_markup_keeps_amendment_markers():
+    assert analyses.strip_markup({"a": ["자산 <img src=\"http://www"], "b": "<개정 2018.12.24>"}) == {"a": ["자산"], "b": "<개정 2018.12.24>"}
