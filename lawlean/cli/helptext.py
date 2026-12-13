@@ -226,5 +226,7 @@ STAGE_PARAM: dict[tuple[str, str], str] = {
     ("18_batch_stats", "top"): "Number of most expensive articles to list.",
     ("08_term_clusters", "top"): "Number of most frequent terms to keep.",
     ("10_decompose", "samples"): "Number of example sentences kept per pattern.",
+    ("q7_rule_checks", "sanctions"): "Run of extract_rules whose sanction records are checked (or a sanctions.jsonl path); empty skips the sanction check.",
+    ("q7_rule_checks", "judgements"): "JSON file with the hand judgement of the 30-row samples; its hash is kept in the run.",
     ("12_base_vocab", "lean"): "Law uid for which a Lean scaffold of the base vocabulary is written.",
 }
