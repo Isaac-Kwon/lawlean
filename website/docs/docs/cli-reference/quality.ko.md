@@ -19,6 +19,8 @@
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `lean`
 
+<a href="../command-flow/#quality.check">명령 흐름</a>
+
 파이썬과 Lean의 결함 점검. 쓰는 산출물: `check_report`.
 
 **예시**
@@ -46,6 +48,8 @@ lawlean-cli quality check --job
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#quality.check-pins">명령 흐름</a>
+
 **예시**
 
 ```bash
@@ -64,6 +68,8 @@ lawlean-cli quality check-pins
 원문에서 IR로의 범위 점검 (누락 확인과 앵커)
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#quality.coverage">명령 흐름</a>
 
 원문에서 IR로의 범위 점검 (누락 확인과 앵커). 앞선 실행의 산출물을 읽습니다: `laws`, `parsed_docs`, `sym_answers` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `coverage_report`.
 
@@ -88,6 +94,8 @@ sym 답의 모든 술어가 원문에 근거하는지 점검
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#quality.grounding">명령 흐름</a>
+
 **예시**
 
 ```bash
@@ -107,6 +115,8 @@ lawlean-cli quality grounding --run <RUN>
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#quality.linkcheck">명령 흐름</a>
+
 **예시**
 
 ```bash
@@ -124,6 +134,8 @@ lawlean-cli quality linkcheck
 IR 없이 하는 규칙 점검 (인용 문구, 삭제된 조문을 가리키는 벌칙, R3 간주)
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#quality.rule-checks">명령 흐름</a>
 
 IR 없이 하는 규칙 점검 (인용 문구, 삭제된 조문을 가리키는 벌칙, R3 간주). 앞선 실행의 산출물을 읽습니다: `edges`, `laws`, `parsed_docs`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `rule_checks`.
 
@@ -148,6 +160,8 @@ lawlean-cli quality rule-checks --job
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#quality.spdx">명령 흐름</a>
+
 **예시**
 
 ```bash
@@ -166,6 +180,8 @@ lawlean-cli quality spdx
 그래프의 조문 참조 점검 (검토 후보)
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#quality.verify-refs">명령 흐름</a>
 
 **예시**
 

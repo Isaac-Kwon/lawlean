@@ -20,6 +20,8 @@ Lean을 템플릿으로 다시 평이한 한국어로
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#lean.backtranslate">명령 흐름</a>
+
 환경 변수: `LAWLEAN_LAWS`, `LAWLEAN_UNITS`
 
 **예시**
@@ -41,6 +43,8 @@ Lean 초안을 모아 컴파일
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `lean`
 
+<a href="../command-flow/#lean.check">명령 흐름</a>
+
 환경 변수: `LAWLEAN_LAWS`
 
 **예시**
@@ -61,6 +65,8 @@ lawlean-cli lean check --out <OUT> --lean-root <LEAN_ROOT> --law <LAW>
 미성년자의 법률행위와 취소를 다룬 Lean 모형의 결정표 (민법)
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `lean`
+
+<a href="../command-flow/#lean.civil-minor-table">명령 흐름</a>
 
 환경 변수: `LAWLEAN_LAWS`
 
@@ -85,6 +91,8 @@ sym 문서에서 기호 그룹 하나의 Lean 버전 둘 만들기
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#lean.emit">명령 흐름</a>
+
 환경 변수: `LAWLEAN_LAWS`
 
 **예시**
@@ -105,6 +113,8 @@ lawlean-cli lean emit --sym <SYM>
 IR에서 Lean으로의 결정적 변환 (모델 없음)
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#lean.gold-to-lean">명령 흐름</a>
 
 환경 변수: `LAWLEAN_LAWS`
 
@@ -131,6 +141,8 @@ sym 문서를 변이시켜 Lean이 변이본을 거부하는지 확인
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `lean`
 
+<a href="../command-flow/#lean.mutants">명령 흐름</a>
+
 환경 변수: `LAWLEAN_LAWS`
 
 **예시**
@@ -154,6 +166,8 @@ lawlean-cli lean mutants --sym <SYM>
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#lean.pipa-build">명령 흐름</a>
+
 환경 변수: `LAWLEAN_LAWS`
 
 **예시**
@@ -176,6 +190,8 @@ lawlean-cli lean pipa-build
 채택된 sym 답을 법령 그룹별 Lean으로 바꿔 컴파일
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `lean`
+
+<a href="../command-flow/#lean.sym-lean-batch">명령 흐름</a>
 
 환경 변수: `LAWLEAN_LAWS`
 
@@ -204,6 +220,8 @@ lawlean-cli lean sym-lean-batch <CMD> --run <RUN>
 Lean 검증 모음 실행
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `lean`
+
+<a href="../command-flow/#lean.validate">명령 흐름</a>
 
 환경 변수: `LAWLEAN_LAWS`
 

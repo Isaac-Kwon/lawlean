@@ -29,6 +29,7 @@
       valueText: "A choice of {o}.", useValue: "Use this value", inUse: "In the line",
       tabCommands: "Commands", tabEnv: "Environment", envTitle: "Environment variables", envNote: "Variables lawlean reads. Values of secrets are never shown here.",
       scope: { user: "You set these", system: "Set by the system", internal: "Internal", dev: "Development" }, moreVars: "+{n} more", secret: "secret", allowed: "allowed", whenUnset: "when unset", readBy: "Read by", envSection: "Environment", noEnvDefault: "no default",
+      flowLink: "Command flow", flowText: "What this command reads, what it writes, what runs before and after it.",
       hint: "Click a token or a node. Arrow keys move in the tree, Enter builds the line, Escape goes up one level."
     },
     ko: {
@@ -51,6 +52,7 @@
       valueText: "{o}의 선택지입니다.", useValue: "이 값 쓰기", inUse: "명령줄에 있음",
       tabCommands: "명령", tabEnv: "환경 변수", envTitle: "환경 변수", envNote: "lawlean이 읽는 환경 변수입니다. 비밀값은 여기에 표시하지 않습니다.",
       scope: { user: "직접 설정", system: "시스템이 설정", internal: "내부용", dev: "개발용" }, moreVars: "+{n}개 더", secret: "비밀값", allowed: "허용값", whenUnset: "설정하지 않으면", readBy: "읽는 명령", envSection: "환경 변수", noEnvDefault: "기본값 없음",
+      flowLink: "명령 흐름", flowText: "이 명령이 읽는 것, 쓰는 것, 앞뒤로 실행할 명령을 봅니다.",
       hint: "토큰이나 노드를 누르세요. 트리에서는 방향키로 움직이고, Enter로 명령줄을 만들고, Escape로 한 단계 올라갑니다."
     }
   };
@@ -408,6 +410,12 @@
       if (n.kind === "command" && n.data.examples && n.data.examples.length) {
         var pre = el("pre", "cx-pre"); pre.appendChild(el("code", null, n.data.examples.join("\n")));
         card.appendChild(section(S.examples, pre));
+      }
+      if (n.kind === "command") {
+        var fl = el("p", "cx-flowlink"), fa = el("a", null, S.flowLink);
+        fa.href = "../command-flow/#" + n.data.id;
+        fl.appendChild(fa); fl.appendChild(document.createTextNode(" " + S.flowText));
+        card.appendChild(fl);
       }
       var ex = el("pre", "cx-pre cx-example"); ex.appendChild(el("code", null, "$ " + exampleOf(n)));
       card.appendChild(section(S.example, ex));
@@ -927,6 +935,8 @@
     renderLine();
     renderDetail();
     prevKeys = {};
+    var fromHash = /^#(c:[\w.-]+)$/.exec(location.hash);
+    if (fromHash && nodes[fromHash[1]]) select(fromHash[1], true);
 
     return {
       model: { counts: model.counts, nodeIds: Object.keys(nodes) },

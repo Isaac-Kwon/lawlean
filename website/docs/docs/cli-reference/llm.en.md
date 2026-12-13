@@ -27,6 +27,8 @@ Per-article LLM analysis (`classify`, `ir`, `refcheck`, `lean`, `holding`, `conf
 
 Kind: stage (writes a run with a manifest); Resource class: `llm`
 
+<a href="../command-flow/#llm.batch">Command flow</a>
+
 Per-article LLM analysis (`classify`, `ir`, `refcheck`, `lean`, `holding`, `conflict`). Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `parsed_docs`, `term_uses`, `terms`, `units` (the current run of the producing stage unless --input-run names another). Writes: `llm_answers`. Calls a model and can cost money: it asks for confirmation (--yes).
 
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MAX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_PIN_SLOTS`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
@@ -62,6 +64,8 @@ Download raw batch results
 
 Kind: stage (writes a run with a manifest); Resource class: `io`
 
+<a href="../command-flow/#llm.batch-fetch">Command flow</a>
+
 Download raw batch results. Reads the outputs of earlier runs: `batch_state` (the current run of the producing stage unless --input-run names another). Writes: `batch_results`.
 
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
@@ -84,6 +88,8 @@ lawlean-cli llm batch-fetch --job
 Download the results of every recorded batch
 
 Kind: tool (a script behind one command); Resource class: `io`
+
+<a href="../command-flow/#llm.batch-fetch-all">Command flow</a>
 
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
@@ -108,6 +114,8 @@ List Anthropic batches known from the local record
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#llm.batch-list">Command flow</a>
+
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
 **Examples**
@@ -127,6 +135,8 @@ lawlean-cli llm batch-list
 Map downloaded batch results to articles and recheck them
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#llm.batch-map">Command flow</a>
 
 Map downloaded batch results to articles and recheck them. Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `parsed_docs`, `term_uses`, `terms` (the current run of the producing stage unless --input-run names another). Writes: `batch_mapping`.
 
@@ -153,6 +163,8 @@ Plan how batch results map back to articles
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#llm.batch-plan">Command flow</a>
+
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
 **Examples**
@@ -176,6 +188,8 @@ lawlean-cli llm batch-plan --out <OUT>
 Token and cost statistics of a batch run
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#llm.batch-stats">Command flow</a>
 
 Token and cost statistics of a batch run. Reads the outputs of earlier runs: `batch_results`, `batch_state`, `sym_answers`, `sym_plan` (the current run of the producing stage unless --input-run names another). Writes: `batch_stats`.
 
@@ -201,6 +215,8 @@ Explain low per-slot axis scores of one bench raw file
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#llm.bench-diag">Command flow</a>
+
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
 **Examples**
@@ -222,6 +238,8 @@ lawlean-cli llm bench-diag <RAW>
 Throughput and accuracy of a model server by concurrency and thinking mode
 
 Kind: tool (a script behind one command); Resource class: `llm`
+
+<a href="../command-flow/#llm.bench-llm">Command flow</a>
 
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
@@ -264,6 +282,8 @@ Quick choice questions to a decision model
 
 Kind: tool (a script behind one command); Resource class: `llm`
 
+<a href="../command-flow/#llm.decider">Command flow</a>
+
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
 **Examples**
@@ -293,6 +313,8 @@ lawlean-cli llm decider --units <UNITS>
 Ladder runner: small local sample, then Haiku sync, then batch
 
 Kind: tool (a script behind one command); Resource class: `llm`
+
+<a href="../command-flow/#llm.ladder">Command flow</a>
 
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
@@ -335,6 +357,8 @@ Backfill direct object and subject matter
 
 Kind: stage (writes a run with a manifest); Resource class: `llm`
 
+<a href="../command-flow/#llm.sym-axes">Command flow</a>
+
 Backfill direct object and subject matter. Reads the outputs of earlier runs: `edges`, `laws`, `parsed_docs`, `sym_answers` (the current run of the producing stage unless --input-run names another). Writes: `sym_axes`. Calls a model and can cost money: it asks for confirmation (--yes).
 
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
@@ -365,6 +389,8 @@ Compare sym runs
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
+<a href="../command-flow/#llm.sym-compare">Command flow</a>
+
 Compare sym runs. Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `parsed_docs`, `sym_answers`, `term_uses`, `terms` (the current run of the producing stage unless --input-run names another). Writes: `sym_report`.
 
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
@@ -387,6 +413,8 @@ lawlean-cli llm sym-compare --job
 Merge sym answers, one row per article
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#llm.sym-merge">Command flow</a>
 
 Merge sym answers, one row per article. Reads the outputs of earlier runs: `sym_answers` (the current run of the producing stage unless --input-run names another). Writes: `sym_merged`.
 
@@ -411,6 +439,8 @@ lawlean-cli llm sym-merge --job
 Symbolic IR with an LLM
 
 Kind: stage (writes a run with a manifest); Resource class: `llm`
+
+<a href="../command-flow/#llm.sym-run">Command flow</a>
 
 Symbolic IR with an LLM. Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `parsed_docs`, `term_uses`, `terms` (the current run of the producing stage unless --input-run names another). Writes: `sym_answers`, `sym_plan`, `sym_report`. Calls a model and can cost money: it asks for confirmation (--yes).
 
@@ -448,6 +478,8 @@ lawlean-cli llm sym-run --job
 Trial: can a local model write the symbolic IR for a few articles
 
 Kind: tool (a script behind one command); Resource class: `llm`
+
+<a href="../command-flow/#llm.sym-trial">Command flow</a>
 
 Environment: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 

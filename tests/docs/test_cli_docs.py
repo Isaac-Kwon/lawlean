@@ -811,3 +811,205 @@ def test_desktop_sidebar_has_no_repository_block_on_a_coloured_header(engine, se
     assert r is None or r["display"] == "none", r
     context.close()
 
+
+
+# ---------------------------------------------------------------- command flow (W14)
+FLOW_JSON = ROOT / "website" / "docs" / "assets" / "command-flow.json"
+
+
+def _flow():
+    return json.loads(FLOW_JSON.read_text(encoding="utf-8"))
+
+
+def _reach(flow, start, key_from, key_to, depth):
+    seen = {start: 0}
+    queue = [start]
+    while queue:
+        x = queue.pop(0)
+        if seen[x] >= depth:
+            continue
+        for e in flow["edges"]:
+            if e[key_from] == x and e[key_to] not in seen:
+                seen[e[key_to]] = seen[x] + 1
+                queue.append(e[key_to])
+    return seen
+
+
+def open_flow(browser, server, lang="en", path=None, **ctx):
+    context = browser.new_context(**ctx)
+    page = context.new_page()
+    errors = []
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" and not m.text.startswith("Failed to load resource") else None)
+    page.on("response", lambda r: errors.append(f"{r.status} {r.url}") if r.status >= 400 and r.url.startswith("http://127.0.0.1") and "sitemap.xml" not in r.url else None)
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(f"{server}{'' if lang == 'en' else '/ko'}/docs/cli-reference/command-flow/{path or ''}")
+    page.wait_for_selector("#cli-flow[data-ready='1']")
+    return context, page, errors
+
+
+def test_flow_data_is_generated_and_committed():
+    flow = _flow()
+    assert flow["schema"] == "lawlean.command-flow/v1" and len(flow["nodes"]) >= 100 and flow["edges"]
+    ids = {n["id"] for n in flow["nodes"]}
+    assert all(e["from"] in ids and e["to"] in ids for e in flow["edges"])
+
+
+KNOWN = ["collection.enumerate", "graph.build", "analysis.analyses"]
+
+
+@pytest.mark.parametrize("lang", ["en", "ko"])
+@pytest.mark.parametrize("cmd", KNOWN)
+def test_flow_pick_shows_predecessors_successors_and_chips(engine, server, lang, cmd):
+    flow = _flow()
+    context, page, errors = open_flow(engine, server, lang, viewport={"width": 1440, "height": 900})
+    page.evaluate("([id]) => { window.lawleanCmdFlow.setDepth(1, 1); window.lawleanCmdFlow.select(id); }", [cmd])
+    pre, suc = _reach(flow, cmd, "to", "from", 1), _reach(flow, cmd, "from", "to", 1)
+    want = set(pre) | set(suc)
+    assert set(page.evaluate("window.lawleanCmdFlow.visible()")) == want
+    x = lambda i: page.evaluate("i => document.querySelector(`g.cf-node[data-id='${i}']`).getBoundingClientRect().left", i)
+    for p in pre:
+        if p != cmd:
+            assert x(p) < x(cmd)
+    for s in suc:
+        if s != cmd:
+            assert x(s) > x(cmd)
+    for e in flow["edges"]:
+        if (e["to"] == cmd and e["from"] in pre) or (e["from"] == cmd and e["to"] in suc):
+            chip = page.locator(f"g.cf-chip[data-from='{e['from']}'][data-to='{e['to']}']")
+            assert chip.count() == 1, e
+            names = {a["artifact"] or a["option"] for a in e["artifacts"]}
+            assert set(chip.get_attribute("data-artifacts").split(",")) == names
+            first = sorted(names)[0] if len(names) == 1 else None
+            if first:
+                assert first in chip.text_content()
+    panel = page.inner_text(".cf-panel")
+    node = next(n for n in flow["nodes"] if n["id"] == cmd)
+    assert cmd in panel and all(i["artifact"] in panel for i in node["inputs"] if i["artifact"])
+    assert page.locator(".cf-panel a").nth(0).get_attribute("href").endswith(f"/{node['group']}/#{node['group']}-{node['name']}")
+    assert page.locator(".cf-panel a").nth(1).get_attribute("href").endswith(f"/explorer/#c:{cmd}")
+    assert errors == []
+    context.close()
+
+
+def test_flow_click_recentres_and_depth_control(engine, server):
+    flow = _flow()
+    context, page, errors = open_flow(engine, server, viewport={"width": 1440, "height": 900})
+    page.evaluate("window.lawleanCmdFlow.select('graph.build')")
+    page.locator("#cf-before").select_option("1"); page.locator("#cf-after").select_option("1")
+    n1 = len(page.evaluate("window.lawleanCmdFlow.visible()"))
+    page.locator("#cf-after").select_option("3")
+    assert len(page.evaluate("window.lawleanCmdFlow.visible()")) > n1
+    page.locator("#cf-after").select_option("1")
+    target = next(iter(_reach(flow, "graph.build", "from", "to", 1).keys() - {"graph.build"}))
+    page.locator(f"g.cf-node[data-id='{target}']").click()
+    assert page.evaluate("window.lawleanCmdFlow.state().sel") == target
+    assert page.evaluate("document.activeElement.dataset.id") == target
+    assert page.evaluate("location.hash") == "#" + target
+    # keyboard: arrows move, Enter re-centres
+    page.keyboard.press("ArrowLeft")
+    moved = page.evaluate("document.activeElement.dataset.id")
+    assert moved != target
+    page.keyboard.press("Enter")
+    assert page.evaluate("window.lawleanCmdFlow.state().sel") == moved
+    # search and the group list
+    page.fill("#cf-search", "survey-penalty"); page.press("#cf-search", "Enter")
+    assert page.evaluate("window.lawleanCmdFlow.state().sel") == "analysis.survey-penalty"
+    page.locator("#cf-pick").select_option("quality.check")
+    assert page.evaluate("window.lawleanCmdFlow.state().sel") == "quality.check"
+    assert errors == []
+    context.close()
+
+
+def test_flow_hash_opens_the_command(engine, server):
+    context, page, errors = open_flow(engine, server, path="#llm.sym-run")
+    assert page.evaluate("window.lawleanCmdFlow.state().sel") == "llm.sym-run"
+    context.close()
+
+
+@pytest.mark.parametrize("lang", ["en", "ko"])
+def test_flow_full_pipeline_is_laid_out_left_to_right(engine, server, lang):
+    flow = _flow()
+    context, page, errors = open_flow(engine, server, lang, viewport={"width": 1440, "height": 900})
+    page.locator("button.cf-view").nth(1).click()
+    stages_ = [n["id"] for n in flow["nodes"] if n["kind"] == "stage"]
+    assert set(page.evaluate("window.lawleanCmdFlow.visible()")) == set(stages_)
+    xs = page.evaluate("() => Object.fromEntries([...document.querySelectorAll('g.cf-node')].map(g => [g.dataset.id, g.getBoundingClientRect().left]))")
+    for e in flow["edges"]:
+        if e["from"] in xs and e["to"] in xs:
+            assert xs[e["from"]] < xs[e["to"]], e
+    page.locator("#cf-tools").check()
+    assert len(page.evaluate("window.lawleanCmdFlow.visible()")) > len(stages_)
+    assert page.locator("#cf-tools").is_visible()
+    assert errors == []
+    context.close()
+
+
+@pytest.mark.parametrize("lang", ["en", "ko"])
+@pytest.mark.parametrize("width", [1280, 1440, 390])
+def test_flow_page_keeps_navigation_and_never_widens_the_page(engine, server, lang, width):
+    context, page, errors = open_flow(engine, server, lang, viewport={"width": width, "height": 900})
+    page.evaluate("window.lawleanCmdFlow.setDepth(3, 3); window.lawleanCmdFlow.select('collection.enumerate')")
+    r = page.evaluate("({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth})")
+    assert r["sw"] <= r["cw"], r
+    side = page.locator(".md-sidebar--primary")
+    if width >= 1280:
+        assert side.is_visible() and side.locator("a.md-nav__link").count() > 5
+    box = page.evaluate("(() => { const e = document.querySelector('.cf-scroll'); return {sw: e.scrollWidth, cw: e.clientWidth, ox: getComputedStyle(e).overflowX}; })()")
+    assert box["ox"] == "auto"
+    if width == 390:
+        assert box["sw"] > box["cw"]  # wide diagram scrolls in its own box
+    page.locator("button.cf-view").nth(1).click()
+    r = page.evaluate("({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth})")
+    assert r["sw"] <= r["cw"], r
+    assert errors == []
+    context.close()
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_flow_text_has_contrast(browser, server, scheme):
+    context, page, errors = open_flow(browser, server, color_scheme=scheme)
+    page.evaluate("s => document.body.setAttribute('data-md-color-scheme', s)", "slate" if scheme == "dark" else "default")
+    page.wait_for_timeout(100)
+    c = page.evaluate("""() => { const q = s => getComputedStyle(document.querySelector(s));
+        const probe = document.createElement('i'); document.querySelector('.cf').appendChild(probe);
+        const col = v => { probe.style.color = v; return getComputedStyle(probe).color; };
+        return {bg: col('var(--md-default-bg-color)'), lab: q('.cf-lab').fill, chip: q('.cf-chip text').fill, g: col('var(--k-group)'), c: col('var(--k-command)'),
+                o: col('var(--k-option)'), v: col('var(--k-value)'), mute: col('var(--md-default-fg-color--light)')}; }""")
+    for k in ("g", "c", "o", "v"):
+        assert _contrast(_hex(c[k]), _hex(c["bg"])) >= 4.5, (scheme, k, c)
+    assert _contrast(_hex(c["lab"]), _hex(c["bg"])) >= 4.5 and _contrast(_hex(c["chip"]), _hex(c["bg"])) >= 4.5
+    context.close()
+
+
+def test_flow_texts_follow_the_korean_rules():
+    for lang in ("en", "ko"):
+        text = "\n".join(p.read_text(encoding="utf-8") for p in cli_docs.PAGES.glob(f"command-flow.{lang}.md"))
+        if lang == "ko":
+            assert "남습니다" not in text and "붙습니다" not in text
+    js = (ROOT / "website" / "docs" / "assets" / "cli-flow.js").read_text(encoding="utf-8")
+    assert "남습니다" not in js and "붙습니다" not in js
+    gaps = [x for x in (cli_docs.PAGES / "command-flow.ko.md").read_text(encoding="utf-8").splitlines() if x.startswith("- ")]
+    assert len(gaps) == 4 and all("`" in x for x in gaps[:3])  # identifiers are in backticks
+
+
+def test_flow_screenshots(browser, server):
+    out = os.environ.get("LAWLEAN_DOCS_SHOTS")
+    if not out:
+        pytest.skip("set LAWLEAN_DOCS_SHOTS=<dir> to write screenshots")
+    out = Path(out) / "cmd-flow"
+    out.mkdir(parents=True, exist_ok=True)
+    for lang in ("en", "ko"):
+        for device, size in {"1440": {"width": 1440, "height": 900}, "390": {"width": 390, "height": 844}}.items():
+            for scheme in ("light", "dark"):
+                for view in ("focus", "full"):
+                    context, page, errors = open_flow(browser, server, lang, viewport=size, color_scheme=scheme)
+                    page.evaluate("s => document.body.setAttribute('data-md-color-scheme', s)", "slate" if scheme == "dark" else "default")
+                    page.evaluate("window.lawleanCmdFlow.select('graph.build')")
+                    if view == "full":
+                        page.evaluate("window.lawleanCmdFlow.setView('full')")
+                    page.locator("#cli-flow").scroll_into_view_if_needed()
+                    page.wait_for_timeout(500)
+                    page.add_style_tag(content=".md-header{visibility:hidden}")
+                    page.locator("#cli-flow").screenshot(path=str(out / f"flow-{lang}-{device}-{scheme}-{view}.png"))
+                    assert errors == []
+                    context.close()

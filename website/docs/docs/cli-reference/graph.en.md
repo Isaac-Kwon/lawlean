@@ -22,6 +22,8 @@ Corpus-wide table of short law names
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
+<a href="../command-flow/#graph.alias-table">Command flow</a>
+
 Corpus-wide table of short law names. Reads the outputs of earlier runs: `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `aliases`.
 
 **Examples**
@@ -45,6 +47,8 @@ Name and reference graph
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
+<a href="../command-flow/#graph.build">Command flow</a>
+
 Name and reference graph. Reads the outputs of earlier runs: `laws`, `parsed_docs`, `units` (the current run of the producing stage unless --input-run names another). Writes: `article_order`, `edges`, `graph_report`, `law_graph`, `term_uses`, `terms`.
 
 **Examples**
@@ -67,6 +71,8 @@ lawlean-cli graph build --job
 Concept closure of a `term`, `article`, `actor` or act
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#graph.closure">Command flow</a>
 
 Concept closure of a `term`, `article`, `actor` or act. Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `term_uses`, `terms`, `units` (the current run of the producing stage unless --input-run names another). Writes: `closure`.
 
@@ -97,6 +103,8 @@ Compare two graph runs and list what changed
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#graph.compare-graphs">Command flow</a>
+
 **Examples**
 
 ```bash
@@ -120,6 +128,8 @@ References of administrative rules and ordinances
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
+<a href="../command-flow/#graph.ext-graph">Command flow</a>
+
 References of administrative rules and ordinances. Reads the outputs of earlier runs: `laws`, `parsed_docs`, `units` (the current run of the producing stage unless --input-run names another).
 
 **Examples**
@@ -142,6 +152,8 @@ lawlean-cli graph ext-graph --corpus <CORPUS> --job
 Law map data (`domains`, `folding`, `aggregated` cross-law edges, finding counts)
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#graph.lawmap">Command flow</a>
 
 Law map data (`domains`, `folding`, `aggregated` cross-law edges, finding counts). Reads the outputs of earlier runs: `edges`, `law_graph`, `laws` (the current run of the producing stage unless --input-run names another). Writes: `lawmap`.
 
@@ -171,6 +183,8 @@ Make or check the ministry-to-domain table of the law map
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#graph.lawmap-domain-table">Command flow</a>
+
 **Examples**
 
 ```bash
@@ -188,6 +202,8 @@ lawlean-cli graph lawmap-domain-table
 Precedent to statute graph (needs full history)
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#graph.precedent-graph">Command flow</a>
 
 Precedent to statute graph (needs full history). Reads the outputs of earlier runs: `docs_precedent`, `laws`, `parsed_docs`, `units` (the current run of the producing stage unless --input-run names another). Writes: `edges_precedent`.
 
@@ -212,6 +228,8 @@ HTML dashboard of the graph statistics
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#graph.visualize-dashboard">Command flow</a>
+
 **Examples**
 
 ```bash
@@ -228,6 +246,8 @@ lawlean-cli graph visualize-dashboard
 HTML view of the neighbourhood of one unit
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#graph.visualize-ego">Command flow</a>
 
 **Examples**
 
@@ -249,6 +269,8 @@ lawlean-cli graph visualize-ego --unit <UNIT>
 HTML view of the law-to-law graph
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#graph.visualize-laws">Command flow</a>
 
 **Examples**
 

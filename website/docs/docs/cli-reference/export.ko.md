@@ -17,6 +17,8 @@
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#export.analyses">명령 흐름</a>
+
 환경 변수: `LAWLEAN_LAWS`
 
 **예시**
@@ -40,6 +42,8 @@ lawlean-cli export analyses --to <TO>
 실행 결과를 lawlean-data 트리로 내보내기
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#export.data">명령 흐름</a>
 
 환경 변수: `LAWLEAN_LAWS`
 
@@ -65,6 +69,8 @@ lawlean-cli export data --run <RUN> --to <TO>
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
+<a href="../command-flow/#export.index">명령 흐름</a>
+
 채택된 실행으로 질의 카탈로그(통계, 본문 검색) 만들기. 쓰는 산출물: `catalog_report`.
 
 환경 변수: `LAWLEAN_LAWS`
@@ -88,6 +94,8 @@ lawlean-cli export index --job
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#export.precedent">명령 흐름</a>
+
 환경 변수: `LAWLEAN_LAWS`
 
 **예시**
@@ -106,6 +114,8 @@ lawlean-cli export precedent <TO>
 분석 데이터셋 릴리스(Parquet, CSV 표) 만들기
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#export.release">명령 흐름</a>
 
 환경 변수: `LAWLEAN_LAWS`
 
@@ -128,6 +138,8 @@ lawlean-cli export release --db <DB> --to <TO> --data-repo <DATA_REPO>
 내보내기 트리 하나를 데이터 트리와 Lean 트리로 나누기
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#export.split">명령 흐름</a>
 
 환경 변수: `LAWLEAN_LAWS`
 

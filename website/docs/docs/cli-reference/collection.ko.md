@@ -19,6 +19,8 @@
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `io`
 
+<a href="../command-flow/#collection.ccourt">명령 흐름</a>
+
 헌법재판소 결정. 앞선 실행의 산출물을 읽습니다: `laws` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `ccourt`.
 
 **예시**
@@ -43,6 +45,8 @@ lawlean-cli collection ccourt --job
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
+<a href="../command-flow/#collection.enumerate">명령 흐름</a>
+
 법령과 단위(조, 항 등) 열거. 쓰는 산출물: `enumerate_report`, `laws`, `parsed_docs`, `units`.
 
 **예시**
@@ -65,6 +69,8 @@ lawlean-cli collection enumerate --job
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
+<a href="../command-flow/#collection.enumerate-ext">명령 흐름</a>
+
 행정규칙, 조례, 판례 열거. 쓰는 산출물: `parsed_docs`.
 
 **예시**
@@ -86,6 +92,8 @@ lawlean-cli collection enumerate-ext --corpus <CORPUS> --job
 law.go.kr 공개 API: 수집, 네트워크 구축, 대조, 응답 하나 가져오기, 비교 (모든 모드)
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `io`; 읽는 비밀값: `LAWGO_OC`
+
+<a href="../command-flow/#collection.lawgo-api">명령 흐름</a>
 
 law.go.kr 수집기의 전체 명령줄입니다. `lawgo_collect`, `lawgo_build`, `lawgo_reconcile` 단계가 실행마다 매니페스트를 남기며 흔한 실행을 맡습니다. fetch나 compare가 필요하거나 단계에 없는 옵션이 필요할 때 이 명령을 씁니다.
 
@@ -126,6 +134,8 @@ lawlean-cli collection lawgo-api <COMMAND>
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
+<a href="../command-flow/#collection.lawgo-build">명령 흐름</a>
+
 수집한 law.go.kr 응답으로 만드는 법령 간 네트워크. 쓰는 산출물: `lawgo_network`.
 
 **예시**
@@ -145,6 +155,8 @@ lawlean-cli collection lawgo-build --job
 law.go.kr 공개 API 응답을 data/collection에 수집
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `io`; 읽는 비밀값: `LAWGO_OC`
+
+<a href="../command-flow/#collection.lawgo-collect">명령 흐름</a>
 
 law.go.kr 공개 API 응답을 data/collection에 수집. 앞선 실행의 산출물을 읽습니다: `laws` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `lawgo_collect`.
 
@@ -177,6 +189,8 @@ lawlean-cli collection lawgo-collect --job
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `io`; 읽는 비밀값: `LAWGO_OC`
 
+<a href="../command-flow/#collection.lawgo-collect-all">명령 흐름</a>
+
 판례를 뺀 law.go.kr 공개 API의 모든 대상 수집. 쓰는 산출물: `lawgo_collect_all`.
 
 환경 변수: `LAWGO_OC`
@@ -203,6 +217,8 @@ lawlean-cli collection lawgo-collect-all --job
 law.go.kr 네트워크와 참조 그래프를 대조
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#collection.lawgo-reconcile">명령 흐름</a>
 
 law.go.kr 네트워크와 참조 그래프를 대조. 앞선 실행의 산출물을 읽습니다: `edges`, `law_graph`, `lawgo_network`, `laws`, `term_uses`, `terms` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `lawgo_reconcile`.
 

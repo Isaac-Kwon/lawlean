@@ -52,6 +52,8 @@ Measurements quoted in the architecture decision records (Q3.2)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#analysis.adr-measure">Command flow</a>
+
 **Examples**
 
 ```bash
@@ -68,6 +70,8 @@ lawlean-cli analysis adr-measure
 Rule-based analyses on the graph
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.analyses">Command flow</a>
 
 Rule-based analyses on the graph. Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `term_uses`, `terms`, `units` (the current run of the producing stage unless --input-run names another). Writes: `analysis`.
 
@@ -91,6 +95,8 @@ Links from the corpus to the base vocabulary
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
+<a href="../command-flow/#analysis.base-vocab">Command flow</a>
+
 Links from the corpus to the base vocabulary. Reads the outputs of earlier runs: `laws`, `terms`, `units` (the current run of the producing stage unless --input-run names another). Writes: `base_links`.
 
 **Examples**
@@ -113,6 +119,8 @@ Build the base vocabulary files
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#analysis.base-vocab-build">Command flow</a>
+
 **Examples**
 
 ```bash
@@ -132,6 +140,8 @@ lawlean-cli analysis base-vocab-build --out <OUT>
 Clause split and particle role candidates (Q1.2)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.clauses">Command flow</a>
 
 **Examples**
 
@@ -157,6 +167,8 @@ Conflict candidates and report
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
+<a href="../command-flow/#analysis.conflicts">Command flow</a>
+
 Conflict candidates and report. Reads the outputs of earlier runs: `edges`, `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `analysis`.
 
 **Examples**
@@ -178,6 +190,8 @@ lawlean-cli analysis conflicts --job
 Split sentences into clauses
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.decompose">Command flow</a>
 
 Split sentences into clauses. Reads the outputs of earlier runs: `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `decomp`.
 
@@ -202,6 +216,8 @@ Analyses across rules, ordinances and precedents
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
+<a href="../command-flow/#analysis.ext-analyses">Command flow</a>
+
 Analyses across rules, ordinances and precedents. Reads the outputs of earlier runs: `edges`, `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `analysis`.
 
 **Examples**
@@ -222,6 +238,8 @@ lawlean-cli analysis ext-analyses --job
 Extract by rule what needs no model: `sanctions`, `delegations`, `comparisons`
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.extract-rules">Command flow</a>
 
 **Examples**
 
@@ -254,6 +272,8 @@ Measure how sym answers name their predicates (ADR 0004)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#analysis.foundation-measure">Command flow</a>
+
 **Examples**
 
 ```bash
@@ -276,6 +296,8 @@ Link administrative rules to the statute provisions that delegate to them (Q3.1)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#analysis.gosi-link">Command flow</a>
+
 **Examples**
 
 ```bash
@@ -294,6 +316,8 @@ lawlean-cli analysis gosi-link
 Implicit cross-law term links
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.implicit-terms">Command flow</a>
 
 Implicit cross-law term links. Reads the outputs of earlier runs: `law_graph`, `laws`, `terms`, `units` (the current run of the producing stage unless --input-run names another). Writes: `implicit_terms`.
 
@@ -317,6 +341,8 @@ lawlean-cli analysis implicit-terms --job
 Date table of the pinned snapshot and date-based queries (Q1.1)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.law-dates">Command flow</a>
 
 **Examples**
 
@@ -345,6 +371,8 @@ Statute-specific structures and checks
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
+<a href="../command-flow/#analysis.legal-checks">Command flow</a>
+
 Statute-specific structures and checks. Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `parsed_docs`, `term_uses`, `terms`, `units` (the current run of the producing stage unless --input-run names another). Writes: `analysis`.
 
 **Examples**
@@ -367,6 +395,8 @@ Open-texture registry
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
+<a href="../command-flow/#analysis.open-texture">Command flow</a>
+
 Open-texture registry. Reads the outputs of earlier runs: `units` (the current run of the producing stage unless --input-run names another). Writes: `analysis`.
 
 **Examples**
@@ -388,6 +418,8 @@ lawlean-cli analysis open-texture --job
 Clause-final predicates and action families
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.predicates">Command flow</a>
 
 Clause-final predicates and action families. Reads the outputs of earlier runs: `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `predicates`.
 
@@ -413,6 +445,8 @@ Rule routes over the pinned corpora (T0 prefilter)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#analysis.prefilter">Command flow</a>
+
 **Examples**
 
 ```bash
@@ -436,6 +470,8 @@ Compare sym answers across the corpus (Q5)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#analysis.q5-compare">Command flow</a>
+
 **Examples**
 
 ```bash
@@ -456,6 +492,8 @@ Corpus measurements for Q5
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#analysis.q5-corpus">Command flow</a>
+
 **Examples**
 
 ```bash
@@ -474,6 +512,8 @@ lawlean-cli analysis q5-corpus --out <OUT>
 Numbers in sym answers as typed values (N1.1)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.quantities">Command flow</a>
 
 Environment: `LAWLEAN_LAWS`
 
@@ -508,6 +548,8 @@ Article reading bundles: 준용 `targets`, `terms`, `delegation` chain, 부칙, 
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#analysis.reader-bundle">Command flow</a>
+
 **Examples**
 
 ```bash
@@ -536,6 +578,8 @@ Amendment impact index: what depends on each article, to what depth (RE3)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#analysis.reader-impact">Command flow</a>
+
 **Examples**
 
 ```bash
@@ -559,6 +603,8 @@ Draft lint: `complexity`, `style`, `abbreviations`, `delegation` scope and citat
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#analysis.reader-lint">Command flow</a>
+
 **Examples**
 
 ```bash
@@ -581,6 +627,8 @@ lawlean-cli analysis reader-lint <FILE> --graph <GRAPH>
 Per-actor obligation sheets: `filings`, `deadlines`, `forms`, `sanctions` (RE2)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.reader-obligations">Command flow</a>
 
 **Examples**
 
@@ -607,6 +655,8 @@ Similar-provision finder: nearest boilerplate cluster members and the majority f
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#analysis.reader-similar">Command flow</a>
+
 **Examples**
 
 ```bash
@@ -632,6 +682,8 @@ Defined-term and abbreviation consistency review candidates (PA4)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#analysis.survey-abbrev">Command flow</a>
+
 **Examples**
 
 ```bash
@@ -651,6 +703,8 @@ lawlean-cli analysis survey-abbrev --graph <GRAPH>
 Registry of bodies created by statute, who refers to them, near-duplicate names (PA9)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.survey-bodies">Command flow</a>
 
 **Examples**
 
@@ -672,6 +726,8 @@ Boilerplate clusters (shingles + MinHash), deviants and 양벌규정 without the
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#analysis.survey-boilerplate">Command flow</a>
+
 **Examples**
 
 ```bash
@@ -692,6 +748,8 @@ Article complexity metrics and composite score by law, ministry and year (PA2)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#analysis.survey-complexity">Command flow</a>
+
 **Examples**
 
 ```bash
@@ -711,6 +769,8 @@ lawlean-cli analysis survey-complexity --graph <GRAPH>
 Scope classes of the delegations: `stated`, `partial`, `blanket`, `procedure` (PA7)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.survey-delegation-scope">Command flow</a>
 
 **Examples**
 
@@ -733,6 +793,8 @@ Stage 03d on the graph run: periods, deeming, 준용, transitional rules, court 
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#analysis.survey-legal-checks">Command flow</a>
+
 **Examples**
 
 ```bash
@@ -752,6 +814,8 @@ lawlean-cli analysis survey-legal-checks --graph <GRAPH>
 Law and article network: degree, PageRank, k-core, `betweenness`, `communities`, `reading` burden (PA1)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.survey-network">Command flow</a>
 
 **Examples**
 
@@ -774,6 +838,8 @@ Penalty proportionality on sanction records; provisional, owner must confirm the
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#analysis.survey-penalty">Command flow</a>
+
 **Examples**
 
 ```bash
@@ -794,6 +860,8 @@ lawlean-cli analysis survey-penalty --graph <GRAPH> --rules <RULES>
 The same procedure with different periods, by procedure noun, with the outliers (PA8)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.survey-procedure-periods">Command flow</a>
 
 **Examples**
 
@@ -816,6 +884,8 @@ Plain-statute wording rule hits per law and ministry, from a sourced rule table 
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#analysis.survey-style">Command flow</a>
+
 **Examples**
 
 ```bash
@@ -836,6 +906,8 @@ lawlean-cli analysis survey-style --graph <GRAPH>
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#analysis.sym-analyze">Command flow</a>
+
 **Examples**
 
 ```bash
@@ -854,6 +926,8 @@ lawlean-cli analysis sym-analyze --run <RUN> --out <OUT>
 Time axis over the version chain (needs full history)
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.temporal">Command flow</a>
 
 Time axis over the version chain (needs full history). Reads the outputs of earlier runs: `edges`, `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `analysis`.
 
@@ -881,6 +955,8 @@ Frequent terms and clusters
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
+<a href="../command-flow/#analysis.term-clusters">Command flow</a>
+
 Frequent terms and clusters. Reads the outputs of earlier runs: `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `term_clusters`.
 
 **Examples**
@@ -906,6 +982,8 @@ Rule-based term types
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
+<a href="../command-flow/#analysis.term-types">Command flow</a>
+
 Rule-based term types. Reads the outputs of earlier runs: `laws`, `term_clusters` (the current run of the producing stage unless --input-run names another). Writes: `term_types`.
 
 **Examples**
@@ -928,6 +1006,8 @@ Cycles at article and unit level
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
+<a href="../command-flow/#analysis.unit-cycles">Command flow</a>
+
 Cycles at article and unit level. Reads the outputs of earlier runs: `edges`, `law_graph`, `laws`, `term_uses`, `terms` (the current run of the producing stage unless --input-run names another). Writes: `analysis`.
 
 **Examples**
@@ -948,6 +1028,8 @@ lawlean-cli analysis unit-cycles --job
 Legal verb lexicon candidates (Q1.3)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.verbs">Command flow</a>
 
 **Examples**
 

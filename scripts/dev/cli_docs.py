@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Generate the lawlean-cli reference pages and the explainer data from `lawlean-cli schema --json`.
 
-    python scripts/dev/cli_docs.py --write   # (re)write website/docs/assets/cli-schema.json and website/docs/docs/cli-reference/*
+    python scripts/dev/cli_docs.py --write   # (re)write website/docs/assets/cli-schema.json, command-flow.json and website/docs/docs/cli-reference/*
     python scripts/dev/cli_docs.py --check   # exit 1 when any generated file differs from what the schema gives now
 
 The schema JSON is the only source: the reference pages, the explainer (website/docs/assets/cli-explorer.js reads
@@ -11,6 +11,7 @@ website/hooks/cli_docs_check.py runs the same check at the start of every docs b
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import subprocess
 import sys
@@ -19,6 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "website" / "docs"
 SCHEMA_JSON = DOCS / "assets" / "cli-schema.json"
+FLOW_JSON = DOCS / "assets" / "command-flow.json"
 PAGES = DOCS / "docs" / "cli-reference"
 EXPECTED_SCHEMA = "lawlean.cli-schema/v1"
 
@@ -27,11 +29,13 @@ TEXT = {
         "index_title": "Command reference",
         "index_lead": "Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` "
                       "(`{schema}`): {groups} groups, {commands} commands, {options} options. "
-                      "To see how a command line is put together, use the [interactive explainer](explorer.md).",
+                      "To see how a command line is put together, use the [interactive explainer](explorer.md); "
+                      "to see what each command reads and writes, use the [command flow](command-flow.md).",
         "explorer_title": "Command explainer",
         "explorer_lead": "Pick a group, a command and options. The line updates, the tree opens the branch, and the "
                          "panel says what each token does, its type, its default and where its values come from. "
-                         "Nothing here is live: the values a real run would offer come from `lawlean-cli choices`.",
+                         "Nothing here is live: the values a real run would offer come from `lawlean-cli choices`. "
+                         "To see what a command reads, what it writes and what has to run before it, use the [command flow](command-flow.md).",
         "groups": "Groups", "group": "Group", "commands": "Commands", "summary": "Summary", "kind": "Kind",
         "usage": "Usage", "examples": "Examples", "options": "Options", "no_options": "This command has no options.",
         "option": "Option", "type": "Type", "default": "Default", "required": "Required", "values": "Values",
@@ -52,16 +56,33 @@ TEXT = {
         "env_cols": ["Variable", "Scope", "Type", "Default", "Meaning", "When unset", "Commands"],
         "env_secret": "secret", "env_all": "all", "env_none": "none (entry point)",
         "jsfail": "The explainer needs JavaScript. The reference pages list the same commands and options.",
+        "flow_title": "Command flow",
+        "flow_lead": "What goes into a command, what comes out, what has to run first and what you can run next. Pick a command: "
+                     "the commands that must run before it stand on the left, the ones it enables on the right, and each link "
+                     "names the artifact that passes between them. The data is generated from the stage registry and the CLI "
+                     "schema (`{flow}`): {nodes} commands, {edges} links. Commands whose inputs or outputs the code does not "
+                     "declare are listed at the end of the page.",
+        "flow_jsfail": "The command flow needs JavaScript. The reference pages list the same commands and options.",
+        "flow_link": "Command flow",
+        "gaps_title": "What the code does not declare",
+        "gaps_lead": "These are gaps in the declarations, not edges the diagram could draw. A link appears only when the "
+                     "stage registry or an option of the CLI schema names the artifact or the producing stage.",
+        "gap_tool_outputs": "Tools write their files to `tool/` in the run directory and declare no artifact of their own "
+                            "({n} commands): {names}.",
+        "gap_tool_inputs": "Tools with no option that selects an earlier run, so no declared input ({n} commands): {names}.",
+        "gap_run_inputs": "Options that accept any run, without naming the artifact or the stage ({n} commands): {names}.",
+        "gap_unproduced": "Inputs whose artifact no registered stage outputs: {names}.",
+        "gap_none": "none",
     },
     "ko": {
         "index_title": "명령 레퍼런스",
         "index_lead": "`lawlean-cli schema --json`(`{schema}`)에서 생성한 `lawlean-cli`의 모든 명령입니다. "
                       "그룹 {groups}개, 명령 {commands}개, 옵션 {options}개를 담고 있습니다. "
-                      "명령줄이 어떻게 만들어지는지는 [대화형 설명기](explorer.md)에서 볼 수 있습니다.",
+                      "명령줄이 어떻게 만들어지는지는 [대화형 설명기](explorer.md)에서, 명령이 무엇을 읽고 쓰는지는 [명령 흐름](command-flow.md)에서 볼 수 있습니다.",
         "explorer_title": "명령 설명기",
         "explorer_lead": "그룹, 명령, 옵션을 고르면 명령줄이 바뀌고 트리가 해당 가지를 열며, 오른쪽 패널에 각 토큰의 "
                          "역할, 타입, 기본값, 값의 출처가 나옵니다. 여기에는 실시간 값이 없습니다. 실제 실행에서 고를 수 있는 "
-                         "값은 `lawlean-cli choices`가 알려 줍니다.",
+                         "값은 `lawlean-cli choices`가 알려 줍니다. 명령이 무엇을 읽고 쓰는지, 먼저 무엇을 실행해야 하는지는 [명령 흐름](command-flow.md)에서 볼 수 있습니다.",
         "groups": "그룹", "group": "그룹", "commands": "명령", "summary": "요약", "kind": "종류",
         "usage": "사용법", "examples": "예시", "options": "옵션", "no_options": "이 명령에는 옵션이 없습니다.",
         "option": "옵션", "type": "타입", "default": "기본값", "required": "필수", "values": "값",
@@ -81,6 +102,22 @@ TEXT = {
         "env_cols": ["변수", "범위", "타입", "기본값", "설명", "설정하지 않으면", "명령"],
         "env_secret": "비밀값", "env_all": "전체", "env_none": "없음 (진입점)",
         "jsfail": "설명기에는 JavaScript가 필요합니다. 레퍼런스 쪽은 같은 명령과 옵션을 표로 보여 줍니다.",
+        "flow_title": "명령 흐름",
+        "flow_lead": "명령에 무엇이 들어가고 무엇이 나오는지, 먼저 실행해야 하는 명령은 무엇이고 그다음에 실행할 수 있는 명령은 "
+                     "무엇인지 보여 줍니다. 명령을 고르면 먼저 실행해야 하는 명령이 왼쪽에, 그 명령이 가능하게 하는 명령이 "
+                     "오른쪽에 놓이고, 각 연결선에는 둘 사이를 오가는 산출물 이름이 적힙니다. 데이터는 단계 레지스트리와 CLI "
+                     "스키마(`{flow}`)에서 생성합니다. 명령 {nodes}개, 연결 {edges}개입니다. 코드가 입력이나 출력을 선언하지 "
+                     "않은 명령은 페이지 끝에 모아 둡니다.",
+        "flow_jsfail": "명령 흐름에는 JavaScript가 필요합니다. 레퍼런스 쪽은 같은 명령과 옵션을 표로 보여 줍니다.",
+        "flow_link": "명령 흐름",
+        "gaps_title": "코드가 선언하지 않은 것",
+        "gaps_lead": "선언이 빠진 곳이며, 다이어그램이 그릴 수 있는 연결선이 아닙니다. 단계 레지스트리나 CLI 스키마의 옵션이 "
+                     "산출물이나 만드는 단계를 이름으로 밝힌 경우에만 연결선이 생깁니다.",
+        "gap_tool_outputs": "도구는 파일을 실행 디렉터리의 `tool/`에 쓰고 자기만의 산출물을 선언하지 않습니다 (명령 {n}개): {names}.",
+        "gap_tool_inputs": "앞선 실행을 고르는 옵션이 없어 선언된 입력이 없는 도구 (명령 {n}개): {names}.",
+        "gap_run_inputs": "산출물이나 단계를 밝히지 않고 아무 실행이나 받는 옵션 (명령 {n}개): {names}.",
+        "gap_unproduced": "어떤 등록 단계도 출력하지 않는 산출물을 입력으로 쓰는 곳: {names}.",
+        "gap_none": "없음",
     },
 }
 GROUP_TITLE_KO = {"collection": "수집", "graph": "그래프", "analysis": "분석", "llm": "LLM", "quality": "품질",
@@ -96,6 +133,20 @@ def current_schema() -> dict:
     if doc.get("schema") != EXPECTED_SCHEMA:
         raise SystemExit(f"unexpected schema version {doc.get('schema')!r}, the docs are written for {EXPECTED_SCHEMA}")
     return doc
+
+
+@functools.lru_cache(maxsize=4)
+def _flow_of(text: str) -> dict:
+    env_py = __import__("os").environ.get("LAWLEAN_PYTHON") or sys.executable
+    out = subprocess.run([env_py, str(ROOT / "scripts" / "dev" / "cli_flow.py")], cwd=ROOT, input=text, capture_output=True,
+                         text=True, encoding="utf-8", check=True,
+                         env={**__import__("os").environ, "PYTHONUTF8": "1", "PYTHONPATH": str(ROOT)})
+    return json.loads(out.stdout)
+
+
+def current_flow(doc: dict) -> dict:
+    """The command-flow data (scripts/dev/cli_flow.py) for this schema: producers, consumers and artifacts, from the code."""
+    return _flow_of(json.dumps(doc, ensure_ascii=False, sort_keys=True))
 
 
 def dump(doc: dict) -> str:
@@ -156,6 +207,7 @@ def command_section(cmd: dict, lang: str, everywhere=frozenset()) -> str:
     if cmd.get("secrets"):
         meta.append(f"{t['secrets']}: " + ", ".join(f"`{s}`" for s in cmd["secrets"]))
     lines += ["; ".join(meta), ""]
+    lines += [f"<a href=\"../command-flow/#{cmd['id']}\">{t['flow_link']}</a>", ""]
     description = cmd.get("description_ko") if lang == "ko" and cmd.get("description_ko") else cmd.get("description")
     if description and description.strip() != summary_of(cmd, lang).strip() and description.strip() != cmd["summary"].strip():
         lines += [description.strip(), ""]
@@ -229,12 +281,35 @@ def explorer_page(doc: dict, lang: str) -> str:
             f"{{{{ cli-explorer }}}}\n\n<noscript>{t['jsfail']}</noscript>\n")
 
 
-def generate(doc: dict) -> dict[Path, str]:
-    files: dict[Path, str] = {SCHEMA_JSON: dump(doc)}
+def flow_page(doc: dict, flow: dict, lang: str) -> str:
+    t = TEXT[lang]
+    names = {c["id"]: c for c in doc["commands"]}
+
+    def listing(ids):
+        return ", ".join(f"`{i}`" for i in ids)
+
+    g = flow["gaps"]
+    out = [f"---\nhide:\n  - toc\n---\n\n# {t['flow_title']}\n",
+           t["flow_lead"].format(flow="command-flow.json", nodes=len(flow["nodes"]), edges=len(flow["edges"])), "",
+           "{{ cli-flow }}", "", f"<noscript>{t['flow_jsfail']}</noscript>", "", f"## {t['gaps_title']}", "", t["gaps_lead"], "",
+           "- " + t["gap_tool_outputs"].format(n=len(g["tool_outputs"]), names=listing(g["tool_outputs"])),
+           "- " + t["gap_tool_inputs"].format(n=len(g["tool_inputs"]), names=listing(g["tool_inputs"])),
+           "- " + t["gap_run_inputs"].format(n=len(g["run_inputs_unspecified"]),
+                                              names=", ".join(f"`{x['command']}` ({', '.join(f'`{o}`' for o in x['options'])})"
+                                                              for x in g["run_inputs_unspecified"])),
+           "- " + t["gap_unproduced"].format(names=", ".join(f"`{x}`" for x in g["unproduced_artifacts"]) or t["gap_none"]), ""]
+    assert all(i in names for i in g["tool_outputs"])
+    return "\n".join(out)
+
+
+def generate(doc: dict, flow: dict | None = None) -> dict[Path, str]:
+    flow = flow or current_flow(doc)
+    files: dict[Path, str] = {SCHEMA_JSON: dump(doc), FLOW_JSON: dump(flow)}
     everywhere = frozenset(e["name"] for e in doc.get("env", []) if len(e["commands"]) == len(doc["commands"]))
     for lang in ("en", "ko"):
         files[PAGES / f"index.{lang}.md"] = index_page(doc, lang)
         files[PAGES / f"explorer.{lang}.md"] = explorer_page(doc, lang)
+        files[PAGES / f"command-flow.{lang}.md"] = flow_page(doc, flow, lang)
         for g in doc["groups"]:
             cmds = [c for c in doc["commands"] if c["group"] == g["name"]]
             files[PAGES / f"{g['name']}.{lang}.md"] = group_page(g, cmds, lang, everywhere)
@@ -248,8 +323,8 @@ def stale(doc: dict | None = None) -> list[str]:
     for path, text in generate(doc).items():
         if not path.exists():
             bad.append(f"{path.relative_to(ROOT).as_posix()} (missing)")
-        elif path == SCHEMA_JSON:
-            if json.loads(path.read_text(encoding="utf-8")) != doc:
+        elif path.suffix == ".json":
+            if json.loads(path.read_text(encoding="utf-8")) != json.loads(text):
                 bad.append(path.relative_to(ROOT).as_posix())
         elif path.read_text(encoding="utf-8") != text:
             bad.append(path.relative_to(ROOT).as_posix())

@@ -208,3 +208,6 @@
 @media (prefers-reduced-motion: reduce) { .cx-erow.is-flash { animation: none; box-shadow: 0 0 0 2px var(--tk); } }
 .cx-more-env > summary { cursor: pointer; font-size: .7rem; color: var(--cx-mute); padding: .25rem 0; }
 .cx-more-env { margin-top: .3rem; }
+
+.cx-flowlink { margin: .7rem 0 0; font-size: .74rem; color: var(--cx-mute); }
+.cx-flowlink a { color: var(--md-typeset-a-color); font-weight: 600; }

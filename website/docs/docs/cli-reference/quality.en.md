@@ -19,6 +19,8 @@ Defect checks in Python and Lean
 
 Kind: stage (writes a run with a manifest); Resource class: `lean`
 
+<a href="../command-flow/#quality.check">Command flow</a>
+
 Defect checks in Python and Lean. Writes: `check_report`.
 
 **Examples**
@@ -46,6 +48,8 @@ Check that every corpus is at its pinned commit
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#quality.check-pins">Command flow</a>
+
 **Examples**
 
 ```bash
@@ -64,6 +68,8 @@ lawlean-cli quality check-pins
 Source-to-IR coverage gate (omission checks and anchors)
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#quality.coverage">Command flow</a>
 
 Source-to-IR coverage gate (omission checks and anchors). Reads the outputs of earlier runs: `laws`, `parsed_docs`, `sym_answers` (the current run of the producing stage unless --input-run names another). Writes: `coverage_report`.
 
@@ -88,6 +94,8 @@ Check that every predicate of a sym answer is grounded in the source text
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#quality.grounding">Command flow</a>
+
 **Examples**
 
 ```bash
@@ -107,6 +115,8 @@ Check relative links and heading anchors in Markdown files
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#quality.linkcheck">Command flow</a>
+
 **Examples**
 
 ```bash
@@ -124,6 +134,8 @@ lawlean-cli quality linkcheck
 Rule checks without IR (citation wording, sanction to deleted article, R3 deeming)
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#quality.rule-checks">Command flow</a>
 
 Rule checks without IR (citation wording, sanction to deleted article, R3 deeming). Reads the outputs of earlier runs: `edges`, `laws`, `parsed_docs`, `units` (the current run of the producing stage unless --input-run names another). Writes: `rule_checks`.
 
@@ -148,6 +160,8 @@ Check or add the SPDX licence header of every tracked source file
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+<a href="../command-flow/#quality.spdx">Command flow</a>
+
 **Examples**
 
 ```bash
@@ -166,6 +180,8 @@ lawlean-cli quality spdx
 Check the graph's article references (review candidates)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#quality.verify-refs">Command flow</a>
 
 **Examples**
 

@@ -22,6 +22,8 @@
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
+<a href="../command-flow/#graph.alias-table">명령 흐름</a>
+
 말뭉치 전체의 법령 약칭 표. 앞선 실행의 산출물을 읽습니다: `laws`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `aliases`.
 
 **예시**
@@ -45,6 +47,8 @@ lawlean-cli graph alias-table --job
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
+<a href="../command-flow/#graph.build">명령 흐름</a>
+
 명칭과 참조 그래프. 앞선 실행의 산출물을 읽습니다: `laws`, `parsed_docs`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `article_order`, `edges`, `graph_report`, `law_graph`, `term_uses`, `terms`.
 
 **예시**
@@ -67,6 +71,8 @@ lawlean-cli graph build --job
 용어, 조문, 주체, 행위의 개념 폐포
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#graph.closure">명령 흐름</a>
 
 용어, 조문, 주체, 행위의 개념 폐포. 앞선 실행의 산출물을 읽습니다: `edges`, `law_graph`, `laws`, `term_uses`, `terms`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `closure`.
 
@@ -97,6 +103,8 @@ lawlean-cli graph closure --query <QUERY> --job
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#graph.compare-graphs">명령 흐름</a>
+
 **예시**
 
 ```bash
@@ -120,6 +128,8 @@ lawlean-cli graph compare-graphs --old <OLD> --new <NEW>
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
+<a href="../command-flow/#graph.ext-graph">명령 흐름</a>
+
 행정규칙과 조례의 참조. 앞선 실행의 산출물을 읽습니다: `laws`, `parsed_docs`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행).
 
 **예시**
@@ -142,6 +152,8 @@ lawlean-cli graph ext-graph --corpus <CORPUS> --job
 법령 지도 데이터 (분야, 접기, 법령 간 간선 집계, 발견 수)
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#graph.lawmap">명령 흐름</a>
 
 법령 지도 데이터 (분야, 접기, 법령 간 간선 집계, 발견 수). 앞선 실행의 산출물을 읽습니다: `edges`, `law_graph`, `laws` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `lawmap`.
 
@@ -171,6 +183,8 @@ lawlean-cli graph lawmap --job
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#graph.lawmap-domain-table">명령 흐름</a>
+
 **예시**
 
 ```bash
@@ -188,6 +202,8 @@ lawlean-cli graph lawmap-domain-table
 판례에서 법령으로 가는 그래프 (전체 이력 필요)
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#graph.precedent-graph">명령 흐름</a>
 
 판례에서 법령으로 가는 그래프 (전체 이력 필요). 앞선 실행의 산출물을 읽습니다: `docs_precedent`, `laws`, `parsed_docs`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `edges_precedent`.
 
@@ -212,6 +228,8 @@ lawlean-cli graph precedent-graph --history-git <HISTORY_GIT> --job
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#graph.visualize-dashboard">명령 흐름</a>
+
 **예시**
 
 ```bash
@@ -228,6 +246,8 @@ lawlean-cli graph visualize-dashboard
 단위 하나의 주변 관계를 보여 주는 HTML 보기
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#graph.visualize-ego">명령 흐름</a>
 
 **예시**
 
@@ -249,6 +269,8 @@ lawlean-cli graph visualize-ego --unit <UNIT>
 법령 간 그래프의 HTML 보기
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#graph.visualize-laws">명령 흐름</a>
 
 **예시**
 

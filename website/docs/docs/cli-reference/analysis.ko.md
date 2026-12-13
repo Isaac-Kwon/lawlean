@@ -52,6 +52,8 @@
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#analysis.adr-measure">명령 흐름</a>
+
 **예시**
 
 ```bash
@@ -68,6 +70,8 @@ lawlean-cli analysis adr-measure
 그래프에 대한 규칙 기반 분석
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.analyses">명령 흐름</a>
 
 그래프에 대한 규칙 기반 분석. 앞선 실행의 산출물을 읽습니다: `edges`, `law_graph`, `laws`, `term_uses`, `terms`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `analysis`.
 
@@ -91,6 +95,8 @@ lawlean-cli analysis analyses --job
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
+<a href="../command-flow/#analysis.base-vocab">명령 흐름</a>
+
 말뭉치에서 기본 어휘로 가는 링크. 앞선 실행의 산출물을 읽습니다: `laws`, `terms`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `base_links`.
 
 **예시**
@@ -113,6 +119,8 @@ lawlean-cli analysis base-vocab --job
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#analysis.base-vocab-build">명령 흐름</a>
+
 **예시**
 
 ```bash
@@ -132,6 +140,8 @@ lawlean-cli analysis base-vocab-build --out <OUT>
 절 나누기와 조사 역할 후보 (Q1.2)
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.clauses">명령 흐름</a>
 
 **예시**
 
@@ -157,6 +167,8 @@ lawlean-cli analysis clauses
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
+<a href="../command-flow/#analysis.conflicts">명령 흐름</a>
+
 충돌 후보와 보고서. 앞선 실행의 산출물을 읽습니다: `edges`, `laws`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `analysis`.
 
 **예시**
@@ -178,6 +190,8 @@ lawlean-cli analysis conflicts --job
 문장을 절로 나누기
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.decompose">명령 흐름</a>
 
 문장을 절로 나누기. 앞선 실행의 산출물을 읽습니다: `laws`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `decomp`.
 
@@ -202,6 +216,8 @@ lawlean-cli analysis decompose --job
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
+<a href="../command-flow/#analysis.ext-analyses">명령 흐름</a>
+
 행정규칙, 조례, 판례에 걸친 분석. 앞선 실행의 산출물을 읽습니다: `edges`, `laws`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `analysis`.
 
 **예시**
@@ -222,6 +238,8 @@ lawlean-cli analysis ext-analyses --job
 모델 없이 규칙으로 뽑을 수 있는 것을 추출: 벌칙, 위임, 대조
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.extract-rules">명령 흐름</a>
 
 **예시**
 
@@ -254,6 +272,8 @@ sym 답이 술어를 어떻게 이름 붙이는지 측정 (ADR 0004)
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#analysis.foundation-measure">명령 흐름</a>
+
 **예시**
 
 ```bash
@@ -276,6 +296,8 @@ lawlean-cli analysis foundation-measure
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#analysis.gosi-link">명령 흐름</a>
+
 **예시**
 
 ```bash
@@ -294,6 +316,8 @@ lawlean-cli analysis gosi-link
 법령 간 암묵적 용어 링크
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.implicit-terms">명령 흐름</a>
 
 법령 간 암묵적 용어 링크. 앞선 실행의 산출물을 읽습니다: `law_graph`, `laws`, `terms`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `implicit_terms`.
 
@@ -317,6 +341,8 @@ lawlean-cli analysis implicit-terms --job
 고정 스냅샷의 날짜 표와 날짜 기반 질의 (Q1.1)
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.law-dates">명령 흐름</a>
 
 **예시**
 
@@ -345,6 +371,8 @@ lawlean-cli analysis law-dates <CMD>
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
+<a href="../command-flow/#analysis.legal-checks">명령 흐름</a>
+
 법령 특유의 구조와 점검. 앞선 실행의 산출물을 읽습니다: `edges`, `law_graph`, `laws`, `parsed_docs`, `term_uses`, `terms`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `analysis`.
 
 **예시**
@@ -367,6 +395,8 @@ lawlean-cli analysis legal-checks --job
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
+<a href="../command-flow/#analysis.open-texture">명령 흐름</a>
+
 개방적 구조(open texture) 목록. 앞선 실행의 산출물을 읽습니다: `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `analysis`.
 
 **예시**
@@ -388,6 +418,8 @@ lawlean-cli analysis open-texture --job
 절 끝 술어와 행위 계열
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.predicates">명령 흐름</a>
 
 절 끝 술어와 행위 계열. 앞선 실행의 산출물을 읽습니다: `laws`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `predicates`.
 
@@ -413,6 +445,8 @@ lawlean-cli analysis predicates --job
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#analysis.prefilter">명령 흐름</a>
+
 **예시**
 
 ```bash
@@ -436,6 +470,8 @@ lawlean-cli analysis prefilter
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#analysis.q5-compare">명령 흐름</a>
+
 **예시**
 
 ```bash
@@ -456,6 +492,8 @@ Q5를 위한 말뭉치 측정
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#analysis.q5-corpus">명령 흐름</a>
+
 **예시**
 
 ```bash
@@ -474,6 +512,8 @@ lawlean-cli analysis q5-corpus --out <OUT>
 sym 답의 숫자를 유형 있는 값으로 (N1.1)
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.quantities">명령 흐름</a>
 
 환경 변수: `LAWLEAN_LAWS`
 
@@ -508,6 +548,8 @@ lawlean-cli analysis quantities --sym <SYM>
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#analysis.reader-bundle">명령 흐름</a>
+
 **예시**
 
 ```bash
@@ -536,6 +578,8 @@ lawlean-cli analysis reader-bundle --graph <GRAPH> --extract-rules <EXTRACT_RULE
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#analysis.reader-impact">명령 흐름</a>
+
 **예시**
 
 ```bash
@@ -559,6 +603,8 @@ lawlean-cli analysis reader-impact --graph <GRAPH>
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#analysis.reader-lint">명령 흐름</a>
+
 **예시**
 
 ```bash
@@ -581,6 +627,8 @@ lawlean-cli analysis reader-lint <FILE> --graph <GRAPH>
 주체별 의무 시트: 신고, 기한, 서식, 벌칙 (RE2)
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.reader-obligations">명령 흐름</a>
 
 **예시**
 
@@ -607,6 +655,8 @@ lawlean-cli analysis reader-obligations --graph <GRAPH> --extract-rules <EXTRACT
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#analysis.reader-similar">명령 흐름</a>
+
 **예시**
 
 ```bash
@@ -632,6 +682,8 @@ lawlean-cli analysis reader-similar --graph <GRAPH>
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#analysis.survey-abbrev">명령 흐름</a>
+
 **예시**
 
 ```bash
@@ -651,6 +703,8 @@ lawlean-cli analysis survey-abbrev --graph <GRAPH>
 법령이 만든 기구의 목록, 이를 인용하는 곳, 비슷한 이름 (PA9)
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.survey-bodies">명령 흐름</a>
 
 **예시**
 
@@ -672,6 +726,8 @@ lawlean-cli analysis survey-bodies --graph <GRAPH>
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#analysis.survey-boilerplate">명령 흐름</a>
+
 **예시**
 
 ```bash
@@ -692,6 +748,8 @@ lawlean-cli analysis survey-boilerplate --graph <GRAPH>
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#analysis.survey-complexity">명령 흐름</a>
+
 **예시**
 
 ```bash
@@ -711,6 +769,8 @@ lawlean-cli analysis survey-complexity --graph <GRAPH>
 위임의 범위 유형: 명시, 일부, 포괄, 절차 (PA7)
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.survey-delegation-scope">명령 흐름</a>
 
 **예시**
 
@@ -733,6 +793,8 @@ lawlean-cli analysis survey-delegation-scope --graph <GRAPH> --rules <RULES>
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#analysis.survey-legal-checks">명령 흐름</a>
+
 **예시**
 
 ```bash
@@ -752,6 +814,8 @@ lawlean-cli analysis survey-legal-checks --graph <GRAPH>
 법령과 조문 네트워크: 연결 정도, PageRank, k-core, 매개 중심성, 공동체, 읽기 부담 (PA1)
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.survey-network">명령 흐름</a>
 
 **예시**
 
@@ -774,6 +838,8 @@ lawlean-cli analysis survey-network --graph <GRAPH>
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#analysis.survey-penalty">명령 흐름</a>
+
 **예시**
 
 ```bash
@@ -794,6 +860,8 @@ lawlean-cli analysis survey-penalty --graph <GRAPH> --rules <RULES>
 같은 절차인데 기간이 다른 경우를 절차 명사별로, 벗어난 값과 함께 (PA8)
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.survey-procedure-periods">명령 흐름</a>
 
 **예시**
 
@@ -816,6 +884,8 @@ lawlean-cli analysis survey-procedure-periods --graph <GRAPH> --legal <LEGAL>
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#analysis.survey-style">명령 흐름</a>
+
 **예시**
 
 ```bash
@@ -836,6 +906,8 @@ lawlean-cli analysis survey-style --graph <GRAPH>
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
 
+<a href="../command-flow/#analysis.sym-analyze">명령 흐름</a>
+
 **예시**
 
 ```bash
@@ -854,6 +926,8 @@ lawlean-cli analysis sym-analyze --run <RUN> --out <OUT>
 개정 이력을 따르는 시간축 (전체 이력 필요)
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.temporal">명령 흐름</a>
 
 개정 이력을 따르는 시간축 (전체 이력 필요). 앞선 실행의 산출물을 읽습니다: `edges`, `laws`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `analysis`.
 
@@ -881,6 +955,8 @@ lawlean-cli analysis temporal --history-git <HISTORY_GIT> --job
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
+<a href="../command-flow/#analysis.term-clusters">명령 흐름</a>
+
 빈출 용어와 군집. 앞선 실행의 산출물을 읽습니다: `laws`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `term_clusters`.
 
 **예시**
@@ -906,6 +982,8 @@ lawlean-cli analysis term-clusters --job
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
+<a href="../command-flow/#analysis.term-types">명령 흐름</a>
+
 규칙 기반 용어 유형. 앞선 실행의 산출물을 읽습니다: `laws`, `term_clusters` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `term_types`.
 
 **예시**
@@ -928,6 +1006,8 @@ lawlean-cli analysis term-types --job
 
 종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
 
+<a href="../command-flow/#analysis.unit-cycles">명령 흐름</a>
+
 조문 및 단위 수준의 순환. 앞선 실행의 산출물을 읽습니다: `edges`, `law_graph`, `laws`, `term_uses`, `terms` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `analysis`.
 
 **예시**
@@ -948,6 +1028,8 @@ lawlean-cli analysis unit-cycles --job
 법률 동사 어휘 후보 (Q1.3)
 
 종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.verbs">명령 흐름</a>
 
 **예시**
 

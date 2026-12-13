@@ -1,0 +1,7332 @@
+{
+ "artifacts": {
+  "aliases": {
+   "paths": [
+    "aliases_global.json"
+   ],
+   "producers": [
+    "graph.alias-table"
+   ]
+  },
+  "analysis": {
+   "paths": [
+    "analysis/"
+   ],
+   "producers": [
+    "analysis.analyses",
+    "analysis.conflicts",
+    "analysis.ext-analyses",
+    "analysis.legal-checks",
+    "analysis.open-texture",
+    "analysis.temporal",
+    "analysis.unit-cycles"
+   ]
+  },
+  "article_order": {
+   "paths": [
+    "article_order/"
+   ],
+   "producers": [
+    "graph.build"
+   ]
+  },
+  "base_links": {
+   "paths": [
+    "base_links/"
+   ],
+   "producers": [
+    "analysis.base-vocab"
+   ]
+  },
+  "batch_mapping": {
+   "paths": [
+    "recover/"
+   ],
+   "producers": [
+    "llm.batch-map"
+   ]
+  },
+  "batch_results": {
+   "paths": [
+    "sym_run/run/batches/"
+   ],
+   "producers": [
+    "llm.batch-fetch",
+    "llm.sym-run"
+   ]
+  },
+  "batch_state": {
+   "paths": [
+    "sym_run/run/batch_state.json"
+   ],
+   "producers": [
+    "llm.sym-run"
+   ]
+  },
+  "batch_stats": {
+   "paths": [
+    "sym_run/run/batch_stats.md",
+    "sym_run/run/batch_stats.json"
+   ],
+   "producers": [
+    "llm.batch-stats"
+   ]
+  },
+  "catalog_report": {
+   "paths": [
+    "index.json"
+   ],
+   "producers": [
+    "export.index"
+   ]
+  },
+  "ccourt": {
+   "paths": [
+    "ccourt.jsonl"
+   ],
+   "producers": [
+    "collection.ccourt"
+   ]
+  },
+  "check_report": {
+   "paths": [
+    "check/"
+   ],
+   "producers": [
+    "quality.check"
+   ]
+  },
+  "closure": {
+   "paths": [
+    "closure/"
+   ],
+   "producers": [
+    "graph.closure"
+   ]
+  },
+  "coverage_report": {
+   "paths": [
+    "coverage/"
+   ],
+   "producers": [
+    "quality.coverage"
+   ]
+  },
+  "decomp": {
+   "paths": [
+    "decomp/"
+   ],
+   "producers": [
+    "analysis.decompose"
+   ]
+  },
+  "docs_admrule": {
+   "paths": [
+    "docs_admrule.jsonl"
+   ],
+   "producers": [
+    "collection.enumerate-ext"
+   ]
+  },
+  "docs_ordinance": {
+   "paths": [
+    "docs_ordinance.jsonl"
+   ],
+   "producers": [
+    "collection.enumerate-ext"
+   ]
+  },
+  "docs_precedent": {
+   "paths": [
+    "docs_precedent.jsonl"
+   ],
+   "producers": [
+    "collection.enumerate-ext"
+   ]
+  },
+  "edges": {
+   "paths": [
+    "edges.jsonl"
+   ],
+   "producers": [
+    "graph.build"
+   ]
+  },
+  "edges_admrule": {
+   "paths": [
+    "edges_admrule.jsonl"
+   ],
+   "producers": [
+    "graph.ext-graph"
+   ]
+  },
+  "edges_ordinance": {
+   "paths": [
+    "edges_ordinance.jsonl"
+   ],
+   "producers": [
+    "graph.ext-graph"
+   ]
+  },
+  "edges_precedent": {
+   "paths": [
+    "edges_precedent.jsonl"
+   ],
+   "producers": [
+    "graph.ext-graph",
+    "graph.precedent-graph"
+   ]
+  },
+  "enumerate_report": {
+   "paths": [
+    "enumerate_report.json"
+   ],
+   "producers": [
+    "collection.enumerate"
+   ]
+  },
+  "graph_report": {
+   "paths": [
+    "graph_report.json",
+    "unresolved_names.json"
+   ],
+   "producers": [
+    "graph.build"
+   ]
+  },
+  "implicit_terms": {
+   "paths": [
+    "implicit_terms.jsonl",
+    "implicit_terms_report.md"
+   ],
+   "producers": [
+    "analysis.implicit-terms"
+   ]
+  },
+  "law_graph": {
+   "paths": [
+    "law_nodes.csv",
+    "law_edges.csv",
+    "law_order.json"
+   ],
+   "producers": [
+    "graph.build"
+   ]
+  },
+  "lawgo_collect": {
+   "paths": [
+    "collect.json"
+   ],
+   "producers": [
+    "collection.lawgo-collect"
+   ]
+  },
+  "lawgo_collect_all": {
+   "paths": [
+    "collect_all.json"
+   ],
+   "producers": [
+    "collection.lawgo-collect-all"
+   ]
+  },
+  "lawgo_network": {
+   "paths": [
+    "network/"
+   ],
+   "producers": [
+    "collection.lawgo-build"
+   ]
+  },
+  "lawgo_reconcile": {
+   "paths": [
+    "reconcile/"
+   ],
+   "producers": [
+    "collection.lawgo-reconcile"
+   ]
+  },
+  "lawmap": {
+   "paths": [
+    "lawmap.json"
+   ],
+   "producers": [
+    "graph.lawmap"
+   ]
+  },
+  "laws": {
+   "paths": [
+    "laws.jsonl"
+   ],
+   "producers": [
+    "collection.enumerate"
+   ]
+  },
+  "llm_answers": {
+   "paths": [
+    "llm/"
+   ],
+   "producers": [
+    "llm.batch"
+   ]
+  },
+  "llm_usage": {
+   "paths": [
+    "sym_run/run/runlog/"
+   ],
+   "producers": [
+    "llm.sym-run"
+   ]
+  },
+  "parsed_docs": {
+   "paths": [
+    "parsed/"
+   ],
+   "producers": [
+    "collection.enumerate",
+    "collection.enumerate-ext"
+   ]
+  },
+  "predicates": {
+   "paths": [
+    "predicates/"
+   ],
+   "producers": [
+    "analysis.predicates"
+   ]
+  },
+  "rule_checks": {
+   "paths": [
+    "rule_checks/"
+   ],
+   "producers": [
+    "quality.rule-checks"
+   ]
+  },
+  "sym_answers": {
+   "paths": [
+    "sym_run/run/answers.jsonl"
+   ],
+   "producers": [
+    "llm.sym-run"
+   ]
+  },
+  "sym_axes": {
+   "paths": [
+    "sym_run/run/answers_axes.jsonl",
+    "sym_run/run/answers_with_axes.jsonl"
+   ],
+   "producers": [
+    "llm.sym-axes"
+   ]
+  },
+  "sym_lean": {
+   "paths": [
+    "sym_run/run/lean/"
+   ],
+   "producers": [
+    "llm.sym-run"
+   ]
+  },
+  "sym_merged": {
+   "paths": [
+    "sym_run/run/answers_merged.jsonl"
+   ],
+   "producers": [
+    "llm.sym-merge"
+   ]
+  },
+  "sym_plan": {
+   "paths": [
+    "sym_run/run/plan.tsv"
+   ],
+   "producers": [
+    "llm.sym-run"
+   ]
+  },
+  "sym_report": {
+   "paths": [
+    "sym_run/run/report.json",
+    "sym_run/run/report.md"
+   ],
+   "producers": [
+    "llm.sym-compare",
+    "llm.sym-run"
+   ]
+  },
+  "term_clusters": {
+   "paths": [
+    "terms/"
+   ],
+   "producers": [
+    "analysis.term-clusters"
+   ]
+  },
+  "term_types": {
+   "paths": [
+    "terms/term_types.tsv",
+    "terms/types.md",
+    "terms/llm_residual.tsv"
+   ],
+   "producers": [
+    "analysis.term-types"
+   ]
+  },
+  "term_uses": {
+   "paths": [
+    "term_uses.jsonl"
+   ],
+   "producers": [
+    "graph.build"
+   ]
+  },
+  "term_uses_admrule": {
+   "paths": [
+    "term_uses_admrule.jsonl"
+   ],
+   "producers": [
+    "graph.ext-graph"
+   ]
+  },
+  "term_uses_ordinance": {
+   "paths": [
+    "term_uses_ordinance.jsonl"
+   ],
+   "producers": [
+    "graph.ext-graph"
+   ]
+  },
+  "term_uses_precedent": {
+   "paths": [
+    "term_uses_precedent.jsonl"
+   ],
+   "producers": [
+    "graph.ext-graph"
+   ]
+  },
+  "terms": {
+   "paths": [
+    "terms.jsonl"
+   ],
+   "producers": [
+    "graph.build"
+   ]
+  },
+  "terms_admrule": {
+   "paths": [
+    "terms_admrule.jsonl"
+   ],
+   "producers": [
+    "graph.ext-graph"
+   ]
+  },
+  "terms_ordinance": {
+   "paths": [
+    "terms_ordinance.jsonl"
+   ],
+   "producers": [
+    "graph.ext-graph"
+   ]
+  },
+  "terms_precedent": {
+   "paths": [
+    "terms_precedent.jsonl"
+   ],
+   "producers": [
+    "graph.ext-graph"
+   ]
+  },
+  "tool_output": {
+   "paths": [
+    "tool/"
+   ],
+   "producers": [
+    "analysis.adr-measure",
+    "analysis.base-vocab-build",
+    "analysis.clauses",
+    "analysis.extract-rules",
+    "analysis.foundation-measure",
+    "analysis.gosi-link",
+    "analysis.law-dates",
+    "analysis.prefilter",
+    "analysis.q5-compare",
+    "analysis.q5-corpus",
+    "analysis.quantities",
+    "analysis.reader-bundle",
+    "analysis.reader-impact",
+    "analysis.reader-lint",
+    "analysis.reader-obligations",
+    "analysis.reader-similar",
+    "analysis.survey-abbrev",
+    "analysis.survey-bodies",
+    "analysis.survey-boilerplate",
+    "analysis.survey-complexity",
+    "analysis.survey-delegation-scope",
+    "analysis.survey-legal-checks",
+    "analysis.survey-network",
+    "analysis.survey-penalty",
+    "analysis.survey-procedure-periods",
+    "analysis.survey-style",
+    "analysis.sym-analyze",
+    "analysis.verbs",
+    "collection.lawgo-api",
+    "export.analyses",
+    "export.data",
+    "export.precedent",
+    "export.release",
+    "export.split",
+    "graph.compare-graphs",
+    "graph.lawmap-domain-table",
+    "graph.visualize-dashboard",
+    "graph.visualize-ego",
+    "graph.visualize-laws",
+    "lean.backtranslate",
+    "lean.check",
+    "lean.civil-minor-table",
+    "lean.emit",
+    "lean.gold-to-lean",
+    "lean.mutants",
+    "lean.pipa-build",
+    "lean.sym-lean-batch",
+    "lean.validate",
+    "llm.batch-fetch-all",
+    "llm.batch-list",
+    "llm.batch-plan",
+    "llm.bench-diag",
+    "llm.bench-llm",
+    "llm.decider",
+    "llm.ladder",
+    "llm.sym-trial",
+    "ml.baselines",
+    "ml.build",
+    "ml.eval",
+    "ml.gate",
+    "ml.goldv2",
+    "ml.groups",
+    "ml.leaderboard",
+    "ml.score",
+    "ml.triage",
+    "quality.check-pins",
+    "quality.grounding",
+    "quality.linkcheck",
+    "quality.spdx",
+    "quality.verify-refs"
+   ]
+  },
+  "units": {
+   "paths": [
+    "units.jsonl"
+   ],
+   "producers": [
+    "collection.enumerate"
+   ]
+  },
+  "units_admrule": {
+   "paths": [
+    "units_admrule.jsonl"
+   ],
+   "producers": [
+    "collection.enumerate-ext"
+   ]
+  },
+  "units_ordinance": {
+   "paths": [
+    "units_ordinance.jsonl"
+   ],
+   "producers": [
+    "collection.enumerate-ext"
+   ]
+  },
+  "units_precedent": {
+   "paths": [
+    "units_precedent.jsonl"
+   ],
+   "producers": [
+    "collection.enumerate-ext"
+   ]
+  },
+  "view": {
+   "paths": [
+    "view.json"
+   ],
+   "producers": [
+    "graph.lawmap"
+   ]
+  }
+ },
+ "edges": [
+  {
+   "artifacts": [
+    {
+     "artifact": "analysis",
+     "option": "--analyses",
+     "required": false
+    }
+   ],
+   "from": "analysis.analyses",
+   "to": "analysis.reader-bundle"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "analysis",
+     "option": "--analyses",
+     "required": false
+    }
+   ],
+   "from": "analysis.analyses",
+   "to": "analysis.reader-impact"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "analysis",
+     "option": "--analyses",
+     "required": false
+    }
+   ],
+   "from": "analysis.analyses",
+   "to": "analysis.reader-obligations"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "analysis",
+     "option": "--analyses",
+     "required": false
+    }
+   ],
+   "from": "analysis.analyses",
+   "to": "analysis.survey-network"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "analysis",
+     "option": "--analyses-run",
+     "required": false
+    }
+   ],
+   "from": "analysis.analyses",
+   "to": "graph.lawmap"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "analysis",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "analysis.analyses",
+   "to": "quality.rule-checks"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "analysis",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "analysis.conflicts",
+   "to": "llm.batch"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "decomp",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "analysis.decompose",
+   "to": "analysis.term-types"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "tool_output",
+     "option": "--extract-rules",
+     "required": true
+    }
+   ],
+   "from": "analysis.extract-rules",
+   "to": "analysis.reader-bundle"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "tool_output",
+     "option": "--extract-rules",
+     "required": true
+    }
+   ],
+   "from": "analysis.extract-rules",
+   "to": "analysis.reader-obligations"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "tool_output",
+     "option": "--rules",
+     "required": true
+    }
+   ],
+   "from": "analysis.extract-rules",
+   "to": "analysis.survey-delegation-scope"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "tool_output",
+     "option": "--rules",
+     "required": true
+    }
+   ],
+   "from": "analysis.extract-rules",
+   "to": "analysis.survey-penalty"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "tool_output",
+     "option": "--sanctions",
+     "required": false
+    }
+   ],
+   "from": "analysis.extract-rules",
+   "to": "quality.rule-checks"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "analysis",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "analysis.legal-checks",
+   "to": "analysis.conflicts"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "analysis",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "analysis.legal-checks",
+   "to": "quality.check"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "analysis",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "analysis.temporal",
+   "to": "analysis.conflicts"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "analysis",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "analysis.temporal",
+   "to": "quality.check"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "term_clusters",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "analysis.term-clusters",
+   "to": "analysis.base-vocab"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "term_clusters",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "analysis.term-clusters",
+   "to": "analysis.term-types"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "ccourt",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "collection.ccourt",
+   "to": "analysis.legal-checks"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "ccourt",
+     "option": "--ccourt",
+     "required": false
+    }
+   ],
+   "from": "collection.ccourt",
+   "to": "analysis.reader-bundle"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.analyses"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.base-vocab"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.conflicts"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.decompose"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.ext-analyses"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.implicit-terms"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "parsed_docs",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.legal-checks"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.open-texture"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.predicates"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.temporal"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.term-clusters"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.term-types"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.unit-cycles"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "collection.ccourt"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "units",
+     "option": "--units",
+     "required": false
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "collection.lawgo-api"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "collection.lawgo-collect"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "collection.lawgo-reconcile"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "graph.alias-table"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "parsed_docs",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "graph.build"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "graph.closure"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "graph.ext-graph"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "graph.lawmap"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "graph.precedent-graph"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "parsed_docs",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "llm.batch"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "parsed_docs",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "llm.batch-map"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "llm.batch-stats"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "units",
+     "option": "--units",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "llm.decider"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "parsed_docs",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "llm.sym-axes"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "parsed_docs",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "llm.sym-compare"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "parsed_docs",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "llm.sym-run"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--lawlean-out",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "ml.baselines"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--lawlean-out",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "ml.build"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--lawlean-out",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "ml.eval"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--lawlean-out",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "ml.gate"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--lawlean-out",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "ml.score"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--lawlean-out",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "ml.triage"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": false
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "quality.check"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "parsed_docs",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "quality.coverage"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "parsed_docs",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "quality.rule-checks"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "docs_admrule",
+     "option": "--input-run",
+     "required": false
+    },
+    {
+     "artifact": "docs_ordinance",
+     "option": "--input-run",
+     "required": false
+    },
+    {
+     "artifact": "docs_precedent",
+     "option": "--input-run",
+     "required": false
+    },
+    {
+     "artifact": "units_admrule",
+     "option": "--input-run",
+     "required": false
+    },
+    {
+     "artifact": "units_ordinance",
+     "option": "--input-run",
+     "required": false
+    },
+    {
+     "artifact": "units_precedent",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "collection.enumerate-ext",
+   "to": "analysis.ext-analyses"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "units_admrule",
+     "option": "--input-run",
+     "required": false
+    },
+    {
+     "artifact": "units_ordinance",
+     "option": "--input-run",
+     "required": false
+    },
+    {
+     "artifact": "units_precedent",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "collection.enumerate-ext",
+   "to": "analysis.open-texture"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "units_admrule",
+     "option": "--input-run",
+     "required": false
+    },
+    {
+     "artifact": "units_ordinance",
+     "option": "--input-run",
+     "required": false
+    },
+    {
+     "artifact": "units_precedent",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "collection.enumerate-ext",
+   "to": "graph.alias-table"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "docs_admrule",
+     "option": "--input-run",
+     "required": false
+    },
+    {
+     "artifact": "docs_ordinance",
+     "option": "--input-run",
+     "required": false
+    },
+    {
+     "artifact": "parsed_docs",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units_admrule",
+     "option": "--input-run",
+     "required": false
+    },
+    {
+     "artifact": "units_ordinance",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "collection.enumerate-ext",
+   "to": "graph.ext-graph"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "docs_precedent",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "parsed_docs",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate-ext",
+   "to": "graph.precedent-graph"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "lawgo_network",
+     "option": "--network",
+     "required": false
+    }
+   ],
+   "from": "collection.lawgo-build",
+   "to": "collection.lawgo-api"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "lawgo_network",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.lawgo-build",
+   "to": "collection.lawgo-reconcile"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "lawgo_network",
+     "option": "--network",
+     "required": false
+    }
+   ],
+   "from": "collection.lawgo-build",
+   "to": "quality.verify-refs"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "aliases",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "graph.alias-table",
+   "to": "graph.build"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "aliases",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "graph.alias-table",
+   "to": "graph.ext-graph"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "law_graph",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "term_uses",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "terms",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.analyses"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "terms",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.base-vocab"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.conflicts"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.ext-analyses"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--graph",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.extract-rules"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "law_graph",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "terms",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.implicit-terms"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "law_graph",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "term_uses",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "terms",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.legal-checks"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--graph",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.reader-bundle"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--graph",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.reader-impact"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--graph",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.reader-lint"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--graph",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.reader-obligations"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--graph",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.reader-similar"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--graph",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.survey-abbrev"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--graph",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.survey-bodies"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--graph",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.survey-boilerplate"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--graph",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.survey-complexity"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--graph",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.survey-delegation-scope"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--graph",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.survey-legal-checks"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--graph",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.survey-network"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--graph",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.survey-penalty"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--graph",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.survey-procedure-periods"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--graph",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.survey-style"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.temporal"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "law_graph",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "term_uses",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "terms",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.unit-cycles"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--graph",
+     "required": false
+    }
+   ],
+   "from": "graph.build",
+   "to": "collection.lawgo-api"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "law_graph",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "term_uses",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "terms",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "collection.lawgo-reconcile"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "law_graph",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "term_uses",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "terms",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "graph.closure"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--new",
+     "required": true
+    },
+    {
+     "artifact": "edges",
+     "option": "--old",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "graph.compare-graphs"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "law_graph",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "graph.lawmap"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "law_graph",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "term_uses",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "terms",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "llm.batch"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "law_graph",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "term_uses",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "terms",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "llm.batch-map"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "llm.sym-axes"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "law_graph",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "term_uses",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "terms",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "llm.sym-compare"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "law_graph",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "term_uses",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "terms",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "llm.sym-run"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--input-run",
+     "required": false
+    },
+    {
+     "artifact": "term_uses",
+     "option": "--input-run",
+     "required": false
+    },
+    {
+     "artifact": "terms",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "graph.build",
+   "to": "quality.check"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "quality.rule-checks"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--graph",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "quality.verify-refs"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges_admrule",
+     "option": "--input-run",
+     "required": false
+    },
+    {
+     "artifact": "edges_ordinance",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "graph.ext-graph",
+   "to": "analysis.ext-analyses"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges_precedent",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "graph.precedent-graph",
+   "to": "analysis.conflicts"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges_precedent",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "graph.precedent-graph",
+   "to": "analysis.ext-analyses"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges_precedent",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "graph.precedent-graph",
+   "to": "analysis.open-texture"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "batch_results",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "llm.batch-fetch",
+   "to": "llm.batch-stats"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "sym_axes",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "llm.sym-axes",
+   "to": "llm.sym-merge"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "sym_answers",
+     "option": "--answers",
+     "required": true
+    }
+   ],
+   "from": "llm.sym-run",
+   "to": "analysis.extract-rules"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "sym_answers",
+     "option": "--sym",
+     "required": true
+    }
+   ],
+   "from": "llm.sym-run",
+   "to": "analysis.q5-compare"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "sym_answers",
+     "option": "--sym",
+     "required": true
+    }
+   ],
+   "from": "llm.sym-run",
+   "to": "analysis.quantities"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "sym_answers",
+     "option": "--input-run",
+     "required": false
+    },
+    {
+     "artifact": "sym_lean",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "llm.sym-run",
+   "to": "graph.closure"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "sym_answers",
+     "option": "--sym",
+     "required": true
+    }
+   ],
+   "from": "llm.sym-run",
+   "to": "lean.emit"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "sym_answers",
+     "option": "--sym",
+     "required": false
+    }
+   ],
+   "from": "llm.sym-run",
+   "to": "lean.gold-to-lean"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "sym_answers",
+     "option": "--sym",
+     "required": true
+    }
+   ],
+   "from": "llm.sym-run",
+   "to": "lean.mutants"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "sym_answers",
+     "option": "--sym",
+     "required": false
+    }
+   ],
+   "from": "llm.sym-run",
+   "to": "lean.sym-lean-batch"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "batch_state",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "llm.sym-run",
+   "to": "llm.batch-fetch"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "batch_state",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "sym_answers",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "sym_plan",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "llm.sym-run",
+   "to": "llm.batch-stats"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "sym_answers",
+     "option": "--sym-run",
+     "required": false
+    }
+   ],
+   "from": "llm.sym-run",
+   "to": "llm.decider"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "sym_answers",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "llm.sym-run",
+   "to": "llm.sym-axes"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "sym_answers",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "sym_plan",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "llm.sym-run",
+   "to": "llm.sym-compare"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "sym_answers",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "llm.sym-run",
+   "to": "llm.sym-merge"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "sym_answers",
+     "option": "--predictions",
+     "required": true
+    }
+   ],
+   "from": "llm.sym-run",
+   "to": "ml.eval"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "sym_answers",
+     "option": "predictions",
+     "required": true
+    }
+   ],
+   "from": "llm.sym-run",
+   "to": "ml.score"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "sym_answers",
+     "option": "--input-run",
+     "required": false
+    },
+    {
+     "artifact": "sym_lean",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "llm.sym-run",
+   "to": "quality.check"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "sym_answers",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "llm.sym-run",
+   "to": "quality.coverage"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "check_report",
+     "option": "--checks-run",
+     "required": false
+    }
+   ],
+   "from": "quality.check",
+   "to": "graph.lawmap"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "coverage_report",
+     "option": "--gate-run",
+     "required": true
+    }
+   ],
+   "from": "quality.coverage",
+   "to": "ml.groups"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "rule_checks",
+     "option": "--rules-run",
+     "required": false
+    }
+   ],
+   "from": "quality.rule-checks",
+   "to": "graph.lawmap"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "tool_output",
+     "option": "--verify-run",
+     "required": false
+    }
+   ],
+   "from": "quality.verify-refs",
+   "to": "graph.lawmap"
+  }
+ ],
+ "from": [
+  "lawlean.platform.stages",
+  "lawlean.cli.schema"
+ ],
+ "gaps": {
+  "run_inputs_unspecified": [
+   {
+    "command": "analysis.extract-rules",
+    "options": [
+     "--gate"
+    ]
+   },
+   {
+    "command": "analysis.foundation-measure",
+    "options": [
+     "--run"
+    ]
+   },
+   {
+    "command": "analysis.law-dates",
+    "options": [
+     "--run"
+    ]
+   },
+   {
+    "command": "analysis.sym-analyze",
+    "options": [
+     "--run"
+    ]
+   },
+   {
+    "command": "llm.batch-map",
+    "options": [
+     "--from-run"
+    ]
+   },
+   {
+    "command": "llm.decider",
+    "options": [
+     "--lean-run"
+    ]
+   },
+   {
+    "command": "quality.grounding",
+    "options": [
+     "--run"
+    ]
+   },
+   {
+    "command": "lean.sym-lean-batch",
+    "options": [
+     "--run"
+    ]
+   },
+   {
+    "command": "export.analyses",
+    "options": [
+     "--run"
+    ]
+   },
+   {
+    "command": "export.data",
+    "options": [
+     "--run"
+    ]
+   },
+   {
+    "command": "ml.build",
+    "options": [
+     "--run"
+    ]
+   },
+   {
+    "command": "ml.gate",
+    "options": [
+     "--run"
+    ]
+   },
+   {
+    "command": "ml.triage",
+    "options": [
+     "--run"
+    ]
+   }
+  ],
+  "tool_inputs": [
+   "graph.lawmap-domain-table",
+   "graph.visualize-dashboard",
+   "graph.visualize-ego",
+   "graph.visualize-laws",
+   "analysis.adr-measure",
+   "analysis.base-vocab-build",
+   "analysis.clauses",
+   "analysis.foundation-measure",
+   "analysis.gosi-link",
+   "analysis.law-dates",
+   "analysis.prefilter",
+   "analysis.q5-corpus",
+   "analysis.sym-analyze",
+   "analysis.verbs",
+   "llm.batch-fetch-all",
+   "llm.batch-list",
+   "llm.batch-plan",
+   "llm.bench-diag",
+   "llm.bench-llm",
+   "llm.ladder",
+   "llm.sym-trial",
+   "quality.check-pins",
+   "quality.grounding",
+   "quality.linkcheck",
+   "quality.spdx",
+   "lean.backtranslate",
+   "lean.check",
+   "lean.civil-minor-table",
+   "lean.pipa-build",
+   "lean.validate",
+   "export.analyses",
+   "export.data",
+   "export.precedent",
+   "export.release",
+   "export.split",
+   "ml.goldv2",
+   "ml.leaderboard"
+  ],
+  "tool_outputs": [
+   "collection.lawgo-api",
+   "graph.compare-graphs",
+   "graph.lawmap-domain-table",
+   "graph.visualize-dashboard",
+   "graph.visualize-ego",
+   "graph.visualize-laws",
+   "analysis.adr-measure",
+   "analysis.base-vocab-build",
+   "analysis.clauses",
+   "analysis.extract-rules",
+   "analysis.foundation-measure",
+   "analysis.gosi-link",
+   "analysis.law-dates",
+   "analysis.prefilter",
+   "analysis.q5-compare",
+   "analysis.q5-corpus",
+   "analysis.quantities",
+   "analysis.reader-bundle",
+   "analysis.reader-impact",
+   "analysis.reader-lint",
+   "analysis.reader-obligations",
+   "analysis.reader-similar",
+   "analysis.survey-abbrev",
+   "analysis.survey-bodies",
+   "analysis.survey-boilerplate",
+   "analysis.survey-complexity",
+   "analysis.survey-delegation-scope",
+   "analysis.survey-legal-checks",
+   "analysis.survey-network",
+   "analysis.survey-penalty",
+   "analysis.survey-procedure-periods",
+   "analysis.survey-style",
+   "analysis.sym-analyze",
+   "analysis.verbs",
+   "llm.batch-fetch-all",
+   "llm.batch-list",
+   "llm.batch-plan",
+   "llm.bench-diag",
+   "llm.bench-llm",
+   "llm.decider",
+   "llm.ladder",
+   "llm.sym-trial",
+   "quality.check-pins",
+   "quality.grounding",
+   "quality.linkcheck",
+   "quality.spdx",
+   "quality.verify-refs",
+   "lean.backtranslate",
+   "lean.check",
+   "lean.civil-minor-table",
+   "lean.emit",
+   "lean.gold-to-lean",
+   "lean.mutants",
+   "lean.pipa-build",
+   "lean.sym-lean-batch",
+   "lean.validate",
+   "export.analyses",
+   "export.data",
+   "export.precedent",
+   "export.release",
+   "export.split",
+   "ml.baselines",
+   "ml.build",
+   "ml.eval",
+   "ml.gate",
+   "ml.goldv2",
+   "ml.groups",
+   "ml.leaderboard",
+   "ml.score",
+   "ml.triage"
+  ],
+  "unproduced_artifacts": []
+ },
+ "nodes": [
+  {
+   "group": "collection",
+   "id": "collection.ccourt",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "ccourt",
+   "outputs": [
+    {
+     "artifact": "ccourt",
+     "optional": false,
+     "paths": [
+      "ccourt.jsonl"
+     ]
+    }
+   ],
+   "resource_class": "io",
+   "summary": "Constitutional Court decisions",
+   "summary_ko": "헌법재판소 결정",
+   "target": "01c_ccourt"
+  },
+  {
+   "group": "collection",
+   "id": "collection.enumerate",
+   "inputs": [],
+   "kind": "stage",
+   "name": "enumerate",
+   "outputs": [
+    {
+     "artifact": "laws",
+     "optional": false,
+     "paths": [
+      "laws.jsonl"
+     ]
+    },
+    {
+     "artifact": "units",
+     "optional": false,
+     "paths": [
+      "units.jsonl"
+     ]
+    },
+    {
+     "artifact": "parsed_docs",
+     "optional": false,
+     "paths": [
+      "parsed/"
+     ]
+    },
+    {
+     "artifact": "enumerate_report",
+     "optional": false,
+     "paths": [
+      "enumerate_report.json"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Enumerate statutes and units",
+   "summary_ko": "법령과 단위(조, 항 등) 열거",
+   "target": "01_enumerate"
+  },
+  {
+   "group": "collection",
+   "id": "collection.enumerate-ext",
+   "inputs": [],
+   "kind": "stage",
+   "name": "enumerate-ext",
+   "outputs": [
+    {
+     "artifact": "docs_admrule",
+     "optional": true,
+     "paths": [
+      "docs_admrule.jsonl"
+     ]
+    },
+    {
+     "artifact": "docs_ordinance",
+     "optional": true,
+     "paths": [
+      "docs_ordinance.jsonl"
+     ]
+    },
+    {
+     "artifact": "docs_precedent",
+     "optional": true,
+     "paths": [
+      "docs_precedent.jsonl"
+     ]
+    },
+    {
+     "artifact": "units_admrule",
+     "optional": true,
+     "paths": [
+      "units_admrule.jsonl"
+     ]
+    },
+    {
+     "artifact": "units_ordinance",
+     "optional": true,
+     "paths": [
+      "units_ordinance.jsonl"
+     ]
+    },
+    {
+     "artifact": "units_precedent",
+     "optional": true,
+     "paths": [
+      "units_precedent.jsonl"
+     ]
+    },
+    {
+     "artifact": "parsed_docs",
+     "optional": false,
+     "paths": [
+      "parsed/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Enumerate administrative rules, ordinances or precedents",
+   "summary_ko": "행정규칙, 조례, 판례 열거",
+   "target": "01b_enumerate_ext"
+  },
+  {
+   "group": "collection",
+   "id": "collection.lawgo-api",
+   "inputs": [
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--units",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--graph",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "lawgo_network",
+     "from": [
+      "collection.lawgo-build"
+     ],
+     "option": "--network",
+     "required": false,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "lawgo-api",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "io",
+   "summary": "law.go.kr Open API: collect, build the `network`, `reconcile`, `fetch` one answer, compare (all modes)",
+   "summary_ko": "law.go.kr 공개 API: 수집, 네트워크 구축, 대조, 응답 하나 가져오기, 비교 (모든 모드)",
+   "target": "tool_collection_lawgo_api"
+  },
+  {
+   "group": "collection",
+   "id": "collection.lawgo-build",
+   "inputs": [],
+   "kind": "stage",
+   "name": "lawgo-build",
+   "outputs": [
+    {
+     "artifact": "lawgo_network",
+     "optional": false,
+     "paths": [
+      "network/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Inter-law network from the collected law.go.kr answers",
+   "summary_ko": "수집한 law.go.kr 응답으로 만드는 법령 간 네트워크",
+   "target": "lawgo_build"
+  },
+  {
+   "group": "collection",
+   "id": "collection.lawgo-collect",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "lawgo-collect",
+   "outputs": [
+    {
+     "artifact": "lawgo_collect",
+     "optional": false,
+     "paths": [
+      "collect.json"
+     ]
+    }
+   ],
+   "resource_class": "io",
+   "summary": "Collect law.go.kr Open API answers into data/collection",
+   "summary_ko": "law.go.kr 공개 API 응답을 data/collection에 수집",
+   "target": "lawgo_collect"
+  },
+  {
+   "group": "collection",
+   "id": "collection.lawgo-collect-all",
+   "inputs": [],
+   "kind": "stage",
+   "name": "lawgo-collect-all",
+   "outputs": [
+    {
+     "artifact": "lawgo_collect_all",
+     "optional": false,
+     "paths": [
+      "collect_all.json"
+     ]
+    }
+   ],
+   "resource_class": "io",
+   "summary": "Collect every law.go.kr Open API target except case law",
+   "summary_ko": "판례를 뺀 law.go.kr 공개 API의 모든 대상 수집",
+   "target": "lawgo_collect_all"
+  },
+  {
+   "group": "collection",
+   "id": "collection.lawgo-reconcile",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "terms",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "term_uses",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "law_graph",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "lawgo_network",
+     "from": [
+      "collection.lawgo-build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "lawgo-reconcile",
+   "outputs": [
+    {
+     "artifact": "lawgo_reconcile",
+     "optional": false,
+     "paths": [
+      "reconcile/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Compare the law.go.kr network with the reference graph",
+   "summary_ko": "law.go.kr 네트워크와 참조 그래프를 대조",
+   "target": "lawgo_reconcile"
+  },
+  {
+   "group": "graph",
+   "id": "graph.alias-table",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units_admrule",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "units_ordinance",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "units_precedent",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "alias-table",
+   "outputs": [
+    {
+     "artifact": "aliases",
+     "optional": false,
+     "paths": [
+      "aliases_global.json"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Corpus-wide table of short law names",
+   "summary_ko": "말뭉치 전체의 법령 약칭 표",
+   "target": "02a_alias_table"
+  },
+  {
+   "group": "graph",
+   "id": "graph.build",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "parsed_docs",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "aliases",
+     "from": [
+      "graph.alias-table"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "build",
+   "outputs": [
+    {
+     "artifact": "edges",
+     "optional": false,
+     "paths": [
+      "edges.jsonl"
+     ]
+    },
+    {
+     "artifact": "terms",
+     "optional": false,
+     "paths": [
+      "terms.jsonl"
+     ]
+    },
+    {
+     "artifact": "term_uses",
+     "optional": false,
+     "paths": [
+      "term_uses.jsonl"
+     ]
+    },
+    {
+     "artifact": "law_graph",
+     "optional": false,
+     "paths": [
+      "law_nodes.csv",
+      "law_edges.csv",
+      "law_order.json"
+     ]
+    },
+    {
+     "artifact": "article_order",
+     "optional": false,
+     "paths": [
+      "article_order/"
+     ]
+    },
+    {
+     "artifact": "graph_report",
+     "optional": false,
+     "paths": [
+      "graph_report.json",
+      "unresolved_names.json"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Name and reference graph",
+   "summary_ko": "명칭과 참조 그래프",
+   "target": "02_build_graph"
+  },
+  {
+   "group": "graph",
+   "id": "graph.closure",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "terms",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "term_uses",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "law_graph",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "sym_answers",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "sym_lean",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "closure",
+   "outputs": [
+    {
+     "artifact": "closure",
+     "optional": false,
+     "paths": [
+      "closure/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Concept closure of a `term`, `article`, `actor` or act",
+   "summary_ko": "용어, 조문, 주체, 행위의 개념 폐포",
+   "target": "18_closure"
+  },
+  {
+   "group": "graph",
+   "id": "graph.compare-graphs",
+   "inputs": [
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--old",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--new",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "compare-graphs",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Compare two graph runs and list what changed",
+   "summary_ko": "두 그래프 실행을 비교해 바뀐 점을 나열",
+   "target": "tool_graph_compare_graphs"
+  },
+  {
+   "group": "graph",
+   "id": "graph.ext-graph",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "aliases",
+     "from": [
+      "graph.alias-table"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "docs_admrule",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "docs_ordinance",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "units_admrule",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "units_ordinance",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "parsed_docs",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "ext-graph",
+   "outputs": [
+    {
+     "artifact": "edges_admrule",
+     "optional": true,
+     "paths": [
+      "edges_admrule.jsonl"
+     ]
+    },
+    {
+     "artifact": "edges_ordinance",
+     "optional": true,
+     "paths": [
+      "edges_ordinance.jsonl"
+     ]
+    },
+    {
+     "artifact": "edges_precedent",
+     "optional": true,
+     "paths": [
+      "edges_precedent.jsonl"
+     ]
+    },
+    {
+     "artifact": "terms_admrule",
+     "optional": true,
+     "paths": [
+      "terms_admrule.jsonl"
+     ]
+    },
+    {
+     "artifact": "terms_ordinance",
+     "optional": true,
+     "paths": [
+      "terms_ordinance.jsonl"
+     ]
+    },
+    {
+     "artifact": "terms_precedent",
+     "optional": true,
+     "paths": [
+      "terms_precedent.jsonl"
+     ]
+    },
+    {
+     "artifact": "term_uses_admrule",
+     "optional": true,
+     "paths": [
+      "term_uses_admrule.jsonl"
+     ]
+    },
+    {
+     "artifact": "term_uses_ordinance",
+     "optional": true,
+     "paths": [
+      "term_uses_ordinance.jsonl"
+     ]
+    },
+    {
+     "artifact": "term_uses_precedent",
+     "optional": true,
+     "paths": [
+      "term_uses_precedent.jsonl"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "References of administrative rules and ordinances",
+   "summary_ko": "행정규칙과 조례의 참조",
+   "target": "02b_ext_graph"
+  },
+  {
+   "group": "graph",
+   "id": "graph.lawmap",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "law_graph",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "analysis",
+     "from": [
+      "analysis.analyses"
+     ],
+     "option": "--analyses-run",
+     "required": false,
+     "run_of_stage": "03_analyses",
+     "self": false
+    },
+    {
+     "artifact": "check_report",
+     "from": [
+      "quality.check"
+     ],
+     "option": "--checks-run",
+     "required": false,
+     "run_of_stage": "17_check",
+     "self": false
+    },
+    {
+     "artifact": "rule_checks",
+     "from": [
+      "quality.rule-checks"
+     ],
+     "option": "--rules-run",
+     "required": false,
+     "run_of_stage": "q7_rule_checks",
+     "self": false
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "quality.verify-refs"
+     ],
+     "option": "--verify-run",
+     "required": false,
+     "run_of_stage": "tool_quality_verify_refs",
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "lawmap",
+   "outputs": [
+    {
+     "artifact": "lawmap",
+     "optional": false,
+     "paths": [
+      "lawmap/lawmap.json"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "lawmap/view.json"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Law map data (`domains`, `folding`, `aggregated` cross-law edges, finding counts)",
+   "summary_ko": "법령 지도 데이터 (분야, 접기, 법령 간 간선 집계, 발견 수)",
+   "target": "lawmap"
+  },
+  {
+   "group": "graph",
+   "id": "graph.lawmap-domain-table",
+   "inputs": [],
+   "kind": "tool",
+   "name": "lawmap-domain-table",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Make or check the ministry-to-domain table of the law map",
+   "summary_ko": "법령 지도의 부처-분야 대응표 만들기 또는 점검",
+   "target": "tool_graph_lawmap_domain_table"
+  },
+  {
+   "group": "graph",
+   "id": "graph.precedent-graph",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "docs_precedent",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "parsed_docs",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "precedent-graph",
+   "outputs": [
+    {
+     "artifact": "edges_precedent",
+     "optional": false,
+     "paths": [
+      "edges_precedent.jsonl"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Precedent to statute graph (needs full history)",
+   "summary_ko": "판례에서 법령으로 가는 그래프 (전체 이력 필요)",
+   "target": "02c_precedent_graph"
+  },
+  {
+   "group": "graph",
+   "id": "graph.visualize-dashboard",
+   "inputs": [],
+   "kind": "tool",
+   "name": "visualize-dashboard",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "HTML dashboard of the graph statistics",
+   "summary_ko": "그래프 통계의 HTML 대시보드",
+   "target": "tool_graph_visualize_dashboard"
+  },
+  {
+   "group": "graph",
+   "id": "graph.visualize-ego",
+   "inputs": [],
+   "kind": "tool",
+   "name": "visualize-ego",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "HTML view of the neighbourhood of one unit",
+   "summary_ko": "단위 하나의 주변 관계를 보여 주는 HTML 보기",
+   "target": "tool_graph_visualize_ego"
+  },
+  {
+   "group": "graph",
+   "id": "graph.visualize-laws",
+   "inputs": [],
+   "kind": "tool",
+   "name": "visualize-laws",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "HTML view of the law-to-law graph",
+   "summary_ko": "법령 간 그래프의 HTML 보기",
+   "target": "tool_graph_visualize_laws"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.adr-measure",
+   "inputs": [],
+   "kind": "tool",
+   "name": "adr-measure",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Measurements quoted in the architecture decision records (Q3.2)",
+   "summary_ko": "설계 결정 기록(ADR)에 인용한 측정값 (Q3.2)",
+   "target": "tool_analysis_adr_measure"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.analyses",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "terms",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "term_uses",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "law_graph",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "analyses",
+   "outputs": [
+    {
+     "artifact": "analysis",
+     "optional": false,
+     "paths": [
+      "analysis/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Rule-based analyses on the graph",
+   "summary_ko": "그래프에 대한 규칙 기반 분석",
+   "target": "03_analyses"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.base-vocab",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "terms",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "term_clusters",
+     "from": [
+      "analysis.term-clusters"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "base-vocab",
+   "outputs": [
+    {
+     "artifact": "base_links",
+     "optional": false,
+     "paths": [
+      "base_links/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Links from the corpus to the base vocabulary",
+   "summary_ko": "말뭉치에서 기본 어휘로 가는 링크",
+   "target": "12_base_vocab"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.base-vocab-build",
+   "inputs": [],
+   "kind": "tool",
+   "name": "base-vocab-build",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Build the base vocabulary files",
+   "summary_ko": "기본 어휘 파일 만들기",
+   "target": "tool_analysis_base_vocab_build"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.clauses",
+   "inputs": [],
+   "kind": "tool",
+   "name": "clauses",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Clause split and particle role candidates (Q1.2)",
+   "summary_ko": "절 나누기와 조사 역할 후보 (Q1.2)",
+   "target": "tool_analysis_clauses"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.conflicts",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "analysis",
+     "from": [
+      "analysis.legal-checks"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "analysis",
+     "from": [
+      "analysis.temporal"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "analysis",
+     "from": [
+      "analysis.conflicts"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": true
+    },
+    {
+     "artifact": "edges_precedent",
+     "from": [
+      "graph.precedent-graph"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "conflicts",
+   "outputs": [
+    {
+     "artifact": "analysis",
+     "optional": false,
+     "paths": [
+      "conflicts/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Conflict candidates and report",
+   "summary_ko": "충돌 후보와 보고서",
+   "target": "06_conflicts"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.decompose",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "decompose",
+   "outputs": [
+    {
+     "artifact": "decomp",
+     "optional": false,
+     "paths": [
+      "decomp/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Split sentences into clauses",
+   "summary_ko": "문장을 절로 나누기",
+   "target": "10_decompose"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.ext-analyses",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "docs_admrule",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "docs_ordinance",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "docs_precedent",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "units_admrule",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "units_ordinance",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "units_precedent",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "edges_admrule",
+     "from": [
+      "graph.ext-graph"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "edges_ordinance",
+     "from": [
+      "graph.ext-graph"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "edges_precedent",
+     "from": [
+      "graph.precedent-graph"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "ext-analyses",
+   "outputs": [
+    {
+     "artifact": "analysis",
+     "optional": false,
+     "paths": [
+      "analysis_ext/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Analyses across rules, ordinances and precedents",
+   "summary_ko": "행정규칙, 조례, 판례에 걸친 분석",
+   "target": "03b_ext_analyses"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.extract-rules",
+   "inputs": [
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--graph",
+     "required": true,
+     "self": false
+    },
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--gate",
+     "required": true
+    },
+    {
+     "artifact": "sym_answers",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--answers",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "extract-rules",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Extract by rule what needs no model: `sanctions`, `delegations`, `comparisons`",
+   "summary_ko": "모델 없이 규칙으로 뽑을 수 있는 것을 추출: 벌칙, 위임, 대조",
+   "target": "tool_analysis_extract_rules"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.foundation-measure",
+   "inputs": [
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--run",
+     "required": false
+    }
+   ],
+   "kind": "tool",
+   "name": "foundation-measure",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Measure how sym answers name their predicates (ADR 0004)",
+   "summary_ko": "sym 답이 술어를 어떻게 이름 붙이는지 측정 (ADR 0004)",
+   "target": "tool_analysis_foundation_measure"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.gosi-link",
+   "inputs": [],
+   "kind": "tool",
+   "name": "gosi-link",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Link administrative rules to the statute provisions that delegate to them (Q3.1)",
+   "summary_ko": "행정규칙을 이를 위임한 법령 조항에 연결 (Q3.1)",
+   "target": "tool_analysis_gosi_link"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.implicit-terms",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "terms",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "law_graph",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "implicit-terms",
+   "outputs": [
+    {
+     "artifact": "implicit_terms",
+     "optional": false,
+     "paths": [
+      "implicit_terms.jsonl",
+      "implicit_terms_report.md"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Implicit cross-law term links",
+   "summary_ko": "법령 간 암묵적 용어 링크",
+   "target": "03g_implicit_terms"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.law-dates",
+   "inputs": [
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--run",
+     "required": false
+    }
+   ],
+   "kind": "tool",
+   "name": "law-dates",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Date table of the pinned snapshot and date-based queries (Q1.1)",
+   "summary_ko": "고정 스냅샷의 날짜 표와 날짜 기반 질의 (Q1.1)",
+   "target": "tool_analysis_law_dates"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.legal-checks",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "parsed_docs",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "terms",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "term_uses",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "law_graph",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "ccourt",
+     "from": [
+      "collection.ccourt"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "legal-checks",
+   "outputs": [
+    {
+     "artifact": "analysis",
+     "optional": false,
+     "paths": [
+      "legal/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Statute-specific structures and checks",
+   "summary_ko": "법령 특유의 구조와 점검",
+   "target": "03d_legal_checks"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.open-texture",
+   "inputs": [
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units_admrule",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "units_ordinance",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "units_precedent",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "edges_precedent",
+     "from": [
+      "graph.precedent-graph"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "open-texture",
+   "outputs": [
+    {
+     "artifact": "analysis",
+     "optional": false,
+     "paths": [
+      "open_texture/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Open-texture registry",
+   "summary_ko": "개방적 구조(open texture) 목록",
+   "target": "03c_open_texture"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.predicates",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "predicates",
+   "outputs": [
+    {
+     "artifact": "predicates",
+     "optional": false,
+     "paths": [
+      "predicates/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Clause-final predicates and action families",
+   "summary_ko": "절 끝 술어와 행위 계열",
+   "target": "09_predicates"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.prefilter",
+   "inputs": [],
+   "kind": "tool",
+   "name": "prefilter",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Rule routes over the pinned corpora (T0 prefilter)",
+   "summary_ko": "고정 말뭉치에 대한 규칙 경로 (T0 사전 필터)",
+   "target": "tool_analysis_prefilter"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.q5-compare",
+   "inputs": [
+    {
+     "artifact": "sym_answers",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--sym",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "q5-compare",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Compare sym answers across the corpus (Q5)",
+   "summary_ko": "말뭉치 전체에서 sym 답 비교 (Q5)",
+   "target": "tool_analysis_q5_compare"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.q5-corpus",
+   "inputs": [],
+   "kind": "tool",
+   "name": "q5-corpus",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Corpus measurements for Q5",
+   "summary_ko": "Q5를 위한 말뭉치 측정",
+   "target": "tool_analysis_q5_corpus"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.quantities",
+   "inputs": [
+    {
+     "artifact": "sym_answers",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--sym",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "quantities",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Numbers in sym answers as typed values (N1.1)",
+   "summary_ko": "sym 답의 숫자를 유형 있는 값으로 (N1.1)",
+   "target": "tool_analysis_quantities"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.reader-bundle",
+   "inputs": [
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--graph",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "analysis",
+     "from": [
+      "analysis.analyses"
+     ],
+     "option": "--analyses",
+     "required": false,
+     "run_of_stage": "03_analyses",
+     "self": false
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.extract-rules"
+     ],
+     "option": "--extract-rules",
+     "required": true,
+     "run_of_stage": "extract_rules,tool_analysis_extract_rules",
+     "self": false
+    },
+    {
+     "artifact": "ccourt",
+     "from": [
+      "collection.ccourt"
+     ],
+     "option": "--ccourt",
+     "required": false,
+     "run_of_stage": "01c_ccourt",
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "reader-bundle",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Article reading bundles: 준용 `targets`, `terms`, `delegation` chain, 부칙, decisions (RE1)",
+   "summary_ko": "조문 읽기 묶음: 준용 대상, 용어, 위임 사슬, 부칙, 결정 (RE1)",
+   "target": "tool_analysis_reader_bundle"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.reader-impact",
+   "inputs": [
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--graph",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "analysis",
+     "from": [
+      "analysis.analyses"
+     ],
+     "option": "--analyses",
+     "required": false,
+     "run_of_stage": "03_analyses",
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "reader-impact",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Amendment impact index: what depends on each article, to what depth (RE3)",
+   "summary_ko": "개정 영향 색인: 조문마다 무엇이 어느 깊이까지 의존하는지 (RE3)",
+   "target": "tool_analysis_reader_impact"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.reader-lint",
+   "inputs": [
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--graph",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "reader-lint",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Draft lint: `complexity`, `style`, `abbreviations`, `delegation` scope and citations of pasted draft text (RE5)",
+   "summary_ko": "초안 점검: 붙여 넣은 초안의 복잡도, 문체, 약칭, 위임 범위, 인용 (RE5)",
+   "target": "tool_analysis_reader_lint"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.reader-obligations",
+   "inputs": [
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--graph",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "analysis",
+     "from": [
+      "analysis.analyses"
+     ],
+     "option": "--analyses",
+     "required": false,
+     "run_of_stage": "03_analyses",
+     "self": false
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.extract-rules"
+     ],
+     "option": "--extract-rules",
+     "required": true,
+     "run_of_stage": "extract_rules,tool_analysis_extract_rules",
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "reader-obligations",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Per-actor obligation sheets: `filings`, `deadlines`, `forms`, `sanctions` (RE2)",
+   "summary_ko": "주체별 의무 시트: 신고, 기한, 서식, 벌칙 (RE2)",
+   "target": "tool_analysis_reader_obligations"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.reader-similar",
+   "inputs": [
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--graph",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "reader-similar",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Similar-provision finder: nearest boilerplate cluster members and the majority form (RE4)",
+   "summary_ko": "비슷한 조항 찾기: 가장 가까운 상투 문구 군집 구성원과 군집의 다수 문언 (RE4)",
+   "target": "tool_analysis_reader_similar"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.survey-abbrev",
+   "inputs": [
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--graph",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "survey-abbrev",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Defined-term and abbreviation consistency review candidates (PA4)",
+   "summary_ko": "정의된 용어와 약칭의 일관성 검토 후보 (PA4)",
+   "target": "tool_analysis_survey_abbrev"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.survey-bodies",
+   "inputs": [
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--graph",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "survey-bodies",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Registry of bodies created by statute, who refers to them, near-duplicate names (PA9)",
+   "summary_ko": "법령이 만든 기구의 목록, 이를 인용하는 곳, 비슷한 이름 (PA9)",
+   "target": "tool_analysis_survey_bodies"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.survey-boilerplate",
+   "inputs": [
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--graph",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "survey-boilerplate",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Boilerplate clusters (shingles + MinHash), deviants and 양벌규정 without the due-care proviso (PA6)",
+   "summary_ko": "상투 문구 군집(shingle과 MinHash), 벗어난 문구, 주의 의무 단서가 없는 양벌규정 (PA6)",
+   "target": "tool_analysis_survey_boilerplate"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.survey-complexity",
+   "inputs": [
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--graph",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "survey-complexity",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Article complexity metrics and composite score by law, ministry and year (PA2)",
+   "summary_ko": "법령, 부처, 연도별 조문 복잡도 지표와 종합 점수 (PA2)",
+   "target": "tool_analysis_survey_complexity"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.survey-delegation-scope",
+   "inputs": [
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--graph",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.extract-rules"
+     ],
+     "option": "--rules",
+     "required": true,
+     "run_of_stage": "extract_rules,tool_analysis_extract_rules",
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "survey-delegation-scope",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Scope classes of the delegations: `stated`, `partial`, `blanket`, `procedure` (PA7)",
+   "summary_ko": "위임의 범위 유형: 명시, 일부, 포괄, 절차 (PA7)",
+   "target": "tool_analysis_survey_delegation_scope"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.survey-legal-checks",
+   "inputs": [
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--graph",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "survey-legal-checks",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Stage 03d on the graph run: periods, deeming, 준용, transitional rules, court annotations (input of PA8)",
+   "summary_ko": "그래프 실행에 대한 03d 단계: 기간, 간주, 준용, 경과 규정, 법원 주석 (PA8의 입력)",
+   "target": "tool_analysis_survey_legal_checks"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.survey-network",
+   "inputs": [
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--graph",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "analysis",
+     "from": [
+      "analysis.analyses"
+     ],
+     "option": "--analyses",
+     "required": false,
+     "run_of_stage": "03_analyses",
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "survey-network",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Law and article network: degree, PageRank, k-core, `betweenness`, `communities`, `reading` burden (PA1)",
+   "summary_ko": "법령과 조문 네트워크: 연결 정도, PageRank, k-core, 매개 중심성, 공동체, 읽기 부담 (PA1)",
+   "target": "tool_analysis_survey_network"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.survey-penalty",
+   "inputs": [
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--graph",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.extract-rules"
+     ],
+     "option": "--rules",
+     "required": true,
+     "run_of_stage": "extract_rules,tool_analysis_extract_rules",
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "survey-penalty",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Penalty proportionality on sanction records; provisional, owner must confirm the ratio table (PA5)",
+   "summary_ko": "벌칙 기록의 비례성. 잠정이며 비율표는 소유자가 확인해야 합니다 (PA5)",
+   "target": "tool_analysis_survey_penalty"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.survey-procedure-periods",
+   "inputs": [
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--graph",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "survey-procedure-periods",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "The same procedure with different periods, by procedure noun, with the outliers (PA8)",
+   "summary_ko": "같은 절차인데 기간이 다른 경우를 절차 명사별로, 벗어난 값과 함께 (PA8)",
+   "target": "tool_analysis_survey_procedure_periods"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.survey-style",
+   "inputs": [
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--graph",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "survey-style",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Plain-statute wording rule hits per law and ministry, from a sourced rule table (PA3)",
+   "summary_ko": "근거 있는 규칙표로 본 법령과 부처별 쉬운 법령 문체 규칙 적중 수 (PA3)",
+   "target": "tool_analysis_survey_style"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.sym-analyze",
+   "inputs": [
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--run",
+     "required": true
+    }
+   ],
+   "kind": "tool",
+   "name": "sym-analyze",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "`Word`, `citation`, `closure` and grounding analyses of a recovered sym run (Q2)",
+   "summary_ko": "복구한 sym 실행의 낱말, 인용, 폐포, 근거 분석 (Q2)",
+   "target": "tool_analysis_sym_analyze"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.temporal",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "temporal",
+   "outputs": [
+    {
+     "artifact": "analysis",
+     "optional": false,
+     "paths": [
+      "temporal/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Time axis over the version chain (needs full history)",
+   "summary_ko": "개정 이력을 따르는 시간축 (전체 이력 필요)",
+   "target": "03e_temporal"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.term-clusters",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "term-clusters",
+   "outputs": [
+    {
+     "artifact": "term_clusters",
+     "optional": false,
+     "paths": [
+      "terms/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Frequent terms and clusters",
+   "summary_ko": "빈출 용어와 군집",
+   "target": "08_term_clusters"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.term-types",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "term_clusters",
+     "from": [
+      "analysis.term-clusters"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "decomp",
+     "from": [
+      "analysis.decompose"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "term-types",
+   "outputs": [
+    {
+     "artifact": "term_types",
+     "optional": false,
+     "paths": [
+      "terms/term_types.tsv",
+      "terms/types.md",
+      "terms/llm_residual.tsv"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Rule-based term types",
+   "summary_ko": "규칙 기반 용어 유형",
+   "target": "11_term_types"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.unit-cycles",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "terms",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "term_uses",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "law_graph",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "unit-cycles",
+   "outputs": [
+    {
+     "artifact": "analysis",
+     "optional": false,
+     "paths": [
+      "analysis/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Cycles at article and unit level",
+   "summary_ko": "조문 및 단위 수준의 순환",
+   "target": "03f_unit_cycles"
+  },
+  {
+   "group": "analysis",
+   "id": "analysis.verbs",
+   "inputs": [],
+   "kind": "tool",
+   "name": "verbs",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Legal verb lexicon candidates (Q1.3)",
+   "summary_ko": "법률 동사 어휘 후보 (Q1.3)",
+   "target": "tool_analysis_verbs"
+  },
+  {
+   "group": "llm",
+   "id": "llm.batch",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "parsed_docs",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "terms",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "term_uses",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "law_graph",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "analysis",
+     "from": [
+      "analysis.conflicts"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "llm_answers",
+     "from": [
+      "llm.batch"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": true
+    },
+    {
+     "artifact": "llm_answers",
+     "from": [
+      "llm.batch"
+     ],
+     "option": "--base-run",
+     "required": false,
+     "run_of_stage": "04_llm_batch",
+     "self": true
+    }
+   ],
+   "kind": "stage",
+   "name": "batch",
+   "outputs": [
+    {
+     "artifact": "llm_answers",
+     "optional": false,
+     "paths": [
+      "llm/"
+     ]
+    }
+   ],
+   "resource_class": "llm",
+   "summary": "Per-article LLM analysis (`classify`, `ir`, `refcheck`, `lean`, `holding`, `conflict`)",
+   "summary_ko": "조문별 LLM 분석 (`classify`, `ir`, `refcheck`, `lean`, `holding`, `conflict`)",
+   "target": "04_llm_batch"
+  },
+  {
+   "group": "llm",
+   "id": "llm.batch-fetch",
+   "inputs": [
+    {
+     "artifact": "batch_state",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "batch-fetch",
+   "outputs": [
+    {
+     "artifact": "batch_results",
+     "optional": false,
+     "paths": [
+      "sym_run/run/batches/"
+     ]
+    }
+   ],
+   "resource_class": "io",
+   "summary": "Download raw batch results",
+   "summary_ko": "배치 결과 원본 내려받기",
+   "target": "17_batch_fetch"
+  },
+  {
+   "group": "llm",
+   "id": "llm.batch-fetch-all",
+   "inputs": [],
+   "kind": "tool",
+   "name": "batch-fetch-all",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "io",
+   "summary": "Download the results of every recorded batch",
+   "summary_ko": "기록된 모든 배치의 결과 내려받기",
+   "target": "tool_llm_batch_fetch_all"
+  },
+  {
+   "group": "llm",
+   "id": "llm.batch-list",
+   "inputs": [],
+   "kind": "tool",
+   "name": "batch-list",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "List Anthropic batches known from the local record",
+   "summary_ko": "로컬 기록에 있는 Anthropic 배치 목록",
+   "target": "tool_llm_batch_list"
+  },
+  {
+   "group": "llm",
+   "id": "llm.batch-map",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "parsed_docs",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "terms",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "term_uses",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "law_graph",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--from-run",
+     "required": false
+    }
+   ],
+   "kind": "stage",
+   "name": "batch-map",
+   "outputs": [
+    {
+     "artifact": "batch_mapping",
+     "optional": false,
+     "paths": [
+      "recover/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Map downloaded batch results to articles and recheck them",
+   "summary_ko": "내려받은 배치 결과를 조문에 대응시키고 재검증",
+   "target": "batch_map"
+  },
+  {
+   "group": "llm",
+   "id": "llm.batch-plan",
+   "inputs": [],
+   "kind": "tool",
+   "name": "batch-plan",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Plan how batch results map back to articles",
+   "summary_ko": "배치 결과를 조문에 되돌려 대응시키는 계획 세우기",
+   "target": "tool_llm_batch_plan"
+  },
+  {
+   "group": "llm",
+   "id": "llm.batch-stats",
+   "inputs": [
+    {
+     "artifact": "batch_state",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "batch_results",
+     "from": [
+      "llm.batch-fetch"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "sym_answers",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "sym_plan",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "batch-stats",
+   "outputs": [
+    {
+     "artifact": "batch_stats",
+     "optional": false,
+     "paths": [
+      "sym_run/run/batch_stats.md",
+      "sym_run/run/batch_stats.json"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Token and cost statistics of a batch run",
+   "summary_ko": "배치 실행의 토큰과 비용 통계",
+   "target": "18_batch_stats"
+  },
+  {
+   "group": "llm",
+   "id": "llm.bench-diag",
+   "inputs": [],
+   "kind": "tool",
+   "name": "bench-diag",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Explain low per-slot axis scores of one bench raw file",
+   "summary_ko": "벤치마크 원본 파일 하나의 슬롯별 축 점수가 낮은 이유 설명",
+   "target": "tool_llm_bench_diag"
+  },
+  {
+   "group": "llm",
+   "id": "llm.bench-llm",
+   "inputs": [],
+   "kind": "tool",
+   "name": "bench-llm",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "llm",
+   "summary": "Throughput and accuracy of a model server by concurrency and thinking mode",
+   "summary_ko": "동시 요청 수와 사고 모드별 모델 서버의 처리량과 정확도",
+   "target": "tool_llm_bench_llm"
+  },
+  {
+   "group": "llm",
+   "id": "llm.decider",
+   "inputs": [
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--units",
+     "required": true,
+     "self": false
+    },
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--lean-run",
+     "required": false
+    },
+    {
+     "artifact": "sym_answers",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--sym-run",
+     "required": false,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "decider",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "llm",
+   "summary": "Quick choice questions to a decision model",
+   "summary_ko": "판단용 모델에게 묻는 간단한 선택 질문",
+   "target": "tool_llm_decider"
+  },
+  {
+   "group": "llm",
+   "id": "llm.ladder",
+   "inputs": [],
+   "kind": "tool",
+   "name": "ladder",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "llm",
+   "summary": "Ladder runner: small local sample, then Haiku sync, then batch",
+   "summary_ko": "사다리 실행기: 작은 로컬 표본, 이어서 Haiku 동기, 이어서 배치",
+   "target": "tool_llm_ladder"
+  },
+  {
+   "group": "llm",
+   "id": "llm.sym-axes",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "parsed_docs",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "sym_answers",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "sym_axes",
+     "from": [
+      "llm.sym-axes"
+     ],
+     "option": "--base-run",
+     "required": false,
+     "run_of_stage": "14_sym_axes",
+     "self": true
+    }
+   ],
+   "kind": "stage",
+   "name": "sym-axes",
+   "outputs": [
+    {
+     "artifact": "sym_axes",
+     "optional": false,
+     "paths": [
+      "sym_run/run/answers_axes.jsonl",
+      "sym_run/run/answers_with_axes.jsonl"
+     ]
+    }
+   ],
+   "resource_class": "llm",
+   "summary": "Backfill direct object and subject matter",
+   "summary_ko": "직접 목적어와 규율 대상 채워 넣기",
+   "target": "14_sym_axes"
+  },
+  {
+   "group": "llm",
+   "id": "llm.sym-compare",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "parsed_docs",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "terms",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "term_uses",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "law_graph",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "sym_answers",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "sym_plan",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "sym-compare",
+   "outputs": [
+    {
+     "artifact": "sym_report",
+     "optional": false,
+     "paths": [
+      "sym_run/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Compare sym runs",
+   "summary_ko": "sym 실행 비교",
+   "target": "16_sym_compare"
+  },
+  {
+   "group": "llm",
+   "id": "llm.sym-merge",
+   "inputs": [
+    {
+     "artifact": "sym_answers",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "sym_axes",
+     "from": [
+      "llm.sym-axes"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "sym-merge",
+   "outputs": [
+    {
+     "artifact": "sym_merged",
+     "optional": false,
+     "paths": [
+      "sym_run/run/answers_merged.jsonl"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Merge sym answers, one row per article",
+   "summary_ko": "조문마다 한 행으로 sym 답 합치기",
+   "target": "15_sym_merge"
+  },
+  {
+   "group": "llm",
+   "id": "llm.sym-run",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "parsed_docs",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "terms",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "term_uses",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "law_graph",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": null,
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--base-run",
+     "required": false,
+     "run_of_stage": "13_sym_run",
+     "self": true
+    }
+   ],
+   "kind": "stage",
+   "name": "sym-run",
+   "outputs": [
+    {
+     "artifact": "sym_answers",
+     "optional": false,
+     "paths": [
+      "sym_run/run/answers.jsonl"
+     ]
+    },
+    {
+     "artifact": "sym_plan",
+     "optional": false,
+     "paths": [
+      "sym_run/run/plan.tsv"
+     ]
+    },
+    {
+     "artifact": "sym_lean",
+     "optional": true,
+     "paths": [
+      "sym_run/run/lean/"
+     ]
+    },
+    {
+     "artifact": "sym_report",
+     "optional": false,
+     "paths": [
+      "sym_run/run/report.json",
+      "sym_run/run/report.md"
+     ]
+    },
+    {
+     "artifact": "batch_state",
+     "optional": true,
+     "paths": [
+      "sym_run/run/batch_state.json"
+     ]
+    },
+    {
+     "artifact": "batch_results",
+     "optional": true,
+     "paths": [
+      "sym_run/run/batches/"
+     ]
+    },
+    {
+     "artifact": "llm_usage",
+     "optional": true,
+     "paths": [
+      "sym_run/run/runlog/"
+     ]
+    }
+   ],
+   "resource_class": "llm",
+   "summary": "Symbolic IR with an LLM",
+   "summary_ko": "LLM으로 만드는 심볼릭 IR",
+   "target": "13_sym_run"
+  },
+  {
+   "group": "llm",
+   "id": "llm.sym-trial",
+   "inputs": [],
+   "kind": "tool",
+   "name": "sym-trial",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "llm",
+   "summary": "Trial: can a local model write the symbolic IR for a few articles",
+   "summary_ko": "시험: 로컬 모델이 몇몇 조문의 심볼릭 IR을 쓸 수 있는지",
+   "target": "tool_llm_sym_trial"
+  },
+  {
+   "group": "quality",
+   "id": "quality.check",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "terms",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "term_uses",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "analysis",
+     "from": [
+      "analysis.legal-checks"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "analysis",
+     "from": [
+      "analysis.temporal"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "sym_answers",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "sym_lean",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "check",
+   "outputs": [
+    {
+     "artifact": "check_report",
+     "optional": false,
+     "paths": [
+      "check/"
+     ]
+    }
+   ],
+   "resource_class": "lean",
+   "summary": "Defect checks in Python and Lean",
+   "summary_ko": "파이썬과 Lean의 결함 점검",
+   "target": "17_check"
+  },
+  {
+   "group": "quality",
+   "id": "quality.check-pins",
+   "inputs": [],
+   "kind": "tool",
+   "name": "check-pins",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Check that every corpus is at its pinned commit",
+   "summary_ko": "모든 말뭉치가 고정 커밋에 있는지 점검",
+   "target": "tool_quality_check_pins"
+  },
+  {
+   "group": "quality",
+   "id": "quality.coverage",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "parsed_docs",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "sym_answers",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "coverage",
+   "outputs": [
+    {
+     "artifact": "coverage_report",
+     "optional": false,
+     "paths": [
+      "coverage/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Source-to-IR coverage gate (omission checks and anchors)",
+   "summary_ko": "원문에서 IR로의 범위 점검 (누락 확인과 앵커)",
+   "target": "q6_coverage"
+  },
+  {
+   "group": "quality",
+   "id": "quality.grounding",
+   "inputs": [
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--run",
+     "required": true
+    }
+   ],
+   "kind": "tool",
+   "name": "grounding",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Check that every predicate of a sym answer is grounded in the source text",
+   "summary_ko": "sym 답의 모든 술어가 원문에 근거하는지 점검",
+   "target": "tool_quality_grounding"
+  },
+  {
+   "group": "quality",
+   "id": "quality.linkcheck",
+   "inputs": [],
+   "kind": "tool",
+   "name": "linkcheck",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Check relative links and heading anchors in Markdown files",
+   "summary_ko": "마크다운 파일의 상대 링크와 제목 앵커 점검",
+   "target": "tool_quality_linkcheck"
+  },
+  {
+   "group": "quality",
+   "id": "quality.rule-checks",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "parsed_docs",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "analysis",
+     "from": [
+      "analysis.analyses"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.extract-rules"
+     ],
+     "option": "--sanctions",
+     "required": false,
+     "run_of_stage": "extract_rules,tool_analysis_extract_rules",
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "rule-checks",
+   "outputs": [
+    {
+     "artifact": "rule_checks",
+     "optional": false,
+     "paths": [
+      "rule_checks/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Rule checks without IR (citation wording, sanction to deleted article, R3 deeming)",
+   "summary_ko": "IR 없이 하는 규칙 점검 (인용 문구, 삭제된 조문을 가리키는 벌칙, R3 간주)",
+   "target": "q7_rule_checks"
+  },
+  {
+   "group": "quality",
+   "id": "quality.spdx",
+   "inputs": [],
+   "kind": "tool",
+   "name": "spdx",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Check or add the SPDX licence header of every tracked source file",
+   "summary_ko": "추적 중인 모든 소스 파일의 SPDX 라이선스 머리말 점검 또는 추가",
+   "target": "tool_quality_spdx"
+  },
+  {
+   "group": "quality",
+   "id": "quality.verify-refs",
+   "inputs": [
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--graph",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "lawgo_network",
+     "from": [
+      "collection.lawgo-build"
+     ],
+     "option": "--network",
+     "required": false,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "verify-refs",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Check the graph's article references (review candidates)",
+   "summary_ko": "그래프의 조문 참조 점검 (검토 후보)",
+   "target": "tool_quality_verify_refs"
+  },
+  {
+   "group": "lean",
+   "id": "lean.backtranslate",
+   "inputs": [],
+   "kind": "tool",
+   "name": "backtranslate",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Lean back to plain Korean by templates",
+   "summary_ko": "Lean을 템플릿으로 다시 평이한 한국어로",
+   "target": "tool_lean_backtranslate"
+  },
+  {
+   "group": "lean",
+   "id": "lean.check",
+   "inputs": [],
+   "kind": "tool",
+   "name": "check",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "lean",
+   "summary": "Collect Lean drafts and compile them",
+   "summary_ko": "Lean 초안을 모아 컴파일",
+   "target": "tool_lean_check"
+  },
+  {
+   "group": "lean",
+   "id": "lean.civil-minor-table",
+   "inputs": [],
+   "kind": "tool",
+   "name": "civil-minor-table",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "lean",
+   "summary": "Decision table of the Lean model of minors' acts and rescission (민법)",
+   "summary_ko": "미성년자의 법률행위와 취소를 다룬 Lean 모형의 결정표 (민법)",
+   "target": "tool_lean_civil_minor_table"
+  },
+  {
+   "group": "lean",
+   "id": "lean.emit",
+   "inputs": [
+    {
+     "artifact": "sym_answers",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--sym",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "emit",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Two Lean versions of one symbol group from a sym document",
+   "summary_ko": "sym 문서에서 기호 그룹 하나의 Lean 버전 둘 만들기",
+   "target": "tool_lean_emit"
+  },
+  {
+   "group": "lean",
+   "id": "lean.gold-to-lean",
+   "inputs": [
+    {
+     "artifact": "sym_answers",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--sym",
+     "required": false,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "gold-to-lean",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Deterministic IR to Lean mapping (no model)",
+   "summary_ko": "IR에서 Lean으로의 결정적 변환 (모델 없음)",
+   "target": "tool_lean_gold_to_lean"
+  },
+  {
+   "group": "lean",
+   "id": "lean.mutants",
+   "inputs": [
+    {
+     "artifact": "sym_answers",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--sym",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "mutants",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "lean",
+   "summary": "Mutate a sym document and check that Lean rejects the mutants",
+   "summary_ko": "sym 문서를 변이시켜 Lean이 변이본을 거부하는지 확인",
+   "target": "tool_lean_mutants"
+  },
+  {
+   "group": "lean",
+   "id": "lean.pipa-build",
+   "inputs": [],
+   "kind": "tool",
+   "name": "pipa-build",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Build the PIPA formalisation from its hand-written IR",
+   "summary_ko": "손으로 쓴 IR로 개인정보 보호법(PIPA) 형식화 만들기",
+   "target": "tool_lean_pipa_build"
+  },
+  {
+   "group": "lean",
+   "id": "lean.sym-lean-batch",
+   "inputs": [
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--run",
+     "required": true
+    },
+    {
+     "artifact": "sym_answers",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--sym",
+     "required": false,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "sym-lean-batch",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "lean",
+   "summary": "Accepted sym answers to Lean per law group, compiled",
+   "summary_ko": "채택된 sym 답을 법령 그룹별 Lean으로 바꿔 컴파일",
+   "target": "tool_lean_sym_lean_batch"
+  },
+  {
+   "group": "lean",
+   "id": "lean.validate",
+   "inputs": [],
+   "kind": "tool",
+   "name": "validate",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "lean",
+   "summary": "Run the Lean validation suite",
+   "summary_ko": "Lean 검증 모음 실행",
+   "target": "tool_lean_validate"
+  },
+  {
+   "group": "export",
+   "id": "export.analyses",
+   "inputs": [
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--run",
+     "required": false
+    }
+   ],
+   "kind": "tool",
+   "name": "analyses",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Export the law map, the parsing-only analyses and the reader analyses to the data tree (analyses/)",
+   "summary_ko": "지도, 구문 분석 분석 결과, 독자용 분석 결과를 데이터 트리(analyses/)로 내보내기",
+   "target": "tool_export_analyses"
+  },
+  {
+   "group": "export",
+   "id": "export.data",
+   "inputs": [
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--run",
+     "required": true
+    }
+   ],
+   "kind": "tool",
+   "name": "data",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Export runs to a lawlean-data tree",
+   "summary_ko": "실행 결과를 lawlean-data 트리로 내보내기",
+   "target": "tool_export_data"
+  },
+  {
+   "group": "export",
+   "id": "export.index",
+   "inputs": [],
+   "kind": "stage",
+   "name": "index",
+   "outputs": [
+    {
+     "artifact": "catalog_report",
+     "optional": false,
+     "paths": [
+      "index.json"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Build the query catalog (statistics, text search) from the adopted runs",
+   "summary_ko": "채택된 실행으로 질의 카탈로그(통계, 본문 검색) 만들기",
+   "target": "index_build"
+  },
+  {
+   "group": "export",
+   "id": "export.precedent",
+   "inputs": [],
+   "kind": "tool",
+   "name": "precedent",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Write the viewer's precedent data",
+   "summary_ko": "뷰어용 판례 데이터 쓰기",
+   "target": "tool_export_precedent"
+  },
+  {
+   "group": "export",
+   "id": "export.release",
+   "inputs": [],
+   "kind": "tool",
+   "name": "release",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Build the analysis dataset release (Parquet and CSV tables)",
+   "summary_ko": "분석 데이터셋 릴리스(Parquet, CSV 표) 만들기",
+   "target": "tool_export_release"
+  },
+  {
+   "group": "export",
+   "id": "export.split",
+   "inputs": [],
+   "kind": "tool",
+   "name": "split",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Split one export tree into a data tree and a Lean tree",
+   "summary_ko": "내보내기 트리 하나를 데이터 트리와 Lean 트리로 나누기",
+   "target": "tool_export_split"
+  },
+  {
+   "group": "ml",
+   "id": "ml.baselines",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--lawlean-out",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "baselines",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Score the stored gold baselines of lawlean",
+   "summary_ko": "lawlean에 저장된 정답 기준선 채점",
+   "target": "tool_ml_baselines"
+  },
+  {
+   "group": "ml",
+   "id": "ml.build",
+   "inputs": [
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--run",
+     "required": true
+    },
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--lawlean-out",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "build",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Write the training dataset from a recovered run",
+   "summary_ko": "복구한 실행으로 학습 데이터셋 쓰기",
+   "target": "tool_ml_build"
+  },
+  {
+   "group": "ml",
+   "id": "ml.eval",
+   "inputs": [
+    {
+     "artifact": "sym_answers",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--predictions",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--lawlean-out",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "eval",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Compare predictions with a reference file",
+   "summary_ko": "예측을 기준 파일과 비교",
+   "target": "tool_ml_eval"
+  },
+  {
+   "group": "ml",
+   "id": "ml.gate",
+   "inputs": [
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--run",
+     "required": true
+    },
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--lawlean-out",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "gate",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Coverage gate v2 and defect checks over a recovery run",
+   "summary_ko": "복구 실행에 대한 범위 점검 v2와 결함 점검",
+   "target": "tool_ml_gate"
+  },
+  {
+   "group": "ml",
+   "id": "ml.goldv2",
+   "inputs": [],
+   "kind": "tool",
+   "name": "goldv2",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Gold v2 selection, drafting requests and review sheet",
+   "summary_ko": "정답 v2 선정, 초안 요청, 검토 시트",
+   "target": "tool_ml_goldv2"
+  },
+  {
+   "group": "ml",
+   "id": "ml.groups",
+   "inputs": [
+    {
+     "artifact": "coverage_report",
+     "from": [
+      "quality.coverage"
+     ],
+     "option": "--gate-run",
+     "required": true,
+     "run_of_stage": "q6_coverage",
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "groups",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Triage groups A, B and C from a gate run",
+   "summary_ko": "gate 실행에서 분류 그룹 `A`, `B`, `C` 나누기",
+   "target": "tool_ml_groups"
+  },
+  {
+   "group": "ml",
+   "id": "ml.leaderboard",
+   "inputs": [],
+   "kind": "tool",
+   "name": "leaderboard",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Rebuild the leaderboard from scored runs",
+   "summary_ko": "채점된 실행으로 리더보드 다시 만들기",
+   "target": "tool_ml_leaderboard"
+  },
+  {
+   "group": "ml",
+   "id": "ml.score",
+   "inputs": [
+    {
+     "artifact": "sym_answers",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "predictions",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--lawlean-out",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "score",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Evaluation harness: score one predictions file",
+   "summary_ko": "평가 도구: 예측 파일 하나 채점",
+   "target": "tool_ml_score"
+  },
+  {
+   "group": "ml",
+   "id": "ml.triage",
+   "inputs": [
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--run",
+     "required": true
+    },
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--lawlean-out",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "triage",
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "resource_class": "cpu",
+   "summary": "Gate and split a recovered run into training examples (summary only)",
+   "summary_ko": "복구한 실행을 gate로 거르고 학습 예시로 나누기 (요약만)",
+   "target": "tool_ml_triage"
+  },
+  {
+   "group": "pipeline",
+   "id": "pipeline.llm",
+   "inputs": [],
+   "kind": "native",
+   "name": "llm",
+   "outputs": [],
+   "resource_class": "llm",
+   "steps": [
+    "llm.batch"
+   ],
+   "summary": "Run the per-article model stages in order (costs money)",
+   "summary_ko": "조문별 모델 단계를 순서대로 실행 (비용 발생)",
+   "target": "pipeline.llm"
+  },
+  {
+   "group": "pipeline",
+   "id": "pipeline.official",
+   "inputs": [],
+   "kind": "native",
+   "name": "official",
+   "outputs": [],
+   "resource_class": "cpu",
+   "steps": [
+    "collection.lawgo-build",
+    "collection.lawgo-reconcile"
+   ],
+   "summary": "Run every analysis of the official law.go.kr data whose inputs exist, in plan order (no model calls)",
+   "summary_ko": "공식 law.go.kr 자료로 하는 분석을 입력이 있는 것부터 계획 순서대로 실행 (모델 호출 없음)",
+   "target": "pipeline.official"
+  },
+  {
+   "group": "pipeline",
+   "id": "pipeline.rules",
+   "inputs": [],
+   "kind": "native",
+   "name": "rules",
+   "outputs": [],
+   "resource_class": "cpu",
+   "steps": [
+    "collection.enumerate",
+    "collection.enumerate-ext",
+    "graph.alias-table",
+    "graph.build",
+    "graph.ext-graph",
+    "analysis.analyses",
+    "analysis.ext-analyses",
+    "analysis.open-texture",
+    "analysis.legal-checks",
+    "analysis.unit-cycles",
+    "analysis.implicit-terms",
+    "analysis.conflicts"
+   ],
+   "summary": "Run every rule-based stage in order (no model calls)",
+   "summary_ko": "규칙 기반 단계를 모두 순서대로 실행 (모델 호출 없음)",
+   "target": "pipeline.rules"
+  }
+ ],
+ "schema": "lawlean.command-flow/v1"
+}
