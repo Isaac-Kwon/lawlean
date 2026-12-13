@@ -4,129 +4,49 @@
  "date": "2026-12-13",
  "scheme": "candidate / benign; all 30 sampled deviant rows and the 1 양벌규정 deviant judged after the number-aware normalisation: deviant 18 candidate, 12 benign",
  "rows": {
-  "deviant|L000106.A7_8.P1.I1": {
-   "verdict": "benign",
-   "reason": "difference only in a particle, verb ending, punctuation, near-synonym or the form of a cross-reference; same content"
-  },
-  "deviant|L000191.A45_2.P2": {
-   "verdict": "benign",
-   "reason": "difference only in a particle, verb ending, punctuation, near-synonym or the form of a cross-reference; same content"
-  },
-  "deviant|L000412.A99": {
-   "verdict": "benign",
-   "reason": "difference only in a particle, verb ending, punctuation, near-synonym or the form of a cross-reference; same content"
-  },
-  "deviant|L000866.A8.P6": {
-   "verdict": "benign",
-   "reason": "difference only in a particle, verb ending, punctuation, near-synonym or the form of a cross-reference; same content"
-  },
-  "deviant|L001123.A76.P1": {
-   "verdict": "candidate",
-   "reason": "only a number differs from the majority form (numeric_change=1); content differs from the majority form (added, dropped or replaced element or number); review candidate"
-  },
-  "deviant|L001465.A46.P2": {
-   "verdict": "candidate",
-   "reason": "content differs from the majority form (added, dropped or replaced element or number); review candidate"
-  },
-  "deviant|L001783.A84.P2": {
-   "verdict": "candidate",
-   "reason": "content differs from the majority form (added, dropped or replaced element or number); review candidate"
-  },
-  "deviant|L001852.A6.P1.I1": {
-   "verdict": "candidate",
-   "reason": "content differs from the majority form (added, dropped or replaced element or number); review candidate"
-  },
-  "deviant|L001870.A125.P1.I2": {
-   "verdict": "benign",
-   "reason": "difference only in a particle, verb ending, punctuation, near-synonym or the form of a cross-reference; same content"
-  },
-  "deviant|L004216.A20_11.P5": {
-   "verdict": "candidate",
-   "reason": "content differs from the majority form (added, dropped or replaced element or number); review candidate"
-  },
-  "deviant|L004216.A8.P2": {
-   "verdict": "candidate",
-   "reason": "content differs from the majority form (added, dropped or replaced element or number); review candidate"
-  },
-  "deviant|L006697.A14_2.P3": {
-   "verdict": "candidate",
-   "reason": "content differs from the majority form (added, dropped or replaced element or number); review candidate"
-  },
-  "deviant|L007255.A4.P2": {
-   "verdict": "candidate",
-   "reason": "content differs from the majority form (added, dropped or replaced element or number); review candidate"
-  },
-  "deviant|L007363.A674.P2": {
-   "verdict": "candidate",
-   "reason": "only a number differs from the majority form (numeric_change=1); content differs from the majority form (added, dropped or replaced element or number); review candidate"
-  },
-  "deviant|L009276.A14_2.P2": {
-   "verdict": "candidate",
-   "reason": "content differs from the majority form (added, dropped or replaced element or number); review candidate"
-  },
-  "deviant|L009591.A64_4": {
-   "verdict": "candidate",
-   "reason": "content differs from the majority form (added, dropped or replaced element or number); review candidate"
-  },
-  "deviant|L009657.A6.P6": {
-   "verdict": "benign",
-   "reason": "difference only in a particle, verb ending, punctuation, near-synonym or the form of a cross-reference; same content"
-  },
-  "deviant|L009683.A66.P1": {
-   "verdict": "candidate",
-   "reason": "content differs from the majority form (added, dropped or replaced element or number); review candidate"
-  },
-  "deviant|L011108.A8.P2": {
-   "verdict": "benign",
-   "reason": "difference only in a particle, verb ending, punctuation, near-synonym or the form of a cross-reference; same content"
-  },
-  "deviant|L011188.A6.P4": {
-   "verdict": "benign",
-   "reason": "difference only in a particle, verb ending, punctuation, near-synonym or the form of a cross-reference; same content"
-  },
-  "deviant|L011788.A54.P2": {
-   "verdict": "benign",
-   "reason": "difference only in a particle, verb ending, punctuation, near-synonym or the form of a cross-reference; same content"
-  },
-  "deviant|L011860.A25_3.P3": {
-   "verdict": "candidate",
-   "reason": "content differs from the majority form (added, dropped or replaced element or number); review candidate"
-  },
-  "deviant|L012799.A6.P1.I1": {
-   "verdict": "benign",
-   "reason": "difference only in a particle, verb ending, punctuation, near-synonym or the form of a cross-reference; same content"
-  },
-  "deviant|L012800.A8": {
-   "verdict": "candidate",
-   "reason": "only a number differs from the majority form (numeric_change=1); content differs from the majority form (added, dropped or replaced element or number); review candidate"
-  },
-  "deviant|L012805.A23_3.P3": {
-   "verdict": "candidate",
-   "reason": "content differs from the majority form (added, dropped or replaced element or number); review candidate"
-  },
-  "deviant|L013128.A21.P1": {
-   "verdict": "benign",
-   "reason": "difference only in a particle, verb ending, punctuation, near-synonym or the form of a cross-reference; same content"
-  },
-  "deviant|L014391.A56.P1.I16": {
-   "verdict": "candidate",
-   "reason": "content differs from the majority form (added, dropped or replaced element or number); review candidate"
-  },
-  "deviant|L014937.A69.P2": {
-   "verdict": "benign",
-   "reason": "difference only in a particle, verb ending, punctuation, near-synonym or the form of a cross-reference; same content"
-  },
-  "deviant|L015193.A28.P2": {
-   "verdict": "candidate",
-   "reason": "content differs from the majority form (added, dropped or replaced element or number); review candidate"
-  },
-  "deviant|L015208.A7.P1": {
-   "verdict": "candidate",
-   "reason": "content differs from the majority form (added, dropped or replaced element or number); review candidate"
-  },
   "yangbeol_deviant|L200293.A23": {
    "verdict": "candidate",
    "reason": "양벌규정 without any 주의와 감독 exemption proviso; a pre-1948 ordinance carried as in force, so legal force of the text is doubtful; review candidate"
+  },
+  "deviant|L000096.A13.P2": {
+   "verdict": "benign",
+   "reason": "verb-form variant 따라/따른, same meaning"
+  },
+  "deviant|L000201.A11.I3": {
+   "verdict": "candidate",
+   "reason": "different citation wording and list"
+  },
+  "deviant|L000412.A96.P4": {
+   "verdict": "candidate",
+   "reason": "organ named in the majority is absent"
+  },
+  "deviant|L000836.A7.P5": {
+   "verdict": "candidate",
+   "reason": "organ pair added to the majority wording"
+  },
+  "deviant|L001015.A32.P4": {
+   "verdict": "candidate",
+   "reason": "organ subject replaced and clause reworded"
+  },
+  "deviant|L001765.A38.I4.S2": {
+   "verdict": "benign",
+   "reason": "사람 vs 자, same meaning"
+  },
+  "deviant|L001821.A29.P1.I1": {
+   "verdict": "candidate",
+   "reason": "extra clause on a cited approval"
+  },
+  "deviant|L001849.A65.P4": {
+   "verdict": "candidate",
+   "reason": "different mental-state wording"
+  },
+  "deviant|L003979.A45.P1": {
+   "verdict": "candidate",
+   "reason": "duty of the organ differs"
+  },
+  "deviant|L003980.A18_3": {
+   "verdict": "candidate",
+   "reason": "review period 5 vs 3 years"
   }
  }
 }

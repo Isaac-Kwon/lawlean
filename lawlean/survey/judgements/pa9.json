@@ -2,7 +2,7 @@
  "made_by": "lane PA, hand judgement against the statute text",
  "model": "Claude Sonnet 5.5",
  "date": "2026-12-13",
- "scheme": "registry: correct / generic_name; near_duplicate: candidate / different_bodies; stale: benign / false_positive (the law-level date gap alone cannot show that a name changed)",
+ "scheme": "registry: correct / generic_name; near_duplicate: candidate / different_bodies (the stale group was dropped: a law-level date gap cannot show that a name changed)",
  "rows": {
   "registry|B00019": {
    "verdict": "generic_name",
