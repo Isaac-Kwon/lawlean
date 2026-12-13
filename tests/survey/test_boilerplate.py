@@ -80,3 +80,19 @@ def test_spacing_only_difference_is_not_a_deviation():
     form = "평균 잔액 은 별도로 정한다".split()
     assert bp.real_diff(major, form, set()) == []
     assert bp.real_diff(major, "평균잔액 은 달리 정한다".split(), set()) == ["별도로 -> 달리"]
+
+
+def test_org_names_need_a_word_boundary():
+    assert "<기관>" not in bp.normalize("공사기간은 정한다")
+    assert "<기관>" not in bp.normalize("군수품을 공급한다")
+    assert "<기관>" in bp.normalize("국토교통부장관은 정한다")
+    assert "<기관>" in bp.normalize("한국도로공사가 정한다")
+
+
+def test_numbers_are_kept_for_diff_and_flagged_numeric_only():
+    a = bp.normalize("그 날부터 5년 이내에 신고하여야 한다", numbers=False).split(" ")
+    b = bp.normalize("그 날부터 2년 이내에 신고하여야 한다", numbers=False).split(" ")
+    assert bp.real_diff(a, b, set()) == ["5년 -> 2년"]
+    z = lambda t: [bp.RE_DIGIT.sub("0", x) for x in t]
+    assert bp.real_diff(z(a), z(b), set()) == []
+    assert bp.normalize("5년") == bp.normalize("2년")

@@ -1,7 +1,7 @@
 """PA6: boilerplate clusters (word shingles + seeded MinHash) and their deviants; 양벌규정 without the due-care proviso.
 
 Units: leaf units (no child units) whose normalized text has at least MIN_CHARS characters. Normalization: citation wording and
-「law names」 become § (style.scrub), digits become 0, names of bodies and offices (…위원회, …장관, …청장 ...) become <기관>, citation ranges (제N조부터 제M조까지, 제N조ㆍ제M조, 제N조 내지 제M조) become one §, middle dots, commas, quotes and brackets become spaces, runs of white space collapse. The raw unit text is kept in the output (`raw_text`, `raw_majority`); a difference that is only spacing inside a span is not a deviation. Identical normalized texts are one *form*.
+「law names」 become § (style.scrub), digits become 0, names of bodies and offices (…위원회, …장관, …청장 ...) become <기관>, citation ranges (제N조부터 제M조까지, 제N조ㆍ제M조, 제N조 내지 제M조) become one §, middle dots, commas, quotes and brackets become spaces, runs of white space collapse. The raw unit text is kept in the output (`raw_text`, `raw_majority`); a difference that is only spacing inside a span is not a deviation. Identical normalized texts are one *form*. A form keeps its numbers (only the signature used for clustering reads every digit as 0), so a deviant whose only difference is a number (5년 vs 2년, 100분의 15 vs 3분의 1) is listed with `numeric_change=1` and the numbers in `diff`: a review candidate of its own.
 Shingles are SHINGLE=3 consecutive tokens; MinHash has PERMS=64 seeded universal hashes over crc32 of the shingle (no Python hash(),
 so a run is deterministic). Forms whose signatures agree in BANDS=16 bands of ROWS=4 are candidate pairs; a pair is joined when
 the signature agreement (an estimate of the Jaccard similarity of the shingle sets) is at least JOIN. Joined forms are one cluster
@@ -42,7 +42,8 @@ BUCKET_CAP = 40
 MAXH = (1 << 31) - 1
 RE_DIGIT = re.compile(r"\d+")
 RE_SPACE = re.compile(r"\s+")
-RE_ORG = re.compile(r"[가-힣ㆍ]*(?:위원회|위원장|협의회|심의회|조정회|장관|청장|처장|교육감|도지사|구청장|군수|시장|공단|공사|센터)")
+RE_ORG = re.compile(r"[가-힣ㆍ]*(?:위원회|위원장|협의회|심의회|조정회|장관|청장|처장|교육감|도지사|구청장|군수|시장|공단|공사|센터)"
+                    r"(?=(?:은|는|이|가|을|를|의|에게|에서|에|와|과|으로|로|도|만|께|이나|나|이며|이고|및|등)?(?![가-힣]))")   # a word of its own: not 공사기간, 군수품
 SLOT_MIN = 3
 RE_RANGE = re.compile(r"§\s*(?:부터|내지|ㆍ|·|,|및|또는|와|과|이나|나)?\s*§(?:\s*까지)?|§\s*까지")   # 제N조부터 제M조까지 / 제N조ㆍ제M조 / 제N조 내지 제M조
 RE_PUNCT = re.compile(r"[ㆍ·,;:\"'“”‘’「」『』()\[\]]")
@@ -51,10 +52,11 @@ RE_FINE = re.compile(r"벌금|과료|과태료")
 RE_EXEMPT = re.compile(r"(?:(?P<adj>[가-힣]+)\s+)?주의와\s*감독을")
 
 
-def normalize(text: str) -> str:
-    """Law names and article numbers (§), numbers and amounts (0), and names of bodies and offices (<기관>) become placeholders;
+def normalize(text: str, numbers: bool = True) -> str:
+    """Law names and article numbers (§), numbers and amounts (0; only with numbers=True, the default used for clustering), and names of bodies and offices (<기관>) become placeholders;
     citation ranges (부터/까지, 내지, ㆍ, 및 between two §) become one §; middle dots, commas, quotes and brackets become spaces."""
-    t = RE_ORG.sub("<기관>", RE_DIGIT.sub("0", scrub(text)))
+    t = scrub(text)
+    t = RE_ORG.sub("<기관>", RE_DIGIT.sub("0", t) if numbers else t)
     prev = None
     while prev != t:                      # a list of three citations needs two passes
         prev, t = t, RE_RANGE.sub("§", t)
@@ -191,14 +193,14 @@ def run(ctx: Ctx, life) -> dict:
         flag = flag or bool(RE_YB.search(t))
         if u.get("n_children"):
             continue
-        norm = normalize(t)
+        norm = normalize(t, numbers=False)
         if len(norm) < MIN_CHARS:
             continue
         i = form_of.get(norm)
         if i is None:
             i = form_of[norm] = len(forms)
             forms.append(norm)
-            raw.append(t[:300])
+            raw.append(t)
             members.append([])
         members[i].append(u["uid"])
     if buf and flag:
@@ -206,7 +208,7 @@ def run(ctx: Ctx, life) -> dict:
     ctx.progress("signatures", 0, len(forms))
     sigs = np.zeros((len(forms), PERMS), dtype=np.uint32)
     for i, f in enumerate(forms):
-        sigs[i] = signature(shingles(f), a, b)
+        sigs[i] = signature(shingles(RE_DIGIT.sub("0", f)), a, b)
         if i % 100000 == 0:
             ctx.progress("signatures", i, len(forms))
     ctx.progress("clustering", 0, len(forms))
@@ -230,12 +232,15 @@ def run(ctx: Ctx, life) -> dict:
                          "majority_laws": len(by_law[major]), "majority_share": round(len(by_law[major]) / len(laws_all), 3),
                          "majority_form": forms[major][:200]})
         mt = forms[major].split(" ")
+        mt0 = [RE_DIGIT.sub("0", x) for x in mt]
         slots = slot_spans(mt, [forms[f].split(" ") for f in fs if f != major])
         fill_only = 0
         for f in fs:
             if f == major:
                 continue
-            diff = real_diff(mt, forms[f].split(" "), slots)
+            ft = forms[f].split(" ")
+            diff = real_diff(mt, ft, slots)
+            numeric = int(bool(diff) and not real_diff(mt0, [RE_DIGIT.sub("0", x) for x in ft], slots))   # only the numbers differ
             if not diff:
                 fill_only += len(members[f])
                 continue
@@ -243,12 +248,12 @@ def run(ctx: Ctx, life) -> dict:
                 lw = laws[law_of(uid)]
                 devs.append({"key": uid, "cluster": cl, "uid": uid, "law": lw["uid"], "title": lw["title"], "ministry": lw["ministry"],
                              "force": lw["force"], "similarity": round(similarity(sigs[f], sigs[major]), 3),
-                             "form_laws": len(by_law[f]), "diff": " | ".join(diff)[:300], "text": forms[f][:300], "majority_form": forms[major][:300],
+                             "form_laws": len(by_law[f]), "numeric_change": numeric, "diff": " | ".join(diff)[:300], "text": forms[f][:300], "majority_form": forms[major][:300],
                              "raw_text": raw[f], "raw_majority": raw[major]})
         clusters[-1]["slots"] = len(slots)
         clusters[-1]["fill_in_only_units"] = fill_only
     common.write_tsv(life.out("clusters.tsv"), ["cluster", "n_forms", "n_units", "n_laws", "majority_laws", "majority_share", "majority_form", "slots", "fill_in_only_units"], clusters)
-    dcols = ["cluster", "uid", "law", "title", "ministry", "force", "similarity", "form_laws", "diff", "text", "majority_form", "raw_text", "raw_majority"]
+    dcols = ["cluster", "uid", "law", "title", "ministry", "force", "similarity", "form_laws", "numeric_change", "diff", "text", "majority_form", "raw_text", "raw_majority"]
     common.write_tsv(life.out("deviants.tsv"), dcols, devs)
 
     yb = []
@@ -277,12 +282,12 @@ def run(ctx: Ctx, life) -> dict:
     samples = []
     for g, pool in (("deviant", devs), ("yangbeol_deviant", ybd)):
         samples += common.merge_judgements(common.sample_rows(pool, "key", ctx.seed), ctx.judged, g)
-    common.write_tsv(life.out("samples.tsv"), ["group", "key", "cluster", "law", "title", "force", "similarity", "diff", "text", "majority_form", "raw_text", "raw_majority", "verdict", "reason"],
+    common.write_tsv(life.out("samples.tsv"), ["group", "key", "cluster", "law", "title", "force", "similarity", "numeric_change", "diff", "text", "majority_form", "raw_text", "raw_majority", "verdict", "reason"],
                      samples)
     stats = {"seed": ctx.seed, "pinned_at": ctx.pinned_at, "params": {"min_chars": MIN_CHARS, "shingle": SHINGLE, "perms": PERMS, "bands": BANDS,
              "rows": ROWS, "join": JOIN, "min_laws": MIN_LAWS, "bucket_cap": BUCKET_CAP},
              "leaf_units": sum(len(m) for m in members), "forms": len(forms), "pairs_joined": joined, "capped_buckets": capped,
-             "clusters": len(clusters), "deviant_units": len(devs), "fill_in_only_units": sum(c["fill_in_only_units"] for c in clusters),
+             "clusters": len(clusters), "deviant_units": len(devs), "fill_in_only_units": sum(c["fill_in_only_units"] for c in clusters), "numeric_change_units": sum(r["numeric_change"] for r in devs),
              "deviants_by_force": {f: sum(1 for r in devs if r["force"] == f) for f in (IN_FORCE, LATER)},
              "cluster_laws": common.describe([c["n_laws"] for c in clusters]),
              "yangbeol_articles": len(yb), "yangbeol_without_exemption": len(ybd),
@@ -292,5 +297,5 @@ def run(ctx: Ctx, life) -> dict:
              "constitutional_court": "decision numbers not verified; the pinned corpus holds no annotation tying a decision to a 양벌규정",
              "judged": common.judged_counts(samples)}
     common.write_json(life.out("stats.json"), stats)
-    life.counts = {"clusters": len(clusters), "deviant_units": len(devs), "fill_in_only_units": sum(c["fill_in_only_units"] for c in clusters), "yangbeol_articles": len(yb), "yangbeol_without_exemption": len(ybd)}
+    life.counts = {"clusters": len(clusters), "deviant_units": len(devs), "fill_in_only_units": sum(c["fill_in_only_units"] for c in clusters), "numeric_change_units": sum(r["numeric_change"] for r in devs), "yangbeol_articles": len(yb), "yangbeol_without_exemption": len(ybd)}
     return stats
