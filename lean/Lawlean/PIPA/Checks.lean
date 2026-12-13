@@ -21,8 +21,8 @@ def scopeFilter : LawScopeFilter :=
   { law := lawUid, subsidiary := some Src.A6.P1 }
 
 /-- Where another statute has a special provision on the matter, the Act does not reach it. -/
-theorem a6_special_not_reached (w : World) (m : Entity) (h : A6.P1.special w m) :
-    ¬ scopeFilter.Reaches (fun w m => A6.P1.special w m) w m :=
+theorem a6_special_not_reached (n : Norm) (w : World) (m : Entity) (h : A6.P1.special w m) :
+    ¬ scopeFilter.Reaches (fun w m => A6.P1.special w m) n w m :=
   fun ⟨_, hs⟩ => hs rfl h
 
 /-- 제6조제1항 as a restriction of a bound norm: 제15조제1항 (collection), limited to matters the Act
