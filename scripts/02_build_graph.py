@@ -3,7 +3,11 @@
 
 Input: output of 01_enumerate.py (laws.jsonl, parsed/).
 Output (same directory):
-  edges.jsonl            unit → unit references (ref / delegation / mutatis), with resolution and ambiguity flags
+  edges.jsonl            unit → unit references (ref / delegation / mutatis), with resolution and ambiguity flags;
+                         kind "nonref" = reference-like text that cites no unit here (annex row, treaty article,
+                         tariff heading, 부칙 article, quoted replacement wording, table layout, amending act), with
+                         `cause`; kept for lineage, outside the reference graph. A ref repaired by a drafting
+                         convention carries extra.repair (lawlean/graph/repair.py).
   delegation_fills.jsonl delegation wording a subordinate statute repeats from its parent (not a delegation)
   terms.jsonl            defined terms (definition unit, scope, borrowed from another law?)
   term_uses.jsonl        units using a defined term
@@ -15,6 +19,9 @@ Output (same directory):
   graph_report.json
 Usage:
   python scripts/02_build_graph.py --out out [--aliases aliases.json]   # {"old name": "법령ID"}
+  python scripts/02_build_graph.py --out out --overlay DIR   # DIR/kr/<dir>/<kind>.md replaces the pinned law of the
+                                                              # same 법령ID (in-force texts, F7.2); OUT is changed in place
+A manifest.json is written to OUT (inputs with hashes, command, overlay files, outputs).
 
 [한국어]
 2단계: 이름·참조 관계도 구축 (규칙 기반, LLM 불필요).
@@ -47,12 +54,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from lawlean.llmops import runs  # noqa: E402
 from lawlean.platform import log  # noqa: E402
 
 from lawlean.extract import gosi  # noqa: E402
+from lawlean.graph import overlay  # noqa: E402
 from lawlean.graph.order import dependency_order  # noqa: E402
 from lawlean.corpus.ids import law_uid, make_uid, normalize_title  # noqa: E402
-from lawlean.graph.refs import Ctx, declared_names, iter_definitions, iter_refs  # noqa: E402
+from lawlean.graph.refs import RE_AMENDING_TITLE, Ctx, declared_scopes, iter_definitions, iter_refs  # noqa: E402
+from lawlean.graph.repair import repair  # noqa: E402
 from lawlean.quality import dates  # noqa: E402
 
 DELEG_TO_SUFFIX = {"대통령령": "시행령"}
@@ -97,10 +107,28 @@ def scope_of_definition(defn: dict, article: dict, text: str) -> tuple[str, bool
     return "law", True
 
 
+def write_manifest(out: Path, args, stats: Counter) -> None:
+    """manifest.json of the run directory: inputs with hashes, command, overlay files, outputs with hashes."""
+    names = ["edges.jsonl", "law_edges.csv", "delegation_fills.jsonl", "terms.jsonl", "term_uses.jsonl", "graph_report.json",
+             "law_order.json", "law_nodes.csv", "unresolved_names.json"]
+    inputs = [{"file": n, "sha256": runs.sha256(out / n)} for n in ("laws.jsonl", "units.jsonl")]
+    params = {"command": " ".join(sys.argv), "overlay": str(args.overlay) if args.overlay else None,
+              "stats": dict(stats)}
+    if args.overlay:
+        report = json.loads((out / "overlay.json").read_text(encoding="utf-8"))
+        params["overlay_laws"] = {"replaced": len(report["replaced"]), "added": len(report["added"])}
+        names.append("overlay.json")
+        inputs += [{"file": e["file"], "sha256": e["sha256"], "type": "overlay"} for e in report["replaced"] + report["added"]]
+    runs.write_manifest(out, "graph", params=params, inputs=inputs, outputs=[out / n for n in names if (out / n).exists()])
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--aliases", type=Path, help="구 법령명→법령ID JSON (개명 법령 보정)")
+    ap.add_argument("--overlay", type=Path, help="directory with the layout of the pinned corpus (kr/<dir>/<kind>.md): "
+                    "a law in it replaces the pinned law of the same 법령ID in OUT's enumeration before the graph is built "
+                    "(OUT must be a copy of the 01 output, it is changed in place)")
     ap.add_argument("--max-term-uses", type=int, default=200000, help="법령당 term_uses 상한 (안전장치)")
     ap.add_argument("--lawgo-cache", type=Path, help="cached law.go.kr answers: also write " + gosi.EDGES_FILE)
     ap.add_argument("--admrule", type=Path, help="admrule-kr checkout (with --lawgo-cache)")
@@ -108,6 +136,8 @@ def main() -> None:
     args = ap.parse_args()
     log.setup(args)
     out = args.out
+    if args.overlay:
+        overlay.apply(out, args.overlay, lambda m: log.say(1, m))
 
     laws = load_laws(out)
     by_uid = {l["uid"]: l for l in laws}
@@ -139,6 +169,10 @@ def main() -> None:
                 l[key] = law_uid(best)
     unresolved = Counter()
 
+    def quiet(name: str) -> str | None:
+        """A name's law id without counting a miss (names written without 「」 are tried, most are no law)."""
+        return name_index.get(normalize_title(name))
+
     def resolve(name: str) -> str | None:
         lid = name_index.get(normalize_title(name))
         if lid is None:
@@ -158,11 +192,14 @@ def main() -> None:
 
     # 모든 단위 uid (참조 대상 존재 확인)
     all_units: set[str] = set(by_uid)
+    deleted_units: set[str] = set()
     purpose: dict[str, str] = defaultdict(str)          # text of 제1조
     ministries: dict[str, set] = defaultdict(set)       # ministry ordinances a law names
     for line in log.lines(out / "units.jsonl", "단위 읽기"):
         u = json.loads(line)
         all_units.add(u["uid"])
+        if u.get("deleted"):
+            deleted_units.add(u["uid"])
         parts = u["uid"].split(".")
         if len(parts) > 1 and parts[1] == "A1":
             purpose[parts[0]] += " " + (u.get("text") or "")
@@ -221,19 +258,38 @@ def main() -> None:
         live_articles = [(a["num"], a["branch"]) for a in doc["articles"]]
         aliases: dict[str, str] = {}   # short names declared so far in this law
 
-        def declare(text: str, table: dict, scoped: bool) -> None:
-            for short, full, local in declared_names(text):
-                if local != scoped:
-                    continue
+        # a short name that stands for different laws in one regulation (행정권한의 위임 및 위탁에 관한 규정: "법" is
+        # the law of each item) holds only inside the unit that declares it and below; so does a name declared
+        # "이 항에서" / "이 호에서" / "이 목에서"
+        meant: dict[str, set] = defaultdict(set)
+        for art in doc["articles"]:
+            if not art["deleted"]:
+                for node, _, _, _ in walk(law_id, art):
+                    if "이하" in node["text"]:
+                        for short, full, unit in declared_scopes(node["text"]):
+                            if not unit and name_index.get(normalize_title(full)):
+                                meant[short].add(name_index[normalize_title(full)])
+        multi = {k for k, v in meant.items() if len(v) > 1}
+        scoped_decl: dict[str, dict] = {}
+
+        def declare(text: str, table: dict, article_table: dict, own: dict) -> None:
+            for short, full, unit in declared_scopes(text):
                 known = name_index.get(normalize_title(full))
                 if not known:
                     continue
-                table.setdefault(short, known)
+                if unit == "조":
+                    tab = article_table
+                elif unit or short in multi:
+                    tab = own
+                else:
+                    tab = table
+                put = tab.__setitem__ if tab is own else tab.setdefault
+                put(short, known)
                 if len(short) > 1:  # "약칭 시행령 제N조"
                     for suffix in ("시행령", "시행규칙"):
                         sub_id = name_index.get(normalize_title(f"{full} {suffix}"))
                         if sub_id:
-                            table.setdefault(f"{short} {suffix}", sub_id)
+                            put(f"{short} {suffix}", sub_id)
 
         for art in doc["articles"]:
             if art["deleted"]:
@@ -249,15 +305,32 @@ def main() -> None:
                 else:
                     unit_texts.append((uid, art_uid, text))
                 if "이하" in text:
-                    declare(text, aliases, scoped=False)
-                    declare(text, article_aliases, scoped=True)
-                ctx = Ctx(aliases={**aliases, **article_aliases}, articles=live_articles, law_id=law_id,
+                    declare(text, aliases, article_aliases, scoped_decl.setdefault(uid, {}))
+                nested = {}
+                for k in range(1, len(parts) + 1):
+                    nested.update(scoped_decl.get(make_uid(law_id, parts[:k]), {})) if scoped_decl else None
+                ctx = Ctx(aliases={**aliases, **article_aliases, **nested}, articles=live_articles, law_id=law_id,
+                          amending=bool(RE_AMENDING_TITLE.search(l["title"])), lookup=quiet,
                           parent_law_id=parent["law_id"] if parent else None,
-                          root_law_id=root["law_id"] if root else (parent["law_id"] if parent else None),
+                          root_law_id=root["law_id"] if root else (parent["law_id"] if parent and not parent["title"].endswith("시행령") else None),
                           article=(art["num"], art["branch"]), paragraph=para, item=item, is_rule=is_rule)
                 for r in iter_refs(text, ctx, resolve):
                     e = {"src": uid, "kind": r.kind, "via": r.via, "surface": r.surface}
+                    if r.kind == "nonref":
+                        # reference-like text that cites no unit here (annex row, treaty article, quoted
+                        # replacement wording …); kept for lineage, outside the reference graph
+                        e.update(start=r.start, cause=r.extra["cause"])
+                        stats["nonref_" + r.extra["cause"]] += 1
+                        edges_f.write(json.dumps(e, ensure_ascii=False) + "\n")
+                        continue
                     if r.kind == "ref":
+                        if r.law_id and r.parts:
+                            r.law_id, r.parts, how, alt_name = repair(r.law_id, r.parts, r.alts, all_units.__contains__,
+                                                                       deleted_units.__contains__)
+                            if how:
+                                r.extra["repair"] = how
+                                r.law_name = alt_name or r.law_name
+                                stats["ref_repaired_" + how] += 1
                         tgt = r.target_uid()
                         e.update(start=r.start, dst=tgt, law_name=r.law_name, ambiguous=r.ambiguous, range_end=r.range_end)
                         if tgt and tgt not in all_units:
@@ -386,6 +459,7 @@ def main() -> None:
     if args.lawgo_cache and args.admrule:   # a second delegation source, in its own file
         stats["admrule_delegation_lawgo"] = gosi.write_graph(args.lawgo_cache, args.admrule, out)
     (out / "graph_report.json").write_text(json.dumps(stats, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_manifest(out, args, stats)
     print(json.dumps(stats, ensure_ascii=False))
 
 

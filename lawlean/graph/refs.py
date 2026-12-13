@@ -33,17 +33,18 @@ Q = r"[\"“”']"  # 따옴표 변형
 MOK_END = r"(?=부터|까지|의|에|은|는|을|를|과|와|및|또는|\s|[,ㆍ.()]|$)"   # not "다목적"
 # 한 개의 '참조 덩어리' : [법령지시어] 제N조(의M) 제N항 제N호(의M) 가목  (일부 생략 가능)
 RE_REF = re.compile(
-    r"(?=「|(?<![가-힣])[" + MOK_ORDER + r"]목" + MOK_END + r"|같은\s*[법조항호영규]|동\s*[법령영규]|전\d?조제|이\s*(?:법|영|규칙)|법\s|영\s|제\d)"
+    r"(?=「|(?<![가-힣])[" + MOK_ORDER + r"]목" + MOK_END + r"|같은\s*[법조항호영규]|동\s*[법령영규조항호]|전\d?조제|전\d?항\s*제|이\s*(?:법|영|규칙)|법\s|영\s|제\d)"
     r"(?:(?P<ext>「(?P<lawname>[^」]{1,120})」)\s*(?:\(이하[^()]{0,40}\)\s*)?"
-    r"|(?P<same>(?:같은|(?<![가-힣])동)\s*법(?:률(?!\s*제\d+호))?)(?:\s*(?P<samesub>시행령|시행규칙))?\s*"
+    r"|(?P<same>(?:같은|(?<![가-힣])동)\s*법(?:률(?!\s*제\d+호))?)(?:\s*(?P<samesub>시행령|시행규칙))?\s*(?:\(이하[^()]{0,40}\)\s*)?"
     r"|(?:같은|(?<![가-힣])동)\s*(?P<sametype>영|령|규칙)\s*(?=제\d)"
     # not the particle of "…한다)이 법 제4조", where "법" is the parent statute
     r"|(?<![가-힣)\]」』”’])(?<![가-힣)\]]\")(?P<this>이\s*(?:법(?:률(?!\s*제\d+호))?|영|규칙))\s*"
     r"|(?<![가-힣」])(?P<parent>법|영)\s+"
-    r"|(?P<samearticle>같은\s*조)\s*"
+    r"|(?P<samearticle>같은\s*조|(?<![가-힣])동\s*조)\s*"
     r"|(?P<relart>전(?P<reln>\d?)조)(?=제)"
-    r"|(?P<sameparagraph>같은\s*항)\s*"
-    r"|(?P<sameitem>같은\s*호)\s*"
+    r"|(?P<relpara>전(?P<relpn>\d?)항)\s*(?=제)"
+    r"|(?P<sameparagraph>같은\s*항|(?<![가-힣])동\s*항)\s*"
+    r"|(?P<sameitem>같은\s*호|(?<![가-힣])동\s*호)\s*"
     r")?"
     r"(?:제\d+편)?(?:제\d+장)?(?:제\d+절)?(?:제\d+관)?\s*"
     r"(?P<chain>"
@@ -72,6 +73,8 @@ RE_AMONG = re.compile(r"^[^.,;「」제]{0,25}\s중\s*$")  # '「형법」 제2�
 # '법 제5조에서 "대통령령으로 정하는 …"이란': the phrase repeats the cited provision's words
 RE_RESTATE = re.compile(r"(?:법|영|규칙|「[^」]{1,60}」)\s*제\d+조(?:의\d+)?(?:제\d+항)?(?:제\d+호(?:의\d+)?)?(?:[가-힣]목)?"
                         r"[^.。]{0,30}?(?:에서|에\s*따라|에\s*따른|본문에서|단서에서|각\s*호\s*외의\s*부분[^.]{0,10}에서)\s*[\"“'‘]?\s*$")
+RE_RESTATE_QUOTE = re.compile(r"(?:법|영|규칙|「[^」]{1,60}」)\s*제\d+조(?:의\d+)?(?:제\d+항)?(?:제\d+호(?:의\d+)?)?(?:[가-힣]목)?"
+                              r"[^.。]{0,30}?(?:에서|에\s*따라|에\s*따른|단서에서|본문에서)\s*[\"“'‘]$")
 RE_ATTACH = re.compile(r"별표\s*(?P<n>\d+)(?:의(?P<b>\d+))?|별지\s*제(?P<f>\d+)호(?:의(?P<fb>\d+))?\s*서식")
 RE_MUTATIS = re.compile(r"준용한다|준용하지\s*아니한다")
 RE_DEF_MAIN = re.compile(Q + r"(?P<term>[^\"“”']{1,60})" + Q + r"\s*(?:이)?란\s")
@@ -79,10 +82,71 @@ RE_DEF_ABBR = re.compile(
     r"\(이하\s*(?:(?P<scope>이\s*(?:조|항|호|장|절|관|편|목|법|영|규칙))에서\s*)?(?:[^()\"“”]{0,40}?)"
     + Q + r"(?P<term>[^\"“”']{1,60})" + Q + r"\s*(?:이)?라\s*한다\)")
 RE_LIST_SEP = re.compile(r"^(?:\s*(?:,|ㆍ|및|또는|와|과|이나|나|부터|까지|내지|에서|각각|중|\(|\)|\([^()]{0,30}\)"
-                         r"|본문|단서|전단|후단|각\s*[호목]|외의|부분|의\s*규정)\s*)+$")
+                         r"|본문|단서|전단|후단|각\s*[호목]|외의|부분|의\s*규정|의\s*(?:미수)?죄|(?:그\s*)?미수죄|상습범으로\s*한정한다|한정한다)\s*)+$")
 RE_CLAUSE = re.compile(r"^(?!.*죄).*?(?:에\s*따[라른]|하는|되는|된\s|할\s)", re.S)    # a new clause, so "… 중" opens no list
 RE_DIVISION_WORD = re.compile(r"제\d+[편장절관]")
 LEVELS = ["article", "paragraph", "item", "subitem"]
+
+# Text that looks like a unit reference and is not one (G7.1). Each cause names the reason; the extractor yields
+# such a match as kind "nonref" with extra["cause"], so nothing is lost and nothing enters the reference graph.
+RE_BOX = re.compile(r"[│┌┐└┘├┤┬┴┼─]")   # a table drawn in text: its cells interleave, so sentences are broken
+# "마드리드 의정서 제3조의3", "협정 제2.11조 제5항": an article of a treaty, which has no unit here
+RE_TREATY = re.compile(r"(?:협정서?|협약|조약|의정서|규약)\s*$|제\s*\d+(?:\.\d+)+조(?:의\d+)?(?:제\d+항)?\s*$")
+# "법률 제7638호 …일부개정법률 부칙 제6조" and "법 부칙 제14조": an article of the 부칙, which is not a unit here
+RE_BUCHIK_BEFORE = re.compile(r"부칙\s*$")
+# "별표 3에 따른 제1급제6호", "별표 2의 실기교사란 제5호": a row of an annex, up to a few words after the annex
+RE_ANNEX_WORD = re.compile(r"(?:별표|부표|서식)")
+RE_AMENDING_TITLE = re.compile(r"일부개정|전부개정|개정을\s*위한")
+# the wording that replaces words of a provision applied to another one: 중 "…"은 "…"으로 한다
+RE_REPLACING = re.compile(r"중\s*[\"“][^\"“”]*[\"”]|[\"”]\s*(?:은|는|을|를)\s*(?:각각\s*)?[\"“]")
+# the end of a bare law name: 민법 제5조, 고등교육법 제43조, 감사원법 제19조의2
+RE_BARE_TAIL = re.compile(r"[가-힣ㆍ·]{2,40}(?:법률|법|규칙|령)$")
+NOT_LAW_WORDS = {"시행령", "시행규칙", "대통령령", "총리령", "법령", "관계법령", "관련법령", "다른법령", "방법", "위법", "불법",
+                 "적법", "합법", "편법", "용법", "명령", "지령", "훈령", "법률", "각령", "각부령", "부령", "동법", "같은법",
+                 "이법", "본법", "구법", "신법", "특별법", "일반법", "기본법", "산법", "계산방법", "처분방법", "수법",
+                 "헌법재판소규칙", "대법원규칙", "국회규칙", "중앙선거관리위원회규칙", "감사원규칙", "조직법"}
+
+
+def _inside_quotes(before: str) -> bool:
+    """True when `before` ends inside an open quotation (plain or curly)."""
+    opened = sum(before.count(c) for c in "“‘") > sum(before.count(c) for c in "”’")
+    return opened or (before.count('"') + before.count("'")) % 2 == 1
+
+
+def _in_replaced_wording(text: str, start: int, replacing: bool) -> bool:
+    """The reference stands in quoted wording that replaces words of a provision applied to another one (중 "…"는
+    "…"로), or in the quotation that repeats the cited provision's own words (법 제5조에서 "…")."""
+    before = text[:start]
+    if not _inside_quotes(before):
+        return False
+    if replacing:
+        return True
+    q = max(before.rfind('"'), before.rfind("“"), before.rfind("'"), before.rfind("‘"))
+    return bool(RE_RESTATE_QUOTE.search(before[max(0, q - 90):q + 1]))
+
+
+def _bare_law_name(before: str, lookup) -> tuple[str, str | None] | None:
+    """The law name written without 「」 right before an article number: (name, law id or None when it names no law
+    of the corpus), or None when no law name stands there. `lookup(name)` gives the id of a corpus law."""
+    head = re.sub(r"\s*\([^()]{0,80}(?:이하|공포|법률\s*제)[^()]{0,80}\)$", "", before.rstrip()).rstrip()
+    if not head or not ("가" <= head[-1] <= "힣"):
+        return None
+    k = len(head)
+    while k > 0 and len(head) - k < 60 and (("가" <= head[k - 1] <= "힣") or head[k - 1] in " ㆍ·0123456789"):
+        k -= 1
+    run = head[k:]
+    cuts = [0] + [i + 1 for i, ch in enumerate(run) if ch == " "]
+    for c in cuts:                        # the longest tail that is a name of the corpus
+        name = run[c:].strip()
+        if len(name) >= 2 and name not in NOT_LAW_WORDS:
+            lid = lookup(re.sub(r"^구\s*", "", name))
+            if lid:
+                return re.sub(r"^구\s*", "", name), lid
+    m = RE_BARE_TAIL.search(run.strip())
+    if m and run.strip()[:m.start()][-1:] in ("", " ") and m.group(0).replace(" ", "") not in NOT_LAW_WORDS \
+            and not m.group(0).startswith(("이", "같은", "동")):
+        return m.group(0), None
+    return None
 
 SCOPE_MAP = {"조": "article", "항": "paragraph", "호": "item", "목": "subitem",
              "장": "division", "절": "division", "관": "division", "편": "division",
@@ -101,6 +165,8 @@ class Ctx:
     is_rule: bool = False              # 시행규칙 여부 ('법'=root, '영'=parent)
     aliases: dict = field(default_factory=dict)  # 문서 안 약칭 선언: {"법": id, "영": id, "약칭법": id}
     articles: list = field(default_factory=list)  # the law's (num, branch) in order, so 전조 counts 의M articles
+    amending: bool = False             # an amending act: every number in it cites the law it amends, not a unit here
+    lookup: Any = None                 # name -> law id without counting a miss (bare law names); resolve_name if None
 
     def previous_article(self, n: int = 1) -> tuple[int, int]:
         """The n-th article before the current one; by number when the law's order is not given."""
@@ -121,6 +187,7 @@ class Ref:
     range_end: bool = False
     ambiguous: bool = False
     extra: dict[str, Any] = field(default_factory=dict)
+    alts: list = field(default_factory=list)   # (law id, parts, law name, label): other readings, for when `parts` names no unit
 
     def target_uid(self) -> str | None:
         if not self.law_id:
@@ -170,6 +237,8 @@ def iter_refs(text: str, ctx: Ctx, resolve_name) -> Iterator[Ref]:
     # '같은 법' 은 보통 조문 번호와 함께 인용된 직전 법령을 가리킨다. 번호 없이 이름만 나온 법령
     # (「채무자 회생 및 파산에 관한 법률」에 따라)은 건너뛴다. "same law" = last law cited with an article.
     last_ext_chained: tuple[str | None, str | None] = (None, None)
+    last_named: tuple[str | None, str | None] = (None, None)   # the law named in 「」 or bare, in the current text
+    last_named_at = 0
     last_typed: dict[str, tuple[str | None, str | None]] = {}  # "같은 영" / "같은 규칙"
     last_parts: list[tuple[str, int, int]] = []
     last_law: tuple[str | None, str | None] = (None, ctx.law_id)
@@ -177,6 +246,10 @@ def iter_refs(text: str, ctx: Ctx, resolve_name) -> Iterator[Ref]:
     list_parts: list[tuple[str, int, int]] = []   # parts a following list member completes itself from
     prev_end = -10
     skipping = False
+    skip_cause = ""             # why the member of a list being skipped is no reference
+    anchor: list[tuple[str, int, int]] = []   # the article / paragraph the sentence named last (items without one hang on it)
+    lookup = ctx.lookup or resolve_name
+    replacing = bool(RE_REPLACING.search(text))
     outer: list[tuple] = []     # list state at each open "(", taken up again after its ")"
     scanned = 0
     short_names = sorted((k for k in ctx.aliases if len(k) > 1), key=len, reverse=True)
@@ -204,19 +277,53 @@ def iter_refs(text: str, ctx: Ctx, resolve_name) -> Iterator[Ref]:
 
         before = text[max(0, m.start() - 12):m.start()]
         lawless = not any(g[k] for k in ("ext", "same", "sametype", "this", "parent", "samearticle",
-                                          "sameparagraph", "sameitem", "relart"))
+                                          "sameparagraph", "sameitem", "relart", "relpara"))
         short = _name_before(text[:m.start()], short_names) if lawless and (g["a"] or g["p"]) else None
-        if RE_NOT_REF_AFTER.match(text[m.end():m.end() + 6]) \
-                or (short is None and (RE_NOT_REF_BEFORE.search(before) or (in_list and skipping))):
-            prev_end, skipping = m.end(), True
+        head = text[max(0, m.start() - 70):m.start()]
+        cause = ""
+        if ctx.amending:
+            cause = "amending_act"
+        elif RE_BOX.search(text[max(0, m.start() - 40):m.end() + 25]):
+            cause = "table_layout"
+        elif g["i"] and int(g["i"]) >= 1000 and not g["a"]:
+            cause = "number_not_item"          # tariff heading (제8703호), law number (법률 제12345호)
+        elif RE_NOT_REF_AFTER.match(text[m.end():m.end() + 6]) or (short is None and RE_NOT_REF_BEFORE.search(before)):
+            cause = "attachment_or_number"
+        elif not g["ext"] and short is None and _in_replaced_wording(text, m.start(), replacing):
+            cause = "replacement_text"
+        elif lawless and short is None:
+            if RE_TREATY.search(head):
+                cause = "treaty_article"
+            elif RE_BUCHIK_BEFORE.search(head):
+                cause = "buchik_article"
+            elif not g["a"] and not g["p"] and (g["i"] or g["s"]):
+                am = list(RE_ANNEX_WORD.finditer(head))
+                if am:
+                    tail = head[am[-1].end():]
+                    if not re.search(r"제\d+조|[「」.]", tail) and len(tail.split()) <= 7:
+                        cause = "annex_row"
+        if not cause and skipping and skip_cause == "annex_row" and prev_end >= 0 and m.start() - prev_end < 40 \
+                and (g["sameitem"] or g["sameparagraph"] or g["samearticle"]):
+            cause = "annex_row"       # "별표 1 제1호 … 같은 호 나목" goes on in the annex
+        if not cause and (re.search(r"(?:동|같은)\s*표\s*$", before) or re.search(r"제\d+급\s*$", before)):
+            cause = "annex_row"
+        if not cause and in_list and skipping:
+            cause = skip_cause or "attachment_or_number"
+        if cause:
+            prev_end, skipping, skip_cause = m.end(), True, cause
+            yield Ref("nonref", m.group(0).strip(), m.start(), via=cause, extra={"cause": cause})
             continue
         skipping = False  # 별지 서식/별표 번호는 조문 참조가 아님 (RE_ATTACH 로 따로 수집)
         r = Ref("ref", m.group(0).strip(), m.start())
+        bare = None
+        if lawless and short is None and g["a"] and not (in_list and list_law is not None):
+            bare = _bare_law_name(text[:m.start()], lookup)
         # 1) 어느 법령인가
         if g["ext"]:
             name = g["lawname"].strip()
             r.via, r.law_name, r.law_id = "ext", name, resolve_name(name)
             last_ext = (name, r.law_id)
+            last_named, last_named_at = (name, r.law_id), m.start()
             if has_chain:
                 last_ext_chained = (name, r.law_id)
             if kind := _law_type(name):
@@ -256,6 +363,12 @@ def iter_refs(text: str, ctx: Ctx, resolve_name) -> Iterator[Ref]:
                 last_typed["영"] = (None, r.law_id)
         elif short is not None:
             r.law_name, r.law_id, r.via = short, ctx.aliases[short], "alias"
+        elif bare is not None:
+            r.via, r.law_name, r.law_id = "ext", bare[0], bare[1]
+            last_ext = last_ext_chained = last_named = (bare[0], bare[1])
+            last_named_at = m.start()
+            if kind := _law_type(bare[0]):
+                last_typed[kind] = (bare[0], bare[1])
         elif in_list and list_law is not None:
             r.law_name, r.law_id, r.via = list_law[0], list_law[1], list_law[2] + "+list"
         else:
@@ -278,6 +391,10 @@ def iter_refs(text: str, ctx: Ctx, resolve_name) -> Iterator[Ref]:
             explicit.append(("article", *ctx.previous_article(n)))
             r.via = "relative"
             r.ambiguous = (ctx.article[1] != 0 and not ctx.articles) or n > 1
+        if g["relpara"] and ctx.paragraph:
+            explicit += [("article", *ctx.article), ("paragraph", max(1, ctx.paragraph - int(g["relpn"] or 1)), 0)]
+            r.via = "relative"
+            r.ambiguous = bool(g["relpn"])
         if g["a"]:
             explicit.append(("article", int(g["a"]), int(g["ab"] or 0)))
         if g["p"]:
@@ -304,10 +421,24 @@ def iter_refs(text: str, ctx: Ctx, resolve_name) -> Iterator[Ref]:
                 prefix = []
                 r.ambiguous = True
             parts = prefix + explicit
+            if internal and top >= 2 and anchor:
+                # "제8항에 따라 인수한 서류 중 제4호": the items belong to the paragraph named just before, not to the
+                # paragraph that cites it; the resolver takes this reading when the first one names no unit
+                alt = [x for x in anchor if LEVELS.index(x[0]) < top] + explicit
+                if alt != parts:
+                    r.alts.append((ctx.law_id, alt, None, "item_of_named_paragraph"))
         if not (g["a"] or g["p"] or g["i"]) and g["s"] and not any(x[0] == "item" for x in parts):
             continue  # a bare 목 with no 호 to hang from
         r.parts = parts
         r.range_end = is_range_end
+        if parts and r.via.split("+")[0] == "internal" and last_named[1] and last_named[1] != ctx.law_id \
+                and not re.search(r"다\.\s|\n", text[last_named_at:m.start()]):
+            # "「X법」 제18조에 따른 …, 제18조의2에 따른 …": a number the sentence does not tie to a law may belong to the
+            # law named earlier in it; the resolver takes that reading when the law itself has no such unit
+            r.alts.append((last_named[1], parts, last_named[0], "earlier_named_law"))
+        if parts and r.law_id == ctx.law_id and parts[0][0] == "article" and explicit and explicit[0][0] in LEVELS[:2] \
+                and r.via.split("+")[0] in ("internal", "this", "same_article", "same_paragraph"):
+            anchor = [x for x in parts if x[0] in LEVELS[:2]]
 
         if parts:
             last_parts = list_parts = parts
@@ -318,8 +449,9 @@ def iter_refs(text: str, ctx: Ctx, resolve_name) -> Iterator[Ref]:
             yield r
 
     for m in RE_REL.finditer(text):
-        if m.group("k") == "조" and text.startswith("제", m.end()):
-            continue  # '전조제1항' 은 위에서 처리
+        if (m.group("k") == "조" and text.startswith("제", m.end())) or \
+                (m.group("k") == "항" and re.match(r"\s*제\d", text[m.end():m.end() + 6])):
+            continue  # '전조제1항', '전항 제1호' 는 위에서 처리
         n = int(m.group("n") or 1)
         k = m.group("k")
         r = Ref("ref", m.group(0), m.start(), via="relative", law_id=ctx.law_id, extra={"relative": k, "n": n})
@@ -381,6 +513,16 @@ def declared_names(text: str) -> list[tuple[str, str, bool]]:
     return [(m.group("short").strip(), m.group("full").strip(),
              bool(m.group("scope")) and m.group("scope").split()[-1][:-2] in ("조", "항", "호", "목"))
             for m in RE_SHORT_DECL.finditer(text)]
+
+
+def declared_scopes(text: str) -> list[tuple[str, str, str]]:
+    """[(short name, full name, unit it holds in: "" = the whole law, else 조/항/호/목)] declared in `text`."""
+    out = []
+    for m in RE_SHORT_DECL.finditer(text):
+        sc = m.group("scope")
+        unit = sc.split()[-1][:-2] if sc else ""
+        out.append((m.group("short").strip(), m.group("full").strip(), unit if unit in ("조", "항", "호", "목") else ""))
+    return out
 
 
 def expand_aliases(text: str, aliases: dict[str, str]) -> str:

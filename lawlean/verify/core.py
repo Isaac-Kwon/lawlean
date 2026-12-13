@@ -71,11 +71,14 @@ class Graph:
         say("reading edges")
         self.refs: dict[str, dict[str, list[dict]]] = defaultdict(lambda: defaultdict(list))
         self.deleg: dict[str, dict[str, list[dict]]] = defaultdict(lambda: defaultdict(list))
+        self.nonref: dict[str, dict[str, list[dict]]] = defaultdict(lambda: defaultdict(list))  # text 02 read as no citation
         for e in lawgo.jsonl(graph / "edges.jsonl"):
             if e["kind"] == "ref":
                 self.refs[law_of(e["src"])][e["src"]].append(e)
             elif e["kind"] == "delegation":
                 self.deleg[law_of(e["src"])][e["src"]].append(e)
+            elif e["kind"] == "nonref":
+                self.nonref[law_of(e["src"])][e["src"]].append(e)
 
         self.fills: dict[str, dict[str, list[dict]]] = defaultdict(lambda: defaultdict(list))
         fills = graph / "delegation_fills.jsonl"                 # quoted wording 02 takes for no delegation
@@ -84,7 +87,7 @@ class Graph:
 
     def law_payload(self, law: str) -> dict:
         return {"law": law, "units": self.units.get(law, []), "refs": dict(self.refs.get(law, {})),
-                "deleg": dict(self.deleg.get(law, {})), "fills": dict(self.fills.get(law, {}))}
+                "deleg": dict(self.deleg.get(law, {})), "nonref": dict(self.nonref.get(law, {})), "fills": dict(self.fills.get(law, {}))}
 
 
 def span(edge: dict) -> tuple[int, int]:
