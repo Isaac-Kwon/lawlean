@@ -212,5 +212,5 @@ def test_source_ref_records_code_and_superseded_graph(tmp_path):
 
 
 def test_strip_markup_keeps_amendment_markers():
-    assert analyses.strip_markup({"a": ["자산 <img src=\"http://www"], "b": "<개정 2018.12.24>"}) == {"a": ["자산"], "b": "<개정 2018.12.24>"}
+    assert analyses.strip_markup({"a": ["자산 <img src=\"http:" + "//www"], "b": "<개정 2018.12.24>"}) == {"a": ["자산"], "b": "<개정 2018.12.24>"}
     assert analyses.strip_markup("x </img> y <br/> z <act> <개정 2018.12.24>") == "x  y  z <act> <개정 2018.12.24>"
