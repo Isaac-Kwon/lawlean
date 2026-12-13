@@ -1,5 +1,6 @@
+import { DataSourceError } from "../src/data/contract";
 import { describe, expect, it } from "vitest";
-import { candidates, clauseQuery, movements, pieces, wordAt, words, type Clause } from "../src/data/grammar";
+import { candidates, clauseQuery, movements, pieces, wordAt, words, type Clause, noClauseTable } from "../src/data/grammar";
 import { fixtureSource } from "./helpers";
 
 const text = "개인정보처리자는 동의를 정보주체에게 알려야 한다.";
@@ -7,6 +8,15 @@ const clause: Clause = {
   uid: "L1.A1", clause: 0, start: 0, end: [...text].length, subject: "개인정보처리자", object: "동의",
   target: "정보주체", verb: "알리다", modality: "obligation",
 };
+
+describe("a data set without a clause table", () => {
+  it("is told apart from a failing query", () => {
+    expect(noClauseTable(new DataSourceError("query_error", "Catalog Error: Table with name clauses does not exist!"))).toBe(true);
+    expect(noClauseTable(new DataSourceError("unsupported", "this data tree has no query tables"))).toBe(true);
+    expect(noClauseTable(new DataSourceError("query_error", "Binder Error: column not found"))).toBe(false);
+    expect(noClauseTable(new DataSourceError("network", "HTTP 500"))).toBe(false);
+  });
+});
 
 describe("clauses", () => {
   it("finds each candidate with its particle and cuts the sentence there", () => {

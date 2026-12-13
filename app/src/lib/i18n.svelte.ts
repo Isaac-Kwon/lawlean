@@ -19,6 +19,7 @@ const ko: Record<string, string> = {
   "Labels on words": "낱말 위 표시",
   "Marks on the text": "본문 표시",
   "Loading marks…": "표시를 불러오는 중…",
+  "This law has no clause split in the data, so its sentences are not analysed.": "이 법령은 데이터에 절 분리 자료가 없어 문장을 분석하지 않습니다.",
   "No sentence roles for this law: the data has no clause split.": "이 법령은 절 분리 자료가 없어 문장 성분을 표시하지 않습니다.",
   "No model analysis for this article, so no Lean counterparts.": "이 조문은 모델 분석이 없어 Lean 대응이 없습니다.",
   "Marks are not available.": "표시를 불러올 수 없습니다.",

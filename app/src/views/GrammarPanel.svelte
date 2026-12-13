@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { ArticleNorms, LoadProgress, UnitNode } from "../data/contract";
-  import { candidates, clauseQuery, movements, pieces, toClauses, wordAt } from "../data/grammar";
+  import { candidates, clauseQuery, movements, noClauseTable, pieces, toClauses, wordAt } from "../data/grammar";
   import { toClauses as fromRecords } from "../data/records";
   import type { Source } from "../data/source";
   import { RULE, trace, UNKNOWN } from "../data/provenance";
@@ -24,7 +24,13 @@
   async function load(unit: UnitNode) {
     const published = await source.clauses(unit.uid);
     if (published) return fromRecords(published, flatten(unit));
-    return toClauses(await source.stats(clauseQuery(unit.uid), (p) => (progress = p)));
+    try {
+      return toClauses(await source.stats(clauseQuery(unit.uid), (p) => (progress = p)));
+    } catch (e) {
+      if (noClauseTable(e)) return null;
+      console.warn(e); // the reader gets a plain sentence, not the database's message
+      throw e;
+    }
   }
   const data = $derived(load(article));
   const split = $derived(source.provenance().then((p) => (p ? RULE : UNKNOWN)));
@@ -35,6 +41,9 @@
 {#await data}
   <LoadBar {progress} />
 {:then clauses}
+  {#if clauses === null}
+    <p class="muted">{t("This law has no clause split in the data, so its sentences are not analysed.")}</p>
+  {:else}
   {#each flatten(article).filter((u) => u.textStatus === "ok" && clauses.some((c) => c.uid === u.uid)) as unit (unit.uid)}
     <h3>{unitLabel(unit.uid)}</h3>
     {#each clauses.filter((c) => c.uid === unit.uid) as clause (clause.clause)}
@@ -76,8 +85,9 @@
   {:else}
     <p class="muted">{t("No clause data for this article.")}</p>
   {/each}
-{:catch error}
-  <p class="muted" role="alert">{t("Clause data is not available here.")} <span class="small">{error.message}</span></p>
+  {/if}
+{:catch}
+  <p class="muted" role="alert">{t("Clause data is not available here.")}</p>
 {/await}
 
 <style>
