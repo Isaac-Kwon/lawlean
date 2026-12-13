@@ -22,5 +22,8 @@ npm run e2e        # Playwright against the production build (needs `npx playwri
 npm run fixtures   # regenerate data/fixtures (see data/scripts/)
 ```
 
+The public site (isaack.dev/lawlean-viewer/) is built by the lawlean-viewer repository from a pinned commit of this one
+(`.github/lawlean.ref` there); this repository does not deploy it.
+
 Third-party notices: [web/THIRD_PARTY_NOTICES.md](web/THIRD_PARTY_NOTICES.md). The history of these files before
 2026-12-13 is that of the former lawlean-viewer repository (`git log --follow` crosses the move).
