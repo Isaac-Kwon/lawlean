@@ -994,6 +994,7 @@ SUMMARY_KO: dict[str, str] = {
     "ml.score": "평가 도구: 예측 파일 하나 채점",
     "ml.triage": "복구한 실행을 gate로 거르고 학습 예시로 나누기 (요약만)",
     "pipeline.llm": "조문별 모델 단계를 순서대로 실행 (비용 발생)",
+    "pipeline.official": "공식 law.go.kr 자료로 하는 분석을 입력이 있는 것부터 계획 순서대로 실행 (모델 호출 없음)",
     "pipeline.rules": "규칙 기반 단계를 모두 순서대로 실행 (모델 호출 없음)",
 }
 
@@ -1006,4 +1007,5 @@ DESC_KO: dict[str, str] = {
 READS_KO = "앞선 실행의 산출물을 읽습니다: {names} (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행)."
 WRITES_KO = "쓰는 산출물: {names}."
 LLM_KO = "모델을 호출하며 비용이 들 수 있어 확인(--yes)을 요구합니다."
+SKIP_KO = "입력 자료가 없는 단계는 안내 문구와 함께 건너뛰고 나머지는 계속 실행합니다."
 STEPS_KO = "단계: {names}. 각 단계는 단계 실행이며, 입력은 앞선 단계의 현재 실행입니다."

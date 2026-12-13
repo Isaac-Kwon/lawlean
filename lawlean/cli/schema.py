@@ -311,6 +311,14 @@ def example(cmd: Command) -> str:
     return " ".join(parts)
 
 
+def official_steps() -> list[str]:
+    """Steps of `pipeline official`: the law.go.kr network and its reconcile with the reference graph, then every stage of
+    the registry named `official_*` (the LG2 analyses of LAWGO_ANALYSES, in the order they are registered)."""
+    return ["lawgo_build", "lawgo_reconcile", *[s.id for s in stages.STAGES if s.id.startswith("official_")]]
+
+
+SKIP_MISSING = ("official",)          # pipelines whose step is skipped, with a message, when its input data is missing
+
 PIPELINES = {
     "rules": ("Run every rule-based stage in order (no model calls)",
               ["01_enumerate", "01b_enumerate_ext:admrule", "01b_enumerate_ext:ordinance", "01b_enumerate_ext:precedent",
@@ -320,6 +328,8 @@ PIPELINES = {
     "llm": ("Run the per-article model stages in order (costs money)",
             ["04_llm_batch:classify", "04_llm_batch:refcheck", "04_llm_batch:ir", "04_llm_batch:lean",
              "04_llm_batch:holding"]),
+    "official": ("Run every analysis of the official law.go.kr data whose inputs exist, in plan order (no model calls)",
+                 official_steps()),
 }
 
 
@@ -328,6 +338,9 @@ def pipeline_command(name: str) -> Command:
     cmd = Command("pipeline", name, "native", f"pipeline.{name}", summary,
                   summary + ". Steps: " + ", ".join(f"`{x}`" for x in steps) + ". Each step is a stage run; its inputs are the current runs of the earlier stages.")
     cmd.description_ko = "{S}. " + helptext.STEPS_KO.format(names=", ".join(f"`{x}`" for x in steps))
+    if name in SKIP_MISSING:
+        cmd.description += " A step whose input data is missing is skipped with a plain message; the others still run."
+        cmd.description_ko += " " + helptext.SKIP_KO
     cid = cmd.id
     cmd.options = [
         decorate(cid, Option("from_stage", ["--from-stage"], "string", help="Start at this step; earlier steps are skipped.", choices=[x for x in steps])),
