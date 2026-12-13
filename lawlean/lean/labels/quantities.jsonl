@@ -1,0 +1,50 @@
+{"key": "벌금10억이하@L001823.A112.P1", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "이전3년이내@L001416.A32_2.P1.I5", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "벌금5000만원이하@L012151.A20.P1", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "제22조1항1호퇴직소득@L001565.A147.P4", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "제1항업무@L013041.A17.P3", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "제38조제4항사항@L010005.A38_2.P2", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "제1항사유@L010451.A12_2.P2", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "제39조3항1호@L001733.A59.P1", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "3년@L014792.A13.P4", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "14일이내@L001722.A27", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "위반제9조@L001549.A68.P1", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "공고경과10년@L000798.A25.P11", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "승계기간1년@L009609.A13_4", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "제390조단서경우@L001700.A422.P2", "verdict": "correct", "note": "statute cites 제390조제1항 단서; the name and the Uid are one level coarser (article)", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "3년@L010200.A9.P1", "verdict": "not_in_source", "note": "value read correctly from the name, but the unit text (위원장의 직무) states no 3년; the model attached it to the wrong unit", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "1억원@L001964.A11_2.P1", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "10분의2이하변경@L011565.A11.I4", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "2021년5월31일@L012151.A8.P2", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "3개월범위@L001740.A94.P2", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "통지일로부터10일이내@L001585.A40.P2", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "제9조제1항@L010601.A3.P2", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "공고일이후90일이내@L010208.A13.P2", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "의료법제27조예외@L001668.A36.P2", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "제1호해당@L000249.A23_7.P5", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "1개월이내@L011350.A21.P3", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "매년1월10일까지@L010208.A7.P5", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "제46조사업@L001498.A49.P1", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "2년@L000864.A19.P3", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "3일@L009290.A149.P1", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "10일이내@L000049.A15.P4", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "제2조종류다름@L000899.A18.P2", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "제34조@L014189.A48.P2.I7", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "찬성3분의2이상@L015064.A58", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "제15조적용@L012414.A12.P3", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "2년@L001719.A72.I5", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "예정일전6개월@L000749.A6.P2", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "3년@L001781.A32", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "기간21일내@L001702.A916.P2", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "3년경과@L000308.A10.P1", "verdict": "not_in_source", "note": "value read correctly from the name, but 제10조제1항 (금지청구권) states no 3년; the period belongs to another article", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "11년이상@L001629.A24_3.P1", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "징역3년이하벌금3천만원이하@L001519.A171", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "7일전@L001771.A39.P3", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "제16조사업시행@L009401.A21.P2", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "고지후7일이내@L001623.A501_7.P1", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "제266조_징역형선고대상범죄@L001725.A266.P1", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "3년@L010165.A4.P1", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "제6조@L009156.A6.P1", "verdict": "unclear", "note": "reference read correctly (제6조 = the citing article), but the unit text does not cite 제6조; the model used it as a label", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "제1항행위@L001230.A72.P2", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "14세미만@L001988.A44.P2.I1", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}
+{"key": "20일이내@L014551.A18.P2", "verdict": "correct", "note": "", "by": "agent claude-opus-5-5", "run": "20261213-021905-quantities-1afe"}

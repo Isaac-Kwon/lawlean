@@ -43,13 +43,13 @@ def main(argv: list[str] | None = None) -> int:
             return
         if "q" in board.keys():
             raise KeyboardInterrupt
-        width = board.size()[0]
-        cells = max(10, min(50, width - 30))
-        filled = cells * done // max(1, total)
-        board.draw([dashkit.cut(s, width) for s in (
-            "Splitting the export (q stops)", "",
-            f"[{'#' * filled}{'.' * (cells - filled)}] {100 * done // max(1, total)}%",
-            f"{done}/{total} files, {int(now - start)} s", rel)])
+        th, size = board.theme(), board.size()
+        left = (total - done) * (now - start) / done if done else None
+        text = f"{100 * done // max(1, total)}%  {done}/{total} files  ETA {dashkit.dur(left)}"
+        board.draw(dashkit.batch_screen(
+            size, th, dashkit.Line(("Splitting the export", "title")),
+            [dashkit.progress_line(done, total, size[0] - 5, th, text), dashkit.Line(rel)],
+            rtitle=dashkit.Line((f"{int(now - start)} s", "dim")), keys=[("q", "stop")]))
 
     try:
         if board:

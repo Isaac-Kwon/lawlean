@@ -29,6 +29,7 @@ laws/<law_uid>/
   lean/human.lean                same declarations with statute comments
   lean/conversion.json           <<term>> <-> identifier
   lean/index.json                declaration -> article and line ranges
+  lean/quantities.json           numbers in symbol names: the value read, or why the name was kept
   lineage.jsonl                  per article: model answer, checks, repairs, API mismatches
   rules.jsonl                    rule-made records, shown next to the model's
 index/
@@ -184,11 +185,28 @@ those numbers has the same hash. Otherwise it says that the version differs and 
   `null` when the exporter cannot locate the clause. Norm fields follow [sym/SPEC.md](../../sym/SPEC.md);
   `tgt`, `tgt_class`, `obj`, `obj_class` are written at the top level of the norm (filled from `axes` when only
   there, as 13_sym_run already does), and `axes` keeps the rest.
+- `sym.align` (accepted records; rules only, `lawlean/export/align.py`): rows `[unit, start, end, name, via,
+  uses]`, sorted, saying which words of a unit a symbol comes from. `[start, end)` is in code points of the unit's
+  text; `uses` are `<item id>.<field>` of the norms, sanctions and deemings that took the symbol from there (empty:
+  only the symbol's own unit). A row with an empty `name` places the text of a `tgt` or `obj` field. A norm field
+  comes from the rows of the symbols its formula names. `via` is the rule, strongest first: `phrase` (the
+  vocabulary quotes the words), `name`, `compound`, `inflected`, `parts`, `gloss` (the explanation's words). A symbol or field without a row
+  was not located; readers must not fill the gap without saying that they guessed. A record with `align` (even
+  empty) was looked at; one without it comes from an older exporter.
 - `vocab.jsonl`: `name, kind, arity, src` plus `params`/`def`, `gloss`, `phrase`, `instrument`, `see`. Symbol
   identity is (`sym_group`, `name`): equal names in different groups are not merged.
+- `lean/quantities.json` (`lawlean.quantities/v1`, sym/SPEC.md §5, listed as `meta.files.lean_quantities`):
+  `counts`; `uses` (`owner`, `src`, `name`, `status`, and for a typed one `stem`, `values`, `how`); `sanctions`
+  (rule-read ceilings against the model's won caps). `omitted: true` means the lists did not fit the file limit.
+  In the Lean code a typed name is not spelled, so `index.json.symbols` gives the lines where its value is written.
+  A reference in a name becomes a unit uid only if that unit exists and the unit's text does not cite the number
+  only for another statute.
 - `lean/*`: `human.lean` comments name the law, the source uid and the analysis and do not quote the statute.
   `conversion.json` maps each `<<term>>` to the Lean identifier; `index.json` gives for every
-  declaration its article, norm id and line range in both versions (1-based, inclusive).
+  declaration its article, norm id and line range in both versions (1-based, inclusive). Its `symbols` (absent
+  when it would not fit the file limit) gives per term `decl: "<pure line> <human line>"` and `uses: ["<item id> <field>
+  <pure line> <human line>", …]`; the field is `-` when the line is not the start of a field. These lines are found
+  by a rule on the generated text with the conversion table (`lawlean/export/leansymbols.py`).
 
 ## 6. TSV indexes
 

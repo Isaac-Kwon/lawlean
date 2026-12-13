@@ -73,7 +73,8 @@ daemon; it reads the published lawlean-data only.
   every stage a directory in `LAWLEAN_PROGRESS`, written through `lawlean/platform/progress.py`. The last
   report stays readable on the finished job.
 - A job whose progress has `controls` takes `POST /v1/jobs/{id}/control` (hold, workers, gap) while running.
-  `lawgo_collect` is such a job; it writes into `data/collection/lawgo-api`, one at a time, and needs `LAWGO_OC`
+  `lawgo_collect` and `lawgo_collect_all` are such jobs; both write into `data/collection/lawgo-api`, one of the
+  two at a time (a collector started by hand is not counted), and need `LAWGO_OC`
   in the daemon's environment or secrets file (`missing_input` otherwise). The key is in no record or response.
 - The query catalog is built by the stage `index_build` (one at a time), like `lawlean-cli index build`.
   `GET /v1/runs/{id}/files` lists a run's servable files.

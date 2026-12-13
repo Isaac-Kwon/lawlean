@@ -36,7 +36,8 @@ was missing:
   "norms": [ {"id": "A34.P1.I1", "src": "…", "slot": "N1", "kind": "obligation", "vars": ["x","i","k","a"],
               "subject": "…", "cond": "…", "act": "…", "exempt": "…", "alt": "…", "axes": {…}} ],
   "sanctions": [ {"id", "src", "sort": "과징금|과태료|형벌", "imposer", "mandatory", "subject", "trigger",
-                  "cap": [{"when": f, "won": n} | {"when": f, "ratio": [3,100], "of": measure}], "violates"} ],
+                  "cap": [{"when": f, "won": n} | {"when": f, "ratio": [3,100], "of": measure}], "violates",
+                  "ceilings": ["3년 이하의 징역", "3천만원 이하의 벌금"]} ],          // v2, §5
   "deemings":  [ {"id", "src", "as": "공무원", "who": f(x), "scope": {"uids": [...]} | {"allPenal": true}} ],
   "checks":    [ {"id", "statement": f, "proof": "<Lean tactic>"} ] }
 ```
@@ -50,13 +51,16 @@ was missing:
 - `measure`: `World → Entity → Nat`.
 - `ext`: a term defined in another law, a 03g candidate.
 
+A vocab entry may carry `"values": k` (v2, §5): the symbol takes k typed values besides its `arity` entity arguments.
+
 **Core roles:** `행위자 상대방 대상 내용` are shared by all laws and declared in `Sym.lean`.
 
 **Norm variables:** `vars[0]` is the addressee. The other variables are those the condition introduces and the act reuses. The Lean type is `NormB (Entity × …)`.
 
 **Formula grammar** (see `lawlean/lean/symir.py`): `∀/∃ v… . f`, `→ ↔ ∨ ∧ ¬`, `⊤ ⊥`, `Name(v, …)`, `@breach[ID](…)`,
 `@unlicensed[ID](…)`, `@trigger[ID](x)`. The parser rejects undeclared symbols, wrong arity, free variables and
-shadowing. These are the automatic error signals for model output.
+shadowing. These are the automatic error signals for model output. sym/v2 adds values (§5): `Name(x, {3년})`,
+`@span[30일 이내](a, e)`, `@age[18세 미만](x)`, `@value[1천만원](c)`.
 
 ## 3. Semantics (Sym.lean)
 
@@ -86,5 +90,90 @@ The example includes one regression theorem: a breach of 제34조①1호 trigger
    - agency ("스스로 또는 다른 사람을 통하여")
    - 가명정보
    - multi-호 sanctions in full
-   - ranges such as "3년이 경과하기 전에"
+   - ~~ranges such as "3년이 경과하기 전에"~~: `@span[3년 미만](a, e)` in v2 (§5)
 8. **Axes as checks:** `tgt_class` could be checked against the sort of the `대상/내용` argument. `role=sanction_criminal` defines `Deeming.allPenal` scope, which is the one place an axis has semantics.
+
+## 5. Quantities (N1.1): typed values, sym/v2
+
+Models wrote numbers into symbol names (`30일이내`, `임기3년`, `징역2년이하`, `제28조적용제외`), which became opaque
+Lean names such as `T30irinae` or `T16semiman`: nothing about the number could be checked. Numbers are now typed
+values (`lean/Lawlean/Quantity.lean`, Lean core only, no Lake dependency); `lawlean/lean/quantity.py` reads them
+deterministically from Korean wording and from v1 names.
+
+### 5.1 Values
+
+| Korean | value (JSON in reports) | Lean `Quantity.Value` |
+|---|---|---|
+| 30일, 3개월, 1년 6개월, 2주, 48시간 | `{"t":"period","days":30}` … | `.period { years := 1, months := 6 }` |
+| 18세 | `{"t":"age","years":18}` | `.age 18` (만 나이) |
+| 3천만원, 1억5천만원 | `{"t":"money","won":30000000}` | `.money 30000000` |
+| 5명, 2회, 3건, 1개소 | `{"t":"count","n":5,"unit":"명"}` | `.count 5 "명"` |
+| 100분의 5, 3분의 2, 5퍼센트, 과반수 | `{"t":"ratio","num":5,"den":100}` (as written) | `.ratio (mkRat 5 100)` (exact `Rat`) |
+| 1.5배 | `{"t":"times","num":15,"den":10}` | `.times (mkRat 15 10)` |
+| 연 1회, 반기 1회 | `{"t":"freq","n":1,"per":{…}}` | `.freq 1 { years := 1 }` |
+| 300제곱미터, 5km, 20톤 | `{"t":"amount","num":300,"den":1,"unit":"㎡"}` | `.amount (mkRat 300 1) "㎡"` |
+| 3월 31일, 3월 말 | `{"t":"day","month":3,"day":31}` (말 = 0) | `.dayOfYear 3 31` |
+| 2027년 12월 31일 | `{"t":"date",…}` | `.date ⟨2027, 12, 31⟩` |
+| 제28조, 제1항, 정부조직법 제18조 | `{"t":"ref","uid":"L011357.A28"}` | `.ref "L011357.A28"` |
+| 이내·이하·까지 / 미만 / 이상 / 초과·넘는 | `{"t":"bound","cmp":"le","v":…}` | `.bound .le …` (`.lt` `.ge` `.gt`) |
+
+- Ratios are exact rationals, never floats or strings. Ratios compare by value (`5/100 = 1/20`).
+- Calendar units are not converted: `1년`, `12개월` and `365일` are three different values. They meet only on the
+  calendar, `Date.addPeriod`, which reckons as 민법 제157조·제160조 (first day not counted; a month ends on the
+  corresponding day, or the month's last day). Hour and minute periods run from the moment (제156조). Named
+  readings, not modelled: periods counted from the day itself ("그 날부터"), extension over holidays (제161조).
+- Meanings: `Quantity.span c p w a e` — event e, measured from event a, stands in relation c to the end of period
+  p (`.le` 이내, `.ge` 경과, `.lt` before it has run); `Quantity.ageIs c n w x` — the age of x; `Quantity.denotes w c v`
+  — entity c stands for value v. `time` and `age` are opaque facts of the world.
+- Not values: ordinals and terms (제3자, 제1심, 제2종, 5급, 2차), numbers that only tell two names apart (사유2),
+  a bare number without unit. `1주` is a week only when a period word follows (else a share); `3월 이내` (older
+  statutes) is three months; `2024년` is a calendar year, not a period; won only after 원, or in names after a
+  money word with 억/만 (`벌금7천만`); a foreign currency is never won.
+
+### 5.2 Re-emitting v1 documents (no model rerun)
+
+`symir.Emitter` (default `quantities=True`) reads every symbol name with digits (`quantity.parse_name`):
+
+| name | becomes |
+|---|---|
+| `30일이내(a, e)`, `기한30일이내(a, e)` | `Quantity.span .le { days := 30 } w a e` |
+| `5년경과(a, e)` / `2년미경과(a, e)` / `5년마다(a, e)` | `span .ge …` / `span .lt …` / `span .le …` (periodic: next event within) |
+| `18세미만(x)`, `만65세이상(x)` | `Quantity.ageIs .lt 18 w x` |
+| `3년(c)` | `Quantity.denotes w c (.period { years := 3 })` |
+| `임기3년(x)`, `징역2년이하(x)`, `재적위원3분의2찬성(e)` | a predicate over values: `«임기□» (.period { years := 3 }) w x` |
+| `제28조적용제외(x)`, `제1항위반(e)` | `«□적용제외» (.ref "L011357.A28") w x` |
+
+- The stem (the name with each value as □) is one predicate per group (`«임기□»` serves 임기2년, 임기3년, 임기4년), so
+  the value is an argument that a check can read and compare across norms and laws.
+- An article reference is resolved where it is used: `제1항` in a norm of 제15조제2항 is `L….A15.P1`; a reference to
+  another statute needs its name before the number (`정부조직법18조`) and resolves through laws.jsonl. A resolved Uid
+  must exist in units.jsonl; otherwise, or without a unit list, the name is kept. When the statute text of the unit
+  is known and cites that article only for another statute (`「산지관리법」 제14조ㆍ제25조제1항` behind a name
+  `제25조제1항`), the name is kept too (`ref_other_law`): the model dropped the statute name.
+- Kinds converted: `prim`, `ot`, `timely`, `ext`. A `def` keeps its formula (its body is converted), `delegated` and
+  `measure` keep their records.
+- Kept and counted: ordinals, trailing indexes, names whose digits are not understood (`형법129to132적용`,
+  `별표5해당`), unresolved references. Nothing is guessed: the old name stays and the use is listed.
+- Sanctions get `ceilings : List (String × Quantity.Value)` (법정형/상한 with the sanction word), from the rule
+  records of `lawlean.extract.sanction` (sanctions.jsonl of extract_rules), compared with the model's `won` caps.
+- `emit_group` returns `quantities` (counts, one record per use, sanction checks); `scripts/quantities.py` runs the
+  whole corpus, checks the values against the article text and elaborates a sample.
+
+### 5.3 sym/v2 grammar (for the next model run)
+
+```
+arg  := VAR | '{' 값 '}'                       값 = statute wording of exactly one value: 3년, 30일 이내, 3분의 2 이상,
+atom := … | '@span[' 기간 비교 '](' a ',' e ')'      5천만원 이하, 18세 미만, 연 1회, 100분의 5, 1.5배, 제28조
+          | '@age[' 나이 비교 '](' x ')'
+          | '@value[' 값 '](' c ')'
+```
+
+- `Name(x, {3년})`: the vocab entry declares `"values": 1` (`"arity"` counts entity arguments only); Lean
+  `«임기» : Quantity.Value → World → Entity → Prop`.
+- `@span[30일 이내](a, e)`, `@span[5년 경과](a, e)`, `@span[3년 미만](a, e)` ("경과하기 전"); the comparison word is
+  required. `@age[18세 미만](x)`. `@value[1천만원](c)` for a constant.
+- Sanctions: `"ceilings": ["3년 이하의 징역", "3천만원 이하의 벌금"]` (wording; one value per entry).
+- A literal that does not read as exactly one value is a parse error (the retry signal). A symbol name with a
+  number and unit is still accepted from v1 answers and converted as in §5.2; v2 prompts ask for values instead.
+- To do with the next model run (not now): prompt text (`prompts/task_sym.md`), examples, and a check that every
+  value occurs in its source article (as `scripts/quantities.py` does for v1).

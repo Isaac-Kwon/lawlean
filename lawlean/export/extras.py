@@ -78,7 +78,8 @@ class Extras:
         if clauses:
             for r in _jsonl(clauses / "clauses.jsonl"):
                 if law_of(r["uid"]) in laws:
-                    self.clauses[law_of(r["uid"])].append(r)
+                    # kept as text until the law is written: a corpus run has over a million rows
+                    self.clauses[law_of(r["uid"])].append(json.dumps(r, ensure_ascii=False))
         if not analysis:
             return
         # source file -> the column(s) naming the law(s) a row belongs to
@@ -107,7 +108,7 @@ class Extras:
 
     def records(self, law: str, texts: dict[str, str]) -> dict[str, list[str]]:
         """name -> sorted JSON lines of the files of one law."""
-        clauses = [c for c in (self._clause(r, texts) for r in self.clauses.get(law, [])) if c]
+        clauses = [c for c in (self._clause(json.loads(r), texts) for r in self.clauses.pop(law, [])) if c]
         notes: set[str] = set()
         findings: set[str] = set()
         periods: dict[tuple, int] = {}
