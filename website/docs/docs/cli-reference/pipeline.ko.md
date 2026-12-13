@@ -5,6 +5,7 @@
 | 명령 | 요약 |
 |---|---|
 | [`llm`](#pipeline-llm) | 조문별 모델 단계를 순서대로 실행 (비용 발생) |
+| [`official`](#pipeline-official) | 공식 law.go.kr 자료로 하는 분석을 입력이 있는 것부터 계획 순서대로 실행 (모델 호출 없음) |
 | [`rules`](#pipeline-rules) | 규칙 기반 단계를 모두 순서대로 실행 (모델 호출 없음) |
 
 ### `pipeline llm` { #pipeline-llm }
@@ -27,6 +28,24 @@ lawlean-cli pipeline llm
 |---|---|---|---|---|---|
 | `--from-stage` | `string` |  |  | 다음 중 하나 `04_llm_batch:classify`, `04_llm_batch:refcheck`, `04_llm_batch:ir`, `04_llm_batch:lean`, `04_llm_batch:holding` | 이 단계부터 시작합니다. 앞 단계는 건너뜁니다. |
 | `--yes` | `boolean` |  |  | 켜고 끄는 스위치 | 이 단계들이 모델을 호출하며 비용이 들 수 있음을 확인합니다. |
+
+### `pipeline official` { #pipeline-official }
+
+공식 law.go.kr 자료로 하는 분석을 입력이 있는 것부터 계획 순서대로 실행 (모델 호출 없음)
+
+종류: 내장 (CLI 안에 구현); 자원 등급: `cpu`
+
+공식 law.go.kr 자료로 하는 분석을 입력이 있는 것부터 계획 순서대로 실행 (모델 호출 없음). 단계: `lawgo_build`, `lawgo_reconcile`. 각 단계는 단계 실행이며, 입력은 앞선 단계의 현재 실행입니다. 입력 자료가 없는 단계는 안내 문구와 함께 건너뛰고 나머지는 계속 실행합니다.
+
+**예시**
+
+```bash
+lawlean-cli pipeline official
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--from-stage` | `string` |  |  | 다음 중 하나 `lawgo_build`, `lawgo_reconcile` | 이 단계부터 시작합니다. 앞 단계는 건너뜁니다. |
 
 ### `pipeline rules` { #pipeline-rules }
 

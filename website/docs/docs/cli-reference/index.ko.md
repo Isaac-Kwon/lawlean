@@ -1,6 +1,6 @@
 # 명령 레퍼런스
 
-`lawlean-cli schema --json`(`lawlean.cli-schema/v1`)에서 생성한 `lawlean-cli`의 모든 명령입니다. 그룹 9개, 명령 107개, 옵션 703개를 담고 있습니다. 명령줄이 어떻게 만들어지는지는 [대화형 설명기](explorer.md)에서 볼 수 있습니다.
+`lawlean-cli schema --json`(`lawlean.cli-schema/v1`)에서 생성한 `lawlean-cli`의 모든 명령입니다. 그룹 9개, 명령 108개, 옵션 704개를 담고 있습니다. 명령줄이 어떻게 만들어지는지는 [대화형 설명기](explorer.md)에서 볼 수 있습니다.
 
 | 그룹 | 명령 | 요약 |
 |---|---|---|
@@ -12,7 +12,7 @@
 | [`lean`](lean.md) | 9 | Lean 생성, 컴파일, 검증. |
 | [`export`](export.md) | 5 | 데이터 공개: 내보내기 트리, 릴리스 묶음, 질의 카탈로그. |
 | [`ml`](ml.md) | 9 | lawlean-ml의 전용 모델 (선택 설치 패키지). |
-| [`pipeline`](pipeline.md) | 2 | 여러 단계를 순서대로 이어 실행하는 묶음. |
+| [`pipeline`](pipeline.md) | 3 | 여러 단계를 순서대로 이어 실행하는 묶음. |
 
 ## 환경 변수
 

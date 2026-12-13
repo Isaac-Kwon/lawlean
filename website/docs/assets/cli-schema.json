@@ -19460,6 +19460,66 @@
    "target": "pipeline.llm"
   },
   {
+   "description": "Run every analysis of the official law.go.kr data whose inputs exist, in plan order (no model calls). Steps: `lawgo_build`, `lawgo_reconcile`. Each step is a stage run; its inputs are the current runs of the earlier stages. A step whose input data is missing is skipped with a plain message; the others still run.",
+   "description_ko": "공식 law.go.kr 자료로 하는 분석을 입력이 있는 것부터 계획 순서대로 실행 (모델 호출 없음). 단계: `lawgo_build`, `lawgo_reconcile`. 각 단계는 단계 실행이며, 입력은 앞선 단계의 현재 실행입니다. 입력 자료가 없는 단계는 안내 문구와 함께 건너뛰고 나머지는 계속 실행합니다.",
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "examples": [
+    "lawlean-cli pipeline official"
+   ],
+   "group": "pipeline",
+   "id": "pipeline.official",
+   "kind": "native",
+   "name": "official",
+   "options": [
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": [
+      "lawgo_build",
+      "lawgo_reconcile"
+     ],
+     "default": null,
+     "flags": [
+      "--from-stage"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Start at this step; earlier steps are skipped.",
+     "help_ko": "이 단계부터 시작합니다. 앞 단계는 건너뜁니다.",
+     "multiple": false,
+     "name": "from_stage",
+     "positional": false,
+     "provider": "enum",
+     "provider_args": {},
+     "provider_where": "A fixed list of values of this command.",
+     "required": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Run every analysis of the official law.go.kr data whose inputs exist, in plan order (no model calls)",
+   "summary_ko": "공식 law.go.kr 자료로 하는 분석을 입력이 있는 것부터 계획 순서대로 실행 (모델 호출 없음)",
+   "target": "pipeline.official"
+  },
+  {
    "description": "Run every rule-based stage in order (no model calls). Steps: `01_enumerate`, `01b_enumerate_ext:admrule`, `01b_enumerate_ext:ordinance`, `01b_enumerate_ext:precedent`, `02a_alias_table`, `02_build_graph`, `02b_ext_graph:admrule`, `02b_ext_graph:ordinance`, `03_analyses`, `03b_ext_analyses`, `03c_open_texture`, `03d_legal_checks`, `03f_unit_cycles`, `03g_implicit_terms`, `06_conflicts`. Each step is a stage run; its inputs are the current runs of the earlier stages.",
    "description_ko": "규칙 기반 단계를 모두 순서대로 실행 (모델 호출 없음). 단계: `01_enumerate`, `01b_enumerate_ext:admrule`, `01b_enumerate_ext:ordinance`, `01b_enumerate_ext:precedent`, `02a_alias_table`, `02_build_graph`, `02b_ext_graph:admrule`, `02b_ext_graph:ordinance`, `03_analyses`, `03b_ext_analyses`, `03c_open_texture`, `03d_legal_checks`, `03f_unit_cycles`, `03g_implicit_terms`, `06_conflicts`. 각 단계는 단계 실행이며, 입력은 앞선 단계의 현재 실행입니다.",
    "env": [
@@ -19758,6 +19818,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": null,
@@ -20254,6 +20315,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": null,
@@ -20457,6 +20519,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": null,
@@ -20671,6 +20734,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": "1",
@@ -20807,6 +20871,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": null,
@@ -20928,6 +20993,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": "1",
@@ -21062,6 +21128,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": null,
@@ -21183,6 +21250,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": null,
@@ -21428,6 +21496,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": null,
@@ -21549,6 +21618,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": null,
@@ -21683,6 +21753,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": null,
@@ -21804,6 +21875,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": null,
@@ -21974,6 +22046,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": null,
@@ -22095,6 +22168,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": null,
@@ -22216,6 +22290,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": null,
@@ -22337,6 +22412,7 @@
     "ml.score",
     "ml.triage",
     "pipeline.llm",
+    "pipeline.official",
     "pipeline.rules"
    ],
    "default": null,

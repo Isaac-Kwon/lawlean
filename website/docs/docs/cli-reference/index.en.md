@@ -1,6 +1,6 @@
 # Command reference
 
-Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`lawlean.cli-schema/v1`): 9 groups, 107 commands, 703 options. To see how a command line is put together, use the [interactive explainer](explorer.md).
+Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`lawlean.cli-schema/v1`): 9 groups, 108 commands, 704 options. To see how a command line is put together, use the [interactive explainer](explorer.md).
 
 | Group | Commands | Summary |
 |---|---|---|
@@ -12,7 +12,7 @@ Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`law
 | [`lean`](lean.md) | 9 | Lean generation, compilation and validation. |
 | [`export`](export.md) | 5 | Publish data: export trees, release bundles, the query catalog. |
 | [`ml`](ml.md) | 9 | Dedicated models in lawlean-ml (optional package). |
-| [`pipeline`](pipeline.md) | 2 | Whole sequences of stages run in order. |
+| [`pipeline`](pipeline.md) | 3 | Whole sequences of stages run in order. |
 
 ## Environment variables
 
