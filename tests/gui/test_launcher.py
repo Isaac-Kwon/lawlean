@@ -7,9 +7,16 @@ from lawlean.gui import launcher
 from lawlean.platform import config
 
 
-def make_viewer(root, packaged=False, dev=False):
-    desktop = root / "lawlean-viewer" / "desktop"
-    desktop.mkdir(parents=True)
+def make_viewer(root, packaged=False, dev=False, legacy=False):
+    """A lawlean-desktop checkout (or, with legacy, the former lawlean-viewer/desktop layout)."""
+    if legacy:
+        desktop = root / "lawlean-viewer" / "desktop"
+        desktop.mkdir(parents=True)
+        (desktop / "package.json").write_text("{}")
+    else:
+        desktop = root / "lawlean-desktop"
+        (desktop / "shell").mkdir(parents=True)
+        (desktop / "shell" / "main.js").write_text("")
     if packaged:
         for p in launcher.packaged_in(desktop):
             p.parent.mkdir(parents=True, exist_ok=True)
@@ -27,7 +34,7 @@ def test_nothing_found_says_what_to_do(ws):
     with pytest.raises(launcher.ShellNotFound) as e:
         launcher.find_shell(config.load())
     msg = str(e.value)
-    assert "npm run package" in msg and "--shell" in msg and "LAWLEAN_VIEWER" in msg
+    assert "npm run package" in msg and "--shell" in msg and "LAWLEAN_DESKTOP" in msg
 
 
 def test_dev_build_needs_the_built_ui(ws):
@@ -63,11 +70,30 @@ def test_explicit_settings(ws, tmp_path, monkeypatch):
     assert launcher.find_shell(config.load()).argv == [str(exe.resolve())]
 
 
-def test_viewer_option_replaces_the_default_places(ws, tmp_path):
+def test_desktop_option_replaces_the_default_places(ws, tmp_path):
     make_viewer(ws, packaged=True)
     other = tmp_path / "elsewhere"
     with pytest.raises(launcher.ShellNotFound):
-        launcher.find_shell(config.load(), viewer=str(other))
+        launcher.find_shell(config.load(), desktop=str(other))
+    found = launcher.find_shell(config.load(), desktop=str(ws / "lawlean-desktop"))
+    assert found.kind == "packaged"
+
+
+def test_environment_and_toml_name_the_checkout(ws, tmp_path, monkeypatch):
+    make_viewer(tmp_path / "elsewhere", dev=True)
+    where = tmp_path / "elsewhere" / "lawlean-desktop"
+    monkeypatch.setenv("LAWLEAN_DESKTOP", str(where))
+    assert launcher.find_shell(config.load()).cwd == where
+    monkeypatch.delenv("LAWLEAN_DESKTOP")
+    (ws / "lawlean.toml").write_text(f'[gui]\ndesktop = "{where.as_posix()}"\n')
+    assert launcher.find_shell(config.load()).cwd == where
+
+
+def test_former_viewer_layout_is_still_found(ws):
+    desktop = make_viewer(ws, dev=True, legacy=True)
+    shell = launcher.find_shell(config.load())
+    assert shell.kind == "dev" and shell.cwd == desktop
+    assert launcher.find_shell(config.load(), viewer=str(ws / "lawlean-viewer")).cwd == desktop
 
 
 def test_launch_detaches_and_logs(ws):

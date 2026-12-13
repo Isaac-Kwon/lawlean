@@ -5,10 +5,12 @@ The daemon and the shell both outlive this command: closing the window never sto
 Where the shell is looked for (first hit wins):
 
 1. ``--shell`` / ``LAWLEAN_GUI_BIN`` / ``[gui] shell`` in lawlean.toml: an executable of a packaged build.
-2. A packaged build next to a viewer checkout (``desktop/dist/<os>-unpacked``) or installed for the user.
-3. The development build of a viewer checkout (``desktop/`` with ``npm ci`` and ``npm run build:ui`` done), run with
-   its own Electron. The checkout is ``--viewer`` / ``LAWLEAN_VIEWER`` / ``[gui] viewer``, else
-   ``<workspace>/lawlean-viewer``, else ``lawlean-viewer`` beside this checkout.
+2. A packaged build of a lawlean-desktop checkout (``dist/<os>-unpacked``) or installed for the user.
+3. The development build of a lawlean-desktop checkout (``npm ci`` and ``npm run build:ui`` done), run with its own
+   Electron. The checkout is ``--desktop`` / ``LAWLEAN_DESKTOP`` / ``[gui] desktop``, else
+   ``<workspace>/lawlean-desktop``, else ``lawlean-desktop`` beside this checkout. The former layout (a
+   lawlean-viewer checkout with the shell in ``desktop/``) is still accepted as a fallback, through ``--viewer`` /
+   ``LAWLEAN_VIEWER`` / ``[gui] viewer`` or the same places.
 """
 from __future__ import annotations
 
@@ -52,11 +54,24 @@ def gui_settings(cfg: config.Config) -> dict:
     return out
 
 
-def viewer_checkouts(cfg: config.Config, explicit: str | None, settings: dict) -> list[Path]:
-    wanted = explicit or os.environ.get("LAWLEAN_VIEWER") or settings.get("viewer")
+def desktop_checkouts(cfg: config.Config, explicit: str | None, settings: dict) -> list[Path]:
+    """Directories that may hold the shell: a lawlean-desktop checkout itself, or ``desktop/`` of a former
+    lawlean-viewer checkout."""
+    wanted = (explicit or os.environ.get("LAWLEAN_DESKTOP") or settings.get("desktop")
+              or os.environ.get("LAWLEAN_VIEWER") or settings.get("viewer"))
     if wanted:
-        return [Path(wanted).expanduser().resolve()]
-    return [cfg.workspace / "lawlean-viewer", config.repo_root().parent / "lawlean-viewer"]
+        return [shell_dir(Path(wanted).expanduser().resolve())]
+    repo = config.repo_root()
+    places = [cfg.workspace / "lawlean-desktop", repo.parent / "lawlean-desktop",
+              cfg.workspace / "lawlean-viewer", repo.parent / "lawlean-viewer"]
+    return [shell_dir(p) for p in places]
+
+
+def shell_dir(checkout: Path) -> Path:
+    """The folder with ``renderer/``, ``dist/`` and ``node_modules/``: the checkout, or ``desktop/`` of an old one."""
+    if (checkout / "shell" / "main.js").is_file() or not (checkout / "desktop" / "package.json").is_file():
+        return checkout
+    return checkout / "desktop"
 
 
 def packaged_in(desktop: Path) -> list[Path]:
@@ -83,7 +98,8 @@ def dev_electron(desktop: Path) -> Path:
     return desktop / "node_modules" / "electron" / "dist" / name
 
 
-def find_shell(cfg: config.Config, shell: str | None = None, viewer: str | None = None) -> Shell:
+def find_shell(cfg: config.Config, shell: str | None = None, desktop: str | None = None,
+               viewer: str | None = None) -> Shell:
     settings = gui_settings(cfg)
     explicit = shell or os.environ.get("LAWLEAN_GUI_BIN") or settings.get("shell")
     if explicit:
@@ -91,8 +107,7 @@ def find_shell(cfg: config.Config, shell: str | None = None, viewer: str | None 
         if not path.is_file():
             raise ShellNotFound(f"the configured shell {path} does not exist")
         return Shell([str(path.resolve())], None, "packaged")
-    checkouts = viewer_checkouts(cfg, viewer, settings)
-    desktops = [c / "desktop" for c in checkouts]
+    desktops = desktop_checkouts(cfg, desktop or viewer, settings)
     for path in [*(p for d in desktops for p in packaged_in(d)), *installed()]:
         if path.is_file():
             return Shell([str(path)], None, "packaged")
@@ -102,10 +117,10 @@ def find_shell(cfg: config.Config, shell: str | None = None, viewer: str | None 
             return Shell([str(electron), str(desktop)], desktop, "dev")
     tried = ", ".join(str(d) for d in desktops)
     raise ShellNotFound(
-        "no desktop shell found. Either build the packaged app (in the lawlean-viewer checkout: cd desktop, "
+        "no desktop shell found. Either build the packaged app (in the lawlean-desktop checkout: "
         "npm ci, npm run build:ui, npm run package) or prepare the development build there "
-        "(npm ci, npm run build:ui). Point lawlean-gui at it with --shell <executable>, --viewer <checkout>, "
-        "LAWLEAN_GUI_BIN, LAWLEAN_VIEWER, or [gui] shell/viewer in lawlean.toml. "
+        "(npm ci, npm run build:ui). Point lawlean-gui at it with --shell <executable>, --desktop <checkout>, "
+        "LAWLEAN_GUI_BIN, LAWLEAN_DESKTOP, or [gui] shell/desktop in lawlean.toml. "
         f"Looked in: {tried}")
 
 
@@ -132,7 +147,8 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="lawlean-gui", description="Open the lawlean desktop GUI on the local daemon.")
     ap.add_argument("--workspace", help="workspace folder (default: the usual lookup, see lawlean.toml)")
     ap.add_argument("--shell", help="executable of a packaged desktop app")
-    ap.add_argument("--viewer", help="lawlean-viewer checkout holding the desktop shell")
+    ap.add_argument("--desktop", help="lawlean-desktop checkout holding the desktop app")
+    ap.add_argument("--viewer", help="former layout: lawlean-viewer checkout holding the shell in desktop/")
     ap.add_argument("--check", action="store_true", help="only say which daemon and shell would be used")
     ap.add_argument("--wait", action="store_true", help="stay until the window is closed (the daemon keeps running)")
     a = ap.parse_args(argv)
@@ -141,7 +157,7 @@ def main(argv: list[str] | None = None) -> int:
             stream.reconfigure(encoding="utf-8", errors="replace")
     cfg = config.load(Path(a.workspace) if a.workspace else None)
     try:
-        shell = find_shell(cfg, a.shell, a.viewer)
+        shell = find_shell(cfg, a.shell, a.desktop, a.viewer)
     except ShellNotFound as e:
         print(f"lawlean-gui: {e}", file=sys.stderr)
         return 1
