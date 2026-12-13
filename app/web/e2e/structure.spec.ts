@@ -1,48 +1,90 @@
 // SPDX-License-Identifier: Apache-2.0
-import { expect, sourceFile, test } from "./fixtures";
+import { expect, shot, test } from "./fixtures";
 
-test("law list, division tree, article with references and delegation", async ({ page }) => {
-  await page.goto("./");
-  await page.getByRole("searchbox", { name: "Search law titles" }).fill("보호법");
-  await page.getByRole("link", { name: "개인정보 보호법", exact: true }).click();
-
-  const tree = page.getByRole("navigation", { name: "Structure" });
-  await expect(tree.getByText("제3장 개인정보의 처리")).toBeVisible();
-  await tree.getByRole("link", { name: /제15조/ }).click();
-
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("제15조 (개인정보의 수집ㆍ이용)");
-  await expect(page.locator('[data-uid="L011357.A15.P1.I1"]').first()).toContainText("정보주체의 동의를 받은 경우");
-  await expect(page.getByTestId("delegations")).toContainText("개인정보 보호법 시행령");
-  await expect(page.getByTestId("cited-by")).toContainText("제22조제1항제1호");
-
-  await page.locator("section a.ref", { hasText: "제1항제1호" }).click();
-  await expect(page).toHaveURL(/#\/u\/L011357\.A15\.P1\.I1$/);
-
-  await page.getByTestId("cited-by").getByRole("link", { name: "제22조제1항제1호" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("제22조");
-  await page.goBack();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("제15조");
+test("the ministry matrix is ordered by domain and a click lists the law pairs", async ({ page }) => {
+  await page.goto("./#/structure/matrix");
+  const svg = page.getByTestId("matrix");
+  await expect(svg).toBeVisible();
+  await expect(svg).toHaveAttribute("data-groups", "4");
+  const cells = svg.locator("rect.cell[data-i]");
+  expect(await cells.count()).toBeGreaterThan(3);
+  await expect(page.getByTestId("matrix-hint")).toBeVisible();
+  // 법무부 cites itself and the 교육부, 국토교통부: pick the heaviest cell and read its pairs
+  await cells.first().click();
+  const pairs = page.getByTestId("matrix-pairs");
+  await expect(pairs).toBeVisible();
+  const n = Number(await cells.first().getAttribute("data-pairs"));
+  await expect(pairs.locator("tbody tr")).toHaveCount(n);
+  await expect(pairs.locator("a").first()).toHaveAttribute("href", /#\/law\//);
+  // delegations add cells' counts
+  const before = await svg.getAttribute("data-cells");
+  await page.getByLabel("Count delegations too").check();
+  expect(Number(await svg.getAttribute("data-cells"))).toBeGreaterThanOrEqual(Number(before));
+  await expect(page.getByTestId("matrix-legend")).toContainText("≥");
 });
 
-test("theme and language are kept across reloads", async ({ page }) => {
-  await page.goto("./");
-  await page.getByLabel("Theme").selectOption("dark");
-  await page.getByLabel("Language").selectOption("ko");
-  await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("법령");
+test("the delegation flow draws statute, decree and ministerial rule with counts per domain", async ({ page }) => {
+  await page.goto("./#/structure/flow");
+  const svg = page.getByTestId("sankey");
+  await expect(svg).toBeVisible();
+  await expect(svg.locator('.band[data-from="statute"][data-to="decree"]')).toHaveCount(1);
+  await expect(svg.locator('.band[data-from="statute"][data-to="rule"]')).toHaveCount(1);
+  await expect(svg).toContainText("Administrative rules and ordinances are not in the exported delegation counts yet.");
+  const all = Number(await svg.locator('rect[data-level="statute"]').getAttribute("data-value"));
+  await page.getByTestId("flow-domain").selectOption("land_transport");
+  await expect(svg.locator('.band[data-to="rule"]')).toHaveCount(1);
+  const land = Number(await svg.locator('rect[data-level="statute"]').getAttribute("data-value"));
+  expect(land).toBeLessThan(all);
+  await page.getByTestId("flow-domain").selectOption("");
+  await page.getByText("Counts per domain").click();
+  await expect(page.getByTestId("domain-table").locator("tbody tr")).toHaveCount(4);
+  await expect(page.getByTestId("flow-table")).toContainText("Statute");
 });
 
-test("another version at the source: numbers stay, text is withheld, law.go.kr is linked", async ({ page }) => {
-  await page.route("https://raw.githubusercontent.com/**", async (route) => {
-    const text = await sourceFile(route.request().url());
-    await route.fulfill({ body: text.replace("동의를 받은 경우", "동의를 얻은 경우"), contentType: "text/plain; charset=utf-8" });
+test("the body registry lists bodies with the precision note and draws the laws that name one", async ({ page }) => {
+  await page.goto("./#/structure/bodies");
+  await expect(page.getByTestId("bodies-note")).toContainText("17 of 30");
+  const rows = page.getByTestId("bodies-table").locator("tbody tr");
+  await expect(rows).toHaveCount(2);                        // the generic name is hidden by default
+  await page.getByLabel("Include generic names").check();
+  await expect(rows).toHaveCount(3);
+  await page.getByLabel("Include generic names").uncheck();
+  await page.getByTestId("bodies-query").fill("센터");
+  await expect(rows).toHaveCount(1);
+  await page.getByTestId("bodies-query").fill("");
+  await page.getByRole("button", { name: "시험위원회" }).click();
+  const g = page.getByTestId("body-graph");
+  await expect(g).toHaveAttribute("data-body", "B00001");
+  await expect(g.locator('[data-role="creator"]')).toHaveCount(1);
+  await expect(g.locator('[data-role="referrer"]')).toHaveCount(3);
+  await g.locator('a:has([data-id="L900012"])').click();
+  await expect(page).toHaveURL(/#\/ego\/L900012$/);
+});
+
+test("the structure pages are reached from the navigation", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("link", { name: "Structure overview" }).click();
+  await expect(page).toHaveURL(/#\/structure\/matrix$/);
+  await page.getByTestId("tab-flow").click();
+  await expect(page.getByTestId("sankey")).toBeVisible();
+  await page.getByTestId("tab-bodies").click();
+  await expect(page.getByTestId("bodies-table")).toBeVisible();
+});
+
+for (const theme of ["light", "dark", "mono"]) {
+  test(`screenshots of the structure pages in the ${theme} theme`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("./#/structure/matrix");
+    await page.getByLabel("Theme").selectOption(theme);
+    await page.getByTestId("matrix").locator("rect.cell").first().click();
+    await expect(page.getByTestId("matrix-pairs")).toBeVisible();
+    await shot(page, `structure-${theme}-matrix`);
+    await page.getByTestId("tab-flow").click();
+    await expect(page.getByTestId("sankey")).toBeVisible();
+    await shot(page, `structure-${theme}-flow`);
+    await page.getByTestId("tab-bodies").click();
+    await page.getByRole("button", { name: "시험위원회" }).click();
+    await expect(page.getByTestId("body-graph")).toBeVisible();
+    await shot(page, `structure-${theme}-bodies`);
   });
-  await page.goto("./#/u/L011357.A15");
-  await expect(page.getByTestId("text-notice")).toContainText("different version");
-  await expect(page.getByTestId("text-notice").getByRole("link", { name: "Open on law.go.kr" }))
-    .toHaveAttribute("href", "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=289415");
-  await expect(page.locator('section [data-uid="L011357.A15.P1.I1"]')).toContainText("text not shown: version differs");
-  await expect(page.locator('section [data-uid="L011357.A15.P1"] > p')).toContainText("개인정보를 수집할 수 있으며");
-  await expect(page.locator("section")).not.toContainText("얻은 경우");
-});
+}

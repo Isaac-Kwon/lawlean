@@ -142,6 +142,35 @@ def network_run(out_root: Path, doc: dict) -> None:
     (d / "stats.json").write_text(json.dumps({"seed": 1}), encoding="utf-8")
 
 
+def bodies_run(out_root: Path) -> None:
+    """A tiny registry of bodies in the PA9 column layout (the lane's own sample judged 17 of 30 rows correct)."""
+    d = run_dir(out_root, "survey_bodies", 8)
+    tsv = lambda cols, rs: "\t".join(cols) + "\n" + "".join("\t".join(str(c) for c in r) + "\n" for r in rs)
+    bodies = [("B00001", "시험위원회", "L900010", "시험 법령 03", "법률", "L900010.A5.P1", "A5", "설치", "", "0", "법무부", "in_force", "2020-01-01", "위원회를 둔다"),
+              ("B00002", "시험센터", "L900020", "시험 법령 07", "법률", "L900020.A9.P1", "A9", "설치", "", "0", "교육부", "in_force", "2020-01-01", "센터를 둔다"),
+              ("B00003", "위원회", "L900030", "시험 법령 10", "법률", "L900030.A3.P1", "A3", "설치", "", "1", "국토교통부", "in_force", "2020-01-01", "위원회를 둔다")]
+    cols = ["body_id", "body", "creator_law_uid", "creator_law", "kind", "creator_uid", "article", "how", "sub_body", "generic",
+            "ministry", "force", "creator_promulgated", "sentence"]
+    (d / "bodies.tsv").write_text(tsv(cols, bodies), encoding="utf-8")
+    ecols = ["body_id", "body", "creator_law", "creator_uid", "src_uid", "src_article", "src_law", "edge", "ambiguous", "force", "generic"]
+    er = []
+    for b in bodies:
+        er.append([b[0], b[1], b[2], b[5], b[5], b[5].rsplit(".", 1)[0], b[2], "creates", 0, "in_force", b[9]])
+    for body, law, art, n in (("B00001", "L900012", "L900012.A2", 3), ("B00001", "L900013", "L900013.A1", 1), ("B00001", "L900014", "L900014.A1", 2),
+                              ("B00002", "L900022", "L900022.A1", 1), ("B00003", "L900031", "L900031.A2", 2)):
+        b = next(x for x in bodies if x[0] == body)
+        for k in range(n):
+            er.append([body, b[1], b[2], b[5], f"{art}.P{k + 1}", art, law, "refers", 0, "in_force", b[9]])
+    (d / "body_edges.tsv").write_text(tsv(ecols, er), encoding="utf-8")
+    (d / "law_metrics.bodies.tsv").write_text(tsv(["uid", "title", "kind", "ministry", "force", "bodies_created", "refs_out", "refs_in_other_laws"],
+                                                  [["L900010", "시험 법령 03", "법률", "법무부", "in_force", 1, 0, 6]]), encoding="utf-8")
+    (d / "duplicate_names.tsv").write_text(tsv(["body", "n"], []), encoding="utf-8")
+    (d / "near_duplicate_names.tsv").write_text(tsv(["a", "b"], []), encoding="utf-8")
+    (d / "samples.tsv").write_text(tsv(["key", "sentence"], []), encoding="utf-8")
+    (d / "counts.json").write_text(json.dumps({"bodies": len(bodies)}), encoding="utf-8")
+    (d / "stats.json").write_text(json.dumps({"seed": 1}), encoding="utf-8")
+
+
 def reader_runs(out_root: Path) -> None:
     law = "L011357"
     a15 = {"uid": f"{law}.A15", "law": law, "law_title": "개인정보 보호법", "label": "제15조", "title": "수집", "in_force": True,
@@ -206,10 +235,11 @@ def main() -> int:
         runs = make_inputs(tmp)
         doc = lawmap_run(tmp, runs, a.src)
         network_run(tmp, doc)
+        bodies_run(tmp)
         reader_runs(tmp)
         dest = tmp / "dest"
         dest.mkdir()
-        A.PA = {"network": A.PA["network"]}          # the other PA families are not part of the fixture
+        A.PA = {"network": A.PA["network"], "bodies": A.PA["bodies"]}          # the other PA families are not part of the fixture
         A.export_analyses(dest, tmp, {"map", "pa", "re"}, {}, workers=1, allow_dirty=True)
         target = OUT / "analyses"
         shutil.rmtree(target, ignore_errors=True)

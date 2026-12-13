@@ -13,6 +13,7 @@ export type Route =
   | { view: "precedents"; id: string }
   | { view: "analysis"; arg: string }
   | { view: "map" }
+  | { view: "structure"; tab: "matrix" | "flow" | "bodies" }
   | { view: "ego"; uid: string };
 
 export function parseRoute(hash: string): Route {
@@ -34,6 +35,7 @@ export function parseRoute(hash: string): Route {
   if (head === "precedents") return { view: "precedents", id: arg };
   if (head === "analysis") return { view: "analysis", arg };
   if (head === "map") return { view: "map" };
+  if (head === "structure") return { view: "structure", tab: arg === "flow" || arg === "bodies" ? arg : "matrix" };
   if (head === "ego" && arg) return { view: "ego", uid: arg };
   return { view: "home" };
 }
@@ -41,6 +43,7 @@ export function parseRoute(hash: string): Route {
 export const lawHref = (law: string) => `#/law/${encodeURIComponent(law)}`;
 export const unitHref = (uid: string) => (uid.includes(".") ? `#/u/${encodeURIComponent(uid)}` : lawHref(uid));
 export const mapHref = () => "#/map";
+export const structureHref = (tab: "matrix" | "flow" | "bodies" = "matrix") => `#/structure/${tab}`;
 export const egoHref = (uid: string) => `#/ego/${encodeURIComponent(uid)}`;
 export const wordHref = (word: string) => `#/words/${encodeURIComponent(word)}`;
 
