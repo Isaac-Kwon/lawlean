@@ -45,3 +45,10 @@ def test_stale_edge_must_be_unambiguous_refers_with_newer_creator():
     assert not bodies.is_stale({**e, "ambiguous": 1})
     assert not bodies.is_stale({**e, "creator_newer": 0})
     assert not bodies.is_stale({**e, "edge": "creates"})
+
+
+def test_bare_function_committees_are_generic_and_organ_named_ones_are_not():
+    for name in ("조정위원회", "운영위원회", "자문위원회", "심사위원회"):
+        assert bodies.is_generic(name), name
+    for name in ("국가보훈위원회", "개인정보보호위원회", "공정거래위원회"):
+        assert not bodies.is_generic(name), name

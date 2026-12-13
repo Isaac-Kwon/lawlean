@@ -136,125 +136,125 @@
    "verdict": "different_bodies",
    "reason": "one word differs and the bodies do different work; not a variant of one name"
   },
-  "stale|B00053|L002652.A65.P2": {
+  "stale|B00051|L009915.A63_6.P2": {
    "verdict": "benign",
-   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
+   "reason": "a true reference to the creator's body; the creator law is newer only at law level, so a stale name is not shown"
   },
-  "stale|B00080|L000355.A35.P1": {
-   "verdict": "benign",
-   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
-  },
-  "stale|B00080|L001589.A38.P5": {
-   "verdict": "benign",
-   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
-  },
-  "stale|B00080|L005667.A9_6": {
-   "verdict": "benign",
-   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
-  },
-  "stale|B00080|L009318.A31.P1": {
-   "verdict": "benign",
-   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
-  },
-  "stale|B00080|L009367.A17.P4": {
-   "verdict": "benign",
-   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
-  },
-  "stale|B00080|L010770.A10.P6.I1": {
-   "verdict": "benign",
-   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
-  },
-  "stale|B00126|L010245.A10.I1": {
-   "verdict": "benign",
-   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
-  },
-  "stale|B00138|L002194.A4.P2": {
-   "verdict": "benign",
-   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
-  },
-  "stale|B00151|L003966.A11.P2.I1": {
-   "verdict": "benign",
-   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
-  },
-  "stale|B00169|L002884.A53.P1.I2": {
-   "verdict": "benign",
-   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
-  },
-  "stale|B00208|L005444.A28_5.P1.I4": {
-   "verdict": "benign",
-   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
-  },
-  "stale|B00208|L005600.A16_3.P1": {
-   "verdict": "benign",
-   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
-  },
-  "stale|B00208|L013235.A10_2.P2": {
-   "verdict": "benign",
-   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
-  },
-  "stale|B00208|L013836.A36.P1": {
-   "verdict": "benign",
-   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
-  },
-  "stale|B00208|L014004.A10.P1.I1": {
-   "verdict": "benign",
-   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
-  },
-  "stale|B00283|L002202.A13.P3.I2": {
+  "stale|B00072|L010722.A6_2.P2": {
    "verdict": "false_positive",
-   "reason": "the name is generic or used by several bodies; the match to this creator is not safe"
+   "reason": "the referring text names a different body or a generic institution that only shares the name with the creator's body"
   },
-  "stale|B00376|L002833.A72_4.P2": {
+  "stale|B00080|L001589.A30.P2": {
    "verdict": "benign",
-   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
+   "reason": "a true reference to the creator's body; the creator law is newer only at law level, so a stale name is not shown"
   },
-  "stale|B00387|L006594.A8.P1": {
-   "verdict": "false_positive",
-   "reason": "the name is generic or used by several bodies; the match to this creator is not safe"
-  },
-  "stale|B00604|L005829.A2": {
+  "stale|B00080|L005361.A16_3.P2": {
    "verdict": "benign",
-   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
+   "reason": "a true reference to the creator's body; the creator law is newer only at law level, so a stale name is not shown"
   },
-  "stale|B00960|L008234.A11.P1": {
-   "verdict": "false_positive",
-   "reason": "the name is generic or used by several bodies; the match to this creator is not safe"
-  },
-  "stale|B01303|L012026.A2.P1.I13": {
+  "stale|B00080|L009318.A27.P3": {
    "verdict": "benign",
-   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
+   "reason": "a true reference to the creator's body; the creator law is newer only at law level, so a stale name is not shown"
   },
-  "stale|B01305|L002026.A4.P2.I4": {
+  "stale|B00080|L009356.A8.P4": {
    "verdict": "benign",
-   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
+   "reason": "a true reference to the creator's body; the creator law is newer only at law level, so a stale name is not shown"
   },
-  "stale|B01318|L014523.A2.P1": {
-   "verdict": "false_positive",
-   "reason": "the name is generic or used by several bodies; the match to this creator is not safe"
-  },
-  "stale|B01324|L009881.A19.P1": {
-   "verdict": "false_positive",
-   "reason": "the name is generic or used by several bodies; the match to this creator is not safe"
-  },
-  "stale|B01365|L009907.A2.P1": {
-   "verdict": "false_positive",
-   "reason": "the name is generic or used by several bodies; the match to this creator is not safe"
-  },
-  "stale|B01458|L003727.A9_7.P4.I3": {
-   "verdict": "false_positive",
-   "reason": "the name is generic or used by several bodies; the match to this creator is not safe"
-  },
-  "stale|B01458|L010064.A2.P1": {
-   "verdict": "false_positive",
-   "reason": "the name is generic or used by several bodies; the match to this creator is not safe"
-  },
-  "stale|B01458|L010413.A23.P1": {
-   "verdict": "false_positive",
-   "reason": "the name is generic or used by several bodies; the match to this creator is not safe"
-  },
-  "stale|B01541|L009244.A4_2.P3.I2": {
+  "stale|B00080|L010442.A2.I3": {
    "verdict": "benign",
-   "reason": "the name still resolves to its creator; only the law-level date gap is shown, the body itself did not change name"
+   "reason": "a true reference to the creator's body; the creator law is newer only at law level, so a stale name is not shown"
+  },
+  "stale|B00126|L009615.A11.P2": {
+   "verdict": "benign",
+   "reason": "a true reference to the creator's body; the creator law is newer only at law level, so a stale name is not shown"
+  },
+  "stale|B00131|L009886.A7.P6": {
+   "verdict": "benign",
+   "reason": "a true reference to the creator's body; the creator law is newer only at law level, so a stale name is not shown"
+  },
+  "stale|B00142|L010505.A11.P7": {
+   "verdict": "benign",
+   "reason": "a true reference to the creator's body; the creator law is newer only at law level, so a stale name is not shown"
+  },
+  "stale|B00157|L014339.A8_3.P2.I4": {
+   "verdict": "benign",
+   "reason": "a true reference to the creator's body; the creator law is newer only at law level, so a stale name is not shown"
+  },
+  "stale|B00208|L004972.A54_12.P2.I3": {
+   "verdict": "benign",
+   "reason": "a true reference to the creator's body; the creator law is newer only at law level, so a stale name is not shown"
+  },
+  "stale|B00208|L005444.A27.P2.I4": {
+   "verdict": "benign",
+   "reason": "a true reference to the creator's body; the creator law is newer only at law level, so a stale name is not shown"
+  },
+  "stale|B00208|L012665.A22.P2": {
+   "verdict": "benign",
+   "reason": "a true reference to the creator's body; the creator law is newer only at law level, so a stale name is not shown"
+  },
+  "stale|B00208|L013704.A56.P2": {
+   "verdict": "benign",
+   "reason": "a true reference to the creator's body; the creator law is newer only at law level, so a stale name is not shown"
+  },
+  "stale|B00208|L013821.A12.P3": {
+   "verdict": "benign",
+   "reason": "a true reference to the creator's body; the creator law is newer only at law level, so a stale name is not shown"
+  },
+  "stale|B00256|L010561.A22.I2.S3": {
+   "verdict": "benign",
+   "reason": "a true reference to the creator's body; the creator law is newer only at law level, so a stale name is not shown"
+  },
+  "stale|B00342|L007234.A8.P3": {
+   "verdict": "benign",
+   "reason": "a true reference to the creator's body; the creator law is newer only at law level, so a stale name is not shown"
+  },
+  "stale|B00348|L014062.A4.P1": {
+   "verdict": "benign",
+   "reason": "a true reference to the creator's body; the creator law is newer only at law level, so a stale name is not shown"
+  },
+  "stale|B00376|L002833.A72_4.P1": {
+   "verdict": "benign",
+   "reason": "a true reference to the creator's body; the creator law is newer only at law level, so a stale name is not shown"
+  },
+  "stale|B00686|L013939.A21.P2.I2": {
+   "verdict": "benign",
+   "reason": "a true reference to the creator's body; the creator law is newer only at law level, so a stale name is not shown"
+  },
+  "stale|B00911|L007783.A2.I3": {
+   "verdict": "benign",
+   "reason": "a true reference to the creator's body; the creator law is newer only at law level, so a stale name is not shown"
+  },
+  "stale|B00972|L004481.A9.P3.I10": {
+   "verdict": "benign",
+   "reason": "a true reference to the creator's body; the creator law is newer only at law level, so a stale name is not shown"
+  },
+  "stale|B01260|L004784.A10.P1": {
+   "verdict": "benign",
+   "reason": "a true reference to the creator's body; the creator law is newer only at law level, so a stale name is not shown"
+  },
+  "stale|B01298|L004124.A45.P2.I2": {
+   "verdict": "false_positive",
+   "reason": "the referring text names a different body or a generic institution that only shares the name with the creator's body"
+  },
+  "stale|B01306|L003966.A18.P1": {
+   "verdict": "benign",
+   "reason": "a true reference to the creator's body; the creator law is newer only at law level, so a stale name is not shown"
+  },
+  "stale|B01327|L012338.A26.P1.I2.S4": {
+   "verdict": "benign",
+   "reason": "a true reference to the creator's body; the creator law is newer only at law level, so a stale name is not shown"
+  },
+  "stale|B01341|L012834.A19.P1.I3": {
+   "verdict": "benign",
+   "reason": "a true reference to the creator's body; the creator law is newer only at law level, so a stale name is not shown"
+  },
+  "stale|B01345|L009349.A7_3.P4": {
+   "verdict": "benign",
+   "reason": "a true reference to the creator's body; the creator law is newer only at law level, so a stale name is not shown"
+  },
+  "stale|B01412|L006044.A2.P1": {
+   "verdict": "false_positive",
+   "reason": "the referring text names a different body or a generic institution that only shares the name with the creator's body"
   }
  }
 }

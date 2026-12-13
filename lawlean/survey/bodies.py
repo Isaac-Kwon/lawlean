@@ -3,7 +3,7 @@
 Creation patterns (one sentence of one unit, no model): the token directly before 을/를 ends with a body noun (SUFFIXES: 위원회,
 협의회, 심의회, 공단, 공사, 센터, 연구원 ...) and the verb is 둔다 / 설치한다 / 설립한다 (also "~ 수 있다" and "설치ㆍ운영한다").
 A sub-body (소위원회, 분과위원회, 실무위원회) is kept with `sub_body=1`; a name that does not identify one body (`generic=1`: 분과위원회, 사무기구,
-the bare noun, four characters or fewer) stays in the registry but takes no reference edges, and so does a name created by three or more laws (MANY_CREATORS). A body is (name, creating law); several laws may create the
+the bare noun, four characters or fewer, a bare function-word committee such as 조정위원회, 운영위원회, 자문위원회) stays in the registry and is keyed by (name, creator law): only its own law and its 시행령/시행규칙 get reference edges to it, never another law. So does a name created by three or more laws (MANY_CREATORS). A body is (name, creating law); several laws may create the
 same name. References: any later token of the same law family or another law that is exactly a registry name.
 A reference resolves to the creator when the name has one creator; with several creators it resolves to the referrer's own law,
 its 시행령/시행규칙 parent or child, else it is ambiguous (edges to every creator, `ambiguous=1`).
@@ -12,7 +12,7 @@ creator last changed (law-level dates; the corpus has no per-article history). A
 Near-duplicate names: two registry names within one edit that share their first three characters (a deletion neighbourhood; names of six
 characters or more), or equal after dropping spaces and middle dots.
 Edge file `body_edges.tsv`: body_id, body, creator_law, creator_uid, src_uid, src_article, src_law, edge (creates|refers), ambiguous,
-creator_newer, force. Lane RE reads it by `src_uid` / `src_article` to list the bodies of an article.
+creator_newer, force, generic (1 = keyed by name and creator law only). Lane RE reads it by `src_uid` / `src_article` to list the bodies of an article.
 """
 from __future__ import annotations
 
@@ -28,6 +28,9 @@ SUFFIXES = ("위원회", "협의회", "협의체", "심의회", "심사회", "�
             "재단", "협회", "연합회", "기구", "본부")
 GENERIC = ("사무기구", "자문기구", "자문위원회", "자문협의회", "추진단", "지원단", "위원회", "협의회", "협의체", "심의회", "센터", "본부", "재단", "협회")
 MANY_CREATORS = 3
+FUNC_WORDS = ("운영", "조정", "자문", "심사", "심의", "평가", "관리", "추진", "협의", "지원", "징계", "자체", "특별", "실무", "전문", "분과", "공동",
+              "합동", "중앙", "지역", "정책", "전문가", "조사", "인사", "교섭", "사정", "선정", "감사", "윤리", "기획", "연구")
+RE_BARE = re.compile(rf"^(?:{'|'.join(FUNC_WORDS)})(?:위원회|협의회|심의회|협의체|추진단|지원단)$")
 SUB = ("소위원회", "분과위원회", "실무위원회", "전문위원회")
 VERB = r"(?:둔다|둘 수 있다|설치한다|설치할 수 있다|설치ㆍ운영한다|설립한다|설립할 수 있다|설치하여야 한다|설치해야 한다)"
 _SUF = "|".join(SUFFIXES)
@@ -56,7 +59,7 @@ def creations(text: str) -> list[tuple[str, str]]:
 
 def is_generic(name: str) -> bool:
     """A name that does not identify one body: the bare noun, a sub-body kind or an advisory body, each created by many laws."""
-    return name.endswith(SUB) and len(name) <= 7 or name in GENERIC or len(name) <= 4
+    return name.endswith(SUB) and len(name) <= 7 or name in GENERIC or len(name) <= 4 or bool(RE_BARE.match(name))
 
 
 def norm(name: str) -> str:
@@ -135,6 +138,10 @@ def run(ctx: Ctx, life) -> dict:
         for c in creators.pop(nm):
             c["generic"] = 1          # created by three or more laws: the name does not identify one body
     names = sorted(creators)
+    local = defaultdict(list)
+    for r in reg:
+        if r["generic"]:
+            local[r["body"]].append(r)
     family = {}
     for l in laws.values():
         if l.get("parent_uid"):
@@ -144,7 +151,7 @@ def run(ctx: Ctx, life) -> dict:
     ctx.progress("references")
     edges = [{"body_id": r["body_id"], "body": r["body"], "creator_law": r["creator_law_uid"], "creator_uid": r["creator_uid"],
               "src_uid": r["creator_uid"], "src_article": r["article"], "src_law": r["creator_law_uid"], "edge": "creates",
-              "ambiguous": 0, "creator_newer": 0, "force": r["force"]} for r in reg]
+              "ambiguous": 0, "creator_newer": 0, "force": r["force"], "generic": r["generic"]} for r in reg]
     seen = set()
     n = 0
     for u in common.jsonl(ctx.graph / "units.jsonl"):
@@ -166,11 +173,18 @@ def run(ctx: Ctx, life) -> dict:
             tok = t[i:m.end()]
             cs = creators.get(tok)
             if not cs:
-                continue
-            own = [c for c in cs if c["creator_law_uid"] == lw["uid"]]
-            fam = [c for c in cs if c["creator_law_uid"] in family.get(lw["uid"], ())]
-            pick = cs if len(cs) == 1 else (own or fam or cs)
-            amb = int(len(pick) > 1)
+                ls = local.get(tok)          # a generic name is keyed by (name, creator law): only its own law and its 시행령/시행규칙 refer to it
+                if not ls:
+                    continue
+                pick = [c for c in ls if c["creator_law_uid"] == lw["uid"] or c["creator_law_uid"] in family.get(lw["uid"], ())]
+                if not pick:
+                    continue
+                amb = int(len(pick) > 1)
+            else:
+                own = [c for c in cs if c["creator_law_uid"] == lw["uid"]]
+                fam = [c for c in cs if c["creator_law_uid"] in family.get(lw["uid"], ())]
+                pick = cs if len(cs) == 1 else (own or fam or cs)
+                amb = int(len(pick) > 1)
             for c in pick:
                 key = (c["body_id"], u["uid"])
                 if key in seen or u["uid"] == c["creator_uid"]:
@@ -181,12 +195,12 @@ def run(ctx: Ctx, life) -> dict:
                               "creator_uid": c["creator_uid"], "src_uid": u["uid"], "src_article": article_of(u["uid"]),
                               "src_law": lw["uid"], "edge": "refers", "ambiguous": amb,
                               "creator_newer": creator_newer(cl, lw),
-                              "force": lw["force"]})
+                              "force": lw["force"], "generic": c["generic"]})
     edges.sort(key=lambda e: (e["body_id"], e["edge"], e["src_uid"]))
     common.write_tsv(life.out("bodies.tsv"), ["body_id", "body", "creator_law_uid", "creator_law", "kind", "creator_uid", "article",
                                                "how", "sub_body", "generic", "ministry", "force", "creator_promulgated", "sentence"], reg)
     ecols = ["body_id", "body", "creator_law", "creator_uid", "src_uid", "src_article", "src_law", "edge", "ambiguous",
-             "creator_newer", "force"]
+             "creator_newer", "force", "generic"]
     common.write_tsv(life.out("body_edges.tsv"), ecols, edges)
 
     ctx.progress("duplicates")
