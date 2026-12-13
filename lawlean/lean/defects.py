@@ -604,6 +604,8 @@ def check_facts(F: dict) -> list[dict]:
 
 # X3 splits by cause (SP1). The kind sets the severity; it is not an evidence tier.
 X3_KINDS = {"obsolete": 1, "active": 3}
+# decision kinds that strike a provision (wholly or in part); 한정합헌 keeps it
+STRUCK = ("unconstitutional", "nonconforming", "limited_unconstitutional")
 
 
 def severity(f: dict) -> int:
@@ -625,6 +627,18 @@ def x3_kind(decision: dict, deleted: dict, dst: str) -> tuple[str, str]:
     if deleted.get(dst) or deleted.get(article(dst)):
         return "obsolete", "cited unit is marked deleted"
     return "active", "struck provision still in the text"
+
+
+def cc_annotation_kinds(path: Path, deleted: dict | None = None) -> dict[str, list[dict]]:
+    """The annotations of a cc_decisions.jsonl split by cause (SP1b): {"obsolete": [...], "active": [...]}. Each record
+    gets `kind` and `why`. The target is the article, or the 부칙 article (L{id}.B{공포번호}.A{조}) the note sits in."""
+    out: dict[str, list[dict]] = {"obsolete": [], "active": []}
+    for ln in path.open(encoding="utf-8"):
+        c = json.loads(ln)
+        if c.get("kind") in STRUCK and c.get("target"):
+            kind, why = x3_kind(c, deleted or {}, c["target"])
+            out[kind].append({**c, "kind_x3": kind, "why": why})
+    return out
 
 
 def corpus_checks(graph: Graph | None, syms: dict, today: str, laws_filter: set | None = None) -> list[dict]:
@@ -654,7 +668,7 @@ def corpus_checks(graph: Graph | None, syms: dict, today: str, laws_filter: set 
             void = {}
             for ln in cp.open(encoding="utf-8"):
                 c = json.loads(ln)
-                if c.get("kind") in ("unconstitutional", "nonconforming") and c.get("target"):
+                if c.get("kind") in STRUCK and c.get("target"):
                     void[c["target"]] = c
             for law, es in graph.edges_by_law.items():
                 if laws_filter and law not in laws_filter:

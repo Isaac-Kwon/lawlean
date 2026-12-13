@@ -30,6 +30,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from lawlean.corpus import buchik  # noqa: E402
 from lawlean.graph import legal  # noqa: E402
 from lawlean.platform import log  # noqa: E402
 
@@ -85,22 +86,14 @@ def main() -> None:
                 claims.add(uid)
     dee_f.close(); per_f.close()
     if args.repo:  # 원문의 [… 헌법재판소에서 위헌 결정된 …] 주석 → 조 단위
-        head = re.compile(r"^#{2,6}\s*제(\d+)조(?:의(\d+))?")
         for uid, l in log.track(list(laws.items()), desc="위헌 표시"):
             f = args.repo / l["file"]
             if not f.exists():
                 continue
-            cur = uid
-            for ln in f.read_text(encoding="utf-8").splitlines():
-                m = head.match(ln)
-                if m:
-                    cur = f"{uid}.A{m.group(1)}" + (f"_{m.group(2)}" if m.group(2) else "")
-                elif ln.startswith("## 부칙"):
-                    cur = f"{uid}.부칙"
-                if "헌법" in ln and "[" in ln:
-                    for c in legal.cc_annotations(ln):
-                        cc_f.write(json.dumps({"target": cur, "source": "law_text_annotation", **c}, ensure_ascii=False) + "\n")
-                        stats["cc_annotation"] += 1
+            # target: the article, or for a 부칙 the 부칙 article (L{id}.B{공포번호}.A{조}, lawlean/corpus/buchik.py)
+            for target, c in buchik.scan_annotations(f.read_text(encoding="utf-8").splitlines(), uid, legal.cc_annotations):
+                cc_f.write(json.dumps({"target": target, "source": "law_text_annotation", **c}, ensure_ascii=False) + "\n")
+                stats["cc_annotation"] += 1
     ext = out / "ccourt.jsonl"  # 01c_ccourt.py 로 받은 헌재 결정례 (있으면)
     if ext.exists():
         for line in ext.open(encoding="utf-8"):

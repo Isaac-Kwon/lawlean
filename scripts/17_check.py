@@ -158,6 +158,11 @@ def write_report(a, st: dict, findings: list[dict], lean: dict | None = None) ->
         if kinds:
             L += ["", f"{code} by cause / 원인별: " + ", ".join(
                 f"{k} {n:,} (severity {defects.X3_KINDS.get(k, '-')})" for k, n in sorted(kinds.items()))]
+    cc = (st["graph"].aux or st["graph"].out) / "legal" / "cc_decisions.jsonl" if st.get("graph") else None
+    if cc and cc.exists():
+        ann = defects.cc_annotation_kinds(cc, st["graph"].deleted)
+        L += ["", "X3 annotations in the law text by cause / 법령 본문 위헌 표시, 원인별: "
+              + ", ".join(f"{k} {len(v):,} (severity {defects.X3_KINDS[k]})" for k, v in ann.items())]
     L += ["", "Severity: 3 = the legal effect breaks, 2 = needs review, 1 = informational. "
           "Lean ✓ = same definition in lean/Lawlean/Check.lean, cross-checked per law group.",
           "심각도: 3 = 법적 효과가 깨짐, 2 = 검토 필요, 1 = 참고.", ""]
