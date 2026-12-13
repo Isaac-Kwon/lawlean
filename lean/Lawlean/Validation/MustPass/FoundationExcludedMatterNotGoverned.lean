@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Foundation.Scope
 
 /-! 행정절차법 제3조제2항제6호: no norm of the Act, once restricted to its scope, applies to a criminal matter. -/

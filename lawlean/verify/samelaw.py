@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """References inside one law, which law.go.kr does not link: an independent deterministic check of every edge and
 a second pass for reference-like text with no edge. Flags and candidates are review candidates, not errors."""
 from __future__ import annotations

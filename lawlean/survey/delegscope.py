@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """PA7: scope classes of delegation clauses, on the records of lawlean.extract.delegation (extract_rules run).
 
 Classes (rules in data/delegation_scope_rules.tsv, first match wins, each with a reason; `context` is a regex over

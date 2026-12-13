@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# (Lake has no licence field; the licence is the repository LICENSE.)
 name = "lawlean"
 defaultTargets = ["Lawlean"]
 

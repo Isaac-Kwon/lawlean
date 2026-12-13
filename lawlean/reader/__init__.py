@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Reader uses of the statute graph (lane RE): what depends on an article, and what to read with it.
 
 Every derived statement points to its source article (a uid of the pinned corpus). Nothing here is legal advice.

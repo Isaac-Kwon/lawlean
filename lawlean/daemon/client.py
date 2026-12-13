@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Client of the daemon for the CLI and TUI: find it through out/daemon.json, start it detached when asked."""
 from __future__ import annotations
 

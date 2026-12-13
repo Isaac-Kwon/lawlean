@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Rule-based extraction of references, delegations, 준용 and defined terms from Korean statute text (regular expressions only, reproducible). The LLM later reviews only what is flagged ambiguous.
 
 [한국어]

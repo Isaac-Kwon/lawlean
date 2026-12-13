@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Fixture: 소음ㆍ진동관리법 제4조 with a hand-written answer that adds an addressee (교육감) the statute never
 mentions. Statute text is public; the answer is invented for this test."""
 from pathlib import Path

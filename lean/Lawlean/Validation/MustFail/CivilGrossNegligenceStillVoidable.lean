@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.CivilAct.Validity
 
 /-! False claim: a mistake caused by the declarant's gross negligence still makes the act voidable

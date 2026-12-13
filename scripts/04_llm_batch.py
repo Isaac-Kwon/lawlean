@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Stage 4: LLM analysis per article (bulk, resumable). Ollama or an OpenAI-compatible server (vLLM/SGLang).
 
 Tasks (--task)

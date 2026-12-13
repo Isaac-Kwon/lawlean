@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The batch dashboards on dashkit (LLM runs, verify runs) and the collect-all stage."""
 import re
 

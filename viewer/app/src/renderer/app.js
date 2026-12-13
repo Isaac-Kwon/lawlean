@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Lawlean viewer UI. No framework, no build step. All data comes through call(name, args)
 // (Electron: IPC, web server mode: fetch /api/name).
 'use strict';

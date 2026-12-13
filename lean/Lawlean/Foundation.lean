@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Foundation.Basic
 import Lawlean.Foundation.Effect
 import Lawlean.Foundation.Period

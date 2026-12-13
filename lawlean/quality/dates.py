@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Date table of the pinned corpus snapshot and a date-based "as of D" view (PLAN §0.8, Q1.1).
 
 Files are read from git objects at the pinned commit (not from the working tree), so a moved checkout cannot

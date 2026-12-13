@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """02_build_graph --overlay: a law of the overlay replaces the pinned law of the same 법령ID (G7.2)."""
 import json
 import subprocess

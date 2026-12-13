@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The command schema: complete, documented, deterministic, and every option can be chosen."""
 import json
 import re
@@ -73,10 +74,24 @@ def test_unique_ids_and_known_targets():
         assert c.group in schema.GROUPS
 
 
+def absent_ml(spec) -> bool:
+    """True for the one error that is allowed: the optional lawlean_ml package is not importable here."""
+    err = spec.get("error", "") if isinstance(spec, dict) else ""
+    return "lawlean_ml" in err and ("ModuleNotFoundError" in err or "ImportError" in err or "No module" in err)
+
+
 def test_tool_specs_snapshot_is_current():
     """The snapshot of the scripts' own argparse definitions must equal a fresh read (regenerate with
     ``python -m lawlean.platform.tools --regen``)."""
-    assert tools.regenerate() == tools.load_specs()
+    fresh, saved = tools.regenerate(), tools.load_specs()
+    # The ml package (absent on CI) reads as an error entry and is skipped; every other error fails.
+    # Never depend on a sibling checkout.
+    ok = {k for k, v in fresh.items() if not absent_ml(v)}
+    # any other error is a failure, so it must differ from the snapshot, which holds no errors
+    assert not [k for k, v in fresh.items() if isinstance(v, dict) and "error" in v and k not in ok]
+    assert ok, "no target could be introspected"
+    assert {k: fresh[k] for k in ok} == {k: saved[k] for k in ok}
+    assert set(fresh) == set(saved)
 
 
 @pytest.mark.parametrize("cmd", schema.commands(), ids=lambda c: c.id)
@@ -138,3 +153,66 @@ def test_python_dash_m_lawlean_cli():
     r = subprocess.run([sys.executable, "-m", "lawlean.cli", "--version"], capture_output=True, text=True,
                        cwd=config.repo_root(), env={**__import__("os").environ, "PYTHONUTF8": "1"})
     assert r.returncode == 0 and "lawlean-cli" in r.stdout
+
+
+def test_every_group_command_and_option_has_korean_text():
+    doc = schema.document()
+    hangul = schema.HANGUL
+    for g in doc["groups"]:
+        assert hangul.search(g["summary_ko"]), g["name"]
+    for c in doc["commands"]:
+        assert hangul.search(c["summary_ko"]), c["id"]
+        assert hangul.search(c["description_ko"]), c["id"]
+        assert "{S}" not in c["description_ko"], c["id"]
+        for o in c["options"]:
+            assert hangul.search(o.get("help_ko", "")), (c["id"], o["name"])
+    for text in [g["summary_ko"] for g in doc["groups"]] + [c["description_ko"] for c in doc["commands"]] + [
+            o["help_ko"] for c in doc["commands"] for o in c["options"]]:
+        assert "남습니다" not in text and "붙습니다" not in text
+
+
+def test_korean_schema_json_is_deterministic():
+    import json
+    first = json.dumps(schema.document(), ensure_ascii=False, sort_keys=True)
+    schema._built = None
+    assert json.dumps(schema.document(), ensure_ascii=False, sort_keys=True) == first
+
+
+def test_korean_fields_hold_no_run_of_english_words():
+    import re
+    run = schema.ENGLISH_RUN      # four English words, however they are separated (spaces, commas, underscores, slashes)
+    strip = re.compile(r"`[^`]*`|--[\w-]+|\S+\.\w+|\S*/\S*|<[^>]*>")
+    doc = schema.document()
+    texts = [g["summary_ko"] for g in doc["groups"]]
+    for c in doc["commands"]:
+        texts += [c["summary_ko"], c["description_ko"]] + [o["help_ko"] for o in c["options"]]
+    bad = [t for t in texts if run.search(strip.sub("", t))]
+    assert not bad, bad[:5]
+    # identifiers are written as code, in English and Korean
+    plain = [t for t in texts + [c["summary"] for c in doc["commands"]] + [c["description"] for c in doc["commands"]]
+             + [o["help"] for c in doc["commands"] for o in c["options"]] if schema.IDENT_LIST.search(t)]
+    assert not plain, plain[:5]
+
+
+def test_mixed_english_and_korean_script_help_is_not_taken_as_korean():
+    assert schema.english("no live dashboard, plain progress lines (실시간 화면 끄기)") == ("", "")
+    assert schema.english("거대 SCC 에서 허브를 하나씩 빼 볼 횟수") == ("", "거대 SCC 에서 허브를 하나씩 빼 볼 횟수")
+    assert schema.english("Plain English") == ("Plain English", "")
+    # a path with underscores and an apostrophe must not hide the English words
+    assert schema.english("don't write out/bench/bench_<stamp>.log (로그 파일 끄기)") == ("", "")
+
+
+def test_run_arguments_of_the_reader_and_survey_commands_have_run_pickers():
+    for cid, names in {"analysis.reader-bundle": ("analyses", "extract_rules", "ccourt"),
+                       "analysis.reader-impact": ("analyses",), "analysis.reader-obligations": ("analyses", "extract_rules"),
+                       "analysis.survey-network": ("analyses",), "analysis.survey-delegation-scope": ("rules",)}.items():
+        g, n = cid.split(".")
+        cmd = schema.find(g, n)
+        for name in names:
+            assert cmd.option(name).provider == "runs", (cid, name)
+
+
+def test_enumerate_and_build_take_workers():
+    for g, n in (("collection", "enumerate"), ("graph", "build")):
+        o = schema.find(g, n).option("workers")
+        assert o.type == "integer" and o.help and o.help_ko

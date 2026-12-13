@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Request concurrency policy.
 
   - Anthropic Message Batch upload: one upload worker (request building and result validation still use N).

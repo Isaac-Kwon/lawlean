@@ -10,6 +10,7 @@ Checks of answers and references.
 | [`grounding`](#quality-grounding) | Check that every predicate of a sym answer is grounded in the source text |
 | [`linkcheck`](#quality-linkcheck) | Check relative links and heading anchors in Markdown files |
 | [`rule-checks`](#quality-rule-checks) | Rule checks without IR (citation wording, sanction to deleted article, R3 deeming) |
+| [`spdx`](#quality-spdx) | Check or add the SPDX licence header of every tracked source file |
 | [`verify-refs`](#quality-verify-refs) | Check the graph's article references (review candidates) |
 
 ### `quality check` { #quality-check }
@@ -18,7 +19,7 @@ Defect checks in Python and Lean
 
 Kind: stage (writes a run with a manifest); Resource class: `lean`
 
-Defect checks in Python and Lean. Writes: check_report.
+Defect checks in Python and Lean. Writes: `check_report`.
 
 **Examples**
 
@@ -29,7 +30,7 @@ lawlean-cli quality check --job
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--cmd` | `string` | `check` |  | one of `check`, `lean`, `all` | check: Python checks; lean: compile the Lean files; all: both. |
+| `--cmd` | `string` | `check` |  | one of `check`, `lean`, `all` | `check`: Python checks; `lean`: compile the Lean files; `all`: both. |
 | `--laws` | `string` |  |  | from `laws` | Comma-separated law uids to work on. |
 | `--today` | `string` |  |  | free date | Date taken as today, as YYYY-MM-DD (default: the corpus pin date). |
 | `--examples` | `integer` |  |  | free number | Number of example rows kept per finding. |
@@ -64,7 +65,7 @@ Source-to-IR coverage gate (omission checks and anchors)
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Source-to-IR coverage gate (omission checks and anchors). Reads the outputs of earlier runs: laws, parsed_docs, sym_answers (the current run of the producing stage unless --input-run names another). Writes: coverage_report.
+Source-to-IR coverage gate (omission checks and anchors). Reads the outputs of earlier runs: `laws`, `parsed_docs`, `sym_answers` (the current run of the producing stage unless --input-run names another). Writes: `coverage_report`.
 
 **Examples**
 
@@ -124,7 +125,7 @@ Rule checks without IR (citation wording, sanction to deleted article, R3 deemin
 
 Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
-Rule checks without IR (citation wording, sanction to deleted article, R3 deeming). Reads the outputs of earlier runs: edges, laws, parsed_docs, units (the current run of the producing stage unless --input-run names another). Writes: rule_checks.
+Rule checks without IR (citation wording, sanction to deleted article, R3 deeming). Reads the outputs of earlier runs: `edges`, `laws`, `parsed_docs`, `units` (the current run of the producing stage unless --input-run names another). Writes: `rule_checks`.
 
 **Examples**
 
@@ -140,6 +141,25 @@ lawlean-cli quality rule-checks --job
 | `--input-run` (repeatable) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` | `boolean` |  |  | switch | Queue the stage on the daemon instead of running it here. |
+
+### `quality spdx` { #quality-spdx }
+
+Check or add the SPDX licence header of every tracked source file
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+**Examples**
+
+```bash
+lawlean-cli quality spdx
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--check` | `boolean` | `false` |  | switch | report files without the header; exit 1 if any |
+| `--write` | `boolean` | `false` |  | switch | add the header to files that lack it |
+| `--list-excluded` | `boolean` | `false` |  | switch | also print skipped files with the reason |
+| `--job` | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 
 ### `quality verify-refs` { #quality-verify-refs }
 

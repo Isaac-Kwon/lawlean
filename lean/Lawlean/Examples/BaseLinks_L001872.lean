@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Base
 
 /-! Links of 근로기준법 (L001872) to the base vocabulary. GENERATED scaffold by

@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.CivilAct.Period
 import Lawlean.CivilAct.Validity
 import Lawlean.CivilAct.Vocabulary

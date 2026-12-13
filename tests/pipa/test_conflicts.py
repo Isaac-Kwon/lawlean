@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Tests of the conflict candidates closed in Lean (task L6.1): lean/Lawlean/PIPA/{Conflicts,CreditInfo}.lean.
 
 1. Every `Source` literal of the 신용정보법 units in CreditInfo.lean matches the pinned corpus.

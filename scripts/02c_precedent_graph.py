@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Stage 2c: precedent → statute (with the version in force) and precedent → precedent graph.
 
 Input: docs_precedent.jsonl, parsed/J*.json (01b), laws.jsonl (01), and a bare clone of legalize-kr

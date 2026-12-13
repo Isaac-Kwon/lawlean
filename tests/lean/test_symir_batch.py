@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Shapes found when compiling a whole batch run: each must give Lean that compiles."""
 import re
 import shutil

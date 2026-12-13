@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Stage 02 with law.go.kr's own links (a fake response cache), amending acts, the notice form of delegation and
 rule-made records joined to edges; end to end through 01_enumerate and 02_build_graph on a tiny corpus."""
 import json

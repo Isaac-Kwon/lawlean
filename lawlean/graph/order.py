@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Small graph utilities: strongly connected components (iterative Tarjan) and dependency order. No external dependencies.
 
 [한국어]

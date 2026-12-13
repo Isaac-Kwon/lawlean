@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The norm-kind rules of prompts/task_sym.md (SP11): the prompt still renders, every example is a real quote of the
 pinned corpus, and a run's runlog records the prompt hash."""
 import hashlib

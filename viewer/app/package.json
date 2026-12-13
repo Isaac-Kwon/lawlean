@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Lawlean viewer for cross-references between Korean laws and their Lean formalization (desktop + web server mode)",
   "private": true,
+  "license": "Apache-2.0",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",

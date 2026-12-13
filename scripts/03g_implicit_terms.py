@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Implicit cross-law term links: terms a provision uses without defining or citing them, but that another
 law defines or regulates (e.g. 친족 → 민법 제767조·제777조). These are candidates with a confidence, never
 explicit references: the ir task confirms or rejects them (defs.borrowed_from, or issues "암묵정의 거부: …").

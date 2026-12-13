@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Q1.3: legal verb lexicon candidates → vocab/legal_verbs.tsv (top 200 clause-final predicates).
 
   python scripts/q1_verbs.py --out <rule-run out dir> [--top 200] [--workers N]

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Token / cost / usage statistics of a 13_sym_run batch run, from the raw batch results
 (out/sym_run/<name>/batches/*.jsonl; fetch missing ones with 17_batch_fetch.py first).
 

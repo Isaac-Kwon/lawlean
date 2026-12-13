@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Lean files of a symbol group (export.md: laws/<sym_group>/lean/), made by lawlean.leangen.emit, with the values
 read from numbers in symbol names (quantities.json, sym/SPEC.md §5)."""
 from __future__ import annotations

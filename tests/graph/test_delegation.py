@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Delegation targets and article order, end to end through 01_enumerate and 02_build_graph on a tiny corpus."""
 import json
 import os

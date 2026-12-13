@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Legal
 
 /-! 준용: the borrowed norm's condition carries the borrowing provision's scope. -/

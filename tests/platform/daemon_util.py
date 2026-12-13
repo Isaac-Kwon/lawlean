@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Helpers: a synthetic corpus and a real daemon process for a temporary workspace."""
 import sys
 import time

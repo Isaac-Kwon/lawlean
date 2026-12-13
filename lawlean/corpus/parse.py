@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Parse a legalize-kr statute Markdown file into a structured dict (frontmatter, divisions, articles, paragraphs, items, sub-items, 부칙).
 
 [한국어]

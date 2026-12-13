@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Grading of references that point at a deleted or non-existent unit (G7.2), shared by 03_analyses and verify_refs.
 
 Every row of broken_refs.csv is a review candidate, not an error: legal discretion and interpretation may make it

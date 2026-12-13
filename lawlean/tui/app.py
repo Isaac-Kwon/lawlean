@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """`lawlean`: terminal client of the daemon. Job monitor, runs, stage launch and presets.
 
 Quitting only detaches: jobs keep running in the daemon, and the next start attaches to them again. The job

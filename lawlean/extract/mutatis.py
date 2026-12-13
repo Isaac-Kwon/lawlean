@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """준용 records: the provisions applied by analogy and the quoted substitution pairs."""
 from __future__ import annotations
 

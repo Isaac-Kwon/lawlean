@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The job manager: submit, schedule under the resource balancer, watch workers, recover after a restart."""
 from __future__ import annotations
 

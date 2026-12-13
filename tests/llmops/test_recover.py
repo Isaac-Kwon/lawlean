@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Batch recovery against a mocked API and a tiny synthetic pipeline output. No network, no key."""
 import importlib.util
 import json

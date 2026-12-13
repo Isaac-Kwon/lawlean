@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Frequent clause-final predicates → action keys, modality, and action families (shared Lean action symbols).
 
 Each sentence is split into one clause per predicate (lawlean/nlp/decompose.py), the clause-final predicate is lemmatized and its

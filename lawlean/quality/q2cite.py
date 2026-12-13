@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Q2.2: links between articles in the 02 network (citations, defined terms) against links in sym / Lean."""
 from __future__ import annotations
 

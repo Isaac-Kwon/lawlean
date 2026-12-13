@@ -20,6 +20,8 @@ Lean back to plain Korean by templates
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+Environment: `LAWLEAN_LAWS`, `LAWLEAN_UNITS`
+
 **Examples**
 
 ```bash
@@ -39,6 +41,8 @@ Collect Lean drafts and compile them
 
 Kind: tool (a script behind one command); Resource class: `lean`
 
+Environment: `LAWLEAN_LAWS`
+
 **Examples**
 
 ```bash
@@ -57,6 +61,8 @@ lawlean-cli lean check --out <OUT> --lean-root <LEAN_ROOT> --law <LAW>
 Decision table of the Lean model of minors' acts and rescission (민법)
 
 Kind: tool (a script behind one command); Resource class: `lean`
+
+Environment: `LAWLEAN_LAWS`
 
 **Examples**
 
@@ -79,6 +85,8 @@ Two Lean versions of one symbol group from a sym document
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+Environment: `LAWLEAN_LAWS`
+
 **Examples**
 
 ```bash
@@ -97,6 +105,8 @@ lawlean-cli lean emit --sym <SYM>
 Deterministic IR to Lean mapping (no model)
 
 Kind: tool (a script behind one command); Resource class: `cpu`
+
+Environment: `LAWLEAN_LAWS`
 
 **Examples**
 
@@ -121,6 +131,8 @@ Mutate a sym document and check that Lean rejects the mutants
 
 Kind: tool (a script behind one command); Resource class: `lean`
 
+Environment: `LAWLEAN_LAWS`
+
 **Examples**
 
 ```bash
@@ -142,6 +154,8 @@ Build the PIPA formalisation from its hand-written IR
 
 Kind: tool (a script behind one command); Resource class: `cpu`
 
+Environment: `LAWLEAN_LAWS`
+
 **Examples**
 
 ```bash
@@ -162,6 +176,8 @@ lawlean-cli lean pipa-build
 Accepted sym answers to Lean per law group, compiled
 
 Kind: tool (a script behind one command); Resource class: `lean`
+
+Environment: `LAWLEAN_LAWS`
 
 **Examples**
 
@@ -188,6 +204,8 @@ lawlean-cli lean sym-lean-batch <CMD> --run <RUN>
 Run the Lean validation suite
 
 Kind: tool (a script behind one command); Resource class: `lean`
+
+Environment: `LAWLEAN_LAWS`
 
 **Examples**
 

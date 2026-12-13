@@ -1,18 +1,75 @@
 # 명령 레퍼런스
 
-`lawlean-cli schema --json`(`lawlean.cli-schema/v1`)에서 생성한 `lawlean-cli`의 모든 명령입니다. 그룹 9개, 명령 106개, 옵션 697개를 담고 있습니다. 명령줄이 어떻게 만들어지는지는 [대화형 설명기](explorer.md)에서 볼 수 있습니다.
+`lawlean-cli schema --json`(`lawlean.cli-schema/v1`)에서 생성한 `lawlean-cli`의 모든 명령입니다. 그룹 9개, 명령 107개, 옵션 703개를 담고 있습니다. 명령줄이 어떻게 만들어지는지는 [대화형 설명기](explorer.md)에서 볼 수 있습니다.
 
 | 그룹 | 명령 | 요약 |
 |---|---|---|
-| [`collection`](collection.md) | 8 | Collect and enumerate inputs: corpora, law.go.kr Open API answers, court decisions. |
-| [`graph`](graph.md) | 11 | Reference graph of laws, articles and terms; graph comparison and views. |
-| [`analysis`](analysis.md) | 39 | Rule-based analyses over the corpus and the graph. |
-| [`llm`](llm.md) | 16 | Model work: per-article analysis, symbolic IR, batches, benchmarks. |
-| [`quality`](quality.md) | 7 | Checks of answers and references. |
-| [`lean`](lean.md) | 9 | Lean generation, compilation and validation. |
-| [`export`](export.md) | 5 | Publish data: export trees, release bundles, the query catalog. |
-| [`ml`](ml.md) | 9 | Dedicated models in lawlean-ml (optional package). |
-| [`pipeline`](pipeline.md) | 2 | Whole sequences of stages run in order. |
+| [`collection`](collection.md) | 8 | 입력을 모으고 열거합니다: 말뭉치, law.go.kr 공개 API 응답, 법원 결정. |
+| [`graph`](graph.md) | 11 | 법령, 조문, 용어의 참조 그래프. 그래프 비교와 보기. |
+| [`analysis`](analysis.md) | 39 | 말뭉치와 그래프에 대한 규칙 기반 분석. |
+| [`llm`](llm.md) | 16 | 모델 작업: 조문별 분석, 심볼릭 IR, 배치, 벤치마크. |
+| [`quality`](quality.md) | 8 | 답과 참조의 점검. |
+| [`lean`](lean.md) | 9 | Lean 생성, 컴파일, 검증. |
+| [`export`](export.md) | 5 | 데이터 공개: 내보내기 트리, 릴리스 묶음, 질의 카탈로그. |
+| [`ml`](ml.md) | 9 | lawlean-ml의 전용 모델 (선택 설치 패키지). |
+| [`pipeline`](pipeline.md) | 2 | 여러 단계를 순서대로 이어 실행하는 묶음. |
+
+## 환경 변수
+
+lawlean이 읽는 모든 환경 변수입니다. 키는 비밀값이라 어디에도 값을 보여 주거나 남기지 않습니다. `lawlean-cli env`는 현재 값과 함께 이 표를 출력합니다. 범위: `user`는 사람이 직접 정하는 값, `system`은 운영체제나 터미널이 설정하는 값, `internal`은 lawlean이 하위 프로세스에 설정하는 값, `dev`는 테스트와 개발 도구만 읽는 값입니다.
+
+| 변수 | 범위 | 타입 | 기본값 | 설명 | 설정하지 않으면 | 명령 |
+|---|---|---|---|---|---|---|
+| `ANTHROPIC_API_KEY` | user | `string` | 비밀값 | Anthropic 백엔드의 API 키 (또는 `ant auth login`으로 로그인). | `ant auth login`의 로그인을 씁니다. | 17 |
+| `LAWGO_OC` | user | `string` | 비밀값 | law.go.kr 공개 API의 OC 키. | 공개 API를 호출하는 명령은 안내 문구와 함께 멈춥니다. | `collection.lawgo-api`, `collection.lawgo-collect`, `collection.lawgo-collect-all` |
+| `LAWLEAN_BACKEND` | user | `ollama | openai | openrouter | anthropic` | `ollama` | 모델 백엔드. | ollama를 씁니다. | 17 |
+| `LAWLEAN_BACKENDS` | user | `path` |  | 백엔드 풀 설정 파일 (한도가 각각 다른 여러 접속 지점). | 백엔드 하나를 씁니다. | 17 |
+| `LAWLEAN_DATA` | user | `path` |  | 말뭉치(legalize-kr, admrule-kr, ordinance-kr)가 있는 디렉터리. | <작업 공간>/data를 씁니다 (또는 lawlean.toml의 경로). | 전체 |
+| `LAWLEAN_EFFORT` | user | `string` |  | Anthropic 백엔드의 추론 강도. | 모델의 기본값을 씁니다. | 17 |
+| `LAWLEAN_GUI_BIN` | user | `path` |  | lawlean-gui가 쓸 패키지된 데스크톱 빌드 실행 파일. | 설치된 빌드나 뷰어 체크아웃을 씁니다. | 없음 (진입점) |
+| `LAWLEAN_KEEP_ALIVE` | user | `string` | `30m` | ollama가 모델을 메모리에 두는 시간. | 30m을 씁니다. | 17 |
+| `LAWLEAN_LANG_RETRY` | user | `integer` | `1` | 엉뚱한 언어로 온 답을 다시 묻는 횟수. | 1을 씁니다. | 17 |
+| `LAWLEAN_LAWS` | user | `path` |  | Lean 머리말에 쓰는 법령 이름이 든 laws.jsonl. | 체크아웃이나 작업 공간에서 가장 가까운 out/을 찾아 씁니다. | 15 |
+| `LAWLEAN_LOGPROBS` | user | `boolean` |  | 1이면 ollama에 로그 확률(라벨 신뢰도)을 요청합니다. | 요청하지 않습니다. | 17 |
+| `LAWLEAN_MAX_TOKENS` | user | `integer` |  | 모델 답변 하나의 최대 토큰 수. | 컨텍스트에 남은 만큼(ollama) 또는 16000(anthropic)을 씁니다. | 17 |
+| `LAWLEAN_ML_PATH` | user | `path` |  | lawlean-ml 체크아웃(선택 설치 ml 패키지) 디렉터리. | 체크아웃 옆에 lawlean-ml 폴더가 있으면 그것을 씁니다. | 9 |
+| `LAWLEAN_MODEL` | user | `string` |  | 모델 이름. | ollama는 qwen4:latest, anthropic은 claude-haiku-5-5를 씁니다. | 17 |
+| `LAWLEAN_NUM_CTX` | user | `integer` | `16384` | 컨텍스트 창 크기(토큰, ollama). | 16384를 씁니다. | 17 |
+| `LAWLEAN_NUM_CTX_FIXED` | user | `integer` | `32768` | 심볼릭 IR 실행 내내 고정해 두는 컨텍스트 창 (모델을 다시 올리지 않게 함). | 32768을 씁니다. | `llm.sym-run` |
+| `LAWLEAN_NUM_CTX_MAX` | user | `integer` | `65536` | 조문별 단계에서 문서 하나에 쓰는 컨텍스트의 상한. | 65536을 씁니다. | `llm.batch`, `pipeline.llm` |
+| `LAWLEAN_NUM_CTX_MIN` | user | `integer` | `16384` | 가장 작은 컨텍스트 구간. 더 크게 필요하면 두 배씩 키웁니다 (ollama). | 16384를 씁니다. | 17 |
+| `LAWLEAN_OPENROUTER_PROVIDER` | user | `json` |  | OpenRouter의 제공자 라우팅 (JSON 객체). | OpenRouter가 정합니다. | 17 |
+| `LAWLEAN_OUT` | user | `path` |  | 실행 산출물을 두는 디렉터리. | <작업 공간>/out을 씁니다 (또는 lawlean.toml의 경로). | 전체 |
+| `LAWLEAN_OUT_RESERVE` | user | `integer` |  | 답변을 위해 비워 두는 토큰 수. | 사고(thinking)를 켜면 8192, 끄면 3072를 씁니다. | 17 |
+| `LAWLEAN_PIN_SLOTS` | user | `tuple | count | 0` | `tuple` | ir 답변의 슬롯을 스키마로 고정하는 방식. | tuple을 씁니다. | `llm.batch`, `pipeline.llm` |
+| `LAWLEAN_POOL_USAGE` | user | `path` |  | 백엔드 풀이 일일 사용량을 기록하는 파일. | ~/.cache/lawlean/pool_usage.json을 씁니다. | 17 |
+| `LAWLEAN_REPO` | user | `path` |  | 작업을 실행할 lawlean 체크아웃의 루트. | 설치된 패키지가 있는 디렉터리를 씁니다. | 전체 |
+| `LAWLEAN_SECRETS_FILE` | user | `path` | `~/.lawlean/secrets.json` | API 키를 담은 JSON 파일 경로 (키와 같은 이름의 환경 변수가 있으면 그쪽이 우선합니다). | ~/.lawlean/secrets.json을 씁니다. | 17 |
+| `LAWLEAN_SEED` | user | `integer` | `42` | 모델 표집의 시드. | 42를 씁니다. | 17 |
+| `LAWLEAN_TIMEOUT` | user | `number` | `600` | 모델 요청 하나를 포기하기까지의 시간(초). | 600을 씁니다. | 17 |
+| `LAWLEAN_TUI` | user | `boolean` | `1` | 0이면 전체 화면 대시보드 대신 일반 줄로 출력합니다. | 터미널에서는 대시보드를 보여 줍니다. | 전체 |
+| `LAWLEAN_UNITS` | user | `path` |  | Lean 역번역에 쓰는 units.jsonl. | 명령이 안내 문구와 함께 멈춥니다. | `lean.backtranslate` |
+| `LAWLEAN_USER_CONFIG` | user | `path` |  | 사용자 설정 파일 경로. | 사용자 설정 디렉터리의 lawlean/lawlean.toml을 씁니다. | 전체 |
+| `LAWLEAN_VERBOSE` | user | `integer` | `1` | 로그 줄의 자세한 정도 (0 조용히, 1 보통, 2 이상 더 자세히). | 1을 씁니다. | 전체 |
+| `LAWLEAN_VIEWER` | user | `path` |  | lawlean-gui가 시작할 뷰어 체크아웃. | 체크아웃 옆의 뷰어를 씁니다. | 없음 (진입점) |
+| `LAWLEAN_WORKSPACE` | user | `path` |  | 작업 공간 디렉터리 (data/, out/과 저장소들이 있는 폴더). | 현재 위치에서 위로 올라가며 처음 만나는, data/legalize-kr이 있는 디렉터리를 씁니다. | 전체 |
+| `NO_COLOR` | user | `boolean` |  | 비어 있지 않은 값이면 색을 끕니다. | 색을 씁니다. | 전체 |
+| `OLLAMA_HOST` | user | `string` |  | ollama 또는 OpenAI 호환 서버의 주소. | 이 컴퓨터의 서버를 씁니다 (ollama는 11434번, openai는 8000번 포트). | 17 |
+| `OPENAI_API_KEY` | user | `string` | 비밀값 | OpenAI 호환 서버가 키를 요구할 때 쓰는 API 키. | 키를 보내지 않습니다. | 17 |
+| `OPENROUTER_API_KEY` | user | `string` | 비밀값 | OpenRouter의 API 키. | openrouter 백엔드가 시작되지 않습니다. | 17 |
+| `OPENROUTER_HOST` | user | `string` | `https://openrouter.ai/api` | OpenRouter API의 주소. | https://openrouter.ai/api를 씁니다. | 17 |
+| `APPDATA` | system | `path` |  | Windows에서 사용자 설정 디렉터리의 기준 위치. | 대신 홈 디렉터리에서 설정을 찾습니다. | 전체 |
+| `ConEmuANSI` | system | `string` |  | ConEmu가 ANSI를 이해하면 ON입니다. 유니코드 글리프를 고릅니다. | 콘솔 코드 페이지로 정합니다. | 전체 |
+| `LAWLEAN_LAWGO_BASE` | dev | `string` |  | 모의 law.go.kr 서버 주소. 이 컴퓨터의 주소만 받습니다. | 실제 law.go.kr 주소를 씁니다. | 없음 (진입점) |
+| `LAWLEAN_PROGRESS` | internal | `path` |  | 작업이 진행 상황 파일을 쓰는 디렉터리. 실행기가 작업마다 설정합니다. | 진행 상황 파일을 쓰지 않습니다. | 전체 |
+| `LAWLEAN_PROGRESS_PHASE` | internal | `string` |  | 작업의 하위 프로세스에 넘기는 단계 이름. lawlean이 설정합니다. | 단계 이름을 쓰지 않습니다. | 전체 |
+| `LAWLEAN_PYTHON` | dev | `path` |  | 점검 스크립트와 문서 빌드가 쓸 파이썬 해석기. | 체크아웃의 .venv를 씁니다. | 없음 (진입점) |
+| `LOCALAPPDATA` | system | `path` |  | Windows가 사용자별 프로그램을 두는 곳. lawlean-gui가 설치된 빌드를 여기서 찾습니다. | 설치된 빌드를 찾지 않습니다. | 없음 (진입점) |
+| `PYTHONPATH` | internal | `path` |  | 파이썬 모듈 검색 경로. lawlean은 체크아웃(ml 명령에서는 lawlean-ml도)을 앞에 둡니다. | lawlean이 더하는 경로만 씁니다. | 9 |
+| `TERM` | system | `string` |  | 터미널 종류. dumb이면 대시보드를 끕니다. | 대시보드를 허용합니다. | 전체 |
+| `TERM_PROGRAM` | system | `string` |  | 여러 터미널이 설정합니다. 유니코드 글리프를 고릅니다. | 콘솔 코드 페이지로 정합니다. | 전체 |
+| `WT_SESSION` | system | `string` |  | Windows Terminal이 설정합니다. 유니코드 글리프를 고릅니다. | 콘솔 코드 페이지로 정합니다. | 전체 |
+| `XDG_CONFIG_HOME` | system | `path` |  | 사용자 설정 디렉터리의 기준 위치 (Windows 제외). | ~/.config를 씁니다. | 전체 |
 
 ## 선택지 제공자
 

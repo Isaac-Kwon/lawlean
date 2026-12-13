@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Stage 2a: build a corpus-wide table of short law names.
 
 Administrative rules, ordinances and precedents often use short names ("보조금법", "국가계약법 시행령")

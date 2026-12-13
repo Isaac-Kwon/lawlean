@@ -17,6 +17,15 @@ What it reports are review candidates, not verdicts: legal discretion and interp
 
 Python 3, git, and Lean 4 (only for the Lean steps). See [QUICKSTART.md](QUICKSTART.md#install).
 
+## License
+
+- Code: Apache License 2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)); every source file carries an `SPDX-License-Identifier` line, checked by `scripts/dev/spdx.py --check`.
+- Corpus-derived data published in lawlean-data, and the separate lawlean-lean repository, are under CC BY-NC-SA 4.0.
+- Korean statute texts are public works and are not covered by the project license.
+- Third-party components keep their own licenses ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
+
+코드는 Apache License 2.0 입니다. lawlean-data 의 법령 파생 데이터와 별도 저장소 lawlean-lean 은 CC BY-NC-SA 4.0 입니다. 법령 원문은 공공저작물이라 프로젝트 라이선스의 적용 대상이 아닙니다.
+
 ## Documentation
 
 | Document | Content |

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Inventory of every script and entry point, its behaviours, and the command that covers each (P5.1).
 
 ``rows()`` builds the table from the stage registry, the tool list and the declarations below, so it cannot fall

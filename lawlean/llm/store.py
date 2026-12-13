@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Read the out/ directory (stage 01–02 outputs) and build LLM input packets per article or precedent.
 
 [한국어]

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """PA2: drafting complexity per article, aggregated per law, ministry and promulgation year.
 
 Per unit (article, paragraph, item, subitem) of units.jsonl, then folded into its article:

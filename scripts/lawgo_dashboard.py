@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The dashboard of collect_lawgo_all.py, drawn with lawlean/platform/dashkit.py.
 
 render(snap, cols, rows, ui) turns a snapshot (a plain dict, made by collect_lawgo_all.snapshot) into exactly `rows`

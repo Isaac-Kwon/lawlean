@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """13_sym_run --per-law batch rounds with a mocked Message Batches client (no network, no key)."""
 import importlib.util
 import json

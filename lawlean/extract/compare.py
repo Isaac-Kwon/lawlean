@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Rule sanction records against the model's sanction records of the same article: differences are review
 candidates (either side may be right)."""
 from __future__ import annotations

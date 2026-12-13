@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Why do per-slot axis scores look low? Compare one bench raw file with the gold, slot by slot.
 
   python3 scripts/bench_diag.py out/bench/raw_<stamp>/w8_thinkoff.jsonl            # summary + 15 examples

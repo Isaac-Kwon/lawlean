@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Parsing-only analyses (wave 11): rules over the parsed corpus and the reference graph. No model, no Lean.
 
   python scripts/survey.py network          --graph <graph run> [--analyses <run>] [--seed N]        (PA1)

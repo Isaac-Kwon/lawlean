@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Q2.1–Q2.5 over a recovered sym run. Each task writes its own run under <workspace>/out/runs/.
 
   python scripts/q2_analyze.py --run <out>/runs/<batch-recover id>/sym_run/haiku_laws --out <stage 01–02 out>

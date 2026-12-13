@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The command schema of lawlean-cli: one description that the CLI, the TUI, the GUI and the docs all read.
 
 Every behaviour of every script is a command ``lawlean-cli <group> <command>``. A ``Command`` lists its ``Option``s;
@@ -20,7 +21,7 @@ live values, no machine names, no local paths, deterministic. Option dicts:
     name        dest of the option (what a job takes in params)        flags / aliases   command-line spellings
     type        string | integer | number | boolean | path            multiple          the option may repeat
     required    bool                                                    default           value when not given, or null
-    help        English, for users                                      help_ko           Korean, optional
+    help        English, for users                                      help_ko           Korean (commands and groups: summary_ko, description_ko)
     provider    provider name | "enum" | "boolean" | null               provider_args    arguments of the provider
     provider_where   where the values come from                         free_text        true when nothing can be listed
     free_text_kind   number | text | date | path | file | none          choices          fixed values of an enum
@@ -33,11 +34,20 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from lawlean.cli import helptext, providers
+from lawlean.cli import envvars, helptext, providers
 from lawlean.platform import partial, stages, tools
 
 SCHEMA = "lawlean.cli-schema/v1"
 HANGUL = re.compile("[ㄱ-ㆎ가-힣]")
+ENGLISH_RUN = re.compile(r"(?:(?<![A-Za-z])[A-Za-z]{2,}(?![A-Za-z])[^A-Za-z]*){4}")     # four or more English words in one text
+# a list of three or more bare identifiers, "classify, ir, refcheck": written as code, `classify`, `ir`, `refcheck`
+TOKEN = r"[A-Za-z_][A-Za-z0-9_]*/?"
+IDENT_LIST = re.compile(rf"(?<![`\w:./<>-])({TOKEN}(?:, {TOKEN}){{2,}})(?![`\w:./<>-])")
+
+
+def code(text: str) -> str:
+    """Put every identifier of a bare list in backticks, so that the explainer styles it as code."""
+    return IDENT_LIST.sub(lambda m: ", ".join(f"`{t}`" for t in m.group(1).split(", ")), text) if text else text
 
 GROUPS = {
     "collection": "Collect and enumerate inputs: corpora, law.go.kr Open API answers, court decisions.",
@@ -91,6 +101,9 @@ BY_NAME = {
     "to_repo": ("workspace_repos", {}), "lean_to": ("workspace_repos", {}),
     "predictions": ("runs", {"artifact": "sym_answers"}),
     "analyses_run": ("runs", {"stage": "03_analyses"}), "checks_run": ("runs", {"stage": "17_check"}),
+    "analyses": ("runs", {"stage": "03_analyses"}), "ccourt": ("runs", {"stage": "01c_ccourt"}),
+    "extract_rules": ("runs", {"stage": "extract_rules,tool_analysis_extract_rules"}),
+    "rules": ("runs", {"stage": "extract_rules,tool_analysis_extract_rules"}),
     "rules_run": ("runs", {"stage": "q7_rule_checks"}), "verify_run": ("runs", {"stage": "tool_quality_verify_refs"}),
 }
 # options of a given command that the name alone does not decide: (command id, option) -> (provider, args)
@@ -142,6 +155,8 @@ class Command:
     target: str                     # stage / tool id, or the pipeline name
     summary: str
     description: str = ""
+    summary_ko: str = ""
+    description_ko: str = ""
     examples: list[str] = field(default_factory=list)
     options: list[Option] = field(default_factory=list)
     resource_class: str = "cpu"
@@ -159,7 +174,8 @@ class Command:
 
     def doc(self) -> dict:
         return {"id": self.id, "group": self.group, "name": self.name, "kind": self.kind, "target": self.target,
-                "summary": self.summary, "description": self.description, "examples": self.examples,
+                "summary": self.summary, "summary_ko": self.summary_ko,
+                "description": self.description, "description_ko": self.description_ko, "examples": self.examples,
                 "resource_class": self.resource_class, "secrets": self.secrets,
                 "options": [o.doc() for o in self.options]}
 
@@ -171,6 +187,8 @@ def flag_of(name: str) -> str:
 def english(text: str) -> tuple[str, str]:
     """(English, Korean) of a help text found in a script: Korean text is kept apart."""
     if text and HANGUL.search(text):
+        if ENGLISH_RUN.search(text):
+            return "", ""           # English with a Korean gloss: neither; helptext supplies both
         return "", text
     return text, ""
 
@@ -228,13 +246,18 @@ def stage_command(s: stages.Stage, group: str, name: str) -> Command:
     ins = sorted({i.artifact for i in s.inputs if i.required})
     outs = sorted({o.artifact for o in s.outputs if not o.optional})
     desc = s.title + "."
+    desc_ko = "{S}."
     if ins:
-        desc += " Reads the outputs of earlier runs: " + ", ".join(ins) + " (the current run of the producing stage unless --input-run names another)."
+        desc_ko += " " + helptext.READS_KO.format(names=", ".join(f"`{x}`" for x in ins))
+        desc += " Reads the outputs of earlier runs: " + ", ".join(f"`{x}`" for x in ins) + " (the current run of the producing stage unless --input-run names another)."
     if outs:
-        desc += " Writes: " + ", ".join(outs) + "."
+        desc += " Writes: " + ", ".join(f"`{x}`" for x in outs) + "."
+        desc_ko += " " + helptext.WRITES_KO.format(names=", ".join(f"`{x}`" for x in outs))
     if s.resource_class == "llm":
         desc += " Calls a model and can cost money: it asks for confirmation (--yes)."
+        desc_ko += " " + helptext.LLM_KO
     cmd = Command(group, name, "stage", s.id, s.title, desc, resource_class=s.resource_class, secrets=list(s.secrets))
+    cmd.description_ko = desc_ko
     for pname, js in s.params.items():
         t = js.get("type")
         multiple = t == "array"
@@ -303,7 +326,8 @@ PIPELINES = {
 def pipeline_command(name: str) -> Command:
     summary, steps = PIPELINES[name]
     cmd = Command("pipeline", name, "native", f"pipeline.{name}", summary,
-                  summary + ". Steps: " + ", ".join(steps) + ". Each step is a stage run; its inputs are the current runs of the earlier stages.")
+                  summary + ". Steps: " + ", ".join(f"`{x}`" for x in steps) + ". Each step is a stage run; its inputs are the current runs of the earlier stages.")
+    cmd.description_ko = "{S}. " + helptext.STEPS_KO.format(names=", ".join(f"`{x}`" for x in steps))
     cid = cmd.id
     cmd.options = [
         decorate(cid, Option("from_stage", ["--from-stage"], "string", help="Start at this step; earlier steps are skipped.", choices=[x for x in steps])),
@@ -316,6 +340,18 @@ def pipeline_command(name: str) -> Command:
     return cmd
 
 
+def add_korean(cmd: Command) -> None:
+    """Korean summary, description and option help from helptext (the text of a script's own Korean help is kept)."""
+    cmd.summary_ko = helptext.SUMMARY_KO.get(cmd.id, "")
+    cmd.summary, cmd.description = code(cmd.summary), code(cmd.description)
+    cmd.description_ko = (helptext.DESC_KO.get(cmd.id) or cmd.description_ko.replace("{S}", cmd.summary_ko)
+                          or (cmd.summary_ko if cmd.description else ""))
+    cmd.summary_ko, cmd.description_ko = code(cmd.summary_ko), code(cmd.description_ko)
+    for o in cmd.options:
+        o.help_ko = o.help_ko or helptext.KO.get(o.help, "")
+        o.help, o.help_ko = code(o.help), code(o.help_ko)
+
+
 def build() -> list[Command]:
     specs = tools.load_specs()
     out: list[Command] = []
@@ -325,6 +361,8 @@ def build() -> list[Command]:
     out += [pipeline_command(n) for n in PIPELINES]
     ids = [c.id for c in out]
     assert len(ids) == len(set(ids)), "duplicate command ids"
+    for c in out:
+        add_korean(c)
     return sorted(out, key=lambda c: (list(GROUPS).index(c.group), c.name))
 
 
@@ -348,6 +386,7 @@ def find(group: str, name: str) -> Command:
 def document() -> dict:
     """The JSON of `lawlean-cli schema --json`. Contains no live values."""
     return {"schema": SCHEMA,
-            "groups": [{"name": g, "summary": s} for g, s in GROUPS.items()],
+            "groups": [{"name": g, "summary": s, "summary_ko": helptext.GROUP_KO.get(g, "")} for g, s in GROUPS.items()],
             "providers": [{"name": p.name, "where": p.where} for p in sorted(providers.PROVIDERS.values(), key=lambda p: p.name)],
-            "commands": [c.doc() for c in commands()]}
+            "commands": [{**c.doc(), "env": envvars.for_command(c)} for c in commands()],
+            "env": envvars.document(commands())}

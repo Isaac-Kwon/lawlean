@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """13_sym_run --recheck in parallel by law group equals the in-process run. Synthetic pipeline output, no key."""
 import json
 import sys

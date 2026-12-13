@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Shared plumbing of the parsing-only analyses: inputs, in-force split, tables, seeded sampling, run lifecycle."""
 from __future__ import annotations
 

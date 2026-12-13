@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Older manifests (stage as a plain string, no stage.id) are found by the run catalog and the choices."""
 import json
 

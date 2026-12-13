@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Full-corpus collection, the API-only network and its reconciliation, on hand-made responses. No network."""
 import json
 import sys

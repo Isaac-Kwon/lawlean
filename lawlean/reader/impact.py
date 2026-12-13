@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """RE3: the amendment impact index.
 
 For every article of the pinned corpus: which articles depend on it, to what depth and through which kind of

@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Legal
 
 /-! False claim: a presumption (추정) is as strong as a deeming (간주). -/

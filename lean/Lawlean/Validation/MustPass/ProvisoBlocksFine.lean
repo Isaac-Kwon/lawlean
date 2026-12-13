@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: Apache-2.0
 import Lawlean.Examples.SymPIPA
 
 /-! 제64조의2제1항제9호 단서: with the safety measures taken (and no ungrounded collection) a leak is not surcharged. -/
