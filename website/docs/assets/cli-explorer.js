@@ -487,10 +487,10 @@
       // columns left of the selection are compact (name only, the description stays in the hover title)
       function isCompact(n) { return depthOf(n) < depthOf(nodes[state.sel]); }
       function widthOf(n, compact) {
-        var w = 24 + measure(n.label);
+        var w = 26 + Math.ceil(measure(n.label) * 1.06);   // slack: bold and CJK-fallback glyphs run wider than the measured regular text
         var d = compact ? "" : shortDesc(n);
         if (d) w += 12 + measure(d) * 0.92;
-        if (n.children.length) w += 30; else w += 8;
+        if (n.children.length) w += 34; else w += 10;
         return Math.ceil(w);
       }
       function makeNode(n, compact) {
@@ -507,7 +507,7 @@
         inner.appendChild(t);
         var d = compact ? "" : shortDesc(n);
         if (d) {
-          var dx = 23 + measure(n.label) + 10;
+          var dx = 23 + Math.ceil(measure(n.label) * 1.06) + 10;
           var dt = sv("text", { x: dx, y: 0, dy: "0.35em" }, "cx-desc" + (n.fallback ? " is-fb" : ""));
           dt.textContent = d;
           inner.appendChild(dt);

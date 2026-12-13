@@ -364,6 +364,23 @@ def test_korean_page_reads_the_ko_fields_and_english_page_does_not(browser, serv
     context.close()
 
 
+@pytest.mark.parametrize("lang", ["en", "ko"])
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_pill_labels_never_touch_their_count_badges(browser, server, doc, lang, scheme):
+    context, page, errors = open_explorer(browser, server, lang, color_scheme=scheme)
+    c, o = next((c, o) for c in doc["commands"] for o in c["options"] if o.get("choices") and not o.get("positional"))
+    for target in ("g:" + c["group"], "c:" + c["id"], f"v:{c['id']}:{o['name']}:{o['choices'][0]}"):
+        page.evaluate("id => window.lawleanCliExplorer.select(id)", target)
+        page.wait_for_timeout(450)
+        bad = page.evaluate("""() => [...document.querySelectorAll('svg.cx-graph g.cx-node')].filter(g => g.querySelector('.cx-tgc')).map(g => {
+          const l = g.querySelector('.cx-lab').getBoundingClientRect(), b = g.querySelector('.cx-tgc').getBoundingClientRect();
+          const d = g.querySelector('.cx-desc'); const dr = d ? d.getBoundingClientRect() : null;
+          return [g.dataset.id, b.left - l.right, dr ? b.left - dr.right : 99];
+        }).filter(x => x[1] < 6 || x[2] < 4)""")
+        assert bad == [], (target, bad[:4])
+    context.close()
+
+
 def _lum(h):
     h = h.lstrip("#")
     c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
@@ -486,6 +503,7 @@ def test_screenshots(browser, server, doc):
                 page.locator("#cli-explorer").scroll_into_view_if_needed()
                 page.wait_for_timeout(1000)  # header title and diagram transitions settle before the picture
                 name = f"{lang}-{device}-{scheme}"
+                page.add_style_tag(content=".md-header{visibility:hidden}")  # the theme's title swap must not appear in the cropped picture
                 page.locator("#cli-explorer").screenshot(path=str(out / f"explorer-{name}.png"))
                 page.screenshot(path=str(out / f"page-{name}.png"))
                 assert errors == []
