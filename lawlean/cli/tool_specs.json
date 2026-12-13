@@ -4565,7 +4565,7 @@
    },
    {
     "choices": null,
-    "default": 22,
+    "default": 6,
     "dest": "jobs",
     "flags": [
      "--jobs"
@@ -4863,7 +4863,7 @@
    },
    {
     "choices": null,
-    "default": 22,
+    "default": 6,
     "dest": "workers",
     "flags": [
      "--workers"

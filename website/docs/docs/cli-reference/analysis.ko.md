@@ -142,7 +142,7 @@ lawlean-cli analysis clauses
 | `--out` | `path` |  |  | 자유 입력 (path) | 결과를 쓸 디렉터리. 파이프라인 스크립트에서는 입력을 읽는 곳이기도 합니다. |
 | `--law` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 법령 uid (L-ID). 여러 개면 반복 |
 | `--all` | `boolean` | `false` |  | 켜고 끄는 스위치 | 모든 법령 (비교하지 않음) |
-| `--jobs` | `integer` | `22` |  | 자유 입력 (number) | 병렬 프로세스 수. |
+| `--jobs` | `integer` | `6` |  | 자유 입력 (number) | 병렬 프로세스 수. |
 | `--plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 진행 화면 대신 상태 줄로 출력합니다 |
 | `--verbose -v` | `string` | `0` |  | 자유 입력 (text) | 더 자세히 출력합니다. |
 | `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | 전체 화면 대시보드 대신 일반 줄로 출력합니다. |
@@ -909,7 +909,7 @@ lawlean-cli analysis verbs
 |---|---|---|---|---|---|
 | `--out` | `path` |  |  | 자유 입력 (path) | 결과를 쓸 디렉터리. 파이프라인 스크립트에서는 입력을 읽는 곳이기도 합니다. |
 | `--top` | `integer` | `200` |  | 자유 입력 (number) | 순위가 높은 항목을 몇 개 남길지. |
-| `--workers` | `integer` | `22` |  | 자유 입력 (number) | 병렬 작업자 수. |
+| `--workers` | `integer` | `6` |  | 자유 입력 (number) | 병렬 작업자 수. |
 | `--tsv` | `path` |  |  | 자유 입력 (path) | 쓸 TSV 파일 경로. |
 | `--verbose -v` | `string` | `0` |  | 자유 입력 (text) | 더 자세히 출력합니다. |
 | `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | 전체 화면 대시보드 대신 일반 줄로 출력합니다. |

@@ -142,7 +142,7 @@ lawlean-cli analysis clauses
 | `--out` | `path` |  |  | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
 | `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | L-ID (repeat) |
 | `--all` | `boolean` | `false` |  | switch | every statute (no comparison) |
-| `--jobs` | `integer` | `22` |  | free number | Number of parallel processes. |
+| `--jobs` | `integer` | `6` |  | free number | Number of parallel processes. |
 | `--plain` | `boolean` | `false` |  | switch | status lines instead of the progress screen |
 | `--verbose -v` | `string` | `0` |  | free text | Print more detail. |
 | `--no-tui` | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
@@ -909,7 +909,7 @@ lawlean-cli analysis verbs
 |---|---|---|---|---|---|
 | `--out` | `path` |  |  | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
 | `--top` | `integer` | `200` |  | free number | How many of the highest-ranked items to keep. |
-| `--workers` | `integer` | `22` |  | free number | Number of parallel workers. |
+| `--workers` | `integer` | `6` |  | free number | Number of parallel workers. |
 | `--tsv` | `path` |  |  | free path | Path of the TSV file to write. |
 | `--verbose -v` | `string` | `0` |  | free text | Print more detail. |
 | `--no-tui` | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
