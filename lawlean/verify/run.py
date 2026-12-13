@@ -134,22 +134,25 @@ def frac(v: list | None) -> str:
 
 
 def delegation_section(drows: list, dapi: list, dmissed: list, phrases: Counter, picked: dict,
-                       labels: dict) -> tuple[list[str], dict]:
+                       labels: dict, dfills: list | None = None) -> tuple[list[str], dict]:
+    """Precision counts every row that carries a hand label, whichever run's sample it was read in: a label read
+    for an earlier graph still holds for the same edge (same unit, offset, instrument and targets)."""
     status = Counter(r["status"] for r in drows)
     subs = Counter((r["status"], r["sub"]) for r in drows)
     api_subs = Counter(r["sub"] for r in dapi)
-    edge = precision(picked["deleg"], labels, "deleg", deleg_key, lambda r: r["status"])
-    notice = precision(picked.get("deleg_notice", []), labels, "deleg", deleg_key, lambda r: "all")
+    edge = precision(drows, labels, "deleg", deleg_key, lambda r: r["status"])
     notice_rows = [r for r in drows if r.get("via") == "delegation_notice"]
+    notice = precision(notice_rows, labels, "deleg", deleg_key, lambda r: "all")
     notice_status = Counter(r["status"] for r in notice_rows)
     causes = Counter()
-    for r in picked["deleg"]:
+    for r in {deleg_key(r): r for r in drows}.values():
         lab = labels.get(("deleg", deleg_key(r)))
         if lab and lab.get("cause"):
             causes[r["status"], lab["verdict"], lab["cause"]] += 1
-    api_real = precision(picked["deleg_api"], labels, "deleg_api", api_only_key, lambda r: "all")
-    miss_real = precision(picked["deleg_missed"], labels, "deleg_missed", missed_key, lambda r: "all")
-    fills_ok = precision(picked["deleg_fills"], labels, "deleg_fills", missed_key, lambda r: "all")
+    api_real = precision(dapi, labels, "deleg_api", api_only_key, lambda r: "all")
+    miss_real = precision(dmissed, labels, "deleg_missed", missed_key, lambda r: "all")
+    fills_ok = precision(dfills if dfills is not None else picked["deleg_fills"], labels, "deleg_fills", missed_key,
+                         lambda r: "all")
 
     out = ["", "## Delegation edges", "",
            "Delegation edges are not guaranteed correct: they are rule-based, and the figures below are estimates.",
@@ -272,7 +275,7 @@ def run(graph_dir: Path, cache: Path, out_root: Path, view, network: Path | None
             n_units += 1
             recall[0] += lab["refs"]
             recall[1] += lab["found"]
-    deleg_out, deleg_counts = delegation_section(drows, dapi, dmissed, phrases, picked, labels)
+    deleg_out, deleg_counts = delegation_section(drows, dapi, dmissed, phrases, picked, labels, dfills)
     counts = {"pairs": status, "cross_classes": {f"{s}/{c}": n for (s, c), n in sorted(classes.items())},
               "cross_sub": {"/".join(k): n for k, n in sorted(subs.items())}, "same_law": total,
               "same_law_via": by_via, "flags": flags, "candidates": cands,
