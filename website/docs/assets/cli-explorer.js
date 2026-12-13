@@ -28,7 +28,7 @@
       add: "Add to the line", remove: "Remove from the line", requiredNote: "Required, always in the line",
       valueText: "A choice of {o}.", useValue: "Use this value", inUse: "In the line",
       tabCommands: "Commands", tabEnv: "Environment", envTitle: "Environment variables", envNote: "Variables lawlean reads. Values of secrets are never shown here.",
-      scope: { user: "You set these", dev: "Development", internal: "Internal" }, secret: "secret", allowed: "allowed", whenUnset: "when unset", readBy: "Read by", envSection: "Environment", noEnvDefault: "no default",
+      scope: { user: "You set these", system: "Set by the system", internal: "Internal", dev: "Development" }, moreVars: "+{n} more", secret: "secret", allowed: "allowed", whenUnset: "when unset", readBy: "Read by", envSection: "Environment", noEnvDefault: "no default",
       hint: "Click a token or a node. Arrow keys move in the tree, Enter builds the line, Escape goes up one level."
     },
     ko: {
@@ -50,7 +50,7 @@
       add: "명령줄에 넣기", remove: "명령줄에서 빼기", requiredNote: "필수 옵션이라 명령줄에 항상 있습니다",
       valueText: "{o}의 선택지입니다.", useValue: "이 값 쓰기", inUse: "명령줄에 있음",
       tabCommands: "명령", tabEnv: "환경 변수", envTitle: "환경 변수", envNote: "lawlean이 읽는 환경 변수입니다. 비밀값은 여기에 표시하지 않습니다.",
-      scope: { user: "직접 설정", dev: "개발용", internal: "내부용" }, secret: "비밀값", allowed: "허용값", whenUnset: "설정하지 않으면", readBy: "읽는 명령", envSection: "환경 변수", noEnvDefault: "기본값 없음",
+      scope: { user: "직접 설정", system: "시스템이 설정", internal: "내부용", dev: "개발용" }, moreVars: "+{n}개 더", secret: "비밀값", allowed: "허용값", whenUnset: "설정하지 않으면", readBy: "읽는 명령", envSection: "환경 변수", noEnvDefault: "기본값 없음",
       hint: "토큰이나 노드를 누르세요. 트리에서는 방향키로 움직이고, Enter로 명령줄을 만들고, Escape로 한 단계 올라갑니다."
     }
   };
@@ -380,17 +380,30 @@
       if (n.kind !== "option") card.appendChild(chips);
       if (n.kind === "command" && n.children.length) card.appendChild(section(S.options, jumpList(n.children, true)));
       if (n.kind === "command" && n.data.env && n.data.env.length) {
-        var ul = el("ul", "cx-jump");
-        n.data.env.forEach(function (name) {
+        function envItem(name) {
           var m = model.envs.filter(function (x) { return x.e.name === name; })[0];
           var li = el("li"), b = el("button", "cx-jb k-env"); b.type = "button"; b.dataset.env = name;
           b.appendChild(el("span", "cx-jn", name));
           if (m && m.e.secret) b.appendChild(el("span", "cx-sbadge", S.secret));
           if (m) b.appendChild(rich(el("span", "cx-jd" + (m.summaryFb ? " is-fb" : "")), m.summary));
           b.addEventListener("click", function () { showEnv(name); });
-          li.appendChild(b); ul.appendChild(li);
-        });
-        card.appendChild(section(S.envSection, ul));
+          li.appendChild(b);
+          return li;
+        }
+        function scopeOf(name) { var m = model.envs.filter(function (x) { return x.e.name === name; })[0]; return m ? (m.e.scope || "unknown") : "unknown"; }
+        var mine = n.data.env.filter(function (nm) { return scopeOf(nm) === "user"; });
+        var rest = n.data.env.filter(function (nm) { return scopeOf(nm) !== "user"; });
+        var ul = el("ul", "cx-jump");
+        mine.forEach(function (nm) { ul.appendChild(envItem(nm)); });
+        if (rest.length) {
+          var more = el("details", "cx-more-env");
+          more.appendChild(el("summary", null, fmt(S.moreVars, { n: rest.length })));
+          var ul2 = el("ul", "cx-jump");
+          rest.forEach(function (nm) { ul2.appendChild(envItem(nm)); });
+          more.appendChild(ul2);
+          if (!mine.length) more.open = true;
+          card.appendChild(section(S.envSection, mine.length ? (function () { var w = el("div"); w.appendChild(ul); w.appendChild(more); return w; })() : more));
+        } else card.appendChild(section(S.envSection, ul));
       }
       if (n.kind === "command" && n.data.examples && n.data.examples.length) {
         var pre = el("pre", "cx-pre"); pre.appendChild(el("code", null, n.data.examples.join("\n")));
@@ -452,12 +465,14 @@
     function renderEnv() {
       envPanel.textContent = "";
       envPanel.appendChild(el("p", "cx-envnote", S.envNote));
-      ["user", "dev", "internal"].forEach(function (scope) {
-        var list = model.envs.filter(function (m) { return (m.e.scope || "user") === scope; });
+      var order = ["user", "system", "internal", "dev"];
+      model.envs.forEach(function (m) { var sc = m.e.scope || "unknown"; if (order.indexOf(sc) < 0) order.push(sc); });   // any other scope value, last
+      order.forEach(function (scope) {
+        var list = model.envs.filter(function (m) { return (m.e.scope || "unknown") === scope; });
         if (!list.length) return;
         var box = el("details", "cx-escope"); box.dataset.scope = scope;
         if (scope === "user") box.open = true;
-        var sum = el("summary", null, S.scope[scope]);
+        var sum = el("summary", null, S.scope[scope] || scope);
         sum.appendChild(el("span", "cx-escount", String(list.length)));
         box.appendChild(sum);
         list.forEach(function (m) { box.appendChild(envRow(m)); });
@@ -799,7 +814,15 @@
         var top;
         if ((box.maxY - box.minY + ROW) * scale <= sh) top = ((box.minY + box.maxY) / 2) * scale - sh / 2;
         else top = L.pos[id].y * scale - sh / 2;
+        hideCutLinks(L, left);
         scroller.scrollTo({ left: Math.max(0, left), top: Math.max(0, top), behavior: motion() ? "smooth" : "auto" });
+      }
+      // a link whose parent column was scrolled away would only leave a stub at the edge: hide it
+      function hideCutLinks(L, left) {
+        Object.keys(info).forEach(function (id) {
+          var i = info[id], par = i.parentId && L.pos[i.parentId];
+          if (i.link) i.link.style.display = par && left > 0 && (par.x + nodes[i.parentId].w) * scale <= left + 1 ? "none" : "";
+        });
       }
       return {
         root: svg,

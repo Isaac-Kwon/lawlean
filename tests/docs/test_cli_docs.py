@@ -322,10 +322,14 @@ FIXTURE = {
          "when_unset": "EN-NOKEY", "secret": True, "scope": "user", "commands": ["g1 c1"]},
         {"name": "LAWLEAN_TEST_DEV", "summary": "EN-ENV-DEV", "summary_ko": "KO-ENV-DEV", "type": "enum", "allowed": ["a", "b"], "default": "a",
          "when_unset": "x", "secret": False, "scope": "dev", "commands": []},
+        {"name": "LAWLEAN_TEST_SYS", "summary": "EN-ENV-SYS", "type": "string", "allowed": [], "default": None,
+         "when_unset": "x", "secret": False, "scope": "system", "commands": []},
+        {"name": "LAWLEAN_TEST_ODD", "summary": "EN-ENV-ODD", "type": "string", "allowed": [], "default": None,
+         "when_unset": "x", "secret": False, "scope": "weird", "commands": []},
         {"name": "LAWLEAN_TEST_INT", "summary": "EN-ENV-INT", "type": "string", "allowed": [], "default": None,
          "when_unset": "x", "secret": False, "scope": "internal", "commands": []}],
     "commands": [{"id": "g1.c1", "group": "g1", "name": "c1", "kind": "tool", "target": "t", "resource_class": "cpu", "secrets": [], "examples": [],
-                  "summary": "EN-CMD", "summary_ko": "KO-CMD", "env": ["LAWLEAN_TEST_DIR", "LAWLEAN_TEST_KEY"], "description": "EN-LONG", "description_ko": "KO-LONG",
+                  "summary": "EN-CMD", "summary_ko": "KO-CMD", "env": ["LAWLEAN_TEST_DIR", "LAWLEAN_TEST_KEY", "LAWLEAN_TEST_DEV"], "description": "EN-LONG", "description_ko": "KO-LONG",
                   "options": [
                       {"name": "a", "flags": ["--a"], "aliases": [], "type": "string", "required": False, "default": None, "multiple": False,
                        "positional": False, "help": "EN-HELP-A", "help_ko": "KO-HELP-A", "provider": None, "provider_args": {}, "provider_where": "",
@@ -403,7 +407,8 @@ def test_environment_panel_en(browser, server, viewport):
     assert page.locator(".cx-env").is_visible() and not page.locator(".cx-treehost").is_visible()
     # user first and open, dev and internal collapsed
     scopes = page.evaluate("[...document.querySelectorAll('.cx-escope')].map(d => [d.dataset.scope, d.open])")
-    assert scopes == [["user", True], ["dev", False], ["internal", False]]
+    assert scopes == [["user", True], ["system", False], ["internal", False], ["dev", False], ["weird", False]]
+    assert page.locator(".cx-escope[data-scope=system] > summary").text_content().startswith("Set by the system")
     text = page.inner_text(".cx-env")
     assert "EN-ENV-DIR" in text and "out/runs" in text
     # `identifier` is rendered as code, without the backticks
@@ -420,6 +425,8 @@ def test_environment_panel_en(browser, server, viewport):
     # the command card lists its variables; a click opens the entry in the environment tab
     card = page.inner_text(".cx-detail")
     assert "LAWLEAN_TEST_DIR" in card and "LAWLEAN_TEST_KEY" in card and "leaked-value-123" not in card
+    # user variables first; the others fold under "+N more"
+    assert "+1 more" in card and page.evaluate("document.querySelector('.cx-more-env').open") is False
     page.locator(".cx-detail [data-env='LAWLEAN_TEST_KEY']").click()
     assert page.evaluate("window.lawleanCliExplorer.tab()") == "env"
     assert "is-flash" in page.get_attribute("[data-env='LAWLEAN_TEST_KEY'].cx-erow", "class")
@@ -457,6 +464,17 @@ def test_no_pill_is_cut_at_the_left_edge_after_selecting(browser, server, doc):
       .filter(g => parseFloat(g.getAttribute('opacity')) > 0.5).map(g => [g.dataset.id, g.getBoundingClientRect().left - c.left, g.getBoundingClientRect().right - c.left])
       .filter(x => x[1] < -1 && x[2] > 1).map(x => x[0]); }""")
     assert cut == [], cut
+    context.close()
+
+
+def test_links_of_dropped_columns_are_hidden(browser, server, doc):
+    context, page, errors = open_explorer(browser, server, "ko", viewport={"width": 1360, "height": 900})
+    cmd = next(c for c in doc["commands"] if len(c["options"]) >= 5)
+    page.evaluate("id => window.lawleanCliExplorer.select(id)", "c:" + cmd["id"])
+    page.wait_for_timeout(900)
+    stub = page.evaluate("""() => { const c = document.querySelector('.cx-scroll').getBoundingClientRect(); return [...document.querySelectorAll('svg.cx-graph path.cx-link')]
+      .filter(p => p.style.display !== 'none').filter(p => { const r = p.getBoundingClientRect(); return r.width > 0 && r.right - c.left > 0 && r.left - c.left < -1; }).length; }""")
+    assert stub == 0
     context.close()
 
 
