@@ -193,3 +193,19 @@ def test_mixed_english_and_korean_script_help_is_not_taken_as_korean():
     assert schema.english("no live dashboard, plain progress lines (실시간 화면 끄기)") == ("", "")
     assert schema.english("거대 SCC 에서 허브를 하나씩 빼 볼 횟수") == ("", "거대 SCC 에서 허브를 하나씩 빼 볼 횟수")
     assert schema.english("Plain English") == ("Plain English", "")
+
+
+def test_run_arguments_of_the_reader_and_survey_commands_have_run_pickers():
+    for cid, names in {"analysis.reader-bundle": ("analyses", "extract_rules", "ccourt"),
+                       "analysis.reader-impact": ("analyses",), "analysis.reader-obligations": ("analyses", "extract_rules"),
+                       "analysis.survey-network": ("analyses",), "analysis.survey-delegation-scope": ("rules",)}.items():
+        g, n = cid.split(".")
+        cmd = schema.find(g, n)
+        for name in names:
+            assert cmd.option(name).provider == "runs", (cid, name)
+
+
+def test_enumerate_and_build_take_workers():
+    for g, n in (("collection", "enumerate"), ("graph", "build")):
+        o = schema.find(g, n).option("workers")
+        assert o.type == "integer" and o.help and o.help_ko

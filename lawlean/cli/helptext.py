@@ -217,6 +217,8 @@ BY_COMMAND: dict[str, dict[str, str]] = {
 
 # Only for options of a registry stage: stage parameters whose name is too general to share one text.
 STAGE_PARAM: dict[tuple[str, str], str] = {
+    ("01_enumerate", "workers"): "Processes that parse the law directories (0 = the smaller of 8 and the CPU count, 1 = one process). The result is identical for any value.",
+    ("02_build_graph", "workers"): "Processes for the per-law relation loop and the law.go.kr reads (0 = the smaller of 8 and the CPU count, 1 = one process). The result is identical for any value.",
     ("lawmap", "note"): "Free text recorded in the run manifest.",
     ("03e_temporal", "cmd"): "drift: laws whose amendments missed a dependent; snapshot: the state at one date; diff: the changes between two dates.",
     ("06_conflicts", "cmd"): "collect: gather conflict candidates; report: write the report after the model review.",
@@ -848,6 +850,10 @@ KO: dict[str, str] = {
         "설정 파일의 백엔드 구역 이름 ([backends.<name>]). 백엔드와 접속 주소를 함께 정합니다.",
     "Write a gold file from the answers.":
         "답에서 정답 파일을 만들어 씁니다.",
+    "Processes that parse the law directories (0 = the smaller of 8 and the CPU count, 1 = one process). The result is identical for any value.":
+        "법령 디렉터리를 파싱하는 프로세스 수 (0 = 8과 CPU 수 중 작은 값, 1 = 프로세스 하나). 값에 관계없이 결과는 같습니다.",
+    "Processes for the per-law relation loop and the law.go.kr reads (0 = the smaller of 8 and the CPU count, 1 = one process). The result is identical for any value.":
+        "법령별 관계 계산과 law.go.kr 읽기에 쓰는 프로세스 수 (0 = 8과 CPU 수 중 작은 값, 1 = 프로세스 하나). 값에 관계없이 결과는 같습니다.",
 }
 
 

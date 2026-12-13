@@ -92,6 +92,9 @@ BY_NAME = {
     "to_repo": ("workspace_repos", {}), "lean_to": ("workspace_repos", {}),
     "predictions": ("runs", {"artifact": "sym_answers"}),
     "analyses_run": ("runs", {"stage": "03_analyses"}), "checks_run": ("runs", {"stage": "17_check"}),
+    "analyses": ("runs", {"stage": "03_analyses"}), "ccourt": ("runs", {"stage": "01c_ccourt"}),
+    "extract_rules": ("runs", {"stage": "extract_rules,tool_analysis_extract_rules"}),
+    "rules": ("runs", {"stage": "extract_rules,tool_analysis_extract_rules"}),
     "rules_run": ("runs", {"stage": "q7_rule_checks"}), "verify_run": ("runs", {"stage": "tool_quality_verify_refs"}),
 }
 # options of a given command that the name alone does not decide: (command id, option) -> (provider, args)
