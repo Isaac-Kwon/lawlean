@@ -6738,6 +6738,191 @@
   "subcommands": {}
  },
  "scripts/verify_refs.py": {
-  "error": "ImportError: cannot import name 'parallel' from 'lawlean.platform' (C:\\Users\\mkwon\\Documents\\lawlean\\.wt\\lawlean-PA\\lawlean\\platform\\__init__.py)"
+  "description": "Check the graph's article references (review candidates, not errors).",
+  "options": [
+   {
+    "choices": null,
+    "default": null,
+    "dest": "graph",
+    "flags": [
+     "--graph"
+    ],
+    "help": "stage 02 run directory",
+    "metavar": null,
+    "multiple": false,
+    "name": "graph",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "cache",
+    "flags": [
+     "--cache"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "cache",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "network",
+    "flags": [
+     "--network"
+    ],
+    "help": "use this lawgo-network run instead of rebuilding from the cache",
+    "metavar": null,
+    "multiple": false,
+    "name": "network",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "out",
+    "flags": [
+     "--out"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "out",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "to",
+    "flags": [
+     "--to"
+    ],
+    "help": "write into this directory instead of a new run directory",
+    "metavar": null,
+    "multiple": false,
+    "name": "to",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": 4,
+    "dest": "workers",
+    "flags": [
+     "--workers"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "workers",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": 0,
+    "dest": "seed",
+    "flags": [
+     "--seed"
+    ],
+    "help": "",
+    "metavar": null,
+    "multiple": false,
+    "name": "seed",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "broken_csv",
+    "flags": [
+     "--broken-csv"
+    ],
+    "help": "analysis/broken_refs.csv of the matching 03 run: adds precision per grade",
+    "metavar": null,
+    "multiple": false,
+    "name": "broken_csv",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": null,
+    "dest": "snapshot",
+    "flags": [
+     "--snapshot"
+    ],
+    "help": "read only the cache files this list names (default: the graph's lawgo_snapshot.jsonl if it has one)",
+    "metavar": null,
+    "multiple": false,
+    "name": "snapshot",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "default": 0,
+    "dest": "verbose",
+    "flags": [
+     "-v",
+     "--verbose"
+    ],
+    "help": "more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기)",
+    "metavar": null,
+    "multiple": false,
+    "name": "verbose",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "no_tui",
+    "flags": [
+     "--no-tui"
+    ],
+    "help": "no live dashboard, plain progress lines (실시간 화면 끄기)",
+    "metavar": null,
+    "multiple": false,
+    "name": "no_tui",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   },
+   {
+    "choices": null,
+    "default": false,
+    "dest": "quiet",
+    "flags": [
+     "-q",
+     "--quiet"
+    ],
+    "help": "no progress bars or intermediate output (조용히)",
+    "metavar": null,
+    "multiple": false,
+    "name": "quiet",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
  }
 }

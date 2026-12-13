@@ -6476,6 +6476,126 @@
    "target": "tool_analysis_survey_abbrev"
   },
   {
+   "description": "Registry of bodies created by statute, who refers to them, near-duplicate names (PA9)",
+   "examples": [
+    "lawlean-cli analysis survey-bodies --graph <GRAPH>"
+   ],
+   "group": "analysis",
+   "id": "analysis.survey-bodies",
+   "kind": "tool",
+   "name": "survey-bodies",
+   "options": [
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--graph"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "graph run (id under out/runs or directory)",
+     "multiple": false,
+     "name": "graph",
+     "positional": false,
+     "provider": "runs",
+     "provider_args": {
+      "artifact": "edges"
+     },
+     "provider_where": "Runs in out/runs and out/legacy. Arguments: stage (several separated by commas), artifact (the run must output it; several separated by commas mean any of them), stage, status (default succeeded). The run that is current for its stage is marked.",
+     "required": true,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": 20261213,
+     "flags": [
+      "--seed"
+     ],
+     "free_text": true,
+     "free_text_kind": "number",
+     "help": "seed of every sampling step",
+     "multiple": false,
+     "name": "seed",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a number.",
+     "required": false,
+     "type": "integer"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--judgements"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "json file with the hand judgement of the 30-row samples",
+     "multiple": false,
+     "name": "judgements",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": false,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [
+      "--plain"
+     ],
+     "choices": null,
+     "default": false,
+     "flags": [
+      "--no-tui"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "status lines (the default; kept for the stage wrapper)",
+     "multiple": false,
+     "name": "plain",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--job"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Queue the command on the daemon instead of running it here.",
+     "multiple": false,
+     "name": "job",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Registry of bodies created by statute, who refers to them, near-duplicate names (PA9)",
+   "target": "tool_analysis_survey_bodies"
+  },
+  {
    "description": "Article complexity metrics and composite score by law, ministry and year (PA2)",
    "examples": [
     "lawlean-cli analysis survey-complexity --graph <GRAPH>"

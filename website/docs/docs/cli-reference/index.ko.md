@@ -1,12 +1,12 @@
 # 명령 레퍼런스
 
-`lawlean-cli schema --json`(`lawlean.cli-schema/v1`)에서 생성한 `lawlean-cli`의 모든 명령입니다. 그룹 9개, 명령 101개, 옵션 666개를 담고 있습니다. 명령줄이 어떻게 만들어지는지는 [대화형 설명기](explorer.md)에서 볼 수 있습니다.
+`lawlean-cli schema --json`(`lawlean.cli-schema/v1`)에서 생성한 `lawlean-cli`의 모든 명령입니다. 그룹 9개, 명령 102개, 옵션 671개를 담고 있습니다. 명령줄이 어떻게 만들어지는지는 [대화형 설명기](explorer.md)에서 볼 수 있습니다.
 
 | 그룹 | 명령 | 요약 |
 |---|---|---|
 | [`collection`](collection.md) | 8 | Collect and enumerate inputs: corpora, law.go.kr Open API answers, court decisions. |
 | [`graph`](graph.md) | 11 | Reference graph of laws, articles and terms; graph comparison and views. |
-| [`analysis`](analysis.md) | 34 | Rule-based analyses over the corpus and the graph. |
+| [`analysis`](analysis.md) | 35 | Rule-based analyses over the corpus and the graph. |
 | [`llm`](llm.md) | 16 | Model work: per-article analysis, symbolic IR, batches, benchmarks. |
 | [`quality`](quality.md) | 7 | Checks of answers and references. |
 | [`lean`](lean.md) | 9 | Lean generation, compilation and validation. |
