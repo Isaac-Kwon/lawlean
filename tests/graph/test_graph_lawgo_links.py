@@ -133,3 +133,17 @@ def test_snapshot_lists_what_was_read(out):
     assert {r["path"] for r in rows} == {"lsDelegated/L000001-10.json", "lsDelegated/L000003-30.json",
                                          "admrul/00/2100000000001.json", "ordin/00/901.json"}
     assert all(len(r["sha256"]) == 64 for r in rows)
+
+
+def test_snapshot_skips_files_being_written(tmp_path):
+    from lawlean.graph import lawgo_links
+    (tmp_path / "lsDelegated").mkdir()
+    old, new, bad = (tmp_path / "lsDelegated" / n for n in ("L000001-1.json", "L000002-2.json", "L000003-3.json"))
+    old.write_text("{}", encoding="utf-8")
+    bad.write_text("{", encoding="utf-8")
+    os.utime(old, (1, 1))
+    os.utime(bad, (1, 1))
+    new.write_text("{}", encoding="utf-8")
+    rows, counts = lawgo_links.take_snapshot(tmp_path, targets=("lsDelegated",), settle=60)
+    assert [r["path"] for r in rows] == ["lsDelegated/L000001-1.json"]
+    assert counts == {"lsDelegated": 1, "lsDelegated:too_recent": 1, "lsDelegated:not_json": 1}
