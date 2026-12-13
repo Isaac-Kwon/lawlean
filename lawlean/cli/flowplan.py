@@ -136,6 +136,7 @@ def _reuse(cfg, plan: dict, store: runs.Store | None = None) -> None:
     pinned = pins.pinned()
     existing = [r for r in store.all() if not store.adoption_problem(r, pinned)]
     goal_step = plan["steps"][-1]["id"]
+    plan["goal_existing"] = None
     bound: dict[str, str] = {}                       # step id -> run id, for the steps reused so far
     kept: list[dict] = []
     reused: list[dict] = []
@@ -143,7 +144,7 @@ def _reuse(cfg, plan: dict, store: runs.Store | None = None) -> None:
         req = step["request"]
         deps = step["depends_on"]
         found = None
-        if step["id"] != goal_step and all(d in bound for d in deps) and not placeholders({"steps": [step]}):
+        if all(d in bound for d in deps) and not placeholders({"steps": [step]}):
             fixed = {k: v for k, v in (req.get("params") or {}).items()
                      if not (isinstance(v, str) and v.startswith(STEP_VALUE)) and not
                      (isinstance(v, list) and any(str(i).startswith(STEP_VALUE) for i in v))}
@@ -154,6 +155,9 @@ def _reuse(cfg, plan: dict, store: runs.Store | None = None) -> None:
                 cur = store.current(req["stage"])
                 cands.sort(key=lambda r: (cur is not None and r.id == cur.id, r.m["created_at"], r.id), reverse=True)
                 found = cands[0]
+        if found and step["id"] == goal_step:
+            plan["goal_existing"] = {"run_id": found.id, "stage": req["stage"]}      # the goal step is kept all the same
+            found = None
         if found:
             bound[step["id"]] = found.id
             reused.append({"step": step["id"], "command": step["command"], "stage": req["stage"], "run_id": found.id})
@@ -194,6 +198,7 @@ def build(cfg, goal: dict, choose: dict[str, str] | None = None, sets: dict[str,
         raise executor.StageError(str(e.args[0])) from None
     plan = copy.deepcopy(plan)
     plan["reused"] = []
+    plan["goal_existing"] = None
     if sets:
         _apply_sets(plan, sets)
     if reuse:
@@ -244,6 +249,10 @@ def lines(plan: dict) -> list[str]:
            + (f", {len(plan['reused'])} reused" if plan.get("reused") else "")]
     for r in plan.get("reused", []):
         out.append(f"  reuse {r['step']}  {r['command']}  run {r['run_id']}")
+    if plan.get("goal_existing"):
+        g = plan["goal_existing"]
+        out.append(f"  note: the goal's own output already exists in run {g['run_id']} ({g['stage']}); the goal step is kept, "
+                   "leave it out of the submit if that run is what you want")
     for c in plan["choices"]:
         out.append(f"  choice {c['key']}: {c['chosen']} (or {', '.join(o for o in c['options'] if o != c['chosen'])})")
     for s in plan["steps"]:

@@ -2,7 +2,7 @@
 // DataSource over the local daemon (daemon-api.md): the export tree under /v1/dataset plus run control and query.
 import {
   DataSourceError,
-  type DaemonDataSource, type Job, type JobRequest, type Preset, type RunControl, type RunEvent, type RunStatus, type RunView, type CliChoices,
+  type DaemonDataSource, type Job, type JobRequest, type Preset, type RunControl, type RunEvent, type JobStatus, type RunStatus, type RunView, type Plan, type CliFlow, type FlowPlan, type CliChoices,
   type RunFile, type RunManifest, type RunSummary, type StageInfo, type StatsQuery, type StatsResult,
 } from "./contract";
 import { ExportReader, type Fetch, type Source } from "./static";
@@ -27,9 +27,12 @@ async function failure(res: Response, what: string): Promise<DataSourceError> {
   }
 }
 
-const query = (params: Record<string, string | number | undefined>) => {
+const query = (params: Record<string, string | number | boolean | string[] | undefined>) => {
   const q = new URLSearchParams();
-  for (const [k, v] of Object.entries(params)) if (v !== undefined) q.set(k, String(v));
+  for (const [k, v] of Object.entries(params)) {
+    if (Array.isArray(v)) for (const x of v) q.append(k, x);
+    else if (v !== undefined) q.set(k, String(v));
+  }
   const s = q.toString();
   return s ? "?" + s : "";
 };
@@ -134,7 +137,7 @@ export class DaemonSource extends ExportReader implements DaemonDataSource {
   readonly run: RunControl = {
     stages: () => this.items<StageInfo>("/stages"),
     runs: (f: { stage?: string; status?: RunStatus; limit?: number } = {}) => this.items<RunSummary>("/runs" + query(f)),
-    jobs: (f: { status?: RunStatus; limit?: number } = {}) => this.items<Job>("/jobs" + query(f)),
+    jobs: (f: { status?: JobStatus; limit?: number } = {}) => this.items<Job>("/jobs" + query(f)),
     manifest: (runId) => this.call<RunManifest>("GET", `/runs/${encodeURIComponent(runId)}`),
     cliSchema: () => this.call<unknown>("GET", "/cli/schema"),
     cliChoices: (q) =>
@@ -166,6 +169,12 @@ export class DaemonSource extends ExportReader implements DaemonDataSource {
     cancel: (id) => this.call<Job>("POST", `/jobs/${encodeURIComponent(id)}/cancel`, {}),
     pause: (id) => this.call<Job>("POST", `/jobs/${encodeURIComponent(id)}/pause`, {}),
     resume: (id) => this.call<Job>("POST", `/jobs/${encodeURIComponent(id)}/resume`, {}),
+    submitPlan: (steps) => this.call<Plan>("POST", "/plans", { steps }),
+    plan: (id) => this.call<Plan>("GET", `/plans/${encodeURIComponent(id)}`),
+    cancelPlan: (id) => this.call<Plan>("POST", `/plans/${encodeURIComponent(id)}/cancel`, {}),
+    cliFlow: () => this.call<CliFlow>("GET", "/cli/flow"),
+    cliPlan: (q) =>
+      this.call<FlowPlan>("GET", "/cli/plan" + query({ goal: q.goal, choose: q.choose, set: q.set, reuse: q.reuse || undefined })),
     adopt: async (stage, runId) => {
       await this.call("PUT", `/current/${encodeURIComponent(stage)}`, { run_id: runId });
       this.clearCache();

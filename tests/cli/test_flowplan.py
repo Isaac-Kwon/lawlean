@@ -178,3 +178,14 @@ def test_confirmation_lists_each_model_stage_once(fl):
     assert flowplan.confirm_text(plan).count("13_sym_run") == 1
     with pytest.raises(executor.StageError):
         flowplan.check_ready(flowplan.build(config.load(), {"kind": "command", "id": "analysis.survey-penalty"}, flow=fl))
+
+
+def test_reuse_runs_says_when_the_goal_output_already_exists(ws, capsys):
+    out = config.load().out
+    enum = make_run(out, "01_enumerate")
+    graph = make_run(out, "02_build_graph", [enum.id])
+    code, text, _ = run_cli(capsys, "plan", "graph.build", "--reuse-runs")
+    assert code == 0 and f"already exists in run {graph.id}" in text and "the goal step is kept" in text
+    plan = flowplan.build(config.load(), {"kind": "command", "id": "graph.build"}, reuse=True)
+    assert plan["goal_existing"] == {"run_id": graph.id, "stage": "02_build_graph"} and [s["id"] for s in plan["steps"]] == ["s2"]
+    assert flowplan.build(config.load(), {"kind": "command", "id": "graph.build"})["goal_existing"] is None
