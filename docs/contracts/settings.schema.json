@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lawlean-settings.schema.json",
+  "title": "lawlean user settings (~/.lawlean/settings.json)",
+  "description": "Read by lawlean.platform.settings. No secrets: keys whose names look like secrets are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "patternProperties": {
+    "^_doc": {
+      "type": "string"
+    }
+  },
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "paths": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "type": "string"
+        },
+        "out": {
+          "type": "string"
+        }
+      }
+    },
+    "corpus": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "collection": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "backends": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object"
+      }
+    },
+    "presets": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object"
+      }
+    },
+    "daemon": {
+      "type": "object"
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "workers": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "workers_max": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "pool": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "endpoints"
+          ],
+          "properties": {
+            "endpoints": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "workers": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "defaults": {
+              "type": "object"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "file"
+          ],
+          "properties": {
+            "file": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "hosts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "destination"
+        ],
+        "properties": {
+          "destination": {
+            "type": "string",
+            "description": "ssh destination (an alias of ~/.ssh/config or user@host)"
+          },
+          "workspace": {
+            "type": "string",
+            "description": "the lawlean workspace directory on that host"
+          },
+          "profile": {
+            "type": "string",
+            "description": "compute profile name of that host"
+          }
+        }
+      }
+    }
+  }
+}

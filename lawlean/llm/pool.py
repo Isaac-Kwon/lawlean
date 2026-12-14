@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Load balancing over several LLM endpoints from one JSON file (local Ollama, vLLM/NVIDIA-style OpenAI APIs,
 OpenRouter). The pool has the same interface as lawlean.llm.ollama.Ollama (chat_json, ping, model, backend, host),
-so every script takes it via make_client(); select it with --backends FILE or LAWLEAN_BACKENDS=FILE.
+so every script takes it via make_client(); select it with --backends FILE or LAWLEAN_BACKENDS=FILE, or put the same
+object under "pool" in ~/.lawlean/settings.json (--backends, --backend, LAWLEAN_BACKENDS and LAWLEAN_BACKEND win over it).
 
 Scheduling: each request goes to the endpoint with the most free capacity (weight × free share of
 max_concurrency) that is under its requests-per-minute and daily limits and not cooling down. On failure the
@@ -148,7 +149,8 @@ class Pool:
         self.seed = self.eps[0].client.seed
         self.num_ctx = self.eps[0].client.num_ctx
         self.capacity = sum(e.max_conc for e in self.eps)
-        self.workers = self.workers_cfg or self.capacity
+        # --workers > pool "workers" > settings.json defaults.workers > sum of max_concurrency
+        self.workers = self.workers_cfg or config.settings_workers() or self.capacity
 
     @staticmethod
     def _today() -> str:
@@ -295,6 +297,11 @@ def make_client(host: str | None = None, model: str | None = None, num_ctx: int 
     path = backends or (None if backend else os.environ.get("LAWLEAN_BACKENDS"))
     if path:
         return Pool.from_file(path)
+    # order: --backends > --backend > LAWLEAN_BACKENDS > LAWLEAN_BACKEND > settings.json pool > single-backend defaults
+    if not backend and not os.environ.get("LAWLEAN_BACKEND"):
+        setting = config.pool_setting()
+        if setting:
+            return Pool(setting[0], setting[1])
     if (backend or os.environ.get("LAWLEAN_BACKEND") or "").lower() == "anthropic":
         from lawlean.llm.claude import Claude
         return Claude(model, max_tokens)
