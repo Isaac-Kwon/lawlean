@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """F7.1 / F7.2: the text in force on a reference date for the laws whose pinned text is not.
 
   python scripts/02e_inforce.py list                 # F7.1: versions in force on 2026-12-09 -> out/runs/<id>-inforce-list-xxxx
@@ -8,9 +9,12 @@
   python scripts/02e_inforce.py selftest FILE.json   # convert a cached eflaw file to stdout
 
 Requests, refusal checks and the cache layout (eflaw/<MST>-<efYd>.json) are those of scripts/collect_lawgo_all.py
-(`request`, `body_job`); the key is read from the environment variable LAWGO_OC and is never printed or written.
+(`request`, `body_job`); the key is LAWGO_OC (environment or ~/.lawlean/secrets.json) and is never printed or written.
 Cached answers of data/collection/lawgo-api/eflaw are read first (read-only); new answers go to the overlay.
-Progress bars (lawlean.platform.log) show on a terminal and fall back to plain lines otherwise.
+`fetch` draws a dashboard (lawlean.platform.dashkit, q stops after the current request) on a terminal and writes
+status lines otherwise or with --plain. `list` and `convert` show progress bars (lawlean.platform.log).
+As `lawlean-cli collection inforce-list|inforce-fetch|inforce-convert` the stages pass the workspace paths, --dest and
+--summary; run by hand the defaults below apply.
 """
 from __future__ import annotations
 
@@ -30,7 +34,7 @@ ROOT = HERE.parent
 sys.path[:0] = [str(ROOT), str(HERE)]
 
 from lawlean.corpus import inforce  # noqa: E402
-from lawlean.platform import log  # noqa: E402
+from lawlean.platform import config, dashkit, log, progress  # noqa: E402
 from lawlean.quality.runio import Run, git, pins, workspace  # noqa: E402
 
 WS = workspace()
@@ -39,6 +43,7 @@ CACHE = WS / "data/collection/lawgo-api"
 OVERLAY = WS / "data/collection/inforce-20261209"
 LICENSE = "law.go.kr Open API terms of use"
 SOURCE = "https://open.law.go.kr (www.law.go.kr/DRF)"
+MAX_FAILURES = 10                # fetch stops after this many failed versions in a row
 
 
 def now() -> str:
@@ -60,10 +65,12 @@ def read_jsonl(p: Path) -> list[dict]:
     return [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines() if x.strip()]
 
 
-def latest_list_run() -> Path:
-    runs = sorted((WS / "out/runs").glob("*-inforce-list-*"))
+def latest_list_run(runs_dir: Path) -> Path:
+    """The newest finished list, whether made by this script (inforce-list) or by the stage (inforce_list)."""
+    runs = sorted((p for pat in ("*-inforce-list-*", "*-inforce_list-*") for p in Path(runs_dir).glob(pat)
+                   if (p / "inforce.jsonl").is_file()), key=lambda p: p.name)
     if not runs:
-        sys.exit("no inforce-list run yet: run `02e_inforce.py list` first")
+        sys.exit("no inforce list yet: run `02e_inforce.py list` or `lawlean-cli collection inforce-list` first")
     return runs[-1]
 
 
@@ -74,14 +81,13 @@ def cmd_list(a) -> None:
     versions = inforce.read_list(Path(a.cache))
 
     def read_text(law: dict) -> str:
-        return (WS / "data/legalize-kr" / str(law["file"]).replace("\\", "/")).read_text(encoding="utf-8")
+        return (Path(a.repo) / str(law["file"]).replace("\\", "/")).read_text(encoding="utf-8")
 
     params = {"date": a.date, "laws": str(a.laws), "cache": "data/collection/lawgo-api/eflawList",
               "made_by": "rule (lawlean.corpus.inforce.plan), no model", "rule": "latest 시행일자 <= date among the versions of the law (법령ID); ties: later 공포일자, then larger MST"}
-    state = pins(WS / "data", ("legalize-kr",))
-    with Run("inforce-list", params=params, inputs=[Path(a.laws)], corpora=state) as run:
+    def write(out: Path) -> Counter:
         rows = inforce.plan(laws, versions, a.date, read_text)
-        with (run.dir / "inforce.jsonl").open("w", encoding="utf-8", newline="\n") as fh:
+        with (out / "inforce.jsonl").open("w", encoding="utf-8", newline="\n") as fh:
             for r in log.track(rows, desc="laws", unit="laws"):
                 fh.write(json.dumps(r, ensure_ascii=False) + "\n")
         c = Counter()
@@ -99,9 +105,19 @@ def cmd_list(a) -> None:
             if r["zero_class"]:
                 c["zero_" + r["zero_class"] + ("_" + r["zero_detail"] if r["zero_class"] == "other" else "")] += 1
                 c["zero_articles"] += 1
-        run.stats = dict(sorted(c.items()))
-        (run.dir / "summary.md").write_text(summary(rows, c, a.date), encoding="utf-8", newline="\n")
-    print(json.dumps({"run": str(run.dir), **run.stats}, ensure_ascii=False, indent=1))
+        (out / "summary.md").write_text(summary(rows, c, a.date), encoding="utf-8", newline="\n")
+        return c
+
+    if a.dest:                   # the stage's own run directory: it has the manifest
+        out = Path(a.dest)
+        out.mkdir(parents=True, exist_ok=True)
+        stats = dict(sorted(write(out).items()))
+    else:
+        state = pins(WS / "data", ("legalize-kr",))
+        with Run("inforce-list", params=params, inputs=[Path(a.laws)], corpora=state) as run:
+            out = run.dir
+            stats = run.stats = dict(sorted(write(out).items()))
+    print(json.dumps({"run": str(out), **stats}, ensure_ascii=False, indent=1))
 
 
 def summary(rows: list[dict], c: Counter, date: str) -> str:
@@ -136,13 +152,16 @@ def stem(r: dict) -> str:
     return f"{r['mst']}-{r['ef']}"
 
 
-def targets(a) -> list[dict]:
-    run = Path(a.list_run) if a.list_run else latest_list_run()
+def list_run(a) -> Path:
+    return Path(a.list_run) if a.list_run else latest_list_run(Path(a.runs))
+
+
+def targets(run: Path) -> list[dict]:
     return [r for r in read_jsonl(run / "inforce.jsonl") if r["need_overlay"]]
 
 
-def cached_path(r: dict) -> Path | None:
-    for base in (OVERLAY / "lawgo-api" / "eflaw", CACHE / "eflaw"):
+def cached_path(r: dict, overlay: Path, cache: Path) -> Path | None:
+    for base in (overlay / "lawgo-api" / "eflaw", cache / "eflaw"):
         p = base / (stem(r) + ".json")
         if p.is_file():
             return p
@@ -156,66 +175,134 @@ def request_job(r: dict):
     return body_job(spec, (r["mst"], r["ef"]))
 
 
+def write_summary(path: str | None, doc: dict) -> None:
+    if path:
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        Path(path).write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+
+class View:
+    """Dashboard on a terminal, status lines otherwise."""
+
+    def __init__(self, total: int, plain: bool) -> None:
+        self.total, self.t0 = total, time.monotonic()
+        self.board = dashkit.Dashboard() if dashkit.use_tui(plain) else None
+        self.ticker = dashkit.Ticker(10.0)
+        self.recent: list[str] = []
+
+    def __enter__(self) -> "View":
+        if self.board:
+            self.board.enter()
+        return self
+
+    def __exit__(self, *exc) -> None:
+        if self.board:
+            self.board.leave()
+
+    def stop_asked(self) -> bool:
+        return bool(self.board) and "q" in self.board.keys()
+
+    def update(self, saved: int, failed: int, last: str = "") -> None:
+        done = saved + failed
+        progress.step("eflaw", done, self.total or None)
+        if last:
+            self.recent = [*self.recent, last][-200:]
+        spent = time.monotonic() - self.t0
+        text = f"{done:,}/{self.total:,}  saved {saved:,}  failed {failed:,}"
+        if done:
+            text += f"  ETA {dashkit.dur(spent / done * (self.total - done))}"
+        if self.board is None:
+            if done and (self.ticker.due() or done == self.total):
+                print(f"[{int(spent):4d}s] eflaw: {text}", file=sys.stderr, flush=True)
+            return
+        th, size = self.board.theme(), self.board.size()
+        head = [dashkit.progress_line(done, max(self.total, 1), size[0] - 5, th, text)]
+        self.board.draw(dashkit.batch_screen(size, th, dashkit.Line(("In-force texts (F7.2)", "title")), head,
+                                             log=self.recent, rtitle=dashkit.Line((f"{int(spent)} s", "dim")),
+                                             keys=[("q", "stop")]))
+
+
 def cmd_fetch(a) -> None:
     from lawlean.llmops import lawgo
-    rows = targets(a)
-    key = os.environ.get(lawgo.KEY_NAME, "")
-    todo = [r for r in rows if cached_path(r) is None]
-    OVERLAY.mkdir(parents=True, exist_ok=True)
+    run, overlay, cache = list_run(a), Path(a.overlay), Path(a.cache)
+    rows = targets(run)
+    todo = [r for r in rows if cached_path(r, overlay, cache) is None]
+    overlay.mkdir(parents=True, exist_ok=True)
     reqs = []
     for r in rows:
         j = request_job(r)
         reqs.append({"uid": r["uid"], "service": j.service, "parameters": j.params, "cache_file": f"eflaw/{stem(r)}.json",
-                     "cached": cached_path(r) is not None})
-    (OVERLAY / "requests.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in reqs),
+                     "cached": cached_path(r, overlay, cache) is not None})
+    (overlay / "requests.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in reqs),
                                             encoding="utf-8", newline="\n")
     print(f"{len(rows)} versions to convert, {len(rows) - len(todo)} already cached, {len(todo)} to request "
-          f"(list: {OVERLAY / 'requests.jsonl'})")
-    if a.dry_run or not key:
-        why = "dry run" if a.dry_run else f"{lawgo.KEY_NAME} is not set"
-        print(f"no requests sent ({why}). Needs user: {lawgo.KEY_NAME}" if not key else "no requests sent (dry run)")
+          f"(list: {overlay / 'requests.jsonl'})")
+    doc = {"version_list_run": run.name, "versions": len(rows), "cached": len(rows) - len(todo), "to_request": len(todo)}
+    key = "" if a.dry_run else config.get_secret(lawgo.KEY_NAME)
+    if not key:
+        print("no requests sent (dry run)" if a.dry_run else
+              f"no requests sent ({lawgo.KEY_NAME} is not set). Needs user: {lawgo.KEY_NAME}")
+        write_summary(a.summary, {**doc, "saved": 0, "failed": 0})
         return
     from collect_lawgo_all import Fail, http_get, request, write_bytes
-    done = failed = 0
+    done = failed = streak = 0
     errors = []
-    for r in log.track(todo, desc="eflaw", unit="versions"):
-        job = request_job(r)
-        for attempt in range(4):
-            try:
-                body, ext = request(job, key, http_get)
-                write_bytes(OVERLAY / "lawgo-api" / "eflaw" / (stem(r) + ext), body)
-                done += 1
+    stopped = ""
+    with View(len(todo), a.plain) as view:
+        view.update(0, 0)
+        for r in todo:
+            if view.stop_asked():
+                stopped = "stopped by the user"
                 break
-            except Fail as e:
-                if not e.transient or attempt == 3:
-                    failed += 1
-                    errors.append({"uid": r["uid"], "file": stem(r), "cause": getattr(e, "cause", ""), "message": str(e)[:200]})
+            job = request_job(r)
+            for attempt in range(4):
+                try:
+                    body, ext = request(job, key, http_get)
+                    write_bytes(overlay / "lawgo-api" / "eflaw" / (stem(r) + ext), body)
+                    done += 1
+                    streak = 0
+                    last = f"saved {stem(r)} {r['uid']}"
                     break
-                time.sleep((3, 15, 45)[attempt])
-        time.sleep(a.gap)
-    (OVERLAY / "fetch-log.json").write_text(json.dumps({"finished": now(), "saved": done, "failed": failed, "errors": errors},
-                                                       ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
-    print(f"saved {done}, failed {failed}")
+                except Fail as e:
+                    if not e.transient or attempt == 3:
+                        failed += 1
+                        streak += 1
+                        message = lawgo.scrub(str(e), key)[:200]
+                        errors.append({"uid": r["uid"], "file": stem(r), "cause": getattr(e, "cause", ""), "message": message})
+                        last = f"failed {stem(r)} {r['uid']}: {message}"
+                        break
+                    time.sleep((3, 15, 45)[attempt])
+            view.update(done, failed, last)
+            if streak >= MAX_FAILURES:
+                stopped = f"{MAX_FAILURES} failures in a row"
+                break
+            time.sleep(a.gap)
+    log_doc = {"finished": now(), "saved": done, "failed": failed, "stopped": stopped, "errors": errors}
+    write_summary(str(overlay / "fetch-log.json"), log_doc)
+    write_summary(a.summary, {**doc, **log_doc})
+    print(f"saved {done}, failed {failed}" + (f", {stopped}" if stopped else ""))
+    if failed or stopped:
+        sys.exit(1)
 
 
 # ── convert (F7.2) ─────────────────────────────────────────────────────────────────────────────────
 
 def cmd_convert(a) -> None:
-    run_dir = Path(a.list_run) if a.list_run else latest_list_run()
-    rows = targets(a)
+    run_dir, overlay, cache = list_run(a), Path(a.overlay), Path(a.cache)
+    rows = targets(run_dir)
     items, missing, stats = [], [], Counter()
     for r in log.track(rows, desc="convert", unit="laws"):
-        src = cached_path(r)
+        src = cached_path(r, overlay, cache)
         if src is None:
             missing.append(stem(r))
             continue
         text = inforce.convert(json.loads(src.read_text(encoding="utf-8")), r["mst"])
         rel = r["file"]
-        dst = OVERLAY / rel
+        dst = overlay / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_text(text, encoding="utf-8", newline="\n")
         stats["converted"] += 1
-        stats["from_" + ("lawgo-api cache" if CACHE in src.parents else "overlay fetch")] += 1
+        stats["from_" + ("lawgo-api cache" if cache in src.parents else "overlay fetch")] += 1
         items.append({"path": rel, "kind": "markdown", "sha256": sha256(dst), "uid": r["uid"], "title": r["title"],
                       "law_id": r["law_id"], "mst": r["mst"], "effective": r["ef"], "pinned_mst": r["pinned_mst"],
                       "pinned_effective": r["pinned_effective"], "multi_ef": r.get("multi_ef") or [],
@@ -238,7 +325,10 @@ def cmd_convert(a) -> None:
                       "the cached response (tests/corpus/test_inforce.py)",
         "stats": dict(stats), "missing": missing, "items": items,
     }
-    (OVERLAY / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    overlay.mkdir(parents=True, exist_ok=True)
+    (overlay / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    write_summary(a.summary, {"version_list_run": run_dir.name, "status": manifest["status"], "stats": dict(stats),
+                              "missing": missing})
     print(json.dumps(dict(stats), ensure_ascii=False))
 
 
@@ -254,13 +344,20 @@ def main(argv=None) -> None:
     s.add_argument("--date", default=inforce.DATE)
     s.add_argument("--laws", default=str(LAWS))
     s.add_argument("--cache", default=str(CACHE))
+    s.add_argument("--repo", default=str(WS / "data/legalize-kr"), help="pinned legalize-kr checkout")
+    s.add_argument("--dest", help="write the outputs here (platform adapter) instead of a new run")
     s.set_defaults(fn=cmd_list)
     for name, fn in (("fetch", cmd_fetch), ("convert", cmd_convert)):
         s = sub.add_parser(name)
         s.add_argument("--list-run", help="inforce-list run directory (default: the latest)")
+        s.add_argument("--runs", default=str(WS / "out/runs"), help="run store searched for the latest list")
+        s.add_argument("--cache", default=str(CACHE), help="law.go.kr response cache (read only)")
+        s.add_argument("--overlay", default=str(OVERLAY), help="overlay directory to fill")
+        s.add_argument("--summary", help="write the counts of this invocation to this file")
         if name == "fetch":
             s.add_argument("--dry-run", action="store_true")
             s.add_argument("--gap", type=float, default=0.2, help="seconds between requests")
+            s.add_argument("--plain", "--no-tui", action="store_true", help="status lines instead of the screen")
         s.set_defaults(fn=fn)
     s = sub.add_parser("selftest")
     s.add_argument("file")

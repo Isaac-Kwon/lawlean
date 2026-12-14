@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """In-force versions at a reference date, and their conversion to the legalize-kr markdown layout (PLAN F7.1, F7.2).
 
 The pinned legalize-kr snapshot holds the latest promulgated text of every law. For laws whose latest text takes

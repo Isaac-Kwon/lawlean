@@ -101,7 +101,8 @@ EXPOSE: dict[str, dict[str, Opt]] = {
                           "no_color": Opt(BOOL)},
 }
 # parameters that name a run and reach the script as that run's directory
-RUN_DIR_PARAMS: dict[str, tuple[str, ...]] = {"02_build_graph": ("rule_records",)}
+RUN_DIR_PARAMS: dict[str, tuple[str, ...]] = {"02_build_graph": ("rule_records",), "inforce_fetch": ("list_run",),
+                                              "inforce_convert": ("list_run",)}
 
 
 def flag_of(name: str, opt: Opt) -> str:
@@ -200,6 +201,7 @@ def fixed_flags(args: list[str]) -> dict[str, str]:
 
 STOP_LIST = Stop("listed what it would work on and stopped", offline=True)
 STOPS: dict[str, dict[str, Stop]] = {
+    "inforce_fetch": {"dry_run": Stop("listed the requests and stopped; no request was sent", offline=True)},
     "lawgo_collect": {"dry_run": Stop("counted the requests and the expected time and stopped; no request was sent", offline=True)},
     "lawgo_collect_all": {
         "probe": Stop("sent one request per target to check the key and the services, then stopped; answers went to _probe/"),

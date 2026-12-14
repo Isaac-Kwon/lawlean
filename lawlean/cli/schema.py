@@ -66,6 +66,8 @@ STAGE_COMMANDS = {
     "01c_ccourt": ("collection", "ccourt"), "lawgo_collect": ("collection", "lawgo-collect"),
     "lawgo_collect_all": ("collection", "lawgo-collect-all"), "lawgo_build": ("collection", "lawgo-build"),
     "lawgo_reconcile": ("collection", "lawgo-reconcile"),
+    "inforce_list": ("collection", "inforce-list"), "inforce_fetch": ("collection", "inforce-fetch"),
+    "inforce_convert": ("collection", "inforce-convert"),
     "02a_alias_table": ("graph", "alias-table"), "02_build_graph": ("graph", "build"),
     "02b_ext_graph": ("graph", "ext-graph"), "02c_precedent_graph": ("graph", "precedent-graph"),
     "18_closure": ("graph", "closure"), "lawmap": ("graph", "lawmap"),
@@ -87,6 +89,7 @@ STAGE_COMMANDS = {
 
 # option dest -> (provider, provider_args)
 BY_NAME = {
+    "list_run": ("runs", {"stage": "inforce_list,inforce-list"}),
     "law": ("laws", {}), "laws": ("laws", {}), "only": ("laws", {}),
     "model": ("models", {}), "haiku_model": ("models", {}), "nemotron_model": ("models", {}),
     "backends": ("backend_profiles", {}), "profile": ("profiles", {}),

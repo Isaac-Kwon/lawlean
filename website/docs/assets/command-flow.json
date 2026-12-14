@@ -251,6 +251,37 @@
     "analysis.implicit-terms"
    ]
   },
+  "inforce_convert": {
+   "desc": "Counts of the in-force texts converted into the overlay.",
+   "desc_ko": "오버레이로 변환한 시행 본문 건수.",
+   "paths": [
+    "inforce_convert.json"
+   ],
+   "producers": [
+    "collection.inforce-convert"
+   ]
+  },
+  "inforce_fetch": {
+   "desc": "Counts of the law.go.kr requests for the in-force texts.",
+   "desc_ko": "시행 본문의 국가법령정보 요청 건수.",
+   "paths": [
+    "inforce_fetch.json"
+   ],
+   "producers": [
+    "collection.inforce-fetch"
+   ]
+  },
+  "inforce_list": {
+   "desc": "Versions in force on a date for the laws whose pinned text is not.",
+   "desc_ko": "고정 본문이 시행 중이 아닌 법령의 기준일 시행 버전 목록.",
+   "paths": [
+    "inforce.jsonl",
+    "summary.md"
+   ],
+   "producers": [
+    "collection.inforce-list"
+   ]
+  },
   "law_graph": {
    "desc": "Law-level graph: node and edge tables (CSV) and the law order.",
    "desc_ko": "법령 단위 그래프(노드와 간선 CSV)와 법령 순서.",
@@ -1113,6 +1144,17 @@
   {
    "artifacts": [
     {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "collection.inforce-list"
+  },
+  {
+   "artifacts": [
+    {
      "artifact": "units",
      "option": "--units",
      "required": false
@@ -1604,6 +1646,28 @@
    ],
    "from": "collection.enumerate-ext",
    "to": "graph.precedent-graph"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "inforce_list",
+     "option": "--list-run",
+     "required": false
+    }
+   ],
+   "from": "collection.inforce-list",
+   "to": "collection.inforce-convert"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "inforce_list",
+     "option": "--list-run",
+     "required": false
+    }
+   ],
+   "from": "collection.inforce-list",
+   "to": "collection.inforce-fetch"
   },
   {
    "artifacts": [
@@ -3392,6 +3456,192 @@
    "summary": "Enumerate administrative rules, ordinances or precedents",
    "summary_ko": "행정규칙, 조례, 판례 열거",
    "target": "01b_enumerate_ext"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "collection",
+   "id": "collection.inforce-convert",
+   "inputs": [
+    {
+     "artifact": "inforce_list",
+     "from": [
+      "collection.inforce-list"
+     ],
+     "option": "--list-run",
+     "required": false,
+     "run_of_stage": "inforce_list,inforce-list",
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "inforce-convert",
+   "options": {
+    "list_run": {
+     "help": "In-force list to convert: an inforce-list run (default: the latest).",
+     "help_ko": "변환할 시행 버전 목록: inforce-list 실행(기본값: 최신).",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "inforce_convert",
+     "optional": false,
+     "paths": [
+      "inforce_convert.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Convert the fetched in-force texts to the legalize-kr layout",
+   "summary_ko": "받은 시행 본문을 legalize-kr 형식 오버레이로 변환",
+   "target": "inforce_convert"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWGO_OC",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "collection",
+   "id": "collection.inforce-fetch",
+   "inputs": [
+    {
+     "artifact": "inforce_list",
+     "from": [
+      "collection.inforce-list"
+     ],
+     "option": "--list-run",
+     "required": false,
+     "run_of_stage": "inforce_list,inforce-list",
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "inforce-fetch",
+   "options": {
+    "list_run": {
+     "help": "In-force list to fetch for: an inforce-list run (default: the latest).",
+     "help_ko": "본문을 받을 시행 버전 목록: inforce-list 실행(기본값: 최신).",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "inforce_fetch",
+     "optional": false,
+     "paths": [
+      "inforce_fetch.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "io",
+   "secrets": [
+    "LAWGO_OC"
+   ],
+   "summary": "Fetch the in-force texts from law.go.kr into the overlay",
+   "summary_ko": "기준일에 시행 중인 본문을 law.go.kr에서 받기",
+   "target": "inforce_fetch"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "collection",
+   "id": "collection.inforce-list",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "inforce-list",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "inforce_list",
+     "optional": false,
+     "paths": [
+      "inforce.jsonl",
+      "summary.md"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Versions in force on a date for the laws whose pinned text is not",
+   "summary_ko": "고정 본문이 시행 중이 아닌 법령의 기준일 시행 버전 목록",
+   "target": "inforce_list"
   },
   {
    "env": [
