@@ -20,7 +20,7 @@ lawlean --attach <run_id>     # read-only dashboard of a run started outside the
 | `--attach RUN_ID` | Read-only dashboard of `out/runs/<run_id>/`. No daemon is started or needed. See [attach to a finished run](#attach-to-a-finished-run). |
 | `--help` | Lists these options. |
 
-There are no other options. There is no `--plain` flag and no `--host` flag, and the colour and glyph settings of the script dashboards (`NO_COLOR`, `LAWLEAN_TUI`) do not apply to `lawlean`: it always draws with Unicode box characters and colours.
+There are no other options. There is no `--plain` flag and no `--host` flag. The text language of the job dashboard follows `LAWLEAN_LANG` (`ko` or `en`); when it is unset, a Korean locale (`LC_ALL`, `LC_MESSAGES`, `LANG`) gives Korean and anything else English. The colour and glyph settings of the script dashboards (`NO_COLOR`, `LAWLEAN_TUI`) do not apply to `lawlean`: it always draws with Unicode box characters and colours.
 
 ### When no daemon is running
 
@@ -39,7 +39,7 @@ Four tabs. The header shows the daemon port; `F5` refreshes everything, and the 
 | Commands | every `lawlean-cli` command, with kind and resource class | `Enter` open the launch form, `l` plan that reaches this command |
 | Presets | saved parameter sets | `Enter` launch with these values, `d` delete |
 
-Global keys: `q` detach, `F5` refresh, `Ctrl+K` stop the daemon.
+Global keys: `q` detach, `F5` refresh, `Ctrl+K` stop the daemon. Each tab has a hint line above its table with the keys that work there.
 
 ### Launch form
 
@@ -51,7 +51,7 @@ Global keys: `q` detach, `F5` refresh, `Ctrl+K` stop the daemon.
 
 ### Run view
 
-`Enter` on a run in the Runs tab (or `v` in a job dashboard) opens the steps and results of that run from its `view.json`: `tab` switches between the steps table and the result views, `Up`/`Down` scroll the result views, `esc` goes back. A run without `view.json` says so.
+`Enter` on a run in the Runs tab (or `v` in a job dashboard) opens the steps and results of that run from its `view.json`: `tab` switches between the steps table and the result views, `Up`/`Down` scroll the result views, `t` opens the job of the run (when the daemon has one; a run started outside it says so), `esc` goes back. A run without `view.json` says so.
 
 ## The job dashboard
 
@@ -84,6 +84,7 @@ A job that is not an LLM job shows fewer panels.
 - Below 140 columns: one column.
 - When the window is short (for example 80x24) the least important panels shrink to one summary line each, listed under `summary`. Make the window taller or wider to see them in full.
 - The minimum drawn size is 40x10.
+- The key bar at the bottom shows only whole hints. When the window is narrow it drops the least important ones from the right (`v`, then the gap, workers, and so on); `q` always stays.
 
 The dashboard of an LLM job at 140x38 (two columns) and at 80x24 (summary lines). The data is a fake job.
 
