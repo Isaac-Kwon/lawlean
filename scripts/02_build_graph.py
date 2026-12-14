@@ -23,7 +23,7 @@ Output (same directory):
   unresolved_names.json  unresolved 「법령명」 counts (renamed/repealed laws → alias table)
   graph_report.json
 Usage:
-  python scripts/02_build_graph.py --out out [--aliases aliases.json]   # {"old name": "법령ID"}
+  python scripts/02_build_graph.py --out out [--aliases aliases.json]   # {"old name": "law id" or "full title"}
   python scripts/02_build_graph.py --out out --overlay DIR   # DIR/kr/<dir>/<kind>.md replaces the pinned law of the
                                                               # same 법령ID (in-force texts, F7.2); OUT is changed in place
 A manifest.json is written to OUT (inputs with hashes, command, overlay files, outputs).
@@ -54,7 +54,7 @@ the outputs are byte-identical for any N, and -v/-vv lines of that loop are not 
 
 사용:
   python scripts/02_build_graph.py --out out
-  python scripts/02_build_graph.py --out out --aliases aliases.json   # {"구 법령명": "법령ID"}
+  python scripts/02_build_graph.py --out out --aliases aliases.json   # {"구 법령명": "법령ID" 또는 "정식 법령명"}
 """
 from __future__ import annotations
 
@@ -79,7 +79,7 @@ from lawlean.graph.order import dependency_order  # noqa: E402
 from lawlean.llmops.lawgo import delegation_class  # noqa: E402
 from lawlean.corpus import buchik  # noqa: E402
 from lawlean.corpus.ids import law_uid, make_uid, normalize_title  # noqa: E402
-from lawlean.graph.refs import RE_AMENDING_TITLE, Ctx, declared_scopes, iter_definitions, iter_refs  # noqa: E402
+from lawlean.graph.refs import RE_AMENDING_TITLE, add_aliases, Ctx, declared_scopes, iter_definitions, iter_refs  # noqa: E402
 from lawlean.graph.repair import repair  # noqa: E402
 from lawlean.quality import dates  # noqa: E402
 
@@ -522,8 +522,8 @@ def main() -> None:
             name_index["헌법"] = name_index["대한민국헌법"] = l["law_id"]
     name_index = {k: v for k, v in name_index.items() if v}
     if args.aliases:
-        for k, v in json.loads(args.aliases.read_text(encoding="utf-8")).items():
-            name_index[normalize_title(k)] = v
+        add_aliases(name_index, json.loads(args.aliases.read_text(encoding="utf-8")),
+                    {l["law_id"] for l in laws})
     # 01 links a subordinate statute to whichever law of the parent's title it saw last, which may be a
     # superseded one; take the one the name index takes
     for l in laws:

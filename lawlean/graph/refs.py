@@ -27,7 +27,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Iterator
 
-from lawlean.corpus.ids import MOK_ORDER, make_uid, law_uid
+from lawlean.corpus.ids import MOK_ORDER, make_uid, law_uid, normalize_title
 
 Q = r"[\"“”']"  # 따옴표 변형
 
@@ -544,3 +544,16 @@ def expand_aliases(text: str, aliases: dict[str, str]) -> str:
             continue
         text = re.sub(r"(?<![가-힣」])" + re.escape(short) + r"(?=\s*제\d)", "「" + full + "」", text)
     return text
+
+
+def add_aliases(name_index: dict[str, str], table: dict[str, str], law_ids: set[str]) -> None:
+    """Add a short-name table to a name index of {normalized name: law id}.
+
+    A value is either a law id (a hand-written table; it wins over the index) or a full title
+    (the table of 02a_alias_table; it never replaces a real title). Unknown targets are skipped.
+    """
+    for short, target in table.items():
+        if target in law_ids:
+            name_index[normalize_title(short)] = target
+        elif law_id := name_index.get(normalize_title(target)):
+            name_index.setdefault(normalize_title(short), law_id)
