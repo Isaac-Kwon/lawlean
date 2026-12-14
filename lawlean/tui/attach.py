@@ -16,6 +16,7 @@ from textual.screen import Screen
 from textual.widgets import Static
 
 from lawlean.platform import config, progress, runs
+from lawlean.tui import animation
 from lawlean.tui.jobscreen import DEFAULT_INTERVAL, INTERVALS, KEYS_READONLY, TABS, job_lines, ui_lang
 
 REFRESH = 1.0
@@ -123,6 +124,7 @@ class AttachApp(App):
 
     def __init__(self, directory: Path):
         super().__init__()
+        animation.install(self)
         self.directory = directory
         self.sub_title = f"attached to {directory.name}"
 

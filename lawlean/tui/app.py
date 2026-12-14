@@ -27,7 +27,7 @@ from lawlean.daemon import client as daemon_client
 from lawlean.platform import config
 from lawlean.tui.forms import CommandForm
 from lawlean.platform import view as viewdoc
-from lawlean.tui import planscreen, viewscreen
+from lawlean.tui import animation, planscreen, viewscreen
 from lawlean.tui.jobscreen import DEFAULT_INTERVAL, INTERVALS, TABS, job_lines, progress_lines, ui_lang
 
 REFRESH = 1.0
@@ -381,6 +381,7 @@ class Lawlean(App):
 
     def __init__(self, client, refresh: float = REFRESH, cfg=None, plan_id: str | None = None, job_id: str | None = None):
         super().__init__()
+        animation.install(self)
         self.client, self.refresh_every, self.open_plan, self.open_job_id = client, refresh, plan_id, job_id
         self.cfg = cfg or config.load()
         self.jobs: dict[str, dict] = {}
