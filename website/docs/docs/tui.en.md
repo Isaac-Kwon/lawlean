@@ -8,6 +8,7 @@ It needs a real terminal. When output is piped or redirected it prints `lawlean 
 
 ```bash
 lawlean                       # the main screen: Jobs, Runs, Commands, Presets
+lawlean --host <alias>        # the same screen, on a remote host (see "Remote hosts")
 lawlean --job <job_id>        # open the dashboard of one job directly
 lawlean --plan <plan_id>      # open the view of a submitted plan
 lawlean --attach <run_id>     # read-only dashboard of a run started outside the daemon
@@ -18,9 +19,10 @@ lawlean --attach <run_id>     # read-only dashboard of a run started outside the
 | `--job JOB_ID` | Opens the main screen with the dashboard of this job on top. `esc` goes back to the lists. An unknown id shows an error and stays on the lists. |
 | `--plan PLAN_ID` | Opens the plan view of a plan sent with `lawlean-cli flow plan --submit` (see [command line](cli.md)). |
 | `--attach RUN_ID` | Read-only dashboard of `out/runs/<run_id>/`. No daemon is started or needed. See [attach to a finished run](#attach-to-a-finished-run). |
+| `--host ALIAS` | Starts on this remote host (an alias of the hosts file; `local` is this computer). Default: `LAWLEAN_HOST`, else this computer. See [remote hosts](#remote-hosts). |
 | `--help` | Lists these options. |
 
-There are no other options. There is no `--plain` flag and no `--host` flag. The text language of the job dashboard follows `LAWLEAN_LANG` (`ko` or `en`); when it is unset, a Korean locale (`LC_ALL`, `LC_MESSAGES`, `LANG`) gives Korean and anything else English. The colour and glyph settings of the script dashboards (`NO_COLOR`, `LAWLEAN_TUI`) do not apply to `lawlean`: it always draws with Unicode box characters and colours.
+There are no other options. There is no `--plain` flag. The text language of the job dashboard follows `LAWLEAN_LANG` (`ko` or `en`); when it is unset, a Korean locale (`LC_ALL`, `LC_MESSAGES`, `LANG`) gives Korean and anything else English. The colour and glyph settings of the script dashboards (`NO_COLOR`, `LAWLEAN_TUI`) do not apply to `lawlean`: it always draws with Unicode box characters and colours.
 
 ### When no daemon is running
 
@@ -30,7 +32,7 @@ There are no other options. There is no `--plain` flag and no `--host` flag. The
 
 ## The main screen
 
-Four tabs. The header shows the daemon port; `F5` refreshes everything, and the Jobs tab also refreshes by itself every second.
+Four tabs. Below the header, the host bar names the selected host and the state of its connection. The header shows the daemon port or the host alias; `F5` refreshes everything, and the Jobs tab also refreshes by itself every second.
 
 | Tab | Content | Keys |
 |---|---|---|
@@ -39,7 +41,7 @@ Four tabs. The header shows the daemon port; `F5` refreshes everything, and the 
 | Commands | every `lawlean-cli` command, with kind and resource class | `Enter` open the launch form, `l` plan that reaches this command |
 | Presets | saved parameter sets | `Enter` launch with these values, `d` delete |
 
-Global keys: `q` detach, `F5` refresh, `Ctrl+K` stop the daemon. Each tab has a hint line above its table with the keys that work there.
+Global keys: `h` host picker, `q` detach, `F5` refresh, `Ctrl+K` stop the daemon. Each tab has a hint line above its table with the keys that work there.
 
 ### Launch form
 
@@ -160,16 +162,28 @@ A run started outside the daemon (a script run directly, or a finished run) can 
 
 If the run has no `manifest.json`, `lawlean` prints `error: no run <run_id> under ...` and exits with status 1.
 
-### Use it over SSH on a remote host
+## Remote hosts
 
-On the current version the terminal UI talks only to a daemon of the same machine (`127.0.0.1`), so run it where the workspace is:
+The terminal UI can work with the daemon of another computer over SSH while it runs here. Define the host once in `hosts.local.toml` of the workspace (see the [command line](cli.md) and `lawlean-cli host list`); the file is local and never committed.
 
-1. `ssh` to the host that holds the workspace. Use a terminal that is at least 80x24; 140 columns or more gives the two-column layout.
-2. Activate the virtual environment, then run `lawlean` (it starts the daemon if needed).
-3. Quit with `q` to detach. Jobs keep running after you disconnect. For a long session use `tmux` or `screen`.
-4. To only read a run later, `lawlean --attach <run_id>` works without the daemon.
+Press `h` (or start with `lawlean --host <alias>`) to open the **host picker**. It lists `local` (this computer) and every alias with its compute profile, the state of the connection, the time a request takes and, when it applies, the commit difference. `Enter` switches; selecting the current host again reconnects it. No host name, user or path is shown.
 
-There is no `--host` option to connect a local `lawlean` to a remote daemon.
+After a switch, everything follows the selected host: the Jobs, Runs and Presets lists, the job dashboard with its log and Live I/O, the run view, the values behind the `Pick` buttons, the plan view (the host makes the plan with its own runs, data and models) and whatever you submit. Each host keeps its place: the tab, the selected rows and the open screens are there again when you come back. Run forms have no host field; the picker chooses the host.
+
+| Shown in the host bar | Meaning |
+|---|---|
+| `connecting...` | the SSH connection is being opened; the screen stays usable |
+| `connected \| 12 ms` | connected; how long the last request took |
+| `connection lost, retrying` | no answer. It is tried again by itself (after 1, 2, 5, 10, then every 30 seconds). Jobs keep running on the host; the lists keep what was last read |
+| `no daemon runs there` | the host answers but has no daemon. You are asked whether to start one |
+| `cannot connect, retrying` | the first connection failed; the reason follows |
+| `code differs: here ..., there ...` | this checkout and the host's are at different commits. Before anything is submitted you are asked whether to go on |
+
+A pipeline started on a host continues while you look at another host, as long as the TUI is open. Quitting closes the SSH forwards the TUI opened; jobs keep running. `Ctrl+K` on a remote host stops the daemon of that host (it asks first).
+
+### Use it on the remote host itself
+
+You can also run the TUI where the workspace is: `ssh` to the host (a terminal of at least 80x24; 140 columns or more gives the two-column layout), activate the virtual environment, run `lawlean`, and quit with `q` to detach. For a long session use `tmux` or `screen`. To only read a run later, `lawlean --attach <run_id>` works without the daemon.
 
 ## Related pages
 

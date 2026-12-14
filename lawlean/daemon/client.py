@@ -20,6 +20,10 @@ class DaemonError(Exception):
         self.code = code
 
 
+class Unreachable(DaemonError):
+    """No answer at all (not an error the daemon sent)."""
+
+
 class Client:
     def __init__(self, port: int, name: str, token: str | None = None):
         """``token`` is for a daemon reached through an SSH port forward (it is kept in memory only; see remote.py)."""
@@ -31,7 +35,7 @@ class Client:
         try:
             r = self.http.request(method, path, json=body, headers=headers)
         except httpx.HTTPError as e:
-            raise DaemonError(f"daemon not reachable: {e}") from None
+            raise Unreachable(f"daemon not reachable: {e}") from None
         is_json = r.headers.get("content-type", "").startswith("application/json")
         if r.status_code >= 400:
             err = r.json().get("error", {}) if is_json else {}
