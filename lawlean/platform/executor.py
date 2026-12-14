@@ -250,7 +250,7 @@ def prepare(cfg: Config, stage_id: str, params: dict | None = None, input_runs: 
     scoped = stage.id in partial.SCOPED
     if not scoped and (articles or base_run or merge):
         raise StageError(f"bad params for {stage.id}: it does not take an article scope, base_run or merge")
-    for name in stage.secrets:
+    for name in (() if (params or {}).get("dry_run") else stage.secrets):   # a dry run asks no server
         if not get_secret(name):
             raise StageError(f"missing_input: {name} is not set (environment or secrets file)")
     store = runs.Store(cfg.out, cfg.workspace)

@@ -1767,6 +1767,48 @@
      "choices": null,
      "default": null,
      "flags": [
+      "--probe"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Send one request per target to check the key and each service, then stop; answers go to _probe/, not into the data.",
+     "help_ko": "대상마다 요청을 한 번 보내 키와 각 서비스를 확인하고 멈춥니다. 답은 자료가 아니라 _probe/에 저장됩니다.",
+     "multiple": false,
+     "name": "probe",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--dry-run"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Count the requests left per target and the expected time, then stop; no network, no key needed.",
+     "help_ko": "대상별로 남은 요청 수와 예상 시간을 세고 멈춥니다. 네트워크를 쓰지 않고 키도 필요 없습니다.",
+     "multiple": false,
+     "name": "dry_run",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
       "--preset"
      ],
      "free_text": false,

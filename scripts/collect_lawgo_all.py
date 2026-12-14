@@ -1448,7 +1448,9 @@ def main(argv: list[str] | None = None, *, get=None, key: str | None = None) -> 
         return 0
     print(f"cache: {store.root}", flush=True)
     if a.dry_run:
-        dry_run(store, chosen, catalog, a.workers, a.gap)
+        rows = dry_run(store, chosen, catalog, a.workers, a.gap)
+        if a.summary:
+            lawgo.write_atomic(a.summary, json.dumps({"stopped": "dry-run", "targets": len(rows)}) + "\n")
         return 0
     key = key if key is not None else config.get_secret(lawgo.KEY_NAME)
     if not key:
@@ -1456,6 +1458,9 @@ def main(argv: list[str] | None = None, *, get=None, key: str | None = None) -> 
     get = get or http_get
     if a.probe:
         out = probe(store, chosen, catalog, key, get, a.gap)
+        if a.summary:
+            lawgo.write_atomic(a.summary, json.dumps({"stopped": "probe", "results": dict(collections.Counter(
+                r["result"] for r in out))}) + "\n")
         return 0 if all(r["result"] in ("ok", "no-match") for r in out) else 1
     retry = retry_set(a.retry_failed)
     use_tui = dashkit.use_tui(a.plain)

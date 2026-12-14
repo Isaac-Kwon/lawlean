@@ -246,6 +246,8 @@ STAGE_PARAM: dict[tuple[str, str], str] = {
     ("lawgo_collect_all", "limit"): "Stop after this many requests per target.",
     ("lawgo_collect", "retries"): "How many times a failed request is tried again.",
     ("lawgo_collect_all", "retries"): "How many times a failed request is tried again.",
+    ("lawgo_collect_all", "probe"): "Send one request per target to check the key and each service, then stop; answers go to _probe/, not into the data.",
+    ("lawgo_collect_all", "dry_run"): "Count the requests left per target and the expected time, then stop; no network, no key needed.",
     ("lawgo_reconcile", "sample"): "Number of disagreeing links kept as examples in the report.",
     ("18_closure", "depth"): "How many steps of relations to follow from the query.",
     ("18_closure", "group"): "Restrict the closure to one group of units.",
@@ -496,6 +498,10 @@ KO: dict[str, str] = {
         "돌려주는 노드의 최대 수.",
     "Stop after this many items (0 or empty: no limit).":
         "이 개수만큼 처리하면 멈춥니다 (0 또는 비움: 제한 없음).",
+    "Send one request per target to check the key and each service, then stop; answers go to _probe/, not into the data.":
+        "대상마다 요청을 한 번 보내 키와 각 서비스를 확인하고 멈춥니다. 답은 자료가 아니라 _probe/에 저장됩니다.",
+    "Count the requests left per target and the expected time, then stop; no network, no key needed.":
+        "대상별로 남은 요청 수와 예상 시간을 세고 멈춥니다. 네트워크를 쓰지 않고 키도 필요 없습니다.",
     "Stop after this many requests per target.":
         "대상마다 이 횟수만큼 요청하면 멈춥니다.",
     "Stop after this many requests.":

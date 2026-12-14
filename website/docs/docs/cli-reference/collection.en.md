@@ -227,6 +227,8 @@ lawlean-cli collection lawgo-collect-all --job
 | `--gap` | `number` |  |  | free number | Seconds to wait between requests to the same server. |
 | `--retries` | `integer` |  |  | free number | How many times a failed request is tried again. |
 | `--limit` | `integer` |  |  | free number | Stop after this many requests per target. |
+| `--probe` | `boolean` |  |  | switch | Send one request per target to check the key and each service, then stop; answers go to _probe/, not into the data. |
+| `--dry-run` | `boolean` |  |  | switch | Count the requests left per target and the expected time, then stop; no network, no key needed. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
