@@ -52,9 +52,10 @@ Every environment variable lawlean reads. Keys are secrets: no value is shown or
 | `LAWLEAN_TIMEOUT` | user | `number` | `600` | Seconds before one model request is given up. | 600 is used. | 17 |
 | `LAWLEAN_TUI` | user | `boolean` | `1` | Set to 0 to print plain lines instead of the full-screen dashboard. | The dashboard is shown on a terminal. | all |
 | `LAWLEAN_UNITS` | user | `path` |  | units.jsonl for the back-translation of Lean. | The command stops with a message. | `lean.backtranslate` |
-| `LAWLEAN_USER_CONFIG` | user | `path` |  | Path of the user configuration file. | The file lawlean/lawlean.toml in the user configuration directory. | all |
+| `LAWLEAN_USER_CONFIG` | user | `path` |  | Path of the user configuration file. | The file config.toml in the user configuration directory: %APPDATA%/lawlean/config.toml on Windows, ~/Library/Application Support/lawlean/config.toml on macOS, $XDG_CONFIG_HOME/lawlean/config.toml or ~/.config/lawlean/config.toml elsewhere. | all |
 | `LAWLEAN_VERBOSE` | user | `integer` | `1` | Level of detail of the log lines (0 quiet, 1 normal, 2 and more detailed). | 1 is used. | all |
 | `LAWLEAN_VIEWER` | user | `path` |  | Former layout: lawlean-viewer checkout whose desktop/ folder holds the shell. | lawlean-desktop is looked for first. | none (entry point) |
+| `LAWLEAN_WORKERS_MAX` | user | `integer` |  | Most workers a running job may be given with the + key or the daemon control. By default the largest of 16, the backend pool capacity and the workers the job runs now. | The cap is computed per job. | all |
 | `LAWLEAN_WORKSPACE` | user | `path` |  | Workspace directory (the folder that holds data/, out/ and the repositories). | The first directory from the current one upwards that holds data/legalize-kr. | all |
 | `NO_COLOR` | user | `boolean` |  | Any non-empty value turns colours off. | Colours are used. | all |
 | `NVIDIA_API_KEY` | user | `string` | secret | API key of the NVIDIA API (OpenAI-compatible), for pool entries that name it in api_key_env. | Pool entries that name it refuse to start. | 17 |

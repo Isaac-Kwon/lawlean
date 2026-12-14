@@ -127,6 +127,17 @@
       {
        "allowed": null,
        "default": null,
+       "name": "LAWLEAN_WORKERS_MAX",
+       "required": false,
+       "secret": false,
+       "summary": "Most workers a running job may be given with the + key or the daemon control. By default the largest of 16, the backend pool capacity and the workers the job runs now.",
+       "summary_ko": "실행 중인 작업에 + 키나 데몬 제어로 줄 수 있는 작업자의 최대 수. 기본값은 16, 백엔드 풀 용량, 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다.",
+       "type": "integer",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": null,
        "name": "LAWLEAN_WORKSPACE",
        "required": false,
        "secret": false,
@@ -253,6 +264,17 @@
        "secret": false,
        "summary": "Level of detail of the log lines (0 quiet, 1 normal, 2 and more detailed).",
        "summary_ko": "로그 줄의 자세한 정도 (0 조용히, 1 보통, 2 이상 더 자세히).",
+       "type": "integer",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": null,
+       "name": "LAWLEAN_WORKERS_MAX",
+       "required": false,
+       "secret": false,
+       "summary": "Most workers a running job may be given with the + key or the daemon control. By default the largest of 16, the backend pool capacity and the workers the job runs now.",
+       "summary_ko": "실행 중인 작업에 + 키나 데몬 제어로 줄 수 있는 작업자의 최대 수. 기본값은 16, 백엔드 풀 용량, 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다.",
        "type": "integer",
        "when": ""
       },
@@ -604,6 +626,17 @@
        "secret": false,
        "summary": "Level of detail of the log lines (0 quiet, 1 normal, 2 and more detailed).",
        "summary_ko": "로그 줄의 자세한 정도 (0 조용히, 1 보통, 2 이상 더 자세히).",
+       "type": "integer",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": null,
+       "name": "LAWLEAN_WORKERS_MAX",
+       "required": false,
+       "secret": false,
+       "summary": "Most workers a running job may be given with the + key or the daemon control. By default the largest of 16, the backend pool capacity and the workers the job runs now.",
+       "summary_ko": "실행 중인 작업에 + 키나 데몬 제어로 줄 수 있는 작업자의 최대 수. 기본값은 16, 백엔드 풀 용량, 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다.",
        "type": "integer",
        "when": ""
       },
@@ -987,6 +1020,17 @@
       {
        "allowed": null,
        "default": null,
+       "name": "LAWLEAN_WORKERS_MAX",
+       "required": false,
+       "secret": false,
+       "summary": "Most workers a running job may be given with the + key or the daemon control. By default the largest of 16, the backend pool capacity and the workers the job runs now.",
+       "summary_ko": "실행 중인 작업에 + 키나 데몬 제어로 줄 수 있는 작업자의 최대 수. 기본값은 16, 백엔드 풀 용량, 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다.",
+       "type": "integer",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": null,
        "name": "LAWLEAN_WORKSPACE",
        "required": false,
        "secret": false,
@@ -1221,6 +1265,17 @@
       {
        "allowed": null,
        "default": null,
+       "name": "LAWLEAN_WORKERS_MAX",
+       "required": false,
+       "secret": false,
+       "summary": "Most workers a running job may be given with the + key or the daemon control. By default the largest of 16, the backend pool capacity and the workers the job runs now.",
+       "summary_ko": "실행 중인 작업에 + 키나 데몬 제어로 줄 수 있는 작업자의 최대 수. 기본값은 16, 백엔드 풀 용량, 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다.",
+       "type": "integer",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": null,
        "name": "LAWLEAN_WORKSPACE",
        "required": false,
        "secret": false,
@@ -1347,6 +1402,17 @@
        "secret": false,
        "summary": "Level of detail of the log lines (0 quiet, 1 normal, 2 and more detailed).",
        "summary_ko": "로그 줄의 자세한 정도 (0 조용히, 1 보통, 2 이상 더 자세히).",
+       "type": "integer",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": null,
+       "name": "LAWLEAN_WORKERS_MAX",
+       "required": false,
+       "secret": false,
+       "summary": "Most workers a running job may be given with the + key or the daemon control. By default the largest of 16, the backend pool capacity and the workers the job runs now.",
+       "summary_ko": "실행 중인 작업에 + 키나 데몬 제어로 줄 수 있는 작업자의 최대 수. 기본값은 16, 백엔드 풀 용량, 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다.",
        "type": "integer",
        "when": ""
       },
@@ -1706,6 +1772,17 @@
       {
        "allowed": null,
        "default": null,
+       "name": "LAWLEAN_WORKERS_MAX",
+       "required": false,
+       "secret": false,
+       "summary": "Most workers a running job may be given with the + key or the daemon control. By default the largest of 16, the backend pool capacity and the workers the job runs now.",
+       "summary_ko": "실행 중인 작업에 + 키나 데몬 제어로 줄 수 있는 작업자의 최대 수. 기본값은 16, 백엔드 풀 용량, 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다.",
+       "type": "integer",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": null,
        "name": "LAWLEAN_WORKSPACE",
        "required": false,
        "secret": false,
@@ -1901,6 +1978,17 @@
       {
        "allowed": null,
        "default": null,
+       "name": "LAWLEAN_WORKERS_MAX",
+       "required": false,
+       "secret": false,
+       "summary": "Most workers a running job may be given with the + key or the daemon control. By default the largest of 16, the backend pool capacity and the workers the job runs now.",
+       "summary_ko": "실행 중인 작업에 + 키나 데몬 제어로 줄 수 있는 작업자의 최대 수. 기본값은 16, 백엔드 풀 용량, 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다.",
+       "type": "integer",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": null,
        "name": "LAWLEAN_WORKSPACE",
        "required": false,
        "secret": false,
@@ -2024,6 +2112,17 @@
        "secret": false,
        "summary": "Level of detail of the log lines (0 quiet, 1 normal, 2 and more detailed).",
        "summary_ko": "로그 줄의 자세한 정도 (0 조용히, 1 보통, 2 이상 더 자세히).",
+       "type": "integer",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": null,
+       "name": "LAWLEAN_WORKERS_MAX",
+       "required": false,
+       "secret": false,
+       "summary": "Most workers a running job may be given with the + key or the daemon control. By default the largest of 16, the backend pool capacity and the workers the job runs now.",
+       "summary_ko": "실행 중인 작업에 + 키나 데몬 제어로 줄 수 있는 작업자의 최대 수. 기본값은 16, 백엔드 풀 용량, 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다.",
        "type": "integer",
        "when": ""
       },
@@ -2198,6 +2297,17 @@
       {
        "allowed": null,
        "default": null,
+       "name": "LAWLEAN_WORKERS_MAX",
+       "required": false,
+       "secret": false,
+       "summary": "Most workers a running job may be given with the + key or the daemon control. By default the largest of 16, the backend pool capacity and the workers the job runs now.",
+       "summary_ko": "실행 중인 작업에 + 키나 데몬 제어로 줄 수 있는 작업자의 최대 수. 기본값은 16, 백엔드 풀 용량, 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다.",
+       "type": "integer",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": null,
        "name": "LAWLEAN_WORKSPACE",
        "required": false,
        "secret": false,
@@ -2324,6 +2434,17 @@
        "secret": false,
        "summary": "Level of detail of the log lines (0 quiet, 1 normal, 2 and more detailed).",
        "summary_ko": "로그 줄의 자세한 정도 (0 조용히, 1 보통, 2 이상 더 자세히).",
+       "type": "integer",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": null,
+       "name": "LAWLEAN_WORKERS_MAX",
+       "required": false,
+       "secret": false,
+       "summary": "Most workers a running job may be given with the + key or the daemon control. By default the largest of 16, the backend pool capacity and the workers the job runs now.",
+       "summary_ko": "실행 중인 작업에 + 키나 데몬 제어로 줄 수 있는 작업자의 최대 수. 기본값은 16, 백엔드 풀 용량, 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다.",
        "type": "integer",
        "when": ""
       },
@@ -2471,6 +2592,17 @@
        "secret": false,
        "summary": "Level of detail of the log lines (0 quiet, 1 normal, 2 and more detailed).",
        "summary_ko": "로그 줄의 자세한 정도 (0 조용히, 1 보통, 2 이상 더 자세히).",
+       "type": "integer",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": null,
+       "name": "LAWLEAN_WORKERS_MAX",
+       "required": false,
+       "secret": false,
+       "summary": "Most workers a running job may be given with the + key or the daemon control. By default the largest of 16, the backend pool capacity and the workers the job runs now.",
+       "summary_ko": "실행 중인 작업에 + 키나 데몬 제어로 줄 수 있는 작업자의 최대 수. 기본값은 16, 백엔드 풀 용량, 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다.",
        "type": "integer",
        "when": ""
       },
