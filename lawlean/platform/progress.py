@@ -202,8 +202,8 @@ def panel(title: str = "", counts: dict | None = None, lines: list | tuple = (),
 
 
 _HEADER = re.compile(r"(?im)\b(authorization|proxy-authorization|x-api-key|cookie|set-cookie)\b(\s*[:=]\s*)[^\n]*")
-_SECRET = re.compile(r"(?i)\b(api[_-]?key|access[_-]?token|auth[_-]?token|secret|password|passwd|oc)\b"
-                     r"(\s*[:=]\s*)(\"[^\"]*\"|'[^']*'|[^\s&,;]+)")
+_SECRET = re.compile(r"(?i)(?<![A-Za-z0-9])((?:[A-Za-z0-9]+[_-])*(?:api[_-]?key|token|secret|passw(?:or)?d)(?:[_-][A-Za-z0-9]+)*|oc)"
+                     r"([\"']?\s*[:=]\s*)(\"[^\"]*\"|'[^']*'|[^\s&,;}\"']+)")
 _BEARER = re.compile(r"(?i)\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}")
 _KEYLIKE = re.compile(r"\b(sk|pk|rk|nvapi|hf|ghp|gho|xox[abp])[-_][A-Za-z0-9_-]{16,}")
 
@@ -211,7 +211,7 @@ _KEYLIKE = re.compile(r"\b(sk|pk|rk|nvapi|hf|ghp|gho|xox[abp])[-_][A-Za-z0-9_-]{
 def redact(text: str) -> str:
     """Secrets and HTTP header values removed from a text that is about to be written to a progress file."""
     text = _HEADER.sub(lambda m: f"{m.group(1)}{m.group(2)}[removed]", text)
-    text = _SECRET.sub(lambda m: f"{m.group(1)}{m.group(2)}[removed]", text)
+    text = _SECRET.sub(lambda m: f"{m.group(1)}{m.group(2)}" + ('"[removed]"' if m.group(3)[:1] == '"' else "[removed]"), text)
     text = _BEARER.sub(lambda m: f"{m.group(1)} [removed]", text)
     return _KEYLIKE.sub("[removed]", text)
 
@@ -262,6 +262,7 @@ def read_samples(directory: Path, limit: int = 5) -> dict:
     for p in sorted(directory.glob("samples-*.json")):
         doc = _load(p)
         items += [i for i in (doc or {}).get("items", []) if isinstance(i, dict)]
+    items.reverse()                                   # equal clock readings: the later sample first
     items.sort(key=lambda i: i.get("t", 0), reverse=True)
     return {"t": time.time(), "items": items[:max(1, min(int(limit), SAMPLE_KEEP))]}
 
@@ -309,7 +310,7 @@ def error(text: str) -> None:
     if _dir() is None:
         return
     with _lock:
-        _errors["main.json"] = [*_errors.get("main.json", []), (time.time(), text[:300])][-KEEP:]
+        _errors["main.json"] = [*_errors.get("main.json", []), (time.time(), redact(text)[:300])][-KEEP:]
         if _main:
             _flush(True)
 
