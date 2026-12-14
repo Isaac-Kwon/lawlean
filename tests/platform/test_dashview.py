@@ -535,3 +535,14 @@ def test_attach_live_io_reads_the_run_directory(isolated, monkeypatch):
             text = str(app.screen.query_one("#jv-screen").render())
             assert "in text 가나다" in text and "out text" in text and "w3" in text
     asyncio.run(go())
+
+
+def test_endpoint_states_are_english_in_english_and_wide_screens_do_not_cut_the_last_error():
+    job = llm_job()
+    th = dashkit.Theme("unicode", False)
+    en = plain(dashview.screen(job, [], (160, 45), th, NOW, lang="en"))
+    assert "작동" not in en and "쿨다운" not in en and "cooldown" in en
+    assert "last error: HTTP 429 rate limit" in en and "…" not in en.split("endpoints")[1].split("workers")[0]
+    ko = plain(dashview.screen(job, [], (160, 45), th, NOW, lang="ko"))
+    assert "작동" in ko and "쿨다운" in ko
+    assert dashview.state_text("작동 (가득)", "en") == "working (full)"

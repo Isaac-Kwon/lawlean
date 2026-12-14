@@ -345,6 +345,22 @@ def _state_role(s: str) -> str:
         "warn" if s.startswith(("쿨다운", "대기")) or s in ("cooldown", "waiting") else "bad"
 
 
+_STATE_EN = (("작동 (가득)", "working (full)"), ("작동", "working"), ("쿨다운 중", "cooling down"), ("쿨다운", "cooldown"),
+             ("대기", "waiting"), ("타임아웃", "timeout"), ("없음", "none"))
+
+
+def state_text(s: str, lang: str) -> str:
+    """Pool states come from the pool in Korean; the English screens show them in English."""
+    if lang == "ko" or not s:
+        return s
+    for ko, en in _STATE_EN:
+        s = s.replace(ko, en)
+    return s
+
+
+NARROW_EP = 110       # an endpoint panel narrower than this puts "daily" and "last error" on lines of their own
+
+
 def p_endpoints(c: Ctx, W: int) -> Panel | None:
     eps = c.d.get("endpoints") or []
     if not eps:
@@ -353,7 +369,7 @@ def p_endpoints(c: Ctx, W: int) -> Panel | None:
     rows, roles = [], []
     for s in eps[:MAX_ENDPOINTS]:
         ms = lambda v: "-" if v is None else f"{v:.1f}s"          # noqa: E731
-        rows.append({"name": s.get("name", ""), "state": s.get("state", ""), "model": str(s.get("model", "")),
+        rows.append({"name": s.get("name", ""), "state": state_text(str(s.get("state", "")), c.lang), "model": str(s.get("model", "")),
                      "infl": "-" if s.get("inflight") is None else str(s["inflight"]), "ok": f"{s.get('ok', 0):,}",
                      "fail": f"{s.get('fail', 0):,}", "p50": ms(s.get("p50")), "p95": ms(s.get("p95")),
                      "rpm": str(s.get("rpm", 0)), "tps": f"{s.get('tps', 0):.1f}", "daily": str(s.get("daily", "-")),
@@ -363,10 +379,18 @@ def p_endpoints(c: Ctx, W: int) -> Panel | None:
             C("infl", t("busy"), prio=2), C("ok", t("ok")), C("fail", t("fail")), C("p50", "p50", prio=4),
             C("p95", "p95", prio=4), C("rpm", t("per min"), prio=5), C("tps", t("tok/s"), prio=6),
             C("daily", t("daily"), "l", 7), C("err", t("last error"), "l", 1, (6, 80))]
+    notes: list[D.Line] = []
+    if W < NARROW_EP:
+        cols = [x for x in cols if x.key not in ("daily", "err")]
+        for s, r in zip(eps[:MAX_ENDPOINTS], rows):
+            bits = ([f"{t('daily')} {r['daily']}"] if r["daily"] not in ("-", "") else []) + \
+                   ([f"{t('last error')}: {state_text(r['err'], c.lang)}"] if r["err"] else [])
+            if bits:
+                notes.append(D.Line(("  " + r["name"] + "  ", "dim"), ("  ".join(bits), "dim")))
     n_ok = sum(1 for r in roles if r == "ok")
     brief = items_line([(f"{len(rows)}", ""), (f"{n_ok} ok", "ok"),
                         (f"{len(rows) - n_ok} " + ("cooldown / limit" if c.lang != "ko" else "대기·제한"), "warn" if len(rows) > n_ok else "dim")], W)
-    return Panel("endpoints", t("endpoints"), _table(cols, rows, c.th, W, roles), brief)
+    return Panel("endpoints", t("endpoints"), _table(cols, rows, c.th, W, roles) + notes, brief)
 
 
 def p_workers(c: Ctx, W: int) -> Panel | None:
@@ -680,6 +704,7 @@ def screen(job: dict, log: list[str], size: tuple[int, int], th: D.Theme, now: f
     if wide:
         wa, wb = f.split_widths(0.58)
         built = build_panels(c, {"L": wa, "R": wb}, only)
+        built = [(pn, prio, "L" if pn.key == "throughput" else side) for pn, prio, side in built]   # balance the columns
         items = [[pn, prio, "full", None, side] for pn, prio, side in built]
         left_ = [it for it in items if it[4] == "L"]
         right_ = [it for it in items if it[4] == "R"]
