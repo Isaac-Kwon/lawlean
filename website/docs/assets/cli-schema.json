@@ -34486,6 +34486,22 @@
    "when_unset_ko": "30m을 씁니다."
   },
   {
+   "allowed": [
+    "ko",
+    "en"
+   ],
+   "commands": [],
+   "default": null,
+   "name": "LAWLEAN_LANG",
+   "scope": "user",
+   "secret": false,
+   "summary": "Language of the terminal UI dashboard: ko or en.",
+   "summary_ko": "터미널 UI 대시보드의 언어: ko 또는 en.",
+   "type": "enum",
+   "when_unset": "The locale (LC_ALL, LC_MESSAGES, LANG) decides: Korean gives ko, anything else en.",
+   "when_unset_ko": "로케일(LC_ALL, LC_MESSAGES, LANG)로 정합니다. 한국어면 ko, 아니면 en."
+  },
+  {
    "allowed": null,
    "commands": [
     "llm.batch",

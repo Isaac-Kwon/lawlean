@@ -2662,6 +2662,18 @@
    "summary_ko": "ollama가 모델을 메모리에 두는 시간.",
    "type": "string"
   },
+  "LAWLEAN_LANG": {
+   "allowed": [
+    "ko",
+    "en"
+   ],
+   "default": null,
+   "scope": "user",
+   "secret": false,
+   "summary": "Language of the terminal UI dashboard: ko or en.",
+   "summary_ko": "터미널 UI 대시보드의 언어: ko 또는 en.",
+   "type": "enum"
+  },
   "LAWLEAN_LANG_RETRY": {
    "allowed": null,
    "default": "1",

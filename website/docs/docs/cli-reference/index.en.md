@@ -32,6 +32,7 @@ Every environment variable lawlean reads. Keys are secrets: no value is shown or
 | `LAWLEAN_GUI_BIN` | user | `path` |  | Executable of a packaged desktop build for lawlean-gui. | An installed build or the viewer checkout is used. | none (entry point) |
 | `LAWLEAN_HOST` | user | `string` |  | Alias of a remote host (hosts.local.toml): daemon-backed commands go to the daemon of that host over SSH. `local` means this computer. | This computer's daemon is used. | none (entry point) |
 | `LAWLEAN_KEEP_ALIVE` | user | `string` | `30m` | How long ollama keeps the model loaded. | 30m is used. | 17 |
+| `LAWLEAN_LANG` | user | `ko | en` |  | Language of the terminal UI dashboard: ko or en. | The locale (LC_ALL, LC_MESSAGES, LANG) decides: Korean gives ko, anything else en. | none (entry point) |
 | `LAWLEAN_LANG_RETRY` | user | `integer` | `1` | How many times an answer in the wrong language is asked again. | 1 is used. | 17 |
 | `LAWLEAN_LAWS` | user | `path` |  | laws.jsonl that gives the law names of the Lean header. | The nearest out/ of the checkout or workspace is searched. | 16 |
 | `LAWLEAN_LOGPROBS` | user | `boolean` |  | Set to 1 to ask ollama for log probabilities (label confidence). | Not requested. | 17 |

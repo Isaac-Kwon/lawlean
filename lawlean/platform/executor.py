@@ -437,8 +437,10 @@ def _run_locked(cfg, store, stage, run, params, sources, echo) -> None:
     except Exception as e:
         run.set_status("failed", {"message": f"{type(e).__name__}: {e}"[:2000]})
         raise
-    if not store.pointer(stage.id).is_file() and not store.adoption_problem(run, pins.pinned()):
-        store.adopt(run, pins.pinned())
+    if run.status == "succeeded":
+        now, why = store.adopt_first(run, pins.pinned())
+        run.m["adoption"] = {"current": now} if now else {"current": False, "reason": why}
+        run.save()
 
 
 def _spawn(stage, argv, env, work: Path, log_path: Path, echo) -> int:

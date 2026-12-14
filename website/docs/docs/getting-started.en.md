@@ -63,7 +63,7 @@ lawlean-cli closure 개인정보처리자 --depth 1
 ## Next
 
 - [Command line](cli.md): every command
-- [Daemon and jobs](daemon.md), [Terminal UI](tui.md): queue many jobs and watch them
+- [Daemon and jobs](daemon.md), [Terminal UI](tui.md): queue many jobs and watch them. The terminal UI is optional: run `lawlean` for a live dashboard of jobs, or `lawlean --attach <run_id>` to look at any run read-only
 - [Pipeline stages](stages.md): all scripts, including the LLM stages
 
 ## Preview this site

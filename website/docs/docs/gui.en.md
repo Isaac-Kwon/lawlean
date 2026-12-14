@@ -1,6 +1,6 @@
 # Desktop app (`lawlean-desktop`)
 
-An Electron app with its own workbench UI. It attaches to the workspace's [daemon](daemon.md), or starts one, and shows data and jobs. Closing the window never stops a job.
+An Electron app with its own workbench UI. It attaches to the workspace's [daemon](daemon.md), or starts one, and shows data and jobs. Closing the window never stops a job. The same daemon also has a terminal client, the [terminal UI](tui.md) (`lawlean`), for use over SSH or without a desktop.
 
 The code lives in the separate repository lawlean-desktop. It takes the data layer and shared views from `app/` of the lawlean checkout by relative path. The release page of lawlean carries unsigned installers (Windows, macOS). `lawlean-gui` opens the app: it finds the daemon (starts it if needed), then the installed app or the checkout's build.
 

@@ -87,11 +87,30 @@ def cmd_run(cfg, a) -> int:
     echo = None if a.quiet else lambda line: print(line, end="", file=sys.stderr)
     run = executor.execute(cfg, stage.id, params, a.input_run, expand_files(a.law), confirm_llm=a.yes, echo=echo,
                            articles=expand_files(a.article), base_run=a.base_run)
-    return report_run(run)
+    return report_run(run, getattr(a, "json", False))
 
 
-def report_run(run: runs.Run) -> int:
-    print(run.id)
+def adoption_line(run: runs.Run) -> str | None:
+    ad = run.m.get("adoption")
+    if not ad or run.status != "succeeded":
+        return None
+    if ad["current"]:
+        return f"run {run.id} is now current for {run.stage}"
+    return (f"run {run.id} was not made current for {run.stage}: {ad.get('reason', 'unknown reason')}. "
+            f"Use it with `lawlean-cli runs adopt {run.id}`")
+
+
+def report_run(run: runs.Run, as_json: bool = False) -> int:
+    if as_json:
+        ad = run.m.get("adoption") or {}
+        print(json.dumps({"run_id": run.id, "stage": run.stage, "status": run.status,
+                          "current": ad.get("current"), "adoption_reason": ad.get("reason"),
+                          "error": run.m.get("error", {}).get("message")}, ensure_ascii=False))
+    else:
+        print(run.id)
+        line = adoption_line(run)
+        if line:
+            print(line, file=sys.stderr)
     if run.status != "succeeded":
         print(f"{run.status}: {run.m.get('error', {}).get('message', '')} (see {run.dir / 'logs'})", file=sys.stderr)
         return 1
@@ -520,6 +539,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--base-run", metavar="RUN", help="keep this run's records outside the scope")
     r.add_argument("--yes", action="store_true", help="confirm a stage that calls a model")
     r.add_argument("-q", "--quiet", action="store_true", help="do not echo the script output")
+    r.add_argument("--json", action="store_true", help="print {run_id, stage, status, current, adoption_reason} instead of the run id")
     r.set_defaults(func=cmd_run)
 
     s = sub.add_parser("stages", help="stage registry").add_subparsers(dest="sub", required=True)

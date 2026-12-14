@@ -153,6 +153,10 @@
       "required": ["profile", "at", "complete"],
       "properties": { "profile": { "type": "string" }, "at": { "type": "string" }, "complete": { "type": "boolean" },
                       "files": { "type": "integer" }, "bytes": { "type": "integer" } }
+    },
+    "adoption": {
+      "type": "object", "additionalProperties": false, "required": ["current"],
+      "properties": { "current": { "type": "boolean" }, "reason": { "type": "string" } }
     }
   },
   "allOf": [

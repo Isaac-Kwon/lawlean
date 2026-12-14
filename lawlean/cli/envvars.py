@@ -178,6 +178,9 @@ ENV: list[Env] = [
     E("LAWLEAN_TUI", "Set to 0 to print plain lines instead of the full-screen dashboard.",
       "0이면 전체 화면 대시보드 대신 일반 줄로 출력합니다.", "The dashboard is shown on a terminal.",
       "터미널에서는 대시보드를 보여 줍니다.", type="boolean", default="1"),
+    E("LAWLEAN_LANG", "Language of the terminal UI dashboard: ko or en.", "터미널 UI 대시보드의 언어: ko 또는 en.",
+      "The locale (LC_ALL, LC_MESSAGES, LANG) decides: Korean gives ko, anything else en.",
+      "로케일(LC_ALL, LC_MESSAGES, LANG)로 정합니다. 한국어면 ko, 아니면 en.", type="enum", allowed=("ko", "en"), select=()),
     E("LAWLEAN_WORKERS_MAX", "Most workers a running job may be given with the + key or the daemon control. By default the "
       "largest of 16, the backend pool capacity and the workers the job runs now.",
       "실행 중인 작업에 + 키나 데몬 제어로 줄 수 있는 작업자의 최대 수. 기본값은 16, 백엔드 풀 용량, 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다.",

@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from lawlean.platform import dashkit as D
 
-KEYS_STEPS = [("esc", "back"), ("tab", "results"), ("t", "job")]
+KEYS_STEPS = [("esc", "back"), ("tab", "results"), ("t", "job")]   # `t` opens the job of the run (RunView.action_job)
 KEYS_RESULT = [("esc", "back"), ("tab", "steps"), ("up down", "scroll")]
 STATUS_ROLE = {"done": "ok", "failed": "bad", "skipped": "warn", "pending": "dim"}
 LABEL_ROLE = {"review_candidates": "warnb", "practice_unverified": "warnb", "provisional": "warn", "rule_based": "dim",

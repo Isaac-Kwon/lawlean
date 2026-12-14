@@ -270,6 +270,10 @@ def run_stage(cfg, cmd: schema.Command, v: dict) -> tuple[int, str | None]:
     if run.status != "succeeded":
         print(f"{run.status}: {run.m.get('error', {}).get('message', '')} (see {run.dir / 'logs'})", file=sys.stderr)
         return 1, run.id
+    from lawlean.cli.main import adoption_line
+    line = adoption_line(run)
+    if line:
+        print(line, file=sys.stderr)
     return 0, run.id
 
 

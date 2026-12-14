@@ -20,7 +20,11 @@ def env():
 
 @pytest.fixture(scope="module")
 def lim():
-    return lint.load_limits(lint.default_complexity_run())
+    try:
+        run = lint.default_complexity_run()
+    except SystemExit:
+        pytest.skip("no survey_complexity run in out/runs (real-data test)")
+    return lint.load_limits(run)
 
 
 @real
