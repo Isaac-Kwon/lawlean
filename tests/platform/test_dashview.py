@@ -546,3 +546,22 @@ def test_endpoint_states_are_english_in_english_and_wide_screens_do_not_cut_the_
     ko = plain(dashview.screen(job, [], (160, 45), th, NOW, lang="ko"))
     assert "작동" in ko and "쿨다운" in ko
     assert dashview.state_text("작동 (가득)", "en") == "working (full)"
+
+
+def test_a_dashboard_that_was_never_stopped_does_not_write_into_another_jobs_progress(monkeypatch, tmp_path):
+    """Regression: a leaked Dash thread overwrote done/total of the next job in the process (done 23 of 10)."""
+    class Client:
+        model = backend = "x"
+    first, second = tmp_path / "a", tmp_path / "b"
+    monkeypatch.setenv(progress.ENV, str(first))
+    monkeypatch.delenv(progress.PHASE_ENV, raising=False)
+    leaked = tui.Dash("old", 50, Client(), draw=False, refresh=0.05)
+    leaked.update(23, total=50, ok=23)
+    monkeypatch.setenv(progress.ENV, str(second))
+    progress.phase("collecting", total=10, unit="job")
+    progress.update(done=7, force=True)
+    leaked._publish(True)
+    leaked._publish()
+    got = progress.read(second)
+    leaked.stop()
+    assert (got["done"], got["total"], got["phase"]) == (7, 10, "collecting")

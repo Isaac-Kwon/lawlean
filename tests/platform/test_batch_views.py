@@ -39,6 +39,7 @@ def test_llm_dashboard_rows_and_log():
     for want in ("13 sym_run", "L1.A2 ok", "5/10", "local", "boom", "w0_1", "요청", "hello"):
         assert want in text, want
     assert d._head_lines(200)[2].startswith("[")
+    d.stop()
 
 
 def test_verify_dashboard_and_plain_mode(capsys):
