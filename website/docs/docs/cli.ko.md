@@ -1,6 +1,6 @@
 # 명령줄 (`lawlean-cli`)
 
-전체 옵션은 `lawlean-cli <명령> --help` 로 확인합니다. `python -m lawlean.cli.main` 도 같은 프로그램입니다.
+전체 옵션은 `lawlean-cli <명령> --help` 로 확인합니다. `python -m lawlean.cli.main` 도 같은 프로그램입니다. 작업을 큐에 넣고 실시간으로 지켜보려면 [터미널 UI](tui.md)(`lawlean`)를 쓰세요.
 
 ## 단계 실행
 

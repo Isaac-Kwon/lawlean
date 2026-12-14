@@ -1,6 +1,6 @@
 # 데스크톱 앱 (`lawlean-desktop`)
 
-자체 작업대 UI 를 가진 Electron 앱입니다. workspace 의 [데몬](daemon.md)에 연결하거나 데몬을 시작해 데이터와 작업을 보여 줍니다. 창을 닫아도 작업은 멈추지 않습니다.
+자체 작업대 UI 를 가진 Electron 앱입니다. workspace 의 [데몬](daemon.md)에 연결하거나 데몬을 시작해 데이터와 작업을 보여 줍니다. 창을 닫아도 작업은 멈추지 않습니다. 같은 데몬의 터미널 클라이언트인 [터미널 UI](tui.md)(`lawlean`)는 SSH 나 데스크톱이 없는 환경에서 쓸 수 있습니다.
 
 코드는 별도 저장소 lawlean-desktop 에 있습니다. 데이터 계층과 공유 화면은 lawlean 체크아웃의 `app/` 에서 상대 경로로 가져옵니다. lawlean 릴리스 페이지에 서명 없는 설치 파일(Windows, macOS)이 올라갑니다. `lawlean-gui` 가 앱을 엽니다. 데몬을 찾고(없으면 시작하고), 설치된 앱이나 체크아웃의 빌드를 찾습니다.
 
