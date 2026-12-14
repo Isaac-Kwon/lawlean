@@ -3,11 +3,13 @@
 import asyncio
 import datetime as dt
 
+import pytest
 from textual.widgets import Button, DataTable, Input, TabbedContent
 
 from daemon_util import Daemon, make_app, make_corpus, settle
 from lawlean.cli import schema
 from lawlean.tui.app import Lawlean, parse_params, rate_eta
+from lawlean.tui.attach import AttachApp
 from lawlean.tui.forms import CommandForm
 
 
@@ -28,12 +30,17 @@ def select_command(app, command_id: str):
     table.focus()
 
 
+def form_open(app) -> bool:
+    """The command form is the screen and its widgets are there (the screen changes before they are mounted)."""
+    return isinstance(app.screen, CommandForm) and bool(app.screen.query("#submit"))
+
+
 async def run_form(app, pilot, command_id: str, **fields):
     select_command(app, command_id)
     table = app.query_one("#commands", DataTable)
     await settle(pilot, lambda: table.has_focus and table.cursor_row == list(app.commands).index(command_id))
     await pilot.press("enter")
-    await settle(pilot, lambda: isinstance(app.screen, CommandForm))
+    await settle(pilot, lambda: form_open(app))
     assert app.screen.cmd.id == command_id
     for name, value in fields.items():
         app.screen.query_one("#opt-" + name.replace("_", "-"), Input).value = value
@@ -64,7 +71,7 @@ def test_launch_detach_and_attach_again(isolated):
             assert app.query_one("#commands", DataTable).row_count == len(schema.commands())
             select_command(app, "collection.enumerate")
             await pilot.press("enter")
-            await settle(pilot, lambda: isinstance(app.screen, CommandForm))
+            await settle(pilot, lambda: form_open(app))
             app.screen.query_one("#preset-name", Input).value = "mine"
             app.screen.query_one("#submit", Button).press()
             assert len(await queued_after(pilot, client, set())) == 1      # the daemon has the job
@@ -72,10 +79,6 @@ def test_launch_detach_and_attach_again(isolated):
             assert app.query_one("#jobs", DataTable).row_count == 1
             assert "mine" in app.presets
             await pilot.press("q")
-
-    asyncio.run(first())
-    job_id = client.get("/v1/jobs")["items"][0]["job_id"]
-    daemon.wait_jobs([job_id])                                  # it ran on after the TUI was gone
 
     async def second():
         app = make_app(client)
@@ -89,10 +92,35 @@ def test_launch_detach_and_attach_again(isolated):
             await pilot.pause()
             assert app.query_one("#runs", DataTable).row_count == 1
 
-    try:
+    try:                                                            # whatever fails, the daemon is stopped
+        asyncio.run(first())
+        job_id = client.get("/v1/jobs")["items"][0]["job_id"]
+        daemon.wait_jobs([job_id])                                  # it ran on after the TUI was gone
         asyncio.run(second())
     finally:
         daemon.stop()
+
+
+@pytest.mark.parametrize("make", ["main", "attach"])
+def test_an_animation_started_after_the_animator_stopped_is_not_waited_for(make, isolated, tmp_path):
+    """Quitting stops the animator while closing screens still move the tab underline. That must not leave the animator
+    busy: ``Pilot.press`` of the key that quits waited for it for ever (test_launch_detach_and_attach_again hung)."""
+    class NoDaemon:
+        port = 0
+
+        def get(self, path):
+            return {"items": []}
+
+    app = make_app(NoDaemon()) if make == "main" else AttachApp(tmp_path)
+
+    async def late():
+        async with app.run_test() as pilot:
+            await pilot.pause()
+            await app.animator.stop()
+            app.screen.styles.animate("opacity", 0.5, duration=0.3)
+            await asyncio.wait_for(app.animator.wait_until_complete(), 30)
+
+    asyncio.run(late())
 
 
 def test_chain_collection_graph_analyses_catalog_inside_the_tui(isolated):

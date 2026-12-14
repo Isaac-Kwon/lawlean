@@ -476,6 +476,7 @@ components:
       schema: { type: integer }
       description: Major API version of the server
   parameters:
+    Token: { name: Lawlean-Token, in: header, required: false, schema: { type: string }, description: "Only for a client that reaches the daemon through an SSH port forward: the token of the remote out/daemon.json. With it a loopback Host with any port is accepted (daemon-api.md 2a)." }
     Client: { name: Lawlean-Client, in: header, required: true, schema: { type: string }, description: "Client name, e.g. cli, tui, gui. Required on every state-changing request and on /v1/query." }
     StageId: { name: stageId, in: path, required: true, schema: { type: string, pattern: "^[a-z0-9]+([_-][a-z0-9]+)*$" } }
     RunId: { name: runId, in: path, required: true, schema: { type: string, pattern: "^[0-9]{8}-[0-9]{6}-[a-z0-9]+([_-][a-z0-9]+)*-[0-9a-f]{4}$" } }

@@ -145,6 +145,18 @@ def p_profiles(cfg, **_):
     return [item(p.name, f"{p.memory_gb:g} GB  {p.use}") for p in ml_profiles.PROFILES.values()]
 
 
+@provider("hosts", "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine "
+                   "names, no paths). `local` is this computer.")
+def p_hosts(cfg, **_):
+    from lawlean.platform import hosts
+    out = [item(hosts.LOCAL, "this computer")]
+    try:
+        out += [item(h.alias, h.profile or "remote host") for h in hosts.load(cfg.workspace).values()]
+    except hosts.HostError:
+        pass
+    return out
+
+
 @provider("backend_profiles", "Backend sections [backends.*] of the user and workspace configuration (names only).")
 def p_backend_profiles(cfg, **_):
     return [item(n, v.get("backend", "")) for n, v in sorted(cfg.backends.items())]

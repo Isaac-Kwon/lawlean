@@ -215,6 +215,16 @@ ENV: list[Env] = [
     E("LOCALAPPDATA", "Where Windows keeps per-user programs; lawlean-gui looks for an installed build there.",
       "Windows가 사용자별 프로그램을 두는 곳. lawlean-gui가 설치된 빌드를 여기서 찾습니다.",
       "No installed build is searched for.", "설치된 빌드를 찾지 않습니다.", type="path", select=()),
+    # ---- remote host
+    E("LAWLEAN_HOST", "Alias of a remote host (hosts.local.toml): daemon-backed commands go to the daemon of that host over SSH. "
+      "`local` means this computer.", "원격 호스트의 별칭(hosts.local.toml). 데몬을 쓰는 명령이 SSH로 그 호스트의 데몬에 갑니다. "
+      "`local`은 이 컴퓨터입니다.", "This computer's daemon is used.", "이 컴퓨터의 데몬을 씁니다.", select=()),
+    E("LAWLEAN_SSH", "The ssh program and its fixed leading arguments (a JSON list or a command line) used for remote hosts.",
+      "원격 호스트에 쓰는 ssh 프로그램과 앞쪽에 고정하는 인자(JSON 목록이나 명령줄).", "`ssh` from the PATH is used.",
+      "PATH의 `ssh`를 씁니다.", select=()),
+    E("LAWLEAN_LIVE_HOST", "Alias of a real host for the opt-in live test of the remote transport.",
+      "원격 전송을 실제로 확인하는 선택 시험에 쓸 호스트 별칭.", "The live test is skipped.", "그 시험을 건너뜁니다.", scope="dev",
+      select=()),
     # ---- tests
     E("LAWLEAN_LAWGO_BASE", "Address of a mock law.go.kr server; only a local address is accepted.",
       "모의 law.go.kr 서버 주소. 이 컴퓨터의 주소만 받습니다.", "The real law.go.kr address is used.",

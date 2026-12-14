@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import hmac
 import json
 import re
 import threading
@@ -57,9 +58,18 @@ def inside(base: Path, parts: list[str]) -> Path:
 class Guard:
     """Host, Origin, client header, body size and CORS checks for HTTP and WebSocket (daemon-api.md §2, §3)."""
 
-    def __init__(self, app, port: int, origins: list[str]):
+    LOOPBACK = re.compile(r"(?:127\.0\.0\.1|localhost):\d{1,5}")
+
+    def __init__(self, app, port: int, origins: list[str], token: str | None = None):
         self.app, self.origins = app, set(origins)
         self.hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+        self.token = token
+
+    def forwarded(self, headers: dict) -> bool:
+        """A request that arrives through an SSH port forward carries the loopback port of the client's side as its Host.
+        It is accepted only with the daemon's token, which a web page cannot know (daemon-api.md section 2)."""
+        host, sent = headers.get("host") or "", headers.get("lawlean-token") or ""
+        return bool(self.token and sent and self.LOOPBACK.fullmatch(host) and hmac.compare_digest(sent.encode("latin-1"), self.token.encode("latin-1")))
 
     async def __call__(self, scope, receive, send):
         if scope["type"] not in ("http", "websocket"):
@@ -78,7 +88,7 @@ class Guard:
             res = JSONResponse(error_body(code, message), status, {"Lawlean-Api-Version": str(API_VERSION), **cors})
             return await res(scope, receive, send)
 
-        if headers.get("host") not in self.hosts:
+        if headers.get("host") not in self.hosts and not self.forwarded(headers):
             return await reject(403, "forbidden", "Host not allowed")
         if origin is not None and (origin == "null" or origin not in self.origins):
             return await reject(403, "forbidden", "Origin not allowed")
@@ -165,7 +175,7 @@ def limit_of(value: int) -> int:
     return value
 
 
-def create_app(manager: Manager, port: int, origins: list[str], health: dict, shutdown) -> Guard:
+def create_app(manager: Manager, port: int, origins: list[str], health: dict, shutdown, token: str | None = None) -> Guard:
     cfg, store = manager.cfg, manager.store
     api = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     dataset_lock = threading.Lock()
@@ -614,4 +624,4 @@ def create_app(manager: Manager, port: int, origins: list[str], health: dict, sh
                 t.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
 
-    return Guard(api, port, origins)
+    return Guard(api, port, origins, token)

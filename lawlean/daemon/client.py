@@ -21,10 +21,11 @@ class DaemonError(Exception):
 
 
 class Client:
-    def __init__(self, port: int, name: str):
+    def __init__(self, port: int, name: str, token: str | None = None):
+        """``token`` is for a daemon reached through an SSH port forward (it is kept in memory only; see remote.py)."""
         self.port, self.name = port, name
-        self.http = httpx.Client(base_url=f"http://127.0.0.1:{port}", headers={"Lawlean-Client": name},
-                                 timeout=60.0, trust_env=False)
+        headers = {"Lawlean-Client": name, **({"Lawlean-Token": token} if token else {})}
+        self.http = httpx.Client(base_url=f"http://127.0.0.1:{port}", headers=headers, timeout=60.0, trust_env=False)
 
     def request(self, method: str, path: str, body: dict | None = None, headers: dict | None = None):
         try:

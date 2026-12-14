@@ -10,9 +10,11 @@ import json
 import sys
 from argparse import SUPPRESS
 from pathlib import Path
+from types import SimpleNamespace
 
-from lawlean.cli import providers, schema
-from lawlean.platform import executor, presets, stages
+from lawlean.cli import hostcmd, providers, schema
+from lawlean.daemon import remote
+from lawlean.platform import executor, hosts, presets, stages
 
 COMMON_STAGE = {"input_run", "law", "article", "base_run", "preset", "job", "yes"}
 CONVERT = {"integer": int, "number": float}
@@ -63,6 +65,7 @@ def add_groups(sub) -> None:
     p.add_argument("--filter", help="only values or labels that contain this text")
     p.add_argument("--limit", type=int, default=0)
     p.add_argument("--arg", action="append", default=[], metavar="k=v", help="override an argument of the provider")
+    hostcmd.add_host(p)
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_choices)
 
@@ -98,7 +101,7 @@ def values_of(cmd: schema.Command, a: argparse.Namespace) -> dict:
 
 
 NOT_FROM_FILE = ("yes", "job")      # the confirmation and where a command runs always come from the command line or the terminal
-META = ("params_file", "print_params", "print_run_id")       # about how the command runs, no parameters of it
+META = ("params_file", "print_params", "print_run_id", "host", "allow_commit_mismatch")       # about how the command runs, no parameters of it
 
 
 def load_params_file(cmd: schema.Command, path: str) -> dict:
@@ -174,6 +177,42 @@ def effective_values(cmd: schema.Command, a: argparse.Namespace) -> dict:
     return {o.name: given[o.name] for o in cmd.options if o.name in given}
 
 
+def schema_host(v: dict) -> str | None:
+    """The host a stage or tool command goes to: --host, or with --job the LAWLEAN_HOST default. A command that only runs here
+    is never sent away by the environment variable alone."""
+    if v.get("host"):
+        return hostcmd.host_of(SimpleNamespace(host=v["host"]))
+    return hostcmd.host_of(SimpleNamespace(host=None)) if v.get("job") else None
+
+
+def run_on_host(cfg, a, cmd: schema.Command, v: dict) -> int:
+    """``--host``: with --job the job goes to the daemon of the host; otherwise the command runs there and its output streams back."""
+    from lawlean.cli import main as cli
+    h = schema_host(v)
+    if v.get("job"):
+        ns = stage_namespace(cmd, v)
+        ns.host, ns.allow_commit_mismatch = h, bool(v.get("allow_commit_mismatch"))
+        return cli.cmd_jobs_submit(cfg, ns)
+    if getattr(a, "params_file", None):
+        raise executor.StageError("--params-file is read on this computer; with --host and no --job, give the options as flags "
+                                  "(or add --job, which sends the effective options)")
+    skip = {"--host", "--allow-commit-mismatch"}
+    argv, raw, i = [], list(getattr(a, "raw_argv", [])), 0
+    while i < len(raw):
+        if raw[i] == "--host":
+            i += 2
+            continue
+        if raw[i].startswith("--host=") or raw[i] in skip:
+            i += 1
+            continue
+        argv.append(raw[i])
+        i += 1
+    if v.get("yes") and "--yes" not in argv:
+        argv.append("--yes")                    # the question was answered here, on this terminal
+    h_obj = hosts.get(cfg.workspace, h)
+    return remote.inline(h_obj, argv)
+
+
 def run_command(cfg, a) -> int:
     from lawlean.cli import main as cli
     cmd: schema.Command = a.schema_command
@@ -189,6 +228,8 @@ def run_command(cfg, a) -> int:
     v = {**{k: val for k, val in v.items() if k in META}, **eff}
     if cmd.kind in ("stage", "tool") and not v.get("job") and not v.get("yes") and stages.get(cmd.target).resource_class == "llm":
         v["yes"] = confirm_model(stages.get(cmd.target).id)
+    if cmd.kind in ("stage", "tool") and schema_host(v):
+        return run_on_host(cfg, a, cmd, v)
     if v.get("print_run_id"):
         if cmd.kind == "native" or v.get("job"):
             raise executor.StageError("--print-run-id prints the run of a command that runs here: not for a pipeline, not with --job")
@@ -281,7 +322,11 @@ def resolve_choices(cfg, group: str, command: str, option: str, overrides: dict 
 def cmd_choices(cfg, a) -> int:
     try:
         over = dict(x.split("=", 1) for x in a.arg)
-        res = resolve_choices(cfg, a.group, a.name, a.option, over)
+        if hostcmd.host_of(a):
+            res = hostcmd.cmd_choices_remote(cfg, a, over)
+            res.pop("total", None)
+        else:
+            res = resolve_choices(cfg, a.group, a.name, a.option, over)
     except (KeyError, ValueError) as e:
         print(f"error: {e.args[0] if isinstance(e, KeyError) else e}", file=sys.stderr)
         return 1

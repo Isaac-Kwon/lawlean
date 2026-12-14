@@ -2708,6 +2708,15 @@
    "summary_ko": "lawlean-gui가 쓸 패키지된 데스크톱 빌드 실행 파일.",
    "type": "path"
   },
+  "LAWLEAN_HOST": {
+   "allowed": null,
+   "default": null,
+   "scope": "user",
+   "secret": false,
+   "summary": "Alias of a remote host (hosts.local.toml): daemon-backed commands go to the daemon of that host over SSH. `local` means this computer.",
+   "summary_ko": "원격 호스트의 별칭(hosts.local.toml). 데몬을 쓰는 명령이 SSH로 그 호스트의 데몬에 갑니다. `local`은 이 컴퓨터입니다.",
+   "type": "string"
+  },
   "LAWLEAN_KEEP_ALIVE": {
    "allowed": null,
    "default": "30m",
@@ -2903,6 +2912,15 @@
    "summary": "Path of the user settings file (paths, corpus, backends, presets, defaults, pool, hosts).",
    "summary_ko": "사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로.",
    "type": "path"
+  },
+  "LAWLEAN_SSH": {
+   "allowed": null,
+   "default": null,
+   "scope": "user",
+   "secret": false,
+   "summary": "The ssh program and its fixed leading arguments (a JSON list or a command line) used for remote hosts.",
+   "summary_ko": "원격 호스트에 쓰는 ssh 프로그램과 앞쪽에 고정하는 인자(JSON 목록이나 명령줄).",
+   "type": "string"
   },
   "LAWLEAN_TIMEOUT": {
    "allowed": null,

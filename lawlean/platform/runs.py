@@ -96,11 +96,16 @@ def replace(src: Path, dst: Path, tries: int = 50) -> None:
             time.sleep(0.1)
 
 
-def atomic_write(path: Path, text: str) -> None:
-    """tmp then replace."""
+def atomic_write(path: Path, text: str, mode: int | None = None) -> None:
+    """tmp then replace. ``mode`` is the file mode the file has from its first byte on (POSIX), for a file with a secret."""
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
-    tmp.write_bytes(text.encode("utf-8"))
+    if mode is None:
+        tmp.write_bytes(text.encode("utf-8"))
+    else:
+        tmp.unlink(missing_ok=True)          # a leftover would keep its old mode
+        with os.fdopen(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode), "wb") as fh:
+            fh.write(text.encode("utf-8"))
     replace(tmp, path)
 
 

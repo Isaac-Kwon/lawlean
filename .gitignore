@@ -10,3 +10,5 @@ private
 *.egg-info/
 build/
 dist/
+hosts.local.toml
+compute-profiles.local.toml

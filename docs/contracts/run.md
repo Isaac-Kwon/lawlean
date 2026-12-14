@@ -70,6 +70,7 @@ Windows notes (the main development machine runs Windows):
 | `parent_runs` | every run_id referenced by `inputs` or `base_run` (and by nothing else) |
 | `external` | ids of jobs running elsewhere, for example Anthropic batch ids |
 | `counts`, `error`, `note` | progress summary, failure reason, free text |
+| `pulled` | only on a run copied from a remote host (`lawlean-cli runs pull`): `profile` (the compute profile it came from, never the machine), `at`, `complete`, `files`, `bytes`; `host` of such a manifest is that profile name |
 | `adoption` | `{current, reason?}`: whether the run became current when it finished, and why not |
 
 Never put secrets in `params`, `command`, `env` or logs (the daemon serves logs to clients).

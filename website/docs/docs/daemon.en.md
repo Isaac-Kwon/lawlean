@@ -61,3 +61,19 @@ lawlean-cli jobs watch <job_id>   # status lines until the job ends; on a termin
 
 The cap of the `+` key (workers of a running job) is computed per job and reported as `workers_max` in the job's `controls`: the largest of 16, the backend pool capacity (sum of `max_concurrency`, for model jobs) and the worker count the job runs now. `LAWLEAN_WORKERS_MAX` overrides it. The daemon refuses a higher value and names the cap.
 
+## A remote host over SSH
+
+A machine that holds a copy of the workspace can be the main analysis host. Its aliases are local data (`hosts.local.toml` in the workspace, `compute-profiles.local.toml`, or settings.json): `[hosts.gpu1]` with `destination` (anything `ssh` takes), `workspace` (the path there; `~/` means the login home) and `profile` (its compute profile). Nothing of it is printed or committed; commands say the alias and the profile.
+
+```
+lawlean-cli host list                              # aliases and compute profiles
+lawlean-cli jobs ls --host gpu1                    # jobs submit/ls/show/cancel/logs/watch, flow plan --submit, runs ls/show, choices, daemon status
+lawlean-cli flow plan graph.build --submit --host gpu1
+lawlean-cli graph build --job --host gpu1          # every stage and tool command takes --host too
+lawlean-cli collection enumerate --host gpu1     # without --job: runs there, the output streams back
+lawlean-cli runs pull RUN --host gpu1              # copy a run for validation: manifest first, then files; run again to resume
+lawlean-cli host connect gpu1 --json               # leave the SSH forward open; prints the local port
+lawlean-cli host disconnect gpu1
+```
+
+`LAWLEAN_HOST` is the default alias of the daemon-backed commands (`--host local` is this computer). One SSH forward to the host's daemon is opened per command and closed when it ends; `host connect` leaves one open for a program that stays (the GUI). The token of the remote daemon is read over SSH and never written to a file here. A submit is refused when this checkout and the host's differ in commit, unless `--allow-commit-mismatch`. When no daemon runs there, the command offers to start one (`lawleand --detach` over SSH); a command without `--job` can run on the host directly instead. The contract is in the daemon API (section 2a).

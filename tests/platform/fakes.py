@@ -17,6 +17,10 @@ pins.verify = fake_verify
 
 if __name__ == "__main__":
     role, args = sys.argv[1], sys.argv[2:]
+    if role == "cli":                    # the CLI as a remote host would run it (inline commands of `--remote`)
+        from lawlean.cli.main import main as cli_main
+
+        sys.exit(cli_main(args))
     if role == "daemon":
         from lawlean.daemon.main import main
 

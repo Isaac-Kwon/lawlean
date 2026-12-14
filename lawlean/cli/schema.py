@@ -93,7 +93,7 @@ BY_NAME = {
     "law": ("laws", {}), "laws": ("laws", {}), "only": ("laws", {}),
     "model": ("models", {}), "haiku_model": ("models", {}), "nemotron_model": ("models", {}),
     "backends": ("backend_profiles", {}), "profile": ("profiles", {}),
-    "run": ("runs", {}), "gate_run": ("runs", {"stage": "q6_coverage"}), "from_run": ("runs", {}),
+    "host": ("hosts", {}), "run": ("runs", {}), "gate_run": ("runs", {"stage": "q6_coverage"}), "from_run": ("runs", {}),
     "base_run": ("runs", {}), "input_run": ("runs", {}), "lean_run": ("runs", {}), "sym_run": ("sym_runs", {}),
     "sym": ("sym_runs", {}), "graph": ("runs", {"artifact": "edges"}), "gate": ("runs", {}),
     "lawlean_out": ("runs", {"artifact": "laws"}), "old": ("runs", {"artifact": "edges"}),
@@ -228,6 +228,10 @@ _TYPES = {"int": "integer", "float": "number", "bool": "boolean", "path": "path"
 PARAMS_FILE_HELP = ("Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. "
                     "Flags given on the command line win over the file.")
 PRINT_PARAMS_HELP = "Print the effective options as JSON, in the format of --params-file, and exit without running."
+HOST_HELP = ("Run on the remote host with this alias (hosts.local.toml): with --job the job goes to its daemon over SSH, "
+             "otherwise the command runs there and its output streams back. `local` is this computer. LAWLEAN_HOST is the default "
+             "only for --job runs, never for a command that runs inline.")
+COMMIT_HELP = "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise)."
 PRINT_RUN_ID_HELP = ("Write only the new run id to standard output and all progress and log text to standard error "
                      "(`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero.")
 
@@ -240,6 +244,8 @@ def meta_options(cid: str, own: set[str], runs: bool = True) -> list[Option]:
            flag("print_params", "--print-params", PRINT_PARAMS_HELP)]
     if runs:
         out.append(flag("print_run_id", "--print-run-id", PRINT_RUN_ID_HELP))
+        out.append(decorate(cid, Option("host", ["--host"], "string", help=HOST_HELP, provider="hosts")))
+        out.append(flag("allow_commit_mismatch", "--allow-commit-mismatch", COMMIT_HELP))
     return [o for o in out if o.name not in own]
 
 
