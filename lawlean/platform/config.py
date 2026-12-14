@@ -1,9 +1,14 @@
 # SPDX-License-Identifier: Apache-2.0
 """Configuration and secrets.
 
-Precedence, lowest first: built-in defaults, user config, workspace ``lawlean.toml``, environment.
+Precedence, lowest first: built-in defaults, ``~/.lawlean/settings.json``, the OS user config (``config.toml``, the
+older form), workspace ``lawlean.toml``, environment, command-line flags.
 
-* user config: ``%APPDATA%/lawlean/config.toml`` (Windows), ``~/Library/Application Support/lawlean`` (macOS),
+* settings.json: ``~/.lawlean/settings.json`` (override with ``LAWLEAN_SETTINGS_FILE``); format in
+  ``lawlean/platform/settings.py`` and ``docs/contracts/settings.schema.json``. It also holds ``defaults``
+  (workers, workers_max), ``pool`` and ``hosts``; see ``settings_workers``, ``settings_workers_max``,
+  ``pool_setting`` and ``hosts``.
+* OS user config (older form): ``%APPDATA%/lawlean/config.toml`` (Windows), ``~/Library/Application Support/lawlean`` (macOS),
   ``$XDG_CONFIG_HOME/lawlean`` or ``~/.config/lawlean`` elsewhere; override with ``LAWLEAN_USER_CONFIG``.
 * workspace: ``LAWLEAN_WORKSPACE``, else the first directory from the current one upwards that has
   ``lawlean.toml``, else the first parent of the checkout that holds ``data/``.
@@ -32,6 +37,9 @@ import sys
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from lawlean.platform import settings as _settings
+from lawlean.platform.settings import SettingsError  # noqa: F401  (re-exported)
 
 SECRET_NAMES = ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "OPENROUTER_API_KEY", "NVIDIA_API_KEY", "LAWGO_OC")
 
@@ -80,6 +88,11 @@ class Config:
     backends: dict[str, dict] = field(default_factory=dict)
     presets: dict[str, dict] = field(default_factory=dict)
     daemon: dict = field(default_factory=dict)                 # [daemon]: port, origins, limits, caps
+    workers: int = 0                                           # settings.json defaults.workers (0 = automatic)
+    workers_max: int = 0                                       # settings.json defaults.workers_max (0 = not set)
+    pool: dict | None = None                                   # settings.json pool, inline object
+    pool_file: Path | None = None                              # settings.json pool {"file": ...}
+    sources: dict[str, str] = field(default_factory=dict)      # dotted key -> file, "env NAME" or "built-in default"
 
     def corpus(self, name: str) -> Path:
         """Lookup order of docs/contracts/dataset.md §2. Missing input is an error."""
@@ -114,27 +127,122 @@ def _read_toml(p: Path) -> dict:
         return tomllib.load(fh)
 
 
+def settings_file() -> Path:
+    return _settings.settings_file()
+
+
+def _resolve(base: Path, value: str) -> Path:
+    return (base / Path(value).expanduser()).resolve()
+
+
 def load(workspace: Path | None = None) -> Config:
     ws = (workspace or find_workspace()).resolve()
     cfg = Config(workspace=ws, data=ws / "data", out=ws / "out")
+    src = cfg.sources
+    src["paths.data"] = src["paths.out"] = "built-in default"
+    st = _settings.load_settings()
+    # settings.json first (lowest), then the older config.toml, then the workspace file
+    layers: list[tuple[Path, dict, str]] = [(st.base, st.data, str(st.path))]
     for f in (user_config_file(), ws / "lawlean.toml"):
-        doc = _read_toml(f)
-        base = f.parent
+        layers.append((f.parent, _read_toml(f), str(f)))
+    for base, doc, label in layers:
         paths = doc.get("paths", {})
         if "data" in paths:
-            cfg.data = (base / paths["data"]).resolve()
+            cfg.data = _resolve(base, paths["data"])
+            src["paths.data"] = label
         if "out" in paths:
-            cfg.out = (base / paths["out"]).resolve()
-        cfg.corpora.update({k: (base / v).resolve() for k, v in doc.get("corpus", {}).items()})
-        cfg.collections.update({k: (base / v).resolve() for k, v in doc.get("collection", {}).items()})
-        cfg.backends.update(doc.get("backends", {}))
-        cfg.presets.update(doc.get("presets", {}))
-        cfg.daemon.update(doc.get("daemon", {}))
+            cfg.out = _resolve(base, paths["out"])
+            src["paths.out"] = label
+        for section, target in (("corpus", cfg.corpora), ("collection", cfg.collections)):
+            for k, v in doc.get(section, {}).items():
+                target[k] = _resolve(base, v)
+                src[f"{section}.{k}"] = label
+        for section, target in (("backends", cfg.backends), ("presets", cfg.presets)):
+            for k, v in doc.get(section, {}).items():
+                target[k] = v
+                src[f"{section}.{k}"] = label
+        for k, v in doc.get("daemon", {}).items():
+            cfg.daemon[k] = v
+            src[f"daemon.{k}"] = label
+    d = st.data.get("defaults", {})
+    cfg.workers, cfg.workers_max = int(d.get("workers", 0)), int(d.get("workers_max", 0))
+    for k in ("workers", "workers_max"):
+        if k in d:
+            src[f"defaults.{k}"] = str(st.path)
+    pool = st.data.get("pool")
+    if pool:
+        src["pool"] = str(st.path)
+        if "file" in pool:
+            cfg.pool_file = _resolve(st.base, pool["file"])
+        else:
+            cfg.pool = pool
     if os.environ.get("LAWLEAN_DATA"):
         cfg.data = Path(os.environ["LAWLEAN_DATA"]).resolve()
+        src["paths.data"] = "env LAWLEAN_DATA"
     if os.environ.get("LAWLEAN_OUT"):
         cfg.out = Path(os.environ["LAWLEAN_OUT"]).resolve()
+        src["paths.out"] = "env LAWLEAN_OUT"
     return cfg
+
+
+# ---- settings.json values for other code (the flag, then the environment, always win over these) ----
+
+def settings_workers() -> int:
+    """``defaults.workers`` of settings.json: the worker count to use when --workers is not given (0 = not set)."""
+    return int(_settings.load_settings().section("defaults").get("workers", 0))
+
+
+def settings_workers_max() -> int:
+    """``defaults.workers_max`` of settings.json, for the live worker cap (0 = not set). Lane TD's cap code calls this
+    after LAWLEAN_WORKERS_MAX: environment first, then this value, then its own default."""
+    return int(_settings.load_settings().section("defaults").get("workers_max", 0))
+
+
+def pool_setting() -> tuple[dict, str] | None:
+    """The backend pool of settings.json as ``(pool_config, source)`` or None. ``{"file": p}`` is read from the file
+    (a relative path is relative to settings.json). LAWLEAN_BACKENDS and --backends win over it; the caller checks."""
+    st = _settings.load_settings()
+    pool = st.data.get("pool")
+    if not pool:
+        return None
+    if "file" in pool:
+        f = _resolve(st.base, pool["file"])
+        try:
+            return json.loads(f.read_text(encoding="utf-8-sig")), str(f)
+        except OSError as e:
+            raise ValueError(f"{st.path}: pool.file {f}: {e.strerror or e}") from None
+        except json.JSONDecodeError as e:
+            raise ValueError(f"{f}: not valid JSON (line {e.lineno})") from None
+    return pool, str(st.path)
+
+
+HOSTS_LOCAL = "hosts.local.toml"
+PROFILES_LOCAL = "compute-profiles.local.toml"
+
+
+def hosts(workspace: Path | None = None, with_source: bool = False) -> dict[str, dict]:
+    """Remote host aliases: ``{alias: {"destination": ssh destination, "workspace": remote path, "profile": name}}``.
+
+    Merged lowest first: settings.json ``hosts``, a ``[hosts]`` table of ``<W>/compute-profiles.local.toml``, then
+    ``<W>/hosts.local.toml`` (a ``[hosts]`` table, or the alias tables at the top). An alias present in a later
+    source overrides the keys it sets; the others stay. The returned dicts carry ``"source"`` (the file the alias
+    came from last), which readers may ignore.
+    """
+    ws = (workspace or find_workspace()).resolve()
+    out: dict[str, dict] = {}
+    for alias, h in _settings.load_settings().section("hosts").items():
+        out[alias] = {**h, "source": str(_settings.settings_file())}
+    for name, nested in ((PROFILES_LOCAL, True), (HOSTS_LOCAL, False)):
+        f = ws / name
+        doc = _read_toml(f)
+        table = doc.get("hosts") if isinstance(doc.get("hosts"), dict) else (None if nested else doc)
+        for alias, h in (table or {}).items():
+            if isinstance(h, dict):
+                out[alias] = {**out.get(alias, {}), **h, "source": str(f)}
+    if not with_source:
+        for h in out.values():
+            h.pop("source", None)
+    return out
 
 
 def secrets_file() -> Path:

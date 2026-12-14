@@ -93,6 +93,17 @@
       },
       {
        "allowed": null,
+       "default": "~/.lawlean/settings.json",
+       "name": "LAWLEAN_SETTINGS_FILE",
+       "required": false,
+       "secret": false,
+       "summary": "Path of the user settings file (paths, corpus, backends, presets, defaults, pool, hosts).",
+       "summary_ko": "사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로.",
+       "type": "path",
+       "when": ""
+      },
+      {
+       "allowed": null,
        "default": "1",
        "name": "LAWLEAN_TUI",
        "required": false,
@@ -220,6 +231,17 @@
        "secret": false,
        "summary": "Root of the lawlean checkout that jobs run from.",
        "summary_ko": "작업을 실행할 lawlean 체크아웃의 루트.",
+       "type": "path",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": "~/.lawlean/settings.json",
+       "name": "LAWLEAN_SETTINGS_FILE",
+       "required": false,
+       "secret": false,
+       "summary": "Path of the user settings file (paths, corpus, backends, presets, defaults, pool, hosts).",
+       "summary_ko": "사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로.",
        "type": "path",
        "when": ""
       },
@@ -561,6 +583,17 @@
        "summary": "Seed of the model's sampling.",
        "summary_ko": "모델 표집의 시드.",
        "type": "integer",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": "~/.lawlean/settings.json",
+       "name": "LAWLEAN_SETTINGS_FILE",
+       "required": false,
+       "secret": false,
+       "summary": "Path of the user settings file (paths, corpus, backends, presets, defaults, pool, hosts).",
+       "summary_ko": "사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로.",
+       "type": "path",
        "when": ""
       },
       {
@@ -942,6 +975,17 @@
       },
       {
        "allowed": null,
+       "default": "~/.lawlean/settings.json",
+       "name": "LAWLEAN_SETTINGS_FILE",
+       "required": false,
+       "secret": false,
+       "summary": "Path of the user settings file (paths, corpus, backends, presets, defaults, pool, hosts).",
+       "summary_ko": "사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로.",
+       "type": "path",
+       "when": ""
+      },
+      {
+       "allowed": null,
        "default": "600",
        "name": "LAWLEAN_TIMEOUT",
        "required": false,
@@ -1187,6 +1231,17 @@
       },
       {
        "allowed": null,
+       "default": "~/.lawlean/settings.json",
+       "name": "LAWLEAN_SETTINGS_FILE",
+       "required": false,
+       "secret": false,
+       "summary": "Path of the user settings file (paths, corpus, backends, presets, defaults, pool, hosts).",
+       "summary_ko": "사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로.",
+       "type": "path",
+       "when": ""
+      },
+      {
+       "allowed": null,
        "default": "1",
        "name": "LAWLEAN_TUI",
        "required": false,
@@ -1314,6 +1369,17 @@
        "secret": false,
        "summary": "Root of the lawlean checkout that jobs run from.",
        "summary_ko": "작업을 실행할 lawlean 체크아웃의 루트.",
+       "type": "path",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": "~/.lawlean/settings.json",
+       "name": "LAWLEAN_SETTINGS_FILE",
+       "required": false,
+       "secret": false,
+       "summary": "Path of the user settings file (paths, corpus, backends, presets, defaults, pool, hosts).",
+       "summary_ko": "사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로.",
        "type": "path",
        "when": ""
       },
@@ -1661,6 +1727,17 @@
       },
       {
        "allowed": null,
+       "default": "~/.lawlean/settings.json",
+       "name": "LAWLEAN_SETTINGS_FILE",
+       "required": false,
+       "secret": false,
+       "summary": "Path of the user settings file (paths, corpus, backends, presets, defaults, pool, hosts).",
+       "summary_ko": "사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로.",
+       "type": "path",
+       "when": ""
+      },
+      {
+       "allowed": null,
        "default": "600",
        "name": "LAWLEAN_TIMEOUT",
        "required": false,
@@ -1867,6 +1944,17 @@
       },
       {
        "allowed": null,
+       "default": "~/.lawlean/settings.json",
+       "name": "LAWLEAN_SETTINGS_FILE",
+       "required": false,
+       "secret": false,
+       "summary": "Path of the user settings file (paths, corpus, backends, presets, defaults, pool, hosts).",
+       "summary_ko": "사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로.",
+       "type": "path",
+       "when": ""
+      },
+      {
+       "allowed": null,
        "default": "1",
        "name": "LAWLEAN_TUI",
        "required": false,
@@ -1991,6 +2079,17 @@
        "secret": false,
        "summary": "Root of the lawlean checkout that jobs run from.",
        "summary_ko": "작업을 실행할 lawlean 체크아웃의 루트.",
+       "type": "path",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": "~/.lawlean/settings.json",
+       "name": "LAWLEAN_SETTINGS_FILE",
+       "required": false,
+       "secret": false,
+       "summary": "Path of the user settings file (paths, corpus, backends, presets, defaults, pool, hosts).",
+       "summary_ko": "사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로.",
        "type": "path",
        "when": ""
       },
@@ -2164,6 +2263,17 @@
       },
       {
        "allowed": null,
+       "default": "~/.lawlean/settings.json",
+       "name": "LAWLEAN_SETTINGS_FILE",
+       "required": false,
+       "secret": false,
+       "summary": "Path of the user settings file (paths, corpus, backends, presets, defaults, pool, hosts).",
+       "summary_ko": "사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로.",
+       "type": "path",
+       "when": ""
+      },
+      {
+       "allowed": null,
        "default": "1",
        "name": "LAWLEAN_TUI",
        "required": false,
@@ -2291,6 +2401,17 @@
        "secret": false,
        "summary": "Root of the lawlean checkout that jobs run from.",
        "summary_ko": "작업을 실행할 lawlean 체크아웃의 루트.",
+       "type": "path",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": "~/.lawlean/settings.json",
+       "name": "LAWLEAN_SETTINGS_FILE",
+       "required": false,
+       "secret": false,
+       "summary": "Path of the user settings file (paths, corpus, backends, presets, defaults, pool, hosts).",
+       "summary_ko": "사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로.",
        "type": "path",
        "when": ""
       },
@@ -2438,6 +2559,17 @@
        "secret": false,
        "summary": "Root of the lawlean checkout that jobs run from.",
        "summary_ko": "작업을 실행할 lawlean 체크아웃의 루트.",
+       "type": "path",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": "~/.lawlean/settings.json",
+       "name": "LAWLEAN_SETTINGS_FILE",
+       "required": false,
+       "secret": false,
+       "summary": "Path of the user settings file (paths, corpus, backends, presets, defaults, pool, hosts).",
+       "summary_ko": "사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로.",
        "type": "path",
        "when": ""
       },

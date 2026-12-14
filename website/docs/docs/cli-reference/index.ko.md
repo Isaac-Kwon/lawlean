@@ -49,10 +49,11 @@ lawlean이 읽는 모든 환경 변수입니다. 키는 비밀값이라 어디�
 | `LAWLEAN_REPO` | user | `path` |  | 작업을 실행할 lawlean 체크아웃의 루트. | 설치된 패키지가 있는 디렉터리를 씁니다. | 전체 |
 | `LAWLEAN_SECRETS_FILE` | user | `path` | `~/.lawlean/secrets.json` | API 키를 담은 JSON 파일 경로 (키와 같은 이름의 환경 변수가 있으면 그쪽이 우선합니다). | ~/.lawlean/secrets.json을 씁니다. | 17 |
 | `LAWLEAN_SEED` | user | `integer` | `42` | 모델 표집의 시드. | 42를 씁니다. | 17 |
+| `LAWLEAN_SETTINGS_FILE` | user | `path` | `~/.lawlean/settings.json` | 사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로. | ~/.lawlean/settings.json이 있으면 그 파일을 씁니다. | 전체 |
 | `LAWLEAN_TIMEOUT` | user | `number` | `600` | 모델 요청 하나를 포기하기까지의 시간(초). | 600을 씁니다. | 17 |
 | `LAWLEAN_TUI` | user | `boolean` | `1` | 0이면 전체 화면 대시보드 대신 일반 줄로 출력합니다. | 터미널에서는 대시보드를 보여 줍니다. | 전체 |
 | `LAWLEAN_UNITS` | user | `path` |  | Lean 역번역에 쓰는 units.jsonl. | 명령이 안내 문구와 함께 멈춥니다. | `lean.backtranslate` |
-| `LAWLEAN_USER_CONFIG` | user | `path` |  | 사용자 설정 파일 경로. | 사용자 설정 디렉터리의 lawlean/lawlean.toml을 씁니다. | 전체 |
+| `LAWLEAN_USER_CONFIG` | user | `path` |  | 사용자 설정 파일 경로. | 사용자 설정 디렉터리의 config.toml을 씁니다 (이전 형식. LAWLEAN_SETTINGS_FILE 참고). | 전체 |
 | `LAWLEAN_VERBOSE` | user | `integer` | `1` | 로그 줄의 자세한 정도 (0 조용히, 1 보통, 2 이상 더 자세히). | 1을 씁니다. | 전체 |
 | `LAWLEAN_VIEWER` | user | `path` |  | 이전 구성: desktop/ 폴더에 셸이 있는 lawlean-viewer 체크아웃. | lawlean-desktop을 먼저 찾습니다. | 없음 (진입점) |
 | `LAWLEAN_WORKSPACE` | user | `path` |  | 작업 공간 디렉터리 (data/, out/과 저장소들이 있는 폴더). | 현재 위치에서 위로 올라가며 처음 만나는, data/legalize-kr이 있는 디렉터리를 씁니다. | 전체 |
