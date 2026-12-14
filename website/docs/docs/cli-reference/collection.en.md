@@ -17,11 +17,13 @@ Collect and enumerate inputs: corpora, law.go.kr Open API answers, court decisio
 
 Constitutional Court decisions
 
-Kind: stage (writes a run with a manifest); Resource class: `io`
+Kind: stage (writes a run with a manifest); Resource class: `io`; Secrets read: `LAWGO_OC`
 
 <a href="../command-flow/#collection.ccourt">Command flow</a>
 
 Constitutional Court decisions. Reads the outputs of earlier runs: `laws` (the current run of the producing stage unless --input-run names another). Writes: `ccourt`.
+
+Environment: `LAWGO_OC`
 
 **Examples**
 
@@ -35,6 +37,8 @@ lawlean-cli collection ccourt --job
 | `--mode` | `string` | `import` |  | one of `import`, `fetch` | Whether to import a file or fetch from the server. |
 | `--file` | `string` |  |  | free path | Local file to read instead of fetching. |
 | `--max-pages` | `integer` |  |  | free number | Stop after this many result pages. |
+| `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
+| `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
@@ -63,6 +67,8 @@ lawlean-cli collection enumerate --job
 |---|---|---|---|---|---|
 | `--only` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | kr/ directory names |
 | `--workers` | `integer` |  |  | free number | Processes that parse the law directories (0 = the smaller of 8 and the CPU count, 1 = one process). The result is identical for any value. |
+| `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
+| `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
@@ -90,6 +96,8 @@ lawlean-cli collection enumerate-ext --corpus <CORPUS> --job
 |---|---|---|---|---|---|
 | `--corpus` | `string` |  | yes | one of `admrule`, `ordinance`, `precedent` | Which corpus to enumerate: `admrule`, `ordinance` or `precedent`. |
 | `--limit` | `integer` |  |  | free number | Stop after this many items (0 or empty: no limit). |
+| `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
+| `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
@@ -194,6 +202,8 @@ lawlean-cli collection lawgo-collect --job
 | `--daily-limit` | `integer` |  |  | free number | Stop after this many requests in one day (the Open API has a daily quota). |
 | `--limit` | `integer` |  |  | free number | Stop after this many requests. |
 | `--refresh` | `boolean` |  |  | switch | Fetch again even when the answer is cached. |
+| `--latency` | `number` |  |  | free number | Assumed seconds per answer; dry_run uses it to estimate the time. |
+| `--dry-run` | `boolean` |  |  | switch | Show what would be done and stop; nothing is requested or written. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
@@ -229,6 +239,12 @@ lawlean-cli collection lawgo-collect-all --job
 | `--limit` | `integer` |  |  | free number | Stop after this many requests per target. |
 | `--probe` | `boolean` |  |  | switch | Send one request per target to check the key and each service, then stop; answers go to _probe/, not into the data. |
 | `--dry-run` | `boolean` |  |  | switch | Count the requests left per target and the expected time, then stop; no network, no key needed. |
+| `--list` | `boolean` |  |  | switch | Show the targets in priority order, then stop; no network, no key needed. |
+| `--retry-failed` (repeatable) | `string` |  |  | free text; accepts `@file` | Ask again for items that failed for a permanent cause: name the causes (`refused`, `not-a-file`, `empty`, `not-json`, `no_match`), or `all` for every cause. Network failures are always retried. |
+| `--retry-older-than` | `integer` |  |  | free number | Also ask again for permanent failures last tried more than this many days ago. |
+| `--plain` | `boolean` |  |  | switch | Write status lines instead of the dashboard. |
+| `--glyphs` | `string` |  |  | one of `auto`, `unicode`, `basic`, `ascii` | Characters of the dashboard: `auto` (ASCII in a classic console with a CJK code page), `unicode`, `basic` or `ascii`. |
+| `--no-color` | `boolean` |  |  | switch | Draw the dashboard without colours (the NO_COLOR variable does the same). |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |

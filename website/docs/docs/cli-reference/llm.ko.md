@@ -50,6 +50,15 @@ lawlean-cli llm batch --task <TASK> --job
 | `--skip-deleted` | `boolean` |  |  | 켜고 끄는 스위치 | 삭제된 조문을 제외합니다. |
 | `--think` | `string` |  |  | 다음 중 하나 `on`, `off` | 모델의 사고(thinking) 모드를 켜거나 끕니다. |
 | `--limit` | `integer` |  |  | 자유 입력 (number) | 이 개수만큼 처리하면 멈춥니다 (0 또는 비움: 제한 없음). |
+| `--verbose` (공통) | `integer` |  |  | 자유 입력 (number) | 더 자세히 출력합니다. |
+| `--quiet` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
+| `--shard` | `string` |  |  | 자유 입력 (text) | 문서 목록을 n등분한 i번째 조각만 처리합니다. i/n으로 적습니다(서버 여럿에 나눌 때). |
+| `--llm-host` | `string` |  |  | 자유 입력 (text) | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--backends` | `string` |  |  | `backend_profiles`에서 | 설정 파일의 백엔드 구역 이름 ([backends.<name>]). 백엔드와 접속 주소를 함께 정합니다. |
+| `--num-ctx` | `integer` |  |  | 자유 입력 (number) | 모든 요청에 쓰는 고정 문맥 크기입니다. 기본값은 문서마다 가장 긴 프롬프트에 출력 몫을 더해 16k, 32k, 64k로 올린 값입니다. |
+| `--max-tokens` | `integer` |  |  | 자유 입력 (number) | 답변의 최대 토큰 수입니다(생각이 끝없이 이어지는 것을 막습니다). |
+| `--dry-run` | `boolean` |  |  | 켜고 끄는 스위치 | 모델을 부르지 않고 프롬프트를 llm/_dry/에 쓴 뒤 멈춥니다. 모델과 키가 필요 없습니다. |
+| `--ping` | `boolean` |  |  | 켜고 끄는 스위치 | 서버 연결과 모델 목록만 확인하고 멈춥니다. |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--law` (반복 가능) (공통) | `string` |  |  | `laws`에서; `@파일` 가능 | 작업할 법령. uid나 제목으로 지정하며 여러 개면 반복. |
 | `--article` (반복 가능) | `string` |  |  | 자유 입력 (text) | 실행을 이 조문으로 제한합니다. L<uid>.A<n> 형식이며, --law가 하나면 A<n>도 됩니다. |
@@ -165,6 +174,8 @@ lawlean-cli llm batch-map --job
 |---|---|---|---|---|---|
 | `--from-run` | `string` |  |  | `runs`에서 | batches/가 있는 out/runs 아래 디렉터리. 기본: 결과가 있는 가장 최근 batch-recover 실행 |
 | `--judge-workers` | `integer` |  |  | 자유 입력 (number) | 재검증 프로세스 수 (0 = CPU 수) |
+| `--data` | `string` |  |  | `data_dirs`에서 | 배치 기록이 가리키는 데이터 디렉터리입니다. |
+| `--config` | `string` |  |  | 자유 입력 (path) | 배치 계획기의 설정 파일입니다. |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
@@ -293,7 +304,7 @@ lawlean-cli llm bench-llm --out <OUT>
 | `--gold-only` | `boolean` | `false` |  | 켜고 끄는 스위치 | 정답이 붙은 조문만 보냅니다 (정답 파일의 모든 법령. --law와 --n은 무시). 실행 사이의 정답 점수를 견줄 수 있게 합니다. |
 | `--make-gold` | `boolean` | `false` |  | 켜고 끄는 스위치 | 답에서 정답 파일을 만들어 씁니다. |
 | `--corpus-jobs` | `integer` | `0` |  | 자유 입력 (number) | 전체 코퍼스 요청 수 (예상 소요 시간 계산용, 0 이면 units 에서 조 수를 셈) |
-| `--verbose -v` (공통) | `string` | `0` |  | 자유 입력 (text) | 더 자세히 출력합니다. |
+| `--verbose -v` (공통) | `integer` | `0` |  | 자유 입력 (number) | 더 자세히 출력합니다. |
 | `--no-tui` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 전체 화면 대시보드 대신 일반 줄로 출력합니다. |
 | `--quiet -q` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
 | `--no-log` | `boolean` | `false` |  | 켜고 끄는 스위치 | 로그 파일 out/bench/bench_<stamp>.log를 쓰지 않습니다. |
@@ -408,6 +419,10 @@ lawlean-cli llm sym-axes --job
 | `--backend` | `string` |  |  | 다음 중 하나 `ollama`, `openai`, `openrouter`, `anthropic` | 답하는 모델 백엔드: `ollama`, `openai`(OpenAI 호환 서버), `openrouter`, `anthropic`. |
 | `--model` | `string` |  |  | `models`에서 | 모델 이름. 선택지에 단가가 있는 모델, 이전 실행에서 쓴 모델, 로컬 모델 파일이 나옵니다. |
 | `--workers` (공통) | `integer` |  |  | 자유 입력 (number) | 병렬 작업자 수. |
+| `--verbose` (공통) | `integer` |  |  | 자유 입력 (number) | 더 자세히 출력합니다. |
+| `--quiet` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
+| `--llm-host` | `string` |  |  | 자유 입력 (text) | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--backends` | `string` |  |  | `backend_profiles`에서 | 설정 파일의 백엔드 구역 이름 ([backends.<name>]). 백엔드와 접속 주소를 함께 정합니다. |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--law` (반복 가능) (공통) | `string` |  |  | `laws`에서; `@파일` 가능 | 작업할 법령. uid나 제목으로 지정하며 여러 개면 반복. |
 | `--article` (반복 가능) | `string` |  |  | 자유 입력 (text) | 실행을 이 조문으로 제한합니다. L<uid>.A<n> 형식이며, --law가 하나면 A<n>도 됩니다. |
@@ -507,6 +522,31 @@ lawlean-cli llm sym-run --job
 | `--budget-usd` | `number` |  |  | 자유 입력 (number) | 모델 호출의 예상 비용이 이 미국 달러 금액을 넘기 전에 멈춥니다. |
 | `--sync` | `boolean` |  |  | 켜고 끄는 스위치 | 배치 인터페이스 대신 동기 방식으로, 한 번에 요청 하나씩 묻습니다. |
 | `--per-law` | `boolean` |  |  | 켜고 끄는 스위치 | 법령을 하나씩 실행해 실패가 그 법령 안에 머물게 합니다. |
+| `--verbose` (공통) | `integer` |  |  | 자유 입력 (number) | 더 자세히 출력합니다. |
+| `--quiet` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
+| `--upload-workers` | `integer` |  |  | 자유 입력 (number) | 배치를 올리는 동시 작업 수입니다(Anthropic은 항상 1). |
+| `--retry-failed` | `boolean` |  |  | 켜고 끄는 스위치 | 이어서 돌릴 때 실패로 끝난 조문도 다시 요청합니다(계획 순서대로, 새 조문과 함께). |
+| `--only-failed` | `boolean` |  |  | 켜고 끄는 스위치 | 실패로 끝난 조문만 다시 돌리고 멈춥니다. |
+| `--recheck` | `boolean` |  |  | 켜고 끄는 스위치 | 모델을 부르지 않고 실패한 조문의 마지막 답을 지금 파서(자동 보정 포함)로 다시 검사해 통과하면 수락합니다. |
+| `--num-ctx` | `integer` |  |  | 자유 입력 (number) | Ollama 문맥 크기이며 실행 내내 고정합니다(기본 32768). 들어가지 않는 조문은 too_long으로 기록합니다. |
+| `--batch-poll` | `integer` |  |  | 자유 입력 (number) | 배치 상태를 확인하는 간격(초)입니다. |
+| `--est-out` | `integer` |  |  | 자유 입력 (number) | 비용 추정에 쓰는 조문당 출력 토큰 수입니다. |
+| `--hours` | `number` |  |  | 자유 입력 (number) | 이 시간이 지나면 새 조문을 시작하지 않습니다(0이면 제한 없음). |
+| `--rate` | `number` |  |  | 자유 입력 (number) | 계획에 쓰는 처리량 가정입니다(분당 조문 수, 재시도 포함). |
+| `--per-base` | `integer` |  |  | 자유 입력 (number) | 기본 6법 각각에서 가져올, 인용을 많이 받은 상위 조문 수입니다. |
+| `--per-hub` | `integer` |  |  | 자유 입력 (number) | 허브 법령 각각에서 가져올, 인용을 많이 받은 상위 조문 수입니다. |
+| `--exclude-kinds` | `string` |  |  | 자유 입력 (text) | 제외할 법령 종류입니다. 쉼표로 구분합니다(예: 법률,헌법을 빼면 시행령, 시행규칙 등 나머지를 대상으로 합니다). |
+| `--seed-from` | `string` |  |  | 자유 입력 (text) | 다른 실행의 이름을 쉼표로 구분해 적습니다. 거기서 끝난 조문은 건너뛰고 수락된 어휘를 법령 그룹에 미리 넣습니다. |
+| `--batch-chunk` | `integer` |  |  | 자유 입력 (number) | 배치 하나에 넣을 요청 수입니다. 준비되는 대로 이만큼씩 올립니다(기본 2000). |
+| `--judge-workers` | `integer` |  |  | 자유 입력 (number) | 배치 요청 준비, 답 검사, recheck를 하는 프로세스 수입니다(0이면 CPU 수). |
+| `--think` | `string` |  |  | 다음 중 하나 `on`, `off` | 모델의 생각 단계를 켜거나 끕니다. 기본값은 스크립트가 정합니다. |
+| `--plan-only` | `boolean` |  |  | 켜고 끄는 스위치 | 조문 계획만 쓰고 멈춥니다. 모델을 부르지 않습니다. |
+| `--llm-host` | `string` |  |  | 자유 입력 (text) | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--backends` | `string` |  |  | `backend_profiles`에서 | 설정 파일의 백엔드 구역 이름 ([backends.<name>]). 백엔드와 접속 주소를 함께 정합니다. |
+| `--batch-min` | `integer` |  |  | 자유 입력 (number) | per_law에서 작은 법령을 묶습니다. 요청이 이만큼 모이기 전에는 법령이 바뀌어도 올리지 않습니다. |
+| `--candidates` | `boolean` |  |  | 켜고 끄는 스위치 | 후보 제한 조립입니다. 절과 조사 후보를 packet에 넣고, 주체, 대상, 객체는 후보 id만 쓸 수 있습니다. |
+| `--plan-file` | `string` |  |  | 자유 입력 (path) | 계획을 만들지 않고 이 plan.tsv(조문, 법령, 그룹)를 씁니다. |
+| `--dump-requests` | `string` |  |  | 자유 입력 (text) | 첫 회차 요청을 이 JSONL 파일에 쓰고 멈춥니다. 네트워크와 키가 필요 없습니다. |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--law` (반복 가능) (공통) | `string` |  |  | `laws`에서; `@파일` 가능 | 작업할 법령. uid나 제목으로 지정하며 여러 개면 반복. |
 | `--article` (반복 가능) | `string` |  |  | 자유 입력 (text) | 실행을 이 조문으로 제한합니다. L<uid>.A<n> 형식이며, --law가 하나면 A<n>도 됩니다. |
@@ -547,7 +587,7 @@ lawlean-cli llm sym-trial --out <OUT>
 | `--model` | `string` |  |  | `models`에서 | 모델 이름. 선택지에 단가가 있는 모델, 이전 실행에서 쓴 모델, 로컬 모델 파일이 나옵니다. |
 | `--backend` | `string` |  |  | 다음 중 하나 `ollama`, `openai`, `openrouter`, `anthropic` | 답하는 모델 백엔드: `ollama`, `openai`(OpenAI 호환 서버), `openrouter`, `anthropic`. |
 | `--backends` | `string` |  |  | `backend_profiles`에서 | 설정 파일의 백엔드 구역 이름 ([backends.<name>]). 백엔드와 접속 주소를 함께 정합니다. |
-| `--verbose -v` (공통) | `string` | `0` |  | 자유 입력 (text) | 더 자세히 출력합니다. |
+| `--verbose -v` (공통) | `integer` | `0` |  | 자유 입력 (number) | 더 자세히 출력합니다. |
 | `--no-tui` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 전체 화면 대시보드 대신 일반 줄로 출력합니다. |
 | `--quiet -q` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |

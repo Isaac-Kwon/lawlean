@@ -33,6 +33,7 @@ ENTRY_POINTS = {
     "lawlean/cli/main.py": "lawlean-cli itself",
     "lawlean/gui/launcher.py": "lawlean-gui (starts the daemon and opens the desktop shell)",
     "lawlean/cli/introspect.py": "reads a script's argparse definition to make cli/tool_specs.json",
+    "lawlean/platform/parity.py": "prints the parameter parity table: every script option, exposed or managed (P5.13)",
     "lawlean/platform/tools.py": "regenerates cli/tool_specs.json (--regen)",
     "lawlean/platform/argvrun.py": "starts a script with arguments read from a file (long lists)",
 }

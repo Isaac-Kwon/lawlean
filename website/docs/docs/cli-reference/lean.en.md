@@ -86,7 +86,7 @@ lawlean-cli lean civil-minor-table
 |---|---|---|---|---|---|
 | `--out` | `path` |  |  | free path | directory of run directories |
 | `--corpus` | `path` |  |  | free path | pinned legalize-kr checkout (read only) |
-| `--verbose -v` (common) | `string` | `0` |  | free text | Print more detail. |
+| `--verbose -v` (common) | `integer` | `0` |  | free number | Print more detail. |
 | `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |

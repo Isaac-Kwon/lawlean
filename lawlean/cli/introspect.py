@@ -41,6 +41,8 @@ class _Captured(Exception):
 def _type_name(a: argparse.Action) -> str:
     if isinstance(a, (argparse._StoreTrueAction, argparse._StoreFalseAction)):
         return "bool"
+    if isinstance(a, argparse._CountAction):
+        return "int"
     t = getattr(a.type, "__name__", None)
     return {"int": "int", "float": "float", "Path": "path", None: "str"}.get(t, "str")
 
@@ -63,6 +65,8 @@ def parser_spec(p: argparse.ArgumentParser) -> dict:
         opts.append({
             "name": (max(flags, key=len).lstrip("-") if flags else a.dest).replace("-", "_") if flags else a.dest,
             "flags": flags, "dest": a.dest, "type": _type_name(a),
+            "count": isinstance(a, argparse._CountAction),
+            "many": bool(flags) and (a.nargs in ("+", "*") or isinstance(a.nargs, int) and a.nargs > 1),   # one flag, several values
             "multiple": isinstance(a, argparse._AppendAction) or a.nargs in ("+", "*") or isinstance(a.nargs, int) and a.nargs > 1,
             "positional": not flags,
             "required": bool(a.required) if flags else a.nargs not in ("?", "*"),

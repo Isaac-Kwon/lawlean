@@ -86,7 +86,7 @@ lawlean-cli lean civil-minor-table
 |---|---|---|---|---|---|
 | `--out` | `path` |  |  | 자유 입력 (path) | 실행 디렉터리들이 있는 디렉터리 |
 | `--corpus` | `path` |  |  | 자유 입력 (path) | 고정 커밋의 legalize-kr 체크아웃 (읽기 전용) |
-| `--verbose -v` (공통) | `string` | `0` |  | 자유 입력 (text) | 더 자세히 출력합니다. |
+| `--verbose -v` (공통) | `integer` | `0` |  | 자유 입력 (number) | 더 자세히 출력합니다. |
 | `--no-tui` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 전체 화면 대시보드 대신 일반 줄로 출력합니다. |
 | `--quiet -q` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |

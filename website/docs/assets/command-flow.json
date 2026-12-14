@@ -3159,6 +3159,7 @@
    "env": [
     "APPDATA",
     "ConEmuANSI",
+    "LAWGO_OC",
     "LAWLEAN_DATA",
     "LAWLEAN_OUT",
     "LAWLEAN_PROGRESS",
@@ -3210,7 +3211,9 @@
    ],
    "required_options": [],
    "resource_class": "io",
-   "secrets": [],
+   "secrets": [
+    "LAWGO_OC"
+   ],
    "summary": "Constitutional Court decisions",
    "summary_ko": "헌법재판소 결정",
    "target": "01c_ccourt"
