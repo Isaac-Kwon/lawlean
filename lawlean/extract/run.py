@@ -11,6 +11,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from lawlean.platform import runfiles
 from lawlean.platform import runs
 
 from . import compare, delegation, fill, gosi, mutatis, sanction, templates
@@ -315,6 +316,9 @@ def report(counts: dict) -> str:
 
 def manifest(to: Path, a, started: str) -> None:
     def ref(path: Path, run_id: str | None = None) -> dict:
+        source = runfiles.real(path)                      # a view records the producing run's file
+        if source != path:
+            path, run_id = source, run_id and (runfiles.run_id_of(source) or run_id)
         try:
             shown = path.resolve().relative_to(a.workspace.resolve()).as_posix()
         except ValueError:

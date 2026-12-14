@@ -7,6 +7,9 @@ import hashlib
 import json
 from pathlib import Path
 
+from lawlean.platform.runfiles import run_id_of
+from lawlean.platform import runfiles
+
 from . import build
 
 
@@ -20,20 +23,7 @@ def sha256_file(path: Path) -> str:
 
 def resolve_run(ws: Path, ref: str | Path) -> Path:
     """A run directory from a path or from a run id under <workspace>/out/runs."""
-    p = Path(ref)
-    if p.is_dir():
-        return p.resolve()
-    q = ws / "out" / "runs" / str(ref)
-    if q.is_dir():
-        return q.resolve()
-    raise FileNotFoundError(f"no run directory {ref}")
-
-
-def run_id_of(p: Path) -> str | None:
-    for q in (p, *p.parents):
-        if q.parent.name == "runs":
-            return q.name
-    return None
+    return runfiles.resolve_run(ref, ws)
 
 
 def superseded_by(run: Path) -> str | None:

@@ -13,7 +13,8 @@
   python scripts/survey.py penalty         --graph <graph run> --rules <extract_rules run>            (PA5)
   python scripts/survey.py boilerplate      --graph <graph run>                                        (PA6)
 
-A run is an id under out/runs or a directory. Standalone, each subcommand makes a run (manifest with the sha256 of
+A run is an id under out/runs or a directory; files a run does not hold itself (laws, units, parsed/ of a graph
+run) are read from the run it was built from, and result files of a tool run from its tool/. Standalone, each subcommand makes a run (manifest with the sha256 of
 every input file); with --out the files are written there (the platform tool wrapper does this).
 Results are review candidates, not errors. Items carry their lineage (uid, article). Statistics are split by in force
 at the corpus pin and not yet in force. Same inputs and seed give identical output.
@@ -30,6 +31,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from lawlean.platform import runfiles                                  # noqa: E402
 from lawlean.quality import runio                                      # noqa: E402
 from lawlean.survey import common                                      # noqa: E402
 
@@ -73,12 +75,21 @@ def main(argv: list[str] | None = None) -> int:
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
     a = build_parser().parse_args(argv)
-    task, stage, _ = SUBS[a.cmd]
     ws = runio.workspace()
-    graph = common.resolve_run(a.graph, ws)
-    analyses = common.resolve_run(a.analyses, ws) if getattr(a, "analyses", None) else None
-    rules = common.resolve_run(a.rules, ws) if getattr(a, "rules", None) else None
-    legal = common.resolve_run(a.legal, ws) if getattr(a, "legal", None) else None
+    import importlib
+    mod = importlib.import_module("lawlean.survey." + MODULES[a.cmd])
+    with runfiles.Views(ws, a.out) as views:
+        need = ("laws.jsonl", *mod.GRAPH_FILES, *(d + "/" for d in getattr(mod, "GRAPH_DIRS", ())))
+        graph = views.graph(a.graph, required=need)
+        hub = ("analysis/hub_laws.csv",) if a.cmd == "network" else ()
+        analyses = views.run(a.analyses, required=hub) if getattr(a, "analyses", None) else None
+        rules = views.run(a.rules, required=mod.RULE_FILES) if getattr(a, "rules", None) else None
+        legal = views.run(a.legal, required=mod.LEGAL_FILES) if getattr(a, "legal", None) else None
+        return analyse(a, mod, graph, analyses, rules, legal)
+
+
+def analyse(a, mod, graph: Path, analyses: Path | None, rules: Path | None, legal: Path | None) -> int:
+    task, stage, _ = SUBS[a.cmd]
     judged = json.loads(a.judgements.read_text(encoding="utf-8")) if a.judgements else None
     t0, last = time.monotonic(), [0.0]
 
@@ -92,8 +103,6 @@ def main(argv: list[str] | None = None) -> int:
 
     ctx = common.Ctx(graph, analyses, rules, a.seed, judged, progress, legal=legal)
     inputs = [graph / "laws.jsonl"]
-    import importlib
-    mod = importlib.import_module("lawlean.survey." + MODULES[a.cmd])
     inputs += [graph / f for f in mod.GRAPH_FILES]
     for d in getattr(mod, "GRAPH_DIRS", ()):
         inputs += sorted(p for p in (graph / d).iterdir() if p.is_file())

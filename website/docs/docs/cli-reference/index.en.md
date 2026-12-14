@@ -74,6 +74,7 @@ Every environment variable lawlean reads. Keys are secrets: no value is shown or
 | `LAWLEAN_PROGRESS` | internal | `path` |  | Directory in which a job writes its progress files; set by the executor for every job. | No progress files are written. | all |
 | `LAWLEAN_PROGRESS_PHASE` | internal | `string` |  | Phase name passed to the processes of a job; set by lawlean. | The phase is not named. | all |
 | `LAWLEAN_PYTHON` | dev | `path` |  | Python interpreter for the check script and the docs build. | The .venv of the checkout is used. | none (entry point) |
+| `LAWLEAN_READ_LOG` | internal | `path` |  | File in which a tool command notes the files of runs it read; set by the executor, which records those runs in the manifest. | Nothing is noted. | none (entry point) |
 | `LOCALAPPDATA` | system | `path` |  | Where Windows keeps per-user programs; lawlean-gui looks for an installed build there. | No installed build is searched for. | none (entry point) |
 | `PYTHONPATH` | internal | `path` |  | Python module search path; lawlean puts the checkout (and lawlean-ml for ml commands) in front. | Only the paths lawlean adds are used. | 9 |
 | `TERM` | system | `string` |  | Terminal type; dumb turns the dashboard off. | The dashboard is allowed. | all |

@@ -205,6 +205,9 @@ ENV: list[Env] = [
     E("LAWLEAN_PROGRESS_PHASE", "Phase name passed to the processes of a job; set by lawlean.",
       "작업의 하위 프로세스에 넘기는 단계 이름. lawlean이 설정합니다.", "The phase is not named.", "단계 이름을 쓰지 않습니다.",
       scope="internal"),
+    E("LAWLEAN_READ_LOG", "File in which a tool command notes the files of runs it read; set by the executor, which records "
+      "those runs in the manifest.", "도구 명령이 읽은 실행의 파일을 적는 곳. 실행기가 설정하고, 그 실행들을 매니페스트에 기록합니다.",
+      "Nothing is noted.", "적지 않습니다.", type="path", scope="internal", select=()),
     # ---- the GUI
     E("LAWLEAN_GUI_BIN", "Executable of a packaged desktop build for lawlean-gui.", "lawlean-gui가 쓸 패키지된 데스크톱 빌드 실행 파일.",
       "An installed build or the viewer checkout is used.", "설치된 빌드나 뷰어 체크아웃을 씁니다.", type="path", select=()),
@@ -246,6 +249,7 @@ SCOPE_OF = {
     "PYTHONPATH": "internal",       # the executor and the daemon put the checkout (and lawlean-ml) in front for children
     "LAWLEAN_PROGRESS": "internal",         # the executor gives every job its progress directory
     "LAWLEAN_PROGRESS_PHASE": "internal",   # a job tells its child processes the phase name
+    "LAWLEAN_READ_LOG": "internal",         # the executor gives a tool stage the file for the runs it read
     # kept `user` on purpose: NO_COLOR and LAWLEAN_TUI are opt-in switches a person sets (the executor also sets
     # LAWLEAN_TUI=0 for jobs); LAWLEAN_WORKSPACE, _OUT, _DATA and _REPO are set by hand and handed on to jobs.
 }

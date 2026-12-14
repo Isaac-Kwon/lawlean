@@ -50,6 +50,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from lawlean.platform import runfiles  # noqa: E402
 from lawlean.graph import broken as brk  # noqa: E402
 from lawlean.llmops import runs  # noqa: E402
 from lawlean.platform import log  # noqa: E402
@@ -145,8 +146,9 @@ def main() -> None:
     if args.graph:
         out.mkdir(parents=True, exist_ok=True)
         for name in GRAPH_FILES:
-            shutil.copyfile(args.graph / name, out / name)
-            inputs.append({"type": "run", "run_id": args.graph.name, "file": name, "copied_to": name,
+            src = runfiles.locate(args.graph.resolve(), name, parents=True) or args.graph / name
+            shutil.copyfile(src, out / name)
+            inputs.append({"type": "run", "run_id": runfiles.run_id_of(src) or args.graph.name, "file": name, "copied_to": name,
                            "sha256": runs.sha256(out / name)})
     ad = out / "analysis"
     ad.mkdir(exist_ok=True)

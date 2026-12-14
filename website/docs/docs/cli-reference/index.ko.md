@@ -74,6 +74,7 @@ lawlean이 읽는 모든 환경 변수입니다. 키는 비밀값이라 어디�
 | `LAWLEAN_PROGRESS` | internal | `path` |  | 작업이 진행 상황 파일을 쓰는 디렉터리. 실행기가 작업마다 설정합니다. | 진행 상황 파일을 쓰지 않습니다. | 전체 |
 | `LAWLEAN_PROGRESS_PHASE` | internal | `string` |  | 작업의 하위 프로세스에 넘기는 단계 이름. lawlean이 설정합니다. | 단계 이름을 쓰지 않습니다. | 전체 |
 | `LAWLEAN_PYTHON` | dev | `path` |  | 점검 스크립트와 문서 빌드가 쓸 파이썬 해석기. | 체크아웃의 .venv를 씁니다. | 없음 (진입점) |
+| `LAWLEAN_READ_LOG` | internal | `path` |  | 도구 명령이 읽은 실행의 파일을 적는 곳. 실행기가 설정하고, 그 실행들을 매니페스트에 기록합니다. | 적지 않습니다. | 없음 (진입점) |
 | `LOCALAPPDATA` | system | `path` |  | Windows가 사용자별 프로그램을 두는 곳. lawlean-gui가 설치된 빌드를 여기서 찾습니다. | 설치된 빌드를 찾지 않습니다. | 없음 (진입점) |
 | `PYTHONPATH` | internal | `path` |  | 파이썬 모듈 검색 경로. lawlean은 체크아웃(ml 명령에서는 lawlean-ml도)을 앞에 둡니다. | lawlean이 더하는 경로만 씁니다. | 9 |
 | `TERM` | system | `string` |  | 터미널 종류. dumb이면 대시보드를 끕니다. | 대시보드를 허용합니다. | 전체 |

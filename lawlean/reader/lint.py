@@ -48,12 +48,13 @@ def default_complexity_run(ws: Path | None = None) -> Path:
     """The newest succeeded survey_complexity run that is not marked as superseded."""
     from lawlean.quality import runio
     root = (ws or runio.workspace()) / "out" / "runs"
-    for d in sorted(root.glob("*-survey_complexity-*"), reverse=True):
+    found = [*root.glob("*-survey_complexity-*"), *root.glob("*-tool_analysis_survey_complexity-*")]
+    for d in sorted(found, reverse=True):
         try:
             m = json.loads((d / "manifest.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        if m.get("status") == "succeeded" and "SUPERSEDED" not in (m.get("note") or "") and (d / METRICS_FILE).exists():
+        if m.get("status") == "succeeded" and "SUPERSEDED" not in (m.get("note") or "") and ((d / METRICS_FILE).exists() or (d / "tool" / METRICS_FILE).exists()):
             return d
     raise SystemExit("no usable survey_complexity run in out/runs; give --complexity-run")
 

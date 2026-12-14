@@ -12,7 +12,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
-from . import argvrun, parity, partial, pins, progress, runs, stages
+from . import argvrun, parity, partial, pins, progress, runfiles, runs, stages
 from .config import Config, get_secret, repo_root, secret_env
 
 SCOPE_STAGES = ("01_enumerate",)
@@ -159,6 +159,7 @@ def place(src: Path, dst: Path, copy: bool = False) -> None:
 
 # ---------- argv ----------
 
+READ_LOG_FILE = "runs_read.txt"
 RUN_ID = re.compile(r"^\d{8}-\d{6}-[\w.-]+$")
 
 
@@ -181,7 +182,8 @@ def expand_command(cfg: Config, stage: stages.Stage, params: dict, work: Path) -
         params = {k: _run_dir(cfg, v) if k in parity.RUN_DIR_PARAMS[stage.id] else v for k, v in params.items()}
     if stage.id == "q7_rule_checks" and isinstance(params.get("sanctions"), str):
         d = Path(_run_dir(cfg, params["sanctions"]))          # an extract_rules run id -> its sanctions.jsonl
-        params = {**params, "sanctions": str(d / "sanctions.jsonl") if d.is_dir() else params["sanctions"]}
+        found = runfiles.locate(d, "sanctions.jsonl") if d.is_dir() else None     # a tool run keeps it under tool/
+        params = {**params, "sanctions": str(found or (d / "sanctions.jsonl" if d.is_dir() else params["sanctions"]))}
     out: list[str] = []
     head = ["-m", stage.module] if stage.module else ["{root}/scripts/" + stage.script]
     for el in ["{python}", *head, *stage.args]:
@@ -414,6 +416,7 @@ def _run_locked(cfg, store, stage, run, params, sources, echo) -> None:
         env.pop(progress.PHASE_ENV, None)
         if stage.kind == "tool":
             (work / "tool").mkdir(exist_ok=True)
+            env[runfiles.READ_LOG] = str(work / READ_LOG_FILE)
             if stage.module == "lawlean_ml":         # optional package (ml/): reached by its own entry point
                 from lawlean.platform import mlpath
                 ml = mlpath.ml_dir(cfg.workspace) or cfg.workspace / "lawlean-ml"
@@ -431,6 +434,8 @@ def _run_locked(cfg, store, stage, run, params, sources, echo) -> None:
         if stage.id == "14_sym_axes" and run.m.get("scope"):
             full = next(r.path(o) for r, o in sources if o["artifact"] == "sym_answers")
             partial.finish_axes(run, work, full)
+        if stage.kind == "tool":
+            _record_reads(store, run, work / READ_LOG_FILE)
         found = partial.counts(run, work)
         if found:
             run.m["counts"] = found
@@ -455,6 +460,28 @@ def _run_locked(cfg, store, stage, run, params, sources, echo) -> None:
         now, why = store.adopt_first(run, pins.pinned())
         run.m["adoption"] = {"current": now} if now else {"current": False, "reason": why}
         run.save()
+
+
+def _record_reads(store: runs.Store, run: runs.Run, log: Path) -> None:
+    """The runs a tool read its run arguments from (lawlean/platform/runfiles.py) become inputs and parent runs."""
+    if not log.is_file():
+        return
+    known = {r.id: r for r in store.all()}
+    inputs, seen = list(run.m["inputs"]), set()
+    for line in log.read_text(encoding="utf-8").splitlines():
+        path = Path(line)
+        src = known.get(runfiles.run_id_of(path) or "")
+        if src is None or src.id == run.id or not path.is_relative_to(src.root.resolve()):
+            continue
+        rel = path.relative_to(src.root.resolve()).as_posix()
+        for o in src.m["outputs"]:
+            p = o.get("path") or ""
+            if (rel == p.rstrip("/") or (p.endswith("/") and rel.startswith(p))) and (src.id, p) not in seen \
+                    and o.get("sha256") and o.get("artifact"):
+                seen.add((src.id, p))
+                inputs.append({"type": "run", "run_id": src.id, "file": p, "sha256": o["sha256"], "artifact": o["artifact"]})
+    run.m["inputs"] = inputs
+    run.m["parent_runs"] = sorted({*run.m["parent_runs"], *(k[0] for k in seen)})
 
 
 def _spawn(stage, argv, env, work: Path, log_path: Path, echo) -> int:

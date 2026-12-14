@@ -20,7 +20,7 @@ from pathlib import Path
 
 from lawlean.corpus import ids
 from lawlean.llmops import lawgo, runs
-from lawlean.platform import progress
+from lawlean.platform import progress, runfiles
 
 NET_STAGE = "lawgo-network"
 REC_STAGE = "lawgo-reconcile"
@@ -618,8 +618,8 @@ def reconcile(network: Path, graph: Path, units: Path, run_root: Path, sample: i
                write_json(rd / "counts.json", counts), rd / "report.md"]
     inputs = [network / "nodes.jsonl", network / "edges.jsonl", graph / "edges.jsonl", graph / "law_edges.csv",
               units / "laws.jsonl"]
-    runs.write_manifest(rd, REC_STAGE, params={"network": str(network), "graph": str(graph)}, outputs=outputs,
-                        inputs=[{"file": p.as_posix(), "sha256": runs.sha256(p)} for p in inputs])
+    runs.write_manifest(rd, REC_STAGE, params={"network": str(network), "graph": str(runfiles.real(graph))}, outputs=outputs,
+                        inputs=[{"file": p.as_posix(), "sha256": runs.sha256(p)} for p in map(runfiles.real, inputs)])
     print(json.dumps({"run": str(rd), "laws": dict(node_count), "link_differences": len(diff)}, ensure_ascii=False))
     return rd
 

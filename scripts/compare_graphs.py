@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from lawlean.llmops import runs  # noqa: E402
 from lawlean.llmops.lawgo_net import write_json, write_jsonl  # noqa: E402
-from lawlean.platform import log  # noqa: E402
+from lawlean.platform import log, runfiles  # noqa: E402
 from lawlean.verify import compare  # noqa: E402
 
 STAGE = "graph-compare"
@@ -38,6 +38,13 @@ def main() -> int:
     log.add_args(ap)
     args = ap.parse_args()
     log.setup(args)
+    with runfiles.Views(ws, args.to) as views:
+        args.old = views.graph(args.old, required=("edges.jsonl", "law_nodes.csv"))
+        args.new = views.graph(args.new, required=("edges.jsonl", "law_nodes.csv", "units.jsonl"))
+        return compare_runs(args)
+
+
+def compare_runs(args) -> int:
     track = lambda xs, d: log.track(xs, desc=d)  # noqa: E731
     res = compare.compare(args.old, args.new, seed=args.seed, track=track)
     log.say(1, f"{len(res['rows'])} changed edges; reading the texts of {len(res['picked'])} samples")
@@ -53,8 +60,8 @@ def main() -> int:
                write_jsonl(rd / "changes.jsonl", res["rows"]), write_jsonl(rd / "samples.jsonl", res["picked"])]
     inputs = [p for g in (args.old, args.new) for p in (g / "edges.jsonl", g / "law_nodes.csv")]
     inputs += [compare.LABELS] if compare.LABELS.exists() else []
-    runs.write_manifest(rd, STAGE, params={"old": str(args.old), "new": str(args.new), "seed": args.seed},
-                        inputs=[{"file": p.as_posix(), "sha256": runs.sha256(p)} for p in inputs], outputs=outputs)
+    runs.write_manifest(rd, STAGE, params={"old": str(runfiles.real(args.old)), "new": str(runfiles.real(args.new)), "seed": args.seed},
+                        inputs=[{"file": p.as_posix(), "sha256": runs.sha256(p)} for p in map(runfiles.real, inputs)], outputs=outputs)
     print(rd)
     print(json.dumps(dict(res["classes"].most_common()), ensure_ascii=False))
     return 0

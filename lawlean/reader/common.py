@@ -8,17 +8,25 @@ import time
 from pathlib import Path
 from typing import Callable
 
-from lawlean.platform import dashkit, progress as job_progress, runs
+from lawlean.platform import dashkit, progress as job_progress, runfiles, runs
 from lawlean.quality import runio
 from lawlean.quality.stagerun import stage_run
 
 
+def _source(p: Path, run_id: str | None) -> tuple[Path, str | None]:
+    """The producing run's file (a graph view holds links to it) and that run's id."""
+    r = runfiles.real(p)
+    return r, (runfiles.run_id_of(r) or run_id) if r != p and run_id else run_id
+
+
 def file_input(p: Path, run_id: str | None = None) -> dict:
+    p, run_id = _source(p, run_id)
     return {"type": "file", "run": run_id, "file": p.name, "path": str(p), "sha256": runs.sha256_file(p),
             "bytes": p.stat().st_size}
 
 
 def dir_input(p: Path, run_id: str | None = None) -> dict:
+    p, run_id = _source(p, run_id)
     d = runs.describe(p, p.name, "dir")
     return {"type": "dir", "run": run_id, "file": p.name + "/", "path": str(p), "sha256": d["sha256"], "bytes": d["bytes"],
             "files": d["files"]}
