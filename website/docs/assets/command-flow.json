@@ -148,6 +148,16 @@
     "analysis.decompose"
    ]
   },
+  "delegation_fills": {
+   "desc": "Delegation wording a subordinate statute repeats from its parent.",
+   "desc_ko": "하위 법령이 상위 법령에서 그대로 옮긴 위임 문구.",
+   "paths": [
+    "delegation_fills.jsonl"
+   ],
+   "producers": [
+    "graph.build"
+   ]
+  },
   "docs_admrule": {
    "desc": "Enumerated administrative-rule documents.",
    "desc_ko": "열거한 행정규칙 문서.",
@@ -312,6 +322,18 @@
    ],
    "producers": [
     "collection.lawgo-collect-all"
+   ]
+  },
+  "lawgo_links": {
+   "desc": "Delegation links taken from the law.go.kr answers.",
+   "desc_ko": "law.go.kr 응답에서 가져온 위임 연결.",
+   "paths": [
+    "lawgo_snapshot.jsonl",
+    "edges_lawgo_admrule.jsonl",
+    "edges_lawgo_ordinance.jsonl"
+   ],
+   "producers": [
+    "graph.build"
    ]
   },
   "lawgo_network": {
@@ -4236,6 +4258,22 @@
      "paths": [
       "graph_report.json",
       "unresolved_names.json"
+     ]
+    },
+    {
+     "artifact": "delegation_fills",
+     "optional": true,
+     "paths": [
+      "delegation_fills.jsonl"
+     ]
+    },
+    {
+     "artifact": "lawgo_links",
+     "optional": true,
+     "paths": [
+      "lawgo_snapshot.jsonl",
+      "edges_lawgo_admrule.jsonl",
+      "edges_lawgo_ordinance.jsonl"
      ]
     }
    ],
