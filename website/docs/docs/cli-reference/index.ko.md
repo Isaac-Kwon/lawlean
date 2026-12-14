@@ -31,6 +31,7 @@ lawlean이 읽는 모든 환경 변수입니다. 키는 비밀값이라 어디�
 | `LAWLEAN_EFFORT` | user | `string` |  | Anthropic 백엔드의 추론 강도. | 모델의 기본값을 씁니다. | 17 |
 | `LAWLEAN_GUI_BIN` | user | `path` |  | lawlean-gui가 쓸 패키지된 데스크톱 빌드 실행 파일. | 설치된 빌드나 뷰어 체크아웃을 씁니다. | 없음 (진입점) |
 | `LAWLEAN_KEEP_ALIVE` | user | `string` | `30m` | ollama가 모델을 메모리에 두는 시간. | 30m을 씁니다. | 17 |
+| `LAWLEAN_LANG` | user | `ko | en` |  | 터미널 UI 대시보드의 언어: ko 또는 en. | 로케일(LC_ALL, LC_MESSAGES, LANG)로 정합니다. 한국어면 ko, 아니면 en. | 없음 (진입점) |
 | `LAWLEAN_LANG_RETRY` | user | `integer` | `1` | 엉뚱한 언어로 온 답을 다시 묻는 횟수. | 1을 씁니다. | 17 |
 | `LAWLEAN_LAWS` | user | `path` |  | Lean 머리말에 쓰는 법령 이름이 든 laws.jsonl. | 체크아웃이나 작업 공간에서 가장 가까운 out/을 찾아 씁니다. | 16 |
 | `LAWLEAN_LOGPROBS` | user | `boolean` |  | 1이면 ollama에 로그 확률(라벨 신뢰도)을 요청합니다. | 요청하지 않습니다. | 17 |

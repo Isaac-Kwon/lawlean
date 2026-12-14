@@ -565,3 +565,38 @@ def test_a_dashboard_that_was_never_stopped_does_not_write_into_another_jobs_pro
     got = progress.read(second)
     leaked.stop()
     assert (got["done"], got["total"], got["phase"]) == (7, 10, "collecting")
+
+
+# ---- TU2: UI language, key bar at narrow widths, hints
+
+def test_ui_lang_prefers_lawlean_lang_then_the_locale():
+    assert jobscreen.ui_lang({"LAWLEAN_LANG": "ko", "LANG": "en_US.UTF-8"}) == "ko"
+    assert jobscreen.ui_lang({"LAWLEAN_LANG": "EN", "LANG": "ko_KR.UTF-8"}) == "en"
+    assert jobscreen.ui_lang({"LANG": "ko_KR.UTF-8"}) == "ko"
+    assert jobscreen.ui_lang({"LC_ALL": "en_US.UTF-8", "LANG": "ko_KR.UTF-8"}) == "en"
+
+
+def test_job_view_in_korean_uses_the_dashview_strings():
+    text = plain(jobscreen.job_lines(llm_job(), [], (120, 40), color=False, now=NOW, lang="ko"))
+    assert "엔드포인트" in text and "작업자" in text and "대시보드" in text
+    assert "endpoints" not in text
+
+
+@pytest.mark.parametrize("width", [60, 80, 100, 140])
+def test_key_bar_never_cuts_a_hint(width):
+    lines = jobscreen.job_lines(llm_job(), [], (width, 24), color=False, now=NOW)
+    bar = plain(lines[-1:])
+    assert len(bar.rstrip()) <= width - 1
+    assert "q detach" in bar
+    rest = bar
+    for k, lb in jobscreen.KEYS:
+        rest = rest.replace(f" {k} {lb} ", " ")
+    assert not rest.strip(), f"a hint is cut or unknown: {rest!r}"      # only whole hints are in the bar
+
+
+def test_key_bar_lists_v_and_the_tabs_of_the_app_have_hints():
+    from lawlean.tui import app as tuiapp
+    from lawlean.tui.viewscreen import KEYS_STEPS
+    assert ("v", "steps") in jobscreen.KEYS
+    assert "a:" in tuiapp.RUNS_HINT and "d:" in tuiapp.PRESETS_HINT
+    assert any(b.key == "t" for b in tuiapp.RunView.BINDINGS) and ("t", "job") in KEYS_STEPS

@@ -16,7 +16,7 @@ from textual.screen import Screen
 from textual.widgets import Static
 
 from lawlean.platform import config, progress, runs
-from lawlean.tui.jobscreen import DEFAULT_INTERVAL, INTERVALS, KEYS_READONLY, TABS, job_lines
+from lawlean.tui.jobscreen import DEFAULT_INTERVAL, INTERVALS, KEYS_READONLY, TABS, job_lines, ui_lang
 
 REFRESH = 1.0
 LOG_TAIL = 8192
@@ -112,7 +112,7 @@ class AttachView(Screen):
         samples = progress.read_samples(self.directory / "progress") if self.tab == "io" else None
         lines = job_lines(job, log_tail(self.directory), (max(40, size.width), max(10, size.height)),
                           glyphs=self.app.glyphs, tab=self.tab, now=self.app.clock(), keys=KEYS_READONLY, readonly=True,
-                          samples=samples, interval=self.interval)
+                          samples=samples, interval=self.interval, lang=ui_lang())
         self.query_one("#jv-screen", Static).update(Text.from_ansi("\n".join(lines)))
 
 

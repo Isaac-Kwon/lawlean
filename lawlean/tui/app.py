@@ -28,11 +28,14 @@ from lawlean.platform import config
 from lawlean.tui.forms import CommandForm
 from lawlean.platform import view as viewdoc
 from lawlean.tui import planscreen, viewscreen
-from lawlean.tui.jobscreen import DEFAULT_INTERVAL, INTERVALS, TABS, job_lines, progress_lines
+from lawlean.tui.jobscreen import DEFAULT_INTERVAL, INTERVALS, TABS, job_lines, progress_lines, ui_lang
 
 REFRESH = 1.0
 LOG_TAIL = 8192
 JOBS_HINT = "enter: dashboard (endpoints, workers, throughput, errors)   l: plan   c: cancel   p: stop   r: resume   q: detach"
+RUNS_HINT = "enter: steps and results   a: adopt as the current run of its stage   q: detach"
+COMMANDS_HINT = "enter: launch form   l: plan that reaches the command   q: detach"
+PRESETS_HINT = "enter: launch with these values   d: delete the preset   q: detach"
 GAPS = (0.2, 0.3, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 5.0, 10.0, 30.0)
 
 
@@ -196,7 +199,7 @@ class JobView(Screen):
         size = self.size
         lines = job_lines(job, self.app.log_tail(job["run_id"]), (max(40, size.width), max(10, size.height)),
                           glyphs=self.app.glyphs, tab=self.tab, now=self.app.clock(), samples=self.samples,
-                          interval=self.interval)
+                          interval=self.interval, lang=ui_lang())
         self.query_one("#jv-screen", Static).update(Text.from_ansi("\n".join(lines)))
 
 
@@ -287,7 +290,8 @@ class RunView(Screen):
     """The step view and the result view of one run, from its view.json. `tab` switches between them, up and down
     scroll the result view. A run without view.json says so."""
     BINDINGS = [Binding("escape", "app.pop_screen", "Back"), Binding("tab", "switch", "Steps / results"),
-                Binding("down", "scroll(1)", "Scroll"), Binding("up", "scroll(-1)", "Scroll")]
+                Binding("down", "scroll(1)", "Scroll"), Binding("up", "scroll(-1)", "Scroll"),
+                Binding("t", "job", "Job")]
 
     def __init__(self, run_id: str, doc: dict | None):
         super().__init__()
@@ -303,6 +307,14 @@ class RunView(Screen):
     def action_switch(self) -> None:
         self.mode = "results" if self.mode == "steps" else "steps"
         self.show()
+
+    def action_job(self) -> None:
+        """The job of this run (the newest one the daemon lists), or a note when the run was not started through the daemon."""
+        found = [j for j in self.app.jobs.values() if j.get("run_id") == self.run_id]
+        if found:
+            self.app.push_screen(JobView(found[-1]["job_id"]))
+        else:
+            self.app.notify("no job of this run in the daemon (a run started outside it: lawlean --attach)", markup=False)
 
     def action_scroll(self, step: int) -> None:
         if self.mode == "results" and self.doc:
@@ -331,7 +343,7 @@ class Lawlean(App):
     DataTable { height: 1fr; }
     #detail { height: 14; border-top: solid $primary; }
     #log { height: 1fr; }
-    #jobs-hint { height: 1; color: $text-muted; padding: 0 1; }
+    #jobs-hint, .tab-hint { height: 1; color: $text-muted; padding: 0 1; }
     #jv-screen, #rv-screen, #pv-screen { height: 1fr; }
     #form { padding: 1 2; }
     .form-title { text-style: bold; }
@@ -389,10 +401,13 @@ class Lawlean(App):
                     yield ProgressBar(id="bar", show_eta=False)
                     yield Static("", id="log", markup=False)
             with TabPane("Runs", id="runs-tab"):
+                yield Static(RUNS_HINT, id="runs-hint", classes="tab-hint", markup=False)
                 yield DataTable(id="runs", cursor_type="row")
             with TabPane("Commands", id="commands-tab"):
+                yield Static(COMMANDS_HINT, id="commands-hint", classes="tab-hint", markup=False)
                 yield DataTable(id="commands", cursor_type="row")
             with TabPane("Presets", id="presets-tab"):
+                yield Static(PRESETS_HINT, id="presets-hint", classes="tab-hint", markup=False)
                 yield DataTable(id="presets", cursor_type="row")
         yield Footer()
 

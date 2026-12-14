@@ -8,6 +8,8 @@ module, so a job looks the same in the TUI as the script does when it runs alone
 from __future__ import annotations
 
 import datetime as dt
+import locale
+import os
 import time
 
 from lawlean.platform import dashkit, dashview
@@ -17,9 +19,25 @@ TAB_KO = {"Dashboard": "대시보드", "Live I/O": "실시간 입출력", "Progr
 INTERVALS = (0.5, 1.0, 1.5, 2.0, 3.0, 5.0)      # seconds between polls of the Live I/O tab; 1.5 is the default
 DEFAULT_INTERVAL = 1.5
 IO_KEYS = [(", .", "refresh rate")]
-KEYS_READONLY = [("esc", "back"), ("tab", "other tab"), ("1 2 3", "tabs")]
+KEYS_READONLY = [("esc", "back"), ("tab", "other tab"), ("1 2 3", "tabs"), ("q", "quit")]
 KEYS = [("esc", "back"), ("tab", "other tab"), ("c", "cancel"), ("p", "stop"), ("r", "resume"), ("space", "hold"), ("+ -", "workers"),
-        ("[ ]", "gap")]
+        ("[ ]", "gap"), ("v", "steps"), ("q", "detach")]
+
+
+def ui_lang(env: dict | None = None) -> str:
+    """"ko" or "en" for the dashboard text. LAWLEAN_LANG (ko or en) wins; else the locale (LC_ALL, LC_MESSAGES, LANG, then the
+    system locale) decides: a Korean one gives "ko"; anything else gives "en"."""
+    env = os.environ if env is None else env
+    forced = (env.get("LAWLEAN_LANG") or "").strip().lower()
+    if forced[:2] in ("ko", "en"):
+        return forced[:2]
+    for name in ("LC_ALL", "LC_MESSAGES", "LANG"):
+        if env.get(name):
+            return "ko" if env[name].lower().startswith("ko") else "en"
+    try:
+        return "ko" if (locale.getlocale()[0] or "").lower().startswith(("ko", "korean")) else "en"
+    except ValueError:
+        return "en"
 
 
 def progress_lines(job: dict) -> list[str]:
