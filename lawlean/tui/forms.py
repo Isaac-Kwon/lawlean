@@ -20,6 +20,11 @@ from lawlean.cli import groups, schema
 SHOWN = 1500          # most rows a picker draws; the filter narrows the rest
 
 
+def shown(cmd: schema.Command) -> list:
+    """The options a form shows: all but the choice of the host, which is the host picker of the header."""
+    return [o for o in cmd.options if o.provider != "hosts" and o.name != "allow_commit_mismatch"]
+
+
 class FormError(ValueError):
     pass
 
@@ -63,11 +68,12 @@ class PickScreen(Screen[list[str] | None]):
     """Every valid value of one option, with a filter. Enter or Done returns the marked values."""
     BINDINGS = [Binding("escape", "cancel", "Cancel")]
 
-    def __init__(self, cfg, cmd: schema.Command, option: schema.Option):
+    def __init__(self, cfg, cmd: schema.Command, option: schema.Option, choices=None):
+        """``choices(cmd, option, got)`` calls ``got(items)``, now or later (a remote host); default: this computer."""
         super().__init__()
-        self.cfg, self.cmd, self.option = cfg, cmd, option
-        res = groups.resolve_choices(cfg, cmd.group, cmd.name, option.name)
-        self.items = res["items"]
+        self.cfg, self.cmd, self.option, self.choices = cfg, cmd, option, choices
+        self.items: list[dict] = []
+        self.loaded = False
         self.marked: set[str] = set()
 
     def compose(self) -> ComposeResult:
@@ -82,8 +88,17 @@ class PickScreen(Screen[list[str] | None]):
         yield Footer()
 
     def on_mount(self) -> None:
-        self.refill()
         self.query_one("#pick-filter", Input).focus()
+        if self.choices:
+            self.query_one("#pick-count", Static).update("loading...")
+            self.choices(self.cmd, self.option, self.got)
+        else:
+            self.got(groups.resolve_choices(self.cfg, self.cmd.group, self.cmd.name, self.option.name)["items"])
+
+    def got(self, items: list[dict]) -> None:
+        self.items, self.loaded = items, True
+        if self.query("#pick-list"):
+            self.refill()
 
     def refill(self) -> None:
         text = self.query_one("#pick-filter", Input).value.lower()
@@ -99,7 +114,8 @@ class PickScreen(Screen[list[str] | None]):
 
     @on(Input.Changed, "#pick-filter")
     def filtered(self) -> None:
-        self.refill()
+        if self.loaded:
+            self.refill()
 
     @on(SelectionList.SelectedChanged)
     def changed(self, event: SelectionList.SelectedChanged) -> None:
@@ -123,9 +139,9 @@ class CommandForm(Screen[dict | None]):
     """The run form of one command. Dismisses with {command, values, preset_name} or None."""
     BINDINGS = [Binding("escape", "cancel", "Back")]
 
-    def __init__(self, cfg, cmd: schema.Command, initial: dict | None = None):
+    def __init__(self, cfg, cmd: schema.Command, initial: dict | None = None, choices=None):
         super().__init__()
-        self.cfg, self.cmd, self.initial = cfg, cmd, initial or {}
+        self.cfg, self.cmd, self.initial, self.choices = cfg, cmd, initial or {}, choices
 
     def compose(self) -> ComposeResult:
         c = self.cmd
@@ -133,7 +149,7 @@ class CommandForm(Screen[dict | None]):
         with VerticalScroll(id="form"):
             yield Label(f"{c.id}  [{c.kind}, {c.resource_class}]", markup=False, classes="form-title")
             yield Static(c.description, markup=False)
-            for o in c.options:
+            for o in shown(c):
                 yield Label(f"{' '.join(o.flags) if o.flags and not o.positional else o.name}"
                             f"{' (required)' if o.required else ''}  -  {o.help}", markup=False, classes="opt-label")
                 if o.type == "boolean":
@@ -157,7 +173,7 @@ class CommandForm(Screen[dict | None]):
 
     def texts(self) -> dict:
         out = {}
-        for o in self.cmd.options:
+        for o in shown(self.cmd):
             w = self.query_one("#" + field_id(o.name))
             out[o.name] = w.value
         return out
@@ -177,7 +193,7 @@ class CommandForm(Screen[dict | None]):
                     box.value = ",".join([*([box.value] if opt.multiple and box.value else []), *values]) \
                         if opt.multiple else values[0]
 
-            return self.app.push_screen(PickScreen(self.cfg, self.cmd, opt), got)
+            return self.app.push_screen(PickScreen(self.cfg, self.cmd, opt, self.choices), got)
         try:
             values = collect(self.cmd, self.texts())
         except FormError as e:

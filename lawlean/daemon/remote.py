@@ -46,6 +46,10 @@ class RemoteError(DaemonError):
     """The host cannot be reached, or does not answer as a daemon of this code."""
 
 
+class NoDaemon(RemoteError):
+    """The host answers, but runs no daemon."""
+
+
 def close_all() -> None:
     """Close every forward this process opened (the persistent ones of ``host connect`` are left alone)."""
     while _cleanups:
@@ -161,6 +165,8 @@ class Forward:
                 self.proc = subprocess.Popen(cmd, **kw)
             except FileNotFoundError:
                 raise RemoteError("ssh is not installed (or LAWLEAN_SSH names a program that is not there)") from None
+        if not self.detached:
+            _cleanups.append(self.close)        # at once: a command that ends while the forward starts still closes it
         deadline = time.monotonic() + READY_SECONDS
         while time.monotonic() < deadline:
             if self.proc.poll() is not None:
@@ -275,8 +281,6 @@ def _attach(cfg, h: hosts.Host, info: dict, name: str, persist: bool) -> Remote:
                 "pid": fwd.proc.pid, "created": psutil.Process(fwd.proc.pid).create_time(), "local_port": local,
                 "remote_port": port}) + "\n", encoding="utf-8")
             fwd = None                                  # it outlives this process: not ours to close
-        else:
-            _cleanups.append(fwd.close)
     client = Client(local, name, token)
     try:
         health = client.get("/v1/health")
@@ -322,7 +326,7 @@ def connect(cfg, alias: str, name: str = "cli", *, start=None, check: bool = Fal
             pass                                        # a stale daemon.json: nothing answers on that port
     if remote is None:
         if start is None or not start(f"No daemon is running on {h.alias}. Start one there?"):
-            raise RemoteError(f"no daemon runs on {h.alias} (start one with `lawlean-cli daemon start --host {h.alias}`, "
+            raise NoDaemon(f"no daemon runs on {h.alias} (start one with `lawlean-cli daemon start --host {h.alias}`, "
                               "or run the command without --job to run it there directly)")
         remote = _start_and_attach(cfg, h, name, persist, info)
     if check:

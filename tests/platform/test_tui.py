@@ -10,7 +10,7 @@ from daemon_util import Daemon, make_app, make_corpus, settle
 from lawlean.cli import schema
 from lawlean.tui.app import Lawlean, parse_params, rate_eta
 from lawlean.tui.attach import AttachApp
-from lawlean.tui.forms import CommandForm
+from lawlean.tui.forms import CommandForm, shown
 
 
 def test_parse_params_and_eta():
@@ -168,7 +168,9 @@ def test_every_command_has_a_form_with_all_its_choices(isolated):
                 app.push_screen(CommandForm(cfg, cmd))
                 await pilot.pause()
                 form = app.screen
-                for o in cmd.options:
+                assert {o.name for o in cmd.options} - {o.name for o in shown(cmd)} <= {"host", "allow_commit_mismatch"}
+                assert not form.query("#opt-host")               # the host picker of the header chooses the host
+                for o in shown(cmd):
                     assert form.query("#opt-" + o.name.replace("_", "-")), (cmd.id, o.name)
                     has_pick = bool(form.query("#pick-opt-" + o.name.replace("_", "-")))
                     assert has_pick == bool(o.provider and o.provider != "boolean"), (cmd.id, o.name)
