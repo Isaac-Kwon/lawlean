@@ -63,7 +63,7 @@ lawlean-cli closure 개인정보처리자 --depth 1
 ## 다음
 
 - [명령줄](cli.md): 전체 명령
-- [데몬과 작업](daemon.md), [터미널 UI](tui.md): 여러 작업을 큐에 넣고 지켜보기
+- [데몬과 작업](daemon.md), [터미널 UI](tui.md): 여러 작업을 큐에 넣고 지켜보기. 터미널 UI 는 선택 사항입니다. `lawlean` 은 작업의 실시간 대시보드를, `lawlean --attach <run_id>` 는 어떤 run 이든 읽기 전용으로 보여 줍니다
 - [파이프라인 단계](stages.md): LLM 단계를 포함한 모든 스크립트
 
 ## 이 사이트를 로컬에서 보기

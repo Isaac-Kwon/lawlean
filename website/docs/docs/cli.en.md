@@ -1,6 +1,6 @@
 # Command line (`lawlean-cli`)
 
-`lawlean-cli <command> --help` lists every option. `python -m lawlean.cli.main` is the same program.
+`lawlean-cli <command> --help` lists every option. `python -m lawlean.cli.main` is the same program. To queue jobs and watch them live, use the [terminal UI](tui.md) (`lawlean`).
 
 ## Stages and runs
 
