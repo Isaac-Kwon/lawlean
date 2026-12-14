@@ -63,7 +63,7 @@ The cap of the `+` key (workers of a running job) is computed per job and report
 
 ## A remote host over SSH
 
-A machine that holds a copy of the workspace can be the main analysis host. Its aliases are local data (`hosts.local.toml` in the workspace, `compute-profiles.local.toml`, or settings.json): `[hosts.gpu1]` with `destination` (anything `ssh` takes), `workspace` (the path there) and `profile` (its compute profile). Nothing of it is printed or committed; commands say the alias and the profile.
+A machine that holds a copy of the workspace can be the main analysis host. Its aliases are local data (`hosts.local.toml` in the workspace, `compute-profiles.local.toml`, or settings.json): `[hosts.gpu1]` with `destination` (anything `ssh` takes), `workspace` (the path there; `~/` means the login home) and `profile` (its compute profile). Nothing of it is printed or committed; commands say the alias and the profile.
 
 ```
 lawlean-cli host list                              # aliases and compute profiles

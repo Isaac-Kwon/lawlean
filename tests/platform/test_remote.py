@@ -395,3 +395,73 @@ def test_live_host_answers_read_only_commands(capsys):
     alias = __import__("os").environ["LAWLEAN_LIVE_HOST"]
     for argv in (["jobs", "ls"], ["runs", "ls"], ["choices", "graph", "build", "input_run", "--json"]):
         assert cli.main([*argv, "--host", alias]) == 0, capsys.readouterr().err
+
+
+# ---------- what a hosts file, a host or a stranger must not be able to do ----------
+
+def host_entry(**over) -> str:
+    entry = {"destination": DEST, "workspace": "~/Documents/ws", "cli": "~/Documents/ws/.venv/bin/lawlean-cli", **over}
+    return "[hosts.gpu1]\n" + "".join(f"{k} = {toml(v)}\n" for k, v in entry.items())
+
+
+def test_a_tilde_path_is_relative_to_the_login_home(isolated):
+    """Arguments of a remote command are quoted, so the shell there would not expand ``~``."""
+    (isolated / "hosts.local.toml").write_text(host_entry(), encoding="utf-8")
+    h = hosts.get(isolated, "gpu1")
+    assert h.workspace == "./Documents/ws" and h.out_dir == "./Documents/ws/out"
+    assert shlex.split(h.cli) == ["./Documents/ws/.venv/bin/lawlean-cli"]
+    assert "~" not in shlex.join([*remote.remote_env(h), *shlex.split(h.cli)])
+
+
+@pytest.mark.parametrize("alias", ['"../x"', '"-oProxyCommand=x"', '"a b"', '"a/b"'])
+def test_an_alias_that_could_leave_its_file_name_is_refused(isolated, alias):
+    (isolated / "hosts.local.toml").write_text(f"[hosts.{alias}]\ndestination = \"d\"\nworkspace = \"/w\"\n", encoding="utf-8")
+    with pytest.raises(hosts.HostError, match="alias"):
+        hosts.load(isolated)
+
+
+def test_a_message_from_ssh_does_not_name_the_resolved_machine():
+    h = hosts.Host("gpu1", "someone@invented-dest", "/w")
+    text = h.redact("ssh: connect to host real-box.example port 22: refused\n"
+                    "someone@10.1.2.3: Permission denied\ncat: /home/someone/x: no\nssh: Could not resolve hostname other-box: x")
+    for secret in ("real-box", "someone", "10.1.2.3", "other-box"):
+        assert secret not in text
+
+
+@pytest.mark.parametrize("rel", ["../x", "a/../../x", "/x", "C:x", "a\\b", ".. /x", "a./x", "nul", "manifest.json",
+                                 "REF.JSON", ".lock", ""])
+def test_a_file_name_from_the_host_stays_inside_the_run(rel):
+    with pytest.raises(remote.RemoteError, match="unsafe"):
+        remote._safe_rel(rel)
+
+
+def test_a_malformed_token_never_reaches_a_header(isolated):
+    h = hosts.Host("gpu1", DEST, "/w")
+    with pytest.raises(remote.RemoteError, match="malformed token") as e:
+        remote._attach(config.load(), h, {"port": 1, "token": "abc\r\nX: y"}, "cli", False)
+    assert "abc" not in str(e.value)
+
+
+def test_the_forward_does_not_share_a_connection_and_takes_no_option_from_a_run_id(isolated, monkeypatch, tmp_path):
+    seen = []
+
+    def popen(cmd, **kw):
+        seen.append(cmd)
+        raise FileNotFoundError
+
+    monkeypatch.setattr(remote.subprocess, "Popen", popen)
+    with pytest.raises(remote.RemoteError):
+        remote.Forward(hosts.Host("gpu1", DEST, "/w"), 1, tmp_path / "f.log").start()
+    assert "ControlMaster=no" in seen[0] and "ControlPath=none" in seen[0] and seen[0][-1] == DEST
+    for bad in ("-o", "a/b", "abc.", "nul", "a b", "a;b"):
+        with pytest.raises(remote.RemoteError, match="not a run id"):
+            remote.pull_run(config.load(), remote.Remote(hosts.Host("gpu1", DEST, "/w"), None, 0, 0, None, {}), bad)
+
+
+def test_the_token_file_is_private_from_its_first_byte(tmp_path):
+    p = tmp_path / "daemon.json"
+    (tmp_path / "daemon.json.tmp").write_text("left over", encoding="utf-8")
+    runs.atomic_write(p, "{}\n", mode=0o600)
+    assert p.read_text(encoding="utf-8") == "{}\n"
+    if sys.platform != "win32":
+        assert p.stat().st_mode & 0o777 == 0o600

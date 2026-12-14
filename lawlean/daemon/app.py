@@ -69,7 +69,7 @@ class Guard:
         """A request that arrives through an SSH port forward carries the loopback port of the client's side as its Host.
         It is accepted only with the daemon's token, which a web page cannot know (daemon-api.md section 2)."""
         host, sent = headers.get("host") or "", headers.get("lawlean-token") or ""
-        return bool(self.token and sent and self.LOOPBACK.fullmatch(host) and hmac.compare_digest(sent, self.token))
+        return bool(self.token and sent and self.LOOPBACK.fullmatch(host) and hmac.compare_digest(sent.encode("latin-1"), self.token.encode("latin-1")))
 
     async def __call__(self, scope, receive, send):
         if scope["type"] not in ("http", "websocket"):

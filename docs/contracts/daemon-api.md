@@ -48,7 +48,7 @@ only transport and the only authentication (`lawlean-cli --host ALIAS`, `host co
 `hosts.local.toml`, settings.json or `compute-profiles.local.toml`, never in a repository or an output):
 
 1. The client reads the remote `out/daemon.json` over SSH. Besides `port` it holds a `token`, a random string made at each daemon
-   start (file mode 600). The token is kept in memory by the client, never stored in a file on the client's side, and is not
+   start (the file has mode 600 from its creation). The token is kept in memory by the client, never stored in a file on the client's side, and is not
    served by any endpoint.
 2. The client opens `ssh -N -L 127.0.0.1:LOCAL:127.0.0.1:PORT` (one per host; a managed process, also on Windows) and talks to
    `http://127.0.0.1:LOCAL`. Such a request has `Host: 127.0.0.1:LOCAL`, a port the daemon does not know, so the daemon accepts a

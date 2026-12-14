@@ -63,11 +63,14 @@ lawlean-cli jobs watch <job_id>   # 작업이 끝날 때까지 상태 줄을 출
 
 ## SSH로 쓰는 원격 호스트
 
-작업 공간의 사본을 가진 컴퓨터를 주 분석 호스트로 쓸 수 있습니다. 호스트 별칭은 로컬 자료입니다(작업 공간의 `hosts.local.toml`, `compute-profiles.local.toml`, 또는 settings.json). `[hosts.gpu1]`에 `destination`(`ssh`가 받는 값), `workspace`(그쪽 경로), `profile`(컴퓨트 프로필)을 적습니다. 이 값은 출력하지도 커밋하지도 않고, 명령은 별칭과 프로필만 말합니다.
+작업 공간의 사본을 가진 컴퓨터를 주 분석 호스트로 쓸 수 있습니다. 호스트 별칭은 로컬 자료입니다(작업 공간의 `hosts.local.toml`, `compute-profiles.local.toml`, 또는 settings.json). `[hosts.gpu1]`에 `destination`(`ssh`가 받는 값), `workspace`(그쪽 경로. `~/`는 로그인 홈 기준), `profile`(컴퓨트 프로필)을 적습니다. 이 값은 출력하지도 커밋하지도 않고, 명령은 별칭과 프로필만 말합니다.
 
 ```
 lawlean-cli host list                              # 별칭과 컴퓨트 프로필
 lawlean-cli jobs ls --host gpu1                    # jobs, flow plan --submit, runs ls/show, choices, daemon status
+lawlean-cli flow plan graph.build --submit --host gpu1
+lawlean-cli graph build --job --host gpu1          # 모든 단계·도구 명령도 --host를 받습니다
+lawlean-cli collection enumerate --host gpu1       # --job 없이: 그쪽에서 바로 실행하고 출력을 이어 받습니다
 lawlean-cli runs pull RUN --host gpu1              # 검증용으로 실행 하나를 복사(매니페스트 먼저). 다시 실행하면 이어 받습니다
 lawlean-cli host connect gpu1 --json               # SSH 포워드를 열어 두고 로컬 포트를 알려 줍니다
 lawlean-cli host disconnect gpu1

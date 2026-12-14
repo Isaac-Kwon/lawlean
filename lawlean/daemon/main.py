@@ -99,11 +99,7 @@ def main(argv: list[str] | None = None, worker_argv: list[str] | None = None) ->
     try:
         manager.start()
         runs.atomic_write(info, json.dumps({"pid": os.getpid(), "port": port, "version": health["version"],
-                                            "api_version": API_VERSION, "started_at": runs.now(), "token": token}) + "\n")
-        try:
-            os.chmod(info, 0o600)
-        except OSError:
-            pass
+                                            "api_version": API_VERSION, "started_at": runs.now(), "token": token}) + "\n", mode=0o600)
         print(f"lawleand on http://127.0.0.1:{port} for {cfg.workspace}", file=sys.stderr, flush=True)
         server.run(sockets=[sock])
     except KeyboardInterrupt:

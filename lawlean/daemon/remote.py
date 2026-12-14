@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shlex
 import socket
 import subprocess
@@ -26,6 +27,7 @@ import tempfile
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import quote
 
 import httpx
 
@@ -35,7 +37,9 @@ from .client import Client, DaemonError
 
 _cleanups: list = []
 READY_SECONDS = 20.0
-RUN_ID = __import__("re").compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,200}")
+RUN_ID = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9._-]{0,199}[A-Za-z0-9_-])?")       # no trailing dot: Windows would drop it
+TOKEN = re.compile(r"[A-Za-z0-9_-]{1,128}")          # secrets.token_urlsafe; anything else never goes into a header
+OWN_FILES = ("manifest.json", "ref.json", ".lock")    # written here, never taken from a host
 
 
 class RemoteError(DaemonError):
@@ -141,7 +145,9 @@ class Forward:
 
     def start(self) -> "Forward":
         self.local_port = self.local_port or free_port()
-        cmd = [*ssh_args(self.host, control=False), "-N", "-o", "ExitOnForwardFailure=yes", "-L",
+        # no connection sharing, whatever ~/.ssh/config says: the forward must end when this process is terminated
+        cmd = [*ssh_args(self.host, control=False), "-N", "-o", "ControlMaster=no", "-o", "ControlPath=none",
+               "-o", "ExitOnForwardFailure=yes", "-L",
                f"127.0.0.1:{self.local_port}:127.0.0.1:{self.remote_port}", self.host.ssh]
         self.log.parent.mkdir(parents=True, exist_ok=True)
         kw: dict = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "close_fds": True}
@@ -251,6 +257,8 @@ def ask_on_terminal(question: str) -> bool:
 def _attach(cfg, h: hosts.Host, info: dict, name: str, persist: bool) -> Remote:
     port = int(info["port"])
     token = info.get("token")
+    if token is not None and not (isinstance(token, str) and TOKEN.fullmatch(token)):
+        raise RemoteError(f"{h.alias}: the daemon.json there holds a malformed token")
     state = load_state(cfg.out, h.alias)
     fwd = None
     if state and state.get("remote_port") == port and _alive(state):
@@ -354,10 +362,16 @@ TERMINAL = ("succeeded", "failed", "cancelled", "interrupted")
 
 
 def _safe_rel(rel: str) -> Path:
-    p = Path(rel)
-    if p.is_absolute() or not p.parts or any(x in ("..", "") or ":" in x or "\\" in x for x in p.parts):
+    """A file name the host sent, as a path below the run directory (the daemon's own path rules, plus our own files)."""
+    from .app import safe_parts
+    from .manager import ApiError
+    try:
+        parts = safe_parts(str(rel))
+    except ApiError:
+        parts = None
+    if parts is None or (len(parts) == 1 and parts[0].lower() in OWN_FILES):
         raise RemoteError(f"the host named an unsafe file path: {rel!r}")
-    return p
+    return Path(*parts)
 
 
 def _download(client: Client, run_id: str, rel: str, dest: Path, size: int) -> None:
@@ -370,7 +384,7 @@ def _download(client: Client, run_id: str, rel: str, dest: Path, size: int) -> N
     if have > size:
         part.unlink()
         have = 0
-    url = f"/v1/runs/{run_id}/files/{rel}"
+    url = f"/v1/runs/{run_id}/files/{quote(rel)}"
     if have < size or size == 0:
         headers = {"Range": f"bytes={have}-"} if have else {}
         try:
@@ -392,10 +406,13 @@ def _download(client: Client, run_id: str, rel: str, dest: Path, size: int) -> N
 def pull_run(cfg, remote: Remote, run_id: str, say=lambda text: None) -> dict:
     """Copy run ``run_id`` of the host into ``out/runs/``: the manifest first, then every output and log. Safe to repeat: finished
     files are kept, a broken transfer resumes. The local manifest says it was pulled, from which profile, and whether it is complete."""
-    if not RUN_ID.fullmatch(run_id):
+    from .app import DEVICES
+    if not RUN_ID.fullmatch(run_id) or DEVICES.match(run_id):
         raise RemoteError(f"{run_id!r} is not a run id")
     client, h = remote.client, remote.host
     m = client.get(f"/v1/runs/{run_id}")
+    if m.get("run_id") != run_id:
+        raise RemoteError(f"{h.alias} answered with the manifest of another run")
     if m.get("origin") == "imported":
         raise RemoteError(f"{run_id} is a by-reference import on {h.alias}; pull the run it points at")
     if m.get("status") not in TERMINAL:

@@ -18,6 +18,8 @@ profile, never the destination or a path.
 """
 from __future__ import annotations
 
+import re
+import shlex
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -25,6 +27,7 @@ from pathlib import Path
 from lawlean.platform import config
 
 LOCAL = "local"                     # the reserved alias of this computer
+ALIAS = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")       # it names a file under out/hosts/
 
 
 class HostError(Exception):
@@ -54,12 +57,28 @@ class Host:
     def redact(self, text: str) -> str:
         """Text from ssh with the destination and the remote paths replaced by the alias (for messages)."""
         for secret in sorted({self.ssh, self.workspace, self.out_dir, self.repo_dir}, key=len, reverse=True):
-            if secret:
+            if len(secret) > 2:
                 text = text.replace(secret, f"<{self.alias}>")
-        return text
+        # ssh reports what ~/.ssh/config resolves the destination to, which the entry here does not say
+        text = re.sub(r"(?i)(connect to host|resolve hostname) [^\s:]+", lambda m: f"{m[1]} <{self.alias}>", text)
+        text = re.sub(r"[\w.+-]+@[\w.:%\[\]-]+", f"<{self.alias}>", text)
+        text = re.sub(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", f"<{self.alias}>", text)
+        return re.sub(r"/(?:home|Users)/[^/\s'\":]+", "<home>", text)
+
+
+def _from_home(path: str) -> str:
+    """``~/x`` as ``./x``: every argument of a remote command is quoted, so the shell there does not expand ``~``, and an ssh
+    command starts in the home directory."""
+    return "." if path == "~" else "./" + path[2:] if path.startswith("~/") else path
+
+
+def _command(text: str) -> str:
+    return shlex.join(_from_home(x) for x in shlex.split(text))
 
 
 def _make(alias: str, e: dict) -> Host:
+    if not ALIAS.fullmatch(alias):
+        raise HostError(f"host {alias!r}: an alias is letters, digits, dot, dash and underscore, and starts with a letter or digit")
     if not isinstance(e, dict):
         raise HostError(f"host {alias!r}: the entry must be a table")
     e = {**e, "ssh": e.get("destination") or e.get("ssh")}
@@ -71,8 +90,9 @@ def _make(alias: str, e: dict) -> Host:
     opts = e.get("ssh_options", [])
     if not isinstance(opts, list) or not all(isinstance(x, str) for x in opts):
         raise HostError(f"host {alias!r}: ssh_options must be a list of strings")
-    return Host(alias, e["ssh"], e["workspace"], str(e.get("profile", "")), str(e.get("cli", "lawlean-cli")),
-                str(e.get("daemon", "lawleand")), str(e.get("repo", "")), str(e.get("out", "")), tuple(opts))
+    return Host(alias, e["ssh"], _from_home(e["workspace"]), str(e.get("profile", "")), _command(str(e.get("cli", "lawlean-cli"))),
+                _command(str(e.get("daemon", "lawleand"))), _from_home(str(e.get("repo", ""))), _from_home(str(e.get("out", ""))),
+                tuple(opts))
 
 
 def load(workspace: Path) -> dict[str, Host]:
