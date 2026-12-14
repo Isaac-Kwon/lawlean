@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """``--host``: the daemon-backed commands against a remote host over SSH, and the commands about hosts themselves
-(``host list|connect|disconnect``, ``runs pull``, ``jobs logs|watch``). The transport is lawlean/daemon/remote.py."""
+(``host list|connect|disconnect``, ``runs pull``, ``validate``, ``jobs logs|watch``). The transport is lawlean/daemon/remote.py."""
 from __future__ import annotations
 
 import json
@@ -107,6 +107,30 @@ def cmd_runs_pull(cfg, a) -> int:
     else:
         print(f"{done['run_id']}: {done['files']} files, {done['bytes']} bytes from {done['profile']} into out/runs/")
     return 0
+
+
+def cmd_validate(cfg, a) -> int:
+    """Pull the run (--host), check it here and write a validation run. Exit 1 when any check differs."""
+    from lawlean.platform import validate
+    if a.workers < 1:
+        raise executor.StageError("--workers must be at least 1")
+    rem = remote.connect(cfg, host_of(a), "cli", start=None) if host_of(a) else None
+    argv = [a.run, *(["--lean-build"] if a.lean_build else [])]
+    doc = validate.validate(cfg, a.run, rem, lean_build=a.lean_build, workers=a.workers, plain=a.plain or a.json, quiet=a.quiet,
+                            argv=argv)
+    if a.json:
+        print(json.dumps(doc, ensure_ascii=False, indent=1))
+    else:
+        for c in doc["checks"]:
+            print(f"{c['status']:8}{c['id']:16}{c['note']}")
+            for d in c["details"][:5]:
+                print(f"{'':10}{d}")
+            if c["n_details"] > 5:
+                print(f"{'':10}… {c['n_details'] - 5} more in the report")
+        s = doc["summary"]
+        print(f"{doc['run']}: {s['ok']} ok, {s['differs']} differ, {s['not_run']} not run")
+        print(f"report: out/runs/{doc['validation_run']}/report.md")
+    return 1 if doc["summary"]["differs"] else 0
 
 
 def cmd_choices_remote(cfg, a, over: dict) -> dict:
