@@ -581,6 +581,19 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("run")
     p.set_defaults(func=cmd_runs_adopt)
 
+    p = sub.add_parser("validate", help="check a run of a remote host here: pull it (--host), run its checks again, write a "
+                                        "validation run (원격 실행 검증)")
+    hostcmd.add_host(p)
+    p.add_argument("run", help="run id on the host (without --host: a run already pulled)")
+    p.add_argument("--lean-build", action="store_true",
+                   help="also compile the run's Lean files; compiling a file from another computer can run code, so only for "
+                        "a host you trust")
+    p.add_argument("--workers", type=int, default=4, help="processes of the checks run here (default 4)")
+    p.add_argument("--plain", action="store_true", help="plain progress lines, no live dashboard")
+    p.add_argument("-q", "--quiet", action="store_true", help="no progress lines")
+    p.add_argument("--json", action="store_true", help="the report (lawlean.validation/v1)")
+    p.set_defaults(func=hostcmd.cmd_validate)
+
     s = sub.add_parser("presets", help="saved parameter sets").add_subparsers(dest="sub", required=True)
     p = s.add_parser("save")
     p.add_argument("name")

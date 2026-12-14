@@ -32,6 +32,7 @@ out/
 - Time is local time at creation. The manifest timestamps carry the UTC offset.
 - `stage_id` matches `^[a-z0-9]+([_-][a-z0-9]+)*$`. For wrapped scripts it is the script name without `.py`
   (`01_enumerate`, `18_batch_stats`, `18_closure`), so the duplicated numbers stay unique.
+  A `validate` run holds the check of a pulled remote run ([validation.md](validation.md)).
   Tools outside the numbered stages use their own id (`batch_recover`, `export`, `legacy`).
 - The 4 hex digits are random. Create the directory with an exclusive `mkdir`; on collision draw again.
 - To split a run_id, take the first 15 characters and the last 4; the rest (between hyphens) is the stage id.
