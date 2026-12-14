@@ -38,14 +38,15 @@ lawlean-cli quality check --job
 | `--examples` | `integer` |  |  | 자유 입력 (number) | 발견 사항마다 남기는 예시 행 수. |
 | `--jobs` | `integer` |  |  | 자유 입력 (number) | 병렬 프로세스 수. |
 | `--timeout` | `integer` |  |  | 자유 입력 (number) | 한 단계를 포기하기까지의 시간(초). |
+| `--aux` | `string` |  |  | 자유 입력 (text) | 입력에 없을 때 쓸 legal/cc_decisions.jsonl과 temporal/drift.csv가 든 디렉터리입니다. |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
 | `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
-| `--remote` (공통) | `string` |  |  | `hosts`에서 | 이 별칭의 원격 호스트(hosts.local.toml)에서 실행합니다. --job과 함께면 SSH로 그 호스트의 데몬에 작업을 올리고, 아니면 그 호스트에서 명령을 실행해 출력을 돌려받습니다. `local`은 이 컴퓨터입니다. --job과 함께면 LAWLEAN_HOST가 기본값입니다. |
-| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --remote와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
 
 ### `quality check-pins` { #quality-check-pins }
 
@@ -70,8 +71,8 @@ lawlean-cli quality check-pins
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
 | `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
-| `--remote` (공통) | `string` |  |  | `hosts`에서 | 이 별칭의 원격 호스트(hosts.local.toml)에서 실행합니다. --job과 함께면 SSH로 그 호스트의 데몬에 작업을 올리고, 아니면 그 호스트에서 명령을 실행해 출력을 돌려받습니다. `local`은 이 컴퓨터입니다. --job과 함께면 LAWLEAN_HOST가 기본값입니다. |
-| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --remote와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
 
 ### `quality coverage` { #quality-coverage }
 
@@ -94,14 +95,16 @@ lawlean-cli quality coverage --job
 |---|---|---|---|---|---|
 | `--laws` | `string` |  |  | `laws`에서 | 작업할 법령 uid. 쉼표로 구분. |
 | `--workers` (공통) | `integer` |  |  | 자유 입력 (number) | 병렬 작업자 수. |
+| `--mismatches` | `string` |  |  | 자유 입력 (text) | 복구 실행의 mismatches.tsv입니다(기본값은 sym 실행 옆). |
+| `--compare` | `string` |  |  | 자유 입력 (text) | lawlean-ml gate 실행의 answers.jsonl입니다. m52_comparison.md도 함께 씁니다. |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
 | `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
-| `--remote` (공통) | `string` |  |  | `hosts`에서 | 이 별칭의 원격 호스트(hosts.local.toml)에서 실행합니다. --job과 함께면 SSH로 그 호스트의 데몬에 작업을 올리고, 아니면 그 호스트에서 명령을 실행해 출력을 돌려받습니다. `local`은 이 컴퓨터입니다. --job과 함께면 LAWLEAN_HOST가 기본값입니다. |
-| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --remote와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
 
 ### `quality grounding` { #quality-grounding }
 
@@ -126,8 +129,8 @@ lawlean-cli quality grounding --run <RUN>
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
 | `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
-| `--remote` (공통) | `string` |  |  | `hosts`에서 | 이 별칭의 원격 호스트(hosts.local.toml)에서 실행합니다. --job과 함께면 SSH로 그 호스트의 데몬에 작업을 올리고, 아니면 그 호스트에서 명령을 실행해 출력을 돌려받습니다. `local`은 이 컴퓨터입니다. --job과 함께면 LAWLEAN_HOST가 기본값입니다. |
-| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --remote와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
 
 ### `quality linkcheck` { #quality-linkcheck }
 
@@ -151,8 +154,8 @@ lawlean-cli quality linkcheck
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
 | `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
-| `--remote` (공통) | `string` |  |  | `hosts`에서 | 이 별칭의 원격 호스트(hosts.local.toml)에서 실행합니다. --job과 함께면 SSH로 그 호스트의 데몬에 작업을 올리고, 아니면 그 호스트에서 명령을 실행해 출력을 돌려받습니다. `local`은 이 컴퓨터입니다. --job과 함께면 LAWLEAN_HOST가 기본값입니다. |
-| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --remote와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
 
 ### `quality rule-checks` { #quality-rule-checks }
 
@@ -181,8 +184,8 @@ lawlean-cli quality rule-checks --job
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
 | `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
-| `--remote` (공통) | `string` |  |  | `hosts`에서 | 이 별칭의 원격 호스트(hosts.local.toml)에서 실행합니다. --job과 함께면 SSH로 그 호스트의 데몬에 작업을 올리고, 아니면 그 호스트에서 명령을 실행해 출력을 돌려받습니다. `local`은 이 컴퓨터입니다. --job과 함께면 LAWLEAN_HOST가 기본값입니다. |
-| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --remote와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
 
 ### `quality spdx` { #quality-spdx }
 
@@ -207,8 +210,8 @@ lawlean-cli quality spdx
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
 | `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
-| `--remote` (공통) | `string` |  |  | `hosts`에서 | 이 별칭의 원격 호스트(hosts.local.toml)에서 실행합니다. --job과 함께면 SSH로 그 호스트의 데몬에 작업을 올리고, 아니면 그 호스트에서 명령을 실행해 출력을 돌려받습니다. `local`은 이 컴퓨터입니다. --job과 함께면 LAWLEAN_HOST가 기본값입니다. |
-| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --remote와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
 
 ### `quality verify-refs` { #quality-verify-refs }
 
@@ -234,12 +237,12 @@ lawlean-cli quality verify-refs --graph <GRAPH>
 | `--seed` (공통) | `integer` | `0` |  | 자유 입력 (number) | 무작위 표본의 시드. 같은 실행을 되풀이할 수 있게 합니다. |
 | `--broken-csv` | `path` |  |  | 자유 입력 (path) | 짝이 되는 03 실행의 analysis/broken_refs.csv: 등급별 정밀도를 더합니다 |
 | `--snapshot` | `path` |  |  | 자유 입력 (path) | 이 목록에 적힌 캐시 파일만 읽습니다 (기본: 그래프에 lawgo_snapshot.jsonl이 있으면 그것) |
-| `--verbose -v` (공통) | `string` | `0` |  | 자유 입력 (text) | 더 자세히 출력합니다. |
+| `--verbose -v` (공통) | `integer` | `0` |  | 자유 입력 (number) | 더 자세히 출력합니다. |
 | `--no-tui` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 전체 화면 대시보드 대신 일반 줄로 출력합니다. |
 | `--quiet -q` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
 | `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
-| `--remote` (공통) | `string` |  |  | `hosts`에서 | 이 별칭의 원격 호스트(hosts.local.toml)에서 실행합니다. --job과 함께면 SSH로 그 호스트의 데몬에 작업을 올리고, 아니면 그 호스트에서 명령을 실행해 출력을 돌려받습니다. `local`은 이 컴퓨터입니다. --job과 함께면 LAWLEAN_HOST가 기본값입니다. |
-| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --remote와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |

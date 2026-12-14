@@ -2,6 +2,7 @@
 """Prepare and execute one stage run and write its manifest (docs/contracts/run.md)."""
 from __future__ import annotations
 
+import json
 import os
 import re
 import shutil
@@ -11,7 +12,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
-from . import argvrun, partial, pins, progress, runs, stages
+from . import argvrun, parity, partial, pins, progress, runs, stages
 from .config import Config, get_secret, repo_root, secret_env
 
 SCOPE_STAGES = ("01_enumerate",)
@@ -165,6 +166,8 @@ def expand_command(cfg: Config, stage: stages.Stage, params: dict, work: Path) -
     """The contract command template -> argv. An unset {param:x} also drops the flag before it."""
     if stage.kind == "tool":
         params = {k: _run_dir(cfg, v) for k, v in params.items()}
+    elif stage.id in parity.RUN_DIR_PARAMS:       # a parameter that names a run reaches the script as the run's directory
+        params = {k: _run_dir(cfg, v) if k in parity.RUN_DIR_PARAMS[stage.id] else v for k, v in params.items()}
     if stage.id == "q7_rule_checks" and isinstance(params.get("sanctions"), str):
         d = Path(_run_dir(cfg, params["sanctions"]))          # an extract_rules run id -> its sanctions.jsonl
         params = {**params, "sanctions": str(d / "sanctions.jsonl") if d.is_dir() else params["sanctions"]}
@@ -175,6 +178,16 @@ def expand_command(cfg: Config, stage: stages.Stage, params: dict, work: Path) -
         if b:                               # a switch: its flag is written only when the parameter is true
             if params.get(b.group(1)):
                 out.append(b.group(2))
+            continue
+        n = re.fullmatch(r"\{count:(\w+):(-[\w-]+)\}", el)
+        if n:                               # -v -vv -vvv: the flag repeated as often as the parameter says
+            out += [n.group(2)] * int(params.get(n.group(1)) or 0)
+            continue
+        k = re.fullmatch(r"\{many:(\w+):(-[\w-]+)\}", el)
+        if k:                               # one flag followed by all its values (nargs="*")
+            values = params.get(k.group(1))
+            if isinstance(values, list) and values:
+                out += [k.group(2), *map(str, values)]
             continue
         m = re.fullmatch(r"\{param:(\w+)\}", el)
         if m:
@@ -250,7 +263,7 @@ def prepare(cfg: Config, stage_id: str, params: dict | None = None, input_runs: 
     scoped = stage.id in partial.SCOPED
     if not scoped and (articles or base_run or merge):
         raise StageError(f"bad params for {stage.id}: it does not take an article scope, base_run or merge")
-    for name in (() if (params or {}).get("dry_run") else stage.secrets):   # a dry run asks no server
+    for name in parity.secrets_needed(stage, params or {}):       # a dry run or a listing asks no server
         if not get_secret(name):
             raise StageError(f"missing_input: {name} is not set (environment or secrets file)")
     store = runs.Store(cfg.out, cfg.workspace)
@@ -292,6 +305,8 @@ def prepare(cfg: Config, stage_id: str, params: dict | None = None, input_runs: 
     if base:
         fields["base_run"] = base.id
         fields["parent_runs"] = sorted({base.id, *fields["parent_runs"]})
+    if isinstance(params.get("note"), str) and params["note"]:
+        fields["note"] = params["note"]              # the free-text note of a stage is the run's note too (params keep it as well)
     if parts:
         fields["note"] = partial.MERGE_NOTE + ",".join(p.id for p in parts)
     if stage.id == "04_llm_batch" and earlier:
@@ -406,6 +421,10 @@ def _run_locked(cfg, store, stage, run, params, sources, echo) -> None:
         if found:
             run.m["counts"] = found
         missing = _collect(stage, run, work)
+        stops = parity.stopped_by(stage.id, params)
+        if stops:                    # the script stopped before its normal output: say what was done, keep the run out of the store
+            missing = []
+            _write_stop_summary(run, stage, params, stops)
         if missing:
             run.set_status("failed", {"message": f"missing outputs: {', '.join(missing)}", "log": "logs/stage.log"})
             return
@@ -468,6 +487,14 @@ def _reclaim(stage: stages.Stage, run_dir: Path, work: Path) -> None:
                 shutil.rmtree(moved)
             else:
                 moved.unlink()
+
+
+def _write_stop_summary(run: runs.Run, stage: stages.Stage, params: dict, stops: list) -> None:
+    """A run that stopped on purpose (probe, dry run, list, plan only) leaves summary.json: what was done instead of the work."""
+    doc = parity.summary(stage.id, params, stops)
+    (run.dir / "summary.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    run.m["outputs"] = [*run.m.get("outputs", []), runs.describe(run.dir / "summary.json", "summary.json", "stop_summary")]
+    run.m["note"] = runs.NO_ADOPT + " " + doc["what"]
 
 
 def _collect(stage: stages.Stage, run: runs.Run, work: Path) -> list[str]:

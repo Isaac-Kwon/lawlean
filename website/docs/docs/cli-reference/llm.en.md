@@ -50,6 +50,15 @@ lawlean-cli llm batch --task <TASK> --job
 | `--skip-deleted` | `boolean` |  |  | switch | Leave out deleted articles. |
 | `--think` | `string` |  |  | one of `on`, `off` | Switch the model's thinking mode on or off. |
 | `--limit` | `integer` |  |  | free number | Stop after this many items (0 or empty: no limit). |
+| `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
+| `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
+| `--shard` | `string` |  |  | free text | Work on slice i of n of the document list, written i/n (to spread work over several servers). |
+| `--llm-host` | `string` |  |  | free text | Address of the model server (the script's --host). Leave empty to use the configured one. |
+| `--backends` | `string` |  |  | from `backend_profiles` | Name of a backend section of the configuration file ([backends.<name>]); sets backend and endpoint together. |
+| `--num-ctx` | `integer` |  |  | free number | Fixed context size for every request. Default: per document, the longest prompt plus the output reserve, rounded up to 16k, 32k or 64k. |
+| `--max-tokens` | `integer` |  |  | free number | Largest number of tokens in an answer (stops runaway thinking). |
+| `--dry-run` | `boolean` |  |  | switch | Write the prompts to llm/_dry/ without calling a model, then stop; no model, no key. |
+| `--ping` | `boolean` |  |  | switch | Check the server connection and the model list, then stop. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--law` (repeatable) (common) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
 | `--article` (repeatable) | `string` |  |  | free text | Restrict the run to these articles, as L<uid>.A<n>, or A<n> with one --law. |
@@ -60,8 +69,8 @@ lawlean-cli llm batch --task <TASK> --job
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
 | `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
-| `--remote` (common) | `string` |  |  | from `hosts` | Run on the remote host with this alias (hosts.local.toml): with --job the job goes to its daemon over SSH, otherwise the command runs there and its output streams back. `local` is this computer. With --job, LAWLEAN_HOST is the default. |
-| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --remote: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
 ### `llm batch-fetch` { #llm-batch-fetch }
 
@@ -90,8 +99,8 @@ lawlean-cli llm batch-fetch --job
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
 | `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
-| `--remote` (common) | `string` |  |  | from `hosts` | Run on the remote host with this alias (hosts.local.toml): with --job the job goes to its daemon over SSH, otherwise the command runs there and its output streams back. `local` is this computer. With --job, LAWLEAN_HOST is the default. |
-| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --remote: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
 ### `llm batch-fetch-all` { #llm-batch-fetch-all }
 
@@ -120,8 +129,8 @@ lawlean-cli llm batch-fetch-all
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
 | `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
-| `--remote` (common) | `string` |  |  | from `hosts` | Run on the remote host with this alias (hosts.local.toml): with --job the job goes to its daemon over SSH, otherwise the command runs there and its output streams back. `local` is this computer. With --job, LAWLEAN_HOST is the default. |
-| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --remote: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
 ### `llm batch-list` { #llm-batch-list }
 
@@ -147,8 +156,8 @@ lawlean-cli llm batch-list
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
 | `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
-| `--remote` (common) | `string` |  |  | from `hosts` | Run on the remote host with this alias (hosts.local.toml): with --job the job goes to its daemon over SSH, otherwise the command runs there and its output streams back. `local` is this computer. With --job, LAWLEAN_HOST is the default. |
-| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --remote: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
 ### `llm batch-map` { #llm-batch-map }
 
@@ -173,14 +182,16 @@ lawlean-cli llm batch-map --job
 |---|---|---|---|---|---|
 | `--from-run` | `string` |  |  | from `runs` | directory under out/runs with batches/; default: the newest batch-recover run that has results |
 | `--judge-workers` | `integer` |  |  | free number | recheck processes (0 = CPU count) |
+| `--data` | `string` |  |  | from `data_dirs` | Data directory the batch records refer to. |
+| `--config` | `string` |  |  | free path | Configuration file of the batch planner. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
 | `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
-| `--remote` (common) | `string` |  |  | from `hosts` | Run on the remote host with this alias (hosts.local.toml): with --job the job goes to its daemon over SSH, otherwise the command runs there and its output streams back. `local` is this computer. With --job, LAWLEAN_HOST is the default. |
-| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --remote: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
 ### `llm batch-plan` { #llm-batch-plan }
 
@@ -210,8 +221,8 @@ lawlean-cli llm batch-plan --out <OUT>
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
 | `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
-| `--remote` (common) | `string` |  |  | from `hosts` | Run on the remote host with this alias (hosts.local.toml): with --job the job goes to its daemon over SSH, otherwise the command runs there and its output streams back. `local` is this computer. With --job, LAWLEAN_HOST is the default. |
-| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --remote: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
 ### `llm batch-stats` { #llm-batch-stats }
 
@@ -241,8 +252,8 @@ lawlean-cli llm batch-stats --job
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
 | `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
-| `--remote` (common) | `string` |  |  | from `hosts` | Run on the remote host with this alias (hosts.local.toml): with --job the job goes to its daemon over SSH, otherwise the command runs there and its output streams back. `local` is this computer. With --job, LAWLEAN_HOST is the default. |
-| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --remote: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
 ### `llm bench-diag` { #llm-bench-diag }
 
@@ -270,8 +281,8 @@ lawlean-cli llm bench-diag <RAW>
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
 | `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
-| `--remote` (common) | `string` |  |  | from `hosts` | Run on the remote host with this alias (hosts.local.toml): with --job the job goes to its daemon over SSH, otherwise the command runs there and its output streams back. `local` is this computer. With --job, LAWLEAN_HOST is the default. |
-| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --remote: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
 ### `llm bench-llm` { #llm-bench-llm }
 
@@ -299,7 +310,7 @@ lawlean-cli llm bench-llm --out <OUT>
 | `--n` | `integer` | `48` |  | free number | Requests per setting; raised to 4 times the largest worker count so the tail does not dominate. |
 | `--no-repeat` | `boolean` | `false` |  | switch | Skip re-running the first setting; that repeat measures the noise between runs. |
 | `--warmup` | `integer` | `1` |  | free number | Requests to send before measuring. |
-| `--host` | `string` |  |  | free text | Address of the model server. Leave empty to use the configured one. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
 | `--model` | `string` |  |  | from `models` | Model name. The choices list priced models, models seen in earlier runs and local model files. |
 | `--backend` | `string` |  |  | one of `ollama`, `openai`, `openrouter`, `anthropic` | Model backend that answers: `ollama`, `openai` (any OpenAI-compatible server), `openrouter` or `anthropic`. |
 | `--backends` | `string` |  |  | from `backend_profiles` | Name of a backend section of the configuration file ([backends.<name>]); sets backend and endpoint together. |
@@ -309,7 +320,7 @@ lawlean-cli llm bench-llm --out <OUT>
 | `--gold-only` | `boolean` | `false` |  | switch | Send exactly the gold-labelled articles (every law of the gold file; --law and --n are ignored) so gold scores compare across runs. |
 | `--make-gold` | `boolean` | `false` |  | switch | Write a gold file from the answers. |
 | `--corpus-jobs` | `integer` | `0` |  | free number | Parallel processes for reading the corpus. |
-| `--verbose -v` (common) | `string` | `0` |  | free text | Print more detail. |
+| `--verbose -v` (common) | `integer` | `0` |  | free number | Print more detail. |
 | `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
 | `--no-log` | `boolean` | `false` |  | switch | Do not write the log file out/bench/bench_<stamp>.log. |
@@ -318,8 +329,7 @@ lawlean-cli llm bench-llm --out <OUT>
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
 | `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
-| `--remote` (common) | `string` |  |  | from `hosts` | Run on the remote host with this alias (hosts.local.toml): with --job the job goes to its daemon over SSH, otherwise the command runs there and its output streams back. `local` is this computer. With --job, LAWLEAN_HOST is the default. |
-| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --remote: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
 ### `llm decider` { #llm-decider }
 
@@ -355,8 +365,8 @@ lawlean-cli llm decider --units <UNITS>
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
 | `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
-| `--remote` (common) | `string` |  |  | from `hosts` | Run on the remote host with this alias (hosts.local.toml): with --job the job goes to its daemon over SSH, otherwise the command runs there and its output streams back. `local` is this computer. With --job, LAWLEAN_HOST is the default. |
-| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --remote: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
 ### `llm ladder` { #llm-ladder }
 
@@ -403,8 +413,8 @@ lawlean-cli llm ladder --out <OUT>
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
 | `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
-| `--remote` (common) | `string` |  |  | from `hosts` | Run on the remote host with this alias (hosts.local.toml): with --job the job goes to its daemon over SSH, otherwise the command runs there and its output streams back. `local` is this computer. With --job, LAWLEAN_HOST is the default. |
-| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --remote: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
 ### `llm sym-axes` { #llm-sym-axes }
 
@@ -430,6 +440,10 @@ lawlean-cli llm sym-axes --job
 | `--backend` | `string` |  |  | one of `ollama`, `openai`, `openrouter`, `anthropic` | Model backend that answers: `ollama`, `openai` (any OpenAI-compatible server), `openrouter` or `anthropic`. |
 | `--model` | `string` |  |  | from `models` | Model name. The choices list priced models, models seen in earlier runs and local model files. |
 | `--workers` (common) | `integer` |  |  | free number | Number of parallel workers. |
+| `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
+| `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
+| `--llm-host` | `string` |  |  | free text | Address of the model server (the script's --host). Leave empty to use the configured one. |
+| `--backends` | `string` |  |  | from `backend_profiles` | Name of a backend section of the configuration file ([backends.<name>]); sets backend and endpoint together. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--law` (repeatable) (common) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
 | `--article` (repeatable) | `string` |  |  | free text | Restrict the run to these articles, as L<uid>.A<n>, or A<n> with one --law. |
@@ -440,8 +454,8 @@ lawlean-cli llm sym-axes --job
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
 | `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
-| `--remote` (common) | `string` |  |  | from `hosts` | Run on the remote host with this alias (hosts.local.toml): with --job the job goes to its daemon over SSH, otherwise the command runs there and its output streams back. `local` is this computer. With --job, LAWLEAN_HOST is the default. |
-| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --remote: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
 ### `llm sym-compare` { #llm-sym-compare }
 
@@ -470,8 +484,8 @@ lawlean-cli llm sym-compare --job
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
 | `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
-| `--remote` (common) | `string` |  |  | from `hosts` | Run on the remote host with this alias (hosts.local.toml): with --job the job goes to its daemon over SSH, otherwise the command runs there and its output streams back. `local` is this computer. With --job, LAWLEAN_HOST is the default. |
-| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --remote: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
 ### `llm sym-merge` { #llm-sym-merge }
 
@@ -501,8 +515,8 @@ lawlean-cli llm sym-merge --job
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
 | `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
-| `--remote` (common) | `string` |  |  | from `hosts` | Run on the remote host with this alias (hosts.local.toml): with --job the job goes to its daemon over SSH, otherwise the command runs there and its output streams back. `local` is this computer. With --job, LAWLEAN_HOST is the default. |
-| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --remote: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
 ### `llm sym-run` { #llm-sym-run }
 
@@ -535,6 +549,31 @@ lawlean-cli llm sym-run --job
 | `--budget-usd` | `number` |  |  | free number | Stop before the estimated cost of the model calls exceeds this many US dollars. |
 | `--sync` | `boolean` |  |  | switch | Ask synchronously, one request at a time, instead of using the batch interface. |
 | `--per-law` | `boolean` |  |  | switch | Run one law at a time, so a failure stays inside its law. |
+| `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
+| `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
+| `--upload-workers` | `integer` |  |  | free number | Parallel batch uploads (Anthropic always uses 1). |
+| `--retry-failed` | `boolean` |  |  | switch | When continuing, ask again for articles that ended as failed (in plan order, with the new ones). |
+| `--only-failed` | `boolean` |  |  | switch | Run only the articles that ended as failed, then stop. |
+| `--recheck` | `boolean` |  |  | switch | No model call: check the last answer of each failed article again with the current parser (with its automatic fixes) and accept those that pass. |
+| `--num-ctx` | `integer` |  |  | free number | Ollama context size, fixed for the whole run (default 32768). Articles that do not fit are recorded as too_long. |
+| `--batch-poll` | `integer` |  |  | free number | Seconds between checks of a batch's status. |
+| `--est-out` | `integer` |  |  | free number | Output tokens per article assumed for the cost estimate. |
+| `--hours` | `number` |  |  | free number | Do not start a new article after this many hours (0 = no limit). |
+| `--rate` | `number` |  |  | free number | Throughput assumed for planning, in articles per minute, retries included. |
+| `--per-base` | `integer` |  |  | free number | Most-cited articles taken from each of the six base laws. |
+| `--per-hub` | `integer` |  |  | free number | Most-cited articles taken from each hub law. |
+| `--exclude-kinds` | `string` |  |  | free text | Kinds of law to leave out, comma-separated, as the script names them; all other kinds are kept. |
+| `--seed-from` | `string` |  |  | free text | Names of other runs, comma-separated: articles finished there are skipped and their accepted vocabulary is put into the law groups first. |
+| `--batch-chunk` | `integer` |  |  | free number | Requests per batch; each chunk is uploaded as soon as it is ready (default 2000). |
+| `--judge-workers` | `integer` |  |  | free number | Processes that prepare batch requests, check answers and run recheck (0 = CPU count). |
+| `--think` | `string` |  |  | one of `on`, `off` | Switch the model's thinking on or off; the default is the script's own. |
+| `--plan-only` | `boolean` |  |  | switch | Write the plan of articles and stop; no model call. |
+| `--llm-host` | `string` |  |  | free text | Address of the model server (the script's --host). Leave empty to use the configured one. |
+| `--backends` | `string` |  |  | from `backend_profiles` | Name of a backend section of the configuration file ([backends.<name>]); sets backend and endpoint together. |
+| `--batch-min` | `integer` |  |  | free number | With per_law: hold uploads until this many requests have gathered, so small laws are bundled. |
+| `--candidates` | `boolean` |  |  | switch | Candidate-limited assembly: put clause and particle candidates in the packet; subject, target and object may only be candidate ids. |
+| `--plan-file` | `string` |  |  | free path | Use this plan.tsv (`article`, `law`, `group`) instead of making a plan. |
+| `--dump-requests` | `string` |  |  | free text | Write the first round of requests to this JSONL file and stop; no network, no key. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--law` (repeatable) (common) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
 | `--article` (repeatable) | `string` |  |  | free text | Restrict the run to these articles, as L<uid>.A<n>, or A<n> with one --law. |
@@ -545,8 +584,8 @@ lawlean-cli llm sym-run --job
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
 | `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
-| `--remote` (common) | `string` |  |  | from `hosts` | Run on the remote host with this alias (hosts.local.toml): with --job the job goes to its daemon over SSH, otherwise the command runs there and its output streams back. `local` is this computer. With --job, LAWLEAN_HOST is the default. |
-| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --remote: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
 ### `llm sym-trial` { #llm-sym-trial }
 
@@ -573,11 +612,11 @@ lawlean-cli llm sym-trial --out <OUT>
 | `--retries` | `integer` | `2` |  | free number | How many times a failed request is tried again. |
 | `--lexicon` | `path` |  |  | free path | Vocabulary file for the prompt. |
 | `--think` | `string` | `off` |  | one of `on`, `off` | Switch the model's thinking mode on or off. |
-| `--host` | `string` |  |  | free text | Address of the model server. Leave empty to use the configured one. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
 | `--model` | `string` |  |  | from `models` | Model name. The choices list priced models, models seen in earlier runs and local model files. |
 | `--backend` | `string` |  |  | one of `ollama`, `openai`, `openrouter`, `anthropic` | Model backend that answers: `ollama`, `openai` (any OpenAI-compatible server), `openrouter` or `anthropic`. |
 | `--backends` | `string` |  |  | from `backend_profiles` | Name of a backend section of the configuration file ([backends.<name>]); sets backend and endpoint together. |
-| `--verbose -v` (common) | `string` | `0` |  | free text | Print more detail. |
+| `--verbose -v` (common) | `integer` | `0` |  | free number | Print more detail. |
 | `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
@@ -585,5 +624,4 @@ lawlean-cli llm sym-trial --out <OUT>
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
 | `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
-| `--remote` (common) | `string` |  |  | from `hosts` | Run on the remote host with this alias (hosts.local.toml): with --job the job goes to its daemon over SSH, otherwise the command runs there and its output streams back. `local` is this computer. With --job, LAWLEAN_HOST is the default. |
-| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --remote: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |

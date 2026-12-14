@@ -1,6 +1,6 @@
 # Command reference
 
-Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`lawlean.cli-schema/v1`): 9 groups, 111 commands, 1277 options. To see how a command line is put together, use the [interactive explainer](explorer.md); to see what each command reads and writes, use the [command flow](command-flow.md).
+Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`lawlean.cli-schema/v1`): 9 groups, 111 commands, 1379 options. To see how a command line is put together, use the [interactive explainer](explorer.md); to see what each command reads and writes, use the [command flow](command-flow.md).
 
 | Group | Commands | Summary |
 |---|---|---|
@@ -23,7 +23,7 @@ Every environment variable lawlean reads. Keys are secrets: no value is shown or
 | Variable | Scope | Type | Default | Meaning | When unset | Commands |
 |---|---|---|---|---|---|---|
 | `ANTHROPIC_API_KEY` | user | `string` | secret | API key of the Anthropic backend (or sign in with `ant auth login`). | The sign-in of `ant auth login` is used. | 17 |
-| `LAWGO_OC` | user | `string` | secret | OC key of the law.go.kr Open API. | Commands that call the Open API stop with a message. | `collection.lawgo-api`, `collection.lawgo-collect`, `collection.lawgo-collect-all` |
+| `LAWGO_OC` | user | `string` | secret | OC key of the law.go.kr Open API. | Commands that call the Open API stop with a message. | 4 |
 | `LAWLEAN_BACKEND` | user | `ollama | openai | openrouter | anthropic` | `ollama` | Model backend. | ollama is used. | 17 |
 | `LAWLEAN_BACKENDS` | user | `path` |  | Backend pool configuration file (several endpoints with their own limits). | A single backend is used. | 17 |
 | `LAWLEAN_DATA` | user | `path` |  | Directory that holds the corpora (legalize-kr, admrule-kr, ordinance-kr). | <workspace>/data is used (or the path in lawlean.toml). | all |

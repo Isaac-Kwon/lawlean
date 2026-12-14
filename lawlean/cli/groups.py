@@ -101,7 +101,7 @@ def values_of(cmd: schema.Command, a: argparse.Namespace) -> dict:
 
 
 NOT_FROM_FILE = ("yes", "job")      # the confirmation and where a command runs always come from the command line or the terminal
-META = ("params_file", "print_params", "print_run_id", "remote", "allow_commit_mismatch")       # about how the command runs, no parameters of it
+META = ("params_file", "print_params", "print_run_id", "host", "allow_commit_mismatch")       # about how the command runs, no parameters of it
 
 
 def load_params_file(cmd: schema.Command, path: str) -> dict:
@@ -178,10 +178,10 @@ def effective_values(cmd: schema.Command, a: argparse.Namespace) -> dict:
 
 
 def schema_host(v: dict) -> str | None:
-    """The host a stage or tool command goes to: --remote, or with --job the LAWLEAN_HOST default. A command that only runs here
+    """The host a stage or tool command goes to: --host, or with --job the LAWLEAN_HOST default. A command that only runs here
     is never sent away by the environment variable alone."""
-    if v.get("remote"):
-        return hostcmd.host_of(SimpleNamespace(host=v["remote"]))
+    if v.get("host"):
+        return hostcmd.host_of(SimpleNamespace(host=v["host"]))
     return hostcmd.host_of(SimpleNamespace(host=None)) if v.get("job") else None
 
 
@@ -196,13 +196,13 @@ def run_on_host(cfg, a, cmd: schema.Command, v: dict) -> int:
     if getattr(a, "params_file", None):
         raise executor.StageError("--params-file is read on this computer; with --host and no --job, give the options as flags "
                                   "(or add --job, which sends the effective options)")
-    skip = {"--remote", "--allow-commit-mismatch"}
+    skip = {"--host", "--allow-commit-mismatch"}
     argv, raw, i = [], list(getattr(a, "raw_argv", [])), 0
     while i < len(raw):
-        if raw[i] == "--remote":
+        if raw[i] == "--host":
             i += 2
             continue
-        if raw[i].startswith("--remote=") or raw[i] in skip:
+        if raw[i].startswith("--host=") or raw[i] in skip:
             i += 1
             continue
         argv.append(raw[i])

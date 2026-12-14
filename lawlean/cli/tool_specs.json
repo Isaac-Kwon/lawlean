@@ -4,12 +4,14 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "run",
     "flags": [
      "--run"
     ],
     "help": "input run (repeatable; later ones win)",
+    "many": false,
     "metavar": null,
     "multiple": true,
     "name": "run",
@@ -19,12 +21,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "to",
     "flags": [
      "--to"
     ],
     "help": "export tree (lawlean-data checkout)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "to",
@@ -34,12 +38,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "lean_to",
     "flags": [
      "--lean-to"
     ],
     "help": "write the Lean files to their own tree (lawlean-lean checkout)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "lean_to",
@@ -49,12 +55,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "law",
     "flags": [
      "--law"
     ],
     "help": "law uid (repeatable, or comma separated)",
+    "many": false,
     "metavar": null,
     "multiple": true,
     "name": "law",
@@ -64,12 +72,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "out_root",
     "flags": [
      "--out-root"
     ],
     "help": "where run_ids are looked up",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "out_root",
@@ -79,12 +89,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "sym_units",
     "flags": [
      "--sym-units"
     ],
     "help": "units.jsonl the sym run was made from; articles whose text hash differs are left out",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "sym_units",
@@ -119,12 +131,14 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "db",
     "flags": [
      "--db"
     ],
     "help": "catalog (out/index/lawlean.duckdb)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "db",
@@ -134,12 +148,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "to",
     "flags": [
      "--to"
     ],
     "help": "new bundle directory",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "to",
@@ -149,12 +165,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "data_repo",
     "flags": [
      "--data-repo"
     ],
     "help": "lawlean-data checkout (LICENSE, CITATION.cff)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "data_repo",
@@ -164,12 +182,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "name",
     "flags": [
      "--name"
     ],
     "help": "release name (default: the directory name)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "name",
@@ -185,12 +205,14 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "lean",
     "flags": [
      "--lean"
     ],
     "help": "",
+    "many": true,
     "metavar": null,
     "multiple": true,
     "name": "lean",
@@ -200,12 +222,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "conversion",
     "flags": [
      "--conversion"
     ],
     "help": "conversion.json of a pure.lean input",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "conversion",
@@ -215,12 +239,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "out",
     "flags": [
      "--out"
     ],
     "help": "run directory (default: out/runs/<run_id>)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "out",
@@ -236,12 +262,14 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "sym",
     "flags": [
      "--sym"
     ],
     "help": "sym document(s), one per symbol group",
+    "many": true,
     "metavar": null,
     "multiple": true,
     "name": "sym",
@@ -251,12 +279,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "out",
     "flags": [
      "--out"
     ],
     "help": "run directory (default: out/runs/<run_id>)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "out",
@@ -266,12 +296,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "autofix",
     "flags": [
      "--autofix"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "autofix",
@@ -287,12 +319,14 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "sym",
     "flags": [
      "--sym"
     ],
     "help": "",
+    "many": true,
     "metavar": null,
     "multiple": true,
     "name": "sym",
@@ -302,12 +336,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 30,
     "dest": "limit",
     "flags": [
      "--limit"
     ],
     "help": "mutants per law",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "limit",
@@ -317,6 +353,7 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 4,
     "dest": "jobs",
     "flags": [
@@ -324,6 +361,7 @@
      "--jobs"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "jobs",
@@ -333,12 +371,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "out",
     "flags": [
      "--out"
     ],
     "help": "run directory (default: out/runs/<run_id>)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "out",
@@ -348,12 +388,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "autofix",
     "flags": [
      "--autofix"
     ],
     "help": "batch documents: emit with the mechanical repairs",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "autofix",
@@ -369,12 +411,14 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "units",
     "flags": [
      "--units"
     ],
     "help": "01_enumerate output (units.jsonl)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "units",
@@ -384,12 +428,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "lean_run",
     "flags": [
      "--lean-run"
     ],
     "help": "lean_emit run (laws/*/lean/pure.lean, index.json)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "lean_run",
@@ -399,12 +445,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "sym_run",
     "flags": [
      "--sym-run"
     ],
     "help": "13_sym_run directory (answers.jsonl)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "sym_run",
@@ -414,12 +462,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": "faithful,norm_kind",
     "dest": "questions",
     "flags": [
      "--questions"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "questions",
@@ -429,12 +479,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": "perplexity/pplx-decider-v1.3:free",
     "dest": "model",
     "flags": [
      "--model"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "model",
@@ -444,12 +496,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": "https://openrouter.ai/api/alpha/decisions",
     "dest": "url",
     "flags": [
      "--url"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "url",
@@ -459,12 +513,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 20,
     "dest": "rpm",
     "flags": [
      "--rpm"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "rpm",
@@ -474,12 +530,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 0,
     "dest": "limit",
     "flags": [
      "--limit"
     ],
     "help": "ask at most N new requests",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "limit",
@@ -489,12 +547,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "dry_run",
     "flags": [
      "--dry-run"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "dry_run",
@@ -504,12 +564,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "runs",
     "flags": [
      "--runs"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "runs",
@@ -519,12 +581,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "run_dir",
     "flags": [
      "--run-dir"
     ],
     "help": "resume this run",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "run_dir",
@@ -540,12 +604,14 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "out",
     "flags": [
      "--out"
     ],
     "help": "outputs of stages 01–02",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "out",
@@ -555,12 +621,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "data",
     "flags": [
      "--data"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "data",
@@ -570,12 +638,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "runs",
     "flags": [
      "--runs"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "runs",
@@ -585,12 +655,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "run_dir",
     "flags": [
      "--run-dir"
     ],
     "help": "continue this ladder run",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "run_dir",
@@ -600,12 +672,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "plan_file",
     "flags": [
      "--plan-file"
     ],
     "help": "sample from this plan.tsv instead of building one",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "plan_file",
@@ -615,12 +689,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": "법률,헌법",
     "dest": "kinds",
     "flags": [
      "--kinds"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "kinds",
@@ -630,12 +706,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 10,
     "dest": "nemotron_n",
     "flags": [
      "--nemotron-n"
     ],
     "help": "articles of the nemotron step (0 = whole plan)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "nemotron_n",
@@ -645,12 +723,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 30,
     "dest": "haiku_n",
     "flags": [
      "--haiku-n"
     ],
     "help": "articles of the haiku-sync step (0 = whole plan)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "haiku_n",
@@ -660,12 +740,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 500,
     "dest": "batch_n",
     "flags": [
      "--batch-n"
     ],
     "help": "articles of the batch step (0 = whole plan)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "batch_n",
@@ -679,12 +761,14 @@
      "openai",
      "openrouter"
     ],
+    "count": false,
     "default": "openrouter",
     "dest": "nemotron_backend",
     "flags": [
      "--nemotron-backend"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "nemotron_backend",
@@ -694,12 +778,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": "",
     "dest": "nemotron_model",
     "flags": [
      "--nemotron-model"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "nemotron_model",
@@ -709,12 +795,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": "",
     "dest": "nemotron_host",
     "flags": [
      "--nemotron-host"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "nemotron_host",
@@ -724,12 +812,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": "claude-haiku-5-5",
     "dest": "haiku_model",
     "flags": [
      "--haiku-model"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "haiku_model",
@@ -739,12 +829,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 0,
     "dest": "budget_usd",
     "flags": [
      "--budget-usd"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "budget_usd",
@@ -754,6 +846,7 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": true,
     "dest": "per_law",
     "flags": [
@@ -761,6 +854,7 @@
      "--no-per-law"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "no_per_law",
@@ -770,6 +864,7 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": true,
     "dest": "candidates",
     "flags": [
@@ -777,6 +872,7 @@
      "--no-candidates"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "no_candidates",
@@ -786,12 +882,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "min_validation",
     "flags": [
      "--min-validation"
     ],
     "help": "override every step's gate",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "min_validation",
@@ -801,12 +899,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "min_grounding",
     "flags": [
      "--min-grounding"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "min_grounding",
@@ -820,12 +920,14 @@
      "haiku-sync",
      "batch"
     ],
+    "count": false,
     "default": null,
     "dest": "skip",
     "flags": [
      "--skip"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": true,
     "name": "skip",
@@ -839,12 +941,14 @@
      "haiku-sync",
      "batch"
     ],
+    "count": false,
     "default": null,
     "dest": "redo",
     "flags": [
      "--redo"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": true,
     "name": "redo",
@@ -854,12 +958,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "submit_batch",
     "flags": [
      "--submit-batch"
     ],
     "help": "really submit the batch step",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "submit_batch",
@@ -869,12 +975,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "dry_run",
     "flags": [
      "--dry-run"
     ],
     "help": "write every step's first requests; no network",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "dry_run",
@@ -896,10 +1004,12 @@
      "fetch",
      "compare"
     ],
+    "count": false,
     "default": null,
     "dest": "command",
     "flags": [],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "command",
@@ -909,12 +1019,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "units",
     "flags": [
      "--units"
     ],
     "help": "01_enumerate output (laws.jsonl); reconcile defaults to --graph",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "units",
@@ -924,12 +1036,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "graph",
     "flags": [
      "--graph"
     ],
     "help": "02_build_graph output (compare, reconcile)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "graph",
@@ -939,12 +1053,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "network",
     "flags": [
      "--network"
     ],
     "help": "build output (reconcile; default: the newest one)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "network",
@@ -954,12 +1070,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "law",
     "flags": [
      "--law"
     ],
     "help": "law uid, e.g. L011357 (repeatable; fetch, compare, collect)",
+    "many": false,
     "metavar": null,
     "multiple": true,
     "name": "law",
@@ -969,12 +1087,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "targets",
     "flags": [
      "--targets"
     ],
     "help": "comma list from lawList, lsDelegated, licbyl, lsRlt, lsStmd, thdCmpCite, thdCmpDeleg, lnkLsOrdJo",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "targets",
@@ -984,12 +1104,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 1.0,
     "dest": "gap",
     "flags": [
      "--gap"
     ],
     "help": "seconds between a worker's requests (collect)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "gap",
@@ -999,12 +1121,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 4,
     "dest": "workers",
     "flags": [
      "--workers"
     ],
     "help": "requests in flight, at most 16 (collect)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "workers",
@@ -1014,12 +1138,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 2,
     "dest": "retries",
     "flags": [
      "--retries"
     ],
     "help": "retries of a transient failure (collect)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "retries",
@@ -1029,12 +1155,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "summary",
     "flags": [
      "--summary"
     ],
     "help": "also write the result of collect to this file",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "summary",
@@ -1044,12 +1172,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "to",
     "flags": [
      "--to"
     ],
     "help": "write build or reconcile here instead of a new run directory",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "to",
@@ -1059,12 +1189,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 0,
     "dest": "daily_limit",
     "flags": [
      "--daily-limit"
     ],
     "help": "requests per day, 0 = none (collect)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "daily_limit",
@@ -1074,12 +1206,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 0,
     "dest": "limit",
     "flags": [
      "--limit"
     ],
     "help": "stop after N requests in this run (collect)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "limit",
@@ -1089,12 +1223,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 0.5,
     "dest": "latency",
     "flags": [
      "--latency"
     ],
     "help": "assumed seconds per answer (collect --dry-run)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "latency",
@@ -1104,12 +1240,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 5,
     "dest": "sample",
     "flags": [
      "--sample"
     ],
     "help": "rows per type, level and side (reconcile)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "sample",
@@ -1119,12 +1257,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "cache",
     "flags": [
      "--cache"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "cache",
@@ -1134,12 +1274,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "runs",
     "flags": [
      "--runs"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "runs",
@@ -1149,12 +1291,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "dry_run",
     "flags": [
      "--dry-run"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "dry_run",
@@ -1164,12 +1308,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "refresh",
     "flags": [
      "--refresh"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "refresh",
@@ -1185,12 +1331,14 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "run",
     "flags": [
      "--run"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "run",
@@ -1200,12 +1348,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "out",
     "flags": [
      "--out"
     ],
     "help": "stage 01–02 outputs (default: two levels above --run if it has units.jsonl, else <workspace>/lawlean/out)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "out",
@@ -1215,12 +1365,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "glossary",
     "flags": [
      "--glossary"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "glossary",
@@ -1241,12 +1393,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "lawlean_out",
       "flags": [
        "--lawlean-out"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "lawlean_out",
@@ -1256,12 +1410,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "to",
       "flags": [
        "--to"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "to",
@@ -1278,12 +1434,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "run",
       "flags": [
        "--run"
       ],
       "help": "recovery run directory (only batches/ is read)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "run",
@@ -1293,12 +1451,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "lawlean_out",
       "flags": [
        "--lawlean-out"
       ],
       "help": "directory with laws.jsonl and parsed/",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "lawlean_out",
@@ -1308,12 +1468,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 0,
       "dest": "files",
       "flags": [
        "--files"
       ],
       "help": "first N batch files (0 = all)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "files",
@@ -1323,12 +1485,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 0,
       "dest": "limit",
       "flags": [
        "--limit"
       ],
       "help": "at most N answers (0 = all)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "limit",
@@ -1338,12 +1502,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "to",
       "flags": [
        "--to"
       ],
       "help": "output directory, outside this repo",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "to",
@@ -1360,12 +1526,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "reference",
       "flags": [
        "--reference"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "reference",
@@ -1375,12 +1543,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "predictions",
       "flags": [
        "--predictions"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "predictions",
@@ -1390,12 +1560,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "lawlean_out",
       "flags": [
        "--lawlean-out"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "lawlean_out",
@@ -1412,12 +1584,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "run",
       "flags": [
        "--run"
       ],
       "help": "recovery run directory",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "run",
@@ -1427,12 +1601,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": "haiku_laws",
       "dest": "name",
       "flags": [
        "--name"
       ],
       "help": "sym run inside <run>/sym_run",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "name",
@@ -1442,12 +1618,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "lawlean_out",
       "flags": [
        "--lawlean-out"
       ],
       "help": "corpus the batches were built from",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "lawlean_out",
@@ -1457,12 +1635,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "pin_laws",
       "flags": [
        "--pin-laws"
       ],
       "help": "laws.jsonl of the pinned corpus",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "pin_laws",
@@ -1472,12 +1652,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "to",
       "flags": [
        "--to"
       ],
       "help": "directory for the new run (out/runs)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "to",
@@ -1487,12 +1669,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 0,
       "dest": "jobs",
       "flags": [
        "--jobs"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "jobs",
@@ -1502,12 +1686,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": "",
       "dest": "laws",
       "flags": [
        "--laws"
       ],
       "help": "only these law uids (comma separated)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "laws",
@@ -1524,12 +1710,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "corpus",
       "flags": [
        "--corpus"
       ],
       "help": "law corpus directory at the pin",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "corpus",
@@ -1539,12 +1727,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "admrule",
       "flags": [
        "--admrule"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "admrule",
@@ -1554,12 +1744,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "ordinance",
       "flags": [
        "--ordinance"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "ordinance",
@@ -1569,12 +1761,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "to",
       "flags": [
        "--to"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "to",
@@ -1584,12 +1778,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 3000,
       "dest": "pool",
       "flags": [
        "--pool"
       ],
       "help": "documents sampled from admrule / ordinance",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "pool",
@@ -1606,12 +1802,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "gate_run",
       "flags": [
        "--gate-run"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "gate_run",
@@ -1621,12 +1819,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "to",
       "flags": [
        "--to"
       ],
       "help": "directory for the new run (out/runs)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "to",
@@ -1636,12 +1836,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "holdout",
       "flags": [
        "--holdout"
       ],
       "help": "jsonl with a \"law\" field per row",
+      "many": false,
       "metavar": null,
       "multiple": true,
       "name": "holdout",
@@ -1658,12 +1860,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "runs",
       "flags": [
        "--runs"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "runs",
@@ -1673,12 +1877,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "to",
       "flags": [
        "--to"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "to",
@@ -1695,10 +1901,12 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "predictions",
       "flags": [],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "predictions",
@@ -1708,12 +1916,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "name",
       "flags": [
        "--name"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "name",
@@ -1727,12 +1937,14 @@
        "ir",
        "classify"
       ],
+      "count": false,
       "default": "sym",
       "dest": "task",
       "flags": [
        "--task"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "task",
@@ -1742,12 +1954,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "lawlean_out",
       "flags": [
        "--lawlean-out"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "lawlean_out",
@@ -1757,12 +1971,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "to",
       "flags": [
        "--to"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "to",
@@ -1772,12 +1988,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "articles",
       "flags": [
        "--articles"
       ],
       "help": "file with one article uid per line (default: gold articles)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "articles",
@@ -1787,12 +2005,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": "gold",
       "dest": "set_name",
       "flags": [
        "--set"
       ],
       "help": "name of the article set on the leaderboard",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "set",
@@ -1802,12 +2022,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "lean_dir",
       "flags": [
        "--lean-dir"
       ],
       "help": "built lawlean lean/ directory (compile rate)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "lean_dir",
@@ -1817,12 +2039,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 8,
       "dest": "jobs",
       "flags": [
        "--jobs"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "jobs",
@@ -1839,12 +2063,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "run",
       "flags": [
        "--run"
       ],
       "help": "recovery run directory (only batches/ is read)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "run",
@@ -1854,12 +2080,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "lawlean_out",
       "flags": [
        "--lawlean-out"
       ],
       "help": "directory with laws.jsonl and parsed/",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "lawlean_out",
@@ -1869,12 +2097,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 0,
       "dest": "files",
       "flags": [
        "--files"
       ],
       "help": "first N batch files (0 = all)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "files",
@@ -1884,12 +2114,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 0,
       "dest": "limit",
       "flags": [
        "--limit"
       ],
       "help": "at most N answers (0 = all)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "limit",
@@ -1907,12 +2139,14 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "out",
     "flags": [
      "--out"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "out",
@@ -1922,12 +2156,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "lean_root",
     "flags": [
      "--lean-root"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "lean_root",
@@ -1937,12 +2173,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "law",
     "flags": [
      "--law"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": true,
     "name": "law",
@@ -1963,12 +2201,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "out",
       "flags": [
        "--out"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "out",
@@ -1978,12 +2218,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "html",
       "flags": [
        "--html"
       ],
       "help": "저장 경로 (없으면 표준출력)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "html",
@@ -2000,12 +2242,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "unit",
       "flags": [
        "--unit"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "unit",
@@ -2015,12 +2259,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 1,
       "dest": "depth",
       "flags": [
        "--depth"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "depth",
@@ -2030,12 +2276,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 400,
       "dest": "max_edges",
       "flags": [
        "--max-edges"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "max_edges",
@@ -2045,12 +2293,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "out",
       "flags": [
        "--out"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "out",
@@ -2060,12 +2310,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "html",
       "flags": [
        "--html"
       ],
       "help": "저장 경로 (없으면 표준출력)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "html",
@@ -2075,12 +2327,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "vis_js",
       "flags": [
        "--vis-js"
       ],
       "help": "오프라인용: 로컬 vis-network.min.js 를 HTML 에 넣음 (CDN 대신)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "vis_js",
@@ -2097,12 +2351,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": 150,
       "dest": "top",
       "flags": [
        "--top"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "top",
@@ -2112,12 +2368,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 2000,
       "dest": "rank_top",
       "flags": [
        "--rank-top"
       ],
       "help": "피인용 순위 목록(top2000.md)에 넣을 개수",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "rank_top",
@@ -2127,12 +2385,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "with_subordinate",
       "flags": [
        "--with-subordinate"
       ],
       "help": "SCC 에 시행령→법률 간선도 포함",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "with_subordinate",
@@ -2142,12 +2402,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 30,
       "dest": "peel",
       "flags": [
        "--peel"
       ],
       "help": "거대 SCC 에서 허브를 하나씩 빼 볼 횟수",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "peel",
@@ -2157,12 +2419,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 4,
       "dest": "max_cycle_len",
       "flags": [
        "--max-cycle-len"
       ],
       "help": "열거할 짧은 순환의 최대 길이",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "max_cycle_len",
@@ -2172,12 +2436,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 200000,
       "dest": "cycle_cap",
       "flags": [
        "--cycle-cap"
       ],
       "help": "열거할 순환 개수 상한",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "cycle_cap",
@@ -2187,12 +2453,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "out",
       "flags": [
        "--out"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "out",
@@ -2202,12 +2470,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "html",
       "flags": [
        "--html"
       ],
       "help": "저장 경로 (없으면 표준출력)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "html",
@@ -2217,12 +2487,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "vis_js",
       "flags": [
        "--vis-js"
       ],
       "help": "오프라인용: 로컬 vis-network.min.js 를 HTML 에 넣음 (CDN 대신)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "vis_js",
@@ -2245,12 +2517,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "out",
       "flags": [
        "--out"
       ],
       "help": "01/02 output dir that contains the six codes",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "out",
@@ -2260,6 +2534,7 @@
      },
      {
       "choices": null,
+      "count": true,
       "default": 0,
       "dest": "verbose",
       "flags": [
@@ -2267,21 +2542,24 @@
        "--verbose"
       ],
       "help": "more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "verbose",
       "positional": false,
       "required": false,
-      "type": "str"
+      "type": "int"
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "no_tui",
       "flags": [
        "--no-tui"
       ],
       "help": "no live dashboard, plain progress lines (실시간 화면 끄기)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "no_tui",
@@ -2291,6 +2569,7 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "quiet",
       "flags": [
@@ -2298,6 +2577,7 @@
        "--quiet"
       ],
       "help": "no progress bars or intermediate output (조용히)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "quiet",
@@ -2314,12 +2594,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "out",
       "flags": [
        "--out"
       ],
       "help": "01/02/08 output dir (whole corpus)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "out",
@@ -2329,12 +2611,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "lean",
       "flags": [
        "--lean"
       ],
       "help": "law uid: write a Lean Refinement scaffold for that law",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "lean",
@@ -2344,6 +2628,7 @@
      },
      {
       "choices": null,
+      "count": true,
       "default": 0,
       "dest": "verbose",
       "flags": [
@@ -2351,21 +2636,24 @@
        "--verbose"
       ],
       "help": "more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "verbose",
       "positional": false,
       "required": false,
-      "type": "str"
+      "type": "int"
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "no_tui",
       "flags": [
        "--no-tui"
       ],
       "help": "no live dashboard, plain progress lines (실시간 화면 끄기)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "no_tui",
@@ -2375,6 +2663,7 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "quiet",
       "flags": [
@@ -2382,6 +2671,7 @@
        "--quiet"
       ],
       "help": "no progress bars or intermediate output (조용히)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "quiet",
@@ -2404,12 +2694,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "runs",
       "flags": [
        "--runs"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "runs",
@@ -2419,12 +2711,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "run_dir",
       "flags": [
        "--run-dir"
       ],
       "help": "use this run directory",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "run_dir",
@@ -2434,12 +2728,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "new",
       "flags": [
        "--new"
       ],
       "help": "start a new run directory",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "new",
@@ -2449,12 +2745,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": "",
       "dest": "since",
       "flags": [
        "--since"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "since",
@@ -2464,12 +2762,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 4,
       "dest": "workers",
       "flags": [
        "--workers"
       ],
       "help": "parallel downloads (default 4)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "workers",
@@ -2486,12 +2786,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": "",
       "dest": "since",
       "flags": [
        "--since"
       ],
       "help": "created at or after (ISO date or time)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "since",
@@ -2501,12 +2803,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "json",
       "flags": [
        "--json"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "json",
@@ -2523,12 +2827,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "runs",
       "flags": [
        "--runs"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "runs",
@@ -2538,12 +2844,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "run_dir",
       "flags": [
        "--run-dir"
       ],
       "help": "use this run directory",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "run_dir",
@@ -2553,12 +2861,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "new",
       "flags": [
        "--new"
       ],
       "help": "start a new run directory",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "new",
@@ -2568,12 +2878,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "out",
       "flags": [
        "--out"
       ],
       "help": "outputs of stages 01–02 (laws.jsonl, edges.jsonl …)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "out",
@@ -2583,12 +2895,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "data",
       "flags": [
        "--data"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "data",
@@ -2598,12 +2912,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "config",
       "flags": [
        "--config"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "config",
@@ -2613,12 +2929,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "recheck",
       "flags": [
        "--recheck"
       ],
       "help": "validate with 13_sym_run.py --recheck",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "recheck",
@@ -2628,12 +2946,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 0,
       "dest": "judge_workers",
       "flags": [
        "--judge-workers"
       ],
       "help": "--recheck processes (0 = CPU count)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "judge_workers",
@@ -2643,12 +2963,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "from_run",
       "flags": [
        "--from-run"
       ],
       "help": "map the batches/ of this run directory under --runs",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "from_run",
@@ -2658,12 +2980,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "latest_source",
       "flags": [
        "--latest-source"
       ],
       "help": "without --from-run or own batches: the newest batch-recover run that has results",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "latest_source",
@@ -2673,12 +2997,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "resume",
       "flags": [
        "--resume"
       ],
       "help": "keep a finished mapping of the run directory",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "resume",
@@ -2688,12 +3014,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "pins_checked",
       "flags": [
        "--pins-checked"
       ],
       "help": "the caller has verified the corpus pins",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "pins_checked",
@@ -2710,12 +3038,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "runs",
       "flags": [
        "--runs"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "runs",
@@ -2725,12 +3055,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "run_dir",
       "flags": [
        "--run-dir"
       ],
       "help": "use this run directory",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "run_dir",
@@ -2740,12 +3072,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "new",
       "flags": [
        "--new"
       ],
       "help": "start a new run directory",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "new",
@@ -2755,12 +3089,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "out",
       "flags": [
        "--out"
       ],
       "help": "outputs of stages 01–02 (laws.jsonl, edges.jsonl …)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "out",
@@ -2770,12 +3106,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "data",
       "flags": [
        "--data"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "data",
@@ -2785,12 +3123,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "config",
       "flags": [
        "--config"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "config",
@@ -2808,10 +3148,12 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "raw",
     "flags": [],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "raw",
@@ -2821,12 +3163,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "gold",
     "flags": [
      "--gold"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "gold",
@@ -2836,12 +3180,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 15,
     "dest": "examples",
     "flags": [
      "--examples"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "examples",
@@ -2851,12 +3197,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": "",
     "dest": "axis",
     "flags": [
      "--axis"
     ],
     "help": "examples only where this axis is wrong",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "axis",
@@ -2872,12 +3220,14 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "out",
     "flags": [
      "--out"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "out",
@@ -2887,12 +3237,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "law",
     "flags": [
      "--law"
     ],
     "help": "파일럿 법령 (기본: 개인정보 보호법)",
+    "many": false,
     "metavar": null,
     "multiple": true,
     "name": "law",
@@ -2907,12 +3259,14 @@
      "refcheck",
      "holding"
     ],
+    "count": false,
     "default": "ir",
     "dest": "task",
     "flags": [
      "--task"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "task",
@@ -2922,12 +3276,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "workers",
     "flags": [
      "--workers"
     ],
     "help": "쉼표로 여러 값 (기본: --backends JSON 의 workers, 없으면 1,2,4,8)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "workers",
@@ -2937,12 +3293,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": "off,on",
     "dest": "think",
     "flags": [
      "--think"
     ],
     "help": "off,on 중 하나 또는 둘",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "think",
@@ -2952,12 +3310,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 48,
     "dest": "n",
     "flags": [
      "--n"
     ],
     "help": "requests per setting; raised to 4× the largest worker count so the tail doesn't dominate (설정마다 요청 수)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "n",
@@ -2967,12 +3327,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "no_repeat",
     "flags": [
      "--no-repeat"
     ],
     "help": "skip re-running the first setting (the repeat measures run-to-run noise / 같은 설정 반복 일치도)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "no_repeat",
@@ -2982,12 +3344,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 1,
     "dest": "warmup",
     "flags": [
      "--warmup"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "warmup",
@@ -2997,12 +3361,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "host",
     "flags": [
      "--host"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "host",
@@ -3012,12 +3378,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "model",
     "flags": [
      "--model"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "model",
@@ -3032,12 +3400,14 @@
      "openrouter",
      "anthropic"
     ],
+    "count": false,
     "default": null,
     "dest": "backend",
     "flags": [
      "--backend"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "backend",
@@ -3047,12 +3417,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "backends",
     "flags": [
      "--backends"
     ],
     "help": "여러 엔드포인트 부하분산 JSON (server/backends.example.json). 기본 LAWLEAN_BACKENDS",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "backends",
@@ -3062,12 +3434,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "max_tokens",
     "flags": [
      "--max-tokens"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "max_tokens",
@@ -3077,12 +3451,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "num_ctx",
     "flags": [
      "--num-ctx"
     ],
     "help": "fixed num_ctx (default: longest sampled prompt + reserve, bucketed)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "num_ctx",
@@ -3092,12 +3468,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "gold",
     "flags": [
      "--gold"
     ],
     "help": "사람이 고친 정답 jsonl (labeled=true 인 줄만 채점). 기본 gold/<task>.jsonl",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "gold",
@@ -3107,12 +3485,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "gold_only",
     "flags": [
      "--gold-only"
     ],
     "help": "send exactly the gold-labeled articles (all laws in the gold file, ignores --law/--n) so gold scores are comparable across runs / 정답지에 있는 조문만, 전부",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "gold_only",
@@ -3122,12 +3502,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "make_gold",
     "flags": [
      "--make-gold"
     ],
     "help": "첫 설정의 결과로 정답 틀 gold/<task>.draft.jsonl 생성 (사람이 고치고 labeled=true)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "make_gold",
@@ -3137,12 +3519,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 0,
     "dest": "corpus_jobs",
     "flags": [
      "--corpus-jobs"
     ],
     "help": "전체 코퍼스 요청 수 (예상 소요 시간 계산용, 0 이면 units 에서 조 수를 셈)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "corpus_jobs",
@@ -3152,6 +3536,7 @@
    },
    {
     "choices": null,
+    "count": true,
     "default": 0,
     "dest": "verbose",
     "flags": [
@@ -3159,21 +3544,24 @@
      "--verbose"
     ],
     "help": "more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "verbose",
     "positional": false,
     "required": false,
-    "type": "str"
+    "type": "int"
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "no_tui",
     "flags": [
      "--no-tui"
     ],
     "help": "no live dashboard, plain progress lines (실시간 화면 끄기)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "no_tui",
@@ -3183,6 +3571,7 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "quiet",
     "flags": [
@@ -3190,6 +3579,7 @@
      "--quiet"
     ],
     "help": "no progress bars or intermediate output (조용히)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "quiet",
@@ -3199,12 +3589,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "no_log",
     "flags": [
      "--no-log"
     ],
     "help": "don't write out/bench/bench_<stamp>.log (로그 파일 끄기)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "no_log",
@@ -3220,12 +3612,14 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "out",
     "flags": [
      "--out"
     ],
     "help": "directory of run directories",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "out",
@@ -3235,12 +3629,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "to",
     "flags": [
      "--to"
     ],
     "help": "write into this directory instead of a new run directory",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "to",
@@ -3250,12 +3646,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "corpus",
     "flags": [
      "--corpus"
     ],
     "help": "pinned legalize-kr checkout (read only)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "corpus",
@@ -3265,6 +3663,7 @@
    },
    {
     "choices": null,
+    "count": true,
     "default": 0,
     "dest": "verbose",
     "flags": [
@@ -3272,21 +3671,24 @@
      "--verbose"
     ],
     "help": "more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "verbose",
     "positional": false,
     "required": false,
-    "type": "str"
+    "type": "int"
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "no_tui",
     "flags": [
      "--no-tui"
     ],
     "help": "no live dashboard, plain progress lines (실시간 화면 끄기)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "no_tui",
@@ -3296,6 +3698,7 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "quiet",
     "flags": [
@@ -3303,6 +3706,7 @@
      "--quiet"
     ],
     "help": "no progress bars or intermediate output (조용히)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "quiet",
@@ -3318,12 +3722,14 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "old",
     "flags": [
      "--old"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "old",
@@ -3333,12 +3739,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "new",
     "flags": [
      "--new"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "new",
@@ -3348,12 +3756,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "out",
     "flags": [
      "--out"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "out",
@@ -3363,12 +3773,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "to",
     "flags": [
      "--to"
     ],
     "help": "write into this directory instead of a new run directory",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "to",
@@ -3378,12 +3790,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 0,
     "dest": "seed",
     "flags": [
      "--seed"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "seed",
@@ -3393,6 +3807,7 @@
    },
    {
     "choices": null,
+    "count": true,
     "default": 0,
     "dest": "verbose",
     "flags": [
@@ -3400,21 +3815,24 @@
      "--verbose"
     ],
     "help": "more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "verbose",
     "positional": false,
     "required": false,
-    "type": "str"
+    "type": "int"
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "no_tui",
     "flags": [
      "--no-tui"
     ],
     "help": "no live dashboard, plain progress lines (실시간 화면 끄기)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "no_tui",
@@ -3424,6 +3842,7 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "quiet",
     "flags": [
@@ -3431,6 +3850,7 @@
      "--quiet"
     ],
     "help": "no progress bars or intermediate output (조용히)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "quiet",
@@ -3446,12 +3866,14 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "lock",
     "flags": [
      "--lock"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "lock",
@@ -3461,12 +3883,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "data",
     "flags": [
      "--data"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "data",
@@ -3476,12 +3900,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "tree",
     "flags": [
      "--tree"
     ],
     "help": "also require `git status` to be clean",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "tree",
@@ -3497,10 +3923,12 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "paths",
     "flags": [],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": true,
     "name": "paths",
@@ -3510,12 +3938,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "all",
     "flags": [
      "--all"
     ],
     "help": "include website/",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "all",
@@ -3531,12 +3961,14 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "check",
     "flags": [
      "--check"
     ],
     "help": "report files without the header; exit 1 if any",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "check",
@@ -3546,12 +3978,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "write",
     "flags": [
      "--write"
     ],
     "help": "add the header to files that lack it",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "write",
@@ -3561,12 +3995,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "list_excluded",
     "flags": [
      "--list-excluded"
     ],
     "help": "also print skipped files with the reason",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "list_excluded",
@@ -3587,10 +4023,12 @@
      "report",
      "doc"
     ],
+    "count": false,
     "default": null,
     "dest": "cmd",
     "flags": [],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "cmd",
@@ -3600,12 +4038,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "law",
     "flags": [
      "--law"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "law",
@@ -3615,12 +4055,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "run",
     "flags": [
      "--run"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "run",
@@ -3630,12 +4072,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "sym",
     "flags": [
      "--sym"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "sym",
@@ -3645,12 +4089,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "out",
     "flags": [
      "--out"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "out",
@@ -3660,12 +4106,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "lean_dir",
     "flags": [
      "--lean-dir"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "lean_dir",
@@ -3675,6 +4123,7 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 10,
     "dest": "jobs",
     "flags": [
@@ -3682,6 +4131,7 @@
      "--jobs"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "jobs",
@@ -3691,12 +4141,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 1800,
     "dest": "timeout",
     "flags": [
      "--timeout"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "timeout",
@@ -3706,12 +4158,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 0,
     "dest": "sample",
     "flags": [
      "--sample"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "sample",
@@ -3721,12 +4175,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 1,
     "dest": "seed",
     "flags": [
      "--seed"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "seed",
@@ -3742,12 +4198,14 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": 600,
     "dest": "timeout",
     "flags": [
      "--timeout"
     ],
     "help": "seconds per Lean call",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "timeout",
@@ -3763,12 +4221,14 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "to",
     "flags": [
      "--to"
     ],
     "help": "lawlean-data checkout",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "to",
@@ -3778,12 +4238,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "run",
     "flags": [
      "--run"
     ],
     "help": "use this run of a stage",
+    "many": false,
     "metavar": "STAGE=RUN_ID",
     "multiple": true,
     "name": "run",
@@ -3793,12 +4255,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "out_root",
     "flags": [
      "--out-root"
     ],
     "help": "where runs are looked up",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "out_root",
@@ -3808,12 +4272,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 0,
     "dest": "workers",
     "flags": [
      "--workers"
     ],
     "help": "processes for the reader files (default: all cores)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "workers",
@@ -3823,12 +4289,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "allow_dirty",
     "flags": [
      "--allow-dirty"
     ],
     "help": "export from uncommitted code (the manifest says so)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "allow_dirty",
@@ -3838,6 +4306,7 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "plain",
     "flags": [
@@ -3845,6 +4314,7 @@
      "--no-tui"
     ],
     "help": "status lines instead of the screen",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "no_tui",
@@ -3860,12 +4330,14 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "graph",
     "flags": [
      "--graph"
     ],
     "help": "stage 02 run directory",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "graph",
@@ -3875,12 +4347,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "gate",
     "flags": [
      "--gate"
     ],
     "help": "ml_gate run (best.jsonl, articles.jsonl)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "gate",
@@ -3890,12 +4364,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "answers",
     "flags": [
      "--answers"
     ],
     "help": "batch recovery run",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "answers",
@@ -3905,12 +4381,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": "haiku_laws",
     "dest": "name",
     "flags": [
      "--name"
     ],
     "help": "sym run inside <answers>/sym_run",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "name",
@@ -3920,12 +4398,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "corpus",
     "flags": [
      "--corpus"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "corpus",
@@ -3935,12 +4415,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "ml",
     "flags": [
      "--ml"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "ml",
@@ -3950,12 +4432,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "cache",
     "flags": [
      "--cache"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "cache",
@@ -3965,12 +4449,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "admrule",
     "flags": [
      "--admrule"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "admrule",
@@ -3980,12 +4466,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "out",
     "flags": [
      "--out"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "out",
@@ -3995,12 +4483,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "to",
     "flags": [
      "--to"
     ],
     "help": "write into this directory instead of a new run directory",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "to",
@@ -4010,12 +4500,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 6,
     "dest": "workers",
     "flags": [
      "--workers"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "workers",
@@ -4025,12 +4517,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 20261212,
     "dest": "seed",
     "flags": [
      "--seed"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "seed",
@@ -4040,12 +4534,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": "local",
     "dest": "profile",
     "flags": [
      "--profile"
     ],
     "help": "compute profile name recorded in the manifest",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "profile",
@@ -4055,6 +4551,7 @@
    },
    {
     "choices": null,
+    "count": true,
     "default": 0,
     "dest": "verbose",
     "flags": [
@@ -4062,21 +4559,24 @@
      "--verbose"
     ],
     "help": "more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "verbose",
     "positional": false,
     "required": false,
-    "type": "str"
+    "type": "int"
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "no_tui",
     "flags": [
      "--no-tui"
     ],
     "help": "no live dashboard, plain progress lines (실시간 화면 끄기)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "no_tui",
@@ -4086,6 +4586,7 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "quiet",
     "flags": [
@@ -4093,6 +4594,7 @@
      "--quiet"
     ],
     "help": "no progress bars or intermediate output (조용히)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "quiet",
@@ -4111,10 +4613,12 @@
      "measure",
      "score"
     ],
+    "count": false,
     "default": "measure",
     "dest": "cmd",
     "flags": [],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "cmd",
@@ -4124,12 +4628,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "run",
     "flags": [
      "--run"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "run",
@@ -4139,12 +4645,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 40,
     "dest": "sample_per_tier",
     "flags": [
      "--sample-per-tier"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "sample_per_tier",
@@ -4154,12 +4662,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 20261212,
     "dest": "seed",
     "flags": [
      "--seed"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "seed",
@@ -4169,12 +4679,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "terms",
     "flags": [
      "--terms"
     ],
     "help": "stage 02 terms.jsonl of the full corpus (law-defined terms)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "terms",
@@ -4184,12 +4696,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "sample",
     "flags": [
      "--sample"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "sample",
@@ -4205,12 +4719,14 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": "gold/ir.jsonl",
     "dest": "gold",
     "flags": [
      "--gold"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "gold",
@@ -4220,12 +4736,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": "",
     "dest": "keys",
     "flags": [
      "--keys"
     ],
     "help": "쉼표로 구분한 조문 키 (없으면 전부)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "keys",
@@ -4235,12 +4753,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": "",
     "dest": "out",
     "flags": [
      "--out"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "out",
@@ -4250,12 +4770,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": "Lawlean.GoldMap",
     "dest": "ns",
     "flags": [
      "--ns"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "ns",
@@ -4265,12 +4787,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "stats",
     "flags": [
      "--stats"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "stats",
@@ -4280,12 +4804,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": "",
     "dest": "raw",
     "flags": [
      "--raw"
     ],
     "help": "bench/04 output jsonl ({key, result}) instead of the gold",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "raw",
@@ -4295,12 +4821,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": "",
     "dest": "sym",
     "flags": [
      "--sym"
     ],
     "help": "symbolic IR file (sym/SPEC.md) instead of gold IR: shared, typed predicates",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "sym",
@@ -4321,12 +4849,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "write",
       "flags": [
        "--write"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "write",
@@ -4336,12 +4866,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "check",
       "flags": [
        "--check"
       ],
       "help": "",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "check",
@@ -4358,12 +4890,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "graph",
       "flags": [
        "--graph"
       ],
       "help": "graph run (id under out/runs, or a directory)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "graph",
@@ -4373,6 +4907,7 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "analyses",
       "flags": [
@@ -4380,6 +4915,7 @@
        "--analyses"
       ],
       "help": "analyses run (analysis/broken_refs.csv)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "analyses_run",
@@ -4389,6 +4925,7 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "checks",
       "flags": [
@@ -4396,6 +4933,7 @@
        "--checks"
       ],
       "help": "17_check run (check/defects.jsonl)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "checks_run",
@@ -4405,6 +4943,7 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "rules",
       "flags": [
@@ -4412,6 +4951,7 @@
        "--rules"
       ],
       "help": "q7_rule_checks run (items.jsonl)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "rules_run",
@@ -4421,6 +4961,7 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "verify",
       "flags": [
@@ -4428,6 +4969,7 @@
        "--verify"
       ],
       "help": "verify_refs run (cross_pairs.jsonl)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "verify_run",
@@ -4437,12 +4979,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "lawgo_cache",
       "flags": [
        "--lawgo-cache"
       ],
       "help": "lsStmd cache directory (default: data/collection/lawgo-api/lsStmd)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "lawgo_cache",
@@ -4452,12 +4996,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "today",
       "flags": [
        "--today"
       ],
       "help": "date for the pending flag (default: the analyses run's date, else 2026-12-09)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "today",
@@ -4467,12 +5013,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "audited_cross_law_refs",
       "flags": [
        "--audited-cross-law-refs"
       ],
       "help": "audited figure to show beside the reconciliation",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "audited_cross_law_refs",
@@ -4482,12 +5030,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": "",
       "dest": "note",
       "flags": [
        "--note"
       ],
       "help": "free text recorded in the manifest",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "note",
@@ -4497,12 +5047,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "dest",
       "flags": [
        "--dest"
       ],
       "help": "write here (platform adapter) instead of a new run",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "dest",
@@ -4512,6 +5064,7 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "plain",
       "flags": [
@@ -4519,6 +5072,7 @@
        "--no-tui"
       ],
       "help": "status lines instead of the screen",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "no_tui",
@@ -4536,12 +5090,14 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "check",
     "flags": [
      "--check"
     ],
     "help": "do not write; fail if outputs are stale or coverage is incomplete",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "check",
@@ -4551,12 +5107,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "stats",
     "flags": [
      "--stats"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "stats",
@@ -4566,12 +5124,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "src",
     "flags": [
      "--src"
     ],
     "help": "directory of .pipa files (default pipa/src)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "src",
@@ -4581,12 +5141,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "dry",
     "flags": [
      "--dry"
     ],
     "help": "validate only: write nothing, report errors and coverage",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "dry",
@@ -4596,12 +5158,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "range",
     "flags": [
      "--range"
     ],
     "help": "report unaccounted units of these articles only, e.g. A7-A14_2",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "range",
@@ -4617,12 +5181,14 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "out",
     "flags": [
      "--out"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "out",
@@ -4632,12 +5198,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "law",
     "flags": [
      "--law"
     ],
     "help": "L-ID (repeat)",
+    "many": false,
     "metavar": null,
     "multiple": true,
     "name": "law",
@@ -4647,12 +5215,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "all",
     "flags": [
      "--all"
     ],
     "help": "every statute (no comparison)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "all",
@@ -4662,12 +5232,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 6,
     "dest": "jobs",
     "flags": [
      "--jobs"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "jobs",
@@ -4677,12 +5249,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "plain",
     "flags": [
      "--plain"
     ],
     "help": "status lines instead of the progress screen",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "plain",
@@ -4692,6 +5266,7 @@
    },
    {
     "choices": null,
+    "count": true,
     "default": 0,
     "dest": "verbose",
     "flags": [
@@ -4699,21 +5274,24 @@
      "--verbose"
     ],
     "help": "more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "verbose",
     "positional": false,
     "required": false,
-    "type": "str"
+    "type": "int"
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "no_tui",
     "flags": [
      "--no-tui"
     ],
     "help": "no live dashboard, plain progress lines (실시간 화면 끄기)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "no_tui",
@@ -4723,6 +5301,7 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "quiet",
     "flags": [
@@ -4730,6 +5309,7 @@
      "--quiet"
     ],
     "help": "no progress bars or intermediate output (조용히)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "quiet",
@@ -4749,10 +5329,12 @@
      "at",
      "verify"
     ],
+    "count": false,
     "default": null,
     "dest": "cmd",
     "flags": [],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "cmd",
@@ -4762,12 +5344,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "data",
     "flags": [
      "--data"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "data",
@@ -4781,12 +5365,14 @@
      "admrule",
      "ordinance"
     ],
+    "count": false,
     "default": null,
     "dest": "corpus",
     "flags": [
      "--corpus"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": true,
     "name": "corpus",
@@ -4796,12 +5382,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "run",
     "flags": [
      "--run"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "run",
@@ -4811,12 +5399,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "at",
     "flags": [
      "--at"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "at",
@@ -4832,12 +5422,14 @@
      "repealed",
      "unknown"
     ],
+    "count": false,
     "default": null,
     "dest": "list",
     "flags": [
      "--list"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "list",
@@ -4847,12 +5439,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 10,
     "dest": "limit",
     "flags": [
      "--limit"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "limit",
@@ -4862,12 +5456,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 0,
     "dest": "seed",
     "flags": [
      "--seed"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "seed",
@@ -4877,6 +5473,7 @@
    },
    {
     "choices": null,
+    "count": true,
     "default": 0,
     "dest": "verbose",
     "flags": [
@@ -4884,21 +5481,24 @@
      "--verbose"
     ],
     "help": "more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "verbose",
     "positional": false,
     "required": false,
-    "type": "str"
+    "type": "int"
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "no_tui",
     "flags": [
      "--no-tui"
     ],
     "help": "no live dashboard, plain progress lines (실시간 화면 끄기)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "no_tui",
@@ -4908,6 +5508,7 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "quiet",
     "flags": [
@@ -4915,6 +5516,7 @@
      "--quiet"
     ],
     "help": "no progress bars or intermediate output (조용히)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "quiet",
@@ -4930,12 +5532,14 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "out",
     "flags": [
      "--out"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "out",
@@ -4945,12 +5549,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 200,
     "dest": "top",
     "flags": [
      "--top"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "top",
@@ -4960,12 +5566,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 6,
     "dest": "workers",
     "flags": [
      "--workers"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "workers",
@@ -4975,12 +5583,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "tsv",
     "flags": [
      "--tsv"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "tsv",
@@ -4990,6 +5600,7 @@
    },
    {
     "choices": null,
+    "count": true,
     "default": 0,
     "dest": "verbose",
     "flags": [
@@ -4997,21 +5608,24 @@
      "--verbose"
     ],
     "help": "more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "verbose",
     "positional": false,
     "required": false,
-    "type": "str"
+    "type": "int"
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "no_tui",
     "flags": [
      "--no-tui"
     ],
     "help": "no live dashboard, plain progress lines (실시간 화면 끄기)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "no_tui",
@@ -5021,6 +5635,7 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "quiet",
     "flags": [
@@ -5028,6 +5643,7 @@
      "--quiet"
     ],
     "help": "no progress bars or intermediate output (조용히)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "quiet",
@@ -5043,12 +5659,14 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "run",
     "flags": [
      "--run"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "run",
@@ -5058,12 +5676,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "out",
     "flags": [
      "--out"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "out",
@@ -5073,12 +5693,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": "grounding,citations,closure,words,glossary",
     "dest": "tasks",
     "flags": [
      "--tasks"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "tasks",
@@ -5094,12 +5716,14 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "statutes",
     "flags": [
      "--statutes"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "statutes",
@@ -5115,12 +5739,14 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "data",
     "flags": [
      "--data"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "data",
@@ -5130,12 +5756,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "statutes",
     "flags": [
      "--statutes"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "statutes",
@@ -5145,12 +5773,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 0,
     "dest": "limit",
     "flags": [
      "--limit"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "limit",
@@ -5166,12 +5796,14 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "sym",
     "flags": [
      "--sym"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "sym",
@@ -5181,12 +5813,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "out",
     "flags": [
      "--out"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "out",
@@ -5196,12 +5830,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 8,
     "dest": "workers",
     "flags": [
      "--workers"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "workers",
@@ -5211,12 +5847,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 25,
     "dest": "sample",
     "flags": [
      "--sample"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "sample",
@@ -5232,12 +5870,14 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "out",
     "flags": [
      "--out"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "out",
@@ -5247,12 +5887,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 8,
     "dest": "workers",
     "flags": [
      "--workers"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "workers",
@@ -5262,12 +5904,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 100,
     "dest": "sample",
     "flags": [
      "--sample"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "sample",
@@ -5283,12 +5927,14 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "sym",
     "flags": [
      "--sym"
     ],
     "help": "sym run directory with answers.jsonl",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "sym",
@@ -5298,12 +5944,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "out",
     "flags": [
      "--out"
     ],
     "help": "pipeline out the answers were made from",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "out",
@@ -5313,12 +5961,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "sanctions",
     "flags": [
      "--sanctions"
     ],
     "help": "sanctions.jsonl of an extract_rules run (rule ceilings)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "sanctions",
@@ -5328,12 +5978,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "lean_dir",
     "flags": [
      "--lean-dir"
     ],
     "help": "built Lake project (lake build Lawlean.Sym)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "lean_dir",
@@ -5343,12 +5995,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "compile",
     "flags": [
      "--compile"
     ],
     "help": "elaborate PIPA and --sample-laws other groups",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "compile",
@@ -5358,12 +6012,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 20,
     "dest": "sample_laws",
     "flags": [
      "--sample-laws"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "sample_laws",
@@ -5373,12 +6029,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 400,
     "dest": "max_lean_kb",
     "flags": [
      "--max-lean-kb"
     ],
     "help": "skip larger groups in the compile sample",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "max_lean_kb",
@@ -5388,12 +6046,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 50,
     "dest": "sample",
     "flags": [
      "--sample"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "sample",
@@ -5403,12 +6063,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 20261213,
     "dest": "seed",
     "flags": [
      "--seed"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "seed",
@@ -5418,12 +6080,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "labels",
     "flags": [
      "--labels"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "labels",
@@ -5433,12 +6097,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "runs",
     "flags": [
      "--runs"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "runs",
@@ -5448,12 +6114,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "to",
     "flags": [
      "--to"
     ],
     "help": "write into this directory instead of a new run directory",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "to",
@@ -5463,12 +6131,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 6,
     "dest": "workers",
     "flags": [
      "--workers"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "workers",
@@ -5478,12 +6148,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 1800,
     "dest": "timeout",
     "flags": [
      "--timeout"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "timeout",
@@ -5493,12 +6165,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "no_tui",
     "flags": [
      "--no-tui"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "no_tui",
@@ -5519,12 +6193,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "graph",
       "flags": [
        "--graph"
       ],
       "help": "graph run (units, laws, edges, parsed/)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "graph",
@@ -5534,12 +6210,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "analyses",
       "flags": [
        "--analyses"
       ],
       "help": "analyses run (stage 03): hub_laws.csv and the reference date",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "analyses",
@@ -5549,12 +6227,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "today",
       "flags": [
        "--today"
       ],
       "help": "reference date YYYY-MM-DD for in-force status (default: the analyses run's date)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "today",
@@ -5564,12 +6244,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "dest",
       "flags": [
        "--dest"
       ],
       "help": "write the outputs here (platform adapter) instead of a new run",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "dest",
@@ -5579,6 +6261,7 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "plain",
       "flags": [
@@ -5586,6 +6269,7 @@
        "--no-tui"
       ],
       "help": "status lines instead of the screen",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "no_tui",
@@ -5595,12 +6279,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "extract_rules",
       "flags": [
        "--extract-rules"
       ],
       "help": "extract_rules run (mutatis.jsonl with substitutions)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "extract_rules",
@@ -5610,12 +6296,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 20000,
       "dest": "budget",
       "flags": [
        "--budget"
       ],
       "help": "largest size of one bundle in bytes",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "budget",
@@ -5625,12 +6313,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "law",
       "flags": [
        "--law"
       ],
       "help": "law uid to build; repeat for several (default: every law)",
+      "many": false,
       "metavar": null,
       "multiple": true,
       "name": "law",
@@ -5640,12 +6330,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 0,
       "dest": "sample",
       "flags": [
        "--sample"
       ],
       "help": "also write this many seeded articles with their source text for judging",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "sample",
@@ -5655,12 +6347,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "article",
       "flags": [
        "--article"
       ],
       "help": "article uid to write with its source text for judging; repeat for several",
+      "many": false,
       "metavar": null,
       "multiple": true,
       "name": "article",
@@ -5670,12 +6364,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 7,
       "dest": "seed",
       "flags": [
        "--seed"
       ],
       "help": "seed of the sample",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "seed",
@@ -5685,12 +6381,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "ccourt",
       "flags": [
        "--ccourt"
       ],
       "help": "ccourt.jsonl of 01c_ccourt (Constitutional Court decisions), if collected",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "ccourt",
@@ -5700,12 +6398,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "judgements",
       "flags": [
        "--judgements"
       ],
       "help": "json with the hand judgement of the sample (kept in the run)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "judgements",
@@ -5722,12 +6422,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "graph",
       "flags": [
        "--graph"
       ],
       "help": "graph run (units, laws, edges, parsed/)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "graph",
@@ -5737,12 +6439,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "analyses",
       "flags": [
        "--analyses"
       ],
       "help": "analyses run (stage 03): hub_laws.csv and the reference date",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "analyses",
@@ -5752,12 +6456,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "today",
       "flags": [
        "--today"
       ],
       "help": "reference date YYYY-MM-DD for in-force status (default: the analyses run's date)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "today",
@@ -5767,12 +6473,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "dest",
       "flags": [
        "--dest"
       ],
       "help": "write the outputs here (platform adapter) instead of a new run",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "dest",
@@ -5782,6 +6490,7 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "plain",
       "flags": [
@@ -5789,6 +6498,7 @@
        "--no-tui"
       ],
       "help": "status lines instead of the screen",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "no_tui",
@@ -5798,12 +6508,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 3,
       "dest": "max_depth",
       "flags": [
        "--max-depth"
       ],
       "help": "how many steps of dependents to follow",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "max_depth",
@@ -5813,12 +6525,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 300,
       "dest": "cap",
       "flags": [
        "--cap"
       ],
       "help": "largest number of entries listed per article",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "cap",
@@ -5828,12 +6542,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "check",
       "flags": [
        "--check"
       ],
       "help": "article uid to check against an independent scan; repeat for several",
+      "many": false,
       "metavar": null,
       "multiple": true,
       "name": "check",
@@ -5850,10 +6566,12 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "file",
       "flags": [],
       "help": "draft text file (markdown like the corpus: ##### 제1조 (제목), ① paragraphs, 1. items)",
+      "many": false,
       "metavar": null,
       "multiple": true,
       "name": "file",
@@ -5863,12 +6581,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "graph",
       "flags": [
        "--graph"
       ],
       "help": "graph run (laws, parsed/) the citations are resolved against",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "graph",
@@ -5878,12 +6598,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "complexity_run",
       "flags": [
        "--complexity-run"
       ],
       "help": "survey_complexity run whose article metrics give the complexity limits (default: the newest one not superseded)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "complexity_run",
@@ -5898,12 +6620,14 @@
        "presidential",
        "statute"
       ],
+      "count": false,
       "default": "statute",
       "dest": "kind",
       "flags": [
        "--kind"
       ],
       "help": "kind of the drafted rule",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "kind",
@@ -5913,12 +6637,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "parent",
       "flags": [
        "--parent"
       ],
       "help": "title of the parent statute, when the draft is a decree or a rule",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "parent",
@@ -5928,12 +6654,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "show",
       "flags": [
        "--show"
       ],
       "help": "print the findings after the run",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "show",
@@ -5943,12 +6671,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "dest",
       "flags": [
        "--dest"
       ],
       "help": "write the outputs here (platform adapter) instead of a new run",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "dest",
@@ -5958,6 +6688,7 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "plain",
       "flags": [
@@ -5965,6 +6696,7 @@
        "--no-tui"
       ],
       "help": "status lines instead of the screen",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "no_tui",
@@ -5981,12 +6713,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "graph",
       "flags": [
        "--graph"
       ],
       "help": "graph run (units, laws, edges, parsed/)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "graph",
@@ -5996,12 +6730,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "analyses",
       "flags": [
        "--analyses"
       ],
       "help": "analyses run (stage 03): hub_laws.csv and the reference date",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "analyses",
@@ -6011,12 +6747,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "today",
       "flags": [
        "--today"
       ],
       "help": "reference date YYYY-MM-DD for in-force status (default: the analyses run's date)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "today",
@@ -6026,12 +6764,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "dest",
       "flags": [
        "--dest"
       ],
       "help": "write the outputs here (platform adapter) instead of a new run",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "dest",
@@ -6041,6 +6781,7 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "plain",
       "flags": [
@@ -6048,6 +6789,7 @@
        "--no-tui"
       ],
       "help": "status lines instead of the screen",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "no_tui",
@@ -6057,12 +6799,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "extract_rules",
       "flags": [
        "--extract-rules"
       ],
       "help": "extract_rules run (sanctions.jsonl)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "extract_rules",
@@ -6072,12 +6816,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "law",
       "flags": [
        "--law"
       ],
       "help": "law uid to build; repeat for several (default: every law)",
+      "many": false,
       "metavar": null,
       "multiple": true,
       "name": "law",
@@ -6092,12 +6838,14 @@
        "both",
        "none"
       ],
+      "count": false,
       "default": "md",
       "dest": "export",
       "flags": [
        "--export"
       ],
       "help": "sheet files to write next to the JSON",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "export",
@@ -6107,12 +6855,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "actors",
       "flags": [
        "--actors"
       ],
       "help": "actor table (default vocab/actors.tsv)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "actors",
@@ -6122,12 +6872,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "filings",
       "flags": [
        "--filings"
       ],
       "help": "filing-noun table (default vocab/filings.tsv)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "filings",
@@ -6144,12 +6896,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "graph",
       "flags": [
        "--graph"
       ],
       "help": "graph run (units, laws, edges, parsed/)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "graph",
@@ -6159,12 +6913,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "dest",
       "flags": [
        "--dest"
       ],
       "help": "write the outputs here (platform adapter) instead of a new run",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "dest",
@@ -6174,6 +6930,7 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "plain",
       "flags": [
@@ -6181,6 +6938,7 @@
        "--no-tui"
       ],
       "help": "status lines instead of the screen",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "no_tui",
@@ -6190,12 +6948,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "article",
       "flags": [
        "--article"
       ],
       "help": "article or unit uid to look up; repeat for several",
+      "many": false,
       "metavar": null,
       "multiple": true,
       "name": "article",
@@ -6205,12 +6965,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "text",
       "flags": [
        "--text"
       ],
       "help": "pasted provision text to look up; repeat for several",
+      "many": false,
       "metavar": null,
       "multiple": true,
       "name": "text",
@@ -6220,12 +6982,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "queries",
       "flags": [
        "--queries"
       ],
       "help": "file with one uid or one text per line",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "queries",
@@ -6235,12 +6999,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "boilerplate",
       "flags": [
        "--boilerplate"
       ],
       "help": "adopted survey_boilerplate run; checked that the clusters are reproduced",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "boilerplate",
@@ -6250,12 +7016,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 20261213,
       "dest": "seed",
       "flags": [
        "--seed"
       ],
       "help": "seed of the MinHash (the adopted PA6 run used 20261213)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "seed",
@@ -6265,12 +7033,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "index_cache",
       "flags": [
        "--index-cache"
       ],
       "help": "directory that keeps the built index between runs",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "index_cache",
@@ -6280,12 +7050,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "judgements",
       "flags": [
        "--judgements"
       ],
       "help": "json with the hand judgement of the queries (kept in the run, precision in counts)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "judgements",
@@ -6303,10 +7075,12 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "tree",
     "flags": [],
     "help": "single export tree",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "tree",
@@ -6316,12 +7090,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "to",
     "flags": [
      "--to"
     ],
     "help": "data tree to write",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "to",
@@ -6331,12 +7107,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "lean_to",
     "flags": [
      "--lean-to"
     ],
     "help": "Lean tree to write",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "lean_to",
@@ -6346,12 +7124,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "plain",
     "flags": [
      "--plain"
     ],
     "help": "status lines instead of the progress screen",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "plain",
@@ -6372,12 +7152,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "graph",
       "flags": [
        "--graph"
       ],
       "help": "graph run (id under out/runs or directory)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "graph",
@@ -6387,12 +7169,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 20261213,
       "dest": "seed",
       "flags": [
        "--seed"
       ],
       "help": "seed of every sampling step",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "seed",
@@ -6402,12 +7186,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "judgements",
       "flags": [
        "--judgements"
       ],
       "help": "json file with the hand judgement of the 30-row samples",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "judgements",
@@ -6417,12 +7203,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "out",
       "flags": [
        "--out"
       ],
       "help": "write the outputs here instead of a new run",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "out",
@@ -6432,6 +7220,7 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "plain",
       "flags": [
@@ -6439,6 +7228,7 @@
        "--no-tui"
       ],
       "help": "status lines (the default; kept for the stage wrapper)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "no_tui",
@@ -6455,12 +7245,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "graph",
       "flags": [
        "--graph"
       ],
       "help": "graph run (id under out/runs or directory)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "graph",
@@ -6470,12 +7262,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 20261213,
       "dest": "seed",
       "flags": [
        "--seed"
       ],
       "help": "seed of every sampling step",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "seed",
@@ -6485,12 +7279,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "judgements",
       "flags": [
        "--judgements"
       ],
       "help": "json file with the hand judgement of the 30-row samples",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "judgements",
@@ -6500,12 +7296,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "out",
       "flags": [
        "--out"
       ],
       "help": "write the outputs here instead of a new run",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "out",
@@ -6515,6 +7313,7 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "plain",
       "flags": [
@@ -6522,6 +7321,7 @@
        "--no-tui"
       ],
       "help": "status lines (the default; kept for the stage wrapper)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "no_tui",
@@ -6538,12 +7338,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "graph",
       "flags": [
        "--graph"
       ],
       "help": "graph run (id under out/runs or directory)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "graph",
@@ -6553,12 +7355,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 20261213,
       "dest": "seed",
       "flags": [
        "--seed"
       ],
       "help": "seed of every sampling step",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "seed",
@@ -6568,12 +7372,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "judgements",
       "flags": [
        "--judgements"
       ],
       "help": "json file with the hand judgement of the 30-row samples",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "judgements",
@@ -6583,12 +7389,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "out",
       "flags": [
        "--out"
       ],
       "help": "write the outputs here instead of a new run",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "out",
@@ -6598,6 +7406,7 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "plain",
       "flags": [
@@ -6605,6 +7414,7 @@
        "--no-tui"
       ],
       "help": "status lines (the default; kept for the stage wrapper)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "no_tui",
@@ -6621,12 +7431,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "graph",
       "flags": [
        "--graph"
       ],
       "help": "graph run (id under out/runs or directory)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "graph",
@@ -6636,12 +7448,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 20261213,
       "dest": "seed",
       "flags": [
        "--seed"
       ],
       "help": "seed of every sampling step",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "seed",
@@ -6651,12 +7465,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "judgements",
       "flags": [
        "--judgements"
       ],
       "help": "json file with the hand judgement of the 30-row samples",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "judgements",
@@ -6666,12 +7482,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "out",
       "flags": [
        "--out"
       ],
       "help": "write the outputs here instead of a new run",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "out",
@@ -6681,6 +7499,7 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "plain",
       "flags": [
@@ -6688,6 +7507,7 @@
        "--no-tui"
       ],
       "help": "status lines (the default; kept for the stage wrapper)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "no_tui",
@@ -6704,12 +7524,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "graph",
       "flags": [
        "--graph"
       ],
       "help": "graph run (id under out/runs or directory)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "graph",
@@ -6719,12 +7541,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "rules",
       "flags": [
        "--rules"
       ],
       "help": "extract_rules run with the rule records (id under out/runs or directory)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "rules",
@@ -6734,12 +7558,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 20261213,
       "dest": "seed",
       "flags": [
        "--seed"
       ],
       "help": "seed of every sampling step",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "seed",
@@ -6749,12 +7575,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "judgements",
       "flags": [
        "--judgements"
       ],
       "help": "json file with the hand judgement of the 30-row samples",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "judgements",
@@ -6764,12 +7592,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "out",
       "flags": [
        "--out"
       ],
       "help": "write the outputs here instead of a new run",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "out",
@@ -6779,6 +7609,7 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "plain",
       "flags": [
@@ -6786,6 +7617,7 @@
        "--no-tui"
       ],
       "help": "status lines (the default; kept for the stage wrapper)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "no_tui",
@@ -6802,12 +7634,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "graph",
       "flags": [
        "--graph"
       ],
       "help": "graph run (id under out/runs or directory)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "graph",
@@ -6817,12 +7651,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 20261213,
       "dest": "seed",
       "flags": [
        "--seed"
       ],
       "help": "seed of every sampling step",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "seed",
@@ -6832,12 +7668,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "judgements",
       "flags": [
        "--judgements"
       ],
       "help": "json file with the hand judgement of the 30-row samples",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "judgements",
@@ -6847,12 +7685,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "out",
       "flags": [
        "--out"
       ],
       "help": "write the outputs here instead of a new run",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "out",
@@ -6862,6 +7702,7 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "plain",
       "flags": [
@@ -6869,6 +7710,7 @@
        "--no-tui"
       ],
       "help": "status lines (the default; kept for the stage wrapper)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "no_tui",
@@ -6885,12 +7727,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "graph",
       "flags": [
        "--graph"
       ],
       "help": "graph run (id under out/runs or directory)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "graph",
@@ -6900,12 +7744,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "analyses",
       "flags": [
        "--analyses"
       ],
       "help": "analyses run, for the hub_laws cross-check (id under out/runs or directory)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "analyses",
@@ -6915,12 +7761,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 20261213,
       "dest": "seed",
       "flags": [
        "--seed"
       ],
       "help": "seed of every sampling step",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "seed",
@@ -6930,12 +7778,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "judgements",
       "flags": [
        "--judgements"
       ],
       "help": "json file with the hand judgement of the 30-row samples",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "judgements",
@@ -6945,12 +7795,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "out",
       "flags": [
        "--out"
       ],
       "help": "write the outputs here instead of a new run",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "out",
@@ -6960,6 +7812,7 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "plain",
       "flags": [
@@ -6967,6 +7820,7 @@
        "--no-tui"
       ],
       "help": "status lines (the default; kept for the stage wrapper)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "no_tui",
@@ -6983,12 +7837,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "graph",
       "flags": [
        "--graph"
       ],
       "help": "graph run (id under out/runs or directory)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "graph",
@@ -6998,12 +7854,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "rules",
       "flags": [
        "--rules"
       ],
       "help": "extract_rules run with the rule records (id under out/runs or directory)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "rules",
@@ -7013,12 +7871,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 20261213,
       "dest": "seed",
       "flags": [
        "--seed"
       ],
       "help": "seed of every sampling step",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "seed",
@@ -7028,12 +7888,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "judgements",
       "flags": [
        "--judgements"
       ],
       "help": "json file with the hand judgement of the 30-row samples",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "judgements",
@@ -7043,12 +7905,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "out",
       "flags": [
        "--out"
       ],
       "help": "write the outputs here instead of a new run",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "out",
@@ -7058,6 +7922,7 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "plain",
       "flags": [
@@ -7065,6 +7930,7 @@
        "--no-tui"
       ],
       "help": "status lines (the default; kept for the stage wrapper)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "no_tui",
@@ -7081,12 +7947,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "graph",
       "flags": [
        "--graph"
       ],
       "help": "graph run (id under out/runs or directory)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "graph",
@@ -7096,12 +7964,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "legal",
       "flags": [
        "--legal"
       ],
       "help": "legal-checks run with legal/periods.jsonl (id under out/runs or directory)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "legal",
@@ -7111,12 +7981,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 20261213,
       "dest": "seed",
       "flags": [
        "--seed"
       ],
       "help": "seed of every sampling step",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "seed",
@@ -7126,12 +7998,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "judgements",
       "flags": [
        "--judgements"
       ],
       "help": "json file with the hand judgement of the 30-row samples",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "judgements",
@@ -7141,12 +8015,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "out",
       "flags": [
        "--out"
       ],
       "help": "write the outputs here instead of a new run",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "out",
@@ -7156,6 +8032,7 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "plain",
       "flags": [
@@ -7163,6 +8040,7 @@
        "--no-tui"
       ],
       "help": "status lines (the default; kept for the stage wrapper)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "no_tui",
@@ -7179,12 +8057,14 @@
     "options": [
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "graph",
       "flags": [
        "--graph"
       ],
       "help": "graph run (id under out/runs or directory)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "graph",
@@ -7194,12 +8074,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": 20261213,
       "dest": "seed",
       "flags": [
        "--seed"
       ],
       "help": "seed of every sampling step",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "seed",
@@ -7209,12 +8091,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "judgements",
       "flags": [
        "--judgements"
       ],
       "help": "json file with the hand judgement of the 30-row samples",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "judgements",
@@ -7224,12 +8108,14 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": null,
       "dest": "out",
       "flags": [
        "--out"
       ],
       "help": "write the outputs here instead of a new run",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "out",
@@ -7239,6 +8125,7 @@
      },
      {
       "choices": null,
+      "count": false,
       "default": false,
       "dest": "plain",
       "flags": [
@@ -7246,6 +8133,7 @@
        "--no-tui"
       ],
       "help": "status lines (the default; kept for the stage wrapper)",
+      "many": false,
       "metavar": null,
       "multiple": false,
       "name": "no_tui",
@@ -7263,12 +8151,14 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "out",
     "flags": [
      "--out"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "out",
@@ -7278,12 +8168,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": "개인정보 보호법",
     "dest": "law",
     "flags": [
      "--law"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "law",
@@ -7293,12 +8185,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": "",
     "dest": "articles",
     "flags": [
      "--articles"
     ],
     "help": "조문 목록 (A15,A34,…). 없으면 정답지의 이 법 조문에서 --n 개",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "articles",
@@ -7308,12 +8202,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 12,
     "dest": "n",
     "flags": [
      "--n"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "n",
@@ -7323,12 +8219,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 2,
     "dest": "retries",
     "flags": [
      "--retries"
     ],
     "help": "파서 오류 시 다시 묻는 횟수",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "retries",
@@ -7338,12 +8236,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "lexicon",
     "flags": [
      "--lexicon"
     ],
     "help": "시작 어휘 (sym 파일의 vocab)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "lexicon",
@@ -7356,12 +8256,14 @@
      "on",
      "off"
     ],
+    "count": false,
     "default": "off",
     "dest": "think",
     "flags": [
      "--think"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "think",
@@ -7371,12 +8273,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "host",
     "flags": [
      "--host"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "host",
@@ -7386,12 +8290,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "model",
     "flags": [
      "--model"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "model",
@@ -7406,12 +8312,14 @@
      "openrouter",
      "anthropic"
     ],
+    "count": false,
     "default": null,
     "dest": "backend",
     "flags": [
      "--backend"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "backend",
@@ -7421,12 +8329,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "backends",
     "flags": [
      "--backends"
     ],
     "help": "여러 엔드포인트 부하분산 JSON (server/backends.example.json). 기본 LAWLEAN_BACKENDS",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "backends",
@@ -7436,6 +8346,7 @@
    },
    {
     "choices": null,
+    "count": true,
     "default": 0,
     "dest": "verbose",
     "flags": [
@@ -7443,21 +8354,24 @@
      "--verbose"
     ],
     "help": "more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "verbose",
     "positional": false,
     "required": false,
-    "type": "str"
+    "type": "int"
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "no_tui",
     "flags": [
      "--no-tui"
     ],
     "help": "no live dashboard, plain progress lines (실시간 화면 끄기)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "no_tui",
@@ -7467,6 +8381,7 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "quiet",
     "flags": [
@@ -7474,6 +8389,7 @@
      "--quiet"
     ],
     "help": "no progress bars or intermediate output (조용히)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "quiet",
@@ -7493,12 +8409,14 @@
      "legalize-kr",
      "ordinance-kr"
     ],
+    "count": false,
     "default": null,
     "dest": "corpus",
     "flags": [
      "--corpus"
     ],
     "help": "default: all three",
+    "many": false,
     "metavar": null,
     "multiple": true,
     "name": "corpus",
@@ -7508,12 +8426,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 8,
     "dest": "workers",
     "flags": [
      "--workers"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "workers",
@@ -7523,12 +8443,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 100,
     "dest": "sample",
     "flags": [
      "--sample"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "sample",
@@ -7538,12 +8460,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 20261212,
     "dest": "seed",
     "flags": [
      "--seed"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "seed",
@@ -7553,6 +8477,7 @@
    },
    {
     "choices": null,
+    "count": true,
     "default": 0,
     "dest": "verbose",
     "flags": [
@@ -7560,21 +8485,24 @@
      "--verbose"
     ],
     "help": "more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "verbose",
     "positional": false,
     "required": false,
-    "type": "str"
+    "type": "int"
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "no_tui",
     "flags": [
      "--no-tui"
     ],
     "help": "no live dashboard, plain progress lines (실시간 화면 끄기)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "no_tui",
@@ -7584,6 +8512,7 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "quiet",
     "flags": [
@@ -7591,6 +8520,7 @@
      "--quiet"
     ],
     "help": "no progress bars or intermediate output (조용히)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "quiet",
@@ -7606,12 +8536,14 @@
   "options": [
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "graph",
     "flags": [
      "--graph"
     ],
     "help": "stage 02 run directory",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "graph",
@@ -7621,12 +8553,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "cache",
     "flags": [
      "--cache"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "cache",
@@ -7636,12 +8570,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "network",
     "flags": [
      "--network"
     ],
     "help": "use this lawgo-network run instead of rebuilding from the cache",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "network",
@@ -7651,12 +8587,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "out",
     "flags": [
      "--out"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "out",
@@ -7666,12 +8604,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "to",
     "flags": [
      "--to"
     ],
     "help": "write into this directory instead of a new run directory",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "to",
@@ -7681,12 +8621,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 4,
     "dest": "workers",
     "flags": [
      "--workers"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "workers",
@@ -7696,12 +8638,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": 0,
     "dest": "seed",
     "flags": [
      "--seed"
     ],
     "help": "",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "seed",
@@ -7711,12 +8655,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "broken_csv",
     "flags": [
      "--broken-csv"
     ],
     "help": "analysis/broken_refs.csv of the matching 03 run: adds precision per grade",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "broken_csv",
@@ -7726,12 +8672,14 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": null,
     "dest": "snapshot",
     "flags": [
      "--snapshot"
     ],
     "help": "read only the cache files this list names (default: the graph's lawgo_snapshot.jsonl if it has one)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "snapshot",
@@ -7741,6 +8689,7 @@
    },
    {
     "choices": null,
+    "count": true,
     "default": 0,
     "dest": "verbose",
     "flags": [
@@ -7748,21 +8697,24 @@
      "--verbose"
     ],
     "help": "more output: -v per document, -vv per interpretation, -vvv everything (출력 늘리기)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "verbose",
     "positional": false,
     "required": false,
-    "type": "str"
+    "type": "int"
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "no_tui",
     "flags": [
      "--no-tui"
     ],
     "help": "no live dashboard, plain progress lines (실시간 화면 끄기)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "no_tui",
@@ -7772,6 +8724,7 @@
    },
    {
     "choices": null,
+    "count": false,
     "default": false,
     "dest": "quiet",
     "flags": [
@@ -7779,6 +8732,7 @@
      "--quiet"
     ],
     "help": "no progress bars or intermediate output (조용히)",
+    "many": false,
     "metavar": null,
     "multiple": false,
     "name": "quiet",

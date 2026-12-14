@@ -201,6 +201,10 @@ def build() -> list:
                 args.append("{param:%s}" % d)
             elif o["type"] == "bool":
                 args.append("{bool:%s:%s}" % (d, o["flags"][-1]))
+            elif o.get("many"):                        # --flag a b c: one flag, all values
+                args.append("{many:%s:%s}" % (d, o["flags"][-1]))
+            elif o.get("count"):                       # -v -vv -vvv: the flag repeated N times
+                args.append("{count:%s:%s}" % (d, o["flags"][-1]))
             else:
                 args += [o["flags"][-1], "{param:%s}" % d]
         if t.out_flag:

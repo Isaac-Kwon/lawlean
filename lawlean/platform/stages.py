@@ -233,7 +233,7 @@ STAGES: list[Stage] = [
           ["{param:mode}", *OUT_ARGS, *flag("--file", "file"), *flag("--max-pages", "max_pages")],
           inputs=[In("laws", L01)], outputs=[Out("ccourt")],
           params={"mode": enum("import", "fetch", default="import"), "file": STR, "max_pages": POS},
-          resource_class="io"),
+          resource_class="io", secrets=("LAWGO_OC",)),     # needed for mode fetch only (parity.secrets_needed)
     Stage("02a_alias_table", "Corpus-wide table of short law names", "02a_alias_table.py",
           [*OUT_ARGS, *flag("--min-count", "min_count"), *flag("--min-share", "min_share")],
           inputs=[*BASE_IN, *[In(f"units_{c}", "01b_enumerate_ext", False) for c in ("admrule", "ordinance", "precedent")]],
@@ -454,6 +454,10 @@ STAGES: list[Stage] = [
 for _s in STAGES:
     if _s.resource_class in ("cpu", "lean"):
         _s.resumable = True
+
+from lawlean.platform import parity as _parity  # noqa: E402  (parameters added for P5.13, see parity.py)
+for _s in STAGES:
+    _parity.extend(_s)
 
 BY_ID = {s.id: s for s in STAGES}
 

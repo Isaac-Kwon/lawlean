@@ -69,8 +69,8 @@ A machine that holds a copy of the workspace can be the main analysis host. Its 
 lawlean-cli host list                              # aliases and compute profiles
 lawlean-cli jobs ls --host gpu1                    # jobs submit/ls/show/cancel/logs/watch, flow plan --submit, runs ls/show, choices, daemon status
 lawlean-cli flow plan graph.build --submit --host gpu1
-lawlean-cli graph build --job --remote gpu1        # a command's own option is --remote (its --host can be a model server)
-lawlean-cli collection enumerate --remote gpu1     # without --job: runs there, the output streams back
+lawlean-cli graph build --job --host gpu1          # every stage and tool command takes --host too
+lawlean-cli collection enumerate --host gpu1     # without --job: runs there, the output streams back
 lawlean-cli runs pull RUN --host gpu1              # copy a run for validation: manifest first, then files; run again to resume
 lawlean-cli host connect gpu1 --json               # leave the SSH forward open; prints the local port
 lawlean-cli host disconnect gpu1

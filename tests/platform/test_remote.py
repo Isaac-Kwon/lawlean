@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""A remote host over SSH, with a fake ssh (tests/platform/fake_ssh.py): the "remote" is a second workspace on this computer with
+"""A remote host over SSH, with a fake ssh (tests/platform/fake_ssh.py): the "host" is a second workspace on this computer with
 its own daemon. Covers the port forward, the token read over ssh, the commit refusal, starting a daemon, the inline fallback, and
 pulling a run. Host data in these tests is invented (alias gpu1, destination invented-dest)."""
 import json
@@ -134,13 +134,13 @@ def test_aliases_come_from_the_local_files_and_show_no_machine(world, capsys):
 
 
 def test_the_alias_choices_and_the_schema_know_the_new_options(world, capsys):
-    code, out, _ = run_cli(capsys, "choices", "graph", "build", "remote", "--json")
+    code, out, _ = run_cli(capsys, "choices", "graph", "build", "host", "--json")
     values = [i["value"] for i in json.loads(out)["items"]]
     assert code == 0 and values == ["local", "gpu1"]
     code, out, _ = run_cli(capsys, "schema", "--json")
     cmd = next(c for c in json.loads(out)["commands"] if c["id"] == "graph.build")
     names = {o["name"] for o in cmd["options"]}
-    assert {"remote", "allow_commit_mismatch"} <= names
+    assert {"host", "allow_commit_mismatch"} <= names
     code, out, _ = run_cli(capsys, "env", "LAWLEAN_HOST", "LAWLEAN_SSH", "--json")
     assert code == 0 and {e["name"] for e in json.loads(out)} == {"LAWLEAN_HOST", "LAWLEAN_SSH"}
 
@@ -258,7 +258,7 @@ def test_a_job_submitted_with_remote_finds_its_inputs_on_the_host(world, capsys)
     world.start_remote()
     code, out, _ = run_cli(capsys, "flow", "plan", "collection.enumerate", "--submit", "--json", "--host", "gpu1")
     enum_run = world.wait_job(json.loads(out)["steps"][0]["job"]["job_id"])["run_id"]
-    code, out, err = run_cli(capsys, "graph", "build", "--input-run", enum_run, "--job", "--remote", "gpu1")
+    code, out, err = run_cli(capsys, "graph", "build", "--input-run", enum_run, "--job", "--host", "gpu1")
     assert code == 0, err
     job_id = out.split()[0]
     job = world.wait_job(job_id)
@@ -323,7 +323,7 @@ def test_declining_the_start_leaves_the_host_alone(world, capsys, monkeypatch):
 
 
 def test_a_command_runs_inline_on_the_host_and_streams_its_output(world, capfd):
-    code = cli.main(["collection", "enumerate", "--remote", "gpu1", "--print-run-id"])
+    code = cli.main(["collection", "enumerate", "--host", "gpu1", "--print-run-id"])
     c = capfd.readouterr()
     assert code == 0, c.err
     run_id = c.out.strip().splitlines()[-1]
@@ -335,9 +335,9 @@ def test_a_command_runs_inline_on_the_host_and_streams_its_output(world, capfd):
 def test_inline_refuses_a_local_params_file_and_a_failing_command_is_non_zero(world, capfd, tmp_path):
     f = tmp_path / "p.json"
     f.write_text("{}", encoding="utf-8")
-    assert cli.main(["collection", "enumerate", "--remote", "gpu1", "--params-file", str(f)]) == 1
+    assert cli.main(["collection", "enumerate", "--host", "gpu1", "--params-file", str(f)]) == 1
     assert "--params-file is read on this computer" in capfd.readouterr().err
-    assert cli.main(["graph", "build", "--remote", "gpu1", "--input-run", "no-such-run"]) == 1
+    assert cli.main(["graph", "build", "--host", "gpu1", "--input-run", "no-such-run"]) == 1
 
 
 # ---------- a forward that stays ----------
