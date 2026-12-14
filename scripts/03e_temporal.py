@@ -37,7 +37,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from lawlean.platform import log  # noqa: E402
+from lawlean.platform import log, parallel  # noqa: E402
 from lawlean.corpus.history import History  # noqa: E402
 from lawlean.corpus.ids import make_uid, normalize_title  # noqa: E402
 from lawlean.quality import dates  # noqa: E402
@@ -120,7 +120,7 @@ def drift(args, laws, hist: History) -> None:
         rels = sorted({e["dst_missing"].split(".", 1)[1] for e in es if "." in e["dst_missing"]})
         jobs.append((L["file"], rels, args.max_versions))
         order.append((tlaw, es))
-    workers = args.workers or min(8, os.cpu_count() or 2)
+    workers = parallel.default_workers(args.workers)
     with ProcessPoolExecutor(workers, initializer=_init,
                              initargs=(str(args.history_git), str(args.out / "history_log.txt"))) as ex:
         results = list(log.track(ex.map(_scan, jobs, chunksize=4), total=len(jobs),

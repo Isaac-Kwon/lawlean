@@ -189,7 +189,7 @@ def test_peek_reaches_the_client_and_the_progress_tab_shows_it(ws):
                 await pilot.press("enter")
                 await settle(pilot, lambda: isinstance(app.screen, JobView) and app.screen.is_mounted)
                 assert app.screen.tab == "state"
-                await pilot.press("tab")
+                await pilot.press("3")                           # 1 dashboard, 2 live I/O, 3 progress state view
                 await settle(pilot, lambda: app.screen.tab == "progress")
                 text = str(app.screen.query_one("#jv-screen").render())
                 assert "Progress state view" in text and "law group" in text and "updated 4 s ago" in text
@@ -199,3 +199,33 @@ def test_peek_reaches_the_client_and_the_progress_tab_shows_it(ws):
         asyncio.run(look())
     finally:
         daemon.stop()
+
+
+@pytest.mark.parametrize("text,gone", [
+    ('{"access_token":"abcdef123456"}', "abcdef123456"),
+    ('{"client_secret": "abcdef123456", "x": 1}', "abcdef123456"),
+    ('{"refresh_token":"abcdef123456"}', "abcdef123456"),
+    ("token=abcdef123456", "abcdef123456"),
+    ("my_token: abcdef123456 next", "abcdef123456"),
+    ("api_key=abcdef123456&x=1", "abcdef123456"),
+    ("apikey: abcdef123456", "abcdef123456"),
+    ("DB_PASSWORD='abcdef123456'", "abcdef123456"),
+    ("Authorization: Bearer abcdef123456", "abcdef123456"),
+])
+def test_redact_removes_secret_forms(text, gone):
+    out = progress.redact(text)
+    assert gone not in out and "[removed]" in out
+
+
+def test_redact_keeps_ordinary_text_and_json_shape():
+    for plain in ("제12조(벌칙) 이 법을 위반한 자는 1년 이하의 징역에 처한다.", "the secretary shall give a token amount of 5",
+                  "tokens in 4.2M out 612k", "password policy applies"):
+        assert progress.redact(plain) == plain
+    assert json.loads(progress.redact('{"access_token":"abcdef123456","n":1}'))["n"] == 1
+
+
+def test_progress_error_text_is_redacted(tmp_path, monkeypatch):
+    monkeypatch.setenv("LAWLEAN_PROGRESS", str(tmp_path))
+    progress.error('request failed: {"access_token":"abcdef123456"} token=zzzzzz987654')
+    blob = "".join(p.read_text(encoding="utf-8") for p in tmp_path.rglob("*.json"))
+    assert "abcdef123456" not in blob and "zzzzzz987654" not in blob

@@ -39,6 +39,8 @@ lawlean-cli export analyses --to <TO>
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
 | `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--remote` (common) | `string` |  |  | from `hosts` | Run on the remote host with this alias (hosts.local.toml): with --job the job goes to its daemon over SSH, otherwise the command runs there and its output streams back. `local` is this computer. With --job, LAWLEAN_HOST is the default. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --remote: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
 ### `export data` { #export-data }
 
@@ -68,6 +70,8 @@ lawlean-cli export data --run <RUN> --to <TO>
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
 | `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--remote` (common) | `string` |  |  | from `hosts` | Run on the remote host with this alias (hosts.local.toml): with --job the job goes to its daemon over SSH, otherwise the command runs there and its output streams back. `local` is this computer. With --job, LAWLEAN_HOST is the default. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --remote: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
 ### `export index` { #export-index }
 
@@ -96,6 +100,8 @@ lawlean-cli export index --job
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
 | `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--remote` (common) | `string` |  |  | from `hosts` | Run on the remote host with this alias (hosts.local.toml): with --job the job goes to its daemon over SSH, otherwise the command runs there and its output streams back. `local` is this computer. With --job, LAWLEAN_HOST is the default. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --remote: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
 ### `export precedent` { #export-precedent }
 
@@ -120,6 +126,8 @@ lawlean-cli export precedent <TO>
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
 | `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--remote` (common) | `string` |  |  | from `hosts` | Run on the remote host with this alias (hosts.local.toml): with --job the job goes to its daemon over SSH, otherwise the command runs there and its output streams back. `local` is this computer. With --job, LAWLEAN_HOST is the default. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --remote: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
 ### `export release` { #export-release }
 
@@ -147,6 +155,8 @@ lawlean-cli export release --db <DB> --to <TO> --data-repo <DATA_REPO>
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
 | `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--remote` (common) | `string` |  |  | from `hosts` | Run on the remote host with this alias (hosts.local.toml): with --job the job goes to its daemon over SSH, otherwise the command runs there and its output streams back. `local` is this computer. With --job, LAWLEAN_HOST is the default. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --remote: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
 ### `export split` { #export-split }
 
@@ -174,3 +184,5 @@ lawlean-cli export split <TREE> --to <TO> --lean-to <LEAN_TO>
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
 | `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--remote` (common) | `string` |  |  | from `hosts` | Run on the remote host with this alias (hosts.local.toml): with --job the job goes to its daemon over SSH, otherwise the command runs there and its output streams back. `local` is this computer. With --job, LAWLEAN_HOST is the default. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --remote: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |

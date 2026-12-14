@@ -4,7 +4,7 @@
 Both files are local and git-ignored. A host entry names how to reach a machine that holds a full copy of the workspace::
 
     [hosts.gpu1]
-    ssh = "gpu1-box"                   # anything ``ssh`` takes: an alias of ~/.ssh/config, or user@name
+    destination = "gpu1-box"                   # anything ``ssh`` takes: an alias of ~/.ssh/config, or user@name
     workspace = "/data/lawlean"        # the workspace directory on that machine
     profile = "big-gpu"                # its compute profile (a name; the only thing a manifest records of the host)
     cli = "lawlean-cli"                # optional: the command that starts the CLI there
@@ -62,9 +62,10 @@ class Host:
 def _make(alias: str, e: dict) -> Host:
     if not isinstance(e, dict):
         raise HostError(f"host {alias!r}: the entry must be a table")
-    for key in ("ssh", "workspace"):
+    e = {**e, "ssh": e.get("destination") or e.get("ssh")}
+    for key, shown in (("ssh", "destination"), ("workspace", "workspace")):
         if not isinstance(e.get(key), str) or not e[key]:
-            raise HostError(f"host {alias!r}: the key {key!r} is missing in the hosts file")
+            raise HostError(f"host {alias!r}: the key {shown!r} is missing in the hosts file")
     if e["ssh"].startswith("-"):
         raise HostError(f"host {alias!r}: ssh must be a destination, not an option")
     opts = e.get("ssh_options", [])

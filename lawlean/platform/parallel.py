@@ -21,14 +21,16 @@ from collections import deque
 from concurrent.futures import ProcessPoolExecutor
 from typing import Any, Callable, Iterable, Iterator, Sequence
 
-from lawlean.platform import log
+from lawlean.platform import config, log
 
 AHEAD = 3          # chunks in flight per worker
 
 
 def default_workers(workers: int = 0) -> int:
-    """0 (or less) = min(8, CPUs); otherwise the number asked for."""
-    return workers if workers and workers > 0 else min(8, os.cpu_count() or 2)
+    """0 (or less) = defaults.workers of ~/.lawlean/settings.json, else min(8, CPUs); otherwise the number asked for."""
+    if workers and workers > 0:
+        return workers
+    return config.settings_workers() or min(8, os.cpu_count() or 2)
 
 
 def add_args(ap) -> None:

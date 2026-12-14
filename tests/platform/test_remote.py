@@ -38,9 +38,10 @@ def world(isolated, tmp_path, monkeypatch):
     monkeypatch.setenv("FAKE_SSH_LOG", str(log))
     monkeypatch.delenv("FAKE_SSH_DOWN", raising=False)
     monkeypatch.delenv("LAWLEAN_HOST", raising=False)
+    monkeypatch.setattr(remote, "ask_on_terminal", lambda question: False)      # a test never waits for a person
     (isolated / "hosts.local.toml").write_text(
         "[hosts.gpu1]\n"
-        f"ssh = {toml(DEST)}\nworkspace = {toml(str(rws))}\nprofile = \"big-gpu\"\n"
+        f"destination = {toml(DEST)}\nworkspace = {toml(str(rws))}\nprofile = \"big-gpu\"\n"
         f"cli = {toml(shlex.join([sys.executable, str(FAKES), 'cli']))}\n"
         f"daemon = {toml(shlex.join([sys.executable, '-m', 'lawlean.daemon.main']))}\n", encoding="utf-8")
     procs = []
@@ -118,7 +119,7 @@ def port_closed(port: int) -> bool:
 
 def test_aliases_come_from_the_local_files_and_show_no_machine(world, capsys):
     (world.local / "compute-profiles.local.toml").write_text(
-        '[hosts.gpu2]\nssh = "other-dest"\nworkspace = "/somewhere/ws"\nprofile = "small"\n', encoding="utf-8")
+        '[hosts.gpu2]\ndestination = "other-dest"\nworkspace = "/somewhere/ws"\nprofile = "small"\n', encoding="utf-8")
     assert set(hosts.load(world.local)) == {"gpu1", "gpu2"}
     code, out, err = run_cli(capsys, "host", "list", "--json")
     rows = json.loads(out)
@@ -127,7 +128,7 @@ def test_aliases_come_from_the_local_files_and_show_no_machine(world, capsys):
     assert DEST not in shown and "other-dest" not in shown and str(world.remote_ws) not in shown and "/somewhere" not in shown
     with pytest.raises(hosts.HostError, match="known: gpu1, gpu2"):
         hosts.get(world.local, "nope")
-    (world.local / "hosts.local.toml").write_text('[hosts.local]\nssh = "x"\nworkspace = "/w"\n', encoding="utf-8")
+    (world.local / "hosts.local.toml").write_text('[hosts.local]\ndestination = "x"\nworkspace = "/w"\n', encoding="utf-8")
     with pytest.raises(hosts.HostError, match="local"):
         hosts.load(world.local)
 
@@ -266,7 +267,7 @@ def test_a_job_submitted_with_remote_finds_its_inputs_on_the_host(world, capsys)
     assert json.loads(out)["run_id"] == job["run_id"]
     code, out, _ = run_cli(capsys, "jobs", "logs", job_id, "--host", "gpu1")
     assert code == 0
-    code, out, _ = run_cli(capsys, "jobs", "watch", job_id, "--host", "gpu1")
+    code, out, _ = run_cli(capsys, "jobs", "watch", job_id, "--host", "gpu1", "--every", "0.5")
     assert code == 0 and "succeeded" in out
 
 

@@ -71,8 +71,16 @@ ENV: list[Env] = [
     E("LAWLEAN_REPO", "Root of the lawlean checkout that jobs run from.", "작업을 실행할 lawlean 체크아웃의 루트.",
       "The directory of the installed package.", "설치된 패키지가 있는 디렉터리를 씁니다.", type="path"),
     E("LAWLEAN_USER_CONFIG", "Path of the user configuration file.", "사용자 설정 파일 경로.",
-      "The file lawlean/lawlean.toml in the user configuration directory.",
-      "사용자 설정 디렉터리의 lawlean/lawlean.toml을 씁니다.", type="path"),
+      "The file config.toml in the user configuration directory: %APPDATA%/lawlean/config.toml on Windows, "
+      "~/Library/Application Support/lawlean/config.toml on macOS, $XDG_CONFIG_HOME/lawlean/config.toml or "
+      "~/.config/lawlean/config.toml elsewhere (the older form; see LAWLEAN_SETTINGS_FILE).",
+      "사용자 설정 디렉터리의 config.toml을 씁니다. Windows는 %APPDATA%/lawlean/config.toml, macOS는 "
+      "~/Library/Application Support/lawlean/config.toml, 그 밖에는 $XDG_CONFIG_HOME/lawlean/config.toml 또는 "
+      "~/.config/lawlean/config.toml입니다 (이전 형식. LAWLEAN_SETTINGS_FILE 참고).", type="path"),
+    E("LAWLEAN_SETTINGS_FILE", "Path of the user settings file (paths, corpus, backends, presets, defaults, pool, hosts).",
+      "사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로.",
+      "~/.lawlean/settings.json is used when it exists.", "~/.lawlean/settings.json이 있으면 그 파일을 씁니다.",
+      type="path", default="~/.lawlean/settings.json"),
     E("XDG_CONFIG_HOME", "Base of the user configuration directory (not on Windows).",
       "사용자 설정 디렉터리의 기준 위치 (Windows 제외).", "~/.config is used.", "~/.config를 씁니다.", type="path"),
     E("APPDATA", "Base of the user configuration directory on Windows.", "Windows에서 사용자 설정 디렉터리의 기준 위치.",
@@ -101,6 +109,10 @@ ENV: list[Env] = [
       select=LLM),
     E("OPENROUTER_API_KEY", "API key of OpenRouter.", "OpenRouter의 API 키.", "The openrouter backend refuses to start.",
       "openrouter 백엔드가 시작되지 않습니다.", secret=True, select=LLM),
+    E("NVIDIA_API_KEY", "API key of the NVIDIA API (OpenAI-compatible), for pool entries that name it in api_key_env.",
+      "NVIDIA API(OpenAI 호환)의 API 키. api_key_env로 이 이름을 지정한 pool 항목이 씁니다.",
+      "Pool entries that name it refuse to start.", "이 이름을 지정한 pool 항목이 시작되지 않습니다.", secret=True,
+      select=LLM),
     E("LAWGO_OC", "OC key of the law.go.kr Open API.", "law.go.kr 공개 API의 OC 키.",
       "Commands that call the Open API stop with a message.", "공개 API를 호출하는 명령은 안내 문구와 함께 멈춥니다.",
       secret=True, select=("secrets",)),
@@ -166,6 +178,10 @@ ENV: list[Env] = [
     E("LAWLEAN_TUI", "Set to 0 to print plain lines instead of the full-screen dashboard.",
       "0이면 전체 화면 대시보드 대신 일반 줄로 출력합니다.", "The dashboard is shown on a terminal.",
       "터미널에서는 대시보드를 보여 줍니다.", type="boolean", default="1"),
+    E("LAWLEAN_WORKERS_MAX", "Most workers a running job may be given with the + key or the daemon control. By default the "
+      "largest of 16, the backend pool capacity and the workers the job runs now.",
+      "실행 중인 작업에 + 키나 데몬 제어로 줄 수 있는 작업자의 최대 수. 기본값은 16, 백엔드 풀 용량, 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다.",
+      "The cap is computed per job.", "작업마다 계산합니다.", type="integer"),
     E("LAWLEAN_VERBOSE", "Level of detail of the log lines (0 quiet, 1 normal, 2 and more detailed).",
       "로그 줄의 자세한 정도 (0 조용히, 1 보통, 2 이상 더 자세히).", "1 is used.", "1을 씁니다.", type="integer",
       default="1"),

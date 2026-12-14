@@ -28,10 +28,11 @@ from lawlean.platform import config
 from lawlean.tui.forms import CommandForm
 from lawlean.platform import view as viewdoc
 from lawlean.tui import planscreen, viewscreen
-from lawlean.tui.jobscreen import TABS, job_lines, progress_lines
+from lawlean.tui.jobscreen import DEFAULT_INTERVAL, INTERVALS, TABS, job_lines, progress_lines
 
 REFRESH = 1.0
 LOG_TAIL = 8192
+JOBS_HINT = "enter: dashboard (endpoints, workers, throughput, errors)   l: plan   c: cancel   p: stop   r: resume   q: detach"
 GAPS = (0.2, 0.3, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 5.0, 10.0, 30.0)
 
 
@@ -91,7 +92,9 @@ class Confirm(ModalScreen[bool]):
 class JobView(Screen):
     """One job: progress, workers, recent errors and the log, with its controls."""
     BINDINGS = [Binding("escape", "app.pop_screen", "Back"), Binding("tab", "switch_tab", "Other tab"),
-                Binding("1", "show_tab('state')", "Job state"), Binding("2", "show_tab('progress')", "Progress state view"),
+                Binding("1", "show_tab('state')", "Dashboard"), Binding("2", "show_tab('io')", "Live I/O"),
+                Binding("3", "show_tab('progress')", "Progress state view"),
+                Binding("comma", "io_rate(-1)", "Refresh faster"), Binding("full_stop", "io_rate(1)", "Refresh slower"),
                 Binding("v", "show_view", "Steps and results"), Binding("c", "app.cancel_job", "Cancel job"),
                 Binding("p", "app.pause_job", "Stop (resumable)"), Binding("r", "app.resume_job", "Resume"),
                 Binding("space", "hold", "Hold"), Binding("plus", "workers(1)", "Workers +"),
@@ -103,7 +106,10 @@ class JobView(Screen):
         super().__init__()
         self.job_id = job_id
         self.asked: dict = {}          # controls sent and not yet reported back, so that keys add up
-        self.tab = "state"             # "state" (job state) or "progress" (the live excerpt of the current step)
+        self.tab = "state"             # "state" (dashboard), "io" (live input and output) or "progress" (the live excerpt)
+        self.samples: dict | None = None
+        self.interval = DEFAULT_INTERVAL
+        self.io_timer = None
 
     def controls(self) -> dict | None:
         reported = ((self.app.jobs.get(self.job_id) or {}).get("progress") or {}).get("controls")
@@ -122,7 +128,38 @@ class JobView(Screen):
 
     def action_show_tab(self, tab: str) -> None:
         self.tab = tab
+        self.sync_poll()
         self.show()
+
+    def sync_poll(self) -> None:
+        """The Live I/O tab polls the daemon for samples while it is the visible tab of the visible screen, and only then."""
+        if self.io_timer is not None:
+            self.io_timer.stop()
+            self.io_timer = None
+        if self.tab == "io" and self.is_current:
+            self.poll_io()
+            self.io_timer = self.set_interval(self.interval, self.poll_io)
+
+    def poll_io(self) -> None:
+        got = self.app.call(self.app.client.get, f"/v1/jobs/{self.job_id}/samples?limit=5")
+        if got is not None:
+            self.samples = got
+            self.show()
+
+    def action_io_rate(self, step: int) -> None:
+        if self.tab == "io":
+            near = min(range(len(INTERVALS)), key=lambda i: abs(INTERVALS[i] - self.interval))
+            self.interval = INTERVALS[max(0, min(len(INTERVALS) - 1, near + step))]
+            self.sync_poll()
+            self.show()
+
+    def on_screen_suspend(self) -> None:
+        if self.io_timer is not None:
+            self.io_timer.stop()
+            self.io_timer = None
+
+    def on_screen_resume(self) -> None:
+        self.sync_poll()
 
     def action_show_view(self) -> None:
         job = self.app.jobs.get(self.job_id)
@@ -137,7 +174,8 @@ class JobView(Screen):
     def action_workers(self, step: int) -> None:
         c = self.controls()
         if c:
-            self.send(workers=max(1, min(16, c["workers"] + step)))
+            top = c.get("workers_max") or c["workers"]          # the daemon reports the cap of this job (workercap.py)
+            self.send(workers=max(1, min(top, c["workers"] + step)))
 
     def action_gap(self, step: int) -> None:
         c = self.controls()
@@ -149,7 +187,7 @@ class JobView(Screen):
         yield Static("", id="jv-screen", markup=False)
 
     def on_mount(self) -> None:
-        self.show()
+        self.call_after_refresh(self.show)          # `lawlean --job` has no refresh tick to wait for
 
     def show(self) -> None:
         job = self.app.jobs.get(self.job_id)
@@ -157,7 +195,8 @@ class JobView(Screen):
             return
         size = self.size
         lines = job_lines(job, self.app.log_tail(job["run_id"]), (max(40, size.width), max(10, size.height)),
-                          glyphs=self.app.glyphs, tab=self.tab, now=self.app.clock())
+                          glyphs=self.app.glyphs, tab=self.tab, now=self.app.clock(), samples=self.samples,
+                          interval=self.interval)
         self.query_one("#jv-screen", Static).update(Text.from_ansi("\n".join(lines)))
 
 
@@ -292,6 +331,7 @@ class Lawlean(App):
     DataTable { height: 1fr; }
     #detail { height: 14; border-top: solid $primary; }
     #log { height: 1fr; }
+    #jobs-hint { height: 1; color: $text-muted; padding: 0 1; }
     #jv-screen, #rv-screen, #pv-screen { height: 1fr; }
     #form { padding: 1 2; }
     .form-title { text-style: bold; }
@@ -327,9 +367,9 @@ class Lawlean(App):
             doc = None
         self.push_screen(RunView(run_id, doc if isinstance(doc, dict) and not viewdoc.validate(doc) else None))
 
-    def __init__(self, client, refresh: float = REFRESH, cfg=None, plan_id: str | None = None):
+    def __init__(self, client, refresh: float = REFRESH, cfg=None, plan_id: str | None = None, job_id: str | None = None):
         super().__init__()
-        self.client, self.refresh_every, self.open_plan = client, refresh, plan_id
+        self.client, self.refresh_every, self.open_plan, self.open_job_id = client, refresh, plan_id, job_id
         self.cfg = cfg or config.load()
         self.jobs: dict[str, dict] = {}
         self.stage_list: dict[str, dict] = {}
@@ -342,6 +382,7 @@ class Lawlean(App):
         yield Header()
         with TabbedContent(id="tabs"):
             with TabPane("Jobs", id="jobs-tab"):
+                yield Static(JOBS_HINT, id="jobs-hint", markup=False)
                 yield DataTable(id="jobs", cursor_type="row")
                 with Vertical(id="detail"):
                     yield Static("", id="summary", markup=False)
@@ -366,6 +407,11 @@ class Lawlean(App):
         self.set_interval(self.refresh_every, self.refresh_jobs)
         if self.open_plan:
             self.push_screen(PlanView(plan_id=self.open_plan))
+        if self.open_job_id:                                        # `lawlean --job ID`
+            if self.open_job_id in self.jobs:
+                self.push_screen(JobView(self.open_job_id))
+            else:
+                self.notify(f"no job {self.open_job_id}: see the Jobs tab", severity="error", markup=False)
 
     # ---------- data ----------
 
@@ -675,16 +721,27 @@ class Lawlean(App):
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="lawlean", description="Terminal client of the lawlean daemon.")
     ap.add_argument("--plan", metavar="PLAN_ID", help="open the view of a submitted plan (lawlean-cli flow plan --submit)")
+    ap.add_argument("--job", metavar="JOB_ID", help="open the dashboard of a job directly (enter on it in the Jobs tab)")
+    ap.add_argument("--attach", metavar="RUN_ID", help="open the dashboard of a run started outside the daemon, read-only "
+                    "(reads its progress files from the run directory; no daemon needed)")
     a = ap.parse_args(argv)
     if not sys.stdout.isatty():
         print("lawlean needs a terminal; use lawlean-cli in scripts", file=sys.stderr)
         return 2
+    if a.attach:
+        from lawlean.tui import attach
+        directory = attach.run_dir(config.load(), a.attach)
+        if not (directory / "manifest.json").is_file():
+            print(f"error: no run {a.attach} under {directory.parent}", file=sys.stderr)
+            return 1
+        attach.AttachApp(directory).run()
+        return 0
     try:
         client = daemon_client.ensure(config.load(), "tui")
     except (daemon_client.DaemonError, FileNotFoundError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
-    Lawlean(client, plan_id=a.plan).run()
+    Lawlean(client, plan_id=a.plan, job_id=a.job).run()
     print("detached; jobs keep running (`lawlean` to attach again, `lawlean-cli daemon stop` to stop)")
     return 0
 

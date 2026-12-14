@@ -45,3 +45,35 @@ lawlean --plan <plan_id>                   # the plan view of the terminal UI
 `lawlean-cli flow script <goal> [--shell bash|powershell] [--settings flags|json]` prints the same plan as a shell script you can paste and run: environment variables first (secrets by name only), the values you supply as variables, then every command with `--print-run-id` so the next one reads the captured run id. With `--settings json` each step writes its options to a file and passes `--params-file`. Every schema command also takes `--params-file FILE` (a JSON object keyed by option name; flags win over the file) and `--print-params`. The API is `GET /v1/cli/script`.
 
 `--reuse-runs` binds inputs to existing succeeded runs and leaves out the steps whose outputs already exist (the goal step stays). A model stage in the plan is confirmed once for the whole plan (`--yes` skips it). In the terminal UI, `l` on a command shows its plan and `s` submits it. The API is in the daemon contract (`POST /v1/plans`).
+
+## The job dashboard
+
+A job in the terminal UI shows the same full-screen dashboard a script draws when it runs alone: overall bar with an ETA range, accepted / rejected / retried, one row per endpoint (state, in flight, latency p50 and p95, requests per minute, tokens per second, daily use, last error), one row per worker (item, age, last result), throughput over the last ten minutes, tokens and cost (`n/a` when the backend has no price table), errors grouped by kind, machine load and the identity of the run. Scripts publish this through the job's progress file (`dash` in `progress`), so the daemon needs nothing extra. On a terminal 140 columns wide the dashboard uses two columns; in a small window the least important panels shrink to one line each.
+
+A stage can add a region of its own below the shared panels (`progress.panel`: a title, named counts, a few lines and a small table; for example the sym-run result counts and the current article, the law.go.kr collection quota, the graph build edge and term counts). A stage that declares nothing shows nothing there. The job screen has three tabs: `1` Dashboard, `2` Live I/O (samples of what the job reads and writes: the last items with their input and output excerpts, item id, worker and time, refreshed every 1.5 s, `,` and `.` change the rate; it polls only while the tab is visible; secrets and headers are removed, each field is at most 2 KB) and `3` Progress state view. The samples come from `GET /v1/jobs/{id}/samples`. Details: [view.json contract](../../../docs/contracts/view.md) section 7.
+
+```
+lawlean                      # Jobs tab: enter on a job opens its dashboard (the hint is on the tab)
+lawlean --job <job_id>       # open the dashboard of a job directly
+lawlean --attach <run_id>    # the same view of a run started outside the daemon, read-only; reads out/runs/<run_id>/progress, no daemon needed
+lawlean-cli jobs watch <job_id>   # status lines until the job ends; on a terminal it points to `lawlean --job`
+```
+
+The cap of the `+` key (workers of a running job) is computed per job and reported as `workers_max` in the job's `controls`: the largest of 16, the backend pool capacity (sum of `max_concurrency`, for model jobs) and the worker count the job runs now. `LAWLEAN_WORKERS_MAX` overrides it. The daemon refuses a higher value and names the cap.
+
+## A remote host over SSH
+
+A machine that holds a copy of the workspace can be the main analysis host. Its aliases are local data (`hosts.local.toml` in the workspace, `compute-profiles.local.toml`, or settings.json): `[hosts.gpu1]` with `destination` (anything `ssh` takes), `workspace` (the path there) and `profile` (its compute profile). Nothing of it is printed or committed; commands say the alias and the profile.
+
+```
+lawlean-cli host list                              # aliases and compute profiles
+lawlean-cli jobs ls --host gpu1                    # jobs submit/ls/show/cancel/logs/watch, flow plan --submit, runs ls/show, choices, daemon status
+lawlean-cli flow plan graph.build --submit --host gpu1
+lawlean-cli graph build --job --remote gpu1        # a command's own option is --remote (its --host can be a model server)
+lawlean-cli collection enumerate --remote gpu1     # without --job: runs there, the output streams back
+lawlean-cli runs pull RUN --host gpu1              # copy a run for validation: manifest first, then files; run again to resume
+lawlean-cli host connect gpu1 --json               # leave the SSH forward open; prints the local port
+lawlean-cli host disconnect gpu1
+```
+
+`LAWLEAN_HOST` is the default alias of the daemon-backed commands (`--host local` is this computer). One SSH forward to the host's daemon is opened per command and closed when it ends; `host connect` leaves one open for a program that stays (the GUI). The token of the remote daemon is read over SSH and never written to a file here. A submit is refused when this checkout and the host's differ in commit, unless `--allow-commit-mismatch`. When no daemon runs there, the command offers to start one (`lawleand --detach` over SSH); a command without `--job` can run on the host directly instead. The contract is in the daemon API (section 2a).

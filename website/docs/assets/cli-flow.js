@@ -11,11 +11,21 @@
     en: {
       loading: "Loading the command flow", failed: "The command flow could not be loaded.",
       pick: "Command", search: "Search a command", searchHint: "Type a name, then press Enter", groups: "By group",
-      view: "View", focus: "Around a command", full: "Full pipeline", goalView: "Plan a goal",
+      view: "View", focus: "Around a command", full: "Full pipeline", goalView: "Plan a goal", zoom: "Zoom", zoomIn: "Zoom in", zoomOut: "Zoom out", fit: "Fit", fitHint: "Fit: the smallest size at which the text stays readable",
       goal: "Goal", goalCommands: "Commands", goalArtifacts: "Artifacts (outputs)",
       planTitle: "Plan", planLead: "Run these in order. Each step names what it passes on.", planCount: "{n} steps to reach {g}",
       step: "Step", provides: "passes on", toStep: "to", dependsOn: "needs", choice: "Choose how {a} is made", choiceFor: "for {c}",
       copyShell: "Copy shell lines", copyJobs: "Copy job list (JSON)", copied: "Copied", shellLines: "Shell lines", jobList: "Job list for the daemon (JSON)",
+      runTitle: "Run from the start", runLead: "Paste this into a terminal to run every step from the first one up to {c}. Each step keeps its run id in a variable that the next steps read.",
+      runShell: "Shell", runSettings: "Settings", tabBash: "bash", tabPs: "PowerShell", tabFlags: "Flags", tabJson: "JSON params files", copyScript: "Copy script",
+      envTitle: "Environment variables", envLead: "Optional unless marked required. Set them in your shell before you run the script.", envRequired: "required",
+      envWhen: "needed when {w}", envDefault: "default {d}", envSecret: "Secret: only its name is shown, never a value. Keep it in the environment or in the file named by {f}.",
+      envMore: "{n} optional variables", envNone: "No variable is needed.", usedBy: "used by {s}",
+      valuesTitle: "Values you fill in", valuesLead: "The script stops until these are set. Type a value here to put it into the script, or edit the variable at its top.",
+      valuesNone: "No value to fill in.", valueFor: "Value for {v}",
+      modelNote: "Steps that call a model ask before they do. Add --yes to a command to run it unattended.",
+      cliNote: "The same text in a terminal:", settingsNote: "Flags go on each command line. A JSON params file is read with --params-file and has the option names as keys.",
+      runNative: "This command only runs other commands in a fixed order. Pick one of them to see its script.",
       llmNote: "calls a model and can cost money", placeholderNote: "Replace each <placeholder> with a run id or value.",
       before: "Steps before", after: "Steps after", tools: "Include tools",
       diagram: "Command flow diagram", panel: "Command details",
@@ -42,11 +52,21 @@
     ko: {
       loading: "명령 흐름을 불러오는 중", failed: "명령 흐름을 불러오지 못했습니다.",
       pick: "명령", search: "명령 검색", searchHint: "이름을 입력하고 Enter를 누르세요", groups: "그룹별",
-      view: "보기", focus: "명령 중심", full: "전체 파이프라인", goalView: "목표 계획",
+      view: "보기", focus: "명령 중심", full: "전체 파이프라인", goalView: "목표 계획", zoom: "확대와 축소", zoomIn: "확대", zoomOut: "축소", fit: "맞춤", fitHint: "맞춤: 글자를 읽을 수 있는 가장 작은 크기",
       goal: "목표", goalCommands: "명령", goalArtifacts: "산출물 (출력)",
       planTitle: "계획", planLead: "아래 순서대로 실행합니다. 각 단계는 다음으로 넘기는 산출물을 보여 줍니다.", planCount: "{g}까지 {n}단계",
       step: "단계", provides: "넘기는 산출물", toStep: "받는 단계", dependsOn: "먼저 필요", choice: "{a}를 만드는 방법 고르기", choiceFor: "대상 {c}",
       copyShell: "셸 명령줄 복사", copyJobs: "작업 목록(JSON) 복사", copied: "복사됨", shellLines: "셸 명령줄", jobList: "데몬용 작업 목록 (JSON)",
+      runTitle: "처음부터 실행", runLead: "터미널에 붙여 넣으면 첫 단계부터 {c}까지 모두 실행합니다. 각 단계의 실행 id는 변수에 담기고 다음 단계가 읽습니다.",
+      runShell: "셸", runSettings: "설정 방식", tabBash: "bash", tabPs: "PowerShell", tabFlags: "플래그", tabJson: "JSON 매개변수 파일", copyScript: "스크립트 복사",
+      envTitle: "환경 변수", envLead: "필수라고 표시한 것만 꼭 필요합니다. 스크립트를 실행하기 전에 셸에서 설정하세요.", envRequired: "필수",
+      envWhen: "{w}일 때 필요", envDefault: "기본값 {d}", envSecret: "비밀 값입니다. 이름만 보여 주고 값은 적지 않습니다. 환경 변수나 {f}가 가리키는 파일에 두세요.",
+      envMore: "선택 변수 {n}개", envNone: "필요한 환경 변수가 없습니다.", usedBy: "{s}에서 사용",
+      valuesTitle: "직접 채울 값", valuesLead: "이 값을 채울 때까지 스크립트는 멈춥니다. 여기에 값을 적으면 스크립트에 들어가고, 스크립트 맨 위의 변수를 직접 고쳐도 됩니다.",
+      valuesNone: "채울 값이 없습니다.", valueFor: "{v} 값",
+      modelNote: "모델을 호출하는 단계는 호출 전에 확인을 묻습니다. 명령에 --yes를 붙이면 묻지 않고 실행합니다.",
+      cliNote: "터미널에서 같은 내용을 얻는 명령:", settingsNote: "플래그는 명령줄마다 적습니다. JSON 매개변수 파일은 --params-file로 읽고, 키는 옵션 이름입니다.",
+      runNative: "이 명령은 다른 명령을 정해진 순서로 실행할 뿐입니다. 그중 하나를 골라 스크립트를 보세요.",
       llmNote: "모델을 호출하며 비용이 들 수 있음", placeholderNote: "<자리표시자>는 실행 id나 값으로 바꾸세요.",
       before: "앞 단계 수", after: "뒤 단계 수", tools: "도구 포함",
       diagram: "명령 흐름 다이어그램", panel: "명령 상세",
@@ -110,11 +130,33 @@
     });
     var NW = 0;
     order.forEach(function (id) { NW = Math.max(NW, nodes[id].name.length); });
-    NW = Math.min(250, Math.round(NW * 7.4 + 34));
+    NW = Math.max(216, Math.round(NW * 7.4 + 34));
+    function sumOf(id) { var n = nodes[id]; return (lang === "ko" && n.summary_ko) || n.summary || ""; }
+    function descOf(a) { var d = data.artifacts[a]; return d ? ((lang === "ko" && d.desc_ko) || d.desc || "") : ""; }
+    function plain(t) { return String(t).replace(/`/g, ""); }
+    // wrap a description into at most `max` lines of the node width; the rest is cut with an ellipsis (full text: tooltip and panel)
+    function cw(ch) { return ch.charCodeAt(0) > 0x2E7F ? 11.6 : 6.3; }
+    function wrapText(text, width, max) {
+      var lines = [], cur = "", w = 0, word = "", ww = 0;
+      function flush() { if (word) { if (cur && w + ww > width) { lines.push(cur.replace(/\s+$/, "")); cur = ""; w = 0; } cur += word; w += ww; word = ""; ww = 0; } }
+      var t = plain(text);
+      for (var i = 0; i < t.length; i++) {
+        var ch = t.charAt(i), c = cw(ch);
+        if (ch === " ") { flush(); cur += " "; w += c; }
+        else if (c > 10) { flush(); if (w + c > width) { lines.push(cur.replace(/\s+$/, "")); cur = ""; w = 0; } cur += ch; w += c; }
+        else { word += ch; ww += c; }
+      }
+      flush(); if (cur) lines.push(cur.replace(/\s+$/, ""));
+      if (lines.length > max) { lines = lines.slice(0, max); lines[max - 1] = lines[max - 1].replace(/.{0,2}$/, "") + "\u2026"; }
+      return lines;
+    }
+    var wrapCache = {};
+    function descLines(id) { return wrapCache[id] || (wrapCache[id] = wrapText(sumOf(id), NW - 28, 3)); }
+    function nodeH(id) { return 52 + descLines(id).length * 14; }
     var tools = {}; // tools that take part in a link
     order.forEach(function (id) { if (nodes[id].kind === "tool" && (out[id].length || inn[id].length)) tools[id] = 1; });
 
-    var state = { sel: null, before: 1, after: 1, view: "focus", tools: false, goal: null, choices: {}, expanded: {} };
+    var state = { sel: null, before: 1, after: 1, view: "focus", tools: false, goal: null, choices: {}, expanded: {}, zoom: 1, shell: "bash", settings: "flags", values: {} };
     var goalPlan = null, goalEdges = {};
     var layout = null;
 
@@ -134,7 +176,7 @@
     var pickSel = el("select", "cf-select");
     groups.forEach(function (g) {
       var og = el("optgroup"); og.label = g;
-      order.forEach(function (id) { if (nodes[id].group === g) { var o = el("option", null, nodes[id].name); o.value = id; og.appendChild(o); } });
+      order.forEach(function (id) { if (nodes[id].group === g) { var o = el("option", null, nodes[id].name + (sumOf(id) ? " \u2014 " + plain(sumOf(id)) : "")); o.value = id; og.appendChild(o); } });
       pickSel.appendChild(og);
     });
     var selBefore = el("select", "cf-select cf-num"), selAfter = el("select", "cf-select cf-num");
@@ -149,9 +191,9 @@
     views.appendChild(bFocus); views.appendChild(bFull); views.appendChild(bGoal);
     var goalSel = el("select", "cf-select cf-goalsel");
     var ogc = el("optgroup"); ogc.label = S.goalCommands;
-    order.forEach(function (id) { if (nodes[id].kind === "stage" || nodes[id].kind === "tool") { var o = el("option", null, id); o.value = "command:" + id; ogc.appendChild(o); } });
+    order.forEach(function (id) { if (nodes[id].kind === "stage" || nodes[id].kind === "tool") { var o = el("option", null, id + (sumOf(id) ? " \u2014 " + plain(sumOf(id)) : "")); o.value = "command:" + id; ogc.appendChild(o); } });
     var oga = el("optgroup"); oga.label = S.goalArtifacts;
-    Object.keys(data.artifacts).forEach(function (a) { if (a !== "tool_output") { var o = el("option", null, a); o.value = "artifact:" + a; oga.appendChild(o); } });
+    Object.keys(data.artifacts).forEach(function (a) { if (a !== "tool_output") { var o = el("option", null, a + (descOf(a) ? " \u2014 " + descOf(a) : "")); o.value = "artifact:" + a; oga.appendChild(o); } });
     goalSel.appendChild(ogc); goalSel.appendChild(oga);
     var toolsBox = el("input"); toolsBox.type = "checkbox"; toolsBox.id = "cf-tools";
     var toolsLab = el("label", "cf-check"); toolsLab.htmlFor = "cf-tools"; toolsLab.appendChild(toolsBox); toolsLab.appendChild(document.createTextNode(" " + S.tools));
@@ -169,6 +211,11 @@
     [["stage", S.legend], ["tool", S.legendTool], ["native", S.legendNative]].forEach(function (k) {
       var s = el("span", "cf-lg k-" + k[0]); s.appendChild(el("i")); s.appendChild(document.createTextNode(k[1])); legend.appendChild(s);
     });
+    var zoomBox = el("span", "cf-zoom"); zoomBox.setAttribute("role", "group"); zoomBox.setAttribute("aria-label", S.zoom);
+    var zoomOut = el("button", "cf-zbtn", "\u2212"), zoomIn = el("button", "cf-zbtn", "+"), zoomFit = el("button", "cf-zbtn cf-zfit", S.fit);
+    zoomOut.type = zoomIn.type = zoomFit.type = "button";
+    zoomOut.setAttribute("aria-label", S.zoomOut); zoomIn.setAttribute("aria-label", S.zoomIn); zoomFit.setAttribute("aria-label", S.fitHint); zoomFit.title = S.fitHint;
+    zoomBox.appendChild(zoomOut); zoomBox.appendChild(zoomIn); zoomBox.appendChild(zoomFit); legend.appendChild(zoomBox);
     var note = el("span", "cf-note"); legend.appendChild(note);
     host.appendChild(legend);
 
@@ -203,6 +250,7 @@
       return t;
     }
     function allOptional(e) { return e.artifacts.every(function (a) { return !a.required; }); }
+    function artifactTip(e) { return e.artifacts.map(function (a) { var n = a.artifact || a.option, d = a.artifact ? descOf(a.artifact) : ""; return d ? n + ": " + d : n; }).join("\n"); }
     function artifactList(e) { return e.artifacts.map(function (a) { return (a.artifact || a.option) + (a.required ? "" : " (" + S.optional + ")"); }).join(", "); }
 
     function computeFocus() {
@@ -237,8 +285,29 @@
       if (cands.length > 1) picked.push({ key: key, artifact: artifact, consumer: consumer, options: cands.slice(), chosen: chosen });
       return chosen;
     }
+    var KEY_OF_BACKEND = { ANTHROPIC_API_KEY: "anthropic", OPENROUTER_API_KEY: "openrouter", OPENAI_API_KEY: "openai" };
+    var SECRETS_FILE = "LAWLEAN_SECRETS_FILE";
+    // the environment variables a step reads that a person may set (same rules as step_env in lawlean/cli/flow.py)
+    function stepEnv(node, params) {
+      var out = [];
+      (node.env || []).forEach(function (name) {
+        var e = (data.env || {})[name]; if (!e) return;
+        var item = { name: name, summary: e.summary, summary_ko: e.summary_ko, type: e.type, "default": e.secret ? null : e["default"], allowed: e.allowed,
+                     secret: e.secret, required: false, when: "" };
+        if (e.secret) {
+          item.where = SECRETS_FILE;
+          var backend = KEY_OF_BACKEND[name];
+          if ((node.secrets || []).indexOf(name) >= 0) item.required = true;
+          else if (backend && node.resource_class === "llm") {
+            if (params.backend === backend) item.required = true; else item.when = "the backend is " + backend;
+          }
+        }
+        out.push(item);
+      });
+      return out;
+    }
     function stepOf(sid, node, deps, seen) {
-      var inputs = {}, params = {}, holders = {}, holderOrder = [], reads = {}, readOrder = [], hasIn = false, hasPar = false, inputRuns = [];
+      var inputs = {}, params = {}, holders = {}, holderOrder = [], reads = {}, readOrder = [], hasIn = false, hasPar = false, inputRuns = [], argv = [];
       deps.forEach(function (d) {
         var ref = "step:" + seen[d.cmd], rk = seen[d.cmd];
         reads[rk] = d.arts.map(function (a) { return a.artifact || a.option; }); readOrder.push(rk);
@@ -249,22 +318,22 @@
       });
       var shell = ["lawlean-cli", node.group, node.name];
       node.required_options.forEach(function (r) {
-        if (r.name in params) { shell.push(r.flag + " " + holders[r.flag]); return; }
+        if (r.name in params) { shell.push(r.flag + " " + holders[r.flag]); argv.push({ name: r.name, flag: r.flag, value: params[r.name] }); return; }
         var anyRun = node.inputs.some(function (i) { return i.any_run && i.option === r.flag; });
         var value = anyRun ? "<" + r.name + " run>" : "<" + r.name + ">";
-        if (r.positional) shell.push(value);
-        else if (r.type === "boolean") shell.push(r.flag);
-        else { shell.push(r.flag + " " + value); params[r.name] = value; hasPar = true; }
+        if (r.positional) { shell.push(value); argv.push({ name: r.name, flag: null, value: value }); params[r.name] = value; hasPar = true; }
+        else if (r.type === "boolean") { shell.push(r.flag); argv.push({ name: r.name, flag: r.flag, value: true }); params[r.name] = true; hasPar = true; }
+        else { shell.push(r.flag + " " + value); argv.push({ name: r.name, flag: r.flag, value: value }); params[r.name] = value; hasPar = true; }
       });
       holderOrder.forEach(function (flag) {
-        if (!node.required_options.some(function (r) { return r.flag === flag; })) shell.push(flag + " " + holders[flag]);
+        if (!node.required_options.some(function (r) { return r.flag === flag; })) { shell.push(flag + " " + holders[flag]); argv.push({ name: flagName(flag), flag: flag, value: params[flagName(flag)] }); }
       });
-      inputRuns.forEach(function (sid) { shell.push("--input-run", "<run of " + sid + ">"); });
+      inputRuns.forEach(function (sid) { shell.push("--input-run", "<run of " + sid + ">"); argv.push({ name: "input_run", flag: "--input-run", value: "step:" + sid }); });
       var request = { stage: node.target };
       if (hasIn) request.inputs = inputs;
       if (hasPar) request.params = params;
       return { id: sid, command: node.id, kind: node.kind, resource_class: node.resource_class, request: request,
-               depends_on: deps.map(function (d) { return seen[d.cmd]; }), shell: shell.join(" "), _reads: reads, _readOrder: readOrder };
+               depends_on: deps.map(function (d) { return seen[d.cmd]; }), shell: shell.join(" "), argv: argv, env: stepEnv(node, params), _reads: reads, _readOrder: readOrder };
     }
     function plan(goal, choices) {
       choices = choices || {};
@@ -352,14 +421,56 @@
             var gid = "grp:" + c + ":" + key, open = !!state.expanded[gid];
             var label = c > 0 ? key + " → " + fmt(S.groupN, { n: m.length }) : fmt(S.groupN, { n: m.length }) + " → " + key;
             var g = { kind: "group", id: gid, c: c, key: key, members: m, open: open, label: label,
-                      w: Math.max(NW, Math.round(label.length * 7.4 + 44), open ? Math.round(Math.max.apply(null, m.map(function (x) { return x.length; })) * 7.6 + 40) : 0), h: open ? 30 + m.length * ROWH + 6 : NH };
+                      short: label.length > 25 ? label.slice(0, 24) + "\u2026" : label,
+                      w: Math.max(NW, open ? Math.round(Math.max.apply(null, m.map(function (x) { return x.length; })) * 7.6 + 40) : 0), h: open ? 30 + m.length * ROWH + 6 : NH };
             groups[gid] = g; m.forEach(function (x) { byItem[x] = gid; }); out_.push(g);
           });
         } else list.forEach(function (id) { out_.push({ kind: "node", id: id }); });
-        out_.forEach(function (it) { if (it.kind === "node") { it.w = NW; it.h = NH; } });
+        out_.forEach(function (it) { if (it.kind === "node") { it.w = NW; it.h = nodeH(it.id); } });
         items[c] = out_;
       });
       return { items: items, byItem: byItem, groups: groups };
+    }
+
+    // Text is never drawn smaller than it is written (scale >= 1): a graph that does not fit is panned and zoomed, not shrunk.
+    var PILL_H = 22;
+    function pillText(e) { return chipText(e); }
+    var PILL_CH = 14; // a pill shows at most this many characters; the full list is its tooltip
+    function shortLabel(t) { return t.length > PILL_CH ? t.slice(0, PILL_CH - 1) + "\u2026" : t; }
+    function pillWidth(text) { return Math.round(shortLabel(text).length * 6.7 + 18); }
+    function pathOf(pts, r) {
+      var d = "M" + pts[0].x + " " + pts[0].y;
+      for (var i = 1; i < pts.length - 1; i++) {
+        var p = pts[i - 1], c = pts[i], n = pts[i + 1];
+        var l1 = Math.hypot(c.x - p.x, c.y - p.y), l2 = Math.hypot(n.x - c.x, n.y - c.y), k = Math.min(r, l1 / 2, l2 / 2);
+        if (!k) continue;
+        var a1 = { x: c.x + (p.x - c.x) * k / l1, y: c.y + (p.y - c.y) * k / l1 }, a2 = { x: c.x + (n.x - c.x) * k / l2, y: c.y + (n.y - c.y) * k / l2 };
+        d += " L" + a1.x.toFixed(1) + " " + a1.y.toFixed(1) + " Q" + c.x.toFixed(1) + " " + c.y.toFixed(1) + " " + a2.x.toFixed(1) + " " + a2.y.toFixed(1);
+      }
+      var q = pts[pts.length - 1];
+      return d + " L" + q.x.toFixed(1) + " " + q.y.toFixed(1);
+    }
+    // leave a box through the middle of its outgoing side and enter the next through the middle of its incoming side,
+    // so a line never cuts across a neighbour that sits next to its own box
+    function anchored(l, pts) {
+      var A = layout.ipos[l.ia], B = layout.ipos[l.ib], d = layout.dir, q = pts.slice();
+      if (!A || !B || q.length < 2) return q;
+      if (d === "LR") { q[0] = { x: A.x + A.w, y: A.y + A.h / 2 }; q[q.length - 1] = { x: B.x, y: B.y + B.h / 2 }; }
+      else { q[0] = { x: A.x + A.w / 2, y: A.y + A.h }; q[q.length - 1] = { x: B.x + B.w / 2, y: B.y }; }
+      return q;
+    }
+    function dagreLayout(all, links, dir) {
+      var g = new dagre.graphlib.Graph({ multigraph: false });
+      g.setGraph({ rankdir: dir, nodesep: dir === "LR" ? 22 : 40, ranksep: dir === "LR" ? 14 : 54, edgesep: 14, marginx: 8, marginy: 12, acyclicer: "greedy" });
+      g.setDefaultEdgeLabel(function () { return {}; });
+      all.forEach(function (it) { g.setNode(it.id, { width: it.w, height: it.h }); });
+      links.forEach(function (l) {
+        var o = { labelpos: "c", labeloffset: 0 };
+        if (l.label) { o.width = pillWidth(l.label); o.height = PILL_H; }
+        g.setEdge(l.ia, l.ib, o);
+      });
+      dagre.layout(g);
+      return g;
     }
 
     function render(refocus) {
@@ -369,36 +480,48 @@
       var cols = Object.keys(L.byCol).map(Number).sort(function (a, b) { return a - b; });
       var I = itemsOf(L, cols);
       var availW = Math.max(240, scroll.clientWidth - 2);
-      var vert = state.view === "goal" && availW < 640;
-      var pos = {}, ipos = {}, W, H;
-      if (!vert) {
-        var colW = cols.map(function (c) { return Math.max.apply(null, I.items[c].map(function (it) { return it.w; })); });
-        var colH = cols.map(function (c) { return I.items[c].reduce(function (s, it) { return s + it.h + ROWGAP; }, -ROWGAP); });
-        H = Math.max.apply(null, colH) + 2 * PAD;
-        W = colW.reduce(function (s, w) { return s + w; }, 0) + (cols.length - 1) * GAPX + 2 * PAD;
-        var x = PAD;
-        cols.forEach(function (c, ci) {
-          var y = PAD + (H - 2 * PAD - colH[ci]) / 2;
-          I.items[c].forEach(function (it, ri) { it.x = x; it.y = y; it.ci = ci; it.c = c; y += it.h + ROWGAP; });
-          x += colW[ci] + GAPX;
+      var all = [], ipos = {}, pos = {};
+      cols.forEach(function (c) { I.items[c].forEach(function (it) { all.push(it); ipos[it.id] = it; }); });
+      // links between items; an item is a command or a folded group of commands
+      var selItem = I.byItem[state.sel] || state.sel, byKey = {}, links = [];
+      Object.keys(L.col).forEach(function (a) {
+        out[a].forEach(function (b) {
+          if (L.col[b] == null || a === b) return;
+          if (state.view === "focus" && L.col[b] !== L.col[a] + 1) return;   // only the links along the path from the chosen command
+          var ia = I.byItem[a] || a, ib = I.byItem[b] || b;
+          if (ia === ib || !ipos[ia] || !ipos[ib]) return;
+          if (state.view === "goal" && !goalEdges[a + ">" + b]) return;
+          var e = state.view === "goal" ? goalEdges[a + ">" + b] : edgeOf[a + ">" + b], k = ia + "|" + ib;
+          if (!byKey[k]) { byKey[k] = { ia: ia, ib: ib, e: { artifacts: [] } }; links.push(byKey[k]); }
+          e.artifacts.forEach(function (x) { if (!byKey[k].e.artifacts.some(function (y) { return y.artifact === x.artifact && y.option === x.option; })) byKey[k].e.artifacts.push(x); });
         });
-      } else {
-        var rowsW = cols.map(function (c) { return I.items[c].reduce(function (s, it) { return s + it.w + 24; }, -24); });
-        W = Math.max.apply(null, rowsW) + 2 * PAD; H = cols.length * NH + (cols.length - 1) * VGAP + 2 * PAD;
-        cols.forEach(function (c, ci) {
-          var x = PAD + (W - 2 * PAD - rowsW[ci]) / 2;
-          I.items[c].forEach(function (it) { it.x = x; it.y = PAD + ci * (NH + VGAP); it.ci = ci; it.c = c; x += it.w + 24; });
+      });
+      if (state.view === "full") {
+        // transitive reduction: a link that another path already implies is drawn only when it touches the selected command
+        var adj = {};
+        links.forEach(function (l) { (adj[l.ia] = adj[l.ia] || []).push(l.ib); });
+        links = links.filter(function (l) {
+          if (l.ia === selItem || l.ib === selItem) return true;
+          var seenR = {}, q = (adj[l.ia] || []).filter(function (x) { return x !== l.ib; });
+          while (q.length) { var x = q.pop(); if (x === l.ib) return false; if (seenR[x]) continue; seenR[x] = 1; (adj[x] || []).forEach(function (y) { q.push(y); }); }
+          return true;
         });
       }
-      var all = [];
-      cols.forEach(function (c) { I.items[c].forEach(function (it) { all.push(it); ipos[it.kind === "group" ? it.id : it.id] = it; }); });
-      all.forEach(function (it) {
-        if (it.kind === "node") pos[it.id] = { x: it.x, y: it.y, c: it.c, ci: it.ci, w: it.w, h: it.h };
-        else if (it.open) it.members.forEach(function (m, i) { pos[m] = { x: it.x + 6, y: it.y + 30 + i * ROWH, c: it.c, ci: it.ci, w: it.w - 12, h: ROWH, row: true }; });
+      links.forEach(function (l) {
+        l.on = state.view === "goal" || l.ia === selItem || l.ib === selItem;
+        l.label = l.on ? pillText(l.e) : "";     // only the edges of the selected command (or of the plan) are labelled
       });
-      layout = { pos: pos, cols: cols, L: L, ipos: ipos, vert: vert };
-      var scale = Math.min(1, Math.max(MINSCALE, availW / W));
-      var svg = sv("svg", { width: Math.round(W * scale), height: Math.round(H * scale), viewBox: "0 0 " + W + " " + H, role: "group", "aria-label": S.diagram }, "cf-svg");
+      var dir = "LR", g = dagreLayout(all, links, dir);
+      if (state.view === "goal" && g.graph().width > availW) { var g2 = dagreLayout(all, links, "TB"); if (g2.graph().width < g.graph().width) { g = g2; dir = "TB"; } }
+      var W = Math.ceil(g.graph().width), H = Math.ceil(g.graph().height);
+      all.forEach(function (it) { var n = g.node(it.id); it.x = n.x - it.w / 2; it.y = n.y - it.h / 2; });
+      all.forEach(function (it) {
+        if (it.kind === "node") pos[it.id] = { x: it.x, y: it.y, w: it.w, h: it.h };
+        else if (it.open) it.members.forEach(function (m, i) { pos[m] = { x: it.x + 6, y: it.y + 30 + i * ROWH, w: it.w - 12, h: ROWH, row: true }; });
+      });
+      layout = { pos: pos, ipos: ipos, dir: dir, L: L };
+      var z = state.zoom;
+      var svg = sv("svg", { width: Math.round(W * z), height: Math.round(H * z), viewBox: "0 0 " + W + " " + H, role: "group", "aria-label": S.diagram }, "cf-svg");
       var defs = sv("defs", {});
       ["", " is-on"].forEach(function (c) {
         var m = sv("marker", { id: "cf-arrow" + (c ? "-on" : ""), viewBox: "0 0 8 8", refX: 7, refY: 4, markerWidth: 8, markerHeight: 8, orient: "auto" });
@@ -407,53 +530,29 @@
       });
       svg.appendChild(defs);
       var gE = sv("g", {}), gC = sv("g", {}), gN = sv("g", {});
-      svg.appendChild(gE); svg.appendChild(gC); svg.appendChild(gN);
-      // links between items; an item is a command or a folded group of commands
-      var links = {}, korder = [];
-      Object.keys(L.col).forEach(function (a) {
-        out[a].forEach(function (b) {
-          if (L.col[b] == null || (!pos[a] && !I.byItem[a]) || (!pos[b] && !I.byItem[b])) return;
-          var ia = I.byItem[a] || a, ib = I.byItem[b] || b;
-          if (!ipos[ia] || !ipos[ib] || ia === ib || ipos[ib].ci <= ipos[ia].ci) return;
-          if (state.view === "goal" && !goalEdges[a + ">" + b]) return;
-          var e = state.view === "goal" ? goalEdges[a + ">" + b] : edgeOf[a + ">" + b], k = ia + "|" + ib;
-          if (!links[k]) { links[k] = { ia: ia, ib: ib, a: a, b: b, e: { artifacts: [] } }; korder.push(k); }
-          e.artifacts.forEach(function (x) { if (!links[k].e.artifacts.some(function (y) { return y.artifact === x.artifact && y.option === x.option; })) links[k].e.artifacts.push(x); });
-        });
-      });
-      var hot = [];
-      korder.forEach(function (k) {
-        var l = links[k], A = ipos[l.ia], B = ipos[l.ib], e = l.e;
-        var on = state.view === "goal" || l.ia === state.sel || l.ib === state.sel;
-        var x1, y1, x2, y2, d, cx, cy;
-        if (!vert) {
-          x1 = A.x + A.w; y1 = A.y + A.h / 2; x2 = B.x; y2 = B.y + B.h / 2; var c = (x2 - x1) / 2;
-          d = "M" + x1 + " " + y1 + " C" + (x1 + c) + " " + y1 + " " + (x2 - c) + " " + y2 + " " + x2 + " " + y2;
-        } else {
-          x1 = A.x + A.w / 2; y1 = A.y + A.h; x2 = B.x + B.w / 2; y2 = B.y; var cv = (y2 - y1) / 2;
-          d = "M" + x1 + " " + y1 + " C" + x1 + " " + (y1 + cv) + " " + x2 + " " + (y2 - cv) + " " + x2 + " " + y2;
-        }
-        cx = (x1 + x2) / 2; cy = (y1 + y2) / 2;
-        var p = sv("path", { d: d, "marker-end": "url(#cf-arrow" + (on ? "-on" : "") + ")", "data-from": l.ia, "data-to": l.ib },
-          "cf-edge" + (on ? " is-on" : "") + (allOptional(e) ? " is-opt" : ""));
+      svg.appendChild(gE); svg.appendChild(gN); svg.appendChild(gC);
+      links.slice().sort(function (a, b) { return (a.on ? 1 : 0) - (b.on ? 1 : 0); }).forEach(function (l) {
+        var ed = g.edge(l.ia, l.ib), e = l.e;
+        var p = sv("path", { d: pathOf(anchored(l, ed.points), 9), "marker-end": "url(#cf-arrow" + (l.on ? "-on" : "") + ")", "data-from": l.ia, "data-to": l.ib },
+          "cf-edge" + (l.on ? " is-on" : "") + (allOptional(e) ? " is-opt" : ""));
         p.appendChild(sv("title", {})).textContent = fmt(S.linkAria, { a: artifactList(e), f: l.ia, t: l.ib });
         gE.appendChild(p);
-        if (on || state.view === "focus" || state.view === "goal") hot.push({ a: l.ia, b: l.ib, e: e, x: cx, y: cy, on: on });
-      });
-      hot.forEach(function (h) {
-        var t = chipText(h.e), w = Math.round(t.length * 6.5 + 14);
-        var g = sv("g", { transform: "translate(" + (h.x - w / 2) + " " + (h.y - 10) + ")", "data-from": h.a, "data-to": h.b, "data-artifacts": h.e.artifacts.map(function (a) { return a.artifact || a.option; }).join(",") }, "cf-chip" + (h.on ? " is-on" : "") + (allOptional(h.e) ? " is-opt" : ""));
-        g.appendChild(sv("rect", { width: w, height: 20, rx: 10 }));
-        var tx = sv("text", { x: w / 2, y: 14, "text-anchor": "middle" }); tx.textContent = t; g.appendChild(tx);
-        g.appendChild(sv("title", {})).textContent = fmt(S.linkAria, { a: artifactList(h.e), f: h.a, t: h.b });
-        gC.appendChild(g);
+        if (l.label) {
+          var w = pillWidth(l.label);
+          var c = sv("g", { transform: "translate(" + (ed.x - w / 2).toFixed(1) + " " + (ed.y - PILL_H / 2).toFixed(1) + ")", "data-from": l.ia, "data-to": l.ib,
+            "data-artifacts": e.artifacts.map(function (a) { return a.artifact || a.option; }).join(",") }, "cf-chip is-on" + (allOptional(e) ? " is-opt" : ""));
+          c.appendChild(sv("rect", { width: w, height: PILL_H, rx: PILL_H / 2 }));
+          var tx = sv("text", { x: w / 2, y: 15, "text-anchor": "middle" }); tx.textContent = shortLabel(l.label); c.appendChild(tx);
+          c.appendChild(sv("title", {})).textContent = fmt(S.linkAria, { a: artifactList(e), f: l.ia, t: l.ib }) + "\n" + artifactTip(e);
+          gC.appendChild(c);
+        }
       });
       all.forEach(function (it) {
         if (it.kind === "group") {
           var G = sv("g", { transform: "translate(" + it.x + " " + it.y + ")", "data-group": it.id, role: "button", tabindex: "-1", "aria-expanded": String(it.open),
             "aria-label": it.label }, "cf-group" + (it.open ? " is-open" : ""));
           G.appendChild(sv("rect", { width: it.w, height: it.h, rx: 8 }, "cf-gbox"));
-          var tt = sv("text", { x: 14, y: 20 }, "cf-lab"); tt.textContent = (it.open ? "▾ " : "▸ ") + it.label; G.appendChild(tt);
+          var tt = sv("text", { x: 14, y: 20 }, "cf-lab"); tt.textContent = (it.open ? "▾ " : "▸ ") + it.short; G.appendChild(tt); G.appendChild(sv("title", {})).textContent = it.label;
           if (!it.open) { var t2g = sv("text", { x: 14, y: 36 }, "cf-sub"); t2g.textContent = S.groupHint; G.appendChild(t2g); }
           gN.appendChild(G);
           if (it.open) it.members.forEach(function (m) { drawNode(gN, m, pos[m], true); });
@@ -463,42 +562,51 @@
       });
       function drawNode(parent, id, p, row) {
         var n = nodes[id], isSel = id === state.sel;
-        var g = sv("g", { transform: "translate(" + p.x + " " + p.y + ")", "data-id": id, role: "button", tabindex: isSel ? "0" : "-1",
+        var gg = sv("g", { transform: "translate(" + p.x + " " + p.y + ")", "data-id": id, role: "button", tabindex: isSel ? "0" : "-1",
           "aria-label": fmt(S.nodeAria, { id: id, k: S.kind[n.kind] || n.kind, i: n.inputs.length, o: n.outputs.length }), "aria-pressed": isSel ? "true" : "false" },
           "cf-node k-" + n.kind + (row ? " is-row" : "") + (isSel ? " is-sel" : "") + ((state.view === "full" && (inn[state.sel].indexOf(id) >= 0 || out[state.sel].indexOf(id) >= 0)) || state.view === "goal" ? " is-near" : ""));
-        g.appendChild(sv("rect", { width: p.w, height: p.h, rx: row ? 4 : 8 }, "cf-pill"));
-        g.appendChild(sv("rect", { x: 0, y: 0, width: 5, height: p.h, rx: 2 }, "cf-bar5"));
-        if (row) { var tr = sv("text", { x: 14, y: 15 }, "cf-lab"); tr.textContent = id; g.appendChild(tr); }
+        gg.appendChild(sv("rect", { width: p.w, height: p.h, rx: row ? 4 : 8 }, "cf-pill"));
+        gg.appendChild(sv("rect", { x: 0, y: 0, width: 5, height: p.h, rx: 2 }, "cf-bar5"));
+        if (row) { var tr = sv("text", { x: 14, y: 16 }, "cf-lab"); tr.textContent = id; gg.appendChild(tr); }
         else {
-          var t1 = sv("text", { x: 16, y: 19 }, "cf-lab"); t1.textContent = n.name; g.appendChild(t1);
-          var t2 = sv("text", { x: 16, y: 35 }, "cf-sub"); t2.textContent = n.group + " · " + (S.kind[n.kind] || n.kind); g.appendChild(t2);
+          var t1 = sv("text", { x: 16, y: 20 }, "cf-lab"); t1.textContent = n.name; gg.appendChild(t1);
+          var t2 = sv("text", { x: 16, y: 37 }, "cf-sub"); t2.textContent = n.group + " · " + (S.kind[n.kind] || n.kind); gg.appendChild(t2);
+          descLines(id).forEach(function (ln, k) { var td = sv("text", { x: 16, y: 55 + k * 14 }, "cf-sub cf-desc"); td.textContent = ln; gg.appendChild(td); });
         }
-        parent.appendChild(g);
+        gg.appendChild(sv("title", {})).textContent = id + (sumOf(id) ? " \u2014 " + plain(sumOf(id)) : "");
+        parent.appendChild(gg);
       }
       scroll.textContent = "";
       scroll.appendChild(svg);
-      scroll.style.height = Math.max(160, Math.min(Math.round(H * scale) + 4, 560)) + "px";
+      scroll.style.height = Math.max(120, Math.min(Math.round(H * z) + 4, (state.view === "goal" || (state.view === "focus" && state.before + state.after <= 2)) ? 2400 : 640)) + "px";
       var before = 0, after = 0;
       Object.keys(L.col).forEach(function (i) { if (L.col[i] < 0) before++; else if (L.col[i] > 0) after++; });
       note.textContent = state.view === "goal" ? fmt(S.planCount, { n: goalPlan.steps.length, g: state.goal.id }) : state.view === "focus"
         ? fmt(S.counts, { c: state.sel, n: before, m: after })
         : fmt(S.fullNote, { n: Object.keys(L.col).length });
-      // keep the selected node in view inside its own box; the page never scrolls
+      zoomOut.disabled = z <= 1; zoomIn.disabled = z >= 2;
       var sp = ipos[state.sel] || pos[state.sel];
       scroll.scrollLeft = 0; scroll.scrollTop = 0;
       if (sp && state.view !== "goal") {
-        scroll.scrollLeft = Math.max(0, (sp.x + sp.w / 2) * scale - scroll.clientWidth / 2);
-        scroll.scrollTop = Math.max(0, (sp.y + sp.h / 2) * scale - scroll.clientHeight / 2);
+        // open at the selection with its whole column of predecessors on the left; the selection itself always stays visible
+        var left = sp.x;
+        links.forEach(function (l) { if (l.ib === selItem && ipos[l.ia]) left = Math.min(left, ipos[l.ia].x); });
+        var sl = Math.max(0, (left - 12) * z);
+        if ((sp.x + sp.w) * z - sl > scroll.clientWidth) sl = Math.max(0, (sp.x + sp.w) * z - scroll.clientWidth + 12);
+        scroll.scrollLeft = sl;
+        scroll.scrollTop = Math.max(0, (sp.y + sp.h / 2) * z - scroll.clientHeight / 2);
       }
       if (refocus) { var f = svg.querySelector("g.cf-node.is-sel"); if (f) f.focus({ preventScroll: true }); }
     }
 
     /* ---------- side panel ---------- */
     function link(text, href) { var a = el("a", null, text); a.href = href; return a; }
-    function nodeButton(id, extra) {
+    function nodeButton(id, extra, withSum) {
       var b = el("button", "cf-jump k-" + nodes[id].kind); b.type = "button"; b.dataset.jump = id;
       b.appendChild(el("span", "cf-jn", id));
       if (extra) b.appendChild(el("span", "cf-jx", extra));
+      if (withSum !== false && sumOf(id)) b.appendChild(rich(el("span", "cf-jd"), sumOf(id)));
+      b.title = id + (sumOf(id) ? " \u2014 " + plain(sumOf(id)) : "");
       b.addEventListener("click", function () { select(id, true); });
       return b;
     }
@@ -515,9 +623,257 @@
       var ul = el("ul", "cf-list");
       ids.forEach(function (o) {
         var e = edgeKey === "in" ? edgeOf[o + ">" + id] : edgeOf[id + ">" + o];
-        var li = el("li"); li.appendChild(nodeButton(o, artifactList(e))); ul.appendChild(li);
+        var li = el("li"), nb = nodeButton(o, artifactList(e));
+        var jx = nb.querySelector(".cf-jx"); if (jx) jx.title = artifactTip(e); // artifact descriptions: tooltip here, tables above
+        li.appendChild(nb); ul.appendChild(li);
       });
       s.appendChild(ul); return s;
+    }
+    /* ---------- scripts (same layout as lawlean/cli/flowplan.py script(); tests compare both with a generated fixture) ---------- */
+    var TT = data.script_text || {};
+    var SAFE = /^[A-Za-z0-9_.\/:=+@%,-]+$/;
+    function shQuote(t) { return SAFE.test(t) ? t : "'" + t.replace(/'/g, "'\"'\"'") + "'"; }
+    function psQuote(t) { return SAFE.test(t) ? t : "'" + t.replace(/'/g, "''") + "'"; }
+    function oneLine(t) { return String(t).trim().split(/\s+/).filter(Boolean).join(" "); }
+    function goalText(g) { return g.kind === "command" ? g.id : "artifact:" + g.id; }
+    function holderOf(v) { var m = typeof v === "string" ? /^<([^<>]+)>$/.exec(v) : null; return m ? m[1] : null; }
+    function optionOf(cmd, name) { var n = nodes[cmd]; return n && n.options ? n.options[name] || null : null; }
+    function userVariables(pl) {
+      var found = [], out = [];
+      pl.steps.forEach(function (st) { st.argv.forEach(function (it) { if (typeof it.value === "string" && holderOf(it.value) !== null) found.push([st.id, it.name, it.value]); }); });
+      found.forEach(function (f) {
+        var same = found.filter(function (x) { return x[1] === f[1]; }).length;
+        var v = f[1].replace(/\W/g, "_").toUpperCase();
+        if (same > 1) v = f[0].toUpperCase() + "_" + v;
+        var st = pl.steps.filter(function (x) { return x.id === f[0]; })[0], o = optionOf(st.command, f[1]);
+        out.push({ "var": v, step: f[0], name: f[1], help: o ? o.help : "", help_ko: o ? o.help_ko : "", placeholder: f[2] });
+      });
+      return out;
+    }
+    function scriptEnv(pl) {
+      var merged = {}, order = [];
+      pl.steps.forEach(function (st) {
+        (st.env || []).forEach(function (e) {
+          var m = merged[e.name];
+          if (!m) { m = merged[e.name] = Object.assign({}, e, { required: false, steps: [], when: e.when }); order.push(e.name); }
+          m.steps.push(st.id);
+          if (e.required) { m.required = true; m.when = ""; } else if (!m.required && e.when) m.when = e.when;
+        });
+      });
+      return order.map(function (n) { return merged[n]; }).sort(function (a, b) {
+        return (+!a.required - +!b.required) || (+!!a.when - +!!b.when) || (+(a.secret === false) - +(b.secret === false)) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+      });
+    }
+    // a plan with the values the user typed put in place of the <placeholders>
+    function withValues(pl, values) {
+      var q = JSON.parse(JSON.stringify(pl));
+      q.steps.forEach(function (st) { st.argv.forEach(function (it) {
+        var v = values[st.id + "." + it.name];
+        if (v && typeof it.value === "string" && holderOf(it.value) !== null) it.value = v;
+      }); });
+      return q;
+    }
+    function jsonLines(obj, shell) {
+      function lit(t) {
+        var j = JSON.stringify(t);
+        return shell === "bash" ? j.replace(/\\/g, "\\\\").replace(/\$/g, "\\$").replace(/`/g, "\\`") : j.replace(/`/g, "``").replace(/\$/g, "`$");
+      }
+      function one(v, quoted) {
+        if (v && v.ref) return quoted === false ? "$" + v.ref : '"$' + v.ref + '"';
+        if (typeof v === "boolean") return v ? "true" : "false";
+        if (typeof v === "number") return JSON.stringify(v);
+        return lit(String(v));
+      }
+      var rows = [];
+      Object.keys(obj).forEach(function (k) {
+        var v = obj[k];
+        if (Array.isArray(v)) rows.push(' "' + k + '": [\n' + v.map(function (i) { return "  " + one(i); }).join(",\n") + "\n ]");
+        else if (v && v.tuple) rows.push(' "' + k + '": ' + one(v.tuple[0], v.tuple[1]));
+        else rows.push(' "' + k + '": ' + one(v));
+      });
+      return rows.length ? ["{", rows.join(",\n"), "}"] : ["{}"];
+    }
+    function scriptText(pl, shell, settings) {
+      var ps = shell === "powershell", q = ps ? psQuote : shQuote, out = [], add = function (t) { out.push(t); };
+      var goal = goalText(pl.goal), uvars = userVariables(pl), users = {};
+      uvars.forEach(function (u) { users[u.step + "\u0000" + u.name] = u["var"]; });
+      if (!ps) add("#!/usr/bin/env bash");
+      add("# " + fmt(TT.title, { goal: goal, shell: shell, settings: settings }));
+      var names = pl.steps.slice(0, 3).map(function (st) { return (ps ? "$" : "") + st.id.toUpperCase(); }).join(", ") + (pl.steps.length > 3 ? ", ..." : "");
+      add("# " + fmt(TT.steps, { count: pl.steps.length, vars: names }));
+      if (settings === "json") TT.settings_json.forEach(function (l) { add("# " + l); }); else add("# " + TT.settings_flags);
+      add(ps ? "$ErrorActionPreference = 'Stop'" : "set -euo pipefail");
+      add("");
+      var env = scriptEnv(pl);
+      add("# " + TT.env_title);
+      if (!env.length) add("# " + TT.env_none);
+      env.forEach(function (e) {
+        var hasDef = e["default"] !== null && e["default"] !== undefined && e["default"] !== "";
+        var value = e.secret ? "..." : (hasDef ? String(e["default"]) : "...");
+        var note = oneLine(e.summary) + (e.secret ? TT.env_secret : (hasDef ? fmt(TT.env_default, { "default": e["default"] }) : ""));
+        var flag = e.required ? fmt(TT.env_required, { steps: e.steps.join(", ") }) : (e.when ? fmt(TT.env_when, { when: e.when, steps: e.steps.join(", ") }) : "");
+        var shown = value === "..." ? "'...'" : q(value);
+        add("# " + (ps ? "$env:" + e.name + " = " + shown : "export " + e.name + "=" + shown) + "   # " + flag + note);
+      });
+      if (uvars.length) {
+        add(""); add("# " + TT.values_title);
+        uvars.forEach(function (u) {
+          var what = oneLine(u.help) || fmt(TT.value_what, { name: u.name, step: u.step });
+          var note = fmt(TT.value_note, { step: u.step, name: u.name });
+          if (ps) { add("$" + u["var"] + " = ''   # " + what + " " + note); add("if (-not $" + u["var"] + ") { throw '" + fmt(TT.fill_in, { "var": "$" + u["var"] }) + "' }"); }
+          else { add(u["var"] + "=''   # " + what + " " + note); add(': "${' + u["var"] + ":?" + fmt(TT.fill_in, { "var": u["var"] }) + '}"'); }
+        });
+      }
+      add("");
+      pl.steps.forEach(function (st) {
+        var sid = st.id, v = sid.toUpperCase(), g = st.command.split(".", 2), group = g[0], name = st.command.slice(group.length + 1);
+        add("# " + fmt(TT.step_title, { id: sid, command: st.command, after: st.depends_on.length ? fmt(TT.step_after, { deps: st.depends_on.join(", ") }) : "" }));
+        if (st.resource_class === "llm") add("# " + TT.model);
+        function val(it) {
+          var x = it.value;
+          if (typeof x === "string" && x.indexOf("step:") === 0) return { ref: x.slice(5).toUpperCase() };
+          if (typeof x === "string" && holderOf(x) !== null) return { ref: users[sid + "\u0000" + it.name] };
+          return x;
+        }
+        function arg(x) { return x && x.ref ? (ps ? "$" + x.ref : '"$' + x.ref + '"') : q(String(x)); }
+        var args = [];
+        if (settings === "json") {
+          var d = {};
+          st.argv.forEach(function (it) {
+            var o = optionOf(st.command, it.name), x = val(it);
+            if (x && x.ref && o && ["integer", "number", "boolean"].indexOf(o.type) >= 0 && uvars.some(function (u) { return u["var"] === x.ref; })) x = { tuple: [x, false] };
+            if (it.name === "input_run" || (o && o.multiple)) (d[it.name] = d[it.name] || []).push(x); else d[it.name] = x;
+          });
+          var body = jsonLines(d, shell), file = "params-" + sid + ".json";
+          if (ps) {
+            add('$Json = @"'); body.forEach(function (l) { add(l); }); add('"@');
+            add("$Params" + v + " = Join-Path (Get-Location).Path '" + file + "'");
+            add("[System.IO.File]::WriteAllText($Params" + v + ", $Json)");
+            args = ["--params-file", "$Params" + v];
+          } else {
+            add("cat > " + file + " <<PARAMS_EOF"); body.forEach(function (l) { add(l); }); add("PARAMS_EOF");
+            args = ["--params-file", file];
+          }
+        } else {
+          st.argv.forEach(function (it) {
+            var x = val(it);
+            if (it.flag === null) args.push(arg(x)); else if (x === true) args.push(it.flag); else args.push(it.flag, arg(x));
+          });
+        }
+        var line = ["lawlean-cli", group, name].concat(args, ["--print-run-id"]).join(" ");
+        if (ps) { add("$" + v + " = " + line); add("if ($LASTEXITCODE -ne 0) { throw '" + st.command + " failed' }"); }
+        else add(v + "=$(" + line + ")");
+        add("");
+      });
+      var last = pl.steps.length ? pl.steps[pl.steps.length - 1].id.toUpperCase() : "";
+      if (last) add(ps ? 'Write-Output "' + goal + ": run $" + last + '"' : 'echo "' + goal + ": run $" + last + '"');
+      return out.join("\n") + "\n";
+    }
+
+    function renderChoices(card, pl, onChange, prefix) {
+      pl.choices.forEach(function (c, idx) {
+        var w = el("div", "cf-choice");
+        var lab = el("label", "cf-cap", fmt(S.choice, { a: c.artifact || "" }) + (c.consumer ? " (" + fmt(S.choiceFor, { c: c.consumer }) + ")" : ""));
+        var sel = el("select", "cf-select"); sel.id = prefix + idx; lab.htmlFor = sel.id; sel.dataset.key = c.key;
+        c.options.forEach(function (o) { var op = el("option", null, o + (sumOf(o) ? " \u2014 " + plain(sumOf(o)) : "")); op.value = o; sel.appendChild(op); });
+        sel.value = c.chosen;
+        sel.addEventListener("change", function () { state.choices[c.key] = sel.value; onChange(sel.id); });
+        w.appendChild(lab); w.appendChild(sel); card.appendChild(w);
+      });
+    }
+    /* ---------- "Run from the start": the script of a goal, in the side panel ---------- */
+    function whenText(w) {
+      var m = /^the backend is (\w+)$/.exec(w);
+      return lang === "ko" && m ? "\ubc31\uc5d4\ub4dc\uac00 " + m[1] + "\uc77c \ub54c \ud544\uc694" : fmt(S.envWhen, { w: w });
+    }
+    function runBlock(goal, withChoices) {
+      var sec = el("section", "cf-sec cf-run");
+      function pillBtn(label, on, cls, data, click) {
+        var b = el("button", "cf-tab " + cls, label); b.type = "button"; b.setAttribute("aria-pressed", on ? "true" : "false"); b.dataset.v = data;
+        b.addEventListener("click", click); return b;
+      }
+      function fill(focusId) {
+        sec.textContent = "";
+        sec.appendChild(el("h3", "cf-sec-t", S.runTitle));
+        var pl = plan(goal, state.choices);
+        sec.appendChild(el("p", "cf-note2", fmt(S.runLead, { c: goal.id })));
+        if (withChoices) renderChoices(sec, pl, function (id) { fill(id); }, "cf-run-choice-");
+        /* environment */
+        var env = scriptEnv(pl);
+        sec.appendChild(el("h4", "cf-sub2", S.envTitle));
+        sec.appendChild(el("p", "cf-note2", S.envLead));
+        function envItem(e) {
+          var li = el("li", "cf-env" + (e.required ? " is-required" : "")); li.dataset.name = e.name;
+          var head = el("div", "cf-envh"); head.appendChild(code(e.name));
+          if (e.required) head.appendChild(el("span", "cf-opt cf-req", S.envRequired));
+          else if (e.when) head.appendChild(el("span", "cf-opt", whenText(e.when)));
+          else if (e["default"] !== null && e["default"] !== "") head.appendChild(el("span", "cf-opt", fmt(S.envDefault, { d: e["default"] })));
+          li.appendChild(head);
+          li.appendChild(el("span", "cf-ad", (lang === "ko" && e.summary_ko) || e.summary));
+          if (e.secret) li.appendChild(el("span", "cf-ad cf-secret", fmt(S.envSecret, { f: e.where || "LAWLEAN_SECRETS_FILE" })));
+          li.appendChild(el("span", "cf-ad cf-by", fmt(S.usedBy, { s: e.steps.join(", ") })));
+          return li;
+        }
+        var main = env.filter(function (e) { return e.required || e.when; }), rest = env.filter(function (e) { return !(e.required || e.when); });
+        if (!env.length) sec.appendChild(el("p", "cf-none", S.envNone));
+        if (main.length) { var ul = el("ul", "cf-envl"); main.forEach(function (e) { ul.appendChild(envItem(e)); }); sec.appendChild(ul); }
+        if (rest.length) {
+          var det = el("details", "cf-envmore"); det.appendChild(el("summary", null, fmt(S.envMore, { n: rest.length })));
+          var ul2 = el("ul", "cf-envl"); rest.forEach(function (e) { ul2.appendChild(envItem(e)); }); det.appendChild(ul2); sec.appendChild(det);
+        }
+        /* values to fill in */
+        var uv = userVariables(pl);
+        sec.appendChild(el("h4", "cf-sub2", S.valuesTitle));
+        if (!uv.length) sec.appendChild(el("p", "cf-none", S.valuesNone));
+        else {
+          sec.appendChild(el("p", "cf-note2", S.valuesLead));
+          var vl = el("ul", "cf-vals");
+          uv.forEach(function (u, i) {
+            var li = el("li", "cf-val"); li.dataset.var = u["var"];
+            var lab = el("label", null, fmt(S.valueFor, { v: u["var"] })), inp = el("input", "cf-input"); inp.type = "text"; inp.id = "cf-run-val-" + i;
+            lab.htmlFor = inp.id; inp.value = state.values[u.step + "." + u.name] || ""; inp.autocomplete = "off"; inp.spellcheck = false;
+            inp.addEventListener("input", function () { state.values[u.step + "." + u.name] = inp.value.trim(); draw(); });
+            li.appendChild(lab); li.appendChild(inp);
+            li.appendChild(el("span", "cf-ad", (lang === "ko" && u.help_ko) || u.help || ""));
+            vl.appendChild(li);
+          });
+          sec.appendChild(vl);
+        }
+        /* the script */
+        var tabs = el("div", "cf-tabs");
+        var g1 = el("div", "cf-tabg"); g1.setAttribute("role", "group"); g1.setAttribute("aria-label", S.runShell);
+        g1.appendChild(pillBtn(S.tabBash, state.shell === "bash", "cf-shell-tab", "bash", function () { state.shell = "bash"; sync2(); }));
+        g1.appendChild(pillBtn(S.tabPs, state.shell === "powershell", "cf-shell-tab", "powershell", function () { state.shell = "powershell"; sync2(); }));
+        var g2 = el("div", "cf-tabg"); g2.setAttribute("role", "group"); g2.setAttribute("aria-label", S.runSettings);
+        g2.appendChild(pillBtn(S.tabFlags, state.settings === "flags", "cf-set-tab", "flags", function () { state.settings = "flags"; sync2(); }));
+        g2.appendChild(pillBtn(S.tabJson, state.settings === "json", "cf-set-tab", "json", function () { state.settings = "json"; sync2(); }));
+        tabs.appendChild(g1); tabs.appendChild(g2); sec.appendChild(tabs);
+        var pre = el("pre", "cf-pre cf-scriptbox"), cd = el("code", "cf-script"); pre.appendChild(cd); pre.tabIndex = 0; pre.setAttribute("aria-label", S.runTitle);
+        sec.appendChild(pre);
+        var cp = el("button", "cf-act cf-copy-script", S.copyScript); cp.type = "button"; sec.appendChild(cp);
+        sec.appendChild(el("p", "cf-note2", S.settingsNote));
+        sec.appendChild(el("p", "cf-note2 cf-modelnote", S.modelNote));
+        var cli = el("p", "cf-note2"); cli.appendChild(document.createTextNode(S.cliNote + " ")); var cc = code(""); cli.appendChild(cc); sec.appendChild(cli);
+        var text = "";
+        function draw() {
+          text = scriptText(withValues(pl, state.values), state.shell, state.settings);
+          cd.textContent = text;
+          cc.textContent = "lawlean-cli flow script " + goalText(goal) + " --shell " + state.shell + " --settings " + state.settings;
+        }
+        function sync2() {
+          [].forEach.call(tabs.querySelectorAll(".cf-shell-tab"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === state.shell)); });
+          [].forEach.call(tabs.querySelectorAll(".cf-set-tab"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.v === state.settings)); });
+          draw();
+        }
+        cp.addEventListener("click", function () {
+          function done() { cp.textContent = S.copied; live.textContent = S.copied; setTimeout(function () { cp.textContent = S.copyScript; }, 1400); }
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, done); else done();
+        });
+        draw();
+        if (focusId) { var f = sec.querySelector("#" + focusId); if (f) f.focus(); }
+      }
+      fill();
+      return sec;
     }
     /* ---------- plan panel ---------- */
     function copyButton(label, text) {
@@ -540,15 +896,7 @@
       card.appendChild(head);
       card.appendChild(el("p", "cf-sum", fmt(S.planCount, { n: pl.steps.length, g: pl.goal.id })));
       card.appendChild(el("p", "cf-note2", S.planLead + " " + S.placeholderNote));
-      pl.choices.forEach(function (c, idx) {
-        var w = el("div", "cf-choice");
-        var lab = el("label", "cf-cap", fmt(S.choice, { a: c.artifact || "" }) + (c.consumer ? " (" + fmt(S.choiceFor, { c: c.consumer }) + ")" : ""));
-        var sel = el("select", "cf-select"); sel.id = "cf-choice-" + idx; lab.htmlFor = sel.id; sel.dataset.key = c.key;
-        c.options.forEach(function (o) { var op = el("option", null, o); op.value = o; sel.appendChild(op); });
-        sel.value = c.chosen;
-        sel.addEventListener("change", function () { state.choices[c.key] = sel.value; refresh(); });
-        w.appendChild(lab); w.appendChild(sel); card.appendChild(w);
-      });
+      renderChoices(card, pl, refresh, "cf-choice-");
       var ol = el("ol", "cf-steps cf-plansteps");
       pl.steps.forEach(function (s) {
         var li = el("li", "cf-pstep"); li.dataset.step = s.id;
@@ -556,11 +904,12 @@
         li.appendChild(top);
         if (s.resource_class === "llm") li.appendChild(el("p", "cf-warn", S.llmNote));
         if (s.depends_on.length) li.appendChild(el("p", "cf-pdeps", S.dependsOn + ": " + s.depends_on.join(", ")));
-        s.provides.forEach(function (p) { li.appendChild(el("p", "cf-pprov", S.provides + ": " + p.artifact + " \u2192 " + p.to.join(", "))); });
+        s.provides.forEach(function (p) { li.appendChild(el("p", "cf-pprov", S.provides + ": " + p.artifact + (descOf(p.artifact) ? " (" + descOf(p.artifact) + ")" : "") + " \u2192 " + p.to.join(", "))); });
         var pre = el("code", "cf-shell", s.shell); li.appendChild(pre);
         ol.appendChild(li);
       });
       card.appendChild(ol);
+      card.appendChild(runBlock(pl.goal, false));
       var s1 = section(S.shellLines), p1 = el("pre", "cf-pre"); p1.appendChild(el("code", "cf-shells", shellText(pl))); p1.tabIndex = 0;
       p1.setAttribute("aria-label", S.shellLines); s1.appendChild(p1); s1.appendChild(copyButton(S.copyShell, shellText(pl))); card.appendChild(s1);
       var s2 = section(S.jobList), p2 = el("pre", "cf-pre"); p2.appendChild(el("code", "cf-jobs", jobsText(pl))); p2.tabIndex = 0;
@@ -586,6 +935,8 @@
         var b = el("button", "cf-act", S.around); b.type = "button";
         b.addEventListener("click", function () { setView("focus"); }); card.appendChild(b);
       }
+      if (n.kind === "stage" || n.kind === "tool") card.appendChild(runBlock({ kind: "command", id: n.id }, true));
+      else { var sn = section(S.runTitle); sn.appendChild(el("p", "cf-note2", S.runNative)); card.appendChild(sn); }
       /* inputs */
       var si = section(S.inputs);
       if (!n.inputs.length) si.appendChild(el("p", "cf-none", S.noInputs));
@@ -596,12 +947,14 @@
         var tbody = el("tbody");
         n.inputs.forEach(function (i) {
           var tr = el("tr");
-          var c1 = el("td"); c1.appendChild(code(i.artifact || (i.run_of_stage ? i.run_of_stage : "—"))); tr.appendChild(c1);
+          var c1 = el("td"); c1.appendChild(code(i.artifact || (i.run_of_stage ? i.run_of_stage : "—")));
+          if (i.artifact && descOf(i.artifact)) c1.appendChild(el("span", "cf-ad", descOf(i.artifact)));
+          tr.appendChild(c1);
           tr.appendChild(el("td", null, typeOf(i)));
           var c3 = el("td"); c3.appendChild(code(i.option)); tr.appendChild(c3);
           tr.appendChild(el("td", null, i.required ? S.yes : S.no));
           var c5 = el("td");
-          i.from.forEach(function (f) { if (f !== n.id) c5.appendChild(nodeButton(f)); });
+          i.from.forEach(function (f) { if (f !== n.id) c5.appendChild(nodeButton(f, null, false)); });
           if (i.self) c5.appendChild(el("span", "cf-self", S.selfNote));
           tr.appendChild(c5); tbody.appendChild(tr);
         });
@@ -618,6 +971,7 @@
         n.outputs.forEach(function (o) {
           var li = el("li"); li.appendChild(code(o.artifact));
           if (o.optional) li.appendChild(el("span", "cf-opt", S.optional));
+          if (descOf(o.artifact)) li.appendChild(el("span", "cf-ad", descOf(o.artifact)));
           li.appendChild(el("span", "cf-paths", o.paths.join("  ")));
           ul.appendChild(li);
         });
@@ -680,6 +1034,10 @@
     selBefore.addEventListener("change", function () { state.before = +selBefore.value; render(false); });
     selAfter.addEventListener("change", function () { state.after = +selAfter.value; render(false); });
     bFocus.addEventListener("click", function () { setView("focus"); });
+    function setZoom(z) { state.zoom = Math.max(1, Math.min(2, z)); render(false); }
+    zoomIn.addEventListener("click", function () { setZoom(state.zoom + 0.25); });
+    zoomOut.addEventListener("click", function () { setZoom(state.zoom - 0.25); });
+    zoomFit.addEventListener("click", function () { setZoom(1); });
     bFull.addEventListener("click", function () { setView("full"); });
     bGoal.addEventListener("click", function () { setView("goal"); });
     goalSel.addEventListener("change", function () { var p = goalSel.value.split(":"); setGoal(p[0], p.slice(1).join(":")); });
@@ -743,7 +1101,10 @@
       jobsText: function () { return jobsText(goalPlan); },
       setView: function (v) { setView(v); },
       setDepth: function (b, a) { state.before = b; state.after = a; sync(); render(false); },
+      setZoom: function (z) { setZoom(z); },
       setTools: function (v) { state.tools = !!v; sync(); render(false); },
+      script: function (goal, shell, settings, choices, values) { var pl = plan(goal, choices || {}); return scriptText(values ? withValues(pl, values) : pl, shell, settings); },
+      scriptEnv: function (goal, choices) { return scriptEnv(plan(goal, choices || {})); },
       state: function () { return JSON.parse(JSON.stringify(state)); },
       visible: function () { return Object.keys(layout.pos); },
       groups: function () { return Object.keys(layout.ipos).filter(function (k) { return k.indexOf("grp:") === 0; }).map(function (k) { var g = layout.ipos[k]; return { id: k, key: g.key, members: g.members.slice(), open: g.open }; }); }

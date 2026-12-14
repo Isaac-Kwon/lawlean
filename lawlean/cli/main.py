@@ -201,13 +201,6 @@ def cmd_presets_ls(cfg, a) -> int:
     return 0
 
 
-def cmd_config(cfg, a) -> int:
-    print(json.dumps({"workspace": str(cfg.workspace), "data": str(cfg.data), "out": str(cfg.out),
-                      "user_config": str(config.user_config_file()), "secrets_file": str(config.secrets_file()),
-                      "secrets_set": sorted(config.secret_env())}, ensure_ascii=False, indent=1))
-    return 0
-
-
 def cmd_legacy_import(cfg, a) -> int:
     say = lambda line: print(line, file=sys.stderr)  # noqa: E731
     run = legacy.import_pipeline_out(cfg, a.source, say=say)
@@ -277,11 +270,15 @@ def cmd_closure(cfg, a) -> int:
 
 # ---------- daemon and jobs ----------
 
-def _daemon(cfg, a=None, start: bool = True, submit: bool = False):
-    """The daemon of this computer (started if ``start``), or of the host ``a.host`` / LAWLEAN_HOST over SSH."""
+def _target(cfg, a, start: bool = True, submit: bool = False):
+    """The daemon a command talks to: the host ``a.host`` / LAWLEAN_HOST over SSH, else this computer's (see ``_daemon``)."""
     from lawlean.cli import hostcmd
-    if a is not None and hostcmd.host_of(a):
+    if hostcmd.host_of(a):
         return hostcmd.client_for(cfg, a, start, submit)
+    return _daemon(cfg) if start else _daemon(cfg, start=False)
+
+
+def _daemon(cfg, start: bool = True):
     from lawlean.daemon import client
     found = client.ensure(cfg, "cli") if start else client.discover(cfg, "cli")
     if not found:
@@ -347,17 +344,36 @@ def job_rows(jobs: list[dict]) -> list[tuple]:
 
 def cmd_jobs_ls(cfg, a) -> int:
     query = f"/v1/jobs?limit={a.limit}" + (f"&status={a.status}" if a.status else "")
-    table(job_rows(_daemon(cfg, a).get(query)["items"]), ("job_id", "stage", "status", "done", "run_id", "error"))
+    table(job_rows(_target(cfg, a).get(query)["items"]), ("job_id", "stage", "status", "done", "run_id", "error"))
     return 0
 
 
 def cmd_jobs_show(cfg, a) -> int:
-    print(json.dumps(_daemon(cfg, a).get(f"/v1/jobs/{a.job}"), ensure_ascii=False, indent=1))
+    print(json.dumps(_target(cfg, a).get(f"/v1/jobs/{a.job}"), ensure_ascii=False, indent=1))
     return 0
 
 
+def cmd_jobs_watch(cfg, a) -> int:
+    """Status lines of a job until it ends (exit 0 only when it succeeded); on a terminal, where the dashboard is."""
+    daemon = _target(cfg, a)
+    if not hostcmd_alias(a) and (sys.stdout.isatty() or sys.stderr.isatty()):
+        print(f"full-screen dashboard of this job: lawlean --job {a.job}", file=sys.stderr)
+    last = None
+    while True:
+        job = daemon.get(f"/v1/jobs/{a.job}")
+        p = job.get("progress") or {}
+        count = f" {p['done']}/{p['total']}" if p.get("total") else (f" {p['done']}" if p.get("done") else "")
+        line = f"{job['job_id']} {job['stage']} {job['status']}{count}" + (f"  {job['error']}" if job.get("error") else "")
+        if line != last:
+            print(line, flush=True)
+            last = line
+        if job["status"] in ("succeeded", "failed", "cancelled", "interrupted"):
+            return 0 if job["status"] == "succeeded" else 1
+        time.sleep(a.every)
+
+
 def cmd_jobs_act(cfg, a) -> int:
-    job = _daemon(cfg, a).post(f"/v1/jobs/{a.job}/{a.sub}")
+    job = _target(cfg, a).post(f"/v1/jobs/{a.job}/{a.sub}")
     print(f"{job['job_id']} {job['status']}")
     return 0
 
@@ -400,7 +416,7 @@ def cmd_jobs_submit(cfg, a) -> int:
     stage = stages.get(a.stage)
     from lawlean.cli import hostcmd
     remote_host = hostcmd.host_of(a)
-    daemon = _daemon(cfg, a, submit=True) if remote_host else None
+    daemon = _target(cfg, a, submit=True) if remote_host else None
     bodies = job_requests(cfg, stage.id, parse_sets(stage, a.set), a.input_run, a.law, a.article, a.base_run, a.preset,
                           a.priority, a.split_laws, a.yes, lookup=hostcmd.lookup_of(daemon) if daemon else None)
     daemon = daemon or _daemon(cfg)
@@ -436,7 +452,7 @@ def cmd_flow_plan(cfg, a) -> int:
         if input("[y/N] ").strip().lower() not in ("y", "yes"):
             print("not submitted", file=sys.stderr)
             return 1
-    done = flowplan.submit(_daemon(cfg, a, submit=True), plan)
+    done = flowplan.submit(_target(cfg, a, submit=True), plan)
     if a.json:
         print(json.dumps(done, ensure_ascii=False, indent=1))
         return 0
@@ -613,6 +629,11 @@ def build_parser() -> argparse.ArgumentParser:
     hostcmd.add_host(p)
     p.add_argument("job")
     p.set_defaults(func=cmd_jobs_show)
+    p = s.add_parser("watch", help="status lines of a job until it ends (the dashboard: `lawlean --job JOB`)")
+    hostcmd.add_host(p)
+    p.add_argument("job")
+    p.add_argument("--every", type=float, default=2.0, metavar="SECONDS", help="seconds between polls")
+    p.set_defaults(func=cmd_jobs_watch)
     for name in ("cancel", "pause", "resume"):
         p = s.add_parser(name)
         hostcmd.add_host(p)
@@ -623,10 +644,6 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("job")
     p.add_argument("-f", "--follow", action="store_true")
     p.set_defaults(func=hostcmd.cmd_jobs_logs)
-    p = s.add_parser("watch", help="print the state of a job whenever it changes, until it ends (exit 0 only when it succeeded)")
-    hostcmd.add_host(p)
-    p.add_argument("job")
-    p.set_defaults(func=hostcmd.cmd_jobs_watch)
     p = s.add_parser("submit", help="queue a stage")
     hostcmd.add_host(p, submit=True)
     p.add_argument("stage")
@@ -687,8 +704,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("alias")
     p.set_defaults(func=hostcmd.cmd_host_disconnect)
 
-    sub.add_parser("config", help="show the effective configuration").set_defaults(func=cmd_config)
-    from lawlean.cli import groups
+    from lawlean.cli import configcmd, groups
+    configcmd.add_parser(sub)
     groups.add_groups(sub)
     return ap
 

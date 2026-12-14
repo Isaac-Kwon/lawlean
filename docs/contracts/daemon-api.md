@@ -41,6 +41,28 @@ browser must not be able to, so the daemon:
 The GUI must load its UI from a custom app origin (not `file://`). The public web viewer never talks to a local
 daemon; it reads the published lawlean-data only.
 
+### 2a. A daemon on another machine (SSH)
+
+The daemon never listens on anything but its own `127.0.0.1`. A client on another computer reaches it through SSH, which is the
+only transport and the only authentication (`lawlean-cli --host ALIAS`, `host connect`; aliases are local data in
+`hosts.local.toml`, settings.json or `compute-profiles.local.toml`, never in a repository or an output):
+
+1. The client reads the remote `out/daemon.json` over SSH. Besides `port` it holds a `token`, a random string made at each daemon
+   start (file mode 600). The token is kept in memory by the client, never stored in a file on the client's side, and is not
+   served by any endpoint.
+2. The client opens `ssh -N -L 127.0.0.1:LOCAL:127.0.0.1:PORT` (one per host; a managed process, also on Windows) and talks to
+   `http://127.0.0.1:LOCAL`. Such a request has `Host: 127.0.0.1:LOCAL`, a port the daemon does not know, so the daemon accepts a
+   loopback `Host` with any port only when the request carries `Lawlean-Token` equal to its token (constant-time comparison).
+   A wrong or missing token, or a `Host` that is not loopback, is `403 forbidden` as before; the `Origin` rules are unchanged, so a
+   web page cannot use a forward.
+3. Before a client submits work it compares `health.commit` with its own checkout and refuses with both commits shown unless told
+   to go on (`--allow-commit-mismatch`). Run manifests record the compute profile of a host, never its name.
+4. `lawleand --detach` starts a daemon in the background and returns when it answers; a client offers it after a confirmation when
+   `daemon.json` is missing or stale.
+5. Results stay on the host. A client copies a run for validation with the ordinary read endpoints (`GET /v1/runs/{id}`, `.../files`,
+   `.../files/{path}` with `Range`): manifest first, then the files, resumable; the copy's manifest has `pulled` (profile, time,
+   complete).
+
 ## 3. Versioning
 
 - All paths start with `/v1`. Every response carries `Lawlean-Api-Version: 1`.
@@ -96,7 +118,7 @@ daemon; it reads the published lawlean-data only.
 - A run that wrote `view.json` ([view.md](view.md)) serves it at `GET /v1/runs/{id}/view` (404 `not_found`
   otherwise); the file itself is also listed and served under `files/` like any declared output. The TUI and
   the GUI build the step view and the result view from it.
-- A job whose progress has `controls` takes `POST /v1/jobs/{id}/control` (hold, workers, gap) while running.
+- A job whose progress has `controls` takes `POST /v1/jobs/{id}/control` (hold, workers, gap) while running. The daemon adds `workers_max` to the reported `controls`, the cap of that job (largest of 16, the pool capacity of a model job and the current workers; `LAWLEAN_WORKERS_MAX` overrides), and refuses a higher `workers` naming it. A script dashboard travels as `progress.dash` (lawlean/platform/dashview.py) and a stage region as `progress.panel`. `GET /v1/jobs/{id}/samples?limit=5` returns the newest items the job read and wrote (`{t, items[{item, worker, t, input, output, note}]}`, newest first; each field at most 2 KB, secrets removed), for the Live I/O tab and for clients that reach a daemon through a forward.
   `lawgo_collect` and `lawgo_collect_all` are such jobs; both write into `data/collection/lawgo-api`, one of the
   two at a time (a collector started by hand is not counted), and need `LAWGO_OC`
   in the daemon's environment or secrets file (`missing_input` otherwise). The key is in no record or response.

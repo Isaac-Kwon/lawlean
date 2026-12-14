@@ -1010,10 +1010,12 @@ def test_flow_screenshots(browser, server):
     for lang in ("en", "ko"):
         for device, size in {"1440": {"width": 1440, "height": 900}, "390": {"width": 390, "height": 844}}.items():
             for scheme in ("light", "dark"):
-                for view in ("focus", "full", "goal"):
+                for view in ("focus", "focus3", "full", "goal"):
                     context, page, errors = open_flow(browser, server, lang, viewport=size, color_scheme=scheme)
                     page.evaluate("s => document.body.setAttribute('data-md-color-scheme', s)", "slate" if scheme == "dark" else "default")
                     page.evaluate("window.lawleanCmdFlow.select('graph.build')")
+                    if view == "focus3":
+                        page.evaluate("window.lawleanCmdFlow.setDepth(3, 3)")
                     if view == "full":
                         page.evaluate("window.lawleanCmdFlow.setView('full')")
                     if view == "goal":
@@ -1140,11 +1142,11 @@ def test_goal_mode_lists_steps_choices_copy_and_highlights(engine, server, lang)
         for pr in s["provides"]:
             assert page.locator(f"g.cf-chip[data-from='{s['command']}']").evaluate_all("els => els.map(e => e.dataset.artifacts).join(',')").count(pr["artifact"]) >= 1
     # copy buttons
-    buttons = page.locator(".cf-plan button.cf-act")
+    buttons = page.locator(".cf-plan button.cf-act:not(.cf-copy-script)")
     assert buttons.count() == 2
     buttons.nth(0).click()
-    page.wait_for_function("() => ['Copied', '복사됨'].includes(document.querySelector('.cf-plan button.cf-act').textContent)")
-    assert page.locator(".cf-plan button.cf-act").nth(0).inner_text() in ("Copied", "복사됨")
+    page.wait_for_function("() => ['Copied', '복사됨'].includes(document.querySelector('.cf-plan button.cf-act:not(.cf-copy-script)').textContent)")
+    assert page.locator(".cf-plan button.cf-act:not(.cf-copy-script)").nth(0).inner_text() in ("Copied", "복사됨")
     if perms:
         assert page.evaluate("navigator.clipboard.readText()").replace("\r\n", "\n") == "\n".join(s["shell"] for s in p["steps"])
     # alternatives are shown as a choice, not picked silently
@@ -1289,3 +1291,335 @@ def test_dependent_shell_lines_name_the_upstream_step():
 def test_common_options_list_job_once(doc):
     names = [e["name"] for e in cli_docs.common_options(doc)["options"]]
     assert names.count("job") == 1 and names.count("yes") <= 1
+
+
+# ---------------------------------------------------------------- readable text, no overlaps (W18)
+MIN_NODE, MIN_SUB, MIN_PILL, MIN_PANEL = 12, 11, 11, 14
+
+GEOMETRY_JS = """() => {
+  const svg = document.querySelector('.cf-svg'); if (!svg) return null;
+  const canvas = document.querySelector('.cf-scroll');
+  const rect = e => { const r = e.getBoundingClientRect(); return {l: r.left, t: r.top, r: r.right, b: r.bottom}; };
+  const scale = e => e.getScreenCTM().a;
+  const small = [];
+  svg.querySelectorAll('text').forEach(t => {
+    const px = parseFloat(getComputedStyle(t).fontSize) * scale(t);
+    const cls = t.getAttribute('class') || '', inChip = !!t.closest('.cf-chip');
+    const min = inChip ? %(pill)d : cls.includes('cf-lab') ? %(node)d : %(sub)d;
+    if (px < min - 0.01) small.push([t.textContent, cls, +px.toFixed(2)]);
+  });
+  const panelSmall = [];
+  document.querySelectorAll('.cf-panel p, .cf-panel li, .cf-panel td, .cf-panel button, .cf-panel code').forEach(e => {
+    if (!e.getClientRects().length) return;
+    const px = parseFloat(getComputedStyle(e).fontSize);
+    if (px < %(panel)d - 0.01 && (e.textContent || '').trim()) panelSmall.push([e.tagName, e.className, px, e.textContent.trim().slice(0, 30)]);
+  });
+  const boxes = [];
+  svg.querySelectorAll('g.cf-node:not(.is-row), g.cf-group').forEach(g => {
+    const r = g.querySelector('rect'); boxes.push({id: g.dataset.id || g.dataset.group, ...rect(r)});
+  });
+  const pills = [];
+  svg.querySelectorAll('g.cf-chip').forEach(g => pills.push({id: g.dataset.from + '>' + g.dataset.to, ...rect(g.querySelector('rect'))}));
+  const hit = (a, b, m) => a.l < b.r - m && b.l < a.r - m && a.t < b.b - m && b.t < a.b - m;
+  const pillOverlaps = [];
+  pills.forEach((p, i) => {
+    pills.slice(i + 1).forEach(q => { if (hit(p, q, 0.5)) pillOverlaps.push(p.id + ' ~ ' + q.id); });
+    boxes.forEach(n => { if (hit(p, n, 0.5)) pillOverlaps.push(p.id + ' ~ node ' + n.id); });
+  });
+  const through = [], dangling = [];
+  svg.querySelectorAll('path.cf-edge').forEach(p => {
+    const ctm = p.getScreenCTM(), len = p.getTotalLength(), pt = svg.createSVGPoint();
+    const ends = [p.dataset.from, p.dataset.to];
+    for (let d = 8; d < len - 8; d += 4) {
+      const q = p.getPointAtLength(d); pt.x = q.x; pt.y = q.y; const s = pt.matrixTransform(ctm);
+      for (const n of boxes) {
+        if (ends.includes(n.id)) continue;
+        if (s.x > n.l + 1 && s.x < n.r - 1 && s.y > n.t + 1 && s.y < n.b - 1) { through.push(p.dataset.from + '>' + p.dataset.to + ' through ' + n.id); break; }
+      }
+    }
+    // each end is a visible node or labelled group (a row inside an open group counts through its group box)
+    ends.forEach(id => { if (!boxes.some(n => n.id === id) && !svg.querySelector('g.cf-node[data-id="' + CSS.escape(id) + '"]')) dangling.push(id); });
+  });
+  const sr = rect(svg), cr = rect(canvas);
+  const outside = [];
+  svg.querySelectorAll('g.cf-node, g.cf-group').forEach(g => {
+    const r = rect(g.querySelector('rect'));
+    if (r.l < sr.l - 1 || r.r > sr.r + 1 || r.t < sr.t - 1 || r.b > sr.b + 1) outside.push(g.dataset.id || g.dataset.group);
+  });
+  return {small, panelSmall, pillOverlaps, through: [...new Set(through)], dangling, outside, svgW: sr.r - sr.l, svgH: sr.b - sr.t,
+          canvasW: canvas.clientWidth, canvasH: canvas.clientHeight, scrollW: canvas.scrollWidth, scrollH: canvas.scrollHeight,
+          nodes: boxes.length, pills: pills.length};
+}""" % {"pill": MIN_PILL, "node": MIN_NODE, "sub": MIN_SUB, "panel": MIN_PANEL}
+
+SCENARIOS = {
+    "focus1": lambda p: p.evaluate("window.lawleanCmdFlow.select('graph.build')"),
+    "focus3": lambda p: (p.evaluate("window.lawleanCmdFlow.select('graph.build')"), p.evaluate("window.lawleanCmdFlow.setDepth(3, 3)")),
+    "full": lambda p: (p.evaluate("window.lawleanCmdFlow.select('graph.build')"), p.evaluate("window.lawleanCmdFlow.setView('full')")),
+    "goal": lambda p: p.evaluate("window.lawleanCmdFlow.setGoal('command', 'analysis.survey-penalty')"),
+}
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+@pytest.mark.parametrize("lang", ["en", "ko"])
+@pytest.mark.parametrize("width", [390, 1280, 1440])
+@pytest.mark.parametrize("scenario", list(SCENARIOS))
+def test_flow_text_is_readable_and_nothing_overlaps(engine, server, scenario, width, lang, scheme):
+    context, page, errors = open_flow(engine, server, lang, viewport={"width": width, "height": 900}, color_scheme=scheme)
+    page.evaluate("s => document.body.setAttribute('data-md-color-scheme', s)", "slate" if scheme == "dark" else "default")
+    SCENARIOS[scenario](page)
+    page.wait_for_timeout(50)
+    g = page.evaluate(GEOMETRY_JS)
+    tag = (scenario, width, lang, scheme)
+    assert g["nodes"] > 0, tag
+    assert g["small"] == [], (tag, g["small"][:5])
+    assert g["panelSmall"] == [], (tag, g["panelSmall"][:5])
+    assert g["pillOverlaps"] == [], (tag, g["pillOverlaps"][:5])
+    assert g["through"] == [], (tag, g["through"][:5])
+    assert g["dangling"] == [], (tag, g["dangling"][:5])
+    assert g["outside"] == [], (tag, g["outside"][:5])
+    assert g["scrollW"] >= g["svgW"] - 1 and g["scrollH"] >= g["svgH"] - 1, (tag, g)  # reachable by scrolling
+    if scenario == "goal":
+        assert g["svgH"] >= 0.7 * g["canvasH"], (tag, g)  # canvas height follows the content
+        assert g["svgW"] <= g["canvasW"] + 1 or width == 390, (tag, g)  # a wide viewport shows every step without side scrolling
+    assert errors == []
+    context.close()
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_flow_secondary_edges_and_subtitles_have_contrast(browser, server, scheme):
+    context, page, errors = open_flow(browser, server, color_scheme=scheme)
+    page.evaluate("s => document.body.setAttribute('data-md-color-scheme', s)", "slate" if scheme == "dark" else "default")
+    page.evaluate("window.lawleanCmdFlow.select('graph.build')")
+    page.evaluate("window.lawleanCmdFlow.setView('full')")
+    c = page.evaluate("""() => { const q = s => getComputedStyle(document.querySelector(s));
+        const probe = document.createElement('i'); document.querySelector('.cf').appendChild(probe);
+        probe.style.color = 'var(--md-default-bg-color)';
+        return {bg: getComputedStyle(probe).color, edge: q('.cf-edge:not(.is-on)').stroke, sub: q('.cf-sub').fill, desc: q('.cf-desc').fill}; }""")
+    assert _contrast(_hex(c["edge"]), _hex(c["bg"])) >= 3.0, (scheme, c)
+    assert _contrast(_hex(c["sub"]), _hex(c["bg"])) >= 4.5 and _contrast(_hex(c["desc"]), _hex(c["bg"])) >= 4.5, (scheme, c)
+    context.close()
+
+
+def test_flow_zoom_buttons_scale_the_drawing_and_fit_restores_it(engine, server):
+    context, page, errors = open_flow(engine, server, viewport={"width": 1440, "height": 900})
+    page.evaluate("window.lawleanCmdFlow.select('graph.build')")
+    w1 = page.evaluate("document.querySelector('.cf-svg').getBoundingClientRect().width")
+    page.locator(".cf-zoom button").nth(1).click()
+    w2 = page.evaluate("document.querySelector('.cf-svg').getBoundingClientRect().width")
+    assert w2 > w1
+    page.locator(".cf-zoom button").nth(2).click()
+    assert abs(page.evaluate("document.querySelector('.cf-svg').getBoundingClientRect().width") - w1) < 1
+    assert page.locator(".cf-zoom button").nth(0).is_disabled()  # never smaller than the readable size
+    context.close()
+
+
+# ---------------------------------------------------------------- descriptions (W18)
+def test_flow_every_artifact_and_command_has_en_and_ko_descriptions():
+    flow = _flow()
+    assert flow["gaps"]["undescribed"] == []
+    for name, a in flow["artifacts"].items():
+        assert a["desc"].strip() and a["desc_ko"].strip(), name
+        assert "남습니다" not in a["desc_ko"] and "붙습니다" not in a["desc_ko"]
+    for n in flow["nodes"]:
+        assert n["summary"].strip() and n["summary_ko"].strip(), n["id"]
+
+
+@pytest.mark.parametrize("lang", ["en", "ko"])
+def test_flow_shows_a_description_next_to_every_name(engine, server, lang):
+    flow = _flow()
+    sums = {n["id"]: (n["summary_ko"] if lang == "ko" else n["summary"]).replace("`", "") for n in flow["nodes"]}
+    context, page, errors = open_flow(engine, server, lang, viewport={"width": 1440, "height": 900})
+    page.evaluate("window.lawleanCmdFlow.select('graph.build')")
+    # diagram nodes: a description line (or the full text as tooltip) for each one
+    r = page.evaluate("""() => [...document.querySelectorAll('.cf-svg g.cf-node:not(.is-row)')].map(g => [g.dataset.id, g.querySelectorAll('text.cf-desc').length, (g.querySelector('title') || {}).textContent || ''])""")
+    assert r
+    for cid, lines, title in r:
+        assert lines >= 1 and sums[cid] in title, (cid, lines, title)
+    # lists in the panel
+    rows = page.evaluate("""() => [...document.querySelectorAll('.cf-list li')].map(li => [li.querySelector('.cf-jn').textContent, (li.querySelector('.cf-jd') || {}).textContent || ''])""")
+    assert rows
+    for cid, d in rows:
+        assert d.strip() == sums[cid].strip().replace("`", ""), (cid, d)
+    # inputs and outputs of the panel name their artifacts with a description
+    adesc = {k: (v["desc_ko"] if lang == "ko" else v["desc"]) for k, v in flow["artifacts"].items()}
+    shown = page.evaluate("""() => [...document.querySelectorAll('.cf-table td:first-child, .cf-outs li')].map(e => [(e.querySelector('code') || {}).textContent, (e.querySelector('.cf-ad') || {}).textContent || ''])""")
+    assert shown
+    for name, d in shown:
+        if name in adesc:
+            assert d == adesc[name], (name, d)
+    # goal plan: each step and every "passes on" line
+    page.evaluate("window.lawleanCmdFlow.setGoal('command', 'analysis.survey-penalty')")
+    steps = page.evaluate("""() => [...document.querySelectorAll('.cf-pstep')].map(li => [li.querySelector('.cf-jn').textContent, (li.querySelector('.cf-jd') || {}).textContent || '', [...li.querySelectorAll('.cf-pprov')].map(p => p.textContent)])""")
+    assert steps
+    for cid, d, provs in steps:
+        assert d.strip() == sums[cid].strip().replace("`", ""), (cid, d)
+        for p in provs:
+            art = p.split(": ", 1)[1].split(" ", 1)[0]
+            assert adesc[art] in p, (art, p)
+    # pills carry the artifact descriptions in their tooltip
+    page.evaluate("window.lawleanCmdFlow.setView('focus')")
+    tips = page.evaluate("[...document.querySelectorAll('.cf-chip title')].map(t => t.textContent)")
+    assert tips and any(any(adesc[a] in t for a in adesc) for t in tips)
+    assert errors == []
+    context.close()
+
+
+# ---------------------------------------------------------------- fit without scrolling (W18 review)
+INSIDE_JS = """() => {
+  const canvas = document.querySelector('.cf-scroll'), c = canvas.getBoundingClientRect(), bad = [];
+  document.querySelectorAll('.cf-svg g.cf-node, .cf-svg g.cf-group').forEach(g => {
+    const r = g.getBoundingClientRect();
+    if (r.left < c.left - 1 || r.right > c.right + 1 || r.top < c.top - 1 || r.bottom > c.bottom + 1) bad.push(g.dataset.id || g.dataset.group);
+  });
+  return {bad, sl: canvas.scrollLeft, sw: canvas.scrollWidth, cw: canvas.clientWidth};
+}"""
+
+
+@pytest.mark.parametrize("width", [1280, 1440])
+@pytest.mark.parametrize("cmd", ["graph.build", "collection.enumerate", "analysis.analyses"])
+def test_flow_depth_one_fits_the_canvas_without_scrolling(engine, server, width, cmd):
+    context, page, errors = open_flow(engine, server, viewport={"width": width, "height": 900})
+    page.evaluate("c => window.lawleanCmdFlow.select(c)", cmd)
+    r = page.evaluate(INSIDE_JS)
+    assert r["bad"] == [] and r["sw"] <= r["cw"] + 1, (cmd, width, r)
+    context.close()
+
+
+@pytest.mark.parametrize("view", ["focus3", "full"])
+def test_flow_scrolled_open_shows_the_selection_and_scroll_reaches_every_node(engine, server, view):
+    context, page, errors = open_flow(engine, server, viewport={"width": 1440, "height": 900})
+    page.evaluate("window.lawleanCmdFlow.select('graph.build')")
+    page.evaluate("window.lawleanCmdFlow.setDepth(3, 3)" if view == "focus3" else "window.lawleanCmdFlow.setView('full')")
+    r = page.evaluate("""() => { const c = document.querySelector('.cf-scroll'), cr = c.getBoundingClientRect(), s = document.querySelector('.cf-svg').getBoundingClientRect();
+      const n = document.querySelector('g.cf-node.is-sel').getBoundingClientRect();
+      return {selIn: n.left >= cr.left - 1 && n.right <= cr.right + 1 && n.top >= cr.top - 1 && n.bottom <= cr.bottom + 1,
+              reach: c.scrollWidth >= s.width - 1 && c.scrollHeight >= s.height - 1,
+              maxRight: Math.max(...[...document.querySelectorAll('.cf-svg g.cf-node, .cf-svg g.cf-group')].map(g => g.getBoundingClientRect().right)) - s.left,
+              svgW: s.width}; }""")
+    assert r["selIn"] and r["reach"] and r["maxRight"] <= r["svgW"] + 1, r
+    context.close()
+
+
+# ---------------------------------------------------------------- run from the start (W19)
+def _fixture_scripts():
+    return json.loads((ROOT / "tests" / "docs" / "fixtures" / "flow_expected_scripts.json").read_text(encoding="utf-8"))["goals"]
+
+
+def _goal_of(text):
+    return {"kind": "artifact", "id": text.split(":", 1)[1]} if text.startswith("artifact:") else {"kind": "command", "id": text}
+
+
+@pytest.mark.parametrize("goal_text", list(_fixture_scripts()))
+def test_page_script_equals_the_python_script_byte_for_byte(engine, server, goal_text):
+    context, page, errors = open_flow(engine, server, viewport={"width": 1280, "height": 900})
+    for shell, forms in _fixture_scripts()[goal_text].items():
+        for settings, expected in forms.items():
+            got = page.evaluate("([g, sh, st]) => window.lawleanCmdFlow.script(g, sh, st)", [_goal_of(goal_text), shell, settings])
+            assert got == expected, (goal_text, shell, settings)
+    assert errors == []
+    context.close()
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+@pytest.mark.parametrize("lang", ["en", "ko"])
+def test_run_block_screenshots(browser, server, lang, scheme):
+    out = os.environ.get("LAWLEAN_DOCS_SHOTS")
+    if not out:
+        pytest.skip("set LAWLEAN_DOCS_SHOTS=<dir> to write screenshots")
+    out = Path(out) / "cmd-flow"
+    out.mkdir(parents=True, exist_ok=True)
+    for device, size in {"1440": {"width": 1440, "height": 900}, "390": {"width": 390, "height": 844}}.items():
+        context, page, errors = open_flow(browser, server, lang, viewport=size, color_scheme=scheme)
+        page.evaluate("s => document.body.setAttribute('data-md-color-scheme', s)", "slate" if scheme == "dark" else "default")
+        page.evaluate("window.lawleanCmdFlow.select('analysis.survey-penalty')")
+        page.locator(".cf-run").scroll_into_view_if_needed()
+        page.add_style_tag(content=".md-header{visibility:hidden}")
+        page.locator(".cf-run").screenshot(path=str(out / f"run-{lang}-{device}-{scheme}.png"))
+        assert errors == []
+        context.close()
+
+
+def _plan_env_names(plan_):
+    return {e["name"] for s in plan_["steps"] for e in s["env"]}
+
+
+@pytest.mark.parametrize("lang", ["en", "ko"])
+@pytest.mark.parametrize("width", [390, 1280, 1440])
+@pytest.mark.parametrize("goal_text", list(_fixture_scripts()))
+def test_run_block_shows_the_fixture_script_in_every_tab_without_widening_the_page(engine, server, goal_text, width, lang):
+    context, page, errors = open_flow(engine, server, lang, viewport={"width": width, "height": 900})
+    goal = _goal_of(goal_text)
+    page.evaluate("([k, i]) => window.lawleanCmdFlow.setGoal(k, i)", [goal["kind"], goal["id"]])
+    for shell, forms in _fixture_scripts()[goal_text].items():
+        page.locator(f".cf-shell-tab[data-v='{shell}']").click()
+        for settings, expected in forms.items():
+            page.locator(f".cf-set-tab[data-v='{settings}']").click()
+            assert page.locator(".cf-shell-tab[aria-pressed='true']").get_attribute("data-v") == shell
+            assert page.locator(".cf-script").text_content() == expected, (goal_text, shell, settings)
+            assert "lawlean-cli flow script " + goal_text + f" --shell {shell} --settings {settings}" in page.locator(".cf-run").text_content()
+            d = page.evaluate("({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth})")
+            assert d["sw"] <= d["cw"], d
+    # the code block scrolls inside itself
+    box = page.evaluate("(() => { const b = document.querySelector('.cf-scriptbox'); return {sw: b.scrollWidth, cw: b.clientWidth, ox: getComputedStyle(b).overflowX}; })()")
+    assert box["ox"] in ("auto", "scroll") and box["cw"] <= width
+    # text sizes of the block
+    small = page.evaluate("[...document.querySelectorAll('.cf-run p, .cf-run li, .cf-run label, .cf-run button, .cf-run code, .cf-run summary')].filter(e => e.getClientRects().length && parseFloat(getComputedStyle(e).fontSize) < 14 - 0.01).map(e => e.tagName + '.' + e.className)")
+    assert small == [], small
+    assert errors == []
+    context.close()
+
+
+@pytest.mark.parametrize("cmd", ["graph.build", "analysis.survey-penalty", "llm.sym-merge"])
+def test_run_block_of_a_selected_command_matches_the_goal_script_and_env(engine, server, cmd):
+    plans = {p["goal"]["id"]: p for p in _fixture_plans()}
+    context, page, errors = open_flow(engine, server, viewport={"width": 1280, "height": 900})
+    page.evaluate("c => window.lawleanCmdFlow.select(c)", cmd)
+    script = page.evaluate("c => window.lawleanCmdFlow.script({kind: 'command', id: c}, 'bash', 'flags')", cmd)
+    assert page.locator(".cf-script").text_content() == script
+    listed = set(page.evaluate("[...document.querySelectorAll('.cf-run .cf-env')].map(e => e.dataset.name)"))
+    expected = page.evaluate("c => window.lawleanCmdFlow.scriptEnv({kind: 'command', id: c}).map(e => e.name)", cmd)
+    assert listed == set(expected) and listed
+    if cmd in plans:
+        assert listed == _plan_env_names(plans[cmd])  # the same variables as the fixture plan's steps
+    # a secret is named, never given a value
+    for e in page.evaluate("[...document.querySelectorAll('.cf-run .cf-env')].map(e => [e.dataset.name, e.textContent])"):
+        if e[0].endswith("_API_KEY"):
+            assert "Secret" in e[1] or "비밀" in e[1]
+    assert errors == []
+    context.close()
+
+
+def test_run_block_value_and_choice_controls_update_the_script(engine, server):
+    context, page, errors = open_flow(engine, server, viewport={"width": 1280, "height": 900})
+    page.evaluate("window.lawleanCmdFlow.select('analysis.survey-penalty')")
+    before = page.locator(".cf-script").text_content()
+    assert "GATE=''" in before
+    page.locator(".cf-val input").first.fill("20261201-ml-gate")
+    after = page.locator(".cf-script").text_content()
+    assert "20261201-ml-gate" in after and "GATE=''" not in after
+    page.locator(".cf-val input").first.fill("")
+    assert page.locator(".cf-script").text_content() == before
+    if page.locator(".cf-run select").count():
+        sel = page.locator(".cf-run select").first
+        other = [o for o in sel.locator("option").evaluate_all("els => els.map(e => e.value)") if o != sel.input_value()][0]
+        sel.select_option(other)
+        assert page.locator(".cf-script").text_content() != before
+    assert errors == []
+    context.close()
+
+
+@pytest.mark.parametrize("lang", ["en", "ko"])
+def test_run_block_copy_button_copies_the_script_and_notes_mention_yes(engine, server, lang):
+    perms = {"permissions": ["clipboard-read", "clipboard-write"]} if engine.browser_type.name == "chromium" else {}
+    context, page, errors = open_flow(engine, server, lang, viewport={"width": 1280, "height": 900}, **perms)
+    page.evaluate("window.lawleanCmdFlow.select('analysis.survey-penalty')")
+    page.locator(".cf-shell-tab[data-v='powershell']").click()
+    page.locator(".cf-set-tab[data-v='json']").click()
+    page.locator(".cf-copy-script").click()
+    shown = page.locator(".cf-script").text_content()
+    assert "--yes" in page.locator(".cf-modelnote").text_content()
+    if engine.browser_type.name == "chromium":
+        page.wait_for_function("navigator.clipboard.readText().then(t => t.length > 0)")
+        assert page.evaluate("navigator.clipboard.readText()").replace("\r\n", "\n") == shown
+    assert errors == []
+    context.close()

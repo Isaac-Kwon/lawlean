@@ -33,6 +33,11 @@ class Phases:
             st = self.w.setdefault(threading.current_thread().name, {"phase": "-", "since": time.time()})
             st.update(key=key, attempt=attempt, info=info)
 
+    def done(self, result: str) -> None:
+        """What this worker thread finished last (shown in the dashboard)."""
+        with self.lock:
+            self.w.setdefault(threading.current_thread().name, {"phase": "-", "since": time.time()})["last"] = result
+
     def on(self, name: str):
         ph = self
 

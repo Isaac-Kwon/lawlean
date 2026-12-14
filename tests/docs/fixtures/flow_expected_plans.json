@@ -93,6 +93,17 @@
       },
       {
        "allowed": null,
+       "default": "~/.lawlean/settings.json",
+       "name": "LAWLEAN_SETTINGS_FILE",
+       "required": false,
+       "secret": false,
+       "summary": "Path of the user settings file (paths, corpus, backends, presets, defaults, pool, hosts).",
+       "summary_ko": "사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로.",
+       "type": "path",
+       "when": ""
+      },
+      {
+       "allowed": null,
        "default": "1",
        "name": "LAWLEAN_TUI",
        "required": false,
@@ -121,6 +132,17 @@
        "secret": false,
        "summary": "Level of detail of the log lines (0 quiet, 1 normal, 2 and more detailed).",
        "summary_ko": "로그 줄의 자세한 정도 (0 조용히, 1 보통, 2 이상 더 자세히).",
+       "type": "integer",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": null,
+       "name": "LAWLEAN_WORKERS_MAX",
+       "required": false,
+       "secret": false,
+       "summary": "Most workers a running job may be given with the + key or the daemon control. By default the largest of 16, the backend pool capacity and the workers the job runs now.",
+       "summary_ko": "실행 중인 작업에 + 키나 데몬 제어로 줄 수 있는 작업자의 최대 수. 기본값은 16, 백엔드 풀 용량, 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다.",
        "type": "integer",
        "when": ""
       },
@@ -225,6 +247,17 @@
       },
       {
        "allowed": null,
+       "default": "~/.lawlean/settings.json",
+       "name": "LAWLEAN_SETTINGS_FILE",
+       "required": false,
+       "secret": false,
+       "summary": "Path of the user settings file (paths, corpus, backends, presets, defaults, pool, hosts).",
+       "summary_ko": "사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로.",
+       "type": "path",
+       "when": ""
+      },
+      {
+       "allowed": null,
        "default": "1",
        "name": "LAWLEAN_TUI",
        "required": false,
@@ -253,6 +286,17 @@
        "secret": false,
        "summary": "Level of detail of the log lines (0 quiet, 1 normal, 2 and more detailed).",
        "summary_ko": "로그 줄의 자세한 정도 (0 조용히, 1 보통, 2 이상 더 자세히).",
+       "type": "integer",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": null,
+       "name": "LAWLEAN_WORKERS_MAX",
+       "required": false,
+       "secret": false,
+       "summary": "Most workers a running job may be given with the + key or the daemon control. By default the largest of 16, the backend pool capacity and the workers the job runs now.",
+       "summary_ko": "실행 중인 작업에 + 키나 데몬 제어로 줄 수 있는 작업자의 최대 수. 기본값은 16, 백엔드 풀 용량, 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다.",
        "type": "integer",
        "when": ""
       },
@@ -565,6 +609,17 @@
       },
       {
        "allowed": null,
+       "default": "~/.lawlean/settings.json",
+       "name": "LAWLEAN_SETTINGS_FILE",
+       "required": false,
+       "secret": false,
+       "summary": "Path of the user settings file (paths, corpus, backends, presets, defaults, pool, hosts).",
+       "summary_ko": "사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로.",
+       "type": "path",
+       "when": ""
+      },
+      {
+       "allowed": null,
        "default": "600",
        "name": "LAWLEAN_TIMEOUT",
        "required": false,
@@ -610,6 +665,17 @@
       {
        "allowed": null,
        "default": null,
+       "name": "LAWLEAN_WORKERS_MAX",
+       "required": false,
+       "secret": false,
+       "summary": "Most workers a running job may be given with the + key or the daemon control. By default the largest of 16, the backend pool capacity and the workers the job runs now.",
+       "summary_ko": "실행 중인 작업에 + 키나 데몬 제어로 줄 수 있는 작업자의 최대 수. 기본값은 16, 백엔드 풀 용량, 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다.",
+       "type": "integer",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": null,
        "name": "LAWLEAN_WORKSPACE",
        "required": false,
        "secret": false,
@@ -628,6 +694,18 @@
        "summary_ko": "비어 있지 않은 값이면 색을 끕니다.",
        "type": "boolean",
        "when": ""
+      },
+      {
+       "allowed": null,
+       "default": null,
+       "name": "NVIDIA_API_KEY",
+       "required": false,
+       "secret": true,
+       "summary": "API key of the NVIDIA API (OpenAI-compatible), for pool entries that name it in api_key_env.",
+       "summary_ko": "NVIDIA API(OpenAI 호환)의 API 키. api_key_env로 이 이름을 지정한 pool 항목이 씁니다.",
+       "type": "string",
+       "when": "",
+       "where": "LAWLEAN_SECRETS_FILE"
       },
       {
        "allowed": null,
@@ -930,6 +1008,17 @@
       },
       {
        "allowed": null,
+       "default": "~/.lawlean/settings.json",
+       "name": "LAWLEAN_SETTINGS_FILE",
+       "required": false,
+       "secret": false,
+       "summary": "Path of the user settings file (paths, corpus, backends, presets, defaults, pool, hosts).",
+       "summary_ko": "사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로.",
+       "type": "path",
+       "when": ""
+      },
+      {
+       "allowed": null,
        "default": "600",
        "name": "LAWLEAN_TIMEOUT",
        "required": false,
@@ -975,6 +1064,17 @@
       {
        "allowed": null,
        "default": null,
+       "name": "LAWLEAN_WORKERS_MAX",
+       "required": false,
+       "secret": false,
+       "summary": "Most workers a running job may be given with the + key or the daemon control. By default the largest of 16, the backend pool capacity and the workers the job runs now.",
+       "summary_ko": "실행 중인 작업에 + 키나 데몬 제어로 줄 수 있는 작업자의 최대 수. 기본값은 16, 백엔드 풀 용량, 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다.",
+       "type": "integer",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": null,
        "name": "LAWLEAN_WORKSPACE",
        "required": false,
        "secret": false,
@@ -993,6 +1093,18 @@
        "summary_ko": "비어 있지 않은 값이면 색을 끕니다.",
        "type": "boolean",
        "when": ""
+      },
+      {
+       "allowed": null,
+       "default": null,
+       "name": "NVIDIA_API_KEY",
+       "required": false,
+       "secret": true,
+       "summary": "API key of the NVIDIA API (OpenAI-compatible), for pool entries that name it in api_key_env.",
+       "summary_ko": "NVIDIA API(OpenAI 호환)의 API 키. api_key_env로 이 이름을 지정한 pool 항목이 씁니다.",
+       "type": "string",
+       "when": "",
+       "where": "LAWLEAN_SECRETS_FILE"
       },
       {
        "allowed": null,
@@ -1163,6 +1275,17 @@
       },
       {
        "allowed": null,
+       "default": "~/.lawlean/settings.json",
+       "name": "LAWLEAN_SETTINGS_FILE",
+       "required": false,
+       "secret": false,
+       "summary": "Path of the user settings file (paths, corpus, backends, presets, defaults, pool, hosts).",
+       "summary_ko": "사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로.",
+       "type": "path",
+       "when": ""
+      },
+      {
+       "allowed": null,
        "default": "1",
        "name": "LAWLEAN_TUI",
        "required": false,
@@ -1191,6 +1314,17 @@
        "secret": false,
        "summary": "Level of detail of the log lines (0 quiet, 1 normal, 2 and more detailed).",
        "summary_ko": "로그 줄의 자세한 정도 (0 조용히, 1 보통, 2 이상 더 자세히).",
+       "type": "integer",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": null,
+       "name": "LAWLEAN_WORKERS_MAX",
+       "required": false,
+       "secret": false,
+       "summary": "Most workers a running job may be given with the + key or the daemon control. By default the largest of 16, the backend pool capacity and the workers the job runs now.",
+       "summary_ko": "실행 중인 작업에 + 키나 데몬 제어로 줄 수 있는 작업자의 최대 수. 기본값은 16, 백엔드 풀 용량, 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다.",
        "type": "integer",
        "when": ""
       },
@@ -1295,6 +1429,17 @@
       },
       {
        "allowed": null,
+       "default": "~/.lawlean/settings.json",
+       "name": "LAWLEAN_SETTINGS_FILE",
+       "required": false,
+       "secret": false,
+       "summary": "Path of the user settings file (paths, corpus, backends, presets, defaults, pool, hosts).",
+       "summary_ko": "사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로.",
+       "type": "path",
+       "when": ""
+      },
+      {
+       "allowed": null,
        "default": "1",
        "name": "LAWLEAN_TUI",
        "required": false,
@@ -1323,6 +1468,17 @@
        "secret": false,
        "summary": "Level of detail of the log lines (0 quiet, 1 normal, 2 and more detailed).",
        "summary_ko": "로그 줄의 자세한 정도 (0 조용히, 1 보통, 2 이상 더 자세히).",
+       "type": "integer",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": null,
+       "name": "LAWLEAN_WORKERS_MAX",
+       "required": false,
+       "secret": false,
+       "summary": "Most workers a running job may be given with the + key or the daemon control. By default the largest of 16, the backend pool capacity and the workers the job runs now.",
+       "summary_ko": "실행 중인 작업에 + 키나 데몬 제어로 줄 수 있는 작업자의 최대 수. 기본값은 16, 백엔드 풀 용량, 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다.",
        "type": "integer",
        "when": ""
       },
@@ -1637,6 +1793,17 @@
       },
       {
        "allowed": null,
+       "default": "~/.lawlean/settings.json",
+       "name": "LAWLEAN_SETTINGS_FILE",
+       "required": false,
+       "secret": false,
+       "summary": "Path of the user settings file (paths, corpus, backends, presets, defaults, pool, hosts).",
+       "summary_ko": "사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로.",
+       "type": "path",
+       "when": ""
+      },
+      {
+       "allowed": null,
        "default": "600",
        "name": "LAWLEAN_TIMEOUT",
        "required": false,
@@ -1682,6 +1849,17 @@
       {
        "allowed": null,
        "default": null,
+       "name": "LAWLEAN_WORKERS_MAX",
+       "required": false,
+       "secret": false,
+       "summary": "Most workers a running job may be given with the + key or the daemon control. By default the largest of 16, the backend pool capacity and the workers the job runs now.",
+       "summary_ko": "실행 중인 작업에 + 키나 데몬 제어로 줄 수 있는 작업자의 최대 수. 기본값은 16, 백엔드 풀 용량, 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다.",
+       "type": "integer",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": null,
        "name": "LAWLEAN_WORKSPACE",
        "required": false,
        "secret": false,
@@ -1700,6 +1878,18 @@
        "summary_ko": "비어 있지 않은 값이면 색을 끕니다.",
        "type": "boolean",
        "when": ""
+      },
+      {
+       "allowed": null,
+       "default": null,
+       "name": "NVIDIA_API_KEY",
+       "required": false,
+       "secret": true,
+       "summary": "API key of the NVIDIA API (OpenAI-compatible), for pool entries that name it in api_key_env.",
+       "summary_ko": "NVIDIA API(OpenAI 호환)의 API 키. api_key_env로 이 이름을 지정한 pool 항목이 씁니다.",
+       "type": "string",
+       "when": "",
+       "where": "LAWLEAN_SECRETS_FILE"
       },
       {
        "allowed": null,
@@ -1831,6 +2021,17 @@
       },
       {
        "allowed": null,
+       "default": "~/.lawlean/settings.json",
+       "name": "LAWLEAN_SETTINGS_FILE",
+       "required": false,
+       "secret": false,
+       "summary": "Path of the user settings file (paths, corpus, backends, presets, defaults, pool, hosts).",
+       "summary_ko": "사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로.",
+       "type": "path",
+       "when": ""
+      },
+      {
+       "allowed": null,
        "default": "1",
        "name": "LAWLEAN_TUI",
        "required": false,
@@ -1859,6 +2060,17 @@
        "secret": false,
        "summary": "Level of detail of the log lines (0 quiet, 1 normal, 2 and more detailed).",
        "summary_ko": "로그 줄의 자세한 정도 (0 조용히, 1 보통, 2 이상 더 자세히).",
+       "type": "integer",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": null,
+       "name": "LAWLEAN_WORKERS_MAX",
+       "required": false,
+       "secret": false,
+       "summary": "Most workers a running job may be given with the + key or the daemon control. By default the largest of 16, the backend pool capacity and the workers the job runs now.",
+       "summary_ko": "실행 중인 작업에 + 키나 데몬 제어로 줄 수 있는 작업자의 최대 수. 기본값은 16, 백엔드 풀 용량, 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다.",
        "type": "integer",
        "when": ""
       },
@@ -1960,6 +2172,17 @@
       },
       {
        "allowed": null,
+       "default": "~/.lawlean/settings.json",
+       "name": "LAWLEAN_SETTINGS_FILE",
+       "required": false,
+       "secret": false,
+       "summary": "Path of the user settings file (paths, corpus, backends, presets, defaults, pool, hosts).",
+       "summary_ko": "사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로.",
+       "type": "path",
+       "when": ""
+      },
+      {
+       "allowed": null,
        "default": "1",
        "name": "LAWLEAN_TUI",
        "required": false,
@@ -1988,6 +2211,17 @@
        "secret": false,
        "summary": "Level of detail of the log lines (0 quiet, 1 normal, 2 and more detailed).",
        "summary_ko": "로그 줄의 자세한 정도 (0 조용히, 1 보통, 2 이상 더 자세히).",
+       "type": "integer",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": null,
+       "name": "LAWLEAN_WORKERS_MAX",
+       "required": false,
+       "secret": false,
+       "summary": "Most workers a running job may be given with the + key or the daemon control. By default the largest of 16, the backend pool capacity and the workers the job runs now.",
+       "summary_ko": "실행 중인 작업에 + 키나 데몬 제어로 줄 수 있는 작업자의 최대 수. 기본값은 16, 백엔드 풀 용량, 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다.",
        "type": "integer",
        "when": ""
       },
@@ -2128,6 +2362,17 @@
       },
       {
        "allowed": null,
+       "default": "~/.lawlean/settings.json",
+       "name": "LAWLEAN_SETTINGS_FILE",
+       "required": false,
+       "secret": false,
+       "summary": "Path of the user settings file (paths, corpus, backends, presets, defaults, pool, hosts).",
+       "summary_ko": "사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로.",
+       "type": "path",
+       "when": ""
+      },
+      {
+       "allowed": null,
        "default": "1",
        "name": "LAWLEAN_TUI",
        "required": false,
@@ -2156,6 +2401,17 @@
        "secret": false,
        "summary": "Level of detail of the log lines (0 quiet, 1 normal, 2 and more detailed).",
        "summary_ko": "로그 줄의 자세한 정도 (0 조용히, 1 보통, 2 이상 더 자세히).",
+       "type": "integer",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": null,
+       "name": "LAWLEAN_WORKERS_MAX",
+       "required": false,
+       "secret": false,
+       "summary": "Most workers a running job may be given with the + key or the daemon control. By default the largest of 16, the backend pool capacity and the workers the job runs now.",
+       "summary_ko": "실행 중인 작업에 + 키나 데몬 제어로 줄 수 있는 작업자의 최대 수. 기본값은 16, 백엔드 풀 용량, 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다.",
        "type": "integer",
        "when": ""
       },
@@ -2260,6 +2516,17 @@
       },
       {
        "allowed": null,
+       "default": "~/.lawlean/settings.json",
+       "name": "LAWLEAN_SETTINGS_FILE",
+       "required": false,
+       "secret": false,
+       "summary": "Path of the user settings file (paths, corpus, backends, presets, defaults, pool, hosts).",
+       "summary_ko": "사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로.",
+       "type": "path",
+       "when": ""
+      },
+      {
+       "allowed": null,
        "default": "1",
        "name": "LAWLEAN_TUI",
        "required": false,
@@ -2288,6 +2555,17 @@
        "secret": false,
        "summary": "Level of detail of the log lines (0 quiet, 1 normal, 2 and more detailed).",
        "summary_ko": "로그 줄의 자세한 정도 (0 조용히, 1 보통, 2 이상 더 자세히).",
+       "type": "integer",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": null,
+       "name": "LAWLEAN_WORKERS_MAX",
+       "required": false,
+       "secret": false,
+       "summary": "Most workers a running job may be given with the + key or the daemon control. By default the largest of 16, the backend pool capacity and the workers the job runs now.",
+       "summary_ko": "실행 중인 작업에 + 키나 데몬 제어로 줄 수 있는 작업자의 최대 수. 기본값은 16, 백엔드 풀 용량, 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다.",
        "type": "integer",
        "when": ""
       },
@@ -2407,6 +2685,17 @@
       },
       {
        "allowed": null,
+       "default": "~/.lawlean/settings.json",
+       "name": "LAWLEAN_SETTINGS_FILE",
+       "required": false,
+       "secret": false,
+       "summary": "Path of the user settings file (paths, corpus, backends, presets, defaults, pool, hosts).",
+       "summary_ko": "사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로.",
+       "type": "path",
+       "when": ""
+      },
+      {
+       "allowed": null,
        "default": "1",
        "name": "LAWLEAN_TUI",
        "required": false,
@@ -2435,6 +2724,17 @@
        "secret": false,
        "summary": "Level of detail of the log lines (0 quiet, 1 normal, 2 and more detailed).",
        "summary_ko": "로그 줄의 자세한 정도 (0 조용히, 1 보통, 2 이상 더 자세히).",
+       "type": "integer",
+       "when": ""
+      },
+      {
+       "allowed": null,
+       "default": null,
+       "name": "LAWLEAN_WORKERS_MAX",
+       "required": false,
+       "secret": false,
+       "summary": "Most workers a running job may be given with the + key or the daemon control. By default the largest of 16, the backend pool capacity and the workers the job runs now.",
+       "summary_ko": "실행 중인 작업에 + 키나 데몬 제어로 줄 수 있는 작업자의 최대 수. 기본값은 16, 백엔드 풀 용량, 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다.",
        "type": "integer",
        "when": ""
       },

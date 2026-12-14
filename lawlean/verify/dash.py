@@ -7,7 +7,7 @@ import sys
 import time
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 
-from lawlean.platform import dashkit, progress
+from lawlean.platform import dashkit, dashview, progress
 
 
 class Stopped(Exception):
@@ -55,7 +55,25 @@ class Dash:
         progress.phase(name, total or None, unit="law" if total else "step")
         self.log(name + (f" ({total:,})" if total else ""))
 
+    def _rows(self, now: float) -> list[dict]:
+        rows = []
+        for slot in range(self.workers):
+            item, started, n = self.rows.get(slot, ("", 0.0, 0))
+            rows.append({"w": f"w{slot + 1}", "n": str(n), "s": f"{now - started:.0f}" if item else "-",
+                         "item": item or "idle"})
+        return rows
+
+    def _publish(self) -> None:
+        """The worker table goes to the job's progress file, so the terminal client draws it too."""
+        if progress._dir() is None:     # noqa: SLF001
+            return
+        dashview.publish(tables=[dashview.table_model("workers", [("w", "worker", "l", 0), ("n", "finished", "r", 1),
+                                                                   ("s", "seconds", "r", 2), ("item", "item", "l", 0)],
+                                                      self._rows(time.time()))],
+                         state="PAUSED" if self.paused else "")
+
     def draw(self) -> None:
+        self._publish()
         if not self.screen:
             return
         self.screen.draw(self._screen_lines(self.screen.size(), self.screen.theme()))
@@ -68,11 +86,7 @@ class Dash:
         text = f"{self.done:,}/{self.total:,}  {dashkit.per_s(rate)}  ETA {dashkit.dur(eta)}"
         status = L(("PAUSED", "PAUSED") if self.paused else ("running", "okb"),
                    f"   phase: {self.phase_name}   workers {self.limit}/{self.workers}")
-        rows = []
-        for slot in range(self.workers):
-            item, started, n = self.rows.get(slot, ("", 0.0, 0))
-            rows.append({"w": f"w{slot + 1}", "n": str(n), "s": f"{now - started:.0f}" if item else "-",
-                         "item": item or "idle"})
+        rows = self._rows(now)
         cols = [C("w", "worker", "l"), C("n", "finished"), C("s", "seconds"), C("item", "item", "l", 0, (8, 200))]
         return dashkit.batch_screen(size, th, L((f"lawlean {self.title}", "title")),
                                     [status, dashkit.progress_line(self.done, self.total, width, th, text)],
@@ -131,5 +145,6 @@ class Dash:
         self.done += 1
         self.rows[slot] = ("", 0.0, self.rows.get(slot, ("", 0, 0))[2] + 1)
         progress.update(done=self.done)
+        self._publish()
         if not self.tui and (self.done == self.total or self.done % max(1, self.total // 5) == 0):
             print(f"  {self.phase_name}: {self.done:,}/{self.total:,}", file=sys.stderr, flush=True)

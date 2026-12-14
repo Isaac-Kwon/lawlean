@@ -123,8 +123,8 @@ TERMINAL = ("succeeded", "failed", "cancelled", "interrupted")
 
 
 def cmd_jobs_logs(cfg, a) -> int:
-    from lawlean.cli.main import _daemon
-    client = _daemon(cfg, a, start=False)
+    from lawlean.cli.main import _target
+    client = _target(cfg, a, start=False)
     offset = 0
     out = sys.stdout.buffer
     while True:
@@ -152,19 +152,4 @@ def cmd_jobs_logs(cfg, a) -> int:
             if r.status_code == 404 and not offset:
                 print("(no log yet)", file=sys.stderr)
             return 0
-        time.sleep(1.0)
-
-
-def cmd_jobs_watch(cfg, a) -> int:
-    from lawlean.cli.main import _daemon, job_rows
-    client = _daemon(cfg, a, start=False)
-    last = None
-    while True:
-        job = client.get(f"/v1/jobs/{a.job}")
-        row = job_rows([job])[0]
-        if row != last:
-            print("  ".join(str(c) for c in row).rstrip(), flush=True)
-            last = row
-        if job["status"] in TERMINAL:
-            return 0 if job["status"] == "succeeded" else 1
         time.sleep(1.0)

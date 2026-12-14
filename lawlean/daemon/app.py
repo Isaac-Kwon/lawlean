@@ -443,6 +443,11 @@ def create_app(manager: Manager, port: int, origins: list[str], health: dict, sh
     def get_job(job_id: str):
         return manager.view(manager.job(check_job_id(job_id)))
 
+    @api.get("/v1/jobs/{job_id}/samples")
+    def job_samples(job_id: str, limit: int = 5):
+        """Samples of what the job reads and writes (Live I/O tab), newest first; docs/contracts/view.md section 7."""
+        return manager.samples(check_job_id(job_id), limit)
+
     @api.post("/v1/jobs/{job_id}/cancel")
     async def cancel_job(job_id: str, request: Request):
         await body_of(request, {})

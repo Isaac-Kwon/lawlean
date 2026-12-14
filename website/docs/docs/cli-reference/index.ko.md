@@ -1,6 +1,6 @@
 # 명령 레퍼런스
 
-`lawlean-cli schema --json`(`lawlean.cli-schema/v1`)에서 생성한 `lawlean-cli`의 모든 명령입니다. 그룹 9개, 명령 111개, 옵션 1059개를 담고 있습니다. 명령줄이 어떻게 만들어지는지는 [대화형 설명기](explorer.md)에서, 명령이 무엇을 읽고 쓰는지는 [명령 흐름](command-flow.md)에서 볼 수 있습니다.
+`lawlean-cli schema --json`(`lawlean.cli-schema/v1`)에서 생성한 `lawlean-cli`의 모든 명령입니다. 그룹 9개, 명령 111개, 옵션 1277개를 담고 있습니다. 명령줄이 어떻게 만들어지는지는 [대화형 설명기](explorer.md)에서, 명령이 무엇을 읽고 쓰는지는 [명령 흐름](command-flow.md)에서 볼 수 있습니다.
 
 | 그룹 | 명령 | 요약 |
 |---|---|---|
@@ -14,7 +14,7 @@
 | [`ml`](ml.md) | 9 | lawlean-ml의 전용 모델 (선택 설치 패키지). |
 | [`pipeline`](pipeline.md) | 3 | 여러 단계를 순서대로 이어 실행하는 묶음. |
 
-*공통*으로 표시한 옵션은 이를 가진 모든 명령에서 똑같이 동작합니다. 이름, 플래그, 타입, 도움말이 같은 옵션이 3개 이상의 그룹에 걸쳐 명령 8개 이상에 있는 경우입니다 (`common-options.json`: 옵션 13개).
+*공통*으로 표시한 옵션은 이를 가진 모든 명령에서 똑같이 동작합니다. 이름, 플래그, 타입, 도움말이 같은 옵션이 3개 이상의 그룹에 걸쳐 명령 8개 이상에 있는 경우입니다 (`common-options.json`: 옵션 15개).
 
 ## 환경 변수
 
@@ -30,6 +30,7 @@ lawlean이 읽는 모든 환경 변수입니다. 키는 비밀값이라 어디�
 | `LAWLEAN_DESKTOP` | user | `path` |  | lawlean-gui가 시작할 lawlean-desktop 체크아웃. | 체크아웃 옆의 lawlean-desktop을 씁니다. | 없음 (진입점) |
 | `LAWLEAN_EFFORT` | user | `string` |  | Anthropic 백엔드의 추론 강도. | 모델의 기본값을 씁니다. | 17 |
 | `LAWLEAN_GUI_BIN` | user | `path` |  | lawlean-gui가 쓸 패키지된 데스크톱 빌드 실행 파일. | 설치된 빌드나 뷰어 체크아웃을 씁니다. | 없음 (진입점) |
+| `LAWLEAN_HOST` | user | `string` |  | 원격 호스트의 별칭(hosts.local.toml). 데몬을 쓰는 명령이 SSH로 그 호스트의 데몬에 갑니다. `local`은 이 컴퓨터입니다. | 이 컴퓨터의 데몬을 씁니다. | 없음 (진입점) |
 | `LAWLEAN_KEEP_ALIVE` | user | `string` | `30m` | ollama가 모델을 메모리에 두는 시간. | 30m을 씁니다. | 17 |
 | `LAWLEAN_LANG_RETRY` | user | `integer` | `1` | 엉뚱한 언어로 온 답을 다시 묻는 횟수. | 1을 씁니다. | 17 |
 | `LAWLEAN_LAWS` | user | `path` |  | Lean 머리말에 쓰는 법령 이름이 든 laws.jsonl. | 체크아웃이나 작업 공간에서 가장 가까운 out/을 찾아 씁니다. | 16 |
@@ -49,14 +50,18 @@ lawlean이 읽는 모든 환경 변수입니다. 키는 비밀값이라 어디�
 | `LAWLEAN_REPO` | user | `path` |  | 작업을 실행할 lawlean 체크아웃의 루트. | 설치된 패키지가 있는 디렉터리를 씁니다. | 전체 |
 | `LAWLEAN_SECRETS_FILE` | user | `path` | `~/.lawlean/secrets.json` | API 키를 담은 JSON 파일 경로 (키와 같은 이름의 환경 변수가 있으면 그쪽이 우선합니다). | ~/.lawlean/secrets.json을 씁니다. | 17 |
 | `LAWLEAN_SEED` | user | `integer` | `42` | 모델 표집의 시드. | 42를 씁니다. | 17 |
+| `LAWLEAN_SETTINGS_FILE` | user | `path` | `~/.lawlean/settings.json` | 사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로. | ~/.lawlean/settings.json이 있으면 그 파일을 씁니다. | 전체 |
+| `LAWLEAN_SSH` | user | `string` |  | 원격 호스트에 쓰는 ssh 프로그램과 앞쪽에 고정하는 인자(JSON 목록이나 명령줄). | PATH의 `ssh`를 씁니다. | 없음 (진입점) |
 | `LAWLEAN_TIMEOUT` | user | `number` | `600` | 모델 요청 하나를 포기하기까지의 시간(초). | 600을 씁니다. | 17 |
 | `LAWLEAN_TUI` | user | `boolean` | `1` | 0이면 전체 화면 대시보드 대신 일반 줄로 출력합니다. | 터미널에서는 대시보드를 보여 줍니다. | 전체 |
 | `LAWLEAN_UNITS` | user | `path` |  | Lean 역번역에 쓰는 units.jsonl. | 명령이 안내 문구와 함께 멈춥니다. | `lean.backtranslate` |
-| `LAWLEAN_USER_CONFIG` | user | `path` |  | 사용자 설정 파일 경로. | 사용자 설정 디렉터리의 lawlean/lawlean.toml을 씁니다. | 전체 |
+| `LAWLEAN_USER_CONFIG` | user | `path` |  | 사용자 설정 파일 경로. | 사용자 설정 디렉터리의 config.toml을 씁니다. Windows는 %APPDATA%/lawlean/config.toml, macOS는 ~/Library/Application Support/lawlean/config.toml, 그 밖에는 $XDG_CONFIG_HOME/lawlean/config.toml 또는 ~/.config/lawlean/config.toml입니다 (이전 형식. LAWLEAN_SETTINGS_FILE 참고). | 전체 |
 | `LAWLEAN_VERBOSE` | user | `integer` | `1` | 로그 줄의 자세한 정도 (0 조용히, 1 보통, 2 이상 더 자세히). | 1을 씁니다. | 전체 |
 | `LAWLEAN_VIEWER` | user | `path` |  | 이전 구성: desktop/ 폴더에 셸이 있는 lawlean-viewer 체크아웃. | lawlean-desktop을 먼저 찾습니다. | 없음 (진입점) |
+| `LAWLEAN_WORKERS_MAX` | user | `integer` |  | 실행 중인 작업에 + 키나 데몬 제어로 줄 수 있는 작업자의 최대 수. 기본값은 16, 백엔드 풀 용량, 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다. | 작업마다 계산합니다. | 전체 |
 | `LAWLEAN_WORKSPACE` | user | `path` |  | 작업 공간 디렉터리 (data/, out/과 저장소들이 있는 폴더). | 현재 위치에서 위로 올라가며 처음 만나는, data/legalize-kr이 있는 디렉터리를 씁니다. | 전체 |
 | `NO_COLOR` | user | `boolean` |  | 비어 있지 않은 값이면 색을 끕니다. | 색을 씁니다. | 전체 |
+| `NVIDIA_API_KEY` | user | `string` | 비밀값 | NVIDIA API(OpenAI 호환)의 API 키. api_key_env로 이 이름을 지정한 pool 항목이 씁니다. | 이 이름을 지정한 pool 항목이 시작되지 않습니다. | 17 |
 | `OLLAMA_HOST` | user | `string` |  | ollama 또는 OpenAI 호환 서버의 주소. | 이 컴퓨터의 서버를 씁니다 (ollama는 11434번, openai는 8000번 포트). | 17 |
 | `OPENAI_API_KEY` | user | `string` | 비밀값 | OpenAI 호환 서버가 키를 요구할 때 쓰는 API 키. | 키를 보내지 않습니다. | 17 |
 | `OPENROUTER_API_KEY` | user | `string` | 비밀값 | OpenRouter의 API 키. | openrouter 백엔드가 시작되지 않습니다. | 17 |
@@ -64,6 +69,7 @@ lawlean이 읽는 모든 환경 변수입니다. 키는 비밀값이라 어디�
 | `APPDATA` | system | `path` |  | Windows에서 사용자 설정 디렉터리의 기준 위치. | 대신 홈 디렉터리에서 설정을 찾습니다. | 전체 |
 | `ConEmuANSI` | system | `string` |  | ConEmu가 ANSI를 이해하면 ON입니다. 유니코드 글리프를 고릅니다. | 콘솔 코드 페이지로 정합니다. | 전체 |
 | `LAWLEAN_LAWGO_BASE` | dev | `string` |  | 모의 law.go.kr 서버 주소. 이 컴퓨터의 주소만 받습니다. | 실제 law.go.kr 주소를 씁니다. | 없음 (진입점) |
+| `LAWLEAN_LIVE_HOST` | dev | `string` |  | 원격 전송을 실제로 확인하는 선택 시험에 쓸 호스트 별칭. | 그 시험을 건너뜁니다. | 없음 (진입점) |
 | `LAWLEAN_PROGRESS` | internal | `path` |  | 작업이 진행 상황 파일을 쓰는 디렉터리. 실행기가 작업마다 설정합니다. | 진행 상황 파일을 쓰지 않습니다. | 전체 |
 | `LAWLEAN_PROGRESS_PHASE` | internal | `string` |  | 작업의 하위 프로세스에 넘기는 단계 이름. lawlean이 설정합니다. | 단계 이름을 쓰지 않습니다. | 전체 |
 | `LAWLEAN_PYTHON` | dev | `path` |  | 점검 스크립트와 문서 빌드가 쓸 파이썬 해석기. | 체크아웃의 .venv를 씁니다. | 없음 (진입점) |
@@ -86,6 +92,7 @@ lawlean이 읽는 모든 환경 변수입니다. 키는 비밀값이라 어디�
 | `corpora` | Corpora pinned in corpus.lock.json, with whether a checkout is present. |
 | `corpus_kinds` | Corpus kinds of the pipeline: law, admrule, ordinance, precedent. |
 | `data_dirs` | The data directory and the corpus and collection directories below it. |
+| `hosts` | Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer. |
 | `lawgo_targets` | Target names of the law.go.kr collector catalog (scripts/lawgo_catalog.py). |
 | `laws` | Laws of the current 01_enumerate run: uid and title (the corpus at the pinned commit). |
 | `lean_dirs` | Directories that hold a Lean project (lakefile): the lawlean repository and sibling repos. |

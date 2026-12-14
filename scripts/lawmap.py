@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from lawlean.lawmap import domains, inputs, stage                       # noqa: E402
-from lawlean.platform import dashkit                                    # noqa: E402
+from lawlean.platform import dashkit, progress as job_progress           # noqa: E402
 from lawlean.quality import runio                                       # noqa: E402
 from lawlean.quality.stagerun import stage_run                          # noqa: E402
 
@@ -42,6 +42,7 @@ def make_progress(plain: bool):
         now = time.monotonic()
         if s["phase"] not in seen:
             seen.append(s["phase"])
+        job_progress.step(s["phase"], s["done"])                  # the job's progress file
         if board is None:
             if ticker.due() or s["done"] == 0:
                 print(f"[{int(now - t0):4d}s] {s['phase']}: {s['done']:,}", file=sys.stderr, flush=True)

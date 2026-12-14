@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Load balancing over several LLM endpoints from one JSON file (local Ollama, vLLM/NVIDIA-style OpenAI APIs,
 OpenRouter). The pool has the same interface as lawlean.llm.ollama.Ollama (chat_json, ping, model, backend, host),
-so every script takes it via make_client(); select it with --backends FILE or LAWLEAN_BACKENDS=FILE.
+so every script takes it via make_client(); select it with --backends FILE or LAWLEAN_BACKENDS=FILE, or put the same
+object under "pool" in ~/.lawlean/settings.json (--backends, --backend, LAWLEAN_BACKENDS and LAWLEAN_BACKEND win over it).
 
 Scheduling: each request goes to the endpoint with the most free capacity (weight × free share of
 max_concurrency) that is under its requests-per-minute and daily limits and not cooling down. On failure the
@@ -39,6 +40,7 @@ from pathlib import Path
 from typing import Any
 
 from lawlean.llm.ollama import AnswerError, Ollama, OllamaError
+from lawlean.platform import config
 
 USAGE = Path(os.environ.get("LAWLEAN_POOL_USAGE") or Path.home() / ".cache" / "lawlean" / "pool_usage.json")
 
@@ -47,9 +49,10 @@ class Endpoint:
     def __init__(self, cfg: dict[str, Any]):
         self.cfg = cfg
         self.name = cfg["name"]
-        key = os.environ.get(cfg["api_key_env"], "") if cfg.get("api_key_env") else cfg.get("api_key")
+        # environment first, then ~/.lawlean/secrets.json (lawlean.platform.config.get_secret)
+        key = (config.get_secret(cfg["api_key_env"]) or "") if cfg.get("api_key_env") else cfg.get("api_key")
         if cfg.get("api_key_env") and not key:
-            raise ValueError(f"{self.name}: 환경변수 {cfg['api_key_env']} 가 비어 있음")
+            raise ValueError(f"{self.name}: {cfg['api_key_env']} is not set (environment or ~/.lawlean/secrets.json)")
         if cfg.get("backend") == "anthropic":
             from lawlean.llm.claude import Claude
             self.client = Claude(cfg.get("model"), cfg.get("max_tokens"), cfg.get("timeout"), name=self.name)
@@ -146,7 +149,8 @@ class Pool:
         self.seed = self.eps[0].client.seed
         self.num_ctx = self.eps[0].client.num_ctx
         self.capacity = sum(e.max_conc for e in self.eps)
-        self.workers = self.workers_cfg or self.capacity
+        # --workers > pool "workers" > settings.json defaults.workers > sum of max_concurrency
+        self.workers = self.workers_cfg or config.settings_workers() or self.capacity
 
     @staticmethod
     def _today() -> str:
@@ -293,6 +297,11 @@ def make_client(host: str | None = None, model: str | None = None, num_ctx: int 
     path = backends or (None if backend else os.environ.get("LAWLEAN_BACKENDS"))
     if path:
         return Pool.from_file(path)
+    # order: --backends > --backend > LAWLEAN_BACKENDS > LAWLEAN_BACKEND > settings.json pool > single-backend defaults
+    if not backend and not os.environ.get("LAWLEAN_BACKEND"):
+        setting = config.pool_setting()
+        if setting:
+            return Pool(setting[0], setting[1])
     if (backend or os.environ.get("LAWLEAN_BACKEND") or "").lower() == "anthropic":
         from lawlean.llm.claude import Claude
         return Claude(model, max_tokens)

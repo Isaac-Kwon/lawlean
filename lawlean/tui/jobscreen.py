@@ -10,9 +10,14 @@ from __future__ import annotations
 import datetime as dt
 import time
 
-from lawlean.platform import dashkit
+from lawlean.platform import dashkit, dashview
 
-TABS = (("state", "Job state"), ("progress", "Progress state view"))
+TABS = (("state", "Dashboard"), ("io", "Live I/O"), ("progress", "Progress state view"))
+TAB_KO = {"Dashboard": "대시보드", "Live I/O": "실시간 입출력", "Progress state view": "진행 상태 보기"}
+INTERVALS = (0.5, 1.0, 1.5, 2.0, 3.0, 5.0)      # seconds between polls of the Live I/O tab; 1.5 is the default
+DEFAULT_INTERVAL = 1.5
+IO_KEYS = [(", .", "refresh rate")]
+KEYS_READONLY = [("esc", "back"), ("tab", "other tab"), ("1 2 3", "tabs")]
 KEYS = [("esc", "back"), ("tab", "other tab"), ("c", "cancel"), ("p", "stop"), ("r", "resume"), ("space", "hold"), ("+ -", "workers"),
         ("[ ]", "gap")]
 
@@ -37,11 +42,13 @@ def progress_lines(job: dict) -> list[str]:
     return lines
 
 
-def tab_line(tab: str) -> dashkit.Line:
-    """The two tabs of the job screen, the active one marked."""
+def tab_line(tab: str, readonly: bool = False, lang: str = "en") -> dashkit.Line:
+    """The tabs of the job screen, the active one marked."""
     ln = dashkit.Line()
-    for key, name in TABS:
-        ln.add(f" {name} ", "sel" if key == tab else "dim").add(" ")
+    for i, (key, name) in enumerate(TABS, 1):
+        ln.add(f" {i} {TAB_KO.get(name, name) if lang == 'ko' else name} ", "sel" if key == tab else "dim").add(" ")
+    if readonly:
+        ln.add(" attached, read-only (no controls)", "warn")
     return ln
 
 
@@ -72,44 +79,87 @@ def peek_section(job: dict, th: dashkit.Theme, width: int, now: float | None = N
     return D.Section(title, lines, D.Line((f"updated {age} s ago", "dim")))
 
 
-def job_lines(job: dict, log: list[str], size: tuple[int, int], glyphs: str = "unicode", color: bool = True,
-              tab: str = "state", now: float | None = None) -> list[str]:
-    th = dashkit.Theme(glyphs, color)
+def wrap(text: str, width: int, lines: int) -> list[str]:
+    """`text` (white space made single) in at most `lines` lines of `width` columns; wide characters count two columns
+    (dashkit.dw), a word is broken only when it is longer than a line, and the last line ends with an ellipsis when
+    something is left."""
+    words, out, cur = " ".join(text.split()).split(" "), [], ""
+    width = max(4, width)
+    for word in words:
+        while dashkit.dw(word) > width:                          # a word longer than a line: break it by columns
+            room, k = width - (dashkit.dw(cur) + (1 if cur else 0)), 0
+            if room < 2:
+                out.append(cur)
+                cur = ""
+                continue
+            while k < len(word) and dashkit.dw(word[:k + 1]) <= room:
+                k += 1
+            cur = (cur + " " if cur else "") + word[:k]
+            out.append(cur)
+            cur, word = "", word[k:]
+        if not word:
+            continue
+        if cur and dashkit.dw(cur) + 1 + dashkit.dw(word) > width:
+            out.append(cur)
+            cur = word
+        else:
+            cur = (cur + " " if cur else "") + word
+    if cur or not out:
+        out.append(cur)
+    if len(out) > lines:
+        out = out[:lines]
+        out[-1] = dashkit.cut(out[-1] + " " * 2, width - 1).rstrip() + dashkit.GLYPHS["unicode"]["ell"]
+    return out
+
+
+def io_section(samples: dict | None, width: int, room: int, now: float | None = None, interval: float = DEFAULT_INTERVAL,
+               lang: str = "en") -> list[dashkit.Section]:
+    """The Live I/O tab: the newest items with their input and output excerpts, item id, worker and time."""
     D = dashkit
-    p = job.get("progress") or {}
-    title = D.Line((f"{job['stage']}", "title"), (f"  {job['status']}", "dim"))
-    head = [tab_line(tab), D.Line(f"job {job['job_id']}  run {job['run_id'] or '-'}")]
-    if job.get("waiting_for"):
-        head.append(D.Line((f"waits for {', '.join(job['waiting_for'])}", "dim")))
-    if p.get("total"):
-        head.append(D.progress_line(p.get("done") or 0, p["total"], max(20, size[0] - 4), th))
-    head += [D.Line(x) for x in progress_lines(job)]
-    if job.get("error"):
-        head.append(D.Line((f"error: {job['error']}", "fail")))
+    now = time.time() if now is None else now
+    title = D.Line((TAB_KO["Live I/O"] if lang == "ko" else "live input / output", "title"))
+    right = D.Line((f"every {interval:g} s", "dim"))
+    items = (samples or {}).get("items") or []
+    if not items:
+        say = "No samples yet. A stage that sends them does so while it works; not every stage does."
+        return [D.Section(title, [D.Line((say, "dim"))], right)]
+    avail = max(3, room - 1)
+    shown = items[:max(1, min(5, avail // 3))]
+    per = max(3, avail // len(shown))
+    each = max(1, (per - 2) // 2)                                  # lines of input and of output per item
+    body = max(8, width - 6)
+    lines: list[D.Line] = []
+    for it in shown:
+        t = it.get("t") or 0
+        age = max(0, int(now - t))
+        head = D.Line((str(it.get("item", "")), "b"))
+        if it.get("worker"):
+            head.add("  " + str(it["worker"]), "acc")
+        head.add("  " + time.strftime("%H:%M:%S", time.localtime(t)) + f" ({age} s ago)", "dim")
+        if it.get("note"):
+            head.add("  " + str(it["note"]), "dim")
+        lines.append(head)
+        for label, key, role in (("in ", "input", "acc"), ("out", "output", "ok")):
+            text = str(it.get(key) or "")
+            for k, part in enumerate(wrap(text, body, each) if text else ["-"]):
+                lines.append(D.Line(("  " + (label if k == 0 else "   ") + " ", role), part))
+        lines.append(D.Line())
+    return [D.Section(title, lines[:max(1, avail)], right)]
+
+
+def job_lines(job: dict, log: list[str], size: tuple[int, int], glyphs: str = "unicode", color: bool = True,
+              tab: str = "state", now: float | None = None, keys: list | None = None, readonly: bool = False,
+              samples: dict | None = None, interval: float = DEFAULT_INTERVAL, lang: str = "en") -> list[str]:
+    """The job screen: the shared dashboard (lawlean/platform/dashview.py), the same drawing a script makes alone. The
+    Live I/O tab shows samples of what the job reads and writes; the progress tab shows only the status and the live
+    excerpt of the current step."""
+    th = dashkit.Theme(glyphs, color)
+    tabs = tab_line(tab, readonly, lang)
+    keys = list(KEYS if keys is None else keys)
     if tab == "progress":
-        return D.batch_screen(size, th, title, head, [peek_section(job, th, size[0] - 4, now)], log, keys=KEYS)
-    tables = []
-    groups = p.get("groups") or []
-    if groups:
-        cols = [D.Col("name", "target", "l", flex=(8, 40)), D.Col("done", "done"), D.Col("ok", "ok", prio=2),
-                D.Col("failed", "failed", prio=1)]
-        rows = [{"name": g["name"], "done": f"{g['done']:,}/{g['total']:,}", "ok": g["ok"], "failed": g["failed"]}
-                for g in groups]
-        tables.append(D.table_section("targets", cols, rows, th, size[0] - 4))
-    workers = p.get("workers") or []
-    if workers:
-        cols = [D.Col("name", "worker", "l"), D.Col("item", "working on", "l", flex=(10, 40)),
-                D.Col("state", "state", "l", prio=3), D.Col("done", "done"), D.Col("ok", "ok", prio=2),
-                D.Col("failed", "failed", prio=1), D.Col("latency", "latency", prio=4)]
-        rows = []
-        for w in workers:
-            busy = bool(w["item"]) or w.get("latency") is not None
-            rows.append({"name": w["name"], "item": w["item"] or "idle", "state": w.get("state", ""),
-                         "done": ("" if not busy else f"{w['done']}/{w['total']}" if w.get("total") else w["done"]),
-                         "ok": w["ok"] if busy else "", "failed": w["failed"] if busy else "",
-                         "latency": f"{w['latency']:.2f} s" if w.get("latency") is not None else ""})
-        tables.append(D.table_section("workers", cols, rows, th, size[0] - 4))
-    errors = p.get("errors") or []
-    if errors:
-        tables.append(D.Section(D.Line(("recent errors", "title")), [D.Line(e) for e in errors[-6:]]))
-    return D.batch_screen(size, th, title, head, tables, log, keys=KEYS)
+        return dashview.screen(job, log, size, th, now, lang, keys, tabs, extra=[peek_section(job, th, size[0] - 4, now)],
+                               only=("overall",))
+    if tab == "io":
+        return dashview.screen(job, [], size, th, now, lang, keys + IO_KEYS, tabs, only=("overall",),
+                               extra_fn=lambda room, width: io_section(samples, width, room, now, interval, lang))
+    return dashview.screen(job, log, size, th, now, lang, keys, tabs)

@@ -21,6 +21,7 @@ Nothing is invented. What the code does not declare is listed under `gaps`:
   * `tool_outputs`: tools write into `<run>/tool/` and declare no artifact of their own,
   * `tool_inputs`: tools with no option that selects a run, so no declared input,
   * `run_inputs_unspecified`: options that take any run (no `artifact` or `stage` argument),
+  * `undescribed`: an artifact or command without an English and Korean description.
   * `unproduced_artifacts`: an input names an artifact that no registered stage outputs.
 """
 from __future__ import annotations
@@ -86,7 +87,7 @@ def build_flow(doc: dict | None = None) -> dict:
         return sorted({o.artifact for o in s.outputs if not o.optional}) if s else []
 
     nodes, edges_raw = [], []
-    gaps = {"tool_outputs": [], "tool_inputs": [], "run_inputs_unspecified": [], "unproduced_artifacts": []}
+    gaps = {"tool_outputs": [], "tool_inputs": [], "run_inputs_unspecified": [], "unproduced_artifacts": [], "undescribed": []}
 
     for c in cmds:
         node = {"id": c["id"], "group": c["group"], "name": c["name"], "kind": c["kind"], "target": c["target"], "summary": c["summary"],
@@ -94,7 +95,11 @@ def build_flow(doc: dict | None = None) -> dict:
                 "inputs": [], "outputs": [], "env": list(c.get("env") or []), "secrets": list(c.get("secrets") or []),
                 "required_options": [{"name": o["name"], "flag": o["flags"][0], "positional": bool(o.get("positional")),
                                       "type": o["type"]}
-                                     for o in c["options"] if o["required"] and o["name"] != "input_run"]}
+                                     for o in c["options"] if o["required"] and o["name"] != "input_run"],
+                # what a script needs of the options a plan puts on the command line: required ones, runs it reads, --input-run
+                "options": {o["name"]: {"type": o["type"], "multiple": bool(o["multiple"]), "help": o.get("help") or "",
+                                        "help_ko": o.get("help_ko") or ""}
+                            for o in c["options"] if o["required"] or o["provider"] in ("runs", "sym_runs") or o["name"] == "input_run"}}
         s = registry.get(c["target"]) if c["kind"] in ("stage", "tool") else None
         if s is not None:
             if c["kind"] == "stage":
@@ -166,7 +171,12 @@ def build_flow(doc: dict | None = None) -> dict:
     for e in grouped.values():
         e["artifacts"].sort(key=lambda a: (a["artifact"] or "~", a["option"]))
     edges = sorted(grouped.values(), key=lambda e: (e["from"], e["to"]))
-    artifacts = {a: {"paths": list(stages.ART.get(a, ())), "producers": sorted(p)} for a, p in sorted(producers.items())}
+    adoc = stages.ARTIFACT_DOC
+    artifacts = {a: {"paths": list(stages.ART.get(a, ())), "producers": sorted(p),
+                     "desc": adoc.get(a, ("", ""))[0], "desc_ko": adoc.get(a, ("", ""))[1]}
+                 for a, p in sorted(producers.items())}
+    gaps["undescribed"] = sorted([f"artifact {a}" for a, v in artifacts.items() if not (v["desc"] and v["desc_ko"])]
+                                 + [f"command {n['id']}" for n in nodes if not (n.get("summary") and n.get("summary_ko"))])
     gaps["unproduced_artifacts"] = sorted(set(gaps["unproduced_artifacts"]))
     env = {e["name"]: {k: e[k] for k in ("summary", "summary_ko", "type", "default", "allowed", "secret", "scope")}
            for e in doc.get("env", []) if e["scope"] == "user"}

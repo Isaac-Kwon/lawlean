@@ -1,6 +1,8 @@
 {
  "artifacts": {
   "aliases": {
+   "desc": "Corpus-wide table of short law names and the laws they point to.",
+   "desc_ko": "법령 약칭과 대상 법령을 모은 말뭉치 전체 표.",
    "paths": [
     "aliases_global.json"
    ],
@@ -9,6 +11,8 @@
    ]
   },
   "analysis": {
+   "desc": "Results of the rule-based analyses on the graph.",
+   "desc_ko": "그래프에 대한 규칙 기반 분석 결과.",
    "paths": [
     "analysis/"
    ],
@@ -23,6 +27,8 @@
    ]
   },
   "article_order": {
+   "desc": "Article order within each law.",
+   "desc_ko": "법령별 조문 순서.",
    "paths": [
     "article_order/"
    ],
@@ -31,6 +37,8 @@
    ]
   },
   "base_links": {
+   "desc": "Links from the corpus to the base vocabulary.",
+   "desc_ko": "말뭉치에서 기본 어휘로 가는 연결.",
    "paths": [
     "base_links/"
    ],
@@ -39,6 +47,8 @@
    ]
   },
   "batch_mapping": {
+   "desc": "Downloaded batch results mapped back to articles and rechecked.",
+   "desc_ko": "내려받은 배치 결과를 조문에 대응시켜 다시 확인한 결과.",
    "paths": [
     "recover/"
    ],
@@ -47,6 +57,8 @@
    ]
   },
   "batch_results": {
+   "desc": "Raw batch results downloaded from the provider.",
+   "desc_ko": "제공자에서 내려받은 배치 원결과.",
    "paths": [
     "sym_run/run/batches/"
    ],
@@ -56,6 +68,8 @@
    ]
   },
   "batch_state": {
+   "desc": "State of a batch run (submitted batches and their status).",
+   "desc_ko": "배치 실행 상태(제출한 배치와 진행 상황).",
    "paths": [
     "sym_run/run/batch_state.json"
    ],
@@ -64,6 +78,8 @@
    ]
   },
   "batch_stats": {
+   "desc": "Token and cost statistics of a batch run.",
+   "desc_ko": "배치 실행의 토큰과 비용 통계.",
    "paths": [
     "sym_run/run/batch_stats.md",
     "sym_run/run/batch_stats.json"
@@ -73,6 +89,8 @@
    ]
   },
   "catalog_report": {
+   "desc": "Query catalog (statistics and text search) built from adopted runs.",
+   "desc_ko": "채택한 실행으로 만든 조회 카탈로그(통계와 본문 검색).",
    "paths": [
     "index.json"
    ],
@@ -81,6 +99,8 @@
    ]
   },
   "ccourt": {
+   "desc": "Constitutional Court decisions.",
+   "desc_ko": "헌법재판소 결정 목록.",
    "paths": [
     "ccourt.jsonl"
    ],
@@ -89,6 +109,8 @@
    ]
   },
   "check_report": {
+   "desc": "Defect check results from Python and Lean.",
+   "desc_ko": "Python과 Lean 결함 검사 결과.",
    "paths": [
     "check/"
    ],
@@ -97,6 +119,8 @@
    ]
   },
   "closure": {
+   "desc": "Concept closure of a term, article, actor or act.",
+   "desc_ko": "용어, 조문, 주체, 행위의 개념 폐포.",
    "paths": [
     "closure/"
    ],
@@ -105,6 +129,8 @@
    ]
   },
   "coverage_report": {
+   "desc": "Source-to-IR coverage gate results (omissions and anchors).",
+   "desc_ko": "원문에서 IR로의 누락 검사 결과(누락과 앵커).",
    "paths": [
     "coverage/"
    ],
@@ -113,6 +139,8 @@
    ]
   },
   "decomp": {
+   "desc": "Sentences split into clauses.",
+   "desc_ko": "문장을 절로 나눈 결과.",
    "paths": [
     "decomp/"
    ],
@@ -121,6 +149,8 @@
    ]
   },
   "docs_admrule": {
+   "desc": "Enumerated administrative-rule documents.",
+   "desc_ko": "열거한 행정규칙 문서.",
    "paths": [
     "docs_admrule.jsonl"
    ],
@@ -129,6 +159,8 @@
    ]
   },
   "docs_ordinance": {
+   "desc": "Enumerated ordinance documents.",
+   "desc_ko": "열거한 자치법규 문서.",
    "paths": [
     "docs_ordinance.jsonl"
    ],
@@ -137,6 +169,8 @@
    ]
   },
   "docs_precedent": {
+   "desc": "Enumerated precedent documents.",
+   "desc_ko": "열거한 판례 문서.",
    "paths": [
     "docs_precedent.jsonl"
    ],
@@ -145,6 +179,8 @@
    ]
   },
   "edges": {
+   "desc": "Reference edges between statute units (who cites what).",
+   "desc_ko": "법령 단위 사이의 인용 간선(누가 무엇을 인용하는지).",
    "paths": [
     "edges.jsonl"
    ],
@@ -153,6 +189,8 @@
    ]
   },
   "edges_admrule": {
+   "desc": "Reference edges of administrative-rule documents.",
+   "desc_ko": "행정규칙 문서의 인용 간선.",
    "paths": [
     "edges_admrule.jsonl"
    ],
@@ -161,6 +199,8 @@
    ]
   },
   "edges_ordinance": {
+   "desc": "Reference edges of ordinance documents.",
+   "desc_ko": "자치법규 문서의 인용 간선.",
    "paths": [
     "edges_ordinance.jsonl"
    ],
@@ -169,6 +209,8 @@
    ]
   },
   "edges_precedent": {
+   "desc": "Reference edges of precedent documents.",
+   "desc_ko": "판례 문서의 인용 간선.",
    "paths": [
     "edges_precedent.jsonl"
    ],
@@ -178,6 +220,8 @@
    ]
   },
   "enumerate_report": {
+   "desc": "Summary of the enumeration step (counts and skipped items).",
+   "desc_ko": "열거 단계 요약(건수와 건너뛴 항목).",
    "paths": [
     "enumerate_report.json"
    ],
@@ -186,6 +230,8 @@
    ]
   },
   "graph_report": {
+   "desc": "Report of the graph build, with unresolved names.",
+   "desc_ko": "그래프 구축 보고서와 풀리지 않은 이름 목록.",
    "paths": [
     "graph_report.json",
     "unresolved_names.json"
@@ -195,6 +241,8 @@
    ]
   },
   "implicit_terms": {
+   "desc": "Implicit cross-law term links and their report.",
+   "desc_ko": "법령 사이의 암묵적 용어 연결과 보고서.",
    "paths": [
     "implicit_terms.jsonl",
     "implicit_terms_report.md"
@@ -204,6 +252,8 @@
    ]
   },
   "law_graph": {
+   "desc": "Law-level graph: node and edge tables (CSV) and the law order.",
+   "desc_ko": "법령 단위 그래프(노드와 간선 CSV)와 법령 순서.",
    "paths": [
     "law_nodes.csv",
     "law_edges.csv",
@@ -214,6 +264,8 @@
    ]
   },
   "lawgo_collect": {
+   "desc": "Answers collected from the law.go.kr Open API.",
+   "desc_ko": "국가법령정보 Open API에서 모은 답변.",
    "paths": [
     "collect.json"
    ],
@@ -222,6 +274,8 @@
    ]
   },
   "lawgo_collect_all": {
+   "desc": "Answers collected for every law.go.kr Open API target except case law.",
+   "desc_ko": "판례를 뺀 국가법령정보 Open API 전체 대상의 답변.",
    "paths": [
     "collect_all.json"
    ],
@@ -230,6 +284,8 @@
    ]
   },
   "lawgo_network": {
+   "desc": "Inter-law network built from the collected law.go.kr answers.",
+   "desc_ko": "모은 국가법령정보 답변으로 만든 법령 간 네트워크.",
    "paths": [
     "network/"
    ],
@@ -238,6 +294,8 @@
    ]
   },
   "lawgo_reconcile": {
+   "desc": "Comparison of the law.go.kr network with the reference graph.",
+   "desc_ko": "국가법령정보 네트워크와 인용 그래프의 비교.",
    "paths": [
     "reconcile/"
    ],
@@ -246,6 +304,8 @@
    ]
   },
   "lawmap": {
+   "desc": "Law map data (domains, folding, aggregated cross-law edges, finding counts).",
+   "desc_ko": "법령 지도 데이터(영역, 접기, 합친 법령 간 간선, 발견 건수).",
    "paths": [
     "lawmap.json"
    ],
@@ -254,6 +314,8 @@
    ]
   },
   "laws": {
+   "desc": "Table of enumerated statutes (one row per law).",
+   "desc_ko": "열거한 법령 목록(법령 하나가 한 줄).",
    "paths": [
     "laws.jsonl"
    ],
@@ -262,6 +324,8 @@
    ]
   },
   "llm_answers": {
+   "desc": "Per-article LLM answers (classify, ir, refcheck, lean, holding, conflict).",
+   "desc_ko": "조문별 LLM 답변(분류, IR, 인용 확인, Lean, 판시, 충돌).",
    "paths": [
     "llm/"
    ],
@@ -270,6 +334,8 @@
    ]
   },
   "llm_usage": {
+   "desc": "Per-call log of the symbolic IR run (tokens and cost).",
+   "desc_ko": "기호 IR 실행의 호출별 기록(토큰과 비용).",
    "paths": [
     "sym_run/run/runlog/"
    ],
@@ -278,6 +344,8 @@
    ]
   },
   "parsed_docs": {
+   "desc": "Parsed statute documents, one file per law.",
+   "desc_ko": "법령별로 파싱한 문서(법령마다 파일 하나).",
    "paths": [
     "parsed/"
    ],
@@ -287,6 +355,8 @@
    ]
   },
   "predicates": {
+   "desc": "Clause-final predicates and action families.",
+   "desc_ko": "절 끝 서술어와 행위 계열 분류.",
    "paths": [
     "predicates/"
    ],
@@ -295,6 +365,8 @@
    ]
   },
   "rule_checks": {
+   "desc": "Rule-check findings that need no IR (citation wording, sanction to deleted article, deeming).",
+   "desc_ko": "IR 없이 하는 규칙 검사 결과(인용 문구, 삭제 조문 제재, 간주 규정).",
    "paths": [
     "rule_checks/"
    ],
@@ -303,6 +375,8 @@
    ]
   },
   "sym_answers": {
+   "desc": "Raw symbolic IR answers from the LLM.",
+   "desc_ko": "LLM이 낸 기호 IR 원답변.",
    "paths": [
     "sym_run/run/answers.jsonl"
    ],
@@ -311,6 +385,8 @@
    ]
   },
   "sym_axes": {
+   "desc": "IR answers with direct object and subject matter filled in.",
+   "desc_ko": "직접 대상과 사항을 채운 IR 답변.",
    "paths": [
     "sym_run/run/answers_axes.jsonl",
     "sym_run/run/answers_with_axes.jsonl"
@@ -320,6 +396,8 @@
    ]
   },
   "sym_lean": {
+   "desc": "Lean files generated from the IR answers.",
+   "desc_ko": "IR 답변에서 만든 Lean 파일.",
    "paths": [
     "sym_run/run/lean/"
    ],
@@ -328,6 +406,8 @@
    ]
   },
   "sym_merged": {
+   "desc": "IR answers merged to one row per article.",
+   "desc_ko": "조문당 한 줄로 합친 IR 답변.",
    "paths": [
     "sym_run/run/answers_merged.jsonl"
    ],
@@ -336,6 +416,8 @@
    ]
   },
   "sym_plan": {
+   "desc": "Plan of articles to send to the symbolic IR run.",
+   "desc_ko": "기호 IR 실행에 보낼 조문 계획.",
    "paths": [
     "sym_run/run/plan.tsv"
    ],
@@ -344,6 +426,8 @@
    ]
   },
   "sym_report": {
+   "desc": "Report of a symbolic IR run (or a comparison of runs).",
+   "desc_ko": "기호 IR 실행 보고서(또는 실행 비교).",
    "paths": [
     "sym_run/run/report.json",
     "sym_run/run/report.md"
@@ -354,6 +438,8 @@
    ]
   },
   "term_clusters": {
+   "desc": "Frequent terms and their clusters.",
+   "desc_ko": "빈출 용어와 그 묶음.",
    "paths": [
     "terms/"
    ],
@@ -362,6 +448,8 @@
    ]
   },
   "term_types": {
+   "desc": "Rule-based type of each term (table and summary).",
+   "desc_ko": "규칙으로 매긴 용어 유형(표와 요약).",
    "paths": [
     "terms/term_types.tsv",
     "terms/types.md",
@@ -372,6 +460,8 @@
    ]
   },
   "term_uses": {
+   "desc": "Places where a defined term is used.",
+   "desc_ko": "정의어가 쓰인 위치 목록.",
    "paths": [
     "term_uses.jsonl"
    ],
@@ -380,6 +470,8 @@
    ]
   },
   "term_uses_admrule": {
+   "desc": "Places where terms are used in administrative-rule documents.",
+   "desc_ko": "행정규칙 문서에서 용어가 쓰인 위치.",
    "paths": [
     "term_uses_admrule.jsonl"
    ],
@@ -388,6 +480,8 @@
    ]
   },
   "term_uses_ordinance": {
+   "desc": "Places where terms are used in ordinance documents.",
+   "desc_ko": "자치법규 문서에서 용어가 쓰인 위치.",
    "paths": [
     "term_uses_ordinance.jsonl"
    ],
@@ -396,6 +490,8 @@
    ]
   },
   "term_uses_precedent": {
+   "desc": "Places where terms are used in precedent documents.",
+   "desc_ko": "판례 문서에서 용어가 쓰인 위치.",
    "paths": [
     "term_uses_precedent.jsonl"
    ],
@@ -404,6 +500,8 @@
    ]
   },
   "terms": {
+   "desc": "Defined terms found in statutes.",
+   "desc_ko": "법령에서 찾은 정의어 목록.",
    "paths": [
     "terms.jsonl"
    ],
@@ -412,6 +510,8 @@
    ]
   },
   "terms_admrule": {
+   "desc": "Defined terms found in administrative-rule documents.",
+   "desc_ko": "행정규칙 문서에서 찾은 정의어.",
    "paths": [
     "terms_admrule.jsonl"
    ],
@@ -420,6 +520,8 @@
    ]
   },
   "terms_ordinance": {
+   "desc": "Defined terms found in ordinance documents.",
+   "desc_ko": "자치법규 문서에서 찾은 정의어.",
    "paths": [
     "terms_ordinance.jsonl"
    ],
@@ -428,6 +530,8 @@
    ]
   },
   "terms_precedent": {
+   "desc": "Defined terms found in precedent documents.",
+   "desc_ko": "판례 문서에서 찾은 정의어.",
    "paths": [
     "terms_precedent.jsonl"
    ],
@@ -436,6 +540,8 @@
    ]
   },
   "tool_output": {
+   "desc": "Generic output of a tool command (files under tool/).",
+   "desc_ko": "도구 명령의 일반 출력(tool/ 아래 파일).",
    "paths": [
     "tool/"
    ],
@@ -513,6 +619,8 @@
    ]
   },
   "units": {
+   "desc": "Statute text split into units (articles, paragraphs, items).",
+   "desc_ko": "법령 본문을 조, 항, 호 단위로 나눈 표.",
    "paths": [
     "units.jsonl"
    ],
@@ -521,6 +629,8 @@
    ]
   },
   "units_admrule": {
+   "desc": "Administrative-rule text split into units.",
+   "desc_ko": "행정규칙 본문을 단위로 나눈 표.",
    "paths": [
     "units_admrule.jsonl"
    ],
@@ -529,6 +639,8 @@
    ]
   },
   "units_ordinance": {
+   "desc": "Ordinance text split into units.",
+   "desc_ko": "자치법규 본문을 단위로 나눈 표.",
    "paths": [
     "units_ordinance.jsonl"
    ],
@@ -537,6 +649,8 @@
    ]
   },
   "units_precedent": {
+   "desc": "Precedent text split into units.",
+   "desc_ko": "판례 본문을 단위로 나눈 표.",
    "paths": [
     "units_precedent.jsonl"
    ],
@@ -545,6 +659,8 @@
    ]
   },
   "view": {
+   "desc": "View data for the law map.",
+   "desc_ko": "법령 지도 보기용 데이터.",
    "paths": [
     "view.json"
    ],
@@ -2528,6 +2644,15 @@
    "summary_ko": "lawlean-gui가 쓸 패키지된 데스크톱 빌드 실행 파일.",
    "type": "path"
   },
+  "LAWLEAN_HOST": {
+   "allowed": null,
+   "default": null,
+   "scope": "user",
+   "secret": false,
+   "summary": "Alias of a remote host (hosts.local.toml): daemon-backed commands go to the daemon of that host over SSH. `local` means this computer.",
+   "summary_ko": "원격 호스트의 별칭(hosts.local.toml). 데몬을 쓰는 명령이 SSH로 그 호스트의 데몬에 갑니다. `local`은 이 컴퓨터입니다.",
+   "type": "string"
+  },
   "LAWLEAN_KEEP_ALIVE": {
    "allowed": null,
    "default": "30m",
@@ -2703,6 +2828,24 @@
    "summary_ko": "모델 표집의 시드.",
    "type": "integer"
   },
+  "LAWLEAN_SETTINGS_FILE": {
+   "allowed": null,
+   "default": "~/.lawlean/settings.json",
+   "scope": "user",
+   "secret": false,
+   "summary": "Path of the user settings file (paths, corpus, backends, presets, defaults, pool, hosts).",
+   "summary_ko": "사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로.",
+   "type": "path"
+  },
+  "LAWLEAN_SSH": {
+   "allowed": null,
+   "default": null,
+   "scope": "user",
+   "secret": false,
+   "summary": "The ssh program and its fixed leading arguments (a JSON list or a command line) used for remote hosts.",
+   "summary_ko": "원격 호스트에 쓰는 ssh 프로그램과 앞쪽에 고정하는 인자(JSON 목록이나 명령줄).",
+   "type": "string"
+  },
   "LAWLEAN_TIMEOUT": {
    "allowed": null,
    "default": "600",
@@ -2757,6 +2900,15 @@
    "summary_ko": "이전 구성: desktop/ 폴더에 셸이 있는 lawlean-viewer 체크아웃.",
    "type": "path"
   },
+  "LAWLEAN_WORKERS_MAX": {
+   "allowed": null,
+   "default": null,
+   "scope": "user",
+   "secret": false,
+   "summary": "Most workers a running job may be given with the + key or the daemon control. By default the largest of 16, the backend pool capacity and the workers the job runs now.",
+   "summary_ko": "실행 중인 작업에 + 키나 데몬 제어로 줄 수 있는 작업자의 최대 수. 기본값은 16, 백엔드 풀 용량, 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다.",
+   "type": "integer"
+  },
   "LAWLEAN_WORKSPACE": {
    "allowed": null,
    "default": null,
@@ -2774,6 +2926,15 @@
    "summary": "Any non-empty value turns colours off.",
    "summary_ko": "비어 있지 않은 값이면 색을 끕니다.",
    "type": "boolean"
+  },
+  "NVIDIA_API_KEY": {
+   "allowed": null,
+   "default": null,
+   "scope": "user",
+   "secret": true,
+   "summary": "API key of the NVIDIA API (OpenAI-compatible), for pool entries that name it in api_key_env.",
+   "summary_ko": "NVIDIA API(OpenAI 호환)의 API 키. api_key_env로 이 이름을 지정한 pool 항목이 씁니다.",
+   "type": "string"
   },
   "OLLAMA_HOST": {
    "allowed": null,
@@ -3008,6 +3169,7 @@
    "ml.score",
    "ml.triage"
   ],
+  "undescribed": [],
   "unproduced_artifacts": []
  },
  "nodes": [
@@ -3020,9 +3182,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -3045,6 +3209,14 @@
    ],
    "kind": "stage",
    "name": "ccourt",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "ccourt",
@@ -3070,9 +3242,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -3085,6 +3259,7 @@
    "inputs": [],
    "kind": "stage",
    "name": "enumerate",
+   "options": {},
    "outputs": [
     {
      "artifact": "laws",
@@ -3131,9 +3306,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -3146,6 +3323,14 @@
    "inputs": [],
    "kind": "stage",
    "name": "enumerate-ext",
+   "options": {
+    "corpus": {
+     "help": "Which corpus to enumerate: `admrule`, `ordinance` or `precedent`.",
+     "help_ko": "열거할 말뭉치: admrule(행정규칙), ordinance(조례), precedent(판례).",
+     "multiple": false,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "docs_admrule",
@@ -3221,9 +3406,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -3264,6 +3451,32 @@
    ],
    "kind": "tool",
    "name": "lawgo-api",
+   "options": {
+    "command": {
+     "help": "Which action to run: `collect`, `build`, `reconcile`, `fetch` or `compare`.",
+     "help_ko": "실행할 동작: `collect`, `build`, `reconcile`, `fetch`, `compare`.",
+     "multiple": false,
+     "type": "string"
+    },
+    "graph": {
+     "help": "02_build_graph output (`compare`, `reconcile`)",
+     "help_ko": "02_build_graph 산출물 (`compare`, `reconcile`)",
+     "multiple": false,
+     "type": "path"
+    },
+    "network": {
+     "help": "build output (reconcile; default: the newest one)",
+     "help_ko": "빌드 산출물 (reconcile. 기본: 가장 최근 것)",
+     "multiple": false,
+     "type": "path"
+    },
+    "units": {
+     "help": "01_enumerate output (laws.jsonl); reconcile defaults to --graph",
+     "help_ko": "01_enumerate 산출물 (laws.jsonl). reconcile의 기본값은 --graph",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -3299,9 +3512,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -3314,6 +3529,7 @@
    "inputs": [],
    "kind": "stage",
    "name": "lawgo-build",
+   "options": {},
    "outputs": [
     {
      "artifact": "lawgo_network",
@@ -3340,9 +3556,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -3365,6 +3583,14 @@
    ],
    "kind": "stage",
    "name": "lawgo-collect",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "lawgo_collect",
@@ -3393,9 +3619,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -3408,6 +3636,7 @@
    "inputs": [],
    "kind": "stage",
    "name": "lawgo-collect-all",
+   "options": {},
    "outputs": [
     {
      "artifact": "lawgo_collect_all",
@@ -3435,9 +3664,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -3505,6 +3736,14 @@
    ],
    "kind": "stage",
    "name": "lawgo-reconcile",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "lawgo_reconcile",
@@ -3530,9 +3769,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -3591,6 +3832,14 @@
    ],
    "kind": "stage",
    "name": "alias-table",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "aliases",
@@ -3616,9 +3865,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -3668,6 +3919,14 @@
    ],
    "kind": "stage",
    "name": "build",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "edges",
@@ -3731,9 +3990,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -3819,6 +4080,20 @@
    ],
    "kind": "stage",
    "name": "closure",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    },
+    "query": {
+     "help": "`Term`, `article`, `actor` or act to start from; repeat for several.",
+     "help_ko": "시작할 용어, 조문, 주체, 행위. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "closure",
@@ -3851,9 +4126,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -3885,6 +4162,20 @@
    ],
    "kind": "tool",
    "name": "compare-graphs",
+   "options": {
+    "new": {
+     "help": "The newer graph run.",
+     "help_ko": "더 새로운 그래프 실행.",
+     "multiple": false,
+     "type": "path"
+    },
+    "old": {
+     "help": "The older graph run.",
+     "help_ko": "더 오래된 그래프 실행.",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -3924,9 +4215,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -4012,6 +4305,20 @@
    ],
    "kind": "stage",
    "name": "ext-graph",
+   "options": {
+    "corpus": {
+     "help": "Which corpus to build the reference graph for.",
+     "help_ko": "참조 그래프를 만들 말뭉치.",
+     "multiple": false,
+     "type": "string"
+    },
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "edges_admrule",
@@ -4100,9 +4407,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -4183,6 +4492,38 @@
    ],
    "kind": "stage",
    "name": "lawmap",
+   "options": {
+    "analyses_run": {
+     "help": "analyses run (stage 03) for the broken-reference counts",
+     "help_ko": "깨진 참조 수를 낼 분석 실행(03단계)",
+     "multiple": false,
+     "type": "string"
+    },
+    "checks_run": {
+     "help": "17_check run for the defect counts",
+     "help_ko": "결함 수를 낼 17_check 실행",
+     "multiple": false,
+     "type": "string"
+    },
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    },
+    "rules_run": {
+     "help": "q7_rule_checks run for the rule-check counts",
+     "help_ko": "규칙 점검 수를 낼 q7_rule_checks 실행",
+     "multiple": false,
+     "type": "string"
+    },
+    "verify_run": {
+     "help": "verify_refs run for the law.go.kr disagreement counts",
+     "help_ko": "law.go.kr 불일치 수를 낼 verify_refs 실행",
+     "multiple": false,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "lawmap",
@@ -4215,9 +4556,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -4230,6 +4573,7 @@
    "inputs": [],
    "kind": "tool",
    "name": "lawmap-domain-table",
+   "options": {},
    "outputs": [
     {
      "artifact": "tool_output",
@@ -4256,9 +4600,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -4308,6 +4654,20 @@
    ],
    "kind": "stage",
    "name": "precedent-graph",
+   "options": {
+    "history_git": {
+     "help": "Bare git history of the statute corpus (needs the full history, not the pinned shallow clone).",
+     "help_ko": "법령 말뭉치의 bare git 이력 (고정 커밋의 얕은 복제가 아니라 전체 이력이 필요합니다).",
+     "multiple": false,
+     "type": "string"
+    },
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "edges_precedent",
@@ -4340,9 +4700,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -4355,6 +4717,7 @@
    "inputs": [],
    "kind": "tool",
    "name": "visualize-dashboard",
+   "options": {},
    "outputs": [
     {
      "artifact": "tool_output",
@@ -4381,9 +4744,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -4396,6 +4761,14 @@
    "inputs": [],
    "kind": "tool",
    "name": "visualize-ego",
+   "options": {
+    "unit": {
+     "help": "Unit (article or paragraph) to start from, for example L011357.A15.",
+     "help_ko": "시작할 단위(조 또는 항). 예: L011357.A15.",
+     "multiple": false,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -4429,9 +4802,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -4444,6 +4819,7 @@
    "inputs": [],
    "kind": "tool",
    "name": "visualize-laws",
+   "options": {},
    "outputs": [
     {
      "artifact": "tool_output",
@@ -4470,9 +4846,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -4485,6 +4863,7 @@
    "inputs": [],
    "kind": "tool",
    "name": "adr-measure",
+   "options": {},
    "outputs": [
     {
      "artifact": "tool_output",
@@ -4511,9 +4890,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -4581,6 +4962,14 @@
    ],
    "kind": "stage",
    "name": "analyses",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "analysis",
@@ -4606,9 +4995,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -4658,6 +5049,14 @@
    ],
    "kind": "stage",
    "name": "base-vocab",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "base_links",
@@ -4683,9 +5082,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -4698,6 +5099,14 @@
    "inputs": [],
    "kind": "tool",
    "name": "base-vocab-build",
+   "options": {
+    "out": {
+     "help": "01/02 output dir that contains the six codes",
+     "help_ko": "여섯 법전이 든 01/02 산출 디렉터리",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -4731,9 +5140,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -4746,6 +5157,7 @@
    "inputs": [],
    "kind": "tool",
    "name": "clauses",
+   "options": {},
    "outputs": [
     {
      "artifact": "tool_output",
@@ -4772,9 +5184,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -4851,6 +5265,14 @@
    ],
    "kind": "stage",
    "name": "conflicts",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "analysis",
@@ -4876,9 +5298,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -4910,6 +5334,14 @@
    ],
    "kind": "stage",
    "name": "decompose",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "decomp",
@@ -4935,9 +5367,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -5059,6 +5493,14 @@
    ],
    "kind": "stage",
    "name": "ext-analyses",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "analysis",
@@ -5084,9 +5526,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -5125,6 +5569,26 @@
    ],
    "kind": "tool",
    "name": "extract-rules",
+   "options": {
+    "answers": {
+     "help": "batch recovery run",
+     "help_ko": "배치 복구 실행",
+     "multiple": false,
+     "type": "path"
+    },
+    "gate": {
+     "help": "ml_gate run (best.jsonl, articles.jsonl)",
+     "help_ko": "ml_gate 실행 (best.jsonl, articles.jsonl)",
+     "multiple": false,
+     "type": "path"
+    },
+    "graph": {
+     "help": "stage 02 run directory",
+     "help_ko": "02단계 실행 디렉터리",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -5170,9 +5634,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -5193,6 +5659,14 @@
    ],
    "kind": "tool",
    "name": "foundation-measure",
+   "options": {
+    "run": {
+     "help": "Run (or run directory) to read the input from.",
+     "help_ko": "입력을 읽을 실행 (또는 실행 디렉터리).",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -5219,9 +5693,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -5234,6 +5710,7 @@
    "inputs": [],
    "kind": "tool",
    "name": "gosi-link",
+   "options": {},
    "outputs": [
     {
      "artifact": "tool_output",
@@ -5260,9 +5737,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -5312,6 +5791,14 @@
    ],
    "kind": "stage",
    "name": "implicit-terms",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "implicit_terms",
@@ -5338,9 +5825,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -5361,6 +5850,20 @@
    ],
    "kind": "tool",
    "name": "law-dates",
+   "options": {
+    "cmd": {
+     "help": "`build`: make the date table; `at`: laws in force on a date; `verify`: check the table.",
+     "help_ko": "`build`: 날짜 표 만들기, `at`: 특정 날짜에 시행 중인 법령, `verify`: 표 검증.",
+     "multiple": false,
+     "type": "string"
+    },
+    "run": {
+     "help": "Run of the date table to read.",
+     "help_ko": "읽을 날짜 표 실행.",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -5394,9 +5897,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -5482,6 +5987,14 @@
    ],
    "kind": "stage",
    "name": "legal-checks",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "analysis",
@@ -5507,9 +6020,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -5568,6 +6083,14 @@
    ],
    "kind": "stage",
    "name": "open-texture",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "analysis",
@@ -5593,9 +6116,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -5627,6 +6152,14 @@
    ],
    "kind": "stage",
    "name": "predicates",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "predicates",
@@ -5652,9 +6185,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -5667,6 +6202,7 @@
    "inputs": [],
    "kind": "tool",
    "name": "prefilter",
+   "options": {},
    "outputs": [
     {
      "artifact": "tool_output",
@@ -5693,9 +6229,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -5718,6 +6256,20 @@
    ],
    "kind": "tool",
    "name": "q5-compare",
+   "options": {
+    "out": {
+     "help": "Directory the results are written to. For a pipeline script it is also where the inputs are read from.",
+     "help_ko": "결과를 쓸 디렉터리. 파이프라인 스크립트에서는 입력을 읽는 곳이기도 합니다.",
+     "multiple": false,
+     "type": "path"
+    },
+    "sym": {
+     "help": "Run or directory with the sym (symbolic IR) answers.",
+     "help_ko": "sym(심볼릭 IR) 답이 든 실행 또는 디렉터리.",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -5757,9 +6309,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -5772,6 +6326,14 @@
    "inputs": [],
    "kind": "tool",
    "name": "q5-corpus",
+   "options": {
+    "out": {
+     "help": "Directory the results are written to. For a pipeline script it is also where the inputs are read from.",
+     "help_ko": "결과를 쓸 디렉터리. 파이프라인 스크립트에서는 입력을 읽는 곳이기도 합니다.",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -5806,9 +6368,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -5831,6 +6395,14 @@
    ],
    "kind": "tool",
    "name": "quantities",
+   "options": {
+    "sym": {
+     "help": "sym run directory with answers.jsonl",
+     "help_ko": "answers.jsonl이 든 sym 실행 디렉터리",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -5864,9 +6436,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -5919,6 +6493,32 @@
    ],
    "kind": "tool",
    "name": "reader-bundle",
+   "options": {
+    "analyses": {
+     "help": "analyses run (stage 03): hub_laws.csv and the reference date",
+     "help_ko": "분석 실행(03단계): hub_laws.csv와 기준일",
+     "multiple": false,
+     "type": "path"
+    },
+    "ccourt": {
+     "help": "ccourt.jsonl of 01c_ccourt (Constitutional Court decisions), if collected",
+     "help_ko": "01c_ccourt의 ccourt.jsonl (헌법재판소 결정). 수집했다면",
+     "multiple": false,
+     "type": "path"
+    },
+    "extract_rules": {
+     "help": "extract_rules run (mutatis.jsonl with substitutions)",
+     "help_ko": "extract_rules 실행 (준용 치환이 든 mutatis.jsonl)",
+     "multiple": false,
+     "type": "path"
+    },
+    "graph": {
+     "help": "graph run (`units`, `laws`, `edges`, `parsed/`)",
+     "help_ko": "그래프 실행 (`units`, `laws`, `edges`, `parsed/`)",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -5958,9 +6558,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -5993,6 +6595,20 @@
    ],
    "kind": "tool",
    "name": "reader-impact",
+   "options": {
+    "analyses": {
+     "help": "analyses run (stage 03): hub_laws.csv and the reference date",
+     "help_ko": "분석 실행(03단계): hub_laws.csv와 기준일",
+     "multiple": false,
+     "type": "path"
+    },
+    "graph": {
+     "help": "graph run (`units`, `laws`, `edges`, `parsed/`)",
+     "help_ko": "그래프 실행 (`units`, `laws`, `edges`, `parsed/`)",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -6026,9 +6642,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -6051,6 +6669,20 @@
    ],
    "kind": "tool",
    "name": "reader-lint",
+   "options": {
+    "file": {
+     "help": "Draft text files to check: article headings, circled-number paragraphs, numbered items, lettered sub-items.",
+     "help_ko": "점검할 초안 텍스트 파일(여러 개 가능): 조 제목, 원숫자 항, 숫자 호, 가나다 목.",
+     "multiple": true,
+     "type": "path"
+    },
+    "graph": {
+     "help": "Graph run whose laws and parsed/ files the citations of the draft are resolved against.",
+     "help_ko": "초안의 인용을 해소하는 데 쓰는 그래프 실행 (laws와 parsed/ 파일).",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -6090,9 +6722,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -6135,6 +6769,26 @@
    ],
    "kind": "tool",
    "name": "reader-obligations",
+   "options": {
+    "analyses": {
+     "help": "analyses run (stage 03): hub_laws.csv and the reference date",
+     "help_ko": "분석 실행(03단계): hub_laws.csv와 기준일",
+     "multiple": false,
+     "type": "path"
+    },
+    "extract_rules": {
+     "help": "extract_rules run (sanctions.jsonl)",
+     "help_ko": "extract_rules 실행 (sanctions.jsonl)",
+     "multiple": false,
+     "type": "path"
+    },
+    "graph": {
+     "help": "graph run (`units`, `laws`, `edges`, `parsed/`)",
+     "help_ko": "그래프 실행 (`units`, `laws`, `edges`, `parsed/`)",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -6174,9 +6828,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -6199,6 +6855,14 @@
    ],
    "kind": "tool",
    "name": "reader-similar",
+   "options": {
+    "graph": {
+     "help": "graph run (`units`, `laws`, `edges`, `parsed/`)",
+     "help_ko": "그래프 실행 (`units`, `laws`, `edges`, `parsed/`)",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -6232,9 +6896,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -6257,6 +6923,14 @@
    ],
    "kind": "tool",
    "name": "survey-abbrev",
+   "options": {
+    "graph": {
+     "help": "graph run (id under out/runs or directory)",
+     "help_ko": "그래프 실행 (out/runs 아래의 ID 또는 디렉터리)",
+     "multiple": false,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -6290,9 +6964,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -6315,6 +6991,14 @@
    ],
    "kind": "tool",
    "name": "survey-bodies",
+   "options": {
+    "graph": {
+     "help": "graph run (id under out/runs or directory)",
+     "help_ko": "그래프 실행 (out/runs 아래의 ID 또는 디렉터리)",
+     "multiple": false,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -6348,9 +7032,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -6373,6 +7059,14 @@
    ],
    "kind": "tool",
    "name": "survey-boilerplate",
+   "options": {
+    "graph": {
+     "help": "graph run (id under out/runs or directory)",
+     "help_ko": "그래프 실행 (out/runs 아래의 ID 또는 디렉터리)",
+     "multiple": false,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -6406,9 +7100,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -6431,6 +7127,14 @@
    ],
    "kind": "tool",
    "name": "survey-complexity",
+   "options": {
+    "graph": {
+     "help": "graph run (id under out/runs or directory)",
+     "help_ko": "그래프 실행 (out/runs 아래의 ID 또는 디렉터리)",
+     "multiple": false,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -6464,9 +7168,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -6499,6 +7205,20 @@
    ],
    "kind": "tool",
    "name": "survey-delegation-scope",
+   "options": {
+    "graph": {
+     "help": "graph run (id under out/runs or directory)",
+     "help_ko": "그래프 실행 (out/runs 아래의 ID 또는 디렉터리)",
+     "multiple": false,
+     "type": "string"
+    },
+    "rules": {
+     "help": "extract_rules run with the rule records (id under out/runs or directory)",
+     "help_ko": "규칙 기록이 든 extract_rules 실행 (out/runs 아래의 ID 또는 디렉터리)",
+     "multiple": false,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -6538,9 +7258,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -6563,6 +7285,14 @@
    ],
    "kind": "tool",
    "name": "survey-legal-checks",
+   "options": {
+    "graph": {
+     "help": "graph run (id under out/runs or directory)",
+     "help_ko": "그래프 실행 (out/runs 아래의 ID 또는 디렉터리)",
+     "multiple": false,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -6596,9 +7326,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -6631,6 +7363,20 @@
    ],
    "kind": "tool",
    "name": "survey-network",
+   "options": {
+    "analyses": {
+     "help": "analyses run, for the hub_laws cross-check (id under out/runs or directory)",
+     "help_ko": "hub_laws 교차 확인에 쓸 분석 실행 (out/runs 아래의 ID 또는 디렉터리)",
+     "multiple": false,
+     "type": "string"
+    },
+    "graph": {
+     "help": "graph run (id under out/runs or directory)",
+     "help_ko": "그래프 실행 (out/runs 아래의 ID 또는 디렉터리)",
+     "multiple": false,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -6664,9 +7410,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -6699,6 +7447,20 @@
    ],
    "kind": "tool",
    "name": "survey-penalty",
+   "options": {
+    "graph": {
+     "help": "graph run (id under out/runs or directory)",
+     "help_ko": "그래프 실행 (out/runs 아래의 ID 또는 디렉터리)",
+     "multiple": false,
+     "type": "string"
+    },
+    "rules": {
+     "help": "extract_rules run with the rule records (id under out/runs or directory)",
+     "help_ko": "규칙 기록이 든 extract_rules 실행 (out/runs 아래의 ID 또는 디렉터리)",
+     "multiple": false,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -6738,9 +7500,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -6763,6 +7527,20 @@
    ],
    "kind": "tool",
    "name": "survey-procedure-periods",
+   "options": {
+    "graph": {
+     "help": "graph run (id under out/runs or directory)",
+     "help_ko": "그래프 실행 (out/runs 아래의 ID 또는 디렉터리)",
+     "multiple": false,
+     "type": "string"
+    },
+    "legal": {
+     "help": "legal-checks run with legal/periods.jsonl (id under out/runs or directory)",
+     "help_ko": "legal/periods.jsonl이 든 legal-checks 실행 (out/runs 아래의 ID 또는 디렉터리)",
+     "multiple": false,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -6802,9 +7580,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -6827,6 +7607,14 @@
    ],
    "kind": "tool",
    "name": "survey-style",
+   "options": {
+    "graph": {
+     "help": "graph run (id under out/runs or directory)",
+     "help_ko": "그래프 실행 (out/runs 아래의 ID 또는 디렉터리)",
+     "multiple": false,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -6860,9 +7648,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -6883,6 +7673,20 @@
    ],
    "kind": "tool",
    "name": "sym-analyze",
+   "options": {
+    "out": {
+     "help": "Directory the results are written to. For a pipeline script it is also where the inputs are read from.",
+     "help_ko": "결과를 쓸 디렉터리. 파이프라인 스크립트에서는 입력을 읽는 곳이기도 합니다.",
+     "multiple": false,
+     "type": "path"
+    },
+    "run": {
+     "help": "Run (or run directory) to read the input from.",
+     "help_ko": "입력을 읽을 실행 (또는 실행 디렉터리).",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -6922,9 +7726,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -6965,6 +7771,20 @@
    ],
    "kind": "stage",
    "name": "temporal",
+   "options": {
+    "history_git": {
+     "help": "Bare git history of the statute corpus (needs the full history, not the pinned shallow clone).",
+     "help_ko": "법령 말뭉치의 bare git 이력 (고정 커밋의 얕은 복제가 아니라 전체 이력이 필요합니다).",
+     "multiple": false,
+     "type": "string"
+    },
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "analysis",
@@ -6997,9 +7817,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -7031,6 +7853,14 @@
    ],
    "kind": "stage",
    "name": "term-clusters",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "term_clusters",
@@ -7056,9 +7886,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -7099,6 +7931,14 @@
    ],
    "kind": "stage",
    "name": "term-types",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "term_types",
@@ -7126,9 +7966,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -7187,6 +8029,14 @@
    ],
    "kind": "stage",
    "name": "unit-cycles",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "analysis",
@@ -7212,9 +8062,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -7227,6 +8079,7 @@
    "inputs": [],
    "kind": "tool",
    "name": "verbs",
+   "options": {},
    "outputs": [
     {
      "artifact": "tool_output",
@@ -7271,12 +8124,15 @@
     "LAWLEAN_REPO",
     "LAWLEAN_SECRETS_FILE",
     "LAWLEAN_SEED",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TIMEOUT",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
+    "NVIDIA_API_KEY",
     "OLLAMA_HOST",
     "OPENAI_API_KEY",
     "OPENROUTER_API_KEY",
@@ -7383,6 +8239,26 @@
    ],
    "kind": "stage",
    "name": "batch",
+   "options": {
+    "base_run": {
+     "help": "Keep this run's records outside the scope (a partial run is merged into it).",
+     "help_ko": "범위 밖의 기록은 이 실행의 것을 유지합니다 (부분 실행을 여기에 합칩니다).",
+     "multiple": false,
+     "type": "string"
+    },
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    },
+    "task": {
+     "help": "What the model is asked to do: `classify`, `ir`, `refcheck`, `lean`, `holding` or `conflict`.",
+     "help_ko": "모델에게 시킬 작업: `classify`, `ir`, `refcheck`, `lean`, `holding`, `conflict`.",
+     "multiple": false,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "llm_answers",
@@ -7431,12 +8307,15 @@
     "LAWLEAN_REPO",
     "LAWLEAN_SECRETS_FILE",
     "LAWLEAN_SEED",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TIMEOUT",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
+    "NVIDIA_API_KEY",
     "OLLAMA_HOST",
     "OPENAI_API_KEY",
     "OPENROUTER_API_KEY",
@@ -7461,6 +8340,14 @@
    ],
    "kind": "stage",
    "name": "batch-fetch",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "batch_results",
@@ -7502,12 +8389,15 @@
     "LAWLEAN_REPO",
     "LAWLEAN_SECRETS_FILE",
     "LAWLEAN_SEED",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TIMEOUT",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
+    "NVIDIA_API_KEY",
     "OLLAMA_HOST",
     "OPENAI_API_KEY",
     "OPENROUTER_API_KEY",
@@ -7522,6 +8412,7 @@
    "inputs": [],
    "kind": "tool",
    "name": "batch-fetch-all",
+   "options": {},
    "outputs": [
     {
      "artifact": "tool_output",
@@ -7564,12 +8455,15 @@
     "LAWLEAN_REPO",
     "LAWLEAN_SECRETS_FILE",
     "LAWLEAN_SEED",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TIMEOUT",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
+    "NVIDIA_API_KEY",
     "OLLAMA_HOST",
     "OPENAI_API_KEY",
     "OPENROUTER_API_KEY",
@@ -7584,6 +8478,7 @@
    "inputs": [],
    "kind": "tool",
    "name": "batch-list",
+   "options": {},
    "outputs": [
     {
      "artifact": "tool_output",
@@ -7626,12 +8521,15 @@
     "LAWLEAN_REPO",
     "LAWLEAN_SECRETS_FILE",
     "LAWLEAN_SEED",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TIMEOUT",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
+    "NVIDIA_API_KEY",
     "OLLAMA_HOST",
     "OPENAI_API_KEY",
     "OPENROUTER_API_KEY",
@@ -7717,6 +8615,20 @@
    ],
    "kind": "stage",
    "name": "batch-map",
+   "options": {
+    "from_run": {
+     "help": "directory under out/runs with batches/; default: the newest batch-recover run that has results",
+     "help_ko": "batches/가 있는 out/runs 아래 디렉터리. 기본: 결과가 있는 가장 최근 batch-recover 실행",
+     "multiple": false,
+     "type": "string"
+    },
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "batch_mapping",
@@ -7758,12 +8670,15 @@
     "LAWLEAN_REPO",
     "LAWLEAN_SECRETS_FILE",
     "LAWLEAN_SEED",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TIMEOUT",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
+    "NVIDIA_API_KEY",
     "OLLAMA_HOST",
     "OPENAI_API_KEY",
     "OPENROUTER_API_KEY",
@@ -7778,6 +8693,14 @@
    "inputs": [],
    "kind": "tool",
    "name": "batch-plan",
+   "options": {
+    "out": {
+     "help": "outputs of stages 01–02 (laws.jsonl, edges.jsonl …)",
+     "help_ko": "01–02단계 산출물 (laws.jsonl, edges.jsonl …)",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -7827,12 +8750,15 @@
     "LAWLEAN_REPO",
     "LAWLEAN_SECRETS_FILE",
     "LAWLEAN_SEED",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TIMEOUT",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
+    "NVIDIA_API_KEY",
     "OLLAMA_HOST",
     "OPENAI_API_KEY",
     "OPENROUTER_API_KEY",
@@ -7893,6 +8819,14 @@
    ],
    "kind": "stage",
    "name": "batch-stats",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "batch_stats",
@@ -7935,12 +8869,15 @@
     "LAWLEAN_REPO",
     "LAWLEAN_SECRETS_FILE",
     "LAWLEAN_SEED",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TIMEOUT",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
+    "NVIDIA_API_KEY",
     "OLLAMA_HOST",
     "OPENAI_API_KEY",
     "OPENROUTER_API_KEY",
@@ -7955,6 +8892,14 @@
    "inputs": [],
    "kind": "tool",
    "name": "bench-diag",
+   "options": {
+    "raw": {
+     "help": "Raw benchmark file to look at.",
+     "help_ko": "살펴볼 벤치마크 원본 파일.",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -8004,12 +8949,15 @@
     "LAWLEAN_REPO",
     "LAWLEAN_SECRETS_FILE",
     "LAWLEAN_SEED",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TIMEOUT",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
+    "NVIDIA_API_KEY",
     "OLLAMA_HOST",
     "OPENAI_API_KEY",
     "OPENROUTER_API_KEY",
@@ -8024,6 +8972,14 @@
    "inputs": [],
    "kind": "tool",
    "name": "bench-llm",
+   "options": {
+    "out": {
+     "help": "Directory the results are written to. For a pipeline script it is also where the inputs are read from.",
+     "help_ko": "결과를 쓸 디렉터리. 파이프라인 스크립트에서는 입력을 읽는 곳이기도 합니다.",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -8073,12 +9029,15 @@
     "LAWLEAN_REPO",
     "LAWLEAN_SECRETS_FILE",
     "LAWLEAN_SEED",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TIMEOUT",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
+    "NVIDIA_API_KEY",
     "OLLAMA_HOST",
     "OPENAI_API_KEY",
     "OPENROUTER_API_KEY",
@@ -8119,6 +9078,26 @@
    ],
    "kind": "tool",
    "name": "decider",
+   "options": {
+    "lean_run": {
+     "help": "lean_emit run (laws/*/lean/pure.lean, index.json)",
+     "help_ko": "lean_emit 실행 (laws/*/lean/pure.lean, index.json)",
+     "multiple": false,
+     "type": "path"
+    },
+    "sym_run": {
+     "help": "13_sym_run directory (answers.jsonl)",
+     "help_ko": "13_sym_run 디렉터리 (answers.jsonl)",
+     "multiple": false,
+     "type": "path"
+    },
+    "units": {
+     "help": "01_enumerate output (units.jsonl)",
+     "help_ko": "01_enumerate 산출물 (units.jsonl)",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -8168,12 +9147,15 @@
     "LAWLEAN_REPO",
     "LAWLEAN_SECRETS_FILE",
     "LAWLEAN_SEED",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TIMEOUT",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
+    "NVIDIA_API_KEY",
     "OLLAMA_HOST",
     "OPENAI_API_KEY",
     "OPENROUTER_API_KEY",
@@ -8188,6 +9170,14 @@
    "inputs": [],
    "kind": "tool",
    "name": "ladder",
+   "options": {
+    "out": {
+     "help": "outputs of stages 01–02",
+     "help_ko": "01–02단계 산출물",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -8237,12 +9227,15 @@
     "LAWLEAN_REPO",
     "LAWLEAN_SECRETS_FILE",
     "LAWLEAN_SEED",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TIMEOUT",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
+    "NVIDIA_API_KEY",
     "OLLAMA_HOST",
     "OPENAI_API_KEY",
     "OPENROUTER_API_KEY",
@@ -8304,6 +9297,20 @@
    ],
    "kind": "stage",
    "name": "sym-axes",
+   "options": {
+    "base_run": {
+     "help": "Keep this run's records outside the scope (a partial run is merged into it).",
+     "help_ko": "범위 밖의 기록은 이 실행의 것을 유지합니다 (부분 실행을 여기에 합칩니다).",
+     "multiple": false,
+     "type": "string"
+    },
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "sym_axes",
@@ -8346,12 +9353,15 @@
     "LAWLEAN_REPO",
     "LAWLEAN_SECRETS_FILE",
     "LAWLEAN_SEED",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TIMEOUT",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
+    "NVIDIA_API_KEY",
     "OLLAMA_HOST",
     "OPENAI_API_KEY",
     "OPENROUTER_API_KEY",
@@ -8448,6 +9458,14 @@
    ],
    "kind": "stage",
    "name": "sym-compare",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "sym_report",
@@ -8489,12 +9507,15 @@
     "LAWLEAN_REPO",
     "LAWLEAN_SECRETS_FILE",
     "LAWLEAN_SEED",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TIMEOUT",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
+    "NVIDIA_API_KEY",
     "OLLAMA_HOST",
     "OPENAI_API_KEY",
     "OPENROUTER_API_KEY",
@@ -8528,6 +9549,14 @@
    ],
    "kind": "stage",
    "name": "sym-merge",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "sym_merged",
@@ -8570,12 +9599,15 @@
     "LAWLEAN_REPO",
     "LAWLEAN_SECRETS_FILE",
     "LAWLEAN_SEED",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TIMEOUT",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
+    "NVIDIA_API_KEY",
     "OLLAMA_HOST",
     "OPENAI_API_KEY",
     "OPENROUTER_API_KEY",
@@ -8664,6 +9696,20 @@
    ],
    "kind": "stage",
    "name": "sym-run",
+   "options": {
+    "base_run": {
+     "help": "Keep this run's records outside the scope (a partial run is merged into it).",
+     "help_ko": "범위 밖의 기록은 이 실행의 것을 유지합니다 (부분 실행을 여기에 합칩니다).",
+     "multiple": false,
+     "type": "string"
+    },
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "sym_answers",
@@ -8748,12 +9794,15 @@
     "LAWLEAN_REPO",
     "LAWLEAN_SECRETS_FILE",
     "LAWLEAN_SEED",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TIMEOUT",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
+    "NVIDIA_API_KEY",
     "OLLAMA_HOST",
     "OPENAI_API_KEY",
     "OPENROUTER_API_KEY",
@@ -8768,6 +9817,14 @@
    "inputs": [],
    "kind": "tool",
    "name": "sym-trial",
+   "options": {
+    "out": {
+     "help": "Directory the results are written to. For a pipeline script it is also where the inputs are read from.",
+     "help_ko": "결과를 쓸 디렉터리. 파이프라인 스크립트에서는 입력을 읽는 곳이기도 합니다.",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -8801,9 +9858,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -8898,6 +9957,14 @@
    ],
    "kind": "stage",
    "name": "check",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "check_report",
@@ -8923,9 +9990,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -8938,6 +10007,7 @@
    "inputs": [],
    "kind": "tool",
    "name": "check-pins",
+   "options": {},
    "outputs": [
     {
      "artifact": "tool_output",
@@ -8964,9 +10034,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -9007,6 +10079,14 @@
    ],
    "kind": "stage",
    "name": "coverage",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "coverage_report",
@@ -9032,9 +10112,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -9055,6 +10137,14 @@
    ],
    "kind": "tool",
    "name": "grounding",
+   "options": {
+    "run": {
+     "help": "Run (or run directory) to read the input from.",
+     "help_ko": "입력을 읽을 실행 (또는 실행 디렉터리).",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -9088,9 +10178,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -9103,6 +10195,7 @@
    "inputs": [],
    "kind": "tool",
    "name": "linkcheck",
+   "options": {},
    "outputs": [
     {
      "artifact": "tool_output",
@@ -9129,9 +10222,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -9200,6 +10295,20 @@
    ],
    "kind": "stage",
    "name": "rule-checks",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    },
+    "sanctions": {
+     "help": "Run of extract_rules whose sanction records are checked (or a sanctions.jsonl path); empty skips the sanction check.",
+     "help_ko": "벌칙 기록을 점검할 extract_rules 실행 (또는 sanctions.jsonl 경로). 비우면 벌칙 점검을 건너뜁니다.",
+     "multiple": false,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "rule_checks",
@@ -9225,9 +10334,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -9240,6 +10351,7 @@
    "inputs": [],
    "kind": "tool",
    "name": "spdx",
+   "options": {},
    "outputs": [
     {
      "artifact": "tool_output",
@@ -9266,9 +10378,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -9300,6 +10414,20 @@
    ],
    "kind": "tool",
    "name": "verify-refs",
+   "options": {
+    "graph": {
+     "help": "stage 02 run directory",
+     "help_ko": "02단계 실행 디렉터리",
+     "multiple": false,
+     "type": "path"
+    },
+    "network": {
+     "help": "use this lawgo-network run instead of rebuilding from the cache",
+     "help_ko": "캐시에서 다시 만드는 대신 이 lawgo-network 실행을 씁니다",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -9334,10 +10462,12 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_UNITS",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -9350,6 +10480,14 @@
    "inputs": [],
    "kind": "tool",
    "name": "backtranslate",
+   "options": {
+    "lean": {
+     "help": "Lean file or directory to read.",
+     "help_ko": "읽을 Lean 파일 또는 디렉터리.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -9384,9 +10522,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -9399,6 +10539,26 @@
    "inputs": [],
    "kind": "tool",
    "name": "check",
+   "options": {
+    "law": {
+     "help": "Law to work on, by uid or title; repeat for several.",
+     "help_ko": "작업할 법령. uid나 제목으로 지정하며 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    },
+    "lean_root": {
+     "help": "Root directory of the Lean project.",
+     "help_ko": "Lean 프로젝트의 루트 디렉터리.",
+     "multiple": false,
+     "type": "path"
+    },
+    "out": {
+     "help": "Directory the results are written to. For a pipeline script it is also where the inputs are read from.",
+     "help_ko": "결과를 쓸 디렉터리. 파이프라인 스크립트에서는 입력을 읽는 곳이기도 합니다.",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -9445,9 +10605,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -9460,6 +10622,7 @@
    "inputs": [],
    "kind": "tool",
    "name": "civil-minor-table",
+   "options": {},
    "outputs": [
     {
      "artifact": "tool_output",
@@ -9487,9 +10650,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -9512,6 +10677,14 @@
    ],
    "kind": "tool",
    "name": "emit",
+   "options": {
+    "sym": {
+     "help": "sym document(s), one per symbol group",
+     "help_ko": "sym 문서. 기호 그룹마다 하나",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -9546,9 +10719,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -9571,6 +10746,14 @@
    ],
    "kind": "tool",
    "name": "gold-to-lean",
+   "options": {
+    "sym": {
+     "help": "symbolic IR file (sym/SPEC.md) instead of gold IR: shared, typed predicates",
+     "help_ko": "정답 IR 대신 쓰는 심볼릭 IR 파일 (sym/SPEC.md): 공유되는 유형 있는 술어",
+     "multiple": false,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -9598,9 +10781,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -9623,6 +10808,14 @@
    ],
    "kind": "tool",
    "name": "mutants",
+   "options": {
+    "sym": {
+     "help": "Run or directory with the sym (symbolic IR) answers.",
+     "help_ko": "sym(심볼릭 IR) 답이 든 실행 또는 디렉터리.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -9657,9 +10850,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -9672,6 +10867,7 @@
    "inputs": [],
    "kind": "tool",
    "name": "pipa-build",
+   "options": {},
    "outputs": [
     {
      "artifact": "tool_output",
@@ -9699,9 +10895,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -9731,6 +10929,26 @@
    ],
    "kind": "tool",
    "name": "sym-lean-batch",
+   "options": {
+    "cmd": {
+     "help": "Which action to run; the choices list every action of this command.",
+     "help_ko": "실행할 동작. 선택지에 이 명령의 동작이 모두 나옵니다.",
+     "multiple": false,
+     "type": "string"
+    },
+    "run": {
+     "help": "Run (or run directory) to read the input from.",
+     "help_ko": "입력을 읽을 실행 (또는 실행 디렉터리).",
+     "multiple": false,
+     "type": "path"
+    },
+    "sym": {
+     "help": "Run or directory with the sym (symbolic IR) answers.",
+     "help_ko": "sym(심볼릭 IR) 답이 든 실행 또는 디렉터리.",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -9771,9 +10989,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -9786,6 +11006,7 @@
    "inputs": [],
    "kind": "tool",
    "name": "validate",
+   "options": {},
    "outputs": [
     {
      "artifact": "tool_output",
@@ -9813,9 +11034,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -9836,6 +11059,20 @@
    ],
    "kind": "tool",
    "name": "analyses",
+   "options": {
+    "run": {
+     "help": "use this run of a stage",
+     "help_ko": "단계의 실행을 직접 지정합니다. 형식은 `STAGE=RUN_ID`입니다",
+     "multiple": true,
+     "type": "string"
+    },
+    "to": {
+     "help": "lawlean-data checkout",
+     "help_ko": "lawlean-data 체크아웃",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -9870,9 +11107,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -9893,6 +11132,20 @@
    ],
    "kind": "tool",
    "name": "data",
+   "options": {
+    "run": {
+     "help": "input run (repeatable; later ones win)",
+     "help_ko": "입력 실행 (반복 가능. 나중 것이 우선)",
+     "multiple": true,
+     "type": "string"
+    },
+    "to": {
+     "help": "export tree (lawlean-data checkout)",
+     "help_ko": "내보내기 트리 (lawlean-data 체크아웃)",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -9933,9 +11186,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -9948,6 +11203,7 @@
    "inputs": [],
    "kind": "stage",
    "name": "index",
+   "options": {},
    "outputs": [
     {
      "artifact": "catalog_report",
@@ -9974,9 +11230,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -9989,6 +11247,14 @@
    "inputs": [],
    "kind": "tool",
    "name": "precedent",
+   "options": {
+    "to": {
+     "help": "JSON file to write (the viewer's src/precedents/data.json)",
+     "help_ko": "쓸 JSON 파일 (뷰어의 src/precedents/data.json)",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -10023,9 +11289,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -10038,6 +11306,26 @@
    "inputs": [],
    "kind": "tool",
    "name": "release",
+   "options": {
+    "data_repo": {
+     "help": "lawlean-data checkout (LICENSE, CITATION.cff)",
+     "help_ko": "lawlean-data 체크아웃 (LICENSE, CITATION.cff)",
+     "multiple": false,
+     "type": "path"
+    },
+    "db": {
+     "help": "catalog (out/index/lawlean.duckdb)",
+     "help_ko": "카탈로그 (out/index/lawlean.duckdb)",
+     "multiple": false,
+     "type": "path"
+    },
+    "to": {
+     "help": "new bundle directory",
+     "help_ko": "새 묶음 디렉터리",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -10084,9 +11372,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -10099,6 +11389,26 @@
    "inputs": [],
    "kind": "tool",
    "name": "split",
+   "options": {
+    "lean_to": {
+     "help": "Lean tree to write",
+     "help_ko": "쓸 Lean 트리",
+     "multiple": false,
+     "type": "path"
+    },
+    "to": {
+     "help": "data tree to write",
+     "help_ko": "쓸 데이터 트리",
+     "multiple": false,
+     "type": "path"
+    },
+    "tree": {
+     "help": "single export tree",
+     "help_ko": "내보내기 트리 하나",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -10145,9 +11455,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "PYTHONPATH",
@@ -10171,6 +11483,20 @@
    ],
    "kind": "tool",
    "name": "baselines",
+   "options": {
+    "lawlean_out": {
+     "help": "Pipeline result (a run with laws and parsed text) that the articles are read from.",
+     "help_ko": "조문을 읽어 올 파이프라인 결과 (법령과 파싱된 본문이 든 실행).",
+     "multiple": false,
+     "type": "path"
+    },
+    "to": {
+     "help": "Directory the result is written to.",
+     "help_ko": "결과를 쓸 디렉터리.",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -10211,9 +11537,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "PYTHONPATH",
@@ -10244,6 +11572,26 @@
    ],
    "kind": "tool",
    "name": "build",
+   "options": {
+    "lawlean_out": {
+     "help": "directory with laws.jsonl and parsed/",
+     "help_ko": "laws.jsonl과 parsed/가 있는 디렉터리",
+     "multiple": false,
+     "type": "path"
+    },
+    "run": {
+     "help": "recovery run directory (only batches/ is read)",
+     "help_ko": "복구 실행 디렉터리 (batches/만 읽음)",
+     "multiple": false,
+     "type": "path"
+    },
+    "to": {
+     "help": "output directory, outside this repo",
+     "help_ko": "이 저장소 밖에 둘 출력 디렉터리",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -10290,9 +11638,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "PYTHONPATH",
@@ -10325,6 +11675,26 @@
    ],
    "kind": "tool",
    "name": "eval",
+   "options": {
+    "lawlean_out": {
+     "help": "Pipeline result (a run with laws and parsed text) that the articles are read from.",
+     "help_ko": "조문을 읽어 올 파이프라인 결과 (법령과 파싱된 본문이 든 실행).",
+     "multiple": false,
+     "type": "path"
+    },
+    "predictions": {
+     "help": "File with the predicted answers, one JSON object per line.",
+     "help_ko": "예측 답이 든 파일. 한 줄에 JSON 객체 하나.",
+     "multiple": false,
+     "type": "path"
+    },
+    "reference": {
+     "help": "File with the reference answers.",
+     "help_ko": "기준 답이 든 파일.",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -10371,9 +11741,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "PYTHONPATH",
@@ -10404,6 +11776,32 @@
    ],
    "kind": "tool",
    "name": "gate",
+   "options": {
+    "lawlean_out": {
+     "help": "corpus the batches were built from",
+     "help_ko": "배치를 만든 말뭉치",
+     "multiple": false,
+     "type": "path"
+    },
+    "pin_laws": {
+     "help": "laws.jsonl of the pinned corpus",
+     "help_ko": "고정 말뭉치의 laws.jsonl",
+     "multiple": false,
+     "type": "path"
+    },
+    "run": {
+     "help": "recovery run directory",
+     "help_ko": "복구 실행 디렉터리",
+     "multiple": false,
+     "type": "path"
+    },
+    "to": {
+     "help": "directory for the new run (out/runs)",
+     "help_ko": "새 실행을 만들 디렉터리 (out/runs)",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -10456,9 +11854,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "PYTHONPATH",
@@ -10472,6 +11872,32 @@
    "inputs": [],
    "kind": "tool",
    "name": "goldv2",
+   "options": {
+    "admrule": {
+     "help": "Directory of the administrative-rule corpus (admrule-kr checkout at the pinned commit).",
+     "help_ko": "행정규칙 말뭉치(고정 커밋의 admrule-kr 체크아웃) 디렉터리.",
+     "multiple": false,
+     "type": "path"
+    },
+    "corpus": {
+     "help": "law corpus directory at the pin",
+     "help_ko": "고정 커밋의 법령 말뭉치 디렉터리",
+     "multiple": false,
+     "type": "path"
+    },
+    "ordinance": {
+     "help": "Directory of the ordinance corpus (ordinance-kr checkout at the pinned commit).",
+     "help_ko": "조례 말뭉치(고정 커밋의 ordinance-kr 체크아웃) 디렉터리.",
+     "multiple": false,
+     "type": "path"
+    },
+    "to": {
+     "help": "Directory the result is written to.",
+     "help_ko": "결과를 쓸 디렉터리.",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -10524,9 +11950,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "PYTHONPATH",
@@ -10551,6 +11979,20 @@
    ],
    "kind": "tool",
    "name": "groups",
+   "options": {
+    "gate_run": {
+     "help": "Run of the coverage gate whose result is grouped.",
+     "help_ko": "결과를 묶어 볼 범위 점검(coverage gate) 실행.",
+     "multiple": false,
+     "type": "path"
+    },
+    "to": {
+     "help": "directory for the new run (out/runs)",
+     "help_ko": "새 실행을 만들 디렉터리 (out/runs)",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -10591,9 +12033,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "PYTHONPATH",
@@ -10607,6 +12051,20 @@
    "inputs": [],
    "kind": "tool",
    "name": "leaderboard",
+   "options": {
+    "runs": {
+     "help": "Directory that holds the runs (out/runs by default).",
+     "help_ko": "실행들이 있는 디렉터리 (기본: out/runs).",
+     "multiple": false,
+     "type": "path"
+    },
+    "to": {
+     "help": "Directory the result is written to.",
+     "help_ko": "결과를 쓸 디렉터리.",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -10647,9 +12105,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "PYTHONPATH",
@@ -10682,6 +12142,32 @@
    ],
    "kind": "tool",
    "name": "score",
+   "options": {
+    "lawlean_out": {
+     "help": "Pipeline result (a run with laws and parsed text) that the articles are read from.",
+     "help_ko": "조문을 읽어 올 파이프라인 결과 (법령과 파싱된 본문이 든 실행).",
+     "multiple": false,
+     "type": "path"
+    },
+    "name": {
+     "help": "Name of the result (used in file names and on the leaderboard).",
+     "help_ko": "결과의 이름 (파일 이름과 리더보드에 쓰입니다).",
+     "multiple": false,
+     "type": "string"
+    },
+    "predictions": {
+     "help": "File with the predicted answers, one JSON object per line.",
+     "help_ko": "예측 답이 든 파일. 한 줄에 JSON 객체 하나.",
+     "multiple": false,
+     "type": "path"
+    },
+    "to": {
+     "help": "Directory the result is written to.",
+     "help_ko": "결과를 쓸 디렉터리.",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -10734,9 +12220,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "PYTHONPATH",
@@ -10767,6 +12255,20 @@
    ],
    "kind": "tool",
    "name": "triage",
+   "options": {
+    "lawlean_out": {
+     "help": "directory with laws.jsonl and parsed/",
+     "help_ko": "laws.jsonl과 parsed/가 있는 디렉터리",
+     "multiple": false,
+     "type": "path"
+    },
+    "run": {
+     "help": "recovery run directory (only batches/ is read)",
+     "help_ko": "복구 실행 디렉터리 (batches/만 읽음)",
+     "multiple": false,
+     "type": "path"
+    }
+   },
    "outputs": [
     {
      "artifact": "tool_output",
@@ -10824,12 +12326,15 @@
     "LAWLEAN_REPO",
     "LAWLEAN_SECRETS_FILE",
     "LAWLEAN_SEED",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TIMEOUT",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
+    "NVIDIA_API_KEY",
     "OLLAMA_HOST",
     "OPENAI_API_KEY",
     "OPENROUTER_API_KEY",
@@ -10844,6 +12349,7 @@
    "inputs": [],
    "kind": "native",
    "name": "llm",
+   "options": {},
    "outputs": [],
    "required_options": [],
    "resource_class": "llm",
@@ -10864,9 +12370,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -10879,6 +12387,7 @@
    "inputs": [],
    "kind": "native",
    "name": "official",
+   "options": {},
    "outputs": [],
    "required_options": [],
    "resource_class": "cpu",
@@ -10900,9 +12409,11 @@
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
     "LAWLEAN_TUI",
     "LAWLEAN_USER_CONFIG",
     "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
     "LAWLEAN_WORKSPACE",
     "NO_COLOR",
     "TERM",
@@ -10915,6 +12426,7 @@
    "inputs": [],
    "kind": "native",
    "name": "rules",
+   "options": {},
    "outputs": [],
    "required_options": [],
    "resource_class": "cpu",
