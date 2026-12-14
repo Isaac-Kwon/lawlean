@@ -194,13 +194,6 @@ def cmd_presets_ls(cfg, a) -> int:
     return 0
 
 
-def cmd_config(cfg, a) -> int:
-    print(json.dumps({"workspace": str(cfg.workspace), "data": str(cfg.data), "out": str(cfg.out),
-                      "user_config": str(config.user_config_file()), "secrets_file": str(config.secrets_file()),
-                      "secrets_set": sorted(config.secret_env())}, ensure_ascii=False, indent=1))
-    return 0
-
-
 def cmd_legacy_import(cfg, a) -> int:
     say = lambda line: print(line, file=sys.stderr)  # noqa: E731
     run = legacy.import_pipeline_out(cfg, a.source, say=say)
@@ -599,8 +592,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_flow_show)
 
-    sub.add_parser("config", help="show the effective configuration").set_defaults(func=cmd_config)
-    from lawlean.cli import groups
+    from lawlean.cli import configcmd, groups
+    configcmd.add_parser(sub)
     groups.add_groups(sub)
     return ap
 

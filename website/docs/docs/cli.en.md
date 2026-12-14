@@ -66,11 +66,45 @@ See [export format](protocols/export.md).
 
 ## Configuration
 
-`lawlean-cli config` prints the directories and files in use. Precedence, lowest first: defaults, user config (`%APPDATA%\lawlean\config.toml`, `~/.config/lawlean/config.toml`), `lawlean.toml` in the workspace, environment.
+`lawlean-cli config show` prints every effective value with the file, environment variable or default it came from (`--json` for scripts). `lawlean-cli config init` writes a commented example `~/.lawlean/settings.json` when none exists and never overwrites one.
+
+Precedence, lowest first:
+
+| # | Layer | Where |
+|---|---|---|
+| 1 | built-in defaults | in the code |
+| 2 | user settings | `~/.lawlean/settings.json` (`LAWLEAN_SETTINGS_FILE`) |
+| 3 | OS user config, the older form kept for compatibility | `%APPDATA%\lawlean\config.toml`, `~/.config/lawlean/config.toml` (`LAWLEAN_USER_CONFIG`) |
+| 4 | workspace file | `lawlean.toml` in the workspace |
+| 5 | environment | `LAWLEAN_DATA`, `LAWLEAN_OUT`, `LAWLEAN_BACKENDS`, ... |
+| 6 | command-line flags | `--workers`, `--backends`, ... |
 
 - Workspace: `LAWLEAN_WORKSPACE`, else the first folder from the current one upwards with `lawlean.toml`, else the folder above the checkout that holds `data/`.
-- `LAWLEAN_DATA`, `LAWLEAN_OUT` override the data and output directories.
-- Secrets such as `ANTHROPIC_API_KEY`: environment variables, or `~/.lawlean/secrets.json`. Keep them outside every repository.
+- Secrets such as `ANTHROPIC_API_KEY`: environment variables, or `~/.lawlean/secrets.json`. Keep them outside every repository. `settings.json` refuses keys whose names look like secrets (`..._KEY`, token, password) and points to `secrets.json`; a pool endpoint names its key with `api_key_env`.
+
+`settings.json` has the sections of `lawlean.toml` (`paths`, `corpus`, `collection`, `backends`, `presets`, `daemon`) and three more:
+
+- `defaults.workers`: worker count used when `--workers` is not given (0 or absent: min(8, CPUs), or the pool's own `workers`). `defaults.workers_max`: the most workers a running job may be given.
+- `pool`: the backend pool, either the object of a `LAWLEAN_BACKENDS` file or `{"file": "pool.json"}` (relative to settings.json). `LAWLEAN_BACKENDS` and `--backends` win over it.
+- `hosts`: remote hosts by alias (`destination` is the ssh destination, `workspace` the workspace path there, `profile` the compute profile). `<workspace>/compute-profiles.local.toml` and `<workspace>/hosts.local.toml` (a `[hosts.alias]` table) override single keys.
+
+An unknown key or a value of the wrong type is an error that names the key and the file. The format is in `docs/contracts/settings.schema.json` (in the repository). Example `~/.lawlean/settings.json`:
+
+```json
+{
+  "defaults": { "workers": 6, "workers_max": 16 },
+  "pool": {
+    "endpoints": [
+      { "name": "local", "backend": "ollama", "base_url": "http://127.0.0.1:11434", "model": "qwen4:latest", "max_concurrency": 4 },
+      { "name": "hosted", "backend": "openrouter", "api_key_env": "OPENROUTER_API_KEY", "model": "vendor/model:free", "max_concurrency": 2, "rpm": 20 }
+    ]
+  },
+  "presets": { "pilot": { "stage": "01_enumerate", "params": { "only": ["개인정보보호법"] } } },
+  "hosts": { "gpu1": { "destination": "gpu1-ssh", "workspace": "/data/lawlean", "profile": "large-unified" } }
+}
+```
+
+The older `config.toml` and the workspace `lawlean.toml` take the same sections as TOML:
 
 ```toml
 [paths]
