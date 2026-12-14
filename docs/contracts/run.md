@@ -16,6 +16,7 @@ out/
   runs/<run_id>/work/           scratch directory of wrapped scripts (§3.3)
   runs/<run_id>/.lock           OS lock held by the process working on the run (§3.1)
   current/<stage_id>.txt        adopted run_id of the stage: one line, UTF-8, LF
+  current/<stage_id>/<v>.txt    the same per corpus or task (§3.3)
   index/lawlean.duckdb          rebuildable catalog
   jobs.sqlite                   daemon job queue
   daemon.json                   address of the live daemon (daemon-api.md §1)
@@ -117,6 +118,16 @@ Only a `succeeded` run can be adopted into `current/`, and adoption is explicit 
 if the stage has no usable pointer (no file, or a file naming a run that no longer exists), a succeeded run is adopted by
 itself. The rule is the same for every stage and for scoped runs. The outcome is recorded in the manifest as
 `adoption` (`current`, and `reason` when false), and the CLI prints it after the run.
+
+`01b_enumerate_ext` and `02b_ext_graph` run once per corpus and `04_llm_batch` once per task, so these stages also
+have one pointer per value, `current/<stage_id>/<corpus or task>.txt`, written whenever such a run is adopted (and,
+by the rule above applied per value, for the first run of a value the stage's current run does not hold). An input
+of one corpus or task is read from that pointer, else from `current/<stage_id>.txt` when that run holds the value,
+else from the newest unscoped succeeded run of it that can be adopted.
+
+`pipeline rules|llm|official` differs in two ways: a step reads the runs made earlier in the same invocation before
+any current run, and each step that succeeds is adopted at once, replacing the current run. A failed run is not
+adopted; the steps before it stay current, and `--from-stage` reads them.
 
 Existing scripts expect one `--out` directory that holds several stages' files. The adapter builds a scratch
 `work_dir` under `runs/<run_id>/work/` from the input runs (copies; hard links only for files the stage never

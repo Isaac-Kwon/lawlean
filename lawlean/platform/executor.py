@@ -91,18 +91,30 @@ def wanted_inputs(stage: stages.Stage, params: dict) -> list[stages.In]:
 
 
 def resolve_inputs(store: runs.Store, stage: stages.Stage, explicit: list[str],
-                   params: dict | None = None) -> list[tuple[runs.Run, dict]]:
-    """[(source run, its output entry)]: an explicit run first, else current/<producing stage>."""
+                   params: dict | None = None, made: list[runs.Run] = (),
+                   skipped: frozenset = frozenset()) -> list[tuple[runs.Run, dict]]:
+    """[(source run, its output entry)]: an explicit run first, else the run the same pipeline made (`made`), else
+    the current run of the producing stage, per corpus or task where the stage has one (stages.input_variant).
+    `skipped`: (stage, variant) pairs a pipeline left out; nothing is read for them."""
     given = [store.get(r) for r in explicit]
     used: set[str] = set()
     out: list[tuple[runs.Run, dict]] = []
+    pinned = pins.pinned()
     for spec in wanted_inputs(stage, params or {}):
+        variant = stages.input_variant(stage.id, spec, params or {})
         given_sorted = sorted(given, key=lambda r: r.stage != spec.from_stage)
-        srcs = [r for r in given_sorted if _matching(r, spec)]
+        srcs = [r for r in given_sorted if _matching(r, spec)
+                and (not variant or not runs.variants(r) or variant in runs.variants(r))]
         if (stage.id, spec.from_stage) != ("16_sym_compare", "13_sym_run"):
             srcs = srcs[:1]                                     # only the comparison reads several runs
-        if not srcs:
-            cur = store.current(spec.from_stage)
+        if not srcs and (spec.from_stage, variant) not in skipped:
+            mine = [r for r in made if r.stage == spec.from_stage and (not variant or variant in runs.variants(r))]
+            if mine:
+                cur = mine[-1]
+            elif variant:
+                cur = store.current_for(spec.from_stage, variant, pinned)
+            else:
+                cur = store.current(spec.from_stage)
             srcs = [cur] if cur and _matching(cur, spec) else []
         if not srcs:
             if spec.required:
@@ -115,7 +127,6 @@ def resolve_inputs(store: runs.Store, stage: stages.Stage, explicit: list[str],
     unused = [r.id for r in given if r.id not in used]
     if unused:
         raise StageError(f"{stage.id} takes nothing from {', '.join(unused)}")
-    pinned = pins.pinned()
     for r in {r.id: r for r, _ in out}.values():
         why = store.adoption_problem(r, pinned)
         if why:
@@ -253,7 +264,8 @@ def required_corpora(stage: stages.Stage, params: dict, sources) -> set[str]:
 
 def prepare(cfg: Config, stage_id: str, params: dict | None = None, input_runs: list[str] | None = None,
             laws: list[str] | None = None, articles: list[str] | None = None, base_run: str | None = None,
-            merge: list[str] | None = None) -> runs.Run:
+            merge: list[str] | None = None, made: list[runs.Run] = (),
+            skipped: frozenset = frozenset()) -> runs.Run:
     """Check params, inputs and pins and create a `queued` run. Nothing is created when a check fails."""
     stage = stages.get(stage_id)
     for name, value in (("laws", laws), ("articles", articles)):
@@ -278,7 +290,7 @@ def prepare(cfg: Config, stage_id: str, params: dict | None = None, input_runs: 
         if not (laws or articles or merge):
             raise StageError("base_run needs a scope (laws or articles)")
     params = effective_params(cfg, stage, params or {}, [] if scoped else laws)
-    sources = resolve_inputs(store, stage, list(input_runs or []), params)
+    sources = resolve_inputs(store, stage, list(input_runs or []), params, made, skipped)
     for part in parts:
         sources += [(part, o) for o in part.outputs(partial.ANSWERS[stage.id])]
     if scoped and merge:
@@ -357,12 +369,14 @@ def run_prepared(cfg: Config, run: runs.Run, echo=None) -> runs.Run:
 
 def execute(cfg: Config, stage_id: str, params: dict | None = None, input_runs: list[str] | None = None,
             laws: list[str] | None = None, confirm_llm: bool = False, echo=None,
-            articles: list[str] | None = None, base_run: str | None = None, merge: list[str] | None = None) -> runs.Run:
+            articles: list[str] | None = None, base_run: str | None = None, merge: list[str] | None = None,
+            made: list[runs.Run] = (), skipped: frozenset = frozenset()) -> runs.Run:
     """Run a stage now. Raises before creating a run for bad params, missing inputs or a pin mismatch."""
     stage = stages.get(stage_id)
     if stage.resource_class == "llm" and not confirm_llm:
         raise StageError(f"{stage.id} calls a model and can cost money; pass --yes to run it")
-    return run_prepared(cfg, prepare(cfg, stage_id, params, input_runs, laws, articles, base_run, merge), echo)
+    run = prepare(cfg, stage_id, params, input_runs, laws, articles, base_run, merge, made, skipped)
+    return run_prepared(cfg, run, echo)
 
 
 def _run_locked(cfg, store, stage, run, params, sources, echo) -> None:

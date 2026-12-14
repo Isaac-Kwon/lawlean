@@ -21,6 +21,10 @@ from .config import repo_root
 
 SCHEMA = "lawlean.run/v1"
 NO_ADOPT = "no-adopt:"
+# Stages whose runs differ by one parameter (a corpus, a task) and do not replace each other: besides
+# current/<stage>.txt each value has its own pointer current/<stage>/<value>.txt.
+VARIANT_PARAM = {"01b_enumerate_ext": "corpus", "02b_ext_graph": "corpus", "04_llm_batch": "task"}
+CORPUS_VARIANTS = ("admrule", "ordinance", "precedent")
 
 TRANSITIONS = {
     "queued": {"running", "cancelled", "failed"},
@@ -362,6 +366,27 @@ def read(manifest_path: Path, workspace: Path | None = None) -> Run | None:
     return Run(d, m, root)
 
 
+def variants(run: Run) -> set[str]:
+    """The corpora (or the task) a run of a VARIANT_PARAM stage holds; empty when that is not known."""
+    name = VARIANT_PARAM.get(run.stage)
+    if not name:
+        return set()
+    params = run.m.get("params")
+    found = {params[name]} if isinstance(params, dict) and isinstance(params.get(name), str) else set()
+    if name == "corpus":            # an imported manifest may lack params: the artifact names tell
+        found |= {c for c in CORPUS_VARIANTS for o in run.m["outputs"] if o["artifact"].endswith("_" + c)}
+    return found
+
+
+def variant_current_ids(out: Path) -> dict[str, str]:
+    """{"<stage>/<variant>": run_id} of the per-variant pointers."""
+    found = {}
+    for stage_id in VARIANT_PARAM:
+        for p in sorted((out / "current" / stage_id).glob("*.txt")):
+            found[f"{stage_id}/{p.stem}"] = p.read_text(encoding="utf-8").strip()
+    return found
+
+
 class Store:
     """All runs below one out/ directory."""
 
@@ -423,12 +448,39 @@ class Store:
                            f"(deleted or moved?). Run `lawlean-cli runs ls --stage {stage_id}` and make a run current "
                            f"with `lawlean-cli runs adopt <run_id>`") from e
 
+    def variant_pointer(self, stage_id: str, variant: str) -> Path:
+        return self.out / "current" / stage_id / f"{variant}.txt"
+
+    def current_for(self, stage_id: str, variant: str, pins: dict[str, str]) -> Run | None:
+        """The current run of one corpus or task of a stage: its own pointer, else the stage's current run when that
+        holds the variant, else (no pointer was ever written for it) the newest whole run of it that can be adopted."""
+        p = self.variant_pointer(stage_id, variant)
+        if p.is_file():
+            ref = p.read_text(encoding="utf-8").strip()
+            try:
+                return self.get(ref)
+            except RunError as e:
+                raise RunError(f"current/{stage_id}/{variant}.txt names run {ref}, which does not exist under "
+                               f"{self.out / 'runs'} (deleted or moved?). Make a run current with "
+                               "`lawlean-cli runs adopt <run_id>`") from e
+        cur = self.current(stage_id)
+        if cur and (not variants(cur) or variant in variants(cur)):
+            return cur
+        for r in reversed(self.all()):
+            if r.stage == stage_id and variant in variants(r) and not r.m.get("scope") \
+                    and not self.adoption_problem(r, pins):
+                return r
+        return None
+
     def dangling(self, stage_id: str) -> bool:
         """The pointer file exists but names no run."""
         p = self.pointer(stage_id)
         if not p.is_file():
             return False
-        ref = p.read_text(encoding="utf-8").strip()
+        return self._gone(p)
+
+    def _gone(self, pointer: Path) -> bool:
+        ref = pointer.read_text(encoding="utf-8").strip()
         return not any(r.id == ref for r in self.all())
 
     def adopt_first(self, run: Run, pins: dict[str, str]) -> tuple[bool, str | None]:
@@ -441,6 +493,17 @@ class Store:
         cur = self.pointer(run.stage)
         if cur.is_file() and not self.dangling(run.stage):
             if cur.read_text(encoding="utf-8").strip() == run.id:
+                return True, None
+            # the same rule per corpus or task: the first run of one the current run does not hold
+            held = variants(self.current(run.stage))
+            new = []
+            for v in sorted(variants(run)):
+                p = self.variant_pointer(run.stage, v)
+                if self._gone(p) if p.is_file() else v not in held:
+                    new.append(v)
+            if new:
+                for v in new:
+                    atomic_write(self.variant_pointer(run.stage, v), run.id + "\n")
                 return True, None
             kind = "scoped run, " if run.m.get("scope") else ""
             return False, (f"{kind}current/{run.stage}.txt already names "
@@ -464,4 +527,12 @@ class Store:
         why = self.adoption_problem(run, pins)
         if why:
             raise RunError(f"cannot adopt {run.id}: {why}")
+        if run.stage in VARIANT_PARAM:
+            if self.pointer(run.stage).is_file() and not self.dangling(run.stage):
+                old = self.current(run.stage)
+                for v in variants(old):     # replacing the stage pointer must not move another corpus or task
+                    if not self.variant_pointer(run.stage, v).is_file():
+                        atomic_write(self.variant_pointer(run.stage, v), old.id + "\n")
+            for v in variants(run):
+                atomic_write(self.variant_pointer(run.stage, v), run.id + "\n")
         atomic_write(self.pointer(run.stage), run.id + "\n")

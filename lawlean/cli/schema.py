@@ -365,7 +365,7 @@ PIPELINES = {
 def pipeline_command(name: str) -> Command:
     summary, steps = PIPELINES[name]
     cmd = Command("pipeline", name, "native", f"pipeline.{name}", summary,
-                  summary + ". Steps: " + ", ".join(f"`{x}`" for x in steps) + ". Each step is a stage run; its inputs are the current runs of the earlier stages.")
+                  summary + ". Steps: " + ", ".join(f"`{x}`" for x in steps) + ". Each step is a stage run; its inputs are the runs made by the earlier steps (else the current runs), and each successful step becomes current.")
     cmd.description_ko = "{S}. " + helptext.STEPS_KO.format(names=", ".join(f"`{x}`" for x in steps))
     if name in SKIP_MISSING:
         cmd.description += " A step whose input data is missing is skipped with a plain message; the others still run."

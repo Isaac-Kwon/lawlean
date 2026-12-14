@@ -143,11 +143,13 @@ def cmd_runs_ls(cfg, a) -> int:
     st = store(cfg)
     st.mark_interrupted()
     rows = []
+    per_variant = set(runs.variant_current_ids(cfg.out).values())
     for r in st.all():
         if a.stage and r.stage != a.stage:
             continue
         cur = st.current(r.stage)
-        rows.append((r.id, r.status, r.m["origin"] + (" (pulled)" if r.m.get("pulled") else ""), "*" if cur and cur.id == r.id else "", r.m["created_at"],
+        mark = "*" if (cur and cur.id == r.id) or r.id in per_variant else ""
+        rows.append((r.id, r.status, r.m["origin"] + (" (pulled)" if r.m.get("pulled") else ""), mark, r.m["created_at"],
                      len(r.m["outputs"])))
     table(rows, ("run_id", "status", "origin", "cur", "created", "outputs"))
     return 0
