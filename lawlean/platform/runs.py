@@ -408,7 +408,41 @@ class Store:
         p = self.pointer(stage_id)
         if not p.is_file():
             return None
-        return self.get(p.read_text(encoding="utf-8").strip())
+        ref = p.read_text(encoding="utf-8").strip()
+        try:
+            return self.get(ref)
+        except RunError as e:
+            if not self.dangling(stage_id):
+                raise
+            raise RunError(f"current/{stage_id}.txt names run {ref}, which does not exist under {self.out / 'runs'} "
+                           f"(deleted or moved?). Run `lawlean-cli runs ls --stage {stage_id}` and make a run current "
+                           f"with `lawlean-cli runs adopt <run_id>`") from e
+
+    def dangling(self, stage_id: str) -> bool:
+        """The pointer file exists but names no run."""
+        p = self.pointer(stage_id)
+        if not p.is_file():
+            return False
+        ref = p.read_text(encoding="utf-8").strip()
+        return not any(r.id == ref for r in self.all())
+
+    def adopt_first(self, run: Run, pins: dict[str, str]) -> tuple[bool, str | None]:
+        """The one adoption rule, for every stage: a succeeded run with no adoption problem becomes current when the
+        stage has no usable pointer (none, or one naming a run that is gone). Otherwise the current run stays.
+        -> (is current now, why not)."""
+        why = self.adoption_problem(run, pins)
+        if why:
+            return False, why
+        cur = self.pointer(run.stage)
+        if cur.is_file() and not self.dangling(run.stage):
+            if cur.read_text(encoding="utf-8").strip() == run.id:
+                return True, None
+            kind = "scoped run, " if run.m.get("scope") else ""
+            return False, (f"{kind}current/{run.stage}.txt already names "
+                           f"{cur.read_text(encoding='utf-8').strip()}; only the first successful run of a stage "
+                           "(or any run when the pointer is missing or dangling) becomes current by itself")
+        self.adopt(run, pins)
+        return True, None
 
     def adoption_problem(self, run: Run, pins: dict[str, str]) -> str | None:
         """Why a run must not become current, or None."""

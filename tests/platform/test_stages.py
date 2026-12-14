@@ -110,3 +110,55 @@ def test_failing_script_marks_the_run_failed(corpus, monkeypatch):
     r = executor.execute(cfg, "01_enumerate")
     assert r.status == "failed" and r.m["error"]["message"]
     assert runs.Store(cfg.out, cfg.workspace).current("01_enumerate") is None
+
+
+def _state(cfg):
+    return runs.Store(cfg.out, cfg.workspace)
+
+
+def test_scoped_run_adoption_is_recorded_and_printed(corpus, capsys):
+    cfg = config.load()
+    a = executor.execute(cfg, "01_enumerate", laws=["L000001"])
+    assert a.m["scope"] and a.m["adoption"] == {"current": True}
+    assert cli.adoption_line(a) == f"run {a.id} is now current for 01_enumerate"
+    b = executor.execute(cfg, "01_enumerate", laws=["L000001"])
+    assert b.m["adoption"]["current"] is False and "scoped run" in b.m["adoption"]["reason"]
+    line = cli.adoption_line(b)
+    assert "was not made current" in line and f"runs adopt {b.id}" in line
+    assert runs.read(b.dir / "manifest.json").m["adoption"] == b.m["adoption"]
+    assert cli.report_run(b) == 0
+    cap = capsys.readouterr()
+    assert cap.out.strip() == b.id and "runs adopt" in cap.err
+    assert cli.report_run(b, True) == 0
+    j = json.loads(capsys.readouterr().out)
+    assert j["current"] is False and j["adoption_reason"] and j["run_id"] == b.id
+
+
+def test_dangling_pointer_does_not_block_adoption(corpus):
+    import shutil
+    cfg = config.load()
+    a = executor.execute(cfg, "01_enumerate")                       # full enumerate
+    b = executor.execute(cfg, "02_build_graph")                     # full graph
+    st = _state(cfg)
+    assert st.current("01_enumerate").id == a.id and st.current("02_build_graph").id == b.id
+    for r in (a, b):
+        shutil.rmtree(r.dir)
+    assert st.dangling("01_enumerate")
+    a2 = executor.execute(cfg, "01_enumerate")
+    assert a2.m["adoption"] == {"current": True} and st.current("01_enumerate").id == a2.id
+    b2 = executor.execute(cfg, "02_build_graph")
+    assert b2.m["adoption"] == {"current": True} and st.current("02_build_graph").id == b2.id
+    c = executor.execute(cfg, "02_build_graph")                     # a healthy pointer is kept
+    assert c.m["adoption"]["current"] is False and st.current("02_build_graph").id == b2.id
+
+
+def test_missing_pointer_target_error_names_cause_and_fix(corpus):
+    import shutil
+    cfg = config.load()
+    a = executor.execute(cfg, "01_enumerate")
+    shutil.rmtree(a.dir)
+    with pytest.raises(runs.RunError, match="does not exist.*runs ls.*runs adopt") as e:
+        _state(cfg).current("01_enumerate")
+    assert a.id in str(e.value)
+    with pytest.raises(runs.RunError, match="runs adopt"):          # a later stage reads the same pointer
+        executor.execute(cfg, "02_build_graph")

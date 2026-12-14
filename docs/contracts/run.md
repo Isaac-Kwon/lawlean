@@ -70,6 +70,7 @@ Windows notes (the main development machine runs Windows):
 | `parent_runs` | every run_id referenced by `inputs` or `base_run` (and by nothing else) |
 | `external` | ids of jobs running elsewhere, for example Anthropic batch ids |
 | `counts`, `error`, `note` | progress summary, failure reason, free text |
+| `adoption` | `{current, reason?}`: whether the run became current when it finished, and why not |
 
 Never put secrets in `params`, `command`, `env` or logs (the daemon serves logs to clients).
 
@@ -111,7 +112,9 @@ daemon or CLI that finds it. (PIDs are not used for this: Windows reuses them qu
 A stage takes each input artifact from: an explicit run_id (`--input-run`), else `current/<producing stage>.txt`
 (one run_id, one line).
 Only a `succeeded` run can be adopted into `current/`, and adoption is explicit (CLI/daemon), with one exception:
-if no pointer exists, the first successful run of a stage is adopted.
+if the stage has no usable pointer (no file, or a file naming a run that no longer exists), a succeeded run is adopted by
+itself. The rule is the same for every stage and for scoped runs. The outcome is recorded in the manifest as
+`adoption` (`current`, and `reason` when false), and the CLI prints it after the run.
 
 Existing scripts expect one `--out` directory that holds several stages' files. The adapter builds a scratch
 `work_dir` under `runs/<run_id>/work/` from the input runs (copies; hard links only for files the stage never

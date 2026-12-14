@@ -39,7 +39,7 @@ lawlean-cli presets ls
 lawlean-cli legacy import [--source DIR]     # register output made before the run contract
 ```
 
-Without `--input-run`, a stage reads the **current** run of each input stage. The first successful run of a stage becomes current; later ones only when adopted.
+Without `--input-run`, a stage reads the **current** run of each input stage. One rule holds for every stage and every kind of run (full, scoped by `--law`/`--article`/`--only`, or partial): a succeeded run becomes current by itself only when the stage has no usable `current/<stage>.txt`, that is, the file is missing or names a run that no longer exists. Otherwise the current run stays and the new one must be adopted with `runs adopt`. After every run the CLI prints one line saying whether the run is now current and, if not, why and how to adopt it; `run --json` gives the same as `current` and `adoption_reason`, and the manifest records it as `adoption`. If a pointer names a deleted run, later stages fail with a message that says so; `runs ls --stage <stage>` and `runs adopt <run_id>` repair it.
 
 ## Querying results
 
