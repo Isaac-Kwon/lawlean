@@ -74,6 +74,7 @@ class Dash:
         self.term = sys.__stderr__
         self.out, self.err = sys.stdout, sys.stderr
         self.reports = not os.environ.get(progress.PHASE_ENV)       # a parent that names the phases keeps its own progress
+        self.channel = os.environ.get(progress.ENV)                # the progress directory this dashboard publishes to
         if self.reports:
             progress.phase(title, total or None, unit=unit)
         if draw:
@@ -153,8 +154,8 @@ class Dash:
                 self.log(f"[tui] {e!r}")
 
     def _publish(self, force: bool = False) -> None:
-        if not self.reports:
-            return
+        if not self.reports or os.environ.get(progress.ENV) != self.channel:
+            return           # another job owns the progress state now (a dashboard that was never stopped): leave it alone
         d = self._progress_doc()
         progress.update(done=d["done"], total=d["total"], ok=d["ok"], failed=d["failed"], note=d["note"], dash=d["dash"],
                         force=force)
