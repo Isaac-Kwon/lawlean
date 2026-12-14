@@ -56,9 +56,10 @@ def rows(cfg: config.Config) -> list[dict]:
     if pool_env:
         add("pool", {"file": pool_env}, "env LAWLEAN_BACKENDS")
     elif cfg.pool_file or cfg.pool:
+        why = " (overridden by LAWLEAN_BACKEND)" if os.environ.get("LAWLEAN_BACKEND") else ""
         add("pool", {"file": str(cfg.pool_file)} if cfg.pool_file else
             {"endpoints": [e.get("name") for e in cfg.pool.get("endpoints", [])], "workers": cfg.pool.get("workers")},
-            src["pool"])
+            src["pool"] + why)
     else:
         add("pool", None, DEFAULT + " (a single backend)")
     for alias, h in sorted(config.hosts(cfg.workspace, with_source=True).items()):

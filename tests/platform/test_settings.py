@@ -268,3 +268,14 @@ def test_config_init_writes_and_never_overwrites(st, capsys):
     assert json.loads(st.path.read_text(encoding="utf-8")) == {"defaults": {"workers": 9}}
     code, out, _ = run(capsys, "config", "init", "--json")
     assert json.loads(out)["created"] is False
+
+
+def test_env_single_backend_beats_settings_pool(st, monkeypatch, capsys):
+    st({"pool": POOL})
+    monkeypatch.setattr(poolmod.Pool, "_load_usage", lambda self: None)
+    monkeypatch.setenv("LAWLEAN_BACKEND", "ollama")
+    assert isinstance(poolmod.make_client(), poolmod.Ollama)
+    by = {r["key"]: r for r in json.loads(run(capsys, "config", "show", "--json")[1])["values"]}
+    assert by["pool"]["source"] == str(st.path) + " (overridden by LAWLEAN_BACKEND)"
+    monkeypatch.delenv("LAWLEAN_BACKEND")
+    assert isinstance(poolmod.make_client(), poolmod.Pool)
