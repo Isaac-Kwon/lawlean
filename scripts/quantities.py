@@ -37,6 +37,7 @@ sys.path.insert(0, str(ROOT))
 from lawlean.lean import quantity as QT  # noqa: E402
 from lawlean.lean.symir import Emitter, SymError, to_lean  # noqa: E402
 from lawlean.llmops import runs  # noqa: E402
+from lawlean.platform import runfiles  # noqa: E402
 from lawlean.verify import dash  # noqa: E402
 
 FIELDS = ("vocab", "norms", "sanctions", "deemings")
@@ -282,6 +283,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--timeout", type=int, default=1800)
     ap.add_argument("--no-tui", action="store_true")
     a = ap.parse_args(argv)
+    if a.sanctions and a.sanctions.is_dir():                   # an extract_rules run
+        a.sanctions = runfiles.find_file(a.sanctions, "sanctions.jsonl")
     rd = a.to or runs.new_run_dir(a.runs, "quantities")
     rd.mkdir(parents=True, exist_ok=True)
     laws_path, units_path = a.out / "laws.jsonl", a.out / "units.jsonl"

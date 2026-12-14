@@ -8,6 +8,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from lawlean.graph import lawgo_links
+from lawlean.platform import runfiles
 from lawlean.llmops import lawgo, lawgo_net, runs
 from lawlean.llmops.lawgo_net import write_json, write_jsonl
 from lawlean.verify import broken, core, crosslaw, delegation, samelaw
@@ -340,8 +341,8 @@ def run(graph_dir: Path, cache: Path, out_root: Path, view, network: Path | None
     manifest = Path(cache) / "manifest.json"
     inputs += [manifest] if manifest.exists() else []
     inputs += [Path(snapshot)] if snapshot else []
-    runs.write_manifest(rd, STAGE, params={"graph": str(graph_dir), "cache": str(cache), "network": str(network or ""),
+    runs.write_manifest(rd, STAGE, params={"graph": str(runfiles.real(graph_dir)), "cache": str(cache), "network": str(network or ""),
                                            "seed": seed, "broken_csv": str(broken_csv or ""), "snapshot": str(snapshot or "")},
-                        outputs=outputs, inputs=[{"file": p.as_posix(), "sha256": runs.sha256(p)} for p in inputs])
+                        outputs=outputs, inputs=[{"file": p.as_posix(), "sha256": runs.sha256(p)} for p in map(runfiles.real, inputs)])
     view.log(f"wrote {rd.name}: " + json.dumps(dict(status)))
     return rd

@@ -25,7 +25,7 @@ sys.path.insert(0, str(ROOT))
 
 from lawlean.extract import run  # noqa: E402
 from lawlean.llmops import runs  # noqa: E402
-from lawlean.platform import log  # noqa: E402
+from lawlean.platform import log, runfiles  # noqa: E402
 from lawlean.verify import dash  # noqa: E402
 
 
@@ -57,7 +57,8 @@ def main(argv: list[str] | None = None) -> int:
     args.repo, args.workspace = ROOT, ws
     # recorded in the manifest: paths relative to the workspace
     args.argv = [a.replace(str(ws), "<W>") for a in (argv if argv is not None else sys.argv[1:])]
-    with dash.Dash("extract_rules", tui=not args.no_tui, workers=args.workers) as view:
+    with runfiles.Views(ws, args.to) as views, dash.Dash("extract_rules", tui=not args.no_tui, workers=args.workers) as view:
+        resolve_args(args, views)
         try:
             rd = run.run(args, view)
         except (dash.Stopped, KeyboardInterrupt):
@@ -65,6 +66,17 @@ def main(argv: list[str] | None = None) -> int:
             return 130
     print(rd)
     return 0
+
+
+def resolve_args(args, views: runfiles.Views) -> None:
+    """Run arguments (id or directory) become directories holding the files the extraction reads."""
+    args.graph = views.graph(args.graph, required=("laws.jsonl", "units.jsonl", "edges.jsonl", "parsed/"))
+    args.gate = views.run(args.gate, required=("articles.jsonl", "best.jsonl"), subdirs=("tool", "gate"))
+    answers = f"sym_run/{args.name}/answers.jsonl"
+    args.answers = views.run(args.answers, required=(answers,), subdirs=("tool", "recover"),
+                             alts={answers: ("answers.jsonl",)})          # a 13_sym_run run keeps them at its root
+    if args.corpus != args.workspace / "lawlean" / "out":
+        args.corpus = views.graph(args.corpus, required=("laws.jsonl", "parsed/"))
 
 
 if __name__ == "__main__":

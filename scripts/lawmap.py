@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from lawlean.lawmap import domains, inputs, stage                       # noqa: E402
-from lawlean.platform import dashkit, progress as job_progress           # noqa: E402
+from lawlean.platform import dashkit, progress as job_progress, runfiles  # noqa: E402
 from lawlean.quality import runio                                       # noqa: E402
 from lawlean.quality.stagerun import stage_run                          # noqa: E402
 
@@ -80,9 +80,14 @@ def cmd_domain_table(a) -> int:
 
 def cmd_run(a) -> int:
     ws = runio.workspace()
-    g = inputs.resolve_run(ws, a.graph)
-    opt = {k: inputs.resolve_run(ws, v) for k, v in (("analyses", a.analyses), ("checks", a.checks),
-                                                       ("rules", a.rules), ("verify", a.verify)) if v}
+    with runfiles.Views(ws, a.dest) as views:
+        g = views.graph(a.graph, required=("laws.jsonl", "edges.jsonl", "law_edges.csv"))
+        opt = {k: views.run(v, required=inputs.SOURCE_FILES[k], subdirs=("tool", "rule_checks"))
+               for k, v in (("analyses", a.analyses), ("checks", a.checks), ("rules", a.rules), ("verify", a.verify)) if v}
+        return build_map(a, ws, g, opt)
+
+
+def build_map(a, ws: Path, g: Path, opt: dict) -> int:
     pins = runio.pins(ws / "data", ("legalize-kr",))
     commit = pins["legalize-kr"]["pin"]
     today = a.today
@@ -101,6 +106,7 @@ def cmd_run(a) -> int:
     files = [g / "laws.jsonl", g / "edges.jsonl", g / "law_edges.csv"]
     for k, v in opt.items():                  # every file the stage reads goes into inputs[] with its hash
         files += inputs.source_files(k, v)
+    files = [runfiles.real(p) for p in files]
     cfg = {"graph": g, "lawgo_cache": cache if cache.is_dir() else None, "today": today, "table": table,
            "audited_cross_law_refs": a.audited_cross_law_refs, **opt}
     ctx = {"corpus_commit": commit, "code_commit": runio.git(ROOT, "rev-parse", "HEAD"), "input_runs": input_runs}

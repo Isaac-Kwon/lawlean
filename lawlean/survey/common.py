@@ -12,6 +12,8 @@ from typing import Iterable, Iterator
 
 from lawlean.platform import pins as pins_mod
 from lawlean.platform import progress as prog
+from lawlean.platform import runfiles
+from lawlean.platform.runfiles import resolve_run, run_id_of
 from lawlean.quality import runio
 from lawlean.quality.stagerun import stage_run
 
@@ -23,24 +25,6 @@ PROGRESS_EVERY = 100_000      # rows between two progress calls of a reading loo
 
 def pinned_at() -> str:
     return pins_mod.pinned_at()
-
-
-def resolve_run(arg: str | Path, ws: Path) -> Path:
-    """A run id under out/runs, or a directory."""
-    p = Path(arg)
-    if p.is_dir():
-        return p.resolve()
-    q = ws / "out" / "runs" / str(arg)
-    if q.is_dir():
-        return q
-    raise FileNotFoundError(f"run not found: {arg}")
-
-
-def run_id_of(p: Path) -> str | None:
-    for q in (p, *p.parents):
-        if q.parent.name == "runs":
-            return q.name
-    return None
 
 
 def jsonl(path: Path) -> Iterator[dict]:
@@ -226,6 +210,7 @@ def lifecycle(stage: str, params: dict, inputs: list[Path], out: Path | None) ->
     """With `out` the files go there (a platform tool run) and survey_manifest.json lists every input with its
     sha256; otherwise a run directory with manifest.json is made under out/runs."""
     ws = runio.workspace()
+    inputs = [runfiles.real(p) for p in inputs]
     pins = runio.pins(ws / "data", ("legalize-kr",))
     if out is not None:
         out.mkdir(parents=True, exist_ok=True)

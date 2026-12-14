@@ -865,6 +865,17 @@ def parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None, client: Client | None = None) -> int:
     a = parser().parse_args(argv)
+    from lawlean.platform import runfiles
+    with runfiles.Views(runs.workspace(), a.to) as views:       # --graph and --units may be run ids or contract runs
+        if a.graph and a.command in ("reconcile", "compare"):
+            a.graph = views.graph(a.graph, required=("edges.jsonl", "law_edges.csv"))
+        if a.units:
+            a.units = views.graph(a.units)
+        return dispatch(a, client)
+
+
+def dispatch(a, client: Client | None) -> int:
+    from lawlean.platform import runfiles
     if a.command in ("build", "reconcile"):
         from lawlean.llmops import lawgo_net  # imports this module
         return lawgo_net.run(a)
@@ -937,7 +948,7 @@ def main(argv: list[str] | None = None, client: Client | None = None) -> int:
                                       encoding="utf-8")
     (rd / "report.md").write_text(report(rows, laws, missing), encoding="utf-8")
     runs.write_manifest(rd, STAGE, params={"laws": a.law, "not_cached": missing},
-                        inputs=[{"file": p.as_posix(), "sha256": runs.sha256(p)} for p in inputs],
+                        inputs=[{"file": p.as_posix(), "sha256": runs.sha256(p)} for p in map(runfiles.real, inputs)],
                         outputs=[rd / "compare.jsonl", rd / "report.md"])
     print(json.dumps({"run": str(rd), "rows": len(rows), "not_cached": len(missing)}, ensure_ascii=False))
     return 0

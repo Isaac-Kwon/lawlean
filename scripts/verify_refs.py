@@ -23,7 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from lawlean.llmops import runs  # noqa: E402
-from lawlean.platform import log  # noqa: E402
+from lawlean.platform import log, runfiles  # noqa: E402
 from lawlean.verify import dash, run  # noqa: E402
 
 
@@ -43,7 +43,12 @@ def main() -> int:
     log.add_args(ap)
     args = ap.parse_args()
     log.setup(args)
-    with dash.Dash("verify_refs", tui=not args.no_tui, workers=args.workers) as view:
+    with runfiles.Views(ws, args.to) as views, dash.Dash("verify_refs", tui=not args.no_tui, workers=args.workers) as view:
+        args.graph = views.graph(args.graph, required=("laws.jsonl", "units.jsonl", "edges.jsonl", "law_edges.csv"))
+        if args.network:
+            args.network = views.run(args.network, required=("edges.jsonl", "covered.json"), subdirs=("network", "tool"))
+        if args.broken_csv and args.broken_csv.is_dir():
+            args.broken_csv = runfiles.find_file(args.broken_csv, "analysis/broken_refs.csv")
         try:
             rd = run.run(args.graph, args.cache, args.out, view, network=args.network, to=args.to, seed=args.seed,
                          broken_csv=args.broken_csv, snapshot=args.snapshot)

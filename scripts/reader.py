@@ -31,6 +31,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from lawlean.platform import runfiles                                   # noqa: E402
+from lawlean.quality import runio                                       # noqa: E402
 from lawlean.reader import common, graphio                              # noqa: E402
 
 
@@ -173,7 +175,7 @@ def cmd_lint(a) -> int:
     from lawlean.reader import lint
     g = a.graph.resolve()
     files = [f.resolve() for f in a.file]
-    cr = (a.complexity_run and a.complexity_run.resolve()) or lint.default_complexity_run()
+    cr = a.complexity_run.resolve()
     inputs = [common.file_input(f) for f in files] + [common.file_input(g / "laws.jsonl", run_id_of(g)), common.dir_input(g / "parsed", run_id_of(g)),
                                                      common.file_input(cr / lint.METRICS_FILE, run_id_of(cr))]
     for n in lint.RULE_FILES:
@@ -254,7 +256,29 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--plain", "--no-tui", action="store_true", help="status lines instead of the screen")
     p.set_defaults(func=cmd_lint)
     a = ap.parse_args(argv)
-    return a.func(a)
+    with runfiles.Views(runio.workspace(), a.dest) as views:
+        resolve_args(a, views)
+        return a.func(a)
+
+
+def resolve_args(a, views: runfiles.Views) -> None:
+    """Every run argument (id or directory) becomes a directory holding the files the sub-command reads."""
+    from lawlean.reader import lint
+    need = {"impact": ("laws.jsonl", "units.jsonl", "edges.jsonl"), "bundle": ("laws.jsonl", "units.jsonl", "edges.jsonl",
+            "terms.jsonl", "term_uses.jsonl", "parsed/"), "obligations": ("laws.jsonl", "units.jsonl", "edges.jsonl"),
+            "similar": ("laws.jsonl", "units.jsonl", "parsed/"), "lint": ("laws.jsonl", "parsed/")}[a.cmd]
+    a.graph = views.graph(a.graph, required=need)
+    if getattr(a, "analyses", None):
+        a.analyses = views.run(a.analyses, optional=("analysis/hub_laws.csv", "analysis/pending_changes.csv"))
+    if getattr(a, "extract_rules", None):
+        file = "mutatis.jsonl" if a.cmd == "bundle" else "sanctions.jsonl"
+        a.extract_rules = views.run(a.extract_rules, required=(file,))
+    if getattr(a, "boilerplate", None):
+        a.boilerplate = views.run(a.boilerplate, required=("clusters.tsv",))
+    if getattr(a, "complexity_run", None):
+        a.complexity_run = views.run(a.complexity_run, required=(lint.METRICS_FILE,))
+    elif a.cmd == "lint":
+        a.complexity_run = views.run(lint.default_complexity_run(), required=(lint.METRICS_FILE,))
 
 
 if __name__ == "__main__":

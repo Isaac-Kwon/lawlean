@@ -23,6 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from lawlean.platform import runfiles  # noqa: E402
 from lawlean.platform import dashkit, progress as job_progress                                   # noqa: E402
 from lawlean.quality import q7rules, runio                             # noqa: E402
 from lawlean.quality.stagerun import stage_run                         # noqa: E402
@@ -76,14 +77,21 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dest", type=Path, help="write the outputs here (platform adapter) instead of a new run")
     ap.add_argument("--plain", "--no-tui", action="store_true", help="status lines instead of the screen")
     a = ap.parse_args(argv)
-    g = a.out.resolve()
+    with runfiles.Views(runio.workspace(), a.dest) as views:        # a graph run of the contract layout works too
+        g = views.graph(a.out, required=("laws.jsonl", "units.jsonl", "edges.jsonl", "parsed/"))
+        return check(a, g)
+
+
+def check(a, g: Path) -> int:
     san = Path(a.sanctions).resolve() if a.sanctions else None
+    if san and san.is_dir():                                   # an extract_rules run
+        san = runfiles.find_file(san, "sanctions.jsonl")
     ws = runio.workspace()
     pins = runio.pins(ws / "data", ("legalize-kr",))
     broken = (a.analyses.resolve() / "analysis" / "broken_refs.csv") if a.analyses else None
     judged = json.loads(a.judgements.read_text(encoding="utf-8")) if a.judgements else None
     files = [g / "units.jsonl", g / "laws.jsonl", g / "edges.jsonl"]
-    files += [p for p in (san, broken) if p]
+    files = [runfiles.real(p) for p in files] + [p for p in (san, broken) if p]
     inputs_ctx = [{"run": run_id_of(p), "file": p.name, "sha256": runio.sha256(p)} for p in files]
     jsha = runio.sha256(a.judgements) if a.judgements else None      # a hand-made file, kept in the run as an output
     if jsha:
