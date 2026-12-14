@@ -7,6 +7,9 @@
 | [`ccourt`](#collection-ccourt) | 헌법재판소 결정 |
 | [`enumerate`](#collection-enumerate) | 법령과 단위(조, 항 등) 열거 |
 | [`enumerate-ext`](#collection-enumerate-ext) | 행정규칙, 조례, 판례 열거 |
+| [`inforce-convert`](#collection-inforce-convert) | 받은 시행 본문을 legalize-kr 형식 오버레이로 변환 |
+| [`inforce-fetch`](#collection-inforce-fetch) | 기준일에 시행 중인 본문을 law.go.kr에서 받기 |
+| [`inforce-list`](#collection-inforce-list) | 고정 본문이 시행 중이 아닌 법령의 기준일 시행 버전 목록 |
 | [`lawgo-api`](#collection-lawgo-api) | law.go.kr 공개 API: 수집, 네트워크 구축, 대조, 응답 하나 가져오기, 비교 (모든 모드) |
 | [`lawgo-build`](#collection-lawgo-build) | 수집한 law.go.kr 응답으로 만드는 법령 간 네트워크 |
 | [`lawgo-collect`](#collection-lawgo-collect) | law.go.kr 공개 API 응답을 data/collection에 수집 |
@@ -98,6 +101,89 @@ lawlean-cli collection enumerate-ext --corpus <CORPUS> --job
 | `--limit` | `integer` |  |  | 자유 입력 (number) | 이 개수만큼 처리하면 멈춥니다 (0 또는 비움: 제한 없음). |
 | `--verbose` (공통) | `integer` |  |  | 자유 입력 (number) | 더 자세히 출력합니다. |
 | `--quiet` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+
+### `collection inforce-convert` { #collection-inforce-convert }
+
+받은 시행 본문을 legalize-kr 형식 오버레이로 변환
+
+종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#collection.inforce-convert">명령 흐름</a>
+
+받은 시행 본문을 legalize-kr 형식 오버레이로 변환. 쓰는 산출물: `inforce_convert`.
+
+**예시**
+
+```bash
+lawlean-cli collection inforce-convert
+lawlean-cli collection inforce-convert --job
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--list-run` | `string` |  |  | `runs`에서 | 변환할 시행 버전 목록: inforce-list 실행(기본값: 최신). |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+
+### `collection inforce-fetch` { #collection-inforce-fetch }
+
+기준일에 시행 중인 본문을 law.go.kr에서 받기
+
+종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `io`; 읽는 비밀값: `LAWGO_OC`
+
+<a href="../command-flow/#collection.inforce-fetch">명령 흐름</a>
+
+기준일에 시행 중인 본문을 law.go.kr에서 받기. 쓰는 산출물: `inforce_fetch`.
+
+환경 변수: `LAWGO_OC`
+
+**예시**
+
+```bash
+lawlean-cli collection inforce-fetch
+lawlean-cli collection inforce-fetch --job
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--list-run` | `string` |  |  | `runs`에서 | 본문을 받을 시행 버전 목록: inforce-list 실행(기본값: 최신). |
+| `--gap` | `number` |  |  | 자유 입력 (number) | 두 요청 사이에 기다리는 시간(초). |
+| `--dry-run` | `boolean` |  |  | 켜고 끄는 스위치 | 요청 수를 세어 적고 멈춥니다. 네트워크와 키가 필요 없습니다. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+
+### `collection inforce-list` { #collection-inforce-list }
+
+고정 본문이 시행 중이 아닌 법령의 기준일 시행 버전 목록
+
+종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#collection.inforce-list">명령 흐름</a>
+
+고정 본문이 시행 중이 아닌 법령의 기준일 시행 버전 목록. 앞선 실행의 산출물을 읽습니다: `laws` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `inforce_list`.
+
+**예시**
+
+```bash
+lawlean-cli collection inforce-list
+lawlean-cli collection inforce-list --job
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--date` | `string` |  |  | 자유 입력 (text) | 기준일(YYYYMMDD): 이 날에 시행 중인 버전을 목록에 올립니다(기본값: 코퍼스 고정일). |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |

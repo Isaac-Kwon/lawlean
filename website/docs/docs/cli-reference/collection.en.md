@@ -7,6 +7,9 @@ Collect and enumerate inputs: corpora, law.go.kr Open API answers, court decisio
 | [`ccourt`](#collection-ccourt) | Constitutional Court decisions |
 | [`enumerate`](#collection-enumerate) | Enumerate statutes and units |
 | [`enumerate-ext`](#collection-enumerate-ext) | Enumerate administrative rules, ordinances or precedents |
+| [`inforce-convert`](#collection-inforce-convert) | Convert the fetched in-force texts to the legalize-kr layout |
+| [`inforce-fetch`](#collection-inforce-fetch) | Fetch the in-force texts from law.go.kr into the overlay |
+| [`inforce-list`](#collection-inforce-list) | Versions in force on a date for the laws whose pinned text is not |
 | [`lawgo-api`](#collection-lawgo-api) | law.go.kr Open API: collect, build the `network`, `reconcile`, `fetch` one answer, compare (all modes) |
 | [`lawgo-build`](#collection-lawgo-build) | Inter-law network from the collected law.go.kr answers |
 | [`lawgo-collect`](#collection-lawgo-collect) | Collect law.go.kr Open API answers into data/collection |
@@ -98,6 +101,89 @@ lawlean-cli collection enumerate-ext --corpus <CORPUS> --job
 | `--limit` | `integer` |  |  | free number | Stop after this many items (0 or empty: no limit). |
 | `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
 | `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+
+### `collection inforce-convert` { #collection-inforce-convert }
+
+Convert the fetched in-force texts to the legalize-kr layout
+
+Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#collection.inforce-convert">Command flow</a>
+
+Convert the fetched in-force texts to the legalize-kr layout. Writes: `inforce_convert`.
+
+**Examples**
+
+```bash
+lawlean-cli collection inforce-convert
+lawlean-cli collection inforce-convert --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--list-run` | `string` |  |  | from `runs` | In-force list to convert: an inforce-list run (default: the latest). |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+
+### `collection inforce-fetch` { #collection-inforce-fetch }
+
+Fetch the in-force texts from law.go.kr into the overlay
+
+Kind: stage (writes a run with a manifest); Resource class: `io`; Secrets read: `LAWGO_OC`
+
+<a href="../command-flow/#collection.inforce-fetch">Command flow</a>
+
+Fetch the in-force texts from law.go.kr into the overlay. Writes: `inforce_fetch`.
+
+Environment: `LAWGO_OC`
+
+**Examples**
+
+```bash
+lawlean-cli collection inforce-fetch
+lawlean-cli collection inforce-fetch --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--list-run` | `string` |  |  | from `runs` | In-force list to fetch for: an inforce-list run (default: the latest). |
+| `--gap` | `number` |  |  | free number | Seconds to wait between two requests. |
+| `--dry-run` | `boolean` |  |  | switch | Count and write down the requests, then stop; no network, no key needed. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+
+### `collection inforce-list` { #collection-inforce-list }
+
+Versions in force on a date for the laws whose pinned text is not
+
+Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#collection.inforce-list">Command flow</a>
+
+Versions in force on a date for the laws whose pinned text is not. Reads the outputs of earlier runs: `laws` (the current run of the producing stage unless --input-run names another). Writes: `inforce_list`.
+
+**Examples**
+
+```bash
+lawlean-cli collection inforce-list
+lawlean-cli collection inforce-list --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--date` | `string` |  |  | free text | Reference date, YYYYMMDD: the version in force on this date is listed (default: the corpus pin date). |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |

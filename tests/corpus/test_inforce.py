@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """F7.1/F7.2: version choice at a date, zero-article classes, eflaw JSON -> legalize-kr markdown."""
 import json
 import sys
@@ -184,6 +185,8 @@ def _script(tmp_path, monkeypatch):
     spec = importlib.util.spec_from_file_location("inforce_script", root / "scripts" / "02e_inforce.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+    monkeypatch.setenv("LAWLEAN_SECRETS_FILE", str(tmp_path / "secrets.json"))   # never the user's real key
+    monkeypatch.delenv("LAWGO_OC", raising=False)
     monkeypatch.setattr(mod, "OVERLAY", tmp_path / "overlay")
     monkeypatch.setattr(mod, "CACHE", tmp_path / "cache")
     run = tmp_path / "listrun"
@@ -205,10 +208,9 @@ def test_fetch_converts_and_never_stores_the_key(tmp_path, monkeypatch):
 
     monkeypatch.setattr(collector, "http_get", fake_get)
     monkeypatch.setenv("LAWGO_OC", "secretkey123")
-    args = type("A", (), {"list_run": str(run), "dry_run": False, "gap": 0})()
-    mod.cmd_fetch(args)
+    mod.main(["fetch", "--list-run", str(run), "--gap", "0", "--plain"])
     assert urls and "target=eflaw" in urls[0] and "MST=77" in urls[0] and "efYd=20260601" in urls[0]
-    mod.cmd_convert(args)
+    mod.main(["convert", "--list-run", str(run)])
     out = tmp_path / "overlay"
     assert (out / "kr/시험법/법률.md").read_text(encoding="utf-8").startswith("---\n제목: 시험법")
     m = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
@@ -220,10 +222,33 @@ def test_dry_run_sends_nothing(tmp_path, monkeypatch, capsys):
     mod, run, root = _script(tmp_path, monkeypatch)
     import collect_lawgo_all as collector
     monkeypatch.setattr(collector, "http_get", lambda *a, **k: pytest.fail("network used"))
-    monkeypatch.delenv("LAWGO_OC", raising=False)
-    mod.cmd_fetch(type("A", (), {"list_run": str(run), "dry_run": False, "gap": 0})())
+    mod.main(["fetch", "--list-run", str(run), "--gap", "0"])
     assert "Needs user: LAWGO_OC" in capsys.readouterr().out
     assert (tmp_path / "overlay" / "requests.jsonl").is_file()
+
+
+def test_fetch_reads_the_key_of_the_secrets_file(tmp_path, monkeypatch):
+    mod, run, root = _script(tmp_path, monkeypatch)
+    import collect_lawgo_all as collector
+    urls = []
+    monkeypatch.setattr(collector, "http_get",
+                        lambda url, timeout=0: urls.append(url) or json.dumps(RESPONSE, ensure_ascii=False).encode("utf-8"))
+    (tmp_path / "secrets.json").write_text(json.dumps({"LAWGO_OC": "filekey456"}), encoding="utf-8")
+    mod.main(["fetch", "--list-run", str(run), "--gap", "0", "--summary", str(tmp_path / "s.json")])
+    assert "OC=filekey456" in urls[0]
+    assert json.loads((tmp_path / "s.json").read_text(encoding="utf-8"))["saved"] == 1
+    assert all("filekey456" not in p.read_text(encoding="utf-8") for p in tmp_path.rglob("*")
+               if p.is_file() and p.name != "secrets.json")
+
+
+def test_latest_list_run_takes_script_and_stage_runs(tmp_path, monkeypatch):
+    mod, run, root = _script(tmp_path, monkeypatch)
+    for name, done in (("20260101-000000-inforce-list-aaaa", True), ("20260201-000000-inforce_list-bbbb", True),
+                       ("20260301-000000-inforce_list-cccc", False)):
+        (tmp_path / "runs" / name).mkdir(parents=True)
+        if done:
+            (tmp_path / "runs" / name / "inforce.jsonl").write_text("", encoding="utf-8")
+    assert mod.latest_list_run(tmp_path / "runs").name.endswith("bbbb")
 
 
 def test_stale_pin_is_listed_and_current_pin_is_not():

@@ -249,6 +249,11 @@ STAGE_PARAM: dict[tuple[str, str], str] = {
     ("lawgo_collect_all", "retries"): "How many times a failed request is tried again.",
     ("lawgo_collect_all", "probe"): "Send one request per target to check the key and each service, then stop; answers go to _probe/, not into the data.",
     ("lawgo_collect_all", "dry_run"): "Count the requests left per target and the expected time, then stop; no network, no key needed.",
+    ("inforce_list", "date"): "Reference date, YYYYMMDD: the version in force on this date is listed (default: the corpus pin date).",
+    ("inforce_fetch", "list_run"): "In-force list to fetch for: an inforce-list run (default: the latest).",
+    ("inforce_convert", "list_run"): "In-force list to convert: an inforce-list run (default: the latest).",
+    ("inforce_fetch", "gap"): "Seconds to wait between two requests.",
+    ("inforce_fetch", "dry_run"): "Count and write down the requests, then stop; no network, no key needed.",
     ("lawgo_reconcile", "sample"): "Number of disagreeing links kept as examples in the report.",
     ("18_closure", "depth"): "How many steps of relations to follow from the query.",
     ("18_closure", "group"): "Restrict the closure to one group of units.",
@@ -1106,6 +1111,9 @@ SUMMARY_KO: dict[str, str] = {
     "collection.ccourt": "헌법재판소 결정",
     "collection.enumerate": "법령과 단위(조, 항 등) 열거",
     "collection.enumerate-ext": "행정규칙, 조례, 판례 열거",
+    "collection.inforce-convert": "받은 시행 본문을 legalize-kr 형식 오버레이로 변환",
+    "collection.inforce-fetch": "기준일에 시행 중인 본문을 law.go.kr에서 받기",
+    "collection.inforce-list": "고정 본문이 시행 중이 아닌 법령의 기준일 시행 버전 목록",
     "collection.lawgo-api": "law.go.kr 공개 API: 수집, 네트워크 구축, 대조, 응답 하나 가져오기, 비교 (모든 모드)",
     "collection.lawgo-build": "수집한 law.go.kr 응답으로 만드는 법령 간 네트워크",
     "collection.lawgo-collect": "law.go.kr 공개 API 응답을 data/collection에 수집",
@@ -1213,3 +1221,15 @@ WRITES_KO = "쓰는 산출물: {names}."
 LLM_KO = "모델을 호출하며 비용이 들 수 있어 확인(--yes)을 요구합니다."
 SKIP_KO = "입력 자료가 없는 단계는 안내 문구와 함께 건너뛰고 나머지는 계속 실행합니다."
 STEPS_KO = "단계: {names}. 각 단계는 단계 실행이며, 입력은 앞선 단계의 현재 실행입니다."
+
+KO.update({
+    "Reference date, YYYYMMDD: the version in force on this date is listed (default: the corpus pin date).":
+        "기준일(YYYYMMDD): 이 날에 시행 중인 버전을 목록에 올립니다(기본값: 코퍼스 고정일).",
+    "In-force list to fetch for: an inforce-list run (default: the latest).":
+        "본문을 받을 시행 버전 목록: inforce-list 실행(기본값: 최신).",
+    "In-force list to convert: an inforce-list run (default: the latest).":
+        "변환할 시행 버전 목록: inforce-list 실행(기본값: 최신).",
+    "Seconds to wait between two requests.": "두 요청 사이에 기다리는 시간(초).",
+    "Count and write down the requests, then stop; no network, no key needed.":
+        "요청 수를 세어 적고 멈춥니다. 네트워크와 키가 필요 없습니다.",
+})
