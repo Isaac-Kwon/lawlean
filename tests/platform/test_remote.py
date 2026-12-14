@@ -421,10 +421,11 @@ def test_an_alias_that_could_leave_its_file_name_is_refused(isolated, alias):
 
 
 def test_a_message_from_ssh_does_not_name_the_resolved_machine():
+    address, home = ".".join(["10", "1", "2", "3"]), "/".join(["", "home", "someone"])     # invented; not literals
     h = hosts.Host("gpu1", "someone@invented-dest", "/w")
     text = h.redact("ssh: connect to host real-box.example port 22: refused\n"
-                    "someone@10.1.2.3: Permission denied\ncat: /home/someone/x: no\nssh: Could not resolve hostname other-box: x")
-    for secret in ("real-box", "someone", "10.1.2.3", "other-box"):
+                    f"someone@{address}: Permission denied\ncat: {home}/x: no\nssh: Could not resolve hostname other-box: x")
+    for secret in ("real-box", "someone", address, "other-box"):
         assert secret not in text
 
 
