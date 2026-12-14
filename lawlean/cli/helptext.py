@@ -43,6 +43,7 @@ BY_NAME: dict[str, str] = {
     "haiku_model": "Model that answers the synchronous Haiku step.",
     "history_git": "Bare git history of the statute corpus (needs the full history, not the pinned shallow clone).",
     "host": "Address of the model server. Leave empty to use the configured one.",
+    "llm_host": "Address of the model server (the script's --host). Leave empty to use the configured one.",
     "jobs": "Number of parallel processes.",
     "json": "Print machine-readable JSON.",
     "kinds": "Comma-separated kinds of provisions to include.",
@@ -472,6 +473,8 @@ KO: dict[str, str] = {
     "jsonl with a \"law\" field per row":
         "행마다 \"law\" 필드가 있는 jsonl",
     "Address of the model server. Leave empty to use the configured one.":
+        "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+    "Address of the model server (the script's --host). Leave empty to use the configured one.":
         "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
     "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.":
         "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",

@@ -68,12 +68,13 @@ class Stop:
 # ---------- exposed ----------
 
 # platform/log.py adds -v/-q/--no-tui to many scripts: they change what the run log holds, so they are parameters like any other.
-DISPLAY = {"verbose": Opt(COUNT), "quiet": Opt(BOOL), "no_tui": Opt(BOOL)}
+DISPLAY = {"verbose": Opt(COUNT), "quiet": Opt(BOOL)}      # --no-tui is managed: see NO_TUI
 DISPLAY_STAGES = ("01_enumerate", "01b_enumerate_ext", "01c_ccourt", "02a_alias_table", "02_build_graph", "02b_ext_graph",
                   "02c_precedent_graph", "03_analyses", "03b_ext_analyses", "03c_open_texture", "03d_legal_checks",
                   "03e_temporal", "03f_unit_cycles", "03g_implicit_terms", "04_llm_batch", "06_conflicts", "08_term_clusters",
                   "09_predicates", "10_decompose", "11_term_types", "12_base_vocab", "13_sym_run", "14_sym_axes")
-LLM_SERVER = {"host": Opt(STR), "backends": Opt(STR)}
+# --host stays reserved for the remote execution host of the CLI; the script's --host (the model server) is --llm-host here
+LLM_SERVER = {"llm_host": Opt(STR, "--host"), "backends": Opt(STR)}
 
 EXPOSE: dict[str, dict[str, Opt]] = {
     "02_build_graph": {"overlay": Opt(STR), "note": Opt(STR), "lawgo_cache": Opt(STR), "admrule": Opt(STR),
@@ -134,6 +135,7 @@ def extend(stage) -> None:
 
 FROM_RUN = "filled from the run directory"
 ELSEWHERE_LAWGO = "belongs to another mode of the script (collect, fetch, compare, reconcile); the whole command line is collection.lawgo-api"
+NO_TUI = "runs never draw a TUI (the executor sets LAWLEAN_TUI=0)"
 SCOPE = "set from the scope of the command (--law, --article) by lawlean/platform/partial.py"
 INPUT = "the stage links its inputs into the work directory, which is --out; choose them with --input-run"
 
@@ -167,6 +169,10 @@ MANAGED: dict[str, dict[str, Managed]] = {
     "lawgo_collect_all": {"--workspace": Managed("the workspace of the run: the script is started from this checkout, and the cache and "
                                                  "summary paths are given explicitly")},
 }
+
+
+for _sid in DISPLAY_STAGES:
+    MANAGED.setdefault(_sid, {})["--no-tui"] = Managed(NO_TUI)
 
 
 def fixed_flags(args: list[str]) -> dict[str, str]:

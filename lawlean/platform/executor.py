@@ -305,6 +305,8 @@ def prepare(cfg: Config, stage_id: str, params: dict | None = None, input_runs: 
     if base:
         fields["base_run"] = base.id
         fields["parent_runs"] = sorted({base.id, *fields["parent_runs"]})
+    if isinstance(params.get("note"), str) and params["note"]:
+        fields["note"] = params["note"]              # the free-text note of a stage is the run's note too (params keep it as well)
     if parts:
         fields["note"] = partial.MERGE_NOTE + ",".join(p.id for p in parts)
     if stage.id == "04_llm_batch" and earlier:
