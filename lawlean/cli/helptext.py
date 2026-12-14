@@ -258,6 +258,56 @@ STAGE_PARAM: dict[tuple[str, str], str] = {
     ("q7_rule_checks", "sanctions"): "Run of extract_rules whose sanction records are checked (or a sanctions.jsonl path); empty skips the sanction check.",
     ("q7_rule_checks", "judgements"): "JSON file with the hand judgement of the 30-row samples; its hash is kept in the run.",
     ("12_base_vocab", "lean"): "Law uid for which a Lean scaffold of the base vocabulary is written.",
+    # P5.13: parameters added so that every option of a script is reachable
+    ("lawgo_collect", "latency"): "Assumed seconds per answer; dry_run uses it to estimate the time.",
+    ("lawgo_collect_all", "list"): "Show the targets in priority order, then stop; no network, no key needed.",
+    ("lawgo_collect_all", "retry_failed"): "Ask again for items that failed for a permanent cause: name the causes (`refused`, `not-a-file`, `empty`, `not-json`, `no_match`), or `all` for every cause. Network failures are always retried.",
+    ("lawgo_collect_all", "retry_older_than"): "Also ask again for permanent failures last tried more than this many days ago.",
+    ("lawgo_collect_all", "plain"): "Write status lines instead of the dashboard.",
+    ("lawgo_collect_all", "glyphs"): "Characters of the dashboard: `auto` (ASCII in a classic console with a CJK code page), `unicode`, `basic` or `ascii`.",
+    ("lawgo_collect_all", "no_color"): "Draw the dashboard without colours (the NO_COLOR variable does the same).",
+    ("02_build_graph", "overlay"): "Directory laid out like the pinned corpus (kr/<dir>/<kind>.md): a law in it replaces the pinned law with the same id before the graph is built.",
+    ("02_build_graph", "note"): "Free text recorded in the run manifest.",
+    ("02_build_graph", "lawgo_cache"): "Directory with cached law.go.kr answers: also writes edges_lawgo_admrule.jsonl.",
+    ("02_build_graph", "snapshot"): "Read the cached files this snapshot lists instead of taking a new snapshot of the cache.",
+    ("02_build_graph", "settle"): "Skip cache files written less than this many seconds ago (a collector may still be running).",
+    ("02_build_graph", "rule_records"): "Run of extract_rules whose delegation and application-by-analogy records are joined to the edges.",
+    ("03_analyses", "note"): "Free text recorded in the run manifest.",
+    ("03_analyses", "supersedes"): "Id of the run this run replaces, recorded in the manifest.",
+    ("03e_temporal", "max_versions"): "`drift`: how many versions to walk back.",
+    ("03e_temporal", "workers"): "`drift`: number of processes (0 = the smaller of 8 and the CPU count).",
+    ("04_llm_batch", "shard"): "Work on slice i of n of the document list, written i/n (to spread work over several servers).",
+    ("04_llm_batch", "num_ctx"): "Fixed context size for every request. Default: per document, the longest prompt plus the output reserve, rounded up to 16k, 32k or 64k.",
+    ("04_llm_batch", "max_tokens"): "Largest number of tokens in an answer (stops runaway thinking).",
+    ("04_llm_batch", "dry_run"): "Write the prompts to llm/_dry/ without calling a model, then stop; no model, no key.",
+    ("04_llm_batch", "ping"): "Check the server connection and the model list, then stop.",
+    ("13_sym_run", "upload_workers"): "Parallel batch uploads (Anthropic always uses 1).",
+    ("13_sym_run", "retry_failed"): "When continuing, ask again for articles that ended as failed (in plan order, with the new ones).",
+    ("13_sym_run", "only_failed"): "Run only the articles that ended as failed, then stop.",
+    ("13_sym_run", "recheck"): "No model call: check the last answer of each failed article again with the current parser (with its automatic fixes) and accept those that pass.",
+    ("13_sym_run", "num_ctx"): "Ollama context size, fixed for the whole run (default 32768). Articles that do not fit are recorded as too_long.",
+    ("13_sym_run", "batch_poll"): "Seconds between checks of a batch's status.",
+    ("13_sym_run", "est_out"): "Output tokens per article assumed for the cost estimate.",
+    ("13_sym_run", "hours"): "Do not start a new article after this many hours (0 = no limit).",
+    ("13_sym_run", "rate"): "Throughput assumed for planning, in articles per minute, retries included.",
+    ("13_sym_run", "per_base"): "Most-cited articles taken from each of the six base laws.",
+    ("13_sym_run", "per_hub"): "Most-cited articles taken from each hub law.",
+    ("13_sym_run", "exclude_kinds"): "Kinds of law to leave out, comma-separated, as the script names them; all other kinds are kept.",
+    ("13_sym_run", "seed_from"): "Names of other runs, comma-separated: articles finished there are skipped and their accepted vocabulary is put into the law groups first.",
+    ("13_sym_run", "batch_chunk"): "Requests per batch; each chunk is uploaded as soon as it is ready (default 2000).",
+    ("13_sym_run", "judge_workers"): "Processes that prepare batch requests, check answers and run recheck (0 = CPU count).",
+    ("13_sym_run", "think"): "Switch the model's thinking on or off; the default is the script's own.",
+    ("13_sym_run", "plan_only"): "Write the plan of articles and stop; no model call.",
+    ("13_sym_run", "batch_min"): "With per_law: hold uploads until this many requests have gathered, so small laws are bundled.",
+    ("13_sym_run", "candidates"): "Candidate-limited assembly: put clause and particle candidates in the packet; subject, target and object may only be candidate ids.",
+    ("13_sym_run", "plan_file"): "Use this plan.tsv (article, law, group) instead of making a plan.",
+    ("13_sym_run", "dump_requests"): "Write the first round of requests to this JSONL file and stop; no network, no key.",
+    ("q6_coverage", "mismatches"): "mismatches.tsv of the recovery run (default: next to the sym run).",
+    ("q6_coverage", "compare"): "answers.jsonl of a lawlean-ml gate run: also writes m52_comparison.md.",
+    ("lawmap", "audited_cross_law_refs"): "Audited number of cross-law references, shown beside the reconciliation.",
+    ("17_check", "aux"): "Directory with legal/cc_decisions.jsonl and temporal/drift.csv, for when the inputs have none.",
+    ("batch_map", "data"): "Data directory the batch records refer to.",
+    ("batch_map", "config"): "Configuration file of the batch planner.",
 }
 
 
@@ -924,6 +974,101 @@ KO: dict[str, str] = {
         "만든 색인을 실행 사이에 보관하는 디렉터리",
     "json with the hand judgement of the queries (kept in the run, precision in counts)":
         "질의를 손으로 판정한 json (실행에 보관하며 정밀도는 counts에 기록합니다)",
+    # P5.13
+    "Assumed seconds per answer; dry_run uses it to estimate the time.":
+        "dry_run이 걸리는 시간을 추정할 때 쓰는, 답 하나당 가정 시간(초)입니다.",
+    "Show the targets in priority order, then stop; no network, no key needed.":
+        "대상을 우선순위대로 보여 주고 멈춥니다. 네트워크와 키가 필요 없습니다.",
+    "Ask again for items that failed for a permanent cause: name the causes (`refused`, `not-a-file`, `empty`, `not-json`, `no_match`), or `all` for every cause. Network failures are always retried.":
+        "영구적인 원인으로 실패한 항목을 다시 요청합니다. 원인(`refused`, `not-a-file`, `empty`, `not-json`, `no_match`)을 적거나 모든 원인은 `all`로 적습니다. 네트워크 실패는 항상 다시 시도합니다.",
+    "Also ask again for permanent failures last tried more than this many days ago.":
+        "마지막 시도가 이 일수보다 오래된 영구 실패도 다시 요청합니다.",
+    "Write status lines instead of the dashboard.":
+        "대시보드 대신 상태 줄을 씁니다.",
+    "Characters of the dashboard: `auto` (ASCII in a classic console with a CJK code page), `unicode`, `basic` or `ascii`.":
+        "대시보드 글자 모양입니다. `auto`는 CJK 코드 페이지의 구형 콘솔에서 ASCII를 고르고, 나머지는 `unicode`, `basic`, `ascii`입니다.",
+    "Draw the dashboard without colours (the NO_COLOR variable does the same).":
+        "대시보드를 색 없이 그립니다(NO_COLOR 환경변수도 같은 효과입니다).",
+    "Directory laid out like the pinned corpus (kr/<dir>/<kind>.md): a law in it replaces the pinned law with the same id before the graph is built.":
+        "고정 말뭉치와 같은 구조(kr/<디렉터리>/<종류>.md)의 디렉터리입니다. 여기 있는 법령이 같은 ID의 고정 법령을 대신해 그래프를 만듭니다.",
+    "Directory with cached law.go.kr answers: also writes edges_lawgo_admrule.jsonl.":
+        "캐시한 국가법령정보 답변 디렉터리입니다. edges_lawgo_admrule.jsonl도 함께 씁니다.",
+    "Read the cached files this snapshot lists instead of taking a new snapshot of the cache.":
+        "캐시의 새 스냅샷을 뜨는 대신 이 스냅샷이 가리키는 캐시 파일을 읽습니다.",
+    "Skip cache files written less than this many seconds ago (a collector may still be running).":
+        "쓴 지 이 초 수가 지나지 않은 캐시 파일은 건너뜁니다(수집기가 아직 돌고 있을 수 있습니다).",
+    "Run of extract_rules whose delegation and application-by-analogy records are joined to the edges.":
+        "위임과 준용 기록을 간선에 합칠 extract_rules 실행입니다.",
+    "Id of the run this run replaces, recorded in the manifest.":
+        "이 실행이 대체하는 실행의 id입니다. 매니페스트에 기록합니다.",
+    "`drift`: how many versions to walk back.":
+        "`drift`에서 거슬러 올라가 볼 판본 수입니다.",
+    "`drift`: number of processes (0 = the smaller of 8 and the CPU count).":
+        "`drift`의 프로세스 수입니다(0이면 8과 CPU 수 중 작은 값).",
+    "Work on slice i of n of the document list, written i/n (to spread work over several servers).":
+        "문서 목록을 n등분한 i번째 조각만 처리합니다. i/n으로 적습니다(서버 여럿에 나눌 때).",
+    "Fixed context size for every request. Default: per document, the longest prompt plus the output reserve, rounded up to 16k, 32k or 64k.":
+        "모든 요청에 쓰는 고정 문맥 크기입니다. 기본값은 문서마다 가장 긴 프롬프트에 출력 몫을 더해 16k, 32k, 64k로 올린 값입니다.",
+    "Largest number of tokens in an answer (stops runaway thinking).":
+        "답변의 최대 토큰 수입니다(생각이 끝없이 이어지는 것을 막습니다).",
+    "Write the prompts to llm/_dry/ without calling a model, then stop; no model, no key.":
+        "모델을 부르지 않고 프롬프트를 llm/_dry/에 쓴 뒤 멈춥니다. 모델과 키가 필요 없습니다.",
+    "Check the server connection and the model list, then stop.":
+        "서버 연결과 모델 목록만 확인하고 멈춥니다.",
+    "Parallel batch uploads (Anthropic always uses 1).":
+        "배치를 올리는 동시 작업 수입니다(Anthropic은 항상 1).",
+    "When continuing, ask again for articles that ended as failed (in plan order, with the new ones).":
+        "이어서 돌릴 때 실패로 끝난 조문도 다시 요청합니다(계획 순서대로, 새 조문과 함께).",
+    "Run only the articles that ended as failed, then stop.":
+        "실패로 끝난 조문만 다시 돌리고 멈춥니다.",
+    "No model call: check the last answer of each failed article again with the current parser (with its automatic fixes) and accept those that pass.":
+        "모델을 부르지 않고 실패한 조문의 마지막 답을 지금 파서(자동 보정 포함)로 다시 검사해 통과하면 수락합니다.",
+    "Ollama context size, fixed for the whole run (default 32768). Articles that do not fit are recorded as too_long.":
+        "Ollama 문맥 크기이며 실행 내내 고정합니다(기본 32768). 들어가지 않는 조문은 too_long으로 기록합니다.",
+    "Seconds between checks of a batch's status.":
+        "배치 상태를 확인하는 간격(초)입니다.",
+    "Output tokens per article assumed for the cost estimate.":
+        "비용 추정에 쓰는 조문당 출력 토큰 수입니다.",
+    "Do not start a new article after this many hours (0 = no limit).":
+        "이 시간이 지나면 새 조문을 시작하지 않습니다(0이면 제한 없음).",
+    "Throughput assumed for planning, in articles per minute, retries included.":
+        "계획에 쓰는 처리량 가정입니다(분당 조문 수, 재시도 포함).",
+    "Most-cited articles taken from each of the six base laws.":
+        "기본 6법 각각에서 가져올, 인용을 많이 받은 상위 조문 수입니다.",
+    "Most-cited articles taken from each hub law.":
+        "허브 법령 각각에서 가져올, 인용을 많이 받은 상위 조문 수입니다.",
+    "Kinds of law to leave out, comma-separated, as the script names them; all other kinds are kept.":
+        "제외할 법령 종류입니다. 쉼표로 구분합니다(예: 법률,헌법을 빼면 시행령, 시행규칙 등 나머지를 대상으로 합니다).",
+    "Names of other runs, comma-separated: articles finished there are skipped and their accepted vocabulary is put into the law groups first.":
+        "다른 실행의 이름을 쉼표로 구분해 적습니다. 거기서 끝난 조문은 건너뛰고 수락된 어휘를 법령 그룹에 미리 넣습니다.",
+    "Requests per batch; each chunk is uploaded as soon as it is ready (default 2000).":
+        "배치 하나에 넣을 요청 수입니다. 준비되는 대로 이만큼씩 올립니다(기본 2000).",
+    "Processes that prepare batch requests, check answers and run recheck (0 = CPU count).":
+        "배치 요청 준비, 답 검사, recheck를 하는 프로세스 수입니다(0이면 CPU 수).",
+    "Switch the model's thinking on or off; the default is the script's own.":
+        "모델의 생각 단계를 켜거나 끕니다. 기본값은 스크립트가 정합니다.",
+    "Write the plan of articles and stop; no model call.":
+        "조문 계획만 쓰고 멈춥니다. 모델을 부르지 않습니다.",
+    "With per_law: hold uploads until this many requests have gathered, so small laws are bundled.":
+        "per_law에서 작은 법령을 묶습니다. 요청이 이만큼 모이기 전에는 법령이 바뀌어도 올리지 않습니다.",
+    "Candidate-limited assembly: put clause and particle candidates in the packet; subject, target and object may only be candidate ids.":
+        "후보 제한 조립입니다. 절과 조사 후보를 packet에 넣고, 주체, 대상, 객체는 후보 id만 쓸 수 있습니다.",
+    "Use this plan.tsv (article, law, group) instead of making a plan.":
+        "계획을 만들지 않고 이 plan.tsv(조문, 법령, 그룹)를 씁니다.",
+    "Write the first round of requests to this JSONL file and stop; no network, no key.":
+        "첫 회차 요청을 이 JSONL 파일에 쓰고 멈춥니다. 네트워크와 키가 필요 없습니다.",
+    "mismatches.tsv of the recovery run (default: next to the sym run).":
+        "복구 실행의 mismatches.tsv입니다(기본값은 sym 실행 옆).",
+    "answers.jsonl of a lawlean-ml gate run: also writes m52_comparison.md.":
+        "lawlean-ml gate 실행의 answers.jsonl입니다. m52_comparison.md도 함께 씁니다.",
+    "Audited number of cross-law references, shown beside the reconciliation.":
+        "대조 결과 옆에 보여 줄, 검증을 마친 법령 간 참조 수입니다.",
+    "Directory with legal/cc_decisions.jsonl and temporal/drift.csv, for when the inputs have none.":
+        "입력에 없을 때 쓸 legal/cc_decisions.jsonl과 temporal/drift.csv가 든 디렉터리입니다.",
+    "Data directory the batch records refer to.":
+        "배치 기록이 가리키는 데이터 디렉터리입니다.",
+    "Configuration file of the batch planner.":
+        "배치 계획기의 설정 파일입니다.",
 }
 
 

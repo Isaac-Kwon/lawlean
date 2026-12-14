@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import re
 import sys
 import time
@@ -92,8 +93,9 @@ def main() -> None:
                 for row in rows_from(r, title_index, "import"):
                     fh.write(json.dumps(row, ensure_ascii=False) + "\n"); n += 1
         else:
+            args.oc = args.oc or os.environ.get("LAWGO_OC")        # the executor passes the key by environment, never as a flag
             if not args.oc:
-                ap.error("--oc 필요 (open.law.go.kr 에서 발급)")
+                ap.error("--oc 필요 (open.law.go.kr 에서 발급) 또는 환경변수 LAWGO_OC")
             bar = log.Bar(None, "헌재 결정례 페이지", "쪽")
             for page in range(1, args.max_pages + 1):
                 q = urllib.parse.urlencode({"OC": args.oc, "target": "detc", "type": "JSON", "display": 100, "page": page})

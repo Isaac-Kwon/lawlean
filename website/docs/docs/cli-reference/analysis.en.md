@@ -88,6 +88,11 @@ lawlean-cli analysis analyses --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--today` | `string` |  |  | free date | YYYY-MM-DD; default: the corpus pin date |
+| `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
+| `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
+| `--no-tui` (common) | `boolean` |  |  | switch | Print plain lines instead of the full-screen dashboard. |
+| `--note` | `string` |  |  | free text | Free text recorded in the run manifest. |
+| `--supersedes` | `string` |  |  | free text | Id of the run this run replaces, recorded in the manifest. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
@@ -115,6 +120,9 @@ lawlean-cli analysis base-vocab --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--lean` | `string` |  |  | free text | Law uid for which a Lean scaffold of the base vocabulary is written. |
+| `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
+| `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
+| `--no-tui` (common) | `boolean` |  |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
@@ -139,7 +147,7 @@ lawlean-cli analysis base-vocab-build --out <OUT>
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--out` | `path` |  | yes | free path | 01/02 output dir that contains the six codes |
-| `--verbose -v` (common) | `string` | `0` |  | free text | Print more detail. |
+| `--verbose -v` (common) | `integer` | `0` |  | free number | Print more detail. |
 | `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
@@ -168,7 +176,7 @@ lawlean-cli analysis clauses
 | `--all` | `boolean` | `false` |  | switch | every statute (no comparison) |
 | `--jobs` | `integer` | `6` |  | free number | Number of parallel processes. |
 | `--plain` | `boolean` | `false` |  | switch | status lines instead of the progress screen |
-| `--verbose -v` (common) | `string` | `0` |  | free text | Print more detail. |
+| `--verbose -v` (common) | `integer` | `0` |  | free number | Print more detail. |
 | `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
@@ -196,6 +204,9 @@ lawlean-cli analysis conflicts --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--cmd` | `string` | `collect` |  | one of `collect`, `report` | `collect`: gather conflict candidates; `report`: write the report after the model review. |
+| `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
+| `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
+| `--no-tui` (common) | `boolean` |  |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
@@ -224,6 +235,9 @@ lawlean-cli analysis decompose --job
 |---|---|---|---|---|---|
 | `--law` (repeatable) (common) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
 | `--samples` | `integer` |  |  | free number | Number of example sentences kept per pattern. |
+| `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
+| `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
+| `--no-tui` (common) | `boolean` |  |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
@@ -250,6 +264,9 @@ lawlean-cli analysis ext-analyses --job
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
+| `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
+| `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
+| `--no-tui` (common) | `boolean` |  |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
@@ -285,7 +302,7 @@ lawlean-cli analysis extract-rules --graph <GRAPH> --gate <GATE> --answers <ANSW
 | `--workers` (common) | `integer` | `6` |  | free number | Number of parallel workers. |
 | `--seed` (common) | `integer` | `20261212` |  | free number | Seed of the random sample, so a run can be repeated. |
 | `--profile` | `string` | `local` |  | from `profiles` | compute profile name recorded in the manifest |
-| `--verbose -v` (common) | `string` | `0` |  | free text | Print more detail. |
+| `--verbose -v` (common) | `integer` | `0` |  | free number | Print more detail. |
 | `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
@@ -365,6 +382,9 @@ lawlean-cli analysis implicit-terms --job
 |---|---|---|---|---|---|
 | `--law` (repeatable) (common) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
 | `--max-cand` | `integer` |  |  | free number | Largest number of candidate links kept per term. |
+| `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
+| `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
+| `--no-tui` (common) | `boolean` |  |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
@@ -396,7 +416,7 @@ lawlean-cli analysis law-dates <CMD>
 | `--list` | `string` |  |  | one of `in_force`, `pending`, `unavailable`, `repealed`, `unknown` | Which kind of law to list: in `force`, `pending`, `unavailable`, `repealed` or unknown. |
 | `--limit` | `integer` | `10` |  | free number | Stop after this many items (0 or empty: no limit). |
 | `--seed` (common) | `integer` | `0` |  | free number | Seed of the random sample, so a run can be repeated. |
-| `--verbose -v` (common) | `string` | `0` |  | free text | Print more detail. |
+| `--verbose -v` (common) | `integer` | `0` |  | free number | Print more detail. |
 | `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
@@ -424,6 +444,9 @@ lawlean-cli analysis legal-checks --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--min-cite` | `integer` |  |  | free number | Smallest number of citations for a statute to be listed. |
+| `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
+| `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
+| `--no-tui` (common) | `boolean` |  |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
@@ -451,6 +474,9 @@ lawlean-cli analysis open-texture --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--corpus` (repeatable) | `string` |  |  | one of `law`, `admrule`, `ordinance` | Corpora to scan; empty means all. |
+| `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
+| `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
+| `--no-tui` (common) | `boolean` |  |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
@@ -480,6 +506,9 @@ lawlean-cli analysis predicates --job
 | `--law` (repeatable) (common) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
 | `--min-freq` | `integer` |  |  | free number | Smallest frequency for an item to be listed. |
 | `--examples` | `integer` |  |  | free number | Number of example sentences kept per predicate. |
+| `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
+| `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
+| `--no-tui` (common) | `boolean` |  |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
@@ -507,7 +536,7 @@ lawlean-cli analysis prefilter
 | `--workers` (common) | `integer` | `8` |  | free number | Number of parallel workers. |
 | `--sample` | `integer` | `100` |  | free number | Use a random sample of this size instead of everything. |
 | `--seed` (common) | `integer` | `20261212` |  | free number | Seed of the random sample, so a run can be repeated. |
-| `--verbose -v` (common) | `string` | `0` |  | free text | Print more detail. |
+| `--verbose -v` (common) | `integer` | `0` |  | free number | Print more detail. |
 | `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
@@ -1053,6 +1082,11 @@ lawlean-cli analysis temporal --history-git <HISTORY_GIT> --job
 | `--at` | `string` |  |  | free date | Date to look at, as YYYY-MM-DD. |
 | `--at2` | `string` |  |  | free date | Second date of a comparison, as YYYY-MM-DD. |
 | `--law` (repeatable) (common) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
+| `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
+| `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
+| `--no-tui` (common) | `boolean` |  |  | switch | Print plain lines instead of the full-screen dashboard. |
+| `--max-versions` | `integer` |  |  | free number | `drift`: how many versions to walk back. |
+| `--workers` | `integer` |  |  | free number | `drift`: number of processes (0 = the smaller of 8 and the CPU count). |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
@@ -1083,6 +1117,9 @@ lawlean-cli analysis term-clusters --job
 | `--top` | `integer` |  |  | free number | Number of most frequent terms to keep. |
 | `--min-freq` | `integer` |  |  | free number | Smallest frequency for an item to be listed. |
 | `--min-variety` | `integer` |  |  | free number | Smallest number of different contexts for a term to be listed. |
+| `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
+| `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
+| `--no-tui` (common) | `boolean` |  |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
@@ -1110,6 +1147,9 @@ lawlean-cli analysis term-types --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--min-margin` | `number` |  |  | free number | Smallest score margin between the best and the second type. |
+| `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
+| `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
+| `--no-tui` (common) | `boolean` |  |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
@@ -1136,6 +1176,9 @@ lawlean-cli analysis unit-cycles --job
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
+| `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
+| `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
+| `--no-tui` (common) | `boolean` |  |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
@@ -1163,7 +1206,7 @@ lawlean-cli analysis verbs
 | `--top` | `integer` | `200` |  | free number | How many of the highest-ranked items to keep. |
 | `--workers` (common) | `integer` | `6` |  | free number | Number of parallel workers. |
 | `--tsv` | `path` |  |  | free path | Path of the TSV file to write. |
-| `--verbose -v` (common) | `string` | `0` |  | free text | Print more detail. |
+| `--verbose -v` (common) | `integer` | `0` |  | free number | Print more detail. |
 | `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
