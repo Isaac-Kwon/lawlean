@@ -73,10 +73,14 @@ ENV: list[Env] = [
     E("LAWLEAN_USER_CONFIG", "Path of the user configuration file.", "사용자 설정 파일 경로.",
       "The file config.toml in the user configuration directory: %APPDATA%/lawlean/config.toml on Windows, "
       "~/Library/Application Support/lawlean/config.toml on macOS, $XDG_CONFIG_HOME/lawlean/config.toml or "
-      "~/.config/lawlean/config.toml elsewhere.",
+      "~/.config/lawlean/config.toml elsewhere (the older form; see LAWLEAN_SETTINGS_FILE).",
       "사용자 설정 디렉터리의 config.toml을 씁니다. Windows는 %APPDATA%/lawlean/config.toml, macOS는 "
       "~/Library/Application Support/lawlean/config.toml, 그 밖에는 $XDG_CONFIG_HOME/lawlean/config.toml 또는 "
-      "~/.config/lawlean/config.toml입니다.", type="path"),
+      "~/.config/lawlean/config.toml입니다 (이전 형식. LAWLEAN_SETTINGS_FILE 참고).", type="path"),
+    E("LAWLEAN_SETTINGS_FILE", "Path of the user settings file (paths, corpus, backends, presets, defaults, pool, hosts).",
+      "사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로.",
+      "~/.lawlean/settings.json is used when it exists.", "~/.lawlean/settings.json이 있으면 그 파일을 씁니다.",
+      type="path", default="~/.lawlean/settings.json"),
     E("XDG_CONFIG_HOME", "Base of the user configuration directory (not on Windows).",
       "사용자 설정 디렉터리의 기준 위치 (Windows 제외).", "~/.config is used.", "~/.config를 씁니다.", type="path"),
     E("APPDATA", "Base of the user configuration directory on Windows.", "Windows에서 사용자 설정 디렉터리의 기준 위치.",

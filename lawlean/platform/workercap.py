@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The most workers a running job may be given (the `workers_max` of its controls), computed per job: the largest of
 DEFAULT (16), the capacity of the backend pool for a model job (sum of max_concurrency) and the worker count the job
-has now. LAWLEAN_WORKERS_MAX overrides it. The daemon reports it; the clients read it from there.
+has now. LAWLEAN_WORKERS_MAX overrides it, then `defaults.workers_max` of settings.json. The daemon reports it; the clients read it from there.
 작업자 수 상한: 작업마다 계산한다 (기본 16, 모델 작업은 풀 용량, 현재 작업자 수 중 가장 큰 값). 환경 변수로 덮어쓴다.
 """
 from __future__ import annotations
@@ -33,5 +33,12 @@ def cap(current: int = 0, llm: bool = False, capacity: int | None = None) -> int
     raw = os.environ.get(ENV, "").strip()
     if raw.isdigit() and int(raw) >= 1:
         return int(raw)
+    try:
+        from lawlean.platform import config
+        fixed = int(config.settings_workers_max())
+    except Exception:  # a broken settings file must not stop a job
+        fixed = 0
+    if fixed >= 1:
+        return fixed
     pool = (pool_capacity() if capacity is None else capacity) if llm else 0
     return max(DEFAULT, pool, int(current or 0))

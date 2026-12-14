@@ -1,6 +1,6 @@
 # 명령 레퍼런스
 
-`lawlean-cli schema --json`(`lawlean.cli-schema/v1`)에서 생성한 `lawlean-cli`의 모든 명령입니다. 그룹 9개, 명령 111개, 옵션 1059개를 담고 있습니다. 명령줄이 어떻게 만들어지는지는 [대화형 설명기](explorer.md)에서, 명령이 무엇을 읽고 쓰는지는 [명령 흐름](command-flow.md)에서 볼 수 있습니다.
+`lawlean-cli schema --json`(`lawlean.cli-schema/v1`)에서 생성한 `lawlean-cli`의 모든 명령입니다. 그룹 9개, 명령 111개, 옵션 1061개를 담고 있습니다. 명령줄이 어떻게 만들어지는지는 [대화형 설명기](explorer.md)에서, 명령이 무엇을 읽고 쓰는지는 [명령 흐름](command-flow.md)에서 볼 수 있습니다.
 
 | 그룹 | 명령 | 요약 |
 |---|---|---|
@@ -49,10 +49,11 @@ lawlean이 읽는 모든 환경 변수입니다. 키는 비밀값이라 어디�
 | `LAWLEAN_REPO` | user | `path` |  | 작업을 실행할 lawlean 체크아웃의 루트. | 설치된 패키지가 있는 디렉터리를 씁니다. | 전체 |
 | `LAWLEAN_SECRETS_FILE` | user | `path` | `~/.lawlean/secrets.json` | API 키를 담은 JSON 파일 경로 (키와 같은 이름의 환경 변수가 있으면 그쪽이 우선합니다). | ~/.lawlean/secrets.json을 씁니다. | 17 |
 | `LAWLEAN_SEED` | user | `integer` | `42` | 모델 표집의 시드. | 42를 씁니다. | 17 |
+| `LAWLEAN_SETTINGS_FILE` | user | `path` | `~/.lawlean/settings.json` | 사용자 설정 파일(경로, 말뭉치, 백엔드, 프리셋, 기본값, 풀, 호스트) 경로. | ~/.lawlean/settings.json이 있으면 그 파일을 씁니다. | 전체 |
 | `LAWLEAN_TIMEOUT` | user | `number` | `600` | 모델 요청 하나를 포기하기까지의 시간(초). | 600을 씁니다. | 17 |
 | `LAWLEAN_TUI` | user | `boolean` | `1` | 0이면 전체 화면 대시보드 대신 일반 줄로 출력합니다. | 터미널에서는 대시보드를 보여 줍니다. | 전체 |
 | `LAWLEAN_UNITS` | user | `path` |  | Lean 역번역에 쓰는 units.jsonl. | 명령이 안내 문구와 함께 멈춥니다. | `lean.backtranslate` |
-| `LAWLEAN_USER_CONFIG` | user | `path` |  | 사용자 설정 파일 경로. | 사용자 설정 디렉터리의 config.toml을 씁니다. Windows는 %APPDATA%/lawlean/config.toml, macOS는 ~/Library/Application Support/lawlean/config.toml, 그 밖에는 $XDG_CONFIG_HOME/lawlean/config.toml 또는 ~/.config/lawlean/config.toml입니다. | 전체 |
+| `LAWLEAN_USER_CONFIG` | user | `path` |  | 사용자 설정 파일 경로. | 사용자 설정 디렉터리의 config.toml을 씁니다. Windows는 %APPDATA%/lawlean/config.toml, macOS는 ~/Library/Application Support/lawlean/config.toml, 그 밖에는 $XDG_CONFIG_HOME/lawlean/config.toml 또는 ~/.config/lawlean/config.toml입니다 (이전 형식. LAWLEAN_SETTINGS_FILE 참고). | 전체 |
 | `LAWLEAN_VERBOSE` | user | `integer` | `1` | 로그 줄의 자세한 정도 (0 조용히, 1 보통, 2 이상 더 자세히). | 1을 씁니다. | 전체 |
 | `LAWLEAN_VIEWER` | user | `path` |  | 이전 구성: desktop/ 폴더에 셸이 있는 lawlean-viewer 체크아웃. | lawlean-desktop을 먼저 찾습니다. | 없음 (진입점) |
 | `LAWLEAN_WORKERS_MAX` | user | `integer` |  | 실행 중인 작업에 + 키나 데몬 제어로 줄 수 있는 작업자의 최대 수. 기본값은 16, 백엔드 풀 용량, 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다. | 작업마다 계산합니다. | 전체 |

@@ -52,7 +52,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from lawlean.platform import log  # noqa: E402
+from lawlean.platform import config, log  # noqa: E402
 from lawlean.platform import interrupt  # noqa: E402
 from lawlean.llm import runlog  # noqa: E402
 from lawlean.corpus.ids import normalize_title  # noqa: E402
@@ -262,7 +262,7 @@ def main() -> None:
     log.setup(args)
 
     client = make_client(args.host, args.model, args.num_ctx, backend=args.backend, max_tokens=args.max_tokens, backends=args.backends)
-    args.workers = args.workers or getattr(client, "workers", 0) or 2
+    args.workers = args.workers or getattr(client, "workers", 0) or config.settings_workers() or 2
     if not args.ping and not args.dry_run:   # usage log: out/llm/runlog/<task>_*.json, <task>_summary.md
         runlog.start(args.out / "llm" / "runlog", args.task or "batch", client, args)
     if args.ping:

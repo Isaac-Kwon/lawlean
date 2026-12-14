@@ -52,7 +52,7 @@ from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from lawlean.platform import log  # noqa: E402
+from lawlean.platform import config, log  # noqa: E402
 from lawlean.platform import interrupt  # noqa: E402
 from lawlean.platform import progress as job_progress  # noqa: E402
 from lawlean.llm import runlog  # noqa: E402
@@ -863,7 +863,7 @@ def main() -> None:
         client = SimpleNamespace(backend=be, model=model, host="dry-run", workers=1)
     else:
         client = make_client(a.host, a.model, backend=a.backend, backends=a.backends)
-    a.workers = a.workers or getattr(client, "workers", 0) or 8
+    a.workers = a.workers or getattr(client, "workers", 0) or config.settings_workers() or 8
     try:
         if not a.recheck and not a.dump_requests:
             client.ping()

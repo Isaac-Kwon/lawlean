@@ -305,6 +305,27 @@ def test_cap_from_the_pool_the_env_var_and_the_running_count(monkeypatch, tmp_pa
     assert workercap.cap(8, llm=True) == 40
 
 
+def test_cap_order_env_then_settings_then_computed(monkeypatch, tmp_path):
+    monkeypatch.delenv(workercap.ENV, raising=False)
+    monkeypatch.delenv("LAWLEAN_BACKENDS", raising=False)
+    settings = tmp_path / "settings.json"
+    settings.write_text(json.dumps({"defaults": {"workers_max": 24}}), encoding="utf-8")
+    monkeypatch.setenv("LAWLEAN_SETTINGS_FILE", str(settings))
+    assert workercap.cap(8, llm=True) == 24 and workercap.cap(40, llm=False) == 24   # settings beat the computed value
+    monkeypatch.setenv(workercap.ENV, "6")
+    assert workercap.cap(8, llm=True) == 6                                           # the environment beats settings
+    monkeypatch.delenv(workercap.ENV)
+    settings.write_text(json.dumps({"defaults": {}}), encoding="utf-8")
+    assert workercap.cap(8, llm=True) == 16                                          # unset: computed
+
+
+def test_config_show_names_the_env_var_as_the_source(monkeypatch):
+    from lawlean.cli import configcmd
+    monkeypatch.setenv(workercap.ENV, "9")
+    row = next(r for r in configcmd.rows(config.load()) if r["key"] == "defaults.workers_max")
+    assert row["value"] == 9 and row["source"] == "env LAWLEAN_WORKERS_MAX"
+
+
 def test_the_daemon_reports_the_cap_and_refuses_above_it(isolated, monkeypatch, tmp_path):
     monkeypatch.delenv(workercap.ENV, raising=False)
     monkeypatch.delenv("LAWLEAN_BACKENDS", raising=False)

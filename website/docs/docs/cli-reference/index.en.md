@@ -1,6 +1,6 @@
 # Command reference
 
-Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`lawlean.cli-schema/v1`): 9 groups, 111 commands, 1059 options. To see how a command line is put together, use the [interactive explainer](explorer.md); to see what each command reads and writes, use the [command flow](command-flow.md).
+Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`lawlean.cli-schema/v1`): 9 groups, 111 commands, 1061 options. To see how a command line is put together, use the [interactive explainer](explorer.md); to see what each command reads and writes, use the [command flow](command-flow.md).
 
 | Group | Commands | Summary |
 |---|---|---|
@@ -49,10 +49,11 @@ Every environment variable lawlean reads. Keys are secrets: no value is shown or
 | `LAWLEAN_REPO` | user | `path` |  | Root of the lawlean checkout that jobs run from. | The directory of the installed package. | all |
 | `LAWLEAN_SECRETS_FILE` | user | `path` | `~/.lawlean/secrets.json` | Path of the JSON file that holds API keys (a variable of the same name as a key wins). | ~/.lawlean/secrets.json is used. | 17 |
 | `LAWLEAN_SEED` | user | `integer` | `42` | Seed of the model's sampling. | 42 is used. | 17 |
+| `LAWLEAN_SETTINGS_FILE` | user | `path` | `~/.lawlean/settings.json` | Path of the user settings file (paths, corpus, backends, presets, defaults, pool, hosts). | ~/.lawlean/settings.json is used when it exists. | all |
 | `LAWLEAN_TIMEOUT` | user | `number` | `600` | Seconds before one model request is given up. | 600 is used. | 17 |
 | `LAWLEAN_TUI` | user | `boolean` | `1` | Set to 0 to print plain lines instead of the full-screen dashboard. | The dashboard is shown on a terminal. | all |
 | `LAWLEAN_UNITS` | user | `path` |  | units.jsonl for the back-translation of Lean. | The command stops with a message. | `lean.backtranslate` |
-| `LAWLEAN_USER_CONFIG` | user | `path` |  | Path of the user configuration file. | The file config.toml in the user configuration directory: %APPDATA%/lawlean/config.toml on Windows, ~/Library/Application Support/lawlean/config.toml on macOS, $XDG_CONFIG_HOME/lawlean/config.toml or ~/.config/lawlean/config.toml elsewhere. | all |
+| `LAWLEAN_USER_CONFIG` | user | `path` |  | Path of the user configuration file. | The file config.toml in the user configuration directory: %APPDATA%/lawlean/config.toml on Windows, ~/Library/Application Support/lawlean/config.toml on macOS, $XDG_CONFIG_HOME/lawlean/config.toml or ~/.config/lawlean/config.toml elsewhere (the older form; see LAWLEAN_SETTINGS_FILE). | all |
 | `LAWLEAN_VERBOSE` | user | `integer` | `1` | Level of detail of the log lines (0 quiet, 1 normal, 2 and more detailed). | 1 is used. | all |
 | `LAWLEAN_VIEWER` | user | `path` |  | Former layout: lawlean-viewer checkout whose desktop/ folder holds the shell. | lawlean-desktop is looked for first. | none (entry point) |
 | `LAWLEAN_WORKERS_MAX` | user | `integer` |  | Most workers a running job may be given with the + key or the daemon control. By default the largest of 16, the backend pool capacity and the workers the job runs now. | The cap is computed per job. | all |
