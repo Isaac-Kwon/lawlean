@@ -62,7 +62,7 @@ PEEK = {"title": "work", "step": "work", "note": "", "t": 1000.0, "columns": ["#
 
 def test_job_screen_has_two_tabs():
     state = plain(jobscreen.job_lines(JOB, [], SIZE, color=False))
-    assert "Job state" in state and "Progress state view" in state and "5/10" in state and "L000001.A5" not in state and "working on" in state
+    assert "Dashboard" in state and "Live I/O" in state and "Progress state view" in state and "5/10" in state and "L000001.A5" not in state and "working on" in state
     job = {**JOB, "progress": {**JOB["progress"], "peek": PEEK}}
     prog = plain(jobscreen.job_lines(job, [], SIZE, color=False, tab="progress", now=1004.0))
     assert "L000001.A5" in prog and "done 5  total 10" in prog and "updated 4 s ago" in prog

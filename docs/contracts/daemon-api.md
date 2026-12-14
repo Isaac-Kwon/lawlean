@@ -96,7 +96,7 @@ daemon; it reads the published lawlean-data only.
 - A run that wrote `view.json` ([view.md](view.md)) serves it at `GET /v1/runs/{id}/view` (404 `not_found`
   otherwise); the file itself is also listed and served under `files/` like any declared output. The TUI and
   the GUI build the step view and the result view from it.
-- A job whose progress has `controls` takes `POST /v1/jobs/{id}/control` (hold, workers, gap) while running.
+- A job whose progress has `controls` takes `POST /v1/jobs/{id}/control` (hold, workers, gap) while running. The daemon adds `workers_max` to the reported `controls`, the cap of that job (largest of 16, the pool capacity of a model job and the current workers; `LAWLEAN_WORKERS_MAX` overrides), and refuses a higher `workers` naming it. A script dashboard travels as `progress.dash` (lawlean/platform/dashview.py) and a stage region as `progress.panel`. `GET /v1/jobs/{id}/samples?limit=5` returns the newest items the job read and wrote (`{t, items[{item, worker, t, input, output, note}]}`, newest first; each field at most 2 KB, secrets removed), for the Live I/O tab and for clients that reach a daemon through a forward.
   `lawgo_collect` and `lawgo_collect_all` are such jobs; both write into `data/collection/lawgo-api`, one of the
   two at a time (a collector started by hand is not counted), and need `LAWGO_OC`
   in the daemon's environment or secrets file (`missing_input` otherwise). The key is in no record or response.

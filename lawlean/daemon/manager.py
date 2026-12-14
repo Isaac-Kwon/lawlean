@@ -152,8 +152,18 @@ class Manager:
         reported = self.state.get(job["job_id"], {}).get("progress") \
             or (progress.read(self.cfg.out / "runs" / job["run_id"] / "progress") if job["run_id"] else None)
         if reported:
-            out["progress"] = reported
+            out["progress"] = self._with_cap(job, reported)
         return out
+
+    @staticmethod
+    def _with_cap(job: dict, reported: dict) -> dict:
+        """The job's controls say how many workers it may be given (platform/workercap.py)."""
+        ctl = reported.get("controls")
+        if not ctl:
+            return reported
+        from lawlean.platform import workercap
+        llm = stages.get(job["stage"]).resource_class == "llm"
+        return {**reported, "controls": {**ctl, "workers_max": workercap.cap(ctl.get("workers") or 0, llm)}}
 
     def job(self, job_id: str) -> dict:
         job = self.queue.get(job_id)
@@ -513,10 +523,18 @@ class Manager:
             directory = self.cfg.out / "runs" / (job["run_id"] or "-") / "progress"
             if job["status"] != "running" or "controls" not in (progress.read(directory) or {}):
                 raise ApiError("conflict", "the job is not running or takes no controls", 409)
-            if not changes or not (1 <= changes.get("workers", 1) <= 16 and 0.2 <= changes.get("gap", 1) <= 600):
-                raise ApiError("invalid_params", "give paused, workers (1-16) or gap (0.2-600 s)")
+            top = self._with_cap(job, progress.read(directory))["controls"]["workers_max"]
+            if not changes or not (1 <= changes.get("workers", 1) <= top and 0.2 <= changes.get("gap", 1) <= 600):
+                raise ApiError("invalid_params", f"give paused, workers (1-{top}, the cap of this job) or gap (0.2-600 s)")
             progress.set_control(directory, changes)
             return self.view(job)
+
+    def samples(self, job_id: str, limit: int = 5) -> dict:
+        """The newest items the job read and wrote (progress.sample), for the Live I/O tab: {t, items[]}."""
+        job = self.job(job_id)
+        if not job["run_id"]:
+            return {"t": time.time(), "items": []}
+        return progress.read_samples(self.cfg.out / "runs" / job["run_id"] / "progress", limit)
 
     def resume(self, job_id: str) -> dict:
         with self.lock:
@@ -747,9 +765,22 @@ class Manager:
             st["progress"] = found
             self.hub.publish("job.progress", found, job_id)
 
+    @staticmethod
+    def _counted(job: dict, run_dir, reported: dict) -> dict:
+        """The dashboard counts what the script does now; done/total of a resumed run come from its work files."""
+        whole = partial.progress(job["stage"], job["params"], run_dir / "work")
+        if not whole or not whole.get("total"):
+            return reported
+        out = {**reported, "done": whole["done"], "total": whole["total"], "unit": whole.get("unit", reported.get("unit")),
+               "failed": whole.get("failed", reported["failed"])}
+        out["eta_sec"] = int((out["total"] - out["done"]) / reported["rate"] * 60) if reported.get("rate") else None
+        return out
+
     def measure(self, job: dict, run_dir, state: dict) -> dict | None:
         """What the job reports (progress.py), else done/total when its stage leaves something countable."""
         reported = progress.read(run_dir / "progress")
+        if reported and reported.get("dash") and job["resource_class"] == "llm":
+            return self._counted(job, run_dir, reported)       # a script dashboard: counts of the whole run
         if reported:
             return reported
         if job["resource_class"] != "llm":

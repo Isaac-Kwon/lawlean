@@ -59,7 +59,7 @@ from collections import Counter
 from pathlib import Path
 
 from lawlean.llmops import runs
-from lawlean.platform import config, progress
+from lawlean.platform import config, progress, workercap
 
 BASE = "https://www.law.go.kr/DRF/"
 KEY_NAME = "LAWGO_OC"
@@ -211,6 +211,9 @@ class Client:
                 self.answered(time.monotonic() - t0, True)
             self.fetched += 1
             write_atomic(path, json.dumps(doc, ensure_ascii=False, indent=1) + "\n")
+            who = f"{target} {law['uid'] if law else f'page {page}'}"
+            progress.sample(who, f"{target} page {page}" + (f" law {law['uid']}" if law else ""),       # never the request URL: it holds the key
+                            json.dumps(doc, ensure_ascii=False), threading.current_thread().name)
             return doc
 
     def _get(self, target: str, law: dict | None, page: int) -> dict:
@@ -626,7 +629,7 @@ class _Collection:
         with self.lock:
             self.paused = bool(c.get("paused", self.paused))
             if "workers" in c:
-                self.n_workers = max(1, min(MAX_WORKERS, int(c["workers"])))
+                self.n_workers = max(1, min(workercap.cap(self.n_workers), int(c["workers"])))     # the cap the daemon reported
             if "gap" in c:
                 self.gap = max(MIN_GAP, float(c["gap"]))
 
@@ -637,6 +640,14 @@ class _Collection:
                             groups=[dict(g) for g in self.groups.values()],
                             latency=round(sum(self.latencies) / len(self.latencies), 3) if self.latencies else None,
                             controls={"paused": self.paused, "workers": self.n_workers, "gap": self.gap})
+            fetched = sum(c.fetched for c in self.clients)
+            retried = max(0, sum(c.requests for c in self.clients) - fetched - len(self.failed))
+            counts = {"pages and laws fetched": fetched, "from cache": sum(c.cached for c in self.clients),
+                      "failed": len(self.failed), "retried requests": retried}
+            if self.daily:
+                counts["API quota left today"] = max(0, self.daily - self.usage.used())
+            last = self.failed[-1] if self.failed else ""
+            progress.panel("law.go.kr collection", counts, [f"last failure: {last}"] if last else [])   # the stage region
             if progress.peek_due():              # the progress state view: the targets and how far each is
                 progress.peek(["target", "done", "total", "ok", "failed"],
                               [[g["name"], g["done"], g["total"], g["ok"], g["failed"]] for g in self.groups.values()],

@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from lawlean.export.leantree import split  # noqa: E402
 from lawlean.export.serial import ExportError  # noqa: E402
-from lawlean.platform import dashkit  # noqa: E402
+from lawlean.platform import dashkit, progress as job_progress  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -36,6 +36,7 @@ def main(argv: list[str] | None = None) -> int:
 
     def progress(done: int, total: int, rel: str) -> None:
         now = time.monotonic()
+        job_progress.step("files", done, total, unit="file")
         if done < total and now - last[0] < (0.2 if board else 5.0):
             return
         last[0] = now

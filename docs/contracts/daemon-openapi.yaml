@@ -312,6 +312,40 @@ paths:
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } } }
         4XX: { $ref: "#/components/responses/Error" }
+  /v1/jobs/{jobId}/samples:
+    get:
+      operationId: getJobSamples
+      tags: [jobs]
+      summary: The newest items a running or finished job read and wrote (the Live I/O tab), newest first
+      description: >
+        Written by the job through progress.sample (docs/contracts/view.md section 7): each field is capped at 2 KB, secrets
+        and HTTP headers are removed before they are written. A job that sends no samples returns an empty list.
+      parameters:
+        - { $ref: "#/components/parameters/JobId" }
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 20, default: 5 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [t, items]
+                properties:
+                  t: { type: number, description: "server time, seconds since the epoch" }
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [item, t]
+                      properties:
+                        item: { type: string, description: "item id, for example L000001.A3" }
+                        worker: { type: string }
+                        t: { type: number, description: "when the item was recorded, seconds since the epoch" }
+                        input: { type: string, description: "excerpt of what was read (at most 2 KB)" }
+                        output: { type: string, description: "excerpt of what was written (at most 2 KB)" }
+                        note: { type: string }
+        4XX: { $ref: "#/components/responses/Error" }
   /v1/jobs/{jobId}/cancel:
     post:
       operationId: cancelJob
@@ -354,7 +388,7 @@ paths:
               minProperties: 1
               properties:
                 paused: { type: boolean }
-                workers: { type: integer, minimum: 1, maximum: 16 }
+                workers: { type: integer, minimum: 1, description: "at most controls.workers_max of the job" }
                 gap: { type: number, minimum: 0.2, maximum: 600, description: seconds }
       responses:
         "200": { description: The job, content: { application/json: { schema: { $ref: "#/components/schemas/Job" } } } }
@@ -587,7 +621,14 @@ components:
           properties:
             paused: { type: boolean }
             workers: { type: integer }
+            workers_max: { type: integer, description: "the cap of this job: the largest of 16, the pool capacity of a model job and the current workers; LAWLEAN_WORKERS_MAX overrides" }
             gap: { type: number }
+        dash:
+          type: object
+          description: "the dashboard model a script publishes (lawlean/platform/dashview.py): endpoints, threads, tables, series, tokens, errors, load, identity"
+        panel:
+          type: object
+          description: "the stage's own region of the dashboard (progress.panel): title, counts, lines, columns, rows; docs/contracts/view.md section 7"
         groups:
           type: array
           items:

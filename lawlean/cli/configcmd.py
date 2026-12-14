@@ -51,7 +51,11 @@ def rows(cfg: config.Config) -> list[dict]:
         for k, v in table.items():
             add(f"{section}.{k}", str(v) if isinstance(v, Path) else v, src.get(f"{section}.{k}", DEFAULT))
     add("defaults.workers", cfg.workers or None, src.get("defaults.workers", DEFAULT + " (min(8, CPUs))"))
-    add("defaults.workers_max", cfg.workers_max or None, src.get("defaults.workers_max", DEFAULT))
+    wm_env = os.environ.get("LAWLEAN_WORKERS_MAX", "").strip()
+    if wm_env.isdigit() and int(wm_env) >= 1:
+        add("defaults.workers_max", int(wm_env), "env LAWLEAN_WORKERS_MAX")
+    else:
+        add("defaults.workers_max", cfg.workers_max or None, src.get("defaults.workers_max", DEFAULT))
     pool_env = os.environ.get("LAWLEAN_BACKENDS")
     if pool_env:
         add("pool", {"file": pool_env}, "env LAWLEAN_BACKENDS")

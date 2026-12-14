@@ -71,6 +71,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from lawlean.llmops import runs  # noqa: E402
 from lawlean.platform import log, parallel  # noqa: E402
+from lawlean.platform import progress as job_progress  # noqa: E402
 
 from lawlean.extract import gosi  # noqa: E402
 from lawlean.graph import lawgo_links, overlay, records  # noqa: E402
@@ -607,6 +608,7 @@ def main() -> None:
                  admrules=instruments.rules if instruments else None, recs=recs, ld=ld, out=out,
                  subordinates=subordinates, rules=rules, implementers=implementers, ministries=ministries,
                  max_term_uses=args.max_term_uses)
+    n_laws = n_edges = n_terms = 0
     for res in parallel.pmap(process_law, [l["uid"] for l in laws], args.workers, initializer=init_state,
                              initargs=(state,), desc="법령 관계도"):
         edges_f.write(res["edges"])
@@ -619,6 +621,14 @@ def main() -> None:
         law_edge_count.update(res["law_edges"])
         for k, v in res["law_deps"].items():
             law_deps[k] |= v
+        n_laws += 1                                    # the stage region and the Live I/O tab of the job screen
+        n_edges += res["edges"].count("\n")
+        n_terms += res["terms"].count("\n")
+        title = by_uid.get(res["uid"], {}).get("title", "")
+        job_progress.sample(res["uid"], title, res["edges"][:1500], note=f"{res['edges'].count(chr(10))} edges")
+        job_progress.panel("graph build", {"laws": n_laws, "edges": n_edges, "defined terms": n_terms,
+                                           "unresolved names": len(unresolved)}, [f"last: {res['uid']} {title}"],
+                           ["unresolved name", "count"], [[k, v] for k, v in unresolved.most_common(5)][::-1])
 
     edges_f.close(); terms_f.close(); uses_f.close(); fills_f.close()
 

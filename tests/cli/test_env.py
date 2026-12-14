@@ -104,3 +104,26 @@ def test_env_command_masks_secrets(monkeypatch, capsys, ws):
     assert main(["env", "--scope", "all"]) == 0
     assert "sk-test-value-123" not in capsys.readouterr().out
     assert main(["env", "NOPE"]) == 2
+
+
+def test_user_config_default_text_names_the_file_the_code_reads(monkeypatch):
+    """The documented default of LAWLEAN_USER_CONFIG is the file config.user_config_file() gives with the variable unset."""
+    import os
+    import sys
+
+    from lawlean.platform import config
+    monkeypatch.delenv("LAWLEAN_USER_CONFIG", raising=False)
+    text = next(e.when_unset for e in envvars.ENV if e.name == "LAWLEAN_USER_CONFIG")
+    text_ko = next(e.when_unset_ko for e in envvars.ENV if e.name == "LAWLEAN_USER_CONFIG")
+    part = {"win32": r"%APPDATA%/lawlean/config\.toml", "darwin": r"~/Library/Application Support/lawlean/config\.toml"}.get(
+        sys.platform, r"\$XDG_CONFIG_HOME/lawlean/config\.toml or ~/\.config/lawlean/config\.toml")
+    for t in (text, text_ko):
+        assert re.search(part, t), t
+    if sys.platform == "win32":
+        named = Path(os.environ.get("APPDATA") or Path.home() / "AppData" / "Roaming") / "lawlean" / "config.toml"
+    elif sys.platform == "darwin":
+        named = Path.home() / "Library" / "Application Support" / "lawlean" / "config.toml"
+    else:
+        named = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "lawlean" / "config.toml"
+    assert config.user_config_file() == named
+    assert "lawlean.toml" not in text and "lawlean.toml" not in text_ko

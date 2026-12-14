@@ -95,3 +95,37 @@ Within v1 changes are additive.
 Stages that emit it: survey (every subcommand; steps from the progress phases, ko/en column labels from `lawlean/survey/viewspec.py`; PA5 marks its provisional tables, counts and text with the label `held`, "held, waits on review", kind `provisional`, and copies no preview rows of them), reader (impact, bundle, obligations) and the law map. Other lanes
 adopt it with the call above and add the file to their declared outputs (`Out("view", optional=True)`; tool stages need
 nothing, `tool/` is already an output).
+
+## 7. Live parts of a job: the stage panel and the samples
+
+`view.json` describes a finished run. While a job runs, a stage can describe itself through the progress channel
+(`lawlean/platform/progress.py`, files in the run's `progress/` directory) in two more ways. Both are the stage's own
+declaration: clients draw them generically and carry no code per stage. A stage that sends nothing shows nothing: no
+placeholder box.
+
+**Stage panel** (`progress.panel`, file `panel.json`, returned as `progress.panel` in the job): the region of the dashboard
+kept for the stage, below the shared panels (header, overall progress, workers and endpoints, throughput, errors, machine).
+
+```
+{title, t, counts{name: number}, lines[text], columns[name], rows[[cell]]}
+```
+
+At most 16 counts, 4 lines (160 characters), 6 columns and the last 6 rows (cells 80 characters), written at most every 2 s
+(`PANEL_EVERY`). Counts name what the stage counts ("accepted: too_long", "lexicon locks", "edges", "pages", "API quota left");
+lines say what it is doing now (the law and article); rows are a small table of the latest items. A client shows counts as
+`name n` pairs, lines as they are, and the table with the column names it was given. Stages that send it today: sym-run
+(`13_sym_run`), law.go.kr collection, graph build and the survey loops. Gaps: see the lane report; the other stages
+send nothing yet.
+
+The "progress state view" tab (the `peek`, up to 20 rows, 16 KiB) stays the large version of the current step; the panel is
+the permanent small one.
+
+**Samples** (`progress.sample`, files `samples-<pid>.json`, not part of `progress`): a ring buffer of the last items the job
+read and wrote, for the Live I/O tab. One entry: `{item, worker, t, input, output, note}`; `input` and `output` are excerpts
+(the article text or prompt head; the model answer, the extracted rule or the edge written), each at most 2048 bytes of
+UTF-8; one file holds at most 32 KiB and 20 items per process (the oldest go first); the writer flushes at most once a
+second. Secrets, API keys and HTTP header values are removed before anything is written (`progress.redact`), and the
+entry has no free-form keys. The daemon serves the newest items of all processes as
+`GET /v1/jobs/{id}/samples?limit=5` (daemon-api.md, newest first, at most 20), so a client behind a forward reads them the
+same way; `lawlean --attach` reads the files of the run directory. The client polls only while the Live I/O tab is
+visible (default every 1.5 s, adjustable in the TUI). A new phase clears the samples and the panel.

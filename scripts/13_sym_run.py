@@ -45,7 +45,7 @@ import re
 import sys
 import threading
 import time
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, deque
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
@@ -54,6 +54,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from lawlean.platform import config, log  # noqa: E402
 from lawlean.platform import interrupt  # noqa: E402
+from lawlean.platform import progress as job_progress  # noqa: E402
 from lawlean.llm import runlog  # noqa: E402
 from lawlean.llmops import perlaw  # noqa: E402
 from lawlean.llmops.policy import batch_upload_workers  # noqa: E402
@@ -1112,6 +1113,8 @@ def main() -> None:
                 with phases.on("req"):
                     sys_ = system if not gl else (system, gl) if claude_cache else system + "\n\n" + gl
                     ans, meta = client.chat_json(sys_, user, None, 0.0, 1, a.think == "on", ctx)
+                job_progress.sample(key, utext, json.dumps(ans, ensure_ascii=False), threading.current_thread().name.replace(
+                    "ThreadPoolExecutor-", "w"), f"try {attempt + 1}")          # the Live I/O tab (capped, secrets removed)
             except AnswerError as e:       # refusal, cut off, not JSON: paid for, so it counts as a try
                 fin = attempt == a.retries or "refusal" in str(e)
                 write({"key": key, "law": law, "group": g, "try": attempt + 1, "ok": False, "errors": [str(e)],
@@ -1264,10 +1267,17 @@ def main() -> None:
     dash = tui.start("13 sym_run", len(todo), client, intr, sub=f"{od}  workers {a.workers}")
     dash.extra = lambda: "작업자: " + phases.text()
     dash.workers = phases.workers
+    dash.out_dir = od
+
+    def run_one(*t):
+        r = one(*t)
+        phases.done(f"{t[0]} {r}")           # the worker's last result, shown in the dashboard
+        return r
     tr = watchdog.arm(od, 300)        # stacks → stall_traces.txt after 5 min without progress; kill -USR1 <pid> = now
     log.say(1, f"멈춤 진단: 5분간 진행이 없으면 스택을 {tr} 에 남김. 즉시: kill -USR1 {__import__('os').getpid()}")
     ex = ThreadPoolExecutor(a.workers)
-    futs = {ex.submit(one, *t): t for t in todo}
+    recent: deque = deque(maxlen=6)
+    futs = {ex.submit(run_one, *t): t for t in todo}
     watchdog.start(od, client, phases, pending=lambda: len(todo) - i)
     i = 0
     for f in interrupt.completed(futs, intr):
@@ -1280,6 +1290,9 @@ def main() -> None:
         counts[r] += 1
         watchdog.kick()
         dash.update(i, ok=counts["ok"], fail=counts["fail"], note=f"{futs[f][0]} {r}")
+        recent.append([futs[f][0], futs[f][1], r])
+        job_progress.panel("sym-run", {f"{k}": v for k, v in counts.items() if v} | {"lexicon lock waiting": phases.snapshot().get("lex", 0)},
+                           [f"now: {futs[f][0]}  last result: {r}"], ["article", "law", "result"], list(recent))   # the stage region
         if i % 20 == 0 or i == len(todo):
             el = (time.time() - t_start) / 60
             n = counts["ok"] + counts["fail"]

@@ -309,6 +309,25 @@ def cmd_jobs_show(cfg, a) -> int:
     return 0
 
 
+def cmd_jobs_watch(cfg, a) -> int:
+    """Status lines of a job until it ends (exit 0 only when it succeeded); on a terminal, where the dashboard is."""
+    daemon = _daemon(cfg)
+    if sys.stdout.isatty() or sys.stderr.isatty():
+        print(f"full-screen dashboard of this job: lawlean --job {a.job}", file=sys.stderr)
+    last = None
+    while True:
+        job = daemon.get(f"/v1/jobs/{a.job}")
+        p = job.get("progress") or {}
+        count = f" {p['done']}/{p['total']}" if p.get("total") else (f" {p['done']}" if p.get("done") else "")
+        line = f"{job['job_id']} {job['stage']} {job['status']}{count}" + (f"  {job['error']}" if job.get("error") else "")
+        if line != last:
+            print(line, flush=True)
+            last = line
+        if job["status"] in ("succeeded", "failed", "cancelled", "interrupted"):
+            return 0 if job["status"] == "succeeded" else 1
+        time.sleep(a.every)
+
+
 def cmd_jobs_act(cfg, a) -> int:
     job = _daemon(cfg).post(f"/v1/jobs/{a.job}/{a.sub}")
     print(f"{job['job_id']} {job['status']}")
@@ -544,6 +563,10 @@ def build_parser() -> argparse.ArgumentParser:
     p = s.add_parser("show")
     p.add_argument("job")
     p.set_defaults(func=cmd_jobs_show)
+    p = s.add_parser("watch", help="status lines of a job until it ends (the dashboard: `lawlean --job JOB`)")
+    p.add_argument("job")
+    p.add_argument("--every", type=float, default=2.0, metavar="SECONDS", help="seconds between polls")
+    p.set_defaults(func=cmd_jobs_watch)
     for name in ("cancel", "pause", "resume"):
         p = s.add_parser(name)
         p.add_argument("job")

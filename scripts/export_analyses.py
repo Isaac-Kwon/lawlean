@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from lawlean.export.analyses import WORKSPACE, export_analyses  # noqa: E402
 from lawlean.export.serial import ExportError  # noqa: E402
-from lawlean.platform import dashkit  # noqa: E402
+from lawlean.platform import dashkit, progress as job_progress  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -44,6 +44,7 @@ def main(argv: list[str] | None = None) -> int:
 
     def progress(what: str, done: int, total: int) -> None:
         now = time.monotonic()
+        job_progress.step(what, done, total)
         if done < total and now - last[0] < (0.2 if board else 10.0):
             return
         last[0] = now
