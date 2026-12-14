@@ -432,6 +432,13 @@ KO: dict[str, str] = {
     "(`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero.":
         "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 "
         "(셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
+    "Run on the remote host with this alias (hosts.local.toml): with --job the job goes to its daemon over SSH, "
+    "otherwise the command runs there and its output streams back. `local` is this computer. With --job, LAWLEAN_HOST "
+    "is the default.":
+        "이 별칭의 원격 호스트(hosts.local.toml)에서 실행합니다. --job과 함께면 SSH로 그 호스트의 데몬에 작업을 올리고, "
+        "아니면 그 호스트에서 명령을 실행해 출력을 돌려받습니다. `local`은 이 컴퓨터입니다. --job과 함께면 LAWLEAN_HOST가 기본값입니다.",
+    "With --remote: submit although this checkout and the host's differ in commit (both commits are shown otherwise).":
+        "--remote와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
     "Queue the command on the daemon instead of running it here.":
         "여기서 실행하지 않고 데몬의 대기열에 올립니다.",
     "Number of parallel processes.":
