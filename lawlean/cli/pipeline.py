@@ -1,8 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 """``lawlean-cli pipeline rules|llm``: the stage sequences that scripts/run_rules.sh and run_llm_all.sh ran.
 
-Each step is an ordinary stage run (with a manifest); its inputs are the current runs of the stages before it.
-A failed step stops the sequence. ``--from-stage`` resumes a sequence at a step.
+Each step is an ordinary stage run (with a manifest). Its inputs are the runs made earlier by the same invocation
+(per corpus where a stage runs once per corpus), else the current runs. Each step that succeeds becomes current at
+once, replacing the previous current run, so a resumed sequence reads what was just made; a failed run is never
+adopted. A failed step stops the sequence. ``--from-stage`` resumes a sequence at a step.
+The precedent step is skipped with a plain message when the precedent corpus is not pinned or not present.
 
 ``official`` (assumed meaning, see schema.official_steps): the steps are the law.go.kr network, its reconcile and every
 registry stage named ``official_*``. A step whose input data is missing (a ``missing_input`` error or no collected
@@ -14,21 +17,26 @@ import sys
 from pathlib import Path
 
 from lawlean.cli import schema
-from lawlean.platform import executor
-
-ARG = {"01b_enumerate_ext": "corpus", "02b_ext_graph": "corpus", "04_llm_batch": "task"}
+from lawlean.platform import executor, pins, runs
 
 
 def steps_of(name: str) -> list[tuple[str, dict]]:
     out = []
     for step in schema.PIPELINES[name][1]:
         sid, _, arg = step.partition(":")
-        out.append((sid, {ARG[sid]: arg} if arg else {}))
+        out.append((sid, {runs.VARIANT_PARAM[sid]: arg} if arg else {}))
     return out
 
 
-def skip_reason(cfg, sid: str) -> str | None:
-    """Why a step of a skipping pipeline cannot run now, from the data that is already known to be missing."""
+def skip_reason(cfg, sid: str, params: dict) -> str | None:
+    """Why a step cannot run now, from the data that is already known to be missing."""
+    if sid == "01b_enumerate_ext" and params.get("corpus") == "precedent":
+        if "precedent-kr" not in pins.pinned():
+            return "the precedent corpus precedent-kr is not pinned in corpus.lock.json"
+        try:
+            cfg.corpus("precedent-kr")
+        except FileNotFoundError:
+            return "no precedent corpus under data/precedent-kr"
     if sid == "lawgo_build" and not any(Path(cfg.data, "collection", "lawgo-api").glob("*")):
         return "no collected law.go.kr answers under data/collection/lawgo-api (run `collection lawgo-collect-all`)"
     return None
@@ -36,6 +44,9 @@ def skip_reason(cfg, sid: str) -> str | None:
 
 def run(cfg, cmd: schema.Command, v: dict, quiet: bool = False) -> int:
     steps = steps_of(cmd.name)
+    # decided over the whole sequence: a resumed run must not read old runs of a corpus that cannot be read now
+    skipped = frozenset((sid, p["corpus"]) for sid, p in steps if "corpus" in p and skip_reason(cfg, sid, p))
+    made: list[runs.Run] = []
     start = v.get("from_stage")
     if start:
         names = schema.PIPELINES[cmd.name][1]
@@ -46,12 +57,13 @@ def run(cfg, cmd: schema.Command, v: dict, quiet: bool = False) -> int:
     skipping = cmd.name in schema.SKIP_MISSING
     for sid, params in steps:
         print(f"== {sid} {params or ''}".rstrip(), file=sys.stderr)
-        why = skip_reason(cfg, sid) if skipping else None
+        why = skip_reason(cfg, sid, params)
         if why:
             print(f"{sid} skipped: {why}", file=sys.stderr)
             continue
         try:
-            run_ = executor.execute(cfg, sid, params, None, [], confirm_llm=bool(v.get("yes")), echo=echo)
+            run_ = executor.execute(cfg, sid, params, None, [], confirm_llm=bool(v.get("yes")), echo=echo,
+                                    made=made, skipped=skipped)
         except executor.StageError as e:
             if skipping and str(e).startswith("missing_input"):
                 print(f"{sid} skipped: {str(e).partition(': ')[2] or e}", file=sys.stderr)
@@ -61,4 +73,19 @@ def run(cfg, cmd: schema.Command, v: dict, quiet: bool = False) -> int:
         if run_.status != "succeeded":
             print(f"{sid} {run_.status}: stopping", file=sys.stderr)
             return 1
+        adopt(cfg, run_)
+        made.append(run_)
     return 0
+
+
+def adopt(cfg, run_: runs.Run) -> None:
+    """A successful pipeline step becomes current, also over an older current run."""
+    store = runs.Store(cfg.out, cfg.workspace)
+    pinned = pins.pinned()
+    why = store.adoption_problem(run_, pinned)
+    if why:
+        print(f"{run_.id} was not made current: {why}", file=sys.stderr)
+        return
+    store.adopt(run_, pinned)
+    run_.m["adoption"] = {"current": True}
+    run_.save()

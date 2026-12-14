@@ -1220,7 +1220,7 @@ READS_KO = "앞선 실행의 산출물을 읽습니다: {names} (--input-run으�
 WRITES_KO = "쓰는 산출물: {names}."
 LLM_KO = "모델을 호출하며 비용이 들 수 있어 확인(--yes)을 요구합니다."
 SKIP_KO = "입력 자료가 없는 단계는 안내 문구와 함께 건너뛰고 나머지는 계속 실행합니다."
-STEPS_KO = "단계: {names}. 각 단계는 단계 실행이며, 입력은 앞선 단계의 현재 실행입니다."
+STEPS_KO = "단계: {names}. 각 단계는 단계 실행이며, 입력은 앞선 단계가 방금 만든 실행(없으면 현재 실행)이고, 성공한 단계의 실행은 현재 실행이 됩니다."
 
 KO.update({
     "Reference date, YYYYMMDD: the version in force on this date is listed (default: the corpus pin date).":

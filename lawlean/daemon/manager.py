@@ -180,7 +180,8 @@ class Manager:
         cur = self.store.pointer(run.stage)
         out = {"run_id": run.id, "stage": run.stage, "status": run.status, "origin": run.m["origin"],
                "created_at": run.m["created_at"], "ended_at": run.m.get("ended_at"),
-               "current": cur.is_file() and cur.read_text(encoding="utf-8").strip() == run.id,
+               "current": (cur.is_file() and cur.read_text(encoding="utf-8").strip() == run.id)
+               or run.id in runs.variant_current_ids(self.cfg.out).values(),
                "model": (run.m.get("model") or {}).get("name")}
         if run.m.get("counts"):
             out["counts"] = run.m["counts"]

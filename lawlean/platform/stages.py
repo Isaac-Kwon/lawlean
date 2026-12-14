@@ -193,6 +193,20 @@ class Stage:
                 "resource_class": self.resource_class, "resumable": self.resumable}
 
 
+def input_variant(consumer: str, spec: In, params: dict) -> str | None:
+    """Which corpus or task of the producing stage an input comes from (runs.VARIANT_PARAM), or None."""
+    if spec.from_stage == "04_llm_batch":
+        return "ir" if spec.artifact == "llm_answers" else None          # the Lean drafts read the IR answers
+    if spec.from_stage not in ("01b_enumerate_ext", "02b_ext_graph"):
+        return None
+    suffix = spec.artifact.rsplit("_", 1)[-1]
+    if suffix in ("admrule", "ordinance", "precedent"):
+        return suffix
+    if consumer == "02c_precedent_graph":                              # parsed_docs: one corpus per run
+        return "precedent"
+    return params.get("corpus") if consumer == "02b_ext_graph" else None
+
+
 STR = {"type": "string"}
 INT = {"type": "integer", "minimum": 0}
 POS = {"type": "integer", "minimum": 1}

@@ -69,7 +69,8 @@ def current_ids(cfg) -> dict[str, str]:
     d = cfg.out / "current"
     if not d.is_dir():
         return {}
-    return {p.stem: p.read_text(encoding="utf-8").strip() for p in d.glob("*.txt")}
+    return {**{p.stem: p.read_text(encoding="utf-8").strip() for p in d.glob("*.txt")},
+            **runs.variant_current_ids(cfg.out)}
 
 
 # ---------- providers ----------
