@@ -610,61 +610,6 @@
     "analysis.open-texture",
     "analysis.predicates",
     "analysis.prefilter",
-    "analysis.quantities",
-    "analysis.temporal",
-    "analysis.term-clusters",
-    "analysis.term-types",
-    "analysis.unit-cycles",
-    "analysis.verbs",
-    "llm.batch",
-    "llm.bench-llm",
-    "llm.sym-axes",
-    "llm.sym-run",
-    "llm.sym-trial",
-    "quality.verify-refs",
-    "lean.civil-minor-table"
-   ],
-   "flags": [
-    "--no-tui"
-   ],
-   "groups": [
-    "analysis",
-    "collection",
-    "graph",
-    "lean",
-    "llm",
-    "quality"
-   ],
-   "help": "Print plain lines instead of the full-screen dashboard.",
-   "help_ko": "전체 화면 대시보드 대신 일반 줄로 출력합니다.",
-   "name": "no_tui",
-   "positional": false,
-   "type": "boolean"
-  },
-  {
-   "commands": [
-    "collection.ccourt",
-    "collection.enumerate",
-    "collection.enumerate-ext",
-    "graph.alias-table",
-    "graph.build",
-    "graph.compare-graphs",
-    "graph.ext-graph",
-    "graph.precedent-graph",
-    "analysis.analyses",
-    "analysis.base-vocab",
-    "analysis.base-vocab-build",
-    "analysis.clauses",
-    "analysis.conflicts",
-    "analysis.decompose",
-    "analysis.ext-analyses",
-    "analysis.extract-rules",
-    "analysis.implicit-terms",
-    "analysis.law-dates",
-    "analysis.legal-checks",
-    "analysis.open-texture",
-    "analysis.predicates",
-    "analysis.prefilter",
     "analysis.temporal",
     "analysis.term-clusters",
     "analysis.term-types",
@@ -862,6 +807,37 @@
    "name": "workers",
    "positional": false,
    "type": "integer"
+  },
+  {
+   "commands": [
+    "graph.compare-graphs",
+    "analysis.base-vocab-build",
+    "analysis.clauses",
+    "analysis.extract-rules",
+    "analysis.law-dates",
+    "analysis.prefilter",
+    "analysis.quantities",
+    "analysis.verbs",
+    "llm.bench-llm",
+    "llm.sym-trial",
+    "quality.verify-refs",
+    "lean.civil-minor-table"
+   ],
+   "flags": [
+    "--no-tui"
+   ],
+   "groups": [
+    "analysis",
+    "graph",
+    "lean",
+    "llm",
+    "quality"
+   ],
+   "help": "Print plain lines instead of the full-screen dashboard.",
+   "help_ko": "전체 화면 대시보드 대신 일반 줄로 출력합니다.",
+   "name": "no_tui",
+   "positional": false,
+   "type": "boolean"
   },
   {
    "commands": [

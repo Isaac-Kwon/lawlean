@@ -52,9 +52,8 @@ lawlean-cli llm batch --task <TASK> --job
 | `--limit` | `integer` |  |  | 자유 입력 (number) | 이 개수만큼 처리하면 멈춥니다 (0 또는 비움: 제한 없음). |
 | `--verbose` (공통) | `integer` |  |  | 자유 입력 (number) | 더 자세히 출력합니다. |
 | `--quiet` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
-| `--no-tui` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 전체 화면 대시보드 대신 일반 줄로 출력합니다. |
 | `--shard` | `string` |  |  | 자유 입력 (text) | 문서 목록을 n등분한 i번째 조각만 처리합니다. i/n으로 적습니다(서버 여럿에 나눌 때). |
-| `--host` | `string` |  |  | 자유 입력 (text) | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--llm-host` | `string` |  |  | 자유 입력 (text) | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
 | `--backends` | `string` |  |  | `backend_profiles`에서 | 설정 파일의 백엔드 구역 이름 ([backends.<name>]). 백엔드와 접속 주소를 함께 정합니다. |
 | `--num-ctx` | `integer` |  |  | 자유 입력 (number) | 모든 요청에 쓰는 고정 문맥 크기입니다. 기본값은 문서마다 가장 긴 프롬프트에 출력 몫을 더해 16k, 32k, 64k로 올린 값입니다. |
 | `--max-tokens` | `integer` |  |  | 자유 입력 (number) | 답변의 최대 토큰 수입니다(생각이 끝없이 이어지는 것을 막습니다). |
@@ -422,8 +421,7 @@ lawlean-cli llm sym-axes --job
 | `--workers` (공통) | `integer` |  |  | 자유 입력 (number) | 병렬 작업자 수. |
 | `--verbose` (공통) | `integer` |  |  | 자유 입력 (number) | 더 자세히 출력합니다. |
 | `--quiet` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
-| `--no-tui` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 전체 화면 대시보드 대신 일반 줄로 출력합니다. |
-| `--host` | `string` |  |  | 자유 입력 (text) | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--llm-host` | `string` |  |  | 자유 입력 (text) | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
 | `--backends` | `string` |  |  | `backend_profiles`에서 | 설정 파일의 백엔드 구역 이름 ([backends.<name>]). 백엔드와 접속 주소를 함께 정합니다. |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--law` (반복 가능) (공통) | `string` |  |  | `laws`에서; `@파일` 가능 | 작업할 법령. uid나 제목으로 지정하며 여러 개면 반복. |
@@ -526,7 +524,6 @@ lawlean-cli llm sym-run --job
 | `--per-law` | `boolean` |  |  | 켜고 끄는 스위치 | 법령을 하나씩 실행해 실패가 그 법령 안에 머물게 합니다. |
 | `--verbose` (공통) | `integer` |  |  | 자유 입력 (number) | 더 자세히 출력합니다. |
 | `--quiet` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
-| `--no-tui` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 전체 화면 대시보드 대신 일반 줄로 출력합니다. |
 | `--upload-workers` | `integer` |  |  | 자유 입력 (number) | 배치를 올리는 동시 작업 수입니다(Anthropic은 항상 1). |
 | `--retry-failed` | `boolean` |  |  | 켜고 끄는 스위치 | 이어서 돌릴 때 실패로 끝난 조문도 다시 요청합니다(계획 순서대로, 새 조문과 함께). |
 | `--only-failed` | `boolean` |  |  | 켜고 끄는 스위치 | 실패로 끝난 조문만 다시 돌리고 멈춥니다. |
@@ -544,7 +541,7 @@ lawlean-cli llm sym-run --job
 | `--judge-workers` | `integer` |  |  | 자유 입력 (number) | 배치 요청 준비, 답 검사, recheck를 하는 프로세스 수입니다(0이면 CPU 수). |
 | `--think` | `string` |  |  | 다음 중 하나 `on`, `off` | 모델의 생각 단계를 켜거나 끕니다. 기본값은 스크립트가 정합니다. |
 | `--plan-only` | `boolean` |  |  | 켜고 끄는 스위치 | 조문 계획만 쓰고 멈춥니다. 모델을 부르지 않습니다. |
-| `--host` | `string` |  |  | 자유 입력 (text) | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--llm-host` | `string` |  |  | 자유 입력 (text) | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
 | `--backends` | `string` |  |  | `backend_profiles`에서 | 설정 파일의 백엔드 구역 이름 ([backends.<name>]). 백엔드와 접속 주소를 함께 정합니다. |
 | `--batch-min` | `integer` |  |  | 자유 입력 (number) | per_law에서 작은 법령을 묶습니다. 요청이 이만큼 모이기 전에는 법령이 바뀌어도 올리지 않습니다. |
 | `--candidates` | `boolean` |  |  | 켜고 끄는 스위치 | 후보 제한 조립입니다. 절과 조사 후보를 packet에 넣고, 주체, 대상, 객체는 후보 id만 쓸 수 있습니다. |

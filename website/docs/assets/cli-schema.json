@@ -146,27 +146,6 @@
      "choices": null,
      "default": null,
      "flags": [
-      "--no-tui"
-     ],
-     "free_text": false,
-     "free_text_kind": "none",
-     "help": "Print plain lines instead of the full-screen dashboard.",
-     "help_ko": "전체 화면 대시보드 대신 일반 줄로 출력합니다.",
-     "multiple": false,
-     "name": "no_tui",
-     "positional": false,
-     "provider": "boolean",
-     "provider_args": {},
-     "provider_where": "A switch: true or false.",
-     "required": false,
-     "type": "boolean"
-    },
-    {
-     "accepts_file": false,
-     "aliases": [],
-     "choices": null,
-     "default": null,
-     "flags": [
       "--input-run"
      ],
      "free_text": false,
@@ -421,27 +400,6 @@
      "choices": null,
      "default": null,
      "flags": [
-      "--no-tui"
-     ],
-     "free_text": false,
-     "free_text_kind": "none",
-     "help": "Print plain lines instead of the full-screen dashboard.",
-     "help_ko": "전체 화면 대시보드 대신 일반 줄로 출력합니다.",
-     "multiple": false,
-     "name": "no_tui",
-     "positional": false,
-     "provider": "boolean",
-     "provider_args": {},
-     "provider_where": "A switch: true or false.",
-     "required": false,
-     "type": "boolean"
-    },
-    {
-     "accepts_file": false,
-     "aliases": [],
-     "choices": null,
-     "default": null,
-     "flags": [
       "--preset"
      ],
      "free_text": false,
@@ -662,27 +620,6 @@
      "help_ko": "경고와 오류만 출력합니다.",
      "multiple": false,
      "name": "quiet",
-     "positional": false,
-     "provider": "boolean",
-     "provider_args": {},
-     "provider_where": "A switch: true or false.",
-     "required": false,
-     "type": "boolean"
-    },
-    {
-     "accepts_file": false,
-     "aliases": [],
-     "choices": null,
-     "default": null,
-     "flags": [
-      "--no-tui"
-     ],
-     "free_text": false,
-     "free_text_kind": "none",
-     "help": "Print plain lines instead of the full-screen dashboard.",
-     "help_ko": "전체 화면 대시보드 대신 일반 줄로 출력합니다.",
-     "multiple": false,
-     "name": "no_tui",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -2601,27 +2538,6 @@
      "choices": null,
      "default": null,
      "flags": [
-      "--no-tui"
-     ],
-     "free_text": false,
-     "free_text_kind": "none",
-     "help": "Print plain lines instead of the full-screen dashboard.",
-     "help_ko": "전체 화면 대시보드 대신 일반 줄로 출력합니다.",
-     "multiple": false,
-     "name": "no_tui",
-     "positional": false,
-     "provider": "boolean",
-     "provider_args": {},
-     "provider_where": "A switch: true or false.",
-     "required": false,
-     "type": "boolean"
-    },
-    {
-     "accepts_file": false,
-     "aliases": [],
-     "choices": null,
-     "default": null,
-     "flags": [
       "--input-run"
      ],
      "free_text": false,
@@ -2861,27 +2777,6 @@
      "help_ko": "경고와 오류만 출력합니다.",
      "multiple": false,
      "name": "quiet",
-     "positional": false,
-     "provider": "boolean",
-     "provider_args": {},
-     "provider_where": "A switch: true or false.",
-     "required": false,
-     "type": "boolean"
-    },
-    {
-     "accepts_file": false,
-     "aliases": [],
-     "choices": null,
-     "default": null,
-     "flags": [
-      "--no-tui"
-     ],
-     "free_text": false,
-     "free_text_kind": "none",
-     "help": "Print plain lines instead of the full-screen dashboard.",
-     "help_ko": "전체 화면 대시보드 대신 일반 줄로 출력합니다.",
-     "multiple": false,
-     "name": "no_tui",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -3935,27 +3830,6 @@
      "choices": null,
      "default": null,
      "flags": [
-      "--no-tui"
-     ],
-     "free_text": false,
-     "free_text_kind": "none",
-     "help": "Print plain lines instead of the full-screen dashboard.",
-     "help_ko": "전체 화면 대시보드 대신 일반 줄로 출력합니다.",
-     "multiple": false,
-     "name": "no_tui",
-     "positional": false,
-     "provider": "boolean",
-     "provider_args": {},
-     "provider_where": "A switch: true or false.",
-     "required": false,
-     "type": "boolean"
-    },
-    {
-     "accepts_file": false,
-     "aliases": [],
-     "choices": null,
-     "default": null,
-     "flags": [
       "--input-run"
      ],
      "free_text": false,
@@ -4702,27 +4576,6 @@
      "help_ko": "경고와 오류만 출력합니다.",
      "multiple": false,
      "name": "quiet",
-     "positional": false,
-     "provider": "boolean",
-     "provider_args": {},
-     "provider_where": "A switch: true or false.",
-     "required": false,
-     "type": "boolean"
-    },
-    {
-     "accepts_file": false,
-     "aliases": [],
-     "choices": null,
-     "default": null,
-     "flags": [
-      "--no-tui"
-     ],
-     "free_text": false,
-     "free_text_kind": "none",
-     "help": "Print plain lines instead of the full-screen dashboard.",
-     "help_ko": "전체 화면 대시보드 대신 일반 줄로 출력합니다.",
-     "multiple": false,
-     "name": "no_tui",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -5766,27 +5619,6 @@
      "choices": null,
      "default": null,
      "flags": [
-      "--no-tui"
-     ],
-     "free_text": false,
-     "free_text_kind": "none",
-     "help": "Print plain lines instead of the full-screen dashboard.",
-     "help_ko": "전체 화면 대시보드 대신 일반 줄로 출력합니다.",
-     "multiple": false,
-     "name": "no_tui",
-     "positional": false,
-     "provider": "boolean",
-     "provider_args": {},
-     "provider_where": "A switch: true or false.",
-     "required": false,
-     "type": "boolean"
-    },
-    {
-     "accepts_file": false,
-     "aliases": [],
-     "choices": null,
-     "default": null,
-     "flags": [
       "--note"
      ],
      "free_text": true,
@@ -6047,27 +5879,6 @@
      "help_ko": "경고와 오류만 출력합니다.",
      "multiple": false,
      "name": "quiet",
-     "positional": false,
-     "provider": "boolean",
-     "provider_args": {},
-     "provider_where": "A switch: true or false.",
-     "required": false,
-     "type": "boolean"
-    },
-    {
-     "accepts_file": false,
-     "aliases": [],
-     "choices": null,
-     "default": null,
-     "flags": [
-      "--no-tui"
-     ],
-     "free_text": false,
-     "free_text_kind": "none",
-     "help": "Print plain lines instead of the full-screen dashboard.",
-     "help_ko": "전체 화면 대시보드 대신 일반 줄로 출력합니다.",
-     "multiple": false,
-     "name": "no_tui",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -6817,27 +6628,6 @@
      "choices": null,
      "default": null,
      "flags": [
-      "--no-tui"
-     ],
-     "free_text": false,
-     "free_text_kind": "none",
-     "help": "Print plain lines instead of the full-screen dashboard.",
-     "help_ko": "전체 화면 대시보드 대신 일반 줄로 출력합니다.",
-     "multiple": false,
-     "name": "no_tui",
-     "positional": false,
-     "provider": "boolean",
-     "provider_args": {},
-     "provider_where": "A switch: true or false.",
-     "required": false,
-     "type": "boolean"
-    },
-    {
-     "accepts_file": false,
-     "aliases": [],
-     "choices": null,
-     "default": null,
-     "flags": [
       "--input-run"
      ],
      "free_text": false,
@@ -7090,27 +6880,6 @@
      "choices": null,
      "default": null,
      "flags": [
-      "--no-tui"
-     ],
-     "free_text": false,
-     "free_text_kind": "none",
-     "help": "Print plain lines instead of the full-screen dashboard.",
-     "help_ko": "전체 화면 대시보드 대신 일반 줄로 출력합니다.",
-     "multiple": false,
-     "name": "no_tui",
-     "positional": false,
-     "provider": "boolean",
-     "provider_args": {},
-     "provider_where": "A switch: true or false.",
-     "required": false,
-     "type": "boolean"
-    },
-    {
-     "accepts_file": false,
-     "aliases": [],
-     "choices": null,
-     "default": null,
-     "flags": [
       "--input-run"
      ],
      "free_text": false,
@@ -7308,27 +7077,6 @@
      "help_ko": "경고와 오류만 출력합니다.",
      "multiple": false,
      "name": "quiet",
-     "positional": false,
-     "provider": "boolean",
-     "provider_args": {},
-     "provider_where": "A switch: true or false.",
-     "required": false,
-     "type": "boolean"
-    },
-    {
-     "accepts_file": false,
-     "aliases": [],
-     "choices": null,
-     "default": null,
-     "flags": [
-      "--no-tui"
-     ],
-     "free_text": false,
-     "free_text_kind": "none",
-     "help": "Print plain lines instead of the full-screen dashboard.",
-     "help_ko": "전체 화면 대시보드 대신 일반 줄로 출력합니다.",
-     "multiple": false,
-     "name": "no_tui",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -8472,27 +8220,6 @@
      "choices": null,
      "default": null,
      "flags": [
-      "--no-tui"
-     ],
-     "free_text": false,
-     "free_text_kind": "none",
-     "help": "Print plain lines instead of the full-screen dashboard.",
-     "help_ko": "전체 화면 대시보드 대신 일반 줄로 출력합니다.",
-     "multiple": false,
-     "name": "no_tui",
-     "positional": false,
-     "provider": "boolean",
-     "provider_args": {},
-     "provider_where": "A switch: true or false.",
-     "required": false,
-     "type": "boolean"
-    },
-    {
-     "accepts_file": false,
-     "aliases": [],
-     "choices": null,
-     "default": null,
-     "flags": [
       "--input-run"
      ],
      "free_text": false,
@@ -9094,27 +8821,6 @@
      "choices": null,
      "default": null,
      "flags": [
-      "--no-tui"
-     ],
-     "free_text": false,
-     "free_text_kind": "none",
-     "help": "Print plain lines instead of the full-screen dashboard.",
-     "help_ko": "전체 화면 대시보드 대신 일반 줄로 출력합니다.",
-     "multiple": false,
-     "name": "no_tui",
-     "positional": false,
-     "provider": "boolean",
-     "provider_args": {},
-     "provider_where": "A switch: true or false.",
-     "required": false,
-     "type": "boolean"
-    },
-    {
-     "accepts_file": false,
-     "aliases": [],
-     "choices": null,
-     "default": null,
-     "flags": [
       "--input-run"
      ],
      "free_text": false,
@@ -9337,27 +9043,6 @@
      "help_ko": "경고와 오류만 출력합니다.",
      "multiple": false,
      "name": "quiet",
-     "positional": false,
-     "provider": "boolean",
-     "provider_args": {},
-     "provider_where": "A switch: true or false.",
-     "required": false,
-     "type": "boolean"
-    },
-    {
-     "accepts_file": false,
-     "aliases": [],
-     "choices": null,
-     "default": null,
-     "flags": [
-      "--no-tui"
-     ],
-     "free_text": false,
-     "free_text_kind": "none",
-     "help": "Print plain lines instead of the full-screen dashboard.",
-     "help_ko": "전체 화면 대시보드 대신 일반 줄로 출력합니다.",
-     "multiple": false,
-     "name": "no_tui",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -9631,27 +9316,6 @@
      "help_ko": "경고와 오류만 출력합니다.",
      "multiple": false,
      "name": "quiet",
-     "positional": false,
-     "provider": "boolean",
-     "provider_args": {},
-     "provider_where": "A switch: true or false.",
-     "required": false,
-     "type": "boolean"
-    },
-    {
-     "accepts_file": false,
-     "aliases": [],
-     "choices": null,
-     "default": null,
-     "flags": [
-      "--no-tui"
-     ],
-     "free_text": false,
-     "free_text_kind": "none",
-     "help": "Print plain lines instead of the full-screen dashboard.",
-     "help_ko": "전체 화면 대시보드 대신 일반 줄로 출력합니다.",
-     "multiple": false,
-     "name": "no_tui",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -15021,27 +14685,6 @@
      "choices": null,
      "default": null,
      "flags": [
-      "--no-tui"
-     ],
-     "free_text": false,
-     "free_text_kind": "none",
-     "help": "Print plain lines instead of the full-screen dashboard.",
-     "help_ko": "전체 화면 대시보드 대신 일반 줄로 출력합니다.",
-     "multiple": false,
-     "name": "no_tui",
-     "positional": false,
-     "provider": "boolean",
-     "provider_args": {},
-     "provider_where": "A switch: true or false.",
-     "required": false,
-     "type": "boolean"
-    },
-    {
-     "accepts_file": false,
-     "aliases": [],
-     "choices": null,
-     "default": null,
-     "flags": [
       "--max-versions"
      ],
      "free_text": true,
@@ -15378,27 +15021,6 @@
      "choices": null,
      "default": null,
      "flags": [
-      "--no-tui"
-     ],
-     "free_text": false,
-     "free_text_kind": "none",
-     "help": "Print plain lines instead of the full-screen dashboard.",
-     "help_ko": "전체 화면 대시보드 대신 일반 줄로 출력합니다.",
-     "multiple": false,
-     "name": "no_tui",
-     "positional": false,
-     "provider": "boolean",
-     "provider_args": {},
-     "provider_where": "A switch: true or false.",
-     "required": false,
-     "type": "boolean"
-    },
-    {
-     "accepts_file": false,
-     "aliases": [],
-     "choices": null,
-     "default": null,
-     "flags": [
       "--input-run"
      ],
      "free_text": false,
@@ -15630,27 +15252,6 @@
      "choices": null,
      "default": null,
      "flags": [
-      "--no-tui"
-     ],
-     "free_text": false,
-     "free_text_kind": "none",
-     "help": "Print plain lines instead of the full-screen dashboard.",
-     "help_ko": "전체 화면 대시보드 대신 일반 줄로 출력합니다.",
-     "multiple": false,
-     "name": "no_tui",
-     "positional": false,
-     "provider": "boolean",
-     "provider_args": {},
-     "provider_where": "A switch: true or false.",
-     "required": false,
-     "type": "boolean"
-    },
-    {
-     "accepts_file": false,
-     "aliases": [],
-     "choices": null,
-     "default": null,
-     "flags": [
       "--input-run"
      ],
      "free_text": false,
@@ -15848,27 +15449,6 @@
      "help_ko": "경고와 오류만 출력합니다.",
      "multiple": false,
      "name": "quiet",
-     "positional": false,
-     "provider": "boolean",
-     "provider_args": {},
-     "provider_where": "A switch: true or false.",
-     "required": false,
-     "type": "boolean"
-    },
-    {
-     "accepts_file": false,
-     "aliases": [],
-     "choices": null,
-     "default": null,
-     "flags": [
-      "--no-tui"
-     ],
-     "free_text": false,
-     "free_text_kind": "none",
-     "help": "Print plain lines instead of the full-screen dashboard.",
-     "help_ko": "전체 화면 대시보드 대신 일반 줄로 출력합니다.",
-     "multiple": false,
-     "name": "no_tui",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -16576,27 +16156,6 @@
      "choices": null,
      "default": null,
      "flags": [
-      "--no-tui"
-     ],
-     "free_text": false,
-     "free_text_kind": "none",
-     "help": "Print plain lines instead of the full-screen dashboard.",
-     "help_ko": "전체 화면 대시보드 대신 일반 줄로 출력합니다.",
-     "multiple": false,
-     "name": "no_tui",
-     "positional": false,
-     "provider": "boolean",
-     "provider_args": {},
-     "provider_where": "A switch: true or false.",
-     "required": false,
-     "type": "boolean"
-    },
-    {
-     "accepts_file": false,
-     "aliases": [],
-     "choices": null,
-     "default": null,
-     "flags": [
       "--shard"
      ],
      "free_text": true,
@@ -16618,14 +16177,14 @@
      "choices": null,
      "default": null,
      "flags": [
-      "--host"
+      "--llm-host"
      ],
      "free_text": true,
      "free_text_kind": "text",
-     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help": "Address of the model server (the script's --host). Leave empty to use the configured one.",
      "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
      "multiple": false,
-     "name": "host",
+     "name": "llm_host",
      "positional": false,
      "provider": null,
      "provider_args": {},
@@ -20413,35 +19972,14 @@
      "choices": null,
      "default": null,
      "flags": [
-      "--no-tui"
-     ],
-     "free_text": false,
-     "free_text_kind": "none",
-     "help": "Print plain lines instead of the full-screen dashboard.",
-     "help_ko": "전체 화면 대시보드 대신 일반 줄로 출력합니다.",
-     "multiple": false,
-     "name": "no_tui",
-     "positional": false,
-     "provider": "boolean",
-     "provider_args": {},
-     "provider_where": "A switch: true or false.",
-     "required": false,
-     "type": "boolean"
-    },
-    {
-     "accepts_file": false,
-     "aliases": [],
-     "choices": null,
-     "default": null,
-     "flags": [
-      "--host"
+      "--llm-host"
      ],
      "free_text": true,
      "free_text_kind": "text",
-     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help": "Address of the model server (the script's --host). Leave empty to use the configured one.",
      "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
      "multiple": false,
-     "name": "host",
+     "name": "llm_host",
      "positional": false,
      "provider": null,
      "provider_args": {},
@@ -21414,27 +20952,6 @@
      "choices": null,
      "default": null,
      "flags": [
-      "--no-tui"
-     ],
-     "free_text": false,
-     "free_text_kind": "none",
-     "help": "Print plain lines instead of the full-screen dashboard.",
-     "help_ko": "전체 화면 대시보드 대신 일반 줄로 출력합니다.",
-     "multiple": false,
-     "name": "no_tui",
-     "positional": false,
-     "provider": "boolean",
-     "provider_args": {},
-     "provider_where": "A switch: true or false.",
-     "required": false,
-     "type": "boolean"
-    },
-    {
-     "accepts_file": false,
-     "aliases": [],
-     "choices": null,
-     "default": null,
-     "flags": [
       "--upload-workers"
      ],
      "free_text": true,
@@ -21795,14 +21312,14 @@
      "choices": null,
      "default": null,
      "flags": [
-      "--host"
+      "--llm-host"
      ],
      "free_text": true,
      "free_text_kind": "text",
-     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help": "Address of the model server (the script's --host). Leave empty to use the configured one.",
      "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
      "multiple": false,
-     "name": "host",
+     "name": "llm_host",
      "positional": false,
      "provider": null,
      "provider_args": {},

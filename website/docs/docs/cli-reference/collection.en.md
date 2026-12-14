@@ -39,7 +39,6 @@ lawlean-cli collection ccourt --job
 | `--max-pages` | `integer` |  |  | free number | Stop after this many result pages. |
 | `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
 | `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
-| `--no-tui` (common) | `boolean` |  |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
@@ -70,7 +69,6 @@ lawlean-cli collection enumerate --job
 | `--workers` | `integer` |  |  | free number | Processes that parse the law directories (0 = the smaller of 8 and the CPU count, 1 = one process). The result is identical for any value. |
 | `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
 | `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
-| `--no-tui` (common) | `boolean` |  |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
@@ -100,7 +98,6 @@ lawlean-cli collection enumerate-ext --corpus <CORPUS> --job
 | `--limit` | `integer` |  |  | free number | Stop after this many items (0 or empty: no limit). |
 | `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
 | `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
-| `--no-tui` (common) | `boolean` |  |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |

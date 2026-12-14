@@ -39,7 +39,6 @@ lawlean-cli graph alias-table --job
 | `--min-share` | `number` |  |  | free number | Smallest share of the corpus that must use a short name. |
 | `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
 | `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
-| `--no-tui` (common) | `boolean` |  |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
@@ -70,7 +69,6 @@ lawlean-cli graph build --job
 | `--workers` | `integer` |  |  | free number | Processes for the per-law relation loop and the law.go.kr reads (0 = the smaller of 8 and the CPU count, 1 = one process). The result is identical for any value. |
 | `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
 | `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
-| `--no-tui` (common) | `boolean` |  |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--overlay` | `string` |  |  | free text | Directory laid out like the pinned corpus (kr/<dir>/<kind>.md): a law in it replaces the pinned law with the same id before the graph is built. |
 | `--note` | `string` |  |  | free text | Free text recorded in the run manifest. |
 | `--lawgo-cache` | `string` |  |  | free text | Directory with cached law.go.kr answers: also writes edges_lawgo_admrule.jsonl. |
@@ -171,7 +169,6 @@ lawlean-cli graph ext-graph --corpus <CORPUS> --job
 | `--limit` | `integer` |  |  | free number | Stop after this many items (0 or empty: no limit). |
 | `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
 | `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
-| `--no-tui` (common) | `boolean` |  |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
@@ -259,7 +256,6 @@ lawlean-cli graph precedent-graph --history-git <HISTORY_GIT> --job
 | `--limit` | `integer` |  |  | free number | Stop after this many items (0 or empty: no limit). |
 | `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
 | `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
-| `--no-tui` (common) | `boolean` |  |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |

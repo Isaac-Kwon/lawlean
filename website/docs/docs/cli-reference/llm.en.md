@@ -52,9 +52,8 @@ lawlean-cli llm batch --task <TASK> --job
 | `--limit` | `integer` |  |  | free number | Stop after this many items (0 or empty: no limit). |
 | `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
 | `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
-| `--no-tui` (common) | `boolean` |  |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--shard` | `string` |  |  | free text | Work on slice i of n of the document list, written i/n (to spread work over several servers). |
-| `--host` | `string` |  |  | free text | Address of the model server. Leave empty to use the configured one. |
+| `--llm-host` | `string` |  |  | free text | Address of the model server (the script's --host). Leave empty to use the configured one. |
 | `--backends` | `string` |  |  | from `backend_profiles` | Name of a backend section of the configuration file ([backends.<name>]); sets backend and endpoint together. |
 | `--num-ctx` | `integer` |  |  | free number | Fixed context size for every request. Default: per document, the longest prompt plus the output reserve, rounded up to 16k, 32k or 64k. |
 | `--max-tokens` | `integer` |  |  | free number | Largest number of tokens in an answer (stops runaway thinking). |
@@ -422,8 +421,7 @@ lawlean-cli llm sym-axes --job
 | `--workers` (common) | `integer` |  |  | free number | Number of parallel workers. |
 | `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
 | `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
-| `--no-tui` (common) | `boolean` |  |  | switch | Print plain lines instead of the full-screen dashboard. |
-| `--host` | `string` |  |  | free text | Address of the model server. Leave empty to use the configured one. |
+| `--llm-host` | `string` |  |  | free text | Address of the model server (the script's --host). Leave empty to use the configured one. |
 | `--backends` | `string` |  |  | from `backend_profiles` | Name of a backend section of the configuration file ([backends.<name>]); sets backend and endpoint together. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--law` (repeatable) (common) | `string` |  |  | from `laws`; accepts `@file` | Law to work on, by uid or title; repeat for several. |
@@ -526,7 +524,6 @@ lawlean-cli llm sym-run --job
 | `--per-law` | `boolean` |  |  | switch | Run one law at a time, so a failure stays inside its law. |
 | `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
 | `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
-| `--no-tui` (common) | `boolean` |  |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--upload-workers` | `integer` |  |  | free number | Parallel batch uploads (Anthropic always uses 1). |
 | `--retry-failed` | `boolean` |  |  | switch | When continuing, ask again for articles that ended as failed (in plan order, with the new ones). |
 | `--only-failed` | `boolean` |  |  | switch | Run only the articles that ended as failed, then stop. |
@@ -544,7 +541,7 @@ lawlean-cli llm sym-run --job
 | `--judge-workers` | `integer` |  |  | free number | Processes that prepare batch requests, check answers and run recheck (0 = CPU count). |
 | `--think` | `string` |  |  | one of `on`, `off` | Switch the model's thinking on or off; the default is the script's own. |
 | `--plan-only` | `boolean` |  |  | switch | Write the plan of articles and stop; no model call. |
-| `--host` | `string` |  |  | free text | Address of the model server. Leave empty to use the configured one. |
+| `--llm-host` | `string` |  |  | free text | Address of the model server (the script's --host). Leave empty to use the configured one. |
 | `--backends` | `string` |  |  | from `backend_profiles` | Name of a backend section of the configuration file ([backends.<name>]); sets backend and endpoint together. |
 | `--batch-min` | `integer` |  |  | free number | With per_law: hold uploads until this many requests have gathered, so small laws are bundled. |
 | `--candidates` | `boolean` |  |  | switch | Candidate-limited assembly: put clause and particle candidates in the packet; subject, target and object may only be candidate ids. |
