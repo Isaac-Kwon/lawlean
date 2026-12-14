@@ -145,7 +145,11 @@
       "required": ["message"],
       "properties": { "message": { "type": "string" }, "exit_code": { "type": "integer" }, "log": { "$ref": "#/$defs/relpath" } }
     },
-    "note": { "type": "string" }
+    "note": { "type": "string" },
+    "adoption": {
+      "type": "object", "additionalProperties": false, "required": ["current"],
+      "properties": { "current": { "type": "boolean" }, "reason": { "type": "string" } }
+    }
   },
   "allOf": [
     {

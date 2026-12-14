@@ -39,7 +39,7 @@ lawlean-cli presets ls
 lawlean-cli legacy import [--source DIR]     # register output made before the run contract
 ```
 
-`--input-run` 이 없으면 각 입력 단계의 **current** run 을 읽습니다. 단계의 첫 성공 run 은 자동으로 current 가 되고, 이후 run 은 adopt 해야 합니다.
+`--input-run` 이 없으면 각 입력 단계의 **current** run 을 읽습니다. 규칙은 모든 단계와 모든 종류의 run(전체, `--law`/`--article`/`--only` 범위 지정, 부분)에 같습니다. 성공한 run 은 그 단계의 `current/<stage>.txt` 가 없거나 이미 없어진 run 을 가리킬 때만 자동으로 current 가 되고, 그렇지 않으면 기존 current 가 유지되어 `runs adopt` 가 필요합니다. 매 실행 뒤 CLI 는 current 가 되었는지, 아니라면 이유와 adopt 방법을 한 줄로 출력합니다. `run --json` 은 `current`, `adoption_reason` 필드로, manifest 는 `adoption` 으로 같은 내용을 담습니다. 포인터가 지워진 run 을 가리키면 이후 단계는 그렇게 알리는 오류로 멈추며, `runs ls --stage <stage>` 와 `runs adopt <run_id>` 로 고칩니다.
 
 ## 결과 조회
 
