@@ -1,7 +1,7 @@
 # Encoder training and measurement (lawlean_ml/encoder, lawlean_ml/measure). Own virtual environment (.venv-train).
 # The torch index below is for CUDA 12.8 builds; use the index that fits the compute profile.
 --extra-index-url https://download.pytorch.org/whl/cu128
-torch==2.11.0+cu128
+torch==2.13.0+cu128
 transformers==5.27.1
 datasets==5.2.0
 safetensors==0.8.0
