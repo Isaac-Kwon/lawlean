@@ -189,7 +189,7 @@ def test_peek_reaches_the_client_and_the_progress_tab_shows_it(ws):
                 await pilot.press("enter")
                 await settle(pilot, lambda: isinstance(app.screen, JobView) and app.screen.is_mounted)
                 assert app.screen.tab == "state"
-                await pilot.press("tab")
+                await pilot.press("3")                           # 1 dashboard, 2 live I/O, 3 progress state view
                 await settle(pilot, lambda: app.screen.tab == "progress")
                 text = str(app.screen.query_one("#jv-screen").render())
                 assert "Progress state view" in text and "law group" in text and "updated 4 s ago" in text

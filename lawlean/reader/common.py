@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 from typing import Callable
 
-from lawlean.platform import dashkit, runs
+from lawlean.platform import dashkit, progress as job_progress, runs
 from lawlean.quality import runio
 from lawlean.quality.stagerun import stage_run
 
@@ -32,6 +32,7 @@ def make_progress(title: str, plain: bool):
 
     def progress(s: dict) -> None:
         now = time.monotonic()
+        job_progress.step(s["phase"], s["done"], s["total"] or None)       # the job's progress file (`lawlean --attach`)
         if board is None:
             if ticker.due() or s["phase"] in ("writing", "done"):
                 print(f"[{int(now - t0):4d}s] {s['phase']}: {s['done']:,}/{s['total'] or '?'}", file=sys.stderr, flush=True)

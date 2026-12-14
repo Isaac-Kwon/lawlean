@@ -179,7 +179,8 @@ ROLES = {
     "warnb": "1;33", "bad": "31", "badb": "1;31", "acc": "36", "accb": "1;36", "key": "1;36", "sel": "7",
     "bar": "36", "bar_done": "32", "bar_bad": "33", "empty": "90", "trend": "36", "toast": "30;47",
     "RUNNING": "30;42", "PAUSED": "30;43", "COOLDOWN": "30;43", "STOPPING": "97;41", "STOPPED": "97;41",
-    "FINISHED": "30;46", "DONE": "30;46", "PREPARING": "30;46",
+    "FINISHED": "30;46", "DONE": "30;46", "PREPARING": "30;46", "FAILED": "97;41", "QUEUED": "30;47",
+    "err": "31", "muted": "90", "accent": "36",
 }
 
 

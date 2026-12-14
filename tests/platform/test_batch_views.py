@@ -31,10 +31,8 @@ def test_llm_dashboard_rows_and_log():
         def snapshot(self):
             return [{"name": "local", "model": "m", "state": "작동", "inflight": 2, "last_error": "boom"}]
 
-    d = tui.Dash.__new__(tui.Dash)          # no terminal: only the drawing
-    d.title, d.sub, d.intr, d.client = "13 sym_run", "out", None, Client()
-    d.done = d.ok = d.fail = d.total = 0
-    d.note, d.t0, d.lock, d.logs = "", 0.0, __import__("threading").RLock(), ["12:00:00 hello"]
+    d = tui.Dash("13 sym_run", 0, Client(), sub="out", draw=False)          # no terminal: only the drawing
+    d.logs.append("12:00:00 hello")
     d.update(5, total=10, ok=4, fail=1, note="L1.A2 ok")
     d.workers = lambda: [{"name": "ThreadPoolExecutor-0_1", "phase": "req", "sec": 7, "key": "L1.A2", "attempt": 0}]
     text = "\n".join(plain(d._screen_lines((140, 30), dk.Theme("ascii", color=False))))

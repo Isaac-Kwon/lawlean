@@ -179,7 +179,8 @@ class Ctx:
         self._phase = None
         self._recent: deque = deque(maxlen=prog.PEEK_ROWS)
 
-    def progress(self, phase: str, done: int = 0, total: int = 0, item=None, counts: dict | None = None) -> None:
+    def progress(self, phase: str, done: int = 0, total: int = 0, item=None, counts: dict | None = None,
+                 sample: tuple | None = None) -> None:
         self._progress(phase, done, total)
         if phase != self._phase:
             self._phase = phase
@@ -191,6 +192,10 @@ class Ctx:
         prog.update(done=done, total=total or None)
         if item is not None:
             self._recent.append((done, str(item)))
+            if sample:                                           # (input, output) excerpts for the Live I/O tab
+                prog.sample(str(item), str(sample[0]), str(sample[1]))
+        prog.panel(phase, {"done": done, **({"total": total} if total else {}), **(counts or {})},
+                   [f"item: {item}"] if item is not None else [])       # the stage region: per-family counts come in `counts`
         if prog.peek_due():
             prog.peek(["#", "item"], [[n, i] for n, i in self._recent],
                       {"done": done, **({"total": total} if total else {}), **(counts or {})}, title=phase)

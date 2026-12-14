@@ -45,3 +45,19 @@ lawlean --plan <plan_id>                   # the plan view of the terminal UI
 `lawlean-cli flow script <goal> [--shell bash|powershell] [--settings flags|json]` prints the same plan as a shell script you can paste and run: environment variables first (secrets by name only), the values you supply as variables, then every command with `--print-run-id` so the next one reads the captured run id. With `--settings json` each step writes its options to a file and passes `--params-file`. Every schema command also takes `--params-file FILE` (a JSON object keyed by option name; flags win over the file) and `--print-params`. The API is `GET /v1/cli/script`.
 
 `--reuse-runs` binds inputs to existing succeeded runs and leaves out the steps whose outputs already exist (the goal step stays). A model stage in the plan is confirmed once for the whole plan (`--yes` skips it). In the terminal UI, `l` on a command shows its plan and `s` submits it. The API is in the daemon contract (`POST /v1/plans`).
+
+## The job dashboard
+
+A job in the terminal UI shows the same full-screen dashboard a script draws when it runs alone: overall bar with an ETA range, accepted / rejected / retried, one row per endpoint (state, in flight, latency p50 and p95, requests per minute, tokens per second, daily use, last error), one row per worker (item, age, last result), throughput over the last ten minutes, tokens and cost (`n/a` when the backend has no price table), errors grouped by kind, machine load and the identity of the run. Scripts publish this through the job's progress file (`dash` in `progress`), so the daemon needs nothing extra. On a terminal 140 columns wide the dashboard uses two columns; in a small window the least important panels shrink to one line each.
+
+A stage can add a region of its own below the shared panels (`progress.panel`: a title, named counts, a few lines and a small table; for example the sym-run result counts and the current article, the law.go.kr collection quota, the graph build edge and term counts). A stage that declares nothing shows nothing there. The job screen has three tabs: `1` Dashboard, `2` Live I/O (samples of what the job reads and writes: the last items with their input and output excerpts, item id, worker and time, refreshed every 1.5 s, `,` and `.` change the rate; it polls only while the tab is visible; secrets and headers are removed, each field is at most 2 KB) and `3` Progress state view. The samples come from `GET /v1/jobs/{id}/samples`. Details: [view.json contract](../../../docs/contracts/view.md) section 7.
+
+```
+lawlean                      # Jobs tab: enter on a job opens its dashboard (the hint is on the tab)
+lawlean --job <job_id>       # open the dashboard of a job directly
+lawlean --attach <run_id>    # the same view of a run started outside the daemon, read-only; reads out/runs/<run_id>/progress, no daemon needed
+lawlean-cli jobs watch <job_id>   # status lines until the job ends; on a terminal it points to `lawlean --job`
+```
+
+The cap of the `+` key (workers of a running job) is computed per job and reported as `workers_max` in the job's `controls`: the largest of 16, the backend pool capacity (sum of `max_concurrency`, for model jobs) and the worker count the job runs now. `LAWLEAN_WORKERS_MAX` overrides it. The daemon refuses a higher value and names the cap.
+

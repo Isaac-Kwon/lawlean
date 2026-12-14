@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from lawlean.platform import dashkit                                   # noqa: E402
+from lawlean.platform import dashkit, progress as job_progress                                   # noqa: E402
 from lawlean.quality import q6run, runio                               # noqa: E402
 from lawlean.quality.stagerun import stage_run                         # noqa: E402
 
@@ -45,6 +45,7 @@ def make_progress(plain: bool):
 
     def progress(s: dict) -> None:
         now = time.monotonic()
+        job_progress.step(s["phase"], s["done"], s["total"], unit="group")
         final = s["phase"] in ("done", "writing") or s["done"] == s["total"]
         if not final and now - last[0] < (0.25 if board else 0):
             return

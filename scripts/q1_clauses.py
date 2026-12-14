@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from lawlean.platform import dashkit, log  # noqa: E402
+from lawlean.platform import dashkit, log, progress as job_progress  # noqa: E402
 from lawlean.nlp.actions import lemma  # noqa: E402
 from lawlean.nlp.decompose import decompose  # noqa: E402
 from lawlean.nlp.clauses import analyze  # noqa: E402
@@ -115,6 +115,7 @@ def split_all(units: Path, jobs: int, plain: bool) -> None:
                     failed.append(f"{uid}: {error}")
                 if done < total and not ticker.due():
                     continue
+                job_progress.step("clauses", done, total, unit="unit", failed=len(failed))
                 spent = time.monotonic() - start
                 left = spent / done * (total - done)
                 status = f"{done}/{total} units, {n} clauses, {len(failed)} failed, {jobs} workers"

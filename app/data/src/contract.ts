@@ -373,7 +373,7 @@ export interface Progress {
   eta_sec?: number | null;
   errors?: string[];
   latency?: number | null;
-  controls?: { paused?: boolean; workers?: number; gap?: number };
+  controls?: { paused?: boolean; workers?: number; workers_max?: number; gap?: number };
   groups?: { name: string; done: number; total: number; ok: number; failed: number }[];
   workers?: { name: string; item: string; state?: string; latency?: number | null; done: number; total: number | null; ok: number; failed: number }[];
   /** A live excerpt of the current step, at most every ~10 s (daemon-api.md §4). Cleared when a phase starts. */
