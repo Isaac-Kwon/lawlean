@@ -379,8 +379,9 @@ def replay_params(ctx: Context, stage: stages.Stage) -> dict:
     if errs:
         raise Skip("the parameters of the run are not valid here: " + errs[0][:200])
     for k, v in given.items():
-        if isinstance(v, str) and (v.startswith("-") or any(c in v for c in "/\\\0\n")):
-            raise Skip(f"parameter {k} names a file or looks like an option; it is not passed on")
+        for item in v if isinstance(v, list) else [v]:
+            if isinstance(item, str) and (item.startswith("-") or any(c in item for c in "/\\\0\n")):
+                raise Skip(f"parameter {k} names a file or looks like an option; it is not passed on")
     return given
 
 

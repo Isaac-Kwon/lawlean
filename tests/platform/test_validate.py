@@ -212,6 +212,14 @@ def test_parameters_from_the_host_are_checked_before_they_reach_a_command(isolat
     assert c["recheck"]["status"] == "not_run" and "option" in c["recheck"]["note"]
 
 
+@pytest.mark.parametrize("bad", ["--out=x", "../x", "a\nb"])
+def test_items_of_a_list_parameter_from_the_host_are_checked_too(bad):
+    ctx = SimpleNamespace(run=SimpleNamespace(m={"params": {"names": ["ok", bad]}}))
+    stage = SimpleNamespace(params={"names"}, schema=lambda: {"type": "object"})
+    with pytest.raises(validate.Skip, match="option"):
+        validate.replay_params(ctx, stage)
+
+
 def test_a_tree_of_a_release_is_checked_file_by_file(isolated):
     manifest = {"schema": "lawlean.dataset_release/v1", "files": [{"path": "NOTICE.md", "sha256": "0" * 64}]}
     run_id = make_pulled(isolated, "tool_export_release", {"tool/manifest.json": json.dumps(manifest), "tool/NOTICE.md": "n\n"})
