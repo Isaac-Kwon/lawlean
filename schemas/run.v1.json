@@ -146,6 +146,14 @@
       "properties": { "message": { "type": "string" }, "exit_code": { "type": "integer" }, "log": { "$ref": "#/$defs/relpath" } }
     },
     "note": { "type": "string" },
+    "pulled": {
+      "type": "object",
+      "description": "Set on a run copied from a remote host (lawlean-cli runs pull): the compute profile it came from (a name, never the machine), when, and whether every file arrived.",
+      "additionalProperties": false,
+      "required": ["profile", "at", "complete"],
+      "properties": { "profile": { "type": "string" }, "at": { "type": "string" }, "complete": { "type": "boolean" },
+                      "files": { "type": "integer" }, "bytes": { "type": "integer" } }
+    },
     "adoption": {
       "type": "object", "additionalProperties": false, "required": ["current"],
       "properties": { "current": { "type": "boolean" }, "reason": { "type": "string" } }

@@ -41,6 +41,28 @@ browser must not be able to, so the daemon:
 The GUI must load its UI from a custom app origin (not `file://`). The public web viewer never talks to a local
 daemon; it reads the published lawlean-data only.
 
+### 2a. A daemon on another machine (SSH)
+
+The daemon never listens on anything but its own `127.0.0.1`. A client on another computer reaches it through SSH, which is the
+only transport and the only authentication (`lawlean-cli --host ALIAS`, `host connect`; aliases are local data in
+`hosts.local.toml`, settings.json or `compute-profiles.local.toml`, never in a repository or an output):
+
+1. The client reads the remote `out/daemon.json` over SSH. Besides `port` it holds a `token`, a random string made at each daemon
+   start (the file has mode 600 from its creation). The token is kept in memory by the client, never stored in a file on the client's side, and is not
+   served by any endpoint.
+2. The client opens `ssh -N -L 127.0.0.1:LOCAL:127.0.0.1:PORT` (one per host; a managed process, also on Windows) and talks to
+   `http://127.0.0.1:LOCAL`. Such a request has `Host: 127.0.0.1:LOCAL`, a port the daemon does not know, so the daemon accepts a
+   loopback `Host` with any port only when the request carries `Lawlean-Token` equal to its token (constant-time comparison).
+   A wrong or missing token, or a `Host` that is not loopback, is `403 forbidden` as before; the `Origin` rules are unchanged, so a
+   web page cannot use a forward.
+3. Before a client submits work it compares `health.commit` with its own checkout and refuses with both commits shown unless told
+   to go on (`--allow-commit-mismatch`). Run manifests record the compute profile of a host, never its name.
+4. `lawleand --detach` starts a daemon in the background and returns when it answers; a client offers it after a confirmation when
+   `daemon.json` is missing or stale.
+5. Results stay on the host. A client copies a run for validation with the ordinary read endpoints (`GET /v1/runs/{id}`, `.../files`,
+   `.../files/{path}` with `Range`): manifest first, then the files, resumable; the copy's manifest has `pulled` (profile, time,
+   complete).
+
 ## 3. Versioning
 
 - All paths start with `/v1`. Every response carries `Lawlean-Api-Version: 1`.

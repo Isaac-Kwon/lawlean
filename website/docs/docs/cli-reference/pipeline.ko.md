@@ -16,7 +16,7 @@
 
 <a href="../command-flow/#pipeline.llm">명령 흐름</a>
 
-조문별 모델 단계를 순서대로 실행 (비용 발생). 단계: `04_llm_batch:classify`, `04_llm_batch:refcheck`, `04_llm_batch:ir`, `04_llm_batch:lean`, `04_llm_batch:holding`. 각 단계는 단계 실행이며, 입력은 앞선 단계의 현재 실행입니다.
+조문별 모델 단계를 순서대로 실행 (비용 발생). 단계: `04_llm_batch:classify`, `04_llm_batch:refcheck`, `04_llm_batch:ir`, `04_llm_batch:lean`, `04_llm_batch:holding`. 각 단계는 단계 실행이며, 입력은 앞선 단계가 방금 만든 실행(없으면 현재 실행)이고, 성공한 단계의 실행은 현재 실행이 됩니다.
 
 환경 변수: `ANTHROPIC_API_KEY`, `LAWLEAN_BACKEND`, `LAWLEAN_BACKENDS`, `LAWLEAN_EFFORT`, `LAWLEAN_KEEP_ALIVE`, `LAWLEAN_LANG_RETRY`, `LAWLEAN_LOGPROBS`, `LAWLEAN_MAX_TOKENS`, `LAWLEAN_MODEL`, `LAWLEAN_NUM_CTX`, `LAWLEAN_NUM_CTX_MAX`, `LAWLEAN_NUM_CTX_MIN`, `LAWLEAN_OPENROUTER_PROVIDER`, `LAWLEAN_OUT_RESERVE`, `LAWLEAN_PIN_SLOTS`, `LAWLEAN_POOL_USAGE`, `LAWLEAN_SECRETS_FILE`, `LAWLEAN_SEED`, `LAWLEAN_TIMEOUT`, `NVIDIA_API_KEY`, `OLLAMA_HOST`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_HOST`
 
@@ -41,7 +41,7 @@ lawlean-cli pipeline llm
 
 <a href="../command-flow/#pipeline.official">명령 흐름</a>
 
-공식 law.go.kr 자료로 하는 분석을 입력이 있는 것부터 계획 순서대로 실행 (모델 호출 없음). 단계: `lawgo_build`, `lawgo_reconcile`. 각 단계는 단계 실행이며, 입력은 앞선 단계의 현재 실행입니다. 입력 자료가 없는 단계는 안내 문구와 함께 건너뛰고 나머지는 계속 실행합니다.
+공식 law.go.kr 자료로 하는 분석을 입력이 있는 것부터 계획 순서대로 실행 (모델 호출 없음). 단계: `lawgo_build`, `lawgo_reconcile`. 각 단계는 단계 실행이며, 입력은 앞선 단계가 방금 만든 실행(없으면 현재 실행)이고, 성공한 단계의 실행은 현재 실행이 됩니다. 입력 자료가 없는 단계는 안내 문구와 함께 건너뛰고 나머지는 계속 실행합니다.
 
 **예시**
 
@@ -63,7 +63,7 @@ lawlean-cli pipeline official
 
 <a href="../command-flow/#pipeline.rules">명령 흐름</a>
 
-규칙 기반 단계를 모두 순서대로 실행 (모델 호출 없음). 단계: `01_enumerate`, `01b_enumerate_ext:admrule`, `01b_enumerate_ext:ordinance`, `01b_enumerate_ext:precedent`, `02a_alias_table`, `02_build_graph`, `02b_ext_graph:admrule`, `02b_ext_graph:ordinance`, `03_analyses`, `03b_ext_analyses`, `03c_open_texture`, `03d_legal_checks`, `03f_unit_cycles`, `03g_implicit_terms`, `06_conflicts`. 각 단계는 단계 실행이며, 입력은 앞선 단계의 현재 실행입니다.
+규칙 기반 단계를 모두 순서대로 실행 (모델 호출 없음). 단계: `01_enumerate`, `01b_enumerate_ext:admrule`, `01b_enumerate_ext:ordinance`, `01b_enumerate_ext:precedent`, `02a_alias_table`, `02_build_graph`, `02b_ext_graph:admrule`, `02b_ext_graph:ordinance`, `03_analyses`, `03b_ext_analyses`, `03c_open_texture`, `03d_legal_checks`, `03f_unit_cycles`, `03g_implicit_terms`, `06_conflicts`. 각 단계는 단계 실행이며, 입력은 앞선 단계가 방금 만든 실행(없으면 현재 실행)이고, 성공한 단계의 실행은 현재 실행이 됩니다.
 
 **예시**
 

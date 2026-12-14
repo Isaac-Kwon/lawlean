@@ -270,6 +270,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "io",
@@ -496,6 +538,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -736,6 +820,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -899,6 +1025,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -1117,6 +1285,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "io",
@@ -1303,6 +1513,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -1843,6 +2095,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "io",
@@ -1985,6 +2279,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -2365,6 +2701,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -2798,6 +3176,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "io",
@@ -2984,6 +3404,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -3237,6 +3699,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -3664,6 +4168,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -4006,6 +4552,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -4283,6 +4871,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -4533,6 +5163,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -4884,6 +5556,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -5042,6 +5756,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -5301,6 +6057,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -5438,6 +6236,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -5665,6 +6505,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -5961,6 +6843,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -6098,6 +7022,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -6378,6 +7344,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -6610,6 +7618,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -6814,6 +7864,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -7114,6 +8206,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -7343,6 +8477,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -7602,6 +8778,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -7807,6 +9025,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -8258,6 +9518,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -8509,6 +9811,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -8688,6 +10032,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -8941,6 +10327,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -9318,6 +10746,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -9544,6 +11014,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -9780,6 +11292,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -10054,6 +11608,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -10337,6 +11933,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -10543,6 +12181,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -10722,6 +12402,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -11166,6 +12888,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -11550,6 +13314,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -11819,6 +13625,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -12097,6 +13945,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -12427,6 +14317,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -12742,6 +14674,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -12946,6 +14920,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -13162,6 +15178,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -13372,6 +15430,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -13576,6 +15676,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -13815,6 +15957,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -14019,6 +16203,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -14258,6 +16484,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -14485,6 +16753,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -14722,6 +17032,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -14932,6 +17284,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -15111,6 +17505,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -15479,6 +17915,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -15774,6 +18252,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -16006,6 +18526,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -16211,6 +18773,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -16484,6 +19088,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -17146,6 +19792,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "llm",
@@ -17331,6 +20019,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -17586,6 +20316,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "io",
@@ -17766,6 +20538,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -18047,6 +20861,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -18317,6 +21173,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -18523,6 +21421,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -18751,6 +21691,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -18999,16 +21981,16 @@
      "flags": [
       "--host"
      ],
-     "free_text": true,
-     "free_text_kind": "text",
+     "free_text": false,
+     "free_text_kind": "none",
      "help": "Address of the model server. Leave empty to use the configured one.",
      "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
      "multiple": false,
      "name": "host",
      "positional": false,
-     "provider": null,
+     "provider": "hosts",
      "provider_args": {},
-     "provider_where": "Typed by the user: free text.",
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
      "required": false,
      "type": "string"
     },
@@ -19392,6 +22374,27 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -19790,6 +22793,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -20439,6 +23484,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "llm",
@@ -20868,6 +23955,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "llm",
@@ -21053,6 +24182,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -21265,6 +24436,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -22295,6 +25508,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "llm",
@@ -22514,16 +25769,16 @@
      "flags": [
       "--host"
      ],
-     "free_text": true,
-     "free_text_kind": "text",
+     "free_text": false,
+     "free_text_kind": "none",
      "help": "Address of the model server. Leave empty to use the configured one.",
      "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
      "multiple": false,
      "name": "host",
      "positional": false,
-     "provider": null,
+     "provider": "hosts",
      "provider_args": {},
-     "provider_where": "Typed by the user: free text.",
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
      "required": false,
      "type": "string"
     },
@@ -22760,6 +26015,27 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -23086,6 +26362,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "lean",
@@ -23265,6 +26583,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -23524,6 +26884,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -23709,6 +27111,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -23867,6 +27311,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -24086,6 +27572,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -24265,6 +27793,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -24632,6 +28202,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -24819,6 +28431,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -24999,6 +28653,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -25237,6 +28933,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "lean",
@@ -25417,6 +29155,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -25693,6 +29473,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -25923,6 +29745,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "lean",
@@ -26145,6 +30009,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -26491,6 +30397,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "lean",
@@ -26629,6 +30577,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -26886,6 +30876,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -27135,6 +31167,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -27303,6 +31377,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -27441,6 +31557,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -27654,6 +31812,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -27861,6 +32061,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -28023,6 +32265,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -28260,6 +32544,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -28445,6 +32771,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -28724,6 +33092,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -28953,6 +33363,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -29142,6 +33594,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -29302,6 +33796,48 @@
      "help_ko": "표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다.",
      "multiple": false,
      "name": "print_run_id",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
      "positional": false,
      "provider": "boolean",
      "provider_args": {},
@@ -29629,6 +34165,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -29839,6 +34417,48 @@
      "provider_where": "A switch: true or false.",
      "required": false,
      "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--host"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Address of the model server. Leave empty to use the configured one.",
+     "help_ko": "모델 서버 주소. 비우면 설정된 주소를 씁니다.",
+     "multiple": false,
+     "name": "host",
+     "positional": false,
+     "provider": "hosts",
+     "provider_args": {},
+     "provider_where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--allow-commit-mismatch"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise).",
+     "help_ko": "--host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다.",
+     "multiple": false,
+     "name": "allow_commit_mismatch",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
     }
    ],
    "resource_class": "cpu",
@@ -29848,8 +34468,8 @@
    "target": "tool_ml_triage"
   },
   {
-   "description": "Run the per-article model stages in order (costs money). Steps: `04_llm_batch:classify`, `04_llm_batch:refcheck`, `04_llm_batch:ir`, `04_llm_batch:lean`, `04_llm_batch:holding`. Each step is a stage run; its inputs are the current runs of the earlier stages.",
-   "description_ko": "조문별 모델 단계를 순서대로 실행 (비용 발생). 단계: `04_llm_batch:classify`, `04_llm_batch:refcheck`, `04_llm_batch:ir`, `04_llm_batch:lean`, `04_llm_batch:holding`. 각 단계는 단계 실행이며, 입력은 앞선 단계의 현재 실행입니다.",
+   "description": "Run the per-article model stages in order (costs money). Steps: `04_llm_batch:classify`, `04_llm_batch:refcheck`, `04_llm_batch:ir`, `04_llm_batch:lean`, `04_llm_batch:holding`. Each step is a stage run; its inputs are the runs made by the earlier steps (else the current runs), and each successful step becomes current.",
+   "description_ko": "조문별 모델 단계를 순서대로 실행 (비용 발생). 단계: `04_llm_batch:classify`, `04_llm_batch:refcheck`, `04_llm_batch:ir`, `04_llm_batch:lean`, `04_llm_batch:holding`. 각 단계는 단계 실행이며, 입력은 앞선 단계가 방금 만든 실행(없으면 현재 실행)이고, 성공한 단계의 실행은 현재 실행이 됩니다.",
    "env": [
     "ANTHROPIC_API_KEY",
     "APPDATA",
@@ -30000,8 +34620,8 @@
    "target": "pipeline.llm"
   },
   {
-   "description": "Run every analysis of the official law.go.kr data whose inputs exist, in plan order (no model calls). Steps: `lawgo_build`, `lawgo_reconcile`. Each step is a stage run; its inputs are the current runs of the earlier stages. A step whose input data is missing is skipped with a plain message; the others still run.",
-   "description_ko": "공식 law.go.kr 자료로 하는 분석을 입력이 있는 것부터 계획 순서대로 실행 (모델 호출 없음). 단계: `lawgo_build`, `lawgo_reconcile`. 각 단계는 단계 실행이며, 입력은 앞선 단계의 현재 실행입니다. 입력 자료가 없는 단계는 안내 문구와 함께 건너뛰고 나머지는 계속 실행합니다.",
+   "description": "Run every analysis of the official law.go.kr data whose inputs exist, in plan order (no model calls). Steps: `lawgo_build`, `lawgo_reconcile`. Each step is a stage run; its inputs are the runs made by the earlier steps (else the current runs), and each successful step becomes current. A step whose input data is missing is skipped with a plain message; the others still run.",
+   "description_ko": "공식 law.go.kr 자료로 하는 분석을 입력이 있는 것부터 계획 순서대로 실행 (모델 호출 없음). 단계: `lawgo_build`, `lawgo_reconcile`. 각 단계는 단계 실행이며, 입력은 앞선 단계가 방금 만든 실행(없으면 현재 실행)이고, 성공한 단계의 실행은 현재 실행이 됩니다. 입력 자료가 없는 단계는 안내 문구와 함께 건너뛰고 나머지는 계속 실행합니다.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -30104,8 +34724,8 @@
    "target": "pipeline.official"
   },
   {
-   "description": "Run every rule-based stage in order (no model calls). Steps: `01_enumerate`, `01b_enumerate_ext:admrule`, `01b_enumerate_ext:ordinance`, `01b_enumerate_ext:precedent`, `02a_alias_table`, `02_build_graph`, `02b_ext_graph:admrule`, `02b_ext_graph:ordinance`, `03_analyses`, `03b_ext_analyses`, `03c_open_texture`, `03d_legal_checks`, `03f_unit_cycles`, `03g_implicit_terms`, `06_conflicts`. Each step is a stage run; its inputs are the current runs of the earlier stages.",
-   "description_ko": "규칙 기반 단계를 모두 순서대로 실행 (모델 호출 없음). 단계: `01_enumerate`, `01b_enumerate_ext:admrule`, `01b_enumerate_ext:ordinance`, `01b_enumerate_ext:precedent`, `02a_alias_table`, `02_build_graph`, `02b_ext_graph:admrule`, `02b_ext_graph:ordinance`, `03_analyses`, `03b_ext_analyses`, `03c_open_texture`, `03d_legal_checks`, `03f_unit_cycles`, `03g_implicit_terms`, `06_conflicts`. 각 단계는 단계 실행이며, 입력은 앞선 단계의 현재 실행입니다.",
+   "description": "Run every rule-based stage in order (no model calls). Steps: `01_enumerate`, `01b_enumerate_ext:admrule`, `01b_enumerate_ext:ordinance`, `01b_enumerate_ext:precedent`, `02a_alias_table`, `02_build_graph`, `02b_ext_graph:admrule`, `02b_ext_graph:ordinance`, `03_analyses`, `03b_ext_analyses`, `03c_open_texture`, `03d_legal_checks`, `03f_unit_cycles`, `03g_implicit_terms`, `06_conflicts`. Each step is a stage run; its inputs are the runs made by the earlier steps (else the current runs), and each successful step becomes current.",
+   "description_ko": "규칙 기반 단계를 모두 순서대로 실행 (모델 호출 없음). 단계: `01_enumerate`, `01b_enumerate_ext:admrule`, `01b_enumerate_ext:ordinance`, `01b_enumerate_ext:precedent`, `02a_alias_table`, `02_build_graph`, `02b_ext_graph:admrule`, `02b_ext_graph:ordinance`, `03_analyses`, `03b_ext_analyses`, `03c_open_texture`, `03d_legal_checks`, `03f_unit_cycles`, `03g_implicit_terms`, `06_conflicts`. 각 단계는 단계 실행이며, 입력은 앞선 단계가 방금 만든 실행(없으면 현재 실행)이고, 성공한 단계의 실행은 현재 실행이 됩니다.",
    "env": [
     "APPDATA",
     "ConEmuANSI",
@@ -30523,6 +35143,19 @@
    "type": "path",
    "when_unset": "An installed build or the viewer checkout is used.",
    "when_unset_ko": "설치된 빌드나 뷰어 체크아웃을 씁니다."
+  },
+  {
+   "allowed": null,
+   "commands": [],
+   "default": null,
+   "name": "LAWLEAN_HOST",
+   "scope": "user",
+   "secret": false,
+   "summary": "Alias of a remote host (hosts.local.toml): daemon-backed commands go to the daemon of that host over SSH. `local` means this computer.",
+   "summary_ko": "원격 호스트의 별칭(hosts.local.toml). 데몬을 쓰는 명령이 SSH로 그 호스트의 데몬에 갑니다. `local`은 이 컴퓨터입니다.",
+   "type": "string",
+   "when_unset": "This computer's daemon is used.",
+   "when_unset_ko": "이 컴퓨터의 데몬을 씁니다."
   },
   {
    "allowed": null,
@@ -31399,6 +36032,19 @@
    "type": "path",
    "when_unset": "~/.lawlean/settings.json is used when it exists.",
    "when_unset_ko": "~/.lawlean/settings.json이 있으면 그 파일을 씁니다."
+  },
+  {
+   "allowed": null,
+   "commands": [],
+   "default": null,
+   "name": "LAWLEAN_SSH",
+   "scope": "user",
+   "secret": false,
+   "summary": "The ssh program and its fixed leading arguments (a JSON list or a command line) used for remote hosts.",
+   "summary_ko": "원격 호스트에 쓰는 ssh 프로그램과 앞쪽에 고정하는 인자(JSON 목록이나 명령줄).",
+   "type": "string",
+   "when_unset": "`ssh` from the PATH is used.",
+   "when_unset_ko": "PATH의 `ssh`를 씁니다."
   },
   {
    "allowed": null,
@@ -32653,6 +37299,19 @@
   },
   {
    "allowed": null,
+   "commands": [],
+   "default": null,
+   "name": "LAWLEAN_LIVE_HOST",
+   "scope": "dev",
+   "secret": false,
+   "summary": "Alias of a real host for the opt-in live test of the remote transport.",
+   "summary_ko": "원격 전송을 실제로 확인하는 선택 시험에 쓸 호스트 별칭.",
+   "type": "string",
+   "when_unset": "The live test is skipped.",
+   "when_unset_ko": "그 시험을 건너뜁니다."
+  },
+  {
+   "allowed": null,
    "commands": [
     "collection.ccourt",
     "collection.enumerate",
@@ -33540,6 +38199,10 @@
   {
    "name": "data_dirs",
    "where": "The data directory and the corpus and collection directories below it."
+  },
+  {
+   "name": "hosts",
+   "where": "Remote host aliases of hosts.local.toml in the workspace, with the compute profile of each (no machine names, no paths). `local` is this computer."
   },
   {
    "name": "lawgo_targets",

@@ -60,3 +60,30 @@ lawlean-cli jobs watch <job_id>   # 작업이 끝날 때까지 상태 줄을 출
 ```
 
 실행 중인 작업의 작업자 수(`+` 키) 상한은 작업마다 계산해 `controls`의 `workers_max`로 알려 줍니다. 16, 백엔드 풀 용량(모델 작업의 `max_concurrency` 합), 작업이 지금 쓰는 작업자 수 중 가장 큰 값입니다. `LAWLEAN_WORKERS_MAX`로 덮어쓸 수 있고, 이보다 큰 값은 데몬이 거절하며 상한을 알려 줍니다.
+
+## SSH로 쓰는 원격 호스트
+
+작업 공간의 사본을 가진 컴퓨터를 주 분석 호스트로 쓸 수 있습니다. 호스트 별칭은 로컬 자료입니다(작업 공간의 `hosts.local.toml`, `compute-profiles.local.toml`, 또는 settings.json). `[hosts.gpu1]`에 `destination`(`ssh`가 받는 값), `workspace`(그쪽 경로. `~/`는 로그인 홈 기준), `profile`(컴퓨트 프로필)을 적습니다. 이 값은 출력하지도 커밋하지도 않고, 명령은 별칭과 프로필만 말합니다.
+
+```
+lawlean-cli host list                              # 별칭과 컴퓨트 프로필
+lawlean-cli jobs ls --host gpu1                    # jobs, flow plan --submit, runs ls/show, choices, daemon status
+lawlean-cli flow plan graph.build --submit --host gpu1
+lawlean-cli graph build --job --host gpu1          # 모든 단계·도구 명령도 --host를 받습니다
+lawlean-cli collection enumerate --host gpu1       # --job 없이: 그쪽에서 바로 실행하고 출력을 이어 받습니다
+lawlean-cli runs pull RUN --host gpu1              # 검증용으로 실행 하나를 복사(매니페스트 먼저). 다시 실행하면 이어 받습니다
+lawlean-cli host connect gpu1 --json               # SSH 포워드를 열어 두고 로컬 포트를 알려 줍니다
+lawlean-cli host disconnect gpu1
+```
+
+`LAWLEAN_HOST`가 기본 별칭입니다(`--host local`은 이 컴퓨터). 원격 데몬의 토큰은 SSH로 읽어 메모리에만 두고 파일에 쓰지 않습니다. 이 체크아웃과 호스트의 커밋이 다르면 `--allow-commit-mismatch`가 없는 한 올리기를 거절합니다. 데몬이 없으면 확인을 받은 뒤 `lawleand --detach`를 SSH로 실행할 수 있고, `--job`이 없는 명령은 호스트에서 바로 실행할 수도 있습니다. 규약은 데몬 API 2a절에 있습니다.
+
+### 원격 실행 검증
+
+```bash
+lawlean-cli validate RUN --host gpu1                 # 가져와서 여기서 점검하고 검증 실행을 만듭니다
+lawlean-cli validate RUN --host gpu1 --lean-build    # Lean 파일도 컴파일합니다(신뢰하는 호스트만)
+lawlean-cli validate RUN --json                      # 이미 가져온 실행은 호스트 없이 점검합니다
+```
+
+매니페스트, 파일 해시, 산출물의 파싱·스키마·내보내기 규약, 말뭉치 고정 커밋, 코드 커밋을 확인합니다. `verify_refs`와 점검 단계(`17_check`, `q6_coverage`, `q7_rule_checks`)는 여기서 다시 실행해 결과 파일을 비교하고, 기호 실행의 Lean은 데이터에서 다시 만들어 비교합니다. 각 항목은 `ok`, `differs`, `not_run`(사유를 함께 표시하며 통과가 아닙니다) 가운데 하나이고, 다른 항목이 있으면 종료 코드는 1입니다. 보고서는 새 `validate` 실행의 `report.md`와 `report.json`입니다. 가져온 파일은 데이터로만 다루며 그 안의 어떤 것도 실행하지 않습니다. Lean 컴파일은 코드를 실행할 수 있으므로 `--lean-build`를 준 때에만, 여기서 만든 것과 같은 파일만 컴파일하며 `#eval` 같은 명령이 있는 파일은 거절합니다. 터미널에서는 진행 화면이 나옵니다(`--plain`은 줄 단위 출력).
