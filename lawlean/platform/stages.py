@@ -513,6 +513,9 @@ STAGES.extend(_official_net.stages(Stage, In, Out))
 ART.update(_official_net.ART)
 ARTIFACT_DOC.update(_official_net.ARTIFACT_DOC)
 
+from lawlean.interp import registry as _interp  # noqa: E402  (LG7 analyses of the interpretations, E1-E8)
+STAGES.extend(_interp.stages(Stage, In, Out))
+
 from lawlean.platform import parity as _parity  # noqa: E402  (parameters added for P5.13, see parity.py)
 for _s in STAGES:
     _parity.extend(_s)

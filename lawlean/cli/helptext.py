@@ -1268,3 +1268,13 @@ KO.update({
     "Read only the cache files an earlier run recorded (run id, directory or file).":
         "이전 실행이 기록한 캐시 파일만 읽습니다(실행 ID, 디렉터리 또는 파일).",
 })
+
+# LG7: analyses of the interpretations (lawlean/interp): the texts live with the items
+from lawlean.interp import registry as _interp  # noqa: E402
+
+for _i in _interp.ITEMS:
+    SUMMARY_KO["analysis." + _i.command] = _i.summary_ko
+    for _p in (*_interp.COMMON, *_i.params):
+        _, _en, _ko = _interp.PARAMS[_p]
+        STAGE_PARAM[_i.stage, _p] = _en
+        KO[_en] = _ko

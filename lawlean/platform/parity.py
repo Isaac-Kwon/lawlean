@@ -107,6 +107,9 @@ RUN_DIR_PARAMS: dict[str, tuple[str, ...]] = {"02_build_graph": ("rule_records",
                                               "inforce_convert": ("list_run",),
                                               **{i.stage: ("snapshot",) for i in _officialcheck.ITEMS}}
 
+from lawlean.interp import registry as _interp  # noqa: E402  (LG7)
+RUN_DIR_PARAMS.update(_interp.run_dir_params())
+
 
 def flag_of(name: str, opt: Opt) -> str:
     return opt.flag or "--" + name.replace("_", "-")
@@ -419,3 +422,7 @@ if __name__ == "__main__":
         for p in problems:
             print("PROBLEM", p)
     sys.exit(1 if problems else 0)
+
+_NOT_HERE = "an option of another item of scripts/interp_check.py; see interp-vs-findings"
+MANAGED["official_interp_index"] = {"--index": Managed(_NOT_HERE, "analysis.interp-vs-findings"),
+                                    "--findings": Managed(_NOT_HERE, "analysis.interp-vs-findings")}
