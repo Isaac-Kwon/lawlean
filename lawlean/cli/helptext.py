@@ -1268,3 +1268,21 @@ KO.update({
     "Read only the cache files an earlier run recorded (run id, directory or file).":
         "이전 실행이 기록한 캐시 파일만 읽습니다(실행 ID, 디렉터리 또는 파일).",
 })
+
+# LG5: B3 B4 B8 B9 C4 F3 H3 (lawlean/official_net)
+SUMMARY_KO.update({
+    "analysis.official-article-dates": "조문별 시행일과 시행 예정 버전이 바꾸는 조문",
+    "analysis.official-renumbering": "이동된 조문의 옛 번호를 그대로 인용하는 곳",
+    "analysis.official-amend-stats": "법령·부처·연도별 개정 통계",
+    "analysis.official-rule-pins": "목록보다 오래된 행정규칙·자치법규 고정본",
+    "analysis.official-english-lag": "영문본이 한글 본문보다 뒤처진 정도",
+    "analysis.official-annex-stats": "규정별 별표와 서식 수",
+    "analysis.official-rule-owners": "행정규칙의 소관부처와 담당부서",
+})
+KO.update({
+    "Restrict to these laws (uid, law id or title).": "이 법령만 봅니다(uid, 법령ID 또는 제명).",
+    "Also write this many seeded rows to sample.jsonl for hand judgement.":
+        "직접 판정할 표본 행 수를 sample.jsonl에 씁니다(고정 시드).",
+    "Bodies to read per law: the version in force, or every cached version.":
+        "법령마다 읽을 본문. 시행 중인 버전 또는 저장된 모든 버전입니다.",
+})
