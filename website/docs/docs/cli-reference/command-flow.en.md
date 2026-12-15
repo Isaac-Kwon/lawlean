@@ -5,7 +5,7 @@ hide:
 
 # Command flow
 
-What goes into a command, what comes out, what has to run first and what you can run next. Pick a command: the commands that must run before it stand on the left, the ones it enables on the right, and each link names the artifact that passes between them. The data is generated from the stage registry and the CLI schema (`command-flow.json`): 125 commands, 157 links. To get somewhere, pick "Plan a goal": a command or an output artifact. The page lists the commands to run, in a valid order, as shell lines and as a job list for the daemon; where an artifact can be made by several commands, you choose. `lawlean-cli flow plan <goal>` makes the same plan on the command line (`--submit` sends it to the daemon as one plan). Commands whose inputs or outputs the code does not declare are listed at the end of the page.
+What goes into a command, what comes out, what has to run first and what you can run next. Pick a command: the commands that must run before it stand on the left, the ones it enables on the right, and each link names the artifact that passes between them. The data is generated from the stage registry and the CLI schema (`command-flow.json`): 132 commands, 166 links. To get somewhere, pick "Plan a goal": a command or an output artifact. The page lists the commands to run, in a valid order, as shell lines and as a job list for the daemon; where an artifact can be made by several commands, you choose. `lawlean-cli flow plan <goal>` makes the same plan on the command line (`--submit` sends it to the daemon as one plan). Commands whose inputs or outputs the code does not declare are listed at the end of the page.
 
 {{ cli-flow }}
 
