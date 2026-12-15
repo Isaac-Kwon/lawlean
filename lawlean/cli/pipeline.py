@@ -30,8 +30,14 @@ def steps_of(name: str) -> list[tuple[str, dict]]:
     return out
 
 
+# stages that do nothing without a query: step id -> the parameters of which one must be given
+NEEDS_QUERY = {"tool_analysis_reader_similar": ("article", "text", "queries")}
+
+
 def skip_reason(cfg, sid: str, params: dict) -> str | None:
     """Why a step cannot run now, from the data that is already known to be missing."""
+    if sid in NEEDS_QUERY and not any(params.get(k) for k in NEEDS_QUERY[sid]):
+        return "no query given (a pipeline has none): give --article, --text or --queries to run it by itself"
     if sid == "01b_enumerate_ext" and params.get("corpus") == "precedent":
         if "precedent-kr" not in pins.pinned():
             return "the precedent corpus precedent-kr is not pinned in corpus.lock.json"
