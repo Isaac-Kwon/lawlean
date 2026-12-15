@@ -37,6 +37,7 @@ from dataclasses import dataclass, field
 from lawlean.cli import envvars, helptext, providers
 from lawlean.officialcheck import registry as officialcheck
 from lawlean.official_net import registry as _official_net
+from lawlean.interp import registry as _interp
 from lawlean.platform import partial, stages, tools
 
 SCHEMA = "lawlean.cli-schema/v1"
@@ -92,6 +93,7 @@ STAGE_COMMANDS = {
 STAGE_COMMANDS.update(officialcheck.COMMANDS)
 from lawlean.official_parse import registry as _official_parse  # noqa: E402
 STAGE_COMMANDS.update(_official_parse.COMMANDS)
+STAGE_COMMANDS.update(_interp.COMMANDS)
 
 # option dest -> (provider, provider_args)
 BY_NAME = {
@@ -122,6 +124,9 @@ BY_COMMAND = {
 }
 BY_COMMAND.update({(f"analysis.{i.command}", "snapshot"): ("runs", {"stage": i.stage}) for i in officialcheck.ITEMS})
 BY_COMMAND.update({(f"{i.group}.{i.command}", "snapshot"): ("runs", {"stage": i.stage}) for i in _official_parse.ITEMS})
+BY_COMMAND.update({(f"analysis.{i.command}", "snapshot"): ("runs", {"stage": i.stage}) for i in _interp.ITEMS})
+BY_COMMAND.update({(f"analysis.{i.command}", "index"): ("runs", {"stage": "official_interp_index"}) for i in _interp.ITEMS})
+BY_COMMAND["analysis.interp-vs-findings", "findings"] = ("runs", {"stage": "17_check,official_aliases,official_renames,official_term_conflicts,official_annex_refs"})
 DIR_NAMES = {"out", "to", "dest", "out_root", "run_dir", "report", "summary", "tsv", "html", "broken_csv", "cache",
              "src", "plan_file", "reference", "questions", "lexicon", "glossary", "labels", "terms", "sanctions",
              "statutes", "snapshot", "vis_js", "config", "raw", "file", "lock", "holdout", "pin_laws", "db",

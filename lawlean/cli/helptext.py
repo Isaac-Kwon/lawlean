@@ -1304,3 +1304,12 @@ KO.update({
     "Bodies to read per law: the version in force, or every cached version.":
         "법령마다 읽을 본문. 시행 중인 버전 또는 저장된 모든 버전입니다.",
 })
+# LG7: analyses of the interpretations (lawlean/interp): the texts live with the items
+from lawlean.interp import registry as _interp  # noqa: E402
+
+for _i in _interp.ITEMS:
+    SUMMARY_KO["analysis." + _i.command] = _i.summary_ko
+    for _p in (*_interp.COMMON, *_i.params):
+        _, _en, _ko = _interp.PARAMS[_p]
+        STAGE_PARAM[_i.stage, _p] = _en
+        KO[_en] = _ko
