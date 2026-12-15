@@ -160,10 +160,11 @@ MANAGED: dict[str, dict[str, Managed]] = {
     "18_closure": {"--run": Managed("added by the executor when a sym run is among the inputs"),
                    "--interactive": Managed("reads queries from standard input, which a run does not have; the query is the parameter")},
     "lawgo_collect": {"--graph": Managed(ELSEWHERE_LAWGO, "collection.lawgo-api"), "--network": Managed(ELSEWHERE_LAWGO, "collection.lawgo-api"),
-                      "--to": Managed(ELSEWHERE_LAWGO, "collection.lawgo-api"), "--sample": Managed(ELSEWHERE_LAWGO, "collection.lawgo-api")},
+                      "--to": Managed(ELSEWHERE_LAWGO, "collection.lawgo-api"), "--sample": Managed(ELSEWHERE_LAWGO, "collection.lawgo-api"),
+                      "--view": Managed(ELSEWHERE_LAWGO, "collection.lawgo-api")},
     "lawgo_build": {k: Managed(ELSEWHERE_LAWGO, "collection.lawgo-api") for k in (
         "--units", "--graph", "--network", "--law", "--targets", "--gap", "--workers", "--retries", "--summary", "--daily-limit",
-        "--limit", "--latency", "--sample", "--runs", "--dry-run", "--refresh")},
+        "--limit", "--latency", "--sample", "--runs", "--dry-run", "--refresh", "--view")},
     "lawgo_reconcile": {k: Managed(ELSEWHERE_LAWGO, "collection.lawgo-api") for k in (
         "--law", "--targets", "--gap", "--workers", "--retries", "--summary", "--daily-limit", "--limit", "--latency", "--cache",
         "--runs", "--dry-run", "--refresh")},

@@ -229,3 +229,24 @@ def test_the_stage_runs_on_the_platform(world, isolated_config, monkeypatch):
     assert run.status == "succeeded", run.m.get("error")
     assert view.load(run.dir)["stage"] == "official_repealed" and (run.dir / "steps" / "classify.jsonl").is_file()
     assert any(o["artifact"] == "official_repealed" for o in run.m["outputs"])
+
+
+def test_reconcile_view_and_the_annex_list(world, isolated_config):
+    """A1: the corpus-wide annex list gives table links, and the reconcile run describes itself."""
+    from lawlean.llmops import lawgo_net
+    cache, graph = world / "cache", world / "graph"
+    put(cache / "licbyl" / "all.json", {"licbyl": [
+        {"별표종류": "별표", "별표번호": "000403", "관련법령ID": "000001"},
+        {"별표종류": "서식", "별표번호": "000100", "관련법령ID": "000001"}]})
+    network = lawgo_net.build(cache, world / "runs", world / "net")
+    tables = [e["dst"] for e in rows_of(network / "edges.jsonl") if e["type"] == "table"]
+    assert tables == ["table:L000001#4"] and "L000002" in json.loads((network / "covered.json").read_text())["licbyl"]
+    assert any(r["path"] == "licbyl/all.json" for r in rows_of(network / "snapshot.jsonl"))
+    work = world / "work"
+    lawgo_net.reconcile(network, graph, graph, world / "runs", to=work / "reconcile", view_path=work / "view.json")
+    doc = view.load(work)
+    assert doc["outputs"][0]["path"] == "reconcile/rows.jsonl" and "graph" in doc["summary"]
+    rows = rows_of(work / "reconcile" / "rows.jsonl")
+    assert {"law": "L000001", "type": "table", "class": "api_only", "target": "4"}.items() <= next(
+        r for r in rows if r["type"] == "table").items()
+    assert {r["class"] for r in rows} <= {"api_only", "graph_only"}
