@@ -119,6 +119,8 @@ def cross_ministry(a, cache: Cache, board: Board, dest: Path) -> None:
               ["Delegations of lsDelegated (not 인용법령), one per source article and instrument.",
                "Ministry: lawList for statutes, admrulList (by serial number, else current name) for admin rules.",
                "Ordinances and institution rules have no ministry and are counted apart.",
+               "An agency under a ministry (청, 본부, 원) is a ministry name of its own: many cross rows are a ministry",
+               "  delegating to its own agency. The lists give no hierarchy of ministries.",
                "A past version of an admin rule may carry a ministry name from before a reorganisation."],
               {}, chart={"title": "Ministry pairs with most delegations", "title_ko": "위임이 많은 부처 쌍",
                          "points": [[f"{r['from_ministry']} > {r['to_ministry']}", r["delegations"]]

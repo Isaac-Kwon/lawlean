@@ -79,6 +79,10 @@ def world(tmp_path):
             {"위임구분": "위임행정규칙", "위임행정규칙일련번호": "900", "위임행정규칙제목": "지운 고시",
              "위임법령조문정보": [{"조항호목": "제2조"}]},
             {"위임구분": "인용법령", "위임법령일련번호": "22", "위임법령제목": "시험 일반법"}]}]}})
+    put(cache / "delHst" / "all-knd1-p2.json", {"law": [{"일련번호": "54", "구분명": "법령", "삭제일자": "20240101"}]})
+    put(cache / "lsDelegated" / "L000002-22.json", {"법령": {"법령정보": {"법령명": "시험 일반법"}, "위임조문정보": [
+        {"조정보": {"조문번호": "1"}, "위임정보": [
+            {"위임구분": "인용법령", "위임법령일련번호": "54", "위임법령제목": "시험"}]}]}})
     put(cache / "lsRlt" / "L000001-11.json", {"관련법령": [rel(2, "시험 일반법", "1유형(일반법)"),
                                                            rel(5, "갑 시행령", "6유형(하위법)")]})
     put(cache / "lsRlt" / "L000002-22.json", {"관련법령": [rel(1, "시험 특별법", "2유형(특별법)"),
@@ -140,6 +144,7 @@ def test_deleted_refs(world, isolated_config):
     assert got["deleted_article"] == ("L000002.A6", "20210505", "valid_when_written")
     assert got["deleted_record"] == ("L000001.A2", "20240601", "valid_when_written")
     assert summary["counts"]["repealed_name_citations"] == 4
+    assert summary["counts"]["superseded_records_left_out"] == 1                # "시험" is still a current title
 
 
 def test_order_of_a_later_promulgated_law():

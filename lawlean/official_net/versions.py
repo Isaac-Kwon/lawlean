@@ -297,6 +297,13 @@ def deleted_refs(a, cache: Cache, board: Board, dest: Path) -> None:
             hits.append((e, "deleted_article", dst_law, dead.get(unit, ""), "pinned text"))
     board.step("lsDelegated")
     delegated = list(delegated_serials(cache, board, deleted))
+    # law.go.kr also drops superseded records of an instrument that is still current: not a dead reference
+    current = {("statute", lawgo.norm_title(v["name"])) for vs in versions.values() for v in vs if v["code"] != "연혁"}
+    if cache.files("admrulList", "all*.json"):
+        current |= {("admrule", lawgo.norm_title(str(d.get("행정규칙명", "")))) for d in cache.list_docs("admrulList")
+                    if d.get("현행연혁구분") == "현행"}
+    superseded = [d for d in delegated if (d[2], lawgo.norm_title(d[3]["title"])) in current]
+    delegated = [d for d in delegated if (d[2], lawgo.norm_title(d[3]["title"])) not in current]
     board.step("dates", len(hits) + len(delegated))
     units = read_units(a.units / "units.jsonl", {h[0]["src"] for h in hits} | {d[1] for d in delegated})
     broken_csv = a.graph / "analysis" / "broken_refs.csv"
@@ -341,6 +348,10 @@ def deleted_refs(a, cache: Cache, board: Board, dest: Path) -> None:
     res.step("articles", "Deleted units of the pinned text and their dates", "고정 본문의 삭제 단위와 삭제일",
              [{"uid": k, "deleted_on": v} for k, v in sorted(dead.items())],
              {"deleted_units": len(dead), "with_date": sum(map(bool, dead.values()))})
+    res.step("superseded", "Removed records whose instrument is still current (left out of the rows)",
+             "삭제된 기록이지만 같은 이름의 현행 규정이 있어 행에서 뺀 연결",
+             [{"uid": d[1], "kind": d[2], "serial": d[3]["serial"], "title": d[3]["title"], "deleted_on": d[4]}
+              for d in superseded])
     res.step("join", "References that point at them, dated", "그 대상을 가리키는 인용과 날짜", rows)
     res.step("names", "Unresolved names that are titles of repealed statutes", "폐지 법령 제목과 같은 미해결 이름", names)
     res.write(dest, cache, rows,
@@ -350,9 +361,10 @@ def deleted_refs(a, cache: Cache, board: Board, dest: Path) -> None:
                c("class", "Class", "text", "분류")],
               {**{f"kind.{k}": n for k, n in kinds.items()}, "repealed_names_unresolved": len(names),
                "repealed_name_citations": sum(n["citations"] for n in names),
-               "without_date": sum(not r["gone_on"] for r in rows)},
+               "without_date": sum(not r["gone_on"] for r in rows), "superseded_records_left_out": len(superseded)},
               ["Targets: statutes whose last eflawList version is a repeal in force; deleted units of the pinned text;",
-               "  delegation links of lsDelegated whose serial number is in delHst.",
+               "  delegation links of lsDelegated whose serial number is in delHst, unless a statute or admin rule of",
+               "  the same title is current (then only an old record was removed). Ordinance titles are not checked.",
                "Dates: repeal version's 시행일자; the 삭제 <date> of the unit; delHst 삭제일자.",
                "Order: the citing law's promulgation date, else the latest amendment tag of the citing unit and its parents.",
                "A tag-less unit of a later-promulgated law is order_unknown.",
