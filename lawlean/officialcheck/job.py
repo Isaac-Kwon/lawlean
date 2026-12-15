@@ -74,6 +74,7 @@ class Job:
         self.snapshot_paths: list[str] = []
         self.spellings: set[str] = set()        # names to look for before a reference (names.py)
         self.units: set[str] = set()            # unit ids of the graph, filled by names.scan_refs
+        self.defs_counts: dict = {}              # filled by terms
         self.plain = plain
         self.board = None
         self._t0 = self._drawn = time.monotonic()

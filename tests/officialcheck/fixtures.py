@@ -63,3 +63,30 @@ def names_cache(cache: Path) -> Path:
         version("000003", "옛이름법", "20100101", serial="2"), version("000003", "새이름법", "20210101", serial="3"),
         version("000003", "먼훗날법", "20260101", effective="20990101", serial="4")]}})
     return cache
+
+
+def term(name, *entries):
+    """One lstrm answer: entries are (dictionary code, definition, source title or None)."""
+    sources = [f"{s}[법률 제1호, 2026.1.1., 일부개정]" for c, _, s in entries if c == "011402"]
+    doc = {"법령용어코드": [c for c, _, _ in entries], "법령용어정의": [d for _, d, _ in entries],
+           "법령용어명_한글": [name] * len(entries)}
+    if sources:
+        doc["출처"] = sources if len(sources) > 1 else sources[0]
+    if len(entries) == 1:
+        doc = {k: v[0] if isinstance(v, list) else v for k, v in doc.items()}
+    return {"LsTrmService": doc}
+
+
+def terms_cache(cache: Path) -> Path:
+    s = "011402"
+    answer(cache, "lstrm/a.json", term("시설", (s, "건물과 그 부속물을 말한다. &lt;개정 2020.1.1&gt;", "가나다에 관한 법률"),
+                                      (s, "선박에 싣는 장비를 말한다.", "새이름법"),
+                                      ("011403", "facility", None)))
+    answer(cache, "lstrm/b.json", term("기관", (s, "국가기관을 말한다.", "가나다에 관한 법률"),
+                                      (s, "국가 기관을 말한다.", "새이름법")))
+    answer(cache, "lstrm/c.json", term("사업자", (s, "사업을 하는 자를 말한다.", "가나다에 관한 법률"),
+                                        (s, "「가나다에 관한 법률」 제2조제1호에 따른 사업자를 말한다.", "새이름법")))
+    answer(cache, "lstrm/d.json", term("협회", (s, "법 제3조의 협회를 말한다.", "가나다에 관한 법률"),
+                                      (s, "법 제4조에 따라 설립한 협회를 말한다.", "가나다에 관한 법률 시행령")))
+    answer(cache, "lstrm/e.json", {"Law": "일치하는 법령용어가 없습니다."})
+    return cache
