@@ -28,7 +28,9 @@ RE_BODY = re.compile(r"(\d+)-(\d{8})\.json")
 # ── what the analyses of this lane share ────────────────────────────────────────────────────────────
 
 def add_scope(ap) -> None:
-    """The common restriction and sampling options of LAWGO_ANALYSES §6."""
+    """The common restriction and sampling options of LAWGO_ANALYSES §6 (skipped when run.py already added them)."""
+    if "--laws" in ap._option_string_actions:
+        return
     ap.add_argument("--laws", action="append", metavar="LAW",
                     help="restrict to this law (uid, law id or title; `@file` reads one per line); repeat for several")
     ap.add_argument("--sample", type=int, default=0, metavar="N",

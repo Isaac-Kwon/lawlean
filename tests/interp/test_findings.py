@@ -3,7 +3,7 @@ import json
 
 import interp_fixtures as fx
 import pytest
-from run import analyse, rows
+from interp_run import analyse, rows
 
 
 def findings_file(tmp_path):

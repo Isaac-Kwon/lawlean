@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 import interp_fixtures as fx
-from run import analyse, rows
+from interp_run import analyse, rows
 
 from lawlean.interp.graph import Graph
 from lawlean.interp.job import IJob
