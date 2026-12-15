@@ -1277,3 +1277,12 @@ KO.update({
     "Read only the cache files an earlier run recorded (run id, directory or file).":
         "이전 실행이 기록한 캐시 파일만 읽습니다(실행 ID, 디렉터리 또는 파일).",
 })
+
+# LG8: parse quality (lawlean/official_parse)
+from lawlean.official_parse import registry as _official_parse  # noqa: E402
+
+for _i in _official_parse.ITEMS:
+    SUMMARY_KO[_i.group + "." + _i.command] = _i.summary_ko
+    for _p, (_, _en, _ko) in _officialcheck.PARAMS.items():
+        STAGE_PARAM[_i.stage, _p] = _en
+        KO[_en] = _ko

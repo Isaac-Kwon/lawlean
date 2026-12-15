@@ -8,7 +8,7 @@ Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`law
 | [`graph`](graph.md) | 11 | Reference graph of laws, articles and terms; graph comparison and views. |
 | [`analysis`](analysis.md) | 54 | Rule-based analyses over the corpus and the graph. |
 | [`llm`](llm.md) | 16 | Model work: per-article analysis, symbolic IR, batches, benchmarks. |
-| [`quality`](quality.md) | 8 | Checks of answers and references. |
+| [`quality`](quality.md) | 10 | Checks of answers and references. |
 | [`lean`](lean.md) | 9 | Lean generation, compilation and validation. |
 | [`export`](export.md) | 6 | Publish data: export trees, release bundles, the query catalog. |
 | [`ml`](ml.md) | 9 | Dedicated models in lawlean-ml (optional package). |

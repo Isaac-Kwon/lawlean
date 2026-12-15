@@ -517,6 +517,11 @@ from lawlean.platform import parity as _parity  # noqa: E402  (parameters added 
 for _s in STAGES:
     _parity.extend(_s)
 
+from lawlean.official_parse import registry as _official_parse  # noqa: E402  (LG8: I1 I2)
+STAGES.extend(_official_parse.stages(Stage, In, Out))
+for _s in STAGES[-len(_official_parse.ITEMS):]:
+    _parity.extend(_s)
+
 BY_ID = {s.id: s for s in STAGES}
 
 

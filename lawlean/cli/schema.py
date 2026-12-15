@@ -90,6 +90,8 @@ STAGE_COMMANDS = {
     **_official_net.STAGE_COMMANDS,
 }
 STAGE_COMMANDS.update(officialcheck.COMMANDS)
+from lawlean.official_parse import registry as _official_parse  # noqa: E402
+STAGE_COMMANDS.update(_official_parse.COMMANDS)
 
 # option dest -> (provider, provider_args)
 BY_NAME = {
@@ -119,6 +121,7 @@ BY_COMMAND = {
     ("quality.rule-checks", "sanctions"): ("runs", {"stage": "extract_rules,tool_analysis_extract_rules"}),
 }
 BY_COMMAND.update({(f"analysis.{i.command}", "snapshot"): ("runs", {"stage": i.stage}) for i in officialcheck.ITEMS})
+BY_COMMAND.update({(f"{i.group}.{i.command}", "snapshot"): ("runs", {"stage": i.stage}) for i in _official_parse.ITEMS})
 DIR_NAMES = {"out", "to", "dest", "out_root", "run_dir", "report", "summary", "tsv", "html", "broken_csv", "cache",
              "src", "plan_file", "reference", "questions", "lexicon", "glossary", "labels", "terms", "sanctions",
              "statutes", "snapshot", "vis_js", "config", "raw", "file", "lock", "holdout", "pin_laws", "db",

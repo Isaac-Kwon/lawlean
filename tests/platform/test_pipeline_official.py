@@ -44,3 +44,15 @@ def test_other_failures_still_stop_the_sequence(isolated, monkeypatch):
     monkeypatch.setattr(executor, "execute", boom)
     with pytest.raises(executor.StageError, match="pin_mismatch"):
         pipeline.run(cfg, schema.find("pipeline", "official"), {}, quiet=True)
+
+
+def test_reader_similar_without_a_query_is_skipped_not_failed(isolated, capsys, monkeypatch):
+    cfg = config.load()
+    seen = []
+    monkeypatch.setattr(schema, "PIPELINES", {"official": ("x", ["tool_analysis_reader_similar"])})
+    monkeypatch.setattr(schema, "SKIP_MISSING", ())              # skipping for no query does not depend on the pipeline kind
+    monkeypatch.setattr(executor, "execute", lambda *a, **k: seen.append(a[1]))
+    assert pipeline.run(cfg, schema.find("pipeline", "official"), {}, quiet=True) == 0
+    assert seen == []
+    assert "tool_analysis_reader_similar skipped: no query given" in capsys.readouterr().err
+    assert pipeline.skip_reason(cfg, "tool_analysis_reader_similar", {"article": ["L000001-1"]}) is None

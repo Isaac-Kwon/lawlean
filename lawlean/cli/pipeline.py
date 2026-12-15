@@ -19,6 +19,7 @@ from pathlib import Path
 from lawlean.cli import schema
 from lawlean.officialcheck import registry as officialcheck
 from lawlean.official_net import registry as _official_net
+from lawlean.official_parse import registry as _official_parse
 from lawlean.platform import executor, pins, runs
 
 
@@ -30,8 +31,14 @@ def steps_of(name: str) -> list[tuple[str, dict]]:
     return out
 
 
+# stages that do nothing without a query: step id -> the parameters of which one must be given
+NEEDS_QUERY = {"tool_analysis_reader_similar": ("article", "text", "queries")}
+
+
 def skip_reason(cfg, sid: str, params: dict) -> str | None:
     """Why a step cannot run now, from the data that is already known to be missing."""
+    if sid in NEEDS_QUERY and not any(params.get(k) for k in NEEDS_QUERY[sid]):
+        return "no query given (a pipeline has none): give --article, --text or --queries to run it by itself"
     if sid == "01b_enumerate_ext" and params.get("corpus") == "precedent":
         if "precedent-kr" not in pins.pinned():
             return "the precedent corpus precedent-kr is not pinned in corpus.lock.json"
@@ -42,7 +49,8 @@ def skip_reason(cfg, sid: str, params: dict) -> str | None:
     if sid == "lawgo_build" and not any(Path(cfg.data, "collection", "lawgo-api").glob("*")):
         return "no collected law.go.kr answers under data/collection/lawgo-api (run `collection lawgo-collect-all`)"
     return (officialcheck.skip_reason(cfg.data, sid, params)
-            or _official_net.skip_reason(cfg, sid, params))
+            or _official_net.skip_reason(cfg, sid, params)
+            or _official_parse.skip_reason(cfg.data, sid, params))
 
 
 def run(cfg, cmd: schema.Command, v: dict, quiet: bool = False) -> int:
