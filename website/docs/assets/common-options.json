@@ -97,8 +97,10 @@
     "quality.coverage",
     "quality.grounding",
     "quality.linkcheck",
+    "quality.parse-vs-official",
     "quality.rule-checks",
     "quality.spdx",
+    "quality.unit-hashes",
     "quality.verify-refs",
     "lean.backtranslate",
     "lean.check",
@@ -245,8 +247,10 @@
     "quality.coverage",
     "quality.grounding",
     "quality.linkcheck",
+    "quality.parse-vs-official",
     "quality.rule-checks",
     "quality.spdx",
+    "quality.unit-hashes",
     "quality.verify-refs",
     "lean.backtranslate",
     "lean.check",
@@ -393,8 +397,10 @@
     "quality.coverage",
     "quality.grounding",
     "quality.linkcheck",
+    "quality.parse-vs-official",
     "quality.rule-checks",
     "quality.spdx",
+    "quality.unit-hashes",
     "quality.verify-refs",
     "lean.backtranslate",
     "lean.check",
@@ -537,8 +543,10 @@
     "quality.coverage",
     "quality.grounding",
     "quality.linkcheck",
+    "quality.parse-vs-official",
     "quality.rule-checks",
     "quality.spdx",
+    "quality.unit-hashes",
     "quality.verify-refs",
     "lean.backtranslate",
     "lean.check",
@@ -681,8 +689,10 @@
     "quality.coverage",
     "quality.grounding",
     "quality.linkcheck",
+    "quality.parse-vs-official",
     "quality.rule-checks",
     "quality.spdx",
+    "quality.unit-hashes",
     "quality.verify-refs",
     "lean.backtranslate",
     "lean.check",
@@ -825,8 +835,10 @@
     "quality.coverage",
     "quality.grounding",
     "quality.linkcheck",
+    "quality.parse-vs-official",
     "quality.rule-checks",
     "quality.spdx",
+    "quality.unit-hashes",
     "quality.verify-refs",
     "lean.backtranslate",
     "lean.check",
@@ -924,7 +936,9 @@
     "llm.sym-run",
     "quality.check",
     "quality.coverage",
+    "quality.parse-vs-official",
     "quality.rule-checks",
+    "quality.unit-hashes",
     "export.index"
    ],
    "flags": [
@@ -990,7 +1004,9 @@
     "llm.sym-run",
     "quality.check",
     "quality.coverage",
-    "quality.rule-checks"
+    "quality.parse-vs-official",
+    "quality.rule-checks",
+    "quality.unit-hashes"
    ],
    "flags": [
     "--input-run"
@@ -1277,5 +1293,5 @@
   ]
  },
  "schema": "lawlean.common-options/v1",
- "total_commands": 125
+ "total_commands": 127
 }

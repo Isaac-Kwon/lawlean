@@ -41,7 +41,7 @@ lawlean-cli pipeline llm
 
 <a href="../command-flow/#pipeline.official">명령 흐름</a>
 
-공식 law.go.kr 자료로 하는 분석을 입력이 있는 것부터 계획 순서대로 실행 (모델 호출 없음). 단계: `lawgo_build`, `lawgo_reconcile`, `official_aliases`, `official_renames`, `official_term_conflicts`, `official_homonyms`, `official_annex_refs`, `official_batch_corpus`, `official_repealed`, `official_deleted_refs`, `official_cross_ministry`, `official_relation_types`, `official_lex_specialis`. 각 단계는 단계 실행이며, 입력은 앞선 단계가 방금 만든 실행(없으면 현재 실행)이고, 성공한 단계의 실행은 현재 실행이 됩니다. 입력 자료가 없는 단계는 안내 문구와 함께 건너뛰고 나머지는 계속 실행합니다.
+공식 law.go.kr 자료로 하는 분석을 입력이 있는 것부터 계획 순서대로 실행 (모델 호출 없음). 단계: `lawgo_build`, `lawgo_reconcile`, `official_aliases`, `official_renames`, `official_term_conflicts`, `official_homonyms`, `official_annex_refs`, `official_batch_corpus`, `official_repealed`, `official_deleted_refs`, `official_cross_ministry`, `official_relation_types`, `official_lex_specialis`, `official_parse_vs_official`, `official_unit_hashes`. 각 단계는 단계 실행이며, 입력은 앞선 단계가 방금 만든 실행(없으면 현재 실행)이고, 성공한 단계의 실행은 현재 실행이 됩니다. 입력 자료가 없는 단계는 안내 문구와 함께 건너뛰고 나머지는 계속 실행합니다.
 
 **예시**
 
@@ -51,7 +51,7 @@ lawlean-cli pipeline official
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--from-stage` | `string` |  |  | 다음 중 하나 `lawgo_build`, `lawgo_reconcile`, `official_aliases`, `official_renames`, `official_term_conflicts`, `official_homonyms`, `official_annex_refs`, `official_batch_corpus`, `official_repealed`, `official_deleted_refs`, `official_cross_ministry`, `official_relation_types`, `official_lex_specialis` | 이 단계부터 시작합니다. 앞 단계는 건너뜁니다. |
+| `--from-stage` | `string` |  |  | 다음 중 하나 `lawgo_build`, `lawgo_reconcile`, `official_aliases`, `official_renames`, `official_term_conflicts`, `official_homonyms`, `official_annex_refs`, `official_batch_corpus`, `official_repealed`, `official_deleted_refs`, `official_cross_ministry`, `official_relation_types`, `official_lex_specialis`, `official_parse_vs_official`, `official_unit_hashes` | 이 단계부터 시작합니다. 앞 단계는 건너뜁니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
 
