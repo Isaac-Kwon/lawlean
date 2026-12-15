@@ -14,7 +14,7 @@ from pathlib import Path
 from lawlean.llmops import lawgo, lawgo_net
 from lawlean.platform import view
 
-from .common import Board, Cache, Result
+from .common import Board, Cache, Result, Scope
 from .versions import law_rows
 
 C = view.col
@@ -55,9 +55,12 @@ def cross_ministry(a, cache: Cache, board: Board, dest: Path) -> None:
             if current:
                 rule_name[lawgo.norm_title(str(d.get("행정규칙명", "")))] = m
     pin = law_rows(a.units / "laws.jsonl")
+    scope = Scope(a.laws, pin)
     board.step("lsDelegated")
     seen, links, skipped = set(), [], Counter()
     for uid, docs in cache.law_docs("lsDelegated", board):
+        if not scope.ok(uid):
+            continue
         for x in (x for d in docs for x in lawgo.delegated_links(d)):
             if "인용" in x["type"]:
                 continue
@@ -102,7 +105,7 @@ def cross_ministry(a, cache: Cache, board: Board, dest: Path) -> None:
     rows.sort(key=lambda r: (r["from_ministry"], r["to_ministry"], r["uid"], r["target_title"]))
     pair_rows = [{"from_ministry": f, "to_ministry": t, "target_kind": k, "delegations": n}
                  for (f, t, k), n in sorted(pairs.items(), key=lambda kv: (-kv[1], kv[0]))]
-    res = Result("official_cross_ministry", "Delegation across ministries", "부처를 넘는 위임", CROSS_CLASSES)
+    res = Result("official_cross_ministry", "Delegation across ministries", "부처를 넘는 위임", CROSS_CLASSES, a, scope)
     res.step("links", "Delegations of lsDelegated to statutes and admin rules", "법령·행정규칙으로 가는 위임",
              [{"law": u, "article": x["article"], "kind": x["kind"], "title": x["title"]} for u, x in links],
              {"delegations": len(links), **skipped})
@@ -162,8 +165,9 @@ def graph_links(graph: Path) -> dict[tuple, set]:
 
 def relation_types(a, cache: Cache, board: Board, dest: Path) -> None:
     pin = law_rows(a.units / "laws.jsonl")
+    scope = Scope(a.laws, pin)
     board.step("lsRlt")
-    rels = relations_of(cache, board)
+    rels = [r for r in relations_of(cache, board) if scope.any(r["base"], r["related"])]
     board.step("law_edges")
     links = graph_links(a.graph)
     board.step("compare", len(rels))
@@ -188,7 +192,7 @@ def relation_types(a, cache: Cache, board: Board, dest: Path) -> None:
         shares.append({"relation": rel, "linked": linked, "not_linked": not_linked, "not_in_corpus": outside,
                        "share_linked": round(linked / (linked + not_linked), 4) if linked + not_linked else None})
     res = Result("official_relation_types", "Relation types between laws and the citation graph",
-                 "법령 간 관계 유형과 인용 그래프", RELATION_CLASSES)
+                 "법령 간 관계 유형과 인용 그래프", RELATION_CLASSES, a, scope)
     res.step("relations", "Related-law rows of lsRlt", "lsRlt의 관련 법령", rels)
     res.step("compare", "Is the pair linked in the graph", "그래프에 연결이 있는지", rows)
     res.step("shares", "Share linked per relation type", "관계 유형별 연결 비율", shares)
@@ -236,8 +240,9 @@ def pairs_of(rels: list[dict]) -> dict[tuple, set]:
 
 def lex_specialis(a, cache: Cache, board: Board, dest: Path) -> None:
     pin = law_rows(a.units / "laws.jsonl")
+    scope = Scope(a.laws, pin)
     board.step("lsRlt")
-    pairs = pairs_of(relations_of(cache, board))
+    pairs = {k: v for k, v in pairs_of(relations_of(cache, board)).items() if scope.any(k[1], k[2])}
     members = {u for _, x, y in pairs for u in (x, y) if u in pin}
     board.step("units")
     texts: dict[str, str] = {}
@@ -297,7 +302,7 @@ def lex_specialis(a, cache: Cache, board: Board, dest: Path) -> None:
                               [[duties[x][k], duties[y][k]] for k in same], "status": "candidate"})
         board.tick(i + 1, len(pairs))
         board.peek(rows, dict(Counter(r["class"] for r in rows)))
-    res = Result("official_lex_specialis", "Special and general law pairs", "특별법과 일반법의 쌍", LEX_CLASSES)
+    res = Result("official_lex_specialis", "Special and general law pairs", "특별법과 일반법의 쌍", LEX_CLASSES, a, scope)
     res.step("pairs", "Pairs listed by lsRlt", "lsRlt에 있는 쌍",
              [{"family": f, "law": x, "other": y, "listed_by": sorted(v)} for (f, x, y), v in sorted(pairs.items())])
     res.step("evidence", "Clauses, references, term conflicts and identical duties", "문구, 인용, 용어 충돌, 같은 의무", rows)

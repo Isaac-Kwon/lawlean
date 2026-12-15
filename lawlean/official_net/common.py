@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import random
 import sys
 import time
 from collections import Counter, defaultdict
@@ -15,6 +16,8 @@ from lawlean.platform import dashkit, progress, view
 
 PIN_DATE = "20261209"
 SNAPSHOT = "snapshot.jsonl"
+SAMPLE = "sample.jsonl"
+SEED = 20261215                  # the seed of --sample: the same run gives the same rows
 
 
 class MissingData(Exception):
@@ -83,6 +86,38 @@ class Cache:
                        for k, (s, h) in sorted(self.read.items()))
         path.write_text(text, encoding="utf-8", newline="\n")
         return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+class Scope:
+    """The `--laws` restriction: law uids (or titles) given on the command line, resolved against the pinned laws.
+    An empty restriction lets everything through."""
+
+    def __init__(self, wanted: list[str] | None, pin: dict[str, dict]) -> None:
+        self.wanted = [x for x in (wanted or []) if x]
+        self.uids: set[str] | None = None
+        self.unresolved: list[str] = []
+        if not self.wanted:
+            return
+        by_title: dict[str, list[str]] = defaultdict(list)
+        for uid, d in pin.items():
+            by_title[lawgo.norm_title(str(d.get("title", "")))].append(uid)
+        self.uids = set()
+        for x in self.wanted:
+            x = x.strip()
+            uid = x if x in pin else "L" + x.zfill(6) if x.isdigit() and "L" + x.zfill(6) in pin else None
+            found = [uid] if uid else by_title.get(lawgo.norm_title(x), [])
+            self.uids.update(found)
+            if not found:
+                self.unresolved.append(x)
+
+    def ok(self, uid: str) -> bool:
+        return self.uids is None or uid in self.uids
+
+    def any(self, *uids: str) -> bool:
+        return self.uids is None or any(u in self.uids for u in uids)
+
+    def __bool__(self) -> bool:
+        return self.uids is not None
 
 
 def read_snapshot(ref: str, runs_dir: Path | None) -> dict[str, str]:
@@ -173,8 +208,10 @@ def jsonl_write(path: Path, rows) -> Path:
 class Result:
     """Collects the steps of an analysis and writes its files. `classes` {class: (English, Korean)}."""
 
-    def __init__(self, stage: str, title: str, title_ko: str, classes: dict[str, tuple[str, str]]) -> None:
+    def __init__(self, stage: str, title: str, title_ko: str, classes: dict[str, tuple[str, str]], a=None,
+                 scope: "Scope | None" = None) -> None:
         self.stage, self.title, self.title_ko, self.classes = stage, title, title_ko, classes
+        self.sample, self.scope = int(getattr(a, "sample", 0) or 0), scope
         self.steps: list[tuple[str, str, str, list, dict]] = []
 
     def step(self, id: str, title: str, title_ko: str, rows: list, counts: dict | None = None) -> None:
@@ -188,12 +225,24 @@ class Result:
         jsonl_write(dest / "rows.jsonl", rows)
         snapshot = cache.write_snapshot(dest / SNAPSHOT)
         by_class = dict(Counter(r["class"] for r in rows))
-        summary = {"stage": self.stage, "rows": len(rows), "counts": counts, "classes": by_class, **meta,
+        picked: list[dict] = []
+        if self.sample:
+            picked = rows if len(rows) <= self.sample else [rows[i] for i in sorted(
+                random.Random(SEED).sample(range(len(rows)), self.sample))]
+            jsonl_write(dest / SAMPLE, picked)
+        scoped = {"laws_filter": self.scope.wanted, **({"laws_unresolved": self.scope.unresolved}
+                                                      if self.scope.unresolved else {})} if self.scope else {}
+        summary = {"stage": self.stage, "rows": len(rows), "counts": counts, "classes": by_class, **meta, **scoped,
+                   **({"sample": len(picked), "sample_seed": SEED} if self.sample else {}),
                    "snapshot_sha256": snapshot, "cache_files": len(cache.read), "cache_skipped": dict(cache.skipped)}
         (dest / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1) + "\n",
                                            encoding="utf-8", newline="\n")
         readme = [f"# {self.title}", "", "Rows are review candidates, not errors.", "", "## Method", ""]
         readme += [f"- {x}" for x in method]
+        if self.scope:
+            readme += [f"- Restricted with --laws to: {', '.join(self.scope.wanted)}."]
+        if self.sample:
+            readme += [f"- sample.jsonl: {len(picked)} rows picked with seed {SEED} for hand judgement."]
         readme += ["", "## Classes", "", "| class | meaning | rows |", "|---|---|---|"]
         readme += [f"| {k} | {en} | {by_class.get(k, 0)} |" for k, (en, _) in self.classes.items()]
         (dest / "README.md").write_text("\n".join(readme) + "\n", encoding="utf-8", newline="\n")
@@ -204,6 +253,8 @@ class Result:
             v.step(sid, title, counts=scounts, title_ko=title_ko)
             v.output(f"step_{sid}", f"steps/{sid}.jsonl", "table", rows=len(srows), step=sid, intermediate=True)
         v.output("rows", "rows.jsonl", "table", rows=len(rows))
+        if self.sample:
+            v.output("sample", SAMPLE, "table", rows=len(picked))
         v.output("summary", "summary.json", "json")
         v.output("readme", "README.md", "markdown")
         for name, erows in (extra or {}).items():
