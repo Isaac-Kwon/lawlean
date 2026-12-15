@@ -18,6 +18,7 @@ class Item:
     summary_ko: str
     needs: tuple[str, ...]          # cache targets without which the item is skipped
     graph: tuple[tuple[str, str, bool], ...]    # (artifact, producing stage, required)
+    extra: tuple[str, ...] = ()     # names of EXTRA parameters of this item (a run it reads besides the graph)
 
 
 L01, L02, L01B = "01_enumerate", "02_build_graph", "01b_enumerate_ext"
@@ -40,6 +41,19 @@ ITEMS: tuple[Item, ...] = (
                                                       for k in ("docs", "units") for c in ("admrule", "ordinance")))),
 )
 
+# LG6: D1 D3 (D5 unknown-words and D6 everyday-terms are not written yet: see LANE_STATE.md)
+TERMS = (("laws", L01, True), ("terms", L02, True),
+         *((f"docs_{c}", L01B, False) for c in ("admrule", "ordinance")),
+         *((f"terms_{c}", "02b_ext_graph", False) for c in ("admrule", "ordinance")))
+ITEMS += (
+    Item("official_definitions", "official-definitions", "definitions", "definitions", "recall",
+         "Recall of our definition extraction against the official dictionary (D1)",
+         "법령용어사전의 정의 대비 우리 정의어 추출의 재현율 (D1)", ("lstrm",), TERMS),
+    Item("official_outside_definitions", "official-outside-definitions", "outside-definitions", "definitions", "outside",
+         "Terms used in a law that only other laws define (D3)", "해당 법령에는 정의가 없고 다른 법령에만 정의된 용어 (D3)",
+         ("lstrm",), (("laws", L01, True), ("units", L01, True), ("terms", L02, True))),
+)
+
 BY_STAGE = {i.stage: i for i in ITEMS}
 BY_NAME = {i.name: i for i in ITEMS}
 COMMANDS = {i.stage: ("analysis", i.command) for i in ITEMS}
@@ -60,6 +74,12 @@ PARAMS = {
                "이 초 수 안에 쓰인 캐시 파일은 건너뜁니다 (수집기가 쓰는 중일 수 있습니다)."),
 }
 
+# parameters of single items
+EXTRA = {
+    "findings": ({"type": "string"}, "Run (id or directory) or file with the grounding findings (grounding.jsonl) to triage.",
+                 "분류할 근거 검사 결과(grounding.jsonl)가 있는 실행(ID 또는 디렉터리) 또는 파일입니다."),
+}
+
 SCRIPT = "official_check.py"
 
 
@@ -67,10 +87,11 @@ def stages(Stage, In, Out) -> list:
     out = []
     for i in ITEMS:
         args = ["--item", i.name, "--graph", "{work_dir}", "--data", "{data_dir}", "--dest", "{work_dir}/tool", "--plain"]
-        for p in PARAMS:
+        every = {**PARAMS, **{p: EXTRA[p] for p in i.extra}}
+        for p in every:
             args += ["--" + p, "{param:%s}" % p]
         s = Stage(i.stage, i.title, SCRIPT, args, inputs=[In(a, st, req) for a, st, req in i.graph],
-                  outputs=[Out("tool_output")], params={p: v[0] for p, v in PARAMS.items()})
+                  outputs=[Out("tool_output")], params={p: v[0] for p, v in every.items()})
         out.append(s)
     return out
 
@@ -81,5 +102,7 @@ def skip_reason(data: Path, sid: str, params: dict) -> str | None:
     if item is None:
         return None
     cache = Path(params.get("cache") or Path(data) / "collection" / "lawgo-api")
+    if sid == "official_unknown_words" and not params.get("findings"):
+        return "no findings given (pass --findings: a run or file with grounding.jsonl)"
     missing = [t for t in item.needs if not any((cache / t).rglob("*.json"))]
     return f"no collected {', '.join(missing)} answers (run `collection lawgo-collect-all`)" if missing else None

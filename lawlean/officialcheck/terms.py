@@ -47,8 +47,9 @@ def borrowed(term: str, definition: str) -> bool:
     return bool(RE_CITES.search(definition)) and re.search(f"에따른{re.escape(key_of(term))}(?:을|를)?말한다", k) is not None
 
 
-def definitions(job: Job, laws: dict[str, dict]) -> tuple[list[dict], Counter]:
-    by_title = {d["title_norm"]: u for u, d in laws.items()}
+def definitions(job: Job, laws: dict[str, dict], more: dict[str, str] | None = None) -> tuple[list[dict], Counter]:
+    """Every statute-dictionary entry with a source. `more` maps a normalised title to a uid of another corpus (rules)."""
+    by_title = {**(more or {}), **{d["title_norm"]: u for u, d in laws.items()}}
 
     def root(uid: str) -> str:
         seen = set()
@@ -81,7 +82,7 @@ def definitions(job: Job, laws: dict[str, dict]) -> tuple[list[dict], Counter]:
             if not title:
                 c["entries_without_source"] += 1
                 continue
-            family = root(uid) if uid else re.sub(r"(?:시행령|시행규칙)$", "", normalize_title(title))
+            family = root(uid) if uid in laws else uid or re.sub(r"(?:시행령|시행규칙)$", "", normalize_title(title))
             out.append({"term": term, "law_uid": uid or "", "law": title, "family": family, "definition": text,
                         "key": key_of(text), "borrowed": borrowed(term, text)})
     c["definitions"] = len(out)
