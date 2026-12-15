@@ -283,6 +283,16 @@ def build_network(cache: Path) -> tuple[Network, dict]:
             else:
                 for n in sorted(lawgo.table_links(docs, {"law_id": uid[1:]})):
                     net.edge(uid, net.node(f"table:{uid}#{n}", "table", f"별표 {n}"), "table", target)
+    annexes = False                              # the corpus-wide annex list: asked about every law of the law list
+    for d in list_docs(cache, "licbyl"):
+        no = str(d.get("별표번호", ""))
+        if d.get("별표종류") == "별표" and d.get("관련법령ID") and no.isdigit():
+            uid, n = law_id(d["관련법령ID"]), int(no[:4] if len(no) == 6 else no)  # "000403": 별표 4, branch 3
+            annexes = True
+            net.node(uid, "law")
+            net.edge(uid, net.node(f"table:{uid}#{n}", "table", f"별표 {n}"), "table", "licbyl")
+    if annexes:
+        covered["licbyl"] = sorted(set(covered["licbyl"]) | {u for u, x in net.nodes.items() if x["in_list"]})
     for d in list_docs(cache, "lnkLsOrdJo"):
         if d.get("자치법규명") and d.get("법령ID"):
             src_art, dst_art = (lawgo.article_no(d[k]) if lawgo.number(d.get(k)) else ""
@@ -328,6 +338,10 @@ def build(cache: Path, run_root: Path, to: Path | None = None) -> Path:
     outputs = [write_jsonl(rd / "nodes.jsonl", [net.nodes[k] for k in sorted(net.nodes)]),
                write_jsonl(rd / "edges.jsonl", edges), write_json(rd / "stats.json", stats),
                write_json(rd / "covered.json", covered)]
+    from lawlean.graph import lawgo_links                       # imports this module
+    read_from, _ = lawgo_links.take_snapshot(Path(cache), ("lawList", *lawgo.TARGETS, *lawgo.ACT_TARGETS,
+                                                           "lnkLsOrdJo"), settle=0)
+    outputs.append(lawgo_links.write_snapshot(rd / "snapshot.jsonl", read_from))
     manifest = Path(cache) / "manifest.json"
     runs.write_manifest(rd, NET_STAGE, params={"cache": str(cache)}, outputs=outputs,
                         inputs=[{"file": manifest.as_posix(), "sha256": runs.sha256(manifest)}]
@@ -549,14 +563,21 @@ def show(key: tuple, laws: dict) -> str:
 
 
 def reconcile(network: Path, graph: Path, units: Path, run_root: Path, sample: int = 5,
-              to: Path | None = None) -> Path:
-    progress.phase("reconciling with the graph")
+              to: Path | None = None, view_path: Path | None = None, board=None) -> Path:
+    from lawlean.official_net import reconcile_view            # both import this module
+    from lawlean.official_net.common import Board
+    board = board or Board("law.go.kr network against the reference graph", plain=True)
+    board.step("laws")
     laws = lawgo.laws_of(units)
     nodes = list(lawgo.jsonl(network / "nodes.jsonl"))
     covered = read(network / "covered.json")
     node_rows, node_count = compare_nodes(nodes, laws)
+    board.step("links")
     edges = list(lawgo.jsonl(network / "edges.jsonl"))
     rows = compare_edges(edges, graph, covered)
+    board.peek([{"type": k, "level": lv, "status": st, "key": " ".join(map(str, key))} for k, lv, st, key in rows[-10:]],
+               dict(Counter(st for _, _, st, _ in rows)), force=True)
+    board.step("targets")
     where = positions(edges)
     target_rows, targets = graph_targets(edges, graph, covered)
     count = Counter((k, lv, source_level(key[0], laws), st) for k, lv, st, key in rows)
@@ -616,12 +637,24 @@ def reconcile(network: Path, graph: Path, units: Path, run_root: Path, sample: i
     outputs = [write_jsonl(rd / "nodes_diff.jsonl", node_rows), write_jsonl(rd / "edges_diff.jsonl", diff),
                write_jsonl(rd / "target_articles.jsonl", target_rows),
                write_json(rd / "counts.json", counts), rd / "report.md"]
+    board.step("view")
+    graph_name = graph_run(graph)
+    reconcile_view.write(rd, view_path or rd / "view.json", diff,
+                         Counter((k, lv, st) for k, lv, st, _ in rows), sum(st == "both" for _, _, st, _ in rows),
+                         node_count, targets, graph_name)
+    outputs.append(rd / "rows.jsonl")
     inputs = [network / "nodes.jsonl", network / "edges.jsonl", graph / "edges.jsonl", graph / "law_edges.csv",
               units / "laws.jsonl"]
     runs.write_manifest(rd, REC_STAGE, params={"network": str(network), "graph": str(runfiles.real(graph))}, outputs=outputs,
                         inputs=[{"file": p.as_posix(), "sha256": runs.sha256(p)} for p in map(runfiles.real, inputs)])
     print(json.dumps({"run": str(rd), "laws": dict(node_count), "link_differences": len(diff)}, ensure_ascii=False))
     return rd
+
+
+def graph_run(graph: Path) -> str:
+    """The run id of the graph's edges, else the name of the directory."""
+    real = runfiles.real(graph / "edges.jsonl").parent
+    return real.name
 
 
 def run(a) -> int:
@@ -633,5 +666,7 @@ def run(a) -> int:
     network = a.network or runs.latest_run_dir(a.runs, NET_STAGE)
     if not network:
         sys.exit("no network run: run build first (or pass --network)")
-    reconcile(Path(network), Path(a.graph), Path(a.units or a.graph), a.runs, a.sample, a.to)
+    from lawlean.official_net.common import Board
+    with Board("law.go.kr network against the reference graph") as board:
+        reconcile(Path(network), Path(a.graph), Path(a.units or a.graph), a.runs, a.sample, a.to, a.view, board)
     return 0

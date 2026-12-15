@@ -852,6 +852,7 @@ def parser() -> argparse.ArgumentParser:
     ap.add_argument("--retries", type=int, default=2, help="retries of a transient failure (collect)")
     ap.add_argument("--summary", type=Path, help="also write the result of collect to this file")
     ap.add_argument("--to", type=Path, help="write build or reconcile here instead of a new run directory")
+    ap.add_argument("--view", type=Path, help="write view.json here (reconcile; default: inside the run)")
     ap.add_argument("--daily-limit", type=int, default=0, help="requests per day, 0 = none (collect)")
     ap.add_argument("--limit", type=int, default=0, help="stop after N requests in this run (collect)")
     ap.add_argument("--latency", type=float, default=0.5, help="assumed seconds per answer (collect --dry-run)")

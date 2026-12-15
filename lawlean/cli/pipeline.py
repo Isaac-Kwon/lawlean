@@ -18,6 +18,7 @@ from pathlib import Path
 
 from lawlean.cli import schema
 from lawlean.officialcheck import registry as officialcheck
+from lawlean.official_net import registry as _official_net
 from lawlean.platform import executor, pins, runs
 
 
@@ -40,7 +41,8 @@ def skip_reason(cfg, sid: str, params: dict) -> str | None:
             return "no precedent corpus under data/precedent-kr"
     if sid == "lawgo_build" and not any(Path(cfg.data, "collection", "lawgo-api").glob("*")):
         return "no collected law.go.kr answers under data/collection/lawgo-api (run `collection lawgo-collect-all`)"
-    return officialcheck.skip_reason(cfg.data, sid, params)
+    return (officialcheck.skip_reason(cfg.data, sid, params)
+            or _official_net.skip_reason(cfg, sid, params))
 
 
 def run(cfg, cmd: schema.Command, v: dict, quiet: bool = False) -> int:

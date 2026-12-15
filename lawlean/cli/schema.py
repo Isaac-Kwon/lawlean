@@ -36,6 +36,7 @@ from dataclasses import dataclass, field
 
 from lawlean.cli import envvars, helptext, providers
 from lawlean.officialcheck import registry as officialcheck
+from lawlean.official_net import registry as _official_net
 from lawlean.platform import partial, stages, tools
 
 SCHEMA = "lawlean.cli-schema/v1"
@@ -86,6 +87,7 @@ STAGE_COMMANDS = {
     "q6_coverage": ("quality", "coverage"), "17_check": ("quality", "check"),
     "q7_rule_checks": ("quality", "rule-checks"),
     "index_build": ("export", "index"),
+    **_official_net.STAGE_COMMANDS,
 }
 STAGE_COMMANDS.update(officialcheck.COMMANDS)
 

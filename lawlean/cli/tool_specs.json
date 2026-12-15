@@ -1190,6 +1190,23 @@
    {
     "choices": null,
     "count": false,
+    "default": null,
+    "dest": "view",
+    "flags": [
+     "--view"
+    ],
+    "help": "write view.json here (reconcile; default: inside the run)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "view",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
     "default": 0,
     "dest": "daily_limit",
     "flags": [

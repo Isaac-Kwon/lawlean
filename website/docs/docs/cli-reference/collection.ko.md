@@ -233,6 +233,7 @@ lawlean-cli collection lawgo-api <COMMAND>
 | `--retries` | `integer` | `2` |  | 자유 입력 (number) | 일시적 실패의 재시도 횟수 (collect) |
 | `--summary` | `path` |  |  | 자유 입력 (path) | collect의 결과도 이 파일에 씁니다 |
 | `--to` | `path` |  |  | 자유 입력 (path) | 새 실행 디렉터리 대신 build나 reconcile 결과를 여기에 씁니다 |
+| `--view` | `path` |  |  | 자유 입력 (path) | `view.json` 파일을 쓸 위치(`reconcile`, 기본값: 실행 디렉터리 안). |
 | `--daily-limit` | `integer` | `0` |  | 자유 입력 (number) | 하루 요청 수, 0 = 제한 없음 (collect) |
 | `--limit` | `integer` | `0` |  | 자유 입력 (number) | 이 실행에서 N번 요청하면 멈춥니다 (collect) |
 | `--latency` | `number` | `0.5` |  | 자유 입력 (number) | 답 하나당 가정하는 시간(초) (collect --dry-run) |

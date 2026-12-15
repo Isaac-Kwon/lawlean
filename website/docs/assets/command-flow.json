@@ -396,6 +396,90 @@
     "llm.sym-run"
    ]
   },
+  "official_batch_corpus": {
+   "desc": "Laws whose version in the batch corpus differs from the pin.",
+   "desc_ko": "배치 말뭉치의 버전이 고정 버전과 다른 법령.",
+   "paths": [
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.official-batch-corpus"
+   ]
+  },
+  "official_cross_ministry": {
+   "desc": "Delegations from one ministry's statute to another's instrument.",
+   "desc_ko": "한 부처의 법령에서 다른 부처의 규정으로 가는 위임.",
+   "paths": [
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.official-cross-ministry"
+   ]
+  },
+  "official_deleted_refs": {
+   "desc": "References to repealed or deleted instruments, dated.",
+   "desc_ko": "폐지·삭제된 대상에 대한 인용과 날짜.",
+   "paths": [
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.official-deleted-refs"
+   ]
+  },
+  "official_lex_specialis": {
+   "desc": "Special and general law pairs with their evidence.",
+   "desc_ko": "특별법과 일반법의 쌍과 근거.",
+   "paths": [
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.official-lex-specialis"
+   ]
+  },
+  "official_relation_types": {
+   "desc": "Related-law roles of law.go.kr against the citation graph.",
+   "desc_ko": "국가법령정보의 관련 법령 관계와 인용 그래프의 비교.",
+   "paths": [
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.official-relation-types"
+   ]
+  },
+  "official_repealed": {
+   "desc": "Pinned laws the current law list lacks, with the reason and date.",
+   "desc_ko": "현행 법령 목록에 없는 고정 법령과 그 사유, 날짜.",
+   "paths": [
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.official-repealed"
+   ]
+  },
   "parsed_docs": {
    "desc": "Parsed statute documents, one file per law.",
    "desc_ko": "법령별로 파싱한 문서(법령마다 파일 하나).",
@@ -723,11 +807,29 @@
     "view.json"
    ],
    "producers": [
+    "analysis.official-batch-corpus",
+    "analysis.official-cross-ministry",
+    "analysis.official-deleted-refs",
+    "analysis.official-lex-specialis",
+    "analysis.official-relation-types",
+    "analysis.official-repealed",
+    "collection.lawgo-reconcile",
     "graph.lawmap"
    ]
   }
  },
  "edges": [
+  {
+   "artifacts": [
+    {
+     "artifact": "analysis",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "analysis.analyses",
+   "to": "analysis.official-deleted-refs"
+  },
   {
    "artifacts": [
     {
@@ -1117,6 +1219,44 @@
     }
    ],
    "from": "collection.enumerate",
+   "to": "analysis.official-batch-corpus"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.official-cross-ministry"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.official-deleted-refs"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
    "to": "analysis.official-homonyms"
   },
   {
@@ -1133,7 +1273,45 @@
     }
    ],
    "from": "collection.enumerate",
+   "to": "analysis.official-lex-specialis"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.official-relation-types"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
    "to": "analysis.official-renames"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.official-repealed"
   },
   {
    "artifacts": [
@@ -1980,6 +2158,54 @@
    ],
    "from": "graph.build",
    "to": "analysis.official-aliases"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "graph_report",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.official-deleted-refs"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "law_graph",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "terms",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.official-lex-specialis"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "law_graph",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.official-relation-types"
   },
   {
    "artifacts": [
@@ -4171,6 +4397,13 @@
      "optional": false,
      "paths": [
       "reconcile/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
      ]
     }
    ],
@@ -6694,6 +6927,255 @@
     "XDG_CONFIG_HOME"
    ],
    "group": "analysis",
+   "id": "analysis.official-batch-corpus",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "official-batch-corpus",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "official_batch_corpus",
+     "optional": false,
+     "paths": [
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Corpus version of the submitted batches",
+   "summary_ko": "제출한 배치가 쓴 말뭉치 버전과 고정 버전 비교",
+   "target": "official_batch_corpus"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.official-cross-ministry",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "official-cross-ministry",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "official_cross_ministry",
+     "optional": false,
+     "paths": [
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Delegation across ministries",
+   "summary_ko": "한 부처에서 다른 부처로 가는 위임",
+   "target": "official_cross_ministry"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.official-deleted-refs",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "graph_report",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "analysis",
+     "from": [
+      "analysis.analyses"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "official-deleted-refs",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "official_deleted_refs",
+     "optional": false,
+     "paths": [
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "References to repealed or deleted instruments",
+   "summary_ko": "폐지·삭제된 대상에 대한 인용과 날짜",
+   "target": "official_deleted_refs"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
    "id": "analysis.official-homonyms",
    "inputs": [
     {
@@ -6747,6 +7229,193 @@
    "summary": "Homonyms among official definitions (D4)",
    "summary_ko": "공식 정의에서 뜻이 다를 수 있는 동음이의 용어 (D4)",
    "target": "official_homonyms"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.official-lex-specialis",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "terms",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "law_graph",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "official-lex-specialis",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "official_lex_specialis",
+     "optional": false,
+     "paths": [
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Special and general law pairs",
+   "summary_ko": "특별법과 일반법의 쌍과 그 근거",
+   "target": "official_lex_specialis"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.official-relation-types",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "law_graph",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "official-relation-types",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "official_relation_types",
+     "optional": false,
+     "paths": [
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Relation types between laws and the citation graph",
+   "summary_ko": "법령 간 관계 유형과 인용 그래프 비교",
+   "target": "official_relation_types"
   },
   {
    "env": [
@@ -6841,6 +7510,77 @@
    "summary": "Citations of old law titles (C2)",
    "summary_ko": "법령의 옛 제명을 아직 인용하는 곳 (C2)",
    "target": "official_renames"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.official-repealed",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "official-repealed",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "official_repealed",
+     "optional": false,
+     "paths": [
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Pinned laws missing from the current law list",
+   "summary_ko": "현행 법령 목록에 없는 고정 법령의 사유와 날짜",
+   "target": "official_repealed"
   },
   {
    "env": [
@@ -13306,7 +14046,13 @@
     "analysis.official-renames",
     "analysis.official-term-conflicts",
     "analysis.official-homonyms",
-    "analysis.annex-refs"
+    "analysis.annex-refs",
+    "analysis.official-batch-corpus",
+    "analysis.official-repealed",
+    "analysis.official-deleted-refs",
+    "analysis.official-cross-ministry",
+    "analysis.official-relation-types",
+    "analysis.official-lex-specialis"
    ],
    "summary": "Run every analysis of the official law.go.kr data whose inputs exist, in plan order (no model calls)",
    "summary_ko": "공식 law.go.kr 자료로 하는 분석을 입력이 있는 것부터 계획 순서대로 실행 (모델 호출 없음)",

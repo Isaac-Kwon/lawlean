@@ -458,9 +458,9 @@ STAGES: list[Stage] = [
           outputs=[Out("lawgo_network")]),
     Stage("lawgo_reconcile", "Compare the law.go.kr network with the reference graph", "lawgo_api.py",
           ["reconcile", "--network", "{work_dir}/network", "--graph", "{work_dir}", "--units", "{work_dir}",
-           "--to", "{work_dir}/reconcile", *flag("--sample", "sample")],
+           "--to", "{work_dir}/reconcile", "--view", "{work_dir}/view.json", *flag("--sample", "sample")],
           inputs=[In("laws", L01), *GRAPH_IN, In("lawgo_network", "lawgo_build")],
-          outputs=[Out("lawgo_reconcile")], params={"sample": INT}),
+          outputs=[Out("lawgo_reconcile"), Out("view", optional=True)], params={"sample": INT}),
     Stage("inforce_list", "Versions in force on a date for the laws whose pinned text is not", "02e_inforce.py",
           ["list", "--laws", "{work_dir}/laws.jsonl", "--cache", "{data_dir}/collection/lawgo-api",
            "--repo", "{corpus:legalize-kr}", "--dest", "{work_dir}", *flag("--date", "date")],
@@ -507,6 +507,11 @@ STAGES.extend(_officialcheck.stages(Stage, In, Out))
 for _s in STAGES:
     if _s.resource_class in ("cpu", "lean"):
         _s.resumable = True
+
+from lawlean.official_net import registry as _official_net  # noqa: E402  (LG2 analyses of the law.go.kr answers)
+STAGES.extend(_official_net.stages(Stage, In, Out))
+ART.update(_official_net.ART)
+ARTIFACT_DOC.update(_official_net.ARTIFACT_DOC)
 
 from lawlean.platform import parity as _parity  # noqa: E402  (parameters added for P5.13, see parity.py)
 for _s in STAGES:

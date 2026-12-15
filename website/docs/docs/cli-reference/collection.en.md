@@ -233,6 +233,7 @@ lawlean-cli collection lawgo-api <COMMAND>
 | `--retries` | `integer` | `2` |  | free number | retries of a transient failure (collect) |
 | `--summary` | `path` |  |  | free path | also write the result of collect to this file |
 | `--to` | `path` |  |  | free path | write build or reconcile here instead of a new run directory |
+| `--view` | `path` |  |  | free path | write view.json here (reconcile; default: inside the run) |
 | `--daily-limit` | `integer` | `0` |  | free number | requests per day, 0 = none (collect) |
 | `--limit` | `integer` | `0` |  | free number | stop after N requests in this run (collect) |
 | `--latency` | `number` | `0.5` |  | free number | assumed seconds per answer (collect --dry-run) |

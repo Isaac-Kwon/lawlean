@@ -1249,3 +1249,22 @@ for _i in _officialcheck.ITEMS:
     for _p, (_, _en, _ko) in _officialcheck.PARAMS.items():
         STAGE_PARAM[_i.stage, _p] = _en
         KO[_en] = _ko
+
+# LG2: analyses of the law.go.kr answers (lawlean/official_net)
+SUMMARY_KO.update({
+    "analysis.official-batch-corpus": "제출한 배치가 쓴 말뭉치 버전과 고정 버전 비교",
+    "analysis.official-repealed": "현행 법령 목록에 없는 고정 법령의 사유와 날짜",
+    "analysis.official-deleted-refs": "폐지·삭제된 대상에 대한 인용과 날짜",
+    "analysis.official-cross-ministry": "한 부처에서 다른 부처로 가는 위임",
+    "analysis.official-relation-types": "법령 간 관계 유형과 인용 그래프 비교",
+    "analysis.official-lex-specialis": "특별법과 일반법의 쌍과 그 근거",
+})
+KO.update({
+    "Reference date, YYYYMMDD; default: the corpus pin date.": "기준일(YYYYMMDD). 기본값은 코퍼스 고정일입니다.",
+    "`laws.jsonl` of the corpus the batches were made from; default: the legacy `out/` folder.":
+        "배치를 만든 말뭉치의 `laws.jsonl` 파일. 기본값은 예전 `out/` 폴더입니다.",
+    "`plan.tsv` of the batch run: adds the articles sent per law.": "배치 실행의 `plan.tsv` 파일. 법령별로 보낸 조문 수를 더합니다.",
+    "write view.json here (reconcile; default: inside the run)": "`view.json` 파일을 쓸 위치(`reconcile`, 기본값: 실행 디렉터리 안).",
+    "Read only the cache files an earlier run recorded (run id, directory or file).":
+        "이전 실행이 기록한 캐시 파일만 읽습니다(실행 ID, 디렉터리 또는 파일).",
+})
