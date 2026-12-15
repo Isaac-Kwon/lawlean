@@ -498,6 +498,11 @@ for _s in STAGES:
     if _s.resource_class in ("cpu", "lean"):
         _s.resumable = True
 
+from lawlean.official_net import registry as _official_net  # noqa: E402  (LG2 analyses of the law.go.kr answers)
+STAGES.extend(_official_net.stages(Stage, In, Out))
+ART.update(_official_net.ART)
+ARTIFACT_DOC.update(_official_net.ARTIFACT_DOC)
+
 from lawlean.platform import parity as _parity  # noqa: E402  (parameters added for P5.13, see parity.py)
 for _s in STAGES:
     _parity.extend(_s)
