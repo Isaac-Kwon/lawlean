@@ -32,6 +32,8 @@ ITEMS: tuple[Item, ...] = (
          "Citations of old law titles (C2)", "법령의 옛 제명을 아직 인용하는 곳 (C2)", ("eflawList",), REFS),
     Item("official_term_conflicts", "official-term-conflicts", "term-conflicts", "terms", "conflicts",
          "Terms with differing official definitions (D2)", "법령용어사전에서 정의가 서로 다른 용어 (D2)", ("lstrm",), LAWS),
+    Item("official_homonyms", "official-homonyms", "homonyms", "terms", "homonyms",
+         "Homonyms among official definitions (D4)", "공식 정의에서 뜻이 다를 수 있는 동음이의 용어 (D4)", ("lstrm",), LAWS),
 )
 
 BY_STAGE = {i.stage: i for i in ITEMS}

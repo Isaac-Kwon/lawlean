@@ -19,6 +19,7 @@ Rule-based analyses over the corpus and the graph.
 | [`law-dates`](#analysis-law-dates) | Date table of the pinned snapshot and date-based queries (Q1.1) |
 | [`legal-checks`](#analysis-legal-checks) | Statute-specific structures and checks |
 | [`official-aliases`](#analysis-official-aliases) | Official short law names against the graph (C1) |
+| [`official-homonyms`](#analysis-official-homonyms) | Homonyms among official definitions (D4) |
 | [`official-renames`](#analysis-official-renames) | Citations of old law titles (C2) |
 | [`official-term-conflicts`](#analysis-official-term-conflicts) | Terms with differing official definitions (D2) |
 | [`open-texture`](#analysis-open-texture) | Open-texture registry |
@@ -493,6 +494,40 @@ Official short law names against the graph (C1). Reads the outputs of earlier ru
 ```bash
 lawlean-cli analysis official-aliases
 lawlean-cli analysis official-aliases --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--cache` | `string` |  |  | free path | law.go.kr cache directory; default: data/collection/lawgo-api. |
+| `--snapshot` | `string` |  |  | from `runs` | Read the same cache files as an earlier run of this analysis (run id or directory). |
+| `--date` | `string` |  |  | free text | Reference date, YYYY-MM-DD; default: 2026-12-09. |
+| `--laws` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Restrict to these laws (uid or title). |
+| `--sample` | `integer` |  |  | free number | Also write this many seeded rows to sample.jsonl for hand judgement. |
+| `--settle` | `number` |  |  | free number | Skip cache files written within this many seconds (the collector may still be writing). |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis official-homonyms` { #analysis-official-homonyms }
+
+Homonyms among official definitions (D4)
+
+Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.official-homonyms">Command flow</a>
+
+Homonyms among official definitions (D4). Reads the outputs of earlier runs: `laws` (the current run of the producing stage unless --input-run names another). Writes: `tool_output`.
+
+**Examples**
+
+```bash
+lawlean-cli analysis official-homonyms
+lawlean-cli analysis official-homonyms --job
 ```
 
 | Option | Type | Default | Required | Values | Meaning |

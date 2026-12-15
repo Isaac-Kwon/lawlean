@@ -16,3 +16,10 @@ def test_conflicts(tmp_path):
     first = rows(dest, "definitions.jsonl")
     assert all("개정" not in d["definition"] for d in first)
     assert job.counts["candidates"] == 2 and job.defs_counts["entries_of_other_dictionaries"] == 1
+
+
+def test_homonyms(tmp_path):
+    graph, cache = fx.graph(tmp_path / "graph"), fx.terms_cache(tmp_path / "cache")
+    job, dest = analyse(terms.homonyms, tmp_path, graph, cache, laws=["새이름법"])
+    assert [(r["term"], r["class"], r["senses"]) for r in rows(dest)] == [("시설", "dissimilar_senses", 2)]
+    assert [s["sense"] for s in rows(dest, "senses.jsonl")] == [1, 2] and job.counts["candidates"] == 1

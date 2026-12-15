@@ -607,6 +607,7 @@
     "analysis.gosi-link",
     "analysis.law-dates",
     "analysis.official-aliases",
+    "analysis.official-homonyms",
     "analysis.official-renames",
     "analysis.official-term-conflicts",
     "analysis.prefilter",
@@ -1089,6 +1090,17 @@
    ],
    "from": "collection.enumerate",
    "to": "analysis.official-aliases"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.official-homonyms"
   },
   {
    "artifacts": [
@@ -6495,6 +6507,82 @@
    "summary": "Official short law names against the graph (C1)",
    "summary_ko": "공식 법령 약칭 사전을 만들고 그래프의 인용과 대조 (C1)",
    "target": "official_aliases"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.official-homonyms",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.official-homonyms"
+     ],
+     "option": "--snapshot",
+     "required": false,
+     "run_of_stage": "official_homonyms",
+     "self": true
+    }
+   ],
+   "kind": "stage",
+   "name": "official-homonyms",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    },
+    "snapshot": {
+     "help": "Read the same cache files as an earlier run of this analysis (run id or directory).",
+     "help_ko": "이 분석의 이전 실행과 같은 캐시 파일을 읽습니다 (실행 ID 또는 디렉터리).",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "optional": false,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Homonyms among official definitions (D4)",
+   "summary_ko": "공식 정의에서 뜻이 다를 수 있는 동음이의 용어 (D4)",
+   "target": "official_homonyms"
   },
   {
    "env": [
@@ -13052,7 +13140,8 @@
     "collection.lawgo-reconcile",
     "analysis.official-aliases",
     "analysis.official-renames",
-    "analysis.official-term-conflicts"
+    "analysis.official-term-conflicts",
+    "analysis.official-homonyms"
    ],
    "summary": "Run every analysis of the official law.go.kr data whose inputs exist, in plan order (no model calls)",
    "summary_ko": "공식 law.go.kr 자료로 하는 분석을 입력이 있는 것부터 계획 순서대로 실행 (모델 호출 없음)",
