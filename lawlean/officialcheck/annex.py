@@ -19,7 +19,7 @@ RE_REF = re.compile(r"별표\s*(?P<t>\d{1,3})(?:의(?P<tb>\d{1,3}))?(?!\d)|"
                     r"별지\s*(?:제\s*)?(?P<f>\d{1,4})\s*호(?:의\s*(?P<fb>\d{1,3}))?")
 # what may stand between a document's name and the annex reference: provisions of it, and then perhaps "에 따른"
 CITE = (r"(?:(?:제\d+(?:편|장|절|조|항|호)(?:의\d+)?|[가-하]목|각\s*호|본문|단서|전단|후단|\([^()]{0,40}\))\s*"
-        r"(?:(?:및|,|ㆍ|와|과|부터|까지)\s*)*)*(?P<by>(?:의\s*규정)?에\s*(?:따른|의한)\s*)?(?:의\s*)?[\[(<]?\s*$")
+        r"(?:(?:및|,|ㆍ|와|과|부터|까지)\s*)*)*(?P<by>(?:의\s*규정)?에\s*(?:따른|의한)\s*)?(?:의\s*)?[\[(<“‘\x22']?\s*$")
 SUB = r"\s*(?P<sub>(?:시행령|시행규칙)\s*)?"
 RE_NAMED = re.compile(r"「(?P<name>[^」]+)」\s*(?:\([^()]*\)\s*)?" + SUB + CITE)
 RE_SAME = re.compile(r"(?<![가-힣])(?:같은|동)\s*(?P<word>법|영|규칙|조례)" + SUB + CITE)
@@ -30,7 +30,7 @@ TABLE, FORM, OTHER = "table", "form", "other"
 KIND_GROUP = {"별표": TABLE, "서식": FORM, "별지": FORM, "양식": FORM}
 CANDIDATES = ("missing_number", "missing_branch", "deleted_annex")           # the list shows other numbers
 WEAK = ("listed_as_other_kind", "no_list_for_kind", "no_annex_list")        # nothing comparable is listed
-UNCHECKED = ("target_unresolved", "only_unnumbered_annex")
+UNCHECKED = ("target_unresolved", "only_unnumbered_annex", "list_not_numbered")
 CORPORA = {"law": ("units.jsonl", None, None),
            "admrule": ("units_admrule.jsonl", "docs_admrule.jsonl", "행정규칙일련번호"),
            "ordinance": ("units_ordinance.jsonl", "docs_ordinance.jsonl", "자치법규일련번호")}
@@ -39,6 +39,52 @@ CORPORA = {"law": ("units.jsonl", None, None),
 def number_of(code: str) -> tuple[int, int] | None:
     """`000102` -> (1, 2): four digits of the number, two of the branch."""
     return (int(code[:4]), int(code[4:])) if len(code) == 6 and code.isdigit() else None
+
+
+# An ordinance list row numbers the upload within the instrument (별표번호) and calls nearly everything 서식: the annex's own
+# kind and number are only in its title, e.g. `[별표 1의2]`, `(별지 제3호서식)`, `별지 제1호~제6호서식`.
+CLOSE = r"[\]】)〕］>」』]"
+OPEN = r"[\[(【〔［<「『]"
+RE_LABEL = re.compile(rf"(?:(?P<t>별표)|(?P<f>별지(?:\s*서식)?)|서식)(?:\s*{CLOSE}\s*(?=제)|[\s_.]*(?:{OPEN}\s*)?)"
+                      r"(?:(?:제\s*)?(?P<n>\d{1,4})(?!\d|\s*년)(?:-(?P<h>\d{1,3}))?(?:\s*호)?(?:\s*서식)?(?:\s*의\s*(?P<b>\d{1,3}))?)?")
+RE_BARE_FORM = re.compile(r"제\s*(?P<n>\d{1,4})(?:-(?P<h>\d{1,3}))?\s*호(?:\s*의\s*(?P<b>\d{1,3}))?\s*서식")
+RE_MORE = re.compile(rf"(?:\s*호)?(?:\s*의\s*\d+)?(?:\s*서식)?\s*(?:{CLOSE}\s*)?(?P<sep>~|∼|～|〜|-|–|부터|내지|,|ㆍ|·|및)\s*"
+                     rf"(?:{OPEN}\s*)?(?:(?:별표|별지)\s*)?(?:서식\s*)?(?:제\s*)?(?P<n>\d{{1,4}})(?!\d|\s*년)")
+
+
+def title_entries(title: str, declared: str) -> tuple[set, bool, set]:
+    """((kind, number, branch) the title names, titled 삭제, kinds for which it may be an annex of an unstated number)."""
+    title = re.sub(r"별\s+(?=[표지])", "별", title or "").strip()
+    found, unnumbered, first_end = set(), set(), None
+    for m in RE_LABEL.finditer(title):
+        kind = TABLE if m["t"] else FORM
+        first_end = m.end() if first_end is None else first_end
+        if m["n"]:
+            n = int(m["n"])
+            found.add((kind, n, int(m["b"] or m["h"] or 0)))
+        else:
+            if m["t"] or m["f"]:
+                unnumbered.add(kind)
+            n = None
+        if m["h"] and n is not None and n < int(m["h"]):      # `1-3` may be branch 3 of 1 or the numbers 1 to 3
+            found.update((kind, i, 0) for i in range(n, int(m["h"]) + 1))
+        end = m.end()
+        while more := RE_MORE.match(title, end):              # ranges and enumerations: 1~9, 1, 2
+            last = int(more["n"])
+            if more["sep"] not in (",", "ㆍ", "·", "및") and n is not None and n < last <= n + 300:
+                found.update((kind, i, 0) for i in range(n, last))
+            found.add((kind, last, 0))
+            n, end = last, more.end()
+        if re.match(rf"(?:\s*호)?(?:\s*서식)?\s*외(?![가-힣])", title[end:]):   # "... and others"
+            unnumbered.add(kind)
+    found.update((FORM, int(m["n"]), int(m["b"] or m["h"] or 0)) for m in RE_BARE_FORM.finditer(title))
+    rest = title[first_end or 0:].lstrip(" \t]】)〕］>-_.:")
+    deleted = rest.startswith("삭제")
+    if re.search(r"(?<![가-힣])외(?:\s*\d+\s*[건종개]?)?[\s\]】)〕］>]*$", title):      # `[별표 1 선서문] 외`
+        unnumbered |= {k for k, _, _ in found} or {TABLE, FORM}
+    if not found and not unnumbered and not deleted:          # no label at all
+        unnumbered = {KIND_GROUP[declared]} if declared in ("별표", "별지") else {TABLE, FORM}
+    return found, deleted, unnumbered
 
 
 class Lists:
@@ -55,6 +101,18 @@ class Lists:
         gone = str(row.get("별표명") or "").lstrip().startswith("삭제")
         entries = self.by[uid][str(serial)]
         entries[key] = entries.get(key, True) and gone
+
+    def add_titled(self, uid: str, serial: str, row: dict) -> None:
+        """A row whose 별표번호 is not the annex number (ordinances): read the title instead.
+
+        `("?" + kind, 0, 0)` marks that the list holds an entry which may be any number of that kind."""
+        found, gone, unnumbered = title_entries(str(row.get("별표명") or ""), str(row.get("별표종류") or ""))
+        entries = self.by[uid][str(serial)]
+        for key in found:
+            entries[key] = entries.get(key, True) and gone
+        for kind in unnumbered:
+            entries[(kind, 0, 0)] = False
+            entries[("?" + kind, 0, 0)] = False
 
     def of(self, uid: str, serial: str) -> tuple[dict, str]:
         """(entries, "same" when the list is of this serial, "differs" for another one, "" without a list)."""
@@ -75,6 +133,8 @@ def classify(entries: dict, kind: str, n: int, b: int) -> str:
     if (kind, n, b) in entries:
         return "deleted_annex" if entries[(kind, n, b)] else "found"
     same = {k[1:] for k in entries if k[0] == kind}
+    if ("?" + kind, 0, 0) in entries:
+        return "only_unnumbered_annex" if same == {(0, 0)} else "list_not_numbered"
     if any(k[1:] == (n, b) for k in entries):
         return "listed_as_other_kind"
     if not same:
@@ -175,10 +235,10 @@ def read_lists(job: Job) -> dict[str, Lists]:
         for r in records(doc, "자치법규ID"):
             of_serial[str(r.get("자치법규일련번호", ""))] = "O" + str(r["자치법규ID"])
     for doc in job.cached("ordinbyl"):
-        for r in records(doc, "별표번호"):
+        for r in records(doc, "별표명"):
             serial = str(r.get("관련자치법규일련번호") or "")
             if serial:
-                lists["ordinance"].add(of_serial.get(serial, "S" + serial), serial, r)
+                lists["ordinance"].add_titled(of_serial.get(serial, "S" + serial), serial, r)
     return lists
 
 
@@ -287,7 +347,7 @@ def annex_refs(job: Job) -> None:
 
 
 def _listed(entries: dict, kind: str) -> str:
-    ns = sorted(k[1:] for k in entries if k[0] == kind)
+    ns = sorted(k[1:] for k in entries if k[0] == kind and k[1:] != (0, 0))
     out = ", ".join(f"{n}의{b}" if b else str(n) for n, b in ns[:30])
     return out + (f", +{len(ns) - 30}" if len(ns) > 30 else "")
 
@@ -306,7 +366,12 @@ official list, which may simply not carry the annex, so they are weaker:
 
 - `listed_as_other_kind`: the number exists only as a form for a table reference, or the reverse.
 - `no_list_for_kind`, `no_annex_list`: the target has no entry of this kind, or none at all.
-- `target_unresolved`, `only_unnumbered_annex`: not checkable (unchecked.jsonl).
+- `target_unresolved`, `only_unnumbered_annex`, `list_not_numbered`: not checkable (unchecked.jsonl).
+
+Ordinance lists differ from the others: `별표번호` there is the upload's sequence number within the ordinance and `별표종류`
+is mostly 서식 whatever the annex is, so the kind and number are read from the title (`별표명`), ranges included. Where a
+title of the list states no number, or ends in 외 ("and others"), a number that no title states may be that entry:
+`only_unnumbered_annex` or `list_not_numbered`, never a candidate.
 
 `list_version`: `same` when the list is of the same 일련번호 as the pinned text; `differs` when law.go.kr lists another
 version, so the row may only reflect an amendment; `unknown` when the pinned serial could not be read.
