@@ -105,7 +105,8 @@ EXPOSE: dict[str, dict[str, Opt]] = {
 # parameters that name a run and reach the script as that run's directory
 RUN_DIR_PARAMS: dict[str, tuple[str, ...]] = {"02_build_graph": ("rule_records",), "inforce_fetch": ("list_run",),
                                               "inforce_convert": ("list_run",),
-                                              **{i.stage: ("snapshot",) for i in _officialcheck.ITEMS}}
+                                              **{i.stage: ("snapshot",) for i in _officialcheck.ITEMS},
+                                              **{i.stage: ("snapshot",) for i in __import__("lawlean.official_parse.registry", fromlist=["ITEMS"]).ITEMS}}
 
 
 def flag_of(name: str, opt: Opt) -> str:
