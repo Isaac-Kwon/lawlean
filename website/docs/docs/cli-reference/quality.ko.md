@@ -182,7 +182,7 @@ lawlean-cli quality parse-vs-official --job
 | `--snapshot` | `string` |  |  | `runs`에서 | 이 분석의 이전 실행과 같은 캐시 파일을 읽습니다 (실행 ID 또는 디렉터리). |
 | `--date` | `string` |  |  | 자유 입력 (text) | 기준일 YYYY-MM-DD. 기본값은 2026-12-09입니다. |
 | `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다 (uid 또는 제명). |
-| `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본 행 수를 sample.jsonl에 씁니다 (고정 시드). |
+| `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본 행 수를 sample.jsonl에 씁니다(고정 시드). |
 | `--settle` | `number` |  |  | 자유 입력 (number) | 이 초 수 안에 쓰인 캐시 파일은 건너뜁니다 (수집기가 쓰는 중일 수 있습니다). |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
@@ -272,7 +272,7 @@ lawlean-cli quality unit-hashes --job
 | `--snapshot` | `string` |  |  | `runs`에서 | 이 분석의 이전 실행과 같은 캐시 파일을 읽습니다 (실행 ID 또는 디렉터리). |
 | `--date` | `string` |  |  | 자유 입력 (text) | 기준일 YYYY-MM-DD. 기본값은 2026-12-09입니다. |
 | `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다 (uid 또는 제명). |
-| `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본 행 수를 sample.jsonl에 씁니다 (고정 시드). |
+| `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본 행 수를 sample.jsonl에 씁니다(고정 시드). |
 | `--settle` | `number` |  |  | 자유 입력 (number) | 이 초 수 안에 쓰인 캐시 파일은 건너뜁니다 (수집기가 쓰는 중일 수 있습니다). |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
