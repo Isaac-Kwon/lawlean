@@ -49,3 +49,17 @@ def test_stage_run_writes_a_view(isolated, monkeypatch):
     assert r.returncode == 0, r.stderr
     assert view.load(src / "tool")["stage"] == "official_renames"
     assert view.find(src) is not None
+
+
+def test_the_tui_pipeline_skips_an_item_without_its_answers(isolated):
+    """`pipeline official` in the TUI (chain_next) passes each step's parameters to skip_reason."""
+    from types import SimpleNamespace
+
+    from lawlean.tui.app import Lawlean
+    said = []
+    session = SimpleNamespace(local=True, alias="", chain={"name": "pipeline official", "skip": True, "i": 0,
+                                                           "steps": [("official_aliases", {})]})
+    fake = SimpleNamespace(cfg=config.load(), notify=lambda text, **kw: said.append(text))
+    fake.chain_next = lambda s: Lawlean.chain_next(fake, s)
+    fake.chain_next(session)
+    assert "official_aliases skipped" in said[0] and said[-1].endswith("finished") and session.chain is None
