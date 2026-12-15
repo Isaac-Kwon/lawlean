@@ -82,7 +82,7 @@ def adopt(cfg, run_: runs.Run) -> None:
     """A successful pipeline step becomes current, also over an older current run."""
     store = runs.Store(cfg.out, cfg.workspace)
     pinned = pins.pinned()
-    why = store.adoption_problem(run_, pinned)
+    why = store.adoption_problem(run_, pinned) or store.variant_reason(run_)
     if why:
         print(f"{run_.id} was not made current: {why}", file=sys.stderr)
         return

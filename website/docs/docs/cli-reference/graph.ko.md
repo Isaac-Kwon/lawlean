@@ -71,7 +71,7 @@ lawlean-cli graph build --job
 | `--workers` | `integer` |  |  | 자유 입력 (number) | 법령별 관계 계산과 law.go.kr 읽기에 쓰는 프로세스 수 (0 = 8과 CPU 수 중 작은 값, 1 = 프로세스 하나). 값에 관계없이 결과는 같습니다. |
 | `--verbose` (공통) | `integer` |  |  | 자유 입력 (number) | 더 자세히 출력합니다. |
 | `--quiet` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
-| `--overlay` | `string` |  |  | 자유 입력 (text) | 고정 말뭉치와 같은 구조(kr/<디렉터리>/<종류>.md)의 디렉터리입니다. 여기 있는 법령이 같은 ID의 고정 법령을 대신해 그래프를 만듭니다. |
+| `--overlay` | `string` |  |  | 자유 입력 (text) | 그래프를 만들 때 쓸 시행 본문: inforce_convert 실행 또는 고정 코퍼스와 같은 구조(kr/<dir>/<kind>.md)의 디렉터리. 안의 법령은 id가 같은 고정 법령을 대신합니다. 이 실행은 변형본이며 저절로 현재 실행이 되지 않습니다. |
 | `--note` | `string` |  |  | 자유 입력 (text) | 실행 매니페스트에 기록할 자유 형식 메모. |
 | `--lawgo-cache` | `string` |  |  | 자유 입력 (text) | 캐시한 국가법령정보 답변 디렉터리입니다. edges_lawgo_admrule.jsonl도 함께 씁니다. |
 | `--admrule` | `string` |  |  | 자유 입력 (path) | 행정규칙 말뭉치(고정 커밋의 admrule-kr 체크아웃) 디렉터리. |

@@ -71,7 +71,7 @@ lawlean-cli graph build --job
 | `--workers` | `integer` |  |  | free number | Processes for the per-law relation loop and the law.go.kr reads (0 = the smaller of 8 and the CPU count, 1 = one process). The result is identical for any value. |
 | `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
 | `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
-| `--overlay` | `string` |  |  | free text | Directory laid out like the pinned corpus (kr/<dir>/<kind>.md): a law in it replaces the pinned law with the same id before the graph is built. |
+| `--overlay` | `string` |  |  | free text | In-force texts to build on: an inforce_convert run, or a directory laid out like the pinned corpus (kr/<dir>/<kind>.md). A law in it replaces the pinned law with the same id. The run is a variant and is not made current by itself. |
 | `--note` | `string` |  |  | free text | Free text recorded in the run manifest. |
 | `--lawgo-cache` | `string` |  |  | free text | Directory with cached law.go.kr answers: also writes edges_lawgo_admrule.jsonl. |
 | `--admrule` | `string` |  |  | free path | Directory of the administrative-rule corpus (admrule-kr checkout at the pinned commit). |
