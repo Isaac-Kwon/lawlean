@@ -6,6 +6,7 @@ Rule-based analyses over the corpus and the graph.
 |---|---|
 | [`adr-measure`](#analysis-adr-measure) | Measurements quoted in the architecture decision records (Q3.2) |
 | [`analyses`](#analysis-analyses) | Rule-based analyses on the graph |
+| [`annex-refs`](#analysis-annex-refs) | References to annex numbers that are not listed (F1) |
 | [`base-vocab`](#analysis-base-vocab) | Links from the corpus to the base vocabulary |
 | [`base-vocab-build`](#analysis-base-vocab-build) | Build the base vocabulary files |
 | [`clauses`](#analysis-clauses) | Clause split and particle role candidates (Q1.2) |
@@ -98,6 +99,40 @@ lawlean-cli analysis analyses --job
 | `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
 | `--note` | `string` |  |  | free text | Free text recorded in the run manifest. |
 | `--supersedes` | `string` |  |  | free text | Id of the run this run replaces, recorded in the manifest. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis annex-refs` { #analysis-annex-refs }
+
+References to annex numbers that are not listed (F1)
+
+Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.annex-refs">Command flow</a>
+
+References to annex numbers that are not listed (F1). Reads the outputs of earlier runs: `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `tool_output`.
+
+**Examples**
+
+```bash
+lawlean-cli analysis annex-refs
+lawlean-cli analysis annex-refs --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--cache` | `string` |  |  | free path | law.go.kr cache directory; default: data/collection/lawgo-api. |
+| `--snapshot` | `string` |  |  | from `runs` | Read the same cache files as an earlier run of this analysis (run id or directory). |
+| `--date` | `string` |  |  | free text | Reference date, YYYY-MM-DD; default: 2026-12-09. |
+| `--laws` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Restrict to these laws (uid or title). |
+| `--sample` | `integer` |  |  | free number | Also write this many seeded rows to sample.jsonl for hand judgement. |
+| `--settle` | `number` |  |  | free number | Skip cache files written within this many seconds (the collector may still be writing). |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |

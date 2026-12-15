@@ -41,7 +41,7 @@ Kind: native (implemented in the CLI); Resource class: `cpu`
 
 <a href="../command-flow/#pipeline.official">Command flow</a>
 
-Run every analysis of the official law.go.kr data whose inputs exist, in plan order (no model calls). Steps: `lawgo_build`, `lawgo_reconcile`, `official_aliases`, `official_renames`, `official_term_conflicts`, `official_homonyms`. Each step is a stage run; its inputs are the runs made by the earlier steps (else the current runs), and each successful step becomes current. A step whose input data is missing is skipped with a plain message; the others still run.
+Run every analysis of the official law.go.kr data whose inputs exist, in plan order (no model calls). Steps: `lawgo_build`, `lawgo_reconcile`, `official_aliases`, `official_renames`, `official_term_conflicts`, `official_homonyms`, `official_annex_refs`. Each step is a stage run; its inputs are the runs made by the earlier steps (else the current runs), and each successful step becomes current. A step whose input data is missing is skipped with a plain message; the others still run.
 
 **Examples**
 
@@ -51,7 +51,7 @@ lawlean-cli pipeline official
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--from-stage` | `string` |  |  | one of `lawgo_build`, `lawgo_reconcile`, `official_aliases`, `official_renames`, `official_term_conflicts`, `official_homonyms` | Start at this step; earlier steps are skipped. |
+| `--from-stage` | `string` |  |  | one of `lawgo_build`, `lawgo_reconcile`, `official_aliases`, `official_renames`, `official_term_conflicts`, `official_homonyms`, `official_annex_refs` | Start at this step; earlier steps are skipped. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
 

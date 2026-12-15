@@ -600,6 +600,7 @@
    ],
    "producers": [
     "analysis.adr-measure",
+    "analysis.annex-refs",
     "analysis.base-vocab-build",
     "analysis.clauses",
     "analysis.extract-rules",
@@ -973,6 +974,22 @@
    ],
    "from": "collection.enumerate",
    "to": "analysis.analyses"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.annex-refs"
   },
   {
    "artifacts": [
@@ -1601,6 +1618,32 @@
    ],
    "from": "collection.enumerate",
    "to": "quality.rule-checks"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "docs_admrule",
+     "option": "--input-run",
+     "required": false
+    },
+    {
+     "artifact": "docs_ordinance",
+     "option": "--input-run",
+     "required": false
+    },
+    {
+     "artifact": "units_admrule",
+     "option": "--input-run",
+     "required": false
+    },
+    {
+     "artifact": "units_ordinance",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "collection.enumerate-ext",
+   "to": "analysis.annex-refs"
   },
   {
    "artifacts": [
@@ -5379,6 +5422,127 @@
    "summary": "Rule-based analyses on the graph",
    "summary_ko": "그래프에 대한 규칙 기반 분석",
    "target": "03_analyses"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.annex-refs",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "docs_admrule",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "docs_ordinance",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "units_admrule",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "units_ordinance",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.annex-refs"
+     ],
+     "option": "--snapshot",
+     "required": false,
+     "run_of_stage": "official_annex_refs",
+     "self": true
+    }
+   ],
+   "kind": "stage",
+   "name": "annex-refs",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    },
+    "snapshot": {
+     "help": "Read the same cache files as an earlier run of this analysis (run id or directory).",
+     "help_ko": "이 분석의 이전 실행과 같은 캐시 파일을 읽습니다 (실행 ID 또는 디렉터리).",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "optional": false,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "References to annex numbers that are not listed (F1)",
+   "summary_ko": "공식 목록에 없는 별표와 서식 번호 인용 (F1)",
+   "target": "official_annex_refs"
   },
   {
    "env": [
@@ -13141,7 +13305,8 @@
     "analysis.official-aliases",
     "analysis.official-renames",
     "analysis.official-term-conflicts",
-    "analysis.official-homonyms"
+    "analysis.official-homonyms",
+    "analysis.annex-refs"
    ],
    "summary": "Run every analysis of the official law.go.kr data whose inputs exist, in plan order (no model calls)",
    "summary_ko": "공식 law.go.kr 자료로 하는 분석을 입력이 있는 것부터 계획 순서대로 실행 (모델 호출 없음)",

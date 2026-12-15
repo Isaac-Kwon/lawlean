@@ -90,3 +90,28 @@ def terms_cache(cache: Path) -> Path:
                                       (s, "법 제4조에 따라 설립한 협회를 말한다.", "가나다에 관한 법률 시행령")))
     answer(cache, "lstrm/e.json", {"Law": "일치하는 법령용어가 없습니다."})
     return cache
+
+
+def annex_row(number, kind="별표", title="표", **ids):
+    return {"별표번호": number, "별표종류": kind, "별표명": title, **ids}
+
+
+def annex_workspace(graph_dir: Path, cache: Path, data: Path):
+    """An act, its decree and one ordinance with annex references, and the three official lists."""
+    laws = [law(ACT, "가나다에 관한 법률"), law(DECREE, "가나다에 관한 법률 시행령", "대통령령", ACT, mst=200)]
+    units = [unit("L000001.A1", "별표 1 및 별표 2에 따른다. 별지 제1호서식을 쓴다. 별표 3과 별표 1의2를 본다."),
+             unit("L000002.A1", "법 별표 4에 따른다. 「없는법」 별표 1도 같다. 이 영 별표 1을 본다.")]
+    lines(graph_dir / "laws.jsonl", laws)
+    lines(graph_dir / "units.jsonl", units)
+    lines(graph_dir / "docs_ordinance.jsonl", [{"uid": "O9", "file": "a/본문.md"}])
+    lines(graph_dir / "units_ordinance.jsonl", [unit("O9.A1", "별표 2를 적용한다. 「가나다에 관한 법률」 별표 1에 따른다.")])
+    path = data / "ordinance-kr" / "a" / "본문.md"
+    path.parent.mkdir(parents=True)
+    path.write_text("---\n자치법규일련번호: '555'\n---\n", encoding="utf-8")
+    act = dict(관련법령ID="000001", 관련법령일련번호="100")
+    answer(cache, "licbyl/all-p1.json", {"licBylSearch": {"licbyl": [
+        annex_row("000100", **act), annex_row("000200", title="삭제 <2020.1.1.>", **act),
+        annex_row("000100", "서식", **act),
+        annex_row("000100", 관련법령ID="000002", 관련법령일련번호="199")]}})
+    answer(cache, "ordinList/all-p1.json", {"OrdinSearch": {"law": {"자치법규ID": "9", "자치법규일련번호": "555"}}})
+    answer(cache, "ordinbyl/all-p1.json", {"licBylSearch": {"ordinbyl": annex_row("000100", 관련자치법규일련번호="555")}})

@@ -34,6 +34,10 @@ ITEMS: tuple[Item, ...] = (
          "Terms with differing official definitions (D2)", "법령용어사전에서 정의가 서로 다른 용어 (D2)", ("lstrm",), LAWS),
     Item("official_homonyms", "official-homonyms", "homonyms", "terms", "homonyms",
          "Homonyms among official definitions (D4)", "공식 정의에서 뜻이 다를 수 있는 동음이의 용어 (D4)", ("lstrm",), LAWS),
+    Item("official_annex_refs", "annex-refs", "annex-refs", "annex", "annex_refs",
+         "References to annex numbers that are not listed (F1)", "공식 목록에 없는 별표와 서식 번호 인용 (F1)", ("licbyl",),
+         (("laws", L01, True), ("units", L01, True), *((f"{k}_{c}", L01B, False)
+                                                      for k in ("docs", "units") for c in ("admrule", "ordinance")))),
 )
 
 BY_STAGE = {i.stage: i for i in ITEMS}
