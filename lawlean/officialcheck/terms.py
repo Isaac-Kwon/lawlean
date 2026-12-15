@@ -159,13 +159,17 @@ def _read(job: Job) -> dict[str, list[dict]]:
 
 TERM_COLS = [view.col("term", "Term", "text", "용어"), view.col("class", "Class", "text", "분류"),
              view.col("n_sources", "Laws", "int", "법령 수"), view.col("n_definitions", "Definitions", "int", "정의 수"),
+             view.col("among_statutes", "Class among corpus statutes", "text", "말뭉치 법령만 볼 때의 분류"),
+             view.col("n_statutes", "Corpus statutes", "int", "말뭉치 법령 수"),
              view.col("law_uid", "A defining law", "law_id", "정의한 법령"), view.col("sources", "Sources", "text", "출처"),
              view.col("definition_a", "Definition", "text", "정의"), view.col("definition_b", "Another definition", "text", "다른 정의")]
 
 
 def _term_row(entries: list[dict], cls: str) -> dict:
     distinct = list({d["key"]: d for d in entries if not d["borrowed"]}.values()) or entries
-    return {"term": entries[0]["term"], "class": cls, "n_sources": len({normalize_title(d["law"]) for d in entries}),
+    statutes = [d for d in entries if d["law_uid"]]                    # the rest come from administrative rules
+    return {"term": entries[0]["term"], "class": cls,
+            "among_statutes": classify(statutes) if len(statutes) > 1 else "", "n_statutes": len({d["law_uid"] for d in statutes}), "n_sources": len({normalize_title(d["law"]) for d in entries}),
             "n_definitions": len({d["key"] for d in entries}), "law_uid": _first_uid(entries),
             "sources": _sources(entries), "definition_a": distinct[0]["definition"][:200],
             "definition_b": distinct[1]["definition"][:200] if len(distinct) > 1 else ""}
@@ -176,14 +180,17 @@ def _term_row(entries: list[dict], cls: str) -> dict:
 def conflicts(job: Job) -> None:
     groups = _read(job)
     many = [_term_row(v, classify(v)) for v in groups.values() if len(v) > 1]
-    many.sort(key=lambda r: (r["class"], -r["n_definitions"], r["term"]))
+    many.sort(key=lambda r: (not r["among_statutes"].startswith("differs_"), r["class"], -r["n_definitions"], r["term"]))
     rows = [r for r in many if r["class"].startswith("differs_")]
     by_class = dict(sorted(Counter(r["class"] for r in many).items()))
     o_terms = job.table("terms.jsonl", many, intermediate=True)
     o_rows = job.table("rows.jsonl", rows)
     job.step("classify", "Terms defined more than once", "두 번 넘게 정의된 용어",
              {"terms": len(groups), "defined_more_than_once": len(many), **by_class}, [o_terms, o_rows])
-    counts = {"terms": len(groups), "defined_more_than_once": len(many), "candidates": len(rows), "class": by_class}
+    among = dict(sorted(Counter(r["among_statutes"] for r in many if r["among_statutes"]).items()))
+    counts = {"terms": len(groups), "defined_more_than_once": len(many), "candidates": len(rows),
+              "candidates_among_corpus_statutes": sum(v for k, v in among.items() if k.startswith("differs_")),
+              "class": by_class, "among_corpus_statutes": among}
     job.finish("official_term_conflicts", "Terms with differing official definitions", "정의가 서로 다른 법령 용어",
                CONFLICT_METHOD, counts,
                [(o_rows, "Differing definitions", "서로 다른 정의", TERM_COLS, rows),
@@ -198,6 +205,9 @@ markup, amendment tags, spaces and punctuation. Terms are compared with spaces r
 - `differs_across_families`: laws of different families (act with its decrees and rules) define the term differently.
 - `differs_within_family`, `differs_within_one_law`: inside one family or one law.
 - `other_definitions_only_borrow`, `same_definition`, `placeholder_term` (대통령령으로 정하는 ...): counted, not listed.
+
+The dictionary also takes definitions from administrative rules. `among_statutes` classifies a term over the sources that
+are statutes of the corpus alone (matched by title); `candidates_among_corpus_statutes` counts those that differ there.
 
 The count covers the dictionary as collected, so it is not the count of conflicts in the pinned corpus: the dictionary may
 miss definitions and may be newer than the pin. Different wording need not mean a different meaning. Rows are review
@@ -218,7 +228,7 @@ def homonyms(job: Job) -> None:
             sense_rows.append({"term": v[0]["term"], "sense": n, "law_uid": _first_uid(c), "n_laws":
                                len({normalize_title(d["law"]) for d in c}), "sources": _sources(c),
                                "definition": c[0]["definition"][:300]})
-    rows.sort(key=lambda r: (-r["senses"], -r["n_definitions"], r["term"]))
+    rows.sort(key=lambda r: (not r["among_statutes"].startswith("differs_"), -r["senses"], -r["n_definitions"], r["term"]))
     order = {r["term"]: i for i, r in enumerate(rows)}
     sense_rows.sort(key=lambda r: (order[r["term"]], r["sense"]))
     by_class = dict(sorted(Counter(r["class"] for r in rows).items()))
@@ -226,7 +236,9 @@ def homonyms(job: Job) -> None:
     o_rows = job.table("rows.jsonl", rows)
     job.step("senses", "Group the definitions of each term by wording", "용어별 정의를 문구 유사도로 묶음",
              {"terms": len(rows), **by_class}, [o_senses, o_rows])
-    counts = {"terms": len(groups), "candidates": len(rows), "senses": len(sense_rows), "class": by_class}
+    statutes = sum(r["among_statutes"] == "differs_across_families" for r in rows)
+    counts = {"terms": len(groups), "candidates": len(rows), "candidates_among_corpus_statutes": statutes,
+              "senses": len(sense_rows), "class": by_class}
     cols = [*TERM_COLS[:2], view.col("senses", "Wording groups", "int", "문구 묶음 수"), *TERM_COLS[2:]]
     job.finish("official_homonyms", "Homonyms among official definitions", "공식 정의의 동음이의 용어",
                HOMONYM_METHOD, counts,
@@ -244,7 +256,8 @@ Evidence that the same string need not be the same symbol (ADR 0004). Listed are
 between law families (source and comparison as in D2). `lstrm`'s own homonym flag is not used: it is N in every row.
 
 Definitions of a term are grouped by the Jaccard similarity of their character bigrams (single linkage, threshold
-{SIMILAR}). `dissimilar_senses`: two or more groups remain. `similar_wording`: one group.
+{SIMILAR}). `among_statutes` is the class over the corpus statutes alone (as in D2); those terms are listed first.
+`dissimilar_senses`: two or more groups remain. `similar_wording`: one group.
 
 Caveats: the grouping measures wording, not meaning: two groups can mean the same and one group can hide a difference.
 Rows are review candidates, not errors."""
