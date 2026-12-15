@@ -492,6 +492,9 @@ STAGES: list[Stage] = [
           required_params=("query",)),
 ]
 
+from lawlean.officialcheck import registry as _officialcheck  # noqa: E402  (lane LG3: law.go.kr checks)
+STAGES.extend(_officialcheck.stages(Stage, In, Out))
+
 # A rule or lean stage starts over in a fresh work directory, so invoking it again is safe and the daemon may
 # re-queue it after a restart (daemon-api.md §4).
 for _s in STAGES:
