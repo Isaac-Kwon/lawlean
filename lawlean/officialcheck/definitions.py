@@ -77,7 +77,7 @@ def recall(job: Job) -> None:
         rows.append({"term": d["term"], "class": cls, "law_uid": uid, "law": d["law"], "definition": d["definition"][:200],
                      "ours_in": ", ".join(elsewhere[:5]) + (f", +{len(elsewhere) - 5}" if len(elsewhere) > 5 else "")})
     rows.sort(key=lambda r: (r["class"], r["law_uid"], r["term"]))
-    extra = [{"term": r["term"], "class": "ours_only", "law_uid": uid, "definition": r.get("definition_text", "")[:200]}
+    extra = [{"term": r["term"], "class": "ours_only", "law_uid": uid, "definition": (r.get("definition_text") or "")[:200]}
              for uid in sorted(official) for k, r in sorted(ours.get(uid, {}).items()) if k not in official[uid]]
     stats["ours_only"] = len(extra)
     o_rows = job.table("rows.jsonl", rows)
@@ -159,7 +159,7 @@ def outside(job: Job) -> None:
         if len(k) >= 2 and r["law_uid"] in laws:
             families[k].add(root(r["law_uid"]))
             sources[k].append(laws[r["law_uid"]]["title"])
-            sample_def.setdefault(k, r.get("definition_text", "")[:200])
+            sample_def.setdefault(k, (r.get("definition_text") or "")[:200])
     job.step("vocabulary", "Defined terms of the dictionary and of our table", "사전과 우리 표의 정의어",
              {"official_terms": n_official, "terms": len(families), **dict(sorted(c.items()))})
 
