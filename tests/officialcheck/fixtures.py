@@ -114,4 +114,7 @@ def annex_workspace(graph_dir: Path, cache: Path, data: Path):
         annex_row("000100", "서식", **act),
         annex_row("000100", 관련법령ID="000002", 관련법령일련번호="199")]}})
     answer(cache, "ordinList/all-p1.json", {"OrdinSearch": {"law": {"자치법규ID": "9", "자치법규일련번호": "555"}}})
-    answer(cache, "ordinbyl/all-p1.json", {"licBylSearch": {"ordinbyl": annex_row("000100", 관련자치법규일련번호="555")}})
+    # the shape of ordinance rows: 별표번호 is the upload's sequence number, 별표종류 서식; only the title says what it is
+    ord_row = lambda number, title: annex_row(number, "서식", title, 관련자치법규일련번호="555")
+    answer(cache, "ordinbyl/all-p1.json", {"licBylSearch": {"ordinbyl": [
+        ord_row("000100", "[별표 1] 가 기준"), ord_row("000200", "[별지 제1호서식] 나 신청서")]}})

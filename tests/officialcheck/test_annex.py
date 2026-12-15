@@ -25,6 +25,36 @@ def test_annex_refs(tmp_path):
     assert job.counts["found"] == 4 and job.counts["by_corpus"]["admrule.corpus_not_given"] == 1
 
 
+def test_ordinance_titles():
+    t, f = annex.TABLE, annex.FORM
+
+    def listed(*titles):
+        lists = annex.Lists()
+        for i, title in enumerate(titles, 1):
+            lists.add_titled("O1", "1", {"별표번호": f"{i:04d}00", "별표종류": "서식", "별표명": title})
+        return lists.of("O1", "1")[0]
+
+    full = listed("[별표 1의2] 요금", "(별지 제3호서식) 대장", "별지 제5호~제7호서식", "[별표 4] 삭제 <2001.2.3.>",
+                  "서식9 계약서")
+    assert [annex.classify(full, *ref) for ref in ((t, 1, 2), (f, 3, 0), (f, 6, 0), (f, 9, 0), (t, 4, 0))] == \
+        ["found"] * 4 + ["deleted_annex"]
+    assert annex.classify(full, f, 1, 2) == "listed_as_other_kind" and annex.classify(full, t, 8, 0) == "missing_number"
+    # a title without a number may be any number of its kind: nothing of that kind is then a candidate
+    open_table = listed("[별표] 요금표", "[별지 제1호서식] 신청서")
+    assert annex.classify(open_table, t, 1, 0) == "only_unnumbered_annex"
+    assert annex.classify(open_table, f, 2, 0) == "missing_number"
+    unlabelled = listed("[별지 제1호서식] 신청서", "물품 조서")
+    assert annex.classify(unlabelled, f, 1, 0) == "found"
+    assert annex.classify(unlabelled, f, 2, 0) == "list_not_numbered"
+    assert annex.classify(unlabelled, t, 1, 0) in annex.UNCHECKED
+
+    ranged = listed("별지 제1호서식- 제4호서식", "별표1-3")
+    assert {annex.classify(ranged, f, 4, 0), annex.classify(ranged, t, 2, 0)} == {"found"}
+    others = listed("[별지 제1호서식외]")
+    assert annex.classify(others, f, 9, 0) == "list_not_numbered"
+    assert annex.classify(listed("[별표 1 가 기준] 외"), t, 3, 0) == "list_not_numbered"
+
+
 def test_qualifiers():
     laws = {u: d for u, d in ((fx.ACT, fx.law(fx.ACT, "가나다에 관한 법률")),
                               (fx.DECREE, fx.law(fx.DECREE, "가나다에 관한 법률 시행령", "대통령령", fx.ACT)))}
@@ -37,3 +67,4 @@ def test_qualifiers():
     assert told("「가나다에 관한 법률」 제52조부터 제55조까지 및 별표 10를 준용한다.") == [("별표 10", fx.ACT, None)]
     assert told("법 제3조에 따른 별지 제5호서식") == [("별지 제5호", fx.DECREE, fx.ACT)]
     assert told("이 영 별표 1과 법 별표 2") == [("별표 1", fx.DECREE, None), ("별표 2", fx.ACT, None)]
+    assert told("영“별표 1의2” 제2호") == [("별표 1의2", fx.DECREE, None)]
