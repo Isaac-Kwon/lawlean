@@ -99,7 +99,10 @@ def skip_reason(data: Path, sid: str, params: dict) -> str | None:
     if missing:
         return f"no collected {', '.join(missing)} answers (run `collection lawgo-collect-all`)"
     if sid == "official_interp_findings" and not params.get("findings"):
-        return "no --findings given: name the runs of review candidates to join (for example a check run)"
+        from lawlean.interp.findings import DEFAULT_STAGES
+        cur = Path(data).parent / "out" / "current"
+        if not any((cur / f"{st}.txt").is_file() for st in DEFAULT_STAGES):
+            return "no --findings given and no current check or official runs to join"
     if sid == "official_interp_questions":
         from lawlean.platform import config
         if not Path(params.get("questions") or config.repo_root() / "pipa" / "REVIEW.md").is_file():

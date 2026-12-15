@@ -80,9 +80,22 @@ COLS_CODE = [view.col("code", "Code", "text", "검사 코드"), view.col("findin
              view.col("baseline", "Share of all articles", "percent", "전체 조문 비율"), view.col("lift", "Share / baseline", "number", "비율 ÷ 기준")]
 
 
+# the stages whose current runs are joined when --findings is not given
+DEFAULT_STAGES = ("17_check", "official_aliases", "official_renames", "official_term_conflicts", "official_annex_refs")
+
+
+def current_runs(runs: Path | None) -> list[str]:
+    """Run ids of the current runs of DEFAULT_STAGES (out/current/<stage>.txt beside the runs directory)."""
+    if runs is None:
+        return []
+    cur = Path(runs).parent / "current"
+    return [f.read_text(encoding="utf-8").strip() for st in DEFAULT_STAGES
+            if (f := cur / f"{st}.txt").is_file() and f.read_text(encoding="utf-8").strip()]
+
+
 def run(job: IJob) -> None:
     a = job.args
-    refs = list(a.findings or [])
+    refs = list(a.findings or []) or current_runs(getattr(a, "runs", None))
     if not refs:
         raise SystemExit("--findings is required: runs or files of review candidates (defects.jsonl, rows.jsonl)")
     threshold = int(a.threshold or index.THRESHOLD)

@@ -42,3 +42,15 @@ def test_findings_need_a_source(tmp_path):
     g, c = fx.graph(tmp_path / "g"), fx.cache(tmp_path / "cache")
     with pytest.raises(SystemExit):
         analyse("findings", tmp_path, g, c)
+
+
+def test_findings_default_to_current_runs(tmp_path):
+    from lawlean.interp.findings import current_runs
+    runs = tmp_path / "out" / "runs"
+    runs.mkdir(parents=True)
+    cur = tmp_path / "out" / "current"
+    cur.mkdir()
+    (cur / "17_check.txt").write_text("20261215-000000-17_check-aaaa\n", encoding="utf-8")
+    (cur / "official_annex_refs.txt").write_text("20261215-000001-official_annex_refs-bbbb", encoding="utf-8")
+    assert current_runs(runs) == ["20261215-000000-17_check-aaaa", "20261215-000001-official_annex_refs-bbbb"]
+    assert current_runs(None) == []

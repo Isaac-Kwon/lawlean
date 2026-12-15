@@ -149,7 +149,7 @@ def skip_reason(cfg, sid: str, params: dict) -> str | None:
     if sid not in ITEMS:
         return None
     cache = Path(cfg.data, "collection", "lawgo-api")
-    missing = [t for t in ITEMS[sid][3] if not any((cache / t).glob("*.json"))]
+    missing = [t for t in ITEMS[sid][3] if not any((cache / t).rglob("*.json"))]   # some targets are sharded (admrul/00/…)
     if missing:
         return "not collected: " + ", ".join(missing)
     if sid == "official_notice_delegation" and not Path(cfg.data, "admrule-kr").is_dir():
