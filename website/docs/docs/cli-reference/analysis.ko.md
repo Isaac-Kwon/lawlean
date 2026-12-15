@@ -17,6 +17,8 @@
 | [`foundation-measure`](#analysis-foundation-measure) | sym 답이 술어를 어떻게 이름 붙이는지 측정 (ADR 0004) |
 | [`gosi-link`](#analysis-gosi-link) | 행정규칙을 이를 위임한 법령 조항에 연결 (Q3.1) |
 | [`implicit-terms`](#analysis-implicit-terms) | 법령 간 암묵적 용어 링크 |
+| [`interp-index`](#analysis-interp-index) | 해석례가 인용하는 조문을 단위 ID로 색인하고 건수를 셈 (E1) |
+| [`interp-vs-findings`](#analysis-interp-vs-findings) | 검토 후보가 해석례가 있는 규정에 놓이는지 확인 (E2) |
 | [`law-dates`](#analysis-law-dates) | 고정 스냅샷의 날짜 표와 날짜 기반 질의 (Q1.1) |
 | [`legal-checks`](#analysis-legal-checks) | 법령 특유의 구조와 점검 |
 | [`official-aliases`](#analysis-official-aliases) | 공식 법령 약칭 사전을 만들고 그래프의 인용과 대조 (C1) |
@@ -446,6 +448,80 @@ lawlean-cli analysis implicit-terms --job
 | `--max-cand` | `integer` |  |  | 자유 입력 (number) | 용어마다 남기는 후보 링크의 최대 수. |
 | `--verbose` (공통) | `integer` |  |  | 자유 입력 (number) | 더 자세히 출력합니다. |
 | `--quiet` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis interp-index` { #analysis-interp-index }
+
+해석례가 인용하는 조문을 단위 ID로 색인하고 건수를 셈 (E1)
+
+종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.interp-index">명령 흐름</a>
+
+해석례가 인용하는 조문을 단위 ID로 색인하고 건수를 셈 (E1). 앞선 실행의 산출물을 읽습니다: `laws`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `tool_output`.
+
+**예시**
+
+```bash
+lawlean-cli analysis interp-index
+lawlean-cli analysis interp-index --job
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--cache` | `string` |  |  | 자유 입력 (path) | law.go.kr 캐시 디렉터리입니다. 기본값은 data/collection/lawgo-api입니다. |
+| `--snapshot` | `string` |  |  | `runs`에서 | 이 분석의 이전 실행과 같은 캐시 파일을 읽습니다 (실행 ID 또는 디렉터리). |
+| `--date` | `string` |  |  | 자유 입력 (text) | 기준일 YYYY-MM-DD. 기본값은 2026-12-09입니다. |
+| `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다 (uid 또는 제명). |
+| `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본 행 수를 sample.jsonl에 씁니다 (고정 시드). |
+| `--settle` | `number` |  |  | 자유 입력 (number) | 이 초 수 안에 쓰인 캐시 파일은 건너뜁니다 (수집기가 쓰는 중일 수 있습니다). |
+| `--fields` | `string` |  |  | 자유 입력 (text) | 인용을 읽을 해석례 항목(쉼표로 구분). 기본값은 안건명,질의요지,관련법령입니다. |
+| `--threshold` | `integer` |  |  | 자유 입력 (number) | 규정을 '해석이 많음'으로 보는 해석 건수. 기본값은 10입니다. |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis interp-vs-findings` { #analysis-interp-vs-findings }
+
+검토 후보가 해석례가 있는 규정에 놓이는지 확인 (E2)
+
+종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.interp-vs-findings">명령 흐름</a>
+
+검토 후보가 해석례가 있는 규정에 놓이는지 확인 (E2). 앞선 실행의 산출물을 읽습니다: `laws`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `tool_output`.
+
+**예시**
+
+```bash
+lawlean-cli analysis interp-vs-findings
+lawlean-cli analysis interp-vs-findings --job
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--cache` | `string` |  |  | 자유 입력 (path) | law.go.kr 캐시 디렉터리입니다. 기본값은 data/collection/lawgo-api입니다. |
+| `--snapshot` | `string` |  |  | `runs`에서 | 이 분석의 이전 실행과 같은 캐시 파일을 읽습니다 (실행 ID 또는 디렉터리). |
+| `--date` | `string` |  |  | 자유 입력 (text) | 기준일 YYYY-MM-DD. 기본값은 2026-12-09입니다. |
+| `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다 (uid 또는 제명). |
+| `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본 행 수를 sample.jsonl에 씁니다 (고정 시드). |
+| `--settle` | `number` |  |  | 자유 입력 (number) | 이 초 수 안에 쓰인 캐시 파일은 건너뜁니다 (수집기가 쓰는 중일 수 있습니다). |
+| `--findings` (반복 가능) | `string` |  |  | `runs`에서; `@파일` 가능 | 결합할 검토 후보의 실행 또는 파일 (검사 실행의 defects.jsonl, 분석의 rows.jsonl). |
+| `--index` | `string` |  |  | `runs`에서 | 모든 해석례를 다시 읽는 대신 해석 색인 실행의 인용을 다시 씁니다 (실행 ID 또는 디렉터리). |
+| `--fields` | `string` |  |  | 자유 입력 (text) | 인용을 읽을 해석례 항목(쉼표로 구분). 기본값은 안건명,질의요지,관련법령입니다. |
+| `--threshold` | `integer` |  |  | 자유 입력 (number) | 규정을 '해석이 많음'으로 보는 해석 건수. 기본값은 10입니다. |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |

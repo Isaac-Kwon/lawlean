@@ -690,6 +690,8 @@
     "analysis.extract-rules",
     "analysis.foundation-measure",
     "analysis.gosi-link",
+    "analysis.interp-index",
+    "analysis.interp-vs-findings",
     "analysis.law-dates",
     "analysis.official-aliases",
     "analysis.official-homonyms",
@@ -899,6 +901,17 @@
   {
    "artifacts": [
     {
+     "artifact": null,
+     "option": "--findings",
+     "required": false
+    }
+   ],
+   "from": "analysis.annex-refs",
+   "to": "analysis.interp-vs-findings"
+  },
+  {
+   "artifacts": [
+    {
      "artifact": "analysis",
      "option": "--input-run",
      "required": false
@@ -976,6 +989,17 @@
   {
    "artifacts": [
     {
+     "artifact": "tool_output",
+     "option": "--index",
+     "required": false
+    }
+   ],
+   "from": "analysis.interp-index",
+   "to": "analysis.interp-vs-findings"
+  },
+  {
+   "artifacts": [
+    {
      "artifact": "analysis",
      "option": "--input-run",
      "required": false
@@ -994,6 +1018,39 @@
    ],
    "from": "analysis.legal-checks",
    "to": "quality.check"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": null,
+     "option": "--findings",
+     "required": false
+    }
+   ],
+   "from": "analysis.official-aliases",
+   "to": "analysis.interp-vs-findings"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": null,
+     "option": "--findings",
+     "required": false
+    }
+   ],
+   "from": "analysis.official-renames",
+   "to": "analysis.interp-vs-findings"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": null,
+     "option": "--findings",
+     "required": false
+    }
+   ],
+   "from": "analysis.official-term-conflicts",
+   "to": "analysis.interp-vs-findings"
   },
   {
    "artifacts": [
@@ -1172,6 +1229,38 @@
    ],
    "from": "collection.enumerate",
    "to": "analysis.implicit-terms"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.interp-index"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.interp-vs-findings"
   },
   {
    "artifacts": [
@@ -2966,6 +3055,17 @@
    ],
    "from": "llm.sym-run",
    "to": "quality.coverage"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": null,
+     "option": "--findings",
+     "required": false
+    }
+   ],
+   "from": "quality.check",
+   "to": "analysis.interp-vs-findings"
   },
   {
    "artifacts": [
@@ -6606,6 +6706,212 @@
    "summary": "Implicit cross-law term links",
    "summary_ko": "법령 간 암묵적 용어 링크",
    "target": "03g_implicit_terms"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.interp-index",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.interp-index"
+     ],
+     "option": "--snapshot",
+     "required": false,
+     "run_of_stage": "official_interp_index",
+     "self": true
+    }
+   ],
+   "kind": "stage",
+   "name": "interp-index",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    },
+    "snapshot": {
+     "help": "Read the same cache files as an earlier run of this analysis (run id or directory).",
+     "help_ko": "이 분석의 이전 실행과 같은 캐시 파일을 읽습니다 (실행 ID 또는 디렉터리).",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "optional": false,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Article-level index of interpretations (E1)",
+   "summary_ko": "해석례가 인용하는 조문을 단위 ID로 색인하고 건수를 셈 (E1)",
+   "target": "official_interp_index"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.interp-vs-findings",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.interp-vs-findings"
+     ],
+     "option": "--snapshot",
+     "required": false,
+     "run_of_stage": "official_interp_findings",
+     "self": true
+    },
+    {
+     "artifact": null,
+     "from": [
+      "quality.check",
+      "analysis.official-aliases",
+      "analysis.official-renames",
+      "analysis.official-term-conflicts",
+      "analysis.annex-refs"
+     ],
+     "option": "--findings",
+     "required": false,
+     "run_of_stage": "17_check,official_aliases,official_renames,official_term_conflicts,official_annex_refs",
+     "self": false
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.interp-index"
+     ],
+     "option": "--index",
+     "required": false,
+     "run_of_stage": "official_interp_index",
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "interp-vs-findings",
+   "options": {
+    "findings": {
+     "help": "Runs or files of review candidates to join (a check run's defects.jsonl, an analysis's rows.jsonl).",
+     "help_ko": "결합할 검토 후보의 실행 또는 파일 (검사 실행의 defects.jsonl, 분석의 rows.jsonl).",
+     "multiple": true,
+     "type": "string"
+    },
+    "index": {
+     "help": "Reuse the citations of an interpretation-index run instead of reading every interpretation again (run id or directory).",
+     "help_ko": "모든 해석례를 다시 읽는 대신 해석 색인 실행의 인용을 다시 씁니다 (실행 ID 또는 디렉터리).",
+     "multiple": false,
+     "type": "string"
+    },
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    },
+    "snapshot": {
+     "help": "Read the same cache files as an earlier run of this analysis (run id or directory).",
+     "help_ko": "이 분석의 이전 실행과 같은 캐시 파일을 읽습니다 (실행 ID 또는 디렉터리).",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "optional": false,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Review candidates on interpreted provisions (E2)",
+   "summary_ko": "검토 후보가 해석례가 있는 규정에 놓이는지 확인 (E2)",
+   "target": "official_interp_findings"
   },
   {
    "env": [
@@ -14052,7 +14358,9 @@
     "analysis.official-deleted-refs",
     "analysis.official-cross-ministry",
     "analysis.official-relation-types",
-    "analysis.official-lex-specialis"
+    "analysis.official-lex-specialis",
+    "analysis.interp-index",
+    "analysis.interp-vs-findings"
    ],
    "summary": "Run every analysis of the official law.go.kr data whose inputs exist, in plan order (no model calls)",
    "summary_ko": "공식 law.go.kr 자료로 하는 분석을 입력이 있는 것부터 계획 순서대로 실행 (모델 호출 없음)",
