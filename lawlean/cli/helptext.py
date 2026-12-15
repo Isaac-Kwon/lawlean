@@ -1255,6 +1255,7 @@ KO.update({
     "`laws.jsonl` of the corpus the batches were made from; default: the legacy `out/` folder.":
         "배치를 만든 말뭉치의 `laws.jsonl` 파일. 기본값은 예전 `out/` 폴더입니다.",
     "`plan.tsv` of the batch run: adds the articles sent per law.": "배치 실행의 `plan.tsv` 파일. 법령별로 보낸 조문 수를 더합니다.",
+    "write view.json here (reconcile; default: inside the run)": "`view.json` 파일을 쓸 위치(`reconcile`, 기본값: 실행 디렉터리 안).",
     "Read only the cache files an earlier run recorded (run id, directory or file).":
         "이전 실행이 기록한 캐시 파일만 읽습니다(실행 ID, 디렉터리 또는 파일).",
 })

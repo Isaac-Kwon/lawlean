@@ -317,12 +317,14 @@ def deleted_refs(a, cache: Cache, board: Board, dest: Path) -> None:
                      "class": order(units, src, law, when) if when else "order_unknown",
                      **({"broken_grade": grade} if grade else {})})
 
+    seen_kinds: Counter = Counter()
     for i, (e, what, dst_law, when, source) in enumerate(hits):
         name = pin[dst_law]["title"] if dst_law in pin else (versions.get(dst_law) or [{}])[-1].get("name", "")
         add(e["src"], e["src"].split(".")[0], e.get("dst_missing") or e["dst"], name, what, e.get("surface", ""), when,
             source, grades.get((e["src"], e.get("dst_missing") or e["dst"]), ""))
         board.tick(i + 1, len(hits) + len(delegated))
-        board.peek(rows, dict(Counter(r["target_kind"] for r in rows)))
+        seen_kinds[what] += 1
+        board.peek(rows, dict(seen_kinds))
     for uid, src, kind, link, when in delegated:
         add(src, uid, f"{kind}:{link['serial']}", link["title"], "deleted_record", link["link"], when, "delHst")
 
