@@ -144,7 +144,8 @@ class Job:
                 for i, x in enumerate(xs, 1):
                     self.tick("snapshot", i, len(xs), f"{x.parent.name}/{x.name}")
                     yield x
-            rows, c = lawgo_links.take_snapshot(self.cache, targets, self.settle, track)
+            # 0 means "every file": a file system time can be a little ahead of the clock
+            rows, c = lawgo_links.take_snapshot(self.cache, targets, self.settle if self.settle > 0 else -3600.0, track)
             too_new = {k: v for k, v in c.items() if ":" in k}
         have = {r["path"].split("/")[0] for r in rows}
         missing = [t for t in required if t not in have]
