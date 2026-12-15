@@ -387,6 +387,11 @@ def variant_current_ids(out: Path) -> dict[str, str]:
     return found
 
 
+def is_overlay_graph(run: Run) -> bool:
+    params = run.m.get("params")
+    return run.stage == "02_build_graph" and isinstance(params, dict) and bool(params.get("overlay"))
+
+
 class Store:
     """All runs below one out/ directory."""
 
@@ -483,11 +488,29 @@ class Store:
         ref = pointer.read_text(encoding="utf-8").strip()
         return not any(r.id == ref for r in self.all())
 
+    def variant_reason(self, run: Run) -> str | None:
+        """Why a run is a variant that does not become current by itself, or None: it, or a run it was made from, is a
+        graph built on an overlay (`02_build_graph` with `overlay`). The pinned-text graph and what is derived from it
+        stay current; `runs adopt` can still make a variant current on request."""
+        seen, queue = set(), [run]
+        while queue:
+            r = queue.pop()
+            seen.add(r.id)
+            if is_overlay_graph(r):
+                return (f"overlay variant ({r.id} is a graph of overlaid texts): not made current by itself; "
+                        "`lawlean-cli runs adopt` does it on request")
+            for rid in r.m.get("parent_runs") or []:
+                if rid not in seen:
+                    parent = read(self.out / "runs" / rid / "manifest.json", self.workspace)
+                    if parent:
+                        queue.append(parent)
+        return None
+
     def adopt_first(self, run: Run, pins: dict[str, str]) -> tuple[bool, str | None]:
         """The one adoption rule, for every stage: a succeeded run with no adoption problem becomes current when the
         stage has no usable pointer (none, or one naming a run that is gone). Otherwise the current run stays.
         -> (is current now, why not)."""
-        why = self.adoption_problem(run, pins)
+        why = self.adoption_problem(run, pins) or self.variant_reason(run)
         if why:
             return False, why
         cur = self.pointer(run.stage)

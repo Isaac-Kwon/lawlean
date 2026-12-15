@@ -129,6 +129,12 @@ else from the newest unscoped succeeded run of it that can be adopted.
 any current run, and each step that succeeds is adopted at once, replacing the current run. A failed run is not
 adopted; the steps before it stay current, and `--from-stage` reads them.
 
+A graph built on an overlay (`02_build_graph` with `overlay`: an `inforce_convert` run or a directory) is a variant.
+It records every overlay file and its hash as inputs, keeps the overlaid `laws.jsonl`, `units.jsonl` and `parsed/` as its
+own outputs (stages that read this graph take them from it, not from `01_enumerate`), and works on copies of its inputs.
+Neither it nor any run made from it becomes current by itself, also when the stage has no usable pointer; explicit
+adoption still works.
+
 Existing scripts expect one `--out` directory that holds several stages' files. The adapter builds a scratch
 `work_dir` under `runs/<run_id>/work/` from the input runs (copies; hard links only for files the stage never
 opens for writing, falling back to a copy when linking fails; no junctions or symlinks), runs the script there,

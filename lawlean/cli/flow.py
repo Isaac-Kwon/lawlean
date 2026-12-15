@@ -79,6 +79,8 @@ def build_flow(doc: dict | None = None) -> dict:
     for s in stages.STAGES:
         cid = command_of(s.id)
         for o in s.outputs:
+            if o.when:          # only a variant run writes it: not where a plan gets the artifact from
+                continue
             if cid and cid not in producers.setdefault(o.artifact, []):
                 producers[o.artifact].append(cid)
 
@@ -111,6 +113,8 @@ def build_flow(doc: dict | None = None) -> dict:
                     if made is None or i.artifact not in {o.artifact for o in made.outputs}:
                         gaps["unproduced_artifacts"].append(f"{c['id']}: {i.artifact} from {i.from_stage}")
                 for o in s.outputs:
+                    if o.when:
+                        continue
                     node["outputs"].append({"artifact": o.artifact, "paths": list(o.paths()), "optional": o.optional})
             else:
                 node["outputs"].append({"artifact": TOOL_OUTPUT, "paths": list(stages.ART[TOOL_OUTPUT]), "optional": True,

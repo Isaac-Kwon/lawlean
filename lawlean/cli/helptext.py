@@ -272,7 +272,7 @@ STAGE_PARAM: dict[tuple[str, str], str] = {
     ("lawgo_collect_all", "plain"): "Write status lines instead of the dashboard.",
     ("lawgo_collect_all", "glyphs"): "Characters of the dashboard: `auto` (ASCII in a classic console with a CJK code page), `unicode`, `basic` or `ascii`.",
     ("lawgo_collect_all", "no_color"): "Draw the dashboard without colours (the NO_COLOR variable does the same).",
-    ("02_build_graph", "overlay"): "Directory laid out like the pinned corpus (kr/<dir>/<kind>.md): a law in it replaces the pinned law with the same id before the graph is built.",
+    ("02_build_graph", "overlay"): "In-force texts to build on: an inforce_convert run, or a directory laid out like the pinned corpus (kr/<dir>/<kind>.md). A law in it replaces the pinned law with the same id. The run is a variant and is not made current by itself.",
     ("02_build_graph", "note"): "Free text recorded in the run manifest.",
     ("02_build_graph", "lawgo_cache"): "Directory with cached law.go.kr answers: also writes edges_lawgo_admrule.jsonl.",
     ("02_build_graph", "snapshot"): "Read the cached files this snapshot lists instead of taking a new snapshot of the cache.",
@@ -1004,8 +1004,8 @@ KO: dict[str, str] = {
         "대시보드 글자 모양입니다. `auto`는 CJK 코드 페이지의 구형 콘솔에서 ASCII를 고르고, 나머지는 `unicode`, `basic`, `ascii`입니다.",
     "Draw the dashboard without colours (the NO_COLOR variable does the same).":
         "대시보드를 색 없이 그립니다(NO_COLOR 환경변수도 같은 효과입니다).",
-    "Directory laid out like the pinned corpus (kr/<dir>/<kind>.md): a law in it replaces the pinned law with the same id before the graph is built.":
-        "고정 말뭉치와 같은 구조(kr/<디렉터리>/<종류>.md)의 디렉터리입니다. 여기 있는 법령이 같은 ID의 고정 법령을 대신해 그래프를 만듭니다.",
+    "In-force texts to build on: an inforce_convert run, or a directory laid out like the pinned corpus (kr/<dir>/<kind>.md). A law in it replaces the pinned law with the same id. The run is a variant and is not made current by itself.":
+        "그래프를 만들 때 쓸 시행 본문: inforce_convert 실행 또는 고정 코퍼스와 같은 구조(kr/<dir>/<kind>.md)의 디렉터리. 안의 법령은 id가 같은 고정 법령을 대신합니다. 이 실행은 변형본이며 저절로 현재 실행이 되지 않습니다.",
     "Directory with cached law.go.kr answers: also writes edges_lawgo_admrule.jsonl.":
         "캐시한 국가법령정보 답변 디렉터리입니다. edges_lawgo_admrule.jsonl도 함께 씁니다.",
     "Read the cached files this snapshot lists instead of taking a new snapshot of the cache.":

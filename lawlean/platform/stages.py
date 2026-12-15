@@ -24,6 +24,7 @@ ART: dict[str, tuple[str, ...]] = {
     "terms": ("terms.jsonl",),
     "term_uses": ("term_uses.jsonl",),
     "law_graph": ("law_nodes.csv", "law_edges.csv", "law_order.json"),
+    "overlay_report": ("overlay.json", "overlay_replaced.jsonl"),
     "article_order": ("article_order/",),
     "delegation_fills": ("delegation_fills.jsonl",),
     "lawgo_links": ("lawgo_snapshot.jsonl", "edges_lawgo_admrule.jsonl", "edges_lawgo_ordinance.jsonl"),
@@ -82,6 +83,8 @@ ARTIFACT_DOC: dict[str, tuple[str, str]] = {
     "term_uses": ("Places where a defined term is used.", "정의어가 쓰인 위치 목록."),
     "law_graph": ("Law-level graph: node and edge tables (CSV) and the law order.", "법령 단위 그래프(노드와 간선 CSV)와 법령 순서."),
     "article_order": ("Article order within each law.", "법령별 조문 순서."),
+    "overlay_report": ("Laws an overlay replaced or added (file hashes) and the pinned rows they replaced.",
+                       "오버레이가 바꾸거나 더한 법령(파일 해시)과 바뀐 고정 법령 줄."),
     "delegation_fills": ("Delegation wording a subordinate statute repeats from its parent.", "하위 법령이 상위 법령에서 그대로 옮긴 위임 문구."),
     "lawgo_links": ("Delegation links taken from the law.go.kr answers.", "law.go.kr 응답에서 가져온 위임 연결."),
     "graph_report": ("Report of the graph build, with unresolved names.", "그래프 구축 보고서와 풀리지 않은 이름 목록."),
@@ -143,6 +146,7 @@ class Out:
     artifact: str
     path: str | None = None          # default: every path of ART[artifact]
     optional: bool = False
+    when: str | None = None          # written (and then required) only when this parameter is set
 
     def paths(self) -> tuple[str, ...]:
         return (self.path,) if self.path else ART[self.artifact]
@@ -266,7 +270,10 @@ STAGES: list[Stage] = [
           [*OUT_ARGS, *flag("--max-term-uses", "max_term_uses"), *flag("--workers", "workers")],
           inputs=[*BASE_IN, In("parsed_docs", L01), In("aliases", "02a_alias_table", False)],
           outputs=[Out("edges"), Out("terms"), Out("term_uses"), Out("law_graph"), Out("article_order"),
-                   Out("graph_report"), Out("delegation_fills", optional=True), Out("lawgo_links", optional=True)],
+                   Out("graph_report"), Out("delegation_fills", optional=True), Out("lawgo_links", optional=True),
+                   # an overlay graph keeps the enumeration it rewrote, so later stages read the overlaid text
+                   *[Out(a, optional=True, when="overlay")
+                     for a in ("laws", "units", "parsed_docs", "overlay_report")]],
           params={"max_term_uses": INT, "workers": INT}),
     Stage("02b_ext_graph", "References of administrative rules and ordinances", "02b_ext_graph.py",
           [*OUT_ARGS, *flag("--corpus", "corpus"), *flag("--limit", "limit")],

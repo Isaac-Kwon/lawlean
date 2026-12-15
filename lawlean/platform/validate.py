@@ -464,8 +464,9 @@ def check_verify_refs(ctx: Context):
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True)
     # the graph run holds edges; laws and units come from the runs it read
+    own = {o["artifact"] for o in graph.m.get("outputs", [])}      # an overlay graph holds its own laws and units
     for i in graph.m.get("inputs", []):
-        if i.get("type") == "run" and i.get("artifact") in ("laws", "units"):
+        if i.get("type") == "run" and i.get("artifact") in ("laws", "units") and i["artifact"] not in own:
             src = input_run(ctx, i["run_id"])
             p = inside(src, i["file"])
             if not p.is_file() or runs.sha256_file(p) != i["sha256"]:

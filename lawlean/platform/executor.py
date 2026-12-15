@@ -66,6 +66,56 @@ def effective_params(cfg: Config, stage: stages.Stage, params: dict, laws: list[
     return out
 
 
+# ---------- overlay ----------
+
+def overlay_source(cfg: Config, ref: str) -> tuple[Path, runs.Run | None]:
+    """The `overlay` parameter of 02_build_graph -> (overlay directory, the inforce_convert run naming it or None).
+    ``ref``: a directory laid out like the pinned corpus (kr/<dir>/<kind>.md), or an inforce_convert run (id or
+    directory): its directory is the ``--overlay`` the run's command wrote to."""
+    store = runs.Store(cfg.out, cfg.workspace)
+    path = Path(ref)
+    if path.is_dir() and not (path / "inforce_convert.json").is_file():
+        return path.resolve(), None
+    try:
+        run = runs.read(path / "manifest.json", cfg.workspace) if path.is_dir() else store.get(ref)
+    except runs.RunError as e:
+        raise StageError(f"bad params for 02_build_graph: overlay is neither a directory nor a run: {e}") from None
+    if run is None or run.stage != "inforce_convert":
+        raise StageError(f"bad params for 02_build_graph: overlay run {ref} is not an inforce_convert run")
+    if run.status != "succeeded":
+        raise StageError(f"input run {run.id} is not usable: status is {run.status}")
+    command = run.m.get("command") or []
+    if "--overlay" not in command[:-1]:
+        raise StageError(f"input run {run.id} is not usable: its command names no overlay directory")
+    named = command[command.index("--overlay") + 1]           # recorded without the checkout or workspace prefix
+    d = (repo_root() / named[len("lawlean/"):]) if named.startswith("lawlean/") else (cfg.workspace / named)
+    if not d.is_dir():
+        raise StageError(f"missing_input: the overlay directory of {run.id} is not here: {named}")
+    # a later conversion from another in-force list writes into the same directory
+    try:
+        listed = json.loads((run.dir / "inforce_convert.json").read_text(encoding="utf-8"))["version_list_run"]
+        now = json.loads((d / "manifest.json").read_text(encoding="utf-8"))["version_list_run"]
+    except (OSError, ValueError, KeyError) as e:
+        raise StageError(f"input run {run.id} is not usable: {type(e).__name__}: {e}") from None
+    if listed != now:
+        raise StageError(f"input run {run.id} is not usable: the overlay directory now holds the conversion of "
+                         f"{now}, not of {listed}")
+    return d.resolve(), run
+
+
+def overlay_inputs(cfg: Config, directory: Path) -> list[dict]:
+    """One manifest input per overlay file (the files lawlean.graph.overlay reads)."""
+    out = []
+    for f in sorted(directory.glob("kr/*/*.md")):
+        rel = cfg.rel(f)
+        if Path(rel).is_absolute():                     # outside the workspace: relative to the overlay directory
+            rel = "overlay/" + f.relative_to(directory).as_posix()
+        out.append({"type": "file", "file": rel, "sha256": runs.sha256_file(f), "artifact": "overlay"})
+    if not out:
+        raise StageError(f"missing_input: no kr/*/*.md file in the overlay {directory.name}")
+    return out
+
+
 # ---------- inputs ----------
 
 def _expected_paths(spec: stages.In) -> tuple[str, ...]:
@@ -100,11 +150,20 @@ def resolve_inputs(store: runs.Store, stage: stages.Stage, explicit: list[str],
     used: set[str] = set()
     out: list[tuple[runs.Run, dict]] = []
     pinned = pins.pinned()
+    # A graph built on an overlay keeps its own laws, units and parsed/: a stage that reads that graph takes them
+    # from it, never the pinned enumeration.
+    overlaid = None
+    if any(i.from_stage == "02_build_graph" for i in stage.inputs):
+        mine = [r for r in (*given, *made) if r.stage == "02_build_graph"]
+        graph = mine[0] if mine else store.current("02_build_graph")
+        overlaid = graph if graph and runs.is_overlay_graph(graph) else None
     for spec in wanted_inputs(stage, params or {}):
         variant = stages.input_variant(stage.id, spec, params or {})
         given_sorted = sorted(given, key=lambda r: r.stage != spec.from_stage)
         srcs = [r for r in given_sorted if _matching(r, spec)
                 and (not variant or not runs.variants(r) or variant in runs.variants(r))]
+        if overlaid and spec.from_stage == "01_enumerate" and _matching(overlaid, spec):
+            srcs = [overlaid]
         if (stage.id, spec.from_stage) != ("16_sym_compare", "13_sym_run"):
             srcs = srcs[:1]                                     # only the comparison reads several runs
         if not srcs and (spec.from_stage, variant) not in skipped:
@@ -178,7 +237,9 @@ def expand_command(cfg: Config, stage: stages.Stage, params: dict, work: Path) -
     """The contract command template -> argv. An unset {param:x} also drops the flag before it."""
     if stage.kind == "tool":
         params = {k: _run_dir(cfg, v) for k, v in params.items()}
-    elif stage.id in parity.RUN_DIR_PARAMS:       # a parameter that names a run reaches the script as the run's directory
+    if stage.id == "02_build_graph" and params.get("overlay"):
+        params = {**params, "overlay": str(overlay_source(cfg, params["overlay"])[0])}
+    if stage.id in parity.RUN_DIR_PARAMS:       # a parameter that names a run reaches the script as the run's directory
         params = {k: _run_dir(cfg, v) if k in parity.RUN_DIR_PARAMS[stage.id] else v for k, v in params.items()}
     if stage.id == "q7_rule_checks" and isinstance(params.get("sanctions"), str):
         d = Path(_run_dir(cfg, params["sanctions"]))          # an extract_rules run id -> its sanctions.jsonl
@@ -309,9 +370,19 @@ def prepare(cfg: Config, stage_id: str, params: dict | None = None, input_runs: 
         f = Path(params["file"]).resolve()
         params["file"] = str(f)
         inputs.append({"type": "file", "file": cfg.rel(f), "sha256": runs.sha256_file(f)})
+    parents = {r.id for r, _ in sources}
+    if stage.id == "02_build_graph" and params.get("overlay"):
+        directory, convert = overlay_source(cfg, params["overlay"])
+        params["overlay"] = convert.id if convert else str(directory)
+        if convert:
+            entry = convert.outputs("inforce_convert")[0]
+            inputs.append({"type": "run", "run_id": convert.id, "file": entry["path"], "sha256": entry["sha256"],
+                           "artifact": entry["artifact"]})
+            parents.add(convert.id)
+        inputs += overlay_inputs(cfg, directory)
     fields = {"inputs": inputs, "params": params, "code": runs.code_info(),
               "corpus": {"lock_sha256": pins.lock_sha256(), "pins": corpus},
-              "parent_runs": sorted({r.id for r, _ in sources})}
+              "parent_runs": sorted(parents)}
     if earlier:
         fields["scope"] = earlier
     elif scope_laws and not scoped:
@@ -403,7 +474,12 @@ def _run_locked(cfg, store, stage, run, params, sources, echo) -> None:
             elif o["artifact"].startswith(("sym_", "batch_")):
                 # sym files sit at the run root of the producer; scripts want them under sym_run/run
                 dst = next((p.rstrip("/") for p in stages.ART[o["artifact"]] if Path(p).name == Path(dst).name), dst)
-            place(src.path(o), work / dst, stage.copy_inputs)
+            # --overlay rewrites laws.jsonl and parsed/ in place: a hard link would change the parent run
+            place(src.path(o), work / dst, stage.copy_inputs or bool(stage.id == "02_build_graph" and params.get("overlay")))
+        if stage.id == "02_build_graph" and params.get("overlay"):
+            recorded = [i for i in run.m["inputs"] if i["type"] == "file" and i.get("artifact") == "overlay"]
+            if recorded != overlay_inputs(cfg, overlay_source(cfg, params["overlay"])[0]):
+                raise StageError("the overlay files changed since this run was created")
         partial.seed(store, run, work)
         argv = _adapt(stage, expand_command(cfg, stage, params, work), params, work, sources)
         argv = partial.argv(run, work, argv)
@@ -544,11 +620,13 @@ def _collect(stage: stages.Stage, run: runs.Run, work: Path) -> list[str]:
     """Move declared outputs to the run root and describe them. Returns the missing required paths."""
     outputs, missing = [], []
     for o in stage.outputs:
+        if o.when and not run.m["params"].get(o.when):
+            continue                  # the work directory holds the input under that name
         for rel in o.paths():
             name = rel.rstrip("/")
             src = work / name
             if not src.exists():
-                if not o.optional:
+                if o.when or not o.optional:
                     missing.append(rel)
                 continue
             dest = _dest(name)
