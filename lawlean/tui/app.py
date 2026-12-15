@@ -1019,7 +1019,7 @@ class Lawlean(App):
             return
         stage, params = c["steps"][c["i"]]
         from lawlean.cli import pipeline
-        why = pipeline.skip_reason(self.cfg, stage) if c["skip"] and s.local else None      # a host knows its own data
+        why = pipeline.skip_reason(self.cfg, stage, params) if c["skip"] and s.local else None      # a host knows its own data
         if why:
             self.notify(f"{c['name']}: {stage} skipped: {why}", markup=False)
             c["i"] += 1

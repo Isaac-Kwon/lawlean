@@ -35,6 +35,7 @@ import re
 from dataclasses import dataclass, field
 
 from lawlean.cli import envvars, helptext, providers
+from lawlean.officialcheck import registry as officialcheck
 from lawlean.platform import partial, stages, tools
 
 SCHEMA = "lawlean.cli-schema/v1"
@@ -86,6 +87,7 @@ STAGE_COMMANDS = {
     "q7_rule_checks": ("quality", "rule-checks"),
     "index_build": ("export", "index"),
 }
+STAGE_COMMANDS.update(officialcheck.COMMANDS)
 
 # option dest -> (provider, provider_args)
 BY_NAME = {
@@ -113,6 +115,7 @@ BY_NAME = {
 BY_COMMAND = {
     ("quality.rule-checks", "sanctions"): ("runs", {"stage": "extract_rules,tool_analysis_extract_rules"}),
 }
+BY_COMMAND.update({(f"analysis.{i.command}", "snapshot"): ("runs", {"stage": i.stage}) for i in officialcheck.ITEMS})
 DIR_NAMES = {"out", "to", "dest", "out_root", "run_dir", "report", "summary", "tsv", "html", "broken_csv", "cache",
              "src", "plan_file", "reference", "questions", "lexicon", "glossary", "labels", "terms", "sanctions",
              "statutes", "snapshot", "vis_js", "config", "raw", "file", "lock", "holdout", "pin_laws", "db",

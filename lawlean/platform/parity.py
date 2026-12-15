@@ -33,6 +33,8 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from lawlean.officialcheck import registry as _officialcheck
+
 STR = {"type": "string"}
 INT = {"type": "integer", "minimum": 0}
 POS = {"type": "integer", "minimum": 1}
@@ -102,7 +104,8 @@ EXPOSE: dict[str, dict[str, Opt]] = {
 }
 # parameters that name a run and reach the script as that run's directory
 RUN_DIR_PARAMS: dict[str, tuple[str, ...]] = {"02_build_graph": ("rule_records",), "inforce_fetch": ("list_run",),
-                                              "inforce_convert": ("list_run",)}
+                                              "inforce_convert": ("list_run",),
+                                              **{i.stage: ("snapshot",) for i in _officialcheck.ITEMS}}
 
 
 def flag_of(name: str, opt: Opt) -> str:

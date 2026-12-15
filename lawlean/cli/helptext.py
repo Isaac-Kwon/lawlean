@@ -1240,3 +1240,12 @@ KO.update({
     "Count and write down the requests, then stop; no network, no key needed.":
         "요청 수를 세어 적고 멈춥니다. 네트워크와 키가 필요 없습니다.",
 })
+
+# lane LG3 (law.go.kr checks): the texts live with the items
+from lawlean.officialcheck import registry as _officialcheck  # noqa: E402
+
+for _i in _officialcheck.ITEMS:
+    SUMMARY_KO["analysis." + _i.command] = _i.summary_ko
+    for _p, (_, _en, _ko) in _officialcheck.PARAMS.items():
+        STAGE_PARAM[_i.stage, _p] = _en
+        KO[_en] = _ko

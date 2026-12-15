@@ -170,7 +170,8 @@ def test_bash_scripts_parse(plans, tmp_path):
             files.append(f)
     check = tmp_path / "check.sh"
     check.write_text('for f in "$@"; do bash -n "$f" || echo "FAIL $f"; done\n', encoding="utf-8", newline="\n")
-    r = subprocess.run([bash, str(check), *[f.as_posix() for f in files]], capture_output=True, text=True, encoding="utf-8")
+    # names relative to tmp_path: one full path per command does not fit a Windows command line
+    r = subprocess.run([bash, check.name, *[f.name for f in files]], cwd=tmp_path, capture_output=True, text=True, encoding="utf-8")
     assert "FAIL" not in r.stdout + r.stderr, r.stdout + r.stderr
 
 
