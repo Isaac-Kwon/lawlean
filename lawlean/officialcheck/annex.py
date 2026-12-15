@@ -24,7 +24,12 @@ SUB = r"\s*(?P<sub>(?:시행령|시행규칙)\s*)?"
 RE_NAMED = re.compile(r"「(?P<name>[^」]+)」\s*(?:\([^()]*\)\s*)?" + SUB + CITE)
 RE_SAME = re.compile(r"(?<![가-힣])(?:같은|동)\s*(?P<word>법|영|규칙|조례)" + SUB + CITE)
 RE_WORD = re.compile(r"(?<![가-힣ㆍ·])(?P<this>이\s+)?(?P<word>[가-힣ㆍ·]*?(?:법률|법|영|령|규칙|규정|직제|지침|요령|훈령|예규|고시|세칙|요강|조례))\s*" + CITE)
-RE_LIST_GAP = re.compile(r"^(?:\s|,|ㆍ|및|또는|과|와|부터|까지|내지|의|제\d+(?:조|항|호)(?:의\d+)?|[가-하]목|\([^()]*\))*$")
+RE_LIST_GAP = re.compile(r"^(?:\s|,|ㆍ|및|또는|과|와|부터|까지|내지|의|제\d+(?:조|항|호)(?:의\d+)?|[가-하]목|\([^()「」]*\))*$")
+# a statute named without 「」, right before a provision or annex: `중소기업기본법 제2조`
+RE_BARE_NAME = re.compile(r"(?<![가-힣])(?<!같은 )(?<!같은)(?<!이 )(?<!동 )(?P<run>(?:[가-힣ㆍ·]+ ){0,7}[가-힣ㆍ·]*?(?:법률|법))"
+                          r"(?=\s*(?:제\d+조|\[?\s*별표|시행령|시행규칙|\(이하))")
+RE_QUOTED = re.compile(r"「([^」]+)」")
+SAME_REACH = 500          # "같은 법" names the law mentioned within this many characters before it
 
 TABLE, FORM, OTHER = "table", "form", "other"
 KIND_GROUP = {"별표": TABLE, "서식": FORM, "별지": FORM, "양식": FORM}
@@ -173,6 +178,24 @@ class Targets:
     def title(self, name: str, sub: str | None) -> str | None:
         return self.titles.get(normalize_title(name + (" " + sub.strip() if sub else "")))
 
+    def antecedent(self, text: str, pos: int) -> str | None:
+        """The statute `같은 법` at `pos` refers to: the nearest one named before it, in 「」 or bare, within SAME_REACH.
+
+        When the nearest mention is a bare name that is not a known title, nothing is returned (the target stays
+        unresolved) instead of reaching back to an earlier, different statute."""
+        lo = max(0, pos - SAME_REACH)
+        best_end, best = -1, None
+        for m in RE_QUOTED.finditer(text, lo, pos):
+            best_end, best = m.end(), m[1]
+        for m in RE_BARE_NAME.finditer(text, lo, pos):
+            if m.end() <= best_end:
+                continue
+            words = m["run"].split(" ")
+            best_end = m.end()
+            best = next((" ".join(words[i:]) for i in range(len(words))
+                         if normalize_title(" ".join(words[i:])) in self.titles), "")
+        return best or None
+
     def of(self, text: str, start: int, own: str, statute: bool) -> tuple[str | None, str, str | None]:
         """(target uid or None, how it was told: own | named | same | word, another document it may belong to).
 
@@ -183,9 +206,9 @@ class Targets:
             target, how, by = self.title(m["name"], m["sub"]), "named", bool(m["by"])
         elif m := RE_SAME.search(before):
             how, by, target = "same", bool(m["by"]), None
-            earlier = re.findall(r"「([^」]+)」", text[:start])
-            if earlier:
-                name, word = earlier[-1], m["word"]
+            name = self.antecedent(text, start - len(before) + m.start())
+            if name:
+                word = m["word"]
                 if word == "영" and not name.endswith("령"):
                     name += " 시행령"
                 elif word == "규칙" and not name.endswith("규칙"):
