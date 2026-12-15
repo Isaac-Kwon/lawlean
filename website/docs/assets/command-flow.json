@@ -692,7 +692,9 @@
     "analysis.gosi-link",
     "analysis.law-dates",
     "analysis.official-aliases",
+    "analysis.official-definitions",
     "analysis.official-homonyms",
+    "analysis.official-outside-definitions",
     "analysis.official-renames",
     "analysis.official-term-conflicts",
     "analysis.prefilter",
@@ -1238,6 +1240,17 @@
      "artifact": "laws",
      "option": "--input-run",
      "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.official-definitions"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
     },
     {
      "artifact": "units",
@@ -1274,6 +1287,22 @@
    ],
    "from": "collection.enumerate",
    "to": "analysis.official-lex-specialis"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.official-outside-definitions"
   },
   {
    "artifacts": [
@@ -1862,6 +1891,22 @@
   {
    "artifacts": [
     {
+     "artifact": "docs_admrule",
+     "option": "--input-run",
+     "required": false
+    },
+    {
+     "artifact": "docs_ordinance",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "collection.enumerate-ext",
+   "to": "analysis.official-definitions"
+  },
+  {
+   "artifacts": [
+    {
      "artifact": "units_admrule",
      "option": "--input-run",
      "required": false
@@ -2162,6 +2207,17 @@
   {
    "artifacts": [
     {
+     "artifact": "terms",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.official-definitions"
+  },
+  {
+   "artifacts": [
+    {
      "artifact": "edges",
      "option": "--input-run",
      "required": true
@@ -2195,6 +2251,17 @@
    ],
    "from": "graph.build",
    "to": "analysis.official-lex-specialis"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "terms",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.official-outside-definitions"
   },
   {
    "artifacts": [
@@ -2688,6 +2755,22 @@
    ],
    "from": "graph.ext-graph",
    "to": "analysis.ext-analyses"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "terms_admrule",
+     "option": "--input-run",
+     "required": false
+    },
+    {
+     "artifact": "terms_ordinance",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "graph.ext-graph",
+   "to": "analysis.official-definitions"
   },
   {
    "artifacts": [
@@ -7069,6 +7152,127 @@
     "XDG_CONFIG_HOME"
    ],
    "group": "analysis",
+   "id": "analysis.official-definitions",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "terms",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "docs_admrule",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "docs_ordinance",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "terms_admrule",
+     "from": [
+      "graph.ext-graph"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "terms_ordinance",
+     "from": [
+      "graph.ext-graph"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.official-definitions"
+     ],
+     "option": "--snapshot",
+     "required": false,
+     "run_of_stage": "official_definitions",
+     "self": true
+    }
+   ],
+   "kind": "stage",
+   "name": "official-definitions",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    },
+    "snapshot": {
+     "help": "Read the same cache files as an earlier run of this analysis (run id or directory).",
+     "help_ko": "이 분석의 이전 실행과 같은 캐시 파일을 읽습니다 (실행 ID 또는 디렉터리).",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "optional": false,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Recall of our definition extraction against the official dictionary (D1)",
+   "summary_ko": "법령용어사전의 정의 대비 우리 정의어 추출의 재현율 (D1)",
+   "target": "official_definitions"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
    "id": "analysis.official-deleted-refs",
    "inputs": [
     {
@@ -7336,6 +7540,100 @@
    "summary": "Special and general law pairs",
    "summary_ko": "특별법과 일반법의 쌍과 그 근거",
    "target": "official_lex_specialis"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.official-outside-definitions",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "terms",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.official-outside-definitions"
+     ],
+     "option": "--snapshot",
+     "required": false,
+     "run_of_stage": "official_outside_definitions",
+     "self": true
+    }
+   ],
+   "kind": "stage",
+   "name": "official-outside-definitions",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    },
+    "snapshot": {
+     "help": "Read the same cache files as an earlier run of this analysis (run id or directory).",
+     "help_ko": "이 분석의 이전 실행과 같은 캐시 파일을 읽습니다 (실행 ID 또는 디렉터리).",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "optional": false,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Terms used in a law that only other laws define (D3)",
+   "summary_ko": "해당 법령에는 정의가 없고 다른 법령에만 정의된 용어 (D3)",
+   "target": "official_outside_definitions"
   },
   {
    "env": [
@@ -14047,6 +14345,8 @@
     "analysis.official-term-conflicts",
     "analysis.official-homonyms",
     "analysis.annex-refs",
+    "analysis.official-definitions",
+    "analysis.official-outside-definitions",
     "analysis.official-batch-corpus",
     "analysis.official-repealed",
     "analysis.official-deleted-refs",
