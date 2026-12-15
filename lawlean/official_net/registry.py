@@ -83,6 +83,43 @@ PARAMS = {
     "sample": {"type": "integer", "minimum": 0,
                "description": "Also write this many seeded rows to sample.jsonl for hand judgement."},
 }
+
+# LG5: B3 B4 B8 B9 C4 F3 H3
+_L01B = "01b_enumerate_ext"
+ITEMS.update({
+    "official_article_dates": ("Article-level effective dates", "official_article_dates.py", "official-article-dates",
+                               ("eflawList", "eflaw"), (), False, ("date", "laws", "sample")),
+    "official_renumbering": ("Article renumbering", "official_renumbering.py", "official-renumbering",
+                             ("eflawList", "eflaw"), ("edges",), True, ("date", "versions", "laws", "sample")),
+    "official_amend_stats": ("Amendment statistics", "official_amend_stats.py", "official-amend-stats",
+                             ("eflawList",), (), False, ("date", "laws", "sample")),
+    "official_rule_pins": ("Pin freshness of rules and ordinances", "official_rule_pins.py", "official-rule-pins",
+                           ("admrulList", "ordinList"), (), False, ("laws", "sample")),
+    "official_english_lag": ("Lag of the English versions", "official_english_lag.py", "official-english-lag",
+                             ("elawList", "eflawList"), (), False, ("date", "laws", "sample")),
+    "official_annex_stats": ("Annex counts per instrument", "official_annex_stats.py", "official-annex-stats",
+                             ("licbyl",), (), False, ("laws", "sample")),
+    "official_rule_owners": ("Ownership and contacts of administrative rules", "official_rule_owners.py",
+                             "official-rule-owners", ("admrulList", "admrul"), (), False, ("laws", "sample")),
+})
+DOC.update({
+    "official_article_dates": ("Articles with their own effective date, and what a pending version changes.",
+                               "조문별 시행일과 시행 예정 버전이 바꾸는 조문."),
+    "official_renumbering": ("References that still cite the old number of a moved article.",
+                             "이동된 조문의 옛 번호를 그대로 인용하는 곳."),
+    "official_amend_stats": ("Amendment counts per law, ministry and year, by kind.", "법령·부처·연도별 개정 통계."),
+    "official_rule_pins": ("Pinned rules and ordinances older than the law.go.kr list.",
+                           "목록보다 오래된 행정규칙·자치법규 고정본."),
+    "official_english_lag": ("How far English versions lag the Korean text.", "영문본이 한글 본문보다 뒤처진 정도."),
+    "official_annex_stats": ("Annex tables and forms per law, rule and ordinance.", "규정별 별표·서식 수."),
+    "official_rule_owners": ("Responsible body and department of administrative rules.", "행정규칙의 소관부처와 담당부서."),
+})
+PARAMS.setdefault("laws", {"type": "array", "items": {"type": "string"},
+                           "description": "Restrict to these laws (uid, law id or title)."})
+PARAMS.setdefault("sample", {"type": "integer", "minimum": 0,
+                             "description": "Also write this many seeded rows to sample.jsonl for hand judgement."})
+PARAMS["versions"] = {"type": "string", "enum": ["latest", "all"],
+                      "description": "Bodies to read per law: the version in force, or every cached version."}
 ART = {sid: FILES for sid in ITEMS}
 ARTIFACT_DOC = dict(DOC)
 STAGE_COMMANDS = {sid: ("analysis", x[2]) for sid, x in ITEMS.items()}
@@ -95,6 +132,8 @@ def stages(Stage, In, Out) -> list:
                   *[In(a, st, req) for a, st, req in EXTRA_INPUTS.get(sid, ())]]
         if sid == "official_deleted_refs":
             inputs += [In("graph_report", L02, False), In("analysis", "03_analyses", False)]
+        if sid == "official_rule_pins":
+            inputs += [In("docs_admrule", _L01B), In("docs_ordinance", _L01B)]
         args = ["--units", "{work_dir}", "--cache", "{data_dir}/collection/lawgo-api", "--dest", "{work_dir}",
                 "--runs", "{runs_dir}", "--plain", *(["--graph", "{work_dir}"] if graph and sid != "official_batch_corpus" else []),
                 *EXTRA_ARGS.get(sid, [])]
