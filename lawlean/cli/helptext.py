@@ -1249,6 +1249,9 @@ for _i in _officialcheck.ITEMS:
     for _p, (_, _en, _ko) in _officialcheck.PARAMS.items():
         STAGE_PARAM[_i.stage, _p] = _en
         KO[_en] = _ko
+    for _p in _i.extra:
+        STAGE_PARAM[_i.stage, _p] = _officialcheck.EXTRA[_p][1]
+        KO[_officialcheck.EXTRA[_p][1]] = _officialcheck.EXTRA[_p][2]
 
 # LG2: analyses of the law.go.kr answers (lawlean/official_net)
 SUMMARY_KO.update({

@@ -410,20 +410,6 @@
     "analysis.official-batch-corpus"
    ]
   },
-  "official_citation_marks": {
-   "desc": "Laws that law.go.kr marks as cited in delegation answers, against our citations.",
-   "desc_ko": "법제처가 위임 답변에서 인용으로 표시한 법령과 그래프 인용의 비교.",
-   "paths": [
-    "rows.jsonl",
-    "summary.json",
-    "README.md",
-    "snapshot.jsonl",
-    "steps/"
-   ],
-   "producers": [
-    "analysis.official-citation-marks"
-   ]
-  },
   "official_cross_ministry": {
    "desc": "Delegations from one ministry's statute to another's instrument.",
    "desc_ko": "한 부처의 법령에서 다른 부처의 규정으로 가는 위임.",
@@ -436,34 +422,6 @@
    ],
    "producers": [
     "analysis.official-cross-ministry"
-   ]
-  },
-  "official_delegation_agreement": {
-   "desc": "Delegations per article and class: law.go.kr against the graph, with precision and recall.",
-   "desc_ko": "조문·유형별 위임: 법제처 목록과 그래프의 비교, 정밀도와 재현율.",
-   "paths": [
-    "rows.jsonl",
-    "summary.json",
-    "README.md",
-    "snapshot.jsonl",
-    "steps/"
-   ],
-   "producers": [
-    "analysis.official-delegation-agreement"
-   ]
-  },
-  "official_delegation_depth": {
-   "desc": "Depth and fan-out of delegation chains from act to ordinance.",
-   "desc_ko": "법률에서 자치법규까지 위임 사슬의 깊이와 팬아웃.",
-   "paths": [
-    "rows.jsonl",
-    "summary.json",
-    "README.md",
-    "snapshot.jsonl",
-    "steps/"
-   ],
-   "producers": [
-    "analysis.official-delegation-depth"
    ]
   },
   "official_deleted_refs": {
@@ -492,48 +450,6 @@
    ],
    "producers": [
     "analysis.official-lex-specialis"
-   ]
-  },
-  "official_notice_delegation": {
-   "desc": "Delegations to admin rules: how many resolve to admrule-kr, and 고시 delegations of the text without an official row.",
-   "desc_ko": "행정규칙 위임이 admrule-kr에 연결되는 정도와 법제처 행이 없는 본문의 고시 위임.",
-   "paths": [
-    "rows.jsonl",
-    "summary.json",
-    "README.md",
-    "snapshot.jsonl",
-    "steps/"
-   ],
-   "producers": [
-    "analysis.official-notice-delegation"
-   ]
-  },
-  "official_ordinance_delegation": {
-   "desc": "Statute article to ordinance article links, checked against the ordinance text.",
-   "desc_ko": "법령 조문과 조례 조문의 연결을 조례 본문과 대조.",
-   "paths": [
-    "rows.jsonl",
-    "summary.json",
-    "README.md",
-    "snapshot.jsonl",
-    "steps/"
-   ],
-   "producers": [
-    "analysis.official-ordinance-delegation"
-   ]
-  },
-  "official_redelegation": {
-   "desc": "Decree articles that delegate onward where the act names only the decree.",
-   "desc_ko": "법률이 시행령까지만 정했는데 시행령이 다시 하위에 위임하는 조문.",
-   "paths": [
-    "rows.jsonl",
-    "summary.json",
-    "README.md",
-    "snapshot.jsonl",
-    "steps/"
-   ],
-   "producers": [
-    "analysis.official-redelegation"
    ]
   },
   "official_relation_types": {
@@ -776,7 +692,9 @@
     "analysis.gosi-link",
     "analysis.law-dates",
     "analysis.official-aliases",
+    "analysis.official-definitions",
     "analysis.official-homonyms",
+    "analysis.official-outside-definitions",
     "analysis.official-renames",
     "analysis.official-term-conflicts",
     "analysis.prefilter",
@@ -892,15 +810,9 @@
    ],
    "producers": [
     "analysis.official-batch-corpus",
-    "analysis.official-citation-marks",
     "analysis.official-cross-ministry",
-    "analysis.official-delegation-agreement",
-    "analysis.official-delegation-depth",
     "analysis.official-deleted-refs",
     "analysis.official-lex-specialis",
-    "analysis.official-notice-delegation",
-    "analysis.official-ordinance-delegation",
-    "analysis.official-redelegation",
     "analysis.official-relation-types",
     "analysis.official-repealed",
     "collection.lawgo-reconcile",
@@ -1320,17 +1232,6 @@
     }
    ],
    "from": "collection.enumerate",
-   "to": "analysis.official-citation-marks"
-  },
-  {
-   "artifacts": [
-    {
-     "artifact": "laws",
-     "option": "--input-run",
-     "required": true
-    }
-   ],
-   "from": "collection.enumerate",
    "to": "analysis.official-cross-ministry"
   },
   {
@@ -1342,18 +1243,7 @@
     }
    ],
    "from": "collection.enumerate",
-   "to": "analysis.official-delegation-agreement"
-  },
-  {
-   "artifacts": [
-    {
-     "artifact": "laws",
-     "option": "--input-run",
-     "required": true
-    }
-   ],
-   "from": "collection.enumerate",
-   "to": "analysis.official-delegation-depth"
+   "to": "analysis.official-definitions"
   },
   {
    "artifacts": [
@@ -1404,32 +1294,15 @@
      "artifact": "laws",
      "option": "--input-run",
      "required": true
-    }
-   ],
-   "from": "collection.enumerate",
-   "to": "analysis.official-notice-delegation"
-  },
-  {
-   "artifacts": [
+    },
     {
-     "artifact": "laws",
+     "artifact": "units",
      "option": "--input-run",
      "required": true
     }
    ],
    "from": "collection.enumerate",
-   "to": "analysis.official-ordinance-delegation"
-  },
-  {
-   "artifacts": [
-    {
-     "artifact": "laws",
-     "option": "--input-run",
-     "required": true
-    }
-   ],
-   "from": "collection.enumerate",
-   "to": "analysis.official-redelegation"
+   "to": "analysis.official-outside-definitions"
   },
   {
    "artifacts": [
@@ -2018,13 +1891,18 @@
   {
    "artifacts": [
     {
-     "artifact": "units_ordinance",
+     "artifact": "docs_admrule",
      "option": "--input-run",
-     "required": true
+     "required": false
+    },
+    {
+     "artifact": "docs_ordinance",
+     "option": "--input-run",
+     "required": false
     }
    ],
    "from": "collection.enumerate-ext",
-   "to": "analysis.official-ordinance-delegation"
+   "to": "analysis.official-definitions"
   },
   {
    "artifacts": [
@@ -2329,24 +2207,13 @@
   {
    "artifacts": [
     {
-     "artifact": "edges",
+     "artifact": "terms",
      "option": "--input-run",
      "required": true
     }
    ],
    "from": "graph.build",
-   "to": "analysis.official-citation-marks"
-  },
-  {
-   "artifacts": [
-    {
-     "artifact": "edges",
-     "option": "--input-run",
-     "required": true
-    }
-   ],
-   "from": "graph.build",
-   "to": "analysis.official-delegation-agreement"
+   "to": "analysis.official-definitions"
   },
   {
    "artifacts": [
@@ -2388,24 +2255,13 @@
   {
    "artifacts": [
     {
-     "artifact": "edges",
+     "artifact": "terms",
      "option": "--input-run",
      "required": true
     }
    ],
    "from": "graph.build",
-   "to": "analysis.official-notice-delegation"
-  },
-  {
-   "artifacts": [
-    {
-     "artifact": "edges",
-     "option": "--input-run",
-     "required": true
-    }
-   ],
-   "from": "graph.build",
-   "to": "analysis.official-redelegation"
+   "to": "analysis.official-outside-definitions"
   },
   {
    "artifacts": [
@@ -2899,6 +2755,22 @@
    ],
    "from": "graph.ext-graph",
    "to": "analysis.ext-analyses"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "terms_admrule",
+     "option": "--input-run",
+     "required": false
+    },
+    {
+     "artifact": "terms_ordinance",
+     "option": "--input-run",
+     "required": false
+    }
+   ],
+   "from": "graph.ext-graph",
+   "to": "analysis.official-definitions"
   },
   {
    "artifacts": [
@@ -7209,86 +7081,6 @@
     "XDG_CONFIG_HOME"
    ],
    "group": "analysis",
-   "id": "analysis.official-citation-marks",
-   "inputs": [
-    {
-     "artifact": "laws",
-     "from": [
-      "collection.enumerate"
-     ],
-     "option": "--input-run",
-     "required": true,
-     "self": false
-    },
-    {
-     "artifact": "edges",
-     "from": [
-      "graph.build"
-     ],
-     "option": "--input-run",
-     "required": true,
-     "self": false
-    }
-   ],
-   "kind": "stage",
-   "name": "official-citation-marks",
-   "options": {
-    "input_run": {
-     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
-     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
-     "multiple": true,
-     "type": "string"
-    }
-   },
-   "outputs": [
-    {
-     "artifact": "official_citation_marks",
-     "optional": false,
-     "paths": [
-      "rows.jsonl",
-      "summary.json",
-      "README.md",
-      "snapshot.jsonl",
-      "steps/"
-     ]
-    },
-    {
-     "artifact": "view",
-     "optional": true,
-     "paths": [
-      "view.json"
-     ]
-    }
-   ],
-   "required_options": [],
-   "resource_class": "cpu",
-   "secrets": [],
-   "summary": "Citations marked in the delegation answers",
-   "summary_ko": "위임 답변이 인용으로 표시한 법령과 그래프 인용의 비교",
-   "target": "official_citation_marks"
-  },
-  {
-   "env": [
-    "APPDATA",
-    "ConEmuANSI",
-    "LAWLEAN_DATA",
-    "LAWLEAN_OUT",
-    "LAWLEAN_PROGRESS",
-    "LAWLEAN_PROGRESS_PHASE",
-    "LAWLEAN_REPO",
-    "LAWLEAN_SETTINGS_FILE",
-    "LAWLEAN_TUI",
-    "LAWLEAN_USER_CONFIG",
-    "LAWLEAN_VERBOSE",
-    "LAWLEAN_WORKERS_MAX",
-    "LAWLEAN_WORKSPACE",
-    "NO_COLOR",
-    "TERM",
-    "TERM_PROGRAM",
-    "WT_SESSION",
-    "XDG_CONFIG_HOME"
-   ],
-   "group": "analysis",
    "id": "analysis.official-cross-ministry",
    "inputs": [
     {
@@ -7360,7 +7152,7 @@
     "XDG_CONFIG_HOME"
    ],
    "group": "analysis",
-   "id": "analysis.official-delegation-agreement",
+   "id": "analysis.official-definitions",
    "inputs": [
     {
      "artifact": "laws",
@@ -7372,122 +7164,92 @@
      "self": false
     },
     {
-     "artifact": "edges",
+     "artifact": "terms",
      "from": [
       "graph.build"
      ],
      "option": "--input-run",
      "required": true,
      "self": false
-    }
-   ],
-   "kind": "stage",
-   "name": "official-delegation-agreement",
-   "options": {
-    "input_run": {
-     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
-     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
-     "multiple": true,
-     "type": "string"
-    }
-   },
-   "outputs": [
-    {
-     "artifact": "official_delegation_agreement",
-     "optional": false,
-     "paths": [
-      "rows.jsonl",
-      "summary.json",
-      "README.md",
-      "snapshot.jsonl",
-      "steps/"
-     ]
     },
     {
-     "artifact": "view",
-     "optional": true,
-     "paths": [
-      "view.json"
-     ]
-    }
-   ],
-   "required_options": [],
-   "resource_class": "cpu",
-   "secrets": [],
-   "summary": "Delegation agreement per class",
-   "summary_ko": "위임 유형별로 법제처 목록과 그래프의 일치도 비교",
-   "target": "official_delegation_agreement"
-  },
-  {
-   "env": [
-    "APPDATA",
-    "ConEmuANSI",
-    "LAWLEAN_DATA",
-    "LAWLEAN_OUT",
-    "LAWLEAN_PROGRESS",
-    "LAWLEAN_PROGRESS_PHASE",
-    "LAWLEAN_REPO",
-    "LAWLEAN_SETTINGS_FILE",
-    "LAWLEAN_TUI",
-    "LAWLEAN_USER_CONFIG",
-    "LAWLEAN_VERBOSE",
-    "LAWLEAN_WORKERS_MAX",
-    "LAWLEAN_WORKSPACE",
-    "NO_COLOR",
-    "TERM",
-    "TERM_PROGRAM",
-    "WT_SESSION",
-    "XDG_CONFIG_HOME"
-   ],
-   "group": "analysis",
-   "id": "analysis.official-delegation-depth",
-   "inputs": [
-    {
-     "artifact": "laws",
+     "artifact": "docs_admrule",
      "from": [
-      "collection.enumerate"
+      "collection.enumerate-ext"
      ],
      "option": "--input-run",
-     "required": true,
+     "required": false,
      "self": false
+    },
+    {
+     "artifact": "docs_ordinance",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "terms_admrule",
+     "from": [
+      "graph.ext-graph"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "terms_ordinance",
+     "from": [
+      "graph.ext-graph"
+     ],
+     "option": "--input-run",
+     "required": false,
+     "self": false
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.official-definitions"
+     ],
+     "option": "--snapshot",
+     "required": false,
+     "run_of_stage": "official_definitions",
+     "self": true
     }
    ],
    "kind": "stage",
-   "name": "official-delegation-depth",
+   "name": "official-definitions",
    "options": {
     "input_run": {
      "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
      "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
      "multiple": true,
      "type": "string"
+    },
+    "snapshot": {
+     "help": "Read the same cache files as an earlier run of this analysis (run id or directory).",
+     "help_ko": "이 분석의 이전 실행과 같은 캐시 파일을 읽습니다 (실행 ID 또는 디렉터리).",
+     "multiple": false,
+     "type": "string"
     }
    },
    "outputs": [
     {
-     "artifact": "official_delegation_depth",
+     "artifact": "tool_output",
      "optional": false,
      "paths": [
-      "rows.jsonl",
-      "summary.json",
-      "README.md",
-      "snapshot.jsonl",
-      "steps/"
-     ]
-    },
-    {
-     "artifact": "view",
-     "optional": true,
-     "paths": [
-      "view.json"
+      "tool/"
      ]
     }
    ],
    "required_options": [],
    "resource_class": "cpu",
    "secrets": [],
-   "summary": "Delegation chain depth and fan-out",
-   "summary_ko": "위임 사슬의 깊이와 팬아웃",
-   "target": "official_delegation_depth"
+   "summary": "Recall of our definition extraction against the official dictionary (D1)",
+   "summary_ko": "법령용어사전의 정의 대비 우리 정의어 추출의 재현율 (D1)",
+   "target": "official_definitions"
   },
   {
    "env": [
@@ -7801,7 +7563,7 @@
     "XDG_CONFIG_HOME"
    ],
    "group": "analysis",
-   "id": "analysis.official-notice-delegation",
+   "id": "analysis.official-outside-definitions",
    "inputs": [
     {
      "artifact": "laws",
@@ -7813,211 +7575,65 @@
      "self": false
     },
     {
-     "artifact": "edges",
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "terms",
      "from": [
       "graph.build"
      ],
      "option": "--input-run",
      "required": true,
      "self": false
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.official-outside-definitions"
+     ],
+     "option": "--snapshot",
+     "required": false,
+     "run_of_stage": "official_outside_definitions",
+     "self": true
     }
    ],
    "kind": "stage",
-   "name": "official-notice-delegation",
+   "name": "official-outside-definitions",
    "options": {
     "input_run": {
      "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
      "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
      "multiple": true,
      "type": "string"
-    }
-   },
-   "outputs": [
-    {
-     "artifact": "official_notice_delegation",
-     "optional": false,
-     "paths": [
-      "rows.jsonl",
-      "summary.json",
-      "README.md",
-      "snapshot.jsonl",
-      "steps/"
-     ]
     },
-    {
-     "artifact": "view",
-     "optional": true,
-     "paths": [
-      "view.json"
-     ]
-    }
-   ],
-   "required_options": [],
-   "resource_class": "cpu",
-   "secrets": [],
-   "summary": "Delegations to admin rules (고시) and their resolution",
-   "summary_ko": "행정규칙(고시) 위임이 admrule-kr에 연결되는 정도",
-   "target": "official_notice_delegation"
-  },
-  {
-   "env": [
-    "APPDATA",
-    "ConEmuANSI",
-    "LAWLEAN_DATA",
-    "LAWLEAN_OUT",
-    "LAWLEAN_PROGRESS",
-    "LAWLEAN_PROGRESS_PHASE",
-    "LAWLEAN_REPO",
-    "LAWLEAN_SETTINGS_FILE",
-    "LAWLEAN_TUI",
-    "LAWLEAN_USER_CONFIG",
-    "LAWLEAN_VERBOSE",
-    "LAWLEAN_WORKERS_MAX",
-    "LAWLEAN_WORKSPACE",
-    "NO_COLOR",
-    "TERM",
-    "TERM_PROGRAM",
-    "WT_SESSION",
-    "XDG_CONFIG_HOME"
-   ],
-   "group": "analysis",
-   "id": "analysis.official-ordinance-delegation",
-   "inputs": [
-    {
-     "artifact": "laws",
-     "from": [
-      "collection.enumerate"
-     ],
-     "option": "--input-run",
-     "required": true,
-     "self": false
-    },
-    {
-     "artifact": "units_ordinance",
-     "from": [
-      "collection.enumerate-ext"
-     ],
-     "option": "--input-run",
-     "required": true,
-     "self": false
-    }
-   ],
-   "kind": "stage",
-   "name": "official-ordinance-delegation",
-   "options": {
-    "input_run": {
-     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
-     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
-     "multiple": true,
+    "snapshot": {
+     "help": "Read the same cache files as an earlier run of this analysis (run id or directory).",
+     "help_ko": "이 분석의 이전 실행과 같은 캐시 파일을 읽습니다 (실행 ID 또는 디렉터리).",
+     "multiple": false,
      "type": "string"
     }
    },
    "outputs": [
     {
-     "artifact": "official_ordinance_delegation",
+     "artifact": "tool_output",
      "optional": false,
      "paths": [
-      "rows.jsonl",
-      "summary.json",
-      "README.md",
-      "snapshot.jsonl",
-      "steps/"
-     ]
-    },
-    {
-     "artifact": "view",
-     "optional": true,
-     "paths": [
-      "view.json"
+      "tool/"
      ]
     }
    ],
    "required_options": [],
    "resource_class": "cpu",
    "secrets": [],
-   "summary": "Statute articles and the ordinance articles law.go.kr links to them",
-   "summary_ko": "법령 조문과 법제처가 연결한 조례 조문을 조례 본문과 대조",
-   "target": "official_ordinance_delegation"
-  },
-  {
-   "env": [
-    "APPDATA",
-    "ConEmuANSI",
-    "LAWLEAN_DATA",
-    "LAWLEAN_OUT",
-    "LAWLEAN_PROGRESS",
-    "LAWLEAN_PROGRESS_PHASE",
-    "LAWLEAN_REPO",
-    "LAWLEAN_SETTINGS_FILE",
-    "LAWLEAN_TUI",
-    "LAWLEAN_USER_CONFIG",
-    "LAWLEAN_VERBOSE",
-    "LAWLEAN_WORKERS_MAX",
-    "LAWLEAN_WORKSPACE",
-    "NO_COLOR",
-    "TERM",
-    "TERM_PROGRAM",
-    "WT_SESSION",
-    "XDG_CONFIG_HOME"
-   ],
-   "group": "analysis",
-   "id": "analysis.official-redelegation",
-   "inputs": [
-    {
-     "artifact": "laws",
-     "from": [
-      "collection.enumerate"
-     ],
-     "option": "--input-run",
-     "required": true,
-     "self": false
-    },
-    {
-     "artifact": "edges",
-     "from": [
-      "graph.build"
-     ],
-     "option": "--input-run",
-     "required": true,
-     "self": false
-    }
-   ],
-   "kind": "stage",
-   "name": "official-redelegation",
-   "options": {
-    "input_run": {
-     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
-     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
-     "multiple": true,
-     "type": "string"
-    }
-   },
-   "outputs": [
-    {
-     "artifact": "official_redelegation",
-     "optional": false,
-     "paths": [
-      "rows.jsonl",
-      "summary.json",
-      "README.md",
-      "snapshot.jsonl",
-      "steps/"
-     ]
-    },
-    {
-     "artifact": "view",
-     "optional": true,
-     "paths": [
-      "view.json"
-     ]
-    }
-   ],
-   "required_options": [],
-   "resource_class": "cpu",
-   "secrets": [],
-   "summary": "Re-delegation candidates",
-   "summary_ko": "법률은 시행령까지만 정하고 시행령이 다시 위임하는 조문",
-   "target": "official_redelegation"
+   "summary": "Terms used in a law that only other laws define (D3)",
+   "summary_ko": "해당 법령에는 정의가 없고 다른 법령에만 정의된 용어 (D3)",
+   "target": "official_outside_definitions"
   },
   {
    "env": [
@@ -14729,18 +14345,14 @@
     "analysis.official-term-conflicts",
     "analysis.official-homonyms",
     "analysis.annex-refs",
+    "analysis.official-definitions",
+    "analysis.official-outside-definitions",
     "analysis.official-batch-corpus",
     "analysis.official-repealed",
     "analysis.official-deleted-refs",
     "analysis.official-cross-ministry",
     "analysis.official-relation-types",
-    "analysis.official-lex-specialis",
-    "analysis.official-delegation-agreement",
-    "analysis.official-notice-delegation",
-    "analysis.official-ordinance-delegation",
-    "analysis.official-redelegation",
-    "analysis.official-delegation-depth",
-    "analysis.official-citation-marks"
+    "analysis.official-lex-specialis"
    ],
    "summary": "Run every analysis of the official law.go.kr data whose inputs exist, in plan order (no model calls)",
    "summary_ko": "공식 law.go.kr 자료로 하는 분석을 입력이 있는 것부터 계획 순서대로 실행 (모델 호출 없음)",

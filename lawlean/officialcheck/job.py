@@ -166,15 +166,16 @@ class Job:
     def laws(self) -> dict[str, dict]:
         return {d["uid"]: d for d in jsonl(self.graph / "laws.jsonl")}
 
-    def selected(self, laws: dict[str, dict]) -> set[str] | None:
-        """The --laws restriction as uids, or None."""
+    def selected(self, laws: dict[str, dict], others: dict[str, dict] | None = None) -> set[str] | None:
+        """The --laws restriction as uids, or None. `others` are more documents (rules, ordinances) that may be named."""
         if not self.only:
             return None
-        by_title = {d["title_norm"]: u for u, d in laws.items()}
+        known = {**(others or {}), **laws}
+        by_title = {d["title_norm"]: u for u, d in known.items() if d.get("title_norm")}
         from lawlean.corpus.ids import normalize_title
         out = set()
         for x in self.only:
-            uid = x if x in laws else by_title.get(normalize_title(x))
+            uid = x if x in known else by_title.get(normalize_title(x))
             if uid is None:
                 raise SystemExit(f"unknown law: {x}")
             out.add(uid)

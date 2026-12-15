@@ -68,3 +68,23 @@ def test_qualifiers():
     assert told("법 제3조에 따른 별지 제5호서식") == [("별지 제5호", fx.DECREE, fx.ACT)]
     assert told("이 영 별표 1과 법 별표 2") == [("별표 1", fx.DECREE, None), ("별표 2", fx.ACT, None)]
     assert told("영“별표 1의2” 제2호") == [("별표 1의2", fx.DECREE, None)]
+
+
+def test_same_law_names_the_nearest_statute_not_an_earlier_one():
+    """F1 fix: in a long rule text `같은 법` follows the statute named closest before it, never an older one."""
+    other = "L000009"
+    laws = {fx.ACT: fx.law(fx.ACT, "가나다에 관한 법률"), other: fx.law(other, "중소기업기본법"),
+            fx.DECREE: fx.law(fx.DECREE, "가나다에 관한 법률 시행령", "대통령령", fx.ACT)}
+    t = annex.Targets(laws)
+
+    def told(text):
+        return [(x[0], x[4], x[5]) for x in annex.references(text, t, "R1", False)]
+
+    assert told("「가나다에 관한 법률」 제2조 및 같은 법 시행령 별표 3") == [("별표 3", fx.DECREE, "same")]
+    # a bare statute is the nearest one: it is followed when it is a known title, otherwise the target stays open
+    assert told("「가나다에 관한 법률」 제1조.\n중소기업기본법 제2조 및 같은 법 시행령[별표 3]") == [("별표 3", None, "same")]
+    assert told("「가나다에 관한 법률」 제1조.\n중소기업기본법 제2조 및 같은 법[별표 3]") == [("별표 3", other, "same")]
+    # too far away to be the one meant
+    assert told("「가나다에 관한 법률」 제1조." + "가" * 600 + " 같은 법 별표 3") == [("별표 3", None, "same")]
+    # a list continues the target only while nothing else is named in between
+    assert told("「가나다에 관한 법률」 별표 1 (「중소기업기본법」 제3조) 별표 2")[1][1] != fx.ACT
