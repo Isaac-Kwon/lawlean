@@ -19,6 +19,10 @@ def parser(doc: str) -> argparse.ArgumentParser:
     ap.add_argument("--dest", type=Path, help="write the outputs here (platform adapter) instead of a new run")
     ap.add_argument("--runs", type=Path, help="run store used to resolve --snapshot; default: <workspace>/out/runs")
     ap.add_argument("--snapshot", help="read only the cache files recorded by an earlier run (run id, directory or file)")
+    ap.add_argument("--laws", action="append", metavar="LAW",
+                    help="restrict to this law (uid or title); repeat for several")
+    ap.add_argument("--sample", type=int, default=0, metavar="N",
+                    help="also write N seeded rows to sample.jsonl for hand judgement")
     ap.add_argument("--plain", "--no-tui", action="store_true", help="status lines instead of the screen")
     return ap
 

@@ -1258,6 +1258,12 @@ SUMMARY_KO.update({
     "analysis.official-cross-ministry": "한 부처에서 다른 부처로 가는 위임",
     "analysis.official-relation-types": "법령 간 관계 유형과 인용 그래프 비교",
     "analysis.official-lex-specialis": "특별법과 일반법의 쌍과 그 근거",
+    "analysis.official-delegation-agreement": "위임 유형별로 법제처 목록과 그래프의 일치도 비교",
+    "analysis.official-notice-delegation": "행정규칙(고시) 위임이 admrule-kr에 연결되는 정도",
+    "analysis.official-ordinance-delegation": "법령 조문과 법제처가 연결한 조례 조문을 조례 본문과 대조",
+    "analysis.official-redelegation": "법률은 시행령까지만 정하고 시행령이 다시 위임하는 조문",
+    "analysis.official-delegation-depth": "위임 사슬의 깊이와 팬아웃",
+    "analysis.official-citation-marks": "위임 답변이 인용으로 표시한 법령과 그래프 인용의 비교",
 })
 KO.update({
     "Reference date, YYYYMMDD; default: the corpus pin date.": "기준일(YYYYMMDD). 기본값은 코퍼스 고정일입니다.",

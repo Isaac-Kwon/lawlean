@@ -15,7 +15,7 @@ from lawlean.graph import broken as brk
 from lawlean.llmops import lawgo, lawgo_net
 from lawlean.platform import view
 
-from .common import Board, Cache, MissingData, Result
+from .common import Board, Cache, MissingData, Result, Scope
 
 REPEAL = ("폐지", "타법폐지", "일괄폐지")          # 폐지제정 is a repeal-and-enact: the law goes on
 DEL_KINDS = {"법령": "statute", "행정규칙": "admrule", "자치법규": "ordinance", "학칙공단": "institution_rule"}
@@ -88,8 +88,9 @@ def batch_corpus(a, cache: Cache, board: Board, dest: Path) -> None:
                 parts = line.rstrip("\n").split("\t")
                 if len(parts) > 1 and parts[1].startswith("L"):
                     sent[parts[1]] += 1
-    differ = [u for u in sorted(set(pin) | set(batch))
-              if u not in pin or u not in batch or str(pin[u]["mst"]) != str(batch[u]["mst"])]
+    scope = Scope(a.laws, {**batch, **pin})
+    differ = [u for u in sorted(set(pin) | set(batch)) if scope.ok(u)
+              and (u not in pin or u not in batch or str(pin[u]["mst"]) != str(batch[u]["mst"]))]
     board.step("eflawList")
     versions = eflaw_versions(cache, board)
     board.step("delHst")
@@ -129,7 +130,7 @@ def batch_corpus(a, cache: Cache, board: Board, dest: Path) -> None:
     if sent:
         cols.append(c("articles_sent", "Articles sent", "int", "보낸 조문 수"))
     res = Result("official_batch_corpus", "Corpus version of the submitted batches",
-                 "제출한 배치가 쓴 말뭉치 버전", BATCH_CLASSES)
+                 "제출한 배치가 쓴 말뭉치 버전", BATCH_CLASSES, a, scope)
     res.step("differ", "Laws whose version differs between the two law tables", "두 법령 표에서 버전이 다른 법령",
              [{"law": u} for u in differ], {"laws_differing": len(differ)})
     res.step("lookup", "Look the versions up in eflawList and delHst", "eflawList와 delHst에서 버전 조회", rows)
@@ -168,7 +169,8 @@ def gone_laws(a, cache: Cache, board: Board, dest: Path) -> None:
     versions = eflaw_versions(cache, board)
     board.step("delHst")
     gone = deleted_records(cache).get("statute", {})
-    missing = sorted(set(pin) - listed)
+    scope = Scope(a.laws, pin)
+    missing = sorted(u for u in set(pin) - listed if scope.ok(u))
     board.step("classify", len(missing))
     rows = []
     for i, uid in enumerate(missing):
@@ -197,7 +199,7 @@ def gone_laws(a, cache: Cache, board: Board, dest: Path) -> None:
         board.peek(rows, dict(Counter(r["class"] for r in rows)))
     c = view.col
     res = Result("official_repealed", "Pinned laws missing from the current law list", "현행 법령 목록에 없는 고정 법령",
-                 GONE_CLASSES)
+                 GONE_CLASSES, a, scope)
     res.step("missing", "Pinned laws whose law id is not in lawList", "lawList에 법령ID가 없는 고정 법령",
              [{"law": u, "title": pin[u]["title"]} for u in missing], {"pinned": len(pin), "listed": len(listed),
                                                                        "missing": len(missing)})
@@ -254,10 +256,12 @@ def order(units: dict, src: str, law: dict, gone_on: str) -> str:
     return "amended_since" if last >= gone_on else "valid_when_written"
 
 
-def delegated_serials(cache: Cache, board: Board, deleted: dict):
+def delegated_serials(cache: Cache, board: Board, deleted: dict, scope: Scope | None = None):
     """Delegation links of lsDelegated that point at a record delHst lists."""
     kinds = {"law": "statute", "admrule": "admrule", "ordinance": "ordinance", "rule": "institution_rule"}
     for uid, docs in cache.law_docs("lsDelegated", board):
+        if scope and not scope.ok(uid):
+            continue
         for link in (x for d in docs for x in lawgo.delegated_links(d)):
             when = deleted.get(kinds.get(link["kind"], ""), {}).get(link["serial"])
             if when:
@@ -267,6 +271,7 @@ def delegated_serials(cache: Cache, board: Board, deleted: dict):
 
 def deleted_refs(a, cache: Cache, board: Board, dest: Path) -> None:
     pin = law_rows(a.units / "laws.jsonl")
+    scope = Scope(a.laws, pin)
     board.step("eflawList")
     versions = eflaw_versions(cache, board)
     board.step("delHst")
@@ -290,13 +295,15 @@ def deleted_refs(a, cache: Cache, board: Board, dest: Path) -> None:
         if e.get("kind") not in RE_REF_KINDS or not e.get("dst"):
             continue
         src_law, dst_law = e["src"].split(".")[0], e["dst"].split(".")[0]
+        if not scope.ok(src_law):
+            continue
         if dst_law != src_law and dst_law in repealed and src_law not in repealed:
             hits.append((e, "repealed_law", dst_law, repealed[dst_law]["effective"], "eflawList"))
         elif brk.is_broken(e, set(dead)) == "삭제된 조문":
             unit = e["dst"] if e["dst"] in dead else ".".join(e["dst"].split(".")[:2])
             hits.append((e, "deleted_article", dst_law, dead.get(unit, ""), "pinned text"))
     board.step("lsDelegated")
-    delegated = list(delegated_serials(cache, board, deleted))
+    delegated = list(delegated_serials(cache, board, deleted, scope))
     # law.go.kr also drops superseded records of an instrument that is still current: not a dead reference
     current = {("statute", lawgo.norm_title(v["name"])) for vs in versions.values() for v in vs if v["code"] != "연혁"}
     if cache.files("admrulList", "all*.json"):
@@ -341,7 +348,7 @@ def deleted_refs(a, cache: Cache, board: Board, dest: Path) -> None:
     kinds = Counter(r["target_kind"] for r in rows)
     c = view.col
     res = Result("official_deleted_refs", "References to repealed or deleted instruments", "폐지·삭제된 대상에 대한 인용",
-                 REF_CLASSES)
+                 REF_CLASSES, a, scope)
     res.step("repealed", "Statutes whose last version is a repeal in force", "폐지가 시행된 법률과 명령",
              [{"law": u, "name": v["name"], "repealed_on": v["effective"], "type": v["type"]}
               for u, v in sorted(repealed.items())], {"repealed": len(repealed), "repeal_pending": pending})
