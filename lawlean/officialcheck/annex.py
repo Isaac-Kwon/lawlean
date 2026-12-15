@@ -286,6 +286,13 @@ def serial_of(job: Job, corpus: str, doc: dict | None, field: str) -> str:
         return head_fields(fh.read(4000), (field,)).get(field, "")
 
 
+def _read_docs(job: Job, name: str) -> dict[str, dict]:
+    if not (job.graph / name).is_file():
+        return {}
+    with (job.graph / name).open(encoding="utf-8") as fh:
+        return {d["uid"]: d for d in map(json.loads, fh)}
+
+
 def annex_refs(job: Job) -> None:
     job.snapshot(("licbyl", "admbyl", "ordinbyl", "ordinList"), required=("licbyl",))
     laws = job.laws()
@@ -293,7 +300,8 @@ def annex_refs(job: Job) -> None:
     lists = read_lists(job)
     job.step("lists", "Official annex lists per instrument", "문서별 공식 별표 목록",
              {f"{c}_with_a_list": len(v.by) for c, v in lists.items()})
-    only = job.selected(laws)
+    docs_of = {c: _read_docs(job, f) for c, (_, f, _) in CORPORA.items() if f}
+    only = job.selected(laws, {u: d for v in docs_of.values() for u, d in v.items()})
 
     def look(corpus: str, docs: dict, serials: dict, target: str | None, kind: str, n: int, b: int):
         """(entries of the target's lists, list version, class)."""
@@ -313,13 +321,10 @@ def annex_refs(job: Job) -> None:
         if not (job.graph / units_file).is_file():
             stats[f"{corpus}.corpus_not_given"] = 1
             continue
-        if corpus != "law" and (only is not None or not lists[corpus].by):
+        docs = docs_of.get(corpus, {})
+        if corpus != "law" and (not lists[corpus].by or (only is not None and not only & docs.keys())):
             continue
         scanned.append(corpus)
-        docs = {}
-        if docs_file and (job.graph / docs_file).is_file():
-            with (job.graph / docs_file).open(encoding="utf-8") as fh:
-                docs = {d["uid"]: d for d in map(json.loads, fh)}
         serials: dict[str, str] = {}
         seen = set()
         for u in annex_units(job, units_file, f"read {corpus} units"):
