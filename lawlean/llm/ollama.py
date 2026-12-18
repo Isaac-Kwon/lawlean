@@ -114,6 +114,8 @@ class Ollama:
         self.max_tokens = int(max_tokens or os.environ.get("LAWLEAN_MAX_TOKENS") or 0)
         self.timeout = float(timeout or os.environ.get("LAWLEAN_TIMEOUT") or 600)
         self.api_key = api_key or os.environ.get("OPENROUTER_API_KEY" if self.backend == "openrouter" else "OPENAI_API_KEY", "")
+        if not self.api_key and self.backend == "openai" and "api.nvidia.com" in self.host:
+            self.api_key = os.environ.get("NVIDIA_API_KEY", "")     # the NVIDIA API is OpenAI-compatible; own key name
         # OpenRouter provider routing, JSON (e.g. '{"order":["anthropic"],"allow_fallbacks":false}'); with a schema
         # require_parameters=true is added so requests only go to providers that support structured outputs.
         self.or_provider = provider if provider is not None else json.loads(os.environ.get("LAWLEAN_OPENROUTER_PROVIDER") or "{}")

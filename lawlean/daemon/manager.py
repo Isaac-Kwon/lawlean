@@ -10,6 +10,7 @@ import sys
 import threading
 import time
 from collections import Counter
+from urllib.parse import urlsplit
 
 import psutil
 
@@ -106,9 +107,14 @@ def llm_endpoint(stage: stages.Stage, params: dict) -> tuple[str, bool]:
         return "catalog", False                  # one writer of out/index at a time
     if stage.resource_class != "llm":
         return "", False
-    backend = params.get("backend") or ("pool" if os.environ.get("LAWLEAN_BACKENDS")
-                                        else (os.environ.get("LAWLEAN_BACKEND") or "ollama").lower())
-    return backend, backend == "anthropic" and stage.id == "13_sym_run" and not params.get("sync")
+    # the ladder names its small-model server nemotron_backend/nemotron_host: a remote API there is not the local ollama
+    backend = params.get("backend") or params.get("nemotron_backend") or (
+        "pool" if os.environ.get("LAWLEAN_BACKENDS") else (os.environ.get("LAWLEAN_BACKEND") or "ollama").lower())
+    batch = backend == "anthropic" and stage.id == "13_sym_run" and not params.get("sync")
+    host = params.get("host") or params.get("nemotron_host")
+    if host and backend not in ("anthropic", "pool"):
+        return f"{backend}@{urlsplit(host if '//' in host else '//' + host).netloc or host}", batch
+    return backend, batch
 
 
 class Manager:
