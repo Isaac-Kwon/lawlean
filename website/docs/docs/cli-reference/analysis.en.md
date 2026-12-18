@@ -23,6 +23,8 @@ Rule-based analyses over the corpus and the graph.
 | [`legal-checks`](#analysis-legal-checks) | Statute-specific structures and checks |
 | [`official-aliases`](#analysis-official-aliases) | Official short law names against the graph (C1) |
 | [`official-amend-stats`](#analysis-official-amend-stats) | Amendment statistics |
+| [`official-amendment-content`](#analysis-official-amendment-content) | What the latest amendment of each law changed |
+| [`official-annex-sanctions`](#analysis-official-annex-sanctions) | Duties sanctioned through an annex |
 | [`official-annex-stats`](#analysis-official-annex-stats) | Annex counts per instrument |
 | [`official-article-dates`](#analysis-official-article-dates) | Article-level effective dates |
 | [`official-batch-corpus`](#analysis-official-batch-corpus) | Corpus version of the submitted batches |
@@ -33,8 +35,10 @@ Rule-based analyses over the corpus and the graph.
 | [`official-delegation-depth`](#analysis-official-delegation-depth) | Delegation chain depth and fan-out |
 | [`official-deleted-refs`](#analysis-official-deleted-refs) | References to repealed or deleted instruments |
 | [`official-english-lag`](#analysis-official-english-lag) | Lag of the English versions |
+| [`official-hierarchy`](#analysis-official-hierarchy) | Law hierarchy against law.go.kr lsStmd |
 | [`official-homonyms`](#analysis-official-homonyms) | Homonyms among official definitions (D4) |
 | [`official-lex-specialis`](#analysis-official-lex-specialis) | Special and general law pairs |
+| [`official-list-topics`](#analysis-official-list-topics) | Topics of list-only interpretations |
 | [`official-notice-delegation`](#analysis-official-notice-delegation) | Delegations to admin rules (고시) and their resolution |
 | [`official-ordinance-delegation`](#analysis-official-ordinance-delegation) | Statute articles and the ordinance articles law.go.kr links to them |
 | [`official-outside-definitions`](#analysis-official-outside-definitions) | Terms used in a law that only other laws define (D3) |
@@ -43,6 +47,7 @@ Rule-based analyses over the corpus and the graph.
 | [`official-renames`](#analysis-official-renames) | Citations of old law titles (C2) |
 | [`official-renumbering`](#analysis-official-renumbering) | Article renumbering |
 | [`official-repealed`](#analysis-official-repealed) | Pinned laws missing from the current law list |
+| [`official-rule-amendments`](#analysis-official-rule-amendments) | What the latest amendment of each rule changed |
 | [`official-rule-owners`](#analysis-official-rule-owners) | Ownership and contacts of administrative rules |
 | [`official-rule-pins`](#analysis-official-rule-pins) | Pin freshness of rules and ordinances |
 | [`official-term-conflicts`](#analysis-official-term-conflicts) | Terms with differing official definitions (D2) |
@@ -677,6 +682,68 @@ lawlean-cli analysis official-amend-stats --job
 | `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
 | `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
+### `analysis official-amendment-content` { #analysis-official-amendment-content }
+
+What the latest amendment of each law changed
+
+Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.official-amendment-content">Command flow</a>
+
+What the latest amendment of each law changed. Reads the outputs of earlier runs: `laws` (the current run of the producing stage unless --input-run names another). Writes: `official_amendment_content`.
+
+**Examples**
+
+```bash
+lawlean-cli analysis official-amendment-content
+lawlean-cli analysis official-amendment-content --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--laws` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Restrict to these laws (uid or title). |
+| `--sample` | `integer` |  |  | free number | Also write this many seeded rows to sample.jsonl for hand judgement. |
+| `--snapshot` | `string` |  |  | free path | Read only the cache files an earlier run recorded (run id, directory or file). |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis official-annex-sanctions` { #analysis-official-annex-sanctions }
+
+Duties sanctioned through an annex
+
+Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.official-annex-sanctions">Command flow</a>
+
+Duties sanctioned through an annex. Reads the outputs of earlier runs: `analysis`, `laws` (the current run of the producing stage unless --input-run names another). Writes: `official_annex_sanctions`.
+
+**Examples**
+
+```bash
+lawlean-cli analysis official-annex-sanctions
+lawlean-cli analysis official-annex-sanctions --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--laws` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Restrict to these laws (uid or title). |
+| `--sample` | `integer` |  |  | free number | Also write this many seeded rows to sample.jsonl for hand judgement. |
+| `--snapshot` | `string` |  |  | free path | Read only the cache files an earlier run recorded (run id, directory or file). |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
 ### `analysis official-annex-stats` { #analysis-official-annex-stats }
 
 Annex counts per instrument
@@ -995,6 +1062,37 @@ lawlean-cli analysis official-english-lag --job
 | `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
 | `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
+### `analysis official-hierarchy` { #analysis-official-hierarchy }
+
+Law hierarchy against law.go.kr lsStmd
+
+Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.official-hierarchy">Command flow</a>
+
+Law hierarchy against law.go.kr lsStmd. Reads the outputs of earlier runs: `laws` (the current run of the producing stage unless --input-run names another). Writes: `official_hierarchy`.
+
+**Examples**
+
+```bash
+lawlean-cli analysis official-hierarchy
+lawlean-cli analysis official-hierarchy --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--laws` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Restrict to these laws (uid or title). |
+| `--sample` | `integer` |  |  | free number | Also write this many seeded rows to sample.jsonl for hand judgement. |
+| `--snapshot` | `string` |  |  | free path | Read only the cache files an earlier run recorded (run id, directory or file). |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
 ### `analysis official-homonyms` { #analysis-official-homonyms }
 
 Homonyms among official definitions (D4)
@@ -1051,6 +1149,37 @@ lawlean-cli analysis official-lex-specialis --job
 | `--snapshot` | `string` |  |  | free path | Read only the cache files an earlier run recorded (run id, directory or file). |
 | `--laws` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Restrict to these laws (uid or title). |
 | `--sample` | `integer` |  |  | free number | Also write this many seeded rows to sample.jsonl for hand judgement. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis official-list-topics` { #analysis-official-list-topics }
+
+Topics of list-only interpretations
+
+Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.official-list-topics">Command flow</a>
+
+Topics of list-only interpretations. Reads the outputs of earlier runs: `laws` (the current run of the producing stage unless --input-run names another). Writes: `official_list_topics`.
+
+**Examples**
+
+```bash
+lawlean-cli analysis official-list-topics
+lawlean-cli analysis official-list-topics --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--laws` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Restrict to these laws (uid or title). |
+| `--sample` | `integer` |  |  | free number | Also write this many seeded rows to sample.jsonl for hand judgement. |
+| `--snapshot` | `string` |  |  | free path | Read only the cache files an earlier run recorded (run id, directory or file). |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
@@ -1308,6 +1437,37 @@ lawlean-cli analysis official-repealed --job
 | `--snapshot` | `string` |  |  | free path | Read only the cache files an earlier run recorded (run id, directory or file). |
 | `--laws` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Restrict to these laws (uid or title). |
 | `--sample` | `integer` |  |  | free number | Also write this many seeded rows to sample.jsonl for hand judgement. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis official-rule-amendments` { #analysis-official-rule-amendments }
+
+What the latest amendment of each rule changed
+
+Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.official-rule-amendments">Command flow</a>
+
+What the latest amendment of each rule changed. Reads the outputs of earlier runs: `laws` (the current run of the producing stage unless --input-run names another). Writes: `official_rule_amendments`.
+
+**Examples**
+
+```bash
+lawlean-cli analysis official-rule-amendments
+lawlean-cli analysis official-rule-amendments --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--laws` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Restrict to these laws (uid or title). |
+| `--sample` | `integer` |  |  | free number | Also write this many seeded rows to sample.jsonl for hand judgement. |
+| `--snapshot` | `string` |  |  | free path | Read only the cache files an earlier run recorded (run id, directory or file). |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
