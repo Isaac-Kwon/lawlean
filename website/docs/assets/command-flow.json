@@ -872,8 +872,12 @@
     "analysis.extract-rules",
     "analysis.foundation-measure",
     "analysis.gosi-link",
+    "analysis.interp-bai",
+    "analysis.interp-bodies",
     "analysis.interp-index",
+    "analysis.interp-stale",
     "analysis.interp-vs-findings",
+    "analysis.interp-vs-questions",
     "analysis.law-dates",
     "analysis.official-aliases",
     "analysis.official-definitions",
@@ -1194,7 +1198,40 @@
     }
    ],
    "from": "analysis.interp-index",
+   "to": "analysis.interp-bodies"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "tool_output",
+     "option": "--index",
+     "required": false
+    }
+   ],
+   "from": "analysis.interp-index",
+   "to": "analysis.interp-stale"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "tool_output",
+     "option": "--index",
+     "required": false
+    }
+   ],
+   "from": "analysis.interp-index",
    "to": "analysis.interp-vs-findings"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "tool_output",
+     "option": "--index",
+     "required": false
+    }
+   ],
+   "from": "analysis.interp-index",
+   "to": "analysis.interp-vs-questions"
   },
   {
    "artifacts": [
@@ -1443,6 +1480,38 @@
     }
    ],
    "from": "collection.enumerate",
+   "to": "analysis.interp-bai"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.interp-bodies"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
    "to": "analysis.interp-index"
   },
   {
@@ -1459,7 +1528,39 @@
     }
    ],
    "from": "collection.enumerate",
+   "to": "analysis.interp-stale"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
    "to": "analysis.interp-vs-findings"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.interp-vs-questions"
   },
   {
    "artifacts": [
@@ -7271,6 +7372,192 @@
     "XDG_CONFIG_HOME"
    ],
    "group": "analysis",
+   "id": "analysis.interp-bai",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.interp-bai"
+     ],
+     "option": "--snapshot",
+     "required": false,
+     "run_of_stage": "official_interp_bai",
+     "self": true
+    }
+   ],
+   "kind": "stage",
+   "name": "interp-bai",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    },
+    "snapshot": {
+     "help": "Read the same cache files as an earlier run of this analysis (run id or directory).",
+     "help_ko": "이 분석의 이전 실행과 같은 캐시 파일을 읽습니다 (실행 ID 또는 디렉터리).",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "optional": false,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Audit-office pre-consulting opinions against the provisions they cite (E8)",
+   "summary_ko": "감사원 사전컨설팅 의견이 인용하는 조문과 판단 후보 (E8)",
+   "target": "official_interp_bai"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.interp-bodies",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.interp-bodies"
+     ],
+     "option": "--snapshot",
+     "required": false,
+     "run_of_stage": "official_interp_bodies",
+     "self": true
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.interp-index"
+     ],
+     "option": "--index",
+     "required": false,
+     "run_of_stage": "official_interp_index",
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "interp-bodies",
+   "options": {
+    "index": {
+     "help": "Reuse the citations of an interpretation-index run instead of reading every interpretation again (run id or directory).",
+     "help_ko": "모든 해석례를 다시 읽는 대신 해석 색인 실행의 인용을 다시 씁니다 (실행 ID 또는 디렉터리).",
+     "multiple": false,
+     "type": "string"
+    },
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    },
+    "snapshot": {
+     "help": "Read the same cache files as an earlier run of this analysis (run id or directory).",
+     "help_ko": "이 분석의 이전 실행과 같은 캐시 파일을 읽습니다 (실행 ID 또는 디렉터리).",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "optional": false,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Interpreting bodies against the ministries of the cited laws (E6)",
+   "summary_ko": "해석기관과 인용 법령 소관부처의 대조 (E6)",
+   "target": "official_interp_bodies"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
    "id": "analysis.interp-index",
    "inputs": [
     {
@@ -7333,6 +7620,107 @@
    "summary": "Article-level index of interpretations (E1)",
    "summary_ko": "해석례가 인용하는 조문을 단위 ID로 색인하고 건수를 셈 (E1)",
    "target": "official_interp_index"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.interp-stale",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.interp-stale"
+     ],
+     "option": "--snapshot",
+     "required": false,
+     "run_of_stage": "official_interp_stale",
+     "self": true
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.interp-index"
+     ],
+     "option": "--index",
+     "required": false,
+     "run_of_stage": "official_interp_index",
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "interp-stale",
+   "options": {
+    "index": {
+     "help": "Reuse the citations of an interpretation-index run instead of reading every interpretation again (run id or directory).",
+     "help_ko": "모든 해석례를 다시 읽는 대신 해석 색인 실행의 인용을 다시 씁니다 (실행 ID 또는 디렉터리).",
+     "multiple": false,
+     "type": "string"
+    },
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    },
+    "snapshot": {
+     "help": "Read the same cache files as an earlier run of this analysis (run id or directory).",
+     "help_ko": "이 분석의 이전 실행과 같은 캐시 파일을 읽습니다 (실행 ID 또는 디렉터리).",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "optional": false,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Interpretations that the law has outrun (E5)",
+   "summary_ko": "해석 이후 조문이 바뀌었거나 법령이 개정된 해석례 후보 (E5)",
+   "target": "official_interp_stale"
   },
   {
    "env": [
@@ -7454,6 +7842,107 @@
    "summary": "Review candidates on interpreted provisions (E2)",
    "summary_ko": "검토 후보가 해석례가 있는 규정에 놓이는지 확인 (E2)",
    "target": "official_interp_findings"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.interp-vs-questions",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.interp-vs-questions"
+     ],
+     "option": "--snapshot",
+     "required": false,
+     "run_of_stage": "official_interp_questions",
+     "self": true
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.interp-index"
+     ],
+     "option": "--index",
+     "required": false,
+     "run_of_stage": "official_interp_index",
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "interp-vs-questions",
+   "options": {
+    "index": {
+     "help": "Reuse the citations of an interpretation-index run instead of reading every interpretation again (run id or directory).",
+     "help_ko": "모든 해석례를 다시 읽는 대신 해석 색인 실행의 인용을 다시 씁니다 (실행 ID 또는 디렉터리).",
+     "multiple": false,
+     "type": "string"
+    },
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    },
+    "snapshot": {
+     "help": "Read the same cache files as an earlier run of this analysis (run id or directory).",
+     "help_ko": "이 분석의 이전 실행과 같은 캐시 파일을 읽습니다 (실행 ID 또는 디렉터리).",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "optional": false,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Interpretations that bear on the open questions of the review sheet (E3)",
+   "summary_ko": "검토 시트의 열린 질문마다 관련 있는 해석례 후보를 찾음 (E3)",
+   "target": "official_interp_questions"
   },
   {
    "env": [
@@ -16307,6 +16796,10 @@
     "analysis.official-rule-owners",
     "analysis.interp-index",
     "analysis.interp-vs-findings",
+    "analysis.interp-vs-questions",
+    "analysis.interp-stale",
+    "analysis.interp-bodies",
+    "analysis.interp-bai",
     "quality.parse-vs-official",
     "quality.unit-hashes"
    ],

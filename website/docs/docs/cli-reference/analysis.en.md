@@ -17,8 +17,12 @@ Rule-based analyses over the corpus and the graph.
 | [`foundation-measure`](#analysis-foundation-measure) | Measure how sym answers name their predicates (ADR 0004) |
 | [`gosi-link`](#analysis-gosi-link) | Link administrative rules to the statute provisions that delegate to them (Q3.1) |
 | [`implicit-terms`](#analysis-implicit-terms) | Implicit cross-law term links |
+| [`interp-bai`](#analysis-interp-bai) | Audit-office pre-consulting opinions against the provisions they cite (E8) |
+| [`interp-bodies`](#analysis-interp-bodies) | Interpreting bodies against the ministries of the cited laws (E6) |
 | [`interp-index`](#analysis-interp-index) | Article-level index of interpretations (E1) |
+| [`interp-stale`](#analysis-interp-stale) | Interpretations that the law has outrun (E5) |
 | [`interp-vs-findings`](#analysis-interp-vs-findings) | Review candidates on interpreted provisions (E2) |
+| [`interp-vs-questions`](#analysis-interp-vs-questions) | Interpretations that bear on the open questions of the review sheet (E3) |
 | [`law-dates`](#analysis-law-dates) | Date table of the pinned snapshot and date-based queries (Q1.1) |
 | [`legal-checks`](#analysis-legal-checks) | Statute-specific structures and checks |
 | [`official-aliases`](#analysis-official-aliases) | Official short law names against the graph (C1) |
@@ -472,6 +476,77 @@ lawlean-cli analysis implicit-terms --job
 | `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
 | `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
+### `analysis interp-bai` { #analysis-interp-bai }
+
+Audit-office pre-consulting opinions against the provisions they cite (E8)
+
+Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.interp-bai">Command flow</a>
+
+Audit-office pre-consulting opinions against the provisions they cite (E8). Reads the outputs of earlier runs: `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `tool_output`.
+
+**Examples**
+
+```bash
+lawlean-cli analysis interp-bai
+lawlean-cli analysis interp-bai --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--cache` | `string` |  |  | free path | law.go.kr cache directory; default: data/collection/lawgo-api. |
+| `--snapshot` | `string` |  |  | from `runs` | Read the same cache files as an earlier run of this analysis (run id or directory). |
+| `--date` | `string` |  |  | free text | Reference date, YYYY-MM-DD; default: 2026-12-09. |
+| `--laws` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Restrict to these laws (uid or title). |
+| `--sample` | `integer` |  |  | free number | Also write this many seeded rows to sample.jsonl for hand judgement. |
+| `--settle` | `number` |  |  | free number | Skip cache files written within this many seconds (the collector may still be writing). |
+| `--fields` | `string` |  |  | free text | Fields of an interpretation the citations are read from, comma separated; default: the case title, the question and the related-law field. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis interp-bodies` { #analysis-interp-bodies }
+
+Interpreting bodies against the ministries of the cited laws (E6)
+
+Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.interp-bodies">Command flow</a>
+
+Interpreting bodies against the ministries of the cited laws (E6). Reads the outputs of earlier runs: `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `tool_output`.
+
+**Examples**
+
+```bash
+lawlean-cli analysis interp-bodies
+lawlean-cli analysis interp-bodies --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--cache` | `string` |  |  | free path | law.go.kr cache directory; default: data/collection/lawgo-api. |
+| `--snapshot` | `string` |  |  | from `runs` | Read the same cache files as an earlier run of this analysis (run id or directory). |
+| `--date` | `string` |  |  | free text | Reference date, YYYY-MM-DD; default: 2026-12-09. |
+| `--laws` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Restrict to these laws (uid or title). |
+| `--sample` | `integer` |  |  | free number | Also write this many seeded rows to sample.jsonl for hand judgement. |
+| `--settle` | `number` |  |  | free number | Skip cache files written within this many seconds (the collector may still be writing). |
+| `--index` | `string` |  |  | from `runs` | Reuse the citations of an interpretation-index run instead of reading every interpretation again (run id or directory). |
+| `--fields` | `string` |  |  | free text | Fields of an interpretation the citations are read from, comma separated; default: the case title, the question and the related-law field. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
 ### `analysis interp-index` { #analysis-interp-index }
 
 Article-level index of interpretations (E1)
@@ -499,6 +574,43 @@ lawlean-cli analysis interp-index --job
 | `--settle` | `number` |  |  | free number | Skip cache files written within this many seconds (the collector may still be writing). |
 | `--fields` | `string` |  |  | free text | Fields of an interpretation the citations are read from, comma separated; default: the case title, the question and the related-law field. |
 | `--threshold` | `integer` |  |  | free number | Interpretations that make a provision contested; default: 10. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis interp-stale` { #analysis-interp-stale }
+
+Interpretations that the law has outrun (E5)
+
+Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.interp-stale">Command flow</a>
+
+Interpretations that the law has outrun (E5). Reads the outputs of earlier runs: `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `tool_output`.
+
+**Examples**
+
+```bash
+lawlean-cli analysis interp-stale
+lawlean-cli analysis interp-stale --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--cache` | `string` |  |  | free path | law.go.kr cache directory; default: data/collection/lawgo-api. |
+| `--snapshot` | `string` |  |  | from `runs` | Read the same cache files as an earlier run of this analysis (run id or directory). |
+| `--date` | `string` |  |  | free text | Reference date, YYYY-MM-DD; default: 2026-12-09. |
+| `--laws` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Restrict to these laws (uid or title). |
+| `--sample` | `integer` |  |  | free number | Also write this many seeded rows to sample.jsonl for hand judgement. |
+| `--settle` | `number` |  |  | free number | Skip cache files written within this many seconds (the collector may still be writing). |
+| `--min-amendments` | `integer` |  |  | free number | Amendments of a law after the interpretation that make it a candidate; default: 1. |
+| `--index` | `string` |  |  | from `runs` | Reuse the citations of an interpretation-index run instead of reading every interpretation again (run id or directory). |
+| `--fields` | `string` |  |  | free text | Fields of an interpretation the citations are read from, comma separated; default: the case title, the question and the related-law field. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
@@ -537,6 +649,44 @@ lawlean-cli analysis interp-vs-findings --job
 | `--index` | `string` |  |  | from `runs` | Reuse the citations of an interpretation-index run instead of reading every interpretation again (run id or directory). |
 | `--fields` | `string` |  |  | free text | Fields of an interpretation the citations are read from, comma separated; default: the case title, the question and the related-law field. |
 | `--threshold` | `integer` |  |  | free number | Interpretations that make a provision contested; default: 10. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis interp-vs-questions` { #analysis-interp-vs-questions }
+
+Interpretations that bear on the open questions of the review sheet (E3)
+
+Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.interp-vs-questions">Command flow</a>
+
+Interpretations that bear on the open questions of the review sheet (E3). Reads the outputs of earlier runs: `laws`, `units` (the current run of the producing stage unless --input-run names another). Writes: `tool_output`.
+
+**Examples**
+
+```bash
+lawlean-cli analysis interp-vs-questions
+lawlean-cli analysis interp-vs-questions --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--cache` | `string` |  |  | free path | law.go.kr cache directory; default: data/collection/lawgo-api. |
+| `--snapshot` | `string` |  |  | from `runs` | Read the same cache files as an earlier run of this analysis (run id or directory). |
+| `--date` | `string` |  |  | free text | Reference date, YYYY-MM-DD; default: 2026-12-09. |
+| `--laws` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Restrict to these laws (uid or title). |
+| `--sample` | `integer` |  |  | free number | Also write this many seeded rows to sample.jsonl for hand judgement. |
+| `--settle` | `number` |  |  | free number | Skip cache files written within this many seconds (the collector may still be writing). |
+| `--questions` | `string` |  |  | free path | Review sheet with the open questions; default: pipa/REVIEW.md of the checkout. |
+| `--top` | `integer` |  |  | free number | Candidate interpretations kept per question; default: 5. |
+| `--index` | `string` |  |  | from `runs` | Reuse the citations of an interpretation-index run instead of reading every interpretation again (run id or directory). |
+| `--fields` | `string` |  |  | free text | Fields of an interpretation the citations are read from, comma separated; default: the case title, the question and the related-law field. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
