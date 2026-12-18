@@ -231,3 +231,11 @@ def test_amendment_without_cache(world, isolated_config):
     for name in ("amendment_content", "rule_amendments"):
         assert script(f"official_{name}").main(["--units", str(world / "graph"), "--cache", str(world / "cache"),
                                                 "--dest", str(world / "o"), "--plain"]) == 2
+
+
+def test_pipeline_skips_without_data(tmp_path):
+    class Cfg:
+        data = tmp_path
+    for sid in DONE:
+        reason = registry.skip_reason(Cfg, "official_" + sid, {})
+        assert reason and ("not collected" in reason or "no " in reason)
