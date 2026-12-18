@@ -424,6 +424,10 @@ if __name__ == "__main__":
             print("PROBLEM", p)
     sys.exit(1 if problems else 0)
 
-_NOT_HERE = "an option of another item of scripts/interp_check.py; see interp-vs-findings"
-MANAGED["official_interp_index"] = {"--index": Managed(_NOT_HERE, "analysis.interp-vs-findings"),
-                                    "--findings": Managed(_NOT_HERE, "analysis.interp-vs-findings")}
+_NOT_HERE = "an option of another item of scripts/interp_check.py; see {}"
+for _it in _interp.ITEMS:
+    MANAGED.setdefault(_it.stage, {})
+    for _p in ("fields", "threshold", "index", "findings", "questions", "top", "min_amendments"):
+        if _p not in (*_interp.COMMON, *_it.params):
+            _see = next(x for x in _interp.ITEMS if _p in x.params)
+            MANAGED[_it.stage]["--" + _p.replace("_", "-")] = Managed(_NOT_HERE.format(_see.command), "analysis." + _see.command)
