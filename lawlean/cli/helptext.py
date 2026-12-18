@@ -1319,4 +1319,6 @@ SUMMARY_KO.update({
     "analysis.official-list-topics": "본문 없이 목록만 수집한 해석례의 제목 주제 통계",
     "analysis.official-annex-sanctions": "별표(과태료·처분 기준)로 제재되는 것으로 보이는 의무 조문",
     "analysis.official-hierarchy": "우리 상위법 연결과 법제처 체계도의 비교, 상위법 없는 법령",
+    "analysis.official-rule-amendments": "행정규칙의 최근 개정 신구조문 대비 분류(일부 데이터)",
+    "analysis.official-amendment-content": "법령별 최근 개정 신구조문 대비 분류(문구·번호·실질)",
 })

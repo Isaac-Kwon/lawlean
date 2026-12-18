@@ -107,7 +107,7 @@ def annex_sanctions(a, cache: Cache, board: Board, dest: Path) -> None:
     stats["laws_with_sanction_annex"] = len(annexes)
     stats["laws_with_candidates"] = len(by_law)
     stats["unsanctioned_in_laws_without_annex"] = stats["no_sanction_annex"]
-    res = Result("official_annex_sanctions", "Duties sanctioned through an annex", "별표를 통해 제재되는 의무", CLASSES, a)
+    res = Result("official_annex_sanctions", "Duties sanctioned through an annex", "별표를 통해 제재되는 의무", CLASSES)
     res.step("annexes", "Annexes with sanction-like titles (newest version of each law)", "제재성 제목의 별표",
              [{"law": u, "title": laws.get(u, {}).get("title", ""), "class": c, "annex": t}
               for u, xs in sorted(annexes.items()) for c, t in xs],

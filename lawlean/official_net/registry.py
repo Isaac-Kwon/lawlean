@@ -128,6 +128,10 @@ ITEMS.update({
                                  "official-annex-sanctions", ("licbyl",), (), False, ("laws", "sample")),
     "official_hierarchy": ("Law hierarchy against law.go.kr lsStmd", "official_hierarchy.py", "official-hierarchy",
                            ("lsStmd",), (), False, ("laws", "sample")),
+    "official_rule_amendments": ("What the latest amendment of each rule changed", "official_rule_amendments.py",
+                                 "official-rule-amendments", ("admrulOldAndNew",), (), False, ("laws", "sample")),
+    "official_amendment_content": ("What the latest amendment of each law changed", "official_amendment_content.py",
+                                   "official-amendment-content", ("oldAndNew",), (), False, ("laws", "sample")),
 })
 EXTRA_INPUTS["official_annex_sanctions"] = (("analysis", "03_analyses", True),)     # unsanctioned_duties.csv
 EXTRA_ARGS["official_annex_sanctions"] = ["--graph", "{work_dir}"]
@@ -138,6 +142,10 @@ DOC.update({
                                  "제재가 없다고 나온 의무 조문 중 과태료·처분 기준 별표가 있는 법령의 것."),
     "official_hierarchy": ("Parents of laws in our graph against the official hierarchy tree, and parentless decrees and orders.",
                            "우리 그래프의 상위법과 법제처 체계도의 비교, 상위법이 없는 시행령·부령."),
+    "official_rule_amendments": ("Old/new article pairs of the latest amendment of administrative rules, classified (partial data).",
+                                 "행정규칙의 최근 개정 신구조문 대비를 분류(일부 데이터)."),
+    "official_amendment_content": ("Old/new article pairs of the latest amendment of each law: wording, numbering or substantive.",
+                                   "법령별 최근 개정의 신구조문 대비를 문구·번호·실질 변경으로 분류."),
 })
 ART = {sid: FILES for sid in ITEMS}
 ARTIFACT_DOC = dict(DOC)

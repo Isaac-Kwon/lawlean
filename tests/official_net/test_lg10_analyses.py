@@ -15,7 +15,7 @@ from lawlean.official_net import registry  # noqa: E402
 from lawlean.platform import view  # noqa: E402
 from lawlean.tui.forms import shown  # noqa: E402
 
-DONE = ["list_topics", "annex_sanctions", "hierarchy"]
+DONE = ["list_topics", "annex_sanctions", "hierarchy", "amendment_content", "rule_amendments"]
 
 
 def script(name):
@@ -171,3 +171,63 @@ def test_hierarchy(world, isolated_config):
 def test_hierarchy_without_cache(world, isolated_config):
     assert script("official_hierarchy").main(["--units", str(world / "graph"), "--cache", str(world / "cache"),
                                               "--dest", str(world / "o"), "--plain"]) == 2
+
+
+OLD = ["제1조(목적) 이 법은 시험한다.", "제2조 ①갑은 30일 이내에 신고하여야 한다.", "②제1항에 따른 신고", "제4조 소관 업무를 처리하는 자는 성실히 하여야 한다.",
+       "", "제6조 삭제될 규정", "②·③ 옛 문구", "제7조(정의) 이 법에서 사용하는 용어"]
+NEW = ["제1조(목적) 이 <P>법은</P>  시험 한다.", "제2조 ①갑은 60일 이내에 신고하여야 한다.", "③제1항에 따른 신고",
+       "제4조 소관 업무를 처리하는 자는 성실하게 하여야 한다.", "제5조(신설) 새 규정", "제6조 <삭제>", "②·③ (현행과 같음)",
+       "제8조(정의) 이 법에서 사용하는 용어"]
+
+
+def pairs(old, new, tag, info):
+    return {tag: {"신조문목록": {"조문": [{"content": t, "no": str(i)} for i, t in enumerate(new, 1)]},
+                  "구조문목록": {"조문": [{"content": t, "no": str(i)} for i, t in enumerate(old, 1)]},
+                  "구조문_기본정보": {**info, "법령일련번호": "5", "행정규칙일련번호": "5"},
+                  "신조문_기본정보": {**info, "법령일련번호": "6", "행정규칙일련번호": "6", "시행일자": "20250101",
+                              "제개정구분명": "일부개정"}}}
+
+
+def test_classifier():
+    from lawlean.official_net import amend_content as ac
+    got = [ac.classify(ac.clean(o), ac.clean(n)) for o, n in zip(OLD, NEW)]
+    assert got == ["wording_format", "substantive", "numbering_only", "wording", "added", "deleted", "unchanged",
+                   "numbering_only"]
+
+
+def test_amendment_content(world, isolated_config):
+    cache = world / "cache"
+    info = {"법령ID": "000001", "법령명": "시험법", "법종구분": "법률"}
+    put(cache / "oldAndNew" / "6.json", pairs(OLD, NEW, "OldAndNewService", info))
+    put(cache / "oldAndNew" / "7.json", {"OldAndNewService": {"신조문목록": None}})
+    put(cache / "oldAndNewList" / "all.json", {"OldAndNewLawSearch": {"oldAndNew": [
+        {"신구법일련번호": "6"}, {"신구법일련번호": "7"}, {"신구법일련번호": "8"}, {"신구법일련번호": "9"}]}})
+    rows, summary, dest = analyse(world, "amendment_content", "--sample", "3")
+    got = {(r["article"], r["class"]) for r in rows}
+    assert ("제2조", "substantive") in got and ("제5조", "added") in got and ("제6조", "deleted") in got
+    assert not any(r["class"] == "unchanged" for r in rows) and all(r["uid"] == "L000001" for r in rows)
+    assert next(r for r in rows if r["class"] == "substantive")["sym_rerun"] is True
+    assert next(r for r in rows if r["class"] == "wording")["sym_rerun"] is False
+    c = summary["counts"]
+    assert c["no_comparison"] == 1 and c["pair.unchanged"] == 1 and c["listed"] == 4 and c["coverage_pct"] == 50.0
+    assert summary["partial"] is True and len(rows_of(dest / "sample.jsonl")) == 3
+    assert rows_of(dest / "laws.jsonl")[0]["sym_rerun_articles"] == 3
+
+
+def test_rule_amendments(world, isolated_config):
+    cache = world / "cache"
+    info = {"행정규칙ID": "70184", "행정규칙명": "시험 고시", "행정규칙종류": "고시"}
+    put(cache / "admrulOldAndNew" / "5.json", pairs(OLD[:3], NEW[:3], "AdmRulOldAndNewService", info))
+    put(cache / "admrulOldAndNewList" / "all.json", {"OldAndNewLawSearch": {"oldAndNew": [
+        {"신구법일련번호": "5"}, {"신구법일련번호": "6"}]}})
+    rows, summary, _ = analyse(world, "rule_amendments")
+    assert {r["uid"] for r in rows} == {"R70184"} and {r["class"] for r in rows} == {"wording_format", "substantive", "numbering_only"}
+    assert summary["partial"] is True and summary["counts"]["coverage_pct"] == 50.0
+    rows, _, _ = analyse(world, "rule_amendments", "--laws", "다른 고시")
+    assert rows == []
+
+
+def test_amendment_without_cache(world, isolated_config):
+    for name in ("amendment_content", "rule_amendments"):
+        assert script(f"official_{name}").main(["--units", str(world / "graph"), "--cache", str(world / "cache"),
+                                                "--dest", str(world / "o"), "--plain"]) == 2

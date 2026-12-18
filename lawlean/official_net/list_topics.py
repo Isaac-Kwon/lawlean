@@ -113,7 +113,7 @@ def list_topics(a, cache: Cache, board: Board, dest: Path) -> None:
         stats[f"{m}.titles"] = totals[m]
         stats[f"{m}.titles_with_several_topics"] = multi[m]
         stats[f"{m}.unclassified"] = per_topic[m]["(none)"]
-    res = Result("official_list_topics", "Topics of list-only interpretations", "목록만 수집한 해석례의 주제", CLASSES, a)
+    res = Result("official_list_topics", "Topics of list-only interpretations", "목록만 수집한 해석례의 주제", CLASSES)
     res.step("lists", "Lists of the ministries without bodies", "본문 없이 목록만 있는 부처",
              [{"ministry": m, "target": t, "titles": totals[m]} for m, t in ministries.items()])
     res.step("topics", "Assign topics from the pinned keyword table", "키워드 표로 주제 부여",

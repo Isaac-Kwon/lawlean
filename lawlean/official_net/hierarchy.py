@@ -93,7 +93,7 @@ def hierarchy(a, cache: Cache, board: Board, dest: Path) -> None:
                   if v["ours_parentless"]]
     stats["lsstmd_answers"] = n_files
     stats["lsstmd_missing_for_laws"] = stats["no_lsstmd_answer"]
-    res = Result("official_hierarchy", "Law hierarchy against law.go.kr lsStmd", "법령 체계: 우리 상위법과 법제처 체계도", CLASSES, a)
+    res = Result("official_hierarchy", "Law hierarchy against law.go.kr lsStmd", "법령 체계: 우리 상위법과 법제처 체계도", CLASSES)
     res.step("tree", "Parent of each law in the cached lsStmd trees (administrative rules ignored)", "체계도의 상위법",
              [{"uid": u, "official": p or ""} for u, p in sorted(official.items())][:2000], {"laws_with_answer": n_files})
     res.step("compare", "Compare our parent link with the official one", "우리 상위법과 법제처 상위법 비교", rows)
