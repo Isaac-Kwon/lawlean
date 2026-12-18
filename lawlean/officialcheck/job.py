@@ -63,7 +63,8 @@ class Job:
 
     def __init__(self, dest: Path, graph: Path, cache: Path, data: Path, *, date: str = REFERENCE_DATE,
                  laws: list[str] | None = None, sample: int = 0, settle: float = 120.0, snapshot: Path | None = None,
-                 plain: bool = True, title: str = "") -> None:
+                 plain: bool = True, title: str = "", findings: str | Path | None = None,
+                 runs: Path | None = None) -> None:
         self.dest, self.graph, self.cache, self.data = Path(dest), Path(graph), Path(cache), Path(data)
         self.date, self.only, self.sample_n, self.settle = date, list(laws or []), sample, settle
         self.reuse, self.title = snapshot, title
@@ -75,6 +76,7 @@ class Job:
         self.spellings: set[str] = set()        # names to look for before a reference (names.py)
         self.units: set[str] = set()            # unit ids of the graph, filled by names.scan_refs
         self.defs_counts: dict = {}              # filled by terms
+        self.findings, self.runs = findings, runs   # a run or file of earlier findings (triage) and the runs directory
         self.plain = plain
         self.board = None
         self._t0 = self._drawn = time.monotonic()

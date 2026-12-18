@@ -33,6 +33,7 @@
 | [`official-delegation-depth`](#analysis-official-delegation-depth) | 위임 사슬의 깊이와 팬아웃 |
 | [`official-deleted-refs`](#analysis-official-deleted-refs) | 폐지·삭제된 대상에 대한 인용과 날짜 |
 | [`official-english-lag`](#analysis-official-english-lag) | 영문본이 한글 본문보다 뒤처진 정도 |
+| [`official-everyday-terms`](#analysis-official-everyday-terms) | 일상용어와 연결된 법령용어의 동의어 색인 (D6) |
 | [`official-homonyms`](#analysis-official-homonyms) | 공식 정의에서 뜻이 다를 수 있는 동음이의 용어 (D4) |
 | [`official-lex-specialis`](#analysis-official-lex-specialis) | 특별법과 일반법의 쌍과 그 근거 |
 | [`official-notice-delegation`](#analysis-official-notice-delegation) | 행정규칙(고시) 위임이 admrule-kr에 연결되는 정도 |
@@ -46,6 +47,7 @@
 | [`official-rule-owners`](#analysis-official-rule-owners) | 행정규칙의 소관부처와 담당부서 |
 | [`official-rule-pins`](#analysis-official-rule-pins) | 목록보다 오래된 행정규칙·자치법규 고정본 |
 | [`official-term-conflicts`](#analysis-official-term-conflicts) | 법령용어사전에서 정의가 서로 다른 용어 (D2) |
+| [`official-unknown-words`](#analysis-official-unknown-words) | 법령에 없는 단어가 공식 법령용어인지 일상용어인지 분류 (D5) |
 | [`open-texture`](#analysis-open-texture) | 개방적 구조(open texture) 목록 |
 | [`predicates`](#analysis-predicates) | 절 끝 술어와 행위 계열 |
 | [`prefilter`](#analysis-prefilter) | 고정 말뭉치에 대한 규칙 경로 (T0 사전 필터) |
@@ -995,6 +997,40 @@ lawlean-cli analysis official-english-lag --job
 | `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
 | `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
 
+### `analysis official-everyday-terms` { #analysis-official-everyday-terms }
+
+일상용어와 연결된 법령용어의 동의어 색인 (D6)
+
+종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.official-everyday-terms">명령 흐름</a>
+
+일상용어와 연결된 법령용어의 동의어 색인 (D6). 앞선 실행의 산출물을 읽습니다: `laws` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `tool_output`.
+
+**예시**
+
+```bash
+lawlean-cli analysis official-everyday-terms
+lawlean-cli analysis official-everyday-terms --job
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--cache` | `string` |  |  | 자유 입력 (path) | law.go.kr 캐시 디렉터리입니다. 기본값은 data/collection/lawgo-api입니다. |
+| `--snapshot` | `string` |  |  | `runs`에서 | 이 분석의 이전 실행과 같은 캐시 파일을 읽습니다 (실행 ID 또는 디렉터리). |
+| `--date` | `string` |  |  | 자유 입력 (text) | 기준일 YYYY-MM-DD. 기본값은 2026-12-09입니다. |
+| `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다 (uid 또는 제명). |
+| `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본 행 수를 sample.jsonl에 씁니다 (고정 시드). |
+| `--settle` | `number` |  |  | 자유 입력 (number) | 이 초 수 안에 쓰인 캐시 파일은 건너뜁니다 (수집기가 쓰는 중일 수 있습니다). |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
 ### `analysis official-homonyms` { #analysis-official-homonyms }
 
 공식 정의에서 뜻이 다를 수 있는 동음이의 용어 (D4)
@@ -1404,6 +1440,41 @@ lawlean-cli analysis official-term-conflicts --job
 | `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다 (uid 또는 제명). |
 | `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본 행 수를 sample.jsonl에 씁니다 (고정 시드). |
 | `--settle` | `number` |  |  | 자유 입력 (number) | 이 초 수 안에 쓰인 캐시 파일은 건너뜁니다 (수집기가 쓰는 중일 수 있습니다). |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis official-unknown-words` { #analysis-official-unknown-words }
+
+법령에 없는 단어가 공식 법령용어인지 일상용어인지 분류 (D5)
+
+종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.official-unknown-words">명령 흐름</a>
+
+법령에 없는 단어가 공식 법령용어인지 일상용어인지 분류 (D5). 앞선 실행의 산출물을 읽습니다: `laws` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `tool_output`.
+
+**예시**
+
+```bash
+lawlean-cli analysis official-unknown-words
+lawlean-cli analysis official-unknown-words --job
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--cache` | `string` |  |  | 자유 입력 (path) | law.go.kr 캐시 디렉터리입니다. 기본값은 data/collection/lawgo-api입니다. |
+| `--snapshot` | `string` |  |  | `runs`에서 | 이 분석의 이전 실행과 같은 캐시 파일을 읽습니다 (실행 ID 또는 디렉터리). |
+| `--date` | `string` |  |  | 자유 입력 (text) | 기준일 YYYY-MM-DD. 기본값은 2026-12-09입니다. |
+| `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다 (uid 또는 제명). |
+| `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본 행 수를 sample.jsonl에 씁니다 (고정 시드). |
+| `--settle` | `number` |  |  | 자유 입력 (number) | 이 초 수 안에 쓰인 캐시 파일은 건너뜁니다 (수집기가 쓰는 중일 수 있습니다). |
+| `--findings` | `string` |  |  | `runs`에서 | 분류할 근거 검사 결과(grounding.jsonl)가 있는 실행(ID 또는 디렉터리) 또는 파일입니다. |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |

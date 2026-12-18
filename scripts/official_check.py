@@ -5,7 +5,7 @@
   python scripts/official_check.py --item aliases --graph <graph run or directory> [--sample 30]
 
 --item: aliases (C1 official short names), renames (C2 old law titles), term-conflicts (D2), homonyms (D4),
-annex-refs (F1). Files a graph run does not hold itself (laws, units) are read from the run it was built from. Without
+annex-refs (F1), definitions (D1), outside-definitions (D3), unknown-words (D5), everyday-terms (D6). Files a graph run does not hold itself (laws, units) are read from the run it was built from. Without
 --dest the outputs go to a new run under <workspace>/out/runs/ with a manifest. Results are review candidates, not
 errors. Screen: progress per phase and counts (q stops); status lines without a terminal, with --plain or LAWLEAN_TUI=0.
 """
@@ -38,6 +38,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--laws", action="append", help="restrict to this law (uid or title); repeat for several")
     ap.add_argument("--sample", type=int, default=0, help="seeded rows written to sample.jsonl")
     ap.add_argument("--settle", type=float, default=120.0, help="skip cache files written within this many seconds")
+    ap.add_argument("--findings", help="unknown-words: run id, directory or file with grounding.jsonl to triage")
     ap.add_argument("--plain", "--no-tui", action="store_true", help="status lines instead of the screen")
     return ap
 
@@ -64,7 +65,8 @@ def main(argv: list[str] | None = None) -> int:
 def analyse(a, item, ws: Path, data: Path, graph: Path, snapshot: Path | None) -> int:
     func = getattr(importlib.import_module("lawlean.officialcheck." + item.module), item.func)
     kw = dict(cache=a.cache or data / "collection" / "lawgo-api", data=data, date=a.date, laws=a.laws, sample=a.sample,
-              settle=a.settle, snapshot=snapshot, plain=a.plain, title=item.title)
+              settle=a.settle, snapshot=snapshot, plain=a.plain, title=item.title,
+              findings=a.findings, runs=ws / "out" / "runs")
 
     def run(dest: Path) -> jobs.Job:
         with jobs.Job(dest, graph, **kw) as job:
@@ -76,7 +78,7 @@ def analyse(a, item, ws: Path, data: Path, graph: Path, snapshot: Path | None) -
             job, where = run(a.dest), a.dest
         else:
             files = [runfiles.real(graph / f"{art}.jsonl") for art, _, _ in item.graph if (graph / f"{art}.jsonl").is_file()]
-            params = {"item": item.name, "date": a.date, "laws": a.laws or [], "sample": a.sample}
+            params = {"item": item.name, "date": a.date, "laws": a.laws or [], "sample": a.sample, **({"findings": a.findings} if a.findings else {})}
             pins = runio.pins(ws / "data", ("legalize-kr",))
             with stage_run(ws, item.stage, params, files, pins) as sr:
                 job = run(sr.dir / "tool")

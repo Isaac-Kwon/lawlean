@@ -427,3 +427,10 @@ if __name__ == "__main__":
 _NOT_HERE = "an option of another item of scripts/interp_check.py; see interp-vs-findings"
 MANAGED["official_interp_index"] = {"--index": Managed(_NOT_HERE, "analysis.interp-vs-findings"),
                                     "--findings": Managed(_NOT_HERE, "analysis.interp-vs-findings")}
+
+# LG6: --findings belongs to official-unknown-words only
+for _i in _officialcheck.ITEMS:
+    if "findings" not in _i.extra:
+        MANAGED.setdefault(_i.stage, {})["--findings"] = Managed(
+            "an option of another item of scripts/official_check.py; see official-unknown-words",
+            "analysis.official-unknown-words")

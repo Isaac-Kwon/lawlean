@@ -63,3 +63,21 @@ def test_the_tui_pipeline_skips_an_item_without_its_answers(isolated):
     fake.chain_next = lambda s: Lawlean.chain_next(fake, s)
     fake.chain_next(session)
     assert "official_aliases skipped" in said[0] and said[-1].endswith("finished") and session.chain is None
+
+
+def test_triage_commands_help_and_skips(isolated, capsys):
+    from lawlean.cli import main
+    cfg = config.load()
+    for cmd in ("official-unknown-words", "official-everyday-terms"):
+        with pytest.raises(SystemExit):
+            main.main(["analysis", cmd, "--help"])
+        out = capsys.readouterr().out
+        assert "--laws" in out and "--sample" in out and ("--findings" in out) == (cmd == "official-unknown-words")
+    assert "dlytrmList" in pipeline.skip_reason(cfg, "official_everyday_terms", {})
+    assert "no findings" in pipeline.skip_reason(cfg, "official_unknown_words", {})
+    cache = cfg.data / "collection" / "lawgo-api"
+    for t in ("lstrm", "dlytrmList"):
+        fx.answer(cache, f"{t}/a.json", {})
+    assert pipeline.skip_reason(cfg, "official_unknown_words", {}) is not None      # still no findings
+    assert pipeline.skip_reason(cfg, "official_unknown_words", {"findings": "x"}) is None
+    assert pipeline.skip_reason(cfg, "official_everyday_terms", {}) is None
