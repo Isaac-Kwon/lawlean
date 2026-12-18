@@ -36,7 +36,12 @@ ITEMS: tuple[Item, ...] = (
     Item("official_unit_hashes", "quality", "unit-hashes", "unit-hashes", "official_parse_check.py", "compare", "unit_hashes",
          "Unit text hashes against law.go.kr bodies (I2)", "단위 본문 해시가 law.go.kr 본문과 일치하는지 확인 (I2)",
          ("eflaw",), (), LAWS_UNITS),
-    # G1 official_treaty_refs and G2 official_treaty_implementation: next session (see LANE_STATE.md)
+    Item("official_treaty_refs", "analysis", "treaty-refs", "treaty-refs", "treaty_check.py", "treaty", "treaty_refs",
+         "Treaty names in statutes against the law.go.kr treaty records (G1)",
+         "법령에 인용된 조약명과 조문을 law.go.kr 조약 기록에 대조 (G1)", ("trty",), ("trtyList", "lsDelegated"), LAWS_UNITS),
+    Item("official_treaty_implementation", "analysis", "treaty-implementation", "treaty-implementation", "treaty_check.py", "treaty",
+         "treaty_implementation", "Statutes that implement treaties (G2)", "조약을 이행하는 법령의 연결표 (G2)",
+         ("trty",), ("trtyList", "lsDelegated"), LAWS_UNITS),
 )
 
 BY_STAGE = {i.stage: i for i in ITEMS}
