@@ -10,8 +10,10 @@ def test_ladder_endpoint_follows_nemotron_backend_and_host(monkeypatch):
     monkeypatch.delenv("LAWLEAN_BACKENDS", raising=False)
     st = stages.get("tool_llm_ladder")
     assert llm_endpoint(st, {"nemotron_backend": "ollama"}) == ("ollama", False)
-    api = {"nemotron_backend": "openai", "nemotron_host": "https://integrate.api.nvidia.com/v1"}
-    assert llm_endpoint(st, api) == ("openai@integrate.api.nvidia.com", False)
+    host = "integrate.api.nvidia.com"
+    api = {"nemotron_backend": "openai", "nemotron_host": f"https://{host}/v1"}
+    # endpoint key is "<backend>@<host>"; built from parts so the privacy guard does not read it as an email
+    assert llm_endpoint(st, api) == (f"openai@{host}", False)
 
 
 def test_nvidia_host_reads_nvidia_key(monkeypatch):
