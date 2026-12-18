@@ -1318,4 +1318,5 @@ for _i in _interp.ITEMS:
 SUMMARY_KO.update({
     "analysis.official-list-topics": "본문 없이 목록만 수집한 해석례의 제목 주제 통계",
     "analysis.official-annex-sanctions": "별표(과태료·처분 기준)로 제재되는 것으로 보이는 의무 조문",
+    "analysis.official-hierarchy": "우리 상위법 연결과 법제처 체계도의 비교, 상위법 없는 법령",
 })

@@ -126,6 +126,8 @@ ITEMS.update({
                              ("ntsCgmExpcList",), (), False, ("laws", "sample")),
     "official_annex_sanctions": ("Duties sanctioned through an annex", "official_annex_sanctions.py",
                                  "official-annex-sanctions", ("licbyl",), (), False, ("laws", "sample")),
+    "official_hierarchy": ("Law hierarchy against law.go.kr lsStmd", "official_hierarchy.py", "official-hierarchy",
+                           ("lsStmd",), (), False, ("laws", "sample")),
 })
 EXTRA_INPUTS["official_annex_sanctions"] = (("analysis", "03_analyses", True),)     # unsanctioned_duties.csv
 EXTRA_ARGS["official_annex_sanctions"] = ["--graph", "{work_dir}"]
@@ -134,6 +136,8 @@ DOC.update({
                              "본문 없이 목록만 수집한 부처 해석례의 제목 주제 통계."),
     "official_annex_sanctions": ("Unsanctioned duty articles of laws whose annexes (by title) set fines or dispositions.",
                                  "제재가 없다고 나온 의무 조문 중 과태료·처분 기준 별표가 있는 법령의 것."),
+    "official_hierarchy": ("Parents of laws in our graph against the official hierarchy tree, and parentless decrees and orders.",
+                           "우리 그래프의 상위법과 법제처 체계도의 비교, 상위법이 없는 시행령·부령."),
 })
 ART = {sid: FILES for sid in ITEMS}
 ARTIFACT_DOC = dict(DOC)

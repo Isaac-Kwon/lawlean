@@ -15,7 +15,7 @@ from lawlean.official_net import registry  # noqa: E402
 from lawlean.platform import view  # noqa: E402
 from lawlean.tui.forms import shown  # noqa: E402
 
-DONE = ["list_topics", "annex_sanctions"]
+DONE = ["list_topics", "annex_sanctions", "hierarchy"]
 
 
 def script(name):
@@ -133,3 +133,41 @@ def test_annex_sanctions(world, isolated_config):
 def test_annex_sanctions_without_stage_03(world, isolated_config):
     assert script("official_annex_sanctions").main(["--units", str(world / "graph"), "--cache", str(world / "cache"),
                                                     "--dest", str(world / "o"), "--plain"]) == 2
+
+
+def tree(*chain):
+    """A lsStmd answer: the chain of (law id) nested as 법률 > 시행령 > 시행규칙."""
+    node = None
+    for name, law_id in zip(("시행규칙", "시행령", "법률")[-len(chain):], reversed(chain)):
+        node = {"기본정보": {"법령ID": law_id, "법령명": "x"}, **({"시행령" if name == "법률" else "시행규칙": node} if node else {})}
+    return {"법령체계도": {"기본정보": {}, "상하위법": {"법률": node}}}
+
+
+def test_hierarchy(world, isolated_config):
+    cache, graph = world / "cache", world / "graph"
+    lines(graph / "laws.jsonl", [
+        law(1, "시험법"), {**law(2, "시험법 시행령", "L000001", "대통령령"), "parent_by": "lawgo"},
+        law(3, "시험법 시행규칙", None, "부령"), law(4, "무소속령", "L000001", "대통령령"),
+        law(5, "다른 시행령", None, "대통령령"), law(6, "엉뚱한 시행령", "L000001", "대통령령"),
+        law(7, "답 없는 시행령", None, "대통령령"), law(8, "대법원규칙", None, "대법원규칙")])
+    put(cache / "lsStmd" / "L000002-20.json", tree("000001", "000002"))
+    put(cache / "lsStmd" / "L000003-30.json", tree("000001", "000002", "000003"))
+    put(cache / "lsStmd" / "L000004-40.json", tree("000004"))
+    put(cache / "lsStmd" / "L000005-50.json", tree("000005"))
+    put(cache / "lsStmd" / "L000006-60.json", tree("000009", "000006"))
+    put(cache / "lsStmd" / "L000008-80.json", tree("000008"))
+    rows, summary, dest = analyse(world, "hierarchy")
+    got = {r["uid"]: r["class"] for r in rows}
+    assert got == {"L000003": "official_only", "L000004": "ours_only", "L000005": "parentless_both",
+                   "L000006": "parent_differs"}
+    c = summary["counts"]
+    assert c["agree"] == 1 and c["no_lsstmd_answer"] == 2 and c["parentless_both_root_kind"] == 1
+    assert rows_of(dest / "kinds.jsonl") and (dest / "steps" / "parentless.jsonl").is_file()
+    assert next(r for r in rows if r["uid"] == "L000003")["official"] == "L000002"
+    rows, _, _ = analyse(world, "hierarchy", "--laws", "시험법 시행규칙")
+    assert [r["uid"] for r in rows] == ["L000003"]
+
+
+def test_hierarchy_without_cache(world, isolated_config):
+    assert script("official_hierarchy").main(["--units", str(world / "graph"), "--cache", str(world / "cache"),
+                                              "--dest", str(world / "o"), "--plain"]) == 2
