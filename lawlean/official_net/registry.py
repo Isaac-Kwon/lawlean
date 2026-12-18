@@ -120,6 +120,21 @@ PARAMS.setdefault("sample", {"type": "integer", "minimum": 0,
                              "description": "Also write this many seeded rows to sample.jsonl for hand judgement."})
 PARAMS["versions"] = {"type": "string", "enum": ["latest", "all"],
                       "description": "Bodies to read per law: the version in force, or every cached version."}
+# LG10: A8 B6 B10 E7 F2 (each item appends here)
+ITEMS.update({
+    "official_list_topics": ("Topics of list-only interpretations", "official_list_topics.py", "official-list-topics",
+                             ("ntsCgmExpcList",), (), False, ("laws", "sample")),
+    "official_annex_sanctions": ("Duties sanctioned through an annex", "official_annex_sanctions.py",
+                                 "official-annex-sanctions", ("licbyl",), (), False, ("laws", "sample")),
+})
+EXTRA_INPUTS["official_annex_sanctions"] = (("analysis", "03_analyses", True),)     # unsanctioned_duties.csv
+EXTRA_ARGS["official_annex_sanctions"] = ["--graph", "{work_dir}"]
+DOC.update({
+    "official_list_topics": ("Title topics of the ministry interpretations whose bodies are not collected (moef, nts).",
+                             "본문 없이 목록만 수집한 부처 해석례의 제목 주제 통계."),
+    "official_annex_sanctions": ("Unsanctioned duty articles of laws whose annexes (by title) set fines or dispositions.",
+                                 "제재가 없다고 나온 의무 조문 중 과태료·처분 기준 별표가 있는 법령의 것."),
+})
 ART = {sid: FILES for sid in ITEMS}
 ARTIFACT_DOC = dict(DOC)
 STAGE_COMMANDS = {sid: ("analysis", x[2]) for sid, x in ITEMS.items()}

@@ -1313,3 +1313,9 @@ for _i in _interp.ITEMS:
         _, _en, _ko = _interp.PARAMS[_p]
         STAGE_PARAM[_i.stage, _p] = _en
         KO[_en] = _ko
+
+# LG10: A8 B6 B10 E7 F2 (lawlean/official_net)
+SUMMARY_KO.update({
+    "analysis.official-list-topics": "본문 없이 목록만 수집한 해석례의 제목 주제 통계",
+    "analysis.official-annex-sanctions": "별표(과태료·처분 기준)로 제재되는 것으로 보이는 의무 조문",
+})
