@@ -35,8 +35,10 @@ Rule-based analyses over the corpus and the graph.
 | [`official-english-lag`](#analysis-official-english-lag) | Lag of the English versions |
 | [`official-homonyms`](#analysis-official-homonyms) | Homonyms among official definitions (D4) |
 | [`official-lex-specialis`](#analysis-official-lex-specialis) | Special and general law pairs |
+| [`official-local-coverage`](#analysis-official-local-coverage) | Local implementation coverage of delegating statute articles |
 | [`official-notice-delegation`](#analysis-official-notice-delegation) | Delegations to admin rules (고시) and their resolution |
 | [`official-ordinance-delegation`](#analysis-official-ordinance-delegation) | Statute articles and the ordinance articles law.go.kr links to them |
+| [`official-ordinance-reasons`](#analysis-official-ordinance-reasons) | Amendment reasons of ordinances |
 | [`official-outside-definitions`](#analysis-official-outside-definitions) | Terms used in a law that only other laws define (D3) |
 | [`official-redelegation`](#analysis-official-redelegation) | Re-delegation candidates |
 | [`official-relation-types`](#analysis-official-relation-types) | Relation types between laws and the citation graph |
@@ -1060,6 +1062,37 @@ lawlean-cli analysis official-lex-specialis --job
 | `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
 | `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
+### `analysis official-local-coverage` { #analysis-official-local-coverage }
+
+Local implementation coverage of delegating statute articles
+
+Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.official-local-coverage">Command flow</a>
+
+Local implementation coverage of delegating statute articles. Reads the outputs of earlier runs: `laws` (the current run of the producing stage unless --input-run names another). Writes: `official_local_coverage`.
+
+**Examples**
+
+```bash
+lawlean-cli analysis official-local-coverage
+lawlean-cli analysis official-local-coverage --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--snapshot` | `string` |  |  | free path | Read only the cache files an earlier run recorded (run id, directory or file). |
+| `--laws` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Restrict to these laws (uid or title). |
+| `--sample` | `integer` |  |  | free number | Also write this many seeded rows to sample.jsonl for hand judgement. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
 ### `analysis official-notice-delegation` { #analysis-official-notice-delegation }
 
 Delegations to admin rules (고시) and their resolution
@@ -1106,6 +1139,37 @@ Statute articles and the ordinance articles law.go.kr links to them. Reads the o
 ```bash
 lawlean-cli analysis official-ordinance-delegation
 lawlean-cli analysis official-ordinance-delegation --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--snapshot` | `string` |  |  | free path | Read only the cache files an earlier run recorded (run id, directory or file). |
+| `--laws` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Restrict to these laws (uid or title). |
+| `--sample` | `integer` |  |  | free number | Also write this many seeded rows to sample.jsonl for hand judgement. |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis official-ordinance-reasons` { #analysis-official-ordinance-reasons }
+
+Amendment reasons of ordinances
+
+Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.official-ordinance-reasons">Command flow</a>
+
+Amendment reasons of ordinances. Reads the outputs of earlier runs: `laws` (the current run of the producing stage unless --input-run names another). Writes: `official_ordinance_reasons`.
+
+**Examples**
+
+```bash
+lawlean-cli analysis official-ordinance-reasons
+lawlean-cli analysis official-ordinance-reasons --job
 ```
 
 | Option | Type | Default | Required | Values | Meaning |

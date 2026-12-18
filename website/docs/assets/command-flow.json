@@ -550,6 +550,20 @@
     "analysis.official-lex-specialis"
    ]
   },
+  "official_local_coverage": {
+   "desc": "For each statute article that delegates to ordinances, how many local governments have a linked ordinance (partial data).",
+   "desc_ko": "조례에 위임하는 법령 조문마다 연결된 자치법규가 있는 지자체 수(부분 데이터).",
+   "paths": [
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.official-local-coverage"
+   ]
+  },
   "official_notice_delegation": {
    "desc": "Delegations to admin rules: how many resolve to admrule-kr, and 고시 delegations of the text without an official row.",
    "desc_ko": "행정규칙 위임이 admrule-kr에 연결되는 정도와 법제처 행이 없는 본문의 고시 위임.",
@@ -576,6 +590,20 @@
    ],
    "producers": [
     "analysis.official-ordinance-delegation"
+   ]
+  },
+  "official_ordinance_reasons": {
+   "desc": "Reasons of ordinance amendments, classified by pinned rules (statute change, other body, own policy; partial data).",
+   "desc_ko": "자치법규 제개정 이유의 규칙 기반 분류(상위법 개정 반영, 자체 정책 등; 부분 데이터).",
+   "paths": [
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.official-ordinance-reasons"
    ]
   },
   "official_redelegation": {
@@ -1006,8 +1034,10 @@
     "analysis.official-deleted-refs",
     "analysis.official-english-lag",
     "analysis.official-lex-specialis",
+    "analysis.official-local-coverage",
     "analysis.official-notice-delegation",
     "analysis.official-ordinance-delegation",
+    "analysis.official-ordinance-reasons",
     "analysis.official-redelegation",
     "analysis.official-relation-types",
     "analysis.official-renumbering",
@@ -1660,6 +1690,17 @@
     }
    ],
    "from": "collection.enumerate",
+   "to": "analysis.official-local-coverage"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
    "to": "analysis.official-notice-delegation"
   },
   {
@@ -1672,6 +1713,17 @@
    ],
    "from": "collection.enumerate",
    "to": "analysis.official-ordinance-delegation"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.official-ordinance-reasons"
   },
   {
    "artifacts": [
@@ -8843,6 +8895,77 @@
     "XDG_CONFIG_HOME"
    ],
    "group": "analysis",
+   "id": "analysis.official-local-coverage",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "official-local-coverage",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "official_local_coverage",
+     "optional": false,
+     "paths": [
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Local implementation coverage of delegating statute articles",
+   "summary_ko": "조례에 위임하는 법령 조문별 자치법규가 연결된 지자체 수",
+   "target": "official_local_coverage"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
    "id": "analysis.official-notice-delegation",
    "inputs": [
     {
@@ -8980,6 +9103,77 @@
    "summary": "Statute articles and the ordinance articles law.go.kr links to them",
    "summary_ko": "법령 조문과 법제처가 연결한 조례 조문을 조례 본문과 대조",
    "target": "official_ordinance_delegation"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.official-ordinance-reasons",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "official-ordinance-reasons",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "official_ordinance_reasons",
+     "optional": false,
+     "paths": [
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Amendment reasons of ordinances",
+   "summary_ko": "자치법규 제개정 이유의 규칙 기반 분류",
+   "target": "official_ordinance_reasons"
   },
   {
    "env": [
@@ -16305,6 +16499,8 @@
     "analysis.official-english-lag",
     "analysis.official-annex-stats",
     "analysis.official-rule-owners",
+    "analysis.official-local-coverage",
+    "analysis.official-ordinance-reasons",
     "analysis.interp-index",
     "analysis.interp-vs-findings",
     "quality.parse-vs-official",
