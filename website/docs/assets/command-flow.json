@@ -877,10 +877,12 @@
     "analysis.law-dates",
     "analysis.official-aliases",
     "analysis.official-definitions",
+    "analysis.official-everyday-terms",
     "analysis.official-homonyms",
     "analysis.official-outside-definitions",
     "analysis.official-renames",
     "analysis.official-term-conflicts",
+    "analysis.official-unknown-words",
     "analysis.prefilter",
     "analysis.q5-compare",
     "analysis.q5-corpus",
@@ -1633,6 +1635,17 @@
     }
    ],
    "from": "collection.enumerate",
+   "to": "analysis.official-everyday-terms"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
    "to": "analysis.official-homonyms"
   },
   {
@@ -1786,6 +1799,17 @@
    ],
    "from": "collection.enumerate",
    "to": "analysis.official-term-conflicts"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.official-unknown-words"
   },
   {
    "artifacts": [
@@ -4095,6 +4119,12 @@
     "command": "analysis.law-dates",
     "options": [
      "--run"
+    ]
+   },
+   {
+    "command": "analysis.official-unknown-words",
+    "options": [
+     "--findings"
     ]
    },
    {
@@ -8660,6 +8690,82 @@
     "XDG_CONFIG_HOME"
    ],
    "group": "analysis",
+   "id": "analysis.official-everyday-terms",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.official-everyday-terms"
+     ],
+     "option": "--snapshot",
+     "required": false,
+     "run_of_stage": "official_everyday_terms",
+     "self": true
+    }
+   ],
+   "kind": "stage",
+   "name": "official-everyday-terms",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    },
+    "snapshot": {
+     "help": "Read the same cache files as an earlier run of this analysis (run id or directory).",
+     "help_ko": "이 분석의 이전 실행과 같은 캐시 파일을 읽습니다 (실행 ID 또는 디렉터리).",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "optional": false,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Everyday terms and their legal terms (D6)",
+   "summary_ko": "일상용어와 연결된 법령용어의 동의어 색인 (D6)",
+   "target": "official_everyday_terms"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
    "id": "analysis.official-homonyms",
    "inputs": [
     {
@@ -9724,6 +9830,95 @@
    "summary": "Terms with differing official definitions (D2)",
    "summary_ko": "법령용어사전에서 정의가 서로 다른 용어 (D2)",
    "target": "official_term_conflicts"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.official-unknown-words",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.official-unknown-words"
+     ],
+     "option": "--snapshot",
+     "required": false,
+     "run_of_stage": "official_unknown_words",
+     "self": true
+    },
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--findings",
+     "required": false
+    }
+   ],
+   "kind": "stage",
+   "name": "official-unknown-words",
+   "options": {
+    "findings": {
+     "help": "Run (id or directory) or file with the grounding findings (grounding.jsonl) to triage.",
+     "help_ko": "분류할 근거 검사 결과(grounding.jsonl)가 있는 실행(ID 또는 디렉터리) 또는 파일입니다.",
+     "multiple": false,
+     "type": "string"
+    },
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    },
+    "snapshot": {
+     "help": "Read the same cache files as an earlier run of this analysis (run id or directory).",
+     "help_ko": "이 분석의 이전 실행과 같은 캐시 파일을 읽습니다 (실행 ID 또는 디렉터리).",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "optional": false,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Triage of words not found in their law (D5)",
+   "summary_ko": "법령에 없는 단어가 공식 법령용어인지 일상용어인지 분류 (D5)",
+   "target": "official_unknown_words"
   },
   {
    "env": [
@@ -16286,6 +16481,8 @@
     "analysis.annex-refs",
     "analysis.official-definitions",
     "analysis.official-outside-definitions",
+    "analysis.official-unknown-words",
+    "analysis.official-everyday-terms",
     "analysis.official-batch-corpus",
     "analysis.official-repealed",
     "analysis.official-deleted-refs",
