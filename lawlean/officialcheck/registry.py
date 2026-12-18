@@ -41,7 +41,7 @@ ITEMS: tuple[Item, ...] = (
                                                       for k in ("docs", "units") for c in ("admrule", "ordinance")))),
 )
 
-# LG6: D1 D3 (D5 unknown-words and D6 everyday-terms are not written yet: see LANE_STATE.md)
+# LG6: D1 D3 D5 D6
 TERMS = (("laws", L01, True), ("terms", L02, True),
          *((f"docs_{c}", L01B, False) for c in ("admrule", "ordinance")),
          *((f"terms_{c}", "02b_ext_graph", False) for c in ("admrule", "ordinance")))
@@ -52,6 +52,14 @@ ITEMS += (
     Item("official_outside_definitions", "official-outside-definitions", "outside-definitions", "definitions", "outside",
          "Terms used in a law that only other laws define (D3)", "해당 법령에는 정의가 없고 다른 법령에만 정의된 용어 (D3)",
          ("lstrm",), (("laws", L01, True), ("units", L01, True), ("terms", L02, True))),
+)
+
+ITEMS += (
+    Item("official_unknown_words", "official-unknown-words", "unknown-words", "triage", "unknown_words",
+         "Triage of words not found in their law (D5)", "법령에 없는 단어가 공식 법령용어인지 일상용어인지 분류 (D5)",
+         ("lstrm", "dlytrmList"), LAWS, ("findings",)),
+    Item("official_everyday_terms", "official-everyday-terms", "everyday-terms", "triage", "everyday_terms",
+         "Everyday terms and their legal terms (D6)", "일상용어와 연결된 법령용어의 동의어 색인 (D6)", ("dlytrmList",), LAWS),
 )
 
 BY_STAGE = {i.stage: i for i in ITEMS}

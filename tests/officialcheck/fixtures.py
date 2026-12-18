@@ -118,3 +118,24 @@ def annex_workspace(graph_dir: Path, cache: Path, data: Path):
     ord_row = lambda number, title: annex_row(number, "서식", title, 관련자치법규일련번호="555")
     answer(cache, "ordinbyl/all-p1.json", {"licBylSearch": {"ordinbyl": [
         ord_row("000100", "[별표 1] 가 기준"), ord_row("000200", "[별지 제1호서식] 나 신청서")]}})
+
+
+def everyday_cache(cache: Path) -> Path:
+    """dlytrmList (3 everyday terms) and dlytrmRlt answers for two of them (one link, one without a link)."""
+    answer(cache, "dlytrmList/all.json", {"dlytrmSearch": {"일상용어": [
+        {"id": "1", "일상용어명": "가게", "출처": ""}, {"id": "2", "일상용어명": "협회", "출처": ""},
+        {"id": "3", "일상용어명": "쓰레기", "출처": ""}]}})
+    answer(cache, "dlytrmRlt/a.json", {"dlytrmRltService": {"일상용어": {"id": "1", "일상용어명": "가게", "연계용어": [
+        {"id": "1", "용어관계": "동의어", "법령용어명": "시설"}, {"id": "2", "용어관계": "연관어", "법령용어명": "없는말"}]}}})
+    answer(cache, "dlytrmRlt/b.json", {"dlytrmRltService": {"일상용어": {"id": "3", "일상용어명": "쓰레기", "출처": ""}}})
+    return cache
+
+
+def grounding(path: Path) -> Path:
+    rows = [{"key": "L000001.A1", "law": ACT, "status": "accepted", "term": t, "where": w, "field": "subject"}
+            for t, w in (("시설", "not_in_law"), ("시설", "not_in_law"), ("가게", "not_in_law"), ("협회", "not_in_law"),
+                         ("외계어", "not_in_law"), ("기관", "elsewhere_in_law"))]
+    rows.append({"key": "L000003.A1", "law": OTHER, "status": "rejected", "term": "사업자", "where": "not_in_law"})
+    rows.append({"key": "L000003.A2", "law": OTHER, "status": "accepted", "term": "기관", "where": "not_in_law"})
+    lines(path, rows)
+    return path
