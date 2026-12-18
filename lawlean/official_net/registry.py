@@ -124,6 +124,23 @@ ART = {sid: FILES for sid in ITEMS}
 ARTIFACT_DOC = dict(DOC)
 STAGE_COMMANDS = {sid: ("analysis", x[2]) for sid, x in ITEMS.items()}
 
+# LG9: A5 H1 (third batch)
+ITEMS.update({
+    "official_local_coverage": ("Local implementation coverage of delegating statute articles", "official_local_coverage.py",
+                                "official-local-coverage", ("lsDelegated", "lnkLsOrdJo", "ordinList"), (), False, ()),
+    "official_ordinance_reasons": ("Amendment reasons of ordinances", "official_ordinance_reasons.py",
+                                   "official-ordinance-reasons", ("ordin", "ordinList"), (), False, ()),
+})
+DOC.update({
+    "official_local_coverage": ("For each statute article that delegates to ordinances, how many local governments have a linked ordinance (partial data).",
+                                "조례에 위임하는 법령 조문마다 연결된 자치법규가 있는 지자체 수(부분 데이터)."),
+    "official_ordinance_reasons": ("Reasons of ordinance amendments, classified by pinned rules (statute change, other body, own policy; partial data).",
+                                   "자치법규 제개정 이유의 규칙 기반 분류(상위법 개정 반영, 자체 정책 등; 부분 데이터)."),
+})
+ART.update({sid: FILES for sid in ("official_local_coverage", "official_ordinance_reasons")})
+ARTIFACT_DOC.update({k: DOC[k] for k in ("official_local_coverage", "official_ordinance_reasons")})
+STAGE_COMMANDS.update({sid: ("analysis", ITEMS[sid][2]) for sid in ("official_local_coverage", "official_ordinance_reasons")})
+
 
 def stages(Stage, In, Out) -> list:
     out = []
