@@ -410,6 +410,34 @@
     "analysis.official-amend-stats"
    ]
   },
+  "official_amendment_content": {
+   "desc": "Old/new article pairs of the latest amendment of each law: wording, numbering or substantive.",
+   "desc_ko": "법령별 최근 개정의 신구조문 대비를 문구·번호·실질 변경으로 분류.",
+   "paths": [
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.official-amendment-content"
+   ]
+  },
+  "official_annex_sanctions": {
+   "desc": "Unsanctioned duty articles of laws whose annexes (by title) set fines or dispositions.",
+   "desc_ko": "제재가 없다고 나온 의무 조문 중 과태료·처분 기준 별표가 있는 법령의 것.",
+   "paths": [
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.official-annex-sanctions"
+   ]
+  },
   "official_annex_stats": {
    "desc": "Annex tables and forms per law, rule and ordinance.",
    "desc_ko": "규정별 별표·서식 수.",
@@ -536,6 +564,20 @@
     "analysis.official-english-lag"
    ]
   },
+  "official_hierarchy": {
+   "desc": "Parents of laws in our graph against the official hierarchy tree, and parentless decrees and orders.",
+   "desc_ko": "우리 그래프의 상위법과 법제처 체계도의 비교, 상위법이 없는 시행령·부령.",
+   "paths": [
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.official-hierarchy"
+   ]
+  },
   "official_lex_specialis": {
    "desc": "Special and general law pairs with their evidence.",
    "desc_ko": "특별법과 일반법의 쌍과 근거.",
@@ -548,6 +590,20 @@
    ],
    "producers": [
     "analysis.official-lex-specialis"
+   ]
+  },
+  "official_list_topics": {
+   "desc": "Title topics of the ministry interpretations whose bodies are not collected (moef, nts).",
+   "desc_ko": "본문 없이 목록만 수집한 부처 해석례의 제목 주제 통계.",
+   "paths": [
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.official-list-topics"
    ]
   },
   "official_local_coverage": {
@@ -660,6 +716,20 @@
    ],
    "producers": [
     "analysis.official-repealed"
+   ]
+  },
+  "official_rule_amendments": {
+   "desc": "Old/new article pairs of the latest amendment of administrative rules, classified (partial data).",
+   "desc_ko": "행정규칙의 최근 개정 신구조문 대비를 분류(일부 데이터).",
+   "paths": [
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.official-rule-amendments"
    ]
   },
   "official_rule_owners": {
@@ -1032,6 +1102,8 @@
    ],
    "producers": [
     "analysis.official-amend-stats",
+    "analysis.official-amendment-content",
+    "analysis.official-annex-sanctions",
     "analysis.official-annex-stats",
     "analysis.official-article-dates",
     "analysis.official-batch-corpus",
@@ -1041,7 +1113,9 @@
     "analysis.official-delegation-depth",
     "analysis.official-deleted-refs",
     "analysis.official-english-lag",
+    "analysis.official-hierarchy",
     "analysis.official-lex-specialis",
+    "analysis.official-list-topics",
     "analysis.official-local-coverage",
     "analysis.official-notice-delegation",
     "analysis.official-ordinance-delegation",
@@ -1050,6 +1124,7 @@
     "analysis.official-relation-types",
     "analysis.official-renumbering",
     "analysis.official-repealed",
+    "analysis.official-rule-amendments",
     "analysis.official-rule-owners",
     "analysis.official-rule-pins",
     "collection.lawgo-reconcile",
@@ -1058,6 +1133,17 @@
   }
  },
  "edges": [
+  {
+   "artifacts": [
+    {
+     "artifact": "analysis",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "analysis.analyses",
+   "to": "analysis.official-annex-sanctions"
+  },
   {
    "artifacts": [
     {
@@ -1653,6 +1739,28 @@
     }
    ],
    "from": "collection.enumerate",
+   "to": "analysis.official-amendment-content"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.official-annex-sanctions"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
    "to": "analysis.official-annex-stats"
   },
   {
@@ -1779,6 +1887,17 @@
     }
    ],
    "from": "collection.enumerate",
+   "to": "analysis.official-hierarchy"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
    "to": "analysis.official-homonyms"
   },
   {
@@ -1796,6 +1915,17 @@
    ],
    "from": "collection.enumerate",
    "to": "analysis.official-lex-specialis"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.official-list-topics"
   },
   {
    "artifacts": [
@@ -1921,6 +2051,17 @@
    ],
    "from": "collection.enumerate",
    "to": "analysis.official-repealed"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.official-rule-amendments"
   },
   {
    "artifacts": [
@@ -8451,6 +8592,157 @@
     "XDG_CONFIG_HOME"
    ],
    "group": "analysis",
+   "id": "analysis.official-amendment-content",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "official-amendment-content",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "official_amendment_content",
+     "optional": false,
+     "paths": [
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "What the latest amendment of each law changed",
+   "summary_ko": "법령별 최근 개정 신구조문 대비 분류(문구·번호·실질)",
+   "target": "official_amendment_content"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.official-annex-sanctions",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "analysis",
+     "from": [
+      "analysis.analyses"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "official-annex-sanctions",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "official_annex_sanctions",
+     "optional": false,
+     "paths": [
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Duties sanctioned through an annex",
+   "summary_ko": "별표(과태료·처분 기준)로 제재되는 것으로 보이는 의무 조문",
+   "target": "official_annex_sanctions"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
    "id": "analysis.official-annex-stats",
    "inputs": [
     {
@@ -9341,6 +9633,77 @@
     "XDG_CONFIG_HOME"
    ],
    "group": "analysis",
+   "id": "analysis.official-hierarchy",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "official-hierarchy",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "official_hierarchy",
+     "optional": false,
+     "paths": [
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Law hierarchy against law.go.kr lsStmd",
+   "summary_ko": "우리 상위법 연결과 법제처 체계도의 비교, 상위법 없는 법령",
+   "target": "official_hierarchy"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
    "id": "analysis.official-homonyms",
    "inputs": [
     {
@@ -9501,6 +9864,77 @@
    "summary": "Special and general law pairs",
    "summary_ko": "특별법과 일반법의 쌍과 그 근거",
    "target": "official_lex_specialis"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.official-list-topics",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "official-list-topics",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "official_list_topics",
+     "optional": false,
+     "paths": [
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Topics of list-only interpretations",
+   "summary_ko": "본문 없이 목록만 수집한 해석례의 제목 주제 통계",
+   "target": "official_list_topics"
   },
   {
    "env": [
@@ -10311,6 +10745,77 @@
    "summary": "Pinned laws missing from the current law list",
    "summary_ko": "현행 법령 목록에 없는 고정 법령의 사유와 날짜",
    "target": "official_repealed"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.official-rule-amendments",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "official-rule-amendments",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "official_rule_amendments",
+     "optional": false,
+     "paths": [
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "What the latest amendment of each rule changed",
+   "summary_ko": "행정규칙의 최근 개정 신구조문 대비 분류(일부 데이터)",
+   "target": "official_rule_amendments"
   },
   {
    "env": [
@@ -17389,6 +17894,11 @@
     "analysis.official-english-lag",
     "analysis.official-annex-stats",
     "analysis.official-rule-owners",
+    "analysis.official-list-topics",
+    "analysis.official-annex-sanctions",
+    "analysis.official-hierarchy",
+    "analysis.official-rule-amendments",
+    "analysis.official-amendment-content",
     "analysis.official-local-coverage",
     "analysis.official-ordinance-reasons",
     "analysis.interp-index",
