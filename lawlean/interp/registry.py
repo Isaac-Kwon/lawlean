@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Stages, command names, inputs and help texts of the interpretation analyses (E1 and E2 of LAWGO_ANALYSES so far; E3 E5 E6 E8 follow). The
+"""Stages, command names, inputs and help texts of the interpretation analyses (E1 E2 E3 E5 E6 E8 of LAWGO_ANALYSES). The
 registry, the CLI and the parity table read this module; adding an item is one entry here."""
 from __future__ import annotations
 
@@ -32,6 +32,20 @@ ITEMS: tuple[Item, ...] = (
     Item("official_interp_findings", "interp-vs-findings", "findings", "findings", "run",
          "Review candidates on interpreted provisions (E2)", "검토 후보가 해석례가 있는 규정에 놓이는지 확인 (E2)",
          ("expc",), ("findings", "index", "fields", "threshold"), LAWS),
+    Item("official_interp_questions", "interp-vs-questions", "questions", "questions", "run",
+         "Interpretations that bear on the open questions of the review sheet (E3)",
+         "검토 시트의 열린 질문마다 관련 있는 해석례 후보를 찾음 (E3)",
+         ("expc",), ("questions", "top", "index", "fields"), LAWS),
+    Item("official_interp_stale", "interp-stale", "stale", "stale", "run",
+         "Interpretations that the law has outrun (E5)", "해석 이후 조문이 바뀌었거나 법령이 개정된 해석례 후보 (E5)",
+         ("expc", "eflawList", "eflaw"), ("min_amendments", "index", "fields"), LAWS),
+    Item("official_interp_bodies", "interp-bodies", "bodies", "bodies", "run",
+         "Interpreting bodies against the ministries of the cited laws (E6)", "해석기관과 인용 법령 소관부처의 대조 (E6)",
+         ("expc", "lawList"), ("index", "fields"), LAWS),
+    Item("official_interp_bai", "interp-bai", "bai", "bai", "run",
+         "Audit-office pre-consulting opinions against the provisions they cite (E8)",
+         "감사원 사전컨설팅 의견이 인용하는 조문과 판단 후보 (E8)",
+         ("baiPvcs",), ("fields",), LAWS),
 )
 
 BY_STAGE = {i.stage: i for i in ITEMS}
@@ -94,7 +108,9 @@ def skip_reason(data: Path, sid: str, params: dict) -> str | None:
     if item is None:
         return None
     cache = Path(params.get("cache") or Path(data) / "collection" / "lawgo-api")
-    needs = tuple(t for t in item.needs if not (t == "expc" and params.get("index")))
+    from lawlean.interp.index import current_index
+    reuse = params.get("index") or (not params.get("fields") and current_index(Path(data).parent / "out" / "runs"))
+    needs = tuple(t for t in item.needs if not (t == "expc" and reuse and "index" in item.params))
     missing = [t for t in needs if not any((cache / t).rglob("*.json"))]
     if missing:
         return f"no collected {', '.join(missing)} answers (run `collection lawgo-collect-all`)"

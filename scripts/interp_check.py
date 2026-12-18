@@ -4,8 +4,9 @@
 
   python scripts/interp_check.py --item index --graph <graph run or directory> [--sample 30]
 
---item: index (E1 article-level interpretation index), findings (E2 review candidates on interpreted provisions).
-E3, E5, E6 and E8 are not written yet. Files a graph run does not hold itself (laws, units) are read from the run it was built from. Without --dest the
+--item: index (E1 article-level interpretation index), findings (E2 review candidates on interpreted provisions),
+questions (E3 interpretations for the open questions of a review sheet), stale (E5 interpretations the law has outrun),
+bodies (E6 interpreting bodies against the ministries of the cited laws), bai (E8 audit-office pre-consulting opinions). Files a graph run does not hold itself (laws, units) are read from the run it was built from. Without --dest the
 outputs go to a new run under <workspace>/out/runs/ with a manifest. Results are review candidates, not errors. Screen:
 progress per phase and counts (q stops); status lines without a terminal, with --plain or LAWLEAN_TUI=0.
 """
@@ -43,6 +44,9 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--threshold", type=int, help="interpretations that make a provision contested (default 10)")
     ap.add_argument("--index", help="reuse the citations of an interpretation-index run (run id or directory)")
     ap.add_argument("--findings", action="append", help="run or file of review candidates to join; repeat for several")
+    ap.add_argument("--questions", type=Path, help="review sheet with the open questions; default: pipa/REVIEW.md of the checkout")
+    ap.add_argument("--top", type=int, help="candidate interpretations kept per question (default 5)")
+    ap.add_argument("--min-amendments", type=int, help="amendments after the interpretation that make it a candidate (default 1)")
     ap.add_argument("--plain", "--no-tui", action="store_true", help="status lines instead of the screen")
     return ap
 

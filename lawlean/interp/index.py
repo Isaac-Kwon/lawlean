@@ -64,6 +64,25 @@ def build(job: IJob, graph: Graph, targets, fields: tuple[str, ...], only: set[s
     return cites, {"interpretations": n, "with_citation": sum(cited.values()), "by_source": dict(sorted(by_source.items()))}
 
 
+def current_index(runs: Path | None) -> str | None:
+    """The directory of the current E1 run (out/current/official_interp_index.txt beside the runs directory), or None."""
+    if runs is None:
+        return None
+    ref = Path(runs).parent / "current" / "official_interp_index.txt"
+    if not ref.is_file():
+        return None
+    run = Path(runs) / ref.read_text(encoding="utf-8").strip()
+    return str(run) if any((run / d / CITES).is_file() for d in (".", "tool")) else None
+
+
+def use_index(a) -> bool:
+    """True when the citations come from an E1 run. Without --index (and without --fields, which would change the reading) the
+    current E1 run is used when there is one, so `pipeline official` reads the interpretations once."""
+    if not getattr(a, "index", None) and not getattr(a, "fields", None):
+        a.index = current_index(getattr(a, "runs", None))
+    return bool(a.index)
+
+
 def get_cites(job: IJob, graph: Graph, a, targets, fields: tuple[str, ...], only: set[str] | None):
     """The citations of an earlier E1 run (`a.index`), or built now from the snapshot."""
     if getattr(a, "index", None):
