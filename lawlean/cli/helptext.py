@@ -1313,3 +1313,9 @@ for _i in _interp.ITEMS:
         _, _en, _ko = _interp.PARAMS[_p]
         STAGE_PARAM[_i.stage, _p] = _en
         KO[_en] = _ko
+
+# LG9: A5 H1 (lawlean/official_net)
+SUMMARY_KO.update({
+    "analysis.official-local-coverage": "조례에 위임하는 법령 조문별 자치법규가 연결된 지자체 수",
+    "analysis.official-ordinance-reasons": "자치법규 제개정 이유의 규칙 기반 분류",
+})

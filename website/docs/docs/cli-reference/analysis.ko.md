@@ -40,8 +40,10 @@
 | [`official-everyday-terms`](#analysis-official-everyday-terms) | 일상용어와 연결된 법령용어의 동의어 색인 (D6) |
 | [`official-homonyms`](#analysis-official-homonyms) | 공식 정의에서 뜻이 다를 수 있는 동음이의 용어 (D4) |
 | [`official-lex-specialis`](#analysis-official-lex-specialis) | 특별법과 일반법의 쌍과 그 근거 |
+| [`official-local-coverage`](#analysis-official-local-coverage) | 조례에 위임하는 법령 조문별 자치법규가 연결된 지자체 수 |
 | [`official-notice-delegation`](#analysis-official-notice-delegation) | 행정규칙(고시) 위임이 admrule-kr에 연결되는 정도 |
 | [`official-ordinance-delegation`](#analysis-official-ordinance-delegation) | 법령 조문과 법제처가 연결한 조례 조문을 조례 본문과 대조 |
+| [`official-ordinance-reasons`](#analysis-official-ordinance-reasons) | 자치법규 제개정 이유의 규칙 기반 분류 |
 | [`official-outside-definitions`](#analysis-official-outside-definitions) | 해당 법령에는 정의가 없고 다른 법령에만 정의된 용어 (D3) |
 | [`official-redelegation`](#analysis-official-redelegation) | 법률은 시행령까지만 정하고 시행령이 다시 위임하는 조문 |
 | [`official-relation-types`](#analysis-official-relation-types) | 법령 간 관계 유형과 인용 그래프 비교 |
@@ -1248,6 +1250,37 @@ lawlean-cli analysis official-lex-specialis --job
 | `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
 | `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
 
+### `analysis official-local-coverage` { #analysis-official-local-coverage }
+
+조례에 위임하는 법령 조문별 자치법규가 연결된 지자체 수
+
+종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.official-local-coverage">명령 흐름</a>
+
+조례에 위임하는 법령 조문별 자치법규가 연결된 지자체 수. 앞선 실행의 산출물을 읽습니다: `laws` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `official_local_coverage`.
+
+**예시**
+
+```bash
+lawlean-cli analysis official-local-coverage
+lawlean-cli analysis official-local-coverage --job
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--snapshot` | `string` |  |  | 자유 입력 (path) | 이전 실행이 기록한 캐시 파일만 읽습니다(실행 ID, 디렉터리 또는 파일). |
+| `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다 (uid 또는 제명). |
+| `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본 행 수를 sample.jsonl에 씁니다 (고정 시드). |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
 ### `analysis official-notice-delegation` { #analysis-official-notice-delegation }
 
 행정규칙(고시) 위임이 admrule-kr에 연결되는 정도
@@ -1294,6 +1327,37 @@ lawlean-cli analysis official-notice-delegation --job
 ```bash
 lawlean-cli analysis official-ordinance-delegation
 lawlean-cli analysis official-ordinance-delegation --job
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--snapshot` | `string` |  |  | 자유 입력 (path) | 이전 실행이 기록한 캐시 파일만 읽습니다(실행 ID, 디렉터리 또는 파일). |
+| `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다 (uid 또는 제명). |
+| `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본 행 수를 sample.jsonl에 씁니다 (고정 시드). |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis official-ordinance-reasons` { #analysis-official-ordinance-reasons }
+
+자치법규 제개정 이유의 규칙 기반 분류
+
+종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.official-ordinance-reasons">명령 흐름</a>
+
+자치법규 제개정 이유의 규칙 기반 분류. 앞선 실행의 산출물을 읽습니다: `laws` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `official_ordinance_reasons`.
+
+**예시**
+
+```bash
+lawlean-cli analysis official-ordinance-reasons
+lawlean-cli analysis official-ordinance-reasons --job
 ```
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
