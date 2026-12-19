@@ -6200,6 +6200,164 @@
   ],
   "subcommands": {}
  },
+ "scripts/quantity_anchor.py": {
+  "description": "Numeric anchor check and translation status per unit (XK6 step 1, XK9). Reads, never calls a model.",
+  "options": [],
+  "subcommands": {
+   "anchor": {
+    "description": "numbers of the text against the numbers of the IR/Lean, per unit and law (XK6 step 1)",
+    "help": "numbers of the text against the numbers of the IR/Lean, per unit and law (XK6 step 1)",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "graph",
+      "flags": [
+       "--graph"
+      ],
+      "help": "graph run (id under out/runs or directory)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "graph",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "sym",
+      "flags": [
+       "--sym"
+      ],
+      "help": "sym run directory with answers.jsonl",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "sym",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "write the outputs here instead of a new run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines (the default; kept for the stage wrapper)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   },
+   "status": {
+    "description": "translation status per unit with numeric anchor coverage (XK9)",
+    "help": "translation status per unit with numeric anchor coverage (XK9)",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "graph",
+      "flags": [
+       "--graph"
+      ],
+      "help": "graph run (id under out/runs or directory)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "graph",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "sym",
+      "flags": [
+       "--sym"
+      ],
+      "help": "sym run directory with answers.jsonl",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "sym",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "write the outputs here instead of a new run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines (the default; kept for the stage wrapper)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   }
+  }
+ },
  "scripts/reader.py": {
   "description": "Reader uses of the statute graph (lane RE): what depends on an article, and what to read with it.",
   "options": [],
