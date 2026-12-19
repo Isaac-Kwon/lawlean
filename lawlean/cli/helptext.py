@@ -221,6 +221,10 @@ BY_COMMAND: dict[str, dict[str, str]] = {
                              "parent": "Title of the parent statute when the draft is an enforcement decree or rule, so that its short citations resolve.",
                              "complexity_run": "Complexity run whose article metrics give the 95th-percentile limits; default: the newest one that is not superseded.",
                              "show": "Print the findings after the run."},
+    "quality.unit-headings": {"units": "Units file of the enumerate stage (read only)."},
+    "quality.transdefects-check": {"run": "Translation-defect check: the sym run to read.",
+                                   "gate": "Comma list of classes that fail the gate (none by default; never TD6)."},
+    "quality.transdefects-sample": {"n": "Findings to draw for the sample."},
     "analysis.law-dates": {"cmd": "`build`: make the date table; `at`: laws in force on a date; `verify`: check the table.",
                            "run": "Run of the date table to read.", "list": "Which kind of law to list: in force, pending, unavailable, repealed or unknown."},
 }
@@ -250,6 +254,7 @@ STAGE_PARAM: dict[tuple[str, str], str] = {
     ("lawgo_collect_all", "probe"): "Send one request per target to check the key and each service, then stop; answers go to _probe/, not into the data.",
     ("lawgo_collect_all", "dry_run"): "Count the requests left per target and the expected time, then stop; no network, no key needed.",
     ("inforce_list", "date"): "Reference date, YYYYMMDD: the version in force on this date is listed (default: the corpus pin date).",
+    ("inforce_list", "unit_dates"): "Path of a unit_dates.jsonl (official article dates): also list the same-version laws that have staged articles (optional).",
     ("inforce_fetch", "list_run"): "In-force list to fetch for: an inforce-list run (default: the latest).",
     ("inforce_convert", "list_run"): "In-force list to convert: an inforce-list run (default: the latest).",
     ("inforce_fetch", "gap"): "Seconds to wait between two requests.",
@@ -1187,6 +1192,9 @@ SUMMARY_KO: dict[str, str] = {
     "quality.check-pins": "모든 말뭉치가 고정 커밋에 있는지 점검",
     "quality.coverage": "원문에서 IR로의 범위 점검 (누락 확인과 앵커)",
     "quality.grounding": "sym 답의 모든 술어가 원문에 근거하는지 점검",
+    "quality.transdefects-check": "번역 결함 점검: 발견 사항만 보고함 (XK17)",
+    "quality.transdefects-sample": "검토용으로 번역 결함 발견 사항의 표본을 시드로 뽑음 (XK17)",
+    "quality.unit-headings": "다음 조문·항의 표제가 본문 안에 들어 있는 단위 목록 (XK19, 평문 출력)",
     "quality.linkcheck": "마크다운 파일의 상대 링크와 제목 앵커 점검",
     "quality.rule-checks": "IR 없이 하는 규칙 점검 (인용 문구, 삭제된 조문을 가리키는 벌칙, R3 간주)",
     "quality.verify-refs": "그래프의 조문 참조 점검 (검토 후보)",
@@ -1232,8 +1240,18 @@ SKIP_KO = "입력 자료가 없는 단계는 안내 문구와 함께 건너뛰�
 STEPS_KO = "단계: {names}. 각 단계는 단계 실행이며, 입력은 앞선 단계가 방금 만든 실행(없으면 현재 실행)이고, 성공한 단계의 실행은 현재 실행이 됩니다."
 
 KO.update({
+    "Units file of the enumerate stage (read only).":
+        "enumerate 단계의 units.jsonl(읽기 전용).",
+    "Translation-defect check: the sym run to read.":
+        "번역 결함 점검: 읽을 sym 실행.",
+    "Comma list of classes that fail the gate (none by default; never TD6).":
+        "점검을 실패로 만드는 결함 종류의 쉼표 목록(기본값은 없음, TD6은 포함하지 않음).",
+    "Findings to draw for the sample.":
+        "표본으로 뽑을 발견 사항의 수.",
     "Reference date, YYYYMMDD: the version in force on this date is listed (default: the corpus pin date).":
         "기준일(YYYYMMDD): 이 날에 시행 중인 버전을 목록에 올립니다(기본값: 코퍼스 고정일).",
+    "Path of a unit_dates.jsonl (official article dates): also list the same-version laws that have staged articles (optional).":
+        "unit_dates.jsonl(조문별 공식 시행일)의 경로: 같은 버전이지만 단계 시행 조문이 있는 법령도 목록에 넣습니다(선택).",
     "In-force list to fetch for: an inforce-list run (default: the latest).":
         "본문을 받을 시행 버전 목록: inforce-list 실행(기본값: 최신).",
     "In-force list to convert: an inforce-list run (default: the latest).":
