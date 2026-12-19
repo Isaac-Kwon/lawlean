@@ -249,9 +249,12 @@ def _corpus_outputs(*kinds):
 
 STAGES: list[Stage] = [
     Stage("01_enumerate", "Enumerate statutes and units", "01_enumerate.py",
-          ["--repo", "{corpus:legalize-kr}", *OUT_ARGS, *flag("--only", "only"), *flag("--workers", "workers")],
+          ["--repo", "{corpus:legalize-kr}", *OUT_ARGS, *flag("--only", "only"), *flag("--workers", "workers"),
+           *flag("--unit-dates", "unit_dates"), *flag("--date", "date")],
           outputs=[Out("laws"), Out("units"), Out("parsed_docs"), Out("enumerate_report")],
-          params={"only": {**STRS, "description": "kr/ directory names"}, "workers": INT}, corpora=("legalize-kr",),
+          params={"only": {**STRS, "description": "kr/ directory names"}, "workers": INT, "unit_dates": STR,
+                  "date": {"type": "string", "pattern": "^[0-9]{8}$",
+                           "description": "reference date, YYYYMMDD; default: the corpus pin date"}}, corpora=("legalize-kr",),
           parallel_unit="law", law_param="only"),
     Stage("01b_enumerate_ext", "Enumerate administrative rules, ordinances or precedents", "01b_enumerate_ext.py",
           [*flag("--corpus", "corpus"), "--repo", "{corpus:{param:corpus}-kr}", *OUT_ARGS, *flag("--limit", "limit")],

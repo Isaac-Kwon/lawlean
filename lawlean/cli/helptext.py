@@ -231,6 +231,8 @@ BY_COMMAND: dict[str, dict[str, str]] = {
 
 # Only for options of a registry stage: stage parameters whose name is too general to share one text.
 STAGE_PARAM: dict[tuple[str, str], str] = {
+    ("01_enumerate", "unit_dates"): "Path of a unit_dates.jsonl (official article dates): units then carry optional in_force and effective keys (optional; without it units.jsonl is unchanged).",
+    ("01_enumerate", "date"): "Reference date, YYYYMMDD, for the unit dates (default: the corpus pin date).",
     ("01_enumerate", "workers"): "Processes that parse the law directories (0 = the smaller of 8 and the CPU count, 1 = one process). The result is identical for any value.",
     ("02_build_graph", "workers"): "Processes for the per-law relation loop and the law.go.kr reads (0 = the smaller of 8 and the CPU count, 1 = one process). The result is identical for any value.",
     ("lawmap", "note"): "Free text recorded in the run manifest.",
@@ -1248,6 +1250,10 @@ KO.update({
         "점검을 실패로 만드는 결함 종류의 쉼표 목록(기본값은 없음, TD6은 포함하지 않음).",
     "Findings to draw for the sample.":
         "표본으로 뽑을 발견 사항의 수.",
+    "Path of a unit_dates.jsonl (official article dates): units then carry optional in_force and effective keys (optional; without it units.jsonl is unchanged).":
+        "unit_dates.jsonl(조문별 공식 시행일)의 경로: 주면 각 단위에 선택 키 in_force와 effective가 붙습니다(선택, 없으면 units.jsonl은 그대로).",
+    "Reference date, YYYYMMDD, for the unit dates (default: the corpus pin date).":
+        "조문 시행일을 견줄 기준일(YYYYMMDD, 기본값: 코퍼스 고정일).",
     "Reference date, YYYYMMDD: the version in force on this date is listed (default: the corpus pin date).":
         "기준일(YYYYMMDD): 이 날에 시행 중인 버전을 목록에 올립니다(기본값: 코퍼스 고정일).",
     "Path of a unit_dates.jsonl (official article dates): also list the same-version laws that have staged articles (optional).":
