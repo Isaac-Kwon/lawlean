@@ -17,13 +17,16 @@ from .job import IJob
 FIELDS = "의견서명,개요,요지,판단기준,검토결과,종합의견"
 TAIL = 2                         # last sentences of the 종합의견 that are read
 RE_SENTENCE = re.compile(r"(?<=[다.요])\s*[.]?\s+|\n+")
-NOT_PERMITTED = re.compile(r"할\s*수\s*없|수\s*없다|불가|허용되지\s*(?:아니|않)|부적절|위반(?:된다|이다|하는)|해당하지\s*(?:아니|않)|어렵다|곤란")
-PERMITTED = re.compile(r"할\s*수\s*있|수\s*있다|가능|허용된다|적정|타당|문제\s*(?:가\s*)?없|무방|해당(?:한다|된다)")
+# negative conclusions: also "부적정", "적정하지 않", "않아도 될" and the outcome "(기각)" that closes a claim for compensation or payment
+NOT_PERMITTED = re.compile(r"할\s*수\s*없|수\s*없다|불가|허용되지\s*(?:아니|않)|부적절|부적정|(?:적정|타당)(?:하|한|함)?\s*(?:지\s*)?(?:아니|않|못)|"
+                           r"위반(?:된다|이다|하는)|해당하지\s*(?:아니|않)|어렵다|곤란|않아도\s*(?:될|된다)|\(기각\)|부당")
+PERMITTED = re.compile(r"할\s*수\s*있|수\s*있다|가능(?!성)|허용된다|(?<!부)적정(?!하지|치)|(?<!부)타당(?!하지|치)|문제\s*(?:가\s*)?없|무방|해당(?:한다|된다)")
 CLASSES = {
     "permitted": ("the closing sentences allow the act", "종합의견의 마지막 문장이 허용함"),
     "not_permitted": ("the closing sentences do not allow the act", "종합의견의 마지막 문장이 허용하지 않음"),
     "mixed": ("the closing sentences contain both", "종합의견의 마지막 문장에 허용과 불허가 함께 있음"),
     "unclear": ("neither pattern is found", "허용·불허의 표현을 찾지 못함"),
+    "no_body": ("the opinion has no 종합의견 text, so there is nothing to class", "종합의견 본문이 비어 있어 분류하지 않음"),
 }
 
 
@@ -33,6 +36,8 @@ def tail_of(text: str, n: int = TAIL) -> str:
 
 
 def classify(text: str) -> str:
+    if not str(text or "").strip():
+        return "no_body"
     tail = tail_of(text)
     no, yes = bool(NOT_PERMITTED.search(tail)), bool(PERMITTED.search(tail))
     # "수 없다" contains "수 있다"-free text, but "할 수 있다" never contains "수 없"; both only when both are written
@@ -47,7 +52,8 @@ COLS = [view.col("opinion", "Opinion", "text", "의견서"), view.col("title", "
 COLS_UNIT = [view.col("uid", "Provision", "unit_id", "규정"), view.col("law_title", "Law", "text", "법령"),
              view.col("opinions", "Opinions", "int", "의견서 수"), view.col("permitted", "Permitted", "int", "허용"),
              view.col("not_permitted", "Not permitted", "int", "불허"), view.col("mixed", "Mixed", "int", "혼재"),
-             view.col("unclear", "Unclear", "int", "불명")]
+             view.col("unclear", "Unclear", "int", "불명"),
+             view.col("no_body", "No body", "int", "본문 없음")]
 
 
 def run(job: IJob) -> None:
@@ -100,7 +106,8 @@ Source: the pre-consulting opinions (`baiPvcs`) of the pinned law.go.kr cache.
    unit of the pinned corpus as in E1 (a missing or deleted unit is placed on the closest unit above it).
 2. **Conclusion.** The last {tail} sentences of the 종합의견 are searched for wording that allows the act ("할 수 있", "가능", "타당",
    "문제 없") and wording that does not ("할 수 없", "불가", "허용되지 않"). Only one kind: `permitted` or `not_permitted`; both:
-   `mixed`; neither: `unclear`.
+   `mixed`; neither: `unclear`; an empty 종합의견: `no_body` (not classed, and not counted as unclear). "부적정", "적정하지 않", "가능성" and the outcome "(기각)" are
+   read as what they say, not as the "적정"/"가능" inside them.
 3. `by_unit.jsonl` counts the opinions and conclusions per cited provision: provisions with a clear conclusion are candidates
    for must-pass cases when the provision is formalised.
 
