@@ -29,6 +29,11 @@ def tree(d: Path):
     return {p.relative_to(d).as_posix(): p.read_bytes() for p in sorted(d.rglob("*")) if p.is_file()}
 
 
+def stamp(raw: bytes) -> bytes:
+    """summary.md carries a generation time; drop that line before comparing."""
+    return b"\n".join(l for l in raw.split(b"\n") if not l.startswith(b"- generated "))
+
+
 def test_layer_is_off_by_default_and_additive(tmp_path):
     doc = tmp_path / "L999999.sym.json"
     doc.write_text(json.dumps(DOC, ensure_ascii=False), encoding="utf-8")
@@ -41,7 +46,7 @@ def test_layer_is_off_by_default_and_additive(tmp_path):
     assert extra >= {"transdefects/findings.jsonl", "transdefects/status.jsonl", "lean/Vacuity/L999999.lean"}
     for k, v in ta.items():     # every plain output is the same bytes, the Lean manifest gains only the vacuity key
         if k != "lean/manifest.json":
-            assert tb[k] == v, k
+            assert stamp(tb[k]) == stamp(v), k
     man_a, man_b = json.loads(ta["lean/manifest.json"]), json.loads(tb["lean/manifest.json"])
     assert man_b.pop("vacuity") and man_b == man_a
     classes = {json.loads(l)["class"] for l in tb["transdefects/findings.jsonl"].decode().splitlines()}

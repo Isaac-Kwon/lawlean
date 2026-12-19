@@ -72,7 +72,7 @@ lawlean-cli collection enumerate --job
 |---|---|---|---|---|---|
 | `--only` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | kr/ 아래 디렉터리 이름 |
 | `--workers` | `integer` |  |  | 자유 입력 (number) | 법령 디렉터리를 파싱하는 프로세스 수 (0 = 8과 CPU 수 중 작은 값, 1 = 프로세스 하나). 값에 관계없이 결과는 같습니다. |
-| `--unit-dates` | `string` |  |  | 자유 입력 (text) | unit_dates.jsonl(조문별 공식 시행일)의 경로: 주면 각 단위에 선택 키 in_force와 effective를 넣습니다(선택, 없으면 units.jsonl은 그대로). |
+| `--unit-dates` | `string` |  |  | 자유 입력 (text) | unit_dates.jsonl(조문별 공식 시행일)의 경로: 주면 각 단위에 선택 키 `in_force`와 `effective`를 넣습니다(선택, 없으면 units.jsonl은 그대로). |
 | `--date` | `string` |  |  | 자유 입력 (text) | 조문 시행일을 견줄 기준일(YYYYMMDD, 기본값: 코퍼스 고정일). |
 | `--verbose` (공통) | `integer` |  |  | 자유 입력 (number) | 더 자세히 출력합니다. |
 | `--quiet` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
