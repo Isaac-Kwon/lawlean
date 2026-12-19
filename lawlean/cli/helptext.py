@@ -1348,3 +1348,13 @@ SUMMARY_KO.update({
     "analysis.official-rule-amendments": "행정규칙의 최근 개정 신구조문 대비 분류(일부 데이터)",
     "analysis.official-amendment-content": "법령별 최근 개정 신구조문 대비 분류(문구·번호·실질)",
 })
+
+# NV: outside validation and interpretation cases (lawlean/signals): the texts live with the items
+from lawlean.signals import registry as _signals  # noqa: E402
+
+for _i in _signals.ITEMS:
+    SUMMARY_KO["analysis." + _i.command] = _i.summary_ko
+    for _p in (*_signals.COMMON, *_i.params):
+        _, _en, _ko = _signals.PARAMS[_p]
+        STAGE_PARAM[_i.stage, _p] = _en
+        KO[_en] = _ko
