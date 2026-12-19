@@ -12,7 +12,10 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from lawlean.llmops import lawgo, lawgo_net
-from lawlean.platform import atomicio, dashkit, progress, view
+
+from lawlean.officialcheck import lineage
+from lawlean.platform import dashkit, progress, view
+
 
 PIN_DATE = "20261209"
 SNAPSHOT = "snapshot.jsonl"
@@ -210,6 +213,7 @@ class Result:
                  scope: "Scope | None" = None) -> None:
         self.stage, self.title, self.title_ko, self.classes = stage, title, title_ko, classes
         self.sample, self.scope = int(getattr(a, "sample", 0) or 0), scope
+        self.args = a
         self.steps: list[tuple[str, str, str, list, dict]] = []
 
     def step(self, id: str, title: str, title_ko: str, rows: list, counts: dict | None = None) -> None:
@@ -232,8 +236,17 @@ class Result:
                                                       if self.scope.unresolved else {})} if self.scope else {}
         summary = {"stage": self.stage, "rows": len(rows), "counts": counts, "classes": by_class, **meta, **scoped,
                    **({"sample": len(picked), "sample_seed": SEED} if self.sample else {}),
+<<<<<<< HEAD
                    "snapshot_sha256": snapshot, "cache_files": len(cache.read), "cache_skipped": dict(cache.skipped)}
         atomicio.write_text(dest / "summary.json", json.dumps(summary, ensure_ascii=False, indent=1) + "\n")
+=======
+                   "snapshot_sha256": snapshot, "cache_files": len(cache.read), "cache_skipped": dict(cache.skipped),
+                   "lineage": lineage.build(self.stage, cache_root=cache.root, files=cache.read, index_sha256=snapshot,
+                                            graph=getattr(self.args, "units", None),
+                                            params=lineage.params_of(self.args) if self.args is not None else {})}
+        (dest / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1) + "\n",
+                                           encoding="utf-8", newline="\n")
+>>>>>>> lane/XQ
         readme = [f"# {self.title}", "", "Rows are review candidates, not errors.", "", "## Method", ""]
         readme += [f"- {x}" for x in method]
         if self.scope:

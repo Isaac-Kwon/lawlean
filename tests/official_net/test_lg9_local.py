@@ -146,3 +146,49 @@ def test_pipeline_skips_without_data(tmp_path):
         data = tmp_path
     for sid in IDS:
         assert "not collected" in registry.skip_reason(Cfg, sid, {})
+
+
+def test_reason_classes_follow_the_cited_basis():
+    """Real reason shapes: the class depends on whether the cited basis is a statute or an ordinance."""
+    rules = load_rules()
+    cases = {
+        # cites only ordinances: not follows_statute
+        "[일괄개정] 1. 개정이유 ○ 서울특별시 「각종 위원회의 설치ㆍ운영에 관한 조례」 개정에 따라 위원회 조항을 정비": "follows_other_ordinance",
+        # "법 개정에 따라" without 됨 was left statute_basis / unclassified
+        "「국민체육진흥법」개정에 따라 우리 구 체육진흥협의회 조직 운영에 관련 규정을 반영하고 조례를 정비하고자 함": "follows_statute",
+        "「공유재산 및 물품관리법」 및 「공유재산 및 물품관리법 시행령」(시행 2022. 4. 21.) 일부개정에 따라 개정 내용 반영": "follows_statute",
+        # a statute as basis without a change
+        "「서예진흥에 관한 법률」에 따라 서예진흥에 필요한 사항을 규정하고자 함": "statute_basis",
+        # an ordinance as basis without a change
+        "「세종특별자치시 청년기본 조례」에 따라 고립청년 지원에 필요한 사항을 규정하고자 함": "ordinance_basis",
+    }
+    for text, want in cases.items():
+        assert classify(text, rules)[0] == want, text
+    assert classify("", rules)[0] == "no_reason"
+    assert classify("노후 건축물 정비 &#8231; 지원", rules)[0] == "own_policy"
+    from lawlean.official_net.ordinance_reasons import basis_of
+    assert basis_of(["지방자치법", "서울특별시 조례"]) == "both" and basis_of(["알기 쉬운 법령 정비기준"]) == "none"
+
+
+def test_local_coverage_single_government_law(lg9, isolated_config):
+    """A law whose links all go to one government is not 'thin' (the share of all governments does not apply)."""
+    cache = lg9 / "cache"
+    put(cache / "lsDelegated" / "L000002-22.json", lsdel("다른 법", **{"2": [rec("위임자치법규", "다른 조례", 7)]}))
+    put(cache / "lnkLsOrdJo" / "all2.json", {"lnkOrdJoSearch": {"law": [
+        {"법령ID": "000002", "법령조번호": "제2조", "자치법규ID": "100", "자치법규조번호": "제1조", "법령명한글": "다른 법", "자치법규명": "조례 100"}]}})
+    rows, summary, _ = run(lg9, "local_coverage")
+    got = {r["uid"]: r for r in rows}
+    assert got["L000002.A2"]["class"] == "single_government" and got["L000002.A2"]["single_government"] is True
+    assert got["L000001.A3"]["class"] != "single_government" and got["L000001.A3"]["law_governments"] == 4
+    assert summary["counts"]["articles_with_links_not_delegating"] == 1          # explains articles_with_links > delegating_articles
+
+
+def test_lineage_in_summary(lg9, isolated_config):
+    _, summary, dest = run(lg9, "ordinance_reasons", "--sample", "1")
+    lin = summary["lineage"]
+    assert lin["collection"]["name"] == "cache" and lin["collection"]["files_read"] >= 5
+    assert "ordin" in lin["collection"]["targets"] and len(lin["collection"]["index_sha256"]) == 64
+    assert lin["corpora"] == {} and lin["params"].get("sample") == 1 and "cache" not in lin["params"]
+    _, summary, _ = run(lg9, "hierarchy") if False else run(lg9, "local_coverage")
+    assert list(summary["lineage"]["corpora"]) == ["legalize-kr"] and summary["lineage"]["corpora"]["legalize-kr"]["commit"]
+    assert len(summary["lineage"]["graph_laws_sha256"]) == 64

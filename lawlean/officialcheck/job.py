@@ -17,6 +17,8 @@ from lawlean.corpus.ids import normalize_title
 from lawlean.graph import lawgo_links
 from lawlean.platform import dashkit, progress, view
 
+from . import lineage
+
 SNAPSHOT = lawgo_links.SNAPSHOT_FILE
 SEED = 20261215
 REFERENCE_DATE = "2026-12-09"
@@ -82,6 +84,7 @@ class Job:
         self.outputs: list[dict] = []
         self.counts: dict = {}
         self.snapshot_paths: list[str] = []
+        self.snapshot_rows: list[dict] = []
         self.spellings: set[str] = set()        # names to look for before a reference (names.py)
         self.units: set[str] = set()            # unit ids of the graph, filled by names.scan_refs
         self.defs_counts: dict = {}              # filled by terms
@@ -164,6 +167,7 @@ class Job:
             raise SystemExit(f"no cached answers for {', '.join(missing)} under the cache directory")
         lawgo_links.write_snapshot(self.dest / SNAPSHOT, rows)
         self.snapshot_paths = [r["path"] for r in rows]
+        self.snapshot_rows = rows
         self.step("snapshot", "Snapshot the cache files read", "읽는 캐시 파일 스냅숏",
                   {"files": len(rows), **too_new}, [self.output(SNAPSHOT, len(rows), intermediate=True)])
 
@@ -219,8 +223,14 @@ class Job:
             picked = rows if len(rows) <= self.sample_n else [rows[i] for i in
                                                               sorted(random.Random(SEED).sample(range(len(rows)), self.sample_n))]
             self.table("sample.jsonl", picked)
+        files = {r["path"]: (int(r.get("size") or 0), r.get("sha256") or "") for r in self.snapshot_rows}
+        snap = self.dest / SNAPSHOT
         summary = {"stage": stage, "reference_date": self.date, "laws_filter": self.only, "counts": counts,
-                   "snapshot_files": len(self.snapshot_paths), **(meta or {})}
+                   "snapshot_files": len(self.snapshot_paths), **(meta or {}),
+                   "lineage": lineage.build(stage, cache_root=self.cache, files=files, index_sha256=lineage.sha256_file(snap),
+                                            graph=self.graph, params={"date": self.date, **({"laws": self.only} if self.only else {}),
+                                                                      **({"sample": self.sample_n} if self.sample_n else {}),
+                                                                      **({"findings": str(self.findings)} if self.findings else {})})}
         write_json(self.dest / "summary.json", summary)
         self.output("summary.json")
         (self.dest / "README.md").write_text(method.strip() + "\n", encoding="utf-8", newline="\n")

@@ -29,6 +29,8 @@ CLASSES = {
     "partial": (f"linked in {THIN:.0%} to under {WIDE:.0%} of the governments", f"지자체의 {THIN:.0%} 이상 {WIDE:.0%} 미만에서 연결됨"),
     "wide": (f"linked in {WIDE:.0%} or more of the governments (the governments without a link are listed)",
              f"지자체의 {WIDE:.0%} 이상에서 연결됨(연결이 없는 지자체를 별도 표로 냄)"),
+    "single_government": ("a delegating article whose law is linked to ordinances of one government only (a law of one region); the share of all governments says nothing here",
+                          "해당 법령의 연결이 한 지자체에만 있는 위임 조문(한 지역에 적용되는 법령); 전체 지자체 대비 비율은 의미가 없음"),
     "linked_not_listed_as_delegating": ("an article with ordinance links that lsDelegated does not list as delegating",
                                        "위임 목록에는 없으나 자치법규 연결이 있는 조문"),
 }
@@ -80,6 +82,9 @@ def local_coverage(a, cache: Cache, board: Board, dest: Path) -> None:
     for x in links:
         title.setdefault(x["law"], x["law_title"])
     total = len(governments)
+    law_govs: dict[str, set[str]] = defaultdict(set)     # law -> governments linked anywhere in the law
+    for (law_, _), by_gov in by_article.items():
+        law_govs[law_] |= {g for g in by_gov if g in set(governments)}
     rows, cells, missing, count = [], [], [], Counter()
     for i, key in enumerate(sorted(set(delegating) | set(by_article))):
         law, art = key
@@ -89,11 +94,13 @@ def local_coverage(a, cache: Cache, board: Board, dest: Path) -> None:
         if key not in delegating:
             cls = "linked_not_listed_as_delegating"
         else:
-            cls = "no_linked_government" if n == 0 else "thin" if n / total < THIN else "partial" if n / total < WIDE else "wide"
+            cls = ("no_linked_government" if n == 0 else "single_government" if len(law_govs[law]) == 1 and total > 1 else
+                   "thin" if n / total < THIN else "partial" if n / total < WIDE else "wide")
         count[cls] += 1
         rows.append({"uid": f"{law}.A{art}", "law_title": title.get(law, ""), "delegating": key in delegating,
                      "governments_linked": n, "governments_total": total, "share": share(n, total),
-                     "ordinances_linked": sum(len(v) for v in linked.values()), "class": cls})
+                     "ordinances_linked": sum(len(v) for v in linked.values()), "law_governments": len(law_govs[law]),
+                     "single_government": len(law_govs[law]) == 1, "class": cls})
         for g in have:
             cells.append({"uid": f"{law}.A{art}", "government": g, "ordinances": len(linked[g])})
         if cls == "wide":
@@ -139,14 +146,20 @@ def local_coverage(a, cache: Cache, board: Board, dest: Path) -> None:
                C("governments_linked", "Governments linked", "int", "연결된 지자체"),
                C("governments_total", "Governments listed", "int", "목록의 지자체"),
                C("share", "Share", "percent", "비율"), C("ordinances_linked", "Ordinances linked", "int", "연결된 자치법규"),
-               C("class", "Class", "text", "분류")],
+               C("law_governments", "Governments of the law", "int", "법령 전체의 연결 지자체 수"),
+               C("single_government", "One government only", "text", "한 지자체만"), C("class", "Class", "text", "분류")],
               {**{f"coverage.{k}": v for k, v in coverage.items() if isinstance(v, (int, float))},
-               "delegating_articles": len(delegating), "articles_with_links": len(by_article), "missing_cells": len(missing)},
+               "delegating_articles": len(delegating), "articles_with_links": len(by_article),
+               "articles_with_links_not_delegating": count["linked_not_listed_as_delegating"], "missing_cells": len(missing)},
               ["Delegating articles: lsDelegated entries with 위임구분 위임자치법규 (인용법령 and the other classes left out).",
                "Links: lnkLsOrdJo rows (A4 loader), one per statute article and ordinance; the government of an ordinance is",
                "  `지자체기관명` of ordinList. An ordinance missing from ordinList counts under `(not in ordinList)` and not as a government.",
                f"Class by the share of the listed governments linked: thin < {THIN:.0%} <= partial < {WIDE:.0%} <= wide;",
                "  no_linked_government is a delegating article without any link in the data in hand.",
+               "`articles_with_links` counts every article with a link; it exceeds `delegating_articles` by the articles in",
+               "  `linked_not_listed_as_delegating` (linked, but not listed as delegating in lsDelegated).",
+               "`single_government`: every link of the law goes to one government (data-based; a law with very few links can look so);",
+               "  such articles are not classed thin, because the share of all governments does not apply to a law of one region.",
                "governments.jsonl: per government the articles linked; matrix.jsonl: the linked cells (article x government,",
                "  absent cell = no link); missing.jsonl: for wide articles, the governments without a link (review candidates).",
                "**The input is partial.** ordinList, lnkLsOrdJo and lsDelegated cover only what was collected; ordinance",
