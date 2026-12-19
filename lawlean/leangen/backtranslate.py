@@ -127,7 +127,7 @@ def parse_lean(text: str) -> list[dict]:
     text = Q.compact(strip_comments(re.sub(r"(?m)^[ \t]*--[^\n]*\n", "", text)))   # no blank line inside a declaration
     alias = {_bare(a): _bare(b) for a, b in re.findall(r"^def (\S+) : Pred := («[^»]*»)\s*$", text, re.M)}
     out = []
-    for m in re.finditer(r"^def (\S+) : (?:NormB\b[^\n]*|Norm) :=\n((?:[ \t]+\S[^\n]*(?:\n|$))+)", text, re.M):
+    for m in re.finditer(r"^def (\S+) : (?:(?:Lawlean\.)?(?:Sym\.)?NormB\b[^\n]*|Norm) :=\n((?:[ \t]+\S[^\n]*(?:\n|$))+)", text, re.M):
         body = m[2].strip().removeprefix("{").removesuffix("}")
         parts = re.split(r"(?:^|\n)\s*(src|kind|tier|subject|cond|act|exempt|exc|alt|overrides|excRefs|jurisdiction) := ",
                          " " + body.strip())

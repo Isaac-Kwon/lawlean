@@ -1207,6 +1207,7 @@ SUMMARY_KO: dict[str, str] = {
     "lean.civil-minor-table": "미성년자의 법률행위와 취소를 다룬 Lean 모형의 결정표 (민법)",
     "lean.emit": "sym 문서에서 기호 그룹 하나의 Lean 버전 둘 만들기",
     "lean.gold-to-lean": "IR에서 Lean으로의 결정적 변환 (모델 없음)",
+    "lean.to-korean": "Lean 파일을 규범별 또는 선언별로 한국어로 읽기 (모델 없음)",
     "lean.mutants": "sym 문서를 변이시켜 Lean이 변이본을 거부하는지 확인",
     "lean.pipa-build": "손으로 쓴 IR로 개인정보 보호법(PIPA) 형식화 만들기",
     "lean.sym-lean-batch": "채택된 sym 답을 법령 그룹별 Lean으로 바꿔 컴파일",

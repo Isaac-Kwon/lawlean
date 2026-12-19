@@ -227,7 +227,8 @@
         "obj": { "type": "string" },
         "obj_class": { "type": "string" },
         "axes": { "type": "object" },
-        "note": { "type": "string" }
+        "note": { "type": "string" },
+        "reading_ko": { "type": "string" }
       }
     },
     "sym": {

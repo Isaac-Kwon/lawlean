@@ -143,6 +143,8 @@ TOOLS: list[Tool] = [
       resource_class="lean", out_flag="to", corpora=("legalize-kr",)),
     T("lean", "backtranslate", "module:lawlean.leangen.backtranslate", "Lean back to plain Korean by templates",
       run_as="lawlean.leangen.backtranslate"),
+    T("lean", "to-korean", "module:lawlean.leangen.korean.cli", "Korean reading of Lean files, per norm or per declaration",
+      run_as="lawlean.leangen.korean.cli"),
     # --- export
     T("export", "data", "call:lawlean.export.cli:parser", "Export runs to a lawlean-data tree", run_as="lawlean.export"),
     T("export", "release", "module:lawlean.export.release", "Build the analysis dataset release (Parquet and CSV tables)",

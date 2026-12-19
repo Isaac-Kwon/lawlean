@@ -129,11 +129,13 @@ def compile_status(metas: dict, run_id: str) -> dict:
 
 def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit: str,
            max_bytes: int = MAX_BYTES, log=lambda msg: None, publish: bool = False,
-           corpus: Path | None = None, sym_units: Path | None = None, lean_dest: Path | None = None) -> dict:
+           corpus: Path | None = None, sym_units: Path | None = None, lean_dest: Path | None = None,
+           reading_ko: bool = False) -> dict:
     """Write the tree. `sym_units` is the units.jsonl the sym run was made from: an article whose units differ from
     the enumerate run's (by text hash) loses its sym record. `publish=True` (the command line) writes analysis only. Otherwise the tree is for this
     machine (the daemon's dataset): the source files of its laws are copied under source/ from the local pinned
     corpus, so the desktop app shows text without the network. Such a tree is never published.
+    With `reading_ko` every norm record gets the optional string `reading_ko` (lawlean.leangen.korean); off, the output is unchanged.
     With `lean_dest` the Lean files go there, under the same relative paths, and each tree has its export.json."""
     if lean_dest:
         leantree.check_apart(dest, lean_dest)
@@ -229,6 +231,7 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
     hand = provenance.hand_names(ROOT)
     base_words = provenance.base_vocab(ROOT)
     omitted: dict[str, list] = defaultdict(list)
+    readings: dict[str, dict] = {}
     for result in lean_results.values():
         for item in result.get("omitted") or []:
             omitted[".".join(str(item.get("src")).split(".")[:2])].append(item.get("id"))
@@ -299,6 +302,13 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
                 records.append(sym.record(arts[key], symrun.run_id,
                                           sym.spans(by_uid[key], law) if key in by_uid else [],
                                           model=(lineage.art.get(key) or {}).get("model", "") if lineage else ""))
+        if reading_ko and records and group_of(law) in lean_results:
+            from lawlean.leangen.korean import reading as _reading
+            said = readings.setdefault(group_of(law), _reading.norm_readings(lean_results[group_of(law)]))
+            for r in records:
+                for n in r["norms"]:
+                    if said.get(n.get("id")):
+                        n["reading_ko"] = said[n["id"]]
         vocab = sym.vocab_for_law(records, gvocab.get(group_of(law), {})) if records else []
         if vocab:
             declared = {v.get("name") for key in arts for v in (arts[key].get("part") or {}).get("vocab") or []}

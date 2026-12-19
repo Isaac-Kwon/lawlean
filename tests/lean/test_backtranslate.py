@@ -87,3 +87,26 @@ def X.N2 : NormB Entity :=
     n1, n2 = (B.back_translate(n) for n in B.parse_lean(lean))
     assert "만 18세 미만" in n1["text"] and "30일 이내" in n1["text"] and not n1["unreadable"]
     assert n2["unreadable"] and "읽을 수 없음" in n2["text"] and "하여서는 아니 된다" in n2["text"]
+
+
+def test_reading_declarations_and_export_field(tmp_path):
+    from lawlean.leangen.korean import reading as R
+    rows = R.read_declarations((EXAMPLES / "PIPA_A15.lean").read_text(encoding="utf-8"))
+    kinds = {r["kind"] for r in rows}
+    assert {"primitive", "definition", "norm", "alias", "delegation"} <= kinds
+    norm = next(r for r in rows if r["name"] == "A15.P1")
+    assert "수집할 수 있다" in norm["reading_ko"] and norm["src"] == "L011357.A15.P1"
+    res = emit.emit_group(DOC, {})
+    said = R.norm_readings(res)
+    assert said and all(isinstance(v, str) and v for v in said.values())
+    assert "개인정보를 수집할 수 있다" in said[next(iter(said))] or any("수집할 수 있다" in v for v in said.values())
+
+
+def test_cli_to_korean_writes_manifest(tmp_path, monkeypatch):
+    from lawlean.leangen.korean import cli
+    monkeypatch.delenv("LAWLEAN_UNITS", raising=False)
+    out = tmp_path / "run"
+    assert cli.main(["--lean", str(EXAMPLES / "PIPA_A15.lean"), "--format", "jsonl", "--out", str(out)]) == 0
+    assert (out / "manifest.json").is_file()
+    rows = [json.loads(l) for l in (out / "reading.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert any(r["kind"] == "norm" for r in rows)
