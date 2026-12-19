@@ -15,7 +15,7 @@ from typing import Iterator
 
 from lawlean.corpus.ids import normalize_title
 from lawlean.graph import lawgo_links
-from lawlean.platform import dashkit, progress, view
+from lawlean.platform import atomicio, dashkit, progress, view
 
 from . import lineage
 
@@ -49,7 +49,7 @@ def title_norm(d: dict) -> str:
 
 
 def write_json(path: Path, doc) -> None:
-    path.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    atomicio.write_text(path, json.dumps(doc, ensure_ascii=False, indent=1) + "\n")
 
 
 def records(doc, key: str) -> Iterator[dict]:
@@ -233,7 +233,7 @@ class Job:
                                                                       **({"findings": str(self.findings)} if self.findings else {})})}
         write_json(self.dest / "summary.json", summary)
         self.output("summary.json")
-        (self.dest / "README.md").write_text(method.strip() + "\n", encoding="utf-8", newline="\n")
+        atomicio.write_text(self.dest / "README.md", method.strip() + "\n")
         self.output("README.md")
         v = view.View(stage, title, title_ko, labels=["review_candidates", "rule_based"])
         for o in self.outputs:
