@@ -103,6 +103,23 @@
     "positional": false,
     "required": false,
     "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": false,
+    "dest": "reading_ko",
+    "flags": [
+     "--reading-ko"
+    ],
+    "help": "add the optional string reading_ko (a Korean reading of the Lean) to every norm record",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "reading_ko",
+    "positional": false,
+    "required": false,
+    "type": "bool"
    }
   ],
   "subcommands": {}
@@ -472,6 +489,121 @@
     "positional": false,
     "required": false,
     "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
+ "module:lawlean.leangen.korean.cli": {
+  "description": "lawlean-cli lean to-korean: a Korean reading of Lean files (norms, definitions, sanctions, deemings), model-free.",
+  "options": [
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "lean",
+    "flags": [
+     "--lean"
+    ],
+    "help": "",
+    "many": true,
+    "metavar": null,
+    "multiple": true,
+    "name": "lean",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "law",
+    "flags": [
+     "--law"
+    ],
+    "help": "",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "law",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "conversion",
+    "flags": [
+     "--conversion"
+    ],
+    "help": "",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "conversion",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": [
+     "norms",
+     "declarations"
+    ],
+    "count": false,
+    "default": "declarations",
+    "dest": "mode",
+    "flags": [
+     "--mode"
+    ],
+    "help": "",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "mode",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": [
+     "md",
+     "jsonl",
+     "tsv"
+    ],
+    "count": false,
+    "default": "md",
+    "dest": "format",
+    "flags": [
+     "--format"
+    ],
+    "help": "",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "format",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "out",
+    "flags": [
+     "--out"
+    ],
+    "help": "",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "out",
+    "positional": false,
+    "required": false,
+    "type": "str"
    }
   ],
   "subcommands": {}

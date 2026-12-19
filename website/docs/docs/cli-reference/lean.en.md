@@ -12,6 +12,7 @@ Lean generation, compilation and validation.
 | [`mutants`](#lean-mutants) | Mutate a sym document and check that Lean rejects the mutants |
 | [`pipa-build`](#lean-pipa-build) | Build the PIPA formalisation from its hand-written IR |
 | [`sym-lean-batch`](#lean-sym-lean-batch) | Accepted sym answers to Lean per law group, compiled |
+| [`to-korean`](#lean-to-korean) | Korean reading of Lean files, per norm or per declaration |
 | [`validate`](#lean-validate) | Run the Lean validation suite |
 
 ### `lean backtranslate` { #lean-backtranslate }
@@ -248,6 +249,37 @@ lawlean-cli lean sym-lean-batch <CMD> --run <RUN>
 | `--timeout` | `integer` | `1800` |  | free number | Seconds before a single step is given up. |
 | `--sample` | `integer` | `0` |  | free number | Use a random sample of this size instead of everything. |
 | `--seed` (common) | `integer` | `1` |  | free number | Seed of the random sample, so a run can be repeated. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `lean to-korean` { #lean-to-korean }
+
+Korean reading of Lean files, per norm or per declaration
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#lean.to-korean">Command flow</a>
+
+Environment: `LAWLEAN_LAWS`, `LAWLEAN_UNITS`
+
+**Examples**
+
+```bash
+lawlean-cli lean to-korean
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--lean` (repeatable) | `string` |  |  | free text; accepts `@file` | Lean file or directory to read. |
+| `--law` (common) | `string` |  |  | from `laws` | Law to work on, by uid or title; repeat for several. |
+| `--conversion` | `string` |  |  | free path | File with the conversion table. |
+| `--mode` | `string` | `declarations` |  | one of `norms`, `declarations` | Whether to import a file or fetch from the server. |
+| `--format` | `string` | `md` |  | one of `md`, `jsonl`, `tsv` | Output format: `md`, `json`, `dot` (graph) or `lean`. |
+| `--out` | `string` |  |  | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |

@@ -66,6 +66,7 @@ lawlean-cli export data --run <RUN> --to <TO>
 | `--law` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 법령 uid (반복하거나 쉼표로 구분) |
 | `--out-root` | `path` |  |  | 자유 입력 (path) | 실행 ID를 찾아볼 위치 |
 | `--sym-units` | `path` |  |  | 자유 입력 (path) | sym 실행을 만든 units.jsonl. 본문 해시가 다른 조문은 제외됩니다 |
+| `--reading-ko` | `boolean` | `false` |  | 켜고 끄는 스위치 | add the optional string reading_ko (a Korean reading of the Lean) to every norm record |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |

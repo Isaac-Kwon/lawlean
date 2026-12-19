@@ -1029,6 +1029,7 @@
     "lean.mutants",
     "lean.pipa-build",
     "lean.sym-lean-batch",
+    "lean.to-korean",
     "lean.validate",
     "llm.batch-fetch-all",
     "llm.batch-list",
@@ -4615,6 +4616,7 @@
    "lean.check",
    "lean.civil-minor-table",
    "lean.pipa-build",
+   "lean.to-korean",
    "lean.validate",
    "export.analyses",
    "export.data",
@@ -4685,6 +4687,7 @@
    "lean.mutants",
    "lean.pipa-build",
    "lean.sym-lean-batch",
+   "lean.to-korean",
    "lean.validate",
    "export.analyses",
    "export.data",
@@ -16892,6 +16895,52 @@
    "summary": "Accepted sym answers to Lean per law group, compiled",
    "summary_ko": "채택된 sym 답을 법령 그룹별 Lean으로 바꿔 컴파일",
    "target": "tool_lean_sym_lean_batch"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_LAWS",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_UNITS",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "lean",
+   "id": "lean.to-korean",
+   "inputs": [],
+   "kind": "tool",
+   "name": "to-korean",
+   "options": {},
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Korean reading of Lean files, per norm or per declaration",
+   "summary_ko": "Lean 파일을 규범별 또는 선언별로 한국어로 읽기 (모델 없음)",
+   "target": "tool_lean_to_korean"
   },
   {
    "env": [

@@ -12,6 +12,7 @@ Lean 생성, 컴파일, 검증.
 | [`mutants`](#lean-mutants) | sym 문서를 변이시켜 Lean이 변이본을 거부하는지 확인 |
 | [`pipa-build`](#lean-pipa-build) | 손으로 쓴 IR로 개인정보 보호법(PIPA) 형식화 만들기 |
 | [`sym-lean-batch`](#lean-sym-lean-batch) | 채택된 sym 답을 법령 그룹별 Lean으로 바꿔 컴파일 |
+| [`to-korean`](#lean-to-korean) | Lean 파일을 규범별 또는 선언별로 한국어로 읽기 (모델 없음) |
 | [`validate`](#lean-validate) | Lean 검증 모음 실행 |
 
 ### `lean backtranslate` { #lean-backtranslate }
@@ -248,6 +249,37 @@ lawlean-cli lean sym-lean-batch <CMD> --run <RUN>
 | `--timeout` | `integer` | `1800` |  | 자유 입력 (number) | 한 단계를 포기하기까지의 시간(초). |
 | `--sample` | `integer` | `0` |  | 자유 입력 (number) | 전체 대신 이 크기의 무작위 표본을 씁니다. |
 | `--seed` (공통) | `integer` | `1` |  | 자유 입력 (number) | 무작위 표본의 시드. 같은 실행을 되풀이할 수 있게 합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `lean to-korean` { #lean-to-korean }
+
+Lean 파일을 규범별 또는 선언별로 한국어로 읽기 (모델 없음)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#lean.to-korean">명령 흐름</a>
+
+환경 변수: `LAWLEAN_LAWS`, `LAWLEAN_UNITS`
+
+**예시**
+
+```bash
+lawlean-cli lean to-korean
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--lean` (반복 가능) | `string` |  |  | 자유 입력 (text); `@파일` 가능 | 읽을 Lean 파일 또는 디렉터리. |
+| `--law` (공통) | `string` |  |  | `laws`에서 | 작업할 법령. uid나 제목으로 지정하며 여러 개면 반복. |
+| `--conversion` | `string` |  |  | 자유 입력 (path) | File with the conversion table. |
+| `--mode` | `string` | `declarations` |  | 다음 중 하나 `norms`, `declarations` | 파일을 가져올지 서버에서 내려받을지. |
+| `--format` | `string` | `md` |  | 다음 중 하나 `md`, `jsonl`, `tsv` | 출력 형식: `md`, `json`, `dot`(그래프), lean. |
+| `--out` | `string` |  |  | 자유 입력 (path) | 결과를 쓸 디렉터리. 파이프라인 스크립트에서는 입력을 읽는 곳이기도 합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |

@@ -147,6 +147,7 @@
     "lean.mutants",
     "lean.pipa-build",
     "lean.sym-lean-batch",
+    "lean.to-korean",
     "lean.validate",
     "export.analyses",
     "export.data",
@@ -334,6 +335,7 @@
     "lean.mutants",
     "lean.pipa-build",
     "lean.sym-lean-batch",
+    "lean.to-korean",
     "lean.validate",
     "export.analyses",
     "export.data",
@@ -521,6 +523,7 @@
     "lean.mutants",
     "lean.pipa-build",
     "lean.sym-lean-batch",
+    "lean.to-korean",
     "lean.validate",
     "export.analyses",
     "export.data",
@@ -704,6 +707,7 @@
     "lean.mutants",
     "lean.pipa-build",
     "lean.sym-lean-batch",
+    "lean.to-korean",
     "lean.validate",
     "export.analyses",
     "export.data",
@@ -887,6 +891,7 @@
     "lean.mutants",
     "lean.pipa-build",
     "lean.sym-lean-batch",
+    "lean.to-korean",
     "lean.validate",
     "export.analyses",
     "export.data",
@@ -1070,6 +1075,7 @@
     "lean.mutants",
     "lean.pipa-build",
     "lean.sym-lean-batch",
+    "lean.to-korean",
     "lean.validate",
     "export.analyses",
     "export.data",
@@ -1432,7 +1438,8 @@
     "llm.sym-run",
     "llm.sym-trial",
     "lean.check",
-    "lean.sym-lean-batch"
+    "lean.sym-lean-batch",
+    "lean.to-korean"
    ],
    "flags": [
     "--law"
@@ -1580,5 +1587,5 @@
   ]
  },
  "schema": "lawlean.common-options/v1",
- "total_commands": 164
+ "total_commands": 165
 }
