@@ -65,7 +65,7 @@ PARAMS = {
     "delegation_scope": _run("Delegation-scope run (PA7, survey-delegation-scope)", "위임 범위 실행(PA7)"),
     "boilerplate": _run("Boilerplate run (PA6, survey-boilerplate)", "관용구 실행(PA6)"),
     "verify": _run("Reference-check run (verify_refs)", "인용 점검 실행(verify_refs)"),
-    "term_conflicts": _run("Term-conflict run (official-term-conflicts)", "용어 충돌 실행(official-term-conflicts)"),
+    "term_conflicts": _run("Term-conflict run (official-term-conflicts)", "용어 충돌 실행(`official-term-conflicts`)"),
     "interp_index": _run("Interpretation-index run (E1, official-interp-index)", "해석례 색인 실행(E1)"),
     "amendment_content": _run("Old/new article run of the latest amendments (B6, official-amendment-content)", "최근 개정 신구조문 실행(B6)"),
     "hist_n1": ({"type": "string"}, "Table of constitutional decisions cited by amendments (N1) of lane NH: run id, directory or rows file; optional, skipped when absent.",
@@ -81,7 +81,7 @@ PARAMS = {
     "seed": ({"type": "integer", "minimum": 0}, "Seed of the bootstrap and of the samples; default: 20261219.",
              "부트스트랩과 표본 추출의 시드. 기본값은 20261219입니다."),
     "targets": ({"type": "string"}, "Target laws of the cases: group names (pipa, pilot) or law uids, comma separated; default: pipa,pilot.",
-                "사례를 뽑을 대상 법령. 묶음 이름(pipa, pilot) 또는 법령 uid를 쉼표로 구분합니다. 기본값은 pipa,pilot입니다."),
+                "사례를 뽑을 대상 법령. 묶음 이름(`pipa`, `pilot`) 또는 법령 uid를 쉼표로 구분합니다. 기본값은 `pipa,pilot`입니다."),
 }
 
 SCRIPT = "signals_check.py"
