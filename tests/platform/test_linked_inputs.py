@@ -98,7 +98,7 @@ def test_result_write_with_an_extra_table_named_like_an_input(tmp_path):
     from lawlean.official_net.common import Result
     src, view = _linked(tmp_path)
     before = _sha(src)
-    cache = SimpleNamespace(write_snapshot=lambda p: atomicio.write_text(p, "") and "0", read={}, skipped={})
+    cache = SimpleNamespace(write_snapshot=lambda p: atomicio.write_text(p, "") and "0", read={}, skipped={}, root=tmp_path)
     assert view.stat().st_nlink >= 2
     res = Result("official_amendment_content", "T", "T", {"substantive": ("s", "s")})
     res.step("laws", "Laws", "Laws", [{"uid": "L1"}])
