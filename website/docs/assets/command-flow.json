@@ -989,6 +989,7 @@
     "analysis.q5-compare",
     "analysis.q5-corpus",
     "analysis.quantities",
+    "analysis.quantity-anchor",
     "analysis.reader-bundle",
     "analysis.reader-impact",
     "analysis.reader-lint",
@@ -1005,6 +1006,7 @@
     "analysis.survey-procedure-periods",
     "analysis.survey-style",
     "analysis.sym-analyze",
+    "analysis.translation-status",
     "analysis.treaty-implementation",
     "analysis.treaty-refs",
     "analysis.verbs",
@@ -3194,6 +3196,17 @@
     }
    ],
    "from": "graph.build",
+   "to": "analysis.quantity-anchor"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--graph",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
    "to": "analysis.reader-bundle"
   },
   {
@@ -3360,6 +3373,17 @@
    ],
    "from": "graph.build",
    "to": "analysis.temporal"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--graph",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.translation-status"
   },
   {
    "artifacts": [
@@ -3759,6 +3783,28 @@
    ],
    "from": "llm.sym-run",
    "to": "analysis.quantities"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "sym_answers",
+     "option": "--sym",
+     "required": true
+    }
+   ],
+   "from": "llm.sym-run",
+   "to": "analysis.quantity-anchor"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "sym_answers",
+     "option": "--sym",
+     "required": true
+    }
+   ],
+   "from": "llm.sym-run",
+   "to": "analysis.translation-status"
   },
   {
    "artifacts": [
@@ -4573,6 +4619,7 @@
    "analysis.q5-compare",
    "analysis.q5-corpus",
    "analysis.quantities",
+   "analysis.quantity-anchor",
    "analysis.reader-bundle",
    "analysis.reader-impact",
    "analysis.reader-lint",
@@ -4589,6 +4636,7 @@
    "analysis.survey-procedure-periods",
    "analysis.survey-style",
    "analysis.sym-analyze",
+   "analysis.translation-status",
    "analysis.verbs",
    "llm.batch-fetch-all",
    "llm.batch-list",
@@ -11580,6 +11628,95 @@
     "XDG_CONFIG_HOME"
    ],
    "group": "analysis",
+   "id": "analysis.quantity-anchor",
+   "inputs": [
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--graph",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "sym_answers",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--sym",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "quantity-anchor",
+   "options": {
+    "graph": {
+     "help": "graph run (id under out/runs or directory)",
+     "help_ko": "그래프 실행 (out/runs 아래의 ID 또는 디렉터리)",
+     "multiple": false,
+     "type": "string"
+    },
+    "sym": {
+     "help": "sym run directory with answers.jsonl",
+     "help_ko": "answers.jsonl이 든 sym 실행 디렉터리",
+     "multiple": false,
+     "type": "path"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--graph",
+     "name": "graph",
+     "positional": false,
+     "type": "string"
+    },
+    {
+     "flag": "--sym",
+     "name": "sym",
+     "positional": false,
+     "type": "path"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Numbers of the statute text against the numbers of the IR/Lean, per unit and law (XK6 step 1)",
+   "summary_ko": "조문의 숫자와 IR·Lean의 숫자를 단위별·법령별로 맞대어 봄 (XK6 1단계)",
+   "target": "tool_analysis_quantity_anchor"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
    "id": "analysis.reader-bundle",
    "inputs": [
     {
@@ -13087,6 +13224,95 @@
    "summary": "Rule-based term types",
    "summary_ko": "규칙 기반 용어 유형",
    "target": "11_term_types"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.translation-status",
+   "inputs": [
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--graph",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "sym_answers",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--sym",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "translation-status",
+   "options": {
+    "graph": {
+     "help": "graph run (id under out/runs or directory)",
+     "help_ko": "그래프 실행 (out/runs 아래의 ID 또는 디렉터리)",
+     "multiple": false,
+     "type": "string"
+    },
+    "sym": {
+     "help": "sym run directory with answers.jsonl",
+     "help_ko": "answers.jsonl이 든 sym 실행 디렉터리",
+     "multiple": false,
+     "type": "path"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--graph",
+     "name": "graph",
+     "positional": false,
+     "type": "string"
+    },
+    {
+     "flag": "--sym",
+     "name": "sym",
+     "positional": false,
+     "type": "path"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Translation status per unit (typed, structural-only, `opaque`, `unsplit`, `skipped`) with numeric anchor coverage (XK9)",
+   "summary_ko": "단위별 번역 상태(유형 있음, 구조만, 불투명, 미분할, 건너뜀)와 숫자 정합 범위 (XK9)",
+   "target": "tool_analysis_translation_status"
   },
   {
    "env": [

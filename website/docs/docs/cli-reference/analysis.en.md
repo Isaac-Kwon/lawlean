@@ -65,6 +65,7 @@ Rule-based analyses over the corpus and the graph.
 | [`q5-compare`](#analysis-q5-compare) | Compare sym answers across the corpus (Q5) |
 | [`q5-corpus`](#analysis-q5-corpus) | Corpus measurements for Q5 |
 | [`quantities`](#analysis-quantities) | Numbers in sym answers as typed values (N1.1) |
+| [`quantity-anchor`](#analysis-quantity-anchor) | Numbers of the statute text against the numbers of the IR/Lean, per unit and law (XK6 step 1) |
 | [`reader-bundle`](#analysis-reader-bundle) | Article reading bundles: 준용 `targets`, `terms`, `delegation` chain, 부칙, decisions (RE1) |
 | [`reader-impact`](#analysis-reader-impact) | Amendment impact index: what depends on each article, to what depth (RE3) |
 | [`reader-lint`](#analysis-reader-lint) | Draft lint: `complexity`, `style`, `abbreviations`, `delegation` scope and citations of pasted draft text (RE5) |
@@ -84,6 +85,7 @@ Rule-based analyses over the corpus and the graph.
 | [`temporal`](#analysis-temporal) | Time axis over the version chain (needs full history) |
 | [`term-clusters`](#analysis-term-clusters) | Frequent terms and clusters |
 | [`term-types`](#analysis-term-types) | Rule-based term types |
+| [`translation-status`](#analysis-translation-status) | Translation status per unit (typed, structural-only, `opaque`, `unsplit`, `skipped`) with numeric anchor coverage (XK9) |
 | [`treaty-implementation`](#analysis-treaty-implementation) | Statutes that implement treaties (G2) |
 | [`treaty-refs`](#analysis-treaty-refs) | Treaty names in statutes against the law.go.kr treaty records (G1) |
 | [`unit-cycles`](#analysis-unit-cycles) | Cycles at article and unit level |
@@ -2047,6 +2049,32 @@ lawlean-cli analysis quantities --sym <SYM>
 | `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
 | `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
+### `analysis quantity-anchor` { #analysis-quantity-anchor }
+
+Numbers of the statute text against the numbers of the IR/Lean, per unit and law (XK6 step 1)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.quantity-anchor">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis quantity-anchor --graph <GRAPH> --sym <SYM>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--graph` | `string` |  | yes | from `runs` | graph run (id under out/runs or directory) |
+| `--sym` | `path` |  | yes | from `sym_runs` | sym run directory with answers.jsonl |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
 ### `analysis reader-bundle` { #analysis-reader-bundle }
 
 Article reading bundles: 준용 `targets`, `terms`, `delegation` chain, 부칙, decisions (RE1)
@@ -2601,6 +2629,32 @@ lawlean-cli analysis term-types --job
 | `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis translation-status` { #analysis-translation-status }
+
+Translation status per unit (typed, structural-only, `opaque`, `unsplit`, `skipped`) with numeric anchor coverage (XK9)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.translation-status">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis translation-status --graph <GRAPH> --sym <SYM>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--graph` | `string` |  | yes | from `runs` | graph run (id under out/runs or directory) |
+| `--sym` | `path` |  | yes | from `sym_runs` | sym run directory with answers.jsonl |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |

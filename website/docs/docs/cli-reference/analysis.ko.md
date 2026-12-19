@@ -65,6 +65,7 @@
 | [`q5-compare`](#analysis-q5-compare) | 말뭉치 전체에서 sym 답 비교 (Q5) |
 | [`q5-corpus`](#analysis-q5-corpus) | Q5를 위한 말뭉치 측정 |
 | [`quantities`](#analysis-quantities) | sym 답의 숫자를 유형 있는 값으로 (N1.1) |
+| [`quantity-anchor`](#analysis-quantity-anchor) | 조문의 숫자와 IR·Lean의 숫자를 단위별·법령별로 맞대어 봄 (XK6 1단계) |
 | [`reader-bundle`](#analysis-reader-bundle) | 조문 읽기 묶음: 준용 대상, 용어, 위임 사슬, 부칙, 결정 (RE1) |
 | [`reader-impact`](#analysis-reader-impact) | 개정 영향 색인: 조문마다 무엇이 어느 깊이까지 의존하는지 (RE3) |
 | [`reader-lint`](#analysis-reader-lint) | 초안 점검: 붙여 넣은 초안의 복잡도, 문체, 약칭, 위임 범위, 인용 (RE5) |
@@ -84,6 +85,7 @@
 | [`temporal`](#analysis-temporal) | 개정 이력을 따르는 시간축 (전체 이력 필요) |
 | [`term-clusters`](#analysis-term-clusters) | 빈출 용어와 군집 |
 | [`term-types`](#analysis-term-types) | 규칙 기반 용어 유형 |
+| [`translation-status`](#analysis-translation-status) | 단위별 번역 상태(유형 있음, 구조만, 불투명, 미분할, 건너뜀)와 숫자 정합 범위 (XK9) |
 | [`treaty-implementation`](#analysis-treaty-implementation) | 조약을 이행하는 법령의 연결표 (G2) |
 | [`treaty-refs`](#analysis-treaty-refs) | 법령에 인용된 조약명과 조문을 law.go.kr 조약 기록에 대조 (G1) |
 | [`unit-cycles`](#analysis-unit-cycles) | 조문 및 단위 수준의 순환 |
@@ -2047,6 +2049,32 @@ lawlean-cli analysis quantities --sym <SYM>
 | `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
 | `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
 
+### `analysis quantity-anchor` { #analysis-quantity-anchor }
+
+조문의 숫자와 IR·Lean의 숫자를 단위별·법령별로 맞대어 봄 (XK6 1단계)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.quantity-anchor">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis quantity-anchor --graph <GRAPH> --sym <SYM>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--graph` | `string` |  | 예 | `runs`에서 | 그래프 실행 (out/runs 아래의 ID 또는 디렉터리) |
+| `--sym` | `path` |  | 예 | `sym_runs`에서 | answers.jsonl이 든 sym 실행 디렉터리 |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 상태 줄로 출력합니다 (기본값. 단계 래퍼를 위해 남겨 둠) |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
 ### `analysis reader-bundle` { #analysis-reader-bundle }
 
 조문 읽기 묶음: 준용 대상, 용어, 위임 사슬, 부칙, 결정 (RE1)
@@ -2601,6 +2629,32 @@ lawlean-cli analysis term-types --job
 | `--quiet` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis translation-status` { #analysis-translation-status }
+
+단위별 번역 상태(유형 있음, 구조만, 불투명, 미분할, 건너뜀)와 숫자 정합 범위 (XK9)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.translation-status">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis translation-status --graph <GRAPH> --sym <SYM>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--graph` | `string` |  | 예 | `runs`에서 | 그래프 실행 (out/runs 아래의 ID 또는 디렉터리) |
+| `--sym` | `path` |  | 예 | `sym_runs`에서 | answers.jsonl이 든 sym 실행 디렉터리 |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 상태 줄로 출력합니다 (기본값. 단계 래퍼를 위해 남겨 둠) |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
