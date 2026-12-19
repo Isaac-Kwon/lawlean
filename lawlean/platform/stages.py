@@ -514,6 +514,11 @@ STAGES.extend(_official_net.stages(Stage, In, Out))
 ART.update(_official_net.ART)
 ARTIFACT_DOC.update(_official_net.ARTIFACT_DOC)
 
+from lawlean.annex import registry as _annex  # noqa: E402  (lane NX: N4 N5a, annex content)
+STAGES.extend(_annex.stages(Stage, In, Out))
+ART.update(_annex.ART)
+ARTIFACT_DOC.update(_annex.ARTIFACT_DOC)
+
 from lawlean.interp import registry as _interp  # noqa: E402  (LG7 analyses of the interpretations, E1-E8)
 STAGES.extend(_interp.stages(Stage, In, Out))
 

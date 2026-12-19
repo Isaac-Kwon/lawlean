@@ -1348,3 +1348,20 @@ SUMMARY_KO.update({
     "analysis.official-rule-amendments": "행정규칙의 최근 개정 신구조문 대비 분류(일부 데이터)",
     "analysis.official-amendment-content": "법령별 최근 개정 신구조문 대비 분류(문구·번호·실질)",
 })
+
+# NX: N4 N5a annex content (lawlean/annex)
+from lawlean.annex import registry as _annex  # noqa: E402
+
+SUMMARY_KO.update({
+    "analysis.annex-sanction-tables": "과태료·과징금 부과기준과 행정처분기준 별표의 위반 행: 금액을 법률상 상한과, 인용 조문을 고정 말뭉치와 대조",
+})
+KO.update({
+    "Directory of the collected annex files; default: <law.go.kr cache>/files.":
+        "수집한 별표 파일의 디렉터리입니다. 기본값은 <법제처 캐시>/files입니다.",
+    "Run id of an extract_rules run, or a sanctions.jsonl path: adds the ceiling check.":
+        "extract_rules 실행 ID 또는 sanctions.jsonl 경로입니다. 법률상 상한 대조를 더합니다.",
+    "Also try this many seeded annex files of every list (laws, rules, ordinances) and count the readable ones per format.":
+        "법령·행정규칙·자치법규 별표 목록마다 고정 시드로 이만큼의 파일을 더 읽어 형식별로 읽힌 수를 셉니다.",
+    "Rows per class written to sample.jsonl for hand judgement (default 30).":
+        "직접 판정할 표본으로 분류마다 sample.jsonl에 쓰는 행 수입니다(기본값 30).",
+})
