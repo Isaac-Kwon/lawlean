@@ -131,6 +131,16 @@ _FRACTION = re.compile(rf"({NUMBER})\s?분의\s?({NUMBER}){_CMP_RE}")
 _PERCENT = re.compile(rf"({NUMBER})\s?(?:퍼센트|%|％|프로(?!그|세|젝|토))(?:\s?포인트)?{_CMP_RE}")
 _TIMES = re.compile(rf"({NUMBER})\s?배(?![상치정출제우당분려포송관기아심경임서역율양추열])(?:수)?{_CMP_RE}")
 _MAJORITY = re.compile(r"과반수")
+_HALF = re.compile(r"(?<![가-힣])반수" + _CMP_RE)                  # 반수 이상: half or more (과반수 is more than half)
+_HALF_TIMES = re.compile(r"(?<![\d.,])(\d+)\s?할(?!인|부|당|애|지)" + _CMP_RE)   # 5할 = 5/10 (a tenth is one 할)
+_SINO = {"일": 1, "이": 2, "삼": 3, "사": 4, "오": 5, "육": 6, "칠": 7, "팔": 8, "구": 9}
+_SINO_NUM = r"(?:[일이삼사오육칠팔구]?십)?[일이삼사오육칠팔구]|[일이삼사오육칠팔구]?십"
+_SINO_FRACTION = re.compile(rf"(?<![가-힣])({_SINO_NUM})\s?분의\s?({_SINO_NUM}){_CMP_RE}")   # 삼분의 이
+# a period read against an event: 7일 전까지 (at least 7 days before), 180일을 지나면 (more than), 3년이 지나지 아니한
+_BEFORE = re.compile(r"(?<![가-힣])전(까지|에|의)?(?![가-힣])")
+_ELAPSED = re.compile(r"\s?(?:이|가|을|를)?\s?(지나지\s?(?:아니한|아니하는|아니하|않은|않는|않)|지나면|지난|지나서|경과하지\s?(?:아니한|아니하는|아니하|않은|않는|않)|경과한|경과하면|경과)")
+_BASE = re.compile(r"(재적|출석)\s?(?:위원|의원|이사|사원|주주|구성원|인원|회원|대의원|심사위원)?(?:의|\s)?[^.;,]{0,10}$")
+_ANCHOR = re.compile(r"(날|때|다음\s?날)부터\s?$")
 _DATE = re.compile(r"(?<![\d.,])(\d{4})\s?년\s?(\d{1,2})\s?월\s?(\d{1,2})\s?일" + _CMP_RE)
 _DAY = re.compile(r"(?<![\d.,])(\d{1,2})\s?월\s?(?:(\d{1,2})\s?일|말(?:일)?)" + _CMP_RE)
 _OLD_MONTHS = re.compile(r"(?<![\d.,])(\d{1,2})\s?월(?=\s?(?:이내|이하|이상|미만|초과|간|경과|마다|내(?!지)))" + _CMP_RE)
@@ -225,6 +235,14 @@ def parse_text(text: str, names: bool = False, laws=None) -> list[Match]:
     for m in _PERCENT.finditer(text):
         n, d = _frac(number(m[1]), m[1])
         _add(out, Match(m.start(), m.end(), _bound({"t": "ratio", "num": n, "den": 100 * d}, m[2])))
+    for m in _SINO_FRACTION.finditer(text):
+        den, num = _sino(m[1]), _sino(m[2])
+        if den and num:
+            _add(out, Match(m.start(), m.end(), _bound({"t": "ratio", "num": num, "den": den}, m[3])))
+    for m in _HALF.finditer(text):
+        _add(out, Match(m.start(), m.end(), _bound({"t": "ratio", "num": 1, "den": 2}, m[1])))
+    for m in _HALF_TIMES.finditer(text):
+        _add(out, Match(m.start(), m.end(), _bound({"t": "ratio", "num": int(m[1]), "den": 10}, m[2])))
     for m in _MAJORITY.finditer(text):
         _add(out, Match(m.start(), m.end(), {"t": "bound", "cmp": "gt", "v": {"t": "ratio", "num": 1, "den": 2}}))
     for m in _TIMES.finditer(text):
@@ -254,7 +272,10 @@ def parse_text(text: str, names: bool = False, laws=None) -> list[Match]:
             continue      # 1주 = one share unless a period word follows
         if unit == "분" and not re.match(r"(?:간|\s?(?:이내|내|안|전|후|경과|마다|동안|이상|이하|미만|초과)|$)", tail):
             continue
-        _add(out, Match(m.start(), m.end(), _bound(_period(unit, int(number(m[1]))), m[3])))
+        v, word, end = _period(unit, int(number(m[1]))), m[3], m.end()
+        if not names and not word:
+            v, word, end = _event_relation(text, m, v)
+        _add(out, Match(m.start(), end, _bound(v, word)))
     for m in _AMT.finditer(text):
         n, d = _frac(number(m[1]), m[1])
         _add(out, Match(m.start(), m.end(), _bound({"t": "amount", "num": n, "den": d, "unit": dict(AMOUNT_UNITS)[m[2]]}, m[3])))
@@ -267,7 +288,54 @@ def parse_text(text: str, names: bool = False, laws=None) -> list[Match]:
         _add(out, Match(m.start(), m.end(), _bound({"t": "count", "n": int(number(m[1])), "unit": unit}, m[3])))
     out.sort(key=lambda x: x.start)
     _inherit(text, out)
+    if not names:
+        _annotate(text, out)
     return out
+
+
+def _sino(s: str) -> int:
+    """삼 → 3, 십이 → 12, 이십오 → 25 (up to 99); 0 when not a numeral."""
+    tens, _, ones = s.partition("십")
+    if "십" not in s:
+        return _SINO.get(s, 0)
+    return (_SINO.get(tens, 1) if tens else 1) * 10 + (_SINO.get(ones, 0) if ones else 0)
+
+
+def _event_relation(text: str, m: re.Match, v: dict) -> tuple[dict, str | None, int]:
+    """(period, comparison word, end of match) after reading what follows a period: 전/전까지 puts it before the
+    event (7일 전까지: at least 7 days before); 지나면, 지난, 경과 puts it after it (180일을 지나면: more than; 3년이
+    지나지 아니한: less than; 경과한: at least). `rel` is optional metadata and takes no part in `canon`."""
+    tail = text[m.end():]
+    b = _BEFORE.match(tail.lstrip(" ")) if re.match(r"\s?전", tail) else None
+    if b:
+        end = m.end() + len(tail) - len(tail.lstrip(" ")) + b.end()
+        return {**v, "rel": "before"}, ("이상" if b[1] == "까지" else None), end
+    e = _ELAPSED.match(tail)
+    if e:
+        w = e[1].replace(" ", "")
+        word = "미만" if w.startswith(("지나지", "경과하지")) else "초과" if w == "지나면" else "이상"
+        return {**v, "rel": "after"}, word, m.end() + e.end()
+    return v, None, m.end()
+
+
+def _annotate(text: str, ms: list[Match]) -> None:
+    """Optional fields on values: `base` of a ratio (재적/출석: of whom), `anchor` of a period (the event it runs
+    from: the words before 날부터). Metadata only; `canon` and the Lean terms ignore them."""
+    for m in ms:
+        if m.kind != "value" or not m.value:
+            continue
+        v = strip_bound(m.value)
+        if v["t"] == "ratio":
+            b = _BASE.search(text[max(0, m.start - 24):m.start])
+            if b:
+                v["base"] = b[1]
+        elif v["t"] == "period":
+            head = text[max(0, m.start - 40):m.start]
+            a = _ANCHOR.search(head)
+            if a:       # the clause that ends in 날부터: "그 사유가 발생한 날"
+                clause = re.split(r"[.;,()「」]", head[:a.end(1)])[-1].strip()
+                if len(clause) >= 2:
+                    v["anchor"] = clause
 
 
 _JOIN = re.compile(r"^\s?(?:부터|내지|또는|및|이나|와|과|[,ㆍ·_~～\-])?\s?$")

@@ -1157,6 +1157,8 @@ SUMMARY_KO: dict[str, str] = {
     "analysis.q5-compare": "말뭉치 전체에서 sym 답 비교 (Q5)",
     "analysis.q5-corpus": "Q5를 위한 말뭉치 측정",
     "analysis.quantities": "sym 답의 숫자를 유형 있는 값으로 (N1.1)",
+    "analysis.quantity-anchor": "조문의 숫자와 IR·Lean의 숫자를 단위별·법령별로 맞대어 봄 (XK6 1단계)",
+    "analysis.translation-status": "단위별 번역 상태(유형 있음, 구조만, 불투명, 미분할, 건너뜀)와 숫자 정합 범위 (XK9)",
     "analysis.reader-bundle": "조문 읽기 묶음: 준용 대상, 용어, 위임 사슬, 부칙, 결정 (RE1)",
     "analysis.reader-impact": "개정 영향 색인: 조문마다 무엇이 어느 깊이까지 의존하는지 (RE3)",
     "analysis.sym-analyze": "복구한 sym 실행의 낱말, 인용, 폐포, 근거 분석 (Q2)",

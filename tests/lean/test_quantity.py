@@ -9,8 +9,21 @@ from lawlean.lean.symir import SymError, to_lean
 from lawlean.leangen import emit
 
 
+META = ("base", "anchor", "rel")
+
+
+def _bare(v):
+    """A value without the optional metadata (base, anchor, rel): the older fixtures compare the number itself."""
+    v = {k: x for k, x in v.items() if k not in META}
+    return {**v, "v": _bare(v["v"])} if v["t"] == "bound" else v
+
+
 def vals(text, **kw):
-    return [m.value for m in Q.parse_text(text, **kw) if m.kind == "value"]
+    return [_bare(m.value) for m in Q.parse_text(text, **kw) if m.kind == "value"]
+
+
+def full(text):
+    return [m.value for m in Q.parse_text(text) if m.kind == "value"]
 
 
 def B(cmp, v):
@@ -216,3 +229,53 @@ def test_pure_and_human_roundtrip():
     assert "ImgiQ" in idents and "QJeokyongjeoe" in idents
     assert emit.human_to_pure(res["human"], res["conversion"]) == res["pure"]
     assert res["quantities"]["counts"]["typed"] == 5
+
+
+# --- XK6 step 1: parser gaps (wording written anew after patterns of the pinned statutes) -------------------------
+@pytest.mark.parametrize("text,expected", [
+    ("출석일 7일 전까지 송달하여야 한다", [B("ge", {"t": "period", "days": 7, "rel": "before"})]),
+    ("개시 예정일 30일 전에 알려야 한다", [{"t": "period", "days": 30, "rel": "before"}]),
+    ("처분이 있은 날부터 180일을 지나면 제기하지 못한다",
+     [B("gt", {"t": "period", "days": 180, "rel": "after", "anchor": "처분이 있은 날"})]),
+    ("확정된 후 5년이 지나지 아니한 사람", [B("lt", {"t": "period", "years": 5, "rel": "after"})]),
+    ("퇴소일부터 2년이 경과한 사람", [B("ge", {"t": "period", "years": 2, "rel": "after"})]),
+])
+def test_period_against_an_event(text, expected):
+    assert full(text) == expected
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("재적위원 반수 이상이 요청하면", [B("ge", {"t": "ratio", "num": 1, "den": 2, "base": "재적"})]),
+    ("납입자본금의 5할 이상을", [B("ge", {"t": "ratio", "num": 5, "den": 10})]),
+    ("매과목 4할이상을 득점", [B("ge", {"t": "ratio", "num": 4, "den": 10})]),
+    ("경력평정점의 7할을 공제", [{"t": "ratio", "num": 7, "den": 10}]),
+    ("재적위원 삼분의 이 이상의 찬성", [B("ge", {"t": "ratio", "num": 2, "den": 3, "base": "재적"})]),
+    ("이십오분의 삼 이하", [B("le", {"t": "ratio", "num": 3, "den": 25})]),
+    ("출석위원 과반수의 찬성", [B("gt", {"t": "ratio", "num": 1, "den": 2, "base": "출석"})]),
+    ("3할인된 가격", []),
+])
+def test_ratio_words(text, expected):
+    assert full(text) == expected
+
+
+def test_fractions_are_exact_rationals():
+    for text, want in [("5할", Fraction(1, 2)), ("삼분의 이", Fraction(2, 3)), ("반수", Fraction(1, 2))]:
+        v = Q.strip_bound(full(text)[0])
+        assert isinstance(v["num"], int) and isinstance(v["den"], int) and Fraction(v["num"], v["den"]) == want
+
+
+def test_metadata_is_not_part_of_the_value():
+    a, b = full("그 사유가 발생한 날부터 30일 이내"), full("30일 이내")
+    assert a != b and Q.canon(a[0]) == Q.canon(b[0])
+    assert Q.lean_value(a[0]) == Q.lean_value(b[0])
+    assert Q.show(full("7일 전까지")[0]) == "≥ 7 days"
+
+
+def test_names_do_not_read_event_words():
+    assert [Q.show(m.value) for m in Q.parse_name("5년경과").values] == ["5 years"]
+    assert vals("1년 6개월이 지난") == [{"t": "period", "years": 1, "months": 6}]
+
+
+@pytest.mark.parametrize("n,want", [("삼", 3), ("십", 10), ("십이", 12), ("이십오", 25), ("구십구", 99), ("가", 0)])
+def test_sino_numeral(n, want):
+    assert Q._sino(n) == want
