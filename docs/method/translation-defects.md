@@ -43,6 +43,14 @@ python -m lawlean.lean.transdefects sample --dest <check run dir> --n 50 --seed 
 empty `verdict` for the reader. Nothing gates by default (`DEFAULT_GATE` is empty); a class joins the gate with `--gate`
 after its sample was read. Plain text output; there is no terminal dashboard yet (backlog).
 
+## Inside the defect check (XW3)
+
+`scripts/17_check.py ... --transdefects` (stage parameter `transdefects`) runs this layer over the same sym docs and writes
+`transdefects/` in the check directory (`status.jsonl`, `findings.jsonl`, `rerun_lists.json`, `summary.md`); with `lean` or `all` the
+TV certificates go to `lean/Vacuity/` and `verify` reports them in `vacuity_verify.json`, apart from the N-code certificate counts.
+Off by default, and every other output of the check stays byte-identical. `--td-gate` (stage parameter `td_gate`) lists classes that
+fail the run (none by default; TD6 is report-only and refused).
+
 A defect is fixed in the generator or prompt and the affected norms are rerun; sym files and outputs are never edited by hand.
 
 ## Compile status (XK5)

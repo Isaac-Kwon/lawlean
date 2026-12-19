@@ -239,6 +239,8 @@ STAGE_PARAM: dict[tuple[str, str], str] = {
     ("03e_temporal", "cmd"): "`drift`: laws whose amendments missed a dependent; `snapshot`: the state at one date; `diff`: the changes between two dates.",
     ("06_conflicts", "cmd"): "`collect`: gather conflict candidates; `report`: write the report after the model review.",
     ("17_check", "cmd"): "`check`: Python checks; `lean`: compile the Lean files; `all`: both.",
+    ("17_check", "transdefects"): "Also run the translation-defect layer (TD1-TD6, TV1-TV3) over the sym docs; off by default and the other outputs stay the same.",
+    ("17_check", "td_gate"): "Comma list of translation-defect classes that make the run fail (none by default; TD6 is report-only and refused).",
     ("17_check", "examples"): "Number of example rows kept per finding.",
     ("09_predicates", "examples"): "Number of example sentences kept per predicate.",
     ("01b_enumerate_ext", "corpus"): "Which corpus to enumerate: `admrule`, `ordinance` or `precedent`.",
@@ -1251,7 +1253,11 @@ KO.update({
     "Findings to draw for the sample.":
         "표본으로 뽑을 발견 사항의 수.",
     "Path of a unit_dates.jsonl (official article dates): units then carry optional in_force and effective keys (optional; without it units.jsonl is unchanged).":
-        "unit_dates.jsonl(조문별 공식 시행일)의 경로: 주면 각 단위에 선택 키 in_force와 effective가 붙습니다(선택, 없으면 units.jsonl은 그대로).",
+        "unit_dates.jsonl(조문별 공식 시행일)의 경로: 주면 각 단위에 선택 키 in_force와 effective를 넣습니다(선택, 없으면 units.jsonl은 그대로).",
+    "Also run the translation-defect layer (TD1-TD6, TV1-TV3) over the sym docs; off by default and the other outputs stay the same.":
+        "번역 결함 층(TD1-TD6, TV1-TV3)도 sym 문서에 대해 돌립니다(기본 꺼짐, 다른 출력은 그대로).",
+    "Comma list of translation-defect classes that make the run fail (none by default; TD6 is report-only and refused).":
+        "실행을 실패로 만드는 번역 결함 종류의 쉼표 목록(기본값은 없음, TD6은 보고만 하므로 거부).",
     "Reference date, YYYYMMDD, for the unit dates (default: the corpus pin date).":
         "조문 시행일을 견줄 기준일(YYYYMMDD, 기본값: 코퍼스 고정일).",
     "Reference date, YYYYMMDD: the version in force on this date is listed (default: the corpus pin date).":

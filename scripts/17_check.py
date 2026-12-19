@@ -23,6 +23,11 @@ Subcommands
 --today (effective-date checks) defaults to the corpus pin date in corpus.lock.json, not the wall clock, so a rerun
 gives the same findings; the value is recorded in DEST/lean/manifest.json and summary.md.
 
+--transdefects (off by default; needs --run) adds the translation-defect layer of lawlean.lean.transdefects: DEST/transdefects/
+(status.jsonl, findings.jsonl, rerun_lists.json, summary.md), and with lean/all the TV1-TV3 vacuity theorems
+(DEST/lean/Vacuity/, checked by verify into vacuity_verify.json). The outputs listed above stay byte-identical without
+the option. Nothing gates unless --td-gate names classes; TD6 is report-only and refused.
+
 DEST defaults to RUN/check (or OUT/check). The catalogue of defect classes is in lawlean/lean/defects.py and
 Lawlean.Check.catalogue; docs: website/docs/docs/lean/checks.*.md.
 
@@ -34,6 +39,7 @@ Lawlean.Check.catalogue; docs: website/docs/docs/lean/checks.*.md.
   lean    check + Lean 내보내기 (DEST/lean/Facts/*.lean, Certs/*.lean)
   verify  Lean 실행 (lake 필요) → lean_verify.json, summary.md 에 Lean 결과 추가
   all     전부
+  --transdefects  번역 결함 층(TD1-TD6, TV1-TV3)을 DEST/transdefects/ 에 따로 낸다 (기본 꺼짐, 다른 출력은 그대로)
 """
 from __future__ import annotations
 
@@ -54,7 +60,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from lawlean.lean import checklean, defects, propfm  # noqa: E402
+from lawlean.lean import checklean, defects, propfm, transdefects  # noqa: E402
 from lawlean.lean.defects import CATALOGUE, LEAN_CODES  # noqa: E402
 from lawlean.leangen.header import lock  # noqa: E402
 
@@ -210,7 +216,32 @@ def cmd_check(a) -> tuple[dict, list[dict]]:
     write_report(a, st, findings)
     c = Counter(f["code"] for f in findings)
     say("  " + ", ".join(f"{k} {c[k]:,}" for k in CATALOGUE if c[k]) + f"  ({time.time() - t0:.0f}s)")
+    if getattr(a, "transdefects", False):
+        st["td"] = cmd_transdefects(a, st)
     return st, findings
+
+
+def td_gate(a) -> frozenset:
+    return frozenset(x for x in (getattr(a, "td_gate", "") or "").split(",") if x)
+
+
+def cmd_transdefects(a, st) -> list[dict]:
+    """XW3: the translation-defect layer (TD1-TD6, TV1-TV3) over the sym docs, written beside the report in
+    `transdefects/`. Own codes and files; defects.jsonl and summary.md are not touched. Nothing gates unless --td-gate
+    names classes; TD6 is report-only (open owner decision on the reading of 할 수 없다) and is refused by the gate."""
+    gate = td_gate(a)
+    docs = {g: d for g, d in st["docs"].items() if not st["want"] or g in st["want"]}
+    rows, fs = transdefects.status_rows(docs, gate, say=say)
+    td = a.dest / "transdefects"
+    td.mkdir(parents=True, exist_ok=True)
+    transdefects._jsonl(td / "status.jsonl", rows)
+    transdefects._jsonl(td / "findings.jsonl", fs)
+    (td / "rerun_lists.json").write_text(json.dumps(transdefects.rerun_lists(rows), ensure_ascii=False, indent=1), encoding="utf-8")
+    (td / "summary.md").write_text(transdefects.summary_md(rows, fs, gate), encoding="utf-8")
+    c = Counter(f["class"] for f in fs)
+    say(f"→ {td}: {len(rows)} norms, " + (", ".join(f"{k} {c[k]}" for k in sorted(c)) or "no translation-defect candidates"))
+    st["td_failed"] = any(r["gate"] == "fail" for r in rows)
+    return fs
 
 
 def cmd_lean(a, st=None, findings=None) -> None:
@@ -256,10 +287,38 @@ def cmd_lean(a, st=None, findings=None) -> None:
                 entry["missing"].append({"code": f["code"], "at": f["at"],
                                          "reason": note or "the norm named by the finding is not in the sym doc"})
         manifest["certs"].append(entry)
+    if getattr(a, "transdefects", False):
+        vacuity_modules(a, st, manifest)
     (ld / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
     write_missing(a.dest, [m for c in manifest["certs"] for m in c["missing"]])
     say(f"→ {ld}: {len(manifest['facts'])} fact modules, {sum(1 for c in manifest['certs'] if c.get('file'))} certificate files")
     say(f"  verify: python3 scripts/17_check.py verify --dest {a.dest}")
+
+
+def vacuity_modules(a, st, manifest: dict) -> None:
+    """XW3: one Lean file per sym group with TV1-TV3 findings (checklean.vacuity_certs); `manifest["vacuity"]`.
+    They are checked by `verify` and reported in vacuity_verify.json; the N-code certificate counts are unchanged."""
+    ld = a.dest / "lean"
+    if "td" not in st:
+        st["td"] = cmd_transdefects(a, st)
+    by_group = defaultdict(list)
+    for f in st["td"]:
+        if f["class"] in checklean.VACUITY_CODES:
+            by_group[f["group"]].append({"code": f["class"], "norm": f["norm"]})
+    if (ld / "Vacuity").exists():
+        shutil.rmtree(ld / "Vacuity")
+    manifest["vacuity"] = []
+    for g, fs in sorted(by_group.items()):
+        text, thms, note = checklean.vacuity_certs(st["docs"][g], fs)
+        entry = {"group": g, "file": None, "theorems": [], "note": note}
+        if text and thms:
+            (ld / "Vacuity").mkdir(parents=True, exist_ok=True)
+            q = ld / "Vacuity" / f"{lean_name(g)}.lean"
+            q.write_text(text, encoding="utf-8")
+            entry.update(file=q.relative_to(a.dest).as_posix(), theorems=thms)
+        manifest["vacuity"].append(entry)
+    say(f"  vacuity: {sum(1 for e in manifest['vacuity'] if e['file'])} files, "
+        f"{sum(len(e['theorems']) for e in manifest['vacuity'])} theorems")
 
 
 def write_missing(dest: Path, missing: list[dict]) -> None:
@@ -378,6 +437,11 @@ def cmd_verify(a) -> dict:
         if m.get("file"):           # manifests written on Windows use backslashes
             m["file"] = m["file"].replace("\\", "/")
     jobs = [("facts", m) for m in man["facts"]] + [("cert", m) for m in man["certs"] if m.get("file")]
+    vac = {"theorems": 0, "proved": 0, "not_certified": []}
+    for m in man.get("vacuity", []):
+        if m.get("file"):
+            m["file"] = m["file"].replace("\\", "/")
+            jobs.append(("vac", m))
     res = {"files": len(man["facts"]), "ok": 0, "mismatch": 0, "error": 0, "cert_ok": 0, "cert_total": 0,
            "today": man.get("today"), "timeout": 0, "details": []}
     missing = [x for c in man["certs"] for x in c.get("missing", [])]
@@ -386,7 +450,7 @@ def cmd_verify(a) -> dict:
 
     def run(job):
         kind, m = job
-        code, outp = _lean_one(a.dest / m["file"], a.timeout, ("--json",) if kind == "cert" else ())
+        code, outp = _lean_one(a.dest / m["file"], a.timeout, ("--json",) if kind in ("cert", "vac") else ())
         return kind, m, code, outp
     done = 0
     with ThreadPoolExecutor(a.jobs) as ex:
@@ -402,6 +466,15 @@ def cmd_verify(a) -> dict:
                 else:
                     res["error"] += 1
                     res["details"].append({"group": m["group"], "kind": "error", "msg": outp[-1500:]})
+            elif kind == "vac":     # TV certificates: reported apart, never mixed into the N-code counts
+                lines = (a.dest / m["file"]).read_text(encoding="utf-8").splitlines()
+                bad = cert_outcome(code, outp, lines, m["theorems"])
+                for th in m["theorems"]:
+                    vac["theorems"] += 1
+                    if th["name"] in bad:
+                        vac["not_certified"].append({"code": th["code"], "norm": th["norm"], "reason": bad[th["name"]]})
+                    else:
+                        vac["proved"] += 1
             else:
                 lines = (a.dest / m["file"]).read_text(encoding="utf-8").splitlines()
                 bad = cert_outcome(code, outp, lines, m["theorems"])
@@ -416,6 +489,9 @@ def cmd_verify(a) -> dict:
                 say(f"  {done}/{len(jobs)}  agree {res['ok']}, mismatch {res['mismatch']}, error {res['error']}, "
                     f"certs {res['cert_ok']}")
     (a.dest / "lean_verify.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    if "vacuity" in man:
+        (a.dest / "vacuity_verify.json").write_text(json.dumps(vac, ensure_ascii=False, indent=1), encoding="utf-8")
+        say(f"  vacuity certificates proved {vac['proved']}/{vac['theorems']}")
     sm = a.dest / "summary.md"
     if sm.exists():
         txt = sm.read_text(encoding="utf-8")
@@ -446,6 +522,11 @@ def main() -> None:
     ap.add_argument("--examples", type=int, default=8, help="examples per defect class in summary.md")
     ap.add_argument("-j", "--jobs", type=int, default=max(1, (os.cpu_count() or 2) // 2), help="parallel Lean processes")
     ap.add_argument("--timeout", type=int, default=600, help="seconds per Lean file")
+    ap.add_argument("--transdefects", action="store_true",
+                    help="also run the translation-defect layer (TD1-TD6, TV1-TV3) over the sym docs into DEST/transdefects/, "
+                         "and with lean/all the TV certificates; off by default, other outputs are unchanged")
+    ap.add_argument("--td-gate", default="", help="comma list of translation-defect classes that make the run fail "
+                    "(none by default; TD6 is report-only and refused)")
     ap.add_argument("--new-run", action="store_true",
                     help="write into a new run under <workspace>/out/runs/ with a manifest (inputs are only read)")
     ap.add_argument("--note", default="", help="free text recorded in the manifest of a --new-run")
@@ -463,12 +544,19 @@ def main() -> None:
         a.dest = base / "check"
     if a.cmd != "verify" and not (a.run or a.out):
         ap.error("--run and/or --out")
-    dispatch(a)
+    if (a.transdefects or a.td_gate) and not a.run:
+        ap.error("--transdefects reads sym docs: give --run")
+    try:
+        dispatch(a)
+    except ValueError as e:     # a refused gate class
+        ap.error(str(e))
 
 
 def dispatch(a) -> None:
     if a.cmd == "check":
-        cmd_check(a)
+        st, _ = cmd_check(a)
+        if st.get("td_failed"):
+            sys.exit(1)
     elif a.cmd == "lean":
         cmd_lean(a)
     elif a.cmd == "verify":
@@ -480,6 +568,8 @@ def dispatch(a) -> None:
             cmd_verify(a)
         else:
             say("lake not on PATH: skipped verify (run `python3 scripts/17_check.py verify --dest …` where Lean is installed)")
+        if st.get("td_failed"):
+            sys.exit(1)
 
 
 def run_in_new_run(a) -> None:
@@ -506,6 +596,9 @@ def run_in_new_run(a) -> None:
               "sym_docs": len(sym_docs),
               "sym_docs_sha256": runs.sha256_bytes("".join(f"{runs.sha256_file(p)}  {p.name}\n" for p in sym_docs).encode("utf-8"))
               if sym_docs else None}
+    if a.transdefects:      # only when switched on: the parameters of a plain run stay as they were
+        params["transdefects"] = True
+        params["td_gate"] = sorted(td_gate(a))
     with stage_run(ws, "17_check", params, files, pins) as sr:
         a.dest = sr.dir / "check"
         sr.output("check/", "check_report")

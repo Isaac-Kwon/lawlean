@@ -43,6 +43,8 @@ lawlean-cli quality check --job
 | `--examples` | `integer` |  |  | 자유 입력 (number) | 발견 사항마다 남기는 예시 행 수. |
 | `--jobs` | `integer` |  |  | 자유 입력 (number) | 병렬 프로세스 수. |
 | `--timeout` | `integer` |  |  | 자유 입력 (number) | 한 단계를 포기하기까지의 시간(초). |
+| `--transdefects` | `boolean` |  |  | 켜고 끄는 스위치 | 번역 결함 층(TD1-TD6, TV1-TV3)도 sym 문서에 대해 돌립니다(기본 꺼짐, 다른 출력은 그대로). |
+| `--td-gate` | `string` |  |  | 자유 입력 (text) | 실행을 실패로 만드는 번역 결함 종류의 쉼표 목록(기본값은 없음, TD6은 보고만 하므로 거부). |
 | `--aux` | `string` |  |  | 자유 입력 (text) | 입력에 없을 때 쓸 legal/cc_decisions.jsonl과 temporal/drift.csv가 든 디렉터리입니다. |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |

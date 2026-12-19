@@ -402,6 +402,48 @@
      "choices": null,
      "default": null,
      "flags": [
+      "--unit-dates"
+     ],
+     "free_text": true,
+     "free_text_kind": "text",
+     "help": "Path of a unit_dates.jsonl (official article dates): units then carry optional in_force and effective keys (optional; without it units.jsonl is unchanged).",
+     "help_ko": "unit_dates.jsonl(조문별 공식 시행일)의 경로: 주면 각 단위에 선택 키 in_force와 effective를 넣습니다(선택, 없으면 units.jsonl은 그대로).",
+     "multiple": false,
+     "name": "unit_dates",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: free text.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--date"
+     ],
+     "free_text": true,
+     "free_text_kind": "text",
+     "help": "Reference `date`, `YYYYMMDD`, `for` the unit dates (default: the corpus pin date).",
+     "help_ko": "조문 시행일을 견줄 기준일(YYYYMMDD, 기본값: 코퍼스 고정일).",
+     "multiple": false,
+     "name": "date",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: free text.",
+     "required": false,
+     "type": "string"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
       "--verbose"
      ],
      "free_text": true,
@@ -40161,6 +40203,48 @@
      "provider_where": "Typed by the user: a number.",
      "required": false,
      "type": "integer"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--transdefects"
+     ],
+     "free_text": false,
+     "free_text_kind": "none",
+     "help": "Also run the translation-defect layer (TD1-TD6, TV1-TV3) over the sym docs; off by default and the other outputs stay the same.",
+     "help_ko": "번역 결함 층(TD1-TD6, TV1-TV3)도 sym 문서에 대해 돌립니다(기본 꺼짐, 다른 출력은 그대로).",
+     "multiple": false,
+     "name": "transdefects",
+     "positional": false,
+     "provider": "boolean",
+     "provider_args": {},
+     "provider_where": "A switch: true or false.",
+     "required": false,
+     "type": "boolean"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--td-gate"
+     ],
+     "free_text": true,
+     "free_text_kind": "text",
+     "help": "Comma list of translation-defect classes that make the run fail (none by default; TD6 is report-only and refused).",
+     "help_ko": "실행을 실패로 만드는 번역 결함 종류의 쉼표 목록(기본값은 없음, TD6은 보고만 하므로 거부).",
+     "multiple": false,
+     "name": "td_gate",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: free text.",
+     "required": false,
+     "type": "string"
     },
     {
      "accepts_file": false,
