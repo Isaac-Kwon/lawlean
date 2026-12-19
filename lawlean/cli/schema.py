@@ -38,6 +38,7 @@ from lawlean.cli import envvars, helptext, providers
 from lawlean.officialcheck import registry as officialcheck
 from lawlean.official_net import registry as _official_net
 from lawlean.official_hist import registry as _official_hist
+from lawlean.official_local import registry as _official_local
 from lawlean.interp import registry as _interp
 from lawlean.platform import partial, stages, tools
 
@@ -90,6 +91,7 @@ STAGE_COMMANDS = {
     "q7_rule_checks": ("quality", "rule-checks"),
     "index_build": ("export", "index"),
     **_official_net.STAGE_COMMANDS,
+    **_official_local.STAGE_COMMANDS,
 }
 STAGE_COMMANDS.update(officialcheck.COMMANDS)
 STAGE_COMMANDS.update(_official_hist.STAGE_COMMANDS)

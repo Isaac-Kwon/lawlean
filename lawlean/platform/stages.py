@@ -518,6 +518,10 @@ from lawlean.official_hist import registry as _official_hist  # noqa: E402  (wav
 STAGES.extend(_official_hist.stages(Stage, In, Out))
 ART.update(_official_hist.ART)
 ARTIFACT_DOC.update(_official_hist.ARTIFACT_DOC)
+from lawlean.official_local import registry as _official_local  # noqa: E402  (lane NL: rules and ordinances, wave 17)
+STAGES.extend(_official_local.stages(Stage, In, Out))
+ART.update(_official_local.ART)
+ARTIFACT_DOC.update(_official_local.ARTIFACT_DOC)
 
 from lawlean.interp import registry as _interp  # noqa: E402  (LG7 analyses of the interpretations, E1-E8)
 STAGES.extend(_interp.stages(Stage, In, Out))

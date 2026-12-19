@@ -1340,6 +1340,18 @@ SUMMARY_KO.update({
     "analysis.official-ordinance-reasons": "자치법규 제개정 이유의 규칙 기반 분류",
 })
 
+# NL (wave 17): rules and ordinances (lawlean/official_local)
+SUMMARY_KO.update({
+    "analysis.official-review-deadline": "행정규칙 재검토기한 조항(주기형·고정형)과 기한이 지난 규칙",
+    "analysis.official-ordinance-basis": "법령 근거가 보이지 않는 의무·벌칙 조례 조문",
+    "analysis.official-ordinance-deviation": "같은 이름 조례의 숫자를 지자체 간 비교한 편차",
+})
+KO.update({
+    "Restrict to these rules or ordinances (uid or title).": "이 행정규칙·조례만 봅니다(uid 또는 제명).",
+    "Seeded rows per class written to sample.jsonl for hand judgement (default 30; 0: none).":
+        "직접 판정할 표본 행 수를 분류마다 sample.jsonl에 씁니다(고정 시드, 기본값 30, 0이면 쓰지 않음).",
+})
+
 # LG10: A8 B6 B10 E7 F2 (lawlean/official_net)
 SUMMARY_KO.update({
     "analysis.official-list-topics": "본문 없이 목록만 수집한 해석례의 제목 주제 통계",
