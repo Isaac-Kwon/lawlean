@@ -36,7 +36,7 @@ def test_one_theorem_per_vacuity_finding():
     assert not note and len(thms) == 4 and "theorem vac" in text and "violatedBy" in text
 
 
-@pytest.mark.skipif(not shutil.which("lake") or not (LEAN / ".lake" / "build").exists(), reason="needs a built lean/")
+@pytest.mark.skipif(not shutil.which("lake") or not (LEAN / ".lake/build/lib/lean/Lawlean/Check.olean").exists(), reason="needs a built lean/")
 def test_lean_checks_the_certificates(tmp_path):
     text, _, _ = checklean.vacuity_certs(DOC, findings())
     p = tmp_path / "Vac.lean"
