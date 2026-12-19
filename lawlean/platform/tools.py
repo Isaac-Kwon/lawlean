@@ -98,6 +98,10 @@ TOOLS: list[Tool] = [
       sub="similar", out_flag="dest"),
     T("analysis", "reader-lint", "scripts/reader.py", "Draft lint: complexity, style, abbreviations, delegation scope and citations of pasted draft text (RE5)",
       sub="lint", out_flag="dest"),
+    T("analysis", "tax-ops", "scripts/tax_chain.py", "Arithmetic phrase forms of the pilot tax law and its companions, with coverage counts and a sample for a judge (TX0)",
+      sub="inventory", out_flag="dest", corpora=("legalize-kr",)),
+    T("analysis", "tax-chain", "scripts/tax_chain.py", "Tax computation chain of the pilot law: quantity nodes, operation, delegation, reference and overlay edges, exact rate tables, review-candidate checks (TX1, TX2)",
+      sub="chain", out_flag="dest", corpora=("legalize-kr",)),
     T("analysis", "prefilter", "scripts/t0_prefilter.py", "Rule routes over the pinned corpora (T0 prefilter)",
       corpora=("legalize-kr", "admrule-kr", "ordinance-kr")),
     # --- llm

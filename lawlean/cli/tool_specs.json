@@ -8868,6 +8868,202 @@
   ],
   "subcommands": {}
  },
+ "scripts/tax_chain.py": {
+  "description": "",
+  "options": [],
+  "subcommands": {
+   "chain": {
+    "description": "",
+    "help": "quantity nodes, edges, rate tables and checks of the pilot chain (TX1, TX2)",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "data",
+      "flags": [
+       "--data"
+      ],
+      "help": "pinned corpora directory (contains legalize-kr/); read-only",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "data",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "dest",
+      "flags": [
+       "--dest"
+      ],
+      "help": "write the outputs here (platform adapter) instead of a new run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "dest",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines instead of the screen",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": [
+       "all",
+       "in_force",
+       "not_yet_effective"
+      ],
+      "count": false,
+      "default": "all",
+      "dest": "status",
+      "flags": [
+       "--status"
+      ],
+      "help": "keep only units of this status (default: all, each item carries its status)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "status",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     }
+    ],
+    "subcommands": {}
+   },
+   "inventory": {
+    "description": "",
+    "help": "arithmetic phrase forms in the pilot law and companions (TX0)",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "data",
+      "flags": [
+       "--data"
+      ],
+      "help": "pinned corpora directory (contains legalize-kr/); read-only",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "data",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "dest",
+      "flags": [
+       "--dest"
+      ],
+      "help": "write the outputs here (platform adapter) instead of a new run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "dest",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines instead of the screen",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "no_companions",
+      "flags": [
+       "--no-companions"
+      ],
+      "help": "read only the pilot law (소득세법)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_companions",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": 20,
+      "dest": "sample_n",
+      "flags": [
+       "--sample-n"
+      ],
+      "help": "sentences in the sample for the independent judge",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "sample_n",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": 20261219,
+      "dest": "seed",
+      "flags": [
+       "--seed"
+      ],
+      "help": "seed of the sample",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "seed",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     }
+    ],
+    "subcommands": {}
+   }
+  }
+ },
  "scripts/verify_refs.py": {
   "description": "Check the graph's article references (review candidates, not errors).",
   "options": [

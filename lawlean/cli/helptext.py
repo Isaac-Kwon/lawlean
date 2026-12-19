@@ -328,6 +328,14 @@ STAGE_PARAM: dict[tuple[str, str], str] = {
 
 # Korean help text for every English help text above (and the texts written in schema.py), keyed by the English text.
 KO: dict[str, str] = {
+    "pinned corpora directory (contains legalize-kr/); read-only":
+        "고정 말뭉치 디렉터리(legalize-kr/ 포함). 읽기 전용입니다.",
+    "read only the pilot law (소득세법)":
+        "시범 법령(소득세법)만 읽습니다.",
+    "sentences in the sample for the independent judge":
+        "독립 판정자에게 줄 표본의 문장 수입니다.",
+    "keep only units of this status (default: all, each item carries its status)":
+        "이 시행 상태의 단위만 둡니다(기본은 전체이며 항목마다 상태를 적습니다).",
     "Directory of the administrative-rule corpus (admrule-kr checkout at the pinned commit).":
         "행정규칙 말뭉치(고정 커밋의 admrule-kr 체크아웃) 디렉터리.",
     "every statute (no comparison)":
@@ -1169,6 +1177,8 @@ SUMMARY_KO: dict[str, str] = {
     "analysis.quantity-anchor": "조문의 숫자와 IR·Lean의 숫자를 단위별·법령별로 맞대어 봄 (XK6 1단계)",
     "analysis.translation-status": "단위별 번역 상태(유형 있음, 구조만, 불투명, 미분할, 건너뜀)와 숫자 정합 범위 (XK9)",
     "analysis.reader-bundle": "조문 읽기 묶음: 준용 대상, 용어, 위임 사슬, 부칙, 결정 (RE1)",
+    "analysis.tax-ops": "시범 세법과 관련 법령의 산술 표현 형태, 범위 집계, 독립 판정용 표본 (TX0)",
+    "analysis.tax-chain": "시범 세법의 세액 계산 사슬: 수량 노드, 연산·위임·인용·덧씌움 간선, 정확한 세율표, 검토 후보 점검 (TX1, TX2)",
     "analysis.reader-impact": "개정 영향 색인: 조문마다 무엇이 어느 깊이까지 의존하는지 (RE3)",
     "analysis.sym-analyze": "복구한 sym 실행의 낱말, 인용, 폐포, 근거 분석 (Q2)",
     "analysis.temporal": "개정 이력을 따르는 시간축 (전체 이력 필요)",
