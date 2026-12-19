@@ -122,3 +122,17 @@ def test_view_readme_and_summary(w, tmp_path):
 def test_laws_restriction(w, tmp_path):
     job, dest = go(w, tmp_path, laws=["시험법1", "시험법2"])
     assert job.counts["laws"] == 2 and job.counts["articles"] == 2 * sw.N_ART
+
+
+def test_hist_counts_reads_lane_nh_rows(tmp_path):
+    """N1 rows carry a law uid in `uid` (later_note rows are no citation); N7 rows a law uid and an article key."""
+    from lawlean.signals import inputs
+    f = tmp_path / "rows.jsonl"
+    rows = [{"uid": "L000001", "class": "nonconforming"}, {"uid": "L000001", "class": "later_note"},
+            {"uid": "L000002", "class": "penalty_raised", "article": "5_2"},
+            {"uid": "L000002", "class": "penalty_raised", "article": "5_2"}]
+    f.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    art, law = inputs.hist_counts(f)
+    assert law == {"L000001": 1, "L000002": 2}
+    assert art == {"L000002.A5_2": 2}
+    assert inputs.CURRENT["hist_n1"] == "official_constitutional" and inputs.CURRENT["hist_n7"] == "official_history_stats"

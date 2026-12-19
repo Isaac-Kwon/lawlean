@@ -8,7 +8,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent))
 from test_readers import hwpx  # noqa: E402
-from test_stages import lines, link, put, rows_of, run, script, world  # noqa: E402,F401  (world is a fixture)
+from test_annex_stages import lines, link, put, rows_of, run, script, world  # noqa: E402,F401  (world is a fixture)
 
 
 @pytest.fixture
