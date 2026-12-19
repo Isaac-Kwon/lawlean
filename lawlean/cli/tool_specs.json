@@ -126,6 +126,46 @@
   ],
   "subcommands": {}
  },
+ "module:lawlean.corpus.headings": {
+  "description": "XK19: units whose text holds a heading of the next article or paragraph",
+  "options": [
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "units",
+    "flags": [
+     "--units"
+    ],
+    "help": "units.jsonl of the enumerate stage (read only)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "units",
+    "positional": false,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "dest",
+    "flags": [
+     "--dest"
+    ],
+    "help": "write here instead of a new run directory",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "dest",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   }
+  ],
+  "subcommands": {}
+ },
  "module:lawlean.export.release": {
   "description": "Analysis dataset release: Parquet tables (and CSV for the small ones) from the DuckDB catalog.",
   "options": [
@@ -199,6 +239,128 @@
    }
   ],
   "subcommands": {}
+ },
+ "module:lawlean.lean.transdefects": {
+  "description": "Translation-defect layer over a sym run (XK17, XK10): findings about the *translation* of a provision into",
+  "options": [],
+  "subcommands": {
+   "check": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run",
+      "flags": [
+       "--run"
+      ],
+      "help": "",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "dest",
+      "flags": [
+       "--dest"
+      ],
+      "help": "",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "dest",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": "",
+      "dest": "gate",
+      "flags": [
+       "--gate"
+      ],
+      "help": "comma list of classes that fail the gate (none by default; never TD6)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "gate",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     }
+    ],
+    "subcommands": {}
+   },
+   "sample": {
+    "description": "",
+    "help": "",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "dest",
+      "flags": [
+       "--dest"
+      ],
+      "help": "",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "dest",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": 50,
+      "dest": "n",
+      "flags": [
+       "--n"
+      ],
+      "help": "",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "n",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": 0,
+      "dest": "seed",
+      "flags": [
+       "--seed"
+      ],
+      "help": "",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "seed",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     }
+    ],
+    "subcommands": {}
+   }
+  }
  },
  "module:lawlean.leangen.backtranslate": {
   "description": "Lean → plain Korean, by templates (no model), and a comparison with the statute text.",
