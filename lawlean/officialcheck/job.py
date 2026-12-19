@@ -13,6 +13,7 @@ from collections import deque
 from pathlib import Path
 from typing import Iterator
 
+from lawlean.corpus.ids import normalize_title
 from lawlean.graph import lawgo_links
 from lawlean.platform import dashkit, progress, view
 
@@ -29,12 +30,20 @@ def jsonl(path: Path) -> Iterator[dict]:
 
 
 def write_jsonl(path: Path, rows) -> int:
+    """Write through a temporary file and replace, so a hard-linked input view of the same name is never truncated."""
     n = 0
-    with path.open("w", encoding="utf-8", newline="\n") as fh:
+    tmp = path.with_name(path.name + ".tmp")
+    with tmp.open("w", encoding="utf-8", newline="\n") as fh:
         for r in rows:
             fh.write(json.dumps(r, ensure_ascii=False) + "\n")
             n += 1
+    tmp.replace(path)
     return n
+
+
+def title_norm(d: dict) -> str:
+    """The normalised title of a law record; records without `title_norm` get it from `title`."""
+    return d.get("title_norm") or normalize_title(d.get("title") or "")
 
 
 def write_json(path: Path, doc) -> None:
@@ -166,14 +175,18 @@ class Job:
             yield json.loads((self.cache / rel).read_bytes())
 
     def laws(self) -> dict[str, dict]:
-        return {d["uid"]: d for d in jsonl(self.graph / "laws.jsonl")}
+        out = {}
+        for d in jsonl(self.graph / "laws.jsonl"):
+            d.setdefault("title_norm", title_norm(d))
+            out[d["uid"]] = d
+        return out
 
     def selected(self, laws: dict[str, dict], others: dict[str, dict] | None = None) -> set[str] | None:
         """The --laws restriction as uids, or None. `others` are more documents (rules, ordinances) that may be named."""
         if not self.only:
             return None
         known = {**(others or {}), **laws}
-        by_title = {d["title_norm"]: u for u, d in known.items() if d.get("title_norm")}
+        by_title = {title_norm(d): u for u, d in known.items() if title_norm(d)}
         from lawlean.corpus.ids import normalize_title
         out = set()
         for x in self.only:

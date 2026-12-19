@@ -9,7 +9,7 @@ from collections import Counter, defaultdict
 from lawlean.corpus.ids import normalize_title
 from lawlean.platform import view
 
-from .job import Job, jsonl, law_uid, records, write_json
+from .job import Job, jsonl, law_uid, records, title_norm, write_json
 
 HANGUL = re.compile(r"[가-힣]")
 DOTS = str.maketrans({"·": "ㆍ", "・": "ㆍ", "‧": "ㆍ"})
@@ -99,7 +99,7 @@ def _ref_row(job: Job, e: dict, name: str, cls: str, uid: str, title: str) -> di
 def aliases(job: Job) -> None:
     job.snapshot(("lsAbrv", "lawList", "eflawList"), required=("lsAbrv",))
     laws = job.laws()
-    titles = {d["title_norm"]: u for u, d in laws.items()}
+    titles = {title_norm(d): u for u, d in laws.items()}
     found: dict[str, dict] = {}
     job.spellings = set()
     for target, r in versions(job, ("lsAbrv", "lawList", "eflawList")):
@@ -205,14 +205,14 @@ def title_history(job: Job) -> dict[str, dict]:
 def renames(job: Job) -> None:
     job.snapshot(("eflawList", "lawList"), required=("eflawList",))
     laws = job.laws()
-    titles = {d["title_norm"]: u for u, d in laws.items()}
+    titles = {title_norm(d): u for u, d in laws.items()}
     hist = title_history(job)
     ref_date = job.date.replace("-", "")
     old: dict[str, list[tuple[str, dict]]] = defaultdict(list)   # old title -> [(law uid, record)]
     current: dict[str, str] = {}
     future = 0
     for uid, names in hist.items():
-        now = laws[uid]["title_norm"] if uid in laws else None
+        now = title_norm(laws[uid]) if uid in laws else None
         if now is None:
             past = [(h["first_effective"], n) for n, h in names.items() if h["first_effective"] <= ref_date]
             now = max(past)[1] if past else max((h["first_effective"], n) for n, h in names.items())[1]
