@@ -209,6 +209,13 @@ BY_COMMAND: dict[str, dict[str, str]] = {
                                   "check": "Compare the table with what the rules make; exit 1 if it differs."},
     "graph.compare-graphs": {"out": "Directory with the pinned graph, for lookups.", "to": "Directory the comparison is written to."},
     "llm.batch-list": {"json": "Print the batches as JSON."},
+    "lean.to-korean": {"lean": "Lean files to read (a norm or a declaration each gets a Korean reading); or use --law.",
+        "law": "Law uid whose Lean files under lean/Lawlean are read, for example L011357.",
+        "conversion": "conversion.json of a pure.lean input; turns the ASCII identifiers back into the statute's terms.",
+        "mode": "`declarations` (default): every declaration with its source text, Lean name and reading; `norms`: norms with recall figures (needs LAWLEAN_UNITS).",
+        "format": "Output format: `md` (default), `jsonl` or `tsv`.",
+        "out": "Run directory for the reading and manifest.json (default: out/runs/<run_id>)."},
+    "export.data": {"reading_ko": "Add the optional string reading_ko, a Korean reading of the Lean, to every norm record."},
     "collection.lawgo-api": {"graph": "02_build_graph output (`compare`, `reconcile`)"},
     "llm.bench-llm": {"no_log": "Do not write the log file out/bench/bench_<stamp>.log.",
                       "n": "Requests per setting; raised to 4 times the largest worker count so the tail does not dominate.",
@@ -328,6 +335,13 @@ STAGE_PARAM: dict[tuple[str, str], str] = {
 
 # Korean help text for every English help text above (and the texts written in schema.py), keyed by the English text.
 KO: dict[str, str] = {
+    "Lean files to read (a norm or a declaration each gets a Korean reading); or use --law.": "한국어로 읽을 Lean 파일. 규범이나 선언마다 한국어 읽기를 만듭니다. --law로 대신할 수 있습니다.",
+    "Law uid whose Lean files under lean/Lawlean are read, for example L011357.": "lean/Lawlean 아래에서 읽을 Lean 파일의 법령 uid (예: L011357).",
+    "conversion.json of a pure.lean input; turns the ASCII identifiers back into the statute's terms.": "pure.lean 입력의 conversion.json. ASCII 식별자를 법령의 용어로 되돌립니다.",
+    "`declarations` (default): every declaration with its source text, Lean name and reading; `norms`: norms with recall figures (needs LAWLEAN_UNITS).": "`declarations`(기본)는 선언마다 원문, Lean 이름, 읽기를 보여 줍니다. `norms`는 규범별로 재현율을 함께 보여 줍니다(LAWLEAN_UNITS 필요).",
+    "Output format: `md` (default), `jsonl` or `tsv`.": "출력 형식: `md`(기본), `jsonl`, `tsv`.",
+    "Run directory for the reading and manifest.json (default: out/runs/<run_id>).": "읽기 결과와 manifest.json을 쓸 실행 디렉터리 (기본값 out/runs/<run_id>).",
+    "Add the optional string reading_ko, a Korean reading of the Lean, to every norm record.": "모든 규범 레코드에 선택 문자열 reading_ko(Lean의 한국어 읽기)를 더합니다.",
     "Directory of the administrative-rule corpus (admrule-kr checkout at the pinned commit).":
         "행정규칙 말뭉치(고정 커밋의 admrule-kr 체크아웃) 디렉터리.",
     "every statute (no comparison)":

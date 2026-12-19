@@ -274,12 +274,12 @@ lawlean-cli lean to-korean
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--lean` (repeatable) | `string` |  |  | free text; accepts `@file` | Lean file or directory to read. |
-| `--law` (common) | `string` |  |  | from `laws` | Law to work on, by uid or title; repeat for several. |
-| `--conversion` | `string` |  |  | free path | File with the conversion table. |
-| `--mode` | `string` | `declarations` |  | one of `norms`, `declarations` | Whether to import a file or fetch from the server. |
-| `--format` | `string` | `md` |  | one of `md`, `jsonl`, `tsv` | Output format: `md`, `json`, `dot` (graph) or `lean`. |
-| `--out` | `string` |  |  | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
+| `--lean` (repeatable) | `string` |  |  | free text; accepts `@file` | Lean files to read (a norm or a declaration each gets a Korean reading); or use --law. |
+| `--law` | `string` |  |  | from `laws` | Law uid whose Lean files under lean/Lawlean are read, for example L011357. |
+| `--conversion` | `string` |  |  | free path | conversion.json of a pure.lean input; turns the ASCII identifiers back into the statute's terms. |
+| `--mode` | `string` | `declarations` |  | one of `norms`, `declarations` | `declarations` (default): every declaration with its source text, Lean name and reading; `norms`: norms with recall figures (needs LAWLEAN_UNITS). |
+| `--format` | `string` | `md` |  | one of `md`, `jsonl`, `tsv` | Output format: `md` (default), `jsonl` or `tsv`. |
+| `--out` | `string` |  |  | free path | Run directory for the reading and manifest.json (default: out/runs/<run_id>). |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |

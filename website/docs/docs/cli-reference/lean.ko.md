@@ -274,12 +274,12 @@ lawlean-cli lean to-korean
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--lean` (반복 가능) | `string` |  |  | 자유 입력 (text); `@파일` 가능 | 읽을 Lean 파일 또는 디렉터리. |
-| `--law` (공통) | `string` |  |  | `laws`에서 | 작업할 법령. uid나 제목으로 지정하며 여러 개면 반복. |
-| `--conversion` | `string` |  |  | 자유 입력 (path) | File with the conversion table. |
-| `--mode` | `string` | `declarations` |  | 다음 중 하나 `norms`, `declarations` | 파일을 가져올지 서버에서 내려받을지. |
-| `--format` | `string` | `md` |  | 다음 중 하나 `md`, `jsonl`, `tsv` | 출력 형식: `md`, `json`, `dot`(그래프), lean. |
-| `--out` | `string` |  |  | 자유 입력 (path) | 결과를 쓸 디렉터리. 파이프라인 스크립트에서는 입력을 읽는 곳이기도 합니다. |
+| `--lean` (반복 가능) | `string` |  |  | 자유 입력 (text); `@파일` 가능 | 한국어로 읽을 Lean 파일. 규범이나 선언마다 한국어 읽기를 만듭니다. --law로 대신할 수 있습니다. |
+| `--law` | `string` |  |  | `laws`에서 | lean/Lawlean 아래에서 읽을 Lean 파일의 법령 uid (예: L011357). |
+| `--conversion` | `string` |  |  | 자유 입력 (path) | pure.lean 입력의 conversion.json. ASCII 식별자를 법령의 용어로 되돌립니다. |
+| `--mode` | `string` | `declarations` |  | 다음 중 하나 `norms`, `declarations` | `declarations`(기본)는 선언마다 원문, Lean 이름, 읽기를 보여 줍니다. `norms`는 규범별로 재현율을 함께 보여 줍니다(LAWLEAN_UNITS 필요). |
+| `--format` | `string` | `md` |  | 다음 중 하나 `md`, `jsonl`, `tsv` | 출력 형식: `md`(기본), `jsonl`, `tsv`. |
+| `--out` | `string` |  |  | 자유 입력 (path) | 읽기 결과와 manifest.json을 쓸 실행 디렉터리 (기본값 out/runs/<run_id>). |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |

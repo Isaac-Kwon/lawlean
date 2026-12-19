@@ -1438,8 +1438,7 @@
     "llm.sym-run",
     "llm.sym-trial",
     "lean.check",
-    "lean.sym-lean-batch",
-    "lean.to-korean"
+    "lean.sym-lean-batch"
    ],
    "flags": [
     "--law"
