@@ -12,7 +12,9 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from lawlean.llmops import lawgo, lawgo_net
-from lawlean.platform import dashkit, iosafe, progress, view
+from lawlean.officialcheck import lineage
+from lawlean.platform import atomicio, dashkit, iosafe, progress, view
+
 
 PIN_DATE = "20261209"
 SNAPSHOT = "snapshot.jsonl"
@@ -84,7 +86,7 @@ class Cache:
     def write_snapshot(self, path: Path) -> str:
         text = "".join(json.dumps({"path": k, "size": s, "sha256": h}, ensure_ascii=False) + "\n"
                        for k, (s, h) in sorted(self.read.items()))
-        iosafe.write_text(path, text)
+        atomicio.write_text(path, text)
         return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
@@ -199,9 +201,8 @@ class Board:
 
 def jsonl_write(path: Path, rows) -> Path:
     iosafe.check_output_name(path)
-    with iosafe.fresh_open(path) as fh:                  # a new file: never writes through a hard link to an input
-        for r in rows:
-            fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    atomicio.write_jsonl(path, rows)          # `dest` may be the directory whose files are hard-linked inputs
     return path
 
 
@@ -212,6 +213,7 @@ class Result:
                  scope: "Scope | None" = None) -> None:
         self.stage, self.title, self.title_ko, self.classes = stage, title, title_ko, classes
         self.sample, self.scope = int(getattr(a, "sample", 0) or 0), scope
+        self.args = a
         self.steps: list[tuple[str, str, str, list, dict]] = []
 
     def step(self, id: str, title: str, title_ko: str, rows: list, counts: dict | None = None) -> None:
@@ -234,8 +236,11 @@ class Result:
                                                       if self.scope.unresolved else {})} if self.scope else {}
         summary = {"stage": self.stage, "rows": len(rows), "counts": counts, "classes": by_class, **meta, **scoped,
                    **({"sample": len(picked), "sample_seed": SEED} if self.sample else {}),
-                   "snapshot_sha256": snapshot, "cache_files": len(cache.read), "cache_skipped": dict(cache.skipped)}
-        iosafe.write_text(dest / "summary.json", json.dumps(summary, ensure_ascii=False, indent=1) + "\n")
+                   "snapshot_sha256": snapshot, "cache_files": len(cache.read), "cache_skipped": dict(cache.skipped),
+                   "lineage": lineage.build(self.stage, cache_root=cache.root, files=cache.read, index_sha256=snapshot,
+                                            graph=getattr(self.args, "units", None),
+                                            params=lineage.params_of(self.args) if self.args is not None else {})}
+        atomicio.write_text(dest / "summary.json", json.dumps(summary, ensure_ascii=False, indent=1) + "\n")
         readme = [f"# {self.title}", "", "Rows are review candidates, not errors.", "", "## Method", ""]
         readme += [f"- {x}" for x in method]
         if self.scope:
@@ -244,7 +249,7 @@ class Result:
             readme += [f"- sample.jsonl: {len(picked)} rows picked with seed {SEED} for hand judgement."]
         readme += ["", "## Classes", "", "| class | meaning | rows |", "|---|---|---|"]
         readme += [f"| {k} | {en} | {by_class.get(k, 0)} |" for k, (en, _) in self.classes.items()]
-        iosafe.write_text(dest / "README.md", "\n".join(readme) + "\n")
+        atomicio.write_text(dest / "README.md", "\n".join(readme) + "\n")
 
         v = view.View(self.stage, self.title, self.title_ko, labels=["review_candidates", "rule_based"])
         for sid, title, title_ko, srows, scounts in self.steps:

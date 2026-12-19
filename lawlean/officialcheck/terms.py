@@ -12,7 +12,7 @@ from collections import Counter, defaultdict
 from lawlean.corpus.ids import normalize_title
 from lawlean.platform import view
 
-from .job import Job
+from .job import Job, title_norm
 
 STATUTE_DICT = "011402"             # 법령정의사전: definitions taken from statutes
 SIMILAR = 0.35                      # character-bigram Jaccard at or above this: the same sense in other words
@@ -49,7 +49,7 @@ def borrowed(term: str, definition: str) -> bool:
 
 def definitions(job: Job, laws: dict[str, dict], more: dict[str, str] | None = None) -> tuple[list[dict], Counter]:
     """Every statute-dictionary entry with a source. `more` maps a normalised title to a uid of another corpus (rules)."""
-    by_title = {**(more or {}), **{d["title_norm"]: u for u, d in laws.items()}}
+    by_title = {**(more or {}), **{title_norm(d): u for u, d in laws.items()}}
 
     def root(uid: str) -> str:
         seen = set()

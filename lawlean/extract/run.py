@@ -11,6 +11,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from lawlean.platform import atomicio
 from lawlean.platform import runfiles
 from lawlean.platform import runs
 
@@ -34,12 +35,7 @@ def jsonl(path: Path):
 
 
 def write_jsonl(path: Path, rows) -> int:
-    n = 0
-    with path.open("w", encoding="utf-8", newline="\n") as fh:
-        for r in rows:
-            fh.write(json.dumps(r, ensure_ascii=False) + "\n")
-            n += 1
-    return n
+    return atomicio.write_jsonl(path, rows)
 
 
 def records_of(art: Article, live: list, penal: str) -> dict[str, list[dict]]:

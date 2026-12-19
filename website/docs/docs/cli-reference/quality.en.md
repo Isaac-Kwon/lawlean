@@ -43,6 +43,8 @@ lawlean-cli quality check --job
 | `--examples` | `integer` |  |  | free number | Number of example rows kept per finding. |
 | `--jobs` | `integer` |  |  | free number | Number of parallel processes. |
 | `--timeout` | `integer` |  |  | free number | Seconds before a single step is given up. |
+| `--transdefects` | `boolean` |  |  | switch | Also run the translation-defect layer (TD1-TD6, TV1-TV3) over the sym docs; off by default and the other outputs stay the same. |
+| `--td-gate` | `string` |  |  | free text | Comma list of translation-defect classes that make the run fail (none by default; TD6 is report-only and refused). |
 | `--aux` | `string` |  |  | free text | Directory with legal/cc_decisions.jsonl and temporal/drift.csv, for when the inputs have none. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |

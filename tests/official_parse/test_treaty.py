@@ -69,12 +69,63 @@ def test_treaty_refs(tmp_path):
     assert job.counts["treaties"] == 2 and (tmp_path / "out" / "sample.jsonl").is_file()
 
 
+def records(*titles):
+    return {str(i): {"serial": str(i), "title": t, "number": "", "effective": "", "articles": None} for i, t in enumerate(titles, 1)}
+
+
+def test_variants_resolve_to_the_record():
+    """Name variants seen in the statutes against the titles of the records (real shapes of the judged sample)."""
+    idx = treaty.Index(records("생물다양성에 관한 협약", "세계무역기구 설립을 위한 마라케쉬 협정(WTO)",
+                               "국제상거래에 있어서 외국공무원에 대한 뇌물제공방지를 위한 협약"))
+    assert idx.resolve("생물다양성 협약") == ("resolved_variant", ["1"])
+    assert idx.resolve("세계무역기구 설립을 위한 마라케시 협정") == ("resolved_variant", ["2"])
+    assert idx.resolve("국제상거래에 있어서 외국공무원에 대한 뇌물 제공행위 방지를 위한 협약") == ("resolved_variant", ["3"])
+    assert idx.resolve("WTO")[1] == ["2"]
+    assert idx.resolve("없는나라와의 투자협정") == ("unresolved", [])
+
+
+def test_base_treaty_preferred_over_amendment_protocol():
+    idx = treaty.Index(records("무역관련 지적재산권에 관한 협정의 개정을 위한 의정서", "해양법에 관한 국제연합협약",
+                               "해양법에 관한 국제연합협약 제11부의 이행에 관한 협정", "해양법에 관한 국제연합협약 개정 의정서"))
+    assert idx.resolve("무역관련 지적재산권에 관한 협정") == ("unresolved", [])           # only the amendment protocol exists
+    assert idx.resolve("해양법에 관한 국제연합 협약") == ("resolved", ["2"])
+    assert idx.resolve("무역관련 지적재산권에 관한 협정의 개정을 위한 의정서") == ("resolved", ["1"])
+
+
+def test_implementing_wording_not_for_plain_reference():
+    assert not treaty.RE_IMPLEMENT.search("1953년 체결된 「군사정전에관한협정」에 따라 설치된 비무장지대")
+    assert treaty.RE_IMPLEMENT.search("「생물다양성 협약」의 이행에 관한 주요 사항")
+
+
+def test_law_title_never_empty():
+    assert treaty.law_title({"L000001": {"title": "", "title_norm": "가"}}, "L000001") == "가"
+    assert "L000009" in treaty.law_title({}, "L000009")
+
+
 def test_treaty_implementation(tmp_path):
     job, rd = run(tmp_path, treaty.treaty_implementation)
     links = {(r["law_uid"], r["treaty_serial"]): r for r in rd("links.jsonl")}
     assert links["L000001", "55"]["class"] == "implements" and "same title" not in links["L000001", "55"]["evidence"]
     assert links["L000002", "56"]["evidence"] == "law.go.kr link"
     assert job.counts["laws"] == 2
+
+
+def test_implementing_decree_and_not_classified(tmp_path):
+    """An FTA implementing decree is found by its title; a plain quotation stays not_classified (and keeps a title)."""
+    graph, cache = setup(tmp_path)
+    laws = [json.loads(x) for x in (graph / "laws.jsonl").read_text(encoding="utf-8").splitlines()]
+    laws.append({"uid": "L000003", "law_id": "000003", "title": "자유무역협정의 이행을 위한 관세법의 특례에 관한 법률 시행령",
+                 "title_norm": "x"})
+    lines(graph / "laws.jsonl", laws)
+    with (graph / "units.jsonl").open("a", encoding="utf-8") as f:
+        f.write(json.dumps(unit("L000003.A1", f"「{TITLE}」 제2.11조에 따른 세율"), ensure_ascii=False) + "\n")
+    with jobs.Job(tmp_path / "out", graph, cache, tmp_path / "data", settle=0) as job:
+        treaty.treaty_implementation(job)
+    links = {(r["law_uid"], r["treaty_serial"]): r for r in map(json.loads, (tmp_path / "out" / "links.jsonl").read_text(encoding="utf-8").splitlines())}
+    r = links["L000003", "55"]
+    assert r["class"] == "implements" and "title names implementation" in r["evidence"]
+    assert links["L000002", "56"]["class"] == "not_classified" and links["L000002", "56"]["law_title"]
+    assert not any(v["class"] == "mentions_only" for v in links.values())
 
 
 def test_commands_and_skip(tmp_path, monkeypatch):

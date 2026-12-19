@@ -19,7 +19,7 @@ from pathlib import Path
 
 from lawlean.llm.store import Store
 
-from . import iosafe, runs, stages
+from . import atomicio, runs, stages
 from .config import repo_root
 
 SCOPED = ("04_llm_batch", "13_sym_run", "14_sym_axes")
@@ -123,7 +123,7 @@ def rows_of(path: Path) -> list[dict]:
 def write_rows(path: Path, rows: list[dict]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.unlink(missing_ok=True)          # it may be a hard link to another run's file
-    iosafe.write_bytes(path, "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows).encode("utf-8"))
+    atomicio.write_bytes(path, "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows).encode("utf-8"))
 
 
 def combine(base: runs.Run | None, parts: list[runs.Run], scope: dict, rel: str) -> list[dict]:
@@ -183,7 +183,7 @@ def _sym_plan(work: Path, seeded: list[dict], scope: dict) -> None:
     for key in dict.fromkeys(finished + wanted):
         law = law_of(key)
         lines.append(f"{key}\t{law}\t{parent.get(law) or law}")
-    iosafe.write_bytes(work / "scope_plan.tsv", ("\n".join(lines) + "\n").encode("utf-8"))
+    atomicio.write_bytes(work / "scope_plan.tsv", ("\n".join(lines) + "\n").encode("utf-8"))
 
 
 def argv(run: runs.Run, work: Path, args: list[str]) -> list[str]:

@@ -13,8 +13,11 @@ from collections import deque
 from pathlib import Path
 from typing import Iterator
 
+from lawlean.corpus.ids import normalize_title
 from lawlean.graph import lawgo_links
-from lawlean.platform import dashkit, iosafe, progress, view
+from lawlean.platform import atomicio, dashkit, iosafe, progress, view
+
+from . import lineage
 
 SNAPSHOT = lawgo_links.SNAPSHOT_FILE
 SEED = 20261215
@@ -29,17 +32,18 @@ def jsonl(path: Path) -> Iterator[dict]:
 
 
 def write_jsonl(path: Path, rows) -> int:
-    n = 0
+    """Write through a temporary file and replace, so a hard-linked input view of the same name is never truncated."""
     iosafe.check_output_name(path)
-    with iosafe.fresh_open(Path(path)) as fh:            # a new file: never writes through a hard link to an input
-        for r in rows:
-            fh.write(json.dumps(r, ensure_ascii=False) + "\n")
-            n += 1
-    return n
+    return atomicio.write_jsonl(Path(path), rows)
+
+
+def title_norm(d: dict) -> str:
+    """The normalised title of a law record; records without `title_norm` get it from `title`."""
+    return d.get("title_norm") or normalize_title(d.get("title") or "")
 
 
 def write_json(path: Path, doc) -> None:
-    iosafe.write_text(path, json.dumps(doc, ensure_ascii=False, indent=1) + "\n")
+    atomicio.write_text(path, json.dumps(doc, ensure_ascii=False, indent=1) + "\n")
 
 
 def records(doc, key: str) -> Iterator[dict]:
@@ -74,6 +78,7 @@ class Job:
         self.outputs: list[dict] = []
         self.counts: dict = {}
         self.snapshot_paths: list[str] = []
+        self.snapshot_rows: list[dict] = []
         self.spellings: set[str] = set()        # names to look for before a reference (names.py)
         self.units: set[str] = set()            # unit ids of the graph, filled by names.scan_refs
         self.defs_counts: dict = {}              # filled by terms
@@ -156,6 +161,7 @@ class Job:
             raise SystemExit(f"no cached answers for {', '.join(missing)} under the cache directory")
         lawgo_links.write_snapshot(self.dest / SNAPSHOT, rows)
         self.snapshot_paths = [r["path"] for r in rows]
+        self.snapshot_rows = rows
         self.step("snapshot", "Snapshot the cache files read", "읽는 캐시 파일 스냅숏",
                   {"files": len(rows), **too_new}, [self.output(SNAPSHOT, len(rows), intermediate=True)])
 
@@ -167,14 +173,18 @@ class Job:
             yield json.loads((self.cache / rel).read_bytes())
 
     def laws(self) -> dict[str, dict]:
-        return {d["uid"]: d for d in jsonl(self.graph / "laws.jsonl")}
+        out = {}
+        for d in jsonl(self.graph / "laws.jsonl"):
+            d.setdefault("title_norm", title_norm(d))
+            out[d["uid"]] = d
+        return out
 
     def selected(self, laws: dict[str, dict], others: dict[str, dict] | None = None) -> set[str] | None:
         """The --laws restriction as uids, or None. `others` are more documents (rules, ordinances) that may be named."""
         if not self.only:
             return None
         known = {**(others or {}), **laws}
-        by_title = {d["title_norm"]: u for u, d in known.items() if d.get("title_norm")}
+        by_title = {title_norm(d): u for u, d in known.items() if title_norm(d)}
         from lawlean.corpus.ids import normalize_title
         out = set()
         for x in self.only:
@@ -207,11 +217,17 @@ class Job:
             picked = rows if len(rows) <= self.sample_n else [rows[i] for i in
                                                               sorted(random.Random(SEED).sample(range(len(rows)), self.sample_n))]
             self.table("sample.jsonl", picked)
+        files = {r["path"]: (int(r.get("size") or 0), r.get("sha256") or "") for r in self.snapshot_rows}
+        snap = self.dest / SNAPSHOT
         summary = {"stage": stage, "reference_date": self.date, "laws_filter": self.only, "counts": counts,
-                   "snapshot_files": len(self.snapshot_paths), **(meta or {})}
+                   "snapshot_files": len(self.snapshot_paths), **(meta or {}),
+                   "lineage": lineage.build(stage, cache_root=self.cache, files=files, index_sha256=lineage.sha256_file(snap),
+                                            graph=self.graph, params={"date": self.date, **({"laws": self.only} if self.only else {}),
+                                                                      **({"sample": self.sample_n} if self.sample_n else {}),
+                                                                      **({"findings": str(self.findings)} if self.findings else {})})}
         write_json(self.dest / "summary.json", summary)
         self.output("summary.json")
-        iosafe.write_text(self.dest / "README.md", method.strip() + "\n")
+        atomicio.write_text(self.dest / "README.md", method.strip() + "\n")
         self.output("README.md")
         v = view.View(stage, title, title_ko, labels=["review_candidates", "rule_based"])
         for o in self.outputs:

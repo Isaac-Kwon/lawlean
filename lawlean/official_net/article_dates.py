@@ -86,7 +86,7 @@ def emit(res: Result, a, dest: Path, cache: Cache, rows: list[dict], columns: li
          charts: list[dict] | None = None, scope: Scope | None = None) -> None:
     """Result.write plus the lane's common outputs: the --sample file, extra tables and charts in view.json."""
     extra = dict(extra or {})
-    if a.sample:
+    if a.sample and not res.sample:           # a Result built with the arguments writes sample.jsonl itself
         extra["sample"] = sample_of(rows, a.sample)
     meta = {**meta, "laws_filter": scope.raw if scope else [], "sample": a.sample}
     method = [*method, "`--laws` restricts the run to the named laws; `--sample N` writes N seeded rows to sample.jsonl."]

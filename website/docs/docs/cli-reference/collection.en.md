@@ -72,6 +72,8 @@ lawlean-cli collection enumerate --job
 |---|---|---|---|---|---|
 | `--only` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | kr/ directory names |
 | `--workers` | `integer` |  |  | free number | Processes that parse the law directories (0 = the smaller of 8 and the CPU count, 1 = one process). The result is identical for any value. |
+| `--unit-dates` | `string` |  |  | free text | Path of a unit_dates.jsonl (official article dates): units then carry optional in_force and effective keys (optional; without it units.jsonl is unchanged). |
+| `--date` | `string` |  |  | free text | Reference `date`, `YYYYMMDD`, `for` the unit dates (default: the corpus pin date). |
 | `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
 | `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
