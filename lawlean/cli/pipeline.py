@@ -23,6 +23,7 @@ from lawlean.officialcheck import registry as officialcheck
 from lawlean.official_net import registry as _official_net
 from lawlean.official_hist import registry as _official_hist
 from lawlean.official_local import registry as _official_local
+from lawlean.official_terms import registry as _official_terms
 from lawlean.official_parse import registry as _official_parse
 from lawlean.platform import executor, pins, runs
 
@@ -57,6 +58,7 @@ def skip_reason(cfg, sid: str, params: dict) -> str | None:
             or _official_hist.skip_reason(cfg, sid, params)
             or _official_local.skip_reason(cfg, sid, params)
             or _annex.skip_reason(cfg, sid, params)
+            or _official_terms.skip_reason(cfg, sid, params)
             or _official_parse.skip_reason(cfg.data, sid, params)
             or _interp.skip_reason(cfg.data, sid, params))
 

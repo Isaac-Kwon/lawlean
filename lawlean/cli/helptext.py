@@ -1391,3 +1391,7 @@ KO.update({
     "Rows per class written to sample.jsonl for hand judgement (default 30).":
         "직접 판정할 표본으로 분류마다 sample.jsonl에 쓰는 행 수입니다(기본값 30).",
 })
+# Lane NT: N9 N10 C3 (lawlean/official_terms)
+from lawlean.official_terms import registry as _official_terms  # noqa: E402
+
+SUMMARY_KO.update(_official_terms.SUMMARY_KO)
