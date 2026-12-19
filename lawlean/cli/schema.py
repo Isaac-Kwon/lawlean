@@ -102,6 +102,8 @@ STAGE_COMMANDS.update(_official_parse.COMMANDS)
 STAGE_COMMANDS.update(_interp.COMMANDS)
 from lawlean.annex import registry as _annex  # noqa: E402
 STAGE_COMMANDS.update(_annex.STAGE_COMMANDS)
+from lawlean.signals import registry as _signals  # noqa: E402
+STAGE_COMMANDS.update(_signals.COMMANDS)
 
 # option dest -> (provider, provider_args)
 BY_NAME = {
@@ -134,6 +136,12 @@ BY_COMMAND.update({(f"analysis.{i.command}", "snapshot"): ("runs", {"stage": i.s
 BY_COMMAND.update({(f"{i.group}.{i.command}", "snapshot"): ("runs", {"stage": i.stage}) for i in _official_parse.ITEMS})
 BY_COMMAND.update({(f"analysis.{i.command}", "snapshot"): ("runs", {"stage": i.stage}) for i in _interp.ITEMS})
 BY_COMMAND.update({(f"analysis.{i.command}", "index"): ("runs", {"stage": "official_interp_index"}) for i in _interp.ITEMS})
+BY_COMMAND.update({(f"analysis.{i.command}", "snapshot"): ("runs", {"stage": i.stage}) for i in _signals.ITEMS})
+BY_COMMAND.update({(f"analysis.{i.command}", p): ("runs", {"stage": s}) for i in _signals.ITEMS for p, s in (
+    ("complexity", "tool_analysis_survey_complexity"), ("delegation_scope", "tool_analysis_survey_delegation_scope"),
+    ("boilerplate", "tool_analysis_survey_boilerplate"), ("verify", "tool_quality_verify_refs"),
+    ("term_conflicts", "official_term_conflicts"), ("interp_index", "official_interp_index"),
+    ("amendment_content", "official_amendment_content"))})
 BY_COMMAND["analysis.interp-vs-findings", "findings"] = ("runs", {"stage": "17_check,official_aliases,official_renames,official_term_conflicts,official_annex_refs"})
 DIR_NAMES = {"out", "to", "dest", "out_root", "run_dir", "report", "summary", "tsv", "html", "broken_csv", "cache",
              "src", "plan_file", "reference", "questions", "lexicon", "glossary", "labels", "terms", "sanctions",

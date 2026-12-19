@@ -1395,3 +1395,12 @@ KO.update({
 from lawlean.official_terms import registry as _official_terms  # noqa: E402
 
 SUMMARY_KO.update(_official_terms.SUMMARY_KO)
+# NV: outside validation and interpretation cases (lawlean/signals): the texts live with the items
+from lawlean.signals import registry as _signals  # noqa: E402
+
+for _i in _signals.ITEMS:
+    SUMMARY_KO["analysis." + _i.command] = _i.summary_ko
+    for _p in (*_signals.COMMON, *_i.params):
+        _, _en, _ko = _signals.PARAMS[_p]
+        STAGE_PARAM[_i.stage, _p] = _en
+        KO[_en] = _ko
