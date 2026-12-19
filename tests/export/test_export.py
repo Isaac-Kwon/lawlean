@@ -293,3 +293,22 @@ def test_compile_status_field():
     cs = compile_status(metas, "r1")
     assert cs["laws"]["L000001"]["elaborates"] is True and cs["laws"]["L000002"]["elaborates"] is None
     assert "L000003" not in cs["laws"] and cs["run_id"] == "r1"
+
+
+def test_export_json_names_compile_status(data, tmp_path):
+    """XW2: export.json gets the optional compile_status path exactly when compile_status.json is written."""
+    plain = tmp_path / "plain"
+    assert "compile_status" not in run(data, plain) and not (plain / "compile_status.json").exists()
+    comp = tmp_path / "compile"
+    comp.mkdir()
+    (comp / "gen.json").write_text("{}", encoding="utf-8")
+    (comp / "results.jsonl").write_text(json.dumps({"group": A, "status": "ok", "errors": []}) + "\n", encoding="utf-8")
+    dest = tmp_path / "with"
+    roles = assign([open_run(f"{data}@20261212-000000-legacy-0001", tmp_path), open_run(str(comp), tmp_path)])
+    doc = export(dest, roles, None, COMMIT, publish=True)
+    assert doc["compile_status"] == "compile_status.json" and (dest / "compile_status.json").is_file()
+    assert json.loads((dest / "export.json").read_text(encoding="utf-8"))["compile_status"] == "compile_status.json"
+    pytest.importorskip("jsonschema")
+    sys.path.insert(0, str(ROOT / "schemas"))
+    import validate
+    assert validate.check_export(dest) == 0

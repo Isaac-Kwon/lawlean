@@ -42,6 +42,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from lawlean.platform import log, parallel  # noqa: E402
 
 from lawlean.corpus.ids import label_ko, law_uid, make_uid, normalize_title  # noqa: E402
+from lawlean.corpus import unitdates  # noqa: E402
 from lawlean.corpus.parse import parse_file  # noqa: E402
 from lawlean.quality import dates  # noqa: E402
 
@@ -96,11 +97,20 @@ def check_order(articles: list[dict]) -> list[str]:
 
 
 REPO: Path | None = None
+ART_ROWS: list[dict] = []     # official article dates (unit_dates.jsonl rows); empty = units are written as before
+REF_DATE: str = unitdates.DATE
 
 
-def _init(repo: Path) -> None:
-    global REPO
+def _init(repo: Path, art_rows: list[dict] | None = None, ref_date: str = unitdates.DATE) -> None:
+    global REPO, ART_ROWS, REF_DATE
     REPO = repo
+    ART_ROWS = art_rows or []
+    REF_DATE = ref_date
+
+
+def read_article_rows(path: Path) -> list[dict]:
+    """Rows of a unit_dates.jsonl (official_article_dates); nothing is fetched."""
+    return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
 def parse_dir(d: Path) -> dict:
@@ -126,6 +136,8 @@ def parse_dir(d: Path) -> dict:
         units: list[dict] = []
         for a in doc["articles"]:
             walk_units(law_id, title, a, units)
+        if ART_ROWS:    # XW1: optional `in_force` / `effective` from the article dates (additive)
+            unitdates.annotate(units, unitdates.flag_units(units, ART_ROWS, None, REF_DATE))
         for u in units:
             unit_lines.append(json.dumps(u, ensure_ascii=False) + "\n")
             res["kinds"][u["kind"]] += 1
@@ -166,10 +178,15 @@ def main() -> None:
     ap.add_argument("--repo", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--only", action="append", default=[], help="kr/ 아래 디렉터리 이름 (반복 가능)")
+    ap.add_argument("--unit-dates", type=Path, help="unit_dates.jsonl of official_article_dates: units get optional "
+                    "in_force/effective keys (no file: units.jsonl is unchanged). [한국어] 조문별 공식 시행일 파일")
+    ap.add_argument("--date", help="reference date YYYYMMDD for --unit-dates (default: the corpus pin date)")
     parallel.add_args(ap)
     log.add_args(ap)
     args = ap.parse_args()
     log.setup(args)
+    art_rows = read_article_rows(args.unit_dates) if args.unit_dates else []
+    ref_date = args.date or unitdates.DATE
 
     root = args.repo / "kr"
     dirs = [root / d for d in args.only] if args.only else sorted(p for p in root.iterdir() if p.is_dir())
@@ -183,7 +200,7 @@ def main() -> None:
 
     # one directory per task; the parent writes in sorted directory order whatever the worker count, so the
     # files and the report are byte-identical for --workers 1 and N
-    for res in parallel.pmap(parse_dir, dirs, args.workers, initializer=_init, initargs=(args.repo,),
+    for res in parallel.pmap(parse_dir, dirs, args.workers, initializer=_init, initargs=(args.repo, art_rows, ref_date),
                              desc="법령 디렉터리", unit="개"):
         report["files"] += res["files"]
         report["errors"].extend(res["errors"])

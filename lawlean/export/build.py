@@ -496,6 +496,8 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
            "corpus_pins": [corpus_pin],
            "source_runs": refs(source_runs), "exporter": {"commit": commit},
            "max_file_bytes": max_bytes, "indexes": indexes, "counts": counts}
+    if "compile" in roles:
+        doc["compile_status"] = "compile_status.json"
     if lean_dest:
         doc["lean"] = {"url": leantree.URL}
         leantree.write_lean_export(lean_dest, doc)

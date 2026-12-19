@@ -22,6 +22,7 @@
         "exporter": { "type": "object", "required": ["commit"], "additionalProperties": false, "properties": { "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" }, "version": { "type": "string" } } },
         "max_file_bytes": { "type": "integer", "maximum": 5000000 },
         "provenance": { "$ref": "#/$defs/path", "description": "activities and chains behind the records; absent in older trees" },
+        "compile_status": { "$ref": "#/$defs/path", "description": "compile_status.json (per-law Lean elaboration status of the sym run); set only when the file was written" },
         "lean": { "type": "object", "required": ["url"], "additionalProperties": false, "properties": { "url": { "type": "string" } }, "description": "set when the Lean files are in their own tree; resolved against the data tree's URL" },
         "encoding": { "const": "gzip" },
         "indexes": {
@@ -366,6 +367,16 @@
       "required": ["type", "unit"],
       "properties": { "type": { "$ref": "#/$defs/code" }, "unit": { "$ref": "#/$defs/uid" }, "rule": { "type": ["string", "null"] }, "span": { "$ref": "#/$defs/span" } },
       "$comment": "a rule-made record of lawlean.extract, without statute text"
+    },
+    "compile_status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "run_id", "laws"],
+      "properties": {
+        "schema": { "const": "lawlean.compile_status/v1" },
+        "run_id": { "type": "string" },
+        "laws": { "type": "object", "additionalProperties": { "type": "object", "required": ["elaborates"], "properties": { "elaborates": { "type": ["boolean", "null"] } } } }
+      }
     },
     "provenance": {
       "type": "object",

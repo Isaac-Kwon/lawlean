@@ -134,7 +134,8 @@ Parquet and other derived indexes are never committed; only the Pages build crea
 
 - `export.json`: `schema` (`lawlean.export/v2`), `corpus_pins` (`name`, `commit` for provenance, `repo` and `tag`:
   the public fork where the text of that version is read, `Isaac-Kwon/<name>` at `lawlean-pin-YYYYMMDD`; a new tag
-  is added when a pin moves), `source_runs`, `exporter`, `max_file_bytes`, `indexes`, `counts`.
+  is added when a pin moves), `source_runs`, `exporter`, `max_file_bytes`, `indexes`, `counts`; optional `compile_status` (relative path of
+  `compile_status.json`, set only when that file was written).
 - `meta.json` (`lawlean.law/v2`): identity and dates as in `laws.jsonl` (`law_uid` is its `uid`; `mst` is an
   integer, at most 2^53 so JavaScript reads it exactly), `issued` (발령일자, used by administrative rules; null
   for statutes), `status` (null when the source has none, as for ordinances), `source` (corpus and file path),

@@ -136,7 +136,7 @@ def check_export(root: Path, lean_root: Path | None = None) -> int:
              "quantities.json": "quantities",
              "units": "unit", "refs_out": "ref", "sym": "sym", "vocab": "vocab",
              "clauses": "clause", "notes": "note", "findings": "finding",
-             "provenance.json": "provenance", "rules": "rule", "lineage": "lineage"}
+             "provenance.json": "provenance", "compile_status.json": "compile_status", "rules": "rule", "lineage": "lineage"}
     sort_keys = {"lineage": lambda r: uid_key(r["article"]),
                  "rule": lambda r: (uid_key(r["unit"]), r["type"]),
                  "unit": lambda r: uid_key(r["uid"]), "sym": lambda r: uid_key(r["article"]),
