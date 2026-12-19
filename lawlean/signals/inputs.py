@@ -24,6 +24,8 @@ CURRENT = {
     "term_conflicts": "official_term_conflicts",
     "interp_index": "official_interp_index",
     "amendment_content": "official_amendment_content",
+    "hist_n1": "official_constitutional",
+    "hist_n7": "official_history_stats",
 }
 SIGNAL_INPUTS = ("complexity", "delegation_scope", "boilerplate", "verify", "term_conflicts")
 RE_ARTICLE = re.compile(r"제\s*(\d+)\s*조(?:\s*의\s*(\d+))?")
@@ -178,17 +180,25 @@ def amendment_content(path: Path) -> tuple[set[str], set[str]]:
 def hist_counts(path: Path) -> tuple[dict[str, int], dict[str, int]]:
     """An outcome table of lane NH (N1 constitutional decisions, N7 amendment history): per article and per law counts.
 
-    Contract read from each row: an article uid in `uid` or `article` when it has one, a law uid in `law_uid`, `law` or the
-    prefix of the article uid, and an optional integer `count` (default 1 per row)."""
+    Contract read from each row: a law uid in `law_uid`, `law` or (lane NH rows) `uid` when that has no dot; an article uid
+    in `article` or `uid` when it has one, or built from the law uid and an article key `N` / `N_M` in `article`; an optional
+    integer `count` (default 1 per row). Rows of class `later_note` (N1: a decision dated after the amendment) are not
+    citations by an amendment and are left out."""
     art: Counter = Counter()
     law: Counter = Counter()
     for r in jsonl(path):
+        if r.get("class") == "later_note":
+            continue
         k = int(num(r.get("count"), 1)) or 0
-        a = r.get("article") or r.get("uid") or ""
-        a = a if str(a).startswith("L") and "." in str(a) else ""
-        lw = r.get("law_uid") or r.get("law") or (law_of(a) if a else "")
+        uid = str(r.get("uid") or "")
+        a = str(r.get("article") or "")
+        if not (a.startswith("L") and "." in a):
+            a = uid if uid.startswith("L") and "." in uid else ""
+        lw = str(r.get("law_uid") or r.get("law") or (law_of(a) if a else "") or (uid if "." not in uid else ""))
+        if not a and lw.startswith("L") and re.fullmatch(r"\d+(_\d+)?", str(r.get("article") or "")):
+            a = f"{lw}.A{r['article']}"
         if a:
             art[article_of(a)] += k
-        if lw and str(lw).startswith("L"):
-            law[str(lw)] += k
+        if lw.startswith("L"):
+            law[lw] += k
     return dict(art), dict(law)
