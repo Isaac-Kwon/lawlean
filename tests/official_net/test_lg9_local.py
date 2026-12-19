@@ -146,3 +146,25 @@ def test_pipeline_skips_without_data(tmp_path):
         data = tmp_path
     for sid in IDS:
         assert "not collected" in registry.skip_reason(Cfg, sid, {})
+
+
+def test_reason_classes_follow_the_cited_basis():
+    """Real reason shapes: the class depends on whether the cited basis is a statute or an ordinance."""
+    rules = load_rules()
+    cases = {
+        # cites only ordinances: not follows_statute
+        "[일괄개정] 1. 개정이유 ○ 서울특별시 「각종 위원회의 설치ㆍ운영에 관한 조례」 개정에 따라 위원회 조항을 정비": "follows_other_ordinance",
+        # "법 개정에 따라" without 됨 was left statute_basis / unclassified
+        "「국민체육진흥법」개정에 따라 우리 구 체육진흥협의회 조직 운영에 관련 규정을 반영하고 조례를 정비하고자 함": "follows_statute",
+        "「공유재산 및 물품관리법」 및 「공유재산 및 물품관리법 시행령」(시행 2022. 4. 21.) 일부개정에 따라 개정 내용 반영": "follows_statute",
+        # a statute as basis without a change
+        "「서예진흥에 관한 법률」에 따라 서예진흥에 필요한 사항을 규정하고자 함": "statute_basis",
+        # an ordinance as basis without a change
+        "「세종특별자치시 청년기본 조례」에 따라 고립청년 지원에 필요한 사항을 규정하고자 함": "ordinance_basis",
+    }
+    for text, want in cases.items():
+        assert classify(text, rules)[0] == want, text
+    assert classify("", rules)[0] == "no_reason"
+    assert classify("노후 건축물 정비 &#8231; 지원", rules)[0] == "own_policy"
+    from lawlean.official_net.ordinance_reasons import basis_of
+    assert basis_of(["지방자치법", "서울특별시 조례"]) == "both" and basis_of(["알기 쉬운 법령 정비기준"]) == "none"

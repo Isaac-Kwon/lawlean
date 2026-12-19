@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import html
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -21,7 +22,9 @@ from .article_dates import C, Scope, bar, emit
 from .common import Board, Cache, MissingData, Result
 
 RULES = Path(__file__).resolve().parents[2] / "vocab" / "ordinance_reason_rules.tsv"
-RE_CITED = re.compile(r"「([^」]{2,60})」")
+RE_CITED = re.compile(r"[「『]([^」』]{2,60})[」』]")
+RE_ORDINANCE_NAME = re.compile(r"조례(?:\s*시행규칙)?$|자치법규$|^[가-힣]{2,}(?:특별시|광역시|특별자치시|특별자치도|도|시|군|구)\s[^「」]*(?:조례|규칙)$")
+RE_STATUTE_NAME = re.compile(r"(?:법|법률|법령|령|규칙)$")
 NO_REASON, UNCLASSIFIED = "no_reason", "unclassified"
 LABELS = {
     "follows_statute": ("the reason names a higher law or a statute change", "상위법이나 법령의 개정을 밝힌 이유"),
@@ -29,6 +32,7 @@ LABELS = {
                          "중앙기관의 권고·표준안이나 규제 개선"),
     "follows_other_ordinance": ("another ordinance changed", "다른 자치법규의 개정에 따른 변경"),
     "statute_basis": ("a statute is named as the basis, no sign of its change", "근거 법령만 밝히고 개정 표시는 없음"),
+    "ordinance_basis": ("an ordinance is named as the basis, no sign of its change", "근거 조례만 밝히고 개정 표시는 없음"),
     "organization_change": ("the government's own organisation or names changed", "기구·부서 명칭 변경"),
     "wording_cleanup": ("wording, numbering or format only", "자구·용어 정비"),
     "own_policy": ("purpose words of a local policy, no higher law named", "상위법 언급 없는 자체 정책"),
@@ -57,12 +61,23 @@ def flat(node) -> str:
     return ""
 
 
+def basis_of(cited: list[str]) -> str:
+    """What the cited names are: `statute`, `ordinance`, `both` or `none` (a guide or an unknown name is not counted)."""
+    ordin = any(RE_ORDINANCE_NAME.search(c.strip()) for c in cited)
+    statute = any(RE_STATUTE_NAME.search(c.strip()) and not RE_ORDINANCE_NAME.search(c.strip()) for c in cited)
+    return "both" if ordin and statute else "ordinance" if ordin else "statute" if statute else "none"
+
+
 def classify(text: str, rules: list[dict]) -> tuple[str, list[str]]:
-    text = re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"\s+", " ", html.unescape(text)).strip()
     if not text:
         return NO_REASON, []
     hits = [r for r in rules if r["re"].search(text)]
-    return (hits[0]["class"] if hits else UNCLASSIFIED), [r["id"] for r in hits]
+    cls = hits[0]["class"] if hits else UNCLASSIFIED
+    basis = basis_of(sorted(set(RE_CITED.findall(text))))
+    if basis == "ordinance":              # the cited basis is an ordinance, not a statute: the class says so
+        cls = {"follows_statute": "follows_other_ordinance", "statute_basis": "ordinance_basis"}.get(cls, cls)
+    return cls, [r["id"] for r in hits]
 
 
 def share(n: int, total: int) -> float:
@@ -97,8 +112,8 @@ def ordinance_reasons(a, cache: Cache, board: Board, dest: Path) -> None:
             continue
         serial = str(info.get("자치법규일련번호") or path.stem)
         title, oid = str(info.get("자치법규명", "")), str(info.get("자치법규ID", ""))
-        text = flat((service.get("제개정이유") or {}).get("제개정이유내용") if isinstance(service.get("제개정이유"), dict)
-                    else service.get("제개정이유"))
+        text = html.unescape(flat((service.get("제개정이유") or {}).get("제개정이유내용") if isinstance(service.get("제개정이유"), dict)
+                    else service.get("제개정이유")))
         cited = sorted(set(RE_CITED.findall(text)))
         if not scope.has(serial, oid, title, *cited):
             continue
@@ -107,7 +122,7 @@ def ordinance_reasons(a, cache: Cache, board: Board, dest: Path) -> None:
         government = str(info.get("지자체기관명") or (listed.get(serial) or {}).get("지자체기관명") or "")
         kind, date = str(info.get("제개정정보", "")), str(info.get("공포일자", ""))
         row = {"serial": serial, "ordinance": "O" + oid if oid else "", "title": title, "government": government,
-               "kind": kind, "promulgated": date, "class": cls, "rules": matched, "cited_laws": cited[:8],
+               "kind": kind, "promulgated": date, "class": cls, "rules": matched, "basis": basis_of(cited), "cited_laws": cited[:8],
                "reason": re.sub(r"\s+", " ", text).strip()[:600]}
         corpus.append({**row, "reason": re.sub(r"\s+", " ", text).strip()})
         stats["with_reason"] += cls != NO_REASON
@@ -145,7 +160,7 @@ def ordinance_reasons(a, cache: Cache, board: Board, dest: Path) -> None:
          [C("serial", "Ordinance", "text", "자치법규"), C("title", "Title", "text", "자치법규명"),
           C("government", "Government", "text", "지자체"), C("kind", "Kind", "text", "제개정"),
           C("promulgated", "Promulgated", "text", "공포일자"), C("class", "Class", "text", "분류"),
-          C("rules", "Rules", "text", "규칙"), C("reason", "Reason", "text", "이유")],
+          C("basis", "Cited basis", "text", "인용 근거"), C("rules", "Rules", "text", "규칙"), C("reason", "Reason", "text", "이유")],
          {"coverage.ordinances_listed": listed_n, "coverage.bodies_read": stats["bodies"],
           "coverage.bodies_with_reason": stats["with_reason"], "rules": len(rules), "governments": len(gov_rows),
           "share_follows_statute": share(stats["follows_statute"], stats["with_reason"]),
@@ -155,6 +170,8 @@ def ordinance_reasons(a, cache: Cache, board: Board, dest: Path) -> None:
           "  the first match gives the class, all matching ids are kept in `rules`. Each rule has a source and an example.",
           "  The patterns are a reading of the wording, not a legal standard: `follows_statute` means the reason says so,",
           "  not that the ordinance is required to follow it. A reason can match several rules; look at `rules`.",
+          "  `basis` tells what the 「」/『』 names are: a statute (ends in 법, 령, 규칙), an ordinance (ends in 조례) or both; when only",
+          "  ordinances are cited, `follows_statute` becomes `follows_other_ordinance` and `statute_basis` becomes `ordinance_basis`.",
           "`--laws` here selects ordinances by serial, ID, title or by a 「statute」 named in the reason.",
           "corpus.jsonl (step `corpus`): the full reason text of every body read; governments.jsonl, years.jsonl: classes per",
           "  government and per year of promulgation; rules.jsonl: the rule table with how often each rule matched.",
