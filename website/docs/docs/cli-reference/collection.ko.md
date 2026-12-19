@@ -192,6 +192,7 @@ lawlean-cli collection inforce-list --job
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
+| `--unit-dates` | `string` |  |  | 자유 입력 (text) | unit_dates.jsonl(조문별 공식 시행일)의 경로: 같은 버전이지만 단계 시행 조문이 있는 법령도 목록에 넣습니다(선택). |
 | `--date` | `string` |  |  | 자유 입력 (text) | 기준일(YYYYMMDD): 이 날에 시행 중인 버전을 목록에 올립니다(기본값: 코퍼스 고정일). |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |

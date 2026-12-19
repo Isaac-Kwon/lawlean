@@ -12,7 +12,10 @@ Checks of answers and references.
 | [`parse-vs-official`](#quality-parse-vs-official) | Our 조/항/호/목 segmentation against law.go.kr bodies (I1) |
 | [`rule-checks`](#quality-rule-checks) | Rule checks without IR (citation wording, sanction to deleted article, R3 deeming) |
 | [`spdx`](#quality-spdx) | Check or add the SPDX licence header of every tracked source file |
+| [`transdefects-check`](#quality-transdefects-check) | Translation-defect layer over a sym run: findings TD1-TD6, report only (XK17) |
+| [`transdefects-sample`](#quality-transdefects-sample) | Draw a seeded sample of translation-defect findings for review (XK17) |
 | [`unit-hashes`](#quality-unit-hashes) | Unit text hashes against law.go.kr bodies (I2) |
+| [`unit-headings`](#quality-unit-headings) | List the units whose text holds a heading of the next article or paragraph (XK19; plain-text output) |
 | [`verify-refs`](#quality-verify-refs) | Check the graph's article references (review candidates) |
 
 ### `quality check` { #quality-check }
@@ -249,6 +252,56 @@ lawlean-cli quality spdx
 | `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
 | `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
+### `quality transdefects-check` { #quality-transdefects-check }
+
+Translation-defect layer over a sym run: findings TD1-TD6, report only (XK17)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#quality.transdefects-check">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli quality transdefects-check --run <RUN>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--run` | `string` |  | yes | from `runs` | Translation-defect check: the sym run to read. |
+| `--gate` | `string` |  |  | from `runs` | Comma list of classes that fail the gate (none by default; never TD6). |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `quality transdefects-sample` { #quality-transdefects-sample }
+
+Draw a seeded sample of translation-defect findings for review (XK17)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#quality.transdefects-sample">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli quality transdefects-sample
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--n` | `integer` | `50` |  | free number | Findings to draw for the sample. |
+| `--seed` (common) | `integer` | `0` |  | free number | Seed of the random sample, so a run can be repeated. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
 ### `quality unit-hashes` { #quality-unit-hashes }
 
 Unit text hashes against law.go.kr bodies (I2)
@@ -276,6 +329,30 @@ lawlean-cli quality unit-hashes --job
 | `--settle` | `number` |  |  | free number | Skip cache files written within this many seconds (the collector may still be writing). |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `quality unit-headings` { #quality-unit-headings }
+
+List the units whose text holds a heading of the next article or paragraph (XK19; plain-text output)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#quality.unit-headings">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli quality unit-headings --units <UNITS>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--units` | `path` |  | yes | from `runs` | Units file of the enumerate stage (read only). |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |

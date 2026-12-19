@@ -192,6 +192,7 @@ lawlean-cli collection inforce-list --job
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
+| `--unit-dates` | `string` |  |  | free text | Path of a unit_dates.jsonl (official article dates): also list the same-version laws that have staged articles (optional). |
 | `--date` | `string` |  |  | free text | Reference date, YYYYMMDD: the version in force on this date is listed (default: the corpus pin date). |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
