@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Writes that cannot reach an input of a run through a hard link.
 
 The executor puts the input artifacts of a stage into its work directory as hard links to the files of the adopted
