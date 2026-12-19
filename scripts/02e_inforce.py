@@ -33,7 +33,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path[:0] = [str(ROOT), str(HERE)]
 
-from lawlean.corpus import inforce  # noqa: E402
+from lawlean.corpus import inforce, unitdates  # noqa: E402
 from lawlean.platform import config, dashkit, log, progress  # noqa: E402
 from lawlean.quality.runio import Run, git, pins, workspace  # noqa: E402
 
@@ -87,6 +87,11 @@ def cmd_list(a) -> None:
               "made_by": "rule (lawlean.corpus.inforce.plan), no model", "rule": "latest 시행일자 <= date among the versions of the law (법령ID); ties: later 공포일자, then larger MST"}
     def write(out: Path) -> Counter:
         rows = inforce.plan(laws, versions, a.date, read_text)
+        if getattr(a, "unit_dates", None):      # XK1: same-MST laws with staged articles (official_article_dates)
+            staged: dict[str, list[str]] = {}
+            for r in unitdates.staged_articles(read_jsonl(Path(a.unit_dates)), a.date):
+                staged.setdefault(r["law"], []).append(r["uid"])
+            rows = inforce.merge_plans(rows, inforce.plan_staged(laws, versions, staged, a.date))
         with (out / "inforce.jsonl").open("w", encoding="utf-8", newline="\n") as fh:
             for r in log.track(rows, desc="laws", unit="laws"):
                 fh.write(json.dumps(r, ensure_ascii=False) + "\n")
@@ -343,6 +348,7 @@ def main(argv=None) -> None:
     s = sub.add_parser("list")
     s.add_argument("--date", default=inforce.DATE)
     s.add_argument("--laws", default=str(LAWS))
+    s.add_argument("--unit-dates", help="unit_dates.jsonl of official_article_dates: also list same-MST laws with staged articles (XK1)")
     s.add_argument("--cache", default=str(CACHE))
     s.add_argument("--repo", default=str(WS / "data/legalize-kr"), help="pinned legalize-kr checkout")
     s.add_argument("--dest", help="write the outputs here (platform adapter) instead of a new run")

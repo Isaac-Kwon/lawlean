@@ -104,7 +104,9 @@
       "properties": {
         "uid": { "$ref": "#/$defs/uid" },
         "hash": { "type": "string", "pattern": "^[0-9a-f]{16}$" },
-        "deleted": { "const": true }
+        "deleted": { "const": true },
+        "in_force": { "const": false, "description": "optional (XK1): the unit takes effect after the reference date of the corpus; absent = in force or no date known" },
+        "effective": { "$ref": "#/$defs/date", "description": "optional (XK1): with in_force=false, the date the unit takes effect" }
       }
     },
     "ref": {

@@ -29,6 +29,9 @@ MOK_ORDER = "가나다라마바사아자차카타파하"
 
 RE_DIVISION = re.compile(r"^#{1,4}\s+제(\d+)(?:의(\d+))?(편|장|절|관)\s*(.*)$")
 RE_ARTICLE = re.compile(r"^#####\s+제(\d+)조(?:의(\d+))?\s*(?:\((.*)\))?\s*(.*)$")
+# Bold sub-headings that legalize-kr renders between articles ("**제2항 재판상 파양 <개정 2012.2.10>**",
+# "**제2속 터널 지보공**"). They are headings of the next article group, not text of the article above (XK19).
+RE_BOLD_HEADING = re.compile(r"^\s*\*\*제(\d+)(?:의(\d+))?(편|장|절|관|항|속)\s+(.*?)\*\*\s*$")
 RE_BUCHIK_HEAD = re.compile(r"^#{1,4}\s+부칙\s*$")
 RE_PARA = re.compile(r"^\s{0,4}(?:\*\*)?(?:([" + CIRCLED + r"])|<(\d+)>)(?:\*\*)?\s*(.*)$")
 RE_ITEM = re.compile(r"^ {1,3}(\d+)(?:의(\d+))?\\?\.\s*(.*)$")
@@ -119,6 +122,14 @@ def parse_text(src: str) -> dict[str, Any]:
             cur_path = {k: v for k, v in cur_path.items() if order.index(k) < idx}
             cur_path[level] = f"{label} {name}".strip()
             divisions.append({"level": level, "label": label, "name": name})
+            art = para = item = sub = None
+            continue
+        m = RE_BOLD_HEADING.match(line)
+        if m and art is not None:
+            level = m.group(3)
+            label = f"제{m.group(1)}" + (f"의{m.group(2)}" if m.group(2) else "") + level
+            name, _ = _clean(m.group(4))
+            divisions.append({"level": level, "label": label, "name": name, "bold": True})
             art = para = item = sub = None
             continue
         if line.startswith("# ") and not title_seen:

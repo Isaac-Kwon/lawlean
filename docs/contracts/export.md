@@ -140,7 +140,7 @@ Parquet and other derived indexes are never committed; only the Pages build crea
   for statutes), `status` (null when the source has none, as for ordinances), `source` (corpus and file path),
   `sym_group` (the law whose vocabulary is shared, for a 시행령 its parent; null without sym results),
   `source_runs`, `files`, `counts`.
-- `units.jsonl`: `uid, hash`, and `deleted: true` for units marked deleted. Kind and parent follow from the uid;
+- `units.jsonl`: `uid, hash`, and `deleted: true` for units marked deleted. Optional (XK1, additive, the tree stays `lawlean.export/v2`): `in_force: false` with `effective` (date) for a unit that takes effect after the corpus reference date, taken from the article's 조문시행일자 (`lawlean/corpus/unitdates.py`); absent means in force or no date known. 항/호-level dates are not derived. Kind and parent follow from the uid;
   부칙 blocks are not units. `hash` is the first 16 hex digits of the SHA-256 of the unit's normalized text in
   UTF-8; an article's covers `<heading>\n<text>`. Normalized text is what `lawlean/corpus/parse.py` produces:
   amendment tags (`<개정 …>`) removed, `\.` unescaped, whitespace runs collapsed to one space, ends trimmed.

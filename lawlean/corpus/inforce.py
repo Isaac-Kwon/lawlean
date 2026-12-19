@@ -122,6 +122,43 @@ def plan(laws: Iterable[dict], versions: dict[str, list[dict]], date: str = DATE
     return out
 
 
+def plan_staged(laws: Iterable[dict], versions: dict[str, list[dict]], staged: dict[str, list[str]], date: str = DATE) -> list[dict]:
+    """XK1: records for laws whose pinned MST is the one in force but that hold staged (not yet in force) articles.
+
+    `staged` maps a law uid to its staged article uids (from `unitdates.staged_articles`). The record asks for the body of
+    the version in force (its MST and 시행일자), the one `eflaw` request that shows which articles are in force; the
+    builder only names the request, it fetches nothing. Same fields as `plan`, reason `staged_articles`.
+    """
+    out = []
+    for law in laws:
+        arts = staged.get(law["uid"])
+        if not arts:
+            continue
+        sel = select_versions(versions.get(str(law["law_id"]), []), date)
+        pinned_ef = str(law.get("effective") or "").replace("-", "")
+        in_force = sel["status"] == "in_force"
+        out.append({"uid": law["uid"], "law_id": str(law["law_id"]), "title": law["title"], "kind": law.get("kind"),
+                    "file": str(law["file"]).replace("\\", "/"), "pinned_mst": str(law["mst"]), "pinned_effective": pinned_ef,
+                    "n_articles": law.get("n_articles"), "reason": ["staged_articles"], **sel,
+                    "zero_class": None, "zero_detail": None, "staged_articles": sorted(arts),
+                    "found": sel["status"] != "no_versions", "need_overlay": in_force,
+                    "pinned_is_in_force": False, "same_mst": in_force and sel["mst"] == str(law["mst"])})
+    return out
+
+
+def merge_plans(base: list[dict], extra: list[dict]) -> list[dict]:
+    """`plan` rows plus `plan_staged` rows: a law in both keeps its row and gains the reason and the staged list."""
+    rows = {r["uid"]: r for r in base}
+    for e in extra:
+        r = rows.get(e["uid"])
+        if r is None:
+            rows[e["uid"]] = e
+        else:
+            r["reason"] = [*r["reason"], *[x for x in e["reason"] if x not in r["reason"]]]
+            r["staged_articles"] = e["staged_articles"]
+    return list(rows.values())
+
+
 # ── F7.2: eflaw JSON -> legalize-kr markdown ────────────────────────────────────────────────────────
 
 def _list(x) -> list:
