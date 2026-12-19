@@ -12,7 +12,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from lawlean.llmops import lawgo, lawgo_net
-from lawlean.platform import dashkit, progress, view
+from lawlean.platform import dashkit, iosafe, progress, view
 
 PIN_DATE = "20261209"
 SNAPSHOT = "snapshot.jsonl"
@@ -84,7 +84,7 @@ class Cache:
     def write_snapshot(self, path: Path) -> str:
         text = "".join(json.dumps({"path": k, "size": s, "sha256": h}, ensure_ascii=False) + "\n"
                        for k, (s, h) in sorted(self.read.items()))
-        path.write_text(text, encoding="utf-8", newline="\n")
+        iosafe.write_text(path, text)
         return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
@@ -198,8 +198,8 @@ class Board:
 
 
 def jsonl_write(path: Path, rows) -> Path:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8", newline="\n") as fh:
+    iosafe.check_output_name(path)
+    with iosafe.fresh_open(path) as fh:                  # a new file: never writes through a hard link to an input
         for r in rows:
             fh.write(json.dumps(r, ensure_ascii=False) + "\n")
     return path
@@ -235,8 +235,7 @@ class Result:
         summary = {"stage": self.stage, "rows": len(rows), "counts": counts, "classes": by_class, **meta, **scoped,
                    **({"sample": len(picked), "sample_seed": SEED} if self.sample else {}),
                    "snapshot_sha256": snapshot, "cache_files": len(cache.read), "cache_skipped": dict(cache.skipped)}
-        (dest / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1) + "\n",
-                                           encoding="utf-8", newline="\n")
+        iosafe.write_text(dest / "summary.json", json.dumps(summary, ensure_ascii=False, indent=1) + "\n")
         readme = [f"# {self.title}", "", "Rows are review candidates, not errors.", "", "## Method", ""]
         readme += [f"- {x}" for x in method]
         if self.scope:
@@ -245,7 +244,7 @@ class Result:
             readme += [f"- sample.jsonl: {len(picked)} rows picked with seed {SEED} for hand judgement."]
         readme += ["", "## Classes", "", "| class | meaning | rows |", "|---|---|---|"]
         readme += [f"| {k} | {en} | {by_class.get(k, 0)} |" for k, (en, _) in self.classes.items()]
-        (dest / "README.md").write_text("\n".join(readme) + "\n", encoding="utf-8", newline="\n")
+        iosafe.write_text(dest / "README.md", "\n".join(readme) + "\n")
 
         v = view.View(self.stage, self.title, self.title_ko, labels=["review_candidates", "rule_based"])
         for sid, title, title_ko, srows, scounts in self.steps:

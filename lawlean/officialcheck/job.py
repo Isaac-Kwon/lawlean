@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Iterator
 
 from lawlean.graph import lawgo_links
-from lawlean.platform import dashkit, progress, view
+from lawlean.platform import dashkit, iosafe, progress, view
 
 SNAPSHOT = lawgo_links.SNAPSHOT_FILE
 SEED = 20261215
@@ -30,7 +30,8 @@ def jsonl(path: Path) -> Iterator[dict]:
 
 def write_jsonl(path: Path, rows) -> int:
     n = 0
-    with path.open("w", encoding="utf-8", newline="\n") as fh:
+    iosafe.check_output_name(path)
+    with iosafe.fresh_open(Path(path)) as fh:            # a new file: never writes through a hard link to an input
         for r in rows:
             fh.write(json.dumps(r, ensure_ascii=False) + "\n")
             n += 1
@@ -38,7 +39,7 @@ def write_jsonl(path: Path, rows) -> int:
 
 
 def write_json(path: Path, doc) -> None:
-    path.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    iosafe.write_text(path, json.dumps(doc, ensure_ascii=False, indent=1) + "\n")
 
 
 def records(doc, key: str) -> Iterator[dict]:
@@ -210,7 +211,7 @@ class Job:
                    "snapshot_files": len(self.snapshot_paths), **(meta or {})}
         write_json(self.dest / "summary.json", summary)
         self.output("summary.json")
-        (self.dest / "README.md").write_text(method.strip() + "\n", encoding="utf-8", newline="\n")
+        iosafe.write_text(self.dest / "README.md", method.strip() + "\n")
         self.output("README.md")
         v = view.View(stage, title, title_ko, labels=["review_candidates", "rule_based"])
         for o in self.outputs:

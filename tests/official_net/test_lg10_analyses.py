@@ -125,7 +125,7 @@ def test_annex_sanctions(world, isolated_config):
     assert got == {"L000001.A3": ("annex_fine_table", "subordinate"), "L000001.A4": ("annex_fine_table", "subordinate"),
                    "L000003.A1": ("annex_disposition", "own")}
     assert summary["counts"]["no_sanction_annex"] == 1 and summary["counts"]["unsanctioned_duties"] == 4
-    assert rows_of(dest / "laws.jsonl")
+    assert rows_of(dest / "annex_laws.jsonl")
     rows, _, _ = analyse(world, "annex_sanctions", "--graph", str(graph), "--laws", "다른법")
     assert [r["uid"] for r in rows] == ["L000003.A1"]
 
@@ -211,7 +211,7 @@ def test_amendment_content(world, isolated_config):
     c = summary["counts"]
     assert c["no_comparison"] == 1 and c["pair.unchanged"] == 1 and c["listed"] == 4 and c["coverage_pct"] == 50.0
     assert summary["partial"] is True and len(rows_of(dest / "sample.jsonl")) == 3
-    assert rows_of(dest / "laws.jsonl")[0]["sym_rerun_articles"] == 3
+    assert rows_of(dest / "amend_laws.jsonl")[0]["sym_rerun_articles"] == 3
 
 
 def test_rule_amendments(world, isolated_config):

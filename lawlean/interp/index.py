@@ -189,7 +189,7 @@ def run(job: IJob) -> None:
     rows = unit_rows(graph, roll, threshold)
     laws = law_rows(graph, roll, cites)
     by_class = dict(Counter(r["class"] for r in rows))
-    o_laws = job.table("laws.jsonl", laws, intermediate=True)
+    o_laws = job.table("index_laws.jsonl", laws, intermediate=True)
     unresolved = [{"name": n, "count": k} for n, k in graph.unresolved.most_common()]
     o_unres = job.table("unresolved_names.jsonl", unresolved, intermediate=True)
     missing = [c for c in cites if c["missing"] or c["deleted"] or not c["law_in_corpus"]]

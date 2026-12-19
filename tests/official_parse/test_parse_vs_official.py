@@ -81,7 +81,7 @@ def test_parse_vs_official_classes(tmp_path):
     assert cls == {"L000009.A2_2.P1.I1": "layout_only", "L000009.A2_2.P1.I2": "text_differs",
                    "L000009.A3.I9": "only_in_pinned"}
     assert job.counts["laws_compared"] == 1 and job.counts["units_same"] == 7
-    assert (tmp_path / "out" / "laws.jsonl").is_file() and (tmp_path / "out" / "lawgo_snapshot.jsonl").is_file()
+    assert (tmp_path / "out" / "parse_laws.jsonl").is_file() and (tmp_path / "out" / "lawgo_snapshot.jsonl").is_file()
 
 
 def test_unit_hashes(tmp_path):

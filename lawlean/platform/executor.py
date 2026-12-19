@@ -193,28 +193,40 @@ def resolve_inputs(store: runs.Store, stage: stages.Stage, explicit: list[str],
     return out
 
 
-def _link(src: Path, dst: Path, copy: bool) -> None:
+def _link(src: Path, dst: Path, copy: bool) -> bool:
+    """Hard link `src` to `dst`, or copy it. True when `dst` shares the inode of `src`."""
     dst.parent.mkdir(parents=True, exist_ok=True)
     if dst.exists():
-        return
+        return False
     if not copy:
         try:
             os.link(src, dst)
-            return
+            return True
         except OSError:
             pass
     shutil.copyfile(src, dst)
+    return False
 
 
-def place(src: Path, dst: Path, copy: bool = False) -> None:
-    """Hard link (or copy) a file or a directory tree into the work directory. Never junctions or symlinks."""
+def place(src: Path, dst: Path, copy: bool = False) -> bool:
+    """Hard link (or copy) a file or a directory tree into the work directory. Never junctions or symlinks.
+    True when at least one file was hard linked (a write through it would reach the source run)."""
     if src.is_dir():
         dst.mkdir(parents=True, exist_ok=True)
-        for name, f in runs.dir_listing(src):
-            _link(f, dst / name, copy)
-    else:
-        _link(src, dst, copy)
+        return any([_link(f, dst / name, copy) for name, f in runs.dir_listing(src)])
+    return _link(src, dst, copy)
 
+
+def verify_inputs(linked: list[tuple[Path, str, str]]) -> list[str]:
+    """Re-hash the hard linked inputs after the stage: [(source path, recorded sha256, label)] -> the changed ones.
+    The files of a source run are immutable (run.md), and a hard link shares the inode, so a stage that opened a
+    linked input for writing changed the source run; the recorded sha256 of the input shows it."""
+    bad = []
+    for path, want, label in linked:
+        have = runs.describe(path, label, "")["sha256"] if path.exists() else "missing"
+        if have != want:
+            bad.append(label)
+    return bad
 
 # ---------- argv ----------
 
@@ -465,6 +477,7 @@ def _run_locked(cfg, store, stage, run, params, sources, echo) -> None:
         _reclaim(stage, run.dir, work)
         work.mkdir(exist_ok=True)
         merged = partial.merged_ids(run)
+        linked: list[tuple[Path, str, str]] = []        # hard linked inputs to verify after the stage
         for src, o in sources:
             if src.id in merged:
                 continue                  # the records of merged runs are combined by partial.seed
@@ -475,7 +488,9 @@ def _run_locked(cfg, store, stage, run, params, sources, echo) -> None:
                 # sym files sit at the run root of the producer; scripts want them under sym_run/run
                 dst = next((p.rstrip("/") for p in stages.ART[o["artifact"]] if Path(p).name == Path(dst).name), dst)
             # --overlay rewrites laws.jsonl and parsed/ in place: a hard link would change the parent run
-            place(src.path(o), work / dst, stage.copy_inputs or bool(stage.id == "02_build_graph" and params.get("overlay")))
+            if place(src.path(o), work / dst, stage.copy_inputs or bool(stage.id == "02_build_graph" and params.get("overlay"))) \
+                    and o.get("sha256"):
+                linked.append((src.path(o), o["sha256"], f"{src.id}/{o['path']}"))
         if stage.id == "02_build_graph" and params.get("overlay"):
             recorded = [i for i in run.m["inputs"] if i["type"] == "file" and i.get("artifact") == "overlay"]
             if recorded != overlay_inputs(cfg, overlay_source(cfg, params["overlay"])[0]):
@@ -503,6 +518,12 @@ def _run_locked(cfg, store, stage, run, params, sources, echo) -> None:
         if stage.resource_class == "llm":
             run.m["model"] = partial.model_record(run, work, env)
         invocation.update(ended_at=runs.now(), exit_code=code)
+        changed = verify_inputs(linked)
+        if changed:               # the hard link was written through: the source run is damaged, say so loudly
+            run.set_status("failed", {"message": "stage changed input files of other runs through hard links: "
+                                                 + ", ".join(changed) + f" ({stage.script} must write its outputs "
+                                                 "under names that no input has)", "log": "logs/stage.log"})
+            return
         if code != 0:
             run.set_status("failed", {"message": f"{stage.script} exited with {code}", "exit_code": code,
                                       "log": "logs/stage.log"})
