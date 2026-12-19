@@ -5264,6 +5264,215 @@
    }
   }
  },
+ "scripts/numeric_ranges.py": {
+  "description": "Numeric variance and hierarchy ranges (XK11+XK13). Reads, never calls a model.",
+  "options": [],
+  "subcommands": {
+   "ranges": {
+    "description": "",
+    "help": "decree values against statutory ranges, and per-concept distributions (XK11+XK13)",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "graph",
+      "flags": [
+       "--graph"
+      ],
+      "help": "graph run (id under out/runs or directory)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "graph",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "unit_dates",
+      "flags": [
+       "--unit-dates"
+      ],
+      "help": "official_article_dates run with unit_dates.jsonl (per-unit in-force flag, XK1); optional",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "unit_dates",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "no_distributions",
+      "flags": [
+       "--no-distributions"
+      ],
+      "help": "only the delegation ranges (skips the per-concept tables)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_distributions",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "judgements",
+      "flags": [
+       "--judgements"
+      ],
+      "help": "json file with the hand judgement of the 30-row samples",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "judgements",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": 20261213,
+      "dest": "seed",
+      "flags": [
+       "--seed"
+      ],
+      "help": "seed of every sampling step",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "seed",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "write the outputs here instead of a new run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines (the default; kept for the stage wrapper)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   },
+   "sample": {
+    "description": "",
+    "help": "seeded sample of 30 items per class from a finished run, for an independent judge",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run",
+      "flags": [
+       "--run"
+      ],
+      "help": "numeric-ranges run (id under out/runs or directory)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": 20261213,
+      "dest": "seed",
+      "flags": [
+       "--seed"
+      ],
+      "help": "seed of every sampling step",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "seed",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "write the outputs here instead of a new run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines (the default; kept for the stage wrapper)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   }
+  }
+ },
  "scripts/pipa_build.py": {
   "description": "Build the 개인정보 보호법 (L011357) formalization from its hand-written IR.",
   "options": [

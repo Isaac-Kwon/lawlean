@@ -977,6 +977,8 @@
     "analysis.interp-vs-findings",
     "analysis.interp-vs-questions",
     "analysis.law-dates",
+    "analysis.numeric-ranges",
+    "analysis.numeric-ranges-sample",
     "analysis.official-aliases",
     "analysis.official-definitions",
     "analysis.official-everyday-terms",
@@ -3058,6 +3060,17 @@
    "artifacts": [
     {
      "artifact": "edges",
+     "option": "--graph",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.numeric-ranges"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
      "option": "--input-run",
      "required": true
     }
@@ -4510,6 +4523,12 @@
     ]
    },
    {
+    "command": "analysis.numeric-ranges-sample",
+    "options": [
+     "--run"
+    ]
+   },
+   {
     "command": "analysis.official-unknown-words",
     "options": [
      "--findings"
@@ -4594,6 +4613,7 @@
    "analysis.foundation-measure",
    "analysis.gosi-link",
    "analysis.law-dates",
+   "analysis.numeric-ranges-sample",
    "analysis.prefilter",
    "analysis.q5-corpus",
    "analysis.sym-analyze",
@@ -4638,6 +4658,8 @@
    "analysis.foundation-measure",
    "analysis.gosi-link",
    "analysis.law-dates",
+   "analysis.numeric-ranges",
+   "analysis.numeric-ranges-sample",
    "analysis.prefilter",
    "analysis.q5-compare",
    "analysis.q5-corpus",
@@ -8469,6 +8491,140 @@
    "summary": "Statute-specific structures and checks",
    "summary_ko": "법령 특유의 구조와 점검",
    "target": "03d_legal_checks"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.numeric-ranges",
+   "inputs": [
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--graph",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "numeric-ranges",
+   "options": {
+    "graph": {
+     "help": "graph run (id under out/runs or directory)",
+     "help_ko": "그래프 실행 (out/runs 아래의 ID 또는 디렉터리)",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--graph",
+     "name": "graph",
+     "positional": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Decree values against the statutory range on delegation edges, and per-concept distributions split by in-force status (XK11+XK13)",
+   "summary_ko": "대통령령·규칙의 수치가 위임 조문의 범위 안에 있는지 보고, 개념별 수치 분포를 시행 여부로 나누어 냄 (XK11+XK13)",
+   "target": "tool_analysis_numeric_ranges"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.numeric-ranges-sample",
+   "inputs": [
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--run",
+     "required": true
+    }
+   ],
+   "kind": "tool",
+   "name": "numeric-ranges-sample",
+   "options": {
+    "run": {
+     "help": "numeric-ranges run (id under out/runs or directory)",
+     "help_ko": "",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--run",
+     "name": "run",
+     "positional": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Seeded sample of 30 items per class from a numeric-ranges run, for an independent judge (XK11+XK13)",
+   "summary_ko": "수치 범위 실행에서 분류별 30건을 시드로 뽑아 독립 판정자에게 넘길 표본을 만듦 (XK11+XK13)",
+   "target": "tool_analysis_numeric_ranges_sample"
   },
   {
    "env": [

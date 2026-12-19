@@ -76,6 +76,8 @@ TOOLS: list[Tool] = [
     T("analysis", "quantities", "scripts/quantities.py", "Numbers in sym answers as typed values (N1.1)"),
     T("analysis", "quantity-anchor", "scripts/quantity_anchor.py", "Numbers of the statute text against the numbers of the IR/Lean, per unit and law (XK6 step 1)", sub="anchor", out_flag="out"),
     T("analysis", "translation-status", "scripts/quantity_anchor.py", "Translation status per unit (typed, structural-only, opaque, unsplit, skipped) with numeric anchor coverage (XK9)", sub="status", out_flag="out"),
+    T("analysis", "numeric-ranges", "scripts/numeric_ranges.py", "Decree values against the statutory range on delegation edges, and per-concept distributions split by in-force status (XK11+XK13)", sub="ranges", out_flag="out"),
+    T("analysis", "numeric-ranges-sample", "scripts/numeric_ranges.py", "Seeded sample of 30 items per class from a numeric-ranges run, for an independent judge (XK11+XK13)", sub="sample", out_flag="out"),
     T("analysis", "extract-rules", "scripts/extract_rules.py", "Extract by rule what needs no model: sanctions, delegations, comparisons", out_flag="to"),
     T("analysis", "survey-network", "scripts/survey.py", "Law and article network: degree, PageRank, k-core, betweenness, communities, reading burden (PA1)", sub="network", out_flag="out"),
     T("analysis", "survey-complexity", "scripts/survey.py", "Article complexity metrics and composite score by law, ministry and year (PA2)", sub="complexity", out_flag="out"),
