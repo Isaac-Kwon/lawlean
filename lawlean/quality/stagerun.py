@@ -7,7 +7,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
 
-from lawlean.platform import runs
+from lawlean.platform import atomicio, runs
 
 from .runio import ROOT
 
@@ -52,10 +52,8 @@ def stage_run(workspace: Path, stage_id: str, params: dict, inputs: list[Path], 
 
 
 def write_jsonl(path: Path, rows) -> None:
-    with path.open("w", encoding="utf-8", newline="\n") as fh:
-        for r in rows:
-            fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+    atomicio.write_jsonl(path, rows)
 
 
 def write_text(path: Path, lines: list[str]) -> None:
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    atomicio.write_text(path, "\n".join(lines) + "\n")

@@ -18,6 +18,7 @@ from pathlib import Path
 
 from lawlean.corpus.ids import law_uid, normalize_title
 from lawlean.corpus.parse import parse_file
+from lawlean.platform import atomicio
 from lawlean.quality import dates
 
 
@@ -81,9 +82,7 @@ def apply(out: Path, overlay: Path, say=lambda s: None) -> dict:
             if l["uid"] in new_rows:
                 fh.write(json.dumps(l, ensure_ascii=False) + "\n")
     rows = [new_rows.pop(l["uid"], l) for l in laws] + list(new_rows.values())
-    with (out / "laws.jsonl").open("w", encoding="utf-8") as fh:
-        for l in rows:
-            fh.write(json.dumps(l, ensure_ascii=False) + "\n")
+    atomicio.write_jsonl(out / "laws.jsonl", rows)
     # units.jsonl: drop the units of the replaced laws, append the new ones
     replaced = set(new_units)
     tmp = out / "units.jsonl.overlay"

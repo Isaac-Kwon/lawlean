@@ -20,7 +20,7 @@ from pathlib import Path
 
 from lawlean.corpus import ids
 from lawlean.llmops import lawgo, runs
-from lawlean.platform import progress, runfiles
+from lawlean.platform import atomicio, progress, runfiles
 
 NET_STAGE = "lawgo-network"
 REC_STAGE = "lawgo-reconcile"
@@ -308,12 +308,12 @@ def level(e: dict) -> str:
 
 
 def write_jsonl(path: Path, rows) -> Path:
-    path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8", newline="\n")
+    atomicio.write_jsonl(path, rows)
     return path
 
 
 def write_json(path: Path, doc) -> Path:
-    path.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    atomicio.write_text(path, json.dumps(doc, ensure_ascii=False, indent=1) + "\n")
     return path
 
 
