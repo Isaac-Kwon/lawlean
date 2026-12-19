@@ -57,6 +57,9 @@ def _unit_record(u: dict) -> dict:
     rec = {"uid": u["uid"], "hash": textref.unit_hash(u["kind"], u.get("title") or "", u.get("text") or "")}
     if u.get("deleted"):
         rec["deleted"] = True
+    if u.get("in_force") is False and u.get("effective"):     # XK1: optional, only for units not yet in force
+        rec["in_force"] = False
+        rec["effective"] = u["effective"]
     return rec
 
 
