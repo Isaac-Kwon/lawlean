@@ -126,3 +126,28 @@ def test_range_in_unresolved_law_lists_no_units():
         parts = [("article", 5, 0)]
 
     assert refchain._between(article(9), R(), S(), [(3, 0), (4, 0), (5, 0)]) == []
+
+
+MONEY_TABLE = [
+    ("1천500만원", 15_000_000), ("1억5천만원", 150_000_000), ("3천만원", 30_000_000), ("2백만원", 2_000_000),
+    ("1,500만원", 15_000_000), ("1천5백만원", 15_000_000), ("10억원", 1_000_000_000), ("5천원", 5000),
+    ("백만원", 1_000_000), ("천만원", 10_000_000), ("일천만원", 10_000_000), ("오백만원", 5_000_000),
+    ("1천 500만원", 15_000_000), ("1억 5천만원", 150_000_000), ("이십만원", 200_000), ("일억오천만원", 150_000_000),
+    ("1,000원", 1000), ("500원", 500),
+]
+
+
+def test_money_table():
+    from lawlean.lean import quantity
+    for text, want in MONEY_TABLE:
+        assert [w for *_, w in money.amounts(text)] == [want], text
+        assert money.won(text[:-1]) == want, text
+    for text, want in MONEY_TABLE:       # the numeric parser used by the IR/anchor side agrees on digit forms
+        if text[0].isdigit() or text[0] in "백천":
+            assert int(quantity.number(text[:-1])) == want, text
+
+
+def test_money_range_and_context():
+    got = [w for *_, w in money.amounts("500만원 이상 1천500만원 이하의 과태료, 1억5천만원 이하의 벌금")]
+    assert got == [5_000_000, 15_000_000, 150_000_000]
+    assert money.amounts("만원") == []
