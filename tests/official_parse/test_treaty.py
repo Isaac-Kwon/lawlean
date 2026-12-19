@@ -110,6 +110,24 @@ def test_treaty_implementation(tmp_path):
     assert job.counts["laws"] == 2
 
 
+def test_implementing_decree_and_not_classified(tmp_path):
+    """An FTA implementing decree is found by its title; a plain quotation stays not_classified (and keeps a title)."""
+    graph, cache = setup(tmp_path)
+    laws = [json.loads(x) for x in (graph / "laws.jsonl").read_text(encoding="utf-8").splitlines()]
+    laws.append({"uid": "L000003", "law_id": "000003", "title": "자유무역협정의 이행을 위한 관세법의 특례에 관한 법률 시행령",
+                 "title_norm": "x"})
+    lines(graph / "laws.jsonl", laws)
+    with (graph / "units.jsonl").open("a", encoding="utf-8") as f:
+        f.write(json.dumps(unit("L000003.A1", f"「{TITLE}」 제2.11조에 따른 세율"), ensure_ascii=False) + "\n")
+    with jobs.Job(tmp_path / "out", graph, cache, tmp_path / "data", settle=0) as job:
+        treaty.treaty_implementation(job)
+    links = {(r["law_uid"], r["treaty_serial"]): r for r in map(json.loads, (tmp_path / "out" / "links.jsonl").read_text(encoding="utf-8").splitlines())}
+    r = links["L000003", "55"]
+    assert r["class"] == "implements" and "title names implementation" in r["evidence"]
+    assert links["L000002", "56"]["class"] == "not_classified" and links["L000002", "56"]["law_title"]
+    assert not any(v["class"] == "mentions_only" for v in links.values())
+
+
 def test_commands_and_skip(tmp_path, monkeypatch):
     steps = schema.PIPELINES["official"][1]
     for item in registry.ITEMS:

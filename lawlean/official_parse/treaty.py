@@ -23,6 +23,7 @@ RE_NAME = re.compile(r"「([^」「]{3,160}?(?:" + "|".join(KINDS) + r")(?:\s*\(
                      r"(?:\s*(?:의\s*)?제\s*(\d+(?:\.\d+)*)\s*조(?:\s*의\s*(\d+))?)?")
 RE_TREATY_ARTICLE = re.compile(r"제\s*(\d+(?:\.\d+)*)\s*조")
 RE_IMPLEMENT = re.compile(r"(이행|시행|실시|이를\s*위하여)")      # "에 따라", "적용", "규정" alone only point to the treaty, they do not implement it
+RE_TITLE_IMPLEMENTS = re.compile(r"(?:협정|협약|조약|의정서)(?:[가-힣ㆍ]{0,6})?\s*의?\s*이행")     # "자유무역협정의 이행을 위한 …" in the title of the statute
 SHOW = 240
 MIN_PARTIAL = 8
 
@@ -252,6 +253,10 @@ def treaty_implementation(job: Job) -> None:
     for uid, law in laws.items():                     # statute title equals a treaty title (a treaty enacted as a statute)
         if only is not None and uid not in only:
             continue
+        if RE_TITLE_IMPLEMENTS.search(law.get("title") or ""):          # the statute announces in its title that it implements treaties
+            for (l2, sid), p in pairs.items():
+                if l2 == uid:
+                    p["evidence"].add("title names implementation")
         for sid in idx.exact.get(fold(law["title"]), []):
             pairs.setdefault((uid, sid), {"mentions": 0, "implements": 0, "first_unit": "", "context": "",
                                           "evidence": set()})["evidence"].add("same title")
@@ -262,12 +267,12 @@ def treaty_implementation(job: Job) -> None:
                       "treaty_title": rec.get("title", ""), "treaty_number": rec.get("number", ""),
                       "treaty_effective": rec.get("effective", ""), "evidence": ", ".join(sorted(p["evidence"])),
                       "mentions": p["mentions"], "implementing_wording": p["implements"],
-                      "class": "implements" if p["implements"] or len(p["evidence"]) > 1 else "mentions_only",
+                      "class": "implements" if p["implements"] or len(p["evidence"]) > 1 else "not_classified",
                       "first_unit": p["first_unit"], "uid": p["first_unit"] or law, "context": p["context"]})
     o_links = job.table("links.jsonl", table, intermediate=True)
     by = Counter(r["class"] for r in table)
     job.step("link", "Link table statute -> treaty", "법령-조약 연결표", {"links": len(table), **by}, [o_all, o_links])
-    cand = [r for r in table if r["class"] == "mentions_only"]
+    cand = [r for r in table if r["class"] == "not_classified"]
     o_rows = job.table("rows.jsonl", cand)
     job.step("candidates", "Statutes that cite a treaty without implementing wording or an official link", "이행 표현·공식 연결 없이 조약을 인용한 법령",
              {"candidates": len(cand)}, [o_rows])
@@ -307,8 +312,10 @@ law.go.kr links the statute to the treaty (`조약조문정보` of `lsDelegated`
 A quotation counts as `implementing wording` when words such as 이행, 시행, 실시 stand within the 60 characters
 before or 40 after it.
 
-Classes: `implements` (implementing wording or more than one kind of evidence), `mentions_only` (a quotation alone; listed in
-`rows.jsonl`). `links.jsonl` holds every link; `mentions.jsonl` every quoted name.
+Classes: `implements` (implementing wording or more than one kind of evidence), `not_classified` (a quotation alone, or a law.go.kr link alone; listed in
+`rows.jsonl`). `not_classified` is not a finding that the statute does not implement the treaty: nothing in the title or the
+wording decides it, and it must not be quoted as "mentions only". A statute whose title names the implementation of a treaty
+(`…협정의 이행을 위한…`) counts as `implements` through the evidence `title names implementation` for every treaty it quotes. `links.jsonl` holds every link; `mentions.jsonl` every quoted name.
 
 Caveats: rows are review candidates, not errors. A statute can cite a treaty to define a term or a procedure without
 implementing it; the wording test is a hint, not a legal reading."""
