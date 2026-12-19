@@ -22,7 +22,7 @@ KINDS = ("협정", "조약", "협약", "의정서", "규약", "협의서", "약�
 RE_NAME = re.compile(r"「([^」「]{3,160}?(?:" + "|".join(KINDS) + r")(?:\s*\([^)」]{1,60}\))?)」"
                      r"(?:\s*(?:의\s*)?제\s*(\d+(?:\.\d+)*)\s*조(?:\s*의\s*(\d+))?)?")
 RE_TREATY_ARTICLE = re.compile(r"제\s*(\d+(?:\.\d+)*)\s*조")
-RE_IMPLEMENT = re.compile(r"(이행|시행|실시|적용|규정|이를\s*위하여|따른|따라)")
+RE_IMPLEMENT = re.compile(r"(이행|시행|실시|이를\s*위하여)")      # "에 따라", "적용", "규정" alone only point to the treaty, they do not implement it
 SHOW = 240
 MIN_PARTIAL = 8
 
@@ -31,6 +31,25 @@ def fold(s: str) -> str:
     s = unicodedata.normalize("NFKC", s or "")
     s = re.sub(r"\([^)]*\)", "", s)                       # 약칭 and English glosses in brackets
     return normalize_title(re.sub(r"[\"'“”‘’「」『』]", "", s))
+
+
+SPELLING = (("마라케쉬", "마라케시"), ("국제연합", "유엔"), ("U.N.", "유엔"), ("행위", ""))
+CONNECTORS = re.compile(r"(?:에\s*관한|에\s*대한|에\s*있어서|에\s*있어|을\s*위한|를\s*위한|에\s*따른)")
+# a record that amends, implements or supplements another treaty: not the base treaty unless the quoted name says so
+AMENDMENT_MARKERS = ("개정", "정정", "의정서", "부속서", "이행", "양허표", "수락", "폐지", "수정")
+
+
+def variant(s: str) -> str:
+    """Spelling-variant key: the folded name with known spelling variants unified and the linking phrases (에 관한, 을 위한, ...) removed."""
+    f = fold(s)
+    for a, b in SPELLING:
+        f = f.replace(normalize_title(a), b)
+    return CONNECTORS.sub("", f)
+
+
+def short_names(title: str) -> list[str]:
+    """The short names a record carries in its own title: the bracketed parts (`(WTO)`, `(GSTP)`) of at least two characters."""
+    return [x for x in re.findall(r"\(([^)]{2,40})\)", unicodedata.normalize("NFKC", title or "")) if not re.search(r"\d{4}", x)]
 
 
 def treaty_records(job: Job) -> dict[str, dict]:
@@ -65,15 +84,31 @@ class Index:
             if r.get("title"):
                 self.exact[fold(r["title"])].append(sid)
         self.folded = sorted(self.exact)
+        self.variants: dict[str, list[str]] = defaultdict(list)     # variant key -> serials; includes the records' short names
+        for sid, r in records.items():
+            if r.get("title"):
+                for key in {variant(r["title"]), *(variant(x) for x in short_names(r["title"]))}:
+                    if key and sid not in self.variants[key]:
+                        self.variants[key].append(sid)
+
+    def is_amendment(self, sid: str, name: str) -> bool:
+        title = fold(self.records[sid].get("title", ""))
+        return any(m in title and m not in fold(name) for m in AMENDMENT_MARKERS)
 
     def resolve(self, name: str) -> tuple[str, list[str]]:
-        """(class, serials): exact title, several records of one title, partial (one title contains the other), ambiguous, none."""
+        """(class, serials): exact title, several records of one title, spelling variant of one title (`resolved_variant`), partial (one
+        title contains the other; amendment protocols are dropped unless the name says so), ambiguous, none."""
         f = fold(name)
         if f in self.exact:
             s = self.exact[f]
             return ("resolved" if len(s) == 1 else "several_records"), s
+        v = variant(name)
+        if v in self.variants:
+            base = [s for s in self.variants[v] if not self.is_amendment(s, name)] or self.variants[v]
+            return ("resolved_variant" if len(base) == 1 else "several_records"), sorted(base)
         if len(f) >= MIN_PARTIAL:
             hits = [t for t in self.folded if f in t or (len(t) >= MIN_PARTIAL and t in f)]
+            hits = [t for t in hits if not all(self.is_amendment(s, name) for s in self.exact[t])]
             sids = sorted({s for t in hits for s in self.exact[t]})
             if len(hits) == 1:
                 return "partial", sids
@@ -125,7 +160,7 @@ def scan(job: Job, only: set[str] | None, idx: Index) -> list[dict]:
             art_ok = None
             if art and rec and rec.get("articles"):
                 art_ok = art in rec["articles"]
-            if cls in ("resolved", "partial") and art_ok is False:
+            if cls in ("resolved", "resolved_variant", "partial") and art_ok is False:
                 cls2 = "article_not_in_treaty"
             else:
                 cls2 = cls
@@ -169,7 +204,7 @@ def treaty_refs(job: Job) -> None:
                   "treaty_number": (records.get(k[1]) or {}).get("number", ""),
                   "context": f"law.go.kr links this statute to the treaty ({links[k]} link lines); the scan found no such name"}
                  for k in miss]
-    cand = [r for r in rows if r["class"] != "resolved"] + link_rows
+    cand = [r for r in rows if r["class"] not in ("resolved", "resolved_variant")] + link_rows
     cand.sort(key=lambda r: (r["class"], r["law_uid"], r["uid"]))
     o_rows = job.table("rows.jsonl", cand)
     job.step("candidates", "Names that do not resolve cleanly, official links the scan misses", "해석되지 않는 이름과 스캔이 놓친 공식 연결",
@@ -186,6 +221,12 @@ COLS_LINK = [view.col("law_uid", "Law", "law_id", "법령"), view.col("law_title
              view.col("treaty_title", "Treaty", "text", "조약"), view.col("treaty_number", "No.", "text", "조약번호"),
              view.col("evidence", "Evidence", "text", "근거"), view.col("mentions", "Mentions", "int", "인용 수"),
              view.col("first_unit", "First unit", "unit_id", "첫 단위"), view.col("context", "Context", "text", "문맥")]
+
+
+def law_title(laws: dict, uid: str) -> str:
+    """Title of a statute of the links; a law that the pinned corpus does not hold (or holds without a title) is named by its uid, never empty."""
+    l = laws.get(uid) or {}
+    return l.get("title") or l.get("title_norm") or f"{uid} (not in the pinned corpus)"
 
 
 def treaty_implementation(job: Job) -> None:
@@ -217,7 +258,7 @@ def treaty_implementation(job: Job) -> None:
     table = []
     for (law, sid), p in sorted(pairs.items()):
         rec = records.get(sid) or {}
-        table.append({"law_uid": law, "law_title": (laws.get(law) or {}).get("title", ""), "treaty_serial": sid,
+        table.append({"law_uid": law, "law_title": law_title(laws, law), "law_in_corpus": law in laws, "treaty_serial": sid,
                       "treaty_title": rec.get("title", ""), "treaty_number": rec.get("number", ""),
                       "treaty_effective": rec.get("effective", ""), "evidence": ", ".join(sorted(p["evidence"])),
                       "mentions": p["mentions"], "implementing_wording": p["implements"],
@@ -244,7 +285,11 @@ Every unit of the pinned graph is scanned for a name in corner brackets (「…�
 spaces, quotes, middle dots and bracketed glosses ignored, with the titles of the treaty records of law.go.kr (`trty`, with
 `trtyList` for the treaties whose text is not collected).
 
+Records that only amend, implement or supplement a treaty (개정, 의정서, 부속서, 이행, ...) are not taken for the base treaty unless the quoted
+name says so.
+
 Classes: `resolved` (one record of this title), `several_records` (one title, several records, e.g. amended versions),
+`resolved_variant` (one record after unifying spelling variants such as 마라케쉬/마라케시, the linking phrases 에 관한/을 위한 and the record's own short name),
 `partial` (one title contains the other, at least 8 characters), `ambiguous` (several titles contain it), `unresolved`,
 `article_not_in_treaty` (the name resolves but the text of the record has no such article number),
 `official_link_not_found` (law.go.kr's own statute-to-treaty link from `lsDelegated` where this scan found no matching name).
@@ -259,7 +304,7 @@ METHOD_G2 = """# Statutes that implement treaties (G2)
 
 A link table statute -> treaty from three kinds of evidence: the treaty is quoted in a unit of the statute (G1 resolution),
 law.go.kr links the statute to the treaty (`조약조문정보` of `lsDelegated`), the statute's title equals the treaty's title.
-A quotation counts as `implementing wording` when words such as 이행, 시행, 실시, 적용, 따라 stand within the 60 characters
+A quotation counts as `implementing wording` when words such as 이행, 시행, 실시 stand within the 60 characters
 before or 40 after it.
 
 Classes: `implements` (implementing wording or more than one kind of evidence), `mentions_only` (a quotation alone; listed in
