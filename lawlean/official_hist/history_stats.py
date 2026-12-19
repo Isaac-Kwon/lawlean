@@ -23,6 +23,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from lawlean.extract import sanction
+from lawlean.platform import iosafe
 from lawlean.survey import complexity as cx
 
 from . import common
@@ -274,7 +275,7 @@ def history_stats(a, cache: Cache, board: Board, dest: Path) -> None:
     dest = Path(dest)
     dest.mkdir(parents=True, exist_ok=True)
     pv_path, n_pv = dest / "complexity_per_version.jsonl", 0
-    with pv_path.open("w", encoding="utf-8", newline="\n") as pv:
+    with iosafe.fresh_open(pv_path) as pv:
         for res in common.run_units(cache, board, laws, scan_law, a.workers, "bodies", {"date": a.date}):
             stats["laws"] += 1
             stats["versions"] += res["versions"]

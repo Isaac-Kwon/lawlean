@@ -11,6 +11,7 @@ from types import SimpleNamespace
 
 from lawlean.corpus import ids
 from lawlean.llmops import lawgo, lawgo_net
+from lawlean.platform import iosafe
 
 from ..official_net.article_dates import article_uid, patch_view
 from ..official_net.article_dates import emit as _emit
@@ -87,10 +88,10 @@ def emit(res, a, dest: Path, cache: Cache, rows: list[dict], columns: list[dict]
         p = Path(dest) / "summary.json"
         summary = json.loads(p.read_text(encoding="utf-8"))
         summary.update({"sample": len(picked), "sample_per_class": n, "sample_seed": SEED})
-        p.write_text(json.dumps(summary, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+        iosafe.write_text(p, json.dumps(summary, ensure_ascii=False, indent=1) + "\n")
         readme = Path(dest) / "README.md"
-        readme.write_text(readme.read_text(encoding="utf-8") + f"\nsample.jsonl: {len(picked)} rows, up to {n} per class, "
-                          f"seed {SEED}, for hand judgement.\n", encoding="utf-8", newline="\n")
+        iosafe.write_text(readme, readme.read_text(encoding="utf-8") + f"\nsample.jsonl: {len(picked)} rows, up to {n} per class, "
+                          f"seed {SEED}, for hand judgement.\n")
 
 
 def slug(text: str) -> str:
