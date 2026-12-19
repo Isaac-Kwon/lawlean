@@ -283,3 +283,13 @@ def test_lean_in_its_own_tree(data, tmp_path):
     assert stats["lean"]["files"] == len(b)
     with pytest.raises(ExportError, match="not empty"):
         split(one, two, three)
+
+
+def test_compile_status_field():
+    from lawlean.export.build import compile_status
+    metas = {"L000001": {"sym_group": "L000001", "lean_check": {"status": "ok", "errors": 0}},
+             "L000002": {"sym_group": "L000001", "lean_check": {"status": "timeout", "errors": 0}},
+             "L000003": {"sym_group": None}}
+    cs = compile_status(metas, "r1")
+    assert cs["laws"]["L000001"]["elaborates"] is True and cs["laws"]["L000002"]["elaborates"] is None
+    assert "L000003" not in cs["laws"] and cs["run_id"] == "r1"

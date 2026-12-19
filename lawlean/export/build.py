@@ -112,6 +112,18 @@ def _existing_laws(dest: Path) -> set[str]:
     return {p.name for p in laws.iterdir() if (p / "meta.json").is_file()} if laws.is_dir() else set()
 
 
+def compile_status(metas: dict, run_id: str) -> dict:
+    """XK5: per law `elaborates` (True: the group's Lean compiled; False: it failed; None: timeout or unknown),
+    with the compile run id. Laws without a Lean check are left out."""
+    laws = {}
+    for uid, m in sorted(metas.items()):
+        lc = m.get("lean_check")
+        if lc:
+            laws[uid] = {"group": m["sym_group"], "elaborates": {"ok": True, "fail": False}.get(lc["status"]),
+                         "status": lc["status"], "errors": lc["errors"], "run_id": run_id}
+    return {"schema": "lawlean.compile_status/v1", "run_id": run_id, "laws": laws}
+
+
 def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit: str,
            max_bytes: int = MAX_BYTES, log=lambda msg: None, publish: bool = False,
            corpus: Path | None = None, sym_units: Path | None = None, lean_dest: Path | None = None) -> dict:
@@ -473,6 +485,9 @@ def export(dest: Path, roles: dict[str, Run], selected: list[str] | None, commit
     prov["activities"] = {**kept["activities"], **prov["activities"]}
     prov["chains"] = {**kept["chains"], **prov["chains"]}
     write_bytes(dest, "provenance.json", json_doc(prov))
+    if "compile" in roles:
+        # XK5: compile status per law as a regression field (the sym run's Lean of the group, not the exported files)
+        write_bytes(dest, "compile_status.json", json_doc(compile_status(metas, roles["compile"].run_id)))
     doc = {"schema": SCHEMA,
            "provenance": "provenance.json",
            "corpus_pins": [corpus_pin],
