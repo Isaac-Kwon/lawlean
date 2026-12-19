@@ -127,7 +127,7 @@ def annex_sanctions(a, cache: Cache, board: Board, dest: Path) -> None:
           "A duty is a candidate when its law, or a decree or rule under it (parent link of stage 01), has such an annex.",
           "Only titles are read: the annex files are not collected, so whether the annex really covers the duty is not checked.",
           f"Duties with no sanction-like annex in their law family stay unsanctioned: {stats['no_sanction_annex']:,}."],
-         {}, extra={"laws": laws_with},
+         {}, extra={"annex_laws": laws_with},
          chart={"title": "Candidates per law", "title_ko": "법령별 후보 수",
                 "points": [[r["title"], r["duties_with_annex"]] for r in laws_with[:20]]},
          scope=scope)

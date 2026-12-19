@@ -6,7 +6,7 @@
          [--laws L ...] [--sample N] [--plain]
 
 Needs analysis/unsanctioned_duties.csv under --graph and the cached licbyl list; makes no request.
-Writes rows.jsonl, summary.json, README.md, snapshot.jsonl, steps/, laws.jsonl and view.json. Rows are review candidates.
+Writes rows.jsonl, summary.json, README.md, snapshot.jsonl, steps/, annex_laws.jsonl and view.json. Rows are review candidates.
 """
 from __future__ import annotations
 

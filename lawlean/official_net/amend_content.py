@@ -195,4 +195,4 @@ def amendment_content(a, cache: Cache, board: Board, dest: Path, cfg: dict) -> N
           "partial": bool(cfg.get("partial")) or (listed is not None and stats["listed_without_answer"] > 0)},
          chart={"title": "Pairs by class", "title_ko": "분류별 대비 건수",
                 "points": [[c, stats[f"pair.{c}"]] for c in CLASSES]},
-         extra={"laws": laws}, scope=scope)
+         extra={"amend_laws": laws}, scope=scope)

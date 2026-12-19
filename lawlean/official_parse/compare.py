@@ -199,7 +199,7 @@ def parse_vs_official(job: Job) -> None:
     r = run(job, want_hashes=False)
     rows = [x for x in r["rows"]]
     rows.sort(key=lambda x: (x["class"], x["law_uid"], x["uid"]))
-    o_laws = job.table("laws.jsonl", r["laws"], intermediate=True)
+    o_laws = job.table("parse_laws.jsonl", r["laws"], intermediate=True)
     job.step("compare", "Compare the units of each law", "법령별 단위 비교", r["counts"], [o_laws])
     kinds = {k: dict(v) for k, v in r["by_kind"].items()}
     o_rows = job.table("rows.jsonl", rows)
@@ -251,7 +251,7 @@ Not compared: 부칙, 별표 and the headings (편장절관). Units below an ame
 wording is quoted from the amended law.
 
 Caveats: rows are review candidates, not errors. Either side can be the one that is off: law.go.kr text has its own
-layout quirks (lost spaces at line breaks, items inlined into a 항). The agreement per law is in `laws.jsonl`."""
+layout quirks (lost spaces at line breaks, items inlined into a 항). The agreement per law is in `parse_laws.jsonl`."""
 
 METHOD_I2 = """# Unit text hashes against law.go.kr (I2)
 
