@@ -56,9 +56,9 @@ def test_laws_fill_title_norm(tmp_path):
 
 
 def test_write_jsonl_does_not_truncate_a_linked_input(tmp_path):
-    src = tmp_path / "laws.jsonl"
+    src = tmp_path / "rows.jsonl"
     src.write_text('{"uid": "L1"}\n', encoding="utf-8")
-    dst = tmp_path / "view" / "laws.jsonl"
+    dst = tmp_path / "view" / "rows.jsonl"
     dst.parent.mkdir()
     os.link(src, dst)
     jobs.write_jsonl(dst, [{"per_law": 1}])
