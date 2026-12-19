@@ -13,7 +13,7 @@ from lawlean.corpus.ids import normalize_title
 from lawlean.graph.lawgo_links import head_fields
 from lawlean.platform import view
 
-from .job import Job, law_uid, records
+from .job import Job, law_uid, records, title_norm
 
 RE_REF = re.compile(r"별표\s*(?P<t>\d{1,3})(?:의(?P<tb>\d{1,3}))?(?!\d)|"
                     r"별지\s*(?:제\s*)?(?P<f>\d{1,4})\s*호(?:의\s*(?P<fb>\d{1,3}))?")
@@ -154,7 +154,7 @@ class Targets:
 
     def __init__(self, laws: dict[str, dict]) -> None:
         self.laws = laws
-        self.titles = {d["title_norm"]: u for u, d in laws.items()}
+        self.titles = {title_norm(d): u for u, d in laws.items()}
         self.children: dict[str, list[str]] = defaultdict(list)
         for u, d in laws.items():
             if d.get("parent_uid") in laws:
