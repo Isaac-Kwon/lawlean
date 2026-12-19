@@ -1348,3 +1348,15 @@ SUMMARY_KO.update({
     "analysis.official-rule-amendments": "행정규칙의 최근 개정 신구조문 대비 분류(일부 데이터)",
     "analysis.official-amendment-content": "법령별 최근 개정 신구조문 대비 분류(문구·번호·실질)",
 })
+
+# Wave 17, lane NH: history analyses (lawlean/official_hist)
+from lawlean.official_hist import registry as _official_hist  # noqa: E402
+
+for _sid, (_g, _n) in _official_hist.STAGE_COMMANDS.items():
+    SUMMARY_KO[_g + "." + _n] = _official_hist.SUMMARY_KO[_sid]
+KO.update({
+    "Rows of every class written to sample.jsonl for hand judgement (default 30; 0 = none).":
+        "직접 판정할 표본을 분류마다 이 개수만큼 sample.jsonl에 씁니다(기본값 30, 0이면 쓰지 않음).",
+    "Processes that read the cached bodies (0 = the smaller of 8 and the CPU count, 1 = one process). The result is identical for any value.":
+        "저장된 본문을 읽는 프로세스 수입니다(0이면 8과 CPU 수 중 작은 값, 1이면 프로세스 하나). 결과는 값과 관계없이 같습니다.",
+})
