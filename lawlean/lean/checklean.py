@@ -127,3 +127,49 @@ def cert_module(doc: dict, findings: list[dict], sym: dict) -> tuple[str | None,
         thms.append({"name": name, "code": f["code"], "at": f["at"], "info": f.get("info", "")})
     lines.append(f"end {ns}")
     return text + "\n".join(lines) + "\n", thms, ""
+
+
+# XK10: kernel-checked vacuity of the translation-defect layer (lawlean.lean.transdefects, codes TV1-TV3). Same
+# proof method as the N6/N7 certificates; a theorem that does not check means the skeleton verdict is not certified.
+VACUITY_CODES = ("TV1", "TV2", "TV3")
+
+
+def vacuity_certs(doc: dict, findings: list[dict]) -> tuple[str | None, list[dict], str]:
+    """Sym run Lean for one group + one theorem per TV finding (finding: {"code", "norm": full id}).
+    TV1/TV3: the norm never applies. TV2: it can never be violated."""
+    group = doc["law"]
+    ids = [full_id(n, group) for n in doc.get("norms") or []]
+    dup = [i for i, c in Counter(ids).items() if c > 1]
+    if dup:
+        return None, [], f"norm ids repeated in the group ({', '.join(dup[:3])}) — symir would not compile it"
+    try:
+        text, _ = to_lean(doc, allow_dangling=True, autofix=True)
+    except (SymError, KeyError, TypeError, ValueError) as e:
+        return None, [], f"symir: {str(e)[:160]}"
+    ns = f"Lawlean.SymRun.L{group.lstrip('L')}"
+    text = text.replace("namespace Lawlean.Sym.", "namespace Lawlean.SymRun.").replace("end Lawlean.Sym.", "end Lawlean.SymRun.")
+    text = text.replace("import Lawlean.Sym\n", "import Lawlean.Check\n", 1)
+    short = {i: decl_ident(lean_name(i, group)) for i in ids}
+    kinds = {full_id(n, group): n.get("kind") for n in doc.get("norms") or []}
+    thms, lines = [], ["", "/-! ## vacuity certificates (lawlean.lean.transdefects, XK10) -/", "",
+                      f"namespace {ns}", "open Lawlean Lawlean.Sym Lawlean.Check", ""]
+    for i, f in enumerate(findings):
+        if f["code"] not in VACUITY_CODES or f["norm"] not in short:
+            continue
+        nid, name = short[f["norm"]], f"vac{i}_{f['code']}"
+        if f["code"] == "TV2":
+            ful = ", Sym.NormB.fulfilled" if kinds.get(f["norm"]) == "obligation" else ""
+            lines += [f"/-- TV2 {f['norm']}: can never be violated -/",
+                      f"theorem {name} : ∀ w k, ¬ Sym.NormB.violatedBy {nid} w k := by",
+                      "  intro w k h",
+                      f"  simp only [Sym.NormB.violatedBy, Sym.NormB.applies{ful}, {nid}] at h",
+                      "  grind", ""]
+        else:
+            lines += [f"/-- {f['code']} {f['norm']}: never applies -/",
+                      f"theorem {name} : ∀ w k, ¬ Sym.NormB.applies {nid} w k := by",
+                      "  intro w k h",
+                      f"  simp only [Sym.NormB.applies, {nid}] at h",
+                      "  grind", ""]
+        thms.append({"name": name, "code": f["code"], "norm": f["norm"]})
+    lines.append(f"end {ns}")
+    return text + "\n".join(lines) + "\n", thms, ""

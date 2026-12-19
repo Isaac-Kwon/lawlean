@@ -28,7 +28,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from lawlean.lean.symir import Emitter, Parser, part_ident, to_lean, var_ident
+from lawlean.lean.symir import CORE_ROLES, Emitter, Parser, part_ident, to_lean, var_ident
 
 from .header import ROOT
 
@@ -143,6 +143,45 @@ def mutants(doc: dict, limit: int = 30) -> list[dict]:
                 out.append({"id": f"M{len(out) + 1:02d}", "operator": op, "target": target["id"],
                             "change": desc, "doc": m})
         k += 1
+    return out
+
+
+# Translation-defect injections (XK17): one document per defect class of lawlean.lean.transdefects, made by the
+# operators below. They are NOT part of OPERATORS (those mutate meaning for the Lean suite); these mutate the
+# translation, and the detector of that class must find each of them (tests/lean/test_transdefects_mutants.py).
+DEFECT_OPERATORS = {
+    "TD1": "repeat the first argument of the first two-place atom of cond",
+    "TD2": "wrap the act in a quantifier that rebinds the norm's first variable",
+    "TD3": "wrap the act in a quantifier over a fresh unused variable",
+    "TD4": "replace act by ⊤",
+    "TD5": "set exempt to cond",
+    "TD6": "negate act (obligation or prohibition only)",
+}
+
+
+def defect_mutants(doc: dict) -> list[dict]:
+    """[{id, class, target, change, doc}] for every norm and every class that applies (deterministic order)."""
+    out = []
+    for i, n in enumerate(doc.get("norms") or []):
+        if not n.get("vars"):
+            continue
+        x = n["vars"][0]
+        two = next(((a, b) for m in re.finditer(r"([^\s()∧∨¬∀∃.,]+)\(([^(),]+),\s*([^(),]+)\)", n.get("cond") or "")
+                    if m.group(1) not in CORE_ROLES
+                    for a, b in [(m.group(0), m.group(2))]), None)
+        edits = {"TD1": (("cond", n["cond"].replace(two[0], f"{two[0].split('(')[0]}({two[1]}, {two[1]})", 1)) if two else None),
+                 "TD2": ("act", f"∃ {x} . {n['act']}"),
+                 "TD3": ("act", f"∃ zz . {n['act']}"),
+                 "TD4": ("act", "⊤"),
+                 "TD5": (("exempt", n["cond"]) if n.get("cond") and n["cond"] != "⊤" else None),
+                 "TD6": (("act", f"¬ ({n['act']})") if n["kind"] in ("obligation", "prohibition") else None)}
+        for cls, edit in edits.items():
+            if edit is None:
+                continue
+            m = copy.deepcopy(doc)
+            m["norms"][i][edit[0]] = edit[1]
+            out.append({"id": f"D{len(out) + 1:03d}", "class": cls, "target": n["id"],
+                        "change": DEFECT_OPERATORS[cls], "doc": m})
     return out
 
 
