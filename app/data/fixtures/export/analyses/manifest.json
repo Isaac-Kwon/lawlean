@@ -44,9 +44,9 @@
    "gz_bytes": 1443
   },
   "map": {
-   "bytes": 16672,
+   "bytes": 16671,
    "files": 5,
-   "gz_bytes": 3505
+   "gz_bytes": 3508
   },
   "network": {
    "bytes": 2651,
@@ -54,9 +54,9 @@
    "gz_bytes": 1097
   },
   "re_bundles": {
-   "bytes": 1468,
+   "bytes": 2439,
    "files": 3,
-   "gz_bytes": 718
+   "gz_bytes": 992
   },
   "re_impact": {
    "bytes": 538,
@@ -64,9 +64,9 @@
    "gz_bytes": 407
   },
   "re_obligations": {
-   "bytes": 64,
+   "bytes": 1294,
    "files": 2,
-   "gz_bytes": 104
+   "gz_bytes": 658
   },
   "style": {
    "bytes": 5755,
@@ -94,7 +94,7 @@
   }
  ],
  "exporter": {
-  "commit": "97d17937aaf3b3952b989b972f3ba6622aad43a0",
+  "commit": "f0199e0c31c044f8d3c00d04375daf66092ec954",
   "dirty": false
  },
  "families": {
@@ -890,13 +890,13 @@
    "sha256": "7a6af64651660feb041a58bbfc6d096248a6fc6c99d821c38c0c76d48b1d20bd"
   },
   {
-   "bytes": 10414,
+   "bytes": 10413,
    "family": "map",
-   "gz_bytes": 2441,
+   "gz_bytes": 2444,
    "nodes": 17,
    "path": "map/lawmap.light.json",
    "rows": 37,
-   "sha256": "ccf8d25245a227740352f77bb7d0ac302d8499b90b0db780592c9dd643152ec5"
+   "sha256": "a19ea0e15dc1c31b92d3afce92f44e29f681f51f068e310efa5263f0565b166d"
   },
   {
    "bytes": 4109,
@@ -1160,11 +1160,11 @@
    "sha256": "7b66a57380d4796c3584067fa433d31656a84879799f956a59abbe8ce3141666"
   },
   {
-   "bytes": 950,
+   "bytes": 1921,
    "family": "re_bundles",
-   "gz_bytes": 474,
+   "gz_bytes": 748,
    "path": "re/bundles/001.jsonl",
-   "sha256": "5cdd5548832c7ae52dc59c2cc7c38f94bcef674f0ba58f7f38f3ba118dfb40f5"
+   "sha256": "a05690584ee057975df5b4ecfd6d07df4685440c3a5639d222034a4f79236210"
   },
   {
    "bytes": 42,
@@ -1198,11 +1198,11 @@
    "sha256": "8cb8172e4420bd73d2b1de19bff31106a8c5bc5e8a4cc917d9b0f058af1c63a5"
   },
   {
-   "bytes": 18,
+   "bytes": 1248,
    "family": "re_obligations",
-   "gz_bytes": 38,
+   "gz_bytes": 592,
    "path": "re/obligations/001.jsonl",
-   "sha256": "a8f28304ca1d81bd6b1fa764e21c5b743ad2b4885f1912b28d83fc50c578301a"
+   "sha256": "676ef8697757f17e7b6275e85337c288500622506315fabfda9bad4bf88ab1a0"
   },
   {
    "bytes": 46,
@@ -1243,6 +1243,8 @@
  ],
  "inputs": [
   {
+   "code_commit": null,
+   "code_dirty": null,
    "files": {
     "edges_lawgo_admrule.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "edges_lawgo_ordinance.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -1252,22 +1254,28 @@
    "stage": "graph"
   },
   {
+   "code_commit": null,
+   "code_dirty": null,
    "files": {
-    "lawmap.json": "3d9139d93cc3e6ef4e2f2ec1df425beaad1c5e7b38115d98ee71949c7f604f3d"
+    "lawmap.json": "0cc27f9fff45a8bd116be95bc5715eb0ed2b532bec5c44ee1113764cd7ed9239"
    },
    "manifest_sha256": "74752a75c65be43e00b3cee409be45ad6e0c6d1d61adbae61203481a4cee22db",
    "run_id": "20261213-000003-lawmap-0003",
    "stage": "lawmap"
   },
   {
+   "code_commit": null,
+   "code_dirty": null,
    "files": {
-    "bundles/": "82171f381135e529198870af527dd084ac3404b20ecf36610619e96953c9e536"
+    "bundles/": "f846fb1c6fc2db8b7c89370eddd6ee7b92c576c1f68f7b6339c8c786a1b904f6"
    },
    "manifest_sha256": "74752a75c65be43e00b3cee409be45ad6e0c6d1d61adbae61203481a4cee22db",
    "run_id": "20261213-000005-reader_bundle-0005",
    "stage": "reader_bundle"
   },
   {
+   "code_commit": null,
+   "code_dirty": null,
    "files": {
     "impact_articles.jsonl": "e44baea24ac6d597a9655c04d94a66f28110ed77f33973dce73bfb0379e4fe59",
     "impact_units.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -1277,14 +1285,18 @@
    "stage": "reader_impact"
   },
   {
+   "code_commit": null,
+   "code_dirty": null,
    "files": {
-    "obligations/": "213ae2e0cc38524b2c21c8e5c19bdc12609c325a459425df47a74591e0ef6ab1"
+    "obligations/": "0fdd2616ce61b1fe601088ffc0677c92791bcac51b32b15cd05449b3fb193d1b"
    },
    "manifest_sha256": "74752a75c65be43e00b3cee409be45ad6e0c6d1d61adbae61203481a4cee22db",
    "run_id": "20261213-000007-reader_obligations-0007",
    "stage": "reader_obligations"
   },
   {
+   "code_commit": null,
+   "code_dirty": null,
    "files": {
     "bodies.tsv": "0fa8de12cb108703f5fde5c4a12b9d6218f0a13e2a04c49a9438be2ce95fbd03",
     "body_edges.tsv": "7284f38a2c9d58174829de89af3fc73353332a586ddc8930bf4b3ed1aaeab28f",
@@ -1300,6 +1312,8 @@
    "stage": "survey_bodies"
   },
   {
+   "code_commit": null,
+   "code_dirty": null,
    "files": {
     "article_metrics.complexity.tsv": "f0c019fd35285f02aad03529b86b08dfe3e9c6208f7d218c87f793da057141a0",
     "by_ministry.tsv": "20adde22d72721e8a73c825206372a442e05ba837c811acb8ec1f0f164d1ad7e",
@@ -1314,6 +1328,8 @@
    "stage": "survey_complexity"
   },
   {
+   "code_commit": null,
+   "code_dirty": null,
    "files": {
     "by_ministry.tsv": "f6ecf5ac8f898574575c331bac23a9d74d0284f659dda86248e14a3bc617e392",
     "counts.json": "13b447fae68c910abaf7300e64c837f87d72beb8dadca6c2e675a805b197c861",
@@ -1327,6 +1343,8 @@
    "stage": "survey_delegation_scope"
   },
   {
+   "code_commit": null,
+   "code_dirty": null,
    "files": {
     "communities.tsv": "a92a86d38b257034e3b8da3ddea98f7f9ac0a0e129f0bfd15883435971335315",
     "community_mismatch.tsv": "d31029a3b5a5640b8e3830a6bb9a66555286e8e0b5aa1ea6724a521821b6a8c4",
@@ -1341,6 +1359,8 @@
    "stage": "survey_network"
   },
   {
+   "code_commit": null,
+   "code_dirty": null,
    "files": {
     "by_ministry.tsv": "a8df61a8cf75cb9a09d535bcf048ae9509a81ebe7b3437689e7e4004114300a1",
     "by_promulgation_year.tsv": "7205ca6adc5bf3dd3da58f2608935e5c2ba6e71826132101fde46187f16f5776",
@@ -1375,9 +1395,13 @@
   "statute_text": "not exported; read from the pinned corpus"
  },
  "schema": "lawlean.analyses/v1",
+ "superseded_inputs": {
+  "note": "these inputs read a graph run that has since been superseded; they are not rerun yet",
+  "runs": []
+ },
  "total": {
-  "bytes": 38662,
+  "bytes": 40862,
   "files": 48,
-  "gz_bytes": 12363
+  "gz_bytes": 13194
  }
 }

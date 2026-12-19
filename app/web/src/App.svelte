@@ -136,6 +136,10 @@
     {#await import("./views/ChartsView.svelte") then m}<m.default {source} />{/await}
   {:else if router.route.view === "structure"}
     {#await import("./views/StructureView.svelte") then m}<m.default {source} tab={router.route.tab} />{/await}
+  {:else if router.route.view === "read"}
+    {#await import("./views/ReadView.svelte") then m}<m.default {source} uid={router.route.uid} />{/await}
+  {:else if router.route.view === "duties"}
+    {#await import("./views/DutiesView.svelte") then m}<m.default {source} law={router.route.law} />{/await}
   {:else if router.route.view === "ego"}
     {#await import("./views/EgoView.svelte") then m}<m.default {source} uid={router.route.uid} />{/await}
   {:else if router.route.view === "analysis"}
