@@ -84,7 +84,7 @@ def world(tmp_path):
 
 def analyse(world, name, *extra):
     dest = world / "out" / name
-    code = script(f"official_terms_{name}").main(["--units", str(world / "graph"), "--graph", str(world / "graph"),
+    code = script(f"official_terms_{name}").main(["--units", str(world / "graph"), *([] if name == "parallel" else ["--graph", str(world / "graph")]),
                                                   "--cache", str(world / "cache"), "--dest", str(dest), "--plain", *extra])
     assert code == 0
     doc = view.load(dest)
