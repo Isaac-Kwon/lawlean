@@ -499,7 +499,13 @@ def _run_locked(cfg, store, stage, run, params, sources, echo) -> None:
                 env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(ml), env.get("PYTHONPATH")]))
         if stage.resource_class in ("llm", "io"):
             env.update(secret_env())
+        before = input_state(sources)
         code = _spawn(stage, argv, env, work, log_path, echo) if partial.needs_script(run) else 0
+        changed = changed_inputs(before)
+        if changed:      # an input of another run is shared by hard links: a stage must never write through its name
+            run.set_status("failed", {"message": "stage changed its input in place: " + ", ".join(changed[:5]),
+                                      "log": "logs/stage.log"})
+            return
         if stage.resource_class == "llm":
             run.m["model"] = partial.model_record(run, work, env)
         invocation.update(ended_at=runs.now(), exit_code=code)
@@ -536,6 +542,32 @@ def _run_locked(cfg, store, stage, run, params, sources, echo) -> None:
         now, why = store.adopt_first(run, pins.pinned())
         run.m["adoption"] = {"current": now} if now else {"current": False, "reason": why}
         run.save()
+
+
+def input_state(sources) -> dict[Path, tuple[int, int]]:
+    """(size, mtime_ns) of every input file a stage is given, before it runs."""
+    out: dict[Path, tuple[int, int]] = {}
+    for src, o in sources:
+        p = src.path(o)
+        for f in ([p] if p.is_file() else [f for _, f in runs.dir_listing(p)] if p.is_dir() else []):
+            st = f.stat()
+            out[f] = (st.st_size, st.st_mtime_ns)
+    return out
+
+
+def changed_inputs(before: dict[Path, tuple[int, int]]) -> list[str]:
+    """The input files whose size or mtime differs from `before`. Hard links share one inode with the run they come
+    from, so a write through a work/ name shows here; a replaced name (atomicio) leaves the source untouched."""
+    bad = []
+    for f, was in before.items():
+        try:
+            st = f.stat()
+            now = (st.st_size, st.st_mtime_ns)
+        except OSError:
+            now = None
+        if now != was:
+            bad.append(f.as_posix())
+    return sorted(bad)
 
 
 def _record_reads(store: runs.Store, run: runs.Run, log: Path) -> None:

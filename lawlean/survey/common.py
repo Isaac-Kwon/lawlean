@@ -10,6 +10,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterable, Iterator
 
+from lawlean.platform import atomicio
 from lawlean.platform import pins as pins_mod
 from lawlean.platform import progress as prog
 from lawlean.platform import runfiles
@@ -88,7 +89,7 @@ def read_tsv(path: Path) -> list[dict]:
 
 
 def write_json(path: Path, doc) -> None:
-    path.write_text(json.dumps(doc, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    atomicio.write_text(path, json.dumps(doc, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
 
 
 def split_stats(rows: list[dict], key: str, value) -> dict:

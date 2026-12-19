@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 from typing import Callable
 
-from lawlean.platform import dashkit, progress as job_progress, runfiles, runs
+from lawlean.platform import atomicio, dashkit, progress as job_progress, runfiles, runs
 from lawlean.quality import runio
 from lawlean.quality.stagerun import stage_run
 
@@ -137,9 +137,4 @@ def _rel(p: str) -> str:
 
 
 def write_jsonl(path: Path, rows, count: bool = False) -> int:
-    n = 0
-    with path.open("w", encoding="utf-8", newline="\n") as fh:
-        for r in rows:
-            fh.write(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n")
-            n += 1
-    return n
+    return atomicio.write_jsonl(path, rows, separators=(",", ":"))
