@@ -37,6 +37,7 @@ from dataclasses import dataclass, field
 from lawlean.cli import envvars, helptext, providers
 from lawlean.officialcheck import registry as officialcheck
 from lawlean.official_net import registry as _official_net
+from lawlean.official_terms import registry as _official_terms
 from lawlean.interp import registry as _interp
 from lawlean.platform import partial, stages, tools
 
@@ -89,6 +90,7 @@ STAGE_COMMANDS = {
     "q7_rule_checks": ("quality", "rule-checks"),
     "index_build": ("export", "index"),
     **_official_net.STAGE_COMMANDS,
+    **_official_terms.STAGE_COMMANDS,
 }
 STAGE_COMMANDS.update(officialcheck.COMMANDS)
 from lawlean.official_parse import registry as _official_parse  # noqa: E402

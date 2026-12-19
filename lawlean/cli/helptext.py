@@ -1348,3 +1348,8 @@ SUMMARY_KO.update({
     "analysis.official-rule-amendments": "행정규칙의 최근 개정 신구조문 대비 분류(일부 데이터)",
     "analysis.official-amendment-content": "법령별 최근 개정 신구조문 대비 분류(문구·번호·실질)",
 })
+
+# Lane NT: N9 N10 C3 (lawlean/official_terms)
+from lawlean.official_terms import registry as _official_terms  # noqa: E402
+
+SUMMARY_KO.update(_official_terms.SUMMARY_KO)

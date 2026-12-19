@@ -513,6 +513,10 @@ from lawlean.official_net import registry as _official_net  # noqa: E402  (LG2 a
 STAGES.extend(_official_net.stages(Stage, In, Out))
 ART.update(_official_net.ART)
 ARTIFACT_DOC.update(_official_net.ARTIFACT_DOC)
+from lawlean.official_terms import registry as _official_terms  # noqa: E402  (lane NT: N9 N10 C3)
+STAGES.extend(_official_terms.stages(Stage, In, Out))
+ART.update(_official_terms.ART)
+ARTIFACT_DOC.update(_official_terms.ARTIFACT_DOC)
 
 from lawlean.interp import registry as _interp  # noqa: E402  (LG7 analyses of the interpretations, E1-E8)
 STAGES.extend(_interp.stages(Stage, In, Out))
