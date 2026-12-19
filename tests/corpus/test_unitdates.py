@@ -18,7 +18,7 @@ pytestmark = pytest.mark.skipif(not KR.is_dir(), reason="pinned corpus not avail
 DATE = "20261212"
 FUTURE = "20270101"
 
-# law -> staged article numbers (num, branch) of PLAN_KLL 3.1 that the pinned text holds
+# law -> staged article numbers (num, branch) of the staged-article set (not yet in force on 2026-12-12) that the pinned text holds
 STAGED = {
     "형사소송법": [(59, 3), (197, 4), (260, 0), (261, 0)],
     "행정소송법": [(9, 0), (10, 0)],
