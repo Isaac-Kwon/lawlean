@@ -110,6 +110,8 @@ RUN_DIR_PARAMS: dict[str, tuple[str, ...]] = {"02_build_graph": ("rule_records",
 
 from lawlean.interp import registry as _interp  # noqa: E402  (LG7)
 RUN_DIR_PARAMS.update(_interp.run_dir_params())
+from lawlean.annex import registry as _annex  # noqa: E402  (lane NX)
+RUN_DIR_PARAMS.update(_annex.RUN_DIR_PARAMS)
 
 
 def flag_of(name: str, opt: Opt) -> str:

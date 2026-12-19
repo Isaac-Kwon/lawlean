@@ -1372,3 +1372,22 @@ KO.update({
     "Processes that read the cached bodies (0 = the smaller of 8 and the CPU count, 1 = one process). The result is identical for any value.":
         "저장된 본문을 읽는 프로세스 수입니다(0이면 8과 CPU 수 중 작은 값, 1이면 프로세스 하나). 결과는 값과 관계없이 같습니다.",
 })
+
+# NX: N4 N5a annex content (lawlean/annex)
+from lawlean.annex import registry as _annex  # noqa: E402
+
+SUMMARY_KO.update({
+    "analysis.annex-sanction-tables": "과태료·과징금 부과기준과 행정처분기준 별표의 위반 행: 금액을 법률상 상한과, 인용 조문을 고정 말뭉치와 대조",
+    "analysis.annex-ordinance-fines": "조례 본문과 별표에서 지방자치법 제34조의 상한(1,000만원)을 넘는 과태료(한글 숫자 포함)",
+})
+KO.update({
+    "Directory of the collected annex files; default: <law.go.kr cache>/files.":
+        "수집한 별표 파일의 디렉터리입니다. 기본값은 <법제처 캐시>/files입니다.",
+    "Run id of an extract_rules run, or a sanctions.jsonl path: adds the ceiling check.":
+        "extract_rules 실행 ID 또는 sanctions.jsonl 경로입니다. 법률상 상한 대조를 더합니다.",
+    "Also try this many seeded annex files of every list (laws, rules, ordinances) and count the readable ones per format.":
+        "법령·행정규칙·자치법규 별표 목록마다 고정 시드로 이만큼의 파일을 더 읽어 형식별로 읽힌 수를 셉니다.",
+    "Ceiling in won; default 10,000,000 (Local Autonomy Act, article 34).": "상한(원). 기본값은 10,000,000원(지방자치법 제34조)입니다.",
+    "Rows per class written to sample.jsonl for hand judgement (default 30).":
+        "직접 판정할 표본으로 분류마다 sample.jsonl에 쓰는 행 수입니다(기본값 30).",
+})

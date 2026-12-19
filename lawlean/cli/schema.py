@@ -98,6 +98,8 @@ STAGE_COMMANDS.update(_official_hist.STAGE_COMMANDS)
 from lawlean.official_parse import registry as _official_parse  # noqa: E402
 STAGE_COMMANDS.update(_official_parse.COMMANDS)
 STAGE_COMMANDS.update(_interp.COMMANDS)
+from lawlean.annex import registry as _annex  # noqa: E402
+STAGE_COMMANDS.update(_annex.STAGE_COMMANDS)
 
 # option dest -> (provider, provider_args)
 BY_NAME = {
