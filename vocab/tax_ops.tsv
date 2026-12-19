@@ -1,0 +1,22 @@
+id	form	operation	pattern	example_uid	example_source	note
+minus_take	A에서 B를 뺀/공제한/차감한 금액	minus	에서\s.{1,120}?(?:뺀|공제한|차감한|공제하여|공제하고|공제한다|뺀다|차감하여|차감한다)	L001565.A15.I2	법률	subtraction written with the base first
+minus_apply	A에서 B공제를 적용한 금액	minus	에서\s.{1,120}?(?:공제|감면)(?:\([^()]{1,80}\))?(?:을|를)\s*적용(?:한|하여|하고)	L001565.A14.P2	법률	deduction applied to a base ("에서 …공제(…)를 적용한 금액")
+minus_exclude	A에서 B를 제외한 금액	minus	에서\s.{1,120}?제외한\s*(?:금액|나머지|잔액|세액|수입금액|소득금액)	L001565.A119.I6	법률	exclusion that leaves an amount (not a set)
+plus_add	A에 B를 더한/가산한 금액	plus	(?:에|와|과)\s.{1,100}?(?:더한|가산한|더하여|가산하여|더하고|가산하고|가산액)	L001565.A15.I3	법률	addition written with the base first
+sum_total	합한/합산한 금액, 합계액	sum	(?:합한|합산한|합산하여|합하여)\s*(?:금액|액|총액)?|합계액|합계금액|합산액	L001565.A4.P1.I1	법률	sum over several amounts
+times_multiply	A에 B를 곱한 금액	times	(?:을|를)\s*곱(?:한|하여|하고)|곱한\s*(?:금액|액)|곱하여	L001565.A17.P3.I5	법률	multiplication, usually by a rate
+apply_rate	세율을 적용하여 계산한 금액	times-rate	(?:세율|비율|율)(?:을|를)\s*(?:각각\s*)?적용하여\s*(?:계산한|산출한|산정한)|에\s*(?:세율|비율)(?:을|를)\s*적용	L001565.A55.P1	법률	rate applied to a base
+rate_fraction	100분의 N, N분의 M	rate	\d+(?:,\d+)*분의\s*\d+(?:\.\d+)?	L001565.A17.P3	법률	fraction written out ("100분의 6")
+rate_percent	N퍼센트	rate	\d+(?:\.\d+)?\s*퍼센트|\d+(?:\.\d+)?\s*%	L001565.A48.P1.I2	법률	percentage written out
+divide	A를 B로 나눈 금액	divide	(?:으로|로)\s*나눈|나누어|나눈\s*(?:금액|값)	L001565.A17.P4	법률	division, e.g. per month or per person
+min_of	중 적은 금액	min	중\s*(?:적은|작은)\s*(?:금액|것|액|세액|수|쪽)|(?:적은|작은)\s*금액	L001565.A34.P3.I2.S1	법률	the smaller of several amounts
+max_of	중 큰 금액	max	중\s*(?:많은|큰)\s*(?:금액|것|액|세액|수|쪽)|(?:많은|큰)\s*금액	L001565.A15.I2	법률	the larger of several amounts
+cap_limit	한도로 한다, 초과할 수 없다	cap	(?:을|를)\s*한도로|한도(?:로|액|를|는|이다)|초과할\s*수\s*없|초과하지\s*아니하는\s*(?:범위|금액)|넘지\s*아니하는\s*(?:범위|금액)	L001565.A2_2.P1	법률	upper limit on an amount
+floor_zero	영보다 적은 경우 영으로 본다	floor-at-zero	(?:영|0)\s*(?:원)?\s*보다\s*(?:적|작)은|음수|영\s*(?:원)?\s*으로\s*(?:본다|한다)|공제하지\s*아니한다	L001565.A45.P2	법률	amount below zero counts as zero (or no deduction)
+excess_over	초과하는 금액	excess-over	초과하는\s*(?:금액|부분|분|액)|초과금액|초과액	L001565.A17.P2.I1	법률	amount over a threshold
+choose_by	중 어느 하나를 선택	choose-by-condition	중\s*(?:어느\s*)?(?:하나|한)\s*(?:를|을|에)\s*(?:선택|적용)|선택하여\s*(?:적용|공제)|중\s*(?:어느\s*하나에\s*해당)	L001565.A16.P1.I13	법률	choice or condition-dependent branch
+round_cut	단수 절사, 반올림	round	(?:미만|이하)의?\s*(?:단수|금액|부분)?.{0,12}(?:버린다|절사|계산하지|없는\s*것으로)|반올림|단수(?:가\s*있|는)	L001565.A65.P1	법률	rounding or cut-off rule
+delegated_amount	대통령령으로 정하는 금액	delegated-amount	(?:대통령령|총리령|기획재정부령|부령)(?:으로|으로서)\s*정하는\s*(?:금액|비율|율|한도|한도액|기준금액|액|세율)	L001565.A12.I3.S5	법률	amount or rate left to a lower rule
+formula_where	다음의 계산식에 따라 계산한 금액	formula	(?:다음(?:의)?\s*계산식|아래의?\s*계산식|다음\s*산식)	L001565.A22.P3	법률	a displayed formula follows
+rate_table	box-drawing 세율표	rate-table	[┌├]─.*┬|│[^│\n]*(?:이하|초과)[^│\n]*│	L001565.A34.P2.I2	법률	bracket table in box drawing
+amount_total	총액/합계/총수입금액 형 이름 금액	named-amount	(?:총수입금액|필요경비|과세표준|산출세액|결정세액|납부할\s*세액|총결정세액|기납부세액|소득금액)	L001565.A2_2.P1	법률	named amount of the chain (vocabulary hit, not an operation)
