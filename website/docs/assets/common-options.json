@@ -91,6 +91,7 @@
     "analysis.reader-lint",
     "analysis.reader-obligations",
     "analysis.reader-similar",
+    "analysis.structure-baseline",
     "analysis.survey-abbrev",
     "analysis.survey-bodies",
     "analysis.survey-boilerplate",
@@ -278,6 +279,7 @@
     "analysis.reader-lint",
     "analysis.reader-obligations",
     "analysis.reader-similar",
+    "analysis.structure-baseline",
     "analysis.survey-abbrev",
     "analysis.survey-bodies",
     "analysis.survey-boilerplate",
@@ -465,6 +467,7 @@
     "analysis.reader-lint",
     "analysis.reader-obligations",
     "analysis.reader-similar",
+    "analysis.structure-baseline",
     "analysis.survey-abbrev",
     "analysis.survey-bodies",
     "analysis.survey-boilerplate",
@@ -648,6 +651,7 @@
     "analysis.reader-lint",
     "analysis.reader-obligations",
     "analysis.reader-similar",
+    "analysis.structure-baseline",
     "analysis.survey-abbrev",
     "analysis.survey-bodies",
     "analysis.survey-boilerplate",
@@ -831,6 +835,7 @@
     "analysis.reader-lint",
     "analysis.reader-obligations",
     "analysis.reader-similar",
+    "analysis.structure-baseline",
     "analysis.survey-abbrev",
     "analysis.survey-bodies",
     "analysis.survey-boilerplate",
@@ -1014,6 +1019,7 @@
     "analysis.reader-lint",
     "analysis.reader-obligations",
     "analysis.reader-similar",
+    "analysis.structure-baseline",
     "analysis.survey-abbrev",
     "analysis.survey-bodies",
     "analysis.survey-boilerplate",
@@ -1580,5 +1586,5 @@
   ]
  },
  "schema": "lawlean.common-options/v1",
- "total_commands": 164
+ "total_commands": 165
 }

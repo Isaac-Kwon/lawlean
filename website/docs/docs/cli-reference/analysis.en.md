@@ -71,6 +71,7 @@ Rule-based analyses over the corpus and the graph.
 | [`reader-lint`](#analysis-reader-lint) | Draft lint: `complexity`, `style`, `abbreviations`, `delegation` scope and citations of pasted draft text (RE5) |
 | [`reader-obligations`](#analysis-reader-obligations) | Per-actor obligation sheets: `filings`, `deadlines`, `forms`, `sanctions` (RE2) |
 | [`reader-similar`](#analysis-reader-similar) | Similar-provision finder: nearest boilerplate cluster members and the majority form (RE4) |
+| [`structure-baseline`](#analysis-structure-baseline) | Deterministic structure baseline (`condition`, `exception`, `effect`, `ending` class from the Kiwi clause split) against the IR norm fields per 본문/항, with a disagreement list for selective reruns (XK8) |
 | [`survey-abbrev`](#analysis-survey-abbrev) | Defined-term and abbreviation consistency review candidates (PA4) |
 | [`survey-bodies`](#analysis-survey-bodies) | Registry of bodies created by statute, who refers to them, near-duplicate names (PA9) |
 | [`survey-boilerplate`](#analysis-survey-boilerplate) | Boilerplate clusters (shingles + MinHash), deviants and 양벌규정 without the due-care proviso (PA6) |
@@ -2227,6 +2228,33 @@ lawlean-cli analysis reader-similar --graph <GRAPH>
 | `--seed` | `integer` | `20261213` |  | free number | seed of the MinHash (the adopted PA6 run used 20261213) |
 | `--index-cache` | `path` |  |  | free path | directory that keeps the built index between runs |
 | `--judgements` | `path` |  |  | free path | json with the hand judgement of the queries (kept in the run, precision in counts) |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis structure-baseline` { #analysis-structure-baseline }
+
+Deterministic structure baseline (`condition`, `exception`, `effect`, `ending` class from the Kiwi clause split) against the IR norm fields per 본문/항, with a disagreement list for selective reruns (XK8)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.structure-baseline">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis structure-baseline --graph <GRAPH> --sym <SYM>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--graph` | `string` |  | yes | from `runs` | graph run (id under out/runs or directory) |
+| `--sym` | `path` |  | yes | from `sym_runs` | sym run directory with answers.jsonl |
+| `--laws` | `string` |  |  | from `laws` | Comma-separated law uids to work on. |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |

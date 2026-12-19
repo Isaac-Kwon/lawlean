@@ -995,6 +995,7 @@
     "analysis.reader-lint",
     "analysis.reader-obligations",
     "analysis.reader-similar",
+    "analysis.structure-baseline",
     "analysis.survey-abbrev",
     "analysis.survey-bodies",
     "analysis.survey-boilerplate",
@@ -3276,6 +3277,17 @@
     }
    ],
    "from": "graph.build",
+   "to": "analysis.structure-baseline"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--graph",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
    "to": "analysis.survey-abbrev"
   },
   {
@@ -3808,6 +3820,17 @@
    ],
    "from": "llm.sym-run",
    "to": "analysis.quantity-anchor"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "sym_answers",
+     "option": "--sym",
+     "required": true
+    }
+   ],
+   "from": "llm.sym-run",
+   "to": "analysis.structure-baseline"
   },
   {
    "artifacts": [
@@ -4648,6 +4671,7 @@
    "analysis.reader-lint",
    "analysis.reader-obligations",
    "analysis.reader-similar",
+   "analysis.structure-baseline",
    "analysis.survey-abbrev",
    "analysis.survey-bodies",
    "analysis.survey-boilerplate",
@@ -12180,6 +12204,95 @@
    "summary": "Similar-provision finder: nearest boilerplate cluster members and the majority form (RE4)",
    "summary_ko": "비슷한 조항 찾기: 가장 가까운 상투 문구 군집 구성원과 군집의 다수 문언 (RE4)",
    "target": "tool_analysis_reader_similar"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.structure-baseline",
+   "inputs": [
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--graph",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "sym_answers",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--sym",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "structure-baseline",
+   "options": {
+    "graph": {
+     "help": "graph run (id under out/runs or directory)",
+     "help_ko": "그래프 실행 (out/runs 아래의 ID 또는 디렉터리)",
+     "multiple": false,
+     "type": "string"
+    },
+    "sym": {
+     "help": "sym run directory with answers.jsonl",
+     "help_ko": "answers.jsonl이 든 sym 실행 디렉터리",
+     "multiple": false,
+     "type": "path"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--graph",
+     "name": "graph",
+     "positional": false,
+     "type": "string"
+    },
+    {
+     "flag": "--sym",
+     "name": "sym",
+     "positional": false,
+     "type": "path"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Deterministic structure baseline (`condition`, `exception`, `effect`, `ending` class from the Kiwi clause split) against the IR norm fields per 본문/항, with a disagreement list for selective reruns (XK8)",
+   "summary_ko": "본문·항을 규칙(Kiwi 절 분리)으로 조건·예외·효과·종결 유형으로 나누어 IR 규범 필드와 단위별로 맞대고, 선택 재실행 후보를 냄 (XK8)",
+   "target": "tool_analysis_structure_baseline"
   },
   {
    "env": [
