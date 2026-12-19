@@ -110,6 +110,10 @@ RUN_DIR_PARAMS: dict[str, tuple[str, ...]] = {"02_build_graph": ("rule_records",
 
 from lawlean.interp import registry as _interp  # noqa: E402  (LG7)
 RUN_DIR_PARAMS.update(_interp.run_dir_params())
+from lawlean.annex import registry as _annex  # noqa: E402  (lane NX)
+RUN_DIR_PARAMS.update(_annex.RUN_DIR_PARAMS)
+from lawlean.signals import registry as _signals  # noqa: E402  (lane NV)
+RUN_DIR_PARAMS.update(_signals.run_dir_params())
 
 
 def flag_of(name: str, opt: Opt) -> str:
@@ -431,6 +435,14 @@ for _it in _interp.ITEMS:
         if _p not in (*_interp.COMMON, *_it.params):
             _see = next(x for x in _interp.ITEMS if _p in x.params)
             MANAGED[_it.stage]["--" + _p.replace("_", "-")] = Managed(_NOT_HERE.format(_see.command), "analysis." + _see.command)
+
+_NOT_HERE_SIG = "an option of another item of scripts/signals_check.py; see {}"
+for _it in _signals.ITEMS:
+    MANAGED.setdefault(_it.stage, {})
+    for _p in (*_signals.RUNS, "years", "scope", "reps", "seed", "targets"):
+        if _p not in (*_signals.COMMON, *_it.params):
+            _see = next(x for x in _signals.ITEMS if _p in x.params)
+            MANAGED[_it.stage]["--" + _p.replace("_", "-")] = Managed(_NOT_HERE_SIG.format(_see.command), "analysis." + _see.command)
 
 # LG6: --findings belongs to official-unknown-words only
 for _i in _officialcheck.ITEMS:

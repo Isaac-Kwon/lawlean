@@ -1352,6 +1352,18 @@ SUMMARY_KO.update({
     "analysis.official-ordinance-reasons": "자치법규 제개정 이유의 규칙 기반 분류",
 })
 
+# NL (wave 17): rules and ordinances (lawlean/official_local)
+SUMMARY_KO.update({
+    "analysis.official-review-deadline": "행정규칙 재검토기한 조항(주기형·고정형)과 기한이 지난 규칙",
+    "analysis.official-ordinance-basis": "법령 근거가 보이지 않는 의무·벌칙 조례 조문",
+    "analysis.official-ordinance-deviation": "같은 이름 조례의 숫자를 지자체 간 비교한 편차",
+})
+KO.update({
+    "Restrict to these rules or ordinances (uid or title).": "이 행정규칙·조례만 봅니다(uid 또는 제명).",
+    "Seeded rows per class written to sample.jsonl for hand judgement (default 30; 0: none).":
+        "직접 판정할 표본 행 수를 분류마다 sample.jsonl에 씁니다(고정 시드, 기본값 30, 0이면 쓰지 않음).",
+})
+
 # LG10: A8 B6 B10 E7 F2 (lawlean/official_net)
 SUMMARY_KO.update({
     "analysis.official-list-topics": "본문 없이 목록만 수집한 해석례의 제목 주제 통계",
@@ -1360,3 +1372,47 @@ SUMMARY_KO.update({
     "analysis.official-rule-amendments": "행정규칙의 최근 개정 신구조문 대비 분류(일부 데이터)",
     "analysis.official-amendment-content": "법령별 최근 개정 신구조문 대비 분류(문구·번호·실질)",
 })
+
+# Wave 17, lane NH: history analyses (lawlean/official_hist)
+from lawlean.official_hist import registry as _official_hist  # noqa: E402
+
+for _sid, (_g, _n) in _official_hist.STAGE_COMMANDS.items():
+    SUMMARY_KO[_g + "." + _n] = _official_hist.SUMMARY_KO[_sid]
+KO.update({
+    "Rows of every class written to sample.jsonl for hand judgement (default 30; 0 = none).":
+        "직접 판정할 표본을 분류마다 이 개수만큼 sample.jsonl에 씁니다(기본값 30, 0이면 쓰지 않음).",
+    "Processes that read the cached bodies (0 = the smaller of 8 and the CPU count, 1 = one process). The result is identical for any value.":
+        "저장된 본문을 읽는 프로세스 수입니다(0이면 8과 CPU 수 중 작은 값, 1이면 프로세스 하나). 결과는 값과 관계없이 같습니다.",
+})
+
+# NX: N4 N5a annex content (lawlean/annex)
+from lawlean.annex import registry as _annex  # noqa: E402
+
+SUMMARY_KO.update({
+    "analysis.annex-sanction-tables": "과태료·과징금 부과기준과 행정처분기준 별표의 위반 행: 금액을 법률상 상한과, 인용 조문을 고정 말뭉치와 대조",
+    "analysis.annex-ordinance-fines": "조례 본문과 별표에서 지방자치법 제34조의 상한(1,000만원)을 넘는 과태료(한글 숫자 포함)",
+})
+KO.update({
+    "Directory of the collected annex files; default: <law.go.kr cache>/files.":
+        "수집한 별표 파일의 디렉터리입니다. 기본값은 <법제처 캐시>/files입니다.",
+    "Run id of an extract_rules run, or a sanctions.jsonl path: adds the ceiling check.":
+        "extract_rules 실행 ID 또는 sanctions.jsonl 경로입니다. 법률상 상한 대조를 더합니다.",
+    "Also try this many seeded annex files of every list (laws, rules, ordinances) and count the readable ones per format.":
+        "법령·행정규칙·자치법규 별표 목록마다 고정 시드로 이만큼의 파일을 더 읽어 형식별로 읽힌 수를 셉니다.",
+    "Ceiling in won; default 10,000,000 (Local Autonomy Act, article 34).": "상한(원). 기본값은 10,000,000원(지방자치법 제34조)입니다.",
+    "Rows per class written to sample.jsonl for hand judgement (default 30).":
+        "직접 판정할 표본으로 분류마다 sample.jsonl에 쓰는 행 수입니다(기본값 30).",
+})
+# Lane NT: N9 N10 C3 (lawlean/official_terms)
+from lawlean.official_terms import registry as _official_terms  # noqa: E402
+
+SUMMARY_KO.update(_official_terms.SUMMARY_KO)
+# NV: outside validation and interpretation cases (lawlean/signals): the texts live with the items
+from lawlean.signals import registry as _signals  # noqa: E402
+
+for _i in _signals.ITEMS:
+    SUMMARY_KO["analysis." + _i.command] = _i.summary_ko
+    for _p in (*_signals.COMMON, *_i.params):
+        _, _en, _ko = _signals.PARAMS[_p]
+        STAGE_PARAM[_i.stage, _p] = _en
+        KO[_en] = _ko

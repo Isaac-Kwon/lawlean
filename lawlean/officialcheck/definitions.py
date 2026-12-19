@@ -197,7 +197,7 @@ def outside(job: Job) -> None:
     pairs = sum(sum(n.values()) for n in per_term.values())
     out = sum(n["outside"] for n in per_term.values())
     o_rows = job.table("rows.jsonl", rows)
-    o_laws = job.table("laws.jsonl", per_law, intermediate=True)
+    o_laws = job.table("definition_laws.jsonl", per_law, intermediate=True)
     job.step("scan", "Terms each law uses and whether the law's family defines them", "법령이 쓰는 용어와 소속 계열의 정의 여부",
              {"laws": len(per_law), "pairs": pairs, "pairs_outside_only": out}, [o_laws, o_rows])
     by_class = dict(sorted(Counter(r["class"] for r in rows).items()))

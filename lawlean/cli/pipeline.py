@@ -17,9 +17,14 @@ import sys
 from pathlib import Path
 
 from lawlean.cli import schema
+from lawlean.annex import registry as _annex
 from lawlean.interp import registry as _interp
+from lawlean.signals import registry as _signals
 from lawlean.officialcheck import registry as officialcheck
 from lawlean.official_net import registry as _official_net
+from lawlean.official_hist import registry as _official_hist
+from lawlean.official_local import registry as _official_local
+from lawlean.official_terms import registry as _official_terms
 from lawlean.official_parse import registry as _official_parse
 from lawlean.platform import executor, pins, runs
 
@@ -51,8 +56,13 @@ def skip_reason(cfg, sid: str, params: dict) -> str | None:
         return "no collected law.go.kr answers under data/collection/lawgo-api (run `collection lawgo-collect-all`)"
     return (officialcheck.skip_reason(cfg.data, sid, params)
             or _official_net.skip_reason(cfg, sid, params)
+            or _official_hist.skip_reason(cfg, sid, params)
+            or _official_local.skip_reason(cfg, sid, params)
+            or _annex.skip_reason(cfg, sid, params)
+            or _official_terms.skip_reason(cfg, sid, params)
             or _official_parse.skip_reason(cfg.data, sid, params)
-            or _interp.skip_reason(cfg.data, sid, params))
+            or _interp.skip_reason(cfg.data, sid, params)
+            or _signals.skip_reason(cfg.data, sid, params))
 
 
 def run(cfg, cmd: schema.Command, v: dict, quiet: bool = False) -> int:

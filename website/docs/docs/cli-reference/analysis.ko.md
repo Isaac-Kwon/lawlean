@@ -6,7 +6,9 @@
 |---|---|
 | [`adr-measure`](#analysis-adr-measure) | 설계 결정 기록(ADR)에 인용한 측정값 (Q3.2) |
 | [`analyses`](#analysis-analyses) | 그래프에 대한 규칙 기반 분석 |
+| [`annex-ordinance-fines`](#analysis-annex-ordinance-fines) | 조례 본문과 별표에서 지방자치법 제34조의 상한(1,000만원)을 넘는 과태료(한글 숫자 포함) |
 | [`annex-refs`](#analysis-annex-refs) | 공식 목록에 없는 별표와 서식 번호 인용 (F1) |
+| [`annex-sanction-tables`](#analysis-annex-sanction-tables) | 과태료·과징금 부과기준과 행정처분기준 별표의 위반 행: 금액을 법률상 상한과, 인용 조문을 고정 말뭉치와 대조 |
 | [`base-vocab`](#analysis-base-vocab) | 말뭉치에서 기본 어휘로 가는 링크 |
 | [`base-vocab-build`](#analysis-base-vocab-build) | 기본 어휘 파일 만들기 |
 | [`clauses`](#analysis-clauses) | 절 나누기와 조사 역할 후보 (Q1.2) |
@@ -19,6 +21,7 @@
 | [`implicit-terms`](#analysis-implicit-terms) | 법령 간 암묵적 용어 링크 |
 | [`interp-bai`](#analysis-interp-bai) | 감사원 사전컨설팅 의견이 인용하는 조문과 판단 후보 (E8) |
 | [`interp-bodies`](#analysis-interp-bodies) | 해석기관과 인용 법령 소관부처의 대조 (E6) |
+| [`interp-cases`](#analysis-interp-cases) | 개인정보 보호법 묶음과 시범 법령에 대해 공식 해석례를 시험 사례 후보로 정리 (E4) |
 | [`interp-index`](#analysis-interp-index) | 해석례가 인용하는 조문을 단위 ID로 색인하고 건수를 셈 (E1) |
 | [`interp-stale`](#analysis-interp-stale) | 해석 이후 조문이 바뀌었거나 법령이 개정된 해석례 후보 (E5) |
 | [`interp-vs-findings`](#analysis-interp-vs-findings) | 검토 후보가 해석례가 있는 규정에 놓이는지 확인 (E2) |
@@ -33,31 +36,41 @@
 | [`official-article-dates`](#analysis-official-article-dates) | 조문별 시행일과 시행 예정 버전이 바꾸는 조문 |
 | [`official-batch-corpus`](#analysis-official-batch-corpus) | 제출한 배치가 쓴 말뭉치 버전과 고정 버전 비교 |
 | [`official-citation-marks`](#analysis-official-citation-marks) | 위임 답변이 인용으로 표시한 법령과 그래프 인용의 비교 |
+| [`official-constitutional`](#analysis-official-constitutional) | 개정이 인용한 헌법불합치·위헌 결정과 결정에서 공포까지의 기간 |
 | [`official-cross-ministry`](#analysis-official-cross-ministry) | 한 부처에서 다른 부처로 가는 위임 |
 | [`official-definitions`](#analysis-official-definitions) | 법령용어사전의 정의 대비 우리 정의어 추출의 재현율 (D1) |
 | [`official-delegation-agreement`](#analysis-official-delegation-agreement) | 위임 유형별로 법제처 목록과 그래프의 일치도 비교 |
 | [`official-delegation-depth`](#analysis-official-delegation-depth) | 위임 사슬의 깊이와 팬아웃 |
+| [`official-delegation-lag`](#analysis-official-delegation-lag) | 위임 조문이 생기거나 바뀐 뒤 하위 규정이 마련되기까지의 기간 |
 | [`official-deleted-refs`](#analysis-official-deleted-refs) | 폐지·삭제된 대상에 대한 인용과 날짜 |
 | [`official-english-lag`](#analysis-official-english-lag) | 영문본이 한글 본문보다 뒤처진 정도 |
 | [`official-everyday-terms`](#analysis-official-everyday-terms) | 일상용어와 연결된 법령용어의 동의어 색인 (D6) |
 | [`official-hierarchy`](#analysis-official-hierarchy) | 우리 상위법 연결과 법제처 체계도의 비교, 상위법 없는 법령 |
+| [`official-history-stats`](#analysis-official-history-stats) | 모든 버전의 개정 이력 통계(조문 생존, 제정 직후 개정, 벌칙 변경, 복잡도) |
 | [`official-homonyms`](#analysis-official-homonyms) | 공식 정의에서 뜻이 다를 수 있는 동음이의 용어 (D4) |
 | [`official-lex-specialis`](#analysis-official-lex-specialis) | 특별법과 일반법의 쌍과 그 근거 |
 | [`official-list-topics`](#analysis-official-list-topics) | 본문 없이 목록만 수집한 해석례의 제목 주제 통계 |
 | [`official-local-coverage`](#analysis-official-local-coverage) | 조례에 위임하는 법령 조문별 자치법규가 연결된 지자체 수 |
 | [`official-notice-delegation`](#analysis-official-notice-delegation) | 행정규칙(고시) 위임이 admrule-kr에 연결되는 정도 |
+| [`official-oldnew-agreement`](#analysis-official-oldnew-agreement) | 우리 이력 차이와 법제처 신구조문 대비표의 일치도 |
+| [`official-ordinance-basis`](#analysis-official-ordinance-basis) | 법령 근거가 보이지 않는 의무·벌칙 조례 조문 |
 | [`official-ordinance-delegation`](#analysis-official-ordinance-delegation) | 법령 조문과 법제처가 연결한 조례 조문을 조례 본문과 대조 |
+| [`official-ordinance-deviation`](#analysis-official-ordinance-deviation) | 같은 이름 조례의 숫자를 지자체 간 비교한 편차 |
 | [`official-ordinance-reasons`](#analysis-official-ordinance-reasons) | 자치법규 제개정 이유의 규칙 기반 분류 |
 | [`official-outside-definitions`](#analysis-official-outside-definitions) | 해당 법령에는 정의가 없고 다른 법령에만 정의된 용어 (D3) |
+| [`official-parallel-articles`](#analysis-official-parallel-articles) | 한영 대응 조문, 대응률, 명명용 용어집 후보 |
 | [`official-redelegation`](#analysis-official-redelegation) | 법률은 시행령까지만 정하고 시행령이 다시 위임하는 조문 |
 | [`official-relation-types`](#analysis-official-relation-types) | 법령 간 관계 유형과 인용 그래프 비교 |
 | [`official-renames`](#analysis-official-renames) | 법령의 옛 제명을 아직 인용하는 곳 (C2) |
 | [`official-renumbering`](#analysis-official-renumbering) | 이동된 조문의 옛 번호를 그대로 인용하는 곳 |
 | [`official-repealed`](#analysis-official-repealed) | 현행 법령 목록에 없는 고정 법령의 사유와 날짜 |
+| [`official-review-deadline`](#analysis-official-review-deadline) | 행정규칙 재검토기한 조항(주기형·고정형)과 기한이 지난 규칙 |
 | [`official-rule-amendments`](#analysis-official-rule-amendments) | 행정규칙의 최근 개정 신구조문 대비 분류(일부 데이터) |
 | [`official-rule-owners`](#analysis-official-rule-owners) | 행정규칙의 소관부처와 담당부서 |
 | [`official-rule-pins`](#analysis-official-rule-pins) | 목록보다 오래된 행정규칙·자치법규 고정본 |
 | [`official-term-conflicts`](#analysis-official-term-conflicts) | 법령용어사전에서 정의가 서로 다른 용어 (D2) |
+| [`official-term-scope`](#analysis-official-term-scope) | 정의 범위 밖에서 쓰인 정의어(공식 용어-조문 연결 대비) |
+| [`official-term-translations`](#analysis-official-term-translations) | 같은 법령용어의 영문본 간 번역 차이 |
 | [`official-unknown-words`](#analysis-official-unknown-words) | 법령에 없는 단어가 공식 법령용어인지 일상용어인지 분류 (D5) |
 | [`open-texture`](#analysis-open-texture) | 개방적 구조(open texture) 목록 |
 | [`predicates`](#analysis-predicates) | 절 끝 술어와 행위 계열 |
@@ -71,6 +84,7 @@
 | [`reader-lint`](#analysis-reader-lint) | 초안 점검: 붙여 넣은 초안의 복잡도, 문체, 약칭, 위임 범위, 인용 (RE5) |
 | [`reader-obligations`](#analysis-reader-obligations) | 주체별 의무 시트: 신고, 기한, 서식, 벌칙 (RE2) |
 | [`reader-similar`](#analysis-reader-similar) | 비슷한 조항 찾기: 가장 가까운 상투 문구 군집 구성원과 군집의 다수 문언 (RE4) |
+| [`signal-validation`](#analysis-signal-validation) | 검토 신호(복잡도·포괄위임·관용구 이탈·깨진 인용·용어 충돌)가 외부 증거(해석례·개정·결정)와 맞는지 순위상관과 리프트로 측정 (N8) |
 | [`survey-abbrev`](#analysis-survey-abbrev) | 정의된 용어와 약칭의 일관성 검토 후보 (PA4) |
 | [`survey-bodies`](#analysis-survey-bodies) | 법령이 만든 기구의 목록, 이를 인용하는 곳, 비슷한 이름 (PA9) |
 | [`survey-boilerplate`](#analysis-survey-boilerplate) | 상투 문구 군집(shingle과 MinHash), 벗어난 문구, 주의 의무 단서가 없는 양벌규정 (PA6) |
@@ -148,6 +162,39 @@ lawlean-cli analysis analyses --job
 | `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
 | `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
 
+### `analysis annex-ordinance-fines` { #analysis-annex-ordinance-fines }
+
+조례 본문과 별표에서 지방자치법 제34조의 상한(1,000만원)을 넘는 과태료(한글 숫자 포함)
+
+종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.annex-ordinance-fines">명령 흐름</a>
+
+조례 본문과 별표에서 지방자치법 제34조의 상한(1,000만원)을 넘는 과태료(한글 숫자 포함). 앞선 실행의 산출물을 읽습니다: `docs_ordinance`, `laws`, `units_ordinance` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `annex_ordinance_fines`.
+
+**예시**
+
+```bash
+lawlean-cli analysis annex-ordinance-fines
+lawlean-cli analysis annex-ordinance-fines --job
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--files` | `string` |  |  | 자유 입력 (text) | 수집한 별표 파일의 디렉터리입니다. 기본값은 <법제처 캐시>/files입니다. |
+| `--cap` | `integer` |  |  | 자유 입력 (number) | 상한(원). 기본값은 10,000,000원(지방자치법 제34조)입니다. |
+| `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다 (uid 또는 제명). |
+| `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본으로 분류마다 sample.jsonl에 쓰는 행 수입니다(기본값 30). |
+| `--snapshot` | `string` |  |  | 자유 입력 (path) | 이전 실행이 기록한 캐시 파일만 읽습니다(실행 ID, 디렉터리 또는 파일). |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
 ### `analysis annex-refs` { #analysis-annex-refs }
 
 공식 목록에 없는 별표와 서식 번호 인용 (F1)
@@ -173,6 +220,40 @@ lawlean-cli analysis annex-refs --job
 | `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다 (uid 또는 제명). |
 | `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본 행 수를 sample.jsonl에 씁니다 (고정 시드). |
 | `--settle` | `number` |  |  | 자유 입력 (number) | 이 초 수 안에 쓰인 캐시 파일은 건너뜁니다 (수집기가 쓰는 중일 수 있습니다). |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis annex-sanction-tables` { #analysis-annex-sanction-tables }
+
+과태료·과징금 부과기준과 행정처분기준 별표의 위반 행: 금액을 법률상 상한과, 인용 조문을 고정 말뭉치와 대조
+
+종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.annex-sanction-tables">명령 흐름</a>
+
+과태료·과징금 부과기준과 행정처분기준 별표의 위반 행: 금액을 법률상 상한과, 인용 조문을 고정 말뭉치와 대조. 앞선 실행의 산출물을 읽습니다: `laws`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `annex_sanction_tables`.
+
+**예시**
+
+```bash
+lawlean-cli analysis annex-sanction-tables
+lawlean-cli analysis annex-sanction-tables --job
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--files` | `string` |  |  | 자유 입력 (text) | 수집한 별표 파일의 디렉터리입니다. 기본값은 <법제처 캐시>/files입니다. |
+| `--sanctions` | `string` |  |  | 자유 입력 (path) | extract_rules 실행 ID 또는 sanctions.jsonl 경로입니다. 법률상 상한 대조를 더합니다. |
+| `--census` | `integer` |  |  | 자유 입력 (number) | 법령·행정규칙·자치법규 별표 목록마다 고정 시드로 이만큼의 파일을 더 읽어 형식별로 읽힌 수를 셉니다. |
+| `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다 (uid 또는 제명). |
+| `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본으로 분류마다 sample.jsonl에 쓰는 행 수입니다(기본값 30). |
+| `--snapshot` | `string` |  |  | 자유 입력 (path) | 이전 실행이 기록한 캐시 파일만 읽습니다(실행 ID, 디렉터리 또는 파일). |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
@@ -551,6 +632,43 @@ lawlean-cli analysis interp-bodies --job
 | `--settle` | `number` |  |  | 자유 입력 (number) | 이 초 수 안에 쓰인 캐시 파일은 건너뜁니다 (수집기가 쓰는 중일 수 있습니다). |
 | `--index` | `string` |  |  | `runs`에서 | 모든 해석례를 다시 읽는 대신 해석 색인 실행의 인용을 다시 씁니다 (실행 ID 또는 디렉터리). |
 | `--fields` | `string` |  |  | 자유 입력 (text) | 인용을 읽을 해석례 항목(쉼표로 구분). 기본값은 안건명,질의요지,관련법령입니다. |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis interp-cases` { #analysis-interp-cases }
+
+개인정보 보호법 묶음과 시범 법령에 대해 공식 해석례를 시험 사례 후보로 정리 (E4)
+
+종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.interp-cases">명령 흐름</a>
+
+개인정보 보호법 묶음과 시범 법령에 대해 공식 해석례를 시험 사례 후보로 정리 (E4). 앞선 실행의 산출물을 읽습니다: `laws`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `tool_output`.
+
+**예시**
+
+```bash
+lawlean-cli analysis interp-cases
+lawlean-cli analysis interp-cases --job
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--cache` | `string` |  |  | 자유 입력 (path) | law.go.kr 캐시 디렉터리입니다. 기본값은 data/collection/lawgo-api입니다. |
+| `--snapshot` | `string` |  |  | `runs`에서 | 이 분석의 이전 실행과 같은 캐시 파일을 읽습니다 (실행 ID 또는 디렉터리). |
+| `--date` | `string` |  |  | 자유 입력 (text) | 기준일 YYYY-MM-DD. 기본값은 2026-12-09입니다. |
+| `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다 (uid 또는 제명). |
+| `--sample` | `integer` |  |  | 자유 입력 (number) | 분류마다 직접 판정할 표본 행 수를 sample.jsonl에 씁니다 (고정 시드). 기본값은 30이고 0이면 쓰지 않습니다. |
+| `--settle` | `number` |  |  | 자유 입력 (number) | 이 초 수 안에 쓰인 캐시 파일은 건너뜁니다 (수집기가 쓰는 중일 수 있습니다). |
+| `--interp-index` | `string` |  |  | `runs`에서 | 해석례 색인 실행(E1) (실행 ID 또는 디렉터리). 기본값은 그 단계의 현재 실행입니다. |
+| `--targets` | `string` |  |  | `lawgo_targets`에서 | 사례를 뽑을 대상 법령. 묶음 이름(`pipa`, `pilot`) 또는 법령 uid를 쉼표로 구분합니다. 기본값은 `pipa,pilot`입니다. |
+| `--seed` | `integer` |  |  | 자유 입력 (number) | 부트스트랩과 표본 추출의 시드. 기본값은 20261219입니다. |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
@@ -1029,6 +1147,38 @@ lawlean-cli analysis official-citation-marks --job
 | `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
 | `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
 
+### `analysis official-constitutional` { #analysis-official-constitutional }
+
+개정이 인용한 헌법불합치·위헌 결정과 결정에서 공포까지의 기간
+
+종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.official-constitutional">명령 흐름</a>
+
+개정이 인용한 헌법불합치·위헌 결정과 결정에서 공포까지의 기간. 앞선 실행의 산출물을 읽습니다: `laws` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `official_constitutional`.
+
+**예시**
+
+```bash
+lawlean-cli analysis official-constitutional
+lawlean-cli analysis official-constitutional --job
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다(uid, 법령ID 또는 제명). |
+| `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본을 분류마다 이 개수만큼 sample.jsonl에 씁니다(기본값 30, 0이면 쓰지 않음). |
+| `--workers` | `integer` |  |  | 자유 입력 (number) | 저장된 본문을 읽는 프로세스 수입니다(0이면 8과 CPU 수 중 작은 값, 1이면 프로세스 하나). 결과는 값과 관계없이 같습니다. |
+| `--snapshot` | `string` |  |  | 자유 입력 (path) | 이전 실행이 기록한 캐시 파일만 읽습니다(실행 ID, 디렉터리 또는 파일). |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
 ### `analysis official-cross-ministry` { #analysis-official-cross-ministry }
 
 한 부처에서 다른 부처로 가는 위임
@@ -1147,6 +1297,39 @@ lawlean-cli analysis official-delegation-depth --job
 | `--snapshot` | `string` |  |  | 자유 입력 (path) | 이전 실행이 기록한 캐시 파일만 읽습니다(실행 ID, 디렉터리 또는 파일). |
 | `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다 (uid 또는 제명). |
 | `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본 행 수를 sample.jsonl에 씁니다 (고정 시드). |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis official-delegation-lag` { #analysis-official-delegation-lag }
+
+위임 조문이 생기거나 바뀐 뒤 하위 규정이 마련되기까지의 기간
+
+종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.official-delegation-lag">명령 흐름</a>
+
+위임 조문이 생기거나 바뀐 뒤 하위 규정이 마련되기까지의 기간. 앞선 실행의 산출물을 읽습니다: `laws` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `official_delegation_lag`.
+
+**예시**
+
+```bash
+lawlean-cli analysis official-delegation-lag
+lawlean-cli analysis official-delegation-lag --job
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--date` | `string` |  |  | 자유 입력 (text) | 기준일(YYYYMMDD). 기본값은 코퍼스 고정일입니다. |
+| `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다(uid, 법령ID 또는 제명). |
+| `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본을 분류마다 이 개수만큼 sample.jsonl에 씁니다(기본값 30, 0이면 쓰지 않음). |
+| `--workers` | `integer` |  |  | 자유 입력 (number) | 저장된 본문을 읽는 프로세스 수입니다(0이면 8과 CPU 수 중 작은 값, 1이면 프로세스 하나). 결과는 값과 관계없이 같습니다. |
+| `--snapshot` | `string` |  |  | 자유 입력 (path) | 이전 실행이 기록한 캐시 파일만 읽습니다(실행 ID, 디렉터리 또는 파일). |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
@@ -1275,6 +1458,39 @@ lawlean-cli analysis official-hierarchy --job
 |---|---|---|---|---|---|
 | `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다 (uid 또는 제명). |
 | `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본 행 수를 sample.jsonl에 씁니다 (고정 시드). |
+| `--snapshot` | `string` |  |  | 자유 입력 (path) | 이전 실행이 기록한 캐시 파일만 읽습니다(실행 ID, 디렉터리 또는 파일). |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis official-history-stats` { #analysis-official-history-stats }
+
+모든 버전의 개정 이력 통계(조문 생존, 제정 직후 개정, 벌칙 변경, 복잡도)
+
+종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.official-history-stats">명령 흐름</a>
+
+모든 버전의 개정 이력 통계(조문 생존, 제정 직후 개정, 벌칙 변경, 복잡도). 앞선 실행의 산출물을 읽습니다: `laws` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `official_history_stats`.
+
+**예시**
+
+```bash
+lawlean-cli analysis official-history-stats
+lawlean-cli analysis official-history-stats --job
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--date` | `string` |  |  | 자유 입력 (text) | 기준일(YYYYMMDD). 기본값은 코퍼스 고정일입니다. |
+| `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다(uid, 법령ID 또는 제명). |
+| `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본을 분류마다 이 개수만큼 sample.jsonl에 씁니다(기본값 30, 0이면 쓰지 않음). |
+| `--workers` | `integer` |  |  | 자유 입력 (number) | 저장된 본문을 읽는 프로세스 수입니다(0이면 8과 CPU 수 중 작은 값, 1이면 프로세스 하나). 결과는 값과 관계없이 같습니다. |
 | `--snapshot` | `string` |  |  | 자유 입력 (path) | 이전 실행이 기록한 캐시 파일만 읽습니다(실행 ID, 디렉터리 또는 파일). |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
@@ -1443,6 +1659,69 @@ lawlean-cli analysis official-notice-delegation --job
 | `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
 | `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
 
+### `analysis official-oldnew-agreement` { #analysis-official-oldnew-agreement }
+
+우리 이력 차이와 법제처 신구조문 대비표의 일치도
+
+종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.official-oldnew-agreement">명령 흐름</a>
+
+우리 이력 차이와 법제처 신구조문 대비표의 일치도. 앞선 실행의 산출물을 읽습니다: `laws` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `official_oldnew_agreement`.
+
+**예시**
+
+```bash
+lawlean-cli analysis official-oldnew-agreement
+lawlean-cli analysis official-oldnew-agreement --job
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다(uid, 법령ID 또는 제명). |
+| `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본을 분류마다 이 개수만큼 sample.jsonl에 씁니다(기본값 30, 0이면 쓰지 않음). |
+| `--workers` | `integer` |  |  | 자유 입력 (number) | 저장된 본문을 읽는 프로세스 수입니다(0이면 8과 CPU 수 중 작은 값, 1이면 프로세스 하나). 결과는 값과 관계없이 같습니다. |
+| `--snapshot` | `string` |  |  | 자유 입력 (path) | 이전 실행이 기록한 캐시 파일만 읽습니다(실행 ID, 디렉터리 또는 파일). |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis official-ordinance-basis` { #analysis-official-ordinance-basis }
+
+법령 근거가 보이지 않는 의무·벌칙 조례 조문
+
+종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.official-ordinance-basis">명령 흐름</a>
+
+법령 근거가 보이지 않는 의무·벌칙 조례 조문. 앞선 실행의 산출물을 읽습니다: `docs_ordinance`, `laws`, `units_ordinance` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `official_local_ordinance_basis`.
+
+**예시**
+
+```bash
+lawlean-cli analysis official-ordinance-basis
+lawlean-cli analysis official-ordinance-basis --job
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--snapshot` | `string` |  |  | 자유 입력 (path) | 이전 실행이 기록한 캐시 파일만 읽습니다(실행 ID, 디렉터리 또는 파일). |
+| `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 행정규칙·조례만 봅니다(uid 또는 제명). |
+| `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본 행 수를 분류마다 sample.jsonl에 씁니다(고정 시드, 기본값 30, 0이면 쓰지 않음). |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
 ### `analysis official-ordinance-delegation` { #analysis-official-ordinance-delegation }
 
 법령 조문과 법제처가 연결한 조례 조문을 조례 본문과 대조
@@ -1465,6 +1744,37 @@ lawlean-cli analysis official-ordinance-delegation --job
 | `--snapshot` | `string` |  |  | 자유 입력 (path) | 이전 실행이 기록한 캐시 파일만 읽습니다(실행 ID, 디렉터리 또는 파일). |
 | `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다 (uid 또는 제명). |
 | `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본 행 수를 sample.jsonl에 씁니다 (고정 시드). |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis official-ordinance-deviation` { #analysis-official-ordinance-deviation }
+
+같은 이름 조례의 숫자를 지자체 간 비교한 편차
+
+종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.official-ordinance-deviation">명령 흐름</a>
+
+같은 이름 조례의 숫자를 지자체 간 비교한 편차. 앞선 실행의 산출물을 읽습니다: `docs_ordinance`, `laws`, `units_ordinance` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `official_local_standard_deviation`.
+
+**예시**
+
+```bash
+lawlean-cli analysis official-ordinance-deviation
+lawlean-cli analysis official-ordinance-deviation --job
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--snapshot` | `string` |  |  | 자유 입력 (path) | 이전 실행이 기록한 캐시 파일만 읽습니다(실행 ID, 디렉터리 또는 파일). |
+| `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 행정규칙·조례만 봅니다(uid 또는 제명). |
+| `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본 행 수를 분류마다 sample.jsonl에 씁니다(고정 시드, 기본값 30, 0이면 쓰지 않음). |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
@@ -1530,6 +1840,37 @@ lawlean-cli analysis official-outside-definitions --job
 | `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다 (uid 또는 제명). |
 | `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본 행 수를 sample.jsonl에 씁니다 (고정 시드). |
 | `--settle` | `number` |  |  | 자유 입력 (number) | 이 초 수 안에 쓰인 캐시 파일은 건너뜁니다 (수집기가 쓰는 중일 수 있습니다). |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis official-parallel-articles` { #analysis-official-parallel-articles }
+
+한영 대응 조문, 대응률, 명명용 용어집 후보
+
+종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.official-parallel-articles">명령 흐름</a>
+
+한영 대응 조문, 대응률, 명명용 용어집 후보. 앞선 실행의 산출물을 읽습니다: `laws`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `official_parallel_articles`.
+
+**예시**
+
+```bash
+lawlean-cli analysis official-parallel-articles
+lawlean-cli analysis official-parallel-articles --job
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--snapshot` | `string` |  |  | 자유 입력 (path) | 이전 실행이 기록한 캐시 파일만 읽습니다(실행 ID, 디렉터리 또는 파일). |
+| `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다 (uid 또는 제명). |
+| `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본 행 수를 sample.jsonl에 씁니다 (고정 시드). |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
@@ -1700,6 +2041,38 @@ lawlean-cli analysis official-repealed --job
 | `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
 | `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
 
+### `analysis official-review-deadline` { #analysis-official-review-deadline }
+
+행정규칙 재검토기한 조항(주기형·고정형)과 기한이 지난 규칙
+
+종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.official-review-deadline">명령 흐름</a>
+
+행정규칙 재검토기한 조항(주기형·고정형)과 기한이 지난 규칙. 앞선 실행의 산출물을 읽습니다: `docs_admrule`, `laws`, `units_admrule` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `official_local_review_deadline`.
+
+**예시**
+
+```bash
+lawlean-cli analysis official-review-deadline
+lawlean-cli analysis official-review-deadline --job
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--date` | `string` |  |  | 자유 입력 (text) | 기준일(YYYYMMDD). 기본값은 코퍼스 고정일입니다. |
+| `--snapshot` | `string` |  |  | 자유 입력 (path) | 이전 실행이 기록한 캐시 파일만 읽습니다(실행 ID, 디렉터리 또는 파일). |
+| `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 행정규칙·조례만 봅니다(uid 또는 제명). |
+| `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본 행 수를 분류마다 sample.jsonl에 씁니다(고정 시드, 기본값 30, 0이면 쓰지 않음). |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
 ### `analysis official-rule-amendments` { #analysis-official-rule-amendments }
 
 행정규칙의 최근 개정 신구조문 대비 분류(일부 데이터)
@@ -1818,6 +2191,68 @@ lawlean-cli analysis official-term-conflicts --job
 | `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다 (uid 또는 제명). |
 | `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본 행 수를 sample.jsonl에 씁니다 (고정 시드). |
 | `--settle` | `number` |  |  | 자유 입력 (number) | 이 초 수 안에 쓰인 캐시 파일은 건너뜁니다 (수집기가 쓰는 중일 수 있습니다). |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis official-term-scope` { #analysis-official-term-scope }
+
+정의 범위 밖에서 쓰인 정의어(공식 용어-조문 연결 대비)
+
+종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.official-term-scope">명령 흐름</a>
+
+정의 범위 밖에서 쓰인 정의어(공식 용어-조문 연결 대비). 앞선 실행의 산출물을 읽습니다: `laws`, `terms`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `official_term_scope`.
+
+**예시**
+
+```bash
+lawlean-cli analysis official-term-scope
+lawlean-cli analysis official-term-scope --job
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--snapshot` | `string` |  |  | 자유 입력 (path) | 이전 실행이 기록한 캐시 파일만 읽습니다(실행 ID, 디렉터리 또는 파일). |
+| `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다 (uid 또는 제명). |
+| `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본 행 수를 sample.jsonl에 씁니다 (고정 시드). |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis official-term-translations` { #analysis-official-term-translations }
+
+같은 법령용어의 영문본 간 번역 차이
+
+종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.official-term-translations">명령 흐름</a>
+
+같은 법령용어의 영문본 간 번역 차이. 앞선 실행의 산출물을 읽습니다: `laws`, `terms` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `official_term_translations`.
+
+**예시**
+
+```bash
+lawlean-cli analysis official-term-translations
+lawlean-cli analysis official-term-translations --job
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--snapshot` | `string` |  |  | 자유 입력 (path) | 이전 실행이 기록한 캐시 파일만 읽습니다(실행 ID, 디렉터리 또는 파일). |
+| `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다 (uid 또는 제명). |
+| `--sample` | `integer` |  |  | 자유 입력 (number) | 직접 판정할 표본 행 수를 sample.jsonl에 씁니다 (고정 시드). |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
@@ -2227,6 +2662,53 @@ lawlean-cli analysis reader-similar --graph <GRAPH>
 | `--seed` | `integer` | `20261213` |  | 자유 입력 (number) | MinHash 시드 (채택된 PA6 실행은 20261213을 썼습니다) |
 | `--index-cache` | `path` |  |  | 자유 입력 (path) | 만든 색인을 실행 사이에 보관하는 디렉터리 |
 | `--judgements` | `path` |  |  | 자유 입력 (path) | 질의를 손으로 판정한 json (실행에 보관하며 정밀도는 counts에 기록합니다) |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis signal-validation` { #analysis-signal-validation }
+
+검토 신호(복잡도·포괄위임·관용구 이탈·깨진 인용·용어 충돌)가 외부 증거(해석례·개정·결정)와 맞는지 순위상관과 리프트로 측정 (N8)
+
+종류: 단계 (manifest가 있는 실행을 만듦); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.signal-validation">명령 흐름</a>
+
+검토 신호(복잡도·포괄위임·관용구 이탈·깨진 인용·용어 충돌)가 외부 증거(해석례·개정·결정)와 맞는지 순위상관과 리프트로 측정 (N8). 앞선 실행의 산출물을 읽습니다: `laws`, `units` (--input-run으로 다른 실행을 지정하지 않으면 해당 산출 단계의 현재 실행). 쓰는 산출물: `tool_output`.
+
+**예시**
+
+```bash
+lawlean-cli analysis signal-validation
+lawlean-cli analysis signal-validation --job
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--cache` | `string` |  |  | 자유 입력 (path) | law.go.kr 캐시 디렉터리입니다. 기본값은 data/collection/lawgo-api입니다. |
+| `--snapshot` | `string` |  |  | `runs`에서 | 이 분석의 이전 실행과 같은 캐시 파일을 읽습니다 (실행 ID 또는 디렉터리). |
+| `--date` | `string` |  |  | 자유 입력 (text) | 기준일 YYYY-MM-DD. 기본값은 2026-12-09입니다. |
+| `--laws` (반복 가능) | `string` |  |  | `laws`에서; `@파일` 가능 | 이 법령만 봅니다 (uid 또는 제명). |
+| `--sample` | `integer` |  |  | 자유 입력 (number) | 분류마다 직접 판정할 표본 행 수를 sample.jsonl에 씁니다 (고정 시드). 기본값은 30이고 0이면 쓰지 않습니다. |
+| `--settle` | `number` |  |  | 자유 입력 (number) | 이 초 수 안에 쓰인 캐시 파일은 건너뜁니다 (수집기가 쓰는 중일 수 있습니다). |
+| `--complexity` | `string` |  |  | `runs`에서 | 조문 복잡도 실행(PA2) (실행 ID 또는 디렉터리). 기본값은 그 단계의 현재 실행입니다. |
+| `--delegation-scope` | `string` |  |  | `runs`에서 | 위임 범위 실행(PA7) (실행 ID 또는 디렉터리). 기본값은 그 단계의 현재 실행입니다. |
+| `--boilerplate` | `string` |  |  | `runs`에서 | 관용구 실행(PA6) (실행 ID 또는 디렉터리). 기본값은 그 단계의 현재 실행입니다. |
+| `--verify` | `string` |  |  | `runs`에서 | 인용 점검 실행(verify_refs) (실행 ID 또는 디렉터리). 기본값은 그 단계의 현재 실행입니다. |
+| `--term-conflicts` | `string` |  |  | `runs`에서 | 용어 충돌 실행(`official-term-conflicts`) (실행 ID 또는 디렉터리). 기본값은 그 단계의 현재 실행입니다. |
+| `--interp-index` | `string` |  |  | `runs`에서 | 해석례 색인 실행(E1) (실행 ID 또는 디렉터리). 기본값은 그 단계의 현재 실행입니다. |
+| `--amendment-content` | `string` |  |  | `runs`에서 | 최근 개정 신구조문 실행(B6) (실행 ID 또는 디렉터리). 기본값은 그 단계의 현재 실행입니다. |
+| `--hist-n1` | `string` |  |  | 자유 입력 (text) | 개정이 인용한 헌법불합치·위헌 결정 표(N1): 실행 ID, 디렉터리 또는 rows 파일. 없으면 건너뜁니다. |
+| `--hist-n7` | `string` |  |  | 자유 입력 (text) | 개정 이력 통계 표(N7): 실행 ID, 디렉터리 또는 rows 파일. 없으면 건너뜁니다. |
+| `--years` | `integer` |  |  | 자유 입력 (number) | 개정 결과를 보는 기준일 이전 기간(년). 기본값은 5입니다. |
+| `--scope` | `string` |  |  | 다음 중 하나 `in_force`, `all` | 대상 법령. 기준일에 시행 중인 법령 또는 고정된 모든 법령입니다. 기본값은 in_force입니다. |
+| `--reps` | `integer` |  |  | 자유 입력 (number) | 95% 구간을 위한 부트스트랩 반복 수. 기본값은 200입니다. |
+| `--seed` | `integer` |  |  | 자유 입력 (number) | 부트스트랩과 표본 추출의 시드. 기본값은 20261219입니다. |
+| `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
+| `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |

@@ -184,7 +184,7 @@ def conflicts(job: Job) -> None:
     many.sort(key=lambda r: (not r["among_statutes"].startswith("differs_"), r["class"], -r["n_definitions"], r["term"]))
     rows = [r for r in many if r["class"].startswith("differs_")]
     by_class = dict(sorted(Counter(r["class"] for r in many).items()))
-    o_terms = job.table("terms.jsonl", many, intermediate=True)
+    o_terms = job.table("term_checks.jsonl", many, intermediate=True)
     o_rows = job.table("rows.jsonl", rows)
     job.step("classify", "Terms defined more than once", "두 번 넘게 정의된 용어",
              {"terms": len(groups), "defined_more_than_once": len(many), **by_class}, [o_terms, o_rows])

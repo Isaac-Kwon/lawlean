@@ -518,9 +518,29 @@ from lawlean.official_net import registry as _official_net  # noqa: E402  (LG2 a
 STAGES.extend(_official_net.stages(Stage, In, Out))
 ART.update(_official_net.ART)
 ARTIFACT_DOC.update(_official_net.ARTIFACT_DOC)
+from lawlean.official_terms import registry as _official_terms  # noqa: E402  (lane NT: N9 N10 C3)
+STAGES.extend(_official_terms.stages(Stage, In, Out))
+ART.update(_official_terms.ART)
+ARTIFACT_DOC.update(_official_terms.ARTIFACT_DOC)
+
+from lawlean.official_hist import registry as _official_hist  # noqa: E402  (wave 17, lane NH: history analyses N1 N2 N7 B7)
+STAGES.extend(_official_hist.stages(Stage, In, Out))
+ART.update(_official_hist.ART)
+ARTIFACT_DOC.update(_official_hist.ARTIFACT_DOC)
+from lawlean.official_local import registry as _official_local  # noqa: E402  (lane NL: rules and ordinances, wave 17)
+STAGES.extend(_official_local.stages(Stage, In, Out))
+ART.update(_official_local.ART)
+ARTIFACT_DOC.update(_official_local.ARTIFACT_DOC)
+from lawlean.annex import registry as _annex  # noqa: E402  (lane NX: N4 N5a, annex content)
+STAGES.extend(_annex.stages(Stage, In, Out))
+ART.update(_annex.ART)
+ARTIFACT_DOC.update(_annex.ARTIFACT_DOC)
 
 from lawlean.interp import registry as _interp  # noqa: E402  (LG7 analyses of the interpretations, E1-E8)
 STAGES.extend(_interp.stages(Stage, In, Out))
+
+from lawlean.signals import registry as _signals  # noqa: E402  (lane NV: N8 outside validation, E4 interpretation cases)
+STAGES.extend(_signals.stages(Stage, In, Out))
 
 from lawlean.platform import parity as _parity  # noqa: E402  (parameters added for P5.13, see parity.py)
 for _s in STAGES:

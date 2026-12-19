@@ -5,7 +5,7 @@
   python scripts/official_rule_amendments.py --units <stage 01 output> [--cache <dir>] [--laws L ...] [--sample N] [--plain]
 
 Reads the cached admrulOldAndNew answers (and the admrulOldAndNewList for coverage); makes no request.
-Writes rows.jsonl, summary.json, README.md, snapshot.jsonl, steps/, laws.jsonl and view.json. Rows are review candidates.
+Writes rows.jsonl, summary.json, README.md, snapshot.jsonl, steps/, amend_laws.jsonl and view.json. Rows are review candidates.
 """
 from __future__ import annotations
 

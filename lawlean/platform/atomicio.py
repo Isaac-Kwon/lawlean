@@ -49,6 +49,19 @@ def write_text(path: Path | str, text: str, newline: str = "\n") -> Path:
     return path
 
 
+def write_bytes(path: Path | str, data: bytes) -> Path:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    try:
+        tmp.write_bytes(data)
+        _replace(tmp, path)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
+    return path
+
+
 def write_jsonl(path: Path | str, rows: Iterable, separators: tuple[str, str] | None = None) -> int:
     """One JSON object per line; returns the number of rows."""
     n = 0

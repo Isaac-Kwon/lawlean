@@ -15,7 +15,7 @@ from typing import Iterator
 
 from lawlean.corpus.ids import normalize_title
 from lawlean.graph import lawgo_links
-from lawlean.platform import atomicio, dashkit, progress, view
+from lawlean.platform import atomicio, dashkit, iosafe, progress, view
 
 from . import lineage
 
@@ -33,14 +33,8 @@ def jsonl(path: Path) -> Iterator[dict]:
 
 def write_jsonl(path: Path, rows) -> int:
     """Write through a temporary file and replace, so a hard-linked input view of the same name is never truncated."""
-    n = 0
-    tmp = path.with_name(path.name + ".tmp")
-    with tmp.open("w", encoding="utf-8", newline="\n") as fh:
-        for r in rows:
-            fh.write(json.dumps(r, ensure_ascii=False) + "\n")
-            n += 1
-    tmp.replace(path)
-    return n
+    iosafe.check_output_name(path)
+    return atomicio.write_jsonl(Path(path), rows)
 
 
 def title_norm(d: dict) -> str:

@@ -13,7 +13,7 @@ from pathlib import Path
 
 from lawlean.llmops import lawgo, lawgo_net
 from lawlean.officialcheck import lineage
-from lawlean.platform import atomicio, dashkit, progress, view
+from lawlean.platform import atomicio, dashkit, iosafe, progress, view
 
 
 PIN_DATE = "20261209"
@@ -200,6 +200,7 @@ class Board:
 
 
 def jsonl_write(path: Path, rows) -> Path:
+    iosafe.check_output_name(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     atomicio.write_jsonl(path, rows)          # `dest` may be the directory whose files are hard-linked inputs
     return path

@@ -26,6 +26,36 @@
     "analysis.unit-cycles"
    ]
   },
+  "annex_ordinance_fines": {
+   "desc": "Ordinance fine clauses and annex amounts above the 1,000만원 ceiling of 지방자치법 제34조, Hangul numerals included.",
+   "desc_ko": "지방자치법 제34조의 1,000만원 상한을 넘는 조례 본문·별표의 과태료 금액(한글 숫자 포함).",
+   "paths": [
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "sample.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.annex-ordinance-fines"
+   ]
+  },
+  "annex_sanction_tables": {
+   "desc": "Violation rows of the 과태료·과징금 부과기준 and 행정처분기준 annexes, with amounts, cited articles and the statute's ceiling; extraction success per file format.",
+   "desc_ko": "과태료·과징금 부과기준과 행정처분기준 별표의 위반 행, 금액, 인용 조문, 법률상 상한과 파일 형식별 추출 성공.",
+   "paths": [
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "sample.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.annex-sanction-tables"
+   ]
+  },
   "article_order": {
    "desc": "Article order within each law.",
    "desc_ko": "법령별 조문 순서.",
@@ -494,6 +524,20 @@
     "analysis.official-citation-marks"
    ]
   },
+  "official_constitutional": {
+   "desc": "Constitutional Court decisions (헌법불합치, 위헌) that amendments cite, with case numbers, lag and deadlines.",
+   "desc_ko": "개정이 인용한 헌법재판소 결정(헌법불합치, 위헌)과 사건번호, 기간, 시한.",
+   "paths": [
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.official-constitutional"
+   ]
+  },
   "official_cross_ministry": {
    "desc": "Delegations from one ministry's statute to another's instrument.",
    "desc_ko": "한 부처의 법령에서 다른 부처의 규정으로 가는 위임.",
@@ -534,6 +578,20 @@
    ],
    "producers": [
     "analysis.official-delegation-depth"
+   ]
+  },
+  "official_delegation_lag": {
+   "desc": "Delegation clauses added or changed in a statute, and when the decree or rule article followed.",
+   "desc_ko": "법률에 위임 문구가 생기거나 바뀐 때와 시행령·시행규칙 조문이 마련된 때의 간격.",
+   "paths": [
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.official-delegation-lag"
    ]
   },
   "official_deleted_refs": {
@@ -578,6 +636,20 @@
     "analysis.official-hierarchy"
    ]
   },
+  "official_history_stats": {
+   "desc": "Article survival, quick fixes after 제정 or 전부개정, penalty changes and complexity over all versions.",
+   "desc_ko": "모든 버전의 조문 생존, 제정·전부개정 직후 개정, 벌칙 변경, 복잡도.",
+   "paths": [
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.official-history-stats"
+   ]
+  },
   "official_lex_specialis": {
    "desc": "Special and general law pairs with their evidence.",
    "desc_ko": "특별법과 일반법의 쌍과 근거.",
@@ -620,6 +692,48 @@
     "analysis.official-local-coverage"
    ]
   },
+  "official_local_ordinance_basis": {
+   "desc": "Ordinance articles with duty or penalty wording and no statute linked or named (지방자치법 제28조 단서).",
+   "desc_ko": "의무·벌칙 문구가 있으나 연결되거나 인용된 법령이 없는 조례 조문(지방자치법 제28조 단서).",
+   "paths": [
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.official-ordinance-basis"
+   ]
+  },
+  "official_local_review_deadline": {
+   "desc": "Review clause (rolling or fixed) of each administrative rule, deadlines passed without a later issue, rules with no clause.",
+   "desc_ko": "행정규칙별 재검토기한 조항(주기형·고정형), 기한이 지나도 새 발령이 없는 규칙, 조항이 없는 규칙.",
+   "paths": [
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.official-review-deadline"
+   ]
+  },
+  "official_local_standard_deviation": {
+   "desc": "Numbers of same-name ordinances compared across governments; values far from the majority.",
+   "desc_ko": "같은 이름 조례의 숫자를 지자체 간 비교해 다수 값에서 먼 값을 냄.",
+   "paths": [
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.official-ordinance-deviation"
+   ]
+  },
   "official_notice_delegation": {
    "desc": "Delegations to admin rules: how many resolve to admrule-kr, and 고시 delegations of the text without an official row.",
    "desc_ko": "행정규칙 위임이 admrule-kr에 연결되는 정도와 법제처 행이 없는 본문의 고시 위임.",
@@ -632,6 +746,20 @@
    ],
    "producers": [
     "analysis.official-notice-delegation"
+   ]
+  },
+  "official_oldnew_agreement": {
+   "desc": "Articles our git diff changes against the articles the official old/new table shows, per law.",
+   "desc_ko": "우리 git 차이가 바꾼 조문과 신구조문 대비표의 조문을 법령별로 비교.",
+   "paths": [
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.official-oldnew-agreement"
    ]
   },
   "official_ordinance_delegation": {
@@ -660,6 +788,21 @@
    ],
    "producers": [
     "analysis.official-ordinance-reasons"
+   ]
+  },
+  "official_parallel_articles": {
+   "desc": "Korean and English articles paired by article uid, the alignment rate, and glossary candidates for naming.",
+   "desc_ko": "조문 uid로 짝지은 한영 조문, 대응률, 명명을 위한 용어집 후보.",
+   "paths": [
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "sample.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.official-parallel-articles"
    ]
   },
   "official_redelegation": {
@@ -758,6 +901,36 @@
    ],
    "producers": [
     "analysis.official-rule-pins"
+   ]
+  },
+  "official_term_scope": {
+   "desc": "Official term-to-article links that fall outside the reach of the law's own definition (이 법·이 장·이 조), by scope kind.",
+   "desc_ko": "공식 용어-조문 연결 중 법령 자체의 정의 범위(이 법·이 장·이 조) 밖에 있는 것, 범위 유형별.",
+   "paths": [
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "sample.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.official-term-scope"
+   ]
+  },
+  "official_term_translations": {
+   "desc": "Korean legal terms that English versions render in more than one way.",
+   "desc_ko": "영문본마다 영어 표기가 다른 한글 법령용어.",
+   "paths": [
+    "rows.jsonl",
+    "summary.json",
+    "README.md",
+    "snapshot.jsonl",
+    "sample.jsonl",
+    "steps/"
+   ],
+   "producers": [
+    "analysis.official-term-translations"
    ]
   },
   "parsed_docs": {
@@ -972,6 +1145,7 @@
     "analysis.gosi-link",
     "analysis.interp-bai",
     "analysis.interp-bodies",
+    "analysis.interp-cases",
     "analysis.interp-index",
     "analysis.interp-stale",
     "analysis.interp-vs-findings",
@@ -995,6 +1169,7 @@
     "analysis.reader-lint",
     "analysis.reader-obligations",
     "analysis.reader-similar",
+    "analysis.signal-validation",
     "analysis.survey-abbrev",
     "analysis.survey-bodies",
     "analysis.survey-boilerplate",
@@ -1106,6 +1281,8 @@
     "view.json"
    ],
    "producers": [
+    "analysis.annex-ordinance-fines",
+    "analysis.annex-sanction-tables",
     "analysis.official-amend-stats",
     "analysis.official-amendment-content",
     "analysis.official-annex-sanctions",
@@ -1113,25 +1290,35 @@
     "analysis.official-article-dates",
     "analysis.official-batch-corpus",
     "analysis.official-citation-marks",
+    "analysis.official-constitutional",
     "analysis.official-cross-ministry",
     "analysis.official-delegation-agreement",
     "analysis.official-delegation-depth",
+    "analysis.official-delegation-lag",
     "analysis.official-deleted-refs",
     "analysis.official-english-lag",
     "analysis.official-hierarchy",
+    "analysis.official-history-stats",
     "analysis.official-lex-specialis",
     "analysis.official-list-topics",
     "analysis.official-local-coverage",
     "analysis.official-notice-delegation",
+    "analysis.official-oldnew-agreement",
+    "analysis.official-ordinance-basis",
     "analysis.official-ordinance-delegation",
+    "analysis.official-ordinance-deviation",
     "analysis.official-ordinance-reasons",
+    "analysis.official-parallel-articles",
     "analysis.official-redelegation",
     "analysis.official-relation-types",
     "analysis.official-renumbering",
     "analysis.official-repealed",
+    "analysis.official-review-deadline",
     "analysis.official-rule-amendments",
     "analysis.official-rule-owners",
     "analysis.official-rule-pins",
+    "analysis.official-term-scope",
+    "analysis.official-term-translations",
     "collection.lawgo-reconcile",
     "graph.lawmap"
    ]
@@ -1329,6 +1516,17 @@
    "artifacts": [
     {
      "artifact": "tool_output",
+     "option": "--interp-index",
+     "required": false
+    }
+   ],
+   "from": "analysis.interp-index",
+   "to": "analysis.interp-cases"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "tool_output",
      "option": "--index",
      "required": false
     }
@@ -1357,6 +1555,17 @@
    ],
    "from": "analysis.interp-index",
    "to": "analysis.interp-vs-questions"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "tool_output",
+     "option": "--interp-index",
+     "required": false
+    }
+   ],
+   "from": "analysis.interp-index",
+   "to": "analysis.signal-validation"
   },
   {
    "artifacts": [
@@ -1394,6 +1603,17 @@
   {
    "artifacts": [
     {
+     "artifact": "official_amendment_content",
+     "option": "--amendment-content",
+     "required": false
+    }
+   ],
+   "from": "analysis.official-amendment-content",
+   "to": "analysis.signal-validation"
+  },
+  {
+   "artifacts": [
+    {
      "artifact": null,
      "option": "--findings",
      "required": false
@@ -1412,6 +1632,50 @@
    ],
    "from": "analysis.official-term-conflicts",
    "to": "analysis.interp-vs-findings"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "tool_output",
+     "option": "--term-conflicts",
+     "required": false
+    }
+   ],
+   "from": "analysis.official-term-conflicts",
+   "to": "analysis.signal-validation"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "tool_output",
+     "option": "--boilerplate",
+     "required": false
+    }
+   ],
+   "from": "analysis.survey-boilerplate",
+   "to": "analysis.signal-validation"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "tool_output",
+     "option": "--complexity",
+     "required": false
+    }
+   ],
+   "from": "analysis.survey-complexity",
+   "to": "analysis.signal-validation"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "tool_output",
+     "option": "--delegation-scope",
+     "required": false
+    }
+   ],
+   "from": "analysis.survey-delegation-scope",
+   "to": "analysis.signal-validation"
   },
   {
    "artifacts": [
@@ -1501,6 +1765,17 @@
      "artifact": "laws",
      "option": "--input-run",
      "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.annex-ordinance-fines"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
     },
     {
      "artifact": "units",
@@ -1510,6 +1785,22 @@
    ],
    "from": "collection.enumerate",
    "to": "analysis.annex-refs"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.annex-sanction-tables"
   },
   {
    "artifacts": [
@@ -1622,6 +1913,22 @@
    ],
    "from": "collection.enumerate",
    "to": "analysis.interp-bodies"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.interp-cases"
   },
   {
    "artifacts": [
@@ -1810,6 +2117,17 @@
     }
    ],
    "from": "collection.enumerate",
+   "to": "analysis.official-constitutional"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
    "to": "analysis.official-cross-ministry"
   },
   {
@@ -1844,6 +2162,17 @@
    ],
    "from": "collection.enumerate",
    "to": "analysis.official-delegation-depth"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.official-delegation-lag"
   },
   {
    "artifacts": [
@@ -1893,6 +2222,17 @@
    ],
    "from": "collection.enumerate",
    "to": "analysis.official-hierarchy"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.official-history-stats"
   },
   {
    "artifacts": [
@@ -1963,7 +2303,40 @@
     }
    ],
    "from": "collection.enumerate",
+   "to": "analysis.official-oldnew-agreement"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.official-ordinance-basis"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
    "to": "analysis.official-ordinance-delegation"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.official-ordinance-deviation"
   },
   {
    "artifacts": [
@@ -1991,6 +2364,22 @@
    ],
    "from": "collection.enumerate",
    "to": "analysis.official-outside-definitions"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.official-parallel-articles"
   },
   {
    "artifacts": [
@@ -2066,6 +2455,17 @@
     }
    ],
    "from": "collection.enumerate",
+   "to": "analysis.official-review-deadline"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
    "to": "analysis.official-rule-amendments"
   },
   {
@@ -2107,6 +2507,33 @@
      "artifact": "laws",
      "option": "--input-run",
      "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.official-term-scope"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.official-term-translations"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
     }
    ],
    "from": "collection.enumerate",
@@ -2138,6 +2565,22 @@
    ],
    "from": "collection.enumerate",
    "to": "analysis.predicates"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.signal-validation"
   },
   {
    "artifacts": [
@@ -2663,6 +3106,22 @@
   {
    "artifacts": [
     {
+     "artifact": "docs_ordinance",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units_ordinance",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate-ext",
+   "to": "analysis.annex-ordinance-fines"
+  },
+  {
+   "artifacts": [
+    {
      "artifact": "docs_admrule",
      "option": "--input-run",
      "required": false
@@ -2741,6 +3200,22 @@
   {
    "artifacts": [
     {
+     "artifact": "docs_ordinance",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units_ordinance",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate-ext",
+   "to": "analysis.official-ordinance-basis"
+  },
+  {
+   "artifacts": [
+    {
      "artifact": "units_ordinance",
      "option": "--input-run",
      "required": true
@@ -2748,6 +3223,38 @@
    ],
    "from": "collection.enumerate-ext",
    "to": "analysis.official-ordinance-delegation"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "docs_ordinance",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units_ordinance",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate-ext",
+   "to": "analysis.official-ordinance-deviation"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "docs_admrule",
+     "option": "--input-run",
+     "required": true
+    },
+    {
+     "artifact": "units_admrule",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate-ext",
+   "to": "analysis.official-review-deadline"
   },
   {
    "artifacts": [
@@ -3200,6 +3707,28 @@
    ],
    "from": "graph.build",
    "to": "analysis.official-renumbering"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "terms",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.official-term-scope"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "terms",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.official-term-translations"
   },
   {
    "artifacts": [
@@ -4053,6 +4582,17 @@
    ],
    "from": "quality.rule-checks",
    "to": "graph.lawmap"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "tool_output",
+     "option": "--verify",
+     "required": false
+    }
+   ],
+   "from": "quality.verify-refs",
+   "to": "analysis.signal-validation"
   },
   {
    "artifacts": [
@@ -6752,6 +7292,96 @@
     "XDG_CONFIG_HOME"
    ],
    "group": "analysis",
+   "id": "analysis.annex-ordinance-fines",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "docs_ordinance",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units_ordinance",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "annex-ordinance-fines",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "annex_ordinance_fines",
+     "optional": false,
+     "paths": [
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "sample.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Ordinance fines above the 1,000만원 ceiling, in the text and the annexes",
+   "summary_ko": "조례 본문과 별표에서 지방자치법 제34조의 상한(1,000만원)을 넘는 과태료(한글 숫자 포함)",
+   "target": "annex_ordinance_fines"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
    "id": "analysis.annex-refs",
    "inputs": [
     {
@@ -6850,6 +7480,87 @@
    "summary": "References to annex numbers that are not listed (F1)",
    "summary_ko": "공식 목록에 없는 별표와 서식 번호 인용 (F1)",
    "target": "official_annex_refs"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.annex-sanction-tables",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "annex-sanction-tables",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "annex_sanction_tables",
+     "optional": false,
+     "paths": [
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "sample.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Sanction-standard annex tables: amounts against the statute's ceiling, cited articles",
+   "summary_ko": "과태료·과징금 부과기준과 행정처분기준 별표의 위반 행: 금액을 법률상 상한과, 인용 조문을 고정 말뭉치와 대조",
+   "target": "annex_sanction_tables"
   },
   {
    "env": [
@@ -7866,6 +8577,107 @@
    "summary": "Interpreting bodies against the ministries of the cited laws (E6)",
    "summary_ko": "해석기관과 인용 법령 소관부처의 대조 (E6)",
    "target": "official_interp_bodies"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.interp-cases",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.interp-cases"
+     ],
+     "option": "--snapshot",
+     "required": false,
+     "run_of_stage": "official_interp_cases",
+     "self": true
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.interp-index"
+     ],
+     "option": "--interp-index",
+     "required": false,
+     "run_of_stage": "official_interp_index",
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "interp-cases",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    },
+    "interp_index": {
+     "help": "Interpretation-index run (E1, official-interp-index) (run id or directory); default: the current run of that stage.",
+     "help_ko": "해석례 색인 실행(E1) (실행 ID 또는 디렉터리). 기본값은 그 단계의 현재 실행입니다.",
+     "multiple": false,
+     "type": "string"
+    },
+    "snapshot": {
+     "help": "Read the same cache files as an earlier run of this analysis (run id or directory).",
+     "help_ko": "이 분석의 이전 실행과 같은 캐시 파일을 읽습니다 (실행 ID 또는 디렉터리).",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "optional": false,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Official interpretations as candidate test cases for the pilot laws (E4)",
+   "summary_ko": "개인정보 보호법 묶음과 시범 법령에 대해 공식 해석례를 시험 사례 후보로 정리 (E4)",
+   "target": "official_interp_cases"
   },
   {
    "env": [
@@ -9110,6 +9922,77 @@
     "XDG_CONFIG_HOME"
    ],
    "group": "analysis",
+   "id": "analysis.official-constitutional",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "official-constitutional",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "official_constitutional",
+     "optional": false,
+     "paths": [
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Constitutional decisions cited by amendments",
+   "summary_ko": "개정이 인용한 헌법불합치·위헌 결정과 결정에서 공포까지의 기간",
+   "target": "official_constitutional"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
    "id": "analysis.official-cross-ministry",
    "inputs": [
     {
@@ -9453,6 +10336,77 @@
     "XDG_CONFIG_HOME"
    ],
    "group": "analysis",
+   "id": "analysis.official-delegation-lag",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "official-delegation-lag",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "official_delegation_lag",
+     "optional": false,
+     "paths": [
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Delegated legislation lag",
+   "summary_ko": "위임 조문이 생기거나 바뀐 뒤 하위 규정이 마련되기까지의 기간",
+   "target": "official_delegation_lag"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
    "id": "analysis.official-deleted-refs",
    "inputs": [
     {
@@ -9755,6 +10709,77 @@
    "summary": "Law hierarchy against law.go.kr lsStmd",
    "summary_ko": "우리 상위법 연결과 법제처 체계도의 비교, 상위법 없는 법령",
    "target": "official_hierarchy"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.official-history-stats",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "official-history-stats",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "official_history_stats",
+     "optional": false,
+     "paths": [
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Amendment history statistics from every version",
+   "summary_ko": "모든 버전의 개정 이력 통계(조문 생존, 제정 직후 개정, 벌칙 변경, 복잡도)",
+   "target": "official_history_stats"
   },
   {
    "env": [
@@ -10183,6 +11208,166 @@
     "XDG_CONFIG_HOME"
    ],
    "group": "analysis",
+   "id": "analysis.official-oldnew-agreement",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "official-oldnew-agreement",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "official_oldnew_agreement",
+     "optional": false,
+     "paths": [
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Our history diff against the official old/new tables",
+   "summary_ko": "우리 이력 차이와 법제처 신구조문 대비표의 일치도",
+   "target": "official_oldnew_agreement"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.official-ordinance-basis",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "docs_ordinance",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units_ordinance",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "official-ordinance-basis",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "official_local_ordinance_basis",
+     "optional": false,
+     "paths": [
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Ordinance articles without a statutory basis",
+   "summary_ko": "법령 근거가 보이지 않는 의무·벌칙 조례 조문",
+   "target": "official_local_ordinance_basis"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
    "id": "analysis.official-ordinance-delegation",
    "inputs": [
     {
@@ -10240,6 +11425,95 @@
    "summary": "Statute articles and the ordinance articles law.go.kr links to them",
    "summary_ko": "법령 조문과 법제처가 연결한 조례 조문을 조례 본문과 대조",
    "target": "official_ordinance_delegation"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.official-ordinance-deviation",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "docs_ordinance",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units_ordinance",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "official-ordinance-deviation",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "official_local_standard_deviation",
+     "optional": false,
+     "paths": [
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Deviation from the standard ordinance",
+   "summary_ko": "같은 이름 조례의 숫자를 지자체 간 비교한 편차",
+   "target": "official_local_standard_deviation"
   },
   {
    "env": [
@@ -10405,6 +11679,87 @@
    "summary": "Terms used in a law that only other laws define (D3)",
    "summary_ko": "해당 법령에는 정의가 없고 다른 법령에만 정의된 용어 (D3)",
    "target": "official_outside_definitions"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.official-parallel-articles",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "official-parallel-articles",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "official_parallel_articles",
+     "optional": false,
+     "paths": [
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "sample.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Korean-English parallel articles and glossary candidates",
+   "summary_ko": "한영 대응 조문, 대응률, 명명용 용어집 후보",
+   "target": "official_parallel_articles"
   },
   {
    "env": [
@@ -10842,6 +12197,95 @@
     "XDG_CONFIG_HOME"
    ],
    "group": "analysis",
+   "id": "analysis.official-review-deadline",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "docs_admrule",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units_admrule",
+     "from": [
+      "collection.enumerate-ext"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "official-review-deadline",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "official_local_review_deadline",
+     "optional": false,
+     "paths": [
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Review deadlines of administrative rules",
+   "summary_ko": "행정규칙 재검토기한 조항(주기형·고정형)과 기한이 지난 규칙",
+   "target": "official_local_review_deadline"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
    "id": "analysis.official-rule-amendments",
    "inputs": [
     {
@@ -11126,6 +12570,177 @@
    "summary": "Terms with differing official definitions (D2)",
    "summary_ko": "법령용어사전에서 정의가 서로 다른 용어 (D2)",
    "target": "official_term_conflicts"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.official-term-scope",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "terms",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "official-term-scope",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "official_term_scope",
+     "optional": false,
+     "paths": [
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "sample.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Defined terms used outside the scope of their definition",
+   "summary_ko": "정의 범위 밖에서 쓰인 정의어(공식 용어-조문 연결 대비)",
+   "target": "official_term_scope"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.official-term-translations",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "terms",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "official-term-translations",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "official_term_translations",
+     "optional": false,
+     "paths": [
+      "rows.jsonl",
+      "summary.json",
+      "README.md",
+      "snapshot.jsonl",
+      "sample.jsonl",
+      "steps/"
+     ]
+    },
+    {
+     "artifact": "view",
+     "optional": true,
+     "paths": [
+      "view.json"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "English renderings of the same legal term",
+   "summary_ko": "같은 법령용어의 영문본 간 번역 차이",
+   "target": "official_term_translations"
   },
   {
    "env": [
@@ -12180,6 +13795,203 @@
    "summary": "Similar-provision finder: nearest boilerplate cluster members and the majority form (RE4)",
    "summary_ko": "비슷한 조항 찾기: 가장 가까운 상투 문구 군집 구성원과 군집의 다수 문언 (RE4)",
    "target": "tool_analysis_reader_similar"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.signal-validation",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.signal-validation"
+     ],
+     "option": "--snapshot",
+     "required": false,
+     "run_of_stage": "official_signal_validation",
+     "self": true
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.survey-complexity"
+     ],
+     "option": "--complexity",
+     "required": false,
+     "run_of_stage": "tool_analysis_survey_complexity",
+     "self": false
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.survey-delegation-scope"
+     ],
+     "option": "--delegation-scope",
+     "required": false,
+     "run_of_stage": "tool_analysis_survey_delegation_scope",
+     "self": false
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.survey-boilerplate"
+     ],
+     "option": "--boilerplate",
+     "required": false,
+     "run_of_stage": "tool_analysis_survey_boilerplate",
+     "self": false
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "quality.verify-refs"
+     ],
+     "option": "--verify",
+     "required": false,
+     "run_of_stage": "tool_quality_verify_refs",
+     "self": false
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.official-term-conflicts"
+     ],
+     "option": "--term-conflicts",
+     "required": false,
+     "run_of_stage": "official_term_conflicts",
+     "self": false
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.interp-index"
+     ],
+     "option": "--interp-index",
+     "required": false,
+     "run_of_stage": "official_interp_index",
+     "self": false
+    },
+    {
+     "artifact": "official_amendment_content",
+     "from": [
+      "analysis.official-amendment-content"
+     ],
+     "option": "--amendment-content",
+     "required": false,
+     "run_of_stage": "official_amendment_content",
+     "self": false
+    }
+   ],
+   "kind": "stage",
+   "name": "signal-validation",
+   "options": {
+    "amendment_content": {
+     "help": "Old/new article run of the latest amendments (B6, official-amendment-content) (run id or directory); default: the current run of that stage.",
+     "help_ko": "최근 개정 신구조문 실행(B6) (실행 ID 또는 디렉터리). 기본값은 그 단계의 현재 실행입니다.",
+     "multiple": false,
+     "type": "string"
+    },
+    "boilerplate": {
+     "help": "Boilerplate run (PA6, survey-boilerplate) (run id or directory); default: the current run of that stage.",
+     "help_ko": "관용구 실행(PA6) (실행 ID 또는 디렉터리). 기본값은 그 단계의 현재 실행입니다.",
+     "multiple": false,
+     "type": "string"
+    },
+    "complexity": {
+     "help": "Drafting-complexity run (PA2, survey-complexity) (run id or directory); default: the current run of that stage.",
+     "help_ko": "조문 복잡도 실행(PA2) (실행 ID 또는 디렉터리). 기본값은 그 단계의 현재 실행입니다.",
+     "multiple": false,
+     "type": "string"
+    },
+    "delegation_scope": {
+     "help": "Delegation-scope run (PA7, survey-delegation-scope) (run id or directory); default: the current run of that stage.",
+     "help_ko": "위임 범위 실행(PA7) (실행 ID 또는 디렉터리). 기본값은 그 단계의 현재 실행입니다.",
+     "multiple": false,
+     "type": "string"
+    },
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    },
+    "interp_index": {
+     "help": "Interpretation-index run (E1, official-interp-index) (run id or directory); default: the current run of that stage.",
+     "help_ko": "해석례 색인 실행(E1) (실행 ID 또는 디렉터리). 기본값은 그 단계의 현재 실행입니다.",
+     "multiple": false,
+     "type": "string"
+    },
+    "snapshot": {
+     "help": "Read the same cache files as an earlier run of this analysis (run id or directory).",
+     "help_ko": "이 분석의 이전 실행과 같은 캐시 파일을 읽습니다 (실행 ID 또는 디렉터리).",
+     "multiple": false,
+     "type": "string"
+    },
+    "term_conflicts": {
+     "help": "Term-conflict run (official-term-conflicts) (run id or directory); default: the current run of that stage.",
+     "help_ko": "용어 충돌 실행(`official-term-conflicts`) (실행 ID 또는 디렉터리). 기본값은 그 단계의 현재 실행입니다.",
+     "multiple": false,
+     "type": "string"
+    },
+    "verify": {
+     "help": "Reference-check run (verify_refs) (run id or directory); default: the current run of that stage.",
+     "help_ko": "인용 점검 실행(verify_refs) (실행 ID 또는 디렉터리). 기본값은 그 단계의 현재 실행입니다.",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "optional": false,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Do our review signals line up with outside evidence? (N8)",
+   "summary_ko": "검토 신호(복잡도·포괄위임·관용구 이탈·깨진 인용·용어 충돌)가 외부 증거(해석례·개정·결정)와 맞는지 순위상관과 리프트로 측정 (N8)",
+   "target": "official_signal_validation"
   },
   {
    "env": [
@@ -18344,12 +20156,24 @@
     "analysis.official-amendment-content",
     "analysis.official-local-coverage",
     "analysis.official-ordinance-reasons",
+    "analysis.official-term-scope",
+    "analysis.official-term-translations",
+    "analysis.official-parallel-articles",
+    "analysis.official-constitutional",
+    "analysis.official-delegation-lag",
+    "analysis.official-history-stats",
+    "analysis.official-oldnew-agreement",
+    "analysis.official-review-deadline",
+    "analysis.official-ordinance-basis",
+    "analysis.official-ordinance-deviation",
     "analysis.interp-index",
     "analysis.interp-vs-findings",
     "analysis.interp-vs-questions",
     "analysis.interp-stale",
     "analysis.interp-bodies",
     "analysis.interp-bai",
+    "analysis.signal-validation",
+    "analysis.interp-cases",
     "quality.parse-vs-official",
     "quality.unit-hashes",
     "analysis.treaty-refs",
