@@ -116,7 +116,7 @@ def test_user_config_default_text_names_the_file_the_code_reads(monkeypatch):
     text = next(e.when_unset for e in envvars.ENV if e.name == "LAWLEAN_USER_CONFIG")
     text_ko = next(e.when_unset_ko for e in envvars.ENV if e.name == "LAWLEAN_USER_CONFIG")
     part = {"win32": r"%APPDATA%/lawlean/config\.toml", "darwin": r"~/Library/Application Support/lawlean/config\.toml"}.get(
-        sys.platform, r"\$XDG_CONFIG_HOME/lawlean/config\.toml or ~/\.config/lawlean/config\.toml")
+        sys.platform, r"\$XDG_CONFIG_HOME/lawlean/config\.toml (?:or|또는) ~/\.config/lawlean/config\.toml")
     for t in (text, text_ko):
         assert re.search(part, t), t
     if sys.platform == "win32":

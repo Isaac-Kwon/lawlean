@@ -108,7 +108,11 @@ def test_a_value_is_matched_without_its_comparison_and_metadata():
 
 
 @pytest.mark.parametrize("cmd", ["anchor", "status"])
-def test_script_writes_tables_and_manifest(fixture, tmp_path, cmd):
+def test_script_writes_tables_and_manifest(fixture, tmp_path, cmd, monkeypatch):
+    from lawlean.quality import runio
+    # no corpus checkout here (CI): the manifest's corpus pins are stubbed as in test_survey_view
+    monkeypatch.setattr(runio, "pins", lambda data, names=(), lock=None:
+                        {n: {"pin": "0" * 40, "head": "0" * 40, "head_matches_pin": True} for n in names})
     g, s = fixture
     spec = Path(__file__).resolve().parents[2] / "scripts" / "quantity_anchor.py"
     mod = runpy.run_path(str(spec))
