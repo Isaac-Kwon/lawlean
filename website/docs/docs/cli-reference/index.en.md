@@ -1,15 +1,15 @@
 # Command reference
 
-Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`lawlean.cli-schema/v1`): 9 groups, 178 commands, 2219 options. To see how a command line is put together, use the [interactive explainer](explorer.md); to see what each command reads and writes, use the [command flow](command-flow.md).
+Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`lawlean.cli-schema/v1`): 9 groups, 184 commands, 2283 options. To see how a command line is put together, use the [interactive explainer](explorer.md); to see what each command reads and writes, use the [command flow](command-flow.md).
 
 | Group | Commands | Summary |
 |---|---|---|
 | [`collection`](collection.md) | 11 | Collect and enumerate inputs: corpora, law.go.kr Open API answers, court decisions. |
 | [`graph`](graph.md) | 11 | Reference graph of laws, articles and terms; graph comparison and views. |
-| [`analysis`](analysis.md) | 100 | Rule-based analyses over the corpus and the graph. |
+| [`analysis`](analysis.md) | 105 | Rule-based analyses over the corpus and the graph. |
 | [`llm`](llm.md) | 16 | Model work: per-article analysis, symbolic IR, batches, benchmarks. |
 | [`quality`](quality.md) | 13 | Checks of answers and references. |
-| [`lean`](lean.md) | 9 | Lean generation, compilation and validation. |
+| [`lean`](lean.md) | 10 | Lean generation, compilation and validation. |
 | [`export`](export.md) | 6 | Publish data: export trees, release bundles, the query catalog. |
 | [`ml`](ml.md) | 9 | Dedicated models in lawlean-ml (optional package). |
 | [`pipeline`](pipeline.md) | 3 | Whole sequences of stages run in order. |
@@ -34,7 +34,7 @@ Every environment variable lawlean reads. Keys are secrets: no value is shown or
 | `LAWLEAN_KEEP_ALIVE` | user | `string` | `30m` | How long ollama keeps the model loaded. | 30m is used. | 17 |
 | `LAWLEAN_LANG` | user | `ko | en` |  | Language of the terminal UI dashboard: ko or en. | The locale (LC_ALL, LC_MESSAGES, LANG) decides: Korean gives ko, anything else en. | none (entry point) |
 | `LAWLEAN_LANG_RETRY` | user | `integer` | `1` | How many times an answer in the wrong language is asked again. | 1 is used. | 17 |
-| `LAWLEAN_LAWS` | user | `path` |  | laws.jsonl that gives the law names of the Lean header. | The nearest out/ of the checkout or workspace is searched. | 16 |
+| `LAWLEAN_LAWS` | user | `path` |  | laws.jsonl that gives the law names of the Lean header. | The nearest out/ of the checkout or workspace is searched. | 17 |
 | `LAWLEAN_LOGPROBS` | user | `boolean` |  | Set to 1 to ask ollama for log probabilities (label confidence). | Not requested. | 17 |
 | `LAWLEAN_MAX_TOKENS` | user | `integer` |  | Largest number of tokens in one model answer. | The room left in the context (ollama) or 16000 (anthropic). | 17 |
 | `LAWLEAN_ML_PATH` | user | `path` |  | Directory of the lawlean-ml checkout (the optional ml package). | A lawlean-ml folder next to the checkout is used when there is one. | 9 |
@@ -55,7 +55,7 @@ Every environment variable lawlean reads. Keys are secrets: no value is shown or
 | `LAWLEAN_SSH` | user | `string` |  | The ssh program and its fixed leading arguments (a JSON list or a command line) used for remote hosts. | `ssh` from the PATH is used. | none (entry point) |
 | `LAWLEAN_TIMEOUT` | user | `number` | `600` | Seconds before one model request is given up. | 600 is used. | 17 |
 | `LAWLEAN_TUI` | user | `boolean` | `1` | Set to 0 to print plain lines instead of the full-screen dashboard. | The dashboard is shown on a terminal. | all |
-| `LAWLEAN_UNITS` | user | `path` |  | units.jsonl for the back-translation of Lean. | The command stops with a message. | `lean.backtranslate` |
+| `LAWLEAN_UNITS` | user | `path` |  | units.jsonl for the back-translation of Lean. | The command stops with a message. | `lean.backtranslate`, `lean.to-korean` |
 | `LAWLEAN_USER_CONFIG` | user | `path` |  | Path of the user configuration file. | The file config.toml in the user configuration directory: %APPDATA%/lawlean/config.toml on Windows, ~/Library/Application Support/lawlean/config.toml on macOS, $XDG_CONFIG_HOME/lawlean/config.toml or ~/.config/lawlean/config.toml elsewhere (the older form; see LAWLEAN_SETTINGS_FILE). | all |
 | `LAWLEAN_VERBOSE` | user | `integer` | `1` | Level of detail of the log lines (0 quiet, 1 normal, 2 and more detailed). | 1 is used. | all |
 | `LAWLEAN_VIEWER` | user | `path` |  | Former layout: lawlean-viewer checkout whose desktop/ folder holds the shell. | lawlean-desktop is looked for first. | none (entry point) |

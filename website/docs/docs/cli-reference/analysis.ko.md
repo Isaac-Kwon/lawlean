@@ -87,6 +87,7 @@
 | [`reader-obligations`](#analysis-reader-obligations) | 주체별 의무 시트: 신고, 기한, 서식, 벌칙 (RE2) |
 | [`reader-similar`](#analysis-reader-similar) | 비슷한 조항 찾기: 가장 가까운 상투 문구 군집 구성원과 군집의 다수 문언 (RE4) |
 | [`signal-validation`](#analysis-signal-validation) | 검토 신호(복잡도·포괄위임·관용구 이탈·깨진 인용·용어 충돌)가 외부 증거(해석례·개정·결정)와 맞는지 순위상관과 리프트로 측정 (N8) |
+| [`structure-baseline`](#analysis-structure-baseline) | 본문·항을 규칙(Kiwi 절 분리)으로 조건·예외·효과·종결 유형으로 나누어 IR 규범 필드와 단위별로 맞대고, 선택 재실행 후보를 냄 (XK8) |
 | [`survey-abbrev`](#analysis-survey-abbrev) | 정의된 용어와 약칭의 일관성 검토 후보 (PA4) |
 | [`survey-bodies`](#analysis-survey-bodies) | 법령이 만든 기구의 목록, 이를 인용하는 곳, 비슷한 이름 (PA9) |
 | [`survey-boilerplate`](#analysis-survey-boilerplate) | 상투 문구 군집(shingle과 MinHash), 벗어난 문구, 주의 의무 단서가 없는 양벌규정 (PA6) |
@@ -98,6 +99,8 @@
 | [`survey-procedure-periods`](#analysis-survey-procedure-periods) | 같은 절차인데 기간이 다른 경우를 절차 명사별로, 벗어난 값과 함께 (PA8) |
 | [`survey-style`](#analysis-survey-style) | 근거 있는 규칙표로 본 법령과 부처별 쉬운 법령 문체 규칙 적중 수 (PA3) |
 | [`sym-analyze`](#analysis-sym-analyze) | 복구한 sym 실행의 낱말, 인용, 폐포, 근거 분석 (Q2) |
+| [`tax-chain`](#analysis-tax-chain) | 시범 세법의 세액 계산 사슬: 수량 노드, 연산·위임·인용·덧씌움 간선, 정확한 세율표, 검토 후보 점검 (TX1, TX2) |
+| [`tax-ops`](#analysis-tax-ops) | 시범 세법과 관련 법령의 산술 표현 형태, 범위 집계, 독립 판정용 표본 (TX0) |
 | [`temporal`](#analysis-temporal) | 개정 이력을 따르는 시간축 (전체 이력 필요) |
 | [`term-clusters`](#analysis-term-clusters) | 빈출 용어와 군집 |
 | [`term-types`](#analysis-term-types) | 규칙 기반 용어 유형 |
@@ -2773,6 +2776,33 @@ lawlean-cli analysis signal-validation --job
 | `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
 | `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
 
+### `analysis structure-baseline` { #analysis-structure-baseline }
+
+본문·항을 규칙(Kiwi 절 분리)으로 조건·예외·효과·종결 유형으로 나누어 IR 규범 필드와 단위별로 맞대고, 선택 재실행 후보를 냄 (XK8)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.structure-baseline">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis structure-baseline --graph <GRAPH> --sym <SYM>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--graph` | `string` |  | 예 | `runs`에서 | 그래프 실행 (out/runs 아래의 ID 또는 디렉터리) |
+| `--sym` | `path` |  | 예 | `sym_runs`에서 | answers.jsonl이 든 sym 실행 디렉터리 |
+| `--laws` | `string` |  |  | `laws`에서 | 작업할 법령 uid. 쉼표로 구분. |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 상태 줄로 출력합니다 (기본값. 단계 래퍼를 위해 남겨 둠) |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
 ### `analysis survey-abbrev` { #analysis-survey-abbrev }
 
 정의된 용어와 약칭의 일관성 검토 후보 (PA4)
@@ -3066,6 +3096,60 @@ lawlean-cli analysis sym-analyze --run <RUN> --out <OUT>
 | `--run` | `path` |  | 예 | `runs`에서 | 입력을 읽을 실행 (또는 실행 디렉터리). |
 | `--out` (공통) | `path` |  | 예 | 자유 입력 (path) | 결과를 쓸 디렉터리. 파이프라인 스크립트에서는 입력을 읽는 곳이기도 합니다. |
 | `--tasks` | `string` | `grounding,citations,closure,words,glossary` |  | 자유 입력 (text) | 실행할 분석. 쉼표로 구분하며 비우면 전체. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis tax-chain` { #analysis-tax-chain }
+
+시범 세법의 세액 계산 사슬: 수량 노드, 연산·위임·인용·덧씌움 간선, 정확한 세율표, 검토 후보 점검 (TX1, TX2)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.tax-chain">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis tax-chain
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--data` | `path` |  |  | `data_dirs`에서 | 고정 말뭉치 디렉터리(legalize-kr/ 포함). 읽기 전용입니다. |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄로 출력합니다 |
+| `--status` | `string` | `all` |  | 다음 중 하나 `all`, `in_force`, `not_yet_effective` | 이 시행 상태의 단위만 둡니다(기본은 전체이며 항목마다 상태를 적습니다). |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis tax-ops` { #analysis-tax-ops }
+
+시범 세법과 관련 법령의 산술 표현 형태, 범위 집계, 독립 판정용 표본 (TX0)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.tax-ops">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis tax-ops
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--data` | `path` |  |  | `data_dirs`에서 | 고정 말뭉치 디렉터리(legalize-kr/ 포함). 읽기 전용입니다. |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄로 출력합니다 |
+| `--no-companions` | `boolean` | `false` |  | 켜고 끄는 스위치 |  |
+| `--sample-n` | `integer` | `20` |  | 자유 입력 (number) | 독립 판정자에게 줄 표본의 문장 수입니다. |
+| `--seed` | `integer` | `20261219` |  | 자유 입력 (number) | 표본의 시드 |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |

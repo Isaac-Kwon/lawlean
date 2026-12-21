@@ -1172,6 +1172,7 @@
     "analysis.reader-obligations",
     "analysis.reader-similar",
     "analysis.signal-validation",
+    "analysis.structure-baseline",
     "analysis.survey-abbrev",
     "analysis.survey-bodies",
     "analysis.survey-boilerplate",
@@ -1183,6 +1184,8 @@
     "analysis.survey-procedure-periods",
     "analysis.survey-style",
     "analysis.sym-analyze",
+    "analysis.tax-chain",
+    "analysis.tax-ops",
     "analysis.translation-status",
     "analysis.treaty-implementation",
     "analysis.treaty-refs",
@@ -3819,6 +3822,17 @@
     }
    ],
    "from": "graph.build",
+   "to": "analysis.structure-baseline"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--graph",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
    "to": "analysis.survey-abbrev"
   },
   {
@@ -4351,6 +4365,17 @@
    ],
    "from": "llm.sym-run",
    "to": "analysis.quantity-anchor"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "sym_answers",
+     "option": "--sym",
+     "required": true
+    }
+   ],
+   "from": "llm.sym-run",
+   "to": "analysis.structure-baseline"
   },
   {
    "artifacts": [
@@ -5158,6 +5183,8 @@
    "analysis.prefilter",
    "analysis.q5-corpus",
    "analysis.sym-analyze",
+   "analysis.tax-chain",
+   "analysis.tax-ops",
    "analysis.verbs",
    "llm.batch-fetch-all",
    "llm.batch-list",
@@ -5212,6 +5239,7 @@
    "analysis.reader-lint",
    "analysis.reader-obligations",
    "analysis.reader-similar",
+   "analysis.structure-baseline",
    "analysis.survey-abbrev",
    "analysis.survey-bodies",
    "analysis.survey-boilerplate",
@@ -5223,6 +5251,8 @@
    "analysis.survey-procedure-periods",
    "analysis.survey-style",
    "analysis.sym-analyze",
+   "analysis.tax-chain",
+   "analysis.tax-ops",
    "analysis.translation-status",
    "analysis.verbs",
    "llm.batch-fetch-all",
@@ -14174,6 +14204,95 @@
     "XDG_CONFIG_HOME"
    ],
    "group": "analysis",
+   "id": "analysis.structure-baseline",
+   "inputs": [
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--graph",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "sym_answers",
+     "from": [
+      "llm.sym-run"
+     ],
+     "option": "--sym",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "structure-baseline",
+   "options": {
+    "graph": {
+     "help": "graph run (id under out/runs or directory)",
+     "help_ko": "그래프 실행 (out/runs 아래의 ID 또는 디렉터리)",
+     "multiple": false,
+     "type": "string"
+    },
+    "sym": {
+     "help": "sym run directory with answers.jsonl",
+     "help_ko": "answers.jsonl이 든 sym 실행 디렉터리",
+     "multiple": false,
+     "type": "path"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--graph",
+     "name": "graph",
+     "positional": false,
+     "type": "string"
+    },
+    {
+     "flag": "--sym",
+     "name": "sym",
+     "positional": false,
+     "type": "path"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Deterministic structure baseline (`condition`, `exception`, `effect`, `ending` class from the Kiwi clause split) against the IR norm fields per 본문/항, with a disagreement list for selective reruns (XK8)",
+   "summary_ko": "본문·항을 규칙(Kiwi 절 분리)으로 조건·예외·효과·종결 유형으로 나누어 IR 규범 필드와 단위별로 맞대고, 선택 재실행 후보를 냄 (XK8)",
+   "target": "tool_analysis_structure_baseline"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
    "id": "analysis.survey-abbrev",
    "inputs": [
     {
@@ -14981,6 +15100,94 @@
    "summary": "`Word`, `citation`, `closure` and grounding analyses of a recovered sym run (Q2)",
    "summary_ko": "복구한 sym 실행의 낱말, 인용, 폐포, 근거 분석 (Q2)",
    "target": "tool_analysis_sym_analyze"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.tax-chain",
+   "inputs": [],
+   "kind": "tool",
+   "name": "tax-chain",
+   "options": {},
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Tax computation chain of the pilot law: quantity `nodes`, `operation`, `delegation`, `reference` and overlay edges, exact rate tables, review-candidate checks (TX1, TX2)",
+   "summary_ko": "시범 세법의 세액 계산 사슬: 수량 노드, 연산·위임·인용·덧씌움 간선, 정확한 세율표, 검토 후보 점검 (TX1, TX2)",
+   "target": "tool_analysis_tax_chain"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.tax-ops",
+   "inputs": [],
+   "kind": "tool",
+   "name": "tax-ops",
+   "options": {},
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Arithmetic phrase forms of the pilot tax law and its companions, with coverage counts and a sample for a judge (TX0)",
+   "summary_ko": "시범 세법과 관련 법령의 산술 표현 형태, 범위 집계, 독립 판정용 표본 (TX0)",
+   "target": "tool_analysis_tax_ops"
   },
   {
    "env": [

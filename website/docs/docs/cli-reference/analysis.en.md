@@ -87,6 +87,7 @@ Rule-based analyses over the corpus and the graph.
 | [`reader-obligations`](#analysis-reader-obligations) | Per-actor obligation sheets: `filings`, `deadlines`, `forms`, `sanctions` (RE2) |
 | [`reader-similar`](#analysis-reader-similar) | Similar-provision finder: nearest boilerplate cluster members and the majority form (RE4) |
 | [`signal-validation`](#analysis-signal-validation) | Do our review signals line up with outside evidence? (N8) |
+| [`structure-baseline`](#analysis-structure-baseline) | Deterministic structure baseline (`condition`, `exception`, `effect`, `ending` class from the Kiwi clause split) against the IR norm fields per 본문/항, with a disagreement list for selective reruns (XK8) |
 | [`survey-abbrev`](#analysis-survey-abbrev) | Defined-term and abbreviation consistency review candidates (PA4) |
 | [`survey-bodies`](#analysis-survey-bodies) | Registry of bodies created by statute, who refers to them, near-duplicate names (PA9) |
 | [`survey-boilerplate`](#analysis-survey-boilerplate) | Boilerplate clusters (shingles + MinHash), deviants and 양벌규정 without the due-care proviso (PA6) |
@@ -98,6 +99,8 @@ Rule-based analyses over the corpus and the graph.
 | [`survey-procedure-periods`](#analysis-survey-procedure-periods) | The same procedure with different periods, by procedure noun, with the outliers (PA8) |
 | [`survey-style`](#analysis-survey-style) | Plain-statute wording rule hits per law and ministry, from a sourced rule table (PA3) |
 | [`sym-analyze`](#analysis-sym-analyze) | `Word`, `citation`, `closure` and grounding analyses of a recovered sym run (Q2) |
+| [`tax-chain`](#analysis-tax-chain) | Tax computation chain of the pilot law: quantity `nodes`, `operation`, `delegation`, `reference` and overlay edges, exact rate tables, review-candidate checks (TX1, TX2) |
+| [`tax-ops`](#analysis-tax-ops) | Arithmetic phrase forms of the pilot tax law and its companions, with coverage counts and a sample for a judge (TX0) |
 | [`temporal`](#analysis-temporal) | Time axis over the version chain (needs full history) |
 | [`term-clusters`](#analysis-term-clusters) | Frequent terms and clusters |
 | [`term-types`](#analysis-term-types) | Rule-based term types |
@@ -2773,6 +2776,33 @@ lawlean-cli analysis signal-validation --job
 | `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
 | `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
+### `analysis structure-baseline` { #analysis-structure-baseline }
+
+Deterministic structure baseline (`condition`, `exception`, `effect`, `ending` class from the Kiwi clause split) against the IR norm fields per 본문/항, with a disagreement list for selective reruns (XK8)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.structure-baseline">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis structure-baseline --graph <GRAPH> --sym <SYM>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--graph` | `string` |  | yes | from `runs` | graph run (id under out/runs or directory) |
+| `--sym` | `path` |  | yes | from `sym_runs` | sym run directory with answers.jsonl |
+| `--laws` | `string` |  |  | from `laws` | Comma-separated law uids to work on. |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
 ### `analysis survey-abbrev` { #analysis-survey-abbrev }
 
 Defined-term and abbreviation consistency review candidates (PA4)
@@ -3066,6 +3096,60 @@ lawlean-cli analysis sym-analyze --run <RUN> --out <OUT>
 | `--run` | `path` |  | yes | from `runs` | Run (or run directory) to read the input from. |
 | `--out` (common) | `path` |  | yes | free path | Directory the results are written to. For a pipeline script it is also where the inputs are read from. |
 | `--tasks` | `string` | `grounding,citations,closure,words,glossary` |  | free text | Comma-separated analyses to run (all when empty). |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis tax-chain` { #analysis-tax-chain }
+
+Tax computation chain of the pilot law: quantity `nodes`, `operation`, `delegation`, `reference` and overlay edges, exact rate tables, review-candidate checks (TX1, TX2)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.tax-chain">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis tax-chain
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--data` | `path` |  |  | from `data_dirs` | pinned corpora directory (contains legalize-kr/); read-only |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--status` | `string` | `all` |  | one of `all`, `in_force`, `not_yet_effective` | keep only units of this status (default: all, each item carries its status) |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis tax-ops` { #analysis-tax-ops }
+
+Arithmetic phrase forms of the pilot tax law and its companions, with coverage counts and a sample for a judge (TX0)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.tax-ops">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis tax-ops
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--data` | `path` |  |  | from `data_dirs` | pinned corpora directory (contains legalize-kr/); read-only |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
+| `--no-companions` | `boolean` | `false` |  | switch |  |
+| `--sample-n` | `integer` | `20` |  | free number | sentences in the sample for the independent judge |
+| `--seed` | `integer` | `20261219` |  | free number | seed of the sample |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
