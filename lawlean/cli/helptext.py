@@ -1167,6 +1167,7 @@ SUMMARY_KO: dict[str, str] = {
     "analysis.q5-corpus": "Q5를 위한 말뭉치 측정",
     "analysis.quantities": "sym 답의 숫자를 유형 있는 값으로 (N1.1)",
     "analysis.quantity-anchor": "조문의 숫자와 IR·Lean의 숫자를 단위별·법령별로 맞대어 봄 (XK6 1단계)",
+    "analysis.structure-baseline": "본문·항을 규칙(Kiwi 절 분리)으로 조건·예외·효과·종결 유형으로 나누어 IR 규범 필드와 단위별로 맞대고, 선택 재실행 후보를 냄 (XK8)",
     "analysis.translation-status": "단위별 번역 상태(유형 있음, 구조만, 불투명, 미분할, 건너뜀)와 숫자 정합 범위 (XK9)",
     "analysis.reader-bundle": "조문 읽기 묶음: 준용 대상, 용어, 위임 사슬, 부칙, 결정 (RE1)",
     "analysis.reader-impact": "개정 영향 색인: 조문마다 무엇이 어느 깊이까지 의존하는지 (RE3)",
