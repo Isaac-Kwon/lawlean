@@ -28,6 +28,8 @@ Rule-based analyses over the corpus and the graph.
 | [`interp-vs-questions`](#analysis-interp-vs-questions) | Interpretations that bear on the open questions of the review sheet (E3) |
 | [`law-dates`](#analysis-law-dates) | Date table of the pinned snapshot and date-based queries (Q1.1) |
 | [`legal-checks`](#analysis-legal-checks) | Statute-specific structures and checks |
+| [`numeric-ranges`](#analysis-numeric-ranges) | Decree values against the statutory range on delegation edges, and per-concept distributions split by in-force status (XK11+XK13) |
+| [`numeric-ranges-sample`](#analysis-numeric-ranges-sample) | Seeded sample of 30 items per class from a numeric-ranges run, for an independent judge (XK11+XK13) |
 | [`official-aliases`](#analysis-official-aliases) | Official short law names against the graph (C1) |
 | [`official-amend-stats`](#analysis-official-amend-stats) | Amendment statistics |
 | [`official-amendment-content`](#analysis-official-amendment-content) | What the latest amendment of each law changed |
@@ -885,6 +887,61 @@ lawlean-cli analysis legal-checks --job
 | `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis numeric-ranges` { #analysis-numeric-ranges }
+
+Decree values against the statutory range on delegation edges, and per-concept distributions split by in-force status (XK11+XK13)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.numeric-ranges">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis numeric-ranges --graph <GRAPH>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--graph` | `string` |  | yes | from `runs` | graph run (id under out/runs or directory) |
+| `--unit-dates` | `string` |  |  | free text | official_article_dates run with unit_dates.jsonl (per-unit in-force flag, XK1); optional |
+| `--no-distributions` | `boolean` | `false` |  | switch | only the delegation ranges (skips the per-concept tables) |
+| `--judgements` | `path` |  |  | free path | json file with the hand judgement of the 30-row samples |
+| `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis numeric-ranges-sample` { #analysis-numeric-ranges-sample }
+
+Seeded sample of 30 items per class from a numeric-ranges run, for an independent judge (XK11+XK13)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.numeric-ranges-sample">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis numeric-ranges-sample --run <RUN>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--run` | `string` |  | yes | from `runs` | numeric-ranges run (id under out/runs or directory) |
+| `--seed` | `integer` | `20261213` |  | free number | seed of every sampling step |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
