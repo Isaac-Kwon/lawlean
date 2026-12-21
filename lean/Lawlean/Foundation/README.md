@@ -26,6 +26,8 @@ pipeline stage. Generated Lean for other laws may use their names.
 | `Period`  | `PeriodMode` (6 modes), `CountingRule`, `Expires` (spec), `expiry` (computable, day/week units) | `expiry` meets the spec; expiry is unique; 형소법 제66조 본문 = 민법 for day periods; the burden rule of 행정기본법 제6조제2항 always ends earlier than the civil rule |
 | `Scope`   | `LawScopeFilter` (exclusion list + subsidiarity), `restrict`; instances for 행정절차법 제3조, 행정기본법 제5조제1항 and the self-exclusions of 제30조제3항, 제36조제8항, 제37조제8항 (an item can limit named provisions only: `within`) | a restricted norm never applies to an excluded matter; restriction only removes conflicts |
 | `Subject` | `SubjectClass` (22 classes, two trees), `Below` (decidable), `holds`, `Sound`, `HolderReading`, `HolderUnder` | inclusion of classes is inclusion of meanings under `Sound`; text-defined edges need no hypothesis; 외국인 is not below 국민 |
+| `Quorum`  | `atLeastFraction` / `moreThanFraction` (over `Nat`, no division), `moreThanHalf` (과반수), `halfOrMore` (반수·5할 이상), `atLeastTwoThirds`; `Base` (재적 / 출석 / 투표), `Tally`, `Threshold` (with `value` / `ofValue` to the quantity value); requirements of 헌법 제49조, 제53조제4항, 제64조제3항, 제65조제2항, 제130조제1항·제2항 and 민법 제42조제1항, 제75조제1항, 제78조 | monotone in the count, antitone in the base; strict ⇒ non-strict; equal to the division statement on ℚ for a nonzero base; base zero stated; 과반수 = `Meta.majority`; a tie fails 과반수 (제49조 제2문 follows from 제1문); 3분의 2 이상 ⇒ 과반수 (nonzero base); 제53조제4항 ⇒ 제49조; 제65조제2항 단서 ⇒ 본문; 민법 제78조 ⇒ 제42조제1항 |
+| `Anchor`  | `AnchorEvent`, `Side`, `AnchoredPeriod`; after the event `Elapsed` (on `Expires` of `Period`); before it `InTimeBefore`, `latestBefore`, `InTimeBeforeOn`, `rollBackward`; periods of 행정절차법 제38조, 헌법 제54조제2항, 민법 제71조, 제635조제2항제2호 | `Elapsed` ⇔ after the computed expiry day, never on it, monotone; `InTimeBefore` in plain words for the civil rule; earlier acts stay in time; the whole-period reading and the shift-earlier reading are the stricter ones; `rollBackward` is sound; both holiday readings agree on a working day |
 
 ## Assumption register
 
@@ -33,6 +35,23 @@ pipeline stage. Generated Lean for other laws may use their names.
 |---|---|---|---|
 | `C.foreigner-definition` | borrowed definition (not contested) | 외국인 ↔ 사람 ∧ ¬국민 | 출입국관리법 제2조제2호 |
 | `SubjectClass.Sound` | hypothesis bundle (like `Base.taxonomy`) | every edge of the class graph holds of the meanings | edge bases in `parentsWithBasis` (민법 제3조·제34조, 국가공무원법 제2조제2항제2호, …) |
+
+Quorum and anchored periods (`Quorum`, `Anchor`). The definitions take numbers and days; each reading below
+says what is fed in or which of two definitions a theorem uses. Where two readings exist, both are defined and
+neither is the default.
+
+| Name | Kind | Claim | Basis |
+|---|---|---|---|
+| `Q.majority-strict` | text reading (not contested) | 과반수 = strictly more than half; a tie fails; 반수 이상 / 5할 이상 = half or more | wording ("과" = exceeding); 헌법 제49조 제2문 agrees and is proved from 제1문 (`A49.tie_rejected`) |
+| `Q.base-nonzero` | modelling choice | with base 0 an "이상" threshold is reached by 0 votes and a "초과" one never; the ℚ form `c/0 = 0` disagrees, so ℚ theorems assume base > 0 | a body with no member does not decide; an attendance quorum makes the 출석 base positive (`present_pos_of_quorum`) |
+| `Q.enrolled-seats-filled` | reading of the facts | 재적의원 counts members in office; vacant seats are not counted | parliamentary practice; the text says only "재적" |
+| `Q.present-includes-abstentions` | reading of the facts | 출석의원 counts everyone present at the vote, so abstentions and invalid votes count against | the base is 출석, not 투표; contested for some bodies' rules |
+| `Q.voters-include-invalid` | reading of the facts | 투표자 (헌법 제130조제2항) counts everyone who cast a ballot, invalid ballots included | the base is the voter, not the valid vote |
+| `CA.A75.one-member-one-vote` | borrowed rule | 출석사원의 결의권 = the number of members present | 민법 제73조제1항 (equal votes); the articles may provide otherwise |
+| `P.elapsed-next-day` | reading | "N일이 경과하면 / 지나면" holds from the day after the expiry day of `Period.lean` | 민법 제157조, 제159조, 제161조 |
+| `P.before-civil-analogy` | reading | for a period counted back from an event, the event day is not counted (민법 제157조 applied backwards) | prevailing doctrine; the Civil Act speaks only of periods running forward |
+| `P.before-whole-period-between` / `P.before-on-last-day` | `BeforeReading` | "N일 전까지": the N days counted back lie wholly between act and event / the act may fall on the earliest day counted back | doctrine on 민법 제71조 vs. common administrative practice; differ by one day (`AnchorBeforeReadingsAgree` fails) |
+| `P.before-holiday-no-shift` / `P.before-holiday-shift-earlier` | `BeforeHolidayReading` | the latest day of a backward period stays on a holiday / moves to the previous working day | 민법 제161조 moves the end forward only; applied backwards it would shorten the notice |
 
 Constitution (L3.2, `lean/Lawlean/Constitution/`). Readings are passed as values, so each theorem names the
 one it uses; where two readings exist, both are defined and neither is the default.
@@ -93,6 +112,12 @@ unauthorised agency contract without a void ground is `pending` even with a void
 years outside Lean.
 
 ## Not covered
+
+- Quorum: who is counted in a base (see the readings), weighted votes, abstention rules of the Assembly Act and
+  other bodies' rules of procedure, "다수표" without a fraction (헌법 제67조제2항); `Threshold.ofValue` reads only
+  `.bound .ge/.gt (.ratio …)`.
+- Anchored periods in months and years, hours ("즉시부터"), and the wiring of `AnchoredPeriod` to the anchor field of
+  the quantity parser (done by the emitter, not here).
 
 - Periods in hours, months and years (calendar arithmetic stays in `lawlean/graph/legal.py`).
 - 행정기본법 제7조 enforcement-date computation beyond the counting rule (the relation between the expiry day
