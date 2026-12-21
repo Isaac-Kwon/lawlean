@@ -66,6 +66,7 @@ lawlean-cli export data --run <RUN> --to <TO>
 | `--law` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | law uid (repeatable, or comma separated) |
 | `--out-root` | `path` |  |  | free path | where run_ids are looked up |
 | `--sym-units` | `path` |  |  | free path | units.jsonl the sym run was made from; articles whose text hash differs are left out |
+| `--reading-ko` | `boolean` | `false` |  | switch | Add the optional string reading_ko, a Korean reading of the Lean, to every norm record. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |

@@ -23,6 +23,8 @@ from pathlib import Path
 from lawlean.nlp.clauses import analyze, kiwi
 
 from .emit import strip_comments, table, to_korean
+from .korean import particles as P
+from .korean import quantity as Q
 from .source import chain, load_units
 
 ROLES = {"행위자": "actor", "상대방": "to", "대상": "obj", "내용": "content"}
@@ -106,6 +108,12 @@ def _atom(head: str, args: list[str]):
         return ("ref", name.rsplit(".", 1)[1], args[0], args[2:])
     if name.endswith(".trigger"):
         return ("ref", "trigger", name[:-8], args[1:])
+    if name == "Quantity.span":
+        return ("qspan", args[0].lstrip("."), args[1], args[3:])
+    if name == "Quantity.ageIs":
+        return ("qage", args[0].lstrip("."), args[1], args[3:])
+    if name == "Quantity.denotes":
+        return ("qval", args[2], args[1])
     if name in ("OT.evaluative", "Sym.evaluative2"):
         return ("ot", args[0].strip('"'), args[3:])
     if name in ("Sym.timely", "OT.timely"):
@@ -116,16 +124,17 @@ def _atom(head: str, args: list[str]):
 
 def parse_lean(text: str) -> list[dict]:
     """NormB / Norm declarations: {name, src, kind, vars, fields: {subject, cond, act, exempt, alt}}."""
-    text = strip_comments(re.sub(r"(?m)^[ \t]*--[^\n]*\n", "", text))     # no blank line inside a declaration
+    text = Q.compact(strip_comments(re.sub(r"(?m)^[ \t]*--[^\n]*\n", "", text)))   # no blank line inside a declaration
     alias = {_bare(a): _bare(b) for a, b in re.findall(r"^def (\S+) : Pred := («[^»]*»)\s*$", text, re.M)}
     out = []
-    for m in re.finditer(r"^def (\S+) : (?:NormB\b[^\n]*|Norm) :=\n((?:[ \t]+\S[^\n]*(?:\n|$))+)", text, re.M):
+    for m in re.finditer(r"^def (\S+) : (?:(?:Lawlean\.)?(?:Sym\.)?NormB\b[^\n]*|Norm) :=\n((?:[ \t]+\S[^\n]*(?:\n|$))+)", text, re.M):
         body = m[2].strip().removeprefix("{").removesuffix("}")
         parts = re.split(r"(?:^|\n)\s*(src|kind|tier|subject|cond|act|exempt|exc|alt|overrides|excRefs|jurisdiction) := ",
                          " " + body.strip())
         fields = dict(zip(parts[1::2], (p.strip() for p in parts[2::2])))
         norm = {"name": _bare(m[1]), "src": fields.get("src", '""').strip('"'),
                 "kind": fields.get("kind", ".declaration").lstrip("."), "vars": [], "fields": {}}
+        norm["overrides"] = re.findall(r'"([^"]+)"', fields.get("overrides", ""))
         for key in ("subject", "cond", "act", "exempt", "exc", "alt"):
             value = fields.get(key)
             if not value:
@@ -134,9 +143,12 @@ def parse_lean(text: str) -> list[dict]:
             if f:
                 names = re.findall(r"[^\s(),]+", f[1])
                 parser = _Expr(f[2])
-                tree = parser.expr()
-                if parser.peek() is not None:
-                    raise ValueError(f"{norm['name']}.{key}: trailing {parser.peek()!r}")
+                try:
+                    tree = parser.expr()
+                    if parser.peek() is not None:
+                        raise ValueError(f"trailing {parser.peek()!r}")
+                except (ValueError, IndexError) as exc:        # keep the norm; mark the field
+                    tree = ("unreadable", f"{key}: {exc}")
             else:                           # a bare predicate, applied to the subject
                 names, tree = ["x"], ("atom", _bare(value), ["x"])
             norm["vars"] = norm["vars"] or names
@@ -146,6 +158,8 @@ def parse_lean(text: str) -> list[dict]:
 
 
 def _expand(t, alias):
+    if isinstance(t, tuple) and t[0] == "unreadable":
+        return t
     if isinstance(t, tuple) and t[0] == "atom":
         name = t[1]
         while name in alias:
@@ -157,9 +171,7 @@ def _expand(t, alias):
 
 
 # ---- declarations → Korean ----
-def josa(word: str, with_final: str, without: str) -> str:
-    last = re.sub(r"[^가-힣]", "", word)[-1:]
-    return word + (with_final if last and (ord(last) - 0xAC00) % 28 else without)
+josa = P.josa
 
 
 def _walk(t):
@@ -172,8 +184,10 @@ def _walk(t):
 
 
 class _Norm:
-    def __init__(self, norm: dict):
+    def __init__(self, norm: dict, lexicon: dict | None = None):
         self.norm = norm
+        self.lex = lexicon or {}
+        self.unreadable: list[str] = []
         atoms = [a for f in norm["fields"].values() for a in _walk(f) if a[0] == "atom"]
         self.events = {a[2][0] for a in atoms if a[1] in ROLES and a[2]}
         self.noun: dict[str, str] = {}
@@ -181,6 +195,14 @@ class _Norm:
             for _, name, args in atoms:
                 if name not in ROLES and args and (len(args) == 1) == unary and args[0] not in self.events:
                     self.noun.setdefault(args[0], name)
+
+    def mark(self, why: str) -> str:
+        """A construct this reading cannot verbalise: marked in the text, never paraphrased."""
+        self.unreadable.append(why)
+        return f"⟦읽을 수 없음: {why}⟧"
+
+    def word(self, name: str) -> str:
+        return self.lex.get(name, name)
 
     def var(self, v: str) -> str:
         return self.noun.get(v, "그것")
@@ -246,11 +268,29 @@ class _Norm:
             text = " 및 ".join(p for p in parts if p)
             return text + (" " + ending if ending and last is None else "")
         if k == "∨":
-            return "(" + " 또는 ".join(self.say(x, ending) or "해당" for x in t[1]) + ")"
+            items = [self.say(x, ending) or "해당" for x in t[1]]
+            if len(items) > 2 or any(x[0] in ("∧", "∨", "∃", "∀") for x in t[1]):
+                return "다음 각 호의 어느 하나(" + "; ".join(f"{n}. {x}" for n, x in enumerate(items, 1)) + ")"
+            return "(" + " 또는 ".join(items) + ")"
         if k == "¬":
-            return f"{self.say(t[1])} 아님"
-        if k in ("→", "↔"):
-            return f"{self.say(t[1])}이면 {self.say(t[2], ending)}"
+            inner = t[1]
+            if inner[0] == "atom" and len(inner[2]) == 1:
+                return self.word(inner[1]) + "에 해당하지 아니함"
+            return f"다음에 해당하지 아니함({self.say(inner)})"
+        if k == "→":
+            return f"{self.say(t[1])}인 경우 {self.say(t[2], ending)}"
+        if k == "↔":
+            return f"{self.say(t[1])}인 경우에 한하여 {self.say(t[2], ending)}"
+        if k == "qspan":
+            return "그 사건으로부터 " + (Q.value_ko("VAL[period|" + t[2] + "]") if t[2].startswith("PERIOD")
+                                   else t[2]) + {"le": " 이내", "lt": " 미만", "ge": " 경과 후", "gt": " 넘게 경과한 후",
+                                                 "eq": " 후"}.get(t[1], "")
+        if k == "qage":
+            return f"만 {t[2]}세 " + Q.CMP.get(t[1], "") if t[1] != "eq" else f"만 {t[2]}세"
+        if k == "qval":
+            return f"{josa(self.var(t[2]), '은', '는')} {Q.value_ko(t[1])}임"
+        if k == "unreadable":
+            return self.mark(t[1])
         if k == "⊤":
             return ""
         if k == "⊥":
@@ -268,8 +308,13 @@ class _Norm:
         if len(args) == 1:
             if ending:                      # act given as a bare predicate of the subject: no object at all
                 return name + ending
+            name = self.word(name)
             return josa(self.var(args[0]), "이", "가") + f" {name}에 해당함" if self.noun.get(args[0]) != name else name
-        return f"「{name}」({', '.join(self.var(a) for a in args)})"
+        if len(args) == 2 and self.noun.get(args[0]) == name:
+            return f"{josa(self.var(args[0]), '은', '는')} {self.var(args[1])}의 {self.word(name)}임"
+        if len(args) == 2:
+            return f"{josa(self.var(args[0]), '이', '가')} {self.var(args[1])}에 대하여 「{self.word(name)}」에 해당함"
+        return f"「{self.word(name)}」({', '.join(self.var(a) for a in args)})"
 
     def render(self) -> dict:
         f, kind = self.norm["fields"], self.norm["kind"]
@@ -278,7 +323,11 @@ class _Norm:
         act = self.say(f["act"], MODAL.get(kind, "함")) if "act" in f else ""
         cond = self.say(f["cond"]) if "cond" in f else ""
         out = {"subject": who, "cond": cond, "act": act}
-        text = josa(who, "은", "는") + (f" ({cond})인 경우" if cond else "") + f" {act}."
+        lst = cond.startswith("다음 각 호의 어느 하나(")
+        text = josa(who, "은", "는") + ((f" {cond}에 해당하는 경우" if lst else f" ({cond})인 경우") if cond else "") + f" {act}."
+        if self.norm.get("overrides"):
+            out["overrides"] = [Q.uid_ko(u) for u in self.norm["overrides"]]
+            text += f" 이 규정은 {', '.join(out['overrides'])}에 우선하여 적용된다."
         if f.get("exempt", ("⊥",))[0] != "⊥":
             out["exempt"] = self.say(f["exempt"])
             text += f" 다만, {out['exempt']} 인 경우에는 그러하지 아니하다."
@@ -286,11 +335,12 @@ class _Norm:
             out["alt"] = self.say(f["alt"], "함")
             text += f" 다음으로 갈음할 수 있다: {out['alt']}."
         out["text"] = re.sub(r"\s+", " ", text)
+        out["unreadable"] = list(self.unreadable)
         return out
 
 
-def back_translate(norm: dict) -> dict:
-    return _Norm(norm).render()
+def back_translate(norm: dict, lexicon: dict | None = None) -> dict:
+    return _Norm(norm, lexicon).render()
 
 
 # ---- comparison with the source ----
@@ -347,7 +397,7 @@ def compare(norm: dict, units: dict) -> dict:
     # the actor's noun may contain the object's ("개인정보처리자" ⊃ "개인정보"): it does not count
     act = flat(bt["act"] + bt.get("alt", "")).replace(flat(bt["subject"]), "")
     objects = source_objects(units, norm["src"], norm["fields"].get("act", ("⊤",)))
-    return {"norm": norm["name"], "src": norm["src"], "back": bt["text"],
+    return {"norm": norm["name"], "src": norm["src"], "back": bt["text"], "unreadable": bt["unreadable"],
             "recall": [len(found), len(expected)], "missing_words": [n for n in expected if n not in found],
             "source_objects": objects, "missing_objects": [o for o in objects if flat(o) not in act]}
 

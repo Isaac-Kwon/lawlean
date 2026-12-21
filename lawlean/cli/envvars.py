@@ -173,7 +173,7 @@ ENV: list[Env] = [
       "체크아웃이나 작업 공간에서 가장 가까운 out/을 찾아 씁니다.", type="path",
       select=("lean.*", "export.*", "analysis.quantities")),
     E("LAWLEAN_UNITS", "units.jsonl for the back-translation of Lean.", "Lean 역번역에 쓰는 units.jsonl.",
-      "The command stops with a message.", "명령이 안내 문구와 함께 멈춥니다.", type="path", select=("lean.backtranslate",)),
+      "The command stops with a message.", "명령이 안내 문구와 함께 멈춥니다.", type="path", select=("lean.backtranslate", "lean.to-korean")),
     # ---- screen
     E("LAWLEAN_TUI", "Set to 0 to print plain lines instead of the full-screen dashboard.",
       "0이면 전체 화면 대시보드 대신 일반 줄로 출력합니다.", "The dashboard is shown on a terminal.",

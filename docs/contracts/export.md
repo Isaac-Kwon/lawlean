@@ -186,6 +186,10 @@ those numbers has the same hash. Otherwise it says that the version differs and 
   `null` when the exporter cannot locate the clause. Norm fields follow [sym/SPEC.md](../../sym/SPEC.md);
   `tgt`, `tgt_class`, `obj`, `obj_class` are written at the top level of the norm (filled from `axes` when only
   there, as 13_sym_run already does), and `axes` keeps the rest.
+  `reading_ko` (string, optional) is a Korean reading of the norm's Lean made by rule (`lawlean.leangen.korean`,
+  `python -m lawlean.export … --reading-ko`, command `lean to-korean` for files). It repeats what the Lean says, also where
+  the Lean is wrong, and may contain `⟦읽을 수 없음: …⟧` markers. Without the option the field is absent and the output is
+  byte-identical.
 - `sym.align` (accepted records; rules only, `lawlean/export/align.py`): rows `[unit, start, end, name, via,
   uses]`, sorted, saying which words of a unit a symbol comes from. `[start, end)` is in code points of the unit's
   text; `uses` are `<item id>.<field>` of the norms, sanctions and deemings that took the symbol from there (empty:
