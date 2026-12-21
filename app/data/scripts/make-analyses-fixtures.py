@@ -254,9 +254,15 @@ def reader_runs(out_root: Path) -> None:
     a15 = {"uid": f"{law}.A15", "law": law, "law_title": "개인정보 보호법", "label": "제15조", "title": "수집", "in_force": True,
            "later_text": False,
            "mutatis": [{"unit": f"{law}.A15.P4", "surface": "준용한다", "negated": False, "status": "decided", "rule": "mutatis/1",
+                        "substitutions": [{"from": "제3조", "to": "제15조", "rule_based": True}],
                         "targets": [{"uid": "L900010.A3", "article": "L900010.A3", "law": "L900010", "label": "제3조", "text": ""},
                                     {"uid": "L011357.A17", "article": "L011357.A17", "law": law, "label": "제17조", "text": ""}]}],
-           "terms": {"used": [], "n_used": 0, "defines": []},
+           "terms": {"used": [{"term": "개인정보", "form": "main", "scope": "law", "defined_in": f"{law}.A2.I1", "defined_law": law,
+                               "definition": "", "units": [f"{law}.A15.P1"], "n_used": 1},
+                              {"term": "정보주체", "form": "delegation_fill", "scope": "law", "defined_in": f"{law}.A2.I3", "defined_law": law,
+                               "definition": "", "units": [f"{law}.A15.P2"], "n_used": 1, "uncertain": True,
+                               "why": "term filled in from a delegation (delegation_fill)"}],
+                     "n_used": 2, "defines": []},
            "delegation": {
                "delegates": [{"kind": "delegation", "level": "law", "unit": f"{law}.A15.P3", "instrument": "대통령령", "dst": "L011468",
                               "via": "delegation", "what": "방법", "surface": "대통령령으로 정하", "dst_title": "시행령"}],
@@ -268,8 +274,12 @@ def reader_runs(out_root: Path) -> None:
                               "link": "조례로", "via": "lawgo"}],
                "upper": []},
            "effective": {"law": law, "promulgated": "2023-03-14", "effective": "2023-09-15", "status": "시행", "later_text": False,
-                         "amended": [], "law_decisions": [], "n_buchik_blocks": 1, "n_mentions": 0, "mentions": []},
-           "decisions": [], "parts": ["mutatis", "delegation"], "lineage": {}, "bytes": 1}
+                         "amended": [], "law_decisions": [], "n_buchik_blocks": 1, "n_mentions": 1,
+                         "mentions": [{"block": 0, "promulgation": "2023-03-14", "label": "제2조", "title": "경과조치", "text": "",
+                                       "uncertain": True, "transitional": {"applies_old": True, "phrase": "종전의 규정에 따른다"}}]},
+           "decisions": [{"kind": "nonconforming", "decided": "2022-03-31", "case_no": "2020헌가1", "part": "제1항 제1호",
+                          "legislative_action": "개정 시한 2023-12-31", "source": "law text"}],
+           "parts": ["mutatis", "terms", "delegation", "effective", "decisions"], "lineage": {}, "bytes": 1}
     a22 = dict(a15, uid=f"{law}.A22", label="제22조", title="동의", mutatis=[], parts=["delegation"],
                delegation={"delegates": [], "lower_articles": [], "admrule": [], "ordinance": [], "upper": [
                    {"kind": "basis", "article": "L900010.A3", "law": "L900010", "units": ["L900010.A3.P1"]}]})
@@ -298,7 +308,29 @@ def reader_runs(out_root: Path) -> None:
     jl(i / "impact_units.jsonl", [])
     o = run_dir(out_root, "reader_obligations", 7)
     (o / "obligations").mkdir()
-    (o / "obligations" / f"{law}.json").write_text(json.dumps({"law": law, "obligations": []}), encoding="utf-8")
+    sheet = {"law": law, "title": "개인정보 보호법", "kind": "법률", "effective": "2023-09-15", "later_text": False, "n_items": 3,
+             "actors": [
+                 {"actor": "개인정보처리자", "class": "private", "n": 2, "n_uncertain": 0, "items": [
+                     {"unit": f"{law}.A15.P1", "article": f"{law}.A15", "label": "제15조", "text": "", "actor": "개인정보처리자",
+                      "actor_class": "private", "actor_group": "controller",
+                      "filings": [{"noun": "신고", "kind": "notify", "surface": ""}], "to": ["보호위원회"],
+                      "deadline": [{"amount": 30, "unit": "day", "phrase": "30일 이내", "surface": "30일 이내"}],
+                      "forms": [{"surface": "", "form": "별지 제1호서식", "unit": "L011468.A14.P1", "law": "L011468", "where": "lower article L011468.A14"}],
+                      "sanctions": [{"unit": f"{law}.A75.P1", "article": f"{law}.A75", "category": "과태료", "sorts": ["fine"],
+                                     "max_won": 30000000, "mandatory": True, "imposer": "보호위원회", "rule": "sanction/1", "match": "exact"}]},
+                     {"unit": f"{law}.A22.P1", "article": f"{law}.A22", "label": "제22조", "text": "", "actor": "개인정보처리자",
+                      "actor_class": "private", "filings": [{"noun": "등록", "kind": "register", "surface": ""}], "to": [],
+                      "deadline": [], "forms": [],
+                      "sanctions": [{"unit": f"{law}.A75.P2", "article": f"{law}.A75", "category": "징역", "max_prison_months": 12,
+                                     "rule": "sanction/1", "match": "ancestor", "uncertain": True}],
+                      "uncertain": True, "why": "inherited from the parent unit"}]},
+                 {"actor": "(unknown)", "class": "unknown", "n": 1, "n_uncertain": 1, "items": [
+                     {"unit": f"{law}.A15.P3", "article": f"{law}.A15", "label": "제15조", "text": "", "actor": "(unknown)",
+                      "actor_class": "unknown", "filings": [{"noun": "보고", "kind": "report", "surface": ""}], "to": [],
+                      "deadline": [{"amount": None, "unit": None, "phrase": "지체 없이", "surface": "지체 없이", "open_texture": True}],
+                      "forms": [], "sanctions": [], "uncertain": True, "why": "no actor of the table in the unit or its parents"}]}],
+             "lineage": {"graph_run": "fixture"}}
+    (o / "obligations" / f"{law}.json").write_text(json.dumps(sheet, ensure_ascii=False), encoding="utf-8")
 
 
 def main() -> int:
