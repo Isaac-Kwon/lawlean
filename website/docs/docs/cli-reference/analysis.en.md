@@ -3147,7 +3147,7 @@ lawlean-cli analysis tax-ops
 |---|---|---|---|---|---|
 | `--data` | `path` |  |  | from `data_dirs` | pinned corpora directory (contains legalize-kr/); read-only |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
-| `--no-companions` | `boolean` | `false` |  | switch |  |
+| `--no-companions` | `boolean` | `false` |  | switch | read only the pilot income tax law, not its companion laws |
 | `--sample-n` | `integer` | `20` |  | free number | sentences in the sample for the independent judge |
 | `--seed` | `integer` | `20261219` |  | free number | seed of the sample |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |

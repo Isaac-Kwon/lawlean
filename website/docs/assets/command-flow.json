@@ -9442,7 +9442,7 @@
    "options": {
     "run": {
      "help": "numeric-ranges run (id under out/runs or directory)",
-     "help_ko": "",
+     "help_ko": "numeric-ranges 실행(out/runs 아래 id 또는 디렉터리)을 지정합니다.",
      "multiple": false,
      "type": "string"
     }

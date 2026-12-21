@@ -1444,3 +1444,10 @@ for _i in _signals.ITEMS:
         _, _en, _ko = _signals.PARAMS[_p]
         STAGE_PARAM[_i.stage, _p] = _en
         KO[_en] = _ko
+
+KO.update({
+    "official_article_dates run with unit_dates.jsonl (per-unit in-force flag, XK1); optional": "조문별 시행 여부 표시(XK1)가 든 `official_article_dates` 실행의 `unit_dates.jsonl`을 지정합니다(선택).",
+    "only the delegation ranges (skips the per-concept tables)": "위임 범위만 계산하고 개념별 분포표는 건너뜁니다.",
+    "numeric-ranges run (id under out/runs or directory)": "numeric-ranges 실행(out/runs 아래 id 또는 디렉터리)을 지정합니다.",
+    "read only the pilot income tax law, not its companion laws": "관련 법령 없이 시범 대상인 소득세법만 읽습니다.",
+})

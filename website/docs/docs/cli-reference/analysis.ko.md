@@ -914,8 +914,8 @@ lawlean-cli analysis numeric-ranges --graph <GRAPH>
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
 | `--graph` | `string` |  | 예 | `runs`에서 | 그래프 실행 (out/runs 아래의 ID 또는 디렉터리) |
-| `--unit-dates` | `string` |  |  | 자유 입력 (text) | official_article_dates run with unit_dates.jsonl (per-unit in-force flag, XK1); optional |
-| `--no-distributions` | `boolean` | `false` |  | 켜고 끄는 스위치 | only the delegation ranges (skips the per-concept tables) |
+| `--unit-dates` | `string` |  |  | 자유 입력 (text) | 조문별 시행 여부 표시(XK1)가 든 `official_article_dates` 실행의 `unit_dates.jsonl`을 지정합니다(선택). |
+| `--no-distributions` | `boolean` | `false` |  | 켜고 끄는 스위치 | 위임 범위만 계산하고 개념별 분포표는 건너뜁니다. |
 | `--judgements` | `path` |  |  | 자유 입력 (path) | 30행 표본에 대한 수작업 판정이 든 json 파일 |
 | `--seed` | `integer` | `20261213` |  | 자유 입력 (number) | 모든 표본 추출 단계의 시드 |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 상태 줄로 출력합니다 (기본값. 단계 래퍼를 위해 남겨 둠) |
@@ -942,7 +942,7 @@ lawlean-cli analysis numeric-ranges-sample --run <RUN>
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--run` | `string` |  | 예 | `runs`에서 | numeric-ranges run (id under out/runs or directory) |
+| `--run` | `string` |  | 예 | `runs`에서 | numeric-ranges 실행(out/runs 아래 id 또는 디렉터리)을 지정합니다. |
 | `--seed` | `integer` | `20261213` |  | 자유 입력 (number) | 모든 표본 추출 단계의 시드 |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 상태 줄로 출력합니다 (기본값. 단계 래퍼를 위해 남겨 둠) |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
@@ -3147,7 +3147,7 @@ lawlean-cli analysis tax-ops
 |---|---|---|---|---|---|
 | `--data` | `path` |  |  | `data_dirs`에서 | 고정 말뭉치 디렉터리(legalize-kr/ 포함). 읽기 전용입니다. |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄로 출력합니다 |
-| `--no-companions` | `boolean` | `false` |  | 켜고 끄는 스위치 |  |
+| `--no-companions` | `boolean` | `false` |  | 켜고 끄는 스위치 | 관련 법령 없이 시범 대상인 소득세법만 읽습니다. |
 | `--sample-n` | `integer` | `20` |  | 자유 입력 (number) | 독립 판정자에게 줄 표본의 문장 수입니다. |
 | `--seed` | `integer` | `20261219` |  | 자유 입력 (number) | 표본의 시드 |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |

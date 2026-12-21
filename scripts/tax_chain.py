@@ -87,7 +87,7 @@ def main(argv=None) -> int:
 
     p = sub.add_parser("inventory", help="arithmetic phrase forms in the pilot law and companions (TX0)")
     common_args(p)
-    p.add_argument("--no-companions", action="store_true", help="read only the pilot law (소득세법)")
+    p.add_argument("--no-companions", action="store_true", help="read only the pilot income tax law, not its companion laws")
     p.add_argument("--sample-n", type=int, default=20, help="sentences in the sample for the independent judge")
     p.add_argument("--seed", type=int, default=20261219, help="seed of the sample")
     p.set_defaults(fn=cmd_inventory)

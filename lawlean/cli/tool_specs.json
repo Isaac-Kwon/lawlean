@@ -9449,7 +9449,7 @@
       "flags": [
        "--no-companions"
       ],
-      "help": "read only the pilot law (소득세법)",
+      "help": "read only the pilot income tax law, not its companion laws",
       "many": false,
       "metavar": null,
       "multiple": false,
