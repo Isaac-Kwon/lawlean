@@ -1,0 +1,25 @@
+id	korean	aliases	law	kind	stage
+gross_receipts	총수입금액	총수입금액	소득세법	amount	income
+necessary_expenses	필요경비	필요경비	소득세법	amount	income
+business_income_amount	사업소득금액	사업소득금액	소득세법	amount	income
+interest_income_amount	이자소득금액	이자소득금액	소득세법	amount	income
+dividend_income_amount	배당소득금액	배당소득금액	소득세법	amount	income
+earned_income_amount	근로소득금액	근로소득금액	소득세법	amount	income
+pension_income_amount	연금소득금액	연금소득금액	소득세법	amount	income
+other_income_amount	기타소득금액	기타소득금액	소득세법	amount	income
+aggregate_income_amount	종합소득금액	종합소득금액	소득세법	amount	aggregate
+aggregate_income_deductions	종합소득공제	종합소득공제	소득세법	amount	aggregate
+aggregate_taxable_income	종합소득과세표준	종합소득과세표준|종합소득 과세표준	소득세법	amount	base
+basic_rate_schedule	기본세율	기본세율	소득세법	rate	rate
+aggregate_computed_tax	종합소득산출세액	종합소득산출세액|종합소득 산출세액	소득세법	amount	tax
+tax_credits	세액공제	세액공제액|세액공제	소득세법	amount	adjust
+tax_reductions	감면세액	감면세액|세액감면	소득세법	amount	adjust
+aggregate_determined_tax	종합소득 결정세액	종합소득 결정세액|결정세액	소득세법	amount	tax
+penalty_tax	가산세	가산세액|가산세	소득세법	amount	adjust
+aggregate_total_determined_tax	종합소득 총결정세액	종합소득 총결정세액|총결정세액	소득세법	amount	tax
+interim_prepayment	중간예납세액	중간예납세액	소득세법	amount	prepaid
+ad_hoc_assessed_tax	수시부과세액	수시부과세액	소득세법	amount	prepaid
+withholding_tax	원천징수세액	원천징수세액	소득세법	amount	prepaid
+prepaid_tax	기납부세액	기납부세액	소득세법	amount	prepaid
+tax_payable	납부할 세액	납부할 세액	소득세법	amount	final
+local_income_tax	개인지방소득세	개인지방소득세	지방세법	amount	local
