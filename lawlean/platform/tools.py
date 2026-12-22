@@ -113,6 +113,8 @@ TOOLS: list[Tool] = [
       sub="apply", out_flag="out", run_as="lawlean.terms.cli"),
     T("analysis", "terms-lean", "module:lawlean.terms.cli", "Term relations: generate the Lean modules Lawlean.Terms (relations as hypothesis bundles by status, disputed readings as alternative Props) and optionally build them",
       sub="lean", out_flag="out", resource_class="lean", run_as="lawlean.terms.cli"),
+    T("analysis", "terms-treaty-lean", "module:lawlean.terms.cli", "Treaty extension: generate the Lean modules Lawlean.Treaty from a treaty_ext run (treaty provisions as units, holdsByTreaty per record with its verdict, domestic effect as an open hypothesis) and optionally build them",
+      sub="treaty-lean", out_flag="out", resource_class="lean", run_as="lawlean.terms.cli"),
     T("analysis", "terms-status", "module:lawlean.terms.cli", "Term relations: counts by type and status, open relations and the head of the worklist of a terms run",
       sub="status", run_as="lawlean.terms.cli"),
     T("analysis", "survey-boilerplate", "scripts/survey.py", "Boilerplate clusters (shingles + MinHash), deviants and 양벌규정 without the due-care proviso (PA6)", sub="boilerplate", out_flag="out"),

@@ -1212,6 +1212,7 @@
     "analysis.terms-check",
     "analysis.terms-lean",
     "analysis.terms-status",
+    "analysis.terms-treaty-lean",
     "analysis.translation-status",
     "analysis.treaty-implementation",
     "analysis.treaty-refs",
@@ -5323,6 +5324,12 @@
     ]
    },
    {
+    "command": "analysis.terms-treaty-lean",
+    "options": [
+     "--run"
+    ]
+   },
+   {
     "command": "llm.batch-map",
     "options": [
      "--from-run"
@@ -5418,6 +5425,7 @@
    "analysis.terms-apply",
    "analysis.terms-lean",
    "analysis.terms-status",
+   "analysis.terms-treaty-lean",
    "analysis.verbs",
    "llm.batch-fetch-all",
    "llm.batch-list",
@@ -5515,6 +5523,7 @@
    "analysis.terms-check",
    "analysis.terms-lean",
    "analysis.terms-status",
+   "analysis.terms-treaty-lean",
    "analysis.translation-status",
    "analysis.verbs",
    "llm.batch-fetch-all",
@@ -17388,6 +17397,72 @@
    "summary": "Term relations: counts by type and status, open relations and the head of the worklist of a terms run",
    "summary_ko": "용어 관계: 유형과 상태별 개수, 열린 관계, 작업 목록의 앞부분",
    "target": "tool_analysis_terms_status"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.terms-treaty-lean",
+   "inputs": [
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--run",
+     "required": true
+    }
+   ],
+   "kind": "tool",
+   "name": "terms-treaty-lean",
+   "options": {
+    "run": {
+     "help": "Treaty_ext run (extension.jsonl, treaties.tsv, rights.tsv) the Lean modules are generated from.",
+     "help_ko": "",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--run",
+     "name": "run",
+     "positional": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "lean",
+   "secrets": [],
+   "summary": "Treaty extension: generate the Lean modules Lawlean.Treaty from a treaty_ext run (treaty provisions as units, holdsByTreaty per record with its verdict, domestic effect as an open hypothesis) and optionally build them",
+   "summary_ko": "조약 확장: 조약 확장 실행에서 Lean 모듈 Lawlean.Treaty 생성(조약 조항은 해석할 단위, 기록마다 holdsByTreaty와 판정, 국내법적 효력은 열린 가설). 원하면 빌드까지 실행",
+   "target": "tool_analysis_terms_treaty_lean"
   },
   {
    "env": [

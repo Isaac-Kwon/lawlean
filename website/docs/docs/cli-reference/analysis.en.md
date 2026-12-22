@@ -130,6 +130,7 @@ Rule-based analyses over the corpus and the graph.
 | [`terms-check`](#analysis-terms-check) | Term relations: consistency checks C0-C8 of a terms run (strict-subset cycles, disjoint vs `subset`, `scope`, `sources`, `readings`); exit code 1 on a conflict |
 | [`terms-lean`](#analysis-terms-lean) | Term relations: generate the Lean modules Lawlean.Terms (relations as hypothesis bundles by status, disputed readings as alternative Props) and optionally build them |
 | [`terms-status`](#analysis-terms-status) | Term relations: counts by type and status, open relations and the head of the worklist of a terms run |
+| [`terms-treaty-lean`](#analysis-terms-treaty-lean) | Treaty extension: generate the Lean modules Lawlean.Treaty from a treaty_ext run (treaty provisions as units, holdsByTreaty per record with its verdict, domestic effect as an open hypothesis) and optionally build them |
 | [`translation-status`](#analysis-translation-status) | Translation status per unit (typed, structural-only, `opaque`, `unsplit`, `skipped`) with numeric anchor coverage (XK9) |
 | [`treaty-implementation`](#analysis-treaty-implementation) | Statutes that implement treaties (G2) |
 | [`treaty-refs`](#analysis-treaty-refs) | Treaty names in statutes against the law.go.kr treaty records (G1) |
@@ -4017,6 +4018,34 @@ lawlean-cli analysis terms-status
 | `--run` | `string` |  |  | from `runs` | Terms run to summarise (default: the data files of vocab/terms). |
 | `--data` | `path` |  |  | from `data_dirs` | Data directory to summarise when no run is given. |
 | `--json` | `boolean` | `false` |  | switch | Print machine-readable JSON. |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | Print plain lines instead of the dashboard. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis terms-treaty-lean` { #analysis-terms-treaty-lean }
+
+Treaty extension: generate the Lean modules Lawlean.Treaty from a treaty_ext run (treaty provisions as units, holdsByTreaty per record with its verdict, domestic effect as an open hypothesis) and optionally build them
+
+Kind: tool (a script behind one command); Resource class: `lean`
+
+<a href="../command-flow/#analysis.terms-treaty-lean">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis terms-treaty-lean --run <RUN>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--run` | `string` |  | yes | from `runs` | Treaty_ext run (extension.jsonl, treaties.tsv, rights.tsv) the Lean modules are generated from. |
+| `--install` | `boolean` | `false` |  | switch | Also write the generated files into the Lean project (lean/Lawlean/Treaty/Gen). |
+| `--lean-dir` | `path` |  |  | from `lean_dirs` | Lean project directory (default: lean/ of this repository). |
+| `--build` | `boolean` | `false` |  | switch | Run `lake build Lawlean.Treaty` in the Lean project and record the result. |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | Print plain lines instead of the dashboard. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |

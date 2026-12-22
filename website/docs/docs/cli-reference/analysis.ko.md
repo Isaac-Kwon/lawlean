@@ -130,6 +130,7 @@
 | [`terms-check`](#analysis-terms-check) | 용어 관계: 용어 실행의 일관성 점검 C0-C8(엄격한 부분집합 순환, 서로소와 부분집합 충돌, 범위, 출처, 해석). 충돌이 있으면 종료 코드 1 |
 | [`terms-lean`](#analysis-terms-lean) | 용어 관계: Lean 모듈 Lawlean.Terms 생성(관계는 상태별 가정 묶음, 이견이 있는 해석은 별도 명제). 원하면 빌드까지 실행 |
 | [`terms-status`](#analysis-terms-status) | 용어 관계: 유형과 상태별 개수, 열린 관계, 작업 목록의 앞부분 |
+| [`terms-treaty-lean`](#analysis-terms-treaty-lean) | 조약 확장: 조약 확장 실행에서 Lean 모듈 Lawlean.Treaty 생성(조약 조항은 해석할 단위, 기록마다 holdsByTreaty와 판정, 국내법적 효력은 열린 가설). 원하면 빌드까지 실행 |
 | [`translation-status`](#analysis-translation-status) | 단위별 번역 상태(유형 있음, 구조만, 불투명, 미분할, 건너뜀)와 숫자 정합 범위 (XK9) |
 | [`treaty-implementation`](#analysis-treaty-implementation) | 조약을 이행하는 법령의 연결표 (G2) |
 | [`treaty-refs`](#analysis-treaty-refs) | 법령에 인용된 조약명과 조문을 law.go.kr 조약 기록에 대조 (G1) |
@@ -4017,6 +4018,34 @@ lawlean-cli analysis terms-status
 | `--run` | `string` |  |  | `runs`에서 | 요약할 용어 실행(기본값: vocab/terms의 데이터 파일). |
 | `--data` | `path` |  |  | `data_dirs`에서 | 실행을 주지 않을 때 요약할 데이터 디렉터리. |
 | `--json` | `boolean` | `false` |  | 켜고 끄는 스위치 | 기계가 읽을 수 있는 JSON으로 출력합니다. |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 대시보드 대신 일반 줄로 출력합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis terms-treaty-lean` { #analysis-terms-treaty-lean }
+
+조약 확장: 조약 확장 실행에서 Lean 모듈 Lawlean.Treaty 생성(조약 조항은 해석할 단위, 기록마다 holdsByTreaty와 판정, 국내법적 효력은 열린 가설). 원하면 빌드까지 실행
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `lean`
+
+<a href="../command-flow/#analysis.terms-treaty-lean">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis terms-treaty-lean --run <RUN>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--run` | `string` |  | 예 | `runs`에서 | Treaty_ext run (extension.jsonl, treaties.tsv, rights.tsv) the Lean modules are generated from. |
+| `--install` | `boolean` | `false` |  | 켜고 끄는 스위치 | Also write the generated files into the Lean project (lean/Lawlean/Treaty/Gen). |
+| `--lean-dir` | `path` |  |  | `lean_dirs`에서 | Lean 프로젝트 디렉터리(기본값: 이 저장소의 lean/). |
+| `--build` | `boolean` | `false` |  | 켜고 끄는 스위치 | Run `lake build Lawlean.Treaty` in the Lean project and record the result. |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 대시보드 대신 일반 줄로 출력합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |

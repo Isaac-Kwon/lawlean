@@ -150,6 +150,7 @@
     "analysis.terms-check",
     "analysis.terms-lean",
     "analysis.terms-status",
+    "analysis.terms-treaty-lean",
     "analysis.translation-status",
     "analysis.treaty-implementation",
     "analysis.treaty-refs",
@@ -387,6 +388,7 @@
     "analysis.terms-check",
     "analysis.terms-lean",
     "analysis.terms-status",
+    "analysis.terms-treaty-lean",
     "analysis.translation-status",
     "analysis.treaty-implementation",
     "analysis.treaty-refs",
@@ -624,6 +626,7 @@
     "analysis.terms-check",
     "analysis.terms-lean",
     "analysis.terms-status",
+    "analysis.terms-treaty-lean",
     "analysis.translation-status",
     "analysis.treaty-implementation",
     "analysis.treaty-refs",
@@ -857,6 +860,7 @@
     "analysis.terms-check",
     "analysis.terms-lean",
     "analysis.terms-status",
+    "analysis.terms-treaty-lean",
     "analysis.translation-status",
     "analysis.treaty-implementation",
     "analysis.treaty-refs",
@@ -1090,6 +1094,7 @@
     "analysis.terms-check",
     "analysis.terms-lean",
     "analysis.terms-status",
+    "analysis.terms-treaty-lean",
     "analysis.translation-status",
     "analysis.treaty-implementation",
     "analysis.treaty-refs",
@@ -1323,6 +1328,7 @@
     "analysis.terms-check",
     "analysis.terms-lean",
     "analysis.terms-status",
+    "analysis.terms-treaty-lean",
     "analysis.translation-status",
     "analysis.treaty-implementation",
     "analysis.treaty-refs",
@@ -1911,5 +1917,5 @@
   ]
  },
  "schema": "lawlean.common-options/v1",
- "total_commands": 214
+ "total_commands": 215
 }
