@@ -1458,3 +1458,13 @@ KO.update({
     "numeric-ranges run (id under out/runs or directory)": "numeric-ranges 실행(out/runs 아래 id 또는 디렉터리)을 지정합니다.",
     "read only the pilot income tax law, not its companion laws": "관련 법령 없이 시범 대상인 소득세법만 읽습니다.",
 })
+
+KO.update({
+    "read only the first N law files (trial)": "처음 N개 법령 파일만 읽습니다(시험 실행).",
+    "write the files here instead of a new run (trial, no manifest)": "새 실행 대신 이 디렉터리에 파일을 씁니다(시험 실행, 매니페스트 없음).",
+    "status lines (the default)": "상태 줄을 출력합니다(기본값).",
+    "about this many sample lines over all sampled modalities": "표본으로 뽑는 줄의 수(표본을 뽑는 모든 양태의 합계, 대략).",
+    "sampling seed": "표본 추출의 시드.",
+    "scan processes (1 = in this process)": "읽기 프로세스 수(1이면 이 프로세스에서 처리).",
+    "also sample and pack the cannot modality (done by HS1)": "불가(cannot) 양태도 표본으로 뽑아 묶습니다(HS1에서 이미 함).",
+})

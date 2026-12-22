@@ -19,7 +19,7 @@ def row_key(h: dict) -> tuple:
     return (h["law_uid"], h["uid"], h["offset"])
 
 
-def sample_group(rows: list[dict], k: int, seed: int, key: str) -> list[dict]:
+def sample_group(rows: list[dict], k: int, seed: int, key: str, stratum=None) -> list[dict]:
     """All rows when len(rows) <= k, else k rows: strata are (kind, law), visited round-robin in a seeded order, one seeded random
     row from a stratum per visit, so the sample is spread over laws and kinds instead of following the biggest law."""
     rows = sorted(rows, key=row_key)
@@ -28,7 +28,7 @@ def sample_group(rows: list[dict], k: int, seed: int, key: str) -> list[dict]:
     rng = random.Random(f"{seed}:{key}")
     strata: dict[tuple, list[dict]] = defaultdict(list)
     for h in rows:
-        strata[(h["kind"], h["law_uid"])].append(h)
+        strata[stratum(h) if stratum else (h["kind"], h["law_uid"])].append(h)
     order = sorted(strata)
     rng.shuffle(order)
     for s in order:
@@ -91,3 +91,30 @@ def opencode_sample(lines: list[dict], seed: int, modality: str, n: int = OPENCO
     rest = sorted((h for h in lines if h["pid"] not in taken), key=lambda h: h["pid"])
     pick += rng.sample(rest, min(n - len(pick), len(rest)))
     return sorted(pick, key=lambda h: h["pid"])
+
+
+RARE = "(rare)"
+
+
+def pool_of(modality: str, attached: str, n: int, min_group: int) -> str:
+    """Sampling pool of a group: the group itself, or the modality's `(rare)` pool when it has fewer than `min_group` distinct
+    sentences (there are tens of thousands of such verb groups; one cap each would be the whole budget)."""
+    return f"{modality}|{attached}" if n >= min_group else f"{modality}|{RARE}"
+
+
+def is_rare(pool: str) -> bool:
+    return pool.endswith("|" + RARE)
+
+
+def sample_pools(pools: dict[str, list[dict]], target: int, seed: int, rare_cap: int) -> tuple[int, dict[str, list[dict]]]:
+    """(K, pool -> sampled rows). Rare pools are capped at `rare_cap` (spread round-robin over their verbs, then random), the other
+    pools at K, the largest K that keeps the total at or under `target`."""
+    fixed = sum(min(len(v), rare_cap) for p, v in pools.items() if is_rare(p))
+    k = choose_k([len(v) for p, v in pools.items() if not is_rare(p)], max(0, target - fixed))
+    out = {}
+    for p, rows in pools.items():
+        if is_rare(p):
+            out[p] = sample_group(rows, rare_cap, seed, p, stratum=lambda h: (h["attached"],))
+        else:
+            out[p] = sample_group(rows, k, seed, p)
+    return k, out

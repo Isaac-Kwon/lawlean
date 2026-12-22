@@ -26,6 +26,8 @@ from . import extract, sample
 SCHEMA = "lawlean.modal-study/v1"
 TARGET_TOTAL = 30000
 SEED = 20261222
+MIN_GROUP = 10       # verb groups with fewer distinct sentences go to the modality's (rare) pool
+RARE_CAP = 500       # sample cap of one (rare) pool
 PROMPT_DIR = Path(__file__).resolve().parents[3] / "prompts" / "modal"
 OPENCODE_PROMPT = PROMPT_DIR / "opencode.md"
 PACKET_FIELDS = ("pid", "uid", "law", "kind", "force", "article", "modality", "sentence", "clause", "attached", "object", "subject", "condition",
@@ -113,16 +115,19 @@ class Acc:
         return [{"pid": p, "representative": self.reps[k]["pid"]} for k, ps in self.dups.items() for p in ps]
 
 
-def group_rows(acc: Acc, reps_by_group: dict, sampled_by_group: dict, k: int, include: set[str]) -> list[dict]:
+def group_rows(acc: Acc, reps_by_group: dict, sampled_by_group: dict, k: int, include: set[str], pool_name: dict, pools: dict, sampled_by_pool: dict) -> list[dict]:
     rows = []
     for (m, a), g in acc.groups.items():
         gk = f"{m}|{a}"
         reps = reps_by_group.get(gk, [])
         smp = sampled_by_group.get(gk, [])
         n, s = len(reps), len(smp)
+        pool = pool_name.get(gk, "")
+        rare = bool(pool) and sample.is_rare(pool)
+        pn, ps = len(pools.get(pool, ())), len(sampled_by_pool.get(pool, ()))
         rows.append({"modality": m, "attached": a, "hits": g["hits"], "in_force": g["in_force"], "not_yet_in_force": g["not_yet_in_force"],
-                     "reps": n, "sampled": s if m in include else 0, "mode": ("excluded" if m not in include else "full" if n <= k else "sampled"),
-                     "weight": round(n / s, 4) if (s and m in include) else "", "sampled_in_force": sum(h["force"] == IN_FORCE for h in smp),
+                     "reps": n, "sampled": s if m in include else 0, "pool": pool, "mode": ("excluded" if m not in include else "rare_pool" if rare else "full" if n <= k else "sampled"),
+                     "weight": round(pn / ps, 4) if ps else "", "sampled_in_force": sum(h["force"] == IN_FORCE for h in smp),
                      "sampled_법률": sum(h["kind"] == "법률" for h in smp), "sampled_시행령": sum(h["kind"] == "시행령" for h in smp),
                      "sampled_시행규칙": sum(h["kind"] == "시행규칙" for h in smp),
                      "kind_법률": g["kinds"].get("법률", 0), "kind_시행령": g["kinds"].get("시행령", 0), "kind_시행규칙": g["kinds"].get("시행규칙", 0),
@@ -143,7 +148,8 @@ def prompt_sha() -> str:
 
 
 def run(repo: Path, out_dir: Path, pin_date: str, limit: int | None = None, say=None, workers: int = 8, target: int = TARGET_TOTAL,
-        seed: int = SEED, include_cannot: bool = False, packet_size: int = sample.PACKET_TARGET) -> dict:
+        seed: int = SEED, include_cannot: bool = False, packet_size: int = sample.PACKET_TARGET, min_group: int = MIN_GROUP,
+        rare_cap: int = RARE_CAP) -> dict:
     t0 = time.monotonic()
     say = say or (lambda m: print(m, file=sys.stderr, flush=True))
     (out_dir / "hits").mkdir(exist_ok=True)
@@ -168,10 +174,23 @@ def run(repo: Path, out_dir: Path, pin_date: str, limit: int | None = None, say=
     reps_by_group: dict[str, list[dict]] = defaultdict(list)
     for h in acc.reps.values():
         reps_by_group[group_of(h)].append(h)
-    sizes = [len(v) for g, v in reps_by_group.items() if g.split("|", 1)[0] in include]
-    k = sample.choose_k(sizes, target)
-    sampled_by_group = {g: sample.sample_group(rows, k, seed, g) for g, rows in reps_by_group.items()}
-    say(f"K={k} over {len(sizes)} groups, sample {sum(len(sampled_by_group[g]) for g in reps_by_group if g.split('|', 1)[0] in include)} lines")
+    pools: dict[str, list[dict]] = defaultdict(list)
+    pool_name: dict[str, str] = {}
+    for g, rows in reps_by_group.items():
+        m, a = g.split("|", 1)
+        if m in include:
+            pool_name[g] = sample.pool_of(m, a, len(rows), min_group)
+            pools[pool_name[g]] += rows
+    k, sampled_by_pool = sample.sample_pools(pools, target, seed, rare_cap)
+    for p, rows in sampled_by_pool.items():
+        for h in rows:
+            h["group"] = p
+    sampled_by_group: dict[str, list[dict]] = defaultdict(list)
+    for p, rows in sampled_by_pool.items():
+        for h in rows:
+            sampled_by_group[group_of(h)].append(h)
+    n_pools = sum(1 for p in pools if not sample.is_rare(p))
+    say(f"K={k} over {n_pools} groups + {len(pools) - n_pools} rare pools, sample {sum(len(v) for v in sampled_by_pool.values())} lines")
     (out_dir / "packets").mkdir(exist_ok=True)
     (out_dir / "opencode").mkdir(exist_ok=True)
     per_mod: dict[str, dict] = {}
@@ -190,8 +209,10 @@ def run(repo: Path, out_dir: Path, pin_date: str, limit: int | None = None, say=
                       "in_force": acc.by_mod_force.get((m, IN_FORCE), 0), "not_yet_in_force": acc.by_mod_force.get((m, LATER), 0),
                       "groups": sum(1 for g in reps_by_group if g.split("|", 1)[0] == m),
                       "reps": sum(len(v) for g, v in reps_by_group.items() if g.split("|", 1)[0] == m),
-                      "full_groups": sum(1 for g, v in reps_by_group.items() if g.split("|", 1)[0] == m and len(v) <= k),
-                      "sampled_groups": sum(1 for g, v in reps_by_group.items() if g.split("|", 1)[0] == m and len(v) > k),
+                      "full_groups": sum(1 for g, v in reps_by_group.items() if pool_name.get(g, "").split("|", 1)[0] == m and not sample.is_rare(pool_name[g]) and len(v) <= k),
+                      "capped_groups": sum(1 for g, v in reps_by_group.items() if pool_name.get(g, "").split("|", 1)[0] == m and not sample.is_rare(pool_name[g]) and len(v) > k),
+                      "rare_groups": sum(1 for g in reps_by_group if g in pool_name and g.split("|", 1)[0] == m and sample.is_rare(pool_name[g])),
+                      "rare_pool_reps": len(pools.get(f"{m}|{sample.RARE}", ())), "rare_pool_sample": len(sampled_by_pool.get(f"{m}|{sample.RARE}", ())),
                       "sample": len(lines), "sample_in_force": sum(h["force"] == IN_FORCE for h in lines), "packets": len(pk), "opencode": len(oc),
                       "negated_hits": acc.negated.get(m, 0)}
     for m in extract.MODALITIES:           # excluded modalities still get their hit counts
@@ -200,8 +221,8 @@ def run(repo: Path, out_dir: Path, pin_date: str, limit: int | None = None, say=
                           "not_yet_in_force": acc.by_mod_force.get((m, LATER), 0), "groups": sum(1 for g in reps_by_group if g.split("|", 1)[0] == m),
                           "reps": sum(len(v) for g, v in reps_by_group.items() if g.split("|", 1)[0] == m), "sample": 0, "packets": 0, "opencode": 0,
                           "negated_hits": acc.negated.get(m, 0), "excluded": True}
-    rows = group_rows(acc, reps_by_group, sampled_by_group, k, include)
-    cols = ["modality", "attached", "hits", "in_force", "not_yet_in_force", "reps", "sampled", "mode", "weight", "sampled_in_force", "sampled_법률", "sampled_시행령",
+    rows = group_rows(acc, reps_by_group, sampled_by_group, k, include, pool_name, pools, sampled_by_pool)
+    cols = ["modality", "attached", "hits", "in_force", "not_yet_in_force", "reps", "sampled", "pool", "mode", "weight", "sampled_in_force", "sampled_법률", "sampled_시행령",
             "sampled_시행규칙", "kind_법률", "kind_시행령", "kind_시행규칙", "kind_other", "laws", "assertion", "coordinated", "negated", "passive", "proviso",
             "junyong", "example"]
     write_tsv(out_dir / "groups.tsv", cols, rows)
@@ -209,9 +230,10 @@ def run(repo: Path, out_dir: Path, pin_date: str, limit: int | None = None, say=
     summary = {
         "schema": SCHEMA, "hits": n_hits, "distinct_hits": len(acc.reps), "aliased": n_hits - len(acc.reps),
         "parse_errors": errors[:20], "n_parse_errors": len(errors),
-        "sampling": {"target_total": target, "K": k, "seed": seed, "unit": "deduplicated (modality, sentence, attached verb)", "stratum": "(kind, law)",
+        "sampling": {"target_total": target, "K": k, "seed": seed, "min_group": min_group, "rare_cap": rare_cap,
+                     "rule": "groups = (modality, attached verb) of distinct sentences; fewer than min_group -> pool (modality, (rare)) capped at rare_cap; every other group capped at K", "unit": "deduplicated (modality, sentence, attached verb)", "stratum": "(kind, law)",
                      "excluded_modalities": sorted(set(extract.MODALITIES) - include), "sample_total": sum(v["sample"] for v in per_mod.values()),
-                     "groups_table": "groups.tsv (hits, reps, sampled, weight = reps / sampled)"},
+                     "groups_table": "groups.tsv (hits, reps, sampled, pool, weight = pool reps / pool sampled)"},
         "by_modality": per_mod,
         "by_kind": {f"{m}|{kk}": v for (m, kk), v in sorted(acc.by_mod_kind.items())},
         "by_role": {f"{m}|{r}": v for (m, r), v in sorted(acc.by_mod_role.items())},

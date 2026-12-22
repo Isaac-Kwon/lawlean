@@ -89,6 +89,16 @@ def test_choose_k_respects_target():
     assert sample.choose_k(sizes, 10 ** 9) == 4000
 
 
+def test_rare_pools_and_budget():
+    pools = {"may|A": _rows(5, 30), "may|B": _rows(2, 10), "may|(rare)": _rows(5, 40, attached="x")}
+    pools["may|A"] = [{**h, "attached": "A"} for h in pools["may|A"]]
+    assert sample.pool_of("may", "v", 3, 10) == "may|(rare)" and sample.pool_of("may", "v", 10, 10) == "may|v"
+    k, out = sample.sample_pools(pools, 150, 1, rare_cap=50)
+    assert len(out["may|(rare)"]) == 50 and sum(len(v) for v in out.values()) <= 150 and len(out["may|A"]) == min(150, k)
+    k2, out2 = sample.sample_pools(pools, 150, 1, rare_cap=50)
+    assert (k, out) == (k2, out2)
+
+
 def test_packets_and_opencode_sizes():
     lines = _rows(10, 100)
     pk = sample.build_packets(lines, "may", 250)

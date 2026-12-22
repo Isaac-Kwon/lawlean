@@ -3,7 +3,7 @@
 """HS3: the modal study. Classes every clause-final predicate of the pinned legalize-kr text by the harness's own modality
 patterns (prohibition, cannot, obligation, may, negation, deeming, presumption, declarative), groups the hits by (modality,
 attached verb), draws a seeded stratified sample of about --target lines (groups of at most K hits in full, larger groups
-capped at K), and writes packets of about 250 lines (<modality>_NN.jsonl) and one open-coding file of 300 lines per
+capped at K, groups under --min-group pooled per modality as (rare) and capped at --rare-cap), and writes packets of about 250 lines (<modality>_NN.jsonl) and one open-coding file of 300 lines per
 modality. The `cannot` modality is counted but not sampled unless --include-cannot (HS1 did it: scripts/cannot_study.py).
 No model is called.
 
@@ -43,6 +43,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--target", type=int, default=modal.TARGET_TOTAL, help="about this many sample lines over all sampled modalities")
     ap.add_argument("--seed", type=int, default=modal.SEED, help="sampling seed")
     ap.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 1), help="scan processes (1 = in this process)")
+    ap.add_argument("--min-group", type=int, default=modal.MIN_GROUP, help="verb groups with fewer distinct sentences are pooled as (rare)")
+    ap.add_argument("--rare-cap", type=int, default=modal.RARE_CAP, help="sample cap of each modality's (rare) pool")
     ap.add_argument("--include-cannot", action="store_true", help="also sample and pack the cannot modality (done by HS1)")
     ap.add_argument("--out-dir", type=Path, help="write the files here instead of a new run (trial, no manifest)")
     ap.add_argument("--plain", "--no-tui", action="store_true", help="status lines (the default)")
@@ -52,7 +54,8 @@ def main(argv: list[str] | None = None) -> int:
     pin_date = common.pinned_at()
     t0 = time.monotonic()
     say = lambda m: print(f"[{int(time.monotonic() - t0):4d}s] HS3 {m}", file=sys.stderr, flush=True)
-    kw = {"limit": a.limit, "say": say, "workers": a.workers, "target": a.target, "seed": a.seed, "include_cannot": a.include_cannot}
+    kw = {"limit": a.limit, "say": say, "workers": a.workers, "target": a.target, "seed": a.seed, "include_cannot": a.include_cannot,
+          "min_group": a.min_group, "rare_cap": a.rare_cap}
     keys = ("hits", "distinct_hits", "sampling")
     if a.out_dir:
         a.out_dir.mkdir(parents=True, exist_ok=True)
@@ -65,10 +68,10 @@ def main(argv: list[str] | None = None) -> int:
     if a.limit:
         files = files[: a.limit]
     inputs = files + [modal.OPENCODE_PROMPT]
-    params = {"command": "scripts/modal_study.py" + "".join(f" {f} {v}" for f, v in (("--limit", a.limit), ("--target", a.target), ("--seed", a.seed)) if v is not None)
+    params = {"command": "scripts/modal_study.py" + "".join(f" {f} {v}" for f, v in (("--limit", a.limit), ("--target", a.target), ("--seed", a.seed), ("--min-group", a.min_group), ("--rare-cap", a.rare_cap)) if v is not None)
               + (" --include-cannot" if a.include_cannot else ""),
               "limit": a.limit, "pin_date": pin_date, "target_total": a.target, "seed": a.seed, "include_cannot": a.include_cannot,
-              "workers": a.workers, "opencode_prompt_sha256": modal.prompt_sha(), "packet_target": 250, "opencode_lines": 300}
+              "min_group": a.min_group, "rare_cap": a.rare_cap, "workers": a.workers, "opencode_prompt_sha256": modal.prompt_sha(), "packet_target": 250, "opencode_lines": 300}
     with stage_run(ws, STAGE, params, inputs, pins) as sr:
         s = modal.run(repo, sr.dir, pin_date, **kw)
         for p in sorted(sr.dir.rglob("*")):
