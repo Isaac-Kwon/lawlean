@@ -45,6 +45,7 @@ LEX: dict[str, tuple[str, str]] = {
     "사업자": ("사업자", "business"), "영업자": ("사업자", "business"),
     "소비자": ("소비자", "consumer"), "이용자": ("이용자", "consumer"),
 }
+RIGHTS_FAMILIES = {"person", "accused", "foreigner", "victim"}
 CLOSE = {frozenset(p): v for p, v in [(("person", "accused"), 0.8), (("person", "foreigner"), 0.8),
                                       (("accused", "foreigner"), 0.5), (("public", "official"), 0.5),
                                       (("worker", "employer"), 0.3), (("business", "consumer"), 0.3),
@@ -175,8 +176,11 @@ def score_pair(a: Slot, b: Slot, dist: int, cross_article: bool, keys: tuple[set
             content = min(1.0, content + 0.1)
     d = 1.0 / (1 + 0.15 * (max(dist, 1) - 1))
     sc = close * content * d * (0.7 if cross_article else 1.0)
-    if "other" in (a.holder.families | b.holder.families):
+    fams = a.holder.families | b.holder.families
+    if "other" in fams:
         sc *= 0.8
+    if not fams & RIGHTS_FAMILIES:
+        sc *= 0.85                     # holders of duties (employer, public body ...) vary by drafting more often
     return round(sc, 4), {"closeness": close, "shared": sorted(shared)[:8], "n_shared": len(shared),
                           "jaccard": round(len(shared) / len(union), 3) if union else 0.0}
 
@@ -308,7 +312,7 @@ def run(ctx: Ctx, life) -> dict:
         if cand:
             st["articles_flagged"] += 1
             st["top_score_x1000"] = max(st["top_score_x1000"], int(1000 * max(r["score"] for r in cand)))
-    rows.sort(key=lambda r: (-r["score"], r["uid_a"], r["uid_b"]))
+    rows.sort(key=lambda r: (-r["score"], -r["n_shared"], r["uid_a"], r["uid_b"]))
     for i, r in enumerate(rows, 1):
         r["rank"] = i
         r["law_title"] = laws[r["law"]]["title"]
