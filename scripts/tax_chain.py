@@ -63,8 +63,10 @@ def cmd_inventory(a) -> int:
 
 def cmd_chain(a) -> int:
     data = a.data.resolve()
-    params = {"status": a.status, "rule_table": "vocab/tax_ops.tsv", "quantities": "lawlean/tax/pilot_quantities.tsv"}
-    cfg = {"data": data, "status": a.status, "pin": _pin(data)}
+    params = {"status": a.status, "today": a.today or "2026-12-09", "overlay": str(a.overlay) if a.overlay else "data/collection/inforce-20261209", "rule_table": "vocab/tax_ops.tsv", "quantities": "lawlean/tax/pilot_quantities.tsv"}
+    today = a.today or "2026-12-09"
+    cfg = {"data": data, "status": a.status, "pin": _pin(data), "today": today,
+           "overlay": a.overlay.resolve() if a.overlay else None}
     inputs = _inputs(chain.FILES, data) + [common.file_input(chain.QUANTITIES)]
 
     def body(path_of, progress):
@@ -109,8 +111,10 @@ def main(argv=None) -> int:
     p.set_defaults(fn=cmd_inventory)
     p = sub.add_parser("chain", help="quantity nodes, edges, rate tables and checks of the pilot chain (TX1, TX2)")
     common_args(p)
-    p.add_argument("--status", choices=["all", "in_force", "not_yet_effective"], default="all",
-                   help="keep only units of this status (default: all, each item carries its status)")
+    p.add_argument("--status", choices=["all", "in_force", "not_yet_effective"], default="in_force",
+                   help="text read: in_force (default; later versions are listed apart, never read), all (pinned files as they are), or only not_yet_effective")
+    p.add_argument("--today", help="reference date YYYY-MM-DD for in-force status (default: the corpus pin date 2026-12-09)")
+    p.add_argument("--overlay", type=Path, help="in-force overlay directory (default: <data>/collection/inforce-20261209); used where a pinned file takes effect later")
     p.set_defaults(fn=cmd_chain)
     p = sub.add_parser("lean-spec", help="Lean constants of the 소득세법 제55조 rate table, generated from the corpus text (TX3)")
     p.add_argument("--data", type=Path, default=runio.workspace() / "data", help="pinned corpora directory (contains legalize-kr/); read-only")

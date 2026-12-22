@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import {
-    byStage, chainMarkdown, impactIndex, impactOf, inputsOf, koreanOf, loadTaxView, quantityOf, rateText, tableOf, TAX_NOTICE, won, wonKo,
-    type TaxQuantity, type TaxView,
+    byStage, chainMarkdown, impactIndex, impactOf, inputsOf, koreanOf, loadTaxView, quantityOf, rateText, snippet, tableOf, TAX_NOTICE, textUnits, unitTexts, won, wonKo,
+    type TaxQuantity, type TaxView, type UnitText,
   } from "@lawlean/data/tax";
   import type { Source } from "@lawlean/data/source";
   import { lawOf, unitLabel } from "@lawlean/data/uid";
@@ -14,7 +14,13 @@
   import ImpactPanel from "./ImpactPanel.svelte";
 
   let { source, arg }: { source: Source; arg: string } = $props();
-  const data = $derived(Promise.all([loadTaxView(source), loadTitles(source)]));
+  // The export carries no statute text: operation text, delegation context and headings are read from the corpus by unit uid.
+  const data = $derived(
+    Promise.all([loadTaxView(source), loadTitles(source)]).then(async ([v, titles]) => {
+      const texts = v ? await unitTexts(source, textUnits(v)) : new Map<string, UnitText>();
+      return [v, titles, texts] as [TaxView | null, Map<string, string>, Map<string, UnitText>];
+    }),
+  );
   const articleArg = $derived(arg.startsWith("impact/") ? arg.slice("impact/".length) : "");
   const label = (uid: string, titles: Map<string, string>) => `${titles.get(lawOf(uid)) ?? lawOf(uid)} ${unitLabel(uid)}`;
   const STAGE: Record<string, string> = {
@@ -37,7 +43,7 @@
 </script>
 
 <Async promise={data}>
-  {#snippet children([v, titles]: [TaxView | null, Map<string, string>])}
+  {#snippet children([v, titles, texts]: [TaxView | null, Map<string, string>, Map<string, UnitText>])}
     <div class="page tax" data-testid="tax-view">
       <h1>{t("How the chain is computed")}</h1>
       <p class="notice small" data-testid="tax-notice">{t(TAX_NOTICE)}</p>
@@ -119,7 +125,7 @@
                       <li><a href={unitHref(o.unit)}>{label(o.unit, titles)}</a>
                         <span class="muted">{o.operations.join(", ")}{o.confidence ? ` · ${o.confidence}` : ""}</span>
                         {#if o.cross_status}<span class="badge warn">{t("Mixes versions")}</span>{/if}
-                        <div class="quote">{o.text}</div></li>
+                        {#if (o.text ?? texts.get(o.unit)?.text)}<div class="quote" data-testid="tax-op-text">{snippet(o.text ?? texts.get(o.unit)?.text ?? "")}</div>{/if}</li>
                     {/each}
                   </ul>
                 {/if}
@@ -131,14 +137,14 @@
                         {#if d.to_units.length}→ {#each d.to_units as u (u)}<a href={unitHref(u)}>{label(u, titles)}</a>{" "}{/each}
                           {#if d.to_count > d.to_units.length}<span class="muted">+{d.to_count - d.to_units.length}</span>{/if}
                         {:else}<span class="muted">→ {t("not resolved")}</span>{/if}
-                        {#if d.context}<div class="quote">{d.context}</div>{/if}</li>
+                        {#if (d.context ?? texts.get(d.unit)?.text)}<div class="quote" data-testid="tax-deleg-text">{snippet(d.context ?? texts.get(d.unit)?.text ?? "")}</div>{/if}</li>
                     {/each}
                   </ul>
                 {/if}
                 {#each q.tables as tid (tid)}
                   {@const tb = tableOf(v, tid)}
                   {#if tb}
-                    <h3>{t("Rate table")}: {tb.heading} <a href={unitHref(tb.unit)}>{label(tb.unit, titles)}</a></h3>
+                    <h3>{t("Rate table")}: {tb.heading ?? texts.get(tb.unit)?.title ?? ""} <a href={unitHref(tb.unit)}>{label(tb.unit, titles)}</a></h3>
                     <table class="small" data-testid="tax-table">
                       <thead><tr><th>{t("From (excl.)")}</th><th>{t("Up to (incl.)")}</th><th>{t("Fixed amount")}</th><th>{t("Rate on the excess")}</th></tr></thead>
                       <tbody>
@@ -159,7 +165,7 @@
                   <h3>{t("Companion-law items acting on it")} ({q.overlays.length})</h3>
                   <ul class="small" data-testid="tax-overlays">
                     {#each q.overlays.slice(0, 8) as o (o.id)}
-                      <li><a href={unitHref(o.unit)}>{label(o.unit, titles)}</a> {o.heading} <span class="muted">{o.overlay}</span></li>
+                      <li><a href={unitHref(o.unit)}>{label(o.unit, titles)}</a> {o.heading ?? texts.get(o.unit)?.title ?? ""} <span class="muted">{o.overlay}</span></li>
                     {/each}
                     {#if q.overlays.length > 8}<li class="muted">+{q.overlays.length - 8}</li>{/if}
                   </ul>

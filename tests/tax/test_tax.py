@@ -105,7 +105,7 @@ def test_every_rule_example_uid_still_matches():
 
 @needs_corpus
 def test_pilot_chain_has_the_statute_text_tables_and_lineage():
-    r = chain.build({"data": DATA, "pin": "legalize-kr@test"}, None, {}, lambda s: None)
+    r = chain.build({"data": DATA, "pin": "legalize-kr@test", "status": "all"}, None, {}, lambda s: None)
     t55 = next(t for t in r["tables"] if t["unit"] == "L001565.A55.P1")
     assert t55["parse"] == "parsed" and len(t55["rows"]) == 8
     assert t55["rows"][1]["base"] == 840_000 and t55["rows"][1]["threshold"] == 14_000_000
@@ -140,3 +140,96 @@ def test_inventory_counts_and_sample(tmp_path):
     rows = (tmp_path / "sample_for_judge.tsv").read_text(encoding="utf-8").splitlines()
     assert len(rows) == 21 and all(r.split("\t")[5] == "" for r in rows[1:])     # judge columns stay empty
     assert res["counts"]["pilot_by_form"]["rate_fraction"]["소득세법/법률"] > 50
+
+
+# ---- TX7: shapes found in the pinned text (short excerpts of 소득세법 and 지방세법 tables) ----
+ROWS_NO_SEPARATOR = """┌──────────────┬──────────────────────┐
+│과세표준                    │세  율                                      │
+├──────────────┼──────────────────────┤
+│6천만원 이하                │1,000분의 0.5                               │
+│6천만원 초과 1억5천만원 이하│30,000원+6천만원 초과금액의 1,000분의 1     │
+│1억5천만원 초과 3억원 이하  │120,000원+1억5천만원 초과금액의 1,000분의 2 │
+│3억원 초과                  │420,000원+3억원 초과금액의 1,000분의 3.5    │
+└──────────────┴──────────────────────┘"""
+
+ROWS_BLANK_SEPARATED = """┌──────────────┬─────────────────────┐
+│과세표준 │세 율 │
+├──────────────┼─────────────────────┤
+│ 5,000만원 이하 │ 1,000분의 2 │
+│ │ │
+│ 5,000만원 초과 1억원 이하 │ 10만원＋5,000만원 초과금액의 1,000분의 3│
+│ │ │
+│ 1억원 초과 │ 25만원＋1억원 초과금액의 1,000분의 5 │
+└──────────────┴─────────────────────┘"""
+
+BRACKET_FORMULA = """┌───────────────┬───────────────────────┐
+│수입금액 │적 용 률 │
+├───────────────┼───────────────────────┤
+│가. 100억원 이하 │1만분의 30 │
+├───────────────┼───────────────────────┤
+│나. 100억원 초과 500억원 이하 │3천만원 ＋ [(수입금액 － 100억원) × 1만분의 │
+│ │20] │
+├───────────────┼───────────────────────┤
+│다. 500억원 초과 │1억1천만원 ＋ [(수입금액 － 500억원) × │
+│ │1만분의 3] │
+└───────────────┴───────────────────────┘"""
+
+IDENTITY_ROW = """┌─────────────┬────────────────────────┐
+│총연금액                  │공제액                                          │
+├─────────────┼────────────────────────┤
+│350만원 이하              │총연금액                                        │
+├─────────────┼────────────────────────┤
+│350만원 초과 700만원 이하 │350만원＋(350만원을 초과하는 금액의 100분의 40) │
+├─────────────┼────────────────────────┤
+│1400만원 초과             │630만원＋(1400만원을 초과하는 금액의 100분의    │
+│                          │10)                                             │
+└─────────────┴────────────────────────┘"""
+
+FORMULA_BOX = """┌─────────────────────────────────────────┐
+│계 산 식                                                                          │
+├─────────────────────────────────────────┤
+│제2기분 세액 × 금융회사 등의 예금이자율 등을 고려하여 대통령령으로 정하는 이자율 │
+└─────────────────────────────────────────┘"""
+
+
+def test_rows_without_separator_lines_split_by_bracket():
+    p = ratetable.parse(ROWS_NO_SEPARATOR)
+    assert p["status"] == "parsed" and len(p["rows"]) == 4
+    assert ratetable.tax_at(p["rows"], 100_000_000) == 30_000 + 40_000_000 * Fraction(1, 1000)
+    assert p["rows"][3]["rate_num"] == 7 and p["rows"][3]["rate_den"] == 2000
+
+
+def test_rows_separated_by_blank_lines():
+    p = ratetable.parse(ROWS_BLANK_SEPARATED)
+    assert p["status"] == "parsed" and [r["base"] for r in p["rows"]] == [0, 100_000, 250_000]
+    assert p["rows"][1]["lower"] == 50_000_000 and p["rows"][1]["upper"] == 100_000_000
+
+
+def test_base_plus_bracketed_formula_is_exact_and_continuous():
+    p = ratetable.parse(BRACKET_FORMULA)
+    assert p["status"] == "parsed" and len(p["rows"]) == 3
+    assert p["rows"][1]["subject"] == "수입금액" and p["rows"][1]["threshold"] == 10_000_000_000
+    # the next bracket's base equals the previous bracket's value at the boundary (30M + 400억 x 20/10000 = 110M)
+    assert ratetable.tax_at(p["rows"], 50_000_000_000) == 110_000_000 == p["rows"][2]["base"]
+
+
+def test_amount_itself_row_is_rate_one_and_wrapped_rate_cell_joins():
+    p = ratetable.parse(IDENTITY_ROW)
+    assert p["status"] == "parsed"
+    assert (p["rows"][0]["rate_num"], p["rows"][0]["rate_den"]) == (1, 1)
+    assert p["rows"][2]["rate_den"] == 10 and p["rows"][2]["lower"] == 14_000_000
+
+
+def test_formula_box_stays_unparsed():
+    p = ratetable.parse(FORMULA_BOX)
+    assert p["status"] == "unparsed" and p["rows"] == []
+
+
+@needs_corpus
+def test_default_reads_no_text_after_the_reference_date():
+    r = chain.build({"data": DATA}, None, {}, lambda s: None)
+    c = r["c"]
+    assert all(lf.status != "not_yet_effective" for lf in c.files.values())
+    assert all(t["basis"] in ("pinned", "inforce_overlay") and t["status"] == "in_force" for t in r["tables"])
+    for f in c.future:
+        assert f["effective"] > "2026-12-09"

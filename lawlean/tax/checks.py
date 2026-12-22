@@ -206,8 +206,11 @@ def run_all(r: dict, cfg: dict) -> list[dict]:
         status_counts[(e["kind"], e.get("status"), "cross" if e.get("cross_status") else "same")] += 1
     files = {f"{k[0]}/{k[1]}": lf.status for k, lf in c.files.items()}
     later = [k for k, s in files.items() if s != "in_force"]
+    held = [f"{f['law']}/{f['kind']}" for f in c.future if not f["overlay"]]
+    swapped = [f"{f['law']}/{f['kind']}" for f in c.future if f["overlay"]]
     out.append(_row("effective_date_split", "candidate" if later and len(set(files.values())) > 1 else "info", "files",
-                    f"{len(later)} of {len(files)} files hold text not yet in force at the pin; a chain across them mixes versions: " + ", ".join(later),
+                    f"reference date {c.today}: {len(held)} file(s) hold only a later version and are held back as future_only ({', '.join(held) or 'none'}); "
+                    f"{len(swapped)} read from the in-force overlay ({', '.join(swapped) or 'none'}); the chain reads no later version",
                     c, [], thash, files=files, edge_counts={f"{k[0]}/{k[1]}/{k[2]}": v for k, v in sorted(status_counts.items(), key=str)}))
     for n in nodes.values():
         sts = {h["status"] for h in n["defined_at"]}

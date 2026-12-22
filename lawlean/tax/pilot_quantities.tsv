@@ -13,7 +13,7 @@ aggregate_taxable_income	종합소득과세표준	종합소득과세표준|종�
 basic_rate_schedule	기본세율	기본세율	소득세법	rate	rate
 aggregate_computed_tax	종합소득산출세액	종합소득산출세액|종합소득 산출세액	소득세법	amount	tax
 tax_credits	세액공제	세액공제액|세액공제	소득세법	amount	adjust
-tax_reductions	감면세액	감면세액|세액감면	소득세법	amount	adjust
+tax_reductions	감면세액	감면세액|세액감면|감면되는 세액	소득세법	amount	adjust
 aggregate_determined_tax	종합소득 결정세액	종합소득 결정세액|결정세액	소득세법	amount	tax
 penalty_tax	가산세	가산세액|가산세	소득세법	amount	adjust
 aggregate_total_determined_tax	종합소득 총결정세액	종합소득 총결정세액|총결정세액	소득세법	amount	tax

@@ -20,6 +20,12 @@ _RE_UPPER = re.compile(_MONEY + r"\s*이하")
 _RE_LOWER = re.compile(_MONEY + r"\s*초과")
 _RE_BASE_EXCESS = re.compile(r"^\s*(?:" + _MONEY + r"\s*[+＋]\s*)?[(\[]?\s*" + _MONEY
                              + r"(?:[을를]\s*초과하는\s*금액|\s*초과금액|\s*초과액|\s*초과분)\s*[)\]]?\s*(?:의|[×x*])\s*(?P<rate>[^)\]]+?)\s*[)\]]?\s*$")
+_MINUS = r"[－\-−]"
+# "base ＋ [(subject － threshold) × rate]": the same line as "base + the part over threshold x rate", written as arithmetic
+_RE_BASE_FORMULA = re.compile(r"^\s*(?:" + _MONEY + r"\s*[+＋]\s*)?[(\[]\s*[(（]\s*(?P<subject>[^\d－\-−()（）]+?)\s*" + _MINUS + r"\s*" + _MONEY
+                              + r"\s*[)）]\s*[×x*]\s*(?P<rate>[^)\]]+?)\s*[)\]]\s*$")
+_RE_MONEY_START = re.compile(r"^\s*(?:[가-힣]\.\s*)?\d[\d,]*(?:\.\d+)?(?:\s?[억만천백십](?:\s?\d[\d,]*)?)*\s*원")
+_RE_UPPER_ONLY = re.compile(r"^\s*" + _MONEY + r"\s*이하\s*$")
 _RE_FLAT = re.compile(r"^\s*(?:(?P<subject>[^\d+＋()][^+＋()]*?)의\s*)?(?P<rate>\d.*?)\s*$")
 _RE_RATE_PCT = re.compile(r"^(\d+(?:\.\d+)?)\s*(?:퍼센트|%)$")
 _RE_RATE_FRAC = re.compile(r"^(\d[\d,]*(?:\s?[천만백])?)분의\s*(\d+(?:\.\d+)?)$")
@@ -61,6 +67,20 @@ def box_rows(raw: str) -> list[list[str]]:
             continue
         if s.startswith("│") and cur is not None:
             cells = [c.strip() for c in s.strip("│").split("│")]
+            if len(cells) < 2:
+                pass  # one-column boxes (formulas, notes) are never split into bracket rows
+            elif not any(cells):
+                # a blank line inside a block separates rows of a table drawn without ├ lines
+                if cur and any(cur):
+                    rows.append(cur)
+                    cur = []
+                continue
+            first = " ".join(cur[0]) if cur and cur[0] else ""
+            if len(cells) >= 2 and first and cells[0] and _RE_MONEY_START.match(cells[0]) and not (
+                    first.endswith("초과") and _RE_UPPER_ONLY.match(cells[0])):
+                # a new bracket starts on this line (the previous one is complete): rows drawn without separators
+                rows.append(cur)
+                cur = []
             for i, c in enumerate(cells):
                 while len(cur) <= i:
                     cur.append([])
@@ -82,7 +102,8 @@ def parse(raw: str) -> dict:
     out = []
     for r in data:
         if len(r) < 2:
-            return {"status": "unparsed", "reason": f"row with {len(r)} column(s): {' | '.join(r)}", "rows": []}
+            why = "formula box without brackets (rate or amount delegated or non-numeric)" if len(header) < 2 else "row with a single column"
+            return {"status": "unparsed", "reason": f"{why}: {' | '.join(r)}", "rows": []}
         left, right = r[0], r[1]
         up, lo = _RE_UPPER.search(left), _RE_LOWER.search(left)
         if not (up or lo):
@@ -90,12 +111,25 @@ def parse(raw: str) -> dict:
         try:
             row = {"lower": won(lo.group(1)) if lo else None, "upper": won(up.group(1)) if up else None,
                    "text": {"bracket": left, "tax": right}}
+            m = _RE_BASE_FORMULA.match(right)
+            if m:
+                rr = rate(m.group("rate"))
+                base = m.group(1)
+                row.update(base=won(base) if base else 0, threshold=won(m.group(3)), rate_num=rr.numerator, rate_den=rr.denominator,
+                           subject=m.group("subject").strip())
+                out.append(row)
+                continue
             m = _RE_BASE_EXCESS.match(right)
             if m:
                 rr = rate(m.group("rate"))
                 base = m.group(1)
                 row.update(base=won(base) if base else 0, threshold=won(m.group(2)), rate_num=rr.numerator, rate_den=rr.denominator)
             else:
+                if header and right.strip() == header[0].strip() and right.strip():
+                    # the amount itself ("총연금액" under the column headed "총연금액"): rate 1
+                    row.update(base=0, threshold=0, rate_num=1, rate_den=1, subject=right.strip())
+                    out.append(row)
+                    continue
                 m = _RE_FLAT.match(right)
                 if not m or "+" in right or "＋" in right:
                     return {"status": "unparsed", "reason": f"tax column not understood: {right}", "rows": []}

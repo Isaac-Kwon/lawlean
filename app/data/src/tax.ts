@@ -3,6 +3,7 @@
 // The data is `tax/chain.json` of the analyses tree (lawlean/tax/readerview.py). Amounts and rates are shown as the
 // extracted tables give them; nothing here computes a tax. Review aid, not tax advice.
 import type { AnalysisFiles } from "./ego";
+import type { UnitNode } from "./contract";
 import { articleOf } from "./uid";
 
 export interface TaxHit {
@@ -21,7 +22,8 @@ export interface TaxOperation {
   operands: string[];
   result: string | null;
   guard?: string | null;
-  text: string;
+  /** Not in the exported file (statute text is not exported); read it with `unitTexts`. */
+  text?: string;
   status?: string;
   confidence?: string;
   cross_status?: boolean;
@@ -32,7 +34,7 @@ export interface TaxDelegation {
   article: string;
   phrase?: string;
   delegate?: string;
-  context?: string;
+  context?: string; // not exported, see `text` above
   to_units: string[];
   to_count: number;
   match?: string;
@@ -45,7 +47,7 @@ export interface TaxOverlay {
   article: string;
   label: string;
   file: string;
-  heading: string;
+  heading?: string; // not exported
   status?: string;
 }
 export interface TaxQuantity {
@@ -78,7 +80,7 @@ export interface TaxTable {
   unit: string;
   article: string;
   label: string;
-  heading: string;
+  heading?: string; // not exported
   status?: string;
   quantity: string | null;
   rows: TaxRow[];
@@ -98,6 +100,59 @@ export interface TaxView {
   tables: TaxTable[];
   impact: Record<string, TaxImpactItem>;
   counts: Record<string, number>;
+}
+
+/** The part of a source that serves article text: the same call the reading view uses. */
+export interface ArticleText {
+  article(uid: string): Promise<{ article: UnitNode } | null>;
+}
+
+/** What the view shows for a unit whose text it reads from the corpus: the unit's own text, cut for a list. */
+export interface UnitText {
+  text: string;
+  title: string;
+}
+
+const flat = (n: UnitNode): UnitNode[] => [n, ...n.children.flatMap(flat)];
+
+/**
+ * Text and heading of units by uid, read from the corpus the way the reading view reads an article (one request
+ * per article). A unit whose text is not in this data set, or is not the pinned text, is left out: the view then
+ * shows the article link only. The exported file never carries statute text.
+ */
+export async function unitTexts(src: ArticleText, uids: Iterable<string>): Promise<Map<string, UnitText>> {
+  const out = new Map<string, UnitText>();
+  const byArticle = new Map<string, Set<string>>();
+  for (const uid of uids) {
+    const a = articleOf(uid) ?? uid;
+    (byArticle.get(a) ?? byArticle.set(a, new Set()).get(a)!).add(uid);
+  }
+  await Promise.all(
+    [...byArticle].map(async ([a, want]) => {
+      const art = await src.article(a).catch(() => null);
+      if (!art) return;
+      for (const u of flat(art.article)) if (want.has(u.uid) && u.textStatus === "ok") out.set(u.uid, { text: u.text, title: u.title });
+    }),
+  );
+  return out;
+}
+
+/** Every unit uid of the view whose text the exported file leaves out. */
+export function textUnits(v: TaxView): string[] {
+  const s = new Set<string>();
+  for (const q of v.spine) {
+    for (const o of q.computed_by) s.add(o.unit);
+    for (const d of q.delegated) s.add(d.unit);
+    for (const o of q.overlays) s.add(o.unit);
+  }
+  for (const t of v.tables) s.add(t.unit);
+  return [...s];
+}
+
+/** A line of unit text for a list: whitespace collapsed, cut at `n` characters (code points). */
+export function snippet(text: string, n = 300): string {
+  const c = [...text.split(/\s+/).filter(Boolean).join(" ")];
+  return c.length <= n ? c.join("") : c.slice(0, n - 1).join("") + "…";
 }
 
 export const TAX_FILE = "tax/chain.json";

@@ -355,8 +355,12 @@ KO: dict[str, str] = {
         "시범 법령(소득세법)만 읽습니다.",
     "sentences in the sample for the independent judge":
         "독립 판정자에게 줄 표본의 문장 수입니다.",
-    "keep only units of this status (default: all, each item carries its status)":
-        "이 시행 상태의 단위만 둡니다(기본은 전체이며 항목마다 상태를 적습니다).",
+    "text read: in_force (default; later versions are listed apart, never read), all (pinned files as they are), or only not_yet_effective":
+        "읽을 본문: in_force(기본, 이후 시행 판은 따로 나열하고 읽지 않음), all(고정본 그대로), not_yet_effective(시행 전 본문만).",
+    "reference date YYYY-MM-DD for in-force status (default: the corpus pin date 2026-12-09)":
+        "시행 여부를 가르는 기준일 YYYY-MM-DD(기본은 말뭉치 고정일 2026-12-09).",
+    "in-force overlay directory (default: <data>/collection/inforce-20261209); used where a pinned file takes effect later":
+        "현행 본문 덧씌움 디렉터리(기본 <data>/collection/inforce-20261209). 고정본의 시행일이 기준일보다 늦을 때 씁니다.",
     "Directory of the administrative-rule corpus (admrule-kr checkout at the pinned commit).":
         "행정규칙 말뭉치(고정 커밋의 admrule-kr 체크아웃) 디렉터리.",
     "every statute (no comparison)":

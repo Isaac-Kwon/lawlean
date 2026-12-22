@@ -855,6 +855,12 @@ def export_analyses(dest: Path, out_root: Path, only: set[str], overrides: dict[
             files += export_delegation_levels(root, runs["reader_impact"], nodes, log)
         inputs += ri
         pins |= {corpus_pin(r) for r in runs.values()}
+    if "tax" in only:
+        from .taxview import export_tax
+        f, ref, run = export_tax(root, out_root, overrides.get("tax_chain"), log)
+        files += f
+        inputs.append(ref)
+        pins.add(corpus_pin(run))
     if len(pins) > 1:
         raise ExportError(f"inputs come from different corpus pins: {sorted(pins)}")
     files.sort(key=lambda x: x["path"])
