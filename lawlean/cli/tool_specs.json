@@ -3935,6 +3935,64 @@
   ],
   "subcommands": {}
  },
+ "scripts/cannot_study.py": {
+  "description": "HS1: the \"할 수 없다\" study. Finds every \"<verb> 수 없다\" form in the pinned legalize-kr text, groups the hits by the verb",
+  "options": [
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "limit",
+    "flags": [
+     "--limit"
+    ],
+    "help": "read only the first N law files (trial)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "limit",
+    "positional": false,
+    "required": false,
+    "type": "int"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "out_dir",
+    "flags": [
+     "--out-dir"
+    ],
+    "help": "write the files here instead of a new run (trial, no manifest)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "out_dir",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": false,
+    "dest": "plain",
+    "flags": [
+     "--plain",
+     "--no-tui"
+    ],
+    "help": "status lines (the default)",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "no_tui",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
  "scripts/civil_minor_table.py": {
   "description": "Decision table of the Lean model of 민법 minors' acts and the right of rescission (L7.1).",
   "options": [
@@ -4038,6 +4096,1272 @@
     "metavar": null,
     "multiple": false,
     "name": "quiet",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
+ "scripts/codes_build.py": {
+  "description": "Multi-code build of the interpretations of the six basic codes (F6.3, F6.4).",
+  "options": [],
+  "subcommands": {
+   "brief": {
+    "description": "",
+    "help": "run directory + brief of one chunk",
+    "options": [
+     {
+      "choices": [
+       "헌법",
+       "민법",
+       "상법",
+       "형법",
+       "민사소송법",
+       "형사소송법"
+      ],
+      "count": false,
+      "default": null,
+      "dest": "code",
+      "flags": [
+       "--code"
+      ],
+      "help": "code name, e.g. 헌법",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "code",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "units_dir",
+      "flags": [
+       "--units-dir"
+      ],
+      "help": "directory with units_<code>.jsonl (F6.1 output); default: newest codes_units run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "units_dir",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "no_tui",
+      "flags": [
+       "--no-tui"
+      ],
+      "help": "accepted for the daemon; there is no live screen",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "codes_root",
+      "flags": [
+       "--codes-root"
+      ],
+      "help": "default lean/Lawlean/Codes of this checkout",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "codes_root",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "no_corpus",
+      "flags": [
+       "--no-corpus"
+      ],
+      "help": "skip the corpus pin and file-hash check (fixtures only)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_corpus",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "chunk",
+      "flags": [
+       "--chunk"
+      ],
+      "help": "chunk id, <code>-<nnn> (e.g. constitution-001)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "chunk",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "articles",
+      "flags": [
+       "--articles"
+      ],
+      "help": "e.g. A1..A9 or A1,A3 (the chunk, from state.json of F6.5)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "articles",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "run directory to use (default: a new run under out/runs)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "prompts",
+      "flags": [
+       "--prompts"
+      ],
+      "help": "directory with system.md and task.md (default prompts/f6)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "prompts",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     }
+    ],
+    "subcommands": {}
+   },
+   "build": {
+    "description": "",
+    "help": "build one IR file",
+    "options": [
+     {
+      "choices": [
+       "헌법",
+       "민법",
+       "상법",
+       "형법",
+       "민사소송법",
+       "형사소송법"
+      ],
+      "count": false,
+      "default": null,
+      "dest": "code",
+      "flags": [
+       "--code"
+      ],
+      "help": "code name, e.g. 헌법",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "code",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "units_dir",
+      "flags": [
+       "--units-dir"
+      ],
+      "help": "directory with units_<code>.jsonl (F6.1 output); default: newest codes_units run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "units_dir",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "no_tui",
+      "flags": [
+       "--no-tui"
+      ],
+      "help": "accepted for the daemon; there is no live screen",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "codes_root",
+      "flags": [
+       "--codes-root"
+      ],
+      "help": "default lean/Lawlean/Codes of this checkout",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "codes_root",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "no_corpus",
+      "flags": [
+       "--no-corpus"
+      ],
+      "help": "skip the corpus pin and file-hash check (fixtures only)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_corpus",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "ir_file",
+      "flags": [
+       "--ir-file"
+      ],
+      "help": "the IR file the model wrote",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "ir_file",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "chunk",
+      "flags": [
+       "--chunk"
+      ],
+      "help": "chunk id (default: the IR's `chunk` header or its file name)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "chunk",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "articles",
+      "flags": [
+       "--articles"
+      ],
+      "help": "the chunk's articles; every one must be in the IR and nothing else",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "articles",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "lineage",
+      "flags": [
+       "--lineage"
+      ],
+      "help": "lineage.json of the brief (prompt hash, run id, model)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "lineage",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "model_version",
+      "flags": [
+       "--model-version"
+      ],
+      "help": "version string the run reported (default: not recorded)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "model_version",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "accept",
+      "flags": [
+       "--accept"
+      ],
+      "help": "copy the IR to lean/Lawlean/Codes/<Code>/ir/ when it is clean",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "accept",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "lake",
+      "flags": [
+       "--lake"
+      ],
+      "help": "run `lake build Lawlean.Codes.<Code>` and record it (use run_in_background)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "lake",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run_dir",
+      "flags": [
+       "--run-dir"
+      ],
+      "help": "run directory of the brief (default: a new run)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run_dir",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     }
+    ],
+    "subcommands": {}
+   },
+   "check": {
+    "description": "",
+    "help": "check one IR file",
+    "options": [
+     {
+      "choices": [
+       "헌법",
+       "민법",
+       "상법",
+       "형법",
+       "민사소송법",
+       "형사소송법"
+      ],
+      "count": false,
+      "default": null,
+      "dest": "code",
+      "flags": [
+       "--code"
+      ],
+      "help": "code name, e.g. 헌법",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "code",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "units_dir",
+      "flags": [
+       "--units-dir"
+      ],
+      "help": "directory with units_<code>.jsonl (F6.1 output); default: newest codes_units run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "units_dir",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "no_tui",
+      "flags": [
+       "--no-tui"
+      ],
+      "help": "accepted for the daemon; there is no live screen",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "codes_root",
+      "flags": [
+       "--codes-root"
+      ],
+      "help": "default lean/Lawlean/Codes of this checkout",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "codes_root",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "no_corpus",
+      "flags": [
+       "--no-corpus"
+      ],
+      "help": "skip the corpus pin and file-hash check (fixtures only)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_corpus",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "ir_file",
+      "flags": [
+       "--ir-file"
+      ],
+      "help": "the IR file the model wrote",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "ir_file",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "chunk",
+      "flags": [
+       "--chunk"
+      ],
+      "help": "chunk id (default: the IR's `chunk` header or its file name)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "chunk",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "articles",
+      "flags": [
+       "--articles"
+      ],
+      "help": "the chunk's articles; every one must be in the IR and nothing else",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "articles",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "lineage",
+      "flags": [
+       "--lineage"
+      ],
+      "help": "lineage.json of the brief (prompt hash, run id, model)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "lineage",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "model_version",
+      "flags": [
+       "--model-version"
+      ],
+      "help": "version string the run reported (default: not recorded)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "model_version",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     }
+    ],
+    "subcommands": {}
+   },
+   "coverage": {
+    "description": "",
+    "help": "code-level coverage of the accepted IR",
+    "options": [
+     {
+      "choices": [
+       "헌법",
+       "민법",
+       "상법",
+       "형법",
+       "민사소송법",
+       "형사소송법"
+      ],
+      "count": false,
+      "default": null,
+      "dest": "code",
+      "flags": [
+       "--code"
+      ],
+      "help": "code name, e.g. 헌법",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "code",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "units_dir",
+      "flags": [
+       "--units-dir"
+      ],
+      "help": "directory with units_<code>.jsonl (F6.1 output); default: newest codes_units run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "units_dir",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "no_tui",
+      "flags": [
+       "--no-tui"
+      ],
+      "help": "accepted for the daemon; there is no live screen",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "codes_root",
+      "flags": [
+       "--codes-root"
+      ],
+      "help": "default lean/Lawlean/Codes of this checkout",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "codes_root",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "no_corpus",
+      "flags": [
+       "--no-corpus"
+      ],
+      "help": "skip the corpus pin and file-hash check (fixtures only)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_corpus",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   },
+   "init": {
+    "description": "",
+    "help": "write the empty module of a code (registry, review sheet) from the accepted IR",
+    "options": [
+     {
+      "choices": [
+       "헌법",
+       "민법",
+       "상법",
+       "형법",
+       "민사소송법",
+       "형사소송법"
+      ],
+      "count": false,
+      "default": null,
+      "dest": "code",
+      "flags": [
+       "--code"
+      ],
+      "help": "code name, e.g. 헌법",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "code",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "units_dir",
+      "flags": [
+       "--units-dir"
+      ],
+      "help": "directory with units_<code>.jsonl (F6.1 output); default: newest codes_units run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "units_dir",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "no_tui",
+      "flags": [
+       "--no-tui"
+      ],
+      "help": "accepted for the daemon; there is no live screen",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "codes_root",
+      "flags": [
+       "--codes-root"
+      ],
+      "help": "default lean/Lawlean/Codes of this checkout",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "codes_root",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "no_corpus",
+      "flags": [
+       "--no-corpus"
+      ],
+      "help": "skip the corpus pin and file-hash check (fixtures only)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_corpus",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   }
+  }
+ },
+ "scripts/codes_chunks.py": {
+  "description": "Chunker of the six basic codes (F6.5). Reads the unit listing, never calls a model.",
+  "options": [],
+  "subcommands": {
+   "mark": {
+    "description": "",
+    "help": "set the status of one chunk",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "state",
+      "flags": [
+       "--state"
+      ],
+      "help": "state.json of a chunks run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "state",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "chunk",
+      "flags": [
+       "--chunk"
+      ],
+      "help": "chunk id, e.g. civil-003",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "chunk",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": [
+       "pending",
+       "running",
+       "done",
+       "failed",
+       "stale"
+      ],
+      "count": false,
+      "default": null,
+      "dest": "status",
+      "flags": [
+       "--status"
+      ],
+      "help": "new status",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "status",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run_id",
+      "flags": [
+       "--run-id"
+      ],
+      "help": "run id of the interpretation run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run_id",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     }
+    ],
+    "subcommands": {}
+   },
+   "next": {
+    "description": "",
+    "help": "print the chunks that may start",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "state",
+      "flags": [
+       "--state"
+      ],
+      "help": "state.json of a chunks run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "state",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": 6,
+      "dest": "count",
+      "flags": [
+       "--count"
+      ],
+      "help": "how many chunks at most (the owner's cap is 6)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "count",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     }
+    ],
+    "subcommands": {}
+   },
+   "plan": {
+    "description": "",
+    "help": "cut the codes into ordered chunks and write state.json",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "units_run",
+      "flags": [
+       "--units-run"
+      ],
+      "help": "units run of the codes (id under out/runs or directory)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "units_run",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": 20,
+      "dest": "target",
+      "flags": [
+       "--target"
+      ],
+      "help": "target number of live articles per chunk",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "target",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "codes",
+      "flags": [
+       "--codes"
+      ],
+      "help": "codes to list (default: all six)",
+      "many": true,
+      "metavar": null,
+      "multiple": true,
+      "name": "codes",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "write the outputs here instead of a new run directory",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "resume",
+      "flags": [
+       "--resume"
+      ],
+      "help": "continue the state.json in --out: keep finished chunks, recompute the rest",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "resume",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "plain status lines instead of the live table",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   },
+   "status": {
+    "description": "",
+    "help": "print the chunk table of a state.json",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "state",
+      "flags": [
+       "--state"
+      ],
+      "help": "state.json of a chunks run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "state",
+      "positional": false,
+      "required": true,
+      "type": "path"
+     }
+    ],
+    "subcommands": {}
+   }
+  }
+ },
+ "scripts/codes_judge.py": {
+  "description": "F6.6 judge harness for the 육법 interpretation records. Calls no model.",
+  "options": [],
+  "subcommands": {
+   "packets": {
+    "description": "",
+    "help": "sample units and write judge packets",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "units",
+      "flags": [
+       "--units"
+      ],
+      "help": "units records jsonl (PLAN_F6 section 5)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "units",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "texts",
+      "flags": [
+       "--texts"
+      ],
+      "help": "jsonl of {unit_id, text}; else each record's `text` field",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "texts",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": 20261222,
+      "dest": "seed",
+      "flags": [
+       "--seed"
+      ],
+      "help": "",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "seed",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": 0.1,
+      "dest": "fraction",
+      "flags": [
+       "--fraction"
+      ],
+      "help": "",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "fraction",
+      "positional": false,
+      "required": false,
+      "type": "float"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": 0,
+      "dest": "mutants",
+      "flags": [
+       "--mutants"
+      ],
+      "help": "add N seeded altered copies as extra packets",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "mutants",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     }
+    ],
+    "subcommands": {}
+   },
+   "read": {
+    "description": "",
+    "help": "read verdict files and print the summary",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "verdicts",
+      "flags": [
+       "--verdicts"
+      ],
+      "help": "",
+      "many": true,
+      "metavar": null,
+      "multiple": true,
+      "name": "verdicts",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     }
+    ],
+    "subcommands": {}
+   }
+  }
+ },
+ "scripts/codes_units.py": {
+  "description": "Exact unit lister of the six basic codes at the corpus pin (F6.1). Reads the corpus, never calls a model.",
+  "options": [
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "codes",
+    "flags": [
+     "--codes"
+    ],
+    "help": "codes to list (default: all six)",
+    "many": true,
+    "metavar": null,
+    "multiple": true,
+    "name": "codes",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "out",
+    "flags": [
+     "--out"
+    ],
+    "help": "write the outputs here instead of a new run directory",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "out",
+    "positional": false,
+    "required": false,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": false,
+    "dest": "plain",
+    "flags": [
+     "--plain",
+     "--no-tui"
+    ],
+    "help": "plain status lines instead of the live table",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "no_tui",
     "positional": false,
     "required": false,
     "type": "bool"
@@ -9385,12 +10709,12 @@
        "not_yet_effective"
       ],
       "count": false,
-      "default": "all",
+      "default": "in_force",
       "dest": "status",
       "flags": [
        "--status"
       ],
-      "help": "keep only units of this status (default: all, each item carries its status)",
+      "help": "text read: in_force (default; later versions are listed apart, never read), all (pinned files as they are), or only not_yet_effective",
       "many": false,
       "metavar": null,
       "multiple": false,
@@ -9398,6 +10722,40 @@
       "positional": false,
       "required": false,
       "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "today",
+      "flags": [
+       "--today"
+      ],
+      "help": "reference date YYYY-MM-DD for in-force status (default: the corpus pin date 2026-12-09)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "today",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "overlay",
+      "flags": [
+       "--overlay"
+      ],
+      "help": "in-force overlay directory (default: <data>/collection/inforce-20261209); used where a pinned file takes effect later",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "overlay",
+      "positional": false,
+      "required": false,
+      "type": "path"
      }
     ],
     "subcommands": {}

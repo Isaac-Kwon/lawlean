@@ -11,8 +11,18 @@ Rule-based analyses over the corpus and the graph.
 | [`annex-sanction-tables`](#analysis-annex-sanction-tables) | Sanction-standard annex tables: amounts against the statute's ceiling, cited articles |
 | [`base-vocab`](#analysis-base-vocab) | Links from the corpus to the base vocabulary |
 | [`base-vocab-build`](#analysis-base-vocab-build) | Build the base vocabulary files |
+| [`cannot-study`](#analysis-cannot-study) | Study of 할 수 없다 in the statutes: extractor, stem classes, label packets, split by in-force status (HS1) |
 | [`cc-status`](#analysis-cc-status) | Constitutional Court notes on articles (XK3) |
 | [`clauses`](#analysis-clauses) | Clause split and particle role candidates (Q1.2) |
+| [`codes-build`](#analysis-codes-build) | Build one chunk IR of a basic code into Lean and unit records; optionally accept it and run lake (F6.3) |
+| [`codes-build-brief`](#analysis-codes-build-brief) | Run directory and brief (system and task `prompts`, `vocabulary`, `lineage`) for one chunk of a basic code (F6.4) |
+| [`codes-build-check`](#analysis-codes-build-check) | Check one chunk IR of a basic code: parse, coverage, cross-references, vocabulary (F6.3) |
+| [`codes-build-coverage`](#analysis-codes-build-coverage) | Code-level coverage of the accepted IR of a basic code (F6.3) |
+| [`codes-build-init`](#analysis-codes-build-init) | Write the empty Lean module of a basic code (registry, review sheet) from the accepted IR (F6.3) |
+| [`codes-chunks`](#analysis-codes-chunks) | Ordered chunks of about 20 live articles per code, cut at part/chapter/section boundaries, with a resumable state.json (F6.5) |
+| [`codes-judge-packets`](#analysis-codes-judge-packets) | Seeded stratified sample of basic-code units and blind judge packets with rubric and seeded mutants (F6.6) |
+| [`codes-judge-read`](#analysis-codes-judge-read) | Read the judge verdict files and print the summary (F6.6) |
+| [`codes-units`](#analysis-codes-units) | Exact unit list of the six basic codes at the corpus pin: ids, normalized text hashes, deleted flags, addenda future tags (F6.1) |
 | [`conflicts`](#analysis-conflicts) | Conflict candidates and report |
 | [`decompose`](#analysis-decompose) | Split sentences into clauses |
 | [`ext-analyses`](#analysis-ext-analyses) | Analyses across rules, ordinances and precedents |
@@ -328,6 +338,32 @@ lawlean-cli analysis base-vocab-build --out <OUT>
 | `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
 | `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
+### `analysis cannot-study` { #analysis-cannot-study }
+
+Study of 할 수 없다 in the statutes: extractor, stem classes, label packets, split by in-force status (HS1)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.cannot-study">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis cannot-study
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--limit` | `integer` |  |  | free number | read only the first N law files (trial) |
+| `--out-dir` | `path` |  |  | free path | write the files here instead of a new run (trial, no manifest) |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default) |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
 ### `analysis cc-status` { #analysis-cc-status }
 
 Constitutional Court notes on articles (XK3)
@@ -386,6 +422,267 @@ lawlean-cli analysis clauses
 | `--verbose -v` (common) | `integer` | `0` |  | free number | Print more detail. |
 | `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis codes-build` { #analysis-codes-build }
+
+Build one chunk IR of a basic code into Lean and unit records; optionally accept it and run lake (F6.3)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.codes-build">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis codes-build --code <CODE> --ir-file <IR_FILE>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--code` | `string` |  | yes | one of `헌법`, `민법`, `상법`, `형법`, `민사소송법`, `형사소송법` |  |
+| `--units-dir` | `string` |  |  | free text | directory with units_<code>.jsonl (F6.1 output); default: newest codes_units run |
+| `--no-tui` | `boolean` | `false` |  | switch | accepted for the daemon; there is no live screen |
+| `--codes-root` | `string` |  |  | free text | default lean/Lawlean/Codes of this checkout |
+| `--no-corpus` | `boolean` | `false` |  | switch | skip the corpus pin and file-hash check (fixtures only) |
+| `--ir-file` | `string` |  | yes | free text | the IR file the model wrote |
+| `--chunk` | `string` |  |  | free text | chunk id (default: the IR's `chunk` header or its file name) |
+| `--articles` | `string` |  |  | free text | the chunk's articles; every one must be in the IR and nothing else |
+| `--lineage` | `string` |  |  | free text | lineage.json of the brief (prompt hash, run id, model) |
+| `--model-version` | `string` |  |  | free text | version string the run reported (default: not recorded) |
+| `--accept` | `boolean` | `false` |  | switch | copy the IR to lean/Lawlean/Codes/<Code>/ir/ when it is clean |
+| `--lake` | `boolean` | `false` |  | switch | run `lake build Lawlean.Codes.<Code>` and record it (use run_in_background) |
+| `--run-dir` | `string` |  |  | free path | run directory of the brief (default: a new run) |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis codes-build-brief` { #analysis-codes-build-brief }
+
+Run directory and brief (system and task `prompts`, `vocabulary`, `lineage`) for one chunk of a basic code (F6.4)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.codes-build-brief">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis codes-build-brief --code <CODE> --chunk <CHUNK> --articles <ARTICLES>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--code` | `string` |  | yes | one of `헌법`, `민법`, `상법`, `형법`, `민사소송법`, `형사소송법` |  |
+| `--units-dir` | `string` |  |  | free text | directory with units_<code>.jsonl (F6.1 output); default: newest codes_units run |
+| `--no-tui` | `boolean` | `false` |  | switch | accepted for the daemon; there is no live screen |
+| `--codes-root` | `string` |  |  | free text | default lean/Lawlean/Codes of this checkout |
+| `--no-corpus` | `boolean` | `false` |  | switch | skip the corpus pin and file-hash check (fixtures only) |
+| `--chunk` | `string` |  | yes | free text | chunk id, <code>-<nnn> (e.g. constitution-001) |
+| `--articles` | `string` |  | yes | free text | e.g. A1..A9 or A1,A3 (the chunk, from state.json of F6.5) |
+| `--prompts` | `string` |  |  | free text | directory with system.md and task.md (default prompts/f6) |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis codes-build-check` { #analysis-codes-build-check }
+
+Check one chunk IR of a basic code: parse, coverage, cross-references, vocabulary (F6.3)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.codes-build-check">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis codes-build-check --code <CODE> --ir-file <IR_FILE>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--code` | `string` |  | yes | one of `헌법`, `민법`, `상법`, `형법`, `민사소송법`, `형사소송법` |  |
+| `--units-dir` | `string` |  |  | free text | directory with units_<code>.jsonl (F6.1 output); default: newest codes_units run |
+| `--no-tui` | `boolean` | `false` |  | switch | accepted for the daemon; there is no live screen |
+| `--codes-root` | `string` |  |  | free text | default lean/Lawlean/Codes of this checkout |
+| `--no-corpus` | `boolean` | `false` |  | switch | skip the corpus pin and file-hash check (fixtures only) |
+| `--ir-file` | `string` |  | yes | free text | the IR file the model wrote |
+| `--chunk` | `string` |  |  | free text | chunk id (default: the IR's `chunk` header or its file name) |
+| `--articles` | `string` |  |  | free text | the chunk's articles; every one must be in the IR and nothing else |
+| `--lineage` | `string` |  |  | free text | lineage.json of the brief (prompt hash, run id, model) |
+| `--model-version` | `string` |  |  | free text | version string the run reported (default: not recorded) |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis codes-build-coverage` { #analysis-codes-build-coverage }
+
+Code-level coverage of the accepted IR of a basic code (F6.3)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.codes-build-coverage">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis codes-build-coverage --code <CODE>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--code` | `string` |  | yes | one of `헌법`, `민법`, `상법`, `형법`, `민사소송법`, `형사소송법` |  |
+| `--units-dir` | `string` |  |  | free text | directory with units_<code>.jsonl (F6.1 output); default: newest codes_units run |
+| `--no-tui` | `boolean` | `false` |  | switch | accepted for the daemon; there is no live screen |
+| `--codes-root` | `string` |  |  | free text | default lean/Lawlean/Codes of this checkout |
+| `--no-corpus` | `boolean` | `false` |  | switch | skip the corpus pin and file-hash check (fixtures only) |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis codes-build-init` { #analysis-codes-build-init }
+
+Write the empty Lean module of a basic code (registry, review sheet) from the accepted IR (F6.3)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.codes-build-init">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis codes-build-init --code <CODE>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--code` | `string` |  | yes | one of `헌법`, `민법`, `상법`, `형법`, `민사소송법`, `형사소송법` |  |
+| `--units-dir` | `string` |  |  | free text | directory with units_<code>.jsonl (F6.1 output); default: newest codes_units run |
+| `--no-tui` | `boolean` | `false` |  | switch | accepted for the daemon; there is no live screen |
+| `--codes-root` | `string` |  |  | free text | default lean/Lawlean/Codes of this checkout |
+| `--no-corpus` | `boolean` | `false` |  | switch | skip the corpus pin and file-hash check (fixtures only) |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis codes-chunks` { #analysis-codes-chunks }
+
+Ordered chunks of about 20 live articles per code, cut at part/chapter/section boundaries, with a resumable state.json (F6.5)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.codes-chunks">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis codes-chunks
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--units-run` | `string` |  |  | free text | units run of the codes (id under out/runs or directory) |
+| `--target` | `integer` | `20` |  | free number | target number of live articles per chunk |
+| `--codes` (repeatable) | `string` |  |  | free text; accepts `@file` | codes to list (default: all six) |
+| `--resume` | `boolean` | `false` |  | switch | continue the state.json in --out: keep finished chunks, recompute the rest |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | plain status lines instead of the live table |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis codes-judge-packets` { #analysis-codes-judge-packets }
+
+Seeded stratified sample of basic-code units and blind judge packets with rubric and seeded mutants (F6.6)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.codes-judge-packets">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis codes-judge-packets --units <UNITS>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--units` | `string` |  | yes | from `runs` | units records jsonl (PLAN_F6 section 5) |
+| `--texts` | `string` |  |  | free text | jsonl of {unit_id, text}; else each record's `text` field |
+| `--seed` (common) | `integer` | `20261222` |  | free number | Seed of the random sample, so a run can be repeated. |
+| `--fraction` | `number` | `0.1` |  | free number |  |
+| `--mutants` | `integer` | `0` |  | free number | add N seeded altered copies as extra packets |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis codes-judge-read` { #analysis-codes-judge-read }
+
+Read the judge verdict files and print the summary (F6.6)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.codes-judge-read">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis codes-judge-read --verdicts <VERDICTS>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--verdicts` (repeatable) | `string` |  | yes | free text; accepts `@file` |  |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis codes-units` { #analysis-codes-units }
+
+Exact unit list of the six basic codes at the corpus pin: ids, normalized text hashes, deleted flags, addenda future tags (F6.1)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.codes-units">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis codes-units
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--codes` (repeatable) | `string` |  |  | free text; accepts `@file` | codes to list (default: all six) |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | plain status lines instead of the live table |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
@@ -3158,7 +3455,9 @@ lawlean-cli analysis tax-chain
 |---|---|---|---|---|---|
 | `--data` | `path` |  |  | from `data_dirs` | pinned corpora directory (contains legalize-kr/); read-only |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
-| `--status` | `string` | `all` |  | one of `all`, `in_force`, `not_yet_effective` | keep only units of this status (default: all, each item carries its status) |
+| `--status` | `string` | `in_force` |  | one of `all`, `in_force`, `not_yet_effective` | text read: in_force (default; later versions are listed apart, never read), all (pinned files as they are), or only not_yet_effective |
+| `--today` | `string` |  |  | free date | reference date YYYY-MM-DD for in-force status (default: the corpus pin date 2026-12-09) |
+| `--overlay` | `path` |  |  | free path | in-force overlay directory (default: <data>/collection/inforce-20261209); used where a pinned file takes effect later |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
