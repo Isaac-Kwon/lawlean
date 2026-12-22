@@ -117,7 +117,7 @@
   const firstKey = $derived([...all].flatMap(([uid, a]) => (a.words.length ? [`${uid}:0`] : []))[0]);
 
   // One card at a time: opened by hover or focus, kept by a click or Enter, closed by Escape.
-  let open = $state<{ key: string; pinned: boolean; right: boolean; up: boolean } | null>(null);
+  let open = $state<{ key: string; pinned: boolean; right: boolean; up: boolean; room: number } | null>(null);
   let current = $state<string | null>(null);
   let root: HTMLDivElement | undefined = $state();
 
@@ -125,8 +125,13 @@
     if (open?.pinned && !pinned && open.key !== key) return;
     const box = root!.getBoundingClientRect();
     const right = el.getBoundingClientRect().left - box.left > box.width / 2;
-    const up = el.getBoundingClientRect().top > window.innerHeight * 0.55;
-    open = { key, right, up, pinned: pinned || (open?.key === key && open.pinned) };
+    // Open on the side with more room, below the notice and header bars (the card must not slide under them), and
+    // never taller than that room.
+    const r = el.getBoundingClientRect();
+    const top = el.closest("main")?.getBoundingClientRect().top ?? 0;
+    const above = r.top - top, below = window.innerHeight - r.bottom;
+    const up = r.top > window.innerHeight * 0.55 && above > below;
+    open = { key, right, up, room: Math.max(120, (up ? above : below) - 8), pinned: pinned || (open?.key === key && open.pinned) };
   }
   const hide = (key: string) => {
     if (open?.key === key && !open.pinned) open = null;
@@ -188,8 +193,8 @@
   <code>{readable(s.text)}</code>
 {/snippet}
 
-{#snippet card(uid: string, w: Word, right: boolean, up: boolean)}
-  <span class="card" class:right class:up role="dialog" aria-label={w.text}>
+{#snippet card(uid: string, w: Word, right: boolean, up: boolean, room: number)}
+  <span class="card" class:right class:up style:max-height="min(60vh, {room}px)" role="dialog" aria-label={w.text}>
     <strong>{w.text}</strong>
     <span class="head">{t("Sentence role")}</span>
     {#each w.roles as r (r.role)}
@@ -274,7 +279,7 @@
           {/each}
           {#if !w.symbols.length}<span class="none" aria-hidden="true">·</span>{/if}
         </span>
-      {/if}{#if open?.key === key}{@render card(uid, w, open.right, open.up)}{/if}</span>
+      {/if}{#if open?.key === key}{@render card(uid, w, open.right, open.up, open.room)}{/if}</span>
   {/each}
 {/snippet}
 

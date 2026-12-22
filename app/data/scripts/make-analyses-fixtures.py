@@ -21,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 from collections import deque
+from fractions import Fraction
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -345,7 +346,7 @@ def bracket_rows() -> list[dict]:
         label = (f"{lo // 10_000:,}만원 초과" if lo else "") + (f" {up // 10_000:,}만원 이하" if up else "")
         tax = f"과세표준의 {r}퍼센트" if not lo else f"{base // 10_000:,}만원 + {lo // 10_000:,}만원을 초과하는 금액의 {r}퍼센트"
         out.append({"lower": lo, "upper": up, "text": {"bracket": label.strip() or f"{up // 10_000:,}만원 이하", "tax": tax},
-                    "base": base, "threshold": t, "rate_num": r, "rate_den": 100})
+                    "base": base, "threshold": t, "rate_num": Fraction(r, 100).numerator, "rate_den": Fraction(r, 100).denominator})   # reduced, as ratetable.py writes them
         if up:
             base += (up - t) * r // 100
     return out
@@ -374,6 +375,8 @@ def tax_runs(out_root: Path, src: Path) -> None:
          "status": "in_force", "found_by": "pilot_quantities", "defined_at": [{"uid": "L001565.A14.P2", "label": "제14조제2항", "kind": "법률", "status": "in_force"}]},
         {"id": "aggregate_computed_tax", "korean": "종합소득산출세액", "kind": "amount", "stage": "tax", "law": "소득세법",
          "status": "in_force", "found_by": "pilot_quantities", "defined_at": [{"uid": "L001565.A55.P1", "label": "제55조제1항", "kind": "법률", "status": "in_force"}]},
+        {"id": "necessary_expenses", "korean": "필요경비", "kind": "amount", "stage": "income", "law": "소득세법",
+         "status": "in_force", "found_by": "pilot_quantities", "defined_at": [{"uid": "L001565.A97.P2.I2", "label": "제97조제2항제2호", "kind": "법률", "status": "in_force"}]},
     ]
     edges = [
         {"kind": "operation", "id": "op:L001565.A14.P2#0", "unit": "L001565.A14.P2", "label": "제14조제2항", "file": "소득세법/법률",
@@ -388,6 +391,8 @@ def tax_runs(out_root: Path, src: Path) -> None:
          "text": "거주자의 종합소득에 대한 소득세는 종합소득과세표준에 세율을 적용하여 계산한 금액을 그 세액으로 한다.", "status": "in_force", "confidence": "exact"},
         {"kind": "delegation", "id": "deleg:L001565.A14.P2#1", "unit": "L001565.A14.P2", "phrase": "대통령령으로 정하는", "delegate": "대통령령",
          "nodes_near": ["aggregate_taxable_income"], "context": "대통령령으로 정하는 금액", "to_units": [], "to_count": 0, "match": "none", "status": "in_force"},
+        {"kind": "delegation", "id": "deleg:L001565.A97.P2.I2#1", "unit": "L001565.A97.P2.I2", "phrase": "대통령령으로 정하는 금액", "delegate": "대통령령",
+         "nodes_near": ["necessary_expenses"], "context": "자산별로 대통령령으로 정하는 금액을 더한 금액", "to_units": [], "to_count": 0, "match": "none", "status": "in_force"},
     ]
     tables = [{"id": "table:L001565.A55.P1", "unit": "L001565.A55.P1", "label": "제55조제1항", "heading": "세율", "status": "in_force",
                "quantity": "aggregate_computed_tax", "parse": "parsed",

@@ -495,8 +495,11 @@ export abstract class ExportReader implements Omit<DataReader, "stats">, InterpR
     const id = articleOf(uid);
     if (!id) return null;
     const law = lawOf(id);
-    const [meta, summary, content] = await Promise.all([this.meta(law), this.laws().then((m) => m.get(law)), this.content(law)]);
-    if (!meta || !summary || !content) return null;
+    // A law the index does not list has no files: do not request them (a 404 per probe, e.g. from the tax view reading texts).
+    const summary = (await this.laws()).get(law);
+    if (!summary) return null;
+    const [meta, content] = await Promise.all([this.meta(law), this.content(law)]);
+    if (!meta || !content) return null;
     const article = articleTree(content.units, id);
     if (!article) return null;
     const [out, inn] = await Promise.all([
