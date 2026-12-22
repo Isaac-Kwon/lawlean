@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Owner review list: every item of the term-relation layer that needs a human judgement.
 
 One line per item, grouped by relation, with a stable item id so that answers
