@@ -12,6 +12,8 @@ import json
 import re
 from pathlib import Path
 
+from .articletext import EmptyStatuteText
+
 RUBRIC_PATH = Path(__file__).resolve().parents[3] / "prompts" / "f6_judge" / "rubric.md"
 MODEL_WORDS = re.compile(r"fable|opus|sonnet|haiku|claude|gpt|anthropic", re.I)
 LEAN_KEYS = ("lean", "lean_source", "lean_text")
@@ -53,22 +55,57 @@ def make_packet(rec: dict, text: str, seed: int, variant: str = "orig") -> dict:
     }
 
 
-def make_packets(records: list[dict], seed: int, texts: dict[str, str] | None = None) -> tuple[list[dict], dict]:
-    """(packets, key). Key maps packet_id to the unit and variant; it is not given to the judge."""
+def require_text(uid, text: str) -> str:
+    if not text.strip():
+        raise EmptyStatuteText(f"{uid}: the statute text of the packet is empty (article text must be assembled from its "
+                               "항/호 children: give --texts with the units listing)")
+    return text
+
+
+def dedupe_records(records: list[dict]) -> tuple[list[dict], int]:
+    """One record per unit_id, the last one kept (a cumulative units.jsonl repeats earlier articles), in first-seen order."""
+    last = {r["unit_id"]: r for r in records}
+    return list(last.values()), len(records) - len(last)
+
+
+def unique_ids(packets: list[dict], key: dict) -> None:
+    """Make packet ids pairwise distinct in place (re-derive a clashing id by hashing it again, never a visible suffix)."""
+    seen: set[str] = set()
+    for p in packets:
+        pid = p["packet_id"]
+        n = 0
+        while pid in seen:
+            n += 1
+            pid = "J" + hashlib.sha256(f"{p['packet_id']}|{n}".encode()).hexdigest()[:8]
+        if pid != p["packet_id"]:
+            key[pid] = key.pop(p["packet_id"])
+            p["packet_id"] = pid
+        seen.add(pid)
+
+
+def make_packets(records: list[dict], seed: int, texts: dict[str, str] | None = None,
+                 hashes: dict[str, str] | None = None) -> tuple[list[dict], dict]:
+    """(packets, key). Key maps packet_id to the unit and variant; it is not given to the judge.
+    `hashes` (unit_id -> subtree hash recomputed from the listing) is what a record's `unit_text_hash` is compared with."""
     packets, key, warns = [], {}, []
+    records, dup = dedupe_records(records)
+    if dup:
+        warns.append(f"{dup} duplicate records (same unit_id) dropped, last kept")
     for r in records:
         text = statute_text(r, texts)
         if text is None:
             warns.append(f"{r.get('unit_id')}: no statute text (give --texts or a `text` field); skipped")
             continue
-        h = hashlib.sha256(text.encode()).hexdigest()
+        require_text(r["unit_id"], text)
+        h = (hashes or {}).get(r["unit_id"]) or hashlib.sha256(text.encode()).hexdigest()
         if r.get("unit_text_hash") and r["unit_text_hash"] != h:
-            warns.append(f"{r['unit_id']}: unit_text_hash differs from sha256(text) (normalisation differs?)")
+            warns.append(f"{r['unit_id']}: unit_text_hash differs from the recomputed hash of the unit text")
         p = make_packet(r, text, seed)
         if MODEL_WORDS.search(json.dumps(p, ensure_ascii=False).replace(text, "")):
             warns.append(f"{r['unit_id']}: packet body mentions a model name; check before judging")
         packets.append(p)
         key[p["packet_id"]] = {"unit_id": r["unit_id"], "variant": "orig"}
+    unique_ids(packets, key)
     return packets, {"key": key, "warnings": warns}
 
 

@@ -102,3 +102,87 @@ def test_cli_roundtrip(tmp_path):
                                        "review_candidate": False}) for p in pk), encoding="utf-8")
     assert m.main(["read", "--out", str(out), "--verdicts", str(v)]) == 0
     assert (out / "summary.json").exists()
+
+
+def _listing():
+    """Article A1 with empty own text, two paragraphs (one with an item); article A2 with its own text."""
+    def row(uid, kind, label, text, children=(), parent=None):
+        return {"unit_id": uid, "kind": kind, "label": label, "text": text, "children": list(children), "parent_id": parent}
+    rows = [row("L1.A1", "article", "제1조", "", ["L1.A1.P1", "L1.A1.P2"]),
+            row("L1.A1.P1", "paragraph", "①", "국가는 보호한다.", [], "L1.A1"),
+            row("L1.A1.P2", "paragraph", "②", "다음과 같다.", ["L1.A1.P2.I1"], "L1.A1"),
+            row("L1.A1.P2.I1", "item", "1", "첫째", [], "L1.A1.P2"),
+            row("L1.A2", "article", "제2조", "본문", [])]
+    import hashlib
+    rows[0]["subtree_sha256"] = hashlib.sha256("\n".join(["", "국가는 보호한다.", "다음과 같다.", "첫째"]).encode()).hexdigest()
+    return rows
+
+
+def _units_file(tmp_path):
+    p = tmp_path / "listing.jsonl"
+    p.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in _listing()), encoding="utf-8")
+    return p
+
+
+def test_article_text_assembled_from_children(tmp_path):
+    from lawlean.codes.judge.articletext import load_texts
+    texts, hashes, info = load_texts(_units_file(tmp_path))
+    assert texts["L1.A1"] == "① 국가는 보호한다.\n② 다음과 같다.\n  1. 첫째"
+    assert texts["L1.A2"] == "본문"
+    assert info["listing_subtree_hash_mismatch"] == []
+    rec = {"unit_id": "L1.A1", "unit_text_hash": hashes["L1.A1"], "reading": ["r"]}
+    pk, ki = make_packets([rec], 1, texts, hashes)
+    assert pk[0]["statute_text"].startswith("① ") and ki["warnings"] == []
+
+
+def test_unit_text_hash_uses_subtree_normalisation(tmp_path):
+    from lawlean.codes.judge.articletext import load_texts
+    texts, hashes, _ = load_texts(_units_file(tmp_path))
+    rec = {"unit_id": "L1.A1", "unit_text_hash": "0" * 64, "reading": ["r"]}
+    _, ki = make_packets([rec], 1, texts, hashes)
+    assert any("unit_text_hash differs" in w for w in ki["warnings"])
+
+
+def test_empty_statute_text_is_an_error():
+    import pytest
+    from lawlean.codes.judge.articletext import EmptyStatuteText
+    with pytest.raises(EmptyStatuteText):
+        make_packets([{"unit_id": "L1.A1", "reading": ["r"]}], 1, {"L1.A1": ""})
+    with pytest.raises(EmptyStatuteText):
+        make_mutants([{"unit_id": "L1.A1", "reading": ["a 하여야 한다", "b"]}], 1, {"L1.A1": "  "}, 1)
+
+
+def test_unique_packet_ids_with_duplicate_records():
+    r = {"unit_id": "U1", "text": "t", "reading": ["국가는 하여야 한다.", "b", "c"]}
+    r2 = dict(r, reading=["국가는 하여야 한다.", "x", "y"])
+    pk, ki = make_packets([r, r2], 1)
+    assert len(pk) == 1 and any("duplicate" in w for w in ki["warnings"])
+    mp, mk = make_mutants([r, r2, r, r2], 1, None, 8)
+    assert len(mp) == len({p["packet_id"] for p in mp}) == len(mk)
+    from lawlean.codes.judge.packets import unique_ids
+    a = [{"packet_id": "Jaaaaaaaa"}, {"packet_id": "Jaaaaaaaa"}]
+    k = {"Jaaaaaaaa": {"unit_id": "x"}}
+    unique_ids(a, k)
+    assert a[0]["packet_id"] != a[1]["packet_id"]
+
+
+def test_cli_dedupes_and_assembles(tmp_path):
+    spec = importlib.util.spec_from_file_location("codes_judge", ROOT / "scripts" / "codes_judge.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    units = tmp_path / "u.jsonl"
+    rr = [{"unit_id": "L1.A1", "code": "c", "reading": ["국가는 하여야 한다.", "b"]},
+          {"unit_id": "L1.A2", "code": "c", "reading": ["x"]}]
+    units.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rr + rr[:1]), encoding="utf-8")
+    out = tmp_path / "run"
+    assert m.main(["packets", "--units", str(units), "--texts", str(_units_file(tmp_path)), "--out", str(out),
+                   "--fraction", "1.0", "--mutants", "8"]) == 0
+    pk = [json.loads(x) for x in (out / "judge" / "packets.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert all(p["statute_text"].strip() for p in pk)
+    assert len({p["packet_id"] for p in pk}) == len(pk)
+    assert sum(1 for p in pk if p["statute_text"].startswith("① ")) >= 1
+    bad = tmp_path / "bad.jsonl"
+    bad.write_text(json.dumps({"unit_id": "L1.A9", "kind": "article", "text": "", "children": []}), encoding="utf-8")
+    u2 = tmp_path / "u2.jsonl"
+    u2.write_text(json.dumps({"unit_id": "L1.A9", "code": "c", "reading": ["x"]}), encoding="utf-8")
+    assert m.main(["packets", "--units", str(u2), "--texts", str(bad), "--out", str(tmp_path / "r2"), "--fraction", "1.0"]) == 2
