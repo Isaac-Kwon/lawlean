@@ -17,7 +17,8 @@ export type Route =
   | { view: "structure"; tab: "matrix" | "flow" | "bodies" }
   | { view: "ego"; uid: string }
   | { view: "read"; uid: string }
-  | { view: "duties"; law: string };
+  | { view: "duties"; law: string }
+  | { view: "tax"; arg: string };
 
 export function parseRoute(hash: string): Route {
   const [head, ...rest] = hash.replace(/^#\/?/, "").split("/");
@@ -43,6 +44,7 @@ export function parseRoute(hash: string): Route {
   if (head === "ego" && arg) return { view: "ego", uid: arg };
   if (head === "read" && arg) return { view: "read", uid: arg };
   if (head === "duties" && arg) return { view: "duties", law: arg };
+  if (head === "tax") return { view: "tax", arg };
   return { view: "home" };
 }
 
@@ -53,6 +55,7 @@ export const structureHref = (tab: "matrix" | "flow" | "bodies" = "matrix") => `
 export const egoHref = (uid: string) => `#/ego/${encodeURIComponent(uid)}`;
 export const readHref = (uid: string) => `#/read/${encodeURIComponent(uid)}`;
 export const dutiesHref = (law: string) => `#/duties/${encodeURIComponent(law)}`;
+export const taxHref = (arg = "") => (arg ? `#/tax/${arg.split("/").map(encodeURIComponent).join("/")}` : "#/tax");
 export const wordHref = (word: string) => `#/words/${encodeURIComponent(word)}`;
 
 export const searchHref = (q: string) => `#/search/${encodeURIComponent(q)}`;
