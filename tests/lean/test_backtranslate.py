@@ -110,3 +110,17 @@ def test_cli_to_korean_writes_manifest(tmp_path, monkeypatch):
     assert (out / "manifest.json").is_file()
     rows = [json.loads(l) for l in (out / "reading.jsonl").read_text(encoding="utf-8").splitlines()]
     assert any(r["kind"] == "norm" for r in rows)
+
+
+def test_lexicon_applies_to_subject_nouns_and_event_verbs():
+    atom = lambda n, *a: ("atom", n, list(a))
+    norm = {"kind": "obligation", "fields": {
+        "subject": atom("Operator", "x"),
+        "act": ("∃", ["e"], ("∧", [atom("Collect", "e"), atom("행위자", "e", "x"), atom("대상", "e", "d"),
+                                  atom("Data", "d")]))}}
+    plain = B.back_translate(norm)["text"]
+    lex = {"Operator": "사업자", "Collect": "수집", "Data": "정보"}
+    ko = B.back_translate(norm, lex)["text"]
+    assert plain != ko
+    assert "사업자는" in ko and "수집하여야 한다" in ko and "정보를" in ko
+    assert "Operator" not in ko and "Collect" not in ko
