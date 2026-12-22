@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from .scan import RunRec, split_plan
+from .scan import RunRec, split_plans
 from .stagemap import StageMap
 
 TOP = 15
@@ -16,7 +16,7 @@ def domain(r: RunRec) -> str:
     return STUDIES if r.placement.scope == "study" else r.placement.producer
 
 
-def measure(recs: list[RunRec], smap: StageMap, top: int = TOP) -> dict:
+def measure(recs: list[RunRec], smap: StageMap, top: int = TOP, workers: int = 1) -> dict:
     thr, limit = smap.split_threshold, smap.github_limit
     doms = [*smap.tracks, STUDIES]
     tracks = {t: {"files": 0, "bytes": 0, "unique_files": 0, "unique_bytes": 0, "runs": 0} for t in doms}
@@ -67,12 +67,13 @@ def measure(recs: list[RunRec], smap: StageMap, top: int = TOP) -> dict:
             allfiles.append((dom, r, f))
     largest = sorted(allfiles, key=lambda x: -x[2].size)[:top]
     over = [x for x in allfiles if x[2].size > thr]
-    splits, seen_split = [], set()
+    splits, seen_split, todo = [], set(), []
     for track, r, f in sorted(over, key=lambda x: -x[2].size):
         if (track, f.sha256) in seen_split:
             continue
         seen_split.add((track, f.sha256))
-        plan = split_plan(f, smap)
+        todo.append((track, r, f))
+    for (track, r, f), plan in zip(todo, split_plans([x[2] for x in todo], smap, workers)):
         row = {"track": track, "run_id": r.run_id, "file": f.rel, "bytes": f.size, "sha256": f.sha256,
                "over_github_limit": f.size > limit}
         if "parts" in plan:

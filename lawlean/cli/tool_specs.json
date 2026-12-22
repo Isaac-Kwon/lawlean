@@ -7927,6 +7927,23 @@
       "positional": false,
       "required": false,
       "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": 0,
+      "dest": "workers",
+      "flags": [
+       "--workers"
+      ],
+      "help": "Processes for scanning, redaction, hashing, splitting, blob writes, index building and the post-scan (0 = the smaller of 8 and the CPU count, 1 = one process). The files written are identical for any value.",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "workers",
+      "positional": false,
+      "required": false,
+      "type": "int"
      }
     ],
     "subcommands": {}
@@ -8141,6 +8158,23 @@
      {
       "choices": null,
       "count": false,
+      "default": 0,
+      "dest": "workers",
+      "flags": [
+       "--workers"
+      ],
+      "help": "Processes for scanning, redaction, hashing, splitting, blob writes, index building and the post-scan (0 = the smaller of 8 and the CPU count, 1 = one process). The files written are identical for any value.",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "workers",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "count": false,
       "default": false,
       "dest": "json",
       "flags": [
@@ -8244,6 +8278,23 @@
       "positional": false,
       "required": false,
       "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": 0,
+      "dest": "workers",
+      "flags": [
+       "--workers"
+      ],
+      "help": "Processes for scanning, redaction, hashing, splitting, blob writes, index building and the post-scan (0 = the smaller of 8 and the CPU count, 1 = one process). The files written are identical for any value.",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "workers",
+      "positional": false,
+      "required": false,
+      "type": "int"
      }
     ],
     "subcommands": {}
@@ -8505,6 +8556,23 @@
       "positional": false,
       "required": false,
       "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": 0,
+      "dest": "workers",
+      "flags": [
+       "--workers"
+      ],
+      "help": "Processes for scanning, redaction, hashing, splitting, blob writes, index building and the post-scan (0 = the smaller of 8 and the CPU count, 1 = one process). The files written are identical for any value.",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "workers",
+      "positional": false,
+      "required": false,
+      "type": "int"
      }
     ],
     "subcommands": {}
