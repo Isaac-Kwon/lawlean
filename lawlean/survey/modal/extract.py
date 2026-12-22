@@ -291,6 +291,8 @@ def hits_in_unit(text: str) -> Iterator[dict]:
                 continue
             words = [w for w in re.split(r"[\s,]+", t) if w]
             body = words[:-1] if base in ("declarative", "non_predicate") else words
+            if base == "prohibition":            # "하여서는 아니 된다": the connective word is the predicate, never a subject or object
+                body = [w for w in body if not re.search(r"(?<![에로])서[는도]$", w)]
             joiner = ""
             if not last:                         # the connective that followed the clause in the sentence (하여, 하며, 하거나 ...)
                 stem = re.sub(r"(?:한다|하다|된다|이다)?[.\s]*$", "", t)
