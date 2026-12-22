@@ -45,8 +45,35 @@ def law_meta(uid: str) -> dict:
             "mst": version or row.get("mst") or "unknown"}
 
 
-def header_lines(uids: list[str]) -> list[str]:
-    """Comment lines for a file generated from these laws (first one = the law the file is about)."""
+def _cc_rows() -> list[dict]:
+    """Rows of the cc_status.jsonl named by LAWLEAN_CC_STATUS (XK3); none when unset or absent."""
+    env = os.environ.get("LAWLEAN_CC_STATUS")
+    if not env or not Path(env).is_file():
+        return []
+    with open(env, encoding="utf-8") as fh:
+        return [json.loads(ln) for ln in fh if ln.strip()]
+
+
+def court_status_lines(uids: list[str], rows: list[dict]) -> list[str]:
+    """One `-- court:` comment per Constitutional Court note on an article of these laws (review candidates, not
+    verdicts): article, kind, case, decision date, deadline, legislative action."""
+    laws = {u.partition("@")[0] for u in uids}
+    out = []
+    for r in sorted(rows, key=lambda r: (r.get("target") or "", r.get("decided") or "", r.get("raw") or "")):
+        if r.get("law_uid") not in laws and (r.get("target") or "").partition(".")[0] not in laws:
+            continue
+        parts = [f"{r['target']} {r.get('kind')}"]
+        for label, key in (("case", "case_no"), ("decided", "decided"), ("deadline", "deadline"),
+                           ("action", "legislative_action")):
+            if r.get(key):
+                parts.append(f"{label} {r[key]}")
+        out.append("-- court: " + " | ".join(parts))
+    return out
+
+
+def header_lines(uids: list[str], court_status: list[dict] | None = None) -> list[str]:
+    """Comment lines for a file generated from these laws (first one = the law the file is about). Court notes
+    (`court_status` rows, else the file of LAWLEAN_CC_STATUS) add `-- court:` lines."""
     lk = lock()
     pins = {c["name"]: c["commit"] for c in lk["corpora"]}
     out, seen = [], []
@@ -57,4 +84,5 @@ def header_lines(uids: list[str]) -> list[str]:
         if c and c not in seen:
             seen.append(c)
     out += [f"-- corpus: {c} @ {pins.get(c, 'unknown')} (pinned {lk.get('pinned_at')})" for c in seen]
+    out += court_status_lines(uids, _cc_rows() if court_status is None else court_status)
     return out

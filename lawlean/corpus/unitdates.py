@@ -2,7 +2,7 @@
 """XK1: per-unit in-force flag from article effective dates (조문시행일자) and law-level versions.
 
 An eflaw body gives every article its own effective date. A unit (article, paragraph, item, subitem) inherits the date
-of its article; 항/호-level dates would need 부칙 parsing and are not derived (`basis` says which level a flag is from).
+of its article; 항/호-level dates come from 부칙 clauses (unitdates_clause.py, `basis` "clause").
 All functions are pure: the rows come from `official_article_dates` (unit_dates.jsonl, I1-I2 `official_parse` headers)
 and `inforce.read_list`; nothing is fetched here.
 
@@ -13,7 +13,8 @@ and `inforce.read_list`; nothing is fetched here.
   header_note       one-line note for an IR or Lean header, "" for a unit in force
   staged_articles   article rows that take effect after the reference date
 
-Flag: {"in_force": bool, "effective": "YYYY-MM-DD", "basis": "article" | "law"}. Absent = no date known. Review
+Flag: {"in_force": bool, "effective": "YYYY-MM-DD", "basis": "article" | "law" | "clause"}. A "clause" flag (XK1b,
+unitdates_clause.py) comes from a 부칙 clause naming a paragraph or item and adds the clause text under "clause". Absent = no date known. Review
 candidates, not verdicts: a date can be wrong for a unit whose own paragraph carries another 부칙 date.
 """
 from __future__ import annotations
@@ -54,9 +55,11 @@ def staged_articles(rows: Iterable[dict], date: str = DATE) -> list[dict]:
 
 
 def flag_units(units: Iterable[dict], article_rows: Iterable[dict], versions: dict[str, list[dict]] | None = None,
-               date: str = DATE) -> dict[str, dict]:
+               date: str = DATE, clauses: Iterable[dict] | None = None) -> dict[str, dict]:
     """Flags per unit uid. Article rows win; a unit without one takes the law-level version: when every version of
-    the law takes effect after `date` (status not_yet), its units are not in force (basis "law")."""
+    the law takes effect after `date` (status not_yet), its units are not in force (basis "law"). `clauses` (XK1b, rows of
+    unitdates_clause.parse_buchik) date the paragraphs and items they name (basis "clause"); they override the article's."""
+    units = list(units)
     by_art = {r["uid"]: r for r in article_rows if r.get("uid")}
     out: dict[str, dict] = {}
     law_cache: dict[str, dict] = {}
@@ -73,6 +76,9 @@ def flag_units(units: Iterable[dict], article_rows: Iterable[dict], versions: di
             sel = law_cache.setdefault(law, inforce.select_versions(rows, date))
             if sel["status"] == "not_yet":
                 out[uid] = {"in_force": False, "effective": iso(sel["first_ef"]), "basis": "law"}
+    if clauses:
+        from .unitdates_clause import flag_clause_units
+        out.update(flag_clause_units(units, clauses, date))
     return out
 
 

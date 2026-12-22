@@ -327,6 +327,7 @@ STAGE_PARAM: dict[tuple[str, str], str] = {
     ("q6_coverage", "mismatches"): "mismatches.tsv of the recovery run (default: next to the sym run).",
     ("q6_coverage", "compare"): "answers.jsonl of a lawlean-ml gate run: also writes m52_comparison.md.",
     ("lawmap", "audited_cross_law_refs"): "Audited number of cross-law references, shown beside the reconciliation.",
+    ("03d_legal_checks", "cc_status"): "cc_status.jsonl of `analysis cc-status` (court notes of the law.go.kr cache): its notes join cc_decisions.jsonl.",
     ("17_check", "aux"): "Directory with legal/cc_decisions.jsonl and temporal/drift.csv, for when the inputs have none.",
     ("batch_map", "data"): "Data directory the batch records refer to.",
     ("batch_map", "config"): "Configuration file of the batch planner.",
@@ -1115,6 +1116,8 @@ KO: dict[str, str] = {
         "대조 결과 옆에 보여 줄, 검증을 마친 법령 간 참조 수입니다.",
     "Directory with legal/cc_decisions.jsonl and temporal/drift.csv, for when the inputs have none.":
         "입력에 없을 때 쓸 legal/cc_decisions.jsonl과 temporal/drift.csv가 든 디렉터리입니다.",
+    "cc_status.jsonl of `analysis cc-status` (court notes of the law.go.kr cache): its notes join cc_decisions.jsonl.":
+        "`analysis cc-status`가 만든 cc_status.jsonl(law.go.kr 캐시의 헌재 결정 표시)입니다. 이 표시가 cc_decisions.jsonl에 합쳐집니다.",
     "Data directory the batch records refer to.":
         "배치 기록이 가리키는 데이터 디렉터리입니다.",
     "Configuration file of the batch planner.":
