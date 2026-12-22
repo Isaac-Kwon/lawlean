@@ -1,0 +1,62 @@
+{
+ "schema": "lawlean.codes-unit/v1",
+ "unit_id": "L001702.A542_14",
+ "code": "상법",
+ "unit_text_hash": "3cf20ab723a27f35e725b7d31e7b312c42e2e6025c4a49242f92391388fbba0c",
+ "corpus_pin": "430ea6e88c58155121b8e0ea48b900a0a425aac3",
+ "future_tag": "future:2027-01-01",
+ "reading": [
+  {
+   "text": "Placeholder reading of a not-yet-effective article."
+  }
+ ],
+ "assumptions": [
+  {
+   "name": "ListedCompanyScope",
+   "claim": "The article applies to listed companies only.",
+   "basis": "Its location in the chapter on listed companies."
+  }
+ ],
+ "questions": [],
+ "xrefs": [
+  {
+   "kind": "준용",
+   "target": "L001702.A400",
+   "pending": true
+  },
+  {
+   "kind": "위임",
+   "target": "L001702.A542_14.P3"
+  }
+ ],
+ "candidates": [
+  {
+   "kind": "drafting",
+   "text": "The article refers to a decree for its numbers."
+  }
+ ],
+ "precedent_hooks": [],
+ "lean_name": "Commercial.Article542_14",
+ "lean_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+ "lineage": {
+  "model": {
+   "name": "fable",
+   "version": "hand fixture"
+  },
+  "prompt_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "run_id": "20261222-120000-f6-fixture",
+  "chunk_id": "commercial-040",
+  "repairs": [],
+  "checks": [
+   {
+    "name": "coverage",
+    "result": "pass"
+   },
+   {
+    "name": "source_literal",
+    "result": "pass"
+   }
+  ],
+  "superseded_by": "20261223-090000-f6-fixture"
+ }
+}
