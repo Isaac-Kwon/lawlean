@@ -29,7 +29,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from lawlean.lean import quantity as QT
-from lawlean.lean.symir import Emitter, SymError
+from lawlean.leangen.typed import TypedEmitter
+from lawlean.lean.symir import SymError
 
 FIELDS = ("vocab", "norms", "sanctions", "deemings")
 _SKIP_KEYS = {"id", "src", "slot", "kind", "law", "source"}
@@ -94,10 +95,13 @@ def load_state(sym_dir: Path, nodes: dict[str, dict]) -> tuple[dict, dict, list]
     return docs, accepted, keys
 
 
-def ir_side(group: str, doc: dict) -> dict:
-    """Per article of one group: typed values, kept names, open-texture use. {'error': ...} when it does not emit."""
+def ir_side(group: str, doc: dict, texts: dict[str, str] | None = None) -> dict:
+    """Per article of one group: typed values, kept names, open-texture use, the `agree` decisions of the typed emitter.
+
+    `texts` maps unit id to statute text; without it the emitter cannot compare a name with its text and `agree` is empty.
+    {'error': ...} when the group does not emit."""
     try:
-        em = Emitter(doc, allow_dangling=True, autofix=True, laws=lambda name: None)
+        em = TypedEmitter(doc, allow_dangling=True, autofix=True, laws=lambda name: None, texts=texts or {})
         em.emit()
     except (SymError, KeyError, TypeError, ValueError, RecursionError) as e:
         return {"error": f"{type(e).__name__}: {e}"[:200]}
@@ -122,7 +126,12 @@ def ir_side(group: str, doc: dict) -> dict:
         if em.vocab.get(s, {}).get("kind") == "ot":
             ot |= {article_of(owner_src[o]) for o in owners if o in owner_src}
     typed = Counter(article_of(u.get("src") or "") for u in em.quses if u["status"] == "typed")
-    return {"values": dict(vals), "kept": dict(kept), "ot": ot, "typed": dict(typed)}
+    agree: dict[str, Counter] = defaultdict(Counter)
+    for u in em.quses:
+        if u.get("agree"):
+            agree[article_of(u.get("src") or "")][u["agree"]] += 1
+    return {"values": dict(vals), "kept": dict(kept), "ot": ot, "typed": dict(typed),
+            "agree": {a: dict(c) for a, c in agree.items()}}
 
 
 def skip_kinds(answer: dict) -> list[str]:
@@ -139,6 +148,7 @@ def audit(sym_dir: Path, units_path: Path, nodes_path: Path | None, progress=lam
     docs, accepted, keys = load_state(sym_dir, nodes)
     wanted = set(keys)
     texts: dict[str, list[str]] = defaultdict(list)
+    unit_texts: dict[str, str] = {}
     progress("texts", 0, len(wanted))
     with units_path.open(encoding="utf-8") as fh:
         for ln in fh:
@@ -146,11 +156,12 @@ def audit(sym_dir: Path, units_path: Path, nodes_path: Path | None, progress=lam
             a = article_of(r["uid"])
             if a in wanted and not r.get("deleted") and r.get("text"):
                 texts[a].append(r["text"])
+                unit_texts[r["uid"]] = r["text"]
     ir: dict[str, dict] = {}
     errors = {}
     for i, (g, doc) in enumerate(sorted(docs.items()), 1):
         progress("emit", i, len(docs))
-        res = ir_side(g, doc)
+        res = ir_side(g, doc, unit_texts)
         if "error" in res:
             errors[g] = res["error"]
             continue

@@ -126,3 +126,14 @@ def test_script_writes_tables_and_manifest(fixture, tmp_path, cmd, monkeypatch):
     assert man["counts"]["units"] == 6 and man["counts"]["status_unsplit"] == 1
     rows = list(csv.DictReader((out / "units.tsv").open(encoding="utf-8"), delimiter="\t"))
     assert len(rows) == 6
+
+
+def test_ir_side_uses_the_typed_emitter_and_reports_agree():
+    doc = {"law": LAW, "name": "sym run",
+           "vocab": [{"name": "7일전까지", "arity": 2, "kind": "prim"}, {"name": "통지", "arity": 1, "kind": "prim"},
+                     {"name": "회의", "arity": 1, "kind": "prim"}],
+           "norms": [{"id": "N1", "src": f"{LAW}.A5", "kind": "obligation", "vars": ["a", "e"], "subject": "회의(a)",
+                      "cond": "회의(a)", "act": "∃ e. 통지(e) ∧ 7일전까지(a, e)"}], "sanctions": [], "deemings": []}
+    with_text = anchor.ir_side(LAW, doc, {f"{LAW}.A5": "회의 개최 7일 전까지 통지하여야 한다."})
+    assert with_text["agree"] == {f"{LAW}.A5": {"lead": 1}}
+    assert anchor.ir_side(LAW, doc)["agree"] == {}                 # without the text there is nothing to compare
