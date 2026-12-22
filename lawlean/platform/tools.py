@@ -105,6 +105,8 @@ TOOLS: list[Tool] = [
       sub="inventory", out_flag="dest", corpora=("legalize-kr",)),
     T("analysis", "tax-chain", "scripts/tax_chain.py", "Tax computation chain of the pilot law: quantity nodes, operation, delegation, reference and overlay edges, exact rate tables, review-candidate checks (TX1, TX2)",
       sub="chain", out_flag="dest", corpora=("legalize-kr",)),
+    T("analysis", "tax-lean-spec", "scripts/tax_chain.py", "Generate (or check) the Lean constants of the 소득세법 제55조 rate table from the corpus text (TX3)",
+      sub="lean-spec", corpora=("legalize-kr",)),
     T("analysis", "prefilter", "scripts/t0_prefilter.py", "Rule routes over the pinned corpora (T0 prefilter)",
       corpora=("legalize-kr", "admrule-kr", "ordinance-kr")),
     # --- llm

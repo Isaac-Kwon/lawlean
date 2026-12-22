@@ -22,3 +22,4 @@ import Lawlean.PIPA
 import Lawlean.Civil.Minor
 import Lawlean.Civil.MinorFacts
 import Lawlean.Civil.MinorTable
+import Lawlean.Tax

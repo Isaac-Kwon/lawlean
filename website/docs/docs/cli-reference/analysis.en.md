@@ -100,6 +100,7 @@ Rule-based analyses over the corpus and the graph.
 | [`survey-style`](#analysis-survey-style) | Plain-statute wording rule hits per law and ministry, from a sourced rule table (PA3) |
 | [`sym-analyze`](#analysis-sym-analyze) | `Word`, `citation`, `closure` and grounding analyses of a recovered sym run (Q2) |
 | [`tax-chain`](#analysis-tax-chain) | Tax computation chain of the pilot law: quantity `nodes`, `operation`, `delegation`, `reference` and overlay edges, exact rate tables, review-candidate checks (TX1, TX2) |
+| [`tax-lean-spec`](#analysis-tax-lean-spec) | Generate (or check) the Lean constants of the 소득세법 제55조 rate table from the corpus text (TX3) |
 | [`tax-ops`](#analysis-tax-ops) | Arithmetic phrase forms of the pilot tax law and its companions, with coverage counts and a sample for a judge (TX0) |
 | [`temporal`](#analysis-temporal) | Time axis over the version chain (needs full history) |
 | [`term-clusters`](#analysis-term-clusters) | Frequent terms and clusters |
@@ -3122,6 +3123,32 @@ lawlean-cli analysis tax-chain
 | `--data` | `path` |  |  | from `data_dirs` | pinned corpora directory (contains legalize-kr/); read-only |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | status lines instead of the screen |
 | `--status` | `string` | `all` |  | one of `all`, `in_force`, `not_yet_effective` | keep only units of this status (default: all, each item carries its status) |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis tax-lean-spec` { #analysis-tax-lean-spec }
+
+Generate (or check) the Lean constants of the 소득세법 제55조 rate table from the corpus text (TX3)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.tax-lean-spec">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis tax-lean-spec
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--data` | `path` |  |  | from `data_dirs` | pinned corpora directory (contains legalize-kr/); read-only |
+| `--check` | `boolean` | `false` |  | switch | compare the committed Lean file with the regenerated text; exit 1 if it differs |
+| `--out-file` | `path` |  |  | free path | Lean file to write (default lean/Lawlean/Tax/Generated/Article55.lean) |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
