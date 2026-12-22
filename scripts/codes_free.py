@@ -5,7 +5,9 @@
   python scripts/codes_free.py coverage --run <run> --units <units jsonl> [--articles 1-39]   (FN3)
   python scripts/codes_free.py record   --run <run> [--out FILE | --in-place | --dry-run]     (FN4)
   python scripts/codes_free.py check    --run <run>                                           (FN5)
-  python scripts/codes_free.py all      --run <run> --units <units jsonl> [--articles 1-39]   (FN3+FN4+FN5 into one run)
+  python scripts/codes_free.py notes-check --run <run> [--units <units jsonl>] [--articles 1-39] [--strict]   (FR2)
+  python scripts/codes_free.py review   --run <run> [--units <units jsonl>] [--relations FILE] [--coverage FILE]   (FR3)
+  python scripts/codes_free.py all      --run <run> --units <units jsonl> [--articles 1-39]   (FN3+FN4+FN5, and FR when NOTES exist)
 
 coverage  per 조/항/호 unit of the listing: covered / likely / missing with the evidence (names with article
           numbers, docstrings leading with the reference, text overlap with comments). Review candidates.
@@ -14,6 +16,13 @@ record    lineage block (model, prompt hash, input/output hashes, toolchain, com
           --dry-run it prints the JSON (dry run). The source run is never modified unless --in-place.
 check     compile every file (`lake env lean`; a Lake project module by module in a work copy, never built in
           place), extract relations (relations.jsonl) and flag files without a satisfiable-like theorem.
+notes-check  NOTES.md / NOTES_<Module>.md against the schema (docs/method/notes-schema.md): one section per article of
+          the listing, subsections in order, Lean names and theorem names cited in Reading/Alternatives exist in
+          the Lean sources. notes_check.json + notes_issues.tsv. Free-form files are reported `not_schema`.
+review    review.jsonl (one record per article: statute text, FN3 coverage per unit, reading, assumptions,
+          alternatives with FN5 relation rows joined by Lean name, open questions, precedent hooks, review
+          candidates, provenance schema|best_effort|mixed|none) and review_sheet.md for readers who do not
+          read Lean. Free-form NOTES are mapped to articles best-effort; unmatched text goes to a general block.
 A run is an id under out/runs or a directory. Files: the *.lean of the run, or the modules of its Lake project.
 Standalone each subcommand makes a run (manifest, sha256 of inputs); --out writes there instead.
 Progress: one status line per phase on stderr (no live TUI; --plain is accepted for the stage wrapper).
@@ -29,7 +38,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from lawlean.nh import check, coverage, leanrun, lineage          # noqa: E402
+from lawlean.nh import check, coverage, leanrun, leanscan, lineage, notes_free, notes_schema, review   # noqa: E402
 from lawlean.quality import runio                                 # noqa: E402
 
 STAGE = "codes_free"
@@ -64,7 +73,15 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--check-json", type=Path, help="check.json of an earlier check, for the compile result")
     r.add_argument("--no-axioms", action="store_true", help="skip the `#print axioms` compile")
     common(sub.add_parser("check", help="FN5: compile, relations.jsonl, satisfiable flag"), check_opts=True)
-    common(sub.add_parser("all", help="FN3+FN4+FN5 into one run, with a copy of the manifest holding the lineage"),
+    n = sub.add_parser("notes-check", help="FR2: validate NOTES files against the schema and the Lean sources")
+    common(n, units=True)
+    n.add_argument("--strict", action="store_true", help="exit 1 when there are errors")
+    rv = sub.add_parser("review", help="FR3: review.jsonl and review_sheet.md from NOTES, coverage and relations")
+    common(rv, units=True)
+    rv.add_argument("--relations", type=Path, help="relations.jsonl of an earlier check (default: recomputed from the Lean files)")
+    rv.add_argument("--coverage", type=Path, help="coverage.jsonl of an earlier coverage run (default: recomputed)")
+    common(sub.add_parser("all", help="FN3+FN4+FN5 into one run, with a copy of the manifest holding the lineage; "
+                          "notes-check and review too when the run has NOTES files"),
            units=True, check_opts=True)
     return ap
 
@@ -81,9 +98,11 @@ def resolve(run: str, ws: Path) -> Path:
     raise SystemExit(f"run not found: {run}")
 
 
-def units_path(a, ws: Path) -> Path:
+def units_path(a, ws: Path, required: bool = True) -> Path | None:
     p = a.units
     if p is None:
+        if not required:
+            return None
         raise SystemExit("--units is required")
     if not p.is_absolute() and not p.exists() and (ws / "out" / "runs" / p).exists():
         p = ws / "out" / "runs" / p
@@ -158,6 +177,76 @@ def do_coverage(a, run: Path, outdir: Path, up: Path) -> dict:
     return {"coverage": summ["by_status"], "units": summ["units"]}
 
 
+def lean_index(run: Path) -> notes_schema.LeanIndex:
+    mode, files = lean_sources(run)
+    return notes_schema.LeanIndex(files, {str(f): f.relative_to(run).as_posix() for f in files})
+
+
+def do_notes_check(a, run: Path, outdir: Path, up: Path | None) -> dict:
+    files = review.find_notes(run)
+    if not files:
+        raise SystemExit(f"no NOTES.md / NOTES_*.md in {run}")
+    rows = review.load_rows(up, article_range(a.articles)) if up else None
+    expected = review.expected_articles(rows) if rows is not None else None
+    log(f"notes-check: {len(files)} NOTES files, {len(expected) if expected is not None else 'no'} expected articles")
+    res = review.check_notes(files, lean_index(run), expected)
+    write_json(outdir / "notes_check.json", {"files": res["files"], "summary": res["summary"], "issues": res["issues"]})
+    (outdir / "notes_issues.tsv").write_text(review.issues_tsv(res["issues"]), encoding="utf-8")
+    log(f"notes-check: {res['summary']}")
+    return {"notes_check": res["summary"]}
+
+
+def _scan_relations(run: Path) -> list[dict]:
+    _, files = lean_sources(run)
+    rels: list[dict] = []
+    for f in files:
+        label = f.relative_to(run).as_posix()
+        rels += check.relations(leanscan.scan(f.read_text(encoding="utf-8"), label), label)
+    return rels
+
+
+def _load_jsonl(p: Path) -> list[dict]:
+    return [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines() if x.strip()]
+
+
+def do_review(a, run: Path, outdir: Path, up: Path | None, cov_rows=None, rels=None) -> dict:
+    files = review.find_notes(run)
+    if not files:
+        raise SystemExit(f"no NOTES.md / NOTES_*.md in {run}")
+    rows = review.load_rows(up, article_range(a.articles)) if up else []
+    index = lean_index(run)
+    if cov_rows is None:
+        if getattr(a, "coverage", None):
+            cov_rows = _load_jsonl(a.coverage)
+        elif up:
+            _, lf = lean_sources(run)
+            units = coverage.load_units(up, article_range(a.articles))
+            cov_rows = coverage.coverage(units, lf, {str(f): f.relative_to(run).as_posix() for f in lf})
+        else:
+            cov_rows = []
+    if rels is None:
+        rels = _load_jsonl(a.relations) if getattr(a, "relations", None) else _scan_relations(run)
+    known = {r["key"] for r in rows} | {f"B{i}" for i in range(1, 30)} if rows else None
+    schema_docs, free = [], []
+    for f in files:
+        text = f.read_text(encoding="utf-8")
+        if notes_schema.looks_like_schema(text):
+            schema_docs.append(notes_schema.parse(text, f.name))
+        else:
+            free.append((f.name, notes_free.parse(text, f.name, index, known)))
+    log(f"review: {len(rows)} units, {len(schema_docs)} schema and {len(free)} free-form NOTES files, {len(rels)} relations")
+    recs, stats = review.build(rows, schema_docs, free, cov_rows, rels)
+    write_jsonl(outdir / "review.jsonl", recs)
+    (outdir / "review_sheet.md").write_text(review.render_sheet(recs, stats, f"Review sheet of {run.name}"), encoding="utf-8")
+    write_json(outdir / "review_summary.json", stats)
+    log(f"review: {stats['articles_with_notes']}/{stats['articles']} articles with notes, {stats['by_provenance']}")
+    return {"review": stats}
+
+
+def _read_cov(outdir: Path) -> list[dict]:
+    return _load_jsonl(outdir / "coverage.jsonl")
+
+
 def do_check(a, run: Path, outdir: Path) -> dict:
     mode, files = lean_sources(run)
     log(f"check: {mode}, {len(files)} Lean files")
@@ -206,9 +295,14 @@ def main(argv: list[str] | None = None) -> int:
         do_record(a, run, a.out)
         return 0
     inputs = [p for p in (run / "manifest.json", run / "prompt.md") if p.is_file()]
-    up = units_path(a, ws) if a.cmd in ("coverage", "all") else None
+    up = units_path(a, ws, a.cmd in ("coverage", "all")) if a.cmd in ("coverage", "all", "notes-check", "review") else None
     if up:
         inputs.append(up)
+    if a.cmd in ("notes-check", "review", "all"):
+        inputs += review.find_notes(run)
+    for opt in ("relations", "coverage"):
+        if a.cmd == "review" and isinstance(getattr(a, opt, None), Path):
+            inputs.append(getattr(a, opt))
     params = {"source_run": run.name, "units": up.name if up else None, "articles": getattr(a, "articles", None),
               "subcommand": a.cmd}
     try:
@@ -218,6 +312,15 @@ def main(argv: list[str] | None = None) -> int:
                 stats.update(do_coverage(a, run, out.dir, up))
             if a.cmd in ("check", "all"):
                 stats.update(do_check(a, run, out.dir))
+            if a.cmd == "notes-check":
+                stats.update(do_notes_check(a, run, out.dir, up))
+            if a.cmd == "review":
+                stats.update(do_review(a, run, out.dir, up))
+            if a.cmd == "all" and review.find_notes(run):
+                stats.update(do_notes_check(a, run, out.dir, up))
+                stats.update(do_review(a, run, out.dir, up, _read_cov(out.dir), _load_jsonl(out.dir / "relations.jsonl")))
+            elif a.cmd == "all":
+                log("notes: no NOTES files, notes-check and review skipped")
             if a.cmd in ("record", "all"):
                 stats.update(do_record(a, run, out.dir, stats.get("_compile")))
             stats.pop("_compile", None)
@@ -228,6 +331,8 @@ def main(argv: list[str] | None = None) -> int:
         return 130
     print(where)
     print(json.dumps(stats, ensure_ascii=False))
+    if a.cmd == "notes-check" and getattr(a, "strict", False) and stats["notes_check"]["errors"]:
+        return 1
     return 0
 
 

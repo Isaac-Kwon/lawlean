@@ -6,4 +6,7 @@
   leanrun    run `lake env lean` (single file, or the modules of a Lake project in import order)
   lineage    FN4: lineage block of a run manifest
   check      FN5: compile, relation extraction (relations.jsonl), satisfiable flag
+  notes_schema  FR1/FR2: NOTES schema, parser, validator (prompt_notes.md asks a model for the format)
+  notes_free    FR3: best-effort reading of free-form NOTES
+  review        FR2/FR3: notes-check driver, review.jsonl records, review_sheet.md
 """
