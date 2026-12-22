@@ -26,7 +26,7 @@ from pathlib import Path
 from lawlean.corpus.ids import normalize_title
 from lawlean.graph.refs import Ctx, iter_definitions, iter_refs
 
-from . import ops, ratetable, units
+from . import clauses, ops, ratetable, units
 
 RULE = "tax_chain/1"
 QUANTITIES = Path(__file__).with_name("pilot_quantities.tsv")
@@ -161,10 +161,16 @@ def _alias_regex(aliases: list[tuple[str, str, bool]]):
     return re.compile("|".join(re.escape(p) for p in pats))
 
 
+# a generic "산출세액" after the name of another tax base is that tax's amount, not the pilot chain's
+OTHER_BASE = re.compile(r"(?:양도소득|퇴직소득|상속세|증여세|합산과세되는|부동산매매업자의)\s*$")
+
+
 def mentions(text: str, rx, amap: dict[str, tuple[str, bool]]) -> list[dict]:
     out = []
     for m in rx.finditer(text):
         nid, weak = amap[m.group(0)]
+        if weak and OTHER_BASE.search(text[max(0, m.start() - 12):m.start()]):
+            continue
         out.append({"node": nid, "surface": m.group(0), "pos": m.start(), "end": m.end(), "weak": weak})
     return out
 
@@ -269,11 +275,28 @@ def build(cfg: dict, path_of, params: dict, progress) -> dict:
     defined_by_unit: dict[str, set[str]] = defaultdict(set)
     for nid, n in nodes.items():
         for h in n["defined_at"]:
-            defined_by_unit[h["uid"]].add(nid)
+            if h["how"] in ("definition", "statement"):     # a heading alone does not make a sentence's result
+                defined_by_unit[h["uid"]].add(nid)
     scan = [(law, kind) for (law, kind) in c.files if law == PILOT_LAW]
     total = sum(len(c.files[k].units) for k in scan)
     done = 0
     nid_counter = Counter()
+    mention_fn = lambda t: mentions(t, rx, amap)
+    by_stage = {s["id"]: s["stage"] for s in seeds}
+
+    def emit(u, sent, opn, hit, operands, res, steps, guard=True, **extra):
+        nid_counter[u.uid] += 1
+        g = GUARD.match(sent) if guard else None
+        e = {"id": f"op:{u.uid}#{nid_counter[u.uid]}", "kind": "operation", "operations": opn, "forms": sorted(hit),
+             "unit": u.uid, "file": f"{u.law}/{u.kind}", "label": u.label, "text": sent,
+             "operands": [{"node": o["node"], "surface": o["surface"], "pos": o["pos"], "weak": o["weak"]} for o in operands],
+             "result": res, "guard": g.group(1) if g and "경우" in g.group(1) else None,
+             "status": u.status, "confidence": "weak_alias" if any(o["weak"] for o in operands) else "alias_match", **extra}
+        e["cross_status"] = any(nodes[o["node"]].get("status") not in (None, u.status) for o in operands)
+        e["lineage"] = lineage(RULE + "/operation", c, [u.uid], thash, {"steps": steps})
+        ops_edges.append(e)
+        return e
+
     for key in scan:
         for u in c.files[key].units:
             done += 1
@@ -281,32 +304,121 @@ def build(cfg: dict, path_of, params: dict, progress) -> dict:
                 progress({"phase": "operations", "done": done, "total": total})
             if not u.text:
                 continue
-            for sent in ops.sentences(u.text):
+            for sent0 in ops.sentences(u.text):
+                # a sum that defines a named amount is its own step
+                sums, sent = clauses.sum_clauses(sent0, mention_fn)
+                for cl in sums:
+                    emit(u, cl["text"], ["sum"], {"sum_total": 1}, cl["operands"], cl["result"],
+                         ["sentence_split", "defined_sum_clause", "alias_match"], guard=False, clause="defined_sum")
+                masked = clauses.mask_parens(sent)
+                ms = mentions(masked, rx, amap)
+                if not ms:
+                    continue
+                # a credit or reduction article that deducts from the computed tax
+                if key[1] == "법률":
+                    cr = clauses.credit_from_tax(u.heading, sent)
+                    comp = [m for m in ms if m["node"] == "aggregate_computed_tax" and masked[m["end"]:m["end"] + 3].startswith("에서")]
+                    tgt = {"credit": "tax_credits", "reduction": "tax_reductions"}.get(cr)
+                    if cr and comp and tgt in nodes:
+                        emit(u, sent, ["minus"], {"credit_from_tax": 1}, comp[:1], tgt,
+                             ["sentence_split", "credit_from_tax", "alias_match"], clause="credit_from_tax")
+                        continue
                 hit = ops.match(sent, forms)
                 opn = [o for o in ops.operations_of(hit, forms) if o not in OPERATION_SKIP]
                 if not opn:
                     continue
-                ms = mentions(sent, rx, amap)
-                if not ms:
-                    continue
-                res = result_of(sent, ms, defined_by_unit.get(u.uid, set()))
+                res = result_of(masked, ms, defined_by_unit.get(u.uid, set()))
+                if set(opn) <= {"minus", "plus"}:
+                    spans = [m.span() for f in forms if f.id in hit and f.operation in ("minus", "plus") for m in [f.rx.search(sent)] if m]
+                    ms = clauses.operand_window(masked, ms, spans)
+                    if res is None and "tax_payable" in nodes and "minus" in opn and clauses.pay_result(sent) \
+                            and any(m["node"] == "aggregate_computed_tax" for m in ms):
+                        res = "tax_payable"
                 operands, seen_ops = [], set()
                 for m in ms:
                     if m["node"] == res or m["node"] in seen_ops:
                         continue
                     seen_ops.add(m["node"])
-                    operands.append({"node": m["node"], "surface": m["surface"], "pos": m["pos"], "weak": m["weak"]})
+                    operands.append(m)
                 if not operands and not res:
                     continue
-                g = GUARD.match(sent)
-                nid_counter[u.uid] += 1
-                e = {"id": f"op:{u.uid}#{nid_counter[u.uid]}", "kind": "operation", "operations": opn, "forms": sorted(hit),
-                     "unit": u.uid, "file": f"{u.law}/{u.kind}", "label": u.label, "text": sent,
-                     "operands": operands, "result": res, "guard": g.group(1) if g and "경우" in g.group(1) else None,
-                     "status": u.status, "confidence": "weak_alias" if any(o["weak"] for o in operands) else "alias_match"}
-                e["cross_status"] = any(nodes[o["node"]].get("status") not in (None, u.status) for o in operands)
-                e["lineage"] = lineage(RULE + "/operation", c, [u.uid], thash, {"steps": ["sentence_split", "op_forms", "alias_match", "result_rule"]})
-                ops_edges.append(e)
+                emit(u, sent, opn, hit, operands, res, ["sentence_split", "op_forms", "alias_match", "result_rule"])
+    # `각 호의 세액을 공제하여 납부한다`: the items are amounts already paid
+    gnode, pnode = nodes.get("prepaid_tax"), nodes.get("tax_payable")
+    for key in scan:
+        lf = c.files[key]
+        for u in lf.units:
+            if u.level != "paragraph" or not clauses.list_clause(u.text) or pnode is None:
+                continue
+            items = [x for x in lf.units if x.level == "item" and x.uid.startswith(u.uid + ".I") and x.uid.count(".") == u.uid.count(".") + 1]
+            ops_in = []
+            for it in items:
+                ops_in += [m for m in mentions(clauses.mask_parens(it.text), rx, amap) if not m["weak"]]
+            seen, operands = set(), []
+            for m in ops_in:
+                if m["node"] not in seen:
+                    seen.add(m["node"])
+                    operands.append(m)
+            if len(operands) < 2:
+                continue
+            sent = ops.sentences(u.text)[0]
+            if gnode is not None:
+                emit(u, sent, ["sum"], {"list_clause": 1}, operands, gnode["id"], ["list_clause", "alias_match"], clause="item_list")
+                emit(u, sent, ["minus"], {"list_clause": 1}, [{"node": gnode["id"], "surface": "각 호의 세액", "pos": 0, "weak": False}],
+                     pnode["id"], ["list_clause", "alias_match"], clause="item_list")
+            else:
+                emit(u, sent, ["minus"], {"list_clause": 1}, operands, pnode["id"], ["list_clause", "alias_match"], clause="item_list")
+    # a node with no definition is defined where an operation computes it; a cite `제N조에 따른 <amount>` points at its source
+    for e in sorted(ops_edges, key=lambda e: (KIND_ORDER[e["file"].split("/")[1]], natural(e["unit"]))):
+        n = nodes.get(e["result"]) if e["result"] else None
+        if n is not None and not n["defined_at"] and e.get("clause") != "credit_from_tax":
+            u = c.by_uid[e["unit"]]
+            n["defined_at"].append({"uid": u.uid, "how": "computed", "kind": u.kind, "status": u.status, "label": u.label})
+    # an amount computed by the same operands as a named amount is that amount (e.g. 산출세액 less 감면세액 and 세액공제액)
+    inputs_of: dict[str, set[str]] = defaultdict(set)
+    dn = nodes.get("aggregate_determined_tax")
+    home_article = dn["defined_at"][0]["uid"].split(".")[1] if dn and dn["defined_at"] else None
+    for e in ops_edges:
+        if e["result"] == "aggregate_determined_tax" and e["unit"].split(".")[1] == home_article:
+            inputs_of["aggregate_determined_tax"] |= {o["node"] for o in e["operands"]}
+    det = inputs_of.get("aggregate_determined_tax", set()) - {"aggregate_determined_tax"}
+    if len(det) >= 2:
+        for e in ops_edges:
+            have = {o["node"] for o in e["operands"]}
+            if e["result"] == "tax_payable" and e.get("clause") is None and det <= have:
+                keep = [o for o in e["operands"] if o["node"] not in det]
+                first = min((o["pos"] for o in e["operands"] if o["node"] in det), default=0)
+                e["operands"] = [{"node": "aggregate_determined_tax", "surface": "(산출세액에서 감면세액과 세액공제액을 공제한 금액)", "pos": first, "weak": False}] + keep
+                e["folded"] = sorted(det)
+    for key in scan:
+        if key[1] != "법률":
+            continue
+        for u in c.files[key].units:
+            if not u.text or u.text.count("제") == 0:
+                continue
+            masked = clauses.mask_parens(u.text)
+            for m in rx.finditer(masked):
+                t = clauses.cited_target(masked[max(0, m.start() - 40):m.start()], u.article)
+                nid, weak = amap[m.group(0)]
+                if not t or nid not in nodes:
+                    continue
+                if t["same_article"]:
+                    uid = f"{u.article}.I{t['item']}"
+                else:
+                    uid = f"{u.article.split('.A')[0]}.A{t['article']}"
+                    if t["paragraph"] and f"{uid}.P{t['paragraph']}" in c.by_uid:
+                        uid += f".P{t['paragraph']}"
+                    if t["item"] and f"{uid}.I{t['item']}" in c.by_uid:
+                        uid += f".I{t['item']}"
+                tu = c.by_uid.get(uid)
+                if tu is None or tu.uid == u.uid:
+                    continue
+                if tu.uid not in {h["uid"] for h in nodes[nid]["defined_at"]}:
+                    nodes[nid]["defined_at"].append({"uid": tu.uid, "how": "cited", "kind": tu.kind, "status": tu.status, "label": tu.label,
+                                                     "cited_in": u.uid})
+    for n in nodes.values():
+        if n["defined_at"] and n["defined_how"] is None:
+            n["defined_how"], n["status"] = n["defined_at"][0]["how"], n["defined_at"][0]["status"]
     edges += ops_edges
     # reference edges: from units that hold a node definition or an operation
     key_units = {e["unit"] for e in ops_edges} | {h["uid"] for n in nodes.values() for h in n["defined_at"]}
