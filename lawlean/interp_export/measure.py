@@ -23,12 +23,18 @@ def measure(recs: list[RunRec], smap: StageMap, top: int = TOP) -> dict:
     seen: dict[str, dict[str, int]] = {t: {} for t in doms}
     skipped = []
     stages: dict[tuple[str, str], dict] = {}
+    law_runs, in_run = [], []
     allfiles, unplaced, out_scope = [], [], defaultdict(lambda: {"runs": 0, "bytes": 0, "reason": ""})
     for r in recs:
         p = r.placement
         if p.scope == "unplaced":
             unplaced.append({"run_id": r.run_id, "stage": p.stage, "model": p.model, "reason": p.reason})
             continue
+        if p.scope == "in":
+            row = {"run_id": r.run_id, "stage": p.stage, "track": p.producer, "laws": r.laws or ["_run"], "evidence": r.evidence}
+            law_runs.append(row)
+            if row["laws"] == ["_run"]:
+                in_run.append({**row, "reason": "no law evidence: no path rule, manifest law, or unit ids in the files"})
         if p.scope == "skipped":
             skipped.append({"run_id": r.run_id, "stage": p.stage, "status": r.status, "reason": p.reason})
             continue
@@ -85,6 +91,8 @@ def measure(recs: list[RunRec], smap: StageMap, top: int = TOP) -> dict:
         "split_by_law": [s for s in splits if s["action"] == "split_by_law"],
         "unsplittable_over_threshold": [s for s in splits if s["action"] == "unsplittable"],
         "unplaced": unplaced,
+        "law_of_runs": law_runs,
+        "runs_in_pseudo_law": in_run,
         "skipped_non_complete": skipped,
         "out_of_scope": {k: v for k, v in sorted(out_scope.items())},
     }
@@ -119,6 +127,8 @@ def report_lines(rep: dict) -> list[str]:
     if rep["skipped_non_complete"]:
         out += ["", f"skipped (not complete): {len(rep['skipped_non_complete'])}"]
         out += [f"  {u['run_id']}  {u['reason']}" for u in rep["skipped_non_complete"]]
+    out += ["", f"runs filed under _run (no law evidence): {len(rep['runs_in_pseudo_law'])}"]
+    out += [f"  {u['run_id']}  stage={u['stage']}  {u['reason']}" for u in rep["runs_in_pseudo_law"]]
     out += ["", f"unplaced runs: {len(rep['unplaced'])}"]
     for u in rep["unplaced"]:
         out.append(f"  {u['run_id']}  stage={u['stage'] or '-'}  {u['reason']}")

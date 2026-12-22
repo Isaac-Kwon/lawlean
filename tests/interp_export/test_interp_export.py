@@ -72,7 +72,7 @@ def test_excluded_and_law(smap, tree):
     assert {f.law for f in rec.files} == {"civil"}                      # from params.code
     units = next(r for r in scan.scan(tree, smap) if "000001-codes_units" in r.run_id)
     assert {f.rel: f.law for f in units.files}["units_criminal.jsonl"] == "criminal"
-    assert {f.rel: f.law for f in units.files}["counts.json"] == "_run"
+    assert {f.rel: f.law for f in units.files}["counts.json"] == scan.SHARED     # names no law, run holds two
 
 
 def test_dedupe_within_track(smap, tree):
@@ -111,8 +111,10 @@ def test_stage_index(smap, tree):
     assert [e["stage"] for e in civil] == ["codes_units", "codes_units"]
     e = civil[0]
     assert e["diff"] is None and e["producer"] == "harness" and e["manifest"]["sha256"]
-    assert e["files"][0] == {"path": "units_civil.jsonl", "sha256": e["files"][0]["sha256"], "size": 6, "lines": 3}
-    assert e["counts"] == {"files": 1, "bytes": 6, "lines": 3}
+    f0 = next(f for f in e["files"] if f["path"] == "units_civil.jsonl")
+    assert f0 == {"path": "units_civil.jsonl", "sha256": f0["sha256"], "size": 6, "lines": 3}
+    assert e["counts"] == {"files": 2, "bytes": 9, "lines": 4}     # + counts.json, shared by the two laws of the run
+    assert e["laws"] == ["civil", "criminal"]
     free = docs[("civil", "free")]["entries"][0]
     assert free["model"].startswith("claude-fable") and free["date"]
 
@@ -120,8 +122,8 @@ def test_stage_index(smap, tree):
 def test_diff_stats(smap, tree):
     docs = idx.build_indexes(scan.scan(tree, smap), smap)
     d = docs[("criminal", "harness")]["entries"][1]["diff"]
-    assert (d["changed"], d["added"], d["removed"]) == (1, 0, 0)
-    assert (d["lines_added"], d["lines_removed"]) == (1, 0)             # "x\n" -> "x\ny\n"
+    assert (d["changed"], d["added"], d["removed"]) == (1, 0, 1)         # units file changed, counts.json gone
+    assert (d["lines_added"], d["lines_removed"]) == (1, 1)             # "x\n" -> "x\ny\n"; counts.json 1 line
     assert d["prev_stage"] == "codes_units"
     same = docs[("civil", "harness")]["entries"][1]["diff"]
     assert (same["changed"], same["unchanged"]) == (0, 1)
@@ -464,3 +466,69 @@ def test_code_aliases_from_corpus_and_index(tmp_path, smap):
     dest2 = tmp_path / "out2"
     writer.export(scan.scan(r, smap), smap, dest2)
     assert json.loads((dest2 / "index.json").read_text(encoding="utf-8"))["aliases"] == {}
+
+
+# ---- law of a run from evidence (lane VP)
+
+def _laws(root, smap, **kw):
+    return {r.run_id: r for r in scan.scan(root, smap, **kw)}
+
+
+def test_law_single_law_run_from_input_path(tmp_path, smap):
+    r = tmp_path / "runs"
+    r.mkdir()
+    mk(r, "20261201-000001-f6_noharness-aaaa",
+       {"stage": "f6_noharness", "model": "claude-fable-5-2", "inputs": [{"path": "data/legalize-kr/kr/대한민국헌법/헌법.md"}]},
+       {"Constitution.lean": "def a := 1\n", "NOTES.md": "n\n"})
+    rec = _laws(r, smap)["20261201-000001-f6_noharness-aaaa"]
+    assert rec.laws == ["constitution"] and {f.law for f in rec.files} == {"constitution"}
+    docs = idx.build_indexes(list(_laws(r, smap).values()), smap)
+    assert set(docs) == {("constitution", "free")}
+
+
+def test_law_from_upstream_unit_file_param_and_content(tmp_path, smap):
+    r = tmp_path / "runs"
+    r.mkdir()
+    mk(r, "20261201-000001-codes_free-aaaa",
+       {"stage": "codes_free", "inputs": [{"file": "C:\\x\\out\\runs\\2026-codes_units-1\\units_civil.jsonl"}],
+        "params": {"units": "units_civil.jsonl"}}, {"coverage.jsonl": "{}\n"})
+    mk(r, "20261201-000002-codes_judge-bbbb", {"step": "judge", "stage": "codes_judge"},
+       {"judge/packets.jsonl": '{"unit_id": "L001444.A1.P1"}\n{"unit_id": "L001444.A2"}\n' + '{"unit_id": "L001444.A3"}\n' * 10 + '{"x": "L009999.A1"}\n'})
+    recs = _laws(r, smap, uid_slug={"L001444": "constitution"})
+    assert recs["20261201-000001-codes_free-aaaa"].laws == ["civil"]
+    j = recs["20261201-000002-codes_judge-bbbb"]
+    assert j.laws == ["constitution"] and {f.law for f in j.files} == {"constitution"}   # the stray L009999 is under the share limit
+    # without a uid map the key is the uid itself
+    assert _laws(r, smap)["20261201-000002-codes_judge-bbbb"].laws == ["L001444"]
+
+
+def test_law_multi_code_run_filed_under_each_code(tmp_path, smap):
+    r = tmp_path / "runs"
+    r.mkdir()
+    mk(r, "20261201-000001-codes_units-aaaa",
+       {"stage": "codes_units", "params": {"codes": ["헌법", "민법"]}},
+       {"units_civil.jsonl": "a\n", "units_constitution.jsonl": "b\n", "counts.json": "{}\n"})
+    mk(r, "20261201-000002-codes_judge-bbbb", {"stage": "codes_judge"},
+       {"judge/packets.jsonl": '{"u": "L000001.A1"}\n{"u": "L000002.A1"}\n', "rubric.md": "r\n"})
+    recs = _laws(r, smap, uid_slug={"L000001": "civil", "L000002": "constitution"})
+    for rid in recs:
+        assert recs[rid].laws == ["civil", "constitution"]
+    docs = idx.build_indexes(list(recs.values()), smap)
+    assert set(law for law, _ in docs) == {"civil", "constitution"} and "_run" not in {law for law, _ in docs}
+    e = docs[("civil", "harness")]["entries"][0]
+    assert {f["path"] for f in e["files"]} == {"units_civil.jsonl", "counts.json"}
+    assert e["laws"] == ["civil", "constitution"]
+    assert any(f["path"] == "judge/packets.jsonl" for f in docs[("civil", "harness")]["entries"][1]["files"])
+    assert any(f["path"] == "judge/packets.jsonl" for f in docs[("constitution", "harness")]["entries"][1]["files"])
+
+
+def test_law_without_evidence_stays_in_run_and_is_reported(tmp_path, smap):
+    r = tmp_path / "runs"
+    r.mkdir()
+    mk(r, "20261201-000001-codes_judge-aaaa", {"step": "no stage field"}, {"judge/p.jsonl": "p\n"})
+    mk(r, "20261201-000002-codes_judge-bbbb", {"stage": "codes_judge"}, {"p.jsonl": '{"t": "no ids here"}\n'})
+    recs = list(scan.scan(r, smap))
+    assert [x.laws for x in recs] == [["_run"], ["_run"]]
+    rep = ms.measure(recs, smap)
+    assert [u["run_id"] for u in rep["runs_in_pseudo_law"]] == [x.run_id for x in recs]
+    assert "runs filed under _run" in "\n".join(ms.report_lines(rep))

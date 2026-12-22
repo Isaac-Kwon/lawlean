@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from .scan import TEXT_EXT, FileRec, RunRec, entry_files
+from .scan import SHARED, TEXT_EXT, FileRec, RunRec, entry_files
 from .stagemap import StageMap
 
 MAX_DIFF_BYTES = 50 * 1024 * 1024
@@ -64,7 +64,7 @@ def make_entry(r: RunRec, files: list[FileRec], track: str, splits: dict | None,
             d["redacted"] = True
             d["orig_sha256"] = f.orig_sha256
         if with_law:
-            d["law"] = f.law or None
+            d["law"] = None if f.law in ("", SHARED) else f.law
         sp = (splits or {}).get((dom, f.sha256))
         if sp:
             d["split"] = sp
@@ -75,6 +75,7 @@ def make_entry(r: RunRec, files: list[FileRec], track: str, splits: dict | None,
          "manifest": ({"sha256": man.sha256, "size": man.size, **({"redacted": True, "orig_sha256": man.orig_sha256} if man.redacted else {})}
                       if man else None),
          "files": [fe(f) for f in body],
+         **({"laws": list(r.laws)} if len(r.laws) > 1 else {}),
          "counts": {"files": len(body), "bytes": sum(f.size for f in body), "lines": sum(f.lines or 0 for f in body)},
          "diff": None}
     return e, body

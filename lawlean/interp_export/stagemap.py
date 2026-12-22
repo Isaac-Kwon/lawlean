@@ -135,11 +135,60 @@ class StageMap:
                 return m.group("law")
         return None
 
-    def laws_of_params(self, manifest: dict | None) -> list[str]:
-        params = (manifest or {}).get("params") or {}
+    def laws_of_params(self, manifest: dict | None, uid_slug: dict[str, str] | None = None) -> list[str]:
+        """Laws a run names in its manifest: `params.code(s)` (Korean code names or slugs), any string of the manifest
+        (outputs excluded) that is a pinned corpus file of a code (`code_files`) or that a path rule attributes to a law
+        (`units_<law>.jsonl` ...), and a law uid (`L000000`) mapped to its slug by `uid_slug`."""
+        m = manifest or {}
+        params = m.get("params") or {}
         slugs = self.doc["code_slugs"]
         vals = []
         for k in ("code", "codes"):
             v = params.get(k)
-            vals += [v] if isinstance(v, str) else list(v or [])
-        return sorted({slugs.get(v, v) for v in vals if isinstance(v, str)})
+            vals += [v] if isinstance(v, str) else [x for x in v if isinstance(x, str)] if isinstance(v, list) else []
+        found = {slugs.get(v, v) for v in vals if isinstance(v, str)}
+        files = self.doc.get("code_files", {})
+        for s in _strings({k: v for k, v in m.items() if k not in ("outputs",)}):
+            s = s.replace("\\", "/")
+            if len(s) > 400:
+                continue
+            for suffix, slug in files.items():
+                if s == suffix or s.endswith("/" + suffix):
+                    found.add(slug)
+            law = self.law_of_path(s)
+            if law:
+                found.add(law)
+        return sorted(found)
+
+    def laws_of_text(self, data: bytes, uid_slug: dict[str, str] | None = None) -> list[str]:
+        """Laws whose unit ids (`L001444.A12...`) are the content of `data`: the one with at least `dominant_share` of
+        all ids, else those with at least `min_share` of them (else the commonest), each as its slug when `uid_slug` knows the uid, else as the uid."""
+        cfg = self.doc.get("unit_id_sniff")
+        if not cfg:
+            return []
+        if not hasattr(self, "_sniff"):
+            self._sniff = re.compile(cfg["regex"].encode("ascii"))
+        counts: dict[str, int] = {}
+        for hit in self._sniff.findall(data):
+            uid = hit.decode("ascii").split(".")[0]
+            counts[uid] = counts.get(uid, 0) + 1
+        if not counts:
+            return []
+        total = sum(counts.values())
+        ranked = sorted(counts, key=lambda u: (-counts[u], u))
+        if counts[ranked[0]] > total * float(cfg.get("dominant_share", 0.5)):
+            keep = ranked[:1]
+        else:       # references to other laws are noise: keep the laws with a real share, else the commonest
+            keep = [u for u in ranked if counts[u] >= total * float(cfg.get("min_share", 0.25))] or ranked[:1]
+        return sorted({(uid_slug or {}).get(u, u) for u in keep})
+
+
+def _strings(o):
+    if isinstance(o, str):
+        yield o
+    elif isinstance(o, dict):
+        for v in o.values():
+            yield from _strings(v)
+    elif isinstance(o, list):
+        for v in o:
+            yield from _strings(v)

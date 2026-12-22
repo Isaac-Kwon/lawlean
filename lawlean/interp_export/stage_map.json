@@ -860,6 +860,21 @@
     "*.pyc",
     "*.log"
   ],
+  "code_files": {
+    "대한민국헌법/헌법.md": "constitution",
+    "민법/법률.md": "civil",
+    "상법/법률.md": "commercial",
+    "형법/법률.md": "criminal",
+    "민사소송법/법률.md": "civil_procedure",
+    "형사소송법/법률.md": "criminal_procedure"
+  },
+  "unit_id_sniff": {
+    "regex": "\\bL\\d{6}\\.[A-Z]\\d",
+    "uid_regex": "L\\d{6}",
+    "max_bytes": 16777216,
+    "dominant_share": 0.5,
+    "min_share": 0.25
+  },
   "code_slugs": {
     "헌법": "constitution",
     "민법": "civil",

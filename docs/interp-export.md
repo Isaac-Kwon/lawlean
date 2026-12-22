@@ -98,9 +98,24 @@ rules that attribute a file to a law, and the size thresholds (split at 50 MB, G
 
 ## Law of a file
 
-Path rules first (`units_<law>.jsonl`, `buchik_<law>.jsonl`, `ir/<law>-NNN.codes`), then `params.code` / `params.codes` of the
-manifest when it names one law, otherwise `_run` (files of a multi-law run that name no law). `manifest.json` is listed under
-every law of its run.
+The law key is the ASCII slug of the six basic codes (`constitution`, `civil`, ...; see Aliases) and, where no slug exists, the
+law uid (`L000000`). A uid found in a run is turned into the slug when the corpus checkout (`--corpus-repo`) knows it, so one
+law has one key. Evidence, in this order (`lawlean/interp_export/scan.py`, data in `stage_map.json`):
+
+1. Path rules on the file (`units_<law>.jsonl`, `buchik_<law>.jsonl`, `ir/<law>-NNN.codes`, `lean/L<id>.lean|json`).
+2. The laws the run manifest names (`StageMap.laws_of_params`): `params.code` / `params.codes` (Korean name or slug), and any string of
+   the manifest outside `outputs` that is a pinned corpus file of a code (`code_files`, e.g. `.../대한민국헌법/헌법.md`) or that
+   a path rule attributes to a law (an input `.../units_constitution.jsonl`, `params.units`). Exactly one law: every file
+   without a path law belongs to it.
+3. Unit ids in the file text (`L001444.A12.P4`, `unit_id_sniff`): the law with more than half of the ids, else the laws with
+   at least a quarter of them, else the commonest. Ids of other laws in cross references stay below that limit.
+4. A run that names several laws (steps 1 to 3 together): a file that names no single law is listed under each law of the run
+   (`SHARED`; its `law` is null in a study index). An entry of a multi-law run has `laws`, the list of all of them.
+5. No evidence at all: `_run`. `manifest.json` follows the run's laws (a run with one law lists it there, with several it is
+   listed under each; with none it is under `_run`).
+
+`measure` reports `law_of_runs` (laws and evidence per run) and `runs_in_pseudo_law`, the runs that stayed in `_run` because
+no evidence was found. A stage whose law is fixed by definition can still be handled by `--producer-override`.
 
 ## Layout of the data repository
 
@@ -136,6 +151,7 @@ latest). Entry fields:
 | `stage`, `run_id`, `producer`, `model`, `date`, `status` | from the run manifest; `placed_by` records the rule that placed it |
 | `manifest` | `sha256` and `size` of the run manifest (it is a blob too) |
 | `files[]` | `path` (relative to the run), `sha256`, `size`, `lines` (text files) |
+| `laws` | only for a run of several laws: all of them (the entry is repeated under each) |
 | `counts` | files, bytes, lines of the entry |
 | `diff` | against the previous entry of the same law and track (null for the first): `prev_run`, `prev_stage`, `added`, `removed`, `changed`, `unchanged` (files by relative path, changed = sha256 differs), the file name lists, `lines_added`, `lines_removed` |
 
@@ -152,7 +168,7 @@ out-of-scope stages with their sizes.
 ## Aliases
 
 The runs of the six basic codes and the constitution are filed under ASCII slugs (`lawlean/codes/units.py` `ASCII`: constitution,
-civil, civil_procedure, commercial, criminal, criminal_procedure; `_run` holds multi-law files and has no alias). `index.json` carries
+civil, civil_procedure, commercial, criminal, criminal_procedure; `_run` holds only runs with no law evidence and has no alias). `index.json` carries
 `aliases`, `{slug: law uid}`, so a viewer can show them on the law page. The uid is read from the front matter of the code's corpus
 file (`units.CODES`, `corpus.ids.law_uid`), never hard-coded: `--corpus-repo DIR` (default `data/legalize-kr` of the workspace; a
 missing checkout gives `{}`), code in `lawlean/interp_export/aliases.py`. Exports from before `aliases` have none; the viewer then
