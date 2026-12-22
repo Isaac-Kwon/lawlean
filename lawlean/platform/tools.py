@@ -99,6 +99,7 @@ TOOLS: list[Tool] = [
     T("analysis", "survey-procedure-periods", "scripts/survey.py", "The same procedure with different periods, by procedure noun, with the outliers (PA8)", sub="procedure-periods", out_flag="out"),
     T("analysis", "survey-bodies", "scripts/survey.py", "Registry of bodies created by statute, who refers to them, near-duplicate names (PA9)", sub="bodies", out_flag="out"),
     T("analysis", "survey-style", "scripts/survey.py", "Plain-statute wording rule hits per law and ministry, from a sourced rule table (PA3)", sub="style", out_flag="out"),
+    T("analysis", "survey-holders", "scripts/survey.py", "Holder changes between neighbouring paragraphs (국민 vs 누구든지, 형사피고인 vs 형사피의자) as review candidates (FN7)", sub="holders", out_flag="out"),
     T("analysis", "survey-boilerplate", "scripts/survey.py", "Boilerplate clusters (shingles + MinHash), deviants and 양벌규정 without the due-care proviso (PA6)", sub="boilerplate", out_flag="out"),
     T("analysis", "survey-penalty", "scripts/survey.py", "Penalty proportionality on sanction records; provisional, owner must confirm the ratio table (PA5)", sub="penalty", out_flag="out"),
     T("analysis", "cannot-study", "scripts/cannot_study.py", "Every '<verb> 수 없다' form of the pinned corpus by the verb it attaches to, with labelling packets (HS1; the cannot modality of modal-study)",

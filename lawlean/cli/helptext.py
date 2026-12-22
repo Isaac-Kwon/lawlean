@@ -1158,6 +1158,7 @@ SUMMARY_KO: dict[str, str] = {
     "analysis.survey-procedure-periods": "같은 절차인데 기간이 다른 경우를 절차 명사별로, 벗어난 값과 함께 (PA8)",
     "analysis.cannot-study": "말뭉치의 모든 '~할 수 없다' 꼴을 붙는 동사별로 묶고 라벨링용 묶음을 만듦 (HS1)",
     "analysis.modal-study": "하네스의 모든 양태(금지, 불가, 의무, 허용, 부정, 간주, 추정, 서술)의 절 끝 술어를 동사별로 묶고, 층화 표본과 라벨링용 묶음, 양태별 열린 코딩 표본을 만듦 (HS3)",
+    "analysis.survey-holders": "인접 항·조문 사이에서 권리·의무 주체가 달라지는 곳(국민/누구든지, 형사피고인/형사피의자) 검토 후보 (FN7)",
     "analysis.survey-style": "근거 있는 규칙표로 본 법령과 부처별 쉬운 법령 문체 규칙 적중 수 (PA3)",
     "quality.spdx": "추적 중인 모든 소스 파일의 SPDX 라이선스 머리말 점검 또는 추가",
     "analysis.reader-similar": "비슷한 조항 찾기: 가장 가까운 상투 문구 군집 구성원과 군집의 다수 문언 (RE4)",
