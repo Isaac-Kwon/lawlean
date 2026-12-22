@@ -32,7 +32,10 @@ def recorded_models(ans_p: Path) -> list[str]:
         with ans_p.open("rb") as fh:
             for ln in fh:
                 if b'"model"' in ln:
-                    m = json.loads(ln).get("model")
+                    try:
+                        m = json.loads(ln).get("model")
+                    except ValueError:      # a truncated last line (crashed run) must not abort the recheck
+                        continue
                     if isinstance(m, str) and m:
                         found.add(m)
     return sorted(found)

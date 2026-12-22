@@ -290,6 +290,8 @@ def test_map_recheck_passes_judge_workers(tmp_path, monkeypatch):
               "--recheck", "--judge-workers", "10"])
     (cmd,) = calls
     assert cmd[cmd.index("--judge-workers") + 1] == "10"
+    m = json.loads((rd / "manifest.json").read_text(encoding="utf-8"))
+    assert m["model"] == "claude-haiku-5-5"
 
 
 def test_rounds_beyond_the_default_retries(tmp_path):
@@ -317,3 +319,10 @@ def test_recorded_models(tmp_path):
         {"key": "a", "model": "claude-haiku-5-5"}, {"key": "b", "model": None}, {"key": "c"},
         {"key": "d", "model": "claude-haiku-5-5"})), encoding="utf-8")
     assert recheck.recorded_models(p) == ["claude-haiku-5-5"]
+
+
+def test_recorded_models_skips_a_truncated_line(tmp_path):
+    from lawlean.llmops import recheck
+    p = tmp_path / "answers.jsonl"
+    p.write_text(json.dumps({"key": "a", "model": "m1"}) + "\n" + '{"key": "b", "model": "m2', encoding="utf-8")
+    assert recheck.recorded_models(p) == ["m1"]
