@@ -12,7 +12,7 @@ is torn down (the helper terminates the workers on any error and on Ctrl-C).
 from __future__ import annotations
 
 import os
-import tempfile
+import uuid
 from pathlib import Path
 from typing import Any, Callable, Iterator, Sequence
 
@@ -48,16 +48,21 @@ def publish(tmp: Path, dst: Path) -> None:
         os.unlink(tmp)
 
 
-def atomic_copy(src: Path, dst: Path, block: int = 1 << 20) -> None:
-    """Copy `src` to `dst` through a temp file in the same directory and an atomic rename: concurrent writers of the
-    same content-addressed blob never expose a partial file (the last rename wins; the bytes are the same)."""
+def atomic_copy(src: Path, dst: Path, block: int = 1 << 20, tmpdir: Path | None = None) -> None:
+    """Copy `src` to `dst` through a temp file and an atomic rename: concurrent writers of the same content-addressed
+    blob never expose a partial file (the last rename wins; the bytes are the same). The temp file is created with
+    open(..., "xb"), so it gets the default mode (umask applied) like the final blob of the serial path. `tmpdir` (same
+    volume as `dst`) keeps temp files out of the blob directories: a caller that removes it after an aborted pool leaves
+    no stray `.tmp` behind."""
     dst.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(prefix=f".{dst.name}.", suffix=".tmp", dir=dst.parent)
+    tdir = tmpdir if tmpdir is not None else dst.parent
+    tdir.mkdir(parents=True, exist_ok=True)
+    tmp = tdir / f".{dst.name}.{os.getpid()}.{uuid.uuid4().hex[:8]}.tmp"
     try:
-        with os.fdopen(fd, "wb") as out, src.open("rb") as fin:
+        with open(tmp, "xb") as out, src.open("rb") as fin:
             for blk in iter(lambda: fin.read(block), b""):
                 out.write(blk)
-        publish(Path(tmp), dst)
+        publish(tmp, dst)
     except BaseException:
         try:
             os.unlink(tmp)

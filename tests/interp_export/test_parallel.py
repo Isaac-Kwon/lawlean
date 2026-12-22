@@ -236,3 +236,26 @@ def test_dry_run_same_counts_and_writes_nothing(tmp_path, runs, smap, monkeypatc
     a = writer.export(recs, smap, tmp_path / "(dry)", dry=True, split_bytes=900, workers=1)
     b = writer.export(recs, smap, tmp_path / "(dry)", dry=True, split_bytes=900, workers=3)
     assert a.asdict() == b.asdict() and not (tmp_path / "(dry)").exists()
+
+
+def test_atomic_copy_mode_matches_plain_open_and_tmpdir_is_used(tmp_path):
+    src = tmp_path / "s"
+    src.write_bytes(b"abc")
+    ref = tmp_path / "ref"
+    ref.write_bytes(b"abc")
+    dst = tmp_path / "blobs" / "ab" / "abcd"
+    scratch = tmp_path / "blobs" / ".tmp"
+    par.atomic_copy(src, dst, tmpdir=scratch)
+    assert (dst.stat().st_mode & 0o777) == (ref.stat().st_mode & 0o777)      # umask default, not mkstemp 0600
+    assert [p.name for p in dst.parent.iterdir()] == ["abcd"] and list(scratch.iterdir()) == []
+
+
+def test_dry_run_split_creates_no_temp_files(tmp_path, runs, smap, monkeypatch):
+    import tempfile
+    monkeypatch.setattr(writer, "RANGE_BYTES", 800)
+    made = []
+    real = tempfile.mkdtemp
+    monkeypatch.setattr(tempfile, "mkdtemp", lambda *a, **k: made.append(1) or real(*a, **k))
+    recs = scan.scan(runs, smap)
+    writer.export(recs, smap, tmp_path / "(dry)", dry=True, split_bytes=900, workers=3)
+    assert not made and not (tmp_path / "(dry)").exists()

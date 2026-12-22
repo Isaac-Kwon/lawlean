@@ -6,7 +6,6 @@ import hashlib
 import json
 import os
 import shutil
-import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
@@ -184,6 +183,14 @@ def _t_split_range(task: tuple) -> tuple:
     return list(names), stats, order
 
 
+def _t_split_dry(task: tuple) -> dict:
+    path, dom, f, smap = task
+    try:
+        return split_file(f, smap, dom, None)
+    except Exception as e:
+        raise par.fail(f"file {path}", e) from None
+
+
 def _t_join(task: tuple) -> tuple:
     """Concatenate the range parts of one law value, hash them, move the result onto its blob -> (sha256, bytes)."""
     pieces, tmp, blob_root = task
@@ -205,10 +212,11 @@ def _t_join(task: tuple) -> tuple:
         raise par.fail(f"part of a split file ({pieces[0] if pieces else tmp})", e) from None
 
 
-def _t_copy(batch: list) -> int:
+def _t_copy(task: tuple) -> int:
+    batch, tmpdir = task
     for src, dst, rel in batch:
         try:
-            par.atomic_copy(Path(src), Path(dst))
+            par.atomic_copy(Path(src), Path(dst), tmpdir=Path(tmpdir))
         except Exception as e:
             raise par.fail(f"blob {rel}", e) from None
     return len(batch)
@@ -226,6 +234,8 @@ def split_files_parallel(items: list[tuple[str, FileRec]], smap: StageMap, dest:
                          workers: int) -> list[dict]:
     """The split record of each (domain, file), as split_file gives it. With `dest` None the blobs go under `scratch`
     (dry run: they are only hashed)."""
+    if dest is None:        # dry run: one in-memory pass per file (no part files), same record as split_file
+        return list(par.omap(_t_split_dry, [(str(f.path), dom, f, smap) for dom, f in items], workers, chunksize=1))
     heads = [_split_head(f, smap) for _, f in items]
     out: list[dict | None] = [None] * len(items)
     tasks, owner = [], []
@@ -241,7 +251,7 @@ def split_files_parallel(items: list[tuple[str, FileRec]], smap: StageMap, dest:
     per_file: dict[int, list] = {}
     for (i, k), res in zip(owner, par.omap(_t_split_range, tasks, workers, chunksize=1)):
         per_file.setdefault(i, []).append((k, res))
-    base = dest if dest is not None else scratch / "dry"
+    base = dest
     joins, jowner, merged = [], [], {}
     for i, results in sorted(per_file.items()):
         dom = items[i][0]
@@ -337,8 +347,8 @@ def _blobs_parallel(todo: list, smap: StageMap, dest: Path, dry: bool, thr: int,
     the bookkeeping is replayed in the sorted order of `todo`."""
     pre = {key: (not dry and (dest / blob_rel(*key)).exists()) for key, _ in todo}      # blobs there before this run
     big = [(i, key[0], f) for i, (key, f) in enumerate(todo) if f.size > thr]
-    scratch = Path(tempfile.mkdtemp(prefix="interp_split_")) if dry else dest / "blobs" / ".tmp"
-    if big:
+    scratch = dest / "blobs" / ".tmp"          # dry run: nothing is written, the split is only hashed
+    if big and not dry:
         scratch.mkdir(parents=True, exist_ok=True)
     try:
         recs = dict(zip([b[0] for b in big], split_files_parallel([(b[1], b[2]) for b in big], smap, None if dry else dest,
@@ -375,12 +385,14 @@ def _blobs_parallel(todo: list, smap: StageMap, dest: Path, dry: bool, thr: int,
         if copies:
             groups = par.batches([((c[0], c[1], c[2]), c[3]) for c in copies], COPY_BATCH_BYTES, COPY_BATCH_FILES)
             done = 0
-            for got in par.omap(_t_copy, groups, workers, chunksize=1):
+            copy_tmp = dest / "blobs" / ".tmp" / "copy"
+            for got in par.omap(_t_copy, [(g, str(copy_tmp)) for g in groups], workers, chunksize=1):
                 done += got
                 if progress:
                     progress("blobs", done, len(copies))
     finally:
-        shutil.rmtree(scratch, ignore_errors=True)
+        if not dry:
+            shutil.rmtree(scratch, ignore_errors=True)
     if not dry and splits:
         got = list(par.omap(_t_verify, [(str(dest), sp) for sp in splits.values()], workers, chunksize=1))
         for ((dom, sha), sp), g in zip(splits.items(), got):
