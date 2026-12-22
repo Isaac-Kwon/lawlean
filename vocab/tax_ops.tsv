@@ -20,3 +20,5 @@ delegated_amount	대통령령으로 정하는 금액	delegated-amount	(?:대통�
 formula_where	다음의 계산식에 따라 계산한 금액	formula	(?:다음(?:의)?\s*계산식|아래의?\s*계산식|다음\s*산식)	L001565.A22.P3	법률	a displayed formula follows
 rate_table	box-drawing 세율표	rate-table	[┌├]─.*┬|│[^│\n]*(?:이하|초과)[^│\n]*│	L001565.A34.P2.I2	법률	bracket table in box drawing
 amount_total	총액/합계/총수입금액 형 이름 금액	named-amount	(?:총수입금액|필요경비|과세표준|산출세액|결정세액|납부할\s*세액|총결정세액|기납부세액|소득금액)	L001565.A2_2.P1	법률	named amount of the chain (vocabulary hit, not an operation)
+credit_from_tax	A산출세액에서 B를 공제한다/감면한다 (세액공제·감면 조문)	minus	산출세액에서[^.]*?(?:공제|감면)(?:한다|할\s*수|하며|하되|하고|상당액)	L001565.A56.P1	법률	clause form of TX11: counted only as a chain clause rule (credit or reduction article; the heading test is in lawlean/tax/clauses.py), left out of the general matcher
+list_clause	다음 각 호의 세액을 공제하여 납부한다	minus	다음\s*각\s*호의\s*(?:세액|금액)[^.]{0,20}?(?:공제|차감)하여\s*(?:납부|징수)	L001565.A76.P3	법률	clause form of TX11: the items below the paragraph are the amounts already paid; chain emits a sum then a minus; left out of the general matcher

@@ -37,6 +37,8 @@ FILES = [("소득세법", "법률"), ("소득세법", "시행령"), ("소득세�
          ("지방세법", "법률"), ("지방세법", "시행령")]
 AMOUNT_TERM = re.compile(r"(?:금액|세액|소득|과세표준|수입금액|필요경비|공제액?|세율|가액|원가|비용|이자|환급액)$")
 OPERATION_SKIP = {"rate", "delegated-amount", "named-amount", "rate-table"}
+# forms that only the clause rules emit (TX11); the general sentence matcher does not use them
+CLAUSE_FORMS = {"credit_from_tax", "list_clause"}
 GUARD = re.compile(r"^(.{4,160}?(?:경우|때|한하여|하는 때에는))")
 # weak aliases: generic words that mean a pilot quantity only inside the pilot chain's articles
 WEAK = {"산출세액": "aggregate_computed_tax", "과세표준": "aggregate_taxable_income", "결정세액": "aggregate_determined_tax"}
@@ -323,7 +325,7 @@ def build(cfg: dict, path_of, params: dict, progress) -> dict:
                         emit(u, sent, ["minus"], {"credit_from_tax": 1}, comp[:1], tgt,
                              ["sentence_split", "credit_from_tax", "alias_match"], clause="credit_from_tax")
                         continue
-                hit = ops.match(sent, forms)
+                hit = ops.match(sent, [f for f in forms if f.id not in CLAUSE_FORMS])
                 opn = [o for o in ops.operations_of(hit, forms) if o not in OPERATION_SKIP]
                 if not opn:
                     continue
