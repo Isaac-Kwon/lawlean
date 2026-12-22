@@ -4135,10 +4135,10 @@ lawlean-cli analysis terms-treaty-lean --run <RUN>
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `--run` | `string` |  | 예 | `runs`에서 | Treaty_ext run (extension.jsonl, treaties.tsv, rights.tsv) the Lean modules are generated from. |
-| `--install` | `boolean` | `false` |  | 켜고 끄는 스위치 | Also write the generated files into the Lean project (lean/Lawlean/Treaty/Gen). |
+| `--run` | `string` |  | 예 | `runs`에서 | Lean 모듈을 만들 원본인 treaty_ext 실행입니다. extension.jsonl, treaties.tsv, rights.tsv를 읽습니다. |
+| `--install` | `boolean` | `false` |  | 켜고 끄는 스위치 | 생성한 파일을 Lean 프로젝트(lean/Lawlean/Treaty/Gen)에도 씁니다. |
 | `--lean-dir` | `path` |  |  | `lean_dirs`에서 | Lean 프로젝트 디렉터리(기본값: 이 저장소의 lean/). |
-| `--build` | `boolean` | `false` |  | 켜고 끄는 스위치 | Run `lake build Lawlean.Treaty` in the Lean project and record the result. |
+| `--build` | `boolean` | `false` |  | 켜고 끄는 스위치 | Lean 프로젝트에서 `lake build Lawlean.Treaty`를 실행하고 결과를 기록합니다. |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 대시보드 대신 일반 줄로 출력합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |

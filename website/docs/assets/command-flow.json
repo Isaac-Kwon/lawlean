@@ -17710,7 +17710,7 @@
    "options": {
     "run": {
      "help": "Treaty_ext run (extension.jsonl, treaties.tsv, rights.tsv) the Lean modules are generated from.",
-     "help_ko": "",
+     "help_ko": "Lean 모듈을 만들 원본인 treaty_ext 실행입니다. extension.jsonl, treaties.tsv, rights.tsv를 읽습니다.",
      "multiple": false,
      "type": "string"
     }
