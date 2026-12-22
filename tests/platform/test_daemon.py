@@ -51,8 +51,11 @@ def test_shutdown_then_restart_completes_the_queue(daemon):
     client = daemon.start()
     ids = [submit(client)["job_id"] for _ in range(6)]
     daemon.stop()
+    assert daemon.proc.poll() == 0                  # a clean shutdown (not the kill fallback), the old daemon is gone
     daemon.start()
-    assert [j["status"] for j in daemon.wait_jobs(ids)] == ["succeeded"] * 6
+    # "interrupted" is not final here: a job caught running by the shutdown is queued again by recovery
+    jobs = daemon.wait_jobs(ids, status=("succeeded", "failed", "cancelled"))
+    assert [j["status"] for j in jobs] == ["succeeded"] * 6, [j["error"] for j in jobs]
 
 
 def test_api_rules_and_errors(daemon):

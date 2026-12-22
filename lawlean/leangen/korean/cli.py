@@ -3,6 +3,7 @@
 
   --lean FILE [FILE …] | --law UID     Lean files, or the files of lean/Lawlean that cite the law UID (e.g. L011357)
   --conversion conversion.json         for a pure.lean input (ASCII identifiers back to the Korean terms)
+  --lexicon FILE                       JSON object {predicate name: Korean word} used for the readings (default: the names as they are)
   --mode norms | declarations          norms: one reading per norm with the recall figures against the statute
                                        declarations: every declaration with source text, Lean name and Korean reading
   --format md | jsonl | tsv   --out DIR   (default: out/runs/<run_id>, with manifest.json)
@@ -67,6 +68,7 @@ def main(argv=None) -> int:
     ap.add_argument("--lean", nargs="+", default=[])
     ap.add_argument("--law")
     ap.add_argument("--conversion")
+    ap.add_argument("--lexicon")
     ap.add_argument("--mode", choices=("norms", "declarations"), default="declarations")
     ap.add_argument("--format", choices=("md", "jsonl", "tsv"), default="md")
     ap.add_argument("--out")
@@ -76,6 +78,10 @@ def main(argv=None) -> int:
         print("give --lean FILE… or --law UID (no Lean file found)", file=sys.stderr)
         return 2
     conversion = json.loads(Path(a.conversion).read_text(encoding="utf-8")) if a.conversion else None
+    lexicon = json.loads(Path(a.lexicon).read_text(encoding="utf-8")) if a.lexicon else None
+    if lexicon is not None and not (isinstance(lexicon, dict) and all(isinstance(k, str) and isinstance(v, str) for k, v in lexicon.items())):
+        print("--lexicon must be a JSON object of name -> Korean word", file=sys.stderr)
+        return 2
     have_units = bool(units_path())
     run = Run("lean_to_korean", a.out)
     rows: list[dict] = []
@@ -87,17 +93,17 @@ def main(argv=None) -> int:
                 print("no units.jsonl (set LAWLEAN_UNITS); norms mode needs it", file=sys.stderr)
                 return 2
             units = load_units(sorted({m["src"].split(".")[0] for m in B.parse_lean(text)}))
-            for c in B.compare_file(p, conversion, units):
+            for c in B.compare_file(p, conversion, units, lexicon):
                 rows.append({"file": p.name, "name": c["norm"], "kind": "norm", "src": c["src"], "source_text": "",
                              "reading_ko": c["back"], "unreadable": c["unreadable"], "recall": c["recall"],
                              "missing_objects": c["missing_objects"]})
         else:
             units = load_units(sorted({u.split(".")[0] for u in __import__("re").findall(r'"(L\d+\.[^"]*)"', text)})) if have_units else None
-            rows += [{"file": p.name, **r} for r in R.read_declarations(text, units)]
+            rows += [{"file": p.name, **r} for r in R.read_declarations(text, units, lexicon)]
     ext = {"md": "md", "jsonl": "jsonl", "tsv": "tsv"}[a.format]
     outputs = [(write_text(run.dir / f"reading.{ext}", render(rows, a.format)), "reading")]
-    run.finish(files + ([units_path()] if have_units else []), outputs,
-               {"mode": a.mode, "format": a.format, "conversion": a.conversion, "law": a.law},
+    run.finish(files + ([Path(a.lexicon)] if a.lexicon else []) + ([units_path()] if have_units else []), outputs,
+               {"mode": a.mode, "format": a.format, "conversion": a.conversion, "lexicon": a.lexicon, "law": a.law},
                {"unit": "declaration", "total": len(rows), "ok": sum(r["kind"] != "unreadable" for r in rows)})
     print(run.dir)
     return 0

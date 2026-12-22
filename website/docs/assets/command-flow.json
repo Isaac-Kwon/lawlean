@@ -1139,6 +1139,7 @@
     "analysis.adr-measure",
     "analysis.annex-refs",
     "analysis.base-vocab-build",
+    "analysis.cc-status",
     "analysis.clauses",
     "analysis.extract-rules",
     "analysis.foundation-measure",
@@ -1824,6 +1825,17 @@
    ],
    "from": "collection.enumerate",
    "to": "analysis.base-vocab"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "laws",
+     "option": "--input-run",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.cc-status"
   },
   {
    "artifacts": [
@@ -4686,6 +4698,15 @@
    "secret": false,
    "summary": "Backend pool configuration file (several endpoints with their own limits).",
    "summary_ko": "백엔드 풀 설정 파일 (한도가 각각 다른 여러 접속 지점).",
+   "type": "path"
+  },
+  "LAWLEAN_CC_STATUS": {
+   "allowed": null,
+   "default": null,
+   "scope": "user",
+   "secret": false,
+   "summary": "cc_status.jsonl whose Constitutional Court notes add `-- court:` lines to the Lean header.",
+   "summary_ko": "Lean 머리말에 `-- court:` 줄로 넣을 헌법재판소 결정 표시가 든 cc_status.jsonl.",
    "type": "path"
   },
   "LAWLEAN_DATA": {
@@ -7764,6 +7785,82 @@
    "summary": "Build the base vocabulary files",
    "summary_ko": "기본 어휘 파일 만들기",
    "target": "tool_analysis_base_vocab_build"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.cc-status",
+   "inputs": [
+    {
+     "artifact": "laws",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--input-run",
+     "required": true,
+     "self": false
+    },
+    {
+     "artifact": "tool_output",
+     "from": [
+      "analysis.cc-status"
+     ],
+     "option": "--snapshot",
+     "required": false,
+     "run_of_stage": "official_cc_status",
+     "self": true
+    }
+   ],
+   "kind": "stage",
+   "name": "cc-status",
+   "options": {
+    "input_run": {
+     "help": "Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several.",
+     "help_ko": "해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복.",
+     "multiple": true,
+     "type": "string"
+    },
+    "snapshot": {
+     "help": "Read the same cache files as an earlier run of this analysis (run id or directory).",
+     "help_ko": "이 분석의 이전 실행과 같은 캐시 파일을 읽습니다 (실행 ID 또는 디렉터리).",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "optional": false,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Constitutional Court notes on articles (XK3)",
+   "summary_ko": "조문참고자료의 헌법재판소 결정 표시를 조문별 표로 (XK3)",
+   "target": "official_cc_status"
   },
   {
    "env": [
@@ -18595,6 +18692,7 @@
    "env": [
     "APPDATA",
     "ConEmuANSI",
+    "LAWLEAN_CC_STATUS",
     "LAWLEAN_DATA",
     "LAWLEAN_LAWS",
     "LAWLEAN_OUT",
@@ -18655,6 +18753,7 @@
    "env": [
     "APPDATA",
     "ConEmuANSI",
+    "LAWLEAN_CC_STATUS",
     "LAWLEAN_DATA",
     "LAWLEAN_LAWS",
     "LAWLEAN_OUT",
@@ -18738,6 +18837,7 @@
    "env": [
     "APPDATA",
     "ConEmuANSI",
+    "LAWLEAN_CC_STATUS",
     "LAWLEAN_DATA",
     "LAWLEAN_LAWS",
     "LAWLEAN_OUT",
@@ -18783,6 +18883,7 @@
    "env": [
     "APPDATA",
     "ConEmuANSI",
+    "LAWLEAN_CC_STATUS",
     "LAWLEAN_DATA",
     "LAWLEAN_LAWS",
     "LAWLEAN_OUT",
@@ -18852,6 +18953,7 @@
    "env": [
     "APPDATA",
     "ConEmuANSI",
+    "LAWLEAN_CC_STATUS",
     "LAWLEAN_DATA",
     "LAWLEAN_LAWS",
     "LAWLEAN_OUT",
@@ -18914,6 +19016,7 @@
    "env": [
     "APPDATA",
     "ConEmuANSI",
+    "LAWLEAN_CC_STATUS",
     "LAWLEAN_DATA",
     "LAWLEAN_LAWS",
     "LAWLEAN_OUT",
@@ -18983,6 +19086,7 @@
    "env": [
     "APPDATA",
     "ConEmuANSI",
+    "LAWLEAN_CC_STATUS",
     "LAWLEAN_DATA",
     "LAWLEAN_LAWS",
     "LAWLEAN_OUT",
@@ -19028,6 +19132,7 @@
    "env": [
     "APPDATA",
     "ConEmuANSI",
+    "LAWLEAN_CC_STATUS",
     "LAWLEAN_DATA",
     "LAWLEAN_LAWS",
     "LAWLEAN_OUT",
@@ -19122,6 +19227,7 @@
    "env": [
     "APPDATA",
     "ConEmuANSI",
+    "LAWLEAN_CC_STATUS",
     "LAWLEAN_DATA",
     "LAWLEAN_LAWS",
     "LAWLEAN_OUT",
@@ -19168,6 +19274,7 @@
    "env": [
     "APPDATA",
     "ConEmuANSI",
+    "LAWLEAN_CC_STATUS",
     "LAWLEAN_DATA",
     "LAWLEAN_LAWS",
     "LAWLEAN_OUT",
@@ -19213,6 +19320,7 @@
    "env": [
     "APPDATA",
     "ConEmuANSI",
+    "LAWLEAN_CC_STATUS",
     "LAWLEAN_DATA",
     "LAWLEAN_LAWS",
     "LAWLEAN_OUT",
@@ -19286,6 +19394,7 @@
    "env": [
     "APPDATA",
     "ConEmuANSI",
+    "LAWLEAN_CC_STATUS",
     "LAWLEAN_DATA",
     "LAWLEAN_LAWS",
     "LAWLEAN_OUT",
@@ -19365,6 +19474,7 @@
    "env": [
     "APPDATA",
     "ConEmuANSI",
+    "LAWLEAN_CC_STATUS",
     "LAWLEAN_DATA",
     "LAWLEAN_LAWS",
     "LAWLEAN_OUT",
@@ -19409,6 +19519,7 @@
    "env": [
     "APPDATA",
     "ConEmuANSI",
+    "LAWLEAN_CC_STATUS",
     "LAWLEAN_DATA",
     "LAWLEAN_LAWS",
     "LAWLEAN_OUT",
@@ -19468,6 +19579,7 @@
    "env": [
     "APPDATA",
     "ConEmuANSI",
+    "LAWLEAN_CC_STATUS",
     "LAWLEAN_DATA",
     "LAWLEAN_LAWS",
     "LAWLEAN_OUT",
@@ -19551,6 +19663,7 @@
    "env": [
     "APPDATA",
     "ConEmuANSI",
+    "LAWLEAN_CC_STATUS",
     "LAWLEAN_DATA",
     "LAWLEAN_LAWS",
     "LAWLEAN_OUT",
@@ -20636,7 +20749,8 @@
     "quality.parse-vs-official",
     "quality.unit-hashes",
     "analysis.treaty-refs",
-    "analysis.treaty-implementation"
+    "analysis.treaty-implementation",
+    "analysis.cc-status"
    ],
    "summary": "Run every analysis of the official law.go.kr data whose inputs exist, in plan order (no model calls)",
    "summary_ko": "공식 law.go.kr 자료로 하는 분석을 입력이 있는 것부터 계획 순서대로 실행 (모델 호출 없음)",

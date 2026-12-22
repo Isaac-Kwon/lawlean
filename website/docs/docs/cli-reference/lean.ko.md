@@ -23,7 +23,7 @@ Lean을 템플릿으로 다시 평이한 한국어로
 
 <a href="../command-flow/#lean.backtranslate">명령 흐름</a>
 
-환경 변수: `LAWLEAN_LAWS`, `LAWLEAN_UNITS`
+환경 변수: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`, `LAWLEAN_UNITS`
 
 **예시**
 
@@ -51,7 +51,7 @@ Lean 초안을 모아 컴파일
 
 <a href="../command-flow/#lean.check">명령 흐름</a>
 
-환경 변수: `LAWLEAN_LAWS`
+환경 변수: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
 
 **예시**
 
@@ -79,7 +79,7 @@ lawlean-cli lean check --out <OUT> --lean-root <LEAN_ROOT> --law <LAW>
 
 <a href="../command-flow/#lean.civil-minor-table">명령 흐름</a>
 
-환경 변수: `LAWLEAN_LAWS`
+환경 변수: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
 
 **예시**
 
@@ -109,7 +109,7 @@ sym 문서에서 기호 그룹 하나의 Lean 버전 둘 만들기
 
 <a href="../command-flow/#lean.emit">명령 흐름</a>
 
-환경 변수: `LAWLEAN_LAWS`
+환경 변수: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
 
 **예시**
 
@@ -137,7 +137,7 @@ IR에서 Lean으로의 결정적 변환 (모델 없음)
 
 <a href="../command-flow/#lean.gold-to-lean">명령 흐름</a>
 
-환경 변수: `LAWLEAN_LAWS`
+환경 변수: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
 
 **예시**
 
@@ -169,7 +169,7 @@ sym 문서를 변이시켜 Lean이 변이본을 거부하는지 확인
 
 <a href="../command-flow/#lean.mutants">명령 흐름</a>
 
-환경 변수: `LAWLEAN_LAWS`
+환경 변수: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
 
 **예시**
 
@@ -199,7 +199,7 @@ lawlean-cli lean mutants --sym <SYM>
 
 <a href="../command-flow/#lean.pipa-build">명령 흐름</a>
 
-환경 변수: `LAWLEAN_LAWS`
+환경 변수: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
 
 **예시**
 
@@ -229,7 +229,7 @@ lawlean-cli lean pipa-build
 
 <a href="../command-flow/#lean.sym-lean-batch">명령 흐름</a>
 
-환경 변수: `LAWLEAN_LAWS`
+환경 변수: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
 
 **예시**
 
@@ -264,7 +264,7 @@ Lean 파일을 규범별 또는 선언별로 한국어로 읽기 (모델 없음)
 
 <a href="../command-flow/#lean.to-korean">명령 흐름</a>
 
-환경 변수: `LAWLEAN_LAWS`, `LAWLEAN_UNITS`
+환경 변수: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`, `LAWLEAN_UNITS`
 
 **예시**
 
@@ -277,6 +277,7 @@ lawlean-cli lean to-korean
 | `--lean` (반복 가능) | `string` |  |  | 자유 입력 (text); `@파일` 가능 | 한국어로 읽을 Lean 파일. 규범이나 선언마다 한국어 읽기를 만듭니다. --law로 대신할 수 있습니다. |
 | `--law` | `string` |  |  | `laws`에서 | lean/Lawlean 아래에서 읽을 Lean 파일의 법령 uid (예: L011357). |
 | `--conversion` | `string` |  |  | 자유 입력 (path) | pure.lean 입력의 conversion.json. ASCII 식별자를 법령의 용어로 되돌립니다. |
+| `--lexicon` | `string` |  |  | 자유 입력 (path) | {술어 이름: 한국어 낱말} 형태의 JSON 객체. 읽기에 Lean 이름 대신 이 낱말을 씁니다. |
 | `--mode` | `string` | `declarations` |  | 다음 중 하나 `norms`, `declarations` | `declarations`(기본)는 선언마다 원문, Lean 이름, 읽기를 보여 줍니다. `norms`는 규범별로 재현율을 함께 보여 줍니다(LAWLEAN_UNITS 필요). |
 | `--format` | `string` | `md` |  | 다음 중 하나 `md`, `jsonl`, `tsv` | 출력 형식: `md`(기본), `jsonl`, `tsv`. |
 | `--out` | `string` |  |  | 자유 입력 (path) | 읽기 결과와 manifest.json을 쓸 실행 디렉터리 (기본값 out/runs/<run_id>). |
@@ -295,7 +296,7 @@ Lean 검증 모음 실행
 
 <a href="../command-flow/#lean.validate">명령 흐름</a>
 
-환경 변수: `LAWLEAN_LAWS`
+환경 변수: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
 
 **예시**
 

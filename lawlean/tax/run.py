@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from collections import Counter
 
-from . import chain, ops
+from . import chain, ops, readerview
 
 
 def _jsonl(path, rows) -> int:
@@ -84,6 +84,9 @@ def run(cfg: dict, path_of, params: dict, progress) -> dict:
               f"- checks {nc}: " + (", ".join(f"{k} {v}" for k, v in counts["checks_by_kind"].items()) or "none"),
               f"- gold template: {ng} quantities for an independent judge (`gold_template.tsv`)", ""]
     path_of("summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    view = readerview.build(list(nodes.values()), edges, tables, meta={"rule_table_sha256": r["thash"], "status_filter": cfg.get("status", "all"),
+                            "files": [{k: f[k] for k in ("law", "kind", "effective", "status")} for f in files]})
+    readerview.write(view, path_of("tax_view.json"))
     return {"counts": counts, "run_counts": {"unit": "row", "total": ne},
-            "outputs": ["nodes.jsonl", "edges.jsonl", "rate_tables.jsonl", "checks.jsonl", "gold_template.tsv", "summary.json", "summary.md"],
+            "outputs": ["nodes.jsonl", "edges.jsonl", "rate_tables.jsonl", "checks.jsonl", "gold_template.tsv", "summary.json", "summary.md", "tax_view.json"],
             "artifacts": {}}

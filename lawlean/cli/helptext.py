@@ -212,6 +212,7 @@ BY_COMMAND: dict[str, dict[str, str]] = {
     "lean.to-korean": {"lean": "Lean files to read (a norm or a declaration each gets a Korean reading); or use --law.",
         "law": "Law uid whose Lean files under lean/Lawlean are read, for example L011357.",
         "conversion": "conversion.json of a pure.lean input; turns the ASCII identifiers back into the statute's terms.",
+        "lexicon": "JSON object {predicate name: Korean word}; the readings use these words instead of the Lean names.",
         "mode": "`declarations` (default): every declaration with its source text, Lean name and reading; `norms`: norms with recall figures (needs LAWLEAN_UNITS).",
         "format": "Output format: `md` (default), `jsonl` or `tsv`.",
         "out": "Run directory for the reading and manifest.json (default: out/runs/<run_id>)."},
@@ -327,6 +328,7 @@ STAGE_PARAM: dict[tuple[str, str], str] = {
     ("q6_coverage", "mismatches"): "mismatches.tsv of the recovery run (default: next to the sym run).",
     ("q6_coverage", "compare"): "answers.jsonl of a lawlean-ml gate run: also writes m52_comparison.md.",
     ("lawmap", "audited_cross_law_refs"): "Audited number of cross-law references, shown beside the reconciliation.",
+    ("03d_legal_checks", "cc_status"): "cc_status.jsonl of `analysis cc-status` (court notes of the law.go.kr cache): its notes join cc_decisions.jsonl.",
     ("17_check", "aux"): "Directory with legal/cc_decisions.jsonl and temporal/drift.csv, for when the inputs have none.",
     ("batch_map", "data"): "Data directory the batch records refer to.",
     ("batch_map", "config"): "Configuration file of the batch planner.",
@@ -339,6 +341,7 @@ KO: dict[str, str] = {
     "Law uid whose Lean files under lean/Lawlean are read, for example L011357.": "lean/Lawlean 아래에서 읽을 Lean 파일의 법령 uid (예: L011357).",
     "conversion.json of a pure.lean input; turns the ASCII identifiers back into the statute's terms.": "pure.lean 입력의 conversion.json. ASCII 식별자를 법령의 용어로 되돌립니다.",
     "`declarations` (default): every declaration with its source text, Lean name and reading; `norms`: norms with recall figures (needs LAWLEAN_UNITS).": "`declarations`(기본)는 선언마다 원문, Lean 이름, 읽기를 보여 줍니다. `norms`는 규범별로 재현율을 함께 보여 줍니다(LAWLEAN_UNITS 필요).",
+    "JSON object {predicate name: Korean word}; the readings use these words instead of the Lean names.": "{술어 이름: 한국어 낱말} 형태의 JSON 객체. 읽기에 Lean 이름 대신 이 낱말을 씁니다.",
     "Output format: `md` (default), `jsonl` or `tsv`.": "출력 형식: `md`(기본), `jsonl`, `tsv`.",
     "Run directory for the reading and manifest.json (default: out/runs/<run_id>).": "읽기 결과와 manifest.json을 쓸 실행 디렉터리 (기본값 out/runs/<run_id>).",
     "Add the optional string reading_ko, a Korean reading of the Lean, to every norm record.": "모든 규범 레코드에 선택 문자열 reading_ko(Lean의 한국어 읽기)를 더합니다.",
@@ -1115,6 +1118,8 @@ KO: dict[str, str] = {
         "대조 결과 옆에 보여 줄, 검증을 마친 법령 간 참조 수입니다.",
     "Directory with legal/cc_decisions.jsonl and temporal/drift.csv, for when the inputs have none.":
         "입력에 없을 때 쓸 legal/cc_decisions.jsonl과 temporal/drift.csv가 든 디렉터리입니다.",
+    "cc_status.jsonl of `analysis cc-status` (court notes of the law.go.kr cache): its notes join cc_decisions.jsonl.":
+        "`analysis cc-status`가 만든 cc_status.jsonl(law.go.kr 캐시의 헌재 결정 표시)입니다. 이 표시가 cc_decisions.jsonl에 합쳐집니다.",
     "Data directory the batch records refer to.":
         "배치 기록이 가리키는 데이터 디렉터리입니다.",
     "Configuration file of the batch planner.":

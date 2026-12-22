@@ -110,3 +110,14 @@ def test_cli_to_korean_writes_manifest(tmp_path, monkeypatch):
     assert (out / "manifest.json").is_file()
     rows = [json.loads(l) for l in (out / "reading.jsonl").read_text(encoding="utf-8").splitlines()]
     assert any(r["kind"] == "norm" for r in rows)
+
+
+def test_compare_applies_the_lexicon_to_the_reading():
+    import re
+    path = EXAMPLES / "PIPA_A15.lean"
+    names = set(re.findall(r"«([^»]+)»", path.read_text(encoding="utf-8")))
+    lex = {n: n + "Q}" for n in names}
+    plain = rows(path)["A15.P1"]
+    said = {r["norm"]: r for r in B.compare_file(path, units=UNITS, lexicon=lex)}["A15.P1"]
+    assert "Q}" not in plain["back"] and "Q}" in said["back"]
+    assert said["src"] == plain["src"] and said["source_objects"] == plain["source_objects"]

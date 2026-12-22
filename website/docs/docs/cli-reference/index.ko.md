@@ -1,12 +1,12 @@
 # 명령 레퍼런스
 
-`lawlean-cli schema --json`(`lawlean.cli-schema/v1`)에서 생성한 `lawlean-cli`의 모든 명령입니다. 그룹 9개, 명령 185개, 옵션 2292개를 담고 있습니다. 명령줄이 어떻게 만들어지는지는 [대화형 설명기](explorer.md)에서, 명령이 무엇을 읽고 쓰는지는 [명령 흐름](command-flow.md)에서 볼 수 있습니다.
+`lawlean-cli schema --json`(`lawlean.cli-schema/v1`)에서 생성한 `lawlean-cli`의 모든 명령입니다. 그룹 9개, 명령 186개, 옵션 2308개를 담고 있습니다. 명령줄이 어떻게 만들어지는지는 [대화형 설명기](explorer.md)에서, 명령이 무엇을 읽고 쓰는지는 [명령 흐름](command-flow.md)에서 볼 수 있습니다.
 
 | 그룹 | 명령 | 요약 |
 |---|---|---|
 | [`collection`](collection.md) | 11 | 입력을 모으고 열거합니다: 말뭉치, law.go.kr 공개 API 응답, 법원 결정. |
 | [`graph`](graph.md) | 11 | 법령, 조문, 용어의 참조 그래프. 그래프 비교와 보기. |
-| [`analysis`](analysis.md) | 106 | 말뭉치와 그래프에 대한 규칙 기반 분석. |
+| [`analysis`](analysis.md) | 107 | 말뭉치와 그래프에 대한 규칙 기반 분석. |
 | [`llm`](llm.md) | 16 | 모델 작업: 조문별 분석, 심볼릭 IR, 배치, 벤치마크. |
 | [`quality`](quality.md) | 13 | 답과 참조의 점검. |
 | [`lean`](lean.md) | 10 | Lean 생성, 컴파일, 검증. |
@@ -26,6 +26,7 @@ lawlean이 읽는 모든 환경 변수입니다. 키는 비밀값이라 어디�
 | `LAWGO_OC` | user | `string` | 비밀값 | law.go.kr 공개 API의 OC 키. | 공개 API를 호출하는 명령은 안내 문구와 함께 멈춥니다. | 5 |
 | `LAWLEAN_BACKEND` | user | `ollama | openai | openrouter | anthropic` | `ollama` | 모델 백엔드. | ollama를 씁니다. | 17 |
 | `LAWLEAN_BACKENDS` | user | `path` |  | 백엔드 풀 설정 파일 (한도가 각각 다른 여러 접속 지점). | 백엔드 하나를 씁니다. | 17 |
+| `LAWLEAN_CC_STATUS` | user | `path` |  | Lean 머리말에 `-- court:` 줄로 넣을 헌법재판소 결정 표시가 든 cc_status.jsonl. | court 줄을 쓰지 않습니다. | 16 |
 | `LAWLEAN_DATA` | user | `path` |  | 말뭉치(legalize-kr, admrule-kr, ordinance-kr)가 있는 디렉터리. | <작업 공간>/data를 씁니다 (또는 lawlean.toml의 경로). | 전체 |
 | `LAWLEAN_DESKTOP` | user | `path` |  | lawlean-gui가 시작할 lawlean-desktop 체크아웃. | 체크아웃 옆의 lawlean-desktop을 씁니다. | 없음 (진입점) |
 | `LAWLEAN_EFFORT` | user | `string` |  | Anthropic 백엔드의 추론 강도. | 모델의 기본값을 씁니다. | 17 |
