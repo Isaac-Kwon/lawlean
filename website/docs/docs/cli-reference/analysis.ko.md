@@ -125,6 +125,11 @@
 | [`temporal`](#analysis-temporal) | 개정 이력을 따르는 시간축 (전체 이력 필요) |
 | [`term-clusters`](#analysis-term-clusters) | 빈출 용어와 군집 |
 | [`term-types`](#analysis-term-types) | 규칙 기반 용어 유형 |
+| [`terms-apply`](#analysis-terms-apply) | 용어 관계: 조사 실행의 후보에 결과 열(설명됨, 잠정, 열린 관계, 관계 없음)을 더함. 어떤 후보도 버리지 않음 |
+| [`terms-build`](#analysis-terms-build) | 용어 관계: 데이터 파일(vocab/terms)을 고정된 그래프에 맞춰 점검하고, 근거 경로가 있는 폐포를 만들어 용어 실행으로 씀 |
+| [`terms-check`](#analysis-terms-check) | 용어 관계: 용어 실행의 일관성 점검 C0-C8(엄격한 부분집합 순환, 서로소와 부분집합 충돌, 범위, 출처, 해석). 충돌이 있으면 종료 코드 1 |
+| [`terms-lean`](#analysis-terms-lean) | 용어 관계: Lean 모듈 Lawlean.Terms 생성(관계는 상태별 가정 묶음, 이견이 있는 해석은 별도 명제). 원하면 빌드까지 실행 |
+| [`terms-status`](#analysis-terms-status) | 용어 관계: 유형과 상태별 개수, 열린 관계, 작업 목록의 앞부분 |
 | [`translation-status`](#analysis-translation-status) | 단위별 번역 상태(유형 있음, 구조만, 불투명, 미분할, 건너뜀)와 숫자 정합 범위 (XK9) |
 | [`treaty-implementation`](#analysis-treaty-implementation) | 조약을 이행하는 법령의 연결표 (G2) |
 | [`treaty-refs`](#analysis-treaty-refs) | 법령에 인용된 조약명과 조문을 law.go.kr 조약 기록에 대조 (G1) |
@@ -3879,6 +3884,140 @@ lawlean-cli analysis term-types --job
 | `--quiet` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
 | `--input-run` (반복 가능) (공통) | `string` |  |  | `runs`에서 | 해당 산출 단계의 현재 실행 대신 이 실행의 산출물을 입력으로 씁니다. 여러 개면 반복. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis terms-apply` { #analysis-terms-apply }
+
+용어 관계: 조사 실행의 후보에 결과 열(설명됨, 잠정, 열린 관계, 관계 없음)을 더함. 어떤 후보도 버리지 않음
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.terms-apply">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis terms-apply --run <RUN> --holders <HOLDERS>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--run` | `string` |  | 예 | `runs`에서 | 적용할 데이터와 폐포가 든 용어 실행. |
+| `--holders` | `string` |  | 예 | 자유 입력 (text) | candidates.tsv와 low_priority.tsv에 결과 열을 더할 주체 조사 실행. |
+| `--allow-conflicts` | `boolean` | `false` |  | 켜고 끄는 스위치 | 용어 실행에 일관성 충돌이 있어도 적용합니다. |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 대시보드 대신 일반 줄로 출력합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis terms-build` { #analysis-terms-build }
+
+용어 관계: 데이터 파일(vocab/terms)을 고정된 그래프에 맞춰 점검하고, 근거 경로가 있는 폐포를 만들어 용어 실행으로 씀
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.terms-build">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis terms-build --graph <GRAPH>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--graph` | `string` |  | 예 | `runs`에서 | laws.jsonl과 units.jsonl이 있는 그래프 실행. 용어 데이터의 모든 인용을 해당 단위의 글과 대조합니다. |
+| `--data` | `path` |  |  | `data_dirs`에서 | terms.tsv, relations.jsonl, anchors.tsv, families.tsv, policy.json이 있는 디렉터리(기본값 vocab/terms). |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 대시보드 대신 일반 줄로 출력합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis terms-check` { #analysis-terms-check }
+
+용어 관계: 용어 실행의 일관성 점검 C0-C8(엄격한 부분집합 순환, 서로소와 부분집합 충돌, 범위, 출처, 해석). 충돌이 있으면 종료 코드 1
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.terms-check">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis terms-check --run <RUN>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--run` | `string` |  | 예 | `runs`에서 | 점검할 용어 실행(out/runs 아래의 id 또는 디렉터리). |
+| `--graph` | `string` |  |  | `runs`에서 | C6 출처 점검에 쓸 그래프 실행(기본값: 용어 실행을 만들 때 읽은 그래프 실행). |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 대시보드 대신 일반 줄로 출력합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis terms-lean` { #analysis-terms-lean }
+
+용어 관계: Lean 모듈 Lawlean.Terms 생성(관계는 상태별 가정 묶음, 이견이 있는 해석은 별도 명제). 원하면 빌드까지 실행
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `lean`
+
+<a href="../command-flow/#analysis.terms-lean">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis terms-lean --run <RUN>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--run` | `string` |  | 예 | `runs`에서 | Lean 모듈을 만들 때 데이터를 읽을 용어 실행. |
+| `--install` | `boolean` | `false` |  | 켜고 끄는 스위치 | 만든 파일을 Lean 프로젝트(lean/Lawlean/Terms)에도 씁니다. |
+| `--lean-dir` | `path` |  |  | `lean_dirs`에서 | Lean 프로젝트 디렉터리(기본값: 이 저장소의 lean/). |
+| `--build` | `boolean` | `false` |  | 켜고 끄는 스위치 | Lean 프로젝트에서 `lake build Lawlean.Terms`를 실행하고 결과를 기록합니다. |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 대시보드 대신 일반 줄로 출력합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis terms-status` { #analysis-terms-status }
+
+용어 관계: 유형과 상태별 개수, 열린 관계, 작업 목록의 앞부분
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.terms-status">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis terms-status
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--run` | `string` |  |  | `runs`에서 | 요약할 용어 실행(기본값: vocab/terms의 데이터 파일). |
+| `--data` | `path` |  |  | `data_dirs`에서 | 실행을 주지 않을 때 요약할 데이터 디렉터리. |
+| `--json` | `boolean` | `false` |  | 켜고 끄는 스위치 | 기계가 읽을 수 있는 JSON으로 출력합니다. |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 대시보드 대신 일반 줄로 출력합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |

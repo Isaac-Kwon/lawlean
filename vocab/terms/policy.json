@@ -1,0 +1,15 @@
+{
+ "schema": "lawlean.terms-policy/v1",
+ "note": "Choices the owner has not answered yet (DESIGN section 9) live here, not in code. Changing a value changes the output of `terms apply`; the run manifest records the policy file hash.",
+ "inferred_outcome": "provisional",
+ "inferred_review_queue": true,
+ "treaty_status": "inferred",
+ "status_overrides": {},
+ "sibling_outlier": "hint",
+ "default_sense": {
+  "사용자": "사용자#employer",
+  "피고": "피고#civil",
+  "검사": "검사#prosecutor"
+ },
+ "derived_lean": "all"
+}

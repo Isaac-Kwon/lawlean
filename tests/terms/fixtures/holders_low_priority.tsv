@@ -1,0 +1,13 @@
+rank	score	law	law_title	force	scope	uid_a	holder_a	uid_b	holder_b	tag	low_reason
+1	0.7	L011175	국민영양관리법	in_force	same_article	L011175.A5.P1	누구든지	L011175.A5.P2	모든 국민	must_vs_ban	effort_vs_ban
+41	0.33	L011316	국립대학법인 서울대학교 설립ㆍ운영에 관한 법률	in_force	same_article	L011316.A22.P2	지방자치단체	L011316.A22.P3	국가		public
+81	0.33	L009677	국가과학기술 경쟁력 강화를 위한 이공계지원 특별법	not_yet_in_force	same_article	L009677.A15.P1	국가 및 지방자치단체	L009677.A15.P2	정부		public
+121	0.33	L011436	뿌리산업 진흥과 첨단화에 관한 법률	in_force	same_article	L011436.A3.P1	국가	L011436.A3.P2	지방자치단체		public
+161	0.33	L014152	기후위기 대응을 위한 탄소중립ㆍ녹색성장 기본법	not_yet_in_force	same_article	L014152.A29.P1	국가와 지방자치단체	L014152.A29.P2	정부		public
+201	0.33	L000155	자원의 절약과 재활용촉진에 관한 법률	not_yet_in_force	same_article	L000155.A31.P1	국가나 지방자치단체	L000155.A31.P2	정부		public
+241	0.231	L014190	임업ㆍ산림 공익기능 증진을 위한 직접지불제도 운영에 관한 법률	in_force	same_article	L014190.A3.P1	국가	L014190.A3.P2	국가와 지방자치단체	list_subset	public
+281	0.231	L001638	도로교통법	not_yet_in_force	same_article	L001638.A138_2.P1	국가	L001638.A138_2.P2	국가 또는 지방자치단체	list_subset	public
+321	0.231	L001504	가축전염병 예방법	not_yet_in_force	same_article	L001504.A50.P1	국가나 지방자치단체	L001504.A50.P2	국가	list_subset	public
+361	0.231	L000178	의사상자 등 예우 및 지원에 관한 법률	in_force	same_article	L000178.A7_2.P1	국가와 지방자치단체	L000178.A7_2.P2	국가	list_subset	public
+401	0.231	L012227	노후거점산업단지의 활력증진 및 경쟁력강화를 위한 특별법	in_force	same_article	L012227.A3.P1	국가 및 지방자치단체	L012227.A3.P2	지방자치단체	list_subset	public
+441	0.231	L010708	건강검진기본법	in_force	same_article	L010708.A5.P2	국가	L010708.A5.P3	국가와 지방자치단체	list_subset	public

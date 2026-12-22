@@ -1,0 +1,64 @@
+rank	score	law	law_title	force	scope	uid_a	holder_a	uid_b	holder_b	tag
+1	1	L010444	가족관계의 등록 등에 관한 법률	in_force	same_article	L010444.A35.P1	재외국민	L010444.A35.P2	국민	
+2	1	L010458	국민의 형사재판 참여에 관한 법률	in_force	same_article	L010458.A3.P1	누구든지	L010458.A3.P2	국민	
+3	1	L001725	공직선거법	in_force	same_article	L001725.A16.P2	국민	L001725.A16.P3	주민	
+4	0.8	L000030	정보통신망 이용촉진 및 정보보호 등에 관한 법률	in_force	same_article	L000030.A44_11.P1	누구든지	L000030.A44_11.P2	피고	
+5	0.8	L001444	대한민국헌법	in_force	same_unit	L001444.A27.P3	모든 국민	L001444.A27.P3	형사피고인	
+6	0.8	L001707	출입국관리법	in_force	same_article	L001707.A18.P2	외국인	L001707.A18.P3	누구든지	
+7	0.8	L008494	출입국관리법 시행규칙	in_force	same_article	L008494.A77.P4	외국인	L008494.A77.P5	국민	
+8	0.7	L001444	대한민국헌법	in_force	same_article	L001444.A39.P1	모든 국민	L001444.A39.P2	누구든지	
+9	0.7	L014071	인신매매등방지 및 피해자보호 등에 관한 법률	in_force	same_article	L014071.A4.P1	범죄피해자	L014071.A4.P2	피해자	
+10	0.6957	L001707	출입국관리법	in_force	same_article	L001707.A18.P2	외국인	L001707.A18.P4	누구든지	
+11	0.64	L001444	대한민국헌법	in_force	same_unit	L001444.A12.P4	누구든지	L001444.A12.P4	형사피고인	
+12	0.6154	L001444	대한민국헌법	in_force	same_article	L001444.A27.P1	모든 국민	L001444.A27.P3	형사피고인	
+13	0.6154	L001707	출입국관리법	in_force	same_article	L001707.A18.P2	외국인	L001707.A18.P5	누구든지	
+14	0.6087	L001721	정치자금법	in_force	same_article	L001721.A22.P1	개인	L001721.A22.P3	누구든지	must_vs_ban
+15	0.6087	L001725	공직선거법	in_force	same_article	L001725.A16.P1	국민	L001725.A16.P3	주민	
+16	0.56	L001444	대한민국헌법	in_force	same_article	L001444.A12.P4	형사피고인	L001444.A12.P5	누구든지	
+17	0.5	L001444	대한민국헌법	in_force	same_unit	L001444.A11.P1	모든 국민	L001444.A11.P1	누구든지	
+18	0.5	L001444	대한민국헌법	in_force	same_unit	L001444.A12.P1	모든 국민	L001444.A12.P1	누구든지	
+19	0.49	L010444	가족관계의 등록 등에 관한 법률	in_force	adjacent_article	L010444.A34	재외국민	L010444.A35.P2	국민	
+20	0.49	L000170	환경분쟁 조정 및 환경피해 구제 등에 관한 법률	in_force	adjacent_article	L000170.A26.P4	누구든지	L000170.A27.P1	국민	
+21	0.49	L000218	응급의료에 관한 법률	not_yet_in_force	adjacent_article	L000218.A4.P1	모든 국민	L000218.A5.P1	누구든지	
+22	0.49	L001655	주민등록법	in_force	same_article	L001655.A10.P1	주민	L001655.A10.P2	누구든지	must_vs_ban
+23	0.49	L001655	주민등록법	in_force	same_article	L001655.A10_2.P1	재외국민	L001655.A10_2.P2	누구든지	must_vs_ban
+24	0.487	L001444	대한민국헌법	in_force	same_article	L001444.A27.P2	국민	L001444.A27.P3	형사피고인	
+25	0.4828	L001444	대한민국헌법	in_force	same_article	L001444.A12.P1	모든 국민	L001444.A12.P4	누구든지	
+26	0.4231	L001872	근로기준법	in_force	same_article	L001872.A74.P6	사업주	L001872.A74.P9	사용자	
+27	0.4174	L001707	출입국관리법	in_force	same_article	L001707.A7.P2	외국인	L001707.A7.P4	국민	both_defined
+28	0.4	L001444	대한민국헌법	in_force	same_article	L001444.A12.P1	누구든지	L001444.A12.P2	모든 국민	
+29	0.4	L002029	보건의료기본법	not_yet_in_force	same_article	L002029.A14.P2	누구든지	L002029.A14.P3	모든 국민	
+30	0.392	L010162	제주특별자치도 설치 및 국제자유도시 조성을 위한 특별법	not_yet_in_force	adjacent_article	L010162.A198.P2	외국인	L010162.A199.P1	누구든지	
+31	0.392	L010162	제주특별자치도 설치 및 국제자유도시 조성을 위한 특별법	not_yet_in_force	adjacent_article	L010162.A198.P2	외국인	L010162.A199.P2	누구든지	
+32	0.392	L001427	상훈법	in_force	adjacent_article	L001427.A1	국민이나 외국인	L001427.A2	국민	
+33	0.392	L001444	대한민국헌법	in_force	adjacent_article	L001444.A28	형사피의자 또는 형사피고인	L001444.A29.P1	국민	
+34	0.392	L002016	환경영향평가법	in_force	same_article	L002016.A3.P1	국가, 지방자치단체 및 사업자	L002016.A3.P2	국가, 지방자치단체, 사업자 및 국민	list_subset
+35	0.385	L000173	환경정책기본법	in_force	same_article	L000173.A8.P2	사업자	L000173.A8.P3	국가, 지방자치단체 및 사업자	list_subset
+36	0.385	L001763	장애인고용촉진 및 직업재활법	not_yet_in_force	same_article	L001763.A5_2.P1	사업주	L001763.A5_2.P2	사업주 및 근로자	list_subset
+37	0.385	L001763	장애인고용촉진 및 직업재활법	not_yet_in_force	same_article	L001763.A5_2.P2	사업주 및 근로자	L001763.A5_2.P3	사업주	list_subset
+38	0.385	L001781	국민연금법	in_force	same_article	L001781.A8.P1	근로자와 사용자	L001781.A8.P2	근로자	list_subset
+39	0.385	L001507	축산물 위생관리법	in_force	same_article	L001507.A29.P1	영업자 및 종업원	L001507.A29.P2	영업자	list_subset
+40	0.385	L009589	고용보험 및 산업재해보상보험의 보험료징수 등에 관한 법률	in_force	same_article	L009589.A5.P2	사업주와 근로자	L009589.A5.P3	사업주	list_subset
+41	0.3478	L001444	대한민국헌법	in_force	same_article	L001444.A12.P2	모든 국민	L001444.A12.P4	누구든지	
+42	0.3448	L001444	대한민국헌법	in_force	same_article	L001444.A21.P1	모든 국민	L001444.A21.P4	피해자	
+43	0.343	L001655	주민등록법	in_force	adjacent_article	L001655.A10.P1	주민	L001655.A10_2.P1	재외국민	class_split
+44	0.3348	L009589	고용보험 및 산업재해보상보험의 보험료징수 등에 관한 법률	in_force	same_article	L009589.A5.P2	사업주와 근로자	L009589.A5.P4	사업주	list_subset
+45	0.3348	L009589	고용보험 및 산업재해보상보험의 보험료징수 등에 관한 법률	in_force	same_article	L009589.A5.P1	사업주와 근로자	L009589.A5.P3	사업주	list_subset
+46	0.3348	L001507	축산물 위생관리법	in_force	same_article	L001507.A29.P1	영업자 및 종업원	L001507.A29.P3	영업자	list_subset
+47	0.3348	L001872	근로기준법	in_force	same_article	L001872.A74.P6	사업주	L001872.A74.P8	사용자	
+48	0.3267	L000001	재외국민등록법	in_force	adjacent_article	L000001.A2	국민	L000001.A3	재외국민	
+49	0.3267	L000218	응급의료에 관한 법률	not_yet_in_force	adjacent_article	L000218.A4.P1	모든 국민	L000218.A5.P2	누구든지	
+50	0.3267	L000218	응급의료에 관한 법률	not_yet_in_force	adjacent_article	L000218.A4.P2	모든 국민	L000218.A5.P1	누구든지	
+51	0.3267	L000218	응급의료에 관한 법률	not_yet_in_force	adjacent_article	L000218.A4.P2	모든 국민	L000218.A5.P2	누구든지	
+52	0.3267	L000412	동물보호법	not_yet_in_force	adjacent_article	L000412.A3	누구든지	L000412.A4.P6	모든 국민	
+53	0.3267	L001444	대한민국헌법	in_force	adjacent_article	L001444.A27.P4	형사피고인	L001444.A28	형사피의자 또는 형사피고인	
+54	0.3267	L001725	공직선거법	in_force	adjacent_article	L001725.A15.P1	국민	L001725.A16.P3	주민	
+55	0.3136	L000173	환경정책기본법	in_force	adjacent_article	L000173.A1	국민	L000173.A2.P1	국가, 지방자치단체, 사업자 및 국민	
+56	0.3136	L001707	출입국관리법	in_force	adjacent_article	L001707.A6.P1	국민	L001707.A7.P4	국민	both_defined
+57	0.3043	L001444	대한민국헌법	in_force	same_article	L001444.A27.P3	형사피고인	L001444.A27.P5	형사피해자	
+58	0.2962	L001805	식품위생법	not_yet_in_force	same_article	L001805.A48.P5	영업자와 종업원	L001805.A48.P9	영업자	list_subset
+59	0.2962	L009589	고용보험 및 산업재해보상보험의 보험료징수 등에 관한 법률	in_force	same_article	L009589.A5.P1	사업주와 근로자	L009589.A5.P4	사업주	list_subset
+60	0.2688	L000173	환경정책기본법	in_force	same_article	L000173.A2.P1	국가, 지방자치단체, 사업자 및 국민	L000173.A2.P2	국가와 지방자치단체	list_subset
+61	0.2655	L001805	식품위생법	not_yet_in_force	same_article	L001805.A48.P5	영업자와 종업원	L001805.A48.P10	영업자	list_subset
+62	0.2655	L001805	식품위생법	not_yet_in_force	same_article	L001805.A48.P2	영업자	L001805.A48.P5	영업자와 종업원	list_subset
+63	0.2287	L001170	재외국민의 가족관계등록 창설, 가족관계등록부 정정 및 가족관계등록부 정리에 관한 특례법	in_force	adjacent_article	L001170.A2.I1	국민	L001170.A3.P1	재외국민	
