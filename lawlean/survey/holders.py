@@ -143,8 +143,11 @@ def _reject(s: str, m, rx_is_subj: bool) -> bool:
         cm = RE_COND_AFTER.match(rest) if p in ("이", "가") else None
         if cm and len(rest[cm.end():].strip(" .,")) >= 4:
             fams = {LEX[k][1] for k in RE_ITEM.findall(h)}
-            if not (fams <= RIGHTS_FAMILIES and re.match(r"\s*(?:다만|단)\s*[,，]", s)):
-                return True                    # subject of a conditional clause with more clauses to follow; only a rights holder of a proviso stays
+            main = rest[cm.end():]
+            rights = fams <= RIGHTS_FAMILIES
+            keep = rights and (re.match(r"\s*(?:다만|단)\s*[,，]", s) or (re.search(r"하여야|아니\s*된다|할\s*수\s*없다", main) and "준용" not in main))
+            if not keep:
+                return True                    # subject of a conditional clause with more clauses to follow; a rights holder stays in a proviso or when the main clause is its own duty
     if "검사" in h and RE_HOMONYM_INSPECT.search(s):
         return True
     if "사용자" in h and RE_HOMONYM_USER.search(s):
@@ -282,8 +285,10 @@ def score_pair(a: Slot, b: Slot, dist: int, cross_article: bool, keys: tuple[set
     if sc < THRESHOLD:
         return None                            # the threshold is on the content score; the weights below only re-rank
     first = lambda x: x.uid.split(".")[1:2] == ["A1"]
-    if a.title in LOW_TITLES or b.title in LOW_TITLES or first(a) or first(b):
-        sc *= 0.6                              # purpose, basic principle, definition articles
+    if a.title in DEF_TITLES or b.title in DEF_TITLES:
+        sc *= 0.6                              # definition articles
+    elif a.title in LOW_TITLES or b.title in LOW_TITLES or first(a) or first(b):
+        sc *= 0.8                              # purpose and basic-principle articles
     if RE_DEF_END.search(a.text) or RE_DEF_END.search(b.text):
         sc *= 0.7                              # chapeau / item of a definition ("… 사람을 말한다")
     tag = ""

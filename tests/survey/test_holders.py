@@ -278,3 +278,8 @@ def test_ranking_tags_keep_the_row_with_a_lower_score():
     assert ban and ban[0]["tag"] == "must_vs_ban"
     split = mk("국민은 신청 서류를 제출한다.", "누구든지 재외국민을 제외하고 신청 서류를 접수한다.")
     assert split and split[0]["tag"] == "class_split"
+
+
+def test_condition_clause_subject_that_owes_the_main_duty_stays():
+    assert _holders("재외국민이 증서를 작성한 경우에는 3개월 이내에 등본을 제출하여야 한다.") == {"재외국민"}
+    assert _holders("외국인이 이동하려는 경우 운수업자의 의무에 관하여 법을 준용할 수 있다.") is None
