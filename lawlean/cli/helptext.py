@@ -719,6 +719,8 @@ KO: dict[str, str] = {
         "새 실행 디렉터리에서 시작합니다",
     "Skip building the closure index (faster, but closure queries are unavailable).":
         "폐포 색인 만들기를 건너뜁니다 (빠르지만 폐포 질의를 쓸 수 없습니다).",
+    "Print machine-readable JSON.": "기계가 읽을 수 있는 JSON으로 출력합니다.",
+    "Print plain lines instead of the dashboard.": "대시보드 대신 일반 줄로 출력합니다.",
     "Print plain lines instead of the full-screen dashboard.":
         "전체 화면 대시보드 대신 일반 줄로 출력합니다.",
     "Free text recorded in the run manifest.":

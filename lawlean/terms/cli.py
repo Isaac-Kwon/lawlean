@@ -33,7 +33,7 @@ from lawlean.quality import runio
 
 from . import apply as apply_mod
 from . import check as check_mod
-from . import leangen, load
+from . import leangen, load, review
 from .closure import Closure
 from .model import KNOWN, OPEN
 
@@ -206,7 +206,7 @@ README = """# Terms applied to the holders survey
 Term run: {terms_run}. Holders run: {holders_run}. Policy: {policy}.
 
 Every candidate of the survey is kept; the columns `terms_a`, `terms_b`, `rel_outcome`, `rel_status`, `rel_effect`, `rel_ids`,
-`rel_why`, `rel_queue` and `sibling_outlier` are added. `candidates.tsv` and `low_priority.tsv` have the same columns.
+`rel_why`, `rel_queue` and `sibling_outlier` are added. `owner_review.md` and `owner_review.tsv` list every item that needs a human judgement (stable item ids; defaults apply until answered). `candidates.tsv` and `low_priority.tsv` have the same columns.
 
 What the outcome says:
 
@@ -256,6 +256,9 @@ def cmd_apply(a, say) -> int:
             e["examples"] = " ".join((e["examples"] + " " + w["examples"]).split()[:3])
         wl = sorted(merged.values(), key=lambda w: (-w["candidates"], w["term_a"], w["term_b"]))
         write_tsv(lf.out("worklist.tsv"), ["kind", "term_a", "term_b", "candidates", "examples"], wl)
+        items = review.collect(data, out_rows, low_rows, wl)
+        write_tsv(lf.out("owner_review.tsv", "survey"), review.COLUMNS, items)
+        atomicio.write_text(lf.out("owner_review.md", "doc"), review.markdown(items))
         summ = apply_mod.summarize(out_rows, low_rows)
         summ.update(policy={k: data.policy.get(k) for k in ("inferred_outcome", "inferred_review_queue", "treaty_status", "status_overrides", "sibling_outlier")},
                     candidates_total=len(out_rows), low_priority_total=len(low_rows), worklist_pairs=len(wl),
@@ -263,7 +266,7 @@ def cmd_apply(a, say) -> int:
         write_json(lf.out("effect_counts.json"), summ)
         atomicio.write_text(lf.out("README.md", "doc"), README.format(terms_run=params["terms_run"], holders_run=params["holders_run"],
                                                                    policy=json.dumps(summ["policy"], ensure_ascii=False, sort_keys=True)))
-        lf.counts = {"candidates": len(out_rows), "low_priority": len(low_rows), "worklist_pairs": len(wl), "review_queue": summ["review_queue"]}
+        lf.counts = {"candidates": len(out_rows), "low_priority": len(low_rows), "worklist_pairs": len(wl), "review_queue": summ["review_queue"], "owner_review_items": len(items)}
         lf.notes = {"outcomes": summ["candidates"]}
     _print_result(lf, a)
     return 0
@@ -345,7 +348,7 @@ def build_parser() -> argparse.ArgumentParser:
     def common(p, out=True):
         if out:
             p.add_argument("--out", type=Path, help="write the outputs here instead of a new run (the platform tool wrapper does this)")
-        p.add_argument("--plain", "--no-tui", action="store_true", help="no status lines; print only the result")
+        p.add_argument("--plain", "--no-tui", action="store_true", help="Print plain lines instead of the dashboard.")
 
     p = sub.add_parser("build", help="data files -> terms run: normalised copies, closure.jsonl, check.json", description="Read vocab/terms, check it against the pinned graph (C0-C8), derive the closure and write a terms run.")
     p.add_argument("--graph", required=True, help="graph run (id under out/runs or directory) with laws.jsonl and units.jsonl")
@@ -373,7 +376,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("status", help="counts by type and status, open relations, worklist head", description="Summary of the data files, or of a terms run.")
     p.add_argument("--run", help="terms run (default: the data files of vocab/terms)")
     p.add_argument("--data", type=Path, help="data directory when no run is given")
-    p.add_argument("--json", action="store_true", help="print the summary as JSON")
+    p.add_argument("--json", action="store_true", help="Print machine-readable JSON.")
     common(p, out=False)
     p.set_defaults(fn=cmd_status)
     return ap

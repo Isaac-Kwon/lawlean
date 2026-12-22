@@ -101,3 +101,17 @@ def test_the_five_commands_are_registered_as_tools_with_the_options_of_the_parse
         spec = tools.spec_for(t)
         assert {o["dest"] for o in spec["options"]} >= {"plain"}
     assert names["terms-build"].out_flag == "out" and names["terms-status"].out_flag is None
+
+
+def test_owner_review_items_are_stable_and_complete():
+    from lawlean.terms import review
+    from tests.terms.conftest import make_data, rel
+    d = make_data(extra_rels=[rel("TR-91", "subset", "외국인", "사람", status="inferred"),
+                              rel("TR-92", "subset", "사람", "외국인", status="unknown")])
+    rows = [{"rank": "1", "rel_outcome": "explained_inferred_provisional", "rel_ids": "TR-91"}]
+    wl = [{"kind": "term", "term_a": "A", "term_b": "", "candidates": 2, "examples": "x"}]
+    items = review.collect(d, rows, [], wl)
+    ids = {i["item_id"] for i in items}
+    assert {"OR-TR-91-INF", "OR-TR-92-UNK", "OR-TR-91-OUT", "OR-OPEN-term:A|", "OR-CHOICE-no_equal"} <= ids
+    assert ids == {i["item_id"] for i in review.collect(d, rows, [], wl)}
+    assert "OR-TR-91-INF" in review.markdown(items)
