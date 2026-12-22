@@ -273,6 +273,7 @@ def unit_T16013_A1_P1 : ProvisionUnit where
   inForceForKorea := "2022-04-20"
   reservation := ""
   reserved := false
+  holders := ["(모든 형태의 강제 또는 의무 노동; no holder limit)"]
 
 /-- ILO C29 Forced Labour art. 2(1) (unit T16013.A2.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T16013_A2_P1 : ProvisionUnit where
@@ -284,6 +285,7 @@ def unit_T16013_A2_P1 : ProvisionUnit where
   inForceForKorea := "2022-04-20"
   reservation := ""
   reserved := false
+  holders := ["어떤 사람 (any person)"]
 
 /-- ILO C29 Forced Labour art. 2(2)(a) (unit T16013.A2.P2.Ia). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T16013_A2_P2_Ia : ProvisionUnit where
@@ -295,6 +297,7 @@ def unit_T16013_A2_P2_Ia : ProvisionUnit where
   inForceForKorea := "2022-04-20"
   reservation := ""
   reserved := false
+  holders := ["(compulsory military service is outside the ban on forced labour)"]
 
 /-- ILO C87 Freedom of Association art. 2 (unit T16015.A2). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T16015_A2 : ProvisionUnit where
@@ -306,6 +309,7 @@ def unit_T16015_A2 : ProvisionUnit where
   inForceForKorea := "2022-04-20"
   reservation := ""
   reserved := false
+  holders := ["노동자 및 사용자 (workers and employers, without distinction whatsoever)"]
 
 /-- ILO C87 Freedom of Association art. 9(1) (unit T16015.A9.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T16015_A9_P1 : ProvisionUnit where
@@ -317,6 +321,7 @@ def unit_T16015_A9_P1 : ProvisionUnit where
   inForceForKorea := "2022-04-20"
   reservation := ""
   reserved := false
+  holders := ["군대 및 경찰 (armed forces and police: left to national law)"]
 
 /-- ILO C98 Right to Organise and Collective Bargaining art. 1(1) (unit T16017.A1.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T16017_A1_P1 : ProvisionUnit where
@@ -328,6 +333,7 @@ def unit_T16017_A1_P1 : ProvisionUnit where
   inForceForKorea := "2022-04-20"
   reservation := ""
   reserved := false
+  holders := ["노동자 (workers)"]
 
 /-- ILO C98 Right to Organise and Collective Bargaining art. 6 (unit T16017.A6). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T16017_A6 : ProvisionUnit where
@@ -339,6 +345,7 @@ def unit_T16017_A6 : ProvisionUnit where
   inForceForKorea := "2022-04-20"
   reservation := ""
   reserved := false
+  holders := ["국가 행정에 종사하는 공무원 (public servants engaged in the administration of the State: not covered)"]
 
 /-- CPED (enforced disappearance) art. 17(1) (unit T16399.A17.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T16399_A17_P1 : ProvisionUnit where
@@ -350,6 +357,7 @@ def unit_T16399_A17_P1 : ProvisionUnit where
   inForceForKorea := "2023-02-03"
   reservation := ""
   reserved := false
+  holders := ["어느 누구도 (no one)"]
 
 /-- CPED (enforced disappearance) art. 17(2)(d) (unit T16399.A17.P2.Id). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T16399_A17_P2_Id : ProvisionUnit where
@@ -361,6 +369,7 @@ def unit_T16399_A17_P2_Id : ProvisionUnit where
   inForceForKorea := "2023-02-03"
   reservation := ""
   reserved := false
+  holders := ["자유가 박탈된 사람 (any person deprived of liberty)"]
 
 /-- CPED (enforced disappearance) art. 17(2)(f) (unit T16399.A17.P2.If). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T16399_A17_P2_If : ProvisionUnit where
@@ -372,6 +381,7 @@ def unit_T16399_A17_P2_If : ProvisionUnit where
   inForceForKorea := "2023-02-03"
   reservation := ""
   reserved := false
+  holders := ["자유가 박탈된 사람, 정당한 이해관계가 있는 어느 누구도 (the person deprived of liberty or anyone with a legitimate interest)"]
 
 /-- CPED (enforced disappearance) art. 18(1) chapeau (unit T16399.A18.P1.Chapeau). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T16399_A18_P1_Chapeau : ProvisionUnit where
@@ -383,6 +393,7 @@ def unit_T16399_A18_P1_Chapeau : ProvisionUnit where
   inForceForKorea := "2023-02-03"
   reservation := ""
   reserved := false
+  holders := ["자유가 박탈된 사람의 친인척, 그들의 대리인 또는 변호인 등 정당한 이해관계가 있는 사람 (any person with a legitimate interest)"]
 
 /-- CPED (enforced disappearance) art. 24(4) (unit T16399.A24.P4). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T16399_A24_P4 : ProvisionUnit where
@@ -394,6 +405,7 @@ def unit_T16399_A24_P4 : ProvisionUnit where
   inForceForKorea := "2023-02-03"
   reservation := ""
   reserved := false
+  holders := ["강제실종의 피해자 (victims of enforced disappearance)"]
 
 /-- ILO C122 Employment Policy art. 1(2)(c) (unit T168.A1.P2.Ic). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T168_A1_P2_Ic : ProvisionUnit where
@@ -405,6 +417,7 @@ def unit_T168_A1_P2_Ic : ProvisionUnit where
   inForceForKorea := "1993-12-09"
   reservation := ""
   reserved := false
+  holders := ["근로자 (workers), 국적에 관계없이 in the cached Korean text"]
 
 /-- Refugee Convention 1951 art. 13 (unit T176.A13). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T176_A13 : ProvisionUnit where
@@ -416,6 +429,7 @@ def unit_T176_A13 : ProvisionUnit where
   inForceForKorea := "1993-03-03"
   reservation := ""
   reserved := false
+  holders := ["난민 (refugees), not less favourable than aliens generally"]
 
 /-- Refugee Convention 1951 art. 14 (unit T176.A14). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T176_A14 : ProvisionUnit where
@@ -427,6 +441,7 @@ def unit_T176_A14 : ProvisionUnit where
   inForceForKorea := "1993-03-03"
   reservation := ""
   reserved := false
+  holders := ["난민 (refugees), as nationals of the country of habitual residence"]
 
 /-- Refugee Convention 1951 art. 15 (unit T176.A15). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T176_A15 : ProvisionUnit where
@@ -438,6 +453,7 @@ def unit_T176_A15 : ProvisionUnit where
   inForceForKorea := "1993-03-03"
   reservation := ""
   reserved := false
+  holders := ["합법적으로 그 영역내에 체재하는 난민 (refugees lawfully staying), at the level of the most favoured foreign nationals; non-political associations and trade unions only"]
 
 /-- Refugee Convention 1951 art. 16(1) (unit T176.A16.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T176_A16_P1 : ProvisionUnit where
@@ -449,6 +465,7 @@ def unit_T176_A16_P1 : ProvisionUnit where
   inForceForKorea := "1993-03-03"
   reservation := ""
   reserved := false
+  holders := ["난민 (refugees)"]
 
 /-- Refugee Convention 1951 art. 17(1) (unit T176.A17.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T176_A17_P1 : ProvisionUnit where
@@ -460,6 +477,7 @@ def unit_T176_A17_P1 : ProvisionUnit where
   inForceForKorea := "1993-03-03"
   reservation := ""
   reserved := false
+  holders := ["합법적으로 그 영역안에 체재하는 난민 (refugees lawfully staying), at the level of the most favoured foreign nationals"]
 
 /-- Refugee Convention 1951 art. 21 (unit T176.A21). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T176_A21 : ProvisionUnit where
@@ -471,6 +489,7 @@ def unit_T176_A21 : ProvisionUnit where
   inForceForKorea := "1993-03-03"
   reservation := ""
   reserved := false
+  holders := ["합법적으로 그 영역안에 체재하는 난민 (refugees lawfully staying), not less favourable than aliens generally"]
 
 /-- Refugee Convention 1951 art. 22(1) (unit T176.A22.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T176_A22_P1 : ProvisionUnit where
@@ -482,6 +501,7 @@ def unit_T176_A22_P1 : ProvisionUnit where
   inForceForKorea := "1993-03-03"
   reservation := ""
   reserved := false
+  holders := ["난민 (refugees), same as nationals"]
 
 /-- Refugee Convention 1951 art. 23 (unit T176.A23). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T176_A23 : ProvisionUnit where
@@ -493,6 +513,7 @@ def unit_T176_A23 : ProvisionUnit where
   inForceForKorea := "1993-03-03"
   reservation := ""
   reserved := false
+  holders := ["합법적으로 그 영역안에 체재하는 난민 (refugees lawfully staying), same as nationals"]
 
 /-- Refugee Convention 1951 art. 26 (unit T176.A26). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T176_A26 : ProvisionUnit where
@@ -504,6 +525,7 @@ def unit_T176_A26 : ProvisionUnit where
   inForceForKorea := "1993-03-03"
   reservation := ""
   reserved := false
+  holders := ["합법적으로 그 영역안에 있는 난민 (refugees lawfully in the territory), subject to rules for aliens generally"]
 
 /-- Refugee Convention 1951 art. 29(1) (unit T176.A29.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T176_A29_P1 : ProvisionUnit where
@@ -515,6 +537,7 @@ def unit_T176_A29_P1 : ProvisionUnit where
   inForceForKorea := "1993-03-03"
   reservation := ""
   reserved := false
+  holders := ["난민 (refugees): no taxes other or higher than those of nationals"]
 
 /-- Refugee Convention 1951 art. 4 (unit T176.A4). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T176_A4 : ProvisionUnit where
@@ -526,6 +549,7 @@ def unit_T176_A4 : ProvisionUnit where
   inForceForKorea := "1993-03-03"
   reservation := ""
   reserved := false
+  holders := ["그 영역내의 난민 (refugees within the territory), at least as nationals"]
 
 /-- Palermo Protocol (trafficking in persons) art. 6(2)(b) (unit T18007.A6.P2.Ib). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T18007_A6_P2_Ib : ProvisionUnit where
@@ -537,6 +561,7 @@ def unit_T18007_A6_P2_Ib : ProvisionUnit where
   inForceForKorea := "2015-12-05"
   reservation := ""
   reserved := false
+  holders := ["인신매매 피해자 (victims of trafficking in persons)"]
 
 /-- Palermo Protocol (trafficking in persons) art. 6(6) (unit T18007.A6.P6). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T18007_A6_P6 : ProvisionUnit where
@@ -548,6 +573,7 @@ def unit_T18007_A6_P6 : ProvisionUnit where
   inForceForKorea := "2015-12-05"
   reservation := ""
   reserved := false
+  holders := ["인신매매 피해자 (victims of trafficking in persons)"]
 
 /-- CRC art. 12(2) (unit T188.A12.P2). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T188_A12_P2 : ProvisionUnit where
@@ -559,6 +585,7 @@ def unit_T188_A12_P2 : ProvisionUnit where
   inForceForKorea := "1991-12-20"
   reservation := ""
   reserved := false
+  holders := ["아동 (the child, in proceedings affecting the child)"]
 
 /-- CRC art. 14(1) (unit T188.A14.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T188_A14_P1 : ProvisionUnit where
@@ -570,6 +597,7 @@ def unit_T188_A14_P1 : ProvisionUnit where
   inForceForKorea := "1991-12-20"
   reservation := ""
   reserved := false
+  holders := ["아동 (the child)"]
 
 /-- CRC art. 15(1) (unit T188.A15.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T188_A15_P1 : ProvisionUnit where
@@ -581,6 +609,7 @@ def unit_T188_A15_P1 : ProvisionUnit where
   inForceForKorea := "1991-12-20"
   reservation := ""
   reserved := false
+  holders := ["아동 (the child)"]
 
 /-- CRC art. 16(1) (unit T188.A16.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T188_A16_P1 : ProvisionUnit where
@@ -592,6 +621,7 @@ def unit_T188_A16_P1 : ProvisionUnit where
   inForceForKorea := "1991-12-20"
   reservation := ""
   reserved := false
+  holders := ["어떠한 아동도 (no child)"]
 
 /-- CRC art. 2(2) (unit T188.A2.P2). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T188_A2_P2 : ProvisionUnit where
@@ -603,6 +633,7 @@ def unit_T188_A2_P2 : ProvisionUnit where
   inForceForKorea := "1991-12-20"
   reservation := ""
   reserved := false
+  holders := ["아동 (the child, within the jurisdiction, CRC 2(1))"]
 
 /-- CRC art. 24(1) first sentence (unit T188.A24.P1.S1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T188_A24_P1_S1 : ProvisionUnit where
@@ -614,6 +645,7 @@ def unit_T188_A24_P1_S1 : ProvisionUnit where
   inForceForKorea := "1991-12-20"
   reservation := ""
   reserved := false
+  holders := ["아동 (the child)"]
 
 /-- CRC art. 26(1) (unit T188.A26.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T188_A26_P1 : ProvisionUnit where
@@ -625,6 +657,7 @@ def unit_T188_A26_P1 : ProvisionUnit where
   inForceForKorea := "1991-12-20"
   reservation := ""
   reserved := false
+  holders := ["모든 아동 (every child)"]
 
 /-- CRC art. 27(1) (unit T188.A27.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T188_A27_P1 : ProvisionUnit where
@@ -636,6 +669,7 @@ def unit_T188_A27_P1 : ProvisionUnit where
   inForceForKorea := "1991-12-20"
   reservation := ""
   reserved := false
+  holders := ["모든 아동 (every child)"]
 
 /-- CRC art. 28(1) (unit T188.A28.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T188_A28_P1 : ProvisionUnit where
@@ -647,6 +681,7 @@ def unit_T188_A28_P1 : ProvisionUnit where
   inForceForKorea := "1991-12-20"
   reservation := ""
   reserved := false
+  holders := ["아동 (the child); 모든 사람 for primary education"]
 
 /-- CRC art. 28(1)(a) (unit T188.A28.P1.Ia). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T188_A28_P1_Ia : ProvisionUnit where
@@ -658,6 +693,7 @@ def unit_T188_A28_P1_Ia : ProvisionUnit where
   inForceForKorea := "1991-12-20"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (all)"]
 
 /-- CRC art. 32(1) (unit T188.A32.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T188_A32_P1 : ProvisionUnit where
@@ -669,6 +705,7 @@ def unit_T188_A32_P1 : ProvisionUnit where
   inForceForKorea := "1991-12-20"
   reservation := ""
   reserved := false
+  holders := ["아동 (the child)"]
 
 /-- CRC art. 37(a) (unit T188.A37.Ia). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T188_A37_Ia : ProvisionUnit where
@@ -680,6 +717,7 @@ def unit_T188_A37_Ia : ProvisionUnit where
   inForceForKorea := "1991-12-20"
   reservation := ""
   reserved := false
+  holders := ["어떠한 아동도 (no child)"]
 
 /-- CRC art. 37(b) (unit T188.A37.Ib). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T188_A37_Ib : ProvisionUnit where
@@ -691,6 +729,7 @@ def unit_T188_A37_Ib : ProvisionUnit where
   inForceForKorea := "1991-12-20"
   reservation := ""
   reserved := false
+  holders := ["어떠한 아동도 (no child)"]
 
 /-- CRC art. 37(d) (unit T188.A37.Id). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T188_A37_Id : ProvisionUnit where
@@ -702,6 +741,7 @@ def unit_T188_A37_Id : ProvisionUnit where
   inForceForKorea := "1991-12-20"
   reservation := ""
   reserved := false
+  holders := ["자유를 박탈당한 모든 아동 (every child deprived of liberty)"]
 
 /-- CRC art. 39 (unit T188.A39). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T188_A39 : ProvisionUnit where
@@ -713,6 +753,7 @@ def unit_T188_A39 : ProvisionUnit where
   inForceForKorea := "1991-12-20"
   reservation := ""
   reserved := false
+  holders := ["희생이 된 아동 (child victims)"]
 
 /-- CRC art. 40(2)(a) (unit T188.A40.P2.Ia). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T188_A40_P2_Ia : ProvisionUnit where
@@ -724,6 +765,7 @@ def unit_T188_A40_P2_Ia : ProvisionUnit where
   inForceForKorea := "1991-12-20"
   reservation := ""
   reserved := false
+  holders := ["모든 아동 (every child)"]
 
 /-- CRC art. 40(2)(b)(i) (unit T188.A40.P2.Ib.i). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T188_A40_P2_Ib_i : ProvisionUnit where
@@ -735,6 +777,7 @@ def unit_T188_A40_P2_Ib_i : ProvisionUnit where
   inForceForKorea := "1991-12-20"
   reservation := ""
   reserved := false
+  holders := ["형사피의자 또는 형사피고인인 모든 아동"]
 
 /-- CRC art. 40(2)(b)(ii) (unit T188.A40.P2.Ib.ii). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T188_A40_P2_Ib_ii : ProvisionUnit where
@@ -746,6 +789,7 @@ def unit_T188_A40_P2_Ib_ii : ProvisionUnit where
   inForceForKorea := "1991-12-20"
   reservation := ""
   reserved := false
+  holders := ["형사피의자 또는 형사피고인인 모든 아동 (every child alleged as or accused of having infringed the penal law)"]
 
 /-- CRC art. 40(2)(b)(ii) text (unit T188.A40.P2.Ib.ii.Text). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T188_A40_P2_Ib_ii_Text : ProvisionUnit where
@@ -757,6 +801,7 @@ def unit_T188_A40_P2_Ib_ii_Text : ProvisionUnit where
   inForceForKorea := "1991-12-20"
   reservation := ""
   reserved := false
+  holders := ["형사피의자 또는 형사피고인인 모든 아동"]
 
 /-- CRC art. 40(2)(b)(iv) (unit T188.A40.P2.Ib.iv). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T188_A40_P2_Ib_iv : ProvisionUnit where
@@ -768,6 +813,7 @@ def unit_T188_A40_P2_Ib_iv : ProvisionUnit where
   inForceForKorea := "1991-12-20"
   reservation := ""
   reserved := false
+  holders := ["형사피의자 또는 형사피고인인 모든 아동"]
 
 /-- CRPD art. 11 (unit T2101.A11). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2101_A11 : ProvisionUnit where
@@ -779,6 +825,7 @@ def unit_T2101_A11 : ProvisionUnit where
   inForceForKorea := "2009-01-10"
   reservation := ""
   reserved := false
+  holders := ["장애인 (persons with disabilities)"]
 
 /-- CRPD art. 12(5) (unit T2101.A12.P5). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2101_A12_P5 : ProvisionUnit where
@@ -790,6 +837,7 @@ def unit_T2101_A12_P5 : ProvisionUnit where
   inForceForKorea := "2009-01-10"
   reservation := ""
   reserved := false
+  holders := ["장애인 (persons with disabilities)"]
 
 /-- CRPD art. 14(1) (unit T2101.A14.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2101_A14_P1 : ProvisionUnit where
@@ -801,6 +849,7 @@ def unit_T2101_A14_P1 : ProvisionUnit where
   inForceForKorea := "2009-01-10"
   reservation := ""
   reserved := false
+  holders := ["장애인 (persons with disabilities)"]
 
 /-- CRPD art. 15(1) (unit T2101.A15.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2101_A15_P1 : ProvisionUnit where
@@ -812,6 +861,7 @@ def unit_T2101_A15_P1 : ProvisionUnit where
   inForceForKorea := "2009-01-10"
   reservation := ""
   reserved := false
+  holders := ["그 누구도 (no one)"]
 
 /-- CRPD art. 22(1) (unit T2101.A22.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2101_A22_P1 : ProvisionUnit where
@@ -823,6 +873,7 @@ def unit_T2101_A22_P1 : ProvisionUnit where
   inForceForKorea := "2009-01-10"
   reservation := ""
   reserved := false
+  holders := ["장애인 (persons with disabilities)"]
 
 /-- CRPD art. 24(1) first sentence (unit T2101.A24.P1.S1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2101_A24_P1_S1 : ProvisionUnit where
@@ -834,6 +885,7 @@ def unit_T2101_A24_P1_S1 : ProvisionUnit where
   inForceForKorea := "2009-01-10"
   reservation := ""
   reserved := false
+  holders := ["장애인 (persons with disabilities)"]
 
 /-- CRPD art. 25 first sentence (unit T2101.A25.S1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2101_A25_S1 : ProvisionUnit where
@@ -845,6 +897,7 @@ def unit_T2101_A25_S1 : ProvisionUnit where
   inForceForKorea := "2009-01-10"
   reservation := "art. 25(e) reserved at ratification; withdrawn 2021-12-23 (조약 제2496호, serial 15925)"
   reserved := false
+  holders := ["장애인 (persons with disabilities)"]
 
 /-- CRPD art. 27(1) first sentence (unit T2101.A27.P1.S1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2101_A27_P1_S1 : ProvisionUnit where
@@ -856,6 +909,7 @@ def unit_T2101_A27_P1_S1 : ProvisionUnit where
   inForceForKorea := "2009-01-10"
   reservation := ""
   reserved := false
+  holders := ["장애인 (persons with disabilities)"]
 
 /-- CRPD art. 28(1) (unit T2101.A28.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2101_A28_P1 : ProvisionUnit where
@@ -867,6 +921,7 @@ def unit_T2101_A28_P1 : ProvisionUnit where
   inForceForKorea := "2009-01-10"
   reservation := ""
   reserved := false
+  holders := ["장애인 (persons with disabilities)"]
 
 /-- CRPD art. 28(2) chapeau (unit T2101.A28.P2.Chapeau). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2101_A28_P2_Chapeau : ProvisionUnit where
@@ -878,6 +933,7 @@ def unit_T2101_A28_P2_Chapeau : ProvisionUnit where
   inForceForKorea := "2009-01-10"
   reservation := ""
   reserved := false
+  holders := ["장애인 (persons with disabilities)"]
 
 /-- CRPD art. 5(1) (unit T2101.A5.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2101_A5_P1 : ProvisionUnit where
@@ -889,6 +945,7 @@ def unit_T2101_A5_P1 : ProvisionUnit where
   inForceForKorea := "2009-01-10"
   reservation := ""
   reserved := false
+  holders := ["모든 인간 (all persons)"]
 
 /-- CRC Optional Protocol (sale of children) art. 8(1)(c) (unit T2155.A8.P1.Ic). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2155_A8_P1_Ic : ProvisionUnit where
@@ -900,6 +957,7 @@ def unit_T2155_A8_P1_Ic : ProvisionUnit where
   inForceForKorea := "2004-10-24"
   reservation := ""
   reserved := false
+  holders := ["피해아동 (child victims of the offences in the Protocol)"]
 
 /-- CRC Optional Protocol (armed conflict) art. 2 (unit T2156.A2). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2156_A2 : ProvisionUnit where
@@ -911,6 +969,7 @@ def unit_T2156_A2 : ProvisionUnit where
   inForceForKorea := "2004-10-24"
   reservation := ""
   reserved := false
+  holders := ["18세 미만인 자 (persons under 18: no compulsory recruitment)"]
 
 /-- ILO C131 Minimum Wage Fixing art. 1(1) (unit T2178.A1.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2178_A1_P1 : ProvisionUnit where
@@ -922,6 +981,7 @@ def unit_T2178_A1_P1 : ProvisionUnit where
   inForceForKorea := "2002-12-27"
   reservation := ""
   reserved := false
+  holders := ["모든 임금근로자의 집단 (all groups of wage earners whose terms make coverage appropriate)"]
 
 /-- ILO C182 Worst Forms of Child Labour art. 1 (unit T2186.A1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2186_A1 : ProvisionUnit where
@@ -933,6 +993,7 @@ def unit_T2186_A1 : ProvisionUnit where
   inForceForKorea := "2002-03-29"
   reservation := ""
   reserved := false
+  holders := ["아동 (children under 18)"]
 
 /-- ILO C138 Minimum Age art. 1 (unit T2212.A1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2212_A1 : ProvisionUnit where
@@ -944,6 +1005,7 @@ def unit_T2212_A1 : ProvisionUnit where
   inForceForKorea := "2000-01-28"
   reservation := ""
   reserved := false
+  holders := ["아동, 청소년 (children, young persons)"]
 
 /-- ILO C111 Discrimination (Employment and Occupation) art. 1(1)(a) (unit T2214.A1.P1.Ia). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2214_A1_P1_Ia : ProvisionUnit where
@@ -955,6 +1017,7 @@ def unit_T2214_A1_P1_Ia : ProvisionUnit where
   inForceForKorea := "1999-12-04"
   reservation := ""
   reserved := false
+  holders := ["(고용 또는 직업; no holder limit)"]
 
 /-- ILO C100 Equal Remuneration art. 2(1) (unit T2225.A2.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2225_A2_P1 : ProvisionUnit where
@@ -966,6 +1029,7 @@ def unit_T2225_A2_P1 : ProvisionUnit where
   inForceForKorea := "1998-12-08"
   reservation := ""
   reserved := false
+  holders := ["모든 근로자 (all workers)"]
 
 /-- CAT art. 13 (unit T2288.A13). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2288_A13 : ProvisionUnit where
@@ -977,6 +1041,7 @@ def unit_T2288_A13 : ProvisionUnit where
   inForceForKorea := ""
   reservation := ""
   reserved := false
+  holders := ["고문을 받았다고 주장하는 개인 (any individual who alleges torture)"]
 
 /-- CAT art. 14(1) (unit T2288.A14.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2288_A14_P1 : ProvisionUnit where
@@ -988,6 +1053,7 @@ def unit_T2288_A14_P1 : ProvisionUnit where
   inForceForKorea := ""
   reservation := ""
   reserved := false
+  holders := ["고문행위의 피해자 (the victim of an act of torture)"]
 
 /-- CAT art. 15 (unit T2288.A15). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2288_A15 : ProvisionUnit where
@@ -999,6 +1065,7 @@ def unit_T2288_A15 : ProvisionUnit where
   inForceForKorea := ""
   reservation := ""
   reserved := false
+  holders := ["(진술 일반; any statement, 모든 소송)"]
 
 /-- CAT art. 2(1) (unit T2288.A2.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2288_A2_P1 : ProvisionUnit where
@@ -1010,6 +1077,7 @@ def unit_T2288_A2_P1 : ProvisionUnit where
   inForceForKorea := ""
   reservation := ""
   reserved := false
+  holders := ["(자기나라 관할하의 영토내; any territory under jurisdiction)"]
 
 /-- ICCPR Optional Protocol (individual communications) art. 2 (unit T230.A2). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T230_A2 : ProvisionUnit where
@@ -1021,6 +1089,7 @@ def unit_T230_A2 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["개인 (individuals who claim a violation)"]
 
 /-- CERD art. 1(2) (unit T2307.A1.P2). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2307_A1_P2 : ProvisionUnit where
@@ -1032,6 +1101,7 @@ def unit_T2307_A1_P2 : ProvisionUnit where
   inForceForKorea := "1979-01-04"
   reservation := ""
   reserved := false
+  holders := ["(carve-out: citizens / non-citizens)"]
 
 /-- CERD art. 5 chapeau (unit T2307.A5.Chapeau). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2307_A5_Chapeau : ProvisionUnit where
@@ -1043,6 +1113,7 @@ def unit_T2307_A5_Chapeau : ProvisionUnit where
   inForceForKorea := "1979-01-04"
   reservation := ""
   reserved := false
+  holders := ["만인 (everyone)"]
 
 /-- CERD art. 5(a) (unit T2307.A5.Ia). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2307_A5_Ia : ProvisionUnit where
@@ -1054,6 +1125,7 @@ def unit_T2307_A5_Ia : ProvisionUnit where
   inForceForKorea := "1979-01-04"
   reservation := ""
   reserved := false
+  holders := ["만인 (everyone, without racial distinction)"]
 
 /-- CERD art. 5(c) (unit T2307.A5.Ic). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2307_A5_Ic : ProvisionUnit where
@@ -1065,6 +1137,7 @@ def unit_T2307_A5_Ic : ProvisionUnit where
   inForceForKorea := "1979-01-04"
   reservation := ""
   reserved := false
+  holders := ["만인 (everyone, without racial distinction)"]
 
 /-- CERD art. 5(d)(i) (unit T2307.A5.Id.i). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2307_A5_Id_i : ProvisionUnit where
@@ -1076,6 +1149,7 @@ def unit_T2307_A5_Id_i : ProvisionUnit where
   inForceForKorea := "1979-01-04"
   reservation := ""
   reserved := false
+  holders := ["만인 (everyone, without racial distinction)"]
 
 /-- CERD art. 5(d)(v) (unit T2307.A5.Id.v). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2307_A5_Id_v : ProvisionUnit where
@@ -1087,6 +1161,7 @@ def unit_T2307_A5_Id_v : ProvisionUnit where
   inForceForKorea := "1979-01-04"
   reservation := ""
   reserved := false
+  holders := ["만인 (everyone, without racial distinction)"]
 
 /-- CERD art. 5(e)(i) (unit T2307.A5.Ie.i). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2307_A5_Ie_i : ProvisionUnit where
@@ -1098,6 +1173,7 @@ def unit_T2307_A5_Ie_i : ProvisionUnit where
   inForceForKorea := "1979-01-04"
   reservation := ""
   reserved := false
+  holders := ["만인 (everyone, without racial distinction)"]
 
 /-- CERD art. 5(e)(iii) (unit T2307.A5.Ie.iii). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2307_A5_Ie_iii : ProvisionUnit where
@@ -1109,6 +1185,7 @@ def unit_T2307_A5_Ie_iii : ProvisionUnit where
   inForceForKorea := "1979-01-04"
   reservation := ""
   reserved := false
+  holders := ["만인 (everyone, without racial distinction)"]
 
 /-- CERD art. 5(e)(iv) (unit T2307.A5.Ie.iv). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2307_A5_Ie_iv : ProvisionUnit where
@@ -1120,6 +1197,7 @@ def unit_T2307_A5_Ie_iv : ProvisionUnit where
   inForceForKorea := "1979-01-04"
   reservation := ""
   reserved := false
+  holders := ["만인 (everyone, without racial distinction)"]
 
 /-- CERD art. 6 (unit T2307.A6). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2307_A6 : ProvisionUnit where
@@ -1131,6 +1209,7 @@ def unit_T2307_A6 : ProvisionUnit where
   inForceForKorea := "1979-01-04"
   reservation := ""
   reserved := false
+  holders := ["만인 (everyone)"]
 
 /-- ICCPR art. 10(1) (unit T231.A10.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A10_P1 : ProvisionUnit where
@@ -1142,6 +1221,7 @@ def unit_T231_A10_P1 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["자유를 박탈당한 모든 사람 (all persons deprived of their liberty)"]
 
 /-- ICCPR art. 12(1) (unit T231.A12.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A12_P1 : ProvisionUnit where
@@ -1153,6 +1233,7 @@ def unit_T231_A12_P1 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["합법적으로 어느 국가의 영역 내에 있는 모든 사람 (everyone lawfully within the territory)"]
 
 /-- ICCPR art. 12(2) (unit T231.A12.P2). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A12_P2 : ProvisionUnit where
@@ -1164,6 +1245,7 @@ def unit_T231_A12_P2 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (everyone)"]
 
 /-- ICCPR art. 12(3) (unit T231.A12.P3). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A12_P3 : ProvisionUnit where
@@ -1175,6 +1257,7 @@ def unit_T231_A12_P3 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["(restriction clause for art. 12)"]
 
 /-- ICCPR art. 12(4) (unit T231.A12.P4). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A12_P4 : ProvisionUnit where
@@ -1186,6 +1269,7 @@ def unit_T231_A12_P4 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["어느 누구도 ... 자국 (no one; own country)"]
 
 /-- ICCPR art. 13 (unit T231.A13). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A13 : ProvisionUnit where
@@ -1197,6 +1281,7 @@ def unit_T231_A13 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["합법적으로 영역 내에 있는 외국인 (an alien lawfully in the territory)"]
 
 /-- ICCPR art. 14(1) (unit T231.A14.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A14_P1 : ProvisionUnit where
@@ -1208,6 +1293,7 @@ def unit_T231_A14_P1 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (all persons; everyone)", "모든 사람 (everyone)"]
 
 /-- ICCPR art. 14(1) first sentence (unit T231.A14.P1.S1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A14_P1_S1 : ProvisionUnit where
@@ -1219,6 +1305,7 @@ def unit_T231_A14_P1_S1 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (all persons)"]
 
 /-- ICCPR art. 14(2) (unit T231.A14.P2). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A14_P2 : ProvisionUnit where
@@ -1230,6 +1317,7 @@ def unit_T231_A14_P2 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 형사피의자 및 형사피고인 (everyone charged with a criminal offence)"]
 
 /-- ICCPR art. 14(3) chapeau (unit T231.A14.P3.Chapeau). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A14_P3_Chapeau : ProvisionUnit where
@@ -1241,6 +1329,7 @@ def unit_T231_A14_P3_Chapeau : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (everyone, in the determination of a criminal charge against him)"]
 
 /-- ICCPR art. 14(3)(b) (unit T231.A14.P3.Ib). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A14_P3_Ib : ProvisionUnit where
@@ -1252,6 +1341,7 @@ def unit_T231_A14_P3_Ib : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (everyone charged)"]
 
 /-- ICCPR art. 14(3)(c) (unit T231.A14.P3.Ic). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A14_P3_Ic : ProvisionUnit where
@@ -1263,6 +1353,7 @@ def unit_T231_A14_P3_Ic : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (everyone charged)"]
 
 /-- ICCPR art. 14(3)(d) first sentence (unit T231.A14.P3.Id.S1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A14_P3_Id_S1 : ProvisionUnit where
@@ -1274,6 +1365,7 @@ def unit_T231_A14_P3_Id_S1 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (everyone charged)"]
 
 /-- ICCPR art. 14(3)(d) second sentence (unit T231.A14.P3.Id.S2). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A14_P3_Id_S2 : ProvisionUnit where
@@ -1285,6 +1377,7 @@ def unit_T231_A14_P3_Id_S2 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (everyone charged)"]
 
 /-- ICCPR art. 14(3)(d) third sentence (unit T231.A14.P3.Id.S3). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A14_P3_Id_S3 : ProvisionUnit where
@@ -1296,6 +1389,7 @@ def unit_T231_A14_P3_Id_S3 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (everyone charged)"]
 
 /-- ICCPR art. 14(3)(g) (unit T231.A14.P3.Ig). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A14_P3_Ig : ProvisionUnit where
@@ -1307,6 +1401,7 @@ def unit_T231_A14_P3_Ig : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (everyone charged)"]
 
 /-- ICCPR art. 14(6) (unit T231.A14.P6). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A14_P6 : ProvisionUnit where
@@ -1318,6 +1413,7 @@ def unit_T231_A14_P6 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["유죄판결의 결과로 처벌을 받은 사람 (the person who has suffered punishment)"]
 
 /-- ICCPR art. 14(7) (unit T231.A14.P7). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A14_P7 : ProvisionUnit where
@@ -1329,6 +1425,7 @@ def unit_T231_A14_P7 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := "reserved at accession (deposit 1990-04-10); withdrawn 1993-01-21 (조약 제1122호, serial 5758)"
   reserved := false
+  holders := ["어느 누구도 (no one)"]
 
 /-- ICCPR art. 15(1) first sentence (unit T231.A15.P1.S1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A15_P1_S1 : ProvisionUnit where
@@ -1340,6 +1437,7 @@ def unit_T231_A15_P1_S1 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["어느 누구도 (no one)"]
 
 /-- ICCPR art. 16 (unit T231.A16). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A16 : ProvisionUnit where
@@ -1351,6 +1449,7 @@ def unit_T231_A16 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (everyone)"]
 
 /-- ICCPR art. 17(1) (unit T231.A17.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A17_P1 : ProvisionUnit where
@@ -1362,6 +1461,7 @@ def unit_T231_A17_P1 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["어느 누구도 (no one)"]
 
 /-- ICCPR art. 17(2) (unit T231.A17.P2). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A17_P2 : ProvisionUnit where
@@ -1373,6 +1473,7 @@ def unit_T231_A17_P2 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (everyone)"]
 
 /-- ICCPR art. 18(1) (unit T231.A18.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A18_P1 : ProvisionUnit where
@@ -1384,6 +1485,7 @@ def unit_T231_A18_P1 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (everyone)"]
 
 /-- ICCPR art. 18(1) first sentence (unit T231.A18.P1.S1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A18_P1_S1 : ProvisionUnit where
@@ -1395,6 +1497,7 @@ def unit_T231_A18_P1_S1 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (everyone)"]
 
 /-- ICCPR art. 18(2) (unit T231.A18.P2). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A18_P2 : ProvisionUnit where
@@ -1406,6 +1509,7 @@ def unit_T231_A18_P2 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["어느 누구도 (no one)"]
 
 /-- ICCPR art. 18(3) (unit T231.A18.P3). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A18_P3 : ProvisionUnit where
@@ -1417,6 +1521,7 @@ def unit_T231_A18_P3 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["(restriction clause for art. 18)"]
 
 /-- ICCPR art. 19(2) first sentence (unit T231.A19.P2.S1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A19_P2_S1 : ProvisionUnit where
@@ -1428,6 +1533,7 @@ def unit_T231_A19_P2_S1 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (everyone)"]
 
 /-- ICCPR art. 19(2) second sentence (unit T231.A19.P2.S2). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A19_P2_S2 : ProvisionUnit where
@@ -1439,6 +1545,7 @@ def unit_T231_A19_P2_S2 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (everyone)"]
 
 /-- ICCPR art. 19(3) (unit T231.A19.P3). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A19_P3 : ProvisionUnit where
@@ -1450,6 +1557,7 @@ def unit_T231_A19_P3 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["(restriction clause)"]
 
 /-- ICCPR art. 2(1) (unit T231.A2.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A2_P1 : ProvisionUnit where
@@ -1461,6 +1569,7 @@ def unit_T231_A2_P1 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["자국의 영역 내에 있으며, 그 관할권 하에 있는 모든 개인 (all individuals within the territory and subject to the jurisdiction)"]
 
 /-- ICCPR art. 2(3)(a) (unit T231.A2.P3.Ia). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A2_P3_Ia : ProvisionUnit where
@@ -1472,6 +1581,7 @@ def unit_T231_A2_P3_Ia : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["권리 또는 자유를 침해당한 사람 (any person whose rights are violated)"]
 
 /-- ICCPR art. 21 first sentence (unit T231.A21.S1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A21_S1 : ProvisionUnit where
@@ -1483,6 +1593,7 @@ def unit_T231_A21_S1 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["(no holder named)"]
 
 /-- ICCPR art. 22(1) (unit T231.A22.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A22_P1 : ProvisionUnit where
@@ -1494,6 +1605,7 @@ def unit_T231_A22_P1 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := "reserved at accession (deposit 1990-04-10; 공고문 of serial 231); no withdrawal record in the cache; the wording of the reservation is not in the cache"
   reserved := true
+  holders := ["모든 사람 (everyone)"]
 
 /-- ICCPR art. 22(2) last sentence (unit T231.A22.P2.SL). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A22_P2_SL : ProvisionUnit where
@@ -1505,6 +1617,7 @@ def unit_T231_A22_P2_SL : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := "reserved at accession (deposit 1990-04-10; 공고문 of serial 231); no withdrawal record in the cache; the wording of the reservation is not in the cache"
   reserved := true
+  holders := ["군대와 경찰의 구성원 (armed forces and police: lawful restrictions allowed)"]
 
 /-- ICCPR art. 23(2) (unit T231.A23.P2). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A23_P2 : ProvisionUnit where
@@ -1516,6 +1629,7 @@ def unit_T231_A23_P2 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["혼인적령의 남녀 (men and women of marriageable age)"]
 
 /-- ICCPR art. 25 (unit T231.A25). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A25 : ProvisionUnit where
@@ -1527,6 +1641,7 @@ def unit_T231_A25 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 시민 (every citizen)"]
 
 /-- ICCPR art. 26 (unit T231.A26). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A26 : ProvisionUnit where
@@ -1538,6 +1653,7 @@ def unit_T231_A26 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (all persons)"]
 
 /-- ICCPR art. 26 second sentence (unit T231.A26.S2). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A26_S2 : ProvisionUnit where
@@ -1549,6 +1665,7 @@ def unit_T231_A26_S2 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (all persons)"]
 
 /-- ICCPR art. 27 (unit T231.A27). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A27 : ProvisionUnit where
@@ -1560,6 +1677,7 @@ def unit_T231_A27 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["소수집단에 속하는 사람들 (persons belonging to minorities)"]
 
 /-- ICCPR art. 4(2) (unit T231.A4.P2). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A4_P2 : ProvisionUnit where
@@ -1571,6 +1689,7 @@ def unit_T231_A4_P2 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["(art. 15 non-derogable)", "(art. 18 non-derogable)", "(non-derogable rights)", "(non-derogable)"]
 
 /-- ICCPR art. 5(2) (unit T231.A5.P2). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A5_P2 : ProvisionUnit where
@@ -1582,6 +1701,7 @@ def unit_T231_A5_P2 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["(기본적 인권; no holder limit)"]
 
 /-- ICCPR art. 6(1) (unit T231.A6.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A6_P1 : ProvisionUnit where
@@ -1593,6 +1713,7 @@ def unit_T231_A6_P1 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 인간 (every human being)"]
 
 /-- ICCPR art. 7 first sentence (unit T231.A7.S1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A7_S1 : ProvisionUnit where
@@ -1604,6 +1725,7 @@ def unit_T231_A7_S1 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["어느 누구도 (no one)"]
 
 /-- ICCPR art. 8(3)(a) (unit T231.A8.P3.Ia). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A8_P3_Ia : ProvisionUnit where
@@ -1615,6 +1737,7 @@ def unit_T231_A8_P3_Ia : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["어느 누구도 (no one)"]
 
 /-- ICCPR art. 8(3)(c)(ii) (unit T231.A8.P3.Ic.ii). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A8_P3_Ic_ii : ProvisionUnit where
@@ -1626,6 +1749,7 @@ def unit_T231_A8_P3_Ic_ii : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["(military service is outside the ban on forced labour)"]
 
 /-- ICCPR art. 9(1) first sentence (unit T231.A9.P1.S1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A9_P1_S1 : ProvisionUnit where
@@ -1637,6 +1761,7 @@ def unit_T231_A9_P1_S1 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (everyone)"]
 
 /-- ICCPR art. 9(1) second and third sentences (unit T231.A9.P1.S2S3). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A9_P1_S2S3 : ProvisionUnit where
@@ -1648,6 +1773,7 @@ def unit_T231_A9_P1_S2S3 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["누구든지 / 어느 누구도 (no one)"]
 
 /-- ICCPR art. 9(2) (unit T231.A9.P2). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A9_P2 : ProvisionUnit where
@@ -1659,6 +1785,7 @@ def unit_T231_A9_P2 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["체포된 사람은 누구든지 (anyone who is arrested)"]
 
 /-- ICCPR art. 9(3) (unit T231.A9.P3). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A9_P3 : ProvisionUnit where
@@ -1670,6 +1797,7 @@ def unit_T231_A9_P3 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["범죄 혐의로 체포되거나 구금된 사람 (anyone arrested or detained on a criminal charge)"]
 
 /-- ICCPR art. 9(4) (unit T231.A9.P4). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A9_P4 : ProvisionUnit where
@@ -1681,6 +1809,7 @@ def unit_T231_A9_P4 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["체포 또는 구금에 의하여 자유를 박탈당한 사람은 누구든지 (anyone deprived of liberty by arrest or detention)"]
 
 /-- ICCPR art. 9(5) (unit T231.A9.P5). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_A9_P5 : ProvisionUnit where
@@ -1692,6 +1821,7 @@ def unit_T231_A9_P5 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["불법적인 체포 또는 구금의 피해자는 누구든지 (anyone who has been the victim of unlawful arrest or detention)"]
 
 /-- ICCPR art. preamble (unit T231.Apreamble). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T231_Apreamble : ProvisionUnit where
@@ -1703,6 +1833,7 @@ def unit_T231_Apreamble : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["인간 (the human person)"]
 
 /-- ICESCR art. 10(1) (unit T232.A10.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T232_A10_P1 : ProvisionUnit where
@@ -1714,6 +1845,7 @@ def unit_T232_A10_P1 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["가정 (the family)"]
 
 /-- ICESCR art. 10(2) (unit T232.A10.P2). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T232_A10_P2 : ProvisionUnit where
@@ -1725,6 +1857,7 @@ def unit_T232_A10_P2 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["임산부 (mothers before and after childbirth)"]
 
 /-- ICESCR art. 10(3) (unit T232.A10.P3). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T232_A10_P3 : ProvisionUnit where
@@ -1736,6 +1869,7 @@ def unit_T232_A10_P3 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["어린이와 연소자 (children and young persons)"]
 
 /-- ICESCR art. 11(1) (unit T232.A11.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T232_A11_P1 : ProvisionUnit where
@@ -1747,6 +1881,7 @@ def unit_T232_A11_P1 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (everyone)"]
 
 /-- ICESCR art. 12(1) (unit T232.A12.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T232_A12_P1 : ProvisionUnit where
@@ -1758,6 +1893,7 @@ def unit_T232_A12_P1 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (everyone)"]
 
 /-- ICESCR art. 12(2)(b) (unit T232.A12.P2.Ib). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T232_A12_P2_Ib : ProvisionUnit where
@@ -1769,6 +1905,7 @@ def unit_T232_A12_P2_Ib : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (everyone), as a step under the right to health"]
 
 /-- ICESCR art. 13(1) first sentence (unit T232.A13.P1.S1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T232_A13_P1_S1 : ProvisionUnit where
@@ -1780,6 +1917,7 @@ def unit_T232_A13_P1_S1 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (everyone)"]
 
 /-- ICESCR art. 13(2)(a) (unit T232.A13.P2.Ia). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T232_A13_P2_Ia : ProvisionUnit where
@@ -1791,6 +1929,7 @@ def unit_T232_A13_P2_Ia : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (all)"]
 
 /-- ICESCR art. 15(1) chapeau (unit T232.A15.P1.Chapeau). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T232_A15_P1_Chapeau : ProvisionUnit where
@@ -1802,6 +1941,7 @@ def unit_T232_A15_P1_Chapeau : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (everyone)"]
 
 /-- ICESCR art. 15(1)(c) (unit T232.A15.P1.Ic). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T232_A15_P1_Ic : ProvisionUnit where
@@ -1813,6 +1953,7 @@ def unit_T232_A15_P1_Ic : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (everyone)"]
 
 /-- ICESCR art. 15(3) (unit T232.A15.P3). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T232_A15_P3 : ProvisionUnit where
@@ -1824,6 +1965,7 @@ def unit_T232_A15_P3 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["(과학적 연구와 창조적 활동; no holder limit)"]
 
 /-- ICESCR art. 2(2) (unit T232.A2.P2). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T232_A2_P2 : ProvisionUnit where
@@ -1835,6 +1977,7 @@ def unit_T232_A2_P2 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["(권리 일반; no holder limit)"]
 
 /-- ICESCR art. 2(3) (unit T232.A2.P3). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T232_A2_P3 : ProvisionUnit where
@@ -1846,6 +1989,7 @@ def unit_T232_A2_P3 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["(developing countries may limit economic rights of non-nationals)"]
 
 /-- ICESCR art. 4 (unit T232.A4). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T232_A4 : ProvisionUnit where
@@ -1857,6 +2001,7 @@ def unit_T232_A4 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["(이 규약에 따라 부여하는 권리; no holder limit)"]
 
 /-- ICESCR art. 5(2) (unit T232.A5.P2). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T232_A5_P2 : ProvisionUnit where
@@ -1868,6 +2013,7 @@ def unit_T232_A5_P2 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["(기본적 인권; no holder limit)"]
 
 /-- ICESCR art. 6(1) (unit T232.A6.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T232_A6_P1 : ProvisionUnit where
@@ -1879,6 +2025,7 @@ def unit_T232_A6_P1 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (everyone)"]
 
 /-- ICESCR art. 7 chapeau (unit T232.A7.Chapeau). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T232_A7_Chapeau : ProvisionUnit where
@@ -1890,6 +2037,7 @@ def unit_T232_A7_Chapeau : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (everyone)"]
 
 /-- ICESCR art. 7(a)(i) (unit T232.A7.Ia.i). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T232_A7_Ia_i : ProvisionUnit where
@@ -1901,6 +2049,7 @@ def unit_T232_A7_Ia_i : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 근로자, 특히 여성 (all workers, in particular women)"]
 
 /-- ICESCR art. 8(1)(a) (unit T232.A8.P1.Ia). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T232_A8_P1_Ia : ProvisionUnit where
@@ -1912,6 +2061,7 @@ def unit_T232_A8_P1_Ia : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (everyone)"]
 
 /-- ICESCR art. 8(1)(d) (unit T232.A8.P1.Id). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T232_A8_P1_Id : ProvisionUnit where
@@ -1923,6 +2073,7 @@ def unit_T232_A8_P1_Id : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["(파업권; subject to the laws of the country)"]
 
 /-- ICESCR art. 8(2) (unit T232.A8.P2). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T232_A8_P2 : ProvisionUnit where
@@ -1934,6 +2085,7 @@ def unit_T232_A8_P2 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["군인, 경찰 구성원 또는 행정관리 (armed forces, police, administration of the State: lawful restrictions allowed)"]
 
 /-- ICESCR art. 9 (unit T232.A9). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T232_A9 : ProvisionUnit where
@@ -1945,6 +2097,7 @@ def unit_T232_A9 : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["모든 사람 (everyone)"]
 
 /-- ICESCR art. preamble (unit T232.Apreamble). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T232_Apreamble : ProvisionUnit where
@@ -1956,6 +2109,7 @@ def unit_T232_Apreamble : ProvisionUnit where
   inForceForKorea := "1990-07-10"
   reservation := ""
   reserved := false
+  holders := ["인간 (the human person)"]
 
 /-- Vienna Convention on Consular Relations art. 36(1)(b) first sentence (unit T2357.A36.P1.Ib.S1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2357_A36_P1_Ib_S1 : ProvisionUnit where
@@ -1967,6 +2121,7 @@ def unit_T2357_A36_P1_Ib_S1 : ProvisionUnit where
   inForceForKorea := "1977-04-06"
   reservation := ""
   reserved := false
+  holders := ["파견국의 영사기관 (the consular post, on the detainee's request)"]
 
 /-- Vienna Convention on Consular Relations art. 36(1)(b) last sentence (unit T2357.A36.P1.Ib.SL). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T2357_A36_P1_Ib_SL : ProvisionUnit where
@@ -1978,6 +2133,7 @@ def unit_T2357_A36_P1_Ib_SL : ProvisionUnit where
   inForceForKorea := "1977-04-06"
   reservation := ""
   reserved := false
+  holders := ["체포, 구금, 유치 또는 구속된 파견국 국민 (arrested or detained nationals of the sending State)"]
 
 /-- CEDAW art. 11(1) chapeau (unit T295.A11.P1.Chapeau). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T295_A11_P1_Chapeau : ProvisionUnit where
@@ -1989,6 +2145,7 @@ def unit_T295_A11_P1_Chapeau : ProvisionUnit where
   inForceForKorea := "1985-01-26"
   reservation := ""
   reserved := false
+  holders := ["여성 (women)"]
 
 /-- CEDAW art. 11(1)(a) (unit T295.A11.P1.Ia). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T295_A11_P1_Ia : ProvisionUnit where
@@ -2000,6 +2157,7 @@ def unit_T295_A11_P1_Ia : ProvisionUnit where
   inForceForKorea := "1985-01-26"
   reservation := ""
   reserved := false
+  holders := ["모든 인간 (all human beings)"]
 
 /-- CEDAW art. 11(1)(c) (unit T295.A11.P1.Ic). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T295_A11_P1_Ic : ProvisionUnit where
@@ -2011,6 +2169,7 @@ def unit_T295_A11_P1_Ic : ProvisionUnit where
   inForceForKorea := "1985-01-26"
   reservation := ""
   reserved := false
+  holders := ["여성 (women)"]
 
 /-- CEDAW art. 15(1) (unit T295.A15.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T295_A15_P1 : ProvisionUnit where
@@ -2022,6 +2181,7 @@ def unit_T295_A15_P1 : ProvisionUnit where
   inForceForKorea := "1985-01-26"
   reservation := ""
   reserved := false
+  holders := ["여성 (women)"]
 
 /-- CEDAW art. 16(1)(h) (unit T295.A16.P1.Ih). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T295_A16_P1_Ih : ProvisionUnit where
@@ -2033,6 +2193,7 @@ def unit_T295_A16_P1_Ih : ProvisionUnit where
   inForceForKorea := "1985-01-26"
   reservation := ""
   reserved := false
+  holders := ["양 배우자 (both spouses)"]
 
 /-- CEDAW art. 7(a) (unit T295.A7.Ia). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T295_A7_Ia : ProvisionUnit where
@@ -2044,6 +2205,7 @@ def unit_T295_A7_Ia : ProvisionUnit where
   inForceForKorea := "1985-01-26"
   reservation := ""
   reserved := false
+  holders := ["여성 (women)"]
 
 /-- CEDAW art. 7(b) (unit T295.A7.Ib). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T295_A7_Ib : ProvisionUnit where
@@ -2055,6 +2217,7 @@ def unit_T295_A7_Ib : ProvisionUnit where
   inForceForKorea := "1985-01-26"
   reservation := ""
   reserved := false
+  holders := ["여성 (women)"]
 
 /-- Convention on the Political Rights of Women art. I (unit T3877.AI). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T3877_AI : ProvisionUnit where
@@ -2066,6 +2229,7 @@ def unit_T3877_AI : ProvisionUnit where
   inForceForKorea := "1959-09-21"
   reservation := ""
   reserved := false
+  holders := ["여성 (women)"]
 
 /-- Convention on the Political Rights of Women art. III (unit T3877.AIII). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T3877_AIII : ProvisionUnit where
@@ -2077,6 +2241,7 @@ def unit_T3877_AIII : ProvisionUnit where
   inForceForKorea := "1959-09-21"
   reservation := ""
   reserved := false
+  holders := ["여성 (women)"]
 
 /-- Stateless Persons Convention 1954 art. 16(1) (unit T3935.A16.P1). Status of its domestic effect: open (`DomesticEffect`). -/
 def unit_T3935_A16_P1 : ProvisionUnit where
@@ -2088,6 +2253,7 @@ def unit_T3935_A16_P1 : ProvisionUnit where
   inForceForKorea := "1962-11-20"
   reservation := ""
   reserved := false
+  holders := ["무국적자 (stateless persons)"]
 
 /-- Every treaty provision unit of the run. -/
 def units : List ProvisionUnit :=

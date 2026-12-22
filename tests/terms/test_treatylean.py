@@ -35,6 +35,7 @@ RIGHTS = "unit\tarticle\tparagraph\tpart\twritten_holder\tholder_class\tkind\tri
          "12-1\t제12조\t①\t1문\t모든 국민\tall_nationals\tright\tPersonal liberty\tt\ttreaty_extends\t\n" \
          "13-1\t제13조\t①\t\t모든 국민\tall_nationals\tright\tNo double jeopardy\tt\ttreaty_same_class\t\n" \
          "25\t제25조\t\t\t모든 국민\tall_nationals\tright\tVote\tt\ttreaty_extends\t\n" \
+         "27\t제27조\t\t\t모든 국민\tall_nationals\tright\tPartly covered\tt\ttreaty_extends\ttrue\n" \
          "26\t제26조\t\t\t모든 국민\tall_nationals\tright\tAssociation\tt\ttreaty_extends\t\n"
 
 
@@ -43,9 +44,10 @@ def run_dir(tmp_path):
     d = tmp_path / "treaty_ext-test"
     d.mkdir()
     rows = [rec("12-1", "treaty_extends", [prov("ICCPR", "231", "9(1)"), prov("ICCPR", "231", "14(3)(g)", role="context"),
-                                           prov("ICCPR", "231", "40(2)(b)(i)", text="longer text of the provision")], partial=True),
+                                           prov("ICCPR", "231", "40(2)(b)(i)", text="longer text of the provision")]),
             rec("13-1", "treaty_same_class", [prov("ICCPR", "231", "9(1)", text="short")]),
             rec("25", "treaty_extends", [prov("ICCPR", "231", "25")], nat={"treaty_limits_to_citizens": True, "by_nature": True}),
+            rec("27", "treaty_extends", [prov("ICCPR", "231", "9(1)", holder="every person (partial)")], partial=True),
             rec("26", "treaty_extends", [prov("ICESCR", "232", "8(1)(a)", reservation="reserved at accession; no withdrawal record in the cache")])]
     (d / "extension.jsonl").write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n", encoding="utf-8")
     (d / "treaties.tsv").write_text(TREATIES, encoding="utf-8")
@@ -75,8 +77,8 @@ def test_generation_is_deterministic_and_verdicts_are_data(run_dir):
     assert f == tl.generate(tl.load(run_dir))
     r = f["Gen/Records.lean"]
     assert "verdict := Verdict.treatyExtends" in r and "verdict := Verdict.sameClass" in r and "isPartial := true" in r
-    assert r.count("status := Status.inferred") == 4
-    assert r.count("def rec_") == 4 and "theorem records_length : records.length = 4" in r
+    assert r.count("status := Status.inferred") == 5
+    assert r.count("def rec_") == 5 and "theorem records_length : records.length = 5" in r
     u = f["Gen/Units.lean"]
     assert "theorem units_length : units.length = 5" in u
     assert 'textKo := "longer text of the provision"' in u and "short" not in u.replace("shortcut", "")      # the fullest excerpt wins
@@ -90,9 +92,9 @@ def test_no_axiom_no_sorry_and_the_domestic_effect_is_an_argument(run_dir):
         assert not re.search(r"^\s*axiom\b|\bsorry\b|\bnative_decide\b", text, re.M)
     r = f["Gen/Records.lean"]
     thms = re.findall(r"^theorem via_\S+ .*$", r, re.M)
-    # eligible: 12-1 via 9(1) (counterpart); not 12-1 via the context link, not 13-1 (same class), not 25 (citizens), not 26 (reserved)
+    # eligible: 12-1 via 9(1) (counterpart); not 12-1 via the context link, not 13-1 (same class), not 25 (citizens), not 26 (reserved), not 27 (partial)
     assert all("(hde : DomesticEffect unit_" in t for t in thms) and len(thms) == 2
-    assert [t for t in thms if "via_12_1__T231_A9_P1" in t] and not [t for t in thms if "via_26" in t or "via_25" in t or "via_13_1" in t]
+    assert [t for t in thms if "via_12_1__T231_A9_P1" in t] and not [t for t in thms if "via_26" in t or "via_25" in t or "via_13_1" in t or "via_27" in t]
 
 
 def test_holds_by_treaty_has_no_domestic_effect_and_no_verdict(run_dir):
@@ -131,7 +133,7 @@ def test_cli_writes_a_run_with_manifest_and_lean_files(run_dir, tmp_path, capsys
     man = json.loads((out / "terms_manifest.json").read_text(encoding="utf-8"))
     assert man["stage"] == "terms_treaty_lean" and len(man["inputs"]) == 3 and all(len(o["sha256"]) == 64 for o in man["outputs"])
     counts = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
-    assert counts["records"] == 4 and counts["provision_units"] == 5 and counts["theorems"] == 2
+    assert counts["records"] == 5 and counts["provision_units"] == 5 and counts["theorems"] == 2
 
 
 def test_cli_install_writes_into_the_lean_dir(run_dir, tmp_path):
@@ -176,3 +178,15 @@ def test_the_fixture_compiles_with_lake(run_dir, tmp_path):
     r = lake("build", "Lawlean.Treaty", cwd=proj)
     assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
     assert "sorry" not in r.stdout + r.stderr
+
+
+def test_a_partial_record_has_the_relation_but_no_via_theorem(run_dir):
+    r = tl.generate(tl.load(run_dir))["Gen/Records.lean"]
+    assert "isPartial := true" in r and "def holdsByTreaty_27 " in r and "via_27" not in r
+    basic = (LEAN / "Lawlean" / "Treaty" / "Basic.lean").read_text(encoding="utf-8")
+    assert "r.isPartial = false" in basic and "theorem not_eligible_of_partial" in basic
+
+
+def test_the_provision_unit_carries_the_holders_of_the_review(run_dir):
+    u = tl.generate(tl.load(run_dir))["Gen/Units.lean"]
+    assert 'holders := ["every person (partial)", "모든 사람 (everyone)"]' in u or 'holders := ["every person (partial)"' in u

@@ -57,6 +57,8 @@ structure ProvisionUnit where
   inForceForKorea : String
   reservation : String
   reserved : Bool
+  /-- the holders of the provision as the review read them (all records that link it); the unit's own reading as data -/
+  holders : List String
   deriving DecidableEq, Repr
 
 /-- A treaty provision as linked from one extension record, with the holder as the review read it. -/
@@ -108,10 +110,11 @@ def ExtRecord.holdsByTreaty (r : ExtRecord) (M : Model) (p : M.Person) : Prop :=
   ∃ l, HoldsByTreaty M r l p
 
 /-- A link can carry an extension: the review's verdict is `treatyExtends`, the provision is a counterpart (or adds a right for
-foreigners), no reservation stands against it, and the right is not tied to citizens by the treaty itself. -/
+foreigners), no reservation stands against it, the right is not tied to citizens by the treaty itself, and the extension is not
+partial (a partial record extends only a part of the right; deriving the whole right from it would claim more than the review found). -/
 def Link.eligible (r : ExtRecord) (l : Link) : Prop :=
   r.verdict = Verdict.treatyExtends ∧ (l.role = Role.counterpart ∨ l.role = Role.addsRightForForeigners) ∧
-    l.unit.reserved = false ∧ r.limitsToCitizens = false
+    l.unit.reserved = false ∧ r.limitsToCitizens = false ∧ r.isPartial = false
 
 /-- The person holds the record's right through the treaty: an eligible link whose provision covers the person AND has domestic
 effect. The domestic-effect hypothesis is inside; no other relation of this module has it. -/
@@ -148,6 +151,10 @@ theorem not_eligible_of_verdict {r : ExtRecord} {l : Link} (h : r.verdict ≠ Ve
 
 /-- A treaty that limits the right to citizens extends nothing to others. -/
 theorem not_eligible_of_citizens {r : ExtRecord} {l : Link} (h : r.limitsToCitizens = true) : ¬ Link.eligible r l :=
-  fun e => by rw [e.2.2.2] at h; exact Bool.noConfusion h
+  fun e => by rw [e.2.2.2.1] at h; exact Bool.noConfusion h
+
+/-- A partial extension carries no whole right: the review found the treaty covers only a part of it. -/
+theorem not_eligible_of_partial {r : ExtRecord} {l : Link} (h : r.isPartial = true) : ¬ Link.eligible r l :=
+  fun e => by rw [e.2.2.2.2] at h; exact Bool.noConfusion h
 
 end Lawlean.Treaty

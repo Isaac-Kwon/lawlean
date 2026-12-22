@@ -215,7 +215,8 @@ def units_file(d: Data) -> str:
               f"def unit_{ident(u.id)} : ProvisionUnit where",
               f"  id := {lit(u.id)}", f"  treatySerial := {lit(u.serial)}", f"  treaty := {lit(u.treaty)}", f"  article := {lit(u.article)}",
               f"  textKo := {lit(u.text_ko)}", f"  inForceForKorea := {lit(u.in_force)}", f"  reservation := {lit(u.reservation)}",
-              f"  reserved := {'true' if reserved(u.reservation) else 'false'}", ""]
+              f"  reserved := {'true' if reserved(u.reservation) else 'false'}",
+              f"  holders := [{', '.join(lit(h) for h in unit_holders(d, u.id))}]", ""]
     L += ["/-- Every treaty provision unit of the run. -/", "def units : List ProvisionUnit :=",
           "  [" + ", ".join(f"unit_{ident(u.id)}" for u in d.units) + "]", "",
           "set_option maxRecDepth 8192 in", f"theorem units_length : units.length = {len(d.units)} := rfl",
@@ -224,9 +225,14 @@ def units_file(d: Data) -> str:
     return "\n".join(L) + "\n"
 
 
+def unit_holders(d: Data, uid: str) -> list[str]:
+    """The holders of a provision as the review read them (distinct, sorted): the provision's own holder reading as data."""
+    return sorted({l.holder for r in d.records for l in r.links if l.unit == uid and l.holder})
+
+
 def eligible(r: Rec, link: Link, units: dict[str, Unit]) -> bool:
     return (r.verdict == "treatyExtends" and ROLE[link.role] in ("counterpart", "addsRightForForeigners")
-            and not reserved(units[link.unit].reservation) and not r.limits_to_citizens)
+            and not reserved(units[link.unit].reservation) and not r.limits_to_citizens and not r.partial)
 
 
 def records_file(d: Data) -> str:
@@ -259,7 +265,7 @@ def records_file(d: Data) -> str:
             thms += [doc(f"Unit {r.unit} read through {k.unit}: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed."),
                      f"theorem via_{r.lean}__{ident(k.unit)} (M : Model) (p : M.Person) (hde : DomesticEffect {u}) (hc : M.covers {u} p) :",
                      f"    RightHeld M rec_{r.lean} p :=",
-                     f"  right_held_of_treaty M rec_{r.lean} link_{r.lean}_{i} p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ ({mem}) hc", ""]
+                     f"  right_held_of_treaty M rec_{r.lean} link_{r.lean}_{i} p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ ({mem}) hc", ""]
             n_thm += 1
     L += ["/-- Every extension record of the run. -/", "def records : List ExtRecord :=",
           "  [" + ", ".join(f"rec_{r.lean}" for r in d.records) + "]", "",

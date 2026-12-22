@@ -2760,545 +2760,400 @@ def records : List ExtRecord :=
 set_option maxRecDepth 8192 in
 theorem records_length : records.length = 86 := rfl
 
-/-- Unit 10-s1 read through T231.Apreamble: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
-theorem via_10_s1__T231_Apreamble (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_Apreamble) (hc : M.covers unit_T231_Apreamble p) :
-    RightHeld M rec_10_s1 p :=
-  right_held_of_treaty M rec_10_s1 link_10_s1_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
-
-/-- Unit 10-s1 read through T231.A10.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
-theorem via_10_s1__T231_A10_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A10_P1) (hc : M.covers unit_T231_A10_P1 p) :
-    RightHeld M rec_10_s1 p :=
-  right_held_of_treaty M rec_10_s1 link_10_s1_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
-
-/-- Unit 10-s1 read through T231.A16: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
-theorem via_10_s1__T231_A16 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A16) (hc : M.covers unit_T231_A16 p) :
-    RightHeld M rec_10_s1 p :=
-  right_held_of_treaty M rec_10_s1 link_10_s1_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
-
-/-- Unit 10-s1 read through T232.Apreamble: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
-theorem via_10_s1__T232_Apreamble (M : Model) (p : M.Person) (hde : DomesticEffect unit_T232_Apreamble) (hc : M.covers unit_T232_Apreamble p) :
-    RightHeld M rec_10_s1 p :=
-  right_held_of_treaty M rec_10_s1 link_10_s1_3 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hc
-
 /-- Unit 11-1-s1 read through T231.A26: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_11_1_s1__T231_A26 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A26) (hc : M.covers unit_T231_A26 p) :
     RightHeld M rec_11_1_s1 p :=
-  right_held_of_treaty M rec_11_1_s1 link_11_1_s1_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
+  right_held_of_treaty M rec_11_1_s1 link_11_1_s1_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.head _) hc
 
 /-- Unit 11-1-s1 read through T231.A14.P1.S1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_11_1_s1__T231_A14_P1_S1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A14_P1_S1) (hc : M.covers unit_T231_A14_P1_S1 p) :
     RightHeld M rec_11_1_s1 p :=
-  right_held_of_treaty M rec_11_1_s1 link_11_1_s1_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
+  right_held_of_treaty M rec_11_1_s1 link_11_1_s1_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
 
 /-- Unit 11-1-s1 read through T2307.A5.Chapeau: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_11_1_s1__T2307_A5_Chapeau (M : Model) (p : M.Person) (hde : DomesticEffect unit_T2307_A5_Chapeau) (hc : M.covers unit_T2307_A5_Chapeau p) :
     RightHeld M rec_11_1_s1 p :=
-  right_held_of_treaty M rec_11_1_s1 link_11_1_s1_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
+  right_held_of_treaty M rec_11_1_s1 link_11_1_s1_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
 
 /-- Unit 11-1-s1 read through T2101.A5.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_11_1_s1__T2101_A5_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T2101_A5_P1) (hc : M.covers unit_T2101_A5_P1 p) :
     RightHeld M rec_11_1_s1 p :=
-  right_held_of_treaty M rec_11_1_s1 link_11_1_s1_3 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hc
+  right_held_of_treaty M rec_11_1_s1 link_11_1_s1_3 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hc
 
 /-- Unit 11-1-s1 read through T295.A15.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_11_1_s1__T295_A15_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T295_A15_P1) (hc : M.covers unit_T295_A15_P1 p) :
     RightHeld M rec_11_1_s1 p :=
-  right_held_of_treaty M rec_11_1_s1 link_11_1_s1_4 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))) hc
+  right_held_of_treaty M rec_11_1_s1 link_11_1_s1_4 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))) hc
 
 /-- Unit 12-1-s1 read through T231.A9.P1.S1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_12_1_s1__T231_A9_P1_S1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A9_P1_S1) (hc : M.covers unit_T231_A9_P1_S1 p) :
     RightHeld M rec_12_1_s1 p :=
-  right_held_of_treaty M rec_12_1_s1 link_12_1_s1_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
+  right_held_of_treaty M rec_12_1_s1 link_12_1_s1_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.head _) hc
 
 /-- Unit 12-1-s1 read through T188.A37.Ib: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_12_1_s1__T188_A37_Ib (M : Model) (p : M.Person) (hde : DomesticEffect unit_T188_A37_Ib) (hc : M.covers unit_T188_A37_Ib p) :
     RightHeld M rec_12_1_s1 p :=
-  right_held_of_treaty M rec_12_1_s1 link_12_1_s1_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
+  right_held_of_treaty M rec_12_1_s1 link_12_1_s1_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
 
 /-- Unit 12-1-s1 read through T2101.A14.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_12_1_s1__T2101_A14_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T2101_A14_P1) (hc : M.covers unit_T2101_A14_P1 p) :
     RightHeld M rec_12_1_s1 p :=
-  right_held_of_treaty M rec_12_1_s1 link_12_1_s1_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
+  right_held_of_treaty M rec_12_1_s1 link_12_1_s1_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
 
 /-- Unit 12-1-s1 read through T16399.A17.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_12_1_s1__T16399_A17_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T16399_A17_P1) (hc : M.covers unit_T16399_A17_P1 p) :
     RightHeld M rec_12_1_s1 p :=
-  right_held_of_treaty M rec_12_1_s1 link_12_1_s1_3 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hc
+  right_held_of_treaty M rec_12_1_s1 link_12_1_s1_3 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hc
 
 /-- Unit 12-2 read through T231.A7.S1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_12_2__T231_A7_S1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A7_S1) (hc : M.covers unit_T231_A7_S1 p) :
     RightHeld M rec_12_2 p :=
-  right_held_of_treaty M rec_12_2 link_12_2_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
+  right_held_of_treaty M rec_12_2 link_12_2_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.head _) hc
 
 /-- Unit 12-2 read through T231.A14.P3.Chapeau: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_12_2__T231_A14_P3_Chapeau (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A14_P3_Chapeau) (hc : M.covers unit_T231_A14_P3_Chapeau p) :
     RightHeld M rec_12_2 p :=
-  right_held_of_treaty M rec_12_2 link_12_2_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
+  right_held_of_treaty M rec_12_2 link_12_2_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
 
 /-- Unit 12-2 read through T231.A14.P3.Ig: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_12_2__T231_A14_P3_Ig (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A14_P3_Ig) (hc : M.covers unit_T231_A14_P3_Ig p) :
     RightHeld M rec_12_2 p :=
-  right_held_of_treaty M rec_12_2 link_12_2_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
+  right_held_of_treaty M rec_12_2 link_12_2_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
 
 /-- Unit 12-2 read through T2288.A2.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_12_2__T2288_A2_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T2288_A2_P1) (hc : M.covers unit_T2288_A2_P1 p) :
     RightHeld M rec_12_2 p :=
-  right_held_of_treaty M rec_12_2 link_12_2_3 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hc
+  right_held_of_treaty M rec_12_2 link_12_2_3 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hc
 
 /-- Unit 12-2 read through T188.A37.Ia: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_12_2__T188_A37_Ia (M : Model) (p : M.Person) (hde : DomesticEffect unit_T188_A37_Ia) (hc : M.covers unit_T188_A37_Ia p) :
     RightHeld M rec_12_2 p :=
-  right_held_of_treaty M rec_12_2 link_12_2_4 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))) hc
+  right_held_of_treaty M rec_12_2 link_12_2_4 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))) hc
 
 /-- Unit 12-2 read through T2101.A15.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_12_2__T2101_A15_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T2101_A15_P1) (hc : M.covers unit_T2101_A15_P1 p) :
     RightHeld M rec_12_2 p :=
-  right_held_of_treaty M rec_12_2 link_12_2_5 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))))) hc
-
-/-- Unit 12-4-proviso read through T231.A14.P3.Chapeau: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
-theorem via_12_4_proviso__T231_A14_P3_Chapeau (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A14_P3_Chapeau) (hc : M.covers unit_T231_A14_P3_Chapeau p) :
-    RightHeld M rec_12_4_proviso p :=
-  right_held_of_treaty M rec_12_4_proviso link_12_4_proviso_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
-
-/-- Unit 12-4-proviso read through T231.A14.P3.Id.S3: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
-theorem via_12_4_proviso__T231_A14_P3_Id_S3 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A14_P3_Id_S3) (hc : M.covers unit_T231_A14_P3_Id_S3 p) :
-    RightHeld M rec_12_4_proviso p :=
-  right_held_of_treaty M rec_12_4_proviso link_12_4_proviso_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
-
-/-- Unit 12-4-proviso read through T188.A40.P2.Ib.ii: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
-theorem via_12_4_proviso__T188_A40_P2_Ib_ii (M : Model) (p : M.Person) (hde : DomesticEffect unit_T188_A40_P2_Ib_ii) (hc : M.covers unit_T188_A40_P2_Ib_ii p) :
-    RightHeld M rec_12_4_proviso p :=
-  right_held_of_treaty M rec_12_4_proviso link_12_4_proviso_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
-
-/-- Unit 12-4-proviso read through T188.A40.P2.Ib.ii.Text: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
-theorem via_12_4_proviso__T188_A40_P2_Ib_ii_Text (M : Model) (p : M.Person) (hde : DomesticEffect unit_T188_A40_P2_Ib_ii_Text) (hc : M.covers unit_T188_A40_P2_Ib_ii_Text p) :
-    RightHeld M rec_12_4_proviso p :=
-  right_held_of_treaty M rec_12_4_proviso link_12_4_proviso_3 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hc
-
-/-- Unit 12-4-proviso read through T188.A37.Id: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
-theorem via_12_4_proviso__T188_A37_Id (M : Model) (p : M.Person) (hde : DomesticEffect unit_T188_A37_Id) (hc : M.covers unit_T188_A37_Id p) :
-    RightHeld M rec_12_4_proviso p :=
-  right_held_of_treaty M rec_12_4_proviso link_12_4_proviso_4 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))) hc
-
-/-- Unit 12-7 read through T2288.A15: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
-theorem via_12_7__T2288_A15 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T2288_A15) (hc : M.covers unit_T2288_A15 p) :
-    RightHeld M rec_12_7 p :=
-  right_held_of_treaty M rec_12_7 link_12_7_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
-
-/-- Unit 12-7 read through T231.A14.P3.Ig: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
-theorem via_12_7__T231_A14_P3_Ig (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A14_P3_Ig) (hc : M.covers unit_T231_A14_P3_Ig p) :
-    RightHeld M rec_12_7 p :=
-  right_held_of_treaty M rec_12_7 link_12_7_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
-
-/-- Unit 12-7 read through T188.A40.P2.Ib.iv: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
-theorem via_12_7__T188_A40_P2_Ib_iv (M : Model) (p : M.Person) (hde : DomesticEffect unit_T188_A40_P2_Ib_iv) (hc : M.covers unit_T188_A40_P2_Ib_iv p) :
-    RightHeld M rec_12_7 p :=
-  right_held_of_treaty M rec_12_7 link_12_7_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
+  right_held_of_treaty M rec_12_2 link_12_2_5 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))))) hc
 
 /-- Unit 13-1 read through T231.A15.P1.S1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_13_1__T231_A15_P1_S1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A15_P1_S1) (hc : M.covers unit_T231_A15_P1_S1 p) :
     RightHeld M rec_13_1 p :=
-  right_held_of_treaty M rec_13_1 link_13_1_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
+  right_held_of_treaty M rec_13_1 link_13_1_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.head _) hc
 
 /-- Unit 13-1 read through T231.A14.P7: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_13_1__T231_A14_P7 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A14_P7) (hc : M.covers unit_T231_A14_P7 p) :
     RightHeld M rec_13_1 p :=
-  right_held_of_treaty M rec_13_1 link_13_1_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
+  right_held_of_treaty M rec_13_1 link_13_1_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
 
 /-- Unit 13-1 read through T188.A40.P2.Ia: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_13_1__T188_A40_P2_Ia (M : Model) (p : M.Person) (hde : DomesticEffect unit_T188_A40_P2_Ia) (hc : M.covers unit_T188_A40_P2_Ia p) :
     RightHeld M rec_13_1 p :=
-  right_held_of_treaty M rec_13_1 link_13_1_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
-
-/-- Unit 13-3 read through T188.A2.P2: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
-theorem via_13_3__T188_A2_P2 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T188_A2_P2) (hc : M.covers unit_T188_A2_P2 p) :
-    RightHeld M rec_13_3 p :=
-  right_held_of_treaty M rec_13_3 link_13_3_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
+  right_held_of_treaty M rec_13_1 link_13_1_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
 
 /-- Unit 15 read through T232.A6.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_15__T232_A6_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T232_A6_P1) (hc : M.covers unit_T232_A6_P1 p) :
     RightHeld M rec_15 p :=
-  right_held_of_treaty M rec_15 link_15_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
+  right_held_of_treaty M rec_15 link_15_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.head _) hc
 
 /-- Unit 15 read through T168.A1.P2.Ic: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_15__T168_A1_P2_Ic (M : Model) (p : M.Person) (hde : DomesticEffect unit_T168_A1_P2_Ic) (hc : M.covers unit_T168_A1_P2_Ic p) :
     RightHeld M rec_15 p :=
-  right_held_of_treaty M rec_15 link_15_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
+  right_held_of_treaty M rec_15 link_15_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
 
 /-- Unit 15 read through T2307.A5.Ie.i: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_15__T2307_A5_Ie_i (M : Model) (p : M.Person) (hde : DomesticEffect unit_T2307_A5_Ie_i) (hc : M.covers unit_T2307_A5_Ie_i p) :
     RightHeld M rec_15 p :=
-  right_held_of_treaty M rec_15 link_15_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
+  right_held_of_treaty M rec_15 link_15_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
 
 /-- Unit 15 read through T295.A11.P1.Ic: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_15__T295_A11_P1_Ic (M : Model) (p : M.Person) (hde : DomesticEffect unit_T295_A11_P1_Ic) (hc : M.covers unit_T295_A11_P1_Ic p) :
     RightHeld M rec_15 p :=
-  right_held_of_treaty M rec_15 link_15_3 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hc
+  right_held_of_treaty M rec_15 link_15_3 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hc
 
 /-- Unit 16-s1 read through T231.A17.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_16_s1__T231_A17_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A17_P1) (hc : M.covers unit_T231_A17_P1 p) :
     RightHeld M rec_16_s1 p :=
-  right_held_of_treaty M rec_16_s1 link_16_s1_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
+  right_held_of_treaty M rec_16_s1 link_16_s1_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.head _) hc
 
 /-- Unit 16-s1 read through T231.A17.P2: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_16_s1__T231_A17_P2 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A17_P2) (hc : M.covers unit_T231_A17_P2 p) :
     RightHeld M rec_16_s1 p :=
-  right_held_of_treaty M rec_16_s1 link_16_s1_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
+  right_held_of_treaty M rec_16_s1 link_16_s1_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
 
 /-- Unit 16-s1 read through T188.A16.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_16_s1__T188_A16_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T188_A16_P1) (hc : M.covers unit_T188_A16_P1 p) :
     RightHeld M rec_16_s1 p :=
-  right_held_of_treaty M rec_16_s1 link_16_s1_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
+  right_held_of_treaty M rec_16_s1 link_16_s1_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
 
 /-- Unit 17 read through T231.A17.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_17__T231_A17_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A17_P1) (hc : M.covers unit_T231_A17_P1 p) :
     RightHeld M rec_17 p :=
-  right_held_of_treaty M rec_17 link_17_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
+  right_held_of_treaty M rec_17 link_17_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.head _) hc
 
 /-- Unit 17 read through T231.A17.P2: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_17__T231_A17_P2 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A17_P2) (hc : M.covers unit_T231_A17_P2 p) :
     RightHeld M rec_17 p :=
-  right_held_of_treaty M rec_17 link_17_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
+  right_held_of_treaty M rec_17 link_17_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
 
 /-- Unit 17 read through T188.A16.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_17__T188_A16_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T188_A16_P1) (hc : M.covers unit_T188_A16_P1 p) :
     RightHeld M rec_17 p :=
-  right_held_of_treaty M rec_17 link_17_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
+  right_held_of_treaty M rec_17 link_17_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
 
 /-- Unit 17 read through T2101.A22.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_17__T2101_A22_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T2101_A22_P1) (hc : M.covers unit_T2101_A22_P1 p) :
     RightHeld M rec_17 p :=
-  right_held_of_treaty M rec_17 link_17_3 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hc
+  right_held_of_treaty M rec_17 link_17_3 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hc
 
 /-- Unit 18 read through T231.A17.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_18__T231_A17_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A17_P1) (hc : M.covers unit_T231_A17_P1 p) :
     RightHeld M rec_18 p :=
-  right_held_of_treaty M rec_18 link_18_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
+  right_held_of_treaty M rec_18 link_18_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.head _) hc
 
 /-- Unit 18 read through T231.A17.P2: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_18__T231_A17_P2 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A17_P2) (hc : M.covers unit_T231_A17_P2 p) :
     RightHeld M rec_18 p :=
-  right_held_of_treaty M rec_18 link_18_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
+  right_held_of_treaty M rec_18 link_18_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
 
 /-- Unit 18 read through T188.A16.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_18__T188_A16_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T188_A16_P1) (hc : M.covers unit_T188_A16_P1 p) :
     RightHeld M rec_18 p :=
-  right_held_of_treaty M rec_18 link_18_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
+  right_held_of_treaty M rec_18 link_18_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
 
 /-- Unit 19 read through T231.A18.P1.S1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_19__T231_A18_P1_S1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A18_P1_S1) (hc : M.covers unit_T231_A18_P1_S1 p) :
     RightHeld M rec_19 p :=
-  right_held_of_treaty M rec_19 link_19_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
+  right_held_of_treaty M rec_19 link_19_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.head _) hc
 
 /-- Unit 19 read through T231.A18.P2: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_19__T231_A18_P2 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A18_P2) (hc : M.covers unit_T231_A18_P2 p) :
     RightHeld M rec_19 p :=
-  right_held_of_treaty M rec_19 link_19_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
+  right_held_of_treaty M rec_19 link_19_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
 
 /-- Unit 19 read through T188.A14.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_19__T188_A14_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T188_A14_P1) (hc : M.covers unit_T188_A14_P1 p) :
     RightHeld M rec_19 p :=
-  right_held_of_treaty M rec_19 link_19_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
+  right_held_of_treaty M rec_19 link_19_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
 
 /-- Unit 20-1 read through T231.A18.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_20_1__T231_A18_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A18_P1) (hc : M.covers unit_T231_A18_P1 p) :
     RightHeld M rec_20_1 p :=
-  right_held_of_treaty M rec_20_1 link_20_1_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
+  right_held_of_treaty M rec_20_1 link_20_1_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.head _) hc
 
 /-- Unit 20-1 read through T231.A27: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_20_1__T231_A27 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A27) (hc : M.covers unit_T231_A27 p) :
     RightHeld M rec_20_1 p :=
-  right_held_of_treaty M rec_20_1 link_20_1_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
+  right_held_of_treaty M rec_20_1 link_20_1_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
 
 /-- Unit 21-1 read through T231.A19.P2.S1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_21_1__T231_A19_P2_S1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A19_P2_S1) (hc : M.covers unit_T231_A19_P2_S1 p) :
     RightHeld M rec_21_1 p :=
-  right_held_of_treaty M rec_21_1 link_21_1_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
+  right_held_of_treaty M rec_21_1 link_21_1_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.head _) hc
 
 /-- Unit 21-1 read through T231.A21.S1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_21_1__T231_A21_S1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A21_S1) (hc : M.covers unit_T231_A21_S1 p) :
     RightHeld M rec_21_1 p :=
-  right_held_of_treaty M rec_21_1 link_21_1_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
+  right_held_of_treaty M rec_21_1 link_21_1_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
 
 /-- Unit 21-1 read through T232.A8.P1.Ia: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_21_1__T232_A8_P1_Ia (M : Model) (p : M.Person) (hde : DomesticEffect unit_T232_A8_P1_Ia) (hc : M.covers unit_T232_A8_P1_Ia p) :
     RightHeld M rec_21_1 p :=
-  right_held_of_treaty M rec_21_1 link_21_1_3 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hc
+  right_held_of_treaty M rec_21_1 link_21_1_3 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hc
 
 /-- Unit 21-1 read through T16015.A2: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_21_1__T16015_A2 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T16015_A2) (hc : M.covers unit_T16015_A2 p) :
     RightHeld M rec_21_1 p :=
-  right_held_of_treaty M rec_21_1 link_21_1_4 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))) hc
+  right_held_of_treaty M rec_21_1 link_21_1_4 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))) hc
 
 /-- Unit 21-1 read through T188.A15.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_21_1__T188_A15_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T188_A15_P1) (hc : M.covers unit_T188_A15_P1 p) :
     RightHeld M rec_21_1 p :=
-  right_held_of_treaty M rec_21_1 link_21_1_5 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))))) hc
+  right_held_of_treaty M rec_21_1 link_21_1_5 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))))) hc
 
 /-- Unit 22-1 read through T232.A15.P3: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_22_1__T232_A15_P3 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T232_A15_P3) (hc : M.covers unit_T232_A15_P3 p) :
     RightHeld M rec_22_1 p :=
-  right_held_of_treaty M rec_22_1 link_22_1_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
+  right_held_of_treaty M rec_22_1 link_22_1_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.head _) hc
 
 /-- Unit 22-1 read through T231.A19.P2.S2: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_22_1__T231_A19_P2_S2 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A19_P2_S2) (hc : M.covers unit_T231_A19_P2_S2 p) :
     RightHeld M rec_22_1 p :=
-  right_held_of_treaty M rec_22_1 link_22_1_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
-
-/-- Unit 23-1 read through T2101.A12.P5: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
-theorem via_23_1__T2101_A12_P5 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T2101_A12_P5) (hc : M.covers unit_T2101_A12_P5 p) :
-    RightHeld M rec_23_1 p :=
-  right_held_of_treaty M rec_23_1 link_23_1_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
-
-/-- Unit 23-1 read through T2307.A5.Id.v: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
-theorem via_23_1__T2307_A5_Id_v (M : Model) (p : M.Person) (hde : DomesticEffect unit_T2307_A5_Id_v) (hc : M.covers unit_T2307_A5_Id_v p) :
-    RightHeld M rec_23_1 p :=
-  right_held_of_treaty M rec_23_1 link_23_1_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
-
-/-- Unit 23-1 read through T295.A16.P1.Ih: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
-theorem via_23_1__T295_A16_P1_Ih (M : Model) (p : M.Person) (hde : DomesticEffect unit_T295_A16_P1_Ih) (hc : M.covers unit_T295_A16_P1_Ih p) :
-    RightHeld M rec_23_1 p :=
-  right_held_of_treaty M rec_23_1 link_23_1_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
+  right_held_of_treaty M rec_22_1 link_22_1_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
 
 /-- Unit 27-1 read through T231.A14.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_27_1__T231_A14_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A14_P1) (hc : M.covers unit_T231_A14_P1 p) :
     RightHeld M rec_27_1 p :=
-  right_held_of_treaty M rec_27_1 link_27_1_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
+  right_held_of_treaty M rec_27_1 link_27_1_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.head _) hc
 
 /-- Unit 27-1 read through T176.A16.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_27_1__T176_A16_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T176_A16_P1) (hc : M.covers unit_T176_A16_P1 p) :
     RightHeld M rec_27_1 p :=
-  right_held_of_treaty M rec_27_1 link_27_1_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
+  right_held_of_treaty M rec_27_1 link_27_1_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
 
 /-- Unit 27-1 read through T3935.A16.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_27_1__T3935_A16_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T3935_A16_P1) (hc : M.covers unit_T3935_A16_P1 p) :
     RightHeld M rec_27_1 p :=
-  right_held_of_treaty M rec_27_1 link_27_1_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
+  right_held_of_treaty M rec_27_1 link_27_1_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
 
 /-- Unit 27-1 read through T2307.A5.Ia: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_27_1__T2307_A5_Ia (M : Model) (p : M.Person) (hde : DomesticEffect unit_T2307_A5_Ia) (hc : M.covers unit_T2307_A5_Ia p) :
     RightHeld M rec_27_1 p :=
-  right_held_of_treaty M rec_27_1 link_27_1_3 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hc
-
-/-- Unit 27-3-s1 read through T231.A14.P3.Chapeau: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
-theorem via_27_3_s1__T231_A14_P3_Chapeau (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A14_P3_Chapeau) (hc : M.covers unit_T231_A14_P3_Chapeau p) :
-    RightHeld M rec_27_3_s1 p :=
-  right_held_of_treaty M rec_27_3_s1 link_27_3_s1_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
-
-/-- Unit 27-3-s1 read through T231.A14.P3.Ic: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
-theorem via_27_3_s1__T231_A14_P3_Ic (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A14_P3_Ic) (hc : M.covers unit_T231_A14_P3_Ic p) :
-    RightHeld M rec_27_3_s1 p :=
-  right_held_of_treaty M rec_27_3_s1 link_27_3_s1_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
-
-/-- Unit 27-3-s1 read through T231.A9.P3: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
-theorem via_27_3_s1__T231_A9_P3 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A9_P3) (hc : M.covers unit_T231_A9_P3 p) :
-    RightHeld M rec_27_3_s1 p :=
-  right_held_of_treaty M rec_27_3_s1 link_27_3_s1_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
+  right_held_of_treaty M rec_27_1 link_27_1_3 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hc
 
 /-- Unit 27-3-s2 read through T231.A14.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_27_3_s2__T231_A14_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A14_P1) (hc : M.covers unit_T231_A14_P1 p) :
     RightHeld M rec_27_3_s2 p :=
-  right_held_of_treaty M rec_27_3_s2 link_27_3_s2_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
+  right_held_of_treaty M rec_27_3_s2 link_27_3_s2_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.head _) hc
 
 /-- Unit 27-3-s2 read through T231.A14.P3.Chapeau: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_27_3_s2__T231_A14_P3_Chapeau (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A14_P3_Chapeau) (hc : M.covers unit_T231_A14_P3_Chapeau p) :
     RightHeld M rec_27_3_s2 p :=
-  right_held_of_treaty M rec_27_3_s2 link_27_3_s2_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
+  right_held_of_treaty M rec_27_3_s2 link_27_3_s2_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
 
 /-- Unit 27-3-s2 read through T231.A14.P3.Ic: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_27_3_s2__T231_A14_P3_Ic (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A14_P3_Ic) (hc : M.covers unit_T231_A14_P3_Ic p) :
     RightHeld M rec_27_3_s2 p :=
-  right_held_of_treaty M rec_27_3_s2 link_27_3_s2_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
+  right_held_of_treaty M rec_27_3_s2 link_27_3_s2_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
 
 /-- Unit 27-4 read through T231.A14.P2: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_27_4__T231_A14_P2 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A14_P2) (hc : M.covers unit_T231_A14_P2 p) :
     RightHeld M rec_27_4 p :=
-  right_held_of_treaty M rec_27_4 link_27_4_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
+  right_held_of_treaty M rec_27_4 link_27_4_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.head _) hc
 
 /-- Unit 27-4 read through T188.A40.P2.Ib.i: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_27_4__T188_A40_P2_Ib_i (M : Model) (p : M.Person) (hde : DomesticEffect unit_T188_A40_P2_Ib_i) (hc : M.covers unit_T188_A40_P2_Ib_i p) :
     RightHeld M rec_27_4 p :=
-  right_held_of_treaty M rec_27_4 link_27_4_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
-
-/-- Unit 28 read through T231.A9.P5: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
-theorem via_28__T231_A9_P5 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A9_P5) (hc : M.covers unit_T231_A9_P5 p) :
-    RightHeld M rec_28 p :=
-  right_held_of_treaty M rec_28 link_28_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
-
-/-- Unit 28 read through T231.A14.P6: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
-theorem via_28__T231_A14_P6 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A14_P6) (hc : M.covers unit_T231_A14_P6 p) :
-    RightHeld M rec_28 p :=
-  right_held_of_treaty M rec_28 link_28_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
-
-/-- Unit 29-1 read through T231.A2.P3.Ia: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
-theorem via_29_1__T231_A2_P3_Ia (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A2_P3_Ia) (hc : M.covers unit_T231_A2_P3_Ia p) :
-    RightHeld M rec_29_1 p :=
-  right_held_of_treaty M rec_29_1 link_29_1_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
-
-/-- Unit 29-1 read through T231.A9.P5: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
-theorem via_29_1__T231_A9_P5 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A9_P5) (hc : M.covers unit_T231_A9_P5 p) :
-    RightHeld M rec_29_1 p :=
-  right_held_of_treaty M rec_29_1 link_29_1_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
-
-/-- Unit 29-1 read through T2288.A14.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
-theorem via_29_1__T2288_A14_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T2288_A14_P1) (hc : M.covers unit_T2288_A14_P1 p) :
-    RightHeld M rec_29_1 p :=
-  right_held_of_treaty M rec_29_1 link_29_1_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
-
-/-- Unit 29-1 read through T2307.A6: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
-theorem via_29_1__T2307_A6 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T2307_A6) (hc : M.covers unit_T2307_A6 p) :
-    RightHeld M rec_29_1 p :=
-  right_held_of_treaty M rec_29_1 link_29_1_3 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hc
-
-/-- Unit 29-1 read through T16399.A24.P4: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
-theorem via_29_1__T16399_A24_P4 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T16399_A24_P4) (hc : M.covers unit_T16399_A24_P4 p) :
-    RightHeld M rec_29_1 p :=
-  right_held_of_treaty M rec_29_1 link_29_1_4 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))) hc
+  right_held_of_treaty M rec_27_4 link_27_4_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
 
 /-- Unit 31-1 read through T232.A13.P1.S1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_31_1__T232_A13_P1_S1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T232_A13_P1_S1) (hc : M.covers unit_T232_A13_P1_S1 p) :
     RightHeld M rec_31_1 p :=
-  right_held_of_treaty M rec_31_1 link_31_1_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
+  right_held_of_treaty M rec_31_1 link_31_1_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.head _) hc
 
 /-- Unit 31-1 read through T232.A13.P2.Ia: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_31_1__T232_A13_P2_Ia (M : Model) (p : M.Person) (hde : DomesticEffect unit_T232_A13_P2_Ia) (hc : M.covers unit_T232_A13_P2_Ia p) :
     RightHeld M rec_31_1 p :=
-  right_held_of_treaty M rec_31_1 link_31_1_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
+  right_held_of_treaty M rec_31_1 link_31_1_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
 
 /-- Unit 31-1 read through T188.A28.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_31_1__T188_A28_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T188_A28_P1) (hc : M.covers unit_T188_A28_P1 p) :
     RightHeld M rec_31_1 p :=
-  right_held_of_treaty M rec_31_1 link_31_1_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
+  right_held_of_treaty M rec_31_1 link_31_1_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
 
 /-- Unit 31-1 read through T176.A22.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_31_1__T176_A22_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T176_A22_P1) (hc : M.covers unit_T176_A22_P1 p) :
     RightHeld M rec_31_1 p :=
-  right_held_of_treaty M rec_31_1 link_31_1_3 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hc
+  right_held_of_treaty M rec_31_1 link_31_1_3 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hc
 
 /-- Unit 31-1 read through T2101.A24.P1.S1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_31_1__T2101_A24_P1_S1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T2101_A24_P1_S1) (hc : M.covers unit_T2101_A24_P1_S1 p) :
     RightHeld M rec_31_1 p :=
-  right_held_of_treaty M rec_31_1 link_31_1_4 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))) hc
+  right_held_of_treaty M rec_31_1 link_31_1_4 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))) hc
 
 /-- Unit 32-1-s1 read through T232.A6.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_32_1_s1__T232_A6_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T232_A6_P1) (hc : M.covers unit_T232_A6_P1 p) :
     RightHeld M rec_32_1_s1 p :=
-  right_held_of_treaty M rec_32_1_s1 link_32_1_s1_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
+  right_held_of_treaty M rec_32_1_s1 link_32_1_s1_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.head _) hc
 
 /-- Unit 32-1-s1 read through T295.A11.P1.Ia: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_32_1_s1__T295_A11_P1_Ia (M : Model) (p : M.Person) (hde : DomesticEffect unit_T295_A11_P1_Ia) (hc : M.covers unit_T295_A11_P1_Ia p) :
     RightHeld M rec_32_1_s1 p :=
-  right_held_of_treaty M rec_32_1_s1 link_32_1_s1_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
+  right_held_of_treaty M rec_32_1_s1 link_32_1_s1_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
 
 /-- Unit 32-1-s1 read through T2101.A27.P1.S1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_32_1_s1__T2101_A27_P1_S1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T2101_A27_P1_S1) (hc : M.covers unit_T2101_A27_P1_S1 p) :
     RightHeld M rec_32_1_s1 p :=
-  right_held_of_treaty M rec_32_1_s1 link_32_1_s1_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
-
-/-- Unit 33-2 read through T16015.A2: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
-theorem via_33_2__T16015_A2 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T16015_A2) (hc : M.covers unit_T16015_A2 p) :
-    RightHeld M rec_33_2 p :=
-  right_held_of_treaty M rec_33_2 link_33_2_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
-
-/-- Unit 33-2 read through T16015.A9.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
-theorem via_33_2__T16015_A9_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T16015_A9_P1) (hc : M.covers unit_T16015_A9_P1 p) :
-    RightHeld M rec_33_2 p :=
-  right_held_of_treaty M rec_33_2 link_33_2_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
+  right_held_of_treaty M rec_32_1_s1 link_32_1_s1_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
 
 /-- Unit 34-1 read through T232.A11.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_34_1__T232_A11_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T232_A11_P1) (hc : M.covers unit_T232_A11_P1 p) :
     RightHeld M rec_34_1 p :=
-  right_held_of_treaty M rec_34_1 link_34_1_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
+  right_held_of_treaty M rec_34_1 link_34_1_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.head _) hc
 
 /-- Unit 34-1 read through T232.A9: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_34_1__T232_A9 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T232_A9) (hc : M.covers unit_T232_A9 p) :
     RightHeld M rec_34_1 p :=
-  right_held_of_treaty M rec_34_1 link_34_1_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
+  right_held_of_treaty M rec_34_1 link_34_1_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
 
 /-- Unit 34-1 read through T188.A27.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_34_1__T188_A27_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T188_A27_P1) (hc : M.covers unit_T188_A27_P1 p) :
     RightHeld M rec_34_1 p :=
-  right_held_of_treaty M rec_34_1 link_34_1_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
+  right_held_of_treaty M rec_34_1 link_34_1_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
 
 /-- Unit 34-1 read through T2101.A28.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_34_1__T2101_A28_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T2101_A28_P1) (hc : M.covers unit_T2101_A28_P1 p) :
     RightHeld M rec_34_1 p :=
-  right_held_of_treaty M rec_34_1 link_34_1_3 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hc
+  right_held_of_treaty M rec_34_1 link_34_1_3 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hc
 
 /-- Unit 34-5 read through T232.A9: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_34_5__T232_A9 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T232_A9) (hc : M.covers unit_T232_A9 p) :
     RightHeld M rec_34_5 p :=
-  right_held_of_treaty M rec_34_5 link_34_5_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
+  right_held_of_treaty M rec_34_5 link_34_5_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.head _) hc
 
 /-- Unit 34-5 read through T232.A11.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_34_5__T232_A11_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T232_A11_P1) (hc : M.covers unit_T232_A11_P1 p) :
     RightHeld M rec_34_5 p :=
-  right_held_of_treaty M rec_34_5 link_34_5_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
+  right_held_of_treaty M rec_34_5 link_34_5_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
 
 /-- Unit 34-5 read through T2101.A28.P2.Chapeau: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_34_5__T2101_A28_P2_Chapeau (M : Model) (p : M.Person) (hde : DomesticEffect unit_T2101_A28_P2_Chapeau) (hc : M.covers unit_T2101_A28_P2_Chapeau p) :
     RightHeld M rec_34_5 p :=
-  right_held_of_treaty M rec_34_5 link_34_5_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
+  right_held_of_treaty M rec_34_5 link_34_5_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
 
 /-- Unit 34-5 read through T188.A26.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_34_5__T188_A26_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T188_A26_P1) (hc : M.covers unit_T188_A26_P1 p) :
     RightHeld M rec_34_5 p :=
-  right_held_of_treaty M rec_34_5 link_34_5_3 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hc
-
-/-- Unit 34-6 read through T2101.A11: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
-theorem via_34_6__T2101_A11 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T2101_A11) (hc : M.covers unit_T2101_A11 p) :
-    RightHeld M rec_34_6 p :=
-  right_held_of_treaty M rec_34_6 link_34_6_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
+  right_held_of_treaty M rec_34_5 link_34_5_3 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hc
 
 /-- Unit 35-3 read through T232.A11.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_35_3__T232_A11_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T232_A11_P1) (hc : M.covers unit_T232_A11_P1 p) :
     RightHeld M rec_35_3 p :=
-  right_held_of_treaty M rec_35_3 link_35_3_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
+  right_held_of_treaty M rec_35_3 link_35_3_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.head _) hc
 
 /-- Unit 35-3 read through T2307.A5.Ie.iii: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_35_3__T2307_A5_Ie_iii (M : Model) (p : M.Person) (hde : DomesticEffect unit_T2307_A5_Ie_iii) (hc : M.covers unit_T2307_A5_Ie_iii p) :
     RightHeld M rec_35_3 p :=
-  right_held_of_treaty M rec_35_3 link_35_3_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
+  right_held_of_treaty M rec_35_3 link_35_3_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
 
 /-- Unit 36-3 read through T232.A12.P1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_36_3__T232_A12_P1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T232_A12_P1) (hc : M.covers unit_T232_A12_P1 p) :
     RightHeld M rec_36_3 p :=
-  right_held_of_treaty M rec_36_3 link_36_3_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
+  right_held_of_treaty M rec_36_3 link_36_3_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.head _) hc
 
 /-- Unit 36-3 read through T188.A24.P1.S1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_36_3__T188_A24_P1_S1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T188_A24_P1_S1) (hc : M.covers unit_T188_A24_P1_S1 p) :
     RightHeld M rec_36_3 p :=
-  right_held_of_treaty M rec_36_3 link_36_3_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
+  right_held_of_treaty M rec_36_3 link_36_3_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
 
 /-- Unit 36-3 read through T2101.A25.S1: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_36_3__T2101_A25_S1 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T2101_A25_S1) (hc : M.covers unit_T2101_A25_S1 p) :
     RightHeld M rec_36_3 p :=
-  right_held_of_treaty M rec_36_3 link_36_3_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
+  right_held_of_treaty M rec_36_3 link_36_3_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
 
 /-- Unit 36-3 read through T2307.A5.Ie.iv: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_36_3__T2307_A5_Ie_iv (M : Model) (p : M.Person) (hde : DomesticEffect unit_T2307_A5_Ie_iv) (hc : M.covers unit_T2307_A5_Ie_iv p) :
     RightHeld M rec_36_3 p :=
-  right_held_of_treaty M rec_36_3 link_36_3_3 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hc
+  right_held_of_treaty M rec_36_3 link_36_3_3 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hc
 
 /-- Unit 37-2 read through T232.A4: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_37_2__T232_A4 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T232_A4) (hc : M.covers unit_T232_A4 p) :
     RightHeld M rec_37_2 p :=
-  right_held_of_treaty M rec_37_2 link_37_2_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.head _) hc
+  right_held_of_treaty M rec_37_2 link_37_2_0 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.head _) hc
 
 /-- Unit 37-2 read through T231.A12.P3: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_37_2__T231_A12_P3 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A12_P3) (hc : M.covers unit_T231_A12_P3 p) :
     RightHeld M rec_37_2 p :=
-  right_held_of_treaty M rec_37_2 link_37_2_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
+  right_held_of_treaty M rec_37_2 link_37_2_1 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.head _)) hc
 
 /-- Unit 37-2 read through T231.A18.P3: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_37_2__T231_A18_P3 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A18_P3) (hc : M.covers unit_T231_A18_P3 p) :
     RightHeld M rec_37_2 p :=
-  right_held_of_treaty M rec_37_2 link_37_2_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
+  right_held_of_treaty M rec_37_2 link_37_2_2 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))) hc
 
 /-- Unit 37-2 read through T231.A4.P2: the right is held by a person the provision covers, GIVEN that the provision has domestic effect (헌법 제6조제1항), which is an argument and not assumed. -/
 theorem via_37_2__T231_A4_P2 (M : Model) (p : M.Person) (hde : DomesticEffect unit_T231_A4_P2) (hc : M.covers unit_T231_A4_P2 p) :
     RightHeld M rec_37_2 p :=
-  right_held_of_treaty M rec_37_2 link_37_2_3 p hde ⟨rfl, Or.inl rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hc
+  right_held_of_treaty M rec_37_2 link_37_2_3 p hde ⟨rfl, Or.inl rfl, rfl, rfl, rfl⟩ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hc
 
 end Gen
 

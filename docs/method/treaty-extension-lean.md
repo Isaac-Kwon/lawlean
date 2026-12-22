@@ -26,10 +26,20 @@ The same three files give the same bytes; a test regenerates the committed modul
   `domestic_effect_of_holdsExt` shows a held-by-treaty right always has a provision with domestic effect behind it.
 - **Eligible links.** A link can carry an extension only if the verdict is `treatyExtends`, the provision is a counterpart (or adds a
   right for foreigners), no reservation stands against it (a reservation record that says "withdrawn" does not count) and the
-  review did not tie the right to citizens (e.g. ICCPR 25). `not_eligible_of_*` state these.
+  review did not tie the right to citizens (e.g. ICCPR 25) and the record is not partial. A partial record (the review found the
+  treaty covers only a part of the right) keeps its `holdsByTreaty` relation and its `isPartial` flag but gets no `via_` theorem,
+  because deriving the whole right from it would claim more than the review found. `not_eligible_of_*` state these.
+- **Provision reading as data.** Each `ProvisionUnit` has `holders`, the holders of the provision as the review read them (all
+  records that link it). The model-level reading `Model.covers` stays a parameter: a reading of a treaty provision with its own
+  terms and Lean form needs the interpretation pipeline run on the treaty units, which this generator does not do.
+- **Two domestic-effect notions.** `Lawlean.Terms.Treaty.DomesticEffect_*` (statute layer) and `Lawlean.Treaty.DomesticEffect`
+  are separate opaque declarations. `Lawlean.Treaty.Bridge` states `DomesticEffectAgrees`, a `Prop` (not an axiom, in no bundle)
+  that identifies them on the ten treaty units both name; a proof that mixes the two layers takes it as an argument. Where the
+  run cuts finer than the term layer (a sentence of a paragraph) the effect of the whole is identified with that of the sentence
+  unit, a modelling choice.
 
 ## Open points
 
-The reading `covers` of each treaty provision is a model parameter; a unit-by-unit Lean reading of the provisions (own holders and
-terms, like a statute unit) is not generated. The roles and verdicts are one reviewer's reading (see REVIEW.md of the run).
+The reading `covers` of each treaty provision is a model parameter; a unit-by-unit Lean reading of the provisions (own terms,
+like a statute unit) is not generated, only the holders as data. The roles and verdicts are one reviewer's reading (see REVIEW.md of the run).
 Customary international law and treaties outside the cache are not covered.
