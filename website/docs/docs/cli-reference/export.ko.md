@@ -7,6 +7,8 @@
 | [`analyses`](#export-analyses) | 지도, 구문 분석 분석 결과, 독자용 분석 결과를 데이터 트리(analyses/)로 내보내기 |
 | [`data`](#export-data) | 실행 결과를 lawlean-data 트리로 내보내기 |
 | [`index`](#export-index) | 채택된 실행으로 질의 카탈로그(통계, 본문 검색) 만들기 |
+| [`interp-index`](#export-interp-index) | 법령과 생산자 갈래마다 단계 색인(실행, 모델, 날짜, 파일 해시와 크기, 이전 단계와의 차이)을 쓰고, 범위 밖 실행의 참조와 갈래를 정하지 못한 실행을 함께 냄 |
+| [`interp-measure`](#export-interp-measure) | 법령별 해석 산출물을 생산자 갈래(하네스, 배치, 하이쿠, 자유 변환)와 단계마다 크기로 재고, `sha256` 중복 제거 전후와 가장 큰 파일, 법령별로 나눌 파일을 보임 |
 | [`precedent`](#export-precedent) | 뷰어용 판례 데이터 쓰기 |
 | [`release`](#export-release) | 분석 데이터셋 릴리스(Parquet, CSV 표) 만들기 |
 | [`split`](#export-split) | 내보내기 트리 하나를 데이터 트리와 Lean 트리로 나누기 |
@@ -97,6 +99,64 @@ lawlean-cli export index --job
 |---|---|---|---|---|---|
 | `--no-closure` | `boolean` |  |  | 켜고 끄는 스위치 | 폐포 색인 만들기를 건너뜁니다 (빠르지만 폐포 질의를 쓸 수 없습니다). |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `export interp-index` { #export-interp-index }
+
+법령과 생산자 갈래마다 단계 색인(실행, 모델, 날짜, 파일 해시와 크기, 이전 단계와의 차이)을 쓰고, 범위 밖 실행의 참조와 갈래를 정하지 못한 실행을 함께 냄
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#export.interp-index">명령 흐름</a>
+
+환경 변수: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
+
+**예시**
+
+```bash
+lawlean-cli export interp-index
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `runs_root` (위치 인자) | `path` |  |  | 자유 입력 (path) | directory of run directories (default: out/runs of the workspace) |
+| `--map` | `path` |  |  | 자유 입력 (path) | stage map file (default: the one in the package) |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 갱신되는 표 대신 한 줄씩 상태를 출력합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `export interp-measure` { #export-interp-measure }
+
+법령별 해석 산출물을 생산자 갈래(하네스, 배치, 하이쿠, 자유 변환)와 단계마다 크기로 재고, `sha256` 중복 제거 전후와 가장 큰 파일, 법령별로 나눌 파일을 보임
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#export.interp-measure">명령 흐름</a>
+
+환경 변수: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
+
+**예시**
+
+```bash
+lawlean-cli export interp-measure
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `runs_root` (위치 인자) | `path` |  |  | 자유 입력 (path) | directory of run directories (default: out/runs of the workspace) |
+| `--map` | `path` |  |  | 자유 입력 (path) | stage map file (default: the one in the package) |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 갱신되는 표 대신 한 줄씩 상태를 출력합니다. |
+| `--json` | `boolean` | `false` |  | 켜고 끄는 스위치 | print the report as JSON instead of text |
+| `--top` | `integer` | `15` |  | 자유 입력 (number) | how many largest files to list |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |

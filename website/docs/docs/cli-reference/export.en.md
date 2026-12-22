@@ -7,6 +7,8 @@ Publish data: export trees, release bundles, the query catalog.
 | [`analyses`](#export-analyses) | Export the law map, the parsing-only analyses and the reader analyses to the data tree (analyses/) |
 | [`data`](#export-data) | Export runs to a lawlean-data tree |
 | [`index`](#export-index) | Build the query catalog (statistics, text search) from the adopted runs |
+| [`interp-index`](#export-interp-index) | Stage index per law and producer track (`run`, `model`, `date`, `file` hashes and sizes, diff against the previous stage), references to out-of-scope runs, unplaced runs |
+| [`interp-measure`](#export-interp-measure) | Size the per-law interpretation outputs per producer track (`harness`, `batch`, `haiku`, `free`) and stage, raw and deduplicated by sha256; list the largest files and the files to split by law |
 | [`precedent`](#export-precedent) | Write the viewer's precedent data |
 | [`release`](#export-release) | Build the analysis dataset release (Parquet and CSV tables) |
 | [`split`](#export-split) | Split one export tree into a data tree and a Lean tree |
@@ -97,6 +99,64 @@ lawlean-cli export index --job
 |---|---|---|---|---|---|
 | `--no-closure` | `boolean` |  |  | switch | Skip building the closure index (faster, but closure queries are unavailable). |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `export interp-index` { #export-interp-index }
+
+Stage index per law and producer track (`run`, `model`, `date`, `file` hashes and sizes, diff against the previous stage), references to out-of-scope runs, unplaced runs
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#export.interp-index">Command flow</a>
+
+Environment: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
+
+**Examples**
+
+```bash
+lawlean-cli export interp-index
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `runs_root` (positional) | `path` |  |  | free path | directory of run directories (default: out/runs of the workspace) |
+| `--map` | `path` |  |  | free path | stage map file (default: the one in the package) |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | plain status lines instead of the live table |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `export interp-measure` { #export-interp-measure }
+
+Size the per-law interpretation outputs per producer track (`harness`, `batch`, `haiku`, `free`) and stage, raw and deduplicated by sha256; list the largest files and the files to split by law
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#export.interp-measure">Command flow</a>
+
+Environment: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
+
+**Examples**
+
+```bash
+lawlean-cli export interp-measure
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `runs_root` (positional) | `path` |  |  | free path | directory of run directories (default: out/runs of the workspace) |
+| `--map` | `path` |  |  | free path | stage map file (default: the one in the package) |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | plain status lines instead of the live table |
+| `--json` | `boolean` | `false` |  | switch | print the report as JSON instead of text |
+| `--top` | `integer` | `15` |  | free number | how many largest files to list |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |

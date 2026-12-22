@@ -7280,6 +7280,194 @@
   ],
   "subcommands": {}
  },
+ "scripts/interp_export.py": {
+  "description": "Prepare the per-law interpretation outputs of all producers for the public data repository (lane DX).",
+  "options": [],
+  "subcommands": {
+   "index": {
+    "description": "",
+    "help": "write the stage indexes per law and track (no blobs)",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "runs_root",
+      "flags": [],
+      "help": "directory of run directories (default: out/runs of the workspace)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "runs_root",
+      "positional": true,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "map",
+      "flags": [
+       "--map"
+      ],
+      "help": "stage map file (default: the one in the package)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "map",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "write the outputs here instead of a new run directory",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "plain status lines instead of the live table",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   },
+   "measure": {
+    "description": "",
+    "help": "size the in-scope output per producer and stage (writes no export)",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "runs_root",
+      "flags": [],
+      "help": "directory of run directories (default: out/runs of the workspace)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "runs_root",
+      "positional": true,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "map",
+      "flags": [
+       "--map"
+      ],
+      "help": "stage map file (default: the one in the package)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "map",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "write the outputs here instead of a new run directory",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "plain status lines instead of the live table",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "json",
+      "flags": [
+       "--json"
+      ],
+      "help": "print the report as JSON instead of text",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "json",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": 15,
+      "dest": "top",
+      "flags": [
+       "--top"
+      ],
+      "help": "how many largest files to list",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "top",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     }
+    ],
+    "subcommands": {}
+   }
+  }
+ },
  "scripts/lawmap.py": {
   "description": "MP1 law map data: one lawmap.json (lawlean.lawmap/v1) from a graph run.",
   "options": [],

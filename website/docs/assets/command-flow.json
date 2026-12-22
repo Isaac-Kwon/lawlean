@@ -1214,6 +1214,8 @@
     "collection.lawgo-api",
     "export.analyses",
     "export.data",
+    "export.interp-index",
+    "export.interp-measure",
     "export.precedent",
     "export.release",
     "export.split",
@@ -5364,6 +5366,8 @@
    "lean.validate",
    "export.analyses",
    "export.data",
+   "export.interp-index",
+   "export.interp-measure",
    "export.precedent",
    "export.release",
    "export.split",
@@ -5460,6 +5464,8 @@
    "lean.validate",
    "export.analyses",
    "export.data",
+   "export.interp-index",
+   "export.interp-measure",
    "export.precedent",
    "export.release",
    "export.split",
@@ -20889,6 +20895,98 @@
    "summary": "Build the query catalog (statistics, text search) from the adopted runs",
    "summary_ko": "채택된 실행으로 질의 카탈로그(통계, 본문 검색) 만들기",
    "target": "index_build"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_CC_STATUS",
+    "LAWLEAN_DATA",
+    "LAWLEAN_LAWS",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "export",
+   "id": "export.interp-index",
+   "inputs": [],
+   "kind": "tool",
+   "name": "interp-index",
+   "options": {},
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Stage index per law and producer track (`run`, `model`, `date`, `file` hashes and sizes, diff against the previous stage), references to out-of-scope runs, unplaced runs",
+   "summary_ko": "법령과 생산자 갈래마다 단계 색인(실행, 모델, 날짜, 파일 해시와 크기, 이전 단계와의 차이)을 쓰고, 범위 밖 실행의 참조와 갈래를 정하지 못한 실행을 함께 냄",
+   "target": "tool_export_interp_index"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_CC_STATUS",
+    "LAWLEAN_DATA",
+    "LAWLEAN_LAWS",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "export",
+   "id": "export.interp-measure",
+   "inputs": [],
+   "kind": "tool",
+   "name": "interp-measure",
+   "options": {},
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Size the per-law interpretation outputs per producer track (`harness`, `batch`, `haiku`, `free`) and stage, raw and deduplicated by sha256; list the largest files and the files to split by law",
+   "summary_ko": "법령별 해석 산출물을 생산자 갈래(하네스, 배치, 하이쿠, 자유 변환)와 단계마다 크기로 재고, `sha256` 중복 제거 전후와 가장 큰 파일, 법령별로 나눌 파일을 보임",
+   "target": "tool_export_interp_measure"
   },
   {
    "env": [
