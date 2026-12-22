@@ -1221,6 +1221,7 @@
     "export.data",
     "export.interp-index",
     "export.interp-measure",
+    "export.interp-scan",
     "export.interp-write",
     "export.precedent",
     "export.release",
@@ -5441,6 +5442,7 @@
    "export.data",
    "export.interp-index",
    "export.interp-measure",
+   "export.interp-scan",
    "export.interp-write",
    "export.precedent",
    "export.release",
@@ -5545,6 +5547,7 @@
    "export.data",
    "export.interp-index",
    "export.interp-measure",
+   "export.interp-scan",
    "export.interp-write",
    "export.precedent",
    "export.release",
@@ -21423,6 +21426,68 @@
    "summary": "Size the per-law interpretation outputs per producer track (`harness`, `batch`, `haiku`, `free`) and stage, raw and deduplicated by sha256; list the largest files and the files to split by law",
    "summary_ko": "법령별 해석 산출물을 생산자 갈래(하네스, 배치, 하이쿠, 자유 변환)와 단계마다 크기로 재고, `sha256` 중복 제거 전후와 가장 큰 파일, 법령별로 나눌 파일을 보임",
    "target": "tool_export_interp_measure"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_CC_STATUS",
+    "LAWLEAN_DATA",
+    "LAWLEAN_LAWS",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PRIVACY_DENYLIST",
+    "LAWLEAN_PRIVACY_DENYLIST_FILE",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "export",
+   "id": "export.interp-scan",
+   "inputs": [],
+   "kind": "tool",
+   "name": "interp-scan",
+   "options": {
+    "tree": {
+     "help": "Export directory to scan.",
+     "help_ko": "검사할 내보내기 디렉터리를 지정합니다.",
+     "multiple": false,
+     "type": "path"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "tree",
+     "name": "tree",
+     "positional": true,
+     "type": "path"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Post-scan an existing interpretation export tree for absolute local paths, host names, e-mail and IP addresses; exit 3 with the findings (`file`, `line`, `kind`) when there are any",
+   "summary_ko": "이미 만든 해석 내보내기 디렉터리에 로컬 절대 경로, 호스트 이름, 전자우편, IP 주소가 있는지 검사하고, 있으면 파일, 줄, 종류를 보이며 종료 코드 3으로 끝남",
+   "target": "tool_export_interp_scan"
   },
   {
    "env": [

@@ -9,6 +9,7 @@
 | [`index`](#export-index) | 채택된 실행으로 질의 카탈로그(통계, 본문 검색) 만들기 |
 | [`interp-index`](#export-interp-index) | 법령과 생산자 갈래마다 단계 색인(실행, 모델, 날짜, 파일 해시와 크기, 이전 단계와의 차이)을 쓰고, 범위 밖 실행의 참조와 갈래를 정하지 못한 실행을 함께 냄 |
 | [`interp-measure`](#export-interp-measure) | 법령별 해석 산출물을 생산자 갈래(하네스, 배치, 하이쿠, 자유 변환)와 단계마다 크기로 재고, `sha256` 중복 제거 전후와 가장 큰 파일, 법령별로 나눌 파일을 보임 |
+| [`interp-scan`](#export-interp-scan) | 이미 만든 해석 내보내기 디렉터리에 로컬 절대 경로, 호스트 이름, 전자우편, IP 주소가 있는지 검사하고, 있으면 파일, 줄, 종류를 보이며 종료 코드 3으로 끝남 |
 | [`interp-write`](#export-interp-write) | 내보내기 본체를 씀(생산자 갈래별 내용 주소 파일, 연구 구역, 50 MB가 넘는 파일의 법령별 분할과 재조립 검증, 단계 색인). 대상 디렉터리나 새 실행에 쓰며 `--dry-run`은 계획만 세움 |
 | [`precedent`](#export-precedent) | 뷰어용 판례 데이터 쓰기 |
 | [`release`](#export-release) | 분석 데이터셋 릴리스(Parquet, CSV 표) 만들기 |
@@ -170,6 +171,35 @@ lawlean-cli export interp-measure
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 갱신되는 표 대신 한 줄씩 상태를 출력합니다. |
 | `--json` | `boolean` | `false` |  | 켜고 끄는 스위치 | 보고서를 글 대신 JSON으로 출력. |
 | `--top` | `integer` | `15` |  | 자유 입력 (number) | 나열할 가장 큰 파일의 수. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `export interp-scan` { #export-interp-scan }
+
+이미 만든 해석 내보내기 디렉터리에 로컬 절대 경로, 호스트 이름, 전자우편, IP 주소가 있는지 검사하고, 있으면 파일, 줄, 종류를 보이며 종료 코드 3으로 끝남
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#export.interp-scan">명령 흐름</a>
+
+환경 변수: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`, `LAWLEAN_PRIVACY_DENYLIST`, `LAWLEAN_PRIVACY_DENYLIST_FILE`
+
+**예시**
+
+```bash
+lawlean-cli export interp-scan <TREE>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `tree` (위치 인자) | `path` |  | 예 | 자유 입력 (path) | 검사할 내보내기 디렉터리를 지정합니다. |
+| `--redact-hosts` | `string` |  |  | 자유 입력 (text) | 해시를 계산하기 전에 호스트 자리표시자로 바꿀 호스트나 계정 이름을 쉼표로 구분해 지정합니다(더 많은 이름은 개인정보 금지어 목록 출처에서 읽습니다). |
+| `--redact-hosts-file` (반복 가능) | `path` |  |  | 자유 입력 (path); `@파일` 가능 | 한 줄에 호스트나 계정 이름 하나를 적은 파일(`#`은 주석)을 지정합니다. 여러 번 쓸 수 있습니다. |
+| `--json` | `boolean` | `false` |  | 켜고 끄는 스위치 | 보고서를 글 대신 JSON으로 출력. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |

@@ -8107,6 +8107,79 @@
     ],
     "subcommands": {}
    },
+   "scan": {
+    "description": "",
+    "help": "post-scan an existing export tree for local paths, host names, e-mail and IP addresses",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "tree",
+      "flags": [],
+      "help": "export directory to scan",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "tree",
+      "positional": true,
+      "required": true,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": "",
+      "dest": "redact_hosts",
+      "flags": [
+       "--redact-hosts"
+      ],
+      "help": "comma-separated host or account names to look for (more come from the privacy denylist sources)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "redact_hosts",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "redact_hosts_file",
+      "flags": [
+       "--redact-hosts-file"
+      ],
+      "help": "file with one host or account name per line (# comments); repeatable",
+      "many": false,
+      "metavar": null,
+      "multiple": true,
+      "name": "redact_hosts_file",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "json",
+      "flags": [
+       "--json"
+      ],
+      "help": "print the result as JSON",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "json",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   },
    "write": {
     "description": "",
     "help": "write the export: blobs, split files and indexes",
