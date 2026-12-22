@@ -60,7 +60,7 @@
 
 <div class="page">
   <h1>{t("Analysis")}</h1>
-  <p class="muted small">{t("These lists are review candidates, not established errors.")}</p>
+  <p class="muted small">{t("These lists are review candidates, not established errors.")} <a href="#/interp">{t("Interpretation outputs")}</a></p>
   <div class="seg" role="group" aria-label={t("Analysis")}>
     {#each TABS as [id, name] (id)}
       <button aria-pressed={tab === id} onclick={() => ((tab = id), (error = ""))}>{t(name)}</button>

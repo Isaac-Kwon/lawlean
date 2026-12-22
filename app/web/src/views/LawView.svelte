@@ -15,6 +15,8 @@
   const data = $derived(Promise.all([source.lawTree(law), source.listLaws()]));
   // The term index is large, so it is read only once the list is opened.
   let termsOf = $state("");
+  // The interpretation outputs are a lazy chunk, loaded when the panel is first opened.
+  let interpOf = $state("");
 </script>
 
 <Async promise={data}>
@@ -73,6 +75,12 @@
             </ul>
           {/await}
           <LawOrigins {source} law={meta.law_uid} />
+          <details ontoggle={(e) => e.currentTarget.open && (interpOf = meta.law_uid)} data-testid="interp-details">
+            <summary>{t("Interpretation outputs")}</summary>
+            {#if interpOf === meta.law_uid}
+              {#await import("./InterpPanel.svelte") then m}<m.default {source} law={meta.law_uid} />{/await}
+            {/if}
+          </details>
           <h3>{t("Notes and review candidates")}</h3>
           <PublishedRecords {source} scope={meta.law_uid} />
           {#if source.canRun}

@@ -1,0 +1,46 @@
+{
+ "entries": [
+  {
+   "counts": {
+    "bytes": 167,
+    "files": 3,
+    "lines": 10
+   },
+   "date": "2026-12-01T10:00:00",
+   "diff": null,
+   "files": [
+    {
+     "lines": 3,
+     "path": "NOTES.md",
+     "sha256": "9cf051352caa00984364e8657e21a1ff2f521602d1584b6503d3f0417b0f19ac",
+     "size": 59
+    },
+    {
+     "lines": 3,
+     "path": "coverage.tsv",
+     "sha256": "a2fea9da3f668ee35943fe9c867a223c853004aa01fa1c2bfacb2ab816d80c93",
+     "size": 26
+    },
+    {
+     "lines": 4,
+     "path": "lean/Civil.lean",
+     "sha256": "4f57e63e99de3673efc183cd8feeee00909064e7796c455bde274da67ad8c7c0",
+     "size": 82
+    }
+   ],
+   "manifest": {
+    "sha256": "c30039a4ab3ff722ee2c10894bdb6a85a99a9ccfdde42699445a99953ad0b136",
+    "size": 225
+   },
+   "model": "claude-fable-5-2",
+   "placed_by": "stage f6_noharness",
+   "producer": "free",
+   "run_id": "20261201-100000-f6_noharness-aa01",
+   "stage": "f6_noharness",
+   "status": "complete"
+  }
+ ],
+ "law": "civil",
+ "schema": "lawlean.interp-export-stages/v1",
+ "track": "free"
+}

@@ -1,0 +1,42 @@
+{
+ "entries": [
+  {
+   "counts": {
+    "bytes": 105,
+    "files": 2,
+    "lines": 5
+   },
+   "date": "2026-12-01T12:00:00",
+   "diff": null,
+   "files": [
+    {
+     "law": null,
+     "lines": 2,
+     "path": "labels.jsonl",
+     "sha256": "46b4f1aa9cbbd2982a913527f84cf83bb1c5cc3f94abc14507d6059fb4137164",
+     "size": 69
+    },
+    {
+     "law": null,
+     "lines": 3,
+     "path": "summary.md",
+     "sha256": "c1d1a93e057c6b78f49263b36369199ac992afdb878f9feb09b2365a5ced66fb",
+     "size": 36
+    }
+   ],
+   "manifest": {
+    "sha256": "55e5debb88c67dbeb312d12c9336b1d77db858539ca06644b9b35df900ffe301",
+    "size": 202
+   },
+   "model": "claude-fable-5-2 (agent)",
+   "placed_by": "model rule fable",
+   "producer": "fable-agent",
+   "run_id": "20261201-120000-modal_label-cc03",
+   "stage": "modal_label",
+   "status": "complete"
+  }
+ ],
+ "schema": "lawlean.interp-export-stages/v1",
+ "section": "studies",
+ "stage": "modal_label"
+}

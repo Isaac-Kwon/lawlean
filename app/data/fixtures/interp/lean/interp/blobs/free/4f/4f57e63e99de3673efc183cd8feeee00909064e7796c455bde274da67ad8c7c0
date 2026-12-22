@@ -1,0 +1,4 @@
+import Lawlean.Core
+
+/-- Article 1 (test fixture). -/
+def civil_a1 : Prop := True

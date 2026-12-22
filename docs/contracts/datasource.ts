@@ -520,6 +520,102 @@ export interface RuleRecord {
   [fact: string]: unknown;
 }
 
+// ---- interpretation outputs (interp-export.md) ------------------------------------------------------------
+
+/** Producer tracks of the law view; `studies` is a separate section with its own blob domain. */
+export type InterpTrack = "harness" | "free" | "batch" | "haiku" | (string & {});
+
+/** interp/index.json. `laws` keys are "<law>/<track>" (law is a uid, a code slug or "_run"), values the entry counts. */
+export interface InterpIndex {
+  schema: string;
+  tracks: InterpTrack[];
+  studies: string[];
+  laws: Record<string, number>;
+  blobs?: number;
+  /** Set when `.lean` blobs are in the Lean tree; the URL is resolved against the data URL. */
+  lean_split?: { url: string; blobs?: number; rule?: string };
+}
+
+/** One part of a file that the exporter cut by law (it was too large for one blob). */
+export interface InterpPart {
+  /** "blobs/<track>/<aa>/<sha256>", relative to interp/. */
+  blob: string;
+  sha256: string;
+  size: number;
+  lines: number;
+  law?: string;
+}
+
+export interface InterpFile {
+  /** Path inside the run. */
+  path: string;
+  sha256: string;
+  size: number;
+  lines: number;
+  /** Present when the file is stored as parts; `sha256` and `size` are then those of the whole. */
+  split?: { by: string; parts: InterpPart[]; whole_sha256?: string; whole_size?: number };
+}
+
+export interface InterpEntry {
+  stage: string;
+  run_id: string;
+  producer: string;
+  model: string;
+  date: string;
+  status: string;
+  placed_by: string;
+  counts: { bytes: number; files: number; lines: number };
+  /** Change against the previous entry of the same law and track; null for the first one. */
+  diff: { added: number; removed: number; changed: number; unchanged: number; lines_added: number; lines_removed: number } | null;
+  files: InterpFile[];
+  manifest: { sha256: string; size: number } | null;
+}
+
+export interface InterpStages {
+  /** "studies" for the study section, else absent. */
+  section?: string;
+  stage?: string;
+  entries: InterpEntry[];
+}
+
+export interface InterpLaw {
+  law: string;
+  tracks: { track: InterpTrack; entries: number }[];
+}
+
+/** interp/provenance.json: which exporter and runs the interpretation outputs come from. */
+export interface InterpProvenance {
+  exporter?: { commit?: string; repo?: string; note?: string };
+  exports?: { id: string; covers: string[]; files: number }[];
+  run_ids?: Record<string, string[]>;
+  merge?: string;
+  post_scan?: string;
+}
+
+/**
+ * The text of one stored file, or why there is none. `repo_only`: the Pages site does not carry raw message batches;
+ * `url` points at the file in the repository. `missing`: not found or the Lean site did not answer.
+ */
+export type InterpBlob =
+  | { kind: "text"; text: string; size: number }
+  | { kind: "repo_only"; url: string }
+  | { kind: "missing"; message: string };
+
+/** What the viewer reads from `interp/`. A data set without it gives null or empty results, never an error. */
+export interface InterpReader {
+  interpIndex(): Promise<InterpIndex | null>;
+  interpProvenance(): Promise<InterpProvenance | null>;
+  /** Laws (and slugs) that have outputs, with the tracks present, in index order. */
+  interpLaws(): Promise<InterpLaw[]>;
+  /** Stage entries of one law and track; empty when there are none. */
+  interpStages(law: string, track: InterpTrack): Promise<InterpEntry[]>;
+  /** Study stages listed by the index. */
+  interpStudies(): Promise<string[]>;
+  interpStudy(stage: string): Promise<InterpEntry[]>;
+  /** Text of a file (or of one part of a split file) of a track; `.lean` comes from the Lean tree. */
+  interpBlob(track: InterpTrack | "studies", file: { path: string; sha256: string }): Promise<InterpBlob>;
+}
+
 // ---- source -----------------------------------------------------------------------------------------------
 
 export interface DataReader {

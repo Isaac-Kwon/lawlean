@@ -1,0 +1,105 @@
+{
+ "entries": [
+  {
+   "counts": {
+    "bytes": 750,
+    "files": 5,
+    "lines": 10
+   },
+   "date": "2026-12-22T15:31:47",
+   "diff": null,
+   "files": [
+    {
+     "lines": 6,
+     "path": "answers.jsonl",
+     "sha256": "b0e6b662f305aac66cb31f5084d6590d9470982a60d247e2f9af86a85abb63a9",
+     "size": 624,
+     "split": {
+      "by": "law",
+      "order": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        1
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ],
+      "parts": [
+       {
+        "blob": "blobs/haiku/d4/d4c09b6004ba5ab175d9fb5140a4a98a7e9d25e3a8aef5ce126586e07b708c1a",
+        "law": "L000001",
+        "lines": 3,
+        "sha256": "d4c09b6004ba5ab175d9fb5140a4a98a7e9d25e3a8aef5ce126586e07b708c1a",
+        "size": 312
+       },
+       {
+        "blob": "blobs/haiku/88/88437589b4e066d984e0cc3333372d17e1a290219d7c46320b8dd66dd226f973",
+        "law": "L000002",
+        "lines": 3,
+        "sha256": "88437589b4e066d984e0cc3333372d17e1a290219d7c46320b8dd66dd226f973",
+        "size": 312
+       }
+      ],
+      "whole_sha256": "b0e6b662f305aac66cb31f5084d6590d9470982a60d247e2f9af86a85abb63a9",
+      "whole_size": 624
+     }
+    },
+    {
+     "lines": 1,
+     "path": "batches/b1.jsonl",
+     "sha256": "4bd2372ee76073c3238164b693575627de9f7d7b82b3ad889d16d15c12c9cd77",
+     "size": 47
+    },
+    {
+     "lines": 1,
+     "path": "lean/L000001.json",
+     "sha256": "4a705ecd6a8dcd8d10da7cb84d04c8f855c6e385abe36aa9f244624a11831d9a",
+     "size": 28
+    },
+    {
+     "lines": 1,
+     "path": "lean/L000001.lean",
+     "sha256": "8d548281e8362289e4e529f55339830cb5f652af72920e3c7ac6240726555552",
+     "size": 22
+    },
+    {
+     "lines": 1,
+     "path": "report.json",
+     "sha256": "c22767140fb2fc2395d0f6e9049297e642f9cca3fc966b25de8a663726283fbc",
+     "size": 29
+    }
+   ],
+   "manifest": {
+    "sha256": "7a696a3d2d576b3233874958d791446f4a53c9da755c6a9689afb902746b02e4",
+    "size": 257
+   },
+   "model": "claude-haiku-5-5",
+   "placed_by": "model rule haiku",
+   "producer": "haiku",
+   "run_id": "sym_run-haiku_demo",
+   "stage": "sym_run",
+   "status": "synthesised"
+  }
+ ],
+ "law": "L000001",
+ "schema": "lawlean.interp-export-stages/v1",
+ "track": "haiku"
+}

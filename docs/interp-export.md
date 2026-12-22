@@ -148,3 +148,10 @@ Per track and per stage: files and bytes raw, files and bytes deduplicated by sh
 adds that no earlier stage had. Also: the largest files, every file over the split threshold, the files that would be split
 by law (key, number of parts, largest part), the over-threshold files that cannot be split, the unplaced runs, and the
 out-of-scope stages with their sizes.
+
+## Viewer
+
+The web viewer reads this layout (`app/data/src/interp.ts`, `InterpReader` in `docs/contracts/datasource.ts`): `#/interp` lists the
+study stages and the laws with outputs, a law page has an "Interpretation outputs" panel with the tracks present. `.lean` blobs are read
+from the Lean tree, all others from the data site; files whose path has a `batches` component are not on Pages and are shown as
+repository-only with a link. See `app/AGENTS.md`.

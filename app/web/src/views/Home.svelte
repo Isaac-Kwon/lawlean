@@ -26,6 +26,7 @@
 
 <div class="page">
   <h1>{t("Laws")}</h1>
+  <p class="small"><a href="#/interp" data-testid="interp-link">{t("Interpretation outputs")}</a></p>
   <div class="toolbar filters">
     <input type="search" bind:value={q} oninput={restart} placeholder={t("Search law titles")} aria-label={t("Search law titles")} />
     {#await kinds then options}

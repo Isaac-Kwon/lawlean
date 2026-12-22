@@ -5,12 +5,14 @@ import {
   DataSourceError,
   type Article, type ArticleLean, type ArticleNorms, type DatasetInfo, type Division, type LawFilter,
   type LawSummary, type LawTree, type LeanVariant, type LoadProgress, type Page, type Ref, type StaticDataSource,
-  type StatsQuery, type StatsResult, type DataReader, type LawFacts, type Lineage, type Provenance, type RuleRecord,
+  type StatsQuery, type StatsResult, type DataReader, type InterpBlob, type InterpEntry, type InterpIndex, type InterpLaw,
+  type InterpProvenance, type InterpReader, type InterpTrack, type LawFacts, type Lineage, type Provenance, type RuleRecord,
   type SymbolInfo, type SymbolSummary, type TermSummary, type TermUsages, type TextStatus, type Unit, type UnitKind,
   type WordUsages,
 } from "./contract";
 import { parseVersion, type DataCommit } from "./stamp";
 import { parseSource, unitHash, type SourceLaw, type SourceUnit } from "./lawtext";
+import { blobRel, isBatchPath, isLeanPath, lawsOf, parseIndex, parseProvenance, parseStages, repoUrl } from "./interp";
 import { parseJsonl, parseTsv } from "./parse";
 import type { ClauseRecord, LawRecord, Quoted } from "./records";
 import { fold, usesName } from "./symbols";
@@ -91,7 +93,7 @@ const hasStem = (path: string, stem: string) => path.split("/").pop()!.split("."
 const orNull = (s: string) => (s === "" ? null : s);
 
 /** Everything that reads an export tree. StaticSource and DaemonSource add the parts that differ. */
-export abstract class ExportReader implements Omit<DataReader, "stats"> {
+export abstract class ExportReader implements Omit<DataReader, "stats">, InterpReader {
   abstract readonly kind: "static" | "daemon";
   readonly baseUrl: string;
   private readonly cache = new Map<string, Promise<unknown>>();
@@ -178,6 +180,88 @@ export abstract class ExportReader implements Omit<DataReader, "stats"> {
       }
       return null;
     });
+  }
+
+  // ---- interpretation outputs (interp-export.md) ---------------------------------------------------------------
+
+  /**
+   * A file of `interp/` of the data site (`rel` relative to it); null when the data set has no such file. The tree is
+   * packed (`.gz`, same names) exactly when export.json says so, so there is one request per file.
+   */
+  private interpText(rel: string): Promise<string | null> {
+    return this.cached("interp:" + rel, async () => {
+      const packed = await this.packed();
+      try {
+        return await this.text("interp/" + rel + (packed ? ".gz" : ""), this.baseUrl, packed);
+      } catch (e) {
+        if (e instanceof DataSourceError && e.code === "not_found") return null;
+        throw e;
+      }
+    });
+  }
+
+  private async interpJson(rel: string): Promise<unknown | null> {
+    const text = await this.interpText(rel);
+    if (text === null) return null;
+    try {
+      return JSON.parse(text);
+    } catch {
+      throw new DataSourceError("bad_data", `interp/${rel}: not JSON`);
+    }
+  }
+
+  interpIndex(): Promise<InterpIndex | null> {
+    return this.cached("interp-index", async () => parseIndex(await this.interpJson("index.json")));
+  }
+
+  async interpProvenance(): Promise<InterpProvenance | null> {
+    return parseProvenance(await this.interpJson("provenance.json"));
+  }
+
+  async interpLaws(): Promise<InterpLaw[]> {
+    const index = await this.interpIndex();
+    return index ? lawsOf(index) : [];
+  }
+
+  private async stagesAt(rel: string): Promise<InterpEntry[]> {
+    return parseStages(await this.interpJson(rel))?.entries ?? [];
+  }
+
+  async interpStages(law: string, track: InterpTrack): Promise<InterpEntry[]> {
+    if (!(await this.interpIndex()) || !/^[A-Za-z0-9_]+$/.test(law) || !/^[a-z0-9_-]+$/.test(track)) return [];
+    return this.stagesAt(`laws/${law}/${track}/stages.json`);
+  }
+
+  async interpStudies(): Promise<string[]> {
+    return (await this.interpIndex())?.studies ?? [];
+  }
+
+  async interpStudy(stage: string): Promise<InterpEntry[]> {
+    if (!(await this.interpIndex()) || !/^[A-Za-z0-9_-]+$/.test(stage)) return [];
+    return this.stagesAt(`studies/${stage}/stages.json`);
+  }
+
+  /** URL of the Lean tree: the data set's own `lean` entry, else the interp index's. */
+  private async interpLeanUrl(): Promise<string | null> {
+    return (await this.exportJson()).lean?.url ?? (await this.interpIndex())?.lean_split?.url ?? null;
+  }
+
+  async interpBlob(track: InterpTrack | "studies", file: { path: string; sha256: string }): Promise<InterpBlob> {
+    if (!/^[0-9a-f]{64}$/.test(file.sha256) || !/^[a-z0-9_-]+$/.test(track)) return { kind: "missing", message: "not a stored file" };
+    if (isBatchPath(file.path)) return { kind: "repo_only", url: repoUrl(track, file.sha256, file.path) };
+    const rel = "interp/" + blobRel(track, file.sha256);
+    try {
+      if (isLeanPath(file.path)) {
+        const url = await this.interpLeanUrl();
+        if (!url) return { kind: "missing", message: LEAN_MISSING };
+        const text = await this.leanFile(rel, url);
+        return { kind: "text", text, size: text.length };
+      }
+      const text = await this.interpText(blobRel(track, file.sha256));
+      return text === null ? { kind: "missing", message: "not found" } : { kind: "text", text, size: text.length };
+    } catch (e) {
+      return { kind: "missing", message: (e as Error).message };
+    }
   }
 
   private json<T>(path: string): Promise<T> {
