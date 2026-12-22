@@ -97,3 +97,14 @@ def test_intro_dates_only_the_paragraph():
     cl = [{"law_uid": "L1", "path": ["A5", "P1"], "date": "2027-01-01", "relative": False, "intro": True, "block": None, "raw": "x"}]
     f = uc.flag_clause_units([{"uid": "L1.A5.P1"}, {"uid": "L1.A5.P1.I1"}], cl, DATE)
     assert list(f) == ["L1.A5.P1"]
+
+
+def test_clauses_of_doc_from_parsed_buchik():
+    doc = {"buchik": [
+        {"name": "", "promulgation": "제100호,2026.6.30", "text": "", "articles": [
+            {"label": "제1조", "title": "시행일", "text": "이 법은 공포한 날부터 시행한다. 다만, 제9조제2항의 개정규정은 2027년 1월 1일부터 시행한다."}]}]}
+    rows = uc.clauses_of_doc(doc, "L000001")
+    assert [(r["block"], ".".join(r["path"]), r["date"]) for r in rows] == [("B100", "A9.P2", "2027-01-01")]
+    flags = unitdates.flag_units([{"uid": "L000001.A9.P2"}], [{"uid": "L000001.A9", "effective": "20200101"}], None, DATE, rows)
+    assert flags["L000001.A9.P2"]["basis"] == "clause"
+    assert uc.clauses_of_doc({"buchik": []}, "L1") == []

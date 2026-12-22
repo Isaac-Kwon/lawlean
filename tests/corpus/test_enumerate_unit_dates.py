@@ -37,5 +37,6 @@ def test_unit_dates_optional_and_additive(tmp_path):
     by = {u["uid"]: u for u in got}
     assert by["L000001.A2"]["in_force"] is False and by["L000001.A2"]["effective"] == "2027-01-01"
     assert by["L000001.A1.P1"]["in_force"] is True
-    stripped = [{k: v for k, v in u.items() if k not in ("in_force", "effective")} for u in got]
+    assert by["L000001.A2"]["flag_basis"] == "article"
+    stripped = [{k: v for k, v in u.items() if k not in ("in_force", "effective", "flag_basis")} for u in got]
     assert stripped == base

@@ -82,6 +82,7 @@ def test_annotate_is_additive():
     u = [{"uid": "L1.A1", "text": "x"}, {"uid": "L1.A2"}]
     n = unitdates.annotate(u, {"L1.A1": {"in_force": False, "effective": "2027-01-01", "basis": "article"}})
     assert n == 1 and u[0]["in_force"] is False and "in_force" not in u[1]
+    assert u[0]["flag_basis"] == "article" and "flag_basis" not in u[1]
 
 
 def frontmatter(name):
