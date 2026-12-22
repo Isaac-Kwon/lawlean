@@ -49,14 +49,16 @@ def _run_chunk(fn: Callable, chunk: Sequence) -> list:
 
 
 def pmap(fn: Callable[[Any], Any], items: Sequence, workers: int = 0, *, initializer: Callable | None = None,
-         initargs: tuple = (), chunksize: int = 0, desc: str = "", unit: str = "건") -> Iterator[Any]:
-    """`fn(item)` for every item, results in input order, behind a progress bar."""
+         initargs: tuple = (), chunksize: int = 0, desc: str = "", unit: str = "건", quiet: bool = False) -> Iterator[Any]:
+    """`fn(item)` for every item, results in input order, behind a progress bar (`quiet`: no bar, for callers that
+    print their own progress)."""
     items = items if isinstance(items, Sequence) else list(items)
     n = default_workers(workers)
     if n <= 1 or len(items) < 2:
         if initializer is not None:
             initializer(*initargs)
-        yield from log.track((fn(x) for x in items), total=len(items), desc=desc, unit=unit)
+        gen = (fn(x) for x in items)
+        yield from gen if quiet else log.track(gen, total=len(items), desc=desc, unit=unit)
         return
     n = min(n, len(items))
     size = chunksize or max(1, min(64, len(items) // (n * 8) or 1))
@@ -78,7 +80,7 @@ def pmap(fn: Callable[[Any], Any], items: Sequence, workers: int = 0, *, initial
                     pending.append(ex.submit(_run_chunk, fn, nxt))
                 yield from part
 
-        yield from log.track(results(), total=len(items), desc=f"{desc} ({n} proc)", unit=unit)
+        yield from results() if quiet else log.track(results(), total=len(items), desc=f"{desc} ({n} proc)", unit=unit)
         done = True
     finally:
         procs = list(getattr(ex, "_processes", {}).values())

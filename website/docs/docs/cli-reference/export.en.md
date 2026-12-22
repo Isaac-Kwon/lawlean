@@ -136,6 +136,7 @@ lawlean-cli export interp-index
 | `--redact-root` (repeatable) | `path` |  |  | free path; accepts `@file` | Extra workspace root whose absolute paths become workspace-relative placeholders; repeatable. |
 | `--corpus-repo` | `path` |  |  | free path | legalize-kr checkout that gives the law uid of each code slug for `aliases` of index.json (default: data/legalize-kr of the workspace; none: empty) |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | plain status lines instead of the live table |
+| `--workers` | `integer` | `0` |  | free number | Processes for `scanning`, `redaction`, `hashing`, `splitting`, `blob` writes, index building and the post-scan (0 = the smaller of 8 and the CPU count, 1 = one process). The files written are identical for any value. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
@@ -171,6 +172,7 @@ lawlean-cli export interp-measure
 | `--redact-root` (repeatable) | `path` |  |  | free path; accepts `@file` | Extra workspace root whose absolute paths become workspace-relative placeholders; repeatable. |
 | `--corpus-repo` | `path` |  |  | free path | legalize-kr checkout that gives the law uid of each code slug for `aliases` of index.json (default: data/legalize-kr of the workspace; none: empty) |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | plain status lines instead of the live table |
+| `--workers` | `integer` | `0` |  | free number | Processes for `scanning`, `redaction`, `hashing`, `splitting`, `blob` writes, index building and the post-scan (0 = the smaller of 8 and the CPU count, 1 = one process). The files written are identical for any value. |
 | `--json` | `boolean` | `false` |  | switch | Print the report as JSON instead of text. |
 | `--top` | `integer` | `15` |  | free number | How many of the largest files to list. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
@@ -202,6 +204,7 @@ lawlean-cli export interp-scan <TREE>
 | `--redact-hosts` | `string` |  |  | free text | Comma-separated host or account names replaced by the host placeholder before hashing (more names come from the privacy denylist sources). |
 | `--redact-hosts-file` (repeatable) | `path` |  |  | free path; accepts `@file` | File with one host or account name per line (# comments); repeatable. |
 | `--json` | `boolean` | `false` |  | switch | Print the report as JSON instead of text. |
+| `--workers` | `integer` | `0` |  | free number | Processes for `scanning`, `redaction`, `hashing`, `splitting`, `blob` writes, index building and the post-scan (0 = the smaller of 8 and the CPU count, 1 = one process). The files written are identical for any value. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
@@ -241,6 +244,7 @@ lawlean-cli export interp-write
 | `--redact-root` (repeatable) | `path` |  |  | free path; accepts `@file` | Extra workspace root whose absolute paths become workspace-relative placeholders; repeatable. |
 | `--corpus-repo` | `path` |  |  | free path | legalize-kr checkout that gives the law uid of each code slug for `aliases` of index.json (default: data/legalize-kr of the workspace; none: empty) |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | plain status lines instead of the live table |
+| `--workers` | `integer` | `0` |  | free number | Processes for `scanning`, `redaction`, `hashing`, `splitting`, `blob` writes, index building and the post-scan (0 = the smaller of 8 and the CPU count, 1 = one process). The files written are identical for any value. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |

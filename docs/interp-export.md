@@ -43,6 +43,40 @@ this off.
   addresses, private host names and `host` fields. Any hit fails the write (exit code 3; findings give file, line and kind, never
   the text). In a run the result is `postscan.json`.
 
+## Parallel run (`--workers`)
+
+`measure`, `index`, `write` and `scan` take `--workers N` (0 = the smaller of 8 and the CPU count, or `defaults.workers` of the
+settings file; 1 = everything in the calling process, the reference path). The files written do not depend on N: the same
+bytes for every worker count, in particular `stages.json`, `index.json`, `measure.json`, the blobs and the split parts.
+
+What runs in a process pool (`lawlean.platform.parallel.pmap` through `lawlean/interp_export/par.py`):
+
+| Phase | Unit of work |
+|---|---|
+| directory listing | one run directory (file names and sizes) |
+| redact, hash, sniff of the files | a batch of small files (about 4 MB), or one line range (2 MB) of a text file of 4 MB or more; the ranges are joined, hashed and counted afterwards, one task per file |
+| split planning (`measure`) and splitting (`write`) of files over the threshold | a line range (`measure` 2 MB, `write` 16 MB); per law value the range parts are joined, hashed and moved onto the blob |
+| blob copies | a batch of files (up to 64 files or 64 MB) |
+| rejoin check of each split file | one split file |
+| stage indexes | one (law, track) group, or one study stage |
+| post-scan of the written tree | a batch of small files, or one line range (4 MB) of a big text file |
+
+Why the bytes are the same: tasks are cut in a fixed order and their results are merged in that order. Line ranges begin at
+the first line start at or after the cut, so every row belongs to exactly one range; per-law parts, the `order` list, byte and
+line counts and post-scan line numbers are merged in range order. Counters (redaction stats, blob counts, warnings) are
+replayed in the sorted order of the serial loop. Blobs are content-addressed: each is written to a temp file in its directory
+and renamed onto its name, and a blob that already exists is left alone, so two tasks that write the same sha never expose a
+partial file.
+
+Memory is bounded: files are streamed in 1 MB blocks, a task holds one batch (a few MB) or one range, and the pool keeps at
+most 3 chunks per worker in flight. Temporary range parts live under the stage directory (redaction) or `blobs/.tmp` (split;
+a dry run uses a system temp directory) and are removed at the end. Progress lines come from the parent only (a run is
+reported when all of its files are done), so output lines never interleave.
+
+A failing task stops the command: the pool is terminated and the message names the run and file
+(`FAILED: run <run id>, file <path>: <error>`, exit 1). Ctrl-C terminates the workers, removes the temporary export
+directory of `write --dest` and exits 130.
+
 ## Second source: older `sym_run/<tag>` trees
 
 `--sym-run-root DIR` (repeatable) adds a directory of tag trees (`answers.jsonl`, `lean/`, `plan.tsv`, `report.json` or

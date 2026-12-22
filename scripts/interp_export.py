@@ -37,11 +37,14 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from lawlean.codes import tui                                          # noqa: E402
-from lawlean.interp_export import index as idx, measure as ms, redact, scan    # noqa: E402
+from lawlean.interp_export import index as idx, measure as ms, par, redact, scan    # noqa: E402
 from lawlean.interp_export.stagemap import MAP_FILE, StageMap          # noqa: E402
 from lawlean.platform import atomicio, runs                            # noqa: E402
 from lawlean.quality import runio                                      # noqa: E402
 from lawlean.quality.stagerun import stage_run                         # noqa: E402
+
+
+WORKERS_HELP = "Processes for scanning, redaction, hashing, splitting, blob writes, index building and the post-scan (0 = the smaller of 8 and the CPU count, 1 = one process). The files written are identical for any value."
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -68,6 +71,7 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--redact-root", type=Path, action="append", default=[], help="extra workspace root whose absolute paths become <workspace>/...; repeatable")
         p.add_argument("--corpus-repo", type=Path, default=None, help="legalize-kr checkout that gives the law uid of each code slug for `aliases` of index.json (default: data/legalize-kr of the workspace; none: empty)")
         p.add_argument("--plain", "--no-tui", action="store_true", help="plain status lines instead of the live table")
+        p.add_argument("--workers", type=int, default=0, help=WORKERS_HELP)
         if name == "measure":
             p.add_argument("--json", action="store_true", help="print the report as JSON instead of text")
             p.add_argument("--top", type=int, default=ms.TOP, help="how many largest files to list")
@@ -76,6 +80,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--redact-hosts", default="", help="comma-separated host or account names to look for (more come from the privacy denylist sources)")
     p.add_argument("--redact-hosts-file", type=Path, action="append", default=[], help="file with one host or account name per line (# comments); repeatable")
     p.add_argument("--json", action="store_true", help="print the result as JSON")
+    p.add_argument("--workers", type=int, default=0, help=WORKERS_HELP)
     return ap
 
 
@@ -115,16 +120,16 @@ def _run(a, ws: Path, root: Path, smap: StageMap, red, stage_dir: Path) -> int:
     status = tui.Status(f"interp_export {a.cmd}", ["runs"], plain=a.plain)
     uid_slug = {uid: slug for slug, uid in _aliases(a, ws).items()}
     recs = scan.scan(root, smap, lambda name, i, n: status.set("runs", i, n, name), a.complete_only, red, stage_dir,
-                     uid_slug=uid_slug)
+                     uid_slug=uid_slug, workers=a.workers)
     for sr_root in a.sym_run_root:
         if not sr_root.is_dir():
             print(f"sym_run root not found: {sr_root}", file=sys.stderr)
             return 2
         recs += scan.scan(sr_root.resolve(), smap, lambda name, i, n: status.set("runs", i, n, name), a.complete_only, red,
-                          stage_dir, layout="sym_run", uid_slug=uid_slug)
+                          stage_dir, layout="sym_run", uid_slug=uid_slug, workers=a.workers)
     recs.sort(key=lambda r: (r.created, r.run_id))
     stage = {"measure": "data_measure", "index": "data_index", "write": "data_export"}[a.cmd]
-    rep = ms.measure(recs, smap, getattr(a, "top", ms.TOP))
+    rep = ms.measure(recs, smap, getattr(a, "top", ms.TOP), a.workers)
     rep.update(runs_root=root.name, map_sha256=runio.sha256(a.map or MAP_FILE),
                override_sha256=smap.override_sha256, complete_only=a.complete_only,
                redaction={"files": red.stats["files"], "changed": red.stats["changed"], "binary_excluded": red.stats["binary"],
@@ -132,12 +137,12 @@ def _run(a, ws: Path, root: Path, smap: StageMap, red, stage_dir: Path) -> int:
                binary_excluded=[{"run_id": r.run_id, "files": r.binary_skipped} for r in recs if r.binary_skipped])
     if a.cmd == "write":
         return write_cmd(a, ws, root, smap, recs, rep, status, stage, red)
-    docs = idx.build_indexes(recs, smap) if a.cmd == "index" else {}
+    docs = idx.build_indexes(recs, smap, workers=a.workers) if a.cmd == "index" else {}
 
     def produce(dest: Path, add) -> None:
         atomicio.write_text(add("measure.json", "interp_export_measure"), _jdump(rep))
         atomicio.write_text(add("measure.txt", "interp_export_measure"), "\n".join(ms.report_lines(rep)) + "\n")
-        for st, doc in idx.build_study_indexes(recs, smap).items() if a.cmd == "index" else []:
+        for st, doc in idx.build_study_indexes(recs, smap, workers=a.workers).items() if a.cmd == "index" else []:
             p = add(f"studies/{st}/stages.json", "interp_export_stages")
             p.parent.mkdir(parents=True, exist_ok=True)
             atomicio.write_text(p, _jdump(doc))
@@ -186,7 +191,7 @@ def scan_cmd(a, ws: Path) -> int:
         print(f"not a directory: {a.tree}", file=sys.stderr)
         return 2
     red = redact.Redactor(workspace=ws, tokens=redact.load_tokens(a.redact_hosts.split(","), a.redact_hosts_file, ws))
-    res = redact.scan_tree(a.tree, red)
+    res = redact.scan_tree(a.tree, red, workers=a.workers)
     if a.json:
         sys.stdout.write(_jdump(res))
     else:
@@ -214,7 +219,7 @@ def write_cmd(a, ws: Path, root: Path, smap: StageMap, recs, rep: dict, status, 
     status.rows.append("blobs")
     status.state["blobs"] = (0, 0, "")
     if a.dry_run:
-        res = writer.export(recs, smap, Path("(dry-run)"), dry=True, split_bytes=a.split_bytes, progress=prog, aliases=_aliases(a, ws))
+        res = writer.export(recs, smap, Path("(dry-run)"), dry=True, split_bytes=a.split_bytes, progress=prog, aliases=_aliases(a, ws), workers=a.workers)
         print(json.dumps(res.asdict(), ensure_ascii=False, indent=1))
         return 0
     if a.dest:
@@ -228,8 +233,8 @@ def write_cmd(a, ws: Path, root: Path, smap: StageMap, recs, rep: dict, status, 
         tmp = a.dest.parent / f".{a.dest.name}.tmp-{os.getpid()}"
         tmp.mkdir()
         try:
-            res = writer.export(recs, smap, tmp, split_bytes=a.split_bytes, progress=prog, aliases=_aliases(a, ws))
-            post = _post_scan(tmp, red, mark=False)
+            res = writer.export(recs, smap, tmp, split_bytes=a.split_bytes, progress=prog, aliases=_aliases(a, ws), workers=a.workers)
+            post = _post_scan(tmp, red, mark=False, workers=a.workers)
         except BaseException:
             shutil.rmtree(tmp, ignore_errors=True)        # a failed scan leaves no tree behind (only this temp directory is removed)
             raise
@@ -245,8 +250,8 @@ def write_cmd(a, ws: Path, root: Path, smap: StageMap, recs, rep: dict, status, 
         with stage_run(ws, stage, params, inputs, {}) as sr:
             dest = sr.dir / "export"
             dest.mkdir()
-            res = writer.export(recs, smap, dest, split_bytes=a.split_bytes, progress=prog, aliases=_aliases(a, ws))
-            post = _post_scan(dest, red)
+            res = writer.export(recs, smap, dest, split_bytes=a.split_bytes, progress=prog, aliases=_aliases(a, ws), workers=a.workers)
+            post = _post_scan(dest, red, workers=a.workers)
             atomicio.write_text(sr.output("postscan.json", "interp_export_postscan"), _jdump(post))
             atomicio.write_text(sr.output("measure.json", "interp_export_measure"), _jdump(rep))
             sr.output("export", "interp_export")
@@ -262,10 +267,10 @@ def write_cmd(a, ws: Path, root: Path, smap: StageMap, recs, rep: dict, status, 
     return 0
 
 
-def _post_scan(dest: Path, red, mark: bool = True) -> dict:
+def _post_scan(dest: Path, red, mark: bool = True, workers: int = 1) -> dict:
     """Scan the written tree; any hit fails the write (findings give file, line and kind only). With `mark` the tree is
     left unusable: index.json is removed and POSTSCAN_FAILED.json names the findings."""
-    post = redact.scan_tree(dest, red)
+    post = redact.scan_tree(dest, red, workers=workers)
     if post["finding_count"]:
         if mark:
             (dest / "index.json").unlink(missing_ok=True)
@@ -285,6 +290,12 @@ def _under(p: Path, ws: Path) -> bool:
 if __name__ == "__main__":
     try:
         sys.exit(main())
+    except KeyboardInterrupt:
+        print("interrupted (workers stopped; no export tree left behind)", file=sys.stderr)
+        sys.exit(130)
+    except (par.WorkerError, redact.PostScanWorkerError) as e:
+        print(f"FAILED: {e}", file=sys.stderr)
+        sys.exit(1)
     except redact.PostScanError as e:
         print(f"POST-SCAN FAILED: {e}", file=sys.stderr)
         for f in e.result["findings"][:50]:

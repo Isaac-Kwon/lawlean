@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+from dataclasses import replace
 from pathlib import Path
 
+from . import par
 from .scan import SHARED, TEXT_EXT, FileRec, RunRec, entry_files
 from .stagemap import StageMap
 
@@ -81,28 +83,53 @@ def make_entry(r: RunRec, files: list[FileRec], track: str, splits: dict | None,
     return e, body
 
 
-def build_study_indexes(recs: list[RunRec], smap: StageMap, splits: dict | None = None) -> dict[str, dict]:
-    """{stage: stage index} of the studies section (not filed by law; a file carries `law` only when its path names one)."""
-    groups: dict[str, list[RunRec]] = defaultdict(list)
-    for r in recs:
-        if r.placement.scope == "study":
-            groups[r.placement.stage].append(r)
-    docs = {}
-    for stage, items in sorted(groups.items()):
+_X: dict = {}
+
+
+def _init(splits) -> None:
+    _X["splits"] = splits
+
+
+def _slim(r: RunRec) -> RunRec:
+    """The run without its file list (an entry gets its files separately), the cheap form to send to a worker."""
+    return replace(r, files=[])
+
+
+def _chain(task: tuple) -> dict:
+    """The index document of one group: a chronological list of (run, files), each entry diffed against the previous."""
+    head, items, with_law = task
+    try:
         entries, prev = [], None
-        for r in items:
-            e, body = make_entry(r, list(r.files), r.placement.producer, splits, with_law=True)
+        for r, files, track in items:
+            e, body = make_entry(r, files, track, _X["splits"], with_law=with_law)
             if prev is not None:
                 d = diff_stats(prev[1], body)
                 d["prev_run"], d["prev_stage"] = prev[0].run_id, prev[0].placement.stage
                 e["diff"] = d
             entries.append(e)
             prev = (r, body)
-        docs[stage] = {"schema": SCHEMA, "section": "studies", "stage": stage, "entries": entries}
-    return docs
+        return {**head, "entries": entries}
+    except Exception as ex:
+        raise par.fail(f"index of {head.get('law') or head.get('stage')}/{head.get('track', '')}", ex) from None
 
 
-def build_indexes(recs: list[RunRec], smap: StageMap, splits: dict | None = None) -> dict[tuple[str, str], dict]:
+def _documents(tasks: list[tuple], splits: dict | None, workers: int) -> list[dict]:
+    return list(par.omap(_chain, tasks, workers, initializer=_init, initargs=(splits,), chunksize=0))
+
+
+def build_study_indexes(recs: list[RunRec], smap: StageMap, splits: dict | None = None, workers: int = 1) -> dict[str, dict]:
+    """{stage: stage index} of the studies section (not filed by law; a file carries `law` only when its path names one)."""
+    groups: dict[str, list[RunRec]] = defaultdict(list)
+    for r in recs:
+        if r.placement.scope == "study":
+            groups[r.placement.stage].append(r)
+    stages = sorted(groups)
+    tasks = [({"schema": SCHEMA, "section": "studies", "stage": st},
+              [(_slim(r), list(r.files), r.placement.producer) for r in groups[st]], True) for st in stages]
+    return dict(zip(stages, _documents(tasks, splits, workers)))
+
+
+def build_indexes(recs: list[RunRec], smap: StageMap, splits: dict | None = None, workers: int = 1) -> dict[tuple[str, str], dict]:
     """{(law, track): stage index document}. Runs are in chronological order; one entry per run and law."""
     groups: dict[tuple[str, str], list[tuple[RunRec, list[FileRec]]]] = defaultdict(list)
     for r in recs:
@@ -110,16 +137,7 @@ def build_indexes(recs: list[RunRec], smap: StageMap, splits: dict | None = None
             continue
         for law in r.laws or ["_run"]:
             groups[(law, r.placement.producer)].append((r, entry_files(r, law)))
-    docs = {}
-    for (law, track), items in sorted(groups.items()):
-        entries, prev = [], None
-        for r, files in items:
-            e, body = make_entry(r, files, track, splits)
-            if prev is not None:
-                d = diff_stats(prev[1], body)
-                d["prev_run"], d["prev_stage"] = prev[0].run_id, prev[0].placement.stage
-                e["diff"] = d
-            entries.append(e)
-            prev = (r, body)
-        docs[(law, track)] = {"schema": SCHEMA, "law": law, "track": track, "entries": entries}
-    return docs
+    keys = sorted(groups)
+    tasks = [({"schema": SCHEMA, "law": law, "track": track}, [(_slim(r), files, track) for r, files in groups[(law, track)]], False)
+             for law, track in keys]
+    return dict(zip(keys, _documents(tasks, splits, workers)))
