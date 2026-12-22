@@ -80,6 +80,24 @@ test("a law page offers its tracks; Lean files come from the Lean site; batches 
   await expect(page.getByTestId("interp-repo-only").getByRole("link")).toHaveAttribute("href", /github\.com\/.*\/lawlean-data\/tree\/main\/interp\/blobs\/haiku\//);
 });
 
+test("a split file opens its parts list, a part opens, and Close hides both", async ({ page }) => {
+  await serveInterp(page);
+  await page.goto("./#/interp/law/L000001");
+  await page.getByTestId("interp-entry").locator("summary").click();
+  const row = page.getByTestId("interp-entry").getByRole("row", { name: /answers\.jsonl/ });
+  await row.getByTestId("interp-view").click();
+  await expect(row.getByTestId("interp-close")).toBeVisible();
+  await expect(row.getByTestId("interp-view")).toHaveCount(0);
+  await page.locator("ul.parts button").first().click();
+  await expect(page.getByTestId("interp-file")).toBeVisible();
+  // choosing a part keeps the row in its viewed state
+  await expect(row.getByTestId("interp-close")).toBeVisible();
+  await row.getByTestId("interp-close").click();
+  await expect(page.getByTestId("interp-file")).toHaveCount(0);
+  await expect(page.locator("ul.parts")).toHaveCount(0);
+  await expect(row.getByTestId("interp-view")).toBeVisible();
+});
+
 test("a data set without interpretation outputs says so", async ({ page, problems }) => {
   await page.goto("./#/interp");
   await expect(page.getByTestId("interp-empty")).toBeVisible();
