@@ -23,7 +23,9 @@ Rule-based analyses over the corpus and the graph.
 | [`codes-free-all`](#analysis-codes-free-all) | Coverage, lineage and check of a no-harness run in one run directory (FN3 + FN4 + FN5) |
 | [`codes-free-check`](#analysis-codes-free-check) | Compile a no-harness run (file or Lake project), extract relations between readings, flag files without a satisfiable theorem (FN5) |
 | [`codes-free-coverage`](#analysis-codes-free-coverage) | Which 조/항/호 units of a units listing a no-harness Lean file covers: `covered`, `likely`, `missing`, `with` the evidence (FN3) |
+| [`codes-free-notes-check`](#analysis-codes-free-notes-check) | Validate a no-harness run's NOTES files against the NOTES schema and the Lean sources (FR2) |
 | [`codes-free-record`](#analysis-codes-free-record) | Lineage block (model, prompt and file `hashes`, `toolchain`, `axioms` per theorem, counts) for a no-harness run manifest (FN4) |
+| [`codes-free-review`](#analysis-codes-free-review) | Review record of a no-harness run: review.jsonl per article and review_sheet.md (FR3) |
 | [`codes-judge-packets`](#analysis-codes-judge-packets) | Seeded stratified sample of basic-code units and blind judge packets with rubric and seeded mutants (F6.6) |
 | [`codes-judge-read`](#analysis-codes-judge-read) | Read the judge verdict files and print the summary (F6.6) |
 | [`codes-record-check`](#analysis-codes-record-check) | Validate interpretation records (units.jsonl) of the basic codes against schemas/codes_unit.v1.json (F6.2) |
@@ -702,6 +704,35 @@ lawlean-cli analysis codes-free-coverage --run <RUN>
 | `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
 | `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
 
+### `analysis codes-free-notes-check` { #analysis-codes-free-notes-check }
+
+Validate a no-harness run's NOTES files against the NOTES schema and the Lean sources (FR2)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.codes-free-notes-check">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis codes-free-notes-check --run <RUN>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--run` | `string` |  | yes | from `runs` | no-harness run to examine (id under out/runs or directory) |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
+| `--units` | `path` |  |  | from `runs` | units listing (units_<code>.jsonl) or the codes_units run holding it |
+| `--code` | `string` | `constitution` |  | free text | code name of the listing when --units is a run directory |
+| `--articles` | `string` |  |  | free text | article range to check, e.g. 1-39 (default: all) |
+| `--strict` | `boolean` | `false` |  | switch | exit 1 when there are errors |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
 ### `analysis codes-free-record` { #analysis-codes-free-record }
 
 Lineage block (model, prompt and file `hashes`, `toolchain`, `axioms` per theorem, counts) for a no-harness run manifest (FN4)
@@ -726,6 +757,36 @@ lawlean-cli analysis codes-free-record --run <RUN>
 | `--dry-run` | `boolean` | `false` |  | switch | print the lineage JSON only (the default without the other two) |
 | `--check-json` | `path` |  |  | free path | check.json of an earlier check, for the compile result |
 | `--no-axioms` | `boolean` | `false` |  | switch | skip the `#print axioms` compile |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis codes-free-review` { #analysis-codes-free-review }
+
+Review record of a no-harness run: review.jsonl per article and review_sheet.md (FR3)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.codes-free-review">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis codes-free-review --run <RUN>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--run` | `string` |  | yes | from `runs` | no-harness run to examine (id under out/runs or directory) |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | status lines (the default; kept for the stage wrapper) |
+| `--units` | `path` |  |  | from `runs` | units listing (units_<code>.jsonl) or the codes_units run holding it |
+| `--code` | `string` | `constitution` |  | free text | code name of the listing when --units is a run directory |
+| `--articles` | `string` |  |  | free text | article range to check, e.g. 1-39 (default: all) |
+| `--relations` | `path` |  |  | free path | relations.jsonl of an earlier check (default: recomputed from the Lean files) |
+| `--coverage` | `path` |  |  | free path | coverage.jsonl of an earlier coverage run (default: recomputed) |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |

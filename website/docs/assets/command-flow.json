@@ -1151,7 +1151,9 @@
     "analysis.codes-free-all",
     "analysis.codes-free-check",
     "analysis.codes-free-coverage",
+    "analysis.codes-free-notes-check",
     "analysis.codes-free-record",
+    "analysis.codes-free-review",
     "analysis.codes-judge-packets",
     "analysis.codes-judge-read",
     "analysis.codes-record-check",
@@ -1875,6 +1877,28 @@
    ],
    "from": "collection.enumerate",
    "to": "analysis.codes-free-coverage"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "units",
+     "option": "--units",
+     "required": false
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.codes-free-notes-check"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "units",
+     "option": "--units",
+     "required": false
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.codes-free-review"
   },
   {
    "artifacts": [
@@ -5172,7 +5196,19 @@
     ]
    },
    {
+    "command": "analysis.codes-free-notes-check",
+    "options": [
+     "--run"
+    ]
+   },
+   {
     "command": "analysis.codes-free-record",
+    "options": [
+     "--run"
+    ]
+   },
+   {
+    "command": "analysis.codes-free-review",
     "options": [
      "--run"
     ]
@@ -5354,7 +5390,9 @@
    "analysis.codes-free-all",
    "analysis.codes-free-check",
    "analysis.codes-free-coverage",
+   "analysis.codes-free-notes-check",
    "analysis.codes-free-record",
+   "analysis.codes-free-review",
    "analysis.codes-judge-packets",
    "analysis.codes-judge-read",
    "analysis.codes-record-check",
@@ -8697,6 +8735,87 @@
     "XDG_CONFIG_HOME"
    ],
    "group": "analysis",
+   "id": "analysis.codes-free-notes-check",
+   "inputs": [
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--units",
+     "required": false,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "codes-free-notes-check",
+   "options": {
+    "run": {
+     "help": "no-harness run to examine (id under out/runs or directory)",
+     "help_ko": "점검할 하네스 없는 실행(out/runs 아래 id 또는 디렉터리)을 지정합니다.",
+     "multiple": false,
+     "type": "string"
+    },
+    "units": {
+     "help": "units listing (units_<code>.jsonl) or the codes_units run holding it",
+     "help_ko": "단위 목록(units_<법>.jsonl) 또는 그것을 가진 units 실행을 지정합니다.",
+     "multiple": false,
+     "type": "path"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--run",
+     "name": "run",
+     "positional": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Validate a no-harness run's NOTES files against the NOTES schema and the Lean sources (FR2)",
+   "summary_ko": "하네스 없는 실행의 `NOTES` 파일을 `NOTES` 스키마와 `Lean` 소스에 맞춰 검사함 (FR2)",
+   "target": "tool_analysis_codes_free_notes_check"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
    "id": "analysis.codes-free-record",
    "inputs": [
     {
@@ -8740,6 +8859,87 @@
    "summary": "Lineage block (model, prompt and file `hashes`, `toolchain`, `axioms` per theorem, counts) for a no-harness run manifest (FN4)",
    "summary_ko": "하네스 없는 실행의 매니페스트에 넣을 출처 블록(모델, 프롬프트와 파일 해시, 도구 체인, 정리별 공리, 개수)을 만듦 (FN4)",
    "target": "tool_analysis_codes_free_record"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.codes-free-review",
+   "inputs": [
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--run",
+     "required": true
+    },
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--units",
+     "required": false,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "codes-free-review",
+   "options": {
+    "run": {
+     "help": "no-harness run to examine (id under out/runs or directory)",
+     "help_ko": "점검할 하네스 없는 실행(out/runs 아래 id 또는 디렉터리)을 지정합니다.",
+     "multiple": false,
+     "type": "string"
+    },
+    "units": {
+     "help": "units listing (units_<code>.jsonl) or the codes_units run holding it",
+     "help_ko": "단위 목록(units_<법>.jsonl) 또는 그것을 가진 units 실행을 지정합니다.",
+     "multiple": false,
+     "type": "path"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--run",
+     "name": "run",
+     "positional": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Review record of a no-harness run: review.jsonl per article and review_sheet.md (FR3)",
+   "summary_ko": "하네스 없는 실행의 검토 기록(조마다 review.jsonl과 review_sheet.md)을 만듦 (FR3)",
+   "target": "tool_analysis_codes_free_review"
   },
   {
    "env": [
