@@ -333,6 +333,24 @@ def reader_runs(out_root: Path) -> None:
     (o / "obligations" / f"{law}.json").write_text(json.dumps(sheet, ensure_ascii=False), encoding="utf-8")
 
 
+def bracket_rows() -> list[dict]:
+    """The 제55조제1항 brackets (limits in won, rate in hundredths); base = tax at the lower limit, computed row by row."""
+    lims = [14_000_000, 50_000_000, 88_000_000, 150_000_000, 300_000_000, 500_000_000, 1_000_000_000]
+    rates = [6, 15, 24, 35, 38, 40, 42, 45]
+    out, base = [], 0
+    for k, r in enumerate(rates):
+        lo = lims[k - 1] if k else None
+        up = lims[k] if k < len(lims) else None
+        t = lo or 0
+        label = (f"{lo // 10_000:,}만원 초과" if lo else "") + (f" {up // 10_000:,}만원 이하" if up else "")
+        tax = f"과세표준의 {r}퍼센트" if not lo else f"{base // 10_000:,}만원 + {lo // 10_000:,}만원을 초과하는 금액의 {r}퍼센트"
+        out.append({"lower": lo, "upper": up, "text": {"bracket": label.strip() or f"{up // 10_000:,}만원 이하", "tax": tax},
+                    "base": base, "threshold": t, "rate_num": r, "rate_den": 100})
+        if up:
+            base += (up - t) * r // 100
+    return out
+
+
 def tax_runs(out_root: Path, src: Path) -> None:
     """A tax_chain run whose `tax_view.json` is built by lawlean.tax.readerview from a few invented records (TX8).
 
@@ -340,13 +358,27 @@ def tax_runs(out_root: Path, src: Path) -> None:
     and the fixture shows that it does. Uids are the real tax-law uids so the app's tax tests can read them."""
     from lawlean.tax import readerview as RV
 
+    def nd(i, ko, stage, uid, label):
+        return {"id": i, "korean": ko, "kind": "amount", "stage": stage, "law": "소득세법", "status": "in_force", "found_by": "pilot_quantities",
+                "defined_at": [{"uid": uid, "label": label, "kind": "법률", "status": "in_force"}]}
+
     nodes = [
+        nd("business_income_amount", "사업소득금액", "income", "L001565.A19.P2", "제19조제2항"),
+        nd("interest_income_amount", "이자소득금액", "income", "L001565.A16.P2", "제16조제2항"),
+        nd("dividend_income_amount", "배당소득금액", "income", "L001565.A17.P2", "제17조제2항"),
+        nd("aggregate_income_amount", "종합소득금액", "aggregate", "L001565.A14.P2", "제14조제2항"),
         {"id": "aggregate_taxable_income", "korean": "종합소득과세표준", "kind": "amount", "stage": "base", "law": "소득세법",
          "status": "in_force", "found_by": "pilot_quantities", "defined_at": [{"uid": "L001565.A14.P2", "label": "제14조제2항", "kind": "법률", "status": "in_force"}]},
         {"id": "aggregate_computed_tax", "korean": "종합소득산출세액", "kind": "amount", "stage": "tax", "law": "소득세법",
          "status": "in_force", "found_by": "pilot_quantities", "defined_at": [{"uid": "L001565.A55.P1", "label": "제55조제1항", "kind": "법률", "status": "in_force"}]},
     ]
     edges = [
+        {"kind": "operation", "id": "op:L001565.A14.P2#0", "unit": "L001565.A14.P2", "label": "제14조제2항", "file": "소득세법/법률",
+         "operations": ["sum"], "operands": [{"node": "business_income_amount"}, {"node": "interest_income_amount"}, {"node": "dividend_income_amount"}],
+         "result": "aggregate_income_amount", "text": "종합소득금액은 이자소득금액, 배당소득금액, 사업소득금액을 합산한 금액으로 한다.", "status": "in_force", "confidence": "exact"},
+        {"kind": "operation", "id": "op:L001565.A14.P2#1", "unit": "L001565.A14.P2", "label": "제14조제2항", "file": "소득세법/법률",
+         "operations": ["minus"], "operands": [{"node": "aggregate_income_amount"}], "result": "aggregate_taxable_income",
+         "text": "종합소득과세표준은 종합소득금액에서 종합소득공제를 뺀 금액으로 한다.", "status": "in_force", "confidence": "exact"},
         {"kind": "operation", "id": "op:L001565.A55.P1#1", "unit": "L001565.A55.P1", "label": "제55조제1항", "file": "소득세법/법률",
          "operations": ["multiply"], "operands": [{"node": "aggregate_taxable_income"}], "result": "aggregate_computed_tax",
          "text": "거주자의 종합소득에 대한 소득세는 종합소득과세표준에 세율을 적용하여 계산한 금액을 그 세액으로 한다.", "status": "in_force", "confidence": "exact"},
@@ -355,8 +387,7 @@ def tax_runs(out_root: Path, src: Path) -> None:
     ]
     tables = [{"id": "table:L001565.A55.P1", "unit": "L001565.A55.P1", "label": "제55조제1항", "heading": "세율", "status": "in_force",
                "quantity": "aggregate_computed_tax", "parse": "parsed",
-               "rows": [{"lower": None, "upper": 14000000, "text": {"bracket": "1,400만원 이하", "tax": "과세표준의 6퍼센트"}, "base": 0, "threshold": 0, "rate_num": 6, "rate_den": 100},
-                        {"lower": 14000000, "upper": None, "text": {"bracket": "1,400만원 초과", "tax": "84만원 + 초과분의 15퍼센트"}, "base": 840000, "threshold": 14000000, "rate_num": 15, "rate_den": 100}]}]
+               "rows": bracket_rows()}]
     run = out_root / "runs" / "20261222-130000-tax_chain-0001"
     run.mkdir(parents=True)
     (run / "manifest.json").write_text(json.dumps({"status": "succeeded", "corpus": {"pins": [{"commit": PIN}]}, "code": {"commit": "c" * 40, "dirty": False}}), encoding="utf-8")
