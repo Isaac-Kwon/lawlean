@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Writes fixtures/export/analyses: the law map (MP2), the network family (PA1) and the reader files (RD1).
+"""Writes fixtures/export/analyses: the law map (MP2), the network family (PA1), the reader files (RD1) and the tax chain view (TX6/TX8).
 
 Nothing in the output is written by hand: a tiny input (a graph of 17 invented laws, a defect list, a few reader
 records, network metrics derived from the graph) is run through the lawmap stage and the analyses exporter of
@@ -333,6 +333,36 @@ def reader_runs(out_root: Path) -> None:
     (o / "obligations" / f"{law}.json").write_text(json.dumps(sheet, ensure_ascii=False), encoding="utf-8")
 
 
+def tax_runs(out_root: Path, src: Path) -> None:
+    """A tax_chain run whose `tax_view.json` is built by lawlean.tax.readerview from a few invented records (TX8).
+
+    The statute-text fields (`text`, `context`, `heading`) are filled in here on purpose: the exporter drops them,
+    and the fixture shows that it does. Uids are the real tax-law uids so the app's tax tests can read them."""
+    from lawlean.tax import readerview as RV
+
+    nodes = [
+        {"id": "aggregate_taxable_income", "korean": "종합소득과세표준", "kind": "amount", "stage": "base", "law": "소득세법",
+         "status": "in_force", "found_by": "pilot_quantities", "defined_at": [{"uid": "L001565.A14.P2", "label": "제14조제2항", "kind": "법률", "status": "in_force"}]},
+        {"id": "aggregate_computed_tax", "korean": "종합소득산출세액", "kind": "amount", "stage": "tax", "law": "소득세법",
+         "status": "in_force", "found_by": "pilot_quantities", "defined_at": [{"uid": "L001565.A55.P1", "label": "제55조제1항", "kind": "법률", "status": "in_force"}]},
+    ]
+    edges = [
+        {"kind": "operation", "id": "op:L001565.A55.P1#1", "unit": "L001565.A55.P1", "label": "제55조제1항", "file": "소득세법/법률",
+         "operations": ["multiply"], "operands": [{"node": "aggregate_taxable_income"}], "result": "aggregate_computed_tax",
+         "text": "거주자의 종합소득에 대한 소득세는 종합소득과세표준에 세율을 적용하여 계산한 금액을 그 세액으로 한다.", "status": "in_force", "confidence": "exact"},
+        {"kind": "delegation", "id": "deleg:L001565.A14.P2#1", "unit": "L001565.A14.P2", "phrase": "대통령령으로 정하는", "delegate": "대통령령",
+         "nodes_near": ["aggregate_taxable_income"], "context": "대통령령으로 정하는 금액", "to_units": [], "to_count": 0, "match": "none", "status": "in_force"},
+    ]
+    tables = [{"id": "table:L001565.A55.P1", "unit": "L001565.A55.P1", "label": "제55조제1항", "heading": "세율", "status": "in_force",
+               "quantity": "aggregate_computed_tax", "parse": "parsed",
+               "rows": [{"lower": None, "upper": 14000000, "text": {"bracket": "1,400만원 이하", "tax": "과세표준의 6퍼센트"}, "base": 0, "threshold": 0, "rate_num": 6, "rate_den": 100},
+                        {"lower": 14000000, "upper": None, "text": {"bracket": "1,400만원 초과", "tax": "84만원 + 초과분의 15퍼센트"}, "base": 840000, "threshold": 14000000, "rate_num": 15, "rate_den": 100}]}]
+    run = out_root / "runs" / "20261222-130000-tax_chain-0001"
+    run.mkdir(parents=True)
+    (run / "manifest.json").write_text(json.dumps({"status": "succeeded", "corpus": {"pins": [{"commit": PIN}]}, "code": {"commit": "c" * 40, "dirty": False}}), encoding="utf-8")
+    (run / "tax_view.json").write_text(json.dumps(RV.build(nodes, edges, tables, meta={"run": run.name}), ensure_ascii=False), encoding="utf-8")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--src", type=Path, default=HERE.parents[2], help="lawlean checkout holding the stage and the exporter")
@@ -353,11 +383,12 @@ def main() -> int:
         bodies_run(tmp)
         survey_runs(tmp, doc)
         reader_runs(tmp)
+        tax_runs(tmp, src)
         dest = tmp / "dest"
         dest.mkdir()
         A.PA = {"network": A.PA["network"], "bodies": A.PA["bodies"],
                 "complexity": A.PA["complexity"], "style": A.PA["style"], "delegation_scope": A.PA["delegation_scope"]}          # the other PA families are not part of the fixture
-        A.export_analyses(dest, tmp, {"map", "pa", "re"}, {}, workers=1, allow_dirty=True)
+        A.export_analyses(dest, tmp, {"map", "pa", "re", "tax"}, {}, workers=1, allow_dirty=True)
         target = OUT / "analyses"
         shutil.rmtree(target, ignore_errors=True)
         shutil.copytree(dest / "analyses", target)

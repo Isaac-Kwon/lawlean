@@ -64,7 +64,7 @@ def main(argv: list[str] | None = None) -> int:
         if board:
             board.enter()
         try:
-            doc = export_analyses(a.to, a.out_root, {"map", "pa", "re"}, overrides, a.workers, log, progress, a.allow_dirty)
+            doc = export_analyses(a.to, a.out_root, {"map", "pa", "re", "tax"}, overrides, a.workers, log, progress, a.allow_dirty)
         finally:
             if board:
                 board.leave()

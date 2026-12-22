@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from "vitest";
-import { byStage, chainMarkdown, impactIndex, impactOf, inputsOf, loadTaxView, quantityOf, rateText, tableOf, TAX_NOTICE, won, wonKo } from "../src/tax";
+import { byStage, chainMarkdown, impactIndex, impactOf, inputsOf, loadTaxView, quantityOf, rateText, snippet, tableOf, TAX_NOTICE, textUnits, unitTexts, won, wonKo } from "../src/tax";
+import type { UnitNode } from "../src/contract";
 import { fixtureSource } from "./helpers";
 
 const src = fixtureSource();
@@ -59,5 +60,42 @@ describe("tax chain view", () => {
     const md = chainMarkdown(v);
     expect(md).toContain("not tax advice");
     expect(md.toLowerCase()).not.toMatch(/you should|we recommend/);
+  });
+});
+
+function unit(uid: string, text: string, title = "", textStatus: "ok" | "differs" = "ok", children: UnitNode[] = []): UnitNode {
+  return { uid, text, title, textStatus, children } as unknown as UnitNode;
+}
+
+describe("statute text comes from the corpus by unit uid", () => {
+  it("the exported file has no text fields, so the view reads them by uid", async () => {
+    const v = (await loadTaxView(src))!;
+    // the shared fixture predates TX6 and still carries text; an exported file does not
+    const strip = (o: unknown): unknown => Array.isArray(o) ? o.map(strip) : o && typeof o === "object" ? Object.fromEntries(Object.entries(o).filter(([k]) => !["text", "context", "heading"].includes(k)).map(([k, x]) => [k, strip(x)])) : o;
+    const bare = strip(v) as typeof v;
+    const uids = textUnits(bare);
+    expect(uids).toContain(v.spine.flatMap((q) => q.computed_by)[0]!.unit);
+    expect(uids).toContain(bare.tables[0]!.unit);
+    expect(new Set(uids).size).toBe(uids.length);
+  });
+  it("reads each article once and finds the unit inside it; text that differs from the pin is left out", async () => {
+    const calls: string[] = [];
+    const arts: Record<string, UnitNode> = {
+      "L001565.A55": unit("L001565.A55", "", "세율", "ok", [unit("L001565.A55.P1", "거주자의  종합소득\n과세표준에", "세율"), unit("L001565.A55.P2", "다른 본문", "", "differs")]),
+    };
+    const fake = { article: async (uid: string) => { calls.push(uid); return arts[uid] ? { article: arts[uid]! } : null; } };
+    const m = await unitTexts(fake, ["L001565.A55.P1", "L001565.A55.P2", "L001565.A55.P1", "L999999.A1.P1"]);
+    expect(calls.sort()).toEqual(["L001565.A55", "L999999.A1"]);
+    expect(m.get("L001565.A55.P1")).toEqual({ text: "거주자의  종합소득\n과세표준에", title: "세율" });
+    expect(m.has("L001565.A55.P2")).toBe(false);
+    expect(m.has("L999999.A1.P1")).toBe(false);
+  });
+  it("a source that fails leaves the texts out, not the view", async () => {
+    const m = await unitTexts({ article: async () => { throw new Error("offline"); } }, ["L001565.A55.P1"]);
+    expect(m.size).toBe(0);
+  });
+  it("a list line collapses whitespace and cuts by code points", () => {
+    expect(snippet("가  나\n다")).toBe("가 나 다");
+    expect(snippet("가나다라마", 4)).toBe("가나다…");
   });
 });
