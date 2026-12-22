@@ -168,14 +168,15 @@ def test_foreign_nationals_by_state_word():
         assert H.lexicon_holder(t).families == {"foreigner"}, t
     assert H.lexicon_holder("대한민국 국민은 신청할 수 있다.").families == {"person"}
     h = H.lexicon_holder("대한민국 국민이나 우방국 국민은 상을 받는다.")
-    assert h is None or "외국인" in h.terms or h.terms == {"국민"}
+    assert h is None or "외국 국민" in h.terms or h.terms == {"국민"}
     h = H.lexicon_holder("국민이나 우방국 국민도 신청한다.")
-    assert "외국인" in h.terms or h.terms == {"국민"}
+    assert "외국 국민" in h.terms or h.terms == {"국민"}
 
 
 def test_subordinate_subject_with_main_topic_is_skipped():
     assert _holders("법무부장관은 외국인이 신청하면 허가한다.") is None
-    assert _holders("외국인이 신청하면 허가한다.") == {"외국인"}      # no main topic before it
+    assert _holders("외국인이 신청하면 허가한다.") is None            # conditional clause with more clauses to follow
+    assert _holders("외국인이 입국한다.") == {"외국인"}
     assert _holders("법무부장관은 외국인에게는 허가한다.") is None
 
 
@@ -242,7 +243,38 @@ def test_consecutive_articles():
     assert not H.consecutive("L1.A5", "L1.A5_3")
 
 
-def test_foreign_nationals_equal_foreigners():
+def test_foreign_nationals_are_close_to_foreigners():
     a = H.lexicon_holder("외국인은 입국할 수 있다.")
     b = H.lexicon_holder("지정한 국가의 국민은 입국할 수 있다.")
-    assert a.terms == b.terms and H.closeness(a, b) == 0
+    assert a.terms != b.terms and H.closeness(a, b) == 0.6
+
+
+def test_definition_items_are_skipped():
+    units = [u("L1.A2", "article", ""), u("L1.A2.I1", "item", "\"가\"란 근로자가 일하는 곳을 말한다."), u("L1.A2.I2", "item", "\"나\"란 사용자가 일하는 곳을 말한다.")]
+    assert H.find_candidates(units, "L1.A2", use_clauses=False, title="정의")[0] == []
+
+
+def test_joint_penalty_individual_is_no_holder():
+    assert _holders("법인 또는 개인이 상당한 주의와 감독을 게을리하지 아니한 경우에는 그러하지 아니하다.") is None
+
+
+def test_threshold_is_not_moved_by_the_purpose_weight():
+    units = [u("L1.A1", "article", ""), u("L1.A1.P1", "paragraph", "이 법은 국민이나 외국인으로서 공로가 뚜렷한 사람에 대한 서훈을 목적으로 한다.")]
+    sa = H.slots_of([units[1]], "L1.A1", "목적")
+    sb = H.slots_of([u("L1.A2", "article", "훈장은 국민이나 우방국 국민으로서 공적이 뚜렷한 사람에게 수여한다.")], "L1.A2", "상훈의 원칙")
+    for x in sa + sb:
+        x.holder = H.lexicon_holder(x.text)
+    got = H.cross_pairs(sa, sb)
+    assert got and got[0]["score"] < H.THRESHOLD + 0.3      # kept although the weight lowers it
+
+
+def test_ranking_tags_keep_the_row_with_a_lower_score():
+    mk = lambda a, b: H.find_candidates([u("L1.A5.P1", "paragraph", a), u("L1.A5.P2", "paragraph", b)], "L1.A5", use_clauses=False)[0]
+    plain = mk("사용자는 신청 서류를 제출하여야 한다.", "사업주는 신청 서류를 접수하여야 한다.")
+    assert plain and plain[0]["tag"] == ""                   # two different single terms for one role: full weight
+    sub = mk("사업주 및 근로자는 신청 서류를 제출하여야 한다.", "사업주는 신청 서류를 접수하여야 한다.")
+    assert sub and sub[0]["tag"] == "list_subset"
+    ban = mk("외국인은 신청 서류를 제출하여야 한다.", "누구든지 신청 서류를 위조하여서는 아니 된다.")
+    assert ban and ban[0]["tag"] == "must_vs_ban"
+    split = mk("국민은 신청 서류를 제출한다.", "누구든지 신청 서류를 접수한다. 다만, 재외국민은 제외한다.")
+    assert split and split[0]["tag"] == "class_split"

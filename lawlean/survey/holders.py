@@ -90,6 +90,12 @@ RE_ALSO_SAME = re.compile(r"또한\s*같다|도\s*같다")
 RE_CITES_PARA = re.compile(r"제\d+항")
 RE_EFFORT = re.compile(r"(?:노력|협력)하여야")
 RE_BAN = re.compile(r"아니\s*된다|아니한다|못한다|할\s*수\s*없다")
+RE_DUE_CARE = re.compile(r"상당한\s*주의와?\s*감독")
+DEF_TITLES = {"정의", "용어의 정의", "정의 등", "용어 정의"}
+RE_DEFTERM = re.compile(r"[“\"‘']([^”\"’']{2,20})[”\"’']\s*(?:이?란|은|는|이라\s*함은)")
+RE_MUST = re.compile(r"하여야\s*(?:한다|하며|하고)")
+RE_EXCLUDE_CLASS = re.compile(r"(?:재외국민|외국인|국민)(?:은|는|을|를|이|가)?\s*제외")
+TAG_MULT = {"must_vs_ban": 0.7, "list_subset": 0.7, "class_split": 0.7, "both_defined": 0.8}
 RE_DEF_END = re.compile(r"(?:을|를)\s*말한다")
 
 
@@ -123,6 +129,8 @@ def _reject(s: str, m, rx_is_subj: bool) -> bool:
     pre = s[:m.start()]
     if RE_AUDIENCE.search(pre):
         return True
+    if "개인" in h and RE_DUE_CARE.search(s):
+        return True                            # 양벌규정: "법인 또는 개인이 … 상당한 주의와 감독"
     if rx_is_subj:
         p = m.group("p").strip()
         rest = s[m.end():]
@@ -132,8 +140,11 @@ def _reject(s: str, m, rx_is_subj: bool) -> bool:
             return True                        # "누구든지 열람할 수 있도록": the audience of a notice
         if p in ("이", "가") and has_topic(pre):
             return True                        # subordinate subject: the main clause has its own topic
-        if p in ("이", "가") and RE_COND_AFTER.match(rest) and not {LEX[k][1] for k in RE_ITEM.findall(h)} <= RIGHTS_FAMILIES:
-            return True                        # a rights holder in a proviso ("다만, 형사피고인이 … 때에는") stays a holder
+        cm = RE_COND_AFTER.match(rest) if p in ("이", "가") else None
+        if cm and len(rest[cm.end():].strip(" .,")) >= 4:
+            fams = {LEX[k][1] for k in RE_ITEM.findall(h)}
+            if not (fams <= RIGHTS_FAMILIES and re.match(r"\s*(?:다만|단)\s*[,，]", s)):
+                return True                    # subject of a conditional clause with more clauses to follow; only a rights holder of a proviso stays
     if "검사" in h and RE_HOMONYM_INSPECT.search(s):
         return True
     if "사용자" in h and RE_HOMONYM_USER.search(s):
@@ -164,7 +175,7 @@ def lexicon_holder(sent: str) -> Holder | None:
     for it in RE_ITEM.finditer(h):
         k = it.group(1)
         if k in ("국민", "모든 국민") and foreign_before(s[:start + it.start()]):
-            can.add("외국인")          # nationals of a foreign state are 외국인
+            can.add("외국 국민")        # nationals of a foreign state: a kind of 외국인 (closeness 0.6, see `closeness`)
             fam.add("foreigner")
             foreign = True
         else:
@@ -190,9 +201,15 @@ def clause_holder(sent: str) -> Holder | None:
     return None
 
 
+def _fold(t: frozenset) -> frozenset:
+    return frozenset("외국인" if x == "외국 국민" else x for x in t)
+
+
 def closeness(a: Holder, b: Holder) -> float:
     if a.terms == b.terms:
         return 0.0
+    if _fold(a.terms) == _fold(b.terms):
+        return 0.6                             # 외국인 vs "…국가의 국민": same class under another name
     common_fam = a.families & b.families
     if common_fam - {"other"}:
         return 0.6 if common_fam <= {"public", "official"} else 1.0
@@ -262,12 +279,26 @@ def score_pair(a: Slot, b: Slot, dist: int, cross_article: bool, keys: tuple[set
         sc *= 0.8
     if not fams <= RIGHTS_FAMILIES:             # person families rank above employer/business/public pairs
         sc *= 0.8 if fams & RIGHTS_FAMILIES else 0.55
+    if sc < THRESHOLD:
+        return None                            # the threshold is on the content score; the weights below only re-rank
     first = lambda x: x.uid.split(".")[1:2] == ["A1"]
     if a.title in LOW_TITLES or b.title in LOW_TITLES or first(a) or first(b):
         sc *= 0.6                              # purpose, basic principle, definition articles
     if RE_DEF_END.search(a.text) or RE_DEF_END.search(b.text):
         sc *= 0.7                              # chapeau / item of a definition ("… 사람을 말한다")
-    return round(sc, 4), {"closeness": close, "shared": sorted(shared)[:8], "n_shared": len(shared), "jaccard": round(jac, 3)}
+    tag = ""
+    rel = relation(a.holder, b.holder)
+    if not cross_article:
+        for x, y in ((a, b), (b, a)):
+            if "누구든지" in y.holder.terms and "누구든지" not in x.holder.terms and RE_MUST.search(x.text) and RE_BAN.search(y.text):
+                tag = "must_vs_ban"
+        if not tag and rel in ("narrower", "wider") and max(len(a.holder.terms), len(b.holder.terms)) > 1:
+            tag = "list_subset"
+    if not tag and (RE_EXCLUDE_CLASS.search(a.text) or RE_EXCLUDE_CLASS.search(b.text)):
+        tag = "class_split"
+    if tag:
+        sc *= TAG_MULT[tag]
+    return round(sc, 4), {"closeness": close, "shared": sorted(shared)[:8], "n_shared": len(shared), "jaccard": round(jac, 3), "tag": tag}
 
 
 def is_proviso(text: str) -> bool:
@@ -345,9 +376,11 @@ def pairs_in(slots: list[Slot]) -> list[dict]:
                     continue
                 if not (a.holder.families & b.holder.families) and closeness(a.holder, b.holder) < 0.5:
                     continue
+                if a.item and b.item and (a.title in DEF_TITLES or RE_DEF_END.search(a.text) and RE_DEF_END.search(b.text)):
+                    continue                   # items of a 정의 article define terms, they do not hold rules
                 dist = ss.index(b) - i
                 r = score_pair(a, b, dist, False, (_keys(a), _keys(b)))
-                if r and r[0] >= THRESHOLD:
+                if r:
                     out.append(_row(a, b, r, False))
     return out
 
@@ -363,7 +396,7 @@ def cross_pairs(a_slots: list[Slot], b_slots: list[Slot]) -> list[dict]:
             if closeness(a.holder, b.holder) < 0.5:
                 continue
             r = score_pair(a, b, 1, True, (_keys(a), _keys(b)))
-            if r and r[0] >= THRESHOLD:
+            if r:
                 out.append(_row(a, b, r, True))
     return out
 
@@ -374,7 +407,7 @@ def _row(a: Slot, b: Slot, r: tuple[float, dict], cross: bool) -> dict:
             "score": sc, "uid_a": a.uid, "sent_a": a.si + 1, "holder_a": a.holder.surface, "uid_b": b.uid, "sent_b": b.si + 1,
             "holder_b": b.holder.surface, "relation": relation(a.holder, b.holder), "via": f"{a.holder.via}/{b.holder.via}",
             "families": "/".join(sorted(a.holder.families)) + " ~ " + "/".join(sorted(b.holder.families)),
-            "shared_terms": " ".join(d["shared"]), "n_shared": d["n_shared"], "closeness": d["closeness"],
+            "tag": d.get("tag", ""), "shared_terms": " ".join(d["shared"]), "n_shared": d["n_shared"], "closeness": d["closeness"],
             "low": bool(lr := low_reason(a, b, relation(a.holder, b.holder))), "low_reason": lr, "text_a": a.text[:160], "text_b": b.text[:160]}
 
 
@@ -417,11 +450,15 @@ def run(ctx: Ctx, life) -> dict:
     lstat: dict = defaultdict(Counter)
     hcount: dict = defaultdict(Counter)       # force -> holder surface family counts
     prev = None                              # (law, article slots) of the previous article
+    defs: dict = defaultdict(set)             # law -> terms defined in its 정의 articles (cheap in-act lookup)
     n = 0
     for law, art, title, units in articles(ctx.graph / "units.jsonl", laws):
         n += 1
         if n % 2000 == 0:
             ctx.progress("articles", n, 208312, item=art)
+        if title in DEF_TITLES:
+            for u in units:
+                defs[law].update(m.group(1) for m in RE_DEFTERM.finditer(u.get("text") or ""))
         cand, slots = find_candidates(units, art, title=title)
         st = lstat[law]
         st["articles"] += 1
@@ -441,6 +478,13 @@ def run(ctx: Ctx, life) -> dict:
         if cand:
             st["articles_flagged"] += 1
             st["top_score_x1000"] = max(st["top_score_x1000"], int(1000 * max(r["score"] for r in cand)))
+    for r in rows:                             # both holders defined in the same act's 정의 article: deliberate vocabulary, ranked lower
+        ta = RE_ITEM.findall(r["holder_a"]) or [r["holder_a"]]
+        tb = RE_ITEM.findall(r["holder_b"]) or [r["holder_b"]]
+        d = defs.get(r["law"], ())
+        if not r["tag"] and ta and tb and all(t in d for t in ta + tb):
+            r["tag"] = "both_defined"
+            r["score"] = round(r["score"] * TAG_MULT["both_defined"], 4)
     rows.sort(key=lambda r: (-r["score"], -r["n_shared"], r["uid_a"], r["uid_b"]))
     low_rows.sort(key=lambda r: (-r["score"], -r["n_shared"], r["uid_a"], r["uid_b"]))
     for i, r in enumerate(rows, 1):
@@ -451,7 +495,7 @@ def run(ctx: Ctx, life) -> dict:
     for i, r in enumerate(low_rows, 1):
         r["rank"] = i
     cols = ["rank", "score", "law", "law_title", "force", "scope", "uid_a", "sent_a", "holder_a", "uid_b", "sent_b", "holder_b",
-            "relation", "low_reason", "families", "closeness", "n_shared", "shared_terms", "via", "title", "text_a", "text_b"]
+            "relation", "low_reason", "tag", "families", "closeness", "n_shared", "shared_terms", "via", "title", "text_a", "text_b"]
     common.write_tsv(life.out("candidates.tsv"), cols, rows)
     common.write_tsv(life.out("low_priority.tsv"), cols, low_rows)
     lrows = []
