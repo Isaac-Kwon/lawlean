@@ -88,3 +88,14 @@ def test_other_modalities_unchanged():
     assert lemma("신고할 수 있다") == ("신고", "신고하다", "may")
     assert lemma("신고하지 아니한다")[2] == "negation"
     assert lemma("신고할 수 없다")[2] == "cannot"
+
+
+@pytest.mark.parametrize("clause", ["다른 곳에서는 안 된다", "이 조에서도 안 된다", "그로서는 아니 된다",
+                                    "어디서는 안 된다", "현장에서도 아니 된다"])
+def test_postposition_seo_is_not_a_tail(clause):
+    assert lemma(clause) is None
+
+
+def test_one_syllable_stems():
+    assert lemma("물건을 사서는 안 된다") == ("사다", "사다", "prohibition")
+    assert lemma("누구에게도 줘서는 안 된다") == ("주다", "주다", "prohibition")

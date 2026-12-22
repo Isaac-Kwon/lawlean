@@ -13,7 +13,7 @@ import re
 
 # (pattern at the end of the clause, modality). The pattern is removed; what remains ends with the verb form.
 MODAL_TAILS = [
-    (re.compile(r"서[는도]?\s*(?:아니|안)\s*된다$"), "prohibition"),        # 하여서는 / 해서는 / 하여서도 ... : the connective 서 is part of the tail
+    (re.compile(r"(?<![에로디기])서[는도]?\s*(?:아니|안)\s*된다$"), "prohibition"),        # 하여서는 / 해서는 / 하여서도 ... : the connective 서 is part of the tail
     (re.compile(r"\s*아니\s*된다$"), "prohibition"),
     (re.compile(r"\s*안\s*된다$"), "prohibition"),
     (re.compile(r"\s*수\s*없다$"), "cannot"),
@@ -55,7 +55,7 @@ def _dict_form(w: str) -> str:
     """Dictionary form of the verb word left in front of a stripped "서는 아니 된다": 먹어 → 먹다, 빌려주어 → 빌려주다, 버려 → 버리다,
     and a vowel stem whose 서 was cut with the tail (가져가 → 가져가다, 보내 → 보내다)."""
     for end, rep in _CONTRACTED:
-        if w.endswith(end) and len(w) > 1:
+        if w.endswith(end) and (len(w) > 1 or end in ("줘", "써", "켜")):
             return w[: -len(end)] + rep
     if w.endswith("여") and not w.endswith("하여"):      # 것이어서 → 것여: noun + 이어
         return w[:-1] + "이다"
@@ -97,7 +97,7 @@ def lemma(clause: str) -> tuple[str, str, str] | None:
     if lem is None:
         if w.endswith("다"):
             lem = w
-        elif via_seo and len(w) >= 2:
+        elif via_seo:
             lem = _dict_form(w)
         else:
             return None
