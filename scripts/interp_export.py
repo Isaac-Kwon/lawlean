@@ -107,7 +107,7 @@ def main(argv: list[str] | None = None) -> int:
         inputs = [p for p in inputs if _under(p, ws)]
         with stage_run(ws, stage, params, inputs, {}) as sr:
             produce(sr.dir, sr.output)
-            sr.counts = {"unit": "run", "total": len(recs)}
+            sr.counts = {"unit": "file", "total": rep["total"]["files"]}
             where = sr.dir
         _add_file_key(where)
     status.done()
