@@ -189,6 +189,660 @@
     "data_export": {
       "scope": "out",
       "reason": "export bookkeeping (reports and exports of this tool)"
+    },
+    "01b_enumerate_ext": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "survey_legal_checks": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "batch-recover": {
+      "scope": "in",
+      "producer": "haiku",
+      "note": "Anthropic message-batch recovery: sym_run answers and Lean per article (haiku)"
+    },
+    "02b_ext_graph": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "reader_bundle": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "d4-analyses": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "tool_analysis_survey_legal_checks": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "lawgo_build": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "sym_lean_compile": {
+      "scope": "out",
+      "reason": "derived Lean (deterministic compile of an interpretation run, or Lean tooling)"
+    },
+    "lawgo-network": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "m56_train": {
+      "scope": "out",
+      "reason": "model benchmark or ML training"
+    },
+    "10_decompose": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "q1-clauses": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "verify-refs": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "q6_coverage": {
+      "scope": "out",
+      "reason": "analysis over interpretation output"
+    },
+    "ml_gate": {
+      "scope": "out",
+      "reason": "model benchmark or ML training"
+    },
+    "reader_impact": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_definitions": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "tool_analysis_reader_bundle": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "q1-dates": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "q2_wordflow": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "17_check": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_ordinance_reasons": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_ordinance_delegation": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "tool_analysis_reader_impact": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "tool_analysis_extract_rules": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_unit_hashes": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "lawgo_reconcile": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "q5-compare": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "lawgo-reconcile": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "reader_obligations": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "tool_quality_verify_refs": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_rule_amendments": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_term_conflicts": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_homonyms": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_everyday_terms": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_delegation_lag": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "survey_delegation_scope": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "q2_grounding": {
+      "scope": "out",
+      "reason": "analysis over interpretation output"
+    },
+    "official_interp_index": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_annex_refs": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_citation_marks": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "t0_prefilter": {
+      "scope": "out",
+      "reason": "model benchmark or ML training"
+    },
+    "m56_dataset": {
+      "scope": "out",
+      "reason": "model benchmark or ML training"
+    },
+    "deleg-audit": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "lawmap": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_redelegation": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_interp_stale": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "tool_analysis_reader_obligations": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "08_term_clusters": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "tool_analysis_survey_delegation_scope": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "crosscheck-delegation": {
+      "scope": "out",
+      "reason": "agent audit of deterministic analyses"
+    },
+    "survey_procedure_periods": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "survey_complexity": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_amendment_content": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_article_dates": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "q7_rule_checks": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_unknown_words": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "annex_sanction_tables": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_annex_stats": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "q3_gosi_link": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "q2_citations": {
+      "scope": "out",
+      "reason": "analysis over interpretation output"
+    },
+    "english_naming_investigation": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_cross_ministry": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_parse_vs_official": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "lean_mutants": {
+      "scope": "out",
+      "reason": "derived Lean (deterministic compile of an interpretation run, or Lean tooling)"
+    },
+    "graph-compare": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_history_stats": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_term_scope": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "tool_analysis_survey_complexity": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_local_review_deadline": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_delegation_agreement": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "survey_boilerplate": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_constitutional": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_notice_delegation": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "03b_ext_analyses": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_local_ordinance_basis": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_outside_definitions": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_local_standard_deviation": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_relation_types": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "ladder": {
+      "scope": "out",
+      "reason": "model benchmark or ML training"
+    },
+    "ml_goldv2": {
+      "scope": "out",
+      "reason": "model benchmark or ML training"
+    },
+    "survey_abbrev": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "audit": {
+      "scope": "out",
+      "reason": "agent audit of deterministic analyses"
+    },
+    "official_annex_sanctions": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "ml_groups": {
+      "scope": "out",
+      "reason": "model benchmark or ML training"
+    },
+    "official_term_translations": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_amend_stats": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "tool_analysis_survey_procedure_periods": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_interp_cases": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "survey_bodies": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_deleted_refs": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "quantities": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_interp_findings": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_local_coverage": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_rule_owners": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "survey_penalty": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_parallel_articles": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "q1-verbs": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_rule_pins": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_renames": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "tool_analysis_survey_boilerplate": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_aliases": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_treaty_implementation": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_treaty_refs": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "tool_analysis_survey_penalty": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "audit-delegation": {
+      "scope": "out",
+      "reason": "agent audit of deterministic analyses"
+    },
+    "official_oldnew_agreement": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "12_base_vocab": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_interp_bai": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_hierarchy": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "survey_network": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "tool_analysis_survey_abbrev": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "survey_style": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "mech_survey": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_renumbering": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_delegation_depth": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "crosscheck-refs-counts": {
+      "scope": "out",
+      "reason": "agent audit of deterministic analyses"
+    },
+    "official_lex_specialis": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "09_predicates": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_english_lag": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "tool_analysis_survey_bodies": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "tool_analysis_survey_network": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "tool_analysis_survey_style": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "inforce-list": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_list_topics": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "tool_lean_civil_minor_table": {
+      "scope": "out",
+      "reason": "derived Lean (deterministic compile of an interpretation run, or Lean tooling)"
+    },
+    "annex_ordinance_fines": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "q2_glossary": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_interp_bodies": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_repealed": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "lawgo_collect_all": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_interp_questions": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "reader_similar": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_batch_corpus": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "11_term_types": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "inforce_list": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "official_signal_validation": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "q5-corpus": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "q2_closure": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "tool_llm_ladder": {
+      "scope": "out",
+      "reason": "model benchmark or ML training"
+    },
+    "m56_teacher": {
+      "scope": "out",
+      "reason": "model benchmark or ML training"
+    },
+    "lean_emit": {
+      "scope": "out",
+      "reason": "derived Lean (deterministic compile of an interpretation run, or Lean tooling)"
+    },
+    "foundation_measure": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "lean_backtranslate": {
+      "scope": "out",
+      "reason": "derived Lean (deterministic compile of an interpretation run, or Lean tooling)"
+    },
+    "ml_score": {
+      "scope": "out",
+      "reason": "model benchmark or ML training"
+    },
+    "decider": {
+      "scope": "out",
+      "reason": "model benchmark or ML training"
+    },
+    "tool_analysis_prefilter": {
+      "scope": "out",
+      "reason": "model benchmark or ML training"
+    },
+    "reader_lint": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "m57_measure": {
+      "scope": "out",
+      "reason": "model benchmark or ML training"
+    },
+    "inforce_convert": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "tool_analysis_law_dates": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "ml_leaderboard": {
+      "scope": "out",
+      "reason": "model benchmark or ML training"
+    },
+    "q3_adr_measure": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "inforce_fetch": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "index_build": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "q1-grounding": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "tool_analysis_reader_similar": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "tool_analysis_gosi_link": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "tool_analysis_clauses": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "tool_analysis_verbs": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "tool_quality_check_pins": {
+      "scope": "out",
+      "reason": "deterministic or other analysis"
+    },
+    "sym_run": {
+      "scope": "in",
+      "producer": "batch",
+      "note": "older sym_run/<tag> trees (synthesised record per tag): local models by default, haiku through the model rule"
     }
   },
   "exclude_globs": [
@@ -216,7 +870,8 @@
   },
   "law_path_rules": [
     "(?:^|/)(?:units|buchik)_(?P<law>[a-z_]+)\\.jsonl$",
-    "(?:^|/)ir/(?P<law>[a-z_]+?)-\\d+\\.codes$"
+    "(?:^|/)ir/(?P<law>[a-z_]+?)-\\d+\\.codes$",
+    "(?:^|/)lean/(?P<law>L\\d+)\\.(?:lean|json)$"
   ],
   "law_json_keys": [
     "law_id",

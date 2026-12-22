@@ -1221,6 +1221,7 @@
     "export.data",
     "export.interp-index",
     "export.interp-measure",
+    "export.interp-scan",
     "export.interp-write",
     "export.precedent",
     "export.release",
@@ -5029,6 +5030,24 @@
    "summary_ko": "백엔드 풀이 일일 사용량을 기록하는 파일.",
    "type": "path"
   },
+  "LAWLEAN_PRIVACY_DENYLIST": {
+   "allowed": null,
+   "default": null,
+   "scope": "user",
+   "secret": false,
+   "summary": "Comma- or newline-separated host or account names that the interpretation export replaces by a host placeholder.",
+   "summary_ko": "해석 내보내기가 호스트 자리표시자로 바꿀 호스트나 계정 이름(쉼표나 줄바꿈으로 구분).",
+   "type": "string"
+  },
+  "LAWLEAN_PRIVACY_DENYLIST_FILE": {
+   "allowed": null,
+   "default": null,
+   "scope": "user",
+   "secret": false,
+   "summary": "File with one host or account name per line (# comments) for the interpretation export.",
+   "summary_ko": "해석 내보내기에 쓸, 한 줄에 호스트나 계정 이름 하나를 적은 파일(`#`은 주석).",
+   "type": "path"
+  },
   "LAWLEAN_REPO": {
    "allowed": null,
    "default": null,
@@ -5423,6 +5442,7 @@
    "export.data",
    "export.interp-index",
    "export.interp-measure",
+   "export.interp-scan",
    "export.interp-write",
    "export.precedent",
    "export.release",
@@ -5527,6 +5547,7 @@
    "export.data",
    "export.interp-index",
    "export.interp-measure",
+   "export.interp-scan",
    "export.interp-write",
    "export.precedent",
    "export.release",
@@ -21318,6 +21339,8 @@
     "LAWLEAN_DATA",
     "LAWLEAN_LAWS",
     "LAWLEAN_OUT",
+    "LAWLEAN_PRIVACY_DENYLIST",
+    "LAWLEAN_PRIVACY_DENYLIST_FILE",
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
@@ -21364,6 +21387,8 @@
     "LAWLEAN_DATA",
     "LAWLEAN_LAWS",
     "LAWLEAN_OUT",
+    "LAWLEAN_PRIVACY_DENYLIST",
+    "LAWLEAN_PRIVACY_DENYLIST_FILE",
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",
@@ -21410,6 +21435,70 @@
     "LAWLEAN_DATA",
     "LAWLEAN_LAWS",
     "LAWLEAN_OUT",
+    "LAWLEAN_PRIVACY_DENYLIST",
+    "LAWLEAN_PRIVACY_DENYLIST_FILE",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "export",
+   "id": "export.interp-scan",
+   "inputs": [],
+   "kind": "tool",
+   "name": "interp-scan",
+   "options": {
+    "tree": {
+     "help": "Export directory to scan.",
+     "help_ko": "검사할 내보내기 디렉터리를 지정합니다.",
+     "multiple": false,
+     "type": "path"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "tree",
+     "name": "tree",
+     "positional": true,
+     "type": "path"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Post-scan an existing interpretation export tree for absolute local paths, host names, e-mail and IP addresses; exit 3 with the findings (`file`, `line`, `kind`) when there are any",
+   "summary_ko": "이미 만든 해석 내보내기 디렉터리에 로컬 절대 경로, 호스트 이름, 전자우편, IP 주소가 있는지 검사하고, 있으면 파일, 줄, 종류를 보이며 종료 코드 3으로 끝남",
+   "target": "tool_export_interp_scan"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_CC_STATUS",
+    "LAWLEAN_DATA",
+    "LAWLEAN_LAWS",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PRIVACY_DENYLIST",
+    "LAWLEAN_PRIVACY_DENYLIST_FILE",
     "LAWLEAN_PROGRESS",
     "LAWLEAN_PROGRESS_PHASE",
     "LAWLEAN_REPO",

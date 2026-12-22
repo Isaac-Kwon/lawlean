@@ -1,6 +1,6 @@
 # Command reference
 
-Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`lawlean.cli-schema/v1`): 9 groups, 213 commands, 2620 options. To see how a command line is put together, use the [interactive explainer](explorer.md); to see what each command reads and writes, use the [command flow](command-flow.md).
+Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`lawlean.cli-schema/v1`): 9 groups, 214 commands, 2642 options. To see how a command line is put together, use the [interactive explainer](explorer.md); to see what each command reads and writes, use the [command flow](command-flow.md).
 
 | Group | Commands | Summary |
 |---|---|---|
@@ -10,7 +10,7 @@ Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`law
 | [`llm`](llm.md) | 16 | Model work: per-article analysis, symbolic IR, batches, benchmarks. |
 | [`quality`](quality.md) | 13 | Checks of answers and references. |
 | [`lean`](lean.md) | 10 | Lean generation, compilation and validation. |
-| [`export`](export.md) | 9 | Publish data: export trees, release bundles, the query catalog. |
+| [`export`](export.md) | 10 | Publish data: export trees, release bundles, the query catalog. |
 | [`ml`](ml.md) | 9 | Dedicated models in lawlean-ml (optional package). |
 | [`pipeline`](pipeline.md) | 3 | Whole sequences of stages run in order. |
 
@@ -26,7 +26,7 @@ Every environment variable lawlean reads. Keys are secrets: no value is shown or
 | `LAWGO_OC` | user | `string` | secret | OC key of the law.go.kr Open API. | Commands that call the Open API stop with a message. | 5 |
 | `LAWLEAN_BACKEND` | user | `ollama | openai | openrouter | anthropic` | `ollama` | Model backend. | ollama is used. | 17 |
 | `LAWLEAN_BACKENDS` | user | `path` |  | Backend pool configuration file (several endpoints with their own limits). | A single backend is used. | 17 |
-| `LAWLEAN_CC_STATUS` | user | `path` |  | cc_status.jsonl whose Constitutional Court notes add `-- court:` lines to the Lean header. | No court lines are written. | 19 |
+| `LAWLEAN_CC_STATUS` | user | `path` |  | cc_status.jsonl whose Constitutional Court notes add `-- court:` lines to the Lean header. | No court lines are written. | 20 |
 | `LAWLEAN_DATA` | user | `path` |  | Directory that holds the corpora (legalize-kr, admrule-kr, ordinance-kr). | <workspace>/data is used (or the path in lawlean.toml). | all |
 | `LAWLEAN_DESKTOP` | user | `path` |  | Checkout of lawlean-desktop that lawlean-gui starts. | The lawlean-desktop next to the checkout is used. | none (entry point) |
 | `LAWLEAN_EFFORT` | user | `string` |  | Reasoning effort of the Anthropic backend. | The model default is used. | 17 |
@@ -35,7 +35,7 @@ Every environment variable lawlean reads. Keys are secrets: no value is shown or
 | `LAWLEAN_KEEP_ALIVE` | user | `string` | `30m` | How long ollama keeps the model loaded. | 30m is used. | 17 |
 | `LAWLEAN_LANG` | user | `ko | en` |  | Language of the terminal UI dashboard: ko or en. | The locale (LC_ALL, LC_MESSAGES, LANG) decides: Korean gives ko, anything else en. | none (entry point) |
 | `LAWLEAN_LANG_RETRY` | user | `integer` | `1` | How many times an answer in the wrong language is asked again. | 1 is used. | 17 |
-| `LAWLEAN_LAWS` | user | `path` |  | laws.jsonl that gives the law names of the Lean header. | The nearest out/ of the checkout or workspace is searched. | 20 |
+| `LAWLEAN_LAWS` | user | `path` |  | laws.jsonl that gives the law names of the Lean header. | The nearest out/ of the checkout or workspace is searched. | 21 |
 | `LAWLEAN_LOGPROBS` | user | `boolean` |  | Set to 1 to ask ollama for log probabilities (label confidence). | Not requested. | 17 |
 | `LAWLEAN_MAX_TOKENS` | user | `integer` |  | Largest number of tokens in one model answer. | The room left in the context (ollama) or 16000 (anthropic). | 17 |
 | `LAWLEAN_ML_PATH` | user | `path` |  | Directory of the lawlean-ml checkout (the optional ml package). | A lawlean-ml folder next to the checkout is used when there is one. | 9 |
@@ -49,6 +49,8 @@ Every environment variable lawlean reads. Keys are secrets: no value is shown or
 | `LAWLEAN_OUT_RESERVE` | user | `integer` |  | Tokens kept free for the answer. | 8192 with thinking, 3072 without. | 17 |
 | `LAWLEAN_PIN_SLOTS` | user | `tuple | count | 0` | `tuple` | How the slots of an ir answer are fixed by the schema. | tuple is used. | `llm.batch`, `pipeline.llm` |
 | `LAWLEAN_POOL_USAGE` | user | `path` |  | File in which a backend pool keeps its daily usage counts. | ~/.cache/lawlean/pool_usage.json is used. | 17 |
+| `LAWLEAN_PRIVACY_DENYLIST` | user | `string` |  | Comma- or newline-separated host or account names that the interpretation export replaces by a host placeholder. | Only the names given by option, by file and this machine's own host and user name are replaced. | 4 |
+| `LAWLEAN_PRIVACY_DENYLIST_FILE` | user | `path` |  | File with one host or account name per line (# comments) for the interpretation export. | A privacy-denylist.local.txt in a directory above the workspace is used when there is one. | 4 |
 | `LAWLEAN_REPO` | user | `path` |  | Root of the lawlean checkout that jobs run from. | The directory of the installed package. | all |
 | `LAWLEAN_SECRETS_FILE` | user | `path` | `~/.lawlean/secrets.json` | Path of the JSON file that holds API keys (a variable of the same name as a key wins). | ~/.lawlean/secrets.json is used. | 17 |
 | `LAWLEAN_SEED` | user | `integer` | `42` | Seed of the model's sampling. | 42 is used. | 17 |

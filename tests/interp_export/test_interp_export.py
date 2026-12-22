@@ -212,3 +212,231 @@ def test_write_dry_run_and_unsplittable(tmp_path, smap):
     p.write_text(json.dumps(doc), encoding="utf-8")
     res = writer.export(scan.scan(r, StageMap.load(p)), StageMap.load(p), tmp_path / "o2", split_bytes=100)
     assert [n["file"] for n in res.not_written] == ["x.bin"]
+
+
+# ---- redaction and post-scan (lane DXR)
+
+def L(s: str) -> str:
+    """Fixture text with the leak markers spelled out (the source itself carries no path, mail or IP literal)."""
+    return s.replace("%U", "Users").replace("%H", "home").replace("%M", "mnt").replace("%A", "@").replace("%.", ".")
+
+
+def _red(tmp_path, **kw):
+    from lawlean.interp_export import redact
+    return redact.Redactor(workspace=Path(L("C:/%U/alice/Documents/lawlean")), home=Path(L("C:/%U/alice")),
+                           tokens=["boxone", "node-7"], own_user="alice", **kw)
+
+
+LEAKY_MANIFEST = {
+    "stage": "codes_units", "host": "boxone", "hostname": "boxone.lan", "user": "alice",
+    "params": {"code": "민법", "out": L("C:\\%U\\alice\\Documents\\lawlean\\out\\runs\\r1"), "cfg": L("/%H/bob/Documents/lawlean/x/y.json")},
+    "inputs": [{"file": L("C:\\%U\\alice\\Documents\\lawlean\\data\\legalize-kr"), "sha256": "ab"},
+               {"file": L("C:/%U/alice/.cache/m.bin")}, {"file": L("/%H/carol/secret/z.txt")}],
+    "outputs": [{"file": L("/%M/store/a.json")}], "contact": L("alice%Acorp.org"),
+}
+
+
+def test_redact_text_rules(tmp_path):
+    red = _red(tmp_path)
+    t = red.text
+    assert t(L("C:\\%U\\alice\\Documents\\lawlean\\out\\runs\\r1\\f.json")) == "<workspace>/out/runs/r1/f.json"
+    assert t(L("C:\\\\%U\\\\alice\\\\Documents\\\\lawlean\\\\out")) == "<workspace>/out"          # JSON-escaped
+    assert t(L("/%H/bob/Documents/lawlean/lawlean/x.py")) == "<workspace>/lawlean/x.py"
+    assert t(L("see C:/%U/alice/.cache/m.bin now")) == "see <home>/.cache/m.bin now"
+    assert t(L("/%H/carol/secret/z.txt")) == "<path>"
+    assert t(L("/%M/store/a.json")) == "<path>"
+    assert t(L("mail alice%Acorp.org or noreply@anthropic.com")) == "mail <email> or noreply@anthropic.com"
+    assert t("ssh Boxone and node-7.") == "ssh <host> and <host>."
+    assert t("Apache Spark is fine, boxonex too") == "Apache Spark is fine, boxonex too"
+    assert t('{"host": "somebox", "n": 1}') == '{"host": "<host>", "n": 1}'
+    assert t(L("at 10%.1.2.3 and 127.0.0.1")) == "at <ip> and 127.0.0.1"
+
+
+def test_redact_files_and_index(tmp_path, smap):
+    from lawlean.interp_export import redact, writer
+    red = _red(tmp_path)
+    r = tmp_path / "runs"
+    r.mkdir()
+    mk(r, "20261201-000001-codes_units-aaaa", LEAKY_MANIFEST,
+       {"units_civil.jsonl": json.dumps({"id": 1, "p": L("C:\\%U\\alice\\Documents\\lawlean\\a")}) + "\n" + '{"id": 2}\n',
+        "prompt.md": L("run on boxone in C:\\%U\\alice\\Documents\\lawlean\\x, mail a%Ab.org\n"),
+        "compare.json": json.dumps({"host": "boxone", "path": L("/%H/carol/q")}, indent=1) + "\n",
+        "clean.md": "nothing here\n", "tool.dat": b"\x00\x01\x02bin", "shot.png": b"\x89PNG\x00img"})
+    stage = tmp_path / "stage"
+    recs = scan.scan(r, smap, redactor=red, stage_dir=stage)
+    rec = recs[0]
+    files = {f.rel: f for f in rec.files}
+    assert "tool.dat" not in files and rec.binary_skipped == ["tool.dat"]          # unknown binary kept out
+    assert "shot.png" in files and not files["shot.png"].redacted                  # image kept as is
+    assert not files["clean.md"].redacted and files["clean.md"].orig_sha256 is None
+    for rel in ("manifest.json", "units_civil.jsonl", "prompt.md", "compare.json"):
+        assert files[rel].redacted and files[rel].orig_sha256 != files[rel].sha256
+    man = json.loads(files["manifest.json"].path.read_text(encoding="utf-8"))
+    assert "host" not in man and "hostname" not in man and "user" not in man
+    assert man["params"]["out"] == "<workspace>/out/runs/r1" and man["contact"] == "<email>"
+    assert man["inputs"][2]["file"] == "<path>" and man["outputs"][0]["file"] == "<path>"
+    assert files["units_civil.jsonl"].path.read_text(encoding="utf-8").splitlines()[1] == '{"id": 2}'   # untouched row verbatim
+    assert json.loads(files["compare.json"].path.read_text(encoding="utf-8")) == {"host": "<host>", "path": "<path>"}
+    docs = idx.build_indexes(recs, smap)
+    e = docs[("civil", "harness")]["entries"][0]
+    assert e["manifest"]["redacted"] is True and e["manifest"]["orig_sha256"]
+    assert next(f for f in e["files"] if f["path"] == "prompt.md")["redacted"] is True
+    dest = tmp_path / "out"
+    writer.export(recs, smap, dest)
+    post = redact.scan_tree(dest, red)
+    assert post["finding_count"] == 0
+    assert "alice" not in "".join(p.read_text(encoding="utf-8", errors="ignore") for p in dest.rglob("*") if p.is_file() and p.suffix in (".json", ""))
+
+
+def test_post_scan_catches_leaks(tmp_path):
+    from lawlean.interp_export import redact
+    red = _red(tmp_path)
+    d = tmp_path / "tree"
+    (d / "blobs").mkdir(parents=True)
+    (d / "blobs" / "a").write_text(L("fine\nC:\\%U\\alice\\x\n"), encoding="utf-8")
+    (d / "blobs" / "b").write_text(L("ok\nmail me%Acorp.org\nhost boxone\n/%H/bob/z\n"), encoding="utf-8")
+    (d / "blobs" / "c").write_bytes(b"\x00\x01")
+    res = redact.scan_tree(d, red)
+    assert res["binary_skipped"] == 1 and res["finding_count"] == 4
+    assert {f["kind"] for f in res["findings"]} == {"user-path", "email", "host-token"}
+    assert all(set(f) == {"file", "line", "kind"} for f in res["findings"])        # no leaked text in findings
+
+
+def test_load_tokens(tmp_path, monkeypatch):
+    from lawlean.interp_export import redact
+    monkeypatch.delenv("LAWLEAN_PRIVACY_DENYLIST", raising=False)
+    monkeypatch.delenv("LAWLEAN_PRIVACY_DENYLIST_FILE", raising=False)
+    f = tmp_path / "names.txt"
+    f.write_text("# c\nfilebox\n", encoding="utf-8")
+    monkeypatch.setenv("LAWLEAN_PRIVACY_DENYLIST", "envbox")
+    toks = redact.load_tokens(["argbox,second"], [f])
+    assert {"argbox", "second", "envbox", "filebox"} <= set(toks)
+
+
+# ---- sym_run adapter (lane DXR)
+
+def test_sym_run_adapter(tmp_path, smap):
+    from lawlean.interp_export import redact, writer
+    root = tmp_path / "sym_run"
+    root.mkdir()
+    rows = "".join(json.dumps({"key": f"L00{i % 2}.A{i}", "law": f"L00{i % 2}", "ok": True}) + "\n" for i in range(6))
+
+    def tag(name, report=None, md=None, extra=None):
+        d = root / name
+        (d / "lean").mkdir(parents=True)
+        (d / "answers.jsonl").write_text(rows, encoding="utf-8")
+        (d / "lean" / "L000.lean").write_text("def a := 1\n", encoding="utf-8")
+        (d / "plan.tsv").write_text("article\tlaw\tgroup\n", encoding="utf-8")
+        (d / "run_1.log").write_text("log\n", encoding="utf-8")
+        if report:
+            (d / "report.json").write_text(json.dumps(report), encoding="utf-8")
+        if md:
+            (d / "report.md").write_text(md, encoding="utf-8")
+
+    tag("haiku_gold", {"name": "haiku_gold", "model": "claude-haiku-5-5"})
+    tag("qwen_gold", {"name": "qwen_gold", "model": "qwen4:35b-a3b"})
+    tag("constitution_exaone", {"name": "x", "model": "exaone-deep:32b"})
+    tag("20261210_204908", md="# sym run\n\n- model `qwen4:35b-a3b`, think off\n")
+    red = redact.Redactor(workspace=tmp_path, tokens=[])
+    recs = {r.run_id: r for r in scan.scan(root, smap, redactor=red, stage_dir=tmp_path / "stage", layout="sym_run")}
+    assert recs["sym_run-haiku_gold"].placement.producer == "haiku"
+    assert recs["sym_run-qwen_gold"].placement.producer == "batch"
+    assert recs["sym_run-constitution_exaone"].placement.producer == "batch"      # stage default
+    assert recs["sym_run-20261210_204908"].placement.model == "qwen4:35b-a3b"     # model from report.md
+    assert recs["sym_run-20261210_204908"].created == "2026-12-10T20:49:08"
+    r = recs["sym_run-haiku_gold"]
+    assert r.placement.stage == "sym_run" and r.status == "synthesised"
+    files = {f.rel: f for f in r.files}
+    assert sorted(files) == ["answers.jsonl", "lean/L000.lean", "manifest.json", "plan.tsv", "report.json"]   # *.log excluded
+    assert json.loads(files["manifest.json"].path.read_text(encoding="utf-8"))["synthesised"] is True
+    assert files["lean/L000.lean"].law == "L000"                                  # law from the lean file name
+    dest = tmp_path / "out"
+    writer.export(list(recs.values()), smap, dest, split_bytes=100)               # answers.jsonl splits by its law key
+    doc = json.loads((dest / "laws/L000/haiku/stages.json").read_text(encoding="utf-8"))
+    assert doc["entries"][0]["stage"] == "sym_run" and doc["entries"][0]["run_id"] == "sym_run-haiku_gold"
+    ans = next(f for f in doc["entries"][0]["files"] if f["path"] == "answers.jsonl")
+    assert ans["split"]["by"] == "law" and len(ans["split"]["parts"]) == 2
+    with pytest.raises(ValueError):
+        scan.scan(root, smap, layout="sym_run")
+
+
+# ---- redaction gaps closed (lane DXR, validator follow-up)
+
+def test_redact_windows_case_insensitive(tmp_path):
+    t = _red(tmp_path).text
+    assert t(L("c:\\%U\\alice\\Documents\\lawlean\\x.json")) == "<workspace>/x.json"
+    assert t(L("c:/%U/alice/Documents/lawlean/x.json")) == "<workspace>/x.json"
+    assert t(L("c:\\\\users\\\\alice\\\\x.json")) == "<home>/x.json"                 # escaped, lowercase users
+    assert t(L("D:\\USERS\\bob\\x.json")) == "<path>"
+    assert redact_mod().Redactor(tokens=[]).check_line(L("c:\\users\\bob\\x")) == ["user-path"]
+
+
+def redact_mod():
+    from lawlean.interp_export import redact
+    return redact
+
+
+def test_redact_file_uri_and_tilde(tmp_path):
+    t = _red(tmp_path).text
+    assert t(L("file:///%H/alice/x/y.txt")) == "file://<home>/x/y.txt"
+    assert t(L("file:///%H/bob/x")) == "file://<path>"
+    assert t(L("see file:///C:/%U/alice/q.json ok")).startswith("see file:///<home>/q.json")
+    assert t("~alice/x/y") == "<home>/x/y" and t("~/x") == "~/x"
+    assert t("a~b/c and 1~5/10") == "a~b/c and 1~5/10"                               # not accounts
+    chk = redact_mod().Redactor(tokens=[]).check_line
+    assert chk("open ~alice/x") == ["tilde-user"] and chk("open ~/x") == []
+    assert chk(L("file:///%H/alice/x")) == ["user-path"]
+
+
+def test_redact_more_roots(tmp_path):
+    t = _red(tmp_path).text
+    for src in ("/root/.cache/x", "/media/bob/disk/x", "/Volumes/bob/x", "/run/media/bob/x/y"):
+        assert t(src) == "<path>", src
+    assert t("the root of the tree and /rooted") == "the root of the tree and /rooted"
+    chk = redact_mod().Redactor(tokens=[]).check_line
+    for src in ("/root/x", "/media/bob/x", "/Volumes/bob/x", "/run/media/bob/x"):
+        assert chk(src) == ["mount-path"], src
+
+
+def _script():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("interp_export_script", Path(__file__).resolve().parents[2] / "scripts" / "interp_export.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_failed_post_scan_leaves_no_valid_tree(tmp_path, monkeypatch):
+    sc = _script()
+    redact = redact_mod()
+    r = tmp_path / "runs"
+    r.mkdir()
+    mk(r, "20261201-000001-codes_units-aaaa", {"stage": "codes_units"}, {"units_civil.jsonl": "a\n"})
+    dest = tmp_path / "exp"
+    real = redact.scan_tree
+    monkeypatch.setattr(redact, "scan_tree", lambda root, red, limit=200: {**real(root, red), "finding_count": 1,
+                                                                            "findings": [{"file": "x", "line": 1, "kind": "email"}]})
+    with pytest.raises(redact.PostScanError):
+        sc.main(["write", str(r), "--dest", str(dest), "--plain"])
+    assert not dest.exists() and not [p for p in tmp_path.iterdir() if p.name.startswith(".exp.tmp")]
+    # marker mode (run directories): index.json is removed and the marker written
+    tree = tmp_path / "tree"
+    tree.mkdir()
+    (tree / "index.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(redact.PostScanError):
+        sc._post_scan(tree, _red(tmp_path))
+    assert not (tree / "index.json").exists() and (tree / "POSTSCAN_FAILED.json").is_file()
+    monkeypatch.setattr(redact, "scan_tree", real)
+    assert sc.main(["write", str(r), "--dest", str(dest), "--plain"]) == 0          # clean scan: renamed into place
+    assert (dest / "index.json").is_file()
+    assert sc.main(["write", str(r), "--dest", str(dest), "--plain"]) == 2          # not empty
+
+
+def test_scan_subcommand(tmp_path):
+    sc = _script()
+    tree = tmp_path / "t"
+    tree.mkdir()
+    (tree / "a.txt").write_text("fine\n", encoding="utf-8")
+    assert sc.main(["scan", str(tree)]) == 0
+    (tree / "b.txt").write_text(L("x ~alice/y and /%H/bob/z\n"), encoding="utf-8")
+    assert sc.main(["scan", str(tree), "--json"]) == 3

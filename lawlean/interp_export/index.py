@@ -60,6 +60,9 @@ def make_entry(r: RunRec, files: list[FileRec], track: str, splits: dict | None,
 
     def fe(f: FileRec) -> dict:
         d = {"path": f.rel, "sha256": f.sha256, "size": f.size, "lines": f.lines}
+        if f.redacted:
+            d["redacted"] = True
+            d["orig_sha256"] = f.orig_sha256
         if with_law:
             d["law"] = f.law or None
         sp = (splits or {}).get((dom, f.sha256))
@@ -69,7 +72,8 @@ def make_entry(r: RunRec, files: list[FileRec], track: str, splits: dict | None,
 
     e = {"stage": r.placement.stage, "run_id": r.run_id, "producer": track, "model": r.placement.model or None,
          "date": r.created, "status": r.status or None, "placed_by": r.placement.reason,
-         "manifest": {"sha256": man.sha256, "size": man.size} if man else None,
+         "manifest": ({"sha256": man.sha256, "size": man.size, **({"redacted": True, "orig_sha256": man.orig_sha256} if man.redacted else {})}
+                      if man else None),
          "files": [fe(f) for f in body],
          "counts": {"files": len(body), "bytes": sum(f.size for f in body), "lines": sum(f.lines or 0 for f in body)},
          "diff": None}

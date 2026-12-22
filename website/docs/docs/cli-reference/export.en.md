@@ -9,6 +9,7 @@ Publish data: export trees, release bundles, the query catalog.
 | [`index`](#export-index) | Build the query catalog (statistics, text search) from the adopted runs |
 | [`interp-index`](#export-interp-index) | Stage index per law and producer track (`run`, `model`, `date`, `file` hashes and sizes, diff against the previous stage), references to out-of-scope runs, unplaced runs |
 | [`interp-measure`](#export-interp-measure) | Size the per-law interpretation outputs per producer track (`harness`, `batch`, `haiku`, `free`) and stage, raw and deduplicated by sha256; list the largest files and the files to split by law |
+| [`interp-scan`](#export-interp-scan) | Post-scan an existing interpretation export tree for absolute local paths, host names, e-mail and IP addresses; exit 3 with the findings (`file`, `line`, `kind`) when there are any |
 | [`interp-write`](#export-interp-write) | Write the interpretation export (content-addressed blobs per producer track and for studies, files over 50 MB split by law and verified, stage indexes) into a target directory or a new run; --dry-run plans only |
 | [`precedent`](#export-precedent) | Write the viewer's precedent data |
 | [`release`](#export-release) | Build the analysis dataset release (Parquet and CSV tables) |
@@ -115,7 +116,7 @@ Kind: tool (a script behind one command); Resource class: `cpu`
 
 <a href="../command-flow/#export.interp-index">Command flow</a>
 
-Environment: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
+Environment: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`, `LAWLEAN_PRIVACY_DENYLIST`, `LAWLEAN_PRIVACY_DENYLIST_FILE`
 
 **Examples**
 
@@ -129,6 +130,10 @@ lawlean-cli export interp-index
 | `--map` | `path` |  |  | free path | Stage map file that places runs into producer tracks (default: the one in the package). |
 | `--producer-override` | `path` |  |  | free path | JSON file with stage, run and model-rule placements applied over the stage map (fixes a mismatch without code changes). |
 | `--complete-only` | `boolean` | `false` |  | switch | Skip runs whose manifest status is not complete (`running`, `failed`, `interrupted`). |
+| `--sym-run-root` (repeatable) | `path` |  |  | free path; accepts `@file` | A directory of older sym_run tag trees (no manifests), exported as a second source with a synthesised record per tag; repeatable. |
+| `--redact-hosts` | `string` |  |  | free text | Comma-separated host or account names replaced by the host placeholder before hashing (more names come from the privacy denylist sources). |
+| `--redact-hosts-file` (repeatable) | `path` |  |  | free path; accepts `@file` | File with one host or account name per line (# comments); repeatable. |
+| `--redact-root` (repeatable) | `path` |  |  | free path; accepts `@file` | Extra workspace root whose absolute paths become workspace-relative placeholders; repeatable. |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | plain status lines instead of the live table |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
@@ -145,7 +150,7 @@ Kind: tool (a script behind one command); Resource class: `cpu`
 
 <a href="../command-flow/#export.interp-measure">Command flow</a>
 
-Environment: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
+Environment: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`, `LAWLEAN_PRIVACY_DENYLIST`, `LAWLEAN_PRIVACY_DENYLIST_FILE`
 
 **Examples**
 
@@ -159,9 +164,42 @@ lawlean-cli export interp-measure
 | `--map` | `path` |  |  | free path | Stage map file that places runs into producer tracks (default: the one in the package). |
 | `--producer-override` | `path` |  |  | free path | JSON file with stage, run and model-rule placements applied over the stage map (fixes a mismatch without code changes). |
 | `--complete-only` | `boolean` | `false` |  | switch | Skip runs whose manifest status is not complete (`running`, `failed`, `interrupted`). |
+| `--sym-run-root` (repeatable) | `path` |  |  | free path; accepts `@file` | A directory of older sym_run tag trees (no manifests), exported as a second source with a synthesised record per tag; repeatable. |
+| `--redact-hosts` | `string` |  |  | free text | Comma-separated host or account names replaced by the host placeholder before hashing (more names come from the privacy denylist sources). |
+| `--redact-hosts-file` (repeatable) | `path` |  |  | free path; accepts `@file` | File with one host or account name per line (# comments); repeatable. |
+| `--redact-root` (repeatable) | `path` |  |  | free path; accepts `@file` | Extra workspace root whose absolute paths become workspace-relative placeholders; repeatable. |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | plain status lines instead of the live table |
 | `--json` | `boolean` | `false` |  | switch | Print the report as JSON instead of text. |
 | `--top` | `integer` | `15` |  | free number | How many of the largest files to list. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `export interp-scan` { #export-interp-scan }
+
+Post-scan an existing interpretation export tree for absolute local paths, host names, e-mail and IP addresses; exit 3 with the findings (`file`, `line`, `kind`) when there are any
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#export.interp-scan">Command flow</a>
+
+Environment: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`, `LAWLEAN_PRIVACY_DENYLIST`, `LAWLEAN_PRIVACY_DENYLIST_FILE`
+
+**Examples**
+
+```bash
+lawlean-cli export interp-scan <TREE>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `tree` (positional) | `path` |  | yes | free path | Export directory to scan. |
+| `--redact-hosts` | `string` |  |  | free text | Comma-separated host or account names replaced by the host placeholder before hashing (more names come from the privacy denylist sources). |
+| `--redact-hosts-file` (repeatable) | `path` |  |  | free path; accepts `@file` | File with one host or account name per line (# comments); repeatable. |
+| `--json` | `boolean` | `false` |  | switch | Print the report as JSON instead of text. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
@@ -177,7 +215,7 @@ Kind: tool (a script behind one command); Resource class: `cpu`
 
 <a href="../command-flow/#export.interp-write">Command flow</a>
 
-Environment: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
+Environment: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`, `LAWLEAN_PRIVACY_DENYLIST`, `LAWLEAN_PRIVACY_DENYLIST_FILE`
 
 **Examples**
 
@@ -195,6 +233,10 @@ lawlean-cli export interp-write
 | `--dry-run` | `boolean` | `false` |  | switch | Plan the export and print the counts; write nothing. |
 | `--split-bytes` | `integer` |  |  | free number | Split files above this many bytes by law (default: 50 MB from the stage map). |
 | `--allow-data-repo` | `boolean` | `false` |  | switch | Allow a destination whose path names lawlean-data. |
+| `--sym-run-root` (repeatable) | `path` |  |  | free path; accepts `@file` | A directory of older sym_run tag trees (no manifests), exported as a second source with a synthesised record per tag; repeatable. |
+| `--redact-hosts` | `string` |  |  | free text | Comma-separated host or account names replaced by the host placeholder before hashing (more names come from the privacy denylist sources). |
+| `--redact-hosts-file` (repeatable) | `path` |  |  | free path; accepts `@file` | File with one host or account name per line (# comments); repeatable. |
+| `--redact-root` (repeatable) | `path` |  |  | free path; accepts `@file` | Extra workspace root whose absolute paths become workspace-relative placeholders; repeatable. |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | plain status lines instead of the live table |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
