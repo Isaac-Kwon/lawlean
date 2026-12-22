@@ -162,6 +162,18 @@
       "scope": "study",
       "producer": "fable-agent",
       "note": "Fable tax gold"
+    },
+    "data_measure": {
+      "scope": "out",
+      "reason": "export bookkeeping (reports and exports of this tool)"
+    },
+    "data_index": {
+      "scope": "out",
+      "reason": "export bookkeeping (reports and exports of this tool)"
+    },
+    "data_export": {
+      "scope": "out",
+      "reason": "export bookkeeping (reports and exports of this tool)"
     }
   },
   "exclude_globs": [
