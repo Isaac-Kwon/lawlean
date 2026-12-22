@@ -82,7 +82,7 @@ def list_topics(a, cache: Cache, board: Board, dest: Path) -> None:
                 stats["duplicate_rows"] += 1
                 continue
             seen_serial.add(key)
-            if scope and not any(squash(x) in squash(title) for x in scope.raw):
+            if scope and not any(squash(x) in squash(title) for x in scope.wanted):
                 continue
             body = str(d.get("해석기관명") or "")
             year = year_of(d.get("해석일자"))

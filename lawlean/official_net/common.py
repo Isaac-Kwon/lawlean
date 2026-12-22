@@ -91,21 +91,31 @@ class Cache:
 
 
 class Scope:
-    """The `--laws` restriction: law uids (or titles) given on the command line, resolved against the pinned laws.
-    An empty restriction lets everything through."""
+    """The `--laws` restriction: law uids, ids or titles given on the command line (`@file` reads one per line).
+    With the pinned laws (`pin`) they are resolved to uids (`ok`, `any`, `unresolved`); without, `has(*names)` matches
+    a uid, id or title. An empty restriction lets everything through."""
 
-    def __init__(self, wanted: list[str] | None, pin: dict[str, dict]) -> None:
-        self.wanted = [x for x in (wanted or []) if x]
+    def __init__(self, wanted: list[str] | None, pin: dict[str, dict] | None = None) -> None:
+        self.wanted: list[str] = []
+        for v in wanted or []:
+            if v.startswith("@"):
+                self.wanted += [x.strip() for x in Path(v[1:]).read_text(encoding="utf-8").splitlines() if x.strip()]
+            elif v.strip():
+                self.wanted.append(v.strip())
+        self.keys: set[str] = set()
+        for v in self.wanted:
+            self.keys |= {v, lawgo.norm_title(v)}
+            if v.isdigit():
+                self.keys.add("L" + v.zfill(6))
         self.uids: set[str] | None = None
         self.unresolved: list[str] = []
-        if not self.wanted:
+        if not self.wanted or pin is None:
             return
         by_title: dict[str, list[str]] = defaultdict(list)
         for uid, d in pin.items():
             by_title[lawgo.norm_title(str(d.get("title", "")))].append(uid)
         self.uids = set()
         for x in self.wanted:
-            x = x.strip()
             uid = x if x in pin else "L" + x.zfill(6) if x.isdigit() and "L" + x.zfill(6) in pin else None
             found = [uid] if uid else by_title.get(lawgo.norm_title(x), [])
             self.uids.update(found)
@@ -118,8 +128,11 @@ class Scope:
     def any(self, *uids: str) -> bool:
         return self.uids is None or any(u in self.uids for u in uids)
 
+    def has(self, *names) -> bool:
+        return not self.keys or any(n and (str(n) in self.keys or lawgo.norm_title(str(n)) in self.keys) for n in names)
+
     def __bool__(self) -> bool:
-        return self.uids is not None
+        return bool(self.wanted)
 
 
 def read_snapshot(ref: str, runs_dir: Path | None) -> dict[str, str]:
