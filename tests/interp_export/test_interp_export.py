@@ -358,3 +358,85 @@ def test_sym_run_adapter(tmp_path, smap):
     assert ans["split"]["by"] == "law" and len(ans["split"]["parts"]) == 2
     with pytest.raises(ValueError):
         scan.scan(root, smap, layout="sym_run")
+
+
+# ---- redaction gaps closed (lane DXR, validator follow-up)
+
+def test_redact_windows_case_insensitive(tmp_path):
+    t = _red(tmp_path).text
+    assert t(L("c:\\%U\\alice\\Documents\\lawlean\\x.json")) == "<workspace>/x.json"
+    assert t(L("c:/%U/alice/Documents/lawlean/x.json")) == "<workspace>/x.json"
+    assert t(L("c:\\\\users\\\\alice\\\\x.json")) == "<home>/x.json"                 # escaped, lowercase users
+    assert t(L("D:\\USERS\\bob\\x.json")) == "<path>"
+    assert redact_mod().Redactor(tokens=[]).check_line(L("c:\\users\\bob\\x")) == ["user-path"]
+
+
+def redact_mod():
+    from lawlean.interp_export import redact
+    return redact
+
+
+def test_redact_file_uri_and_tilde(tmp_path):
+    t = _red(tmp_path).text
+    assert t(L("file:///%H/alice/x/y.txt")) == "file://<home>/x/y.txt"
+    assert t(L("file:///%H/bob/x")) == "file://<path>"
+    assert t(L("see file:///C:/%U/alice/q.json ok")).startswith("see file:///<home>/q.json")
+    assert t("~alice/x/y") == "<home>/x/y" and t("~/x") == "~/x"
+    assert t("a~b/c and 1~5/10") == "a~b/c and 1~5/10"                               # not accounts
+    chk = redact_mod().Redactor(tokens=[]).check_line
+    assert chk("open ~alice/x") == ["tilde-user"] and chk("open ~/x") == []
+    assert chk(L("file:///%H/alice/x")) == ["user-path"]
+
+
+def test_redact_more_roots(tmp_path):
+    t = _red(tmp_path).text
+    for src in ("/root/.cache/x", "/media/bob/disk/x", "/Volumes/bob/x", "/run/media/bob/x/y"):
+        assert t(src) == "<path>", src
+    assert t("the root of the tree and /rooted") == "the root of the tree and /rooted"
+    chk = redact_mod().Redactor(tokens=[]).check_line
+    for src in ("/root/x", "/media/bob/x", "/Volumes/bob/x", "/run/media/bob/x"):
+        assert chk(src) == ["mount-path"], src
+
+
+def _script():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("interp_export_script", Path(__file__).resolve().parents[2] / "scripts" / "interp_export.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_failed_post_scan_leaves_no_valid_tree(tmp_path, monkeypatch):
+    sc = _script()
+    redact = redact_mod()
+    r = tmp_path / "runs"
+    r.mkdir()
+    mk(r, "20261201-000001-codes_units-aaaa", {"stage": "codes_units"}, {"units_civil.jsonl": "a\n"})
+    dest = tmp_path / "exp"
+    real = redact.scan_tree
+    monkeypatch.setattr(redact, "scan_tree", lambda root, red, limit=200: {**real(root, red), "finding_count": 1,
+                                                                            "findings": [{"file": "x", "line": 1, "kind": "email"}]})
+    with pytest.raises(redact.PostScanError):
+        sc.main(["write", str(r), "--dest", str(dest), "--plain"])
+    assert not dest.exists() and not [p for p in tmp_path.iterdir() if p.name.startswith(".exp.tmp")]
+    # marker mode (run directories): index.json is removed and the marker written
+    tree = tmp_path / "tree"
+    tree.mkdir()
+    (tree / "index.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(redact.PostScanError):
+        sc._post_scan(tree, _red(tmp_path))
+    assert not (tree / "index.json").exists() and (tree / "POSTSCAN_FAILED.json").is_file()
+    monkeypatch.setattr(redact, "scan_tree", real)
+    assert sc.main(["write", str(r), "--dest", str(dest), "--plain"]) == 0          # clean scan: renamed into place
+    assert (dest / "index.json").is_file()
+    assert sc.main(["write", str(r), "--dest", str(dest), "--plain"]) == 2          # not empty
+
+
+def test_scan_subcommand(tmp_path):
+    sc = _script()
+    tree = tmp_path / "t"
+    tree.mkdir()
+    (tree / "a.txt").write_text("fine\n", encoding="utf-8")
+    assert sc.main(["scan", str(tree)]) == 0
+    (tree / "b.txt").write_text(L("x ~alice/y and /%H/bob/z\n"), encoding="utf-8")
+    assert sc.main(["scan", str(tree), "--json"]) == 3

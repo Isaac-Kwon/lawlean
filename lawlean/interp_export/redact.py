@@ -43,13 +43,16 @@ _SEG = r"[^\s\"'`<>|,;()\[\]{}*?\\/]"
 _TAIL = rf"(?:{_SEP}+{_SEG}+)*"
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}")
 IP = re.compile(r"(?<![\w.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\w]|\.\d)")
-USER_ABS = re.compile(rf"(?:\b[A-Za-z]:{_SEP}+Users|(?<![\w.}}>/])/(?:home|Users)){_SEP}+(?P<user>{_SEG}+)(?P<tail>{_TAIL})")
-MOUNT_ABS = re.compile(rf"(?<![\w.}}>/])/(?:mnt|scratch){_TAIL}")
+USER_ABS = re.compile(rf"(?:\b[A-Za-z]:{_SEP}+(?i:Users)|(?:(?<![\w.}}>/])|(?<=file://))/(?:home|Users)){_SEP}+(?P<user>{_SEG}+)(?P<tail>{_TAIL})")
+# system and mount roots: /root, /mnt, /scratch, /media/<user>, /Volumes/<user>, /run/media/<user>
+MOUNT_ABS = re.compile(rf"(?:(?<![\w.}}>/])|(?<=file://))/(?:mnt|scratch|root|media|Volumes|run/media)(?:{_SEP}+{_SEG}+)+")
+TILDE_USER = re.compile(rf"(?<![\w.}}>/~])~(?P<user>[A-Za-z_][A-Za-z0-9._-]*)(?P<tail>(?:{_SEP}+{_SEG}+)+)")
 PRIVATE_HOST = re.compile(r"\b(?:[a-z0-9-]+\.)+ts\.net\b|(?://|@)(?:[a-z0-9-]+\.)+(?:lan|internal)\b", re.I)
 HOST_FIELD = re.compile(r"([\"'](?:host|hostname|machine)[\"']\s*:\s*[\"'])([^\"'<>{}$]+)([\"'])")
 # post-scan patterns (same kinds as tests/test_privacy_guard.py)
-POST_USER_PATH = re.compile(r"(?:\b[A-Za-z]:(?:\\{1,2}|/)Users(?:\\{1,2}|/)|(?<![\w.}>])/(?:home|Users)/)([A-Za-z0-9._-]+)")
-POST_MOUNT_PATH = re.compile(r"(?<![\w.}>/])/(?:mnt|scratch)/[A-Za-z0-9]")
+POST_USER_PATH = re.compile(r"(?:\b[A-Za-z]:(?:\\{1,2}|/)(?i:Users)(?:\\{1,2}|/)|(?:(?<![\w.}>])|(?<=file://))/(?:home|Users)/)([A-Za-z0-9._-]+)")
+POST_MOUNT_PATH = re.compile(r"(?:(?<![\w.}>/])|(?<=file://))/(?:mnt|scratch|root|media|Volumes|run/media)/[A-Za-z0-9]")
+POST_TILDE_USER = re.compile(r"(?<![\w.}>/~])~[A-Za-z_][A-Za-z0-9._-]*/")
 
 
 def load_tokens(extra: list[str] | None = None, files: list[Path] | None = None, workspace: Path | None = None) -> list[str]:
@@ -160,6 +163,7 @@ class Redactor:
             s = rx.sub(lambda m, ph=ph: ph + "".join("/" + x for x in _segments(m.group("tail"))), s)
         s = USER_ABS.sub(self._user_path, s)
         s = MOUNT_ABS.sub("<path>", s)
+        s = TILDE_USER.sub(lambda m: "<home>" + "".join("/" + x for x in _segments(m.group("tail"))), s)
         s = HOST_FIELD.sub(lambda m: m.group(1) + "<host>" + m.group(3), s)
         s = PRIVATE_HOST.sub(lambda m: m.group(0)[: len(m.group(0)) - len(m.group(0).lstrip("/@"))] + "<host>", s)
         s = EMAIL.sub(lambda m: m.group(0) if _allowed_email(m.group(0)) else "<email>", s)
@@ -294,6 +298,8 @@ class Redactor:
             m = POST_USER_PATH.search(line, m.end())
         if POST_MOUNT_PATH.search(line):
             kinds.append("mount-path")
+        if POST_TILDE_USER.search(line):
+            kinds.append("tilde-user")
         if any(not _allowed_email(e) for e in EMAIL.findall(line)):
             kinds.append("email")
         if any(not i.startswith(ALLOWED_IP_PREFIXES) for i in IP.findall(line)):

@@ -194,6 +194,7 @@ TOOLS: list[Tool] = [
     T("export", "interp-measure", "scripts/interp_export.py", "Size the per-law interpretation outputs per producer track (harness, batch, haiku, free) and stage, raw and deduplicated by sha256; list the largest files and the files to split by law", sub="measure", out_flag="out"),
     T("export", "interp-index", "scripts/interp_export.py", "Stage index per law and producer track (run, model, date, file hashes and sizes, diff against the previous stage), references to out-of-scope runs, unplaced runs", sub="index", out_flag="out"),
     T("export", "interp-write", "scripts/interp_export.py", "Write the interpretation export (content-addressed blobs per producer track and for studies, files over 50 MB split by law and verified, stage indexes) into a target directory or a new run; --dry-run plans only", sub="write"),
+    T("export", "interp-scan", "scripts/interp_export.py", "Post-scan an existing interpretation export tree for absolute local paths, host names, e-mail and IP addresses; exit 3 with the findings (file, line, kind) when there are any", sub="scan"),
     T("export", "split", "scripts/split_export.py", "Split one export tree into a data tree and a Lean tree"),
     T("export", "precedent", "manual:precedent_export", "Write the viewer's precedent data", run_as="lawlean.precedent.export"),
     # --- ml (lawlean-ml, optional)

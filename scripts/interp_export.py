@@ -5,6 +5,7 @@
   python scripts/interp_export.py measure [RUNS_ROOT] [--out DIR] [--json] [--plain]
   python scripts/interp_export.py index   [RUNS_ROOT] [--out DIR] [--plain]
   python scripts/interp_export.py write   [RUNS_ROOT] [--dest DIR] [--dry-run] [--split-bytes N] [--plain]
+  python scripts/interp_export.py scan    TREE [--redact-hosts a,b] [--json]      post-scan of an existing export tree
 common options: --producer-override FILE (fix placements without code changes), --complete-only (skip runs whose status is not complete)
 
 measure  sizes the in-scope output per producer track (harness, batch, haiku, free) and stage, raw and deduplicated by
@@ -26,6 +27,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -67,6 +70,11 @@ def build_parser() -> argparse.ArgumentParser:
         if name == "measure":
             p.add_argument("--json", action="store_true", help="print the report as JSON instead of text")
             p.add_argument("--top", type=int, default=ms.TOP, help="how many largest files to list")
+    p = sub.add_parser("scan", help="post-scan an existing export tree for local paths, host names, e-mail and IP addresses")
+    p.add_argument("tree", type=Path, help="export directory to scan")
+    p.add_argument("--redact-hosts", default="", help="comma-separated host or account names to look for (more come from the privacy denylist sources)")
+    p.add_argument("--redact-hosts-file", type=Path, action="append", default=[], help="file with one host or account name per line (# comments); repeatable")
+    p.add_argument("--json", action="store_true", help="print the result as JSON")
     return ap
 
 
@@ -89,6 +97,8 @@ def main(argv: list[str] | None = None) -> int:
             stream.reconfigure(encoding="utf-8", errors="replace")
     a = build_parser().parse_args(argv)
     ws = runio.workspace()
+    if a.cmd == "scan":
+        return scan_cmd(a, ws)
     root = (a.runs_root or ws / "out" / "runs").resolve()
     if not root.is_dir():
         print(f"runs root not found: {root}", file=sys.stderr)
@@ -166,6 +176,22 @@ def _run(a, ws: Path, root: Path, smap: StageMap, red, stage_dir: Path) -> int:
     return 0
 
 
+def scan_cmd(a, ws: Path) -> int:
+    """Post-scan of an existing tree: exit 0 when clean, 3 with the findings (file, line, kind) otherwise."""
+    if not a.tree.is_dir():
+        print(f"not a directory: {a.tree}", file=sys.stderr)
+        return 2
+    red = redact.Redactor(workspace=ws, tokens=redact.load_tokens(a.redact_hosts.split(","), a.redact_hosts_file, ws))
+    res = redact.scan_tree(a.tree, red)
+    if a.json:
+        sys.stdout.write(_jdump(res))
+    else:
+        print(f"scanned {res['files_scanned']} text files ({res['binary_skipped']} binary skipped): {res['finding_count']} finding(s)")
+        for f in res["findings"][:100]:
+            print(f"  {f['file']}:{f['line']} {f['kind']}")
+    return 3 if res["finding_count"] else 0
+
+
 def _tree(d: Path) -> tuple[int, int]:
     files = [p for p in d.rglob("*") if p.is_file()]
     return len(files), sum(p.stat().st_size for p in files)
@@ -184,9 +210,21 @@ def write_cmd(a, ws: Path, root: Path, smap: StageMap, recs, rep: dict, status, 
         if "lawlean-data" in a.dest.resolve().as_posix() and not a.allow_data_repo:
             print("refusing a destination that names lawlean-data (use --allow-data-repo after review)", file=sys.stderr)
             return 2
-        a.dest.mkdir(parents=True, exist_ok=True)
-        res = writer.export(recs, smap, a.dest, split_bytes=a.split_bytes, progress=prog)
-        post = _post_scan(a.dest, red)
+        if a.dest.exists() and any(a.dest.iterdir()):
+            print(f"destination is not empty: {a.dest} (write into a new directory)", file=sys.stderr)
+            return 2
+        a.dest.parent.mkdir(parents=True, exist_ok=True)
+        tmp = a.dest.parent / f".{a.dest.name}.tmp-{os.getpid()}"
+        tmp.mkdir()
+        try:
+            res = writer.export(recs, smap, tmp, split_bytes=a.split_bytes, progress=prog)
+            post = _post_scan(tmp, red, mark=False)
+        except BaseException:
+            shutil.rmtree(tmp, ignore_errors=True)        # a failed scan leaves no tree behind (only this temp directory is removed)
+            raise
+        if a.dest.exists():
+            a.dest.rmdir()
+        os.replace(tmp, a.dest)
         where, tree = a.dest, _tree(a.dest)
     else:
         params = {"command": "interp_export.py write", "runs_root": root.name, "map_sha256": rep["map_sha256"],
@@ -213,10 +251,14 @@ def write_cmd(a, ws: Path, root: Path, smap: StageMap, recs, rep: dict, status, 
     return 0
 
 
-def _post_scan(dest: Path, red) -> dict:
-    """Scan the written tree; any hit fails the write (findings give file, line and kind only)."""
+def _post_scan(dest: Path, red, mark: bool = True) -> dict:
+    """Scan the written tree; any hit fails the write (findings give file, line and kind only). With `mark` the tree is
+    left unusable: index.json is removed and POSTSCAN_FAILED.json names the findings."""
     post = redact.scan_tree(dest, red)
     if post["finding_count"]:
+        if mark:
+            (dest / "index.json").unlink(missing_ok=True)
+            (dest / "POSTSCAN_FAILED.json").write_text(_jdump(post), encoding="utf-8", newline="\n")
         raise redact.PostScanError(post)
     return post
 
