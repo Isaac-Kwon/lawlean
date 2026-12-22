@@ -17,7 +17,7 @@ def only(text: str, modality: str) -> dict:
 
 
 def test_modalities_come_from_the_harness():
-    assert set(extract.MODALITIES) == {m for _, m in MODAL_TAILS} | {"declarative"}
+    assert set(extract.MODALITIES) == {m for _, m in MODAL_TAILS} | {"declarative", "amendment", "non_predicate"}
 
 
 def test_every_modality_on_invented_sentences():
@@ -37,7 +37,7 @@ def test_every_modality_on_invented_sentences():
         assert h["attached"] and h["form"]
     assert only(cases["obligation"], "obligation")["attached"] == "신고하다"
     assert only(cases["cannot"], "cannot")["attached"] == "취소하다"
-    assert only(cases["deeming"], "deeming")["attached_source"] == "tail"       # lemma() gives no verb for "것으로 본다"
+    assert only(cases["deeming"], "deeming")["attached_source"] in ("tail", "tail_keot")       # lemma() gives no verb for "것으로 본다"
 
 
 def test_coordinated_clauses_and_declarative_only_last():
@@ -58,7 +58,7 @@ def test_negated_flag_and_fields():
 def test_no_hit_on_blank_or_tail_free_noise():
     assert hits("") == [] and hits("   ") == []
     h = hits("제2조 생략")
-    assert len(h) == 1 and h[0]["modality"] == "declarative" and h[0]["attached"] == extract.NONE
+    assert len(h) == 1 and h[0]["modality"] == "non_predicate" and h[0]["attached"] == extract.NONE
 
 
 def _rows(n_laws=6, per=20, modality="may", attached="하다"):
@@ -106,6 +106,7 @@ def test_packets_and_opencode_sizes():
     assert sum(len(r) for _, r in pk) == len(lines) and all(re.fullmatch(r"may_\d\d", n) for n, _ in pk)
     assert max(len(r) for _, r in pk) - min(len(r) for _, r in pk) <= 1 and all(200 <= len(r) <= 300 for _, r in pk)
     assert sample.build_packets([], "may") == []
+    assert all(len({h['attached'] for h in r}) > 1 for _, r in sample.build_packets([{**h, 'attached': f'v{i % 7}'} for i, h in enumerate(lines)], 'may', 250))
     big = [{**h, "attached": f"v{i % 40}"} for i, h in enumerate(lines)]
     oc = sample.opencode_sample(big, 3, "may")
     assert len(oc) == 300 and len({h["pid"] for h in oc}) == 300
@@ -124,4 +125,66 @@ def test_run_on_a_tiny_corpus(tmp_path):
     s = run.run(tmp_path / "legalize-kr", out, "2026-12-09", workers=1, target=100)
     assert s["by_modality"]["obligation"]["hits"] == 1 and s["by_modality"]["may"]["hits"] == 1
     assert (out / "packets" / "obligation_01.jsonl").exists() and (out / "opencode" / "opencode_may.jsonl").exists()
-    assert s["sampling"]["excluded_modalities"] == ["cannot"] and s["sampling"]["seed"] == run.SEED
+    assert s["sampling"]["excluded_modalities"] == ["cannot", "non_predicate"] and s["sampling"]["seed"] == run.SEED
+
+
+def test_amendment_and_non_predicate():
+    for t in ("제3조 중 「가」를 「나」로 한다.", "「가」를 「나」로 한다.", "제5조제2항 중 \"가\"를 \"나\"로 한다.", "다음과 같이 개정한다.",
+              "별표 1을 별지와 같이 한다.", "제7조제3항을 삭제한다."):
+        hs = hits(t)
+        assert [h["modality"] for h in hs] == ["amendment"], (t, hs)
+    # quoted modal text inside an amendment is not read as an obligation
+    assert [h["modality"] for h in hits("제9조 중 「신고하여야 한다」를 「신고할 수 있다」로 한다.")] == ["amendment"]
+    assert [h["modality"] for h in hits("이 법은 공포한 날부터 시행한다.")] == ["declarative"]
+    assert [h["modality"] for h in hits("「민법」에 따라 신고하여야 한다.")] == ["obligation"]
+    assert [h["modality"] for h in hits("제2조 생략")] == ["non_predicate"]
+    assert [h["modality"] for h in hits("발생한 경우")] == ["non_predicate"]
+
+
+def test_condition_role():
+    hs = hits("의무를 이행하지 아니하거나 허위로 신고한 경우에는 과태료를 부과한다.")
+    assert all(h["role"] in ("assertion", "condition") for h in hs) and any(h["role"] == "condition" for h in hs)
+    c = [h for h in hits("영업을 하지 아니하고 영업을 한 자는 처벌한다.") if h["modality"] == "negation"]
+    assert c and c[0]["role"] == "condition"
+    rule = [h for h in hits("국가는 이를 신고하여야 하며, 이를 보관하고 공개한다.") if h["modality"] == "obligation"]
+    assert rule and rule[0]["role"] == "coordinated" and rule[0]["joiner"].startswith("하며")
+
+
+def test_parenthesis_does_not_start_a_clause():
+    t = '소방청장(이하 "청장"이라 한다. 이하 같다)에게 통지하여야 한다.'
+    hs = hits(t)
+    assert hs and all(h["sentence"] == t for h in hs)
+    assert extract.merge_paren_splits([(0, "가(이하 나라 한다."), (9, "이하 같다)는 한다.")]) == [(0, "가(이하 나라 한다. 이하 같다)는 한다.")]
+
+
+def test_attached_quality():
+    q = extract.attached_quality
+    assert q("신고하다") == "ok" and q("기간 하다") == "suspicious" and q("31일까지 하다") == "suspicious"
+    assert q("없 하다") == "suspicious" and q("이내여") == "suspicious" and q(extract.NONE) == "none" and q("전 하다") == "suspicious"
+
+
+def test_keot_group_uses_the_verb_before():
+    h = only("제1항에 따라 허가를 받은 것으로 본다.", "deeming")
+    assert h["attached"] == "받다" and h["attached_source"] == "tail_keot"
+    assert only("그 기간에 동의한 것으로 본다.", "deeming")["attached"] == "동의하다"
+
+
+def test_opencode_not_alphabetical():
+    # 40 groups of 30 sample lines each (the sample is capped at K, so sample counts tie); the big groups by population are the LAST names
+    lines = []
+    for g in range(40):
+        for i in range(30):
+            lines.append({"pid": f"p{g:02d}_{i}", "uid": f"L{g}", "law_uid": f"L{g}", "offset": i, "kind": "법률", "modality": "may",
+                          "attached": f"v{g:02d}", "force": "in_force"})
+    weight = {f"v{g:02d}": 1000 + g for g in range(40)}
+    oc = sample.opencode_sample(lines, 5, "may", weight=weight)
+    per = {}
+    for h in oc:
+        per[h["attached"]] = per.get(h["attached"], 0) + 1
+    top = {f"v{g:02d}" for g in range(30, 40)}
+    assert all(per.get(v, 0) >= 15 for v in top)                      # the ten biggest, not the ten first
+    assert sum(per.get(f"v{g:02d}", 0) for g in range(0, 10)) < 70
+    assert [h["attached"] for h in oc] != sorted(h["attached"] for h in oc)                 # no sort order in the file
+    assert oc == sample.opencode_sample(lines, 5, "may", weight=weight) and oc != sample.opencode_sample(lines, 6, "may", weight=weight)
+    # without weights, tied groups are not ranked by name
+    nw = sample.opencode_sample(lines, 5, "may")

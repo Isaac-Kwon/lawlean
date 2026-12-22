@@ -61,10 +61,12 @@ def choose_k(sizes: list[int], target: int) -> int:
     return lo
 
 
-def build_packets(lines: list[dict], modality: str, target: int = PACKET_TARGET) -> list[tuple[str, list[dict]]]:
-    """[(<modality>_NN, lines)]: balanced packets of about `target` lines, one modality each. Lines are ordered by group so a
-    packet holds whole stretches of one attached verb, and a group is cut only where a packet boundary falls."""
-    rows = sorted(lines, key=lambda h: (h["attached"], row_key(h)))
+def build_packets(lines: list[dict], modality: str, target: int = PACKET_TARGET, seed: int = 0) -> list[tuple[str, list[dict]]]:
+    """[(<modality>_NN, lines)]: balanced packets of about `target` lines, one modality each. The lines are put in a seeded random
+    order first, so a packet is a mix of verbs and laws and not a stretch of one verb (an alphabetical order would give the
+    first packet only the verbs that sort first)."""
+    rows = sorted(lines, key=row_key)
+    random.Random(f"{seed}:packets:{modality}").shuffle(rows)
     if not rows:
         return []
     n = max(1, round(len(rows) / target))
@@ -73,16 +75,24 @@ def build_packets(lines: list[dict], modality: str, target: int = PACKET_TARGET)
 
 
 def opencode_sample(lines: list[dict], seed: int, modality: str, n: int = OPENCODE_N, top: int = OPENCODE_TOP_GROUPS,
-                    per: int = OPENCODE_PER_TOP_GROUP) -> list[dict]:
+                    per: int = OPENCODE_PER_TOP_GROUP, weight: dict[str, int] | None = None) -> list[dict]:
     """`n` lines of one modality's sample for open coding: `per` lines (seeded) from each of the `top` biggest groups, the rest a
-    random tail over the other lines. The whole sample when it has no more than `n` lines. Ordered by pid for a stable file."""
+    random tail over the other lines. Biggest = most distinct sentences in the whole corpus (`weight`: attached verb -> count, the
+    population size; the sample itself is capped at K per group, so it cannot rank them: ties would fall back to alphabetical
+    order). Without `weight` the sample counts are used, ties broken by a seeded random order, never by the name. The output is in
+    a seeded random order. The whole sample (shuffled) when it has no more than `n` lines."""
+    rng = random.Random(f"{seed}:opencode:{modality}")
     if len(lines) <= n:
-        return sorted(lines, key=lambda h: h["pid"])
+        out = sorted(lines, key=lambda h: h["pid"])
+        rng.shuffle(out)
+        return out
     by: dict[str, list[dict]] = defaultdict(list)
     for h in lines:
         by[h["attached"]].append(h)
-    big = sorted(by, key=lambda g: (-len(by[g]), g))[:top]
-    rng = random.Random(f"{seed}:opencode:{modality}")
+    w = weight or {}
+    names = sorted(by)
+    rng.shuffle(names)                                           # random tie order
+    big = sorted(names, key=lambda g: -(w.get(g, 0) or len(by[g])))[:top]
     pick: list[dict] = []
     for g in big:
         rows = sorted(by[g], key=lambda h: h["pid"])
@@ -90,7 +100,8 @@ def opencode_sample(lines: list[dict], seed: int, modality: str, n: int = OPENCO
     taken = {h["pid"] for h in pick}
     rest = sorted((h for h in lines if h["pid"] not in taken), key=lambda h: h["pid"])
     pick += rng.sample(rest, min(n - len(pick), len(rest)))
-    return sorted(pick, key=lambda h: h["pid"])
+    rng.shuffle(pick)
+    return pick
 
 
 RARE = "(rare)"

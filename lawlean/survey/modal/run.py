@@ -27,13 +27,14 @@ SCHEMA = "lawlean.modal-study/v1"
 TARGET_TOTAL = 30000
 SEED = 20261222
 MIN_GROUP = 10       # verb groups with fewer distinct sentences go to the modality's (rare) pool
+AMEND_TARGET = 1000  # amendment instructions are sampled on their own, small
 RARE_CAP = 500       # sample cap of one (rare) pool
 PROMPT_DIR = Path(__file__).resolve().parents[3] / "prompts" / "modal"
 OPENCODE_PROMPT = PROMPT_DIR / "opencode.md"
 PACKET_FIELDS = ("pid", "uid", "law", "kind", "force", "article", "modality", "sentence", "clause", "attached", "object", "subject", "condition",
-                 "proviso", "group", "role", "form")
+                 "proviso", "group", "role", "form", "negated", "modality_full", "attached_quality", "joiner")
 KEEP = ("pid", "uid", "law", "law_uid", "kind", "force", "article", "modality", "modality_full", "negated", "sentence", "clause", "attached",
-        "attached_source", "action", "object", "subject", "condition", "proviso", "junyong", "passive", "role", "form", "offset", "group")
+        "attached_source", "action", "object", "subject", "condition", "proviso", "junyong", "passive", "role", "form", "offset", "group", "attached_quality", "joiner")
 
 
 def group_of(h: dict) -> str:
@@ -84,6 +85,7 @@ class Acc:
         self.by_mod_role: Counter = Counter()
         self.by_mod_source: Counter = Counter()
         self.negated: Counter = Counter()
+        self.by_mod_quality: Counter = Counter()
 
     def add(self, h: dict) -> None:
         m, a, fk = h["modality"], h["attached"], h["force"]
@@ -92,7 +94,8 @@ class Acc:
         self.by_mod_role[(m, h["role"])] += 1
         self.by_mod_source[(m, h["attached_source"])] += 1
         self.negated[m] += bool(h["negated"])
-        g = self.groups.setdefault((m, a), {"modality": m, "attached": a, "hits": 0, "in_force": 0, "not_yet_in_force": 0, "assertion": 0, "coordinated": 0,
+        self.by_mod_quality[(m, h["attached_quality"])] += 1
+        g = self.groups.setdefault((m, a), {"modality": m, "attached": a, "hits": 0, "in_force": 0, "not_yet_in_force": 0, "assertion": 0, "coordinated": 0, "condition": 0,
                                            "negated": 0, "passive": 0, "proviso": 0, "junyong": 0, "kinds": Counter(), "laws": set()})
         g["hits"] += 1
         g[fk] += 1
@@ -132,7 +135,7 @@ def group_rows(acc: Acc, reps_by_group: dict, sampled_by_group: dict, k: int, in
                      "sampled_시행규칙": sum(h["kind"] == "시행규칙" for h in smp),
                      "kind_법률": g["kinds"].get("법률", 0), "kind_시행령": g["kinds"].get("시행령", 0), "kind_시행규칙": g["kinds"].get("시행규칙", 0),
                      "kind_other": sum(v for kk, v in g["kinds"].items() if kk not in ("법률", "시행령", "시행규칙")), "laws": len(g["laws"]),
-                     "assertion": g["assertion"], "coordinated": g["coordinated"], "negated": g["negated"], "passive": g["passive"],
+                     "assertion": g["assertion"], "coordinated": g["coordinated"], "condition": g["condition"], "negated": g["negated"], "passive": g["passive"],
                      "proviso": g["proviso"], "junyong": g["junyong"],
                      "example": (reps[0]["sentence"][:160] if reps else "")})
     rows.sort(key=lambda r: (r["modality"], -r["hits"], r["attached"]))
@@ -149,7 +152,7 @@ def prompt_sha() -> str:
 
 def run(repo: Path, out_dir: Path, pin_date: str, limit: int | None = None, say=None, workers: int = 8, target: int = TARGET_TOTAL,
         seed: int = SEED, include_cannot: bool = False, packet_size: int = sample.PACKET_TARGET, min_group: int = MIN_GROUP,
-        rare_cap: int = RARE_CAP) -> dict:
+        rare_cap: int = RARE_CAP, amend_target: int = AMEND_TARGET) -> dict:
     t0 = time.monotonic()
     say = say or (lambda m: print(m, file=sys.stderr, flush=True))
     (out_dir / "hits").mkdir(exist_ok=True)
@@ -170,7 +173,7 @@ def run(repo: Path, out_dir: Path, pin_date: str, limit: int | None = None, say=
         for f in fh.values():
             f.close()
     say(f"scanned: {n_hits} hits, {len(errors)} parse errors, {len(acc.reps)} distinct")
-    include = {m for m in extract.MODALITIES if include_cannot or m != "cannot"}
+    include = {m for m in extract.MODALITIES if m != "non_predicate" and (include_cannot or m != "cannot")}
     reps_by_group: dict[str, list[dict]] = defaultdict(list)
     for h in acc.reps.values():
         reps_by_group[group_of(h)].append(h)
@@ -181,7 +184,11 @@ def run(repo: Path, out_dir: Path, pin_date: str, limit: int | None = None, say=
         if m in include:
             pool_name[g] = sample.pool_of(m, a, len(rows), min_group)
             pools[pool_name[g]] += rows
-    k, sampled_by_pool = sample.sample_pools(pools, target, seed, rare_cap)
+    main = {p: v for p, v in pools.items() if not p.startswith("amendment|")}
+    amend = {p: v for p, v in pools.items() if p.startswith("amendment|")}
+    k, sampled_by_pool = sample.sample_pools(main, target, seed, rare_cap)
+    k_amend, s_amend = sample.sample_pools(amend, amend_target, seed, rare_cap) if amend else (0, {})
+    sampled_by_pool.update(s_amend)
     for p, rows in sampled_by_pool.items():
         for h in rows:
             h["group"] = p
@@ -199,12 +206,13 @@ def run(repo: Path, out_dir: Path, pin_date: str, limit: int | None = None, say=
         if m not in include:
             continue
         lines = [h for g, rows in sampled_by_group.items() if g.split("|", 1)[0] == m for h in rows]
-        pk = sample.build_packets(lines, m, packet_size)
+        pk = sample.build_packets(lines, m, packet_size, seed)
         for name, rows in pk:
             write_jsonl(out_dir / "packets" / f"{name}.jsonl", [packet_line(h) for h in rows])
             packets_meta.append({"packet": f"packets/{name}.jsonl", "modality": m, "lines": len(rows)})
-        oc = sample.opencode_sample(lines, seed, m)
-        write_jsonl(out_dir / "opencode" / f"opencode_{m}.jsonl", [packet_line(h) for h in sorted(oc, key=lambda h: (h["attached"], h["pid"]))])
+        wt = {g.split("|", 1)[1]: len(v) for g, v in reps_by_group.items() if g.split("|", 1)[0] == m}
+        oc = sample.opencode_sample(lines, seed, m, weight=wt)
+        write_jsonl(out_dir / "opencode" / f"opencode_{m}.jsonl", [packet_line(h) for h in oc])
         per_mod[m] = {"hits": sum(v for (mm, _), v in acc.by_mod_force.items() if mm == m),
                       "in_force": acc.by_mod_force.get((m, IN_FORCE), 0), "not_yet_in_force": acc.by_mod_force.get((m, LATER), 0),
                       "groups": sum(1 for g in reps_by_group if g.split("|", 1)[0] == m),
@@ -223,24 +231,25 @@ def run(repo: Path, out_dir: Path, pin_date: str, limit: int | None = None, say=
                           "negated_hits": acc.negated.get(m, 0), "excluded": True}
     rows = group_rows(acc, reps_by_group, sampled_by_group, k, include, pool_name, pools, sampled_by_pool)
     cols = ["modality", "attached", "hits", "in_force", "not_yet_in_force", "reps", "sampled", "pool", "mode", "weight", "sampled_in_force", "sampled_법률", "sampled_시행령",
-            "sampled_시행규칙", "kind_법률", "kind_시행령", "kind_시행규칙", "kind_other", "laws", "assertion", "coordinated", "negated", "passive", "proviso",
+            "sampled_시행규칙", "kind_법률", "kind_시행령", "kind_시행규칙", "kind_other", "laws", "assertion", "coordinated", "condition", "negated", "passive", "proviso",
             "junyong", "example"]
     write_tsv(out_dir / "groups.tsv", cols, rows)
     write_tsv(out_dir / "pid_alias.tsv", ["pid", "representative"], acc.alias_rows())
     summary = {
         "schema": SCHEMA, "hits": n_hits, "distinct_hits": len(acc.reps), "aliased": n_hits - len(acc.reps),
         "parse_errors": errors[:20], "n_parse_errors": len(errors),
-        "sampling": {"target_total": target, "K": k, "seed": seed, "min_group": min_group, "rare_cap": rare_cap,
+        "sampling": {"target_total": target, "K": k, "K_amendment": k_amend, "amend_target": amend_target, "seed": seed, "min_group": min_group, "rare_cap": rare_cap,
                      "rule": "groups = (modality, attached verb) of distinct sentences; fewer than min_group -> pool (modality, (rare)) capped at rare_cap; every other group capped at K", "unit": "deduplicated (modality, sentence, attached verb)", "stratum": "(kind, law)",
                      "excluded_modalities": sorted(set(extract.MODALITIES) - include), "sample_total": sum(v["sample"] for v in per_mod.values()),
                      "groups_table": "groups.tsv (hits, reps, sampled, pool, weight = pool reps / pool sampled)"},
         "by_modality": per_mod,
         "by_kind": {f"{m}|{kk}": v for (m, kk), v in sorted(acc.by_mod_kind.items())},
         "by_role": {f"{m}|{r}": v for (m, r), v in sorted(acc.by_mod_role.items())},
+        "attached_quality": {f"{m}|{s}": v for (m, s), v in sorted(acc.by_mod_quality.items())},
         "attached_source": {f"{m}|{s}": v for (m, s), v in sorted(acc.by_mod_source.items())},
         "packets": packets_meta, "packet_target": packet_size, "opencode_prompt": "prompts/modal/opencode.md", "opencode_prompt_sha256": prompt_sha(),
         "opencode": {"lines_per_modality": sample.OPENCODE_N, "top_groups": sample.OPENCODE_TOP_GROUPS, "per_top_group": sample.OPENCODE_PER_TOP_GROUP,
-                     "rest": "random tail from the other sample lines"},
+                     "rest": "random tail from the other sample lines", "biggest": "most distinct sentences in the corpus (reps per group), file in seeded random order"},
         "note": ("modality and lemma come from lawlean.nlp.actions (MODAL_TAILS, lemma) on the clauses of lawlean.nlp.decompose; declarative = last clause of a "
                  "sentence with no modal tail; heuristic fields (object, subject, condition) are review aids; law-level in force by frontmatter 시행일자 <= pin date"),
         "seconds": round(time.monotonic() - t0, 1),

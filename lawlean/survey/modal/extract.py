@@ -21,7 +21,85 @@ from lawlean.nlp.actions import LIGHT, MODAL_TAILS, lemma
 from lawlean.nlp.decompose import decompose
 from lawlean.survey.cannot import extract as cx
 
-MODALITIES = tuple(dict.fromkeys(m for _, m in MODAL_TAILS)) + ("declarative",)
+MODALITIES = tuple(dict.fromkeys(m for _, m in MODAL_TAILS)) + ("declarative", "amendment", "non_predicate")
+# amendment: the sentence is an instruction that rewrites another text ("제3조 중 「가」를 「나」로 한다", "다음과 같이 개정한다").
+# non_predicate: a last clause with no modal tail and no verb the harness can lemmatise ("제2조 생략", table rows, "...경우" fragments).
+_Q = r"[「『“\"'‘][^」』”\"'’]*[」』”\"'’]"
+AMEND_RX = [re.compile(p) for p in (
+    _Q + r"\s*(?:을|를)\s*" + _Q + r"\s*(?:으)?로\s*(?:한다|하고|함|하며)",              # 「A」를 「B」로 한다
+    r"(?:제\d+조|제\d+항|제\d+호|별표|별지|서식)[^.]{0,60}\s중\s.+(?:을|를)\s.+(?:으)?로\s*(?:한다|하고|함)",   # 제n조 중 A를 B로 한다
+    r"(?:제\d+조|제\d+항|제\d+호|별표|별지|서식)[^.]{0,60}\s중\s.+(?:을|를)\s*삭제한다",
+    r"다음과\s*같이\s*(?:개정|신설|변경|한다|삭제)",
+    r"(?:와|과)\s*같이\s*(?:한다|개정한다|신설한다|변경한다)",
+    r"(?:을|를)\s*(?:신설|삭제)한다\.?$",
+    r"(?:신설|개정)한다\.?$",
+)]
+_AMEND_VERBS = (("삭제", "삭제하다"), ("신설", "신설하다"), ("개정", "개정하다"), ("변경", "변경하다"))
+
+
+def amendment_verb(sent: str) -> str:
+    for k, v in _AMEND_VERBS:
+        if k in sent:
+            return v
+    return "대체하다"
+
+
+def is_amendment(sent: str) -> bool:
+    return any(rx.search(sent) for rx in AMEND_RX)
+
+
+def merge_paren_splits(parts: list[tuple[int, str]]) -> list[tuple[int, str]]:
+    """The sentence splitter also cuts inside a definition parenthetical ('(이하 "청장"이라 한다. 이하 같다)'): a piece that leaves
+    a '(' open is joined to the next piece, so a closing parenthesis never starts a clause."""
+    out: list[tuple[int, str]] = []
+    for off, s in parts:
+        if out and out[-1][1].count("(") > out[-1][1].count(")"):
+            out[-1] = (out[-1][0], out[-1][1] + " " + s)
+        else:
+            out.append((off, s))
+    return out
+
+
+_COND_HEAD = re.compile(r"^(?:\S+\s+){0,7}?\S*(?:경우|때|자|것|사람|날|면)(?:에는|에도|에|는|가|이|도|를|을|로|와|과|은)?(?:\s|$)")
+
+
+def cond_head(clause: str) -> bool:
+    """The clause opens with a 경우/때/자/것/사람 noun phrase or a conditional ending: it states a condition, the rule follows."""
+    return bool(_COND_HEAD.match(clause or ""))
+
+
+_RESIDUE = re.compile(r"(?:\d|까지$|부터$|이내$|이상$|이하$|여$|에$|로$|^전$|^후$|^중$|^내$|^때$|^기간$|^없$|^있$)")
+
+
+def attached_quality(att: str) -> str:
+    """ok / suspicious / none. Suspicious: a light verb on a time, number or particle residue ('기간 하다', '31일까지 하다', '없 하다', '이내여')."""
+    if not att or att == NONE:
+        return "none"
+    if " " in att:
+        head = att.split()[0]
+        return "suspicious" if _RESIDUE.search(head) or re.search(r"[「」『』“”\"'<>\[\]]", head) else "ok"
+    if att.endswith("하다") and len(att) > 2:
+        return "suspicious" if _RESIDUE.search(att[:-2]) else "ok"
+    return "suspicious" if _RESIDUE.search(att) and not att.endswith("다") else "ok"
+
+
+_KEOT_RX = re.compile(r"(?:하|한|된|은|인|는|ㄴ|던)$")
+
+
+def verb_before_keot(word: str) -> str:
+    """'받은 것으로 본다' -> 받다, '동의한 것' -> 동의하다, '사망한' -> 사망하다: the group key of deeming/presumption '것' tails."""
+    w = word.strip()
+    if not w:
+        return ""
+    if w.endswith("한"):
+        return w[:-1] + "하다"
+    if w.endswith("된"):
+        return w[:-1] + "되다"
+    if w.endswith(("은", "는", "을")) and len(w) > 1:
+        return w[:-1] + "다"
+    if len(w) > 1 and w[-1] in "ㄴ":
+        return w[:-1] + "다"
+    return w
 
 
 def tail_of(clause: str) -> str:
@@ -58,6 +136,10 @@ def classify(clause: str) -> tuple[str, str, str, str] | None:
         if rx.search(c):
             words = rx.sub("", c).split()
             w = _JOSA_END.sub("", words[-1]) if words else ""
+            if w == "것" and len(words) > 1:           # 받은 것으로 본다: the deemed act is the verb before 것
+                v = verb_before_keot(words[-2])
+                if v:
+                    return m, v, v, "tail_keot"
             return m, w or NONE, w or NONE, "tail"
     return "declarative", NONE, NONE, "none"
 
@@ -77,13 +159,23 @@ def hits_in_unit(text: str) -> Iterator[dict]:
     m0 = re.search(r"(?:^|[ .,])(?:다만|단)\s*,", text)
     if m0:
         proviso_at = m0.start()
-    for off, sent in cx.split_sentences(text):
+    for off, sent in merge_paren_splits(cx.split_sentences(text)):
+        if is_amendment(sent):
+            v = amendment_verb(sent)
+            yield {"sentence": sent, "offset": off * 100, "clause": sent, "modality": "amendment", "modality_full": "amendment", "negated": False,
+                   "attached": v, "attached_source": "amendment", "attached_quality": "ok", "action": v, "noun": "", "form": sent[-12:], "role": "assertion",
+                   "object": "", "subject": "", "condition": "", "passive": False, "joiner": "",
+                   "proviso": bool(re.match(r"^(?:다만|단)\s*,", sent)) or (proviso_at is not None and off > proviso_at), "junyong": "준용" in sent}
+            continue
         try:
             clauses = decompose(sent)
         except Exception:  # noqa: BLE001 - a sentence the splitter cannot read yields no hit
             continue
         n = len(clauses)
         seen: set[str] = set()
+        is_cond = [False] * n                   # a clause before a condition head (or before another such clause) is itself a condition
+        for i in range(n - 2, -1, -1):
+            is_cond[i] = cond_head(clauses[i + 1]["text"]) or is_cond[i + 1]
         for i, c in enumerate(clauses):
             t = c["text"]
             if t in seen:                      # actor fan-out repeats the clause text
@@ -92,10 +184,18 @@ def hits_in_unit(text: str) -> Iterator[dict]:
             full, action, lem, source = classify(t)
             base, negated = split_modality(full)
             last = i == n - 1
+            if base == "declarative" and last and source == "none":
+                base, full = "non_predicate", "non_predicate"
             if base == "declarative" and not last:
                 continue
             words = [w for w in re.split(r"[\s,]+", t) if w]
-            body = words[:-1] if base == "declarative" else words
+            body = words[:-1] if base in ("declarative", "non_predicate") else words
+            joiner = ""
+            if not last:                         # the connective that followed the clause in the sentence (하여, 하며, 하거나 ...)
+                stem = re.sub(r"(?:한다|하다|된다|이다)?[.\s]*$", "", t)
+                at = sent.find(stem) if stem else -1
+                if at >= 0:
+                    joiner = (sent[at + len(stem):at + len(stem) + 8].split() or [""])[0]
             cond = c.get("frame", {}).get("cond") or cx.head_condition(sent, len(sent))
             if isinstance(cond, (list, tuple)):
                 cond = " ".join(map(str, cond))
@@ -112,7 +212,9 @@ def hits_in_unit(text: str) -> Iterator[dict]:
                 "action": action,
                 "noun": noun_of(action, lem),
                 "form": tail_of(t),
-                "role": "assertion" if last else "coordinated",
+                "attached_quality": attached_quality(lem),
+                "joiner": joiner,
+                "role": "assertion" if last else ("condition" if is_cond[i] else "coordinated"),
                 "object": cx.find_object(body),
                 "subject": cx.find_subject(body),
                 "condition": str(cond)[:240],
