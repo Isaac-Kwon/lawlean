@@ -45,7 +45,7 @@ term_id	surface	lemma	sense	kind	category	relative_to	scope_type	scope	scope_law
 언론ㆍ출판 피해자@L001444.A21.P4	피해자	언론ㆍ출판 피해자		phrase	role	event	unit	L001444.A21.P4	대한민국헌법	in_force	피해자	언론ㆍ출판이 (그의) 명예나 권리를 침해한		none				person whose honour or rights a publication infringed (헌법 21④)		hand
 범죄피해 국민@L001444.A30	국민	범죄피해 국민		phrase	natural_person	event	unit	L001444.A30	대한민국헌법	in_force	국민	타인의 범죄행위로 인하여 생명ㆍ신체에 대한 피해를 받은		none				national harmed in life or body by another's crime (헌법 30)		hand
 근로자	근로자	근로자		lexeme	role	business	all	*						none	근로자	worker		worker (generic)	17 main-form statutory definitions; 9 adopt 근로기준법's by reference.	hand
-노동자	노동자	노동자		alias	role	business	all	*			근로자			none	근로자	worker		worker (other word)		hand
+노동자	노동자	노동자		lexeme	role	business	all	*						none	근로자	worker		worker (labour, worker's-side word)		hand
 근로자@L001872	근로자	근로자		lexeme	role	business	family	L001872	근로기준법	in_force			L001872.A2.P1.I1	main	근로자	worker		worker (근로기준법)		hand
 근로자@L000143	근로자	근로자		lexeme	role		family	L000143	노동조합 및 노동관계조정법	in_force			L000143.A2.I1	main	근로자	worker		worker (노동조합법): lives on wages or similar income		hand
 근로자@L000130	근로자	근로자		lexeme	role		family	L000130	남녀고용평등과 일ㆍ가정 양립 지원에 관한 법률	in_force			L000130.A2.I4	main	근로자	worker		worker (남녀고용평등법): employed or willing to work		hand
