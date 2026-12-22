@@ -128,17 +128,27 @@ class StageMap:
                     return True
         return False
 
-    def law_of_path(self, rel: str) -> str | None:
+    @property
+    def shared_max_laws(self) -> int:
+        """A run that covers more laws than this keeps its run-level files in one `_run` entry instead of listing them under every law."""
+        return int(self.doc.get("shared_max_laws", 8))
+
+    def canon(self, key: str, uid_slug: dict[str, str] | None = None) -> str:
+        """The one key of a law: the slug when the corpus gives one for the uid (`uid_slug`), else the key itself."""
+        return (uid_slug or {}).get(key, key)
+
+    def law_of_path(self, rel: str, uid_slug: dict[str, str] | None = None) -> str | None:
         for rx in self._law_rules:
             m = rx.search(rel)
             if m:
-                return m.group("law")
+                return self.canon(m.group("law"), uid_slug)
         return None
 
     def laws_of_params(self, manifest: dict | None, uid_slug: dict[str, str] | None = None) -> list[str]:
         """Laws a run names in its manifest: `params.code(s)` (Korean code names or slugs), any string of the manifest
         (outputs excluded) that is a pinned corpus file of a code (`code_files`) or that a path rule attributes to a law
-        (`units_<law>.jsonl` ...), and a law uid (`L000000`) mapped to its slug by `uid_slug`."""
+        (`units_<law>.jsonl` ...), a manifest string that is a law uid (`uid_regex`) and the params `law_uid(s)` / `law_id(s)`; every
+        law as its slug when `uid_slug` {law uid: slug} knows the uid (one key per law), else as given."""
         m = manifest or {}
         params = m.get("params") or {}
         slugs = self.doc["code_slugs"]
@@ -146,7 +156,13 @@ class StageMap:
         for k in ("code", "codes"):
             v = params.get(k)
             vals += [v] if isinstance(v, str) else [x for x in v if isinstance(x, str)] if isinstance(v, list) else []
-        found = {slugs.get(v, v) for v in vals if isinstance(v, str)}
+        uid_rx = re.compile((self.doc.get("unit_id_sniff") or {}).get("uid_regex") or r"L\d{6}")
+        found = {self.canon(slugs.get(v, v), uid_slug) for v in vals if isinstance(v, str)}
+        for k in ("law_uid", "law_uids", "law_id", "law_ids"):
+            v = params.get(k)
+            for x in [v] if isinstance(v, str) else v if isinstance(v, list) else []:
+                if isinstance(x, str) and uid_rx.fullmatch(x):
+                    found.add(self.canon(x, uid_slug))
         files = self.doc.get("code_files", {})
         for s in _strings({k: v for k, v in m.items() if k not in ("outputs",)}):
             s = s.replace("\\", "/")
@@ -154,10 +170,12 @@ class StageMap:
                 continue
             for suffix, slug in files.items():
                 if s == suffix or s.endswith("/" + suffix):
-                    found.add(slug)
-            law = self.law_of_path(s)
+                    found.add(self.canon(slug, uid_slug))
+            law = self.law_of_path(s, uid_slug)
             if law:
                 found.add(law)
+            elif uid_rx.fullmatch(s):       # a manifest string that is a law uid
+                found.add(self.canon(s, uid_slug))
         return sorted(found)
 
     def laws_of_text(self, data: bytes, uid_slug: dict[str, str] | None = None) -> list[str]:
@@ -180,7 +198,7 @@ class StageMap:
             keep = ranked[:1]
         else:       # references to other laws are noise: keep the laws with a real share, else the commonest
             keep = [u for u in ranked if counts[u] >= total * float(cfg.get("min_share", 0.25))] or ranked[:1]
-        return sorted({(uid_slug or {}).get(u, u) for u in keep})
+        return sorted({self.canon(u, uid_slug) for u in keep})
 
 
 def _strings(o):

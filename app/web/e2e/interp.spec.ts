@@ -43,8 +43,21 @@ test("the interpretation list shows studies and laws, and a study opens its file
   await expect(page.getByRole("link", { name: "L000001", exact: true })).toHaveCount(0);
   await page.getByTestId("interp-studies").getByRole("link", { name: "modal_label" }).click();
   await page.getByTestId("interp-entry").locator("summary").click();
-  await page.getByTestId("interp-entry").getByRole("row", { name: /labels\.jsonl/ }).getByTestId("interp-view").click();
+  const row = page.getByTestId("interp-entry").getByRole("row", { name: /labels\.jsonl/ });
+  await row.getByTestId("interp-view").click();
   await expect(page.getByTestId("interp-file")).toContainText("L000001.A1");
+  // the viewed row shows Close (not View); Close hides the file again
+  await expect(row.getByTestId("interp-close")).toBeVisible();
+  await expect(row.getByTestId("interp-view")).toHaveCount(0);
+  await row.getByTestId("interp-close").click();
+  await expect(page.getByTestId("interp-file")).toHaveCount(0);
+  await expect(row.getByTestId("interp-view")).toBeVisible();
+  // the synthesized manifest row closes too
+  const man = page.getByTestId("interp-entry").getByRole("row", { name: /manifest\.json/ });
+  await man.getByTestId("interp-view").click();
+  await expect(man.getByTestId("interp-close")).toBeVisible();
+  await man.getByTestId("interp-close").click();
+  await expect(man.getByTestId("interp-view")).toBeVisible();
 });
 
 test("a law page offers its tracks; Lean files come from the Lean site; batches stay in the repository", async ({ page }) => {

@@ -419,7 +419,7 @@ def test_failed_post_scan_leaves_no_valid_tree(tmp_path, monkeypatch):
     monkeypatch.setattr(redact, "scan_tree", lambda root, red, limit=200: {**real(root, red), "finding_count": 1,
                                                                             "findings": [{"file": "x", "line": 1, "kind": "email"}]})
     with pytest.raises(redact.PostScanError):
-        sc.main(["write", str(r), "--dest", str(dest), "--plain"])
+        sc.main(["write", str(r), "--dest", str(dest), "--plain", "--no-aliases"])
     assert not dest.exists() and not [p for p in tmp_path.iterdir() if p.name.startswith(".exp.tmp")]
     # marker mode (run directories): index.json is removed and the marker written
     tree = tmp_path / "tree"
@@ -429,9 +429,9 @@ def test_failed_post_scan_leaves_no_valid_tree(tmp_path, monkeypatch):
         sc._post_scan(tree, _red(tmp_path))
     assert not (tree / "index.json").exists() and (tree / "POSTSCAN_FAILED.json").is_file()
     monkeypatch.setattr(redact, "scan_tree", real)
-    assert sc.main(["write", str(r), "--dest", str(dest), "--plain"]) == 0          # clean scan: renamed into place
+    assert sc.main(["write", str(r), "--dest", str(dest), "--plain", "--no-aliases"]) == 0          # clean scan: renamed into place
     assert (dest / "index.json").is_file()
-    assert sc.main(["write", str(r), "--dest", str(dest), "--plain"]) == 2          # not empty
+    assert sc.main(["write", str(r), "--dest", str(dest), "--plain", "--no-aliases"]) == 2          # not empty
 
 
 def test_scan_subcommand(tmp_path):
@@ -532,3 +532,167 @@ def test_law_without_evidence_stays_in_run_and_is_reported(tmp_path, smap):
     rep = ms.measure(recs, smap)
     assert [u["run_id"] for u in rep["runs_in_pseudo_law"]] == [x.run_id for x in recs]
     assert "runs filed under _run" in "\n".join(ms.report_lines(rep))
+
+
+# ---- many-law runs, one key per law, aliases from the corpus, study laws (lane VQ)
+
+def _many_run(root: Path, n_laws: int = 12, big: bool = True) -> Path:
+    """An invented haiku sym_run-style tree: per-law lean files plus run-level files (answers, batches, state, plan, report)."""
+    files: dict[str, str | bytes] = {f"lean/L{i:06d}.lean": f"def x{i} := {i}\n" for i in range(1, n_laws + 1)}
+    files.update({f"lean/L{i:06d}.json": "{}\n" for i in (1, 2)})
+    files["answers.jsonl"] = "".join(json.dumps({"law_id": f"L{i:06d}", "unit_id": f"L{i:06d}.A1"}) + "\n" for i in range(1, n_laws + 1))
+    files["batches/msgbatch_a.jsonl"] = '{"unit_id": "L000001.A1"}\n' * 3          # sniffs to exactly one law, still run-level
+    files["batch_state.json"] = '{"unit_id": "L000002.A1"}\n'
+    files["plan.tsv"] = "a\tb\n"
+    files["report.json"] = "{}\n"
+    if big:
+        files["huge.txt"] = b"x" * 5000                                               # over the invented sniff max_bytes
+    return mk(root, "20261201-000001-sym_run-aaaa", {"stage": "sym_run", "model": "claude-haiku-4"}, files)
+
+
+def test_many_law_run_keeps_run_level_files_in_one_run_entry(tmp_path):
+    smap = StageMap.load()
+    smap.doc["unit_id_sniff"] = {**smap.doc["unit_id_sniff"], "max_bytes": 1000}
+    r = tmp_path / "runs"
+    r.mkdir()
+    _many_run(r)
+    recs = list(scan.scan(r, smap))
+    rec = recs[0]
+    assert rec.many and rec.law_count == 12 and rec.laws[-1] == "_run" and len(rec.laws) == 13
+    assert {f.law for f in rec.files if f.rel.startswith("lean/")} == {f"L{i:06d}" for i in range(1, 13)}
+    run_level = {f.rel for f in rec.files if f.law == "_run"}
+    assert run_level == {"answers.jsonl", "batches/msgbatch_a.jsonl", "batch_state.json", "plan.tsv", "report.json", "huge.txt", "manifest.json"}
+    assert not any(f.law == scan.SHARED for f in rec.files)
+    docs = idx.build_indexes(recs, smap)
+    run_e = docs[("_run", "batch")]["entries"][0] if ("_run", "batch") in docs else docs[("_run", "haiku")]["entries"][0]
+    assert {f["path"] for f in run_e["files"]} == run_level - {"manifest.json"} and run_e["run_level"] is True and run_e["law_count"] == 12
+    track = rec.placement.producer
+    one = docs[("L000001", track)]["entries"][0]
+    assert {f["path"] for f in one["files"]} == {"lean/L000001.lean", "lean/L000001.json"}       # nothing run-level copied
+    assert one["run_files"] == "_run" and "laws" not in one and one["manifest"]
+    assert sum(len(d["entries"][0]["files"]) for k, d in docs.items() if k[0] != "_run") == 12 + 2
+    rep = ms.measure(recs, smap)
+    row = rep["law_of_runs"][0]
+    assert row["many_law"] and row["law_count"] == 12 and len(row["laws"]) <= 10 and rep["runs_in_pseudo_law"] == []
+
+
+def test_many_law_threshold_is_data(tmp_path):
+    smap = StageMap.load()
+    r = tmp_path / "runs"
+    r.mkdir()
+    _many_run(r, n_laws=6, big=False)
+    assert not scan.scan(r, smap)[0].many                       # six laws: shared listing as before
+    smap.doc["shared_max_laws"] = 5
+    assert scan.scan(r, smap)[0].many
+
+
+def test_sniff_only_many_law_run_stays_run_level(tmp_path):
+    smap = StageMap.load()
+    r = tmp_path / "runs"
+    r.mkdir()
+    mk(r, "20261201-000001-codes_judge-aaaa", {"stage": "codes_judge"},
+       {f"judge/p{i}.jsonl": json.dumps({"u": f"L{i:06d}.A1"}) + "\n" for i in range(1, 12)})       # each file names one law, 11 laws in all
+    rec = scan.scan(r, smap)[0]
+    assert rec.many and rec.laws == ["_run"] and {f.law for f in rec.files} == {"_run"}
+
+
+def test_six_code_units_run_is_still_shared(tmp_path):
+    smap = StageMap.load()
+    r = tmp_path / "runs"
+    r.mkdir()
+    slugs = ["civil", "commercial", "criminal", "constitution", "civil_procedure", "criminal_procedure"]
+    mk(r, "20261201-000001-codes_units-aaaa", {"stage": "codes_units", "params": {"codes": ["민법"]}},
+       {**{f"units_{s}.jsonl": "a\n" for s in slugs}, "counts.json": "{}\n", "big.bin.txt": "z" * 4000})
+    smap.doc["unit_id_sniff"] = {**smap.doc["unit_id_sniff"], "max_bytes": 100}
+    rec = scan.scan(r, smap)[0]
+    assert not rec.many and rec.laws == sorted(slugs)
+    assert {f.law for f in rec.files if f.rel in ("counts.json", "big.bin.txt")} == {scan.SHARED}
+    docs = idx.build_indexes([rec], smap)
+    for s in slugs:
+        e = docs[(s, "harness")]["entries"][0]
+        assert {f["path"] for f in e["files"]} == {f"units_{s}.jsonl", "counts.json", "big.bin.txt"} and e["laws"] == sorted(slugs)
+        assert "run_files" not in e
+
+
+def test_one_key_per_law_across_path_params_manifest_and_sniff(tmp_path):
+    smap = StageMap.load()
+    uid_slug = {"L001444": "constitution", "L000011": "civil"}
+    r = tmp_path / "runs"
+    r.mkdir()
+    # path rule uid
+    mk(r, "20261201-000001-sym_run-aaaa", {"stage": "sym_run", "model": "claude-haiku-4"},
+       {"lean/L001444.lean": "def a := 1\n", "lean/L000011.json": "{}\n", "lean/L000999.lean": "def z := 0\n", "answers.jsonl": "{}\n"})
+    # params law_uid, manifest string uid, sniffed ids
+    mk(r, "20261201-000002-codes_free-bbbb", {"stage": "codes_free", "params": {"law_uid": "L001444"}}, {"a.jsonl": "{}\n"})
+    mk(r, "20261201-000003-codes_free-cccc", {"stage": "codes_free", "inputs": ["L000011"]}, {"a.jsonl": "{}\n"})
+    mk(r, "20261201-000004-codes_judge-dddd", {"stage": "codes_judge"}, {"j.jsonl": '{"u": "L001444.A1"}\n' * 3})
+    recs = {x.run_id: x for x in scan.scan(r, smap, uid_slug=uid_slug)}
+    a = recs["20261201-000001-sym_run-aaaa"]
+    assert sorted(a.laws) == sorted(["civil", "constitution", "L000999"]) and not a.many
+    assert recs["20261201-000002-codes_free-bbbb"].laws == ["constitution"]
+    assert recs["20261201-000003-codes_free-cccc"].laws == ["civil"]
+    assert recs["20261201-000004-codes_judge-dddd"].laws == ["constitution"]
+    docs = idx.build_indexes(list(recs.values()), smap)
+    assert not {law for law, _ in docs} & {"L001444", "L000011"}
+    assert smap.laws_of_params({"params": {"law_uids": ["L001444", "L000011", "x"]}}, uid_slug) == ["civil", "constitution"]
+    assert smap.law_of_path("lean/L001444.lean", uid_slug) == "constitution" and smap.law_of_path("lean/L001444.lean") == "L001444"
+    # without a map the uid is the key everywhere (the script then warns and `write` refuses)
+    assert {x.laws[0] for x in scan.scan(r, smap) if x.run_id.endswith("bbbb")} == {"L001444"}
+
+
+def test_study_laws_have_no_empty_key(tmp_path):
+    smap = StageMap.load()
+    r = tmp_path / "runs"
+    r.mkdir()
+    mk(r, "20261201-000001-modal_label-aaaa", {"stage": "modal_label", "model": "claude-fable-5-2"},
+       {"labels.jsonl": "{}\n", "units_civil.jsonl": "a\n"})
+    rec = scan.scan(r, smap)[0]
+    assert rec.placement.scope == "study" and rec.laws == ["civil"] and "" not in rec.laws
+    r2 = tmp_path / "runs2"
+    r2.mkdir()
+    mk(r2, "20261201-000001-modal_label-aaaa", {"stage": "modal_label", "model": "claude-fable-5-2"}, {"labels.jsonl": "{}\n"})
+    assert scan.scan(r2, smap)[0].laws == []
+
+
+def _corpus(tmp_path: Path) -> Path:
+    from lawlean.codes import units
+    repo = tmp_path / "corpus"
+    for i, (name, rel) in enumerate(units.CODES.items()):
+        f = repo / "kr" / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(f"---\n제목: {name}\n법령MST: 1\n법령ID: '00{i + 10:04d}'\n법령구분: 법률\n---\n\n# {name}\n\n##### 제1조 (목적)\n\n이 법은 시험이다.\n", encoding="utf-8")
+    return repo
+
+
+def test_missing_corpus_warns_and_write_fails_without_no_aliases(tmp_path, capsys):
+    sc = _script()
+    r = tmp_path / "runs"
+    r.mkdir()
+    mk(r, "20261201-000001-codes_units-aaaa", {"stage": "codes_units"}, {"units_civil.jsonl": "a\n"})
+    gone = str(tmp_path / "nowhere")
+    dest = tmp_path / "exp"
+    assert sc.main(["write", str(r), "--dest", str(dest), "--plain", "--corpus-repo", gone]) == 2
+    err = capsys.readouterr().err
+    assert "WARNING: aliases missing" in err and "refusing to write" in err and not dest.exists()
+    # measure warns, reports it, and still runs
+    out = tmp_path / "m"
+    assert sc.main(["measure", str(r), "--out", str(out), "--plain", "--corpus-repo", gone]) == 0
+    cap = capsys.readouterr()
+    assert "WARNING: aliases missing" in cap.err and "WARNING: aliases missing" in cap.out
+    rep = json.loads((out / "measure.json").read_text(encoding="utf-8"))
+    assert rep["aliases_source"] == "missing" and "civil" in rep["aliases_missing"]
+    # index.json of a deliberate --no-aliases export says so; a corpus gives source corpus
+    assert sc.main(["write", str(r), "--dest", str(dest), "--plain", "--corpus-repo", gone, "--no-aliases"]) == 0
+    assert json.loads((dest / "index.json").read_text(encoding="utf-8"))["aliases_source"] == "disabled"
+    dest2 = tmp_path / "exp2"
+    assert sc.main(["write", str(r), "--dest", str(dest2), "--plain", "--corpus-repo", str(_corpus(tmp_path))]) == 0
+    doc = json.loads((dest2 / "index.json").read_text(encoding="utf-8"))
+    assert doc["aliases_source"] == "corpus" and doc["aliases"]["civil"] == "L000011"
+    # a partial corpus (one code file) counts as missing
+    import shutil
+    from lawlean.codes import units
+    part = tmp_path / "part" / "kr" / units.CODES["민법"]
+    part.parent.mkdir(parents=True)
+    shutil.copy(_corpus(tmp_path) / "kr" / units.CODES["민법"], part)
+    part = tmp_path / "part"
+    assert sc.main(["write", str(r), "--dest", str(tmp_path / "exp3"), "--plain", "--corpus-repo", str(part)]) == 2

@@ -17,7 +17,7 @@ from .stagemap import Placement, StageMap
 TEXT_EXT = {".jsonl", ".json", ".tsv", ".csv", ".md", ".lean", ".codes", ".py", ".txt", ".toml"}
 _TS = re.compile(r"^(\d{8})-(\d{6})-")
 SHARED = "*"      # file of a multi-law run that names no single law: listed under every law of the run
-NO_LAW = "_run"   # a run with no law evidence at all
+NO_LAW = "_run"   # a run with no law evidence at all, and the run-level files of a run that covers many laws
 
 
 @dataclass
@@ -45,6 +45,8 @@ class RunRec:
     laws: list[str] = field(default_factory=list)
     evidence: dict = field(default_factory=dict)   # {"manifest": [...], "paths": [...]}: where the laws came from
     binary_skipped: list[str] = field(default_factory=list)   # unknown binary files kept out of the export
+    many: bool = False            # covers more laws than stage_map `shared_max_laws`: run-level files live once, under `_run`
+    law_count: int = 0            # number of laws the run covers (set for a many-law run)
 
 
 def hash_file(path: Path) -> tuple[str, int | None]:
@@ -86,8 +88,11 @@ def scan(root: Path, smap: StageMap, progress: Callable[[str, int, int], None] |
     left out and listed in `RunRec.binary_skipped`.
 
     Law of a file (docs/interp-export.md): path rule; else the only law the manifest names; else the only law whose unit
-    ids fill the file (`uid_slug` {law uid: slug} gives the slug key; unknown uids stay as uids); else, when the run names
-    several laws, SHARED (listed under each); else NO_LAW."""
+    ids fill the file (`uid_slug` {law uid: slug} gives the slug key for every route, path rules and manifest included;
+    unknown uids stay as uids); else, when the run names several laws, SHARED (listed under each); else NO_LAW.
+    A run that covers more than `shared_max_laws` laws is "many": its per-law files (path rule) go to their law and every
+    other file stays run-level (NO_LAW, one `_run` entry, no sniffing, never SHARED). Sniffing is only for runs without
+    a path rule."""
     if (redactor is not None or layout == "sym_run") and stage_dir is None:
         raise ValueError("stage_dir is required with a redactor or the sym_run layout")
     dirs = sorted(p for p in root.iterdir() if p.is_dir())
@@ -123,10 +128,12 @@ def scan(root: Path, smap: StageMap, progress: Callable[[str, int, int], None] |
         if place.scope in ("in", "study"):
             kept = [(r, p) for r, p in files if not smap.excluded(r)]
             param_laws = smap.laws_of_params(manifest, uid_slug)
-            path_laws = {r: smap.law_of_path(r) for r, _ in kept}
-            known = sorted({v for v in path_laws.values() if v} | set(param_laws))
-            rec.evidence = {"manifest": param_laws, "paths": sorted({v for v in path_laws.values() if v})}
-            shared_laws: set[str] = set(known) if len(known) > 1 else set()
+            path_laws = {r: smap.law_of_path(r, uid_slug) for r, _ in kept}
+            by_path = {v for v in path_laws.values() if v}
+            known = sorted(by_path | set(param_laws))
+            cap = smap.shared_max_laws
+            rec.evidence = {"manifest": param_laws, "paths": sorted(by_path)}
+            shared_laws: set[str] = set(known) if 1 < len(known) <= cap else set()
             for r, p in kept:
                 orig = None
                 if redactor is not None:
@@ -149,9 +156,13 @@ def scan(root: Path, smap: StageMap, progress: Callable[[str, int, int], None] |
                     law = path_laws[r]
                 elif len(known) == 1:
                     law = known[0]
+                elif len(known) > cap:          # many laws: a run-level file, never read for ids, never shared
+                    law = NO_LAW
+                elif by_path:                   # a run with per-law path rules: the other files are run-level
+                    law = SHARED if len(known) > 1 else NO_LAW
                 else:
                     sniffed = _sniff(smap, p, uid_slug)
-                    if len(sniffed) == 1:
+                    if len(sniffed) == 1 and len(known) <= 1:
                         law = sniffed[0]
                     elif len(sniffed) > 1 or len(known) > 1:
                         law = SHARED
@@ -160,13 +171,23 @@ def scan(root: Path, smap: StageMap, progress: Callable[[str, int, int], None] |
                         law = NO_LAW
                 rec.files.append(FileRec(r, p, p.stat().st_size, sha, lines, law, orig is not None, orig))
             real = ({f.law for f in rec.files} | shared_laws) - {SHARED, NO_LAW, ""}
-            if place.scope == "in" and real:      # files without evidence belong to the laws their run evidently covers
+            if place.scope == "in" and len(real | set(known)) > cap:
+                # a run over many laws: only files that a path rule gave to a law are per-law, the rest is run-level
+                rec.many = True
+                rec.law_count = len(real | set(known))
                 for f in rec.files:
-                    if f.law == NO_LAW:
-                        f.law = next(iter(real)) if len(real) == 1 else SHARED
-            rec.laws = sorted(real) if place.scope == "in" else sorted({f.law for f in rec.files})
-            if not rec.laws:
-                rec.laws = [NO_LAW] if place.scope == "in" else []
+                    if not path_laws.get(f.rel):
+                        f.law = NO_LAW
+                own = {f.law for f in rec.files} - {NO_LAW}
+                rec.laws = sorted(own) + [NO_LAW]
+            else:
+                if place.scope == "in" and real:      # files without evidence belong to the laws their run evidently covers
+                    for f in rec.files:
+                        if f.law == NO_LAW:
+                            f.law = next(iter(real)) if len(real) == 1 else SHARED
+                rec.laws = sorted(real) if place.scope == "in" else sorted({f.law for f in rec.files} - {""})
+                if not rec.laws:
+                    rec.laws = [NO_LAW] if place.scope == "in" else []
         elif place.scope != "skipped":
             rec.out_bytes = sum(p.stat().st_size for _, p in files)
         recs.append(rec)
@@ -189,9 +210,12 @@ def _sniff(smap: StageMap, path: Path, uid_slug: dict[str, str] | None) -> list[
 
 
 def entry_files(rec: RunRec, law: str) -> list[FileRec]:
-    """Files of `rec` listed under `law`: the files of that law, plus manifest.json and the shared files (every law of the run)."""
+    """Files of `rec` listed under `law`: the files of that law, plus manifest.json and the shared files (every law of the run).
+    A many-law run lists only the files of that law (`_run`: the run-level files) and manifest.json."""
     if rec.placement.scope == "study":
         return list(rec.files)
+    if rec.many:      # per-law files under their law, run-level files once under `_run`; manifest.json everywhere
+        return [f for f in rec.files if f.law == law or f.rel == "manifest.json"]
     return [f for f in rec.files if f.law == law or f.law == SHARED or f.rel == "manifest.json"]
 
 
