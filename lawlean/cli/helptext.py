@@ -1224,6 +1224,8 @@ SUMMARY_KO: dict[str, str] = {
     "analysis.codes-free-coverage": "하네스 없이 쓴 Lean 파일이 단위 목록의 어느 조·항·호를 덮는지(덮음, 그럴듯함, 빠짐)를 근거와 함께 냄 (FN3)",
     "analysis.codes-free-record": "하네스 없는 실행의 매니페스트에 넣을 출처 블록(모델, 프롬프트와 파일 해시, 도구 체인, 정리별 공리, 개수)을 만듦 (FN4)",
     "analysis.codes-free-check": "하네스 없는 실행(파일 또는 Lake 프로젝트)을 컴파일하고 해석 사이의 관계를 뽑으며 충족 가능한 정리가 없는 파일에 표시함 (FN5)",
+    "analysis.codes-free-notes-check": "하네스 없는 실행의 `NOTES` 파일을 `NOTES` 스키마와 `Lean` 소스에 맞춰 검사함 (FR2)",
+    "analysis.codes-free-review": "하네스 없는 실행의 검토 기록(조마다 review.jsonl과 review_sheet.md)을 만듦 (FR3)",
     "analysis.codes-free-all": "하네스 없는 실행의 덮음, 출처, 검사를 한 실행 디렉터리에 함께 만듦 (FN3, FN4, FN5)",
     "analysis.codes-judge-read": "판정자가 쓴 판정 파일을 읽어 요약을 냄 (F6.6)",
     "analysis.cannot-study": "법률의 '할 수 없다'를 추출해 어간 유형과 라벨 묶음을 만들고 시행 여부로 나누어 냄 (HS1)",
@@ -1550,4 +1552,9 @@ KO.update({
     "print the lineage JSON only (the default without the other two)": "출처 JSON만 출력합니다(나머지 둘이 없으면 기본값).",
     "check.json of an earlier check, for the compile result": "컴파일 결과를 가져올 이전 검사의 check.json을 지정합니다.",
     "skip the `#print axioms` compile": "`#print axioms` 컴파일을 건너뜁니다.",
+})
+KO.update({
+    "exit 1 when there are errors": "오류가 있으면 종료 코드 1로 끝냅니다.",
+    "relations.jsonl of an earlier check (default: recomputed from the Lean files)": "이전 검사의 relations.jsonl을 지정합니다. 기본값은 Lean 파일에서 다시 계산합니다.",
+    "coverage.jsonl of an earlier coverage run (default: recomputed)": "이전 포함 검사의 coverage.jsonl을 지정합니다. 기본값은 다시 계산합니다.",
 })

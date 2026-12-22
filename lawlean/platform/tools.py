@@ -92,6 +92,8 @@ TOOLS: list[Tool] = [
     T("analysis", "codes-free-coverage", "scripts/codes_free.py", "Which 조/항/호 units of a units listing a no-harness Lean file covers: covered, likely, missing, with the evidence (FN3)", sub="coverage", out_flag="out"),
     T("analysis", "codes-free-record", "scripts/codes_free.py", "Lineage block (model, prompt and file hashes, toolchain, axioms per theorem, counts) for a no-harness run manifest (FN4)", sub="record", out_flag="out"),
     T("analysis", "codes-free-check", "scripts/codes_free.py", "Compile a no-harness run (file or Lake project), extract relations between readings, flag files without a satisfiable theorem (FN5)", sub="check", out_flag="out"),
+    T("analysis", "codes-free-notes-check", "scripts/codes_free.py", "Validate a no-harness run's NOTES files against the NOTES schema and the Lean sources (FR2)", sub="notes-check", out_flag="out"),
+    T("analysis", "codes-free-review", "scripts/codes_free.py", "Review record of a no-harness run: review.jsonl per article and review_sheet.md (FR3)", sub="review", out_flag="out"),
     T("analysis", "codes-free-all", "scripts/codes_free.py", "Coverage, lineage and check of a no-harness run in one run directory (FN3 + FN4 + FN5)", sub="all", out_flag="out"),
     T("analysis", "extract-rules", "scripts/extract_rules.py", "Extract by rule what needs no model: sanctions, delegations, comparisons", out_flag="to"),
     T("analysis", "survey-network", "scripts/survey.py", "Law and article network: degree, PageRank, k-core, betweenness, communities, reading burden (PA1)", sub="network", out_flag="out"),

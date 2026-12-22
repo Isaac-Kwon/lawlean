@@ -5199,7 +5199,7 @@
   "subcommands": {
    "all": {
     "description": "",
-    "help": "FN3+FN4+FN5 into one run, with a copy of the manifest holding the lineage",
+    "help": "FN3+FN4+FN5 into one run, with a copy of the manifest holding the lineage; notes-check and review too when the run has NOTES files",
     "options": [
      {
       "choices": null,
@@ -5510,6 +5510,133 @@
     ],
     "subcommands": {}
    },
+   "notes-check": {
+    "description": "",
+    "help": "FR2: validate NOTES files against the schema and the Lean sources",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run",
+      "flags": [
+       "--run"
+      ],
+      "help": "no-harness run to examine (id under out/runs or directory)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "write the outputs here instead of a new run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines (the default; kept for the stage wrapper)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "units",
+      "flags": [
+       "--units"
+      ],
+      "help": "units listing (units_<code>.jsonl) or the codes_units run holding it",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "units",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": "constitution",
+      "dest": "code",
+      "flags": [
+       "--code"
+      ],
+      "help": "code name of the listing when --units is a run directory",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "code",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "articles",
+      "flags": [
+       "--articles"
+      ],
+      "help": "article range to check, e.g. 1-39 (default: all)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "articles",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "strict",
+      "flags": [
+       "--strict"
+      ],
+      "help": "exit 1 when there are errors",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "strict",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   },
    "record": {
     "description": "",
     "help": "FN4: lineage block of a no-harness run manifest",
@@ -5667,6 +5794,150 @@
       "positional": false,
       "required": false,
       "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   },
+   "review": {
+    "description": "",
+    "help": "FR3: review.jsonl and review_sheet.md from NOTES, coverage and relations",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run",
+      "flags": [
+       "--run"
+      ],
+      "help": "no-harness run to examine (id under out/runs or directory)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "write the outputs here instead of a new run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines (the default; kept for the stage wrapper)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "units",
+      "flags": [
+       "--units"
+      ],
+      "help": "units listing (units_<code>.jsonl) or the codes_units run holding it",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "units",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": "constitution",
+      "dest": "code",
+      "flags": [
+       "--code"
+      ],
+      "help": "code name of the listing when --units is a run directory",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "code",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "articles",
+      "flags": [
+       "--articles"
+      ],
+      "help": "article range to check, e.g. 1-39 (default: all)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "articles",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "relations",
+      "flags": [
+       "--relations"
+      ],
+      "help": "relations.jsonl of an earlier check (default: recomputed from the Lean files)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "relations",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "coverage",
+      "flags": [
+       "--coverage"
+      ],
+      "help": "coverage.jsonl of an earlier coverage run (default: recomputed)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "coverage",
+      "positional": false,
+      "required": false,
+      "type": "path"
      }
     ],
     "subcommands": {}
