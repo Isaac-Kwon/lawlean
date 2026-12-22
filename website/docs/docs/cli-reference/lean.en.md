@@ -23,7 +23,7 @@ Kind: tool (a script behind one command); Resource class: `cpu`
 
 <a href="../command-flow/#lean.backtranslate">Command flow</a>
 
-Environment: `LAWLEAN_LAWS`, `LAWLEAN_UNITS`
+Environment: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`, `LAWLEAN_UNITS`
 
 **Examples**
 
@@ -51,7 +51,7 @@ Kind: tool (a script behind one command); Resource class: `lean`
 
 <a href="../command-flow/#lean.check">Command flow</a>
 
-Environment: `LAWLEAN_LAWS`
+Environment: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
 
 **Examples**
 
@@ -79,7 +79,7 @@ Kind: tool (a script behind one command); Resource class: `lean`
 
 <a href="../command-flow/#lean.civil-minor-table">Command flow</a>
 
-Environment: `LAWLEAN_LAWS`
+Environment: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
 
 **Examples**
 
@@ -109,7 +109,7 @@ Kind: tool (a script behind one command); Resource class: `cpu`
 
 <a href="../command-flow/#lean.emit">Command flow</a>
 
-Environment: `LAWLEAN_LAWS`
+Environment: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
 
 **Examples**
 
@@ -137,7 +137,7 @@ Kind: tool (a script behind one command); Resource class: `cpu`
 
 <a href="../command-flow/#lean.gold-to-lean">Command flow</a>
 
-Environment: `LAWLEAN_LAWS`
+Environment: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
 
 **Examples**
 
@@ -169,7 +169,7 @@ Kind: tool (a script behind one command); Resource class: `lean`
 
 <a href="../command-flow/#lean.mutants">Command flow</a>
 
-Environment: `LAWLEAN_LAWS`
+Environment: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
 
 **Examples**
 
@@ -199,7 +199,7 @@ Kind: tool (a script behind one command); Resource class: `cpu`
 
 <a href="../command-flow/#lean.pipa-build">Command flow</a>
 
-Environment: `LAWLEAN_LAWS`
+Environment: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
 
 **Examples**
 
@@ -229,7 +229,7 @@ Kind: tool (a script behind one command); Resource class: `lean`
 
 <a href="../command-flow/#lean.sym-lean-batch">Command flow</a>
 
-Environment: `LAWLEAN_LAWS`
+Environment: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
 
 **Examples**
 
@@ -264,7 +264,7 @@ Kind: tool (a script behind one command); Resource class: `cpu`
 
 <a href="../command-flow/#lean.to-korean">Command flow</a>
 
-Environment: `LAWLEAN_LAWS`, `LAWLEAN_UNITS`
+Environment: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`, `LAWLEAN_UNITS`
 
 **Examples**
 
@@ -277,6 +277,7 @@ lawlean-cli lean to-korean
 | `--lean` (repeatable) | `string` |  |  | free text; accepts `@file` | Lean files to read (a norm or a declaration each gets a Korean reading); or use --law. |
 | `--law` | `string` |  |  | from `laws` | Law uid whose Lean files under lean/Lawlean are read, for example L011357. |
 | `--conversion` | `string` |  |  | free path | conversion.json of a pure.lean input; turns the ASCII identifiers back into the statute's terms. |
+| `--lexicon` | `string` |  |  | free path | JSON object {predicate name: Korean word}; the readings use these words instead of the Lean names. |
 | `--mode` | `string` | `declarations` |  | one of `norms`, `declarations` | `declarations` (default): every declaration with its source text, Lean name and reading; `norms`: norms with recall figures (needs LAWLEAN_UNITS). |
 | `--format` | `string` | `md` |  | one of `md`, `jsonl`, `tsv` | Output format: `md` (default), `jsonl` or `tsv`. |
 | `--out` | `string` |  |  | free path | Run directory for the reading and manifest.json (default: out/runs/<run_id>). |
@@ -295,7 +296,7 @@ Kind: tool (a script behind one command); Resource class: `lean`
 
 <a href="../command-flow/#lean.validate">Command flow</a>
 
-Environment: `LAWLEAN_LAWS`
+Environment: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
 
 **Examples**
 

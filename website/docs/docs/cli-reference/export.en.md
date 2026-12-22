@@ -19,7 +19,7 @@ Kind: tool (a script behind one command); Resource class: `cpu`
 
 <a href="../command-flow/#export.analyses">Command flow</a>
 
-Environment: `LAWLEAN_LAWS`
+Environment: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
 
 **Examples**
 
@@ -50,7 +50,7 @@ Kind: tool (a script behind one command); Resource class: `cpu`
 
 <a href="../command-flow/#export.data">Command flow</a>
 
-Environment: `LAWLEAN_LAWS`
+Environment: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
 
 **Examples**
 
@@ -84,7 +84,7 @@ Kind: stage (writes a run with a manifest); Resource class: `cpu`
 
 Build the query catalog (statistics, text search) from the adopted runs. Writes: `catalog_report`.
 
-Environment: `LAWLEAN_LAWS`
+Environment: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
 
 **Examples**
 
@@ -112,7 +112,7 @@ Kind: tool (a script behind one command); Resource class: `cpu`
 
 <a href="../command-flow/#export.precedent">Command flow</a>
 
-Environment: `LAWLEAN_LAWS`
+Environment: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
 
 **Examples**
 
@@ -138,7 +138,7 @@ Kind: tool (a script behind one command); Resource class: `cpu`
 
 <a href="../command-flow/#export.release">Command flow</a>
 
-Environment: `LAWLEAN_LAWS`
+Environment: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
 
 **Examples**
 
@@ -167,7 +167,7 @@ Kind: tool (a script behind one command); Resource class: `cpu`
 
 <a href="../command-flow/#export.split">Command flow</a>
 
-Environment: `LAWLEAN_LAWS`
+Environment: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
 
 **Examples**
 

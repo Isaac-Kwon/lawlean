@@ -548,6 +548,23 @@
     "type": "str"
    },
    {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "lexicon",
+    "flags": [
+     "--lexicon"
+    ],
+    "help": "",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "lexicon",
+    "positional": false,
+    "required": false,
+    "type": "str"
+   },
+   {
     "choices": [
      "norms",
      "declarations"

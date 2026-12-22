@@ -11,6 +11,7 @@ Rule-based analyses over the corpus and the graph.
 | [`annex-sanction-tables`](#analysis-annex-sanction-tables) | Sanction-standard annex tables: amounts against the statute's ceiling, cited articles |
 | [`base-vocab`](#analysis-base-vocab) | Links from the corpus to the base vocabulary |
 | [`base-vocab-build`](#analysis-base-vocab-build) | Build the base vocabulary files |
+| [`cc-status`](#analysis-cc-status) | Constitutional Court notes on articles (XK3) |
 | [`clauses`](#analysis-clauses) | Clause split and particle role candidates (Q1.2) |
 | [`conflicts`](#analysis-conflicts) | Conflict candidates and report |
 | [`decompose`](#analysis-decompose) | Split sentences into clauses |
@@ -320,6 +321,40 @@ lawlean-cli analysis base-vocab-build --out <OUT>
 | `--verbose -v` (common) | `integer` | `0` |  | free number | Print more detail. |
 | `--no-tui` (common) | `boolean` | `false` |  | switch | Print plain lines instead of the full-screen dashboard. |
 | `--quiet -q` (common) | `boolean` | `false` |  | switch | Print only warnings and errors. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis cc-status` { #analysis-cc-status }
+
+Constitutional Court notes on articles (XK3)
+
+Kind: stage (writes a run with a manifest); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.cc-status">Command flow</a>
+
+Constitutional Court notes on articles (XK3). Reads the outputs of earlier runs: `laws` (the current run of the producing stage unless --input-run names another). Writes: `tool_output`.
+
+**Examples**
+
+```bash
+lawlean-cli analysis cc-status
+lawlean-cli analysis cc-status --job
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--cache` | `string` |  |  | free path | law.go.kr cache directory; default: data/collection/lawgo-api. |
+| `--snapshot` | `string` |  |  | from `runs` | Read the same cache files as an earlier run of this analysis (run id or directory). |
+| `--date` | `string` |  |  | free text | Reference date, YYYY-MM-DD; default: 2026-12-09. |
+| `--laws` (repeatable) | `string` |  |  | from `laws`; accepts `@file` | Restrict to these laws (uid or title). |
+| `--sample` | `integer` |  |  | free number | Also write this many seeded rows to sample.jsonl for hand judgement. |
+| `--settle` | `number` |  |  | free number | Skip cache files written within this many seconds (the collector may still be writing). |
+| `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
+| `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
@@ -887,6 +922,7 @@ lawlean-cli analysis legal-checks --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--min-cite` | `integer` |  |  | free number | Smallest number of citations for a statute to be listed. |
+| `--cc-status` | `string` |  |  | free text | cc_status.jsonl of `analysis cc-status` (court notes of the law.go.kr cache): its notes join cc_decisions.jsonl. |
 | `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
 | `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |

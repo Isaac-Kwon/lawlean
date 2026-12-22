@@ -19,7 +19,7 @@
 
 <a href="../command-flow/#export.analyses">명령 흐름</a>
 
-환경 변수: `LAWLEAN_LAWS`
+환경 변수: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
 
 **예시**
 
@@ -50,7 +50,7 @@ lawlean-cli export analyses --to <TO>
 
 <a href="../command-flow/#export.data">명령 흐름</a>
 
-환경 변수: `LAWLEAN_LAWS`
+환경 변수: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
 
 **예시**
 
@@ -84,7 +84,7 @@ lawlean-cli export data --run <RUN> --to <TO>
 
 채택된 실행으로 질의 카탈로그(통계, 본문 검색) 만들기. 쓰는 산출물: `catalog_report`.
 
-환경 변수: `LAWLEAN_LAWS`
+환경 변수: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
 
 **예시**
 
@@ -112,7 +112,7 @@ lawlean-cli export index --job
 
 <a href="../command-flow/#export.precedent">명령 흐름</a>
 
-환경 변수: `LAWLEAN_LAWS`
+환경 변수: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
 
 **예시**
 
@@ -138,7 +138,7 @@ lawlean-cli export precedent <TO>
 
 <a href="../command-flow/#export.release">명령 흐름</a>
 
-환경 변수: `LAWLEAN_LAWS`
+환경 변수: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
 
 **예시**
 
@@ -167,7 +167,7 @@ lawlean-cli export release --db <DB> --to <TO> --data-repo <DATA_REPO>
 
 <a href="../command-flow/#export.split">명령 흐름</a>
 
-환경 변수: `LAWLEAN_LAWS`
+환경 변수: `LAWLEAN_CC_STATUS`, `LAWLEAN_LAWS`
 
 **예시**
 

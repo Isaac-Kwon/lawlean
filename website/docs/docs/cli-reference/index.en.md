@@ -1,12 +1,12 @@
 # Command reference
 
-Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`lawlean.cli-schema/v1`): 9 groups, 185 commands, 2292 options. To see how a command line is put together, use the [interactive explainer](explorer.md); to see what each command reads and writes, use the [command flow](command-flow.md).
+Every command of `lawlean-cli`, generated from `lawlean-cli schema --json` (`lawlean.cli-schema/v1`): 9 groups, 186 commands, 2308 options. To see how a command line is put together, use the [interactive explainer](explorer.md); to see what each command reads and writes, use the [command flow](command-flow.md).
 
 | Group | Commands | Summary |
 |---|---|---|
 | [`collection`](collection.md) | 11 | Collect and enumerate inputs: corpora, law.go.kr Open API answers, court decisions. |
 | [`graph`](graph.md) | 11 | Reference graph of laws, articles and terms; graph comparison and views. |
-| [`analysis`](analysis.md) | 106 | Rule-based analyses over the corpus and the graph. |
+| [`analysis`](analysis.md) | 107 | Rule-based analyses over the corpus and the graph. |
 | [`llm`](llm.md) | 16 | Model work: per-article analysis, symbolic IR, batches, benchmarks. |
 | [`quality`](quality.md) | 13 | Checks of answers and references. |
 | [`lean`](lean.md) | 10 | Lean generation, compilation and validation. |
@@ -26,6 +26,7 @@ Every environment variable lawlean reads. Keys are secrets: no value is shown or
 | `LAWGO_OC` | user | `string` | secret | OC key of the law.go.kr Open API. | Commands that call the Open API stop with a message. | 5 |
 | `LAWLEAN_BACKEND` | user | `ollama | openai | openrouter | anthropic` | `ollama` | Model backend. | ollama is used. | 17 |
 | `LAWLEAN_BACKENDS` | user | `path` |  | Backend pool configuration file (several endpoints with their own limits). | A single backend is used. | 17 |
+| `LAWLEAN_CC_STATUS` | user | `path` |  | cc_status.jsonl whose Constitutional Court notes add `-- court:` lines to the Lean header. | No court lines are written. | 16 |
 | `LAWLEAN_DATA` | user | `path` |  | Directory that holds the corpora (legalize-kr, admrule-kr, ordinance-kr). | <workspace>/data is used (or the path in lawlean.toml). | all |
 | `LAWLEAN_DESKTOP` | user | `path` |  | Checkout of lawlean-desktop that lawlean-gui starts. | The lawlean-desktop next to the checkout is used. | none (entry point) |
 | `LAWLEAN_EFFORT` | user | `string` |  | Reasoning effort of the Anthropic backend. | The model default is used. | 17 |
