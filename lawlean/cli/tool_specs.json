@@ -6057,6 +6057,218 @@
     ],
     "subcommands": {}
    },
+   "join": {
+    "description": "",
+    "help": "FN6: join no-harness and harness findings per unit",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run",
+      "flags": [
+       "--run"
+      ],
+      "help": "no-harness run to examine (id under out/runs or directory)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "write the outputs here instead of a new run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines (the default; kept for the stage wrapper)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "units",
+      "flags": [
+       "--units"
+      ],
+      "help": "units listing (units_<code>.jsonl) or the codes_units run holding it",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "units",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": "constitution",
+      "dest": "code",
+      "flags": [
+       "--code"
+      ],
+      "help": "code name of the listing when --units is a run directory",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "code",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "articles",
+      "flags": [
+       "--articles"
+      ],
+      "help": "article range to check, e.g. 1-39 (default: all)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "articles",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "harness_run",
+      "flags": [
+       "--harness-run"
+      ],
+      "help": "f6-interpret run (ir/*.codes, issues.json); repeatable",
+      "many": false,
+      "metavar": null,
+      "multiple": true,
+      "name": "harness_run",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "judge_run",
+      "flags": [
+       "--judge-run"
+      ],
+      "help": "codes_judge run (key/key.json, verdicts/*.jsonl); repeatable",
+      "many": false,
+      "metavar": null,
+      "multiple": true,
+      "name": "judge_run",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "compare_run",
+      "flags": [
+       "--compare-run"
+      ],
+      "help": "f6_compare run (pass2 issues of the harness side); repeatable",
+      "many": false,
+      "metavar": null,
+      "multiple": true,
+      "name": "compare_run",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "relations",
+      "flags": [
+       "--relations"
+      ],
+      "help": "relations.jsonl of an earlier check (default: recomputed from the Lean files)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "relations",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "review",
+      "flags": [
+       "--review"
+      ],
+      "help": "review.jsonl of an earlier review (default: recomputed when NOTES exist)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "review",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "prefix",
+      "flags": [
+       "--prefix"
+      ],
+      "help": "uid prefix of the law (default: from the units listing, else L001444)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "prefix",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     }
+    ],
+    "subcommands": {}
+   },
    "notes-check": {
     "description": "",
     "help": "FR2: validate NOTES files against the schema and the Lean sources",
@@ -6173,6 +6385,133 @@
        "--strict"
       ],
       "help": "exit 1 when there are errors",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "strict",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     }
+    ],
+    "subcommands": {}
+   },
+   "postpass": {
+    "description": "",
+    "help": "FN2: post-pass checklist per module and article",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run",
+      "flags": [
+       "--run"
+      ],
+      "help": "no-harness run to examine (id under out/runs or directory)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "write the outputs here instead of a new run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines (the default; kept for the stage wrapper)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "units",
+      "flags": [
+       "--units"
+      ],
+      "help": "units listing (units_<code>.jsonl) or the codes_units run holding it",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "units",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": "constitution",
+      "dest": "code",
+      "flags": [
+       "--code"
+      ],
+      "help": "code name of the listing when --units is a run directory",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "code",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "articles",
+      "flags": [
+       "--articles"
+      ],
+      "help": "article range to check, e.g. 1-39 (default: all)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "articles",
+      "positional": false,
+      "required": false,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "strict",
+      "flags": [
+       "--strict"
+      ],
+      "help": "exit 1 when there are review rows",
       "many": false,
       "metavar": null,
       "multiple": false,
@@ -6482,6 +6821,99 @@
       "metavar": null,
       "multiple": false,
       "name": "coverage",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     }
+    ],
+    "subcommands": {}
+   },
+   "vocab": {
+    "description": "",
+    "help": "FN8: shared vocabulary candidates across the modules",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "run",
+      "flags": [
+       "--run"
+      ],
+      "help": "no-harness run to examine (id under out/runs or directory)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "run",
+      "positional": false,
+      "required": true,
+      "type": "str"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "out",
+      "flags": [
+       "--out"
+      ],
+      "help": "write the outputs here instead of a new run",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "out",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "status lines (the default; kept for the stage wrapper)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "terms",
+      "flags": [
+       "--terms"
+      ],
+      "help": "terms layer terms.tsv (default: vocab/terms/terms.tsv)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "terms",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "against",
+      "flags": [
+       "--against"
+      ],
+      "help": "earlier vocab_candidates.jsonl: report the names that are new",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "against",
       "positional": false,
       "required": false,
       "type": "path"

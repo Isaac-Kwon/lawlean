@@ -7,6 +7,9 @@
   python scripts/codes_free.py check    --run <run>                                           (FN5)
   python scripts/codes_free.py notes-check --run <run> [--units <units jsonl>] [--articles 1-39] [--strict]   (FR2)
   python scripts/codes_free.py review   --run <run> [--units <units jsonl>] [--relations FILE] [--coverage FILE]   (FR3)
+  python scripts/codes_free.py postpass --run <run> [--units <units jsonl>] [--articles 1-39]   (FN2)
+  python scripts/codes_free.py join     --run <run> --harness-run <f6-interpret run> [--judge-run R] [--compare-run R] ...   (FN6)
+  python scripts/codes_free.py vocab    --run <run> [--terms FILE] [--against FILE]   (FN8)
   python scripts/codes_free.py all      --run <run> --units <units jsonl> [--articles 1-39]   (FN3+FN4+FN5, and FR when NOTES exist)
 
 coverage  per 조/항/호 unit of the listing: covered / likely / missing with the evidence (names with article
@@ -23,14 +26,25 @@ review    review.jsonl (one record per article: statute text, FN3 coverage per u
           alternatives with FN5 relation rows joined by Lean name, open questions, precedent hooks, review
           candidates, provenance schema|best_effort|mixed|none) and review_sheet.md for readers who do not
           read Lean. Free-form NOTES are mapped to articles best-effort; unmatched text goes to a general block.
+postpass  FN2 checklist over the output per module and per article (review candidates): Reading definitions without a
+          relation theorem, sorry/axiom, no satisfiable or redundancy report, notes that state counts the Lean file
+          does not have, stale cross-references (names or articles the module does not contain), unproved or
+          prose-only alternatives, coverage gaps with --units. postpass.jsonl, postpass.md, postpass_summary.json.
+join      FN6 join per unit of the no-harness findings (relations, NOTES candidates) with the harness findings (IR
+          candidates of f6-interpret runs, their issues, codes_judge verdicts, f6_compare issues): agree_unit,
+          agree_article, free_only, harness_only, conflict. join.jsonl, join_report.md and findings.jsonl for the
+          findings flow of `lawlean/interp/findings.py` (E2).
+vocab     FN8 shared vocabulary of the modules (types, constructors, Reading names, holders, quoted Korean terms) as a
+          candidate list linked to vocab/terms (read only): vocab_candidates.jsonl/.tsv, vocab_report.md.
 A run is an id under out/runs or a directory. Files: the *.lean of the run, or the modules of its Lake project.
 Standalone each subcommand makes a run (manifest, sha256 of inputs); --out writes there instead.
-Progress: one status line per phase on stderr (no live TUI; --plain is accepted for the stage wrapper).
+Progress: one status line per phase on stderr (the terminal client shows them in the job view; --plain is accepted for the stage wrapper).
 """
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -38,7 +52,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from lawlean.nh import check, coverage, leanrun, leanscan, lineage, notes_free, notes_schema, review   # noqa: E402
+from lawlean.nh import check, coverage, join, leanrun, leanscan, lineage, notes_free, notes_schema, postpass, review, vocab   # noqa: E402
+from lawlean.platform import progress                             # noqa: E402
 from lawlean.quality import runio                                 # noqa: E402
 
 STAGE = "codes_free"
@@ -47,6 +62,7 @@ _T0 = time.monotonic()
 
 def log(msg: str) -> None:
     print(f"[{int(time.monotonic() - _T0):4d}s] {msg}", file=sys.stderr, flush=True)
+    progress.update(note=msg, force=True)   # job view of the terminal client; no-op without LAWLEAN_PROGRESS
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -80,6 +96,21 @@ def build_parser() -> argparse.ArgumentParser:
     common(rv, units=True)
     rv.add_argument("--relations", type=Path, help="relations.jsonl of an earlier check (default: recomputed from the Lean files)")
     rv.add_argument("--coverage", type=Path, help="coverage.jsonl of an earlier coverage run (default: recomputed)")
+    pp = sub.add_parser("postpass", help="FN2: post-pass checklist per module and article")
+    common(pp, units=True)
+    pp.add_argument("--strict", action="store_true", help="exit 1 when there are review rows")
+    j = sub.add_parser("join", help="FN6: join no-harness and harness findings per unit")
+    common(j, units=True)
+    j.add_argument("--harness-run", action="append", default=[], help="f6-interpret run (ir/*.codes, issues.json); repeatable")
+    j.add_argument("--judge-run", action="append", default=[], help="codes_judge run (key/key.json, verdicts/*.jsonl); repeatable")
+    j.add_argument("--compare-run", action="append", default=[], help="f6_compare run (pass2 issues of the harness side); repeatable")
+    j.add_argument("--relations", type=Path, help="relations.jsonl of an earlier check (default: recomputed from the Lean files)")
+    j.add_argument("--review", type=Path, help="review.jsonl of an earlier review (default: recomputed when NOTES exist)")
+    j.add_argument("--prefix", default=None, help="uid prefix of the law (default: from the units listing, else L001444)")
+    v = sub.add_parser("vocab", help="FN8: shared vocabulary candidates across the modules")
+    common(v)
+    v.add_argument("--terms", type=Path, help="terms layer terms.tsv (default: vocab/terms/terms.tsv)")
+    v.add_argument("--against", type=Path, help="earlier vocab_candidates.jsonl: report the names that are new")
     common(sub.add_parser("all", help="FN3+FN4+FN5 into one run, with a copy of the manifest holding the lineage; "
                           "notes-check and review too when the run has NOTES files"),
            units=True, check_opts=True)
@@ -283,11 +314,100 @@ def do_record(a, run: Path, outdir: Path | None, compile_result=None) -> dict:
     return {"lineage_counts": block["counts"], "axioms": block.get("axioms", {}).get("summary")}
 
 
+def _resolve_any(ref: str, ws: Path) -> Path:
+    p = Path(ref)
+    if p.is_dir():
+        return p.resolve()
+    q = ws / "out" / "runs" / ref
+    if q.is_dir():
+        return q
+    raise SystemExit(f"run not found: {ref}")
+
+
+def do_postpass(a, run: Path, outdir: Path, up: Path | None) -> dict:
+    mode, files = lean_sources(run)
+    notes = review.find_notes(run)
+    index = lean_index(run)
+    rows = review.load_rows(up, article_range(a.articles)) if up else None
+    known = ({r["key"] for r in rows} | {f"B{i}" for i in range(1, 30)}) if rows else None
+    cov_rows = None
+    if up:
+        units = coverage.load_units(up, article_range(a.articles))
+        cov_rows = coverage.coverage(units, files, {str(f): f.relative_to(run).as_posix() for f in files})
+    res = postpass.run_postpass(files, notes, run, index, known, cov_rows, log)
+    write_jsonl(outdir / "postpass.jsonl", res["rows"])
+    write_json(outdir / "postpass_summary.json", {"summary": res["summary"], "modules": res["modules"]})
+    (outdir / "postpass.md").write_text(postpass.render(res, f"Post-pass checklist of {run.name}"), encoding="utf-8")
+    log(f"postpass: {res['summary']['rows']} rows ({res['summary']['review']} review), {res['summary']['by_item']}")
+    return {"postpass": {k: res["summary"][k] for k in ("modules", "rows", "review", "info", "by_item")}}
+
+
+def do_join(a, run: Path, outdir: Path, up: Path | None, ws: Path) -> dict:
+    if not (a.harness_run or a.judge_run or a.compare_run):
+        raise SystemExit("join needs at least one of --harness-run, --judge-run, --compare-run")
+    rels = _load_jsonl(a.relations) if a.relations else _scan_relations(run)
+    if a.review:
+        recs = _load_jsonl(a.review)
+    elif review.find_notes(run):
+        files = review.find_notes(run)
+        rows = review.load_rows(up, article_range(a.articles)) if up else []
+        index = lean_index(run)
+        known = ({r["key"] for r in rows} | {f"B{i}" for i in range(1, 30)}) if rows else None
+        free = [(f.name, notes_free.parse(f.read_text(encoding="utf-8"), f.name, index, known)) for f in files]
+        recs, _ = review.build(rows, [], free, [], rels)
+    else:
+        recs = []
+    prefix = a.prefix or (review.unit_prefix(review.load_rows(up)) if up else "") or "L001444"
+    sigs = join.free_signals(rels, recs, run.name)
+    for ref in a.harness_run:
+        d = _resolve_any(ref, ws)
+        for f in sorted((d / "ir").glob("*.codes")):
+            sigs += join.ir_signals(f, d.name)
+        if (d / "issues.json").is_file():
+            sigs += join.issue_signals(d / "issues.json", d.name)
+    for ref in a.judge_run:
+        d = _resolve_any(ref, ws)
+        sigs += join.judge_signals(d, d.name)
+    for ref in a.compare_run:
+        d = _resolve_any(ref, ws)
+        sigs += join.compare_signals(d, d.name)
+    rng = article_range(a.articles)
+    if rng:
+        sigs = [s for s in sigs if rng[0] <= int(re.sub(r"\D", "", s["article"].split("_")[0]) or 0) <= rng[1]]
+    log(f"join: {len(sigs)} signals ({len(rels)} relations, {len(recs)} review records)")
+    rows = join.join(sigs, prefix)
+    summ = join.summarise(rows, sigs)
+    write_jsonl(outdir / "join.jsonl", rows)
+    write_jsonl(outdir / "findings.jsonl", join.to_findings(rows, sigs, prefix))
+    write_jsonl(outdir / "signals.jsonl", sigs)
+    write_json(outdir / "join_summary.json", summ)
+    (outdir / "join_report.md").write_text(join.render(rows, summ, f"Findings join of {run.name}"), encoding="utf-8")
+    log(f"join: {summ['by_class']}")
+    return {"join": summ}
+
+
+def do_vocab(a, run: Path, outdir: Path) -> dict:
+    _, files = lean_sources(run)
+    terms_path = a.terms or (ROOT / "vocab" / "terms" / "terms.tsv")
+    mods = vocab.extract(files, run)
+    rows = vocab.candidates(mods, vocab.load_terms(terms_path))
+    new = vocab.new_names(rows, _load_jsonl(a.against)) if a.against else None
+    summ = vocab.summarise(rows, mods)
+    write_jsonl(outdir / "vocab_candidates.jsonl", rows)
+    (outdir / "vocab_candidates.tsv").write_text(vocab.tsv(rows), encoding="utf-8")
+    (outdir / "vocab_report.md").write_text(vocab.render(rows, summ, f"Shared vocabulary of {run.name}", new), encoding="utf-8")
+    if new is not None:
+        write_jsonl(outdir / "vocab_new.jsonl", new)
+    log(f"vocab: {summ['candidates']} candidates, {summ['by_kind_status']}")
+    return {"vocab": summ | ({"new_since_earlier": len(new)} if new is not None else {})}
+
+
 def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
     a = build_parser().parse_args(argv)
+    progress.phase("codes-free " + a.cmd, unit="step")
     ws = runio.workspace()
     run = resolve(a.run, ws)
     if a.cmd == "record" and (a.in_place or a.manifest_out or a.dry_run or not a.out):
@@ -295,7 +415,7 @@ def main(argv: list[str] | None = None) -> int:
         do_record(a, run, a.out)
         return 0
     inputs = [p for p in (run / "manifest.json", run / "prompt.md") if p.is_file()]
-    up = units_path(a, ws, a.cmd in ("coverage", "all")) if a.cmd in ("coverage", "all", "notes-check", "review") else None
+    up = units_path(a, ws, a.cmd in ("coverage", "all")) if a.cmd in ("coverage", "all", "notes-check", "review", "postpass", "join") else None
     if up:
         inputs.append(up)
     if a.cmd in ("notes-check", "review", "all"):
@@ -312,6 +432,12 @@ def main(argv: list[str] | None = None) -> int:
                 stats.update(do_coverage(a, run, out.dir, up))
             if a.cmd in ("check", "all"):
                 stats.update(do_check(a, run, out.dir))
+            if a.cmd == "postpass":
+                stats.update(do_postpass(a, run, out.dir, up))
+            if a.cmd == "join":
+                stats.update(do_join(a, run, out.dir, up, ws))
+            if a.cmd == "vocab":
+                stats.update(do_vocab(a, run, out.dir))
             if a.cmd == "notes-check":
                 stats.update(do_notes_check(a, run, out.dir, up))
             if a.cmd == "review":
@@ -331,6 +457,8 @@ def main(argv: list[str] | None = None) -> int:
         return 130
     print(where)
     print(json.dumps(stats, ensure_ascii=False))
+    if a.cmd == "postpass" and getattr(a, "strict", False) and stats["postpass"]["review"]:
+        return 1
     if a.cmd == "notes-check" and getattr(a, "strict", False) and stats["notes_check"]["errors"]:
         return 1
     return 0
