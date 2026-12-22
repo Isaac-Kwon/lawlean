@@ -59,7 +59,7 @@ def parser() -> argparse.ArgumentParser:
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     def common(p: argparse.ArgumentParser) -> None:
-        p.add_argument("--code", required=True, choices=list(unitlist.CODES), help="code name, e.g. 헌법")
+        p.add_argument("--code", required=True, choices=list(unitlist.CODES), help="which of the six basic codes (one of the choices)")
         p.add_argument("--units-dir", help="directory with units_<code>.jsonl (F6.1 output); default: newest codes_units run")
         p.add_argument("--no-tui", action="store_true", help="accepted for the daemon; there is no live screen")
         p.add_argument("--codes-root", help="default lean/Lawlean/Codes of this checkout")
@@ -67,7 +67,7 @@ def parser() -> argparse.ArgumentParser:
 
     b = sub.add_parser("brief", help="run directory + brief of one chunk")
     common(b)
-    b.add_argument("--chunk", required=True, help="chunk id, <code>-<nnn> (e.g. constitution-001)")
+    b.add_argument("--chunk", required=True, help="chunk id, CODE-NNN (e.g. constitution-001)")
     b.add_argument("--articles", required=True, help="e.g. A1..A9 or A1,A3 (the chunk, from state.json of F6.5)")
     b.add_argument("--out", help="run directory to use (default: a new run under out/runs)")
     b.add_argument("--prompts", help="directory with system.md and task.md (default prompts/f6)")

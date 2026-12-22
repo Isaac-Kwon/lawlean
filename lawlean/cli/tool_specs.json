@@ -143,6 +143,44 @@
   ],
   "subcommands": {}
  },
+ "module:lawlean.codes.record": {
+  "description": "Validate interpretation records (units.jsonl) against schemas/codes_unit.v1.json",
+  "options": [
+   {
+    "choices": null,
+    "count": false,
+    "default": null,
+    "dest": "files",
+    "flags": [],
+    "help": "interpretation record files (units.jsonl) to validate",
+    "many": false,
+    "metavar": null,
+    "multiple": true,
+    "name": "files",
+    "positional": true,
+    "required": true,
+    "type": "path"
+   },
+   {
+    "choices": null,
+    "count": false,
+    "default": false,
+    "dest": "quiet",
+    "flags": [
+     "--quiet"
+    ],
+    "help": "print only the result line of each file, not each problem",
+    "many": false,
+    "metavar": null,
+    "multiple": false,
+    "name": "quiet",
+    "positional": false,
+    "required": false,
+    "type": "bool"
+   }
+  ],
+  "subcommands": {}
+ },
  "module:lawlean.corpus.headings": {
   "description": "XK19: units whose text holds a heading of the next article or paragraph",
   "options": [
@@ -4126,7 +4164,7 @@
       "flags": [
        "--code"
       ],
-      "help": "code name, e.g. 헌법",
+      "help": "which of the six basic codes (one of the choices)",
       "many": false,
       "metavar": null,
       "multiple": false,
@@ -4211,7 +4249,7 @@
       "flags": [
        "--chunk"
       ],
-      "help": "chunk id, <code>-<nnn> (e.g. constitution-001)",
+      "help": "chunk id, CODE-NNN (e.g. constitution-001)",
       "many": false,
       "metavar": null,
       "multiple": false,
@@ -4293,7 +4331,7 @@
       "flags": [
        "--code"
       ],
-      "help": "code name, e.g. 헌법",
+      "help": "which of the six basic codes (one of the choices)",
       "many": false,
       "metavar": null,
       "multiple": false,
@@ -4528,7 +4566,7 @@
       "flags": [
        "--code"
       ],
-      "help": "code name, e.g. 헌법",
+      "help": "which of the six basic codes (one of the choices)",
       "many": false,
       "metavar": null,
       "multiple": false,
@@ -4712,7 +4750,7 @@
       "flags": [
        "--code"
       ],
-      "help": "code name, e.g. 헌법",
+      "help": "which of the six basic codes (one of the choices)",
       "many": false,
       "metavar": null,
       "multiple": false,
@@ -4811,7 +4849,7 @@
       "flags": [
        "--code"
       ],
-      "help": "code name, e.g. 헌법",
+      "help": "which of the six basic codes (one of the choices)",
       "many": false,
       "metavar": null,
       "multiple": false,
@@ -5239,7 +5277,7 @@
       "flags": [
        "--fraction"
       ],
-      "help": "",
+      "help": "share of the units to sample, per stratum (default 0.10)",
       "many": false,
       "metavar": null,
       "multiple": false,
@@ -5297,7 +5335,7 @@
       "flags": [
        "--verdicts"
       ],
-      "help": "",
+      "help": "verdict files written by the judge",
       "many": true,
       "metavar": null,
       "multiple": true,

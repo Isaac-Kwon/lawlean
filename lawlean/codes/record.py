@@ -79,13 +79,14 @@ def validate_file(path: Path, known_ids: Iterable[str] | None = None, law_ids: d
 def main(argv: list[str] | None = None) -> int:
     import argparse
     ap = argparse.ArgumentParser(description="Validate interpretation records (units.jsonl) against schemas/codes_unit.v1.json")
-    ap.add_argument("files", nargs="+", type=Path)
+    ap.add_argument("files", nargs="+", type=Path, help="interpretation record files (units.jsonl) to validate")
+    ap.add_argument("--quiet", action="store_true", help="print only the result line of each file, not each problem")
     a = ap.parse_args(argv)
     code = 0
     for f in a.files:
         bad = validate_file(f)
         for k, ps in bad.items():
-            for p in ps:
+            for p in ([] if a.quiet else ps):
                 print(f"{f}: {k}: {p}")
         print(f"{f}: {'ok' if not bad else str(len(bad)) + ' invalid'}")
         code |= bool(bad)

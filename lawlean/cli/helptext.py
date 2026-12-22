@@ -268,6 +268,8 @@ STAGE_PARAM: dict[tuple[str, str], str] = {
     ("inforce_list", "date"): "Reference date, YYYYMMDD: the version in force on this date is listed (default: the corpus pin date).",
     ("inforce_list", "unit_dates"): "Path of a unit_dates.jsonl (official article dates): also list the same-version laws that have staged articles (optional).",
     ("inforce_fetch", "list_run"): "In-force list to fetch for: an inforce-list run (default: the latest).",
+    ("inforce_convert", "only"): "Convert only these laws (comma-separated law ids) and keep the other items of the manifest.",
+    ("02_build_graph", "treaties"): "Treaty records for resolving quoted treaty names in references: a records file (.json, .jsonl) or a law.go.kr cache directory with trty/ and trtyList/. Off by default; off leaves the output unchanged (LG8d).",
     ("inforce_convert", "list_run"): "In-force list to convert: an inforce-list run (default: the latest).",
     ("inforce_fetch", "gap"): "Seconds to wait between two requests.",
     ("inforce_fetch", "dry_run"): "Count and write down the requests, then stop; no network, no key needed.",
@@ -356,7 +358,7 @@ KO: dict[str, str] = {
     "sentences in the sample for the independent judge":
         "독립 판정자에게 줄 표본의 문장 수입니다.",
     "text read: in_force (default; later versions are listed apart, never read), all (pinned files as they are), or only not_yet_effective":
-        "읽을 본문: in_force(기본, 이후 시행 판은 따로 나열하고 읽지 않음), all(고정본 그대로), not_yet_effective(시행 전 본문만).",
+        "읽을 본문: `in_force`(기본, 이후 시행 판은 따로 나열하고 읽지 않음), `all`(고정본 그대로), `not_yet_effective`(시행 전 본문만).",
     "reference date YYYY-MM-DD for in-force status (default: the corpus pin date 2026-12-09)":
         "시행 여부를 가르는 기준일 YYYY-MM-DD(기본은 말뭉치 고정일 2026-12-09).",
     "in-force overlay directory (default: <data>/collection/inforce-20261209); used where a pinned file takes effect later":
@@ -1048,6 +1050,10 @@ KO: dict[str, str] = {
         "대시보드를 색 없이 그립니다(NO_COLOR 환경변수도 같은 효과입니다).",
     "In-force texts to build on: an inforce_convert run, or a directory laid out like the pinned corpus (kr/<dir>/<kind>.md). A law in it replaces the pinned law with the same id. The run is a variant and is not made current by itself.":
         "그래프를 만들 때 쓸 시행 본문: inforce_convert 실행 또는 고정 코퍼스와 같은 구조(kr/<dir>/<kind>.md)의 디렉터리. 안의 법령은 id가 같은 고정 법령을 대신합니다. 이 실행은 변형본이며 저절로 현재 실행이 되지 않습니다.",
+    "Convert only these laws (comma-separated law ids) and keep the other items of the manifest.":
+        "이 법령들(쉼표로 구분한 법령ID)만 변환하고 manifest의 나머지 항목은 그대로 둡니다.",
+    "Treaty records for resolving quoted treaty names in references: a records file (.json, .jsonl) or a law.go.kr cache directory with trty/ and trtyList/. Off by default; off leaves the output unchanged (LG8d).":
+        "인용된 조약명을 해소할 조약 기록입니다. 기록 파일(.json, .jsonl) 또는 trty/, trtyList/가 있는 국가법령정보 캐시 디렉터리를 지정합니다. 기본값은 끔이며, 끄면 출력이 달라지지 않습니다(LG8d).",
     "Directory with cached law.go.kr answers: also writes edges_lawgo_admrule.jsonl.":
         "캐시한 국가법령정보 답변 디렉터리입니다. edges_lawgo_admrule.jsonl도 함께 씁니다.",
     "Read the cached files this snapshot lists instead of taking a new snapshot of the cache.":
@@ -1210,6 +1216,7 @@ SUMMARY_KO: dict[str, str] = {
     "analysis.codes-build": "기본법 한 묶음의 IR을 Lean과 단위 기록으로 만들고, 선택하면 채택하고 lake로 빌드함 (F6.3)",
     "analysis.codes-build-init": "채택된 IR로 기본법의 빈 Lean 모듈(등록부, 검토표)을 씀 (F6.3)",
     "analysis.codes-build-coverage": "채택된 IR이 기본법을 얼마나 덮는지 법 단위로 셈 (F6.3)",
+    "analysis.codes-record-check": "기본법 해석 기록(units.jsonl)을 schemas/codes_unit.v1.json에 맞춰 검증함 (F6.2)",
     "analysis.codes-judge-packets": "기본법 단위에서 층화 표본을 시드로 뽑아 눈가림 판정 묶음, 평가표, 심은 변형본을 만듦 (F6.6)",
     "analysis.codes-judge-read": "판정자가 쓴 판정 파일을 읽어 요약을 냄 (F6.6)",
     "analysis.cannot-study": "법률의 '할 수 없다'를 추출해 어간 유형과 라벨 묶음을 만들고 시행 여부로 나누어 냄 (HS1)",
@@ -1487,4 +1494,32 @@ KO.update({
     "only runs of this stage": "이 단계의 실행만 다룹니다.",
     "only runs that out/current points to": "out/current가 가리키는 실행만 다룹니다.",
     "print the record as JSON": "기록을 JSON으로 출력합니다.",
+})
+KO.update({
+    "read only the first N law files (trial)": "앞의 N개 법령 파일만 읽습니다(시험용).",
+    "write the files here instead of a new run (trial, no manifest)": "새 실행 대신 이 디렉터리에 파일을 씁니다(시험용, manifest 없음).",
+    "status lines (the default)": "한 줄씩 상태를 출력합니다(기본값).",
+    "which of the six basic codes (one of the choices)": "여섯 기본법 가운데 하나를 지정합니다.",
+    "directory with units_<code>.jsonl (F6.1 output); default: newest codes_units run": "units_<법>.jsonl이 있는 디렉터리(F6.1 출력)를 지정합니다. 기본값은 가장 최근의 codes_units 실행입니다.",
+    "accepted for the daemon; there is no live screen": "데몬이 넘기는 옵션이며 갱신 화면은 없습니다.",
+    "default lean/Lawlean/Codes of this checkout": "기본값은 이 저장소의 lean/Lawlean/Codes입니다.",
+    "skip the corpus pin and file-hash check (fixtures only)": "코퍼스 핀과 파일 해시 검사를 건너뜁니다(시험 자료 전용).",
+    "the IR file the model wrote": "모델이 쓴 IR 파일을 지정합니다.",
+    "chunk id (default: the IR's `chunk` header or its file name)": "묶음 id를 지정합니다. 기본값은 IR의 `chunk` 머리말이나 파일 이름입니다.",
+    "the chunk's articles; every one must be in the IR and nothing else": "묶음의 조문 범위입니다. IR에 모두 있어야 하고 그 밖의 조문은 없어야 합니다.",
+    "lineage.json of the brief (prompt hash, run id, model)": "지시문 단계의 lineage.json(프롬프트 해시, 실행 id, 모델)을 지정합니다.",
+    "version string the run reported (default: not recorded)": "실행이 알려 준 모델 버전 문자열을 지정합니다. 기본값은 기록하지 않음입니다.",
+    "copy the IR to lean/Lawlean/Codes/<Code>/ir/ when it is clean": "오류가 없으면 IR을 lean/Lawlean/Codes/<법>/ir/에 복사합니다.",
+    "run `lake build Lawlean.Codes.<Code>` and record it (use run_in_background)": "`lake build Lawlean.Codes.<법>`을 실행해 기록합니다(백그라운드 실행 권장).",
+    "run directory of the brief (default: a new run)": "지시문 단계의 실행 디렉터리를 지정합니다. 기본값은 새 실행입니다.",
+    "chunk id, CODE-NNN (e.g. constitution-001)": "묶음 id(법-번호 형식, 예: constitution-001)를 지정합니다.",
+    "e.g. A1..A9 or A1,A3 (the chunk, from state.json of F6.5)": "묶음의 조문 범위입니다(예: A1..A9 또는 A1,A3). F6.5의 state.json을 따릅니다.",
+    "directory with system.md and task.md (default prompts/f6)": "system.md와 task.md가 있는 디렉터리를 지정합니다(기본: prompts/f6).",
+    "units records jsonl (PLAN_F6 section 5)": "단위 기록 jsonl 파일을 지정합니다(PLAN_F6 5절).",
+    "jsonl of {unit_id, text}; else each record's `text` field": "단위 id와 본문을 담은 jsonl 파일입니다. 없으면 각 기록의 본문 필드를 씁니다.",
+    "share of the units to sample, per stratum (default 0.10)": "층마다 뽑을 단위의 비율을 지정합니다(기본 0.10).",
+    "add N seeded altered copies as extra packets": "시드로 만든 변형본 N개를 묶음에 더합니다.",
+    "verdict files written by the judge": "판정자가 쓴 판정 파일을 지정합니다.",
+    "print only the result line of each file, not each problem": "문제마다 출력하지 않고 파일별 결과 한 줄만 출력합니다.",
+    "interpretation record files (units.jsonl) to validate": "검증할 해석 기록 파일(units.jsonl)을 지정합니다.",
 })

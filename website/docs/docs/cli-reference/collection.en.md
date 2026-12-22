@@ -135,6 +135,7 @@ lawlean-cli collection inforce-convert --job
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
 | `--list-run` | `string` |  |  | from `runs` | In-force list to convert: an inforce-list run (default: the latest). |
+| `--only` | `string` |  |  | from `laws` | Convert only these laws (comma-separated law ids) and keep the other items of the manifest. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |

@@ -1150,6 +1150,7 @@
     "analysis.codes-chunks",
     "analysis.codes-judge-packets",
     "analysis.codes-judge-read",
+    "analysis.codes-record-check",
     "analysis.codes-units",
     "analysis.extract-rules",
     "analysis.foundation-measure",
@@ -5227,6 +5228,7 @@
    "analysis.codes-build-init",
    "analysis.codes-chunks",
    "analysis.codes-judge-read",
+   "analysis.codes-record-check",
    "analysis.codes-units",
    "analysis.foundation-measure",
    "analysis.gosi-link",
@@ -5285,6 +5287,7 @@
    "analysis.codes-chunks",
    "analysis.codes-judge-packets",
    "analysis.codes-judge-read",
+   "analysis.codes-record-check",
    "analysis.codes-units",
    "analysis.extract-rules",
    "analysis.foundation-measure",
@@ -8018,14 +8021,14 @@
    "name": "codes-build",
    "options": {
     "code": {
-     "help": "",
-     "help_ko": "code name, e.g. 헌법",
+     "help": "which of the six basic codes (one of the choices)",
+     "help_ko": "여섯 기본법 가운데 하나를 지정합니다.",
      "multiple": false,
      "type": "string"
     },
     "ir_file": {
      "help": "the IR file the model wrote",
-     "help_ko": "",
+     "help_ko": "모델이 쓴 IR 파일을 지정합니다.",
      "multiple": false,
      "type": "string"
     }
@@ -8089,19 +8092,19 @@
    "options": {
     "articles": {
      "help": "e.g. A1..A9 or A1,A3 (the chunk, from state.json of F6.5)",
-     "help_ko": "",
+     "help_ko": "묶음의 조문 범위입니다(예: A1..A9 또는 A1,A3). F6.5의 state.json을 따릅니다.",
      "multiple": false,
      "type": "string"
     },
     "chunk": {
-     "help": "chunk id, <code>-<nnn> (e.g. constitution-001)",
-     "help_ko": "",
+     "help": "chunk id, CODE-NNN (e.g. constitution-001)",
+     "help_ko": "묶음 id(법-번호 형식, 예: constitution-001)를 지정합니다.",
      "multiple": false,
      "type": "string"
     },
     "code": {
-     "help": "",
-     "help_ko": "code name, e.g. 헌법",
+     "help": "which of the six basic codes (one of the choices)",
+     "help_ko": "여섯 기본법 가운데 하나를 지정합니다.",
      "multiple": false,
      "type": "string"
     }
@@ -8170,14 +8173,14 @@
    "name": "codes-build-check",
    "options": {
     "code": {
-     "help": "",
-     "help_ko": "code name, e.g. 헌법",
+     "help": "which of the six basic codes (one of the choices)",
+     "help_ko": "여섯 기본법 가운데 하나를 지정합니다.",
      "multiple": false,
      "type": "string"
     },
     "ir_file": {
      "help": "the IR file the model wrote",
-     "help_ko": "",
+     "help_ko": "모델이 쓴 IR 파일을 지정합니다.",
      "multiple": false,
      "type": "string"
     }
@@ -8240,8 +8243,8 @@
    "name": "codes-build-coverage",
    "options": {
     "code": {
-     "help": "",
-     "help_ko": "code name, e.g. 헌법",
+     "help": "which of the six basic codes (one of the choices)",
+     "help_ko": "여섯 기본법 가운데 하나를 지정합니다.",
      "multiple": false,
      "type": "string"
     }
@@ -8298,8 +8301,8 @@
    "name": "codes-build-init",
    "options": {
     "code": {
-     "help": "",
-     "help_ko": "code name, e.g. 헌법",
+     "help": "which of the six basic codes (one of the choices)",
+     "help_ko": "여섯 기본법 가운데 하나를 지정합니다.",
      "multiple": false,
      "type": "string"
     }
@@ -8411,7 +8414,7 @@
    "options": {
     "units": {
      "help": "units records jsonl (PLAN_F6 section 5)",
-     "help_ko": "",
+     "help_ko": "단위 기록 jsonl 파일을 지정합니다(PLAN_F6 5절).",
      "multiple": false,
      "type": "string"
     }
@@ -8468,8 +8471,8 @@
    "name": "codes-judge-read",
    "options": {
     "verdicts": {
-     "help": "",
-     "help_ko": "",
+     "help": "verdict files written by the judge",
+     "help_ko": "판정자가 쓴 판정 파일을 지정합니다.",
      "multiple": true,
      "type": "string"
     }
@@ -8497,6 +8500,64 @@
    "summary": "Read the judge verdict files and print the summary (F6.6)",
    "summary_ko": "판정자가 쓴 판정 파일을 읽어 요약을 냄 (F6.6)",
    "target": "tool_analysis_codes_judge_read"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.codes-record-check",
+   "inputs": [],
+   "kind": "tool",
+   "name": "codes-record-check",
+   "options": {
+    "files": {
+     "help": "interpretation record files (units.jsonl) to validate",
+     "help_ko": "검증할 해석 기록 파일(units.jsonl)을 지정합니다.",
+     "multiple": true,
+     "type": "path"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "files",
+     "name": "files",
+     "positional": true,
+     "type": "path"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Validate interpretation records (units.jsonl) of the basic codes against schemas/codes_unit.v1.json (F6.2)",
+   "summary_ko": "기본법 해석 기록(units.jsonl)을 schemas/codes_unit.v1.json에 맞춰 검증함 (F6.2)",
+   "target": "tool_analysis_codes_record_check"
   },
   {
    "env": [

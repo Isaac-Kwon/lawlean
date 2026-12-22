@@ -69,6 +69,7 @@ lawlean-cli graph build --job
 |---|---|---|---|---|---|
 | `--max-term-uses` | `integer` |  |  | free number | Largest number of uses kept per term. |
 | `--workers` | `integer` |  |  | free number | Processes for the per-law relation loop and the law.go.kr reads (0 = the smaller of 8 and the CPU count, 1 = one process). The result is identical for any value. |
+| `--treaties` | `string` |  |  | free text | Treaty records for resolving quoted treaty names in references: a records file (.json, .jsonl) or a law.go.kr cache directory with trty/ and trtyList/. Off by default; off leaves the output unchanged (LG8d). |
 | `--verbose` (common) | `integer` |  |  | free number | Print more detail. |
 | `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
 | `--overlay` | `string` |  |  | free text | In-force texts to build on: an inforce_convert run, or a directory laid out like the pinned corpus (kr/<dir>/<kind>.md). A law in it replaces the pinned law with the same id. The run is a variant and is not made current by itself. |

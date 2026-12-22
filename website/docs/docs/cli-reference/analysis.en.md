@@ -22,6 +22,7 @@ Rule-based analyses over the corpus and the graph.
 | [`codes-chunks`](#analysis-codes-chunks) | Ordered chunks of about 20 live articles per code, cut at part/chapter/section boundaries, with a resumable state.json (F6.5) |
 | [`codes-judge-packets`](#analysis-codes-judge-packets) | Seeded stratified sample of basic-code units and blind judge packets with rubric and seeded mutants (F6.6) |
 | [`codes-judge-read`](#analysis-codes-judge-read) | Read the judge verdict files and print the summary (F6.6) |
+| [`codes-record-check`](#analysis-codes-record-check) | Validate interpretation records (units.jsonl) of the basic codes against schemas/codes_unit.v1.json (F6.2) |
 | [`codes-units`](#analysis-codes-units) | Exact unit list of the six basic codes at the corpus pin: ids, normalized text hashes, deleted flags, addenda future tags (F6.1) |
 | [`conflicts`](#analysis-conflicts) | Conflict candidates and report |
 | [`decompose`](#analysis-decompose) | Split sentences into clauses |
@@ -445,7 +446,7 @@ lawlean-cli analysis codes-build --code <CODE> --ir-file <IR_FILE>
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--code` | `string` |  | yes | one of `헌법`, `민법`, `상법`, `형법`, `민사소송법`, `형사소송법` |  |
+| `--code` | `string` |  | yes | one of `헌법`, `민법`, `상법`, `형법`, `민사소송법`, `형사소송법` | which of the six basic codes (one of the choices) |
 | `--units-dir` | `string` |  |  | free text | directory with units_<code>.jsonl (F6.1 output); default: newest codes_units run |
 | `--no-tui` | `boolean` | `false` |  | switch | accepted for the daemon; there is no live screen |
 | `--codes-root` | `string` |  |  | free text | default lean/Lawlean/Codes of this checkout |
@@ -481,12 +482,12 @@ lawlean-cli analysis codes-build-brief --code <CODE> --chunk <CHUNK> --articles 
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--code` | `string` |  | yes | one of `헌법`, `민법`, `상법`, `형법`, `민사소송법`, `형사소송법` |  |
+| `--code` | `string` |  | yes | one of `헌법`, `민법`, `상법`, `형법`, `민사소송법`, `형사소송법` | which of the six basic codes (one of the choices) |
 | `--units-dir` | `string` |  |  | free text | directory with units_<code>.jsonl (F6.1 output); default: newest codes_units run |
 | `--no-tui` | `boolean` | `false` |  | switch | accepted for the daemon; there is no live screen |
 | `--codes-root` | `string` |  |  | free text | default lean/Lawlean/Codes of this checkout |
 | `--no-corpus` | `boolean` | `false` |  | switch | skip the corpus pin and file-hash check (fixtures only) |
-| `--chunk` | `string` |  | yes | free text | chunk id, <code>-<nnn> (e.g. constitution-001) |
+| `--chunk` | `string` |  | yes | free text | chunk id, CODE-NNN (e.g. constitution-001) |
 | `--articles` | `string` |  | yes | free text | e.g. A1..A9 or A1,A3 (the chunk, from state.json of F6.5) |
 | `--prompts` | `string` |  |  | free text | directory with system.md and task.md (default prompts/f6) |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
@@ -512,7 +513,7 @@ lawlean-cli analysis codes-build-check --code <CODE> --ir-file <IR_FILE>
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--code` | `string` |  | yes | one of `헌법`, `민법`, `상법`, `형법`, `민사소송법`, `형사소송법` |  |
+| `--code` | `string` |  | yes | one of `헌법`, `민법`, `상법`, `형법`, `민사소송법`, `형사소송법` | which of the six basic codes (one of the choices) |
 | `--units-dir` | `string` |  |  | free text | directory with units_<code>.jsonl (F6.1 output); default: newest codes_units run |
 | `--no-tui` | `boolean` | `false` |  | switch | accepted for the daemon; there is no live screen |
 | `--codes-root` | `string` |  |  | free text | default lean/Lawlean/Codes of this checkout |
@@ -545,7 +546,7 @@ lawlean-cli analysis codes-build-coverage --code <CODE>
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--code` | `string` |  | yes | one of `헌법`, `민법`, `상법`, `형법`, `민사소송법`, `형사소송법` |  |
+| `--code` | `string` |  | yes | one of `헌법`, `민법`, `상법`, `형법`, `민사소송법`, `형사소송법` | which of the six basic codes (one of the choices) |
 | `--units-dir` | `string` |  |  | free text | directory with units_<code>.jsonl (F6.1 output); default: newest codes_units run |
 | `--no-tui` | `boolean` | `false` |  | switch | accepted for the daemon; there is no live screen |
 | `--codes-root` | `string` |  |  | free text | default lean/Lawlean/Codes of this checkout |
@@ -573,7 +574,7 @@ lawlean-cli analysis codes-build-init --code <CODE>
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--code` | `string` |  | yes | one of `헌법`, `민법`, `상법`, `형법`, `민사소송법`, `형사소송법` |  |
+| `--code` | `string` |  | yes | one of `헌법`, `민법`, `상법`, `형법`, `민사소송법`, `형사소송법` | which of the six basic codes (one of the choices) |
 | `--units-dir` | `string` |  |  | free text | directory with units_<code>.jsonl (F6.1 output); default: newest codes_units run |
 | `--no-tui` | `boolean` | `false` |  | switch | accepted for the daemon; there is no live screen |
 | `--codes-root` | `string` |  |  | free text | default lean/Lawlean/Codes of this checkout |
@@ -632,7 +633,7 @@ lawlean-cli analysis codes-judge-packets --units <UNITS>
 | `--units` | `string` |  | yes | from `runs` | units records jsonl (PLAN_F6 section 5) |
 | `--texts` | `string` |  |  | free text | jsonl of {unit_id, text}; else each record's `text` field |
 | `--seed` (common) | `integer` | `20261222` |  | free number | Seed of the random sample, so a run can be repeated. |
-| `--fraction` | `number` | `0.1` |  | free number |  |
+| `--fraction` | `number` | `0.1` |  | free number | share of the units to sample, per stratum (default 0.10) |
 | `--mutants` | `integer` | `0` |  | free number | add N seeded altered copies as extra packets |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
@@ -657,7 +658,32 @@ lawlean-cli analysis codes-judge-read --verdicts <VERDICTS>
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `--verdicts` (repeatable) | `string` |  | yes | free text; accepts `@file` |  |
+| `--verdicts` (repeatable) | `string` |  | yes | free text; accepts `@file` | verdict files written by the judge |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis codes-record-check` { #analysis-codes-record-check }
+
+Validate interpretation records (units.jsonl) of the basic codes against schemas/codes_unit.v1.json (F6.2)
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.codes-record-check">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis codes-record-check <FILES>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `files` (positional) (repeatable) | `path` |  | yes | free path | interpretation record files (units.jsonl) to validate |
+| `--quiet` | `boolean` | `false` |  | switch | print only the result line of each file, not each problem |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |

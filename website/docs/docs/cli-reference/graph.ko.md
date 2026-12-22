@@ -69,6 +69,7 @@ lawlean-cli graph build --job
 |---|---|---|---|---|---|
 | `--max-term-uses` | `integer` |  |  | 자유 입력 (number) | 용어마다 남기는 용례의 최대 수. |
 | `--workers` | `integer` |  |  | 자유 입력 (number) | 법령별 관계 계산과 law.go.kr 읽기에 쓰는 프로세스 수 (0 = 8과 CPU 수 중 작은 값, 1 = 프로세스 하나). 값에 관계없이 결과는 같습니다. |
+| `--treaties` | `string` |  |  | 자유 입력 (text) | 인용된 조약명을 해소할 조약 기록입니다. 기록 파일(.json, .jsonl) 또는 trty/, trtyList/가 있는 국가법령정보 캐시 디렉터리를 지정합니다. 기본값은 끔이며, 끄면 출력이 달라지지 않습니다(LG8d). |
 | `--verbose` (공통) | `integer` |  |  | 자유 입력 (number) | 더 자세히 출력합니다. |
 | `--quiet` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
 | `--overlay` | `string` |  |  | 자유 입력 (text) | 그래프를 만들 때 쓸 시행 본문: inforce_convert 실행 또는 고정 코퍼스와 같은 구조(kr/<dir>/<kind>.md)의 디렉터리. 안의 법령은 id가 같은 고정 법령을 대신합니다. 이 실행은 변형본이며 저절로 현재 실행이 되지 않습니다. |

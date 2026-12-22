@@ -86,6 +86,7 @@ TOOLS: list[Tool] = [
     T("analysis", "codes-build", "scripts/codes_build.py", "Build one chunk IR of a basic code into Lean and unit records; optionally accept it and run lake (F6.3)", sub="build", corpora=("legalize-kr",)),
     T("analysis", "codes-build-init", "scripts/codes_build.py", "Write the empty Lean module of a basic code (registry, review sheet) from the accepted IR (F6.3)", sub="init", corpora=("legalize-kr",)),
     T("analysis", "codes-build-coverage", "scripts/codes_build.py", "Code-level coverage of the accepted IR of a basic code (F6.3)", sub="coverage", corpora=("legalize-kr",)),
+    T("analysis", "codes-record-check", "module:lawlean.codes.record", "Validate interpretation records (units.jsonl) of the basic codes against schemas/codes_unit.v1.json (F6.2)", run_as="lawlean.codes.record"),
     T("analysis", "codes-judge-packets", "scripts/codes_judge.py", "Seeded stratified sample of basic-code units and blind judge packets with rubric and seeded mutants (F6.6)", sub="packets", out_flag="out"),
     T("analysis", "codes-judge-read", "scripts/codes_judge.py", "Read the judge verdict files and print the summary (F6.6)", sub="read", out_flag="out"),
     T("analysis", "cannot-study", "scripts/cannot_study.py", "Study of 할 수 없다 in the statutes: extractor, stem classes, label packets, split by in-force status (HS1)", corpora=("legalize-kr",)),

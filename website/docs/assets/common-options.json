@@ -42,6 +42,7 @@
     "analysis.codes-chunks",
     "analysis.codes-judge-packets",
     "analysis.codes-judge-read",
+    "analysis.codes-record-check",
     "analysis.codes-units",
     "analysis.conflicts",
     "analysis.decompose",
@@ -261,6 +262,7 @@
     "analysis.codes-chunks",
     "analysis.codes-judge-packets",
     "analysis.codes-judge-read",
+    "analysis.codes-record-check",
     "analysis.codes-units",
     "analysis.conflicts",
     "analysis.decompose",
@@ -480,6 +482,7 @@
     "analysis.codes-chunks",
     "analysis.codes-judge-packets",
     "analysis.codes-judge-read",
+    "analysis.codes-record-check",
     "analysis.codes-units",
     "analysis.conflicts",
     "analysis.decompose",
@@ -695,6 +698,7 @@
     "analysis.codes-chunks",
     "analysis.codes-judge-packets",
     "analysis.codes-judge-read",
+    "analysis.codes-record-check",
     "analysis.codes-units",
     "analysis.conflicts",
     "analysis.decompose",
@@ -910,6 +914,7 @@
     "analysis.codes-chunks",
     "analysis.codes-judge-packets",
     "analysis.codes-judge-read",
+    "analysis.codes-record-check",
     "analysis.codes-units",
     "analysis.conflicts",
     "analysis.decompose",
@@ -1125,6 +1130,7 @@
     "analysis.codes-chunks",
     "analysis.codes-judge-packets",
     "analysis.codes-judge-read",
+    "analysis.codes-record-check",
     "analysis.codes-units",
     "analysis.conflicts",
     "analysis.decompose",
@@ -1803,5 +1809,5 @@
   ]
  },
  "schema": "lawlean.common-options/v1",
- "total_commands": 196
+ "total_commands": 197
 }

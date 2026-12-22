@@ -135,6 +135,7 @@ lawlean-cli collection inforce-convert --job
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
 | `--list-run` | `string` |  |  | `runs`에서 | 변환할 시행 버전 목록: inforce-list 실행(기본값: 최신). |
+| `--only` | `string` |  |  | `laws`에서 | 이 법령들(쉼표로 구분한 법령ID)만 변환하고 manifest의 나머지 항목은 그대로 둡니다. |
 | `--preset` (공통) | `string` |  |  | `presets`에서 | 저장해 둔 이 매개변수 묶음에서 시작합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
