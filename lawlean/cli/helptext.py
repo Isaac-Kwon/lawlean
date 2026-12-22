@@ -1146,6 +1146,7 @@ SUMMARY_KO: dict[str, str] = {
     "analysis.survey-legal-checks": "그래프 실행에 대한 03d 단계: 기간, 간주, 준용, 경과 규정, 법원 주석 (PA8의 입력)",
     "analysis.survey-penalty": "벌칙 기록의 비례성. 잠정이며 비율표는 소유자가 확인해야 합니다 (PA5)",
     "analysis.survey-procedure-periods": "같은 절차인데 기간이 다른 경우를 절차 명사별로, 벗어난 값과 함께 (PA8)",
+    "analysis.survey-holders": "인접 항·조문 사이에서 권리·의무 주체가 달라지는 곳(국민/누구든지, 형사피고인/형사피의자) 검토 후보 (FN7)",
     "analysis.survey-style": "근거 있는 규칙표로 본 법령과 부처별 쉬운 법령 문체 규칙 적중 수 (PA3)",
     "quality.spdx": "추적 중인 모든 소스 파일의 SPDX 라이선스 머리말 점검 또는 추가",
     "analysis.reader-similar": "비슷한 조항 찾기: 가장 가까운 상투 문구 군집 구성원과 군집의 다수 문언 (RE4)",
