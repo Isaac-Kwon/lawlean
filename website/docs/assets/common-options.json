@@ -194,6 +194,7 @@
     "export.index",
     "export.interp-index",
     "export.interp-measure",
+    "export.interp-write",
     "export.precedent",
     "export.release",
     "export.split",
@@ -424,6 +425,7 @@
     "export.index",
     "export.interp-index",
     "export.interp-measure",
+    "export.interp-write",
     "export.precedent",
     "export.release",
     "export.split",
@@ -654,6 +656,7 @@
     "export.index",
     "export.interp-index",
     "export.interp-measure",
+    "export.interp-write",
     "export.precedent",
     "export.release",
     "export.split",
@@ -880,6 +883,7 @@
     "export.index",
     "export.interp-index",
     "export.interp-measure",
+    "export.interp-write",
     "export.precedent",
     "export.release",
     "export.split",
@@ -1106,6 +1110,7 @@
     "export.index",
     "export.interp-index",
     "export.interp-measure",
+    "export.interp-write",
     "export.precedent",
     "export.release",
     "export.split",
@@ -1332,6 +1337,7 @@
     "export.index",
     "export.interp-index",
     "export.interp-measure",
+    "export.interp-write",
     "export.precedent",
     "export.release",
     "export.split",
@@ -1869,5 +1875,5 @@
   ]
  },
  "schema": "lawlean.common-options/v1",
- "total_commands": 207
+ "total_commands": 208
 }

@@ -7324,6 +7324,40 @@
       "choices": null,
       "count": false,
       "default": null,
+      "dest": "producer_override",
+      "flags": [
+       "--producer-override"
+      ],
+      "help": "JSON file with stage, run and model-rule placements applied over the stage map",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "producer_override",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "complete_only",
+      "flags": [
+       "--complete-only"
+      ],
+      "help": "skip runs whose manifest status is not complete (running, failed, ...)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "complete_only",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
       "dest": "out",
       "flags": [
        "--out"
@@ -7398,6 +7432,40 @@
       "choices": null,
       "count": false,
       "default": null,
+      "dest": "producer_override",
+      "flags": [
+       "--producer-override"
+      ],
+      "help": "JSON file with stage, run and model-rule placements applied over the stage map",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "producer_override",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "complete_only",
+      "flags": [
+       "--complete-only"
+      ],
+      "help": "skip runs whose manifest status is not complete (running, failed, ...)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "complete_only",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
       "dest": "out",
       "flags": [
        "--out"
@@ -7462,6 +7530,165 @@
       "positional": false,
       "required": false,
       "type": "int"
+     }
+    ],
+    "subcommands": {}
+   },
+   "write": {
+    "description": "",
+    "help": "write the export: blobs, split files and indexes",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "runs_root",
+      "flags": [],
+      "help": "directory of run directories (default: out/runs of the workspace)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "runs_root",
+      "positional": true,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "map",
+      "flags": [
+       "--map"
+      ],
+      "help": "stage map file (default: the one in the package)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "map",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "producer_override",
+      "flags": [
+       "--producer-override"
+      ],
+      "help": "JSON file with stage, run and model-rule placements applied over the stage map",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "producer_override",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "complete_only",
+      "flags": [
+       "--complete-only"
+      ],
+      "help": "skip runs whose manifest status is not complete (running, failed, ...)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "complete_only",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "dest",
+      "flags": [
+       "--dest"
+      ],
+      "help": "directory to write the export into (default: a new data_export run directory)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "dest",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "dry_run",
+      "flags": [
+       "--dry-run"
+      ],
+      "help": "plan the export and print the counts; write nothing",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "dry_run",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "split_bytes",
+      "flags": [
+       "--split-bytes"
+      ],
+      "help": "split files above this many bytes by law (default: the map's 50 MB)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "split_bytes",
+      "positional": false,
+      "required": false,
+      "type": "int"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "allow_data_repo",
+      "flags": [
+       "--allow-data-repo"
+      ],
+      "help": "allow a destination whose path names lawlean-data",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "allow_data_repo",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "plain",
+      "flags": [
+       "--plain",
+       "--no-tui"
+      ],
+      "help": "plain status lines instead of the live table",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_tui",
+      "positional": false,
+      "required": false,
+      "type": "bool"
      }
     ],
     "subcommands": {}
