@@ -27,7 +27,7 @@ RULE_FILES: tuple = ()
 EXTRA_INPUTS: tuple = ()
 
 THRESHOLD = 0.30           # candidates below this score are not written
-ADJ_MIN_SHARED = 3        # adjacent articles: shared key terms needed (2 when a rights holder set narrows/widens)
+ADJ_MIN_SHARED = 3        # adjacent articles: shared key terms needed (2 when both holders are rights holders: person, accused, foreigner, victim)
 ADJ_MIN_JACCARD = 0.10
 LOW_FAMILIES = {"public", "official"}   # public ~ public pairs go to low_priority.tsv
 MAX_DIST = 4               # slots apart within one group
@@ -205,8 +205,7 @@ def score_pair(a: Slot, b: Slot, dist: int, cross_article: bool, keys: tuple[set
     union = keys[0] | keys[1]
     jac = len(shared) / len(union) if union else 0.0
     if cross_article:
-        strong = len(shared) >= 2 and relation(a.holder, b.holder) in ("narrower", "wider") \
-            and (a.holder.families | b.holder.families) <= RIGHTS_FAMILIES
+        strong = len(shared) >= 2 and (a.holder.families | b.holder.families) <= RIGHTS_FAMILIES   # rights holders: 2 shared terms suffice
         if not ((len(shared) >= ADJ_MIN_SHARED and jac >= ADJ_MIN_JACCARD) or strong):
             return None
         content = min(1.0, len(shared) / 3) * 0.7

@@ -145,8 +145,9 @@ def test_adjacent_article_threshold_and_person_ranking():
         for s in sa + sb:
             s.holder = H.lexicon_holder(s.text)
         return H.cross_pairs(sa, sb)
-    two = pair("국민은 신청 서류를 제출한다.", "누구든지 신청 서류를 접수한다.")
-    assert two == []                                     # 2 shared terms, no narrower/wider: below the threshold
+    assert pair("사업자는 신청 서류를 제출한다.", "소비자는 신청 서류를 접수한다.") == []   # 2 shared terms, not rights holders
+    assert pair("국민은 신청 서류를 제출한다.", "누구든지 신청 서류를 접수한다.")           # rights holders: 2 shared suffice
+    assert pair("국민은 신청을 한다.", "누구든지 신청을 받는다.") == []                    # 1 shared term
     three = pair("국민은 신청 서류 보고서를 제출한다.", "누구든지 신청 서류 보고서를 접수한다.")
     assert three
     emp = pair("사업자는 신청 서류 보고서를 제출한다.", "소비자는 신청 서류 보고서를 접수한다.")
