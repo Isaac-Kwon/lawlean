@@ -164,7 +164,7 @@ def lexicon_holder(sent: str) -> Holder | None:
     for it in RE_ITEM.finditer(h):
         k = it.group(1)
         if k in ("국민", "모든 국민") and foreign_before(s[:start + it.start()]):
-            can.add("외국 국민")
+            can.add("외국인")          # nationals of a foreign state are 외국인
             fam.add("foreigner")
             foreign = True
         else:

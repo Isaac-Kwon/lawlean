@@ -168,9 +168,9 @@ def test_foreign_nationals_by_state_word():
         assert H.lexicon_holder(t).families == {"foreigner"}, t
     assert H.lexicon_holder("대한민국 국민은 신청할 수 있다.").families == {"person"}
     h = H.lexicon_holder("대한민국 국민이나 우방국 국민은 상을 받는다.")
-    assert h is None or "외국 국민" in h.terms or h.terms == {"국민"}
+    assert h is None or "외국인" in h.terms or h.terms == {"국민"}
     h = H.lexicon_holder("국민이나 우방국 국민도 신청한다.")
-    assert "외국 국민" in h.terms or h.terms == {"국민"}
+    assert "외국인" in h.terms or h.terms == {"국민"}
 
 
 def test_subordinate_subject_with_main_topic_is_skipped():
@@ -240,3 +240,9 @@ def test_consecutive_articles():
     assert H.consecutive("L1.A5", "L1.A5_2") and H.consecutive("L1.A5_2", "L1.A5_3") and H.consecutive("L1.A5_3", "L1.A6")
     assert not H.consecutive("L1.A6", "L1.A8") and not H.consecutive("L1.A198", "L1.A200")
     assert not H.consecutive("L1.A5", "L1.A5_3")
+
+
+def test_foreign_nationals_equal_foreigners():
+    a = H.lexicon_holder("외국인은 입국할 수 있다.")
+    b = H.lexicon_holder("지정한 국가의 국민은 입국할 수 있다.")
+    assert a.terms == b.terms and H.closeness(a, b) == 0
