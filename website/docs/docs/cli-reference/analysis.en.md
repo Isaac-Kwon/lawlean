@@ -125,6 +125,11 @@ Rule-based analyses over the corpus and the graph.
 | [`temporal`](#analysis-temporal) | Time axis over the version chain (needs full history) |
 | [`term-clusters`](#analysis-term-clusters) | Frequent terms and clusters |
 | [`term-types`](#analysis-term-types) | Rule-based term types |
+| [`terms-apply`](#analysis-terms-apply) | Term relations: add outcome columns (`explained`, `provisional`, `open`, `no` relation) to the candidates of a holders survey run; no candidate is dropped |
+| [`terms-build`](#analysis-terms-build) | Term relations: check the data files (vocab/terms) against the pinned graph, derive the closure with provenance and write a terms run |
+| [`terms-check`](#analysis-terms-check) | Term relations: consistency checks C0-C8 of a terms run (strict-subset cycles, disjoint vs `subset`, `scope`, `sources`, `readings`); exit code 1 on a conflict |
+| [`terms-lean`](#analysis-terms-lean) | Term relations: generate the Lean modules Lawlean.Terms (relations as hypothesis bundles by status, disputed readings as alternative Props) and optionally build them |
+| [`terms-status`](#analysis-terms-status) | Term relations: counts by type and status, open relations and the head of the worklist of a terms run |
 | [`translation-status`](#analysis-translation-status) | Translation status per unit (typed, structural-only, `opaque`, `unsplit`, `skipped`) with numeric anchor coverage (XK9) |
 | [`treaty-implementation`](#analysis-treaty-implementation) | Statutes that implement treaties (G2) |
 | [`treaty-refs`](#analysis-treaty-refs) | Treaty names in statutes against the law.go.kr treaty records (G1) |
@@ -3878,6 +3883,140 @@ lawlean-cli analysis term-types --job
 | `--quiet` (common) | `boolean` |  |  | switch | Print only warnings and errors. |
 | `--input-run` (repeatable) (common) | `string` |  |  | from `runs` | Use the outputs of this run as input instead of the current run of the producing stage. Repeat for several. |
 | `--preset` (common) | `string` |  |  | from `presets` | Start from this saved parameter set. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis terms-apply` { #analysis-terms-apply }
+
+Term relations: add outcome columns (`explained`, `provisional`, `open`, `no` relation) to the candidates of a holders survey run; no candidate is dropped
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.terms-apply">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis terms-apply --run <RUN> --holders <HOLDERS>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--run` | `string` |  | yes | from `runs` | Terms run that holds the data and the closure to apply. |
+| `--holders` | `string` |  | yes | free text | Holders survey run whose candidates.tsv and low_priority.tsv get the outcome columns. |
+| `--allow-conflicts` | `boolean` | `false` |  | switch | Apply even if the terms run has consistency conflicts. |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | Print plain lines instead of the dashboard. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis terms-build` { #analysis-terms-build }
+
+Term relations: check the data files (vocab/terms) against the pinned graph, derive the closure with provenance and write a terms run
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.terms-build">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis terms-build --graph <GRAPH>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--graph` | `string` |  | yes | from `runs` | Graph run with laws.jsonl and units.jsonl; every quote of the term data is checked against its unit. |
+| `--data` | `path` |  |  | from `data_dirs` | Directory with terms.tsv, relations.jsonl, anchors.tsv, families.tsv and policy.json (default: vocab/terms). |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | Print plain lines instead of the dashboard. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis terms-check` { #analysis-terms-check }
+
+Term relations: consistency checks C0-C8 of a terms run (strict-subset cycles, disjoint vs `subset`, `scope`, `sources`, `readings`); exit code 1 on a conflict
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.terms-check">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis terms-check --run <RUN>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--run` | `string` |  | yes | from `runs` | Terms run to check (an id under out/runs or a directory). |
+| `--graph` | `string` |  |  | from `runs` | Graph run for the source checks of C6 (default: the graph run the terms run was built from). |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | Print plain lines instead of the dashboard. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis terms-lean` { #analysis-terms-lean }
+
+Term relations: generate the Lean modules Lawlean.Terms (relations as hypothesis bundles by status, disputed readings as alternative Props) and optionally build them
+
+Kind: tool (a script behind one command); Resource class: `lean`
+
+<a href="../command-flow/#analysis.terms-lean">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis terms-lean --run <RUN>
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--run` | `string` |  | yes | from `runs` | Terms run whose data the Lean modules are generated from. |
+| `--install` | `boolean` | `false` |  | switch | Also write the generated files into the Lean project (lean/Lawlean/Terms). |
+| `--lean-dir` | `path` |  |  | from `lean_dirs` | Lean project directory (default: lean/ of this repository). |
+| `--build` | `boolean` | `false` |  | switch | Run `lake build Lawlean.Terms` in the Lean project and record the result. |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | Print plain lines instead of the dashboard. |
+| `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
+| `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
+| `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |
+| `--print-run-id` (common) | `boolean` |  |  | switch | Write only the new run id to standard output and all progress and log text to standard error (`RUN=$(lawlean-cli ... --print-run-id)` in a shell script); a failing command exits non-zero. |
+| `--host` (common) | `string` |  |  | from `hosts` | Address of the model server. Leave empty to use the configured one. |
+| `--allow-commit-mismatch` (common) | `boolean` |  |  | switch | With --host: submit although this checkout and the host's differ in commit (both commits are shown otherwise). |
+
+### `analysis terms-status` { #analysis-terms-status }
+
+Term relations: counts by type and status, open relations and the head of the worklist of a terms run
+
+Kind: tool (a script behind one command); Resource class: `cpu`
+
+<a href="../command-flow/#analysis.terms-status">Command flow</a>
+
+**Examples**
+
+```bash
+lawlean-cli analysis terms-status
+```
+
+| Option | Type | Default | Required | Values | Meaning |
+|---|---|---|---|---|---|
+| `--run` | `string` |  |  | from `runs` | Terms run to summarise (default: the data files of vocab/terms). |
+| `--data` | `path` |  |  | from `data_dirs` | Data directory to summarise when no run is given. |
+| `--json` | `boolean` | `false` |  | switch | Print machine-readable JSON. |
+| `--no-tui --plain` | `boolean` | `false` |  | switch | Print plain lines instead of the dashboard. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |

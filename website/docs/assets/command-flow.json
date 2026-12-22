@@ -1207,6 +1207,11 @@
     "analysis.tax-chain",
     "analysis.tax-lean-spec",
     "analysis.tax-ops",
+    "analysis.terms-apply",
+    "analysis.terms-build",
+    "analysis.terms-check",
+    "analysis.terms-lean",
+    "analysis.terms-status",
     "analysis.translation-status",
     "analysis.treaty-implementation",
     "analysis.treaty-refs",
@@ -4052,6 +4057,28 @@
     }
    ],
    "from": "graph.build",
+   "to": "analysis.terms-build"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--graph",
+     "required": false
+    }
+   ],
+   "from": "graph.build",
+   "to": "analysis.terms-check"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "edges",
+     "option": "--graph",
+     "required": true
+    }
+   ],
+   "from": "graph.build",
    "to": "analysis.translation-status"
   },
   {
@@ -5250,6 +5277,30 @@
     ]
    },
    {
+    "command": "analysis.terms-apply",
+    "options": [
+     "--run"
+    ]
+   },
+   {
+    "command": "analysis.terms-check",
+    "options": [
+     "--run"
+    ]
+   },
+   {
+    "command": "analysis.terms-lean",
+    "options": [
+     "--run"
+    ]
+   },
+   {
+    "command": "analysis.terms-status",
+    "options": [
+     "--run"
+    ]
+   },
+   {
     "command": "llm.batch-map",
     "options": [
      "--from-run"
@@ -5342,6 +5393,9 @@
    "analysis.tax-chain",
    "analysis.tax-lean-spec",
    "analysis.tax-ops",
+   "analysis.terms-apply",
+   "analysis.terms-lean",
+   "analysis.terms-status",
    "analysis.verbs",
    "llm.batch-fetch-all",
    "llm.batch-list",
@@ -5430,6 +5484,11 @@
    "analysis.tax-chain",
    "analysis.tax-lean-spec",
    "analysis.tax-ops",
+   "analysis.terms-apply",
+   "analysis.terms-build",
+   "analysis.terms-check",
+   "analysis.terms-lean",
+   "analysis.terms-status",
    "analysis.translation-status",
    "analysis.verbs",
    "llm.batch-fetch-all",
@@ -16947,6 +17006,358 @@
    "summary": "Rule-based term types",
    "summary_ko": "규칙 기반 용어 유형",
    "target": "11_term_types"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.terms-apply",
+   "inputs": [
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--run",
+     "required": true
+    }
+   ],
+   "kind": "tool",
+   "name": "terms-apply",
+   "options": {
+    "holders": {
+     "help": "Holders survey run whose candidates.tsv and low_priority.tsv get the outcome columns.",
+     "help_ko": "candidates.tsv와 low_priority.tsv에 결과 열을 더할 주체 조사 실행.",
+     "multiple": false,
+     "type": "string"
+    },
+    "run": {
+     "help": "Terms run that holds the data and the closure to apply.",
+     "help_ko": "적용할 데이터와 폐포가 든 용어 실행.",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--run",
+     "name": "run",
+     "positional": false,
+     "type": "string"
+    },
+    {
+     "flag": "--holders",
+     "name": "holders",
+     "positional": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Term relations: add outcome columns (`explained`, `provisional`, `open`, `no` relation) to the candidates of a holders survey run; no candidate is dropped",
+   "summary_ko": "용어 관계: 조사 실행의 후보에 결과 열(설명됨, 잠정, 열린 관계, 관계 없음)을 더함. 어떤 후보도 버리지 않음",
+   "target": "tool_analysis_terms_apply"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.terms-build",
+   "inputs": [
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--graph",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "terms-build",
+   "options": {
+    "graph": {
+     "help": "Graph run with laws.jsonl and units.jsonl; every quote of the term data is checked against its unit.",
+     "help_ko": "laws.jsonl과 units.jsonl이 있는 그래프 실행. 용어 데이터의 모든 인용을 해당 단위의 글과 대조합니다.",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--graph",
+     "name": "graph",
+     "positional": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Term relations: check the data files (vocab/terms) against the pinned graph, derive the closure with provenance and write a terms run",
+   "summary_ko": "용어 관계: 데이터 파일(vocab/terms)을 고정된 그래프에 맞춰 점검하고, 근거 경로가 있는 폐포를 만들어 용어 실행으로 씀",
+   "target": "tool_analysis_terms_build"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.terms-check",
+   "inputs": [
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--run",
+     "required": true
+    },
+    {
+     "artifact": "edges",
+     "from": [
+      "graph.build"
+     ],
+     "option": "--graph",
+     "required": false,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "terms-check",
+   "options": {
+    "graph": {
+     "help": "Graph run for the source checks of C6 (default: the graph run the terms run was built from).",
+     "help_ko": "C6 출처 점검에 쓸 그래프 실행(기본값: 용어 실행을 만들 때 읽은 그래프 실행).",
+     "multiple": false,
+     "type": "string"
+    },
+    "run": {
+     "help": "Terms run to check (an id under out/runs or a directory).",
+     "help_ko": "점검할 용어 실행(out/runs 아래의 id 또는 디렉터리).",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--run",
+     "name": "run",
+     "positional": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Term relations: consistency checks C0-C8 of a terms run (strict-subset cycles, disjoint vs `subset`, `scope`, `sources`, `readings`); exit code 1 on a conflict",
+   "summary_ko": "용어 관계: 용어 실행의 일관성 점검 C0-C8(엄격한 부분집합 순환, 서로소와 부분집합 충돌, 범위, 출처, 해석). 충돌이 있으면 종료 코드 1",
+   "target": "tool_analysis_terms_check"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.terms-lean",
+   "inputs": [
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--run",
+     "required": true
+    }
+   ],
+   "kind": "tool",
+   "name": "terms-lean",
+   "options": {
+    "run": {
+     "help": "Terms run whose data the Lean modules are generated from.",
+     "help_ko": "Lean 모듈을 만들 때 데이터를 읽을 용어 실행.",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--run",
+     "name": "run",
+     "positional": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "lean",
+   "secrets": [],
+   "summary": "Term relations: generate the Lean modules Lawlean.Terms (relations as hypothesis bundles by status, disputed readings as alternative Props) and optionally build them",
+   "summary_ko": "용어 관계: Lean 모듈 Lawlean.Terms 생성(관계는 상태별 가정 묶음, 이견이 있는 해석은 별도 명제). 원하면 빌드까지 실행",
+   "target": "tool_analysis_terms_lean"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.terms-status",
+   "inputs": [
+    {
+     "any_run": true,
+     "artifact": null,
+     "from": [],
+     "option": "--run",
+     "required": false
+    }
+   ],
+   "kind": "tool",
+   "name": "terms-status",
+   "options": {
+    "run": {
+     "help": "Terms run to summarise (default: the data files of vocab/terms).",
+     "help_ko": "요약할 용어 실행(기본값: vocab/terms의 데이터 파일).",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Term relations: counts by type and status, open relations and the head of the worklist of a terms run",
+   "summary_ko": "용어 관계: 유형과 상태별 개수, 열린 관계, 작업 목록의 앞부분",
+   "target": "tool_analysis_terms_status"
   },
   {
    "env": [
