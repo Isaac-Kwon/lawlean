@@ -47,7 +47,7 @@ def emit(res: Result, a, dest: Path, cache: Cache, rows: list[dict], columns: li
     n = int(getattr(a, "sample", PER_CLASS) or 0)
     if n:
         extra["sample"] = sample_per_class(rows, n)
-    meta = {**meta, "laws_filter": scope.raw if scope else [], "sample_per_class": n, "sample_seed": SEED}
+    meta = {**meta, "laws_filter": scope.wanted if scope else [], "sample_per_class": n, "sample_seed": SEED}
     method = [*method, "`--laws` restricts the run; sample.jsonl holds up to `--sample` rows per class (default 30), picked with a fixed seed.",
               "Rows are review candidates: legal discretion or an interpretation can make any of them valid."]
     res.write(dest, cache, rows, columns, counts, method, meta, chart, extra)

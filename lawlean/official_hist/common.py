@@ -224,7 +224,7 @@ def emit(res: Result, a, dest: Path, cache: Cache, rows: list[dict], columns: li
     picked = per_class_sample(rows, n) if n > 0 else []
     if n > 0:
         extra["sample"] = picked
-    meta = {**meta, "laws_filter": scope.raw if scope else [], "sample_per_class": n, "sample_rows": len(picked),
+    meta = {**meta, "laws_filter": scope.wanted if scope else [], "sample_per_class": n, "sample_rows": len(picked),
             "sample_seed": SEED}
     method = [*method, f"sample.jsonl: up to {n} rows of every class, picked with seed {SEED} for hand judgement.",
               "`--laws` restricts the run to the named laws."]

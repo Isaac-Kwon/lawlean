@@ -17,7 +17,7 @@ from lawlean.corpus import ids
 from lawlean.llmops import lawgo, lawgo_net
 from lawlean.platform import view
 
-from .common import Board, Cache, MissingData, Result
+from .common import Board, Cache, MissingData, Result, Scope  # noqa: F401  (Scope re-exported)
 from .versions import digits, eflaw_versions
 
 C = view.col
@@ -35,29 +35,6 @@ def add_scope(ap) -> None:
                     help="restrict to this law (uid, law id or title; `@file` reads one per line); repeat for several")
     ap.add_argument("--sample", type=int, default=0, metavar="N",
                     help="also write N seeded rows to sample.jsonl for hand judgement")
-
-
-class Scope:
-    """The `--laws` restriction. `has(*names)` is true when any name (uid, id or title) is selected or no restriction."""
-
-    def __init__(self, values: list[str] | None) -> None:
-        self.raw = []
-        for v in values or []:
-            if v.startswith("@"):
-                self.raw += [x.strip() for x in Path(v[1:]).read_text(encoding="utf-8").splitlines() if x.strip()]
-            elif v.strip():
-                self.raw.append(v.strip())
-        self.keys = set()
-        for v in self.raw:
-            self.keys |= {v, lawgo.norm_title(v)}
-            if v.isdigit():
-                self.keys.add("L" + v.zfill(6))
-
-    def __bool__(self) -> bool:
-        return bool(self.keys)
-
-    def has(self, *names) -> bool:
-        return not self.keys or any(n and (str(n) in self.keys or lawgo.norm_title(str(n)) in self.keys) for n in names)
 
 
 def sample_of(rows: list[dict], n: int) -> list[dict]:
@@ -88,7 +65,7 @@ def emit(res: Result, a, dest: Path, cache: Cache, rows: list[dict], columns: li
     extra = dict(extra or {})
     if a.sample and not res.sample:           # a Result built with the arguments writes sample.jsonl itself
         extra["sample"] = sample_of(rows, a.sample)
-    meta = {**meta, "laws_filter": scope.raw if scope else [], "sample": a.sample}
+    meta = {**meta, "laws_filter": scope.wanted if scope else [], "sample": a.sample}
     method = [*method, "`--laws` restricts the run to the named laws; `--sample N` writes N seeded rows to sample.jsonl."]
     res.write(dest, cache, rows, columns, counts, method, meta, chart, extra)
     patch_view(dest, {k: len(v) for k, v in extra.items()}, charts)

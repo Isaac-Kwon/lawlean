@@ -15,7 +15,6 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from lawlean.official_net.common import Scope as PinScope
 from lawlean.official_net.delegation import WHOLE, ordinance_links
 
 from .common import (C, Board, Cache, MissingData, Result, Scope, bar, emit, read_jsonl, read_lines, share, split_uid, uid_of)
@@ -136,7 +135,7 @@ def ordinance_basis(a, cache: Cache, board: Board, dest: Path) -> None:
     if not docs:
         raise MissingData(f"no ordinances (조례) in docs_ordinance.jsonl of {a.units}")
     board.step("lnkLsOrdJo")
-    links = ordinance_links(cache, board, PinScope(None, {}))
+    links = ordinance_links(cache, board, Scope(None))
     linked: dict[str, set[str]] = defaultdict(set)
     for x in links:
         linked[x["ordinance"]].add(x["ordinance_article"])
