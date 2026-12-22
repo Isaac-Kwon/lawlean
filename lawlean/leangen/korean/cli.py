@@ -93,11 +93,7 @@ def main(argv=None) -> int:
                 print("no units.jsonl (set LAWLEAN_UNITS); norms mode needs it", file=sys.stderr)
                 return 2
             units = load_units(sorted({m["src"].split(".")[0] for m in B.parse_lean(text)}))
-            norms = {n["name"]: n for n in B.parse_lean(text)}
-            for c in B.compare_file(p, conversion, units):
-                if lexicon:     # recall stays against the plain names; the reading text uses the lexicon
-                    bt = B.back_translate(norms[c["norm"]], lexicon)
-                    c = {**c, "back": bt["text"], "unreadable": bt["unreadable"]}
+            for c in B.compare_file(p, conversion, units, lexicon):
                 rows.append({"file": p.name, "name": c["norm"], "kind": "norm", "src": c["src"], "source_text": "",
                              "reading_ko": c["back"], "unreadable": c["unreadable"], "recall": c["recall"],
                              "missing_objects": c["missing_objects"]})

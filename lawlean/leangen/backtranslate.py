@@ -395,8 +395,9 @@ def source_objects(units: dict, src: str, act) -> list[str]:
     return []
 
 
-def compare(norm: dict, units: dict) -> dict:
-    bt = back_translate(norm)
+def compare(norm: dict, units: dict, lexicon: dict | None = None) -> dict:
+    """Recall and missing objects of one norm; with a lexicon the reading, and so the recall, uses its words."""
+    bt = back_translate(norm, lexicon)
     texts = [u["text"] for u in chain(units, norm["src"]) if u.get("text")]
     # the article's own 호 carry the grounds listed by "다음 각 호"
     texts += [u["text"] for k, u in sorted(units.items()) if k.startswith(norm["src"] + ".") and u.get("text")]
@@ -426,14 +427,15 @@ def report(files: list[tuple[str, list[dict]]]) -> str:
     return "\n".join(out)
 
 
-def compare_file(path: Path, conversion: dict | None = None, units: dict | None = None) -> list[dict]:
+def compare_file(path: Path, conversion: dict | None = None, units: dict | None = None,
+                 lexicon: dict | None = None) -> list[dict]:
     text = path.read_text(encoding="utf-8")
     if conversion:
         text = to_korean(text, table(conversion))
     norms = parse_lean(text)
     if units is None:
         units = load_units(sorted({n["src"].split(".")[0] for n in norms}))
-    return [compare(n, units) for n in norms]
+    return [compare(n, units, lexicon) for n in norms]
 
 
 def main(argv=None) -> int:
