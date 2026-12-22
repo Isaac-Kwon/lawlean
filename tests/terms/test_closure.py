@@ -28,6 +28,14 @@ def test_disjointness_is_inherited_by_subsets_of_both_sides():
     assert cl.derive("외국인", "재외국민@L000001").type == "disjoint"
 
 
+def test_equal_exists_only_when_both_directions_hold_and_takes_the_weaker_status():
+    d = make_data(extra_rels=[rel("TR-5", "subset", "국민", "외국인", "statutory"), rel("TR-6", "subset", "외국인", "국민", "inferred")])
+    e = Closure(d).derive("국민", "외국인")
+    assert e.type == "equal" and e.path.status == "inferred" and e.path.ids == ["TR-5", "TR-6"]
+    d = make_data(extra_rels=[rel("TR-5", "subset", "국민", "외국인", "statutory"), rel("TR-6", "subset", "외국인", "국민", "unknown")])
+    assert Closure(d).derive("국민", "외국인").type == "subset"                    # an unknown converse gives no equality
+
+
 def test_equal_is_closed_through_aliases():
     d = make_data(extra_terms=[term("모든 국민", kind="alias", base_term="국민")])
     cl = Closure(d)
@@ -39,8 +47,8 @@ def test_phrase_is_within_its_base_unless_an_explicit_relation_exists():
     d = make_data(extra_terms=[term("외국에 있는 국민@L000001.A2", kind="phrase", base_term="국민", scope_type="unit", scope="L000001.A2")])
     assert Closure(d).derive("외국에 있는 국민@L000001.A2", "국민").path.ids == ["PHRASE:외국에 있는 국민@L000001.A2"]
     d2 = make_data(extra_terms=[term("외국에 있는 국민@L000001.A2", kind="phrase", base_term="국민", scope_type="unit", scope="L000001.A2")],
-                   extra_rels=[rel("TR-7", "equal", "외국에 있는 국민@L000001.A2", "국민", "inferred", scope={"type": "unit", "uid": "L000001.A2"})])
-    assert Closure(d2).derive("외국에 있는 국민@L000001.A2", "국민").type == "equal"
+                   extra_rels=[rel("TR-7", "subset", "외국에 있는 국민@L000001.A2", "국민", "inferred", scope={"type": "unit", "uid": "L000001.A2"})])
+    assert Closure(d2).derive("외국에 있는 국민@L000001.A2", "국민").path.ids == ["TR-7"]
 
 
 def test_a_path_never_crosses_incompatible_scopes():

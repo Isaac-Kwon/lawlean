@@ -46,7 +46,7 @@ def test_open_rows_generate_only_a_comment_and_disputed_readings_are_outside_eve
     g, f = gen(d)
     b = f["Gen/Bundles.lean"]
     assert not {"TR_5", "TR_6", "TR_7"} & set(fields(b, "Statutory") + fields(b, "Inferred"))
-    assert "TR-5: disputed" in b and "TR-6: unknown" in b and "TR-7: unknown" in b
+    assert "TR-5: disputed" in b and "TR-6: unknown" in b and "TR-7: extended_by_treaty" in b
     r = f["Reading.lean"]
     assert "def «TR_5_w» : Prop := OverlapOverTime «피의자» «피고인»" in r
     assert "def «TR_5_v» : Prop := Sub «피고인» «피의자»" in r                      # direction b_in_a
@@ -121,7 +121,7 @@ def test_generated_module_of_a_small_fixture_compiles(tmp_path):
                                term("외국에 있는 국민@L000001.A2", kind="phrase", base_term="국민", scope_type="unit", scope="L000001.A2", restrictor="외국에 있는")],
                   extra_rels=[rel("TR-5", "disjoint", "피의자", "피고인", "inferred", mode="at_each_time"),
                               rel("TR-6", "overlap", "피의자", "피고인", "inferred", mode="over_time"),
-                              rel("TR-7", "equal", "외국에 있는 국민@L000001.A2", "국민", "statutory"),
+                              rel("TR-7", "subset", "외국에 있는 국민@L000001.A2", "국민", "statutory"), rel("TR-9", "subset", "국민", "외국에 있는 국민@L000001.A2", "statutory"),
                               rel("TR-8", "disjoint", "국민", "법인", "disputed", readings=rd)])
     g, f = gen(d)
     imports, bodies = [], []

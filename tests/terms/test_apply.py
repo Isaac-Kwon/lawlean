@@ -9,7 +9,7 @@ from lawlean.terms import apply as ap
 from lawlean.terms import load
 from lawlean.terms.closure import Closure
 
-from .conftest import FIX, make_data, rel, term
+from .conftest import FIX, make_data, rel, term, treaty_rel
 
 LEX = {"국민": "국민", "사람": "사람", "외국인": "외국인", "재외국민": "재외국민", "누구든지": "누구든지", "법인": "법인", "모든 국민": "국민", "누구": "누구든지"}
 
@@ -59,11 +59,19 @@ def test_open_relation_comes_first_and_keeps_its_status():
     assert j.judge("L000002.A1", "국민", "L000002.A2", "법인")["rel_outcome"] == "no_relation"        # outside its scope: the relation does not apply
 
 
-def test_treaty_extension_stays_unknown_and_open():
-    d = make_data(extra_rels=[rel("TR-6", "extended_by_treaty", "국민", "사람", "inferred", kind="treaty", scope={"type": "unit", "uid": "L000001.A2"})])
-    assert d.rel("TR-6").status == "unknown"
+def test_treaty_extension_is_inferred_so_the_outcome_is_provisional_and_names_it():
+    d = make_data(extra_rels=[treaty_rel("TR-6", scope={"type": "unit", "uid": "L000001.A2"})])
+    assert d.rel("TR-6").status == "inferred"
     r = ap.Judge(d, Closure(d), LEX).judge("L000001.A2", "국민", "L000001.A3", "누구든지")
-    assert r["rel_outcome"] == "open_relation" and r["rel_status"] == "unknown" and "TR-6" in r["rel_ids"]
+    assert r["rel_outcome"] == "explained_inferred_provisional" and "TR-6" in r["rel_ids"] and "treaty_extension" in r["rel_effect"] and r["rel_queue"] == "yes"
+    r = ap.Judge(d, Closure(d), LEX).judge("L000001.A5", "국민", "L000001.A3", "누구든지")      # outside the unit the extension does not apply
+    assert "TR-6" not in r["rel_ids"]
+
+
+def test_a_treaty_extension_left_unknown_by_policy_opens_the_row():
+    d = make_data(extra_rels=[treaty_rel("TR-6", scope={"type": "unit", "uid": "L000001.A2"})], policy={"treaty_status": "unknown"})
+    r = ap.Judge(d, Closure(d), LEX).judge("L000001.A2", "국민", "L000001.A3", "누구든지")
+    assert r["rel_outcome"] == "open_relation" and r["rel_status"] == "unknown"
 
 
 def test_no_relation_goes_to_the_worklist_ordered_by_count():
@@ -110,17 +118,20 @@ def read(p):
 
 
 def test_golden_counts_of_the_holders_candidates_with_the_seed(seed_judge):
-    """63 candidates: 54 explained (10 statutory, 44 inferred = provisional), 9 open, 0 without a relation (prototype: 54 / 9 / 0)."""
+    """63 candidates. The prototype seed gave 54 explained (10 statutory, 44 inferred) / 9 open / 0 without a relation. With TR-0035
+    dropped and the treaty extensions inferred: 57 explained (10 statutory, 47 provisional), 4 open, 2 without a relation."""
     out, work = ap.apply_rows(seed_judge, read(FIX / "holders_candidates.tsv"))
     s = ap.summarize(out)
-    assert len(out) == 63 and work == []
-    assert s["candidates"] == {"explained_by_relation/statutory": 10, "explained_inferred_provisional/inferred": 44,
-                               "open_relation/disputed/unknown": 3, "open_relation/unknown": 6}
-    assert s["candidates_prototype_form"] == {"explained_by_relation/statutory": 10, "explained_by_relation/inferred": 44,
-                                              "open_relation/disputed/unknown": 3, "open_relation/unknown": 6}
+    assert len(out) == 63
+    assert s["candidates"] == {"explained_by_relation/statutory": 10, "explained_inferred_provisional/inferred": 47,
+                               "open_relation/disputed": 3, "open_relation/unknown": 1, "no_relation": 2}
     open_ids = {i for o in out if o["rel_outcome"] == "open_relation" for i in o["rel_ids"].split("; ")}
-    assert {"TR-0059", "TR-0139", "TR-0136", "TR-0137", "TR-0138"} <= open_ids
-    assert next(o for o in out if o["uid_a"] == "L010444.A35.P1")["rel_ids"] == "TR-0035"      # 가족관계등록법 35②: status as seeded (inferred)
+    assert "TR-0059" in open_ids
+    treaty = [o for o in out if "TR-0136" in o["rel_ids"] or "TR-0137" in o["rel_ids"] or "TR-0138" in o["rel_ids"]]
+    assert treaty and all(o["rel_outcome"] == "explained_inferred_provisional" and "treaty_extension" in o["rel_effect"] for o in treaty)
+    gap = [o for o in out if o["uid_a"] == "L010444.A35.P1"]                     # 가족관계등록법 35②: TR-0035 is not recorded, so nothing explains it
+    assert gap and all(o["rel_outcome"] == "no_relation" and o["rel_ids"] == "" for o in gap)
+    assert {w["term_a"] for w in work} == {"재외국민@L010444"} and work[0]["candidates"] == 2
 
 
 def test_low_priority_rows_are_tagged_too(seed_judge):

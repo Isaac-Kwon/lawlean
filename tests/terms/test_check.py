@@ -55,12 +55,24 @@ def test_c4_proper_overlap_against_subset_and_equal():
     assert only(run(d2), "C4")
 
 
+def both(x, y, status="inferred", n=0):
+    """equal is never recorded: one subset record per direction"""
+    return [rel(f"TR-X{n}", "subset", x, y, status), rel(f"TR-Y{n}", "subset", y, x, status)]
+
+
 def test_c5_equal_across_categories_and_between_senses_of_one_homonym():
-    d = make_data(extra_rels=[rel("TR-X", "equal", "국민", "법인", "inferred")])
-    assert "different categories" in only(run(d), "C5")[0].message or "across categories" in only(run(d), "C5")[0].message
+    d = make_data(extra_rels=both("국민", "법인"))
+    assert "across categories" in only(run(d), "C5")[0].message
     d2 = make_data(extra_terms=[term("사용자#employer", category="role", sense="employer"), term("사용자#user", category="role", sense="user")],
-                   extra_rels=[rel("TR-X", "equal", "사용자#employer", "사용자#user", "inferred")])
+                   extra_rels=both("사용자#employer", "사용자#user"))
     assert "homonym" in only(run(d2), "C5")[0].message
+    d3 = make_data(extra_rels=[rel("TR-X", "subset", "국민", "법인", "inferred")])        # one direction is not equality
+    assert not only(run(d3), "C5")
+
+
+def test_c0_refuses_an_equal_record():
+    d = make_data(extra_rels=[rel("TR-X", "equal", "국민", "사람", "inferred")])
+    assert any("one subset record per direction" in f.message for f in only(run(d), "C0"))
 
 
 def test_c6_sources():
@@ -99,9 +111,9 @@ def test_c8_a_reading_that_conflicts_is_a_finding_not_a_conflict():
     assert any("TR-X/bad" in x.message for x in f)                          # external 외국인 ⊆ 국민 contradicts disjoint with TR-3
 
 
-def test_c8_on_the_repository_seed_finds_the_wide_reading_of_tr_0060():
-    f = only(run(load.load_data()), "C8", "finding")
-    assert any("TR-0060/wide_sense" in x.message for x in f)
+def test_c8_on_the_repository_seed_never_fails_the_build():
+    rep = run(load.load_data())
+    assert not rep.conflicts and all(f.severity == "finding" for f in rep.findings if f.check == "C8")
 
 
 def test_report_json_lists_every_check_and_the_conflict_flag():

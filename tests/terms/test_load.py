@@ -3,7 +3,7 @@
 from lawlean.terms import check, load
 from lawlean.terms.closure import Closure
 
-from .conftest import LAWS, UNITS, make_data, rel
+from .conftest import LAWS, UNITS, make_data, rel, treaty_rel
 
 
 def codes(rep, c):
@@ -12,18 +12,38 @@ def codes(rep, c):
 
 def test_repository_data_loads_and_is_clean_without_a_graph():
     d = load.load_data()
-    assert len(d.terms) == 101 and len(d.rels) == 140
+    assert len(d.terms) == 101 and len(d.rels) == 154
     rep = check.run_checks(d)
     assert rep.conflicts == [], [f.message for f in rep.conflicts]
-    assert all(r.status == "unknown" for r in d.rels if r.type == "extended_by_treaty")      # policy: treaty rows stay unknown
-    assert d.rel("TR-0035").status == "inferred" and d.rel("TR-0035").status_seeded is None   # kept as seeded
+    treaty = [r for r in d.rels if r.type == "extended_by_treaty"]
+    assert len(treaty) == 5 and all(r.status == "inferred" and r.raw["treaty"]["units"] for r in treaty)     # inferred, pointing at treaty units
+    assert all(u in d.treaty_units and d.treaty_units[u]["domestic_effect"] == "unknown" for r in treaty for u in r.raw["treaty"]["units"])
+    assert d.rel("TR-0035") is None                                                          # dropped on the owner's answer; the id is not reused
 
 
 def test_policy_forces_the_treaty_status_and_records_the_seeded_one():
-    d = make_data(extra_rels=[rel("TR-9", "extended_by_treaty", "국민", "사람", "inferred", kind="treaty")])
+    d = make_data(extra_rels=[treaty_rel("TR-9", status="statutory")])
     r = d.rel("TR-9")
-    assert r.status == "unknown" and r.status_seeded == "inferred" and d.policy_notes == ["TR-9: inferred -> unknown"]
-    assert r.to_json()["status_seeded"] == "inferred"
+    assert r.status == "inferred" and r.status_seeded == "statutory" and d.policy_notes == ["TR-9: statutory -> inferred"]
+    assert r.to_json()["status_seeded"] == "statutory"
+
+
+def test_treaty_extension_must_point_at_known_treaty_units_and_not_exceed_the_policy():
+    d = make_data(extra_rels=[treaty_rel("TR-9", units=("T9.A9",)), treaty_rel("TR-10", units=())])
+    msgs = " | ".join(f.message for f in check.check_structure(d))
+    assert "unknown treaty unit T9.A9" in msgs and "must point at treaty units" in msgs
+    d = make_data(extra_rels=[treaty_rel("TR-9")], policy={"status_overrides": {"TR-9": "statutory"}})
+    assert "cannot be stronger than inferred" in " ".join(f.message for f in check.check_structure(d))
+    assert not check.check_structure(make_data(extra_rels=[treaty_rel("TR-9")]))
+
+
+def test_no_relation_is_recorded_as_equal_in_the_repository_data_and_a_fixture_one_is_refused():
+    d = load.load_data()
+    assert not [r.id for r in d.rels if r.type == "equal" or r.implies == "equal"]
+    bad = make_data(extra_rels=[rel("TR-9", "equal", "외국인", "사람", "inferred", evidence="외국인은 사람이다."),
+                                rel("TR-10", "defined_as", "외국인", "사람", "statutory", kind="definition", implies="equal", evidence="외국인은 사람이다.")])
+    msgs = [f.message for f in check.check_structure(bad) if "equal" in f.message]
+    assert len(msgs) == 2 and "one subset record per direction" in msgs[0]
 
 
 def test_status_override_is_a_policy_not_a_code_path():

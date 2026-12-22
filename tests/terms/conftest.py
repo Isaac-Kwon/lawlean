@@ -56,6 +56,13 @@ BASE_RELS = [
 ]
 
 
+TREATY_UNITS = {"T1.A1": {"unit_uid": "T1.A1", "treaty": "X", "serial": "1", "article": "1", "domestic_effect": "unknown", "note": ""}}
+
+
+def treaty_rel(rid: str, a: str = "국민", b: str = "사람", status: str = "inferred", scope=None, units=("T1.A1",)) -> dict:
+    return rel(rid, "extended_by_treaty", a, b, status, scope=scope, kind="treaty", treaty={"units": list(units)})
+
+
 def make_data(extra_rels=(), extra_terms=(), policy=None, rels=None) -> Data:
     terms = [term("사람"), term("국민"), term("외국인"), term("재외국민@L000001", scope_type="law", scope="L000001"),
              term("누구든지", category="person_any"), term("법인", category="non_person")]
@@ -63,7 +70,7 @@ def make_data(extra_rels=(), extra_terms=(), policy=None, rels=None) -> Data:
     rs = [relation_from(copy.deepcopy(r)) for r in (BASE_RELS if rels is None else rels)] + [relation_from(copy.deepcopy(r)) for r in extra_rels]
     pol = dict(load.DEFAULT_POLICY)
     pol.update(policy or {})
-    data = Data({t.term_id: t for t in terms}, rs, [], {}, pol)
+    data = Data({t.term_id: t for t in terms}, rs, [], {}, pol, dict(TREATY_UNITS))
     data.policy_notes = load.apply_policy(rs, pol)
     return data
 
@@ -93,5 +100,7 @@ def write_data_dir(d: Path, data: Data) -> Path:
     with (d / "relations.jsonl").open("w", encoding="utf-8", newline="\n") as fh:
         for r in data.rels:
             fh.write(json.dumps(r.raw, ensure_ascii=False) + "\n")
+    (d / "treaty_units.tsv").write_text("unit_uid\ttreaty\tserial\tarticle\tdomestic_effect\tnote\n" + "".join(
+        "\t".join(u[c] for c in ("unit_uid", "treaty", "serial", "article", "domestic_effect", "note")) + "\n" for u in data.treaty_units.values()), encoding="utf-8")
     (d / "policy.json").write_text(json.dumps(data.policy, ensure_ascii=False), encoding="utf-8")
     return d
