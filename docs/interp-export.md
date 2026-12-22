@@ -16,6 +16,43 @@ All three take `--producer-override FILE` and `--complete-only`.
 by passing its path. Without `--out` the report is a run (`data_measure`, `data_index`) with a `manifest.json`
 (`lawlean.run/v1`, inputs and outputs with `file` and `sha256`).
 
+## Redaction and post-scan
+
+Every in-scope file is redacted before it is hashed (`lawlean/interp_export/redact.py`); the commands take no switch to turn
+this off.
+
+- Manifests (`manifest.json`): the fields `host`, `hostname`, `machine`, `node`, `user`, `username`, `login`, `home` and similar
+  are dropped at any depth. In other JSON and in JSONL a string `host`, `hostname` or `machine` value becomes `<host>`.
+- Paths: under the workspace root (and any `--redact-root`) to `<workspace>/...`, under the home directory to `<home>/...`,
+  a user path of another account that ends in `Documents/lawlean/...` to `<workspace>/...`, any other absolute user path
+  (Windows user folders, Linux and macOS home trees) and mount paths (`/mnt`, `/scratch`) to `<path>`. Separators are normalised to `/`; JSON-escaped
+  backslashes are handled. JSON is parsed and only strings are rewritten; a JSONL row or a JSON file with no hit is kept byte for
+  byte, a changed row is re-serialised.
+- Host names: replaced by `<host>` (word boundaries, case-insensitive; "Apache Spark" style technology names stay). The names are
+  never in the code: `--redact-hosts a,b`, `--redact-hosts-file FILE`, `LAWLEAN_PRIVACY_DENYLIST` /
+  `LAWLEAN_PRIVACY_DENYLIST_FILE`, or a `privacy-denylist.local.txt` in a directory above the workspace (the sources of
+  `tests/test_privacy_guard.py`); this machine's own host and user name are added.
+- E-mail addresses become `<email>` (authorship addresses of the privacy guard stay), IP addresses `<ip>` (loopback and
+  documentation ranges stay).
+- Unknown binary files (not text, not an image) are not redacted and not exported; they are listed per run in
+  `binary_excluded` of `measure.json` and in the command output. Images are copied as they are.
+- Index: sha256 and size are those of the redacted content. A changed file's entry (and the `manifest` field) carries
+  `redacted: true` and `orig_sha256`, the sha256 of the run file, so the lineage to the run directory survives. Hashes
+  quoted inside a redacted manifest are the original ones.
+- Post-scan: after `write`, the output tree is scanned for absolute user and mount paths, host tokens, e-mail and IP
+  addresses, private host names and `host` fields. Any hit fails the write (exit code 3; findings give file, line and kind, never
+  the text). In a run the result is `postscan.json`.
+
+## Second source: older `sym_run/<tag>` trees
+
+`--sym-run-root DIR` (repeatable) adds a directory of tag trees (`answers.jsonl`, `lean/`, `plan.tsv`, `report.json` or
+`report.md`, no manifest) to the scan. `lawlean/interp_export/symrun.py` synthesises a record per tag (`synthesised: true`,
+stage `sym_run`, run id `sym_run-<tag>`, model from `report.json` or `report.md`, date from a `YYYYMMDD_HHMMSS` tag or the
+report's modification time, status `synthesised`) and writes it as the tag's `manifest.json`. The map places stage `sym_run`
+in `batch` (local models) and the model rule moves haiku tags to `haiku`. `lean/L<id>.lean|json` attribute to law `L<id>`;
+`answers.jsonl` splits by its `law` key when over the threshold. Tags that hold the same bytes as a run of the main
+source share blobs (sha256); tags that differ stay separate stages.
+
 ## Tracks
 
 Four tracks per law, kept side by side and never merged:

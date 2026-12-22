@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
+from . import symrun
 from .stagemap import Placement, StageMap
 
 TEXT_EXT = {".jsonl", ".json", ".tsv", ".csv", ".md", ".lean", ".codes", ".py", ".txt", ".toml"}
@@ -25,6 +26,8 @@ class FileRec:
     sha256: str
     lines: int | None
     law: str
+    redacted: bool = False
+    orig_sha256: str | None = None      # sha256 of the run file before redaction (set only when redacted)
 
 
 @dataclass
@@ -38,6 +41,7 @@ class RunRec:
     files: list[FileRec] = field(default_factory=list)
     out_bytes: int = 0            # size of an out-of-scope run (not hashed)
     laws: list[str] = field(default_factory=list)
+    binary_skipped: list[str] = field(default_factory=list)   # unknown binary files kept out of the export
 
 
 def hash_file(path: Path) -> tuple[str, int | None]:
@@ -72,22 +76,37 @@ def _walk(d: Path) -> list[tuple[str, Path]]:
 
 
 def scan(root: Path, smap: StageMap, progress: Callable[[str, int, int], None] | None = None,
-         complete_only: bool = False) -> list[RunRec]:
+         complete_only: bool = False, redactor=None, stage_dir: Path | None = None,
+         layout: str = "runs") -> list[RunRec]:
+    """With a `redactor` (interp_export.redact.Redactor) every in-scope file is redacted before it is hashed: a changed
+    file is written under `stage_dir` and the record points there (`redacted`, `orig_sha256`); unknown binary files are
+    left out and listed in `RunRec.binary_skipped`."""
+    if (redactor is not None or layout == "sym_run") and stage_dir is None:
+        raise ValueError("stage_dir is required with a redactor or the sym_run layout")
     dirs = sorted(p for p in root.iterdir() if p.is_dir())
     recs: list[RunRec] = []
     for i, d in enumerate(dirs):
         mp = d / "manifest.json"
         manifest = None
-        if mp.is_file():
+        synth = None
+        if layout == "sym_run":
+            manifest = symrun.synth_manifest(d)
+            mp = stage_dir / "_synth" / d.name / "manifest.json"
+            mp.parent.mkdir(parents=True, exist_ok=True)
+            mp.write_text(json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+            synth = mp
+        elif mp.is_file():
             try:
                 manifest = json.loads(mp.read_text(encoding="utf-8"))
             except (OSError, ValueError):
                 manifest = None
         place = smap.place(manifest, d.name)
-        rec = RunRec(d.name, d, place, _created(manifest, d.name),
+        rec = RunRec(symrun.run_id(d.name) if synth else d.name, d, place, _created(manifest, d.name),
                      str((manifest or {}).get("status", "")) if manifest else "",
                      hash_file(mp)[0] if mp.is_file() else None)
-        files = _walk(d)
+        files = [f for f in _walk(d) if not (synth and f[0] == "manifest.json")]
+        if synth:
+            files.append(("manifest.json", synth))
         exts = set(smap.doc.get("asset_exts", []))
         if place.scope == "unplaced" and not place.stage and files and all(Path(r).suffix.lower() in exts for r, _ in files):
             place.scope, place.stage, place.reason = "out", "assets", "assets (images only)"
@@ -100,9 +119,23 @@ def scan(root: Path, smap: StageMap, progress: Callable[[str, int, int], None] |
             path_laws = {r: smap.law_of_path(r) for r, _ in kept}
             known = sorted({v for v in path_laws.values() if v} | set(param_laws))
             for r, p in kept:
+                orig = None
+                if redactor is not None:
+                    dst = stage_dir / d.name / r
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    res = redactor.file(p, dst, r)
+                    if res.kind == "binary":
+                        rec.binary_skipped.append(r)
+                        dst.unlink(missing_ok=True)
+                        continue
+                    if res.changed:
+                        orig = hash_file(p)[0]
+                        p = dst
+                    else:
+                        dst.unlink(missing_ok=True)
                 sha, lines = hash_file(p)
                 law = (path_laws[r] or "") if place.scope == "study" else (path_laws[r] or (known[0] if len(known) == 1 else "_run"))
-                rec.files.append(FileRec(r, p, p.stat().st_size, sha, lines, law))
+                rec.files.append(FileRec(r, p, p.stat().st_size, sha, lines, law, orig is not None, orig))
             rec.laws = sorted({f.law for f in rec.files})
         elif place.scope != "skipped":
             rec.out_bytes = sum(p.stat().st_size for _, p in files)
