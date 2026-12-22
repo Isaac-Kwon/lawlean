@@ -13,7 +13,7 @@ import re
 
 # (pattern at the end of the clause, modality). The pattern is removed; what remains ends with the verb form.
 MODAL_TAILS = [
-    (re.compile(r"서는\s*아니\s*된다$"), "prohibition"),
+    (re.compile(r"(?<![에로디기])서[는도]?\s*(?:아니|안)\s*된다$"), "prohibition"),        # 하여서는 / 해서는 / 하여서도 ... : the connective 서 is part of the tail
     (re.compile(r"\s*아니\s*된다$"), "prohibition"),
     (re.compile(r"\s*안\s*된다$"), "prohibition"),
     (re.compile(r"\s*수\s*없다$"), "cannot"),
@@ -47,6 +47,23 @@ LIGHT = ("하다", "되다", "받다")         # noun + light verb → the noun 
 JOSA_TAIL = re.compile(r"(을|를|이|가|은|는|의|에|에게|으로|로|과|와|도)$")
 
 
+_CONTRACTED = (("려", "리다"), ("쳐", "치다"), ("져", "지다"), ("퍼", "프다"), ("써", "쓰다"), ("켜", "키다"),
+               ("혀", "히다"), ("겨", "기다"), ("녀", "니다"), ("워", "우다"), ("춰", "추다"), ("줘", "주다"))
+
+
+def _dict_form(w: str) -> str:
+    """Dictionary form of the verb word left in front of a stripped "서는 아니 된다": 먹어 → 먹다, 빌려주어 → 빌려주다, 버려 → 버리다,
+    and a vowel stem whose 서 was cut with the tail (가져가 → 가져가다, 보내 → 보내다)."""
+    for end, rep in _CONTRACTED:
+        if w.endswith(end) and (len(w) > 1 or end in ("줘", "써", "켜")):
+            return w[: -len(end)] + rep
+    if w.endswith("여") and not w.endswith("하여"):      # 것이어서 → 것여: noun + 이어
+        return w[:-1] + "이다"
+    if w.endswith(("어", "아", "여")):
+        return w[:-1] + "다"
+    return w + "다"
+
+
 def lemma(clause: str) -> tuple[str, str, str] | None:
     """(action_key, lemma, modality) of a clause, or None. action_key is the noun for noun+하다/되다 and
     noun+받다 (승인받다), else the verb lemma."""
@@ -55,8 +72,11 @@ def lemma(clause: str) -> tuple[str, str, str] | None:
     if not c:
         return None
     mod = "declarative"
+    via_seo = False           # the tail took the connective with it ("해서는 안 된다"): what is left is the stem or its -어/-아/-여 form
     for rx, m in MODAL_TAILS:
-        if rx.search(c):
+        mt = rx.search(c)
+        if mt:
+            via_seo = mt.group(0).startswith("서")
             c = rx.sub("", c)
             mod = m
             break
@@ -77,6 +97,8 @@ def lemma(clause: str) -> tuple[str, str, str] | None:
     if lem is None:
         if w.endswith("다"):
             lem = w
+        elif via_seo:
+            lem = _dict_form(w)
         else:
             return None
     # causative "X하게 하다" / "X하도록 하다": the caused action carries the meaning
