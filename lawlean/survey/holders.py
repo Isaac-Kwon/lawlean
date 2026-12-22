@@ -82,7 +82,7 @@ RE_COND_AFTER = re.compile(r"[^.]*?(?:경우|때|면)(?:[에는도]|\s)")
 RE_HOMONYM_INSPECT = re.compile(r"검사(?:를|에|의|ㆍ|결과|기관|기준|방법|항목|대상|수수료|신청|비용|원)|(?:정기|수시|안전|자체|품질|성능|확인|사용전)\s*검사")
 RE_HOMONYM_USER = re.compile(r"(?:시설|설비|제품|가스|장비|기계|기구|건축물|시스템|서비스|프로그램|컴퓨터|물품|선박|차량)\w*\s*(?:의\s*)?사용자")
 RE_FOREIGN_NAT = re.compile(r"(?<!대한민)(?<!민)국(?:가)?의\s*(?:모든\s*)?$|(?<![가-힣])그\s*국가의\s*$")
-RE_AUDIENCE = re.compile(r"(?:일반|불특정|해당|관계)\s*$")
+RE_AUDIENCE = re.compile(r"(?:일반|불특정)\s*$")
 
 
 def _reject(s: str, m, rx_is_subj: bool) -> bool:
