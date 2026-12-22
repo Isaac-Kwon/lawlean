@@ -207,6 +207,8 @@ BY_NAME: dict[str, str] = {
 BY_COMMAND: dict[str, dict[str, str]] = {
     "graph.lawmap-domain-table": {"write": "Rewrite vocab/ministry_domain.tsv from the ministries at the corpus pin.",
                                   "check": "Compare the table with what the rules make; exit 1 if it differs."},
+    "export.interp-measure": {"runs_root": "Directory of run directories to scan (default: out/runs of the workspace).", "map": "Stage map file that places runs into producer tracks (default: the one in the package).", "top": "How many of the largest files to list.", "json": "Print the report as JSON instead of text."},
+    "export.interp-index": {"runs_root": "Directory of run directories to scan (default: out/runs of the workspace).", "map": "Stage map file that places runs into producer tracks (default: the one in the package)."},
     "graph.compare-graphs": {"out": "Directory with the pinned graph, for lookups.", "to": "Directory the comparison is written to."},
     "llm.batch-list": {"json": "Print the batches as JSON."},
     "lean.to-korean": {"lean": "Lean files to read (a norm or a declaration each gets a Korean reading); or use --law.",
@@ -339,6 +341,10 @@ STAGE_PARAM: dict[tuple[str, str], str] = {
 
 # Korean help text for every English help text above (and the texts written in schema.py), keyed by the English text.
 KO: dict[str, str] = {
+    "Print the report as JSON instead of text.": "보고서를 글 대신 JSON으로 출력.",
+    "Directory of run directories to scan (default: out/runs of the workspace).": "훑어볼 실행 디렉터리들의 디렉터리 (기본값: 작업 공간의 out/runs).",
+    "Stage map file that places runs into producer tracks (default: the one in the package).": "실행을 생산자 갈래로 나누는 단계 지도 파일 (기본값: 패키지에 든 파일).",
+    "How many of the largest files to list.": "나열할 가장 큰 파일의 수.",
     "Lean files to read (a norm or a declaration each gets a Korean reading); or use --law.": "한국어로 읽을 Lean 파일. 규범이나 선언마다 한국어 읽기를 만듭니다. --law로 대신할 수 있습니다.",
     "Law uid whose Lean files under lean/Lawlean are read, for example L011357.": "lean/Lawlean 아래에서 읽을 Lean 파일의 법령 uid (예: L011357).",
     "conversion.json of a pure.lean input; turns the ASCII identifiers back into the statute's terms.": "pure.lean 입력의 conversion.json. ASCII 식별자를 법령의 용어로 되돌립니다.",
