@@ -4,7 +4,7 @@
 `TypedEmitter` is the symbol emitter plus one check. When a symbol name carries a number that the statute text of its
 unit also carries (`quantity.text_quantities`), and value, comparison word, relation to an event and base are the same
 (`quantity.agree`), the atom becomes a typed predicate of lean/Lawlean/Quantity.lean: `lead` for "N일 전까지",
-`shareIs` for a share of a base ("재적의원 3분의 2 이상"). Otherwise the atom is exactly what the plain emitter makes of
+`shareIs` for a share of a base ("재적의원 3분의 2 이상", "반수 이상", "3할"), `span` for "N일 이내/이상" only when the text has the same period and comparison word (XK6d). Otherwise the atom is exactly what the plain emitter makes of
 it. Units are never converted (1년 is not 12개월). Each decision is recorded on the use record (`agree`) and counted
 (`agree_<reason>`), so the review tables show what was typed and why the rest was kept.
 """
@@ -18,6 +18,7 @@ class TypedEmitter(Emitter):
     def __init__(self, *a, **kw):
         super().__init__(*a, **kw)
         self._agreed: tuple | None = None
+        self._span_why: str | None = None
 
     def _unit_text_quantities(self) -> list[dict]:
         """The quantities of the statute text of the owning unit (the nearest ancestor with a text when it has none)."""
@@ -26,8 +27,23 @@ class TypedEmitter(Emitter):
             uid = uid.rpartition(".")[0]
         return QT.text_quantities(self.texts[uid]) if uid else []
 
+    def _span_text_ok(self, stem, v) -> bool:
+        """XK6d: `Quantity.span` for 30일 이내 / 30일 이상 only when the unit's statute text has the same period with the
+        same comparison word (same logic as `agree`); otherwise the plain atom stays. Counted as `agree_span` or
+        `agree_span_<reason>`. No text: no change."""
+        if not self.texts:
+            return True
+        facts = QT.span_facts(stem, v)
+        if facts is None:
+            return True
+        tv, why = QT.agree(facts, self._unit_text_quantities())
+        self.qcount["agree_span" if tv else "agree_span_" + why] += 1
+        self._span_why = "span" if tv else "span_" + why
+        return bool(tv)
+
     def _q_lean(self, stem, vals, args, name):
         self._agreed = None
+        self._span_why = None
         if self.texts and len(vals) == 1 and vals[0]["t"] != "ref":
             facts = QT.atom_facts(stem, vals[0])
             money = facts.value["t"] == "money" and stem == QT.SLOT and facts.cmp
@@ -69,5 +85,8 @@ class TypedEmitter(Emitter):
         lean = super()._quantity_atom(name, args)
         if len(self.quses) > n and self._agreed:
             self.quses[-1]["agree"] = self._agreed[0]
+        elif len(self.quses) > n and self._span_why:
+            self.quses[-1]["agree"] = self._span_why
+        self._span_why = None
         self._agreed = None
         return lean

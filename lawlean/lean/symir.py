@@ -542,6 +542,11 @@ class Emitter:
         self.quses.append(rec)
         return None
 
+    def _span_text_ok(self, stem, v) -> bool:
+        """Does the statute text of the unit agree with a name-only span (N일 이내/이상)? The plain emitter has no
+        text, so it keeps the name's reading; `TypedEmitter` checks."""
+        return True
+
     def _q_lean(self, stem, vals, args, name):
         """(Lean, how): a meaning from Quantity.lean when the stem has one, else a predicate over the values."""
         argv = " ".join(map(var_ident, args))
@@ -553,6 +558,8 @@ class Emitter:
                         "le" if stem in _SPAN_WITHIN and not cmp else
                         "ge" if stem in _SPAN_AFTER and not cmp else
                         "lt" if stem in _SPAN_BEFORE_END and not cmp else None)
+                if span and span != "eq" and stem in _SPAN_BOUNDED and cmp and not self._span_text_ok(stem, v):
+                    span = None                  # the statute text does not say it: the plain atom below
                 if span and span != "eq":
                     return f"(Quantity.span .{span} ({QT.lean_period(base)}) w {argv})", "span"
             if stem == QT.SLOT and len(args) == 1:
