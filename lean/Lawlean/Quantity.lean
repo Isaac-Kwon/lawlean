@@ -207,6 +207,13 @@ def shareIs (c : Cmp) (b : ShareBase) (num den : Nat) : World → Entity → Ent
 def ageIs (c : Cmp) (n : Nat) : World → Entity → Prop :=
   fun w x => c.test (age w x) n
 
+/-- the amount of money (in won, as written: no conversion of 천원, 만원 …) an entity stands for (facts of the world) -/
+opaque amountOf : World → Entity → Nat
+
+/-- the amount of x stands in relation c to `won` won (100만원 이하 = `moneyIs .le 1000000`) -/
+def moneyIs (c : Cmp) (won : Nat) : World → Entity → Prop :=
+  fun w x => c.test (amountOf w x) won
+
 /-! ## regression checks: exact values, calendar not converted -/
 
 example : mkRat 5 100 = mkRat 1 20 := by decide +kernel

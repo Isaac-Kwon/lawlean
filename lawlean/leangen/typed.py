@@ -30,7 +30,8 @@ class TypedEmitter(Emitter):
         self._agreed = None
         if self.texts and len(vals) == 1 and vals[0]["t"] != "ref":
             facts = QT.atom_facts(stem, vals[0])
-            if facts.rel or facts.base:         # only atoms that say more than a bare value can disagree on it
+            money = facts.value["t"] == "money" and stem == QT.SLOT and facts.cmp
+            if facts.rel or facts.base or money:   # only atoms that say more than a bare value can disagree on it
                 tv, why = QT.agree(facts, self._unit_text_quantities())
                 out = QT.typed_predicate(facts, tv, len(args), " ".join(map(var_ident, args))) if tv else None
                 if tv and not out:
@@ -41,8 +42,30 @@ class TypedEmitter(Emitter):
                     return out
         return super()._q_lean(stem, vals, args, name)
 
+    def _majority_atom(self, name, args):
+        """과반수 of 재적/출석 (no digit in the name): `shareIs .gt base 1 2` where the statute text says the same."""
+        facts = QT.majority_facts(name) if self.texts and len(args) == 2 else None
+        if not facts:
+            return None
+        tv, why = QT.agree(facts, self._unit_text_quantities())
+        argv = " ".join(map(var_ident, args))
+        out = QT.typed_predicate(facts, tv, len(args), argv) if tv else None
+        self.qcount["agree_" + (out[1] if out else why)] += 1
+        if not out:
+            return None
+        v = self.vocab.get(name)
+        rec = {"owner": self.owner, "src": self.owner_src, "name": name, "kind": v["kind"] if v else "undeclared",
+               "arity": len(args), "status": "typed", "stem": name, "values": [facts.value], "how": "share",
+               "agree": "share"}
+        self.qcount["typed"] += 1
+        self.qcount["typed_share"] += 1
+        self.quses.append(rec)
+        return out[0]
+
     def _quantity_atom(self, name, args):
         n = len(self.quses)
+        if not any(ch.isdigit() for ch in name):
+            return self._majority_atom(name, args)
         lean = super()._quantity_atom(name, args)
         if len(self.quses) > n and self._agreed:
             self.quses[-1]["agree"] = self._agreed[0]

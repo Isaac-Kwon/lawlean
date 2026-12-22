@@ -742,6 +742,13 @@ def literal(text: str) -> dict:
 SHARE_BASES = {"재적": "enrolled", "출석": "present"}
 _BEFORE_STEMS = {"□전", "□전까지", "□전에", "□전의"}
 _BASE_STEM = re.compile(r"^(재적|출석)[가-힣]{0,6}□$")
+_MAJORITY_NAME = re.compile(r"^(재적|출석)(?:위원|의원|이사|사원|주주|구성원|인원|회원|대의원)?(?:의)?과반수$")
+
+
+def majority_facts(name: str) -> AtomFacts | None:
+    """과반수 has no digit, so `parse_name` skips it: `재적위원과반수` is read here as more than 1/2 of 재적."""
+    m = _MAJORITY_NAME.match(name)
+    return AtomFacts({"t": "ratio", "num": 1, "den": 2}, "gt", None, m[1]) if m else None
 
 
 @dataclass
@@ -797,10 +804,13 @@ def agree(facts: AtomFacts, text_values: list[dict]) -> tuple[dict | None, str]:
 def typed_predicate(facts: AtomFacts, tv: dict, nargs: int, argv: str) -> tuple[str, str] | None:
     """(Lean term, kind) for an agreed atom, or None when the wording has no typed predicate (the atom is kept).
     `before` periods → `Quantity.lead` (args: the reference event, the timed event); shares of a base →
-    `Quantity.shareIs` (args: the body, the persons)."""
+    `Quantity.shareIs` (args: the body, the persons); 과반수 is the share `.gt 1/2`; an amount of won with a
+    comparison word over one entity → `Quantity.moneyIs`."""
     v = facts.value
     if facts.rel == "before" and v["t"] == "period" and nargs == 2:
         return f"(Quantity.lead ({lean_period(v)}) w {argv})", "lead"
     if v["t"] == "ratio" and facts.cmp and facts.base in SHARE_BASES and nargs == 2:
         return (f"(Quantity.shareIs .{facts.cmp} .{SHARE_BASES[facts.base]} {v['num']} {v['den']} w {argv})", "share")
+    if v["t"] == "money" and facts.cmp and facts.rel is None and nargs == 1:
+        return f"(Quantity.moneyIs .{facts.cmp} {v['won']} w {argv})", "money"
     return None
