@@ -1,0 +1,31 @@
+# FORMAT TEST ONLY: a hand-written stub for 헌법 제1-3조. It is not an interpretation and is not used for anything but tests.
+code 헌법
+chunk constitution-901
+
+word 국민 reuse Lawlean.Base.«국민» "a person holding Korean nationality"
+word 영토 Territory "the land area of the State"
+word 한반도 KoreanPeninsula "the Korean Peninsula"
+
+article A1 Republic
+  unit: A1.P1 | declaration
+  unit: A1.P2 | declaration
+  reading: P1 | The State is a republic with a democratic character; the clause states a form of State and gives no individual claim.
+  reading: P2 | Sovereignty rests with the nationals and all public power derives from them.
+  assumption: SovereigntyIsNormative | The statement about sovereignty is a rule of constitutional law and not only a political declaration. | Common reading of constitutional texts; the wording alone does not say. | The clause is a statement of principle without a rule of its own.
+  question: Does "모든 권력" include the power of private associations or only public power?
+  candidate: gap | The text does not say by which organs the nationals exercise sovereignty; later articles answer this. | A41, A67
+  precedent: 주권 | What the exercise of sovereignty by nationals covers in a dispute about a referendum.
+
+article A2 Nationality
+  unit: A2.P1 | delegation | reservation=byStatute
+  unit: A2.P2 | stateDuty | holder=overseasNational reservation=asStatuteProvides
+  reading: P1 | Who is a national is decided by statute; the Constitution gives no criterion.
+  reading: P2 | The State owes protection to nationals who live abroad, in the shape the statute gives it.
+  xref: 위임 | L001435.A2 | the nationality statute fills in P1
+  precedent: 보호할 의무 | How far the duty of protection reaches before a statute gives it content.
+
+article A3 NationalTerritory
+  unit: A3 | declaration
+  reading: - | The territory is the Korean Peninsula and its attached islands.
+  question: Does the clause fix a border or only name the area?
+  xref: 특칙 | A4 | the unification clause in the next article qualifies how the territory is treated
