@@ -106,7 +106,7 @@ every law of its run.
 
 ```
 interp/
-  index.json                         tracks, laws, entry counts, stage_map sha256
+  index.json                         tracks, laws, entry counts, aliases (code slug -> law uid), stage_map sha256
   blobs/<track>/<aa>/<sha256>        content-addressed; one blob per distinct file content within a track
   laws/<law>/<track>/stages.json     the stage index (below)
   studies/<stage>/stages.json        same index for the study section (files carry `law` only when the path names one)
@@ -149,9 +149,18 @@ adds that no earlier stage had. Also: the largest files, every file over the spl
 by law (key, number of parts, largest part), the over-threshold files that cannot be split, the unplaced runs, and the
 out-of-scope stages with their sizes.
 
+## Aliases
+
+The runs of the six basic codes and the constitution are filed under ASCII slugs (`lawlean/codes/units.py` `ASCII`: constitution,
+civil, civil_procedure, commercial, criminal, criminal_procedure; `_run` holds multi-law files and has no alias). `index.json` carries
+`aliases`, `{slug: law uid}`, so a viewer can show them on the law page. The uid is read from the front matter of the code's corpus
+file (`units.CODES`, `corpus.ids.law_uid`), never hard-coded: `--corpus-repo DIR` (default `data/legalize-kr` of the workspace; a
+missing checkout gives `{}`), code in `lawlean/interp_export/aliases.py`. Exports from before `aliases` have none; the viewer then
+finds the six laws by title in its law index.
+
 ## Viewer
 
 The web viewer reads this layout (`app/data/src/interp.ts`, `InterpReader` in `docs/contracts/datasource.ts`): `#/interp` lists the
-study stages and the laws with outputs, a law page has an "Interpretation outputs" panel with the tracks present. `.lean` blobs are read
+study stages and the laws with outputs, a law page has an "Interpretation outputs" panel with the tracks present (including those filed under an alias slug of the law, labelled by their key). `.lean` blobs are read
 from the Lean tree, all others from the data site; files whose path has a `batches` component are not on Pages and are shown as
 repository-only with a link. See `app/AGENTS.md`.

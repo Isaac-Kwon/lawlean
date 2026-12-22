@@ -5,27 +5,24 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 
 // The interpretation fixture (data/scripts/make-interp-fixtures.py) is served under the data and Lean sites' paths;
-// the law of the main fixtures, L011357, is given the same outputs as the code slug `civil` so that its law page has some.
+// the fixture's alias civil -> L011357 puts the civil code's outputs on the law page of the main fixtures' law.
 const root = join(import.meta.dirname, "..", "..", "data", "fixtures", "interp");
 const send = (rel: string, tree: "data" | "lean") => readFile(join(root, tree, ...rel.split("/")));
 
 async function serveInterp(page: Page) {
   await page.route("**/lawlean-data/interp/**", async (route) => {
     const rel = new URL(route.request().url()).pathname.replace(/^.*\/lawlean-data\//, "");
-    let body: string | Buffer;
     try {
+      let body: string | Buffer = await send(rel, "data");
       if (rel === "interp/index.json") {
-        const index = JSON.parse((await send(rel, "data")).toString());
-        index.laws["L011357/free"] = 1;
+        const index = JSON.parse(body.toString());
         index.lean_split.url = "../lawlean-lean/";
         body = JSON.stringify(index);
-      } else {
-        body = await send(rel.replace("interp/laws/L011357/", "interp/laws/civil/"), "data");
       }
+      return await route.fulfill({ body, contentType: "text/plain; charset=utf-8" });
     } catch {
       return route.fulfill({ status: 404, body: "" });
     }
-    return route.fulfill({ body, contentType: "text/plain; charset=utf-8" });
   });
   await page.route("**/lawlean-lean/**", async (route) => {
     const rel = new URL(route.request().url()).pathname.replace(/^.*\/lawlean-lean\//, "");
@@ -57,6 +54,7 @@ test("a law page offers its tracks; Lean files come from the Lean site; batches 
   await expect(page.getByTestId("interp-notice")).toBeVisible();
   await expect(page.getByTestId("interp-track-free")).toBeVisible();
   await expect(page.getByTestId("interp-track-haiku")).toHaveCount(0);
+  await expect(page.getByTestId("interp-key").first()).toHaveText("civil");
   await page.getByTestId("interp-entry").locator("summary").click();
   await page.getByTestId("interp-entry").getByRole("row", { name: /Civil\.lean/ }).getByTestId("interp-view").click();
   await expect(page.getByTestId("interp-file")).toContainText("def civil_a1");

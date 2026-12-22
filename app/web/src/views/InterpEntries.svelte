@@ -7,7 +7,7 @@
   import InterpFileView from "./InterpFile.svelte";
 
   // Stage entries of one law and track (or of a study stage), each with its files and a file viewer.
-  let { source, track, entries }: { source: Source; track: InterpTrack | "studies"; entries: InterpEntry[] } = $props();
+  let { source, track, entries, law = "" }: { source: Source; track: InterpTrack | "studies"; entries: (InterpEntry & { key?: string })[]; law?: string } = $props();
 
   /** The viewed file of each entry (key: run id and stage), and of a split file the viewed part. */
   let viewing = $state<Record<string, { file: InterpFile; part?: number } | undefined>>({});
@@ -30,6 +30,7 @@
   <details class="entry" data-testid="interp-entry">
     <summary>
       <b>{e.stage}</b> <span class="muted small">{e.date.replace("T", " ")}</span>
+      {#if e.key && e.key !== law}<span class="badge" data-testid="interp-key" title={t("Filed under this key")}>{e.key}</span>{/if}
       <span class="badge">{e.status}</span> <span class="badge">{e.producer}</span>
       <span class="muted small">{e.counts.files} {t("Files").toLowerCase()} · {formatBytes(e.counts.bytes)}</span>
     </summary>

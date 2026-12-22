@@ -129,7 +129,7 @@ class Result:
 
 
 def export(recs: list[RunRec], smap: StageMap, dest: Path, dry: bool = False, split_bytes: int | None = None,
-           progress: Callable[[str, int, int], None] | None = None) -> Result:
+           progress: Callable[[str, int, int], None] | None = None, aliases: dict[str, str] | None = None) -> Result:
     thr = split_bytes or smap.split_threshold
     res = Result()
     uniq: dict[tuple[str, str], FileRec] = {}
@@ -198,5 +198,6 @@ def export(recs: list[RunRec], smap: StageMap, dest: Path, dry: bool = False, sp
                        "map_sha256": hashlib.sha256(json.dumps(smap.doc, sort_keys=True).encode()).hexdigest(),
                        "override_sha256": smap.override_sha256,
                        "laws": {f"{law}/{track}": len(d["entries"]) for (law, track), d in laws.items()},
+                       "aliases": dict(sorted((aliases or {}).items())),
                        "split_files": res.split_files, "blobs": res.blobs})
     return res

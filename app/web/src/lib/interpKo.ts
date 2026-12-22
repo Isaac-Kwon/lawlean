@@ -18,6 +18,7 @@ addKorean({
   "Placed by": "분류 근거",
   "Files": "파일",
   "Lines": "줄 수",
+  "Filed under this key": "이 키로 분류됨",
   "Size": "크기",
   "Changes from the previous entry": "이전 항목과의 차이",
   "added": "추가",

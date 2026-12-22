@@ -9,7 +9,8 @@
   // The interpretation outputs of one law (a uid, or a code slug such as `civil`): a track chooser, then the stage entries.
   let { source, law }: { source: Source; law: string } = $props();
   let chosen = $state<InterpTrack | "">("");
-  const tracks = $derived(source.interpLaws().then((ls) => ls.find((l) => l.law === law)?.tracks ?? []));
+  // The law's own key and the code slugs that are aliases of it (the base codes are filed under slugs).
+  const tracks = $derived(source.interpLawTracks(law));
   const track = (all: { track: InterpTrack }[]): InterpTrack | "" => (all.some((x) => x.track === chosen) ? chosen : (all[0]?.track ?? ""));
 </script>
 
@@ -23,14 +24,12 @@
         <p class="notice small" data-testid="interp-notice">{t("Model output, not compiled and not legal advice. Lean files here were not checked by the Lean compiler; findings are candidates for review.")}</p>
         <div class="toolbar" role="tablist" aria-label={t("Track")}>
           {#each all as x (x.track)}
-            <button type="button" role="tab" aria-selected={cur === x.track} class:on={cur === x.track} data-testid="interp-track-{x.track}" onclick={() => (chosen = x.track)}>{t(x.track)} <span class="muted small">{x.entries}</span></button>
+            <button type="button" role="tab" aria-selected={cur === x.track} class:on={cur === x.track} data-testid="interp-track-{x.track}" onclick={() => (chosen = x.track)}>{t(x.track)} <span class="muted small">{x.entries.length}</span></button>
           {/each}
         </div>
         <p class="muted small">{t("Tracks are kept side by side and never merged.")}</p>
         {#key cur}
-          <Async promise={source.interpStages(law, cur)}>
-            {#snippet children(entries)}<InterpEntries {source} track={cur as InterpTrack} {entries} />{/snippet}
-          </Async>
+          <InterpEntries {source} track={cur as InterpTrack} entries={all.find((x) => x.track === cur)?.entries ?? []} {law} />
         {/key}
       {/if}
     {/snippet}

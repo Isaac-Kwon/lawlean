@@ -9,7 +9,8 @@ import {
   blobRel, capText, formatBytes, isBatchPath, isLeanPath, lawsOf, parseIndex, parseStages, repoUrl, textKind, tracksOf,
 } from "../src/interp";
 import { StaticSource, type Fetch } from "../src/static";
-import { fixtureSource } from "./helpers";
+import { aliasesByTitle, keysFor } from "../src/interp";
+import { BASE, fileFetch, fixtureSource } from "./helpers";
 
 const DATA = "http://data.test/interp/data/";
 const root = join(import.meta.dirname, "..", "fixtures", "interp");
@@ -44,6 +45,8 @@ describe("interp parsing", () => {
     expect(tracksOf(index, "civil").map((x) => x.track)).toEqual(["free"]);
     expect(tracksOf(index, "nothing")).toEqual([]);
     expect(index.lean_split?.url).toBe("../lean/");
+    expect(index.aliases?.civil).toBe("L011357");
+    expect(Object.keys(index.aliases!).sort()).toEqual(["civil", "civil_procedure", "commercial", "constitution", "criminal", "criminal_procedure"]);
   });
 
   it("rejects other documents and skips malformed entries", () => {
@@ -152,6 +155,57 @@ describe.each([[false], [true]])("StaticSource interp (packed: %s)", (packed) =>
   });
 });
 
+describe("law pages merge the tracks filed under slugs", () => {
+  /** The main fixtures (laws.tsv with L011357 titled 민법) plus the interp fixture, its `aliases` kept or removed. */
+  function mixed(withAliases: boolean): StaticSource {
+    const fetchMixed: Fetch = async (url) => {
+      const rel = url.slice(BASE.length);
+      if (rel.startsWith("interp/")) {
+        let text = readFileSync(join(root, "data", ...rel.split("/")), "utf8");
+        if (rel === "interp/index.json" && !withAliases) {
+          const doc = JSON.parse(text) as Record<string, unknown>;
+          delete doc.aliases;
+          text = JSON.stringify(doc);
+        }
+        return new Response(text);
+      }
+      const res = await fileFetch(url);
+      return rel === "index/laws.tsv" ? new Response((await res.text()).replace("개인정보 보호법\t법률", "민법\t법률")) : res;
+    };
+    return new StaticSource(BASE, fetchMixed);
+  }
+
+  it.each([[true], [false]])("L011357 gets the civil code's outputs (aliases in the index: %s)", async (withAliases) => {
+    const s = mixed(withAliases);
+    expect((await s.interpAliases()).civil).toBe("L011357");
+    const tracks = await s.interpLawTracks("L011357");
+    expect(tracks.map((t) => t.track)).toEqual(["free"]);
+    expect(tracks[0]!.entries.map((e) => e.key)).toEqual(["civil"]);
+    expect(tracks[0]!.entries[0]!.stage).toBe("f6_noharness");
+    // a law that has its own key and no alias keeps only its own tracks
+    expect((await s.interpLawTracks("L000001")).map((t) => t.track)).toEqual(["haiku"]);
+    expect(await s.interpLawTracks("L011468")).toEqual([]);
+  });
+
+  it("merges own and aliased entries of one track, in date order", () => {
+    expect(keysFor("L1", { civil: "L1", criminal: "L2", a: "L1" })).toEqual(["L1", "a", "civil"]);
+    expect(keysFor("L1", {})).toEqual(["L1"]);
+  });
+
+  it("finds codes by title and drops ambiguous ones", () => {
+    const laws = [
+      { law_uid: "L1", title: "민법", kind: "법률" }, { law_uid: "L2", title: "민법", kind: "군정법령" },
+      { law_uid: "L3", title: "대한민국헌법", kind: "헌법" }, { law_uid: "L4", title: "형법", kind: "법률" }, { law_uid: "L5", title: "형법", kind: "법률" },
+    ];
+    expect(aliasesByTitle(laws)).toEqual({ civil: "L1", constitution: "L3" });
+  });
+
+  it("has no aliases for a data set without interp", async () => {
+    expect(await fixtureSource().interpAliases()).toEqual({});
+    expect(await fixtureSource().interpLawTracks("L011357")).toEqual([]);
+  });
+});
+
 describe("data sets without interp", () => {
   it("gives empty results, not errors", async () => {
     const s = fixtureSource();
@@ -167,6 +221,8 @@ describe("data sets without interp", () => {
     const d = new DaemonSource(1, () => Promise.reject(new Error("must not be called")));
     expect(await d.interpIndex()).toBeNull();
     expect(await d.interpLaws()).toEqual([]);
+    expect(await d.interpAliases()).toEqual({});
+    expect(await d.interpLawTracks("L011357")).toEqual([]);
     expect(await d.interpStudies()).toEqual([]);
     expect(await d.interpBlob()).toMatchObject({ kind: "missing" });
   });

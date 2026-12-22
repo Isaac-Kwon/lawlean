@@ -440,3 +440,27 @@ def test_scan_subcommand(tmp_path):
     assert sc.main(["scan", str(tree)]) == 0
     (tree / "b.txt").write_text(L("x ~alice/y and /%H/bob/z\n"), encoding="utf-8")
     assert sc.main(["scan", str(tree), "--json"]) == 3
+
+
+def test_code_aliases_from_corpus_and_index(tmp_path, smap):
+    from lawlean.codes import units
+    from lawlean.interp_export import writer
+    from lawlean.interp_export.aliases import code_aliases
+    repo = tmp_path / "corpus"
+    for i, (name, rel) in enumerate(units.CODES.items()):
+        f = repo / "kr" / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(f"---\n제목: {name}\n법령MST: 1\n법령ID: '00{i + 10:04d}'\n법령구분: 법률\n---\n\n# {name}\n\n##### 제1조 (목적)\n\n이 법은 시험이다.\n", encoding="utf-8")
+    got = code_aliases(repo)
+    assert got["constitution"] == "L000010" and got["civil"] == "L000011"
+    assert set(got) == set(units.ASCII.values())
+    assert code_aliases(None) == {} and code_aliases(tmp_path / "none") == {}
+    r = tmp_path / "runs"
+    r.mkdir()
+    mk(r, "20261201-000001-codes_units-aaaa", {"stage": "codes_units", "status": "succeeded"}, {"small.md": "s\n"})
+    dest = tmp_path / "out"
+    writer.export(scan.scan(r, smap), smap, dest, aliases=got)
+    assert json.loads((dest / "index.json").read_text(encoding="utf-8"))["aliases"] == got
+    dest2 = tmp_path / "out2"
+    writer.export(scan.scan(r, smap), smap, dest2)
+    assert json.loads((dest2 / "index.json").read_text(encoding="utf-8"))["aliases"] == {}

@@ -695,6 +695,8 @@ export interface InterpIndex {
   tracks: InterpTrack[];
   studies: string[];
   laws: Record<string, number>;
+  /** Code slug (`civil`, `constitution`, ...) to the law uid it stands for; absent in older exports. */
+  aliases?: Record<string, string>;
   blobs?: number;
   /** Set when `.lean` blobs are in the Lean tree; the URL is resolved against the data URL. */
   lean_split?: { url: string; blobs?: number; rule?: string };
@@ -742,6 +744,15 @@ export interface InterpStages {
   entries: InterpEntry[];
 }
 
+/** A stage entry with the index key it was filed under (the law uid itself, or a code slug that is an alias of it). */
+export type InterpKeyedEntry = InterpEntry & { key: string };
+
+/** One track of a law page: entries of the uid's own key and of its aliases, in date order. */
+export interface InterpLawTrack {
+  track: InterpTrack;
+  entries: InterpKeyedEntry[];
+}
+
 export interface InterpLaw {
   law: string;
   tracks: { track: InterpTrack; entries: number }[];
@@ -771,6 +782,10 @@ export interface InterpReader {
   interpProvenance(): Promise<InterpProvenance | null>;
   /** Laws (and slugs) that have outputs, with the tracks present, in index order. */
   interpLaws(): Promise<InterpLaw[]>;
+  /** Code slug to law uid: `aliases` of the index, else the six codes found by name in the law index. */
+  interpAliases(): Promise<Record<string, string>>;
+  /** Tracks of a law uid, merged with those filed under slugs that are aliases of it; empty when there are none. */
+  interpLawTracks(uid: LawUid): Promise<InterpLawTrack[]>;
   /** Stage entries of one law and track; empty when there are none. */
   interpStages(law: string, track: InterpTrack): Promise<InterpEntry[]>;
   /** Study stages listed by the index. */

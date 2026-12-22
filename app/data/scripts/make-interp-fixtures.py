@@ -58,6 +58,17 @@ def runs(root: Path, sym: Path) -> None:
     put(tag / "batches" / "b1.jsonl", '{"custom_id":"x","result":"raw message batch"}\n')
 
 
+def corpus(repo: Path, src: Path) -> None:
+    """A corpus checkout with the six codes' front matter only; civil takes the uid of the main fixtures' law (L011357)."""
+    sys.path.insert(0, str(src))
+    from lawlean.codes import units
+    for i, (name, rel) in enumerate(units.CODES.items()):
+        f = repo / "kr" / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        law_id = "011357" if name == "민법" else f"9000{i:02d}"
+        f.write_text(f"---\n제목: {name}\n법령MST: 1\n법령ID: '{law_id}'\n법령구분: 법률\n---\n\n# {name}\n\n##### 제1조 (목적)\n\n시험용.\n", encoding="utf-8")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--src", type=Path, default=HERE.parents[2], help="lawlean checkout with scripts/interp_export.py")
@@ -66,9 +77,10 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         tmp_p = Path(tmp)
         runs(tmp_p / "runs", tmp_p / "sym")
+        corpus(tmp_p / "corpus", args.src)
         built = tmp_p / "built"
         cmd = [py, str(args.src / "scripts" / "interp_export.py"), "write", str(tmp_p / "runs"), "--sym-run-root", str(tmp_p / "sym"),
-               "--dest", str(built), "--plain", "--split-bytes", "300"]
+               "--corpus-repo", str(tmp_p / "corpus"), "--dest", str(built), "--plain", "--split-bytes", "300"]
         done = subprocess.run(cmd, cwd=args.src, capture_output=True, text=True, encoding="utf-8")
         if done.returncode != 0:
             sys.stderr.write(done.stdout + done.stderr)

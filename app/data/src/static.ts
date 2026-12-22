@@ -5,14 +5,14 @@ import {
   DataSourceError,
   type Article, type ArticleLean, type ArticleNorms, type DatasetInfo, type Division, type LawFilter,
   type LawSummary, type LawTree, type LeanVariant, type LoadProgress, type Page, type Ref, type StaticDataSource,
-  type StatsQuery, type StatsResult, type DataReader, type InterpBlob, type InterpEntry, type InterpIndex, type InterpLaw,
+  type StatsQuery, type StatsResult, type DataReader, type InterpBlob, type InterpEntry, type InterpIndex, type InterpLaw, type InterpLawTrack, type InterpKeyedEntry,
   type InterpProvenance, type InterpReader, type InterpTrack, type LawFacts, type Lineage, type Provenance, type RuleRecord,
   type SymbolInfo, type SymbolSummary, type TermSummary, type TermUsages, type TextStatus, type Unit, type UnitKind,
   type WordUsages,
 } from "./contract";
 import { parseVersion, type DataCommit } from "./stamp";
 import { parseSource, unitHash, type SourceLaw, type SourceUnit } from "./lawtext";
-import { blobRel, isBatchPath, isLeanPath, lawsOf, parseIndex, parseProvenance, parseStages, repoUrl } from "./interp";
+import { aliasesByTitle, keysFor, blobRel, isBatchPath, isLeanPath, lawsOf, parseIndex, parseProvenance, parseStages, repoUrl } from "./interp";
 import { parseJsonl, parseTsv } from "./parse";
 import type { ClauseRecord, LawRecord, Quoted } from "./records";
 import { fold, usesName } from "./symbols";
@@ -225,6 +225,34 @@ export abstract class ExportReader implements Omit<DataReader, "stats">, InterpR
 
   private async stagesAt(rel: string): Promise<InterpEntry[]> {
     return parseStages(await this.interpJson(rel))?.entries ?? [];
+  }
+
+  async interpAliases(): Promise<Record<string, string>> {
+    const index = await this.interpIndex();
+    if (!index) return {};
+    if (index.aliases) return index.aliases;
+    try {
+      return aliasesByTitle((await this.listLaws()).items);
+    } catch {
+      return {};
+    }
+  }
+
+  async interpLawTracks(uid: string): Promise<InterpLawTrack[]> {
+    const index = await this.interpIndex();
+    if (!index) return [];
+    const keys = keysFor(uid, await this.interpAliases());
+    const present = lawsOf(index).filter((l) => keys.includes(l.law));
+    const tracks = new Map<string, InterpKeyedEntry[]>();
+    await Promise.all(present.flatMap((l) => l.tracks.map(async (x) => {
+      const entries = (await this.interpStages(l.law, x.track)).map((e) => ({ ...e, key: l.law }));
+      tracks.set(x.track, [...(tracks.get(x.track) ?? []), ...entries]);
+    })));
+    const rank = (t: string) => (index.tracks.includes(t) ? index.tracks.indexOf(t) : index.tracks.length);
+    return [...tracks]
+      .map(([track, entries]) => ({ track, entries: entries.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : keys.indexOf(a.key) - keys.indexOf(b.key))) }))
+      .filter((t) => t.entries.length)
+      .sort((a, b) => rank(a.track) - rank(b.track) || (a.track < b.track ? -1 : 1));
   }
 
   async interpStages(law: string, track: InterpTrack): Promise<InterpEntry[]> {

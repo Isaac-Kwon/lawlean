@@ -1,4 +1,12 @@
 {
+ "aliases": {
+  "civil": "L011357",
+  "civil_procedure": "L900004",
+  "commercial": "L900002",
+  "constitution": "L900000",
+  "criminal": "L900003",
+  "criminal_procedure": "L900005"
+ },
  "blobs": 14,
  "laws": {
   "L000001/haiku": 1,

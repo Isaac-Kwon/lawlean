@@ -23,7 +23,9 @@ export function parseIndex(json: unknown): InterpIndex | null {
   if (isObj(json.laws)) for (const [k, v] of Object.entries(json.laws)) laws[k] = num(v);
   const list = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
   const split = isObj(json.lean_split) && str(json.lean_split.url) ? { url: str(json.lean_split.url), blobs: num(json.lean_split.blobs) } : undefined;
-  return { schema: str(json.schema), tracks: list(json.tracks), studies: list(json.studies), laws, blobs: num(json.blobs), ...(split ? { lean_split: split } : {}) };
+  const aliases: Record<string, string> = {};
+  if (isObj(json.aliases)) for (const [k, v] of Object.entries(json.aliases)) if (typeof v === "string" && v) aliases[k] = v;
+  return { schema: str(json.schema), tracks: list(json.tracks), studies: list(json.studies), laws, blobs: num(json.blobs), ...(Object.keys(aliases).length ? { aliases } : {}), ...(split ? { lean_split: split } : {}) };
 }
 
 export function parseProvenance(json: unknown): InterpProvenance | null {
@@ -126,3 +128,30 @@ export function formatBytes(n: number): string {
   if (n < 1024 ** 3) return `${(n / 1024 ** 2).toFixed(1)} MB`;
   return `${(n / 1024 ** 3).toFixed(2)} GB`;
 }
+
+/**
+ * The six codes and the constitution under their slugs (lawlean/codes/units.py ASCII), with the titles of their laws. Used
+ * only when the index has no `aliases` (exports before they were written); the uid is found by title in the law index.
+ */
+export const CODE_TITLES: Readonly<Record<string, readonly string[]>> = {
+  constitution: ["대한민국헌법", "헌법"], civil: ["민법"], commercial: ["상법"], criminal: ["형법"],
+  civil_procedure: ["민사소송법"], criminal_procedure: ["형사소송법"],
+};
+
+/** Slug to uid by exact title; a title that is not unique among laws of the kinds 법률/헌법 is left out. */
+export function aliasesByTitle(laws: { law_uid: string; title: string; kind: string }[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [slug, titles] of Object.entries(CODE_TITLES)) {
+    for (const title of titles) {
+      const hit = laws.filter((l) => l.title === title && (l.kind === "법률" || l.kind === "헌법"));
+      if (hit.length === 1) {
+        out[slug] = hit[0]!.law_uid;
+        break;
+      }
+    }
+  }
+  return out;
+}
+
+/** Index keys whose outputs belong on the page of `uid`: the uid, then the slugs that are aliases of it. */
+export const keysFor = (uid: string, aliases: Record<string, string>): string[] => [uid, ...Object.keys(aliases).filter((s) => aliases[s] === uid && s !== uid).sort()];

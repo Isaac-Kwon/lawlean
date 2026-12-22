@@ -27,4 +27,4 @@ export const createSource = (): Source => {
 /** The contract plus what this viewer also reads from the export. */
 export type Source = DataSource & Pick<ExportReader, 
   "analysisText" | "relations" | "lawCounts" | "lawParts" | "clauses" | "records" | "leanFiles" | "unitTerms" | "exporterCommit" | "dataVersion" | "leanVersion" | "leanApart"
-  | "interpIndex" | "interpProvenance" | "interpLaws" | "interpStages" | "interpStudies" | "interpStudy" | "interpBlob">;
+  | "interpIndex" | "interpProvenance" | "interpLaws" | "interpAliases" | "interpLawTracks" | "interpStages" | "interpStudies" | "interpStudy" | "interpBlob">;
