@@ -7,6 +7,7 @@
   } from "@lawlean/data/reader";
   import type { Source } from "@lawlean/data/source";
   import { articleOf, lawOf, unitLabel, unitMark } from "@lawlean/data/uid";
+  import { COURT_KINDS, loadUnitStatus, sourceNote, type UnitStatus } from "@lawlean/data/unitstatus";
   import Async from "../lib/Async.svelte";
   import { t } from "../lib/i18n.svelte";
   import "../lib/readerKo";
@@ -19,7 +20,7 @@
   const flat = (n: UnitNode): UnitNode[] => [n, ...n.children.flatMap(flat)];
   const find = (root: UnitNode, id: string): UnitNode | null => flat(root).find((x) => x.uid === id) ?? null;
 
-  const data = $derived(Promise.all([source.article(art), source.listLaws(), loadReading(source, art), loadTitles(source)]).then((r) => {
+  const data = $derived(Promise.all([source.article(art), source.listLaws(), loadReading(source, art).then(async (rd) => ({ rd, st: await loadUnitStatus(source, art, merged(rd).decisions) })), loadTitles(source)]).then((r) => {
     known.laws = new Set(r[1].items.map((l) => l.law_uid));
     return r;
   }));
@@ -60,7 +61,9 @@
 </script>
 
 <Async promise={data}>
-  {#snippet children([article, laws, rd, titles])}
+  {#snippet children([article, laws, rs, titles])}
+    {@const rd = rs.rd}
+    {@const status = rs.st}
     {#if !article}
       <p class="page" data-testid="read-missing">{t("Not found")}: <code>{uid}</code></p>
     {:else}
@@ -104,6 +107,7 @@
                 {#each (b.mutatis ?? []).filter((m) => m.unit === u.uid) as m (m.unit + (m.targets?.[0]?.uid ?? ""))}
                   {@render expansion(m)}
                 {/each}
+                {@render statusRows(status.units.get(u.uid), u.kind === "article", status.available)}
                 {#if reading(b, u)}
                   <div class="lean-reading" data-testid="lean-reading"><b>{t("Lean reading")}</b> {reading(b, u)}</div>
                 {/if}
@@ -114,6 +118,26 @@
           {#each (b.mutatis ?? []).filter((m) => !units.some((u) => u.uid === m.unit)) as m (m.unit + (m.targets?.[0]?.uid ?? ""))}
             <div class="unit"><p class="muted small">{unitLabel(m.unit)}: {t("text not available")}</p>{@render expansion(m)}</div>
           {/each}
+
+          {#snippet statusRows(us: UnitStatus | undefined, isArticle: boolean, available: boolean)}
+            {#if us?.court.length || us?.flag || isArticle}
+              <div class="unit-status small" data-testid="unit-status">
+                {#each us?.court ?? [] as c, i (i)}
+                  <p data-testid="court-row"><span class="badge">{t(COURT_KINDS[c.kind] ?? c.kind)}</span>
+                    {c.case_no ?? t("case number not recorded")} · {c.decided ?? t("date not recorded")}
+                    {#if c.deadline}· {t("Quoted deadline")} {c.deadline}{/if}
+                    {#if c.legislative_action}· {t("Legislative action")}: {c.legislative_action}{/if}
+                    <span class="muted">({t(sourceNote(c.source))})</span></p>
+                {/each}
+                {#if isArticle && !us?.court.length}<p class="muted" data-testid="court-none">{t("Court status: not recorded in this data set")}{available ? "" : ` (${t("no status file for this law")})`}</p>{/if}
+                {#if us?.flag}
+                  <p data-testid="flag-row"><span class="badge" class:warn={!us.flag.in_force}>{us.flag.in_force ? t("In force") : t("Not in force at the reference date")}</span>
+                    {us.flag.effective ?? ""} {#if us.flag.basis === "clause"}<span class="badge">{t("clause-level")}</span>{/if}
+                    <span class="muted">({t(sourceNote(us.flag.basis))}{us.flag.clause ? `: ${us.flag.clause}` : ""})</span></p>
+                {/if}
+              </div>
+            {/if}
+          {/snippet}
 
           {#snippet expansion(m: MutatisItem)}
             {@const key = m.unit}
@@ -227,6 +251,8 @@
   mark.sub { background: transparent; color: inherit; text-decoration: underline wavy; text-underline-offset: 3px; font-weight: 600; }
   .badge { border: 1px solid var(--border, currentColor); padding: 0 var(--sp-2); font-size: 0.8rem; }
   .badge.warn { font-weight: 600; }
+  .unit-status { margin: var(--sp-1) 0 var(--sp-1) var(--sp-4); }
+  .unit-status p { margin: 0 0 var(--sp-1); }
   .lean-reading { margin: var(--sp-1) 0 var(--sp-1) var(--sp-4); font-size: 0.9rem; }
   .chain { margin: 0; padding-left: var(--sp-4); }
   .chain li { margin: var(--sp-1) 0; }
