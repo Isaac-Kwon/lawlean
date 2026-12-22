@@ -1204,6 +1204,8 @@ SUMMARY_KO: dict[str, str] = {
     "analysis.quantity-anchor": "조문의 숫자와 IR·Lean의 숫자를 단위별·법령별로 맞대어 봄 (XK6 1단계)",
     "analysis.structure-baseline": "본문·항을 규칙(Kiwi 절 분리)으로 조건·예외·효과·종결 유형으로 나누어 IR 규범 필드와 단위별로 맞대고, 선택 재실행 후보를 냄 (XK8)",
     "analysis.numeric-ranges": "대통령령·규칙의 수치가 위임 조문의 범위 안에 있는지 보고, 개념별 수치 분포를 시행 여부로 나누어 냄 (XK11+XK13)",
+    "analysis.codes-units": "여섯 기본법(헌법·민법·상법·형법·민사소송법·형사소송법)의 조·항·호·목을 핀 시점 그대로 나열하고 본문 해시, 삭제 표시, 부칙 시행 예정 표지를 붙임 (F6.1)",
+    "analysis.codes-chunks": "여섯 기본법을 편·장·절 경계에서 끊어 조문 20개 안팎의 순서 있는 묶음으로 나누고 재개 가능한 state.json을 씀 (F6.5)",
     "analysis.numeric-ranges-sample": "수치 범위 실행에서 분류별 30건을 시드로 뽑아 독립 판정자에게 넘길 표본을 만듦 (XK11+XK13)",
     "analysis.translation-status": "단위별 번역 상태(유형 있음, 구조만, 불투명, 미분할, 건너뜀)와 숫자 정합 범위 (XK9)",
     "analysis.reader-bundle": "조문 읽기 묶음: 준용 대상, 용어, 위임 사슬, 부칙, 결정 (RE1)",
@@ -1462,6 +1464,11 @@ for _i in _signals.ITEMS:
 KO.update({
     "official_article_dates run with unit_dates.jsonl (per-unit in-force flag, XK1); optional": "조문별 시행 여부 표시(XK1)가 든 `official_article_dates` 실행의 `unit_dates.jsonl`을 지정합니다(선택).",
     "only the delegation ranges (skips the per-concept tables)": "위임 범위만 계산하고 개념별 분포표는 건너뜁니다.",
+    "codes to list (default: all six)": "나열할 법을 지정합니다(기본값은 여섯 법 전부).",
+    "plain status lines instead of the live table": "갱신되는 표 대신 한 줄씩 상태를 출력합니다.",
+    "units run of the codes (id under out/runs or directory)": "units 실행(out/runs 아래 id 또는 디렉터리)을 지정합니다.",
+    "target number of live articles per chunk": "묶음 하나당 살아 있는 조문 수의 목표를 지정합니다.",
+    "continue the state.json in --out: keep finished chunks, recompute the rest": "--out 안의 state.json을 이어 갑니다. 끝난 묶음은 두고 나머지를 다시 계산합니다.",
     "numeric-ranges run (id under out/runs or directory)": "numeric-ranges 실행(out/runs 아래 id 또는 디렉터리)을 지정합니다.",
     "read only the pilot income tax law, not its companion laws": "관련 법령 없이 시범 대상인 소득세법만 읽습니다.",
 })
