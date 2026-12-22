@@ -124,8 +124,8 @@ lawlean-cli export interp-index
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `runs_root` (positional) | `path` |  |  | free path | directory of run directories (default: out/runs of the workspace) |
-| `--map` | `path` |  |  | free path | stage map file (default: the one in the package) |
+| `runs_root` (positional) | `path` |  |  | free path | Directory of run directories to scan (default: out/runs of the workspace). |
+| `--map` | `path` |  |  | free path | Stage map file that places runs into producer tracks (default: the one in the package). |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | plain status lines instead of the live table |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
@@ -152,11 +152,11 @@ lawlean-cli export interp-measure
 
 | Option | Type | Default | Required | Values | Meaning |
 |---|---|---|---|---|---|
-| `runs_root` (positional) | `path` |  |  | free path | directory of run directories (default: out/runs of the workspace) |
-| `--map` | `path` |  |  | free path | stage map file (default: the one in the package) |
+| `runs_root` (positional) | `path` |  |  | free path | Directory of run directories to scan (default: out/runs of the workspace). |
+| `--map` | `path` |  |  | free path | Stage map file that places runs into producer tracks (default: the one in the package). |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | plain status lines instead of the live table |
-| `--json` | `boolean` | `false` |  | switch | print the report as JSON instead of text |
-| `--top` | `integer` | `15` |  | free number | how many largest files to list |
+| `--json` | `boolean` | `false` |  | switch | Print the report as JSON instead of text. |
+| `--top` | `integer` | `15` |  | free number | How many of the largest files to list. |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
 | `--print-params` (common) | `boolean` |  |  | switch | Print the effective options as JSON, in the format of --params-file, and exit without running. |

@@ -124,8 +124,8 @@ lawlean-cli export interp-index
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `runs_root` (위치 인자) | `path` |  |  | 자유 입력 (path) | directory of run directories (default: out/runs of the workspace) |
-| `--map` | `path` |  |  | 자유 입력 (path) | stage map file (default: the one in the package) |
+| `runs_root` (위치 인자) | `path` |  |  | 자유 입력 (path) | 훑어볼 실행 디렉터리들의 디렉터리 (기본값: 작업 공간의 out/runs). |
+| `--map` | `path` |  |  | 자유 입력 (path) | 실행을 생산자 갈래로 나누는 단계 지도 파일 (기본값: 패키지에 든 파일). |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 갱신되는 표 대신 한 줄씩 상태를 출력합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
@@ -152,11 +152,11 @@ lawlean-cli export interp-measure
 
 | 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
 |---|---|---|---|---|---|
-| `runs_root` (위치 인자) | `path` |  |  | 자유 입력 (path) | directory of run directories (default: out/runs of the workspace) |
-| `--map` | `path` |  |  | 자유 입력 (path) | stage map file (default: the one in the package) |
+| `runs_root` (위치 인자) | `path` |  |  | 자유 입력 (path) | 훑어볼 실행 디렉터리들의 디렉터리 (기본값: 작업 공간의 out/runs). |
+| `--map` | `path` |  |  | 자유 입력 (path) | 실행을 생산자 갈래로 나누는 단계 지도 파일 (기본값: 패키지에 든 파일). |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 갱신되는 표 대신 한 줄씩 상태를 출력합니다. |
-| `--json` | `boolean` | `false` |  | 켜고 끄는 스위치 | print the report as JSON instead of text |
-| `--top` | `integer` | `15` |  | 자유 입력 (number) | how many largest files to list |
+| `--json` | `boolean` | `false` |  | 켜고 끄는 스위치 | 보고서를 글 대신 JSON으로 출력. |
+| `--top` | `integer` | `15` |  | 자유 입력 (number) | 나열할 가장 큰 파일의 수. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
