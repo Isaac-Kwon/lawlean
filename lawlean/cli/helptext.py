@@ -1278,6 +1278,9 @@ SUMMARY_KO: dict[str, str] = {
     "analysis.codes-free-check": "하네스 없는 실행(파일 또는 Lake 프로젝트)을 컴파일하고 해석 사이의 관계를 뽑으며 충족 가능한 정리가 없는 파일에 표시함 (FN5)",
     "analysis.codes-free-notes-check": "하네스 없는 실행의 `NOTES` 파일을 `NOTES` 스키마와 `Lean` 소스에 맞춰 검사함 (FR2)",
     "analysis.codes-free-review": "하네스 없는 실행의 검토 기록(조마다 review.jsonl과 review_sheet.md)을 만듦 (FR3)",
+    "analysis.codes-free-postpass": "하네스 없는 실행의 결과를 모듈과 조마다 점검함: 증명되지 않은 해석, sorry와 공리, 노트가 말하는 개수·이름이 Lean 파일과 어긋나는 곳, 오래된 상호 참조, 덮지 못한 단위 (FN2)",
+    "analysis.codes-free-join": "하네스 없는 쪽의 후보(관계, 노트의 검토 후보)와 하네스 쪽의 후보(IR 후보, 심사 판정)를 단위마다 합쳐 일치, 한쪽만, 충돌로 나눔. 후보 흐름용 findings.jsonl도 냄 (FN6)",
+    "analysis.codes-free-vocab": "하네스 없는 실행의 모듈들이 함께 쓰는 어휘 후보(타입, 생성자, Reading 이름, 주체, 따옴표 용어)를 용어층에 연결해 냄 (FN8)",
     "analysis.codes-free-all": "하네스 없는 실행의 덮음, 출처, 검사를 한 실행 디렉터리에 함께 만듦 (FN3, FN4, FN5)",
     "analysis.codes-judge-read": "판정자가 쓴 판정 파일을 읽어 요약을 냄 (F6.6)",
     "analysis.cannot-study": "법률의 '할 수 없다'를 추출해 어간 유형과 라벨 묶음을 만들고 시행 여부로 나누어 냄 (HS1)",
@@ -1613,6 +1616,14 @@ KO.update({
 KO.update({
     "exit 1 when there are errors": "오류가 있으면 종료 코드 1로 끝냅니다.",
     "relations.jsonl of an earlier check (default: recomputed from the Lean files)": "이전 검사의 relations.jsonl을 지정합니다. 기본값은 Lean 파일에서 다시 계산합니다.",
+    "exit 1 when there are review rows": "검토할 행이 있으면 종료 코드 1로 끝냅니다.",
+    "f6-interpret run (ir/*.codes, issues.json); repeatable": "f6-interpret 실행(ir/*.codes, issues.json)을 지정합니다. 여러 번 쓸 수 있습니다.",
+    "codes_judge run (key/key.json, verdicts/*.jsonl); repeatable": "codes_judge 실행(key/key.json, verdicts/*.jsonl)을 지정합니다. 여러 번 쓸 수 있습니다.",
+    "f6_compare run (pass2 issues of the harness side); repeatable": "f6_compare 실행(하네스 쪽 pass2 문제 목록)을 지정합니다. 여러 번 쓸 수 있습니다.",
+    "review.jsonl of an earlier review (default: recomputed when NOTES exist)": "이전 검토의 review.jsonl을 지정합니다. 기본값은 노트가 있으면 다시 계산합니다.",
+    "uid prefix of the law (default: from the units listing, else L001444)": "법령 uid 접두어입니다. 기본값은 단위 목록에서 읽고, 없으면 L001444입니다.",
+    "terms layer terms.tsv (default: vocab/terms/terms.tsv)": "용어층 terms.tsv를 지정합니다. 기본값은 vocab/terms/terms.tsv입니다.",
+    "earlier vocab_candidates.jsonl: report the names that are new": "이전 vocab_candidates.jsonl을 지정하면 새로 생긴 이름을 따로 냅니다.",
     "coverage.jsonl of an earlier coverage run (default: recomputed)": "이전 포함 검사의 coverage.jsonl을 지정합니다. 기본값은 다시 계산합니다.",
 })
 
