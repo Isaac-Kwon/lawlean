@@ -14,6 +14,8 @@
   let partFilter = $state("");
   const PARTS = 100;
   const key = (e: InterpEntry) => `${e.run_id}|${e.stage}`;
+  /** Identity of a file row: `viewing` is deep-reactive (its `file` is a proxy) and the manifest row is built on each render. */
+  const same = (a: InterpFile | undefined, b: InterpFile) => !!a && a.path === b.path && a.sha256 === b.sha256;
   const withManifest = (e: InterpEntry): InterpFile[] =>
     e.manifest && !e.files.some((f) => f.path === "manifest.json")
       ? [...e.files, { path: "manifest.json", sha256: e.manifest.sha256, size: e.manifest.size, lines: 0 }]
@@ -53,8 +55,8 @@
             <td class="num">{f.lines || ""}</td>
             <td class="num">{formatBytes(f.split?.whole_size ?? f.size)}</td>
             <td>
-              {#if v?.file === f}
-                <button type="button" onclick={() => (viewing[k] = undefined)}>{t("Close")}</button>
+              {#if same(v?.file, f)}
+                <button type="button" data-testid="interp-close" onclick={() => (viewing[k] = undefined)}>{t("Close")}</button>
               {:else}
                 <button type="button" data-testid="interp-view" onclick={() => (viewing[k] = { file: f })}>{f.split ? t("Part") : t("View")}</button>
               {/if}

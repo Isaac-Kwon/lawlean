@@ -134,7 +134,8 @@ lawlean-cli export interp-index
 | `--redact-hosts` | `string` |  |  | free text | Comma-separated host or account names replaced by the host placeholder before hashing (more names come from the privacy denylist sources). |
 | `--redact-hosts-file` (repeatable) | `path` |  |  | free path; accepts `@file` | File with one host or account name per line (# comments); repeatable. |
 | `--redact-root` (repeatable) | `path` |  |  | free path; accepts `@file` | Extra workspace root whose absolute paths become workspace-relative placeholders; repeatable. |
-| `--corpus-repo` | `path` |  |  | free path | legalize-kr checkout that gives the law uid of each code slug for `aliases` of index.json (default: data/legalize-kr of the workspace; none: empty) |
+| `--corpus-repo` | `path` |  |  | free path | legalize-kr checkout that gives the law uid of each code slug: `aliases` of index.json and the one key of each law (default: data/legalize-kr of the workspace). Without it the keys are mixed (uid and slug): every command warns and `write` fails |
+| `--no-aliases` | `boolean` | `false` |  | switch | accept running without a corpus checkout (no aliases; a law may then be filed under its uid and under its slug); `write` refuses without a corpus unless this is given |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | plain status lines instead of the live table |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |
@@ -169,7 +170,8 @@ lawlean-cli export interp-measure
 | `--redact-hosts` | `string` |  |  | free text | Comma-separated host or account names replaced by the host placeholder before hashing (more names come from the privacy denylist sources). |
 | `--redact-hosts-file` (repeatable) | `path` |  |  | free path; accepts `@file` | File with one host or account name per line (# comments); repeatable. |
 | `--redact-root` (repeatable) | `path` |  |  | free path; accepts `@file` | Extra workspace root whose absolute paths become workspace-relative placeholders; repeatable. |
-| `--corpus-repo` | `path` |  |  | free path | legalize-kr checkout that gives the law uid of each code slug for `aliases` of index.json (default: data/legalize-kr of the workspace; none: empty) |
+| `--corpus-repo` | `path` |  |  | free path | legalize-kr checkout that gives the law uid of each code slug: `aliases` of index.json and the one key of each law (default: data/legalize-kr of the workspace). Without it the keys are mixed (uid and slug): every command warns and `write` fails |
+| `--no-aliases` | `boolean` | `false` |  | switch | accept running without a corpus checkout (no aliases; a law may then be filed under its uid and under its slug); `write` refuses without a corpus unless this is given |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | plain status lines instead of the live table |
 | `--json` | `boolean` | `false` |  | switch | Print the report as JSON instead of text. |
 | `--top` | `integer` | `15` |  | free number | How many of the largest files to list. |
@@ -239,7 +241,8 @@ lawlean-cli export interp-write
 | `--redact-hosts` | `string` |  |  | free text | Comma-separated host or account names replaced by the host placeholder before hashing (more names come from the privacy denylist sources). |
 | `--redact-hosts-file` (repeatable) | `path` |  |  | free path; accepts `@file` | File with one host or account name per line (# comments); repeatable. |
 | `--redact-root` (repeatable) | `path` |  |  | free path; accepts `@file` | Extra workspace root whose absolute paths become workspace-relative placeholders; repeatable. |
-| `--corpus-repo` | `path` |  |  | free path | legalize-kr checkout that gives the law uid of each code slug for `aliases` of index.json (default: data/legalize-kr of the workspace; none: empty) |
+| `--corpus-repo` | `path` |  |  | free path | legalize-kr checkout that gives the law uid of each code slug: `aliases` of index.json and the one key of each law (default: data/legalize-kr of the workspace). Without it the keys are mixed (uid and slug): every command warns and `write` fails |
+| `--no-aliases` | `boolean` | `false` |  | switch | accept running without a corpus checkout (no aliases; a law may then be filed under its uid and under its slug); `write` refuses without a corpus unless this is given |
 | `--no-tui --plain` | `boolean` | `false` |  | switch | plain status lines instead of the live table |
 | `--job` (common) | `boolean` |  |  | switch | Queue the command on the daemon instead of running it here. |
 | `--params-file` (common) | `path` |  |  | free path | Read options from this JSON file: an object keyed by option name, the same keys as the params of a daemon job. Flags given on the command line win over the file. |

@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from .scan import SHARED, TEXT_EXT, FileRec, RunRec, entry_files
+from .scan import NO_LAW, SHARED, TEXT_EXT, FileRec, RunRec, entry_files
 from .stagemap import StageMap
 
 MAX_DIFF_BYTES = 50 * 1024 * 1024
@@ -53,7 +53,8 @@ def diff_stats(prev: list[FileRec], cur: list[FileRec]) -> dict:
             "lines_added": la, "lines_removed": lr, "lines_exact": exact}
 
 
-def make_entry(r: RunRec, files: list[FileRec], track: str, splits: dict | None, with_law: bool = False) -> tuple[dict, list[FileRec]]:
+def make_entry(r: RunRec, files: list[FileRec], track: str, splits: dict | None, with_law: bool = False,
+               law: str | None = None) -> tuple[dict, list[FileRec]]:
     man = next((f for f in files if f.rel == "manifest.json"), None)
     body = [f for f in files if f.rel != "manifest.json"]
     dom = "studies" if r.placement.scope == "study" else track
@@ -75,10 +76,18 @@ def make_entry(r: RunRec, files: list[FileRec], track: str, splits: dict | None,
          "manifest": ({"sha256": man.sha256, "size": man.size, **({"redacted": True, "orig_sha256": man.orig_sha256} if man.redacted else {})}
                       if man else None),
          "files": [fe(f) for f in body],
-         **({"laws": list(r.laws)} if len(r.laws) > 1 else {}),
+         **({"laws": list(r.laws)} if len(r.laws) > 1 and not r.many else {}),
+         **_many_fields(r, law),
          "counts": {"files": len(body), "bytes": sum(f.size for f in body), "lines": sum(f.lines or 0 for f in body)},
          "diff": None}
     return e, body
+
+
+def _many_fields(r: RunRec, law: str | None) -> dict:
+    """A run over many laws: `law_count`; the `_run` entry holds its run-level files (`run_level`), each law's entry points at it (`run_files`)."""
+    if not r.many:
+        return {}
+    return {"law_count": r.law_count, **({"run_level": True} if law == NO_LAW else {"run_files": NO_LAW})}
 
 
 def build_study_indexes(recs: list[RunRec], smap: StageMap, splits: dict | None = None) -> dict[str, dict]:
@@ -114,7 +123,7 @@ def build_indexes(recs: list[RunRec], smap: StageMap, splits: dict | None = None
     for (law, track), items in sorted(groups.items()):
         entries, prev = [], None
         for r, files in items:
-            e, body = make_entry(r, files, track, splits)
+            e, body = make_entry(r, files, track, splits, law=law)
             if prev is not None:
                 d = diff_stats(prev[1], body)
                 d["prev_run"], d["prev_stage"] = prev[0].run_id, prev[0].placement.stage

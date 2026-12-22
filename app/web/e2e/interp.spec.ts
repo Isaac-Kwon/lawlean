@@ -43,8 +43,21 @@ test("the interpretation list shows studies and laws, and a study opens its file
   await expect(page.getByRole("link", { name: "L000001", exact: true })).toHaveCount(0);
   await page.getByTestId("interp-studies").getByRole("link", { name: "modal_label" }).click();
   await page.getByTestId("interp-entry").locator("summary").click();
-  await page.getByTestId("interp-entry").getByRole("row", { name: /labels\.jsonl/ }).getByTestId("interp-view").click();
+  const row = page.getByTestId("interp-entry").getByRole("row", { name: /labels\.jsonl/ });
+  await row.getByTestId("interp-view").click();
   await expect(page.getByTestId("interp-file")).toContainText("L000001.A1");
+  // the viewed row shows Close (not View); Close hides the file again
+  await expect(row.getByTestId("interp-close")).toBeVisible();
+  await expect(row.getByTestId("interp-view")).toHaveCount(0);
+  await row.getByTestId("interp-close").click();
+  await expect(page.getByTestId("interp-file")).toHaveCount(0);
+  await expect(row.getByTestId("interp-view")).toBeVisible();
+  // the synthesized manifest row closes too
+  const man = page.getByTestId("interp-entry").getByRole("row", { name: /manifest\.json/ });
+  await man.getByTestId("interp-view").click();
+  await expect(man.getByTestId("interp-close")).toBeVisible();
+  await man.getByTestId("interp-close").click();
+  await expect(man.getByTestId("interp-view")).toBeVisible();
 });
 
 test("a law page offers its tracks; Lean files come from the Lean site; batches stay in the repository", async ({ page }) => {
@@ -65,6 +78,24 @@ test("a law page offers its tracks; Lean files come from the Lean site; batches 
   await batch.getByTestId("interp-view").click();
   await expect(page.getByTestId("interp-repo-only")).toContainText("repository");
   await expect(page.getByTestId("interp-repo-only").getByRole("link")).toHaveAttribute("href", /github\.com\/.*\/lawlean-data\/tree\/main\/interp\/blobs\/haiku\//);
+});
+
+test("a split file opens its parts list, a part opens, and Close hides both", async ({ page }) => {
+  await serveInterp(page);
+  await page.goto("./#/interp/law/L000001");
+  await page.getByTestId("interp-entry").locator("summary").click();
+  const row = page.getByTestId("interp-entry").getByRole("row", { name: /answers\.jsonl/ });
+  await row.getByTestId("interp-view").click();
+  await expect(row.getByTestId("interp-close")).toBeVisible();
+  await expect(row.getByTestId("interp-view")).toHaveCount(0);
+  await page.locator("ul.parts button").first().click();
+  await expect(page.getByTestId("interp-file")).toBeVisible();
+  // choosing a part keeps the row in its viewed state
+  await expect(row.getByTestId("interp-close")).toBeVisible();
+  await row.getByTestId("interp-close").click();
+  await expect(page.getByTestId("interp-file")).toHaveCount(0);
+  await expect(page.locator("ul.parts")).toHaveCount(0);
+  await expect(row.getByTestId("interp-view")).toBeVisible();
 });
 
 test("a data set without interpretation outputs says so", async ({ page, problems }) => {

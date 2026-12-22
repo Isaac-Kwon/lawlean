@@ -187,6 +187,30 @@ describe("law pages merge the tracks filed under slugs", () => {
     expect(await s.interpLawTracks("L011468")).toEqual([]);
   });
 
+  it("shows a law's tracks filed under its uid (older export) and under its slug (one key per law) together", async () => {
+    const entry = (run: string, date: string) => ({
+      stage: "sym_run", run_id: run, producer: "haiku", model: "m", date, status: "ok", placed_by: "x",
+      counts: { files: 0, bytes: 0, lines: 0 }, diff: null, files: [], manifest: null,
+    });
+    const stages = (track: string, entries: unknown[]) => JSON.stringify({ schema: "lawlean.interp-export-stages/v1", track, entries });
+    const docs: Record<string, string> = {
+      "interp/index.json": JSON.stringify({ schema: "lawlean.interp-export-index/v1", tracks: ["harness", "batch", "haiku", "free"], studies: [],
+        laws: { "L011357/haiku": 1, "civil/haiku": 1, "civil/batch": 1 }, aliases: { civil: "L011357" }, blobs: 0 }),
+      "interp/laws/L011357/haiku/stages.json": stages("haiku", [entry("old-uid-run", "2026-12-12T00:00:00")]),
+      "interp/laws/civil/haiku/stages.json": stages("haiku", [entry("new-slug-run", "2026-12-20T00:00:00")]),
+      "interp/laws/civil/batch/stages.json": stages("batch", [entry("batch-run", "2026-12-15T00:00:00")]),
+    };
+    const fetchDocs: Fetch = async (url) => {
+      const rel = url.slice(BASE.length);
+      if (rel.startsWith("interp/")) return rel in docs ? new Response(docs[rel]) : new Response("", { status: 404 });
+      return fileFetch(url);
+    };
+    const tracks = await new StaticSource(BASE, fetchDocs).interpLawTracks("L011357");
+    expect(tracks.map((t) => t.track)).toEqual(["batch", "haiku"]);
+    const haiku = tracks.find((t) => t.track === "haiku")!;
+    expect(haiku.entries.map((e) => [e.run_id, e.key])).toEqual([["old-uid-run", "L011357"], ["new-slug-run", "civil"]]);
+  });
+
   it("merges own and aliased entries of one track, in date order", () => {
     expect(keysFor("L1", { civil: "L1", criminal: "L2", a: "L1" })).toEqual(["L1", "a", "civil"]);
     expect(keysFor("L1", {})).toEqual(["L1"]);

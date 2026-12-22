@@ -1617,5 +1617,6 @@ KO.update({
 })
 
 KO.update({
-    "legalize-kr checkout that gives the law uid of each code slug for `aliases` of index.json (default: data/legalize-kr of the workspace; none: empty)": "index.json의 `aliases`에 쓸 법전 슬러그별 법령 uid를 읽어 올 legalize-kr 체크아웃입니다. 기본값은 작업공간의 data/legalize-kr이고, 없으면 빈 표를 씁니다.",
+    "legalize-kr checkout that gives the law uid of each code slug: `aliases` of index.json and the one key of each law (default: data/legalize-kr of the workspace). Without it the keys are mixed (uid and slug): every command warns and `write` fails": "법전 슬러그마다 법령 식별자를 읽어 올 코퍼스 체크아웃입니다. 색인의 별칭 표와 법령마다 하나인 키를 만드는 데 씁니다. 기본값은 작업공간의 `data/legalize-kr`이고, 없으면 키가 섞이므로 모든 명령이 경고하고 `write`는 실패합니다.",
+    "accept running without a corpus checkout (no aliases; a law may then be filed under its uid and under its slug); `write` refuses without a corpus unless this is given": "코퍼스 체크아웃 없이 실행하는 것을 받아들입니다. 별칭 표가 비고, 한 법령이 식별자와 슬러그 두 키로 나뉘어 담길 수 있습니다. 코퍼스가 없을 때 `write`는 이 옵션이 있어야 실행됩니다.",
 })

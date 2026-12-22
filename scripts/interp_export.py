@@ -6,7 +6,8 @@
   python scripts/interp_export.py index   [RUNS_ROOT] [--out DIR] [--plain]
   python scripts/interp_export.py write   [RUNS_ROOT] [--dest DIR] [--dry-run] [--split-bytes N] [--plain]
   python scripts/interp_export.py scan    TREE [--redact-hosts a,b] [--json]      post-scan of an existing export tree
-common options: --producer-override FILE (fix placements without code changes), --complete-only (skip runs whose status is not complete)
+common options: --producer-override FILE (fix placements without code changes), --complete-only (skip runs whose status is not complete),
+--corpus-repo DIR (law uid of each code: one key per law; without it commands warn and `write` fails unless --no-aliases)
 
 measure  sizes the in-scope output per producer track (harness, batch, haiku, free) and stage, raw and deduplicated by
          sha256 within a track, lists the largest files, the files over 50 MB and the files an export would split by law
@@ -66,7 +67,8 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--redact-hosts", default="", help="comma-separated host or account names to replace by a host placeholder (more come from the privacy denylist sources)")
         p.add_argument("--redact-hosts-file", type=Path, action="append", default=[], help="file with one host or account name per line (# comments); repeatable")
         p.add_argument("--redact-root", type=Path, action="append", default=[], help="extra workspace root whose absolute paths become <workspace>/...; repeatable")
-        p.add_argument("--corpus-repo", type=Path, default=None, help="legalize-kr checkout that gives the law uid of each code slug for `aliases` of index.json (default: data/legalize-kr of the workspace; none: empty)")
+        p.add_argument("--corpus-repo", type=Path, default=None, help="legalize-kr checkout that gives the law uid of each code slug: `aliases` of index.json and the one key of each law (default: data/legalize-kr of the workspace). Without it the keys are mixed (uid and slug): every command warns and `write` fails")
+        p.add_argument("--no-aliases", action="store_true", help="accept running without a corpus checkout (no aliases; a law may then be filed under its uid and under its slug); `write` refuses without a corpus unless this is given")
         p.add_argument("--plain", "--no-tui", action="store_true", help="plain status lines instead of the live table")
         if name == "measure":
             p.add_argument("--json", action="store_true", help="print the report as JSON instead of text")
@@ -113,7 +115,14 @@ def main(argv: list[str] | None = None) -> int:
 
 def _run(a, ws: Path, root: Path, smap: StageMap, red, stage_dir: Path) -> int:
     status = tui.Status(f"interp_export {a.cmd}", ["runs"], plain=a.plain)
-    uid_slug = {uid: slug for slug, uid in _aliases(a, ws).items()}
+    info = _alias_info(a, ws)
+    if info["source"] == "missing":
+        print(f"WARNING: aliases missing: {info['why']}. Law keys may be mixed (uid and slug of one law); "
+              f"fix --corpus-repo, or give --no-aliases to accept this.", file=sys.stderr)
+        if a.cmd == "write" and not a.dry_run:
+            print("refusing to write an export without aliases (give --corpus-repo, or --no-aliases to accept mixed keys)", file=sys.stderr)
+            return 2
+    uid_slug = {uid: slug for slug, uid in info["aliases"].items()}
     recs = scan.scan(root, smap, lambda name, i, n: status.set("runs", i, n, name), a.complete_only, red, stage_dir,
                      uid_slug=uid_slug)
     for sr_root in a.sym_run_root:
@@ -125,7 +134,7 @@ def _run(a, ws: Path, root: Path, smap: StageMap, red, stage_dir: Path) -> int:
     recs.sort(key=lambda r: (r.created, r.run_id))
     stage = {"measure": "data_measure", "index": "data_index", "write": "data_export"}[a.cmd]
     rep = ms.measure(recs, smap, getattr(a, "top", ms.TOP))
-    rep.update(runs_root=root.name, map_sha256=runio.sha256(a.map or MAP_FILE),
+    rep.update(aliases_source=info["source"], aliases_missing=info["missing"], runs_root=root.name, map_sha256=runio.sha256(a.map or MAP_FILE),
                override_sha256=smap.override_sha256, complete_only=a.complete_only,
                redaction={"files": red.stats["files"], "changed": red.stats["changed"], "binary_excluded": red.stats["binary"],
                           "host_tokens": len(red.tokens)},
@@ -152,7 +161,7 @@ def _run(a, ws: Path, root: Path, smap: StageMap, red, stage_dir: Path) -> int:
                     for r in recs if r.placement.scope == "out"]
             top = {"schema": "lawlean.interp-export-index/v1", "map_sha256": rep["map_sha256"], "tracks": smap.tracks,
                    "laws": {f"{law}/{track}": len(d["entries"]) for (law, track), d in docs.items()},
-                   "aliases": _aliases(a, ws)}
+                   "aliases": info["aliases"], "aliases_source": info["source"]}
             atomicio.write_text(add("index.json", "interp_export_stages"), _jdump(top))
             atomicio.write_text(add("out_of_scope.json", "interp_export_refs"), _jdump(refs))
             atomicio.write_text(add("unplaced.json", "interp_export_refs"), _jdump(rep["unplaced"]))
@@ -201,11 +210,28 @@ def _tree(d: Path) -> tuple[int, int]:
     return len(files), sum(p.stat().st_size for p in files)
 
 
-def _aliases(a, ws: Path) -> dict[str, str]:
-    """{code slug: law uid} read from the pinned corpus (--corpus-repo, default data/legalize-kr of the workspace)."""
+def _alias_info(a, ws: Path) -> dict:
+    """{aliases: {code slug: law uid} read from the pinned corpus (--corpus-repo, default data/legalize-kr of the workspace),
+    source: corpus | missing | disabled (--no-aliases), missing: slugs without a uid, why}."""
+    if getattr(a, "_alias_info", None):
+        return a._alias_info
+    from lawlean.codes import units
     from lawlean.interp_export.aliases import code_aliases
-    repo = a.corpus_repo or (ws / "data" / "legalize-kr")
-    return code_aliases(repo if repo.is_dir() else None)
+    if a.no_aliases:
+        info = {"aliases": {}, "source": "disabled", "missing": [], "why": "--no-aliases"}
+    else:
+        repo = a.corpus_repo or (ws / "data" / "legalize-kr")
+        al = code_aliases(repo if repo.is_dir() else None)
+        miss = sorted(set(units.ASCII.values()) - set(al))
+        info = {"aliases": al, "source": "missing" if miss else "corpus", "missing": miss,
+                "why": ("no corpus checkout at the given or default path" if not repo.is_dir()
+                        else f"no corpus file for {', '.join(miss)}") if miss else ""}
+    a._alias_info = info
+    return info
+
+
+def _aliases(a, ws: Path) -> dict[str, str]:
+    return _alias_info(a, ws)["aliases"]
 
 
 def write_cmd(a, ws: Path, root: Path, smap: StageMap, recs, rep: dict, status, stage: str, red) -> int:
@@ -214,7 +240,7 @@ def write_cmd(a, ws: Path, root: Path, smap: StageMap, recs, rep: dict, status, 
     status.rows.append("blobs")
     status.state["blobs"] = (0, 0, "")
     if a.dry_run:
-        res = writer.export(recs, smap, Path("(dry-run)"), dry=True, split_bytes=a.split_bytes, progress=prog, aliases=_aliases(a, ws))
+        res = writer.export(recs, smap, Path("(dry-run)"), dry=True, split_bytes=a.split_bytes, progress=prog, aliases=_aliases(a, ws), aliases_source=_alias_info(a, ws)["source"])
         print(json.dumps(res.asdict(), ensure_ascii=False, indent=1))
         return 0
     if a.dest:
@@ -228,7 +254,7 @@ def write_cmd(a, ws: Path, root: Path, smap: StageMap, recs, rep: dict, status, 
         tmp = a.dest.parent / f".{a.dest.name}.tmp-{os.getpid()}"
         tmp.mkdir()
         try:
-            res = writer.export(recs, smap, tmp, split_bytes=a.split_bytes, progress=prog, aliases=_aliases(a, ws))
+            res = writer.export(recs, smap, tmp, split_bytes=a.split_bytes, progress=prog, aliases=_aliases(a, ws), aliases_source=_alias_info(a, ws)["source"])
             post = _post_scan(tmp, red, mark=False)
         except BaseException:
             shutil.rmtree(tmp, ignore_errors=True)        # a failed scan leaves no tree behind (only this temp directory is removed)
@@ -245,7 +271,7 @@ def write_cmd(a, ws: Path, root: Path, smap: StageMap, recs, rep: dict, status, 
         with stage_run(ws, stage, params, inputs, {}) as sr:
             dest = sr.dir / "export"
             dest.mkdir()
-            res = writer.export(recs, smap, dest, split_bytes=a.split_bytes, progress=prog, aliases=_aliases(a, ws))
+            res = writer.export(recs, smap, dest, split_bytes=a.split_bytes, progress=prog, aliases=_aliases(a, ws), aliases_source=_alias_info(a, ws)["source"])
             post = _post_scan(dest, red)
             atomicio.write_text(sr.output("postscan.json", "interp_export_postscan"), _jdump(post))
             atomicio.write_text(sr.output("measure.json", "interp_export_measure"), _jdump(rep))

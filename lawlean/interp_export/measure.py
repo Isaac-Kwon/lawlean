@@ -32,8 +32,13 @@ def measure(recs: list[RunRec], smap: StageMap, top: int = TOP) -> dict:
             continue
         if p.scope == "in":
             row = {"run_id": r.run_id, "stage": p.stage, "track": p.producer, "laws": r.laws or ["_run"], "evidence": r.evidence}
+            if r.many:      # a run over many laws: do not list them all
+                row.update(laws=r.laws[:10], law_count=r.law_count, many_law=True,
+                           run_level_files=sum(1 for f in r.files if f.law == "_run"),
+                           per_law_files=sum(1 for f in r.files if f.law != "_run"), per_law_laws=len(r.laws) - 1,
+                           evidence={k: v[:10] for k, v in r.evidence.items()})
             law_runs.append(row)
-            if row["laws"] == ["_run"]:
+            if row["laws"] == ["_run"] and not r.many:
                 in_run.append({**row, "reason": "no law evidence: no path rule, manifest law, or unit ids in the files"})
         if p.scope == "skipped":
             skipped.append({"run_id": r.run_id, "stage": p.stage, "status": r.status, "reason": p.reason})
@@ -108,7 +113,10 @@ def human(n: int) -> str:
 
 
 def report_lines(rep: dict) -> list[str]:
-    out = [f"runs scanned: {rep['runs_total']}",
+    out = []
+    if rep.get("aliases_source") in ("missing", "disabled"):
+        out += [f"WARNING: aliases {rep['aliases_source']}: law keys may be mixed (uid and slug of one law)", ""]
+    out += [f"runs scanned: {rep['runs_total']}",
            f"in scope: {human(rep['total']['bytes'])} raw, {human(rep['total']['unique_bytes'])} deduplicated "
            f"({rep['total']['files']} files, {rep['total']['unique_files']} unique)", "", "per track:"]
     for t, v in rep["tracks"].items():

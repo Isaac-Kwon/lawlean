@@ -7884,7 +7884,7 @@
       "flags": [
        "--corpus-repo"
       ],
-      "help": "legalize-kr checkout that gives the law uid of each code slug for `aliases` of index.json (default: data/legalize-kr of the workspace; none: empty)",
+      "help": "legalize-kr checkout that gives the law uid of each code slug: `aliases` of index.json and the one key of each law (default: data/legalize-kr of the workspace). Without it the keys are mixed (uid and slug): every command warns and `write` fails",
       "many": false,
       "metavar": null,
       "multiple": false,
@@ -7892,6 +7892,23 @@
       "positional": false,
       "required": false,
       "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "no_aliases",
+      "flags": [
+       "--no-aliases"
+      ],
+      "help": "accept running without a corpus checkout (no aliases; a law may then be filed under its uid and under its slug); `write` refuses without a corpus unless this is given",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_aliases",
+      "positional": false,
+      "required": false,
+      "type": "bool"
      },
      {
       "choices": null,
@@ -8077,7 +8094,7 @@
       "flags": [
        "--corpus-repo"
       ],
-      "help": "legalize-kr checkout that gives the law uid of each code slug for `aliases` of index.json (default: data/legalize-kr of the workspace; none: empty)",
+      "help": "legalize-kr checkout that gives the law uid of each code slug: `aliases` of index.json and the one key of each law (default: data/legalize-kr of the workspace). Without it the keys are mixed (uid and slug): every command warns and `write` fails",
       "many": false,
       "metavar": null,
       "multiple": false,
@@ -8085,6 +8102,23 @@
       "positional": false,
       "required": false,
       "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "no_aliases",
+      "flags": [
+       "--no-aliases"
+      ],
+      "help": "accept running without a corpus checkout (no aliases; a law may then be filed under its uid and under its slug); `write` refuses without a corpus unless this is given",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_aliases",
+      "positional": false,
+      "required": false,
+      "type": "bool"
      },
      {
       "choices": null,
@@ -8428,7 +8462,7 @@
       "flags": [
        "--corpus-repo"
       ],
-      "help": "legalize-kr checkout that gives the law uid of each code slug for `aliases` of index.json (default: data/legalize-kr of the workspace; none: empty)",
+      "help": "legalize-kr checkout that gives the law uid of each code slug: `aliases` of index.json and the one key of each law (default: data/legalize-kr of the workspace). Without it the keys are mixed (uid and slug): every command warns and `write` fails",
       "many": false,
       "metavar": null,
       "multiple": false,
@@ -8436,6 +8470,23 @@
       "positional": false,
       "required": false,
       "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "no_aliases",
+      "flags": [
+       "--no-aliases"
+      ],
+      "help": "accept running without a corpus checkout (no aliases; a law may then be filed under its uid and under its slug); `write` refuses without a corpus unless this is given",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "no_aliases",
+      "positional": false,
+      "required": false,
+      "type": "bool"
      },
      {
       "choices": null,
