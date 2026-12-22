@@ -60464,6 +60464,26 @@
     },
     {
      "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--corpus-repo"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "legalize-kr checkout that gives the law uid of each code slug for `aliases` of index.json (default: data/legalize-kr of the workspace; none: empty)",
+     "multiple": false,
+     "name": "corpus_repo",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": false,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
      "aliases": [
       "--plain"
      ],
@@ -60814,6 +60834,26 @@
      "help_ko": "절대 경로를 작업 공간 상대 경로로 바꿀 추가 작업 공간 루트를 지정합니다. 여러 번 쓸 수 있습니다.",
      "multiple": true,
      "name": "redact_root",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": false,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--corpus-repo"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "legalize-kr checkout that gives the law uid of each code slug for `aliases` of index.json (default: data/legalize-kr of the workspace; none: empty)",
+     "multiple": false,
+     "name": "corpus_repo",
      "positional": false,
      "provider": null,
      "provider_args": {},
@@ -61551,6 +61591,26 @@
      "help_ko": "절대 경로를 작업 공간 상대 경로로 바꿀 추가 작업 공간 루트를 지정합니다. 여러 번 쓸 수 있습니다.",
      "multiple": true,
      "name": "redact_root",
+     "positional": false,
+     "provider": null,
+     "provider_args": {},
+     "provider_where": "Typed by the user: a file or directory path.",
+     "required": false,
+     "type": "path"
+    },
+    {
+     "accepts_file": false,
+     "aliases": [],
+     "choices": null,
+     "default": null,
+     "flags": [
+      "--corpus-repo"
+     ],
+     "free_text": true,
+     "free_text_kind": "path",
+     "help": "legalize-kr checkout that gives the law uid of each code slug for `aliases` of index.json (default: data/legalize-kr of the workspace; none: empty)",
+     "multiple": false,
+     "name": "corpus_repo",
      "positional": false,
      "provider": null,
      "provider_args": {},

@@ -7879,6 +7879,23 @@
      {
       "choices": null,
       "count": false,
+      "default": null,
+      "dest": "corpus_repo",
+      "flags": [
+       "--corpus-repo"
+      ],
+      "help": "legalize-kr checkout that gives the law uid of each code slug for `aliases` of index.json (default: data/legalize-kr of the workspace; none: empty)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "corpus_repo",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
       "default": false,
       "dest": "plain",
       "flags": [
@@ -8048,6 +8065,23 @@
       "metavar": null,
       "multiple": true,
       "name": "redact_root",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "corpus_repo",
+      "flags": [
+       "--corpus-repo"
+      ],
+      "help": "legalize-kr checkout that gives the law uid of each code slug for `aliases` of index.json (default: data/legalize-kr of the workspace; none: empty)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "corpus_repo",
       "positional": false,
       "required": false,
       "type": "path"
@@ -8382,6 +8416,23 @@
       "metavar": null,
       "multiple": true,
       "name": "redact_root",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "corpus_repo",
+      "flags": [
+       "--corpus-repo"
+      ],
+      "help": "legalize-kr checkout that gives the law uid of each code slug for `aliases` of index.json (default: data/legalize-kr of the workspace; none: empty)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "corpus_repo",
       "positional": false,
       "required": false,
       "type": "path"
