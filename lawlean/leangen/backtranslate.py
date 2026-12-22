@@ -110,6 +110,10 @@ def _atom(head: str, args: list[str]):
         return ("ref", "trigger", name[:-8], args[1:])
     if name == "Quantity.span":
         return ("qspan", args[0].lstrip("."), args[1], args[3:])
+    if name == "Quantity.lead":
+        return ("qlead", args[0], args[2:])
+    if name == "Quantity.shareIs":
+        return ("qshare", args[0].lstrip("."), args[1].lstrip("."), args[2], args[3], args[5:])
     if name == "Quantity.ageIs":
         return ("qage", args[0].lstrip("."), args[1], args[3:])
     if name == "Quantity.denotes":
@@ -285,6 +289,11 @@ class _Norm:
             return "그 사건으로부터 " + (Q.value_ko("VAL[period|" + t[2] + "]") if t[2].startswith("PERIOD")
                                    else t[2]) + {"le": " 이내", "lt": " 미만", "ge": " 경과 후", "gt": " 넘게 경과한 후",
                                                  "eq": " 후"}.get(t[1], "")
+        if k == "qlead":
+            return "그 사건 " + (Q.value_ko("VAL[period|" + t[1] + "]") if t[1].startswith("PERIOD") else t[1]) + " 전까지"
+        if k == "qshare":
+            word = {"enrolled": "재적", "present": "출석"}.get(t[2], t[2])
+            return f"{word} 구성원 {t[4]}분의 {t[3]}" + {"ge": " 이상", "le": " 이하", "lt": " 미만", "gt": " 초과"}.get(t[1], "")
         if k == "qage":
             return f"만 {t[2]}세 " + Q.CMP.get(t[1], "") if t[1] != "eq" else f"만 {t[2]}세"
         if k == "qval":

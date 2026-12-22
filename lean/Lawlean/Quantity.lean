@@ -183,6 +183,26 @@ opaque denotes : World → Entity → Value → Prop
 def span (c : Cmp) (p : Period) : World → Entity → Entity → Prop :=
   fun w a e => c.test (time w e) ((time w a).deadline p)
 
+/-- event e happens at least p before event a (7일 전까지): the period p, started by e, has run out when a happens.
+It is the `span` of the reverse direction: `lead p w a e` is `Cmp.le (deadline of e + p) (time of a)`. -/
+def lead (p : Period) : World → Entity → Entity → Prop :=
+  fun w a e => ((time w e).deadline p) ≤ time w a
+
+/-- The group a share is taken of: 재적 (all members in office) or 출석 (the members present). -/
+inductive ShareBase where
+  | enrolled | present
+  deriving DecidableEq, Repr, Inhabited
+
+/-- how many persons an entity stands for (a group of voters, a set of members) -/
+opaque headcount : World → Entity → Nat
+/-- how many persons of the body `g` belong to the base b (재적 / 출석) -/
+opaque membersOf : World → Entity → ShareBase → Nat
+
+/-- the persons x stand in relation c to num/den of the base b of body g, without division:
+`x` is `.ge` 2/3 of 재적 of `g` when `headcount x * 3 ≥ membersOf g .enrolled * 2` -/
+def shareIs (c : Cmp) (b : ShareBase) (num den : Nat) : World → Entity → Entity → Prop :=
+  fun w g x => c.test (headcount w x * den) (membersOf w g b * num)
+
 /-- the age of x stands in relation c to n years (18세 미만 = `ageIs .lt 18`) -/
 def ageIs (c : Cmp) (n : Nat) : World → Entity → Prop :=
   fun w x => c.test (age w x) n
@@ -203,6 +223,10 @@ example : Date.ofOrdinal (Date.mk 2026 12 13).ordinal = ⟨2026, 12, 13⟩ := by
 example : (Date.mk 2024 1 1).addPeriod { months := 1 } ≠ (Date.mk 2024 1 1).addPeriod { days := 30 } := by decide +kernel
 example : (Moment.mk ⟨2024, 1, 1⟩ 1380).deadline { hours := 2 } = ⟨⟨2024, 1, 2⟩, 60⟩ := by decide +kernel
 example : Cmp.test .le (3 : Nat) 3 ∧ ¬ Cmp.test .lt (3 : Nat) 3 := by decide +kernel
+-- the shares: no division, so 1/2 of 재적 is exact; the bound of 과반수 (gt) is not met by exactly half
+example : Cmp.test .ge (4 * 3) (6 * 2) := by decide +kernel
+example : ¬ Cmp.test .ge (3 * 3) (6 * 2) := by decide +kernel
+example : ¬ Cmp.test .gt (3 * 2) (6 * 1) := by decide +kernel
 
 end Quantity
 end Lawlean

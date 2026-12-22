@@ -21,9 +21,10 @@ from pathlib import Path
 
 from lawlean.corpus.slots import clauses, sentences
 from lawlean.lean.quantity import SLOT
-from lawlean.lean.symir import Emitter, full_id, tokenize
+from lawlean.lean.symir import Emitter as _PlainEmitter, full_id, tokenize
 
 from .header import header_lines, law_meta
+from .typed import TypedEmitter as Emitter
 from .source import article_of, chain, load_units, units_path
 
 CORE_IDENTS = {"행위자": "Actor", "상대방": "Recipient", "대상": "Object", "내용": "Content"}
@@ -156,7 +157,7 @@ class _Notes:
         self.meta[name] = {"article": article_of(src), **({"norm_id": norm_id} if norm_id else {})}
 
 
-def _collect_notes(doc: dict, em: Emitter, units: dict) -> _Notes:
+def _collect_notes(doc: dict, em: _PlainEmitter, units: dict) -> _Notes:
     notes = _Notes(doc, units)
     labels = {"subject": "주체", "cond": "조건", "act": "행위", "exempt": "면제", "alt": "대체 이행",
               "trigger": "부과 요건", "who": "간주 대상"}
