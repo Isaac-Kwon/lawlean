@@ -3,6 +3,7 @@ import Lawlean.Terms.Rel
 import Lawlean.Terms.Gen.Predicates
 import Lawlean.Terms.Gen.Bundles
 import Lawlean.Terms.Gen.Derived
+import Lawlean.Terms.Gen.Treaty
 import Lawlean.Terms.Reading
 
 /-!
@@ -15,6 +16,7 @@ relations. Generated from `vocab/terms` by `lawlean-cli terms lean`; only `Rel.l
 * `Gen/Predicates.lean`: one predicate per term.
 * `Gen/Bundles.lean`: relations as fields of `Statutory`, `Inferred` (and `Doctrinal`, `Rules`); never axioms.
 * `Gen/Derived.lean`: derived relations as theorems; the bundles they rest on are in their signatures.
+* `Gen/Treaty.lean`: treaty units as units to be interpreted; `Treaty.DomesticEffect_*` (open hypotheses, in no bundle); `TreatyExt` (inferred extensions, each conditional on one).
 * `Reading.lean`: each reading of a disputed relation as an alternative `Prop` (`Lawlean.Terms.Reading.*`), in no bundle.
 
 It imports `Lawlean.Core` and `Lawlean.Base`, and no statute formalisation; a formalisation may import it, and bridges

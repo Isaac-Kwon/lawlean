@@ -10,7 +10,7 @@ open Lawlean
 /-- Relations with status `statutory`: hypotheses of a bundle, never axioms. A theorem that needs one shows `(s : Statutory)` in its signature. -/
 structure Statutory : Prop where
   /-- TR-0003 [L001707.A2.I1] defined_as: "국민"이란 대한민국의 국민을 말한다. -/
-  TR_0003 : Equal «국민@L001707» «대한민국의 국민»
+  TR_0003 : Sub «국민@L001707» «대한민국의 국민»
   /-- TR-0008 [L001707.A2.I2] defined_as: "외국인"이란 대한민국의 국적을 가지지 아니한 사람을 말한다. -/
   TR_0008 : Sub «외국인@L001707» «사람»
   /-- TR-0009 [L001435.A3.P1] disjoint: 대한민국의 국민이 아닌 자(이하 "외국인"이라 한다) -/
@@ -31,8 +31,8 @@ structure Statutory : Prop where
   TR_0028 : Sub «재외국민@L001655» «재외국민@L001999»
   /-- TR-0032 [L000001.A2] subset: 그 지역에 체류하는 대한민국 국민은 이 법에 따라 등록하여야 한다. -/
   TR_0032 : StrictSub «등록대상 국민@L000001.A2» «국민»
-  /-- TR-0033 [L000001.A3] equal: 제2조에 따른 등록을 하려는 재외국민(이하 "등록대상자"라 한다) -/
-  TR_0033 : Equal «등록대상 국민@L000001.A2» «재외국민@L000001.A3»
+  /-- TR-0033 [L000001.A3] subset: 제2조에 따른 등록을 하려는 재외국민(이하 "등록대상자"라 한다) -/
+  TR_0033 : Sub «등록대상 국민@L000001.A2» «재외국민@L000001.A3»
   /-- TR-0034 [L010444.A35.P2] subset: 대한민국의 국민이 있는 지역이 재외공관의 관할에 속하지 아니하는 경우에는 -/
   TR_0034 : Sub «외국에 있는 국민@L010444.A35.P2» «국민»
   /-- TR-0037 [L001655.A6.P1] defined_as: 30일 이상 거주할 목적으로 그 관할 구역에 주소나 거소(이하 "거주지"라 한다)를 가진 다음 각 호의 사람(이하 "주민"이라 한다) -/
@@ -66,11 +66,11 @@ structure Statutory : Prop where
   /-- TR-0075 [L001872.A2.P1.I2] subset: "사용자"란 사업주 또는 사업 경영 담당자, 그 밖에 근로자에 관한 사항에 대하여 사업주를 위하여 행위하는 자를 말한다. -/
   TR_0075 : StrictSub «사업주@L001872» «사용자#employer@L001872»
   /-- TR-0078 [L001766.A2.I3] includes_by_reference: "근로자"란 「근로기준법」 제2조제1항제1호에 따른 근로자를 말한다. -/
-  TR_0078 : Equal «근로자@L001766» «근로자@L001872»
+  TR_0078 : Sub «근로자@L001766» «근로자@L001872»
   /-- TR-0079 [L009589.A2.I2] includes_by_reference: "근로자"란 「근로기준법」에 따른 근로자를 말한다. -/
-  TR_0079 : Equal «근로자@L009589» «근로자@L001872»
+  TR_0079 : Sub «근로자@L009589» «근로자@L001872»
   /-- TR-0080 [L001760.A5.I2] includes_by_reference: 각각 「근로기준법」에 따른 "근로자"ㆍ"임금"ㆍ"평균임금"ㆍ"통상임금"을 말한다. -/
-  TR_0080 : Equal «근로자@L001760» «근로자@L001872»
+  TR_0080 : Sub «근로자@L001760» «근로자@L001872»
   /-- TR-0081 [L001763.A2.I5] includes_by_reference: "근로자"란 「근로기준법」 제2조제1항제1호에 따른 근로자를 말한다. 다만, 소정근로시간이 대통령령으로 정하는 시간 미만인 사람(중증장애인은 제외한다)은 제외한다. -/
   TR_0081 : Sub «근로자@L001763» «근로자@L001872»
   /-- TR-0088 [L001760.A124.P3] subset: 이 법을 적용할 때에는 근로자로 본다. -/
@@ -84,7 +84,7 @@ structure Statutory : Prop where
   /-- TR-0097 [L001971.A3.I1] disjoint: 공무원 및 교직원을 제외한 사람을 말한다. -/
   TR_0097 : Disjoint «근로자@L001971» «공무원@L001971»
   /-- TR-0100 [L001809.A2.I28] includes_by_reference: "사용자"란 「공동주택관리법」 제2조제6호에 따른 사용자를 말한다. -/
-  TR_0100 : Equal «사용자#user@L001809» «사용자#user@L012345»
+  TR_0100 : Sub «사용자#user@L001809» «사용자#user@L012345»
   /-- TR-0118 [L001649.A74.I8] defined_as: "종업원"이란 사업소에 근무하거나 사업소로부터 급여를 지급받는 임직원, 그 밖의 종사자로서 대통령령으로 정하는 사람을 말한다. -/
   TR_0118 : Sub «종업원@L001649» «사람»
   /-- TR-0132 [L001242.A2.P1] subset: 공무원 또는 공무를 위탁받은 사인(이하 "공무원"이라 한다) -/
@@ -95,29 +95,41 @@ structure Statutory : Prop where
   TR_0134 : StrictSub «법관» «공무원@L001719»
   /-- TR-0135 [L001719.A2.P2.I2] subset: 특정직공무원: 법관, 검사, -/
   TR_0135 : StrictSub «검사#prosecutor» «공무원@L001719»
+  /-- TR-0143 [L001707.A2.I1] defined_as: "국민"이란 대한민국의 국민을 말한다. -/
+  TR_0143 : Sub «대한민국의 국민» «국민@L001707»
+  /-- TR-0149 [L000001.A3] subset: 제2조에 따른 등록을 하려는 재외국민(이하 "등록대상자"라 한다) -/
+  TR_0149 : Sub «재외국민@L000001.A3» «등록대상 국민@L000001.A2»
+  /-- TR-0152 [L001766.A2.I3] includes_by_reference: "근로자"란 「근로기준법」 제2조제1항제1호에 따른 근로자를 말한다. -/
+  TR_0152 : Sub «근로자@L001872» «근로자@L001766»
+  /-- TR-0153 [L009589.A2.I2] includes_by_reference: "근로자"란 「근로기준법」에 따른 근로자를 말한다. -/
+  TR_0153 : Sub «근로자@L001872» «근로자@L009589»
+  /-- TR-0154 [L001760.A5.I2] includes_by_reference: 각각 「근로기준법」에 따른 "근로자"ㆍ"임금"ㆍ"평균임금"ㆍ"통상임금"을 말한다. -/
+  TR_0154 : Sub «근로자@L001872» «근로자@L001760»
+  /-- TR-0155 [L001809.A2.I28] includes_by_reference: "사용자"란 「공동주택관리법」 제2조제6호에 따른 사용자를 말한다. -/
+  TR_0155 : Sub «사용자#user@L012345» «사용자#user@L001809»
 
 /-- Relations with status `inferred`: hypotheses of a bundle, never axioms. A theorem that needs one shows `(i : Inferred)` in its signature. -/
 structure Inferred : Prop where
-  /-- TR-0001 [L001444.A11.P1] equal: 모든 국민은 법 앞에 평등하다. -/
-  TR_0001 : Equal «모든 국민» «국민»
-  /-- TR-0002 [L001444.A2.P1] equal: 대한민국의 국민이 되는 요건은 법률로 정한다. -/
-  TR_0002 : Equal «대한민국의 국민» «국민»
-  /-- TR-0004 [L000173.A2.P2] equal: 모든 사람들에게 실질적인 참여를 보장하고 -/
-  TR_0004 : Equal «모든 사람» «사람»
-  /-- TR-0005 [L001444.A10] equal: 국가는 개인이 가지는 불가침의 기본적 인권을 확인하고 이를 보장할 의무를 진다. -/
-  TR_0005 : Equal «개인» «사람»
-  /-- TR-0006 [L001872.A2.P1.I1] equal: "근로자"란 직업의 종류와 관계없이 임금을 목적으로 사업이나 사업장에 근로를 제공하는 사람을 말한다. -/
-  TR_0006 : Equal «노동자» «근로자»
+  /-- TR-0001 [L001444.A11.P1] subset: 모든 국민은 법 앞에 평등하다. -/
+  TR_0001 : Sub «모든 국민» «국민»
+  /-- TR-0002 [L001444.A2.P1] subset: 대한민국의 국민이 되는 요건은 법률로 정한다. -/
+  TR_0002 : Sub «대한민국의 국민» «국민»
+  /-- TR-0004 [L000173.A2.P2] subset: 모든 사람들에게 실질적인 참여를 보장하고 -/
+  TR_0004 : Sub «모든 사람» «사람»
+  /-- TR-0005 [L001444.A10] subset: 국가는 개인이 가지는 불가침의 기본적 인권을 확인하고 이를 보장할 의무를 진다. -/
+  TR_0005 : Sub «개인» «사람»
+  /-- TR-0006 [L001872.A2.P1.I1] subset: "근로자"란 직업의 종류와 관계없이 임금을 목적으로 사업이나 사업장에 근로를 제공하는 사람을 말한다. -/
+  TR_0006 : Sub «근로자» «노동자»
   /-- TR-0007 [L001435.A2.P1] subset: 다음 각 호의 어느 하나에 해당하는 자는 출생과 동시에 대한민국 국적(國籍)을 취득한다. -/
   TR_0007 : StrictSub «국민» «사람»
   /-- TR-0011 [L001435.A11_2.P1] disjoint: 대한민국의 법령 적용에서 대한민국 국민으로만 처우한다. -/
   TR_0011 : Disjoint «국민» «외국인»
   /-- TR-0012 [L001707.A2.I2] subset: "외국인"이란 대한민국의 국적을 가지지 아니한 사람을 말한다. -/
   TR_0012 : StrictSub «외국인» «사람»
-  /-- TR-0013 [L001707.A2.I2] equal: "외국인"이란 대한민국의 국적을 가지지 아니한 사람을 말한다. -/
-  TR_0013 : Equal «외국인@L001707» «외국인»
-  /-- TR-0014 [L001435.A3.P1] equal: 대한민국의 국민이 아닌 자(이하 "외국인"이라 한다) -/
-  TR_0014 : Equal «외국인@L001435» «외국인»
+  /-- TR-0013 [L001707.A2.I2] subset: "외국인"이란 대한민국의 국적을 가지지 아니한 사람을 말한다. -/
+  TR_0013 : Sub «외국인@L001707» «외국인»
+  /-- TR-0014 [L001435.A3.P1] subset: 대한민국의 국민이 아닌 자(이하 "외국인"이라 한다) -/
+  TR_0014 : Sub «외국인@L001435» «외국인»
   /-- TR-0016 [L000660.A2.P1.I1] overlap: 외국의 법률에 따라 설립된 법인(이하 "외국법인"이라 한다) -/
   TR_0016 : Overlap «외국인@L000660» «외국인»
   /-- TR-0019 [L001435.A11_2.P1] overlap: 대한민국 국적과 외국 국적을 함께 가지게 된 사람 -/
@@ -132,8 +144,6 @@ structure Inferred : Prop where
   TR_0030 : Overlap «재외국민@L001999» «재외국민@L010444»
   /-- TR-0031 [L001444.A2.P2] subset: 국가는 법률이 정하는 바에 의하여 재외국민을 보호할 의무를 진다. -/
   TR_0031 : Sub «재외국민» «국민»
-  /-- TR-0035 [L010444.A35.P2] equal: 대한민국의 국민이 있는 지역이 재외공관의 관할에 속하지 아니하는 경우에는 -/
-  TR_0035 : Equal «외국에 있는 국민@L010444.A35.P2» «재외국민@L010444»
   /-- TR-0042 [L001725.A15.P2.I3] overlap: 영주의 체류자격 취득일 후 3년이 경과한 외국인으로서 -/
   TR_0042 : Overlap «주민@L001656» «주민@L001655»
   /-- TR-0044 [L001444.A12.P1] subset: 누구든지 법률에 의하지 아니하고는 체포ㆍ구속ㆍ압수ㆍ수색 또는 심문을 받지 아니하며 -/
@@ -142,10 +152,10 @@ structure Inferred : Prop where
   TR_0045 : StrictSub «국민» «누구든지»
   /-- TR-0046 [L001707.A18.P3] subset: 누구든지 제1항에 따른 체류자격을 가지지 아니한 사람을 고용하여서는 아니 된다. -/
   TR_0046 : StrictSub «외국인» «누구든지»
-  /-- TR-0047 [L001671.A275_2] equal: 피고인은 유죄의 판결이 확정될 때까지는 무죄로 추정된다. -/
-  TR_0047 : Equal «형사피고인@L001444» «피고인@L001671»
-  /-- TR-0048 [L001118.A27.P1] equal: 피의자로서 구금되었던 자 중 검사로부터 불기소처분을 받거나 -/
-  TR_0048 : Equal «형사피의자@L001444» «피의자@L001671»
+  /-- TR-0047 [L001671.A275_2] subset: 피고인은 유죄의 판결이 확정될 때까지는 무죄로 추정된다. -/
+  TR_0047 : Sub «피고인@L001671» «형사피고인@L001444»
+  /-- TR-0048 [L001118.A27.P1] subset: 피의자로서 구금되었던 자 중 검사로부터 불기소처분을 받거나 -/
+  TR_0048 : Sub «피의자@L001671» «형사피의자@L001444»
   /-- TR-0049 [L001671.A30.P1] disjoint: 피고인 또는 피의자는 변호인을 선임할 수 있다. -/
   TR_0049 : DisjointPer «피의자@L001671_rel» «피고인@L001671_rel»
   /-- TR-0050 [L001671.A201_2.P8] overlap: 제1심까지 효력이 있다. -/
@@ -226,6 +236,12 @@ structure Inferred : Prop where
   TR_0130 : StrictSub «공무원@L001653» «공무원»
   /-- TR-0131 [L001653.A2.P1] disjoint: 지방자치단체가 경비를 부담하는 지방공무원을 말하며 -/
   TR_0131 : Disjoint «공무원@L001719» «공무원@L001653»
+  /-- TR-0141 [L001444.A11.P1] subset: 모든 국민은 법 앞에 평등하다. -/
+  TR_0141 : Sub «국민» «모든 국민»
+  /-- TR-0142 [L001444.A2.P1] subset: 대한민국의 국민이 되는 요건은 법률로 정한다. -/
+  TR_0142 : Sub «국민» «대한민국의 국민»
+  /-- TR-0144 [L000173.A2.P2] subset: 모든 사람들에게 실질적인 참여를 보장하고 -/
+  TR_0144 : Sub «사람» «모든 사람»
 
 /-- Rules the survey applies by default (status `inferred`): RULE-TOP, and alias or phrase relations that the definitions do not give by construction. -/
 structure Rules : Prop where
@@ -451,11 +467,17 @@ Rows with status `unknown`, rows that give no set relation, and `disputed` rows 
 - TR-0124: defined_as (no set relation); 지방자치단체@L011170 / -
 - TR-0127: defined_as (no set relation); 공무원@L001719 / 공무원
 - TR-0129: defined_as (no set relation); 공무원@L001653 / 공무원
-- TR-0136: unknown; 국민 / 사람
-- TR-0137: unknown; 국민 / 사람
-- TR-0138: unknown; 국민 / 사람
-- TR-0139: unknown; 형사피고인@L001444 / 체포ㆍ구속된 피의자@L001671
-- TR-0140: unknown; 형사피고인@L001444 / 형사피의자@L001444
+- TR-0136: extended_by_treaty (see Gen/Treaty.lean); 국민 / 사람
+- TR-0137: extended_by_treaty (see Gen/Treaty.lean); 국민 / 사람
+- TR-0138: extended_by_treaty (see Gen/Treaty.lean); 국민 / 사람
+- TR-0139: extended_by_treaty (see Gen/Treaty.lean); 형사피고인@L001444 / 체포ㆍ구속된 피의자@L001671
+- TR-0140: extended_by_treaty (see Gen/Treaty.lean); 형사피고인@L001444 / 형사피의자@L001444
+- TR-0145: unknown; 사람 / 개인
+- TR-0146: unknown; 노동자 / 근로자
+- TR-0147: unknown; 외국인 / 외국인@L001707
+- TR-0148: unknown; 외국인 / 외국인@L001435
+- TR-0150: unknown; 형사피고인@L001444 / 피고인@L001671
+- TR-0151: unknown; 형사피의자@L001444 / 피의자@L001671
 -/
 
 end Lawlean.Terms

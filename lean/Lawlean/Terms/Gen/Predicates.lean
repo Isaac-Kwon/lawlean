@@ -171,10 +171,9 @@ def «범죄피해 국민@L001444.A30» : Pred := inSome «범죄피해 국민@L
 opaque «근로자_rel» : Rel
 def «근로자» : Pred := inSome «근로자_rel»
 
-/-- worker (other word) (alias, role, relative to a business) -/
-abbrev «노동자_rel» : Rel := «근로자_rel»
+/-- worker (labour, worker's-side word) (lexeme, role, relative to a business) -/
+opaque «노동자_rel» : Rel
 def «노동자» : Pred := inSome «노동자_rel»
-theorem «alias_eq_노동자» : Equal «노동자» «근로자» := fun _ _ => Iff.rfl
 
 /-- worker (근로기준법) (lexeme, role, relative to a business) defined in L001872.A2.P1.I1 -/
 opaque «근로자@L001872_rel» : Rel

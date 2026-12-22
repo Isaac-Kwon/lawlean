@@ -40,6 +40,11 @@ def DisjointPer (R S : Rel) : Prop := ∀ w x y, R w x y → S w x y → False
 /-- per case: some entity is both roles in the same case `y` -/
 def OverlapPer (R S : Rel) : Prop := ∃ w x y, R w x y ∧ S w x y
 
+/-- The holder `A` of a unit is read with `B` added (an extension of the holder by a treaty unit). Left uninterpreted on purpose:
+it is given a meaning only by a bridge to a formalisation of the unit, and only under the open hypothesis that the treaty
+unit has domestic legal effect (`Treaty.DomesticEffect_*`, in no bundle). -/
+opaque ExtendedBy (A B : Pred) : Prop
+
 theorem Sub.refl (A : Pred) : Sub A A := fun _ _ h => h
 theorem Sub.trans {A B C : Pred} (h₁ : Sub A B) (h₂ : Sub B C) : Sub A C :=
   fun w x h => h₂ w x (h₁ w x h)

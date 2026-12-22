@@ -7,13 +7,49 @@ import Lawlean.Terms.Gen.Bundles
 namespace Lawlean.Terms
 open Lawlean
 
+/-- 국민 equals 대한민국의 국민: derived, because both directions are fields of the bundle Inferred -/
+theorem «equal_0001» (i : Inferred) : Equal «국민» «대한민국의 국민» :=
+  fun w x => ⟨i.TR_0142 w x, i.TR_0002 w x⟩
+
+/-- 국민 equals 모든 국민: derived, because both directions are fields of the bundle Inferred -/
+theorem «equal_0002» (i : Inferred) : Equal «국민» «모든 국민» :=
+  fun w x => ⟨i.TR_0141 w x, i.TR_0001 w x⟩
+
+/-- 국민@L001707 equals 대한민국의 국민: derived, because both directions are fields of the bundle Statutory -/
+theorem «equal_0003» (s : Statutory) : Equal «국민@L001707» «대한민국의 국민» :=
+  fun w x => ⟨s.TR_0003 w x, s.TR_0143 w x⟩
+
+/-- 근로자@L001760 equals 근로자@L001872: derived, because both directions are fields of the bundle Statutory -/
+theorem «equal_0004» (s : Statutory) : Equal «근로자@L001760» «근로자@L001872» :=
+  fun w x => ⟨s.TR_0080 w x, s.TR_0154 w x⟩
+
+/-- 근로자@L001766 equals 근로자@L001872: derived, because both directions are fields of the bundle Statutory -/
+theorem «equal_0005» (s : Statutory) : Equal «근로자@L001766» «근로자@L001872» :=
+  fun w x => ⟨s.TR_0078 w x, s.TR_0152 w x⟩
+
+/-- 근로자@L001872 equals 근로자@L009589: derived, because both directions are fields of the bundle Statutory -/
+theorem «equal_0006» (s : Statutory) : Equal «근로자@L001872» «근로자@L009589» :=
+  fun w x => ⟨s.TR_0153 w x, s.TR_0079 w x⟩
+
+/-- 등록대상 국민@L000001.A2 equals 재외국민@L000001.A3: derived, because both directions are fields of the bundle Statutory -/
+theorem «equal_0007» (s : Statutory) : Equal «등록대상 국민@L000001.A2» «재외국민@L000001.A3» :=
+  fun w x => ⟨s.TR_0033 w x, s.TR_0149 w x⟩
+
+/-- 모든 사람 equals 사람: derived, because both directions are fields of the bundle Inferred -/
+theorem «equal_0008» (i : Inferred) : Equal «모든 사람» «사람» :=
+  fun w x => ⟨i.TR_0004 w x, i.TR_0144 w x⟩
+
+/-- 사용자#user@L001809 equals 사용자#user@L012345: derived, because both directions are fields of the bundle Statutory -/
+theorem «equal_0009» (s : Statutory) : Equal «사용자#user@L001809» «사용자#user@L012345» :=
+  fun w x => ⟨s.TR_0100 w x, s.TR_0155 w x⟩
+
 /-- 개인 disjoint 국가; status inferred; scope all:*; via TR-0005, TR-0121 -/
 theorem «derived_0001» (i : Inferred) : Disjoint «개인» «국가» :=
-  Disjoint.mono (i.TR_0121.symm) ((i.TR_0005).sub) (Sub.refl «국가»)
+  Disjoint.mono (i.TR_0121.symm) (i.TR_0005) (Sub.refl «국가»)
 
 /-- 개인 disjoint 지방자치단체; status inferred; scope all:*; via TR-0005, TR-0122 -/
 theorem «derived_0002» (i : Inferred) : Disjoint «개인» «지방자치단체» :=
-  Disjoint.mono (i.TR_0122.symm) ((i.TR_0005).sub) (Sub.refl «지방자치단체»)
+  Disjoint.mono (i.TR_0122.symm) (i.TR_0005) (Sub.refl «지방자치단체»)
 
 /-- 검사#prosecutor disjoint 공무원@L001653; status inferred; scope all:*; via TR-0135, TR-0131 -/
 theorem «derived_0003» (s : Statutory) (i : Inferred) : Disjoint «검사#prosecutor» «공무원@L001653» :=
@@ -77,7 +113,7 @@ theorem «derived_0017» (i : Inferred) : Disjoint «국가» «국민» :=
 
 /-- 국가 disjoint 국민@L001707; status inferred; scope family:L001707; via TR-0003, TR-0002, TR-0007, TR-0121 -/
 theorem «derived_0018» (s : Statutory) (i : Inferred) : Disjoint «국가» «국민@L001707» :=
-  Disjoint.mono (i.TR_0121) (Sub.refl «국가») (Sub.trans (Sub.trans ((s.TR_0003).sub) ((i.TR_0002).sub)) (i.TR_0007.1))
+  Disjoint.mono (i.TR_0121) (Sub.refl «국가») (Sub.trans (Sub.trans (s.TR_0003) (i.TR_0002)) (i.TR_0007.1))
 
 /-- 국가 disjoint 근로자@L000130; status inferred; scope family:L000130; via TR-0092, TR-0121 -/
 theorem «derived_0019» (s : Statutory) (i : Inferred) : Disjoint «국가» «근로자@L000130» :=
@@ -93,7 +129,7 @@ theorem «derived_0021» (s : Statutory) (i : Inferred) : Disjoint «국가» «
 
 /-- 국가 disjoint 대한민국의 국민; status inferred; scope all:*; via TR-0002, TR-0007, TR-0121 -/
 theorem «derived_0022» (i : Inferred) : Disjoint «국가» «대한민국의 국민» :=
-  Disjoint.mono (i.TR_0121) (Sub.refl «국가») (Sub.trans ((i.TR_0002).sub) (i.TR_0007.1))
+  Disjoint.mono (i.TR_0121) (Sub.refl «국가») (Sub.trans (i.TR_0002) (i.TR_0007.1))
 
 /-- 국가 disjoint 등록대상 국민@L000001.A2; status inferred; scope law:L000001; via TR-0032, TR-0007, TR-0121 -/
 theorem «derived_0023» (s : Statutory) (i : Inferred) : Disjoint «국가» «등록대상 국민@L000001.A2» :=
@@ -101,11 +137,11 @@ theorem «derived_0023» (s : Statutory) (i : Inferred) : Disjoint «국가» «
 
 /-- 국가 disjoint 모든 국민; status inferred; scope all:*; via TR-0001, TR-0007, TR-0121 -/
 theorem «derived_0024» (i : Inferred) : Disjoint «국가» «모든 국민» :=
-  Disjoint.mono (i.TR_0121) (Sub.refl «국가») (Sub.trans ((i.TR_0001).sub) (i.TR_0007.1))
+  Disjoint.mono (i.TR_0121) (Sub.refl «국가») (Sub.trans (i.TR_0001) (i.TR_0007.1))
 
 /-- 국가 disjoint 모든 사람; status inferred; scope all:*; via TR-0004, TR-0121 -/
 theorem «derived_0025» (i : Inferred) : Disjoint «국가» «모든 사람» :=
-  Disjoint.mono (i.TR_0121) (Sub.refl «국가») ((i.TR_0004).sub)
+  Disjoint.mono (i.TR_0121) (Sub.refl «국가») (i.TR_0004)
 
 /-- 국가 disjoint 미수교국등 국민@L001707.A7.P4; status inferred; scope unit:L001707.A7; via TR-0020, TR-0008, TR-0121 -/
 theorem «derived_0026» (s : Statutory) (i : Inferred) : Disjoint «국가» «미수교국등 국민@L001707.A7.P4» :=
@@ -137,7 +173,7 @@ theorem «derived_0032» (i : Inferred) : Disjoint «국가» «외국인» :=
 
 /-- 국가 disjoint 외국인@L001435; status inferred; scope all:*; via TR-0014, TR-0012, TR-0121 -/
 theorem «derived_0033» (i : Inferred) : Disjoint «국가» «외국인@L001435» :=
-  Disjoint.mono (i.TR_0121) (Sub.refl «국가») (Sub.trans ((i.TR_0014).sub) (i.TR_0012.1))
+  Disjoint.mono (i.TR_0121) (Sub.refl «국가») (Sub.trans (i.TR_0014) (i.TR_0012.1))
 
 /-- 국가 disjoint 외국인@L001707; status inferred; scope family:L001707; via TR-0008, TR-0121 -/
 theorem «derived_0034» (s : Statutory) (i : Inferred) : Disjoint «국가» «외국인@L001707» :=
@@ -147,9 +183,9 @@ theorem «derived_0034» (s : Statutory) (i : Inferred) : Disjoint «국가» «
 theorem «derived_0035» (i : Inferred) : Disjoint «국가» «재외국민» :=
   Disjoint.mono (i.TR_0121) (Sub.refl «국가») (Sub.trans (i.TR_0031) (i.TR_0007.1))
 
-/-- 국가 disjoint 재외국민@L000001.A3; status inferred; scope law:L000001; via TR-0033, TR-0032, TR-0007, TR-0121 -/
+/-- 국가 disjoint 재외국민@L000001.A3; status inferred; scope law:L000001; via TR-0149, TR-0032, TR-0007, TR-0121 -/
 theorem «derived_0036» (s : Statutory) (i : Inferred) : Disjoint «국가» «재외국민@L000001.A3» :=
-  Disjoint.mono (i.TR_0121) (Sub.refl «국가») (Sub.trans (Sub.trans ((s.TR_0033).symm.sub) (s.TR_0032.1)) (i.TR_0007.1))
+  Disjoint.mono (i.TR_0121) (Sub.refl «국가») (Sub.trans (Sub.trans (s.TR_0149) (s.TR_0032.1)) (i.TR_0007.1))
 
 /-- 국가 disjoint 재외국민@L001170; status inferred; scope law:L001170; via TR-0026, TR-0007, TR-0121 -/
 theorem «derived_0037» (s : Statutory) (i : Inferred) : Disjoint «국가» «재외국민@L001170» :=
@@ -197,11 +233,11 @@ theorem «derived_0047» (i : Inferred) : Disjoint «국가» «체포ㆍ구속�
 
 /-- 국민 disjoint 미수교국등 국민@L001707.A7.P4; status inferred; scope unit:L001707.A7; via TR-0020, TR-0013, TR-0011 -/
 theorem «derived_0048» (i : Inferred) : Disjoint «국민» «미수교국등 국민@L001707.A7.P4» :=
-  Disjoint.mono (i.TR_0011) (Sub.refl «국민») (Sub.trans (i.TR_0020.1) ((i.TR_0013).sub))
+  Disjoint.mono (i.TR_0011) (Sub.refl «국민») (Sub.trans (i.TR_0020.1) (i.TR_0013))
 
 /-- 국민 disjoint 외국인@L001707; status inferred; scope all:*; via TR-0013, TR-0011 -/
 theorem «derived_0049» (i : Inferred) : Disjoint «국민» «외국인@L001707» :=
-  Disjoint.mono (i.TR_0011) (Sub.refl «국민») ((i.TR_0013).sub)
+  Disjoint.mono (i.TR_0011) (Sub.refl «국민») (i.TR_0013)
 
 /-- 국민 disjoint 지방자치단체; status inferred; scope all:*; via TR-0007, TR-0122 -/
 theorem «derived_0050» (i : Inferred) : Disjoint «국민» «지방자치단체» :=
@@ -211,17 +247,17 @@ theorem «derived_0050» (i : Inferred) : Disjoint «국민» «지방자치단�
 theorem «derived_0051» (s : Statutory) (i : Inferred) : Disjoint «국민@L001707» «미수교국등 국민@L001707.A7.P4» :=
   Disjoint.mono (s.TR_0010) (Sub.refl «국민@L001707») (i.TR_0020.1)
 
-/-- 국민@L001707 disjoint 외국인; status inferred; scope family:L001707; via TR-0013, TR-0010 -/
+/-- 국민@L001707 disjoint 외국인; status inferred; scope family:L001707; via TR-0003, TR-0002, TR-0011 -/
 theorem «derived_0052» (s : Statutory) (i : Inferred) : Disjoint «국민@L001707» «외국인» :=
-  Disjoint.mono (s.TR_0010) (Sub.refl «국민@L001707») ((i.TR_0013).symm.sub)
+  Disjoint.mono (i.TR_0011) (Sub.trans (s.TR_0003) (i.TR_0002)) (Sub.refl «외국인»)
 
-/-- 국민@L001707 disjoint 외국인@L001435; status inferred; scope family:L001707; via TR-0014, TR-0013, TR-0010 -/
+/-- 국민@L001707 disjoint 외국인@L001435; status inferred; scope family:L001707; via TR-0003, TR-0002, TR-0014, TR-0011 -/
 theorem «derived_0053» (s : Statutory) (i : Inferred) : Disjoint «국민@L001707» «외국인@L001435» :=
-  Disjoint.mono (s.TR_0010) (Sub.refl «국민@L001707») (Sub.trans ((i.TR_0014).sub) ((i.TR_0013).symm.sub))
+  Disjoint.mono (i.TR_0011) (Sub.trans (s.TR_0003) (i.TR_0002)) (i.TR_0014)
 
 /-- 국민@L001707 disjoint 지방자치단체; status inferred; scope family:L001707; via TR-0003, TR-0002, TR-0007, TR-0122 -/
 theorem «derived_0054» (s : Statutory) (i : Inferred) : Disjoint «국민@L001707» «지방자치단체» :=
-  Disjoint.mono (i.TR_0122.symm) (Sub.trans (Sub.trans ((s.TR_0003).sub) ((i.TR_0002).sub)) (i.TR_0007.1)) (Sub.refl «지방자치단체»)
+  Disjoint.mono (i.TR_0122.symm) (Sub.trans (Sub.trans (s.TR_0003) (i.TR_0002)) (i.TR_0007.1)) (Sub.refl «지방자치단체»)
 
 /-- 근로자@L000130 disjoint 지방자치단체; status inferred; scope family:L000130; via TR-0092, TR-0122 -/
 theorem «derived_0055» (s : Statutory) (i : Inferred) : Disjoint «근로자@L000130» «지방자치단체» :=
@@ -235,25 +271,25 @@ theorem «derived_0056» (s : Statutory) (i : Inferred) : Disjoint «근로자@L
 theorem «derived_0057» (s : Statutory) (i : Inferred) : Disjoint «근로자@L001971» «지방자치단체» :=
   Disjoint.mono (i.TR_0122.symm) (s.TR_0096) (Sub.refl «지방자치단체»)
 
-/-- 대한민국의 국민 disjoint 미수교국등 국민@L001707.A7.P4; status inferred; scope unit:L001707.A7; via TR-0003, TR-0020, TR-0010 -/
+/-- 대한민국의 국민 disjoint 미수교국등 국민@L001707.A7.P4; status inferred; scope unit:L001707.A7; via TR-0143, TR-0020, TR-0010 -/
 theorem «derived_0058» (s : Statutory) (i : Inferred) : Disjoint «대한민국의 국민» «미수교국등 국민@L001707.A7.P4» :=
-  Disjoint.mono (s.TR_0010) ((s.TR_0003).symm.sub) (i.TR_0020.1)
+  Disjoint.mono (s.TR_0010) (s.TR_0143) (i.TR_0020.1)
 
 /-- 대한민국의 국민 disjoint 외국인; status inferred; scope all:*; via TR-0002, TR-0011 -/
 theorem «derived_0059» (i : Inferred) : Disjoint «대한민국의 국민» «외국인» :=
-  Disjoint.mono (i.TR_0011) ((i.TR_0002).sub) (Sub.refl «외국인»)
+  Disjoint.mono (i.TR_0011) (i.TR_0002) (Sub.refl «외국인»)
 
 /-- 대한민국의 국민 disjoint 외국인@L001435; status inferred; scope law:L001435; via TR-0002, TR-0009 -/
 theorem «derived_0060» (s : Statutory) (i : Inferred) : Disjoint «대한민국의 국민» «외국인@L001435» :=
-  Disjoint.mono (s.TR_0009.symm) ((i.TR_0002).sub) (Sub.refl «외국인@L001435»)
+  Disjoint.mono (s.TR_0009.symm) (i.TR_0002) (Sub.refl «외국인@L001435»)
 
-/-- 대한민국의 국민 disjoint 외국인@L001707; status statutory; scope family:L001707; via TR-0003, TR-0010 -/
+/-- 대한민국의 국민 disjoint 외국인@L001707; status statutory; scope family:L001707; via TR-0143, TR-0010 -/
 theorem «derived_0061» (s : Statutory) : Disjoint «대한민국의 국민» «외국인@L001707» :=
-  Disjoint.mono (s.TR_0010) ((s.TR_0003).symm.sub) (Sub.refl «외국인@L001707»)
+  Disjoint.mono (s.TR_0010) (s.TR_0143) (Sub.refl «외국인@L001707»)
 
 /-- 대한민국의 국민 disjoint 지방자치단체; status inferred; scope all:*; via TR-0002, TR-0007, TR-0122 -/
 theorem «derived_0062» (i : Inferred) : Disjoint «대한민국의 국민» «지방자치단체» :=
-  Disjoint.mono (i.TR_0122.symm) (Sub.trans ((i.TR_0002).sub) (i.TR_0007.1)) (Sub.refl «지방자치단체»)
+  Disjoint.mono (i.TR_0122.symm) (Sub.trans (i.TR_0002) (i.TR_0007.1)) (Sub.refl «지방자치단체»)
 
 /-- 등록대상 국민@L000001.A2 disjoint 외국인; status inferred; scope law:L000001; via TR-0032, TR-0011 -/
 theorem «derived_0063» (s : Statutory) (i : Inferred) : Disjoint «등록대상 국민@L000001.A2» «외국인» :=
@@ -261,11 +297,11 @@ theorem «derived_0063» (s : Statutory) (i : Inferred) : Disjoint «등록대�
 
 /-- 등록대상 국민@L000001.A2 disjoint 외국인@L001435; status inferred; scope law:L000001; via TR-0032, TR-0014, TR-0011 -/
 theorem «derived_0064» (s : Statutory) (i : Inferred) : Disjoint «등록대상 국민@L000001.A2» «외국인@L001435» :=
-  Disjoint.mono (i.TR_0011) (s.TR_0032.1) ((i.TR_0014).sub)
+  Disjoint.mono (i.TR_0011) (s.TR_0032.1) (i.TR_0014)
 
 /-- 등록대상 국민@L000001.A2 disjoint 외국인@L001707; status inferred; scope law:L000001; via TR-0032, TR-0013, TR-0011 -/
 theorem «derived_0065» (s : Statutory) (i : Inferred) : Disjoint «등록대상 국민@L000001.A2» «외국인@L001707» :=
-  Disjoint.mono (i.TR_0011) (s.TR_0032.1) ((i.TR_0013).sub)
+  Disjoint.mono (i.TR_0011) (s.TR_0032.1) (i.TR_0013)
 
 /-- 등록대상 국민@L000001.A2 disjoint 지방자치단체; status inferred; scope law:L000001; via TR-0032, TR-0007, TR-0122 -/
 theorem «derived_0066» (s : Statutory) (i : Inferred) : Disjoint «등록대상 국민@L000001.A2» «지방자치단체» :=
@@ -273,31 +309,31 @@ theorem «derived_0066» (s : Statutory) (i : Inferred) : Disjoint «등록대�
 
 /-- 모든 국민 disjoint 미수교국등 국민@L001707.A7.P4; status inferred; scope unit:L001707.A7; via TR-0001, TR-0020, TR-0013, TR-0011 -/
 theorem «derived_0067» (i : Inferred) : Disjoint «모든 국민» «미수교국등 국민@L001707.A7.P4» :=
-  Disjoint.mono (i.TR_0011) ((i.TR_0001).sub) (Sub.trans (i.TR_0020.1) ((i.TR_0013).sub))
+  Disjoint.mono (i.TR_0011) (i.TR_0001) (Sub.trans (i.TR_0020.1) (i.TR_0013))
 
 /-- 모든 국민 disjoint 외국인; status inferred; scope all:*; via TR-0001, TR-0011 -/
 theorem «derived_0068» (i : Inferred) : Disjoint «모든 국민» «외국인» :=
-  Disjoint.mono (i.TR_0011) ((i.TR_0001).sub) (Sub.refl «외국인»)
+  Disjoint.mono (i.TR_0011) (i.TR_0001) (Sub.refl «외국인»)
 
 /-- 모든 국민 disjoint 외국인@L001435; status inferred; scope law:L001435; via TR-0001, TR-0009 -/
 theorem «derived_0069» (s : Statutory) (i : Inferred) : Disjoint «모든 국민» «외국인@L001435» :=
-  Disjoint.mono (s.TR_0009.symm) ((i.TR_0001).sub) (Sub.refl «외국인@L001435»)
+  Disjoint.mono (s.TR_0009.symm) (i.TR_0001) (Sub.refl «외국인@L001435»)
 
 /-- 모든 국민 disjoint 외국인@L001707; status inferred; scope all:*; via TR-0001, TR-0013, TR-0011 -/
 theorem «derived_0070» (i : Inferred) : Disjoint «모든 국민» «외국인@L001707» :=
-  Disjoint.mono (i.TR_0011) ((i.TR_0001).sub) ((i.TR_0013).sub)
+  Disjoint.mono (i.TR_0011) (i.TR_0001) (i.TR_0013)
 
 /-- 모든 국민 disjoint 지방자치단체; status inferred; scope all:*; via TR-0001, TR-0007, TR-0122 -/
 theorem «derived_0071» (i : Inferred) : Disjoint «모든 국민» «지방자치단체» :=
-  Disjoint.mono (i.TR_0122.symm) (Sub.trans ((i.TR_0001).sub) (i.TR_0007.1)) (Sub.refl «지방자치단체»)
+  Disjoint.mono (i.TR_0122.symm) (Sub.trans (i.TR_0001) (i.TR_0007.1)) (Sub.refl «지방자치단체»)
 
 /-- 모든 사람 disjoint 지방자치단체; status inferred; scope all:*; via TR-0004, TR-0122 -/
 theorem «derived_0072» (i : Inferred) : Disjoint «모든 사람» «지방자치단체» :=
-  Disjoint.mono (i.TR_0122.symm) ((i.TR_0004).sub) (Sub.refl «지방자치단체»)
+  Disjoint.mono (i.TR_0122.symm) (i.TR_0004) (Sub.refl «지방자치단체»)
 
 /-- 미수교국등 국민@L001707.A7.P4 disjoint 재외국민; status inferred; scope unit:L001707.A7; via TR-0020, TR-0013, TR-0031, TR-0011 -/
 theorem «derived_0073» (i : Inferred) : Disjoint «미수교국등 국민@L001707.A7.P4» «재외국민» :=
-  Disjoint.mono (i.TR_0011.symm) (Sub.trans (i.TR_0020.1) ((i.TR_0013).sub)) (i.TR_0031)
+  Disjoint.mono (i.TR_0011.symm) (Sub.trans (i.TR_0020.1) (i.TR_0013)) (i.TR_0031)
 
 /-- 미수교국등 국민@L001707.A7.P4 disjoint 지방자치단체; status inferred; scope unit:L001707.A7; via TR-0020, TR-0008, TR-0122 -/
 theorem «derived_0074» (s : Statutory) (i : Inferred) : Disjoint «미수교국등 국민@L001707.A7.P4» «지방자치단체» :=
@@ -309,11 +345,11 @@ theorem «derived_0075» (s : Statutory) (i : Inferred) : Disjoint «범죄피�
 
 /-- 범죄피해 국민@L001444.A30 disjoint 외국인@L001435; status inferred; scope law:L001444; via TR-0070, TR-0014, TR-0011 -/
 theorem «derived_0076» (s : Statutory) (i : Inferred) : Disjoint «범죄피해 국민@L001444.A30» «외국인@L001435» :=
-  Disjoint.mono (i.TR_0011) (s.TR_0070.1) ((i.TR_0014).sub)
+  Disjoint.mono (i.TR_0011) (s.TR_0070.1) (i.TR_0014)
 
 /-- 범죄피해 국민@L001444.A30 disjoint 외국인@L001707; status inferred; scope law:L001444; via TR-0070, TR-0013, TR-0011 -/
 theorem «derived_0077» (s : Statutory) (i : Inferred) : Disjoint «범죄피해 국민@L001444.A30» «외국인@L001707» :=
-  Disjoint.mono (i.TR_0011) (s.TR_0070.1) ((i.TR_0013).sub)
+  Disjoint.mono (i.TR_0011) (s.TR_0070.1) (i.TR_0013)
 
 /-- 범죄피해 국민@L001444.A30 disjoint 지방자치단체; status inferred; scope law:L001444; via TR-0070, TR-0007, TR-0122 -/
 theorem «derived_0078» (s : Statutory) (i : Inferred) : Disjoint «범죄피해 국민@L001444.A30» «지방자치단체» :=
@@ -333,11 +369,11 @@ theorem «derived_0081» (i : Inferred) : Disjoint «병역의무 이행자@L001
 
 /-- 병역의무 이행자@L001444.A39.P2 disjoint 외국인@L001435; status inferred; scope law:L001444; via TR-0066, TR-0014, TR-0011 -/
 theorem «derived_0082» (i : Inferred) : Disjoint «병역의무 이행자@L001444.A39.P2» «외국인@L001435» :=
-  Disjoint.mono (i.TR_0011) (i.TR_0066) ((i.TR_0014).sub)
+  Disjoint.mono (i.TR_0011) (i.TR_0066) (i.TR_0014)
 
 /-- 병역의무 이행자@L001444.A39.P2 disjoint 외국인@L001707; status inferred; scope law:L001444; via TR-0066, TR-0013, TR-0011 -/
 theorem «derived_0083» (i : Inferred) : Disjoint «병역의무 이행자@L001444.A39.P2» «외국인@L001707» :=
-  Disjoint.mono (i.TR_0011) (i.TR_0066) ((i.TR_0013).sub)
+  Disjoint.mono (i.TR_0011) (i.TR_0066) (i.TR_0013)
 
 /-- 병역의무 이행자@L001444.A39.P2 disjoint 지방자치단체; status inferred; scope law:L001444; via TR-0066, TR-0007, TR-0122 -/
 theorem «derived_0084» (i : Inferred) : Disjoint «병역의무 이행자@L001444.A39.P2» «지방자치단체» :=
@@ -349,11 +385,11 @@ theorem «derived_0085» (s : Statutory) (i : Inferred) : Disjoint «외국에 �
 
 /-- 외국에 있는 국민@L010444.A35.P2 disjoint 외국인@L001435; status inferred; scope unit:L010444.A35; via TR-0034, TR-0014, TR-0011 -/
 theorem «derived_0086» (s : Statutory) (i : Inferred) : Disjoint «외국에 있는 국민@L010444.A35.P2» «외국인@L001435» :=
-  Disjoint.mono (i.TR_0011) (s.TR_0034) ((i.TR_0014).sub)
+  Disjoint.mono (i.TR_0011) (s.TR_0034) (i.TR_0014)
 
 /-- 외국에 있는 국민@L010444.A35.P2 disjoint 외국인@L001707; status inferred; scope unit:L010444.A35; via TR-0034, TR-0013, TR-0011 -/
 theorem «derived_0087» (s : Statutory) (i : Inferred) : Disjoint «외국에 있는 국민@L010444.A35.P2» «외국인@L001707» :=
-  Disjoint.mono (i.TR_0011) (s.TR_0034) ((i.TR_0013).sub)
+  Disjoint.mono (i.TR_0011) (s.TR_0034) (i.TR_0013)
 
 /-- 외국에 있는 국민@L010444.A35.P2 disjoint 지방자치단체; status inferred; scope unit:L010444.A35; via TR-0034, TR-0007, TR-0122 -/
 theorem «derived_0088» (s : Statutory) (i : Inferred) : Disjoint «외국에 있는 국민@L010444.A35.P2» «지방자치단체» :=
@@ -363,9 +399,9 @@ theorem «derived_0088» (s : Statutory) (i : Inferred) : Disjoint «외국에 �
 theorem «derived_0089» (i : Inferred) : Disjoint «외국인» «재외국민» :=
   Disjoint.mono (i.TR_0011.symm) (Sub.refl «외국인») (i.TR_0031)
 
-/-- 외국인 disjoint 재외국민@L000001.A3; status inferred; scope law:L000001; via TR-0033, TR-0032, TR-0011 -/
+/-- 외국인 disjoint 재외국민@L000001.A3; status inferred; scope law:L000001; via TR-0149, TR-0032, TR-0011 -/
 theorem «derived_0090» (s : Statutory) (i : Inferred) : Disjoint «외국인» «재외국민@L000001.A3» :=
-  Disjoint.mono (i.TR_0011.symm) (Sub.refl «외국인») (Sub.trans ((s.TR_0033).symm.sub) (s.TR_0032.1))
+  Disjoint.mono (i.TR_0011.symm) (Sub.refl «외국인») (Sub.trans (s.TR_0149) (s.TR_0032.1))
 
 /-- 외국인 disjoint 재외국민@L001170; status inferred; scope law:L001170; via TR-0026, TR-0011 -/
 theorem «derived_0091» (s : Statutory) (i : Inferred) : Disjoint «외국인» «재외국민@L001170» :=
@@ -403,85 +439,85 @@ theorem «derived_0098» (i : Inferred) : Disjoint «외국인» «지방자치�
 theorem «derived_0099» (s : Statutory) (i : Inferred) : Disjoint «외국인@L001435» «재외국민» :=
   Disjoint.mono (s.TR_0009) (Sub.refl «외국인@L001435») (i.TR_0031)
 
-/-- 외국인@L001435 disjoint 재외국민@L000001.A3; status inferred; scope law:L000001; via TR-0014, TR-0033, TR-0032, TR-0011 -/
+/-- 외국인@L001435 disjoint 재외국민@L000001.A3; status inferred; scope law:L000001; via TR-0014, TR-0149, TR-0032, TR-0011 -/
 theorem «derived_0100» (s : Statutory) (i : Inferred) : Disjoint «외국인@L001435» «재외국민@L000001.A3» :=
-  Disjoint.mono (i.TR_0011.symm) ((i.TR_0014).sub) (Sub.trans ((s.TR_0033).symm.sub) (s.TR_0032.1))
+  Disjoint.mono (i.TR_0011.symm) (i.TR_0014) (Sub.trans (s.TR_0149) (s.TR_0032.1))
 
 /-- 외국인@L001435 disjoint 재외국민@L001170; status inferred; scope law:L001170; via TR-0014, TR-0026, TR-0011 -/
 theorem «derived_0101» (s : Statutory) (i : Inferred) : Disjoint «외국인@L001435» «재외국민@L001170» :=
-  Disjoint.mono (i.TR_0011.symm) ((i.TR_0014).sub) (s.TR_0026)
+  Disjoint.mono (i.TR_0011.symm) (i.TR_0014) (s.TR_0026)
 
 /-- 외국인@L001435 disjoint 재외국민@L001655; status inferred; scope law:L001655; via TR-0014, TR-0039, TR-0038 -/
 theorem «derived_0102» (s : Statutory) (i : Inferred) : Disjoint «외국인@L001435» «재외국민@L001655» :=
-  Disjoint.mono (s.TR_0038.symm) ((i.TR_0014).sub) (s.TR_0039.1)
+  Disjoint.mono (s.TR_0038.symm) (i.TR_0014) (s.TR_0039.1)
 
 /-- 외국인@L001435 disjoint 재외국민@L001999; status inferred; scope law:L001999; via TR-0014, TR-0025, TR-0011 -/
 theorem «derived_0103» (s : Statutory) (i : Inferred) : Disjoint «외국인@L001435» «재외국민@L001999» :=
-  Disjoint.mono (i.TR_0011.symm) ((i.TR_0014).sub) (s.TR_0025)
+  Disjoint.mono (i.TR_0011.symm) (i.TR_0014) (s.TR_0025)
 
 /-- 외국인@L001435 disjoint 재외국민@L010444; status inferred; scope law:L010444; via TR-0014, TR-0023, TR-0011 -/
 theorem «derived_0104» (s : Statutory) (i : Inferred) : Disjoint «외국인@L001435» «재외국민@L010444» :=
-  Disjoint.mono (i.TR_0011.symm) ((i.TR_0014).sub) (s.TR_0023)
+  Disjoint.mono (i.TR_0011.symm) (i.TR_0014) (s.TR_0023)
 
 /-- 외국인@L001435 disjoint 재외국민@L013242; status inferred; scope law:L013242; via TR-0014, TR-0024, TR-0011 -/
 theorem «derived_0105» (s : Statutory) (i : Inferred) : Disjoint «외국인@L001435» «재외국민@L013242» :=
-  Disjoint.mono (i.TR_0011.symm) ((i.TR_0014).sub) (s.TR_0024)
+  Disjoint.mono (i.TR_0011.symm) (i.TR_0014) (s.TR_0024)
 
 /-- 외국인@L001435 disjoint 주민(재외국민 제외)@L001655.A10.P1; status inferred; scope law:L001655; via TR-0014, TR-0040, TR-0038 -/
 theorem «derived_0106» (s : Statutory) (i : Inferred) : Disjoint «외국인@L001435» «주민(재외국민 제외)@L001655.A10.P1» :=
-  Disjoint.mono (s.TR_0038.symm) ((i.TR_0014).sub) (s.TR_0040.1)
+  Disjoint.mono (s.TR_0038.symm) (i.TR_0014) (s.TR_0040.1)
 
 /-- 외국인@L001435 disjoint 주민@L001655; status inferred; scope law:L001655; via TR-0014, TR-0038 -/
 theorem «derived_0107» (s : Statutory) (i : Inferred) : Disjoint «외국인@L001435» «주민@L001655» :=
-  Disjoint.mono (s.TR_0038.symm) ((i.TR_0014).sub) (Sub.refl «주민@L001655»)
+  Disjoint.mono (s.TR_0038.symm) (i.TR_0014) (Sub.refl «주민@L001655»)
 
 /-- 외국인@L001435 disjoint 주민등록 주민인 국민@L001725.A16.P3; status inferred; scope law:L001725; via TR-0014, TR-0043, TR-0011 -/
 theorem «derived_0108» (s : Statutory) (i : Inferred) : Disjoint «외국인@L001435» «주민등록 주민인 국민@L001725.A16.P3» :=
-  Disjoint.mono (i.TR_0011.symm) ((i.TR_0014).sub) (s.TR_0043.1)
+  Disjoint.mono (i.TR_0011.symm) (i.TR_0014) (s.TR_0043.1)
 
 /-- 외국인@L001435 disjoint 지방자치단체; status inferred; scope all:*; via TR-0014, TR-0012, TR-0122 -/
 theorem «derived_0109» (i : Inferred) : Disjoint «외국인@L001435» «지방자치단체» :=
-  Disjoint.mono (i.TR_0122.symm) (Sub.trans ((i.TR_0014).sub) (i.TR_0012.1)) (Sub.refl «지방자치단체»)
+  Disjoint.mono (i.TR_0122.symm) (Sub.trans (i.TR_0014) (i.TR_0012.1)) (Sub.refl «지방자치단체»)
 
 /-- 외국인@L001707 disjoint 재외국민; status inferred; scope all:*; via TR-0013, TR-0031, TR-0011 -/
 theorem «derived_0110» (i : Inferred) : Disjoint «외국인@L001707» «재외국민» :=
-  Disjoint.mono (i.TR_0011.symm) ((i.TR_0013).sub) (i.TR_0031)
+  Disjoint.mono (i.TR_0011.symm) (i.TR_0013) (i.TR_0031)
 
-/-- 외국인@L001707 disjoint 재외국민@L000001.A3; status inferred; scope law:L000001; via TR-0013, TR-0033, TR-0032, TR-0011 -/
+/-- 외국인@L001707 disjoint 재외국민@L000001.A3; status inferred; scope law:L000001; via TR-0013, TR-0149, TR-0032, TR-0011 -/
 theorem «derived_0111» (s : Statutory) (i : Inferred) : Disjoint «외국인@L001707» «재외국민@L000001.A3» :=
-  Disjoint.mono (i.TR_0011.symm) ((i.TR_0013).sub) (Sub.trans ((s.TR_0033).symm.sub) (s.TR_0032.1))
+  Disjoint.mono (i.TR_0011.symm) (i.TR_0013) (Sub.trans (s.TR_0149) (s.TR_0032.1))
 
 /-- 외국인@L001707 disjoint 재외국민@L001170; status inferred; scope law:L001170; via TR-0013, TR-0026, TR-0011 -/
 theorem «derived_0112» (s : Statutory) (i : Inferred) : Disjoint «외국인@L001707» «재외국민@L001170» :=
-  Disjoint.mono (i.TR_0011.symm) ((i.TR_0013).sub) (s.TR_0026)
+  Disjoint.mono (i.TR_0011.symm) (i.TR_0013) (s.TR_0026)
 
 /-- 외국인@L001707 disjoint 재외국민@L001655; status inferred; scope law:L001655; via TR-0013, TR-0039, TR-0038 -/
 theorem «derived_0113» (s : Statutory) (i : Inferred) : Disjoint «외국인@L001707» «재외국민@L001655» :=
-  Disjoint.mono (s.TR_0038.symm) ((i.TR_0013).sub) (s.TR_0039.1)
+  Disjoint.mono (s.TR_0038.symm) (i.TR_0013) (s.TR_0039.1)
 
 /-- 외국인@L001707 disjoint 재외국민@L001999; status inferred; scope law:L001999; via TR-0013, TR-0025, TR-0011 -/
 theorem «derived_0114» (s : Statutory) (i : Inferred) : Disjoint «외국인@L001707» «재외국민@L001999» :=
-  Disjoint.mono (i.TR_0011.symm) ((i.TR_0013).sub) (s.TR_0025)
+  Disjoint.mono (i.TR_0011.symm) (i.TR_0013) (s.TR_0025)
 
 /-- 외국인@L001707 disjoint 재외국민@L010444; status inferred; scope law:L010444; via TR-0013, TR-0023, TR-0011 -/
 theorem «derived_0115» (s : Statutory) (i : Inferred) : Disjoint «외국인@L001707» «재외국민@L010444» :=
-  Disjoint.mono (i.TR_0011.symm) ((i.TR_0013).sub) (s.TR_0023)
+  Disjoint.mono (i.TR_0011.symm) (i.TR_0013) (s.TR_0023)
 
 /-- 외국인@L001707 disjoint 재외국민@L013242; status inferred; scope law:L013242; via TR-0013, TR-0024, TR-0011 -/
 theorem «derived_0116» (s : Statutory) (i : Inferred) : Disjoint «외국인@L001707» «재외국민@L013242» :=
-  Disjoint.mono (i.TR_0011.symm) ((i.TR_0013).sub) (s.TR_0024)
+  Disjoint.mono (i.TR_0011.symm) (i.TR_0013) (s.TR_0024)
 
 /-- 외국인@L001707 disjoint 주민(재외국민 제외)@L001655.A10.P1; status inferred; scope law:L001655; via TR-0013, TR-0040, TR-0038 -/
 theorem «derived_0117» (s : Statutory) (i : Inferred) : Disjoint «외국인@L001707» «주민(재외국민 제외)@L001655.A10.P1» :=
-  Disjoint.mono (s.TR_0038.symm) ((i.TR_0013).sub) (s.TR_0040.1)
+  Disjoint.mono (s.TR_0038.symm) (i.TR_0013) (s.TR_0040.1)
 
 /-- 외국인@L001707 disjoint 주민@L001655; status inferred; scope law:L001655; via TR-0013, TR-0038 -/
 theorem «derived_0118» (s : Statutory) (i : Inferred) : Disjoint «외국인@L001707» «주민@L001655» :=
-  Disjoint.mono (s.TR_0038.symm) ((i.TR_0013).sub) (Sub.refl «주민@L001655»)
+  Disjoint.mono (s.TR_0038.symm) (i.TR_0013) (Sub.refl «주민@L001655»)
 
 /-- 외국인@L001707 disjoint 주민등록 주민인 국민@L001725.A16.P3; status inferred; scope law:L001725; via TR-0013, TR-0043, TR-0011 -/
 theorem «derived_0119» (s : Statutory) (i : Inferred) : Disjoint «외국인@L001707» «주민등록 주민인 국민@L001725.A16.P3» :=
-  Disjoint.mono (i.TR_0011.symm) ((i.TR_0013).sub) (s.TR_0043.1)
+  Disjoint.mono (i.TR_0011.symm) (i.TR_0013) (s.TR_0043.1)
 
 /-- 외국인@L001707 disjoint 지방자치단체; status inferred; scope family:L001707; via TR-0008, TR-0122 -/
 theorem «derived_0120» (s : Statutory) (i : Inferred) : Disjoint «외국인@L001707» «지방자치단체» :=
@@ -491,9 +527,9 @@ theorem «derived_0120» (s : Statutory) (i : Inferred) : Disjoint «외국인@L
 theorem «derived_0121» (i : Inferred) : Disjoint «재외국민» «지방자치단체» :=
   Disjoint.mono (i.TR_0122.symm) (Sub.trans (i.TR_0031) (i.TR_0007.1)) (Sub.refl «지방자치단체»)
 
-/-- 재외국민@L000001.A3 disjoint 지방자치단체; status inferred; scope law:L000001; via TR-0033, TR-0032, TR-0007, TR-0122 -/
+/-- 재외국민@L000001.A3 disjoint 지방자치단체; status inferred; scope law:L000001; via TR-0149, TR-0032, TR-0007, TR-0122 -/
 theorem «derived_0122» (s : Statutory) (i : Inferred) : Disjoint «재외국민@L000001.A3» «지방자치단체» :=
-  Disjoint.mono (i.TR_0122.symm) (Sub.trans (Sub.trans ((s.TR_0033).symm.sub) (s.TR_0032.1)) (i.TR_0007.1)) (Sub.refl «지방자치단체»)
+  Disjoint.mono (i.TR_0122.symm) (Sub.trans (Sub.trans (s.TR_0149) (s.TR_0032.1)) (i.TR_0007.1)) (Sub.refl «지방자치단체»)
 
 /-- 재외국민@L001170 disjoint 지방자치단체; status inferred; scope law:L001170; via TR-0026, TR-0007, TR-0122 -/
 theorem «derived_0123» (s : Statutory) (i : Inferred) : Disjoint «재외국민@L001170» «지방자치단체» :=
@@ -541,11 +577,11 @@ theorem «derived_0133» (i : Inferred) : Disjoint «지방자치단체» «체�
 
 /-- 개인 subset 누구든지; status inferred; scope all:*; via TR-0005, TR-0044 -/
 theorem «derived_0134» (i : Inferred) : Sub «개인» «누구든지» :=
-  Sub.trans ((i.TR_0005).sub) (i.TR_0044)
+  Sub.trans (i.TR_0005) (i.TR_0044)
 
-/-- 검사#prosecutor subset 개인; status inferred; scope all:*; via TR-0135, TR-0128, TR-0126, TR-0005 -/
-theorem «derived_0135» (s : Statutory) (i : Inferred) : Sub «검사#prosecutor» «개인» :=
-  Sub.trans (Sub.trans (Sub.trans (s.TR_0135.1) (i.TR_0128.1)) (i.TR_0126.1)) ((i.TR_0005).symm.sub)
+/-- 개인 subset 모든 사람; status inferred; scope all:*; via TR-0005, TR-0144 -/
+theorem «derived_0135» (i : Inferred) : Sub «개인» «모든 사람» :=
+  Sub.trans (i.TR_0005) (i.TR_0144)
 
 /-- 검사#prosecutor subset 공무원; status inferred; scope all:*; via TR-0135, TR-0128 -/
 theorem «derived_0136» (s : Statutory) (i : Inferred) : Sub «검사#prosecutor» «공무원» :=
@@ -559,684 +595,536 @@ theorem «derived_0137» (s : Statutory) (i : Inferred) : Sub «검사#prosecuto
 theorem «derived_0138» (s : Statutory) (i : Inferred) : Sub «검사#prosecutor» «누구든지» :=
   Sub.trans (Sub.trans (Sub.trans (s.TR_0135.1) (i.TR_0128.1)) (i.TR_0126.1)) (i.TR_0044)
 
-/-- 검사#prosecutor subset 모든 사람; status inferred; scope all:*; via TR-0135, TR-0128, TR-0126, TR-0004 -/
+/-- 검사#prosecutor subset 모든 사람; status inferred; scope all:*; via TR-0135, TR-0128, TR-0126, TR-0144 -/
 theorem «derived_0139» (s : Statutory) (i : Inferred) : Sub «검사#prosecutor» «모든 사람» :=
-  Sub.trans (Sub.trans (Sub.trans (s.TR_0135.1) (i.TR_0128.1)) (i.TR_0126.1)) ((i.TR_0004).symm.sub)
+  Sub.trans (Sub.trans (Sub.trans (s.TR_0135.1) (i.TR_0128.1)) (i.TR_0126.1)) (i.TR_0144)
 
 /-- 검사#prosecutor subset 사람; status inferred; scope all:*; via TR-0135, TR-0128, TR-0126 -/
 theorem «derived_0140» (s : Statutory) (i : Inferred) : Sub «검사#prosecutor» «사람» :=
   Sub.trans (Sub.trans (s.TR_0135.1) (i.TR_0128.1)) (i.TR_0126.1)
 
-/-- 공무원 subset 개인; status inferred; scope all:*; via TR-0126, TR-0005 -/
-theorem «derived_0141» (i : Inferred) : Sub «공무원» «개인» :=
-  Sub.trans (i.TR_0126.1) ((i.TR_0005).symm.sub)
-
 /-- 공무원 subset 누구든지; status inferred; scope all:*; via TR-0126, TR-0044 -/
-theorem «derived_0142» (i : Inferred) : Sub «공무원» «누구든지» :=
+theorem «derived_0141» (i : Inferred) : Sub «공무원» «누구든지» :=
   Sub.trans (i.TR_0126.1) (i.TR_0044)
 
-/-- 공무원 subset 모든 사람; status inferred; scope all:*; via TR-0126, TR-0004 -/
-theorem «derived_0143» (i : Inferred) : Sub «공무원» «모든 사람» :=
-  Sub.trans (i.TR_0126.1) ((i.TR_0004).symm.sub)
-
-/-- 공무원@L001653 subset 개인; status inferred; scope all:*; via TR-0130, TR-0126, TR-0005 -/
-theorem «derived_0144» (i : Inferred) : Sub «공무원@L001653» «개인» :=
-  Sub.trans (Sub.trans (i.TR_0130.1) (i.TR_0126.1)) ((i.TR_0005).symm.sub)
+/-- 공무원 subset 모든 사람; status inferred; scope all:*; via TR-0126, TR-0144 -/
+theorem «derived_0142» (i : Inferred) : Sub «공무원» «모든 사람» :=
+  Sub.trans (i.TR_0126.1) (i.TR_0144)
 
 /-- 공무원@L001653 subset 공무원@L001242; status inferred; scope family:L001242; via TR-0130, TR-0132 -/
-theorem «derived_0145» (s : Statutory) (i : Inferred) : Sub «공무원@L001653» «공무원@L001242» :=
+theorem «derived_0143» (s : Statutory) (i : Inferred) : Sub «공무원@L001653» «공무원@L001242» :=
   Sub.trans (i.TR_0130.1) (s.TR_0132.1)
 
 /-- 공무원@L001653 subset 누구든지; status inferred; scope all:*; via TR-0130, TR-0126, TR-0044 -/
-theorem «derived_0146» (i : Inferred) : Sub «공무원@L001653» «누구든지» :=
+theorem «derived_0144» (i : Inferred) : Sub «공무원@L001653» «누구든지» :=
   Sub.trans (Sub.trans (i.TR_0130.1) (i.TR_0126.1)) (i.TR_0044)
 
-/-- 공무원@L001653 subset 모든 사람; status inferred; scope all:*; via TR-0130, TR-0126, TR-0004 -/
-theorem «derived_0147» (i : Inferred) : Sub «공무원@L001653» «모든 사람» :=
-  Sub.trans (Sub.trans (i.TR_0130.1) (i.TR_0126.1)) ((i.TR_0004).symm.sub)
+/-- 공무원@L001653 subset 모든 사람; status inferred; scope all:*; via TR-0130, TR-0126, TR-0144 -/
+theorem «derived_0145» (i : Inferred) : Sub «공무원@L001653» «모든 사람» :=
+  Sub.trans (Sub.trans (i.TR_0130.1) (i.TR_0126.1)) (i.TR_0144)
 
 /-- 공무원@L001653 subset 사람; status inferred; scope all:*; via TR-0130, TR-0126 -/
-theorem «derived_0148» (i : Inferred) : Sub «공무원@L001653» «사람» :=
+theorem «derived_0146» (i : Inferred) : Sub «공무원@L001653» «사람» :=
   Sub.trans (i.TR_0130.1) (i.TR_0126.1)
 
-/-- 공무원@L001719 subset 개인; status inferred; scope all:*; via TR-0128, TR-0126, TR-0005 -/
-theorem «derived_0149» (i : Inferred) : Sub «공무원@L001719» «개인» :=
-  Sub.trans (Sub.trans (i.TR_0128.1) (i.TR_0126.1)) ((i.TR_0005).symm.sub)
-
 /-- 공무원@L001719 subset 공무원@L001242; status inferred; scope family:L001242; via TR-0128, TR-0132 -/
-theorem «derived_0150» (s : Statutory) (i : Inferred) : Sub «공무원@L001719» «공무원@L001242» :=
+theorem «derived_0147» (s : Statutory) (i : Inferred) : Sub «공무원@L001719» «공무원@L001242» :=
   Sub.trans (i.TR_0128.1) (s.TR_0132.1)
 
 /-- 공무원@L001719 subset 누구든지; status inferred; scope all:*; via TR-0128, TR-0126, TR-0044 -/
-theorem «derived_0151» (i : Inferred) : Sub «공무원@L001719» «누구든지» :=
+theorem «derived_0148» (i : Inferred) : Sub «공무원@L001719» «누구든지» :=
   Sub.trans (Sub.trans (i.TR_0128.1) (i.TR_0126.1)) (i.TR_0044)
 
-/-- 공무원@L001719 subset 모든 사람; status inferred; scope all:*; via TR-0128, TR-0126, TR-0004 -/
-theorem «derived_0152» (i : Inferred) : Sub «공무원@L001719» «모든 사람» :=
-  Sub.trans (Sub.trans (i.TR_0128.1) (i.TR_0126.1)) ((i.TR_0004).symm.sub)
+/-- 공무원@L001719 subset 모든 사람; status inferred; scope all:*; via TR-0128, TR-0126, TR-0144 -/
+theorem «derived_0149» (i : Inferred) : Sub «공무원@L001719» «모든 사람» :=
+  Sub.trans (Sub.trans (i.TR_0128.1) (i.TR_0126.1)) (i.TR_0144)
 
 /-- 공무원@L001719 subset 사람; status inferred; scope all:*; via TR-0128, TR-0126 -/
-theorem «derived_0153» (i : Inferred) : Sub «공무원@L001719» «사람» :=
+theorem «derived_0150» (i : Inferred) : Sub «공무원@L001719» «사람» :=
   Sub.trans (i.TR_0128.1) (i.TR_0126.1)
 
-/-- 공무원@L001971 subset 개인; status inferred; scope family:L001971; via TR-0133, TR-0005 -/
-theorem «derived_0154» (s : Statutory) (i : Inferred) : Sub «공무원@L001971» «개인» :=
-  Sub.trans (s.TR_0133) ((i.TR_0005).symm.sub)
-
 /-- 공무원@L001971 subset 누구든지; status inferred; scope family:L001971; via TR-0133, TR-0044 -/
-theorem «derived_0155» (s : Statutory) (i : Inferred) : Sub «공무원@L001971» «누구든지» :=
+theorem «derived_0151» (s : Statutory) (i : Inferred) : Sub «공무원@L001971» «누구든지» :=
   Sub.trans (s.TR_0133) (i.TR_0044)
 
-/-- 공무원@L001971 subset 모든 사람; status inferred; scope family:L001971; via TR-0133, TR-0004 -/
-theorem «derived_0156» (s : Statutory) (i : Inferred) : Sub «공무원@L001971» «모든 사람» :=
-  Sub.trans (s.TR_0133) ((i.TR_0004).symm.sub)
-
-/-- 구속된 피고인@L001671 subset 개인; status inferred; scope law:L001444; via TR-0056, TR-0052, TR-0005 -/
-theorem «derived_0157» (i : Inferred) : Sub «구속된 피고인@L001671» «개인» :=
-  Sub.trans (Sub.trans (i.TR_0056.1) (i.TR_0052.1)) ((i.TR_0005).symm.sub)
+/-- 공무원@L001971 subset 모든 사람; status inferred; scope family:L001971; via TR-0133, TR-0144 -/
+theorem «derived_0152» (s : Statutory) (i : Inferred) : Sub «공무원@L001971» «모든 사람» :=
+  Sub.trans (s.TR_0133) (i.TR_0144)
 
 /-- 구속된 피고인@L001671 subset 누구든지; status inferred; scope law:L001444; via TR-0056, TR-0051 -/
-theorem «derived_0158» (s : Statutory) (i : Inferred) : Sub «구속된 피고인@L001671» «누구든지» :=
+theorem «derived_0153» (s : Statutory) (i : Inferred) : Sub «구속된 피고인@L001671» «누구든지» :=
   Sub.trans (i.TR_0056.1) (s.TR_0051)
 
-/-- 구속된 피고인@L001671 subset 모든 사람; status inferred; scope law:L001444; via TR-0056, TR-0052, TR-0004 -/
-theorem «derived_0159» (i : Inferred) : Sub «구속된 피고인@L001671» «모든 사람» :=
-  Sub.trans (Sub.trans (i.TR_0056.1) (i.TR_0052.1)) ((i.TR_0004).symm.sub)
+/-- 구속된 피고인@L001671 subset 모든 사람; status inferred; scope law:L001444; via TR-0056, TR-0052, TR-0144 -/
+theorem «derived_0154» (i : Inferred) : Sub «구속된 피고인@L001671» «모든 사람» :=
+  Sub.trans (Sub.trans (i.TR_0056.1) (i.TR_0052.1)) (i.TR_0144)
 
 /-- 구속된 피고인@L001671 subset 사람; status inferred; scope law:L001444; via TR-0056, TR-0052 -/
-theorem «derived_0160» (i : Inferred) : Sub «구속된 피고인@L001671» «사람» :=
+theorem «derived_0155» (i : Inferred) : Sub «구속된 피고인@L001671» «사람» :=
   Sub.trans (i.TR_0056.1) (i.TR_0052.1)
 
 /-- 구속된 피고인@L001671 subset 형사피고인@L001444; status inferred; scope all:*; via TR-0055, TR-0047 -/
-theorem «derived_0161» (s : Statutory) (i : Inferred) : Sub «구속된 피고인@L001671» «형사피고인@L001444» :=
-  Sub.trans (s.TR_0055.1) ((i.TR_0047).symm.sub)
+theorem «derived_0156» (s : Statutory) (i : Inferred) : Sub «구속된 피고인@L001671» «형사피고인@L001444» :=
+  Sub.trans (s.TR_0055.1) (i.TR_0047)
 
-/-- 국민 subset 개인; status inferred; scope all:*; via TR-0007, TR-0005 -/
-theorem «derived_0162» (i : Inferred) : Sub «국민» «개인» :=
-  Sub.trans (i.TR_0007.1) ((i.TR_0005).symm.sub)
-
-/-- 국민 subset 모든 사람; status inferred; scope all:*; via TR-0007, TR-0004 -/
-theorem «derived_0163» (i : Inferred) : Sub «국민» «모든 사람» :=
-  Sub.trans (i.TR_0007.1) ((i.TR_0004).symm.sub)
-
-/-- 국민@L001707 subset 개인; status inferred; scope family:L001707; via TR-0003, TR-0002, TR-0007, TR-0005 -/
-theorem «derived_0164» (s : Statutory) (i : Inferred) : Sub «국민@L001707» «개인» :=
-  Sub.trans (Sub.trans (Sub.trans ((s.TR_0003).sub) ((i.TR_0002).sub)) (i.TR_0007.1)) ((i.TR_0005).symm.sub)
+/-- 국민 subset 모든 사람; status inferred; scope all:*; via TR-0007, TR-0144 -/
+theorem «derived_0157» (i : Inferred) : Sub «국민» «모든 사람» :=
+  Sub.trans (i.TR_0007.1) (i.TR_0144)
 
 /-- 국민@L001707 subset 누구든지; status inferred; scope family:L001707; via TR-0003, TR-0002, TR-0045 -/
-theorem «derived_0165» (s : Statutory) (i : Inferred) : Sub «국민@L001707» «누구든지» :=
-  Sub.trans (Sub.trans ((s.TR_0003).sub) ((i.TR_0002).sub)) (i.TR_0045.1)
+theorem «derived_0158» (s : Statutory) (i : Inferred) : Sub «국민@L001707» «누구든지» :=
+  Sub.trans (Sub.trans (s.TR_0003) (i.TR_0002)) (i.TR_0045.1)
 
-/-- 국민@L001707 subset 모든 사람; status inferred; scope family:L001707; via TR-0003, TR-0002, TR-0007, TR-0004 -/
-theorem «derived_0166» (s : Statutory) (i : Inferred) : Sub «국민@L001707» «모든 사람» :=
-  Sub.trans (Sub.trans (Sub.trans ((s.TR_0003).sub) ((i.TR_0002).sub)) (i.TR_0007.1)) ((i.TR_0004).symm.sub)
+/-- 국민@L001707 subset 모든 사람; status inferred; scope family:L001707; via TR-0003, TR-0002, TR-0007, TR-0144 -/
+theorem «derived_0159» (s : Statutory) (i : Inferred) : Sub «국민@L001707» «모든 사람» :=
+  Sub.trans (Sub.trans (Sub.trans (s.TR_0003) (i.TR_0002)) (i.TR_0007.1)) (i.TR_0144)
 
 /-- 국민@L001707 subset 사람; status inferred; scope family:L001707; via TR-0003, TR-0002, TR-0007 -/
-theorem «derived_0167» (s : Statutory) (i : Inferred) : Sub «국민@L001707» «사람» :=
-  Sub.trans (Sub.trans ((s.TR_0003).sub) ((i.TR_0002).sub)) (i.TR_0007.1)
-
-/-- 근로자@L000130 subset 개인; status inferred; scope family:L000130; via TR-0092, TR-0005 -/
-theorem «derived_0168» (s : Statutory) (i : Inferred) : Sub «근로자@L000130» «개인» :=
-  Sub.trans (s.TR_0092) ((i.TR_0005).symm.sub)
+theorem «derived_0160» (s : Statutory) (i : Inferred) : Sub «국민@L001707» «사람» :=
+  Sub.trans (Sub.trans (s.TR_0003) (i.TR_0002)) (i.TR_0007.1)
 
 /-- 근로자@L000130 subset 누구든지; status inferred; scope family:L000130; via TR-0092, TR-0044 -/
-theorem «derived_0169» (s : Statutory) (i : Inferred) : Sub «근로자@L000130» «누구든지» :=
+theorem «derived_0161» (s : Statutory) (i : Inferred) : Sub «근로자@L000130» «누구든지» :=
   Sub.trans (s.TR_0092) (i.TR_0044)
 
-/-- 근로자@L000130 subset 모든 사람; status inferred; scope family:L000130; via TR-0092, TR-0004 -/
-theorem «derived_0170» (s : Statutory) (i : Inferred) : Sub «근로자@L000130» «모든 사람» :=
-  Sub.trans (s.TR_0092) ((i.TR_0004).symm.sub)
+/-- 근로자@L000130 subset 모든 사람; status inferred; scope family:L000130; via TR-0092, TR-0144 -/
+theorem «derived_0162» (s : Statutory) (i : Inferred) : Sub «근로자@L000130» «모든 사람» :=
+  Sub.trans (s.TR_0092) (i.TR_0144)
 
 /-- 근로자@L001760 subset 근로자@L000143; status inferred; scope family:L001760; via TR-0080, TR-0091 -/
-theorem «derived_0171» (s : Statutory) (i : Inferred) : Sub «근로자@L001760» «근로자@L000143» :=
-  Sub.trans ((s.TR_0080).sub) (i.TR_0091)
+theorem «derived_0163» (s : Statutory) (i : Inferred) : Sub «근로자@L001760» «근로자@L000143» :=
+  Sub.trans (s.TR_0080) (i.TR_0091)
 
 /-- 근로자@L001763 subset 근로자@L000143; status inferred; scope family:L001763; via TR-0081, TR-0091 -/
-theorem «derived_0172» (s : Statutory) (i : Inferred) : Sub «근로자@L001763» «근로자@L000143» :=
+theorem «derived_0164» (s : Statutory) (i : Inferred) : Sub «근로자@L001763» «근로자@L000143» :=
   Sub.trans (s.TR_0081) (i.TR_0091)
 
 /-- 근로자@L001766 subset 근로자@L000143; status inferred; scope family:L001766; via TR-0078, TR-0091 -/
-theorem «derived_0173» (s : Statutory) (i : Inferred) : Sub «근로자@L001766» «근로자@L000143» :=
-  Sub.trans ((s.TR_0078).sub) (i.TR_0091)
-
-/-- 근로자@L001872 subset 개인; status inferred; scope family:L001872; via TR-0073, TR-0005 -/
-theorem «derived_0174» (s : Statutory) (i : Inferred) : Sub «근로자@L001872» «개인» :=
-  Sub.trans (s.TR_0073) ((i.TR_0005).symm.sub)
+theorem «derived_0165» (s : Statutory) (i : Inferred) : Sub «근로자@L001766» «근로자@L000143» :=
+  Sub.trans (s.TR_0078) (i.TR_0091)
 
 /-- 근로자@L001872 subset 누구든지; status inferred; scope family:L001872; via TR-0073, TR-0044 -/
-theorem «derived_0175» (s : Statutory) (i : Inferred) : Sub «근로자@L001872» «누구든지» :=
+theorem «derived_0166» (s : Statutory) (i : Inferred) : Sub «근로자@L001872» «누구든지» :=
   Sub.trans (s.TR_0073) (i.TR_0044)
 
-/-- 근로자@L001872 subset 모든 사람; status inferred; scope family:L001872; via TR-0073, TR-0004 -/
-theorem «derived_0176» (s : Statutory) (i : Inferred) : Sub «근로자@L001872» «모든 사람» :=
-  Sub.trans (s.TR_0073) ((i.TR_0004).symm.sub)
-
-/-- 근로자@L001971 subset 개인; status inferred; scope family:L001971; via TR-0096, TR-0005 -/
-theorem «derived_0177» (s : Statutory) (i : Inferred) : Sub «근로자@L001971» «개인» :=
-  Sub.trans (s.TR_0096) ((i.TR_0005).symm.sub)
+/-- 근로자@L001872 subset 모든 사람; status inferred; scope family:L001872; via TR-0073, TR-0144 -/
+theorem «derived_0167» (s : Statutory) (i : Inferred) : Sub «근로자@L001872» «모든 사람» :=
+  Sub.trans (s.TR_0073) (i.TR_0144)
 
 /-- 근로자@L001971 subset 누구든지; status inferred; scope family:L001971; via TR-0096, TR-0044 -/
-theorem «derived_0178» (s : Statutory) (i : Inferred) : Sub «근로자@L001971» «누구든지» :=
+theorem «derived_0168» (s : Statutory) (i : Inferred) : Sub «근로자@L001971» «누구든지» :=
   Sub.trans (s.TR_0096) (i.TR_0044)
 
-/-- 근로자@L001971 subset 모든 사람; status inferred; scope family:L001971; via TR-0096, TR-0004 -/
-theorem «derived_0179» (s : Statutory) (i : Inferred) : Sub «근로자@L001971» «모든 사람» :=
-  Sub.trans (s.TR_0096) ((i.TR_0004).symm.sub)
+/-- 근로자@L001971 subset 모든 사람; status inferred; scope family:L001971; via TR-0096, TR-0144 -/
+theorem «derived_0169» (s : Statutory) (i : Inferred) : Sub «근로자@L001971» «모든 사람» :=
+  Sub.trans (s.TR_0096) (i.TR_0144)
 
 /-- 근로자@L009589 subset 근로자@L000143; status inferred; scope family:L009589; via TR-0079, TR-0091 -/
-theorem «derived_0180» (s : Statutory) (i : Inferred) : Sub «근로자@L009589» «근로자@L000143» :=
-  Sub.trans ((s.TR_0079).sub) (i.TR_0091)
-
-/-- 대한민국의 국민 subset 개인; status inferred; scope all:*; via TR-0002, TR-0007, TR-0005 -/
-theorem «derived_0181» (i : Inferred) : Sub «대한민국의 국민» «개인» :=
-  Sub.trans (Sub.trans ((i.TR_0002).sub) (i.TR_0007.1)) ((i.TR_0005).symm.sub)
+theorem «derived_0170» (s : Statutory) (i : Inferred) : Sub «근로자@L009589» «근로자@L000143» :=
+  Sub.trans (s.TR_0079) (i.TR_0091)
 
 /-- 대한민국의 국민 subset 누구든지; status inferred; scope all:*; via TR-0002, TR-0045 -/
-theorem «derived_0182» (i : Inferred) : Sub «대한민국의 국민» «누구든지» :=
-  Sub.trans ((i.TR_0002).sub) (i.TR_0045.1)
+theorem «derived_0171» (i : Inferred) : Sub «대한민국의 국민» «누구든지» :=
+  Sub.trans (i.TR_0002) (i.TR_0045.1)
 
 /-- 대한민국의 국민 subset 대한민국 국민@L000297; status inferred; scope law:L000297; via TR-0002, TR-0018 -/
-theorem «derived_0183» (s : Statutory) (i : Inferred) : Sub «대한민국의 국민» «대한민국 국민@L000297» :=
-  Sub.trans ((i.TR_0002).sub) (s.TR_0018.1)
+theorem «derived_0172» (s : Statutory) (i : Inferred) : Sub «대한민국의 국민» «대한민국 국민@L000297» :=
+  Sub.trans (i.TR_0002) (s.TR_0018.1)
 
-/-- 대한민국의 국민 subset 모든 사람; status inferred; scope all:*; via TR-0002, TR-0007, TR-0004 -/
-theorem «derived_0184» (i : Inferred) : Sub «대한민국의 국민» «모든 사람» :=
-  Sub.trans (Sub.trans ((i.TR_0002).sub) (i.TR_0007.1)) ((i.TR_0004).symm.sub)
+/-- 대한민국의 국민 subset 모든 사람; status inferred; scope all:*; via TR-0002, TR-0007, TR-0144 -/
+theorem «derived_0173» (i : Inferred) : Sub «대한민국의 국민» «모든 사람» :=
+  Sub.trans (Sub.trans (i.TR_0002) (i.TR_0007.1)) (i.TR_0144)
 
 /-- 대한민국의 국민 subset 사람; status inferred; scope all:*; via TR-0002, TR-0007 -/
-theorem «derived_0185» (i : Inferred) : Sub «대한민국의 국민» «사람» :=
-  Sub.trans ((i.TR_0002).sub) (i.TR_0007.1)
-
-/-- 등록대상 국민@L000001.A2 subset 개인; status inferred; scope law:L000001; via TR-0032, TR-0007, TR-0005 -/
-theorem «derived_0186» (s : Statutory) (i : Inferred) : Sub «등록대상 국민@L000001.A2» «개인» :=
-  Sub.trans (Sub.trans (s.TR_0032.1) (i.TR_0007.1)) ((i.TR_0005).symm.sub)
+theorem «derived_0174» (i : Inferred) : Sub «대한민국의 국민» «사람» :=
+  Sub.trans (i.TR_0002) (i.TR_0007.1)
 
 /-- 등록대상 국민@L000001.A2 subset 누구든지; status inferred; scope law:L000001; via TR-0032, TR-0045 -/
-theorem «derived_0187» (s : Statutory) (i : Inferred) : Sub «등록대상 국민@L000001.A2» «누구든지» :=
+theorem «derived_0175» (s : Statutory) (i : Inferred) : Sub «등록대상 국민@L000001.A2» «누구든지» :=
   Sub.trans (s.TR_0032.1) (i.TR_0045.1)
 
-/-- 등록대상 국민@L000001.A2 subset 대한민국의 국민; status inferred; scope law:L000001; via TR-0032, TR-0002 -/
-theorem «derived_0188» (s : Statutory) (i : Inferred) : Sub «등록대상 국민@L000001.A2» «대한민국의 국민» :=
-  Sub.trans (s.TR_0032.1) ((i.TR_0002).symm.sub)
+/-- 등록대상 국민@L000001.A2 subset 대한민국의 국민; status inferred; scope law:L000001; via TR-0032, TR-0142 -/
+theorem «derived_0176» (s : Statutory) (i : Inferred) : Sub «등록대상 국민@L000001.A2» «대한민국의 국민» :=
+  Sub.trans (s.TR_0032.1) (i.TR_0142)
 
-/-- 등록대상 국민@L000001.A2 subset 모든 국민; status inferred; scope law:L000001; via TR-0032, TR-0001 -/
-theorem «derived_0189» (s : Statutory) (i : Inferred) : Sub «등록대상 국민@L000001.A2» «모든 국민» :=
-  Sub.trans (s.TR_0032.1) ((i.TR_0001).symm.sub)
+/-- 등록대상 국민@L000001.A2 subset 모든 국민; status inferred; scope law:L000001; via TR-0032, TR-0141 -/
+theorem «derived_0177» (s : Statutory) (i : Inferred) : Sub «등록대상 국민@L000001.A2» «모든 국민» :=
+  Sub.trans (s.TR_0032.1) (i.TR_0141)
 
-/-- 등록대상 국민@L000001.A2 subset 모든 사람; status inferred; scope law:L000001; via TR-0032, TR-0007, TR-0004 -/
-theorem «derived_0190» (s : Statutory) (i : Inferred) : Sub «등록대상 국민@L000001.A2» «모든 사람» :=
-  Sub.trans (Sub.trans (s.TR_0032.1) (i.TR_0007.1)) ((i.TR_0004).symm.sub)
+/-- 등록대상 국민@L000001.A2 subset 모든 사람; status inferred; scope law:L000001; via TR-0032, TR-0007, TR-0144 -/
+theorem «derived_0178» (s : Statutory) (i : Inferred) : Sub «등록대상 국민@L000001.A2» «모든 사람» :=
+  Sub.trans (Sub.trans (s.TR_0032.1) (i.TR_0007.1)) (i.TR_0144)
 
 /-- 등록대상 국민@L000001.A2 subset 사람; status inferred; scope law:L000001; via TR-0032, TR-0007 -/
-theorem «derived_0191» (s : Statutory) (i : Inferred) : Sub «등록대상 국민@L000001.A2» «사람» :=
+theorem «derived_0179» (s : Statutory) (i : Inferred) : Sub «등록대상 국민@L000001.A2» «사람» :=
   Sub.trans (s.TR_0032.1) (i.TR_0007.1)
 
 /-- 등록대상 국민@L000001.A2 subset 재외국민; status inferred; scope law:L000001; via TR-0033, PHRASE:재외국민@L000001.A3 -/
-theorem «derived_0192» (s : Statutory) : Sub «등록대상 국민@L000001.A2» «재외국민» :=
-  Sub.trans ((s.TR_0033).sub) («phrase_sub_재외국민@L000001.A3»)
-
-/-- 모든 국민 subset 개인; status inferred; scope all:*; via TR-0001, TR-0007, TR-0005 -/
-theorem «derived_0193» (i : Inferred) : Sub «모든 국민» «개인» :=
-  Sub.trans (Sub.trans ((i.TR_0001).sub) (i.TR_0007.1)) ((i.TR_0005).symm.sub)
+theorem «derived_0180» (s : Statutory) : Sub «등록대상 국민@L000001.A2» «재외국민» :=
+  Sub.trans (s.TR_0033) («phrase_sub_재외국민@L000001.A3»)
 
 /-- 모든 국민 subset 누구든지; status inferred; scope all:*; via TR-0001, TR-0045 -/
-theorem «derived_0194» (i : Inferred) : Sub «모든 국민» «누구든지» :=
-  Sub.trans ((i.TR_0001).sub) (i.TR_0045.1)
+theorem «derived_0181» (i : Inferred) : Sub «모든 국민» «누구든지» :=
+  Sub.trans (i.TR_0001) (i.TR_0045.1)
 
 /-- 모든 국민 subset 대한민국 국민@L000297; status inferred; scope law:L000297; via TR-0001, TR-0018 -/
-theorem «derived_0195» (s : Statutory) (i : Inferred) : Sub «모든 국민» «대한민국 국민@L000297» :=
-  Sub.trans ((i.TR_0001).sub) (s.TR_0018.1)
+theorem «derived_0182» (s : Statutory) (i : Inferred) : Sub «모든 국민» «대한민국 국민@L000297» :=
+  Sub.trans (i.TR_0001) (s.TR_0018.1)
 
-/-- 모든 국민 subset 모든 사람; status inferred; scope all:*; via TR-0001, TR-0007, TR-0004 -/
-theorem «derived_0196» (i : Inferred) : Sub «모든 국민» «모든 사람» :=
-  Sub.trans (Sub.trans ((i.TR_0001).sub) (i.TR_0007.1)) ((i.TR_0004).symm.sub)
+/-- 모든 국민 subset 모든 사람; status inferred; scope all:*; via TR-0001, TR-0007, TR-0144 -/
+theorem «derived_0183» (i : Inferred) : Sub «모든 국민» «모든 사람» :=
+  Sub.trans (Sub.trans (i.TR_0001) (i.TR_0007.1)) (i.TR_0144)
 
 /-- 모든 국민 subset 사람; status inferred; scope all:*; via TR-0001, TR-0007 -/
-theorem «derived_0197» (i : Inferred) : Sub «모든 국민» «사람» :=
-  Sub.trans ((i.TR_0001).sub) (i.TR_0007.1)
+theorem «derived_0184» (i : Inferred) : Sub «모든 국민» «사람» :=
+  Sub.trans (i.TR_0001) (i.TR_0007.1)
 
 /-- 모든 사람 subset 누구든지; status inferred; scope all:*; via TR-0004, TR-0044 -/
-theorem «derived_0198» (i : Inferred) : Sub «모든 사람» «누구든지» :=
-  Sub.trans ((i.TR_0004).sub) (i.TR_0044)
+theorem «derived_0185» (i : Inferred) : Sub «모든 사람» «누구든지» :=
+  Sub.trans (i.TR_0004) (i.TR_0044)
 
-/-- 미수교국등 국민@L001707.A7.P4 subset 개인; status inferred; scope unit:L001707.A7; via TR-0020, TR-0008, TR-0005 -/
-theorem «derived_0199» (s : Statutory) (i : Inferred) : Sub «미수교국등 국민@L001707.A7.P4» «개인» :=
-  Sub.trans (Sub.trans (i.TR_0020.1) (s.TR_0008)) ((i.TR_0005).symm.sub)
+/-- 미수교국등 국민@L001707.A7.P4 subset 누구든지; status inferred; scope unit:L001707.A7; via TR-0020, TR-0008, TR-0044 -/
+theorem «derived_0186» (s : Statutory) (i : Inferred) : Sub «미수교국등 국민@L001707.A7.P4» «누구든지» :=
+  Sub.trans (Sub.trans (i.TR_0020.1) (s.TR_0008)) (i.TR_0044)
 
-/-- 미수교국등 국민@L001707.A7.P4 subset 누구든지; status inferred; scope unit:L001707.A7; via TR-0020, TR-0013, TR-0046 -/
-theorem «derived_0200» (i : Inferred) : Sub «미수교국등 국민@L001707.A7.P4» «누구든지» :=
-  Sub.trans (Sub.trans (i.TR_0020.1) ((i.TR_0013).sub)) (i.TR_0046.1)
-
-/-- 미수교국등 국민@L001707.A7.P4 subset 모든 사람; status inferred; scope unit:L001707.A7; via TR-0020, TR-0008, TR-0004 -/
-theorem «derived_0201» (s : Statutory) (i : Inferred) : Sub «미수교국등 국민@L001707.A7.P4» «모든 사람» :=
-  Sub.trans (Sub.trans (i.TR_0020.1) (s.TR_0008)) ((i.TR_0004).symm.sub)
+/-- 미수교국등 국민@L001707.A7.P4 subset 모든 사람; status inferred; scope unit:L001707.A7; via TR-0020, TR-0008, TR-0144 -/
+theorem «derived_0187» (s : Statutory) (i : Inferred) : Sub «미수교국등 국민@L001707.A7.P4» «모든 사람» :=
+  Sub.trans (Sub.trans (i.TR_0020.1) (s.TR_0008)) (i.TR_0144)
 
 /-- 미수교국등 국민@L001707.A7.P4 subset 사람; status inferred; scope unit:L001707.A7; via TR-0020, TR-0008 -/
-theorem «derived_0202» (s : Statutory) (i : Inferred) : Sub «미수교국등 국민@L001707.A7.P4» «사람» :=
+theorem «derived_0188» (s : Statutory) (i : Inferred) : Sub «미수교국등 국민@L001707.A7.P4» «사람» :=
   Sub.trans (i.TR_0020.1) (s.TR_0008)
 
 /-- 미수교국등 국민@L001707.A7.P4 subset 외국인; status inferred; scope unit:L001707.A7; via TR-0020, TR-0013 -/
-theorem «derived_0203» (i : Inferred) : Sub «미수교국등 국민@L001707.A7.P4» «외국인» :=
-  Sub.trans (i.TR_0020.1) ((i.TR_0013).sub)
-
-/-- 미수교국등 국민@L001707.A7.P4 subset 외국인@L001435; status inferred; scope unit:L001707.A7; via TR-0020, TR-0013, TR-0014 -/
-theorem «derived_0204» (i : Inferred) : Sub «미수교국등 국민@L001707.A7.P4» «외국인@L001435» :=
-  Sub.trans (Sub.trans (i.TR_0020.1) ((i.TR_0013).sub)) ((i.TR_0014).symm.sub)
-
-/-- 범죄피해 국민@L001444.A30 subset 개인; status inferred; scope law:L001444; via TR-0070, TR-0007, TR-0005 -/
-theorem «derived_0205» (s : Statutory) (i : Inferred) : Sub «범죄피해 국민@L001444.A30» «개인» :=
-  Sub.trans (Sub.trans (s.TR_0070.1) (i.TR_0007.1)) ((i.TR_0005).symm.sub)
+theorem «derived_0189» (i : Inferred) : Sub «미수교국등 국민@L001707.A7.P4» «외국인» :=
+  Sub.trans (i.TR_0020.1) (i.TR_0013)
 
 /-- 범죄피해 국민@L001444.A30 subset 누구든지; status inferred; scope law:L001444; via TR-0070, TR-0045 -/
-theorem «derived_0206» (s : Statutory) (i : Inferred) : Sub «범죄피해 국민@L001444.A30» «누구든지» :=
+theorem «derived_0190» (s : Statutory) (i : Inferred) : Sub «범죄피해 국민@L001444.A30» «누구든지» :=
   Sub.trans (s.TR_0070.1) (i.TR_0045.1)
 
-/-- 범죄피해 국민@L001444.A30 subset 대한민국의 국민; status inferred; scope law:L001444; via TR-0070, TR-0002 -/
-theorem «derived_0207» (s : Statutory) (i : Inferred) : Sub «범죄피해 국민@L001444.A30» «대한민국의 국민» :=
-  Sub.trans (s.TR_0070.1) ((i.TR_0002).symm.sub)
+/-- 범죄피해 국민@L001444.A30 subset 대한민국의 국민; status inferred; scope law:L001444; via TR-0070, TR-0142 -/
+theorem «derived_0191» (s : Statutory) (i : Inferred) : Sub «범죄피해 국민@L001444.A30» «대한민국의 국민» :=
+  Sub.trans (s.TR_0070.1) (i.TR_0142)
 
-/-- 범죄피해 국민@L001444.A30 subset 모든 국민; status inferred; scope law:L001444; via TR-0070, TR-0001 -/
-theorem «derived_0208» (s : Statutory) (i : Inferred) : Sub «범죄피해 국민@L001444.A30» «모든 국민» :=
-  Sub.trans (s.TR_0070.1) ((i.TR_0001).symm.sub)
+/-- 범죄피해 국민@L001444.A30 subset 모든 국민; status inferred; scope law:L001444; via TR-0070, TR-0141 -/
+theorem «derived_0192» (s : Statutory) (i : Inferred) : Sub «범죄피해 국민@L001444.A30» «모든 국민» :=
+  Sub.trans (s.TR_0070.1) (i.TR_0141)
 
-/-- 범죄피해 국민@L001444.A30 subset 모든 사람; status inferred; scope law:L001444; via TR-0070, TR-0007, TR-0004 -/
-theorem «derived_0209» (s : Statutory) (i : Inferred) : Sub «범죄피해 국민@L001444.A30» «모든 사람» :=
-  Sub.trans (Sub.trans (s.TR_0070.1) (i.TR_0007.1)) ((i.TR_0004).symm.sub)
+/-- 범죄피해 국민@L001444.A30 subset 모든 사람; status inferred; scope law:L001444; via TR-0070, TR-0007, TR-0144 -/
+theorem «derived_0193» (s : Statutory) (i : Inferred) : Sub «범죄피해 국민@L001444.A30» «모든 사람» :=
+  Sub.trans (Sub.trans (s.TR_0070.1) (i.TR_0007.1)) (i.TR_0144)
 
 /-- 범죄피해 국민@L001444.A30 subset 사람; status inferred; scope law:L001444; via TR-0070, TR-0007 -/
-theorem «derived_0210» (s : Statutory) (i : Inferred) : Sub «범죄피해 국민@L001444.A30» «사람» :=
+theorem «derived_0194» (s : Statutory) (i : Inferred) : Sub «범죄피해 국민@L001444.A30» «사람» :=
   Sub.trans (s.TR_0070.1) (i.TR_0007.1)
 
-/-- 범죄피해자@L010109 subset 개인; status inferred; scope law:L010109; via TR-0067, TR-0005 -/
-theorem «derived_0211» (s : Statutory) (i : Inferred) : Sub «범죄피해자@L010109» «개인» :=
-  Sub.trans (s.TR_0067) ((i.TR_0005).symm.sub)
-
 /-- 범죄피해자@L010109 subset 누구든지; status inferred; scope law:L010109; via TR-0067, TR-0044 -/
-theorem «derived_0212» (s : Statutory) (i : Inferred) : Sub «범죄피해자@L010109» «누구든지» :=
+theorem «derived_0195» (s : Statutory) (i : Inferred) : Sub «범죄피해자@L010109» «누구든지» :=
   Sub.trans (s.TR_0067) (i.TR_0044)
 
-/-- 범죄피해자@L010109 subset 모든 사람; status inferred; scope law:L010109; via TR-0067, TR-0004 -/
-theorem «derived_0213» (s : Statutory) (i : Inferred) : Sub «범죄피해자@L010109» «모든 사람» :=
-  Sub.trans (s.TR_0067) ((i.TR_0004).symm.sub)
-
-/-- 법관 subset 개인; status inferred; scope all:*; via TR-0134, TR-0128, TR-0126, TR-0005 -/
-theorem «derived_0214» (s : Statutory) (i : Inferred) : Sub «법관» «개인» :=
-  Sub.trans (Sub.trans (Sub.trans (s.TR_0134.1) (i.TR_0128.1)) (i.TR_0126.1)) ((i.TR_0005).symm.sub)
+/-- 범죄피해자@L010109 subset 모든 사람; status inferred; scope law:L010109; via TR-0067, TR-0144 -/
+theorem «derived_0196» (s : Statutory) (i : Inferred) : Sub «범죄피해자@L010109» «모든 사람» :=
+  Sub.trans (s.TR_0067) (i.TR_0144)
 
 /-- 법관 subset 공무원; status inferred; scope all:*; via TR-0134, TR-0128 -/
-theorem «derived_0215» (s : Statutory) (i : Inferred) : Sub «법관» «공무원» :=
+theorem «derived_0197» (s : Statutory) (i : Inferred) : Sub «법관» «공무원» :=
   Sub.trans (s.TR_0134.1) (i.TR_0128.1)
 
 /-- 법관 subset 공무원@L001242; status inferred; scope family:L001242; via TR-0134, TR-0128, TR-0132 -/
-theorem «derived_0216» (s : Statutory) (i : Inferred) : Sub «법관» «공무원@L001242» :=
+theorem «derived_0198» (s : Statutory) (i : Inferred) : Sub «법관» «공무원@L001242» :=
   Sub.trans (Sub.trans (s.TR_0134.1) (i.TR_0128.1)) (s.TR_0132.1)
 
 /-- 법관 subset 누구든지; status inferred; scope all:*; via TR-0134, TR-0128, TR-0126, TR-0044 -/
-theorem «derived_0217» (s : Statutory) (i : Inferred) : Sub «법관» «누구든지» :=
+theorem «derived_0199» (s : Statutory) (i : Inferred) : Sub «법관» «누구든지» :=
   Sub.trans (Sub.trans (Sub.trans (s.TR_0134.1) (i.TR_0128.1)) (i.TR_0126.1)) (i.TR_0044)
 
-/-- 법관 subset 모든 사람; status inferred; scope all:*; via TR-0134, TR-0128, TR-0126, TR-0004 -/
-theorem «derived_0218» (s : Statutory) (i : Inferred) : Sub «법관» «모든 사람» :=
-  Sub.trans (Sub.trans (Sub.trans (s.TR_0134.1) (i.TR_0128.1)) (i.TR_0126.1)) ((i.TR_0004).symm.sub)
+/-- 법관 subset 모든 사람; status inferred; scope all:*; via TR-0134, TR-0128, TR-0126, TR-0144 -/
+theorem «derived_0200» (s : Statutory) (i : Inferred) : Sub «법관» «모든 사람» :=
+  Sub.trans (Sub.trans (Sub.trans (s.TR_0134.1) (i.TR_0128.1)) (i.TR_0126.1)) (i.TR_0144)
 
 /-- 법관 subset 사람; status inferred; scope all:*; via TR-0134, TR-0128, TR-0126 -/
-theorem «derived_0219» (s : Statutory) (i : Inferred) : Sub «법관» «사람» :=
+theorem «derived_0201» (s : Statutory) (i : Inferred) : Sub «법관» «사람» :=
   Sub.trans (Sub.trans (s.TR_0134.1) (i.TR_0128.1)) (i.TR_0126.1)
 
-/-- 병역의무 이행자@L001444.A39.P2 subset 개인; status inferred; scope law:L001444; via TR-0066, TR-0007, TR-0005 -/
-theorem «derived_0220» (i : Inferred) : Sub «병역의무 이행자@L001444.A39.P2» «개인» :=
-  Sub.trans (Sub.trans (i.TR_0066) (i.TR_0007.1)) ((i.TR_0005).symm.sub)
+/-- 병역의무 이행자@L001444.A39.P2 subset 대한민국의 국민; status inferred; scope law:L001444; via TR-0066, TR-0142 -/
+theorem «derived_0202» (i : Inferred) : Sub «병역의무 이행자@L001444.A39.P2» «대한민국의 국민» :=
+  Sub.trans (i.TR_0066) (i.TR_0142)
 
-/-- 병역의무 이행자@L001444.A39.P2 subset 대한민국의 국민; status inferred; scope law:L001444; via TR-0066, TR-0002 -/
-theorem «derived_0221» (i : Inferred) : Sub «병역의무 이행자@L001444.A39.P2» «대한민국의 국민» :=
-  Sub.trans (i.TR_0066) ((i.TR_0002).symm.sub)
+/-- 병역의무 이행자@L001444.A39.P2 subset 모든 국민; status inferred; scope law:L001444; via TR-0066, TR-0141 -/
+theorem «derived_0203» (i : Inferred) : Sub «병역의무 이행자@L001444.A39.P2» «모든 국민» :=
+  Sub.trans (i.TR_0066) (i.TR_0141)
 
-/-- 병역의무 이행자@L001444.A39.P2 subset 모든 국민; status inferred; scope law:L001444; via TR-0066, TR-0001 -/
-theorem «derived_0222» (i : Inferred) : Sub «병역의무 이행자@L001444.A39.P2» «모든 국민» :=
-  Sub.trans (i.TR_0066) ((i.TR_0001).symm.sub)
-
-/-- 병역의무 이행자@L001444.A39.P2 subset 모든 사람; status inferred; scope law:L001444; via TR-0066, TR-0007, TR-0004 -/
-theorem «derived_0223» (i : Inferred) : Sub «병역의무 이행자@L001444.A39.P2» «모든 사람» :=
-  Sub.trans (Sub.trans (i.TR_0066) (i.TR_0007.1)) ((i.TR_0004).symm.sub)
+/-- 병역의무 이행자@L001444.A39.P2 subset 모든 사람; status inferred; scope law:L001444; via TR-0066, TR-0007, TR-0144 -/
+theorem «derived_0204» (i : Inferred) : Sub «병역의무 이행자@L001444.A39.P2» «모든 사람» :=
+  Sub.trans (Sub.trans (i.TR_0066) (i.TR_0007.1)) (i.TR_0144)
 
 /-- 병역의무 이행자@L001444.A39.P2 subset 사람; status inferred; scope law:L001444; via TR-0066, TR-0007 -/
-theorem «derived_0224» (i : Inferred) : Sub «병역의무 이행자@L001444.A39.P2» «사람» :=
+theorem «derived_0205» (i : Inferred) : Sub «병역의무 이행자@L001444.A39.P2» «사람» :=
   Sub.trans (i.TR_0066) (i.TR_0007.1)
 
-/-- 외국에 있는 국민@L010444.A35.P2 subset 개인; status inferred; scope unit:L010444.A35; via TR-0034, TR-0007, TR-0005 -/
-theorem «derived_0225» (s : Statutory) (i : Inferred) : Sub «외국에 있는 국민@L010444.A35.P2» «개인» :=
-  Sub.trans (Sub.trans (s.TR_0034) (i.TR_0007.1)) ((i.TR_0005).symm.sub)
-
 /-- 외국에 있는 국민@L010444.A35.P2 subset 누구든지; status inferred; scope unit:L010444.A35; via TR-0034, TR-0045 -/
-theorem «derived_0226» (s : Statutory) (i : Inferred) : Sub «외국에 있는 국민@L010444.A35.P2» «누구든지» :=
+theorem «derived_0206» (s : Statutory) (i : Inferred) : Sub «외국에 있는 국민@L010444.A35.P2» «누구든지» :=
   Sub.trans (s.TR_0034) (i.TR_0045.1)
 
-/-- 외국에 있는 국민@L010444.A35.P2 subset 대한민국의 국민; status inferred; scope unit:L010444.A35; via TR-0034, TR-0002 -/
-theorem «derived_0227» (s : Statutory) (i : Inferred) : Sub «외국에 있는 국민@L010444.A35.P2» «대한민국의 국민» :=
-  Sub.trans (s.TR_0034) ((i.TR_0002).symm.sub)
+/-- 외국에 있는 국민@L010444.A35.P2 subset 대한민국의 국민; status inferred; scope unit:L010444.A35; via TR-0034, TR-0142 -/
+theorem «derived_0207» (s : Statutory) (i : Inferred) : Sub «외국에 있는 국민@L010444.A35.P2» «대한민국의 국민» :=
+  Sub.trans (s.TR_0034) (i.TR_0142)
 
-/-- 외국에 있는 국민@L010444.A35.P2 subset 모든 국민; status inferred; scope unit:L010444.A35; via TR-0034, TR-0001 -/
-theorem «derived_0228» (s : Statutory) (i : Inferred) : Sub «외국에 있는 국민@L010444.A35.P2» «모든 국민» :=
-  Sub.trans (s.TR_0034) ((i.TR_0001).symm.sub)
+/-- 외국에 있는 국민@L010444.A35.P2 subset 모든 국민; status inferred; scope unit:L010444.A35; via TR-0034, TR-0141 -/
+theorem «derived_0208» (s : Statutory) (i : Inferred) : Sub «외국에 있는 국민@L010444.A35.P2» «모든 국민» :=
+  Sub.trans (s.TR_0034) (i.TR_0141)
 
-/-- 외국에 있는 국민@L010444.A35.P2 subset 모든 사람; status inferred; scope unit:L010444.A35; via TR-0034, TR-0007, TR-0004 -/
-theorem «derived_0229» (s : Statutory) (i : Inferred) : Sub «외국에 있는 국민@L010444.A35.P2» «모든 사람» :=
-  Sub.trans (Sub.trans (s.TR_0034) (i.TR_0007.1)) ((i.TR_0004).symm.sub)
+/-- 외국에 있는 국민@L010444.A35.P2 subset 모든 사람; status inferred; scope unit:L010444.A35; via TR-0034, TR-0007, TR-0144 -/
+theorem «derived_0209» (s : Statutory) (i : Inferred) : Sub «외국에 있는 국민@L010444.A35.P2» «모든 사람» :=
+  Sub.trans (Sub.trans (s.TR_0034) (i.TR_0007.1)) (i.TR_0144)
 
 /-- 외국에 있는 국민@L010444.A35.P2 subset 사람; status inferred; scope unit:L010444.A35; via TR-0034, TR-0007 -/
-theorem «derived_0230» (s : Statutory) (i : Inferred) : Sub «외국에 있는 국민@L010444.A35.P2» «사람» :=
+theorem «derived_0210» (s : Statutory) (i : Inferred) : Sub «외국에 있는 국민@L010444.A35.P2» «사람» :=
   Sub.trans (s.TR_0034) (i.TR_0007.1)
 
-/-- 외국에 있는 국민@L010444.A35.P2 subset 재외국민@L013242; status inferred; scope law:L010444; via TR-0035, TR-0029 -/
-theorem «derived_0231» (i : Inferred) : Sub «외국에 있는 국민@L010444.A35.P2» «재외국민@L013242» :=
-  Sub.trans ((i.TR_0035).sub) (i.TR_0029)
-
-/-- 외국인 subset 개인; status inferred; scope all:*; via TR-0012, TR-0005 -/
-theorem «derived_0232» (i : Inferred) : Sub «외국인» «개인» :=
-  Sub.trans (i.TR_0012.1) ((i.TR_0005).symm.sub)
-
-/-- 외국인 subset 모든 사람; status inferred; scope all:*; via TR-0012, TR-0004 -/
-theorem «derived_0233» (i : Inferred) : Sub «외국인» «모든 사람» :=
-  Sub.trans (i.TR_0012.1) ((i.TR_0004).symm.sub)
-
-/-- 외국인@L001435 subset 개인; status inferred; scope all:*; via TR-0014, TR-0012, TR-0005 -/
-theorem «derived_0234» (i : Inferred) : Sub «외국인@L001435» «개인» :=
-  Sub.trans (Sub.trans ((i.TR_0014).sub) (i.TR_0012.1)) ((i.TR_0005).symm.sub)
+/-- 외국인 subset 모든 사람; status inferred; scope all:*; via TR-0012, TR-0144 -/
+theorem «derived_0211» (i : Inferred) : Sub «외국인» «모든 사람» :=
+  Sub.trans (i.TR_0012.1) (i.TR_0144)
 
 /-- 외국인@L001435 subset 누구든지; status inferred; scope all:*; via TR-0014, TR-0046 -/
-theorem «derived_0235» (i : Inferred) : Sub «외국인@L001435» «누구든지» :=
-  Sub.trans ((i.TR_0014).sub) (i.TR_0046.1)
+theorem «derived_0212» (i : Inferred) : Sub «외국인@L001435» «누구든지» :=
+  Sub.trans (i.TR_0014) (i.TR_0046.1)
 
-/-- 외국인@L001435 subset 모든 사람; status inferred; scope all:*; via TR-0014, TR-0012, TR-0004 -/
-theorem «derived_0236» (i : Inferred) : Sub «외국인@L001435» «모든 사람» :=
-  Sub.trans (Sub.trans ((i.TR_0014).sub) (i.TR_0012.1)) ((i.TR_0004).symm.sub)
+/-- 외국인@L001435 subset 모든 사람; status inferred; scope all:*; via TR-0014, TR-0012, TR-0144 -/
+theorem «derived_0213» (i : Inferred) : Sub «외국인@L001435» «모든 사람» :=
+  Sub.trans (Sub.trans (i.TR_0014) (i.TR_0012.1)) (i.TR_0144)
 
 /-- 외국인@L001435 subset 사람; status inferred; scope all:*; via TR-0014, TR-0012 -/
-theorem «derived_0237» (i : Inferred) : Sub «외국인@L001435» «사람» :=
-  Sub.trans ((i.TR_0014).sub) (i.TR_0012.1)
+theorem «derived_0214» (i : Inferred) : Sub «외국인@L001435» «사람» :=
+  Sub.trans (i.TR_0014) (i.TR_0012.1)
 
-/-- 외국인@L001707 subset 개인; status inferred; scope family:L001707; via TR-0008, TR-0005 -/
-theorem «derived_0238» (s : Statutory) (i : Inferred) : Sub «외국인@L001707» «개인» :=
-  Sub.trans (s.TR_0008) ((i.TR_0005).symm.sub)
+/-- 외국인@L001707 subset 누구든지; status inferred; scope family:L001707; via TR-0008, TR-0044 -/
+theorem «derived_0215» (s : Statutory) (i : Inferred) : Sub «외국인@L001707» «누구든지» :=
+  Sub.trans (s.TR_0008) (i.TR_0044)
 
-/-- 외국인@L001707 subset 누구든지; status inferred; scope all:*; via TR-0013, TR-0046 -/
-theorem «derived_0239» (i : Inferred) : Sub «외국인@L001707» «누구든지» :=
-  Sub.trans ((i.TR_0013).sub) (i.TR_0046.1)
+/-- 외국인@L001707 subset 모든 사람; status inferred; scope family:L001707; via TR-0008, TR-0144 -/
+theorem «derived_0216» (s : Statutory) (i : Inferred) : Sub «외국인@L001707» «모든 사람» :=
+  Sub.trans (s.TR_0008) (i.TR_0144)
 
-/-- 외국인@L001707 subset 모든 사람; status inferred; scope family:L001707; via TR-0008, TR-0004 -/
-theorem «derived_0240» (s : Statutory) (i : Inferred) : Sub «외국인@L001707» «모든 사람» :=
-  Sub.trans (s.TR_0008) ((i.TR_0004).symm.sub)
-
-/-- 재외국민 subset 개인; status inferred; scope all:*; via TR-0031, TR-0007, TR-0005 -/
-theorem «derived_0241» (i : Inferred) : Sub «재외국민» «개인» :=
-  Sub.trans (Sub.trans (i.TR_0031) (i.TR_0007.1)) ((i.TR_0005).symm.sub)
-
-/-- 재외국민 subset 국민@L001707; status inferred; scope family:L001707; via TR-0031, TR-0002, TR-0003 -/
-theorem «derived_0242» (s : Statutory) (i : Inferred) : Sub «재외국민» «국민@L001707» :=
-  Sub.trans (Sub.trans (i.TR_0031) ((i.TR_0002).symm.sub)) ((s.TR_0003).symm.sub)
+/-- 재외국민 subset 국민@L001707; status inferred; scope family:L001707; via TR-0031, TR-0142, TR-0143 -/
+theorem «derived_0217» (s : Statutory) (i : Inferred) : Sub «재외국민» «국민@L001707» :=
+  Sub.trans (Sub.trans (i.TR_0031) (i.TR_0142)) (s.TR_0143)
 
 /-- 재외국민 subset 누구든지; status inferred; scope all:*; via TR-0031, TR-0045 -/
-theorem «derived_0243» (i : Inferred) : Sub «재외국민» «누구든지» :=
+theorem «derived_0218» (i : Inferred) : Sub «재외국민» «누구든지» :=
   Sub.trans (i.TR_0031) (i.TR_0045.1)
 
 /-- 재외국민 subset 대한민국 국민@L000297; status inferred; scope law:L000297; via TR-0031, TR-0018 -/
-theorem «derived_0244» (s : Statutory) (i : Inferred) : Sub «재외국민» «대한민국 국민@L000297» :=
+theorem «derived_0219» (s : Statutory) (i : Inferred) : Sub «재외국민» «대한민국 국민@L000297» :=
   Sub.trans (i.TR_0031) (s.TR_0018.1)
 
-/-- 재외국민 subset 대한민국의 국민; status inferred; scope all:*; via TR-0031, TR-0002 -/
-theorem «derived_0245» (i : Inferred) : Sub «재외국민» «대한민국의 국민» :=
-  Sub.trans (i.TR_0031) ((i.TR_0002).symm.sub)
+/-- 재외국민 subset 대한민국의 국민; status inferred; scope all:*; via TR-0031, TR-0142 -/
+theorem «derived_0220» (i : Inferred) : Sub «재외국민» «대한민국의 국민» :=
+  Sub.trans (i.TR_0031) (i.TR_0142)
 
-/-- 재외국민 subset 모든 국민; status inferred; scope all:*; via TR-0031, TR-0001 -/
-theorem «derived_0246» (i : Inferred) : Sub «재외국민» «모든 국민» :=
-  Sub.trans (i.TR_0031) ((i.TR_0001).symm.sub)
+/-- 재외국민 subset 모든 국민; status inferred; scope all:*; via TR-0031, TR-0141 -/
+theorem «derived_0221» (i : Inferred) : Sub «재외국민» «모든 국민» :=
+  Sub.trans (i.TR_0031) (i.TR_0141)
 
-/-- 재외국민 subset 모든 사람; status inferred; scope all:*; via TR-0031, TR-0007, TR-0004 -/
-theorem «derived_0247» (i : Inferred) : Sub «재외국민» «모든 사람» :=
-  Sub.trans (Sub.trans (i.TR_0031) (i.TR_0007.1)) ((i.TR_0004).symm.sub)
+/-- 재외국민 subset 모든 사람; status inferred; scope all:*; via TR-0031, TR-0007, TR-0144 -/
+theorem «derived_0222» (i : Inferred) : Sub «재외국민» «모든 사람» :=
+  Sub.trans (Sub.trans (i.TR_0031) (i.TR_0007.1)) (i.TR_0144)
 
 /-- 재외국민 subset 사람; status inferred; scope all:*; via TR-0031, TR-0007 -/
-theorem «derived_0248» (i : Inferred) : Sub «재외국민» «사람» :=
+theorem «derived_0223» (i : Inferred) : Sub «재외국민» «사람» :=
   Sub.trans (i.TR_0031) (i.TR_0007.1)
 
-/-- 재외국민@L000001.A3 subset 개인; status inferred; scope law:L000001; via TR-0033, TR-0032, TR-0007, TR-0005 -/
-theorem «derived_0249» (s : Statutory) (i : Inferred) : Sub «재외국민@L000001.A3» «개인» :=
-  Sub.trans (Sub.trans (Sub.trans ((s.TR_0033).symm.sub) (s.TR_0032.1)) (i.TR_0007.1)) ((i.TR_0005).symm.sub)
+/-- 재외국민@L000001.A3 subset 국민; status statutory; scope law:L000001; via TR-0149, TR-0032 -/
+theorem «derived_0224» (s : Statutory) : Sub «재외국민@L000001.A3» «국민» :=
+  Sub.trans (s.TR_0149) (s.TR_0032.1)
 
-/-- 재외국민@L000001.A3 subset 국민; status statutory; scope law:L000001; via TR-0033, TR-0032 -/
-theorem «derived_0250» (s : Statutory) : Sub «재외국민@L000001.A3» «국민» :=
-  Sub.trans ((s.TR_0033).symm.sub) (s.TR_0032.1)
+/-- 재외국민@L000001.A3 subset 누구든지; status inferred; scope law:L000001; via TR-0149, TR-0032, TR-0045 -/
+theorem «derived_0225» (s : Statutory) (i : Inferred) : Sub «재외국민@L000001.A3» «누구든지» :=
+  Sub.trans (Sub.trans (s.TR_0149) (s.TR_0032.1)) (i.TR_0045.1)
 
-/-- 재외국민@L000001.A3 subset 누구든지; status inferred; scope law:L000001; via TR-0033, TR-0032, TR-0045 -/
-theorem «derived_0251» (s : Statutory) (i : Inferred) : Sub «재외국민@L000001.A3» «누구든지» :=
-  Sub.trans (Sub.trans ((s.TR_0033).symm.sub) (s.TR_0032.1)) (i.TR_0045.1)
+/-- 재외국민@L000001.A3 subset 대한민국의 국민; status inferred; scope law:L000001; via TR-0149, TR-0032, TR-0142 -/
+theorem «derived_0226» (s : Statutory) (i : Inferred) : Sub «재외국민@L000001.A3» «대한민국의 국민» :=
+  Sub.trans (Sub.trans (s.TR_0149) (s.TR_0032.1)) (i.TR_0142)
 
-/-- 재외국민@L000001.A3 subset 대한민국의 국민; status inferred; scope law:L000001; via TR-0033, TR-0032, TR-0002 -/
-theorem «derived_0252» (s : Statutory) (i : Inferred) : Sub «재외국민@L000001.A3» «대한민국의 국민» :=
-  Sub.trans (Sub.trans ((s.TR_0033).symm.sub) (s.TR_0032.1)) ((i.TR_0002).symm.sub)
+/-- 재외국민@L000001.A3 subset 모든 국민; status inferred; scope law:L000001; via TR-0149, TR-0032, TR-0141 -/
+theorem «derived_0227» (s : Statutory) (i : Inferred) : Sub «재외국민@L000001.A3» «모든 국민» :=
+  Sub.trans (Sub.trans (s.TR_0149) (s.TR_0032.1)) (i.TR_0141)
 
-/-- 재외국민@L000001.A3 subset 모든 국민; status inferred; scope law:L000001; via TR-0033, TR-0032, TR-0001 -/
-theorem «derived_0253» (s : Statutory) (i : Inferred) : Sub «재외국민@L000001.A3» «모든 국민» :=
-  Sub.trans (Sub.trans ((s.TR_0033).symm.sub) (s.TR_0032.1)) ((i.TR_0001).symm.sub)
+/-- 재외국민@L000001.A3 subset 모든 사람; status inferred; scope law:L000001; via TR-0149, TR-0032, TR-0007, TR-0144 -/
+theorem «derived_0228» (s : Statutory) (i : Inferred) : Sub «재외국민@L000001.A3» «모든 사람» :=
+  Sub.trans (Sub.trans (Sub.trans (s.TR_0149) (s.TR_0032.1)) (i.TR_0007.1)) (i.TR_0144)
 
-/-- 재외국민@L000001.A3 subset 모든 사람; status inferred; scope law:L000001; via TR-0033, TR-0032, TR-0007, TR-0004 -/
-theorem «derived_0254» (s : Statutory) (i : Inferred) : Sub «재외국민@L000001.A3» «모든 사람» :=
-  Sub.trans (Sub.trans (Sub.trans ((s.TR_0033).symm.sub) (s.TR_0032.1)) (i.TR_0007.1)) ((i.TR_0004).symm.sub)
-
-/-- 재외국민@L000001.A3 subset 사람; status inferred; scope law:L000001; via TR-0033, TR-0032, TR-0007 -/
-theorem «derived_0255» (s : Statutory) (i : Inferred) : Sub «재외국민@L000001.A3» «사람» :=
-  Sub.trans (Sub.trans ((s.TR_0033).symm.sub) (s.TR_0032.1)) (i.TR_0007.1)
-
-/-- 재외국민@L001170 subset 개인; status inferred; scope law:L001170; via TR-0026, TR-0007, TR-0005 -/
-theorem «derived_0256» (s : Statutory) (i : Inferred) : Sub «재외국민@L001170» «개인» :=
-  Sub.trans (Sub.trans (s.TR_0026) (i.TR_0007.1)) ((i.TR_0005).symm.sub)
+/-- 재외국민@L000001.A3 subset 사람; status inferred; scope law:L000001; via TR-0149, TR-0032, TR-0007 -/
+theorem «derived_0229» (s : Statutory) (i : Inferred) : Sub «재외국민@L000001.A3» «사람» :=
+  Sub.trans (Sub.trans (s.TR_0149) (s.TR_0032.1)) (i.TR_0007.1)
 
 /-- 재외국민@L001170 subset 누구든지; status inferred; scope law:L001170; via TR-0026, TR-0045 -/
-theorem «derived_0257» (s : Statutory) (i : Inferred) : Sub «재외국민@L001170» «누구든지» :=
+theorem «derived_0230» (s : Statutory) (i : Inferred) : Sub «재외국민@L001170» «누구든지» :=
   Sub.trans (s.TR_0026) (i.TR_0045.1)
 
-/-- 재외국민@L001170 subset 대한민국의 국민; status inferred; scope law:L001170; via TR-0026, TR-0002 -/
-theorem «derived_0258» (s : Statutory) (i : Inferred) : Sub «재외국민@L001170» «대한민국의 국민» :=
-  Sub.trans (s.TR_0026) ((i.TR_0002).symm.sub)
+/-- 재외국민@L001170 subset 대한민국의 국민; status inferred; scope law:L001170; via TR-0026, TR-0142 -/
+theorem «derived_0231» (s : Statutory) (i : Inferred) : Sub «재외국민@L001170» «대한민국의 국민» :=
+  Sub.trans (s.TR_0026) (i.TR_0142)
 
-/-- 재외국민@L001170 subset 모든 국민; status inferred; scope law:L001170; via TR-0026, TR-0001 -/
-theorem «derived_0259» (s : Statutory) (i : Inferred) : Sub «재외국민@L001170» «모든 국민» :=
-  Sub.trans (s.TR_0026) ((i.TR_0001).symm.sub)
+/-- 재외국민@L001170 subset 모든 국민; status inferred; scope law:L001170; via TR-0026, TR-0141 -/
+theorem «derived_0232» (s : Statutory) (i : Inferred) : Sub «재외국민@L001170» «모든 국민» :=
+  Sub.trans (s.TR_0026) (i.TR_0141)
 
-/-- 재외국민@L001170 subset 모든 사람; status inferred; scope law:L001170; via TR-0026, TR-0007, TR-0004 -/
-theorem «derived_0260» (s : Statutory) (i : Inferred) : Sub «재외국민@L001170» «모든 사람» :=
-  Sub.trans (Sub.trans (s.TR_0026) (i.TR_0007.1)) ((i.TR_0004).symm.sub)
+/-- 재외국민@L001170 subset 모든 사람; status inferred; scope law:L001170; via TR-0026, TR-0007, TR-0144 -/
+theorem «derived_0233» (s : Statutory) (i : Inferred) : Sub «재외국민@L001170» «모든 사람» :=
+  Sub.trans (Sub.trans (s.TR_0026) (i.TR_0007.1)) (i.TR_0144)
 
 /-- 재외국민@L001170 subset 사람; status inferred; scope law:L001170; via TR-0026, TR-0007 -/
-theorem «derived_0261» (s : Statutory) (i : Inferred) : Sub «재외국민@L001170» «사람» :=
+theorem «derived_0234» (s : Statutory) (i : Inferred) : Sub «재외국민@L001170» «사람» :=
   Sub.trans (s.TR_0026) (i.TR_0007.1)
 
-/-- 재외국민@L001655 subset 개인; status inferred; scope law:L001655; via TR-0039, TR-0037, TR-0005 -/
-theorem «derived_0262» (s : Statutory) (i : Inferred) : Sub «재외국민@L001655» «개인» :=
-  Sub.trans (Sub.trans (s.TR_0039.1) (s.TR_0037)) ((i.TR_0005).symm.sub)
-
 /-- 재외국민@L001655 subset 누구든지; status inferred; scope law:L001655; via TR-0039, TR-0037, TR-0044 -/
-theorem «derived_0263» (s : Statutory) (i : Inferred) : Sub «재외국민@L001655» «누구든지» :=
+theorem «derived_0235» (s : Statutory) (i : Inferred) : Sub «재외국민@L001655» «누구든지» :=
   Sub.trans (Sub.trans (s.TR_0039.1) (s.TR_0037)) (i.TR_0044)
 
-/-- 재외국민@L001655 subset 모든 사람; status inferred; scope law:L001655; via TR-0039, TR-0037, TR-0004 -/
-theorem «derived_0264» (s : Statutory) (i : Inferred) : Sub «재외국민@L001655» «모든 사람» :=
-  Sub.trans (Sub.trans (s.TR_0039.1) (s.TR_0037)) ((i.TR_0004).symm.sub)
+/-- 재외국민@L001655 subset 모든 사람; status inferred; scope law:L001655; via TR-0039, TR-0037, TR-0144 -/
+theorem «derived_0236» (s : Statutory) (i : Inferred) : Sub «재외국민@L001655» «모든 사람» :=
+  Sub.trans (Sub.trans (s.TR_0039.1) (s.TR_0037)) (i.TR_0144)
 
 /-- 재외국민@L001655 subset 사람; status statutory; scope law:L001655; via TR-0039, TR-0037 -/
-theorem «derived_0265» (s : Statutory) : Sub «재외국민@L001655» «사람» :=
+theorem «derived_0237» (s : Statutory) : Sub «재외국민@L001655» «사람» :=
   Sub.trans (s.TR_0039.1) (s.TR_0037)
 
-/-- 재외국민@L001999 subset 개인; status inferred; scope law:L001999; via TR-0025, TR-0007, TR-0005 -/
-theorem «derived_0266» (s : Statutory) (i : Inferred) : Sub «재외국민@L001999» «개인» :=
-  Sub.trans (Sub.trans (s.TR_0025) (i.TR_0007.1)) ((i.TR_0005).symm.sub)
-
 /-- 재외국민@L001999 subset 누구든지; status inferred; scope law:L001999; via TR-0025, TR-0045 -/
-theorem «derived_0267» (s : Statutory) (i : Inferred) : Sub «재외국민@L001999» «누구든지» :=
+theorem «derived_0238» (s : Statutory) (i : Inferred) : Sub «재외국민@L001999» «누구든지» :=
   Sub.trans (s.TR_0025) (i.TR_0045.1)
 
-/-- 재외국민@L001999 subset 대한민국의 국민; status inferred; scope law:L001999; via TR-0025, TR-0002 -/
-theorem «derived_0268» (s : Statutory) (i : Inferred) : Sub «재외국민@L001999» «대한민국의 국민» :=
-  Sub.trans (s.TR_0025) ((i.TR_0002).symm.sub)
+/-- 재외국민@L001999 subset 대한민국의 국민; status inferred; scope law:L001999; via TR-0025, TR-0142 -/
+theorem «derived_0239» (s : Statutory) (i : Inferred) : Sub «재외국민@L001999» «대한민국의 국민» :=
+  Sub.trans (s.TR_0025) (i.TR_0142)
 
-/-- 재외국민@L001999 subset 모든 국민; status inferred; scope law:L001999; via TR-0025, TR-0001 -/
-theorem «derived_0269» (s : Statutory) (i : Inferred) : Sub «재외국민@L001999» «모든 국민» :=
-  Sub.trans (s.TR_0025) ((i.TR_0001).symm.sub)
+/-- 재외국민@L001999 subset 모든 국민; status inferred; scope law:L001999; via TR-0025, TR-0141 -/
+theorem «derived_0240» (s : Statutory) (i : Inferred) : Sub «재외국민@L001999» «모든 국민» :=
+  Sub.trans (s.TR_0025) (i.TR_0141)
 
-/-- 재외국민@L001999 subset 모든 사람; status inferred; scope law:L001999; via TR-0025, TR-0007, TR-0004 -/
-theorem «derived_0270» (s : Statutory) (i : Inferred) : Sub «재외국민@L001999» «모든 사람» :=
-  Sub.trans (Sub.trans (s.TR_0025) (i.TR_0007.1)) ((i.TR_0004).symm.sub)
+/-- 재외국민@L001999 subset 모든 사람; status inferred; scope law:L001999; via TR-0025, TR-0007, TR-0144 -/
+theorem «derived_0241» (s : Statutory) (i : Inferred) : Sub «재외국민@L001999» «모든 사람» :=
+  Sub.trans (Sub.trans (s.TR_0025) (i.TR_0007.1)) (i.TR_0144)
 
 /-- 재외국민@L001999 subset 사람; status inferred; scope law:L001999; via TR-0025, TR-0007 -/
-theorem «derived_0271» (s : Statutory) (i : Inferred) : Sub «재외국민@L001999» «사람» :=
+theorem «derived_0242» (s : Statutory) (i : Inferred) : Sub «재외국민@L001999» «사람» :=
   Sub.trans (s.TR_0025) (i.TR_0007.1)
 
-/-- 재외국민@L010444 subset 개인; status inferred; scope law:L010444; via TR-0023, TR-0007, TR-0005 -/
-theorem «derived_0272» (s : Statutory) (i : Inferred) : Sub «재외국민@L010444» «개인» :=
-  Sub.trans (Sub.trans (s.TR_0023) (i.TR_0007.1)) ((i.TR_0005).symm.sub)
-
 /-- 재외국민@L010444 subset 누구든지; status inferred; scope law:L010444; via TR-0023, TR-0045 -/
-theorem «derived_0273» (s : Statutory) (i : Inferred) : Sub «재외국민@L010444» «누구든지» :=
+theorem «derived_0243» (s : Statutory) (i : Inferred) : Sub «재외국민@L010444» «누구든지» :=
   Sub.trans (s.TR_0023) (i.TR_0045.1)
 
-/-- 재외국민@L010444 subset 대한민국의 국민; status inferred; scope law:L010444; via TR-0023, TR-0002 -/
-theorem «derived_0274» (s : Statutory) (i : Inferred) : Sub «재외국민@L010444» «대한민국의 국민» :=
-  Sub.trans (s.TR_0023) ((i.TR_0002).symm.sub)
+/-- 재외국민@L010444 subset 대한민국의 국민; status inferred; scope law:L010444; via TR-0023, TR-0142 -/
+theorem «derived_0244» (s : Statutory) (i : Inferred) : Sub «재외국민@L010444» «대한민국의 국민» :=
+  Sub.trans (s.TR_0023) (i.TR_0142)
 
-/-- 재외국민@L010444 subset 모든 국민; status inferred; scope law:L010444; via TR-0023, TR-0001 -/
-theorem «derived_0275» (s : Statutory) (i : Inferred) : Sub «재외국민@L010444» «모든 국민» :=
-  Sub.trans (s.TR_0023) ((i.TR_0001).symm.sub)
+/-- 재외국민@L010444 subset 모든 국민; status inferred; scope law:L010444; via TR-0023, TR-0141 -/
+theorem «derived_0245» (s : Statutory) (i : Inferred) : Sub «재외국민@L010444» «모든 국민» :=
+  Sub.trans (s.TR_0023) (i.TR_0141)
 
-/-- 재외국민@L010444 subset 모든 사람; status inferred; scope law:L010444; via TR-0023, TR-0007, TR-0004 -/
-theorem «derived_0276» (s : Statutory) (i : Inferred) : Sub «재외국민@L010444» «모든 사람» :=
-  Sub.trans (Sub.trans (s.TR_0023) (i.TR_0007.1)) ((i.TR_0004).symm.sub)
+/-- 재외국민@L010444 subset 모든 사람; status inferred; scope law:L010444; via TR-0023, TR-0007, TR-0144 -/
+theorem «derived_0246» (s : Statutory) (i : Inferred) : Sub «재외국민@L010444» «모든 사람» :=
+  Sub.trans (Sub.trans (s.TR_0023) (i.TR_0007.1)) (i.TR_0144)
 
 /-- 재외국민@L010444 subset 사람; status inferred; scope law:L010444; via TR-0023, TR-0007 -/
-theorem «derived_0277» (s : Statutory) (i : Inferred) : Sub «재외국민@L010444» «사람» :=
+theorem «derived_0247» (s : Statutory) (i : Inferred) : Sub «재외국민@L010444» «사람» :=
   Sub.trans (s.TR_0023) (i.TR_0007.1)
 
-/-- 재외국민@L013242 subset 개인; status inferred; scope law:L013242; via TR-0024, TR-0007, TR-0005 -/
-theorem «derived_0278» (s : Statutory) (i : Inferred) : Sub «재외국민@L013242» «개인» :=
-  Sub.trans (Sub.trans (s.TR_0024) (i.TR_0007.1)) ((i.TR_0005).symm.sub)
-
 /-- 재외국민@L013242 subset 누구든지; status inferred; scope law:L013242; via TR-0024, TR-0045 -/
-theorem «derived_0279» (s : Statutory) (i : Inferred) : Sub «재외국민@L013242» «누구든지» :=
+theorem «derived_0248» (s : Statutory) (i : Inferred) : Sub «재외국민@L013242» «누구든지» :=
   Sub.trans (s.TR_0024) (i.TR_0045.1)
 
-/-- 재외국민@L013242 subset 대한민국의 국민; status inferred; scope law:L013242; via TR-0024, TR-0002 -/
-theorem «derived_0280» (s : Statutory) (i : Inferred) : Sub «재외국민@L013242» «대한민국의 국민» :=
-  Sub.trans (s.TR_0024) ((i.TR_0002).symm.sub)
+/-- 재외국민@L013242 subset 대한민국의 국민; status inferred; scope law:L013242; via TR-0024, TR-0142 -/
+theorem «derived_0249» (s : Statutory) (i : Inferred) : Sub «재외국민@L013242» «대한민국의 국민» :=
+  Sub.trans (s.TR_0024) (i.TR_0142)
 
-/-- 재외국민@L013242 subset 모든 국민; status inferred; scope law:L013242; via TR-0024, TR-0001 -/
-theorem «derived_0281» (s : Statutory) (i : Inferred) : Sub «재외국민@L013242» «모든 국민» :=
-  Sub.trans (s.TR_0024) ((i.TR_0001).symm.sub)
+/-- 재외국민@L013242 subset 모든 국민; status inferred; scope law:L013242; via TR-0024, TR-0141 -/
+theorem «derived_0250» (s : Statutory) (i : Inferred) : Sub «재외국민@L013242» «모든 국민» :=
+  Sub.trans (s.TR_0024) (i.TR_0141)
 
-/-- 재외국민@L013242 subset 모든 사람; status inferred; scope law:L013242; via TR-0024, TR-0007, TR-0004 -/
-theorem «derived_0282» (s : Statutory) (i : Inferred) : Sub «재외국민@L013242» «모든 사람» :=
-  Sub.trans (Sub.trans (s.TR_0024) (i.TR_0007.1)) ((i.TR_0004).symm.sub)
+/-- 재외국민@L013242 subset 모든 사람; status inferred; scope law:L013242; via TR-0024, TR-0007, TR-0144 -/
+theorem «derived_0251» (s : Statutory) (i : Inferred) : Sub «재외국민@L013242» «모든 사람» :=
+  Sub.trans (Sub.trans (s.TR_0024) (i.TR_0007.1)) (i.TR_0144)
 
 /-- 재외국민@L013242 subset 사람; status inferred; scope law:L013242; via TR-0024, TR-0007 -/
-theorem «derived_0283» (s : Statutory) (i : Inferred) : Sub «재외국민@L013242» «사람» :=
+theorem «derived_0252» (s : Statutory) (i : Inferred) : Sub «재외국민@L013242» «사람» :=
   Sub.trans (s.TR_0024) (i.TR_0007.1)
 
-/-- 종업원@L001649 subset 개인; status inferred; scope unit:L001649.A74; via TR-0118, TR-0005 -/
-theorem «derived_0284» (s : Statutory) (i : Inferred) : Sub «종업원@L001649» «개인» :=
-  Sub.trans (s.TR_0118) ((i.TR_0005).symm.sub)
-
 /-- 종업원@L001649 subset 누구든지; status inferred; scope unit:L001649.A74; via TR-0118, TR-0044 -/
-theorem «derived_0285» (s : Statutory) (i : Inferred) : Sub «종업원@L001649» «누구든지» :=
+theorem «derived_0253» (s : Statutory) (i : Inferred) : Sub «종업원@L001649» «누구든지» :=
   Sub.trans (s.TR_0118) (i.TR_0044)
 
-/-- 종업원@L001649 subset 모든 사람; status inferred; scope unit:L001649.A74; via TR-0118, TR-0004 -/
-theorem «derived_0286» (s : Statutory) (i : Inferred) : Sub «종업원@L001649» «모든 사람» :=
-  Sub.trans (s.TR_0118) ((i.TR_0004).symm.sub)
-
-/-- 주민(재외국민 제외)@L001655.A10.P1 subset 개인; status inferred; scope law:L001655; via TR-0040, TR-0037, TR-0005 -/
-theorem «derived_0287» (s : Statutory) (i : Inferred) : Sub «주민(재외국민 제외)@L001655.A10.P1» «개인» :=
-  Sub.trans (Sub.trans (s.TR_0040.1) (s.TR_0037)) ((i.TR_0005).symm.sub)
+/-- 종업원@L001649 subset 모든 사람; status inferred; scope unit:L001649.A74; via TR-0118, TR-0144 -/
+theorem «derived_0254» (s : Statutory) (i : Inferred) : Sub «종업원@L001649» «모든 사람» :=
+  Sub.trans (s.TR_0118) (i.TR_0144)
 
 /-- 주민(재외국민 제외)@L001655.A10.P1 subset 누구든지; status inferred; scope law:L001655; via TR-0040, TR-0037, TR-0044 -/
-theorem «derived_0288» (s : Statutory) (i : Inferred) : Sub «주민(재외국민 제외)@L001655.A10.P1» «누구든지» :=
+theorem «derived_0255» (s : Statutory) (i : Inferred) : Sub «주민(재외국민 제외)@L001655.A10.P1» «누구든지» :=
   Sub.trans (Sub.trans (s.TR_0040.1) (s.TR_0037)) (i.TR_0044)
 
-/-- 주민(재외국민 제외)@L001655.A10.P1 subset 모든 사람; status inferred; scope law:L001655; via TR-0040, TR-0037, TR-0004 -/
-theorem «derived_0289» (s : Statutory) (i : Inferred) : Sub «주민(재외국민 제외)@L001655.A10.P1» «모든 사람» :=
-  Sub.trans (Sub.trans (s.TR_0040.1) (s.TR_0037)) ((i.TR_0004).symm.sub)
+/-- 주민(재외국민 제외)@L001655.A10.P1 subset 모든 사람; status inferred; scope law:L001655; via TR-0040, TR-0037, TR-0144 -/
+theorem «derived_0256» (s : Statutory) (i : Inferred) : Sub «주민(재외국민 제외)@L001655.A10.P1» «모든 사람» :=
+  Sub.trans (Sub.trans (s.TR_0040.1) (s.TR_0037)) (i.TR_0144)
 
 /-- 주민(재외국민 제외)@L001655.A10.P1 subset 사람; status statutory; scope law:L001655; via TR-0040, TR-0037 -/
-theorem «derived_0290» (s : Statutory) : Sub «주민(재외국민 제외)@L001655.A10.P1» «사람» :=
+theorem «derived_0257» (s : Statutory) : Sub «주민(재외국민 제외)@L001655.A10.P1» «사람» :=
   Sub.trans (s.TR_0040.1) (s.TR_0037)
 
-/-- 주민@L001655 subset 개인; status inferred; scope law:L001655; via TR-0037, TR-0005 -/
-theorem «derived_0291» (s : Statutory) (i : Inferred) : Sub «주민@L001655» «개인» :=
-  Sub.trans (s.TR_0037) ((i.TR_0005).symm.sub)
-
 /-- 주민@L001655 subset 누구든지; status inferred; scope law:L001655; via TR-0037, TR-0044 -/
-theorem «derived_0292» (s : Statutory) (i : Inferred) : Sub «주민@L001655» «누구든지» :=
+theorem «derived_0258» (s : Statutory) (i : Inferred) : Sub «주민@L001655» «누구든지» :=
   Sub.trans (s.TR_0037) (i.TR_0044)
 
-/-- 주민@L001655 subset 모든 사람; status inferred; scope law:L001655; via TR-0037, TR-0004 -/
-theorem «derived_0293» (s : Statutory) (i : Inferred) : Sub «주민@L001655» «모든 사람» :=
-  Sub.trans (s.TR_0037) ((i.TR_0004).symm.sub)
-
-/-- 주민등록 주민인 국민@L001725.A16.P3 subset 개인; status inferred; scope law:L001725; via TR-0043, TR-0007, TR-0005 -/
-theorem «derived_0294» (s : Statutory) (i : Inferred) : Sub «주민등록 주민인 국민@L001725.A16.P3» «개인» :=
-  Sub.trans (Sub.trans (s.TR_0043.1) (i.TR_0007.1)) ((i.TR_0005).symm.sub)
+/-- 주민@L001655 subset 모든 사람; status inferred; scope law:L001655; via TR-0037, TR-0144 -/
+theorem «derived_0259» (s : Statutory) (i : Inferred) : Sub «주민@L001655» «모든 사람» :=
+  Sub.trans (s.TR_0037) (i.TR_0144)
 
 /-- 주민등록 주민인 국민@L001725.A16.P3 subset 누구든지; status inferred; scope law:L001725; via TR-0043, TR-0045 -/
-theorem «derived_0295» (s : Statutory) (i : Inferred) : Sub «주민등록 주민인 국민@L001725.A16.P3» «누구든지» :=
+theorem «derived_0260» (s : Statutory) (i : Inferred) : Sub «주민등록 주민인 국민@L001725.A16.P3» «누구든지» :=
   Sub.trans (s.TR_0043.1) (i.TR_0045.1)
 
-/-- 주민등록 주민인 국민@L001725.A16.P3 subset 대한민국의 국민; status inferred; scope law:L001725; via TR-0043, TR-0002 -/
-theorem «derived_0296» (s : Statutory) (i : Inferred) : Sub «주민등록 주민인 국민@L001725.A16.P3» «대한민국의 국민» :=
-  Sub.trans (s.TR_0043.1) ((i.TR_0002).symm.sub)
+/-- 주민등록 주민인 국민@L001725.A16.P3 subset 대한민국의 국민; status inferred; scope law:L001725; via TR-0043, TR-0142 -/
+theorem «derived_0261» (s : Statutory) (i : Inferred) : Sub «주민등록 주민인 국민@L001725.A16.P3» «대한민국의 국민» :=
+  Sub.trans (s.TR_0043.1) (i.TR_0142)
 
-/-- 주민등록 주민인 국민@L001725.A16.P3 subset 모든 국민; status inferred; scope law:L001725; via TR-0043, TR-0001 -/
-theorem «derived_0297» (s : Statutory) (i : Inferred) : Sub «주민등록 주민인 국민@L001725.A16.P3» «모든 국민» :=
-  Sub.trans (s.TR_0043.1) ((i.TR_0001).symm.sub)
+/-- 주민등록 주민인 국민@L001725.A16.P3 subset 모든 국민; status inferred; scope law:L001725; via TR-0043, TR-0141 -/
+theorem «derived_0262» (s : Statutory) (i : Inferred) : Sub «주민등록 주민인 국민@L001725.A16.P3» «모든 국민» :=
+  Sub.trans (s.TR_0043.1) (i.TR_0141)
 
-/-- 주민등록 주민인 국민@L001725.A16.P3 subset 모든 사람; status inferred; scope law:L001725; via TR-0043, TR-0007, TR-0004 -/
-theorem «derived_0298» (s : Statutory) (i : Inferred) : Sub «주민등록 주민인 국민@L001725.A16.P3» «모든 사람» :=
-  Sub.trans (Sub.trans (s.TR_0043.1) (i.TR_0007.1)) ((i.TR_0004).symm.sub)
+/-- 주민등록 주민인 국민@L001725.A16.P3 subset 모든 사람; status inferred; scope law:L001725; via TR-0043, TR-0007, TR-0144 -/
+theorem «derived_0263» (s : Statutory) (i : Inferred) : Sub «주민등록 주민인 국민@L001725.A16.P3» «모든 사람» :=
+  Sub.trans (Sub.trans (s.TR_0043.1) (i.TR_0007.1)) (i.TR_0144)
 
 /-- 주민등록 주민인 국민@L001725.A16.P3 subset 사람; status inferred; scope law:L001725; via TR-0043, TR-0007 -/
-theorem «derived_0299» (s : Statutory) (i : Inferred) : Sub «주민등록 주민인 국민@L001725.A16.P3» «사람» :=
+theorem «derived_0264» (s : Statutory) (i : Inferred) : Sub «주민등록 주민인 국민@L001725.A16.P3» «사람» :=
   Sub.trans (s.TR_0043.1) (i.TR_0007.1)
 
 /-- 중ㆍ소기업 사업주등@L001760.A124 subset 근로자@L000143; status inferred; scope unit:L001760.A124; via TR-0088, TR-0080, TR-0091 -/
-theorem «derived_0300» (s : Statutory) (i : Inferred) : Sub «중ㆍ소기업 사업주등@L001760.A124» «근로자@L000143» :=
-  Sub.trans (Sub.trans (s.TR_0088) ((s.TR_0080).sub)) (i.TR_0091)
+theorem «derived_0265» (s : Statutory) (i : Inferred) : Sub «중ㆍ소기업 사업주등@L001760.A124» «근로자@L000143» :=
+  Sub.trans (Sub.trans (s.TR_0088) (s.TR_0080)) (i.TR_0091)
 
 /-- 중ㆍ소기업 사업주등@L001760.A124 subset 근로자@L001872; status statutory; scope unit:L001760.A124; via TR-0088, TR-0080 -/
-theorem «derived_0301» (s : Statutory) : Sub «중ㆍ소기업 사업주등@L001760.A124» «근로자@L001872» :=
-  Sub.trans (s.TR_0088) ((s.TR_0080).sub)
+theorem «derived_0266» (s : Statutory) : Sub «중ㆍ소기업 사업주등@L001760.A124» «근로자@L001872» :=
+  Sub.trans (s.TR_0088) (s.TR_0080)
 
-/-- 체포ㆍ구속된 사람@L001444.A12 subset 개인; status inferred; scope law:L001444; via TR-0052, TR-0005 -/
-theorem «derived_0302» (i : Inferred) : Sub «체포ㆍ구속된 사람@L001444.A12» «개인» :=
-  Sub.trans (i.TR_0052.1) ((i.TR_0005).symm.sub)
-
-/-- 체포ㆍ구속된 사람@L001444.A12 subset 모든 사람; status inferred; scope law:L001444; via TR-0052, TR-0004 -/
-theorem «derived_0303» (i : Inferred) : Sub «체포ㆍ구속된 사람@L001444.A12» «모든 사람» :=
-  Sub.trans (i.TR_0052.1) ((i.TR_0004).symm.sub)
-
-/-- 체포ㆍ구속된 피의자@L001671 subset 개인; status inferred; scope law:L001444; via TR-0054, TR-0052, TR-0005 -/
-theorem «derived_0304» (i : Inferred) : Sub «체포ㆍ구속된 피의자@L001671» «개인» :=
-  Sub.trans (Sub.trans (i.TR_0054.1) (i.TR_0052.1)) ((i.TR_0005).symm.sub)
+/-- 체포ㆍ구속된 사람@L001444.A12 subset 모든 사람; status inferred; scope law:L001444; via TR-0052, TR-0144 -/
+theorem «derived_0267» (i : Inferred) : Sub «체포ㆍ구속된 사람@L001444.A12» «모든 사람» :=
+  Sub.trans (i.TR_0052.1) (i.TR_0144)
 
 /-- 체포ㆍ구속된 피의자@L001671 subset 누구든지; status inferred; scope law:L001444; via TR-0054, TR-0051 -/
-theorem «derived_0305» (s : Statutory) (i : Inferred) : Sub «체포ㆍ구속된 피의자@L001671» «누구든지» :=
+theorem «derived_0268» (s : Statutory) (i : Inferred) : Sub «체포ㆍ구속된 피의자@L001671» «누구든지» :=
   Sub.trans (i.TR_0054.1) (s.TR_0051)
 
-/-- 체포ㆍ구속된 피의자@L001671 subset 모든 사람; status inferred; scope law:L001444; via TR-0054, TR-0052, TR-0004 -/
-theorem «derived_0306» (i : Inferred) : Sub «체포ㆍ구속된 피의자@L001671» «모든 사람» :=
-  Sub.trans (Sub.trans (i.TR_0054.1) (i.TR_0052.1)) ((i.TR_0004).symm.sub)
+/-- 체포ㆍ구속된 피의자@L001671 subset 모든 사람; status inferred; scope law:L001444; via TR-0054, TR-0052, TR-0144 -/
+theorem «derived_0269» (i : Inferred) : Sub «체포ㆍ구속된 피의자@L001671» «모든 사람» :=
+  Sub.trans (Sub.trans (i.TR_0054.1) (i.TR_0052.1)) (i.TR_0144)
 
 /-- 체포ㆍ구속된 피의자@L001671 subset 사람; status inferred; scope law:L001444; via TR-0054, TR-0052 -/
-theorem «derived_0307» (i : Inferred) : Sub «체포ㆍ구속된 피의자@L001671» «사람» :=
+theorem «derived_0270» (i : Inferred) : Sub «체포ㆍ구속된 피의자@L001671» «사람» :=
   Sub.trans (i.TR_0054.1) (i.TR_0052.1)
 
 /-- 체포ㆍ구속된 피의자@L001671 subset 형사피의자@L001444; status inferred; scope all:*; via TR-0053, TR-0048 -/
-theorem «derived_0308» (s : Statutory) (i : Inferred) : Sub «체포ㆍ구속된 피의자@L001671» «형사피의자@L001444» :=
-  Sub.trans (s.TR_0053.1) ((i.TR_0048).symm.sub)
+theorem «derived_0271» (s : Statutory) (i : Inferred) : Sub «체포ㆍ구속된 피의자@L001671» «형사피의자@L001444» :=
+  Sub.trans (s.TR_0053.1) (i.TR_0048)
 
 end Lawlean.Terms
