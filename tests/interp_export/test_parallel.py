@@ -282,6 +282,11 @@ def _placement_runs(root: Path) -> Path:
     mk(root, "20261201-000005-codes_free-eeee", {"stage": "codes_free", "params": {"law_uid": "L001444"}}, {"a.jsonl": "{}\n"})
     mk(root, "20261201-000006-codes_free-ffff", {"stage": "codes_free", "inputs": ["L000011"]}, {"a.jsonl": "{}\n"})
     mk(root, "20261201-000007-codes_judge-gggg", {"stage": "codes_judge"}, {"j.jsonl": '{"u": "L001444.A1"}\n' * 3})
+    mk(root, "20261201-000008-codes_free-hhhh", {"stage": "codes_free", "params": {"law_uids": ["L001444", "L000011"]}},
+       {"a.jsonl": '{"u": "L000099.A1"}\n'})
+    caps = [f"L{i:06d}" for i in range(101, 109)]
+    mk(root, "20261201-000009-codes_free-iiii", {"stage": "codes_free", "params": {"law_uids": caps}},
+       {"a.jsonl": '{"u": "L000109.A1"}\n'})
     return root
 
 
@@ -305,3 +310,7 @@ def test_placement_trees_identical_for_workers(tmp_path, smap, workers, monkeypa
     assert not by["20261201-000003-codes_units-cccc"][1] and any(f[2] == "*" for f in by["20261201-000003-codes_units-cccc"][4])
     assert by["20261201-000005-codes_free-eeee"][3] == ["constitution"] and by["20261201-000007-codes_judge-gggg"][3] == ["constitution"]
     assert sorted(by["20261201-000004-sym_run-dddd"][3]) == ["civil", "constitution"]
+    # a manifest naming 2..cap laws still sniffs; the sniffed laws join the run (as in VQ) and count toward the many-law cap
+    assert by["20261201-000008-codes_free-hhhh"][3] == ["L000099", "civil", "constitution"]
+    r9 = by["20261201-000009-codes_free-iiii"]
+    assert r9[1] and r9[2] == 9 and r9[3] == ["_run"]

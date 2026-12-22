@@ -144,7 +144,8 @@ corpus checkout (`--corpus-repo`) knows it, so one law has one key everywhere. E
    without a path law belongs to it.
 3. Unit ids in the file text (`L001444.A12.P4`, `unit_id_sniff`): the law with more than half of the ids, else the laws with
    at least a quarter of them, else the commonest. Ids of other laws in cross references stay below that limit. Only for
-   runs without a path rule and without a manifest law, and only for files up to `max_bytes`.
+   runs without a path rule and without exactly one manifest law (a run that names 2 to `shared_max_laws` laws still sniffs, and the
+   sniffed laws join its laws; a many-law run never sniffs), and only for files up to `max_bytes`.
 4. A run that names several laws (steps 1 to 3 together): a file that names no single law is listed under each law of the run
    (`SHARED`; its `law` is null in a study index). An entry of a multi-law run has `laws`, the list of all of them.
 5. A run over **many laws** (more than `shared_max_laws` in `stage_map.json`, default 8, counted over path laws, manifest laws

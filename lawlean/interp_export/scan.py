@@ -274,10 +274,10 @@ def scan(root: Path, smap: StageMap, progress: Callable[[str, int, int], None] |
 
             for r, size in plan.kept:
                 p = synth if (synth and r == "manifest.json") else d / r
-                # decided here, in the parent, from the whole run: sniffing is only for a run without a path rule, with at most
-                # one known law (never for a many-law run), and for a file no path rule or single known law attributes
+                # decided here, in the parent, from the whole run: sniffing is only for a run without a path rule, not a
+                # many-law run (known > cap) and not a single known law (it decides the file), as in the serial rules
                 need = (place.scope == "in" and not plan.path_laws[r] and not plan.by_path
-                        and len(plan.known) <= 1)
+                        and len(plan.known) != 1 and len(plan.known) <= plan.cap)
                 plan.need_sniff[r] = need
                 dst = (stage_dir / d.name / r) if redactor is not None else None
                 ext = p.suffix.lower()
@@ -374,9 +374,9 @@ def _assemble(plans: list[_Plan], smap: StageMap) -> list[RunRec]:
                     law = NO_LAW
                 elif plan.by_path:                  # a run with per-law path rules: the other files are run-level
                     law = SHARED if len(plan.known) > 1 else NO_LAW
-                else:                               # sniffed in a worker (only a run without a path rule and with <= 1 known law)
+                else:                               # sniffed in a worker (only a run without a path rule, 0 or 2..cap known laws)
                     sniffed = sniffed or []
-                    if len(sniffed) == 1 and len(plan.known) <= 1:
+                    if len(sniffed) == 1 and not plan.known:
                         law = sniffed[0]
                     elif len(sniffed) > 1 or len(plan.known) > 1:
                         law = SHARED
