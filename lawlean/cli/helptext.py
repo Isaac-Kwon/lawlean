@@ -344,6 +344,10 @@ KO: dict[str, str] = {
     "Add the optional string reading_ko, a Korean reading of the Lean, to every norm record.": "모든 규범 레코드에 선택 문자열 reading_ko(Lean의 한국어 읽기)를 더합니다.",
     "pinned corpora directory (contains legalize-kr/); read-only":
         "고정 말뭉치 디렉터리(legalize-kr/ 포함). 읽기 전용입니다.",
+    "compare the committed Lean file with the regenerated text; exit 1 if it differs":
+        "저장된 Lean 파일을 다시 만든 글과 대조하며, 다르면 1로 끝납니다.",
+    "Lean file to write (default lean/Lawlean/Tax/Generated/Article55.lean)":
+        "쓸 Lean 파일(기본 lean/Lawlean/Tax/Generated/Article55.lean).",
     "read only the pilot law (소득세법)":
         "시범 법령(소득세법)만 읽습니다.",
     "sentences in the sample for the independent judge":
@@ -1195,6 +1199,7 @@ SUMMARY_KO: dict[str, str] = {
     "analysis.translation-status": "단위별 번역 상태(유형 있음, 구조만, 불투명, 미분할, 건너뜀)와 숫자 정합 범위 (XK9)",
     "analysis.reader-bundle": "조문 읽기 묶음: 준용 대상, 용어, 위임 사슬, 부칙, 결정 (RE1)",
     "analysis.tax-ops": "시범 세법과 관련 법령의 산술 표현 형태, 범위 집계, 독립 판정용 표본 (TX0)",
+    "analysis.tax-lean-spec": "소득세법 제55조 세율표의 Lean 상수를 말뭉치 본문에서 생성하거나 대조 (TX3)",
     "analysis.tax-chain": "시범 세법의 세액 계산 사슬: 수량 노드, 연산·위임·인용·덧씌움 간선, 정확한 세율표, 검토 후보 점검 (TX1, TX2)",
     "analysis.reader-impact": "개정 영향 색인: 조문마다 무엇이 어느 깊이까지 의존하는지 (RE3)",
     "analysis.sym-analyze": "복구한 sym 실행의 낱말, 인용, 폐포, 근거 분석 (Q2)",

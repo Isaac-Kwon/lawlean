@@ -1185,6 +1185,7 @@
     "analysis.survey-style",
     "analysis.sym-analyze",
     "analysis.tax-chain",
+    "analysis.tax-lean-spec",
     "analysis.tax-ops",
     "analysis.translation-status",
     "analysis.treaty-implementation",
@@ -5184,6 +5185,7 @@
    "analysis.q5-corpus",
    "analysis.sym-analyze",
    "analysis.tax-chain",
+   "analysis.tax-lean-spec",
    "analysis.tax-ops",
    "analysis.verbs",
    "llm.batch-fetch-all",
@@ -5252,6 +5254,7 @@
    "analysis.survey-style",
    "analysis.sym-analyze",
    "analysis.tax-chain",
+   "analysis.tax-lean-spec",
    "analysis.tax-ops",
    "analysis.translation-status",
    "analysis.verbs",
@@ -15144,6 +15147,50 @@
    "summary": "Tax computation chain of the pilot law: quantity `nodes`, `operation`, `delegation`, `reference` and overlay edges, exact rate tables, review-candidate checks (TX1, TX2)",
    "summary_ko": "시범 세법의 세액 계산 사슬: 수량 노드, 연산·위임·인용·덧씌움 간선, 정확한 세율표, 검토 후보 점검 (TX1, TX2)",
    "target": "tool_analysis_tax_chain"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.tax-lean-spec",
+   "inputs": [],
+   "kind": "tool",
+   "name": "tax-lean-spec",
+   "options": {},
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Generate (or check) the Lean constants of the 소득세법 제55조 rate table from the corpus text (TX3)",
+   "summary_ko": "소득세법 제55조 세율표의 Lean 상수를 말뭉치 본문에서 생성하거나 대조 (TX3)",
+   "target": "tool_analysis_tax_lean_spec"
   },
   {
    "env": [

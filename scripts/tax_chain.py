@@ -4,6 +4,7 @@
 
   python scripts/tax_chain.py inventory [--no-companions] [--sample-n 20] [--seed N]
   python scripts/tax_chain.py chain [--status all|in_force|not_yet_effective]
+  python scripts/tax_chain.py lean-spec [--check] [--out-file FILE]
 
 inventory (TX0): counts the arithmetic phrase forms of vocab/tax_ops.tsv in the pilot law (소득세법) and its companions,
 per form and per file, and writes a seeded sample of sentences for an independent judge.
@@ -75,6 +76,21 @@ def cmd_chain(a) -> int:
     return 0
 
 
+def cmd_lean_spec(a) -> int:
+    """TX3: write (or check) the generated Lean constants of the 제55조 rate table."""
+    from lawlean.tax import leanspec
+    text = leanspec.generate(a.data.resolve())
+    out = a.out_file or leanspec.OUT
+    if a.check:
+        same = out.exists() and out.read_text(encoding="utf-8") == text
+        print(f"{'identical' if same else 'DIFFERS'}: {out}")
+        return 0 if same else 1
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(text, encoding="utf-8", newline="\n")
+    print(f"wrote {out} ({len(text.splitlines())} lines)")
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1], formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -96,6 +112,11 @@ def main(argv=None) -> int:
     p.add_argument("--status", choices=["all", "in_force", "not_yet_effective"], default="all",
                    help="keep only units of this status (default: all, each item carries its status)")
     p.set_defaults(fn=cmd_chain)
+    p = sub.add_parser("lean-spec", help="Lean constants of the 소득세법 제55조 rate table, generated from the corpus text (TX3)")
+    p.add_argument("--data", type=Path, default=runio.workspace() / "data", help="pinned corpora directory (contains legalize-kr/); read-only")
+    p.add_argument("--check", action="store_true", help="compare the committed Lean file with the regenerated text; exit 1 if it differs")
+    p.add_argument("--out-file", type=Path, help="Lean file to write (default lean/Lawlean/Tax/Generated/Article55.lean)")
+    p.set_defaults(fn=cmd_lean_spec)
     a = ap.parse_args(argv)
     return a.fn(a)
 

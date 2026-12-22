@@ -100,6 +100,7 @@
 | [`survey-style`](#analysis-survey-style) | 근거 있는 규칙표로 본 법령과 부처별 쉬운 법령 문체 규칙 적중 수 (PA3) |
 | [`sym-analyze`](#analysis-sym-analyze) | 복구한 sym 실행의 낱말, 인용, 폐포, 근거 분석 (Q2) |
 | [`tax-chain`](#analysis-tax-chain) | 시범 세법의 세액 계산 사슬: 수량 노드, 연산·위임·인용·덧씌움 간선, 정확한 세율표, 검토 후보 점검 (TX1, TX2) |
+| [`tax-lean-spec`](#analysis-tax-lean-spec) | 소득세법 제55조 세율표의 Lean 상수를 말뭉치 본문에서 생성하거나 대조 (TX3) |
 | [`tax-ops`](#analysis-tax-ops) | 시범 세법과 관련 법령의 산술 표현 형태, 범위 집계, 독립 판정용 표본 (TX0) |
 | [`temporal`](#analysis-temporal) | 개정 이력을 따르는 시간축 (전체 이력 필요) |
 | [`term-clusters`](#analysis-term-clusters) | 빈출 용어와 군집 |
@@ -3122,6 +3123,32 @@ lawlean-cli analysis tax-chain
 | `--data` | `path` |  |  | `data_dirs`에서 | 고정 말뭉치 디렉터리(legalize-kr/ 포함). 읽기 전용입니다. |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄로 출력합니다 |
 | `--status` | `string` | `all` |  | 다음 중 하나 `all`, `in_force`, `not_yet_effective` | 이 시행 상태의 단위만 둡니다(기본은 전체이며 항목마다 상태를 적습니다). |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis tax-lean-spec` { #analysis-tax-lean-spec }
+
+소득세법 제55조 세율표의 Lean 상수를 말뭉치 본문에서 생성하거나 대조 (TX3)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.tax-lean-spec">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis tax-lean-spec
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--data` | `path` |  |  | `data_dirs`에서 | 고정 말뭉치 디렉터리(legalize-kr/ 포함). 읽기 전용입니다. |
+| `--check` | `boolean` | `false` |  | 켜고 끄는 스위치 | 저장된 Lean 파일을 다시 만든 글과 대조하며, 다르면 1로 끝납니다. |
+| `--out-file` | `path` |  |  | 자유 입력 (path) | 쓸 Lean 파일(기본 lean/Lawlean/Tax/Generated/Article55.lean). |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |

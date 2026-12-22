@@ -9494,6 +9494,64 @@
      }
     ],
     "subcommands": {}
+   },
+   "lean-spec": {
+    "description": "",
+    "help": "Lean constants of the 소득세법 제55조 rate table, generated from the corpus text (TX3)",
+    "options": [
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "data",
+      "flags": [
+       "--data"
+      ],
+      "help": "pinned corpora directory (contains legalize-kr/); read-only",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "data",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": false,
+      "dest": "check",
+      "flags": [
+       "--check"
+      ],
+      "help": "compare the committed Lean file with the regenerated text; exit 1 if it differs",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "check",
+      "positional": false,
+      "required": false,
+      "type": "bool"
+     },
+     {
+      "choices": null,
+      "count": false,
+      "default": null,
+      "dest": "out_file",
+      "flags": [
+       "--out-file"
+      ],
+      "help": "Lean file to write (default lean/Lawlean/Tax/Generated/Article55.lean)",
+      "many": false,
+      "metavar": null,
+      "multiple": false,
+      "name": "out_file",
+      "positional": false,
+      "required": false,
+      "type": "path"
+     }
+    ],
+    "subcommands": {}
    }
   }
  },
