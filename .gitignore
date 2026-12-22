@@ -9,6 +9,8 @@ venv
 private
 *.egg-info/
 build/
+!/lawlean/codes/build/
+!/tests/codes/build/
 dist/
 hosts.local.toml
 compute-profiles.local.toml

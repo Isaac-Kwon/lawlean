@@ -295,6 +295,9 @@ def cmd_fetch(a) -> None:
 def cmd_convert(a) -> None:
     run_dir, overlay, cache = list_run(a), Path(a.overlay), Path(a.cache)
     rows = targets(run_dir)
+    only = {x.strip() for x in (getattr(a, "only", None) or "").split(",") if x.strip()}
+    if only:                                  # partial conversion: keep the items of earlier conversions
+        rows = [r for r in rows if r["law_id"] in only]
     items, missing, stats = [], [], Counter()
     for r in log.track(rows, desc="convert", unit="laws"):
         src = cached_path(r, overlay, cache)
@@ -314,6 +317,13 @@ def cmd_convert(a) -> None:
                       "api_response": f"eflaw/{stem(r)}.json", "api_sha256": sha256(src),
                       "made_by": "rule: lawlean.corpus.inforce.convert (no model)"})
     stats["missing_response"] = len(missing)
+    old = overlay / "manifest.json"
+    if only and old.is_file():
+        prev = json.loads(old.read_text(encoding="utf-8"))
+        done = {i["path"] for i in items}
+        kept = [i for i in prev.get("items", []) if i["path"] not in done]
+        items = kept + items
+        stats["kept_from_earlier"] = len(kept)
     manifest = {
         "schema": "lawlean.collection/v1", "name": "inforce-20261209", "version": "0.1.0",
         "description": "Texts in force on 2026-12-09 for the laws whose pinned legalize-kr text takes effect later or "
@@ -322,7 +332,7 @@ def cmd_convert(a) -> None:
         "source": SOURCE, "api_target": "eflaw", "api_service": "lawService.do",
         "api_parameters": {"target": "eflaw", "type": "JSON", "MST": "<법령일련번호>", "efYd": "<시행일자 YYYYMMDD>"},
         "api_key": "removed (environment variable LAWGO_OC, never written)",
-        "status": "complete" if not missing else ("empty: nothing fetched yet (needs LAWGO_OC)" if not items else "partial"),
+        "status": "partial" if only else "complete" if not missing else ("empty: nothing fetched yet (needs LAWGO_OC)" if not items else "partial"),
         "reference_date": "2026-12-09", "converted": now(), "license": LICENSE, "visibility": "private",
         "code_commit": code_commit(), "version_list_run": run_dir.name,
         "corpus_pin": {"legalize-kr": "430ea6e88c58155121b8e0ea48b900a0a425aac3"},
@@ -360,6 +370,8 @@ def main(argv=None) -> None:
         s.add_argument("--cache", default=str(CACHE), help="law.go.kr response cache (read only)")
         s.add_argument("--overlay", default=str(OVERLAY), help="overlay directory to fill")
         s.add_argument("--summary", help="write the counts of this invocation to this file")
+        if name == "convert":
+            s.add_argument("--only", help="comma-separated law ids (법령ID): convert these laws only, keep the other manifest items")
         if name == "fetch":
             s.add_argument("--dry-run", action="store_true")
             s.add_argument("--gap", type=float, default=0.2, help="seconds between requests")

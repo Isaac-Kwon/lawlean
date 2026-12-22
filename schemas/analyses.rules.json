@@ -19,14 +19,16 @@
    "pa": 65000000,
    "re_bundles": 105000000,
    "re_impact": 70000000,
-   "re_obligations": 20000000
+   "re_obligations": 20000000,
+   "re_status": 20000000
   },
   "family_gz_bytes": {
    "map": 8000000,
    "pa": 60000000,
    "re_bundles": 150000000,
    "re_impact": 150000000,
-   "re_obligations": 30000000
+   "re_obligations": 30000000,
+   "re_status": 30000000
   }
  },
  "holds": [

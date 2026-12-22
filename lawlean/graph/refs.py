@@ -174,6 +174,7 @@ class Ctx:
     articles: list = field(default_factory=list)  # the law's (num, branch) in order, so 전조 counts 의M articles
     amending: bool = False             # an amending act: every number in it cites the law it amends, not a unit here
     lookup: Any = None                 # name -> law id without counting a miss (bare law names); resolve_name if None
+    treaties: Any = None               # option (LG8c), off by default: a treaty index (see treaty_index); None leaves the output unchanged
 
     def previous_article(self, n: int = 1) -> tuple[int, int]:
         """The n-th article before the current one; by number when the law's order is not given."""
@@ -236,6 +237,29 @@ def _restates(text: str, start: int) -> bool:
     opened = sum(before.count(c) for c in "“‘") > sum(before.count(c) for c in "”’")
     plain = before.count('"') + before.count("'")
     return opened or plain % 2 == 1 or bool(RE_RESTATE.search(before[-90:]))
+
+
+RE_TREATY_NAME = re.compile(r"(?:협정서?|협약|조약|의정서|규약|협의서|약정|각서|헌장|선언)(?:\s*\([^)]{1,60}\))?$")
+RE_TREATY_ART_AFTER = re.compile(r"^\s*(?:의\s*)?제\s*(\d+(?:\.\d+)*)\s*조")
+
+
+def treaty_index(records: dict[str, dict]):
+    """Treaty-name resolver of the G1 stage (official_parse.treaty.Index) over {serial: {"title", "number", ...}} records; pass it as Ctx.treaties."""
+    from lawlean.official_parse.treaty import Index
+    return Index(records)
+
+
+def _tag_treaty(r: "Ref", name: str, index, after: str) -> None:
+    """A quoted name that is no law but a treaty (LG8c): mark the ref `treaty` and put the G1 class, serials and the treaty article in `extra`."""
+    if not RE_TREATY_NAME.search(name):
+        return
+    cls, serials = index.resolve(name)
+    if cls == "unresolved":
+        return
+    r.via = "treaty"
+    r.extra["treaty"] = {"class": cls, "serials": serials[:6]}
+    if m := RE_TREATY_ART_AFTER.match(after):
+        r.extra["treaty"]["article"] = m[1]
 
 
 def iter_refs(text: str, ctx: Ctx, resolve_name) -> Iterator[Ref]:
@@ -329,6 +353,8 @@ def iter_refs(text: str, ctx: Ctx, resolve_name) -> Iterator[Ref]:
         if g["ext"]:
             name = g["lawname"].strip()
             r.via, r.law_name, r.law_id = "ext", name, resolve_name(name)
+            if r.law_id is None and ctx.treaties is not None:
+                _tag_treaty(r, name, ctx.treaties, text[m.end():m.end() + 40])
             last_ext = (name, r.law_id)
             last_named, last_named_at = (name, r.law_id), m.start()
             if has_chain:

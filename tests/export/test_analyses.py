@@ -214,3 +214,87 @@ def test_source_ref_records_code_and_superseded_graph(tmp_path):
 def test_strip_markup_keeps_amendment_markers():
     assert analyses.strip_markup({"a": ["자산 <img src=\"http:" + "//www"], "b": "<개정 2018.12.24>"}) == {"a": ["자산"], "b": "<개정 2018.12.24>"}
     assert analyses.strip_markup("x </img> y <br/> z <act> <개정 2018.12.24>") == "x  y  z <act> <개정 2018.12.24>"
+
+
+# ---- RV5b: re/status ------------------------------------------------------------------------------------------------
+
+from lawlean.export import status as st  # noqa: E402
+
+CC = [{"law_uid": "L000001", "article": "L000001.A5", "target": "L000001.A5", "kind": "nonconforming", "decided": "2019-04-11",
+       "case_no": "2019헌가25", "deadline": "2020-12-31", "legislative_action": None, "part": "", "raw": "[헌법불합치, 2019헌가25]",
+       "source": "lawgo_note", "result": "헌법불합치", "effective": "20200101"},
+      {"target": "L000002.A1", "kind": "other", "part": "제2항", "legislative_action": "개정", "source": "lawgo_note"}]
+FLAGS = {"L000001.A5.P2": {"in_force": False, "effective": "2027-01-01", "basis": "clause", "clause": "statute text"},
+         "L000001.A5.P1": {"in_force": True, "effective": "2020-01-01", "basis": "article"},
+         "L000002.A1": {"in_force": False, "effective": "2027-03-01", "basis": None}}
+
+
+def test_status_lines_keys_and_text_free():
+    per = st.per_law_lines(CC, FLAGS)
+    assert sorted(per) == ["L000001", "L000002"]
+    a = [json.loads(x) for x in per["L000001"]]
+    assert a[0]["row"] == "cc" and "law_uid" not in a[0] and "article" not in a[0] and "effective" not in a[0] and "part" not in a[0]
+    assert a[1] == {"basis": "clause", "effective": "2027-01-01", "in_force": False, "row": "flag", "uid": "L000001.A5.P2"}
+    assert len(a) == 2                      # the in-force article flag says nothing
+    assert json.loads(per["L000002"][1])["basis"] == "article" and json.loads(per["L000002"][0])["kind"] == "other"
+    assert "statute text" not in json.dumps(per)
+
+
+def status_tree(tmp_path, per):
+    root = tmp_path / "data"
+    ents = analyses.pack_shards(root, "status", per, "re_status")
+    return root, ents
+
+
+def with_status(tmp_path, per, mutate=None):
+    root, _ = status_tree(tmp_path, per)
+    files = {p.relative_to(root / "analyses").as_posix(): p.read_text(encoding="utf-8")
+             for p in (root / "analyses").rglob("*") if p.is_file()}
+    if mutate:
+        mutate(files)
+    return build(tmp_path, files)
+
+
+def test_status_export_passes_check(tmp_path, capsys):
+    assert validate.check_analyses(with_status(tmp_path, st.per_law_lines(CC, FLAGS))) == 0
+    assert "re/status/index.tsv" in {p.relative_to(tmp_path).as_posix().split("analyses/")[1] for p in tmp_path.rglob("index.tsv")}
+
+
+@pytest.mark.parametrize("edit", [
+    lambda f: f.update({"re/status/001.jsonl": f["re/status/001.jsonl"].replace('"row":"flag"', '"clause":"x","row":"flag"', 1)}),
+    lambda f: f.update({"re/status/001.jsonl": f["re/status/001.jsonl"].replace('"kind":"nonconforming"', '"kind":"weird"')}),
+    lambda f: f.update({"re/status/001.jsonl": f["re/status/001.jsonl"].replace("L000001.A5.P2", "L009999.A5.P2")}),
+    lambda f: f.update({"re/status/index.tsv": f["re/status/index.tsv"].replace("001.jsonl", "009.jsonl")}),
+])
+def test_status_violations_fail(tmp_path, capsys, edit):
+    assert validate.check_analyses(with_status(tmp_path, st.per_law_lines(CC, FLAGS), edit)) > 0
+
+
+def test_export_re_status_from_runs(tmp_path):
+    runs = tmp_path / "out" / "runs"
+    man = {"status": "succeeded", "stage": "x", "corpus": {"pins": [{"name": "legalize-kr", "commit": "a" * 40}]}}
+    for name, fname, lines in (("20261221-100000-cc_status-aaaa", "cc_status.jsonl", [json.dumps(CC[0], ensure_ascii=False)]),
+                               ("20261221-100001-01_enumerate-bbbb", "units.jsonl",
+                                [json.dumps({"uid": "L000001.A5.P2", "text": "t", "in_force": False, "effective": "2027-01-01",
+                                             "flag_basis": "clause"})])):
+        d = runs / name
+        d.mkdir(parents=True)
+        (d / "manifest.json").write_text(json.dumps(man), encoding="utf-8")
+        (d / fname).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    root = tmp_path / "data"
+    files, inputs, used = analyses.export_re_status(root, tmp_path / "out", {}, lambda *_: None)
+    assert {f["path"] for f in files} == {"re/status/001.jsonl", "re/status/index.tsv"}
+    assert {i["stage"] for i in inputs} == {"cc_status", "01_enumerate"} and set(used) == {"cc_status", "01_enumerate"}
+    rows = [json.loads(x) for x in (root / "analyses/re/status/001.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert [r["row"] for r in rows] == ["cc", "flag"] and rows[1]["basis"] == "clause"
+    # no cc_status run: nothing written
+    assert analyses.export_re_status(tmp_path / "d2", tmp_path / "empty_out", {}, lambda *_: None) == ([], [], {}) \
+        if (tmp_path / "empty_out" / "runs").mkdir(parents=True) is None else False
+
+
+def test_flag_basis_read_from_units():
+    from lawlean.export import status
+    fl = status.flags_of_units([{"uid": "L1.A1.P1", "in_force": False, "effective": "2027-01-01", "flag_basis": "clause"},
+                                {"uid": "L1.A2", "in_force": False, "effective": "2027-01-01"}])
+    assert json.loads(status.flag_line("L1.A1.P1", fl["L1.A1.P1"])[1])["basis"] == "clause"
+    assert json.loads(status.flag_line("L1.A2", fl["L1.A2"])[1])["basis"] == "article"

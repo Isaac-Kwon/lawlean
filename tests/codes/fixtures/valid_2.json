@@ -1,0 +1,42 @@
+{
+ "schema": "lawlean.codes-unit/v1",
+ "unit_id": "L001706.A2",
+ "code": "민법",
+ "unit_text_hash": "c194936757f15815cf274f7e1204665c1d2ba1443730cef784fb1948f81883a4",
+ "corpus_pin": "430ea6e88c58155121b8e0ea48b900a0a425aac3",
+ "future_tag": null,
+ "reading": [
+  {
+   "text": "Rights are exercised and duties performed in good faith.",
+   "part": "P1"
+  },
+  {
+   "text": "A right may not be abused.",
+   "part": "P2"
+  }
+ ],
+ "assumptions": [],
+ "questions": [],
+ "xrefs": [],
+ "candidates": [],
+ "precedent_hooks": [
+  {
+   "term": "신의에 좇아 성실히",
+   "settles": "Which conduct counts as contrary to good faith."
+  }
+ ],
+ "lean_name": null,
+ "lean_hash": null,
+ "lineage": {
+  "model": {
+   "name": "fable",
+   "version": "not recorded"
+  },
+  "prompt_hash": "not recorded",
+  "run_id": "20261222-120000-f6-fixture",
+  "chunk_id": "civil-001",
+  "repairs": "not recorded",
+  "checks": "not recorded",
+  "superseded_by": null
+ }
+}

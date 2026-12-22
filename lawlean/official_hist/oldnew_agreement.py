@@ -200,7 +200,7 @@ def oldnew_agreement(a, cache: Cache, board: Board, dest: Path) -> None:
     board.step("oldAndNew", len(files))
     rows, dis, stats = [], [], Stats()
     for res in common.run_units(cache, board, files, compare_one, a.workers, "old/new",
-                                {"git_dir": str(hist.git_dir), "log_cache": str(log_cache), "laws": scope.raw}):
+                                {"git_dir": str(hist.git_dir), "log_cache": str(log_cache), "laws": scope.wanted}):
         if res is None:
             continue
         rows.append(res["row"])

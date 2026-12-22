@@ -209,7 +209,7 @@ class _Norm:
         return self.lex.get(name, name)
 
     def var(self, v: str) -> str:
-        return self.noun.get(v, "그것")
+        return self.word(self.noun[v]) if v in self.noun else "그것"
 
     def event(self, e: str, atoms: list, ending: str) -> str:
         """One event variable with its roles, as a clause ending in `ending` ("" → "함")."""
@@ -218,7 +218,7 @@ class _Norm:
             if name in ROLES and args[0] == e:
                 roles.setdefault(ROLES[name], self.var(args[1]) if args[1] not in self.events else "그 사건")
             elif args == [e]:
-                verb = name
+                verb = self.word(name)
             elif e in args:
                 rest.append(f"{name}: {', '.join(self.var(a) for a in args if a != e)}")
         words = []
@@ -241,7 +241,7 @@ class _Norm:
             events = [v for v in names if v in self.events]
             if k == "∀" and body[0] == "→":
                 cond = [a for a in _walk(body[1]) if a[0] == "atom"]
-                who = " ".join(self.var(v) for v in names) or (cond[0][1] if cond else "대상")
+                who = " ".join(self.var(v) for v in names) or (self.word(cond[0][1]) if cond else "대상")
                 return f"모든 {who}에 대하여 {self.say(body[2], ending)}"
             if k == "∃" and events:
                 atoms = list(body[1]) if body[0] == "∧" else [body]
@@ -316,9 +316,9 @@ class _Norm:
         name, args = t[1], t[2]
         if len(args) == 1:
             if ending:                      # act given as a bare predicate of the subject: no object at all
-                return name + ending
-            name = self.word(name)
-            return josa(self.var(args[0]), "이", "가") + f" {name}에 해당함" if self.noun.get(args[0]) != name else name
+                return self.word(name) + ending
+            raw, name = name, self.word(name)
+            return josa(self.var(args[0]), "이", "가") + f" {name}에 해당함" if self.noun.get(args[0]) != raw else name
         if len(args) == 2 and self.noun.get(args[0]) == name:
             return f"{josa(self.var(args[0]), '은', '는')} {self.var(args[1])}의 {self.word(name)}임"
         if len(args) == 2:
@@ -328,7 +328,7 @@ class _Norm:
     def render(self) -> dict:
         f, kind = self.norm["fields"], self.norm["kind"]
         subject = f.get("subject", ("⊤",))
-        who = subject[1] if subject[0] == "atom" else self.say(subject) or "누구든지"
+        who = self.word(subject[1]) if subject[0] == "atom" else self.say(subject) or "누구든지"
         act = self.say(f["act"], MODAL.get(kind, "함")) if "act" in f else ""
         cond = self.say(f["cond"]) if "cond" in f else ""
         out = {"subject": who, "cond": cond, "act": act}

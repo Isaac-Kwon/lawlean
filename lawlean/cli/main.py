@@ -155,6 +155,19 @@ def cmd_runs_ls(cfg, a) -> int:
     return 0
 
 
+def cmd_runs_record(cfg, a) -> int:
+    from lawlean.platform import record
+    doc = record.build(Path(a.runs_dir) if a.runs_dir else cfg.out / "runs", cfg.data, a.stage, a.adopted_only)
+    if a.out:
+        for p in record.write(doc, Path(a.out)):
+            print(p.name, "written")
+    elif a.json:
+        print(json.dumps(doc, ensure_ascii=False, indent=1))
+    else:
+        print(record.to_markdown(doc), end="")
+    return 0
+
+
 def cmd_runs_show(cfg, a) -> int:
     from lawlean.cli import hostcmd
     if hostcmd.host_of(a):
@@ -561,6 +574,13 @@ def build_parser() -> argparse.ArgumentParser:
     hostcmd.add_host(p)
     p.add_argument("run")
     p.set_defaults(func=cmd_runs_show)
+    p = s.add_parser("record", help="data-and-usage record of the runs (corpora, collections, lineage, models, gaps) as Markdown or JSON")
+    p.add_argument("--runs-dir", metavar="DIR", help="directory that holds the runs (out/runs by default)")
+    p.add_argument("--out", metavar="DIR", help="write record.md and record.json here instead of printing")
+    p.add_argument("--stage", help="only runs of this stage")
+    p.add_argument("--adopted-only", action="store_true", help="only runs that out/current points to")
+    p.add_argument("--json", action="store_true", help="print the record as JSON")
+    p.set_defaults(func=cmd_runs_record)
     p = s.add_parser("pull", help="copy a run of a remote host (--host) into out/runs/ for validation: manifest first, then the files; "
                                   "repeat to resume")
     hostcmd.add_host(p)

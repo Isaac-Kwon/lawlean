@@ -11,8 +11,19 @@
 | [`annex-sanction-tables`](#analysis-annex-sanction-tables) | 과태료·과징금 부과기준과 행정처분기준 별표의 위반 행: 금액을 법률상 상한과, 인용 조문을 고정 말뭉치와 대조 |
 | [`base-vocab`](#analysis-base-vocab) | 말뭉치에서 기본 어휘로 가는 링크 |
 | [`base-vocab-build`](#analysis-base-vocab-build) | 기본 어휘 파일 만들기 |
+| [`cannot-study`](#analysis-cannot-study) | 법률의 '할 수 없다'를 추출해 어간 유형과 라벨 묶음을 만들고 시행 여부로 나누어 냄 (HS1) |
 | [`cc-status`](#analysis-cc-status) | 조문참고자료의 헌법재판소 결정 표시를 조문별 표로 (XK3) |
 | [`clauses`](#analysis-clauses) | 절 나누기와 조사 역할 후보 (Q1.2) |
+| [`codes-build`](#analysis-codes-build) | 기본법 한 묶음의 IR을 Lean과 단위 기록으로 만들고, 선택하면 채택하고 lake로 빌드함 (F6.3) |
+| [`codes-build-brief`](#analysis-codes-build-brief) | 기본법 한 묶음의 실행 디렉터리와 모델에 줄 지시문(시스템·과제 프롬프트, 어휘, 계보)을 만듦 (F6.4) |
+| [`codes-build-check`](#analysis-codes-build-check) | 기본법 한 묶음의 IR 파일을 구문, 범위, 상호 참조, 어휘로 검사함 (F6.3) |
+| [`codes-build-coverage`](#analysis-codes-build-coverage) | 채택된 IR이 기본법을 얼마나 덮는지 법 단위로 셈 (F6.3) |
+| [`codes-build-init`](#analysis-codes-build-init) | 채택된 IR로 기본법의 빈 Lean 모듈(등록부, 검토표)을 씀 (F6.3) |
+| [`codes-chunks`](#analysis-codes-chunks) | 여섯 기본법을 편·장·절 경계에서 끊어 조문 20개 안팎의 순서 있는 묶음으로 나누고 재개 가능한 state.json을 씀 (F6.5) |
+| [`codes-judge-packets`](#analysis-codes-judge-packets) | 기본법 단위에서 층화 표본을 시드로 뽑아 눈가림 판정 묶음, 평가표, 심은 변형본을 만듦 (F6.6) |
+| [`codes-judge-read`](#analysis-codes-judge-read) | 판정자가 쓴 판정 파일을 읽어 요약을 냄 (F6.6) |
+| [`codes-record-check`](#analysis-codes-record-check) | 기본법 해석 기록(units.jsonl)을 schemas/codes_unit.v1.json에 맞춰 검증함 (F6.2) |
+| [`codes-units`](#analysis-codes-units) | 여섯 기본법(헌법·민법·상법·형법·민사소송법·형사소송법)의 조·항·호·목을 핀 시점 그대로 나열하고 본문 해시, 삭제 표시, 부칙 시행 예정 표지를 붙임 (F6.1) |
 | [`conflicts`](#analysis-conflicts) | 충돌 후보와 보고서 |
 | [`decompose`](#analysis-decompose) | 문장을 절로 나누기 |
 | [`ext-analyses`](#analysis-ext-analyses) | 행정규칙, 조례, 판례에 걸친 분석 |
@@ -328,6 +339,32 @@ lawlean-cli analysis base-vocab-build --out <OUT>
 | `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
 | `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
 
+### `analysis cannot-study` { #analysis-cannot-study }
+
+법률의 '할 수 없다'를 추출해 어간 유형과 라벨 묶음을 만들고 시행 여부로 나누어 냄 (HS1)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.cannot-study">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis cannot-study
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--limit` | `integer` |  |  | 자유 입력 (number) | 앞의 N개 법령 파일만 읽습니다(시험용). |
+| `--out-dir` | `path` |  |  | 자유 입력 (path) | 새 실행 대신 이 디렉터리에 파일을 씁니다(시험용, manifest 없음). |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 한 줄씩 상태를 출력합니다(기본값). |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
 ### `analysis cc-status` { #analysis-cc-status }
 
 조문참고자료의 헌법재판소 결정 표시를 조문별 표로 (XK3)
@@ -386,6 +423,292 @@ lawlean-cli analysis clauses
 | `--verbose -v` (공통) | `integer` | `0` |  | 자유 입력 (number) | 더 자세히 출력합니다. |
 | `--no-tui` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 전체 화면 대시보드 대신 일반 줄로 출력합니다. |
 | `--quiet -q` (공통) | `boolean` | `false` |  | 켜고 끄는 스위치 | 경고와 오류만 출력합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis codes-build` { #analysis-codes-build }
+
+기본법 한 묶음의 IR을 Lean과 단위 기록으로 만들고, 선택하면 채택하고 lake로 빌드함 (F6.3)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.codes-build">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis codes-build --code <CODE> --ir-file <IR_FILE>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--code` | `string` |  | 예 | 다음 중 하나 `헌법`, `민법`, `상법`, `형법`, `민사소송법`, `형사소송법` | 여섯 기본법 가운데 하나를 지정합니다. |
+| `--units-dir` | `string` |  |  | 자유 입력 (text) | units_<법>.jsonl이 있는 디렉터리(F6.1 출력)를 지정합니다. 기본값은 가장 최근의 codes_units 실행입니다. |
+| `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | 데몬이 넘기는 옵션이며 갱신 화면은 없습니다. |
+| `--codes-root` | `string` |  |  | 자유 입력 (text) | 기본값은 이 저장소의 lean/Lawlean/Codes입니다. |
+| `--no-corpus` | `boolean` | `false` |  | 켜고 끄는 스위치 | 코퍼스 핀과 파일 해시 검사를 건너뜁니다(시험 자료 전용). |
+| `--ir-file` | `string` |  | 예 | 자유 입력 (text) | 모델이 쓴 IR 파일을 지정합니다. |
+| `--chunk` | `string` |  |  | 자유 입력 (text) | 묶음 id를 지정합니다. 기본값은 IR의 `chunk` 머리말이나 파일 이름입니다. |
+| `--articles` | `string` |  |  | 자유 입력 (text) | 묶음의 조문 범위입니다. IR에 모두 있어야 하고 그 밖의 조문은 없어야 합니다. |
+| `--lineage` | `string` |  |  | 자유 입력 (text) | 지시문 단계의 lineage.json(프롬프트 해시, 실행 id, 모델)을 지정합니다. |
+| `--model-version` | `string` |  |  | 자유 입력 (text) | 실행이 알려 준 모델 버전 문자열을 지정합니다. 기본값은 기록하지 않음입니다. |
+| `--accept` | `boolean` | `false` |  | 켜고 끄는 스위치 | 오류가 없으면 IR을 lean/Lawlean/Codes/<법>/ir/에 복사합니다. |
+| `--lake` | `boolean` | `false` |  | 켜고 끄는 스위치 | `lake build Lawlean.Codes.<법>`을 실행해 기록합니다(백그라운드 실행 권장). |
+| `--run-dir` | `string` |  |  | 자유 입력 (path) | 지시문 단계의 실행 디렉터리를 지정합니다. 기본값은 새 실행입니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis codes-build-brief` { #analysis-codes-build-brief }
+
+기본법 한 묶음의 실행 디렉터리와 모델에 줄 지시문(시스템·과제 프롬프트, 어휘, 계보)을 만듦 (F6.4)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.codes-build-brief">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis codes-build-brief --code <CODE> --chunk <CHUNK> --articles <ARTICLES>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--code` | `string` |  | 예 | 다음 중 하나 `헌법`, `민법`, `상법`, `형법`, `민사소송법`, `형사소송법` | 여섯 기본법 가운데 하나를 지정합니다. |
+| `--units-dir` | `string` |  |  | 자유 입력 (text) | units_<법>.jsonl이 있는 디렉터리(F6.1 출력)를 지정합니다. 기본값은 가장 최근의 codes_units 실행입니다. |
+| `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | 데몬이 넘기는 옵션이며 갱신 화면은 없습니다. |
+| `--codes-root` | `string` |  |  | 자유 입력 (text) | 기본값은 이 저장소의 lean/Lawlean/Codes입니다. |
+| `--no-corpus` | `boolean` | `false` |  | 켜고 끄는 스위치 | 코퍼스 핀과 파일 해시 검사를 건너뜁니다(시험 자료 전용). |
+| `--chunk` | `string` |  | 예 | 자유 입력 (text) | 묶음 id(법-번호 형식, 예: constitution-001)를 지정합니다. |
+| `--articles` | `string` |  | 예 | 자유 입력 (text) | 묶음의 조문 범위입니다(예: A1..A9 또는 A1,A3). F6.5의 state.json을 따릅니다. |
+| `--prompts` | `string` |  |  | 자유 입력 (text) | system.md와 task.md가 있는 디렉터리를 지정합니다(기본: prompts/f6). |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis codes-build-check` { #analysis-codes-build-check }
+
+기본법 한 묶음의 IR 파일을 구문, 범위, 상호 참조, 어휘로 검사함 (F6.3)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.codes-build-check">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis codes-build-check --code <CODE> --ir-file <IR_FILE>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--code` | `string` |  | 예 | 다음 중 하나 `헌법`, `민법`, `상법`, `형법`, `민사소송법`, `형사소송법` | 여섯 기본법 가운데 하나를 지정합니다. |
+| `--units-dir` | `string` |  |  | 자유 입력 (text) | units_<법>.jsonl이 있는 디렉터리(F6.1 출력)를 지정합니다. 기본값은 가장 최근의 codes_units 실행입니다. |
+| `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | 데몬이 넘기는 옵션이며 갱신 화면은 없습니다. |
+| `--codes-root` | `string` |  |  | 자유 입력 (text) | 기본값은 이 저장소의 lean/Lawlean/Codes입니다. |
+| `--no-corpus` | `boolean` | `false` |  | 켜고 끄는 스위치 | 코퍼스 핀과 파일 해시 검사를 건너뜁니다(시험 자료 전용). |
+| `--ir-file` | `string` |  | 예 | 자유 입력 (text) | 모델이 쓴 IR 파일을 지정합니다. |
+| `--chunk` | `string` |  |  | 자유 입력 (text) | 묶음 id를 지정합니다. 기본값은 IR의 `chunk` 머리말이나 파일 이름입니다. |
+| `--articles` | `string` |  |  | 자유 입력 (text) | 묶음의 조문 범위입니다. IR에 모두 있어야 하고 그 밖의 조문은 없어야 합니다. |
+| `--lineage` | `string` |  |  | 자유 입력 (text) | 지시문 단계의 lineage.json(프롬프트 해시, 실행 id, 모델)을 지정합니다. |
+| `--model-version` | `string` |  |  | 자유 입력 (text) | 실행이 알려 준 모델 버전 문자열을 지정합니다. 기본값은 기록하지 않음입니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis codes-build-coverage` { #analysis-codes-build-coverage }
+
+채택된 IR이 기본법을 얼마나 덮는지 법 단위로 셈 (F6.3)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.codes-build-coverage">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis codes-build-coverage --code <CODE>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--code` | `string` |  | 예 | 다음 중 하나 `헌법`, `민법`, `상법`, `형법`, `민사소송법`, `형사소송법` | 여섯 기본법 가운데 하나를 지정합니다. |
+| `--units-dir` | `string` |  |  | 자유 입력 (text) | units_<법>.jsonl이 있는 디렉터리(F6.1 출력)를 지정합니다. 기본값은 가장 최근의 codes_units 실행입니다. |
+| `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | 데몬이 넘기는 옵션이며 갱신 화면은 없습니다. |
+| `--codes-root` | `string` |  |  | 자유 입력 (text) | 기본값은 이 저장소의 lean/Lawlean/Codes입니다. |
+| `--no-corpus` | `boolean` | `false` |  | 켜고 끄는 스위치 | 코퍼스 핀과 파일 해시 검사를 건너뜁니다(시험 자료 전용). |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis codes-build-init` { #analysis-codes-build-init }
+
+채택된 IR로 기본법의 빈 Lean 모듈(등록부, 검토표)을 씀 (F6.3)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.codes-build-init">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis codes-build-init --code <CODE>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--code` | `string` |  | 예 | 다음 중 하나 `헌법`, `민법`, `상법`, `형법`, `민사소송법`, `형사소송법` | 여섯 기본법 가운데 하나를 지정합니다. |
+| `--units-dir` | `string` |  |  | 자유 입력 (text) | units_<법>.jsonl이 있는 디렉터리(F6.1 출력)를 지정합니다. 기본값은 가장 최근의 codes_units 실행입니다. |
+| `--no-tui` | `boolean` | `false` |  | 켜고 끄는 스위치 | 데몬이 넘기는 옵션이며 갱신 화면은 없습니다. |
+| `--codes-root` | `string` |  |  | 자유 입력 (text) | 기본값은 이 저장소의 lean/Lawlean/Codes입니다. |
+| `--no-corpus` | `boolean` | `false` |  | 켜고 끄는 스위치 | 코퍼스 핀과 파일 해시 검사를 건너뜁니다(시험 자료 전용). |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis codes-chunks` { #analysis-codes-chunks }
+
+여섯 기본법을 편·장·절 경계에서 끊어 조문 20개 안팎의 순서 있는 묶음으로 나누고 재개 가능한 state.json을 씀 (F6.5)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.codes-chunks">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis codes-chunks
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--units-run` | `string` |  |  | 자유 입력 (text) | units 실행(out/runs 아래 id 또는 디렉터리)을 지정합니다. |
+| `--target` | `integer` | `20` |  | 자유 입력 (number) | 묶음 하나당 살아 있는 조문 수의 목표를 지정합니다. |
+| `--codes` (반복 가능) | `string` |  |  | 자유 입력 (text); `@파일` 가능 | 나열할 법을 지정합니다(기본값은 여섯 법 전부). |
+| `--resume` | `boolean` | `false` |  | 켜고 끄는 스위치 | --out 안의 state.json을 이어 갑니다. 끝난 묶음은 두고 나머지를 다시 계산합니다. |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 갱신되는 표 대신 한 줄씩 상태를 출력합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis codes-judge-packets` { #analysis-codes-judge-packets }
+
+기본법 단위에서 층화 표본을 시드로 뽑아 눈가림 판정 묶음, 평가표, 심은 변형본을 만듦 (F6.6)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.codes-judge-packets">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis codes-judge-packets --units <UNITS>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--units` | `string` |  | 예 | `runs`에서 | 단위 기록 jsonl 파일을 지정합니다(PLAN_F6 5절). |
+| `--texts` | `string` |  |  | 자유 입력 (text) | 단위 id와 본문을 담은 jsonl 파일입니다. 없으면 각 기록의 본문 필드를 씁니다. |
+| `--seed` (공통) | `integer` | `20261222` |  | 자유 입력 (number) | 무작위 표본의 시드. 같은 실행을 되풀이할 수 있게 합니다. |
+| `--fraction` | `number` | `0.1` |  | 자유 입력 (number) | 층마다 뽑을 단위의 비율을 지정합니다(기본 0.10). |
+| `--mutants` | `integer` | `0` |  | 자유 입력 (number) | 시드로 만든 변형본 N개를 묶음에 더합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis codes-judge-read` { #analysis-codes-judge-read }
+
+판정자가 쓴 판정 파일을 읽어 요약을 냄 (F6.6)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.codes-judge-read">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis codes-judge-read --verdicts <VERDICTS>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--verdicts` (반복 가능) | `string` |  | 예 | 자유 입력 (text); `@파일` 가능 | 판정자가 쓴 판정 파일을 지정합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis codes-record-check` { #analysis-codes-record-check }
+
+기본법 해석 기록(units.jsonl)을 schemas/codes_unit.v1.json에 맞춰 검증함 (F6.2)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.codes-record-check">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis codes-record-check <FILES>
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `files` (위치 인자) (반복 가능) | `path` |  | 예 | 자유 입력 (path) | 검증할 해석 기록 파일(units.jsonl)을 지정합니다. |
+| `--quiet` | `boolean` | `false` |  | 켜고 끄는 스위치 | 문제마다 출력하지 않고 파일별 결과 한 줄만 출력합니다. |
+| `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
+| `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
+| `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
+| `--print-run-id` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 표준 출력에는 새 실행 id만 쓰고, 진행 상황과 로그는 모두 표준 오류로 보냅니다 (셸 스크립트에서 `RUN=$(lawlean-cli ... --print-run-id)`). 명령이 실패하면 0이 아닌 값으로 끝납니다. |
+| `--host` (공통) | `string` |  |  | `hosts`에서 | 모델 서버 주소. 비우면 설정된 주소를 씁니다. |
+| `--allow-commit-mismatch` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | --host와 함께 쓰며, 이 체크아웃과 호스트의 커밋이 달라도 올립니다. 쓰지 않으면 두 커밋을 보여 주고 멈춥니다. |
+
+### `analysis codes-units` { #analysis-codes-units }
+
+여섯 기본법(헌법·민법·상법·형법·민사소송법·형사소송법)의 조·항·호·목을 핀 시점 그대로 나열하고 본문 해시, 삭제 표시, 부칙 시행 예정 표지를 붙임 (F6.1)
+
+종류: 도구 (명령 하나 뒤의 스크립트); 자원 등급: `cpu`
+
+<a href="../command-flow/#analysis.codes-units">명령 흐름</a>
+
+**예시**
+
+```bash
+lawlean-cli analysis codes-units
+```
+
+| 옵션 | 타입 | 기본값 | 필수 | 값 | 설명 |
+|---|---|---|---|---|---|
+| `--codes` (반복 가능) | `string` |  |  | 자유 입력 (text); `@파일` 가능 | 나열할 법을 지정합니다(기본값은 여섯 법 전부). |
+| `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 갱신되는 표 대신 한 줄씩 상태를 출력합니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |
@@ -3158,7 +3481,9 @@ lawlean-cli analysis tax-chain
 |---|---|---|---|---|---|
 | `--data` | `path` |  |  | `data_dirs`에서 | 고정 말뭉치 디렉터리(legalize-kr/ 포함). 읽기 전용입니다. |
 | `--no-tui --plain` | `boolean` | `false` |  | 켜고 끄는 스위치 | 화면 대신 상태 줄로 출력합니다 |
-| `--status` | `string` | `all` |  | 다음 중 하나 `all`, `in_force`, `not_yet_effective` | 이 시행 상태의 단위만 둡니다(기본은 전체이며 항목마다 상태를 적습니다). |
+| `--status` | `string` | `in_force` |  | 다음 중 하나 `all`, `in_force`, `not_yet_effective` | 읽을 본문: `in_force`(기본, 이후 시행 판은 따로 나열하고 읽지 않음), `all`(고정본 그대로), `not_yet_effective`(시행 전 본문만). |
+| `--today` | `string` |  |  | 자유 입력 (date) | 시행 여부를 가르는 기준일 YYYY-MM-DD(기본은 말뭉치 고정일 2026-12-09). |
+| `--overlay` | `path` |  |  | 자유 입력 (path) | 현행 본문 덧씌움 디렉터리(기본 <data>/collection/inforce-20261209). 고정본의 시행일이 기준일보다 늦을 때 씁니다. |
 | `--job` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 여기서 실행하지 않고 데몬의 대기열에 올립니다. |
 | `--params-file` (공통) | `path` |  |  | 자유 입력 (path) | 옵션을 이 JSON 파일에서 읽습니다. 옵션 이름을 키로 하는 객체이며, 데몬 작업의 params와 같은 키를 씁니다. 명령줄에 준 플래그가 파일보다 우선합니다. |
 | `--print-params` (공통) | `boolean` |  |  | 켜고 끄는 스위치 | 실제로 적용될 옵션을 --params-file 형식의 JSON으로 출력하고, 실행하지 않고 끝냅니다. |

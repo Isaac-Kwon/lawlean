@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Writes fixtures/export/analyses: the law map (MP2), the network family (PA1) and the reader files (RD1).
+"""Writes fixtures/export/analyses: the law map (MP2), the network family (PA1), the reader files (RD1) and the tax chain view (TX6/TX8).
 
 Nothing in the output is written by hand: a tiny input (a graph of 17 invented laws, a defect list, a few reader
 records, network metrics derived from the graph) is run through the lawmap stage and the analyses exporter of
@@ -333,6 +333,71 @@ def reader_runs(out_root: Path) -> None:
     (o / "obligations" / f"{law}.json").write_text(json.dumps(sheet, ensure_ascii=False), encoding="utf-8")
 
 
+def bracket_rows() -> list[dict]:
+    """The 제55조제1항 brackets (limits in won, rate in hundredths); base = tax at the lower limit, computed row by row."""
+    lims = [14_000_000, 50_000_000, 88_000_000, 150_000_000, 300_000_000, 500_000_000, 1_000_000_000]
+    rates = [6, 15, 24, 35, 38, 40, 42, 45]
+    out, base = [], 0
+    for k, r in enumerate(rates):
+        lo = lims[k - 1] if k else None
+        up = lims[k] if k < len(lims) else None
+        t = lo or 0
+        label = (f"{lo // 10_000:,}만원 초과" if lo else "") + (f" {up // 10_000:,}만원 이하" if up else "")
+        tax = f"과세표준의 {r}퍼센트" if not lo else f"{base // 10_000:,}만원 + {lo // 10_000:,}만원을 초과하는 금액의 {r}퍼센트"
+        out.append({"lower": lo, "upper": up, "text": {"bracket": label.strip() or f"{up // 10_000:,}만원 이하", "tax": tax},
+                    "base": base, "threshold": t, "rate_num": r, "rate_den": 100})
+        if up:
+            base += (up - t) * r // 100
+    return out
+
+
+def tax_runs(out_root: Path, src: Path) -> None:
+    """A tax_chain run whose `tax_view.json` is built by lawlean.tax.readerview from a few invented records (TX8).
+
+    The statute-text fields (`text`, `context`, `heading`) are filled in here on purpose: the exporter drops them,
+    and the fixture shows that it does. Uids are the real tax-law uids so the app's tax tests can read them."""
+    from lawlean.tax import readerview as RV
+
+    def nd(i, ko, stage, uid, label):
+        return {"id": i, "korean": ko, "kind": "amount", "stage": stage, "law": "소득세법", "status": "in_force", "found_by": "pilot_quantities",
+                "defined_at": [{"uid": uid, "label": label, "kind": "법률", "status": "in_force"}]}
+
+    nodes = [
+        nd("business_income_amount", "사업소득금액", "income", "L001565.A19.P2", "제19조제2항"),
+        nd("interest_income_amount", "이자소득금액", "income", "L001565.A16.P2", "제16조제2항"),
+        nd("dividend_income_amount", "배당소득금액", "income", "L001565.A17.P2", "제17조제2항"),
+        nd("income_deduction_amount", "종합소득공제", "aggregate", "L001565.A50.P1", "제50조제1항"),
+        nd("carried_loss_amount", "이월결손금", "aggregate", "L001565.A45.P3", "제45조제3항"),
+        nd("nontaxable_income_amount", "비과세소득", "aggregate", "L001565.A12.P1", "제12조제1항"),
+        nd("aggregate_income_amount", "종합소득금액", "aggregate", "L001565.A14.P2", "제14조제2항"),
+        {"id": "aggregate_taxable_income", "korean": "종합소득과세표준", "kind": "amount", "stage": "base", "law": "소득세법",
+         "status": "in_force", "found_by": "pilot_quantities", "defined_at": [{"uid": "L001565.A14.P2", "label": "제14조제2항", "kind": "법률", "status": "in_force"}]},
+        {"id": "aggregate_computed_tax", "korean": "종합소득산출세액", "kind": "amount", "stage": "tax", "law": "소득세법",
+         "status": "in_force", "found_by": "pilot_quantities", "defined_at": [{"uid": "L001565.A55.P1", "label": "제55조제1항", "kind": "법률", "status": "in_force"}]},
+    ]
+    edges = [
+        {"kind": "operation", "id": "op:L001565.A14.P2#0", "unit": "L001565.A14.P2", "label": "제14조제2항", "file": "소득세법/법률",
+         "operations": ["sum"], "operands": [{"node": "business_income_amount"}, {"node": "interest_income_amount"}, {"node": "dividend_income_amount"}],
+         "result": "aggregate_income_amount", "text": "종합소득금액은 이자소득금액, 배당소득금액, 사업소득금액을 합산한 금액으로 한다.", "status": "in_force", "confidence": "exact"},
+        {"kind": "operation", "id": "op:L001565.A14.P2#1", "unit": "L001565.A14.P2", "label": "제14조제2항", "file": "소득세법/법률",
+         "operations": ["minus"], "operands": [{"node": "aggregate_income_amount"}, {"node": "income_deduction_amount"}, {"node": "carried_loss_amount"}, {"node": "nontaxable_income_amount"}],
+         "result": "aggregate_taxable_income",
+         "text": "종합소득과세표준은 종합소득금액에서 종합소득공제를 뺀 금액으로 한다.", "status": "in_force", "confidence": "exact"},
+        {"kind": "operation", "id": "op:L001565.A55.P1#1", "unit": "L001565.A55.P1", "label": "제55조제1항", "file": "소득세법/법률",
+         "operations": ["multiply"], "operands": [{"node": "aggregate_taxable_income"}], "result": "aggregate_computed_tax",
+         "text": "거주자의 종합소득에 대한 소득세는 종합소득과세표준에 세율을 적용하여 계산한 금액을 그 세액으로 한다.", "status": "in_force", "confidence": "exact"},
+        {"kind": "delegation", "id": "deleg:L001565.A14.P2#1", "unit": "L001565.A14.P2", "phrase": "대통령령으로 정하는", "delegate": "대통령령",
+         "nodes_near": ["aggregate_taxable_income"], "context": "대통령령으로 정하는 금액", "to_units": [], "to_count": 0, "match": "none", "status": "in_force"},
+    ]
+    tables = [{"id": "table:L001565.A55.P1", "unit": "L001565.A55.P1", "label": "제55조제1항", "heading": "세율", "status": "in_force",
+               "quantity": "aggregate_computed_tax", "parse": "parsed",
+               "rows": bracket_rows()}]
+    run = out_root / "runs" / "20261222-130000-tax_chain-0001"
+    run.mkdir(parents=True)
+    (run / "manifest.json").write_text(json.dumps({"status": "succeeded", "corpus": {"pins": [{"commit": PIN}]}, "code": {"commit": "c" * 40, "dirty": False}}), encoding="utf-8")
+    (run / "tax_view.json").write_text(json.dumps(RV.build(nodes, edges, tables, meta={"run": run.name}), ensure_ascii=False), encoding="utf-8")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--src", type=Path, default=HERE.parents[2], help="lawlean checkout holding the stage and the exporter")
@@ -353,11 +418,12 @@ def main() -> int:
         bodies_run(tmp)
         survey_runs(tmp, doc)
         reader_runs(tmp)
+        tax_runs(tmp, src)
         dest = tmp / "dest"
         dest.mkdir()
         A.PA = {"network": A.PA["network"], "bodies": A.PA["bodies"],
                 "complexity": A.PA["complexity"], "style": A.PA["style"], "delegation_scope": A.PA["delegation_scope"]}          # the other PA families are not part of the fixture
-        A.export_analyses(dest, tmp, {"map", "pa", "re"}, {}, workers=1, allow_dirty=True)
+        A.export_analyses(dest, tmp, {"map", "pa", "re", "tax"}, {}, workers=1, allow_dirty=True)
         target = OUT / "analyses"
         shutil.rmtree(target, ignore_errors=True)
         shutil.copytree(dest / "analyses", target)

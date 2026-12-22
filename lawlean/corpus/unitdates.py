@@ -83,13 +83,15 @@ def flag_units(units: Iterable[dict], article_rows: Iterable[dict], versions: di
 
 
 def annotate(units: Iterable[dict], flags: dict[str, dict]) -> int:
-    """Add `in_force` and `effective` to the unit dicts that have a flag (existing keys are never changed)."""
+    """Add `in_force`, `effective` and `flag_basis` to the unit dicts that have a flag (existing keys are never changed)."""
     n = 0
     for u in units:
         f = flags.get(u["uid"])
         if f:
             u.setdefault("in_force", f["in_force"])
             u.setdefault("effective", f["effective"])
+            if f.get("basis"):    # XK1d: flag basis (clause / article / law); old units lack the key
+                u.setdefault("flag_basis", f["basis"])
             n += 1
     return n
 

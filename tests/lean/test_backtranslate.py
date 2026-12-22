@@ -121,3 +121,16 @@ def test_compare_applies_the_lexicon_to_the_reading():
     said = {r["norm"]: r for r in B.compare_file(path, units=UNITS, lexicon=lex)}["A15.P1"]
     assert "Q}" not in plain["back"] and "Q}" in said["back"]
     assert said["src"] == plain["src"] and said["source_objects"] == plain["source_objects"]
+
+def test_lexicon_applies_to_subject_nouns_and_event_verbs():
+    atom = lambda n, *a: ("atom", n, list(a))
+    norm = {"kind": "obligation", "fields": {
+        "subject": atom("Operator", "x"),
+        "act": ("∃", ["e"], ("∧", [atom("Collect", "e"), atom("행위자", "e", "x"), atom("대상", "e", "d"),
+                                  atom("Data", "d")]))}}
+    plain = B.back_translate(norm)["text"]
+    lex = {"Operator": "사업자", "Collect": "수집", "Data": "정보"}
+    ko = B.back_translate(norm, lex)["text"]
+    assert plain != ko
+    assert "사업자는" in ko and "수집하여야 한다" in ko and "정보를" in ko
+    assert "Operator" not in ko and "Collect" not in ko

@@ -42,7 +42,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from lawlean.platform import log, parallel  # noqa: E402
 
 from lawlean.corpus.ids import label_ko, law_uid, make_uid, normalize_title  # noqa: E402
-from lawlean.corpus import unitdates  # noqa: E402
+from lawlean.corpus import unitdates, unitdates_clause  # noqa: E402
 from lawlean.corpus.parse import parse_file  # noqa: E402
 from lawlean.quality import dates  # noqa: E402
 
@@ -137,7 +137,8 @@ def parse_dir(d: Path) -> dict:
         for a in doc["articles"]:
             walk_units(law_id, title, a, units)
         if ART_ROWS:    # XW1: optional `in_force` / `effective` from the article dates (additive)
-            unitdates.annotate(units, unitdates.flag_units(units, ART_ROWS, None, REF_DATE))
+            clauses = unitdates_clause.clauses_of_doc(doc, uid)    # XK1c: 항/호-level dates from the 부칙
+            unitdates.annotate(units, unitdates.flag_units(units, ART_ROWS, None, REF_DATE, clauses or None))
         for u in units:
             unit_lines.append(json.dumps(u, ensure_ascii=False) + "\n")
             res["kinds"][u["kind"]] += 1

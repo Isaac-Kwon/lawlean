@@ -40,8 +40,10 @@ class LawFile:
     law_id: str
     mst: str
     effective: str
-    status: str
+    status: str                             # in_force | not_yet_effective | future_only (text held back, see `future`)
     units: list[Unit] = field(default_factory=list)
+    basis: str = "pinned"                   # pinned | inforce_overlay | future_only
+    future: dict | None = None              # the version listed apart: effective, mst, units, sha256, overlay
 
 
 def status_of(effective: str, pin: str = PIN_DATE) -> str:
@@ -52,8 +54,9 @@ def corpus_file(root: Path, law: str, kind: str) -> Path:
     return root / "legalize-kr" / "kr" / law / f"{kind}.md"
 
 
-def load(root: Path, law: str, kind: str, pin: str = PIN_DATE) -> LawFile | None:
-    p = corpus_file(root, law, kind)
+def load(root: Path, law: str, kind: str, pin: str = PIN_DATE, path: Path | None = None) -> LawFile | None:
+    """Read one statute file; `path` overrides the pinned location (an in-force overlay file of the same layout)."""
+    p = path if path is not None else corpus_file(root, law, kind)
     if not p.exists():
         return None
     d = parse_file(p)

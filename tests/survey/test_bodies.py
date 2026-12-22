@@ -54,3 +54,15 @@ def test_class_qualified_body_is_its_own_name():
     txt = "사단급 군급식위원회를 둔다."
     (name, _), = bodies.creations(txt)
     assert name == "사단급 군급식위원회"
+
+
+def test_body_name_inside_a_law_title_is_neither_creation_nor_reference():
+    assert bodies.creations("「한국도로공사 직원 복무규정」에 따라 센터를 둔다.") == []
+    assert bodies.mask_titles("「한국도로공사법」에 따른 한국도로공사") == " " * 9 + "에 따른 한국도로공사"
+    assert bodies.creations("「한국도로공사법」에 따라 한국도로공사를 설립한다.") == [("한국도로공사", "설립")]
+
+
+def test_title_names_marks_body_named_by_a_law():
+    tn = bodies.title_names(["한국도로공사법", "한국철도공사 직원 복무규정", "도로법"])
+    assert tn["한국도로공사"] == "한국도로공사법" and tn["한국철도공사"] == "한국철도공사 직원 복무규정"
+    assert "도로법" not in tn

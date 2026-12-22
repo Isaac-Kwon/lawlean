@@ -742,6 +742,18 @@ def literal(text: str) -> dict:
 SHARE_BASES = {"재적": "enrolled", "출석": "present"}
 _BEFORE_STEMS = {"□전", "□전까지", "□전에", "□전의"}
 _BASE_STEM = re.compile(r"^(재적|출석)[가-힣]{0,6}□$")
+_MAJORITY_NAME = re.compile(r"^(재적|출석)(?:위원|의원|이사|사원|주주|구성원|인원|회원|대의원)?(?:의)?과반수$")
+_HALF_NAME = re.compile(r"^(재적|출석)(?:위원|의원|이사|사원|주주|구성원|인원|회원|대의원)?(?:의)?반수(이상|이하|미만|초과)$")
+_HALF_CMP = {"이상": "ge", "이하": "le", "미만": "lt", "초과": "gt"}
+
+
+def majority_facts(name: str) -> AtomFacts | None:
+    """과반수 has no digit, so `parse_name` skips it: `재적위원과반수` is read here as more than 1/2 of 재적."""
+    m = _MAJORITY_NAME.match(name)
+    if m:
+        return AtomFacts({"t": "ratio", "num": 1, "den": 2}, "gt", None, m[1])
+    m = _HALF_NAME.match(name)       # 반수 이상: one half or more (not 과반수); the name's comparison word must be there
+    return AtomFacts({"t": "ratio", "num": 1, "den": 2}, _HALF_CMP[m[2]], None, m[1]) if m else None
 
 
 @dataclass
@@ -766,6 +778,14 @@ def text_quantities(text: str) -> list[dict]:
     """The typed values (with their comparison word and `base` / `anchor` / `rel` metadata) of a statute text."""
     text = re.sub(r"\([⺀-鿿豈-﫿·ㆍ, ]+\)", "", text)
     return [m.value for m in parse_text(text) if m.kind == "value"]
+
+
+def span_facts(stem: str, v: dict) -> AtomFacts | None:
+    """N일 이내 / N일 이상 as read from a name: a period with a comparison word and no event relation (None otherwise)."""
+    base = strip_bound(v)
+    if v["t"] != "bound" or base["t"] != "period" or v["cmp"] == "eq":
+        return None
+    return AtomFacts({k: x for k, x in base.items() if k not in ("base", "anchor", "rel")}, v["cmp"])
 
 
 def agree(facts: AtomFacts, text_values: list[dict]) -> tuple[dict | None, str]:
@@ -797,10 +817,13 @@ def agree(facts: AtomFacts, text_values: list[dict]) -> tuple[dict | None, str]:
 def typed_predicate(facts: AtomFacts, tv: dict, nargs: int, argv: str) -> tuple[str, str] | None:
     """(Lean term, kind) for an agreed atom, or None when the wording has no typed predicate (the atom is kept).
     `before` periods → `Quantity.lead` (args: the reference event, the timed event); shares of a base →
-    `Quantity.shareIs` (args: the body, the persons)."""
+    `Quantity.shareIs` (args: the body, the persons); 과반수 is the share `.gt 1/2`; an amount of won with a
+    comparison word over one entity → `Quantity.moneyIs`."""
     v = facts.value
     if facts.rel == "before" and v["t"] == "period" and nargs == 2:
         return f"(Quantity.lead ({lean_period(v)}) w {argv})", "lead"
     if v["t"] == "ratio" and facts.cmp and facts.base in SHARE_BASES and nargs == 2:
         return (f"(Quantity.shareIs .{facts.cmp} .{SHARE_BASES[facts.base]} {v['num']} {v['den']} w {argv})", "share")
+    if v["t"] == "money" and facts.cmp and facts.rel is None and nargs == 1:
+        return f"(Quantity.moneyIs .{facts.cmp} {v['won']} w {argv})", "money"
     return None

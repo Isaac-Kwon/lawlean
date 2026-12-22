@@ -74,6 +74,7 @@ from lawlean.platform import log, parallel  # noqa: E402
 from lawlean.platform import progress as job_progress  # noqa: E402
 
 from lawlean.extract import gosi  # noqa: E402
+from lawlean.extract.units import TREATIES_HELP, load_treaties  # noqa: E402
 from lawlean.graph import lawgo_links, overlay, records  # noqa: E402
 from lawlean.graph.order import dependency_order  # noqa: E402
 from lawlean.llmops.lawgo import delegation_class  # noqa: E402
@@ -320,7 +321,7 @@ def process_law(law_key: str) -> dict:
                       amending=bool(RE_AMENDING_TITLE.search(l["title"])), lookup=quiet,
                       parent_law_id=parent["law_id"] if parent else None,
                       root_law_id=root["law_id"] if root else (parent["law_id"] if parent and not parent["title"].endswith("시행령") else None),
-                      article=(art["num"], art["branch"]), paragraph=para, item=item, is_rule=is_rule)
+                      article=(art["num"], art["branch"]), paragraph=para, item=item, is_rule=is_rule, treaties=getattr(G, "treaties", None))
             unit_edges: list[dict] = []
             for r in iter_refs(text, ctx, resolve):
                 e = {"src": uid, "kind": r.kind, "via": r.via, "surface": r.surface}
@@ -477,6 +478,9 @@ def write_manifest(out: Path, args, stats: Counter) -> None:
         params["overlay_laws"] = {"replaced": len(report["replaced"]), "added": len(report["added"])}
         names.append("overlay.json")
         inputs += [{"file": e["file"], "sha256": e["sha256"], "type": "overlay"} for e in report["replaced"] + report["added"]]
+    if getattr(args, "treaty_input", None):
+        inputs.append(args.treaty_input)                 # LG8d: the treaty records the quoted treaty names were resolved against
+        params["treaties"] = args.treaty_input["file"]
     runs.write_manifest(out, "graph", params=params, inputs=inputs, outputs=[out / n for n in names if (out / n).exists()])
 
 
@@ -492,6 +496,7 @@ def main() -> None:
     ap.add_argument("--lawgo-cache", type=Path, help="cached law.go.kr answers: also write " + gosi.EDGES_FILE)
     ap.add_argument("--admrule", type=Path, help="admrule-kr checkout (with --lawgo-cache)")
     ap.add_argument("--ordinance", type=Path, help="ordinance-kr checkout (with --lawgo-cache)")
+    ap.add_argument("--treaties", type=Path, help=TREATIES_HELP)
     ap.add_argument("--snapshot", type=Path, help="read the cached files this snapshot lists instead of taking one")
     ap.add_argument("--settle", type=float, default=120.0,
                     help="snapshot: skip cache files written less than this many seconds ago (collector running)")
@@ -532,6 +537,7 @@ def main() -> None:
             best = old and name_index.get(old["title_norm"])
             if best and by_uid.get(law_uid(best), {}).get("title_norm") == old["title_norm"]:
                 l[key] = law_uid(best)
+    treaty_idx, args.treaty_input = load_treaties(args.treaties)
     stats = Counter()
     links = instruments = snapshot_files = None
     track = lambda xs, d: log.track(xs, desc=d)  # noqa: E731
@@ -607,7 +613,7 @@ def main() -> None:
     state = dict(name_index=name_index, by_uid=by_uid, all_units=all_units, deleted_units=deleted_units, links=links,
                  admrules=instruments.rules if instruments else None, recs=recs, ld=ld, out=out,
                  subordinates=subordinates, rules=rules, implementers=implementers, ministries=ministries,
-                 max_term_uses=args.max_term_uses)
+                 max_term_uses=args.max_term_uses, treaties=treaty_idx)
     n_laws = n_edges = n_terms = 0
     for res in parallel.pmap(process_law, [l["uid"] for l in laws], args.workers, initializer=init_state,
                              initargs=(state,), desc="법령 관계도"):

@@ -91,3 +91,91 @@ def test_korean_reading_of_typed_atoms():
     n = B.parse_lean(res["pure"])[0]
     assert B.Q.value_ko  # module wired
     assert n["fields"]["cond"][1][1][0] == "qlead" and n["fields"]["act"][1][1][0] == "qshare"
+
+
+# ── XK6c: 과반수, 원 amounts, 일 이내 / 일 이상 ──────────────────────────────────────────────────────────────────
+def test_majority_of_enrolled():
+    text, em = emit(doc("재적위원과반수", "회의(a) ∧ 재적위원과반수(a, e)"), "재적위원 과반수의 찬성으로 의결한다.")
+    assert "(Quantity.shareIs .gt .enrolled 1 2 w a e)" in text
+    assert em.qcount["agree_share"] == 1 and em.quses[-1]["agree"] == "share"
+
+
+@pytest.mark.parametrize("sentence,why", [
+    ("출석위원 과반수의 찬성으로 의결한다.", "base"),
+    ("재적위원 3분의 2 이상의 찬성으로 의결한다.", "no_text_value"),
+    ("위원 과반수의 찬성으로 의결한다.", "base"),
+])
+def test_majority_kept_when_disagree(sentence, why):
+    text, em = emit(doc("재적위원과반수", "회의(a) ∧ 재적위원과반수(a, e)"), sentence)
+    assert "Quantity.shareIs" not in text and em.qcount["agree_" + why] == 1
+
+
+def test_money_agrees():
+    text, em = emit(doc("100만원이하", "회의(a) ∧ 100만원이하(a)", arity=1), "100만원 이하의 과태료를 부과한다.")
+    assert "(Quantity.moneyIs .le 1000000 w a)" in text and em.qcount["agree_money"] == 1
+
+
+@pytest.mark.parametrize("sentence,why", [
+    ("100만원 이상의 과태료를 부과한다.", "comparator"),
+    ("200만원 이하의 과태료를 부과한다.", "no_text_value"),
+])
+def test_money_kept_when_disagree(sentence, why):
+    text, em = emit(doc("100만원이하", "회의(a) ∧ 100만원이하(a)", arity=1), sentence)
+    assert "Quantity.moneyIs" not in text and em.qcount["agree_" + why] == 1
+
+
+def test_span_within_agrees():
+    text, em = emit(doc("30일이내", "∃ e. 통지(e) ∧ 30일이내(a, e)"), "회의 후 30일 이내에 통지하여야 한다.")
+    assert "(Quantity.span .le ({ days := 30 }) w a e)" in text
+
+
+# ── XK6d: span guard (N일 이내 / 이상) and 반수 이상, N할 ─────────────────────────────────────────────────────────
+def span_doc(name):
+    return doc(name, f"∃ e. 통지(e) ∧ {name}(a, e)")
+
+
+@pytest.mark.parametrize("name,sentence,span", [
+    ("30일이내", "회의 후 30일 이내에 통지하여야 한다.", ".le"),
+    ("30일이내", "그 사실을 안 날부터 30일 이내에 통지하여야 한다.", ".le"),     # an anchor only the text names is fine
+    ("30일이상", "회의 후 30일 이상 지난 때에 통지한다.", ".ge"),
+])
+def test_span_agrees_with_text(name, sentence, span):
+    text, em = emit(span_doc(name), sentence)
+    assert f"(Quantity.span {span} ({{ days := 30 }}) w a e)" in text
+    assert em.qcount["agree_span"] == 1 and em.quses[-1]["agree"] == "span"
+
+
+@pytest.mark.parametrize("name,sentence,why", [
+    ("30일이내", "회의 후 60일 이내에 통지하여야 한다.", "no_text_value"),
+    ("30일이내", "회의 후 30일 이상 지난 때에 통지한다.", "comparator"),
+    ("30일이상", "회의 후 30일 이내에 통지하여야 한다.", "comparator"),
+    ("1년이내", "회의 후 12개월 이내에 통지하여야 한다.", "no_text_value"),          # units never converted
+])
+def test_span_kept_when_text_disagrees(name, sentence, why):
+    text, em = emit(span_doc(name), sentence)
+    assert "Quantity.span" not in text
+    assert em.qcount["agree_span_" + why] == 1 and em.quses[-1]["agree"] == "span_" + why
+    assert f"«□» (.bound" in text
+
+
+def test_span_without_text_unchanged():
+    em = TypedEmitter(span_doc("30일이내"), False, True, laws=lambda name: None)
+    assert "(Quantity.span .le ({ days := 30 }) w a e)" in em.emit()
+
+
+def test_half_or_more_typed():
+    text, em = emit(doc("재적위원반수이상", "회의(a) ∧ 재적위원반수이상(a, e)"), "재적위원 반수 이상의 출석으로 개의한다.")
+    assert "(Quantity.shareIs .ge .enrolled 1 2 w a e)" in text and em.qcount["agree_share"] == 1
+
+
+def test_half_kept_when_text_differs():
+    # 과반수 in the text (more than half), 반수 이상 in the name
+    text, em = emit(doc("재적위원반수이상", "회의(a) ∧ 재적위원반수이상(a, e)"), "재적위원 과반수의 출석으로 개의한다.")
+    assert "Quantity.shareIs" not in text and em.qcount["agree_comparator"] == 1
+
+
+def test_tenths_typed():
+    text, em = emit(doc("재적위원3할이상", "회의(a) ∧ 재적위원3할이상(a, e)"), "재적위원 3할 이상의 출석으로 개의한다.")
+    assert "(Quantity.shareIs .ge .enrolled 3 10 w a e)" in text
+    text, em = emit(doc("재적위원3할이상", "회의(a) ∧ 재적위원3할이상(a, e)"), "재적위원 4할 이상의 출석으로 개의한다.")
+    assert "Quantity.shareIs" not in text and em.qcount["agree_no_text_value"] == 1

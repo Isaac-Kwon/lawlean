@@ -43,6 +43,27 @@ RE_QUALIFIER = re.compile(r"(?:[가-힣A-Za-z0-9ㆍ·]+ )?[가-힣ㆍ·]*(?: ?�
 VERB_KIND = {"둔": "둔다", "설": None}
 
 
+RE_CORNER = re.compile(r"「[^」]*」")
+
+
+def mask_titles(text: str) -> str:
+    """Law titles in 「」 blanked to spaces of the same length (offsets stay): a body name inside a law title ("「한국도로공사 직원 복무규정」") is part of that title, neither a creation nor a reference to the body."""
+    return RE_CORNER.sub(lambda m: " " * len(m.group(0)), text)
+
+
+def title_names(titles: list[str]) -> dict[str, str]:
+    """body-like name that opens a law title -> that title ("한국도로공사법" holds 한국도로공사): the registry marks such a body as named by a law."""
+    out = {}
+    for t in titles:
+        for m in RE_TOKEN.finditer(t):
+            if m.start() == 0 or t[m.start() - 1] == " ":
+                out.setdefault(t[m.start():m.end()], t)
+        m = re.match(rf"([가-힣A-Za-z0-9ㆍ·]{{2,40}}?(?:{_SUF}))(?:법|에 관한 법률|법 시행령|법 시행규칙)", t)
+        if m:
+            out.setdefault(m.group(1), t)
+    return out
+
+
 def qualified_start(text: str, i: int) -> int:
     """Start of a body name that begins at i, widened over a level qualifier ("읍ㆍ면ㆍ동 단위 "): a sub-level body is not its parent."""
     m = RE_QUALIFIER.search(text[max(0, i - 30):i])
@@ -56,6 +77,7 @@ def verb_kind(v: str) -> str:
 def creations(text: str) -> list[tuple[str, str]]:
     """[(name, verb kind)] for one unit text."""
     out = []
+    text = mask_titles(text)
     for m in RE_CREATE.finditer(text):
         name = m.group("name")
         # the pattern is lazy from the left: take the whole Hangul token that ends in the suffix
@@ -148,6 +170,9 @@ def run(ctx: Ctx, life) -> dict:
             family.setdefault(l["uid"], set()).add(l["parent_uid"])
             family.setdefault(l["parent_uid"], set()).add(l["uid"])
 
+    tn = title_names([l["title"] for l in laws.values()])
+    for r in reg:
+        r["named_in_law_title"] = tn.get(r["body"], "")
     ctx.progress("references")
     edges = [{"body_id": r["body_id"], "body": r["body"], "creator_law": r["creator_law_uid"], "creator_uid": r["creator_uid"],
               "src_uid": r["creator_uid"], "src_article": r["article"], "src_law": r["creator_law_uid"], "edge": "creates",
@@ -166,6 +191,7 @@ def run(ctx: Ctx, life) -> dict:
         lw = laws.get(law_of(u["uid"]))
         if not lw:
             continue
+        t = mask_titles(t)
         for m in RE_TOKEN.finditer(t):
             i = m.start()
             while i > 0 and re.match(r"[가-힣A-Za-z0-9ㆍ·]", t[i - 1]):
@@ -196,7 +222,7 @@ def run(ctx: Ctx, life) -> dict:
                               "force": lw["force"], "generic": c["generic"]})
     edges.sort(key=lambda e: (e["body_id"], e["edge"], e["src_uid"]))
     common.write_tsv(life.out("bodies.tsv"), ["body_id", "body", "creator_law_uid", "creator_law", "kind", "creator_uid", "article",
-                                               "how", "sub_body", "generic", "ministry", "force", "creator_promulgated", "sentence"], reg)
+                                               "how", "sub_body", "generic", "ministry", "force", "creator_promulgated", "named_in_law_title", "sentence"], reg)
     ecols = ["body_id", "body", "creator_law", "creator_uid", "src_uid", "src_article", "src_law", "edge", "ambiguous",
              "force", "generic"]
     common.write_tsv(life.out("body_edges.tsv"), ecols, edges)

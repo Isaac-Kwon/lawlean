@@ -1139,8 +1139,19 @@
     "analysis.adr-measure",
     "analysis.annex-refs",
     "analysis.base-vocab-build",
+    "analysis.cannot-study",
     "analysis.cc-status",
     "analysis.clauses",
+    "analysis.codes-build",
+    "analysis.codes-build-brief",
+    "analysis.codes-build-check",
+    "analysis.codes-build-coverage",
+    "analysis.codes-build-init",
+    "analysis.codes-chunks",
+    "analysis.codes-judge-packets",
+    "analysis.codes-judge-read",
+    "analysis.codes-record-check",
+    "analysis.codes-units",
     "analysis.extract-rules",
     "analysis.foundation-measure",
     "analysis.gosi-link",
@@ -1836,6 +1847,17 @@
    ],
    "from": "collection.enumerate",
    "to": "analysis.cc-status"
+  },
+  {
+   "artifacts": [
+    {
+     "artifact": "units",
+     "option": "--units",
+     "required": true
+    }
+   ],
+   "from": "collection.enumerate",
+   "to": "analysis.codes-judge-packets"
   },
   {
    "artifacts": [
@@ -5197,7 +5219,17 @@
    "graph.visualize-laws",
    "analysis.adr-measure",
    "analysis.base-vocab-build",
+   "analysis.cannot-study",
    "analysis.clauses",
+   "analysis.codes-build",
+   "analysis.codes-build-brief",
+   "analysis.codes-build-check",
+   "analysis.codes-build-coverage",
+   "analysis.codes-build-init",
+   "analysis.codes-chunks",
+   "analysis.codes-judge-read",
+   "analysis.codes-record-check",
+   "analysis.codes-units",
    "analysis.foundation-measure",
    "analysis.gosi-link",
    "analysis.law-dates",
@@ -5245,7 +5277,18 @@
    "graph.visualize-laws",
    "analysis.adr-measure",
    "analysis.base-vocab-build",
+   "analysis.cannot-study",
    "analysis.clauses",
+   "analysis.codes-build",
+   "analysis.codes-build-brief",
+   "analysis.codes-build-check",
+   "analysis.codes-build-coverage",
+   "analysis.codes-build-init",
+   "analysis.codes-chunks",
+   "analysis.codes-judge-packets",
+   "analysis.codes-judge-read",
+   "analysis.codes-record-check",
+   "analysis.codes-units",
    "analysis.extract-rules",
    "analysis.foundation-measure",
    "analysis.gosi-link",
@@ -7808,6 +7851,50 @@
     "XDG_CONFIG_HOME"
    ],
    "group": "analysis",
+   "id": "analysis.cannot-study",
+   "inputs": [],
+   "kind": "tool",
+   "name": "cannot-study",
+   "options": {},
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Study of 할 수 없다 in the statutes: extractor, stem classes, label packets, split by in-force status (HS1)",
+   "summary_ko": "법률의 '할 수 없다'를 추출해 어간 유형과 라벨 묶음을 만들고 시행 여부로 나누어 냄 (HS1)",
+   "target": "tool_analysis_cannot_study"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
    "id": "analysis.cc-status",
    "inputs": [
     {
@@ -7905,6 +7992,616 @@
    "summary": "Clause split and particle role candidates (Q1.2)",
    "summary_ko": "절 나누기와 조사 역할 후보 (Q1.2)",
    "target": "tool_analysis_clauses"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.codes-build",
+   "inputs": [],
+   "kind": "tool",
+   "name": "codes-build",
+   "options": {
+    "code": {
+     "help": "which of the six basic codes (one of the choices)",
+     "help_ko": "여섯 기본법 가운데 하나를 지정합니다.",
+     "multiple": false,
+     "type": "string"
+    },
+    "ir_file": {
+     "help": "the IR file the model wrote",
+     "help_ko": "모델이 쓴 IR 파일을 지정합니다.",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--code",
+     "name": "code",
+     "positional": false,
+     "type": "string"
+    },
+    {
+     "flag": "--ir-file",
+     "name": "ir_file",
+     "positional": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Build one chunk IR of a basic code into Lean and unit records; optionally accept it and run lake (F6.3)",
+   "summary_ko": "기본법 한 묶음의 IR을 Lean과 단위 기록으로 만들고, 선택하면 채택하고 lake로 빌드함 (F6.3)",
+   "target": "tool_analysis_codes_build"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.codes-build-brief",
+   "inputs": [],
+   "kind": "tool",
+   "name": "codes-build-brief",
+   "options": {
+    "articles": {
+     "help": "e.g. A1..A9 or A1,A3 (the chunk, from state.json of F6.5)",
+     "help_ko": "묶음의 조문 범위입니다(예: A1..A9 또는 A1,A3). F6.5의 state.json을 따릅니다.",
+     "multiple": false,
+     "type": "string"
+    },
+    "chunk": {
+     "help": "chunk id, CODE-NNN (e.g. constitution-001)",
+     "help_ko": "묶음 id(법-번호 형식, 예: constitution-001)를 지정합니다.",
+     "multiple": false,
+     "type": "string"
+    },
+    "code": {
+     "help": "which of the six basic codes (one of the choices)",
+     "help_ko": "여섯 기본법 가운데 하나를 지정합니다.",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--code",
+     "name": "code",
+     "positional": false,
+     "type": "string"
+    },
+    {
+     "flag": "--chunk",
+     "name": "chunk",
+     "positional": false,
+     "type": "string"
+    },
+    {
+     "flag": "--articles",
+     "name": "articles",
+     "positional": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Run directory and brief (system and task `prompts`, `vocabulary`, `lineage`) for one chunk of a basic code (F6.4)",
+   "summary_ko": "기본법 한 묶음의 실행 디렉터리와 모델에 줄 지시문(시스템·과제 프롬프트, 어휘, 계보)을 만듦 (F6.4)",
+   "target": "tool_analysis_codes_build_brief"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.codes-build-check",
+   "inputs": [],
+   "kind": "tool",
+   "name": "codes-build-check",
+   "options": {
+    "code": {
+     "help": "which of the six basic codes (one of the choices)",
+     "help_ko": "여섯 기본법 가운데 하나를 지정합니다.",
+     "multiple": false,
+     "type": "string"
+    },
+    "ir_file": {
+     "help": "the IR file the model wrote",
+     "help_ko": "모델이 쓴 IR 파일을 지정합니다.",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--code",
+     "name": "code",
+     "positional": false,
+     "type": "string"
+    },
+    {
+     "flag": "--ir-file",
+     "name": "ir_file",
+     "positional": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Check one chunk IR of a basic code: parse, coverage, cross-references, vocabulary (F6.3)",
+   "summary_ko": "기본법 한 묶음의 IR 파일을 구문, 범위, 상호 참조, 어휘로 검사함 (F6.3)",
+   "target": "tool_analysis_codes_build_check"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.codes-build-coverage",
+   "inputs": [],
+   "kind": "tool",
+   "name": "codes-build-coverage",
+   "options": {
+    "code": {
+     "help": "which of the six basic codes (one of the choices)",
+     "help_ko": "여섯 기본법 가운데 하나를 지정합니다.",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--code",
+     "name": "code",
+     "positional": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Code-level coverage of the accepted IR of a basic code (F6.3)",
+   "summary_ko": "채택된 IR이 기본법을 얼마나 덮는지 법 단위로 셈 (F6.3)",
+   "target": "tool_analysis_codes_build_coverage"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.codes-build-init",
+   "inputs": [],
+   "kind": "tool",
+   "name": "codes-build-init",
+   "options": {
+    "code": {
+     "help": "which of the six basic codes (one of the choices)",
+     "help_ko": "여섯 기본법 가운데 하나를 지정합니다.",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--code",
+     "name": "code",
+     "positional": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Write the empty Lean module of a basic code (registry, review sheet) from the accepted IR (F6.3)",
+   "summary_ko": "채택된 IR로 기본법의 빈 Lean 모듈(등록부, 검토표)을 씀 (F6.3)",
+   "target": "tool_analysis_codes_build_init"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.codes-chunks",
+   "inputs": [],
+   "kind": "tool",
+   "name": "codes-chunks",
+   "options": {},
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Ordered chunks of about 20 live articles per code, cut at part/chapter/section boundaries, with a resumable state.json (F6.5)",
+   "summary_ko": "여섯 기본법을 편·장·절 경계에서 끊어 조문 20개 안팎의 순서 있는 묶음으로 나누고 재개 가능한 state.json을 씀 (F6.5)",
+   "target": "tool_analysis_codes_chunks"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.codes-judge-packets",
+   "inputs": [
+    {
+     "artifact": "units",
+     "from": [
+      "collection.enumerate"
+     ],
+     "option": "--units",
+     "required": true,
+     "self": false
+    }
+   ],
+   "kind": "tool",
+   "name": "codes-judge-packets",
+   "options": {
+    "units": {
+     "help": "units records jsonl (PLAN_F6 section 5)",
+     "help_ko": "단위 기록 jsonl 파일을 지정합니다(PLAN_F6 5절).",
+     "multiple": false,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--units",
+     "name": "units",
+     "positional": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Seeded stratified sample of basic-code units and blind judge packets with rubric and seeded mutants (F6.6)",
+   "summary_ko": "기본법 단위에서 층화 표본을 시드로 뽑아 눈가림 판정 묶음, 평가표, 심은 변형본을 만듦 (F6.6)",
+   "target": "tool_analysis_codes_judge_packets"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.codes-judge-read",
+   "inputs": [],
+   "kind": "tool",
+   "name": "codes-judge-read",
+   "options": {
+    "verdicts": {
+     "help": "verdict files written by the judge",
+     "help_ko": "판정자가 쓴 판정 파일을 지정합니다.",
+     "multiple": true,
+     "type": "string"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "--verdicts",
+     "name": "verdicts",
+     "positional": false,
+     "type": "string"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Read the judge verdict files and print the summary (F6.6)",
+   "summary_ko": "판정자가 쓴 판정 파일을 읽어 요약을 냄 (F6.6)",
+   "target": "tool_analysis_codes_judge_read"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.codes-record-check",
+   "inputs": [],
+   "kind": "tool",
+   "name": "codes-record-check",
+   "options": {
+    "files": {
+     "help": "interpretation record files (units.jsonl) to validate",
+     "help_ko": "검증할 해석 기록 파일(units.jsonl)을 지정합니다.",
+     "multiple": true,
+     "type": "path"
+    }
+   },
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [
+    {
+     "flag": "files",
+     "name": "files",
+     "positional": true,
+     "type": "path"
+    }
+   ],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Validate interpretation records (units.jsonl) of the basic codes against schemas/codes_unit.v1.json (F6.2)",
+   "summary_ko": "기본법 해석 기록(units.jsonl)을 schemas/codes_unit.v1.json에 맞춰 검증함 (F6.2)",
+   "target": "tool_analysis_codes_record_check"
+  },
+  {
+   "env": [
+    "APPDATA",
+    "ConEmuANSI",
+    "LAWLEAN_DATA",
+    "LAWLEAN_OUT",
+    "LAWLEAN_PROGRESS",
+    "LAWLEAN_PROGRESS_PHASE",
+    "LAWLEAN_REPO",
+    "LAWLEAN_SETTINGS_FILE",
+    "LAWLEAN_TUI",
+    "LAWLEAN_USER_CONFIG",
+    "LAWLEAN_VERBOSE",
+    "LAWLEAN_WORKERS_MAX",
+    "LAWLEAN_WORKSPACE",
+    "NO_COLOR",
+    "TERM",
+    "TERM_PROGRAM",
+    "WT_SESSION",
+    "XDG_CONFIG_HOME"
+   ],
+   "group": "analysis",
+   "id": "analysis.codes-units",
+   "inputs": [],
+   "kind": "tool",
+   "name": "codes-units",
+   "options": {},
+   "outputs": [
+    {
+     "artifact": "tool_output",
+     "declared": false,
+     "optional": true,
+     "paths": [
+      "tool/"
+     ]
+    }
+   ],
+   "required_options": [],
+   "resource_class": "cpu",
+   "secrets": [],
+   "summary": "Exact unit list of the six basic codes at the corpus pin: ids, normalized text hashes, deleted flags, addenda future tags (F6.1)",
+   "summary_ko": "여섯 기본법(헌법·민법·상법·형법·민사소송법·형사소송법)의 조·항·호·목을 핀 시점 그대로 나열하고 본문 해시, 삭제 표시, 부칙 시행 예정 표지를 붙임 (F6.1)",
+   "target": "tool_analysis_codes_units"
   },
   {
    "env": [

@@ -156,3 +156,35 @@ def test_resolver_conventions():
     assert repair("1", [A(5), P(1)], [], ex)[1:3] == ([A(5)], "single_paragraph")
     assert repair("1", [A(7)], [("9", [A(7)], "X", "earlier_named_law")], ex) == ("9", [A(7)], "earlier_named_law", "X")
     assert repair("1", [A(8)], [], ex)[1:3] == ([A(8)], "")
+
+
+def _treaty_ctx(on):
+    from lawlean.graph.refs import treaty_index
+    ctx = Ctx("SELF", "PARENT", "PARENT", (10, 0), 2)
+    if on:
+        ctx.treaties = treaty_index({"7": {"serial": "7", "title": "대한민국과 칠레공화국 간의 자유무역협정", "number": "1"}})
+    return ctx
+
+
+TREATY_TEXT = "「대한민국과 칠레공화국 간의 자유무역협정」 제2.11조에 따라 「개인정보 보호법」 제15조"
+
+
+def _dump(ctx):
+    return [(r.kind, r.surface, r.via, r.law_id, r.parts, r.extra)
+            for r in iter_refs(TREATY_TEXT, ctx, lambda n: NAMES.get(__import__("lawlean.corpus.ids", fromlist=["x"]).normalize_title(n)))]
+
+
+def test_treaty_option_off_is_unchanged():
+    off = _dump(_treaty_ctx(False))
+    assert off == _dump(Ctx("SELF", "PARENT", "PARENT", (10, 0), 2))
+    assert all(v != "treaty" and "treaty" not in e for _, _, v, _, _, e in off)
+
+
+def test_treaty_option_on_resolves_name():
+    on = _dump(_treaty_ctx(True))
+    first = on[0]
+    assert first[2] == "treaty" and first[3] is None
+    assert first[5]["treaty"] == {"class": "resolved", "serials": ["7"], "article": "2.11"}
+    # the law reference is untouched, and everything but the treaty tag equals the off output
+    off = _dump(_treaty_ctx(False))
+    assert on[1:] == off[1:] and on[0][:2] == off[0][:2]
