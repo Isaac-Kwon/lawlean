@@ -6,6 +6,7 @@ A run is `in` (exported), `out` (referenced by run id and sha256 only) or `unpla
 from __future__ import annotations
 
 import fnmatch
+import hashlib
 import json
 import re
 from dataclasses import dataclass, field
@@ -17,8 +18,8 @@ _DIRNAME = re.compile(r"^\d{8}-\d{6}-(?P<stage>.+)-[0-9a-f]{4}$")
 
 @dataclass
 class Placement:
-    scope: str                    # in | out | unplaced
-    producer: str | None = None   # track name, when scope == in
+    scope: str                    # in | study | out | unplaced | skipped
+    producer: str | None = None   # track name (scope in) or study producer (scope study)
     reason: str = ""
     stage: str = ""
     stage_source: str = ""        # manifest | dirname | none
@@ -29,13 +30,27 @@ class Placement:
 class StageMap:
     doc: dict
     _model_rules: list = field(default_factory=list)
+    _study_rules: list = field(default_factory=list)
+    override_sha256: str | None = None
     _law_rules: list = field(default_factory=list)
 
     @classmethod
-    def load(cls, path: Path | None = None) -> "StageMap":
+    def load(cls, path: Path | None = None, override: Path | None = None) -> "StageMap":
+        """`override`: a JSON file {"stages": {stage: entry}, "runs": {run_id: entry}, "model_rules": [...],
+        "study_model_rules": [...]} applied over the map, so a host can fix placements without code changes."""
         doc = json.loads((path or MAP_FILE).read_text(encoding="utf-8"))
-        m = cls(doc)
+        sha = None
+        if override:
+            raw = override.read_bytes()
+            sha = hashlib.sha256(raw).hexdigest()
+            ov = json.loads(raw.decode("utf-8"))
+            doc["stages"] = {**doc["stages"], **ov.get("stages", {})}
+            doc["run_overrides"] = ov.get("runs", {})
+            doc["model_rules"] = list(ov.get("model_rules", [])) + doc["model_rules"]
+            doc["study_model_rules"] = list(ov.get("study_model_rules", [])) + doc.get("study_model_rules", [])
+        m = cls(doc, override_sha256=sha)
         m._model_rules = [(re.compile(r["pattern"]), r["producer"], r["id"]) for r in doc["model_rules"]]
+        m._study_rules = [(re.compile(r["pattern"]), r["producer"], r["id"]) for r in doc.get("study_model_rules", [])]
         m._law_rules = [re.compile(p) for p in doc["law_path_rules"]]
         return m
 
@@ -82,19 +97,21 @@ class StageMap:
         if not stage:
             p.reason = "no stage in manifest or directory name" if manifest else "no manifest and no stage in the directory name"
             return p
-        entry = self.doc["stages"].get(stage)
+        entry = self.doc.get("run_overrides", {}).get(dirname) or self.doc["stages"].get(stage)
         if entry is None:
             p.reason = "stage not in stage_map.json"
             return p
         if entry["scope"] == "out":
             p.scope, p.reason = "out", entry.get("reason", "")
             return p
-        for rx, producer, rid in self._model_rules:
+        scope = entry["scope"]
+        rules = (self._study_rules + self._model_rules) if scope == "study" else self._model_rules
+        for rx, producer, rid in rules:
             if model and rx.search(model):
-                p.scope, p.producer, p.reason = "in", producer, f"model rule {rid}"
+                p.scope, p.producer, p.reason = scope, producer, f"model rule {rid}"
                 return p
         if entry.get("producer"):
-            p.scope, p.producer, p.reason = "in", entry["producer"], f"stage {stage}"
+            p.scope, p.producer, p.reason = scope, entry["producer"], f"stage {stage}"
             return p
         p.reason = "stage has no default producer and no model rule matched"
         return p

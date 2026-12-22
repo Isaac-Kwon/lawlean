@@ -8,12 +8,20 @@ from .scan import RunRec, split_plan
 from .stagemap import StageMap
 
 TOP = 15
+STUDIES = "studies"
+
+
+def domain(r: RunRec) -> str:
+    """Dedupe domain and blob directory of a run: its producer track, or `studies` for the study section."""
+    return STUDIES if r.placement.scope == "study" else r.placement.producer
 
 
 def measure(recs: list[RunRec], smap: StageMap, top: int = TOP) -> dict:
     thr, limit = smap.split_threshold, smap.github_limit
-    tracks = {t: {"files": 0, "bytes": 0, "unique_files": 0, "unique_bytes": 0, "runs": 0} for t in smap.tracks}
-    seen: dict[str, dict[str, int]] = {t: {} for t in smap.tracks}
+    doms = [*smap.tracks, STUDIES]
+    tracks = {t: {"files": 0, "bytes": 0, "unique_files": 0, "unique_bytes": 0, "runs": 0} for t in doms}
+    seen: dict[str, dict[str, int]] = {t: {} for t in doms}
+    skipped = []
     stages: dict[tuple[str, str], dict] = {}
     allfiles, unplaced, out_scope = [], [], defaultdict(lambda: {"runs": 0, "bytes": 0, "reason": ""})
     for r in recs:
@@ -21,27 +29,31 @@ def measure(recs: list[RunRec], smap: StageMap, top: int = TOP) -> dict:
         if p.scope == "unplaced":
             unplaced.append({"run_id": r.run_id, "stage": p.stage, "model": p.model, "reason": p.reason})
             continue
+        if p.scope == "skipped":
+            skipped.append({"run_id": r.run_id, "stage": p.stage, "status": r.status, "reason": p.reason})
+            continue
         if p.scope == "out":
             o = out_scope[p.stage]
             o["runs"] += 1
             o["bytes"] += r.out_bytes
             o["reason"] = p.reason
             continue
-        t = tracks[p.producer]
+        dom = domain(r)
+        t = tracks[dom]
         t["runs"] += 1
-        s = stages.setdefault((p.producer, p.stage), {"runs": 0, "files": 0, "bytes": 0, "new_unique_bytes": 0})
+        s = stages.setdefault((dom, p.stage), {"runs": 0, "files": 0, "bytes": 0, "new_unique_bytes": 0})
         s["runs"] += 1
         for f in r.files:
             t["files"] += 1
             t["bytes"] += f.size
             s["files"] += 1
             s["bytes"] += f.size
-            if f.sha256 not in seen[p.producer]:
-                seen[p.producer][f.sha256] = f.size
+            if f.sha256 not in seen[dom]:
+                seen[dom][f.sha256] = f.size
                 t["unique_files"] += 1
                 t["unique_bytes"] += f.size
                 s["new_unique_bytes"] += f.size
-            allfiles.append((p.producer, r, f))
+            allfiles.append((dom, r, f))
     largest = sorted(allfiles, key=lambda x: -x[2].size)[:top]
     over = [x for x in allfiles if x[2].size > thr]
     splits, seen_split = [], set()
@@ -73,6 +85,7 @@ def measure(recs: list[RunRec], smap: StageMap, top: int = TOP) -> dict:
         "split_by_law": [s for s in splits if s["action"] == "split_by_law"],
         "unsplittable_over_threshold": [s for s in splits if s["action"] == "unsplittable"],
         "unplaced": unplaced,
+        "skipped_non_complete": skipped,
         "out_of_scope": {k: v for k, v in sorted(out_scope.items())},
     }
 
@@ -103,6 +116,9 @@ def report_lines(rep: dict) -> list[str]:
         out.append(f"  split by {s['by']}: {s['run_id']}/{s['file']} {human(s['bytes'])} into {s['parts']} parts (largest {human(s['largest_part'])})")
     for s in rep["unsplittable_over_threshold"]:
         out.append(f"  UNSPLITTABLE: {s['run_id']}/{s['file']} {human(s['bytes'])} ({s['why']})")
+    if rep["skipped_non_complete"]:
+        out += ["", f"skipped (not complete): {len(rep['skipped_non_complete'])}"]
+        out += [f"  {u['run_id']}  {u['reason']}" for u in rep["skipped_non_complete"]]
     out += ["", f"unplaced runs: {len(rep['unplaced'])}"]
     for u in rep["unplaced"]:
         out.append(f"  {u['run_id']}  stage={u['stage'] or '-'}  {u['reason']}")

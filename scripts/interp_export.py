@@ -4,6 +4,8 @@
 
   python scripts/interp_export.py measure [RUNS_ROOT] [--out DIR] [--json] [--plain]
   python scripts/interp_export.py index   [RUNS_ROOT] [--out DIR] [--plain]
+  python scripts/interp_export.py write   [RUNS_ROOT] [--dest DIR] [--dry-run] [--split-bytes N] [--plain]
+common options: --producer-override FILE (fix placements without code changes), --complete-only (skip runs whose status is not complete)
 
 measure  sizes the in-scope output per producer track (harness, batch, haiku, free) and stage, raw and deduplicated by
          sha256 within a track, lists the largest files, the files over 50 MB and the files an export would split by law
@@ -11,6 +13,11 @@ measure  sizes the in-scope output per producer track (harness, batch, haiku, fr
 index    the stage index per law and track (stages.json: stage, run id, producer, model, date, sha256 and size of each file,
          counts, diff stats against the previous stage), the runs referenced by id and sha256 only, and the runs the map
          cannot place. Writes no blobs (data_index run).
+write     the export itself: blobs (content-addressed per track, `studies` for the study section, files over 50 MB split by
+         law with the order to rejoin them; each split is rejoined and checked against the whole-file sha256), the
+         stage indexes per law and track, `studies/<stage>/stages.json`, out_of_scope.json (images as "assets"),
+         unplaced.json, skipped.json. Into DIR when given (never lawlean-data by default; a path naming lawlean-data needs
+         --allow-data-repo), otherwise into a new data_export run. --dry-run plans and writes nothing.
 RUNS_ROOT defaults to out/runs of the workspace. The stage-to-track mapping is lawlean/interp_export/stage_map.json.
 Layout: docs/interp-export.md.
 Progress: a live table on a terminal, one line per run otherwise (--plain / --no-tui).
@@ -37,11 +44,20 @@ def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name, helptext in (("measure", "size the in-scope output per producer and stage (writes no export)"),
-                           ("index", "write the stage indexes per law and track (no blobs)")):
+                           ("index", "write the stage indexes per law and track (no blobs)"),
+                           ("write", "write the export: blobs, split files and indexes")):
         p = sub.add_parser(name, help=helptext)
         p.add_argument("runs_root", nargs="?", type=Path, help="directory of run directories (default: out/runs of the workspace)")
         p.add_argument("--map", type=Path, default=None, help="stage map file (default: the one in the package)")
-        p.add_argument("--out", type=Path, help="write the outputs here instead of a new run directory")
+        p.add_argument("--producer-override", type=Path, help="JSON file with stage, run and model-rule placements applied over the stage map")
+        p.add_argument("--complete-only", action="store_true", help="skip runs whose manifest status is not complete (running, failed, ...)")
+        if name != "write":
+            p.add_argument("--out", type=Path, help="write the outputs here instead of a new run directory")
+        else:
+            p.add_argument("--dest", type=Path, help="directory to write the export into (default: a new data_export run directory)")
+            p.add_argument("--dry-run", action="store_true", help="plan the export and print the counts; write nothing")
+            p.add_argument("--split-bytes", type=int, default=None, help="split files above this many bytes by law (default: the map's 50 MB)")
+            p.add_argument("--allow-data-repo", action="store_true", help="allow a destination whose path names lawlean-data")
         p.add_argument("--plain", "--no-tui", action="store_true", help="plain status lines instead of the live table")
         if name == "measure":
             p.add_argument("--json", action="store_true", help="print the report as JSON instead of text")
@@ -72,24 +88,33 @@ def main(argv: list[str] | None = None) -> int:
     if not root.is_dir():
         print(f"runs root not found: {root}", file=sys.stderr)
         return 2
-    smap = StageMap.load(a.map)
+    smap = StageMap.load(a.map, a.producer_override)
     status = tui.Status(f"interp_export {a.cmd}", ["runs"], plain=a.plain)
-    recs = scan.scan(root, smap, lambda name, i, n: status.set("runs", i, n, name))
-    stage = "data_measure" if a.cmd == "measure" else "data_index"
+    recs = scan.scan(root, smap, lambda name, i, n: status.set("runs", i, n, name), a.complete_only)
+    stage = {"measure": "data_measure", "index": "data_index", "write": "data_export"}[a.cmd]
     rep = ms.measure(recs, smap, getattr(a, "top", ms.TOP))
-    rep.update(runs_root=root.name, map_sha256=runio.sha256(a.map or MAP_FILE))
+    rep.update(runs_root=root.name, map_sha256=runio.sha256(a.map or MAP_FILE),
+               override_sha256=smap.override_sha256, complete_only=a.complete_only)
+    if a.cmd == "write":
+        return write_cmd(a, ws, root, smap, recs, rep, status, stage)
     docs = idx.build_indexes(recs, smap) if a.cmd == "index" else {}
 
     def produce(dest: Path, add) -> None:
         atomicio.write_text(add("measure.json", "interp_export_measure"), _jdump(rep))
         atomicio.write_text(add("measure.txt", "interp_export_measure"), "\n".join(ms.report_lines(rep)) + "\n")
+        for st, doc in idx.build_study_indexes(recs, smap).items() if a.cmd == "index" else []:
+            p = add(f"studies/{st}/stages.json", "interp_export_stages")
+            p.parent.mkdir(parents=True, exist_ok=True)
+            atomicio.write_text(p, _jdump(doc))
         for (law, track), doc in docs.items():
             p = add(f"laws/{law}/{track}/stages.json", "interp_export_stages")
             p.parent.mkdir(parents=True, exist_ok=True)
             atomicio.write_text(p, _jdump(doc))
         if a.cmd == "index":
             refs = [{"run_id": r.run_id, "stage": r.placement.stage, "reason": r.placement.reason, "bytes": r.out_bytes,
-                     "manifest_sha256": r.manifest_sha256} for r in recs if r.placement.scope == "out"]
+                     "manifest_sha256": r.manifest_sha256,
+                     "category": "assets" if r.placement.stage == "assets" else "out_of_scope"}
+                    for r in recs if r.placement.scope == "out"]
             top = {"schema": "lawlean.interp-export-index/v1", "map_sha256": rep["map_sha256"], "tracks": smap.tracks,
                    "laws": {f"{law}/{track}": len(d["entries"]) for (law, track), d in docs.items()}}
             atomicio.write_text(add("index.json", "interp_export_stages"), _jdump(top))
@@ -116,6 +141,48 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print("\n".join(ms.report_lines(rep)))
     print(f"report: {where}")
+    return 0
+
+
+def _tree(d: Path) -> tuple[int, int]:
+    files = [p for p in d.rglob("*") if p.is_file()]
+    return len(files), sum(p.stat().st_size for p in files)
+
+
+def write_cmd(a, ws: Path, root: Path, smap: StageMap, recs, rep: dict, status, stage: str) -> int:
+    from lawlean.interp_export import writer
+    prog = lambda name, i, n: status.set(name, i, n)        # noqa: E731
+    status.rows.append("blobs")
+    status.state["blobs"] = (0, 0, "")
+    if a.dry_run:
+        res = writer.export(recs, smap, Path("(dry-run)"), dry=True, split_bytes=a.split_bytes, progress=prog)
+        print(json.dumps(res.asdict(), ensure_ascii=False, indent=1))
+        return 0
+    if a.dest:
+        if "lawlean-data" in a.dest.resolve().as_posix() and not a.allow_data_repo:
+            print("refusing a destination that names lawlean-data (use --allow-data-repo after review)", file=sys.stderr)
+            return 2
+        a.dest.mkdir(parents=True, exist_ok=True)
+        res = writer.export(recs, smap, a.dest, split_bytes=a.split_bytes, progress=prog)
+        where, tree = a.dest, _tree(a.dest)
+    else:
+        params = {"command": "interp_export.py write", "runs_root": root.name, "map_sha256": rep["map_sha256"],
+                  "override_sha256": rep["override_sha256"], "complete_only": a.complete_only,
+                  "split_bytes": a.split_bytes or smap.split_threshold}
+        inputs = [p for p in (r.dir / "manifest.json" for r in recs if r.manifest_sha256) if _under(p, ws)]
+        with stage_run(ws, stage, params, inputs, {}) as sr:
+            dest = sr.dir / "export"
+            dest.mkdir()
+            res = writer.export(recs, smap, dest, split_bytes=a.split_bytes, progress=prog)
+            atomicio.write_text(sr.output("measure.json", "interp_export_measure"), _jdump(rep))
+            sr.output("export", "interp_export")
+            tree = _tree(dest)
+            sr.counts = {"unit": "file", "total": tree[0]}
+            where = sr.dir
+        _add_file_key(where)
+    status.done()
+    print(json.dumps({**res.asdict(), "tree_files": tree[0], "tree_bytes": tree[1]}, ensure_ascii=False, indent=1))
+    print(f"export: {where}")
     return 0
 
 

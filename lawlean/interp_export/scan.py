@@ -71,7 +71,8 @@ def _walk(d: Path) -> list[tuple[str, Path]]:
     return sorted(out)
 
 
-def scan(root: Path, smap: StageMap, progress: Callable[[str, int, int], None] | None = None) -> list[RunRec]:
+def scan(root: Path, smap: StageMap, progress: Callable[[str, int, int], None] | None = None,
+         complete_only: bool = False) -> list[RunRec]:
     dirs = sorted(p for p in root.iterdir() if p.is_dir())
     recs: list[RunRec] = []
     for i, d in enumerate(dirs):
@@ -87,17 +88,23 @@ def scan(root: Path, smap: StageMap, progress: Callable[[str, int, int], None] |
                      str((manifest or {}).get("status", "")) if manifest else "",
                      hash_file(mp)[0] if mp.is_file() else None)
         files = _walk(d)
-        if place.scope == "in":
+        exts = set(smap.doc.get("asset_exts", []))
+        if place.scope == "unplaced" and not place.stage and files and all(Path(r).suffix.lower() in exts for r, _ in files):
+            place.scope, place.stage, place.reason = "out", "assets", "assets (images only)"
+        if complete_only and place.scope in ("in", "study") and rec.status in smap.doc.get("noncomplete_status", []):
+            place.reason = f"{place.scope} {place.producer}: status {rec.status}"
+            place.scope = "skipped"
+        if place.scope in ("in", "study"):
             kept = [(r, p) for r, p in files if not smap.excluded(r)]
             param_laws = smap.laws_of_params(manifest)
             path_laws = {r: smap.law_of_path(r) for r, _ in kept}
             known = sorted({v for v in path_laws.values() if v} | set(param_laws))
             for r, p in kept:
                 sha, lines = hash_file(p)
-                law = path_laws[r] or (known[0] if len(known) == 1 else "_run")
+                law = (path_laws[r] or "") if place.scope == "study" else (path_laws[r] or (known[0] if len(known) == 1 else "_run"))
                 rec.files.append(FileRec(r, p, p.stat().st_size, sha, lines, law))
             rec.laws = sorted({f.law for f in rec.files})
-        else:
+        elif place.scope != "skipped":
             rec.out_bytes = sum(p.stat().st_size for _, p in files)
         recs.append(rec)
         if progress:
@@ -108,6 +115,8 @@ def scan(root: Path, smap: StageMap, progress: Callable[[str, int, int], None] |
 
 def entry_files(rec: RunRec, law: str) -> list[FileRec]:
     """Files of `rec` listed under `law`: the files of that law, plus manifest.json (every law of the run)."""
+    if rec.placement.scope == "study":
+        return list(rec.files)
     return [f for f in rec.files if f.law == law or f.rel == "manifest.json"]
 
 

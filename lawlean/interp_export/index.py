@@ -53,7 +53,51 @@ def diff_stats(prev: list[FileRec], cur: list[FileRec]) -> dict:
             "lines_added": la, "lines_removed": lr, "lines_exact": exact}
 
 
-def build_indexes(recs: list[RunRec], smap: StageMap) -> dict[tuple[str, str], dict]:
+def make_entry(r: RunRec, files: list[FileRec], track: str, splits: dict | None, with_law: bool = False) -> tuple[dict, list[FileRec]]:
+    man = next((f for f in files if f.rel == "manifest.json"), None)
+    body = [f for f in files if f.rel != "manifest.json"]
+    dom = "studies" if r.placement.scope == "study" else track
+
+    def fe(f: FileRec) -> dict:
+        d = {"path": f.rel, "sha256": f.sha256, "size": f.size, "lines": f.lines}
+        if with_law:
+            d["law"] = f.law or None
+        sp = (splits or {}).get((dom, f.sha256))
+        if sp:
+            d["split"] = sp
+        return d
+
+    e = {"stage": r.placement.stage, "run_id": r.run_id, "producer": track, "model": r.placement.model or None,
+         "date": r.created, "status": r.status or None, "placed_by": r.placement.reason,
+         "manifest": {"sha256": man.sha256, "size": man.size} if man else None,
+         "files": [fe(f) for f in body],
+         "counts": {"files": len(body), "bytes": sum(f.size for f in body), "lines": sum(f.lines or 0 for f in body)},
+         "diff": None}
+    return e, body
+
+
+def build_study_indexes(recs: list[RunRec], smap: StageMap, splits: dict | None = None) -> dict[str, dict]:
+    """{stage: stage index} of the studies section (not filed by law; a file carries `law` only when its path names one)."""
+    groups: dict[str, list[RunRec]] = defaultdict(list)
+    for r in recs:
+        if r.placement.scope == "study":
+            groups[r.placement.stage].append(r)
+    docs = {}
+    for stage, items in sorted(groups.items()):
+        entries, prev = [], None
+        for r in items:
+            e, body = make_entry(r, list(r.files), r.placement.producer, splits, with_law=True)
+            if prev is not None:
+                d = diff_stats(prev[1], body)
+                d["prev_run"], d["prev_stage"] = prev[0].run_id, prev[0].placement.stage
+                e["diff"] = d
+            entries.append(e)
+            prev = (r, body)
+        docs[stage] = {"schema": SCHEMA, "section": "studies", "stage": stage, "entries": entries}
+    return docs
+
+
+def build_indexes(recs: list[RunRec], smap: StageMap, splits: dict | None = None) -> dict[tuple[str, str], dict]:
     """{(law, track): stage index document}. Runs are in chronological order; one entry per run and law."""
     groups: dict[tuple[str, str], list[tuple[RunRec, list[FileRec]]]] = defaultdict(list)
     for r in recs:
@@ -65,15 +109,7 @@ def build_indexes(recs: list[RunRec], smap: StageMap) -> dict[tuple[str, str], d
     for (law, track), items in sorted(groups.items()):
         entries, prev = [], None
         for r, files in items:
-            man = next((f for f in files if f.rel == "manifest.json"), None)
-            body = [f for f in files if f.rel != "manifest.json"]
-            e = {"stage": r.placement.stage, "run_id": r.run_id, "producer": track, "model": r.placement.model or None,
-                 "date": r.created, "status": r.status or None, "placed_by": r.placement.reason,
-                 "manifest": {"sha256": man.sha256, "size": man.size} if man else None,
-                 "files": [{"path": f.rel, "sha256": f.sha256, "size": f.size, "lines": f.lines} for f in body],
-                 "counts": {"files": len(body), "bytes": sum(f.size for f in body),
-                            "lines": sum(f.lines or 0 for f in body)},
-                 "diff": None}
+            e, body = make_entry(r, files, track, splits)
             if prev is not None:
                 d = diff_stats(prev[1], body)
                 d["prev_run"], d["prev_stage"] = prev[0].run_id, prev[0].placement.stage

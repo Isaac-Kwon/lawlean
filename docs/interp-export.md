@@ -1,12 +1,16 @@
 # Interpretation export (per law, four producer tracks)
 
-Prepares the interpretation outputs of every producer for the public data repository. This page is the layout contract. The
-current commands only measure and write stage indexes; writing blobs into the data repository is a later step after review.
+Prepares the interpretation outputs of every producer for the public data repository. This page is the layout contract.
+`write` produces the export into a target directory given by the caller (or into a new run); it never defaults to the data
+repository, and a path naming `lawlean-data` needs `--allow-data-repo`.
 
 ```
 python scripts/interp_export.py measure [RUNS_ROOT]     # sizes, no export        (lawlean-cli export interp-measure)
 python scripts/interp_export.py index   [RUNS_ROOT]     # stage indexes, no blobs (lawlean-cli export interp-index)
+python scripts/interp_export.py write   [RUNS_ROOT] [--dest DIR] [--dry-run] [--split-bytes N]   # (export interp-write)
 ```
+
+All three take `--producer-override FILE` and `--complete-only`.
 
 `RUNS_ROOT` is any directory of run directories (default `out/runs` of the workspace), so a larger run store is measured
 by passing its path. Without `--out` the report is a run (`data_measure`, `data_index`) with a `manifest.json`
@@ -23,6 +27,10 @@ Four tracks per law, kept side by side and never merged:
 | `haiku` | Anthropic haiku runs |
 | `free` | the no-harness Fable conversion (Lean files, NOTES, coverage, relations, review records) |
 
+Producers are a per-law axis only. `harness` means lawlean's own pipeline code produced or judged the units. Label and design
+studies run by agent prompts (Fable labelling, gold sets) are not interpretation tracks: they go to the separate `studies/`
+section (below), with `producer` `fable-agent` when the model is Fable.
+
 ## Placement is data
 
 `lawlean/interp_export/stage_map.json` decides, per run, from `manifest.json` (stage, model fields):
@@ -32,8 +40,21 @@ Four tracks per law, kept side by side and never merged:
    deterministic analyses, API caches, model score dumps);
 3. `model_rules` (regex on backend and model name) place a run in `haiku` or `batch`, whatever its stage;
 4. otherwise the stage's default producer is used;
-5. anything else (unknown stage, no manifest and no stage in the name, a stage without default and no model match) is
+5. a stage marked `study` is filed under `studies/<stage>/` (its own blob domain `blobs/studies/`); the producer is
+   `fable-agent` when the model text matches `study_model_rules`, else the other model rules, else the stage default;
+6. a run directory with no manifest, no stage in its name and only images is out of scope with category `assets`;
+7. anything else (unknown stage, no manifest and no stage in the name, a stage without default and no model match) is
    `unplaced`: listed in the report and in `unplaced.json`, never exported.
+
+`--producer-override FILE` (JSON) is merged over the map without code changes:
+`{"stages": {stage: {"scope": "in|study|out", "producer": ...}}, "runs": {run_id: {...}}, "model_rules": [...],
+"study_model_rules": [...]}`; its sha256 is recorded in `index.json` and the run params. The rules read only these
+manifest fields (also listed in `manifest_fields_read` of the map), so they can be checked on another host:
+`stage.id` | `stage_id` | `stage`, `model` (string, or `backend`, `name`, `id`, `provider`), `status`, `created_at` | `started`,
+`params.code` | `params.codes`.
+
+`--complete-only` skips runs whose manifest status is in `noncomplete_status` (running, failed, interrupted, ...); they are
+listed in `skipped.json`. Without it such runs are exported and the status is recorded in each stage entry.
 
 The file also holds the exclude globs (build products, logs, `.lake`), the Korean code names to law slugs, the path
 rules that attribute a file to a law, and the size thresholds (split at 50 MB, GitHub refuses 100 MB).
@@ -51,17 +72,22 @@ interp/
   index.json                         tracks, laws, entry counts, stage_map sha256
   blobs/<track>/<aa>/<sha256>        content-addressed; one blob per distinct file content within a track
   laws/<law>/<track>/stages.json     the stage index (below)
-  out_of_scope.json                  runs referenced by run id, stage, reason, bytes and manifest sha256 only
-  unplaced.json                      runs the map cannot place
+  studies/<stage>/stages.json        same index for the study section (files carry `law` only when the path names one)
+  out_of_scope.json                  runs referenced by run id, stage, reason, bytes and manifest sha256 only; image folders
+                                     have category `assets`
+  unplaced.json, skipped.json        runs the map cannot place; runs skipped by --complete-only
+  not_written.json                   over-limit files that could not be split (none is silently dropped)
 ```
+Blob domains are the four tracks and `studies`.
 
 Identical files are stored once per track (`<aa>` is the first two hex digits of the sha256); the index points at them.
 Tracks do not share blobs, so a track can be removed or re-exported without touching the others.
 
-Files over 50 MB are split by law (a `.jsonl` whose rows carry a law key, from `law_json_keys`): the index entry lists the
-parts, each with its own blob (`parts: [{law, sha256, size}]`), and the whole file's sha256 so a reader can verify a rejoin.
-Files over the threshold that cannot be split (not line-oriented, or no law key) are reported by `measure` and need a
-decision before export.
+Files over 50 MB are split by law (a `.jsonl` whose rows carry a law key, from `law_json_keys`): the file entry in the index
+gets `split: {by, parts: [{law, sha256, size, lines, blob}], order, whole_sha256, whole_size}`. Rows of one law keep their
+file order inside a part; `order` is a run-length list `[[part index, row count], ...]` that restores the original row
+order. `write` rejoins every split file from its blobs and fails if the sha256 differs from `whole_sha256`.
+Files over the threshold that cannot be split (not line-oriented, or no law key) are reported by `measure` and are stored whole with a warning when under 100 MB and listed in `not_written.json` (not written) above it.
 
 ## Stage index (`stages.json`, `lawlean.interp-export-stages/v1`)
 
