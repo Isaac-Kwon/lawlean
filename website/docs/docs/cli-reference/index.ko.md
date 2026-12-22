@@ -1,6 +1,6 @@
 # 명령 레퍼런스
 
-`lawlean-cli schema --json`(`lawlean.cli-schema/v1`)에서 생성한 `lawlean-cli`의 모든 명령입니다. 그룹 9개, 명령 205개, 옵션 2531개를 담고 있습니다. 명령줄이 어떻게 만들어지는지는 [대화형 설명기](explorer.md)에서, 명령이 무엇을 읽고 쓰는지는 [명령 흐름](command-flow.md)에서 볼 수 있습니다.
+`lawlean-cli schema --json`(`lawlean.cli-schema/v1`)에서 생성한 `lawlean-cli`의 모든 명령입니다. 그룹 9개, 명령 208개, 옵션 2570개를 담고 있습니다. 명령줄이 어떻게 만들어지는지는 [대화형 설명기](explorer.md)에서, 명령이 무엇을 읽고 쓰는지는 [명령 흐름](command-flow.md)에서 볼 수 있습니다.
 
 | 그룹 | 명령 | 요약 |
 |---|---|---|
@@ -10,7 +10,7 @@
 | [`llm`](llm.md) | 16 | 모델 작업: 조문별 분석, 심볼릭 IR, 배치, 벤치마크. |
 | [`quality`](quality.md) | 13 | 답과 참조의 점검. |
 | [`lean`](lean.md) | 10 | Lean 생성, 컴파일, 검증. |
-| [`export`](export.md) | 6 | 데이터 공개: 내보내기 트리, 릴리스 묶음, 질의 카탈로그. |
+| [`export`](export.md) | 9 | 데이터 공개: 내보내기 트리, 릴리스 묶음, 질의 카탈로그. |
 | [`ml`](ml.md) | 9 | lawlean-ml의 전용 모델 (선택 설치 패키지). |
 | [`pipeline`](pipeline.md) | 3 | 여러 단계를 순서대로 이어 실행하는 묶음. |
 
@@ -26,7 +26,7 @@ lawlean이 읽는 모든 환경 변수입니다. 키는 비밀값이라 어디�
 | `LAWGO_OC` | user | `string` | 비밀값 | law.go.kr 공개 API의 OC 키. | 공개 API를 호출하는 명령은 안내 문구와 함께 멈춥니다. | 5 |
 | `LAWLEAN_BACKEND` | user | `ollama | openai | openrouter | anthropic` | `ollama` | 모델 백엔드. | ollama를 씁니다. | 17 |
 | `LAWLEAN_BACKENDS` | user | `path` |  | 백엔드 풀 설정 파일 (한도가 각각 다른 여러 접속 지점). | 백엔드 하나를 씁니다. | 17 |
-| `LAWLEAN_CC_STATUS` | user | `path` |  | Lean 머리말에 `-- court:` 줄로 넣을 헌법재판소 결정 표시가 든 cc_status.jsonl. | court 줄을 쓰지 않습니다. | 16 |
+| `LAWLEAN_CC_STATUS` | user | `path` |  | Lean 머리말에 `-- court:` 줄로 넣을 헌법재판소 결정 표시가 든 cc_status.jsonl. | court 줄을 쓰지 않습니다. | 19 |
 | `LAWLEAN_DATA` | user | `path` |  | 말뭉치(legalize-kr, admrule-kr, ordinance-kr)가 있는 디렉터리. | <작업 공간>/data를 씁니다 (또는 lawlean.toml의 경로). | 전체 |
 | `LAWLEAN_DESKTOP` | user | `path` |  | lawlean-gui가 시작할 lawlean-desktop 체크아웃. | 체크아웃 옆의 lawlean-desktop을 씁니다. | 없음 (진입점) |
 | `LAWLEAN_EFFORT` | user | `string` |  | Anthropic 백엔드의 추론 강도. | 모델의 기본값을 씁니다. | 17 |
@@ -35,7 +35,7 @@ lawlean이 읽는 모든 환경 변수입니다. 키는 비밀값이라 어디�
 | `LAWLEAN_KEEP_ALIVE` | user | `string` | `30m` | ollama가 모델을 메모리에 두는 시간. | 30m을 씁니다. | 17 |
 | `LAWLEAN_LANG` | user | `ko | en` |  | 터미널 UI 대시보드의 언어: ko 또는 en. | 로케일(LC_ALL, LC_MESSAGES, LANG)로 정합니다. 한국어면 ko, 아니면 en. | 없음 (진입점) |
 | `LAWLEAN_LANG_RETRY` | user | `integer` | `1` | 엉뚱한 언어로 온 답을 다시 묻는 횟수. | 1을 씁니다. | 17 |
-| `LAWLEAN_LAWS` | user | `path` |  | Lean 머리말에 쓰는 법령 이름이 든 laws.jsonl. | 체크아웃이나 작업 공간에서 가장 가까운 out/을 찾아 씁니다. | 17 |
+| `LAWLEAN_LAWS` | user | `path` |  | Lean 머리말에 쓰는 법령 이름이 든 laws.jsonl. | 체크아웃이나 작업 공간에서 가장 가까운 out/을 찾아 씁니다. | 20 |
 | `LAWLEAN_LOGPROBS` | user | `boolean` |  | 1이면 ollama에 로그 확률(라벨 신뢰도)을 요청합니다. | 요청하지 않습니다. | 17 |
 | `LAWLEAN_MAX_TOKENS` | user | `integer` |  | 모델 답변 하나의 최대 토큰 수. | 컨텍스트에 남은 만큼(ollama) 또는 16000(anthropic)을 씁니다. | 17 |
 | `LAWLEAN_ML_PATH` | user | `path` |  | lawlean-ml 체크아웃(선택 설치 ml 패키지) 디렉터리. | 체크아웃 옆에 lawlean-ml 폴더가 있으면 그것을 씁니다. | 9 |

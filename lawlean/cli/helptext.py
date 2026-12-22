@@ -207,6 +207,9 @@ BY_NAME: dict[str, str] = {
 BY_COMMAND: dict[str, dict[str, str]] = {
     "graph.lawmap-domain-table": {"write": "Rewrite vocab/ministry_domain.tsv from the ministries at the corpus pin.",
                                   "check": "Compare the table with what the rules make; exit 1 if it differs."},
+    "export.interp-measure": {"producer_override": "JSON file with stage, run and model-rule placements applied over the stage map (fixes a mismatch without code changes).", "complete_only": "Skip runs whose manifest status is not complete (running, failed, interrupted).", "runs_root": "Directory of run directories to scan (default: out/runs of the workspace).", "map": "Stage map file that places runs into producer tracks (default: the one in the package).", "top": "How many of the largest files to list.", "json": "Print the report as JSON instead of text."},
+    "export.interp-index": {"producer_override": "JSON file with stage, run and model-rule placements applied over the stage map (fixes a mismatch without code changes).", "complete_only": "Skip runs whose manifest status is not complete (running, failed, interrupted).", "runs_root": "Directory of run directories to scan (default: out/runs of the workspace).", "map": "Stage map file that places runs into producer tracks (default: the one in the package)."},
+    "export.interp-write": {"producer_override": "JSON file with stage, run and model-rule placements applied over the stage map (fixes a mismatch without code changes).", "complete_only": "Skip runs whose manifest status is not complete (running, failed, interrupted).", "runs_root": "Directory of run directories to scan (default: out/runs of the workspace).", "map": "Stage map file that places runs into producer tracks (default: the one in the package).", "dest": "Directory to write the export into (default: a new data_export run directory; never lawlean-data unless allowed).", "dry_run": "Plan the export and print the counts; write nothing.", "split_bytes": "Split files above this many bytes by law (default: 50 MB from the stage map).", "allow_data_repo": "Allow a destination whose path names lawlean-data."},
     "graph.compare-graphs": {"out": "Directory with the pinned graph, for lookups.", "to": "Directory the comparison is written to."},
     "llm.batch-list": {"json": "Print the batches as JSON."},
     "lean.to-korean": {"lean": "Lean files to read (a norm or a declaration each gets a Korean reading); or use --law.",
@@ -339,6 +342,16 @@ STAGE_PARAM: dict[tuple[str, str], str] = {
 
 # Korean help text for every English help text above (and the texts written in schema.py), keyed by the English text.
 KO: dict[str, str] = {
+    "JSON file with stage, run and model-rule placements applied over the stage map (fixes a mismatch without code changes).": "단계 지도 위에 덮어 쓸 단계, 실행, 모델 규칙 배치를 담은 JSON 파일 (코드를 고치지 않고 어긋남을 바로잡음).",
+    "Skip runs whose manifest status is not complete (running, failed, interrupted).": "매니페스트 상태가 완료가 아닌 실행(진행 중, 실패, 중단)을 건너뜀.",
+    "Directory to write the export into (default: a new data_export run directory; never lawlean-data unless allowed).": "내보내기를 쓸 디렉터리 (기본값: 새 내보내기 실행 디렉터리, 허용하지 않으면 lawlean-data에는 쓰지 않음).",
+    "Plan the export and print the counts; write nothing.": "내보내기를 계획해 개수만 출력하고 아무것도 쓰지 않음.",
+    "Split files above this many bytes by law (default: 50 MB from the stage map).": "이 바이트 수를 넘는 파일을 법령별로 나눔 (기본값: 단계 지도의 50 MB).",
+    "Allow a destination whose path names lawlean-data.": "경로에 lawlean-data가 든 대상 디렉터리를 허용함.",
+    "Print the report as JSON instead of text.": "보고서를 글 대신 JSON으로 출력.",
+    "Directory of run directories to scan (default: out/runs of the workspace).": "훑어볼 실행 디렉터리들의 디렉터리 (기본값: 작업 공간의 out/runs).",
+    "Stage map file that places runs into producer tracks (default: the one in the package).": "실행을 생산자 갈래로 나누는 단계 지도 파일 (기본값: 패키지에 든 파일).",
+    "How many of the largest files to list.": "나열할 가장 큰 파일의 수.",
     "Lean files to read (a norm or a declaration each gets a Korean reading); or use --law.": "한국어로 읽을 Lean 파일. 규범이나 선언마다 한국어 읽기를 만듭니다. --law로 대신할 수 있습니다.",
     "Law uid whose Lean files under lean/Lawlean are read, for example L011357.": "lean/Lawlean 아래에서 읽을 Lean 파일의 법령 uid (예: L011357).",
     "conversion.json of a pure.lean input; turns the ASCII identifiers back into the statute's terms.": "pure.lean 입력의 conversion.json. ASCII 식별자를 법령의 용어로 되돌립니다.",
@@ -1284,6 +1297,9 @@ SUMMARY_KO: dict[str, str] = {
     "export.precedent": "뷰어용 판례 데이터 쓰기",
     "export.release": "분석 데이터셋 릴리스(Parquet, CSV 표) 만들기",
     "export.analyses": "지도, 구문 분석 분석 결과, 독자용 분석 결과를 데이터 트리(analyses/)로 내보내기",
+    "export.interp-measure": "법령별 해석 산출물을 생산자 갈래(하네스, 배치, 하이쿠, 자유 변환)와 단계마다 크기로 재고, `sha256` 중복 제거 전후와 가장 큰 파일, 법령별로 나눌 파일을 보임",
+    "export.interp-index": "법령과 생산자 갈래마다 단계 색인(실행, 모델, 날짜, 파일 해시와 크기, 이전 단계와의 차이)을 쓰고, 범위 밖 실행의 참조와 갈래를 정하지 못한 실행을 함께 냄",
+    "export.interp-write": "내보내기 본체를 씀(생산자 갈래별 내용 주소 파일, 연구 구역, 50 MB가 넘는 파일의 법령별 분할과 재조립 검증, 단계 색인). 대상 디렉터리나 새 실행에 쓰며 `--dry-run`은 계획만 세움",
     "export.split": "내보내기 트리 하나를 데이터 트리와 Lean 트리로 나누기",
     "ml.baselines": "lawlean에 저장된 정답 기준선 채점",
     "ml.build": "복구한 실행으로 학습 데이터셋 쓰기",

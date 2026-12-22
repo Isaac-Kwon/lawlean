@@ -1,0 +1,262 @@
+{
+  "schema": "lawlean.interp-export-map/v1",
+  "note": "Decides track (producer), scope and law of every run. Editing this file changes the export; no stage name is hard-coded in the code.",
+  "tracks": [
+    "harness",
+    "batch",
+    "haiku",
+    "free"
+  ],
+  "model_rules": [
+    {
+      "id": "haiku",
+      "pattern": "haiku",
+      "producer": "haiku",
+      "note": "Anthropic haiku runs"
+    },
+    {
+      "id": "batch",
+      "pattern": "(?i)(daemon|ollama|vllm|llama|qwen|gpt-oss|local[-_ ]model|batch)",
+      "producer": "batch",
+      "note": "daemon batch runs with local models"
+    }
+  ],
+  "stages": {
+    "codes_units": {
+      "scope": "in",
+      "producer": "harness",
+      "note": "exact unit lists produced by the lawlean pipeline code"
+    },
+    "codes_judge": {
+      "scope": "in",
+      "producer": "harness",
+      "note": "judge packets, keys and verdicts"
+    },
+    "f6-interpret": {
+      "scope": "in",
+      "producer": "harness",
+      "note": "IR chunk runs through the harness"
+    },
+    "f6_compare": {
+      "scope": "in",
+      "producer": "harness",
+      "note": "blind pairwise comparison harness vs no-harness"
+    },
+    "f6_noharness": {
+      "scope": "in",
+      "producer": "free",
+      "note": "no-harness Fable conversion"
+    },
+    "codes_free": {
+      "scope": "in",
+      "producer": "free",
+      "note": "coverage, relations, notes check and review of no-harness runs"
+    },
+    "graph": {
+      "scope": "out",
+      "reason": "graph rebuild"
+    },
+    "analyses": {
+      "scope": "out",
+      "reason": "deterministic analyses"
+    },
+    "extract_rules": {
+      "scope": "out",
+      "reason": "deterministic rule extraction"
+    },
+    "01_enumerate": {
+      "scope": "out",
+      "reason": "corpus copy"
+    },
+    "02a_alias_table": {
+      "scope": "out",
+      "reason": "graph rebuild"
+    },
+    "02_build_graph": {
+      "scope": "out",
+      "reason": "graph rebuild"
+    },
+    "03_analyses": {
+      "scope": "out",
+      "reason": "deterministic analyses"
+    },
+    "03c_open_texture": {
+      "scope": "out",
+      "reason": "deterministic analyses"
+    },
+    "03d_legal_checks": {
+      "scope": "out",
+      "reason": "deterministic analyses"
+    },
+    "03f_unit_cycles": {
+      "scope": "out",
+      "reason": "deterministic analyses"
+    },
+    "03g_implicit_terms": {
+      "scope": "out",
+      "reason": "deterministic analyses"
+    },
+    "06_conflicts": {
+      "scope": "out",
+      "reason": "deterministic analyses"
+    },
+    "tax_chain": {
+      "scope": "out",
+      "reason": "graph rebuild (tax chain view)"
+    },
+    "tax_ops_inventory": {
+      "scope": "out",
+      "reason": "deterministic inventory"
+    },
+    "holders": {
+      "scope": "out",
+      "reason": "deterministic metrics"
+    },
+    "transdefects": {
+      "scope": "out",
+      "reason": "deterministic checks"
+    },
+    "law_history": {
+      "scope": "out",
+      "reason": "corpus history table"
+    },
+    "codes_chunks": {
+      "scope": "out",
+      "reason": "chunk plan and state of the harness runs"
+    },
+    "modal_study": {
+      "scope": "out",
+      "reason": "model score and hit dumps"
+    },
+    "cannot_agree": {
+      "scope": "study",
+      "producer": "fable-agent",
+      "note": "Fable label agreement packets and labels"
+    },
+    "cannot_other": {
+      "scope": "study",
+      "producer": "fable-agent",
+      "note": "Fable labels"
+    },
+    "cannot_study": {
+      "scope": "study",
+      "producer": "fable-agent",
+      "note": "Fable label study"
+    },
+    "modal_label": {
+      "scope": "study",
+      "producer": "fable-agent",
+      "note": "Fable modal labels"
+    },
+    "treaty_ext": {
+      "scope": "study",
+      "producer": "fable-agent",
+      "note": "Fable treaty extension"
+    },
+    "term_relations": {
+      "scope": "study",
+      "producer": "fable-agent",
+      "note": "Fable term relations"
+    },
+    "terms_build": {
+      "scope": "study",
+      "producer": "harness",
+      "note": "term relations layer built by lawlean code from the vocab/terms data"
+    },
+    "terms_apply": {
+      "scope": "study",
+      "producer": "harness",
+      "note": "term relations applied to the holders survey by lawlean code"
+    },
+    "terms_lean": {
+      "scope": "study",
+      "producer": "harness",
+      "note": "generated Lean module of the term relations layer"
+    },
+    "tax_gold_fable": {
+      "scope": "study",
+      "producer": "fable-agent",
+      "note": "Fable tax gold"
+    },
+    "data_measure": {
+      "scope": "out",
+      "reason": "export bookkeeping (reports and exports of this tool)"
+    },
+    "data_index": {
+      "scope": "out",
+      "reason": "export bookkeeping (reports and exports of this tool)"
+    },
+    "data_export": {
+      "scope": "out",
+      "reason": "export bookkeeping (reports and exports of this tool)"
+    }
+  },
+  "exclude_globs": [
+    ".lake/**",
+    "**/.lake/**",
+    "**/__pycache__/**",
+    "logs/**",
+    "**/logs/**",
+    "*.olean",
+    "*.ilean",
+    "*.hash",
+    "*.trace",
+    "*.c",
+    "*.o",
+    "*.pyc",
+    "*.log"
+  ],
+  "code_slugs": {
+    "헌법": "constitution",
+    "민법": "civil",
+    "상법": "commercial",
+    "형법": "criminal",
+    "민사소송법": "civil_procedure",
+    "형사소송법": "criminal_procedure"
+  },
+  "law_path_rules": [
+    "(?:^|/)(?:units|buchik)_(?P<law>[a-z_]+)\\.jsonl$",
+    "(?:^|/)ir/(?P<law>[a-z_]+?)-\\d+\\.codes$"
+  ],
+  "law_json_keys": [
+    "law_id",
+    "law",
+    "code",
+    "law_mst",
+    "mst"
+  ],
+  "split_threshold_bytes": 52428800,
+  "github_limit_bytes": 104857600,
+  "study_model_rules": [
+    {
+      "id": "fable",
+      "pattern": "(?i)fable",
+      "producer": "fable-agent",
+      "note": "studies run by Fable agents"
+    }
+  ],
+  "asset_exts": [
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".gif",
+    ".svg",
+    ".webp"
+  ],
+  "noncomplete_status": [
+    "running",
+    "failed",
+    "interrupted",
+    "cancelled",
+    "queued",
+    "pending"
+  ],
+  "note_producers": "harness = lawlean pipeline code produced or judged the units (per-law interpretation track); studies/<stage>/ holds agent-prompt label and design studies, not filed by law.",
+  "manifest_fields_read": [
+    "stage.id | stage_id | stage (else the stage part of the run directory name)",
+    "model (string) or model.backend, model.name, model.id, model.provider",
+    "status",
+    "created_at | started",
+    "params.code | params.codes"
+  ]
+}
