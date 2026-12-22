@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Writes fixtures/export/analyses: the law map (MP2), the network family (PA1), the reader files (RD1) and the tax chain view (TX6/TX8).
+"""Writes fixtures/export/analyses: the law map (MP2), the network family (PA1), the reader files (RD1), the court status rows and clause flags (RV5b) and the tax chain view (TX6/TX8).
 
 Nothing in the output is written by hand: a tiny input (a graph of 17 invented laws, a defect list, a few reader
-records, network metrics derived from the graph) is run through the lawmap stage and the analyses exporter of
+records, one court note and three unit flags (re/status), network metrics derived from the graph) is run through the lawmap stage and the analyses exporter of
 lawlean, and what the exporter writes is the fixture. Re-run it when the export format changes:
 
     PYTHONUTF8=1 PYTHONDONTWRITEBYTECODE=1 py app/data/scripts/make-analyses-fixtures.py [--src <lawlean checkout>]
@@ -334,6 +334,25 @@ def reader_runs(out_root: Path) -> None:
     (o / "obligations" / f"{law}.json").write_text(json.dumps(sheet, ensure_ascii=False), encoding="utf-8")
 
 
+def status_runs(out_root: Path) -> None:
+    """The inputs of re/status (RV5b), invented in the shape of the real runs: a cc_status run with one court note and an
+    enumerate run whose units carry in-force flags. The exporter (lawlean/export/status.py) turns them into the fixture, so
+    re/status is rebuilt like every other family. A unit flag that is in force by its article date says nothing and is not
+    exported, so the fixture's in-force flag is dated by the law (basis "law"). The clause text of a "clause" flag is given
+    here on purpose: the exporter drops it."""
+    law = "L011357"
+    cc = run_dir(out_root, "cc_status", 12)
+    jl(cc / "cc_status.jsonl", [{
+        "law_uid": law, "article": "A15", "target": f"{law}.A15", "kind": "nonconforming", "result": "헌법불합치", "case_no": "2020헌가1",
+        "decided": "2022-03-31", "deadline": "2023-12-31", "legislative_action": "개정", "part": "제1항",
+        "raw": "[헌법불합치, 2020헌가1, 2022.3.31 ... 2023.12.31을 시한으로 계속 적용]", "source": "lawgo_note", "effective": "2023-09-15"}])
+    en = run_dir(out_root, "01_enumerate", 13)
+    jl(en / "units.jsonl", [
+        {"uid": f"{law}.A15", "in_force": True, "effective": "2023-09-15", "flag_basis": "article"},
+        {"uid": f"{law}.A15.P2", "in_force": False, "effective": "2024-01-01", "flag_basis": "clause", "clause": "제2항은 2024년 1월 1일부터 시행한다."},
+        {"uid": f"{law}.A15.P1.I1", "in_force": True, "effective": "2023-09-15", "flag_basis": "law"}])
+
+
 def bracket_rows() -> list[dict]:
     """The 제55조제1항 brackets (limits in won, rate in hundredths); base = tax at the lower limit, computed row by row."""
     lims = [14_000_000, 50_000_000, 88_000_000, 150_000_000, 300_000_000, 500_000_000, 1_000_000_000]
@@ -424,6 +443,7 @@ def main() -> int:
         survey_runs(tmp, doc)
         reader_runs(tmp)
         tax_runs(tmp, src)
+        status_runs(tmp)
         dest = tmp / "dest"
         dest.mkdir()
         A.PA = {"network": A.PA["network"], "bodies": A.PA["bodies"],
