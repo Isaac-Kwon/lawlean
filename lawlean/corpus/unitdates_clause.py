@@ -169,6 +169,24 @@ def parse_buchik(text: str, law_uid: str = "") -> list[dict]:
     return rows
 
 
+def buchik_text(blocks: Iterable[dict]) -> str:
+    """Rebuild the `부칙 <제N호,YYYY.M.D>` text from the parse.py block list (`doc["buchik"]`)."""
+    out = []
+    for b in blocks:
+        out.append(f"부칙{'(' + b['name'] + ')' if b.get('name') else ''} <{b.get('promulgation', '')}>")
+        if b.get("text"):
+            out.append(b["text"])
+        for a in b.get("articles", []):
+            out.append(f"{a['label']}({a['title']}) {a['text']}")
+    return "\n".join(out)
+
+
+def clauses_of_doc(doc: dict, law_uid: str) -> list[dict]:
+    """XK1c: clause rows of a parsed law file (`parse_file` result); [] when it has no 부칙 or no clause."""
+    blocks = doc.get("buchik") or []
+    return parse_buchik(buchik_text(blocks), law_uid) if blocks else []
+
+
 def flag_clause_units(units: Iterable[dict], clauses: Iterable[dict], date: str = unitdates.DATE) -> dict[str, dict]:
     """Flags of the units that sit under a clause target. Most specific path wins, then the later date. A clause with no
     resolved date gives no flag. An `intro` clause dates only the paragraph itself."""
