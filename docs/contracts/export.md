@@ -331,6 +331,7 @@ analyses/re/bundles/<nnn>.jsonl             shards of consecutive laws; per law 
 analyses/re/impact/<nnn>.jsonl              amendment impact per article (compact keys, below)
 analyses/re/impact_units/<nnn>.jsonl        … per unit
 analyses/re/obligations/<nnn>.jsonl         one line per law
+analyses/re/status/<nnn>.jsonl              court status rows and clause-level in-force flags per law (RV5b, below)
 analyses/re/<kind>/index.tsv                law_uid, file: which shard(s) hold a law (a law over the file limit has several rows)
 analyses/re/titles.tsv                      id, title: one lookup for every id the re/ files name (laws L…, administrative rules R…, ordinances O…)
 
@@ -391,6 +392,27 @@ the law (absent = false); otherwise each article carries them. Impact lower rule
 label of a delegation is in the bundle of the same article. `pa/abbrev/items.tsv` has a `label` column: the
 `before_definition_article` rows are `informational` (citing an article by its number before the definition is normal
 drafting, not a defect; a view must say so), the others `review_candidate`.
+
+**Status (`re/status/`, RV5b).** `re/status/<nnn>.jsonl` holds, per law, the court status rows of the Constitutional Court
+notes (stage `cc_status`, `cc_status.jsonl`) and the unit in-force flags (stage `01_enumerate`, `units.jsonl` keys `in_force`,
+`effective`, `flag_basis`); `re/status/index.tsv` (`law_uid`, `file`, sorted, shards of consecutive laws like the other `re/`
+kinds) names the shard of a law. A line is one of
+
+- `{"row":"cc","target","kind",...}`: one court note. Keys of a `cc_status.jsonl` row: `target` (the article or unit uid), `kind`
+  (`unconstitutional`, `nonconforming`, `limited_unconstitutional`, `limited_constitutional`, `other`), and when known `decided`,
+  `case_no`, `deadline`, `legislative_action` (개정, 삭제, 전문개정, 신설), `action_date`, `part`, `raw` (the note, up to 300 characters),
+  `source`, `result` (the Korean word of the decision). `law_uid`, `article` and `effective` are derivable and left out; null and
+  empty values are absent.
+- `{"row":"flag","uid","in_force","basis","effective"}`: `in_force` boolean, `basis` one of `clause` (a 부칙 clause names the
+  paragraph or item), `article` (the article's own date) or `law` (every version of the law takes effect later),
+  `effective` an ISO date. Only flags that say something are written: not in force, or dated by a clause or the law. A unit with no
+  row is "not recorded", never "in force" or "no ruling". The clause text (`clause` of `unitdates.flag_units`) is statute text and
+  is not exported.
+
+The exporter writes `re/status/` only when an adopted `cc_status` run exists (family `re_status`, both runs listed in `inputs`);
+the enumerate run adds the flags. `check_export` reads every line: only the keys above, the kinds above, boolean `in_force`,
+and every uid belongs to a law that the index maps to that shard. Findings are review candidates: the reading view says what the
+data set records, not what the text means now.
 
 **Titles (`re/titles.tsv`).** The `re/` files carry no titles (title, law_title, dst_title, label are dropped from every
 row). `re/titles.tsv` (`id`, `title`, sorted by id, TSV rules of §6) maps every law, administrative rule and ordinance id

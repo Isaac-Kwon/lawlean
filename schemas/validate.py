@@ -212,6 +212,52 @@ PRIVACY = [re.compile(rb"[A-Za-z]:[\\/]+(?:Users|Documents)"), re.compile(rb"/(?
            re.compile(rb"\"(?:host|hostname|machine)\"\s*:"), re.compile(rb"[\"'(\s](?:out/runs|\.wt)/")]
 
 
+STATUS_CC_KEYS = {"row", "target", "kind", "decided", "case_no", "deadline", "legislative_action", "action_date", "part", "raw",
+                  "source", "result"}
+STATUS_FLAG_KEYS = {"row", "uid", "in_force", "effective", "basis"}
+STATUS_KINDS = {"unconstitutional", "nonconforming", "limited_unconstitutional", "limited_constitutional", "other"}
+
+
+def check_status_file(rel: str, raw: bytes, on_disk: dict, fail) -> int:
+    """re/status/ (export.md section 9): index.tsv (law_uid, file) names existing shards; every shard line is a cc or a flag row with
+    the documented keys only (no clause text) and belongs to a law the index maps to that shard."""
+    bad = 0
+    lines = raw.decode("utf-8").split("\n")[:-1]
+    if rel == "re/status/index.tsv":
+        if not lines or lines[0] != "law_uid\tfile":
+            return fail(f"{rel}: header must be law_uid, file")
+        for ln in lines[1:]:
+            f = ln.split("\t")
+            if len(f) != 2 or f[1] not in on_disk or not f[1].startswith("re/status/"):
+                bad += fail(f"{rel}: bad row {ln!r}")
+        if lines[1:] != sorted(lines[1:]):
+            bad += fail(f"{rel}: rows not sorted")
+        return bad
+    index = on_disk.get("re/status/index.tsv")
+    owned = {ln.split("\t")[0] for ln in index.read_text(encoding="utf-8").split("\n")[1:] if ln.split("\t")[-1:] == [rel]} if index else set()
+    for i, ln in enumerate(lines, 1):
+        r = json.loads(ln)
+        kind = r.get("row")
+        if kind == "cc":
+            extra = set(r) - STATUS_CC_KEYS
+            uid = r.get("target")
+            if r.get("kind") not in STATUS_KINDS:
+                bad += fail(f"{rel}:{i}: unknown kind {r.get('kind')!r}")
+        elif kind == "flag":
+            extra = set(r) - STATUS_FLAG_KEYS
+            uid = r.get("uid")
+            if not isinstance(r.get("in_force"), bool) or r.get("basis") not in ("clause", "article", "law"):
+                bad += fail(f"{rel}:{i}: flag needs boolean in_force and basis clause, article or law")
+        else:
+            bad += fail(f"{rel}:{i}: row must be cc or flag")
+            continue
+        if extra:
+            bad += fail(f"{rel}:{i}: keys not published {sorted(extra)} (clause and statute text stay out)")
+        if not isinstance(uid, str) or uid.partition(".")[0] not in owned:
+            bad += fail(f"{rel}:{i}: uid {uid!r} is not a law the index maps to this file")
+    return bad
+
+
 def check_analyses(root: Path) -> int:
     """analyses/ (export.md §9): manifest schema, files = manifest, sizes and sha256, budgets, holds, privacy, text-free."""
     rules = load(ANALYSES_RULES)
@@ -340,6 +386,8 @@ def check_analyses(root: Path) -> int:
                 if ln != json.dumps(json.loads(ln), ensure_ascii=False, sort_keys=True, separators=(",", ":")):
                     bad += fail(f"{rel}:{i}: not canonical")
                     break
+        if parts[:2] == ["re", "status"]:
+            bad += check_status_file(rel, raw, on_disk, fail)
         if parts[:2] == ["pa", "abbrev"] and name.startswith("items"):
             hdr, *rows = [ln.split("\t") for ln in raw.decode("utf-8").split("\n")[:-1]]
             if "label" not in hdr or any(r[hdr.index("kind")] == "before_definition_article"

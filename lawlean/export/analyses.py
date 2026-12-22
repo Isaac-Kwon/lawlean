@@ -12,6 +12,7 @@ Layout (docs/contracts/export.md §9):
     analyses/re/bundles/<law>.jsonl         reading bundles without text: one line per article that has something to show
     analyses/re/impact/<law>.articles.jsonl, <law>.units.jsonl   amendment impact entries
     analyses/re/obligations/<law>.json      obligation sheet records without text
+    analyses/re/status/<nnn>.jsonl          court status rows and clause-level in-force flags (RV5b, export/status.py)
 
 The tree carries no statute text, only analysis (export.md). Which families and columns may not be published is in
 schemas/analyses.rules.json, which check_export (schemas/validate.py) reads as well."""
@@ -765,7 +766,39 @@ def export_re(root: Path, out_root: Path, overrides: dict, workers: int, log: Lo
     files += pack_shards(root, "obligations", per_law, "re_obligations")
     digest = hashlib.sha256("".join(f"{k} {v}\n" for k, v in sorted(shas.items())).encode()).hexdigest()
     inputs.append(source_ref(runs["reader_obligations"], {"obligations/": digest}))
+    f3, i3, r3 = export_re_status(root, out_root, overrides, log)
+    files += f3
+    inputs += i3
+    runs.update(r3)
     return files, inputs, runs
+
+
+def export_re_status(root: Path, out_root: Path, overrides: dict, log: Log):
+    """RV5b: re/status/ from the newest adopted cc_status run (court rows) and enumerate run (flags). Optional: without a
+    cc_status run nothing is written and the reading view shows "not recorded"."""
+    from lawlean.export import status as st
+    runs = {}
+    try:
+        runs["cc_status"] = out_root / "runs" / overrides["cc_status"] if "cc_status" in overrides else newest_run(out_root, "cc_status")
+    except ExportError:
+        log("re/status: no adopted cc_status run, skipped")
+        return [], [], {}
+    cc_file = runs["cc_status"] / "cc_status.jsonl"
+    srcs = [(runs["cc_status"], {"cc_status.jsonl": sha256_file(cc_file)})]
+    flags: dict[str, dict] = {}
+    try:
+        en = out_root / "runs" / overrides["01_enumerate"] if "01_enumerate" in overrides else newest_run(out_root, "01_enumerate")
+    except ExportError:
+        en = None
+    if en is not None and (en / "units.jsonl").is_file():
+        flags = st.flags_of_units({k: u[k] for k in ("uid", "in_force", "effective", "flag_basis") if k in u}
+                                  for u in st.read_jsonl(en / "units.jsonl"))
+        runs["01_enumerate"] = en
+        srcs.append((en, {"units.jsonl": sha256_file(en / "units.jsonl")}))
+    per_law = st.per_law_lines(st.read_jsonl(cc_file), flags)
+    files = pack_shards(root, "status", per_law, "re_status")
+    log(f"re/status: {len(per_law)} laws, {sum(len(v) for v in per_law.values())} rows")
+    return files, [source_ref(r, s) for r, s in srcs], runs
 
 
 # ---- manifest ------------------------------------------------------------------------------------------------------
