@@ -276,5 +276,5 @@ def test_ranking_tags_keep_the_row_with_a_lower_score():
     assert sub and sub[0]["tag"] == "list_subset"
     ban = mk("외국인은 신청 서류를 제출하여야 한다.", "누구든지 신청 서류를 위조하여서는 아니 된다.")
     assert ban and ban[0]["tag"] == "must_vs_ban"
-    split = mk("국민은 신청 서류를 제출한다.", "누구든지 신청 서류를 접수한다. 다만, 재외국민은 제외한다.")
+    split = mk("국민은 신청 서류를 제출한다.", "누구든지 재외국민을 제외하고 신청 서류를 접수한다.")
     assert split and split[0]["tag"] == "class_split"
