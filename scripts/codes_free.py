@@ -38,7 +38,7 @@ vocab     FN8 shared vocabulary of the modules (types, constructors, Reading nam
           candidate list linked to vocab/terms (read only): vocab_candidates.jsonl/.tsv, vocab_report.md.
 A run is an id under out/runs or a directory. Files: the *.lean of the run, or the modules of its Lake project.
 Standalone each subcommand makes a run (manifest, sha256 of inputs); --out writes there instead.
-Progress: one status line per phase on stderr (no live TUI; --plain is accepted for the stage wrapper).
+Progress: one status line per phase on stderr (the terminal client shows them in the job view; --plain is accepted for the stage wrapper).
 """
 from __future__ import annotations
 
@@ -53,6 +53,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from lawlean.nh import check, coverage, join, leanrun, leanscan, lineage, notes_free, notes_schema, postpass, review, vocab   # noqa: E402
+from lawlean.platform import progress                             # noqa: E402
 from lawlean.quality import runio                                 # noqa: E402
 
 STAGE = "codes_free"
@@ -61,6 +62,7 @@ _T0 = time.monotonic()
 
 def log(msg: str) -> None:
     print(f"[{int(time.monotonic() - _T0):4d}s] {msg}", file=sys.stderr, flush=True)
+    progress.update(note=msg, force=True)   # job view of the terminal client; no-op without LAWLEAN_PROGRESS
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -405,6 +407,7 @@ def main(argv: list[str] | None = None) -> int:
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
     a = build_parser().parse_args(argv)
+    progress.phase("codes-free " + a.cmd, unit="step")
     ws = runio.workspace()
     run = resolve(a.run, ws)
     if a.cmd == "record" and (a.in_place or a.manifest_out or a.dry_run or not a.out):
