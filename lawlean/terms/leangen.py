@@ -4,6 +4,7 @@
   Lawlean/Terms/Gen/Predicates.lean   one predicate per term (a Base symbol, an opaque predicate, or a definition from its base)
   Lawlean/Terms/Gen/Bundles.lean      the recorded relations as fields of hypothesis bundles by status (Statutory, Doctrinal, Inferred, Rules)
   Lawlean/Terms/Gen/Derived.lean      derived relations of the closure as theorems, each proved from the bundles
+  Lawlean/Terms/Gen/Treaty.lean       treaty units and, outside every bundle, the open hypothesis that each has domestic legal effect; the bundle TreatyExt
   Lawlean/Terms/Reading.lean          the readings of disputed relations as alternative Props, in no bundle
 
 Relations are never axioms. A theorem that uses an inferred relation takes `(i : Inferred)`, so the dependence on a reading
@@ -23,7 +24,7 @@ from .model import KNOWN, TOP
 
 BUNDLES = {"statutory": ("Statutory", "s"), "doctrinal": ("Doctrinal", "d"), "inferred": ("Inferred", "i")}
 RULES = ("Rules", "r")
-FILES = ("Gen/Predicates.lean", "Gen/Bundles.lean", "Gen/Derived.lean", "Reading.lean")
+FILES = ("Gen/Predicates.lean", "Gen/Bundles.lean", "Gen/Derived.lean", "Gen/Treaty.lean", "Reading.lean")
 
 
 def q(name: str) -> str:
@@ -102,8 +103,10 @@ class Gen:
                     self.constructed.add("ALIAS:" + tid)
                     continue
                 L += self._opaque(tid, d, rel)
-                self.rule_fields.append((q("ALIAS_" + tid), f"Equal {self.pred(tid)} {self.pred(base.term_id)}", f"alias {tid} = {base.term_id}",
+                self.rule_fields.append((q("ALIAS_" + tid), f"Sub {self.pred(tid)} {self.pred(base.term_id)}", f"alias {tid} within {base.term_id}",
                                          ("ALIAS:" + tid, tid, base.term_id), False))
+                self.rule_fields.append((q("ALIAS_REV_" + tid), f"Sub {self.pred(base.term_id)} {self.pred(tid)}", f"alias base {base.term_id} within {tid}",
+                                         ("ALIAS:" + tid, base.term_id, tid), False))
                 L.append("")
                 continue
             if t.kind == "phrase" and base is not None and ("PHRASE:" + tid) in self.phrase_edges:
@@ -199,7 +202,7 @@ class Gen:
         for r in self.d.rels:
             if r.id in asserted_ids:
                 continue
-            why = r.status if r.status not in KNOWN else f"{r.type} (no set relation)"
+            why = r.status if r.status not in KNOWN else (f"{r.type} (see Gen/Treaty.lean)" if r.type == "extended_by_treaty" else f"{r.type} (no set relation)")
             L.append(f"- {r.id}: {why}; {r.a or '-'} / {r.b or '-'}".replace("-/", "- /").replace("/-", "/ -"))
         L += ["-/", "", "end Lawlean.Terms"]
         return "\n".join(L) + "\n"
@@ -216,14 +219,13 @@ class Gen:
             self.statuses_used.add(var)
         if strict:
             expr += ".1"
-        if e.kind == "eq":
-            return (f"({expr}).symm.sub" if st.flip else f"({expr}).sub"), var
         return expr, var
 
     def _constructed_fact(self, e: Edge) -> tuple:
         tid = e.id.split(":", 1)[1]
         if e.id.startswith("ALIAS:"):
-            return (None, q("alias_eq_" + tid), False)
+            eq = q("alias_eq_" + tid)
+            return (None, f"({eq}).sub" if e.a == tid else f"({eq}).symm.sub", False)
         return (None, q("phrase_sub_" + tid), False)
 
     def _sub_proof(self, steps, start: str) -> str:
@@ -240,6 +242,19 @@ class Gen:
         L = [self.header("Derived relations of the closure, proved from the bundles."), "import Lawlean.Terms.Gen.Bundles", "",
              "namespace Lawlean.Terms", "open Lawlean", ""]
         n = 0
+        # equality is derived: built only when both directions are fields of the same bundle
+        direct = {(k[1], k[2]): v for k, v in self.facts.items() if k[0].startswith("TR-")}
+        m = 0
+        for (a, b), (var, fn, strict) in sorted(direct.items()):
+            back = direct.get((b, a))
+            if a < b and back and back[0] == var:
+                m += 1
+                names = {"s": "Statutory", "d": "Doctrinal", "i": "Inferred", "r": "Rules"}
+                f1 = f"{var}.{fn}" + (".1" if strict else "")
+                f2 = f"{back[0]}.{back[1]}" + (".1" if back[2] else "")
+                L += [doc(f"{a} equals {b}: derived, because both directions are fields of the bundle {names[var]}"),
+                      f"theorem {q('equal_%04d' % m)} ({var} : {names[var]}) : Equal {self.pred(a)} {self.pred(b)} :=",
+                      f"  fun w x => ⟨{f1} w x, {f2} w x⟩", ""]
         if mode != "none":
             for p in sorted(self.cl.pairs(), key=lambda p: (p["type"], p["a"], p["b"])):
                 if len(p["via"]) < 2 or p["type"] not in ("subset", "disjoint"):
@@ -280,6 +295,33 @@ class Gen:
         self.n_derived = n
         return "\n".join(L) + "\n"
 
+    # ---------------------------------------------------------------- treaty extensions
+    def treaty(self) -> str:
+        """`extended_by_treaty` rows (status inferred) point at treaty units. Whether a treaty unit has domestic legal effect
+        (헌법 제6조제1항, ratification, self-executing or not) is a separate open hypothesis: an opaque Prop in no bundle. The
+        extension holds on the condition of that hypothesis, so it is a field of TreatyExt and not of Inferred."""
+        rows = [r for r in self.d.rels if r.type == "extended_by_treaty" and r.a in self.t and r.b in self.t]
+        used = sorted({u for r in rows for u in (r.raw.get("treaty") or {}).get("units", [])})
+        L = [self.header("Treaty units as units to be interpreted, the open hypothesis of their domestic effect, and the inferred treaty extensions."),
+             "import Lawlean.Terms.Gen.Bundles", "", "namespace Lawlean.Terms", "open Lawlean", "", "namespace Treaty", ""]
+        for u in used:
+            tu = self.d.treaty_units.get(u, {})
+            L += [doc(f"Hypothesis, status {tu.get('domestic_effect', 'unknown')}: treaty unit {u} ({tu.get('treaty', '')} {tu.get('article', '')}) has domestic legal effect.",
+                      "In no bundle; a proof that needs it names it as a hypothesis."),
+                  f"opaque {q('DomesticEffect_' + u)} : Prop", ""]
+        L += ["end Treaty", ""]
+        if rows:
+            L += [doc("Treaty extensions (status inferred): the holder of the unit is read with another holder added, on the condition that a treaty unit has domestic effect.",
+                      "Not part of `Inferred`: each field names its condition."), "structure TreatyExt : Prop where"]
+            for r in rows:
+                units = (r.raw.get("treaty") or {}).get("units", [])
+                cond = " ∨ ".join(f"Treaty.{q('DomesticEffect_' + u)}" for u in units)
+                L += [f"  {doc(r.id, '[' + r.source.get('uid', '') + ']', r.evidence)}",
+                      f"  {ident(r.id)} : ({cond}) → ExtendedBy {self.pred(r.a)} {self.pred(r.b)}"]
+            L.append("")
+        L += ["end Lawlean.Terms"]
+        return "\n".join(L) + "\n"
+
     # ---------------------------------------------------------------- readings
     def readings(self) -> str:
         L = [self.header("Readings of disputed relations, as alternative Props. None of them is in a bundle; a proof that needs one names it as a hypothesis."),
@@ -307,7 +349,7 @@ class Gen:
         bund = self.bundles()
         der = self.derived()
         read = self.readings()
-        return {"Gen/Predicates.lean": pred, "Gen/Bundles.lean": bund, "Gen/Derived.lean": der, "Reading.lean": read}
+        return {"Gen/Predicates.lean": pred, "Gen/Bundles.lean": bund, "Gen/Derived.lean": der, "Gen/Treaty.lean": self.treaty(), "Reading.lean": read}
 
 
 def write(files: dict[str, str], dest: Path) -> list[Path]:

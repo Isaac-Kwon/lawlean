@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Consistency checks C0-C8 of the term layer (DESIGN section 7). A conflict fails the build; a finding is reported.
 
-  C0  structure: ids, types, statuses, term references, readings of a disputed row, citations of a doctrinal row
+  C0  structure: no equal record (one subset per direction instead), ids, types, statuses, term references, readings of a disputed row, citations of a doctrinal row
   C1  cycle through a strict subset
   C2  disjoint with subset or equal between the same terms, after inheritance
   C3  disjoint with overlap in the same time mode
@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 
 from .closure import Closure, Edge, sc, sd
 from .load import Data, norm, unit_text, cited_uids
-from .model import KINDS, KNOWN, MODES, OPEN, SET_TYPES, SOURCE_KINDS, STATUSES, TYPES, Finding
+from .model import KINDS, KNOWN, MODES, OPEN, RANK, SET_TYPES, SOURCE_KINDS, STATUSES, TYPES, Finding
 
 NAMES = {
     "C0": "structure", "C1": "strict-subset cycle", "C2": "disjoint vs subset or equal", "C3": "disjoint vs overlap",
@@ -90,6 +90,8 @@ def check_structure(data: Data) -> list[Finding]:
         for end in (r.a, r.b):
             if end is not None and end not in data.terms:
                 out.append(Finding("C0", "conflict", f"{r.id}: unknown term {end}", w))
+        if r.type == "equal" or r.implies == "equal" or any(rd.get("type") == "equal" for rd in r.readings):
+            out.append(Finding("C0", "conflict", f"{r.id}: no relation is recorded as equal; write one subset record per direction (equal is derived when both hold)", w))
         if r.type in SET_TYPES + ("extended_by_treaty",) and (r.a is None or r.b is None):
             out.append(Finding("C0", "conflict", f"{r.id}: type {r.type} needs both terms", w))
         if r.source.get("kind") not in SOURCE_KINDS:
@@ -102,8 +104,16 @@ def check_structure(data: Data) -> list[Finding]:
             for rep in rd.get("reported", []):
                 if "unverified" not in rep.lower():
                     out.append(Finding("C0", "conflict", f"{r.id}/{rd.get('id')}: a recalled decision must be marked unverified: {rep[:60]}", w))
-        if r.type == "extended_by_treaty" and data.policy.get("treaty_status") and r.status in KNOWN:
-            out.append(Finding("C0", "conflict", f"{r.id}: a treaty extension must keep status {data.policy['treaty_status']} under the policy", w))
+        if r.type == "extended_by_treaty":
+            floor = data.policy.get("treaty_status")
+            if floor in STATUSES and r.status in KNOWN and (floor not in KNOWN or RANK[r.status] < RANK[floor]):
+                out.append(Finding("C0", "conflict", f"{r.id}: a treaty extension cannot be stronger than {floor} under the policy", w))
+            units = (r.raw.get("treaty") or {}).get("units") or []
+            if r.status in KNOWN and not units:
+                out.append(Finding("C0", "conflict", f"{r.id}: a treaty extension must point at treaty units (treaty.units)", w))
+            for u in units:
+                if u not in data.treaty_units:
+                    out.append(Finding("C0", "conflict", f"{r.id}: unknown treaty unit {u}", w))
     return out
 
 
@@ -228,7 +238,9 @@ def reading_edge(r, rd: dict) -> Edge | None:
     if ty not in SET_TYPES or r.a is None or r.b is None:
         return None
     a, b = (r.b, r.a) if rd.get("direction") == "b_in_a" else (r.a, r.b)
-    kind = {"equal": "eq", "subset": "sub", "disjoint": "dis", "overlap": "ovl"}[ty]
+    if ty == "equal":
+        return None                                  # an equal reading is refused by C0
+    kind = {"subset": "sub", "disjoint": "dis", "overlap": "ovl"}[ty]
     return Edge(a, b, f"{r.id}/{rd['id']}", "inferred", kind, sc(r.scope), (rd.get("mode") or "at_each_time") if ty in ("disjoint", "overlap") else "")
 
 

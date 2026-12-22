@@ -48,7 +48,11 @@ class Judge:
                 for s in t.surface:
                     if s in self.lex:
                         self.surface_lemma.setdefault(s, t.lemma)
-        self.open = [r for r in data.rels if r.status not in KNOWN and r.a is not None and r.b is not None]
+        # Open relations stop an outcome: disputed rows, rows that need a relation and have none (type null), unknown treaty extensions.
+        # An unknown subset record (the converse that is not known) records what is not known; it does not stop an outcome.
+        self.open = [r for r in data.rels if r.status not in KNOWN and r.a is not None and r.b is not None
+                     and (r.status == "disputed" or r.type in (None, "extended_by_treaty"))]
+        self.treaty = [r for r in data.rels if r.type == "extended_by_treaty" and r.status in KNOWN]
 
     # ---------------------------------------------------------------- resolve
     def lexemes(self, surface: str) -> list[str]:
@@ -83,9 +87,9 @@ class Judge:
         return seen
 
     # ---------------------------------------------------------------- open relations
-    def open_hits(self, ua: str, ta: list[str], ub: str, tb: list[str]) -> list[str]:
+    def open_hits(self, ua: str, ta: list[str], ub: str, tb: list[str], rels=None) -> list[str]:
         hits = []
-        for r in self.open:
+        for r in (self.open if rels is None else rels):
             for u1, t1, t2 in ((ua, ta, tb), (ub, tb, ta)):
                 for e1, e2 in ((r.a, r.b), (r.b, r.a)):
                     if self.sc.within(u1, r.scope) and any(x in self.terms and self.cl.is_equal(x, e1) for x in t1) \
@@ -108,6 +112,7 @@ class Judge:
             miss = [t for t in ta + tb if t.startswith("?")]
             return dict(res, rel_outcome="no_relation", rel_why="term not in the layer: " + ", ".join(miss), _missing=[("term", m[1:], "") for m in miss], _base="no_relation")
         oh = self.open_hits(ua, ta, ub, tb)
+        tx = self.open_hits(ua, ta, ub, tb, self.treaty)        # treaty extensions of a known status (inferred): they mark the outcome, they do not open it
         if oh:
             st = sorted({r.status for r in self.data.rels if r.id in oh})
             return dict(res, rel_outcome="open_relation", rel_status="/".join(st), rel_ids="; ".join(oh), _base="open_relation")
@@ -145,6 +150,10 @@ class Judge:
         for i, _ in used:
             if i not in ids:
                 ids.append(i)
+        if tx:
+            ids += [i for i in tx if i not in ids]
+            effects.append("treaty_extension")
+            status = KNOWN[max(worst, max(RANK[r.status] for r in self.treaty if r.id in tx))]
         effect = " ".join(sorted(set(effects)))
         provisional = status == "inferred" and self.policy.get("inferred_outcome", "provisional") == "provisional"
         queue = provisional and bool(self.policy.get("inferred_review_queue", True))

@@ -11,12 +11,12 @@ from pathlib import Path
 from .model import Anchor, Relation, Scopes, Term
 
 DEFAULT_DIR = Path(__file__).resolve().parents[2] / "vocab" / "terms"
-FILES = ("terms.tsv", "relations.jsonl", "anchors.tsv", "families.tsv", "policy.json")
+FILES = ("terms.tsv", "relations.jsonl", "anchors.tsv", "families.tsv", "treaty_units.tsv", "policy.json")
 DEFAULT_POLICY = {
     "schema": "lawlean.terms-policy/v1",
     "inferred_outcome": "provisional",      # provisional: an outcome that rests on an inferred relation is provisional; explained: not
     "inferred_review_queue": True,          # a provisional outcome stays in the review queue
-    "treaty_status": "unknown",             # status forced on every extended_by_treaty row (None keeps the file's value)
+    "treaty_status": "inferred",            # status forced on every extended_by_treaty row (None keeps the file's value)
     "status_overrides": {},                 # relation id -> status; empty: every relation keeps its status as seeded
     "sibling_outlier": "hint",              # hint | off
     "default_sense": {},                    # lemma -> term sense used when the survey sees the bare word as a holder
@@ -37,6 +37,7 @@ class Data:
     anchors: list[Anchor]
     families: dict[str, str]
     policy: dict
+    treaty_units: dict[str, dict] = field(default_factory=dict)   # unit uid (T<serial>.A<article>...) -> row of treaty_units.tsv
     dir: Path | None = None
     policy_notes: list = field(default_factory=list)       # what the policy changed, for the report
 
@@ -111,7 +112,8 @@ def load_data(directory: Path | None = None, apply_pol: bool = True) -> Data:
     policy = read_policy(d / "policy.json")
     rels = read_relations(d / "relations.jsonl")
     data = Data(read_terms(d / "terms.tsv"), rels, read_anchors(d / "anchors.tsv") if (d / "anchors.tsv").exists() else [],
-                read_families(d / "families.tsv") if (d / "families.tsv").exists() else {}, policy, d)
+                read_families(d / "families.tsv") if (d / "families.tsv").exists() else {}, policy,
+                {r["unit_uid"]: r for r in _tsv(d / "treaty_units.tsv")} if (d / "treaty_units.tsv").exists() else {}, d)
     if apply_pol:
         data.policy_notes = apply_policy(rels, policy)
     return data

@@ -38,7 +38,7 @@ from .closure import Closure
 from .model import KNOWN, OPEN
 
 ROOT = Path(__file__).resolve().parents[2]
-RUN_FILES = ("terms.tsv", "relations.jsonl", "anchors.tsv", "families.tsv", "policy.json")
+RUN_FILES = ("terms.tsv", "relations.jsonl", "anchors.tsv", "families.tsv", "treaty_units.tsv", "policy.json")
 
 
 class Say:
@@ -129,6 +129,10 @@ def _write_terms_files(lf, data: load.Data, pairs: list[dict], rep) -> None:
         fh.write("law_uid\troot_uid\tnote\n")
         for k, v in data.families.items():
             fh.write(f"{k}\t{v}\t\n")
+    with atomicio.open_text(lf.out("treaty_units.tsv")) as fh:
+        fh.write("unit_uid\ttreaty\tserial\tarticle\tdomestic_effect\tnote\n")
+        for u in data.treaty_units.values():
+            fh.write("\t".join(u.get(c, "") for c in ("unit_uid", "treaty", "serial", "article", "domestic_effect", "note")) + "\n")
     write_json(lf.out("policy.json"), data.policy)
     write_json(lf.out("check.json", "check"), rep.to_json())
 
@@ -269,7 +273,7 @@ def cmd_apply(a, say) -> int:
 def cmd_lean(a, say) -> int:
     ws = runio.workspace()
     trun = run_dir(a.run, ws)
-    inputs = [find_file(trun, f) for f in ("terms.tsv", "relations.jsonl", "policy.json") if _has(trun, f)]
+    inputs = [find_file(trun, f) for f in ("terms.tsv", "relations.jsonl", "treaty_units.tsv", "policy.json") if _has(trun, f)]
     with life("terms_lean", {"terms_run": runfiles.run_id_of(trun), "install": bool(a.install), "build": bool(a.build)}, inputs, a.out) as lf:
         say("generating the Lean modules")
         data = data_from_run(trun)

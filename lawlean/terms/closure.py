@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 """Derived relations between terms, each with its provenance.
 
-Rules (DESIGN section 4.4): `equal` is closed symmetric-transitively, `subset` transitively; `defined_as` and
-`includes_by_reference` contribute what they imply; `disjoint` is inherited by subsets of both sides; `overlap` is used
+Rules (DESIGN section 4.4, with the owner rule that no relation is recorded as `equal`): `subset` is closed transitively;
+`defined_as` and `includes_by_reference` contribute the subset they imply; `equal` exists only as a derived fact, when the
+subset holds in both directions (it takes the weaker of the two statuses); `disjoint` is inherited by subsets of both sides; `overlap` is used
 as recorded. RULE-TOP: a person-category term is within 누구든지. PHRASE: a phrase is within its base, unless an explicit
-relation between the two exists. ALIAS: an alias equals its base.
+relation between the two exists. ALIAS: an alias is within its base and the base within the alias (two rule edges).
 
 Scope (check C7): every edge has the scope of its relation (a phrase edge: the term's scope); a path holds where all its
 edges hold, so its scope is the meet of theirs; an edge whose scope shares no unit with the path so far is not used.
@@ -27,7 +28,7 @@ class Edge:
     b: str
     id: str
     status: str
-    kind: str                 # eq | sub | dis | ovl
+    kind: str                 # sub | dis | ovl
     scope: tuple              # (type, uid)
     mode: str = ""
     rule: bool = False        # made by a rule (ALIAS, PHRASE, RULE-TOP), not a relation row
@@ -39,7 +40,7 @@ class Step:
     src: str
     dst: str
     edge: Edge
-    flip: bool = False        # an equal edge traversed from b to a
+    flip: bool = False
 
 
 @dataclass(frozen=True)
@@ -76,21 +77,23 @@ class Closure:
     def __init__(self, data: Data, extra: list[Edge] | None = None) -> None:
         self.data, self.sc = data, data.scopes
         self.terms = data.terms
-        self.eq_edges: list[Edge] = []
         self.sub_edges: list[Edge] = []
         self.dis_edges: list[Edge] = []
         self.ovl_edges: list[Edge] = []
         self.blocked = 0                      # edges not used because their scope shared no unit with the path
         self._collect(extra or [])
-        self.eq_adj: dict[str, list[Step]] = {t: [] for t in self.terms}
         self.sub_adj: dict[str, list[Step]] = {t: [] for t in self.terms}
-        for e in self.eq_edges:
-            self.eq_adj.setdefault(e.a, []).append(Step(e.a, e.b, e))
-            self.eq_adj.setdefault(e.b, []).append(Step(e.b, e.a, e, True))
         for e in self.sub_edges:
             self.sub_adj.setdefault(e.a, []).append(Step(e.a, e.b, e))
-        self.eqp = {t: self._best(t, lambda c: self.eq_adj.get(c, [])) for t in self.terms}
-        self.anc = {t: self._best(t, lambda c: self.eq_adj.get(c, []) + self.sub_adj.get(c, [])) for t in self.terms}
+        self.anc = {t: self._best(t, lambda c: self.sub_adj.get(c, [])) for t in self.terms}
+        self.eqp: dict[str, dict[str, Path]] = {t: {t: Path()} for t in self.terms}      # equal = subset both ways
+        for a in self.terms:
+            for b, p in self.anc[a].items():
+                q = self.anc.get(b, {}).get(a)
+                if b != a and q is not None:
+                    m = self.sc.meet(sd(p.scope), sd(q.scope))
+                    if m is not None:
+                        self.eqp[a][b] = Path(p.steps + q.steps, sc(m))
 
     # ---------------------------------------------------------------- edges
     def _collect(self, extra: list[Edge]) -> None:
@@ -98,9 +101,10 @@ class Closure:
         for t in self.terms.values():
             scope = sc(t.scope_dict)
             if t.kind == "alias" and t.base_term:
-                self.eq_edges.append(Edge(t.term_id, t.base_term, "ALIAS:" + t.term_id, "inferred", "eq", scope, rule=True))
+                self.sub_edges.append(Edge(t.term_id, t.base_term, "ALIAS:" + t.term_id, "inferred", "sub", scope, rule=True))
+                self.sub_edges.append(Edge(t.base_term, t.term_id, "ALIAS:" + t.term_id, "inferred", "sub", scope, rule=True))
             elif t.kind == "phrase" and t.base_term and not any(
-                    r.a == t.term_id and r.b == t.base_term and r.status in KNOWN and r.set_type in ("subset", "equal") for r in rels):
+                    r.a == t.term_id and r.b == t.base_term and r.status in KNOWN and r.set_type == "subset" for r in rels):
                 self.sub_edges.append(Edge(t.term_id, t.base_term, "PHRASE:" + t.term_id, "inferred", "sub", scope, rule=True))
             if t.category in PERSON_CATS and t.term_id != TOP and TOP in self.terms:
                 self.sub_edges.append(Edge(t.term_id, TOP, "RULE-TOP", "inferred", "sub", scope, rule=True))
@@ -110,11 +114,13 @@ class Closure:
             ty = r.set_type
             if ty is None:
                 continue
-            e = Edge(r.a, r.b, r.id, r.status, {"equal": "eq", "subset": "sub", "disjoint": "dis", "overlap": "ovl"}[ty], sc(r.scope),
+            if ty == "equal":
+                continue                                           # refused by check C0; never an edge
+            e = Edge(r.a, r.b, r.id, r.status, {"subset": "sub", "disjoint": "dis", "overlap": "ovl"}[ty], sc(r.scope),
                      r.eff_mode if ty in ("disjoint", "overlap") else "", strict=bool(r.strict) and ty == "subset")
-            getattr(self, {"eq": "eq_edges", "sub": "sub_edges", "dis": "dis_edges", "ovl": "ovl_edges"}[e.kind]).append(e)
+            getattr(self, {"sub": "sub_edges", "dis": "dis_edges", "ovl": "ovl_edges"}[e.kind]).append(e)
         for e in extra:
-            getattr(self, {"eq": "eq_edges", "sub": "sub_edges", "dis": "dis_edges", "ovl": "ovl_edges"}[e.kind]).append(e)
+            getattr(self, {"sub": "sub_edges", "dis": "dis_edges", "ovl": "ovl_edges"}[e.kind]).append(e)
 
     # ---------------------------------------------------------------- paths
     @staticmethod
